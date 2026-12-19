@@ -1,6 +1,6 @@
 # All the fronts of the bigger city, modelled in full
 
-Pictures for the record `docs/decisions/2026-12-15-azure-lynx.md`: every front the game draws, made the way of the one shop and the one
+Pictures for the record `docs/decisions/2026-12-15-azure-lynx.md`: the fronts the game draws, made the way of the one shop and the one
 house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after the player's yes to those (inbox #2388 in jolly-otter). The
 posters show the choice the entry `docs/todo/2026-12-19-polite-moose/` leaves open.
 
@@ -27,7 +27,7 @@ one tile). Sizes are width by height in pixels.
 | House door, burnt | 32 by 36 | the same | `door_burnt` |
 | Her own door: shut, open, sealed after the raid, sealed and open | 26 by 34 | the same opening | `her_door_shut`, `_open`, `_sealed`, `_sealed_open` |
 | Window, dark or lit | one tile | 26 by 33, its sill 20 over the floor | `window_dark_<room>`, `window_lit_<room>` |
-| Window of a ground floor | none, but at her house: the ground floor is a bare wall | the same, some with a grille, flowers or a cooling machine | `window_dark_bars`, `window_lit_flowers` and so on |
+| Window of a ground floor | at her house and on a front one floor high; every other ground floor is a bare wall | the same, some with a grille, flowers or a cooling machine | `window_dark_bars`, `window_lit_flowers` and so on |
 | Tall window, dark or lit | one tile | 26 by 44, with a rail before it | `window_tall_dark`, `window_tall_lit` |
 | Window behind shutters, dark or lit | one tile | 26 by 33 | `window_dark_shutters`, `window_lit_shutters` |
 | Window, burnt; tall window, burnt | one tile | the same, with soot | `window_burnt`, `window_tall_burnt` |
@@ -36,10 +36,19 @@ one tile). Sizes are width by height in pixels.
 | The same, a landing with no flight | 48 wide | 92 wide | `escape_landing_a`, `escape_landing_b` |
 | Portico of a public building | 32 by 48 | 89 wide and 81 high, over two bays | `portico` |
 | Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
-| Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe` |
+| Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe`, `pipe_on` |
+| Charred edge of a burnt building's roof, two pictures in turn | one tile each | a charred ledge, two in turn, with a charred band, foot and rain pipe; soot over a top window that runs out on the ledge | `cornice_burnt_a`, `_b`, `course_burnt_a`, `_b`, `plinth_burnt`, `pipe_burnt`, `pipe_on_burnt`, `window_burnt_top` |
 | Posters on a wall | 20 by 22 | 20 by 22 | see the group of the posters |
 
-**Not here:** the power station's front, which is one of a kind and belongs to the plan's family M4, and the roofs, which are M3.
+**Not here**, and where each is made (the steps are those of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 5):
+
+- **The power station's front**, one of a kind: M4. **The roofs:** M3.
+- **The half bay of blank wall** that a front of odd width takes (the plan's section 3.3): what is left of M1, with the table of the
+  sizes (`CityKit`) and the family under `art/illustrated/`. This folder is M1's models and pictures alone.
+- **The flames of the burning building** (`art/illustrated/burning-building/`), cut to the windows, the door and the shop of today, which
+  fit none of the openings here: N, which moves the fire to the bigger front.
+- **The resistance's tags**, three signs sprayed on the bare wall of a ground floor, over and under the posters (`art/graffiti/`): no step
+  of the plan yet. They want the same wall as the posters.
 
 ## The shops
 
@@ -75,6 +84,14 @@ front, the lamps and the tills read. The cafe is the weakest: its tables read as
 - **Burnt:** the wood is charred, the awning hangs in rags from a bent bar, teeth of glass stand in the frames, beams lie in the room,
   two planks are nailed over the door, and soot goes up the wall. One picture does for every kind, as today.
 
+| Picture | What it shows |
+|---|---|
+| `burnt-house.png`, `burnt-house-large.png` | A burnt house whole, beside today's |
+
+- **The burnt house:** the ledge, the bands between the floors and the foot of the wall are black, each stone in a shade of its own, with
+  pieces broken out of the ledge and teeth gone under it; the rain pipes are bent and rusty. The soot over a top window runs out on the
+  ledge.
+
 **What looks weak:** every boarded up door is the same but for its wood, and the soot over the burnt shop stands in four points, like
 flames.
 
@@ -96,11 +113,13 @@ flames.
 - **Fire escape:** balconies with floors of bars one sees the house through, brackets, flights with treads and rails, a pot or none.
 - **Portico:** two columns in front of a porch, with steps, a pediment, and a pair of wooden doors at the back.
 - **Her front yards:** a brick wall with a stone cap, a hedge behind it, grass with flat stones, a bed with flowers along the house; a bench
-  in one, two cans for the rubbish in the other.
+  in one, two cans for the rubbish in the other. Each is two bays wide to the pixel, its posts and their caps included.
+- **The ledge at the roof** stands six rows over the wall's head, where it covers the front of the roof, and two under it, so the stone
+  over a top window ends below it and stands in its shade. **A rain pipe** ends on the roof of a shop that stands in its bay.
 
 **What looks weak:** the fanlight and the rings of the portico's doors do not show under its beam. The balconies' floors are nearly black at
 the game's size, and the lowest covers the head of what is under it, so an escape goes over house windows and not over a shop. The cat and
-the plant are small spots.
+the plant are small spots. Where a house door stands in the last bay, as on the burnt house, its bells hang over the rain pipe.
 
 ## The posters
 
@@ -110,8 +129,11 @@ the plant are small spots.
 | `posters.png` | The six sheets, and three torn, beside today's |
 
 A sheet is 20 by 22 as today, printed from the game's own drawing on paper that waves a little, with a corner come off. Between two
-windows there are 31 pixels of bare wall, so it fits with 5 on each side. East of a
-house door the bells take some of it, and a sheet there moves 8 pixels toward the window.
+windows there are 31 pixels of bare wall, so it fits with 5 free on each side, and it hangs only where it has those 5.
+
+**What A costs: beside a house door none hangs.** Between a window and the door's stones there are 26 pixels, and between the bells on the
+other side and the next window 19, where a sheet and its margins take 30. So a house with a door between two windows loses two places;
+picture A shows its door with none beside it.
 
 **What the pictures say:** A and B read at once. On an open shop (C) two sheets hide half of what the window is for, and on a house
 window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A, and B beside it. Which it is, is the player's to say.
@@ -121,14 +143,15 @@ window (D) a sheet covers the glass nearly whole, so the house looks blind. They
 | Picture | What it shows |
 |---|---|
 | `street.png` | As large as on the screen: three houses with shops, her house between them with its yards, her with the stroller, the father at the door, three people, a van |
-| `street-later.png` | The same street's length once the regime has it: a shop shut and one boarded up, posters, the neighbor's window, a public house, a burnt house |
+| `street-later.png` | The same street's length once the regime has it: a shop shut and one boarded up, posters on a shut shop and between windows, a public building, a burnt house |
 
 The sidewalk, the road, the roofs, the van and the people are not of this folder: they are the planned corner's and the game's. The roofs
-are all one color there, and the house's shadow is the planned corner's.
+are all one color there, but for the burnt house's, which is blackened by the game's own rule (`Palette.burnt()`), and the house's shadow is
+the planned corner's. The neighbor's boarded up window is in neither street: it belongs over her own door, and `windows.png` shows it.
 
 ## Make them again
 
-Made from main at d586c93e78726caffbbcc49373672cbf30deb0d9 with Blender 5.2.5 LTS, with no window. From the root of the repository:
+Made on the branch of pull request #2399 (`refs/pull/2399/head`), from main at d586c93e78726caffbbcc49373672cbf30deb0d9, with Blender 5.2.5 LTS, with no window. From the root of the repository:
 
 ```bash
 here=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
@@ -139,7 +162,7 @@ uv run python $here/sheets.py --today /tmp/today
 ```
 
 `make.py --only NAME ...` renders some parts alone. The shops were rendered on the
-processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows) or with `--card` on an
+processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows but `window_burnt_top`) or with `--card` on an
 NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.

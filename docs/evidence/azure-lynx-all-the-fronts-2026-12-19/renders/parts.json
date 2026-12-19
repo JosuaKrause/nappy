@@ -342,6 +342,13 @@
   ],
   "over": 64
  },
+ "window_burnt_top": {
+  "foot": [
+   0,
+   90
+  ],
+  "over": 64
+ },
  "window_tall_burnt": {
   "foot": [
    0,
@@ -394,7 +401,7 @@
  "cornice": {
   "foot": [
    0,
-   4
+   12
   ],
   "over": 192
  },
@@ -411,6 +418,55 @@
    64
   ],
   "over": 64
+ },
+ "pipe_burnt": {
+  "foot": [
+   0,
+   64
+  ],
+  "over": 0
+ },
+ "pipe_on_burnt": {
+  "foot": [
+   0,
+   64
+  ],
+  "over": 64
+ },
+ "plinth_burnt": {
+  "foot": [
+   0,
+   12
+  ],
+  "over": 0
+ },
+ "cornice_burnt_a": {
+  "foot": [
+   0,
+   12
+  ],
+  "over": 192
+ },
+ "course_burnt_a": {
+  "foot": [
+   0,
+   68
+  ],
+  "over": 0
+ },
+ "cornice_burnt_b": {
+  "foot": [
+   0,
+   12
+  ],
+  "over": 192
+ },
+ "course_burnt_b": {
+  "foot": [
+   0,
+   68
+  ],
+  "over": 0
  },
  "yard_west": {
   "foot": [

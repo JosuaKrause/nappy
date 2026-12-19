@@ -214,32 +214,21 @@ class House:
     """One house, put together from the parts. Its picture has `ROOM` rows over its wall and under it."""
 
     ROOM = 40
+    LEDGE = 6  # so many rows of the ledge stand over the wall's head, before the roof
 
-    def __init__(self, parts, bays, floors, color, pipes=True):
-        self.parts, self.bays, self.wide, self.high = parts, bays, bays * BAY, floors * FLOOR
+    def __init__(self, parts, bays, floors, color, pipes=True, burnt=False):
+        self.parts, self.bays, self.floors = parts, bays, floors
+        self.color, self.pipes, self.burnt = color, pipes, burnt
+        self.wide, self.high = bays * BAY, floors * FLOOR
         self.foot = self.ROOM + self.high
-        self.made = Image.new("RGBA", (self.wide, self.high + 2 * self.ROOM))
-        wall = parts.wall((self.wide, self.high), self.high, color)
-        self.made.paste(wall, (0, self.ROOM))
-        for bay in range(bays):
-            self.put("plinth", bay)
-            self.put("cornice", bay, floors)
-            for floor in range(1, floors):
-                self.put("course", bay, floor - 1)
-        if pipes:
-            for x in (-4, self.wide - 12):
-                for floor in range(floors):
-                    parts.lay(self.made, "pipe_on" if floor else "pipe", (x, self.foot - floor * FLOOR))
-        for x in (0, self.wide - 1):  # the house's own edge
-            self.made.paste((*(int(v * 255) for v in (0.2, 0.18, 0.2)), 255), (x, self.ROOM, x + 1, self.foot))
+        # What is laid before the roof's ledge and what after it, as (name, bay, floor, lower).
+        self.under, self.over = [], []
 
     def put(self, name, bay, floor=0, lower=0):
-        """A part in a bay of a floor, `lower` rows under its place. Nothing of it goes over the wall's head."""
-        over = Image.new("RGBA", self.made.size)
-        self.parts.lay(over, name, (round(bay * BAY), self.foot - floor * FLOOR + lower))
-        if name not in ("cornice", "course"):
-            over.paste((0, 0, 0, 0), (0, 0, self.wide, self.ROOM - 3))
-        self.made.alpha_composite(over)
+        """A part in a bay of a floor, `lower` rows under its place. The ledge throws its shade on the top windows; the
+        soot over a burnt one, and what stands out farther than the ledge, goes over it."""
+        shaded = name.startswith("window_") and "burnt" not in name and floor == self.floors - 1
+        (self.under if shaded else self.over).append((name, bay, floor, lower))
         return self
 
     def row(self, names, floor=0):
@@ -249,12 +238,45 @@ class House:
                 self.put(name if name.split("_")[0] in ("door", "her", "shop") else f"window_{name}", bay, floor)
         return self
 
+    def lay(self, made, name, bay, floor=0, lower=0):
+        self.parts.lay(made, name, (round(bay * BAY), self.foot - floor * FLOOR + lower))
+
+    def stone(self, name, bay):
+        """The name of a piece of the wall's stone in a bay: a burnt house has its own, two in turn."""
+        return f"{name}_burnt_{'ab'[bay % 2]}" if self.burnt else name
+
+    def drawn(self):
+        made = Image.new("RGBA", (self.wide, self.high + 2 * self.ROOM))
+        made.paste(self.parts.wall((self.wide, self.high), self.high, self.color), (0, self.ROOM))
+        end = "_burnt" if self.burnt else ""
+        for bay in range(self.bays):
+            self.lay(made, f"plinth{end}", bay)
+            for floor in range(1, self.floors):
+                self.lay(made, self.stone("course", bay + floor), bay, floor - 1)
+        if self.pipes:
+            shops = {at + k for name, at, *_ in self.over if name.startswith("shop_") for k in (0, 1)}
+            for x, bay in ((-4, 0), (self.wide - 12, self.bays - 1)):
+                for floor in range(self.floors):
+                    if floor or bay not in shops:  # over a shop the pipe ends on its roof
+                        at = (x, self.foot - floor * FLOOR)
+                        self.parts.lay(made, f"pipe_on{end}" if floor else f"pipe{end}", at)
+        for x in (0, self.wide - 1):  # the house's own edge
+            made.paste((*(int(v * 255) for v in (0.2, 0.18, 0.2)), 255), (x, self.ROOM, x + 1, self.foot))
+        for what in self.under:
+            self.lay(made, *what)
+        for bay in range(self.bays):
+            self.lay(made, self.stone("cornice", bay), bay, self.floors)
+        for what in self.over:
+            self.lay(made, *what)
+        return made
+
     def stand(self, scene, at):
-        kit.stand(scene, self.made, at, (0, self.foot))
+        kit.stand(scene, self.drawn(), at, (0, self.foot))
 
 
-def roof(width):
-    """A roof of the planned corner, cut or drawn out to a house's width."""
+def roof(width, burnt=False):
+    """A roof of the planned corner, cut or drawn out to a house's width. A burnt house's is blackened as the game does
+    it (`Palette.burnt()`)."""
     made = sheet.part("roof_deep")
     done, half = Image.new("RGBA", (width, made.height)), width // 2
     for x in range(0, width, 64):
@@ -262,6 +284,10 @@ def roof(width):
     done.paste(made.crop((0, 0, min(half, 160), made.height)), (0, 0))
     end = min(width - half, 160)
     done.paste(made.crop((made.width - end, 0, made.width, made.height)), (width - end, 0))
+    if burnt:
+        black = Image.new("RGBA", done.size, "#2e2a2c")
+        black.putalpha(done.getchannel("A"))
+        done = Image.blend(done, black, 0.72)
     return done
 
 
@@ -291,7 +317,7 @@ class Scene:
         scene = sheet.ground(size, (0, line % TILE), [], [across], sheet.PLANNED, sheet.PARTS)
         sheet.Shade(size).under([(-64, 0, self.WIDE + 64, line)], (0, line % TILE)).fall(scene)
         for house, bay, back in houses:
-            over = roof(house.wide)
+            over = roof(house.wide, house.burnt)
             kit.stand(scene, over, (bay * BAY, line - back - house.high), (0, over.height))
             if back:
                 sheet.put(scene, "doorstep", ((bay + house.bays // 2) * BAY, line))
@@ -340,23 +366,29 @@ def ordinary(parts):
     return made.drawn()
 
 
+def burnt_house(parts):
+    """A house of three bays and floors after a fire."""
+    burnt = House(parts, 3, 3, "ash", burnt=True)
+    burnt.row("shop_burnt - door_burnt").row("burnt tall_burnt burnt", 1).row("burnt_top burnt_top burnt_top", 2)
+    return burnt
+
+
 def later(parts):
-    """A street once the regime has it: shops shut and boarded up, a public house, a burnt one, posters."""
+    """A street once the regime has it: shops shut and boarded up, a public building, a burnt house, posters. A sheet
+    hangs on a wall only where 5 pixels stay free on each side of it, so none hangs beside a house door."""
     west = House(parts, 5, 3, "dust")
     west.row("shop_pharmacy_shut - dark_bars door_black dark_drawn").row(
-        "dark_shutters dark_shutters sealed lit_shutters dark_shutters", 1
+        "dark_shutters dark_shutters dark_drawn lit_shutters dark_shutters", 1
     )
     west.row("dark_drawn lit_blind dark_shutters dark_drawn dark_shutters", 2)
     public = House(parts, 4, 3, "wheat")
     public.row("dark_bars - - dark_bars").put("portico", 1)
     public.row("tall_dark - - tall_lit", 1).row("dark_drawn lit_blind dark_drawn dark_drawn", 2)
-    burnt = House(parts, 3, 3, "ash")
-    burnt.row("shop_burnt - door_burnt").row("burnt tall_burnt burnt", 1).row("burnt burnt burnt", 2)
+    burnt = burnt_house(parts)
     east = House(parts, 3, 4, "clay")
     east.row("door_steel shop_bread_boarded -").row("dark_shutters dark_drawn lit_shutters", 1)
     east.row("dark_plant dark_shutters dark_drawn", 2).row("dark_cat dark_drawn lit_blind", 3)
-    for bay, name in ((-0.12, "poster_leader"), (2.5, "poster_rules"), (3.62, "poster_leader")):
-        west.put(name, bay)
+    west.put("poster_leader", -0.12)  # on the shutter of the shop's door
     for bay, name in ((0.5, "poster_uniform"), (2.5, "poster_rules_torn")):
         public.put(name, bay)
     made = Scene([(west, 0, 0), (public, 5, 0), (burnt, 9, 0), (east, 12, 0)])
@@ -368,15 +400,16 @@ def later(parts):
     return made.drawn()
 
 
-def piece(house, times=ZOOM, walk=14):
-    """A house on its sidewalk, cut to its wall and `walk` rows of ground."""
-    top, wide = house.ROOM, house.wide
+def piece(house, times=ZOOM, walk=14, over=House.LEDGE):
+    """A house on its sidewalk, cut to its wall, `over` rows of its roof's edge and `walk` rows of ground."""
+    top, wide, above = house.ROOM - over, house.wide, roof(house.wide, house.burnt)
     size = (wide, house.foot + walk)
     scene, paving = Image.new("RGBA", size), sheet.part("paving")
     for x in range(0, wide, TILE):
         kit.lay(scene, paving, (x, house.foot))
     scene.alpha_composite(Image.new("RGBA", size, (0, 0, 0, round(sheet.SHADE * 255))))
-    scene.alpha_composite(house.made.crop((0, 0, *size)))
+    kit.lay(scene, above, (0, house.ROOM - above.height))
+    scene.alpha_composite(house.drawn().crop((0, 0, *size)))
     return first.larger(scene.crop((0, top, *size)), times)
 
 
@@ -427,16 +460,48 @@ def iron_and_stone(parts, out):
         )
 
 
+def old_burnt(parts, times):
+    """Today's burnt building, four tiles wide, with the charred edge of its roof."""
+    roof_rows, floors = 1, 3
+    scene = Image.new("RGBA", (4 * TILE, (roof_rows + floors) * TILE + 10))
+    blackened = "574b42"  # `Palette.burnt()` of the sand colored roof
+    for column in range(4):
+        kit.lay(scene, multiplied(parts.drawn("roof"), blackened, 1.0), (column * TILE, 0))
+        kit.lay(scene, parts.drawn(f"roof_edge_s_burnt{'_b' if column % 2 else ''}"), (column * TILE, 0))
+        for floor in range(floors):
+            at = (column * TILE, (roof_rows + floors - 1 - floor) * TILE)
+            kit.lay(scene, multiplied(parts.drawn("wall"), WALLS["ash"], WALL_SHARE_TODAY), at)
+            if floor:
+                kit.lay(scene, parts.drawn("window_tall_burnt" if (floor, column) == (1, 1) else "window_burnt"), at)
+            else:
+                kit.lay(scene, parts.drawn("wall_base"), at)
+        walk = Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA")
+        kit.lay(scene, walk, (column * TILE, (roof_rows + floors) * TILE))
+    foot = (roof_rows + floors) * TILE
+    for name, x in (("storefront_burnt", 0), ("entrance_door_burnt", 2 * TILE + TILE // 2)):
+        made = parts.drawn(name)
+        kit.lay(scene, made, (x, foot - made.height))
+    return first.larger(scene, times)
+
+
+def burnt(parts, out):
+    """A burnt house whole, beside today's."""
+    for times, name in ((ZOOM, "burnt-house"), (NEAR, "burnt-house-large")):
+        pair = [(piece(burnt_house(parts), times=times, over=24), "A burnt house"), (old_burnt(parts, times), "Today")]
+        first.page([pair], out / f"{name}.png")
+
+
 # ---------------------------------------------------------------------------------- the posters ---
 
 POSTERS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 
 
 def places_for_posters(parts):
-    """The four places a poster could hang at, each on four bays of a ground floor."""
+    """The four places a poster could hang at, each on four bays of a ground floor. Beside the house door there is no
+    room for one: 5 pixels have to stay free on each side of it."""
     a, b, c, d = (House(parts, 4, 1, "straw", pipes=False) for _ in range(4))
-    a.row("lit_bars dark_plant dark_flowers lit_blind")
-    for bay, name in ((0.5, "leader"), (1.5, "rules"), (2.5, "uniform")):
+    a.row("lit_bars dark_plant dark_flowers door_green")
+    for bay, name in ((0.5, "leader"), (1.5, "rules")):
         a.put(f"poster_{name}", bay)
     b.row("shop_cafe_shut - shop_grocer_boarded -")
     for x, name in ((70, "leader"), (100, "rules"), (198, "uniform"), (228, "leader")):
@@ -448,7 +513,7 @@ def places_for_posters(parts):
     for bay, name in ((0, "leader"), (1, "rules"), (2, "uniform"), (3, "leader")):
         d.put(f"poster_{name}", bay)
     return (
-        (a, "A   On the wall, between the windows"),
+        (a, "A   Between windows; none fits by a door"),
         (b, "B   On shut shops"),
         (c, "C   On the windows of open shops"),
         (d, "D   On the windows of houses"),
@@ -479,8 +544,8 @@ def streets(parts, out):
 
 
 PAGES = {
-    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "iron": iron_and_stone, "posters": posters,
-    "streets": streets,
+    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "iron": iron_and_stone, "burnt": burnt,
+    "posters": posters, "streets": streets,
 }  # fmt: skip
 
 

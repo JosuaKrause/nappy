@@ -89,11 +89,13 @@ for name, how in WINDOWS.items():
 TALL_HOLE = houses.TallWindow.hole(MIDDLE, 1)
 for name, how in {"dark": ("dark plant", "balustrade"), "lit": ("lit lamp", "balustrade")}.items():
     PARTS[f"window_tall_{name}"] = (bay(lambda s, w=how: houses.TallWindow(s, MIDDLE, 1, *w), TALL_HOLE), *WINDOW)
-for name, kind, cut in (
-    ("window_burnt", houses.Window, WINDOW_HOLE),
-    ("window_tall_burnt", houses.TallWindow, TALL_HOLE),
+for name, kind, cut, high in (
+    ("window_burnt", houses.Window, WINDOW_HOLE, 24.0),
+    ("window_burnt_top", houses.Window, WINDOW_HOLE, 12.5),  # under the roof's ledge
+    ("window_tall_burnt", houses.TallWindow, TALL_HOLE, 24.0),
 ):
-    PARTS[name] = (bay(lambda s, k=kind: houses.burnt_window(k)(s, MIDDLE, 1), cut), 0, 64 + 2, (64, 88))
+    burnt = bay(lambda s, k=kind, h=high: houses.burnt_window(k, h)(s, MIDDLE, 1), cut)
+    PARTS[name] = (burnt, 0, 64 + 2, (64, 88))
 
 for name, flight, pot in (
     ("a", True, False),
@@ -109,9 +111,27 @@ for name, flight, pot in (
 ENDS = (-BEYOND, BAY + BEYOND)
 PARTS["plinth"] = (bay(lambda s: plinth(s, -2 * BAY, 3 * BAY), None), 0, -4, (64, 16))
 PARTS["course"] = (bay(lambda s: course(s, *ENDS, 60), None), 0, 56, (64, 12))
-PARTS["cornice"] = (bay(lambda s: houses.cornice(s, -2 * BAY, 3 * BAY, 182), None, BAY, 240), 0, 172, (64, 24))
-PARTS["pipe"] = (bay(lambda s: houses.pipe(s, 8.0, 260), None, BAY, 300), 0, -8, (16, 72))
-PARTS["pipe_on"] = (bay(lambda s: houses.pipe(s, 8.0, 260), None, BAY, 300), 0, 64, (16, 64))
+# The ledge is two rows under the wall's head and six over it, where it hides the roof's edge, so that the stone over a
+# window, a tall one too, ends under it.
+LEDGE, LEDGE_AT = 190, (0, 180, (64, 24))
+PARTS["cornice"] = (bay(lambda s: houses.cornice(s, -2 * BAY, 3 * BAY, LEDGE), None, BAY, 240), *LEDGE_AT)
+for end, pipe in (("", houses.pipe), ("_burnt", houses.burnt_pipe)):
+    for name, foot, high in (("pipe", -8, 72), ("pipe_on", 64, 64)):
+        PARTS[name + end] = (bay(lambda s, p=pipe: p(s, 8.0, 260), None, BAY, 300), 0, foot, (16, high))
+
+
+def burnt_foot(scene):
+    plinth(scene, -2 * BAY, 3 * BAY)
+    houses.burnt_colors(scene, share=0.45)
+
+
+# The same of a burnt house. The ledge and the band are two pictures each, laid in turn.
+PARTS["plinth_burnt"] = (bay(burnt_foot, None), 0, -4, (64, 16))
+for name, seed in (("a", 3), ("b", 8)):
+    ledge = bay(lambda s, k=seed: houses.burnt_cornice(s, -2 * BAY, 3 * BAY, LEDGE, k), None, BAY, 240)
+    PARTS[f"cornice_burnt_{name}"] = (ledge, *LEDGE_AT)
+    band = bay(lambda s, k=seed + 20: houses.burnt_course(s, -2 * BAY, 3 * BAY, 60, k), None)
+    PARTS[f"course_burnt_{name}"] = (band, 0, 56, (64, 12))
 
 for name, side in (("west", -1), ("east", 1)):
     yard = bay(lambda s, k=side: houses.FrontYard(s, 0, k), None, 2 * BAY)

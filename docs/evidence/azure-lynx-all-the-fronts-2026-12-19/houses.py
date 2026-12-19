@@ -26,6 +26,7 @@ from fronts import (
     SashWindow,
     boards,
     hanging_lamp,
+    joint,
     room,
 )
 from kit import disc, plank, recolored, slab, swung
@@ -220,12 +221,12 @@ class SteelDoor:
         scene.box((24.2, -1.3, 34.0), (28.4, 0.2, 40.0), IRON, 0.3)
 
 
-def burnt_colors(scene, spared=()):
-    """What stood through a fire, blackened."""
+def burnt_colors(scene, spared=(), share=0.62):
+    """What stood through a fire, blackened: `share` is how much of its color went."""
 
     def sooted(color, kind):
         own = color in spared or max(color[i : i + 2] for i in (0, 2, 4)) < "60"
-        return (color if own else blend(color, "241f1f", 0.62), kind)
+        return (color if own else blend(color, "241f1f", share), kind)
 
     recolored(scene, sooted)
 
@@ -669,8 +670,9 @@ class TallWindow(Window):
                 scene.tube(ring, 0.26, IRON, 5)
 
 
-def burnt_window(kind):
-    """A window of one kind after a fire: no sash but what is left of its frame, black behind it, soot over it."""
+def burnt_window(kind, high=24.0):
+    """A window of one kind after a fire: no sash but what is left of its frame, black behind it, soot over it as `high`
+    as there is wall for it. Under the roof that is little: there it runs out on the ledge."""
 
     class Burnt(kind):
         def room(self):
@@ -702,7 +704,7 @@ def burnt_window(kind):
         made = Burnt(scene, middle, floor, "dark burnt")
         burnt_colors(scene, ("8fa0a3",))
         scene.dx = middle
-        flames_left(scene, -18, 18, made.z1 + 7.4, 24.0, ((-5, 12, 0.8), (6, 12, 1.0)))
+        flames_left(scene, -18, 18, made.z1 + 7.4, high, ((-5, 12, 0.8), (6, 12, 1.0)))
         scene.dx = 0.0
         return made
 
@@ -864,6 +866,105 @@ def cornice(scene, x0, x1, row):
     scene.molding(x0, x1, shape, STONE)
 
 
+STONES = 4  # the stones of a burnt ledge or band in a bay; a bay begins and ends on a joint, so any two of them meet
+
+
+def burnt_stones(scene, x0, x1, seed, build):
+    """What runs along a burnt wall, stone by stone, each as black as the fire left it: `build(a, b, color, bite)`
+    makes the stone from `a` to `b`. The `bite` is what broke out of it, (middle, half its width, how deep), and is None
+    but for two stones of the bay that is the part's own."""
+    long = BAY / STONES
+    chance = random.Random(seed)
+    shares = [chance.uniform(0.7, 0.86) for _ in range(STONES)]
+    broken = chance.randrange(STONES)
+    large, small = (chance.uniform(5.0, 11.0), 4.6, 4.4), (chance.uniform(4.0, 12.0), 2.4, 2.2)
+    bites = {broken: large, (broken + 2) % STONES: small}
+    for k in range(round(x0 / long), round(x1 / long)):
+        a = k * long
+        bite = bites.get(k) if 0 <= k < STONES else None
+        color = blend(STONE, "241f1f", shares[k % STONES])
+        build(a, a + long, color, bite and (a + bite[0], *bite[1:]))
+
+
+def bitten(scene, a, b, shape, color, bite, front):
+    """A stone with the profile `shape` from `a` to `b`, broken back from its face `front` where a bite is out of it,
+    the break ragged and blacker than the rest."""
+    if not bite:
+        scene.molding(a, b, shape, color)
+        return
+    middle, half, deep = bite
+    lo, hi = max(a, middle - half), min(b, middle + half)
+    scene.molding(a, lo, shape, color)
+    scene.molding(hi, b, shape, color)
+    n = max(3, round((hi - lo) / 0.8))
+    top = max(z for _y, z in shape)
+    for k in range(n):
+        x0, x1 = lo + (hi - lo) * k / n, lo + (hi - lo) * (k + 1) / n
+        gone = deep * (1.0 - abs((x0 + x1) / 2 - middle) / half * 0.55) * (0.86 + 0.14 * math.sin(5.1 * k + middle))
+        cut = [(max(y, front + gone), min(z, top - gone * 0.55)) for y, z in shape]
+        scene.molding(x0, x1, cut, blend(color, "1c1818", 0.35))
+
+
+def burnt_cornice(scene, x0, x1, row, seed):
+    """The stone at the wall's head after a fire: black, each stone in its own shade, teeth gone, a piece broken out of
+    the ledge."""
+    z, chance = up(row), random.Random(seed + 40)
+    gone = set(chance.sample(range(1, 15), 4))
+
+    def band(a, b, color, _bite):
+        scene.thing(5, 2)
+        shape = [(1, z), (-1.4, z), (-1.4, z + 3.0), (-2.2, z + 3.4), (-2.2, z + 4.6), (1, z + 4.6)]
+        scene.molding(a, b, shape, color)
+
+    def ledge(a, b, color, bite):
+        scene.thing(5, 2)
+        shape = [(1, z + 7), (-5.6, z + 7), (-5.8, z + 7.8), (-7.2, z + 8.8), (-7.2, z + 11.2), (1, z + 11.8)]
+        bitten(scene, a, b, shape, color, bite, -7.2)
+
+    burnt_stones(scene, x0, x1, seed, band)
+    for k in range(math.floor(x0 / 4), math.ceil(x1 / 4)):
+        if k in gone:
+            continue
+        scene.thing(2, 1)
+        scene.box((4 * k + 0.7, -5.2, z + 4.4), (4 * k + 3.3, -1.0, z + 7.0), blend(STONE, "241f1f", 0.8), 0.15)
+    burnt_stones(scene, x0, x1, seed, ledge)
+
+
+def burnt_course(scene, x0, x1, row, seed, high=3.0):
+    """The band of stone at a floor's line after a fire, the one of the first house but stone by stone."""
+    z, t = up(row), up(high)
+    shape = [
+        (1, z), (-1.4, z), (-1.4, z + t * 0.25), (-2.0, z + t * 0.4), (-2.0, z + t * 0.85), (-0.6, z + t), (1, z + t),
+    ]  # fmt: skip
+
+    def stone(a, b, color, bite):
+        scene.thing(5, 2)
+        bitten(scene, a, b, shape, color, bite and (*bite[:2], 1.7), -2.0)
+        joint(scene, a, b, z + t, color)
+
+    burnt_stones(scene, x0, x1, seed, stone)
+
+
+def burnt_pipe(scene, x, rows):
+    """The rain pipe after a fire: black, with rust on it, bent between its clamps, which hang aslant."""
+    black, rust = "2f2a2b", "5c4034"
+
+    def at(row):
+        share = (row % FLOOR) / FLOOR  # a floor's length begins and ends where the next one takes it up
+        return x + 1.5 * math.sin(math.tau * share) * math.sin(math.pi * share)
+
+    scene.thing(3, 1)
+    for row in range(8, rows, 4):
+        tone = rust if (row // 4) % 16 in (5, 6, 11) else black
+        scene.tube([(at(row), -3.0, up(row)), (at(row + 4), -3.0, up(row + 4))], 1.7, tone, 14)
+    scene.tube([(at(8), -3.0, up(8)), (x, -3.0, 6.0), (x, -3.6, 3.0), (x, -7.0, 1.4)], 1.7, black, 14)
+    for row in range(16, rows, 64):
+        z, here = up(row), at(row)
+        scene.thing(2, 1)
+        scene.turned((here, -3.0, z), [(1.7, 0), (2.4, 0.4), (2.4, 3.2), (1.8, 3.6)], "463c3b", 16)
+        slab(scene, (here, -0.3, z + 1.7), [(-3.4, -0.7), (3.4, -0.7), (3.4, 0.7), (-3.4, 0.7)], 0.7, "463c3b", 0.3)
+
+
 # ---------------------------------------------------------------------------------- her front yards ---
 
 
@@ -968,7 +1069,7 @@ class FrontYard:
             scene.box((x0, y0, 0), (x1, y1, h), "8a6a52")
         scene.thing(4, 2)
         self.brick_run(0, w, -d, h)
-        for x0, x1, y0, y1 in ((-1.0, thick + 1, -d + thick, -0.4), (w - thick - 1, w + 1.0, -d + thick, -0.4)):
+        for x0, x1, y0, y1 in ((0.0, thick + 1, -d + thick, -0.4), (w - thick - 1, w, -d + thick, -0.4)):
             n = 6
             for k in range(n):
                 scene.thing(3, 1)
@@ -977,11 +1078,13 @@ class FrontYard:
         n = 10
         for k in range(n):
             scene.thing(3, 1)
-            a, b = -1.0 + (w + 2) * k / n, -1.0 + (w + 2) * (k + 1) / n
+            a, b = w * k / n, w * (k + 1) / n
             scene.box((a, -d - 1.2, h), (b - 0.3, -d + thick + 1, h + cap), STONE, 0.4)
-        for x in (3.0, w - 3.0):  # a post at either end of the front, with a ball on it
+        # A post at either end of the front, with a ball on it. Its stone ends where the yard does, so that nothing of
+        # it stands before the house beside it.
+        for x in (5.4, w - 5.4):
             scene.thing(4, 2)
-            scene.box((x - 4.4, -d - 1.6, 0), (x + 4.4, -d + 6.4, h + 3.0), "94705a", 0.3)
+            scene.box((x - 4.9, -d - 1.6, 0), (x + 4.9, -d + 6.4, h + 3.0), "94705a", 0.3)
             scene.thing(4, 2)
             scene.box((x - 5.4, -d - 2.6, h + 3.0), (x + 5.4, -d + 7.4, h + 6.0), STONE, 0.4)
             scene.thing(4, 2)
