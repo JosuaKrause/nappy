@@ -1,0 +1,140 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NR cat_dash|17.0|30|120|2.810|2.508|3.010|held|102.4|102.4|0.0|230.8
+NR alley_mouse|21.0|15|60|1.400|1.087|1.304|held|53.0|53.0|0.0|100.0
+NR dog_walker|33.0|26|105|1.400|0.917|1.101|held|97.5|97.5|0.0|112.2
+NR cafe_tables|12.0|38|64|1.600|0.283|0.339|held|56.4|56.4|24.0|64.0
+NR delivery_van|0.0|40|150|1.300|1.196|1.435|held|22.0|0.0|22.0|150.0
+NR homeless_yeller|20.0|45|210|2.600|1.908|2.290|held|183.0|183.0|0.0|223.4
+NR busker|19.3|45|190|1.700|1.576|1.891|held|165.4|165.4|11.0|190.0
+NR construction|0.0|46|200|1.800|1.674|2.009|held|32.0|0.0|32.0|208.0
+NR repair_van|0.0|40|150|1.300|1.196|1.435|held|24.0|0.0|24.0|150.0
+NR fire_truck|26.0|70|340|1.000|1.000|1.200|free|306.8|306.8|0.0|548.4
+NR burning_building|0.0|60|260|2.200|2.174|2.609|held|0.0|0.0|0.0|260.0
+NR burnt_shell|2.5|24|78|0.700|0.587|0.704|held|0.0|0.0|0.0|90.0
+NR loose_dog|39.0|30|140|1.000|2.068|2.481|free|131.2|131.2|0.0|190.2
+NR schoolchildren|24.0|34|120|1.000|1.716|2.059|free|108.5|108.5|0.0|157.9
+NR street_chase|20.0|26|110|1.000|1.708|2.050|free|96.3|96.3|0.0|157.1
+NR market_stall|14.0|38|64|1.700|0.283|0.339|held|57.7|57.7|28.0|68.0
+NR leaf_blower|19.3|45|190|1.800|1.576|1.891|held|165.4|165.4|11.0|190.0
+NR pigeon_flock|42.0|26|168|1.700|1.543|1.852|held|157.5|157.5|0.0|168.0
+NR cyclist|18.0|33|90|1.572|1.000|1.200|free|90.0|79.5|0.0|134.3
+NR ice_cream_van|13.0|48|240|2.200|2.087|2.504|held|188.9|188.9|24.0|240.0
+NR food_cart|10.0|16|38|1.000|0.239|0.287|held|29.9|29.9|14.0|38.0
+NR reversing_lorry|16.0|46|175|3.000|2.804|3.365|held|175.0|148.0|28.0|175.0
+NR chatting_mother|4.5|56|70|1.000|0.161|0.193|held|0.0|0.0|0.0|73.8
+NR police_patrol|10.0|44|185|1.970|1.799|2.159|held|133.2|133.2|0.0|194.0
+NR poster_crew|5.0|30|110|1.000|0.870|1.043|held|11.0|0.0|11.0|110.0
+NR poster_crew_square|5.0|30|110|1.000|0.870|1.043|held|11.0|0.0|11.0|110.0
+NR loudspeaker|20.0|45|210|3.000|1.793|2.152|held|183.0|183.0|6.0|210.0
+NR curfew_announce|30.0|45|210|2.000|1.793|2.152|held|192.6|192.6|0.0|210.0
+NR roadblock|0.0|86|179|1.800|1.011|1.213|held|64.0|0.0|64.0|219.0
+NR closing_roadblock|0.0|86|179|1.800|1.011|1.213|held|96.0|0.0|96.0|251.0
+NR checkpoint_hut|4.0|84|98|1.000|0.152|0.183|held|32.0|0.0|32.0|98.0
+NR checkpoint_gate|0.0|84|120|0.900|0.391|0.470|held|32.0|0.0|32.0|140.0
+NR checkpoint_post|4.0|84|98|1.000|0.152|0.183|held|32.0|0.0|32.0|98.0
+NR abduction|9.5|54|250|4.400|3.672|4.407|held|173.0|173.0|0.0|260.0
+NR night_raid|24.0|70|330|3.000|2.826|3.391|held|295.2|295.2|44.0|330.0
+NR military_convoy|22.0|76|300|4.430|4.291|5.149|held|267.0|267.0|0.0|394.7
+NR barricade|0.0|40|120|0.900|0.870|1.043|held|62.0|0.0|62.0|158.0
+NR protest|19.5|39|269|2.600|2.500|3.000|held|230.4|230.4|55.0|300.0
+NR firefight|30.0|84|374|6.500|6.304|7.565|held|374.0|343.4|30.0|380.0
+NR fallen_tree|0.0|40|120|0.900|0.870|1.043|held|96.0|0.0|96.0|192.0
+NR car_accident|50.0|24|96|0.900|0.783|0.939|held|96.0|91.5|96.0|168.0
+NR skip|0.0|40|120|0.900|0.870|1.043|held|22.0|0.0|22.0|120.0
+NR scaffolding|0.0|40|120|0.900|0.870|1.043|held|32.0|0.0|32.0|128.0
+NR burst_water_main|0.0|40|120|0.900|0.870|1.043|held|96.0|0.0|96.0|192.0
+NR moving_van|0.0|40|120|0.900|0.870|1.043|held|28.0|0.0|28.0|124.0
+NR burnt_out_car|0.0|40|120|0.900|0.870|1.043|held|24.0|0.0|24.0|120.0
+NR collapsed_frontage|0.0|40|120|0.900|0.870|1.043|held|96.0|0.0|96.0|192.0
+NR works_fence|0.0|40|120|0.900|0.870|1.043|held|96.0|0.0|96.0|192.0
+NR neighbor|0.0|20|40|0.500|0.239|0.287|held|0.0|0.0|0.0|44.1
+NR finale_explosion|24.0|300|520|1.000|1.000|1.200|free|490.5|490.5|0.0|520.0
+NR lane_crater|0.0|40|120|0.900|0.870|1.043|held|16.0|0.0|16.0|120.0
+NR impact_crater|0.0|40|120|0.900|0.870|1.043|held|32.0|0.0|32.0|120.0
+NR masked_pursuer|18.0|28|120|1.705|1.000|1.200|free|120.0|103.1|0.0|162.2
+NR basement_steam|25.0|24|90|1.200|0.717|0.861|held|81.5|81.5|16.0|90.0
+NM mast box 164
+NM mast whole 70
+NM mast off 6
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+NP alley_mouse off 85
+NP alley_mouse whole 1
+NP busker off 118
+NP cafe_tables fade 140
+NP cafe_tables whole 320
+NP chatting_mother box 53
+NP chatting_mother fade 18
+NP chatting_mother whole 50
+NP curfew_announce box 25
+NP curfew_announce whole 10
+NP firefight box 5
+NP firefight off 1
+NP food_cart fade 15
+NP food_cart whole 32
+NP homeless_yeller box 81
+NP homeless_yeller fade 55
+NP homeless_yeller whole 150
+NP ice_cream_van fade 19
+NP ice_cream_van whole 46
+NP leaf_blower box 35
+NP leaf_blower fade 61
+NP leaf_blower off 1
+NP leaf_blower whole 119
+NP loudspeaker box 100
+NP loudspeaker whole 40
+NP market_stall fade 52
+NP market_stall whole 132
+NP pigeon_flock box 164
+NP pigeon_flock fade 29
+NP pigeon_flock off 2
+NP pigeon_flock whole 53
+NP poster_crew_square off 1
+NP protest box 82
+NP protest off 6
+NP reversing_lorry fade 13
+NP reversing_lorry whole 54
+NW chatting_mother box 1624
+NW chatting_mother fade 248
+NW chatting_mother whole 772
+NW homeless_yeller box 3855
+NW homeless_yeller fade 738
+NW homeless_yeller whole 2315
+-- noise_critique.gd                     165530 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/noise_critique.gd. Not a green build.
+
+real	5m25.201s
+user	1m56.476s
+sys	0m17.835s

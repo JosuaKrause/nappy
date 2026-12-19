@@ -14,6 +14,8 @@ priority: now
 1. [every-number-the-citys-size-sets.md](every-number-the-citys-size-sets.md).
 2. [a-noise-carries-along-its-street.md](a-noise-carries-along-its-street.md).
 
+The signed plan for the second item is [plan.md](plan.md); the item lists its steps.
+
 **The band `now`** is the filer's proposal: it is part of the work of sandy-penguin, which is `now`.
 
-**Proposed, not asked for:** that each number is named in the design with its factor, and that a number tied to the size of a person or of a vehicle, and not to the city's, keeps its value and the design says so. The plainer alternative is one factor on every timing and every reach. A noise whose reach the design would leave as it is goes to the player as a question first, since their words name noise.
+**Proposed, not asked for:** that each number is named in the design with its factor, and that a number tied to the size of a person or of a vehicle, and not to the city's, keeps its value and the design says so. The plainer alternative is one factor on every timing and every reach. **What chases her** (the dog that charges, the guard at a door, the robber in his alley, the four who give chase) **and the last day's explosion keep their round reach** while every other noise is shaped along its street: the orchestrating session's ruling, built on the pick and told in the plan (`plan.md`, section 8), open to the player's overturn. It was read from their words (inbox #2389 in jolly-otter), whose question named those among what would keep their reach and whose answer shapes the noise in the way that suits the game; the reading that a kept reach is such a shape is the filer's, so nothing waits on it and nothing goes to the board. The shape itself, the share of 0.8, the peaks and the steps are the two planners' proposal in the plan, signed by both, in place of this entry's first proposal of 6/5 along the street for every noise.
