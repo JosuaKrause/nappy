@@ -61,3 +61,35 @@
 11. **Read as:** (the assistant's interpretation, not the player's words)
 
     On a street running across, a parked van has to fill its sidewalk visibly, as it does on a street running up. How is open: it is shown to the player as pictures before step G of golden-pelican fixes the streets' sizes. Why it looks so: the picture shows ground running up the screen at 0.643 of its length, the van's 50 px of width as 32, while a sidewalk is 64 px on both kinds of street; so the sidewalk of a street running across is, in the world, half as wide again as that of a street running up.
+
+12. **Context** (the assistant's):
+
+    Said in the chat on 2026-12-19 right after "the horizontal van doesn't fill the sidewalk completely", of the same pictures. The models are seen by a camera with no vanishing point (orthographic), 40 degrees down: a height shows at 0.766 of its length and ground running up the screen at 0.643. The road of a street running across is planned two tiles wide (64 px) and that of a street running up three (96 px).
+
+13. **The player's words.**
+
+    > and horizontal streets are too narrow -- are you using an ortho transformation or do you do a perspective transformation?
+
+14. **Read as:** (the assistant's interpretation, not the player's words)
+
+    The road of a street running across looks too narrow: it gets wider on the screen, shown in the same sheet of pictures as the parked van. One way keeps the whole street at today's 192 px: a road of three tiles between two sidewalks of a tile and a half.
+
+15. **Context** (the assistant's):
+
+    Said in the chat on 2026-12-19 right after asking whether the transformation is orthographic or perspective, before that was answered.
+
+16. **The player's words.**
+
+    > with orthographic projection I think the horizontal / vertical divergence wouldn't happen anymore
+
+17. **Read as:** (the assistant's interpretation, not the player's words)
+
+    The player wants a vehicle to take the same room on a street running across as on one running up. The models are already seen without a vanishing point; the divergence comes from the camera's tilt, which shortens the ground running up the screen to 0.643, while the streets' tiles are drawn as if seen from straight above. It goes away when the vehicles' ground is drawn unshortened too (their depth 1 / 0.643, about 1.56 times as now), as the tiles are. That is a way of its own in the sheet of pictures.
+
+18. **Context** (the assistant's):
+
+    Said in the chat on 2026-12-19, answering the fix that was proposed: the ground of the vehicles drawn at the same scale as the tiles in both directions, and both roads 96 px wide, shown beside what is planned and two cheaper ways.
+
+19. **The player's words.**
+
+    > let's see how it looks
