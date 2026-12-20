@@ -1,0 +1,48 @@
+What each body standing still on a sidewalk leaves free, in px: toward the low edge of the screen / toward the high one
+(left / right on a street running up, up / down on one running across). Negative: over the curb's line or into a house.
+She fits through 28. `role` is what the day's placement takes the row for; the rows with none of their own ground stand as seals.
+
+today's streets (sidewalks of 64px)
+row               up, west        up, east        across, north   across, south   role
+skip              26 / -6         -6 / 26         26 / -6         -6 / 26         FRICTION  main
+                  10 / 10         10 / 10         20 / 0          20 / 0          FRICTION  here
+scaffolding       0 / 0           0 / 0           0 / 0           0 / 0           FRICTION  (main and here)
+moving_van        24 / -8         -8 / 24         24 / -8         -8 / 24         FRICTION  main
+                  8 / 8           8 / 8           16 / 0          16 / 0          FRICTION  here
+cafe_tables       8 / 8           8 / 8           8 / 8           8 / 8           WALL  (main and here)
+delivery_van      26 / -6         -6 / 26         26 / -6         -6 / 26         WALL  main
+                  10 / 10         10 / 10         20 / 0          20 / 0          WALL  here
+market_stall      4 / 4           4 / 4           4 / 4           4 / 4           WALL  (main and here)
+leaf_blower       21 / 21         21 / 21         21 / 21         21 / 21         WALL  (main and here)
+construction      0 / 0           0 / 0           0 / 0           0 / 0           WALL  (main and here)
+repair_van        24 / -8         -8 / 24         24 / -8         -8 / 24         WALL  main
+                  8 / 8           8 / 8           16 / 0          16 / 0          WALL  here
+ice_cream_van     24 / -8         -8 / 24         24 / -8         -8 / 24         WALL  main
+                  8 / 8           8 / 8           16 / 0          16 / 0          WALL  here
+food_cart         34 / 2          2 / 34          34 / 2          2 / 34          FRICTION  (main and here)
+reversing_lorry   -12 / 20        20 / -12        -12 / 20        20 / -12        WALL  (main and here)
+poster_crew       5 / 37          37 / 5          5 / 37          37 / 5          FRICTION  (main and here)
+night_raid        -12 / -12       -12 / -12       -12 / -12       -12 / -12       WALL  (main and here)
+
+the player's streets (80px up, 72px across)
+row               up, west        up, east        across, north   across, south   role
+skip              38 / -2         -2 / 38         32 / -4         -4 / 32         FRICTION  main
+                  18 / 18         18 / 18         27 / 1          27 / 1          FRICTION  here
+scaffolding       4 / 4           4 / 4           0 / 0           0 / 0           FRICTION  (main and here)
+moving_van        36 / -4         -4 / 36         30 / -6         -6 / 30         FRICTION  main
+                  16 / 16         16 / 16         24 / 0          24 / 0          FRICTION  here
+cafe_tables       16 / 16         16 / 16         12 / 12         12 / 12         WALL  (main and here)
+delivery_van      38 / -2         -2 / 38         32 / -4         -4 / 32         FRICTION  main
+                  18 / 18         18 / 18         27 / 1          27 / 1          WALL  here
+market_stall      12 / 12         12 / 12         8 / 8           8 / 8           WALL  (main and here)
+leaf_blower       29 / 29         29 / 29         25 / 25         25 / 25         WALL  (main and here)
+construction      4 / 4           4 / 4           0 / 0           0 / 0           WALL  (main and here)
+repair_van        36 / -4         -4 / 36         30 / -6         -6 / 30         FRICTION  main
+                  16 / 16         16 / 16         24 / 0          24 / 0          WALL  here
+ice_cream_van     36 / -4         -4 / 36         30 / -6         -6 / 30         WALL  main
+                  16 / 16         16 / 16         24 / 0          24 / 0          WALL  here
+food_cart         46 / 6          6 / 46          40 / 4          4 / 40          FRICTION  (main and here)
+reversing_lorry   -8 / 32         32 / -8         -10 / 26        26 / -10        WALL  main
+                  -3 / 27         27 / -3         -10 / 26        26 / -10        WALL  here
+poster_crew       9 / 49          49 / 9          7 / 43          43 / 7          FRICTION  (main and here)
+night_raid        -4 / -4         -4 / -4         -8 / -8         -8 / -8         WALL  (main and here)

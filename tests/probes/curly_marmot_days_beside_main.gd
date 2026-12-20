@@ -15,7 +15,7 @@ extends RefCounted
 ##     tools/test.sh probes/curly_marmot_days_beside_main.gd
 
 const CITIES := 6
-const DAYS: Array[int] = [1, 2, 3, 7, 11, 14]
+const DAYS: Array[int] = [1, 2, 3, 7, 10, 11, 14]
 const CELL := 8
 const CLEAR := 14.0
 

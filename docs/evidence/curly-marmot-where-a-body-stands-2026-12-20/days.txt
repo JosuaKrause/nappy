@@ -1,0 +1,52 @@
+Six cities summed. What of the city she reaches from her door, and how many of each row stand, as main / here.
+A single number is the same on both.
+
+main  day 1 doors 0/0 calm tiles 2772/2802 sidewalk tiles 58776/64608 lessons 18/18
+here  day 1 doors 0/0 calm tiles 2772/2802 sidewalk tiles 58217/64608 lessons 18/18
+main  day 2 doors 0/0 calm tiles 2755/2802 sidewalk tiles 59148/64608 lessons 12/12
+here  day 2 doors 0/0 calm tiles 2755/2802 sidewalk tiles 58727/64608 lessons 12/12
+main  day 3 doors 0/0 calm tiles 2779/2802 sidewalk tiles 59250/64608 lessons 0/0
+here  day 3 doors 0/0 calm tiles 2779/2802 sidewalk tiles 58816/64608 lessons 0/0
+main  day 7 doors 0/0 calm tiles 2777/2802 sidewalk tiles 57752/64608 lessons 0/0
+here  day 7 doors 0/0 calm tiles 2777/2802 sidewalk tiles 57363/64608 lessons 0/0
+main  day 10 doors 251/251 calm tiles 2339/2362 sidewalk tiles 59655/64608 lessons 0/0
+here  day 10 doors 251/251 calm tiles 2339/2362 sidewalk tiles 59492/64608 lessons 0/0
+main  day 11 doors 219/219 calm tiles 1791/1832 sidewalk tiles 59059/64608 lessons 0/0
+here  day 11 doors 219/219 calm tiles 1791/1832 sidewalk tiles 58894/64608 lessons 0/0
+main  day 14 doors 218/218 calm tiles 1593/1667 sidewalk tiles 52841/64608 lessons 0/0
+here  day 14 doors 218/218 calm tiles 1593/1667 sidewalk tiles 52683/64608 lessons 0/0
+
+row                             day 1      day 2      day 3      day 7     day 10     day 11     day 14
+alley_mouse                        20         13         16         19         11         19         29
+alley_robbery                       0          0          0          0         11          7          9
+barricade                           0          0          0          0          0          0        104
+burnt_out_car                       0          0          0        364        216        188        252
+burst_water_main                  160        132        132         83         49         51         42
+busker                              0         34         23         25         23         25         18
+cafe_tables                       449        343        384        296        138        131        142
+car_accident                        0        103        106         95         48         34         35
+charging_dog                        0          0          0         23    18 / 19         17         16
+chatting_mother               17 / 16         17         26         26         19         22         15
+closing_roadblock                   0          0          0          8          6          9         10
+collapsed_frontage                  0          0          0        100         55         59         58
+construction                        0        335        281        217        118        125        119
+delivery_van                287 / 289  232 / 233  260 / 261        189         95  109 / 110  112 / 113
+fallen_tree                         5          4          6          4          1          1          3
+food_cart                           0         29         22         22          0          0          0
+homeless_yeller                    45         32         48         42         52         61         56
+ice_cream_van                       0    15 / 20    17 / 21    14 / 17         13    17 / 19     8 / 10
+leaf_blower                        90    77 / 76         63         52         27    40 / 39         30
+loudspeaker                         0          0          0         35         34         35         34
+market_stall                      338        280        268        247         96        106         94
+moving_van                        339        245        219        142         97         97         59
+night_raid                          0          0          0          0          6          0          0
+pigeon_flock                  58 / 59         40         37         44         57         58         54
+playground                         22         22         22         22         14         12          9
+protest                             0          0          0          0          0          0         68
+repair_van                          0         18    19 / 20         10     8 / 10         14          3
+reversing_lorry                     0          0      9 / 8         10         12         12         15
+roadblock                           0          0          0         19  399 / 397        426        446
+scaffolding                       216        119        126        104         54         51         56
+skip                              181        122        124        107         53         48         58
+squirrels                          15          9         10         10          8          7          0
+works_fence                        10          9         10          4          2          3          5
