@@ -84,8 +84,8 @@ func refresh_street_trees() -> void:
 	_fake_asked.append("refresh_street_trees")
 	var emptied := 0
 	if _fake_map != null:
-		for pit in StreetTrees.planted(_fake_map):
-			if _fake_map.is_tree_pit_emptied(pit.tile):
+		for pit in _fake_map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+			if _fake_map.is_tree_pit_emptied(pit.tile()):
 				emptied += 1
 	_fake_emptied_at_refresh.append(emptied)
 

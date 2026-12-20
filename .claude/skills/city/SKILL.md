@@ -14,6 +14,10 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **Which tile a place is in, and where a tile lies in px, are asked of the map's grid** (`WorldMap.grid()`, `TileGrid`):
   no reader divides a place by a tile's size or multiplies a tile's number by it. `tools/check_tile_arithmetic.py` holds
   it, with a table of the lengths and the files still to convert.
+- **What stands on the streets for the whole run, the street trees, is asked of the map's fixtures** (`WorldMap.fixtures()`,
+  `CityFixtures`): which there are, the tiles the day is refused for them, the streets that have one, the nearest to a
+  place. Only that object asks a placer (`StreetTrees.planted()`), once, when the map is finished (`CityMap.lay_fixtures()`);
+  whatever changes what stands after that lays them again, and no reader asks a placer past it.
 - **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
   a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.

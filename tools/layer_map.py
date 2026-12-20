@@ -113,9 +113,12 @@ FILES: dict[str, str] = {
     "src/city/block_layout.gd": "model",
     "src/city/block_plan.gd": "model",
     "src/city/city_exit.gd": "data",
+    # what stands on the streets for the run, laid once from the finished map and held by it
+    "src/city/city_fixtures.gd": "model",
     "src/city/city_generator.gd": "model",
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
+    "src/city/fixture.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",

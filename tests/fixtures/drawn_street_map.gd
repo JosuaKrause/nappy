@@ -2,7 +2,8 @@ class_name DrawnStreetMap
 extends RefCounted
 ## **A full-size map of nothing but its streets, with the ground a case names drawn on it** (`StreetMap.full()`
 ## and what a case adds): the street trees on the tiles it lists (the authored-scene tree list,
-## `CityMap.set_recipe_trees()`, which `StreetTrees` reads in place of the generator's runs), the
+## `CityMap.set_recipe_trees()`, which `StreetTrees` reads in place of the generator's runs when the
+## map's fixtures are laid), the
 ## precincts it lists (`CityMap.add_precinct()`, the records the generator writes), the block she
 ## lives on and a swing park (a one-block park with a playground, planned and carved as the generator
 ## plans and carves one and painted by the map's own repaint). A suite that asks what a seal, a
@@ -46,6 +47,7 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 	if notch.has_area():
 		map.fill_rect(notch, GameEnums.TileType.HOME)
 	map.keep_dawn_ground()
+	map.lay_fixtures()
 	return map
 
 ## Plans `anchor` as a park that stays one until the swing's day, is forced open on it and is taken once she

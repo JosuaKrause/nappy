@@ -86,10 +86,6 @@ var _tiles := {}
 var _offers := {}
 ## The question a row asks for a role -> tile -> how many times it is offered.
 var _role_offers := {}
-## Every tile under a street tree's footprint, as a set (`StreetTrees.footprint_tiles()`): one scan
-## of the city's pits a walk, made when first asked. The trees are fixed for the run.
-var _trees := {}
-var _trees_are_known := false
 ## The home street's tile rect, asked once a ground (`_doorstep()`).
 var _doorstep_rect := Rect2i()
 var _doorstep_is_known := false
@@ -257,7 +253,7 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 	if not _map.in_bounds(tile) or not def.ground_kinds().has(_map.tile_at(tile)):
 		return false
 	if _map.is_closed(tile) or _doorstep().has_point(tile) or _map.is_held_at(tile) \
-			or _map.is_on_home_block(tile) or _tree_tiles().has(tile) \
+			or _map.is_on_home_block(tile) or _map.fixtures().refused_tiles().has(tile) \
 			or _station_of(def).has_point(tile + Vector2i.UP) \
 			or not _wants_this_side(tile, side):
 		return false
@@ -285,7 +281,7 @@ func _scanned(def: EventDef, side: int) -> Array[Vector2i]:
 ## `Weights.precinct()` times over.
 func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 	var doorstep := _doorstep()
-	var trees := _tree_tiles()
+	var refused := _map.fixtures().refused_tiles()
 	var station := _station_of(def)
 	var precinct := _weights.precinct()
 	var open: Array[Vector2i] = []
@@ -293,7 +289,7 @@ func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 		for candidate in _map.tiles_of_type(type as GameEnums.TileType):
 			if _map.is_closed(candidate) or doorstep.has_point(candidate) \
 					or _map.is_held_at(candidate) or _map.is_on_home_block(candidate) \
-					or trees.has(candidate) \
+					or refused.has(candidate) \
 					or station.has_point(candidate + Vector2i.UP) \
 					or not _wants_this_side(candidate, side):
 				continue
@@ -320,12 +316,6 @@ func _station_of(def: EventDef) -> Rect2i:
 	if def.burns_its_front() and _map.has_power_station():
 		return _map.lattice().blocks_rect(_map.power_station_blocks())
 	return Rect2i()
-
-func _tree_tiles() -> Dictionary:
-	if not _trees_are_known:
-		_trees = StreetTrees.footprint_tiles(_map)
-		_trees_are_known = true
-	return _trees
 
 ## A tile whose two coordinates are **both** inside a street: a junction, belonging to two streets
 ## at once. A spread's look and its place on the sidewalk band both give up there, for there is no

@@ -394,7 +394,7 @@ func _test_tree_runs_are_fixed_for_the_seed(t: TestRunner) -> void:
 			% [first.size(), second.size(), third.size()])
 	var same := true
 	for i in mini(first.size(), second.size()):
-		if first[i].position != second[i].position or first[i].segment_key != second[i].segment_key:
+		if first[i].place() != second[i].place() or first[i].street() != second[i].street():
 			same = false
 	t.check(same, "the same seed plants the same trees in the same pits")
 
@@ -449,10 +449,8 @@ func _check_a_full_lattice_is_lined_by_a_handful_of_runs(t: TestRunner) -> void:
 	var planted := StreetTrees.planted(map)
 	t.check(not planted.is_empty(), "and the runs carry trees")
 	for tree in planted:
-		t.check(run_streets.has(tree.segment_key),
-				"the tree at %s stands on a street of a run (%s)" % [tree.tile, tree.segment_key])
-	for key: Vector3i in StreetTrees.segment_keys_with_trees(map):
-		t.check(run_streets.has(key), "the street %s with a tree on it is in a run" % key)
+		t.check(run_streets.has(tree.street()),
+				"the tree at %s stands on a street of a run (%s)" % [tree.tile(), tree.street()])
 
 ## Every street but one line of eleven blocks is out of the lattice: whatever runs there are lie on it.
 func _check_runs_stay_on_the_one_street_line_that_may_take_them(t: TestRunner) -> void:
@@ -469,8 +467,8 @@ func _check_runs_stay_on_the_one_street_line_that_may_take_them(t: TestRunner) -
 				"the run at %d along %d (horizontal: %s) lies on the street line left"
 				% [run.first, run.index, run.horizontal])
 	for tree in StreetTrees.planted(map):
-		t.check(tree.segment_key.z == 0 and tree.segment_key.y == line,
-				"the tree at %s stands on the street line left" % tree.tile)
+		t.check(tree.street().z == 0 and tree.street().y == line,
+				"the tree at %s stands on the street line left" % tree.tile())
 
 ## A run is taken whole or not at all (a run is a *place*, never a trimmed stretch): two streets in
 ## the lattice in a row are fewer than the shortest run, so none is laid there.
@@ -542,13 +540,13 @@ func _test_pits_keep_their_spacing_across_a_whole_run(t: TestRunner) -> void:
 	for map in _maps:
 		var by_line := {}
 		for tree in StreetTrees.planted(map):
-			var horizontal := tree.segment_key.z == 0
+			var horizontal := tree.street().z == 0
 			# One key per kerb line: the axis, the cross coordinate the row stands on, and nothing
 			# about which street of the run a given pit belongs to.
 			var line := Vector3i(1 if horizontal else 0,
-					tree.tile.y if horizontal else tree.tile.x, 0)
+					tree.tile().y if horizontal else tree.tile().x, 0)
 			var row: Array = by_line.get(line, [])
-			row.append(tree.position.x if horizontal else tree.position.y)
+			row.append(tree.place().x if horizontal else tree.place().y)
 			by_line[line] = row
 		for line: Vector3i in by_line:
 			var row: Array = by_line[line]
@@ -571,12 +569,12 @@ func _test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t: TestRunner) -
 	for i in 12:
 		var last := {}
 		var pits := StreetTrees.planted(_drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i))
-		pits.sort_custom(func(a: StreetTrees.Planted, b: StreetTrees.Planted) -> bool:
-			return a.position.x + a.position.y < b.position.x + b.position.y)
+		pits.sort_custom(func(a: Fixture, b: Fixture) -> bool:
+			return a.place().x + a.place().y < b.place().x + b.place().y)
 		for tree in pits:
-			var across := tree.segment_key.z == 0
-			var line := Vector2i(1 if across else 0, tree.tile.y if across else tree.tile.x)
-			var at := tree.position.x if across else tree.position.y
+			var across := tree.street().z == 0
+			var line := Vector2i(1 if across else 0, tree.tile().y if across else tree.tile().x)
+			var at := tree.place().x if across else tree.place().y
 			if last.has(line):
 				nearest[across] = minf(nearest[across], at - float(last[line]))
 			last[line] = at
@@ -593,14 +591,14 @@ func _test_a_pit_is_on_its_streets_inner_sidewalk_on_streets_of_two_widths(t: Te
 	var astray: Array[Vector2i] = []
 	for i in 6:
 		for tree in StreetTrees.planted(_drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i)):
-			var key := tree.segment_key
+			var key := tree.street()
 			var up := key.z == 1
-			var at := tree.tile - Vector2i(15 * key.x, 14 * key.y)
+			var at := tree.tile() - Vector2i(15 * key.x, 14 * key.y)
 			sides[up][at.x if up else at.y] = true
 			# A street up passes a street of six before its block, one across a street of seven.
 			var along := at.y - 6 if up else at.x - 7
-			if along < 1 or along > 6 or tree.position != (Vector2(tree.tile) + Vector2(0.5, 0.5)) * 32.0:
-				astray.append(tree.tile)
+			if along < 1 or along > 6 or tree.place() != (Vector2(tree.tile()) + Vector2(0.5, 0.5)) * 32.0:
+				astray.append(tree.tile())
 	for up: bool in [true, false]:
 		var found: Array = (sides[up] as Dictionary).keys()
 		found.sort()
@@ -653,15 +651,15 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 	for map in _maps:
 		for tree in StreetTrees.planted(map):
 			checked += 1
-			var horizontal := tree.segment_key.z == 0
-			var along: int = tree.tile.x if horizontal else tree.tile.y
+			var horizontal := tree.street().z == 0
+			var along: int = tree.tile().x if horizontal else tree.tile().y
 			var crossing := Lattices.game().cross_streets(not horizontal)
 			var within := posmod(along, crossing.period())
 			t.check(within >= crossing.width(),
-					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile])
+					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile()])
 			var into_block := within - crossing.width()
 			t.check(into_block >= 1 and into_block <= Lattices.game().block() - 2,
-					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile])
+					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile()])
 	t.check(checked > 0, "there were pits to check (%d)" % checked)
 
 ## A street tree keeps its upright art in the y-sorted entity layer, while the bed it stands in is
@@ -682,7 +680,7 @@ func _test_street_tree_beds_are_ground_decals(t: TestRunner) -> void:
 	var library := AtlasLibrary.new()
 	RunCity.build(city, run, map, null, false, library)
 	var decals: CityDecals = city.get_node("Decals")
-	var planted := StreetTrees.planted(map)
+	var planted := map.fixtures().of_kind(Fixture.Kind.STREET_TREE)
 	var recorder := RecordingSceneryDrawer.new()
 	decals.draw_through(recorder)
 	city.prepare_scenery_in(Rect2(map.doorstep_world_position() - Tuning.VIEW_HALF_EXTENT,
@@ -718,7 +716,7 @@ func _test_street_tree_beds_are_ground_decals(t: TestRunner) -> void:
 ## bed of a planted tree drawn once, through the drawer they are handed.
 func _test_unstreamed_decals_draw_every_bed(t: TestRunner) -> void:
 	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
-	var planted := StreetTrees.planted(map)
+	var planted := map.fixtures().of_kind(Fixture.Kind.STREET_TREE)
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(CityDecals.DECORATION_ATLAS)
 	var recorder := RecordingSceneryDrawer.new()
@@ -749,11 +747,11 @@ func _beds_drawn(shown: Array[Dictionary], bed: Texture2D) -> Dictionary:
 ## Every planted tree whose pit the map has not emptied has one bed (`bed`, the picture) drawn
 ## centred on its position at the picture's own size, and nothing else is drawn as a bed.
 func _check_one_bed_for_each_tree(t: TestRunner, beds: Dictionary, bed: Texture2D,
-		planted: Array[StreetTrees.Planted], map: CityMap, what: String) -> void:
+		planted: Array[Fixture], map: CityMap, what: String) -> void:
 	var expected := {}
 	for entry in planted:
-		if not map.is_tree_pit_emptied(entry.tile):
-			var rect := Rect2(entry.position - bed.get_size() * 0.5, bed.get_size())
+		if not map.is_tree_pit_emptied(entry.tile()):
+			var rect := Rect2(entry.place() - bed.get_size() * 0.5, bed.get_size())
 			expected[rect] = expected.get(rect, 0) + 1
 	t.check(not expected.is_empty(), "%s: there are beds to draw (%d)" % [what, expected.size()])
 	t.check(beds == expected,

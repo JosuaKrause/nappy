@@ -109,9 +109,9 @@ func compose(recipe: Dictionary, run: RunState, world: DayWorld, start: Vector2,
 			return Vector2i(a.lot[1], a.lot[0]) < Vector2i(b.lot[1], b.lot[0]))
 	stretch["buildings"] = buildings
 	var trees: Array = []
-	for planted in StreetTrees.planted(map):
-		if ground.has(planted.tile):
-			trees.append([planted.tile.x, planted.tile.y])
+	for tree in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		if ground.has(tree.tile()):
+			trees.append([tree.tile().x, tree.tile().y])
 	trees.sort()
 	stretch["trees"] = trees
 	var props: Array = []

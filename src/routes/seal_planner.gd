@@ -325,8 +325,9 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 	# clear); `lined` is which streets may carry a fallen tree at all; `emptied` collects the pits
 	# today's fallen-tree seals take, handed to the map whole at the end so `City` knows which
 	# trees are missing.
-	var trees := StreetTrees.footprint_tiles(map)
-	var lined := StreetTrees.segment_keys_with_trees(map)
+	var trees := map.fixtures().refused_tiles()
+	# A copy: the streets no tree may fall on today are taken out of it below.
+	var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE).duplicate()
 	if not spec.seals_off_the_main_road():
 		_leave_out_streets_whose_tree_falls_on_the_main_road(rows, map, lined)
 	var emptied: Array[Vector2i] = []
@@ -981,8 +982,8 @@ static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: Street
 		if not pit:
 			pit = _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open)
 		if pit:
-			emptied.append(pit.tile)
-			return pit.tile.x if segment.horizontal else pit.tile.y
+			emptied.append(pit.tile())
+			return pit.tile().x if segment.horizontal else pit.tile().y
 		return middle
 	for end_cells_only: bool in [false, true]:
 		for step in count:
@@ -1012,10 +1013,10 @@ static func _leave_out_streets_whose_tree_falls_on_the_main_road(rows: EventCata
 ## `end_cells_only` its end cells alone). Null when the street has no such pit.
 static func _pit_to_fell(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, keeps_the_main_road_open: bool,
-		route: RouteSource = null, end_cells_only := false) -> StreetTrees.Planted:
+		route: RouteSource = null, end_cells_only := false) -> Fixture:
 	var centre := map.tile_rect_to_world(segment.tile_rect()).get_center()
-	for pit in StreetTrees.pits_nearest_first(map, segment.key(), centre):
-		var along := pit.tile.x if segment.horizontal else pit.tile.y
+	for pit in map.fixtures().nearest_first(Fixture.Kind.STREET_TREE, segment.key(), centre):
+		var along := pit.tile().x if segment.horizontal else pit.tile().y
 		if keeps_the_main_road_open and _covers_the_main_road(rows, map, segment, candidate, along):
 			continue
 		if not _covers_the_walk(rows, map, segment, candidate, along, route, end_cells_only):
