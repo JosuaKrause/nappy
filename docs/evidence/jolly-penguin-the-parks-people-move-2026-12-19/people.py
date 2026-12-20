@@ -743,7 +743,9 @@ class Work:
                     stays = left_behind(parts)
                     for part in parts:
                         part.hide_render = part not in stays
-                    self.save(f"child_{way}_{pose[:-2]}_left", stage.seen(stays, {part: own[part] for part in stays}, way)[1])
+                    self.save(
+                        f"child_{way}_{pose[:-2]}_left", stage.seen(stays, {part: own[part] for part in stays}, way)[1]
+                    )
                 gone(parts)
 
     def children_on_foot(self):
@@ -788,7 +790,6 @@ class Work:
                 made.mesh(points, kept, color, flat, smooth)
             corner.render(seat.turned(made, WAYS[way]), *seat.CANVAS[way], self.out / f"bench_{way}_before.png")
 
-
     def short_bench(self):
         """The bench as long as the game's, whose legs stand where its legs stand, and the shadow of it alone and of it
         with somebody on it, in one picture: two laid over each other would be darker where they meet."""
@@ -803,7 +804,9 @@ class Work:
                 parts = body.struck(moves, True) + top
                 made[f"park_bench_{pose}"] = seat.joined(made["park_bench"], solid(parts))
                 gone(parts)
-        corner.render(seat.turned(made["park_bench"], WAYS["south"]), *SHORT["canvas"], self.out / "park_bench.png", True)
+        corner.render(
+            seat.turned(made["park_bench"], WAYS["south"]), *SHORT["canvas"], self.out / "park_bench.png", True
+        )
         for name, model in made.items():
             turned = seat.turned(model, WAYS["south"])
             corner.render(turned.pressed(), *SHORT["shadow"], self.out / f"{name}_shadow.png")
@@ -873,7 +876,8 @@ def shown():
 def install(out, art, heads):
     """Cuts every group to the smallest canvas that holds all of its pictures and writes them where the game reads them."""
     groups, shadows = shown()
-    anchors = {"head": HEAD_CANVAS[1], "bench": SHORT["canvas"][1]} | {kind: at for kind, (_size, at) in CANVAS.items()}
+    anchors = {"head": HEAD_CANVAS[1], "bench": SHORT["canvas"][1]}
+    anchors |= {kind: at for kind, (_size, at) in CANVAS.items()}
     fallen = {"bench": SHORT["shadow"][1]} | {kind: at for kind, (_size, at) in SHADOW_CANVAS.items()}
     places = {"pictures": {}, "shadows": {}}
     for part, folder, named, ground in (

@@ -1,8 +1,9 @@
 # The people of a park, each with a small motion
 
 Who sits on a bench, who stands on the grass and a child on the sand, modelled in Blender in the poses a small motion
-needs, and shown moving. Nothing in the game changes: these are pictures to look at, for step 1 of the queue entry
-`docs/todo/2026-12-19-jolly-penguin/`.
+needs, and shown moving, for the queue entry jolly-penguin, every person who stands in one place has some motion. The
+pictures here are put together to look at and are no capture of the game; `people.py` also installs the game's own
+(below), and what the game shows is in `docs/evidence/jolly-penguin-park-people-in-the-game-2026-12-19/`.
 
 **Claim.** A blink, a breath, a turn of the head and now and then another way of sitting or standing can all be seen at
 the size on screen, and no two of the people shown move in step.
@@ -60,8 +61,8 @@ seat of `docs/evidence/dappled-gecko-bench-from-the-side-2026-12-19/`. That pede
 blink shows, so nobody here does. The child is a model of its own, 1.06 m tall, with a head nearly as large as a
 grown-up's and short limbs. A child who faces left is left-handed: with the pail on the far side, the face would hide it.
 
-On day 12 the police walk the park's people out, and the game draws a child who leaves with the park's own picture
-(`ParkLeaver`). A kneeling child would slide out with its pail and its sand, so the code step needs a child that walks.
+On day 12 the police walk the park's people out. A kneeling child would slide out with its pail and its sand, so the same
+child is also rendered on its feet, standing and in two steps, and its pail and sand once more without it, to stay.
 
 ## What it costs
 
@@ -97,6 +98,8 @@ prints the numbers above. The parts are not kept here. From the root of the repo
 Made from main at 340571419da498a881af522b6e7bed20a48c045b. The game's own pictures come from there too.
 Rendered in one run and in four, one for each `--only`, the pictures of the parts are the same byte for byte.
 
+The parts `foot`, `bench` and the pictures of what a child leaves are the game's alone and are in no picture here.
+
 ```bash
 here=docs/evidence/jolly-penguin-the-parks-people-move-2026-12-19
 tools/svg-preview.sh --scale 1 --out DIR/today art/crowd/park_bench.svg \
@@ -104,3 +107,21 @@ tools/svg-preview.sh --scale 1 --out DIR/today art/crowd/park_bench.svg \
 blender --background --factory-startup --python-exit-code 1 --python $here/people.py -- --out DIR/people
 uv run python $here/park.py --renders DIR/people --today DIR/today --out $here
 ```
+
+## The pictures of the game
+
+```bash
+blender --background --factory-startup --python-exit-code 1 --python $here/people.py -- --out DIR/people \
+    --game art/illustrated
+```
+
+After rendering, `--game` cuts each kind to the smallest canvas that holds all its pictures and writes those the game shows to
+`art/illustrated/park-people/`, their shadows to `art/illustrated/long-shadows/park_*.png`, and to `places.json` beside the
+pictures every canvas, its ground point and the place of the head in each pose. `--only --game art/illustrated`, with no part
+named, installs from a folder already rendered. The game shows who sits from the front, who stands and who plays from the
+front and both sides, and a child on foot from all four; the rest stays in `DIR`. The pictures are lines of
+`assets/atlases/membership.json`, and the code's copies of the places (`src/city/park_person_look.gd`) are held to
+`places.json` by `tests/test_park_person_look.gd`.
+
+**The bench is 30 pixels long here, not the 48 of the pictures above**: the game's people keep 32 pixels clear for a bench,
+and its two end legs stand where the legs of the game's old bench stood.
