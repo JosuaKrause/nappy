@@ -31,7 +31,7 @@ stands there.
   same switched-off kill as a lethal radius inside a body. The lead past the touch is what keeps it
   live.
 - **A car that has stood must not pull away into her.** It goes on standing while she is in its
-  lane within its warning, so every strike comes after `Tuning.CAR_HORN_TIME` of warning or from
+  lane within its warning, so every strike comes after a whole horn (`Tuning.car_horn_time()`) of warning or from
   her stepping into a moving car's path — the crowd car's contract, the carriageway and the horn,
   which is the one it keeps instead of a telegraph (**crowd-traffic**, "The traffic fairness
   contract").

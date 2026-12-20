@@ -209,7 +209,7 @@ The check is in px, on the suite's seeds with a day planned: past every body, wi
 - **Before the flip**: every step up to 15, which is lamps, lights and every body of the streets.
 - **After it**: the larger trees (1.4) and the parks, whose hedges, ways in and paths come with step 8 of feathery-hawk.
 - **The pictures do not wait for the flip.** The plan of sandy-penguin puts the kit's families (M1 to M4) and the step that installs trees, lamps, signals and the park's things (R1) in the line that runs after the flip. The street's fixtures are installed as a family of their own, `art/illustrated/street-fixtures/`, on the `street_kit` page, each shape with its long shadow on the shadows' page. The trees' pictures are installed by M4's family, for steps 18 and 19e, which lay them; R1 keeps the quay's lantern and rail.
-- **Beside curly-marmot's steps**: step 7b is not built beside E2 and S (`seal_planner.gd`); step 8 goes in before W2 and C (`walker_strategy.gd`).
+- **Beside curly-marmot's steps**: step 7b is not built beside S (`seal_planner.gd`); step 8 goes in before W2 and C (`walker_strategy.gd`).
 
 ## 5. The steps
 
@@ -245,7 +245,7 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | 15 | **Lamps on the sides and on the main road** | `fixture_kinds.gd` | 7a, 13 |
 | G | the flip | curly-marmot's | |
 | 16 | **Doors are a fact of the map** | new `front_doors.gd`; `building.gd` | G and the step that makes a bay two tiles (N of sandy-penguin) |
-| 17 | **Marks are drawn over crowns** | the event's mark | nothing |
+| 17 | **Marks are drawn over crowns** | the event's mark, and the arrow over a car or a thing | nothing |
 | 18 | **Street trees of three kinds at real size**, one kind a run; rules 5 and 6 begin for trees | `tree_pictures.gd`, `street_trees.gd`, `fixture_kinds.gd` | G, 16, 17 |
 | 19a | **The owner takes over a park's dressing**, nothing changed | new `park_fixture_plan.gd`; `city_fixtures.gd`, `city.gd` (`_dress_block()` moves into the owner) | feathery-hawk's step 8 |
 | 19b | Park lamps, gateposts and bins | `park_fixture_plan.gd`, `fixture_kinds.gd` | 19a, their pictures |

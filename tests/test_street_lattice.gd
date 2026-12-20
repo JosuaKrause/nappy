@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_where_the_players_streets_lie_on_the_map(t)
 	_test_a_point_across_the_players_streets(t)
 	_test_which_of_the_players_streets_binds(t)
+	_test_the_road_a_tile_stands_on(t)
 	_test_a_width_its_tiles_cannot_carry_is_refused(t)
 	_test_the_street_that_binds(t)
 	_test_the_grid_the_streets_lay(t)
@@ -380,8 +381,18 @@ func _test_which_of_the_players_streets_binds(t: TestRunner) -> void:
 	t.check(lattice.widest_street_px() == 288.0, "the widest street is the one up")
 	t.check(lattice.narrowest_sidewalk_px() == 72.0 and lattice.widest_sidewalk_px() == 80.0,
 			"the narrowest sidewalk is the one across and the widest the one up")
+	t.check(lattice.widest_road_px() == 128.0, "the widest road is the one up")
 	t.check(lattice.nearest_far_lane_px() == 36.0, "two lanes of a sidewalk are nearest on a street across")
 	t.check(lattice.longest_period_px() == 608.0, "the longest period is the wider street's")
+
+## **The road somebody stands on is her street's, and in a junction box the wider of its two**: on the fourth
+## street up, seven tiles of street and ten of block to a period, and the fourth across, six and ten.
+func _test_the_road_a_tile_stands_on(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	t.check(lattice.road_px_at(Vector2i(51 + 3, 48 + 11)) == 128.0, "in a street up, between two junctions: its 128")
+	t.check(lattice.road_px_at(Vector2i(51 + 12, 48 + 2)) == 96.0, "in one across: its 96")
+	t.check(lattice.road_px_at(Vector2i(51 + 3, 48 + 2)) == 128.0, "in the box of the two: the wider's 128")
+	t.check(lattice.road_px_at(Vector2i(51 + 12, 48 + 11)) == 0.0, "and in a block: no road")
 
 ## **A band whose tiles would be under 32 px or 56 and over is refused, and says why**; the widths the game and the
 ## fixtures stand on are not. 56 is twice her body's 28 px. **A width under zero is one of them**: 0 is the only

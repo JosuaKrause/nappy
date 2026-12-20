@@ -72,6 +72,7 @@ func run(t: TestRunner) -> void:
 	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	_test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t)
 	_test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t)
+	_test_the_walls_road_body_spans_its_road(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -1248,12 +1249,9 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 ## the bodies are placed by the street's bands and not counted by a body's radius, which lays four on 224px
 ## and puts a hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands
 ## on a sidewalk and the gate on the road, the boom reaches half the road either way, and a door leaves no
-## strip of 28px across the street that nothing covers. The wall's bodies are a tile in reach each, so on a
-## street whose bands are wider than that it leaves the hole between them their own length leaves and
-## none besides: 16px on a street of seven tiles and 20 on one of the player's running across, which she cannot
-## pass, and 32 and 48px on eight and nine and 40 on one of the player's running up, which she can, the length and
-## the picture being a later step's. The ground is a hand-laid map of each lattice,
-## since the case is the street's width and no seed lays a street of every width.
+## strip of 28px across the street that nothing covers, no more than the wall does
+## (`_test_the_walls_road_body_spans_its_road`, its widest seam in px). The ground is a hand-laid map of
+## each lattice, since the case is the street's width and no seed lays a street of every width.
 func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t: TestRunner) -> void:
 	for lattice in SpanningStreets.lattices():
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
@@ -1285,16 +1283,46 @@ func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t:
 			t.check(is_equal_approx(door[StreetSpread.ROAD].obstructs_within(), section.road_px() * 0.5),
 					"%s: the boom reaches half the road either way (%.0f of %.0f)"
 					% [name, door[StreetSpread.ROAD].obstructs_within(), section.road_px()])
-			# The wall's three bodies are one tile in reach each wherever they stand, so a street whose bands
-			# are wider than that leaves a hole between its bodies: what the bodies' own length leaves is
-			# all that may be open (the picture and the length are step G's of golden-pelican's plan).
-			var own_length := wall[0].obstructs_within()
-			var left_by_the_length := maxf(0.0, (section.width_px() * 0.5 - section.sidewalk_middle_px(0))
-					- 2.0 * own_length)
-			for bodies: Array[EventPlan] in [wall, door]:
-				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, bodies))
-				var is_the_wall := bodies == wall
-				t.check(gap < 28.0 or (is_the_wall and is_equal_approx(gap, left_by_the_length)),
-						"%s: %s leaves no strip of 28px across it but what the wall's bodies' own length "
-						% [name, "the wall" if is_the_wall else "the door"]
-						+ "leaves (%.0f of %.0f)" % [gap, left_by_the_length])
+			var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, door))
+			t.check(gap < 28.0, "%s: the door leaves no strip of 28px across it (%.0f)" % [name, gap])
+
+## **The road's body of a region's wall is as long as its road and as deep as a tile's reach either way**, so
+## no strip she could walk through (28px) is left across a walled street and no alley's mouth is
+## covered, on every width of street of `SpanningStreets`' lattices. The numbers are worked out by hand
+## from each street's bands: the body reaches half its road; a sidewalk's body reaches 32px either way from
+## the middle of its sidewalk, so a sidewalk of 64px is covered whole, one of 72 leaves 4px at the
+## buildings and 4 at the curb, and one of 80 leaves 8 and 8. Its spine lies across the street and its
+## rounding, what it is deep, is 32px, so on every street the body is 64px deep along it.
+func _test_the_walls_road_body_spans_its_road(t: TestRunner) -> void:
+	# Each lattice's road and widest seam, for its street running up and then for the one running across.
+	var by_hand: Array[Array] = [
+		[Lattices.game(), 64.0, 0.0, 64.0, 0.0],
+		[Lattices.seven_up_six_across(8, 2), 96.0, 0.0, 64.0, 0.0],
+		[Lattices.nine_up_eight_across(8, 2), 160.0, 0.0, 128.0, 0.0],
+		[Lattices.the_players_streets(), 128.0, 8.0, 96.0, 4.0],
+	]
+	for row: Array in by_hand:
+		var lattice: StreetLattice = row[0]
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var road: float = row[3 if horizontal else 1]
+			var seam: float = row[4 if horizontal else 2]
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var name := "a road of %.0fpx running %s" % [road, "across the screen" if horizontal else "up it"]
+			for at_a: bool in [true, false]:
+				var wall := SealPlanner.place_hard_on(rows, map, segment, "roadblock", at_a)
+				t.check(wall.size() == 3, "%s: the wall stands three bodies (%d)" % [name, wall.size()])
+				if wall.size() != 3:
+					continue
+				var pieces := BodyStance.of_plan(map, wall[StreetSpread.ROAD]).pieces()
+				t.check(pieces.size() == 1, "%s: the wall's road body is one piece (%d)" % [name, pieces.size()])
+				var shape := pieces[0].ground_shape()
+				t.close_to(shape.reach(), road * 0.5, "%s: the wall's road body reaches half the road" % name)
+				t.close_to(shape.rounding_radius(), 32.0, "%s: and is 64px deep along the street" % name)
+				t.check(absf(pieces[0].axis().dot(Vector2.RIGHT if horizontal else Vector2.DOWN)) < 0.001,
+						"%s: with its spine across the street (%s)" % [name, pieces[0].axis()])
+				for i: int in [0, 2]:
+					t.close_to(wall[i].obstructs_within(), 32.0, "%s: the sidewalk's body %d keeps its reach" % [name, i])
+				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, wall))
+				t.close_to(gap, seam, "%s: the widest strip left across the walled street" % name)

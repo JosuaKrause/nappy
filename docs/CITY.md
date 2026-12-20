@@ -2296,7 +2296,11 @@ sidewalk — and posts four guards between them, never six.** *(2026-09-25, PLAY
 8: "maybe four? one on each sidewalk. would that cover everything?")* The two sidewalk bodies keep
 the row's own two guards, one on each side of the band; the road body between them posts none,
 since a guard stands where she can walk up to it and the tarmac between the sidewalks is not that
-ground (`LookSpec.guard_sides()`, `SealPlanner.place_hard_on`). A crossing alley's own two mouth
+ground (`LookSpec.guard_sides()`, `SealPlanner.place_hard_on`). **The road body is as long as its
+road**, as a door's boom is (`BodySpec.Span.ROAD`), and 64px deep along the street on every width of
+road, so it lies over no alley's mouth; its picture is drawn over its whole length. A sidewalk's body
+is 64px long on the middle of its sidewalk, so what a wall leaves open is a seam beside it, half of
+what the sidewalk is wider than 64px, too narrow for her. A crossing alley's own two mouth
 bodies post one guard each rather than two — *(2026-09-25, the player: "one guard in alleys on
 each end")* — on the side facing out of the alley, never the one that would stand inside an alley
 walled at both ends where she can never reach (`RegionPlanner._alley_mouth_wall_body`,
@@ -2723,7 +2727,7 @@ which must not say *"at a zebra"* on a street that has none.
 - **The wave runs one way, and it cannot run two.** A car going with it holds its phase at
   every junction; a car going against it advances two travel times per junction and meets a green
   at chance. Measured on the wave alone: **93% green with it, 51% against**. It is not fixable —
-  a two-way wave needs a 5.7s cycle and the side green plus its ambers is 9.0s — and the
+  a two-way wave needs a 5.7s cycle and the side green plus its two ambers of 2 s is 9.0s — and the
   asymmetric offset beats every symmetric one on average. `Tuning.SIGNAL_PROGRESSION_BLOCKS`
   carries the derivation; `tests/crowd_rig.gd` walks a car down the platoon rather than
   restating the arithmetic.
@@ -2731,7 +2735,10 @@ which must not say *"at a zebra"* on a street that has none.
   is red, which is while the side street is green, so that green has to be longer than the walk
   across the carriageway with the doubled hard-fail margin. `tests/test_tuning_fairness.gd`'s signals check.
 - **The amber is a clearance period, not a warning.** The crossing arm stays red through it, and a
-  car too close to stop is counted as already in the box.
+  car too close to stop is counted as already in the box. So it is worked out from the box
+  (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
+  stop in, the box along the main road and the front half of its own body, the half that kills. That
+  is 2 s on a box of 192px and 2.4 s on one of 240.
 - **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its

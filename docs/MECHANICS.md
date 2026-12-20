@@ -603,13 +603,24 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 1. **The road itself.** The carriageway is painted, permanent and learnable, and the kerb is
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
-2. **The horn.** A car sounds it `1.6 s` out at anybody standing in its lane, which must
-   exceed the time to walk the whole width of the carriageway with the doubled margin every
-   hard fail is owed: `64px × 2 / 92 = 1.39 s`. The horn is itself a jolt (~8 points), so a
-   near miss costs something even when it stays a near miss. The crowd watches for it from
-   `CAR_HORN_SIGHT` (296px) out — wider than the 200px the strike and the give-way scan use,
-   since a fast car needs more than 200px of travel to sound the whole `1.6 s` — and
-   `tests/test_tuning_fairness.gd`'s traffic check checks that reach against the fastest car.
+2. **The horn.** A car sounds it at anybody standing in its lane, `1.6 s` of its own travel before
+   its nose reaches her on a road of 64px. The time comes from the width of the road she stands
+   on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
+   time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
+
+   | Road | At least, to be fair | The horn |
+   | --- | --- | --- |
+   | 64px | `64 × 2 / 92 = 1.39 s` | 1.6 s |
+   | 96px | 2.09 s | 2.2 s |
+   | 128px | 2.78 s | 2.9 s |
+
+   A car too slow to run anybody over times it from its middle instead, so the last of a car's roll to
+   a stand beside her sets off no new horn. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
+   of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
+   stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
+   horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
+   strike and the give-way scan use. `tests/test_tuning_fairness.gd`'s traffic check holds all of it,
+   by formula and by cars driven at her.
 
 The horn also raises the **exclamation mark over the player**, the load-bearing cue of the visual
 vocabulary. See docs/EVENTS.md.
@@ -617,7 +628,7 @@ vocabulary. See docs/EVENTS.md.
 **A patrol car keeps the same contract.** `police_patrol` is a car (docs/EVENTS.md, "Solid things
 are solid"): a solid body she walks round in every state, which ends the day only in front of its
 nose while it drives its route and she stands on the carriageway. Its warning is the same
-`Tuning.CAR_HORN_TIME` of its own travel before the strike, said with the same exclamation mark
+horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
 gives way where the crowd's cars do**: it stops short of a zebra she is waiting at on any street
@@ -629,8 +640,8 @@ traffic does not give way at a zebra, so what stands between her and a hard fail
 of the side street's green (`tests/test_tuning_fairness.gd`'s signals check). On the last night, after the blackout, the
 lights are dead: a spine junction is negotiated the way a side street's is, and crossing the spine
 is kept by the same two things every other street's carriageway is — the paint and the horn. The
-spine's carriageway is the same 64px as every street's and the horn is stated in seconds of the
-car's own travel, so the check above is the dark spine's check too. That night's roads are harder
+horn is the one the spine's own width asks for, in seconds of the car's own travel, so the check
+above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
 Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the

@@ -342,13 +342,14 @@ func body() -> BodySpec:
 	return _body
 
 ## **The row as it stands on the street at `at`**: a body that takes its length from its street
-## (`BodySpec.spanning()`: the roadblock, the closing roadblock, a door's boom) is as long as the street
-## at `at` is wide, and the row is its copy with that body. Itself for a row whose body takes its length
-## from no street, for `at` on no one street (a junction box, a block, ground with no place yet), and
-## for a street the row is already as long for. **The row as the catalogue holds it is the one for the
-## widest street**, so what is asked of the row before it stands anywhere (a placement's room, a rule's
-## clearance) is the conservative reading, and a plan holds the copy for the street it stands on
-## (`EventPlan`). A copy per direction is made once and kept.
+## (`BodySpec.spanning()`: the roadblock, the closing roadblock, a door's boom, the road's barrier
+## of a region's wall) is as long as the street at `at` is wide, and the row is its copy with that
+## body. Itself for a row whose body takes its length from no street, for `at` on no one street (a
+## junction box, a block, ground with no place yet), and for a street the row is already as long
+## for. **The row as the catalogue holds it is the one for the widest street**, so what is asked of
+## the row before it stands anywhere (a placement's room, a rule's clearance) is the conservative
+## reading, and a plan holds the copy for the street it stands on (`EventPlan`). A copy per
+## direction is made once and kept.
 func on_the_street_at(at: Vector2) -> EventDef:
 	if not _body.spans_a_street() or not at.is_finite():
 		return self
@@ -1609,9 +1610,9 @@ func validate() -> bool:
 					% [_id, "an obstruction" if obstructs_within() > 0.0 else "a place that ends the day"]
 					+ "in front of it")
 			return false
-			# Its warning is the crowd car's contract, `CAR_HORN_TIME` of its own travel ahead of the
-			# strike whatever its speed, so `tests/test_tuning_fairness.gd`'s traffic check is its
-			# check.
+			# Its warning is the crowd car's contract, the horn of the road she is on
+			# (`Tuning.car_horn_time()`) in seconds of its own travel ahead of the strike whatever its
+			# speed, so `tests/test_tuning_fairness.gd`'s traffic check is its check.
 		# A badge up alone is up for at most `Tuning.WARNING_ALONE_MAX`, whatever the row (inbox #569
 		# in busy-quail).
 	if warns_before_it_exists() and warned_for() > Tuning.WARNING_ALONE_MAX + 0.001:
