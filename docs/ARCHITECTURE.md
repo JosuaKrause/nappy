@@ -1619,7 +1619,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, a park's people, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the signal heads, the closure cause lying across the street, the other events) or the polygon
+  rendered from a model (the crowd, a park's people, the main road's traffic lights, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
@@ -1755,7 +1755,7 @@ field with its value before and after (`tests/shared_state.gd`).
   without the sabotage or beside the station, every window, light and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
-  `test_traffic_light.gd` (a signal head with no lamp), `test_traffic_signals.gd` (a dark junction
+  `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
   left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
   real city and crowd).
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each
