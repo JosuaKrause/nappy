@@ -298,7 +298,11 @@ static func _queue_walkable_neighbours(map: CityMap, tile: Vector2i, visited: Di
 ##   impassable. That is stronger than the calm count, and it is the one question that covers every
 ##   guarantee at once: the other calm areas, day 9's door and the power station's door, and every
 ##   street a route could need, since a park that is the only way between two parts of the city is a
-##   park a route still has to be allowed through.
+##   park she walks through herself, and the ground must stay whole for her. **No route the game plans
+##   goes through a park either way** (`RouteTree`, R2; inbox #2390 in jolly-otter, the player: "parks
+##   are not meant as cut through. A route shouldn't go through it in the first place"): a park
+##   refused here stays an open park for the day, which the tree keeps every route off, so the city
+##   owes the way round it.
 ##
 ## `protected` is never excluded: day 12's park, whose swing is the day's task. An area that is not
 ## calm today (requisitioned since, or never calm) is not in `map.calm_blocks_now()` and is passed over.

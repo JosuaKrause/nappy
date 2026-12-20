@@ -24,18 +24,13 @@ extends RefCounted
 ## spoil a park, the closures `ClosurePlanner` plans against the tree), none of which a drawn map
 ## lays at once, and each sweep's own count (`routes to ask`, `tiles examined`) is its premise check
 ## that it asked something. **Every other case is drawn**: the hand-laid map of five parks
-## (`_grown_on_the_fallback_map()`) under one roll, and `DrawnStreetMap` with parks and a power
+## (`_grown_on_the_five_parks_map()`) under one roll, and `DrawnStreetMap` with parks and a power
 ## station for the cases that plan a day. A drawn case holds one interaction of the growth and fails
 ## under a mutation of the code it holds, and what the drawn map lacks is what the sweeps above are
 ## for. **A share over the cities** (how much of a day's ground two areas share, how many areas are
 ## offered two routes, how much of the rim a gap is, how many areas are reached another way on
 ## another day) **is a measurement and not a test**: `tests/probes/gentle_otter_route_tree_shares.gd`
 ## prints each, and the rule each stood in for is a drawn case with an exact answer.
-##
-## **Two private reads, stated here**: `_r2_fallbacks` and `_r2_fallback_areas`, how many probes the
-## growth grew again without R2 (no route crosses or runs beside another open park) and for which
-## areas. Nothing in the game reads them; a tree that fell back is the one case R2 does not hold on,
-## and no public question of the tree tells it from one that did not.
 
 ## Enough seeds to catch a layout that only goes wrong in one arrangement, few enough that the
 ## suite stays quick. The work is per-day planning, not generation.
@@ -84,10 +79,9 @@ func run(t: TestRunner) -> void:
 	_test_a_route_crosses_a_carriageway_only_at_a_junction(t)
 	_test_a_route_ends_where_it_touches_its_area(t)
 	_test_no_route_crosses_or_runs_beside_another_open_park(t)
-	_test_an_area_with_no_other_way_is_grown_without_the_rule(t)
-	_test_a_probe_does_not_merge_on_its_own_areas_street(t)
+	_test_a_park_closed_in_by_other_parks_has_no_branch(t)
 	_test_the_rim_leaves_out_an_absorbed_street(t)
-	_test_the_spur_with_no_other_way_is_grown_without_the_rule(t)
+	_test_the_spur_may_walk_the_street_its_door_stands_on(t)
 	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
 	_test_the_two_routes_of_one_area_share_no_cell(t)
 	_test_a_tile_says_which_branches_it_carries(t)
@@ -162,16 +156,17 @@ func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
 	t.check(in_one_box > 0, "some routes stepped into a junction box of their area (%d)" % in_one_box)
 
 ## **R2: no route crosses another open park's ground or walks either sidewalk of one of its
-## streets** (inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route). Over the suite's
-## days, on every tree that fell back nowhere, no cell of a route but its first (the end cell, which
-## stands on its own park's street, and on a street between two parks, on the other's too) is on the
-## ground of an open calm area or on a tile of one of its streets, its own included. A junction box is
-## on none: a route crosses at a park's corner. A tree with a fallback is the one case the rule is
-## allowed not to hold on, and is counted so the sweep is known to have asked.
+## streets** (inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route;
+## inbox #2390 in jolly-otter: "parks are not meant as cut through. A route shouldn't go through it in
+## the first place"). Over the suite's days, on every tree, no cell of a route but its first (the end
+## cell, which stands on its own park's street, and on a street between two parks, on the other's too)
+## is on the ground of an open calm area or on a tile of one of its streets, its own included, the
+## street the power station's door stands on excepted (`_test_the_spur_may_walk_the_street_its_door_stands_on()`).
+## A junction box is on none: a route crosses at a park's corner. Nothing is let through as a last
+## resort, so there is no tree the rule is allowed not to hold on.
 func _test_no_route_crosses_or_runs_beside_another_open_park(t: TestRunner) -> void:
 	var asked := 0
 	var days_with_a_second_open_area := 0
-	var with_a_fallback := 0
 	var on_spared_ground := 0
 	for planned in _days:
 		var open_areas := 0
@@ -180,43 +175,41 @@ func _test_no_route_crosses_or_runs_beside_another_open_park(t: TestRunner) -> v
 				open_areas += 1
 		if open_areas > 1:
 			days_with_a_second_open_area += 1
-		if int(planned.tree.get("_r2_fallbacks")) > 0:
-			with_a_fallback += 1
-			continue
+		var door_street := _door_street_tiles(planned.map, planned.day)
 		for branch in planned.tree.branches():
 			for route in branch.routes:
 				asked += 1
 				for i in range(1, route.size()):
 					var cell: Vector2i = route[i]
 					for tile in _tiles_of(planned.map, cell):
-						if planned.spared.has(tile):
+						if planned.spared.has(tile) and not door_street.has(tile):
 							on_spared_ground += 1
 							break
 	t.check(asked > 0, "there were routes to ask (%d)" % asked)
 	t.check(days_with_a_second_open_area > 0, "some day had a second open calm area for a route to avoid (%d)"
 			% days_with_a_second_open_area)
-	t.check(on_spared_ground == 0, "no cell of a route but its first is on an open area's ground or streets (%d, %d trees fell back)"
-			% [on_spared_ground, with_a_fallback])
+	t.check(on_spared_ground == 0, "no cell of a route but its first is on an open area's ground or streets (%d)"
+			% on_spared_ground)
 
-## The hand-drawn map of the branch fallback (`_test_an_area_with_no_other_way_is_grown_without_the_rule()`):
-## the park whose branch falls back, and the four open parks on its diagonals.
+## The tiles of the street the power station's door stands on, on the day its door is a destination;
+## none on any other day.
+func _door_street_tiles(map: CityMap, day: int) -> Dictionary:
+	var found := {}
+	if day != Tuning.POWER_STATION_DAY or not map.has_power_station():
+		return found
+	for tile in map.rect_tiles(map.power_station_door_street().tile_rect()):
+		found[tile] = true
+	return found
+
+## The hand-drawn map of the five parks: the park the other four close in, and the four open parks on
+## its diagonals.
 const FENCED_PARK := Vector2i(8, 5)
 const DIAGONAL_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(9, 4), Vector2i(7, 6), Vector2i(9, 6)]
 ## The doorstep's street on that map, a horizontal street far from the parks and off the main road.
 const FENCED_HOME := Vector3i(2, 1, 0)
-## The roll (the rng seed) of the fallback map's order and walks under which a diagonal park's probe meets the fenced park's
-## fallback route laid along its own street (`_test_a_probe_does_not_merge_on_its_own_areas_street()`).
-## Found by sweeping the seeds `0` up to `400` with the streets half of `_end_is_clear()` taken out, where
-## 3 of them do on the game's streets (87, 191, 308) and 7 on streets of seven and six (26, 130, 191, 196,
-## 272, 308, 354): one of the two that do on both. **It stays a pinned roll**:
-## the case needs a random walk of the fenced park's fallback that runs along a diagonal park's street, which
-## no drawn setup makes certain, so its own check (the fallback was grown, the routes asked for) tells a roll
-## that has lost it. After a change to how the growth draws, sweep the seeds again with the case's body for one
-## that holds the premise and mutate it as the record says; do not take a roll only because it passes.
-const OWN_STREET_ROLL := 191
 ## The five parks of that map, as the cases that plan a day lay them (`DrawnStreetMap`), and the block
 ## her home is on there. The tree of a case that grows no day is grown on the same streets under
-## `DRAWN_ROLL`, the roll every such case but the one above uses. Each asks something every roll answers
+## `DRAWN_ROLL`, the roll every such case uses. Each asks something every roll answers
 ## (swept over rolls 0 up to 300, not kept: every check holds under every roll but one, the bound of
 ## `_test_different_areas_share_ground()`, which roll 171 breaks and whose comment says so). A second
 ## route is not among them: it is an offer, not a promise (`RouteTree`), the first walk can spend the
@@ -227,59 +220,43 @@ const DRAWN_PARKS: Array[Vector2i] = [Vector2i(8, 5), Vector2i(7, 4), Vector2i(9
 const DRAWN_HOME_BLOCK := Vector2i(2, 1)
 const DRAWN_ROLL := 1950
 
-## **R2 takes no area off the tree**: a branch with no way home that keeps off every other open park's
-## ground and streets is grown again without that rule, and counted. A hand-drawn map
-## (`StreetMap`, main road on its default corridor), since no seed of the suite's cities holds the
-## case: a park with an open park on each of its four diagonal blocks, so every street leaving one of
-## its four corners is a street of another open park (R1 keeps the route off its own streets, and a
-## junction box is never barred). Its branch is on the tree all the same, it is the one area the
-## fallback names, and its route stands on another park's street, which only the fallback allows.
-func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -> void:
-	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], _lattice)
-	var areas: Array[ClosurePlanner.CalmArea] = []
-	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
-		map.fill_rect(_lattice.block_rect(block), GameEnums.TileType.PARK)
-		var area := ClosurePlanner.CalmArea.new()
-		area.block = block
-		area.rect = _lattice.block_rect(block)
-		areas.append(area)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1950
-	var tree := RouteTree.grow(map, map.street_network().by_key(FENCED_HOME), areas,
-			map.blocked_segments(), ReachabilityGrid.build(map, Mover.ground()), rng)
-	var fell_back: Dictionary = tree.get("_r2_fallback_areas")
-	t.check(fell_back.keys() == [FENCED_PARK],
-			"only the fenced park's branch was grown without R2 (%s)" % [fell_back.keys()])
-	var branch := _branch_for(tree, FENCED_PARK)
-	t.check(branch != null and not branch.routes.is_empty(), "the fenced park still has its branch")
-	if not branch or branch.routes.is_empty():
-		return
-	var diagonal_streets := {}
-	for block in DIAGONAL_PARKS:
-		for key in CalmEdge.of(map, _lattice.block_rect(block)).streets():
-			var segment := map.street_network().by_key(key)
-			for tile in map.rect_tiles(segment.tile_rect()):
-				diagonal_streets[tile] = true
-	var route: Array = branch.routes[0]
-	var on_another_parks_street := false
-	for i in range(1, route.size()):
-		var cell: Vector2i = route[i]
-		for tile in _tiles_of(map, cell):
-			on_another_parks_street = on_another_parks_street or diagonal_streets.has(tile)
-	t.check(on_another_parks_street,
-			"its route runs on another open park's street, the way only the fallback opens")
+## **A park with no way home that keeps off every other open park is off the tree**, never reached
+## through one. A hand-drawn map (`StreetMap`, main road on its default corridor), since no seed of the
+## suite's cities holds the case: a park with an open park on each of its four diagonal blocks, so
+## every street leaving one of its four corners is a street of another open park (R1 keeps the route
+## off its own streets, and a junction box is never barred). It has no branch, and the four parks that
+## close it in keep theirs, none of them with a cell on another park's street.
+func _test_a_park_closed_in_by_other_parks_has_no_branch(t: TestRunner) -> void:
+	var map := _the_five_parks_map()
+	var tree := _grown_on(map, 1950)
+	t.check(_branch_for(tree, FENCED_PARK) == null,
+			"the park every way out of which is another park's street has no branch")
 	for block in DIAGONAL_PARKS:
 		t.check(_branch_for(tree, block) != null, "the diagonal park %s has its branch" % block)
+	var streets := {}
+	for block in DIAGONAL_PARKS:
+		for key in CalmEdge.of(map, _lattice.block_rect(block)).streets():
+			for tile in map.rect_tiles(map.street_network().by_key(key).tile_rect()):
+				streets[tile] = block
+	var cells_on_another_parks_street := 0
+	for branch in tree.branches():
+		for route in branch.routes:
+			for i in range(1, route.size()):
+				for tile in _tiles_of(map, route[i]):
+					if streets.has(tile):
+						cells_on_another_parks_street += 1
+	t.check(cells_on_another_parks_street == 0,
+			"no route of any branch has a cell past its first on an open park's street (%d)"
+			% cells_on_another_parks_street)
 
-## The hand-drawn map of the fallback: the fenced park and its four diagonal parks, painted on streets
-## and nothing else.
-func _the_fallback_map() -> CityMap:
+## The hand-drawn map of the five parks, painted on streets and nothing else.
+func _the_five_parks_map() -> CityMap:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], _lattice)
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
 		map.fill_rect(_lattice.block_rect(block), GameEnums.TileType.PARK)
 	return map
 
-## The tree grown on `map` (`_the_fallback_map()`), the rolled order of the areas decided by `seed_value`.
+## The tree grown on `map` (`_the_five_parks_map()`), the rolled order of the areas decided by `seed_value`.
 func _grown_on(map: CityMap, seed_value: int, closed := {}) -> RouteTree:
 	var areas: Array[ClosurePlanner.CalmArea] = []
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
@@ -292,62 +269,20 @@ func _grown_on(map: CityMap, seed_value: int, closed := {}) -> RouteTree:
 	return RouteTree.grow(map, map.street_network().by_key(FENCED_HOME), areas, closed,
 			ReachabilityGrid.build(map, Mover.ground()), rng)
 
-## The tree of the fallback map, the rolled order of the areas decided by `seed_value`.
-func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
-	return _grown_on(_the_fallback_map(), seed_value, closed)
-
-## **A probe does not merge into a way home that runs along its own park's street**: the fenced park's
-## route (grown without R2) can run along a diagonal park's street, and a probe of that park that steps
-## off its start into a junction box of its own on the fenced park's route would adopt that route, which
-## runs back along the park's own street. `_end_is_clear()` refuses the merge whatever the way's
-## other cells do, so no route of any branch has a cell past its first on its own park's street. Hand-drawn map
-## (`_grown_on_the_fallback_map()`) under the one roll, `OWN_STREET_ROLL`, where a probe meets such a way
-## (a mutation that drops the streets half of that check adds three such cells there).
-func _test_a_probe_does_not_merge_on_its_own_areas_street(t: TestRunner) -> void:
-	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], _lattice)
-	var streets := {}
-	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
-		map.fill_rect(_lattice.block_rect(block), GameEnums.TileType.PARK)
-	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
-		var own := {}
-		var edge := CalmEdge.of(map, _lattice.block_rect(block))
-		for cell in edge.cells():
-			for tile in _tiles_of(map, cell):
-				own[tile] = true
-		for key in edge.streets():
-			for tile in map.rect_tiles(map.street_network().by_key(key).tile_rect()):
-				own[tile] = true
-		streets[block] = own
-	var tree := _grown_on_the_fallback_map(OWN_STREET_ROLL)
-	var fell_back: Dictionary = tree.get("_r2_fallback_areas")
-	t.check(fell_back.keys() == [FENCED_PARK],
-			"the fenced park's branch was grown without R2, the way the case needs (%s)" % [fell_back.keys()])
-	var routes := 0
-	var on_its_own_street := 0
-	for branch in tree.branches():
-		var own: Dictionary = streets[branch.area]
-		for route in branch.routes:
-			routes += 1
-			for i in range(1, route.size()):
-				for tile in _tiles_of(map, route[i]):
-					if own.has(tile):
-						on_its_own_street += 1
-						break
-	t.check(routes > 0, "there were routes to ask (%d)" % routes)
-	t.check(on_its_own_street == 0,
-			"no route of any branch has a cell past its first on its own park's street (%d)"
-			% on_its_own_street)
+## The tree of the five parks' map, the rolled order of the areas decided by `seed_value`.
+func _grown_on_the_five_parks_map(seed_value: int, closed := {}) -> RouteTree:
+	return _grown_on(_the_five_parks_map(), seed_value, closed)
 
 ## **The rim leaves out the streets a calm zone absorbed**: the streets beside the tree's streets, offered
 ## as places for a wall, are only streets the city has. The same tree grown with one of the rim's streets
 ## handed over as absorbed (`closed`, `CityMap.blocked_segments()`) has the same rim without it.
 func _test_the_rim_leaves_out_an_absorbed_street(t: TestRunner) -> void:
-	var rim := _grown_on_the_fallback_map(1950).rim()
+	var rim := _grown_on_the_five_parks_map(1950).rim()
 	t.check(rim.size() > 1, "the tree has a rim to leave a street out of (%d)" % rim.size())
 	if rim.size() < 2:
 		return
 	var absorbed: Vector3i = rim[0]
-	var without := _grown_on_the_fallback_map(1950, {absorbed: true}).rim()
+	var without := _grown_on_the_five_parks_map(1950, {absorbed: true}).rim()
 	t.check(not without.has(absorbed), "the absorbed street %s is not in the rim" % [absorbed])
 	t.check(without.size() == rim.size() - 1,
 			"and every other street of the rim stays (%d of %d)" % [without.size(), rim.size() - 1])
@@ -359,11 +294,12 @@ const SPUR_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(4, 6)]
 const SPUR_HOME_BLOCK := Vector2i(2, 1)
 const STATION_BLOCKS := Rect2i(7, 3, 2, 1)
 
-## **R2 takes no door off the tree**: where the spur to the power station's door finds no way that
-## keeps off every open park's ground and streets it is grown again without that rule. On the
-## hand-drawn map of the spur, on the last night, the tree reports the fallback, each park still
-## has its branch, and the spur reaches the power station's door.
-func _test_the_spur_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -> void:
+## **The spur may walk the one street its door stands on, though it is an open park's**, and no other
+## street beside a park, and nothing of a park's ground. On the hand-drawn map of the spur, on the last
+## night, every way from the door to the tree starts along the street the door is on, which is the north
+## street of the park on `(7, 4)`: the tree reaches the door, each park keeps its branch, and no cell of
+## the tree is on a park's ground or on a street of a park but the door's own and each route's first cell.
+func _test_the_spur_may_walk_the_street_its_door_stands_on(t: TestRunner) -> void:
 	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], SPUR_HOME_BLOCK, Vector2i(-1, -1),
 			[], Vector2i.ONE, SPUR_PARKS, _lattice)
 	var lot := _lattice.block_rect(STATION_BLOCKS.position)
@@ -372,7 +308,6 @@ func _test_the_spur_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -
 	map.record_power_station(STATION_BLOCKS, map.street_network().segment_containing(door.position).key(),
 			door)
 	var tree := RouteTree.for_day(map, Tuning.POWER_STATION_DAY, null)
-	t.check(int(tree.get("_r2_fallbacks")) > 0, "a way was grown again without R2 (the case is real)")
 	for park in SPUR_PARKS:
 		t.check(_branch_for(tree, park) != null, "the park %s has its branch" % park)
 	var reached := false
@@ -380,6 +315,29 @@ func _test_the_spur_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -
 		if tree.carries_a_route(tile):
 			reached = true
 	t.check(reached, "and the tree reaches the power station's door")
+	var door_street := _door_street_tiles(map, Tuning.POWER_STATION_DAY)
+	var ends := {}
+	for branch in tree.branches():
+		for route in branch.routes:
+			ends[route[0]] = true
+	var on_ground := 0
+	var on_another_street := 0
+	for park in SPUR_PARKS:
+		var rect := _lattice.block_rect(park)
+		var streets := {}
+		for key in CalmEdge.of(map, rect).streets():
+			for tile in map.rect_tiles(map.street_network().by_key(key).tile_rect()):
+				streets[tile] = true
+		for cell in tree.cells():
+			for tile in _tiles_of(map, cell):
+				if rect.has_point(tile):
+					on_ground += 1
+				elif streets.has(tile) and not door_street.has(tile) and not ends.has(cell):
+					on_another_street += 1
+	t.check(on_ground == 0, "no cell of the tree is a park's ground (%d)" % on_ground)
+	t.check(on_another_street == 0,
+			"no cell of the tree is on a park's street but the door's and a route's first (%d)"
+			% on_another_street)
 
 ## **A street holding only the end of a route is not on the tree**, at the street grain: it is not
 ## on the tree, not walked and not marked for the kerb, while the end cell is still carried at the
@@ -638,7 +596,7 @@ func _test_a_tile_says_which_branches_it_carries(t: TestRunner) -> void:
 ## bound has no margin the rules give; a failure after a change to the growth is investigated (is the tree
 ## sharing less, or did the draws move?) and the bound is not loosened to pass.
 func _test_different_areas_share_ground(t: TestRunner) -> void:
-	var map := _the_fallback_map()
+	var map := _the_five_parks_map()
 	var tree := _grown_on(map, DRAWN_ROLL)
 	var shared := 0
 	for cell in tree.cells():
@@ -924,7 +882,7 @@ func _cells_of_routes_through(tree: RouteTree, cell: Vector2i) -> Dictionary:
 ## answers the cells on the doorstep's side instead. On the longest route of the hand-drawn map of
 ## five parks, from the middle of it.
 func _test_the_cells_ahead_follow_a_route_the_way_she_heads(t: TestRunner) -> void:
-	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var tree := _grown_on_the_five_parks_map(DRAWN_ROLL)
 	var route := _longest_route_in(tree)
 	t.check(route.size() >= 24, "there is a route long enough to stand on (%d cells)" % route.size())
 	if route.size() < 24:
@@ -962,7 +920,7 @@ func _test_the_cells_ahead_follow_a_route_the_way_she_heads(t: TestRunner) -> vo
 ## left out of what she is walking toward. On the hand-drawn map of five parks, at the first cells
 ## two routes share.
 func _test_at_a_shared_cell_every_route_through_it_is_ahead(t: TestRunner) -> void:
-	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var tree := _grown_on_the_five_parks_map(DRAWN_ROLL)
 	var seen := {}
 	for branch in tree.branches():
 		for route: Array in branch.routes:
@@ -991,7 +949,7 @@ func _test_at_a_shared_cell_every_route_through_it_is_ahead(t: TestRunner) -> vo
 ## it is for a corner she cuts across a park or an alley rather than moved for it. On the hand-drawn
 ## map of five parks, on the first tile off the tree that a person can stand on.
 func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunner) -> void:
-	var map := _the_fallback_map()
+	var map := _the_five_parks_map()
 	var tree := _grown_on(map, DRAWN_ROLL)
 	var off := Vector2.INF
 	for x in range(0, map.size_in_tiles().x, 5):
@@ -1019,7 +977,7 @@ func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunn
 ## five parks, which runs straight through most of it. Whether it doubles back anywhere is the roll's
 ## (82 of 300 rolls draw a longest route that does not), so the cells that do are skipped and not asked for.
 func _test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t: TestRunner) -> void:
-	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var tree := _grown_on_the_five_parks_map(DRAWN_ROLL)
 	var route := _longest_route_in(tree)
 	var asked := 0
 	var doubling_back := 0

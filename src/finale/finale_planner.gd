@@ -179,15 +179,16 @@ static func route(map: CityMap) -> Plan:
 	northern.reverse()
 	var southern := areas.slice(areas.size() - per_chain)
 
+	var grounds := _grounds_of(areas)
 	var tunnel := _grow(grid, start, northern, exit_tile(map, CityExit.Kind.TUNNEL),
-			CityExit.Kind.TUNNEL, {})
+			CityExit.Kind.TUNNEL, {}, grounds)
 	# The tunnel chain's own cells are forbidden to the bridge chain, except the cell she starts
 	# in: *"they part at the service exit, or as near it as the lattice allows"*, and the door
 	# itself is one cell that both walks have to leave from.
 	var taken := tunnel.cells.duplicate()
 	taken.erase(map.route_cells().cell_of(start))
 	var bridge := _grow(grid, start, southern, exit_tile(map, CityExit.Kind.BRIDGE),
-			CityExit.Kind.BRIDGE, taken)
+			CityExit.Kind.BRIDGE, taken, grounds)
 
 	result.chains = [tunnel, bridge]
 	for chain in result.chains:
@@ -221,11 +222,22 @@ static func _archways_walked_through(map: CityMap, open_cells: Dictionary) -> Di
 					tiles[tile] = true
 	return tiles
 
+## Grid node -> the calm area whose ground it covers, for every calm area (`grounds` below).
+static func _grounds_of(areas: Array[CalmArea]) -> Dictionary:
+	var found := {}
+	for area in areas:
+		for node in area.nodes:
+			found[node] = area
+	return found
+
 ## One chain: the door, each stop in turn, then the edge. Each leg is a shortest walk on the grid
 ## with `forbidden` cells treated as wall, and every leg's cells join the chain — so a chain that
-## has to double back out of a courtyard carries that ground once.
+## has to double back out of a courtyard carries that ground once. **A leg walks the ground of no
+## calm area but the one it leaves and the one it goes to** (`grounds`, from `_grounds_of()`): no
+## route goes through a park (inbox #2390 in jolly-otter, the player: "parks are not meant as cut
+## through. A route shouldn't go through it in the first place"), the escape's included.
 static func _grow(grid: ReachabilityGrid, start: Vector2i, stops: Array,
-		exit: Vector2i, exit_kind: int, forbidden: Dictionary) -> Chain:
+		exit: Vector2i, exit_kind: int, forbidden: Dictionary, grounds: Dictionary) -> Chain:
 	var chain := Chain.new()
 	chain.exit_kind = exit_kind
 	var here := grid.node_at(start)
@@ -234,23 +246,26 @@ static func _grow(grid: ReachabilityGrid, start: Vector2i, stops: Array,
 		return chain
 	chain.nodes.append(here)
 	chain.cells[grid.cell_of(here)] = true
+	var left: CalmArea = null
 	for stop: CalmArea in stops:
 		chain.stops.append(stop)
-		here = _walk(grid, chain, here, stop.nodes, forbidden)
+		here = _walk(grid, chain, here, stop.nodes, forbidden, grounds, [left, stop])
+		left = stop
 		if here < 0:
 			chain.complete = false
 			return chain
 	var exit_node := grid.node_at(exit)
-	if exit_node < 0 or _walk(grid, chain, here, [exit_node], forbidden) < 0:
+	if exit_node < 0 or _walk(grid, chain, here, [exit_node], forbidden, grounds, [left]) < 0:
 		chain.complete = false
 	return chain
 
 ## Walks from `from` to the nearest of `targets`, appending every node on the way to `chain` and
 ## returning where it ended — or `ReachabilityGrid.NONE` when no walk exists. **A chain's own cells
 ## stop being forbidden to itself**: `blocked` is the other chain's ground, never this one's, or a
-## leg could not leave the stop the previous leg arrived at.
+## leg could not leave the stop the previous leg arrived at. The ground of every calm area in
+## `grounds` is wall too, but the areas in `allowed`.
 static func _walk(grid: ReachabilityGrid, chain: Chain, from: int, targets: Array,
-		blocked: Dictionary) -> int:
+		blocked: Dictionary, grounds: Dictionary, allowed: Array) -> int:
 	var wanted := {}
 	for node: int in targets:
 		wanted[node] = true
@@ -266,6 +281,8 @@ static func _walk(grid: ReachabilityGrid, chain: Chain, from: int, targets: Arra
 		for edge: Array in grid.neighbours(node):
 			var next: int = edge[0]
 			if previous.has(next) or blocked.has(grid.cell_of(next)):
+				continue
+			if grounds.has(next) and not allowed.has(grounds[next]):
 				continue
 			previous[next] = node
 			if wanted.has(next):

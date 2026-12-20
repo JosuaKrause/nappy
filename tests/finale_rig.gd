@@ -91,6 +91,7 @@ const CASES: Array[String] = [
 	"_test_the_escape_leaves_its_trucks_to_the_director",
 	"_test_an_escape_draws_at_least_two_full_bags",
 	"_test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways",
+	"_test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -166,6 +167,44 @@ func _test_each_chain_passes_three_distinct_calm_areas(t: TestRunner) -> void:
 						reached = true
 						break
 				t.check(reached, "seed %d: the walk enters the calm it stops at" % seed_value)
+
+## *"A route shouldn't go through it in the first place"* (inbox #2390 in jolly-otter), the escape's
+## walk included: a chain meets the calm ground of its own stops once each, in the order it stops at
+## them, and walks none of the other chain's. A leg that cuts across a stop it has not reached yet, or
+## across the other chain's park, shows as a stop met out of order or met twice, or as a node in the
+## other chain's ground.
+func _test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to(t: TestRunner) -> void:
+	for seed_value: int in SEEDS:
+		var built := _plan_for(seed_value)
+		var plan: FinalePlanner.Plan = built["plan"]
+		for index in plan.chains.size():
+			var chain: FinalePlanner.Chain = plan.chains[index]
+			var other: FinalePlanner.Chain = plan.chains[1 - index]
+			var stop_of := {}
+			for at in chain.stops.size():
+				var stop: FinalePlanner.CalmArea = chain.stops[at]
+				for node in stop.nodes:
+					stop_of[node] = at
+			var foreign := {}
+			for stop: FinalePlanner.CalmArea in other.stops:
+				for node in stop.nodes:
+					foreign[node] = true
+			var met: Array[int] = []
+			var in_foreign_ground := 0
+			for node in chain.nodes:
+				if foreign.has(node):
+					in_foreign_ground += 1
+				var at: int = stop_of.get(node, -1)
+				if at >= 0 and (met.is_empty() or met[met.size() - 1] != at):
+					met.append(at)
+			var in_order: Array[int] = []
+			for at in chain.stops.size():
+				in_order.append(at)
+			t.check(met == in_order,
+					"seed %d: a chain meets its stops once each, in order (%s)" % [seed_value, met])
+			t.check(in_foreign_ground == 0,
+					"seed %d: a chain walks no node of the other chain's parks (%d)"
+					% [seed_value, in_foreign_ground])
 
 ## The tunnel is at the north end of the spine and the bridge at its south end — the two exits
 ## `CityEdge` draws and already lets her walk into. A chain that ended anywhere else would be a
