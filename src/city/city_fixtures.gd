@@ -24,6 +24,9 @@ var _by_kind := {}
 var _streets := {}
 ## Every tile the day is refused, as a set.
 var _refused := {}
+## The ground each foot covers, in px, and which of them a box can meet.
+var _feet: Array[Rect2] = []
+var _feet_by_cell: RectBuckets
 
 ## The fixtures `standing`, on the tiles of `grid`.
 func _init(standing: Array[Fixture], grid: TileGrid) -> void:
@@ -38,6 +41,10 @@ func _init(standing: Array[Fixture], grid: TileGrid) -> void:
 			var streets: Dictionary = _streets[fixture.kind()]
 			streets[fixture.street()] = true
 		_refuse_the_ground_of(fixture, grid)
+		var row := FixtureKinds.of(fixture.kind())
+		if row != null:
+			_feet.append(Rect2(fixture.place() - row.foot_half_extents(), row.foot_half_extents() * 2.0))
+	_feet_by_cell = RectBuckets.new(_feet)
 	for kind: Fixture.Kind in Fixture.Kind.values():
 		(_by_kind[kind] as Array).make_read_only()
 		(_streets[kind] as Dictionary).make_read_only()
@@ -69,6 +76,17 @@ func of_kind(kind: Fixture.Kind) -> Array[Fixture]:
 ## before the day's plan exists.
 func refused_tiles() -> Dictionary:
 	return _refused
+
+## **Whether a piece of `body` reaches over the foot of a fixture**, in px: what a body wider than the tile it
+## was put on is asked (`FixtureGroundRule`), where `refused_tiles()` answers for the tile. A street tree has no
+## foot here (`FixtureKinds` has no row for it): its whole ground is refused by tiles.
+func has_a_foot_under(body: Array[StandingPiece]) -> bool:
+	for piece in body:
+		var shape := piece.ground_shape()
+		for index in _feet_by_cell.near(Rect2(piece.center(), Vector2.ZERO).grow(shape.reach())):
+			if shape.reaches_over(_feet[index], piece.center(), piece.axis()):
+				return true
+	return false
 
 ## The keys of the streets at least one fixture of `kind` stands on, as a set, a thing in a junction's
 ## box being on none of them (`Fixture.is_on_a_street()`): for the street trees,

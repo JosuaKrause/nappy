@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 	_test_the_nearest_on_a_street_comes_first(t)
 	_test_a_thing_in_a_crossing_is_on_no_street(t)
 	_test_the_day_is_refused_every_tile_a_fixture_reaches(t)
+	_test_a_body_over_a_foot_is_found(t)
 	_test_what_it_hands_out_cannot_be_written(t)
 	_test_a_finished_city_holds_what_the_placers_laid(t)
 	_test_it_is_laid_once_and_again_only_when_the_map_says(t)
@@ -91,6 +92,24 @@ func _test_the_day_is_refused_every_tile_a_fixture_reaches(t: TestRunner) -> voi
 			Vector2i(1, 1): true, Vector2i(2, 1): true, Vector2i(3, 1): true,
 			Vector2i(1, 2): true, Vector2i(2, 2): true, Vector2i(3, 2): true},
 			"a thing with no reach refuses its own tile and another every tile it reaches: %s" % refused)
+
+## Two lamps and a tree, and a body of two pieces: it is found over either lamp's foot (12 by 8 px) by
+## either of its pieces, clear of them it is not, and over a tree it is not asked.
+func _test_a_body_over_a_foot_is_found(t: TestRunner) -> void:
+	var standing: Array[Fixture] = [
+			Fixture.in_a_crossing(LAMP, Vector2(80, 48), Vector2i(2, 1), Vector2i.LEFT),
+			Fixture.in_a_crossing(LAMP, Vector2(1480, 48), Vector2i(46, 1), Vector2i.LEFT),
+			_tree(Vector2(700, 48))]
+	var owner := CityFixtures.new(standing, _even())
+	var shape := GroundShape.point(20.0)
+	var cases: Array[Array] = [[80.0, true], [105.0, true], [106.0, false], [1460.0, true], [700.0, false]]
+	for of_it in cases:
+		var x: float = of_it[0]
+		var far := StandingPiece.new(Vector2(400, 400), shape, Vector2.RIGHT, _even())
+		var near := StandingPiece.new(Vector2(x, 48), shape, Vector2.RIGHT, _even())
+		t.check(owner.has_a_foot_under([far, near] as Array[StandingPiece]) == of_it[1],
+				"a body 20 px round at %d px is over a foot: %s" % [x, of_it[1]])
+	t.check(not owner.has_a_foot_under([] as Array[StandingPiece]), "a row with no body is over none")
 
 func _test_what_it_hands_out_cannot_be_written(t: TestRunner) -> void:
 	var standing: Array[Fixture] = [_tree(Vector2(48, 48))]

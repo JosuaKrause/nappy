@@ -156,6 +156,23 @@ func tiles_under(grid: TileGrid, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> 
 func covers(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
 	return distance_to_spine((point - at).rotated(-axis.angle())) <= _radius
 
+## **Whether this shape's own body reaches over `ground`**, a world rect, when it is placed at `at`, lying
+## along `axis`: exact for any `axis`, and false where the two only touch. Asked of a point or a segment, the
+## shapes a standing body has; a building's rectangle has no spine to measure from.
+func reaches_over(ground: Rect2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
+	assert(_kind != Kind.RECT, "a building's lot is asked of its tiles")
+	var from := at - axis.normalized() * _half_length
+	var to := at + axis.normalized() * _half_length
+	if ground.has_point(from):
+		return true
+	var corners: Array[Vector2] = [ground.position, Vector2(ground.end.x, ground.position.y), ground.end,
+			Vector2(ground.position.x, ground.end.y)]
+	for i in 4:
+		var between := Geometry2D.get_closest_points_between_segments(from, to, corners[i], corners[(i + 1) % 4])
+		if between[0].distance_to(between[1]) < _radius:
+			return true
+	return false
+
 ## The half-extents, in world axes, of the box the rounding is applied around: the origin for a
 ## point, the spine for a segment, the whole rectangle for a rect (which carries its rounding in
 ## the box itself and has a rounding radius of zero).

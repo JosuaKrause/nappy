@@ -56,7 +56,7 @@ grid, with a table of the sites that stay (a length counted in tiles inside a bl
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
 that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
 map's own record and the main road's traffic lights are the city's), and answers the ones of a kind, the tiles
-the day is refused for them, the streets that have one and the one nearest a place. Where a thing stands is decided by its
+the day is refused for them, whether a body reaches over a lamp's foot, the streets that have one and the one nearest a place. Where a thing stands is decided by its
 placer (`StreetTrees`, `StreetFixturePlan`), which only that object asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
 street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
@@ -3132,14 +3132,17 @@ Top-down camera with a fake vertical extrusion:
   between two streets the city has, so both walks that end there are painted and no house stands behind the
   lamp, and it is rolled on the city's own seed, so it is fixed for the run. The foot, 12 by 8px, lies 6px behind the
   edge of each road, between the ends of the two walks, and the arm reaches out over one of the two roads, rolled
-  too. **Her first two days walk round none**: a corner her line turns round at on day 1 or day 2
-  (`TutorialRoute.corners_of_the_line()`) takes no lamp, so a crossing with no other corner has none. A lamp has
+  too. **No lamp stands at a corner a sidewalk of her line ends at** on day 1 or day 2
+  (`TutorialRoute.corners_of_the_line()`), so a crossing with no other corner has none; where the line crosses a
+  box corner to corner, the lamp may stand at one of the other two and she passes it. A lamp has
   no body, like a street tree and a traffic light: she and the walkers pass through it, behind its shaft when
   their feet are north of its foot and in front of it when they are south. It is a `FixtureSprite`, drawn near the
   camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
-  (`MastSites.is_eligible()`); **a row wider than the road that stands on a crossing's walk, a protest or a
-  firefight, can still reach over a lamp's foot from the tile beside it**. A scene recipe's own ground has none.
+  (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
+  (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`), so a parked van never stands over a lamp.
+  **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
+  (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
   correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
   `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block

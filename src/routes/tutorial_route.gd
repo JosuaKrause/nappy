@@ -740,11 +740,12 @@ func line_ground() -> Dictionary:
 		found[tile] = true
 	return found
 
-## **The corners of the junction boxes the line turns round at**, as a set of tiles: in each box the route
+## **The corners of the junction boxes the line's sidewalks end at**, as a set of tiles: in each box the route
 ## passes, the square of sidewalk where the sidewalk she comes by ends and the one where the sidewalk she
 ## leaves by begins, the first box's from her own front door's sidewalk and the last box's to the end cell.
-## The rest of a box `line_ground()` holds whole is ground the line has no business on. Where a lamp of the
-## crossing is never stood (`StreetFixturePlan`), so on her first two days she walks round none.
+## The rest of a box `line_ground()` holds whole is ground the line has no business on. No lamp of a
+## crossing stands at one (`StreetFixturePlan`). **Where the line crosses a box corner to corner** the other
+## two corners are not in the set and one of them may hold the lamp, which she passes.
 func corners_of_the_line() -> Dictionary:
 	var found := {}
 	for i in _junctions.size():

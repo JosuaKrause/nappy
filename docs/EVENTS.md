@@ -1801,7 +1801,8 @@ Each item quotes the code on this branch.
    won day, after which nothing draws. Today's placement rules are the invalidation,
    one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a seal or
    the region wall's bodies take (`SharedGroundRule`), the ground a tutorial
-   route keeps quiet once its lessons stand (`QuietGroundRule`), her line from a
+   route keeps quiet once its lessons stand (`QuietGroundRule`), the foot of a crossing's lamp kept clear of
+   every standing body but a crowd in ranks (`FixtureGroundRule`), her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
    routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept

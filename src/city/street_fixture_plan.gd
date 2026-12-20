@@ -48,10 +48,9 @@ static func lamps_at_crossings(map: CityMap) -> Array[Fixture]:
 			found.append(_lamp_at(map.lattice(), junction, corner, rng.randi_range(0, 1) == 0))
 	return found
 
-## Whether `junction` is an ordinary crossing: not on the main road, and no precinct's paving reaches its box.
+## Whether `junction` is an ordinary crossing: both streets that meet there are ordinary ones the whole way
+## through its box, so neither is the main road and no precinct's paving reaches it (`CityMap.street_kind()`).
 static func _is_ordinary(map: CityMap, junction: Vector2i) -> bool:
-	if map.is_main_road(true, junction.x):
-		return false
 	var box := map.lattice().box_rect(junction)
 	for along: int in [box.position.y, box.end.y - 1]:
 		if map.street_kind(true, junction.x, along) != GameEnums.StreetKind.ORDINARY:
@@ -61,8 +60,8 @@ static func _is_ordinary(map: CityMap, junction: Vector2i) -> bool:
 			return false
 	return true
 
-## The corners of `junction` a lamp may stand at: the city has both streets beside it, the lamp's own tile is
-## sidewalk, and the walks of her first two days do not turn round it (`walked`).
+## The corners of `junction` a lamp may stand at: the city has both streets beside it, so its
+## ground is sidewalk, and her line of the first two days has no sidewalk ending at it (`walked`).
 static func _corners_for_a_lamp(map: CityMap, junction: Vector2i, walked: Dictionary) -> Array[Vector2i]:
 	var arms := {}
 	for segment in map.street_network().at_junction(junction):
@@ -73,11 +72,11 @@ static func _corners_for_a_lamp(map: CityMap, junction: Vector2i, walked: Dictio
 		if not (arms.has(Vector2i(_outward(corner).x, 0)) and arms.has(Vector2i(0, _outward(corner).y))):
 			continue
 		var tile := map.grid().tile_at(_place_at(map.lattice(), junction, corner))
-		if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not walked.has(tile):
+		if not walked.has(tile):
 			found.append(corner)
 	return found
 
-## Every tile of the corners her first two days' walks turn round (`TutorialRoute.corners_of_the_line()`), as
+## Every tile of the corners the sidewalks of her first two days' lines end at (`TutorialRoute.corners_of_the_line()`), as
 ## a set: empty for a map with no tutorial laid.
 static func _corners_of_the_first_walks(map: CityMap) -> Dictionary:
 	var found := {}
