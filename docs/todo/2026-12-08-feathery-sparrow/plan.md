@@ -110,11 +110,9 @@ obsolete (one more second, then it fades); one she is following stays to the end
 | turn back (row 3) | `WayBack.from()` | the way back is no longer the one the press began with |
 | the wrong way (row 5) | `WayToRoute.toward()`; on the route, `TutorialRoute.way_on()` | no walk back exists, or the step is another than the cloud went up with |
 
-**One of them changes on the screen, and step A says so.** Today `HintWatch` reads the watcher's direction
-every tick. When she walks back onto the route under the wrong-way cloud, the direction is zero, the arrow
-comes off and her words become "I should find a park.", though the watcher's own `is_over()` says "she has
-followed it, and an arrow she is following stays to the end", as **cues** does. With the way stated once
-(4.1), the arrow stays until the watcher says it is over: the rule as written, and a change a player sees.
+**The wrong-way arrow stays on the screen while she obeys it.** When she walks back onto the route under that
+cloud, no direction is left to read, and the way the thought stated once (4.1) keeps the arrow until the watcher
+says it is over: an arrow she is following stays to the end, as **cues** says.
 
 **With no arrow, a cloud shows the sign it has today** (the filer's proposal, kept): a thing to cross for
 whose arrow came off shows the sound lines for its last second, with its words unchanged (a thing's words
@@ -458,7 +456,7 @@ who stands whole on the screen is the standing picture.
   arrow beside the park tree, pointing the route's next step, at both of its moments (eight seconds at her
   door without leaving the doorstep, and the park coming into her view); on day 2 the tree stands alone, as
   today. The arrow is true or it is not there: it is over where the route's next step is another (the route
-  turns) and comes off the cloud that tick, as step A's rule says.
+  turns) and comes off the cloud that tick, as the rule for every arrow says.
 - Owns: `way_to_park_watcher.gd` (it states the route's next step as a `ThoughtWay` through the route's own
   reader, `TutorialRoute.way_on()`, on day 1 only, and none on day 2), its suite (day 1: the arrow at each
   moment and its end where the next step is another; **day 2: none**), the sheet of clouds
