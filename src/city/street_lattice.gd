@@ -199,6 +199,19 @@ func box_rect(junction: Vector2i) -> Rect2i:
 func box_middle(junction: Vector2i) -> Vector2:
 	return Vector2(box_origin(junction)) + Vector2(box_size()) * 0.5
 
+## The square of sidewalk at one corner of the junction box of `junction`, where the sidewalks of its two
+## streets meet. `corner` is `Vector2i(0 west or 1 east, 0 north or 1 south)`.
+func corner_rect(junction: Vector2i, corner: Vector2i) -> Rect2i:
+	var past_the_road := Vector2i(_up.road_end(), _across.road_end())
+	return Rect2i(box_origin(junction) + corner * past_the_road, Vector2i(_sidewalk, _sidewalk))
+
+## The point of that corner nearest the middle of the box, in px, where the edges of its two roads meet:
+## the sidewalk of the corner lies away from it on both axes. `corner` is `corner_rect()`'s.
+func curb_corner(junction: Vector2i, corner: Vector2i) -> Vector2:
+	return Vector2(
+			_up.start_px(junction.x) + _up.px_of(_up.road_end() if corner.x == 1 else _up.road_start()),
+			_across.start_px(junction.y) + _across.px_of(_across.road_end() if corner.y == 1 else _across.road_start()))
+
 ## The junction a tile stands in, the pair of streets that cross there, or `(-1, -1)` where it is not
 ## inside one.
 ##

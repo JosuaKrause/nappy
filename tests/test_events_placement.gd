@@ -1320,6 +1320,14 @@ func _add_a_physical_body(bodies: Array, plan: EventPlan) -> void:
 ## one rule, and a day's plan is where the two have to agree. `fallen_tree` is the single exception
 ## and is excluded by name: it is the body that stands in a pit and empties it.
 ##
+## **And nothing the day stands touches the foot of a crossing's lamp** (`_touching_a_lamp()`): every one of
+## those bodies, the region wall's, the doors' and the masts, by the pieces it stands on the ground in rather
+## than by its tile, as `FixtureGroundRule` keeps them. **Two rows are excluded by name** (`REACHES_A_LAMP`): a
+## protest and a firefight stand on a crossing's walk and are drawn wider than the road there, so their ranks
+## reach onto its corners, and a lamp may stand among them. **The riot vans at her own building are asked
+## too**: they are stood by the story and not by the dawn (`ResistanceHappenings`), at fixed tiles either side
+## of her door.
+##
 ## **The seals' own bodies, the closure marker and the checkpoint rows are placed by their
 ## planners, not by the catalogue roll, so they are unaffected** — asserted by comparison rather
 ## than against a remembered count: the seals are planned twice on the same seeded stream, once
@@ -1329,28 +1337,36 @@ func _add_a_physical_body(bodies: Array, plan: EventPlan) -> void:
 ## read the holds at all, so they only have to exist across the sampled days (day 7 and day 10
 ## are in the sample for the regions). A remembered total would fail on every unrelated change to
 ## the generator — it did, twice, the day this was written — and say nothing about holds.
-## **Two seeds and five days.** A (seed, day) here is the most expensive unit anywhere in this
-## suite — a `RouteTree`, a region plan, a closure plan, two seal plans and a `build_day` — and
-## what it proves is that five refusals inside `RowGround.tiles_for()` fire, which every single pair
-## exercises over its whole day's worth of candidates. The days stay five rather than one because
-## holds come from four different planners and each has its own first day (region walls from
-## `REGION_WALL_FIRST_DAY`, closures from act I), so the sample has to span the acts; the seeds
-## drop to two because the second is there to keep the sample from being one street plan and the
-## third and fourth were asking the same question a third and fourth time.
+## **Three cities and every day from 1 to 14, day 10 twice.** A (seed, day) here is the most expensive unit
+## anywhere in this suite — a `RouteTree`, a region plan, a closure plan, two seal plans and a `build_day` — and
+## what it proves is that the refusals fire, which every single pair exercises over its whole day's worth of
+## candidates. Every day is asked because what stands differs by the day: a row of one day alone, day 10's riot
+## van, is in no other's draw, and the holds come from four planners with a first day each (region walls from
+## `REGION_WALL_FIRST_DAY`, closures from act I). The days are dealt out over the cities, and the third city is
+## the one whose day 10 stood a riot van over a lamp's foot where nothing but the lamp's own tile was refused.
 func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> void:
-	const SEEDS := 2
-	const BASE_SEED := 314159
-	const DAYS := [1, 4, 7, 10, 14]
+	# Seed whose day 10 stood the van over a foot.
+	const THE_VANS_CITY := 316899
+	const ASKED: Dictionary[int, Array] = {
+		314159: [1, 4, 7, 10, 13],
+		314296: [2, 5, 8, 11, 14],
+		THE_VANS_CITY: [3, 6, 9, 10, 12]}
+	const REACHES_A_LAMP := ["protest", "firefight"]
 	var total_closures := 0
 	var total_boundary := 0
 	var total_checkpoints := 0
 	var total_seals := 0
 	var checked := 0
 	var checked_trees := 0
-	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 137, Lattices.game())
+	var checked_lamps := 0
+	for city: int in ASKED:
+		var map := CityGenerator.generate(city, Lattices.game())
 		var sites := _sites_of(map)
-		for day: int in DAYS:
+		for at in _raid_vans_at_her_building(map):
+			t.check(not _reaches_a_lamp(map.fixtures().of_kind(Fixture.Kind.STREET_LAMP),
+					BodyStance.of(map, Shipped.rows().by_id("night_raid"), at, Vector2.RIGHT)),
+					"seed %d: the riot van across from her door at %s is clear of every lamp's foot" % [city, at])
+		for day: int in ASKED[city]:
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)
 			map.repaint(state)
@@ -1408,6 +1424,17 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 						% [map.city_seed(), day, seal.row_id(), seal_tile])
 				checked_trees += 1
 
+			var lamps := map.fixtures().of_kind(Fixture.Kind.STREET_LAMP)
+			var bodies: Array[EventPlan] = []
+			bodies.append_array(seals)
+			bodies.append_array(region_plan.wall_plans())
+			bodies.append_array(region_plan.door_plans())
+			for body in bodies:
+				t.check(not _touching_a_lamp(map, lamps, body),
+						"seed %d day %d: the body '%s' at %s touches a lamp's foot"
+						% [map.city_seed(), day, body.row_id(), map.world_to_tile(body.placed_at())])
+				checked_lamps += 1
+
 			var consumed: Array[String] = []
 			for plan in GameDawn.of(DaySpec.for_day(day), _rng(day), map) \
 					.masts(sites).spent(consumed).on(tree).plan().placements():
@@ -1428,6 +1455,11 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 						"seed %d day %d: '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
 				checked_trees += 1
+				if not REACHES_A_LAMP.has(plan.row_id()):
+					t.check(not _touching_a_lamp(map, lamps, plan),
+							"seed %d day %d: '%s' at %s touches a lamp's foot"
+							% [map.city_seed(), day, plan.row_id(), tile])
+					checked_lamps += 1
 
 			total_closures += closures.size()
 			total_boundary += region_plan.wall_segments().size() \
@@ -1445,6 +1477,38 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 	t.check(checked_trees > 0,
 			"and every one of those bodies was asked whether it stands in a tree (%d)"
 			% checked_trees)
+	t.check(checked_lamps > 0, "and whether it touches a lamp's foot (%d)" % checked_lamps)
+
+## Whether a piece of the ground `plan` stands on touches the foot of one of `lamps`: the foot is the
+## 12 by 8 px its picture stands on, and a piece lies the way it is drawn lying on its street
+## (`BodyStance.of_plan()`), whether or not it stops her. False for a row with nothing on the ground.
+func _touching_a_lamp(map: CityMap, lamps: Array[Fixture], plan: EventPlan) -> bool:
+	return plan.ground_shape() != null and _reaches_a_lamp(lamps, BodyStance.of_plan(map, plan))
+
+## Where the raid's two vans stand across from her door (`ResistanceHappenings`, the raid).
+func _raid_vans_at_her_building(map: CityMap) -> Array[Vector2]:
+	var door := map.world_to_tile(map.doorstep_world_position())
+	var street := map.lattice().across()
+	var far_side := door.y - street.offset_at(door.y) + street.road_end()
+	var found: Array[Vector2] = []
+	for side: int in [-1, 1]:
+		found.append(map.tile_to_world(
+				Vector2i(door.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side)))
+	return found
+
+func _reaches_a_lamp(lamps: Array[Fixture], stance: BodyStance) -> bool:
+	for piece in stance.round_the_origin():
+		var at := stance.center() + piece.center()
+		var shape := piece.ground_shape()
+		for lamp in lamps:
+			if lamp.place().distance_to(at) > shape.reach() + 8.0:
+				continue
+			for x in range(-6, 7):
+				for y in range(-4, 5):
+					var local := (lamp.place() + Vector2(x, y) - at).rotated(-piece.axis().angle())
+					if shape.distance_to_spine(local) <= shape.rounding_radius():
+						return true
+	return false
 
 ## **No solid body, alone or together, closes a walked sidewalk.** *(PLAYTEST-94, 2026-09-19: "I
 ## still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard

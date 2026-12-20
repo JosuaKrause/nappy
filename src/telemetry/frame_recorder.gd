@@ -200,7 +200,7 @@ static func _draw_kind(node: Node) -> int:
 		return -1
 	if node is Prop or node is Building or node is Building.RoofObject \
 			or node is Building.StationStack or node is SceneryLayer or node is SceneryWater \
-			or node is CityDecals or node is CityEdge or node is ParkFigure:
+			or node is CityDecals or node is CityEdge or node is ParkFigure or node is FixtureSprite:
 		return FrameTiming.Draw.SCENERY
 	if node is EventInstance:
 		return FrameTiming.Draw.EVENTS

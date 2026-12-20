@@ -77,6 +77,13 @@ static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise:
 	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
 	return way if way != Vector2.ZERO else otherwise
 
+## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
+## when nothing sited it, to the right. The one answer for an event placed by hand
+## (`EventSpawner.spawn()`) and for whoever asks where such a body will stand before it is placed
+## (`ResistanceDirector`'s task van).
+static func unplanned_heading(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
+	return parked_heading(map, row, at, Vector2.RIGHT)
+
 ## The placement a recipe or a planner puts at one site, or null: the candidate `build()` sites on
 ## `tile` that the handed room among placed plans (the game's `StreetInvalidation.room_around()`)
 ## leaves room for among `already`. The one entry point a

@@ -3,13 +3,13 @@ extends RefCounted
 ## **The city's fixtures, laid once from the finished map and asked of this one object**: what stands where for the whole run (a `Fixture` each), and what follows from it, the tiles the
 ## day is refused, the streets that have one of a kind, and which one is nearest a place. The city's
 ## drawing, the closures, the seals and the ground a row is offered all ask it, so none of them can
-## disagree with another about it. Today it holds the street trees alone: a precinct's posts are in the
-## map's own record (`CityMap.index_posts()`) and the main road's traffic lights are the city's.
+## disagree with another about it. It holds the street trees and the crossings' lamps: a precinct's posts
+## are in the map's own record (`CityMap.index_posts()`) and the main road's traffic lights are the city's.
 ##
 ## **The map makes it and hands it out** (`CityMap.lay_fixtures()`, `WorldMap.fixtures()`); a map that
-## is no city answers one that holds nothing. Where a thing stands is its placer's (`StreetTrees`),
-## which `laid_for()` asks once; nobody else asks a placer, since a second reading would be a
-## second list.
+## is no city answers one that holds nothing. Where a thing stands is its placer's (`StreetTrees`,
+## `StreetFixturePlan`), which `laid_for()` asks once; nobody else asks a placer, since a second reading
+## would be a second list.
 ##
 ## **Nothing here changes after it is made, and a day's answer is never in it**: which tree fell
 ## this morning is the map's own record (`CityMap.is_tree_pit_emptied()`). So the lists and the sets it
@@ -24,6 +24,9 @@ var _by_kind := {}
 var _streets := {}
 ## Every tile the day is refused, as a set.
 var _refused := {}
+## The ground each foot covers, in px, and which of them a box can meet.
+var _feet: Array[Rect2] = []
+var _feet_by_cell: RectBuckets
 
 ## The fixtures `standing`, on the tiles of `grid`.
 func _init(standing: Array[Fixture], grid: TileGrid) -> void:
@@ -34,9 +37,14 @@ func _init(standing: Array[Fixture], grid: TileGrid) -> void:
 	for fixture in standing:
 		var of_it: Array[Fixture] = _by_kind[fixture.kind()]
 		of_it.append(fixture)
-		var streets: Dictionary = _streets[fixture.kind()]
-		streets[fixture.street()] = true
+		if fixture.is_on_a_street():
+			var streets: Dictionary = _streets[fixture.kind()]
+			streets[fixture.street()] = true
 		_refuse_the_ground_of(fixture, grid)
+		var row := FixtureKinds.of(fixture.kind())
+		if row != null:
+			_feet.append(Rect2(fixture.place() - row.foot_half_extents(), row.foot_half_extents() * 2.0))
+	_feet_by_cell = RectBuckets.new(_feet)
 	for kind: Fixture.Kind in Fixture.Kind.values():
 		(_by_kind[kind] as Array).make_read_only()
 		(_streets[kind] as Dictionary).make_read_only()
@@ -44,7 +52,9 @@ func _init(standing: Array[Fixture], grid: TileGrid) -> void:
 
 ## The fixtures of `map`, a finished city: each placer is asked once, here.
 static func laid_for(map: CityMap) -> CityFixtures:
-	return CityFixtures.new(StreetTrees.planted(map), map.grid())
+	var standing := StreetTrees.planted(map)
+	standing.append_array(StreetFixturePlan.lamps_at_crossings(map))
+	return CityFixtures.new(standing, map.grid())
 
 ## The fixtures of a map nothing stands on.
 static func none() -> CityFixtures:
@@ -67,7 +77,19 @@ func of_kind(kind: Fixture.Kind) -> Array[Fixture]:
 func refused_tiles() -> Dictionary:
 	return _refused
 
-## The keys of the streets at least one fixture of `kind` stands on, as a set: for the street trees,
+## **Whether a piece of `body` reaches over the foot of a fixture**, in px: what a body wider than the tile it
+## was put on is asked (`FixtureGroundRule`), where `refused_tiles()` answers for the tile. A street tree has no
+## foot here (`FixtureKinds` has no row for it): its whole ground is refused by tiles.
+func has_a_foot_under(body: Array[StandingPiece]) -> bool:
+	for piece in body:
+		var shape := piece.ground_shape()
+		for index in _feet_by_cell.near(Rect2(piece.center(), Vector2.ZERO).grow(shape.reach())):
+			if shape.reaches_over(_feet[index], piece.center(), piece.axis()):
+				return true
+	return false
+
+## The keys of the streets at least one fixture of `kind` stands on, as a set, a thing in a junction's
+## box being on none of them (`Fixture.is_on_a_street()`): for the street trees,
 ## what `ClosurePlanner` and `SealPlanner` read to decide whether a fallen tree may happen on a street
 ## at all. **A street of a tree-lined run that took no pit is not in it**, and that is the point: a
 ## fallen tree has to take a pit, so a street with none is not a street a tree can fall on.
@@ -80,7 +102,7 @@ func streets_with(kind: Fixture.Kind) -> Dictionary:
 func nearest_first(kind: Fixture.Kind, street: Vector3i, to: Vector2) -> Array[Fixture]:
 	var found: Array[Fixture] = []
 	for fixture in of_kind(kind):
-		if fixture.street() == street:
+		if fixture.is_on(street):
 			found.append(fixture)
 	found.sort_custom(func(a: Fixture, b: Fixture) -> bool:
 		return a.place().distance_to(to) < b.place().distance_to(to))
