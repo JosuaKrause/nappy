@@ -59,7 +59,7 @@ func run(t: TestRunner) -> void:
 	_test_the_pass_is_summed_along_the_lane(t)
 	_test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t)
 	_test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_street_lies(t)
-	_test_a_heading_is_from_the_far_side_where_it_has_a_part_against_the_way_across(t)
+	_test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across(t)
 	_test_a_point_is_on_her_side_short_of_the_far_sidewalk_and_within_the_street(t)
 	_test_the_lane_abreast_of_a_point_follows_it_along_the_street(t)
 
@@ -244,11 +244,11 @@ func _test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_
 	t.check(FarSidewalk.new(down, on_the_road, Vector2.DOWN).way_across() == Vector2i.ZERO,
 			"a point on no sidewalk has no far side and no way across")
 
-## **A heading is from the far side where it is turned more than 45 degrees from the street's line, away from the far
+## **A heading is from the far side where it is turned 45 degrees or more from the street's line, away from the far
 ## side** (the far sidewalk lies behind the way she walks): along the street, across toward the far side and diagonally
 ## toward it are not; across away from it and diagonally away from it are; and a lean off the street's line is not, on
 ## either hand, until the heading is 45 degrees round.
-func _test_a_heading_is_from_the_far_side_where_it_has_a_part_against_the_way_across(t: TestRunner) -> void:
+func _test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
 	t.check(not street.is_headed_from_the_far_side(Vector2.DOWN), "walking along the street is not from the far side")
 	t.check(not street.is_headed_from_the_far_side(Vector2.RIGHT), "walking toward the far side is not")

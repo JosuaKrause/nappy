@@ -23,7 +23,7 @@ extends HintWatcher
 ##
 ## **A thing to cross for names its way** (inbox #2393 in jolly-otter): the street it stands on, across to its far sidewalk
 ## (`FarSidewalk.way_across()`), the slim arrow beside its picture in place of the sound lines, or the U-turn arrow where
-## the far sidewalk lies behind the way she walks as the thought goes up (her heading turned more than 45 degrees from
+## the far sidewalk lies behind the way she walks as the thought goes up (her heading turned 45 degrees or more from
 ## the street's line, away from the far sidewalk: `FarSidewalk.is_headed_from_the_far_side()`,
 ## the U-turn arrow being the sign of a way back). Her heading picks the drawing and never the direction. The arrow is
 ## over (`is_over()`) when crossing is no longer the answer (`SeenThings.is_still_to_cross_for()`), unless she follows

@@ -227,7 +227,7 @@ func is_headed_across(direction: Vector2) -> bool:
 
 ## Whether `direction` (a unit heading) is headed from the far sidewalk: the part of it against the way across at least
 ## the part along the street, less `ACROSS_SLACK`, the mirror of `is_headed_across()`'s rule, so that the far sidewalk
-## lies behind the way she walks, more than 45 degrees turned from the street's line. A heading a few degrees off the
+## lies behind the way she walks, turned 45 degrees or more from the street's line. A heading a few degrees off the
 ## street's line (a finger resting a little to one side of straight) is not.
 func is_headed_from_the_far_side(direction: Vector2) -> bool:
 	if _far_lanes.is_empty() or direction.is_zero_approx():

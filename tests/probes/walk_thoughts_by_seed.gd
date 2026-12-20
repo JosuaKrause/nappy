@@ -1031,7 +1031,7 @@ class Walk:
 
 	## **The arrow a thought went up with** (feathery-sparrow, step B), printed as `ARROW` for a thing to cross for: its second,
 	## the row, the direction and the manner (`WALK`, the slim arrow, or `BACK`, the U-turn arrow), her heading, and `AGAINST`
-	## where the heading is turned more than 45 degrees away from the way across (`FarSidewalk.is_headed_from_the_far_side()`) (the manner is then `BACK`, else `WALK`). `ARROWOFF` is an arrow
+	## where the heading is turned 45 degrees or more away from the way across (`FarSidewalk.is_headed_from_the_far_side()`) (the manner is then `BACK`, else `WALK`). `ARROWOFF` is an arrow
 	## that came off a cloud that stands, with the fact that took it off (`GONE_OVER`, `LEFT_THE_STREET`, `QUIET`,
 	## `NO_ANSWER`) read from the thing's own street. `ARROWOTHER` is a direction on any other thought bar the three that
 	## always carried one (cross the street, turn back, the wrong way) and the way to the park.

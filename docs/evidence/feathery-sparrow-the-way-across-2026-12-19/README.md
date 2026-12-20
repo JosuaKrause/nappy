@@ -2,8 +2,8 @@
 
 **The claim.** Her thought beside a loud thing she is to cross away from (the dog's bark, "That dog is barking. I'll
 cross the street.") carries the slim blue arrow beside the picture, pointing to the sidewalk she is to cross to, in
-place of the three sound lines; where that sidewalk lies behind the way she walks (her heading turned more than 45
-degrees from the street's line, away from it) the cloud shows the U-turn arrow. The other thoughts do not change: the
+place of the three sound lines; where that sidewalk lies behind the way she walks (her heading turned 45 degrees
+or more from the street's line, away from it) the cloud shows the U-turn arrow. The other thoughts do not change: the
 market stall's "not on my side" cloud is the same on both commits.
 
 **The pictures.** Each pair is one walk script on both commits, taken from a window at 1280x720; each frame carries
