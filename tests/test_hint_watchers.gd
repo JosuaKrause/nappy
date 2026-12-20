@@ -337,7 +337,7 @@ func run(t: TestRunner) -> void:
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t)
-	_test_a_park_cloud_with_no_arrow_never_loses_one(t)
+	_test_the_park_cloud_takes_the_arrow_of_the_next_step_each_tick_it_stands(t)
 	_test_the_game_leading_her_out_of_her_door_does_not_silence_the_start(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_short_of_a_sealed_side_street(t)
@@ -910,9 +910,13 @@ func _test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t: Te
 	again.asks(_frame_at(start))
 	t.check(not again.is_over(_frame_at(start)), "and has no arrow to take off")
 
-## **A cloud that went up with no arrow is not cut short** when she steps onto the route: where none was shown none can
-## stop being true, so it stands its whole time as it did before the arrow was given.
-func _test_a_park_cloud_with_no_arrow_never_loses_one(t: TestRunner) -> void:
+## **The park's cloud takes the arrow of the route's next step from where she stands, each tick it stands** (inbox #2417
+## in golden-raven, the arrow true or not there): the watcher asks again for its own cloud (`HintWatch` asks `is_over()`
+## of it each tick it stands, which is how the watcher knows), the cloud takes the way it states (`stands_again()`),
+## and the way it states is none where the route has no step. So the arrow turns with the route, is off while there
+## is no step and is back where there is one; a cloud that went up with no arrow takes one when a step is there; and
+## a cloud that has come down asks nothing again.
+func _test_the_park_cloud_takes_the_arrow_of_the_next_step_each_tick_it_stands(t: TestRunner) -> void:
 	var park_block := Vector2i(1, 1)
 	var park := Lattices.game().block_rect(park_block)
 	var route := _Route.new(0, park, [Vector2i(1, 0)] as Array[Vector2i], park_block)
@@ -921,12 +925,43 @@ func _test_a_park_cloud_with_no_arrow_never_loses_one(t: TestRunner) -> void:
 	var watcher := WayToParkWatcher.new(map, view)
 	watcher.begin_walk(route)
 	view.show_rect(map.tile_rect_to_world(park))
-	t.check(watcher.asks(_frame_at(Vector2i(6, 4))) and watcher.way().is_none(),
-			"the park comes into view while she is off the route: the tree alone")
+	t.check(watcher.asks(_frame_at(Vector2i(1, 2))) and watcher.way().direction() == Vector2i.DOWN, "it goes up with the arrow down")
 	watcher.shown()
-	watcher.asks(_frame_at(Vector2i(1, 4)))
-	t.check(not watcher.way().is_none() and not watcher.is_over(_frame_at(Vector2i(1, 4))),
-			"stepping onto the route gives the cloud no arrow to lose")
+	var frame := _frame_at(Vector2i(1, 3))
+	t.check(not watcher.is_over(frame), "the cloud stands, and the watch asks it")
+	t.check(watcher.asks(frame) and watcher.stands_again() and watcher.way().direction() == Vector2i.DOWN
+			and not watcher.is_over(frame), "the next tick it asks again for its cloud, which keeps the arrow down")
+	route.onward = Vector2i.RIGHT
+	frame = _frame_at(Vector2i(1, 4))
+	t.check(watcher.asks(frame) and watcher.stands_again() and watcher.way().direction() == Vector2i.RIGHT
+			and not watcher.is_over(frame), "where the route turns the cloud takes the arrow right, and does not lose it")
+	frame = _frame_at(Vector2i(6, 4))
+	t.check(watcher.asks(frame) and watcher.stands_again() and watcher.way().is_none() and not watcher.is_over(frame),
+			"with no step from where she stands it is the tree alone")
+	route.onward = Vector2i.DOWN
+	frame = _frame_at(Vector2i(1, 5))
+	t.check(watcher.asks(frame) and watcher.stands_again() and watcher.way().direction() == Vector2i.DOWN,
+			"and it takes the arrow again where there is a step")
+	t.check(not watcher.asks(_frame_at(Vector2i(1, 6))), "a cloud that has come down (no is_over asked of it) asks nothing again")
+	var inside := WayToParkWatcher.new(map, view)
+	inside.begin_walk(route)
+	inside.asks(_frame_at(Vector2i(1, 4)))
+	inside.shown()
+	var in_the_park := _frame_at(park.get_center())
+	inside.is_over(in_the_park)
+	t.check(inside.asks(in_the_park) and inside.stands_again() and inside.way().is_none(),
+			"in the park the standing cloud takes none")
+	t.check(not inside.is_over(in_the_park), "and is not over: it stands its time, not an obsolete second")
+	t.check(inside.asks(in_the_park) and not inside.asks(in_the_park),
+			"it asks again while the cloud stands and, with the cloud down (no is_over asked of it), nothing")
+	var off := WayToParkWatcher.new(map, view)
+	off.begin_walk(route)
+	t.check(off.asks(_frame_at(Vector2i(6, 4))) and off.way().is_none(), "a cloud that goes up off the route has no arrow")
+	off.shown()
+	var onto := _frame_at(Vector2i(1, 4))
+	off.is_over(onto)
+	t.check(off.asks(onto) and off.stands_again() and off.way().direction() == Vector2i.DOWN and not off.is_over(onto),
+			"and takes one when she steps onto the route, without being cut short")
 
 func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 	for x in range(from, to + 1):

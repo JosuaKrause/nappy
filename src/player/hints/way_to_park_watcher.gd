@@ -14,12 +14,12 @@ extends HintWatcher
 ## (`TutorialRoute.way_to_park()` from the tile she stands on: the route's own way on, and in its last box and end
 ## cell the step, tile by tile, that the route's line takes toward the park), at both moments, and **on day 2 the tree
 ## stands alone**: the first day helps and the second no longer does, so the player is weaned gradually (inbox #2417 in
-## golden-raven). **An arrow is true or it is not there** (inbox #1830 in jolly-llama): it is over the tick the
-## route's next step from where she stands is another than the one the cloud went up with (the route turns at a
-## junction, she is off the route, or in the last box her next step turns from the way across to the way out), and
-## the cloud is then the tree alone. While she walks the arrow's way along a street it stays, an arrow she follows
-## staying to the end. **A cloud that went up with no arrow never loses one**: where none was shown none can stop
-## being true, so a thought that came while she was off the route stands its whole time as it did before.
+## golden-raven). **An arrow is true or it is not there** (inbox #1830 in jolly-llama): **the cloud's arrow is the
+## route's next step from where she stands, each tick the cloud stands**: where the route turns (at a junction, or in
+## the last box from the way across to the way out) it takes the new step's arrow, where there is none (she is off the
+## route or in the park) it is the tree alone, and it takes the arrow again where there is one (`stands_again()`), one cloud standing its whole time as it did before the arrow.
+## **A cloud that went up with no arrow takes one too** when a step is there, since an arrow true when shown is the
+## rule and nothing speaks against it. While she walks the arrow's way along a street it stays.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **those two moments, not every
 ## junction the route passes**, since a picture with no arrow at a junction where no park is in
@@ -49,6 +49,9 @@ var _start_standing := false
 ## route, and where the route has no true step), and the one the standing cloud went up with.
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
+## Whether the cloud this watcher put up was standing at the last tick: `is_over()` is asked of it each tick it stands
+## (`HintWatch`), so this is how the watcher knows to ask again for it (`asks()`).
+var _stands := false
 
 func _init(map: CityMap, view: VisibleView) -> void:
 	_map = map
@@ -70,6 +73,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	_start_standing = false
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
+	_stands = false
 	if route != null:
 		_park = _map.tile_rect_to_world(_map.lattice().block_rect(route.park_block()))
 
@@ -84,21 +88,26 @@ func way() -> ThoughtWay:
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
+	_stands = true
 	return _shown_direction != Vector2i.ZERO and _direction != _shown_direction
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
+	var standing := _stands
+	_stands = false
 	_direction = Vector2i.ZERO
-	if _route == null or _in_the_park:
+	if _route == null:
 		return false
+	if _in_the_park:
+		return standing
 	var tile := _map.world_to_tile(frame.position())
 	if not _route.is_walked_again():
 		_direction = _route.way_to_park(tile)
 	if _route.has_in_its_park(tile):
 		_in_the_park = true
-		return false
+		return standing
 	_watch_the_doorstep(frame)
-	return _the_start_is_due() or (_sight_due and _view.sees_any(_park))
+	return standing or _the_start_is_due() or (_sight_due and _view.sees_any(_park))
 
 ## The start's thought is obsolete once she has left her doorstep: she walks on, and the wrong-way bubble
 ## says whether it is the right way.
@@ -114,6 +123,16 @@ func shown() -> void:
 	_start_due = false
 	if _view.sees_any(_park):
 		_sight_due = false
+
+## **The cloud takes the arrow of the route's next step from where she stands, each tick it stands**, in place of
+## losing it where the step turns: the watcher asks again while its own cloud stands (`asks()`), so the cloud carries
+## the way it states now (`HintWatch`), the tree alone where there is none and the arrow again where there is one. One
+## cloud, one counted show: the thought is not put up again, so nothing is counted or said twice.
+##
+## Overrides HintWatcher.stands_again.
+func stands_again() -> bool:
+	_shown_direction = _direction
+	return true
 
 ## Counts the time she has had control and notes the moment she steps a tile off her doorstep. **Ticks the
 ## game leads her through are none of it** (`HintFrame.is_led()`: the walk out of her door on days 1 and 2): the

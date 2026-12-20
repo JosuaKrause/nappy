@@ -463,6 +463,9 @@ class Walk:
 	var _park_wrongs := 0
 	var _park_arrow := Vector2i.ZERO
 	var _park_on := false
+	var _park_standing := false
+	var _park_shown := Vector2i.ZERO
+	var _park_mismatches := 0
 	var _park_arrow_from := 0.0
 	var _park_arrow_at := Vector2.ZERO
 	var _park_arrow_judged := true
@@ -613,6 +616,7 @@ class Walk:
 			_note_the_mark()
 			_note_the_dog_walker_sent()
 			_judge_the_park_arrow()
+			_check_the_park_arrow()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -920,8 +924,8 @@ class Walk:
 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
 					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
 					on_a_crosswalk])
-		print("PARKWALK %s: up %d times, %d with an arrow, %d arrows came off, %d pointed away from what she did" % [_tag(),
-				_park_ups, _park_arrows, _park_offs, _park_wrongs])
+		print("PARKWALK %s: up %d times, %d with an arrow, %d arrows came off, %d pointed away from what she did, %d ticks the arrow was not the route's next step" % [_tag(),
+				_park_ups, _park_arrows, _park_offs, _park_wrongs, _park_mismatches])
 		print("TEXT %s: longest unbroken stretch %.1f s from %.1f; frames holding two texts %d" % [
 				_tag(), _longest, _longest_from, _two_texts])
 		var said: Array[String] = []
@@ -1096,6 +1100,8 @@ class Walk:
 	## and how long the arrow stood); `PARKWRONG` where, two seconds after an arrow went up, she has walked it backwards (the walk
 	## on her place projected on the arrow is under a quarter tile); `PARKWALK` closes each walk with its counts.
 	func _note_the_park_arrow(direction: Vector2i) -> void:
+		_park_standing = true
+		_park_shown = direction
 		if _park_on and direction == Vector2i.ZERO:
 			_park_on = false
 			_park_offs += 1
@@ -1179,6 +1185,17 @@ class Walk:
 						entry, at, steps, left])
 		print("PARKFOLLOW %s: %d tiles the line enters the last box on, %d bad, the longest %d steps" % [_tag(), entries.size(), bad,
 				longest])
+
+	## **At every tick the park's cloud stands, the arrow it carries is the route's next step from her tile** (`PARKMISMATCH` where
+	## it is not, counted in `PARKWALK`).
+	func _check_the_park_arrow() -> void:
+		if not _park_standing:
+			return
+		var expected := Vector2i.ZERO if _route.is_walked_again() else _route.way_to_park(_map.world_to_tile(_player.global_position))
+		if expected != _park_shown:
+			_park_mismatches += 1
+			print("PARKMISMATCH %s: at %.1f the cloud carries %s and the route's next step from her tile is %s" % [_tag(), _clock,
+					_park_shown, expected])
 
 	## Judges, two seconds after an arrow of the way to the park went up, whether she has walked it backwards.
 	func _judge_the_park_arrow() -> void:
@@ -1370,6 +1387,7 @@ class Walk:
 				_map.world_to_tile(_player.global_position), _first_ask["holder"], _named(askers)])
 
 	func _on_down() -> void:
+		_park_standing = false
 		_lines.append("%5.1f DOWN" % _clock)
 		_close_standing()
 		_hud.the_thought_is_down()

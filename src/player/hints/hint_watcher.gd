@@ -143,7 +143,7 @@ func shown() -> void:
 ## **Called when this watcher asks again while its own cloud stands** (the same hint, applying once more, as a
 ## second press into a barrier does). **Answers whether the cloud's way moves with it**: true where the way it states
 ## now is the one that stands, so that the cloud takes it and `is_over()` judges it from then on (only turn back, whose
-## second press is the press the cloud is about); false, the default, where the cloud keeps the way it went up with,
+## second press is the press the cloud is about; the way to the park, whose watcher asks again for its own cloud each tick it stands so that the cloud carries the route's next step from where she stands); false, the default, where the cloud keeps the way it went up with,
 ## since the way this watcher states when it asks again is not the one its `is_over()` judges (the wrong way's
 ## watcher, armed again off the route; a thing seen, which asks about another thing once its own is spent). It
 ## disarms nothing and counts no show: it is the same cloud.
