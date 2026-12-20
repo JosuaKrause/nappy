@@ -1,4 +1,4 @@
-"""The pieces that lie on the floors: curbs, ramps, lines, crossings, covers, drains, patches, cracks, the doorstep
+"""The pieces that lie on the floors: curbs, ramps, lines, crossings, covers, drains, patches, cracks
 and paths.
 
 `PIECES` has each by its name with the function that builds it and its size in pixels. A piece that lies along a street is
@@ -11,7 +11,7 @@ import itertools
 import math
 import random
 
-from ground import ASPHALT, DROP, FACE, JOINT, SLAB, TILE, C, Ground, blob, deep
+from ground import ASPHALT, DROP, FACE, JOINT, SLAB, TILE, C, Ground, S, blob, deep
 
 STONE, STONE_LIGHT, STONE_DARK, STONE_SIDE = "b3a38d", "baab95", "ab9b86", "8b7d6a"
 RED, RED_WORN, RED_SIDE = "a3574a", "97594c", "7c443b"
@@ -608,33 +608,6 @@ def hole(seed):
     return build
 
 
-# -------------------------------------------------------------------------------- the doorstep ---
-
-TREADS, TRODDEN, RISER = ("a8836b", "ad8970", "a37e67"), ("9c7862", "b5937b"), "4a3731"
-STEPS, RISE = 4, 4  # so many steps, and so many rows of each one's front are seen
-
-
-def doorstep():
-    """The steps up to her door, two tiles by two: four broad steps of brownstone, each with its dark front under a
-    tread that stands out a little, the lowest one's at the sidewalk."""
-    scene, chance = Ground(), random.Random(24)
-    rise, rows = RISE / C, LONG / STEPS - RISE  # a step is so high, and so many rows of its tread are seen
-    for k in range(STEPS):
-        scene.thing(0, 0)
-        front, low, high = deep(k * rows), k * rise, (k + 1) * rise
-        back = deep(LONG + 12)
-        scene.box((-12, front + 0.9, low - 1), (LONG + 12, back, high - 0.8), RISER)
-        cuts = [-12.0, *((11.0, 34.0, 55.0) if k % 2 else (22.0, 45.0)), LONG + 12.0]
-        for a, b in itertools.pairwise(cuts):
-            scene.box((a + 0.3, front, high - 0.9), (b - 0.3, back, high), chance.choice(TREADS), 0.3)
-        for _ in range(26):  # specks, and the middle of the tread trodden paler
-            x, r = chance.uniform(0, LONG), chance.uniform(k * rows + 2, (k + 1) * rows - 1)
-            wide, color = chance.uniform(0.5, 1.2), chance.choice(TRODDEN)
-            ring = blob(chance, 0, 0, wide, wide * 0.6, 7)
-            scene.add([(x + p, deep(r + q), high + 0.02) for p, q in ring], [tuple(range(7))], color)
-    return scene
-
-
 # ------------------------------------------------------------------------------------ the paths ---
 
 PATH, PATH_LIGHT, PATH_DARK, RIM = "b59b70", "cab084", "957d56", "6b5846"
@@ -807,7 +780,87 @@ for k, letter in enumerate("abcdef"):
     PIECES[f"hairline_{letter}"] = (cracked(0, k), (TILE, TILE))
     PIECES[f"cracked_{letter}"] = (cracked(1, k), (TILE, TILE))
     PIECES[f"broken_{letter}"] = (hole(k), (TILE, TILE))
-PIECES["doorstep"] = (doorstep, (LONG, LONG))
 PIECES["path_up"] = (path(True), (LONG, 4 * TILE))
 PIECES["path_across"] = (path(False), (4 * TILE, LONG))
 PIECES["clearing"] = (clearing, (6 * TILE, 6 * TILE))
+
+# ----------------------------------------------------------------------------------- the alleys ---
+
+ALLEY = 2 * TILE  # how wide an alley is
+RUN, THRESHOLD = 12, 10  # how wide its gutter is, and the row of stones across its mouth
+LAID, LAID_DARK, WET = ("595243", "5b5445", "575042"), "3f3a2f", "494236"
+
+
+def alley_gutter(up):
+    """The shallow gutter down the middle of an alley, two tiles of it: a line of long flat stones on either side, and
+    between them the dark hollow the water runs in."""
+    scene, chance, long = Ground(), random.Random(90 + up), 2 * TILE
+    wide, high = (RUN, long) if up else (long, RUN)
+    clear(scene, wide, high)
+    scene.thing(0, 0)
+
+    def lay(a, b, c, d, color, top, **how):
+        """A slab from `a` to `b` across the gutter and `c` to `d` along it."""
+        scene.slab(*((a, b, c, d) if up else (c, d, a, b)), color, top, **how)
+
+    lay(1, RUN - 1, -8, long + 8, LAID_DARK, 0.05, thick=0.3, cut=0.0)
+    lay(3.6, RUN - 3.6, -8, long + 8, WET, 0.12, thick=0.2, cut=0.0)
+    lay(5.2, RUN - 5.2, -8, long + 8, LAID_DARK, 0.2, thick=0.2, cut=0.0)
+    for a, b, first in ((0.5, 3.6, 0.0), (RUN - 3.6, RUN - 0.5, 8.0)):
+        for k in range(-1, long // 16 + 1):
+            c = first + k * 16
+            shade = chance.choice(LAID)
+            for again in (c, c + long, c - long):
+                if -20 < again < long + 20 and 0 <= k < long // 16:
+                    lay(a, b, again + 0.3, again + 15.7, shade, 0.4, thick=0.5, cut=0.25)
+    return scene
+
+
+def alley_drain():
+    """The drain in an alley's gutter: a round iron grate, which from here is a flat oval as the covers in the road are."""
+    scene, chance, middle = Ground(), random.Random(94), TILE / 2
+    clear(scene, TILE, TILE)
+
+    def oval(wide, z, color):
+        turns = [math.tau * k / 40 for k in range(40)]
+        scene.shape([(middle + wide * math.cos(a), middle + wide * S * math.sin(a)) for a in turns], color, z)
+
+    scene.thing(0, 0)
+    damp = blob(chance, middle, middle, 13.0, 9.0, 18, 0.2)
+    scene.shape(damp, "4d4638", 0.42)
+    oval(9.6, 0.5, LAID_DARK)
+    oval(9.0, 0.56, IRON)
+    oval(7.6, 0.6, "2a282d")
+    for k in range(-2, 3):
+        x = middle + 2.9 * k
+        far = math.sqrt(max(7.9**2 - (2.9 * k) ** 2, 0.0)) * S
+        scene.slab(x - 0.75, x + 0.75, middle - far, middle + far, IRON, 0.9, 0.3, 0.1)
+    scene.slab(middle - 7.7, middle + 7.7, middle - 0.6, middle + 0.6, IRON, 0.85, 0.3, 0.1)
+    return scene
+
+
+def alley_mouth(side):
+    """The row of broad flat stones across an alley where the sidewalk meets it, on that side of the alley."""
+
+    def build():
+        scene, chance = Ground(), random.Random(95 + "nsew".index(side))
+        across = side in "ns"
+        clear(scene, *((ALLEY, THRESHOLD) if across else (THRESHOLD, ALLEY)))
+        scene.thing(0, 0)
+        ends = (-8, ALLEY + 8, 0.0, THRESHOLD) if across else (0.0, THRESHOLD, -8, ALLEY + 8)
+        scene.slab(*ends, LAID_DARK, 0.05, 0.3, 0.0)
+        count = 4
+        for k in range(count):
+            a, b = ALLEY * k / count + 0.4, ALLEY * (k + 1) / count - 0.4
+            ring = (a, b, 0.8, THRESHOLD - 0.8) if across else (0.8, THRESHOLD - 0.8, a, b)
+            scene.slab(*ring, chance.choice(("7d7464", "79705f", "807767")), 0.5, 0.5, 0.35)
+        return scene
+
+    return build
+
+
+lengths("alley_gutter_up", lambda: alley_gutter(True), 2, False, RUN)
+lengths("alley_gutter_across", lambda: alley_gutter(False), 2, True, RUN)
+PIECES["alley_drain"] = (alley_drain, (TILE, TILE))
+for where in "nsew":
+    PIECES[f"alley_mouth_{where}"] = (alley_mouth(where), (ALLEY, THRESHOLD) if where in "ns" else (THRESHOLD, ALLEY))
