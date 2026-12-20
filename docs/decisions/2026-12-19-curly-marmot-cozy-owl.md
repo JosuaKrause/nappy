@@ -7,6 +7,7 @@ Step W2 of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`), pull request 
 - **The lane mover holds the tile it stands in and the ground that tile covers**, and asks the grid only for a place outside it. The stretch of lane between two edges of a junction box is held the same way, per axis. It replaces a walker's own cache, which could go stale after a turn on uneven streets.
 - **A car's brake, its turns, a walker's curb, the hut in front of him and the car-free start** ask the street for px.
 - **A body looks ahead by a length**, the widest street and a tile: 224 px today as before, 320 on the player's streets.
+- **A car on the arc of a half turn in the street is not counted as coming to the junction it turned short of.** Two cars turning round before a precinct on a street running across, one from each side, each held the other at a line it had passed; on the player's streets they stood for good, in 5 of 12 crowds of a minute. The crosswalk's rule gives the same reason for leaving out a car on an arc.
 - `WorldMap.tile_of()` is gone, and the list of files still to convert in `tools/check_tile_arithmetic.py` is empty. Four lengths past the map's edge are named there as outside the rule.
 
 ## The lengths tuned against lanes 32 px apart keep their values
@@ -22,9 +23,9 @@ Step W2 of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`), pull request 
 
 ## Measured
 
-- **Same as main:** the place, heading and speed of every agent on 1800 ticks, in two cities on days 2 and 9; 21 dawns of three cities and the crowd's walk in each.
-- **No slower:** the crowd's step at its least over 24 alternating runs a side is 3325 µs against main's 3369, and 3345 against 3358 in the second city.
-- **On the player's streets** 234 walkers and cars go about for a minute: nobody in a wall, no walker on a road outside a crosswalk, no part of a car off the road, and whoever stands is a car at a junction's line or behind another car.
+- **Same as main:** the place, heading and speed of every agent on 1800 ticks, in two cities on days 2 and 9, and after the fix in nine crowds of three cities on days 2, 9 and 13; 21 dawns of three cities and the crowd's walk in each. **One thing moves:** the pair turning round before a precinct stopped halfway for 0.18 to 0.53 s on today's streets, and no longer does; none of the traced crowds has such a turn.
+- **No slower:** the crowd's step at its least over 24 alternating runs a side is 3325 µs against main's 3369, and 3345 against 3358 in the second city; after the fix -0.7% in both.
+- **On the player's streets** 234 walkers and cars go about for a minute, with a precinct on a street running up and one on a street running across: nobody in a wall, no part of a car off the road, no car standing on the arc of a turn, and whoever stands is a car at a junction's line or behind another car. No walker is on a road outside a crosswalk but one who leaves a precinct on its middle lane, which main does on today's streets too (the entry tiny-tapir, with cars that stand over a precinct's paving).
 
 **Tried and not kept:** the held tile asked by four comparisons written out in place of `Rect2.has_point()`, which was no faster (+0.2% and 0.0%).
 
