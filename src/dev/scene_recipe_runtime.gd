@@ -947,8 +947,8 @@ func _segment_inside_extent(segment: StreetNetwork.Segment) -> bool:
 func _authored_seals(errors: Array[String]) -> Array[EventPlan]:
 	var plans: Array[EventPlan] = []
 	var map := _world.city_map()
-	var trees := StreetTrees.footprint_tiles(map)
-	var lined := StreetTrees.segment_keys_with_trees(map)
+	var trees := map.fixtures().refused_tiles()
+	var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 	var emptied: Array[Vector2i] = []
 	var route := _world.streets().route_tree()
 	for entry: Dictionary in _list(_setup(), "seals"):

@@ -77,7 +77,7 @@ func _test_shadow_sizes_read_the_region_table(t: TestRunner) -> void:
 			% [a_frame, str(centres)])
 	frame.free()
 
-## `TreePictures.widest_reach()` is the reach `StreetTrees.footprint_tiles()` keeps the day's events
+## `TreePictures.widest_reach()` is the reach `StreetTrees.planted()` keeps the day's events
 ## out of round every pit, ahead of any `City` existing, and a pit's prop picks its picture from its
 ## own variant where it is built. So a street tree drawn as any picture reaches no further than that,
 ## or an event could stand under a canopy; and the widest reaches exactly that, or the planners refuse

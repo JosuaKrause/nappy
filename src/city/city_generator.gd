@@ -279,6 +279,9 @@ static func _attempt(seed_value: int, lattice: StreetLattice,
 	for block: Vector2i in block_rects:
 		var rects: Array[Rect2i] = block_rects[block]
 		map.add_building_lots(_without_shallow_pieces(rects, _least_rows_in(map, block)))
+	# **Last**: what stands on a street reads which streets there are, what each is and what the
+	# blocks beside it were built as, and the hard blockers above decide the first.
+	map.lay_fixtures()
 	return map
 
 ## Partitions the lattice's junctions into `Tuning.REGION_COUNT` regions — see `RegionPlanner`'s

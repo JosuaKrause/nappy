@@ -26,8 +26,9 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 	var source := Vector2i(50, 74)
 	var destination := Vector2i(50, 71)
 	var pits := {}
-	for tree in StreetTrees.planted(built.map):
-		pits[tree.tile] = tree
+	var map: CityMap = built.map
+	for tree in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		pits[tree.tile()] = tree
 	t.check(not pits.has(source) and pits.has(destination),
 			"planning moves the original tree pit across the road")
 	for target: Array in [[50, 73], [51, 71]]:
@@ -229,9 +230,9 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	t.check(_errors(treed).is_empty(), "manually planted tree loads: %s" % [treed.errors])
 	if _errors(treed).is_empty():
 		var treed_map: CityMap = treed.map
-		var shown := StreetTrees.planted(treed_map).filter(
-				func(item: StreetTrees.Planted) -> bool: return treed_map.in_stretch(item.tile))
-		t.check(shown.size() == 1 and shown[0].tile == planted,
+		var shown := treed_map.fixtures().of_kind(Fixture.Kind.STREET_TREE).filter(
+				func(item: Fixture) -> bool: return treed_map.in_stretch(item.tile()))
+		t.check(shown.size() == 1 and (shown[0] as Fixture).tile() == planted,
 				"the authored tree list supplies the placement drawing and clearance use")
 
 ## `data` with its first building's lot cut down to one row, the south one, so it still fronts the
