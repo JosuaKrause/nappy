@@ -47,8 +47,8 @@ Both probes run on main with the two files and `tests/probes/placement_probe_day
 |---|---|---|
 | 28px left behind a parked body in place of 27 | 10 | the delivery van on the north sidewalk, 72px wide, leaves a strip of 28px |
 | the lorry left on its tile by the wall | 6 | it leaves 32px of a sidewalk of 80px |
-| the parked stance not applied | 57 | the delivery van on the west sidewalk, 80px wide, leaves 38px, and she gets past 14px from the houses |
-| the dawn reads the tile a body was put on in place of where it stands | 4 | the cafe on a sidewalk of 80px reads open |
+| the parked stance not applied | 55 | the delivery van on the west sidewalk, 80px wide, leaves 38px, and she gets past 14px from the houses |
+| the dawn reads the tile a body was put on in place of where it stands | 2 | a silent box in the middle of a sidewalk of 80px reads open |
 | the food cart without its word that it leaves a lane | 4 | it leaves 34px and does not say so |
 | one body fewer in a hard seal | 18 | the barricade leaves a strip of 34px |
 | a region's wall body off its sidewalk's middle | 12 | it leaves 40px |

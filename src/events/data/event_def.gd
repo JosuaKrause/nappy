@@ -892,7 +892,7 @@ func sidewalk_lane() -> Pavement:
 	return _pavement_side
 
 ## **Whether the row leaves her a lane of its sidewalk on purpose**: the food cart at the curb, the poster crew at the
-## wall. A body that stands still on a sidewalk and does not say so has to shut it (`sidewalk_refusal()`), so a strip
+## wall. A body that stands still on a sidewalk and does not say so has to shut it (`SidewalkStance.refusal_of()`), so a strip
 ## she fits through beside a van is a row refused on load and never a surprise on the street.
 func leaves_a_lane() -> bool:
 	return _leaves_a_lane
@@ -1322,28 +1322,6 @@ func available_on(day: int) -> bool:
 		return false
 	return _last_day == 0 or day <= _last_day
 
-## **Why a body of the row may not stand on a sidewalk as it would**, in words, or `""` where it may
-## (`SidewalkStance`, on both kinds of street and both sidewalks): a body she cannot walk through either says it leaves
-## her a lane (`leaves_a_lane()`) and leaves one she fits through, or shuts the sidewalk. **A person is asked less**: one
-## stands in the middle of his sidewalk and may leave her a strip on either side where his noise is what shuts it
-## (`reaches_the_far_lane()`, the man with the leaf blower).
-func sidewalk_refusal() -> String:
-	if moves() or obstructs_within() <= 0.0 or _spans_the_street:
-		return ""
-	if not stands_on(GameEnums.TileType.SIDEWALK) and _pavement_side != Pavement.PARKED:
-		return ""
-	if is_parked_along_its_street() and _pavement_side != Pavement.PARKED:
-		return "is a vehicle parked along its street and does not stand as one (`in_the_lane(Pavement.PARKED)`)"
-	var shut_by_its_noise := _body.is_somebody() and reaches_the_far_lane()
-	for stance in SidewalkStance.every_one_of(self):
-		if _leaves_a_lane and stance.shuts_the_sidewalk():
-			return "says it leaves her a lane and leaves %.1fpx, under the %.0f she is wide" \
-					% [stance.widest_free(), SidewalkStance.HER_WIDTH]
-		if not _leaves_a_lane and not stance.shuts_the_sidewalk() and not shut_by_its_noise:
-			return "leaves %.1fpx of its sidewalk free, where she fits through %.0f, and does not say it leaves a lane" \
-					% [stance.widest_free(), SidewalkStance.HER_WIDTH]
-	return ""
-
 ## Checks the telegraph fairness contract from docs/EVENTS.md.
 ##
 ## AMBIENT events are exempt: each stands from dawn where its ambient source puts it, never drawn
@@ -1448,7 +1426,7 @@ func validate() -> bool:
 			return false
 	if _kind == GameEnums.EventKind.AMBIENT:
 		return true
-	var across_a_sidewalk := sidewalk_refusal()
+	var across_a_sidewalk := SidewalkStance.refusal_of(self)
 	if across_a_sidewalk != "":
 		push_error("event '%s' %s" % [_id, across_a_sidewalk])
 		return false

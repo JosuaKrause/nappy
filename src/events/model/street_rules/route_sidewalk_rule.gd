@@ -148,7 +148,7 @@ func _leaves_the_routes_sidewalk_open(candidate: EventPlan, already: Array[Event
 		if closes_the_run(_map, entry[1], segment.horizontal, standing):
 			return false
 		if closes_a_walked_sidewalk_band(_map, entry[1], segment.horizontal,
-				physical_bodies_of(_map, standing)):
+				_physical_bodies_of(standing)):
 			return false
 	return true
 
@@ -217,13 +217,12 @@ static func _cumulative_lane_reach_of(def: EventDef) -> float:
 ## `closes_a_walked_sidewalk_band` asks for, each where its body stands on its street
 ## (`BodyStance.of_plan()`: a van parked across its sidewalk, a stall on the middle of one, a
 ## roadblock's band on the kerb beside its lane) — a row with no body contributes nothing to a
-## physical reading, however loud it is. Public for the suite that holds the reading to the bodies
-## (`tests/test_sidewalk_is_shut.gd`).
-static func physical_bodies_of(map: WorldMap, rows: Array[EventPlan]) -> Array:
+## physical reading, however loud it is.
+func _physical_bodies_of(rows: Array[EventPlan]) -> Array:
 	var found: Array = []
 	for plan in rows:
 		if plan.obstructs_within() > 0.0:
-			var at := BodyStance.of_plan(map, plan).center()
+			var at := BodyStance.of_plan(_map, plan).center()
 			found.append(Vector3(at.x, at.y, plan.obstructs_within()))
 	return found
 
@@ -284,14 +283,7 @@ static func is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool
 	var type := map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
 
-## The line a stroller needs, stated as a width rather than a reach: an edge-to-edge gap has to be
-## at least this wide for her whole body to fit inside it, once a row's own edge and the sidewalk's
-## true boundary — the kerb, or the frontage wall — are both hard edges neither of them may cross.
-## The same number as the far-lane distance `EventDef` compares a reach to (`StreetLattice.nearest_far_lane_px()`, one tile of 32px; `EventDef.reaches_the_far_lane()` asks it), read as a
-## width because this clause measures one directly rather than comparing a reach to a fixed tile.
-const HER_LANE_CLEARANCE := SidewalkStance.HER_WIDTH
-
-## **Whether a set of physical bodies, ignoring cost, leave no lane of `HER_LANE_CLEARANCE`
+## **Whether a set of physical bodies, ignoring cost, leave no lane of `SidewalkStance.HER_WIDTH`
 ## anywhere along a walked-sidewalk band** — the shared question
 ## `tests/probes/m129_walked_sidewalk_walls.gd` and `tests/test_events_placement.gd`'s
 ## `_test_no_body_closes_a_walked_sidewalk` both ask, moved here rather than kept as two copies, so

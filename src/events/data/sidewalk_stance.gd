@@ -66,6 +66,29 @@ static func every_one_of(row: EventDef) -> Array[SidewalkStance]:
 			found.append(of(row, street, offset))
 	return found
 
+## **Why a body of `row` may not stand on a sidewalk as it would**, in words, or `""` where it may: what
+## `EventDef.validate()` refuses a row on as it loads, on both kinds of street and both sidewalks. A body she cannot
+## walk through either says it leaves her a lane (`EventDef.leaves_a_lane()`) and leaves one she fits through, or shuts
+## the sidewalk. **A person is asked less**: one stands in the middle of his sidewalk and may leave her a strip on either
+## side where his noise is what shuts it (`EventDef.reaches_the_far_lane()`, the man with the leaf blower).
+static func refusal_of(row: EventDef) -> String:
+	if row.moves() or row.obstructs_within() <= 0.0 or row.spans_the_street():
+		return ""
+	var stands_as_parked := row.sidewalk_lane() == EventDef.Pavement.PARKED
+	if not row.stands_on(GameEnums.TileType.SIDEWALK) and not stands_as_parked:
+		return ""
+	if row.is_parked_along_its_street() and not stands_as_parked:
+		return "is a vehicle parked along its street and does not stand as one (`in_the_lane(Pavement.PARKED)`)"
+	var shut_by_its_noise := row.body().is_somebody() and row.reaches_the_far_lane()
+	for stance in every_one_of(row):
+		if row.leaves_a_lane() and stance.shuts_the_sidewalk():
+			return "says it leaves her a lane and leaves %.1fpx, under the %.0f she is wide" \
+					% [stance.widest_free(), HER_WIDTH]
+		if not row.leaves_a_lane() and not stance.shuts_the_sidewalk() and not shut_by_its_noise:
+			return "leaves %.1fpx of its sidewalk free, where she fits through %.0f, and does not say it leaves a lane" \
+					% [stance.widest_free(), HER_WIDTH]
+	return ""
+
 ## The sidewalk tiles across `street` a row may be placed on, by the lane it wants.
 static func _offered(row: EventDef, street: StreetSection) -> Array[int]:
 	match row.sidewalk_lane():

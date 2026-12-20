@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_that_says_it_leaves_a_lane_leaves_one(t)
 	_test_the_crash_leaves_each_sidewalk_a_lane(t)
 	_test_a_person_who_leaves_a_strip_shuts_his_sidewalk_by_his_noise(t)
+	_test_the_dawn_reads_a_silent_body_where_it_stands(t)
 	_test_a_row_outside_its_bounds_is_refused(t)
 
 func _lattices() -> Array[StreetLattice]:
@@ -140,11 +141,26 @@ func _wall(holder: Node2D, at: Vector2, half: Vector2) -> void:
 	body.position = at
 	holder.add_child(body)
 
-## Whether the dawn reads one sidewalk of `segment` as shut by the bodies of `plans`.
+## A corridor whose routes run along one sidewalk of one street and nowhere else.
+class _OneSidewalk extends Corridor:
+	var _walked: Array = []
+
+	func _init(map: CityMap, segment: StreetNetwork.Segment, high: bool) -> void:
+		var band := map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal)[1 if high else 0]
+		_walked = [[segment, band, map.tile_rect_to_world(band)]]
+
+	## Overrides Corridor.walked_sidewalks.
+	func walked_sidewalks(_map: CityMap) -> Array:
+		return _walked
+
+## Whether the dawn reads one sidewalk of `segment` as shut by the bodies of `plans`: with her route along it, the rule
+## that keeps her routes' sidewalks open refuses one of them among the others.
 func _the_dawn_reads_it_shut(map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan], high: bool) -> bool:
-	var band := map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal)[1 if high else 0]
-	return RouteSidewalkRule.closes_a_walked_sidewalk_band(map, band, segment.horizontal,
-			RouteSidewalkRule.physical_bodies_of(map, plans))
+	var rule := RouteSidewalkRule.new(map, _OneSidewalk.new(map, segment, high))
+	for plan in plans:
+		if not rule.allows(plan, map.world_to_tile(plan.placed_at()), plans, plans):
+			return true
+	return false
 
 ## Checks one sidewalk against the bodies of `plans`: `shut` by the strip they leave, by her walk and by the dawn, or
 ## open by all three.
@@ -153,7 +169,8 @@ func _check(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, plans: 
 	var edges := _edges(segment, high)
 	var name := "%s on %s" % [what, _name(segment, high)]
 	var strip := _widest_strip(map, segment, plans, edges.x, edges.y)
-	t.check((strip < HER_WIDTH) == shut, "%s leaves a strip of %.1fpx, where she fits through %.0f" % [name, strip, HER_WIDTH])
+	t.check((strip < HER_WIDTH) == shut,
+			"%s leaves a strip of %.1fpx, where she fits through %.0f" % [name, strip, HER_WIDTH])
 	var line := _line_past(t, map, segment, plans, edges.x, edges.y)
 	t.check((line < 0.0) == shut, "%s: she %s" % [name, "gets past nowhere" if line < 0.0
 			else "gets past %.0fpx from the sidewalk's low edge" % (line - edges.x)])
@@ -165,9 +182,9 @@ func _check(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, plans: 
 func _test_every_row_loads_on_the_players_streets(t: TestRunner) -> void:
 	for lattice in _lattices():
 		var refused: Array[String] = []
-		for row in _rows(lattice).all():
-			if row.sidewalk_refusal() != "":
-				refused.append("%s %s" % [row.id(), row.sidewalk_refusal()])
+		for row in CatalogueRows.of(_rows(lattice)):
+			if SidewalkStance.refusal_of(row) != "":
+				refused.append("%s %s" % [row.id(), SidewalkStance.refusal_of(row)])
 		t.check(refused.is_empty(), "every row may stand on a sidewalk of %.0f and %.0fpx as it does (%s)"
 				% [lattice.up().sidewalk_px(), lattice.across().sidewalk_px(), "; ".join(refused)])
 
@@ -312,8 +329,18 @@ func _test_a_person_who_leaves_a_strip_shuts_his_sidewalk_by_his_noise(t: TestRu
 					"%s is a wall by what it charges for (%.0fpx of line)" % [row.id(), row.line_reach()])
 		t.check(asked > 0, "there was a person standing on a sidewalk to ask (%d)" % asked)
 
-## **A row that stands outside its bounds is refused on load** (`EventDef.sidewalk_refusal()`, which `validate()` asks):
-## each a row the catalogue could be given by a change of one number or one word, with what is refused worked out by hand
+## **The dawn reads a body where it stands and not on the tile it was put on**: a silent box 48px across in the middle of
+## a sidewalk of 80px leaves 16px on each side. From the middle of its tile it would reach 38px with her beside it, under
+## the 40 to the next tile's middle, and nothing it charges for speaks for it.
+func _test_the_dawn_reads_a_silent_body_where_it_stands(t: TestRunner) -> void:
+	var map := SpanningStreets.map_of(Lattices.the_players_streets())
+	var segment := SpanningStreets.street_of(map.lattice(), false)
+	var box := _drafted(24.0, EventDef.Pavement.ANY, false, BodySpec.Lie.AS_IT_FACES)
+	for high: bool in [false, true]:
+		_check(t, map, segment, [_placed(map, segment, box, high)], high, true, "a silent box")
+
+## **A row that stands outside its bounds is refused on load** (`SidewalkStance.refusal_of()`, which `EventDef.validate()`
+## asks): each a row the catalogue could be given by a change of one number or one word, with what is refused worked out by hand
 ## on the game's sidewalk of 64px, and beside it the row a little wider or narrower that is not.
 func _test_a_row_outside_its_bounds_is_refused(t: TestRunner) -> void:
 	var parked := EventDef.Pavement.PARKED
@@ -336,13 +363,15 @@ func _test_a_row_outside_its_bounds_is_refused(t: TestRunner) -> void:
 		["a stall in the middle", 24.0, any, false, false],
 	]:
 		var row := _drafted(case[1], case[2], case[3], BodySpec.Lie.AS_IT_FACES)
-		var refusal := row.sidewalk_refusal()
+		var refusal := SidewalkStance.refusal_of(row)
 		t.check((refusal != "") == bool(case[4]), "%s is %s (%s)"
 				% [case[0], "refused" if refusal != "" else "let stand", refusal])
 	var unparked := _drafted(22.0, any, false, BodySpec.Lie.PARKED_ALONG)
-	t.check(unparked.sidewalk_refusal() != "", "a vehicle parked along its street that does not stand as one is refused")
+	t.check(SidewalkStance.refusal_of(unparked) != "",
+			"a vehicle parked along its street that does not stand as one is refused")
 	var widened := _drafted(22.0, parked, false, BodySpec.Lie.PARKED_ALONG)
-	t.check(widened.sidewalk_refusal() == "", "and one that does is let stand (%s)" % widened.sidewalk_refusal())
+	t.check(SidewalkStance.refusal_of(widened) == "",
+			"and one that does is let stand (%s)" % SidewalkStance.refusal_of(widened))
 
 ## A silent body `half` px round that stands on a sidewalk in the lane `lane`.
 func _drafted(half: float, lane: EventDef.Pavement, leaves_a_lane: bool, lies: BodySpec.Lie) -> EventDef:

@@ -1149,7 +1149,7 @@ func _test_a_parked_van_is_at_the_kerb(t: TestRunner) -> void:
 ## **A food cart on a sidewalk a route runs along leaves her the frontage lane, and none stands in a
 ## junction box** *(minty-hedgehog 13: "food cart")*. The row is friction, so the day weights it onto
 ## her routes' own sidewalks, and what keeps that fair is that its body, stood at the kerb where its
-## stance puts it (`BodyStance.of_plan()`), leaves at least `RouteSidewalkRule.HER_LANE_CLEARANCE`
+## stance puts it (`BodyStance.of_plan()`), leaves at least `SidewalkStance.HER_WIDTH`
 ## between it and the frontage edge of the sidewalk: the lane she squeezes past it in. Measured off
 ## where each planned body stands rather than off the numbers the row's role is read from, so a stance
 ## that stood a kerb row anywhere else is caught. Its weight in a junction box is none, so no cart
@@ -1190,9 +1190,9 @@ func _test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t: TestRunne
 			var frontage := map.tile_to_world(tile + inward) + across * Tuning.TILE_SIZE * 0.5
 			var body := BodyStance.of_plan(map, plan).center()
 			var gap := absf((frontage - body).dot(across)) - row.obstructs_within()
-			t.check(gap >= RouteSidewalkRule.HER_LANE_CLEARANCE,
+			t.check(gap >= SidewalkStance.HER_WIDTH,
 					"day %d: the food cart at %s leaves %.1fpx to the frontage, where she needs %.0f"
-					% [day, tile, gap, RouteSidewalkRule.HER_LANE_CLEARANCE])
+					% [day, tile, gap, SidewalkStance.HER_WIDTH])
 	t.check(placed > 0, "the days the food cart stands place some (%d)" % placed)
 	t.check(on_her_sidewalk > 0,
 			"and some stand on sidewalks her routes run along (%d of %d)" % [on_her_sidewalk, placed])
