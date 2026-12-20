@@ -73,11 +73,25 @@ WIDE = {
 }
 
 
-class Parts:
-    """The parts of the fronts, the roofs and the things, as the folders have them."""
+class Fronts(fronts.Parts):
+    """The parts of the fronts, and her home's own: what this folder has of it is taken from here."""
 
-    def __init__(self, today):
-        self.fronts = fronts.Parts(roofs.FRONTS / "renders", today)
+    def __init__(self, today, here, version=""):
+        super().__init__(roofs.FRONTS / "renders", today)
+        self.here, self.version, self.table = here, version, self.table | json.loads((here / "front.json").read_text())
+
+    def part(self, name):
+        if not name.startswith("her_"):
+            return super().part(name)
+        return Image.open(self.here / f"{name}{self.version}.png").convert("RGBA")
+
+
+class Parts:
+    """The parts of the fronts, the roofs and the things, as the folders have them. `version` is the end of the names of her
+    home's front, nothing for the one that is taken."""
+
+    def __init__(self, today, here, version=""):
+        self.fronts = Fronts(today, here, version)
         self.roofs = roofs.Kit(roofs.FOLDER / "renders")
         streets = furniture.Kit(furniture.FOLDER / "renders", today)
         self.things = furniture.Kit(curbside.FOLDER / "renders", today, streets)
@@ -175,8 +189,8 @@ class View:
     def darken(self, mask):
         self.mask = ImageChops.lighter(self.mask, mask)
 
-    def shade(self, *lots):
-        """What houses shade, each lot as (x0, y0, x1, y1) of the city, by the game's rule: a tile is shaded whole when the
+    def shade(self, *lots, but=None):
+        """What houses shade, each lot as (x0, y0, x1, y1) of the city, and not the place `but`, by the game's rule: a tile is shaded whole when the
         one to its north-east is built on, and half, cut from its north-east corner to its south-west one, when only
         the one to its north is."""
         up, across, pen = self.ground.UP, self.ground.ACROSS, ImageDraw.Draw(self.mask)
@@ -188,7 +202,8 @@ class View:
 
         for x in up.tiles(x0, x0 + wide):
             for y in across.tiles(y0, y0 + high):
-                if built(x, y):
+                inside = but and but[0] <= up.edge(x) < but[2] and but[1] <= across.edge(y) < but[3]
+                if built(x, y) or inside:
                     continue
                 (a, b), (c, d) = self.at(up.edge(x), across.edge(y)), self.at(up.edge(x + 1), across.edge(y + 1))
                 a, b, c, d = (v * ZOOM for v in (a, b, c, d))
@@ -236,18 +251,25 @@ class View:
 
     def put(self, name, x, y, before=0.0):
         """A thing of the streets or parks. `before` moves its place in the order alone."""
-        one, (a, b) = self.things.table[name], self.at(x, y)
+        one = self.things.table[name]
         wide, high = self.things.picture(name).size
         tree = name.startswith("street_") and "lamp" not in name  # whose crown hides what is behind it
         self.clear(name, *((x - wide / 2, y - high, x + wide / 2, y) if tree else (x - 6, y - 4, x + 6, y)))
-        here = Image.new("L", self.mask.size)
-        pen = ImageDraw.Draw(here)
-        for loops, value in ((one["shadow"]["outlines"], 255), (one["shadow"]["gaps"], 0)):
-            for loop in loops:
-                pen.polygon([((a + dx) * ZOOM, (b + dy) * ZOOM) for dx, dy in loop], value)
-        self.darken(here)
+        self.cast(one["shadow"], x, y)
         self.stand(self.things.picture(name), (x, y), one["foot"], y + before)
         return self
+
+    def cast(self, shadow, x, y, but=None):
+        """Lays a thing's own shadow from its outlines and their gaps. `but` is a place that it is kept off."""
+        (a, b), here = self.at(x, y), Image.new("L", self.mask.size)
+        pen = ImageDraw.Draw(here)
+        for loops, value in ((shadow["outlines"], 255), (shadow["gaps"], 0)):
+            for loop in loops:
+                pen.polygon([((a + dx) * ZOOM, (b + dy) * ZOOM) for dx, dy in loop], value)
+        if but:
+            (x0, y0), (x1, y1) = self.at(*but[:2]), self.at(*but[2:])
+            pen.rectangle((x0 * ZOOM, y0 * ZOOM, x1 * ZOOM - 1, y1 * ZOOM - 1), 0)
+        self.darken(here)
 
     def tree(self, name, x, y):
         return self.flat("pit", x, y).put(name, x, y)
@@ -337,7 +359,8 @@ class View:
 
 WEST, EAST, NORTH, SOUTH = -320, 288, -320, 240  # where the blocks round the first junction begin
 FOOT = SOUTH + 320
-HERS = {(0, -1): [("doorstep", 4, 8, 2, 2)]}
+HERS = {(0, -1): [("her_steps", 4, 8, 2, 2)]}
+HER_FRONT = (EAST, -64, EAST + 320, 0)  # her steps and gardens, which have the house's shade in them
 ALLEYS = {(-1, -1): [("alley", 2, 0, 2, 10)], (-1, 0): [("alley", 4, 4, 6, 2)]}
 PARK = {(0, 0): [("grass", 0, 0, 10, 10)]}
 PATHS = (0, 0), (("path", 4, 0, 2, 10), ("path", 0, 4, 10, 2))  # the park's ways in, from one gatepost to the other
@@ -346,11 +369,11 @@ PATHS = (0, 0), (("path", 4, 0, 2, 10), ("path", 0, 4, 10, 2))  # the park's way
 class Town:
     """The four blocks round the first junction, on ordinary streets or, `main`, with the main road running up between them."""
 
-    def __init__(self, parts, renders, main=False, route=(), day=None):
+    def __init__(self, parts, renders, main=False, route=(), day=None, alley="alley"):
         self.parts, self.main = parts, main
         lots = {**HERS, **ALLEYS, **PARK}
         self.ground = lay.Ground(
-            renders, main=(0,) if main else (), route=route, lots=lots, parks=[(0, 0)], day=day
+            renders, main=(0,) if main else (), route=route, lots=lots, parks=[(0, 0)], day=day, alley=alley
         )
 
     def view(self, corner, size):
@@ -368,8 +391,9 @@ class Town:
                 view.opens(block, lot)
         view.shade(
             (WEST, NORTH, -256, 0), (-192, NORTH, 0, 0),
-            (EAST, NORTH, 608, -64), (EAST, -64, 416, 0), (480, -64, 608, 0),
+            (EAST, NORTH, 608, -64),
             (WEST, SOUTH, -192, FOOT), (-192, SOUTH, 0, 368), (-192, 432, 0, FOOT),
+            but=HER_FRONT,
         )  # fmt: skip
         narrow = House(parts.fronts, 1, 3, "umber").row("door_green").row("dark_cat", 1).row("lit_books", 2)
         bread = House(parts.fronts, 3, 2, "straw").row("shop_bread - lit_kitchen").row("lit_lamp dark_plant dark_drawn", 1)
@@ -382,8 +406,9 @@ class Town:
         hers.row("dark_plant lit_kitchen dark_drawn dark_flowers lit_lamp", 1)
         hers.row("lit_books dark_cat dark_plant lit_blind dark_drawn", 2)
         view.houses(parts, 0, (hers, EAST, 64, 320, [("chimney", 60, 48), ("skylight_long", 220, 40)]))
-        for name, x in (("yard_west", EAST), ("yard_east", EAST + 3 * BAY)):
-            view.stand(parts.fronts.part(name), (x, -64), parts.fronts.table[name]["foot"], 0)
+        for name, x in (("her_garden_west", EAST), ("her_garden_east", EAST + 3 * BAY)):
+            view.stand(parts.fronts.part(name), (x, 0), parts.fronts.table[name]["foot"])
+        view.cast(parts.fronts.table[f"shadow{parts.fronts.version}"], EAST, 0, HER_FRONT)
         corner = House(parts.fronts, 2, 2, "dust").row("door_blue dark_cat").row("dark_plant lit_blind", 1)
         shop = House(parts.fronts, 3, 1, "wheat").row("shop_grocer - door_black")
         view.houses(
@@ -397,7 +422,7 @@ class Town:
     def furnish(self, view):
         """What stands on the sidewalks. Its places are picked by hand; no rule of the city has them yet."""
         north, south, east, west = 57, 184, 224, 64  # the sidewalks' tiles by the road
-        view.tree("street_acacia", 560, north).tree("street_birch", -150, south).tree("street_linden", 362, south)
+        view.tree("street_acacia", 590, north).tree("street_birch", -150, south).tree("street_linden", 362, south)
         view.tree("street_acacia", east, -226).tree("street_birch", west, 352)
         view.put("street_lamp_south", -264, 64).put("street_lamp_north", -62, 177).put("street_lamp_north", 560, 177)
         view.put("street_lamp_west", 217, -90).put("street_lamp_east", 71, 486)
@@ -413,7 +438,7 @@ class Town:
         view.tree("street_birch", -130, NORTH - 56).tree("street_linden", 500, NORTH - 56)
         view.tree("street_linden", -104, FOOT + 57).tree("street_acacia", 372, FOOT + 57)
         view.tree("street_acacia", WEST - 64, -170).tree("street_linden", WEST - 64, 400)
-        view.tree("street_linden", 672, -230).tree("street_birch", 672, 518)
+        view.tree("street_linden", 672, -230).tree("street_birch", 672, 548)
         view.put("street_lamp_south", -230, FOOT + 64).put("street_lamp_north", 330, NORTH - 63)
         view.put("street_lamp_west", WEST - 71, -34).put("street_lamp_east", 679, -110)
         if self.main:

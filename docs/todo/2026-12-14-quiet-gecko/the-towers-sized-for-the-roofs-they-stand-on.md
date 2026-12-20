@@ -6,4 +6,4 @@
 
 **The player's words it rests on:** "scale water towers down a bit. people usually see them from the street so a smaller scale is already what people have in mind" (inbox #2360 in sunny-dolphin); "take one segment out of the water tower" (inbox #2368 in spotted-lark), of the tower of 128 px, whose tank is one hoop section shorter for it.
 
-**What is judged:** the tower's size, by the player, in those pictures.
+**What is judged:** the tower's size, by the player, on the roofs of the game, where it goes without a further yes to a picture (inbox #2451 in bouncy-finch).
