@@ -1172,14 +1172,17 @@ static func _inset_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> R
 ## `count` is two, the side opposite it. A side is 0 north, 1 south, 2 west or 3 east, so `side ^ 1` is
 ## the opposite one, and two sides of a lot never open onto the same street.
 ##
-## **The opposite side always fits, so there is nothing to try and nothing to repair.** The court's
-## bands north and south keep `_rows_beside_court()` rows, which is the lot's own least, and its strips
-## west and east are the lot's whole depth, so an archway through the middle of one side cuts a piece
-## of the lot into two that are each as deep as the least: the north archway and the south archway
-## leave the same pieces a north one leaves, mirrored, and the east and the west archways the same
-## pieces as one of them. `tests/test_generator.gd` holds it on blocks of 6, 8, 10 and 12, single and
-## joined into an apartment complex, at a least of 2, 3 and 4. The first side is the roll every court
-## has always had, so a city of one archway is the city it was.
+## **The side opposite always has room, so no other side is tried.** The court's bands north and south
+## keep `_rows_beside_court()` rows, which is the lot's own least, and the second archway goes through
+## the same middle of the court from the other side, so the north and the south archways leave the same
+## pieces, mirrored, and the west and the east archways likewise. The strips west and east of the court
+## are only as deep as the court, so an archway through one can leave a piece shallower than the lot's
+## least: that is joined to its neighbor by `_without_shallow_pieces()`, as beside any archway or any
+## other hole, and `validation_problems()` still refuses a city with a shallow piece left.
+## `tests/test_generator.gd` holds on blocks of 6, 8, 10 and 12, single and joined into an apartment
+## complex, at a least of 2, 3 and 4, that a seed's city valid with one archway is the seed's own city and
+## valid with two. The first side is the roll every court has always had, so a city of one archway is the
+## city it was.
 static func _archway_sides(first: int, count: int) -> Array[int]:
 	var sides: Array[int] = [first]
 	if count >= 2:

@@ -1532,8 +1532,13 @@ func _test_the_side_opposite_the_first_archway_always_fits(t: TestRunner) -> voi
 				var where := "blocks of %d, least %d, seed %d" % [block_size, least, seed_of_the_city]
 				var map := CityGenerator.generate(seed_of_the_city, lattice, least, 2)
 				var with_one := CityGenerator.generate(seed_of_the_city, lattice, least, 1)
-				if CityGenerator.validation_problems(with_one).is_empty():
+				# `generate()` takes the next seed when a city is refused, so a second archway that broke
+				# the seed would otherwise be hidden by the next seed's city: the two are the seed's own.
+				if with_one.city_seed() == seed_of_the_city \
+						and CityGenerator.validation_problems(with_one).is_empty():
 					validated += 1
+					t.check(map.city_seed() == seed_of_the_city,
+							"%s: a seed valid with one archway is not given up with two" % where)
 					t.check(CityGenerator.validation_problems(map).is_empty(),
 							"%s: a city valid with one archway is valid with two" % where)
 				for block: Vector2i in map.blocks_with_layouts():

@@ -404,24 +404,29 @@ func _test_a_street_of_roadblocks_leaves_a_walk_past_every_reach(t: TestRunner) 
 			"a roadblock and an explosion a street")
 
 ## **A court with two archways is walked in by one and out by the other**, so the walk turns off a street
-## into an archway at a tile that need not be the street's midpoint, where a seal stands. The seeds are
-## the ones whose seal stood over an archway's mouth and cut the walk off the bridge before the walk
-## spared the archways (`FinalePlanner.Plan.end_tiles()`), on the game's lattice and on the fixture of
-## blocks of ten (streets of seven and six, the least rows four), each with the number of archways handed
-## in as two. A case that fails with the walk not sparing them.
-const TWO_ARCHWAY_SEEDS := [39, 48, 73, 74, 87]
+## into an archway at a tile that need not be the street's midpoint, where a seal stands. Each lattice
+## has the seeds whose seal stood over an archway's mouth and cut the walk off the bridge before the walk
+## spared the archways (`FinalePlanner.Plan.end_tiles()`), the number of archways handed in as two: the
+## game's lattice, and the fixture of blocks of ten (streets of seven and six, the least rows four). The
+## seeds differ because a city is a seed's and a lattice's together, and the game's list holds one of
+## seeds 73 and 74, which lay one city there (the generator takes 74 where 73 is refused). A case that
+## fails with the walk not sparing them, on each lattice.
+const TWO_ARCHWAY_GAME_SEEDS := [39, 48, 74, 87]
+const TWO_ARCHWAY_FIXTURE_SEEDS := [1, 7, 55]
 
 func _test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways(t: TestRunner) -> void:
 	var game := func(seed_value: int) -> CityMap:
 		return CityGenerator.generate(seed_value, Lattices.game(), CityGenerator.MIN_BUILDING_ROWS, 2)
 	var fixture := func(seed_value: int) -> CityMap:
 		return CityGenerator.generate(seed_value, Lattices.seven_up_six_across(10, 2), 4, 2)
-	var seeds: Array[int] = []
-	seeds.assign(TWO_ARCHWAY_SEEDS)
+	var game_seeds: Array[int] = []
+	game_seeds.assign(TWO_ARCHWAY_GAME_SEEDS)
+	var fixture_seeds: Array[int] = []
+	fixture_seeds.assign(TWO_ARCHWAY_FIXTURE_SEEDS)
 	_roadblocks_leave_a_walk_past_every_reach(t, "D", {"roadblock": 1},
-			"two archways, game lattice, a roadblock a street", seeds, game)
+			"two archways, game lattice, a roadblock a street", game_seeds, game)
 	_roadblocks_leave_a_walk_past_every_reach(t, "D", {"roadblock": 1},
-			"two archways, fixture, a roadblock a street", seeds, fixture)
+			"two archways, fixture, a roadblock a street", fixture_seeds, fixture)
 
 func _roadblocks_leave_a_walk_past_every_reach(t: TestRunner, bag_name: String, counts: Dictionary,
 		label: String, seeds: Array[int] = [], make := Callable()) -> void:

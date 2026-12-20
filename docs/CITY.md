@@ -279,9 +279,10 @@ that would leave a shallow piece is laid differently:
   Each is one tile wide, from the court to the nearest point on one of the lot's four edges. The first
   is on the side the block's roll gives; a second is on the side opposite it, so each opens onto a street
   of its own and a court with two is walked in by one street and out by the one across it. The opposite
-  side always fits, so nothing is tried and nothing repaired (`CityGenerator._archway_sides()`): the court
-  keeps the least rows north and south of it and the whole depth of the lot to its west and east, so
-  the pieces an archway leaves are as deep as the lot's least on blocks of 6 to 12 at a least of 2 to 4.
+  side always has room, so no other side is tried (`CityGenerator._archway_sides()`): the court keeps
+  the least rows north and south of it, and the strips west and east of it are as deep as the court, so an
+  archway through one can leave a piece shallower than the lot's least, which the next bullet joins to
+  its neighbor as it does beside any archway.
   The number is handed to `CityGenerator.generate()` with the least rows and down to the carve of each
   block; a court's own ways in are its layout's (`BlockLayout.passage_rects()`), a list in the order
   they were cut.
@@ -2189,7 +2190,9 @@ walked in by one street and out by the other, and the chain turns off a street i
 tile that need not be the midpoint, where a seal stands. The tiles of the archways of such a court that a
 chain carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), which the seals keep clear of as
 they do the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
-never repaired after. A court with one archway is left as it is.
+never repaired after. A court with one archway is left out of it: the chain goes in and out by the
+same mouth, so the street outside still leads on and no exit is lost, but a seal may stand over that
+mouth and shut the court, one of the calm places the escape passes.
 
 ### Regions and the wall
 

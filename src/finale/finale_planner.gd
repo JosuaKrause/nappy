@@ -204,8 +204,9 @@ static func route(map: CityMap) -> Plan:
 	return result
 
 ## The tiles of the archways of every court with more than one that a chain's cells carry (tile ->
-## `true`). A court with one archway is left as it is: the chain goes in and out by the same mouth,
-## and no seal there has been seen to cover it. `open_cells` are the chains', as cells of
+## `true`). A court with one archway is left out: the chain goes in and out by the same mouth, so the
+## street outside still leads on and no exit is lost, but a seal may stand over that mouth and shut the
+## court, one of the calm places the escape passes. `open_cells` are the chains', as cells of
 ## `CityMap.route_cells()`.
 static func _archways_walked_through(map: CityMap, open_cells: Dictionary) -> Dictionary:
 	var tiles := {}
