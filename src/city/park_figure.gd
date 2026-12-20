@@ -63,10 +63,6 @@ func dress(library: AtlasLibrary, placed: ParkPeople.Placed, view := DrawnView.n
 	_view = view
 	position = placed.at()
 
-## Whether they sit, stand or play.
-func pose() -> ParkPeople.Pose:
-	return _look.kind()
-
 ## Who they are and the way they face.
 func look() -> ParkPersonLook:
 	return _look
@@ -142,11 +138,11 @@ func _draw() -> void:
 
 ## The shadows as polygons, under `--polygon-shadows`.
 func _fill_the_shadows() -> void:
-	if pose() == ParkPeople.Pose.SITTING:
+	if _look.kind() == ParkPeople.Pose.SITTING:
 		draw_colored_polygon(GroundShape.segment(BENCH_HALF_LENGTH, BENCH_DEPTH)
 				.shadow_outline(Vector2.ZERO), Palette.SHADOW)
 	if not _gone:
-		var radius: float = PERSON_SHADOW[pose()]
+		var radius: float = PERSON_SHADOW[_look.kind()]
 		draw_colored_polygon(GroundShape.point(radius).shadow_outline(Vector2.ZERO), Palette.SHADOW)
 
 ## Everything its pictures and their shadows cover.

@@ -11,7 +11,7 @@ extends RefCounted
 ## crowd's sum, is what it was with nobody in it.
 ##
 ## **Checked before it is accepted, never thinned out afterwards**: a figure stands only where the room
-## it keeps (`room_at()`) is clear of every picture already standing in the park (its trees, its swing
+## it keeps (`ROOM_FOR`) is clear of every picture already standing in the park (its trees, its swing
 ## frame) and of every other figure's room, and stays on the park's open ground; a grown-up's feet stand
 ## on the grass and a child's on the playground's sand. A spot that fails is rolled again, a bounded
 ## number of times, and a park too full of trees for every figure it is owed holds fewer.
@@ -88,7 +88,7 @@ class Placed extends RefCounted:
 		return _roll
 
 ## The room somebody of `pose` at `at` is given (`ROOM_FOR`), as world ground.
-static func room_at(pose: Pose, at: Vector2) -> Rect2:
+static func _room_at(pose: Pose, at: Vector2) -> Rect2:
 	var room: Vector2 = ROOM_FOR[pose]
 	return Sprites.standing_rect(at, room)
 
@@ -132,7 +132,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 			continue
 		if not map.is_open(map.world_to_tile(at)):
 			continue
-		var rect := room_at(pose, at)
+		var rect := _room_at(pose, at)
 		if not park.encloses(rect) or _crowds(rect, taken) or _crowds(rect, off_the_sand):
 			continue
 		taken.append(rect)
@@ -155,7 +155,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		rng.randf()
 		if map.tile_type_at_world(at) != GameEnums.TileType.PLAYGROUND:
 			continue
-		var rect := room_at(Pose.CHILD, at)
+		var rect := _room_at(Pose.CHILD, at)
 		if _crowds(rect, taken):
 			continue
 		taken.append(rect)
@@ -208,7 +208,7 @@ static func _way_to_play(at: Vector2, roll: int, sand: Rect2, taken: Array[Rect2
 			continue
 		if on_the_sand == &"":
 			on_the_sand = way
-		var own := room_at(Pose.CHILD, at)
+		var own := _room_at(Pose.CHILD, at)
 		if taken.all(func(other: Rect2) -> bool: return other == own or not there.intersects(other)):
 			return way
 	return on_the_sand if on_the_sand != &"" else ways[absi(roll) % ways.size()]

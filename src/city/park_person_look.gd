@@ -158,10 +158,6 @@ func who() -> StringName:
 func way() -> StringName:
 	return _way
 
-## What a child is at, one of `ParkPersonClock.PLAYS`.
-func play() -> StringName:
-	return _play
-
 ## A clock for this person, which is all of theirs that moves.
 func clock(roll: int) -> ParkPersonClock:
 	return ParkPersonClock.new(_kind, roll, _play)

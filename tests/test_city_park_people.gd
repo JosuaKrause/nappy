@@ -1,5 +1,5 @@
 extends RefCounted
-## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the still
+## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the
 ## figures every park dressed today stands, kept clear of its trees and swing frame, none on the
 ## ground the day's dawn spoiled, registered with the scenery residency, and the same on every
 ## dressing of the same day. Where each figure stands in a park is `tests/test_park_people.gd`'s.
@@ -58,6 +58,11 @@ func _in(block: Vector2i) -> Array[ParkFigure]:
 	var ground := _city.map().tile_rect_to_world(_city.map().layout_of(block).open_ground())
 	return _city.park_people_within(ground)
 
+## The room `figure` is given, as world ground.
+func _room_of(figure: ParkFigure) -> Rect2:
+	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
+	return Sprites.standing_rect(figure.position, room)
+
 ## The ground the park's trees and swing frames are drawn over, read off the props the city stands.
 func _park_pictures() -> Array[Rect2]:
 	var found: Array[Rect2] = []
@@ -89,7 +94,7 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 	var pictures := _park_pictures()
 	var crossing := 0
 	for figure in _everyone():
-		var rect := ParkPeople.drawn_rect(figure.pose(), figure.position)
+		var rect := _room_of(figure)
 		for picture in pictures:
 			if rect.intersects(picture):
 				crossing += 1
@@ -119,7 +124,7 @@ func _test_the_park_people_wait_for_the_scenery_round_them(t: TestRunner) -> voi
 	t.check(farthest.residence().is_resident(), "and is once the scenery round it is prepared")
 
 func _key(figure: ParkFigure) -> String:
-	return "%d %s %s" % [figure.pose(), figure.position, figure.coat()]
+	return "%d %s %s" % [figure.look().kind(), figure.position, figure.coat()]
 
 ## **The same day stands the same people**: dressing the day again, as a retry does, takes the
 ## first dressing's figures down and stands the same figures in the same places and coats, so
@@ -164,12 +169,12 @@ func _test_nobody_stands_on_the_ground_the_dawn_kept_clear(t: TestRunner) -> voi
 	if first.is_empty():
 		t.check(false, "the day stands park people")
 		return
-	var asked := ParkPeople.drawn_rect(first[0].pose(), first[0].position)
+	var asked := _room_of(first[0])
 	var clear: Array[Rect2] = [asked]
 	_dress(1, _none, true, clear)
 	var over := 0
 	for figure in _everyone():
-		if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(asked):
+		if _room_of(figure).intersects(asked):
 			over += 1
 	t.check(over == 0, "no figure's picture is over the ground asked clear (%d are)" % over)
 	t.check(_everyone().size() >= first.size() - 1,

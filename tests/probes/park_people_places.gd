@@ -31,8 +31,8 @@ func run(t: TestRunner) -> void:
 		var kinds := [0, 0, 0]
 		var all := PackedStringArray()
 		for figure in city.park_people_within(Rect2(Vector2.ZERO, city.map().world_size())):
-			kinds[figure.pose()] += 1
-			all.append("%d %s %s" % [figure.pose(), figure.position, figure.coat()])
+			kinds[figure.look().kind()] += 1
+			all.append("%d %s %s" % [figure.look().kind(), figure.position, figure.coat()])
 		print("PARK_PEOPLE %d sitting, standing, children %s hash %d" % [seed_value, kinds, hash("\n".join(all))])
 		city.free()
 	t.check(true, "printed")
