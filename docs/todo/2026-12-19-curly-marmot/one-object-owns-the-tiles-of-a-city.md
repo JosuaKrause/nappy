@@ -1,7 +1,0 @@
-# One object owns the px of every tile
-
-**Step W1 of the plan.** `TileGrid` (new, data layer, `src/tile_grid.gd`, prototyped in `docs/evidence/curly-marmot-tiles-plans-2026-12-19/opus/tile_grid.gd`) holds the px of every column and row and answers the tile at a place, a tile's start, middle and size, the rectangle of a tile or of a rect of tiles, and the tiles a line crosses. `StreetLattice` makes one from its numbers; `WorldMap.grid()` answers its lattice's, or the even one of 32 where it has no lattice. Every tile is still 32 px in this step. The map's conversions and its two walks along a line (its clear line and `wall_between()`) ask the grid, the static conversions go, and every conversion by hand outside the crowd asks the map. `tools/check_tile_arithmetic.py` (new, run by `tools/lint.sh`) fails a place divided by the tile's size and floored, or a tile's number multiplied by it, outside the grid's files, with the crowd's files listed as still to do.
-
-**Files:** new `src/tile_grid.gd`, `tests/test_tile_grid.gd`, `tools/check_tile_arithmetic.py`; `src/world/world_map.gd`, `src/city/city_map.gd`, `street_lattice.gd`, `src/ground_shape.gd`, the readers the prototype's patch names outside `src/crowd/`; `tools/lint.sh` and where a lint check is listed; `tools/layer_map.py`. **Waits for:** #2416. **She sees:** nothing.
-
-**Check:** the dawns of several cities equal main's body by body (the Opus probe's hash, `opus/o2_dawns.gd`); the lint check; the suites touched. Under `tools/`, so **python-tooling** and **cli-tools** apply.

@@ -47,13 +47,14 @@ func _shut_by_along(vertical: bool, shape: GroundShape, at: Vector2, axis: Vecto
 	var across := at.x if vertical else at.y
 	var along := at.y if vertical else at.x
 	var reach := shape.reach()
-	var own_row := floori(along / Tuning.TILE_SIZE)
+	var rows := _lattice.grid().axis(vertical)
+	var own_row := rows.index_at(along)
 	for index in range(street.index_at_px(across - reach), street.index_at_px(across + reach) + 1):
 		for offset in street.road_lanes():
 			var lane := street.lane(offset)
 			var line := street.start_px(index) + lane.line()
-			for row in range(floori((along - reach) / Tuning.TILE_SIZE), floori((along + reach) / Tuning.TILE_SIZE) + 1):
-				var middle := (row + 0.5) * Tuning.TILE_SIZE
+			for row in range(rows.index_at(along - reach), rows.index_at(along + reach) + 1):
+				var middle := rows.middle_of(row)
 				if (row == own_row and lane.holds(across - street.start_px(index))) \
 						or shape.covers(Vector2(line, middle) if vertical else Vector2(middle, line), at, axis):
 					var named := street.start_of(index) + offset

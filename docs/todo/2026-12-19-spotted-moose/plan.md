@@ -208,7 +208,7 @@ The check is in px, on the suite's seeds with a day planned: past every body, wi
 
 - **Before the flip**: every step up to 15, which is lamps, lights and every body of the streets.
 - **After it**: the larger trees (1.4) and the parks, whose hedges, ways in and paths come with step 8 of feathery-hawk.
-- **The pictures do not wait for the flip.** The plan of sandy-penguin puts the kit's families (M1 to M4) and the step that installs trees, lamps, signals and the park's things (R1) in the line that runs after the flip. The street's fixtures are rendered already, in three evidence folders, so steps P1 and P2 here install them as a family of their own. The trees' pictures are installed by M4's family, for steps 18 and 19e, which lay them; R1 keeps the quay's lantern and rail.
+- **The pictures do not wait for the flip.** The plan of sandy-penguin puts the kit's families (M1 to M4) and the step that installs trees, lamps, signals and the park's things (R1) in the line that runs after the flip. The street's fixtures are installed as a family of their own, `art/illustrated/street-fixtures/`, on the `street_kit` page, each shape with its long shadow on the shadows' page. The trees' pictures are installed by M4's family, for steps 18 and 19e, which lay them; R1 keeps the quay's lantern and rail.
 - **Beside curly-marmot's steps**: step 1 follows W1 (pull request #2457, which writes `world_map.gd` and `city_map.gd`); step 7b is not built beside E2 and S (`seal_planner.gd`); step 8 goes in before W2 and C (`walker_strategy.gd`).
 
 ## 5. The steps
@@ -217,8 +217,8 @@ One mechanism and one pull request each. A round is built side by side: no two s
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 1 | P1, 1 | nothing |
-| 2 | 2, 3, P2 | **lamps at the crossings**; the taller traffic lights |
+| 1 | 1 | nothing |
+| 2 | 2, 3 | **lamps at the crossings**; the taller traffic lights |
 | 3 | 4, 5 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
@@ -229,21 +229,19 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
-| P1 | **The pictures of the lamp and the lights are game art** | new `art/illustrated/street-fixtures/`; `assets/atlases/membership.json`, `docs/GRAPHICS.md` | nothing |
 | 1 | **The owner holds what stands today**: the trees derived once, handed out by the map, asked by the day in place of `StreetTrees.footprint_tiles()` | new `city_fixtures.gd`, `fixture.gd`; `world_map.gd`, `city_map.gd`, `street_trees.gd`, `row_ground.gd`, `seal_planner.gd`, `scene_recipe_runtime.gd`, `city.gd`, `tools/layer_map.py` | W1 |
-| 2 | **A lamp stands at a corner of every ordinary crossing**: sited, drawn, its tile refused to the day, the masts asking | new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd` | 1, P1 |
-| 3 | **The main road's traffic lights at real size**, a picture only | `traffic_light.gd`, `traffic_light_drawer.gd` | P1 |
-| P2 | **The pictures of the curb's things are game art** | as P1 | P1 |
+| 2 | **A lamp stands at a corner of every ordinary crossing**: sited, drawn, its tile refused to the day, the masts asking | new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd` | 1 |
+| 3 | **The main road's traffic lights at real size**, a picture and its long shadow only: the head casts the long shadow of its own shape (`signal_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`) in place of today's oval | `traffic_light.gd`, `traffic_light_drawer.gd` | nothing |
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | 2 |
 | 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | 2, 3 |
-| 6 | **The lights for people on foot show the walk's phase**; rule 5 begins for the main road's lights | `traffic_light.gd`, `traffic_light_drawer.gd`, `fixture_kinds.gd` | 5 |
+| 6 | **The lights for people on foot show the walk's phase**, each casting the long shadow of its own shape (`walk_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`); rule 5 begins for the main road's lights | `traffic_light.gd`, `traffic_light_drawer.gd`, `fixture_kinds.gd` | 5 |
 | 7a | **The rule keeps the day's ground off a fixture** | new `street_rules/fixture_ground_rule.gd`; `street_invalidation.gd` | 5 |
 | 7b | **A seal steps off a fixture** | `seal_planner.gd` | 5 |
 | 7c | **The named askers ask** | `dawn_ambient.gd`, `resistance_director.gd`, `event_director.gd` | 5 |
 | 8 | **A walker changes lane at a fixture's tile** | `mover.gd`, `blocked_layer.gd`, `city_map.gd`, `walker_strategy.gd`, `clear_ground.gd`, `crowd.gd` | 5 |
 | 9 | **A figure on a route steps aside at a body** | `event_route_walk.gd`, `event_behaviours.gd` | 5 |
 | 10 | **A free step is carried round a body** | `src/world/navigator.gd`, `event_pursuit.gd`, `event_grab.gd`, `event_departure.gd`, `roadblock_far_guard.gd` | 5 |
-| 11 | **The first bodies**: hydrant with posts, mailbox, relay mailbox | `fixture_kinds.gd`, `fixture_sprite.gd` | 7a, 7b, 7c, 8, 9, 10, P2 |
+| 11 | **The first bodies**: hydrant with posts, mailbox, relay mailbox | `fixture_kinds.gd`, `fixture_sprite.gd` | 7a, 7b, 7c, 8, 9, 10 |
 | 12 | Newspaper boxes and bicycle stands | `fixture_kinds.gd` | 11 |
 | 13 | **The bin stands**, nearly empty | `fixture_kinds.gd` | 12 |
 | 14 | **The bin's state follows the day** | `fixture_sprite.gd`, `city.gd` | 13; spotted-stork's item joins here |
@@ -260,16 +258,6 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | 20 | **The mail truck stands at a mailbox** | plaid-stork's | 11 |
 
 **Why the corner lamps need neither step 5 nor step 7a.** A corner's lamp stands in the crossing's box and covers one tile, which the owner adds to the tiles `RowGround` refuses. A vehicle at a curb and a seal stand in a side, whose first tile's middle is over 60 px from the lamp. The masts are the one other asker, a line in `is_eligible()`. The test that nothing the day stands touches a foot comes with step 2; if a seed breaks it, the lamps wait for 7a. Nothing is done twice: the tiles stay `RowGround`'s half of the rule and 7a adds the px. The lamps on the sides stand where vans stand and wait for 7a.
-
-**Step P1, for a brief.**
-- *What:* a family of PNGs rendered from models, direct and with no SVG, as **illustrated-png** has it under "Rendered from a model": `art/illustrated/street-fixtures/`, each PNG committed alone with no `.import`.
-- *Inputs:* `docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19/renders/`, its `parts.json` (for each picture `foot`, the ground point in the picture, `covers`, the foot's box, and `high`) and the scripts beside it (`lights.py`, `make.py`, `sizes.py`). The worktree is made with `--include` for that folder.
-- *Pictures, 31:* `street_lamp_<south, east, north, west>` and each with `_lit`; `signal_<south, east, west>_<dark, red, amber, green>` and `signal_north_dark`; `walk_<south, east, west>_<dark, stop, walk>` and `walk_north_dark`.
-- *What `assets/atlases/membership.json` gets:* one line a picture in `members` of the group `street_kit`, the group of streets, signals and closures that `traffic_light.gd` draws from; and `src/city/fixture_sprite.gd` in that group's `consumers`, if a consumer may be named before its file exists, otherwise step 2 adds that one line and P2 is merged before or after step 2, not beside it.
-- *What is made before that file is free:* everything but its lines. The PNGs in their folder (a picture with no line is baked nowhere, so the game is unchanged), the line in `docs/GRAPHICS.md` that links the evidence folder's README, and the sheet for the pull request: every picture in the game's own pixels, the new traffic light beside today's. The lines and the bake are a second commit when the file is free.
-- *Checks:* each PNG equal to its render, byte for byte; `tools/bake-atlases.sh` bakes with no error and `AtlasTable.has_region()` answers true for each name; the game boots with no resource error; the pull request lists each picture's foot and ground point from `parts.json`, which step 2 writes into `FixtureKinds`.
-- *The player's yes* to these pictures in the game is inbox #2445 and inbox #2451, read by the orchestrator.
-- *P2 is the same* with 32 pictures from `docs/evidence/sandy-penguin-mailbox-and-hydrants-2026-12-19/renders/` (`hydrant_<way>`, `post`, `mailbox_<way>`, `relay_box_<way>`, `news_boxes_<way>`, `bike_stand_across`, `bike_stand_up`, `bicycle_<way>`) and `docs/evidence/spotted-stork-the-bin-filling-2026-12-20/renders/` (`bin_empty`, `bin_half`, `bin_full`, `bin_over_<a, b, c>`, `bin_trash_<a, b, c>`).
 
 **Step 1, for a brief.**
 - *What:* `CityFixtures` and `Fixture` as 2.1 has them, holding today's street trees and nothing else. No rule, no number and no picture changes.
@@ -302,7 +290,7 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 
 **What the player judges, and how it is shown.** Pictures and clips go into each step's pull request, stills from `tools/shot.sh` with her in them, by day and at dusk.
 
-- **The pictures themselves**: P1's and P2's sheets, in the game's own pixels.
+- **The pictures themselves**: the sheets of `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/`, in the game's own pixels, and the pictures in the game as each step lays them.
 - **Whether a lamp, a light and a tree she walks through look wrong**: step 2's stills and a clip.
 - **How many**: four blocks from above with the numbers of 1.2, with half and with twice, before step 11 is merged.
 - **Whether the walkers' step to the other lane looks natural**, on a street running up and one running across, and whether a hydrant she slides off in a chase feels fair: step 11's clip.

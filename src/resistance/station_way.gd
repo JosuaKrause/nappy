@@ -86,12 +86,12 @@ func is_at_the_door(at: Vector2) -> bool:
 ## Overrides WayIn.into_the_door.
 ##
 ## The doorway is the edge of the building's tile beside the door's pavement: the door is in the
-## building's front, so a figure on the pavement steps half a tile toward it.
+## building's front, so a figure on the pavement steps half of its tile, along the way the building lies, toward it.
 func into_the_door(at: Vector2) -> Vector2:
 	var tile := _map.world_to_tile(at)
 	for step in _STEPS:
 		if _map.in_bounds(tile + step) and _map.tile_at(tile + step) == GameEnums.TileType.BUILDING:
-			return _map.tile_to_world(tile) + Vector2(step) * (Tuning.TILE_SIZE * 0.5)
+			return _map.tile_to_world(tile) + Vector2(step) * _map.grid().size_of(tile) * 0.5
 	return Vector2.INF
 
 ## Overrides WayIn.way_from.

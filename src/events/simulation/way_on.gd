@@ -409,7 +409,7 @@ func _stretch_round(path: PackedVector2Array, start: int, end: int, way: Vector2
 ## the run and both swerves, is carriageway `mover` may stand on; any other run is left in the
 ## stretch, which `_drives_clear()` then refuses.
 func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Array[Vector2]:
-	var tile := float(Tuning.TILE_SIZE)
+	var along := _map.grid().axis(way.y != 0.0)
 	var step := Vector2i(roundi(way.x), roundi(way.y))
 	var first := _map.world_to_tile(from)
 	var span := _map.world_to_tile(to) - first
@@ -420,10 +420,11 @@ func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Arra
 		if not _map.in_bounds(here) or (_stands_on(here, mover) and _lane_is_open(way.y != 0.0, here)):
 			continue
 		var middle := (_map.tile_to_world(here) - from).dot(way)
-		if not runs.is_empty() and middle - tile * 0.5 - runs[runs.size() - 1].y < 2.0 * SWERVE:
-			runs[runs.size() - 1] = Vector2(runs[runs.size() - 1].x, middle + tile * 0.5)
+		var half := along.size_of(here.y if way.y != 0.0 else here.x) * 0.5
+		if not runs.is_empty() and middle - half - runs[runs.size() - 1].y < 2.0 * SWERVE:
+			runs[runs.size() - 1] = Vector2(runs[runs.size() - 1].x, middle + half)
 		else:
-			runs.append(Vector2(middle - tile * 0.5, middle + tile * 0.5))
+			runs.append(Vector2(middle - half, middle + half))
 	var length := from.distance_to(to)
 	var swerves: Array[Vector2] = []
 	var aside := _to_the_other_lane(from, way)
@@ -532,9 +533,12 @@ func _on_foot(row: EventDef, at: Vector2, heading: Vector2,
 		tiles = step
 	if tiles < LEAST_TILES:
 		return PackedVector2Array()
+	var along_y := way.y != 0
+	var forward := way.y + way.x
+	var grid := _map.grid()
 	var leg := _navigator.trim(PackedVector2Array([at,
-			at + Vector2(way) * float(tiles * Tuning.TILE_SIZE)]), mover)
-	if leg.size() < 2 or leg[0].distance_to(leg[1]) < float(LEAST_TILES * Tuning.TILE_SIZE):
+			at + Vector2(way) * absf(grid.span_from(at, along_y, forward * tiles))]), mover)
+	if leg.size() < 2 or leg[0].distance_to(leg[1]) < absf(grid.span_from(at, along_y, forward * LEAST_TILES)):
 		return PackedVector2Array()
 	if may_take.is_valid() and not bool(may_take.call(leg, row)):
 		return PackedVector2Array()

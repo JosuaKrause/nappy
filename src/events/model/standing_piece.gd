@@ -9,11 +9,14 @@ extends RefCounted
 var _center := Vector2.ZERO
 var _shape: GroundShape
 var _axis := Vector2.RIGHT
+var _grid: TileGrid
 
-func _init(at: Vector2, piece_shape: GroundShape, along: Vector2) -> void:
+## `tile_grid` is where the tiles lie on the map the piece stands on (`WorldMap.grid()`).
+func _init(at: Vector2, piece_shape: GroundShape, along: Vector2, tile_grid: TileGrid) -> void:
 	_center = at
 	_shape = piece_shape
 	_axis = along
+	_grid = tile_grid
 
 ## Where the piece's middle stands, in world space.
 func center() -> Vector2:
@@ -31,7 +34,7 @@ func axis() -> Vector2:
 ## The tiles whose middle the piece covers (`GroundShape.tiles_under()`, which says why the middle
 ## is the rule), the tile its own middle stands on first.
 func tiles() -> Array[Vector2i]:
-	return _shape.tiles_under(_center, _axis)
+	return _shape.tiles_under(_grid, _center, _axis)
 
 ## Adds the lanes of the road the piece shuts to the cars to `shut` (`ShutLanes.shut_by()`).
 func shut_lanes(shut: ShutLanes) -> void:

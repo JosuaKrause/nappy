@@ -88,6 +88,8 @@ FILES: dict[str, str] = {
     "src/frame_timing.gd": "data",
     "src/game_enums.gd": "data",
     "src/ground_shape.gd": "data",
+    "src/tile_axis.gd": "data",
+    "src/tile_grid.gd": "data",
     "src/main.gd": "root",
     "src/simulation_builder.gd": "root",
     "src/offscreen.gd": "data",

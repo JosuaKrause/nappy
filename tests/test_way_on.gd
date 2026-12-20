@@ -315,7 +315,7 @@ func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
 	var at := Vector2(102.0, 10.5 * TILE)
 	var shut := ShutLanes.new(map.lattice())
 	shut.shut_by(disc, at, Vector2.RIGHT)
-	map.obstruct_body(1, disc.tiles_under(at), shut)
+	map.obstruct_body(1, disc.tiles_under(TileGrid.even(), at), shut)
 	t.check(not map.is_obstructed(Vector2i(2, 10)), "fixture: the body is on the middle tile alone")
 	t.check(_way_on(map).driven(_patrol, leg) == round, "round a body beside its line: %s"
 			% [_way_on(map).driven(_patrol, leg)])

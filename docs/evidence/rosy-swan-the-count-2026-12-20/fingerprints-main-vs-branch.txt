@@ -1,0 +1,37 @@
+route_fingerprint.gd, 48 cities x 14 days, lines that differ (main < , branch >):
+150c150
+< RFE 102176 | tunnel via 3 calm, 189 cells | bridge via 3 calm, 136 cells | 43 open streets, 0 placements | 1131871428
+---
+> RFE 102176 | tunnel via 3 calm, 189 cells | bridge via 3 calm, 136 cells | 43 open streets, 0 placements | 3496328377
+630c630
+< RFE 355200 | tunnel via 3 calm, 161 cells | bridge via 3 calm, 145 cells | 38 open streets, 0 placements | 120893677
+---
+> RFE 355200 | tunnel via 3 calm, 161 cells | bridge via 3 calm, 145 cells | 38 open streets, 0 placements | 3618821002
+
+placement_fingerprint.gd, lines that differ:
+4c4
+< FP_WALK escape seed 1 day 1 | 683 placements
+---
+> FP_WALK escape seed 1 day 1 | 678 placements
+12c12
+< FP_WALK escape seed 5 day 1 | 682 placements
+---
+> FP_WALK escape seed 5 day 1 | 681 placements
+14c14
+< FP_WALK escape seed 23 day 1 | 626 placements
+---
+> FP_WALK escape seed 23 day 1 | 631 placements
+35c35
+< FP_TOTAL 15554 placements
+---
+> FP_TOTAL 15553 placements
+
+cordon_placement_fingerprint.gd, lines that differ:
+
+rosy_swan_park_routes.gd FP lines (the day's tree and the parks off it, per city and day), lines that differ:
+game's streets:
+blocks of 10:
+208c208
+< FP seed 5267 day 14 2060772788
+---
+> FP seed 5267 day 14 255298161

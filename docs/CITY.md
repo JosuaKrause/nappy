@@ -36,6 +36,13 @@ it, `cross_streets()` for the ones that cross a street. A number that has to hol
 the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
 stays under. `tools/check_lattice_readers.py` fails one of the four read anywhere else.
 
+**Where a tile lies in px is one object's too, `TileGrid`**: two `TileAxis`, the columns along x and the rows along y,
+each a repeating pattern of integer tile sizes, which the lattice joins from its two sections' (`StreetLattice.grid()`)
+and a map hands out (`WorldMap.grid()`). A street's tiles need not be as wide as a block's, so no reader divides a
+place by `Tuning.TILE_SIZE` or multiplies a tile's number by it: it asks the grid (`world_to_tile()`, `tile_to_world()`,
+`tile_rect_to_world()`, `tile_at()`, `span_from()`, `size_beyond()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
+grid, with a table of the sites that stay (a length counted in tiles inside a block) and of those a later step converts.
+
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
 literal (the event locations per street, the crowd population per corridor, the arterial index), so a
@@ -2199,14 +2206,16 @@ where a hard seal stands. Asking the looser question — does a chain touch this
 spares every street at every junction the walk turns at, which is several times as much open ground
 as the chains themselves.
 
-**A seal never stands over the mouth of an archway a chain goes through.** A court with two archways is
-walked in by one street and out by the other, and the chain turns off a street into the archway at a
-tile that need not be the midpoint, where a seal stands. The tiles of the archways of such a court that a
-chain carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), which the seals keep clear of as
-they do the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
-never repaired after. A court with one archway is left out of it: the chain goes in and out by the
-same mouth, so the street outside still leads on and no exit is lost, but a seal may stand over that
-mouth and shut the court, one of the calm places the escape passes.
+**A seal never stands over the mouth of an archway a chain goes through**, a court with one archway
+as a court with two. A chain turns off a street into an archway at a tile that need not be the
+midpoint, where a seal stands, and a court is one of the calm places the escape passes, so a seal over
+its mouth would shut a place she is meant to rest in; a court with two archways is walked in by one
+street and out by the other, and a lost bridge would follow. The tiles of the archways that a chain
+carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), and on a street that holds one the
+seals keep clear of every cell of the chain there, the sidewalk in front of the mouth included, as they
+do at the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
+never repaired after. Such a street is sealed with the same picture at the nearest place whose bodies
+are clear of the chain's way, and every other street off the walk by its midpoint as ever.
 
 ### Regions and the wall
 

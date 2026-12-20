@@ -15,6 +15,7 @@ extends RefCounted
 ## the same city `CityGenerator.generate()` builds for the seed.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
+const UnevenMap := preload("res://tests/uneven_map.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4242
 ## The day the walker runs: one with the region wall, seals and bodies standing.
@@ -28,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_a_line_stops_at_a_body_and_sees_out_of_its_own(t)
 	_test_a_clear_line_is_every_tile_the_line_crosses(t)
 	_test_a_clear_line_at_a_corner_an_edge_and_its_own_start(t)
+	_test_a_line_and_a_step_on_uneven_tiles_agree_with_a_sampled_line(t)
 	_test_a_step_is_swept_so_a_long_frame_cannot_tunnel(t)
 	_test_a_step_keeps_the_body_clear(t)
 	_test_a_mover_on_blocked_ground_may_walk_off_it(t)
@@ -199,6 +201,91 @@ func _test_a_clear_line_is_every_tile_the_line_crosses(t: TestRunner) -> void:
 			disagreed += 1
 	t.check(blocked > 40, "the sweep crossed buildings (%d of %d)" % [blocked, asked])
 	t.check(disagreed == 0, "stepping tiles and sampling agree on every line (%d did not)" % disagreed)
+
+## **`clear_line()` and `step_is_clear()` on tiles that are not 32 px, against a sampled line.** Seeded segments from open
+## ground near buildings on the uneven map (`tests/uneven_map.gd`: tiles of 32 to 48 px), each sampled every pixel and
+## its samples read against the solids' rectangles taken from the map's grid. A sample more than a pixel inside a solid
+## says the line is blocked and one more than a pixel from every solid says it is clear; a line whose samples only come
+## within a pixel of a solid, a corner it clips between two samples or an edge it touches, is left to the rule the
+## code states (`test_a_clear_line_at_a_corner_an_edge_and_its_own_start`) and is not counted. One body stands on a
+## tile of the map: the figure's line to somebody stands in its tile, which a step does not.
+func _test_a_line_and_a_step_on_uneven_tiles_agree_with_a_sampled_line(t: TestRunner) -> void:
+	var map := UnevenMap.new(Lattices.game(), Vector2i(12, 12))
+	map.lay_the_city()
+	var standing := Vector2i(6, 6)
+	var body: Array[Vector2i] = [standing]
+	map.obstruct_tiles(1, body)
+	var on_foot := Mover.on_foot()
+	var lattice := Mover.lattice()
+	var buildings := map.tiles_of_type(GameEnums.TileType.BUILDING)
+	var walls := {}
+	for tile in buildings:
+		walls[tile] = map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
+	var body_rect := map.tile_rect_to_world(Rect2i(standing, Vector2i.ONE))
+	var solid := {standing: body_rect}
+	var limit := map.world_size() - Vector2.ONE
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 321
+	var counted := 0
+	var blocked := 0
+	var to_the_body := 0
+	var disagreed := 0
+	for i in 1200:
+		var near: Vector2i = buildings[rng.randi_range(0, buildings.size() - 1)]
+		var from := map.tile_to_world(near) + Vector2(rng.randf_range(-80.0, 80.0), rng.randf_range(-80.0, 80.0))
+		var to := from + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.0, 150.0)
+		if i % 6 == 0:
+			to = body_rect.position + Vector2(rng.randf(), rng.randf()) * body_rect.size
+		if not map.is_walkable(map.world_to_tile(from)) or body_rect.has_point(from) \
+				or from.clamp(Vector2.ONE, limit) != from or to.clamp(Vector2.ONE, limit) != to:
+			continue
+		var past_walls := _sampled_clear_of(walls, map, from, to, Vector2i(-1, -1))
+		var past_the_body := _sampled_clear_of(solid, map, from, to, Vector2i(-1, -1))
+		var up_to_the_body := _sampled_clear_of(solid, map, from, to, standing if body_rect.has_point(to) else Vector2i(-1, -1))
+		var as_a_line := _both(past_walls, up_to_the_body)
+		var as_a_step := _both(past_walls, past_the_body)
+		if past_walls >= 0 and map.clear_line(from, to, lattice) != (past_walls == 1):
+			disagreed += 1
+		if as_a_line >= 0:
+			counted += 1
+			blocked += 1 if as_a_line == 0 else 0
+			to_the_body += 1 if as_a_line == 1 and body_rect.has_point(to) else 0
+			if map.clear_line(from, to, on_foot) != (as_a_line == 1):
+				disagreed += 1
+		if as_a_step >= 0 and map.step_is_clear(from, to, on_foot) != (as_a_step == 1):
+			disagreed += 1
+	t.check(blocked > 100 and counted - blocked > 100,
+			"the sweep met blocked and open lines both (%d of %d blocked)" % [blocked, counted])
+	t.check(to_the_body > 5, "and lines to somebody standing in a body's tile, which stay clear (%d)" % to_the_body)
+	t.check(disagreed == 0, "stepping tiles of 32 to 48 px and sampling agree on every line and step (%d did not)" % disagreed)
+
+## Two sampled answers (`_sampled_clear_of()`) of one line, as one: blocked if either is, clear if both are, and
+## unsettled otherwise.
+func _both(first: int, second: int) -> int:
+	if first == 0 or second == 0:
+		return 0
+	return 1 if first == 1 and second == 1 else -1
+
+## Whether a line is clear of `solids` (tile -> its rectangle) by its samples, every pixel along it: 1 where no sample is
+## within a pixel of a solid, 0 where one is more than a pixel inside, -1 where it only comes within a pixel. `spared` is
+## the one tile whose solid does not count.
+func _sampled_clear_of(solids: Dictionary, map: CityMap, from: Vector2, to: Vector2, spared: Vector2i) -> int:
+	var samples := ceili(from.distance_to(to))
+	var near := false
+	for i in samples + 1:
+		var at := from.lerp(to, float(i) / float(samples))
+		var base := map.world_to_tile(at)
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var tile := base + Vector2i(dx, dy)
+				if tile == spared or not solids.has(tile):
+					continue
+				var rect: Rect2 = solids[tile]
+				if rect.grow(-1.0).has_point(at):
+					return 0
+				if rect.grow(1.0).has_point(at):
+					near = true
+	return -1 if near else 1
 
 ## A 10×10 map of sidewalk with the given tiles built on, for the stepper's exact cases.
 func _a_small_map(buildings: Array[Vector2i]) -> CityMap:
@@ -634,7 +721,7 @@ func _test_a_turned_rectangle_body_covers_its_pieces_tiles(t: TestRunner) -> voi
 			for tile in _tiles_under_collision(child as CollisionShape2D):
 				if not tiles.has(tile):
 					tiles.append(tile)
-		var recorded := StandingPiece.new(at, shape, axis).tiles()
+		var recorded := StandingPiece.new(at, shape, axis, TileGrid.even()).tiles()
 		tiles.sort()
 		recorded.sort()
 		if axis != Vector2.RIGHT:
@@ -702,7 +789,7 @@ func _test_a_closure_barrier_stands_on_closed_ground(t: TestRunner, city: City) 
 				continue
 			stood += 1
 			var box := (body.get_child(0) as CollisionShape2D).shape as RectangleShape2D
-			for tile in GroundShape.rect(box.size * 0.5).tiles_under(mouth):
+			for tile in GroundShape.rect(box.size * 0.5).tiles_under(TileGrid.even(), mouth):
 				if not map.is_closed(tile):
 					outside += 1
 	t.check(lines > 0, "the day has barrier lines to check (%d)" % lines)
