@@ -173,7 +173,7 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	var unsealed := 0
 	var sealed := 0
 	for map in _maps:
-		var lined := StreetTrees.segment_keys_with_trees(map)
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in _days_of_each_offer():
 			_repaint_for(map, day)
 			var spec := DaySpec.for_day(day)
@@ -501,7 +501,7 @@ func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 	for map in _maps:
 		var walled_candidates := 0
 		var walled_sealed := 0
-		var lined := StreetTrees.segment_keys_with_trees(map)
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var tree := _tree_for(map, day)
 			var home := ClosurePlanner.home_street(map)
@@ -607,7 +607,7 @@ func _test_no_seal_body_reaches_the_main_road_carriageway(t: TestRunner) -> void
 	t.check(segment != null and fallen != null, "the one-pit street and the fallen tree exist")
 	if segment == null or fallen == null:
 		return
-	var trees := StreetTrees.footprint_tiles(map)
+	var trees := map.fixtures().refused_tiles()
 	var left_alone := SealPlanner.seal_street(Shipped.rows(), map, segment, fallen, tree, trees,
 			[] as Array[Vector2i], false)
 	t.check(_covers_the_main_road(map, left_alone.bodies()),
@@ -1215,7 +1215,7 @@ func _crash_pass_cost(instance: EventInstance, offset: float) -> float:
 func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 	var checked := 0
 	for map in _maps:
-		var trees := StreetTrees.footprint_tiles(map)
+		var trees := map.fixtures().refused_tiles()
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			for plan in _seals_for(map, day):
 				if plan.row_id() == "fallen_tree":
@@ -1272,7 +1272,7 @@ func _test_a_fallen_tree_seal_only_seals_a_tree_lined_street(t: TestRunner) -> v
 	var found := 0
 	var reach := Shipped.rows().by_id("fallen_tree").obstructs_within()
 	for map in _maps:
-		var lined := StreetTrees.segment_keys_with_trees(map)
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			_repaint_for(map, day)
 			var tree := RouteTree.for_day(map, day, _tutorial_for(map, day))
@@ -1294,13 +1294,13 @@ func _test_a_fallen_tree_seal_only_seals_a_tree_lined_street(t: TestRunner) -> v
 			for key: Vector3i in felled:
 				var at: Vector2 = felled[key]
 				var empty := 0
-				for pit in StreetTrees.planted(map):
-					if pit.segment_key != key or not map.is_tree_pit_emptied(pit.tile):
+				for pit in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+					if pit.street() != key or not map.is_tree_pit_emptied(pit.tile()):
 						continue
 					empty += 1
-					t.check(pit.position.distance_to(at) <= reach,
+					t.check(pit.place().distance_to(at) <= reach,
 							"seed %d day %d: the empty pit at %s is %.0fpx from the fallen tree, "
-							% [map.city_seed(), day, pit.tile, pit.position.distance_to(at)]
+							% [map.city_seed(), day, pit.tile(), pit.place().distance_to(at)]
 							+ "outside its own %.0fpx scene" % reach)
 				t.check(empty == 1,
 						"seed %d day %d: street %s has %d empty pits, want exactly the one the tree fell from"
@@ -1728,7 +1728,7 @@ func _test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t: TestRunn
 	var tree: Array[Vector2i] = [crash_tile]
 	var map := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, tree)
 	var route := _second_walk(map)
-	t.check(StreetTrees.footprint_tiles(map).has(crash_tile),
+	t.check(map.fixtures().refused_tiles().has(crash_tile),
 			"a street tree stands across the crash's tile in the named mouth")
 	t.check(route.named_mouths().size() == 1, "day 2's walk names one mouth (%d)" % route.named_mouths().size())
 	var walk := FakeRouteTree.new(map)

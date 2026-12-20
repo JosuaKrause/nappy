@@ -438,7 +438,7 @@ func seal_soft_tile(tile: Vector2i) -> void:
 # against a barrier, while a walker walks up to the body and turns where it stands.
 
 ## The street-tree pits today's fallen trees stand in, so the tree that fell is the one that is
-## missing. `StreetTrees.planted()` is never touched: where a city's trees stand is a fact about
+## missing. The map's fixtures (`fixtures()`) are never touched: where a city's trees stand is a fact about
 ## the run, and which one is lying in the road is a fact about the day, so the day's answer lives
 ## here beside `_closed_tiles` and `soft_sealed_tiles()` rather than in the planting.
 ##
@@ -1061,6 +1061,8 @@ func copy() -> CityMap:
 	var twin := CityMap.new(_lattice, _size)
 	twin._tiles = _tiles.duplicate()
 	twin._blocked = _blocked.copy()
+	# The fixtures are shared: nothing writes them once they are laid (`CityFixtures`).
+	twin._fixtures = _fixtures
 	twin._day_record_version = _day_record_version
 	twin._recipe_bounds = _recipe_bounds
 	twin._recipe_exterior = _recipe_exterior
@@ -1137,8 +1139,8 @@ func copy() -> CityMap:
 ##   (segment key -> `Rect2i`);
 ## - the regions, `region_of_junction` (`PackedInt32Array`), `region_has_calm`
 ##   (`PackedByteArray`) and `boundary_wall_at_a` (segment key -> `bool`);
-## - the street trees where they stand, `trees` (`Array[Vector2i]`, `StreetTrees.planted()`'s
-##   tiles).
+## - the street trees where they stand, `trees` (`Array[Vector2i]`, the tiles of the trees among the
+##   map's `fixtures()`).
 ##
 ## Nothing in it is shared with this map. Today's records, the calm a repaint left and an authored
 ## scene's own stretch are not in it: they are a day's or a scene's, laid on the restored map by
@@ -1156,8 +1158,8 @@ func capture() -> Dictionary:
 	var absent: Array[Vector3i] = []
 	absent.assign(_absent_segments.keys())
 	var trees: Array[Vector2i] = []
-	for tree in StreetTrees.planted(self):
-		trees.append(tree.tile)
+	for tree in fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		trees.append(tree.tile())
 	return {"size": _size, "seed": _seed_used, "main_road": _main_road,
 			"home_block": _home_block,
 			"home_rect": _home_rect, "power_station": _power_station,
@@ -1176,8 +1178,9 @@ func capture() -> Dictionary:
 
 ## **The map `facts` describes**, `facts` being what `capture()` answers or the same facts read
 ## back from a saved scene. Its zones' members (`anchor_of()`) and its precincts' posts
-## (`index_posts()`) are worked out from the facts as generation works them out; the trees become
-## the scene's own list (`recipe_tree_tiles()`). Nothing in it is shared with `facts`.
+## (`index_posts()`) and its fixtures (`lay_fixtures()`) are worked out from the facts as generation
+## works them out; the trees become the scene's own list (`recipe_tree_tiles()`), which the fixtures
+## are laid from once the scene keeps its dawn ground. Nothing in it is shared with `facts`.
 ## `street_lattice` is the layout the facts' streets were captured on.
 static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMap:
 	var map := CityMap.new(street_lattice, facts["size"])
@@ -1220,6 +1223,7 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	map._region_of_junction = (facts["region_of_junction"] as PackedInt32Array).duplicate()
 	map._region_has_calm = (facts["region_has_calm"] as PackedByteArray).duplicate()
 	map._recipe_trees.assign(facts["trees"])
+	map.lay_fixtures()
 	return map
 
 ## **Every tile's type as `tile_at()` answers it**, a byte a tile, row by row (a tile's place is
@@ -1297,6 +1301,14 @@ func index_posts() -> void:
 		if layout.has_monument():
 			tiles.append_array(rect_tiles(layout.monument_rect()))
 	_blocked.lay_posts(tiles)
+
+## Lays the city's fixtures, today the street trees alone (`fixtures()`, `CityFixtures.laid_for()`),
+## replacing whatever was laid before. Whatever finishes the map calls it once, last: the generator and
+## `restored()`, when the streets, the blocks and the home are final, and the scene recipes' city
+## builder again when it has changed which trees stand (`set_recipe_tree_moves()`, or
+## `set_recipe_trees()` with `keep_dawn_ground()`).
+func lay_fixtures() -> void:
+	_fixtures = CityFixtures.laid_for(self)
 
 ## Where each of a precinct's posts stands, in world space: a row of them across the carriageway
 ## band at each end of every precinct span, `BOLLARD_SPACING` apart and centred in the band. What

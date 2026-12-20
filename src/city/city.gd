@@ -254,7 +254,7 @@ var _drawn_view := DrawnView.new()
 var _scenery_drawer := SceneryDrawer.new()
 ## What every shadow of the buildings and the roofs is filled through. See `draw_shadows_through()`.
 var _shadow_drawer := ShadowDrawer.new()
-## Fixed for the run, from `StreetTrees.planted()` — unlike `_props`, never rebuilt daily: a
+## Fixed for the run, from the map's fixtures (`CityMap.fixtures()`) — unlike `_props`, never rebuilt daily: a
 ## street tree is frontage, not a block's own purpose, so it stands whatever the block behind it
 ## becomes.
 var _street_trees: Array[Prop] = []
@@ -641,32 +641,30 @@ func _door_world_x_range() -> Vector2:
 	var half_width := AtlasTable.baked().native_size(DOOR_TEXTURE).x * 0.5
 	return Vector2(centre_x - half_width, centre_x + half_width)
 
-## `StreetTrees.planted()`'s own positions, drawn as `Prop`s once for the whole run — never
+## The street trees among the map's fixtures, drawn as `Prop`s once for the whole run — never
 ## rebuilt in `_dress_blocks()`, unlike a park's trees, because a street tree belongs to the
 ## street's own frontage rather than to what the block behind it currently is.
 func _spawn_street_trees() -> void:
-	var edges := _map.witness_only()
-	var planted_trees := StreetTrees.planted(_map)
-	_map.restore_edges(edges)
+	var trees := _map.fixtures().of_kind(Fixture.Kind.STREET_TREE)
 	if _map.has_stretch():
 		# Only the stretch's own trees and their pits: a pit drawn out in the void is ground. The
 		# authored tree positions supply drawing, pits and clearance from one list.
-		var shown: Array[StreetTrees.Planted] = []
-		for planted_tree in planted_trees:
-			if _recipe_contains(planted_tree.position):
-				shown.append(planted_tree)
-		planted_trees = shown
-	_decals.set_street_tree_pits(planted_trees, _map)
-	for planted_tree in planted_trees:
-		if not _recipe_contains(planted_tree.position):
+		var shown: Array[Fixture] = []
+		for standing in trees:
+			if _recipe_contains(standing.place()):
+				shown.append(standing)
+		trees = shown
+	_decals.set_street_tree_pits(trees, _map)
+	for standing in trees:
+		if not _recipe_contains(standing.place()):
 			continue
 		var tree := Prop.new()
-		tree.dress(_atlas, Prop.Kind.STREET_TREE, hash(planted_tree.position))
-		tree.position = planted_tree.position
+		tree.dress(_atlas, Prop.Kind.STREET_TREE, hash(standing.place()))
+		tree.position = standing.place()
 		add_entity(tree)
 		scenery.register(tree.residence())
 		_street_trees.append(tree)
-		_street_tree_pits[planted_tree.tile] = tree
+		_street_tree_pits[standing.tile()] = tree
 
 ## Hides the street tree in every pit today's plan emptied, and shows every other one — so the
 ## tree lying across a closed street is the one missing from the row beside it.
