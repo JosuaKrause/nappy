@@ -8,8 +8,11 @@ of `art/illustrated/crowd-walkers/`, the sidewalk tile of `art/illustrated/svg-t
 traffic light from the baked `street_kit` page (`assets/atlases/baked/`), where the game draws it from.
 
 Writes `fixtures.png` (every picture standing on sidewalk tiles, a walker beside each kind), `signals.png`
-(today's traffic light beside the new one and the light for people on foot) and `table.md` (each picture's size,
-foot, ground and height, the table the later steps copy). Pictures are enlarged three times in hard pixels.
+(today's traffic light beside the new one and the light for people on foot), `shadows.png` (each kind with its long
+shadow on the sidewalk beside a walker with hers, as the game lays them: black at `Palette.SHADOW`'s 0.22 times the
+shadow picture's coverage, under the figures, the shadow's ground point on the figure's) and `table.md` (each picture's
+size, foot, ground, height and shadow, the table the later steps copy). Pictures are enlarged three times in hard
+pixels.
 """
 
 import argparse
@@ -32,6 +35,8 @@ WALKER_GROUND = (13, 35)  # the ground point of a walker's 26 by 42 canvas
 COAT = (0x6B, 0x7A, 0x8C)  # the first of `Palette.COATS`
 TILE = ROOT / "art/illustrated/svg-transfer/tiles/sidewalk.png"
 BAKED = ROOT / "assets/atlases/baked"
+SHADOWS = ROOT / "art/illustrated/long-shadows"
+SHADOW_ALPHA = 0.22  # `Palette.SHADOW`
 SCALE = 3
 WAYS = ["south", "east", "north", "west"]
 
@@ -126,6 +131,108 @@ def fixtures_sheet(table: dict, out: Path) -> None:
     sheet.convert("RGB").save(out / "fixtures.png", optimize=True)
 
 
+def shadow_name(name: str) -> str | None:
+    """The long shadow a picture casts: a lamp, a light and a bin share one across their states; trash has none."""
+    for kind in ("street_lamp", "signal", "walk"):
+        if name.startswith(kind + "_"):
+            return "_".join(name.split("_")[: 2 + (kind == "street_lamp")])
+    if name in ("bin_empty", "bin_half", "bin_full"):
+        return "bin"
+    if name.startswith("bin_trash"):
+        return None
+    return name
+
+
+def shadow_kinds() -> dict:
+    return json.loads((SHADOWS / "shadows.json").read_text())
+
+
+def shadow_kind(name: str) -> str:
+    """The kind whose canvas a shadow is on, in `shadows.json`."""
+    for kind in (
+        "street_lamp",
+        "signal",
+        "walk",
+        "hydrant",
+        "mailbox",
+        "relay_box",
+        "news_boxes",
+        "bicycle",
+        "bike_stand",
+        "bin",
+    ):
+        if name.startswith(kind):
+            return "walk_light" if kind == "walk" else kind
+    return name
+
+
+def cast(strip: Image.Image, name: str, at: tuple[int, int], kinds: dict) -> None:
+    """A shadow on the strip with its ground point at `at`, tinted as the game tints it."""
+    picture = Image.open(SHADOWS / f"{name}.png").convert("RGBA")
+    anchor = kinds["walker" if name.startswith("walker_") else shadow_kind(name)]["anchor"]
+    shade = Image.new("RGBA", picture.size, (0, 0, 0, 0))
+    shade.putalpha(picture.getchannel("A").point(lambda v: round(v * SHADOW_ALPHA)))
+    strip.alpha_composite(shade, (at[0] - anchor[0], at[1] - anchor[1]))
+
+
+def shown(name: str) -> bool:
+    """What the shadows' sheet stands: a lamp dark, a traffic light red, a light for people stopped, a bin of three."""
+    if name.startswith("bin_trash"):
+        return False
+    if name.endswith(("_lit", "_dark", "_amber", "_green", "_walk", "_half")):
+        return name in ("signal_north_dark", "walk_north_dark")
+    return True
+
+
+def shadows_sheet(table: dict, out: Path) -> None:
+    kinds = shadow_kinds()
+    people = walker()
+    rows = []
+    for title, names in ROWS:
+        names = [n for n in names if shown(n)]
+        title = ", ".join(names)
+        pictures = {n: Image.open(FIXTURES / f"{n}.png").convert("RGBA") for n in names}
+        above = max([table[n]["foot"][1] for n in names] + [WALKER_GROUND[1]])
+        below = max([p.height - table[n]["foot"][1] for n, p in pictures.items()] + [people.height - WALKER_GROUND[1]])
+        width = 8 + people.width + 8 + sum(p.width + 24 for p in pictures.values())
+        strip = sidewalk(width + 40, above + below + 12)
+        base = 6 + above
+        x = 8 + WALKER_GROUND[0]
+        cast(strip, "walker_south_stand", (x, base), kinds)
+        # the ground first, then every shadow, then everybody standing, as the game's layers lie
+        figures = [(people, WALKER_GROUND, (x, base))]
+        x += people.width - WALKER_GROUND[0] + 8 + 20
+        for name, picture in pictures.items():
+            foot = tuple(table[name]["foot"])
+            if name.startswith("bin_over") and (FIXTURES / f"bin_trash_{name[-1]}.png").exists():
+                trash = Image.open(FIXTURES / f"bin_trash_{name[-1]}.png").convert("RGBA")
+                strip.alpha_composite(
+                    trash,
+                    (
+                        x + foot[0] - table[f"bin_trash_{name[-1]}"]["foot"][0],
+                        base - table[f"bin_trash_{name[-1]}"]["foot"][1],
+                    ),
+                )
+            shadow = shadow_name(name)
+            if shadow:
+                cast(strip, shadow, (x + foot[0], base), kinds)
+            figures.append((picture, foot, (x + foot[0], base)))
+            x += picture.width + 24
+        for picture, ground, at in figures:
+            stand(strip, picture, ground, at)
+        rows.append((title, strip.resize((strip.width * SCALE, strip.height * SCALE), Image.NEAREST)))
+    label = 22
+    width = max(r.width for _t, r in rows)
+    sheet = Image.new("RGBA", (width, sum(r.height + label for _t, r in rows)), (24, 24, 28, 255))
+    draw = ImageDraw.Draw(sheet)
+    y = 0
+    for title, strip in rows:
+        draw.text((6, y + 3), title, fill=(230, 230, 230, 255), font=font(14))
+        sheet.alpha_composite(strip, (0, y + label))
+        y += label + strip.height
+    sheet.convert("RGB").save(out / "shadows.png", optimize=True)
+
+
 def baked(name: str) -> Image.Image:
     regions = json.loads((BAKED / "regions.json").read_text())["regions"]
     x, y, w, h = regions[name]["rect"]
@@ -190,11 +297,20 @@ def signals_sheet(out: Path) -> None:
     sheet.crop((0, 0, sheet.width, y + 4)).convert("RGB").save(out / "signals.png", optimize=True)
 
 
+def shadow_cells(name: str) -> str:
+    """The shadow a picture casts, its canvas and the point on it that lies on the ground under the foot."""
+    shadow = shadow_name(name)
+    if shadow is None:
+        return "none | - | -"
+    kind = shadow_kinds()[shadow_kind(shadow)]
+    return f"`{shadow}` | {kind['canvas'][0]} by {kind['canvas'][1]} | ({kind['anchor'][0]}, {kind['anchor'][1]})"
+
+
 def table_md(table: dict) -> str:
     lines = [
         "| Picture | Size | Foot (ground point on the picture) | Covers (W, N, E, S from the foot) "
-        "| Under her head (same) | High |",
-        "|---|---|---|---|---|---|",
+        "| Under her head (same) | High | Shadow | Shadow canvas | Shadow ground point |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for _title, names in ROWS:
         for name in names:
@@ -206,7 +322,7 @@ def table_md(table: dict) -> str:
             lines.append(
                 f"| `{name}` | {size[0]} by {size[1]} | ({foot[0]}, {foot[1]}) | "
                 f"{', '.join(f'{v:g}' for v in covers)} | "
-                f"{', '.join(f'{v:g}' for v in under) if under else '-'} | {entry['high']:g} |"
+                f"{', '.join(f'{v:g}' for v in under) if under else '-'} | {entry['high']:g} | {shadow_cells(name)} |"
             )
     return "\n".join(lines) + "\n"
 
@@ -219,6 +335,7 @@ def main() -> None:
     options.out.mkdir(parents=True, exist_ok=True)
     fixtures_sheet(table, options.out)
     signals_sheet(options.out)
+    shadows_sheet(table, options.out)
     (options.out / "table.md").write_text(table_md(table))
 
 
