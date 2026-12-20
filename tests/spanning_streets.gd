@@ -1,14 +1,16 @@
 class_name SpanningStreets
 extends RefCounted
-## **The ground the suites of what spans a street stand on**: the game's lattice and one whose streets are
-## seven tiles wide up the screen and six across it, a street of each direction on each, laid as the game
+## **The ground the suites of what spans a street stand on**: the game's lattice, one whose streets are
+## seven tiles wide up the screen and six across it, a wider one and the widths the player chose, a street of each direction on each, laid as the game
 ## lays its own, and what a body across it covers. A helper, not a suite: the runner loads only `test_*.gd`.
 
 ## The lattices a body that spans its street is checked on: the game's, whose two directions are alike,
 ## one whose two differ, so a body that takes the other direction's width is right on the first and
-## wrong on the second, and one wider than seven tiles, so a length that holds for 224px only is heard.
+## wrong on the second, one wider than seven tiles, so a length that holds for 224px only is heard, and
+## one whose tiles across a street are not 32px, so a length counted in tiles of 32 is.
 static func lattices() -> Array[StreetLattice]:
-	return [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.nine_up_eight_across(8, 2)]
+	return [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.nine_up_eight_across(8, 2),
+			Lattices.the_players_streets()]
 
 ## A map of `lattice` three junction boxes across each way, its streets laid and nothing else on it.
 static func map_of(lattice: StreetLattice) -> CityMap:
@@ -28,7 +30,8 @@ static func across(map: CityMap, segment: StreetNetwork.Segment, at: Vector2) ->
 
 ## The tile offset across the street `segment` that `at` lies on, counted from the street's low edge.
 static func offset_across(map: CityMap, segment: StreetNetwork.Segment, at: Vector2) -> int:
-	return floori(across(map, segment, at) / Tuning.TILE_SIZE)
+	var tile := map.world_to_tile(at) - segment.tile_rect().position
+	return tile.y if segment.horizontal else tile.x
 
 ## **The widest strip of the street `segment` that none of `reaches` covers**, in px: `reaches` is each
 ## body's place across the street and how far it reaches either way, the street running from `0` to its

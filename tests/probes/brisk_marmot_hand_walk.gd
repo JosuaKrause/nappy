@@ -134,7 +134,8 @@ func _street_walk(t: TestRunner, vertical: bool, along: float, answer: Answer, r
 	var man_def := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
 	var axis := Vector2.DOWN if vertical else Vector2.RIGHT
 	var cross := Vector2.RIGHT if vertical else Vector2.DOWN
-	var across := (float(Lattices.game().streets(vertical).road_end()) + 0.5) * Tuning.TILE_SIZE
+	var street := Lattices.game().streets(vertical)
+	var across := street.lane(street.road_end()).line()
 	var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical), 1.0))
 	var path := PackedVector2Array([cross * lane + axis * (along - 420.0), cross * lane + axis * (along + 200.0)])
 	var world := StreetWorld.new()

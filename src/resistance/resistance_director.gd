@@ -805,7 +805,7 @@ static func _body_touch_reach(instance: EventInstance) -> float:
 ##   centred on `CityMap.swing_position()`, the bottom centre the frame is drawn standing on, its
 ##   semi-axes half the frame's picture's width and half its height, so it spans the picture):
 ##   *"Not the drawn swing. Place an ellipse at its base. That's the area to touch"*;
-## - **the last night's station door** within `DOOR_REACH` of the door point on the facade, the rule
+## - **the last night's station door** within `Building.door_reach()` of the door point on the facade, the rule
 ##   every door takes (sandy-egret: "the acceptance radius centered at the door should have a large
 ##   enough radius for half the sidewalk to be covered"; merry-koala).
 func _shape_the_touch(contact: ContactPoint, step: ResistanceSteps.Step) -> void:
@@ -820,7 +820,7 @@ func _shape_the_touch(contact: ContactPoint, step: ResistanceSteps.Step) -> void
 			contact.complete_on_ellipse(base)
 			contact.complete_within(base.x + Tuning.PLAYER_BODY_RADIUS)
 		ResistanceSteps.TargetKind.STATION_DOOR:
-			contact.complete_within(DOOR_REACH)
+			contact.complete_within(Building.door_reach(_map.lattice()))
 
 ## Where the run recorded its scar `scar_id` (`RunState.attempt_spend().scars()`), or `Vector2.INF` when it never
 ## recorded one — a run started at a later day (`--day 8`), or a day 3 whose fire found no site
@@ -862,40 +862,20 @@ func _burn_a_front_for_the_task(shell: EventInstance) -> void:
 	_run.add_scar(_step.task_event_id, shell.global_position)
 	_fronts.mark_the_burnt_frontage()
 
-## How far day 8's touch reaches from the burnt building's door: the whole tile of sidewalk in
-## front of the door, its bottom corners included. *(sandy-egret: "or better to the door but the
-## acceptance radius centered at the door should have a large enough radius for half the sidewalk
-## to be covered".)* The sidewalk is two tiles (`StreetLattice.sidewalk()`), so its near half is the
-## one frontage-lane tile below the door; the door's point (`CityFronts.way_in_behind()`) is
-## `DOOR_OVER_FRONTAGE` (32px) above that tile's middle, so its far corners are half a tile across and
-## half a tile more down — √(16² + 48²) ≈ 50.6px. Straight in front of the door that reaches 2.6px
-## past the line between the frontage lane and the kerb lane and no further, so the kerb lane's far
-## side and the street never count. A way in on a column line rather than a column's middle (a
-## storefront pair, a portico on an even-width front) covers the frontage lane a tile either side
-## of the line, less those two tiles' outer far corners.
-const DOOR_REACH := sqrt(pow(Tuning.TILE_SIZE * 0.5, 2)
-		+ pow(DOOR_OVER_FRONTAGE + Tuning.TILE_SIZE * 0.5, 2))
-
-## How far a door's point stands over the middle of the frontage-lane tile below it: that tile's upper
-## half, and how far up the door its point is (`Building.WAY_IN_HEIGHT`). Worked out from the
-## building's own number, so a door's point cannot move out of `DOOR_REACH`, and the same on every
-## front, since neither is a size of its bays or floors.
-const DOOR_OVER_FRONTAGE := Tuning.TILE_SIZE * 0.5 + Building.WAY_IN_HEIGHT
-
 ## Day 8's contact: it rides the burnt shell `shell` (so `rider_alive()` keeps answering for it) but
 ## stands on `door`, the door of the building behind it or the facade that stands in for it
-## (`_the_door_behind()`), and reaches `DOOR_REACH` from there. The shell has no body and draws
+## (`_the_door_behind()`), and reaches `Building.door_reach()` from there. The shell has no body and draws
 ## nothing, so the door is where the task *is* — *"the building is what needs to be burnt, not an
 ## object next to the building"*.
 func _ride_to_the_door(shell: EventInstance, door: Vector2) -> void:
 	_contact.ride(_step, shell, door - shell.global_position)
-	_contact.complete_within(DOOR_REACH)
+	_contact.complete_within(Building.door_reach(_map.lattice()))
 
 ## **Where day 8's contact stands for a burnt shell at `shell_at`, and the ground it is touched
 ## from** (`_ground`): the door of the building behind the shell (`CityFronts.way_in_behind()`),
-## where some frontage within `DOOR_REACH` of it is ground she can be sent to
+## where some frontage within `Building.door_reach()` of it is ground she can be sent to
 ## (`_frontage_she_can_be_sent_to()`); otherwise the facade point straight behind the shell,
-## `DOOR_OVER_FRONTAGE` north of it, which `DOOR_REACH` covers from the shell's own frontage-lane tile the same
+## `Building.door_over_frontage()` north of it, which `Building.door_reach()` covers from the shell's own frontage-lane tile the same
 ## way, and the frontage below that. `her` is where she stands, `Vector2.INF` for nowhere. Draws
 ## nothing from `_rng`, so the day's later draws are unmoved.
 ##
@@ -911,7 +891,7 @@ func _the_door_behind(shell_at: Vector2, her: Vector2) -> Vector2:
 		_trace.note("contact", ("step %d: the burnt building's door at %s has no ground " +
 				"within reach today — the facade behind the shell stands in")
 				% [_step.index, RunTrace.tile(_map.world_to_tile(door))])
-	door = shell_at + Vector2.UP * DOOR_OVER_FRONTAGE
+	door = shell_at + Vector2.UP * Building.door_over_frontage(_map.lattice())
 	_ground = _frontage_she_can_be_sent_to(door, her)
 	if _ground == NO_TILE:
 		_ground = OUT_OF_REACH
@@ -923,7 +903,7 @@ func _the_door_behind(shell_at: Vector2, her: Vector2) -> Vector2:
 const OUT_OF_REACH := Vector2i(-2, -2)
 
 ## **The frontage she can be sent to for the door point `door`**: the first of the frontage-lane
-## tiles within `DOOR_REACH` of it she can stand on today (`_frontage_below()`) that
+## tiles within `Building.door_reach()` of it she can stand on today (`_frontage_below()`) that
 ## `_she_can_be_sent_to()` passes from where she stands (`her`), or `NO_TILE` when none does.
 func _frontage_she_can_be_sent_to(door: Vector2, her: Vector2) -> Vector2i:
 	for tile in _frontage_below(door):
@@ -931,9 +911,9 @@ func _frontage_she_can_be_sent_to(door: Vector2, her: Vector2) -> Vector2i:
 			return tile
 	return NO_TILE
 
-## **The frontage she can stand on within `DOOR_REACH` of the door point `door` today**: of the
+## **The frontage she can stand on within `Building.door_reach()` of the door point `door` today**: of the
 ## three frontage-lane tiles the reach covers — the one straight below the door and the one either
-## side of it, those whose centre lies within `DOOR_REACH` (50.6px) of the door's point — the ones
+## side of it, those whose centre lies within `Building.door_reach()` (50.6px) of the door's point — the ones
 ## that are ground every contact here keeps (`SpawnSiting.HELD_CONTACT_GROUND`) and reachable
 ## from home, the one below the door first. An
 ## entrance door
@@ -947,9 +927,10 @@ func _frontage_she_can_be_sent_to(door: Vector2, her: Vector2) -> Vector2i:
 func _frontage_below(door: Vector2) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
 	var frontage := _map.world_to_tile(door) + Vector2i.DOWN
+	var reach := Building.door_reach(_map.lattice())
 	for across: int in [0, -1, 1]:
 		var tile: Vector2i = frontage + Vector2i(across, 0)
-		if door.distance_to(_map.tile_to_world(tile)) <= DOOR_REACH \
+		if door.distance_to(_map.tile_to_world(tile)) <= reach \
 				and _can_be_stood_on_even_if_held(tile) and _reachable_from_home(tile):
 			found.append(tile)
 	return found
@@ -2324,11 +2305,11 @@ func _place_at_a_swing(rng: RandomNumberGenerator, her := Vector2.INF) -> Vector
 ## **The station's door point on its facade**: the middle of the drawn door
 ## (`Building._draw_front_overlay()`, centred on the two pavement tiles of
 ## `CityMap.power_station_door_tiles()`), `Building.WAY_IN_HEIGHT` up it — the same point
-## `CityFronts.way_in_behind()` gives a building's door, so the same `DOOR_REACH` covers the pavement in
-## front of it the same way. `DOOR_OVER_FRONTAGE` above the pavement rect's centre, which is half a
+## `CityFronts.way_in_behind()` gives a building's door, so the same `Building.door_reach()` covers the pavement in
+## front of it the same way. `Building.door_over_frontage()` above the pavement rect's centre, which is half a
 ## tile below the wall line.
 static func station_door_point(map: CityMap) -> Vector2:
-	return map.power_station_door_position() + Vector2.UP * DOOR_OVER_FRONTAGE
+	return map.power_station_door_position() + Vector2.UP * Building.door_over_frontage(map.lattice())
 
 ## Where day 11's task points: beside the foot of one of today's live loudspeaker masts
 ## (`EventManager.mast_foot()`'s own point, the plan's position), drawn by the day's RNG among the

@@ -22,19 +22,28 @@ The city is a grid of **blocks** separated by **streets**.
 - A street is 6 tiles: sidewalk (2, `SIDEWALK_WIDTH`) | road (2) | sidewalk (2). The road's width is a
   number per direction, `ROAD_TILES_ACROSS` for a street running across the screen and
   `ROAD_TILES_UP` for one running up it
+- How wide a sidewalk and a road are in px is a number per direction too (`SIDEWALK_PX_ACROSS`, `ROAD_PX_ACROSS`,
+  `SIDEWALK_PX_UP`, `ROAD_PX_UP`, 64 each), and each shares it out among its tiles
 - `CITY_BLOCKS` = 11 × 11 blocks
 - Total: 160 × 160 tiles, or 5120 px square at a 32 px tile
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
 
-**One object owns that arithmetic**: `StreetLattice` is built from those four numbers, and everything
+**One object owns that arithmetic**: `StreetLattice` is built from those four counts and four widths, and everything
 that asks where a street starts, how wide it is, what a tile is across it or where a block or a
 junction's box lies asks the lattice it is handed (`CityMap.lattice()` for whoever has a map). It
 hands out a `StreetSection` for each direction, the cut across one street, so a reader names the
 street it means: `up()` for the streets running up the screen, `across()` for the ones running across
 it, `cross_streets()` for the ones that cross a street. A number that has to hold on any street takes
 the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
-stays under. `tools/check_lattice_readers.py` fails one of the four read anywhere else.
+stays under. `tools/check_lattice_readers.py` fails one of the numbers read anywhere else.
+
+**A width, a middle, a curb and a lane's line across a street are the section's answers in px**, since the tiles of a
+sidewalk or a road share its width out: alike on both sides of its middle, each a multiple of 4 px and what that leaves
+over on the two outer ones (`StreetSection`), so half a street's tile is not 16 px wherever the widths are not 32 a tile.
+**A width is refused with an engine error where one of its tiles would be under 32 px**, which a search that steps 32 px
+passes over, **or 56 px and over**, where she fits beside a body in one tile and "this tile is shut" no longer says there
+is no way past (`StreetSection.refusal_of()`). A tile along a street, and every tile of a block, is 32 px.
 
 **Where a tile lies in px is one object's too, `TileGrid`**: two `TileAxis`, the columns along x and the rows along y,
 each a repeating pattern of integer tile sizes, which the lattice joins from its two sections' (`StreetLattice.grid()`)
@@ -2764,9 +2773,9 @@ street, and on the streets of the day's other branches.
   put down just below her door facing south, the camera centred on her; on both days the game then walks
   her down onto the sidewalk and turns her to face along her street toward the route
   (`TutorialRoute.facing_from()`, `DoorStepOut`) before the first press is hers.
-- **From play's start** on day 1 the way-to-park bubble shows the park tree alone, and on both days
+- **From play's start** on day 1 the way-to-park bubble shows the park tree with the slim arrow of the route's next step, and on both days
   again when the park comes into view (`docs/EVENTS.md`, the thought bubble): day 2 shows none at its
-  start, since she walks a way she knows. In the first block she may go another way, and
+  start and the tree alone when the park comes into view, since she walks a way she knows. In the first block she may go another way, and
   the wrong-way bubble offers the way back: it answers a step off the route, in the road or round a
   corner, and a walk along the route backwards.
 - **From the second junction on, every side street is shut at its mouth** by what stands on both its

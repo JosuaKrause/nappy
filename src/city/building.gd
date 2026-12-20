@@ -210,7 +210,7 @@ const FIRE_ESCAPES_APART := 2.5 * FIRE_ESCAPE_WIDTH
 const DOOR_CLEAR_OF_ESCAPE := (FIRE_ESCAPE_WIDTH + _DOOR_PICTURE_WIDTH) * 0.5
 ## How far up its door the point of a way in is (`way_in_local_point()`), in pixels over the ground
 ## line: half a tile. **Not half a floor**: it is where a touch made from the sidewalk is measured to
-## (`ResistanceDirector.DOOR_REACH`, worked out from it), so it stays as near the sidewalk as it is
+## (`door_reach()`, worked out from it), so it stays as near the sidewalk as it is
 ## whatever a floor's height is, and is on the door of any.
 const WAY_IN_HEIGHT := TILE * 0.5
 ## How high the ground floor's pictures of a door and a shop are: four pixels more than a tile.
@@ -310,6 +310,28 @@ var _footprint := Vector2(96.0, 96.0)
 ## made, the one the city divides every front by; a building makes none of its own. The wall and the
 ## roof stay in tiles, and so do `columns()` and `wall_tiles()`, which say how many.
 var _grid: FrontGrid
+
+## **How far a touch at a door reaches from the door's point** (`CityFronts.way_in_behind()`): the whole tile
+## of sidewalk in front of the door, its bottom corners included, for day 8's burnt building and the last
+## night's station. *(sandy-egret: "or better to the door but the acceptance radius centered at the door should
+## have a large enough radius for half the sidewalk to be covered".)* The sidewalk is two tiles
+## (`StreetLattice.sidewalk()`), so its near half is the one frontage-lane tile below the door. **Every front
+## faces down the screen**, so that is a tile of a street running across, as deep as that street's sidewalk
+## makes it: the door's point is `door_over_frontage()` above its middle, so its far corners are half a tile
+## across and half its depth more down, √(16² + 48²) ≈ 50.6px where it is 32px deep. Straight in front of the
+## door that reaches 2.6px past the line between the frontage lane and the kerb lane and no further, so the
+## kerb lane's far side and the street never count. A way in on a column line rather than a column's middle (a
+## storefront pair, a portico on an even-width front) covers the frontage lane a tile either side of the line,
+## less those two tiles' outer far corners.
+static func door_reach(lattice: StreetLattice) -> float:
+	return Vector2(TILE * 0.5, door_over_frontage(lattice) + lattice.across().frontage_tile_px() * 0.5).length()
+
+## How far a door's point stands over the middle of the frontage-lane tile below it: that tile's upper half,
+## and how far up the door its point is (`WAY_IN_HEIGHT`). Worked out from the building's own number and the
+## street's, so a door's point cannot move out of `door_reach()`, and the same on every front, since neither is
+## a size of its bays or floors.
+static func door_over_frontage(lattice: StreetLattice) -> float:
+	return lattice.across().frontage_tile_px() * 0.5 + WAY_IN_HEIGHT
 
 ## A building whose front is divided into the bays and floors of `grid`, the city's.
 func _init(grid: FrontGrid) -> void:

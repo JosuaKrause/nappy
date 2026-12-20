@@ -114,8 +114,7 @@ static func _in_from_the_kerb(lattice: StreetLattice, kerb: Vector2) -> Vector2:
 		toward_the_road = Vector2.RIGHT if vertical else Vector2.DOWN
 	elif is_equal_approx(across, street.px_of(street.road_end())):
 		toward_the_road = Vector2.LEFT if vertical else Vector2.UP
-	var sidewalk_px := 0.5 * (street.width_px() - street.road_px())
-	return kerb + toward_the_road * 0.5 * (street.road_px() - sidewalk_px)
+	return kerb + toward_the_road * 0.5 * (street.road_px() - street.sidewalk_px())
 
 # ------------------------------------------------------------------ questions ---
 
@@ -211,7 +210,7 @@ static func _stood_at(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
 ##
 ## The remedy is the position, not a smaller radius: this shifts a stationary, unpinned body from
 ## the lane tile the scheduler chose to the middle of the two-lane band it belongs to, so a body may
-## be up to the full `StreetLattice.sidewalk_px()` (64px) wide and exactly fill the pavement.
+## be up to the full `StreetSection.sidewalk_px()` (64px) wide and exactly fill the pavement.
 ##
 ## **Exempt: anything `pavement_side` pins to an edge on purpose.** `delivery_van` belongs at the
 ## kerb and `reversing_lorry` belongs against the building — re-centring either would undo the one

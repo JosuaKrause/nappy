@@ -702,7 +702,7 @@ func _walks_to_the_next_box(day: _Day, stand: Vector2, arrow: Vector2i, origin: 
 	if _walks_the_line(day, stand, arrow):
 		return true
 	for across in Lattices.game().streets(arrow.y != 0).width():
-		var lane := Vector2((origin + Vector2i.ONE * across) * Tuning.TILE_SIZE) + Vector2.ONE * (Tuning.TILE_SIZE * 0.5)
+		var lane := day.map.tile_to_world(origin + Vector2i.ONE * across)
 		var start := Vector2(stand.x, lane.y) if arrow.x != 0 else Vector2(lane.x, stand.y)
 		if _walks_the_line(day, start, arrow):
 			return true
@@ -768,9 +768,9 @@ func _walks_a_lane_of_the_street(day: _Day, tile: Vector2i, stop: Vector2, arrow
 	for across in Lattices.game().streets(arrow.y != 0).width():
 		var start := stop
 		if arrow.x != 0:
-			start.y = float((tile.y - offsets.y + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
+			start.y = day.map.grid().rows().middle_of(tile.y - offsets.y + across)
 		else:
-			start.x = float((tile.x - offsets.x + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
+			start.x = day.map.grid().columns().middle_of(tile.x - offsets.x + across)
 		if _walks_to_the_box(day, start, arrow):
 			return true
 	return false

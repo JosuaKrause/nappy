@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_shuts_the_rows_it_covers_the_line_in(t)
 	_test_the_lanes_a_body_shuts_on_a_road_of_two(t)
 	_test_a_box_is_in_a_lane_of_each_street(t)
+	_test_the_lanes_a_body_shuts_on_the_players_roads(t)
 	_test_the_map_holds_what_a_body_shuts_until_it_goes(t)
 	_test_tiles_alone_shut_the_lanes_they_name(t)
 
@@ -41,6 +42,29 @@ func _test_the_lanes_a_body_shuts_on_a_road_of_three(t: TestRunner) -> void:
 		expected.assign(body[3])
 		t.check(shut.up() == expected and shut.across().is_empty(),
 				"%s shuts %s, not %s and %s" % [body[0], expected, shut.up(), shut.across()])
+
+## **On the widths the player chose a lane is half of its own road** (`Lattices.the_players_streets()`): the second street
+## up has its road from 688 px to 816, its lanes down 720 and 784 named by the tiles 19 and 21, and the second across from
+## 632 to 728, along 656 and 704 named by 18 and 19. On each, a fire truck on a lane's line shuts that lane, a disc of 12
+## past the line, still in that lane's half, shuts it too, and a body over both lines both.
+func _test_the_lanes_a_body_shuts_on_the_players_roads(t: TestRunner) -> void:
+	for road: Array in [[true, 688.0, 32.0, 50.0, 96.0, [19, 21]], [false, 632.0, 24.0, 40.0, 72.0, [18, 19]]]:
+		var up: bool = road[0]
+		var names: Array = road[5]
+		var axis := Vector2.RIGHT if up else Vector2.DOWN
+		for body: Array in [["a fire truck in the near lane", GroundShape.rect(Vector2(26.6, 10.0)), road[2], [names[0]]],
+				["a fire truck in the far lane", GroundShape.rect(Vector2(26.6, 10.0)), road[4], [names[1]]],
+				["a disc of 12 past the near lane's line", GroundShape.point(12.0), road[3], [names[0]]],
+				["a body over both lanes", GroundShape.segment(30.0, 10.0), (road[2] + road[4]) * 0.5, names]]:
+			var across := float(road[1]) + float(body[2])
+			# The middle of the third row (or column) of the block past the second box, from 800 px (or 896).
+			var shut := ShutLanes.new(Lattices.the_players_streets())
+			shut.shut_by(body[1], Vector2(across, 880.0) if up else Vector2(976.0, across), axis)
+			var expected: Array[Vector2i] = []
+			for tile: int in body[3]:
+				expected.append(Vector2i(tile, 24) if up else Vector2i(26, tile))
+			var found := shut.up() if up else shut.across()
+			t.check(found == expected, "%s of a street %s shuts %s, not %s" % [body[0], "up" if up else "across", expected, found])
 
 ## Along its street a body shuts a lane in each row whose middle it covers: a fire truck 110px long, stopped with
 ## its middle on a row's, over that row and the one to each side.
