@@ -3144,7 +3144,11 @@ Top-down camera with a fake vertical extrusion:
   camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
   (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
-  (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`), so a parked van never stands over a lamp.
+  (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused
+  by it, and the resistance's director, which stands day 7's task van with no plan, draws the van's tile from those
+  where it asks the same question and the van keeps off a foot, so a parked van never stands over a lamp. The one
+  van a director stands without asking is the raid's, two at fixed places beside her door, where no lamp's foot has been
+  found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props

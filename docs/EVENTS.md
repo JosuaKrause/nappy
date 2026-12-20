@@ -1416,8 +1416,9 @@ the screen and left on the one north of it, up on the sidewalk east of a street 
 on the one west of it. One rule decides it, `PlanBuilder.parked_heading()`, asked wherever such a
 vehicle is placed: for a plan when it is sited (`PlanBuilder.park_along()`, from what `build()`
 sites and for the soft seals' vans, which `SealPlanner` places by itself, so a pair's two point
-opposite ways) and for an event placed with no plan (`EventSpawner.spawn()`: day 7's task van, the
-raid's vans at her door). The heading follows from where it stands, so it spends no draw and a
+opposite ways) and for an event placed with no plan (`PlanBuilder.unplanned_heading()`, which
+`EventSpawner.spawn()` and the director's draw of a place ask: day 7's task van, the raid's vans at
+her door). The heading follows from where it stands, so it spends no draw and a
 seed's day is the same day. **Only the heading turns**: the body keeps its shape, and the ground
 left beside the vehicle is the same on both kinds of street. The riot van's men get out at its
 flanks (`EventInstance._door_at()`), so on a street running up they step out toward the road or the
@@ -1802,7 +1803,8 @@ Each item quotes the code on this branch.
    one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a seal or
    the region wall's bodies take (`SharedGroundRule`), the ground a tutorial
    route keeps quiet once its lessons stand (`QuietGroundRule`), the foot of a crossing's lamp kept clear of
-   every standing body but a crowd in ranks (`FixtureGroundRule`), her line from a
+   every standing body but a crowd in ranks (`FixtureGroundRule`, which the resistance's director asks too of the
+   van it stands for day 7's task, with no plan to judge), her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
    routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept

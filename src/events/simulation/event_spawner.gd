@@ -120,7 +120,7 @@ static func footprint_of(stance: BodyStance) -> Array[Vector2i]:
 func spawn(def: EventDef, at: Vector2,
 		path := PackedVector2Array()) -> EventInstance:
 	var instance := create(def, at, path, true,
-			PlanBuilder.parked_heading(world.map(), def, at, Vector2.RIGHT))
+			PlanBuilder.unplanned_heading(world.map(), def, at))
 	world.take_in(instance)
 	return instance
 

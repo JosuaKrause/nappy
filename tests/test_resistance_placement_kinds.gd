@@ -12,6 +12,9 @@ extends "res://tests/resistance_rig.gd"
 ##   (`room_along()`) to find the way along her street and the manager's drawing of the ground
 ##   along it (`draw_the_ground_round()`); the fake manager has neither over a street, so the case
 ##   stands on the manager the city's dawn hands the director.
+## The task van of day 7 is drawn from a real city's sidewalks and checked against the lamps the generator
+## stood there (`_test_the_task_van_stands_off_a_lamps_foot()`): what the lamps stand, and which sidewalk
+## tiles are drawn from, are the city's.
 ## The raid, the market waiting while she can see it and the neighbor's window boarded from day 11
 ## are `tests/test_resistance_happenings.gd`'s, on its stand-ins; her door's picture sealed and
 ## restored and the window's own boarding are `tests/test_home_block.gd`'s.
@@ -37,6 +40,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t)
 	_test_the_door_task_sits_at_a_region_door(t)
 	_test_a_day_is_built_in_its_order(t)
+	_test_the_task_van_stands_off_a_lamps_foot(t)
 	_test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t)
 	_test_a_read_mark_does_not_pile_up_across_several_ordinary_days(t)
 	_test_the_door_task_never_borders_the_home_block(t)
@@ -50,6 +54,34 @@ func run(t: TestRunner) -> void:
 	_test_the_market_is_found_gone(t)
 	await _test_the_column_comes_down_the_main_road(t)
 	_free_city()
+
+## The cities whose first draw of day 7's van, from every sidewalk tile of the city, lands on a tile where
+## its body stands over the foot of a crossing's lamp (the mark read where a played day's first tick
+## leaves it).
+const LAMP_VAN_SEEDS: Array[int] = [7002, 7052, 7060]
+
+## **The van of day 7's task is not stood over the foot of a crossing's lamp**: the director draws its
+## place from every sidewalk tile of the city, and a tile where the van's body would stand over a foot
+## is no place for it, wherever the lamps of that city stand. Each city is one where the first draw lands
+## on such a tile; the check is of the property and not of the tile: the van is in the street, and no
+## piece of its body, as it stands, reaches a foot (`CityFixtures.has_a_foot_under()`).
+func _test_the_task_van_stands_off_a_lamps_foot(t: TestRunner) -> void:
+	for seed_value in LAMP_VAN_SEEDS:
+		_build_city_in_a_new_run(t, seed_value)
+		var fixtures := _city.map().fixtures()
+		t.check(not fixtures.of_kind(Fixture.Kind.STREET_LAMP).is_empty(),
+				"seed %d: the city has lamps for the van to keep off" % seed_value)
+		var read := _read_the_mark_the_first_tick_leaves(t, 7, seed_value)
+		var director: ResistanceDirector = read[0]
+		var player: Stroller = read[1]
+		var van := director.rider()
+		t.check(van != null and van.row_id() == "delivery_van",
+				"seed %d: day 7's task is on offer, its van standing in the street" % seed_value)
+		if van != null:
+			t.check(not fixtures.has_a_foot_under(van.stance().pieces()),
+					"seed %d: the van's body stands over no lamp's foot" % seed_value)
+		player.free()
+		director.free()
 
 func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)

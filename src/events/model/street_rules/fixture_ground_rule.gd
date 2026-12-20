@@ -15,7 +15,8 @@ extends StreetRule
 ## crowd in it looks like. Nor is what moves, which is past in a moment, nor what has no body, which she
 ## and everybody else walk through.
 ##
-## It asks for no plan: the refusal is a fact about the ground alone. Model: no node.
+## It asks for no plan: the refusal is a fact about the ground alone, so a body stood with no plan is
+## asked the same way (`stands_over_a_foot()`). Model: no node.
 
 var _map: CityMap
 
@@ -29,7 +30,15 @@ func reads_the_plans() -> bool:
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], _around: Array[EventPlan]) -> bool:
-	var row := candidate.row()
-	if not row.has_a_body() or not candidate.stands_still() or row.stands_in_ranks():
+	if not candidate.stands_still():
 		return true
-	return not _map.fixtures().has_a_foot_under(BodyStance.of_plan(_map, candidate).pieces())
+	return not stands_over_a_foot(candidate.row(), candidate.placed_at(), candidate.faces())
+
+## **Whether a body of `row` that stands still at `at`, sited facing `facing`, stands over the foot
+## of a fixture**: the one question the rule asks of a candidate, and what whoever stands a body
+## without a plan asks before it does (`ResistanceDirector`, for the task's van and the man
+## shouting). A row with no body, and people in ranks, stand over nothing.
+func stands_over_a_foot(row: EventDef, at: Vector2, facing: Vector2) -> bool:
+	if not row.has_a_body() or row.stands_in_ranks():
+		return false
+	return _map.fixtures().has_a_foot_under(BodyStance.of(_map, row, at, facing).pieces())

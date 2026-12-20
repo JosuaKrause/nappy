@@ -1474,7 +1474,8 @@ builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one 
 It asks each placer once (`StreetTrees.planted()`, `StreetFixturePlan.lamps_at_crossings()`) and no reader asks a placer.
 A street fixture's sizes and pictures are one row of `FixtureKinds` (data layer), which its placer sites it by and its
 `FixtureSprite` (world layer) draws it by; a fixture in a junction's box says it is on no street. Whether a standing body reaches over a lamp's foot is asked of it in px (`has_a_foot_under()`),
-by the day's `FixtureGroundRule` (model layer) alone. Its lists and sets are read-only, so a
+by `FixtureGroundRule` (model layer) alone, which the day's placement asks of every plan and the resistance's
+director asks of the van it stands for a task. Its lists and sets are read-only, so a
 reader that takes something out of one duplicates it, and a copy of a map shares it.
 
 ## WorldContext
