@@ -20,6 +20,7 @@ TILE = 32
 BLOCK = 10
 UP, ACROSS = ((40, 40), (44, 40, 44), (40, 40)), ((36, 36), (48, 48), (36, 36))  # sidewalk, road, sidewalk
 SIDE, LINE, DRAIN = 8, 12, 16  # how deep the pieces are that lie on a curb, on a road's middle, and the drains
+RUN, THRESHOLD = 12, 10  # and an alley's gutter, and the stones across its mouth
 ART = Path("art/illustrated/svg-transfer/tiles")
 TINT = (0xF2, 0xE0, 0x7A)  # `Palette.ROUTE_KERB_TINT`, laid on the curbs of her route's streets
 TINT_SHARE = 0.45  # `GroundLayers.ROUTE_KERB_TINT_ALPHA`
@@ -96,11 +97,12 @@ class Ground:
     curbs as ("up" or "across", number, number of the block it runs along), and `lots` what is on a block that is no
     building, by its two numbers: a list of (floor, first column, first row, columns, rows). `parks` are the blocks with
     paths, `ends` the junctions with a street to three sides only, as (number, number, the side without one), `day` how
-    far the city has come down, from 0 to 1."""
+far the city has come down, from 0 to 1. `alley` is what an alley is paved with."""
 
     UP, ACROSS = Band(UP, BLOCK), Band(ACROSS, BLOCK)
 
-    def __init__(self, pieces, main=(), route=(), lots=None, parks=(), stops=True, sparse=True, day=None, ends=()):
+    def __init__(self, pieces, main=(), route=(), lots=None, parks=(), stops=True, sparse=True, day=None, ends=(), alley="alley"):
+        self.alley, self.her_steps = alley, "her_steps"
         self.folder, self.main, self.route = pieces, set(main), set(route)
         self.lots, self.stops, self.sparse, self.day, self.parks = lots or {}, stops, sparse, day, set(parks)
         self.ends = {(a, b): side for a, b, side in ends}
@@ -154,8 +156,8 @@ class Ground:
             size = (self.UP.size(x), self.ACROSS.size(y))
             if floor == "grass":
                 put(self.grass(x, y), *at)
-            elif floor and floor != "doorstep":  # which is one picture, laid below
-                put(paved(self.picture(floor), *at, *size), *at)
+            elif floor and floor != "her_steps":  # which is one picture, laid below
+                put(self.paving(floor, at, size), *at)
                 harm = self.broken(x, y, floor)
                 if harm:
                     put(harm, *(v + (long - TILE) // 2 for v, long in zip(at, size, strict=True)))
@@ -166,11 +168,49 @@ class Ground:
                 self.along(put, a, b, True)
                 if (a, b) in self.parks:
                     self.park(put, a, b)
-                for floor, column, row, _wide, _high in self.lots.get((a, b), ()):
-                    if floor == "doorstep":
-                        x, y = self.corner(a, b)
-                        put(self.picture(floor), x + column * TILE, y + row * TILE)
+                for lot in self.lots.get((a, b), ()):
+                    floor, column, row, wide, high = lot
+                    x, y = (at + n * TILE for at, n in zip(self.corner(a, b), (column, row), strict=True))
+                    if floor == "her_steps":
+                        put(self.picture(self.her_steps), x, y)
+                    elif floor == "alley":
+                        self.passage(put, x, y, wide * TILE, high * TILE)
+                        self.mouths(put, x, y, lot)
         return made
+
+    def paving(self, floor, at, size):
+        """A tile's own piece of its floor."""
+        return paved(self.picture(self.alley if floor == "alley" else floor), *at, *size)
+
+    def passage(self, put, x, y, wide, high):
+        """What lies on the paving of an alley `wide` by `high`: the dirt at the houses' feet, the gutter down its middle with a
+        drain near its lower or eastern end, and a row of broad stones across each end that meets a sidewalk."""
+        if self.alley == "alley_before":
+            return
+        up, (over, long) = wide < high, (wide, high) if wide < high else (high, wide)
+        along = "up" if up else "across"
+        for k in range(long // TILE):
+            far, two, four = k * TILE, "ab"[k % 2], "abcd"[k % 4]
+            for side, at in zip("we" if up else "ns", (0, over - SIDE), strict=True):
+                put(self.picture(f"gutter_{side}_{four}"), *((x + at, y + far) if up else (x + far, y + at)))
+            middle = (over - RUN) // 2
+            put(self.picture(f"alley_gutter_{along}_{two}"), *((x + middle, y + far) if up else (x + far, y + middle)))
+        side, far = (over - TILE) // 2, long - 3 * TILE
+        put(self.picture("alley_drain"), *((x + side, y + far) if up else (x + far, y + side)))
+
+    def mouths(self, put, x, y, lot):
+        """The stones across an alley's ends, where they are at the edge of its block."""
+        _floor, column, row, wide, high = lot
+        if self.alley == "alley_before":
+            return
+        for meets, side, dx, dy in (
+            (row == 0, "n", 0, 0),
+            (row + high == BLOCK, "s", 0, high * TILE - THRESHOLD),
+            (column == 0, "w", 0, 0),
+            (column + wide == BLOCK, "e", wide * TILE - THRESHOLD, 0),
+        ):
+            if meets:
+                put(self.picture(f"alley_mouth_{side}"), x + dx, y + dy)
 
     def corner(self, a, b):
         """Where the block south-east of a junction begins."""
@@ -347,7 +387,7 @@ class Today(Ground):
         "quiet_square": "quiet_square",
         "courtyard": "courtyard",
         "precinct": "precinct",
-        "doorstep": "stoop",
+        "her_steps": "stoop",
     }
 
     BARE_CORNERS, CURBS_ON_TOP = True, False

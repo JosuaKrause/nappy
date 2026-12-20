@@ -31,6 +31,8 @@ FLOORS = {
     "asphalt": (ground.asphalt, WIDE),
     "sidewalk": (ground.sidewalk, WALKS),
     "alley": (ground.alley, HALF),
+    "alley_arcs": (ground.alley_in_arcs, HALF),
+    "alley_aslant": (ground.alley_aslant, HALF),
     "square": (ground.flags(21, 64, (0, 32), COOL, "4d4f53", bond=32), HALF),
     "quiet_square": (ground.hexagons, HALF),
     "courtyard": (ground.flags(22, 32, (0, 16), WARM, "8a7660", bond=16), HALF),
