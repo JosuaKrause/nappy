@@ -32,7 +32,7 @@ A trial outside the pull request, with the crowd's lines converted and the playe
 
 ## Measured against main
 
-42 dawns and 3 walks of the crowd equal; a crowd step 3443 and 3444 us against 3448 and 3444; a dawn 1701 ms against 1704.
+42 dawns and 3 walks of the crowd equal; a crowd step 3443 and 3444 us against 3444 and 3448; a dawn 1701 ms against 1704.
 
 ## Set aside
 
