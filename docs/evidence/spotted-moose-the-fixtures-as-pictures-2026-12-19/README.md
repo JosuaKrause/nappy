@@ -1,6 +1,6 @@
 # The street's fixtures as game art: 63 pictures and 39 shadows installed, none drawn yet
 
-Steps P1 and P2 of the plan `docs/todo/2026-12-19-spotted-moose/plan.md`: the lamps, traffic lights, lights for people on foot, hydrant,
+The pictures the plan `docs/todo/2026-12-19-spotted-moose/plan.md` draws with: the lamps, traffic lights, lights for people on foot, hydrant,
 mailboxes, newspaper boxes, bicycle stands and the litter bin, which `sandy-penguin-the-streets-furniture-2026-12-19`,
 `sandy-penguin-mailbox-and-hydrants-2026-12-19` and `spotted-stork-the-bin-filling-2026-12-20` rendered, are now the family
 `art/illustrated/street-fixtures/` and on the `street_kit` atlas page, each shape casting a long shadow of its own in `art/illustrated/long-shadows/`, on the shadows' page. The player's yes to them is inbox #2445 in plush-yak, inbox #2451 in bouncy-finch

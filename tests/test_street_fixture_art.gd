@@ -7,8 +7,7 @@ extends RefCounted
 ## This reads the folder, the membership file and the region table, and builds no game object.
 ## `tests/test_atlas_library.gd` holds that every line of the membership file has a region, and the
 ## bake itself stops on a line whose file is gone; what neither sees is a file the family has no line
-## for, which is baked nowhere and which the game then cannot draw, and a name the family lacks. The names are written out here as text, from
-## the plan's patterns (`docs/todo/2026-12-19-spotted-moose/plan.md`, steps P1 and P2), since
+## for, which is baked nowhere and which the game then cannot draw, and a name the family lacks. The names are written out here as text, since
 ## they are what the code that draws a fixture asks for by name and a test that read them from
 ## the folder would pass for a picture that was never installed.
 
@@ -74,7 +73,7 @@ func _test_every_name_the_steps_draw_by_is_baked(t: TestRunner) -> void:
 	t.check(misfiled.is_empty(), "every name is on the %s page (%s)"
 			% [GROUP, ", ".join(misfiled.slice(0, 5))])
 
-## Step P1's 31 names and step P2's 32.
+## The 63 names the code asks for a fixture by.
 func _names_the_steps_draw_by() -> Array[String]:
 	var names: Array[String] = []
 	for way: String in WAYS:

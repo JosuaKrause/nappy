@@ -20,7 +20,7 @@ nothing but their glass, and the bin's three fillings share the can.
 
 It writes `<name>.png` for each of the 39 shadows and `shadows_fixtures.json`, the canvas and the ground point of each
 kind, into `--out`; with `--into PATH`, a `shadows.json`, it puts those entries into it and keeps every entry already there,
-so it is run after the scripts that write the walkers', the cars' and the others' and a rerun of it costs them nothing. It stops when one of three checks fails:
+so it is run after the scripts that write the walkers', the cars' and the others' and a rerun of it costs them nothing. It stops when one of three checks fails, before `PATH` is written:
 
 - the fixtures' own pressing (`shadow()` of `bench.py`, which the outlines of `parts.json` come from) and `pressed()` give
   the same points, so the shadows are the outlines' from the same sun;
@@ -234,13 +234,13 @@ def main():
         long.falls_south_west(press, named)
         report[kind] = long.render_all(press, named, out)
     (out / "shadows_fixtures.json").write_text(json.dumps(report, indent=1) + "\n")
-    if options.into:
-        kept = json.loads(options.into.read_text())
-        kept |= {kind: entry for kind, entry in report.items() if isinstance(entry, dict)}
-        options.into.write_text(json.dumps(kept, indent=1) + "\n")
+    entries = {kind: report[kind] for kind in shapes}
     report["states_differ_by"] = compare_states(long, press, stand, out)
     if not options.no_walkers:
         report["walkers_equal"] = compare_walkers(long, press, out)
+    if options.into:
+        kept = json.loads(options.into.read_text()) | entries
+        options.into.write_text(json.dumps(kept, indent=1) + "\n")
     print(json.dumps(report))
 
 

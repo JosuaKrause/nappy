@@ -29,7 +29,7 @@ priority: now
 
 **No release is cut between the corner lamps (step 2) and the lit lamps (step 4)**, or lamps stand dark at dusk. Every step up to 15 is built before the flip (step G of the entry curly-marmot), on today's streets; all of it survives the flip, since every place is px from the road's edge and px from the side's end. Steps 1, 7b and 8 sit beside steps of curly-marmot that write the same files (their items say which).
 
-**Items,** in the plan's order, each one step (the step's number and letter are the plan's). The plan's P1 and P2, the pictures, are in: `art/illustrated/street-fixtures/`, with each one's foot and ground point in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/` (`tools/decisions.sh spotted-moose-azure-rabbit`):
+**Items,** in the plan's order, each one step (the step's number and letter are the plan's). Their pictures are the files of `art/illustrated/street-fixtures/`, with each one's foot and ground point in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/` (`tools/decisions.sh spotted-moose-azure-rabbit`):
 1. [the-owner-holds-what-stands-today.md](the-owner-holds-what-stands-today.md) (1).
 2. [a-lamp-stands-at-a-corner-of-every-ordinary-crossing.md](a-lamp-stands-at-a-corner-of-every-ordinary-crossing.md) (2).
 3. [the-main-roads-traffic-lights-at-real-size.md](the-main-roads-traffic-lights-at-real-size.md) (3).
