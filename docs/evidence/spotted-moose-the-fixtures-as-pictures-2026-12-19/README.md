@@ -124,7 +124,7 @@ All from `renders/parts.json` of the folder each was rendered in, unchanged.
 ## Make it again
 
 Made at feb12ec0aeaf78cae3afad3325350fa58d0253ae of the branch `feature-spotted-moose-the-fixtures-are-game-art` (the commit that adds the PNGs, so the pictures
-and numbers here are of it), and its pull request's head `refs/pull/<N>/head`. From the root of the repository:
+and numbers here are of it), and its pull request's head `refs/pull/2462/head`. From the root of the repository:
 
 ```bash
 here=docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19
