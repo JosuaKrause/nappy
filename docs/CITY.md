@@ -2190,11 +2190,11 @@ as a court with two. A chain turns off a street into an archway at a tile that n
 midpoint, where a seal stands, and a court is one of the calm places the escape passes, so a seal over
 its mouth would shut a place she is meant to rest in; a court with two archways is walked in by one
 street and out by the other, and a lost bridge would follow. The tiles of the archways that a chain
-carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), which the seals keep clear of as
-they do the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
-never repaired after. A street that holds such a mouth is sealed with the same picture where the
-mouth is clear of its bodies, a tile or three along from the midpoint, and every street off the walk is
-sealed as before.
+carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), and on a street that holds one the
+seals keep clear of every cell of the chain there, the sidewalk in front of the mouth included, as they
+do at the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
+never repaired after. Such a street is sealed with the same picture at the nearest place whose bodies
+are clear of the chain's way, and every other street off the walk by its midpoint as ever.
 
 ### Regions and the wall
 

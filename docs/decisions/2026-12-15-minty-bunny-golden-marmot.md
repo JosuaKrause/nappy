@@ -5,11 +5,11 @@ The bug the review of the first step found (`tools/decisions.sh minty-bunny`), f
 
 ## What was wrong
 
-On the last night the seals keep clear of the tiles of a court's archways only where the court has more than one (`FinalePlanner._archways_walked_through()` skipped a court with one). A court with one archway is a calm stop of the chain all the same, and a seal could stand over its mouth.
+On the last night the seals kept clear of a chain's way into a court only where the court has more than one (`FinalePlanner._archways_walked_through()` skipped a court with one). A court with one archway is a calm stop of the chain all the same, and a seal could stand over its mouth.
 
 ## What was built
 
-The condition is gone: every archway tile a chain carries is an end tile of the walk, which `SealPlanner._covers_the_walk()` keeps the seals' bodies off, decided before a seal is placed. That was the whole fault. A street that holds such a mouth is sealed with the same picture, a tile to three along from where it stood, and no street is left unsealed or sealed more weakly: of the 13 plans that moved, every street sealed before is sealed after, with the same pictures.
+The condition is gone: every archway tile a chain carries is an end tile of the walk, and on a street that holds one `SealPlanner._covers_the_walk()` keeps the seals' bodies off every cell the chain carries, decided before a seal is placed. The ground that has to stay clear is the sidewalk in front of the mouth: in the nine shut cities the old seal reached no tile of the archway itself (craters 57.7 px from the nearest, with a reach of 46). The planner's weakest clearance, the end tiles alone, where no place on the street clears the whole way, would therefore take the old place again; no city planned for this or its review comes to it. That was the whole fault. A street that holds such a mouth is sealed with the same picture, a tile to three along from where it stood, and no street is left unsealed or sealed more weakly: of the 13 plans that moved, every street sealed before is sealed after, with the same pictures.
 
 ## Measured
 
@@ -23,7 +23,7 @@ The 140 cities of the item (run seeds 1 to 140 on the game's lattice), planned a
 | exits reached, of 280 | 280 | 280 |
 | streets off the walk with no seal | 0 | 0 |
 
-127 cities have the same seals and the same whole plan, line for line, the 22 that go through no court among them. 13 differ, each by a seal of one street standing one to three tiles from where it stood, the same picture on the same street: the 12 with a covered mouth, and seed 65, where a seal's disc, which is what the planner asks, touched a mouth that the seal's body does not. The whole plan's fingerprint, the events on the walk included, changes in exactly the 13.
+127 cities have the same seals and the same whole plan, line for line, the 22 that go through no court among them. 13 differ, each by a seal of one street standing one to three tiles from where it stood, the same picture on the same street: the 12 with a covered mouth, and seed 65, where the collapsed frontage stood clear of the mouth (147.5 px from it, with a reach of 110) and on the chain's way across the street to it. The whole plan's fingerprint, the events on the walk included, changes in exactly the 13.
 
 ## Where the case is
 

@@ -74,7 +74,7 @@ class Plan extends RouteSource:
 	## `open_streets`' keys, for the kerb tint's question about a tile.
 	var _open_keys := {}
 	## The tiles of a court's archways that carry a chain, for each court a chain goes through
-	## (`_archways_walked_through()`), which a seal keeps clear of (`end_tiles()`).
+	## (`_archways_walked_through()`), which mark the streets where a seal keeps clear of the walk (`end_tiles()`).
 	var _archway_tiles := {}
 	## The escape city's street lattice (`CityMap.street_network()`), which names the street a tile is on.
 	var _network: StreetNetwork
@@ -121,9 +121,12 @@ class Plan extends RouteSource:
 	## **The mouths of a court the walk goes through**: a chain turns off a street into an archway at a
 	## tile that need not be the street's midpoint, where a seal stands and `walks_the_street()` looks,
 	## and a court with two archways is walked in by one street and out by the other. The archways' own
-	## tiles are what a seal's bodies, with hers beside them, are kept off (`SealPlanner`), the way the
-	## end of a route to a park is on a day, so that a calm stop of the walk is a place she can get
-	## into; a street with none has its seal where it always was.
+	## tiles mark the street: on a street that holds one a seal's bodies, with hers beside them, are kept
+	## off every cell the walk carries there, the sidewalk in front of the mouth included
+	## (`SealPlanner._covers_the_walk()`), the way they are at the end of a route to a park on a day, so
+	## that a calm stop of the walk is a place she can get into; a street with none is sealed
+	## where its midpoint asks. Clear of the archway's tiles alone is not enough: a seal on the sidewalk in front of a
+	## mouth reaches none of them and shuts the court.
 	##
 	## Overrides RouteSource.end_tiles.
 	func end_tiles() -> Dictionary:
