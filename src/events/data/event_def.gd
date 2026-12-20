@@ -342,13 +342,14 @@ func body() -> BodySpec:
 	return _body
 
 ## **The row as it stands on the street at `at`**: a body that takes its length from its street
-## (`BodySpec.spanning()`: the roadblock, the closing roadblock, a door's boom) is as long as the street
-## at `at` is wide, and the row is its copy with that body. Itself for a row whose body takes its length
-## from no street, for `at` on no one street (a junction box, a block, ground with no place yet), and
-## for a street the row is already as long for. **The row as the catalogue holds it is the one for the
-## widest street**, so what is asked of the row before it stands anywhere (a placement's room, a rule's
-## clearance) is the conservative reading, and a plan holds the copy for the street it stands on
-## (`EventPlan`). A copy per direction is made once and kept.
+## (`BodySpec.spanning()`: the roadblock, the closing roadblock, a door's boom, the road's barrier
+## of a region's wall) is as long as the street at `at` is wide, and the row is its copy with that
+## body. Itself for a row whose body takes its length from no street, for `at` on no one street (a
+## junction box, a block, ground with no place yet), and for a street the row is already as long
+## for. **The row as the catalogue holds it is the one for the widest street**, so what is asked of
+## the row before it stands anywhere (a placement's room, a rule's clearance) is the conservative
+## reading, and a plan holds the copy for the street it stands on (`EventPlan`). A copy per
+## direction is made once and kept.
 func on_the_street_at(at: Vector2) -> EventDef:
 	if not _body.spans_a_street() or not at.is_finite():
 		return self

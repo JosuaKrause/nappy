@@ -1077,9 +1077,15 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## sidewalk, road, sidewalk — the order `StreetSpread.ROAD` names, which `RegionPlanner._add_door_bodies`
 ## reads its own road body by — and a crossing's two sidewalk bodies keep the row's own default two guards
 ## each (`LookSpec.guard_sides()`) while the road body between them draws none, so a crossing posts
-## four rather than six. The choice is carried on the placement: `_no_wall_guards` builds a
+## four rather than six. The choice is carried on the placement: `_the_walls_road_body()` builds a
 ## redraft of the shared def with its look's guard sides emptied —
 ## `_draw_roadblock()` never has to guess a body's position back out of where it happens to stand.
+##
+## **The road's body spans its road**, as a door's boom does (`BodySpec.Span.ROAD`), and stays one
+## tile in reach along the street, so it lies over no alley's mouth however wide the road is. What
+## is left open across the street is the seam between a sidewalk's body and the edges of its own
+## sidewalk: half of what the sidewalk is wider than the body, nothing on a sidewalk of 64px and 8px
+## on one of 80.
 static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_id: String, at_a: bool) -> Array[EventPlan]:
 	var candidate := rows.by_id(def_id)
@@ -1090,19 +1096,21 @@ static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNet
 	var def := sealed.build()
 	var positions := StreetSpread.by_bands(map.tile_rect_to_world(segment.mouth_rect(at_a)),
 			segment.horizontal, segment.section())
-	var road_def := _no_wall_guards(def)
+	var road_def := _the_walls_road_body(def)
 	var planned: Array[EventPlan] = []
 	for i in positions.size():
 		planned.append(EventPlan.new(road_def if i == StreetSpread.ROAD else def, positions[i]))
 	return planned
 
-## `def` with its posted guards removed on both sides — the region wall's own road body, standing
-## between two sidewalk bodies that keep `def`'s own guard sides unchanged. A redraft
+## The region wall's own road body: `def` with its posted guards removed on both sides and its body
+## as long as the road it stands on is wide, its depth kept (`BodySpec.Span.ROAD`, which the plan
+## fits to its street), standing between two sidewalk bodies that keep `def` unchanged. A redraft
 ## rather than a change of `def` itself: the two sidewalk positions above still hand out the same
 ## shared def, and giving it no guards would take theirs too.
-static func _no_wall_guards(def: EventDef) -> EventDef:
+static func _the_walls_road_body(def: EventDef) -> EventDef:
 	var draft := def.redraft()
 	draft.look(def.look().guarded_on([] as Array[int]))
+	draft.body(def.body().spanning(BodySpec.Span.ROAD))
 	return draft.build()
 
 ## A soft seal: one body per pavement, at the lane nearest the kerb — which is where a kerbed row
