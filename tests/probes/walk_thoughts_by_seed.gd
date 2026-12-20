@@ -1041,7 +1041,7 @@ class Walk:
 		if hint == &"walk_wide" and about == &"cross":
 			if direction != Vector2i.ZERO:
 				_arrow_up[thing] = direction
-				var against := heading.dot(Vector2(direction)) < -FarSidewalk.ACROSS_SLACK
+				var against := -heading.dot(Vector2(direction)) >= absf(heading.dot(Vector2(direction.y, direction.x))) - FarSidewalk.ACROSS_SLACK
 				print("ARROW %s: at %.1f %s, way %s, manner %s, her heading %s%s%s" % [_tag(), _clock, row, direction, manner,
 						heading.snapped(Vector2(0.01, 0.01)), " AGAINST" if against else "",
 						" BARE_ROAD" if _is_bare_road_across(direction) else ""])
