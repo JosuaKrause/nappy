@@ -1316,6 +1316,13 @@ func _add_a_physical_body(bodies: Array, plan: EventPlan) -> void:
 ## one rule, and a day's plan is where the two have to agree. `fallen_tree` is the single exception
 ## and is excluded by name: it is the body that stands in a pit and empties it.
 ##
+## **And nothing the day stands touches the foot of a crossing's lamp** (`_touching_a_lamp()`): every one of
+## those bodies, the region wall's, the doors' and the masts, by the pieces it stands on the ground in rather
+## than by its tile. **Two rows are excluded by name** (`REACHES_A_LAMP`): a protest and a firefight stand on
+## a crossing's walk and are drawn wider than the road there, so their ranks reach onto both corners and a
+## lamp's foot may lie under them. Refusing the lamp's one tile cannot keep them off; a rule over px would
+## (spotted-moose, the rule that keeps the day's ground off a fixture, `docs/TODO.md`).
+##
 ## **The seals' own bodies, the closure marker and the checkpoint rows are placed by their
 ## planners, not by the catalogue roll, so they are unaffected** — asserted by comparison rather
 ## than against a remembered count: the seals are planned twice on the same seeded stream, once
@@ -1337,12 +1344,14 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 	const SEEDS := 2
 	const BASE_SEED := 314159
 	const DAYS := [1, 4, 7, 10, 14]
+	const REACHES_A_LAMP := ["protest", "firefight"]
 	var total_closures := 0
 	var total_boundary := 0
 	var total_checkpoints := 0
 	var total_seals := 0
 	var checked := 0
 	var checked_trees := 0
+	var checked_lamps := 0
 	for i in SEEDS:
 		var map := CityGenerator.generate(BASE_SEED + i * 137, Lattices.game())
 		var sites := _sites_of(map)
@@ -1404,6 +1413,17 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 						% [map.city_seed(), day, seal.row_id(), seal_tile])
 				checked_trees += 1
 
+			var lamps := map.fixtures().of_kind(Fixture.Kind.STREET_LAMP)
+			var bodies: Array[EventPlan] = []
+			bodies.append_array(seals)
+			bodies.append_array(region_plan.wall_plans())
+			bodies.append_array(region_plan.door_plans())
+			for body in bodies:
+				t.check(not _touching_a_lamp(map, lamps, body),
+						"seed %d day %d: the body '%s' at %s touches a lamp's foot"
+						% [map.city_seed(), day, body.row_id(), map.world_to_tile(body.placed_at())])
+				checked_lamps += 1
+
 			var consumed: Array[String] = []
 			for plan in GameDawn.of(DaySpec.for_day(day), _rng(day), map) \
 					.masts(sites).spent(consumed).on(tree).plan().placements():
@@ -1424,6 +1444,11 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 						"seed %d day %d: '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
 				checked_trees += 1
+				if not REACHES_A_LAMP.has(plan.row_id()):
+					t.check(not _touching_a_lamp(map, lamps, plan),
+							"seed %d day %d: '%s' at %s touches a lamp's foot"
+							% [map.city_seed(), day, plan.row_id(), tile])
+					checked_lamps += 1
 
 			total_closures += closures.size()
 			total_boundary += region_plan.wall_segments().size() \
@@ -1441,6 +1466,27 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 	t.check(checked_trees > 0,
 			"and every one of those bodies was asked whether it stands in a tree (%d)"
 			% checked_trees)
+	t.check(checked_lamps > 0, "and whether it touches a lamp's foot (%d)" % checked_lamps)
+
+## Whether a piece of the ground `plan` stands on touches the foot of one of `lamps`: the foot is the
+## 12 by 8 px its picture stands on, and a piece lies the way it is drawn lying on its street
+## (`BodyStance.of_plan()`), whether or not it stops her. False for a row with nothing on the ground.
+func _touching_a_lamp(map: CityMap, lamps: Array[Fixture], plan: EventPlan) -> bool:
+	if plan.ground_shape() == null:
+		return false
+	var stance := BodyStance.of_plan(map, plan)
+	for piece in stance.round_the_origin():
+		var at := stance.center() + piece.center()
+		var shape := piece.ground_shape()
+		for lamp in lamps:
+			if lamp.place().distance_to(at) > shape.reach() + 8.0:
+				continue
+			for x in range(-6, 7):
+				for y in range(-4, 5):
+					var local := (lamp.place() + Vector2(x, y) - at).rotated(-piece.axis().angle())
+					if shape.distance_to_spine(local) <= shape.rounding_radius():
+						return true
+	return false
 
 ## **No solid body, alone or together, closes a walked sidewalk.** *(PLAYTEST-94, 2026-09-19: "I
 ## still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard

@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 		_test_a_tile_is_in_a_box_a_street_or_a_block(t, lattice)
 		_test_a_street_lies_between_its_two_boxes(t, lattice)
 		_test_the_sidewalks_line_the_road(t, lattice)
+		_test_a_box_has_four_corners_of_sidewalk(t, lattice)
 		_test_a_road_lane_has_its_curb_and_its_middle(t, lattice)
 	_test_a_lane_is_its_line_its_band_and_its_curb(t)
 	_test_where_a_walker_and_a_car_go_down_a_lane(t)
@@ -203,6 +204,32 @@ func _test_the_sidewalks_line_the_road(t: TestRunner, lattice: StreetLattice) ->
 	t.check(lattice.sidewalk_side_at(lattice.box_origin(Vector2i.ONE)) == Vector2i.ZERO
 			and lattice.sidewalk_side_at(lattice.block_rect(Vector2i.ONE).position) == Vector2i.ZERO,
 			"a box's corner and a block's tile are on no one street's sidewalk")
+
+## The four corner squares of a box are its tiles on no road of either street, each its own, and the point
+## a corner is nearest the middle by lies on that square's edge, at the edges of both roads.
+func _test_a_box_has_four_corners_of_sidewalk(t: TestRunner, lattice: StreetLattice) -> void:
+	var junction := Vector2i(2, 1)
+	var box := lattice.box_rect(junction)
+	var squares := {}
+	for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		var square := lattice.corner_rect(junction, corner)
+		t.check(box.encloses(square), "the corner %s of a box lies in it: %s in %s" % [corner, square, box])
+		for y in range(square.position.y, square.end.y):
+			for x in range(square.position.x, square.end.x):
+				squares[Vector2i(x, y)] = corner
+		var px := lattice.grid().rect_of(square)
+		var at := lattice.curb_corner(junction, corner)
+		t.check(at.is_equal_approx(Vector2(px.position.x if corner.x == 1 else px.end.x,
+				px.position.y if corner.y == 1 else px.end.y)),
+				"its roads' edges meet at the square's inner corner: %s of %s" % [at, px])
+	var wrong := 0
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			var offsets := lattice.offsets_at(Vector2i(x, y))
+			var on_a_road := lattice.up().is_road(offsets.x) or lattice.across().is_road(offsets.y)
+			if squares.has(Vector2i(x, y)) == on_a_road:
+				wrong += 1
+	t.check(wrong == 0, "and the four are the tiles of the box on neither road (%d are not)" % wrong)
 
 ## A point in each lane goes to the curb on its own side, and either to the street's middle, kept where it
 ## is along the street.

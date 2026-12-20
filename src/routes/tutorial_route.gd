@@ -694,6 +694,36 @@ func line_ground() -> Dictionary:
 		found[tile] = true
 	return found
 
+## **The corners of the junction boxes the line turns round at**, as a set of tiles: in each box the route
+## passes, the square of sidewalk where the sidewalk she comes by ends and the one where the sidewalk she
+## leaves by begins, the first box's from her own front door's sidewalk and the last box's to the end cell.
+## The rest of a box `line_ground()` holds whole is ground the line has no business on. Where a lamp of the
+## crossing is never stood (`StreetFixturePlan`), so on her first two days she walks round none.
+func corners_of_the_line() -> Dictionary:
+	var found := {}
+	for i in _junctions.size():
+		var junction := _junctions[i]
+		var corners: Array[Vector2i] = []
+		if i == 0:
+			corners.append(_corner(_home, _side_of_the_door(), junction))
+		elif i <= _streets.size():
+			corners.append(_corner(_streets[i - 1], _line()[i - 1], junction))
+		if i < _streets.size():
+			corners.append(_corner(_streets[i], _line()[i], junction))
+		elif _end_corner().x >= 0:
+			corners.append(_end_corner())
+		for corner in corners:
+			for tile in _map.rect_tiles(_map.lattice().corner_rect(junction, corner)):
+				found[tile] = true
+	return found
+
+## The side of the doorstep's street her front door is on, as an index into
+## `StreetLattice.sidewalk_bands()`.
+func _side_of_the_door() -> int:
+	var door := Vector2(_map.home_tile_rect().get_center())
+	var street := Vector2(_home.tile_rect().get_center())
+	return 0 if (door.y < street.y if _home.horizontal else door.x < street.x) else 1
+
 ## **Which place of the route `tile` is in**, for the milestones the page counts of a day walked again
 ## (`Place`): the route's own park's ground, then the remembered park's ground, the box at the far end
 ## of that park's street, where the remembered way overshoots, and the box of the junction where the

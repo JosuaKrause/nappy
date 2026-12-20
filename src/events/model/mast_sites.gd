@@ -193,8 +193,10 @@ static func _main_road_sites(map: CityMap) -> Array[Vector2]:
 			found.append(snapped)
 	return found
 
-## Refuses the home street, a field reaching the doorstep or a calm interior, and a field reaching
-## where a region door could ever stand. Every margin is generous on purpose — a site excluded here
+## Refuses the home street, a field reaching the doorstep or a calm interior, a field reaching
+## where a region door could ever stand, and a tile one of the city's fixtures refuses
+## (`CityFixtures.refused_tiles()`: a tree's pit, a crossing's lamp), so no mast's foot is drawn in
+## one's. Every margin is generous on purpose — a site excluded here
 ## is simply not offered to the farthest-point sampling above, so refusing a little too much costs
 ## variety and refusing too little costs a guarantee.
 ##
@@ -203,7 +205,8 @@ static func _main_road_sites(map: CityMap) -> Array[Vector2]:
 ## empty, it is computed for this one call.
 static func is_eligible(rows: EventCatalogue, at: Vector2, map: CityMap,
 		door_points := PackedVector2Array()) -> bool:
-	if _too_close_to_home(at, map) or _reaches_a_calm_interior(rows, at, map):
+	if _too_close_to_home(at, map) or _reaches_a_calm_interior(rows, at, map) \
+			or map.fixtures().refused_tiles().has(map.world_to_tile(at)):
 		return false
 	var points := door_points if not door_points.is_empty() else possible_door_points(map)
 	return not _reaches_a_possible_door(rows, at, points)
