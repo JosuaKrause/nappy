@@ -5,7 +5,7 @@ extends "res://tests/events_shared_city.gd"
 ## offered ground it can be pinned on, a square's own poster crew never leaves the square, a pacing
 ## row on the route's sidewalk can still be left room to pass, a route's own junctions and sidewalk
 ## stay clear of what it schedules, and a flock is scenery rather than a placed obstruction. Also what
-## the catalogue's placements keep true on a planned day: a parked van at the kerb, a lorry with a
+## the catalogue's placements keep true on a planned day: a parked van beside the road, a lorry with a
 ## wall to back into, nothing on the doorstep street, nothing on ground a route holds, no body
 ## closing a walked sidewalk, and no spread on a corner.
 ##

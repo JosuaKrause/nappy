@@ -937,7 +937,7 @@ func _post_tiles() -> Dictionary:
 ## ordinary walking on top of the step itself. **A door's reach costs most**, since walking into it
 ## is a crossing she did not mean to make: a hold, a far side to plan from and a way back. **A
 ## body's clearance next**, since a step there presses her against the body, and it has to cost more
-## than going round the body on the carriageway — past a kerbed van, the far lane and the steps out
+## than going round the body on the carriageway — past a parked van, the far lane and the steps out
 ## to it and back are about five tiles of road. **The carriageway least**, and enough that a street
 ## is crossed at a zebra up to `_ROAD_STEP_COST` tiles along rather than straight over its two lanes.
 ## `_AVOID_STEP_COST`, the ground round what already caught her, sits between the road and the

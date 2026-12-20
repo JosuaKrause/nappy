@@ -629,7 +629,7 @@ func _test_a_walker_passes_a_crash_on_its_pavement(t: TestRunner, crowd: Crowd, 
 # "cars shouldn't avoid it. I noticed cars turning around even though the obstacle is on the
 # sidewalk. only things like a fallen tree (which blocks the whole street) should prevent cars from
 # entering" (playtest 78, 2026-09-19). A body stands on the tiles whose **middle** it covers, so
-# these two are the two ends of that one rule: a van at the kerb, which overhangs the carriageway
+# these two are the two ends of that one rule: a body at the kerb, which overhangs the carriageway
 # and takes none of it, and a tree across the street, which takes all of it.
 
 ## Stands a real row's own body on the street through the same `EventSpawner.footprint_of()`

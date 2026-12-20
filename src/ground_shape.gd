@@ -122,8 +122,8 @@ func reach() -> float:
 ## middle, so a tile whose centre the body leaves clear still has a line down it to walk,
 ## and a tile whose centre it covers has none — which is exactly the question a walker asks of
 ## this record. A car's lane may be wider than a tile and is asked by its own line, the same rule read
-## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a van parked at the kerb, whose
-## 22px body reaches six pixels past a lane centre 16px from the kerb, as a whole 32px lane of
+## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a 22px body
+## whose middle is 16px from the kerb, and which reaches six pixels over it, as a whole 32px lane of
 ## carriageway taken, and turns every car on the street for something standing on the pavement.
 ##
 ## **The tile the body's own centre stands on is always in**, whatever its rounding reaches: a

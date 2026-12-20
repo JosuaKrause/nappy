@@ -47,7 +47,7 @@ enum Lie {
 	## ask the spread's corner question.
 	ALONG,
 	## Across its street (`across_its_street()`): a stationary vehicle left broadside across the
-	## carriageway, the burnt-out car, where the moving van stands along the kerb, and a door's boom,
+	## carriageway, the burnt-out car, where the moving van stands along its sidewalk, and a door's boom,
 	## whose lowered arm is a capsule across the carriageway (`checkpoint_gate`). Decides which
 	## view it shows on a street (`BodyStance.stands_side_on()`) and so which way its body lies.
 	## **Only on a street**: on a junction or ground with no street the lay follows the body's

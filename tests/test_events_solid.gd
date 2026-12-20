@@ -4,7 +4,7 @@ extends RefCounted
 ## rule rather than a list of rows, and these are the two ways it can quietly stop being one:
 ## anything that stands still has to be solid, and a lethal thing still has to be reachable. Asked of
 ## the rows alone: no city, no live event and no day planned is built. The placements the catalogue
-## produces (a parked van at the kerb, nothing on ground a route holds) are
+## produces (a parked van beside the road, nothing on ground a route holds) are
 ## `tests/test_events_placement.gd`'s.
 
 const STEP := 1.0 / 60.0
