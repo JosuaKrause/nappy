@@ -26,7 +26,7 @@ Step W2 of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`), pull request 
 - **No slower:** the crowd's step at its least over 24 alternating runs a side is 3325 µs against main's 3369, and 3345 against 3358 in the second city.
 - **On the player's streets** 234 walkers and cars go about for a minute: nobody in a wall, no walker on a road outside a crosswalk, no part of a car off the road, and whoever stands is a car at a junction's line or behind another car.
 
-**Tried and not kept:** the same held tile asked through `Rect2.has_point()`, which was no faster than main (+0.2% and 0.0%).
+**Tried and not kept:** the held tile asked by four comparisons written out in place of `Rect2.has_point()`, which was no faster (+0.2% and 0.0%).
 
 ## Left, seen with the game's widths switched
 
