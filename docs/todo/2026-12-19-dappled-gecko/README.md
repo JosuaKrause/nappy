@@ -6,7 +6,7 @@ priority: next
 
 **Read as:** a park bench seen from its side, its length running up and down the screen, that stands along a path running north and south. (The assistant's reading, not the player's words.)
 
-**Context.** The game has one bench picture, seen from the front (`crowd/park_bench`, drawn under the person who sits on it, `src/city/park_people.gd`). The parks of the bigger city have a path in from each side (the first pictures, #2366), so half of their paths run north and south and a bench from the front stands wrong beside them. A bench holds a seated person, so the seated people need a side view too.
+**Context.** The game has one bench picture, seen from the front (`art/illustrated/park-people/park_bench.png`, drawn under the person who sits on it, `src/city/park_person_look.gd`). The parks of the bigger city have a path in from each side (the first pictures, #2366), so half of their paths run north and south and a bench from the front stands wrong beside them. A bench holds a seated person, so the seated people need a side view too.
 
 **Items.**
 1. [a-bench-and-its-sitter-seen-from-the-side.md](a-bench-and-its-sitter-seen-from-the-side.md).

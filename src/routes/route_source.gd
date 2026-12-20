@@ -40,7 +40,8 @@ func carries_a_route(_tile: Vector2i) -> bool:
 
 ## The tiles of the cells where a route to a park ends, each a key (`{Vector2i: true}`): ground the
 ## walk stands on beside a street it does not walk, the park's own. What a seal keeps clear of
-## (`SealPlanner`). Empty for a walk that is a chain of streets.
+## (`SealPlanner`). Empty for a walk that is a chain of streets, but for the archways of a court with
+## two that the escape's chains go through (`FinalePlanner.Plan.end_tiles()`).
 func end_tiles() -> Dictionary:
 	return {}
 

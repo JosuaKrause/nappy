@@ -73,6 +73,9 @@ class Plan extends RouteSource:
 	var _ends: Array[Vector2] = []
 	## `open_streets`' keys, for the kerb tint's question about a tile.
 	var _open_keys := {}
+	## The tiles of a court's archways that carry a chain, for each court with more than one archway
+	## (`_archways_walked_through()`), which a seal keeps clear of (`end_tiles()`).
+	var _archway_tiles := {}
 	## The escape city's street lattice (`CityMap.street_network()`), which names the street a tile is on.
 	var _network: StreetNetwork
 	## The escape city's route cells (`CityMap.route_cells()`), which `open_cells` are named in.
@@ -114,6 +117,16 @@ class Plan extends RouteSource:
 	func marks_the_kerb_at(tile: Vector2i) -> bool:
 		var segment := _network.segment_containing(tile)
 		return segment != null and _open_keys.has(segment.key())
+
+	## **The mouths of a court the walk goes through**: a court with two archways is walked in by one
+	## street and out by the other, so a chain turns off a street into an archway at a tile that need not
+	## be the street's midpoint, where a seal stands and `walks_the_street()` looks. The archways' own
+	## tiles are what a seal's bodies, with hers beside them, are kept off (`SealPlanner`), the way the
+	## end of a route to a park is on a day; a street with none has its seal where it always was.
+	##
+	## Overrides RouteSource.end_tiles.
+	func end_tiles() -> Dictionary:
+		return _archway_tiles
 
 	## Overrides RouteSource.street_it_starts_in.
 	func street_it_starts_in() -> StreetNetwork.Segment:
@@ -183,11 +196,30 @@ static func route(map: CityMap) -> Plan:
 	result.open_streets = _streets_covering(map, result.open_cells)
 	for segment in result.open_streets:
 		result._open_keys[segment.key()] = true
+	result._archway_tiles = _archways_walked_through(map, result.open_cells)
 	result._start = map.tile_to_world(start)
 	result._starts_in = map.street_network().segment_containing(start)
 	result._ends = [map.tile_to_world(exit_tile(map, CityExit.Kind.TUNNEL)),
 			map.tile_to_world(exit_tile(map, CityExit.Kind.BRIDGE))]
 	return result
+
+## The tiles of the archways of every court with more than one that a chain's cells carry (tile ->
+## `true`). A court with one archway is left out: the chain goes in and out by the same mouth, so the
+## street outside still leads on and no exit is lost, but a seal may stand over that mouth and shut the
+## court, one of the calm places the escape passes. `open_cells` are the chains', as cells of
+## `CityMap.route_cells()`.
+static func _archways_walked_through(map: CityMap, open_cells: Dictionary) -> Dictionary:
+	var tiles := {}
+	var cells := map.route_cells()
+	for block: Vector2i in map.blocks_with_layouts():
+		var archways := map.layout_of(block).passage_rects()
+		if archways.size() < 2:
+			continue
+		for archway in archways:
+			for tile in map.rect_tiles(archway):
+				if open_cells.has(cells.cell_of(tile)):
+					tiles[tile] = true
+	return tiles
 
 ## One chain: the door, each stop in turn, then the edge. Each leg is a shortest walk on the grid
 ## with `forbidden` cells treated as wall, and every leg's cells join the chain — so a chain that

@@ -94,6 +94,14 @@ static func _blocks(plans: Dictionary, layouts: Dictionary) -> Array:
 			var carves: Dictionary = layouts[block]
 			for field: String in LAYOUT_RECTS:
 				layout[field] = box(carves[field])
+			# A courtyard's archways after its first, saved only where it has them, so a context
+			# saved with one archway reads as it always did.
+			var more: Array = carves.get("more_passages", [])
+			if not more.is_empty():
+				var boxed_more: Array = []
+				for archway: Rect2i in more:
+					boxed_more.append(box(archway))
+				layout["more_passages"] = boxed_more
 			# A quiet square's statue or fountain, saved only where the block has one, so a context
 			# saved before the squares had them still reads (`restore()` takes none for a block
 			# that names none).
@@ -247,6 +255,14 @@ static func validate(data: Dictionary, lattice: StreetLattice) -> Array[String]:
 		for field: String in LAYOUT_RECTS:
 			if not SceneRecipe.tuple(layout.get(field), 4, true):
 				errors.append("context.blocks.layout.%s: expected rectangle" % field)
+		if layout.has("more_passages"):
+			var more: Variant = layout["more_passages"]
+			if not more is Array:
+				errors.append("context.blocks.layout.more_passages: expected a list of rectangles")
+			else:
+				for archway: Variant in (more as Array):
+					if not SceneRecipe.tuple(archway, 4, true):
+						errors.append("context.blocks.layout.more_passages: expected rectangle")
 		if layout.has("monument") and (not SceneRecipe.tuple(layout.get("monument"), 4, true)
 				or not BlockLayout.Monument.has(str(layout.get("monument_kind")).to_upper())):
 			errors.append("context.blocks.layout.monument: expected rectangle and a monument_kind")
@@ -321,6 +337,12 @@ static func restore(data: Dictionary, lattice: StreetLattice) -> CityMap:
 		var carves := {}
 		for field: String in LAYOUT_RECTS:
 			carves[field] = SceneRecipe.rect(layout[field])
+		if layout.has("more_passages"):
+			var more_boxes: Array = layout["more_passages"]
+			var more: Array[Rect2i] = []
+			for archway: Array in more_boxes:
+				more.append(SceneRecipe.rect(archway))
+			carves["more_passages"] = more
 		if layout.has("monument"):
 			carves["monument"] = SceneRecipe.rect(layout["monument"])
 			carves["monument_kind"] = BlockLayout.Monument[str(layout["monument_kind"]).to_upper()]

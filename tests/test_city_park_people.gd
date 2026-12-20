@@ -1,5 +1,5 @@
 extends RefCounted
-## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the still
+## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the
 ## figures every park dressed today stands, kept clear of its trees and swing frame, none on the
 ## ground the day's dawn spoiled, registered with the scenery residency, and the same on every
 ## dressing of the same day. Where each figure stands in a park is `tests/test_park_people.gd`'s.
@@ -11,6 +11,26 @@ extends RefCounted
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
+
+## How much of the game a case that waits for motions plays, in seconds, and how much faster than the clock on
+## the wall: longer than any of the park's people stays without one.
+const PLAYED := 8.0
+const FASTER := 20.0
+
+## A screen with no viewport behind it, whose box a case moves.
+class MovedView extends DrawnView:
+	var _shown := Rect2()
+
+	func look_at(shown: Rect2) -> void:
+		_shown = shown
+
+	## Overrides DrawnView.has_screen.
+	func has_screen() -> bool:
+		return true
+
+	## Overrides DrawnView.box.
+	func box() -> Rect2:
+		return _shown
 
 var _city: City
 var _run: RunState
@@ -32,6 +52,7 @@ func run(t: TestRunner) -> void:
 	_test_a_day_not_peopled_has_nobody_in_its_parks(t)
 	_test_someone_who_stepped_away_is_no_longer_in_the_park(t)
 	_test_the_park_people_are_neither_crowd_nor_noise(t)
+	await _test_the_park_people_move_only_where_the_handed_view_shows_them(t)
 	_city.free()
 
 ## Day `day` dressed (`City.start_day()`), and its parks peopled clear of `spoiled` unless
@@ -57,6 +78,11 @@ func _everyone() -> Array[ParkFigure]:
 func _in(block: Vector2i) -> Array[ParkFigure]:
 	var ground := _city.map().tile_rect_to_world(_city.map().layout_of(block).open_ground())
 	return _city.park_people_within(ground)
+
+## The room `figure` is given, as world ground.
+func _room_of(figure: ParkFigure) -> Rect2:
+	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
+	return Sprites.standing_rect(figure.position, room)
 
 ## The ground the park's trees and swing frames are drawn over, read off the props the city stands.
 func _park_pictures() -> Array[Rect2]:
@@ -89,7 +115,7 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 	var pictures := _park_pictures()
 	var crossing := 0
 	for figure in _everyone():
-		var rect := ParkPeople.drawn_rect(figure.pose(), figure.position)
+		var rect := _room_of(figure)
 		for picture in pictures:
 			if rect.intersects(picture):
 				crossing += 1
@@ -119,7 +145,7 @@ func _test_the_park_people_wait_for_the_scenery_round_them(t: TestRunner) -> voi
 	t.check(farthest.residence().is_resident(), "and is once the scenery round it is prepared")
 
 func _key(figure: ParkFigure) -> String:
-	return "%d %s %s" % [figure.pose(), figure.position, figure.coat()]
+	return "%d %s %s" % [figure.look().kind(), figure.position, figure.coat()]
 
 ## **The same day stands the same people**: dressing the day again, as a retry does, takes the
 ## first dressing's figures down and stands the same figures in the same places and coats, so
@@ -164,12 +190,12 @@ func _test_nobody_stands_on_the_ground_the_dawn_kept_clear(t: TestRunner) -> voi
 	if first.is_empty():
 		t.check(false, "the day stands park people")
 		return
-	var asked := ParkPeople.drawn_rect(first[0].pose(), first[0].position)
+	var asked := _room_of(first[0])
 	var clear: Array[Rect2] = [asked]
 	_dress(1, _none, true, clear)
 	var over := 0
 	for figure in _everyone():
-		if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(asked):
+		if _room_of(figure).intersects(asked):
 			over += 1
 	t.check(over == 0, "no figure's picture is over the ground asked clear (%d are)" % over)
 	t.check(_everyone().size() >= first.size() - 1,
@@ -228,3 +254,40 @@ func _test_the_park_people_are_neither_crowd_nor_noise(t: TestRunner) -> void:
 ## How many sources the city answers the baby with at `spot`.
 func _sources_at(spot: Vector2) -> int:
 	return _city.excitement_sources_at(spot).size()
+
+## **The people the city stands ask the view it was handed** (`City.use_the_drawn_view()`): with a park's scenery
+## prepared and a view that shows somewhere else, none of them is drawn as time passes, and with the view on
+## the park they are.
+func _test_the_park_people_move_only_where_the_handed_view_shows_them(t: TestRunner) -> void:
+	var view := MovedView.new()
+	_city.use_the_drawn_view(view)
+	var parks := _dress(1)
+	var ground := _city.map().tile_rect_to_world(_city.map().layout_of(parks[0]).open_ground())
+	# The scenery is kept prepared round the camera, here as in play.
+	var camera := Camera2D.new()
+	camera.position = ground.get_center()
+	t.add_child(camera)
+	camera.make_current()
+	_city.prepare_scenery_in(ground)
+	var drawn := [0]
+	for figure in _in(parks[0]):
+		figure.draw.connect(func() -> void: drawn[0] += 1)
+	for _frame in 2:
+		await t.get_tree().process_frame
+	drawn[0] = 0
+	await _play(t)
+	t.check(drawn[0] == 0, "off the view the park's people are not drawn (%d times)" % drawn[0])
+	view.look_at(ground)
+	await _play(t)
+	t.check(drawn[0] > 0, "and in it they are (%d times)" % drawn[0])
+	_city.use_the_drawn_view(DrawnView.new())
+	camera.free()
+
+func _play(t: TestRunner) -> void:
+	var clock := Engine.time_scale
+	Engine.time_scale = FASTER
+	var played := 0.0
+	while played < PLAYED:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+	Engine.time_scale = clock
