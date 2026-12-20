@@ -111,8 +111,9 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   `CarStrategy.braking_distance()`, the box's size along the main road and the footprint's
   half-length: the lethal front half of a main road car that commits as the amber begins is out of
   the box before the side street's green. The relation gives 2.27 s at 240 px. **A side street's car
-  crosses the 288 px and by the same sum asks 2.6 s, so 2.8; G judges whether the box rule is enough
-  between it and her** (`tools/decisions.sh bouncy-tapir`).
+  crosses the 288 px and by the same sum asks 2.6 s, so 2.8.** It gives way to her at its own
+  crosswalk past the box; G judges the car too close to stop when she steps out
+  (`tools/decisions.sh bouncy-tapir`).
 
 ### 3.4 Lanes and turns
 
@@ -166,7 +167,7 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 - **Whose road**: the time is asked for the road she stands on, the wider of the two in a junction
   box. It is the contract's wording, it is read once from her tile, and it covers both a car
   turning into a wide road and one driving straight across it.
-- The watch is worked out from the map's widest road and is 581 px with step H's cars: the fastest
+- The watch is worked out from the map's widest road, 563 px on the player's streets and 581 with step H's longer cars: the fastest
   car's travel over the longer horn plus the longest half-length. The fairness suite checks the warning she gets, not the constant.
 - The police car, the fire truck and the unmarked van take the same times (`VehicleSpec`).
 
@@ -348,7 +349,7 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 |---|---|---|---|---|
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
-| G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96, the amber 2.4 s, the horn 2.2 and 2.9 s with its watch of 581 px, the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers; placements and the junction boxes measured. Fits the crash's two cars to the road of 128 px too (`_car_accident_parts()`, read off a picture of a 192 px street). Waits for F, W2, W4, S, C, U of the entry curly-marmot's plan and for its picture A shown | the player's streets, longer blocks, a larger map; a 2.9 s horn on the roads running up; today's ground pictures and small vehicles on them | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
+| G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96 (the horn, its watch and the amber follow from them by themselves), the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers; placements and the junction boxes measured. Fits the crash's two cars to the road of 128 px too (`_car_accident_parts()`, read off a picture of a 192 px street). Waits for W2, W4, S, C, U of the entry curly-marmot's plan, for its picture A shown, and for the item a-car-that-speeds-up-warns-her-in-time | the player's streets, longer blocks, a larger map; a 2.9 s horn on the roads running up; today's ground pictures and small vehicles on them | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is step S of the entry curly-marmot's plan, before G. I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |

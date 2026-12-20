@@ -16,7 +16,8 @@ Every horn is counted to the car's nose and lasts as long as the road under her 
 
 ## Left to the steps after it
 
-- **The amber clears the main road's cars only**, as the plan has it. On the player's streets a side street's car crosses 288 px and by the same sum asks 2.6 s, so 2.8. What stands between her and that car is the box rule, which holds cars off each other and does not look at her. Step G judges it.
+- **The amber clears the main road's cars only**, as the plan has it. On the player's streets a side street's car crosses 288 px and by the same sum asks 2.6 s, so 2.8. Such a car gives way to her at its own crosswalk past the box: driven on roads of 64, 96 and 128 px it stopped for her each time she waited at the curb, and was past each time she walked up at the main road's green. What is left is a car too close to stop when she steps out, and step G judges it.
+- **A car that is speeding up warns her for less than is fair**, on main as well, since the horn is counted at the speed it has at that moment; the wide roads make it worse. It is golden-pelican's item a-car-that-speeds-up-warns-her-in-time, before step G.
 - The crowd's cars in the fairness suite run on the two widths in tiles of 32 px, since the crowd refuses an uneven tile until curly-marmot's step W2.
 
 ## Evidence
