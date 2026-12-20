@@ -1523,7 +1523,9 @@ func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
 	for pair: Vector2i in OPPOSITE_PAIRS:
 		var block_size := pair.x
 		var least := pair.y
-		var lattice := Lattices.seven_up_six_across(block_size, 2)
+		# Today's lattice has streets of six tiles both ways, the plan's seven up the screen and six across it.
+		var lattice := Lattices.game() if pair == OPPOSITE_PAIRS[0] \
+				else Lattices.seven_up_six_across(block_size, 2)
 		for seed_value in OPPOSITE_SEEDS:
 			var seed_of_the_city := seed_value * 977 + 31
 			var where := "blocks of %d, least %d, seed %d" % [block_size, least, seed_of_the_city]
