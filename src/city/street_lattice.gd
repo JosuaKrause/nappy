@@ -79,16 +79,12 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 ## The section of the streets running up the screen or across it, its sidewalk and its road as wide as given and
 ## refused where the tiles of either cannot be walked on.
 func _section_of(runs_up: bool, road: int, sidewalk_px: int, road_px: int) -> StreetSection:
-	var sidewalk_wide := _wide(sidewalk_px, _sidewalk)
-	var road_wide := _wide(road_px, road)
+	var sidewalk_wide := StreetSection.band_px(sidewalk_px, _sidewalk)
+	var road_wide := StreetSection.band_px(road_px, road)
 	for refused: String in [StreetSection.refusal_of(sidewalk_wide, _sidewalk), StreetSection.refusal_of(road_wide, road)]:
 		if not refused.is_empty():
 			push_error("a street running %s: %s" % ["up" if runs_up else "across", refused])
 	return StreetSection.new(runs_up, _block, _sidewalk, road, sidewalk_wide, road_wide)
-
-## A band's width in px: the one given, or that of `tiles` tiles as wide as a block's where none is.
-static func _wide(px: int, tiles: int) -> int:
-	return px if px > 0 else tiles * Tuning.TILE_SIZE
 
 ## **Where every tile of a map on these streets lies, in px**: the streets running up lay the columns out and the
 ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).

@@ -63,6 +63,7 @@ func run(t: TestRunner) -> void:
 	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 	_test_a_catch_by_the_vans_man_is_the_vans(t)
+	_test_the_widest_street_is_the_one_widest_in_px(t)
 
 ## **The cat dashes the whole way across the widest street before it expires**, on the game's
 ## lattice and on one whose streets are seven tiles wide up the screen and six across it: its time is
@@ -1079,6 +1080,16 @@ func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner
 		t.check(_widened(walker, high).reaches_the_far_lane(), "and takes the far lane of her sidewalk")
 	t.check(rows.by_id("construction").obstructs_within() == 36.0, "boards across a sidewalk are 36 px either side of its middle")
 	t.check(rows.by_id("leaf_blower").field().core_reach() == 80.0, "the leaf blower's core is the wider sidewalk's width")
+
+## **A row written for the widest street is written for the one widest in px, not the one of most tiles**: where one
+## direction's streets are six tiles and 264 px wide and the other's seven tiles and 240, a roadblock across the whole
+## street reaches 132 px either way, whichever direction is which.
+func _test_the_widest_street_is_the_one_widest_in_px(t: TestRunner) -> void:
+	for lattice: StreetLattice in [StreetLattice.new(10, 2, 3, 2, 72, 96, 80, 104), StreetLattice.new(10, 2, 2, 3, 80, 104, 72, 96)]:
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var reach := rows.by_id("closing_roadblock").obstructs_within()
+		t.check(reach == 132.0, "with streets up %.0f px wide in %d tiles and across %.0f in %d, the roadblock reaches 132 px (%.0f)"
+				% [lattice.up().width_px(), lattice.up().width(), lattice.across().width_px(), lattice.across().width(), reach])
 
 ## `row` with its field reaching `outer` px, built.
 func _widened(row: EventDef, outer: float) -> EventDef:

@@ -106,7 +106,7 @@ ALLOWED: dict[tuple[str, str, str], str] = {
         "the crowd's lane mover asks it every tick, about 700 times a step, and a call of the grid costs three times "
         "the division; W2 holds the lane mover's tile edges and deletes this"
     ),
-    ("src/city/street_lattice.gd", "_wide", "multiply"): (
+    ("src/city/street_section.gd", "band_px", "multiply"): (
         "the lattice lays the grid: a sidewalk or a road it is given no width for is its tiles at 32 px each"
     ),
     ("src/world/world_map.gd", "grid", "even"): "the grid of a map with no streets is the even one",

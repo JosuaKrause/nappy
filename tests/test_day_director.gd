@@ -837,16 +837,22 @@ func _test_the_start_hands_on_the_ways_out_of_the_world(t: TestRunner) -> void:
 			% [clock.is_running(), clock.exit_taken()])
 	_put_the_start_away(rig)
 
-## **The road out is the spine's own width**: the walk out of the city is handed the width of the road its two ways out stand on,
-## which is the street running up the screen's, three tiles (96 px) on a lattice whose streets up are seven tiles wide and whose
-## streets across are six.
+## **The road out is the spine's own width, and its last row as deep as the street it ends on has it**: the walk out of the
+## city is handed the width of the road its two ways out stand on, which is the street running up the screen's, and the depth of
+## the row they are the middle of, the tile against the buildings of the street running across: 96 px and 32 on a lattice whose
+## streets up are seven tiles wide and whose streets across are six, 128 and 36 on the widths the player chose.
 func _test_the_start_hands_on_the_width_of_the_road_out(t: TestRunner) -> void:
-	var spec := DaySpec.for_section(DaySpec.Section.CITY, 180.0)
-	var rig := _start_rig(t, spec, false, null, null, Lattices.seven_up_six_across(8, 2))
-	var director: DayDirector = rig["director"]
-	director.start(spec)
-	t.check(is_equal_approx(spec.exit_road_px(), 96.0), "the road out is 96 px wide (%.0f)" % spec.exit_road_px())
-	_put_the_start_away(rig)
+	for streets: Array in [[Lattices.seven_up_six_across(8, 2), 96.0, 32.0], [Lattices.the_players_streets(), 128.0, 36.0]]:
+		var spec := DaySpec.for_section(DaySpec.Section.CITY, 180.0)
+		var lattice: StreetLattice = streets[0]
+		var rig := _start_rig(t, spec, false, null, null, lattice)
+		var director: DayDirector = rig["director"]
+		director.start(spec)
+		var wide: float = streets[1]
+		var deep: float = streets[2]
+		t.check(is_equal_approx(spec.exit_road_px(), wide), "the road out is %.0f px wide (%.0f)" % [wide, spec.exit_road_px()])
+		t.check(is_equal_approx(spec.exit_row_px(), deep), "its last row is %.0f px deep (%.0f)" % [deep, spec.exit_row_px()])
+		_put_the_start_away(rig)
 
 ## **Her and her front door's map are the clock's from the world.** A day is won at her own front door
 ## with the baby asleep, checked by the day's clock on the map the door is on (`DayWorld.home_map()`):

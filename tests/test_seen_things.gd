@@ -63,6 +63,7 @@ func run(t: TestRunner) -> void:
 	_test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t)
 	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
 	_test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t)
+	_test_how_far_off_the_line_is_still_her_sidewalk_is_that_streets_own(t)
 	_test_a_thing_to_cross_for_is_still_to_cross_for_until_one_of_the_three_facts_turns_false(t)
 	_test_a_thing_that_walks_on_along_her_sidewalk_is_still_to_cross_for(t)
 	_test_a_thing_that_is_gone_or_has_left_the_street_is_no_longer_to_cross_for(t)
@@ -77,8 +78,8 @@ func _street() -> FakeStreetMap:
 func _her(tiles: int) -> Vector2:
 	return Vector2(float(Lattices.up().period() + 1) * _tile, float(Lattices.across().period() + 4 + tiles) * _tile)
 
-func _frame(at: Vector2, delta := 0.1, walking := true) -> HintFrame:
-	return HintFrame.new(at, Vector2.DOWN, delta, walking)
+func _frame(at: Vector2, delta := 0.1, walking := true, heading := Vector2.DOWN) -> HintFrame:
+	return HintFrame.new(at, heading, delta, walking)
 
 ## A thing at `at` that is loud at `rate` within `reach` of itself.
 func _thing(at: Vector2, rate: float, reach: float, row := "events/thing") -> FakeEvent:
@@ -212,14 +213,43 @@ func _test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turn
 	t.check(not _is_offered(_thing(round_the_corner, 10.0, 1000.0), null, map, her),
 			"on a walk with no route a thing round a corner is ahead only by her facing")
 
-## Whether `thing` is offered to her at `her`, walking `route` (null for none) on `map`.
-func _is_offered(thing: FakeEvent, route: TutorialRoute, map: FakeStreetMap, her: Vector2) -> bool:
+## **How far off the line a thing still stands on her sidewalk is the street's own, the one the line leads along**: half
+## its sidewalk and half the distance of its two lanes, 60 px on a street up the screen of the widths the player chose and
+## 54 on one across. She comes to the corner the line turns at, facing past it, and the thing is 300 px down the street
+## the line leads onto, over the curb from its sidewalk: within that of the line it is ahead of her, past it not.
+func _test_how_far_off_the_line_is_still_her_sidewalk_is_that_streets_own(t: TestRunner) -> void:
+	var map := FakeStreetMap.new(Lattices.the_players_streets())
+	map.lay_a_street(Vector2i(0, 16), 50, false)
+	map.lay_a_street(Vector2i(17, 0), 50, true)
+	for turn: Array in [[true, 58.0, true], [true, 62.0, false], [false, 52.0, true], [false, 56.0, false]]:
+		var onto_one_up: bool = turn[0]
+		var off: float = turn[1]
+		var route := FakeLineRoute.new()
+		# The corner is the middle of the far sidewalk of the street up (856) and of the near one of the street across (596).
+		var corner := Vector2(856.0, 596.0)
+		var at := corner + Vector2(-off, 300.0)
+		if onto_one_up:
+			route.lay(Rect2i(10, 16, 7, 2), 0, Vector2i.RIGHT, true)
+			route.lay(Rect2i(17, 16, 7, 6), 7, Vector2i.DOWN, false)
+			route.lay(Rect2i(22, 22, 2, 14), 8, Vector2i.DOWN, true)
+		else:
+			route.lay(Rect2i(22, 6, 2, 10), 0, Vector2i.DOWN, true)
+			route.lay(Rect2i(17, 16, 7, 6), 10, Vector2i.RIGHT, false)
+			route.lay(Rect2i(24, 16, 14, 2), 11, Vector2i.RIGHT, true)
+			at = corner + Vector2(300.0, off)
+		var heading := Vector2.RIGHT if onto_one_up else Vector2.DOWN
+		t.check(_is_offered(_thing(at, 10.0, 1000.0), route, map, corner - heading * 10.0, heading) == bool(turn[2]),
+				"%.0f px off the line down a street running %s, a thing is %s of her" % [off,
+				"up" if onto_one_up else "across", "ahead" if turn[2] else "not ahead"])
+
+## Whether `thing` is offered to her at `her` going `heading`, walking `route` (null for none) on `map`.
+func _is_offered(thing: FakeEvent, route: TutorialRoute, map: FakeStreetMap, her: Vector2, heading := Vector2.DOWN) -> bool:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 	things.begin_walk(route)
-	things.look(_frame(her))
-	things.look(_frame(her + Vector2(0.0, 4.0)))
+	things.look(_frame(her, 0.1, true, heading))
+	things.look(_frame(her + heading * 4.0, 0.1, true, heading))
 	var offered := things.nearest(_all()) != null
 	events.free()
 	thing.free()

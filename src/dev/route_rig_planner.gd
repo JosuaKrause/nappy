@@ -488,16 +488,13 @@ func _hazard_tiles() -> Dictionary:
 					blocked[tile] = true
 	return blocked
 
-## The shortest distance from `point` to any point inside `tile`'s own square — `0.0` when `point`
+## The shortest distance from `point` to any point inside `tile`'s own ground — `0.0` when `point`
 ## is over the tile at all, otherwise the distance to whichever edge or corner is nearest. The test
 ## `_hazard_tiles()` needs: not whether the tile's *centre* is far enough from a hazard, but
 ## whether *any ground on the tile* is close enough to end the day.
 func _tile_nearest_distance(tile: Vector2i, point: Vector2) -> float:
-	var centre := _map.tile_to_world(tile)
-	var half := Tuning.TILE_SIZE / 2.0
-	var dx := maxf(absf(point.x - centre.x) - half, 0.0)
-	var dy := maxf(absf(point.y - centre.y) - half, 0.0)
-	return Vector2(dx, dy).length()
+	var ground := _map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
+	return point.distance_to(point.clamp(ground.position, ground.end))
 
 ## How near a tile's centre may come to a solid body's own surface and still be planned through —
 ## her own `Tuning.PLAYER_BODY_RADIUS` (14px). A plan walks her down tile centres, so a centre
@@ -772,13 +769,19 @@ func _add_door_reach(door: Vector2, facing: Vector2, reach: float, near: Diction
 			var offset := _map.tile_to_world(tile) - door
 			if offset.length() > reach:
 				continue
-			# At most half a tile, not under it: a door body stands in the middle of its two-lane
-			# sidewalk or its carriageway, on the line between two lanes, so both lanes' centres
-			# are exactly half a tile off it and both are the crossing.
-			if axis != Vector2.ZERO and absf(offset.cross(axis)) <= Tuning.TILE_SIZE * 0.5 + 0.01:
+			# At most half the tile across, not under it: a door body stands in the middle of its
+			# two-lane sidewalk or its carriageway, on the line between two lanes, so both lanes'
+			# centres are exactly half their own width off it and both are the crossing.
+			if axis != Vector2.ZERO and absf(offset.cross(axis)) <= _half_across(tile, axis) + 0.01:
 				lines[tile] = true
 			else:
 				near[tile] = true
+
+## Half of how wide `tile` is across `axis`, in px: a street's tiles are not all as wide as a block's, so a lane's
+## centre lies half its own tile off the line beside it.
+func _half_across(tile: Vector2i, axis: Vector2) -> float:
+	var size := _map.grid().size_of(tile)
+	return (size.x * absf(axis.y) + size.y * absf(axis.x)) * 0.5
 
 ## A live instance `body_clear_tiles()` keeps clear of — the same rows a placed plan is kept clear of
 ## (`EventInstance.stands_as_a_fixed_body()`), while the instance is solid

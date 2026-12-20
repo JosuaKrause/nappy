@@ -24,7 +24,8 @@ extends RefCounted
 ##
 ## Numbers and arithmetic only: it names no map, and what stands on a street is the map's answer.
 
-## What a tile's share of its band is a multiple of, in px, so that its half and its quarter are whole px too.
+## What the share of a tile inside its band is a multiple of, in px, so that its half and its quarter are whole px
+## too. The two outer tiles take what that leaves over as well, so theirs need not be: 110 px in two tiles are 55 and 55.
 const GRAIN := 4
 ## **The widest a street's tile may be, and one px more**: from here on she and a body beside her fit in one tile
 ## (`2 * Tuning.PLAYER_BODY_RADIUS` each), and "this tile is shut" stops saying that there is no way past. The least is
@@ -84,6 +85,12 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int, side
 	var between := (low_curb + high_curb) * 0.5
 	_take(StreetLane.new(road_start(), low_curb, between, true, -1.0))
 	_take(StreetLane.new(road_end() - 1, between, high_curb, true, 1.0))
+
+## **How wide a sidewalk or a road of `tiles` tiles is, in px**: the `px` it is given, or `tiles` tiles as wide as a
+## block's where it is given none, which is 0. Any other number is what it was given, so one that is no width, under
+## zero, is refused (`refusal_of()`) and not taken for none.
+static func band_px(px: int, tiles: int) -> int:
+	return px if px != 0 else tiles * Tuning.TILE_SIZE
 
 ## **Why a band `wide` px across is refused in `tiles` tiles**, in words, or `""` where it is not: a tile of it
 ## would be under `Tuning.TILE_SIZE` or as wide as `TOO_WIDE_PX`, or its two halves would not be alike.

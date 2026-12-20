@@ -384,7 +384,8 @@ func _test_which_of_the_players_streets_binds(t: TestRunner) -> void:
 	t.check(lattice.longest_period_px() == 608.0, "the longest period is the wider street's")
 
 ## **A band whose tiles would be under 32 px or 56 and over is refused, and says why**; the widths the game and the
-## fixtures stand on are not. 56 is twice her body's 28 px.
+## fixtures stand on are not. 56 is twice her body's 28 px. **A width under zero is one of them**: 0 is the only
+## number that gives a band no width of its own, its tiles then 32 px each.
 func _test_a_width_its_tiles_cannot_carry_is_refused(t: TestRunner) -> void:
 	for fine: Vector2i in [Vector2i(64, 2), Vector2i(72, 2), Vector2i(80, 2), Vector2i(96, 2), Vector2i(128, 3),
 			Vector2i(110, 2), Vector2i(32, 1), Vector2i(288, 9)]:
@@ -395,6 +396,9 @@ func _test_a_width_its_tiles_cannot_carry_is_refused(t: TestRunner) -> void:
 		var band: Vector2i = refused[0]
 		var why := StreetSection.refusal_of(band.x, band.y)
 		t.check(why.contains(String(refused[1])), "%d px in %d tiles is refused and says so: '%s'" % [band.x, band.y, why])
+	t.check(StreetSection.band_px(0, 2) == 64 and StreetSection.band_px(72, 2) == 72, "two tiles given no width are 64 px")
+	var under := StreetSection.refusal_of(StreetSection.band_px(-72, 2), 2)
+	t.check(under.contains("-72 px in 2 tiles"), "a width of -72 px is refused as what it is: '%s'" % under)
 
 static func _at(vertical: bool, across: float, along: float) -> Vector2:
 	return Vector2(across, along) if vertical else Vector2(along, across)
