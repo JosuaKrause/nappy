@@ -124,7 +124,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ##
 ## **Two readings, either enough to refuse the candidate.** `closes_the_run` is the cost one, over
 ## `_cumulative_lane_reach_of` rather than `EventDef.line_reach()` alone —
-## `EventScheduler._closes_the_band_by_its_own_placement`'s own role clause is asked of a row's own numbers before
+## `EventDef.shuts_its_sidewalk()`'s own role clause is asked of a row's own numbers before
 ## a tile is chosen, but `RowGround._times_for_role()` still offers a `WALL` a cell of the *same* lane that does not
 ## itself `carries_a_route` (a route need not use every cell of the block it is walked along), so a
 ## body legally rolled onto that cell can still physically close the lane the width rule is
@@ -148,7 +148,7 @@ func _leaves_the_routes_sidewalk_open(candidate: EventPlan, already: Array[Event
 		if closes_the_run(_map, entry[1], segment.horizontal, standing):
 			return false
 		if closes_a_walked_sidewalk_band(_map, entry[1], segment.horizontal,
-				_physical_bodies_of(standing)):
+				physical_bodies_of(_map, standing)):
 			return false
 	return true
 
@@ -214,14 +214,16 @@ static func _cumulative_lane_reach_of(def: EventDef) -> float:
 	return maxf(def.line_reach(), def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS)
 
 ## `rows` reduced to `[position.x, position.y, obstructs_within()]` triples, the shape
-## `closes_a_walked_sidewalk_band` asks for, each where its body stands (`EventPlan.body_at()`: a
+## `closes_a_walked_sidewalk_band` asks for, each where its body stands on its street
+## (`BodyStance.of_plan()`: a van parked across its sidewalk, a stall on the middle of one, a
 ## roadblock's band on the kerb beside its lane) — a row with no body contributes nothing to a
-## physical reading, however loud it is.
-static func _physical_bodies_of(rows: Array[EventPlan]) -> Array:
+## physical reading, however loud it is. Public for the suite that holds the reading to the bodies
+## (`tests/test_sidewalk_is_shut.gd`).
+static func physical_bodies_of(map: WorldMap, rows: Array[EventPlan]) -> Array:
 	var found: Array = []
 	for plan in rows:
 		if plan.obstructs_within() > 0.0:
-			var at := plan.body_at()
+			var at := BodyStance.of_plan(map, plan).center()
 			found.append(Vector3(at.x, at.y, plan.obstructs_within()))
 	return found
 
@@ -287,7 +289,7 @@ static func is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool
 ## true boundary — the kerb, or the frontage wall — are both hard edges neither of them may cross.
 ## The same number as the far-lane distance `EventDef` compares a reach to (`StreetLattice.nearest_far_lane_px()`, one tile of 32px; `EventDef.reaches_the_far_lane()` asks it), read as a
 ## width because this clause measures one directly rather than comparing a reach to a fixed tile.
-const HER_LANE_CLEARANCE := 2.0 * Tuning.PLAYER_BODY_RADIUS
+const HER_LANE_CLEARANCE := SidewalkStance.HER_WIDTH
 
 ## **Whether a set of physical bodies, ignoring cost, leave no lane of `HER_LANE_CLEARANCE`
 ## anywhere along a walked-sidewalk band** — the shared question
@@ -300,8 +302,7 @@ const HER_LANE_CLEARANCE := 2.0 * Tuning.PLAYER_BODY_RADIUS
 ##
 ## Tile-grained like `closes_the_run`, substituting a body's own physical
 ## `radius + PLAYER_BODY_RADIUS` for that rule's cost-based `EventDef.line_reach()` — see
-## `EventScheduler._closes_the_band_by_its_own_placement`'s doc for why a reach and a gap are the same question
-## read two ways.
+## `SidewalkStance` for the same question asked of the gap beside one body.
 ##
 ## **The walk only has to connect the band's own genuinely open ends, not its raw tile-rect
 ## corners.** A street a big building has built over at one end (`CityMap.streets_built_over()`, a

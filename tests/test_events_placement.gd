@@ -208,10 +208,9 @@ func _test_the_day_is_placed_by_role(t: TestRunner) -> void:
 ## posters at the wall it works on, not in the middle of the pavement) pins its 11px body to the
 ## frontage lane's own tile centre, `TILE_SIZE * 0.5` from the wall, spanning 5-27px of the 64px
 ## band and leaving 37px to the kerb — over the 28px she needs — where centred it would have left
-## only 21px on each side. So the population below is one row across two days rather than the two
-## rows (`delivery_van` and `poster_crew`) it used to be before either was read against the
-## physical clause at all; `delivery_van` stays a wall by the same reading
-## (`_closes_the_band_by_its_own_placement`'s own doc has its arithmetic).
+## only 21px on each side. So the population below is one row across two days. `delivery_van` is a wall by
+## the same reading: parked on the middle of the band it leaves her 10px on each side, and on a street running across
+## 20px behind it (`SidewalkStance`).
 ##
 ## **The second loop is independent of the scheduler's role on purpose**, re-deriving the edge-to-edge gap
 ## by hand rather than asking the scheduler for it, so a future row narrow enough to slip both
@@ -359,6 +358,11 @@ func _gap_past_the_body(def: EventDef) -> float:
 			pos = Tuning.TILE_SIZE * 0.5
 		EventDef.Pavement.AGAINST_THE_BUILDING:
 			pos = band - Tuning.TILE_SIZE * 0.5
+		EventDef.Pavement.PARKED:
+			# The wider of the two kinds of street: the middle of the band on one running up, and all there is, 27px at
+			# most, behind it on one running across.
+			var left := band - 2.0 * def.obstructs_within()
+			return maxf(left * 0.5, minf(27.0, left))
 		_:
 			pos = band * 0.5
 	return maxf(pos - def.obstructs_within(), band - (pos + def.obstructs_within()))
@@ -1119,7 +1123,7 @@ func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 				"%s: no row reaches less than its own body" % def.id())
 
 ## Playtest 07, finding 7: *"there is also a car obstacle on the road that is basically a still
-## car standing on the road doing nothing."* A parked van belongs against a kerb — on the
+## car standing on the road doing nothing."* A parked van belongs beside a kerb — on the
 ## pavement she is walking down, and out of a traffic lane, where it would block the crowd's cars and no
 ## route of hers.
 func _test_a_parked_van_is_at_the_kerb(t: TestRunner) -> void:
@@ -1127,7 +1131,7 @@ func _test_a_parked_van_is_at_the_kerb(t: TestRunner) -> void:
 	var parked := 0
 	for day in range(1, 15):
 		for plan in _planned(day):
-			if plan.row().sidewalk_lane() != EventDef.Pavement.AT_THE_KERB:
+			if not [EventDef.Pavement.AT_THE_KERB, EventDef.Pavement.PARKED].has(plan.row().sidewalk_lane()):
 				continue
 			parked += 1
 			var tile := map.world_to_tile(plan.placed_at())
@@ -1194,7 +1198,7 @@ func _test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t: TestRunne
 			"and some stand on sidewalks her routes run along (%d of %d)" % [on_her_sidewalk, placed])
 
 ## **A repair van never stands on a sidewalk her routes run along, nor in a junction box**: it is a
-## wall by fit (its body at the kerb leaves her no lane), so the day stands it across the street
+## wall by fit (its body leaves her no lane of its sidewalk), so the day stands it across the street
 ## from her routes and on the streets beside them, and its weight in a junction box is none. Over a
 ## day of each act it stands in (2, 5, 9 and 14) on seed 4242's city planned on each day's routes
 ## (`_planned_on_the_route()`), with the vans counted so the case cannot pass having asked nothing.
@@ -1529,7 +1533,7 @@ func _test_no_body_closes_a_walked_sidewalk(t: TestRunner) -> void:
 ## **A spread never lands on a corner.** `RowGround._is_a_corner()` refuses any tile whose two
 ## coordinates are both inside a corridor band to a row whose body `BodySpec.as_a_spread()` names — see
 ## `docs/DECISIONS.md`, "a spread on a corner is placed as if the corner were nothing": such a tile
-## has no single street for `BodyStance.lies_vertically_at()` or `BodyStance._centred_on_the_pavement_band()` to answer about.
+## has no single street for `BodyStance.lies_vertically_at()` or `BodyStance._stood_at()` to answer about.
 ## Walked over the **planned** placements of several seeds and every day of a run, rather than over
 ## the candidate pool directly, because a clean pool and a roll that still lands on a stale entry
 ## are two different bugs.

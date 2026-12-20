@@ -1206,7 +1206,7 @@ of her.
   at any price, because *"a wall is also when you physically cannot walk through"*. That last
   reading splits into two: a row wide or loud enough to also cost her something (`EventDef.line_reach()`
   crossing the sidewalk's own far lane) is a wall **by cost**; a silent, narrow body that leaves no
-  lane purely by where it stands (`delivery_van`, pinned `AT_THE_KERB`) is a wall **by fit**, and
+  lane purely by where it stands (`delivery_van`, parked across its sidewalk) is a wall **by fit**, and
   the two are weighted differently below. For a row that **paces**, "where it stands" is its beat,
   so that last question is asked of the placement rather than of the row: a beat she can leave, at
   a crossing or by a side route, is friction and a beat she cannot is a wall — and a beat wide

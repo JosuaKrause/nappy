@@ -245,7 +245,7 @@ func _draft(id: String) -> EventDraft:
 ## `RankLook._draw_cafe`) may be on a `SIDEWALK` tile before it draws past the sidewalk it stands on.
 ##
 ## A sidewalk is one piece of walkable ground, 64px across on the narrower of the two kinds of street
-## (`StreetLattice.narrowest_sidewalk_px()`, since a row may stand on either), not two lanes a body has to fit inside one of. `EventInstance.setup()` centres a
+## (`StreetLattice.narrowest_sidewalk_px()`, since a row may stand on either), not two lanes a body has to fit inside one of. `BodyStance` centres a
 ## stationary, unpinned (`pavement_side == ANY`) body on that whole band, so the ground a row may
 ## fill is the full band and this is half of it. `tests/test_events_catalogue.gd`,
 ## `_test_a_spread_body_fits_the_ground_it_stands_on`, checks it over the whole catalogue.
@@ -365,6 +365,8 @@ func building_fire() -> EventDef:
 		# nobody plays, like the escape's other rows, so no day's dawn reaches it and the rule that
 		# a one-shot is sited from her walk does not apply to it.
 		draft.scripted_on(0, 1)
+		# And it stands in a stairwell, on no sidewalk for its body to leave her room on.
+		draft.ground([])
 		_building_fire = draft.build()
 	return _building_fire
 
@@ -996,16 +998,16 @@ func _cafe_tables() -> EventDef:
 	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"cafe"))
 	return row.build()
 
-## Parked at the kerb, hazards going, half unloaded. Constant and stationary: the plain obstacle the
+## Parked beside the road, hazards going, half unloaded. Constant and stationary: the plain obstacle the
 ## route planning is practised on.
 ##
-## **A parked van belongs at the kerb**, since the thing it practises is her route, and her route is a
+## **A parked van belongs on the sidewalk beside a road**, since the thing it practises is her route, and her route is a
 ## sidewalk. On a `ROAD` tile it would be a blockage for the cars, not for her: the crowd's cars
 ## brake short of an event figure in their lane and turn round at one that has parked
 ## (`CarStrategy._distance_to_a_figure()`), so a van in the carriageway would close a lane to traffic
-## and leave the sidewalk she walks untouched. At the kerb it is on the sidewalk she is actually using
-## and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across a 64px footway, and the answer is
-## the other side of the street.
+## and leave the sidewalk she walks untouched. `PARKED` (`SidewalkStance`) it is on the sidewalk she is actually using
+## and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across a 64px footway leaves 10px either side of it on a
+## street running up and 20px behind it on one running across, and the answer is the other side of the street.
 ##
 ## **Silent**: static blockages should not raise excitement. Its whole job is standing in the way,
 ## and the body's reach (`obstructs_within()`) already prices that as a route cost. It is one of `SealPlanner`'s
@@ -1017,7 +1019,7 @@ func _delivery_van() -> EventDef:
 	row.body(BodySpec.solid(GroundShape.band(VEHICLE_BODY)).walked_round().parked()
 			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
-	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 150.0))
 	row.warning(WarningSpec.lasting(1.3))
 	# Under `GroundShape.BAND_RADIUS`, so the stationary-vehicle segment rule still reduces it to a
@@ -1105,7 +1107,7 @@ func _construction() -> EventDef:
 	row.thought(ThoughtSpec.harmless_quiet().called(&"roadworks"))
 	return row.build()
 
-## **A utility crew at work at the kerb: their van, an open manhole in a yellow guard frame, a worker
+## **A utility crew at work on the sidewalk: their van, an open manhole in a yellow guard frame, a worker
 ## in it and orange cones** *(minty-hedgehog 13: "sewer/cable/electricity repair van with orange
 ## cones and manhole")*. A wall picture and nothing new for the route: the site takes its sidewalk
 ## whole, so the street it stands on is one she walks the far side of, as with the parked van and
@@ -1113,9 +1115,8 @@ func _construction() -> EventDef:
 ## power crew (`LookSpec.in_variants()`), the trade picked from where it stands
 ## (`EventInstance.picture_variant()`), so the same site is the same crew every time it streams in.
 ##
-## **A wall by fit alone**, read off the row by `EventScheduler.role_for()`: pinned `AT_THE_KERB`,
-## 16px in from the kerb edge, its 24px body leaves 64 - (16 + 24) = 24px to the frontage, under the
-## 28px she needs (`RouteSidewalkRule.HER_LANE_CLEARANCE`), while walking through it costs nothing.
+## **A wall by fit alone**, read off the row by `EventScheduler.role_for()`: `PARKED`, its 24px body leaves
+## under the 28px she needs on either side of it (`SidewalkStance`), while walking through it costs nothing.
 ## So it is spread along streets as friction is and not pulled to the junction rims, as the parked
 ## van is (`EventScheduler._is_a_wall_by_cost()`'s note).
 ##
@@ -1133,7 +1134,7 @@ func _repair_van() -> EventDef:
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
-	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.in_the_lane(EventDef.Pavement.PARKED)
 	# The parked van's formal radii at a peak of nothing.
 	row.field(FieldSpec.of(0.0, 40.0, 150.0))
 	row.warning(WarningSpec.lasting(1.3))
@@ -1729,7 +1730,7 @@ func _cyclist() -> EventDef:
 ## interesting. Stationary, with the widest ordinary radius in act I, it is the act I answer to
 ## *what makes a whole area unusable without anything being wrong*.
 ##
-## At the kerb, for the same reason as the delivery van: it is her sidewalk it has to stand on, and a
+## Parked beside the road, for the same reason as the delivery van: it is her sidewalk it has to stand on, and a
 ## van parked in a traffic lane would be a blockage the crowd's cars turn round at. An ice cream van
 ## is also a thing children cross a road to reach rather than a thing standing in one.
 ##
@@ -1743,7 +1744,7 @@ func _ice_cream_van() -> EventDef:
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
-	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.in_the_lane(EventDef.Pavement.PARKED)
 	# The jingle is a loop, so the meter cost comes and goes on the same period it does.
 	row.field(FieldSpec.of(13.0, 48.0, 240.0).pulsing_every(11.0))
 	row.warning(WarningSpec.lasting(2.2))
@@ -1761,16 +1762,16 @@ func _ice_cream_van() -> EventDef:
 ## **A food cart at the kerb, the vendor at the grill under a striped umbrella** *(minty-hedgehog 13:
 ## "food cart")*: a pinch, not a wall. Every other thing that stands on a sidewalk either takes the
 ## whole of it (the café, the market stall, the parked van) or stands against the building and is
-## nearly free (the poster crew); the cart stands in the kerb lane and leaves the frontage lane open,
+## nearly free (the poster crew); the cart leaves her a lane on purpose (`EventDef.leaves_a_lane()`): it stands in the kerb lane and leaves the frontage lane open,
 ## so it is friction, weighted onto her routes, and she meets it on her own sidewalk. What it costs
 ## is that lane: the walkers of the kerb lane step into the open one at the cart, where she is, so
 ## she squeezes past with whoever comes the other way, waits for the lane to clear, or crosses. Gone
 ## with act III's emptied streets.
 ##
 ## **Three numbers keep it friction, and `tests/test_events_catalogue.gd` reads each off the row**:
-## - **by fit**: pinned `AT_THE_KERB`, 16px in from the kerb edge, its 14px body leaves
-##   64 - (16 + 14) = 34px to the frontage, over the 28px she needs
-##   (`RouteSidewalkRule.HER_LANE_CLEARANCE`); a body over 20px would be a wall, like the van's;
+## - **by fit**: `AT_THE_KERB`, on the middle of the tile against the kerb, 16px in from its edge, its 14px body
+##   leaves 64 - (16 + 14) = 34px to the frontage, over the 28px she needs (`SidewalkStance.HER_WIDTH`);
+##   a body over 20px would leave less, and `EventDef.validate()` refuses it;
 ## - **by what it charges for**: it out-emits the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`)
 ##   to `EventDef.line_reach()`, about 30px, short of the far lane's 32px; a peak of about 12.7 at
 ##   these radii would reach it, so the peak and the radii move together or not at all;
@@ -1790,6 +1791,7 @@ func _food_cart() -> EventDef:
 	row.until_day(7)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.leaves_a_lane()
 	row.field(FieldSpec.of(10.0, 16.0, 38.0))
 	# Stationary and not lethal: (38 - 16) / 92 = 0.24s, and a second is generous.
 	row.warning(WarningSpec.lasting(1.0))
@@ -2066,9 +2068,9 @@ func _police_patrol() -> EventDef:
 ## **`AGAINST_THE_BUILDING`, the way `reversing_lorry` stands.** A crew pastes posters at the wall
 ## it works on rather than in the middle of the sidewalk, and the placement answers the width rule
 ## as well as the picture: centred (the `ANY` default) an 11px body leaves under 28px on each side
-## of the 64px band and is a wall by physical fit (`EventScheduler._closes_the_band_by_its_own_
-## placement`); pinned to the frontage lane's tile centre, `TILE_SIZE * 0.5` from the wall, it
-## spans 5-27px of the band and leaves 37px to the kerb, over the 28px she needs, so it stays
+## of the 64px band and is a wall by physical fit (`EventDef.shuts_its_sidewalk()`); on the
+## middle of the tile along the houses, 16px from the wall, it spans 5-27px of the band and leaves
+## 37px to the kerb, over the 28px she needs (`EventDef.leaves_a_lane()`), so it stays
 ## friction. `RowGround._wants_this_side()` narrows its `SIDEWALK` ground to north-south streets with a real
 ## building on the far side, as `reversing_lorry` does.
 ##
@@ -2091,6 +2093,7 @@ func _poster_crew() -> EventDef:
 	row.from_day(4)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AGAINST_THE_BUILDING)
+	row.leaves_a_lane()
 	row.sited_from_her_walk(true)
 	row.field(FieldSpec.of(5.0, 30.0, 110.0))
 	row.warning(WarningSpec.lasting(1.0))
@@ -2793,6 +2796,7 @@ func _night_raid() -> EventDef:
 	row.body(BodySpec.solid(GroundShape.point(44.0)).walked_round().parked()
 			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
+	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(24.0, 70.0, 330.0).pulsing_every(6.0))
 	row.warning(WarningSpec.lasting(3.0))
 	row.hunt(HuntSpec.letting_out(2))
@@ -3028,15 +3032,14 @@ func _car_accident_parts() -> Array[BodyPiece]:
 		BodyPiece.at(5.8, 9.6, GroundShape.point(14.0)),
 	] as Array[BodyPiece]
 
-## Half of a soft seal: a skip at the kerb, facing `scaffolding` on the other sidewalk. Kerb-pinned
-## like `delivery_van`, so `BodyStance._centred_on_the_pavement_band` leaves it exactly where
-## `SealPlanner._place_soft` puts it rather than spreading it across the whole band.
+## Half of a soft seal: a skip on its sidewalk, facing `scaffolding` on the other. It stands as a parked
+## vehicle does (`EventDef.Pavement.PARKED`), like `delivery_van`.
 func _skip() -> EventDef:
 	var row := _draft("skip")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.SKIP))
 	row.body(BodySpec.solid(GroundShape.point(VEHICLE_BODY)).walked_round().parked())
-	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
@@ -3115,7 +3118,7 @@ func _moving_van() -> EventDef:
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
 	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked()
 			.parked_along_its_street())
-	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# Over `GroundShape.BAND_RADIUS`, so it is the one stationary-vehicle row whose shape is a

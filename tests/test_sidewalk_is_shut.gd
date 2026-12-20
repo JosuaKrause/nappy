@@ -1,0 +1,356 @@
+extends RefCounted
+## **What shuts a sidewalk shuts it, and what leaves her a lane leaves one**, for every body the day stands on one:
+## on a street running up the screen and on one running across it, on both sidewalks, on the game's streets and on the
+## widths the player chose (`Lattices.the_players_streets()`).
+##
+## **Why it combines modules**: the rows say what they are placed for (`EventScheduler.role_for()`), the seals say what
+## they stand (`SealPlanner`), the stance says where a body stands (`BodyStance`), the physics engine says whether she
+## gets past it and the dawn says whether the sidewalk is walked (`RouteSidewalkRule`). Each is right by itself while
+## two of them disagree, which is how a van she could squeeze by was read as a wall. Which rows are asked is the rules'
+## answer and never a list here.
+##
+## Her real body is walked at them: the rig of `scenes/player/stroller.tscn` swept against the live event's collision
+## body, between two walls on the lines a sidewalk ends at, the houses and the curb.
+
+const STROLLER := preload("res://scenes/player/stroller.tscn")
+## She fits through a strip this wide.
+const HER_WIDTH := 28.0
+## How far before a body she sets off, past what any of them reaches along its street, and how far past it she has to
+## come.
+const RUN_UP := 130.0
+## Her step, and how far apart the lines are that she is walked along.
+const STEP := 4.0
+const LINES_APART := 4.0
+
+## The rows as each lattice builds them.
+var _rows_on := {}
+
+func run(t: TestRunner) -> void:
+	_test_every_row_loads_on_the_players_streets(t)
+	_test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t)
+	_test_every_soft_seal_shuts_both_sidewalks(t)
+	_test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t)
+	_test_a_regions_wall_and_its_door_shut_both_sidewalks(t)
+	_test_a_row_that_says_it_leaves_a_lane_leaves_one(t)
+	_test_the_crash_leaves_each_sidewalk_a_lane(t)
+	_test_a_person_who_leaves_a_strip_shuts_his_sidewalk_by_his_noise(t)
+	_test_a_row_outside_its_bounds_is_refused(t)
+
+func _lattices() -> Array[StreetLattice]:
+	return [Lattices.game(), Lattices.the_players_streets()]
+
+func _rows(lattice: StreetLattice) -> EventCatalogue:
+	if not _rows_on.has(lattice):
+		_rows_on[lattice] = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+	var rows: EventCatalogue = _rows_on[lattice]
+	return rows
+
+## Every row a day stands still on a sidewalk as a body she cannot walk through.
+func _standing_rows(rows: EventCatalogue) -> Array[EventDef]:
+	var found: Array[EventDef] = []
+	for row in CatalogueRows.of(rows):
+		if row.has_a_body() and not row.moves() and row.stands_on(GameEnums.TileType.SIDEWALK):
+			found.append(row)
+	return found
+
+func _name(segment: StreetNetwork.Segment, high: bool) -> String:
+	return "the %s sidewalk of a street running %s, %.0fpx wide" % [
+			("south" if high else "north") if segment.horizontal else ("east" if high else "west"),
+			"across" if segment.horizontal else "up", segment.section().sidewalk_px()]
+
+## `row` put by itself in the middle of `segment`'s block, on the tile against the curb of one of its sidewalks or, for
+## a row that wants the building's side, on the tile against the houses.
+func _placed(map: CityMap, segment: StreetNetwork.Segment, row: EventDef, high: bool) -> EventPlan:
+	var street := segment.section()
+	var across := street.curb_lanes()[1 if high else 0]
+	if row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
+		across = street.width() - 1 if high else 0
+	var rect := segment.tile_rect()
+	var tile := rect.position + (Vector2i(rect.size.x / 2, across) if segment.horizontal
+			else Vector2i(across, rect.size.y / 2))
+	var plan := EventPlan.new(row, map.tile_to_world(tile))
+	PlanBuilder.park_along(map, plan)
+	return plan
+
+## The low and the high edge of one sidewalk, in px from its street's low edge.
+func _edges(segment: StreetNetwork.Segment, high: bool) -> Vector2:
+	var street := segment.section()
+	var low := street.px_of(street.road_end()) if high else 0.0
+	return Vector2(low, low + street.sidewalk_px())
+
+## **The widest strip between `from` and `to` across the street that no solid piece of `plans` covers**, in px.
+func _widest_strip(map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan], from: float,
+		to: float) -> float:
+	var reaches := SpanningStreets.pieces_of(map, segment, plans)
+	reaches.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x - a.y < b.x - b.y)
+	var covered_to := from
+	var widest := 0.0
+	for reach in reaches:
+		widest = maxf(widest, minf(reach.x - reach.y, to) - covered_to)
+		covered_to = maxf(covered_to, reach.x + reach.y)
+	return maxf(widest, to - covered_to)
+
+## **The line across the street she gets past `plans` along**, in px from its low edge, walked at them along every line
+## her body fits on between `from` and `to`, sliding along what stops her; or `-1.0` where none gets her past. The two
+## edges are walls to her.
+func _line_past(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan], from: float,
+		to: float) -> float:
+	var holder := Node2D.new()
+	t.add_child(holder)
+	for plan in plans:
+		var instance := EventInstance.new()
+		instance.setup(plan.row(), plan.placed_at(), PackedVector2Array(), plan.faces(),
+				EventSurroundings.new().reading(_rows(map.lattice())).on(map))
+		holder.add_child(instance)
+	var along := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var across := Vector2.DOWN if segment.horizontal else Vector2.RIGHT
+	var corner := map.tile_rect_to_world(segment.tile_rect()).position
+	var middle := corner + along * (BodyStance.of_plan(map, plans[0]).center() - corner).dot(along)
+	for edge: Array in [[from, -1.0], [to, 1.0]]:
+		var at: float = edge[0]
+		var outward: float = edge[1]
+		_wall(holder, middle + across * (at + outward * 10.0), along * (RUN_UP + 60.0) + across * 10.0)
+	var her: Stroller = STROLLER.instantiate()
+	holder.add_child(her)
+	her.set_physics_process(false)
+	var pram := her.get_node("PramCollisionShape2D") as CollisionShape2D
+	pram.position = along * Tuning.PLAYER_BODY_RADIUS
+	var past := -1.0
+	var line := from + Tuning.PLAYER_BODY_RADIUS
+	while line <= to - Tuning.PLAYER_BODY_RADIUS and past < 0.0:
+		her.global_position = middle + across * line - along * RUN_UP
+		for _step in int(2.5 * RUN_UP / STEP):
+			var hit := her.move_and_collide(along * STEP)
+			if hit != null:
+				her.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+		if (her.global_position - middle).dot(along) > RUN_UP * 0.5:
+			past = line
+		line += LINES_APART
+	holder.free()
+	return past
+
+## A wall `half` px either way round `at`.
+func _wall(holder: Node2D, at: Vector2, half: Vector2) -> void:
+	var body := StaticBody2D.new()
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = half * 2.0
+	collision.shape = shape
+	body.add_child(collision)
+	body.position = at
+	holder.add_child(body)
+
+## Whether the dawn reads one sidewalk of `segment` as shut by the bodies of `plans`.
+func _the_dawn_reads_it_shut(map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan], high: bool) -> bool:
+	var band := map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal)[1 if high else 0]
+	return RouteSidewalkRule.closes_a_walked_sidewalk_band(map, band, segment.horizontal,
+			RouteSidewalkRule.physical_bodies_of(map, plans))
+
+## Checks one sidewalk against the bodies of `plans`: `shut` by the strip they leave, by her walk and by the dawn, or
+## open by all three.
+func _check(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan], high: bool,
+		shut: bool, what: String) -> void:
+	var edges := _edges(segment, high)
+	var name := "%s on %s" % [what, _name(segment, high)]
+	var strip := _widest_strip(map, segment, plans, edges.x, edges.y)
+	t.check((strip < HER_WIDTH) == shut, "%s leaves a strip of %.1fpx, where she fits through %.0f" % [name, strip, HER_WIDTH])
+	var line := _line_past(t, map, segment, plans, edges.x, edges.y)
+	t.check((line < 0.0) == shut, "%s: she %s" % [name, "gets past nowhere" if line < 0.0
+			else "gets past %.0fpx from the sidewalk's low edge" % (line - edges.x)])
+	t.check(_the_dawn_reads_it_shut(map, segment, plans, high) == shut,
+			"%s: the dawn reads it %s" % [name, "open" if shut else "shut"])
+
+## `EventCatalogue` checks every row as it is built (`EventDef.validate()`), and a row refused on a street the game is
+## given is an error in the log and no failure of its own.
+func _test_every_row_loads_on_the_players_streets(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var refused: Array[String] = []
+		for row in _rows(lattice).all():
+			if row.sidewalk_refusal() != "":
+				refused.append("%s %s" % [row.id(), row.sidewalk_refusal()])
+		t.check(refused.is_empty(), "every row may stand on a sidewalk of %.0f and %.0fpx as it does (%s)"
+				% [lattice.up().sidewalk_px(), lattice.across().sidewalk_px(), "; ".join(refused)])
+
+## **Every row the scheduler keeps off her routes' sidewalks that is an object or a vehicle** is a wall by what stands
+## there: no strip beside it, no line past it, shut in the dawn's reading.
+func _test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var asked := 0
+		for row in _standing_rows(_rows(lattice)):
+			if row.body().is_somebody() \
+					or EventScheduler.role_for(row, row.own_first_day()) != GameEnums.BlockerRole.WALL:
+				continue
+			asked += 1
+			for horizontal: bool in [false, true]:
+				var segment := SpanningStreets.street_of(lattice, horizontal)
+				# What backs into a wall is put against the east and west walls alone.
+				if horizontal and row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
+					continue
+				for high: bool in [false, true]:
+					_check(t, map, segment, [_placed(map, segment, row, high)], high, true, row.id())
+		t.check(asked >= 5, "the catalogue has walls of objects and vehicles to ask (%d)" % asked)
+
+## **Both bodies of every soft seal**, as the day's pass stands them.
+func _test_every_soft_seal_shuts_both_sidewalks(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var asked := 0
+		for candidate in SealPlanner.candidates():
+			if candidate.strength != SealPlanner.Strength.SOFT:
+				continue
+			asked += 1
+			for horizontal: bool in [false, true]:
+				var segment := SpanningStreets.street_of(lattice, horizontal)
+				var bodies := _seal(map, segment, candidate)
+				t.check(bodies.size() == 2, "%s stands a body on each sidewalk (%d)" % [candidate.id, bodies.size()])
+				for high: bool in [false, true]:
+					_check(t, map, segment, [bodies[1 if high else 0]], high, true, candidate.id)
+		t.check(asked > 0, "there were soft seals to ask (%d)" % asked)
+
+func _seal(map: CityMap, segment: StreetNetwork.Segment, candidate: SealPlanner.Candidate) -> Array[EventPlan]:
+	return SealPlanner.seal_street(_rows(map.lattice()), map, segment, candidate, RouteSource.new(), {},
+			[] as Array[Vector2i], false).bodies()
+
+## The day's hard seals and the escape's craters, which the day's list does not hold, but for the one solid in pieces,
+## whose gaps its picture shows.
+func _hard_seals(rows: EventCatalogue, in_pieces: bool) -> Array[SealPlanner.Candidate]:
+	var craters := SealPlanner.Candidate.new()
+	craters.id = "the escape's craters"
+	craters.strength = SealPlanner.Strength.HARD
+	craters.def_ids = ["impact_crater"]
+	var found: Array[SealPlanner.Candidate] = []
+	var all := SealPlanner.candidates()
+	all.append(craters)
+	for candidate in all:
+		if candidate.strength == SealPlanner.Strength.HARD \
+				and rows.by_id(candidate.def_ids[0]).body().declared_pieces().is_empty() != in_pieces:
+			found.append(candidate)
+	return found
+
+## **A hard seal is measured by all its bodies together**, from the houses to the houses: one of a row of wrecks leaves
+## room on either side of it, and the row of them none.
+func _test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var seals := _hard_seals(_rows(lattice), false)
+		t.check(seals.size() >= 5, "there were hard seals to ask (%d)" % seals.size())
+		for candidate in seals:
+			for horizontal: bool in [false, true]:
+				var segment := SpanningStreets.street_of(lattice, horizontal)
+				var bodies := _seal(map, segment, candidate)
+				var width := segment.section().width_px()
+				var name := "%s on a street of %.0fpx running %s (%d bodies)" % [candidate.id, width,
+						"across" if horizontal else "up", bodies.size()]
+				var strip := _widest_strip(map, segment, bodies, 0.0, width)
+				t.check(strip < HER_WIDTH, "%s leaves a strip of %.1fpx" % [name, strip])
+				var line := _line_past(t, map, segment, bodies, 0.0, width)
+				t.check(line < 0.0, "%s: she gets past %.0fpx from its low edge" % [name, line])
+				for high: bool in [false, true]:
+					t.check(_the_dawn_reads_it_shut(map, segment, bodies, high),
+							"%s: the dawn reads %s open" % [name, _name(segment, high)])
+
+## **The three bodies of a region's wall and the two huts of its door**, one on the middle of each sidewalk.
+func _test_a_regions_wall_and_its_door_shut_both_sidewalks(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var hut := SealPlanner.sealed_variant(_rows(lattice).by_id("checkpoint_hut"), true)
+		for horizontal: bool in [false, true]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var wall := SealPlanner.place_hard_on(_rows(lattice), map, segment, "roadblock", true)
+			t.check(wall.size() == 3, "a region's wall is three bodies (%d)" % wall.size())
+			for high: bool in [false, true]:
+				var body := wall[2 if high else 0]
+				_check(t, map, segment, [body], high, true, "a region's wall")
+				_check(t, map, segment, [EventPlan.new(hut, body.placed_at())], high, true, "a door's hut")
+
+## **The other way round**: a row that says it leaves her a lane on purpose (`EventDef.leaves_a_lane()`) leaves one she
+## walks through and the dawn reads as open.
+func _test_a_row_that_says_it_leaves_a_lane_leaves_one(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var asked := 0
+		for row in _standing_rows(_rows(lattice)):
+			if not row.leaves_a_lane():
+				continue
+			asked += 1
+			t.check(EventScheduler.role_for(row, row.own_first_day()) == GameEnums.BlockerRole.FRICTION,
+					"%s leaves her a lane and is friction" % row.id())
+			for horizontal: bool in [false, true]:
+				var segment := SpanningStreets.street_of(lattice, horizontal)
+				for high: bool in [false, true]:
+					_check(t, map, segment, [_placed(map, segment, row, high)], high, false, row.id())
+		t.check(asked == 2, "the food cart and the poster crew leave her a lane (%d)" % asked)
+
+## **The crash leaves each sidewalk a lane**: its two cars stand on the road, and the gaps its picture shows are open.
+func _test_the_crash_leaves_each_sidewalk_a_lane(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var seals := _hard_seals(_rows(lattice), true)
+		t.check(seals.size() == 1, "one hard seal is solid in pieces (%d)" % seals.size())
+		for candidate in seals:
+			for horizontal: bool in [false, true]:
+				var segment := SpanningStreets.street_of(lattice, horizontal)
+				for high: bool in [false, true]:
+					var edges := _edges(segment, high)
+					var bodies := _seal(map, segment, candidate)
+					var strip := _widest_strip(map, segment, bodies, edges.x, edges.y)
+					t.check(strip >= HER_WIDTH and _line_past(t, map, segment, bodies, edges.x, edges.y) >= 0.0,
+							"the crash leaves her %.1fpx of %s" % [strip, _name(segment, high)])
+
+## **A person who leaves her a strip is a wall by his noise or leaves a lane on purpose**: the man with the leaf blower
+## is 22px wide in the middle of his sidewalk, and what keeps her off it is what he charges for.
+func _test_a_person_who_leaves_a_strip_shuts_his_sidewalk_by_his_noise(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var asked := 0
+		for row in _standing_rows(_rows(lattice)):
+			if not row.body().is_somebody() or row.leaves_a_lane():
+				continue
+			asked += 1
+			t.check(row.reaches_the_far_lane()
+					and EventScheduler.role_for(row, row.own_first_day()) == GameEnums.BlockerRole.WALL,
+					"%s is a wall by what it charges for (%.0fpx of line)" % [row.id(), row.line_reach()])
+		t.check(asked > 0, "there was a person standing on a sidewalk to ask (%d)" % asked)
+
+## **A row that stands outside its bounds is refused on load** (`EventDef.sidewalk_refusal()`, which `validate()` asks):
+## each a row the catalogue could be given by a change of one number or one word, with what is refused worked out by hand
+## on the game's sidewalk of 64px, and beside it the row a little wider or narrower that is not.
+func _test_a_row_outside_its_bounds_is_refused(t: TestRunner) -> void:
+	var parked := EventDef.Pavement.PARKED
+	var at_the_kerb := EventDef.Pavement.AT_THE_KERB
+	var building := EventDef.Pavement.AGAINST_THE_BUILDING
+	var any := EventDef.Pavement.ANY
+	# What it is, half of how wide, the lane it wants, whether it says it leaves her one, whether it is refused.
+	for case: Array in [
+		# On a street running up, (64 - 2 * 3) / 2 = 29 on each side, and 64 - 2 * 5 is 27 on each.
+		["a pole parked on its sidewalk", 3.0, parked, false, true],
+		["a narrow cart parked on its sidewalk", 5.0, parked, false, false],
+		# 64 - 16 - 19 = 29, and 64 - 16 - 22 = 26.
+		["a cart at the curb that does not say it leaves a lane", 19.0, at_the_kerb, false, true],
+		["the same cart saying so", 19.0, at_the_kerb, true, false],
+		["a van at the curb that says it leaves one", 22.0, at_the_kerb, true, true],
+		["a crate against the houses", 11.0, building, false, false],
+		["the same crate that says it leaves a lane, and leaves 37", 11.0, building, true, false],
+		["a crate against the houses that says so and leaves 24", 24.0, building, true, true],
+		["a box in the middle", 3.0, any, false, true],
+		["a stall in the middle", 24.0, any, false, false],
+	]:
+		var row := _drafted(case[1], case[2], case[3], BodySpec.Lie.AS_IT_FACES)
+		var refusal := row.sidewalk_refusal()
+		t.check((refusal != "") == bool(case[4]), "%s is %s (%s)"
+				% [case[0], "refused" if refusal != "" else "let stand", refusal])
+	var unparked := _drafted(22.0, any, false, BodySpec.Lie.PARKED_ALONG)
+	t.check(unparked.sidewalk_refusal() != "", "a vehicle parked along its street that does not stand as one is refused")
+	var widened := _drafted(22.0, parked, false, BodySpec.Lie.PARKED_ALONG)
+	t.check(widened.sidewalk_refusal() == "", "and one that does is let stand (%s)" % widened.sidewalk_refusal())
+
+## A silent body `half` px round that stands on a sidewalk in the lane `lane`.
+func _drafted(half: float, lane: EventDef.Pavement, leaves_a_lane: bool, lies: BodySpec.Lie) -> EventDef:
+	var draft := EventDraft.new("drafted", Lattices.game())
+	var body := BodySpec.solid(GroundShape.point(half)).walked_round().parked()
+	draft.body(body.parked_along_its_street() if lies == BodySpec.Lie.PARKED_ALONG else body)
+	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
+	draft.in_the_lane(lane)
+	if leaves_a_lane:
+		draft.leaves_a_lane()
+	return draft.build()

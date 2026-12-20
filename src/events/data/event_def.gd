@@ -246,6 +246,7 @@ func _init(draft: EventDraft) -> void:
 	_sent_ahead = draft.drafted_sent_ahead()
 	_departs_at = draft.drafted_departs_at()
 	_pavement_side = draft.drafted_lane()
+	_leaves_a_lane = draft.drafted_leaves_a_lane()
 	_spans_the_street = draft.drafted_spans_the_street()
 	_closes_its_street = draft.drafted_closes_its_street()
 	_drawn_to_sack_piles = draft.drafted_is_drawn_to_sack_piles()
@@ -890,6 +891,43 @@ func ground_kinds() -> Array[int]:
 func sidewalk_lane() -> Pavement:
 	return _pavement_side
 
+## **Whether the row leaves her a lane of its sidewalk on purpose**: the food cart at the curb, the poster crew at the
+## wall. A body that stands still on a sidewalk and does not say so has to shut it (`sidewalk_refusal()`), so a strip
+## she fits through beside a van is a row refused on load and never a surprise on the street.
+func leaves_a_lane() -> bool:
+	return _leaves_a_lane
+
+var _leaves_a_lane: bool
+
+## **Whether a body of it leaves her no way past on a sidewalk**, standing as it does there (`SidewalkStance`), on
+## either kind of street: asked before the row has a street, so a row that shuts one kind is taken for one that shuts
+## its sidewalk. False for a row with no standing body.
+func shuts_its_sidewalk() -> bool:
+	_read_its_stances()
+	return _shuts_its_sidewalk
+
+## How far, at most, a body of it stands from the middle of the sidewalk tile it is placed on
+## (`SidewalkStance.moved_px()`), in px: what a room kept round a tile has to add to hold for the body. 0 for a row that
+## stands where it is put.
+func stands_off_its_tile_by() -> float:
+	_read_its_stances()
+	return _off_its_tile_by
+
+## Reads every way it may stand on a sidewalk, once: a row is never changed once it is built.
+func _read_its_stances() -> void:
+	if _off_its_tile_by >= 0.0:
+		return
+	_off_its_tile_by = 0.0
+	if moves() or obstructs_within() <= 0.0 or _spans_the_street:
+		return
+	for stance in SidewalkStance.every_one_of(self):
+		_off_its_tile_by = maxf(_off_its_tile_by, stance.moved_px())
+		_shuts_its_sidewalk = _shuts_its_sidewalk or stance.shuts_the_sidewalk()
+
+var _shuts_its_sidewalk := false
+## Under 0 until it is read.
+var _off_its_tile_by := -1.0
+
 ## Whether the row draws itself as a spread laid along its street's axis (`BodySpec.Lie.SPREAD`), so a
 ## corner, which belongs to two streets at once, is no ground for it.
 func lies_as_a_spread() -> bool:
@@ -984,12 +1022,13 @@ func answers_to_heat() -> bool:
 var _vehicle: VehicleSpec
 
 ## Which lane of a two-tile sidewalk an event wants. Almost nothing cares, and `ANY` is the default.
-## Two things do, because the lane makes sense of the thing: a parked van belongs at the kerb rather
-## than *in a traffic lane*, and a lorry reversing into a yard has to be backing into a building.
+## A few things do, because the lane makes sense of the thing: a van is parked beside a road rather
+## than *in a traffic lane*, and a lorry reversing into a yard has to be backing into a building. Where across
+## the sidewalk a body then stands is `SidewalkStance`'s.
 enum Pavement {
 	ANY,
-	## Against the kerb, with the carriageway on the other side of it. Where a vehicle parks, and
-	## where a food cart stands, leaving her the frontage lane.
+	## Against the kerb, with the carriageway on the other side of it: where a food cart stands, leaving her the
+	## frontage lane. A body stands on the tile it is put on.
 	AT_THE_KERB,
 	## Against the frontage, with a building wall behind it. Where a lorry backs in.
 	AGAINST_THE_BUILDING,
@@ -999,6 +1038,10 @@ enum Pavement {
 	## `_pavement_side`), and where a poster crew pastes (`SitedGround` asks it for a
 	## row whose `OnHerWay.pastes_a_front()` is set).
 	AT_THE_FRONT,
+	## **Parked beside a road**: placed on the tile against the kerb, where `AT_THE_KERB` is, and standing across its
+	## sidewalk so that she fits past on neither side (`SidewalkStance`). Every vehicle parked along its street, and the
+	## skip.
+	PARKED,
 }
 
 var _pavement_side: Pavement
@@ -1279,6 +1322,28 @@ func available_on(day: int) -> bool:
 		return false
 	return _last_day == 0 or day <= _last_day
 
+## **Why a body of the row may not stand on a sidewalk as it would**, in words, or `""` where it may
+## (`SidewalkStance`, on both kinds of street and both sidewalks): a body she cannot walk through either says it leaves
+## her a lane (`leaves_a_lane()`) and leaves one she fits through, or shuts the sidewalk. **A person is asked less**: one
+## stands in the middle of his sidewalk and may leave her a strip on either side where his noise is what shuts it
+## (`reaches_the_far_lane()`, the man with the leaf blower).
+func sidewalk_refusal() -> String:
+	if moves() or obstructs_within() <= 0.0 or _spans_the_street:
+		return ""
+	if not stands_on(GameEnums.TileType.SIDEWALK) and _pavement_side != Pavement.PARKED:
+		return ""
+	if is_parked_along_its_street() and _pavement_side != Pavement.PARKED:
+		return "is a vehicle parked along its street and does not stand as one (`in_the_lane(Pavement.PARKED)`)"
+	var shut_by_its_noise := _body.is_somebody() and reaches_the_far_lane()
+	for stance in SidewalkStance.every_one_of(self):
+		if _leaves_a_lane and stance.shuts_the_sidewalk():
+			return "says it leaves her a lane and leaves %.1fpx, under the %.0f she is wide" \
+					% [stance.widest_free(), SidewalkStance.HER_WIDTH]
+		if not _leaves_a_lane and not stance.shuts_the_sidewalk() and not shut_by_its_noise:
+			return "leaves %.1fpx of its sidewalk free, where she fits through %.0f, and does not say it leaves a lane" \
+					% [stance.widest_free(), SidewalkStance.HER_WIDTH]
+	return ""
+
 ## Checks the telegraph fairness contract from docs/EVENTS.md.
 ##
 ## AMBIENT events are exempt: each stands from dawn where its ambient source puts it, never drawn
@@ -1383,6 +1448,10 @@ func validate() -> bool:
 			return false
 	if _kind == GameEnums.EventKind.AMBIENT:
 		return true
+	var across_a_sidewalk := sidewalk_refusal()
+	if across_a_sidewalk != "":
+		push_error("event '%s' %s" % [_id, across_a_sidewalk])
+		return false
 	# Neither `AHEAD_OF_PLAYER` nor `TOWARD_PLAYER` has a tile, so the day's route rules
 	# (`StreetInvalidation`) cannot check that what it blocks leaves a route to a park. Anything that stands in
 	# the way is sited on the map; a transient one that merely *emits* is fine, and so is a lethal
@@ -1941,11 +2010,18 @@ func emission_at_distance(at_distance: float, at_intensity: float = -1.0) -> flo
 
 ## Whether the row is a stationary solid body the pavement does not pin to an edge
 ## (`_pavement_side` `ANY`) and that does not span the street: the body a pavement band's middle is
-## where it stands (`BodyStance.of()`). A row that spans the street stands at its kerb
+## where it stands, and its lane's line in the road (`BodyStance.of()`). A row that spans the street stands at its kerb
 ## (`stands_at_its_kerb()`) or on the middle of its street (`stands_mid_street()`) instead; no
 ## two of the three ever hold together.
 func stands_on_its_band_middle() -> bool:
 	return _is_an_unpinned_standing_body() and not _spans_the_street
+
+## Whether a sidewalk's lane the row wants says where across the sidewalk its body stands: parked beside a road, or
+## backing into a building (`SidewalkStance`). Read by `BodyStance.stands_without_a_map()`, since such a row is put on
+## no ground but a sidewalk beside a road or a wall. A row that leaves her a lane stands on the tile it is put on.
+func stands_by_its_lane() -> bool:
+	return not _route.moves() and obstructs_within() > 0.0 and not _leaves_a_lane \
+			and (_pavement_side == Pavement.PARKED or _pavement_side == Pavement.AGAINST_THE_BUILDING)
 
 ## Whether the row's body stands on the kerb beside the carriageway lane it is placed in rather
 ## than on the lane (`StreetLattice.curb_beside()`): a stationary solid body that spans the street

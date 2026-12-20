@@ -38,9 +38,9 @@ extends RefCounted
 ##
 ## **Keeps clear of a solid body by the body's own outline, not by the tile it stands on.**
 ## `CityMap.obstructed_tiles` records a tile only where a body covers the tile's centre — right for
-## the crowd, which walks a lane's centre line, and not enough for her: a kerbed `delivery_van`
-## (22px) covers only its own kerb tile, yet leaves the frontage tile beside it a 26px gap to the
-## wall for her 28px body, so a plan that read only the record walked her flush into the van.
+## the crowd, which walks a lane's centre line, and not enough for her: a `delivery_van` on a street running
+## across (22px) covers only the tile nearer the road's south side, yet leaves the other tile of its sidewalk a 20px
+## gap for her 28px body, so a plan that read only the record would walk her flush into the van.
 ## `body_clear_tiles()` adds every tile whose centre lies within `Tuning.PLAYER_BODY_RADIUS` of a
 ## stationary body's own surface, measured against the body's real shape, and every plan crosses
 ## those only where going round is dearer (see `plan()` for the price of each). **Every body and
@@ -498,9 +498,8 @@ func _tile_nearest_distance(tile: Vector2i, point: Vector2) -> float:
 
 ## How near a tile's centre may come to a solid body's own surface and still be planned through —
 ## her own `Tuning.PLAYER_BODY_RADIUS` (14px). A plan walks her down tile centres, so a centre
-## nearer a body than her radius is a step she can only take by pressing into it: the frontage tile
-## beside a kerbed `delivery_van` is 10px from the van's side, and so is the first lane of road
-## beside it. Her pram (`Stroller.PRAM_BODY_RADIUS`, 8px, on her circumference ahead of her) adds
+## nearer a body than her radius is a step she can only take by pressing into it: the tile behind a
+## `delivery_van` on a street running across is 4px from the van's side. Her pram (`Stroller.PRAM_BODY_RADIUS`, 8px, on her circumference ahead of her) adds
 ## nothing sideways, and ahead of her `ARRIVE_RADIUS` (10px) already turns her toward the next
 ## waypoint before it could touch.
 const _BODY_CLEARANCE := Tuning.PLAYER_BODY_RADIUS
@@ -508,7 +507,7 @@ const _BODY_CLEARANCE := Tuning.PLAYER_BODY_RADIUS
 ## How far round the body that caught her a leg keeps off afterwards, measured the same way — her
 ## radius plus half a tile (30px). Wider than `_BODY_CLEARANCE` because a stall proves the ordinary
 ## clearance was not enough here, and narrow enough to leave a street's second lane open past a
-## kerbed van: that lane's centre is 42px from the van's side.
+## parked van: that lane's centre is 48px or more from the van's side.
 const _CAUGHT_CLEARANCE := Tuning.PLAYER_BODY_RADIUS + Tuning.TILE_SIZE * 0.5
 
 ## Every tile whose centre lies within `_BODY_CLEARANCE` of a standing body's own surface — see that
@@ -1169,9 +1168,8 @@ const _NUDGE_STEP := 2.5
 
 ## The point of `tile` farthest from every standing body's surface and every wall beside it, or
 ## its centre where nothing is near. **A plan walks tile centres, and a gap can fit her only off
-## them**: two vans at the kerb either side of a two-lane road leave 48px between their sides, 10px
-## either side of her 28px body if she walks the line between the lanes, and 8px short of her
-## radius on either lane's centre, so walking a lane she scrapes one van and stalls against it.
+## them**: where two bodies leave less than two tiles between their sides, the line between two lanes may clear
+## both and either lane's centre scrape one, and walking that lane she stalls against it.
 ## Asked only of a tile the plan crosses in a body's clearance; everywhere else a tile's centre is
 ## already at least `_BODY_CLEARANCE` from every body.
 func _roomiest_point(tile: Vector2i) -> Vector2:

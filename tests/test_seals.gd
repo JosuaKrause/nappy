@@ -1093,17 +1093,17 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 					% [name, barrier.barrier_width(), section.width_px()])
 
 ## **A soft seal leaves the roadway of a street of any width open**: the strip between the two bodies of each soft
-## pair as the day's pass sites it, read off their solid pieces. The numbers are the narrowest strip any pair
-## leaves, worked out by hand: the moving van's pair, whose body is 48px wide and stands on the middle of the
-## sidewalk's tile at the curb, so it reaches into the road by 24px less half that tile, 8px beside a tile of
-## 32, 6 beside one of 36 and 4 beside one of 40, on either side.
+## pair as the day's pass sites it, read off their solid pieces. **No body of one reaches over the curb's line**, so
+## the narrowest strip any pair leaves is the road and what the widest pair leaves of its sidewalks, worked out by
+## hand: the roadworks' bodies are as wide as the narrower of the two kinds of sidewalk and stand on the middle of
+## theirs, so they leave the road and, on the player's street running up, 4px of each sidewalk (80 less 72, halved).
 func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner) -> void:
 	# Each lattice's narrowest strip, for its street running up and then for the one running across.
 	var by_hand: Array[Array] = [
-		[Lattices.game(), 48.0, 48.0],
-		[Lattices.seven_up_six_across(8, 2), 80.0, 48.0],
-		[Lattices.nine_up_eight_across(8, 2), 144.0, 112.0],
-		[Lattices.the_players_streets(), 120.0, 84.0],
+		[Lattices.game(), 64.0, 64.0],
+		[Lattices.seven_up_six_across(8, 2), 96.0, 64.0],
+		[Lattices.nine_up_eight_across(8, 2), 160.0, 128.0],
+		[Lattices.the_players_streets(), 136.0, 96.0],
 	]
 	for row: Array in by_hand:
 		var lattice: StreetLattice = row[0]
