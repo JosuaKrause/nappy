@@ -52,6 +52,14 @@ place by `Tuning.TILE_SIZE` or multiplies a tile's number by it: it asks the gri
 `tile_rect_to_world()`, `tile_at()`, `span_from()`, `size_beyond()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
 grid, with a table of the sites that stay (a length counted in tiles inside a block) and of those a later step converts.
 
+**The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
+finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
+that is no city). It holds a `Fixture` for each, today the street trees alone (a precinct's posts are in the map's own record and the
+main road's traffic lights are the city's), and answers the ones of a kind, the tiles
+the day is refused for them, the streets that have one and the one nearest a place. Where a thing stands is decided by its
+placer (`StreetTrees`), which only that object asks; the city's drawing, the closures, the seals and the ground a row
+is offered all ask the map's fixtures.
+
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
 literal (the event locations per street, the crowd population per corridor, the arterial index), so a
@@ -1838,8 +1846,9 @@ on a tree-lined street too, stands its whole-street scene on a pit rather than b
 empties it. It is the single exception to "a tree and an event never share ground" — see
 "Rendering (2.5D)" below, and `docs/EVENTS.md`, "Where in the city, and why".
 
-`StreetTrees.planted()` is the one source of truth all of them read — what `City` draws, which
-segment may carry a felled tree, and which pit that felled tree takes — so the closure marker's
+The map's fixtures (`CityMap.fixtures()`, `CityFixtures`) are the one source of truth all of them
+read — what `City` draws, which segment may carry a felled tree, and which pit that felled tree
+takes — so the closure marker's
 picture and the standing trees beside it can never be two different species.
 
 **A closure is silent, and so is every seal but one.** A `RoadClosure` contributes nothing to the
@@ -3087,6 +3096,7 @@ Top-down camera with a fake vertical extrusion:
   its line than the empty blocks the spacing needs between the last pit one could plant and the
   first pit of the other, checked before either is planted, so the floor holds along the whole
   line and not only inside one run. `StreetTrees.planted()` is the one function that decides,
+  asked once by the map's fixtures (`CityFixtures`), which everything else asks,
   fixed for the run like a building rather than rebuilt daily like a park's own trees, since a
   street's frontage does not change with what a block behind it currently is. A tree stands at the
   kerb-side tile of a pavement, never within a
@@ -3115,7 +3125,7 @@ Top-down camera with a fake vertical extrusion:
   and `CityMap.is_tree_pit_emptied` is what `City.refresh_street_trees()` reads to leave that one
   prop undrawn for the day. The planting itself never changes: where a city's trees stand is a
   fact about the run, which one is lying in the road is a fact about the day, so the day's answer
-  lives beside `closed_tile_set()` rather than inside `StreetTrees`.
+  lives beside `closed_tile_set()` rather than inside the map's fixtures.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
   correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
   `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block
