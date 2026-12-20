@@ -71,10 +71,24 @@ what clips a car's horn short.
 **The horn is as long as the road she stands on is wide, and timed from the car's nose.**
 `Tuning.car_horn_time()` is asked for the road under her (`WorldMap.road_px_at()`, the wider of the two
 in a junction box), by the crowd's cars and the events' alike, so a street's width changes its horn
-and no number has to follow. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` times it from its middle:
-its nose is no danger, and one rolling to a stand beside her would sound at every stop. Never write the horn's seconds or the watch's px down a second time.
+and no number has to follow. **A crowd car that speeds up counts the way it covers speeding up**
+(`CarStrategy.travel_speeding_up()`: from the speed it has, at `CarStrategy.CAR_ACCELERATE`, to its lane's
+own speed, and at that speed for the rest of the horn), one formula for every car, so one pulling off
+toward her warns her a whole horn before its nose reaches her; a car at its speed counts that speed, and
+is warned no longer for it. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` and not speeding up times it
+from its middle: its nose is no danger, and one rolling to a stand beside her would sound at every stop,
+so a car queueing beside her stays silent. Never write the horn's seconds or the watch's px down a second time.
+
+**Nearer than that reach, a car does not start toward her** (`CarStrategy._stand_for_her()`): a crowd car
+not yet speeding up, outside a turn, with her on the road in front of it within the way it would cover
+speeding up in her road's horn, keeps the speed it has instead of speeding up, so a standing car stays
+standing. It sounds its horn once it has stood a horn's length for her, and drives off once it has stood
+two, so a stand never holds its queue for good while she stands still there — the patience an event
+car has not (`EventCarDriving` stands for as long as she stays in its lane), and it is counted only
+while nothing else holds the car.
 `tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
-the watch against the fastest car, and drives cars at her to read the warning she gets, so **a change
+the watch against the fastest car, and drives cars at her and lets standing ones go in front of her to
+read the warning she gets, so **a change
 to the horn, to `CAR_SPEED`, or to either watch fails that suite rather than only on the street** if
 they stop agreeing. Nothing checks it at boot.
 

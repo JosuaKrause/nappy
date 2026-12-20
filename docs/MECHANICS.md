@@ -614,13 +614,19 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    | 96px | 2.09 s | 2.2 s |
    | 128px | 2.78 s | 2.9 s |
 
-   A car too slow to run anybody over times it from its middle instead, so the last of a car's roll to
-   a stand beside her sets off no new horn. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
+   A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
+   toward her warns her as long before its nose reaches her as one at its speed does. A car too slow to
+   run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
+   a stand beside her, or a queue standing beside her, sets off no horn. **And a car nearer her than
+   it would cover speeding up in a horn does not start toward her**: a car standing in front of her on
+   the road stays standing, sounds its horn once it has stood a horn's length for her and drives off once
+   it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
+   stands there. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
    of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
    stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
    horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
    strike and the give-way scan use. `tests/test_tuning_fairness.gd`'s traffic check holds all of it,
-   by formula and by cars driven at her.
+   by formula, by cars driven at her and by standing cars let go in front of her.
 
 The horn also raises the **exclamation mark over the player**, the load-bearing cue of the visual
 vocabulary. See docs/EVENTS.md.

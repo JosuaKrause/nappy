@@ -20,6 +20,8 @@ func run(t: TestRunner) -> void:
 	_test_the_horn_is_long_enough_to_cross_the_carriageway(t)
 	await _test_a_car_driven_at_her_warns_her_in_time(t)
 	await _test_a_car_driven_into_a_box_warns_for_the_wider_road(t)
+	await _test_a_car_that_pulls_off_at_her_warns_her_in_time(t)
+	await _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t)
 	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
@@ -135,6 +137,141 @@ func _the_warning_of_a_car(t: TestRunner, lattice: StreetLattice, vertical: bool
 		return -1.0
 	var ticks: int = at["strike"] - at["horn"]
 	return float(ticks) / float(Engine.physics_ticks_per_second)
+
+## The roads a car pulls off on, as `[lattice, whether the street runs up the screen]`: today's of 64px, and the
+## player's of 96 across and 128 up.
+func _roads_pulled_off_on() -> Array[Array]:
+	return [[Lattices.game(), true], [Lattices.the_players_streets(), false], [Lattices.the_players_streets(), true]]
+
+## The px a car covers in `seconds` from a stand, speeding up at `CarStrategy.CAR_ACCELERATE` to `speed` and going on
+## at it: as far as the horn of a car pulling off reaches.
+func _covered_from_a_stand(seconds: float, speed: float) -> float:
+	var speeding := speed / CarStrategy.CAR_ACCELERATE
+	if seconds <= speeding:
+		return CarStrategy.CAR_ACCELERATE * seconds * seconds * 0.5
+	return speed * speeding * 0.5 + speed * (seconds - speeding)
+
+## **A car that pulls off from a stand warns her in time, however near her it stood**: at the slowest and the fastest
+## a car goes, in both lanes of roads of 64, 96 and 128px, standing in its lane `from_nose` px in front of a car that
+## stood and is let go, she is warned at least as long before its nose reaches her as she needs to walk the road. From
+## just past the reach a horn has as the car pulls off (`_covered_from_a_stand()` in the road's horn) it is the horn
+## counted while it speeds up; from 40px it is the car that stands for her, sounds its horn
+## while it stands and drives off a horn later. Either way it is let go and does not stand for good: she is struck in
+## the end, since she never moves.
+func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
+	for road: Array in _roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var needs := Tuning.required_horn_time(street.road_px())
+		for lane: int in street.road_lanes():
+			for speed: float in [Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y]:
+				var reach := _covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed)
+				for from_nose: float in [40.0, reach + 2.0]:
+					var met := await _a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
+					var what := "a car of %.0fpx/s standing %.0fpx from her in lane %d of a road of %.0fpx" \
+							% [speed, from_nose, lane, street.road_px()]
+					t.check(met["horn"] >= 0.0 and met["strike"] >= 0.0,
+							"%s is let go, warns her and reaches her (horn %.2fs, strike %.2fs)"
+							% [what, met["horn"], met["strike"]])
+					t.check(met["strike"] - met["horn"] >= needs and met["strike"] >= needs,
+							"%s warns her %.2fs before its nose reaches her, %.2fs after it is let go, at least the %.2fs to walk the road"
+							% [what, met["strike"] - met["horn"], met["strike"], needs])
+
+## **Nearer than a horn could warn her, a car does not run her over while she walks off at once, and drives off once
+## she has**: let go 40px behind her, it stands while she walks across the road to its far curb, sounds nothing at her,
+## and drives within a horn of being let go.
+func _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t: TestRunner) -> void:
+	for road: Array in _roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var met := await _a_car_pulling_off_at_her(t, lattice, vertical, street.road_lanes()[1], Tuning.CAR_SPEED.x,
+				40.0, true)
+		t.check(met["strike"] < 0.0 and met["horn"] < 0.0,
+				"walking off a road of %.0fpx in front of a car let go 40px from her, she is neither warned nor struck (%.2fs, %.2fs)"
+				% [street.road_px(), met["horn"], met["strike"]])
+		t.check(met["drives"] >= 0.0 and met["drives"] <= Tuning.car_horn_time(street.road_px()),
+				"and it drives off %.2fs after it is let go, within a horn of %.2fs"
+				% [met["drives"], Tuning.car_horn_time(street.road_px())])
+
+## One car of the crowd standing in lane `lane` of the fourth street of that direction on a map of nothing but
+## `lattice`'s streets, held there by an event figure in front of it (the crowd stands for one, `CarStrategy`), with
+## her standing on the road `from_nose` px in front of its nose; then the figure goes and the crowd is handed her, and
+## she stands there or, `walks_off`, walks at once across the road to its far curb. The seconds from then to the car's
+## first horn at her, to its strike and to the first tick it drives fast enough to strike anybody, each -1 for never.
+func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: bool, lane: int, speed: float,
+		from_nose: float, walks_off: bool) -> Dictionary:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var crowd := a_crowd(t, map)
+	crowd.leave_out(true, false)
+	var street := lattice.streets(vertical)
+	var heading := (Vector2.DOWN if vertical else Vector2.RIGHT) * CrowdLanes.road_direction(street, lane)
+	var line := CrowdLanes.lane_centre(street, 3, lane)
+	# She stands in the middle of the fourth block along the street, and the car stands where its nose is
+	# `from_nose` short of her: placed further back still, it drives up to the figure in front of that place.
+	var along := lattice.cross_streets(vertical).end_px(3) + lattice.block() * Tuning.TILE_SIZE * 0.5
+	var her_place := Vector2(line, along) if vertical else Vector2(along, line)
+	var stands_at := her_place - heading * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose)
+	var placed := crowd.add_recipe_actor("car", CrowdAgent.Kind.CAR, stands_at - heading * 120.0, heading, speed, 1)
+	t.check(placed["error"] == "", "the car is placed: %s" % placed["error"])
+	var car: CrowdAgent = placed["actor"]
+	var figure := MoveProposal.new()
+	figure.use_body_radius(8.0)
+	figure.be_walked_round(true)
+	var figure_at := stands_at + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK + 8.0)
+	# Stepped into place from beside the lane on the second tick, as a figure that has moved: the crowd gives way
+	# to a figure that moved and not to one that was only put there.
+	map.list_move(figure, figure_at + heading.orthogonal() * 6.0)
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	var bus: BUS = BUS.new()
+	crowd.use_bus(bus)
+	crowd.use_focus(FakeCrowdFocus.new(her_place))
+	var at := {}
+	var now := [0]
+	bus.car_near_miss.connect(func(_where: Vector2) -> void:
+		if not at.has("horn"):
+			at["horn"] = now[0])
+	bus.hard_fail_triggered.connect(func(_why: String) -> void: at["strike"] = now[0])
+	var off := her_place + heading.orthogonal() * (street.road_px() if lane == street.road_lanes()[0] else -street.road_px())
+	var each := func(ticks: int) -> bool:
+		now[0] = ticks
+		if ticks == 2:
+			figure.place(figure_at)
+		if not at.has("let go"):
+			# Let go once it has stood a little while, with her `from_nose` in front of where it stands.
+			if ticks < 30 or car.speed() > 0.0:
+				return false
+			at["let go"] = ticks
+			map.unlist_move(figure)
+			her.global_position = car.global_position + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose)
+			crowd.use_player(her)
+			return false
+		if walks_off:
+			her.global_position = her.global_position.move_toward(off,
+					Tuning.WALK_SPEED * Engine.time_scale / Engine.physics_ticks_per_second)
+		if not at.has("drives") and car.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
+			at["drives"] = ticks
+		return at.has("strike") or (walks_off and at.has("drives") and ticks - int(at["drives"]) > 60)
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(10.0), PhysicsTicks.FASTER, each)
+	map.unlist_move(figure)
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	crowd.use_bus(null)
+	her.free()
+	bus.free()
+	free_crowd(crowd)
+	var met := {}
+	for what: String in ["horn", "strike", "drives"]:
+		met[what] = float(int(at[what]) - int(at["let go"])) / float(Engine.physics_ticks_per_second) \
+				if at.has(what) and at.has("let go") else -1.0
+	return met
 
 ## **The cars of the events keep the same contract**, the patrol car, the fire truck and the unmarked van
 ## (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's
