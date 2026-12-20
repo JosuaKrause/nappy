@@ -15,4 +15,4 @@ priority: now
 **Items.**
 1. [every-person-who-stands-in-one-place-has-some-motion.md](every-person-who-stands-in-one-place-has-some-motion.md): who stands still today, what would move each, the rules, the cost and the order.
 
-**Proposed, not asked for:** every mechanism in the item (which picture, which part, which period), the order of the steps, and the budget for redraws. The player's words give the ask and nothing else; the plainer alternative to any of it is one kind built first and shown as a clip, which the item's order does.
+**Proposed, not asked for:** every mechanism in the item (which picture, which part, which period), the order of the steps, and the budget for redraws. The player's words give the ask and nothing else; the plainer alternative to any of it is one kind built first and judged in the game, which the item's order does.
