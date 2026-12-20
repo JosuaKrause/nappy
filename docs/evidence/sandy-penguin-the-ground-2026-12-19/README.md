@@ -187,6 +187,8 @@ Each of them is darker than its ground in the mean, on all three grounds. Today 
 - **The alley is hardly lighter than the road**, 4 at noon and 2 at dusk. Where a house's shade lies on it, its stones tell it more than its color.
 - **The chalk mark at its faintest is a little weaker on the alley than on the dark setts**: 30 over its ground at noon where it was 34, 15 at dusk where it was 17.
 - The gutter of an alley that runs across the screen looks a little like a ledge.
+- The quiet square's six-sided stones look a little like scales.
+- A dark edge of the curb shows its height on the north sidewalk alone; on the other three sides the curb is a pale band.
 - In an alley that runs up the screen the eastern house's shade ends along the gutter, so the two halves look more apart than the paving makes them.
 
 ## Choices nobody asked for
