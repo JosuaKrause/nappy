@@ -1302,8 +1302,8 @@ func index_posts() -> void:
 			tiles.append_array(rect_tiles(layout.monument_rect()))
 	_blocked.lay_posts(tiles)
 
-## Lays what stands on the streets for the whole run (`fixtures()`, `CityFixtures.laid_for()`), replacing
-## whatever was laid before. Whatever finishes the map calls it once, last: the generator and
+## Lays the city's fixtures, today the street trees alone (`fixtures()`, `CityFixtures.laid_for()`),
+## replacing whatever was laid before. Whatever finishes the map calls it once, last: the generator and
 ## `restored()`, when the streets, the blocks and the home are final, and the scene recipes' city
 ## builder again when it has changed which trees stand (`set_recipe_tree_moves()`, or
 ## `set_recipe_trees()` with `keep_dawn_ground()`).

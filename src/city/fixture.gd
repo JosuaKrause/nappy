@@ -1,7 +1,6 @@
 class_name Fixture
 extends RefCounted
-## One fixed thing of the city, standing in one place for the whole run: what it is, where it
-## stands, and the ground round it the day is refused. A value the thing's placer fills in once and
+## One of the city's fixtures, standing in one place for the whole run: what it is, where it stands, and the ground round it the day is refused. A value the thing's placer fills in once and
 ## nobody writes again; the one object that holds every one of them is the map's (`CityFixtures`,
 ## `WorldMap.fixtures()`), and it is asked there.
 

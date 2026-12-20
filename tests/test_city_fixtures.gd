@@ -1,5 +1,5 @@
 extends RefCounted
-## **The one object that owns what stands on the streets for the whole run** (`CityFixtures`): what it
+## **The one object that owns the city's fixtures, today the street trees alone** (`CityFixtures`): what it
 ## answers about fixtures it is handed, on a grid whose tiles differ in size where a tile is asked for, and
 ## how a map hands it out (`WorldMap.fixtures()`, `CityMap.lay_fixtures()`).
 ##

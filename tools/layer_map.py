@@ -113,7 +113,7 @@ FILES: dict[str, str] = {
     "src/city/block_layout.gd": "model",
     "src/city/block_plan.gd": "model",
     "src/city/city_exit.gd": "data",
-    # what stands on the streets for the run, laid once from the finished map and held by it
+    # the city's fixtures, today the street trees alone, laid once from the finished map and held by it
     "src/city/city_fixtures.gd": "model",
     "src/city/city_generator.gd": "model",
     "src/city/city_map.gd": "model",
