@@ -4,4 +4,4 @@
 
 **The player's words:** "we need to be careful about placing them" (inbox #2445 in plush-yak); the bench from the side is the entry dappled-gecko's ask, which joins this step.
 
-**Files:** `park_fixture_plan.gd`, `fixture_kinds.gd`, `park_people.gd`. **Waits for:** step 19b. **city**, **crowd-traffic**, **cues**, **designing-classes** and **godot** govern the files. **Checks:** as step 19b.
+**Files:** `park_fixture_plan.gd`, `fixture_kinds.gd`, `park_people.gd`. **Waits for:** step 19b. **city**, **crowd-traffic**, **cues**, **designing-classes** and **godot** govern the files. **Checks:** as step 19b. **Shown:** a park's path with its things so far, with her in the still.

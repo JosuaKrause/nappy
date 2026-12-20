@@ -6,4 +6,4 @@
 
 **What it is:** `fixture_kinds.gd` lays the bin: 50 alone in a spot and about 50 beside another kind (the bin is rolled first; it stands 8 px beside a mailbox, a relay mailbox, newspaper boxes or a stand, on every second such spot), its foot's middle 14 px behind the road's edge so that its trash lies on the sidewalk. It is drawn nearly empty on every day until the next step gives it its states.
 
-**Files:** `fixture_kinds.gd`. **Waits for:** step 12. The entry spotted-stork's item (step 14 of the plan, the bin's state follows the day) follows it. **city** and **verify** govern the file. **Checks:** as step 12.
+**Files:** `fixture_kinds.gd`. **Waits for:** step 12. The entry spotted-stork's item (step 14 of the plan, the bin's state follows the day) follows it. **city** and **verify** govern the file. **Checks:** as step 12. **Shown:** the screens counted against 3.4, and a stretch of curb with a spot and a parked van.

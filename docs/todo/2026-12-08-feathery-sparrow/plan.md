@@ -125,16 +125,16 @@ second line; the blocked sidewalk is never asked without a way across.
 
 - **It can be read as the thing's heading.** The sign sits left of the picture when it points left, right
   otherwise, so it points away from the picture. The dog's side picture faces right; an arrow on its right
-  can read "the dog goes that way". Nothing measures this; step B's stills show all four directions. Held
+  can read "the dog goes that way". Nothing measures this; the stills of the way across show all four directions. Held
   ready, not built: the picture mirrored to look away from the arrow.
 - **It points across from where she stands, not at a crosswalk.** On days with no route, 15 of 71 *cross*
   arrows had bare road across from her (the critique's probe, `critic/noroute.txt`). A player who steps there gets "I shouldn't
   walk in the road. I'll use the crosswalk.", which replaces the cloud at once. Accepted: the arrow says
   which side, the stripes are how (the lesson's words in `docs/EVENTS.md` are "cross the street at the
-  crosswalk"), and the second thought refines the first. Step B counts these and shows one.
+  crosswalk"), and the second thought refines the first. The probe counts these.
 - **Other arrows are on the screen.** The home arrow (blue, at the screen's edge, while she carries the
-  sleeping baby home) and the task arrow (red) answer other questions and can point another way. Step B
-  shows one walk home with both.
+  sleeping baby home) and the task arrow (red) answer other questions and can point another way. The walk home with both
+  is not shown, since the probe's walk ends before the return phase.
 - **At the tutorial's corner it does not say the turn after it.** The far sidewalk is on the route's
   ground (`TutorialRoute.runs_over()`), so no wrong-way thought follows the crossing; a player who walks
   on past the far corner is turned by the wrong-way cloud, as today.
@@ -376,7 +376,7 @@ line follower** (walks the route's line 1.5 s after his thought, then crosses) a
 of the way he comes); and **gate 3a**, the stall's thought stands 3.7 s or more on as many walks as on
 main. Step D runs all four over the 450 seeds, bare and with the touch controls' covered corners, and
 prints his loudest noise on her beside her nearest distance. Step C runs them to show a picture moves no
-number. Steps A and B run both readers on seeds 1 to 30, both days.
+number. The probe's both readers run on seeds 1 to 30, both days.
 
 ### 6.2 What was run for this plan
 
@@ -404,7 +404,7 @@ since); `probes/stand_whole.py` reads the probe's per-tick lines; `probes/tally-
 
 **The after-landing case stays open.** The entry says a follower who crossed as told on seed 6, landed on
 the far sidewalk and walked on along her route met him at 15 px, and that a fix "is measured by the game's
-own runs". Step B tells her to make that crossing and step D moves where he is when she lands; neither
+own runs". The arrow tells her to make that crossing and step D moves where he is when she lands; neither
 fixes it. Step D runs the game's own burst of that walk before and after and reports his distance and
 noise at her nearest; it is no gate of this plan.
 
@@ -439,9 +439,6 @@ noise at her nearest; it is no gate of this plan.
 
 In the pull requests, never in chat.
 
-- **Step B, stills**, each beside the same frame on main: the tutorial's corner as the cloud goes up, from
-  the top and from the bottom (seeds 6 and 1); the man shouting on seed 22 with the U-turn arrow; a dog
-  walker on her own sidewalk on a later day; one arrow over bare road; one walk home with the home arrow.
 - **Step C, the sheet first**: the five stand and ten bark pictures at their own size and three times it,
   each beside its rest frame; then a sheet of the pose in all eight sectors, in, standing and out.
 - **Step D, bursts and a clip**: seeds 6 and 1, both readers, a burst from his stop to his walking on
@@ -483,7 +480,7 @@ who stands whole on the screen is the standing picture.
 - Who: the fifteen drawings are **svg-art** work, come first in the branch and go to the player as a sheet
   before the code (the back views first); one builder if it draws, or a drawing agent and then a coder on
   one branch.
-- Waits for: whoever holds `assets/atlases/membership.json` at the time, and for nothing else (not for B).
+- Waits for: whoever holds `assets/atlases/membership.json` at the time, and for nothing else.
   Measured by: 6.4; the entry's
   gates equal to main's to the walk; shown: the sheets.
 

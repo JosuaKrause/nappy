@@ -4,4 +4,4 @@
 
 **The player's words:** "we need to be careful about placing them" (inbox #2445 in plush-yak); "I want to see everything we planned in game" (inbox #2451 in bouncy-finch).
 
-**Files:** `park_fixture_plan.gd`, `fixture_kinds.gd`. **Waits for:** step 19c. **city**, **cues**, **designing-classes** and **godot** govern the files. **Checks:** as step 19b.
+**Files:** `park_fixture_plan.gd`, `fixture_kinds.gd`. **Waits for:** step 19c. **city**, **cues**, **designing-classes** and **godot** govern the files. **Checks:** as step 19b. **Shown:** a park's path with its things so far, with her in the still.

@@ -20,7 +20,7 @@ priority: now
 | Round | Built side by side | She sees |
 |---|---|---|
 | 1 | P1, 1 | nothing |
-| 2 | 2, 3, P2 | **lamps at the crossings**; the taller traffic lights |
+| 2 | 2, 3, P2 (P2 is not beside step 2 if step 2 writes `membership.json`; its item says) | **lamps at the crossings**; the taller traffic lights |
 | 3 | 4, 5 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
