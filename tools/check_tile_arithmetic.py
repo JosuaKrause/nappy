@@ -164,11 +164,6 @@ STILL_TO_DO: dict[str, str] = {
     "src/crowd/lane_strategy.gd": "W2, the crowd asks its street for a place",
     "src/crowd/walker_door_hold.gd": "W2, the crowd asks its street for a place",
     "src/crowd/walker_strategy.gd": "W2, the crowd asks its street for a place",
-    "src/city/city_decals.gd": "W4, the ground laid into each tile's rectangle",
-    "src/city/scenery_ground.gd": "W4, the ground laid into each tile's rectangle",
-    "src/city/sea_wall_splash.gd": "W4, the ground laid into each tile's rectangle",
-    "src/city/south_water_tile.gd": "W4, the ground laid into each tile's rectangle",
-    "src/dev/debug_layers.gd": "W4, the ground laid into each tile's rectangle",
 }
 
 
