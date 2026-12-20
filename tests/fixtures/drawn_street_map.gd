@@ -23,11 +23,13 @@ const PLAYGROUND_SIDE := 3
 ## where `home_block` is no negative coordinate, her home on that block with its door notch on the
 ## block's south side, and, where `swing_park` is no negative coordinate, a park on that block that the
 ## day `SWING_DAY` sends her to: its whole block open ground, a playground of `PLAYGROUND_SIDE` tiles
-## in its middle, and a park on each of `parks`: its whole block open ground, calm every day. The streets are `lattice`'s.
+## in its middle, and a park on each of `parks`: its whole block open ground, calm every day, and on each
+## of `zones`, a park of more than one block (the blocks it covers), the streets between its blocks absorbed. The streets
+## are `lattice`'s.
 static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[Vector4i] = [],
 		home_block := Vector2i(-1, -1), swing_park := Vector2i(-1, -1),
 		alleys: Array[Vector2i] = [], swing_blocks := Vector2i.ONE,
-		parks: Array[Vector2i] = [], lattice := Lattices.game()) -> CityMap:
+		parks: Array[Vector2i] = [], lattice := Lattices.game(), zones: Array[Rect2i] = []) -> CityMap:
 	var map := StreetMap.full(main_road, precincts, lattice)
 	map.set_recipe_trees(trees)
 	var notch := Rect2i()
@@ -39,10 +41,12 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 	for block in alleys:
 		_lay_an_alley(map, block)
 	for block in parks:
-		_lay_a_park(map, block)
+		_lay_a_park(map, Rect2i(block, Vector2i.ONE))
+	for footprint in zones:
+		_lay_a_park(map, footprint)
 	if swing_park.x >= 0:
 		_lay_the_swing_park(map, swing_park, swing_blocks)
-	elif not alleys.is_empty() or not parks.is_empty():
+	elif not (alleys.is_empty() and parks.is_empty() and zones.is_empty()):
 		_paint(map)
 	if notch.has_area():
 		map.fill_rect(notch, GameEnums.TileType.HOME)
@@ -62,17 +66,7 @@ static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i
 	plan.force_open_on(SWING_DAY)
 	plan.then(GameEnums.BlockPurpose.REQUISITIONED, SWING_DAY, GameEnums.BlockCause.TAKEN)
 	map.plan_block(anchor, plan)
-	if blocks != Vector2i.ONE:
-		map.record_zone(anchor, footprint)
-		for y in range(footprint.position.y, footprint.end.y):
-			for x in range(footprint.position.x, footprint.end.x):
-				map.record_zone_member(Vector2i(x, y), anchor)
-		for y in range(footprint.position.y + 1, footprint.end.y):
-			for x in range(footprint.position.x, footprint.end.x):
-				map.mark_street_absent(Vector3i(x, y, 0))
-		for x in range(footprint.position.x + 1, footprint.end.x):
-			for y in range(footprint.position.y, footprint.end.y):
-				map.mark_street_absent(Vector3i(x, y, 1))
+	_record_the_zone(map, footprint)
 	var layout := BlockLayout.new()
 	layout.carve_open_ground(lot)
 	var middle := lot.position + (lot.size - Vector2i(PLAYGROUND_SIDE, PLAYGROUND_SIDE)) / 2
@@ -80,12 +74,31 @@ static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i
 	map.carve_block(anchor, layout)
 	_paint(map)
 
-## Plans `block` as a park that stays one, and carves its whole block as open ground.
-static func _lay_a_park(map: CityMap, block: Vector2i) -> void:
-	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
+## Records a lot of more than one block as `CityGenerator` records a calm zone: its blocks belong to the
+## first of them and the streets between them are absent from the lattice. Nothing for one block.
+static func _record_the_zone(map: CityMap, footprint: Rect2i) -> void:
+	if footprint.size == Vector2i.ONE:
+		return
+	var anchor := footprint.position
+	map.record_zone(anchor, footprint)
+	for y in range(footprint.position.y, footprint.end.y):
+		for x in range(footprint.position.x, footprint.end.x):
+			map.record_zone_member(Vector2i(x, y), anchor)
+	for y in range(footprint.position.y + 1, footprint.end.y):
+		for x in range(footprint.position.x, footprint.end.x):
+			map.mark_street_absent(Vector3i(x, y, 0))
+	for x in range(footprint.position.x + 1, footprint.end.x):
+		for y in range(footprint.position.y, footprint.end.y):
+			map.mark_street_absent(Vector3i(x, y, 1))
+
+## Plans the blocks `footprint` covers as one park that stays one, and carves its whole lot as open ground.
+static func _lay_a_park(map: CityMap, footprint: Rect2i) -> void:
+	var anchor := footprint.position
+	map.plan_block(anchor, BlockPlan.of(GameEnums.BlockPurpose.PARK))
+	_record_the_zone(map, footprint)
 	var layout := BlockLayout.new()
-	layout.carve_open_ground(map.lattice().block_rect(block))
-	map.carve_block(block, layout)
+	layout.carve_open_ground(map.lattice().blocks_rect(footprint))
+	map.carve_block(anchor, layout)
 
 ## Paints the map's planned blocks as the day `SWING_DAY` has them (`CityMap.repaint()`): the alleys a case
 ## draws are alley ground only once painted, which the swing park's own laying does for itself.
