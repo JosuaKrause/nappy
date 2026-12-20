@@ -61,7 +61,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | What the line asks | Lines | Who answers | What happens |
 |---|---|---|---|
 | Which tile a place is in, where a tile's middle or rectangle is, **through the map** (`WorldMap.world_to_tile()`, `tile_to_world()`, `tile_rect_to_world()`) | every call | the map, from its grid | right already |
-| The same, **by hand** (a place divided by 32, a tile's number times 32) | 87 | `TileGrid`, through the map | moved (W1, W2) |
+| The same, **by hand** (a place divided by 32, a tile's number times 32) | 87 | `TileGrid`, through the map | moved (W2: the crowd's) |
 | A width or a place **across a street** | 7, and 6 lane middles | `StreetSection`, in px | moved (W3) |
 | The lattice's own sums | 16 | `StreetLattice`, `StreetSection` | rewritten once (W3) |
 | How many tiles cover a reach (a reach over 32, rounded up) | 27 | stays | still enough: no tile is under 32 |
@@ -216,9 +216,9 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 | **H, T1, T2, I, J, K, T4, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only |
 | **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
 
-- **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. Everything else waits for #2416, which is in its last review.
+- **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. The steps of section 8 wait for what their rows name.
 - **W3 and W4** touch different files and run side by side; W2 joins them once F is merged. E2 follows W3, S follows E2, C follows S and W2.
-- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script. W1 to W4 and E2 move no px. S moves parked bodies by a few px: its builder runs the save's and the recipes' suites and redrafts a recipe whose drafted field moved.
+- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script. W2 to W4 and E2 move no px. S moves parked bodies by a few px: its builder runs the save's and the recipes' suites and redrafts a recipe whose drafted field moved.
 - **No release is cut from G until T3, T4 and K are in**, as signed.
 
 **The checks of each step**

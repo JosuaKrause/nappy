@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import io
 import sys
 import tempfile
 import unittest
@@ -100,6 +101,37 @@ class CheckTileArithmeticTests(unittest.TestCase):
         owner = "extends RefCounted\n\nconst TILE := float(Tuning.TILE_SIZE)\n"
         found = hits({"src/city/building.gd": owner, "src/ui/hud.gd": reader("var at := Building.TILE * count")})
         self.assertEqual([hit for hit in found if "hud.gd:4: multiply" in hit].__len__(), 1, found)
+
+    def test_a_remainder_an_integer_division_and_a_product_assigned_fail(self) -> None:
+        cases = {
+            "var into := int(at.x) % Tuning.TILE_SIZE": "divide",
+            "var tile := int(at.x) / Tuning.TILE_SIZE": "divide",
+            "var tile := floori(at.x / (Tuning.TILE_SIZE))": "divide",
+            "var into := wrapf(at.x, 0.0, Tuning.TILE_SIZE)": "divide",
+            "place *= Tuning.TILE_SIZE": "multiply",
+            "var at := Vector2(tile) * Vector2(Tuning.TILE_SIZE, Tuning.TILE_SIZE)": "multiply",
+        }
+        for line, kind in cases.items():
+            with self.subTest(line=line):
+                found = hits({"src/ui/hud.gd": reader(line)})
+                self.assertEqual(len(found), 1, found)
+                self.assertIn(f"src/ui/hud.gd:4: {kind}", found[0])
+
+    def test_tile_of_on_any_receiver_is_the_even_kind(self) -> None:
+        for line in ("var tile := CityMap.tile_of(at)", "var tile := _map.tile_of(at)"):
+            with self.subTest(line=line):
+                found = hits({"src/ui/hud.gd": reader(line)})
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("src/ui/hud.gd:4: even", found[0])
+
+    def test_the_help_names_what_the_check_cannot_see(self) -> None:
+        text = check_tile_arithmetic.__doc__ or ""
+        for phrase in ("Half a tile and a tile's far edge", "What it cannot see", "roundi()", "Tuning.get"):
+            self.assertIn(phrase, text)
+        with self.assertRaises(SystemExit) as raised, mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            check_tile_arithmetic.main(["--help"])
+        self.assertEqual(raised.exception.code, 0)
+        self.assertIn("What it cannot see", out.getvalue())
 
     def test_the_even_grid_and_the_static_tile_of_are_a_kind_of_their_own(self) -> None:
         for line in ("var grid := TileGrid.even()", "var tile := WorldMap.tile_of(at)"):

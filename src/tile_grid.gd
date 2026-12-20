@@ -46,6 +46,10 @@ func rows() -> TileAxis:
 func axis(along_y: bool) -> TileAxis:
 	return _rows if along_y else _columns
 
+## The size of every tile where the columns are all one size and so are the rows, and zero where they are not.
+func even_side() -> Vector2:
+	return _side
+
 ## The tile a place is in.
 func tile_at(place: Vector2) -> Vector2i:
 	if _side.x > 0.0:

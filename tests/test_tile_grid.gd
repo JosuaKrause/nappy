@@ -11,6 +11,8 @@ func run(t: TestRunner) -> void:
 	_test_a_place_is_in_the_tile_whose_ground_holds_it(t)
 	_test_a_rect_of_tiles_covers_the_ground_of_its_tiles(t)
 	_test_each_axis_is_asked_by_its_direction(t)
+	_test_a_count_of_tiles_is_the_px_they_add_up_to(t)
+	_test_a_shape_covers_the_tiles_of_the_grid_it_is_handed(t)
 
 static func _uneven() -> TileGrid:
 	return TileGrid.new(TileAxis.new([40, 40, 44, 40, 44, 40, 40, 32] as Array[int]),
@@ -58,3 +60,30 @@ func _test_each_axis_is_asked_by_its_direction(t: TestRunner) -> void:
 	t.check(grid.axis(false) == grid.columns() and grid.axis(true) == grid.rows(), "x is the columns' axis and y the rows'")
 	t.check(grid.axis(false).start_of(3) == 124.0 and grid.axis(true).start_of(3) == 120.0,
 			"column 3 starts at 124, row 3 at 120")
+
+func _test_a_count_of_tiles_is_the_px_they_add_up_to(t: TestRunner) -> void:
+	var grid := _uneven()
+	# Columns start at 0, 40, 80, 124, 164, 208, 248, 288 and again at 320; rows at 0, 36, 72, 120, 168, 204, 240, 272.
+	t.check(grid.span_from(Vector2(100.0, 0.0), false, 2) == 84.0 and grid.span_from(Vector2(100.0, 0.0), false, 1) == 44.0,
+			"two tiles on from a place in column 2 is 44 and 40: 84 px, and one is the 44 of its own tile")
+	t.check(grid.span_from(Vector2(100.0, 0.0), false, -2) == -80.0 and grid.span_from(Vector2(100.0, 0.0), false, -1) == -40.0,
+			"two tiles back from a place in column 2 is the 40 and 40 before it")
+	t.check(grid.span_from(Vector2(300.0, 0.0), false, 3) == 112.0,
+			"three tiles on from the last column of a period run over the seam: 32, 40 and 40 px")
+	t.check(grid.span_from(Vector2(0.0, 150.0), true, 2) == 84.0 and grid.span_from(Vector2(0.0, 150.0), true, -3) == -120.0,
+			"along y the rows count: 48 and 36 on from row 3, and 36 + 36 + 48 back")
+	t.check(grid.span_from(Vector2(0.0, 150.0), true, 0) == 0.0 and grid.span_from(Vector2(-10.0, -10.0), false, -1) == -40.0,
+			"no tiles is no px, and a count back past the origin is the pattern's last tile and the one before it")
+
+func _test_a_shape_covers_the_tiles_of_the_grid_it_is_handed(t: TestRunner) -> void:
+	var uneven := _uneven()
+	var even := TileGrid.even()
+	var shape := GroundShape.rect(Vector2(50.0, 40.0))
+	var at := uneven.middle_of(Vector2i(2, 3))
+	var found := shape.tiles_under(uneven, at)
+	found.sort()
+	var expected: Array[Vector2i] = [Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3)]
+	t.check(found == expected, "a body 100 by 80 px at the middle of tile (2, 3) of tiles of 36 to 48 px covers %s" % [found])
+	t.check(shape.tiles_under(even, at) != found, "the even grid names other tiles for the same body")
+	t.check(found[0] == uneven.tile_at(at) or found.has(uneven.tile_at(at)),
+			"the tile the middle of the body stands on is one of them")

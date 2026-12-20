@@ -43,6 +43,15 @@ func index_at(place: float) -> int:
 	# A place a hair below a period's start rounds to the period's own length, one past its last px.
 	return period * _tiles + _of_px[clampi(int(place - float(period) * _px_float), 0, _px - 1)]
 
+## Where the first `count` tiles start and the next one after them does, in px: `count + 1` lines, held by a reader that
+## walks across many of them.
+func starts_to(count: int) -> PackedFloat64Array:
+	var lines := PackedFloat64Array()
+	lines.resize(count + 1)
+	for index in count + 1:
+		lines[index] = start_of(index)
+	return lines
+
 ## Where tile `index` starts, in px.
 func start_of(index: int) -> float:
 	if _tiles == 1:

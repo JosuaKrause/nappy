@@ -29,11 +29,73 @@ func run(t: TestRunner) -> void:
 	_test_her_body_in_a_wall_is_not_shielded(t)
 	_test_a_corner_open_only_diagonally_is_shallow_round_its_point(t)
 	_test_exact_geometry_agrees_with_a_sampled_depth(t)
+	_test_the_walk_on_tiles_of_different_sizes_agrees_with_the_even_one(t)
 	await _test_the_halo_picks_the_car_that_reaches_her(t)
 	_test_a_crowd_body_is_silent_behind_a_wall(t)
 	_test_the_caret_asks_the_wall_where_the_bodies_will_be(t)
 	t.check(_asymmetric == 0, "every hand-built line answers the same both ways (%d did not)"
 			% _asymmetric)
+
+## A map whose tiles are the player's widths and not 32 px, with the same ground as `_map_with()`.
+class UnevenMap extends CityMap:
+	var _uneven: TileGrid
+
+	func _init(street_lattice: StreetLattice, map_size: Vector2i, laid: TileGrid) -> void:
+		super(street_lattice, map_size)
+		_uneven = laid
+
+	## Overrides WorldMap.grid.
+	func grid() -> TileGrid:
+		return _uneven
+
+## `wall_between()` has one walk for tiles of one size and one for tiles of different sizes (`_wall_between_uneven()`), and they are one answer:
+## on a map whose tiles are all 32 px the second is the first, for segments inside the map and far outside it, and on
+## tiles that differ the answer is the same both ways along a line.
+func _test_the_walk_on_tiles_of_different_sizes_agrees_with_the_even_one(t: TestRunner) -> void:
+	var buildings: Array[Vector2i] = []
+	for tile in _rect_tiles(Rect2i(3, 3, 3, 2)) + _rect_tiles(Rect2i(8, 6, 1, 4)):
+		buildings.append(tile)
+	var map := _map_with(buildings)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var differ := 0
+	var blocked := 0
+	for i in 400:
+		var from := Vector2(rng.randf_range(-900.0, 1300.0), rng.randf_range(-900.0, 1300.0)) if i % 4 == 0 \
+				else Vector2(rng.randf_range(0.0, 384.0), rng.randf_range(0.0, 384.0))
+		var to := from + Vector2(rng.randf_range(-320.0, 320.0), rng.randf_range(-320.0, 320.0))
+		var even := map.wall_between(from, to)
+		var held := map._wall_between_uneven(from, to, Tuning.WALL_SHIELD_DEPTH, Tuning.THIN_WALL_SHIELD_DEPTH)
+		if even != held:
+			differ += 1
+		if even:
+			blocked += 1
+	t.check(differ == 0, "the walk over held lines answers the walk over equal tiles on 400 segments (%d differ)" % differ)
+	t.check(blocked > 20 and blocked < 380, "the segments are blocked and open both (%d blocked)" % blocked)
+	var uneven := UnevenMap.new(Lattices.game(), Vector2i(12, 12), TileGrid.new(
+			TileAxis.new([40, 40, 44, 40, 44, 40, 40, 32] as Array[int]),
+			TileAxis.new([36, 36, 48, 48, 36, 36, 32] as Array[int])))
+	uneven.fill_rect(Rect2i(0, 0, 12, 12), GameEnums.TileType.SIDEWALK)
+	for tile in buildings:
+		uneven.set_tile(tile, GameEnums.TileType.BUILDING)
+	var asymmetric := 0
+	var wall_seen := 0
+	for i in 400:
+		var from := Vector2(rng.randf_range(-600.0, 1000.0), rng.randf_range(-600.0, 1000.0))
+		var to := from + Vector2(rng.randf_range(-320.0, 320.0), rng.randf_range(-320.0, 320.0))
+		var there := uneven.wall_between(from, to)
+		if there != uneven.wall_between(to, from):
+			asymmetric += 1
+		if there:
+			wall_seen += 1
+	t.check(asymmetric == 0 and wall_seen > 10,
+			"on tiles of 36 to 48 px a line answers the same both ways (%d do not, %d blocked)" % [asymmetric, wall_seen])
+	# The wall's tiles are 3 to 6 columns by 3 to 5 rows: a line across its middle on these tiles is blocked, and one
+	# above it is not, wherever the tiles of 32 px would have put it.
+	var middle := Vector2(uneven.grid().columns().middle_of(4), uneven.grid().rows().middle_of(3))
+	t.check(uneven.wall_between(middle - Vector2(300.0, 0.0), middle + Vector2(300.0, 0.0)),
+			"a line across the middle of the wall on uneven tiles is blocked")
+	t.check(not uneven.wall_between(Vector2(40.0, 20.0), Vector2(440.0, 20.0)), "a line across the open ground is not")
 
 ## A `width`×`height` map of sidewalk with the given tiles built on.
 func _map_with(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:

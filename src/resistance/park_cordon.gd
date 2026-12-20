@@ -577,7 +577,12 @@ func _gap_point(k: int) -> Vector2:
 
 ## The point a tile out from the middle of a stretch, on the ground outside the park.
 func _point_outside(stretch: Stretch) -> Vector2:
-	return (stretch.a + stretch.b) * 0.5 + Vector2(stretch.outward) * Tuning.TILE_SIZE
+	return _a_tile_out((stretch.a + stretch.b) * 0.5, stretch.outward)
+
+## The point a tile on from `at` in the direction `outward` (one of the four, a unit step of tiles), a tile of the map's
+## grid and not 32 px: the sidewalk outside a park is a street's.
+func _a_tile_out(at: Vector2, outward: Vector2i) -> Vector2:
+	return at + Vector2(outward) * absf(_map.grid().span_from(at, outward.y != 0, outward.x + outward.y))
 
 ## Walking distance from home over the day's obstruction with the park's own ground blocked, as the
 ## cordon leaves it.
@@ -678,7 +683,7 @@ func _needed_count() -> int:
 ## park's — the nearer of the two ways. Answers `[spawn, direction from the sidewalk point to it,
 ## the sidewalk point]`.
 func _spawn_out_of_sight(door: Vector2, outward: Vector2i) -> Array:
-	var kerb := door + Vector2(outward) * Tuning.TILE_SIZE
+	var kerb := _a_tile_out(door, outward)
 	var along := Vector2(absf(float(outward.y)), absf(float(outward.x)))
 	var best := Vector2.INF
 	var best_steps := SEARCH_STEPS + 1

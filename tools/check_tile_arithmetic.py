@@ -36,13 +36,23 @@ of the size, named where the constant is declared (`Building.TILE`), counts as t
 **`TileGrid.even()` and `WorldMap.tile_of()` are the kind `even`**, listed like the others: a reader that asks the
 even grid names no map, so it is right only where every tile is 32.
 
-What it cannot see: a place divided with `int()`, `roundi()` or `ceili()` (a count of tiles that cover a reach, or a
-distance in tiles, is a length and not a tile), a size held in a local name or a name read inside the file that
-declares it (the aliases `ALLOWED` lists), the size read as `Tuning.get("TILE_SIZE")`, a literal `32` multiplied
-(`* 32.0`, which is as often a sprite's side as a tile's), a truncation with `Vector2i(at / Tuning.TILE_SIZE)` that
-names no floor, a line break between the operands, a division by `TileAxis`'s own numbers, a tile's size copied by a
-class that reads it by another name than the constant's, and anything outside `src/`, where a suite builds ground
-by hand.
+A remainder (`int(at.x) % Tuning.TILE_SIZE`), an integer division of a place cast with `int()`, a product assigned
+with `*=`, a product with a `Vector2(Tuning.TILE_SIZE, ...)` and a call of `tile_of()` on any receiver are caught too.
+
+What it cannot see:
+- **Half a tile and a tile's far edge** (`Tuning.TILE_SIZE * 0.5`, `at + Tuning.TILE_SIZE`,
+  `low + Tuning.TILE_SIZE - 1.0`, `LANE := 32.0`): a product with a number written out is a length, and the check
+  cannot tell a length from the middle or the edge of a tile, which across a street are not 16 and 32 px. The item
+  of the step that owns a file names the ones it holds (the tile plan, `docs/todo/`); a new one is the writer's to
+  ask the grid.
+- a place divided with `roundi()` or `ceili()` (a count of tiles that cover a reach is a length), or truncated with
+  `Vector2i(at / Tuning.TILE_SIZE)` and no `floor`;
+- the size held in a local name or read by the file that declares it (the aliases `ALLOWED` lists), a copy made by
+  arithmetic (`var tile := Tuning.TILE_SIZE * 1.0`), a class that reads it by another name than the constant's, and
+  the size read as `Tuning.get("TILE_SIZE")`;
+- a literal `32` multiplied (`* 32.0`, which is as often a sprite's side as a tile's), a line break between the
+  operands, and a division by `TileAxis`'s own numbers;
+- anything outside `src/`, where a suite builds ground by hand.
 
 This runs under the host's own `python3` (tools/lint.sh calls it), so it stays 3.9-compatible.
 
@@ -69,12 +79,12 @@ TUNING = "src/autoload/tuning.gd"
 NUMBER = r"\d+(?:\.\d+)?"
 LITERAL_SIZE = r"32(?:\.0+)?(?![\w.])"
 FLOORED = re.compile(r"\bfloori?\s*\(|\.\s*floor\s*\(")
-SNAPPING = re.compile(r"\b(?:fposmod|posmod|fmod|snappedf|snappedi|snapped)\s*\(")
+SNAPPING = re.compile(r"\b(?:fposmod|posmod|fmod|wrapf|wrapi|snappedf|snappedi|snapped)\s*\(")
 ALIAS_DECLARED = re.compile(
     r"^[ \t]*(?:const|var|static var)[ \t]+(\w+)[ \t]*(?::[ \t]*\w+[ \t]*)?:?=[ \t]*(?:float\([ \t]*)?"
     r"[A-Z]\w*\s*\.\s*(\w+)[ \t]*\)?[ \t]*$"
 )
-EVEN = re.compile(r"\bTileGrid\s*\.\s*even\s*\(|\bWorldMap\s*\.\s*tile_of\s*\(")
+EVEN = re.compile(r"\bTileGrid\s*\.\s*even\s*\(|\.\s*tile_of\s*\(")
 FUNC = re.compile(r"^[ \t]*(?:@\w+(?:\([^)]*\))?[ \t]+)*(?:static[ \t]+)?func[ \t]+(\w+)")
 CONST = re.compile(r"^(?:static[ \t]+)?(?:const|var)[ \t]+(\w+)")
 
@@ -126,8 +136,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/events/simulation/walk_siting.gd", "_could_be_in_her_view", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/way_on.gd", "SWERVE", "alias"): ALONG_A_STREET,
     ("src/player/hints/her_way.gd", "LOOK_PX", "multiply"): ALONG_A_STREET,
-    ("src/resistance/park_cordon.gd", "_point_outside", "multiply"): ALONG_A_STREET,
-    ("src/resistance/park_cordon.gd", "_spawn_out_of_sight", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "task_guard_farthest", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "TASK_HALF_EXTENT", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "_draw_the_ground_along", "multiply"): ALONG_A_STREET,
@@ -178,6 +186,8 @@ def _multiplies(code: str, size: re.Pattern[str]) -> bool:
     for found in size.finditer(code):
         before = code[: found.start()].rstrip()
         after = code[found.end() :].lstrip()
+        if before.endswith("*=") or re.search(r"\*\s*Vector2i?\(\s*$", before):
+            return True
         if before.endswith("*") and not before.endswith("**"):
             rest = before[:-1].rstrip()
             literal = re.search(r"(?<![\w.])(" + NUMBER + r")$", rest)
@@ -217,8 +227,12 @@ def kinds_of(code: str, size: re.Pattern[str]) -> set[str]:
     if has_size and ALIAS_DECLARED.match(code):
         found.add("alias")
         return found
-    divided = re.compile(r"/\s*(?:" + size.pattern + r"|" + LITERAL_SIZE + r")")
+    divided = re.compile(r"/\s*\(?\s*(?:" + size.pattern + r"|" + LITERAL_SIZE + r")")
     if divided.search(code) and FLOORED.search(code):
+        found.add("divide")
+    if re.search(r"%\s*\(?\s*(?:" + size.pattern + r")", code):
+        found.add("divide")
+    if re.search(r"\bint\([^()]*\)\s*/\s*\(?\s*(?:" + size.pattern + r")", code):
         found.add("divide")
     for call in SNAPPING.finditer(code):
         arguments = _call_text(code, call.end() - 1)
@@ -302,9 +316,8 @@ def scan(root: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/check_tile_arithmetic.py",
-        description="Fails a place divided by a tile's size and floored, a tile's number multiplied by it, or the "
-        "size copied into a name, anywhere under src/ but in the tile grid (src/tile_grid.gd, src/tile_axis.gd), "
-        "which everything else asks through the map; and fails a table entry that holds no such line any more.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(__doc__ or "").replace("%", "%%"),
         epilog="example: uv run python tools/check_tile_arithmetic.py",
         allow_abbrev=False,
     )

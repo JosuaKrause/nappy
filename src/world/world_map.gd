@@ -37,6 +37,12 @@ var _world_size := Vector2.ZERO
 var _sized_for := Vector2i.ZERO
 ## Where this map's tiles lie, asked once of its lattice (`grid()`).
 var _tile_grid: TileGrid = null
+## The size of every tile of `_tile_grid` where they are all one, zero where they differ, and negative until asked.
+var _even_side := Vector2(-1.0, -1.0)
+## The lines between the tiles of `_tile_grid`, held by `_held_lines()`.
+var _lines_of: TileGrid = null
+var _column_lines := PackedFloat64Array()
+var _row_lines := PackedFloat64Array()
 ## What stands on the ground today — a precinct's posts, the closures, the soft seals and every
 ## stationary solid body — as the one record every mover asks through `passable()`
 ## (`BlockedLayer`). The ground's own type is the map's (`_ground_lets()`).
@@ -111,13 +117,13 @@ func grid() -> TileGrid:
 ## The tile a world point is on.
 func world_to_tile(world_position: Vector2) -> Vector2i:
 	if _tile_grid == null:
-		grid()
+		_tile_grid = grid()
 	return _tile_grid.tile_at(world_position)
 
 ## Centre of a tile in world space.
 func tile_to_world(tile: Vector2i) -> Vector2:
 	if _tile_grid == null:
-		grid()
+		_tile_grid = grid()
 	return _tile_grid.middle_of(tile)
 
 ## The ground a rect of tiles covers.
@@ -268,13 +274,23 @@ func _line_is_clear(from: Vector2, to: Vector2, mover: Mover, to_somebody: bool,
 	var leaving := today != 0 and _blocked.blocks(tile, today) and not own_tiles.has(tile)
 	var last := world_to_tile(to)
 	var delta := to - from
-	var columns := grid().columns()
-	var rows := grid().rows()
+	if _tile_grid == null:
+		_tile_grid = grid()
+	if _even_side.x < 0.0:
+		_even_side = _tile_grid.even_side()
+	var tile_px := _even_side
+	var even := tile_px.x > 0.0
+	var columns := _tile_grid.columns()
+	var rows := _tile_grid.rows()
 	var step := Vector2i(int(signf(delta.x)), int(signf(delta.y)))
 	# The fraction of the segment at which it next crosses a vertical (x) or horizontal (y) tile
 	# boundary.
-	var next_x := _fraction_to_the_line(columns, tile.x, step.x, from.x, delta.x)
-	var next_y := _fraction_to_the_line(rows, tile.y, step.y, from.y, delta.y)
+	var next_x := INF if step.x == 0 else \
+			((float(tile.x + maxi(step.x, 0)) * tile_px.x if even \
+			else columns.start_of(tile.x + maxi(step.x, 0))) - from.x) / delta.x
+	var next_y := INF if step.y == 0 else \
+			((float(tile.y + maxi(step.y, 0)) * tile_px.y if even \
+			else rows.start_of(tile.y + maxi(step.y, 0))) - from.y) / delta.y
 	while minf(next_x, next_y) <= 1.0:
 		if is_equal_approx(next_x, next_y):
 			for side: Vector2i in [tile + Vector2i(step.x, 0), tile + Vector2i(0, step.y)]:
@@ -284,14 +300,22 @@ func _line_is_clear(from: Vector2, to: Vector2, mover: Mover, to_somebody: bool,
 						and not own_tiles.has(side) and not (to_somebody and side == last):
 					return false
 			tile += step
-			next_x = _fraction_to_the_line(columns, tile.x, step.x, from.x, delta.x)
-			next_y = _fraction_to_the_line(rows, tile.y, step.y, from.y, delta.y)
+			next_x = INF if step.x == 0 else \
+			((float(tile.x + maxi(step.x, 0)) * tile_px.x if even \
+			else columns.start_of(tile.x + maxi(step.x, 0))) - from.x) / delta.x
+			next_y = INF if step.y == 0 else \
+			((float(tile.y + maxi(step.y, 0)) * tile_px.y if even \
+			else rows.start_of(tile.y + maxi(step.y, 0))) - from.y) / delta.y
 		elif next_x < next_y:
 			tile.x += step.x
-			next_x = _fraction_to_the_line(columns, tile.x, step.x, from.x, delta.x)
+			next_x = INF if step.x == 0 else \
+			((float(tile.x + maxi(step.x, 0)) * tile_px.x if even \
+			else columns.start_of(tile.x + maxi(step.x, 0))) - from.x) / delta.x
 		else:
 			tile.y += step.y
-			next_y = _fraction_to_the_line(rows, tile.y, step.y, from.y, delta.y)
+			next_y = INF if step.y == 0 else \
+			((float(tile.y + maxi(step.y, 0)) * tile_px.y if even \
+			else rows.start_of(tile.y + maxi(step.y, 0))) - from.y) / delta.y
 		if not _ground_lets(tile, layers) and _ground_stops(tile, layers, from, to):
 			return false
 		if today == 0:
@@ -342,45 +366,108 @@ func wall_between(from: Vector2, to: Vector2, depth := Tuning.WALL_SHIELD_DEPTH,
 		thin_depth := Tuning.THIN_WALL_SHIELD_DEPTH) -> bool:
 	if not has_ground():
 		return false
-	var columns := grid().columns()
-	var rows := grid().rows()
-	var x := columns.index_at(from.x)
-	var y := rows.index_at(from.y)
+	if _tile_grid == null:
+		_tile_grid = grid()
+	if _even_side.x < 0.0:
+		_even_side = _tile_grid.even_side()
+	# Where the tiles differ in size the walk reads each line between them.
+	if _even_side.x == 0.0:
+		return _wall_between_uneven(from, to, depth, thin_depth)
+	# On tiles of one size, `_even_side` px on each side, as the game's are today, the walk adds the same fraction for
+	# every tile it steps. Asked every frame by the halo, so no call stands in it.
+	var side := _even_side
+	var x := floori(from.x / side.x)
+	var y := floori(from.y / side.y)
 	var delta := to - from
 	var step_x := int(signf(delta.x))
 	var step_y := int(signf(delta.y))
 	# The fraction of the segment at which it next crosses a vertical (x) or horizontal (y) tile
-	# boundary.
-	var next_x := _fraction_to_the_line(columns, x, step_x, from.x, delta.x)
-	var next_y := _fraction_to_the_line(rows, y, step_y, from.y, delta.y)
+	# boundary, and how much of the segment one whole tile takes on each axis.
+	var next_x := INF
+	var each_x := INF
+	if step_x != 0:
+		next_x = (float(x + maxi(step_x, 0)) * side.x - from.x) / delta.x
+		each_x = side.x / absf(delta.x)
+	var next_y := INF
+	var each_y := INF
+	if step_y != 0:
+		next_y = (float(y + maxi(step_y, 0)) * side.y - from.y) / delta.y
+		each_y = side.y / absf(delta.y)
 	while true:
-		if not _open(x, y) \
-				and _reaches_the_middle_of(Vector2i(x, y), from, delta, depth, thin_depth):
-			return true
+		if not _open(x, y):
+			var low := Vector2(float(x) * side.x, float(y) * side.y)
+			if _reaches_the_middle_of(Vector2i(x, y), low, low + side, from, delta, depth, thin_depth):
+				return true
 		if minf(next_x, next_y) > 1.0:
 			return false
 		# Through a vertex exactly, the two tiles beside it share only that one point with the
 		# segment, and the diagonal tile asked next holds that point too.
 		if next_x < next_y:
 			x += step_x
-			next_x = _fraction_to_the_line(columns, x, step_x, from.x, delta.x)
+			next_x += each_x
 		elif next_y < next_x:
 			y += step_y
-			next_y = _fraction_to_the_line(rows, y, step_y, from.y, delta.y)
+			next_y += each_y
 		else:
 			x += step_x
 			y += step_y
-			next_x = _fraction_to_the_line(columns, x, step_x, from.x, delta.x)
-			next_y = _fraction_to_the_line(rows, y, step_y, from.y, delta.y)
+			next_x += each_x
+			next_y += each_y
 	return false
 
-## The fraction of the segment `from + t * delta` (on one axis) at which it next crosses a line between tiles of
-## `axis` going `step` (`-1`, `0` or `1`) from tile `index`: the near line going down the axis, the far one going up,
-## and `INF` where the segment does not move along the axis.
-static func _fraction_to_the_line(axis: TileAxis, index: int, step: int, from: float, delta: float) -> float:
-	if step == 0:
-		return INF
-	return (axis.start_of(index + maxi(step, 0)) - from) / delta
+## `wall_between()` on tiles of different sizes: each line between tiles is read from the lines the map holds
+## (`_held_lines()`) and, past the ones it holds, from the axis, which answers for any place on either side of the map.
+func _wall_between_uneven(from: Vector2, to: Vector2, depth: float, thin_depth: float) -> bool:
+	var columns := grid().columns()
+	var rows := grid().rows()
+	var column_lines := _held_lines(false)
+	var row_lines := _held_lines(true)
+	var held_columns := column_lines.size()
+	var held_rows := row_lines.size()
+	var x := columns.index_at(from.x)
+	var y := rows.index_at(from.y)
+	var delta := to - from
+	var step_x := int(signf(delta.x))
+	var step_y := int(signf(delta.y))
+	# The fraction of the segment at which it next crosses a vertical (x) or horizontal (y) tile boundary.
+	var next_x := INF
+	if step_x != 0:
+		var line := x + maxi(step_x, 0)
+		next_x = ((column_lines[line] if line >= 0 and line < held_columns else columns.start_of(line)) - from.x) / delta.x
+	var next_y := INF
+	if step_y != 0:
+		var line := y + maxi(step_y, 0)
+		next_y = ((row_lines[line] if line >= 0 and line < held_rows else rows.start_of(line)) - from.y) / delta.y
+	while true:
+		if not _open(x, y):
+			var low := Vector2(columns.start_of(x), rows.start_of(y))
+			var high := Vector2(columns.start_of(x + 1), rows.start_of(y + 1))
+			if _reaches_the_middle_of(Vector2i(x, y), low, high, from, delta, depth, thin_depth):
+				return true
+		if minf(next_x, next_y) > 1.0:
+			return false
+		# Through a vertex exactly (both lines at once), both steps are taken.
+		var cross_x := next_x <= next_y
+		var cross_y := next_y <= next_x
+		if cross_x:
+			x += step_x
+			var line := x + maxi(step_x, 0)
+			next_x = ((column_lines[line] if line >= 0 and line < held_columns else columns.start_of(line)) - from.x) / delta.x
+		if cross_y:
+			y += step_y
+			var line := y + maxi(step_y, 0)
+			next_y = ((row_lines[line] if line >= 0 and line < held_rows else rows.start_of(line)) - from.y) / delta.y
+	return false
+
+## The px of the lines between the tiles of the map, one for each tile's low edge and the high edge of the last, along
+## y where `along_y` and along x where not, held once: what a walk across tiles of different sizes reads by index.
+func _held_lines(along_y: bool) -> PackedFloat64Array:
+	var held_for := grid()
+	if _lines_of != held_for:
+		_lines_of = held_for
+		_column_lines = held_for.columns().starts_to(_size.x)
+		_row_lines = held_for.rows().starts_to(_size.y)
+	return _row_lines if along_y else _column_lines
 
 ## Whether the segment `from + t * delta`, `t` in [0, 1], meets the part of closed tile `tile` that
 ## is at least this tile's depth from every open tile — `depth` where one of its corners is shared by
@@ -388,10 +475,8 @@ static func _fraction_to_the_line(axis: TileAxis, index: int, step: int, from: f
 ## clipped first (an open side's band is shallower than the depth all along it), then what is left
 ## of the segment has to escape the open corner discs: it is shallow only if every point of it lies
 ## strictly inside one of them.
-func _reaches_the_middle_of(tile: Vector2i, from: Vector2, delta: Vector2, depth: float,
-		thin_depth: float) -> bool:
-	var low := grid().start_of(tile)
-	var high := low + grid().size_of(tile)
+func _reaches_the_middle_of(tile: Vector2i, low: Vector2, high: Vector2, from: Vector2, delta: Vector2,
+		depth: float, thin_depth: float) -> bool:
 	var open_west := _open(tile.x - 1, tile.y)
 	var open_east := _open(tile.x + 1, tile.y)
 	var open_north := _open(tile.x, tile.y - 1)
