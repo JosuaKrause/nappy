@@ -1040,14 +1040,15 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 					"hard seal %s's bodies %d and %d touch with no gap" % [candidate.id, i, i + 1])
 	t.check(checked >= 5, "and every hard candidate was checked, M64's four included (%d)" % checked)
 
-## **What shuts a street leaves no strip of 28px across it, on a street of any width, and a whole scene
-## stands once**: every hard seal as the day's pass sites it (`SealPlanner.seal_street()`), the escape's craters,
-## which are the one picture of the escape no day has, and a closure's barrier, on a street of each width
-## of `SpanningStreets`' lattices running either way. The fallen tree, the burst main, the works fence, the collapsed frontage and the crash are one picture across the whole
-## street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever the street's width,
-## where a reach written for the widest street and spread over a narrower would stand two scenes beside
-## each other; the others are spread by their own reach. Hand-laid ground, since the case is the street's
-## width and no seed lays a street of every width.
+## **What shuts a street leaves no strip of 28px across it, on a street of any width, and a whole
+## scene stands once**: every hard seal as the day's pass sites it (`SealPlanner.seal_street()`),
+## the escape's craters, which are the one picture of the escape no day has, and a closure's
+## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen
+## tree, the burst main, the works fence, the collapsed frontage and the crash are one picture
+## across the whole street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever
+## the street's width, where a reach written for the widest street and spread over a narrower would
+## stand two scenes beside each other; the others are spread by their own reach. Hand-laid ground,
+## since the case is the street's width and no seed lays a street of every width.
 func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: TestRunner) -> void:
 	var whole_scenes: Array[String] = ["fallen_tree", "car_accident", "burst_water_main", "works_fence",
 			"collapsed_frontage"]
