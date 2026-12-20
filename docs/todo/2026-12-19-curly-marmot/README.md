@@ -1,4 +1,7 @@
 priority: now
+upnext: true
+
+**It goes before everything else until the new streets are on:** "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog).
 
 # curly-marmot — Every street's roads and sidewalks in the middle of their vehicles, on tiles that are not square · filed 2026-12-19
 

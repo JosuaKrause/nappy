@@ -17,7 +17,7 @@ priority: next
 
 **The band `next`** is the filer's proposal.
 
-**Proposed, not asked for:** that the ways in are where the paths meet the sidewalk, in the middle of a side; that two ways in belong to a small park and four to a large one; that the first day's park and the swing park are not hedged; that the hedge stands from day 1; that every city gets one long park of two blocks; and the plan names every pick of its own, each open to the player's overturn.
+**Proposed, not asked for:** that the ways in are where the paths meet the sidewalk, in the middle of a side; that the first day's park and the swing park are not hedged; that the hedge stands from day 1; that the hedge's kind goes by the park's size, which the entry tiny-finch plans again (no calm zone of one block); and the plan names every pick of its own, each open to the player's overturn.
 
 **Items.**
 1. [hedged-parks-park-by-park.md](hedged-parks-park-by-park.md), built as the steps of [plan.md](plan.md).
