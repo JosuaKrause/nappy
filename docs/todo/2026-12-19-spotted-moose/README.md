@@ -19,8 +19,8 @@ priority: now
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 1 | P1, 1 | nothing |
-| 2 | 2, 3, P2 (P2 is not beside step 2 if step 2 writes `membership.json`; its item says) | **lamps at the crossings**; the taller traffic lights |
+| 1 | 1 | nothing |
+| 2 | 2, 3 | **lamps at the crossings**; the taller traffic lights |
 | 3 | 4, 5 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
@@ -29,36 +29,34 @@ priority: now
 
 **No release is cut between the corner lamps (step 2) and the lit lamps (step 4)**, or lamps stand dark at dusk. Every step up to 15 is built before the flip (step G of the entry curly-marmot), on today's streets; all of it survives the flip, since every place is px from the road's edge and px from the side's end. Steps 1, 7b and 8 sit beside steps of curly-marmot that write the same files (their items say which).
 
-**Items,** in the plan's order, each one step (the step's number and letter are the plan's):
-1. [the-lamp-and-the-lights-are-game-art.md](the-lamp-and-the-lights-are-game-art.md) (P1).
-2. [the-owner-holds-what-stands-today.md](the-owner-holds-what-stands-today.md) (1).
-3. [a-lamp-stands-at-a-corner-of-every-ordinary-crossing.md](a-lamp-stands-at-a-corner-of-every-ordinary-crossing.md) (2).
-4. [the-main-roads-traffic-lights-at-real-size.md](the-main-roads-traffic-lights-at-real-size.md) (3).
-5. [the-curbs-things-are-game-art.md](the-curbs-things-are-game-art.md) (P2).
-6. [a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md](a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md) (4).
-7. [the-owner-sites-every-street-fixture.md](the-owner-sites-every-street-fixture.md) (5).
-8. [the-lights-for-people-on-foot-show-the-walks-phase.md](the-lights-for-people-on-foot-show-the-walks-phase.md) (6).
-9. [the-rule-keeps-the-days-ground-off-a-fixture.md](the-rule-keeps-the-days-ground-off-a-fixture.md) (7a).
-10. [a-seal-steps-off-a-fixture.md](a-seal-steps-off-a-fixture.md) (7b).
-11. [the-named-askers-ask-the-owner.md](the-named-askers-ask-the-owner.md) (7c).
-12. [a-walker-changes-lane-at-a-fixtures-tile.md](a-walker-changes-lane-at-a-fixtures-tile.md) (8).
-13. [a-figure-on-a-route-steps-aside-at-a-body.md](a-figure-on-a-route-steps-aside-at-a-body.md) (9).
-14. [a-free-step-is-carried-round-a-body.md](a-free-step-is-carried-round-a-body.md) (10).
-15. [the-first-bodies-hydrants-and-mailboxes.md](the-first-bodies-hydrants-and-mailboxes.md) (11).
-16. [newspaper-boxes-and-bicycle-stands.md](newspaper-boxes-and-bicycle-stands.md) (12).
-17. [the-bin-stands-nearly-empty.md](the-bin-stands-nearly-empty.md) (13).
-18. [lamps-on-the-sides-and-on-the-main-road.md](lamps-on-the-sides-and-on-the-main-road.md) (15).
-19. [doors-are-a-fact-of-the-map.md](doors-are-a-fact-of-the-map.md) (16).
-20. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
-21. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
-22. [the-owner-takes-over-a-parks-dressing.md](the-owner-takes-over-a-parks-dressing.md) (19a).
-23. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b).
-24. [benches-and-the-parks-people-on-them.md](benches-and-the-parks-people-on-them.md) (19c).
-25. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d).
-26. [park-trees.md](park-trees.md) (19e).
+**Items,** in the plan's order, each one step (the step's number and letter are the plan's). Their pictures are the files of `art/illustrated/street-fixtures/`, with each one's foot and ground point in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/` (`tools/decisions.sh spotted-moose-azure-rabbit`):
+1. [the-owner-holds-what-stands-today.md](the-owner-holds-what-stands-today.md) (1).
+2. [a-lamp-stands-at-a-corner-of-every-ordinary-crossing.md](a-lamp-stands-at-a-corner-of-every-ordinary-crossing.md) (2).
+3. [the-main-roads-traffic-lights-at-real-size.md](the-main-roads-traffic-lights-at-real-size.md) (3).
+4. [a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md](a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md) (4).
+5. [the-owner-sites-every-street-fixture.md](the-owner-sites-every-street-fixture.md) (5).
+6. [the-lights-for-people-on-foot-show-the-walks-phase.md](the-lights-for-people-on-foot-show-the-walks-phase.md) (6).
+7. [the-rule-keeps-the-days-ground-off-a-fixture.md](the-rule-keeps-the-days-ground-off-a-fixture.md) (7a).
+8. [a-seal-steps-off-a-fixture.md](a-seal-steps-off-a-fixture.md) (7b).
+9. [the-named-askers-ask-the-owner.md](the-named-askers-ask-the-owner.md) (7c).
+10. [a-walker-changes-lane-at-a-fixtures-tile.md](a-walker-changes-lane-at-a-fixtures-tile.md) (8).
+11. [a-figure-on-a-route-steps-aside-at-a-body.md](a-figure-on-a-route-steps-aside-at-a-body.md) (9).
+12. [a-free-step-is-carried-round-a-body.md](a-free-step-is-carried-round-a-body.md) (10).
+13. [the-first-bodies-hydrants-and-mailboxes.md](the-first-bodies-hydrants-and-mailboxes.md) (11).
+14. [newspaper-boxes-and-bicycle-stands.md](newspaper-boxes-and-bicycle-stands.md) (12).
+15. [the-bin-stands-nearly-empty.md](the-bin-stands-nearly-empty.md) (13).
+16. [lamps-on-the-sides-and-on-the-main-road.md](lamps-on-the-sides-and-on-the-main-road.md) (15).
+17. [doors-are-a-fact-of-the-map.md](doors-are-a-fact-of-the-map.md) (16).
+18. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
+19. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
+20. [the-owner-takes-over-a-parks-dressing.md](the-owner-takes-over-a-parks-dressing.md) (19a).
+21. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b).
+22. [benches-and-the-parks-people-on-them.md](benches-and-the-parks-people-on-them.md) (19c).
+23. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d).
+24. [park-trees.md](park-trees.md) (19e).
 
 **Two steps are other entries' items, which wait on this one's:** step 14, the bin's state follows the day, is the item of the entry spotted-stork and waits for step 13 here; step 20, the mail truck stands at a mailbox, is the item of the entry plaid-stork and waits for step 11 here. Step G, the flip, is the entry curly-marmot's.
 
 **The band `now`** is the filer's proposal, and it has no `after:` line: the player wants to see it in the game ("let's build it for now anyway; I want to see everything we planned in game", inbox #2451 in bouncy-finch), and the steps that touch the streets' tiles name the steps of curly-marmot they wait for in their own text.
 
-**Proposed, not asked for:** every number of the plan (how many of each, a spot on two sides in five, the third and fourth tile, the reach of each foot) is the assistant's pick, to be judged by the player on pictures and in the game, as are which things have a body, no fixture on her street, no spot on a lesson's side, one kind of tree to a run, and every step up to 15 before the flip. That the player's words on the pictures (inbox #2445 in plush-yak, inbox #2451 in bouncy-finch) are the yes that lets them into the game is the orchestrating session's reading. The plainer alternatives the plan weighed and set aside are in its section 6.
+**Proposed, not asked for:** that each fixture casts the long shadow of its own shape, as a walker and a car do, and not an oval under the foot, is the orchestrating session's pick, open to the player's overturn (the plan names no shadow; the shadow pictures are installed beside the walkers'); every number of the plan (how many of each, a spot on two sides in five, the third and fourth tile, the reach of each foot) is the assistant's pick, to be judged by the player on pictures and in the game, as are which things have a body, no fixture on her street, no spot on a lesson's side, one kind of tree to a run, and every step up to 15 before the flip. That the player's words on the pictures (inbox #2445 in plush-yak, inbox #2451 in bouncy-finch) are the yes that lets them into the game is the orchestrating session's reading. The plainer alternatives the plan weighed and set aside are in its section 6.

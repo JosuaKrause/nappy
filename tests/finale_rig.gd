@@ -91,6 +91,7 @@ const CASES: Array[String] = [
 	"_test_the_escape_leaves_its_trucks_to_the_director",
 	"_test_an_escape_draws_at_least_two_full_bags",
 	"_test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways",
+	"_test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -2677,3 +2678,45 @@ func _test_the_held_restart_from_the_escape_clears_the_section(t: TestRunner) ->
 ## The escape city's section spec, the one the run flow walks the city under.
 static func _city_spec() -> DaySpec:
 	return DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
+
+## **A court the chains stop in is not shut by a seal, with one archway as with two**, on the ground
+## the game plans the escape on: the blocks as day 14 leaves them, which the cases above do not paint
+## (`_paint_day_one()`), and the seals drawn from the run's own `finale` stream of that day
+## (`RunCalendar.day_rng()`). A seal stands over the mouth of a court whose chain goes in and out by
+## the one archway, where nothing keeps it off, and she cannot get in, so the calm stop is no place to
+## rest. These nine seeds of the game's lattice are the ones among the first 140 where that
+## happened, found by asking every stop of every chain whether it is reached past the seals' bodies.
+## They are the cities of a measurement, listed here as the cities that fail without the rule that
+## keeps a seal off the mouths (`FinalePlanner._archways_walked_through()`), since the case is about what
+## the generator lays beside a street and no hand-drawn map holds a chain's search over a whole lattice.
+const SHUT_COURT_SEEDS := [26, 27, 35, 39, 74, 78, 80, 128, 135]
+
+func _test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground(t: TestRunner) -> void:
+	var courts := 0
+	for seed_value: int in SHUT_COURT_SEEDS:
+		var map := MapCache.of(seed_value)
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), Tuning.RUN_LENGTH_DAYS)
+		map.repaint(state)
+		var run := RunState.new()
+		run.start_run(seed_value)
+		var walk := FinalePlanner.route(map)
+		var seals := DayPlanner.plan_the_escape_city(Shipped.rows(), map, walk,
+				run.calendar().day_rng(Tuning.RUN_LENGTH_DAYS, "finale"), _city_spec(),
+				GamePlanBuilder.over(map), false)
+		var blocked := {}
+		_block_every_body(t, map, seals, blocked)
+		var reached := _flood_past_the_bodies(map, blocked,
+				FinalePlanner.service_exit_world_position(map))
+		for chain in walk.chains:
+			for stop in chain.stops:
+				var found := false
+				for tile in stop.tiles:
+					var world := map.tile_to_world(tile)
+					var at := Vector2i(roundi(world.x / BODY_FLOOD_STEP), roundi(world.y / BODY_FLOOD_STEP))
+					found = found or reached.has(at)
+				if map.tile_at(stop.tiles[0]) == GameEnums.TileType.COURTYARD:
+					courts += 1
+				t.check(found, "seed %d: the calm place at %s is reached from the door past the seals"
+						% [seed_value, stop.centre])
+	t.check(courts > 0, "there were courts among the calm places to reach (%d)" % courts)
