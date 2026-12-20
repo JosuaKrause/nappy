@@ -5,8 +5,8 @@ extends RefCounted
 ## the city does (inbox #2077 in dappled-otter: "when starting the park should have people around as
 ## anywhere else"). Placed from the *city* seed, as the park's trees are, so a retried day stands
 ## the same people where they stood, and so does every morning on which the same things stand in the park. Where
-## a day's animals keep some ground, somebody is placed elsewhere, and who each of the others is may be dealt
-## anew (`_dealt()`); their places and coats stay.
+## a day's animals keep some ground, somebody is placed elsewhere: most of the other grown-ups keep their places
+## and coats but may have another head (`_dealt()`), and the children may be placed anew.
 ##
 ## **Silent scenery, which is what keeps a park the quiet place it is**: a figure has no body, no
 ## field, no noise and is no crowd agent (`ParkFigure`), so the noise floor a park answers with, the
