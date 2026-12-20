@@ -57,7 +57,9 @@ extends RefCounted
 ## arrow (when it goes up and with which direction, when it comes off and what her next step is then, whether she then walked it
 ## backwards), the steps toward the park held against the map from every tile of the route's last box and end cell, and a walker who
 ## follows `TutorialRoute.way_to_park()` straight from each tile the line enters the last box on. `WALK_TAIL=<seconds>` walks her on
-## past the path's end that long, so a cloud standing past her reaching the park's edge is read to its end.
+## past the path's end that long, so a cloud standing past her reaching the park's edge is read to its end. `WALK_DOORWAIT=<seconds>`
+## has her stand at her door that long before she walks, as a player does who waits for the thought (`PARKSHOWS` says how many of the
+## way to the park's shows the walk counted, which is what is left for day 2).
 ##
 ## `WALK_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
@@ -642,6 +644,9 @@ class Walk:
 	## Walks the waypoints of `_path`, which a rerouting (`_cross_the_street()`) replaces in the middle of a step.
 	func _march(tick: Callable, carry: Callable) -> void:
 		_index = 0
+		for _n in int(float(OS.get_environment("WALK_DOORWAIT") if OS.get_environment("WALK_DOORWAIT") != "" else "0") / WalkThoughtsBySeed.STEP):
+			_player.velocity = Vector2.ZERO
+			tick.call()
 		while _index < _path.size():
 			var point := _path[_index]
 			if _player.global_position.distance_to(point) <= 1.0:
@@ -924,6 +929,9 @@ class Walk:
 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
 					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
 					on_a_crosswalk])
+		print("PARKSHOWS %s: the way to the park counted %d of %d shows" % [_tag(),
+				Tuning.HINT_SHOWS_PER_LESSON - _ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON),
+				Tuning.HINT_SHOWS_PER_LESSON])
 		print("PARKWALK %s: up %d times, %d with an arrow, %d arrows came off, %d pointed away from what she did, %d ticks the arrow was not the route's next step" % [_tag(),
 				_park_ups, _park_arrows, _park_offs, _park_wrongs, _park_mismatches])
 		print("TEXT %s: longest unbroken stretch %.1f s from %.1f; frames holding two texts %d" % [
@@ -1018,6 +1026,8 @@ class Walk:
 
 	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int, called: StringName) -> void:
 		_close_standing()
+		if hint != &"way_to_park":
+			_park_standing = false
 		var instance := instance_from_id(thing) as EventInstance
 		var row := instance.row_id() if instance != null else "-"
 		var gap := _player.global_position.distance_to(instance.body_position()) if instance != null else 0.0

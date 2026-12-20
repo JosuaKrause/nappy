@@ -49,8 +49,8 @@ var _start_standing := false
 ## route, and where the route has no true step), and the one the standing cloud went up with.
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
-## Whether the cloud this watcher put up was standing at the last tick: `is_over()` is asked of it each tick it stands
-## (`HintWatch`), so this is how the watcher knows to ask again for it (`asks()`).
+## Whether the cloud this watcher put up stands: set when it goes up (`shown()`), cleared when `HintWatch` says it came
+## down (`cloud_down()`) and at each walk's start. The watcher asks again for it while it does (`asks()`).
 var _stands := false
 
 func _init(map: CityMap, view: VisibleView) -> void:
@@ -88,13 +88,11 @@ func way() -> ThoughtWay:
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	_stands = true
 	return _shown_direction != Vector2i.ZERO and _direction != _shown_direction
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	var standing := _stands
-	_stands = false
 	_direction = Vector2i.ZERO
 	if _route == null:
 		return false
@@ -118,14 +116,21 @@ func is_obsolete(frame: HintFrame) -> bool:
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
+	_stands = true
 	_shown_direction = _direction
 	_start_standing = _the_start_is_due()
 	_start_due = false
 	if _view.sees_any(_park):
 		_sight_due = false
 
+## **The cloud has come down**, for whatever reason (`HintWatch` says so): it asks nothing again for it.
+##
+## Overrides HintWatcher.cloud_down.
+func cloud_down() -> void:
+	_stands = false
+
 ## **The cloud takes the arrow of the route's next step from where she stands, each tick it stands**, in place of
-## losing it where the step turns: the watcher asks again while its own cloud stands (`asks()`), so the cloud carries
+## losing it where the step turns: the watcher asks again while its own cloud stands (`asks()`, told by `shown()` and `cloud_down()`), so the cloud carries
 ## the way it states now (`HintWatch`), the tree alone where there is none and the arrow again where there is one. One
 ## cloud, one counted show: the thought is not put up again, so nothing is counted or said twice.
 ##

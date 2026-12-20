@@ -140,6 +140,13 @@ func asks(_frame: HintFrame) -> bool:
 func shown() -> void:
 	pass
 
+## **Called by `HintWatch` when this watcher's cloud comes down, whatever the reason** (its time, its obsolete second, another
+## thought that takes its place, a walk that begins): the one way a watcher that asks again for its own cloud knows it no longer
+## stands. A cloud lowered under the exclamation mark is not down: it comes back, and this is not called. A question
+## (`is_over()`, `is_obsolete()`) is never how a watcher knows, since it is also asked on the tick a cloud ends early.
+func cloud_down() -> void:
+	pass
+
 ## **Called when this watcher asks again while its own cloud stands** (the same hint, applying once more, as a
 ## second press into a barrier does). **Answers whether the cloud's way moves with it**: true where the way it states
 ## now is the one that stands, so that the cloud takes it and `is_over()` judges it from then on (only turn back, whose

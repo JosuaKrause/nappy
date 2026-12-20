@@ -270,7 +270,7 @@ blocked, curly-moose #819). The cross arrow's direction is the street's own fact
 the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the same street abreast of where the thing stands
 now, unless she follows it (crossing that street toward the far sidewalk, or across it). An arrow that stops being true comes
 off the cloud that tick
-(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it, a barrier pressed twice) and the bubble becomes obsolete, an arrow she is following being true
+(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, and the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns) and the bubble becomes obsolete, an arrow she is following being true
 and staying to the end; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
@@ -454,7 +454,9 @@ picture and layout runs, and the engine's own data before any drawing — is
   stall or another body stands on (the alternative is every standing body shut, the field swept again
   as bodies are drawn); that the four screen directions are the only ones; that a direction is read
   from the world and not from her heading; and that a bubble comes down when its arrow stops being
-  true. The remaining alternatives are the tree alone where no arrow is true and the opposite of her
+  true. The park's cloud on day 1 taking the arrow of the route's next step on every tick it stands, so the
+  arrow turns with the route and is off where the route has no step, is the orchestrating session's pick
+  (the alternative is the arrow coming off for good where the step turns, the tree alone after it). The remaining alternatives are the tree alone where no arrow is true and the opposite of her
   heading for the way back from a barrier.
 
 - **Cross the street carries an arrow laid on the crosswalk**: the player named two options for

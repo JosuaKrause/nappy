@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_way_on_leads_toward_the_park_along_the_route(t, map, route)
 	_test_the_last_box_and_the_end_cell_step_toward_the_park(t, map, route)
 	_test_a_step_across_needs_a_shared_edge(t)
+	_test_an_end_cell_beside_the_last_box_is_stepped_out_to_across_it(t)
 	_test_ground_is_what_the_route_runs_over(t, map, route)
 	_test_her_front_step_is_ground_the_route_starts_on(t)
 	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
@@ -270,6 +271,59 @@ func _test_the_last_box_and_the_end_cell_step_toward_the_park(t: TestRunner, map
 				elsewhere = elsewhere and route.way_to_park(tile) == route.way_on(tile)
 	t.check(elsewhere and route.way_to_park(Vector2i(0, 0)) == Vector2i.ZERO,
 			"everywhere else it is way_on(), and off the route none")
+
+## **An end cell that lies left or right of the last box** (the cases above lay it below): the parks round the far junction
+## are tried, and each whose end cell lies beside the box steps its tiles level with the cell out to it, the others across the
+## box toward it (right where the cell lies to the right, left where it lies to the left), and the steps followed from every tile of the
+## box arrive in the park over the route's own ground. Both sides are held to occur, so the case cannot pass on neither.
+func _test_an_end_cell_beside_the_last_box_is_stepped_out_to_across_it(t: TestRunner) -> void:
+	var sides := {}
+	for going: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT]:
+		for corner: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
+			_check_an_end_cell_beside_the_box(t, going, corner, sides)
+	t.check(sides.has(true) and sides.has(false), "the parks tried lay the end cell on both sides of the box (%s)" % [sides.keys()])
+
+func _check_an_end_cell_beside_the_box(t: TestRunner, going: Vector2i, corner: Vector2i, sides: Dictionary) -> void:
+	var far := TURN + going
+	var map := StreetMap.full()
+	var park := Lattices.game().block_rect(far + corner)
+	map.fill_rect(park, GameEnums.TileType.PARK)
+	var streets: Array[StreetNetwork.Segment] = [_arm(map, FIRST, TURN), _arm(map, TURN, far)]
+	var junctions: Array[Vector2i] = [FIRST, TURN, far]
+	var route := TutorialRoute.new(map, _arm(map, FIRST, FIRST - going), streets, junctions, far, park, null)
+	var box := _box(far)
+	var end := Rect2i()
+	for key: Variant in route.ground().keys():
+		var tile: Vector2i = key
+		if route.steps_along(tile) == route.steps_along(box.position) + 1:
+			end = Rect2i(tile, Vector2i.ONE) if not end.has_area() else end.merge(Rect2i(tile, Vector2i.ONE))
+	var beside := end.has_area() and (end.position.x == box.end.x or end.end.x == box.position.x)
+	if not beside:
+		return
+	var right := end.position.x == box.end.x
+	sides[right] = true
+	var want := Vector2i.RIGHT if right else Vector2i.LEFT
+	var arrive := true
+	var level_out := true
+	var across_ok := true
+	for tile in map.rect_tiles(box):
+		var step := route.way_to_park(tile)
+		var level := tile.y >= end.position.y and tile.y < end.end.y
+		if level:
+			level_out = level_out and step == want
+		else:
+			across_ok = across_ok and step == (Vector2i.DOWN if tile.y < end.position.y else Vector2i.UP)
+		var at := tile
+		var walked := 0
+		while not route.has_in_its_park(at) and walked < 30:
+			at += route.way_to_park(at)
+			walked += 1
+			if not route.runs_over(at) and not route.has_in_its_park(at):
+				break
+		arrive = arrive and route.has_in_its_park(at)
+	t.check(level_out, "an end cell on the %s of the box: the tiles level with it step %s out to it" % ["right" if right else "left", want])
+	t.check(across_ok, "and the others step up or down across the box toward it")
+	t.check(arrive, "the steps followed from every tile of the box arrive in the park (end cell on the %s)" % ["right" if right else "left"])
 
 ## **A step out of one rect into another is one only where they share an edge**: the touching sides' spans overlap. Rects
 ## that meet at a corner only, or leave a gap, have none, so a way in that lies across a street gives no step.

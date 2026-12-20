@@ -338,6 +338,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t)
 	_test_the_park_cloud_takes_the_arrow_of_the_next_step_each_tick_it_stands(t)
+	_test_a_walk_beginning_clears_the_park_clouds_note_and_arrow(t)
 	_test_the_game_leading_her_out_of_her_door_does_not_silence_the_start(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_short_of_a_sealed_side_street(t)
@@ -791,6 +792,7 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	t.check(not watcher.is_obsolete(_frame_at(start)), "its thought stands while she stays on the doorstep")
 	t.check(watcher.is_obsolete(_frame_at(Vector2i(start.x + 2, start.y))),
 			"and is obsolete once she has left it")
+	watcher.cloud_down()
 	t.check(not watcher.asks(_frame_at(Vector2i(corner.x + 2, 2))),
 			"once shown it does not ask again at a junction the route turns at")
 	t.check(not watcher.asks(_frame_at(start)), "nor while the park is out of her view")
@@ -799,6 +801,7 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	watcher.shown()
 	t.check(not watcher.is_obsolete(_frame_at(Vector2i(start.x + 2, start.y))),
 			"the thought of the park in view is not obsolete for a step: it asks no move of her")
+	watcher.cloud_down()
 	view.hide_rects()
 	view.show_rect(park)
 	t.check(not watcher.asks(_frame_at(start)), "and only that once: the park still in view asks no more")
@@ -818,6 +821,7 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	var seen_at_the_start := WayToParkWatcher.new(map, view)
 	seen_at_the_start.begin_walk(route)
 	seen_at_the_start.shown()
+	seen_at_the_start.cloud_down()
 	t.check(not seen_at_the_start.asks(_frame_at(start, eight)),
 			"a park already in view when the start's bubble goes up is not shown a second time")
 
@@ -942,7 +946,10 @@ func _test_the_park_cloud_takes_the_arrow_of_the_next_step_each_tick_it_stands(t
 	frame = _frame_at(Vector2i(1, 5))
 	t.check(watcher.asks(frame) and watcher.stands_again() and watcher.way().direction() == Vector2i.DOWN,
 			"and it takes the arrow again where there is a step")
-	t.check(not watcher.asks(_frame_at(Vector2i(1, 6))), "a cloud that has come down (no is_over asked of it) asks nothing again")
+	watcher.is_over(_frame_at(Vector2i(1, 6)))
+	watcher.cloud_down()
+	t.check(not watcher.asks(_frame_at(Vector2i(1, 6))),
+			"a cloud that ends early is asked is_over() on its last tick, and once told it is down the watcher asks nothing again")
 	var inside := WayToParkWatcher.new(map, view)
 	inside.begin_walk(route)
 	inside.asks(_frame_at(Vector2i(1, 4)))
@@ -952,8 +959,9 @@ func _test_the_park_cloud_takes_the_arrow_of_the_next_step_each_tick_it_stands(t
 	t.check(inside.asks(in_the_park) and inside.stands_again() and inside.way().is_none(),
 			"in the park the standing cloud takes none")
 	t.check(not inside.is_over(in_the_park), "and is not over: it stands its time, not an obsolete second")
-	t.check(inside.asks(in_the_park) and not inside.asks(in_the_park),
-			"it asks again while the cloud stands and, with the cloud down (no is_over asked of it), nothing")
+	t.check(inside.asks(in_the_park), "it asks again while the cloud stands")
+	inside.cloud_down()
+	t.check(not inside.asks(in_the_park), "and, told the cloud is down, nothing")
 	var off := WayToParkWatcher.new(map, view)
 	off.begin_walk(route)
 	t.check(off.asks(_frame_at(Vector2i(6, 4))) and off.way().is_none(), "a cloud that goes up off the route has no arrow")
@@ -962,6 +970,26 @@ func _test_the_park_cloud_takes_the_arrow_of_the_next_step_each_tick_it_stands(t
 	off.is_over(onto)
 	t.check(off.asks(onto) and off.stands_again() and off.way().direction() == Vector2i.DOWN and not off.is_over(onto),
 			"and takes one when she steps onto the route, without being cut short")
+
+## **A walk's start clears what the watcher knew of its cloud** (`begin_walk()`): that it stands, and the way it carries. A day
+## begun again under the cloud then neither asks for it nor calls it over.
+func _test_a_walk_beginning_clears_the_park_clouds_note_and_arrow(t: TestRunner) -> void:
+	var park_block := Vector2i(1, 1)
+	var park := Lattices.game().block_rect(park_block)
+	var route := _Route.new(0, park, [Vector2i(1, 0)] as Array[Vector2i], park_block)
+	var map := _Ground.new()
+	var view := _View.new()
+	var watcher := WayToParkWatcher.new(map, view)
+	watcher.begin_walk(route)
+	view.show_rect(map.tile_rect_to_world(park))
+	t.check(watcher.asks(_frame_at(Vector2i(1, 2))), "fixture: the park in view asks")
+	watcher.shown()
+	t.check(watcher.asks(_frame_at(Vector2i(6, 4))), "fixture: the cloud that stands asks again, off the route")
+	view.hide_rects()
+	watcher.begin_walk(route)
+	var off := _frame_at(Vector2i(6, 4))
+	t.check(not watcher.asks(off), "a walk begun again under the cloud does not ask for it")
+	t.check(not watcher.is_over(off), "nor calls an arrow that is gone over")
 
 func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 	for x in range(from, to + 1):
