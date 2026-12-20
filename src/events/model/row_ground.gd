@@ -268,7 +268,7 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 ## long enough to reach over one for none near it.
 func _question(def: EventDef, side: int) -> String:
 	var question := _scan_question(def, side) + ("|no-corner" if def.lies_as_a_spread() else "")
-	return question + ("|%.1f past the corner" % def.obstructs_within() if _can_reach_a_corner(def) else "")
+	return question + ("|corner-clear-%.1f" % def.obstructs_within() if _can_reach_a_corner(def) else "")
 
 ## What `def` asks of the scan when it wants `side`: the kinds of tile it stands on, the lane of
 ## the sidewalk (a parked vehicle is put where what stands at the kerb is, so the two share a scan), and

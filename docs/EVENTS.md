@@ -1435,8 +1435,9 @@ keeps her off it (the man with the leaf blower, whose noise reaches the far lane
 `tests/test_sidewalk_is_shut.gd` walks her real body at every such row, every seal, a region's wall and a door's
 huts, on both kinds of street and both sidewalks.
 
-**A body standing in the road stands on the line of the traffic lane its tile lies in** (`BodyStance`), which is
-where the cars of that lane drive, and on the road's middle tile where there is one it stands on that tile.
+**A body put on a road's tile stands on the line of the traffic lane that tile lies in** (`BodyStance`), which is
+where the cars of that lane drive, and on the road's middle tile where there is one it stands on that tile. One put
+anywhere but the middle of a tile, a door's boom on the middle of its road, stays where it was put.
 
 ### A parked vehicle heads with its lane
 

@@ -237,18 +237,22 @@ static func _stood_at(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
 
 ## **`at` moved across its road onto the line of the lane it is in** (`StreetLane.line()`), where a car's own middle
 ## runs: on a road wider than two tiles the tile at the curb has its middle nearer the curb than that. `at` itself in a
-## junction box and on a tile that names no lane, the middle one of three.
+## junction box and on a tile that names no lane, the middle one of three, and where `at` is not the middle of its tile:
+## a body is put on a tile or on a place of its own, and a door's boom on the middle of its road is the second.
 static func _on_its_lane(map: WorldMap, at: Vector2) -> Vector2:
 	var offsets := map.corridor_offsets(map.world_to_tile(at))
 	if (offsets.x >= 0) == (offsets.y >= 0):
 		return at
 	var vertical := offsets.x >= 0
 	var street := map.lattice().streets(vertical)
-	var lane := street.lane(offsets.x if vertical else offsets.y)
+	var offset := offsets.x if vertical else offsets.y
+	var lane := street.lane(offset)
 	if lane == null or not lane.is_road():
 		return at
-	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) \
-			* (lane.line() - street.into_px(at.x if vertical else at.y))
+	var across := street.into_px(at.x if vertical else at.y)
+	if not is_equal_approx(across, (street.px_of(offset) + street.px_of(offset + 1)) * 0.5):
+		return at
+	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (lane.line() - across)
 
 ## **A spread's rotation is a property of the street it stands on**, not a field on the row: a
 ## barrier that lies correctly across a north-south street lies along the kerb — parallel to the
