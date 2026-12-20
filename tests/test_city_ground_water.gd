@@ -1,8 +1,8 @@
 extends RefCounted
 ## The water a city paints off its map's southern edge, and which ground surface owns it: the shore
 ## the ground keeps resident is water on every cell south of the bulkhead row and clear of the
-## bridge's columns, each open-water cell drawn by one animated surface and none by the static tile
-## layer, each cell of the bulkhead row by the static layer's sea wall alone, with no water under
+## bridge's columns, each open-water cell drawn by one animated surface and none by the region's
+## still pictures, each cell of the bulkhead row by the region's sea wall alone, with no water under
 ## it, since the water begins at the wall's foot, and a repaint (the escape's route tint) keeps the shoreline and the bridge gap.
 ##
 ## **This is a direct test of the city's painting** (`City.scenery_ground_source()` decides each
@@ -33,7 +33,7 @@ func _test_water_ownership(t: TestRunner) -> void:
 	# follow the camera home and release the shore this inspects.
 	city.visible = false
 	var surfaces: Array[SceneryWater] = []
-	for chunk: TileMapLayer in city.scenery_ground.chunks().values():
+	for chunk: SceneryRegion in city.scenery_ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SceneryWater:
 				surfaces.append(child)
@@ -65,12 +65,12 @@ func _test_water_ownership(t: TestRunner) -> void:
 			actual[tile] = true
 			count += 1
 			t.check(GroundCells.source_id(city.scenery_ground, tile) == -1,
-					"open water has no duplicate pixel owner in the static TileMap")
+					"open water has no duplicate pixel owner in the ground's regions")
 	t.check(not sea_wall.is_empty(), "the resident shore holds bulkhead cells (%d)" % sea_wall.size())
 	for tile in sea_wall:
 		t.check(GroundCells.source_id(city.scenery_ground, tile) == GroundTiles.BULKHEAD
 				and not actual.has(tile),
-				"the bulkhead row is the static layer's sea wall, with no water drawn under it (%s)"
+				"the bulkhead row is the region's sea wall, with no water drawn under it (%s)"
 				% tile)
 	t.check(actual == expected and actual.size() == count,
 			"resident water has one owner per cell, from the sea wall's foot south, and excludes the "
@@ -84,7 +84,7 @@ func _test_water_ownership(t: TestRunner) -> void:
 	# The splash stands over exactly the wall cells that have water south of them, none at the
 	# bridge's columns.
 	var splashed: Dictionary[Vector2i, bool] = {}
-	for chunk: TileMapLayer in city.scenery_ground.chunks().values():
+	for chunk: SceneryRegion in city.scenery_ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SeaWallSplash:
 				for tile: Vector2i in (child as SeaWallSplash).wall_cells():

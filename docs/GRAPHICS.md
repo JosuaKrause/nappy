@@ -67,7 +67,7 @@ Some visible graphics are code rather than image files:
 
 | Drawing | Owner and current use |
 |---|---|
-| Ground selection | `src/city/ground_tiles.gd` maps city tile types and their exposed edges to TileSet source IDs; `src/city/scenery_ground.gd` paints nearby cells into freeable `TileMapLayer` children of the `Ground` chunk container. |
+| Ground selection | `src/city/ground_tiles.gd` maps city tile types and their exposed edges to TileSet source IDs; `src/city/scenery_ground.gd` draws nearby cells into the rectangles the map's grid gives them, in freeable `SceneryRegion` children of the `Ground` chunk container (`src/city/ground_pieces.gd` says how a source fills a rectangle). |
 | Building assembly | `src/city/building.gd` repeats wall, roof, edge and window textures into each generated footprint and tints the wall and roof fields. |
 | Danger carets | `Sprites.draw_caret()` supplies the shared chevron used above live events and crowd traffic: filled, or hollow round a pale middle while its event is still in its warning. `src/ui/danger_edge.gd` separately draws screen-edge chevrons, a circular icon backing and an event's own silhouette. |
 | Event composites | Each row's look (`src/events/simulation/views/`) arranges repeated barriers, café furniture, crowds, muzzle flashes, leads, shadows and state-dependent poses around each event's ground point. |
@@ -102,7 +102,7 @@ ground streams in meet without a seam; only the tile runs the shader, so the wat
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
 The sea wall's face takes the water's white up it: `SeaWallSplash`
-(`src/city/sea_wall_splash.gd`), a child of the TileMap chunk that lays the wall, so it draws over
+(`src/city/sea_wall_splash.gd`), a child of the region that lays the wall, so it draws over
 the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
 pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
 a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
@@ -753,12 +753,12 @@ shared atlas pages. A needed region's preparation has three modes, chosen by the
 `--ground-mode` dev flag (README.md, "Dev flags"); all three draw the same picture and run inside
 the scenery queue's soft CPU budget, which each frame applies afresh to whatever the last one
 left. Mode 1 prepares every region needed in a frame whole in that frame, as many as
-that budget allows, as one layer whose renderer work Godot defers to the frame's end, with one
+that budget allows, as one region drawn at the frame's end, with one
 water surface per region. Mode 2, the default, prepares the same whole region, at most one a frame; the
 other needed regions wait for the following frames. Mode 3 prepares at most one
-four-by-four-cell renderer quadrant per region per process frame, distinct approaching regions
-advancing together. Each of its steps flushes TileMap internals; the in-tree layer stays visible
-at its off-screen position because hiding it discards renderer commands. Its pending regions
+four-by-four-tile quadrant per region per process frame, distinct approaching regions
+advancing together. The in-tree region stays visible
+at its off-screen position, drawing the pieces laid so far. Its pending regions
 have a separate owner until all quadrants are complete, pause outside the loading boundary and
 retain their allocation until the wider unloading boundary; live ground edits and repaints
 discard that unfinished state, and its water stands as one surface per quadrant step that

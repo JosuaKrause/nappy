@@ -46,6 +46,7 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 	var junction := Vector2i(map.main_road_corridor(), 3)
 	var step := 0.05
 	var cycle := Tuning.signal_cycle_seconds(Lattices.across().period_px())
+	var amber := Tuning.signal_amber_seconds(Lattices.across().width_px())
 	# Time of the last green of each arm (index 0 the main arm, 1 the side street's), -INF before.
 	var last_green: Array[float] = [-INF, -INF]
 	var both_green := 0
@@ -67,9 +68,9 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 			ambers[1] += 1
 		# An arm turning green needs the other arm to have been off green for an amber, less one
 		# sample of the clock's step.
-		if main_green and now - last_green[1] < Tuning.SIGNAL_AMBER_SECONDS - step:
+		if main_green and now - last_green[1] < amber - step:
 			green_too_soon += 1
-		if side_green and now - last_green[0] < Tuning.SIGNAL_AMBER_SECONDS - step:
+		if side_green and now - last_green[0] < amber - step:
 			green_too_soon += 1
 		if main_green:
 			last_green[0] = now
@@ -99,6 +100,6 @@ func _test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t: TestRunner)
 	while signals.green_for(junction, true) and green < 100.0:
 		signals.advance(step)
 		green += step
-	var expected := Tuning.signal_main_green_seconds(448.0)
+	var expected := Tuning.signal_main_green_seconds(448.0, 192.0)
 	t.check(absf(green - expected) <= 2.0 * step,
 			"the main arm is green for %.2f s, the 448 px between two junctions of the spine give %.2f s" % [green, expected])

@@ -245,7 +245,7 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | 15 | **Lamps on the sides and on the main road** | `fixture_kinds.gd` | 7a, 13 |
 | G | the flip | curly-marmot's | |
 | 16 | **Doors are a fact of the map** | new `front_doors.gd`; `building.gd` | G and the step that makes a bay two tiles (N of sandy-penguin) |
-| 17 | **Marks are drawn over crowns** | the event's mark | nothing |
+| 17 | **Marks are drawn over crowns** | the event's mark, and the arrow over a car or a thing | nothing |
 | 18 | **Street trees of three kinds at real size**, one kind a run; rules 5 and 6 begin for trees | `tree_pictures.gd`, `street_trees.gd`, `fixture_kinds.gd` | G, 16, 17 |
 | 19a | **The owner takes over a park's dressing**, nothing changed | new `park_fixture_plan.gd`; `city_fixtures.gd`, `city.gd` (`_dress_block()` moves into the owner) | feathery-hawk's step 8 |
 | 19b | Park lamps, gateposts and bins | `park_fixture_plan.gd`, `fixture_kinds.gd` | 19a, their pictures |

@@ -133,7 +133,7 @@ func _test_nothing_of_the_building_is_drawn_in_the_city(t: TestRunner, main: Nod
 			continue
 		stack.append_array(node.get_children())
 		var item := node as CanvasItem
-		if item == null or not (item is Sprite2D or item is TileMapLayer):
+		if item == null or not (item is Sprite2D or item is SceneryRegion):
 			continue
 		asked += 1
 		if item.is_visible_in_tree():

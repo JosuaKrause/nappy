@@ -4,7 +4,7 @@ extends "res://tests/crowd_street_rig.gd"
 ## crowd's own random numbers are seeded with 1, as a day's start needs a generator and the cases do
 ## not depend on which): the day's start putting the lights back to the top of their cycle, a
 ## junction's right of way going to the nearest car, a car striking and sounding its horn only for
-## somebody on the carriageway, a car crediting its leader's speed when it asks whether it may enter a
+## somebody on the carriageway and sounding nothing as it rolls to a stand, a car crediting its leader's speed when it asks whether it may enter a
 ## box, a car's caret reaching the whole impact horizon, and a turning car's landing being booked in
 ## the index for the cars that step before it.
 ##
@@ -15,12 +15,14 @@ extends "res://tests/crowd_street_rig.gd"
 ## asked about. What each of those collaborators does by itself is its own suite's
 ## (`test_traffic_signals.gd`, `test_car_front.gd`, `test_turns.gd`).
 
+const BUS := preload("res://src/autoload/event_bus.gd")
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	_test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t)
 	_test_the_nearest_car_takes_an_unsignalled_box_first(t)
 	await _test_a_car_warns_and_strikes_only_on_the_carriageway(t)
+	await _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t)
 	_test_a_car_may_follow_a_moving_leader_into_a_box(t)
 	_test_a_car_foresees_her_anywhere_within_the_horizon(t)
 	_test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t)
@@ -166,6 +168,58 @@ func _watch_her_at(t: TestRunner, map: CityMap, lane: int, her_at: Vector2, from
 	her.free()
 	free_crowd(crowd)
 	return {"on_sidewalk": on_sidewalk, "near_misses": heard.size(), "struck": struck.size()}
+
+## **A car that rolls to a stand beside her does not sound its horn at her**: one comes up to the main road's
+## red light on a side street, and from the moment it is down to half the speed it could run anybody over
+## at (`Tuning.CAR_STRIKE_MIN_SPEED`) she is beside its nose, nearer than half a car to its middle and
+## further than it drives in a horn at that speed. It stands there, and it has sounded nothing.
+func _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var signals := TrafficSignals.new(map)
+	var crowd := _a_crowd_with_lights(t, map, signals)
+	crowd.start_day(1, _rng(), Vector2.ZERO)
+	crowd.clear()
+	# The main road's green has just begun, so the side street's red lasts past the car's stop.
+	var junction := Vector2i(map.main_road_corridor(), 3)
+	while signals.green_for(junction, true):
+		signals.advance(0.1)
+	while not signals.green_for(junction, true):
+		signals.advance(0.1)
+	var box := _box_of(junction.x, junction.y)
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 3, CrowdLanes.road_lane(Lattices.across(), 1.0),
+			box.position.x - 190.0, 1.0, false, [], Tuning.CAR_SPEED.x)
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	her.global_position = box.get_center() + Vector2(0.0, 2000.0)
+	var bus: BUS = BUS.new()
+	crowd.use_bus(bus)
+	crowd.use_player(her)
+	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
+	var horns := [0]
+	bus.car_near_miss.connect(func(_where: Vector2) -> void: horns[0] += 1)
+	var rolled := [0]
+	var each := func(_ticks: int) -> bool:
+		if car.speed() > Tuning.CAR_STRIKE_MIN_SPEED * 0.5:
+			return false
+		her.global_position = car.global_position + Vector2(Tuning.CAR_STRIKE_HALF_LENGTH - 2.0,
+				-Tuning.CAR_STRIKE_HALF_WIDTH - 4.0)
+		rolled[0] += 1 if car.speed() > 0.0 else 0
+		return car.speed() <= 0.0
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(8.0), PhysicsTicks.FASTER, each)
+	t.check(rolled[0] > 1 and car.speed() <= 0.0 and Tile.is_road(map.tile_type_at_world(her.global_position)),
+			"the car rolled to a stand beside her on the road (%d ticks, now %.0fpx/s)" % [rolled[0], car.speed()])
+	t.check(horns[0] == 0, "and sounded nothing at her (%d horns)" % horns[0])
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	crowd.use_bus(null)
+	her.free()
+	bus.free()
+	free_crowd(crowd)
 
 ## A car comes to an unsignalled box with nobody crossing, its leader just past the box's far side and
 ## driving on. The room it has to clear the box is the gap to the leader and what the leader is about

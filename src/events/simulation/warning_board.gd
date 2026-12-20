@@ -175,7 +175,7 @@ func warn_about_the_ground_she_is_on() -> void:
 	for instance in world.instances():
 		# A car that drives warns the way a crowd car's horn does: `SOON`, while it is closing on her
 		# in its lane on the carriageway (`EventCarDriving.closes_on()`), which is the car's own
-		# contract — `Tuning.CAR_HORN_TIME` before its strike.
+		# contract — a horn (`Tuning.car_horn_time()`) before its strike.
 		if instance.drives():
 			if instance.closes_on(here):
 				body.warn(Stroller.Alert.SOON, WARNING_HOLD, WARNING_SOURCE)

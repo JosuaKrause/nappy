@@ -64,19 +64,26 @@ on the same box, and do not widen it back to the body.
 tick hands the strike and the give-way scan (`LaneMover.pedestrian_ahead`) only the cars within
 `Tuning.CAR_ZEBRA_SIGHT` of her — both are about a car that has already noticed her, and neither
 needs more — but the horn's own contract needs more warning than that much travel gives a fast car,
-so it is checked against a second, wider watch instead: `Crowd.CAR_HORN_SIGHT`, at least
-`CAR_SPEED.y × CAR_HORN_TIME` (the fastest car's own warning distance) so the watch is never what
-clips a car's horn short of `CAR_HORN_TIME`. `tests/test_tuning_fairness.gd`'s traffic check checks
-`CAR_HORN_SIGHT` against the fastest car the same way it checks `CAR_HORN_TIME` against
-`Tuning.required_horn_time()`, so **a change to the horn, to `CAR_SPEED`, or to either watch fails
-that suite rather than only on the street** if the two stop agreeing. Nothing checks it at boot.
+so it is checked against a second, wider watch instead: `Tuning.car_horn_watch()`, the fastest car's
+travel over the longest horn the map's roads need and the half of it in front, so the watch is never
+what clips a car's horn short.
+
+**The horn is as long as the road she stands on is wide, and timed from the car's nose.**
+`Tuning.car_horn_time()` is asked for the road under her (`WorldMap.road_px_at()`, the wider of the two
+in a junction box), by the crowd's cars and the events' alike, so a street's width changes its horn
+and no number has to follow. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` times it from its middle:
+its nose is no danger, and one rolling to a stand beside her would sound at every stop. Never write the horn's seconds or the watch's px down a second time.
+`tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
+the watch against the fastest car, and drives cars at her to read the warning she gets, so **a change
+to the horn, to `CAR_SPEED`, or to either watch fails that suite rather than only on the street** if
+they stop agreeing. Nothing checks it at boot.
 
 **If anything else ever becomes lethal without being in the catalogue, it needs its own stated
 contract in the same place.** A hard fail with no written contract is a bug waiting to be called a
 difficulty setting. **The patrol car, the fire engine and the unmarked van are in the catalogue and keep this
 contract instead of a telegraph** (`VehicleSpec`, `EventCarDriving`): each strikes only on the
-carriageway, only ahead of its nose, and warns anybody standing in its lane `CAR_HORN_TIME` of its
-own travel before the strike, wherever it is created, so the fairness suite's traffic check is its
+carriageway, only ahead of its nose, and warns anybody standing in its lane a horn
+(`Tuning.car_horn_time()`) of its own travel before the strike, wherever it is created, so the fairness suite's traffic check is its
 check too. Where an event car gives way (a zebra she waits at, a red light, never inside a junction
 box) is the **events** skill's rule, in its `references/event-cars.md`, which an edit to the car's
 code loads.
@@ -91,7 +98,8 @@ Two things are easy to get backwards. The green that matters is the **other** ar
 crosses the main road while the main road is stopped. And the amber is a **clearance** period rather
 than a warning — the crossing arm stays red through it and a car too close to stop is counted as
 already in the box — so lengthening it buys her nothing and lengthening the side green buys her
-everything.
+everything. Its length is worked out from the box it clears (`Tuning.signal_amber_seconds()`): the slowest
+car's last stopping distance, the box, and the front half of the car.
 
 **A dark light hands the main road back to the side street's contract.** On the last night the
 blackout cuts the power (`TrafficSignals.use_power()`), so `is_signalled()` answers false on the spine

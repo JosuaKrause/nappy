@@ -158,8 +158,8 @@ func note_the_pose() -> void:
 	# Never further than the end of a route it stops at (`route_left()`): it never stands for her,
 	# nor turns onto her, where it cannot reach her.
 	_left = route_left(_travelled)
-	_warning = short_of_its_stop(PATROL_STRIKE_LEAD + Tuning.CAR_HORN_TIME, _left)
 	_known = _where.at() != Vector2.INF
+	_warning = short_of_its_stop(_warns_for(_where.at()), _left) if _known else 0.0
 	_ahead_before = _known and meets_her(at, _heading_was, _where.at(), _warning)
 	_was_leaving = _figure.is_on_its_way_out()
 
@@ -427,12 +427,17 @@ func _on_the_carriageway(at: Vector2) -> bool:
 	return _map.is_carriageway(_map.world_to_tile(at))
 
 ## **The car's warning, a horn said with the mark over her head**: true while it drives at her where
-## she stands on the carriageway, within `Tuning.CAR_HORN_TIME` of its travel of the strike — so the
-## warning comes that long before the strike whatever the car's speed, the crowd car's contract
-## (`tests/test_tuning_fairness.gd`'s traffic check, which holds it against walking off the carriageway with the
-## doubled margin). `WarningBoard.warn_about_the_ground_she_is_on()` raises the mark from it. Not
+## she stands on the carriageway, the horn of the road she is on (`Tuning.car_horn_time()`) or less from
+## the strike, in seconds of its travel — so the warning comes that long before the strike whatever the
+## car's speed, the crowd car's contract (`tests/test_tuning_fairness.gd`'s traffic check, which holds it
+## against walking off the carriageway with the doubled margin). `WarningBoard.warn_about_the_ground_she_is_on()` raises the mark from it. Not
 ## while a line it gives way at, or the end of a route it parks at, stands between them
 ## (`short_of_its_line()`): it will stop there.
 func closes_on(her: Vector2) -> bool:
 	return _is_driving() and meets_her(_figure.place(), _figure.heading(), her,
-			short_of_its_line(PATROL_STRIKE_LEAD + Tuning.CAR_HORN_TIME))
+			short_of_its_line(_warns_for(her)))
+
+## How long before the touch it warns somebody at `her`, in seconds of its travel: the horn of the road
+## she stands on, and the lead its strike has over the touch, so that the horn is whole before the strike.
+func _warns_for(her: Vector2) -> float:
+	return PATROL_STRIKE_LEAD + Tuning.car_horn_time(_map.road_px_at(_map.world_to_tile(her)))
