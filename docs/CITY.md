@@ -2519,7 +2519,8 @@ is loud, and the reason a park is quiet.
   grown-ups for each block's worth (64 tiles) of its open ground, 3 in a one-block park and 23 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
-  people every morning and on a retry. Each has a small motion by a clock of their own, a blink or a breath
+  people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
+  stands elsewhere then, and the others, in their places and coats, may have another head. Each has a small motion by a clock of their own, a blink or a breath
   (`ParkPersonClock`), that nothing in play sets off. They have no body, no field and no noise, and none is a
   crowd agent, so the park keeps its quiet: the noise floor is the crowd's sum and they are not in
   it. They stand once the day's plan is made and before her first frame

@@ -40,8 +40,8 @@ func _room_of(placed: ParkPeople.Placed) -> Rect2:
 ## **Every park has people, and the same people every time it is asked** (inbox #2077 in
 ## dappled-otter: "the park should have people around as anywhere else"): each park of each city
 ## holds at least one grown-up, each park with a playground a child, and asking again for the same
-## park stands the same figures in the same coats, so a retried day and the next morning show the
-## park she remembers.
+## park stands the same figures in the same coats, so a retried day and the next morning with
+## nothing else in the park show the park she remembers.
 func _test_every_park_is_peopled_the_same_every_time(t: TestRunner) -> void:
 	var parks := 0
 	var empty: Array[String] = []
@@ -139,13 +139,7 @@ func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
 		var map := MapCache.of(seed_value)
 		var rolls := {}
 		for block in _parks(map):
-			var children: Array[ParkPeople.Placed] = []
-			var grown_ups: Array[ParkPeople.Placed] = []
 			for placed in _people(map, block):
-				if placed.pose() == ParkPeople.Pose.CHILD:
-					children.append(placed)
-				else:
-					grown_ups.append(placed)
 				if rolls.has(placed.roll()):
 					shared += 1
 				rolls[placed.roll()] = true
@@ -153,24 +147,46 @@ func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
 					ways[placed.look().way()] = true
 				else:
 					t.check(placed.look().way() == ParkPersonLook.SOUTH, "who sits faces south, as the bench does")
-			for kind: Array[ParkPeople.Placed] in [grown_ups, children]:
-				var there := {}
-				for placed in kind:
-					there[placed.look().who()] = true
-					var nearest := _nearest_to(placed, kind)
-					if nearest:
-						neighbors += 1
-						if nearest.look().who() == placed.look().who():
-							beside_a_double.append("%d at %s" % [seed_value, placed.at()])
-				var models := ParkPersonLook.CHILDREN if kind == children else ParkPersonLook.GROWN_UPS
-				if there.size() < mini(kind.size(), models.size()):
-					left_out.append("%d %s: %s" % [seed_value, block, there.keys()])
+			for standing in _what_may_stand_in(map, block):
+				var children: Array[ParkPeople.Placed] = []
+				var grown_ups: Array[ParkPeople.Placed] = []
+				for placed in _people(map, block, standing):
+					if placed.pose() == ParkPeople.Pose.CHILD:
+						children.append(placed)
+					else:
+						grown_ups.append(placed)
+				for kind: Array[ParkPeople.Placed] in [grown_ups, children]:
+					var there := {}
+					for placed in kind:
+						there[placed.look().who()] = true
+						var nearest := _nearest_to(placed, kind)
+						if nearest:
+							neighbors += 1
+							if nearest.look().who() == placed.look().who():
+								beside_a_double.append("%d at %s" % [seed_value, placed.at()])
+					var models := ParkPersonLook.CHILDREN if kind == children else ParkPersonLook.GROWN_UPS
+					if there.size() < mini(kind.size(), models.size()):
+						left_out.append("%d %s: %s" % [seed_value, block, there.keys()])
 	t.check(neighbors > 0 and beside_a_double.is_empty(),
 			"of %d people nobody's nearest is their own double (not %s)" % [neighbors, beside_a_double])
 	t.check(left_out.is_empty(), "each is in a park once before any is there twice (not %s)" % [left_out])
 	t.check(shared == 0, "no two people have the same clock (%d do)" % shared)
 	t.check(ways.size() == ParkPersonLook.WAYS.size(), "who stands or plays faces every way (%s)"
 			% [ways.keys()])
+
+## What a park may already hold when its people are placed: nothing, or one thing two tiles wide at each of
+## `CLEARINGS` by `CLEARINGS` spots over it, as a day's animals keep some ground, so that one park gives many
+## arrangements of its people to ask.
+const CLEARINGS := 6
+
+func _what_may_stand_in(map: CityMap, block: Vector2i) -> Array[Array]:
+	var ground := map.tile_rect_to_world(map.layout_of(block).open_ground())
+	var found: Array[Array] = [[] as Array[Rect2]]
+	for row in CLEARINGS:
+		for column in CLEARINGS:
+			var at := ground.position + ground.size * Vector2(column + 0.5, row + 0.5) / CLEARINGS
+			found.append([Rect2(at, Vector2.ZERO).grow(Tuning.TILE_SIZE)] as Array[Rect2])
+	return found
 
 ## Whoever of `others` stands nearest `somebody`, or null where they are alone.
 func _nearest_to(somebody: ParkPeople.Placed, others: Array[ParkPeople.Placed]) -> ParkPeople.Placed:
