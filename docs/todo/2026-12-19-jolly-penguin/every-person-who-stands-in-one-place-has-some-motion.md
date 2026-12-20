@@ -4,13 +4,10 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 ## Who stands still today
 
-"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The count is 27 kinds: **3 move while they stand, 24 do not.**
+"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 24 kinds: **3 move while they stand, 21 do not.** The numbers are the ones the steps below use; 1 to 3, the people of the parks, move (`tools/decisions.sh jolly-penguin`).
 
 | # | Who | Drawn by, from what | What moves today | |
 |---|---|---|---|---|
-| 1 | Park sitter on a bench | `ParkFigure`, `art/crowd/park_sitter_{body,trim}.svg` and `park_bench.svg`; one picture, front view | nothing | none |
-| 2 | Park stander on the grass | `ParkFigure`, `park_stander_{body,trim}.svg` | nothing | none |
-| 3 | Child on the playground sand | `ParkFigure`, `park_child_{body,trim}.svg` | nothing | none |
 | 4 | The two onlookers of the car accident (`car_accident`, one on each sidewalk) | `EventDef.Look.CAR_ACCIDENT`, `car_accident.svg` and `car_accident_vertical.svg`, the onlookers inside the picture, their contact shadows in `car_accident_shadow.svg` | nothing: the only second picture is the smoke's; `docs/GRAPHICS.md` says the seal's "glass, bumper, coolant and onlookers remain still" | none |
 | 5 | Café sitters (`cafe_tables`) | `RankLook`, `cafe_sitter_*` with a static layer and a moving layer, a second picture `_motion_1_b` | a lean, two pictures, period 3.4 s (`SITTER_IDLE_PERIOD`); one clock and one offset per café, so the sitters of one café lean in step | **moves** |
 | 6 | The street musician (`busker`) | `FigureLook`, `busker_*` split into static and moving layers | the strumming arm, two pictures, period 0.5 s (`BUSKER_STRUM_PERIOD`) | **moves** |
@@ -40,7 +37,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 **Not drawn at all today, so nothing to move:** people in windows (no front draws a figure), the market stall's vendor, the ice cream truck's seller, a crane's or a road crew's workers, the soldiers of the military convoy and the night raid (their trucks are drawn, the men appear only as the pursuers they let out), the father at the home door (the door scene draws the door and not a person), and the people at the resistance's contact points (a chalk mark is drawn, no person). Each is a figure someone could add; the player's words are about the ones that exist, so none is proposed here.
 
-**Not tabulated, so to be checked when a step reaches them:** the pigeons (standing birds are one picture and flap only when lifted), the park leavers of day 12 (they walk, the child bobs 1.5 px with the ground covered), and what a standing figure of `ParkFigure` does when the day-12 cordon walks it out.
+**Not tabulated, so to be checked when a step reaches them:** the pigeons (standing birds are one picture and flap only when lifted).
 
 ## What gives each a motion, cheaply
 
@@ -73,21 +70,20 @@ The game is laggy on a phone (the player's own words in `docs/TELEMETRY.md`, 202
 - On a desktop the 8-frame walks doubled the crowd's redraws (225 to 434 a second) for 0.06 ms a frame (teal-osprey), inside the spread of the runs.
 - **No budget of redraws a second for scenery is stated anywhere, and no measurement from a phone exists.** The numbers above are a desktop's.
 
-So the design counts redraws, a figure's idle costing: a blink two redraws every 3 to 6 s, a breath or a lean one redraw every 1.5 to 3.4 s, so under one redraw a second a figure; and **what has to be measured** before the second step is shipped: on a phone, with `?debug=1&framerecord=1` (`docs/TELEMETRY.md`, "Per-system frame records"), the `draw` and `render` buckets and the canvas-item and draw counts with a park of the most people the game places on screen, standing, once with and once without the idle motions. A park figure is one canvas with a body and a trim layer today and is not split into a static and a moving span as the busker is, so the first step's measurement decides whether a blink is a swap of the trim layer alone or a split.
+So the design counts redraws. Measured on a desktop computer, a view with 18 of the parks' people costs 35 more redraws a second than one where they stand still, about two a figure, and no time that can be told from a run without them. **A phone is still to be measured**, by the review item jolly-penguin; the steps below do not wait for it (the orchestrating session's decision: the desktop's figure shows no cost), and each measures itself the same way. A figure whose blink is a swap of one part, as the parks' people's head is, needs no second picture of every pose.
 
-**Measured, for the pictures of the parks' people** (pull request #2432): the six figures' pictures come to about 0.6 MB of memory, beside about 14 MB for every sheet of pictures the game has, so their memory is no worry. When they are loaded (the player's two questions, inbox #2435 in bouncy-llama): nothing waits until it is needed. Every sheet but the escape's building and the parent not played is read at startup and held (`assets/atlases/membership.json`, `lifetime`), so that no picture is read in the frame that needs it, and these go the same way. A sheet of their own, read at the day brief, is there if a phone's memory asks for it.
+**What pictures cost:** every sheet but the escape's building and the parent not played is read at startup and held (`assets/atlases/membership.json`, `lifetime`), so that no picture is read in the frame that needs it. A sheet of their own, read at the day brief, is there if a phone's memory asks for it.
 
 ## The order of the steps
 
 First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
-1. **The park's people** (1, 2, 3): every park has them and the park before the home is the first one she walks past. Sitters from the three poses of #2407 and a blink, standers and children from the pose set above. The figures and their motions are modelled and liked (inbox #2435 in bouncy-llama; pull request #2432, `docs/evidence/jolly-penguin-the-parks-people-move-2026-12-19/`: four grown-ups and two children, each breathing, blinking and looking around, no two in step), so what is left of this step is the code that puts them in the game. This step also does the measurement on a phone.
-2. **Crowd walkers standing** (26) and **the accident's onlookers** (4), who stand on the seal the player meets from day 6: the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so after the measurement.
-3. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
-4. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
-5. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
-6. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
-7. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
+1. **Crowd walkers standing** (26) and **the accident's onlookers** (4), who stand on the seal the player meets from day 6: the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so it is measured as the parks' people were.
+2. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
+3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
+4. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
+5. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
+6. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
 
 ## What the filer was unsure of
 
