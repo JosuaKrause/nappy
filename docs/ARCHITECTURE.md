@@ -150,7 +150,7 @@ src/
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
-	scenery_drawer.gd     what a scenery layer and the decals lay their pictures through; the city
+	scenery_drawer.gd     what a scenery layer, the decals and a park's people lay their pictures through; the city
 	                      hands it in, and an event's drawer its own to the event's scenery
 	shadow_drawer.gd      what the buildings' shadows and the shade on each roof are filled through; the
 	                      city hands it in

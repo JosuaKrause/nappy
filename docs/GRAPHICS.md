@@ -457,8 +457,11 @@ policeman and the robber keep their drawings. The script that renders the pictur
 Who sits on a park's benches, who stands on its grass and the children on its playground are drawn from the
 modelled pedestrian and from a child modelled beside it: `art/illustrated/park-people/`, a direct PNG family
 with no SVG. Four grown-ups (`ParkPersonLook.GROWN_UPS`: short brown hair, short gray hair, long hair, black
-curls) and two children (`CHILDREN`: short fair hair, brown pigtails), dealt in turn in each park, so nobody stands beside their own
-double. None wears glasses, so that a blink shows.
+curls) and two children (`CHILDREN`: short fair hair, brown pigtails), dealt in each park once the
+places are found (`ParkPeople`), so that the person of their kind nearest to anybody is never their own double and
+everybody is there once before anybody is there twice. A double further off is possible: a third child on a
+playground, which about two playgrounds in five have, looks like one of the other two
+(`tests/probes/park_people_places.gd` counts them over thirty cities). None wears glasses, so that a blink shows.
 
 - **A person is three pictures, one over the other**: the coat in grays, the same for everybody and tinted
   from `Palette.COATS`; one person's hands, legs and shoes; and one person's head, which a blink or a turn of

@@ -125,8 +125,10 @@ func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -
 
 ## **Nobody's nearest neighbor is their own double**: of the grown-ups of a park, and of its children, the one
 ## standing nearest to somebody is always somebody else, and each of the modelled people is there before any is
-## there twice. With more people than models two who look alike are still in one park, and what holds of them
-## is that each has somebody else nearer. No two people of a city run by the same clock.
+## there twice. With more people than models two who look alike are still in one park, as a third child always
+## looks like one of the other two, and what holds of them is that each has somebody else nearer
+## (`tests/probes/park_people_places.gd` counts both over thirty cities). No two people of a city run by the
+## same clock.
 func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
 	var beside_a_double: Array[String] = []
 	var left_out: Array[String] = []

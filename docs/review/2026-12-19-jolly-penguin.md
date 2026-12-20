@@ -4,9 +4,11 @@ Everybody in a park moves a little now: they blink, breathe, look around and shi
 
 ![Ten seconds of a park in the game](../evidence/jolly-penguin-park-people-in-the-game-2026-12-19/park-moving.gif)
 
-On the phone, stand in a large park for half a minute and tap `save frames`, once on each page; nothing ends the day:
+Open this page on the phone; nothing ends the day: `https://nappy.josuakrause.com/rc/?debug=1&framerecord=1&invincible=1&day=3&seed=159380`
 
-- with the still people, as long as the released page has them: `https://nappy.josuakrause.com/?debug=1&framerecord=1&invincible=1&day=3&seed=159380`
-- with the moving ones: `https://nappy.josuakrause.com/rc/?debug=1&framerecord=1&invincible=1&day=3&seed=159380`
+Save two records, each after half a minute, with `save frames`:
 
-The largest park of that city is far to the north-west of the home. **Is there a difference to feel, and do the people look alive without drawing the eye?** The two saved files say what it costs.
+1. **On the street in front of the home**, where the day starts. No park is in view there.
+2. **In the large park**, far to the north-west of the home: about as far west as it is north.
+
+**Does the park run as well as the street, and do the people look alive without drawing the eye?** The two saved files say roughly what the people cost: the difference between them, less what the street's own walkers and cars cost, which the park does not have.

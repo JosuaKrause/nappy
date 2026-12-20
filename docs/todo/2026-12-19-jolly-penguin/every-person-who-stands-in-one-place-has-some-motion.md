@@ -84,6 +84,7 @@ First the kinds with no motion at all that she sees most. A kind does not wait f
 4. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
 5. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
 6. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
+7. **The four people of the parks walk out as themselves: walks rendered from their models.** On day 12 a grown-up who gets up leaves as the crowd's walker, in their own coat but with the walker's dark hair, so a gray-haired person turns dark-haired in her view; the children leave as themselves. It needs a walk of each of the four, eight frames and a stand from the five views the crowd's walker is drawn in (or the eight, unmirrored), rendered from the modelled pedestrian as their poses at rest are: the coat can be one for all four, tinted by the game, and the hands, legs and head are each person's own. `ParkLeaver` (`src/resistance/park_leaver.gd`) then draws them as it draws a child on foot. The walker's long shadows can serve if the bodies stay the walker's. What the pictures add to the crowd's page is measured first, since it is held for the whole run.
 
 ## What the filer was unsure of
 
