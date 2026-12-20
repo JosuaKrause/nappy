@@ -1,0 +1,143 @@
+route_fingerprint.gd, 48 cities x 14 days, FIRST_SEED 640007, SEED_STEP 4513 (main <, branch >):
+434c434
+< RF 766371 14 | grid 474887981 | flood 2171463361 | tree 2234258002 (7 branches) | corridor 140292926 | closures 4192085012 (3) | seals 133230134 (141)
+---
+> RF 766371 14 | grid 474887981 | flood 2171463361 | tree 1809708271 (7 branches) | corridor 923455581 | closures 2838203377 (3) | seals 411277087 (140)
+495c495
+< RFE 784423 | tunnel via 3 calm, 159 cells | bridge via 3 calm, 152 cells | 33 open streets, 0 placements | 3489606280
+---
+> RFE 784423 | tunnel via 3 calm, 159 cells | bridge via 3 calm, 152 cells | 35 open streets, 0 placements | 3430084071
+614c614
+< RF 820527 14 | grid 1883650939 | flood 3466460531 | tree 778363098 (5 branches) | corridor 2410793939 | closures 1316123745 (3) | seals 3677749955 (134)
+---
+> RF 820527 14 | grid 1883650939 | flood 3466460531 | tree 4131777363 (5 branches) | corridor 2117612859 | closures 1903211696 (3) | seals 42929578 (134)
+
+placement_fingerprint.gd, days 1 to 14 of seeds 640007, 644520, 649033, 653546, 658059, 662572: lines that differ:
+none
+
+placement_fingerprint.gd, the escape's placements a seed and day:
+2c2
+< FP_WALK escape seed 4243 day 14 | 662 placements
+---
+> FP_WALK escape seed 4243 day 14 | 664 placements
+7c7
+< FP_WALK escape seed 649033 day 1 | 655 placements
+---
+> FP_WALK escape seed 649033 day 1 | 644 placements
+
+cordon_placement_fingerprint.gd, seeds 301 to 340 and 90210: lines that differ:
+none
+
+rosy_swan_park_routes.gd, last, trees that differ:
+87c87
+< FP seed 813183 day 14 4286849082
+---
+> FP seed 813183 day 14 2868410129
+178c178
+< FP seed 816550 day 14 3578100780
+---
+> FP seed 816550 day 14 213112312
+243c243
+< FP seed 818955 day 14 1058619718
+---
+> FP seed 818955 day 14 11120519
+245c245
+< FP seed 819029 day 14 2320934822
+---
+> FP seed 819029 day 14 3314194295
+296c296
+< FP seed 820916 day 14 3346210086
+---
+> FP seed 820916 day 14 1535550230
+327c327
+< FP seed 822063 day 14 2366861016
+---
+> FP seed 822063 day 14 3217116299
+346c346
+< FP seed 822766 day 14 608814979
+---
+> FP seed 822766 day 14 2444640810
+446c446
+< FP seed 826466 day 14 1442651638
+---
+> FP seed 826466 day 14 3140753976
+506c506
+< FP seed 828686 day 14 3569865413
+---
+> FP seed 828686 day 14 1478712531
+546c546
+< FP seed 830166 day 14 226801361
+---
+> FP seed 830166 day 14 270442592
+548c548
+< FP seed 830240 day 14 2327253897
+---
+> FP seed 830240 day 14 663027826
+563c563
+< FP seed 830795 day 14 1729922400
+---
+> FP seed 830795 day 14 2253448419
+
+rosy_swan_park_routes.gd, used, trees that differ:
+74c74
+< FP seed 912996 day 14 3974518582
+---
+> FP seed 912996 day 14 324292545
+108c108
+< FP seed 914390 day 14 1969581986
+---
+> FP seed 914390 day 14 4115954074
+114c114
+< FP seed 914636 day 14 3613028469
+---
+> FP seed 914636 day 14 380401841
+188c188
+< FP seed 917670 day 14 39088256
+---
+> FP seed 917670 day 14 162762598
+215c215
+< FP seed 918777 day 14 1156695546
+---
+> FP seed 918777 day 14 1053168015
+
+rosy_swan_park_routes.gd, last10, trees that differ:
+12c12
+< FP seed 810408 day 14 2151983728
+---
+> FP seed 810408 day 14 681847561
+20c20
+< FP seed 810704 day 14 3460547734
+---
+> FP seed 810704 day 14 3319296949
+57c57
+< FP seed 812073 day 14 3114296056
+---
+> FP seed 812073 day 14 2285870882
+63c63
+< FP seed 812295 day 14 1532316822
+---
+> FP seed 812295 day 14 2461894992
+79c79
+< FP seed 812887 day 14 3811706739
+---
+> FP seed 812887 day 14 256849043
+146c146
+< FP seed 815366 day 14 4101794914
+---
+> FP seed 815366 day 14 995383061
+193c193
+< FP seed 817105 day 14 1488013379
+---
+> FP seed 817105 day 14 1507553863
+245c245
+< FP seed 819029 day 14 392078893
+---
+> FP seed 819029 day 14 2271295057
+
+rosy_swan_park_routes.gd, days_game, trees that differ:
+
+rosy_swan_park_routes.gd, days_seven_six_10, trees that differ:
+208c208
+< FP seed 5267 day 14 2060772788
+---
+> FP seed 5267 day 14 255298161
