@@ -112,7 +112,7 @@ func update(next_view: Rect2, immediate := false) -> void:
 	# The frame record's `scenery` (`FrameTiming`): the whole update, guard preparations included,
 	# with the jobs it ran counted by kind and what it spent past `budget_usec` kept apart. The
 	# deferred window's two ends go into the engine's deferred queue either side of everything this
-	# update queues there, so the tile map work and first draws it leaves behind are scenery's too.
+	# update queues there, so the first draws it leaves behind are scenery's too.
 	var recording := _timing.is_on()
 	var outer := 0
 	if recording:

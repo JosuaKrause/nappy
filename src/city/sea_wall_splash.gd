@@ -8,7 +8,7 @@ extends Node2D
 ## shader, over its few rows, never the water's pixels; the tile carries the motion and the
 ## clock, so the splash holds still when the city clock pauses.
 ##
-## A child of the chunk's TileMap that lays the wall, so it draws over the wall's tile, under the
+## A child of the region that lays the wall (`SceneryRegion`), so it draws over the wall's tile, under the
 ## bridge and under the guard rail and lanterns, which stand in the entities' layer. It stands
 ## over no wall cell without water south of it, so only the bridge's columns have none: the wall
 ## and the water run the map's full width, and the splash continues under the grass and forest
@@ -23,6 +23,8 @@ const REACH := Tuning.TILE_SIZE / 8.0
 var _cells: Array[Vector2i] = []
 ## Where every tile lies, handed in by `configure()`: the foot of a wall cell is where its rectangle ends.
 var _grid: TileGrid
+## What the strips are filled through, handed in by `draw_through()`.
+var _drawer: SceneryDrawer
 
 func _init() -> void:
 	name = "SeaWallSplash"
@@ -32,6 +34,10 @@ func _init() -> void:
 func use_tile(tile: SouthWaterTile) -> void:
 	(material as ShaderMaterial).set_shader_parameter("lines", tile.get_texture())
 	queue_redraw()
+
+## Hands in what the strips are filled through, before the splash enters the tree.
+func draw_through(through: SceneryDrawer) -> void:
+	_drawer = through
 
 ## Stands the strip over `wall_cells`, which lie in one row of `grid`. The shader reads the water at the
 ## foot of the row, so it is told where the row lies.
@@ -56,7 +62,7 @@ func _strip_for(tile: Vector2i) -> Rect2:
 
 func _draw() -> void:
 	for tile in _cells:
-		draw_rect(_strip_for(tile), Color.WHITE)
+		_drawer.fill(self, _strip_for(tile), Color.WHITE)
 
 ## The shader's material, its whiteness range taken from the water's own colours so the two never
 ## disagree about what white is.

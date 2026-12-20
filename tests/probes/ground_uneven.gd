@@ -1,25 +1,34 @@
 extends Node
-## A picture of a region of the ground laid on the uneven lattice of the tests (`tests/uneven_map.gd`: columns of 32 to
-## 44 px, rows of 32 to 48 px), to look at that the region has no gap and lays nothing twice: the real region over a
-## magenta ground, so a bare pixel shows, and the same tiles again with the rectangle of every piece outlined, so a
-## piece laid twice shows. Every kind of ground is in it (floors, kerbs on all four sides, centre lines, crossings,
-## cracks). Run its scene in a window with --no-save --no-telemetry; GROUND_UNEVEN_OUTPUT is the PNG's path.
+## A picture of the ground on the streets the player chose (`Lattices.the_players_streets()`: a road running up is 44, 40
+## and 44 px, one running across 48 and 48), to look at before the game's own streets have those widths: left, a junction
+## of two ordinary streets with the road running up and its zebra crossings, right, the main road's with its dotted ones.
+## Each is the ground a `SceneryGround` lays for a generated city there, as the game's sources choose it, over magenta, so
+## a bare pixel between two tiles shows; the lots, which the ground leaves to their buildings, are filled dark.
+##
+## Below each, the same place with the rectangle of every piece outlined in a color of its own. One px of the picture is one
+## px of the world, whatever the window's size. Run its scene in a window with --no-save --no-telemetry;
+## GROUND_UNEVEN_OUTPUT is the PNG's path.
 
 const CITY: PackedScene = preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")
-const COLUMNS: Array[int] = [40, 40, 44, 40, 44, 40, 40, 32]
-const ROWS: Array[int] = [36, 36, 48, 48, 36, 36, 32]
 const SEED := 4242
+const DAY := 1
+## How much of the world each panel shows, in px, and the gap between two panels.
+const PANEL := Vector2(560.0, 420.0)
+const GAP := 12.0
 
-## A drawer that outlines the rectangle of every piece, one colour a piece, instead of drawing its picture.
+## A drawer that outlines the rectangle of every piece over its picture, one color a piece.
 class Outlines extends SceneryDrawer:
 	var _count := 0
 
 	## Overrides SceneryDrawer.draw.
-	func draw(canvas: CanvasItem, _texture: Texture2D, rect: Rect2, _source: Rect2,
-			_tint := Color.WHITE, _quarter_turns := 0) -> void:
+	func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
+			tint := Color.WHITE, quarter_turns := 0) -> void:
+		super(canvas, texture, rect, source, tint, quarter_turns)
 		_count += 1
 		canvas.draw_rect(rect.grow(-0.5), Color.from_hsv(fmod(_count * 0.17, 1.0), 1.0, 1.0), false, 1.0)
+
+var _map: CityMap
 
 func _ready() -> void:
 	if not "--no-save" in OS.get_cmdline_user_args() or OS.get_environment("GROUND_UNEVEN_OUTPUT").is_empty():
@@ -29,45 +38,70 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var map := MapCache.of(SEED)
+	# The composed sheet is the one a city of the game's own streets makes: it does not depend on the streets.
 	var city := RunCity.new_city(CITY)
 	add_child(city)
-	RunCity.build(city, RunCity.started_run(SEED), map)
-	var sheet := GroundSheet.new(city.scenery_ground.tile_set())
+	RunCity.build(city, RunCity.started_run(SEED), MapCache.of(SEED))
+	var sheet := city.scenery_ground.tile_set()
 	city.free()
-	var grid := TileGrid.new(TileAxis.new(COLUMNS), TileAxis.new(ROWS))
-	var kinds: Array[int] = [GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_E, GroundTiles.ROAD,
-			GroundTiles.ROAD_LINE_W, GroundTiles.GRASS, GroundTiles.SIDEWALK_KERB_N, GroundTiles.SIDEWALK_KERB_W,
-			GroundTiles.SIDEWALK_KERB_S, GroundTiles.CROSSING_MAIN_S, GroundTiles.SIDEWALK_CRACKED_BROKEN_A]
-	var width := float(COLUMNS.reduce(func(a: int, b: int) -> int: return a + b))
-	var height := float(ROWS.reduce(func(a: int, b: int) -> int: return a + b))
-	var scene := Node2D.new()
-	add_child(scene)
+	_map = CityGenerator.generate(SEED, Lattices.the_players_streets())
+	var ordinary := _junction_with_zebras()
+	var main_road := Vector2i(_map.main_road_corridor(), ordinary.y)
 	var background := ColorRect.new()
 	background.color = Color.MAGENTA
-	background.size = Vector2(width * 2.0 + 24.0, height + 16.0)
-	background.position = Vector2(-8.0, -8.0)
-	scene.add_child(background)
-	var real := SceneryRegion.new()
-	real.use_sheet(sheet, SceneryDrawer.new())
-	scene.add_child(real)
-	var outlined := SceneryRegion.new()
-	outlined.use_sheet(sheet, Outlines.new())
-	outlined.position = Vector2(width + 8.0, 0.0)
-	scene.add_child(outlined)
-	for y in ROWS.size():
-		for x in COLUMNS.size():
-			var tile := Vector2i(x, y)
-			var rect := Rect2(grid.start_of(tile), grid.size_of(tile))
-			var source := kinds[(x + 3 * y) % kinds.size()]
-			real.lay(tile, rect, source, Vector2i.ZERO)
-			outlined.lay(tile, rect, source, Vector2i.ZERO)
-	var camera := Camera2D.new()
-	camera.position = background.position + background.size / 2.0
-	var shown := get_viewport().get_visible_rect().size
-	camera.zoom = Vector2.ONE * minf(shown.x / background.size.x, shown.y / background.size.y)
-	add_child(camera)
+	background.size = PANEL * 2.0 + Vector2.ONE * GAP
+	var picture := SubViewport.new()
+	picture.size = Vector2i(background.size)
+	picture.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	picture.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	add_child(picture)
+	picture.add_child(background)
+	for column in 2:
+		for row in 2:
+			_stand_panel(picture, Vector2(column, row) * (PANEL + Vector2.ONE * GAP), ordinary if column == 0 else main_road,
+					SceneryDrawer.new() if row == 0 else Outlines.new(), sheet)
 	for _frame in 4:
 		await DrawnFrame.wait(get_tree())
-	get_viewport().get_texture().get_image().save_png(OS.get_environment("GROUND_UNEVEN_OUTPUT"))
+	picture.get_texture().get_image().save_png(OS.get_environment("GROUND_UNEVEN_OUTPUT"))
 	get_tree().quit(0)
+
+## One panel of `picture` at `at`: the ground round the junction box `junction`, drawn through `drawer` and cut at the panel's edge.
+func _stand_panel(picture: SubViewport, at: Vector2, junction: Vector2i, drawer: SceneryDrawer, sheet: TileSet) -> void:
+	var grid := _map.grid()
+	var box := grid.rect_of(_map.lattice().box_rect(junction))
+	var view := Rect2((box.get_center() - PANEL * 0.5).round(), PANEL)
+	var panel := Control.new()
+	panel.clip_contents = true
+	panel.position = at
+	panel.size = PANEL
+	picture.add_child(panel)
+	var world := Node2D.new()
+	world.position = -view.position
+	panel.add_child(world)
+	for lot: Rect2i in _map.building_lots():
+		var rect := grid.rect_of(lot)
+		if rect.intersects(view):
+			var filled := ColorRect.new()
+			filled.color = Color(0.12, 0.12, 0.14)
+			filled.position = rect.position
+			filled.size = rect.size
+			world.add_child(filled)
+	var ground := SceneryGround.new()
+	ground.draw_through(drawer)
+	world.add_child(ground)
+	ground.configure(_map, func(tile: Vector2i) -> int: return GroundTiles.source_for(_map, tile, DAY), sheet)
+	for key in ground.keys_in(view):
+		ground.prepare(key)
+
+## The first junction, away from the map's edge, of two ordinary streets with a zebra across every arm.
+func _junction_with_zebras() -> Vector2i:
+	for y in range(3, Tuning.CITY_BLOCKS.y - 2):
+		for x in range(2, Tuning.CITY_BLOCKS.x - 1):
+			var box := _map.lattice().box_rect(Vector2i(x, y))
+			var zebras := {}
+			for tile in _map.rect_tiles(box):
+				zebras[GroundTiles.source_for(_map, tile, DAY)] = int(zebras.get(GroundTiles.source_for(_map, tile, DAY), 0)) + 1
+			if int(zebras.get(GroundTiles.CROSSING_V, 0)) == 12 and int(zebras.get(GroundTiles.CROSSING_H, 0)) == 8:
+				return Vector2i(x, y)
+	push_error("no ordinary junction with a zebra across every arm")
+	return Vector2i(2, 3)

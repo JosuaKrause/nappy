@@ -69,7 +69,7 @@ func _process(_delta: float) -> void:
 	call_deferred("_draw_if_occluded")
 
 func _draw_if_occluded() -> void:
-	# Deferred TileMap notifications precede this fallback; never finish before _process.
+	# Deferred draw notifications precede this fallback; never finish before _process.
 	if _executed and not DisplayServer.window_can_draw():
 		_forced += 1
 		RenderingServer.force_draw(false)

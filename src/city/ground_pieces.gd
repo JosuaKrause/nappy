@@ -5,93 +5,116 @@ extends RefCounted
 ## as long as that along its street and wider or deeper across it, so each kind of picture says what it does with
 ## the room:
 ##
-## - a **floor** (paving, asphalt, an alley, grass, a plaza) repeats, laid by its place in the world and cut at
-##   the tile's rectangle, so it runs on over a tile's line with no seam;
-## - an **edge** (a curbstone, a road's centre line, the dotted lines of the main road's crossing) is 32 px
-##   across, flush with the side of the rectangle its band's line is on, and the rest of the rectangle is the
+## - a **floor** (paving, asphalt, an alley, a plaza, a zebra's stripes) repeats, laid by its place in the world
+##   and cut at the tile's rectangle, so it runs on over a tile's line with no seam;
+## - an **edge** (a curbstone, half a road's center line, a dotted line of the main road's crossing) is 32 px
+##   across, flush with the side of the rectangle its band's line is on, and runs along that side by its place in
+##   the world as a floor does, so a line of dashes runs on from tile to tile; the rest of the rectangle is the
 ##   floor it lies beside;
-## - a **mark** (a crack) is one tile's picture, laid unscaled on the middle of the rectangle over the floor it
-##   marks.
+## - a **middle** is a road's whole center line down the middle of one tile, the road's middle tile where it has
+##   an odd number of them: the two halves of the line, each an edge of its half of the rectangle;
+## - a **mark** (a crack, a tile of grass with its own clumps) is one tile's picture, laid unscaled on the middle
+##   of the rectangle over its floor.
 ##
-## Where the rectangle is the picture's own size every kind is the picture in the rectangle, which is every tile
-## of a block. Nothing is stretched. Data only: it names sources and sides.
+## Where the rectangle is the picture's own size every kind but the middle is the picture in the rectangle, which
+## is every tile of a block. Nothing is stretched. **Every source the ground lays has a row here**: one without is
+## an engine error where it is laid (`SceneryRegion.lay()`) and is never taken for a floor, since on a tile of
+## 32 px the two look alike. Data only: it names sources and sides.
 
 ## What a source is laid as.
-enum Kind { FLOOR, EDGE, MARK }
+enum Kind { FLOOR, EDGE, MIDDLE, MARK }
 
-## The side of its tile each edge source's line is on, as the unit step outward: `Vector2i.UP` for the north side.
-const _LINE_SIDE := {
-	GroundTiles.SIDEWALK_KERB_N: Vector2i.UP, GroundTiles.SIDEWALK_KERB_S: Vector2i.DOWN,
-	GroundTiles.SIDEWALK_KERB_E: Vector2i.RIGHT, GroundTiles.SIDEWALK_KERB_W: Vector2i.LEFT,
-	GroundTiles.SIDEWALK_KERB_MAIN_N: Vector2i.UP, GroundTiles.SIDEWALK_KERB_MAIN_S: Vector2i.DOWN,
-	GroundTiles.SIDEWALK_KERB_MAIN_E: Vector2i.RIGHT, GroundTiles.SIDEWALK_KERB_MAIN_W: Vector2i.LEFT,
-	GroundTiles.ROAD_LINE_N: Vector2i.UP, GroundTiles.ROAD_LINE_S: Vector2i.DOWN,
-	GroundTiles.ROAD_LINE_E: Vector2i.RIGHT, GroundTiles.ROAD_LINE_W: Vector2i.LEFT,
-	GroundTiles.ROAD_MAIN_LINE_N: Vector2i.UP, GroundTiles.ROAD_MAIN_LINE_S: Vector2i.DOWN,
-	GroundTiles.ROAD_MAIN_LINE_E: Vector2i.RIGHT, GroundTiles.ROAD_MAIN_LINE_W: Vector2i.LEFT,
-	GroundTiles.CROSSING_MAIN_N: Vector2i.UP, GroundTiles.CROSSING_MAIN_S: Vector2i.DOWN,
-	GroundTiles.CROSSING_MAIN_E: Vector2i.RIGHT, GroundTiles.CROSSING_MAIN_W: Vector2i.LEFT,
+## Each source's kind, then for an edge the side of its tile the line is on, as the unit step outward
+## (`Vector2i.UP` for the north side), and the floor it lies beside; for a middle the source of the half west or
+## north of the road's middle and that of the half east or south of it; for a mark the floor it lies on.
+const _ROWS := {
+	GroundTiles.ROAD: [Kind.FLOOR], GroundTiles.ROAD_MAIN: [Kind.FLOOR],
+	GroundTiles.CROSSING_V: [Kind.FLOOR], GroundTiles.CROSSING_H: [Kind.FLOOR],
+	GroundTiles.SIDEWALK: [Kind.FLOOR], GroundTiles.PRECINCT: [Kind.FLOOR],
+	GroundTiles.SAND: [Kind.FLOOR], GroundTiles.ALLEY: [Kind.FLOOR], GroundTiles.PLAZA: [Kind.FLOOR],
+	GroundTiles.STOOP: [Kind.FLOOR], GroundTiles.QUIET_SQUARE: [Kind.FLOOR],
+	GroundTiles.COURTYARD: [Kind.FLOOR], GroundTiles.SPOILED: [Kind.FLOOR],
+	GroundTiles.MOUNTAIN: [Kind.FLOOR], GroundTiles.SCREE: [Kind.FLOOR],
+
+	GroundTiles.SIDEWALK_KERB_N: [Kind.EDGE, Vector2i.UP, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_S: [Kind.EDGE, Vector2i.DOWN, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_E: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_W: [Kind.EDGE, Vector2i.LEFT, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_MAIN_N: [Kind.EDGE, Vector2i.UP, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_MAIN_S: [Kind.EDGE, Vector2i.DOWN, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_MAIN_E: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_KERB_MAIN_W: [Kind.EDGE, Vector2i.LEFT, GroundTiles.SIDEWALK],
 	# A route kerb's tinted twin lies as the kerb it tints.
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_N]: Vector2i.UP,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_S]: Vector2i.DOWN,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_E]: Vector2i.RIGHT,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_W]: Vector2i.LEFT,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_N]: Vector2i.UP,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_S]: Vector2i.DOWN,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_E]: Vector2i.RIGHT,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_W]: Vector2i.LEFT,
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_N]: [Kind.EDGE, Vector2i.UP, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_S]: [Kind.EDGE, Vector2i.DOWN, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_E]: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_W]: [Kind.EDGE, Vector2i.LEFT, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_N]: [Kind.EDGE, Vector2i.UP, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_S]: [Kind.EDGE, Vector2i.DOWN, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_E]: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.SIDEWALK],
+	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_W]: [Kind.EDGE, Vector2i.LEFT, GroundTiles.SIDEWALK],
+	GroundTiles.ROAD_LINE_N: [Kind.EDGE, Vector2i.UP, GroundTiles.ROAD],
+	GroundTiles.ROAD_LINE_S: [Kind.EDGE, Vector2i.DOWN, GroundTiles.ROAD],
+	GroundTiles.ROAD_LINE_E: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.ROAD],
+	GroundTiles.ROAD_LINE_W: [Kind.EDGE, Vector2i.LEFT, GroundTiles.ROAD],
+	GroundTiles.ROAD_MAIN_LINE_N: [Kind.EDGE, Vector2i.UP, GroundTiles.ROAD_MAIN],
+	GroundTiles.ROAD_MAIN_LINE_S: [Kind.EDGE, Vector2i.DOWN, GroundTiles.ROAD_MAIN],
+	GroundTiles.ROAD_MAIN_LINE_E: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.ROAD_MAIN],
+	GroundTiles.ROAD_MAIN_LINE_W: [Kind.EDGE, Vector2i.LEFT, GroundTiles.ROAD_MAIN],
+	GroundTiles.CROSSING_MAIN_N: [Kind.EDGE, Vector2i.UP, GroundTiles.ROAD_MAIN],
+	GroundTiles.CROSSING_MAIN_S: [Kind.EDGE, Vector2i.DOWN, GroundTiles.ROAD_MAIN],
+	GroundTiles.CROSSING_MAIN_E: [Kind.EDGE, Vector2i.RIGHT, GroundTiles.ROAD_MAIN],
+	GroundTiles.CROSSING_MAIN_W: [Kind.EDGE, Vector2i.LEFT, GroundTiles.ROAD_MAIN],
+	# The sea wall's foot is where the water begins, and north of its coping is the promenade; the fence's rail
+	# keeps its place across its column, with the country's grass beside it.
+	GroundTiles.BULKHEAD: [Kind.EDGE, Vector2i.DOWN, GroundTiles.PRECINCT],
+	GroundTiles.FENCE: [Kind.EDGE, Vector2i.LEFT, GroundTiles.GRASS],
+
+	GroundTiles.ROAD_MIDDLE_UP: [Kind.MIDDLE, GroundTiles.ROAD_LINE_E, GroundTiles.ROAD_LINE_W],
+	GroundTiles.ROAD_MIDDLE_ACROSS: [Kind.MIDDLE, GroundTiles.ROAD_LINE_S, GroundTiles.ROAD_LINE_N],
+	GroundTiles.ROAD_MAIN_MIDDLE_UP: [Kind.MIDDLE, GroundTiles.ROAD_MAIN_LINE_E, GroundTiles.ROAD_MAIN_LINE_W],
+	GroundTiles.ROAD_MAIN_MIDDLE_ACROSS: [Kind.MIDDLE, GroundTiles.ROAD_MAIN_LINE_S, GroundTiles.ROAD_MAIN_LINE_N],
+
+	# Each tile of grass has clumps of its own, whole inside their tile, over the plain grass that is its source's
+	# first cell: laid by its place in the world, a clump would be cut in two wherever a tile starts off the 32 px.
+	GroundTiles.GRASS: [Kind.MARK, GroundTiles.GRASS], GroundTiles.FOREST: [Kind.MARK, GroundTiles.FOREST],
+	GroundTiles.ROAD_CRACKED_HAIRLINE_A: [Kind.MARK, GroundTiles.ROAD],
+	GroundTiles.ROAD_CRACKED_HAIRLINE_B: [Kind.MARK, GroundTiles.ROAD],
+	GroundTiles.ROAD_CRACKED_CRACKED_A: [Kind.MARK, GroundTiles.ROAD],
+	GroundTiles.ROAD_CRACKED_CRACKED_B: [Kind.MARK, GroundTiles.ROAD],
+	GroundTiles.ROAD_CRACKED_BROKEN_A: [Kind.MARK, GroundTiles.ROAD],
+	GroundTiles.ROAD_CRACKED_BROKEN_B: [Kind.MARK, GroundTiles.ROAD],
+	GroundTiles.SIDEWALK_CRACKED_HAIRLINE_A: [Kind.MARK, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_CRACKED_HAIRLINE_B: [Kind.MARK, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_CRACKED_CRACKED_A: [Kind.MARK, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_CRACKED_CRACKED_B: [Kind.MARK, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_CRACKED_BROKEN_A: [Kind.MARK, GroundTiles.SIDEWALK],
+	GroundTiles.SIDEWALK_CRACKED_BROKEN_B: [Kind.MARK, GroundTiles.SIDEWALK],
+	GroundTiles.ALLEY_CRACKED_HAIRLINE_A: [Kind.MARK, GroundTiles.ALLEY],
+	GroundTiles.ALLEY_CRACKED_HAIRLINE_B: [Kind.MARK, GroundTiles.ALLEY],
+	GroundTiles.ALLEY_CRACKED_CRACKED_A: [Kind.MARK, GroundTiles.ALLEY],
+	GroundTiles.ALLEY_CRACKED_CRACKED_B: [Kind.MARK, GroundTiles.ALLEY],
+	GroundTiles.ALLEY_CRACKED_BROKEN_A: [Kind.MARK, GroundTiles.ALLEY],
+	GroundTiles.ALLEY_CRACKED_BROKEN_B: [Kind.MARK, GroundTiles.ALLEY],
 }
 
-## The floor each edge source lies beside.
-const _FLOOR_OF_EDGE := {
-	GroundTiles.SIDEWALK_KERB_N: GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_S: GroundTiles.SIDEWALK,
-	GroundTiles.SIDEWALK_KERB_E: GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_W: GroundTiles.SIDEWALK,
-	GroundTiles.SIDEWALK_KERB_MAIN_N: GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_MAIN_S: GroundTiles.SIDEWALK,
-	GroundTiles.SIDEWALK_KERB_MAIN_E: GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_MAIN_W: GroundTiles.SIDEWALK,
-	GroundTiles.ROAD_LINE_N: GroundTiles.ROAD, GroundTiles.ROAD_LINE_S: GroundTiles.ROAD,
-	GroundTiles.ROAD_LINE_E: GroundTiles.ROAD, GroundTiles.ROAD_LINE_W: GroundTiles.ROAD,
-	GroundTiles.ROAD_MAIN_LINE_N: GroundTiles.ROAD_MAIN, GroundTiles.ROAD_MAIN_LINE_S: GroundTiles.ROAD_MAIN,
-	GroundTiles.ROAD_MAIN_LINE_E: GroundTiles.ROAD_MAIN, GroundTiles.ROAD_MAIN_LINE_W: GroundTiles.ROAD_MAIN,
-	GroundTiles.CROSSING_MAIN_N: GroundTiles.ROAD_MAIN, GroundTiles.CROSSING_MAIN_S: GroundTiles.ROAD_MAIN,
-	GroundTiles.CROSSING_MAIN_E: GroundTiles.ROAD_MAIN, GroundTiles.CROSSING_MAIN_W: GroundTiles.ROAD_MAIN,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_N]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_S]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_E]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_W]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_N]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_S]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_E]: GroundTiles.SIDEWALK,
-	GroundTiles.ROUTE_KERB_TWIN[GroundTiles.SIDEWALK_KERB_MAIN_W]: GroundTiles.SIDEWALK,
-}
+## Whether `source` has a row: one that has none cannot be laid.
+static func has_row(source: int) -> bool:
+	return _ROWS.has(source)
 
-## The first and last source of each surface's six cracks (two patterns at each of three levels).
-const _ROAD_CRACKS := [GroundTiles.ROAD_CRACKED_HAIRLINE_A, GroundTiles.ROAD_CRACKED_BROKEN_B]
-const _SIDEWALK_CRACKS := [GroundTiles.SIDEWALK_CRACKED_HAIRLINE_A, GroundTiles.SIDEWALK_CRACKED_BROKEN_B]
-const _ALLEY_CRACKS := [GroundTiles.ALLEY_CRACKED_HAIRLINE_A, GroundTiles.ALLEY_CRACKED_BROKEN_B]
-
-## What `source` is laid as: an edge if it carries a line, a mark if it is a crack, a floor otherwise.
+## What `source`, which has a row, is laid as.
 static func kind_of(source: int) -> Kind:
-	if _LINE_SIDE.has(source):
-		return Kind.EDGE
-	if floor_under(source) >= 0:
-		return Kind.MARK
-	return Kind.FLOOR
+	return _ROWS[source][0]
 
 ## The side of its tile an edge source's line is on, as the unit step outward.
 static func line_side(source: int) -> Vector2i:
-	return _LINE_SIDE.get(source, Vector2i.ZERO)
+	return _ROWS[source][1]
 
-## The floor an edge or a mark lies on, or -1 for a source that is a floor itself.
+## The floor an edge or a mark lies on.
 static func floor_under(source: int) -> int:
-	if _FLOOR_OF_EDGE.has(source):
-		return _FLOOR_OF_EDGE[source]
-	if _in(source, _ROAD_CRACKS):
-		return GroundTiles.ROAD
-	if _in(source, _SIDEWALK_CRACKS):
-		return GroundTiles.SIDEWALK
-	if _in(source, _ALLEY_CRACKS):
-		return GroundTiles.ALLEY
-	return -1
+	return _ROWS[source][-1]
 
-static func _in(source: int, span: Array) -> bool:
-	return source >= (span[0] as int) and source <= (span[1] as int)
+## The two halves of a middle's line as edge sources: the one west or north of the road's middle, whose line is
+## on its far side, and the one east or south of it.
+static func halves_of(source: int) -> Array[int]:
+	return [_ROWS[source][1], _ROWS[source][2]]

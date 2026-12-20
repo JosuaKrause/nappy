@@ -49,8 +49,8 @@ const PRECINCT := 30
 ##
 ## See `City._paint_outside_the_map` for which side gets which.
 ##
-## `WATER` is the one id here that no tile set source carries: the ground draws a water cell on
-## the south water's surfaces (`SceneryWater`), never on its TileMap.
+## No tile set source carries `WATER`: the ground draws a water cell on the south water's surfaces
+## (`SceneryWater`), never in its regions.
 const WATER := 31
 ## The sea wall, an opaque tile: its coping at the promenade's level and its face dropping a tile
 ## to the water, which begins on the row south of it (`art/tiles/bulkhead.svg`).
@@ -119,6 +119,14 @@ const ROUTE_KERB_TWIN := {
 	SIDEWALK_KERB_MAIN_N: 62, SIDEWALK_KERB_MAIN_S: 63, SIDEWALK_KERB_MAIN_E: 64,
 	SIDEWALK_KERB_MAIN_W: 65,
 }
+
+## A road's whole center line on one tile, for the middle tile of a road with an odd number of them, on
+## a street running up the screen and on one running across it. No tile set source carries these: each is
+## laid as the two halves of its line (`GroundPieces.halves_of()`), so it has no picture of its own.
+const ROAD_MIDDLE_UP := 66
+const ROAD_MIDDLE_ACROSS := 67
+const ROAD_MAIN_MIDDLE_UP := 68
+const ROAD_MAIN_MIDDLE_ACROSS := 69
 
 ## The tinted twin for a kerb source, or -1 if `source` is not one of `ROUTE_KERB_SOURCES`.
 static func route_twin_of(source: int) -> int:
@@ -257,33 +265,47 @@ static func _sidewalk_variant(map: CityMap, tile: Vector2i) -> int:
 			return SIDEWALK_KERB_MAIN_N if main else SIDEWALK_KERB_N
 	return SIDEWALK
 
-## The centre line falls on the seam between the two carriageway tiles, so each of them
-## carries half of it. Junctions get plain asphalt: a centre line does not run through one.
+## The center line runs down the road's middle, whatever its tiles: where the middle is the seam between
+## two of them, each carries half of the line, and where it lies inside one, the middle tile of an odd
+## number, that tile carries all of it and the others are plain. Junctions get plain asphalt: a center
+## line does not run through one.
 ##
 ## A main road is the same geometry in a darker asphalt with an unbroken double line, and the
 ## carriageway is the half of the difference that has to read from a distance — it is what a
 ## player sees before she sees the traffic on it.
 static func _road_variant(map: CityMap, tile: Vector2i) -> int:
-	var x := map.lattice().up().offset_at(tile.x)
-	var y := map.lattice().across().offset_at(tile.y)
+	var up := map.lattice().up()
+	var across := map.lattice().across()
+	var x := up.offset_at(tile.x)
+	var y := across.offset_at(tile.y)
 	var x_main := map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN
 	var y_main := map.street_kind_at(false, tile) == GameEnums.StreetKind.MAIN
 
+	var line := -1
 	if x >= 0 and y < 0:
-		var lanes := map.lattice().up().road_lanes()
-		if x == lanes[0]:
-			return ROAD_MAIN_LINE_E if x_main else ROAD_LINE_E
-		if x == lanes[1]:
-			return ROAD_MAIN_LINE_W if x_main else ROAD_LINE_W
-	if y >= 0 and x < 0:
-		var lanes := map.lattice().across().road_lanes()
-		if y == lanes[0]:
-			return ROAD_MAIN_LINE_S if y_main else ROAD_LINE_S
-		if y == lanes[1]:
-			return ROAD_MAIN_LINE_N if y_main else ROAD_LINE_N
-	# Inside a junction, or a stretch of main-road carriageway where a side street's zebra would
-	# have been. Either way it is the main road's own surface if either corridor is one.
+		line = _center_line(up, x, ROAD_MAIN_LINE_E, ROAD_MAIN_LINE_W, ROAD_MAIN_MIDDLE_UP) if x_main \
+				else _center_line(up, x, ROAD_LINE_E, ROAD_LINE_W, ROAD_MIDDLE_UP)
+	elif y >= 0 and x < 0:
+		line = _center_line(across, y, ROAD_MAIN_LINE_S, ROAD_MAIN_LINE_N, ROAD_MAIN_MIDDLE_ACROSS) if y_main \
+				else _center_line(across, y, ROAD_LINE_S, ROAD_LINE_N, ROAD_MIDDLE_ACROSS)
+	if line >= 0:
+		return line
+	# Off the middle, inside a junction, or a stretch of main-road carriageway where a side street's
+	# zebra would have been. Either way it is the main road's own surface if either corridor is one.
 	return ROAD_MAIN if (x_main and x >= 0) or (y_main and y >= 0) else ROAD
+
+## Which part of `street`'s center line the tile at `offset` across it carries: `before` where the road's
+## middle is the tile's high edge, `after` where it is its low one, `whole` where it lies inside the tile,
+## and -1 where the tile is away from it. The two sidewalks are alike, so the road's middle is the street's.
+static func _center_line(street: StreetSection, offset: int, before: int, after: int, whole: int) -> int:
+	var middle := street.width_px() * 0.5
+	var low := street.px_of(offset)
+	var high := street.px_of(offset + 1)
+	if high == middle:
+		return before
+	if low == middle:
+		return after
+	return whole if low < middle and middle < high else -1
 
 ## A crossing is where a carriageway passes over the *other* corridor's pavement, so the
 ## road's axis is whichever of the two offsets is on the carriageway.

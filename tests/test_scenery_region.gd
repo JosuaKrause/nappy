@@ -2,8 +2,10 @@ extends RefCounted
 ## How a region of the ground draws its tiles into the rectangles a grid gives them (`SceneryRegion`, with the
 ## cut of a repeating picture, `RectCut`, and the kind each source is laid as, `GroundPieces`): on a grid whose
 ## tiles are not 32 px, the way a street's will be, every picture is drawn unscaled, the pieces of a region
-## leave no gap and lay no floor twice, a floor runs on over a tile's line from the world's own 32 px, and an
-## edge lies flush on the side its band's line is on.
+## leave no gap and lay no floor twice, a floor runs on over a tile's line from the world's own 32 px, an edge
+## lies flush on the side its band's line is on and runs on along it from tile to tile, a road's whole center line
+## lies down its tile's middle, and a mark lies on its tile's middle. That each source is laid as the kind and on
+## the side its picture asks for is `tests/test_ground_pieces.gd`'s.
 ##
 ## Only the region is real. The sheet it draws from is a tile set of one-cell sources over a blank texture, since
 ## which picture a source is lies in the art, and the drawer is the recording one every owner of drawn pictures
@@ -22,6 +24,9 @@ func run(t: TestRunner) -> void:
 	await _test_a_region_of_uneven_tiles_has_no_gap_and_lays_nothing_twice(t)
 	await _test_the_pieces_are_unscaled_and_a_floor_runs_on_over_a_line(t)
 	await _test_an_edge_lies_flush_on_its_line(t)
+	await _test_a_line_runs_on_from_tile_to_tile(t)
+	await _test_a_whole_center_line_lies_down_the_middle(t)
+	await _test_a_mark_lies_on_the_middle_of_its_tile(t)
 	_test_a_cut_follows_the_pictures_own_edge(t)
 
 ## A sheet over one-cell sources `sources`, each 32 px across and laid side by side on one blank texture.
@@ -42,27 +47,47 @@ func _sheet(sources: Array[int]) -> GroundSheet:
 func _grid() -> TileGrid:
 	return TileGrid.new(TileAxis.new(COLUMNS), TileAxis.new(ROWS))
 
+## Where in the world's px the picture a piece shows starts, were it laid whole: the piece's own place less how far
+## into its picture it is drawn from. Pieces of one run of a line agree on it, a whole picture apart. The sheet's
+## pictures lie side by side in x from 0, so a place on it is its picture's number of 32 px and the place in it.
+func _laid_from(draw: Dictionary) -> Vector2:
+	var rect: Rect2 = draw.rect
+	var source: Rect2 = draw.source
+	return rect.position - Vector2(fposmod(source.position.x, PICTURE), source.position.y)
+
+## The pieces `region` shows that come from `source`'s picture, found by where `_region_with()`'s sheet has it.
+func _pieces_of(drawer: RecordingSceneryDrawer, region: SceneryRegion, source: int) -> Array[Dictionary]:
+	var picture := _sheet_of_every_source().picture(source, Vector2i.ZERO)
+	return drawer.shown_on(region).filter(func(draw: Dictionary) -> bool:
+			return picture.encloses(draw.source as Rect2))
+
 ## A region standing in the tree, drawing through `drawer`, with the tiles of `laid` laid on `grid`.
 func _region_with(t: TestRunner, laid: Dictionary, grid: TileGrid, drawer: SceneryDrawer
 		) -> SceneryRegion:
-	var sources: Array[int] = []
-	for source: int in [GroundTiles.SIDEWALK, GroundTiles.ROAD, GroundTiles.ROAD_MAIN, GroundTiles.GRASS,
-			GroundTiles.SIDEWALK_KERB_E, GroundTiles.SIDEWALK_KERB_N, GroundTiles.SIDEWALK_KERB_W,
-			GroundTiles.SIDEWALK_KERB_S, GroundTiles.ROAD_LINE_W,
-			GroundTiles.CROSSING_MAIN_S, GroundTiles.SIDEWALK_CRACKED_BROKEN_A]:
-		sources.append(source)
 	var region := SceneryRegion.new()
-	region.use_sheet(_sheet(sources), drawer)
+	region.use_sheet(_sheet_of_every_source(), drawer)
 	t.add_child(region)
 	for tile: Vector2i in laid:
 		region.lay(tile, Rect2(grid.start_of(tile), grid.size_of(tile)), laid[tile], Vector2i.ZERO)
 	return region
 
+## The sheet every region here draws from.
+func _sheet_of_every_source() -> GroundSheet:
+	var sources: Array[int] = []
+	for source: int in [GroundTiles.SIDEWALK, GroundTiles.ROAD, GroundTiles.ROAD_MAIN, GroundTiles.GRASS,
+			GroundTiles.SIDEWALK_KERB_E, GroundTiles.SIDEWALK_KERB_N, GroundTiles.SIDEWALK_KERB_W,
+			GroundTiles.SIDEWALK_KERB_S, GroundTiles.ROAD_LINE_W, GroundTiles.ROAD_LINE_E,
+			GroundTiles.ROAD_LINE_N, GroundTiles.ROAD_LINE_S,
+			GroundTiles.CROSSING_MAIN_S, GroundTiles.CROSSING_MAIN_W, GroundTiles.SIDEWALK_CRACKED_BROKEN_A]:
+		sources.append(source)
+	return _sheet(sources)
+
 ## Every tile of the grid's first eight columns and seven rows, each a different kind of ground in turn.
 func _a_street_of_every_kind() -> Dictionary:
 	var kinds: Array[int] = [GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_E, GroundTiles.ROAD,
 			GroundTiles.ROAD_LINE_W, GroundTiles.GRASS, GroundTiles.SIDEWALK_KERB_N,
-			GroundTiles.CROSSING_MAIN_S, GroundTiles.SIDEWALK_CRACKED_BROKEN_A]
+			GroundTiles.CROSSING_MAIN_S, GroundTiles.SIDEWALK_CRACKED_BROKEN_A, GroundTiles.ROAD_MIDDLE_UP,
+			GroundTiles.CROSSING_MAIN_W, GroundTiles.ROAD_MIDDLE_ACROSS]
 	var laid := {}
 	for y in ROWS.size():
 		for x in COLUMNS.size():
@@ -108,17 +133,18 @@ func _test_a_region_of_uneven_tiles_has_no_gap_and_lays_nothing_twice(t: TestRun
 	var twice := 0
 	var marks: Array[Rect2] = []
 	for tile: Vector2i in laid:
-		if laid[tile] == GroundTiles.SIDEWALK_CRACKED_BROKEN_A:
+		var source: int = laid[tile]
+		if GroundPieces.kind_of(source) == GroundPieces.Kind.MARK:
 			marks.append(grid.rect_of(Rect2i(tile, Vector2i.ONE)))
 	for y in int(bounds.size.y):
 		for x in int(bounds.size.x):
 			var count := covered[y * int(bounds.size.x) + x]
 			gaps += int(count == 0)
-			# A crack lies over the floor it marks, so under one a pixel is covered twice, and nowhere else.
+			# A crack or a tile of grass lies over its floor, so under one a pixel is covered twice, and nowhere else.
 			var under_a_mark := marks.any(func(mark: Rect2) -> bool: return mark.has_point(Vector2(x, y)))
 			twice += int(count > (2 if under_a_mark else 1))
 	t.check(drawer.shown_on(region).size() > laid.size() and marks.size() > 1,
-			"the street has tiles cut in parts and cracks, so the check is not vacuous")
+			"the street has tiles cut in parts and marks, so the check is not vacuous")
 	t.check(outside == 0, "no piece reaches outside the region's tiles")
 	t.check(gaps == 0, "the pieces leave no gap in the region (%d px bare)" % gaps)
 	t.check(twice == 0, "no floor is laid twice (%d px)" % twice)
@@ -157,22 +183,84 @@ func _test_an_edge_lies_flush_on_its_line(t: TestRunner) -> void:
 			Vector2i(2, 2): GroundTiles.SIDEWALK_KERB_N, Vector2i(2, 3): GroundTiles.SIDEWALK_KERB_S}
 	var region := _region_with(t, laid, grid, drawer)
 	await t.get_tree().process_frame
-	var edges := {}
-	for draw in drawer.shown_on(region):
-		var rect: Rect2 = draw.rect
-		if rect.size == Vector2(PICTURE, PICTURE) and draw.source.position.x != 0.0:
-			edges[rect.position] = rect
-	t.check(edges.size() == laid.size(), "each kerb is one 32 by 32 piece of its own picture (%d)" % edges.size())
-	var east := grid.rect_of(Rect2i(0, 4, 1, 1))
-	t.check(edges.has(Vector2(east.end.x - PICTURE, east.position.y)),
-			"a kerb with the road to the east lies against the tile's east side")
-	var west := grid.rect_of(Rect2i(1, 4, 1, 1))
-	t.check(edges.has(west.position), "a kerb with the road to the west lies against its west side")
-	var north := grid.rect_of(Rect2i(2, 2, 1, 1))
-	t.check(edges.has(north.position), "a kerb with the road to the north lies against its north side")
-	var south := grid.rect_of(Rect2i(2, 3, 1, 1))
-	t.check(edges.has(Vector2(south.position.x, south.end.y - PICTURE)),
-			"a kerb with the road to the south lies against its south side")
+	for tile: Vector2i in laid:
+		var source: int = laid[tile]
+		var side := GroundPieces.line_side(source)
+		var rect := grid.rect_of(Rect2i(tile, Vector2i.ONE))
+		# The 32 px of the rectangle against the side the kerb's road is on.
+		var band := rect
+		if side.x != 0:
+			band = Rect2(rect.end.x - PICTURE if side.x > 0 else rect.position.x, rect.position.y, PICTURE, rect.size.y)
+		else:
+			band = Rect2(rect.position.x, rect.end.y - PICTURE if side.y > 0 else rect.position.y, rect.size.x, PICTURE)
+		var area := 0.0
+		var flush := true
+		for draw in _pieces_of(drawer, region, source):
+			var piece: Rect2 = draw.rect
+			area += piece.size.x * piece.size.y
+			var from := _laid_from(draw)
+			flush = flush and band.encloses(piece) \
+					and (from.x == band.position.x if side.x != 0 else from.y == band.position.y)
+		t.check(area == band.size.x * band.size.y and flush,
+				"the kerb with its road on side %s fills the 32 px against that side of its tile, whole across" % side)
+	region.free()
+
+## The dotted lines of the main road's crossing run along its tiles, which across a road are not 32 px long: three
+## tiles side by side in a row for the line running across, and two down a column for the one running up.
+func _test_a_line_runs_on_from_tile_to_tile(t: TestRunner) -> void:
+	var grid := _grid()
+	var drawer := RecordingSceneryDrawer.new()
+	var laid := {Vector2i(2, 0): GroundTiles.CROSSING_MAIN_S, Vector2i(3, 0): GroundTiles.CROSSING_MAIN_S,
+			Vector2i(4, 0): GroundTiles.CROSSING_MAIN_S, Vector2i(0, 2): GroundTiles.CROSSING_MAIN_W,
+			Vector2i(0, 3): GroundTiles.CROSSING_MAIN_W}
+	var region := _region_with(t, laid, grid, drawer)
+	await t.get_tree().process_frame
+	for source: int in [GroundTiles.CROSSING_MAIN_S, GroundTiles.CROSSING_MAIN_W]:
+		var along := 0 if GroundPieces.line_side(source).x == 0 else 1
+		var phases := {}
+		for draw in _pieces_of(drawer, region, source):
+			phases[fposmod(_laid_from(draw)[along], PICTURE)] = true
+		t.check(phases.size() == 1, "the dotted line %d is one run over its tiles' joints, not started again at"
+				% source + " each (%s)" % [phases.keys()])
+	region.free()
+
+## A tile with a road's whole center line: its two halves meet on the tile's middle and nothing of either lies
+## past it, on a tile wider than the picture and on one whose halves are narrower than it.
+func _test_a_whole_center_line_lies_down_the_middle(t: TestRunner) -> void:
+	var grid := _grid()
+	var drawer := RecordingSceneryDrawer.new()
+	var up := Vector2i(3, 0)
+	var across := Vector2i(0, 2)
+	var region := _region_with(t, {up: GroundTiles.ROAD_MIDDLE_UP, across: GroundTiles.ROAD_MIDDLE_ACROSS},
+			grid, drawer)
+	await t.get_tree().process_frame
+	var middle_up := grid.middle_of(up).x
+	var middle_across := grid.middle_of(across).y
+	var ends := {GroundTiles.ROAD_LINE_E: [0, middle_up - PICTURE], GroundTiles.ROAD_LINE_W: [0, middle_up],
+			GroundTiles.ROAD_LINE_S: [1, middle_across - PICTURE], GroundTiles.ROAD_LINE_N: [1, middle_across]}
+	for source: int in ends:
+		var axis: int = ends[source][0]
+		var from: float = ends[source][1]
+		var pieces := _pieces_of(drawer, region, source)
+		t.check(not pieces.is_empty() and pieces.all(func(draw: Dictionary) -> bool:
+				return _laid_from(draw)[axis] == from),
+				"the half line %d is flush against the middle of its tile, at %.0f" % [source, from])
+		var rect := grid.rect_of(Rect2i(up if axis == 0 else across, Vector2i.ONE))
+		t.check(pieces.all(func(draw: Dictionary) -> bool: return rect.encloses(draw.rect as Rect2)),
+				"and no part of it leaves the tile")
+	region.free()
+
+func _test_a_mark_lies_on_the_middle_of_its_tile(t: TestRunner) -> void:
+	var grid := _grid()
+	var drawer := RecordingSceneryDrawer.new()
+	# 44 by 48 px, so the middle is off the corner on both axes.
+	var tile := Vector2i(2, 2)
+	var region := _region_with(t, {tile: GroundTiles.SIDEWALK_CRACKED_BROKEN_A}, grid, drawer)
+	await t.get_tree().process_frame
+	var marks := _pieces_of(drawer, region, GroundTiles.SIDEWALK_CRACKED_BROKEN_A)
+	t.check(marks.size() == 1 and marks[0].rect == Rect2(grid.middle_of(tile) - Vector2(16.0, 16.0), Vector2(PICTURE, PICTURE)),
+			"a crack is one whole picture on the middle of its tile")
+	t.check(drawer.shown_on(region)[-1].rect == marks[0].rect, "and lies over the floor it marks")
 	region.free()
 
 func _test_a_cut_follows_the_pictures_own_edge(t: TestRunner) -> void:

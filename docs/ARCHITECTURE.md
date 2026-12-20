@@ -168,9 +168,9 @@ src/
 	                      on the street
 	scenery_ground.gd     freeable ground regions, prepared whole or across frames by mode
 	scenery_region.gd     one region of the ground: each tile's picture drawn into its grid rectangle
-	ground_pieces.gd      how a ground source fills a rectangle: floor, edge or mark, and which side an edge lies on
+	ground_pieces.gd      how each ground source fills a rectangle: floor, edge, middle or mark, and an edge's side
 	ground_sheet.gd       where each ground picture lies on the composed sheet
-	rect_cut.gd           a rectangle cut at the lines of a repeating picture, in at most four parts
+	rect_cut.gd           a rectangle cut at the lines of a repeating picture, one part a repeat it crosses
 	scenery_residency.gd  camera view, preparation budget, and wider visual eviction boundary
 	scenery_residence.gd  one placement's standing with the residency: resident or not, the
 	                      ground it covers, and the switch; a building, the home door and
@@ -1598,11 +1598,15 @@ one figure a slice, a wide scene one
   which is the only place that decides which
   tile a cell gets. A region draws each tile's picture into the rectangle the map's grid gives the
   tile (`TileGrid`, so a street's tiles may be wider or deeper than a block's 32 px), by what the
-  source is (`GroundPieces`): a floor repeats by its place in the world and is cut at the tile's
-  rectangle (`RectCut`), an edge (a curbstone, a centre line) lies flush on the side its band's line is
-  on with the floor beside it in the rest of the rectangle, a mark (a crack) lies unscaled on the
-  rectangle's middle; where the rectangle is the picture's own size every kind is the picture in the
-  rectangle. `GroundSheet` says where each picture lies on the composed sheet. Source ids in `assets/ground_tileset.tres` are positional and
+  source is (`GroundPieces`, which has a row for every source): a floor repeats by its place in the
+  world and is cut at the tile's rectangle (`RectCut`; a street's 44 by 48 px tile can cross two of the
+  picture's lines each way, nine parts), an edge (a curbstone, half a center line, a dotted line of the main
+  road's crossing) lies flush on the side its band's line is on and runs along it by its place in the world,
+  with the floor beside it in the rest of the rectangle, a road's whole center line on the middle tile of an
+  odd number is the two halves meeting on that tile's middle, and a mark (a crack, a tile of grass) lies
+  unscaled on the rectangle's middle over its floor; where the rectangle is the picture's own size every kind
+  but the whole center line is the picture in the rectangle. `GroundSheet` says where each picture lies on
+  the composed sheet. Source ids in `assets/ground_tileset.tres` are positional and
   `ground_tiles.gd` mirrors them by hand — adding a tile means appending to both, in order.
   Each source names its picture's region on the baked `ground` page instead of holding a texture,
   and `GroundLayers` composites shared bases and transparent components out of that page's image

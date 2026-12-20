@@ -6,13 +6,15 @@ extends Node2D
 
 ## A region is this many tiles a side, whatever their size in px: its bounds are the grid's (`bounds()`).
 const CHUNK_TILES := 8
-## The tiles a side that one step of STEPPED lays, so later steps never touch earlier cells.
+## The tiles a side that one step of STEPPED lays, so a step prepares a quarter of the region's pieces and
+## never lays an earlier one again. The drawing is not spread out: a region is one retained drawing, so the
+## frame of each step draws every piece laid so far.
 const STEP_TILES := 4
 ## How SceneryResidency schedules a needed region's preparation; laziness, nearby-only and the
 ## load/unload boundaries are the same in all three. ALL prepares every needed region whole in
 ## the frame that needs it, as many as the residency's soft budget allows, the rest in the
 ## following frames, each under its own budget; ONE prepares at most one whole region a frame, the rest waiting for
-## following frames; STEPPED spreads one region over frames, a renderer quadrant a frame. The
+## following frames; STEPPED lays one region over frames, a quadrant (`STEP_TILES`) a frame. The
 ## values are the `--ground-mode` numbers (docs/playtests/2026-10-03-tawny-stork.md).
 enum Mode { ALL = 1, ONE = 2, STEPPED = 3 }
 ## Handed in by the city before it builds (`--ground-mode`, `use_mode()`); a test hands it to an
@@ -23,7 +25,7 @@ var _mode: Mode = Mode.ONE
 @export var _tile_set: TileSet
 ## Where each picture lies on the composed sheet, made by `configure()` from the tile set.
 var _sheet := GroundSheet.new(null)
-## What every region's pictures are laid through; the city hands in its own (`draw_through()`).
+## What every region's pictures and the splash's strips are laid through; the city hands in its own (`draw_through()`).
 var _drawer := SceneryDrawer.new()
 ## The whole regions laid now, each a `SceneryRegion` keyed by its region (`key_for()`).
 var _chunks: Dictionary = {}
@@ -249,6 +251,7 @@ func _stand_splash(region: SceneryRegion, wall_cells: Array[Vector2i]) -> void:
 	for row: Array[Vector2i] in rows.values():
 		var splash := SeaWallSplash.new()
 		splash.use_tile(_water_tile())
+		splash.draw_through(_drawer)
 		region.add_child(splash)
 		splash.configure(row, _grid)
 	_tile.keep_drawing(true)

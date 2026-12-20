@@ -28,8 +28,8 @@ const CAPACITY := 18000
 ## Per-frame counters, after the buckets in a row. The scenery jobs are counted by kind as the
 ## queue ran them; the guard preparations (the synchronous ones a region or item needs before it
 ## can be seen) are counted apart, whatever their kind. `SCENERY_DEFERRED` is the part of the
-## frame's `scenery` that ran in the engine's deferred flush: the tile map work and first draws
-## the queue's jobs left behind them (see `deferred_scenery_begins()`).
+## frame's `scenery` that ran in the engine's deferred flush: the first draws the queue's
+## jobs left behind them (see `deferred_scenery_begins()`).
 const PHYSICS_STEPS := 0
 const TIMER_CALLS := 1
 const SCENERY_UPDATES := 2
@@ -157,10 +157,10 @@ func enter(bucket: int, now: int) -> int:
 	return switch_to(bucket, now)
 
 ## The scenery queue's deferred window opens: the engine's flush is about to run what an update
-## left behind it — a new region's tile map update, a newly shown building's, shadow chunk's or
-## decal's first draw — and that is charged to `scenery` until the window closes. `SceneryResidency`
+## left behind it — the first draw of a new region, a newly shown building, a shadow chunk or a
+## decal — and that is charged to `scenery` until the window closes. `SceneryResidency`
 ## queues both ends as deferred calls around its update, so whatever the update queued runs
-## between them, in modes 1 and 2 as much as in mode 3, which already flushes inside its timer.
+## between them, whichever ground mode queued it.
 func deferred_scenery_begins(now: int) -> void:
 	_deferred_outer = switch_to(FrameRecord.SCENERY, now)
 	_deferred_since = now
