@@ -12,7 +12,7 @@ The same street with her on the upper sidewalk. The van ahead fills it, so she h
 
 ![One screen with her on the upper sidewalk, a parked van ahead of her](../evidence/sandy-penguin-the-ground-2026-12-19/screen-upper.png)
 
-![Her door with its steps between the front yards, beside today's](../evidence/sandy-penguin-the-ground-2026-12-19/home.png)
+![Her door with its steps and a front garden on each side, beside today's](../evidence/sandy-penguin-the-ground-2026-12-19/home.png)
 
 ![A park with gravel paths, also at dusk, and today's park of grass alone](../evidence/sandy-penguin-the-ground-2026-12-19/park.png)
 
@@ -29,11 +29,12 @@ What we find weak ourselves:
 - **The curb** shows that it is a step only on the upper sidewalk of a street; on the other sides it is a pale band.
 - **The six-sided stones** of a quiet square look a little like scales.
 - **From the lower sidewalk** one sees mostly roofs below and no house over the street.
+- **The alley**, which you found almost the color of the street (inbox #2451 in bouncy-finch), is paved in uneven flat stones. Its brown tells it from the road, hardly its lightness: it is 4 lighter than the road at noon and 2 at dusk, where about 2 is the least the eye sees. Does it read against the road at a glance?
 
 **New, and not asked for.** Any of them can go too:
 
 - large slabs on the sidewalk in place of small bricks, and rounded corners;
-- her doorstep in reddish brownstone with four steps, where today's is yellow with six;
+- her doorstep in reddish brownstone with six steps, a landing and side walls, where today's is yellow, with a small front garden behind a low iron fence on each side of it in place of the two yards;
 - gravel paths in the parks, one in from each side to a round place in the middle, with dark stones where a path meets the sidewalk. They are 40 pixels wide, which is our pick;
 - covers, drains, patches and tar seams in the road;
 - longer yellow dashes, half as many, and two yellow lines down the main road in place of three.
