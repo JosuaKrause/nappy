@@ -51,9 +51,9 @@ func _read(sweep: Dictionary) -> void:
 			if StreetTrees._street_kind_of(map, segment) != GameEnums.StreetKind.ORDINARY:
 				continue
 			ordinary += 1
-		var lined := StreetTrees.segment_keys_with_trees(map).size()
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE).size()
 		var runs := StreetTrees.runs(map)
-		var pits := StreetTrees.planted(map).size()
+		var pits := map.fixtures().of_kind(Fixture.Kind.STREET_TREE).size()
 		var share := float(lined) / float(maxi(1, ordinary))
 		if runs.size() < StreetTrees.STREET_TREE_RUNS:
 			short_runs += 1

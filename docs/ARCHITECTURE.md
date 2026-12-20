@@ -118,6 +118,13 @@ src/
 	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
+	city_fixtures.gd      the city's fixtures, today the street trees: laid once from
+	                      the finished map, which holds it and hands it out; the drawing, the
+	                      closures, the seals and the ground a row is offered ask it (CityFixtures)
+	fixture.gd            one of those things: its kind, its place, its tile, its street and how far
+	                      round it the day is refused (Fixture)
+	street_trees.gd       where the street trees stand, from the city's seed: the placer the fixtures
+	                      ask once (StreetTrees)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -186,7 +193,7 @@ src/
 	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
 	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
-	                      props draw with it and the street trees' planner keeps it clear
+	                      props draw with it and the street trees' placer keeps it clear
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
 	traffic_light.gd      one signal head on a junction corner, facing the arm it controls
 	traffic_light_drawer.gd  what a signal head draws itself through; the city hands it in
@@ -1451,6 +1458,14 @@ the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()`
 divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
 closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
 
+**The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
+(`src/city/fixture.gd`, data layer) for each, today the street trees alone (a precinct's posts are in the map's own record
+and the main road's traffic lights are the city's). The map lays it once when
+it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
+builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
+It asks each placer once (`StreetTrees.planted()`) and no reader asks a placer. Its lists and sets are read-only, so a
+reader that takes something out of one duplicates it, and a copy of a map shares it.
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1619,7 +1634,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, a park's people, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the signal heads, the closure cause lying across the street, the other events) or the polygon
+  rendered from a model (the crowd, a park's people, the main road's traffic lights, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
@@ -1755,7 +1770,7 @@ field with its value before and after (`tests/shared_state.gd`).
   without the sabotage or beside the station, every window, light and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
-  `test_traffic_light.gd` (a signal head with no lamp), `test_traffic_signals.gd` (a dark junction
+  `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
   left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
   real city and crowd).
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each

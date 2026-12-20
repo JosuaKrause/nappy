@@ -146,8 +146,8 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	# candidates are tried — only the barrier tiles a candidate would add do.
 	var grid := ReachabilityGrid.build(map)
 	# Which segment has a standing street tree, asked once rather than once per candidate — see
-	# `StreetTrees` for why the same set also decides what `City` draws.
-	var tree_segments := StreetTrees.segment_keys_with_trees(map)
+	# `CityFixtures`, which also answers what `City` draws.
+	var tree_segments := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 	# The pits today's fallen trees take, collected as they are chosen and handed to the map whole
 	# below.
 	var emptied: Array[Vector2i] = []
@@ -166,9 +166,9 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 				# the answer is the one nearest the middle of the street it closed — a gap at the
 				# far end of the street from the wreck would read as two different trees.
 				var centre := map.tile_rect_to_world(segment.tile_rect()).get_center()
-				var pit := StreetTrees.pit_nearest(map, segment.key(), centre)
+				var pit := map.fixtures().nearest(Fixture.Kind.STREET_TREE, segment.key(), centre)
 				if pit:
-					emptied.append(pit.tile)
+					emptied.append(pit.tile())
 		else:
 			# **A wall off the tree should never fail this**, so a failure is not a near miss to be
 			# skipped quietly — it means the corridor and the wall disagree about where she is

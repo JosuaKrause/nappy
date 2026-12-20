@@ -225,6 +225,7 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 			errors.append("stretch.cracks: placement outside the stretch")
 		map.add_stretch_crack(tile, Vector2i(int(crack[2]), int(crack[3])))
 	map.keep_dawn_ground()
+	map.lay_fixtures()
 	_plan_closures(rows, data, map, errors)
 	map.show_stretch()
 	for label: String in data.get("anchors", {}):
@@ -322,11 +323,12 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 			errors.append("closure.progression: %s is not available on day %d" % [pin["kind"], day])
 			continue
 		if kind == RoadClosure.Kind.FALLEN_TREE:
-			var pit := StreetTrees.pit_nearest(map, key, map.tile_rect_to_world(segment.tile_rect()).get_center())
+			var pit := map.fixtures().nearest(Fixture.Kind.STREET_TREE, key,
+					map.tile_rect_to_world(segment.tile_rect()).get_center())
 			if not pit:
 				errors.append("closure.tree: no standing tree supplies this fallen tree")
 				continue
-			emptied.append(pit.tile)
+			emptied.append(pit.tile())
 		if kind == RoadClosure.Kind.CRANE and not RoadClosure.takes_a_crane(map, segment):
 			errors.append("closure.crane: %s is not an east-west street with building lots behind it"
 					% [key])
@@ -339,24 +341,25 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 	map.set_closure_tree_pits(emptied)
 
 ## Move a real pit to the opposite curb of its same street. Planning and scenery read
-## StreetTrees.planted, so the tree, pit, collider and event clearance move together.
+## the map's fixtures, which are laid again with the moves, so the tree, the pit and the events'
+## clearance move together.
 static func _move_street_trees(map: CityMap, moves: Array, errors: Array[String]) -> void:
 	if moves.is_empty():
 		return
-	var trees := StreetTrees.planted(map)
+	var trees := map.fixtures().of_kind(Fixture.Kind.STREET_TREE)
 	var selected := {}
 	var destinations := {}
 	for move: Dictionary in moves:
 		var source := Vector2i(int(move["from"][0]), int(move["from"][1]))
 		var destination := Vector2i(int(move["to"][0]), int(move["to"][1]))
-		var original: StreetTrees.Planted = null
+		var original: Fixture = null
 		for tree in trees:
-			if tree.tile == source:
+			if tree.tile() == source:
 				original = tree
 		if not original:
 			errors.append("tree_moves.from: no existing street tree at %s" % source)
 			continue
-		var segment := map.street_network().by_key(original.segment_key)
+		var segment := map.street_network().by_key(original.street())
 		var opposite := source
 		var axis := 1 if segment.horizontal else 0
 		var street := map.lattice().streets(not segment.horizontal)
@@ -371,12 +374,13 @@ static func _move_street_trees(map: CityMap, moves: Array, errors: Array[String]
 		selected[source] = destination
 		destinations[destination] = true
 	for tree in trees:
-		var tile: Vector2i = selected.get(tree.tile, tree.tile)
+		var tile: Vector2i = selected.get(tree.tile(), tree.tile())
 		for other in trees:
 			if tree == other:
 				continue
-			var other_tile: Vector2i = selected.get(other.tile, other.tile)
+			var other_tile: Vector2i = selected.get(other.tile(), other.tile())
 			if map.tile_to_world(tile).distance_to(map.tile_to_world(other_tile)) < TreePictures.widest_reach() * 2:
 				errors.append("tree_moves.to: overlaps an existing street tree")
 	if errors.is_empty():
 		map.set_recipe_tree_moves(selected)
+		map.lay_fixtures()

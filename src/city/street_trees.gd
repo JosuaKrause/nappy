@@ -5,11 +5,11 @@ extends RefCounted
 ## own seed at generation and fixed for the run, the same "fixed for the run" contract a building
 ## keeps, and for the same reason: the geometry she learns has to stay true.
 ##
-## **A pure function of `CityMap`, not a scene.** `City._spawn_street_trees()` draws exactly the
-## positions this returns, `ClosurePlanner` reads `segment_keys_with_trees()` to decide where a
-## `fallen_tree` closure may happen at all, and `EventScheduler` reads `footprint_tiles()` to refuse that ground
-## to the day's events — one source of truth for all three, so the drawing, the planting and the
-## planning can never disagree about which street has trees on it.
+## **A pure function of `CityMap`, not a scene, and the map's fixtures are its one reader**
+## (`CityFixtures.laid_for()`). Which trees stand, what ground the day is refused for them and which
+## streets have one are asked of that object (`WorldMap.fixtures()`), never of this class: what the
+## city draws, where a `fallen_tree` closure may happen and where an event may stand are then one
+## planting, so the drawing and the planning can never disagree about which street has trees on it.
 ##
 ## **Most streets are bare, and that is the design.** *(2026-09-12, the player: "trees read like
 ## obstacles (they add noise) so it makes detecting actual obstacles harder … trees must be quite
@@ -110,13 +110,6 @@ class Run extends RefCounted:
 				found.append(segment)
 		return found
 
-## One standing street tree: where it is, which tile it stands on, and which segment it belongs
-## to — the fact `segment_keys_with_trees()` groups by.
-class Planted extends RefCounted:
-	var position: Vector2
-	var tile: Vector2i
-	var segment_key: Vector3i
-
 ## The city's tree-lined runs, fixed for the run from `map.city_seed()`.
 ##
 ## **Placed at random across the map in both directions** *(2026-09-11, the player: "continuous
@@ -166,18 +159,18 @@ static func runs(map: CityMap) -> Array[Run]:
 ## Planted along the **whole run** rather than street by street, which is what makes
 ## `_pit_spacing()` mean "one pit every other lot-length" instead of one per
 ## street: the spacing accumulator crosses the junction between two blocks of the same run.
-static func planted(map: CityMap) -> Array[Planted]:
-	var found: Array[Planted] = []
+##
+## **The ground a tree refuses the day reaches as far as the widest tree picture's ground shape**
+## (`TreePictures.widest_reach()`), the same answer the street tree's prop takes its ground shape
+## from, since which picture a pit gets is decided where the prop is built rather than here.
+static func planted(map: CityMap) -> Array[Fixture]:
+	var found: Array[Fixture] = []
 	if map.has_recipe_dawn_ground():
 		for tile in map.recipe_tree_tiles():
 			var segment := map.street_network().segment_containing(tile)
 			if not segment:
 				continue
-			var tree := Planted.new()
-			tree.tile = tile
-			tree.position = map.tile_to_world(tile)
-			tree.segment_key = segment.key()
-			found.append(tree)
+			found.append(_tree_at(map.tile_to_world(tile), tile, segment.key()))
 		return found
 	var door_tile := _door_tile(map)
 	for run in runs(map):
@@ -188,71 +181,15 @@ static func planted(map: CityMap) -> Array[Planted]:
 			rng.seed = hash("street_tree:%d:%d:%d:%d:%d" % [map.city_seed(),
 					0 if run.horizontal else 1, run.index, run.first, offset])
 			found.append_array(_plant_side(map.lattice(), run, offset, rng, door_tile))
-	for tree in found:
-		if map.has_tree_move_from(tree.tile):
-			tree.tile = map.tree_move_from(tree.tile)
-			tree.position = map.tile_to_world(tree.tile)
+	for i in found.size():
+		if map.has_tree_move_from(found[i].tile()):
+			var moved_to := map.tree_move_from(found[i].tile())
+			found[i] = _tree_at(map.tile_to_world(moved_to), moved_to, found[i].street())
 	return found
 
-## `planted()`'s own segments, as a set — what `ClosurePlanner` and `SealPlanner` read to decide
-## whether a fallen tree may happen on a street at all. **A run segment with no pit on it is not in
-## the set**, and that is the point: a fallen tree has to take a pit, so a street with none is not a
-## street a tree can fall on.
-static func segment_keys_with_trees(map: CityMap) -> Dictionary:
-	var keys := {}
-	for tree in planted(map):
-		keys[tree.segment_key] = true
-	return keys
-
-## Every tile a standing street tree stands on or reaches over, as a set — the ground
-## `RowGround.tiles_for()` refuses a candidate row, the same way it refuses a closed
-## street, and the ground `SealPlanner` steps its own bodies aside from.
-##
-## **Every pit, including one today's fallen tree empties.** An emptied pit is on a street that is
-## closed or hard-sealed for the day, so it is already refused by the segment it is on; keeping
-## this answer a fact about the *city* rather than about the day is what lets it be asked before
-## the day's plan exists.
-##
-## **The reach is the widest tree picture's** (`TreePictures.widest_reach()`), the same answer the
-## street tree's prop takes its ground shape from, since which picture a pit gets is decided where
-## the prop is built rather than here.
-static func footprint_tiles(map: CityMap) -> Dictionary:
-	var tiles := {}
-	var radius := TreePictures.widest_reach()
-	for tree in planted(map):
-		var low := map.world_to_tile(tree.position - Vector2.ONE * radius)
-		var high := map.world_to_tile(tree.position + Vector2.ONE * radius)
-		for y in range(low.y, high.y + 1):
-			for x in range(low.x, high.x + 1):
-				tiles[Vector2i(x, y)] = true
-	return tiles
-
-## The pits on `segment_key`, the one nearest `to` first: which tree falls when the nearest pit's
-## fallen tree would stand where it may not (`SealPlanner._seal_along_tile()`).
-static func pits_nearest_first(map: CityMap, segment_key: Vector3i, to: Vector2) -> Array[Planted]:
-	var pits: Array[Planted] = []
-	for tree in planted(map):
-		if tree.segment_key == segment_key:
-			pits.append(tree)
-	pits.sort_custom(func(a: Planted, b: Planted) -> bool:
-		return a.position.distance_to(to) < b.position.distance_to(to))
-	return pits
-
-## The pit on `segment_key` nearest `to`, or null when that street has none — how a planner picks
-## which tree fell. Stated as "nearest the thing that felled it" rather than "the first one" so
-## that the gap in the row is where the picture is, which is the whole of what the player asked
-## for: *"one spot should be empty (the fallen tree's spot)"*.
-static func pit_nearest(map: CityMap, segment_key: Vector3i, to: Vector2) -> Planted:
-	var best: Planted = null
-	var best_distance := INF
-	for tree in planted(map):
-		if tree.segment_key != segment_key:
-			continue
-		var distance := tree.position.distance_to(to)
-		if distance < best_distance:
-			best_distance = distance
-			best = tree
-	return best
+static func _tree_at(at: Vector2, tile: Vector2i, street: Vector3i) -> Fixture:
+	return Fixture.new(Fixture.Kind.STREET_TREE, at, tile, street,
+			Vector2.ONE * TreePictures.widest_reach())
 
 # ------------------------------------------------------------------ district ---
 
@@ -333,12 +270,12 @@ static func _door_tile(map: CityMap) -> Vector2i:
 ## tiles inside the mouth margin and simply skips the junctions between them, so the spacing is
 ## measured over the run and a junction never carries a pit.
 static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: RandomNumberGenerator,
-		door_tile: Vector2i) -> Array[Planted]:
+		door_tile: Vector2i) -> Array[Fixture]:
 	var street := lattice.streets(not run.horizontal)
 	var crossing := lattice.cross_streets(not run.horizontal)
 	var cross_tile := street.start_of(run.index) + offset
 	var cross := CrowdLanes.lane_centre(street, run.index, offset)
-	var found: Array[Planted] = []
+	var found: Array[Fixture] = []
 	var last_along := -INF
 	var spacing := _pit_spacing(lattice, run.horizontal)
 	for i in run.length:
@@ -357,12 +294,8 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 			var along_world := lattice.grid().axis(not run.horizontal).middle_of(along_tile)
 			if last_along > -INF and absf(along_world - last_along) < spacing:
 				continue
-			var tree := Planted.new()
-			tree.position = Vector2(along_world, cross) if run.horizontal \
-					else Vector2(cross, along_world)
-			tree.tile = tile
-			tree.segment_key = segment_key
-			found.append(tree)
+			var at := Vector2(along_world, cross) if run.horizontal else Vector2(cross, along_world)
+			found.append(_tree_at(at, tile, segment_key))
 			last_along = along_world
 	return found
 

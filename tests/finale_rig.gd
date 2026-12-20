@@ -2303,7 +2303,7 @@ func _test_nothing_the_escape_places_stands_in_a_street_tree(t: TestRunner) -> v
 		var built := _plan_for(seed_value)
 		var map: CityMap = built["map"]
 		var plan: FinalePlanner.Plan = built["plan"]
-		var trees := StreetTrees.footprint_tiles(map)
+		var trees := map.fixtures().refused_tiles()
 		# The two halves of the escape's placements are asked separately, because only one of them has a
 		# licensed exception: they are re-planned here from the same inputs rather than told apart
 		# by row id, since `barricade` and `impact_crater` are each both a seal picture and an

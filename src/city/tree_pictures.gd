@@ -2,7 +2,7 @@ class_name TreePictures
 extends RefCounted
 ## The pictures a tree is drawn as, and the ground its trunk takes for each: the one place that
 ## says both, so the prop that draws a tree (`Prop`) and the planner that keeps the day's events off
-## a street tree's ground (`StreetTrees.footprint_tiles()`) read one answer rather than each working
+## a street tree's ground (`StreetTrees.planted()`) read one answer rather than each working
 ## it out.
 ##
 ## **Data, with no scene.** Every answer is read off the baked region table
