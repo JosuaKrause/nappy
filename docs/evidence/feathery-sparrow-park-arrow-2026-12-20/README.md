@@ -8,17 +8,17 @@ beside the park tree, pointing the route's next step; day 2's shows the tree alo
 - `day1-doorstep.png`: the game, seed 6, day 1, eight seconds into having control on the doorstep. The cloud holds the
   tree and the arrow pointing left, the route's next step along her street. One frame of one build: it does not show the
   second moment.
-- `day1-park-in-view.png` and `day2-park-in-view.png`: the game booted on seed 6 and her stood on a tile of the route's last
-  junction box, where the park comes into view (`tests/probes/sparrow_park_arrow_view.gd`, which teleports her with
-  `Stroller.teleport_to()` after the real game has started the day). Day 1's cloud holds the tree and the arrow pointing up,
-  the step toward the end cell; day 2's holds the tree alone. Frame 8 of 12 of each run.
+- `day1-park-in-view.png` and `day2-park-in-view.png`: the game booted on seed 6 and her stood on the tile where the route's line
+  enters the last junction box, where the park comes into view (`tests/probes/sparrow_park_arrow_view.gd`, which teleports her with
+  `Stroller.teleport_to()` after the real game has started the day). Day 1's cloud holds the tree and the arrow pointing right,
+  across the crosswalk toward the end cell's span, as the line goes; day 2's holds the tree alone. Frame 8 of 12 of each run.
 - `sheet-park-clouds.png`: the top of the sheet of every cloud (`tests/probes/olive_yak_thought_sheet.gd`): day 1's cloud in
   the four directions the route's next step can take, then day 2's tree alone. Drawn from the real `ThoughtBubble`, not a
   game frame.
 
 **Limits.** She is put on the tile, not walked there: the frames show the cloud and its arrow in the game's own drawing, not
-the walk that leads to it. One seed, one tile of the box.
+the walk that leads to it. One seed, the tile the line enters on.
 
 **How.** `RESOLUTION=1280x720 tools/shot.sh day1-doorstep.png 12 --seed 6 --day 1 --no-save --no-telemetry --player-view`;
-`tools/test.sh probes/olive_yak_thought_sheet.gd`; `PARK_VIEW_DAY=1 PARK_VIEW_OUTPUT=<folder> <godot> --path . --resolution 1280x720 res://tests/probes/sparrow_park_arrow_view.tscn -- --no-save` (and day 2). Source revision 7232f971b7d8437fcbaaefe1fcf8860317e856b4
+`tools/test.sh probes/olive_yak_thought_sheet.gd`; `PARK_VIEW_DAY=1 PARK_VIEW_OUTPUT=<folder> <godot> --path . --resolution 1280x720 res://tests/probes/sparrow_park_arrow_view.tscn -- --no-save` (and day 2). Source revision 11bdfb87d33f6df8477abab378022096d0f5a8b2
 (the pull request's head, `refs/pull/N/head`, carries it).
