@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_a_lane_is_its_line_its_band_and_its_curb(t)
 	_test_where_a_walker_and_a_car_go_down_a_lane(t)
 	_test_the_street_that_binds(t)
+	_test_the_grid_the_streets_lay(t)
 	_test_the_block_and_the_sidewalk_are_numbers_too(t)
 
 static func _odd() -> StreetLattice:
@@ -113,7 +114,7 @@ func _test_a_street_is_sidewalk_road_sidewalk(t: TestRunner, lattice: StreetLatt
 		t.check(section.into_sidewalk(0) == 0 and section.into_sidewalk(1) == 1
 				and section.into_sidewalk(last - 1) == 0 and section.into_sidewalk(last) == 1,
 				"%s: a sidewalk is counted from its own low tile" % _name(lattice, section))
-		t.check(section.sidewalk_middle(0) == 1.0 and section.sidewalk_middle(last) == section.width() - 1.0,
+		t.check(section.sidewalk_middle_px(0) == float(PX) and section.sidewalk_middle_px(last) == float(section.width() - 1) * PX,
 				"%s: each sidewalk's middle is between its two tiles" % _name(lattice, section))
 
 func _test_the_lanes_are_the_tiles_they_name(t: TestRunner, lattice: StreetLattice) -> void:
@@ -280,10 +281,26 @@ func _test_where_a_walker_and_a_car_go_down_a_lane(t: TestRunner) -> void:
 static func _at(vertical: bool, across: float, along: float) -> Vector2:
 	return Vector2(across, along) if vertical else Vector2(along, across)
 
+func _test_the_grid_the_streets_lay(t: TestRunner) -> void:
+	var odd := _odd()
+	var grid := odd.grid()
+	var up := odd.up()
+	var period_px := up.period_px()
+	t.check(period_px == float(up.period()) * PX and up.px_of(3) == 3.0 * PX,
+			"every tile of a street is a tile of the grid: a period of %d tiles is %.0f px" % [up.period(), period_px])
+	t.check(grid.columns().start_of(up.period() + 2) == period_px + 2.0 * PX
+			and grid.rows().start_of(odd.across().period()) == odd.across().period_px(),
+			"the grid's columns are the up street's axis and its rows the across street's")
+	t.check(up.coordinate_at(period_px + 2.5 * PX) == up.period() + 2
+			and up.into_px(period_px + 2.5 * PX) == 2.5 * PX,
+			"a place past the first street lies in its coordinate, and into its street by what is left of the period")
+	t.check(grid.tile_at(Vector2(period_px + 2.5 * PX, 0.5 * PX)) == Vector2i(up.period() + 2, 0),
+			"the grid names the tile of a place")
+
 func _test_the_street_that_binds(t: TestRunner) -> void:
 	var odd := _odd()
 	t.check(odd.widest_street() == 7 and odd.widest_street_px() == 7.0 * PX, "the widest street is the one up")
-	t.check(odd.narrowest_street() == 6, "the narrowest is the one across")
+	t.check(odd.narrowest_street_px() == 6.0 * PX, "the narrowest is the one across")
 	t.check(odd.longest_period_px() == 15.0 * PX, "the longest period is the wider street's")
 
 ## A lattice on blocks of twelve with sidewalks of one: nothing here knows the game's numbers.

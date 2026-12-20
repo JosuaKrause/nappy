@@ -352,8 +352,7 @@ func body() -> BodySpec:
 func on_the_street_at(at: Vector2) -> EventDef:
 	if not _body.spans_a_street() or not at.is_finite():
 		return self
-	var offsets := _lattice.offsets_at(
-			Vector2i(floori(at.x / Tuning.TILE_SIZE), floori(at.y / Tuning.TILE_SIZE)))
+	var offsets := _lattice.offsets_at(_lattice.grid().tile_at(at))
 	if (offsets.x >= 0) == (offsets.y >= 0):
 		return self
 	var street := _lattice.streets(offsets.x >= 0)
@@ -2114,7 +2113,8 @@ func is_heard_at_the_far_column() -> bool:
 ## every line of hers. Measured on the narrowest street of the city, where the far column is
 ## nearest, so a row under it is out of reach on every street.
 func _way_across_reach_bound() -> float:
-	return float(_lattice.narrowest_street() * Tuning.TILE_SIZE) - _lattice.sidewalk_px() - Tuning.TILE_SIZE * 0.5
+	return _lattice.narrowest_street_px() - _lattice.sidewalk_px() \
+			- Tuning.TILE_SIZE * 0.5
 
 ## How far a row denies ground: **the disc it charges for**, `obstructs_within()` wherever it has a
 ## body, the larger of the two where both apply. A row that neither charges nor obstructs (the

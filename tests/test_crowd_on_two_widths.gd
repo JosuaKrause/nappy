@@ -274,7 +274,7 @@ func _test_a_shut_lane_stops_its_own_cars_alone(t: TestRunner) -> void:
 		var at := Vector2(stands, 1680.0)
 		var shut := ShutLanes.new(map.lattice())
 		shut.shut_by(truck, at, Vector2.DOWN)
-		map.obstruct_body(1, truck.tiles_under(at, Vector2.DOWN), shut)
+		map.obstruct_body(1, truck.tiles_under(TileGrid.even(), at, Vector2.DOWN), shut)
 		var down := _a_car(crowd, Vector2(1048, 1580), Vector2.DOWN)
 		var up := _a_car(crowd, Vector2(1096, 1780), Vector2.UP)
 		t.check(down.lane().strategy().cannot_go_on(true, Vector2i(32, 52)) == (stands == 1048.0)

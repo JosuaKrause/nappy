@@ -26,7 +26,9 @@
 # `## Overrides Class.method.` line (tools/check_overrides.py); no street is closed, nor the closed
 # ground written, anywhere under src/ the closure planner does not reach
 # (tools/check_closure_writers.py); none of the numbers the streets are laid out by is read anywhere but
-# in the street lattice (tools/check_lattice_readers.py); and no doc or code comment names a file under
+# in the street lattice (tools/check_lattice_readers.py); no place under src/ is turned into a tile, or a tile into a
+# place, by arithmetic on the tile's size anywhere but in the tile grid (tools/check_tile_arithmetic.py); and no doc
+# or code comment names a file under
 # tests/ that does not exist (tools/check_test_paths.py), which reads the governed docs but DECISIONS.md and the
 # queue's and review list's files, and the comments of every .gd file under src/, tests/ and tools/.
 #
@@ -99,7 +101,9 @@ method of a project class carries its `## Overrides Class.method.` doc line and 
 closes a street or writes the closed ground where the closure planner does not reach
 (tools/check_closure_writers.py; run on a full lint and when a .gd file under src/ is named), that
 none of the numbers the city's streets are laid out by is read anywhere but in the street lattice
-(tools/check_lattice_readers.py; run on a full lint and when a .gd file is named), and
+(tools/check_lattice_readers.py; run on a full lint and when a .gd file is named), that
+no place under src/ is divided by a tile's size and floored and no tile's number multiplied by it anywhere but in the tile grid
+(tools/check_tile_arithmetic.py; run on a full lint and when a .gd file under src/ is named), and
 that no doc or .gd comment names a tests/ file that does not exist (tools/check_test_paths.py; on a
 full lint over everything it covers, else over the named files it covers), and that no governed doc
 names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
@@ -569,6 +573,33 @@ lint_lattice_readers() {
     fi
 }
 
+# No place under src/ is turned into a tile, or a tile into a place, by arithmetic on the tile's size anywhere
+# but in the tile grid (tools/check_tile_arithmetic.py, under the host's python3, reading src/ as text), so it
+# runs on a full lint and when a `.gd` file under src/ is named.
+lint_tile_arithmetic() {
+    local f run=0 out status
+    [[ $# -eq 0 ]] && run=1
+    for f in "$@"; do
+        [[ "$f" == src/*.gd ]] && run=1
+    done
+    [[ "$run" -eq 0 ]] && return
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the tile arithmetic and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    out="$(python3 tools/check_tile_arithmetic.py 2>&1)"
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            # The script's own summary line is not a hit; each `path:line:` line is.
+            [[ "$line" == tools/check_tile_arithmetic.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+    fi
+}
+
 # No doc or code comment names a tests/ file that does not exist (tools/check_test_paths.py, under
 # the host's python3). On a full lint it reads everything it covers; given files, the ones of them
 # it covers (a governed doc, or a .gd file under src/, tests/ or tools/).
@@ -784,6 +815,7 @@ lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
     lint_closure_writers
     lint_lattice_readers
+    lint_tile_arithmetic
     lint_test_paths
     lint_doc_paths
     lint_queue_layout
@@ -792,6 +824,7 @@ if [[ $# -eq 0 ]]; then
 else
     lint_closure_writers "${files[@]}"
     lint_lattice_readers "${files[@]}"
+    lint_tile_arithmetic "${files[@]}"
     lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
     lint_queue_layout "${files[@]}"

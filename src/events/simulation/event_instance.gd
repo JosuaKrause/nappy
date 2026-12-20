@@ -374,7 +374,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_gait_phase = 0.0
 	_gait_moving = false
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = definition.look().variant_at(WorldMap.tile_of(position))
+	_picture_variant = definition.look().variant_at(_map.world_to_tile(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -1273,7 +1273,7 @@ func move_to(at: Vector2) -> void:
 	_body.land_at(stance)
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = _def.look().variant_at(WorldMap.tile_of(position))
+	_picture_variant = _def.look().variant_at(_map.world_to_tile(position))
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()

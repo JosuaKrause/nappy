@@ -134,8 +134,8 @@ var _stood := {}
 func _init(map: CityMap, standing: Array[EventPlan] = [],
 		route: RouteSource = null) -> void:
 	_map = map
-	_columns = ceili(float(map.size_in_tiles().x * Tuning.TILE_SIZE) / STEP) + 1
-	_rows = ceili(float(map.size_in_tiles().y * Tuning.TILE_SIZE) / STEP) + 1
+	_columns = ceili(map.world_size().x / STEP) + 1
+	_rows = ceili(map.world_size().y / STEP) + 1
 	_fits.resize(_columns * _rows)
 	_tiles.resize(map.size_in_tiles().x * map.size_in_tiles().y)
 	for plan in standing:
@@ -369,7 +369,7 @@ func _she_fits(point: Vector2i) -> bool:
 ## Whether the tile under `at` is in the map, walkable and not closed, asked of the map once per
 ## tile.
 func _tile_open(at: Vector2) -> bool:
-	var tile := WorldMap.tile_of(at)
+	var tile := _map.world_to_tile(at)
 	if not _map.in_bounds(tile):
 		return false
 	var index := tile.y * _map.size_in_tiles().x + tile.x

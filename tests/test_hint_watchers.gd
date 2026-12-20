@@ -88,7 +88,7 @@ class _Body extends FakeEvent:
 			names: Array[StringName]) -> void:
 		body_at = at
 		solid_extent = reach
-		_piece = StandingPiece.new(at, shape, axis)
+		_piece = StandingPiece.new(at, shape, axis, TileGrid.even())
 		_names = names
 		solid = true
 

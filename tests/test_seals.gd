@@ -913,7 +913,7 @@ func _test_a_soft_pairs_vans_head_with_their_lanes(t: TestRunner) -> void:
 ## side the thinning pass just opened.
 func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 	var checked := 0
-	var untouched_width := (Lattices.game().narrowest_street() - Lattices.game().sidewalk()) * Tuning.TILE_SIZE
+	var untouched_width := Lattices.game().narrowest_street_px() - Lattices.game().sidewalk_px()
 	var own_pavement := Lattices.game().sidewalk() * Tuning.TILE_SIZE
 	t.check(untouched_width >= Tuning.PLAYER_BODY_RADIUS * 2.0,
 			"the pram (%.0fpx across) fits the %dpx a thinned pair's far side never touches"

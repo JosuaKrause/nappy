@@ -304,7 +304,7 @@ func run(t: TestRunner) -> void:
 				continue
 			var pieces: Array[StandingPiece] = []
 			for solid in ground.solids_of(plan):
-				pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis))
+				pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis, TileGrid.even()))
 			events.place(centre, plan.solid_reach(), pieces)
 		var watcher := TurnBackWatcher.new(map, events, WayBack.new(map))
 		watcher.begin_walk(tutorial)
@@ -508,7 +508,7 @@ func _dawn(seed_value: int, day: int) -> _Day:
 			dawn.body_tiles[tile] = true
 		var pieces: Array[StandingPiece] = []
 		for solid in dawn.ground.solids_of(plan):
-			pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis))
+			pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis, TileGrid.even()))
 			dawn.solids.append(solid)
 		dawn.events.place(BodyStance.of_plan(map, plan).center(), plan.solid_reach(), pieces)
 	return dawn

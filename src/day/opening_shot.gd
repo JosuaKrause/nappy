@@ -98,10 +98,10 @@ func _ready() -> void:
 ## line between two points, so it runs down the middle of each street. `begin()` ends it on her view.
 static func line_for(route: TutorialRoute, lattice: StreetLattice) -> Array[Vector2]:
 	var junctions := route.junctions()
-	var park := Rect2(lattice.block_rect(route.park_block()))
-	var line: Array[Vector2] = [park.get_center() * Tuning.TILE_SIZE]
+	var grid := lattice.grid()
+	var line: Array[Vector2] = [grid.rect_of(lattice.block_rect(route.park_block())).get_center()]
 	for i in range(junctions.size() - 1, -1, -1):
-		line.append(lattice.box_middle(junctions[i]) * Tuning.TILE_SIZE)
+		line.append(grid.rect_of(lattice.box_rect(junctions[i])).get_center())
 	return line
 
 ## Cuts the view from `drawing`, the current camera showing her now, to the first point of `line`

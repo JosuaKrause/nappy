@@ -32,6 +32,8 @@ var _look: LookSpec
 ## walk him off, so a strong one each way would be a reference cycle that is never freed. Handed once
 ## the departure is made (`take_its_departure()`).
 var _departure: WeakRef = null
+## Where the tiles lie on the map the barrier stands on.
+var _grid: TileGrid
 
 ## Handed, as its event is set up, the figure it moves, where she is, its row and its look, and the
 ## ground and how its guards move over it, which it hands on to the guard at the far post.
@@ -42,6 +44,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, look:
 	_where = where
 	_row = row
 	_look = look
+	_grid = map.grid()
 	_far = RoadblockFarGuard.new(figure, where, row, map, navigator, mover)
 
 ## Handed the departure its guard walks off by, as its event is set up: it is made after this, since
@@ -127,7 +130,7 @@ func back_at_the_band() -> void:
 func tiles_under_the_band() -> Rect2i:
 	if _row.ground_shape() == null:
 		return Rect2i()
-	var tiles := _row.ground_shape().tiles_under(body_position(), _figure.solid_axis())
+	var tiles := _row.ground_shape().tiles_under(_grid, body_position(), _figure.solid_axis())
 	var low := tiles[0]
 	var high := tiles[0]
 	for tile in tiles:
