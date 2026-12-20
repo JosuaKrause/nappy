@@ -77,7 +77,8 @@ enum Span {
 	## **The whole street, both sidewalks and the road** (the closing roadblock): half the street either
 	## way from its middle.
 	WHOLE_STREET,
-	## **The road** (a door's boom): half the road either way from its middle, the shape's rounding kept.
+	## **The road** (a door's boom, the road's barrier of a region's wall): half the road either way from its
+	## middle, the shape's rounding kept.
 	ROAD,
 }
 

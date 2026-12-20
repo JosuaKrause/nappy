@@ -113,7 +113,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 
 ## 6. The other things to settle
 
-**The region wall.** A wall's three bodies stand on the middles of the bands and are 64 px wide. On a street up that leaves two holes of 40 px beside the road's body, and she walks through the wall. **The road's body spans its road**, as a door's boom already does (`BodySpec.spanning()`); the holes left are 8 and 4 px beside the sidewalks' bodies (built, `tools/decisions.sh minty-lark`). Its picture spans the road with it, with no guard on it, as today, and it stays 64 px deep, as today, so it reaches over no alley's mouth.
+**The region wall.** A wall's three bodies stand on the middles of the bands. The road's body spans its road, as a door's boom does (`BodySpec.spanning()`), and its picture with it, with no guard on it; the sidewalks' are 64 px wide. The holes left are 8 px on a street up and 4 on one across (`tools/decisions.sh minty-lark`). It is 64 px deep, so it reaches over no alley's mouth.
 
 **Noise: a circle again.** The noise plan counts a px of block as 0.8 and a px of street as 1, because its blocks grew by a quarter and its streets did not. A street across has now grown by the same quarter (192 to 240 px). With both at 0.8 the shape is a circle a quarter larger, and that is built as what it is: **`Tuning.NOISE_REACH_SCALE`** (*new*), 1.0 until T3 and 1.25 from it, by which the catalogue multiplies the radii of a row's noise when it drafts the row. Every reader then reads px, as today.
 - It does not scale: what chases her, the last day's explosion, a row with no noise, a deadly core, a body, a catch, a hold, the crowd's own fields.

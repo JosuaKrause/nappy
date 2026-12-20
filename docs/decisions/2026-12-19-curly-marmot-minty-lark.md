@@ -1,6 +1,6 @@
 # curly-marmot — A wall's road barrier is as long as its road · 2026-12-20
 
-Step E2 of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`, section 6). The player wants it "obvious that there is no way through" on the wider streets (inbox #2427 in speckled-marmot). Every street is still 64 px of sidewalk and road, so nothing moves and the player sees nothing.
+Step E2 of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`, section 6). On the player's wider streets (inbox #2427 in speckled-marmot) a wall of three barriers of 64 px leaves two holes she walks through, which the planners found. Every street is still 64 px of sidewalk and road, so nothing moves and the player sees nothing.
 
 ## What was built
 
@@ -23,7 +23,7 @@ The other hard seals needed nothing, since they already count their bodies from 
 
 ## Rejected
 
-Several barriers of 64 px side by side. One body that spans is how the boom does it, and leaves one seam a side. **What it costs:** the day's rules read a body as a disc of its reach, so on a road of 128 px the barrier counts as 64 px along the street where it is 32. Nobody has planned a dawn on those widths; step U does.
+Several barriers of 64 px side by side. One body that spans is how the boom does it, and leaves one seam a side. **What it costs:** the day's rules read a body as a disc of its reach, so on a road of 128 px the barrier counts as 64 px along the street where it is 32. In 32 dawns the review planned on the player's widths that shut nothing which should be open. What is sited while she walks reads the same disc: with her in front of the barrier's middle, 46 to 60 px from it, all 72 starts round her were refused, where a road of 64 px refuses 27 to 31. Step U has it.
 
 ## Measured against main
 
