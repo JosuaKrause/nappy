@@ -104,9 +104,9 @@ Today's trees stay until the flip. The three larger trees keep the rule of freck
 
 ### 2.1 The classes and their layer
 
-- **`CityFixtures`** (*new*; model layer, `src/city/city_fixtures.gd`, listed in `tools/layer_map.py`). A pure function of the `CityMap` and of the kinds it is told to lay. Built once when the city stands (where `index_posts()` is called for a finished map) and held by the map. `WorldMap.fixtures()` hands it out, so that the navigator and a figure, which hold a `WorldMap`, can ask; a map that is no city answers an empty one. Nobody works its answers out again.
+- **`CityFixtures`** (in the game with the street trees, `tools/decisions.sh olive-marten`; model layer, `src/city/city_fixtures.gd`, listed in `tools/layer_map.py`). A pure function of the `CityMap` and of the kinds it is told to lay. Built once when the city stands (at the end of the generator, since the dead ends and big buildings take streets out after the posts are indexed) and held by the map. `WorldMap.fixtures()` hands it out, so that the navigator and a figure, which hold a `WorldMap`, can ask; a map that is no city answers an empty one. Nobody works its answers out again.
 - **Its three placers**, each a pure function handed the lists laid before it: `StreetTrees` (as it is, its `planted()` now derived once by the owner), `StreetFixturePlan` (*new*, `src/city/street_fixture_plan.gd`: the poles and the spots) and `ParkFixturePlan` (*new*, one calm area). The day asks the owner and never a placer.
-- **`Fixture`** (*new*; data layer, `src/city/fixture.gd`): kind, place in px, foot, body shape or none (`GroundShape`), `hides` box, the way it faces. **`FixtureKinds`** (*new*; data layer, `src/city/fixture_kinds.gd`): one row a kind, the lamp one row for the corners and one for the sides, with its sizes from the pictures' own numbers, its share, and **whether the game lays it**. That mark is off for every kind at first; each step that shows a kind sets it, and a probe hands in every kind.
+- **`Fixture`** (data layer, `src/city/fixture.gd`): kind, place in px, tile, street and how far round it the day is refused; with their first readers in steps 2 and 5 also foot, body shape or none (`GroundShape`), `hides` box, the way it faces. **`FixtureKinds`** (*new*; data layer, `src/city/fixture_kinds.gd`): one row a kind, the lamp one row for the corners and one for the sides, with its sizes from the pictures' own numbers, its share, and **whether the game lays it**. That mark is off for every kind at first; each step that shows a kind sets it, and a probe hands in every kind.
 - **`FixtureSprite`** (*new*; world layer, `src/city/fixture_sprite.gd`): draws one fixture from its `Fixture`, kept only near the camera as a `ScenerySprite` is, and carries its physics body where it has one.
 - **What the owner answers:**
 
@@ -209,7 +209,7 @@ The check is in px, on the suite's seeds with a day planned: past every body, wi
 - **Before the flip**: every step up to 15, which is lamps, lights and every body of the streets.
 - **After it**: the larger trees (1.4) and the parks, whose hedges, ways in and paths come with step 8 of feathery-hawk.
 - **The pictures do not wait for the flip.** The plan of sandy-penguin puts the kit's families (M1 to M4) and the step that installs trees, lamps, signals and the park's things (R1) in the line that runs after the flip. The street's fixtures are installed as a family of their own, `art/illustrated/street-fixtures/`, on the `street_kit` page, each shape with its long shadow on the shadows' page. The trees' pictures are installed by M4's family, for steps 18 and 19e, which lay them; R1 keeps the quay's lantern and rail.
-- **Beside curly-marmot's steps**: step 1 follows W1 (pull request #2457, which writes `world_map.gd` and `city_map.gd`); step 7b is not built beside E2 and S (`seal_planner.gd`); step 8 goes in before W2 and C (`walker_strategy.gd`).
+- **Beside curly-marmot's steps**: step 7b is not built beside E2 and S (`seal_planner.gd`); step 8 goes in before W2 and C (`walker_strategy.gd`).
 
 ## 5. The steps
 
@@ -217,7 +217,6 @@ One mechanism and one pull request each. A round is built side by side: no two s
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 1 | 1 | nothing |
 | 2 | 2, 3 | **lamps at the crossings**; the taller traffic lights |
 | 3 | 4, 5 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
@@ -229,8 +228,7 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
-| 1 | **The owner holds what stands today**: the trees derived once, handed out by the map, asked by the day in place of `StreetTrees.footprint_tiles()` | new `city_fixtures.gd`, `fixture.gd`; `world_map.gd`, `city_map.gd`, `street_trees.gd`, `row_ground.gd`, `seal_planner.gd`, `scene_recipe_runtime.gd`, `city.gd`, `tools/layer_map.py` | W1 |
-| 2 | **A lamp stands at a corner of every ordinary crossing**: sited, drawn, its tile refused to the day, the masts asking | new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd` | 1 |
+| 2 | **A lamp stands at a corner of every ordinary crossing**: sited, drawn, its tile refused to the day, the masts asking | new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd` | nothing |
 | 3 | **The main road's traffic lights at real size**, a picture and its long shadow only: the head casts the long shadow of its own shape (`signal_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`) in place of today's oval | `traffic_light.gd`, `traffic_light_drawer.gd` | nothing |
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | 2 |
 | 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | 2, 3 |
@@ -258,13 +256,6 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | 20 | **The mail truck stands at a mailbox** | plaid-stork's | 11 |
 
 **Why the corner lamps need neither step 5 nor step 7a.** A corner's lamp stands in the crossing's box and covers one tile, which the owner adds to the tiles `RowGround` refuses. A vehicle at a curb and a seal stand in a side, whose first tile's middle is over 60 px from the lamp. The masts are the one other asker, a line in `is_eligible()`. The test that nothing the day stands touches a foot comes with step 2; if a seed breaks it, the lamps wait for 7a. Nothing is done twice: the tiles stay `RowGround`'s half of the rule and 7a adds the px. The lamps on the sides stand where vans stand and wait for 7a.
-
-**Step 1, for a brief.**
-- *What:* `CityFixtures` and `Fixture` as 2.1 has them, holding today's street trees and nothing else. No rule, no number and no picture changes.
-- *Files:* new `src/city/city_fixtures.gd` (model) and `src/city/fixture.gd` (data), both listed in `tools/layer_map.py`. `city_map.gd` builds the owner once for a finished map, where `index_posts()` runs, and for a recipe's map from its listed trees (`recipe_tree_tiles()`). `world_map.gd` gets `fixtures()`, which answers an empty owner on a map that is no city. `street_trees.gd` stays the placer: its `planted()` is called once, by the owner, and what its other static functions answer (`footprint_tiles()`, `pit_nearest()`, `pits_nearest_first()`, `segment_keys_with_trees()`) is asked of the owner. The three readers of `footprint_tiles()` change over (`row_ground.gd`, `seal_planner.gd`, `scene_recipe_runtime.gd`), and so does `City._spawn_street_trees()`.
-- *Inputs:* sections 2.1 and 2.2 of this plan; `street_trees.gd` whole; the skills **city**, **designing-classes**, **godot**, **verify** and **writing-tests**.
-- *Checks:* `tests/probes/placement_fingerprint.gd` equal to main, read on the builder's own main first. A suite of the owner alone: on the suite's seeds its trees are `StreetTrees.planted()`'s and its tiles `footprint_tiles()`'s; asked twice it answers the same objects and has called the placer once; an interior's map answers an empty owner; a recipe's map holds the trees it lists. `tools/check_layers.py` passes. `tests/probes/m115_tree_rarity.gd` reads as on main.
-- *It does not touch* `membership.json` or any picture.
 
 **Checks and gates.** A figure from main is read again on the builder's own main with the same probe and seeds before it is compared.
 
