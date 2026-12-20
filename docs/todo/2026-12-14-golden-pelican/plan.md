@@ -110,7 +110,9 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   too). What the amber owes her is stated in `tests/test_tuning_fairness.gd`, from
   `CarStrategy.braking_distance()`, the box's size along the main road and the footprint's
   half-length: the lethal front half of a main road car that commits as the amber begins is out of
-  the box before the side street's green. The relation gives 2.27 s at 240 px.
+  the box before the side street's green. The relation gives 2.27 s at 240 px. **A side street's car
+  crosses the 288 px and by the same sum asks 2.6 s, so 2.8; G judges whether the box rule is enough
+  between it and her** (`tools/decisions.sh bouncy-tapir`).
 
 ### 3.4 Lanes and turns
 
@@ -157,15 +159,15 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 ### 3.6 The horn
 
 - **Timed from the nose**: her distance ahead less the footprint's half-length on the car's heading,
-  as the event cars already do (`EventCarDriving`). Timed from the middle, as `Crowd._horn()` does
-  today, 1.6 s leaves 1.26 s at real size against the 1.39 s a road of 64 asks.
+  in the crowd's cars and the event cars alike. Timed from the middle, 1.6 s would leave 1.26 s at
+  real size against the 1.39 s a road of 64 asks.
 - **2.2 s on a road of 96, 2.9 s on a road of 128** (the least fair are 2.09 and 2.78 s).
-  `Tuning.required_horn_time()` takes the road's width.
+  `Tuning.car_horn_time()` gives it from the road's width.
 - **Whose road**: the time is asked for the road she stands on, the wider of the two in a junction
   box. It is the contract's wording, it is read once from her tile, and it covers both a car
   turning into a wide road and one driving straight across it.
-- The watch (`Crowd.CAR_HORN_SIGHT`, 296) becomes 581: the fastest car's travel over the longer horn
-  plus the longest half-length. The fairness suite checks the warning she gets, not the constant.
+- The watch is worked out from the map's widest road and is 581 px with step H's cars: the fastest
+  car's travel over the longer horn plus the longest half-length. The fairness suite checks the warning she gets, not the constant.
 - The police car, the fire truck and the unmarked van take the same times (`VehicleSpec`).
 
 ## 4. Decisions: the vehicles
@@ -346,7 +348,6 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 |---|---|---|---|---|
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
-| F | **The horn is timed from the nose, by road width.** The horn's time is a formula of the road's px and the amber's relation one of the box's px. The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
 | G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96, the amber 2.4 s, the horn 2.2 and 2.9 s with its watch of 581 px, the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers; placements and the junction boxes measured. Fits the crash's two cars to the road of 128 px too (`_car_accident_parts()`, read off a picture of a 192 px street). Waits for F, W2, W4, S, C, U of the entry curly-marmot's plan and for its picture A shown | the player's streets, longer blocks, a larger map; a 2.9 s horn on the roads running up; today's ground pictures and small vehicles on them | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is step S of the entry curly-marmot's plan, before G. I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
@@ -519,8 +520,6 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 | `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
 | `test_checkpoints` | the boom's arm is 90 px and the road 96; six cases lay a door by hand at the tiles and the hut offsets of a street of six | G |
 | `test_events_catalogue` | one roadblock reach, from the widest street, also on the street of six: it leaves 48 of the far sidewalk's 64 px, and its picture is wider than its tile clears | E |
-| `test_police_car` | the patrol's horn warns 1.6 s before it reaches her and the wider road takes 2.1 s to walk off | F |
-| `test_crowd_streets` | the amber clears 260 px of a 276 px junction | F |
 | `test_street_lattice`, `test_ruled_roadblock_ground` | hold the game's own numbers of today, written out (a street of 6, a period of 14, a map of 160 tiles, a roadblock's 64 px) | G |
 | `test_main`, `test_crowd_field`, `test_walk_field`, `test_crowd_coverage`, `test_city_map`, `test_recipe_city_builder`, `test_recipe_city_context`, `test_recipe_city_drawing`, `test_resistance_recipe_task`, `test_scene_recipe_draft`, `test_scene_recipe_install`, `test_scene_recipe_runtime` | a checked-in scene recipe names tiles of a city 160 tiles wide, and is refused | G |
 | `test_calm_areas`, `test_event_director`, `test_far_sidewalk`, `test_her_place`, `test_hint_watchers`, `test_one_sidewalk_open_rule`, `test_pursuer_on_foot`, `test_route_line_ground`, `test_route_rules`, `test_ruled_location_ground`, `test_seen_things`, `test_street_invalidation`, `test_way_back` | a tile, column or distance written for a street of six: she, a body or a lane stands in a junction box, or short of the far sidewalk | G |
@@ -541,7 +540,6 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 - `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
 - The boom's arm, one picture of 90 px, on a road of 96 (G), and the roadblock's one reach for both streets (E).
 - The 96 px bodies of the seals, half a street of six (E), and the crash's, whose two cars stand where they are drawn (G).
-- The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
 
 **Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.
 
@@ -553,8 +551,8 @@ suite notices is a pick that is right on the game's lattice by accident. `--list
 list is made, and a run is resumable and takes `--files`. A pick is held by a check on a lattice of two widths in the suite of the
 module that picks (`Lattices.seven_up_six_across()`, or the reverse), seen to fail swapped; the ones below are not, by file and what is
 picked. `src/events/simulation/behaviours/event_car_driving.gd`, `src/events/simulation/way_on.gd`, `src/city/through_roads.gd`,
-`src/city/traffic_light.gd` and `src/world/give_way.gd` are held by their own suites and are listed for E and F, the steps that
-rebuild them.
+`src/city/traffic_light.gd` and `src/world/give_way.gd` are held by their own suites and are listed for E, the step that
+rebuilds them.
 
 | File | What is picked | Left to |
 |---|---|---|
