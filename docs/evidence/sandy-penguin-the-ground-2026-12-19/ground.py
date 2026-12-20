@@ -188,23 +188,102 @@ def sidewalk(tiles=8, high=10 * TILE):
     return scene
 
 
-SETTS = ("47434a", "49454b", "454148", "4b474c", "47434a")
+STONES = ["595243"] * 3 + ["5c5546", "564f41"]  # as dark as keeps the chalk mark, and warmer than the road
+STONE_JOINT = "464033"
+
+
+def stone(scene, ring, color, gap=0.4, top=0.0, edge=0.45):
+    """A worn stone with the corners `ring`, each (x, r), in order against the clock: flat, its edge rounded off a little."""
+    n = len(ring)
+    x, r = sum(p[0] for p in ring) / n, sum(p[1] for p in ring) / n
+
+    def drawn_in(by):
+        made = []
+        for a, b in ring:
+            far = math.hypot(a - x, b - r)
+            made.append((a + (x - a) * by / far, b + (r - b) * by / far))
+        return made
+
+    points = [(a, deep(b), z) for by, z in ((gap, top - 1.2), (gap, top - edge), (gap + 0.6, top)) for a, b in drawn_in(by)]
+    sides = [(m + k, m + (k + 1) % n, m + n + (k + 1) % n, m + n + k) for m in (0, n) for k in range(n)]
+    scene.add(points, [*sides, tuple(range(2 * n, 3 * n))], color)
+
+
+def alley_floor(seed, rings, long, reach):
+    """A floor of `rings`, the stones of one picture, each in one of five shades that are hardly apart."""
+    scene, chance = Ground(), random.Random(seed)
+    scene.thing(0, 0)
+    scene.plane(-BEYOND, long + BEYOND, -BEYOND, long + BEYOND, STONE_JOINT, -0.6)
+    for ring in rings:
+        x, r = ring[0]
+        color, top = chance.choice(STONES), chance.uniform(-0.15, 0.0)
+        for a, b in everywhere(x, r, long, long, reach):
+            stone(scene, [(p - x + a, q - r + b) for p, q in ring], color, top=top)
+    return scene
+
+
+def alley_in_arcs(tiles=4):
+    """A try: small stones laid in arcs, one arc to a tile, as pavers lay them by hand."""
+    long, count, step = tiles * TILE, tiles * 6, 16 / 3
+
+    def lift(x):
+        return 8.5 * abs(math.sin(math.pi * x / TILE))
+
+    rings = []
+    for n in range(tiles * 6):
+        for k in range(count):
+            a, b = k * step, (k + 1) * step
+            low, far = n * step + lift(a + 0.001), n * step + lift(b - 0.001)
+            rings.append([(a, low), (b, far), (b, far + step), (a, low + step)])
+    return alley_floor(5, rings, long, 16)
+
+
+def alley_aslant(tiles=4):
+    """A try: square stones laid aslant, 10.7 pixels from corner to corner across and 6.4 up, as squares on the ground look
+    from here."""
+    long, wide, high = tiles * TILE, 32 / 3, 6.4
+    rings = []
+    for n in range(tiles * 10):
+        for k in range(tiles * 3):
+            x, r = k * wide + (wide / 2 if n % 2 else 0.0), n * high / 2
+            rings.append([(x - wide / 2, r), (x, r - high / 2), (x + wide / 2, r), (x, r + high / 2)])
+    return alley_floor(6, rings, long, 16)
 
 
 def alley(tiles=4):
-    """Setts of dark granite, rounded by wear, in rows half a stone on from each other."""
-    scene, chance, long = Ground(), random.Random(5), tiles * TILE
-    scene.thing(0, 0)
-    scene.plane(-BEYOND, long + BEYOND, -BEYOND, long + BEYOND, "38353b", -0.75)
-    wide, high = 32 / 3, 32 / 5
-    for n in range(tiles * 5):
-        offs = [chance.uniform(-0.8, 0.8) for _ in range(tiles * 3)]
-        for k in range(tiles * 3):
-            color, lift = chance.choice(SETTS), chance.uniform(-0.25, 0.0)
-            east = offs[(k + 1) % len(offs)]
-            for a, b in everywhere(k * wide + (wide / 2 if n % 2 else 0.0), n * high, long, long, wide):
-                scene.slab(a + offs[k] + 0.35, a + wide + east - 0.35, b + 0.3, b + high - 0.3, color, lift, 1.2, 0.7)
-    return scene
+    """Large uneven flat stones, fitted to each other as they came."""
+    long, columns, rows, chance = tiles * TILE, tiles * 2, tiles * 3, random.Random(9)
+    wide, high = long / columns, long / rows
+    spots = {
+        (k, n): ((k + (0.5 if n % 2 else 0.0) + chance.uniform(-0.28, 0.28)) * wide, (n + chance.uniform(-0.26, 0.26)) * high)
+        for k in range(columns)
+        for n in range(rows)
+    }
+    rings = []
+    for (k, n), (x, r) in spots.items():
+        ring = [(x - 30, r - 30), (x + 30, r - 30), (x + 30, r + 30), (x - 30, r + 30)]
+        for i, j in itertools.product(range(-3, 4), repeat=2):
+            if i or j:
+                a, b = spots[(k + i) % columns, (n + j) % rows]
+                a, b = a + (k + i) // columns * long, b + (n + j) // rows * long
+                ring = nearer(ring, (x, r), (a, b))
+        rings.append(ring)
+    return alley_floor(7, rings, long, 30)
+
+
+def nearer(ring, here, there):
+    """The part of a flat with the corners `ring` that is nearer to `here` than to `there`."""
+    dx, dr = there[0] - here[0], there[1] - here[1]
+    middle = ((there[0] + here[0]) / 2 * dx) + ((there[1] + here[1]) / 2 * dr)
+    made = []
+    for (a, b), (c, d) in itertools.pairwise([*ring, ring[0]]):
+        one, two = middle - a * dx - b * dr, middle - c * dx - d * dr
+        if one >= 0:
+            made.append((a, b))
+        if (one > 0) != (two > 0) and one != two:
+            share = one / (one - two)
+            made.append((a + (c - a) * share, b + (d - b) * share))
+    return [p for p, q in itertools.pairwise([*made, made[0]]) if math.dist(p, q) > 0.05]
 
 
 def flags(seed, columns, rows, tones, joint, tiles=4, bond=0.0, gap=1.0, specks=12, cut=0.25):

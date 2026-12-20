@@ -53,7 +53,7 @@ one tile). Sizes are width by height in pixels.
 | Its lowest landing, with no flight | 48 wide | the same 92, and west of it the ladder to the sidewalk, drawn up: 105 in all | `escape_landing_a`, `escape_landing_b` |
 | Its ladder from the top landing to the roof | none | 18 wide at its hooks, from the top landing to 19 over the roof's ledge | `escape_roof` |
 | Portico of a public building | 32 by 48 | 89 wide and 81 high, over two bays | `portico` |
-| Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
+| Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each. The bigger city takes the gardens of `docs/evidence/sandy-penguin-the-ground-2026-12-19/` in their place | `yard_west`, `yard_east` |
 | Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe`, `pipe_on` |
 | Charred edge of a burnt building's roof, two pictures in turn | one tile each | a charred ledge, two in turn, with a charred band, foot and rain pipe; soot over a top window that runs out on the ledge | `cornice_burnt_a`, `_b`, `course_burnt_a`, `_b`, `plinth_burnt`, `pipe_burnt`, `pipe_on_burnt`, `window_burnt_top` |
 | Posters | 20 by 22 | 20 by 22 | see the posters below |
