@@ -23,6 +23,8 @@ func run(t: TestRunner) -> void:
 	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
+	_test_a_walker_makes_way_by_the_lanes_of_its_sidewalk(t)
+	_test_a_checkpoint_holds_the_lanes_it_stands_across(t)
 	_test_the_side_streets_green_clears_the_carriageway(t)
 	_test_the_amber_clears_the_lethal_half_of_a_committed_car(t)
 	_test_the_return_patrols_keep_their_shape(t)
@@ -57,10 +59,9 @@ func _test_the_horn_is_long_enough_to_cross_the_carriageway(t: TestRunner) -> vo
 
 ## **The warning she gets from the crowd's own cars**: one driven at her where she stands in its lane, at the
 ## slowest and the fastest a car goes, on both directions' roads, sounds its horn at least as long before its
-## nose reaches her as she needs to walk that road. The roads are today's and the two the player chose, in
-## tiles of 32 px (`Lattices.the_players_roads()`), which is the grid the crowd finds its lanes by.
+## nose reaches her as she needs to walk that road. The streets are today's and the player's.
 func _test_a_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_roads()]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
 		for vertical: bool in [true, false]:
 			for speed: float in [Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y]:
 				var street := lattice.streets(vertical)
@@ -74,7 +75,7 @@ func _test_a_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
 ## **In a junction box she has the wider road's warning**, whichever street the car is on: driven down the
 ## narrower of the two at her in the middle of the box, where the way off it is the wider one's.
 func _test_a_car_driven_into_a_box_warns_for_the_wider_road(t: TestRunner) -> void:
-	var lattice := Lattices.the_players_roads()
+	var lattice := Lattices.the_players_streets()
 	var warning := await _the_warning_of_a_car(t, lattice, false, lattice.up().middle_px(3), Tuning.CAR_SPEED.y)
 	var widest := lattice.up().road_px()
 	t.check(widest > lattice.across().road_px(), "the street the car is not on has the wider road")
@@ -197,12 +198,58 @@ func _test_a_door_holds_some_walkers(t: TestRunner) -> void:
 ## the time it gets there. Stated over the distance rather than the time, because what it is really about
 ## is where the walker is when it reaches the body.
 func _test_a_walker_can_get_round_a_body(t: TestRunner) -> void:
-	var lane_gap := float(Tuning.TILE_SIZE) + 2.0 * CrowdLanes.SIDEWALK_LANE_SPREAD
-	var crossing_run := lane_gap / CrowdAgent.STEER_SPEED * Tuning.PEDESTRIAN_SPEED.y
-	var start := float(WalkerStrategy.WALKER_BODY_SIDESTEP_TILES * Tuning.TILE_SIZE)
-	t.check(start >= crossing_run,
-			"A walker cannot get round a body: it starts %.0fpx out and needs %.0fpx to cross the %.0fpx "
-			% [start, crossing_run, lane_gap] + "to the other lane of its footway")
+	for street in _every_street():
+		var lane_gap := _between_the_lanes_of_a_sidewalk(street)
+		var crossing_run := lane_gap / CrowdAgent.STEER_SPEED * Tuning.PEDESTRIAN_SPEED.y
+		var start := float(WalkerStrategy.WALKER_BODY_SIDESTEP_TILES * Tuning.TILE_SIZE)
+		t.check(start >= crossing_run,
+				"A walker cannot get round a body: it starts %.0fpx out and needs %.0fpx to cross the %.0fpx "
+				% [start, crossing_run, lane_gap] + "to the other lane of its footway")
+
+## **How near her line a walker has to come to make way, and how far it steps over**, hold against the lanes of every
+## sidewalk: somebody passing her midway between two lanes makes way, and somebody in the far lane from hers does not;
+## and a walker that steps over for her is clear of her and stops short of the other lane.
+func _test_a_walker_makes_way_by_the_lanes_of_its_sidewalk(t: TestRunner) -> void:
+	for street in _every_street():
+		var gap := _between_the_lanes_of_a_sidewalk(street)
+		t.check(WalkerStrategy.CROWD_YIELD_LATERAL > gap * 0.5 and WalkerStrategy.CROWD_YIELD_LATERAL < gap,
+				"a walker makes way within %.0fpx of its line, past half of the %.0f between two lanes and short of all"
+				% [WalkerStrategy.CROWD_YIELD_LATERAL, gap])
+		t.check(Tuning.BUMP_STEP_ASIDE > Tuning.BUMP_CLEAR_RADIUS and Tuning.BUMP_STEP_ASIDE < gap,
+				"a walker steps %.0fpx over, past the %.0f that clear her and short of the next lane at %.0f"
+				% [Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_CLEAR_RADIUS, gap])
+
+## **A checkpoint's hut holds both lanes of its own sidewalk and no other, and its boom both lanes of its road**: the
+## hut stands on the middle line of the sidewalk and the boom on the middle line of the road, on streets of any width.
+func _test_a_checkpoint_holds_the_lanes_it_stands_across(t: TestRunner) -> void:
+	for street in _every_street():
+		for hut_lane in street.sidewalk_lanes():
+			var hut := street.sidewalk_middle_px(hut_lane)
+			for offset in street.sidewalk_lanes():
+				var apart := absf(CrowdLanes.walker_lane_centre(street, 0, offset, street.sidewalk_lanes()) - hut)
+				var its_own := (offset < street.road_start()) == (hut_lane < street.road_start())
+				t.check((apart <= WalkerDoorHold.LANE_TOLERANCE) == its_own,
+						"a hut holds the lane %.0fpx off it: %s, its tolerance is %.0f"
+						% [apart, its_own, WalkerDoorHold.LANE_TOLERANCE])
+		for offset in street.sidewalk_lanes():
+			var off_the_boom := absf(CrowdLanes.walker_lane_centre(street, 0, offset, street.sidewalk_lanes())
+					- street.middle_px(0))
+			t.check(off_the_boom > WalkerDoorHold.LANE_TOLERANCE,
+					"the boom, %.0fpx off a walker's lane, is no hut of his" % off_the_boom)
+		for offset in street.road_lanes():
+			var off_its_line := absf(CrowdLanes.lane_centre(street, 0, offset) - street.middle_px(0))
+			t.check(off_its_line < Crowd.GATE_LANE_TOLERANCE,
+					"a car's lane, %.0fpx off the boom's middle, is held by it (tolerance %.0f)"
+					% [off_its_line, Crowd.GATE_LANE_TOLERANCE])
+
+## Today's streets and the player's, both directions of each.
+func _every_street() -> Array[StreetSection]:
+	return [Lattices.up(), Lattices.across(), Lattices.the_players_streets().up(), Lattices.the_players_streets().across()]
+
+## How far apart the two lines lie that walkers go down one sidewalk of `street` by.
+func _between_the_lanes_of_a_sidewalk(street: StreetSection) -> float:
+	var lanes := street.sidewalk_lanes()
+	return CrowdLanes.walker_lane_centre(street, 0, lanes[1], lanes) - CrowdLanes.walker_lane_centre(street, 0, lanes[0], lanes)
 
 # --------------------------------------------------------------------- signals ---
 

@@ -82,10 +82,3 @@ static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
 ## one.
 static func the_players_streets() -> StreetLattice:
 	return StreetLattice.new(10, 2, 2, 3, 72, 96, 80, 128)
-
-## **The two roads of the player's streets, 96 px across the screen and 128 up it, in tiles of 32**: three
-## and four of them, between sidewalks of two, on blocks of ten. For the crowd, which finds the lane a car is
-## placed in by tiles of 32 px (`LaneMover.setup_at()`) and so refuses one on `the_players_streets()`, where the
-## case is about how wide the road is.
-static func the_players_roads() -> StreetLattice:
-	return StreetLattice.new(10, 2, 3, 4)

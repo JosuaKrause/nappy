@@ -57,10 +57,6 @@ func _test_it_answers_only_a_walker_inside_the_view_and_the_reach(t: TestRunner,
 	t.check(crowd.give_up_the_walker_at(car.position, 400.0) == null and crowd.agents().has(car),
 			"nor is it given up, and it stays on its lane")
 
-## The tile at the middle of `tile`, in world px.
-static func _centre_of(tile: Vector2i) -> Vector2:
-	return (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
-
 ## The first tile of `kind` this map has, or `(-1, -1)`.
 static func _a_tile_of(map: CityMap, kind: GameEnums.TileType) -> Vector2i:
 	var size := map.size_in_tiles()
@@ -87,7 +83,7 @@ func _test_each_question_answers_the_ground_it_is_asked_on(t: TestRunner, crowd:
 			continue
 		crowd.clear()
 		var walker := _place(crowd, map, street, 3.0)
-		walker.position = _centre_of(tile)
+		walker.position = map.tile_to_world(tile)
 		var there := walker.position
 		t.check(map.tile_type_at_world(there) == kind, "the walker stands on a tile of kind %d" % kind)
 		t.check((crowd.walker_near(there, 10.0, _view_round(there)) == there) == may_be_chosen.has(kind),

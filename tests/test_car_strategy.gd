@@ -49,8 +49,8 @@ func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float) -> Dictionary
 	var crowd := _a_street_crowd(t, map)
 	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var row := _first_zebra_row(map, lane, 10)
-	var edge := float(row * Tuning.TILE_SIZE)
-	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, 1), edge + float(Tuning.TILE_SIZE))
+	var edge := map.grid().rows().start_of(row)
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, 1), map.grid().rows().start_of(row + 1))
 	crowd.use_focus(FakeCrowdFocus.new(her))
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, edge - room, 1.0, true,
 			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)

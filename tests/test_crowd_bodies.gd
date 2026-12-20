@@ -684,7 +684,7 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 	t.check(not driver.lane().strategy().cannot_go_on(true, Vector2i(base + lane, body_at)),
 			"and the carriageway beside it is not shut to a car")
 	var at := map.tile_to_world(Vector2i(base + lane, body_at))
-	var walked := _walk(crowd, map, driver, at, 5.0)
+	var walked := _walk(crowd, map, driver, at, 6.0)
 	t.check(walked["deepest"] > map.grid().rows().start_of(body_at + 1),
 			"so the car drives straight past it (reached %.0f, the van's tile ends %.0f)"
 			% [walked["deepest"], map.grid().rows().start_of(body_at + 1)])

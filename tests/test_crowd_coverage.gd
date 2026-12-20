@@ -163,7 +163,7 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 			var section := Lattices.game().streets(vertical)
 			var crossing := Lattices.game().cross_streets(vertical)
 			for lane: int in section.sidewalk_lanes():
-				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
+				for tile in range(crossing.coordinate_at(along.x - 0.5) + 1, crossing.coordinate_at(along.y)):
 					if crossing.offset_at(tile) >= 0 \
 							or not lane in CrowdLanes.walkable_offsets(map, vertical, corridor, tile):
 						continue
@@ -176,7 +176,7 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 			continue
 		walkers += 1
 		var parts := LANE_KEYS.parts_of(agent.lane_key())
-		var along_tile := floori((agent.position.y if parts[0] else agent.position.x) / Tuning.TILE_SIZE)
+		var along_tile := Lattices.game().cross_streets(parts[0]).coordinate_at(agent.position.y if parts[0] else agent.position.x)
 		matched += int(rolled.get([parts[0], parts[1], parts[2], along_tile], 0) == parts[3])
 	t.check(walkers > 0 and matched == walkers,
 			"each walker of a uniform day walks the heading its place rolls (%d of %d)" % [matched, walkers])

@@ -1085,8 +1085,8 @@ func _distance_to_the_paint(agent: CrowdAgent) -> float:
 		var along: int = tile.y if vertical else tile.x
 		var edge: int = along + (0 if (forward.y if vertical else forward.x) > 0.0 else 1)
 		var at: float = agent.global_position.y if vertical else agent.global_position.x
-		return (float(edge * Tuning.TILE_SIZE) - at) * (1.0 if (forward.y if vertical
-				else forward.x) > 0.0 else -1.0)
+		var line := _city.map().grid().rows() if vertical else _city.map().grid().columns()
+		return (line.start_of(edge) - at) * (1.0 if (forward.y if vertical else forward.x) > 0.0 else -1.0)
 	return INF
 
 ## What kind of street an agent is travelling down right now.
@@ -2421,7 +2421,7 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 			continue
 		var across: float = body.placed_at().x if vertical else body.placed_at().y
 		var street := Lattices.game().streets(vertical)
-		if street.is_road(street.offset_at(floori(across / float(Tuning.TILE_SIZE)))):
+		if street.is_road(street.offset_at(street.coordinate_at(across))):
 			continue    # the boom over the roadway, which is the cars' own
 		huts.append(body.placed_at())
 	t.check(huts.size() == 2, "the door stands a hut on each of its two sidewalks (%d)" % huts.size())

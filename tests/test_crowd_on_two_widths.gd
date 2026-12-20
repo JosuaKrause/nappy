@@ -193,7 +193,7 @@ func _test_an_agent_knows_its_street_and_the_one_it_crosses(t: TestRunner) -> vo
 	var map := _map()
 	var crowd := a_crowd(t, map)
 	for row: Array in [[Vector2(1048, 1250), Vector2.DOWN, 7, 6], [Vector2(1240, 1008), Vector2.RIGHT, 6, 7]]:
-		var car := _a_car(crowd, row[0], row[1])
+		var car := a_car_at(crowd, row[0], row[1])
 		t.check(car.lane().street().width() == row[2] and car.lane().crossing_street().width() == row[3],
 				"a car driving %s is on a street %d wide and comes to one %d wide" % [row[1], row[2], row[3]])
 	free_crowd(crowd)
@@ -238,7 +238,7 @@ func _test_a_sidewalk_is_shut_by_a_body_on_each_of_its_lanes(t: TestRunner) -> v
 			[Vector2(1240, 1480), Vector2.RIGHT, Vector2i(41, 46), Vector2i(41, 47)]]:
 		var map := _map()
 		var crowd := a_crowd(t, map)
-		var walker := _an_actor(crowd, CrowdAgent.Kind.WALKER, row[0], row[1], 60.0)
+		var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, row[0], row[1], 60.0)
 		var vertical: bool = row[1] == Vector2.DOWN
 		map.obstruct_tiles(1, [row[2]] as Array[Vector2i])
 		t.check(not walker.lane().strategy().cannot_go_on(vertical, row[2]),
@@ -255,7 +255,7 @@ func _test_a_precinct_is_shut_by_bodies_all_the_way_across(t: TestRunner) -> voi
 		var map := _map([Vector4i(1, 3, 2, 3)])
 		var crowd := a_crowd(t, map)
 		# The fourth street up lies on tiles 45 to 51; the walker stands on 48, four rows short of the bodies.
-		var walker := _an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(48.5, 35.5) * 32.0, Vector2.DOWN, 60.0)
+		var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(48.5, 35.5) * 32.0, Vector2.DOWN, 60.0)
 		var bodies: Array[Vector2i] = []
 		for x in range(45, 51 if open else 52):
 			bodies.append(Vector2i(x, 39))
@@ -275,24 +275,14 @@ func _test_a_shut_lane_stops_its_own_cars_alone(t: TestRunner) -> void:
 		var shut := ShutLanes.new(map.lattice())
 		shut.shut_by(truck, at, Vector2.DOWN)
 		map.obstruct_body(1, truck.tiles_under(TileGrid.even(), at, Vector2.DOWN), shut)
-		var down := _a_car(crowd, Vector2(1048, 1580), Vector2.DOWN)
-		var up := _a_car(crowd, Vector2(1096, 1780), Vector2.UP)
+		var down := a_car_at(crowd, Vector2(1048, 1580), Vector2.DOWN)
+		var up := a_car_at(crowd, Vector2(1096, 1780), Vector2.UP)
 		t.check(down.lane().strategy().cannot_go_on(true, Vector2i(32, 52)) == (stands == 1048.0)
 				and up.lane().strategy().cannot_go_on(true, Vector2i(34, 52)) == (stands == 1096.0),
 				"a truck standing at %.0f shuts its own lane and leaves the other" % stands)
 		free_crowd(crowd)
 
 # ---------------------------------------------------------------- driven ---
-
-## An agent of `crowd` placed by hand, as a task scene's is.
-func _an_actor(crowd: Crowd, kind: CrowdAgent.Kind, at: Vector2, way: Vector2, speed: float,
-		seed_value := 7) -> CrowdAgent:
-	var placed := crowd.add_recipe_actor("rig-%d" % crowd.agent_count(), kind, at, way, speed, seed_value)
-	assert(placed["error"] == "", "the rig's agent is placed: %s" % placed["error"])
-	return placed["actor"]
-
-func _a_car(crowd: Crowd, at: Vector2, way: Vector2) -> CrowdAgent:
-	return _an_actor(crowd, CrowdAgent.Kind.CAR, at, way, Tuning.CAR_SPEED.x)
 
 ## Walkers whose sidewalk is shut past the next box turn there or go back, and each that turns goes down a lane of the
 ## new street's sidewalk on the side it turned on, rather than over the road to the other.
@@ -314,7 +304,7 @@ func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 			bodies.assign(row[2])
 			map.obstruct_tiles(1, bodies)
 			var crowd := a_crowd(t, map)
-			var walker := _an_actor(crowd, CrowdAgent.Kind.WALKER, row[0], row[1], 60.0, seed_value)
+			var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, row[0], row[1], 60.0, seed_value)
 			crowd.use_focus(FakeCrowdFocus.new(row[0]))
 			# Long enough on the new street to have walked over to its lane, and not yet at the next box.
 			var since := 0.0
@@ -354,7 +344,7 @@ func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
 		# It steps there from a few pixels off: a car gives way to nobody who has never moved.
 		var stands := start + way * (edge + 274.0 + 12.0 - start.dot(way))
 		map.list_move(figure, stands + way * 6.0)
-		var car := _a_car(crowd, start, way)
+		var car := a_car_at(crowd, start, way)
 		crowd.use_focus(FakeCrowdFocus.new(start))
 		var furthest := -INF
 		for frame in 300:
@@ -366,45 +356,10 @@ func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
 				"driving %s its nose comes %.0fpx into the box" % [way, furthest - edge])
 		free_crowd(crowd)
 
-## The streets leaving the junction of the third street up and the fourth across, by the way out.
-const ARMS := {Vector2.DOWN: Vector3i(2, 3, 1), Vector2.UP: Vector3i(2, 2, 1), Vector2.RIGHT: Vector3i(2, 3, 0),
-		Vector2.LEFT: Vector3i(1, 3, 0)}
-
-## A car four tiles short of that junction, driving `way`, with every arm but `open` and the one it comes by held for
-## the day, driven until it has made one turn or twelve seconds are up: where it stands then and which way it points.
-func _turned_out_by(t: TestRunner, way: Vector2, open: Array[Vector2]) -> PackedVector2Array:
-	var map := _map()
-	for out: Vector2 in ARMS:
-		if out != -way and not out in open:
-			map.hold_segment(ARMS[out], HeldStreets.Why.SEAL)
-	var crowd := a_crowd(t, map)
-	var from: Dictionary[Vector2, Vector2] = {Vector2.DOWN: Vector2(1048, 1216), Vector2.UP: Vector2(1096, 1664),
-			Vector2.RIGHT: Vector2(832, 1456), Vector2.LEFT: Vector2(1312, 1424)}
-	var car := _a_car(crowd, from[way], way)
-	var turning := false
-	var off_the_road := 0
-	for frame in 720:
-		crowd.use_focus(FakeCrowdFocus.new(car.position))
-		crowd.step(STEP)
-		if car.is_turning():
-			turning = true
-			off_the_road += int(not _is_on_the_road(map, car))
-		elif turning:
-			break
-	t.check(turning and not car.is_turning(), "driving %s it turns and comes out" % way)
-	t.check(off_the_road == 0, "driving %s its body keeps to the road (%d frames off it)" % [way, off_the_road])
-	var stands := PackedVector2Array([car.position, car.heading()])
-	free_crowd(crowd)
-	return stands
-
-static func _is_on_the_road(map: CityMap, car: CrowdAgent) -> bool:
-	var nose := car.heading()
-	var side := Vector2(-nose.y, nose.x)
-	for along: float in [-26.0, -13.0, 0.0, 13.0, 26.0]:
-		for across: float in [-14.0, 0.0, 14.0]:
-			if not Tile.is_road(map.tile_at(map.world_to_tile(car.position + nose * along + side * across))):
-				return false
-	return true
+## Where a car comes to the junction of the third street up and the fourth across from, by the way it drives: four tiles
+## short of the box, in its lane.
+const COMES_FROM: Dictionary[Vector2, Vector2] = {Vector2.DOWN: Vector2(1048, 1216), Vector2.UP: Vector2(1096, 1664),
+		Vector2.RIGHT: Vector2(832, 1456), Vector2.LEFT: Vector2(1312, 1424)}
 
 ## **From every way into a junction a car turns into each arm, onto the lane that drives that way**, the far one over a
 ## road three tiles wide included.
@@ -416,7 +371,7 @@ func _test_a_car_turns_into_each_arm(t: TestRunner) -> void:
 		for out: Vector2 in ARMS:
 			if out == way or out == -way:
 				continue
-			var stands := _turned_out_by(t, way, [out])
+			var stands := turned_out_by(t, _map(), COMES_FROM[way], way, [out])
 			var across := stands[0].x if out.x == 0.0 else stands[0].y
 			t.check(stands[1].is_equal_approx(out) and absf(across - lines[out]) < 0.5,
 					"driving %s and turning %s it comes out in that lane, at %.1f: it is at %.1f, heading %s"
@@ -427,7 +382,7 @@ func _test_a_car_turns_round_in_the_box(t: TestRunner) -> void:
 	var back: Dictionary[Vector2, float] = {Vector2.DOWN: 1096.0, Vector2.UP: 1048.0, Vector2.RIGHT: 1424.0,
 			Vector2.LEFT: 1456.0}
 	for way: Vector2 in ARMS:
-		var stands := _turned_out_by(t, way, [])
+		var stands := turned_out_by(t, _map(), COMES_FROM[way], way, [])
 		var across := stands[0].x if way.x == 0.0 else stands[0].y
 		t.check(stands[1].is_equal_approx(-way) and absf(across - back[way]) < 0.5,
 				"driving %s it comes back in the other lane, at %.1f: it is at %.1f, heading %s"
@@ -442,9 +397,9 @@ func _test_a_car_in_the_box_drives_on_past_a_booked_landing(t: TestRunner) -> vo
 	map.hold_segment(ARMS[Vector2.DOWN], HeldStreets.Why.SEAL)
 	map.obstruct_tiles(1, [Vector2i(39, 45)] as Array[Vector2i])
 	var crowd := a_crowd(t, map)
-	var turner := _a_car(crowd, Vector2(1048, 1216), Vector2.DOWN)
+	var turner := a_car_at(crowd, Vector2(1048, 1216), Vector2.DOWN)
 	# Going west in the lane the turn joins, in the box when the turn is booked and short of the spot, 1024.
-	var crossing := _a_car(crowd, Vector2(1240, 1424), Vector2.LEFT)
+	var crossing := a_car_at(crowd, Vector2(1240, 1424), Vector2.LEFT)
 	var booked_at := INF
 	var turned := false
 	for frame in 480:
