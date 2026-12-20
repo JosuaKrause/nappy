@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_steps_along_is_below_zero_exactly_where_the_route_is_not(t, map, route)
 	_test_way_on_leads_toward_the_park_along_the_route(t, map, route)
 	_test_the_last_box_and_the_end_cell_step_toward_the_park(t, map, route)
+	_test_a_step_across_needs_a_shared_edge(t)
 	_test_ground_is_what_the_route_runs_over(t, map, route)
 	_test_her_front_step_is_ground_the_route_starts_on(t)
 	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
@@ -213,33 +214,54 @@ func _test_way_on_leads_toward_the_park_along_the_route(t: TestRunner, map: City
 				and route.steps_along(tile + step) >= route.steps_along(tile)
 	t.check(asked > 100 and onward, "one step on is a route tile and no step behind (%d asked)" % asked)
 
-## **The last box and the end cell have a step toward the park** (`way_to_park()`; `way_on()` has none there, which the
-## route's line reads): from every tile of the last box the step toward the end cell, which that step leads onto
-## from the box's edge, and from the end cell the step into the park; the same as `way_on()` everywhere else, and
-## none off the route.
+## **From every tile of the last box the steps followed lead into the park without leaving the route** (`way_to_park()`;
+## `way_on()` has none there, which the route's line reads): the step out where her tile lies in the end cell's span
+## along the box's edge, the step across toward that span where it does not (the box is one place, the one step for all
+## its tiles is not the route's next step); the end cell's step goes into the park; everywhere else `way_to_park()` is
+## `way_on()`, and off the route none.
 func _test_the_last_box_and_the_end_cell_step_toward_the_park(t: TestRunner, map: CityMap,
 		route: TutorialRoute) -> void:
 	var box := _box(FAR)
-	var step := route.way_to_park(box.position)
-	var in_box := step != Vector2i.ZERO
+	var arrive := true
+	var left_the_route := 0
+	var steps: Dictionary = {}
 	for tile in map.rect_tiles(box):
-		in_box = in_box and route.way_to_park(tile) == step and route.way_on(tile) == Vector2i.ZERO
-	t.check(in_box, "every tile of the last box has the one step toward the end cell, where way_on() has none (%s)" % [step])
+		t.check(route.way_on(tile) == Vector2i.ZERO and route.way_to_park(tile) != Vector2i.ZERO,
+				"the last box tile %s has no way on and a step toward the park" % [tile])
+		steps[route.way_to_park(tile)] = true
+		var at := tile
+		var walked := 0
+		while not route.has_in_its_park(at) and walked < 30:
+			at += route.way_to_park(at)
+			walked += 1
+			if not route.runs_over(at) and not route.has_in_its_park(at):
+				left_the_route += 1
+				break
+		arrive = arrive and route.has_in_its_park(at)
+	t.check(arrive and left_the_route == 0,
+			"followed from every tile of the last box, the steps arrive in the park without leaving the route (%d left it)" % left_the_route)
+	t.check(steps.size() > 1, "the box does not give one step to all its tiles (%s)" % [steps.keys()])
+	var out := Vector2i.ZERO
+	var across := Vector2i.ZERO
+	for tile in map.rect_tiles(box):
+		var step := route.way_to_park(tile)
+		if map.rect_tiles(box).has(tile + step):
+			across = step
+		else:
+			out = step
+	t.check(out != Vector2i.ZERO and across != Vector2i.ZERO and out.x * across.x + out.y * across.y == 0,
+			"a tile level with the end cell steps out and the others step across, at right angles (out %s, across %s)" % [out, across])
 	var end := Rect2i()
 	for key: Variant in route.ground().keys():
 		var tile: Vector2i = key
 		if route.steps_along(tile) == route.steps_along(box.position) + 1:
 			end = Rect2i(tile, Vector2i.ONE) if not end.has_area() else end.merge(Rect2i(tile, Vector2i.ONE))
-	var leads_on := false
-	for tile in map.rect_tiles(box):
-		leads_on = leads_on or end.has_point(tile + step)
-	t.check(end.has_area() and not box.intersects(end) and leads_on,
-			"the box's step leads from its edge onto the end cell (cell %s, step %s)" % [end, step])
 	var into := route.way_to_park(end.position)
 	var enters := false
 	for tile in map.rect_tiles(end):
 		enters = enters or _park().has_point(tile + into)
-	t.check(into != Vector2i.ZERO and enters and route.way_on(end.position) == Vector2i.ZERO,
+	t.check(end.has_area() and not box.intersects(end) and into != Vector2i.ZERO and enters
+			and route.way_on(end.position) == Vector2i.ZERO,
 			"the end cell's step goes into the park, where way_on() has none (%s)" % [into])
 	var elsewhere := true
 	for unit in _units(map):
@@ -248,6 +270,19 @@ func _test_the_last_box_and_the_end_cell_step_toward_the_park(t: TestRunner, map
 				elsewhere = elsewhere and route.way_to_park(tile) == route.way_on(tile)
 	t.check(elsewhere and route.way_to_park(Vector2i(0, 0)) == Vector2i.ZERO,
 			"everywhere else it is way_on(), and off the route none")
+
+## **A step out of one rect into another is one only where they share an edge**: the touching sides' spans overlap. Rects
+## that meet at a corner only, or leave a gap, have none, so a way in that lies across a street gives no step.
+func _test_a_step_across_needs_a_shared_edge(t: TestRunner) -> void:
+	var from := Rect2i(10, 10, 6, 6)
+	t.check(TutorialRoute._step_across(Rect2i(12, 16, 2, 2), from) == Vector2i.DOWN, "a cell against the south edge is down")
+	t.check(TutorialRoute._step_across(Rect2i(12, 8, 2, 2), from) == Vector2i.UP, "against the north edge, up")
+	t.check(TutorialRoute._step_across(Rect2i(16, 12, 2, 2), from) == Vector2i.RIGHT, "against the east edge, right")
+	t.check(TutorialRoute._step_across(Rect2i(8, 12, 2, 2), from) == Vector2i.LEFT, "against the west edge, left")
+	t.check(TutorialRoute._step_across(Rect2i(16, 16, 2, 2), from) == Vector2i.ZERO, "meeting at a corner only: none")
+	t.check(TutorialRoute._step_across(Rect2i(12, 17, 2, 2), from) == Vector2i.ZERO, "with a gap between: none")
+	t.check(TutorialRoute._step_across(Rect2i(16, 12, 2, 2), Rect2i(10, 10, 6, 1)) == Vector2i.ZERO,
+			"touching a side whose span does not reach it: none")
 
 ## **Her front step is where the route starts** (the notch between the doorstep and her door,
 ## `CityMap.home_tile_rect()`): on the route, at the count of the doorstep street's first tile so it

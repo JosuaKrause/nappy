@@ -336,6 +336,8 @@ func run(t: TestRunner) -> void:
 	_test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is_obsolete_crossing_from_it(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
+	_test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t)
+	_test_a_park_cloud_with_no_arrow_never_loses_one(t)
 	_test_the_game_leading_her_out_of_her_door_does_not_silence_the_start(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_short_of_a_sealed_side_street(t)
@@ -863,7 +865,7 @@ func _test_a_walked_again_route_asks_nothing_at_the_start(t: TestRunner) -> void
 	t.check(watcher.asks(_frame_at(start)), "and asks when the park comes into view")
 
 ## **On day 1 the park's thought names the route's next step, at both its moments, and on day 2 it names none**
-## (inbox #2417 in golden-raven): the slim arrow's way is `TutorialRoute.way_on()` from where she stands, kept
+## (inbox #2417 in golden-raven): the slim arrow's way is `TutorialRoute.way_to_park()` from where she stands, kept
 ## while she walks it and over the tick the next step is another or none.
 func _test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t: TestRunner) -> void:
 	var park_block := Vector2i(1, 1)
@@ -907,6 +909,24 @@ func _test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t: Te
 	again.shown()
 	again.asks(_frame_at(start))
 	t.check(not again.is_over(_frame_at(start)), "and has no arrow to take off")
+
+## **A cloud that went up with no arrow is not cut short** when she steps onto the route: where none was shown none can
+## stop being true, so it stands its whole time as it did before the arrow was given.
+func _test_a_park_cloud_with_no_arrow_never_loses_one(t: TestRunner) -> void:
+	var park_block := Vector2i(1, 1)
+	var park := Lattices.game().block_rect(park_block)
+	var route := _Route.new(0, park, [Vector2i(1, 0)] as Array[Vector2i], park_block)
+	var map := _Ground.new()
+	var view := _View.new()
+	var watcher := WayToParkWatcher.new(map, view)
+	watcher.begin_walk(route)
+	view.show_rect(map.tile_rect_to_world(park))
+	t.check(watcher.asks(_frame_at(Vector2i(6, 4))) and watcher.way().is_none(),
+			"the park comes into view while she is off the route: the tree alone")
+	watcher.shown()
+	watcher.asks(_frame_at(Vector2i(1, 4)))
+	t.check(not watcher.way().is_none() and not watcher.is_over(_frame_at(Vector2i(1, 4))),
+			"stepping onto the route gives the cloud no arrow to lose")
 
 func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 	for x in range(from, to + 1):

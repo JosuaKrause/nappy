@@ -11,12 +11,15 @@ extends HintWatcher
 ## day 1 leaves belongs to the new park when it comes into view.
 ##
 ## **On day 1 the thought carries the slim arrow beside the tree, pointing the route's next step**
-## (`TutorialRoute.way_to_park()` from the tile she stands on: the route's own way on, and in its last box and end cell the step toward the park), at both moments, and **on day 2 the tree stands
-## alone**: the first day helps and the second no longer does, so the player is weaned gradually (inbox #2417 in
+## (`TutorialRoute.way_to_park()` from the tile she stands on: the route's own way on, and in its last box and end
+## cell the step, tile by tile, that the route's line takes toward the park), at both moments, and **on day 2 the tree
+## stands alone**: the first day helps and the second no longer does, so the player is weaned gradually (inbox #2417 in
 ## golden-raven). **An arrow is true or it is not there** (inbox #1830 in jolly-llama): it is over the tick the
 ## route's next step from where she stands is another than the one the cloud went up with (the route turns at a
-## junction, she is off the route or in its last box), and the cloud is then the tree alone. While she walks the
-## arrow's way along a street it stays, an arrow she follows staying to the end.
+## junction, she is off the route, or in the last box her next step turns from the way across to the way out), and
+## the cloud is then the tree alone. While she walks the arrow's way along a street it stays, an arrow she follows
+## staying to the end. **A cloud that went up with no arrow never loses one**: where none was shown none can stop
+## being true, so a thought that came while she was off the route stands its whole time as it did before.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **those two moments, not every
 ## junction the route passes**, since a picture with no arrow at a junction where no park is in
@@ -43,7 +46,7 @@ var _doorstep := Vector2.INF
 var _left_the_doorstep := false
 var _start_standing := false
 ## The route's next step from where she stood at the last tick this watcher was asked (zero on day 2, off the
-## route and in its last box), and the one the standing cloud went up with.
+## route, and where the route has no true step), and the one the standing cloud went up with.
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
 
@@ -76,12 +79,12 @@ func begin_walk(route: TutorialRoute) -> void:
 func way() -> ThoughtWay:
 	return ThoughtWay.walk(_direction)
 
-## Whether the arrow has stopped being true: the route's next step from where she stands is another than the
-## cloud went up with. Reads what `asks()` worked out this tick.
+## Whether the arrow has stopped being true: the cloud went up with one and the route's next step from where she
+## stands is another. Reads what `asks()` worked out this tick.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	return _direction != _shown_direction
+	return _shown_direction != Vector2i.ZERO and _direction != _shown_direction
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:

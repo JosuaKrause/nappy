@@ -53,6 +53,12 @@ extends RefCounted
 ## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
 ## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
 ##
+## `PARKUP`, `PARKOFF`, `PARKWRONG`, `PARKWALK`, `PARKWAY`, `PARKFOLLOW` (feathery-sparrow, step A2): the way to the park's thought and its
+## arrow (when it goes up and with which direction, when it comes off and what her next step is then, whether she then walked it
+## backwards), the steps toward the park held against the map from every tile of the route's last box and end cell, and a walker who
+## follows `TutorialRoute.way_to_park()` straight from each tile the line enters the last box on. `WALK_TAIL=<seconds>` walks her on
+## past the path's end that long, so a cloud standing past her reaching the park's edge is read to its end.
+##
 ## `WALK_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
@@ -644,6 +650,19 @@ class Walk:
 			if _stands_to_read and _react_at >= 0.0:
 				continue
 			carry.call(_player, toward.normalized(), stride, WalkThoughtsBySeed.STEP)
+		_walk_on_past_the_end(tick, carry)
+
+	## `WALK_TAIL=<seconds>`: after the path's end, her walk goes on the way it ended for that many seconds, so a thought that stands
+	## past her reaching the park's edge is read to its end (the path's end cuts every cloud alike).
+	func _walk_on_past_the_end(tick: Callable, carry: Callable) -> void:
+		var tail := float(OS.get_environment("WALK_TAIL")) if OS.get_environment("WALK_TAIL") != "" else 0.0
+		if tail <= 0.0 or _path.size() < 2:
+			return
+		var way := (_path[_path.size() - 1] - _path[_path.size() - 2]).normalized()
+		for _n in int(tail / WalkThoughtsBySeed.STEP):
+			_player.velocity = way * Tuning.WALK_SPEED
+			tick.call()
+			carry.call(_player, way, Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP, WalkThoughtsBySeed.STEP)
 
 	## The walk of `path` from `from` as a `--walk` script (`README.md`'s dev flags): a leg is its seconds at
 	## the bearing it runs, degrees clockwise from north, so a still of a first sight can be taken in the game
@@ -1080,8 +1099,9 @@ class Walk:
 		if _park_on and direction == Vector2i.ZERO:
 			_park_on = false
 			_park_offs += 1
-			print("PARKOFF %s: at %.1f the arrow that went up %s came off after %.1f s" % [_tag(), _clock, _park_arrow,
-					_clock - _park_arrow_from])
+			var next := _route.way_to_park(_map.world_to_tile(_player.global_position))
+			print("PARKOFF %s: at %.1f the arrow that went up %s came off after %.1f s, %s" % [_tag(), _clock, _park_arrow,
+					_clock - _park_arrow_from, "her next step turned to %s" % next if next != Vector2i.ZERO else "no next step"])
 			return
 		_park_ups += 1
 		print("PARKUP %s: at %.1f arrow %s, her tile %s" % [_tag(), _clock,
@@ -1119,7 +1139,46 @@ class Walk:
 			if not walkable or not nearer:
 				bad += 1
 				print("PARKWAYBAD %s: tile %s step %s walkable %s nearer %s" % [_tag(), tile, step, walkable, nearer])
+		_follow_the_line_in(route)
 		print("PARKWAY %s: %d route tiles with a step toward the park at the end, %d without, %d bad" % [_tag(), with_step, without, bad])
+
+	## **A walker who follows the arrow straight from where the route's line enters the last box** (`PARKFOLLOW`): from each tile
+	## the line enters the box on (a line-ground tile with a way on whose next tile is in the box, which has none), the steps
+	## of `way_to_park()` taken one after another; it is `BAD` where it leaves the route's ground, meets no step, or has not
+	## reached the park in thirty steps, `STEPS` the steps it took.
+	func _follow_the_line_in(route: TutorialRoute) -> void:
+		var line := route.line_ground()
+		var entries: Array[Vector2i] = []
+		for key: Variant in line.keys():
+			var tile: Vector2i = key
+			var onto := tile + route.way_on(tile)
+			if route.way_on(tile) != Vector2i.ZERO and route.way_on(onto) == Vector2i.ZERO and route.runs_over(onto) \
+					and route.steps_along(onto) == route.steps_along(tile) + 1 and not entries.has(onto) \
+					and not route.has_in_its_park(onto):
+				if route.way_to_park(onto) != Vector2i.ZERO:
+					entries.append(onto)
+		var bad := 0
+		var longest := 0
+		for entry in entries:
+			var at := entry
+			var steps := 0
+			var left := false
+			while not route.has_in_its_park(at) and steps < 30:
+				var step := route.way_to_park(at)
+				if step == Vector2i.ZERO:
+					break
+				at += step
+				steps += 1
+				if not route.runs_over(at) and not route.has_in_its_park(at):
+					left = true
+					break
+			longest = maxi(longest, steps)
+			if left or not route.has_in_its_park(at):
+				bad += 1
+				print("PARKFOLLOWBAD %s: entered the last box at %s, stopped at %s after %d steps, left the route %s" % [_tag(),
+						entry, at, steps, left])
+		print("PARKFOLLOW %s: %d tiles the line enters the last box on, %d bad, the longest %d steps" % [_tag(), entries.size(), bad,
+				longest])
 
 	## Judges, two seconds after an arrow of the way to the park went up, whether she has walked it backwards.
 	func _judge_the_park_arrow() -> void:

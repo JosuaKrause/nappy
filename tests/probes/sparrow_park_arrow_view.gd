@@ -1,12 +1,13 @@
 extends Node
 ## Evidence for the park's thought on day 1 and day 2 (feathery-sparrow, step A2): the real game booted on the day, her stood
-## on a tile of the route's last junction box, where the park comes into view, and the viewport saved every `STEP_SECONDS` for
-## `FRAMES` frames, so the cloud that goes up (the tree with the arrow on day 1, the tree alone on day 2) is seen in the game's
-## own drawing. A shot rig cannot stand her there; `tools/shot.sh --walk` is her own walk and the route is not the walk's.
-## Windowed, from the project root, with the day and the output folder in the environment:
+## on the route's line where it enters the last junction box, where the park comes into view, and the viewport saved every
+## `STEP_SECONDS` for `FRAMES` frames, so the cloud that goes up (the tree with the arrow on day 1, the tree alone on day 2)
+## is seen in the game's own drawing. A shot rig cannot stand her there: `tools/shot.sh --walk` is a walk of its own and not
+## the route's. She is put on the tile, not walked there. Windowed, from the project root, with the day and the output folder
+## in the environment (the Godot binary is the one `tools/lib_platform.sh`'s `platform_godot` names):
 ##
-##   PARK_VIEW_DAY=1 PARK_VIEW_OUTPUT=/tmp/park-view tools/probe-window... (any windowed Godot run of this scene)
-##     godot --path . --resolution 1280x720 res://tests/probes/sparrow_park_arrow_view.tscn -- --no-save
+##   PARK_VIEW_DAY=1 PARK_VIEW_OUTPUT=/tmp/park-view <godot> --path . --resolution 1280x720 \
+##     res://tests/probes/sparrow_park_arrow_view.tscn -- --no-save
 
 const STEP_SECONDS := 0.4
 const FRAMES := 12
@@ -52,18 +53,17 @@ func _record() -> void:
 		await get_tree().process_frame
 	var walks := TutorialWalks.on(city.map())
 	var route := walks.route_for(DaySpec.TutorialWalk.FIRST if _day == 1 else DaySpec.TutorialWalk.SECOND)
-	var last := -1
-	for key: Variant in route.ground().keys():
-		last = maxi(last, route.steps_along(key as Vector2i))
-	var box: Array[Vector2i] = []
-	for key: Variant in route.ground().keys():
+	var at := Vector2i(-1, -1)
+	var line := route.line_ground()
+	for key: Variant in line.keys():
 		var tile: Vector2i = key
-		if route.steps_along(tile) == last - 1:
-			box.append(tile)
-	box.sort()
-	var at := box[box.size() / 2]
+		var onto := tile + route.way_on(tile)
+		if route.way_on(tile) != Vector2i.ZERO and route.way_on(onto) == Vector2i.ZERO and route.runs_over(onto) \
+				and route.steps_along(onto) == route.steps_along(tile) + 1 and route.way_to_park(onto) != Vector2i.ZERO \
+				and (at.x < 0 or onto < at):
+			at = onto
 	print("[ParkView] day %d, her stood on %s, the step there %s" % [_day, at, route.way_to_park(at)])
-	player.teleport_to(WorldMap.centre_of(at))
+	player.teleport_to(city.map().lattice().grid().middle_of(at))
 	var next := 0.0
 	var started := Time.get_ticks_msec()
 	var saved := 0
