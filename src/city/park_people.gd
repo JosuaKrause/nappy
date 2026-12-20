@@ -118,9 +118,11 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		off_the_sand.append(map.tile_rect_to_world(layout.playground_rect()))
 	var grass := park.grow(-EDGE_INSET)
 	var adults := roundi(ADULTS_PER_BLOCK * lots)
+	var spots: Array[Vector2] = []
+	var coats: Array[Color] = []
+	var poses: Array[Pose] = []
 	var tries := 0
-	var stood := 0
-	while stood < adults and tries < adults * TRIES:
+	while spots.size() < adults and tries < adults * TRIES:
 		tries += 1
 		var pose := Pose.SITTING if rng.randf() < SITTING_SHARE else Pose.STANDING
 		var at := Vector2(rng.randf_range(grass.position.x, grass.end.x),
@@ -136,17 +138,24 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		if not park.encloses(rect) or _crowds(rect, taken) or _crowds(rect, off_the_sand):
 			continue
 		taken.append(rect)
-		found.append(_grown_up(map, block, pose, at, coat, stood))
-		stood += 1
+		spots.append(at)
+		coats.append(coat)
+		poses.append(pose)
+	var dealt := _dealt(spots, ParkPersonLook.GROWN_UPS, _first_dealt(map, block))
+	for number in spots.size():
+		var roll := _roll_of(map, spots[number])
+		var way := ParkPersonLook.SOUTH if poses[number] == Pose.SITTING \
+				else ParkPersonLook.WAYS[absi(roll) % ParkPersonLook.WAYS.size()]
+		found.append(Placed.new(spots[number], coats[number],
+				ParkPersonLook.new(poses[number], dealt[number], way), roll))
 	if not layout.has_playground():
 		return found
 	var sand := map.tile_rect_to_world(layout.playground_rect()).grow(-SAND_INSET)
 	var children := CHILDREN + rng.randi_range(0, 1)
-	var spots: Array[Vector2] = []
-	var coats: Array[Color] = []
+	spots.clear()
+	coats.clear()
 	tries = 0
-	stood = 0
-	while stood < children and tries < children * TRIES:
+	while spots.size() < children and tries < children * TRIES:
 		tries += 1
 		var at := Vector2(rng.randf_range(sand.position.x, sand.end.x),
 				rng.randf_range(sand.position.y, sand.end.y))
@@ -161,30 +170,62 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		taken.append(rect)
 		spots.append(at)
 		coats.append(coat)
-		stood += 1
 	# The way each child faces waits for all of them to be placed, so that nobody's sand is under another.
+	dealt = _dealt(spots, ParkPersonLook.CHILDREN, _first_dealt(map, block))
 	var whole_sand := map.tile_rect_to_world(layout.playground_rect())
 	for number in spots.size():
 		var roll := _roll_of(map, spots[number])
 		var way := _way_to_play(spots[number], roll, whole_sand, taken)
 		var play_ground: Rect2 = ParkPersonLook.PLAY_GROUND[way]
 		taken.append(Rect2(spots[number] + play_ground.position, play_ground.size))
-		var dealt := _first_dealt(map, block) + number
-		found.append(Placed.new(spots[number], coats[number], ParkPersonLook.new(Pose.CHILD,
-				ParkPersonLook.CHILDREN[dealt % ParkPersonLook.CHILDREN.size()], way,
+		found.append(Placed.new(spots[number], coats[number], ParkPersonLook.new(Pose.CHILD, dealt[number], way,
 				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll))
 	return found
 
-## The grown-up placed as the `number`th of the park on `block`, from 0. The four of them are dealt in turn,
-## so nobody is there twice before everybody is there once.
-static func _grown_up(map: CityMap, block: Vector2i, pose: Pose, at: Vector2, coat: Color,
-		number: int) -> Placed:
-	var roll := _roll_of(map, at)
-	var who := ParkPersonLook.GROWN_UPS[(_first_dealt(map, block) + number)
-			% ParkPersonLook.GROWN_UPS.size()]
-	var way := ParkPersonLook.SOUTH if pose == Pose.SITTING \
-			else ParkPersonLook.WAYS[absi(roll) % ParkPersonLook.WAYS.size()]
-	return Placed.new(at, coat, ParkPersonLook.new(pose, who, way), roll)
+## Which of `models` each of the people at `spots` is, in the order of `spots`, so that nobody is the double
+## of the one nearest them: of two who look alike somebody else always stands nearer to each.
+##
+## Whoever is nearest somebody is dealt before them, and each is dealt the model whose nearest bearer is
+## farthest away, one nobody bears yet before any other. So the nearest one's is the last they would get, and
+## nobody is there twice before everybody is there once. `first` is the model the dealing begins with. Worked
+## out from the places alone.
+static func _dealt(spots: Array[Vector2], models: Array[StringName], first: int) -> Array[StringName]:
+	var dealt: Array[StringName] = []
+	dealt.resize(spots.size())
+	dealt.fill(&"")
+	var number := 0
+	for start in spots.size():
+		# From somebody to whoever is nearest them, and on, until one who is dealt or two who are each other's.
+		var chain: Array[int] = []
+		var next := start
+		while next >= 0 and dealt[next] == &"" and not chain.has(next):
+			chain.append(next)
+			next = _nearest_to(spots, next)
+		chain.reverse()
+		for somebody in chain:
+			var best := -1.0
+			var who := &""
+			for turn in models.size():
+				var model := models[(first + number + turn) % models.size()]
+				var away := INF
+				for other in spots.size():
+					if dealt[other] == model:
+						away = minf(away, spots[somebody].distance_squared_to(spots[other]))
+				if away > best:
+					best = away
+					who = model
+			dealt[somebody] = who
+			number += 1
+	return dealt
+
+## The one of `spots` nearest the one numbered `somebody`, or -1 where there is no other.
+static func _nearest_to(spots: Array[Vector2], somebody: int) -> int:
+	var nearest := -1
+	for other in spots.size():
+		if other != somebody and (nearest < 0 or spots[somebody].distance_squared_to(spots[other])
+				< spots[somebody].distance_squared_to(spots[nearest])):
+			nearest = other
+	return nearest
 
 ## Where the dealing of the modelled people begins on `block`, so two parks do not begin with the same one.
 static func _first_dealt(map: CityMap, block: Vector2i) -> int:

@@ -123,41 +123,61 @@ func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -
 			% stood_there)
 	t.check(inside.is_empty(), "with a picture there, nobody does (%s)" % [inside])
 
-## **Nobody in a park stands beside their own double**: of the modelled people each is there once before any
-## is there twice, the grown-ups and the children each by themselves, and no two people of a city run by the
-## same clock.
+## **Nobody's nearest neighbor is their own double**: of the grown-ups of a park, and of its children, the one
+## standing nearest to somebody is always somebody else, and each of the modelled people is there before any is
+## there twice. With more people than models two who look alike are still in one park, and what holds of them
+## is that each has somebody else nearer. No two people of a city run by the same clock.
 func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
-	var uneven: Array[String] = []
+	var beside_a_double: Array[String] = []
+	var left_out: Array[String] = []
+	var neighbors := 0
 	var shared := 0
 	var ways := {}
 	for seed_value in SEEDS:
 		var map := MapCache.of(seed_value)
 		var rolls := {}
 		for block in _parks(map):
-			var grown_ups := {}
-			var children := {}
-			for who in ParkPersonLook.GROWN_UPS:
-				grown_ups[who] = 0
-			for who in ParkPersonLook.CHILDREN:
-				children[who] = 0
+			var children: Array[ParkPeople.Placed] = []
+			var grown_ups: Array[ParkPeople.Placed] = []
 			for placed in _people(map, block):
-				var dealt := children if placed.pose() == ParkPeople.Pose.CHILD else grown_ups
-				dealt[placed.look().who()] += 1
+				if placed.pose() == ParkPeople.Pose.CHILD:
+					children.append(placed)
+				else:
+					grown_ups.append(placed)
 				if rolls.has(placed.roll()):
 					shared += 1
 				rolls[placed.roll()] = true
 				if placed.pose() != ParkPeople.Pose.SITTING:
 					ways[placed.look().way()] = true
-				elif placed.look().way() != ParkPersonLook.SOUTH:
-					uneven.append("%d %s sits facing %s" % [seed_value, block, placed.look().way()])
-			for dealt: Dictionary in [grown_ups, children]:
-				var counts := dealt.values()
-				if counts.max() - counts.min() > 1:
-					uneven.append("%d %s: %s" % [seed_value, block, dealt])
-	t.check(uneven.is_empty(), "each is in a park once before any is there twice (not %s)" % [uneven])
+				else:
+					t.check(placed.look().way() == ParkPersonLook.SOUTH, "who sits faces south, as the bench does")
+			for kind: Array[ParkPeople.Placed] in [grown_ups, children]:
+				var there := {}
+				for placed in kind:
+					there[placed.look().who()] = true
+					var nearest := _nearest_to(placed, kind)
+					if nearest:
+						neighbors += 1
+						if nearest.look().who() == placed.look().who():
+							beside_a_double.append("%d at %s" % [seed_value, placed.at()])
+				var models := ParkPersonLook.CHILDREN if kind == children else ParkPersonLook.GROWN_UPS
+				if there.size() < mini(kind.size(), models.size()):
+					left_out.append("%d %s: %s" % [seed_value, block, there.keys()])
+	t.check(neighbors > 0 and beside_a_double.is_empty(),
+			"of %d people nobody's nearest is their own double (not %s)" % [neighbors, beside_a_double])
+	t.check(left_out.is_empty(), "each is in a park once before any is there twice (not %s)" % [left_out])
 	t.check(shared == 0, "no two people have the same clock (%d do)" % shared)
 	t.check(ways.size() == ParkPersonLook.WAYS.size(), "who stands or plays faces every way (%s)"
 			% [ways.keys()])
+
+## Whoever of `others` stands nearest `somebody`, or null where they are alone.
+func _nearest_to(somebody: ParkPeople.Placed, others: Array[ParkPeople.Placed]) -> ParkPeople.Placed:
+	var nearest: ParkPeople.Placed = null
+	for other in others:
+		if other != somebody and (nearest == null
+				or other.at().distance_to(somebody.at()) < nearest.at().distance_to(somebody.at())):
+			nearest = other
+	return nearest
 
 ## **A child digs in the sand and nowhere else**: the ground its play takes is on the playground, wherever
 ## on it the child kneels and whichever way it faces.

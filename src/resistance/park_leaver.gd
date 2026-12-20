@@ -18,6 +18,8 @@ var _atlas: AtlasLibrary = null
 ## Who got up.
 var _look: ParkPersonLook = null
 var _coat := Color.WHITE
+## What lays a child's pictures on the canvas.
+var _drawer := SceneryDrawer.new()
 var _heading := Vector2.DOWN
 var _sector := EightDirection.nearest(Vector2.DOWN)
 var _travelled := 0.0
@@ -89,6 +91,6 @@ func _draw() -> void:
 	if _shadow == null:
 		draw_colored_polygon(_shape().shadow_outline(Vector2.ZERO), Palette.SHADOW)
 	if _is_a_child():
-		_look.draw_on_foot(self, _atlas.region, _sector, _frame(), _coat)
+		_look.draw_on_foot(self, _drawer, _atlas.region, _sector, _frame(), _coat)
 		return
 	_figure.draw_on(self, _atlas.region, _sector, _frame(), _coat)

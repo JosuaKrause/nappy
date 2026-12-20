@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_no_two_of_a_kind_move_in_step(t)
 	_test_the_same_roll_is_the_same_clock_however_often_it_is_asked(t)
 	_test_a_blink_is_short_and_never_soon_after_another(t)
+	_test_who_sits_and_who_stands_breathes(t)
 	_test_one_way_of_sitting_becomes_another_through_the_pictures_between(t)
 
 func _clock(kind: ParkPeople.Pose, number: int) -> ParkPersonClock:
@@ -123,6 +124,30 @@ func _test_a_blink_is_short_and_never_soon_after_another(t: TestRunner) -> void:
 	t.check(blinks > PEOPLE and longest < 0.25, "eyes are shut %.2fs at the longest (%d blinks)"
 			% [longest, blinks])
 	t.check(soonest > 1.0, "and not again for a second or more (%.2fs)" % soonest)
+
+## **Who sits and who stands breathes**: the chest goes up and comes down again and again, a breath every few
+## seconds. A child's does not, whose work is motion enough and who has no picture of it.
+func _test_who_sits_and_who_stands_breathes(t: TestRunner) -> void:
+	for kind: ParkPeople.Pose in ParkPeople.Pose.values():
+		var fewest := INF
+		var most := 0.0
+		for number in PEOPLE:
+			var clock := _clock(kind, number)
+			var breaths := 0
+			var was_up := clock.breathes_in()
+			for frame in int(WATCHED / STEP):
+				clock.run_to(frame * STEP)
+				if clock.breathes_in() and not was_up:
+					breaths += 1
+				was_up = clock.breathes_in()
+			fewest = minf(fewest, breaths)
+			most = maxf(most, breaths)
+		var named: String = ParkPeople.Pose.find_key(kind)
+		if kind == ParkPeople.Pose.CHILD:
+			t.check(most == 0.0, "a child at play has no breath drawn")
+		else:
+			t.check(fewest >= 10.0 and most <= 30.0,
+					"%s breathes every few seconds (%.0f to %.0f breaths in %.0fs)" % [named, fewest, most, WATCHED])
 
 ## **Nobody jumps from one way of sitting to another**: between two of the three ways there are always the
 ## pictures on the way, in order, and all three ways are sat in.

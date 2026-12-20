@@ -6,6 +6,7 @@ extends RefCounted
 
 const Places := preload("res://tests/park_people_places.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
+const RecordingDrawer := preload("res://tests/recording_scenery_drawer.gd")
 
 ## A clock that stands where the case puts it.
 class StoppedClock extends ParkPersonClock:
@@ -33,6 +34,7 @@ class StoppedClock extends ParkPersonClock:
 
 func run(t: TestRunner) -> void:
 	_test_the_places_are_the_ones_the_render_wrote(t)
+	_test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t)
 	_test_a_childs_play_lies_on_the_ground_kept_for_it(t)
 	await _test_every_picture_of_them_is_there_and_shown(t)
 
@@ -100,6 +102,42 @@ func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner) -> void:
 	t.check(not written.is_empty() and unlike.is_empty(),
 			"every head is where its shoulders are (not in %s)" % [unlike])
 
+## **A head is laid on its shoulders, and a breath lifts it by a pixel**, the hands and legs staying where they
+## are: read off what a recording drawer is told to lay, for everybody in every pose.
+func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(ParkFigure.CROWD_ATLAS)
+	var canvas := Node2D.new()
+	var group := {ParkPeople.Pose.SITTING: "sitter", ParkPeople.Pose.STANDING: "stander",
+			ParkPeople.Pose.CHILD: "child"}
+	var heads := Places.heads()
+	var middle := Places.ground_point("pictures", "head")
+	var off: Array[String] = []
+	var laid := 0
+	for look in _everybody():
+		for pose in _poses(look):
+			for up: bool in [false, true]:
+				if up and (look.kind() == ParkPeople.Pose.CHILD or ParkPersonClock.is_on_the_way(pose)):
+					continue
+				var drawer := RecordingDrawer.new()
+				look.draw_on(canvas, drawer, atlas.region,
+						StoppedClock.new(pose, ParkPersonClock.AHEAD, up), Color.WHITE)
+				var told := drawer.draws.slice(-3)
+				var coat: Rect2 = told[0].rect
+				var trim: Rect2 = told[1].rect
+				var head: Rect2 = told[2].rect
+				var named := "%s_%s_%s" % [group[look.kind()], look.way(), pose]
+				if look.kind() == ParkPeople.Pose.STANDING:
+					named += "_cup" if look.who() in ParkPersonLook.WITH_A_CUP else "_loose"
+				var ground := coat.position + Places.ground_point("pictures", group[look.kind()])
+				var wanted := ground + heads[named] + (Vector2.UP if up else Vector2.ZERO)
+				laid += 1
+				if trim.position != coat.position or head.position + middle != wanted:
+					off.append("%s%s" % [named, " breathing in" if up else ""])
+	t.check(laid > 0 and off.is_empty(), "every head is laid on its shoulders, %d of them (not %s)" % [laid, off])
+	canvas.free()
+	atlas.release(ParkFigure.CROWD_ATLAS)
+
 ## **What a child digs lies on the ground kept for it** (`PLAY_GROUND`), which the placing keeps on the sand
 ## and clear of everybody: every drawn pixel of the pail, the hole and the heaps is inside it.
 func _test_a_childs_play_lies_on_the_ground_kept_for_it(t: TestRunner) -> void:
@@ -122,21 +160,22 @@ func _test_every_picture_of_them_is_there_and_shown(t: TestRunner) -> void:
 	var atlas := RecordingAtlas.new()
 	atlas.acquire(ParkFigure.CROWD_ATLAS)
 	var canvas := Node2D.new()
+	var drawer := SceneryDrawer.new()
 	var shadow := GroundShadow.under(canvas, atlas)
 	var draw_all := func() -> void:
 		for look in _everybody():
-			look.draw_what_stays(canvas, atlas.region)
+			look.draw_what_stays(canvas, drawer, atlas.region)
 			for pose in _poses(look):
 				for up: bool in [false, true]:
 					if up and (look.kind() == ParkPeople.Pose.CHILD or ParkPersonClock.is_on_the_way(pose)):
 						continue
 					for seen: StringName in [ParkPersonClock.AHEAD, ParkPersonClock.EYES_SHUT,
 							ParkPersonClock.TURNED[0], ParkPersonClock.TURNED[1]]:
-						look.draw_on(canvas, atlas.region, StoppedClock.new(pose, seen, up), Color.WHITE)
+						look.draw_on(canvas, drawer, atlas.region, StoppedClock.new(pose, seen, up), Color.WHITE)
 			if look.kind() == ParkPeople.Pose.CHILD:
 				for sector in ParkPersonLook.WAY_BY_SECTOR.size():
 					for frame in ParkPersonLook.WALK.size():
-						look.draw_on_foot(canvas, atlas.region, sector, frame, Color.WHITE)
+						look.draw_on_foot(canvas, drawer, atlas.region, sector, frame, Color.WHITE)
 	canvas.draw.connect(draw_all)
 	t.add_child(canvas)
 	await t.get_tree().process_frame

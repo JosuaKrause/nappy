@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	for kind: ParkPeople.Pose in ParkPeople.Pose.values():
 		await _test_it_moves_only_where_it_is_seen(t, kind)
 		await _test_what_stays_when_they_have_gone(t, kind)
+	await _test_its_shadow_moves_with_it(t)
 	await _test_nothing_is_drawn_once_its_pictures_are_freed(t)
 
 func _figure(t: TestRunner, kind: ParkPeople.Pose, atlas: AtlasLibrary, view: DrawnView) -> ParkFigure:
@@ -74,6 +75,15 @@ func _test_it_moves_only_where_it_is_seen(t: TestRunner, kind: ParkPeople.Pose) 
 	atlas.pictures_asked()
 	var unseen := await _drawn_frames(t, atlas)
 	t.check(unseen == 0, "off the screen not once (%d)" % unseen)
+	view.look_at(ON_IT)
+	var back := 0
+	for _frame in 2:
+		await t.get_tree().process_frame
+		if not atlas.pictures_asked().is_empty():
+			back += 1
+	t.check(back == 1, "back on it, it is drawn once for all it missed, and at once (%d times in 2 frames)" % back)
+	var again := await _drawn_frames(t, atlas)
+	t.check(again >= 5, "and it goes on moving (%d times in %.0fs)" % [again, PLAYED])
 	figure.free()
 
 ## **Only the person goes**: the bench, or the pail and the sand, is drawn on with its shadow, nobody's coat
@@ -97,6 +107,27 @@ func _test_what_stays_when_they_have_gone(t: TestRunner, kind: ParkPeople.Pose) 
 	left.sort()
 	_same(t, left, stays[kind], "once %s has gone, what is drawn is what stays and its shadow" % named)
 	t.check(await _drawn_frames(t, atlas) == 0, "and it is not drawn again")
+	figure.free()
+
+## **The shadow is the one of the pose**: as somebody standing moves their weight from one leg to the other, the
+## shadow of either is cast.
+func _test_its_shadow_moves_with_it(t: TestRunner) -> void:
+	var atlas := RecordingAtlas.new()
+	var figure := _figure(t, ParkPeople.Pose.STANDING, atlas, MovedView.new())
+	var cast := {}
+	var clock := Engine.time_scale
+	Engine.time_scale = FASTER
+	var played := 0.0
+	while played < PLAYED:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+		for asked in atlas.pictures_asked():
+			if String(asked).contains("long-shadows"):
+				cast[String(asked).get_file()] = true
+	Engine.time_scale = clock
+	for leg in ParkPersonClock.ON_A_LEG:
+		t.check(cast.has("park_stander_south_%s_loose" % leg), "the shadow with the %s is cast (%s)"
+				% [leg, cast.keys()])
 	figure.free()
 
 ## **A figure whose pictures the residency has freed asks for none**, and has them again when it is prepared.

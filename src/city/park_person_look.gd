@@ -32,7 +32,6 @@ const WAY_BY_SECTOR: Array[StringName] = [EAST, EAST, SOUTH, WEST, WEST, WEST, N
 
 const _PICTURES := "illustrated/park-people/%s"
 const _SHADOWS := "illustrated/long-shadows/park_%s"
-const BENCH := &"illustrated/park-people/park_bench"
 
 # Where the person's ground point is on each canvas, in px from its top left corner, as the render writes it
 # beside the pictures (`art/illustrated/park-people/places.json`), and for a head the middle of it.
@@ -166,29 +165,29 @@ func clock(roll: int) -> ParkPersonClock:
 
 ## Draws the person onto `canvas` as `clock` has them, the place they are in at its origin and the coat in
 ## `coat`; who sits is drawn on their bench. `picture_of` answers a region name with its picture
-## (`AtlasLibrary.region()`).
-func draw_on(canvas: CanvasItem, picture_of: Callable, clock_now: ParkPersonClock, coat: Color) -> void:
+## (`AtlasLibrary.region()`), and `drawer` lays it.
+func draw_on(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, clock_now: ParkPersonClock,
+		coat: Color) -> void:
 	if _kind == ParkPeople.Pose.SITTING:
-		draw_what_stays(canvas, picture_of)
+		draw_what_stays(canvas, drawer, picture_of)
 	var pose := clock_now.pose()
 	var held := _held(pose)
 	var up := clock_now.breathes_in()
 	var head: Vector2 = HEAD_AT["%s_%s" % [_way, pose]]
 	var ground: Vector2 = GROUND[_kind]
-	_put(canvas, picture_of, "%s%s_coat" % [held, "_in" if up else ""], _origin() - ground, coat)
-	_put(canvas, picture_of, "%s_trim_%s" % [held, _who], _origin() - ground)
-	_put(canvas, picture_of, "head_%s_%s_%s" % [_way, _who, clock_now.look()],
+	_put(canvas, drawer, picture_of, "%s%s_coat" % [held, "_in" if up else ""], _origin() - ground, coat)
+	_put(canvas, drawer, picture_of, "%s_trim_%s" % [held, _who], _origin() - ground)
+	_put(canvas, drawer, picture_of, "head_%s_%s_%s" % [_way, _who, clock_now.look()],
 			_origin() + head + (BREATH if up else Vector2.ZERO) - MIDDLE_OF_A_HEAD)
 
 ## Draws what is left where they were once they have got up: the bench, or the pail and the dug sand.
-func draw_what_stays(canvas: CanvasItem, picture_of: Callable) -> void:
+func draw_what_stays(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable) -> void:
 	match _kind:
 		ParkPeople.Pose.SITTING:
-			var bench: AtlasTexture = picture_of.call(BENCH)
-			canvas.draw_texture(bench, _origin() - GROUND_UNDER_THE_BENCH)
+			_put(canvas, drawer, picture_of, "park_bench", _origin() - GROUND_UNDER_THE_BENCH)
 		ParkPeople.Pose.CHILD:
 			var ground: Vector2 = GROUND[_kind]
-			_put(canvas, picture_of, "child_%s_%s_left" % [_way, _play], -ground)
+			_put(canvas, drawer, picture_of, "child_%s_%s_left" % [_way, _play], -ground)
 
 ## Casts onto `shadow` the long shadow of the person in `pose`, with their bench's or their pail's in the same
 ## picture. On the way between two ways of sitting it is the shadow of the nearest pose there is one of.
@@ -242,14 +241,14 @@ static func walking_frame(ground: float) -> int:
 const STANDING_FRAME := 1
 
 ## Draws this child on foot, facing `sector` at `frame` of its walk, as `draw_on()` draws it at play.
-func draw_on_foot(canvas: CanvasItem, picture_of: Callable, sector: int, frame: int,
-		coat: Color) -> void:
+func draw_on_foot(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, sector: int,
+		frame: int, coat: Color) -> void:
 	var facing := WAY_BY_SECTOR[sector]
 	var pose := WALK[frame]
 	var head: Vector2 = HEAD_ON_FOOT_AT["%s_%s" % [facing, pose]]
-	_put(canvas, picture_of, "child_%s_%s_coat" % [facing, pose], -GROUND_ON_FOOT, coat)
-	_put(canvas, picture_of, "child_%s_%s_trim_%s" % [facing, pose, _who], -GROUND_ON_FOOT)
-	_put(canvas, picture_of, "head_%s_%s_%s" % [facing, _who, ParkPersonClock.AHEAD],
+	_put(canvas, drawer, picture_of, "child_%s_%s_coat" % [facing, pose], -GROUND_ON_FOOT, coat)
+	_put(canvas, drawer, picture_of, "child_%s_%s_trim_%s" % [facing, pose, _who], -GROUND_ON_FOOT)
+	_put(canvas, drawer, picture_of, "head_%s_%s_%s" % [facing, _who, ParkPersonClock.AHEAD],
 			head - MIDDLE_OF_A_HEAD)
 
 ## Casts onto `shadow` the long shadow of the child `draw_on_foot()` draws at the same `sector` and `frame`.
@@ -257,7 +256,7 @@ func cast_on_foot(shadow: GroundShadow, sector: int, frame: int) -> void:
 	shadow.cast_picture(StringName(_SHADOWS % "child_%s_%s" % [WAY_BY_SECTOR[sector], WALK[frame]]),
 			-SHADOW_GROUND_ON_FOOT)
 
-static func _put(canvas: CanvasItem, picture_of: Callable, named: String, at: Vector2,
+static func _put(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, named: String, at: Vector2,
 		tint := Color.WHITE) -> void:
 	var picture: AtlasTexture = picture_of.call(StringName(_PICTURES % named))
-	canvas.draw_texture(picture, at, tint)
+	drawer.draw(canvas, picture, Rect2(at, picture.get_size()), Rect2(), tint)

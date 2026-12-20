@@ -47,6 +47,8 @@ var _clock: ParkPersonClock
 var _now := 0.0
 ## The screen's drawn view, handed in, which decides whether a change is drawn now.
 var _view: DrawnView
+## What lays the pictures on the figure's canvas, the city's own, handed in (`SceneryDrawer`).
+var _drawer: SceneryDrawer
 ## Whether the person has got up and gone (`step_away()`).
 var _gone := false
 ## The shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
@@ -54,13 +56,16 @@ var _gone := false
 var _shadow: GroundShadow = null
 
 ## Dresses the figure before it is added: drawn from `library` as `placed` says, standing where it
-## says, and moving only where `view` shows it. A view with no screen shows everything.
-func dress(library: AtlasLibrary, placed: ParkPeople.Placed, view := DrawnView.new()) -> void:
+## says, and moving only where `view` shows it, its pictures laid through `drawer`. A view with no screen
+## shows everything.
+func dress(library: AtlasLibrary, placed: ParkPeople.Placed, view := DrawnView.new(),
+		drawer := SceneryDrawer.new()) -> void:
 	_atlas = library
 	_look = placed.look()
 	_coat = placed.coat()
 	_clock = _look.clock(placed.roll())
 	_view = view
+	_drawer = drawer
 	position = placed.at()
 
 ## Who they are and the way they face.
@@ -132,9 +137,9 @@ func _draw() -> void:
 	if _shadow == null:
 		_fill_the_shadows()
 	if _gone:
-		_look.draw_what_stays(self, _atlas.region)
+		_look.draw_what_stays(self, _drawer, _atlas.region)
 	else:
-		_look.draw_on(self, _atlas.region, _clock, _coat)
+		_look.draw_on(self, _drawer, _atlas.region, _clock, _coat)
 
 ## The shadows as polygons, under `--polygon-shadows`.
 func _fill_the_shadows() -> void:

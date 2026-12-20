@@ -24,6 +24,8 @@ func _test_each_casts_the_long_shadow_of_who_they_are(t: TestRunner) -> void:
 		var walker := _walker(t, atlas, kind, who)
 		await t.get_tree().process_frame
 		var asked := atlas.pictures_asked()
+		t.check(asked.any(func(name: StringName) -> bool: return String(name).contains("long-shadows")),
+				"who has just got up has a shadow already")
 		walker.walk(Vector2.LEFT, 2.0)
 		await t.get_tree().process_frame
 		asked.append_array(atlas.pictures_asked())
@@ -60,4 +62,8 @@ func _test_a_child_gets_up_and_steps(t: TestRunner) -> void:
 			t.check(drawn.all(func(name: String) -> bool:
 					return name.contains("_steps_") or name.contains("_stands_")),
 					"and is never drawn at play")
+			walker.walk(headings[way], 0.0)
+			await t.get_tree().process_frame
+			t.check(atlas.pictures_asked().any(func(name: StringName) -> bool:
+					return String(name).ends_with("child_%s_stands_coat" % way)), "stopped, both feet are down")
 			walker.free()

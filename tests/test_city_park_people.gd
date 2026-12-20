@@ -12,6 +12,26 @@ const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
 
+## How much of the game a case that waits for motions plays, in seconds, and how much faster than the clock on
+## the wall: longer than any of the park's people stays without one.
+const PLAYED := 8.0
+const FASTER := 20.0
+
+## A screen with no viewport behind it, whose box a case moves.
+class MovedView extends DrawnView:
+	var _shown := Rect2()
+
+	func look_at(shown: Rect2) -> void:
+		_shown = shown
+
+	## Overrides DrawnView.has_screen.
+	func has_screen() -> bool:
+		return true
+
+	## Overrides DrawnView.box.
+	func box() -> Rect2:
+		return _shown
+
 var _city: City
 var _run: RunState
 ## No calm ground spoiled.
@@ -32,6 +52,7 @@ func run(t: TestRunner) -> void:
 	_test_a_day_not_peopled_has_nobody_in_its_parks(t)
 	_test_someone_who_stepped_away_is_no_longer_in_the_park(t)
 	_test_the_park_people_are_neither_crowd_nor_noise(t)
+	await _test_the_park_people_move_only_where_the_handed_view_shows_them(t)
 	_city.free()
 
 ## Day `day` dressed (`City.start_day()`), and its parks peopled clear of `spoiled` unless
@@ -233,3 +254,40 @@ func _test_the_park_people_are_neither_crowd_nor_noise(t: TestRunner) -> void:
 ## How many sources the city answers the baby with at `spot`.
 func _sources_at(spot: Vector2) -> int:
 	return _city.excitement_sources_at(spot).size()
+
+## **The people the city stands ask the view it was handed** (`City.use_the_drawn_view()`): with a park's scenery
+## prepared and a view that shows somewhere else, none of them is drawn as time passes, and with the view on
+## the park they are.
+func _test_the_park_people_move_only_where_the_handed_view_shows_them(t: TestRunner) -> void:
+	var view := MovedView.new()
+	_city.use_the_drawn_view(view)
+	var parks := _dress(1)
+	var ground := _city.map().tile_rect_to_world(_city.map().layout_of(parks[0]).open_ground())
+	# The scenery is kept prepared round the camera, here as in play.
+	var camera := Camera2D.new()
+	camera.position = ground.get_center()
+	t.add_child(camera)
+	camera.make_current()
+	_city.prepare_scenery_in(ground)
+	var drawn := [0]
+	for figure in _in(parks[0]):
+		figure.draw.connect(func() -> void: drawn[0] += 1)
+	for _frame in 2:
+		await t.get_tree().process_frame
+	drawn[0] = 0
+	await _play(t)
+	t.check(drawn[0] == 0, "off the view the park's people are not drawn (%d times)" % drawn[0])
+	view.look_at(ground)
+	await _play(t)
+	t.check(drawn[0] > 0, "and in it they are (%d times)" % drawn[0])
+	_city.use_the_drawn_view(DrawnView.new())
+	camera.free()
+
+func _play(t: TestRunner) -> void:
+	var clock := Engine.time_scale
+	Engine.time_scale = FASTER
+	var played := 0.0
+	while played < PLAYED:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+	Engine.time_scale = clock
