@@ -10,6 +10,14 @@ extends HintWatcher
 ## day 2's) **the start shows nothing**: she is heading for a park she remembers, and the one show a clean
 ## day 1 leaves belongs to the new park when it comes into view.
 ##
+## **On day 1 the thought carries the slim arrow beside the tree, pointing the route's next step**
+## (`TutorialRoute.way_on()` from the tile she stands on), at both moments, and **on day 2 the tree stands
+## alone**: the first day helps and the second no longer does, so the player is weaned gradually (inbox #2417 in
+## golden-raven). **An arrow is true or it is not there** (inbox #1830 in jolly-llama): it is over the tick the
+## route's next step from where she stands is another than the one the cloud went up with (the route turns at a
+## junction, she is off the route or in its last box), and the cloud is then the tree alone. While she walks the
+## arrow's way along a street it stays, an arrow she follows staying to the end.
+##
 ## *Proposed, not asked for*, open to the player's overturn: **those two moments, not every
 ## junction the route passes**, since a picture with no arrow at a junction where no park is in
 ## sight says nothing about which way and spends the lesson's shows before she is past the second
@@ -34,6 +42,10 @@ var _walked_for := 0.0
 var _doorstep := Vector2.INF
 var _left_the_doorstep := false
 var _start_standing := false
+## The route's next step from where she stood at the last tick this watcher was asked (zero on day 2, off the
+## route and in its last box), and the one the standing cloud went up with.
+var _direction := Vector2i.ZERO
+var _shown_direction := Vector2i.ZERO
 
 func _init(map: CityMap, view: VisibleView) -> void:
 	_map = map
@@ -53,14 +65,33 @@ func begin_walk(route: TutorialRoute) -> void:
 	_doorstep = Vector2.INF
 	_left_the_doorstep = false
 	_start_standing = false
+	_direction = Vector2i.ZERO
+	_shown_direction = Vector2i.ZERO
 	if route != null:
 		_park = _map.tile_rect_to_world(_map.lattice().block_rect(route.park_block()))
 
+## The route's next step as a way she walks on, on day 1 only; none on day 2, where the tree stands alone.
+##
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.walk(_direction)
+
+## Whether the arrow has stopped being true: the route's next step from where she stands is another than the
+## cloud went up with. Reads what `asks()` worked out this tick.
+##
+## Overrides HintWatcher.is_over.
+func is_over(_frame: HintFrame) -> bool:
+	return _direction != _shown_direction
+
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
+	_direction = Vector2i.ZERO
 	if _route == null or _in_the_park:
 		return false
-	if _route.has_in_its_park(_map.world_to_tile(frame.position())):
+	var tile := _map.world_to_tile(frame.position())
+	if not _route.is_walked_again():
+		_direction = _route.way_on(tile)
+	if _route.has_in_its_park(tile):
 		_in_the_park = true
 		return false
 	_watch_the_doorstep(frame)
@@ -75,6 +106,7 @@ func is_obsolete(frame: HintFrame) -> bool:
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
+	_shown_direction = _direction
 	_start_standing = _the_start_is_due()
 	_start_due = false
 	if _view.sees_any(_park):

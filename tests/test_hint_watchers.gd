@@ -855,6 +855,47 @@ func _test_a_walked_again_route_asks_nothing_at_the_start(t: TestRunner) -> void
 	view.show_rect(map.tile_rect_to_world(Lattices.game().block_rect(park_block)))
 	t.check(watcher.asks(_frame_at(start)), "and asks when the park comes into view")
 
+## **On day 1 the park's thought names the route's next step, at both its moments, and on day 2 it names none**
+## (inbox #2417 in golden-raven): the slim arrow's way is `TutorialRoute.way_on()` from where she stands, kept
+## while she walks it and over the tick the next step is another or none.
+func _test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t: TestRunner) -> void:
+	var park_block := Vector2i(1, 1)
+	var park := Lattices.game().block_rect(park_block)
+	var route := _Route.new(0, park, [Vector2i(1, 0)] as Array[Vector2i], park_block)
+	var map := _Ground.new()
+	var view := _View.new()
+	var watcher := WayToParkWatcher.new(map, view)
+	watcher.begin_walk(route)
+	var start := Vector2i(1, 2)
+	var eight := WayToParkWatcher.ON_THE_DOORSTEP_SECONDS
+	t.check(watcher.asks(_frame_at(start, eight)), "the start's thought asks on the doorstep")
+	t.check(watcher.way().manner() == ThoughtWay.Manner.WALK and watcher.way().direction() == Vector2i.DOWN,
+			"on day 1 its way is the slim arrow along the route's next step")
+	watcher.shown()
+	t.check(not watcher.is_over(_frame_at(start)), "the arrow stands while the next step is the one it went up with")
+	watcher.asks(_frame_at(Vector2i(1, 3)))
+	t.check(not watcher.is_over(_frame_at(Vector2i(1, 3))), "and while she walks the arrow's way along the street")
+	route.onward = Vector2i.RIGHT
+	watcher.asks(_frame_at(Vector2i(1, 4)))
+	t.check(watcher.is_over(_frame_at(Vector2i(1, 4))), "it is over where the route's next step is another")
+	route.onward = Vector2i.DOWN
+	watcher.asks(_frame_at(Vector2i(6, 4)))
+	t.check(watcher.is_over(_frame_at(Vector2i(6, 4))) and watcher.way().is_none(),
+			"and where she is off the route, with no next step to name")
+	var sighted := WayToParkWatcher.new(map, view)
+	sighted.begin_walk(route)
+	view.show_rect(map.tile_rect_to_world(park))
+	t.check(sighted.asks(_frame_at(start)) and sighted.way().direction() == Vector2i.DOWN,
+			"the park coming into her view carries the arrow too")
+	var day_two := _Route.new(0, park, [Vector2i(1, 0)] as Array[Vector2i], park_block, Rect2i(),
+			Lattices.game().block_rect(Vector2i(0, 0)))
+	var again := WayToParkWatcher.new(map, view)
+	again.begin_walk(day_two)
+	t.check(again.asks(_frame_at(start)) and again.way().is_none(), "on day 2 the tree stands alone")
+	again.shown()
+	again.asks(_frame_at(start))
+	t.check(not again.is_over(_frame_at(start)), "and has no arrow to take off")
+
 func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 	for x in range(from, to + 1):
 		map.lay(Vector2i(x, y), GameEnums.TileType.SIDEWALK)

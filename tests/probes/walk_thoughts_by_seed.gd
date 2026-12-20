@@ -448,6 +448,18 @@ class Walk:
 	var _obsolete_at := -1.0
 	var _words_on_the_line_for := 0.0
 	var _park_up := -1.0
+	## The way to the park's thought (feathery-sparrow, step A2): how many times it went up, how many with an arrow, how
+	## many arrows came off the standing cloud, and how many pointed away from what she then did; the arrow standing now,
+	## the second it went up and where she was then.
+	var _park_ups := 0
+	var _park_arrows := 0
+	var _park_offs := 0
+	var _park_wrongs := 0
+	var _park_arrow := Vector2i.ZERO
+	var _park_on := false
+	var _park_arrow_from := 0.0
+	var _park_arrow_at := Vector2.ZERO
+	var _park_arrow_judged := true
 	## Each sighting of a thing, in order, as the probe's own look sorts it: the thing's id, its row, its case and the
 	## second; and the thoughts said about a thing: its id and the case the thought named.
 	var _sorts: Array[Dictionary] = []
@@ -592,6 +604,7 @@ class Walk:
 			_step_the_reach()
 			_note_the_mark()
 			_note_the_dog_walker_sent()
+			_judge_the_park_arrow()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -886,6 +899,8 @@ class Walk:
 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
 					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
 					on_a_crosswalk])
+		print("PARKWALK %s: up %d times, %d with an arrow, %d arrows came off, %d pointed away from what she did" % [_tag(),
+				_park_ups, _park_arrows, _park_offs, _park_wrongs])
 		print("TEXT %s: longest unbroken stretch %.1f s from %.1f; frames holding two texts %d" % [
 				_tag(), _longest, _longest_from, _two_texts])
 		var said: Array[String] = []
@@ -1002,6 +1017,8 @@ class Walk:
 			_note_the_blocked(direction)
 		if hint == &"way_to_park" and _park_up < 0.0:
 			_park_up = _clock
+		if hint == &"way_to_park":
+			_note_the_park_arrow(direction)
 		if hint == &"walk_wide" and row == "dog_walker" and not _dog_thought_told:
 			_dog_thought_told = true
 			var heading := _player.velocity.normalized()
@@ -1052,6 +1069,39 @@ class Walk:
 		elif direction != Vector2i.ZERO and hint != &"cross_street" and hint != &"turn_back" and hint != &"back_to_route" \
 				and hint != &"way_to_park":
 			print("ARROWOTHER %s: at %.1f %s/%s carries %s" % [_tag(), _clock, hint, about, direction])
+
+	## **The way to the park's thought and its arrow** (feathery-sparrow, step A2), printed as `PARKUP` where it goes up (its
+	## second, the arrow's direction or `NONE`, her tile) and `PARKOFF` where an arrow comes off a cloud that stands (its second
+	## and how long the arrow stood); `PARKWRONG` where, two seconds after an arrow went up, she has walked it backwards (the walk
+	## on her place projected on the arrow is under a quarter tile); `PARKWALK` closes each walk with its counts.
+	func _note_the_park_arrow(direction: Vector2i) -> void:
+		if _park_on and direction == Vector2i.ZERO:
+			_park_on = false
+			_park_offs += 1
+			print("PARKOFF %s: at %.1f the arrow that went up %s came off after %.1f s" % [_tag(), _clock, _park_arrow,
+					_clock - _park_arrow_from])
+			return
+		_park_ups += 1
+		print("PARKUP %s: at %.1f arrow %s, her tile %s" % [_tag(), _clock,
+				direction if direction != Vector2i.ZERO else "NONE", _map.world_to_tile(_player.global_position)])
+		_park_on = direction != Vector2i.ZERO
+		if _park_on:
+			_park_arrows += 1
+			_park_arrow = direction
+			_park_arrow_from = _clock
+			_park_arrow_at = _player.global_position
+			_park_arrow_judged = false
+
+	## Judges, two seconds after an arrow of the way to the park went up, whether she has walked it backwards.
+	func _judge_the_park_arrow() -> void:
+		if _park_arrow_judged or _clock - _park_arrow_from < 2.0:
+			return
+		_park_arrow_judged = true
+		var along := (_player.global_position - _park_arrow_at).dot(Vector2(_park_arrow))
+		if along < float(Tuning.TILE_SIZE) / 4.0:
+			_park_wrongs += 1
+			print("PARKWRONG %s: at %.1f the arrow %s, and she has walked %.0f px along it in two seconds" % [_tag(),
+					_park_arrow_from, _park_arrow, along])
 
 	## Whether the way across from where she stands, `direction`, runs over no crosswalk's stripes before the far sidewalk: she
 	## would step onto bare road (the plan's "arrows over bare road", counted on a walk given no route).
