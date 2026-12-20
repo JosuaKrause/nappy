@@ -2763,9 +2763,9 @@ street, and on the streets of the day's other branches.
   put down just below her door facing south, the camera centred on her; on both days the game then walks
   her down onto the sidewalk and turns her to face along her street toward the route
   (`TutorialRoute.facing_from()`, `DoorStepOut`) before the first press is hers.
-- **From play's start** on day 1 the way-to-park bubble shows the park tree alone, and on both days
+- **From play's start** on day 1 the way-to-park bubble shows the park tree with the slim arrow of the route's next step, and on both days
   again when the park comes into view (`docs/EVENTS.md`, the thought bubble): day 2 shows none at its
-  start, since she walks a way she knows. In the first block she may go another way, and
+  start and the tree alone when the park comes into view, since she walks a way she knows. In the first block she may go another way, and
   the wrong-way bubble offers the way back: it answers a step off the route, in the road or round a
   corner, and a walk along the route backwards.
 - **From the second junction on, every side street is shut at its mouth** by what stands on both its
