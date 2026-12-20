@@ -39,6 +39,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_head_shows_the_picture_of_its_way_and_its_lamp(t)
 	await _test_a_head_is_drawn_dark_when_the_power_goes(t)
 	await _test_a_head_casts_the_long_shadow_of_its_way(t)
+	await _test_a_head_stands_on_its_post_and_its_shadow_falls_from_it(t)
 
 ## **A head stands on the sidewalk tile against the curb, at the right of the traffic it stops and just short of
 ## the junction box**, whichever way that traffic drives: on the game's streets, and on streets seven tiles wide
@@ -121,3 +122,61 @@ func _test_a_head_casts_the_long_shadow_of_its_way(t: TestRunner) -> void:
 				t.check(library.pictures_asked().has(StringName("illustrated/long-shadows/signal_" + way)),
 						"a head facing %s draws the long shadow signal_%s" % [way, way])
 			light.free()
+
+## **A head stands on its post and its shadow starts there.** Judged from outside, from the picture's own
+## pixels, never from the table the head keeps: the picture drawn with the foot the head hands the drawer
+## has its lowest solid row within a few px of the head's position, its base centered on it, and the
+## shadow's box starts at the post and runs west and south. A foot of zero, one picture's foot given to
+## another, a foot sunk into the ground and a shadow laid by the wrong sign each fail one of these.
+func _test_a_head_stands_on_its_post_and_its_shadow_falls_from_it(t: TestRunner) -> void:
+	for heading: Vector2 in WAY_OF:
+		var library := ShadowChildren.library(false)
+		var signals := PhasedSignals.new()
+		signals.phase = 0
+		var drawer := RecordingTrafficLightDrawer.new()
+		var light := TrafficLight.new()
+		light.mount(library, drawer, Vector2i.ZERO, signals)
+		light.faces(heading)
+		t.add_child(light)
+		await UI.frames(t, 2)
+		var shown := drawer.shown()
+		var picture := String(shown.get("picture", ""))
+		var foot: Vector2 = shown.get("foot", Vector2.ZERO)
+		var image := Image.load_from_file(ProjectSettings.globalize_path("res://art/%s.png" % picture))
+		t.check(image != null, "the picture %s is a file of the art" % picture)
+		if image != null:
+			var low := _lowest_solid_row(image)
+			var below := float(low) - foot.y
+			t.check(below >= 0.0 and below <= 4.0, ("%s: its lowest solid row lies %.1f px below the head's "
+					+ "position (0 to 4)") % [picture, below])
+			var centre := _centre_of_the_rows_ending_at(image, low) - foot.x
+			t.check(absf(centre) <= 1.5, "%s: its base is centered %.1f px off the post (1.5)" % [picture, centre])
+		var shadows := ShadowChildren.of(light)
+		var boxes: Array[PackedVector2Array] = shadows[0].outlines(Vector2.ZERO) if not shadows.is_empty() else []
+		t.check(boxes.size() == 1, "%s: the head's shadow is one picture" % picture)
+		if boxes.size() == 1:
+			var box := Rect2(boxes[0][0], boxes[0][2] - boxes[0][0])
+			t.check(box.position.x < -40.0 and box.end.x >= 0.0 and box.end.x <= 10.0,
+					"%s: the shadow runs west of the post and ends 0 to 10 px east of it (%s)" % [picture, box])
+			t.check(box.position.y >= -8.0 and box.position.y <= 0.0 and box.end.y > 40.0,
+					"%s: the shadow starts at the post and runs south of it (%s)" % [picture, box])
+		light.free()
+
+## The lowest row of `image` with a solid pixel (alpha over half).
+func _lowest_solid_row(image: Image) -> int:
+	for y in range(image.get_height() - 1, -1, -1):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.5:
+				return y
+	return -1
+
+## The mean column of the solid pixels in the three rows ending at `row`.
+func _centre_of_the_rows_ending_at(image: Image, row: int) -> float:
+	var total := 0.0
+	var count := 0
+	for y in range(row - 2, row + 1):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.5:
+				total += float(x)
+				count += 1
+	return total / float(maxi(count, 1))
