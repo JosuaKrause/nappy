@@ -43,6 +43,7 @@ var _on_her_way: OnHerWay = null
 var _sent_ahead: SentAhead = null
 var _departs_at := 0.0
 var _pavement_side := EventDef.Pavement.ANY
+var _leaves_a_lane := false
 var _spans_the_street := false
 var _closes_its_street := false
 var _drawn_to_sack_piles := false
@@ -99,6 +100,7 @@ func copy() -> EventDraft:
 	twin._sent_ahead = _sent_ahead
 	twin._departs_at = _departs_at
 	twin._pavement_side = _pavement_side
+	twin._leaves_a_lane = _leaves_a_lane
 	twin._spans_the_street = _spans_the_street
 	twin._closes_its_street = _closes_its_street
 	twin._drawn_to_sack_piles = _drawn_to_sack_piles
@@ -185,6 +187,11 @@ func weighed_on(on_ground: PlacementGround.Kind, times: float) -> void:
 ## The lane of a sidewalk the row wants.
 func in_the_lane(side: EventDef.Pavement) -> void:
 	_pavement_side = side
+
+
+## The row leaves her a lane of its sidewalk on purpose (`EventDef.leaves_a_lane()`).
+func leaves_a_lane() -> void:
+	_leaves_a_lane = true
 
 
 ## The row takes a whole section of its street rather than one sidewalk location.
@@ -457,6 +464,10 @@ func drafted_departs_at() -> float:
 
 func drafted_lane() -> EventDef.Pavement:
 	return _pavement_side
+
+
+func drafted_leaves_a_lane() -> bool:
+	return _leaves_a_lane
 
 
 func drafted_spans_the_street() -> bool:

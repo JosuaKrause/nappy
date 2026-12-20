@@ -873,7 +873,7 @@ a time; see "A checkpoint" above.
 
 **And every other solid body diverts the crowd too, as far as avoiding it.** *(2026-09-12: "yes
 every solid body should do that -- not necessarily force a turn around but at least avoid the
-solid".)* A café's tables, a construction band, a kerbed van, a stall, a skip, a burnt-out car:
+solid".)* A café's tables, a construction band, a parked van, a stall, a skip, a burnt-out car:
 `CityMap.obstructed_tiles` records the tiles each stationary solid body stands on — every piece of
 it, for the one row that is several (`docs/EVENTS.md`, "A row may be solid in parts") — filled from
 the day's plan rather than from the events in the world: the dawn's plan as the day starts, and
@@ -886,10 +886,10 @@ is a door, because a hard seal and a gatehouse each already have an answer.
 its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
 Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
 however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
-lane whose line a body leaves clear can still be walked or driven. A delivery van pinned to the
-kerb is a 22px body around a lane centre 16px from the kerb: it overhangs the carriageway by six
-pixels, and counting every tile it touches handed the crowd a whole 32px lane of road as taken,
-which turned every car on that street for something parked on the pavement.
+lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 16px
+from the kerb overhangs the carriageway by six pixels: counting every tile it touches would hand the
+crowd a whole 32px lane of road as taken, and turn every car on that street for something standing on
+the pavement.
 
 **A walker steps round it and a car turns at the junction, and the difference is that a walker has
 another lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the

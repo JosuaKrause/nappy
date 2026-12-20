@@ -139,7 +139,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 **A fifth more bodies a day.** Opus probe, 42 dawns: 4,257 bodies on the signed counts at 32 px, 5,144 on the player's widths (today 4,135).
 - **Where**: junction boxes 804 to 1,303, sidewalks 2,652 to 3,025, everything else, the road's tiles among it, nearly unchanged (801 to 816).
 - **The likely cause, not traced**: the rules that refuse a draw measure px (a row's field, the room between two things), and the bag is counted by location. The same reach covers less of a wider street and of a box 1.6 times as large, so fewer draws are refused exactly where the ground grew. The rise in boxes (1.62) matches the box's area (1.61).
-- **Known parts**: vans that no longer shut their sidewalk count as passable and are let onto routes (delivery vans 211 to 284, ice cream trucks 113 to 182); step S ends that. The hard seal's wrecks are no part of it. They stand edge to edge across the street, 4 today, 5 on 240 px and 6 on 288, and leave nothing free; the probe's 24 to 48 px are what one wreck alone leaves.
+- **Known parts**: vans that no longer shut their sidewalk count as passable and are let onto routes (delivery vans 211 to 284, ice cream trucks 113 to 182); where a body stands ends that (`tools/decisions.sh merry-sparrow`). The hard seal's wrecks are no part of it. They stand edge to edge across the street, 4 today, 5 on 240 px and 6 on 288, and leave nothing free; the probe's 24 to 48 px are what one wreck alone leaves.
 - **Pick**: no cell of the declared table changes at the flip. Her walks are 1.30 times as long, so a quarter more bodies than today is about today's number met on a walk. G measures the four counts of the skill **balance** beside main's, after S, and the cause is traced before a cell is touched.
 
 **How long a day gets.** Not derived. T1 sets the clock so that the walked days take the share of it they take today (days 6 to 14, three seeds). The bound is the period's 1.30: 273 s for today's 210, 234 for the curfew's 180. Expect 250 to 273 s. Unproved until T1.
@@ -165,8 +165,8 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | 6, "128 or 160 ... 192 or 224 ... 64 or 96"; the region wall | the roadblock 168 or 208, what closes a street 240 or 288, the boom 96 or 128. A region wall's body on the road spans its road |
 | 7, "104 from the middle of her sidewalk" | 136 on a street up and 108 on one across, both outside a car's field of 104 |
 | 8, row F | as signed; the horn's time is a formula of the road's px and the amber's relation one of the box's px. (`tools/decisions.sh bouncy-tapir`) |
-| 8, row G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96 (the horn, its watch and the amber follow from them by themselves), the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers. Fits the crash's two cars to the road of 128 px too: where they stand is read off a picture of a 192 px street (`_car_accident_parts()`, `event_catalogue.gd`), so they cover two of its three tiles. A crosswalk's stripes begin where its road begins: laid by their place in the world they start 8 px off the 16 px repeat on a street running across, with a sliver of 2 px at the north curb and a stripe cut to 5 px at the south. Waits for S, C, U and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
-| 8, row I | Its place rule is step S, before G. I brings the footprints, the field kept, the work site, `validate()`'s nearest approach and each parked vehicle at real size |
+| 8, row G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96 (the horn, its watch and the amber follow from them by themselves), the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers. Fits the crash's two cars to the road of 128 px too: where they stand is read off a picture of a 192 px street (`_car_accident_parts()`, `event_catalogue.gd`), so they cover two of its three tiles. A crosswalk's stripes begin where its road begins: laid by their place in the world they start 8 px off the 16 px repeat on a street running across, with a sliver of 2 px at the north curb and a stripe cut to 5 px at the south. Waits for C, U and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
+| 8, row I | Its place rule is in the game (`tools/decisions.sh merry-sparrow`). I brings the footprints, the field kept, the work site, `validate()`'s nearest approach and each parked vehicle at real size |
 | 10, "A street running across is today's 192" | 240 of the screen's 360 px up it, and 288 of its 640 across. The far sidewalk's outer 24 px are off the screen from her sidewalk's middle |
 
 ### sandy-penguin
@@ -184,7 +184,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | 4.2, "A noise's reach" | the radii of a row's noise times 1.25 (`Tuning.NOISE_REACH_SCALE`); what chases her and the last day's explosion keep theirs |
 | 4.2 and 4.4, the far lane 32 and the way across 112 | asked of the lattice for the direction: 36 and 40; 150 and 188 |
 | 4.4, "a px inside a block counts 0.8 ... exactly as far across the street" | A noise is a circle a quarter larger. From the far sidewalk it costs no more than today |
-| 5, the order | S and C before G. T3 no longer waits for N2 to N7 |
+| 5, the order | C before G. T3 no longer waits for N2 to N7 |
 | 7, told 7, 13, 14 | 12 to 17 px on each side on a street up, 27 hidden behind and 10 to 15 in front on one across; the city is 1.36 times as wide and 1.25 times as high as today's; the far sidewalk as above |
 
 ### azure-elk
@@ -205,16 +205,15 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 
 | | Mechanism | Files | She sees | Waits on |
 |---|---|---|---|---|
-| **S** | **Where a body stands across its sidewalk is one function** (section 5), with today's bodies: the stance, the role by direction, the curb's pin off the four vehicle rows and the skip, the corner's formula, the lane line for a body on the road, the suite | `src/events/model/body_stance.gd`, `event_scheduler.gd`, `src/events/data/event_def.gd`, `event_catalogue.gd`, `src/routes/seal_planner.gd`; new `tests/test_sidewalk_is_shut.gd`; `docs/EVENTS.md` | parked vans and skips in the middle of a sidewalk on a street up, and inside the curb's line on a street across | nothing |
-| **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | S |
-| **U** | **Days run on tiles that are not square**: dawns planned and days walked on the tests' uneven lattice, over several seeds and days, and what stands, where she can walk and what the seals leave open asked of the running game | a probe or a suite beside `tests/probes/tile_grid_dawns.gd` and the generator's suites; the files a failure names | nothing | S, C |
-| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | S, C, U, and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
+| **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | nothing |
+| **U** | **Days run on tiles that are not square**: dawns planned and days walked on the tests' uneven lattice, over several seeds and days, and what stands, where she can walk and what the seals leave open asked of the running game | a probe or a suite beside `tests/probes/tile_grid_dawns.gd` and the generator's suites; the files a failure names | nothing | W2, C |
+| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | C, U, and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
 | **H, T1, T2, I, J, K, T4, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only |
 | **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
 
 - **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. The steps of section 8 wait for what their rows name.
-- **S** waits for nothing. C follows it. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
-- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script. S moves parked bodies by a few px: its builder runs the save's and the recipes' suites and redrafts a recipe whose drafted field moved.
+- **C** waits for nothing. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
+- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script.
 - **No release is cut from G until T3, T4 and K are in**, as signed.
 
 **The checks of each step**
@@ -223,7 +222,6 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 |---|---|
 | U | the same seeds and days on today's lattice and on the uneven one, compared by kind: nothing stands on a kind of tile, reaches into a wall or walks on a roadway outside a crosswalk that does not today, every route end is reached and walked to, every seal closes what it closes |
 | C | on both fixtures no walker stands in a strip under 28 px beside a body; the crowd's floor and contacts (`tests/crowd_rig.gd`) beside main's |
-| S | `tests/test_sidewalk_is_shut.gd` on today's lattice and on the fixture; stills of a van on each kind of street; what a day places beside main's (`tests/probes/placement_rows.gd`) |
 | G | the generator's seeds; the three closure suites; the lights at a wave of two and three; what a day places, by the four counts of **balance**, beside main's |
 | T3 | the cost table, both passes of every row beside today's; no role changes; the far pass no dearer than today; all six masts placed |
 

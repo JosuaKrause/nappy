@@ -4,7 +4,7 @@
 
 **Today's own colors are checked first**, before any color is chosen for the model, so that it stays the van the player knows: the colors and the marks the drawn ice cream van has now are written down, the model is made in them, and a photo's color (the toy's photos are a little washed out, as the player said of the other toys, inbox #2242 in dappled-kestrel) never replaces one of them. The photos say what the van is made of and not what color it is.
 
-**What stays:** its size on the ground, its place at the kerb and its solidity (24px; the row's arguments are in `docs/EVENTS.md`), and every mark that tells the player what it is.
+**What stays:** its size on the ground, its place on the sidewalk (`tools/decisions.sh merry-sparrow`) and its solidity (24px; the row's arguments are in `docs/EVENTS.md`), and every mark that tells the player what it is.
 
 **What is judged:** whether the modelled van is read as the same ice cream van at the game's size, with its sales window, and whether it stands in one street with the modelled cars. Nothing of it is in the game before the player's yes; it is shown on the master pull request of the entry brisk-toad.
 

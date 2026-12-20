@@ -20,9 +20,10 @@ extends RefCounted
 ##   A row with no body but a reach over it (the curfew announcement) is refused by the cost of walking
 ##   past it alone, and allowed out of its reach; a delivery van alone across the band is refused by
 ##   her own body not passing beside it alone, its cost closing no run.
-## - **The pacing opening:** with a man shouting pacing his beat on a route street, some tile of that
-##   street (its whole ground, on a stand-in corridor that only puts the street on the routes) holds a delivery van that would close the opening his beat leaves, and the rule refuses
-##   it there; with no man there, the same van at the same tile is allowed.
+## - **The pacing opening:** a man shouting paces one sidewalk of a route street, west and then east, his lens
+##   never off a stretch of it, so the other sidewalk is her way along the street. A delivery van on any tile
+##   the day offers it there is refused, and he is refused where the van stands first; with no man there the
+##   same van is allowed. The stand-in corridor only puts the street on the routes.
 ## - **The route's ground:** a barricade (a body 62px each way) on the alley a route runs down is
 ##   refused, and the same barricade on the same alley four tiles beside the route stands; an
 ##   abduction, whose 22px body stops short of the route a tile away and whose 54px lethal inner
@@ -226,31 +227,60 @@ func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestR
 static func _far_from_the_routes() -> Vector2i:
 	return WALKED_STREET_TILE + Vector2i(0, Lattices.across().period() * 3)
 
+## **A van that shuts the sidewalk a man's beat leaves her is refused**, whichever way he walks: from the middle of the
+## north sidewalk, eight tiles west or east, his lens is never off a stretch of it, and the south one is her way along
+## the street. A delivery van on any tile the day offers it there (`RowGround`) stands across that sidewalk and leaves
+## under the 28px she needs on both sides of it, while what it charges her for covers one of the two tiles alone. Each
+## beat is drawn on a seed of its own, so both ways are asked every run.
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var map := _alley_map()
 	var corridor := _routed_street_corridor(map)
 	var rule := PacingOpeningRule.new(map, corridor)
-	var street := map.street_network().segment_containing(PACING_STREET_TILE).tile_rect()
-	var man := _at(map, "homeless_yeller", street.get_center())
-	t.check(man != null and man.walks().size() >= 2, "a man shouting paces a beat on the route street")
-	man.give_role(GameEnums.BlockerRole.FRICTION)
-	var around: Array[EventPlan] = [man]
-	var refused_with := 0
-	var allowed_without := 0
-	for y in range(street.position.y, street.end.y):
-		for x in range(street.position.x, street.end.x):
-			var tile := Vector2i(x, y)
-			var van := _at(map, "delivery_van", tile)
-			if van == null or rule.allows(van, tile, around, around):
-				continue
-			refused_with += 1
-			if rule.allows(van, tile, NONE, NONE):
-				allowed_without += 1
-	t.check(refused_with > 0, "with a man pacing a route street, a van closing his beat's opening is refused (%d tiles)"
-			% refused_with)
-	t.check(allowed_without == refused_with,
-			"and every one of those vans is allowed with no man there (%d of %d)"
-			% [allowed_without, refused_with])
+	var segment := map.street_network().segment_containing(PACING_STREET_TILE)
+	var street := segment.tile_rect()
+	var offered := EventScheduler.row_ground(map, corridor).offers_for_role(
+			Shipped.rows().by_id("delivery_van"), GameEnums.BlockerRole.WALL)
+	# How far along the street he starts, the seed his beat is drawn on and the way that seed sends him.
+	for beat: Array in [[3, 1, -1], [4, 2, 1]]:
+		var start := street.position + Vector2i(int(beat[0]), 0)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(beat[1])
+		var man := GamePlanBuilder.over(map).build(Shipped.rows().by_id("homeless_yeller"), start, rng,
+				segment.run_rect())
+		man.give_role(GameEnums.BlockerRole.FRICTION)
+		var west := int(beat[2]) < 0
+		var way := "west" if west else "east"
+		t.check(man.walks().size() == 2 and (man.walks()[1].x < man.walks()[0].x) == west,
+				"the man shouting paces %s along the route street" % way)
+		t.check(rule.allows(man, start, NONE, NONE), "walking %s he leaves her a way along it by himself" % way)
+		var around: Array[EventPlan] = [man]
+		var asked := 0
+		var refused := 0
+		var refused_beside_him := 0
+		var allowed_alone := 0
+		var he_is_refused := 0
+		for y in range(street.position.y, street.end.y):
+			for x in range(street.position.x, street.end.x):
+				var tile := Vector2i(x, y)
+				if not offered.has(tile):
+					continue
+				var van := _at(map, "delivery_van", tile)
+				var stands: Array[EventPlan] = [van]
+				var allowed := rule.allows(van, tile, around, around)
+				if y < segment.tile_rect().position.y + segment.section().road_start():
+					refused_beside_him += 0 if allowed else 1
+					continue
+				asked += 1
+				refused += 0 if allowed else 1
+				allowed_alone += 1 if rule.allows(van, tile, NONE, NONE) else 0
+				he_is_refused += 0 if rule.allows(man, start, stands, stands) else 1
+		t.check(asked == street.size.x and refused == asked,
+				"with him walking %s a van is refused on every tile of the sidewalk he leaves open (%d of %d)"
+				% [way, refused, asked])
+		t.check(refused_beside_him == 0, "and on none of the sidewalk he shuts himself (%d)" % refused_beside_him)
+		t.check(allowed_alone == asked, "each of those vans is allowed with no man there (%d of %d)"
+				% [allowed_alone, asked])
+		t.check(he_is_refused == asked, "and with the van there first he is refused (%d of %d)" % [he_is_refused, asked])
 
 # ------------------------------------------------------------- the route's ground ---
 

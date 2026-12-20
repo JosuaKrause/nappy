@@ -87,7 +87,8 @@ changes. In one line each:
   as what it does.
 - **The role is not a decision.** `EventScheduler.role_for()` reads it off the def, and a row that
   wants another role needs a change there, not a new field.
-- **`obstructs_within()` is not a decision**, and `pavement_side` usually is not one either.
+- **`obstructs_within()` is not a decision**, and `pavement_side` usually is not one either. A row standing still
+  on a sidewalk leaves her no lane of it or says that it does (`leaves_a_lane()`), and load refuses the row in between.
 - **A flock (`FlockSpec`) changes what a row *is***, and `departs_at` matters only for a stationary event
   with a `duration`.
 

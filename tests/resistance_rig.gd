@@ -718,6 +718,23 @@ func _read_the_mark_on(t: TestRunner, day: int, seed_value: int, trace_into: Arr
 	_look_at(Rect2())
 	return [director, mark, player]
 
+## Plans `day` on the test city as `_start_the_day_on()` does and reads the day's mark where a played
+## day's first tick leaves it: she is set down at the doorstep, the director ticks once (which moves a
+## mark she is not near to the one nearest her that the day's refusals leave alone), then she walks to
+## the mark, her screen round it, and reads it. Answers `[director with the task active, her rig]`,
+## the task standing where a read from there put it.
+func _read_the_mark_the_first_tick_leaves(t: TestRunner, day: int, seed_value: int) -> Array:
+	var director := _start_the_day_on(t, day, seed_value)
+	var player := _rig_player(t, _city.map().doorstep_world_position())
+	director.use_player(player)
+	director.tick(STEP)
+	var mark := director.contact_position()
+	player.global_position = mark
+	_watch_the_screen_round(director, mark)
+	_read_the_mark(director)
+	_look_at(Rect2())
+	return [director, player]
+
 const REACHABILITY_SWEEP_DAYS := [6, 7, 8, 9, 10, 11, 12, 13]
 
 ## The same hash the run calendar's `day_rng()` takes, built here without a run, whose

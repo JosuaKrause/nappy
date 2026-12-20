@@ -21,14 +21,13 @@ Then, of the van of real size (`deeper-walks.png`, `i-long-van.png`, `j-wider-va
 **Context.** The plan is [plan.md](plan.md), written by a Fable planner out of two plans and signed by the Opus planner (the plans, the critique, the signature and the probes are in `docs/evidence/curly-marmot-tiles-plans-2026-12-19/`). It changes the widths and the stance in the signed plans of golden-pelican, sandy-penguin and azure-elk, row by row (section 7 of the plan, put into those plans), and it files the steps below. The signed plans' tile counts stand; only the px of a street's tiles change.
 
 **Items**, one per step of the plan's section 8, each a mechanism of one pull request:
-1. [where-a-body-stands-across-its-sidewalk-is-one-function.md](where-a-body-stands-across-its-sidewalk-is-one-function.md): step S.
-2. [the-crowd-does-not-walk-where-she-cannot.md](the-crowd-does-not-walk-where-she-cannot.md): step C.
-3. [days-run-on-tiles-that-are-not-square.md](days-run-on-tiles-that-are-not-square.md): step U, the running game asked on a lattice whose tiles are not square.
-4. [the-ground-from-the-new-pieces.md](the-ground-from-the-new-pieces.md): step O.
+1. [the-crowd-does-not-walk-where-she-cannot.md](the-crowd-does-not-walk-where-she-cannot.md): step C.
+2. [days-run-on-tiles-that-are-not-square.md](days-run-on-tiles-that-are-not-square.md): step U, the running game asked on a lattice whose tiles are not square.
+3. [the-ground-from-the-new-pieces.md](the-ground-from-the-new-pieces.md): step O.
 
 The flip G and the steps H to K, T1 to T4 are the signed plans' own and stay in the entries golden-pelican and sandy-penguin; section 8 of the plan names what each waits for.
 
-**Steps G and I of golden-pelican wait for this entry**: G waits for S, C and U; I builds on the stance of step S. The plan changes the widths of the signed plans of golden-pelican and sandy-penguin, and the noise rule of azure-elk's (a noise is round and a quarter larger).
+**Steps G and I of golden-pelican wait for this entry**: G waits for C and U; I builds on where a body stands (`tools/decisions.sh merry-sparrow`). The plan changes the widths of the signed plans of golden-pelican and sandy-penguin, and the noise rule of azure-elk's (a noise is round and a quarter larger).
 
 **The band `now` and the absence of an `after:` line are the orchestrating session's ruling**, since the entry holds up work that is `now`. The player named no band.
 

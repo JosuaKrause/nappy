@@ -122,8 +122,8 @@ func reach() -> float:
 ## middle, so a tile whose centre the body leaves clear still has a line down it to walk,
 ## and a tile whose centre it covers has none — which is exactly the question a walker asks of
 ## this record. A car's lane may be wider than a tile and is asked by its own line, the same rule read
-## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a van parked at the kerb, whose
-## 22px body reaches six pixels past a lane centre 16px from the kerb, as a whole 32px lane of
+## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a 22px body
+## whose middle is 16px from the kerb, and which reaches six pixels over it, as a whole 32px lane of
 ## carriageway taken, and turns every car on the street for something standing on the pavement.
 ##
 ## **The tile the body's own centre stands on is always in**, whatever its rounding reaches: a
@@ -155,6 +155,23 @@ func tiles_under(grid: TileGrid, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> 
 ## `axis`, as `tiles_under()` asks it of the middle of every tile.
 func covers(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
 	return distance_to_spine((point - at).rotated(-axis.angle())) <= _radius
+
+## **Whether this shape's own body reaches over `ground`**, a world rect, when it is placed at `at`, lying
+## along `axis`: exact for any `axis`, and false where the two only touch. Asked of a point or a segment, the
+## shapes a standing body has; a building's rectangle has no spine to measure from.
+func reaches_over(ground: Rect2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
+	assert(_kind != Kind.RECT, "a building's lot is asked of its tiles")
+	var from := at - axis.normalized() * _half_length
+	var to := at + axis.normalized() * _half_length
+	if ground.has_point(from):
+		return true
+	var corners: Array[Vector2] = [ground.position, Vector2(ground.end.x, ground.position.y), ground.end,
+			Vector2(ground.position.x, ground.end.y)]
+	for i in 4:
+		var between := Geometry2D.get_closest_points_between_segments(from, to, corners[i], corners[(i + 1) % 4])
+		if between[0].distance_to(between[1]) < _radius:
+			return true
+	return false
 
 ## The half-extents, in world axes, of the box the rounding is applied around: the origin for a
 ## point, the spine for a segment, the whole rectangle for a rect (which carries its rounding in

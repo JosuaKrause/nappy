@@ -73,12 +73,12 @@ func _test_a_body_shuts_the_rows_it_covers_the_line_in(t: TestRunner) -> void:
 	t.check(truck.up() == ([Vector2i(17, ROW - 1), Vector2i(17, ROW), Vector2i(17, ROW + 1)] as Array[Vector2i]),
 			"three rows of its own lane: %s" % [truck.up()])
 
-## On a road of two a lane's line is its tile's middle, so a body shuts the tiles of the road it stands on: a van
+## On a road of two a lane's line is its tile's middle, so a body shuts the tiles of the road it stands on: a body
 ## at the curb, six px into the road, shuts neither lane, a truck in the near lane that one, and a small thing by
 ## the yellow line the lane it stands in.
 func _test_the_lanes_a_body_shuts_on_a_road_of_two(t: TestRunner) -> void:
 	var column := 24
-	for body: Array in [["a van at the curb", GroundShape.point(22.0), 496.0, []],
+	for body: Array in [["a body at the curb", GroundShape.point(22.0), 496.0, []],
 			["a truck in the low lane", GroundShape.point(26.6), 528.0, [16]],
 			["a small thing by the middle line", GroundShape.point(6.0), 546.0, [17]],
 			["a tree across the street", GroundShape.segment(72.0, 24.0), 544.0, [16, 17]]]:

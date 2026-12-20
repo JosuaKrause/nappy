@@ -808,7 +808,7 @@ func _no_street_ahead(vertical: bool, direction: float, distance: float,
 	return _never_a_street_here(vertical, _lane.tile_ahead(vertical, direction, distance, from))
 
 # ----------------------------------------------------- going round a body ---
-# A café's tables, a construction band, a kerbed van, a stall, a skip: a stationary solid body
+# A café's tables, a construction band, a parked van, a stall, a skip: a stationary solid body
 # standing on one lane of a street. *("yes every solid body should do that -- not necessarily force
 # a turn around but at least avoid the solid".)* `CityMap.obstructed_tiles` is the record of where
 # they are; this is what a walker does about one.
@@ -1142,7 +1142,7 @@ func cannot_go_on(vertical: bool, tile: Vector2i) -> bool:
 	# A soft seal takes both pavements and leaves the carriageway to the cars.
 	if not _map.passable(tile, _soft_sealed_today):
 		return true
-	# A stationary solid body standing in the street — a café, a construction band, a kerbed van.
+	# A stationary solid body standing in the street — a café, a construction band, a parked van.
 	# **A walker has the other lane of its own footway** and goes round (`_step_around_a_body`), so
 	# the way is only really shut to it once *every* lane of that footway is taken at the same point
 	# along the street; the other footway and the carriageway stay open. A precinct is one footway

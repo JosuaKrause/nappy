@@ -289,12 +289,11 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 ## How far from the tile she is put down on a row of this kind may not be offered ground — the
 ## wider of the two things she can arrive *inside* of: a body, and a lethal field.
 ##
-## **A body is her body plus its body.** The half tile on top of it is not a margin of taste: a
-## stationary, unpinned body is moved from the lane tile the scheduler chose to the middle of the
-## pavement band by `BodyStance._centred_on_the_pavement_band()` when the instance is built, and
-## the two lane centres sit `TILE_SIZE * 0.5` either side of that middle — so the ground a
-## placement finally stands on is up to half a tile from the tile this loop is looking at, and the
-## exclusion has to cover where it *ends up* rather than where it is rolled.
+## **A body is her body plus its body.** The room on top of it is not a margin of taste: a
+## body that stands still is moved across its sidewalk from the tile the scheduler chose to where the row stands on
+## one (`EventDef.stands_off_its_tile_by()`, `SidewalkStance`), so the exclusion has to cover where it *ends up*
+## rather than where it is rolled. **It is never under half a block's tile**, the room a row that is not moved is
+## given too: one that walks has come nearer than its tile by the time she sees it.
 ##
 ## **A lethal field is its whole `outer radius`**, which is a different and much wider question.
 ## *(2026-09-19: "I still spawn with flashing !!! in the city.")* The doubled exclamation mark over
@@ -309,7 +308,7 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 ## So the ground she is put down on is not ground a lethal row is ever offered either. Refused here
 ## rather than cleared up afterwards, for the reason `street_ground()` gives: a pass that placed a
 ## van on her and a later one that moved it would leave the guarantee resting on the repair. The
-## half tile is carried for a lethal row too, since the same recentring moves it.
+## room on top is carried for a lethal row too, since it is moved the same way.
 ##
 ## A row with neither a body nor a lethal field needs none of this: nothing about it can be stood
 ## inside, and nothing about it raises the mark.
@@ -321,7 +320,7 @@ static func clearance_around_her(def: EventDef) -> float:
 		reach = maxf(reach, def.heard_within())
 	if reach <= 0.0:
 		return 0.0
-	return reach + Tuning.TILE_SIZE * 0.5
+	return reach + maxf(Tuning.TILE_SIZE * 0.5, def.stands_off_its_tile_by())
 
 ## What the day is placing a row **for**, which is the only thing that makes *wall* and *friction*
 ## mean anything. See `docs/CITY.md`, "The words for it".
@@ -384,7 +383,7 @@ static func role_for(def: EventDef, day: int = 0) -> GameEnums.BlockerRole:
 ## once it became a wall: "A. No (my recommendation). -- do that")* `EVENT_WALL_RIM_WEIGHT`
 ## is for the rows meant to be seen from a distance before she commits to a street — lethal, or
 ## costly enough to cross `WALL_WORTH_OF_COST` — and `delivery_van` is neither: silent, and a wall
-## only because its own body leaves no lane (`_closes_the_band_by_its_own_placement`), which the
+## only because its own body leaves no lane (`EventDef.shuts_its_sidewalk()`), which the
 ## cost clause (`EventDef.reaches_the_far_lane()`) never sees. A row that is a wall by fit alone is
 ## spread along streets the way friction is instead: the day's ground is handed this question
 ## (`row_ground()`) and asks it before deciding which
@@ -472,6 +471,14 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 ## a park instead is still the same row with the same field, and being a wall costs it nothing
 ## there: the role only ever decides which ground it is offered.
 ##
+## **And a body leaves no line where she fits past it on neither side** (`EventDef.shuts_its_sidewalk()`,
+## `SidewalkStance`: no strip of `SidewalkStance.HER_WIDTH` beside it as it stands), whatever it charges. *(PLAYTEST-94,
+## 2026-09-19: "I still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard
+## to do correctly?")* The two can disagree: `delivery_van` is silent and its 22px body stays under the far lane's
+## distance, so the cost clause reads it as friction, and there is nowhere beside it for her to stand. Read off the body
+## and the lane the row wants rather than off an id, so the next row this narrow is caught without anybody adding it
+## to a list.
+##
 ## The five rows outside the line reading entirely — a pursuer, a door, a city-wide row, scenery, a
 ## mobile row that does not pace — are outside this too, by asking `EventDef.has_a_line_to_avoid()` rather
 ## than repeating the list.
@@ -480,49 +487,7 @@ static func leaves_no_line_along_a_sidewalk(def: EventDef) -> bool:
 		return false
 	if not def.has_a_line_to_avoid():
 		return false
-	if def.reaches_the_far_lane():
-		return true
-	return _closes_the_band_by_its_own_placement(def)
-
-## **Whether the row's own body, stood exactly where `pavement_side` puts it, leaves no edge-to-edge
-## gap of `RouteSidewalkRule.HER_LANE_CLEARANCE` anywhere across the sidewalk band** — a second, physical reading of
-## "leaves no way past it" beside `EventDef.line_reach()`'s cost-based one above. *(PLAYTEST-94, 2026-09-19:
-## "I still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard
-## to do correctly?")* The cost clause asks what a row bills a passer-by for being near it; this asks
-## whether a passer-by has anywhere left to stand at all, and the two can disagree: `delivery_van`
-## is silent and its 22px `obstructs_within()` stays under the far-lane distance (`StreetLattice.nearest_far_lane_px()`, one tile, 32px), so the cost clause
-## reads it as friction — but pinned `AT_THE_KERB`, 16px in from the kerb edge, it leaves only
-## `(StreetLattice.narrowest_sidewalk_px() - TILE_SIZE * 0.5) - 22 = 26px` to the frontage, narrower than the
-## 28px she needs, which `tests/test_events_catalogue.gd`'s
-## `_test_a_kerbed_body_still_pins_the_frontage` already measures by hand for this one row. Read
-## off `obstructs_within()` and `pavement_side` rather than off an id, so the next row this
-## narrow is caught the same way without anybody adding it to a list — and a row whose reach
-## already clears the far-lane distance (`EventDef.reaches_the_far_lane()`) never reaches this,
-## so nothing already a wall is asked twice.
-static func _closes_the_band_by_its_own_placement(def: EventDef) -> bool:
-	var reach := def.obstructs_within()
-	if reach <= 0.0:
-		return false
-	var band := def.lattice().narrowest_sidewalk_px()
-	var pos := _band_offset_of(def.sidewalk_lane(), band)
-	var near_gap := pos - reach
-	var far_gap := band - (pos + reach)
-	return maxf(near_gap, far_gap) < RouteSidewalkRule.HER_LANE_CLEARANCE
-
-## Where `pavement_side` stands a body across a sidewalk band, as an offset from the kerb edge —
-## the same geometry `BodyStance._centred_on_the_pavement_band()` and its kerb/frontage
-## exemptions produce, read here off the def alone because a role is decided before any tile exists
-## to ask the map about. `pavement_side` is typed `int` rather than `EventDef.Pavement`: a
-## cross-script enum parameter does not always match the type Godot infers for a value read off
-## another script's property, so the wider type is the one that always parses.
-static func _band_offset_of(pavement_side: int, band: float) -> float:
-	match pavement_side:
-		EventDef.Pavement.AT_THE_KERB:
-			return Tuning.TILE_SIZE * 0.5
-		EventDef.Pavement.AGAINST_THE_BUILDING:
-			return band - Tuning.TILE_SIZE * 0.5
-		_:
-			return band * 0.5
+	return def.reaches_the_far_lane() or def.shuts_its_sidewalk()
 
 ## The clause as the **role** asks it, which is of a def with no tile yet — so a pacing row is not
 ## answered here at all.

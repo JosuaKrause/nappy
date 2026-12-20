@@ -54,11 +54,12 @@ grid, with a table of the sites that stay (a length counted in tiles inside a bl
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
-that is no city). It holds a `Fixture` for each, today the street trees alone (a precinct's posts are in the map's own record and the
-main road's traffic lights are the city's), and answers the ones of a kind, the tiles
-the day is refused for them, the streets that have one and the one nearest a place. Where a thing stands is decided by its
-placer (`StreetTrees`), which only that object asks; the city's drawing, the closures, the seals and the ground a row
-is offered all ask the map's fixtures.
+that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
+map's own record and the main road's traffic lights are the city's), and answers the ones of a kind, the tiles
+the day is refused for them, whether a body reaches over a lamp's foot, the streets that have one and the one nearest a place. Where a thing stands is decided by its
+placer (`StreetTrees`, `StreetFixturePlan`), which only that object asks; the city's drawing, the closures, the seals, the
+masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
+street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
@@ -1210,7 +1211,7 @@ of her.
   at any price, because *"a wall is also when you physically cannot walk through"*. That last
   reading splits into two: a row wide or loud enough to also cost her something (`EventDef.line_reach()`
   crossing the sidewalk's own far lane) is a wall **by cost**; a silent, narrow body that leaves no
-  lane purely by where it stands (`delivery_van`, pinned `AT_THE_KERB`) is a wall **by fit**, and
+  lane purely by where it stands (`delivery_van`, parked across its sidewalk) is a wall **by fit**, and
   the two are weighted differently below. For a row that **paces**, "where it stands" is its beat,
   so that last question is asked of the placement rather than of the row: a beat she can leave, at
   a crossing or by a side route, is friction and a beat she cannot is a wall — and a beat wide
@@ -1656,6 +1657,8 @@ So **on a route street carrying a pacing row, the rows reaching that street are 
 whether a walk from one of its junctions to the other survives. Both directions of the collision are
 the same question and both are refused: a pacing row may not take ground where what is already there
 would close its opening, and a standing row may not take the opening a pacing row already leaves.
+A body counts with her own 14px beside it, where it stands on its street, as it does on a walked sidewalk: a van
+parked across a sidewalk shuts it, though the van charges her nothing.
 
 **It is scoped to the streets a pacing row stands on**, which is what keeps it from being a second,
 wider copy of the width rule. Two standing rows closing a street between them is a different shape,
@@ -3155,6 +3158,26 @@ Top-down camera with a fake vertical extrusion:
   prop undrawn for the day. The planting itself never changes: where a city's trees stand is a
   fact about the run, which one is lying in the road is a fact about the day, so the day's answer
   lives beside `closed_tile_set()` rather than inside the map's fixtures.
+- **A street lamp stands at one corner of every ordinary crossing** (`StreetFixturePlan`): a junction off the
+  main road, which has its traffic lights, and off every precinct, whose paving meets no road. The corner is one
+  between two streets the city has, so both walks that end there are painted and no house stands behind the
+  lamp, and it is rolled on the city's own seed, so it is fixed for the run. The foot, 12 by 8px, lies 6px behind the
+  edge of each road, between the ends of the two walks, and the arm reaches out over one of the two roads, rolled
+  too. **No lamp stands at a corner a sidewalk of her line ends at** on day 1 or day 2
+  (`TutorialRoute.corners_of_the_line()`), so a crossing with no other corner has none; where the line crosses a
+  box corner to corner, the lamp may stand at one of the other two and she passes it. A lamp has
+  no body, like a street tree and a traffic light: she and the walkers pass through it, behind its shaft when
+  their feet are north of its foot and in front of it when they are south. It is a `FixtureSprite`, drawn near the
+  camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
+  `RowGround` offers no row the lamp's own tile, and no mast is sited on it
+  (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
+  (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused
+  by it, and the resistance's director, which stands day 7's task van with no plan, draws the van's tile from those
+  where it asks the same question and the van keeps off a foot, so a parked van never stands over a lamp. The one
+  van a director stands without asking is the raid's, two at fixed places beside her door, where no lamp's foot has been
+  found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
+  **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
+  (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
   correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
   `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block

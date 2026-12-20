@@ -506,9 +506,18 @@ func _test_plan_never_steps_on_a_plain_road_tile_when_the_sidewalk_reaches(t: Te
 
 # ---------------------------------------------------------------- bodies ---
 
+## A `delivery_van` held on the middle of the kerb tile `kerb`, the lane a seal holds a body in
+## (`SealPlanner.sealed_variant()`): a 22px body with a lane on either side of it whose middle is nearer
+## its side than her radius, which is the ground these checks are about. The van a day parks stands across its
+## sidewalk (`SidewalkStance`) and leaves no such lane beside it.
+func _a_van_held_at(kerb: Vector2i) -> EventInstance:
+	return RunCity.events(_city).spawn_extra(
+			SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true),
+			_city.map().tile_to_world(kerb))
+
 ## A kerb tile with a two-lane pavement behind it and a building behind that, the carriageway in
-## front, and the same on the three tiles either side along the street — the site a `delivery_van`
-## (`pavement_side = AT_THE_KERB`) is parked on — far enough from the doorstep that nothing this
+## front, and the same on the three tiles either side along the street — the site the van is held
+## on (`_a_van_held_at()`) — far enough from the doorstep that nothing this
 ## suite walks passes it, and with no body's clearance already reaching its frontage tile.
 ## Quiet (`_site_is_quiet()`). Scanned rather than hard-coded. Answers
 ## `Vector2i(-1, -1)` if none.
@@ -585,8 +594,7 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 		return
 	var inward := _city.map().pavement_inward(kerb)
 	var along := Vector2i(inward.y, inward.x)
-	var van := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("delivery_van"),
-			_city.map().tile_to_world(kerb))
+	var van := _a_van_held_at(kerb)
 	t.check(van.is_solid(), "the van stands with a solid body")
 	var frontage := kerb + inward
 	t.check(_city.map().is_obstructed(kerb) and not _city.map().is_obstructed(frontage),
@@ -630,8 +638,7 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 		return
 	var inward := _city.map().pavement_inward(kerb)
 	var along := Vector2i(inward.y, inward.x)
-	var van := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("delivery_van"),
-			_city.map().tile_to_world(kerb))
+	var van := _a_van_held_at(kerb)
 	var lane := kerb - inward
 	var surface := func(point: Vector2) -> float:
 		return van.global_position.distance_to(point) - van.ground_shape().reach()
@@ -1630,8 +1637,8 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles, and act 4's is day 12's on run seed 1, the one of run seeds 1 to 13 and 4242
-## whose walk neither stands still nor paces at its goal inside the window.
+## so day 10's never idles, and act 4's is day 12's on run seed 17,
+## whose walk neither stands still nor paces at its goal inside the window, as the walks of run seeds 1 to 13 do.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
@@ -1660,21 +1667,21 @@ const WALKS: Array[Array] = [
 		Vector2(2416.0, 4358.8), Vector2(2394.8, 4460.7), Vector2(2272.2, 4462.0), Vector2(2149.5, 4463.4),
 		Vector2(2062.6, 4500.4), Vector2(1940.0, 4496.1), Vector2(1817.3, 4496.0), Vector2(1694.6, 4496.0),
 		Vector2(1572.0, 4496.0), Vector2(1520.0, 4425.5), Vector2(1520.0, 4302.8), Vector2(1542.6, 4335.8),
-		Vector2(1520.0, 4429.9), Vector2(1578.5, 4496.0), Vector2(1701.1, 4496.0), Vector2(1823.8, 4496.0),
-		Vector2(1937.9, 4487.0), Vector2(2029.2, 4464.0), Vector2(2151.8, 4464.5), Vector2(2205.4, 4402.0),
-		Vector2(2242.6, 4366.2), Vector2(2301.5, 4308.5), Vector2(2330.1, 4243.7), Vector2(2392.9, 4177.8),
+		Vector2(1520.0, 4429.9), Vector2(1578.5, 4496.0), Vector2(1701.1, 4496.0), Vector2(1808.8, 4475.1),
+		Vector2(1808.0, 4401.6), Vector2(1808.0, 4278.9), Vector2(1808.0, 4156.2), Vector2(1816.5, 4042.7),
+		Vector2(1931.1, 4038.0), Vector2(1957.4, 3985.3), Vector2(2000.0, 3900.8), Vector2(2000.0, 3778.2),
 	]],
-	[12, 1, [
+	[12, 17, [
 		Vector2(2576.0, 2799.2), Vector2(2517.7, 2864.0), Vector2(2395.0, 2864.0), Vector2(2272.3, 2864.0),
-		Vector2(2149.7, 2864.0), Vector2(2096.0, 2934.7), Vector2(2096.0, 3057.4), Vector2(2062.0, 3152.4),
-		Vector2(1968.1, 3184.0), Vector2(1968.0, 3303.0), Vector2(1848.1, 3312.0), Vector2(1725.5, 3312.0),
-		Vector2(1602.8, 3312.0), Vector2(1519.9, 3358.1), Vector2(1520.0, 3480.8), Vector2(1529.2, 3596.9),
-		Vector2(1615.9, 3566.6), Vector2(1616.0, 3505.0), Vector2(1616.0, 3382.4), Vector2(1637.6, 3280.1),
-		Vector2(1760.3, 3280.0), Vector2(1808.0, 3210.5), Vector2(1878.8, 3151.9), Vector2(2001.4, 3152.0),
-		Vector2(2064.0, 3094.1), Vector2(2064.0, 2971.4), Vector2(2086.0, 2866.0), Vector2(2208.4, 2864.0),
-		Vector2(2256.0, 2933.4), Vector2(2256.0, 3056.1), Vector2(2256.0, 3178.8), Vector2(2256.0, 3301.4),
-		Vector2(2362.2, 3312.0), Vector2(2384.0, 3419.6), Vector2(2384.0, 3542.2), Vector2(2384.0, 3664.9),
-		Vector2(2384.0, 3787.6), Vector2(2384.0, 3910.2), Vector2(2384.0, 4032.9), Vector2(2454.3, 4086.4),
+		Vector2(2149.7, 2864.0), Vector2(2027.0, 2864.0), Vector2(1904.3, 2864.0), Vector2(1781.7, 2864.0),
+		Vector2(1659.0, 2864.0), Vector2(1536.3, 2864.0), Vector2(1520.0, 2971.5), Vector2(1520.0, 3094.1),
+		Vector2(1520.0, 3216.8), Vector2(1520.0, 3339.5), Vector2(1520.0, 3462.1), Vector2(1520.0, 3584.8),
+		Vector2(1618.6, 3591.1), Vector2(1632.5, 3585.4), Vector2(1556.8, 3632.0), Vector2(1520.0, 3714.1),
+		Vector2(1436.9, 3760.0), Vector2(1314.3, 3760.0), Vector2(1191.6, 3760.0), Vector2(1076.4, 3769.9),
+		Vector2(1072.0, 3892.0), Vector2(1072.0, 4014.6), Vector2(1072.0, 4137.3), Vector2(1154.6, 4176.0),
+		Vector2(1277.2, 4176.0), Vector2(1360.2, 4129.7), Vector2(1430.0, 4080.0), Vector2(1552.7, 4080.0),
+		Vector2(1675.4, 4080.0), Vector2(1798.0, 4080.0), Vector2(1920.7, 4080.0), Vector2(2043.3, 4081.4),
+		Vector2(2166.0, 4082.9), Vector2(2288.7, 4084.4), Vector2(2411.3, 4086.0), Vector2(2534.0, 4087.5),
 	]],
 ]
 
@@ -1788,7 +1795,7 @@ func _passes_within(map: CityMap, path: Array[Vector2i], point: Vector2, reach: 
 	return false
 
 ## A door body stands in the middle of its two-lane sidewalk
-## (`BodyStance._centred_on_the_pavement_band()`), on the line between two lanes, so each lane's
+## (`BodyStance._stood_at()`), on the line between two lanes, so each lane's
 ## centre is exactly half a tile off the body's crossing axis: both lanes are the crossing, and the
 ## lane beside them is door reach. Read as neither, a door left no open way through its wall, so
 ## the plan gave up every door's reach and walked her into the hut from the side. The lanes are read

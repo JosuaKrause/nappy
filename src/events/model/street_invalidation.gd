@@ -8,7 +8,8 @@ extends RefCounted
 ## junction box she crosses (`WayAcrossRule`), her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
-## that closes ground (`MainRoadOpenRule`); no row put down on ground a seal or the region wall's bodies
+## that closes ground (`MainRoadOpenRule`); no standing body over the foot of one of the city's fixtures
+## (`FixtureGroundRule`); no row put down on ground a seal or the region wall's bodies
 ## take (`SharedGroundRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
@@ -61,6 +62,7 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
+	_rules.append(FixtureGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)

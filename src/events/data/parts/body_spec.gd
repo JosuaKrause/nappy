@@ -47,7 +47,7 @@ enum Lie {
 	## ask the spread's corner question.
 	ALONG,
 	## Across its street (`across_its_street()`): a stationary vehicle left broadside across the
-	## carriageway, the burnt-out car, where the moving van stands along the kerb, and a door's boom,
+	## carriageway, the burnt-out car, where the moving van stands along its sidewalk, and a door's boom,
 	## whose lowered arm is a capsule across the carriageway (`checkpoint_gate`). Decides which
 	## view it shows on a street (`BodyStance.stands_side_on()`) and so which way its body lies.
 	## **Only on a street**: on a junction or ground with no street the lay follows the body's
@@ -364,6 +364,21 @@ func solid_reach() -> float:
 	for piece in _laid:
 		furthest = maxf(furthest, piece.reach())
 	return furthest
+
+## **How far its body reaches from its middle across its street, in px**: its whole reach where it is laid across
+## the street (a spread, a rank, a vehicle left broadside), and its rounding where its spine runs along it, as a
+## parked vehicle's does. What says how much of its sidewalk it leaves (`SidewalkStance`). 0 for a row that stops
+## nothing.
+func half_across_its_street() -> float:
+	if obstructs_within() <= 0.0:
+		return 0.0
+	if _lie == Lie.PARKED_ALONG or _lie == Lie.AS_IT_FACES:
+		return _shape.rounding_radius()
+	return _shape.reach()
+
+## Whether it is somebody, a person or an animal, rather than an object or nothing on the ground.
+func is_somebody() -> bool:
+	return _stands_as == StandsAs.SOMEBODY
 
 ## Whether it says it is solid and has no shape to be solid as, a body that would stop nobody while
 ## claiming to (`solid()` is handed a shape, which GDScript cannot refuse to be null);

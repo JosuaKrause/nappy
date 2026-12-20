@@ -1231,7 +1231,7 @@ func clear_ground_kind(vertical: bool) -> int:
 func cannot_go_on(vertical: bool, tile: Vector2i) -> bool:
 	if _is_shut_ground(vertical, tile):
 		return true
-	# A stationary solid body standing in the street — a café, a construction band, a kerbed van.
+	# A stationary solid body standing in the street — a café, a construction band, a parked van.
 	# **A car has nowhere to step**: one lane per direction and the oncoming one is not an option,
 	# so a body that shuts its own lane is a wall to it and it turns at the last junction the way it
 	# does for a closure. The oncoming lane is named by a different tile and is untouched, which is the

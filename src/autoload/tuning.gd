@@ -516,7 +516,7 @@ const CAR_OUTER_RADIUS := 104.0
 
 # ------------------------------------------------- walkers round a solid body ---
 # What a walker does about a stationary solid body standing on its own lane — a café's tables, a
-# construction band, a kerbed van, a stall. *("yes every solid body should do that -- not
+# construction band, a parked van, a stall. *("yes every solid body should do that -- not
 # necessarily force a turn around but at least avoid the solid".)* It steps into the other lane of
 # its own footway and steps back after; only a body that takes **every** lane of that footway turns
 # it at the last junction, the way a seal does. See `WalkerStrategy._step_around_a_body()` and

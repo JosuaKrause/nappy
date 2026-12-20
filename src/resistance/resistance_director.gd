@@ -131,6 +131,9 @@ var _mark_drawer := SceneryDrawer.new()
 ## Where a pursuer the director sends at her may start (`SpawnSiting`), handed in by `setup()`: the
 ## rules a start is held to and the searches that answer one (`_draw_arrival_position()`).
 var _spawn_siting: SpawnSiting
+## What asks whether a body the director stands by itself (a task's van, the man shouting) would stand
+## over the foot of one of the city's fixtures (`FixtureGroundRule`), made by `setup()` over its map.
+var _fixture_ground: FixtureGroundRule
 ## The walk's events (`WalkEvents`), the day's events' own (`EventManager.walk_events()`), from `setup()`.
 var _walk: WalkEvents
 ## Builds a plan at a tile (`PlanBuilder`), the day's events' own (`EventManager.plan_builder()`),
@@ -343,6 +346,7 @@ func setup(rows: EventCatalogue, map: CityMap, run: RunState, events: EventManag
 		navigator: Navigator = null, spawn_siting: SpawnSiting = null) -> void:
 	_rows = rows
 	_map = map
+	_fixture_ground = FixtureGroundRule.new(map)
 	_mast_door_points = PackedVector2Array()
 	_run = run
 	_events = events
@@ -1737,7 +1741,7 @@ func _place_contact(step: ResistanceSteps.Step, rng: RandomNumberGenerator,
 	if step.target_kind == ResistanceSteps.TargetKind.MAST:
 		return _place_at_a_mast(rng, mark)
 	if step.target_kind == ResistanceSteps.TargetKind.SCAR:
-		return _pick_near(_fronts_a_fire_catches_on(), rng, mark)
+		return _pick_near(_fronts_a_fire_catches_on(), rng, mark, _rows.by_id(step.task_event_id))
 	if step.is_pickup:
 		if _pinned_mark != Vector2.INF:
 			return _the_pinned_mark()
@@ -1745,7 +1749,7 @@ func _place_contact(step: ResistanceSteps.Step, rng: RandomNumberGenerator,
 	var candidates: Array[Vector2i] = []
 	for type in step.placement:
 		candidates.append_array(_map.tiles_of_type(type as GameEnums.TileType))
-	return _pick_near(candidates, rng, mark)
+	return _pick_near(candidates, rng, mark, _rows.by_id(step.task_event_id))
 
 ## **A chalk mark's alley is chosen by its mouth**: every mouth the dawn draw (`_place_contact()`) and every
 ## relocation (`_nearest_alley_within()`) may choose, the mark standing one tile in from it
@@ -1888,10 +1892,13 @@ const TASK_HALF_EXTENT := Vector2(3.0, 4.0) * Tuning.TILE_SIZE
 ## `_pick_reachable()` draws, with every refusal it makes. When no candidate stands on the edge, the
 ## qualifying tile nearest the mark anywhere in `candidates` stands in (`_nearest_to_the_mark()`),
 ## so a task is never left with nowhere to go. With no mark (`Vector2.INF`: a rig that places a task
-## without reading one) the whole pool is drawn from, as before.
-func _pick_near(candidates: Array[Vector2i], rng: RandomNumberGenerator, mark: Vector2) -> Vector2:
+## without reading one) the whole pool is drawn from, as before. **A tile the body of `row` would stand
+## over a fixture's foot on is no place for it** (`_stands_over_a_foot()`): where the draw lands on
+## one it is drawn again, and the fallback passes it over, so every other draw is the one it was.
+func _pick_near(candidates: Array[Vector2i], rng: RandomNumberGenerator, mark: Vector2,
+		row: EventDef = null) -> Vector2:
 	if mark == Vector2.INF:
-		return _pick_reachable(candidates, rng)
+		return _pick_reachable(candidates, rng, false, Vector2.INF, row)
 	var her := _where_she_read_it(mark)
 	_draw_the_ground_round_her(mark, MarkReach.near(_map.lattice()))
 	_follow_the_paths_to_the_edge(her)
@@ -1901,10 +1908,10 @@ func _pick_near(candidates: Array[Vector2i], rng: RandomNumberGenerator, mark: V
 				SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, _task_drawn, _map.tile_to_world(tile)):
 			continue
 		near.append(tile)
-	var at := _pick_reachable(near, rng, false, her)
+	var at := _pick_reachable(near, rng, false, her, row)
 	if at != Vector2.INF:
 		return at
-	var nearest := _nearest_to_the_mark(candidates, mark)
+	var nearest := _nearest_to_the_mark(candidates, mark, row)
 	_trace.note("contact", ("nothing qualifies where a path reaches the %.0fpx circle round her; " +
 			"the nearest that does is %s") % [MarkReach.near(_map.lattice()), "none" if nearest == Vector2.INF
 			else "%.0fpx away" % nearest.distance_to(mark)])
@@ -1932,7 +1939,7 @@ func _she_stands_at(mark: Vector2) -> Vector2:
 ## the candidates are asked nearest first, each for what is cheap to ask before the units along
 ## its way are drawn, the nearest found again by a scan after each refusal, so the first that
 ## passes is the answer and neither is the pool drawn through nor the whole of it ordered.
-func _nearest_to_the_mark(candidates: Array[Vector2i], mark: Vector2) -> Vector2:
+func _nearest_to_the_mark(candidates: Array[Vector2i], mark: Vector2, row: EventDef = null) -> Vector2:
 	var ground := _spawn_siting.ask_of_ground(TASK_BOX)
 	var refused := {}
 	while true:
@@ -1950,7 +1957,8 @@ func _nearest_to_the_mark(candidates: Array[Vector2i], mark: Vector2) -> Vector2
 				continue
 			if not _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, ground, world) \
 					or not _reachable_from_home(candidates[index]) \
-					or not _spawn_siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, world):
+					or not _spawn_siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, world) \
+					or _stands_over_a_foot(row, world):
 				continue
 			nearest = index
 			nearest_distance = distance
@@ -2868,7 +2876,7 @@ static func target_ground(map: CityMap, day: int,
 ##
 ## **Never inside a solid event body, either — but checked after the draw, not folded into the
 ## pool.** `CityMap.is_obstructed()` is the day's own record of where a café's tables, a
-## construction band, a kerbed van or any other stationary body stands, filled by
+## construction band, a parked van or any other stationary body stands, filled by
 ## `EventManager.start_day()` from the dawn's plan before this director ever runs and by each unit
 ## as it draws (`EventStreaming.add()`) — an open, walkable tile can still have a body parked on it,
 ## which `is_walkable()` has no way to see.
@@ -2898,6 +2906,11 @@ static func target_ground(map: CityMap, day: int,
 ## (`target_ground()`; `docs/CITY.md`, "Guarantees"), and for them the check finds the tile the
 ## planning kept rather than hoping one survived.
 ##
+## **`row`, the row the director is about to stand there, keeps its body off a fixture's foot**: a
+## tile on which a body of it would stand over the foot of one of the city's lamps
+## (`_stands_over_a_foot()`) is no more open to it than a tile with a body on it, so a draw that lands
+## on one draws again and a draw that does not is unchanged. No row, a mark or a door, asks nothing.
+##
 ## **Avoids a tile a completed step already used, unless nothing else reachable is left (M177).**
 ## Landing a fresh mark back on the very alley an earlier step's mark stood at reads as the game
 ## reusing its own prop rather than "any alley she comes across" — but the avoidance never costs
@@ -2924,7 +2937,7 @@ static func target_ground(map: CityMap, day: int,
 ## `NarrowTargetPool.tiles()` drops those candidates from the door pool, before any
 ## candidate reaches this function, so `allow_held` never has to carry that exemption.
 func _pick_reachable(candidates: Array[Vector2i], rng: RandomNumberGenerator,
-		allow_held := false, her := Vector2.INF) -> Vector2:
+		allow_held := false, her := Vector2.INF, row: EventDef = null) -> Vector2:
 	var ground := _spawn_siting.ask_of_ground()
 	var legal := SpawnSiting.Rule.GROUND_EVEN_IF_HELD if allow_held \
 			else SpawnSiting.Rule.LEGAL_GROUND
@@ -2933,14 +2946,25 @@ func _pick_reachable(candidates: Array[Vector2i], rng: RandomNumberGenerator,
 	var free := func(tile: Vector2i) -> bool:
 		return _spawn_siting.allows(SpawnSiting.Rule.OPEN_TO_IT, ground, _map.tile_to_world(tile))
 	var open := func(tile: Vector2i) -> bool:
-		return free.call(tile) and _reachable_from_home(tile) \
-				and _she_can_be_sent_to(tile, her, free)
+		return free.call(tile) and not _stands_over_a_foot(row, _map.tile_to_world(tile)) \
+				and _reachable_from_home(tile) and _she_can_be_sent_to(tile, her, free)
 	var tile := _draw_reachable(candidates, rng, stands, open,
 			_run.facts().completed_resistance_alley_tiles())
 	if tile == NO_TILE:
 		return Vector2.INF
 	_ground = tile
 	return _map.tile_to_world(tile)
+
+## **Whether the body of `row`, stood by the director at `at`, would
+## stand over the foot of a fixture**: the one question the day's placement asks of every body that
+## stands still (`FixtureGroundRule.stands_over_a_foot()`), put with the heading the spawner gives a
+## body stood with no plan (`PlanBuilder.unplanned_heading()`). A task's rider stands still wherever
+## it is stood. False with no row.
+func _stands_over_a_foot(row: EventDef, at: Vector2) -> bool:
+	if row == null:
+		return false
+	return _fixture_ground.stands_over_a_foot(row, at,
+			PlanBuilder.unplanned_heading(_map, row, at))
 
 ## **The draw `_pick_reachable()` makes, as a pure function of what it is handed**: the
 ## candidates, the day's stream, whether a tile is legal ground to stand on (`stands`), whether
