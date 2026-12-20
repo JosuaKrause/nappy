@@ -3,7 +3,7 @@
 **Claim.** At an ordinary crossing one lamp stands at one corner, its foot behind both road edges and its arm over a road; she is drawn behind its shaft when
 her feet are north of its foot and in front of it when they are south; a crossing of the main road and the end of a precinct have none.
 
-**Source.** Commit `0e7bf8678feb03188b009034228b74b4046e055a` (kept by `refs/pull/PRNUM/head`), step 2 of spotted-moose, "a lamp stands at a corner of every ordinary crossing".
+**Source.** Commit `0e7bf8678feb03188b009034228b74b4046e055a` (kept by `refs/pull/2469/head`), step 2 of spotted-moose, "a lamp stands at a corner of every ordinary crossing".
 
 **Limits.** Seeds 4242 and 4, by day, on days 2, 3 and 4, at the window's 1280 by 720, where the world is drawn at twice its size. The lamps are unlit: no lit picture is
 drawn yet. The dev flag `--invincible` holds the meter and the clock, so neither is a reading. The walks are scripts, not a person's. The stills show a handful of
