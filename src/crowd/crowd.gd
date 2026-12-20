@@ -1493,18 +1493,17 @@ func car_that_struck_her() -> CrowdAgent:
 ## below, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
 ## short instead.
 ##
-## **Timed from the nose**, which is what reaches her: timed from the car's middle, the half of it in
-## front would come out of her warning. **Only once it drives fast enough to run her over**
-## (`Tuning.CAR_STRIKE_MIN_SPEED`): the nose of a car that rolls to a stand in a queue is no danger to
-## her beside it, and would sound at her every time it stops.
+## **When it sounds is the car's own** (`CarStrategy.finds_her_ahead()`), from the way it would cover in
+## `seconds`: timed from its nose, counted while it speeds up over the way it covers speeding up to its own
+## speed, and before it drives off from a stand it made for her, the stand being the car's answer to her
+## within that reach. The crowd finds her in front of it, which is a question about the pair of them.
 func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
 	var forward := agent.heading()
 	var offset := here - agent.global_position
 	var ahead := offset.dot(forward)
-	var nose := Tuning.CAR_STRIKE_HALF_LENGTH if agent.speed() >= Tuning.CAR_STRIKE_MIN_SPEED else 0.0
-	if ahead <= 0.0 or ahead - nose > agent.speed() * seconds:
+	if ahead <= 0.0 or absf(offset.dot(Vector2(-forward.y, forward.x))) > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
 		return false
-	if absf(offset.dot(Vector2(-forward.y, forward.x))) > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
+	if not agent.lane().strategy().finds_her_ahead(ahead, seconds):
 		return false
 	if _bus and not agent.mood().is_startled():
 		_bus.car_near_miss.emit(here)

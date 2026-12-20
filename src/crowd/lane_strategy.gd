@@ -260,6 +260,11 @@ func blocked_by_a_figure() -> bool:
 func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 	pass
 
+## **The crowd found her `_ahead` px in front of its centre**, on the road in its way, where the horn is
+## `_seconds` long (`Crowd._horn()`): answers whether it sounds its horn at her, for a kind that has one.
+func finds_her_ahead(_ahead: float, _seconds: float) -> bool:
+	return false
+
 ## **Gives way, on this step, to the movers that keep their course** — event figures, event cars and
 ## cordon officers (`SeparationPass`, the map's): changes the step its mover has proposed
 ## (`LaneMover._move`) before the mover's own check holds it to the tiles it may stand on, for a kind

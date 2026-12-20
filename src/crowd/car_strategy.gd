@@ -38,6 +38,8 @@ enum TurnRoundCause {
 	STOPPED_NO_ROOM,  ## At rest with less than a nose's length of manoeuvring room in front.
 }
 
+## How hard a car speeds up, in px/s each second: what its horn counts the way it covers by while it speeds up
+## (`travel_speeding_up()`).
 const CAR_ACCELERATE := 150.0
 
 ## The deceleration a car *aims* at when it eases up to a stop line, as opposed to `Tuning.CAR_BRAKE`,
@@ -82,6 +84,19 @@ var _turned_on_this_approach := false
 ## `TURN_WAIT_SECONDS`.
 var _waited_to_turn := 0.0
 
+## Whether this car's last give-way sped it up (`_give_way()`): what the crowd reads its horn by
+## (`finds_her_ahead()`). The tick's own crowd asks before the car steps, so it reads the last tick's answer.
+var _speeding_up := false
+
+## The horn, in seconds, of the road she stands on when the crowd last found her within the reach this car's
+## speeding up would have (`finds_her_ahead()`), or `INF` for not; the next give-way reads and forgets it.
+var _her_within_reach := INF
+
+## Seconds this car has stood for her while it would otherwise have driven off (`_stand_for_her()`): it sounds
+## its horn once it has stood a horn's length, and drives off once it has stood two. Back to nothing once she
+## is out of its reach.
+var _stood_for_her := 0.0
+
 
 ## What stands in a car's way today along a street that runs up the screen, and along one that runs across
 ## it: the closures and its own lane where a body shuts it (`ShutLanes`). A soft seal takes only the
@@ -111,6 +126,18 @@ const SHADOW_ACROSS := 30.0
 ## against `Tuning.CAR_ZEBRA_SIGHT` in `tests/crowd_rig.gd`.
 static func braking_distance(speed: float) -> float:
 	return speed * speed / (2.0 * Tuning.CAR_BRAKE)
+
+## **How far a car going `speed` drives in `seconds` if it speeds up to its own speed `own`** at
+## `CAR_ACCELERATE` and holds it there: `speed × seconds` for a car already at its own speed. What a car's horn
+## counts while it speeds up, and the reach a car that is not speeding up does not begin to speed up within
+## (`finds_her_ahead()`), so the horn of a car pulling off is as long before its nose reaches her as at its speed.
+static func travel_speeding_up(seconds: float, speed: float, own: float) -> float:
+	if speed >= own:
+		return speed * seconds
+	var speeding := (own - speed) / CAR_ACCELERATE
+	if seconds <= speeding:
+		return speed * seconds + CAR_ACCELERATE * seconds * seconds * 0.5
+	return (own * own - speed * speed) / (2.0 * CAR_ACCELERATE) + own * (seconds - speeding)
 
 ## A car's ground shape — a capsule along its travel axis, sized from `SHADOW_ALONG` and
 ## `SHADOW_ACROSS`: `radius` is half the across measurement and `half_length` is what is left of
@@ -224,6 +251,14 @@ func on_the_road_clear() -> void:
 func on_turned_round() -> void:
 	_lane.turn_round_into(CrowdLanes.road_lane(_lane.street(), _lane.direction()))
 	claim_the_road_here()
+
+## A car that leaves the field and comes back in elsewhere has stood for nobody and sped up from nothing there.
+##
+## Overrides LaneStrategy.on_recycled.
+func on_recycled() -> void:
+	_speeding_up = false
+	_her_within_reach = INF
+	_stood_for_her = 0.0
 
 ## A car has no gait, and its stride is its own length, the same 52px the body is measured over.
 ##
@@ -371,8 +406,63 @@ func _give_way(delta: float) -> void:
 		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `Tuning.CAR_BRAKE` does instead.
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
 	wanted = minf(wanted, _following_speed())
+	wanted = _stand_for_her(wanted, delta)
+	_speeding_up = wanted > _mover.speed()
 	var rate := Tuning.CAR_BRAKE if wanted < _mover.speed() else CAR_ACCELERATE
 	_lane.ease_speed_toward(wanted, rate * delta)
+
+## **A car that is not speeding up does not begin to while she is within the reach its speeding up would
+## have**: the speed `wanted` cut to the speed it has, and to a stand when that is too slow to strike anybody
+## (`Tuning.CAR_STRIKE_MIN_SPEED`), where a car creeping on would close on her under its horn. No horn that
+## starts as a car moves can be as early as the contract asks for her standing that near it (the traffic
+## fairness contract, the **crowd-traffic** skill), so the car stays where its horn would have been early
+## enough. One already speeding up goes on: it began with her out of that reach, so its horn
+## (`finds_her_ahead()`) comes a whole horn before its nose reaches her.
+##
+## **It does not stand for good.** Once it has stood a horn's length for her while nothing else held it, it
+## sounds its horn, and once it has stood two it drives off at her, the horn's whole length after the horn
+## began. A horn's length is twice what walking the road she stands on takes, so she crosses in front of a
+## car in less than it and no car sounds at somebody only crossing; a car held by something else as well (a
+## light, the car in front, a speed too slow to strike) is not counted as standing for her.
+func _stand_for_her(wanted: float, delta: float) -> float:
+	var horn := _her_within_reach
+	_her_within_reach = INF
+	if horn == INF:
+		_stood_for_her = 0.0
+		return wanted
+	var speed := _mover.speed()
+	if wanted <= speed:
+		return wanted
+	if speed >= Tuning.CAR_STRIKE_MIN_SPEED:
+		return speed
+	if wanted < Tuning.CAR_STRIKE_MIN_SPEED:
+		return 0.0
+	_stood_for_her += delta
+	return wanted if _stood_for_her >= 2.0 * horn else 0.0
+
+## **Whether it sounds its horn at her, `ahead` px in front of its centre** on the road in its way, where the
+## horn is `seconds` long (`Tuning.car_horn_time()`), and noted for its next give-way where she is within the
+## reach its speeding up would have (`_stand_for_her()`).
+##
+## **Timed from the nose**, which is what reaches her. **While it speeds up, over the way it covers speeding up to
+## its own speed** (`travel_speeding_up()`), so a car pulling off sounds a whole horn before its nose reaches
+## her, as a car at its speed does; otherwise over the speed it has. **A car slower than one that can strike
+## (`Tuning.CAR_STRIKE_MIN_SPEED`) and not speeding up counts from its middle**: the nose of a car that rolls to
+## a stand in a queue is no danger to her beside it, and would sound at her every time it stops. And it sounds
+## before it moves off from a stand for her (`_stand_for_her()`).
+##
+## Overrides LaneStrategy.finds_her_ahead.
+func finds_her_ahead(ahead: float, seconds: float) -> bool:
+	var speed := _mover.speed()
+	var own := _lane.cruise_speed()
+	if _speeding_up:
+		return ahead - nose <= travel_speeding_up(seconds, speed, own)
+	var from := nose if speed >= Tuning.CAR_STRIKE_MIN_SPEED else 0.0
+	var sounds := ahead - from <= speed * seconds
+	if not _lane.is_in_the_arc() and ahead - nose <= travel_speeding_up(seconds, speed, own):
+		_her_within_reach = seconds
+		sounds = sounds or _stood_for_her >= seconds
+	return sounds
 
 ## How far this car has to the stop line of a crossing it should give way at, or `INF` when
 ## there is nothing to give way to — nobody waiting, or **it is already too late to stop**.
