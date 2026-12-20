@@ -947,8 +947,8 @@ func _give_way_at_junctions() -> void:
 		# (`box_held()`: a turn in the street has none), and its distance is read down the lane it
 		# is leaving, so counted here it would be told to hold at a line it is already past: two
 		# cars turning round before a box neither can enter, one from each side, would each be the
-		# other's car in front (`_can_clear_the_box()`) and stand mid-arc for good. Stopping there
-		# would be stopping in the junction, the reason `CarStrategy` gives at a crosswalk.
+		# other's car in front (`_can_clear_the_box()`) and stand mid-arc for good; one alone could
+		# stand there too, held at a line 0 px ahead of it, across both lanes of its street.
 		if agent.lane().is_in_the_arc():
 			continue
 		var distance := agent.distance_to_junction()
