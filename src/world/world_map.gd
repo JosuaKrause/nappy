@@ -89,7 +89,7 @@ func listed_moves() -> ProposedMoves:
 func day_record_version() -> int:
 	return _day_record_version
 
-## **The city's fixtures, today the street trees alone** (`CityFixtures`): which there are and where, the tiles the day is refused for them, the streets that have one and the one nearest a place.
+## **The city's fixtures, the street trees and the crossings' lamps** (`CityFixtures`): which there are and where, the tiles the day is refused for them, the streets that have one and the one nearest a place.
 ## The city lays its own (`CityMap.lay_fixtures()`); a map that is no city answers one that holds nothing.
 func fixtures() -> CityFixtures:
 	return _fixtures
