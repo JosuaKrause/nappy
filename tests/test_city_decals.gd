@@ -33,6 +33,7 @@ func _test_a_day_start_lays_no_chunk_at_the_previous_days_view(t: TestRunner) ->
 	var library := AtlasLibrary.new()
 	library.acquire(CityDecals.DECORATION_ATLAS)
 	var decals := CityDecals.new()
+	decals.use_grid(TileGrid.even())
 	decals.use_atlas(library)
 	decals.draw_through(RecordingSceneryDrawer.new())
 	decals.stream_in_chunks()

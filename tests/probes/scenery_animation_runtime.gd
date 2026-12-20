@@ -77,7 +77,7 @@ func _ready() -> void:
 	clock.tile = _tile
 	_fixtures.add_child(clock)
 	_water.use_tile(_tile)
-	_water.configure(cells)
+	_water.configure(cells, TileGrid.even())
 	_watch(_water, "water_surface")
 	if DisplayServer.get_name() == "headless":
 		print("Fixture construction passed; drawing requires a display")

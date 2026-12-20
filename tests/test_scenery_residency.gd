@@ -216,7 +216,7 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 			"leaving retention frees actual ground chunks")
 	for tile in cells:
 		if not far.grow(SceneryResidency.RETAIN_MARGIN).intersects(
-				SceneryGround.bounds(SceneryGround.key_for(tile))):
+				SceneryGround.bounds(SceneryGround.key_for(tile), scene.map.grid())):
 			t.check(GroundCells.source_id(scene.ground, tile) == -1, "distant cells have no resident owner")
 	building.show_day(12)
 	building.show_condition(Building.Condition.BOARDED)
@@ -268,7 +268,7 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 	var shore := _view(Vector2(map.world_size().x * 0.5, map.world_size().y + 100))
 	scene.scenery.update(shore, true)
 	var water_count := 0
-	for chunk: TileMapLayer in scene.ground.chunks().values():
+	for chunk: SceneryRegion in scene.ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SceneryWater:
 				water_count += 1
@@ -524,7 +524,7 @@ func _use_mode(scene: Scene, mode: SceneryGround.Mode) -> void:
 func _ring_keys(scene: Scene, view: Rect2, count: int) -> Array[Vector2i]:
 	var keys: Array[Vector2i] = []
 	for candidate in scene.ground.keys_in(view.grow(SceneryResidency.LOAD_MARGIN)):
-		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate)):
+		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate, scene.map.grid())):
 			continue
 		if scene.ground.chunks().has(candidate):
 			scene.ground.release(candidate)
@@ -533,17 +533,16 @@ func _ring_keys(scene: Scene, view: Rect2, count: int) -> Array[Vector2i]:
 			break
 	return keys
 
-## What ALL and ONE build: the region as one layer, so one renderer quadrant and one water surface.
+## What ALL and ONE build: the region as one region, so one water surface.
 func _all_prepared(ground: SceneryGround, keys: Array[Vector2i]) -> bool:
 	return keys.all(func(key: Vector2i) -> bool: return ground.chunks().has(key))
 
 func _check_whole_layout(t: TestRunner, scene: Scene, key: Vector2i) -> void:
-	var layer: TileMapLayer = scene.ground.chunks()[key]
+	var layer: SceneryRegion = scene.ground.chunks()[key]
 	var surfaces := 0
 	for child in layer.get_children():
 		surfaces += int(child is SceneryWater)
-	t.check(layer.rendering_quadrant_size >= SceneryGround.CHUNK_TILES and surfaces <= 1,
-			"a whole-region mode builds one renderer quadrant and at most one water surface")
+	t.check(surfaces <= 1, "a whole-region mode builds at most one water surface")
 
 func _test_all_mode(t: TestRunner, seed_value: int) -> void:
 	var scene := _scene_for(t, seed_value)
@@ -721,7 +720,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 		ground.release(key)
 	var used := GroundCells.used_cells(ground).size()
 	t.check(not ground.prepare_step(key), "one step leaves a ground region unfinished")
-	var layer: TileMapLayer = _unfinished_layer(ground, key)
+	var layer: SceneryRegion = _unfinished_layer(ground, key)
 	var identity := layer.get_instance_id()
 	t.check(not ground.chunks().has(key) and GroundCells.used_cells(ground).size() == used,
 			"unfinished ground is excluded from every resident-cell query")
@@ -755,7 +754,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 	# Choose an actual load-ring region and remove it so ordinary maintenance must step it.
 	var view := scene.home_view()
 	for candidate in ground.keys_in(view.grow(SceneryResidency.LOAD_MARGIN)):
-		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate)):
+		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate, scene.map.grid())):
 			continue
 		if ground.chunks().has(candidate):
 			ground.release(candidate)
@@ -771,7 +770,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 				"repeated updates in one process frame cannot drain the ground job")
 		var away := view
 		# Put this candidate between the load and retention boundaries, while preserving size.
-		away.position.x = SceneryGround.bounds(key).end.x + SceneryResidency.LOAD_MARGIN + 1
+		away.position.x = SceneryGround.bounds(key, scene.map.grid()).end.x + SceneryResidency.LOAD_MARGIN + 1
 		scene.scenery.use_view(away)
 		scene.scenery.update(away)
 		t.check(ground.pending().has(key) and _step_of(ground, key) == progress \
@@ -784,7 +783,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 				"canceling a job cannot bypass its region's process-frame step fence")
 	# The destination is pending when the camera arrives, which is the state a half-built region
 	# must not be drawn in: the relocation finishes that same layer rather than skipping it.
-	var destination := Rect2(SceneryGround.bounds(key).get_center() - view.size / 2, view.size)
+	var destination := Rect2(SceneryGround.bounds(key, scene.map.grid()).get_center() - view.size / 2, view.size)
 	ground.prepare_step(key)
 	layer = _unfinished_layer(ground, key)
 	scene.scenery.update(destination, true)
@@ -813,13 +812,13 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 	_free(scene)
 
 ## The layer the ground holds for the resident region `key`.
-func _resident_layer(ground: SceneryGround, key: Vector2i) -> TileMapLayer:
+func _resident_layer(ground: SceneryGround, key: Vector2i) -> SceneryRegion:
 	return ground.chunks()[key]
 
 ## The layer the ground holds for the unfinished region `key`.
-func _unfinished_layer(ground: SceneryGround, key: Vector2i) -> TileMapLayer:
+func _unfinished_layer(ground: SceneryGround, key: Vector2i) -> SceneryRegion:
 	var job: Dictionary = ground.pending()[key]
-	return job.layer
+	return job.region
 
 ## How many steps the ground has taken of the unfinished region `key`.
 func _step_of(ground: SceneryGround, key: Vector2i) -> int:

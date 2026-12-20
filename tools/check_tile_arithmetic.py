@@ -34,8 +34,8 @@ the number is itself one factor of a longer product (`Tuning.TILE_SIZE * 2 * til
 (`fposmod`, `posmod`, `fmod`, `snappedf`, `snappedi`) with the size or a literal 32 among its arguments, however
 nested, and a division by a literal `32` or `32.0` on a line that floors, are the divide kind. Another class's copy
 of the size, named where the constant is declared (`Building.TILE`), counts as the size where it is read. And
-**`TileGrid.even()` is the kind `even`**, listed like the others: a reader that asks the even grid names no map, so it is
-right only where every tile is 32.
+**`TileGrid.even()` is the kind `even`**, listed like the others: a reader that asks the even grid names no map, so it
+is right only where every tile is 32.
 
 A remainder (`int(at.x) % Tuning.TILE_SIZE`), an integer division of a place cast with `int()`, a product assigned
 with `*=`, a product with a `Vector2(Tuning.TILE_SIZE, ...)` and a call of `tile_of()` on any receiver are caught too.
@@ -155,13 +155,7 @@ ALLOWED: dict[tuple[str, str, str], str] = {
 LATER: dict[tuple[str, str, str], str] = {}
 
 # file under the root -> the step of the tile plan that converts it.
-STILL_TO_DO: dict[str, str] = {
-    "src/city/city_decals.gd": "W4, the ground laid into each tile's rectangle",
-    "src/city/scenery_ground.gd": "W4, the ground laid into each tile's rectangle",
-    "src/city/sea_wall_splash.gd": "W4, the ground laid into each tile's rectangle",
-    "src/city/south_water_tile.gd": "W4, the ground laid into each tile's rectangle",
-    "src/dev/debug_layers.gd": "W4, the ground laid into each tile's rectangle",
-}
+STILL_TO_DO: dict[str, str] = {}
 
 
 def size_pattern(names: set[str]) -> re.Pattern[str]:
