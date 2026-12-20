@@ -70,8 +70,9 @@ authorization does not make PNG-first the default for another family. What a scr
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
 `art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/{mother,father,stroller}/`,
 the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
-(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/` and the burning building's fire,
-`art/illustrated/burning-building/`.
+(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the burning building's fire,
+`art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
+and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`).
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.

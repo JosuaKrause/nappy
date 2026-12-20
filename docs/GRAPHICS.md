@@ -566,7 +566,7 @@ renders every picture and every shadow, from the model of
 
 ### The long shadows
 
-What the modelled people and cars cast, the crowd's, the policeman, the robber, the guard and the police car:
+What the modelled people, cars and street fixtures cast, the crowd's, the policeman, the robber, the guard, the police car and the lamps, lights, boxes, hydrants, bicycle stands and bins of the street:
 `art/illustrated/long-shadows/`, pictures rendered
 from the same models, a direct PNG family with no SVG. A shadow is the model pressed flat onto the
 ground along the light, half its height to the west and half to the south, and drawn in `Palette.SHADOW`,
@@ -587,13 +587,15 @@ so it falls the way a building's does and starts at the feet or the wheels.
   pictures, and the suites hold the three points in the code (`WalkerFigure.GROUND_POINT_ON_THE_SHADOW`,
   `CarLook.GROUND_LINE_ON_THE_SHADOW`, `ModelledVehicle.ground_point_on_the_shadow()`) to it.
 - **Another length** is the constant `LENGTH` of `shadows.py`, which `car_shadows.py` and, through it,
-  `police_shadows.py` read too, and the policeman's, the robber's and the guard's renders' own `LENGTH`, then a run of
-  all six scripts, so that nobody keeps
-  the old length. Their pictures go in the place of these, the crowd's cars' from `car_shadows.py` and
-  the police car's from `police_shadows.py`, since `shadows.py` and `police_car.py` render them with open arches. `shadows.py` writes a whole new `shadows.json`, so the entry
-  `car` is put back with the canvas and the point `car_shadows.py` writes, and `police_car` with those
-  `police_shadows.py` writes. Then the points in the code, and `RoofSilhouettes.FALL`, the length of the
-  shadows on the roofs, which is this one seen in the picture.
+  `police_shadows.py` read too, and the policeman's, the robber's and the guard's renders' own `LENGTH`; the
+  fixtures' `shadows.py` (below) is the seventh, which reads the `LENGTH` of the walkers' script. Then a run of
+  all seven, so that nobody keeps the old length, **the fixtures' last**: `shadows.py` of the walkers writes a whole
+  new `shadows.json`, so the entry `car` is put back with the canvas and the point `car_shadows.py` writes, and
+  `police_car` with those `police_shadows.py` writes, and the fixtures' script puts its eleven entries into it with
+  `--into` and keeps every other one. Their pictures go in the place of these, the crowd's cars' from `car_shadows.py`
+  and the police car's from `police_shadows.py`, since `shadows.py` and `police_car.py` render them with open arches.
+  Then the points in the code, and `RoofSilhouettes.FALL`, the length of the shadows on the roofs, which is this one
+  seen in the picture.
 - **The street's fixtures cast one too**, 39 pictures named as the picture they stand under but for its state, a lamp's `_lit`, a light's colors and the bin's three fillings sharing one: `street_lamp_<way>`, `signal_<way>`,
   `walk_<way>`, `hydrant_<way>`, `mailbox_<way>`, `relay_box_<way>`, `news_boxes_<way>`, `bicycle_<way>`, `post`, `bike_stand_{across,up}`, `bin` and `bin_over_{a,b,c}`; the trash on the ground has none. They are made by `shadows.py` of
   the [fixtures' record](evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/README.md), which runs the walkers' two scripts on the fixtures' models, one canvas to a kind with the middle of the foot at its `anchor` in `shadows.json`

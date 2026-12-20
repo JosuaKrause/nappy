@@ -10,7 +10,7 @@ The lamps, the light for people on foot and the rest are among the "new addition
 
 `art/illustrated/street-fixtures/`: 63 pictures, each its render byte for byte: the street lamp dark and lit, the traffic light in its states, the light for people on foot, the hydrant and its post, the mailbox and the relay mailbox, three newspaper boxes, the bicycle stand and the bicycle, the bin in its fillings and the trash round it. Each one's foot and ground point are in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/`. They are baked on `street_kit`, the page the traffic light is drawn from, read once at startup and held.
 
-**Each thing casts the long shadow of its own shape**, rendered from the model it is drawn from, as a walker and a car do; the pictures are on the shadows' page. The plan named no shadow, and the orchestrating session picked the long one over an oval under the foot, which a person standing beside the lamp does not have.
+**Each thing casts the long shadow of its own shape**, rendered from the model it is drawn from, as a walker and a car do; the pictures are on the shadows' page. The plan named no shadow, and the orchestrating session picked the long one over an oval under the foot, which a person standing beside the lamp does not have. That is the orchestrating session's pick and not the player's words, open to the player's overturn; the entry README lists it under "Proposed, not asked for".
 
 ## Not installed
 

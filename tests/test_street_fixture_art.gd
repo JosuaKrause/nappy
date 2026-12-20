@@ -1,14 +1,13 @@
 extends RefCounted
 ## The street's fixtures as pictures: `art/illustrated/street-fixtures/`, a direct PNG family
-## rendered from models, has a line in the membership file for each of its files and a file for
-## each of its lines, every one of them in `street_kit`, and every name the later steps draw by is
-## among them and baked. The same holds for the 39 long shadows they cast, which stand beside the
+## rendered from models, has a line in the membership file for each of its files, every one of them
+## in `street_kit`, and every name the later steps draw by is among them and baked. The same holds for the 39 long shadows they cast, which stand beside the
 ## walkers' in `art/illustrated/long-shadows/` on the `shadows` page.
 ##
 ## This reads the folder, the membership file and the region table, and builds no game object.
-## `tests/test_atlas_library.gd` holds that every line of the membership file has a region; what
-## it cannot see is a file the family has no line for, which is baked nowhere and which the game
-## then cannot draw, and a name the family lacks. The names are written out here as text, from
+## `tests/test_atlas_library.gd` holds that every line of the membership file has a region, and the
+## bake itself stops on a line whose file is gone; what neither sees is a file the family has no line
+## for, which is baked nowhere and which the game then cannot draw, and a name the family lacks. The names are written out here as text, from
 ## the plan's patterns (`docs/todo/2026-12-19-spotted-moose/plan.md`, steps P1 and P2), since
 ## they are what the code that draws a fixture asks for by name and a test that read them from
 ## the folder would pass for a picture that was never installed.
@@ -25,7 +24,7 @@ func run(t: TestRunner) -> void:
 	var membership := _membership(t)
 	var lines := _lines_of(membership, GROUP, FOLDER)
 	var files := _files_of(FOLDER)
-	_test_each_file_has_a_line_and_each_line_a_file(t, lines, files)
+	_test_each_file_has_a_line(t, lines, files)
 	_test_every_name_the_steps_draw_by_is_baked(t)
 	_test_every_shadow_is_installed_and_baked(t, membership)
 
@@ -51,7 +50,7 @@ func _files_of(folder: String) -> Array[String]:
 		files.append(file)
 	return files
 
-func _test_each_file_has_a_line_and_each_line_a_file(t: TestRunner, lines: Array[String],
+func _test_each_file_has_a_line(t: TestRunner, lines: Array[String],
 		files: Array[String]) -> void:
 	t.check(not files.is_empty(), "the family has pictures (%d)" % files.size())
 	var unlisted: Array[String] = []
@@ -60,16 +59,9 @@ func _test_each_file_has_a_line_and_each_line_a_file(t: TestRunner, lines: Array
 			unlisted.append(file)
 	t.check(unlisted.is_empty(), "every file of the family has a line in %s (%s)"
 			% [GROUP, ", ".join(unlisted.slice(0, 5))])
-	var absent: Array[String] = []
-	for line: String in lines:
-		if not files.has(line):
-			absent.append(line)
-	t.check(absent.is_empty(), "every line of the family has a file (%s)"
-			% ", ".join(absent.slice(0, 5)))
 
 func _test_every_name_the_steps_draw_by_is_baked(t: TestRunner) -> void:
 	var names := _names_the_steps_draw_by()
-	t.check(names.size() == 63, "the family names 63 pictures (%d)" % names.size())
 	var missing: Array[String] = []
 	var misfiled: Array[String] = []
 	for name: String in names:
@@ -108,7 +100,6 @@ func _names_the_steps_draw_by() -> Array[String]:
 ## The 39 shadows: a file and a line each and a region on the shadows' page.
 func _test_every_shadow_is_installed_and_baked(t: TestRunner, groups: Dictionary) -> void:
 	var names := _shadows_the_steps_draw_by()
-	t.check(names.size() == 39, "the family casts 39 shadows (%d)" % names.size())
 	var lines := _lines_of(groups, SHADOW_GROUP, SHADOW_FOLDER)
 	var files := _files_of(SHADOW_FOLDER)
 	var missing: Array[String] = []

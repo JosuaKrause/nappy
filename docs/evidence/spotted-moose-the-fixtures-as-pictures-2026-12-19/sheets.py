@@ -184,6 +184,15 @@ def shown(name: str) -> bool:
     return True
 
 
+def shadow_below(name: str, kinds: dict) -> int:
+    """How far a shadow reaches under the ground point it is laid by, so that a row is as high as its longest needs."""
+    shadow = "walker_" if name == "walker_" else shadow_name(name)
+    if shadow is None:
+        return 0
+    kind = kinds["walker" if shadow == "walker_" else shadow_kind(shadow)]
+    return kind["canvas"][1] - kind["anchor"][1]
+
+
 def shadows_sheet(table: dict, out: Path) -> None:
     kinds = shadow_kinds()
     people = walker()
@@ -193,7 +202,14 @@ def shadows_sheet(table: dict, out: Path) -> None:
         title = ", ".join(names)
         pictures = {n: Image.open(FIXTURES / f"{n}.png").convert("RGBA") for n in names}
         above = max([table[n]["foot"][1] for n in names] + [WALKER_GROUND[1]])
-        below = max([p.height - table[n]["foot"][1] for n, p in pictures.items()] + [people.height - WALKER_GROUND[1]])
+        below = max(
+            [p.height - table[n]["foot"][1] for n, p in pictures.items()]
+            + [
+                people.height - WALKER_GROUND[1],
+                *[shadow_below(n, kinds) for n in names],
+                shadow_below("walker_", kinds),
+            ]
+        )
         width = 8 + people.width + 8 + sum(p.width + 24 for p in pictures.values())
         strip = sidewalk(width + 40, above + below + 12)
         base = 6 + above

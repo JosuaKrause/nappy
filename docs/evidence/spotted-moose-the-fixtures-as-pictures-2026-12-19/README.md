@@ -36,12 +36,12 @@ the real ones. Today's traffic light in `signals.png` is the baked `signal_head`
 
 ## The shadows
 
-The long shadow of each shape, as the walkers and cars cast theirs (`GroundShadow.cast_picture()`, the coordinator's decision for the fixtures): 39 pictures in `art/illustrated/long-shadows/` beside the installed ones, so one canvas item draws them all. A name is the picture's but for its state, so `shadow_of(picture)` is the picture's name with `_lit`, the lamp's color or the bin's filling taken off.
+The long shadow of each shape, as the walkers and cars cast theirs (`GroundShadow.cast_picture()`; that a fixture casts one and not an oval is the orchestrating session's pick, open to the player's overturn): 39 pictures in `art/illustrated/long-shadows/` beside the installed ones, so one canvas item draws them all. A name is the picture's but for its state, so `shadow_of(picture)` is the picture's name with `_lit`, the lamp's color or the bin's filling taken off.
 
 - **One for each shape and way that differs**: `street_lamp_<way>`, `signal_<way>`, `walk_<way>` (the light for people on foot), `hydrant_<way>`, `mailbox_<way>`, `relay_box_<way>`, `news_boxes_<way>` and `bicycle_<way>` (four ways each, 32), `post`, `bike_stand_across`, `bike_stand_up`, `bin` and `bin_over_<a, b, c>`. None for the trash on the ground. The three fillings of the bin share the shut can, and the overflowing ones differ by their heap.
 - **Same sun, same camera, one function**: `shadows.py` runs `shadows.py` of `coral-hedgehog-long-shadows-2026-12-14` on the fixtures' models. The fixtures' own pressing (the outlines of `parts.json` are made from it) is the walkers' `pressed()` point for point, which it checks for every model; the sun is `LENGTH` 0.5 on both; the pictures are rendered by the same function (sixteen times the size, one ray to a pixel, the share covered as alpha, white, one canvas to a kind). So it is the models and not `parts.json`'s outlines, which trace a mask and keep 0.3 pixel of slack, that the pictures are made from.
 - **A walker's shadow made by this way equals the installed one**: the same run makes the 136 shadows of the crowd's walker through the same two functions, and 123 are byte for byte the installed pictures and the other 13 differ in one pixel (two in one) by one level of 255, the renderer's threads: the installed ones were made on another run of the same script.
-- **One for the states of a shape** is read from the pictures: the signal's and the light for people on foot's colors move a shadow by at most 7 levels of 255 in two pixels (east), and the bin's fillings by none. **A lit lamp's is not the dark one's**: its glass is larger, 35 pixels differ by up to 226 levels, 13 pixels of the 532 the shadow covers. The lamp has one shadow, the dark one's, as the coordinator decided; if the lit lamp's is wanted too it is the same script with the `_lit` model.
+- **One for the states of a shape** is read from the pictures: the signal's and the light for people on foot's colors move a shadow by at most 7 levels of 255 in two pixels (east), and the bin's fillings by none. **A lit lamp's is not the dark one's**: its glass is larger, 35 pixels differ by up to 226 levels, 13 pixels of the 532 the shadow covers. The lamp has one shadow, the dark one's, as the orchestrating session picked; if the lit lamp's is wanted too it is the same script with the `_lit` model.
 - **The post, and a stand from its end, as they come**: the post's shadow is 16 by 14 and the stand `bike_stand_up`'s 33 by 24 with its thin rails, and nothing is thickened.
 - **The ground point** of a shadow is the middle of the fixture's foot, `anchor` of its kind in `art/illustrated/long-shadows/shadows.json` (`street_lamp`, `signal`, `walk_light`, `hydrant`, `mailbox`, `relay_box`, `news_boxes`, `bicycle`, `post`, `bike_stand`, `bin`), and in the table below; it lies on the ground point of the picture it is cast by.
 
@@ -140,13 +140,13 @@ All from `renders/parts.json` of the folder each was rendered in, unchanged.
 ## Make it again
 
 The pictures and the first two sheets were made at feb12ec0aeaf78cae3afad3325350fa58d0253ae of the branch `feature-spotted-moose-the-fixtures-are-game-art` (the commit that adds the PNGs); the shadows and
-the third sheet at c081664566b9eccd0792586f92291e732beb9922 of it with the files of this folder as its pull request's head `refs/pull/2462/head` has them. Blender 5.2.5 LTS, no window. From the root of the repository, with `DIR` a folder outside it:
+the third sheet from the tree of c081664566b9eccd0792586f92291e732beb9922 (the branch before the shadows) with the files of this folder, which the pull request's head `refs/pull/2462/head` has. Blender 5.2.5 LTS, no window. From the root of the repository, with `DIR` a folder outside it:
 
 ```bash
 here=docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19
 tools/bake-atlases.sh
 blender --background --factory-startup --python-exit-code 1 --python $here/shadows.py -- --out DIR
-cp DIR/*.png art/illustrated/long-shadows/   # then the entries of `shadows_fixtures.json` into `shadows.json` and the lines into the membership file
+cp DIR/*.png art/illustrated/long-shadows/   # the fixtures' script goes after the walkers', cars' and others' (GRAPHICS.md, "The long shadows"), with `--into art/illustrated/long-shadows/shadows.json`
 uv run python $here/sheets.py
 for f in art/illustrated/street-fixtures/*.png; do
   n=$(basename $f)
