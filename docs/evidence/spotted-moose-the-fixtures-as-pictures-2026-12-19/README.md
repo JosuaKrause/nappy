@@ -56,14 +56,14 @@ The long shadow of each shape, as the walkers and cars cast theirs (`GroundShado
 | `street_kit` page | 534 by 392 | 518 by 558, 92% filled | the same |
 | `street_kit` as a file | 67,490 bytes | 133,638 bytes | the same |
 | `street_kit` in memory, RGBA | 837,312 bytes | 1,156,176 bytes | the same |
-| `shadows` members | 929 | 929 | 968 |
-| `shadows` page | 1073 by 1510 | the same | 1283 by 1308, 98% filled |
-| `shadows` as a file | 396,763 bytes | the same | 409,898 bytes |
-| `shadows` in memory, RGBA | 6,480,920 bytes | the same | 6,712,656 bytes |
-| all 12 pages in memory | 24.55 MB | 24.87 MB | 25.10 MB |
-| regions | 2851 | 2914 | 2953 |
+| `shadows` members | 975 | 975 | 1014 |
+| `shadows` page | 1318 by 1242 | the same | 1073 by 1600, 98% filled |
+| `shadows` as a file | 406,992 bytes | the same | 422,871 bytes |
+| `shadows` in memory, RGBA | 6,547,824 bytes | the same | 6,867,200 bytes |
+| all 12 pages in memory | 25.41 MB | 25.73 MB | 26.05 MB |
+| regions | 3190 | 3253 | 3292 |
 
-Twelve pages throughout: no page is added. `street_kit` and `shadows` are both held from startup for the life of the process (`RESIDENT_GROUPS` of `main.gd`), so the new pictures are read at boot with them, for every day, whether or not a day stands a fixture. The pictures cost 0.32 MB of memory and 66 KB in the export, the shadows 0.23 MB and 13 KB.
+Twelve pages throughout: no page is added. `street_kit` and `shadows` are both held from startup for the life of the process (`RESIDENT_GROUPS` of `main.gd`), so the new pictures are read at boot with them, for every day, whether or not a day stands a fixture. The pictures cost 0.32 MB of memory and 66 KB in the export, the shadows 0.32 MB and 16 KB.
 
 ## What each picture's foot is
 

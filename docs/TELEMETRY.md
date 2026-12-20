@@ -995,7 +995,7 @@ material or a draw call, so `draw_calls` and `render_objects` on the same seed r
 the split as without. The row counts the game's own `_draw()` calls in the frame by kind:
 `draws_crowd` (each `CrowdAgent`), `draws_events` (each `EventInstance`), `draws_halos` (each
 `EntityHalo` rim re-trace), `draws_scenery` (buildings, their roof objects, station layers and
-shadow chunks, decals, props, the city's edges, water and ground layers), `draws_badges`
+shadow chunks, decals, props, the park's people, the city's edges, water and ground layers), `draws_badges`
 (`DangerEdge`), `draws_player` (her stroller) and `draws_other` (traffic lights, chalk, closure
 and fence markers, the HUD's own drawing). Each but `draws_crowd` is counted by
 `FrameRecorder` listening to the node's `draw` signal (below), so a call that returns early is still

@@ -107,6 +107,8 @@ var _interior: InteriorScene
 ## a boot (`_simulation_builder()`), handed what every part is equipped with and what the
 ## developer's flags decide, and asked for the city's simulation and the building's.
 var _simulations: SimulationBuilder
+## The drawn view of this boot's screen (`_the_drawn_view()`), null until something is handed it.
+var _drawn_view: DrawnView = null
 ## The simulation standing in `_city` (`WorldSimulation`): the day's events, the crowd, the poster
 ## walls and the blackout. Stood with the city, by `_build_the_city()`; null before.
 var _city_simulation: WorldSimulation
@@ -951,7 +953,7 @@ func _simulation_builder() -> SimulationBuilder:
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
 	_simulations.use_poster_art(_poster_art)
-	var drawn := DrawnView.on(self)
+	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),
 			FrameRecordTiming.new(_sitting.kept_frame_timing()))
@@ -964,6 +966,13 @@ func _simulation_builder() -> SimulationBuilder:
 		_simulations.force_the_blackout()
 	return _simulations
 
+## The one drawn view of this boot's screen (`DrawnView`), made the first time something is handed it: the
+## events, the crowd and the city's own moving scenery ask the same object.
+func _the_drawn_view() -> DrawnView:
+	if _drawn_view == null:
+		_drawn_view = DrawnView.on(self)
+	return _drawn_view
+
 ## A city node in the tree, handed what decides how it draws and schedules its own ground and
 ## scenery before `build()` reads it.
 func _new_city() -> City:
@@ -971,6 +980,7 @@ func _new_city() -> City:
 	city.equip(_the_trace(), _sitting.atlas(), _sitting.kept_frame_timing())
 	city.use_ground_recipe(_sitting.ground_recipe())
 	city.use_run(_run)
+	city.use_the_drawn_view(_the_drawn_view())
 	city.schedule_scenery(config.ground_mode() as SceneryGround.Mode,
 			config.plays_the_recipe_scripted())
 	city.leave_out(config.leaves_out_the_shadows())

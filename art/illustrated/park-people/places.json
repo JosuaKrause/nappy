@@ -1,0 +1,358 @@
+{
+ "pictures": {
+  "sitter": {
+   "canvas": [
+    18,
+    33
+   ],
+   "ground": [
+    9,
+    22
+   ],
+   "pictures": 48
+  },
+  "stander": {
+   "canvas": [
+    22,
+    35
+   ],
+   "ground": [
+    11,
+    30
+   ],
+   "pictures": 72
+  },
+  "child": {
+   "canvas": [
+    30,
+    22
+   ],
+   "ground": [
+    15,
+    12
+   ],
+   "pictures": 69
+  },
+  "foot": {
+   "canvas": [
+    16,
+    21
+   ],
+   "ground": [
+    8,
+    17
+   ],
+   "pictures": 36
+  },
+  "head": {
+   "canvas": [
+    16,
+    18
+   ],
+   "ground": [
+    8,
+    7
+   ],
+   "pictures": 74
+  },
+  "bench": {
+   "canvas": [
+    32,
+    31
+   ],
+   "ground": [
+    16,
+    25
+   ],
+   "pictures": 1
+  }
+ },
+ "shadows": {
+  "bench": {
+   "canvas": [
+    41,
+    28
+   ],
+   "ground": [
+    27,
+    7
+   ],
+   "pictures": 4
+  },
+  "stander": {
+   "canvas": [
+    32,
+    27
+   ],
+   "ground": [
+    26,
+    3
+   ],
+   "pictures": 18
+  },
+  "child": {
+   "canvas": [
+    28,
+    19
+   ],
+   "ground": [
+    16,
+    5
+   ],
+   "pictures": 12
+  },
+  "foot": {
+   "canvas": [
+    24,
+    20
+   ],
+   "ground": [
+    18,
+    4
+   ],
+   "pictures": 12
+  }
+ },
+ "heads": {
+  "child_east_digs_1": [
+   3,
+   -11
+  ],
+  "child_east_digs_2": [
+   3,
+   -11
+  ],
+  "child_east_digs_3": [
+   2,
+   -12
+  ],
+  "child_east_digs_4": [
+   2,
+   -12
+  ],
+  "child_east_smooths_1": [
+   3,
+   -11
+  ],
+  "child_east_smooths_2": [
+   3,
+   -11
+  ],
+  "child_east_smooths_3": [
+   3,
+   -11
+  ],
+  "child_east_stands": [
+   1,
+   -17
+  ],
+  "child_east_steps_1": [
+   1,
+   -16
+  ],
+  "child_east_steps_2": [
+   1,
+   -16
+  ],
+  "child_north_stands": [
+   0,
+   -17
+  ],
+  "child_north_steps_1": [
+   0,
+   -17
+  ],
+  "child_north_steps_2": [
+   0,
+   -17
+  ],
+  "child_south_digs_1": [
+   0,
+   -9
+  ],
+  "child_south_digs_2": [
+   0,
+   -10
+  ],
+  "child_south_digs_3": [
+   0,
+   -10
+  ],
+  "child_south_digs_4": [
+   0,
+   -10
+  ],
+  "child_south_smooths_1": [
+   0,
+   -10
+  ],
+  "child_south_smooths_2": [
+   0,
+   -10
+  ],
+  "child_south_smooths_3": [
+   0,
+   -10
+  ],
+  "child_south_stands": [
+   0,
+   -16
+  ],
+  "child_south_steps_1": [
+   0,
+   -16
+  ],
+  "child_south_steps_2": [
+   0,
+   -16
+  ],
+  "child_west_digs_1": [
+   -3,
+   -11
+  ],
+  "child_west_digs_2": [
+   -3,
+   -11
+  ],
+  "child_west_digs_3": [
+   -2,
+   -12
+  ],
+  "child_west_digs_4": [
+   -2,
+   -12
+  ],
+  "child_west_smooths_1": [
+   -3,
+   -11
+  ],
+  "child_west_smooths_2": [
+   -3,
+   -11
+  ],
+  "child_west_smooths_3": [
+   -3,
+   -11
+  ],
+  "child_west_stands": [
+   -1,
+   -17
+  ],
+  "child_west_steps_1": [
+   -1,
+   -16
+  ],
+  "child_west_steps_2": [
+   -1,
+   -16
+  ],
+  "sitter_south_crosses": [
+   0,
+   -23
+  ],
+  "sitter_south_leans": [
+   0,
+   -17
+  ],
+  "sitter_south_rests": [
+   0,
+   -23
+  ],
+  "sitter_south_to_cross_1": [
+   0,
+   -23
+  ],
+  "sitter_south_to_cross_2": [
+   0,
+   -23
+  ],
+  "sitter_south_to_cross_3": [
+   0,
+   -23
+  ],
+  "sitter_south_to_lean_1": [
+   0,
+   -22
+  ],
+  "sitter_south_to_lean_2": [
+   0,
+   -21
+  ],
+  "sitter_south_to_lean_3": [
+   0,
+   -19
+  ],
+  "stander_east_stands_cup": [
+   0,
+   -28
+  ],
+  "stander_east_stands_loose": [
+   0,
+   -28
+  ],
+  "stander_east_weight_left_cup": [
+   0,
+   -28
+  ],
+  "stander_east_weight_left_loose": [
+   0,
+   -28
+  ],
+  "stander_east_weight_right_cup": [
+   0,
+   -26
+  ],
+  "stander_east_weight_right_loose": [
+   0,
+   -26
+  ],
+  "stander_south_stands_cup": [
+   0,
+   -27
+  ],
+  "stander_south_stands_loose": [
+   0,
+   -27
+  ],
+  "stander_south_weight_left_cup": [
+   2,
+   -27
+  ],
+  "stander_south_weight_left_loose": [
+   2,
+   -27
+  ],
+  "stander_south_weight_right_cup": [
+   -2,
+   -27
+  ],
+  "stander_south_weight_right_loose": [
+   -2,
+   -27
+  ],
+  "stander_west_stands_cup": [
+   0,
+   -28
+  ],
+  "stander_west_stands_loose": [
+   0,
+   -28
+  ],
+  "stander_west_weight_left_cup": [
+   0,
+   -26
+  ],
+  "stander_west_weight_left_loose": [
+   0,
+   -26
+  ],
+  "stander_west_weight_right_cup": [
+   0,
+   -28
+  ],
+  "stander_west_weight_right_loose": [
+   0,
+   -28
+  ]
+ }
+}

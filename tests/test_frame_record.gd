@@ -394,11 +394,14 @@ func _test_draws_are_counted_by_listening(t: TestRunner) -> void:
 	record.start(ledger)
 	# Each node of a counted class lands on the counter of its kind when it draws; one that is
 	# not counted (a label) lands on none. Every node enters the tree, as the game's do.
-	var nodes: Array[CanvasItem] = [Prop.new(), SceneryLayer.new(), SceneryWater.new(),
+	var someone := ParkFigure.new()
+	someone.dress(AtlasLibrary.new(), ParkPeople.Placed.new(Vector2.ZERO, Color.WHITE,
+			ParkPersonLook.new(ParkPeople.Pose.STANDING, &"brown", ParkPersonLook.SOUTH), 0))
+	var nodes: Array[CanvasItem] = [someone, Prop.new(), SceneryLayer.new(), SceneryWater.new(),
 		TrafficLight.new(), ParkFenceMarker.new(), MeterBar.new(), HomeArrow.new(),
 		ModeButton.new(), DangerEdge.new(), Label.new()]
 	var expected: Array[int] = [FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY,
-		FrameTiming.Draw.SCENERY, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
+		FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
 		FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
 		FrameTiming.Draw.BADGES, -1]
 	for i in nodes.size():

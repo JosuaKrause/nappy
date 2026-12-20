@@ -1795,8 +1795,8 @@ func _repaint_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		fill_rect(layout.square_rect(), GameEnums.TileType.SQUARE)
 	if layout.has_alley():
 		fill_rect(layout.alley_rect(), GameEnums.TileType.ALLEY)
-	if layout.has_passage():
-		fill_rect(layout.passage_rect(), GameEnums.TileType.ALLEY)
+	for archway in layout.passage_rects():
+		fill_rect(archway, GameEnums.TileType.ALLEY)
 
 ## The ground a purpose puts in its open rect. Everything degraded lands on `SPOILED`,
 ## which is the whole idea: the same ground, no longer worth walking to.
