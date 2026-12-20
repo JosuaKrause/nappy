@@ -1,6 +1,6 @@
 extends "res://tests/crowd_street_rig.gd"
 ## The crowd against the things standing in the street: a café's tables, a construction band, a
-## kerbed van, a stall. *("yes every solid body should do that -- not necessarily force a turn
+## parked van, a stall. *("yes every solid body should do that -- not necessarily force a turn
 ## around but at least avoid the solid".)*
 ##
 ## Kept apart from `crowd_rig.gd` because that file already holds the longest cases on disk and these

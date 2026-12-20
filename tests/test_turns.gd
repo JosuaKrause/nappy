@@ -32,7 +32,7 @@ var _junction := Vector2i(-1, -1)
 func _barrier_owner() -> int:
 	return get_instance_id()
 
-## Stands a stationary solid body on `tiles`, the way a café, a construction band or a kerbed van
+## Stands a stationary solid body on `tiles`, the way a café, a construction band or a parked van
 ## stands on them (`WorldMap.obstruct_tiles()`): a car meets it as it meets a closure
 ## (`CarStrategy.cannot_go_on()`), and the game writes it, where no street closure covers tiles
 ## inside a junction box or leaves lane stubs short of a half turn.

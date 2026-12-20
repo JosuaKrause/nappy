@@ -188,7 +188,7 @@ enum Look {
 	              ## grey-green van and suction hose, the cable crew's white van and cable drum, the
 	              ## power crew's yellow van, roof ladder and generator, each side on on an
 	              ## east-west street and end on on a north-south one. Badged by the frame and two
-	              ## cones over the manhole, not a van: a plain van at a curb is another row.
+	              ## cones over the manhole, not a van: a plain parked van is another row.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.

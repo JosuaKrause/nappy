@@ -85,7 +85,7 @@ func run(t: TestRunner) -> void:
 	_test_a_pacing_rows_opening_stays_open(t)
 	_test_a_flock_is_scenery(t)
 	_test_a_lethal_rows_line_reach_is_its_whole_field(t)
-	_test_a_parked_van_is_at_the_kerb(t)
+	_test_a_parked_van_stands_beside_the_road(t)
 	_test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t)
 	_test_a_repair_van_never_stands_on_her_route(t)
 	_test_a_lorry_has_a_wall_to_back_into(t)
@@ -1128,10 +1128,10 @@ func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 				"%s: no row reaches less than its own body" % def.id())
 
 ## Playtest 07, finding 7: *"there is also a car obstacle on the road that is basically a still
-## car standing on the road doing nothing."* A parked van belongs beside a kerb — on the
-## pavement she is walking down, and out of a traffic lane, where it would block the crowd's cars and no
+## car standing on the road doing nothing."* A parked van stands on the
+## pavement she is walking down, with the road on its other side and out of a traffic lane, where it would block the crowd's cars and no
 ## route of hers.
-func _test_a_parked_van_is_at_the_kerb(t: TestRunner) -> void:
+func _test_a_parked_van_stands_beside_the_road(t: TestRunner) -> void:
 	var map := _map()
 	var parked := 0
 	for day in range(1, 15):
