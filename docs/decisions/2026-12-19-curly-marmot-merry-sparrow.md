@@ -18,7 +18,7 @@ Step S of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`, section 5), pul
 | repair van, ice cream truck, moving van, before | 24 / -8 | 24 / -8 | 36 / -4 | 30 / -6 |
 | repair van, ice cream truck, moving van, now | 8 / 8 | 16 / 0 | 16 / 16 | 24 / 0 |
 
-Beside main, over six cities and seven days: every row stands as often to within a few (the ice cream truck 2 to 5 more on most days, 15 to 20 on day 2), every door and every park tile is reached as before, up to 1% fewer sidewalk tiles beside vans, and the lessons of days 1 and 2 stand in the same cities.
+Beside main, over six cities and seven days: every row stands as often to within a few (the ice cream truck 2 to 5 more on most days, 15 to 20 on day 2), every door and every park tile is reached as before, up to 1% fewer sidewalk tiles beside vans, and the lessons of days 1 and 2 stand in the same cities. Of 2,716 mouths of alleys in eight cities, 21 more are shut than before, mostly by a van or a skip that now stands nearer the mouth on the south sidewalk; no alley is newly shut at both ends.
 
 ## Chosen where the plan is silent, open to overturn
 
@@ -33,7 +33,7 @@ Beside main, over six cities and seven days: every row stands as often to within
 - The neighbor's walk with every crossing shut was held to the fewest road tiles and is held to the least cost, which is what `StationWay` promises; one city takes one road tile more.
 - No scene recipe's drafted field moved.
 
-**Left:** a parked vehicle's real size (golden-pelican's step I), the crowd beside a van (step C), the streets' widths (G). `RouteGroundRule` and the rows that pace read the tile a body was put on and not where it stands, off by up to half a tile, as before. Scaffolding, the moving van and the skip name no ground of their own, so the check on load knows them by `PARKED` alone.
+**Left:** a parked vehicle's real size (golden-pelican's step I), with which the strip of sidewalk one sees below its tires on a street running across goes, the crowd beside a van (step C), the streets' widths (G). `RouteGroundRule` and the rows that pace read the tile a body was put on and not where it stands, off by up to half a tile, as before. Scaffolding, the moving van and the skip name no ground of their own, so the check on load knows them by `PARKED` alone.
 
 ## Evidence
 
