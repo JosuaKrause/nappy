@@ -106,7 +106,7 @@ Today's trees stay until the flip. The three larger trees keep the rule of freck
 
 - **`CityFixtures`** (in the game with the street trees, `tools/decisions.sh olive-marten`; model layer, `src/city/city_fixtures.gd`, listed in `tools/layer_map.py`). A pure function of the `CityMap` and of the kinds it is told to lay. Built once when the city stands (at the end of the generator, since the dead ends and big buildings take streets out after the posts are indexed) and held by the map. `WorldMap.fixtures()` hands it out, so that the navigator and a figure, which hold a `WorldMap`, can ask; a map that is no city answers an empty one. Nobody works its answers out again.
 - **Its three placers**, each a pure function handed the lists laid before it: `StreetTrees` (as it is, its `planted()` now derived once by the owner), `StreetFixturePlan` (*new*, `src/city/street_fixture_plan.gd`: the poles and the spots) and `ParkFixturePlan` (*new*, one calm area). The day asks the owner and never a placer.
-- **`Fixture`** (data layer, `src/city/fixture.gd`): kind, place in px, tile, street and how far round it the day is refused (a lamp at a crossing stands in the junction's box, which belongs to no street: step 2 gives such a thing a way to say so, and `streets_with()` leaves it out); with their first readers in steps 2 and 5 also foot, body shape or none (`GroundShape`), `hides` box, the way it faces. **`FixtureKinds`** (*new*; data layer, `src/city/fixture_kinds.gd`): one row a kind, the lamp one row for the corners and one for the sides, with its sizes from the pictures' own numbers, its share, and **whether the game lays it**. That mark is off for every kind at first; each step that shows a kind sets it, and a probe hands in every kind.
+- **`Fixture`** (data layer, `src/city/fixture.gd`): kind, place in px, tile, street and how far round it the day is refused (a lamp at a crossing stands in the junction's box, which belongs to no street: it says so, and `streets_with()` leaves it out); with its first readers in step 5 also foot, body shape or none (`GroundShape`), `hides` box, the way it faces. **`FixtureKinds`** (*new*; data layer, `src/city/fixture_kinds.gd`): one row a kind, the lamp one row for the corners and one for the sides, with its sizes from the pictures' own numbers, its share, and **whether the game lays it**. That mark is off for every kind at first; each step that shows a kind sets it, and a probe hands in every kind.
 - **`FixtureSprite`** (*new*; world layer, `src/city/fixture_sprite.gd`): draws one fixture from its `Fixture`, kept only near the camera as a `ScenerySprite` is, and carries its physics body where it has one.
 - **What the owner answers:**
 
@@ -217,20 +217,18 @@ One mechanism and one pull request each. A round is built side by side: no two s
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 2 | 2 | **lamps at the crossings** |
 | 3 | 4, 5 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
 | after the flip | 16 and 17, then 18; 19a to 19e in order; 20 any time after 11 | larger trees, the parks, the mail truck |
 
-No release is cut between steps 2 and 4, or lamps stand dark at dusk.
+No release is cut before step 4: the lamps stand at the crossings, dark.
 
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
-| 2 | **A lamp stands at a corner of every ordinary crossing**: sited, drawn, its tile refused to the day, the masts asking | new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd` | nothing |
-| 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | 2 |
-| 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | 2 |
+| 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | nothing |
+| 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | nothing |
 | 6 | **The lights for people on foot show the walk's phase**, each casting the long shadow of its own shape (`walk_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`); rule 5 begins for the main road's lights | `traffic_light.gd`, `traffic_light_drawer.gd`, `fixture_kinds.gd` | 5 |
 | 7a | **The rule keeps the day's ground off a fixture** | new `street_rules/fixture_ground_rule.gd`; `street_invalidation.gd` | 5 |
 | 7b | **A seal steps off a fixture** | `seal_planner.gd` | 5 |
@@ -254,15 +252,12 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | 19e | Park trees | the same | 19d |
 | 20 | **The mail truck stands at a mailbox** | plaid-stork's | 11 |
 
-**Why the corner lamps need neither step 5 nor step 7a.** A corner's lamp stands in the crossing's box and covers one tile, which the owner adds to the tiles `RowGround` refuses. A vehicle at a curb and a seal stand in a side, whose first tile's middle is over 60 px from the lamp. The masts are the one other asker, a line in `is_eligible()`. The test that nothing the day stands touches a foot comes with step 2; if a seed breaks it, the lamps wait for 7a. Nothing is done twice: the tiles stay `RowGround`'s half of the rule and 7a adds the px. The lamps on the sides stand where vans stand and wait for 7a.
-
 **Checks and gates.** A figure from main is read again on the builder's own main with the same probe and seeds before it is compared.
 
 | Step | Holds |
 |---|---|
-| 2 | `tests/probes/placement_rows.gd` on six cities, days 3, 7, 11, 14, beside main's 2241, read once and written down: the curb tile at both ends of every side reads 2238, the box's own corner was never read. Start value: 2230 or more. Nothing the day stands touches a lamp's foot, as a test on the suite's seeds. Six masts on every seed. On days 1 and 2 every lesson main places stands. The idle redraws (`tests/probes/brisk_koala_idle_redraws.gd`) |
 | 4 | lit below a share of the day's light that the step names, dark in the blackout and with `--blackout`; nothing redraws while she stands still |
-| 5 | the game's fingerprint equal to step 2's, since nothing more is laid. A census suite with every kind handed in: every rule of 1.1 on the suite's seeds, the same seed the same list, a kind left out moves no other, a mailbox in every field that has a site, no spot on a lesson's side |
+| 5 | the game's fingerprint equal to main's, since nothing more is laid. A census suite with every kind handed in: every rule of 1.1 on the suite's seeds, the same seed the same list, a kind left out moves no other, a mailbox in every field that has a site, no spot on a lesson's side |
 | 6 | a figure green while the walk over the main road is open to walkers and red otherwise, dark in the blackout; the day's count beside main with rule 5 on for the eight poles |
 | 7a | with every kind handed in, `placement_rows.gd` on the same six cities and four days. Start values: 2215 or more of 2241 (the reading for a wider refusal, three tiles of both lanes on every side), each day within 2% of main's 580, 634, 487 and 540; each row printed beside main. No ground of the day within 8 px of a foot and no body in a body's cross-section, as a test. **On days 1 and 2 every lesson main places stands**, on the suite's seeds and on 18 cities. The game's own fingerprint equal to main's but for the lamps |
 | 7b, 7c | a seal, an ambient figure, and a walker or a run the director sends, each sited beside every kind, stand clear of it; six masts on every seed with every kind handed in |
@@ -280,7 +275,7 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 **What the player judges, and how it is shown.** Pictures and clips go into each step's pull request, stills from `tools/shot.sh` with her in them, by day and at dusk.
 
 - **The pictures themselves**: the sheets of `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/`, in the game's own pixels, and the pictures in the game as each step lays them.
-- **Whether a lamp, a light and a tree she walks through look wrong**: step 2's stills and a clip.
+- **Whether a lamp, a light and a tree she walks through look wrong**: the lamps' clip, asked of the player in `docs/review/2026-12-19-spotted-moose-lilac-elk.md`.
 - **How many**: four blocks from above with the numbers of 1.2, with half and with twice, before step 11 is merged.
 - **Whether the walkers' step to the other lane looks natural**, on a street running up and one running across, and whether a hydrant she slides off in a chase feels fair: step 11's clip.
 - **Whether the bins tell the decline**: one bin on days 3, 8 and 14.
