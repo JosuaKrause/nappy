@@ -238,12 +238,18 @@ stripes excepted: they are a glyph of their own, since the street's own tiles di
 bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
 woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines beside a thing she has seen that is to be avoided say *this is noise, keep off* (a harmless one has none), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
+sound lines beside a thing she has seen that is to be kept away from or is not on her way say *this is noise, keep off* (a harmless one has none, and a thing to cross for carries an arrow in their place, below), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
 barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, and a how-to (the crosswalk, the hut) has
 nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
-**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Two blue arrows,
-then: the U-turn beside a picture, the slim one on it; using the crosswalk shows the same stripes
-with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
+**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. **A thing to cross for
+("That dog is barking. I'll cross the street.") carries the slim blue arrow beside it, in place of the sound
+lines**, pointing across its street to the far sidewalk, or the U-turn arrow where that sidewalk lies behind the way she
+walks (her heading turned 45 degrees or more from the street's line, away from it) as the thought goes up (the arrow of a way back); her heading picks that drawing and never the direction (inbox #2393 in
+jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in jolly-llama). A cloud holds one sign, so the
+noise is told by her words, the picture of the thing that makes it and the rim, and the sound lines come back for the
+cloud's last second if its arrow comes off. Two blue arrows, then, each beside a picture or on one: the U-turn for a way back
+and the slim one for a way walked on, which lies on the crosswalk's stripes for crossing the street and beside the picture
+for a thing to cross for; using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
 which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, read from the world (the
@@ -260,7 +266,10 @@ otherwise says only whether the wrong-way bubble speaks: not on a tick she alrea
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
-blocked, curly-moose #819). An arrow that stops being true comes off the cloud that tick
+blocked, curly-moose #819). The cross arrow's direction is the street's own fact (`FarSidewalk.way_across()`), and it is over where crossing is no longer
+the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the same street abreast of where the thing stands
+now, unless she follows it (crossing that street toward the far sidewalk, or across it). An arrow that stops being true comes
+off the cloud that tick
 (`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it, a barrier pressed twice) and the bubble becomes obsolete, an arrow she is following being true
 and staying to the end; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
@@ -294,7 +303,7 @@ warning, and a tinted cloud borrows a meaning colour has in this vocabulary (amb
 the day ending).
 
 **The signs are the row's own symbols, each an image file under `art/ui/` laid at its own size
-beside the picture (the move arrow, on it, at the picture's middle), never drawn in code.** The sound lines are the "Sound lines" row's three open
+beside the picture (the move arrow of crossing the street, on it, at the picture's middle), never drawn in code.** **The seat beside a picture is as wide as the sign laid in it, never under 14 px** (the slim arrow lying sideways is 18), the picture fitted into what the paper leaves, so a wide picture beside it shrinks by up to a seventh. The sound lines are the "Sound lines" row's three open
 arcs in its two colours, drawn for a small seat, so a bubble about a noise says what the mast's
 pulse says. A new sign is a new symbol: it joins the bubble's row and is a design decision.
 
@@ -454,6 +463,14 @@ picture and layout runs, and the engine's own data before any drawing — is
   to the player's overturn in play (inbox #1831 in dotted-raven), its direction read from the street
   on each of the four sidewalks and kept true where she has not left the street (a junction's corner
   square, the stripes). The alternative is the symbol for switching sides.
+
+- **A thing to cross for carries the slim arrow beside it, or the U-turn arrow where the far sidewalk lies behind her walk**:
+  the player asked that a thought about going a certain defined way use the arrow (inbox #2393 in jolly-otter), and the
+  arrow in place of the sound lines is the option the player was shown, since a cloud holds one sign. That the U-turn arrow
+  is the sign where the far sidewalk is the one she has just left is the plan's reading of inbox #1830 in jolly-llama, which
+  asks the reversing arrow on the barrier and wrong-way bubbles, and that it shows only where her heading is turned 45 degrees or more from the street's line, away from the far sidewalk, narrowing the plan's "a part against" to the mirror of `FarSidewalk.is_headed_across()`'s rule (the orchestrator's decision), is the plan's pick; that the seat is as wide as the sign laid in it, so the dog
+  shrinks by up to a seventh, is the plan's pick. Open to the player's overturn; the alternatives are the slim arrow there,
+  no arrow there, a second 14 px arrow so the picture never shrinks, and the sound lines with the arrow.
 
 - **The crosswalk's glyph, and one picture on every street**: the player said the zebra does not
   make a good glyph and asked whether there is a better way, naming none (inbox #1952 in
