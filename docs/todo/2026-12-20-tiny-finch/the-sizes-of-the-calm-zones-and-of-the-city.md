@@ -6,7 +6,7 @@
 - The sizes a calm zone takes, with and without the two long shapes, and what becomes of the four kinds (park, courtyard, woods, quiet square) and their numbers.
 - The number of blocks: 13 by 13, 15 by 15 and the sizes between, odd on both axes, and larger if needed. The aim is what she has today: 3.2 parks, 4.0 calm places within 80 tiles of her door, the nearest at 52 tiles, as many shops, as many streets closed, events and roadblocks for every hundred streets, the escape's length, the main road's and the waterfront's place in the arc.
 - What a courtyard of two by two blocks is, with its two ways in (the entry minty-bunny).
-- How long the baby takes to fall asleep on two by two blocks, now that it is the rule: 14.0 s by today's rule against 7.0 on one block.
+- How long the baby takes to fall asleep on two by two blocks, now that it is the rule: 11.3 s on four blocks against 5.7 on one at today's rates, 14.0 against 7.0 at the rates the larger blocks bring.
 - Day 1's lesson and day 2's park, the swing's park, and the kinds of hedge (the entry feathery-hawk): which parks get two ways in, which four, which none, when every park is large.
 - The streets the zones take out of the city, with the routes left round them, and the closures beside them.
 - The density table measured again (`Tuning.CITY_BLOCKS`: "Re-measure rather than convert"), old saves, the time a city and a day take to make.

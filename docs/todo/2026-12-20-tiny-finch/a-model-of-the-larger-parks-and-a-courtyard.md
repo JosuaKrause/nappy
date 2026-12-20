@@ -4,6 +4,6 @@
 
 **Why:** "we need to look at a model of one to see whether they feel right" (inbox #2473 in lilac-hedgehog), said of the parks of one by two and two by one.
 
-**It starts from** the models that exist: the park of one block with its hedge (`docs/evidence/feathery-hawk-the-hedges-picture-2026-12-19/`), the streets and the ground (`docs/evidence/sandy-penguin-the-ground-2026-12-19/`), the trees, benches and people of the parks. A park of four blocks needs a reason in each corner of it (a lawn, a pond, a playground, a walk with benches); the long ones need one for their shape.
+**It starts from** the models that exist: the park of one block with its hedge (`docs/evidence/feathery-hawk-the-hedges-picture-2026-12-19/`), the streets and the ground (`docs/evidence/sandy-penguin-the-ground-2026-12-19/`), the trees, benches and people of the parks. The filer's proposal: a park of four blocks has a reason in each corner of it (a lawn, a pond, a playground, a walk with benches); the long ones need one for their shape.
 
 **What is judged:** by the player, whether the two long shapes feel like parks or like strips.
