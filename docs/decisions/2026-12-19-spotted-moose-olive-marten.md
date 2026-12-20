@@ -4,7 +4,7 @@ Step 1 of the plan (`docs/todo/2026-12-19-spotted-moose/plan.md`, sections 2.1 a
 
 ## What was built
 
-`CityFixtures` (`src/city/city_fixtures.gd`, model layer) holds the city's fixed things, the street trees so far, each a `Fixture` (`src/city/fixture.gd`, data layer: kind, place, tile, street, how far round it the day is refused). The map lays it (`CityMap.lay_fixtures()`) and hands it out (`WorldMap.fixtures()`), a map that is no city an empty one. `StreetTrees` is the placer alone, and its `planted()` has one caller in the game, the owner. That no reader asks a placer is a sentence in the **city** skill, as it is for `FrontGrid`.
+`CityFixtures` (`src/city/city_fixtures.gd`, model layer) holds the city's fixtures, the street trees so far (a precinct's posts and the main road's traffic lights are not in it), each a `Fixture` (`src/city/fixture.gd`, data layer: kind, place, tile, street, how far round it the day is refused). The map lays it (`CityMap.lay_fixtures()`) and hands it out (`WorldMap.fixtures()`), a map that is no city an empty one. `StreetTrees` is the placer alone, and its `planted()` has one caller in the game, the owner. That no reader asks a placer is a sentence in the **city** skill.
 
 ## Where the code and the plan differ, and why
 
@@ -21,4 +21,4 @@ Step 1 of the plan (`docs/todo/2026-12-19-spotted-moose/plan.md`, sections 2.1 a
 
 ## Set aside
 
-A script that holds the rule on the placers, beside the sentence: one caller is easily seen, and the two objects of this kind before it have none. Open to overturn.
+A script that holds the rule on the placers, beside the sentence. `TileGrid` and `StreetLattice` have one each because the arithmetic they replace can be written anywhere; a placer has one public answer about what stands, with one caller in the game. Open to overturn.

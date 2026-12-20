@@ -118,7 +118,7 @@ src/
 	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
-	city_fixtures.gd      what stands on the streets for the whole run, the street trees: laid once from
+	city_fixtures.gd      the city's fixtures, today the street trees: laid once from
 	                      the finished map, which holds it and hands it out; the drawing, the
 	                      closures, the seals and the ground a row is offered ask it (CityFixtures)
 	fixture.gd            one of those things: its kind, its place, its tile, its street and how far
@@ -1458,8 +1458,9 @@ the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()`
 divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
 closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
 
-**What stands on the streets for the whole run is one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model
-layer), a `Fixture` (`src/city/fixture.gd`, data layer) for each thing, today the street trees. The map lays it once when
+**The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
+(`src/city/fixture.gd`, data layer) for each, today the street trees alone (a precinct's posts are in the map's own record
+and the main road's traffic lights are the city's). The map lays it once when
 it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
 builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
 It asks each placer once (`StreetTrees.planted()`) and no reader asks a placer. Its lists and sets are read-only, so a

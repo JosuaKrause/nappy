@@ -43,9 +43,10 @@ place by `Tuning.TILE_SIZE` or multiplies a tile's number by it: it asks the gri
 `tile_rect_to_world()`, `tile_at()`, `span_from()`, `size_beyond()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
 grid, with a table of the sites that stay (a length counted in tiles inside a block) and of those a later step converts.
 
-**What stands on the streets for the whole run is one object's, `CityFixtures`**: the map lays it once, when the city is
+**The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
-that is no city). It holds a `Fixture` for each thing, today the street trees, and answers the ones of a kind, the tiles
+that is no city). It holds a `Fixture` for each, today the street trees alone (a precinct's posts are in the map's own record and the
+main road's traffic lights are the city's), and answers the ones of a kind, the tiles
 the day is refused for them, the streets that have one and the one nearest a place. Where a thing stands is decided by its
 placer (`StreetTrees`), which only that object asks; the city's drawing, the closures, the seals and the ground a row
 is offered all ask the map's fixtures.

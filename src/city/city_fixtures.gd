@@ -1,10 +1,10 @@
 class_name CityFixtures
 extends RefCounted
-## **Every fixed thing of the city, laid once from the finished map and asked of this one object**:
-## what stands where for the whole run (a `Fixture` each), and what follows from it, the tiles the
+## **The city's fixtures, laid once from the finished map and asked of this one object**: what stands where for the whole run (a `Fixture` each), and what follows from it, the tiles the
 ## day is refused, the streets that have one of a kind, and which one is nearest a place. The city's
 ## drawing, the closures, the seals and the ground a row is offered all ask it, so none of them can
-## disagree with another about what stands on a street. The street trees are what stands today.
+## disagree with another about it. Today it holds the street trees alone: a precinct's posts are in the
+## map's own record (`CityMap.index_posts()`) and the main road's traffic lights are the city's.
 ##
 ## **The map makes it and hands it out** (`CityMap.lay_fixtures()`, `WorldMap.fixtures()`); a map that
 ## is no city answers one that holds nothing. Where a thing stands is its placer's (`StreetTrees`),

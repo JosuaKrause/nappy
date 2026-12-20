@@ -63,12 +63,16 @@ func _test_the_nearest_on_a_street_comes_first(t: TestRunner) -> void:
 ## extent reaches over, whatever the size of the tiles it reaches.
 func _test_the_day_is_refused_every_tile_a_fixture_reaches(t: TestRunner) -> void:
 	var grid := TileGrid.new(TileAxis.new([40, 24] as Array[int]), TileAxis.new([48, 16] as Array[int]))
-	var pole := Fixture.new(TREE, Vector2(52, 24), Vector2i(1, 0), HERE, Vector2.ZERO)
-	# From (71, 59) to (97, 69): columns 2 (64 to 104) alone, rows 1 (48 to 64) and 2 (64 to 112).
-	var wide := Fixture.new(TREE, Vector2(84, 64), Vector2i(2, 2), HERE, Vector2(13, 5))
+	var pole := Fixture.new(TREE, Vector2(20, 136), Vector2i(0, 4), HERE, Vector2.ZERO)
+	# From (54, 44) to (114, 68), past its own tile on all four sides: columns 1 (40 to 64), 2 and
+	# 3 (104 to 128), rows 0 (0 to 48), 1 and 2 (64 to 112).
+	var wide := Fixture.new(TREE, Vector2(84, 56), Vector2i(2, 1), HERE, Vector2(30, 12))
 	var standing: Array[Fixture] = [pole, wide]
 	var refused := CityFixtures.new(standing, grid).refused_tiles()
-	t.check(refused == {Vector2i(1, 0): true, Vector2i(2, 1): true, Vector2i(2, 2): true},
+	t.check(refused == {Vector2i(0, 4): true,
+			Vector2i(1, 0): true, Vector2i(2, 0): true, Vector2i(3, 0): true,
+			Vector2i(1, 1): true, Vector2i(2, 1): true, Vector2i(3, 1): true,
+			Vector2i(1, 2): true, Vector2i(2, 2): true, Vector2i(3, 2): true},
 			"a thing with no reach refuses its own tile and another every tile it reaches: %s" % refused)
 
 func _test_what_it_hands_out_cannot_be_written(t: TestRunner) -> void:
