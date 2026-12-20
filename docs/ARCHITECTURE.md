@@ -166,7 +166,11 @@ src/
 	                      its picture
 	roof_shadows.gd       where the shadows of what stands on the roofs lie: on the roof, on a lower one,
 	                      on the street
-	scenery_ground.gd     freeable ground chunks, prepared whole or across frames by mode
+	scenery_ground.gd     freeable ground regions, prepared whole or across frames by mode
+	scenery_region.gd     one region of the ground: each tile's picture drawn into its grid rectangle
+	ground_pieces.gd      how a ground source fills a rectangle: floor, edge or mark, and which side an edge lies on
+	ground_sheet.gd       where each ground picture lies on the composed sheet
+	rect_cut.gd           a rectangle cut at the lines of a repeating picture, in at most four parts
 	scenery_residency.gd  camera view, preparation budget, and wider visual eviction boundary
 	scenery_residence.gd  one placement's standing with the residency: resident or not, the
 	                      ground it covers, and the switch; a building, the home door and
@@ -1588,9 +1592,15 @@ one figure a slice, a wide scene one
   fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.
-- Ground: freeable `TileMapLayer` children of `SceneryGround`, fed by `GroundTiles`,
+- Ground: freeable `SceneryRegion` children of `SceneryGround`, fed by `GroundTiles`,
   which is the only place that decides which
-  tile a cell gets. Source ids in `assets/ground_tileset.tres` are positional and
+  tile a cell gets. A region draws each tile's picture into the rectangle the map's grid gives the
+  tile (`TileGrid`, so a street's tiles may be wider or deeper than a block's 32 px), by what the
+  source is (`GroundPieces`): a floor repeats by its place in the world and is cut at the tile's
+  rectangle (`RectCut`), an edge (a curbstone, a centre line) lies flush on the side its band's line is
+  on with the floor beside it in the rest of the rectangle, a mark (a crack) lies unscaled on the
+  rectangle's middle; where the rectangle is the picture's own size every kind is the picture in the
+  rectangle. `GroundSheet` says where each picture lies on the composed sheet. Source ids in `assets/ground_tileset.tres` are positional and
   `ground_tiles.gd` mirrors them by hand — adding a tile means appending to both, in order.
   Each source names its picture's region on the baked `ground` page instead of holding a texture,
   and `GroundLayers` composites shared bases and transparent components out of that page's image
@@ -1613,8 +1623,7 @@ one figure a slice, a wide scene one
   ground region inside the soft CPU budget, which each frame applies afresh to what the last
   one left: mode 1 prepares every needed region whole in its frame, as many as the
   budget allows; mode 2, the default, at most one whole region a frame, the rest waiting; mode 3 advances
-  each region at most one renderer quadrant per process frame, explicitly flushing TileMap
-  internals each step, its incomplete regions separately owned until complete and paused
+  each region at most one quadrant of four by four tiles per process frame, its incomplete regions separately owned until complete and paused
   between the load and retention boundaries. State edits and leaving retention cancel them.
   In every mode the safety guard completes a region synchronously. The camera's transformed viewport determines coverage, including rotation
   and overview; lifecycle relocations prepare their destination before play. A city clock drives

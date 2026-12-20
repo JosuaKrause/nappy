@@ -33,7 +33,7 @@ func _test_water_ownership(t: TestRunner) -> void:
 	# follow the camera home and release the shore this inspects.
 	city.visible = false
 	var surfaces: Array[SceneryWater] = []
-	for chunk: TileMapLayer in city.scenery_ground.chunks().values():
+	for chunk: SceneryRegion in city.scenery_ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SceneryWater:
 				surfaces.append(child)
@@ -84,7 +84,7 @@ func _test_water_ownership(t: TestRunner) -> void:
 	# The splash stands over exactly the wall cells that have water south of them, none at the
 	# bridge's columns.
 	var splashed: Dictionary[Vector2i, bool] = {}
-	for chunk: TileMapLayer in city.scenery_ground.chunks().values():
+	for chunk: SceneryRegion in city.scenery_ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SeaWallSplash:
 				for tile: Vector2i in (child as SeaWallSplash).wall_cells():

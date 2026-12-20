@@ -9,6 +9,8 @@ extends Node2D
 ## again for the water to move.
 
 var cells: Array[Vector2i] = []
+## Where every tile lies, handed in by `configure()`: the rectangle each cell is drawn into.
+var _grid: TileGrid
 ## The tile the cells are drawn from, handed in by `use_tile()` (the ground does, before the
 ## surface is added). A surface handed none draws nothing.
 var _tile: SouthWaterTile = null
@@ -24,7 +26,8 @@ func use_tile(tile: SouthWaterTile) -> void:
 	_tile = tile
 	queue_redraw()
 
-func configure(water_cells: Array[Vector2i]) -> void:
+func configure(water_cells: Array[Vector2i], grid: TileGrid) -> void:
+	_grid = grid
 	if cells != water_cells:
 		cells.assign(water_cells)
 	queue_redraw()
@@ -33,8 +36,8 @@ func _draw() -> void:
 	if _tile == null:
 		return
 	var picture := _tile.get_texture()
-	var extent := Vector2(Tuning.TILE_SIZE, Tuning.TILE_SIZE)
 	for tile in cells:
-		# Unclipped, so the filter reads across the region's edge into the texels beside it.
-		draw_texture_rect_region(picture, Rect2(Vector2(tile) * extent, extent),
-				_tile.region_for(tile), Color.WHITE, false, false)
+		# Unclipped, so the filter reads across the region's edge into the texels beside it. A tile
+		# that straddles the water tile's own edge is drawn in parts, each from the texels it covers.
+		for piece in _tile.pieces_of(Rect2(_grid.start_of(tile), _grid.size_of(tile))):
+			draw_texture_rect_region(picture, piece, _tile.region_for(piece), Color.WHITE, false, false)

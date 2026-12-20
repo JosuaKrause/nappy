@@ -2797,7 +2797,7 @@ an invisible wall.
   each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
   where the bridge leaves; a lantern stands opposite the axis of every street and the middle of every
   block. Water has its own surfaces, drawn from one live tile of drifting
-  lines and absent from the static ground sheet and TileMap; the bulkhead and bridge remain in the
+  lines and absent from the static ground sheet and its regions; the bulkhead and bridge remain in the
   static ground, the bulkhead row being the opaque sea wall, and the water begins at its foot, on
   the row south of it, so it never meets the promenade.
 - **A band runs the full width of the map, and there is nothing at a corner.** North and south own
@@ -2829,7 +2829,7 @@ never count as a route to a calm area.
 
 Top-down camera with a fake vertical extrusion:
 
-- Ground is freeable nearby `TileMapLayer` chunks over `assets/ground_tileset.tres`. Kerbs, centre lines and
+- Ground is freeable nearby `SceneryRegion` chunks drawn from the sheet `assets/ground_tileset.tres` names. Kerbs, centre lines and
   zebra crossings are authored tiles chosen per cell by `GroundTiles`, not geometry
   recomputed on every redraw.
   `GroundLayers` builds their illustrated textures from shared bases and transparent details

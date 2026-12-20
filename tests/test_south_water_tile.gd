@@ -20,39 +20,47 @@ func _test_the_square_wraps(t: TestRunner) -> void:
 			"the tile's side is the period its centroids repeat at (%.1f, %s)" % [period, tile.size])
 	tile.free()
 
-## Across a stretch of cells on both sides of the origin, wide enough to cross the tile's edge more
-## than once: each cell's region lies inside the tile and is a ground cell's size, the cell beside
-## it takes the texels beside it or wraps from the tile's far edge to its near one, and a cell a
-## tile further on takes the same region.
+## Across a row of ground tiles of every width a street gives (32 to 48 px) on both sides of the origin, wide
+## enough to cross the water tile's edge more than once: every piece of a tile's rectangle takes a region
+## inside the tile of the piece's own size, the pieces of one rectangle fill it with nothing laid twice, the
+## rectangle beside takes the texels beside them or wraps from the tile's far edge to its near one, and a
+## piece a whole tile away takes the same region.
 func _test_cells_meet_without_a_seam(t: TestRunner) -> void:
 	var tile := SouthWaterTile.new()
 	var side := float(tile.size.x)
 	var bounds := Rect2(Vector2.ZERO, Vector2(side, side))
-	var period := tile.size.x / Tuning.TILE_SIZE
-	var extent := Vector2(Tuning.TILE_SIZE, Tuning.TILE_SIZE)
+	var widths: Array[float] = [32.0, 36.0, 40.0, 44.0, 48.0, 32.0, 32.0]
 	var asked := 0
 	var inside := true
-	var east_meets := true
-	var south_meets := true
+	var fills := true
+	var meets := true
 	var repeats := true
-	for y in range(-period - 2, period + 3):
-		for x in range(-period - 2, period + 3):
-			var cell := Vector2i(x, y)
-			var region := tile.region_for(cell)
+	var cut := false
+	var at := -2.0 * side
+	var last_end := -1.0
+	var index := 0
+	while at < 2.0 * side:
+		var rect := Rect2(at, 100.0, widths[index % widths.size()], 36.0)
+		var pieces := tile.pieces_of(rect)
+		var area := 0.0
+		for piece in pieces:
+			var region := tile.region_for(piece)
 			asked += 1
-			inside = inside and bounds.encloses(region) and region.size == extent
-			var east := tile.region_for(cell + Vector2i.RIGHT)
-			east_meets = east_meets and east.position.y == region.position.y \
-					and (east.position.x == region.end.x
-							or (region.end.x == side and east.position.x == 0.0))
-			var south := tile.region_for(cell + Vector2i.DOWN)
-			south_meets = south_meets and south.position.x == region.position.x \
-					and (south.position.y == region.end.y
-							or (region.end.y == side and south.position.y == 0.0))
-			repeats = repeats and tile.region_for(cell + Vector2i(period, -period)) == region
-	t.check(asked > 4 * period * period, "there were cells to ask (%d)" % asked)
-	t.check(inside, "every cell's region lies inside the tile and is a ground cell's size")
-	t.check(east_meets, "the cell to the east takes the texels to the east, wrapping at the edge")
-	t.check(south_meets, "the cell to the south takes the texels to the south, wrapping at the edge")
-	t.check(repeats, "a cell a whole tile away takes the same region")
+			area += piece.size.x * piece.size.y
+			inside = inside and bounds.encloses(region) and region.size == piece.size
+			repeats = repeats and tile.region_for(Rect2(piece.position + Vector2(side, -side), piece.size)) == region
+		fills = fills and is_equal_approx(area, rect.size.x * rect.size.y)
+		cut = cut or pieces.size() > 1
+		var first := tile.region_for(pieces[0])
+		if last_end >= 0.0:
+			meets = meets and (first.position.x == last_end or (last_end == side and first.position.x == 0.0))
+		last_end = tile.region_for(pieces[-1]).end.x
+		at += rect.size.x
+		index += 1
+	t.check(asked > 4 * widths.size(), "there were pieces to ask (%d)" % asked)
+	t.check(cut, "a tile that straddles the water tile's edge is cut, so the check is not vacuous")
+	t.check(inside, "every piece's region lies inside the tile and is the piece's size")
+	t.check(fills, "the pieces of a tile's rectangle fill it with nothing laid twice")
+	t.check(meets, "the tile to the east takes the texels to the east, wrapping at the edge")
+	t.check(repeats, "a piece a whole tile away takes the same region")
 	tile.free()

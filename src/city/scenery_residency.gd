@@ -12,8 +12,8 @@ extends Node
 const LOAD_MARGIN := 256.0
 const RETAIN_MARGIN := 512.0
 const GUARD_MARGIN := 96.0
-## Soft CPU preparation limit: finish the current job or ground quadrant, including its
-## TileMap renderer preparation. GPU drawing and water redraw are separate; guards are synchronous.
+## Soft CPU preparation limit: finish the current job or ground quadrant. Drawing the laid ground and the
+## water's redraw are separate; guards are synchronous.
 ## Each update runs at least one job, so the queue always advances, and whatever is left waits for
 ## the next frame's update under a budget of its own, and so on, never dumped whole into one frame.
 ## *(2026-10-03, the player, on keeping it for ground mode 1: "if we keep the 2ms budget then it
@@ -128,18 +128,18 @@ func update(next_view: Rect2, immediate := false) -> void:
 	var guard := load_view if immediate or relocated else _view.grow(GUARD_MARGIN)
 	var ground := _ground
 	for key: Vector2i in ground.chunks().keys():
-		if not retained.intersects(SceneryGround.bounds(key)):
+		if not retained.intersects(SceneryGround.bounds(key, _map.grid())):
 			ground.release(key)
 	# Keep unfinished allocations through the wider retention ring too. They pause outside
 	# the load boundary, so reversing there resumes the same work without allocation churn.
 	for key: Vector2i in ground.pending().keys():
-		if not retained.intersects(SceneryGround.bounds(key)):
+		if not retained.intersects(SceneryGround.bounds(key, _map.grid())):
 			ground.cancel(key)
 	var pending: Array[Dictionary] = []
 	for key: Vector2i in ground.keys_in(load_view):
 		if ground.chunks().has(key):
 			continue
-		var bounds := SceneryGround.bounds(key)
+		var bounds := SceneryGround.bounds(key, _map.grid())
 		if guard.intersects(bounds):
 			if not immediate and not relocated:
 				ordinary_guard_preparations += 1

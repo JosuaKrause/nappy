@@ -19,8 +19,8 @@ const LINES_SHADER: Shader = preload("res://assets/shaders/south_water.gdshader"
 ## be maybe 2x smaller")*.
 const CELL_SIZE := 24.0
 ## Cells a side. The shader's centroids repeat every this many, so the square wraps without a seam;
-## sixteen cells of `CELL_SIZE` make a 384-texel side, twelve ground cells, so a ground cell never
-## straddles the tile's edge (`region_for()`).
+## sixteen cells of `CELL_SIZE` make a 384-texel side, twelve ground cells of a block, so a tile of a
+## block never straddles the tile's edge; a street's tile may, and is then drawn in parts (`pieces_of()`).
 const CELLS := 16
 ## The water's blue, #215979, and its outlines' white with their opacity in the alpha: the one
 ## place the water's colours are stated (`lines_material()` hands them to the shader), and what a
@@ -57,13 +57,21 @@ static func lines_material() -> ShaderMaterial:
 static func side() -> int:
 	return roundi(CELL_SIZE * CELLS)
 
-## Where in the tile a ground cell's picture is: the square the cell covers in the world, taken
-## modulo the tile, so neighbouring cells, and the cells of neighbouring chunks, draw neighbouring
-## texels. A cell never straddles the tile's edge, since the side is a whole number of ground cells.
-func region_for(cell: Vector2i) -> Rect2:
-	var corner := cell * Tuning.TILE_SIZE
-	return Rect2(Vector2(posmod(corner.x, side()), posmod(corner.y, side())),
-			Vector2(Tuning.TILE_SIZE, Tuning.TILE_SIZE))
+## Where in the tile the picture of a piece of the world is: the rectangle it covers in the world, taken
+## modulo the tile, so neighbouring pieces, and the pieces of neighbouring chunks, draw neighbouring
+## texels. The piece lies inside one repeat of the tile (`pieces_of()` cuts a tile's rectangle where it
+## crosses the tile's edge), so its region does too.
+func region_for(piece: Rect2) -> Rect2:
+	return Rect2(RectCut.offset_of(piece.position, period()), piece.size)
+
+## The pieces a ground tile's rectangle is cut into by the repeats of the tile: each is drawn from one
+## region of it (`region_for()`), and a rectangle that straddles the tile's edge is drawn in parts.
+func pieces_of(rect: Rect2) -> Array[Rect2]:
+	return RectCut.parts(rect, period())
+
+## The world a repeat of the tile covers, in px.
+static func period() -> Vector2:
+	return Vector2(side(), side())
 
 ## Sets the water's clock, in seconds, which moves its outlines.
 func set_clock(seconds: float) -> void:

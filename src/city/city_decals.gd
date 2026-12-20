@@ -35,6 +35,13 @@ var _atlas: AtlasLibrary
 ## What every decal is laid through (`SceneryDrawer`), handed by the city before it builds: on this
 ## node's own canvas when it is not streamed, and handed on to each chunk's layer when it is.
 var _drawer: SceneryDrawer
+## Where every tile of the map lies, handed by the city before it builds: which region a decal is in is the
+## region of the tile it lies on (`SceneryGround.key_for()`), and a region's bounds are the grid's.
+var _grid: TileGrid
+
+## Hands the decals the grid of the map they are laid on (see `_grid`).
+func use_grid(grid: TileGrid) -> void:
+	_grid = grid
 
 ## Hands the decals the library they draw from (see `_atlas`).
 func use_atlas(library: AtlasLibrary) -> void:
@@ -71,7 +78,7 @@ func _refresh_chunks() -> void:
 	_litter_chunks.clear()
 	_pit_chunks.clear()
 	for entry in _placed:
-		var key := SceneryGround.key_for(Vector2i((entry.position / Tuning.TILE_SIZE).floor()))
+		var key := SceneryGround.key_for(_grid.tile_at(entry.position))
 		if not _litter_chunks.has(key):
 			_litter_chunks[key] = []
 		(_litter_chunks[key] as Array).append(entry)
@@ -88,17 +95,17 @@ func update_view(load_view: Rect2, retained: Rect2, enqueue := Callable()) -> vo
 	_view = load_view
 	_retained = retained
 	for key: Vector2i in _resident.keys():
-		if not retained.intersects(SceneryGround.bounds(key).grow(Tuning.TILE_SIZE)):
+		if not retained.intersects(SceneryGround.bounds(key, _grid).grow(Tuning.TILE_SIZE)):
 			(_resident[key] as SceneryLayer).free()
 			_resident.erase(key)
 	var candidates := _litter_chunks.duplicate()
 	candidates.merge(_pit_chunks)
 	for key: Vector2i in candidates:
 		if _resident.has(key) or not load_view.intersects(
-				SceneryGround.bounds(key).grow(Tuning.TILE_SIZE)):
+				SceneryGround.bounds(key, _grid).grow(Tuning.TILE_SIZE)):
 			continue
 		if enqueue.is_valid():
-			enqueue.call(SceneryGround.bounds(key).grow(Tuning.TILE_SIZE), _prepare_chunk.bind(key))
+			enqueue.call(SceneryGround.bounds(key, _grid).grow(Tuning.TILE_SIZE), _prepare_chunk.bind(key))
 		else:
 			_prepare_chunk(key)
 

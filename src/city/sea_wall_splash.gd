@@ -19,8 +19,10 @@ const SPLASH_SHADER: Shader = preload("res://assets/shaders/sea_wall_splash.gdsh
 ## *(2026-12-04: "white should be allowed at the highest point (eg 1/8 of a tile up)")*.
 const REACH := Tuning.TILE_SIZE / 8.0
 
-## The sea-wall cells the strip stands over.
+## The sea-wall cells the strip stands over, all in one row.
 var _cells: Array[Vector2i] = []
+## Where every tile lies, handed in by `configure()`: the foot of a wall cell is where its rectangle ends.
+var _grid: TileGrid
 
 func _init() -> void:
 	name = "SeaWallSplash"
@@ -31,9 +33,16 @@ func use_tile(tile: SouthWaterTile) -> void:
 	(material as ShaderMaterial).set_shader_parameter("lines", tile.get_texture())
 	queue_redraw()
 
-func configure(wall_cells: Array[Vector2i]) -> void:
+## Stands the strip over `wall_cells`, which lie in one row of `grid`. The shader reads the water at the
+## foot of the row, so it is told where the row lies.
+func configure(wall_cells: Array[Vector2i], grid: TileGrid) -> void:
+	_grid = grid
 	if _cells != wall_cells:
 		_cells.assign(wall_cells)
+	if not _cells.is_empty():
+		var row := grid.rect_of(Rect2i(_cells[0], Vector2i.ONE))
+		(material as ShaderMaterial).set_shader_parameter("row_top", row.position.y)
+		(material as ShaderMaterial).set_shader_parameter("row_height", row.size.y)
 	queue_redraw()
 
 ## The sea-wall cells the strip stands over.
@@ -41,10 +50,9 @@ func wall_cells() -> Array[Vector2i]:
 	return _cells
 
 ## The strip over wall cell `tile`'s foot, in world pixels.
-static func _strip_for(tile: Vector2i) -> Rect2:
-	var foot := float(tile.y + 1) * Tuning.TILE_SIZE
-	return Rect2(Vector2(float(tile.x) * Tuning.TILE_SIZE, foot - REACH),
-			Vector2(Tuning.TILE_SIZE, REACH))
+func _strip_for(tile: Vector2i) -> Rect2:
+	var rect := _grid.rect_of(Rect2i(tile, Vector2i.ONE))
+	return Rect2(rect.position.x, rect.end.y - REACH, rect.size.x, REACH)
 
 func _draw() -> void:
 	for tile in _cells:
@@ -58,7 +66,6 @@ static func _splash_material() -> ShaderMaterial:
 	var base := SouthWaterTile.BASE_COLOR
 	var line := SouthWaterTile.LINE_COLOR
 	splash.set_shader_parameter("tile_side", float(SouthWaterTile.side()))
-	splash.set_shader_parameter("cell_size", float(Tuning.TILE_SIZE))
 	splash.set_shader_parameter("reach", REACH)
 	splash.set_shader_parameter("base_red", base.r)
 	splash.set_shader_parameter("line_red", lerpf(base.r, line.r, line.a))
