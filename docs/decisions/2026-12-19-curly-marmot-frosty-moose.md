@@ -28,7 +28,7 @@ In the window at 1280 by 720, 22 regions, the minimum of alternating runs:
 
 **Left for step G:** on the player's streets the crosswalk over a street running across starts with a stripe of 2 px at the north curb and ends on one cut to 5, since a floor is laid by its place in the world and that road starts 8 px off the stripes' repeat of 16. Today's streets do not show it.
 
-On the player's streets a cracked paving tile's joints can sit 16 px off its neighbors', since a crack lies on its own tile's middle. Route kerbs lie as their kerbs do; the bulkhead is a floor, the sea wall and the fence are edges, and the grass and forest outside the city are marks; the splash is one node a row.
+On the player's streets a cracked paving tile's joints can sit 16 px off its neighbors', since a crack lies on its own tile's middle. Route kerbs lie as their kerbs do; the sea wall and the fence are edges, the grass and the forest outside the city are marks, and the scree and the mountain are floors; the splash is one node a row.
 
 ## Evidence
 
