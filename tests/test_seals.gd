@@ -80,6 +80,7 @@ func run(t: TestRunner) -> void:
 	_test_the_doorstep_still_reaches_the_corridor_after_thinning(t)
 	_test_hard_seals_cover_the_street_edge_to_edge(t)
 	_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t)
+	_test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t)
 	_test_whole_scene_hard_seals_place_a_single_body(t)
 	_test_a_placed_crash_keeps_its_two_car_bodies(t)
 	_test_squeezing_past_a_crash_costs_more_than_half_the_meter(t)
@@ -1039,17 +1040,24 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 					"hard seal %s's bodies %d and %d touch with no gap" % [candidate.id, i, i + 1])
 	t.check(checked >= 5, "and every hard candidate was checked, M64's four included (%d)" % checked)
 
-## **What shuts a street leaves no strip of 28px across it, on a street of any width, and a whole scene
-## stands once**: every hard seal as the day's pass sites it (`SealPlanner.seal_street()`) and a closure's
-## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen tree,
-## the burst main, the works fence, the collapsed frontage and the crash are one picture across the whole
-## street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever the street's width,
-## where a reach written for the widest street and spread over a narrower would stand two scenes beside
-## each other; the others are spread by their own reach. Hand-laid ground, since the case is the street's
-## width and no seed lays a street of every width.
+## **What shuts a street leaves no strip of 28px across it, on a street of any width, and a whole
+## scene stands once**: every hard seal as the day's pass sites it (`SealPlanner.seal_street()`),
+## the escape's craters, which are the one picture of the escape no day has, and a closure's
+## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen
+## tree, the burst main, the works fence, the collapsed frontage and the crash are one picture
+## across the whole street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever
+## the street's width, where a reach written for the widest street and spread over a narrower would
+## stand two scenes beside each other; the others are spread by their own reach. Hand-laid ground,
+## since the case is the street's width and no seed lays a street of every width.
 func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: TestRunner) -> void:
 	var whole_scenes: Array[String] = ["fallen_tree", "car_accident", "burst_water_main", "works_fence",
 			"collapsed_frontage"]
+	var craters := SealPlanner.Candidate.new()
+	craters.id = "the escape's craters"
+	craters.strength = SealPlanner.Strength.HARD
+	craters.def_ids = ["impact_crater"]
+	var pictures := SealPlanner.candidates()
+	pictures.append(craters)
 	for lattice in SpanningStreets.lattices():
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
 		var map := SpanningStreets.map_of(lattice)
@@ -1059,7 +1067,7 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 			var name := "a street of %d tiles running %s" % [section.width(),
 					"across the screen" if horizontal else "up it"]
 			var checked := 0
-			for candidate in SealPlanner.candidates():
+			for candidate in pictures:
 				if candidate.strength != SealPlanner.Strength.HARD:
 					continue
 				var seal := SealPlanner.seal_street(rows, map, segment, candidate, RouteSource.new(),
@@ -1083,6 +1091,41 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 					and is_equal_approx(across_mouth, section.width_px()),
 					"%s: a closure's barrier is as wide as its mouth, the street (%.0f of %.0f)"
 					% [name, barrier.barrier_width(), section.width_px()])
+
+## **A soft seal leaves the roadway of a street of any width open**: the strip between the two bodies of each soft
+## pair as the day's pass sites it, read off their solid pieces. The numbers are the narrowest strip any pair
+## leaves, worked out by hand: the moving van's pair, whose body is 48px wide and stands on the middle of the
+## sidewalk's tile at the curb, so it reaches into the road by 24px less half that tile, 8px beside a tile of
+## 32, 6 beside one of 36 and 4 beside one of 40, on either side.
+func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner) -> void:
+	# Each lattice's narrowest strip, for its street running up and then for the one running across.
+	var by_hand: Array[Array] = [
+		[Lattices.game(), 48.0, 48.0],
+		[Lattices.seven_up_six_across(8, 2), 80.0, 48.0],
+		[Lattices.nine_up_eight_across(8, 2), 144.0, 112.0],
+		[Lattices.the_players_streets(), 120.0, 84.0],
+	]
+	for row: Array in by_hand:
+		var lattice: StreetLattice = row[0]
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var strip: float = row[2 if horizontal else 1]
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var narrowest := INF
+			var by := ""
+			for candidate in SealPlanner.candidates():
+				if candidate.strength != SealPlanner.Strength.SOFT:
+					continue
+				var seal := SealPlanner.seal_street(rows, map, segment, candidate, RouteSource.new(),
+						{}, [] as Array[Vector2i], false)
+				var left := SpanningStreets.widest_gap(segment,
+						SpanningStreets.pieces_of(map, segment, seal.bodies()))
+				if left < narrowest:
+					narrowest = left
+					by = candidate.id
+			t.close_to(narrowest, strip, "a road of %.0fpx running %s: the narrowest strip a soft pair leaves (%s)"
+					% [segment.section().road_px(), "across the screen" if horizontal else "up it", by])
 
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
 ## half the street (`BodySpec.Span.WHOLE_STREET`: 96px of the game's 192px street), so

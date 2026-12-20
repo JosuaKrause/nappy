@@ -1,0 +1,58 @@
+diff --git a/src/autoload/tuning.gd b/src/autoload/tuning.gd
+index bf2065903..13e801056 100644
+--- a/src/autoload/tuning.gd
++++ b/src/autoload/tuning.gd
+@@ -207,7 +207,7 @@ const TILE_SIZE := 32
+ # whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
+ 
+ ## A block's side, in tiles.
+-const BLOCK_SIZE := 8
++const BLOCK_SIZE := 10
+ ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
+ ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
+ ## needle.
+@@ -215,13 +215,13 @@ const SIDEWALK_WIDTH := 2
+ ## How wide the road of a street running across the screen is, in tiles.
+ const ROAD_TILES_ACROSS := 2
+ ## How wide the road of a street running up the screen is, in tiles.
+-const ROAD_TILES_UP := 2
++const ROAD_TILES_UP := 3
+ ## The four widths, in px: one sidewalk and the road of a street running across the screen, and of
+ ## one running up it.
+-const SIDEWALK_PX_ACROSS := 64
+-const ROAD_PX_ACROSS := 64
+-const SIDEWALK_PX_UP := 64
+-const ROAD_PX_UP := 64
++const SIDEWALK_PX_ACROSS := 72
++const ROAD_PX_ACROSS := 96
++const SIDEWALK_PX_UP := 80
++const ROAD_PX_UP := 128
+ ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
+ ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
+ ##
+diff --git a/src/dev/dev_rig.gd b/src/dev/dev_rig.gd
+index 7b04cb322..7cc526b85 100644
+--- a/src/dev/dev_rig.gd
++++ b/src/dev/dev_rig.gd
+@@ -311,6 +311,21 @@ static func first_event_position(events: EventManager, map: CityMap, trace: RunT
+ 		wanted_id: String = "") -> Vector2:
+ 	events.draw_the_ground_round(Vector2.ZERO, INF)
+ 	var waits_for_her_walk := false
++	if wanted_id.begins_with("across"):
++		for plan in events.plans():
++			if not plan.is_placed() or plan.row_id() != wanted_id.get_slice("-", 1):
++				continue
++			var on := map.street_network().segment_containing(map.world_to_tile(plan.placed_at()))
++			if on == null or on.horizontal or on.a.y < 2 or on.a.y > 8 or on.a.x < 2 or on.a.x > 8:
++				continue
++			var world := map.tile_rect_to_world(on.tile_rect())
++			var off := plan.placed_at().x - world.position.x
++			if plan.row_id() == "roadblock" and (not plan.is_in_the_wall() or absf(off - 144.0) > 2.0):
++				continue
++			if plan.placed_at().y - world.position.y > 40.0 and plan.row_id() == "roadblock":
++				continue
++			print("STANDS %s at %s street %s off %.0f reach %.0f" % [plan.row_id(), plan.placed_at(), on.key(), off, plan.obstructs_within()])
++			return _nearest_walkable(map, Vector2(world.position.x + 40.0, plan.placed_at().y - 110.0))
+ 	for plan in events.plans():
+ 		if not plan.is_placed():
+ 			waits_for_her_walk = waits_for_her_walk or plan.row_id() == wanted_id
