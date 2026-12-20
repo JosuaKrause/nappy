@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walker_steps_aside_as_far_as_the_curb(t)
 	_test_a_walker_steps_round_on_the_side_with_room(t)
 	_test_a_walker_is_held_in_its_tile_beside_a_body(t)
+	_test_a_walker_turns_round_where_a_van_leaves_her_no_way_by(t)
 	_test_a_car_pushed_back_stops_at_what_is_behind_it(t)
 	_test_a_car_is_in_a_box_from_its_first_px_to_its_last(t)
 	_test_a_hut_is_in_front_of_both_lanes_of_its_sidewalk(t)
@@ -240,6 +241,26 @@ func _test_a_walker_is_held_in_its_tile_beside_a_body(t: TestRunner) -> void:
 		t.check(furthest <= float(row[4]) and held <= float(row[4]) and held >= float(row[4]) - 1.5,
 				"a walker at %s beside a body stops at the edge of its tile, %.0f, and stays: at %.1f, back to %.1f"
 				% [row[0], absf(row[4]), absf(furthest), absf(held)])
+		free_crowd(crowd)
+
+## **A walker turns round at a van parked on the street across rather than slipping by behind it**: the van, 44px
+## wide, stands with 27px of its 72px sidewalk free up the screen of it, narrower than her 28, on the low sidewalk at
+## 1729 (1680 to 1707 free) and on the high one at 1897 (1848 to 1875 free), in the tile 1600 to 1632 along. The lane
+## whose line is in that strip, the one along the houses at 1690 on the low sidewalk and the one at the curb at 1858 on
+## the high, is shut to the crowd's walkers, and a walker on it coming from 1540 goes no nearer the van than its near
+## end at 1594.
+func _test_a_walker_turns_round_where_a_van_leaves_her_no_way_by(t: TestRunner) -> void:
+	var row := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.the_players_streets()) \
+			.by_id("delivery_van")
+	for case: Array in [[1734.0, 1690.0], [1902.0, 1858.0]]:
+		var map := _map()
+		var stance := BodyStance.of(map, row, Vector2(1616.0, case[0]), Vector2.RIGHT)
+		map.obstruct_body(1, EventSpawner.footprint_of(stance), EventSpawner.lanes_shut_by(map.lattice(), stance))
+		var crowd := a_crowd(t, map)
+		var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(1540.0, case[1]), Vector2.RIGHT, 60.0)
+		var furthest := _furthest(crowd, walker, Vector2.RIGHT, 6.0)
+		t.check(furthest < 1594.0, "a walker at %.0f beside a van at %.0f turns round short of it: got to %.1f"
+				% [case[1], stance.center().y, furthest])
 		free_crowd(crowd)
 
 ## A car the one in front of it pushes back goes no further than the near edge of a shut row behind it.

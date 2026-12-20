@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 	_test_a_box_is_in_a_lane_of_each_street(t)
 	_test_the_lanes_a_body_shuts_on_the_players_roads(t)
 	_test_the_map_holds_what_a_body_shuts_until_it_goes(t)
+	_test_the_map_holds_the_sidewalk_lanes_a_body_shuts_to_walkers(t)
 	_test_tiles_alone_shut_the_lanes_they_name(t)
 
 static func _shut(shape: GroundShape, at: Vector2, axis := Vector2.RIGHT) -> ShutLanes:
@@ -141,6 +142,32 @@ func _test_the_map_holds_what_a_body_shuts_until_it_goes(t: TestRunner) -> void:
 			"a body in the street across shuts its lane to the cars of that street alone")
 	map.release_obstruction(3)
 	t.check(map.passable(across_lane, across_car), "and the lane opens when the body goes")
+
+## **The sidewalk lanes a body shuts to the crowd's walkers** (`ShutLanes.shut_to_walkers()`) are the map's to hold as
+## its car lanes are: shut to whoever asks for them (`Mover.WALKER_LANES`) and to no figure on foot or car, kept while
+## either of two bodies that shut a lane stands, given back with the second, kept by a copy of the map, and cleared by a
+## new day. A lane named twice by one body is named once.
+func _test_the_map_holds_the_sidewalk_lanes_a_body_shuts_to_walkers(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var lane := Vector2i(24, 14)
+	var walker := Mover.of(Mover.WALKER_LANES)
+	var shut := ShutLanes.new(map.lattice())
+	shut.shut_to_walkers([lane, lane] as Array[Vector2i])
+	t.check(shut.walkers() == ([lane] as Array[Vector2i]), "a lane named twice is held once: %s" % [shut.walkers()])
+	var before := map.obstruction_version()
+	for owner: int in [1, 2]:
+		map.obstruct_body(owner, [Vector2i(24, 15)] as Array[Vector2i], shut)
+	t.check(map.obstruction_version() != before and not map.passable(lane, walker)
+			and map.passable(lane, Mover.on_foot()) and map.passable(lane, Mover.in_a_lane(false)),
+			"the lane is shut to the crowd's walkers, and to no figure on foot or car")
+	var twin := map.copy()
+	map.release_obstruction(1)
+	t.check(not map.passable(lane, walker), "the other body still shuts it")
+	map.release_obstruction(2)
+	t.check(map.passable(lane, walker) and not twin.passable(lane, walker),
+			"gone with the second, on this map and not on its copy")
+	twin.clear_day_obstructions()
+	t.check(twin.passable(lane, walker), "and a new day clears it")
 
 ## Something known only by the tiles it stands on shuts the lanes those tiles name: the road's outer tiles, the
 ## middle one none.

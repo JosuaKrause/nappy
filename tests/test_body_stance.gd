@@ -76,6 +76,7 @@ func run(t: TestRunner) -> void:
 	_test_where_a_body_stands_is_read_from_one_place(t)
 	_test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t)
 	_test_a_parked_vehicle_stands_across_its_sidewalk(t)
+	_test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t)
 	_test_a_body_in_the_road_stands_on_its_lanes_line(t)
 	_test_a_spread_rotates_with_the_street(t)
 	_test_stationary_vehicles_face_their_street(t)
@@ -420,6 +421,41 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 				t.close_to(SpanningStreets.across(map, segment, stands), want, name)
 				t.check(plan.body_at().is_equal_approx(stands),
 						"%s is read in the same place with no map (%s, %s)" % [name, plan.body_at(), stands])
+
+## **The sidewalk lanes a body leaves her too narrow a strip on** (`lanes_beside_it_she_cannot_pass()`), as the tiles
+## that name them, worked out by hand: a parked delivery van on the low and the high sidewalk of a street running up and
+## of one running across, on the game's streets and the player's, and the food cart, which leaves her a lane. On a
+## street up the van covers both lanes' lines, which is its own ground, so it shuts none beside it. On a street across
+## it leaves 20px behind it on the game's sidewalk of 64 and 27 on the player's of 72, up the screen, and the line of
+## the lane there, 16 and 18px from that edge, lies in them: the lane along the houses on the low sidewalk, and the one
+## at the curb on the high, in the van's own row. The cart at the curb leaves 42px on the player's street.
+func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> void:
+	# The lattice, the row, then the lanes shut on the low and the high sidewalk of a street up and of one across, as
+	# offsets across the street.
+	var by_hand: Array[Array] = [
+		[Lattices.game(), "delivery_van", [], [], [0], [4]],
+		[Lattices.the_players_streets(), "delivery_van", [], [], [0], [4]],
+		[Lattices.the_players_streets(), "food_cart", [], [], [], []],
+	]
+	for case: Array in by_hand:
+		var lattice: StreetLattice = case[0]
+		var id: String = case[1]
+		var row := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id(id)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			for high: bool in [false, true]:
+				var offset := segment.section().curb_lanes()[1 if high else 0]
+				var first := segment.tile_rect().position
+				var tile := first + (Vector2i(3, offset) if horizontal else Vector2i(offset, 3))
+				var shut := BodyStance.of(map, row, map.tile_to_world(tile), Vector2.RIGHT if horizontal else Vector2.DOWN) \
+						.lanes_beside_it_she_cannot_pass()
+				var want: Array[Vector2i] = []
+				for lane: int in case[2 + (2 if horizontal else 0) + (1 if high else 0)]:
+					want.append(Vector2i(first.x + 3, first.y + lane) if horizontal else Vector2i(first.x + lane, first.y + 3))
+				t.check(shut == want, "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk) shuts %s: %s"
+						% [id, "high" if high else "low", "across" if horizontal else "up", segment.section().sidewalk_px(),
+						want, shut])
 
 ## **A body that stands in a lane of the road stands on the lane's line** (`StreetLane.line()`): on the player's street
 ## running up, 32px from its curb, where the tile it is put on has its middle 22px from it; on one running across, on the

@@ -4,25 +4,28 @@ extends RefCounted
 ## (`Crowd.add_recipe_actor()`). `test_crowd_bodies.gd` extends it, so the suites that reach it
 ## through that file keep their calls; `test_danger.gd` uses it directly.
 
-## A straight stretch of ordinary vertical street this city actually has, as the corridor index and
-## the first along tile of a run of `length` tiles that is street all the way across and all the way
-## down. Returns `-1` for the corridor when the city has no such run, which no generated city does —
-## the caller checks, so a rig that has quietly stopped testing anything says so.
-func a_straight_run(map: CityMap, length: int) -> Vector2i:
-	for corridor in range(1, CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x) - 1):
-		if corridor == map.main_road_corridor():
+## A straight stretch of ordinary street this city actually has, running up the screen where `vertical` and across it
+## where not, as the corridor index and the first along tile of a run of `length` tiles that is street all the way
+## across and all the way along. Returns `-1` for the corridor when the city has no such run, which no generated city
+## does — the caller checks, so a rig that has quietly stopped testing anything says so.
+func a_straight_run(map: CityMap, length: int, vertical := true) -> Vector2i:
+	for corridor in range(1, CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x if vertical else Tuning.CITY_BLOCKS.y) - 1):
+		if map.is_main_road(vertical, corridor):
 			continue
-		for start in range(4, map.size_in_tiles().y - length - 4):
-			if _run_is_ordinary_street(map, corridor, start, length):
+		var tiles_along := map.size_in_tiles().y if vertical else map.size_in_tiles().x
+		for start in range(4, tiles_along - length - 4):
+			if _run_is_ordinary_street(map, corridor, start, length, vertical):
 				return Vector2i(corridor, start)
 	return Vector2i(-1, -1)
 
-func _run_is_ordinary_street(map: CityMap, corridor: int, start: int, length: int) -> bool:
+func _run_is_ordinary_street(map: CityMap, corridor: int, start: int, length: int, vertical: bool) -> bool:
+	var street := Lattices.game().streets(vertical)
 	for along in range(start, start + length):
-		if map.street_kind(true, corridor, along) != GameEnums.StreetKind.ORDINARY:
+		if map.street_kind(vertical, corridor, along) != GameEnums.StreetKind.ORDINARY:
 			return false
-		for offset in range(Lattices.up().width()):
-			var tile := Vector2i(corridor * Lattices.up().period() + offset, along)
+		for offset in range(street.width()):
+			var across := corridor * street.period() + offset
+			var tile := Vector2i(across, along) if vertical else Vector2i(along, across)
 			if not map.is_street(tile) or map.is_closed(tile):
 				return false
 	return true
