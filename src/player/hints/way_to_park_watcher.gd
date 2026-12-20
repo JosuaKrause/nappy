@@ -46,9 +46,8 @@ var _doorstep := Vector2.INF
 var _left_the_doorstep := false
 var _start_standing := false
 ## The route's next step from where she stood at the last tick this watcher was asked (zero on day 2, off the
-## route, and where the route has no true step), and the one the standing cloud went up with.
+## route, and where the route has no true step).
 var _direction := Vector2i.ZERO
-var _shown_direction := Vector2i.ZERO
 ## Whether the cloud this watcher put up stands: set when it goes up (`shown()`), cleared when `HintWatch` says it came
 ## down (`cloud_down()`) and at each walk's start. The watcher asks again for it while it does (`asks()`).
 var _stands := false
@@ -72,7 +71,6 @@ func begin_walk(route: TutorialRoute) -> void:
 	_left_the_doorstep = false
 	_start_standing = false
 	_direction = Vector2i.ZERO
-	_shown_direction = Vector2i.ZERO
 	_stands = false
 	if route != null:
 		_park = _map.tile_rect_to_world(_map.lattice().block_rect(route.park_block()))
@@ -82,13 +80,6 @@ func begin_walk(route: TutorialRoute) -> void:
 ## Overrides HintWatcher.way.
 func way() -> ThoughtWay:
 	return ThoughtWay.walk(_direction)
-
-## Whether the arrow has stopped being true: the cloud went up with one and the route's next step from where she
-## stands is another. Reads what `asks()` worked out this tick.
-##
-## Overrides HintWatcher.is_over.
-func is_over(_frame: HintFrame) -> bool:
-	return _shown_direction != Vector2i.ZERO and _direction != _shown_direction
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
@@ -117,7 +108,6 @@ func is_obsolete(frame: HintFrame) -> bool:
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_stands = true
-	_shown_direction = _direction
 	_start_standing = _the_start_is_due()
 	_start_due = false
 	if _view.sees_any(_park):
@@ -136,7 +126,6 @@ func cloud_down() -> void:
 ##
 ## Overrides HintWatcher.stands_again.
 func stands_again() -> bool:
-	_shown_direction = _direction
 	return true
 
 ## Counts the time she has had control and notes the moment she steps a tile off her doorstep. **Ticks the

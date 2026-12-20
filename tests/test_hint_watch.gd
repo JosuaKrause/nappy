@@ -370,6 +370,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_given_back_show_is_told_to_its_watcher(t)
 	await _test_a_watcher_is_told_each_way_its_cloud_comes_down(t)
 	await _test_the_doorsteps_cloud_is_not_put_up_again_after_it_ends_early(t)
+	await _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t)
 
 ## A route that is day 1's (no park remembered), passes none and leads on down the column.
 class _DoorRoute extends TutorialRoute:
@@ -1503,4 +1504,28 @@ func _test_the_doorsteps_cloud_is_not_put_up_again_after_it_ends_early(t: TestRu
 	t.check(not bubble.is_shown_now(), "it does not come up again")
 	t.check(ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
 			"and no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
+	_finish(her, watch)
+
+## **The doorstep's cloud is not put up again when its time runs out** (she stays on the doorstep): the real watcher with the
+## real watch, the way a cloud ends that the case above leaves out. Its show is short so the time runs out in a few frames;
+## one show is counted, not two.
+func _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var watcher := WayToParkWatcher.new(map, _NoView.new())
+	watcher.begin_walk(_DoorRoute.new())
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [watcher] as Array[HintWatcher], [], bubble, 0.3, 0.0, ledger, null,
+			OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watcher.asks(HintFrame.new(her.global_position, Vector2.DOWN, WayToParkWatcher.ON_THE_DOORSTEP_SECONDS + 0.5, false, false))
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "after eight seconds on the doorstep the cloud is up")
+	var left := ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON)
+	await _frames(t, 40)
+	t.check(not bubble.is_shown_now(), "its time runs out and it goes")
+	await _frames(t, 60)
+	t.check(not bubble.is_shown_now() and ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
+			"and it is not put up again: no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
 	_finish(her, watch)
