@@ -1,4 +1,7 @@
 priority: now
+upnext: true
+
+**The new streets are what matters most for now:** "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog). Read as (the assistant's reading, not the player's words): every step up to the streets' being switched on starts before other work, in whichever entry it stands: this one's, golden-pelican's step G, which switches them on, and what G waits for. It holds until G is merged, also if this entry closes before. Bugs and pull requests already open go on.
 
 # curly-marmot — Every street's roads and sidewalks in the middle of their vehicles, on tiles that are not square · filed 2026-12-19
 
