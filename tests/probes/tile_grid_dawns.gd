@@ -8,7 +8,8 @@ extends "res://tests/crowd_rig.gd"
 ##   so two revisions whose hashes agree placed the same bodies in the same places. Its last column is the time.
 ## - `MADE`, the time to generate a city's map and to build its city, over the same cities.
 ## - `CROWD`, a digest of where every agent of the crowd stood on every frame of ten seconds on the main road, which
-##   two revisions that moved the same crowd share, and the mean time of one `Crowd.step()`, in microseconds.
+##   two revisions that moved the same crowd share, and the mean time of one `Crowd.step()`, in microseconds
+##   (`FRAMES` lists the time of each step, to take the minimum of each frame over runs).
 ##
 ## Not a suite, it prints rather than asserts: `TILE_CITIES=6 tools/test.sh probes/tile_grid_dawns.gd`, with `TILE_DAWNS=0` for
 ## the times alone. The times are the machine's, read beside its load.
@@ -51,10 +52,12 @@ func run(t: TestRunner) -> void:
 		var chain := PackedByteArray()
 		chain.resize(32)
 		var spent := 0
+		var each: Array[String] = []
 		for frame in CROWD_FRAMES:
 			var begun := Time.get_ticks_usec()
 			crowd.step(STEP)
 			spent += Time.get_ticks_usec() - begun
+			each.append(str(Time.get_ticks_usec() - begun))
 			var stands := PackedVector2Array()
 			for agent in crowd.agents():
 				stands.append(agent.position)
@@ -63,5 +66,6 @@ func run(t: TestRunner) -> void:
 			context.update(chain)
 			context.update(stands.to_byte_array())
 			chain = context.finish()
+		print("FRAMES city %d %s" % [SEED + i, ",".join(each)])
 		print("CROWD city %d walked %s step %d us" % [SEED + i, chain.hex_encode().left(16), spent / CROWD_FRAMES])
 		_city.free()

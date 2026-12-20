@@ -24,6 +24,7 @@ def hits(
     files: dict[str, str] | None = None,
     allowed: dict[tuple[str, str, str], str] | None = None,
     still_to_do: dict[str, str] | None = None,
+    later: dict[tuple[str, str, str], str] | None = None,
 ) -> list[str]:
     """The check's findings on a tree of the grid's two files and `files`, with the tables given (empty by default)."""
     with tempfile.TemporaryDirectory() as raw:
@@ -37,6 +38,7 @@ def hits(
         with (
             mock.patch.object(check_tile_arithmetic, "ALLOWED", allowed or {}),
             mock.patch.object(check_tile_arithmetic, "STILL_TO_DO", still_to_do or {}),
+            mock.patch.object(check_tile_arithmetic, "LATER", later or {}),
         ):
             return check_tile_arithmetic.scan(root)
 
@@ -70,11 +72,41 @@ class CheckTileArithmeticTests(unittest.TestCase):
             "var at := Tuning.TILE_SIZE * count",
             "var at := Vector2(rect.size) * Tuning.TILE_SIZE",
             "var at := float(count * Tuning.TILE_SIZE)",
+            "var at := float(tile.x * Tuning.TILE_SIZE) * 0.5",
+            "var at := Vector2(tile) * Tuning.TILE_SIZE * 1.0",
+            "var at := Tuning.TILE_SIZE * 2 * tile.x",
         ):
             with self.subTest(line=line):
                 found = hits({"src/ui/hud.gd": reader(line)})
                 self.assertEqual(len(found), 1, found)
                 self.assertIn("src/ui/hud.gd:4: multiply", found[0])
+
+    def test_each_form_of_a_snap_or_a_literal_32_fails(self) -> None:
+        for line in (
+            "var into := fposmod(at.x - street.start_px(i), Tuning.TILE_SIZE)",
+            "var into := fposmod(fposmod(at.x, 100.0) + 3.0, float(Tuning.TILE_SIZE))",
+            "var into := fmod(at.x, Tuning.TILE_SIZE)",
+            "var snapped := snappedf(at.x, Tuning.TILE_SIZE)",
+            "var tile := floori(at.x / 32.0)",
+            "var tile := Vector2i((at / 32).floor())",
+        ):
+            with self.subTest(line=line):
+                found = hits(
+                    {"src/ui/hud.gd": reader(line), "src/city/building.gd": "const TILE := float(Tuning.TILE_SIZE)\n"}
+                )
+                self.assertEqual([hit for hit in found if "hud.gd" in hit and "divide" in hit].__len__(), 1, found)
+
+    def test_another_classes_copy_of_the_size_is_the_size(self) -> None:
+        owner = "extends RefCounted\n\nconst TILE := float(Tuning.TILE_SIZE)\n"
+        found = hits({"src/city/building.gd": owner, "src/ui/hud.gd": reader("var at := Building.TILE * count")})
+        self.assertEqual([hit for hit in found if "hud.gd:4: multiply" in hit].__len__(), 1, found)
+
+    def test_the_even_grid_and_the_static_tile_of_are_a_kind_of_their_own(self) -> None:
+        for line in ("var grid := TileGrid.even()", "var tile := WorldMap.tile_of(at)"):
+            with self.subTest(line=line):
+                found = hits({"src/ui/hud.gd": reader(line)})
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("src/ui/hud.gd:4: even", found[0])
 
     def test_the_size_copied_into_a_name_fails(self) -> None:
         for text in ("const TILE := float(Tuning.TILE_SIZE)\n", "const TILE := Tuning.TILE_SIZE\n"):
@@ -121,6 +153,14 @@ class CheckTileArithmeticTests(unittest.TestCase):
         found = hits({"src/ui/hud.gd": reader("var at := Vector2.ZERO")}, allowed=allowed)
         self.assertEqual(len(found), 1, found)
         self.assertTrue(found[0].startswith("src/ui/hud.gd: _ask no longer holds a multiply line"), found)
+
+    def test_a_site_for_later_passes_until_it_holds_no_such_line(self) -> None:
+        text = reader("var at := Vector2(tile) * Tuning.TILE_SIZE")
+        later = {("src/ui/hud.gd", "_ask", "multiply"): "W3"}
+        self.assertEqual(hits({"src/ui/hud.gd": text}, later=later), [])
+        found = hits({"src/ui/hud.gd": reader("var at := Vector2.ZERO")}, later=later)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("take it out of LATER", found[0])
 
     def test_a_file_still_to_do_passes_until_it_holds_no_line(self) -> None:
         text = reader("var at := Vector2(tile) * Tuning.TILE_SIZE")

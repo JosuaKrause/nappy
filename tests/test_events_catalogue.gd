@@ -1014,7 +1014,7 @@ func _test_no_two_rows_draw_the_same_picture(t: TestRunner) -> void:
 func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 	var crater := Shipped.rows().by_id(Shipped.rows()
 			.by_id("finale_explosion").leaves_behind())
-	var tiles := crater.ground_shape().tiles_under(Vector2(10.5, 7.5) * Tuning.TILE_SIZE)
+	var tiles := crater.ground_shape().tiles_under(TileGrid.even(), Vector2(10.5, 7.5) * Tuning.TILE_SIZE)
 	t.check(crater.has_a_body() and tiles.size() == 1 and tiles[0] == Vector2i(10, 7),
 			"the crater '%s' covers its own lane's tile and no other: %s" % [crater.id(), tiles])
 

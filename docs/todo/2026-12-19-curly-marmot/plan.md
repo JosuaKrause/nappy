@@ -184,7 +184,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | 4.2, "A noise's reach" | the radii of a row's noise times 1.25 (`Tuning.NOISE_REACH_SCALE`); what chases her and the last day's explosion keep theirs |
 | 4.2 and 4.4, the far lane 32 and the way across 112 | asked of the lattice for the direction: 36 and 40; 150 and 188 |
 | 4.4, "a px inside a block counts 0.8 ... exactly as far across the street" | A noise is a circle a quarter larger. From the far sidewalk it costs no more than today |
-| 5, the order | W1 to W4, E2, S and C before G. T3 no longer waits for N2 to N7 |
+| 5, the order | W2 to W4, E2, S and C before G. T3 no longer waits for N2 to N7 |
 | 7, told 7, 13, 14 | 12 to 17 px on each side on a street up, 27 hidden behind and 10 to 15 in front on one across; the city is 1.36 times as wide and 1.25 times as high as today's; the far sidewalk as above |
 
 ### azure-elk
@@ -205,11 +205,10 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 
 | | Mechanism | Files | She sees | Waits on |
 |---|---|---|---|---|
-| **W1** | **`TileGrid`, every tile 32.** The map's conversions and its two line walks ask it; the static conversions go; every conversion by hand outside the crowd asks the map; the lint check, with the crowd's files listed as still to do | new `src/tile_grid.gd`, `tests/test_tile_grid.gd`, `tools/check_tile_arithmetic.py`; `src/world/world_map.gd`, `src/city/city_map.gd`, `street_lattice.gd`, `src/ground_shape.gd`, the readers the prototype's patch names outside `src/crowd/`; `tools/lint.sh` and where a lint check is listed; `tools/layer_map.py` | nothing | #2416 |
-| **W2** | **The crowd asks its street for a place along and across** | `src/crowd/lane_mover.gd`, `walker_strategy.gd`, `car_strategy.gd`, `crowd.gd`, `crowd_lanes.gd`, `car_turn.gd`, `car_free_start.gd`, `walker_door_hold.gd`, `lane_strategy.gd`, `src/world/give_way.gd`, `src/events/simulation/way_on.gd`; the check's list emptied | nothing | W1, F |
+| **W2** | **The crowd asks its street for a place along and across** | `src/crowd/lane_mover.gd`, `walker_strategy.gd`, `car_strategy.gd`, `crowd.gd`, `crowd_lanes.gd`, `car_turn.gd`, `car_free_start.gd`, `walker_door_hold.gd`, `lane_strategy.gd`; the lane mover holds its tile's px edges and asks the grid only when it leaves the tile (a division costs about 100 ns, `WorldMap.tile_of()` through the grid 300, `map.world_to_tile()` 257, `tile_at()` on uneven tiles about 480, and a step asks about 700 times), `WorldMap.tile_of()` deleted; the check's list emptied; **gate: the crowd step no slower than main's** | nothing | F |
 | **F** | as signed, with the horn's and the amber's relations in px | as signed | the horn 26 px earlier, as signed | #2416 |
-| **W3** | **A street's four widths in px**, 64 each. The sections answer every width, middle, curb and lane in px; a sidewalk's width and its lanes' distance by direction; the bounds of 32 and 56; a fixture of the player's widths (`Lattices.the_players_streets()`, *new*) | `src/autoload/tuning.gd`, `src/city/street_lattice.gd`, `street_section.gd`, `street_lane.gd`, `src/routes/street_spread.gd`, the seven readers of a sidewalk's width; `tests/lattices.gd`, `test_street_lattice.gd`; `tools/check_lattice_readers.py` | nothing | W1 |
-| **W4** | **The ground is laid into each tile's rectangle** | `src/city/scenery_ground.gd`, `scenery_water.gd`, `sea_wall_splash.gd`, `south_water_tile.gd`, `city_decals.gd`, `city.gd`, `ground_tiles.gd`, `src/visuals/ground_layers.gd`, `src/dev/debug_layers.gd` | nothing | W1 |
+| **W3** | **A street's four widths in px**, 64 each. The sections answer every width, middle, curb and lane in px; a sidewalk's width and its lanes' distance by direction; the bounds of 32 and 56; a fixture of the player's widths (`Lattices.the_players_streets()`, *new*) | `src/autoload/tuning.gd`, `src/city/street_lattice.gd`, `street_section.gd`, `street_lane.gd`, `src/routes/street_spread.gd`, the seven readers of a sidewalk's width; `tests/lattices.gd`, `test_street_lattice.gd`; `tools/check_lattice_readers.py` | nothing | none |
+| **W4** | **The ground is laid into each tile's rectangle** | `src/city/scenery_ground.gd`, `scenery_water.gd`, `sea_wall_splash.gd`, `south_water_tile.gd`, `city_decals.gd`, `city.gd`, `ground_tiles.gd`, `src/visuals/ground_layers.gd`, `src/dev/debug_layers.gd` | nothing | none |
 | **E2** | **A region wall's road body spans its road** | `src/routes/region_planner.gd`, `street_spread.gd`, `seal_planner.gd`, `src/events/data/event_catalogue.gd`; `tests/test_regions.gd`, `test_seals.gd` | nothing | W3 |
 | **S** | **Where a body stands across its sidewalk is one function** (section 5), with today's bodies: the stance, the role by direction, the curb's pin off the four vehicle rows and the skip, the corner's formula, the lane line for a body on the road, the suite | `src/events/model/body_stance.gd`, `event_scheduler.gd`, `src/events/data/event_def.gd`, `event_catalogue.gd`, `src/routes/seal_planner.gd`; new `tests/test_sidewalk_is_shut.gd`; `docs/EVENTS.md` | parked vans and skips in the middle of a sidewalk on a street up, and inside the curb's line on a street across | W3, E2, #2416 |
 | **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | S, W2 |
@@ -218,7 +217,7 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 | **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
 
 - **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. Everything else waits for #2416, which is in its last review.
-- **After W1**: W3 and W4 touch different files and run side by side; W2 joins them once F is merged. E2 follows W3, S follows E2, C follows S and W2.
+- **W3 and W4** touch different files and run side by side; W2 joins them once F is merged. E2 follows W3, S follows E2, C follows S and W2.
 - **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script. W1 to W4 and E2 move no px. S moves parked bodies by a few px: its builder runs the save's and the recipes' suites and redrafts a recipe whose drafted field moved.
 - **No release is cut from G until T3, T4 and K are in**, as signed.
 
@@ -226,7 +225,7 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 
 | Step | Holds |
 |---|---|
-| W1, W2 | the dawns of several cities equal main's body by body (the Opus probe's hash, `opus/o2_dawns.gd`); the lint check; the suites touched |
+| W2 | the dawns of several cities equal main's body by body (the Opus probe's hash, `opus/o2_dawns.gd`); the lint check; the suites touched |
 | W3 | on the game's lattice every answer in px equals today's; on the fixture of the player's widths the suites of the lattice, the route cells, the route tree, the lanes, the turns and what spans a street pass. The 84 failing checks of `test_turns` and `test_crowd_bodies` (Opus probe) are traced here |
 | W4 | stills before and after are the same pixel for pixel; the time to prepare a region and the frame's time beside main's |
 | E2 | on the fixture no strip of 28 px lies across a walled or sealed street; on the game's lattice every wall stands as today |

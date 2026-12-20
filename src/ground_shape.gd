@@ -132,12 +132,11 @@ func reach() -> float:
 ##
 ## **Exact for any `axis`**, cardinal or not: the tile centre is rotated into the shape's own frame
 ## and measured against the spine, the same `distance_to_spine()` the field is priced over, rather
-## than against the spine's axis-aligned bounding box. **The tiles are those of the even grid**
-## (`TileGrid.even()`), since the shape is handed no map.
-func tiles_under(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
+## than against the spine's axis-aligned bounding box. **The tiles are those of `grid`**,
+## the grid of the map the body stands on (`WorldMap.grid()`): a street's tiles need not be 32 px.
+func tiles_under(grid: TileGrid, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
 	var along := axis.normalized()
 	var core := _spine_half_extents(along)
-	var grid := TileGrid.even()
 	var covered: Array[Vector2i] = []
 	covered.append(grid.tile_at(at))
 	var reach := core + Vector2(_radius, _radius)

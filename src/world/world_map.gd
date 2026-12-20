@@ -32,6 +32,9 @@ const BLOCKED := -2
 
 ## The map's size in tiles; zero for open ground, which has no edge (`size_in_tiles()`).
 var _size := Vector2i.ZERO
+## `_size` in px, worked out by `world_size()` for the size in `_sized_for` and held: the crowd asks it every tick.
+var _world_size := Vector2.ZERO
+var _sized_for := Vector2i.ZERO
 ## Where this map's tiles lie, asked once of its lattice (`grid()`).
 var _tile_grid: TileGrid = null
 ## What stands on the ground today — a precinct's posts, the closures, the soft seals and every
@@ -89,10 +92,12 @@ func has_ground() -> bool:
 
 # ----------------------------------------------------------------- conversion ---
 
-## The tile of a world point on the even grid of `Tuning.TILE_SIZE` px, for a reader that has no map to ask.
-## The crowd's lane mover is the one such reader, and goes when it asks its map (`world_to_tile()`).
+## The tile of a world point on the even grid of `Tuning.TILE_SIZE` px: **the crowd's lane mover asks it every
+## tick** (about 700 asks a step, where a call of the grid costs three times the division), so it stays the plain
+## division until the crowd holds its tile's px edges and asks its map's grid only when it leaves them. Nothing else
+## calls it.
 static func tile_of(world_position: Vector2) -> Vector2i:
-	return TileGrid.even().tile_at(world_position)
+	return Vector2i(floori(world_position.x / Tuning.TILE_SIZE), floori(world_position.y / Tuning.TILE_SIZE))
 
 ## **Where every tile of this map lies in px**: the street lattice's grid on a map with streets, and on a map with
 ## none the even grid of `Tuning.TILE_SIZE`. Every conversion between a place and a tile is asked of it, through
@@ -121,7 +126,10 @@ func tile_rect_to_world(rect: Rect2i) -> Rect2:
 
 ## The map's size in world space, where its last tile ends; zero for open ground.
 func world_size() -> Vector2:
-	return grid().start_of(_size)
+	if _size != _sized_for:
+		_world_size = grid().start_of(_size)
+		_sized_for = _size
+	return _world_size
 
 ## The map's size in tiles; zero for open ground, which has no edge.
 func size_in_tiles() -> Vector2i:

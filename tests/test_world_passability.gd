@@ -634,7 +634,7 @@ func _test_a_turned_rectangle_body_covers_its_pieces_tiles(t: TestRunner) -> voi
 			for tile in _tiles_under_collision(child as CollisionShape2D):
 				if not tiles.has(tile):
 					tiles.append(tile)
-		var recorded := StandingPiece.new(at, shape, axis).tiles()
+		var recorded := StandingPiece.new(at, shape, axis, TileGrid.even()).tiles()
 		tiles.sort()
 		recorded.sort()
 		if axis != Vector2.RIGHT:
@@ -702,7 +702,7 @@ func _test_a_closure_barrier_stands_on_closed_ground(t: TestRunner, city: City) 
 				continue
 			stood += 1
 			var box := (body.get_child(0) as CollisionShape2D).shape as RectangleShape2D
-			for tile in GroundShape.rect(box.size * 0.5).tiles_under(mouth):
+			for tile in GroundShape.rect(box.size * 0.5).tiles_under(TileGrid.even(), mouth):
 				if not map.is_closed(tile):
 					outside += 1
 	t.check(lines > 0, "the day has barrier lines to check (%d)" % lines)

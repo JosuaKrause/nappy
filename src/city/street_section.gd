@@ -30,6 +30,12 @@ var _width: int
 var _period: int
 ## The tiles of one period along the axis the width lies on, a street's first and then a block's.
 var _axis: TileAxis
+## The three widths that never change, in px, held so a reader that asks every tick is not made to sum tiles.
+var _width_px: float
+var _road_px: float
+var _period_px: float
+## How big every tile is where they are all one size, else zero: asked of the axis only where they differ.
+var _even_px: float
 var _sidewalk_lanes: Array[int] = []
 var _road_lanes: Array[int] = []
 var _curb_lanes: Array[int] = []
@@ -50,6 +56,10 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
 	sizes.resize(_period)
 	sizes.fill(Tuning.TILE_SIZE)
 	_axis = TileAxis.new(sizes)
+	_width_px = _axis.start_of(_width)
+	_road_px = _axis.start_of(_width - _sidewalk) - _axis.start_of(_sidewalk)
+	_period_px = _axis.start_of(_period)
+	_even_px = _axis.uniform_size()
 	_lanes.resize(_width)
 	for offset in _width:
 		_every_lane.append(offset)
@@ -93,7 +103,7 @@ func width() -> int:
 
 ## How wide a street is, in px.
 func width_px() -> float:
-	return px_of(_width)
+	return _width_px
 
 ## How wide its road is, in tiles.
 func road() -> int:
@@ -101,7 +111,7 @@ func road() -> int:
 
 ## How wide its road is, in px: what she has to clear when a horn goes.
 func road_px() -> float:
-	return px_of(road_end()) - px_of(road_start())
+	return _road_px
 
 ## The offset of the first tile of the road.
 func road_start() -> int:
@@ -155,7 +165,7 @@ func period() -> int:
 
 ## The same in px.
 func period_px() -> float:
-	return px_of(_period)
+	return _period_px
 
 ## The coordinate street `index` starts at, its low edge.
 func start_of(index: int) -> int:
@@ -167,7 +177,7 @@ func block_middle(index: int) -> int:
 
 ## Where street `index` starts, in px.
 func start_px(index: int) -> float:
-	return px_of(index * _period)
+	return float(index) * _period_px
 
 ## The coordinate past street `index`, which is the first of the block after it.
 func end_of(index: int) -> int:
@@ -175,7 +185,7 @@ func end_of(index: int) -> int:
 
 ## Where street `index` ends, in px.
 func end_px(index: int) -> float:
-	return px_of(index * _period + _width)
+	return float(index) * _period_px + _width_px
 
 ## Where the middle of street `index` runs, in px.
 func middle_px(index: int) -> float:
@@ -198,11 +208,13 @@ func street_at(coordinate: int) -> int:
 
 ## `index_at()` for a place in px.
 func index_at_px(place: float) -> int:
-	return index_at(coordinate_at(place))
+	return floori(place / _period_px)
 
 ## The coordinate (the tile on the axis the width lies along) a place lies in: `x` for a street running up the
 ## screen, `y` for one running across it.
 func coordinate_at(place: float) -> int:
+	if _even_px > 0.0:
+		return floori(place / _even_px)
 	return _axis.index_at(place)
 
 ## Where the tile at `coordinate` starts on that axis, in px: from the map's low edge, or from a street's where

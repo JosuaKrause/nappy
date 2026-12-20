@@ -38,6 +38,12 @@ var _across_width: int
 var _across_period: int
 # The street that binds each way, held beside them for the same reason.
 var _widest: int
+# The same in px, which never change either.
+var _sidewalk_px: float
+var _far_lane_px: float
+var _widest_px: float
+var _narrowest_px: float
+var _longest_period_px: float
 ## Where every tile of a map laid out on these streets lies, in px.
 var _grid: TileGrid
 
@@ -59,6 +65,11 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 	_across_period = _across.period()
 	_widest = maxi(_up_width, _across_width)
 	_grid = TileGrid.new(_up.axis(), _across.axis())
+	_sidewalk_px = minf(_up.px_of(_sidewalk), _across.px_of(_sidewalk))
+	_far_lane_px = minf(_up.px_of(_sidewalk - 1), _across.px_of(_sidewalk - 1))
+	_widest_px = maxf(_up.width_px(), _across.width_px())
+	_narrowest_px = minf(_up.width_px(), _across.width_px())
+	_longest_period_px = maxf(_up.period_px(), _across.period_px())
 
 ## **Where every tile of a map on these streets lies, in px**: the streets running up lay the columns out and the
 ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
@@ -96,12 +107,12 @@ func sidewalk() -> int:
 
 ## One sidewalk's width, in px: the narrower of the two directions', which is the one that binds.
 func sidewalk_px() -> float:
-	return minf(_up.px_of(_sidewalk), _across.px_of(_sidewalk))
+	return _sidewalk_px
 
 ## How far apart the two outer lanes of one sidewalk run, in px: from the middle of the tile
 ## against the buildings to the middle of the tile at the curb.
 func far_lane_px() -> float:
-	return minf(_up.px_of(_sidewalk - 1), _across.px_of(_sidewalk - 1))
+	return _far_lane_px
 
 # ----------------------------------------------------------------- the street that binds ---
 
@@ -112,15 +123,15 @@ func widest_street() -> int:
 
 ## The same in px.
 func widest_street_px() -> float:
-	return maxf(_up.width_px(), _across.width_px())
+	return _widest_px
 
 ## The narrowest a street is, in px: for a bound a reach has to stay under on every street.
 func narrowest_street_px() -> float:
-	return minf(_up.width_px(), _across.width_px())
+	return _narrowest_px
 
 ## The longer of the two periods, in px: no street and block of the map are longer.
 func longest_period_px() -> float:
-	return maxf(_up.period_px(), _across.period_px())
+	return _longest_period_px
 
 # --------------------------------------------------------------------- on the map ---
 

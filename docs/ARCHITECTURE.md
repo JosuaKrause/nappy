@@ -887,6 +887,8 @@ src/
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
   unshortened_ground.gd   the ground before the camera shortens it up the screen, where a car's turn is a circle
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
+  tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
+  tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
 art/                      the authoring pictures, behind a .gdignore: the engine imports none
                           of them, keeps no .import sidecar beside them and exports nothing
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
@@ -1433,6 +1435,13 @@ and to the catalogue, whose rows' reaches are read against a street's width. Who
 `StreetSection` it needs. Nothing else reads the four numbers (`tools/check_lattice_readers.py`), so
 the streets up the screen and the streets across it may differ in width. A suite stands on
 `Lattices.game()` or on a lattice whose two directions differ (`tests/lattices.gd`).
+
+**Where every tile lies in px is one object's, `TileGrid`** (`src/tile_grid.gd`, data layer): the columns along x and the
+rows along y, each a `TileAxis` (`src/tile_axis.gd`) of tile sizes that repeat. Each `StreetSection` holds its own axis,
+the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()` hands the map's out, the even grid of
+`Tuning.TILE_SIZE` px on a map with no streets. A reader asks `world_to_tile()`, `tile_to_world()` or the grid, and none
+divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
+closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
 
 ## WorldContext
 

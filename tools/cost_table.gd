@@ -391,7 +391,7 @@ func _header_text() -> String:
 	lines.append("**The `far sidewalk` column of the pass is what the same walk costs from the middle " +
 			"of the sidewalk across the street**, a street running across the screen, as the other " +
 			"columns are measured: the offset is the lattice's own, from the middle of her sidewalk " +
-			"to the middle of the far one (`StreetSection.sidewalk_middle()`), never a number written " +
+			"to the middle of the far one (`StreetSection.sidewalk_middle_px()`), never a number written " +
 			"here. It is what a pass on the far side costs beside what the near columns say, so a " +
 			"change that makes a noise reach across a street, or stop short of it, shows in this " +
 			"column alone.")

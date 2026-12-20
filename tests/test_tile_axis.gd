@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_uneven_tiles_start_where_their_sizes_add_up(t)
 	_test_a_place_is_in_the_tile_that_holds_it(t)
 	_test_the_pattern_repeats_both_ways(t)
+	_test_a_place_at_an_edge_is_in_a_tile(t)
 
 static func _street() -> TileAxis:
 	return TileAxis.new([40, 40, 44, 40, 44, 40, 40, 32, 32] as Array[int])
@@ -45,3 +46,26 @@ func _test_the_pattern_repeats_both_ways(t: TestRunner) -> void:
 				"tile %d holds its own first place and the place before the next" % index)
 	t.check(street.start_of(9) == 352.0 and street.start_of(-1) == -32.0 and street.start_of(18) == 704.0,
 			"the pattern's 352 px recur every nine tiles, back past the origin too")
+
+func _test_a_place_at_an_edge_is_in_a_tile(t: TestRunner) -> void:
+	var street := _street()
+	var wide := TileAxis.new(([40, 40, 44, 40, 44, 40, 40] as Array[int]) + _thirty_twos(10))
+	for pair: Array in [[street, 9], [wide, 17]]:
+		var axis: TileAxis = pair[0]
+		var tiles: int = pair[1]
+		t.check(axis.index_at(-1.0e-15) == -1 and axis.index_at(-1.0e-14) == -1 and axis.index_at(-0.0001) == -1,
+				"a place just below 0 is in the tile before the first, and the lookup stays inside the period")
+		t.check(axis.index_at(0.0) == 0 and axis.index_at(axis.start_of(tiles) - 1.0e-9) == tiles - 1
+				and axis.index_at(axis.start_of(tiles)) == tiles and axis.index_at(axis.start_of(tiles) + 1.0e-9) == tiles,
+				"a place at the end of a period is in the first tile of the next, and just below it in the last")
+		for index in range(-2, 2 * tiles + 2):
+			var start := axis.start_of(index)
+			t.check(axis.index_at(start) == index and axis.index_at(start - 1.0e-12) == index - 1
+					and axis.index_at(start + 1.0e-9) == index,
+					"tile %d holds its own start, and the place a hair before it is in the tile before" % index)
+
+static func _thirty_twos(count: int) -> Array[int]:
+	var sizes: Array[int] = []
+	sizes.resize(count)
+	sizes.fill(32)
+	return sizes

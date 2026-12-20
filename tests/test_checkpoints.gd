@@ -331,7 +331,7 @@ func _test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t: 
 				var is_the_boom := body.row_id() == "checkpoint_gate"
 				var axis := across_it if is_the_boom else Vector2.RIGHT
 				var covered := {}
-				for tile in body.row().ground_shape().tiles_under(body.placed_at(), axis):
+				for tile in body.row().ground_shape().tiles_under(TileGrid.even(), body.placed_at(), axis):
 					covered[SpanningStreets.offset_across(map, segment, map.tile_to_world(tile))] = true
 				var every_road_tile := true
 				for offset in section.width():

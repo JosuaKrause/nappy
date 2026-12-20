@@ -40,7 +40,8 @@ func index_at(place: float) -> int:
 	var period := floori(place / _px_float)
 	if _tiles == 1:
 		return period
-	return period * _tiles + _of_px[int(place - float(period) * _px_float)]
+	# A place a hair below a period's start rounds to the period's own length, one past its last px.
+	return period * _tiles + _of_px[clampi(int(place - float(period) * _px_float), 0, _px - 1)]
 
 ## Where tile `index` starts, in px.
 func start_of(index: int) -> float:

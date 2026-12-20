@@ -533,9 +533,12 @@ func _on_foot(row: EventDef, at: Vector2, heading: Vector2,
 		tiles = step
 	if tiles < LEAST_TILES:
 		return PackedVector2Array()
+	var along_y := way.y != 0
+	var forward := way.y + way.x
+	var grid := _map.grid()
 	var leg := _navigator.trim(PackedVector2Array([at,
-			at + Vector2(way) * float(tiles * Tuning.TILE_SIZE)]), mover)
-	if leg.size() < 2 or leg[0].distance_to(leg[1]) < float(LEAST_TILES * Tuning.TILE_SIZE):
+			at + Vector2(way) * absf(grid.span_from(at, along_y, forward * tiles))]), mover)
+	if leg.size() < 2 or leg[0].distance_to(leg[1]) < absf(grid.span_from(at, along_y, forward * LEAST_TILES)):
 		return PackedVector2Array()
 	if may_take.is_valid() and not bool(may_take.call(leg, row)):
 		return PackedVector2Array()

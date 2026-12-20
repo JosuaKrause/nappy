@@ -66,6 +66,14 @@ func middle_of(tile: Vector2i) -> Vector2:
 		return Vector2((float(tile.x) + 0.5) * _side.x, (float(tile.y) + 0.5) * _side.y)
 	return Vector2(_columns.middle_of(tile.x), _rows.middle_of(tile.y))
 
+## **How far `count` tiles on is, in px**, along y where `along_y` and along x where not, from the start of the tile
+## `place` lies in to the start of the one `count` tiles beyond it (before it where `count` is negative): a length
+## counted in tiles of this grid, which a street's tiles may make more or less than `count` times 32.
+func span_from(place: Vector2, along_y: bool, count: int) -> float:
+	var along := axis(along_y)
+	var index := along.index_at(place.y if along_y else place.x)
+	return along.start_of(index + count) - along.start_of(index)
+
 ## The ground a rect of tiles covers.
 func rect_of(tiles: Rect2i) -> Rect2:
 	var low := start_of(tiles.position)
