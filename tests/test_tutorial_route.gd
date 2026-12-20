@@ -54,6 +54,7 @@ func run(t: TestRunner) -> void:
 	_test_a_named_mouth_is_the_street_straight_on_at_its_junction(t)
 	_test_the_second_walk_remembers_the_first_park_and_its_junction(t)
 	_test_the_places_a_route_walked_again_counts(t)
+	_test_the_line_turns_round_the_corners_its_sidewalks_meet_at(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
@@ -838,6 +839,40 @@ func _test_a_map_without_the_ground_or_its_streets_has_no_route(t: TestRunner) -
 			"with the second park's street gone the second walk has no route and the first has")
 	cut.mark_street_absent(first.lesson_street_keys()[2])
 	t.check(TutorialRoute.on(cut, first) == null, "a map with a lesson street gone has no route")
+
+## **The corners of the line** (`corners_of_the_line()`), for each of the four shapes and both walks: wherever
+## the line's sidewalk of a lesson street runs into a box, the corner it runs into is one of them; the first
+## box's corner on her own door's side of the doorstep's street is; and a box has at most two.
+func _test_the_line_turns_round_the_corners_its_sidewalks_meet_at(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var map := _laid_map(east, south)
+			for walk in map.tutorial_ground().walks():
+				var label := "east %s, south %s, %d streets" % [east, south, walk.lesson_street_keys().size()]
+				var route := TutorialRoute.on(map, walk)
+				var corners := route.corners_of_the_line()
+				var missed := 0
+				for street in route.lesson_streets():
+					var band := route.line_sidewalk(street)
+					var longer := band.grow_individual(1, 0, 1, 0) if street.horizontal \
+							else band.grow_individual(0, 1, 0, 1)
+					for tile in map.rect_tiles(longer):
+						if not band.has_point(tile) and not corners.has(tile):
+							missed += 1
+				t.check(missed == 0, "%s: her sidewalk of each street ends at a corner of the line (%d tiles do not)"
+						% [label, missed])
+				var door := map.home_tile_rect()
+				var box := map.lattice().box_rect(walk.junctions()[0])
+				var beside_the_door := Vector2i(box.position.x if box.position.x > door.position.x else box.end.x - 1,
+						door.end.y)
+				t.check(corners.has(beside_the_door), "%s: her own sidewalk ends at one (%s)"
+						% [label, beside_the_door])
+				for junction in walk.junctions():
+					var squares := 0
+					for tile in map.rect_tiles(map.lattice().box_rect(junction)):
+						squares += 1 if corners.has(tile) else 0
+					t.check(squares > 0 and squares <= 2 * map.lattice().sidewalk() * map.lattice().sidewalk(),
+							"%s: the box %s has one or two (%d tiles)" % [label, junction, squares])
 
 ## **Day 2's route is the second walk's**, for each of the four shapes: the first walk's four lesson
 ## streets and the leg; its last junction a corner of the second park; none of its lesson streets a

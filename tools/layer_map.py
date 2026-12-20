@@ -113,12 +113,13 @@ FILES: dict[str, str] = {
     "src/city/block_layout.gd": "model",
     "src/city/block_plan.gd": "model",
     "src/city/city_exit.gd": "data",
-    # the city's fixtures, today the street trees alone, laid once from the finished map and held by it
+    # the city's fixtures, the street trees and the crossings' lamps, laid once from the finished map and held by it
     "src/city/city_fixtures.gd": "model",
     "src/city/city_generator.gd": "model",
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
     "src/city/fixture.gd": "data",
+    "src/city/fixture_kinds.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",
@@ -135,6 +136,7 @@ FILES: dict[str, str] = {
     "src/city/tutorial_ground.gd": "model",
     "src/city/traffic_signals.gd": "model",
     "src/city/shut_lanes.gd": "data",
+    "src/city/street_fixture_plan.gd": "model",
     "src/city/street_lane.gd": "data",
     "src/city/street_lattice.gd": "data",
     "src/city/street_section.gd": "data",

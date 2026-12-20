@@ -118,13 +118,18 @@ src/
 	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
-	city_fixtures.gd      the city's fixtures, today the street trees: laid once from
-	                      the finished map, which holds it and hands it out; the drawing, the
-	                      closures, the seals and the ground a row is offered ask it (CityFixtures)
-	fixture.gd            one of those things: its kind, its place, its tile, its street and how far
-	                      round it the day is refused (Fixture)
-	street_trees.gd       where the street trees stand, from the city's seed: the placer the fixtures
+	city_fixtures.gd      the city's fixtures, the street trees and the crossings' lamps: laid once from
+	                      the finished map, which holds it and hands it out; the drawing, the closures, the
+	                      seals, the masts' sites and the ground a row is offered ask it (CityFixtures)
+	fixture.gd            one of those things: its kind, its place, its tile, its street or that it stands in a
+	                      crossing, the way it faces and how far round it the day is refused (Fixture)
+	fixture_kinds.gd      what each kind of street fixture is, one row a kind: its foot, how far behind the road
+	                      it stands, its pictures and its long shadow (FixtureKinds)
+	street_trees.gd       where the street trees stand, from the city's seed: a placer the fixtures
 	                      ask once (StreetTrees)
+	street_fixture_plan.gd  where the lamps at the crossings stand, from the city's seed: the other placer
+	                      (StreetFixturePlan)
+	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -452,7 +457,8 @@ src/
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
-	                        kept free of rows, one sidewalk of a street of her routes kept open
+	                        kept free of rows, a lamp's foot kept clear of standing bodies, one
+	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
 	  street_invalidation.gd the rules a walk composes from its spec, asked of a candidate: no room
@@ -1465,11 +1471,15 @@ divides a place by the tile's size or multiplies a tile's number by it (`tools/c
 closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
 
 **The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
-(`src/city/fixture.gd`, data layer) for each, today the street trees alone (a precinct's posts are in the map's own record
+(`src/city/fixture.gd`, data layer) for each, the street trees and the crossings' lamps (a precinct's posts are in the map's own record
 and the main road's traffic lights are the city's). The map lays it once when
 it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
 builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
-It asks each placer once (`StreetTrees.planted()`) and no reader asks a placer. Its lists and sets are read-only, so a
+It asks each placer once (`StreetTrees.planted()`, `StreetFixturePlan.lamps_at_crossings()`) and no reader asks a placer.
+A street fixture's sizes and pictures are one row of `FixtureKinds` (data layer), which its placer sites it by and its
+`FixtureSprite` (world layer) draws it by; a fixture in a junction's box says it is on no street. Whether a standing body reaches over a lamp's foot is asked of it in px (`has_a_foot_under()`),
+by `FixtureGroundRule` (model layer) alone, which the day's placement asks of every plan and the resistance's
+director asks of the van it stands for a task. Its lists and sets are read-only, so a
 reader that takes something out of one duplicates it, and a copy of a map shares it.
 
 ## WorldContext
@@ -1649,7 +1659,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, a park's people, the main road's traffic lights, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the closure cause lying across the street, the other events) or the polygon
+  rendered from a model (the crowd, a park's people, the main road's traffic lights, the street lamps, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small

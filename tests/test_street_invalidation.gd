@@ -76,6 +76,7 @@ func run(t: TestRunner) -> void:
 	_test_the_ground_is_told_the_announced_list_once(t)
 	_test_a_day_and_the_escape_compose_their_rules(t)
 	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
+	_test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t)
 	_test_every_walk_keeps_a_row_off_what_stands(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
@@ -225,6 +226,20 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 	t.check(night.room(roadblock, GameEnums.BlockerRole.WALL, tile, NONE, NONE) != -INF
 			and not night.refusals().has("MainRoadOpenRule"),
 			"the escape's walk does not ask that rule")
+
+## **Every walk keeps a standing body off a lamp's foot**, the day's and the escape's: the riot van on the
+## tile beside a lamp's has no room, the refusal counted under `FixtureGroundRule`. The rule's own suite holds
+## what it refuses.
+func _test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	map.lay_fixtures()
+	var tile := map.fixtures().of_kind(Fixture.Kind.STREET_LAMP)[40].tile() + Vector2i(1, 0)
+	var van := EventPlan.new(Shipped.rows().by_id("night_raid"), map.tile_to_world(tile))
+	var none: Array[Rect2] = []
+	for keeps_the_main_road: bool in [true, false]:
+		var rules := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, keeps_the_main_road)
+		t.check(rules.room(van, GameEnums.BlockerRole.WALL, tile, NONE, NONE) == -INF
+				and rules.refusals().has("FixtureGroundRule"), "a van beside a lamp has no room, by the fixtures' rule")
 
 ## **What stands besides the placed rows is asked for its ground** by every walk, the day's and the
 ## escape's: cafe tables on the tile of a van that stands have no room though nothing is placed near

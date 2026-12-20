@@ -399,11 +399,12 @@ func _test_draws_are_counted_by_listening(t: TestRunner) -> void:
 			ParkPersonLook.new(ParkPeople.Pose.STANDING, &"brown", ParkPersonLook.SOUTH), 0))
 	var nodes: Array[CanvasItem] = [someone, Prop.new(), SceneryLayer.new(), SceneryWater.new(),
 		TrafficLight.new(), ParkFenceMarker.new(), MeterBar.new(), HomeArrow.new(),
-		ModeButton.new(), DangerEdge.new(), Label.new()]
+		ModeButton.new(), DangerEdge.new(), FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP,
+		Vector2.ZERO, Vector2i.ZERO, Vector2i.RIGHT), AtlasLibrary.new(), SceneryDrawer.new()), Label.new()]
 	var expected: Array[int] = [FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY,
 		FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
 		FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
-		FrameTiming.Draw.BADGES, -1]
+		FrameTiming.Draw.BADGES, FrameTiming.Draw.SCENERY, -1]
 	for i in nodes.size():
 		var node := nodes[i]
 		t.add_child(node)

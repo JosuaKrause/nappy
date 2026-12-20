@@ -895,6 +895,11 @@ func sidewalk_lane() -> Pavement:
 func lies_as_a_spread() -> bool:
 	return _body.lies() == BodySpec.Lie.SPREAD
 
+## Whether the row is people standing in ranks along their street (`BodySpec.Lie.ALONG`): the protest's
+## placards and the firefight's two sides, a crowd as wide as the crossing it stands on.
+func stands_in_ranks() -> bool:
+	return _body.lies() == BodySpec.Lie.ALONG
+
 ## Whether the row is a vehicle parked along its street, headed the way the traffic of the lane beside
 ## it goes (`BodySpec.Lie.PARKED_ALONG`), wherever it is placed (`PlanBuilder.parked_heading()`).
 func is_parked_along_its_street() -> bool:

@@ -12,6 +12,8 @@ extends RefCounted
 ## of `tests/city_map_cache.gd`. Each check also reads what its building drew (`tests/front_reads.gd`)
 ## and what its roof stood (`tests/roof_reads.gd`), the real `Building` over the real wiring.
 ##
+## The lamps at the crossings are asked of such a city too: one stands for each the map's fixtures hold.
+##
 ## The fire's own flames are asked of the same buildings: they burn along the whole facade of the one
 ## a street fire stands before, and the dawn after it shows that building burnt.
 
@@ -44,6 +46,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t)
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
 	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
+	_test_the_city_stands_one_lamp_for_each_the_map_holds(t)
 	await _test_the_scarred_building_shows_burnt(t)
 
 ## A dawn re-dresses the city's ground and closures and rebuilds no building: every building the
@@ -99,6 +102,26 @@ func _test_every_building_stands_among_the_entities_at_its_south_edge(t: TestRun
 	t.check(door != null and behind != null and is_equal_approx(door.position.y, behind.position.y)
 			and DrawnOrder.is_over(door, behind),
 			"her street door stands on the edge of the building behind it and is drawn over its wall")
+	city.free()
+
+## One `FixtureSprite` among the y-sorted entities for each lamp the map's owner holds, at its place, and no
+## other.
+func _test_the_city_stands_one_lamp_for_each_the_map_holds(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
+	var standing: Array[Vector2] = []
+	for node in city.layers().node(DrawLayer.Layer.ENTITIES).get_children():
+		if node is FixtureSprite:
+			standing.append((node as FixtureSprite).position)
+	var held: Array[Vector2] = []
+	for lamp in map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
+		held.append(lamp.place())
+	standing.sort()
+	held.sort()
+	t.check(not held.is_empty() and standing == held,
+			"the city stands a lamp at each of the %d places the map holds one (%d)" % [held.size(), standing.size()])
 	city.free()
 
 ## The physics shape the building keeps for its complete collision, found among its children.

@@ -447,6 +447,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 		_spawn_home()
 	_fronts = CityFronts.over(_buildings, _home_door, _door_world_x_range(), _map, _run, _trace)
 	_spawn_street_trees()
+	_spawn_street_lamps()
 	_spawn_boundary()
 	if _map.has_stretch():
 		_spawn_the_void_edge()
@@ -667,6 +668,16 @@ func _spawn_street_trees() -> void:
 		scenery.register(tree.residence())
 		_street_trees.append(tree)
 		_street_tree_pits[standing.tile()] = tree
+
+## The lamps among the map's fixtures (`StreetFixturePlan`), each drawn as a `FixtureSprite` once for the whole
+## run: a lamp belongs to its crossing, whatever the blocks round it become.
+func _spawn_street_lamps() -> void:
+	for standing in _map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
+		if not _recipe_contains(standing.place()):
+			continue
+		var lamp := FixtureSprite.new(standing, _atlas, _scenery_drawer)
+		add_entity(lamp)
+		scenery.register(lamp.residence())
 
 ## Hides the street tree in every pit today's plan emptied, and shows every other one — so the
 ## tree lying across a closed street is the one missing from the row beside it.
