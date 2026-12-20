@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_a_precincts_walkers_go_down_the_middle_of_its_tiles(t)
 	_test_a_car_comes_in_at_a_stretchs_ends(t)
 	_test_a_walker_steps_aside_as_far_as_the_curb(t)
+	_test_a_walker_steps_round_on_the_side_with_room(t)
 	_test_a_walker_is_held_in_its_tile_beside_a_body(t)
 	_test_a_car_pushed_back_stops_at_what_is_behind_it(t)
 	_test_a_car_is_in_a_box_from_its_first_px_to_its_last(t)
@@ -88,6 +89,10 @@ func _test_an_agent_is_placed_in_the_lane_it_stands_in(t: TestRunner) -> void:
 		for frame in 30:
 			crowd.step(STEP)
 		t.check(absf(walker.position.x - 1968.0) < 0.5, "and walks down the middle of it: at %s" % walker.position)
+		# The whole street is his to step aside on, so he steps the whole way.
+		walker.step_aside(Vector2.RIGHT, Tuning.BUMP_STEP_ASIDE, 1.0)
+		var furthest := _furthest(crowd, walker, Vector2.RIGHT, 0.5)
+		t.check(absf(furthest - 2000.0) < 1.0, "and steps aside to 2000: to %.1f" % furthest)
 	free_crowd(crowd)
 
 ## Walkers spread evenly stand in every lane of both sidewalks of both directions, in the middle of a block's tiles.
@@ -181,6 +186,22 @@ func _test_a_walker_steps_aside_as_far_as_the_curb(t: TestRunner) -> void:
 		t.check(absf(furthest - float(row[3])) <= 1.0, "a walker at %s steps %s up to the curb at %.0f: to %.1f"
 				% [row[0], row[2], absf(row[3]), absf(furthest)])
 		free_crowd(crowd)
+
+## **A walker something pushes back along his line steps round it on the side with room**: with 18px of his sidewalk on
+## the side he leans to, less than half of his lane's 40px tile, he takes the other.
+func _test_a_walker_steps_round_on_the_side_with_room(t: TestRunner) -> void:
+	var map := _map()
+	var crowd := a_crowd(t, map)
+	var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(1228, 1400), Vector2.DOWN, 60.0)
+	walker.lane().be_placed_at(Vector2(1234, 1400))
+	var stands := MoveProposal.new()
+	stands.use_body_radius(EventInstance.FIGURE_RADIUS)
+	stands.be_walked_round(true)
+	map.list_move(stands, Vector2(1238, 1412))
+	var furthest := _furthest(crowd, walker, Vector2.RIGHT, 0.5)
+	t.check(furthest > 1256.0, "he steps to the side of the road: to %.1f" % furthest)
+	map.unlist_move(stands)
+	free_crowd(crowd)
 
 ## A walker beside a body on the next tile of its sidewalk that steps aside toward it stops at the edge of its own tile.
 func _test_a_walker_is_held_in_its_tile_beside_a_body(t: TestRunner) -> void:
