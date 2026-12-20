@@ -2520,7 +2520,7 @@ func _walk_out_of_the_city(end: DayEnd) -> void:
 	_baby.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var threshold: Vector2 = _day.spec().exit_points()[end.exit_taken()]
 	_walk_in.arrived.connect(_on_walked_in.bind(end), CONNECT_ONE_SHOT)
-	_walk_in.begin(_player, end.exit_taken(), threshold)
+	_walk_in.begin(_player, end.exit_taken(), threshold, _day.spec().exit_row_px())
 
 ## She is in the tunnel or across the bridge: the world is handed back to the pause and the
 ## epilogue comes up over it.

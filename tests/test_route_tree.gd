@@ -256,10 +256,11 @@ const LONG_PARKS_JUNCTION := Vector2i(9, 4)
 const LONG_PARKS_NEIGHBOR := Vector2i(9, 5)
 const LONG_PARKS_DEAD_ENDS := {Vector3i(9, 4, 1): false, Vector3i(8, 5, 0): true, Vector3i(10, 5, 0): false}
 ## The rolls on which the other park's way stands on the cells of that box that touch the long park **and** a
-## probe of the long park meets that way: the first on the game's streets and the first on those of two widths, found
-## by growing 1200 and 3500 trees with the check in `RouteTree._end_is_clear()` taken out. One roll in a thousand does,
-## since a walk seldom keeps to the box's far row, so the case names them and checks that the way is there.
-const LONG_PARK_ROLLS: Array[int] = [958, 859]
+## probe of the long park meets that way: one on the game's streets and one on those of the player's widths
+## (`Lattices.the_players_streets()`), found by growing trees with the check in `RouteTree._end_is_clear()` taken out.
+## About one roll in a thousand does, since a walk seldom keeps to the box's far row, so the case names them and
+## checks that the way is there: on other streets it fails there and asks for a roll of its own.
+const LONG_PARK_ROLLS: Array[int] = [958, 18]
 
 ## **A route does not take over a way that touches its own park again** (inbox #1950 in lilac-koala, the player:
 ## route calculations stop when they touch a park). A junction where a street ends against the side of a park of two
@@ -369,9 +370,9 @@ func _test_the_spur_takes_a_parks_street_before_the_main_road(t: TestRunner) -> 
 ## **On its way along a park's streets the spur keeps off the park's ground** (inbox #2390 in jolly-otter, the
 ## player: "parks are not meant as cut through. A route shouldn't go through it in the first place"). The door's
 ## only way on is across the main road to the junction in the middle of the four-block park's west side, and the streets
-## that leave the park's two west corners are dead ends, so the tree is on the park's far side and over the grass is as short as
-## round it. The second park stands south of it or north, and each layout of the streets has one of the two on which
-## a search let onto the ground would cross it.
+## that leave the park's two west corners are dead ends, so the tree is on the park's far side and over the grass is as
+## short as round it. The second park stands south of it or north; on the game's streets a search let onto the ground
+## crosses it where the second park is south.
 func _test_the_spur_goes_round_a_park_and_not_over_it(t: TestRunner) -> void:
 	for other: Vector2i in [Vector2i(8, 9), Vector2i(8, 2)]:
 		var map := DrawnStreetMap.drawn(FALLBACK_MAIN_ROAD, [], [], FALLBACK_HOME_BLOCK, Vector2i(-1, -1), [],

@@ -1243,14 +1243,16 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 	t.check(checked > 0, "at least one street door's gate was measured (%d)" % checked)
 
 ## **The wall and a door stand one body on each sidewalk and one on the road, on a street of any width**,
-## whichever way it runs, on the streets of `SpanningStreets`' lattices (six, seven, eight and nine tiles):
+## whichever way it runs, on the streets of `SpanningStreets`' lattices (six, seven, eight and nine tiles of 32px, and the
+## widths the player chose):
 ## the bodies are placed by the street's bands and not counted by a body's radius, which lays four on 224px
 ## and puts a hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands
 ## on a sidewalk and the gate on the road, the boom reaches half the road either way, and a door leaves no
 ## strip of 28px across the street that nothing covers. The wall's bodies are a tile in reach each, so on a
 ## street whose bands are wider than that it leaves the hole between them their own length leaves and
-## none besides: 16px on a street of seven tiles, which she cannot pass, and 32 and 48px on eight and nine,
-## which she can, the length and the picture being step G's. The ground is a hand-laid map of each lattice,
+## none besides: 16px on a street of seven tiles and 20 on one of the player's running across, which she cannot
+## pass, and 32 and 48px on eight and nine and 40 on one of the player's running up, which she can, the length and
+## the picture being a later step's. The ground is a hand-laid map of each lattice,
 ## since the case is the street's width and no seed lays a street of every width.
 func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t: TestRunner) -> void:
 	for lattice in SpanningStreets.lattices():

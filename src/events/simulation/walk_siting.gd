@@ -68,8 +68,8 @@ var _map: CityMap
 ## **How far to either side of the cells her branch runs through, and of her line of travel, her
 ## path reaches** for a row a mark rigs: from the sidewalk a route walks to the far curb, so the far
 ## sidewalk of her street is on her path, where a van stands (the day's rules keep a van off the
-## sidewalk a route walks, `RouteSidewalkRule`). One tile less than the widest street, in px: five
-## tiles on streets of six.
+## sidewalk a route walks, `RouteSidewalkRule`). From the middle of one outermost lane of the widest
+## street to the middle of the other, in px: the street less one of its tiles against the buildings.
 var _path_half_width: float
 ## The day's routes themselves: a siting on the branch she is walking needs the ordered chain of
 ## cells (`RouteTree.cells_ahead()`).
@@ -112,12 +112,16 @@ func _init(map: CityMap, tree: RouteTree, walk: WalkEvents, locations: DayLocati
 		judge: LocationGround, ground: SitedGround, boxes: PlanBoxes = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
-	_path_half_width = map.lattice().widest_street_px() - float(Tuning.TILE_SIZE)
+	_path_half_width = maxf(_between_the_outer_lanes(map.lattice().up()),
+			_between_the_outer_lanes(map.lattice().across()))
 	_tree = tree
 	_walk = walk
 	_locations = locations
 	_judge = judge
 	_ground = ground
+
+static func _between_the_outer_lanes(street: StreetSection) -> float:
+	return street.width_px() - street.frontage_tile_px()
 
 ## The day's one reading of the plans' boxes (`PlanBoxes`): its entries stand across the asks of the
 ## walk, so what one reader made the other finds made.

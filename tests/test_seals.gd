@@ -913,7 +913,7 @@ func _test_a_soft_pairs_vans_head_with_their_lanes(t: TestRunner) -> void:
 ## side the thinning pass just opened.
 func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 	var checked := 0
-	var untouched_width := Lattices.game().narrowest_street_px() - Lattices.game().sidewalk_px()
+	var untouched_width := Lattices.across().width_px() - Lattices.game().narrowest_sidewalk_px()
 	var own_pavement := Lattices.game().sidewalk() * Tuning.TILE_SIZE
 	t.check(untouched_width >= Tuning.PLAYER_BODY_RADIUS * 2.0,
 			"the pram (%.0fpx across) fits the %dpx a thinned pair's far side never touches"
@@ -1077,7 +1077,8 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 			t.check(checked >= 5, "%s: every hard seal was checked (%d)" % [name, checked])
 			var barrier := RoadClosure.new(RoadClosure.Kind.ROADWORKS, segment)
 			var mouth := barrier.mouth_rects()[0]
-			var across_mouth := float((mouth.size.y if horizontal else mouth.size.x) * Tuning.TILE_SIZE)
+			var mouth_px := map.tile_rect_to_world(mouth).size
+			var across_mouth := mouth_px.y if horizontal else mouth_px.x
 			t.check(is_equal_approx(barrier.barrier_width(), across_mouth)
 					and is_equal_approx(across_mouth, section.width_px()),
 					"%s: a closure's barrier is as wide as its mouth, the street (%.0f of %.0f)"
@@ -1616,7 +1617,7 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 				t.check(plan.row_id() != "delivery_van",
 						"seed %d: no side street of the route is sealed with the delivery van (%s)"
 						% [map.city_seed(), segment.key()])
-				t.check(plan.line_reach() <= Lattices.game().far_lane_px(),
+				t.check(plan.line_reach() <= Lattices.game().nearest_far_lane_px(),
 						"seed %d: the %s at %s's mouth reaches %.0fpx across her line, no more "
 						% [map.city_seed(), plan.row_id(), segment.key(), plan.line_reach()]
 						+ "than a lane, so it cannot refuse a lesson's tiles")

@@ -217,7 +217,7 @@ func _check_a_touch_from_the_near_half_of_the_sidewalk(t: TestRunner, director: 
 ## Every front day 3's fire can catch on, and so every place day 8's task can end, has a way in on
 ## the building behind it (`CityFronts.way_in_behind()`): its entrance door's column when it has one, and
 ## always ground the touch is measured over — a sidewalk tile straight below it, the near half
-## `ResistanceDirector.DOOR_REACH` is sized to.
+## `Building.door_reach()` is sized to.
 func _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t)
 	var size := float(Tuning.TILE_SIZE)

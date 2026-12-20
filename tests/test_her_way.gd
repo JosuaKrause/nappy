@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t)
 	_test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t)
 	_test_a_box_is_told_from_a_street_step_by_the_lattice(t)
+	_test_she_is_on_the_route_within_the_widest_street_of_its_line(t)
 	_test_her_way_is_cut_where_the_routes_line_turns_off_it(t)
 	_test_a_way_says_which_axis_its_street_runs_along(t)
 
@@ -172,6 +173,18 @@ func _test_a_way_says_which_axis_its_street_runs_along(t: TestRunner) -> void:
 	t.check(left.step_along() == Vector2i(-1, 0) and left.street_runs() == Vector2i.RIGHT, "a way mostly across the screen runs across it")
 	var none := HerWay.new(PackedVector2Array([Vector2(5.0, 5.0), Vector2(5.0, 5.0)]))
 	t.check(none.step_along() == Vector2i(0, 1) and none.street_runs() == Vector2i.DOWN, "a way with no direction runs down the screen, as its direction does")
+
+## **She is on the route while she stands within the widest street's width of its line**: 288 px on the widths the player
+## chose, where a street of six tiles of 32 is 192.
+func _test_she_is_on_the_route_within_the_widest_street_of_its_line(t: TestRunner) -> void:
+	var route := _Route.new()
+	route.lay(Rect2i(0, 0, 2, 10), 0, Vector2i.DOWN, true)
+	for pair: Array in [[Lattices.game(), 192.0], [Lattices.the_players_streets(), 288.0]]:
+		var lattice: StreetLattice = pair[0]
+		var line := RouteLine.new(route, lattice)
+		var off := lattice.up().sidewalk_middle_px(0) + float(pair[1])
+		t.check(not line.from(Vector2(off - 1.0, 100.0), 64.0).is_empty() and line.from(Vector2(off + 1.0, 100.0), 64.0).is_empty(),
+				"%.0f px from the line she is on the route and a px further she is not" % float(pair[1]))
 
 ## **A step is a junction box where it holds a whole box's tiles, as many as the lattice gives it**: on
 ## streets seven wide up the screen and six across it, with sidewalks of two, the line turns at a corner in

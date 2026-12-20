@@ -10,6 +10,11 @@ extends RefCounted
 ## pictures and signs are fakes that answer on cue and the bubble is a fake
 ## that records what it is told; frames pass for real (the watch ticks in physics).
 ##
+## **Two cases use the real `WayToParkWatcher`** (the doorstep's cloud that ends early, and the one whose time runs
+## out), for a stated reason: the fault they hold was in the order of calls between
+## the watch and that watcher (a cloud that ends early is asked `is_over()` on its last tick), which a fake that answers on
+## cue cannot repeat, so the watcher is real over a fake map, view and route.
+##
 ## **She is the real stroller scene**, for a stated reason: the watch reads her own position,
 ## facing and alert (`facing_direction()`, `alert_level()`), and the mark over her is raised the
 ## way the game raises it, through `Stroller.warn()` and `stand_down()`. A fake would be a second
@@ -34,6 +39,7 @@ class _Cue extends HintWatcher:
 	var _called := &""
 	var given_back := 0
 	var stood_again := 0
+	var came_down := 0
 	var _moves_its_way := false
 	var _per_thing := false
 	var _urgent := false
@@ -118,6 +124,10 @@ class _Cue extends HintWatcher:
 	## Overrides HintWatcher.across_the_street.
 	func across_the_street() -> Vector2i:
 		return _across
+
+	## Overrides HintWatcher.cloud_down.
+	func cloud_down() -> void:
+		came_down += 1
 
 	## Overrides HintWatcher.stands_again.
 	func stands_again() -> bool:
@@ -359,6 +369,30 @@ func run(t: TestRunner) -> void:
 	await _test_a_thought_that_rests_only_after_a_cross_rests_after_one_alone(t)
 	await _test_the_report_carries_the_case_and_the_thing(t)
 	await _test_a_given_back_show_is_told_to_its_watcher(t)
+	await _test_a_watcher_is_told_each_way_its_cloud_comes_down(t)
+	await _test_the_doorsteps_cloud_is_not_put_up_again_after_it_ends_early(t)
+	await _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t)
+
+## A route that is day 1's (no park remembered), passes none and leads on down the column.
+class _DoorRoute extends TutorialRoute:
+	func _init() -> void:
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true),
+				[] as Array[StreetNetwork.Segment], [Vector2i(1, 0)] as Array[Vector2i], Vector2i(1, 1), Rect2i(), null,
+				[] as Array[StreetNetwork.Segment], Rect2i())
+
+	## Overrides TutorialRoute.way_to_park.
+	func way_to_park(_tile: Vector2i) -> Vector2i:
+		return Vector2i.DOWN
+
+	## Overrides TutorialRoute.has_in_its_park.
+	func has_in_its_park(_tile: Vector2i) -> bool:
+		return false
+
+## A view that sees nothing.
+class _NoView extends VisibleView:
+	## Overrides VisibleView.sees_any.
+	func sees_any(_rect: Rect2) -> bool:
+		return false
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
@@ -1411,3 +1445,89 @@ func _test_a_higher_thought_waits_out_the_standing_ones_first_second_and_an_urge
 	t.check(gone_bubble.told() == only_lower,
 			"a waiting thought that no longer holds when the second is over is never put up (%s)" % [gone_lines])
 	_finish(third_her, third_watch)
+
+## **The watch tells a watcher each way its cloud comes down** (`HintWatcher.cloud_down()`): its obsolete second out,
+## another thought taking its place, a walk beginning; and not while it stands or is lowered under the exclamation mark.
+## Its time running out is the case below with the real watcher.
+func _test_a_watcher_is_told_each_way_its_cloud_comes_down(t: TestRunner) -> void:
+	var low := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	var high := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	high.be_urgent()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [high, low] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0,
+			HintLedger.new(), null, OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(low.came_down == 0, "it is not told while its cloud stands")
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 3)
+	t.check(low.came_down == 0, "nor while the exclamation mark lowers it: the cloud comes back")
+	her.stand_down(&"")
+	await _frames(t, 3)
+	high.start()
+	await _frames(t, 3)
+	t.check(low.came_down == 1, "it is told when another thought takes its place (%d, shown %s)" % [low.came_down, bubble.is_shown_now()])
+	high.stop()
+	high.be_obsolete()
+	var guard := 0
+	while high.came_down == 0 and guard < 90:
+		await _frames(t, 1)
+		guard += 1
+	t.check(high.came_down == 1, "and when its obsolete second runs out")
+	await _frames(t, 100)
+	var before := high.came_down + low.came_down
+	t.check(bubble.is_shown_now(), "fixture: a cloud stands again")
+	watch.begin_walk(null)
+	t.check(high.came_down + low.came_down == before + 1, "a walk beginning says it of the standing cloud, once")
+	_finish(her, watch)
+
+## **The doorstep's cloud is not put up again when it ends early** (she waits eight seconds, the arrow shows her the way, she
+## walks off): the real watcher with the real watch, the order of calls the game makes. The watcher asks nothing again after
+## the cloud is down, and the one show is counted once, so day 2's thought is not left with none.
+func _test_the_doorsteps_cloud_is_not_put_up_again_after_it_ends_early(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var watcher := WayToParkWatcher.new(map, _NoView.new())
+	watcher.begin_walk(_DoorRoute.new())
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [watcher] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0, ledger, null,
+			OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watcher.asks(HintFrame.new(her.global_position, Vector2.DOWN, WayToParkWatcher.ON_THE_DOORSTEP_SECONDS + 0.5, false, false))
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "after eight seconds on the doorstep the cloud is up, with the arrow")
+	var left := ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON)
+	her.global_position += Vector2(Tuning.TILE_SIZE * 3, 0)
+	await _frames(t, 90)
+	t.check(not bubble.is_shown_now(), "she walks off and its obsolete second runs out")
+	await _frames(t, 60)
+	t.check(not bubble.is_shown_now(), "it does not come up again")
+	t.check(ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
+			"and no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
+	_finish(her, watch)
+
+## **The doorstep's cloud is not put up again when its time runs out** (she stays on the doorstep): the real watcher with the
+## real watch, the way a cloud ends that the case above leaves out. Its show is short so the time runs out in a few frames;
+## one show is counted, not two.
+func _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var watcher := WayToParkWatcher.new(map, _NoView.new())
+	watcher.begin_walk(_DoorRoute.new())
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [watcher] as Array[HintWatcher], [], bubble, 0.3, 0.0, ledger, null,
+			OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watcher.asks(HintFrame.new(her.global_position, Vector2.DOWN, WayToParkWatcher.ON_THE_DOORSTEP_SECONDS + 0.5, false, false))
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "after eight seconds on the doorstep the cloud is up")
+	var left := ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON)
+	await _frames(t, 40)
+	t.check(not bubble.is_shown_now(), "its time runs out and it goes")
+	await _frames(t, 60)
+	t.check(not bubble.is_shown_now() and ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
+			"and it is not put up again: no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
+	_finish(her, watch)

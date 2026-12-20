@@ -490,9 +490,9 @@ static func leaves_no_line_along_a_sidewalk(def: EventDef) -> bool:
 ## "I still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard
 ## to do correctly?")* The cost clause asks what a row bills a passer-by for being near it; this asks
 ## whether a passer-by has anywhere left to stand at all, and the two can disagree: `delivery_van`
-## is silent and its 22px `obstructs_within()` stays under the far-lane distance (`StreetLattice.far_lane_px()`, one tile, 32px), so the cost clause
+## is silent and its 22px `obstructs_within()` stays under the far-lane distance (`StreetLattice.nearest_far_lane_px()`, one tile, 32px), so the cost clause
 ## reads it as friction — but pinned `AT_THE_KERB`, 16px in from the kerb edge, it leaves only
-## `(StreetLattice.sidewalk_px() - TILE_SIZE * 0.5) - 22 = 26px` to the frontage, narrower than the
+## `(StreetLattice.narrowest_sidewalk_px() - TILE_SIZE * 0.5) - 22 = 26px` to the frontage, narrower than the
 ## 28px she needs, which `tests/test_events_catalogue.gd`'s
 ## `_test_a_kerbed_body_still_pins_the_frontage` already measures by hand for this one row. Read
 ## off `obstructs_within()` and `pavement_side` rather than off an id, so the next row this
@@ -503,7 +503,7 @@ static func _closes_the_band_by_its_own_placement(def: EventDef) -> bool:
 	var reach := def.obstructs_within()
 	if reach <= 0.0:
 		return false
-	var band := def.lattice().sidewalk_px()
+	var band := def.lattice().narrowest_sidewalk_px()
 	var pos := _band_offset_of(def.sidewalk_lane(), band)
 	var near_gap := pos - reach
 	var far_gap := band - (pos + reach)

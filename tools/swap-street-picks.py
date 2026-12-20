@@ -16,13 +16,13 @@ comment and a string are not read, and the lattice's own two files (`street_latt
 `street_section.gd`) are left out. What it cannot see: a lattice held under a name without
 `lattice` in it, a receiver on the line before its call, and a pick through `Tuning`.
 
-Which suites run is worked out, not listed: the suites that stand on a lattice of two widths, that is
-every `tests/test_*.gd` that calls `Lattices.seven_up_six_across()` or `StreetLattice.new(` itself,
-or that names a helper under `tests/` that does (`tests/lattices.gd`, which makes the first, is not
-one of them: its other helpers hand out the game's own lattice, which every suite that lays a city
-asks), since
-on the game's own lattice both directions are one number and no suite can tell the picks apart. They
-run shortest first, by the time of each one's baseline run in the scratch copy (the cost table's row
+Which suites run is worked out, not listed: the suites that stand on a lattice of two widths, that
+is every `tests/test_*.gd` that calls `Lattices.seven_up_six_across()`,
+`Lattices.the_players_streets()` or `StreetLattice.new(` itself, or that names a helper under
+`tests/` that does (`tests/lattices.gd`, which makes the first two, is not one of them: its other
+helpers hand out the game's own lattice, which every suite that lays a city asks), since on the
+game's own lattice both directions are one number and no suite can tell the picks apart. They run
+shortest first, by the time of each one's baseline run in the scratch copy (the cost table's row
 where there is no baseline yet), one suite to a Godot process, and the first to fail ends the pick.
 `--suites` prints the list and how it was made.
 
@@ -79,7 +79,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OWN_FILES = ("src/city/street_lattice.gd", "src/city/street_section.gd")
 SWAPPED = {"up": "across", "across": "up", "streets": "cross_streets", "cross_streets": "streets"}
 PICK = re.compile(r"\b\w*lattice\w*(?:\(\))?[ \t]*\.[ \t]*(up|across|streets|cross_streets)[ \t]*\(([ \t]*)(\)?)")
-TWO_WIDTHS = ("seven_up_six_across(", "StreetLattice.new(")
+TWO_WIDTHS = ("seven_up_six_across(", "the_players_streets(", "StreetLattice.new(")
 MAKER = "tests/lattices.gd"
 HELPER_ROOT = "tests"
 COSTS = "tests/suite_costs.txt"

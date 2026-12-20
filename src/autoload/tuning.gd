@@ -197,9 +197,14 @@ const HEAT_HUNTS_SPEED := 130.0
 # --------------------------------------------------------------------- city ---
 
 const TILE_SIZE := 32
-# **The four numbers the city's streets are laid out by**, and `StreetLattice` is the one reader of
-# them (`StreetLattice.of_the_game()`, `tools/check_lattice_readers.py`): everything else asks the
-# lattice it is handed, so a street's width is asked of the street.
+# **The numbers the city's streets are laid out by**: four counts of tiles and four widths in px.
+# `StreetLattice` is the one reader of them (`StreetLattice.of_the_game()`,
+# `tools/check_lattice_readers.py`): everything else asks the lattice it is handed, so a street's
+# width is asked of the street.
+#
+# **A sidewalk's and a road's width is theirs, and its tiles share it out** (`StreetSection`), so
+# only a street's tiles are ever another size than `TILE_SIZE`, and only across the street. A width
+# whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
 
 ## A block's side, in tiles.
 const BLOCK_SIZE := 8
@@ -211,6 +216,12 @@ const SIDEWALK_WIDTH := 2
 const ROAD_TILES_ACROSS := 2
 ## How wide the road of a street running up the screen is, in tiles.
 const ROAD_TILES_UP := 2
+## The four widths, in px: one sidewalk and the road of a street running across the screen, and of
+## one running up it.
+const SIDEWALK_PX_ACROSS := 64
+const ROAD_PX_ACROSS := 64
+const SIDEWALK_PX_UP := 64
+const ROAD_PX_UP := 64
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
