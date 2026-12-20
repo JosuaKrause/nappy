@@ -51,19 +51,21 @@ def main():
         sides, garden = version.split("-")
         end = "" if version == TAKEN else f"_{version.replace('-', '_')}"
         for state in options.doors if version == TAKEN else options.doors[:1]:
-            cut = front.Cut(front.built(sides, garden, *DOORS[state]), options.out, options.samples)
+            first = state == options.doors[0]
+            cut = front.Cut(front.built(sides, garden, *DOORS[state]), options.out, options.samples, not first)
             for piece, name in NAMES.items():
-                if piece != "door" and state != options.doors[0]:
+                if piece != "door" and not first:
                     continue
                 full = f"{name}_{state}{end}" if piece == "door" else f"{name}{end}"
                 save(cut.piece(piece)[0], options.out / f"{full}.png")
                 table[full] = {"foot": front.foot(piece)}
-            if version == TAKEN and state == options.doors[0]:
-                save(front.halved(cut.whole), options.out / "her_front_fine.png")
-            off, most = cut.seam()
-            print(f"the pieces laid together differ from the whole in {off} pixels, by {most} of 255 at most")
-            if options.whole:
-                save(cut.whole, options.whole / f"{version}_{state}.png")
+            if first:
+                if version == TAKEN:
+                    save(front.halved(cut.whole), options.out / "her_front_fine.png")
+                off, most = cut.seam()
+                print(f"the pieces laid together differ from the whole in {off} pixels, by {most} of 255 at most")
+                if options.whole:
+                    save(cut.whole, options.whole / f"{version}.png")
             print("made", version, state, flush=True)
         table[f"shadow{end}"] = front.fallen(sides, garden, options.out)
     listed.write_text(json.dumps(dict(sorted(table.items())), separators=(",", ":")).replace('},"', '},\n"') + "\n")

@@ -43,7 +43,12 @@ WIDE, WEST, EAST = 320, 128, 192  # the house, and the steps between its gardens
 STEPS, RISE, TREAD = 6, 4.5, 8.0  # six steps, each 18 cm high and 32 deep
 SILL = STEPS * RISE
 WALL = (ROWS - SILL * C) / S  # 67.4 units: the wall's face
-TILE, FALL, SHADE = 32, 0.5, 0.22  # the house's shadow: how long, how much shorter on what is higher, how dark
+TILE, FALL, SHADE = (
+    32,
+    0.5,
+    0.22,
+)  # the game's shadows: how long a house's is, how far any falls for its height, how dark
+TREE = 27.0  # how far back the trunk of a garden's tree begins
 CHEEK = 9.0  # how wide the wall beside the steps is; it stands in the garden, and the steps keep their two tiles
 
 BROWN = ("a07a64", "a6806a", "9a745f")  # brownstone
@@ -61,36 +66,42 @@ WHITE, LILAC, PINK, BLUE_FLOWER = "ddd6c8", "a193b8", "c592a0", "8598bb"
 
 
 class Front(Scene):
-    """The scene. Each thing in it belongs to one of the pieces the game needs, the one named last with `belongs()`."""
+    """The scene. Each thing in it belongs to one of the pieces the game needs, the one named last with `belongs()`, and is
+    the house, the ground, or a thing or a tree that stands on it, which decides what shades it (`Cut`)."""
 
     def __init__(self):
         self.of, self.piece = {0: "walk"}, "walk"
+        self.role, self.roles = "house", {0: "house"}
         super().__init__()
 
-    def belongs(self, piece):
-        self.piece = piece
+    def belongs(self, piece, role="thing"):
+        self.piece, self.role = piece, role
         self.thing(0, 0)
 
     def thing(self, line=4.0, seam=2.0):
         super().thing(line, seam)
-        self.of[self.now] = self.piece
+        self.of[self.now], self.roles[self.now] = self.piece, self.role
 
     def take(self, other, dx, dy, dz):
         """Sets another scene into this one, moved."""
         first = len(self.lines)
         for number in range(len(other.lines)):
             self.lines[first + number], self.of[first + number] = other.lines[number], self.piece
+            self.roles[first + number] = self.role
         for (thing, color, smooth, kind), (points, faces) in other.parts.items():
             moved = [(x + dx, y + dy, z + dz) for x, y, z in points]
             self.parts[(first + thing, color, smooth, kind)] = (moved, list(faces))
         self.lamps += [((x + dx, y + dy, z + dz), *how) for (x, y, z), *how in other.lamps]
         self.thing(0, 0)
 
-    def put(self, build, x, y, z=0.0):
+    def put(self, build, x, y, z=0.0, role=None):
         """Builds a thing whose foot's middle is at (0, 0, 0) and sets it at a place."""
-        other = Scene()
+        other, was = Scene(), self.role
         build(other)
+        self.role = role or was
         self.take(other, x, y, z)
+        self.role = was
+        self.thing(0, 0)
 
 
 # ---------------------------------------------------------------------------------- the steps ---
@@ -107,7 +118,7 @@ def steps(scene):
     chance, half, pieces = random.Random(12), (EAST - WEST) / 2, 28
     xs = [-half + 2 * half * k / pieces for k in range(pieces + 1)]
     middle = (WEST + EAST) / 2
-    scene.belongs("steps")
+    scene.belongs("steps", "ground")
     # The joint of dirt at the foot, so that the first front begins dark at the sidewalk.
     scene.box((WEST, -2.0, -1.0), (EAST, 3.0, 0.05), BROWN_DARK)
     for k in range(STEPS):
@@ -239,7 +250,7 @@ def foot_of_the_house(scene):
         ("west", 0.0, float(WEST), 96.0, 4.0),
         ("east", float(EAST), float(WIDE), 236.0, 316.0),
     ):
-        scene.belongs(piece)
+        scene.belongs(piece, "house")
         hole = (window - 8.5, window + 8.5, 10.0, 21.0)
         scene.box((x0, WALL + 3.0, -1), (x1, WALL + 5.0, SILL), "2c282d")
         long, high = 16.0, SILL / 2
@@ -400,6 +411,18 @@ def dogwood(scene, colors=DOGWOOD, blooms=WHITE, box=(19.0, 37.0, 79.0)):
 # ---------------------------------------------------------------------------------- what is built ---
 
 
+def ground(build):
+    """Marks what `build` makes as ground, on which shadows fall."""
+
+    def made(scene, *how, **named):
+        was, scene.role = scene.role, "ground"
+        build(scene, *how, **named)
+        scene.role = was
+        scene.thing(0, 0)
+
+    return made
+
+
 def flag(scene, chance, x, y, wide, deep, turn=0.0):
     """A flat stone of the path with an uneven edge."""
     ring = []
@@ -415,11 +438,13 @@ def flag(scene, chance, x, y, wide, deep, turn=0.0):
     scene.add(points, [tuple(range(n, 2 * n)), *[(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]], tone)
 
 
+@ground
 def path(scene, chance, spots):
     for x, y, wide, deep, turn in spots:
         flag(scene, chance, x, y, wide, deep, turn)
 
 
+@ground
 def earth(scene, chance, x0, x1):
     scene.thing(0, 1)
     scene.box((x0, 0.5, -2), (x1, WALL + 1, 0.0), EARTH)
@@ -428,6 +453,7 @@ def earth(scene, chance, x0, x1):
         scene.ball((x, y, 0.0), (r, r, r * 0.6), chance.choice((EARTH_DARK, EARTH_LIGHT, EARTH)), around=7, down=5)
 
 
+@ground
 def curb(scene, x0, x1, side, high=6.0, deep=6.0, tones=BLUE):
     """The low stone round a garden: along the sidewalk from `x0` to `x1`, and back to the house at the x `side`."""
     chance, n = random.Random(7), max(1, round((x1 - x0) / 30))
@@ -602,7 +628,7 @@ def fenced_garden(scene):
     bench(scene, 32, WALL - 8)
     hydrangea(scene, chance, 112, WALL - 12, 9.0, 19, (BLUE_FLOWER, LILAC))
     shrub(scene, chance, 80, WALL - 7, 7.0, 14, BOX)
-    scene.put(dogwood, 61, 31)
+    scene.put(dogwood, 61, 31, role="tree")
     for x in (9, 30, 77):
         boxwood(scene, chance, x, 15.5, 6.0)
     flowers(scene, chance, 15, 25, 10, 19, 9, (WHITE, PINK))
@@ -661,7 +687,7 @@ def open_garden(scene):
              (290, 38, 14, 9, 0.1))  # fmt: skip
     path(scene, chance, spots)
     ground_cover(scene, chance, x0 + 1, x1 - 4, 9, WALL - 3, beside(spots))
-    scene.put(lambda s: dogwood(s, MAPLE, None), 256, 29)
+    scene.put(lambda s: dogwood(s, MAPLE, None), 256, 29, role="tree")
     hydrangea(scene, chance, 218, WALL - 8, 8.5, 18, (WHITE, PINK))
     pot(scene, chance, 271, WALL - 8, 5.0, 8.0, (PINK, WHITE))
     clipped(scene, chance, x0 + 3, x1 - 5)
@@ -695,15 +721,15 @@ GARDENS = {"fence": fenced_garden, "open": open_garden}
 def built(sides="stone", garden="fence", opened=False, sealed=False):
     """The whole front, with the sidewalk before it, her door in its wall and the wall over both gardens."""
     scene = Front()
-    scene.belongs("walk")
+    scene.belongs("walk", "house")
     scene.thing(0, 2)
     scene.box((-BEYOND, -160, -2), (WIDE + BEYOND, -0.05, 0.0), "968774", kind="ground")
     for a, b in ((-BEYOND, -0.05), (WIDE + 0.05, WIDE + BEYOND)):
         scene.box((a, -0.05, -2), (b, WALL + 60, 0.0), "968774", kind="ground")
-    scene.belongs("door")
+    scene.belongs("door", "house")
     middle = (WEST + EAST) / 2
     scene.put(lambda s: houses.HomeDoor(s, 0.0, opened, sealed), middle, WALL, SILL)
-    scene.belongs("wall")
+    scene.belongs("wall", "house")
     west, east, _low, high = houses.HouseDoor.hole(middle)
     top = up(130)
     scene.thing(4, 2)
@@ -726,16 +752,38 @@ PIECES = {  # where each piece lies in that: its west edge, its foot and its siz
 }
 
 
+class Lit(Rendered):
+    """The renders of the front, in which what stands in a garden throws no shade by the light the model has from before it: that
+    light shows the shapes of things, and the shadows are the game's, which fall the other way. A tree keeps the shade its
+    leaves have from each other, and so do the things beside one another."""
+
+    def light(self, name, samples):
+        if name != "day":
+            return super().light(name, samples)
+        where = self.plain("where")
+        roles = np.array([self.scene.roles.get(n, "house") for n in range(len(self.scene.lines))])
+        role = roles[np.where(where[..., 3] > 0.5, np.rint(where[..., 0]), 0).astype(int)]
+        made = super().light(name, samples)
+        for quiet, seen_on in ((("tree",), ("thing",)), (("tree", "thing"), ("house", "ground"))):
+            for one in self.objects:
+                if one["kind"] != "far" and self.scene.roles.get(one.pass_index) in quiet:
+                    one.visible_shadow = one.visible_diffuse = False
+            made = np.where(np.isin(role, seen_on), super().light(name, samples), made)
+        return made
+
+
 class Cut:
     """The pieces of one built front, at the game's size, and the whole they are cut from."""
 
-    def __init__(self, scene, scratch, samples):
+    def __init__(self, scene, scratch, samples, door_alone=False):
         self.scene = scene
-        whole = self.seen(scratch, samples)
-        self.whole = whole["fine"]
+        self.fallen, self.under = self.shadows(scratch, "thing", "tree"), self.shadows(scratch, "tree")
         self.made = {}
-        for piece in ("west", "east"):
-            self.made[piece] = self.cut(whole, {piece})
+        if not door_alone:
+            whole = self.seen(scratch, samples)
+            self.whole = whole["fine"]
+            for piece in ("west", "east"):
+                self.made[piece] = self.cut(whole, {piece})
         # What lies behind the gardens, in the same light: they are there, and the camera does not see them.
         bare = self.seen(scratch, samples, {"west", "east"})
         steps = np.array(bare["fine"])
@@ -744,7 +792,7 @@ class Cut:
 
     def seen(self, scratch, samples, unseen=()):
         scene = self.scene
-        renders = Rendered(scene, across(), *CANVAS[:2], CANVAS[2], scratch)
+        renders = Lit(scene, across(), *CANVAS[:2], CANVAS[2], scratch)
         for made in renders.objects:
             if scene.of.get(made.pass_index) in unseen and made["kind"] != "far":
                 made.visible_camera = False
@@ -765,8 +813,15 @@ class Cut:
         inner = (slice(EDGE * FINE, -EDGE * FINE),) * 2
         fine = picture.fine
         own = np.where(solid, names[things], "walk")[inner]
-        dark = self.shaded(northing(renders, where, CANVAS[2])) & np.isin(own, ["steps", "west", "east"])
+        roles = np.array([scene.roles.get(n, "house") for n in range(len(scene.lines))])
+        dark = self.shaded(
+            northing(renders, where, CANVAS[2]), np.where(solid, roles[things], "house")[inner], own == "steps"
+        )
         fine[dark, :3] *= 1.0 - SHADE
+        bare = (own == "wall") & ~lines[inner]
+        fine[bare, :3] = np.minimum(
+            fine[bare, :3], rgb(PLAIN) * OPEN_WALL
+        )  # its color is the house's; here is its shade alone
         return {
             "fine": fine,
             "owner": np.where(solid, names[owner], "walk")[inner],
@@ -775,15 +830,33 @@ class Cut:
             "ground": picture.ground,
         }
 
-    def shaded(self, north):
-        """Where the house's own shadow lies on its front: the game's, which is one tile long to the south and to the west on the
-        ground, and shorter by half the height of what it falls on."""
+    def shadows(self, scratch, *roles):
+        """What the gardens' things of those roles shade of the ground, by the game's rule: each point falls half its height to
+        the west and to the south."""
+        pressed = Scene()
+        for (thing, _color, smooth, _kind), (points, faces) in self.scene.parts.items():
+            if self.scene.roles[thing] in roles:
+                low = [(x - FALL * max(z, 0.0), y - FALL * max(z, 0.0) / S, 0.0) for x, y, z in points]
+                pressed.add(low, faces, "ffffff", smooth)
+        mask = Rendered(pressed, Scene(), *CANVAS[:2], CANVAS[2], scratch).plain("color")[..., 3] > 0.5
+        return mask[EDGE * FINE : -EDGE * FINE, EDGE * FINE : -EDGE * FINE]
+
+    def shaded(self, north, role, steps):
+        """Where a shadow lies on the front, as the game lays them: that of the house is one tile deep from the edge of its lot,
+        and cut aslant at its eastern end, on the line it has beside the garden; those of the things and the trees lie on
+        the ground, and a tree's also on what stands south of it. The sun is behind the house, so its front is in no shadow but has the light of every other front."""
         (west, foot_row, (wide, high)), n = CANVAS, FINE
-        rows = foot_row + (high - (np.arange(high * n) + 0.5) / n)[:, None]
-        east = west + ((np.arange(wide * n) + 0.5) / n)[None, :]
-        up_to = (rows - north * S) / C
-        far = (WALL - north) * S
-        return (far > 0.5) & (far < TILE - FALL * up_to) & (far < WIDE - east)
+        rows = foot_row + (high - (np.arange(high * n) + 0.5) / n)[:, None] * np.ones((1, wide * n))
+        east = west + ((np.arange(wide * n) + 0.5) / n)[None, :] * np.ones((high * n, 1))
+        z = np.maximum((rows - north * S) / C, 0.0)
+        on_ground = np.where(
+            steps, rows, north * S - FALL * z
+        )  # the steps are ground to the game, a picture that lies flat
+        house = (role != "house") & (on_ground >= ROWS - TILE) & (ROWS - on_ground < WIDE - east)
+        x = np.clip(((east - FALL * z - west) * n).astype(int), 0, wide * n - 1)
+        y = np.clip(((foot_row + high - (north * S - FALL * z)) * n).astype(int), 0, high * n - 1)
+        beneath = (role == "thing") & (north < TREE) & self.under[y, x]
+        return house | ((role == "ground") & self.fallen[y, x]) | beneath
 
     def cut(self, seen, pieces):
         """What belongs to the pieces, and the shade on the house's wall over them: its color is the house's own, so of the wall the
@@ -844,7 +917,7 @@ def fallen(sides, garden, scratch):
     the western one. It falls west and south by half the height, as everyone's does."""
     scene, made = built(sides, garden), Scene()
     for (thing, color, smooth, kind), what in scene.parts.items():
-        if scene.of[thing] in ("west", "east") and kind != "ground":
+        if scene.of[thing] in ("west", "east") and scene.roles[thing] != "house" and kind != "ground":
             made.parts[(thing, color, smooth, kind)] = what
     made.lines = scene.lines
     return shadow(made, scratch)

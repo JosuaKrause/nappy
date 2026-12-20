@@ -12,7 +12,7 @@ sidewalks of 72 and a road of 96. A block between streets is 320 by 320. Today e
 wide streets push the houses over the street out of view. Two things are new to the city and can go if they are not wanted: the lowered
 curbs with a pale pad at each corner, and the white bar where a car waits before a crossing. The review item is
 `docs/review/2026-12-14-sandy-penguin.md`. Three more are in pictures of their own: the two ways of the steps and the two of the garden
-(`her-front-tries.png`), and what an alley is paved with (`alley-tries.png`).
+(`her-front-tries.png`), and what an alley is paved with (`alley-tries.png`, `alley-tries-upper.png`).
 
 **Claim.** Every piece is a model rendered under the game's camera and light, and the pieces join into whole streets of the chosen sizes.
 **Limits.** Nothing here is in the game, in `art/` or on an atlas page. The pictures are put together and not captured from a run: where
@@ -40,7 +40,7 @@ on, that go on into each other.
 | none | the bar where a car waits, on the driver's half of the road | `stop_north`, `_south`, `_east`, `_west` |
 | none | manhole and valve covers, drains, patches and tar seams in the road, a steel plate in the sidewalk | `lid`, `valve`, `drain_*`, `patch_*`, `seam_*`, `plate` |
 | Cracks in three degrees, six of each, the same on sidewalk, road and alley | the same degrees and count; the worst are holes with a dark bottom and a pale broken edge on the far side | `hairline_*`, `cracked_*`, `broken_*` |
-| Alley | pale worn cobbles with dark dirt between them, moss in places | `alley`; not taken: `alley_brick`, `alley_concrete`; what it was before: `alley_before` |
+| Alley | uneven flat stones in a warm gray, fitted as they came, with close joints; a shallow gutter down the middle with a round drain; a row of broad stones where it meets a sidewalk; dirt at the houses' feet, the same as at a curb | `alley`, `alley_gutter_up_*`, `alley_gutter_across_*`, `alley_drain`, `alley_mouth_*`; not taken: `alley_arcs`, `alley_aslant`; what it was before: `alley_before` |
 | Square, quiet square, courtyard, precinct | a floor each, in today's colors | `square`, `quiet_square`, `courtyard`, `precinct` |
 | Doorstep: sandstone steps with dark fronts, one tile four times | six brownstone steps with noses and dark fronts, the lowest at the sidewalk, hollow in the middle, the last a landing; one picture of 64 by 64 | `her_steps` |
 | Front yards: two low houses of one tile | a small garden on both sides of the steps, with the steps' stone sides and the foot of the house behind it | `her_garden_west`, `her_garden_east` |
@@ -66,7 +66,8 @@ mountain, scree). No other step of the plan has them. The pit of earth round a s
 | `days.png` | Cracks on road, sidewalk and alley on day 5 (the first with any), day 9 and day 14 (the last). All three degrees are there from the first; what grows is how many tiles have one |
 | `last-days.png` | The crossing on the last day |
 | `floors.png` | Alley, square, quiet square, courtyard, precinct |
-| `alley-tries.png` | An alley's mouth with the sidewalk and the road before it, in the middle of the city's fall (cracks, a hole, a chalk mark, a walker): the dark setts it had, pale cobbles, old brick, and concrete with a gutter; at noon, and at dusk in the last act |
+| `alley-tries.png` | An alley's mouth with the sidewalk and the road before it: the dark setts it had, and three pavings, at noon, and at dusk in the last act. Upper left is the resistance's chalk mark at full strength; the one beside it and the one lower down are at half, the faintest an untouched mark gets. A newspaper, a can and a cup lie there too |
+| `alley-tries-upper.png` | The same four on the upper sidewalk, where the alley is her way round the van, with nobody in it |
 | `home.png` | Her door with her steps and gardens, the same place before they were one model (`home-before.png`), and in the game of today |
 | `her-front.png` | The one render her front is cut from, four times finer than the game, and its four pieces three times as large as in the game |
 | `her-front-tries.png` | Two ways of the steps and two of the garden, as large as on the screen, with her on the steps and before them |
@@ -78,10 +79,13 @@ mountain, scree). No other step of the plan has them. The pit of earth round a s
 ## Her front, one model
 
 `front.py` builds the wall's foot, the door, the steps, both gardens and the sidewalk before them in one scene. It is lit once, and the pieces
-are cut out of that light, so a bush throws its shade on the wall behind it and on the steps' side. Laid back together they are the render
-they were cut from: of the 46,000 pixels of the front and the wall over it, the three rows where the wall meets its foot left out, 12 are off by more than a
-tenth of all light, the worst by 31 of 255.
+are cut out of that render. Laid back together they are the render they were cut from: of the 46,000 pixels of the front and the wall over it,
+the three rows where the wall meets its foot left out, 18 are off by more than a tenth of all light, the worst by 34 of 255.
 
+- **One sun.** The light from before the house shows the shapes of things, as in every other picture here, and throws no shade of one thing on
+  another but among leaves. The shadows are the game's: they fall to the west and to the south, half as far as a thing is high. The tree's
+  goes from its foot over the flowers and the low stone to the patch its crown makes on the sidewalk; nothing darkens the house's wall, which
+  is as light as every front. The house's own ends 32 rows from the sidewalk's edge, in the gardens, on the steps and on the sidewalk beside them.
 - **The height is worked out, not picked.** The house stands back by 64 rows of the picture. Its floor is six steps of 18 cm over the
   garden, 1.08 m, and the rest of the 64 rows is ground, 2.7 m of it. So the steps are as high as the door's sill, and the wall over them
   is the one every house has.
@@ -122,27 +126,39 @@ How far two colors are from each other (CIE Lab, the mean of each piece): about 
 | | At noon | At dusk in the last act |
 |---|---|---|
 | A park's path and the sidewalk | 16.9 | 8.9 |
-| Her steps and the precinct | 14.1, and their dark fronts | 6.6 |
-| Her steps and the sidewalk | 11.5, and their dark fronts | 5.9 |
-| **An alley and the road** | **18.0** | **8.4** |
-| An alley and the sidewalk | 12.6 | 6.1 |
-| An alley and the square, the quiet square | 10.6, 11.5 | 4.9, 5.8 |
+| Her steps and the precinct | 16.6, and their dark fronts | 7.8 |
+| Her steps and the sidewalk | 13.2, and their dark fronts | 6.7 |
+| **An alley and the road** | **13.0** | **7.4** |
+| An alley and the sidewalk | 22.5 | 11.9 |
+| An alley and the square, the quiet square | 13.0, 16.3 | 8.7, 10.8 |
 
-The alley's way to the road and the sidewalk, for every paving tried. The lightness alone is in brackets, plus for lighter than the road or
-the sidewalk:
+An alley for every paving tried. In brackets is the lightness alone, plus for lighter than the road or the sidewalk:
 
 | Paving | To the road, noon | To the road, dusk | To the sidewalk, noon | To the sidewalk, dusk |
 |---|---|---|---|---|
 | Today's, in the game | 3.0 (-3.0) | | 32.7 (-29.8) | |
 | Dark setts, before | 2.5 (-2.3) | 1.1 (-1.1) | 32.0 (-28.4) | 15.0 (-14.2) |
-| **A: pale cobbles** | **18.0 (+16.3)** | **8.4 (+8.2)** | 12.6 (-9.7) | 6.1 (-4.8) |
-| B: old brick | 17.9 (+12.5) | 8.6 (+6.3) | 14.4 (-13.5) | 6.8 (-6.7) |
-| C: concrete with a gutter | 15.6 (+14.3) | 7.3 (+7.2) | 15.1 (-11.7) | 7.2 (-5.9) |
+| **A: uneven flat stones** | **13.0 (+3.8)** | **7.4 (+1.8)** | 22.5 (-22.3) | 11.9 (-11.3) |
+| B: small stones in arcs | 12.6 (+2.6) | 7.4 (+1.2) | 23.6 (-23.4) | 12.4 (-11.8) |
+| C: squares laid aslant | 12.8 (+3.1) | 7.4 (+1.5) | 23.1 (-22.9) | 12.2 (-11.6) |
 
-**Taken: the cobbles.** They are the farthest from the road in lightness, and their small round stones with dark dirt between them are
-nothing like the sidewalk's large slabs or a crossing's bars. The brick is as far in color, but between two houses it reads as a third
-wall. The concrete has the sidewalk's large slabs, and its gutter has to be turned with the alley. Worn stones of this kind between sidewalk and
-road are in `docs/reference/hydrant-missing-caps-bollards-cobbles-01.jpg`.
+How much lighter the chalk mark is than the mean of its ground. An untouched one rises and falls between half and full strength
+(`ContactPoint._draw_chalk()`). The last column is how far the paving's own lightness spreads, which is what the mark's thin lines get lost in:
+
+| Paving | Full, noon | Half, noon | Full, dusk | Half, dusk | Spread, noon / dusk |
+|---|---|---|---|---|---|
+| Dark setts, before | 64 | 34 | 32 | 17 | 1.9 / 0.9 |
+| **A: uneven flat stones** | **58** | **30** | **29** | **15** | **1.8 / 0.9** |
+| B: small stones in arcs | 59 | 31 | 30 | 16 | 2.2 / 1.1 |
+| C: squares laid aslant | 58 | 30 | 30 | 15 | 2.0 / 1.0 |
+
+**The paving is told from the road by its warm color and its stones, and hardly by lightness**, since every step lighter takes from the
+mark. Pale cobbles, 16 lighter than the road, were tried: the mark at half strength was 23 over them at noon and 12 at dusk, and broke up among their joints.
+
+**Taken: the uneven flat stones.** What makes an alley lie flat between two houses is the same on all three: an oval drain, a gutter that
+runs away from her, a row of broad stones where the sidewalk ends, dirt along the walls, and stones that are as large at its far end as at
+its near one. Of the three, the uneven stones are the ones no wall of the city has: the arcs stand up like a woven band where the alley
+runs up the screen, and the squares aslant like a lattice. They are also the quietest.
 
 Pixels of a tile that a crack or a hole changes plainly (more than 8 apart), the mean of the six:
 
@@ -150,7 +166,7 @@ Pixels of a tile that a crack or a hole changes plainly (more than 8 apart), the
 |---|---|---|---|
 | Sidewalk | 22 / 24 | 60 / 69 | 153 / 191 |
 | Road | 12 / 13 | 42 / 58 | 145 / 177 |
-| Alley | 20 / 10 | 56 / 47 | 148 / 152 |
+| Alley | 16 / 10 | 50 / 47 | 135 / 152 |
 
 Each of them is darker than its ground in the mean, on all three grounds. Today some cracks on road and alley are lighter than it.
 
@@ -165,18 +181,18 @@ Each of them is darker than its ground in the mean, on all three grounds. Today 
 - Her steps are a picture on level ground, as today's are: nobody is drawn higher on the upper ones.
 - **The sides of her steps are two upright bands** from this camera, which looks along them; only the coping's joints, the post and the
   block at the landing tell that they climb.
-- The house's shade lies over most of both gardens, so they are darker than the park's lawn, and the bench is dim.
+- The tree's shade on the flowers is faint, so the patch on the sidewalk still looks a little loose from it.
 - A street tree before her house hides the corner of a garden. Where it stands is picked by hand.
 - The fence's shadow on the sidewalk is a row of fine strokes.
-- The cobbles are the busiest floor: a stone is 8 by 6 pixels, and each has a shade of its own. The chalk mark of the resistance stands out
-  less on them than on the dark setts: 45 lighter than its ground, where it was 64.
-- The quiet square's six-sided stones look a little like scales.
-- A dark edge of the curb shows its height on the north sidewalk alone; on the other three sides the curb is a pale band.
+- **The alley is hardly lighter than the road**, 4 at noon and 2 at dusk. Where a house's shade lies on it, its stones tell it more than its color.
+- **The chalk mark at its faintest is a little weaker on the alley than on the dark setts**: 30 over its ground at noon where it was 34, 15 at dusk where it was 17.
+- The gutter of an alley that runs across the screen looks a little like a ledge.
+- In an alley that runs up the screen the eastern house's shade ends along the gutter, so the two halves look more apart than the paving makes them.
 
 ## Choices nobody asked for
 
 - Slabs in place of small bricks; granite curbs; lowered curbs with pads; the waiting bars; longer dashes, half as many; five and six bars on a crossing, each worn in two ways; two lines in place
-  of three on the main road; cobbles in the alleys; the six-sided stones.
+  of three on the main road; uneven flat stones, a gutter, a drain and a row of broad stones at the mouth in the alleys; the six-sided stones.
 - **The steps in brownstone**, redder than today's sandstone, so that no other floor has their color. The dark line at the bottom is
   the one the player asked for (PLAYTEST-65).
 - **What grows and stands in the gardens**: the dogwood, the hydrangeas, the bench, the cellar's doors, the rain barrel; and a house on a
@@ -211,17 +227,22 @@ Each of them is darker than its ground in the mean, on all three grounds. Today 
   over its mouth in three lengths or four.
 - The waiting bar is half as long as its road is wide: 64 on a street running up, 48 on one running across.
 - The yellow goes on a strip of its own along the curb, 3 pixels on the side of the road; the game tints the whole curbstone layer today.
-- **Her front**, all of it in the place it has today: the steps on two tiles by two, a garden of four by two on each side. `renders/front.json`
-  has where each piece stands (`foot`, its ground point in its picture) and the shadow.
+- **An alley** is a floor, and on it: the dirt of a curb (`gutter_*`) along both walls; `alley_gutter_up_*` or `_across_*`, 12 wide, on its
+  middle; `alley_drain` once, on the third tile from its lower or eastern end; and `alley_mouth_*`, 64 by 10, at each end that meets a
+  sidewalk, on the alley's own ground. Cracks go under them. A mark of chalk or litter goes over them.
+- **Her front**: the steps on the two tiles by two they have today, and a garden of four by two on each side, the bigger city's size. Today a
+  building of 96 by 64 is there. `renders/front.json` has where each piece stands (`foot`, its ground point in its picture) and the shadow.
   - `her_steps`, 64 by 64: ground, one picture where today one tile lies four times. She stands on it, anywhere on its 64 pixels of width.
   - `her_garden_west` and `her_garden_east`, 132 by 120 each: one picture a side, standing on the sidewalk's edge (row 0 of the
     street) and sorted there. So each covers her where its stone side or its tree is before her on the steps, and she covers it from the
-    sidewalk. The house's end of the steps' sides, the tree's crown and the bushes' shade go up to 52 pixels over the garden's lot; that shade is
-    black of so much strength, and goes over a wall of any color.
-  - The body stays as it is today: the garden's whole lot, 128 by 64, the stone side of the steps in it. The gates do not open, and nothing is walked on.
+    sidewalk. The tree's crown goes up to 36 pixels over the garden's lot and the upper end of the steps'
+    sides 12, before a wall of any color.
+  - **Each garden needs a body of its own: the whole lot, 128 by 64**, the stone side of the steps in it. Today the
+    `Building` on each of the two lots stops her. In the bigger city the lots are front yards, and a yard has no body until the step that
+    draws it stands one (`CityGenerator._carve_home()`); without it she walks through the garden. The gates do not open.
   - `her_door_*`, 64 by 94, on the wall's foot: the four states of the fronts' folder, in this light.
-  - **The house's shade is in the steps and the gardens already**, so the game's own tile shade stays off these ten by two tiles; and a garden
-    is no building, so it shades no tile of the sidewalk. Its shadow is `shadow` in `front.json`, outlines and their gaps in
+  - **The house's shade, and what the gardens' things throw on the garden and the steps, are in the pictures already**, so the game's own
+    tile shade stays off these ten by two tiles; and a garden is no building, so it shades no tile of the sidewalk. Its shadow is `shadow` in `front.json`, outlines and their gaps in
     pixels from the house's south-west corner, falling west and south by half the height, with the part on the front itself left out.
   - The rain pipes at the house's ends go on down into the gardens, at 4 pixels from either end.
 - A mark of one tile keeps its size on a deeper tile and is not stretched.

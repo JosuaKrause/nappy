@@ -290,24 +290,42 @@ def front_tries(parts, options):
     )
 
 
+PAVINGS = (
+    ("alley", "A: uneven flat stones (taken)"),
+    ("alley_arcs", "B: small stones in arcs"),
+    ("alley_aslant", "C: squares laid aslant"),
+)
+LITTER = lay.ART.parent / "props"
+
+
 def alleys(parts, options):
-    """The alley's mouth with the road before it, as it was and in three tries: at noon, and at dusk in the last act."""
-    names = (
-        ("alley_before", "Before: dark setts"),
-        ("alley", "A: pale cobbles (taken)"),
-        ("alley_brick", "B: old brick"),
-        ("alley_concrete", "C: concrete, a gutter"),
-    )
+    """The alley's mouth with the road before it, as it was and in three pavings: at noon, and at dusk in the last act. On it are
+    a chalk mark at half its strength, which an untouched one falls to and rises from, one at full strength over it, and litter."""
     noon, evening = [], []
     chalk = Image.open(options.today / "chalk_mark@1x.png").convert("RGBA")
-    for name, words in names:
-        view = Town(parts, options.renders, day=0.5, alley=name).view((-330, -150), (190, 250))
-        kit.stand(view.scene, chalk, view.at(-240, -112), (16, 32))
-        view.walks(-238, -62, "south", 2)
+    faint = chalk.copy()
+    faint.putalpha(chalk.getchannel("A").point([v // 2 for v in range(256)]))
+    for name, words in (("alley_before", "Before: dark setts"), *PAVINGS):
+        view = Town(parts, options.renders, day=0.1, alley=name).view((-330, -160), (190, 260))
+        for mark, x, y in ((chalk, -240, -120), (faint, -240, -44), (faint, -208, -120)):
+            kit.stand(view.scene, mark, view.at(x, y), (16, 16))
+        for what, x, y in (("newspaper", -212, -46), ("can", -232, -82), ("cup", -206, -22)):
+            litter = Image.open(LITTER / f"litter_{what}.png").convert("RGBA")
+            kit.stand(view.scene, litter, view.at(x, y), (litter.width / 2, litter.height / 2))
         drawn = view.drawn()
         noon.append((drawn, words))
         evening.append((lit(drawn, dusk(ACTS[-1][1])), "At dusk, last act"))
     first.page([noon, evening], options.out / "alley-tries.png")
+
+
+def way_round(parts, options):
+    """The three pavings where the alley is her way round the van, on the upper sidewalk, with nobody in it."""
+    row = []
+    for name, words in (("alley_before", "Before: dark setts"), *PAVINGS):
+        view = Town(parts, options.renders, alley=name).view((-316, -140), (190, 220))
+        view.her(-250, 36)
+        row.append((view.drawn(), words))
+    first.page([row], options.out / "alley-tries-upper.png")
 
 
 def street_ends(_parts, options):
@@ -406,6 +424,7 @@ PAGES = {
     "front": her_front,
     "tries": front_tries,
     "alleys": alleys,
+    "way_round": way_round,
     "park": park,
     "calm": calm,
     "acts": acts,
