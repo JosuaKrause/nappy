@@ -58,6 +58,7 @@ func run(t: TestRunner) -> void:
 	_test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t)
 	_test_the_pass_is_summed_along_the_lane(t)
 	_test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t)
+	_test_the_lanes_lie_where_the_streets_own_tiles_do(t)
 	_test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_street_lies(t)
 	_test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across(t)
 	_test_a_point_is_on_her_side_short_of_the_far_sidewalk_and_within_the_street(t)
@@ -219,6 +220,31 @@ func _test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t: T
 	t.check(side.has_a_far_side(), "a street running across has one across its carriageway of two tiles")
 	t.close_to(side.farthest_far_lane_from(along + Vector2(0.0, -16.0)).y - along.y, 144.0,
 			"and the furthest far lane from a thing in her upper lane is 144 px across")
+
+## **The lanes and the edges lie where the street's own tiles do** (`Lattices.the_players_streets()`), each number worked
+## out by hand: on the second street up, from 608 px, her sidewalk is 80 px in tiles of 40, the road 128 in 44 40 44 and the far
+## sidewalk 80 from 816, so from her line at 648 her lanes are 20 either side, the far ones 188 and 228 across and the far
+## band from 168 to 248; on the second across, from 560 px, they are 18 either side of 596, 150 and 186, and 132 to 204.
+func _test_the_lanes_lie_where_the_streets_own_tiles_do(t: TestRunner) -> void:
+	for row: Array in [[true, 648.0, 20.0, 188.0, 228.0, 168.0, 248.0], [false, 596.0, 18.0, 150.0, 186.0, 132.0, 204.0]]:
+		var up: bool = row[0]
+		var lattice := Lattices.the_players_streets()
+		var map := FakeStreetMap.new(lattice)
+		map.lay_a_street(Vector2i(17, 22) if up else Vector2i(24, 16), 10, up)
+		var across := Vector2.RIGHT if up else Vector2.DOWN
+		var her := across * float(row[1]) + across.orthogonal().abs() * 900.0
+		var street := FarSidewalk.new(map, her, Vector2.DOWN if up else Vector2.RIGHT)
+		var lane: float = row[2]
+		t.close_to((street.farthest_lane_from(her - across) - her).dot(across), lane, "the lane on one side of her line")
+		t.close_to((street.farthest_lane_from(her + across) - her).dot(across), -lane, "and on the other")
+		t.close_to(street.room_beside(her, 0.0), lane * 2.0, "her sidewalk reaches a tile either side of it")
+		t.close_to((street.farthest_far_lane_from(her) - her).dot(across), row[4], "the far sidewalk's furthest lane")
+		t.close_to((street.farthest_far_lane_from(her + across * 400.0) - her).dot(across), row[3], "and its nearest")
+		var near: float = row[5]
+		var far: float = row[6]
+		for place: Array in [[near - 1.0, false], [near + 1.0, true], [far - 1.0, true], [far + 1.0, false]]:
+			t.check(street.stands_across(her + across * float(place[0])) == bool(place[1]),
+					"a point %.0f px across %s on the far sidewalk" % [place[0], "is" if place[1] else "is not"])
 
 ## **The way across is the street's own fact**: the screen step from her sidewalk over the carriageway to the far
 ## sidewalk, one of the four directions whichever way she faces, and zero for a point on no sidewalk (no far side).

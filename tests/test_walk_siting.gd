@@ -149,10 +149,8 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 ## The siting over stand-ins, her way ahead the tiles of columns `first_pair * 2` to
 ## `last_pair * 2 + 1` along the row `ROW_Y`, two tiles deep: every one of them carried by the tree and
 ## the row's ground, and the tree's cells ahead of her the ones they are in.
-static func _rig(first_pair: int, last_pair: int, lattice: StreetLattice = null) -> _Rig:
+static func _rig(first_pair: int, last_pair: int) -> _Rig:
 	var rig := _Rig.new()
-	if lattice != null:
-		rig.map = CityMap.new(lattice)
 	rig.tree = FakeRouteTree.new(rig.map)
 	var carried: Array[Vector2i] = []
 	for x in range(first_pair * 2, last_pair * 2 + 2):
@@ -526,26 +524,46 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 	t.check(rig.locations.taken.size() == 1 and rig.locations.taken[0][0] == ahead,
 			"and the location is taken for the day")
 
-## **Her path reaches the far sidewalk of her street, and no further**, on the game's lattice and on
-## one whose streets are seven tiles wide up the screen and six across it (the widest binds): the
-## outer tile of the far sidewalk is laid on, and with the tile past it alone on the table nothing is laid.
+## **Her path reaches from the outer lane of her street to the outer lane across it, and no further**, on the game's
+## lattice, on one whose streets are seven tiles wide up the screen and six across it, and on the widths the player chose:
+## she walks down a street running up the screen, the widest, in the middle of the lane against the buildings, 160, 192
+## and 248 px from the middle of the lane against the buildings opposite, and a location there is laid on; 4 px nearer
+## her own wall it is out of her path. Where everything stands is the map's own grid's answer, whose tiles are not
+## all 32 px.
 func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
-		var widest := lattice.widest_street()
-		for row: int in [ROW_Y + widest - 1, ROW_Y + widest]:
-			var rig := _rig(5, 40, lattice)
-			var at := _location(26, row)
-			rig.ground.set_of_tiles[Vector2i(26, row)] = 1
+	for pair: Array in [[Lattices.game(), 160.0], [Lattices.seven_up_six_across(8, 2), 192.0],
+			[Lattices.the_players_streets(), 248.0]]:
+		var lattice: StreetLattice = pair[0]
+		var far_lane := lattice.up().width() - 1
+		var first := lattice.across().end_of(0)
+		for aside: float in [0.0, 4.0]:
+			var rig := _Rig.new()
+			rig.map = CityMap.new(lattice)
+			rig.tree = FakeRouteTree.new(rig.map)
+			var her := rig.map.tile_to_world(Vector2i(0, first)) - Vector2(aside, 0.0)
+			var cells := {}
+			for y in range(first, lattice.across().start_of(3)):
+				var cell := rig.map.route_cells().cell_of(Vector2i(0, y))
+				if not cells.has(cell):
+					cells[cell] = rig.map.tile_to_world(Vector2i(0, y)).y - her.y
+			rig.tree.set_cells_ahead(cells)
+			var tiles := Rect2i(far_lane, first + 14, 1, 2)
+			for y in range(tiles.position.y, tiles.end.y):
+				rig.ground.set_of_tiles[Vector2i(far_lane, y)] = 1
+			var at := Location.new(null, 0, tiles, rig.map.tile_rect_to_world(tiles).get_center(),
+					PlacementView.View.ON_THE_ROUTE, true, Location.Kind.SIDEWALK)
 			rig.locations.table = [at] as Array[Location]
+			rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations, rig.judge, rig.ground)
 			var man := _unplaced("homeless_yeller")
 			rig.walk.set_plans([man] as Array[EventPlan])
-			rig.siting.begin_look(_her(), Vector2.RIGHT)
+			rig.siting.begin_look(her, Vector2.DOWN)
 			var laid := rig.siting.lay_just_ahead(man)
 			rig.siting.end_look()
-			var reached := row < ROW_Y + widest
-			t.check(laid == reached and _asked(rig.judge) == ([at] if reached else []),
-					"on a street %d tiles wide her path %s row %d of it (laid %s, asked %s)"
-					% [widest, "reaches" if reached else "stops short of", row - ROW_Y, laid, _asked(rig.judge)])
+			t.check(rig.map.tile_to_world(tiles.position).x - her.x == float(pair[1]) + aside,
+					"the lane across is %.0f px from her" % (float(pair[1]) + aside))
+			t.check(laid == (aside == 0.0) and _asked(rig.judge) == ([at] if aside == 0.0 else []),
+					"and her path %s it (laid %s, asked %s)" % ["reaches" if aside == 0.0 else "stops short of", laid,
+					_asked(rig.judge)])
 
 ## **A side street of her branch is not straight ahead of her**: her branch forks up a street 8
 ## tiles ahead, and a location 10 tiles up it is nearer to walk to than one 16 tiles ahead on her line

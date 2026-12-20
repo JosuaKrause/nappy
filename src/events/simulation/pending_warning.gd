@@ -156,19 +156,31 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, her, direction)
 	if not map:
 		return ahead
-	var along := direction * Tuning.TILE_SIZE
-	var across := Vector2(-direction.y, direction.x) * Tuning.TILE_SIZE
+	var grid := map.grid()
+	var across := Vector2(-direction.y, direction.x)
 	var lateral := _lateral_tiles(map)
 	for further in _further_tiles(map) + 1:
-		var level := ahead + along * float(further)
+		var level := ahead + direction * _tiles_on(grid, ahead, direction, further)
 		for step in lateral + 1:
 			for side: float in [1.0, -1.0]:
-				var at := level + across * (float(step) * side)
+				var at := level + across * side * _tiles_on(grid, level, across * side, step)
 				if _may_stand(siting, asked, map, row, at):
 					return at
 				if step == 0:
 					break
 	return Vector2.INF
+
+## **How far from `from` the same part of the tile `tiles` on is, the way `way` goes**, in px: tiles across a street
+## are not all one size, so a place as far into each of them is not a step of one length (`TileGrid`). Counted
+## along the axis `way` mostly goes.
+static func _tiles_on(grid: TileGrid, from: Vector2, way: Vector2, tiles: int) -> float:
+	var along_y := absf(way.y) > absf(way.x)
+	var axis := grid.axis(along_y)
+	var place := from.y if along_y else from.x
+	var here := axis.index_at(place)
+	var there := here + tiles * (1 if (way.y if along_y else way.x) > 0.0 else -1)
+	return absf(axis.start_of(there) - axis.start_of(here)
+			+ (place - axis.start_of(here)) * (axis.size_of(there) / axis.size_of(here) - 1.0))
 
 ## **How far along the way from `from` to `to` `row` may be created with every point of the way before it
 ## out of her sight too**: the point nearest `to` that the run of places out of her sight, which starts

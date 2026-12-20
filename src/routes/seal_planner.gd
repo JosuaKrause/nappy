@@ -414,7 +414,7 @@ const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLesso
 ## refuses the lesson's row and removes it from the day. *Proposed, not asked for*: the 32px is the
 ## builder's reading of where a lesson starts to be refused, open to overturn.
 static func _tutorial_mouth_most_reach(lattice: StreetLattice) -> float:
-	return lattice.far_lane_px()
+	return lattice.nearest_far_lane_px()
 
 ## Whether a side street's mouth on the tutorial route is never sealed with `candidate`, a soft
 ## pair: it holds a row that teaches one of the lessons, so a side street sealed with it would blur

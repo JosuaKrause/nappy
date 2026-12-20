@@ -214,7 +214,7 @@ points to the van but touching the van doesn't solve the task".)*
 **Every arrow ends on the thing itself, never beside it** — the van, the neighbor, the burnt
 building's door, the district door's gatehouse, the mast's foot, the swing's base, the station's
 door — and what counts as reaching it is sized to the thing: a body's reach from any side (the
-van, the mast, 56px from its foot), a door's `DOOR_REACH` (50.6px) from the door on its facade,
+van, the mast, 56px from its foot), a door's `door_reach()` (50.6px) from the door on its facade,
 which reaches the near half of the sidewalk in front of a one-tile door, and both pavement tiles in
 front of the station's two-tile door short of their two far outer corners (57.7px out) (sandy-egret:
 "the acceptance radius centered at the door should have a large enough radius for half the

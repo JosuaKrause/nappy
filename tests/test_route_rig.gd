@@ -93,6 +93,8 @@ func run(t: TestRunner) -> void:
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
 	_test_what_the_planner_keeps_follows_the_bodies(t)
+	_test_a_door_opens_the_lanes_of_its_own_street_whatever_their_width(t)
+	_test_a_plan_keeps_off_a_tile_by_the_ground_it_covers(t)
 	_walk_route_lines = 0
 	for walk: Array in WALKS:
 		await _test_a_rig_walk_goes_where_it_always_went(t, walk)
@@ -812,7 +814,8 @@ func _test_resolve_target_tunnel_and_bridge_are_the_escape_cities_exits(t: TestR
 	var tunnel := _city.map().tile_to_world(FinalePlanner.exit_tile(_city.map(), CityExit.Kind.TUNNEL))
 	var bridge := _city.map().tile_to_world(FinalePlanner.exit_tile(_city.map(), CityExit.Kind.BRIDGE))
 	clock.use_the_spec(DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS))
-	clock.spec().use_exits({CityExit.Kind.TUNNEL: tunnel, CityExit.Kind.BRIDGE: bridge}, Lattices.up().road_px())
+	clock.spec().use_exits({CityExit.Kind.TUNNEL: tunnel, CityExit.Kind.BRIDGE: bridge}, Lattices.up().road_px(),
+			Lattices.across().frontage_tile_px())
 	t.check(planner.resolve("tunnel") == tunnel, "'tunnel' resolves to the spec's tunnel")
 	t.check(planner.resolve("bridge") == bridge, "'bridge' resolves to the spec's bridge")
 	var escape := RouteRigPlanner.new(_city.map(), RunCity.events(_city), _no_spawn, _stroller, null, clock)
@@ -948,7 +951,7 @@ func _test_task_target_resolves_for_the_door_task_on_day_9(t: TestRunner) -> voi
 ## it, and the tile straight across from it comes before a diagonal one** (feathery-marmot, the
 ## day-8 door): the door is walked to from the tile straight out from the facade (32px), never a
 ## diagonal (45px), which a leg arriving within `RouteRigPlanner.ARRIVE_RADIUS` could leave past
-## the door's reach (`ResistanceDirector.DOOR_REACH`, 50.6px).
+## the door's reach (`Building.door_reach()`, 50.6px).
 func _test_task_target_resolves_for_the_station_door_on_the_last_night(t: TestRunner) -> void:
 	var fixture := _build_fixture(t, Tuning.RUN_LENGTH_DAYS, Tuning.RESISTANCE_GOAL)
 	var director := fixture["resistance"] as ResistanceDirector
@@ -978,7 +981,7 @@ func _test_task_target_resolves_for_the_station_door_on_the_last_night(t: TestRu
 			"the door at %s is walked to from the tile straight out from it (got %s)"
 			% [map.world_to_tile(door), map.world_to_tile(resolved)])
 	t.check(resolved.distance_to(door) + RouteRigPlanner.ARRIVE_RADIUS
-			< ResistanceDirector.DOOR_REACH,
+			< Building.door_reach(map.lattice()),
 			"which, arrived at within the rig's own radius, is inside the door's reach")
 	_free_fixture(fixture)
 
@@ -1813,6 +1816,62 @@ func _test_a_door_between_two_lanes_opens_both_as_its_crossing(t: TestRunner, do
 	t.check(reach.has(beyond) and lanes[0] != lanes[1],
 			"the lane beyond them is the door's reach, and a crossing lane is not")
 
+## A planner over the widths the player chose, three junction boxes each way and nothing else on the ground, with
+## `plans` the walk's events and `events` the live ones, its caller's to free.
+func _bare_planner(events: FakeEventManager, plans: Array[EventPlan]) -> RouteRigPlanner:
+	events.use_the_walk(FakeWalkEvents.new().set_plans(plans))
+	_stroller_of_the_bare = FakeStroller.new()
+	return RouteRigPlanner.new(SpanningStreets.map_of(Lattices.the_players_streets()), events, _no_spawn,
+			_stroller_of_the_bare, null, _clock)
+
+var _stroller_of_the_bare: FakeStroller
+
+## **A door opens both lanes of its sidewalk as its crossing, whatever their width**: on the widths the player chose a
+## hut on the sidewalk's middle has a lane's centre 20 px either side of it on a street running up the screen and 18 px
+## on one running across, both over the 16 px half a tile of a block is. The lanes abreast of the hut are its crossing,
+## and the tile of road beside them is the door's reach.
+func _test_a_door_opens_the_lanes_of_its_own_street_whatever_their_width(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	for vertical: bool in [true, false]:
+		var origin := lattice.box_rect(Vector2i.ONE).end
+		# The hut's tile: the curb lane of the street's low sidewalk, five tiles past the box.
+		var street := lattice.streets(vertical)
+		var tile := Vector2i(street.start_of(1) + 1, origin.y + 5) if vertical \
+				else Vector2i(origin.x + 5, street.start_of(1) + 1)
+		var across := Vector2i.RIGHT if vertical else Vector2i.DOWN
+		var hut := EventPlan.new(Shipped.rows().by_id("checkpoint_hut"), lattice.grid().middle_of(tile))
+		hut.face(Vector2.DOWN if vertical else Vector2.RIGHT)
+		var events := FakeEventManager.new()
+		var planner := _bare_planner(events, [hut] as Array[EventPlan])
+		var reach := planner.door_tiles()
+		var way := "up" if vertical else "across"
+		t.check(reach.has(tile + across), "the road beside a hut on a street running %s is the door's reach" % way)
+		t.check(not reach.has(tile) and not reach.has(tile - across),
+				"and both lanes of its sidewalk are its crossing (%s)" % [reach.keys()])
+		events.free()
+		_stroller_of_the_bare.free()
+
+## **A plan keeps off a tile by the ground it covers, not by a square of 32 px round its middle**: on the widths the
+## player chose a street running up has an outer lane 40 px wide, from 608 to 648. A robber whose ground ends 1 px
+## inside it, 3 px short of that square, has the plan down the lane step round, and one whose ground ends 1 px short of
+## the lane leaves it straight.
+func _test_a_plan_keeps_off_a_tile_by_the_ground_it_covers(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var row := Shipped.rows().by_id("alley_robbery")
+	var lane := Vector2i(lattice.up().start_of(1), lattice.box_rect(Vector2i.ONE).end.y + 5)
+	for into: float in [1.0, -1.0]:
+		var events := FakeEventManager.new()
+		var planner := _bare_planner(events, [] as Array[EventPlan])
+		var robber := events.spawn_extra(row, Vector2.ZERO)
+		var shut: float = planner.hazard_circles()[0][1]
+		robber.move_to(Vector2(lattice.up().start_px(1) + into - shut, lattice.grid().middle_of(lane).y))
+		var path := _walked_tiles(planner.plan(lane - Vector2i(0, 4), lane + Vector2i(0, 4)))
+		t.check(not path.is_empty() and path.has(lane) == (into < 0.0),
+				"with the ground a robber shuts ending %.0f px %s the lane, a plan down it %s (%s)" % [absf(into),
+				"inside" if into > 0.0 else "short of", "steps round" if into > 0.0 else "goes straight on", path])
+		events.free()
+		_stroller_of_the_bare.free()
+
 ## **The rig never goes through a street door's boom** *(2026-09-24, the player: "The bot shouldn't
 ## route through the boom either way.")*: a plan from four tiles on one side of the boom to four
 ## tiles on the other, down the carriageway the bare grid walks straight through it, never steps on
@@ -1905,7 +1964,7 @@ func _test_a_rig_run_never_walks_under_a_boom(t: TestRunner, doors: Dictionary) 
 	var to := _open_point_near(city.map(), gate.global_position + axis * reach)
 	stroller.reset_at(from)
 	var day := _started_day(t, city, stroller, run)
-	day.spec().use_exits({CityExit.Kind.TUNNEL: to}, Lattices.up().road_px())
+	day.spec().use_exits({CityExit.Kind.TUNNEL: to}, Lattices.up().road_px(), Lattices.across().frontage_tile_px())
 	var rig := _started_rig(t, city, stroller, doors["resistance"], day, run, ["tunnel"])
 	await _steps(t, 2)
 	t.check(_pressed() != Vector2.ZERO and _count("no path") == 0,

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Fails a read of the street lattice's four numbers elsewhere, and the game's lattice made outside `src/main.gd`.
+"""Fails a read of the street lattice's numbers elsewhere, and the game's lattice made outside `src/main.gd`.
 
-A block's size, a sidewalk's width and the width of the road in each direction are four constants of
-`Tuning` (`NAMES`), and `StreetLattice` (`src/city/street_lattice.gd`) is the one object that reads
-them: everything else asks the lattice it is handed, which answers for the street that is meant, so
-a street running up the screen and one running across it may differ in width without a reader that
-still holds the other direction's number. This reads every `.gd` file under `src/`, `tests/` and
-`tools/` as text and fails three kinds of line:
+How many tiles a block, a sidewalk and the road of each direction are, and how many px wide the
+sidewalk and the road of each direction are, are eight constants of `Tuning` (`NAMES`), and
+`StreetLattice` (`src/city/street_lattice.gd`) is the one object that reads them: everything else
+asks the lattice it is handed, which answers for the street that is meant, so a street running up
+the screen and one running across it may differ in width without a reader that still holds the other
+direction's number. This reads every `.gd` file under `src/`, `tests/` and `tools/` as text and
+fails three kinds of line:
 
-- `Tuning.<name>` for one of the four names, in any file but the lattice's own;
+- `Tuning.<name>` for one of those names, in any file but the lattice's own;
 - the bare name inside `src/autoload/tuning.gd`, where the constant is in scope, anywhere but on the
   line that declares it;
 - a call of `StreetLattice.of_the_game()` under `src/` anywhere but in the composition root
@@ -46,7 +47,16 @@ ROOT = Path(__file__).resolve().parent.parent
 LATTICE = "src/city/street_lattice.gd"
 TUNING = "src/autoload/tuning.gd"
 FOLDERS = ("src", "tests", "tools")
-NAMES = ("BLOCK_SIZE", "SIDEWALK_WIDTH", "ROAD_TILES_ACROSS", "ROAD_TILES_UP")
+NAMES = (
+    "BLOCK_SIZE",
+    "SIDEWALK_WIDTH",
+    "ROAD_TILES_ACROSS",
+    "ROAD_TILES_UP",
+    "SIDEWALK_PX_ACROSS",
+    "ROAD_PX_ACROSS",
+    "SIDEWALK_PX_UP",
+    "ROAD_PX_UP",
+)
 
 _ANY = "|".join(NAMES)
 QUALIFIED = re.compile(r"\bTuning[ \t]*\.[ \t]*(" + _ANY + r")\b")
@@ -97,8 +107,9 @@ def scan(root: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/check_lattice_readers.py",
-        description="Fails one of the four numbers the city's streets are laid out by (a block's size, a "
-        "sidewalk's width, the road's width in each direction) read anywhere under src/, tests/ or tools/ "
+        description="Fails one of the numbers the city's streets are laid out by (a block's size and a "
+        "sidewalk's and a road's width in tiles, the sidewalk's and the road's width in px by direction) read "
+        "anywhere under src/, tests/ or tools/ "
         "but in the street lattice, which everything else asks; and fails a call of "
         f"StreetLattice.of_the_game() under src/ anywhere but in {COMPOSITION_ROOT}, which makes the game's "
         "lattice once and hands it down.",

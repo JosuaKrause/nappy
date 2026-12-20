@@ -210,8 +210,10 @@ func start(the_spec: DaySpec, started := Callable(), stood := Callable()) -> Arr
 	# What the walk is won at, as the world it stands in answers it: the ways out, which the clock
 	# reads off the spec it was just handed, and her and her front door's map, which it reads itself.
 	var city_map := world.city_map()
-	# Both stand on the main road, which runs up the screen.
-	_spec.use_exits(world.exits(), city_map.lattice().up().road_px() if city_map else 0.0)
+	# Both stand on the main road, which runs up the screen, and its last row at either end of the map is
+	# the outermost tile of the street that runs along that edge.
+	_spec.use_exits(world.exits(), city_map.lattice().up().road_px() if city_map else 0.0,
+			city_map.lattice().across().frontage_tile_px() if city_map else 0.0)
 	_day.use_the_walk(world.home_map(), world.player())
 	# The city becomes today's city before anything is placed in it: the scheduler has to see the
 	# parks that are still parks, not yesterday's.

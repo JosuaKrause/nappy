@@ -345,7 +345,7 @@ func _test_every_guarded_target_sends_a_robber_from_off_screen(t: TestRunner) ->
 			continue
 		# A door on a facade (the burnt building's, the station's) stands on the building's own
 		# ground-floor tile, which nobody can stand on: she touches it from the sidewalk tile
-		# straight below, inside its `DOOR_REACH`.
+		# straight below, inside its `door_reach()`.
 		var her := director.contact_position()
 		if not _city.map().is_walkable(_city.map().world_to_tile(her)):
 			her += Vector2(0.0, Tuning.TILE_SIZE)

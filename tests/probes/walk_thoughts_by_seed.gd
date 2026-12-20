@@ -700,6 +700,11 @@ class Walk:
 				best = point
 		return best
 
+	## Half the tile of a sidewalk against the buildings, in px, on a street of `map` running along `axis`: how far its
+	## outer lane's line lies past the middle of the sidewalk.
+	static func _half_a_far_lane(map: CityMap, axis: Vector2) -> float:
+		return map.lattice().streets(axis.y != 0.0).frontage_tile_px() * 0.5
+
 	## Puts her on the far sidewalk of the street she walks along, from here to the corner it ends at, and back on
 	## the line there: through the street's crosswalk first when `by_a_crosswalk` (the nearest stripes laid across
 	## it, within ten tiles, walked to along her own sidewalk), straight across otherwise.
@@ -716,7 +721,7 @@ class Walk:
 				else Vector2(0.0, signf(toward.y))
 		var far := street.farthest_far_lane_from(here) - here
 		var across := far - axis * far.dot(axis)
-		var to_the_far_middle := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		var to_the_far_middle := across.normalized() * (across.length() - _half_a_far_lane(_map, axis))
 		_crossed_by = Vector2i(to_the_far_middle.normalized().round())
 		var corner_at := _path.size() - 1
 		for j in range(_index, _path.size() - 1):
@@ -739,7 +744,7 @@ class Walk:
 					var along := offset.dot(axis)
 					var out := absf(offset.dot(to_the_far_middle.normalized()))
 					# Stripes laid across her street run from her sidewalk to the far one.
-					if out >= FarSidewalk.LANE and out <= to_the_far_middle.length() and absf(along) < best:
+					if out >= Tuning.TILE_SIZE and out <= to_the_far_middle.length() and absf(along) < best:
 						best = absf(along)
 						where = along
 			if best == INF:
@@ -804,7 +809,7 @@ class Walk:
 			return
 		var far := street.farthest_far_lane_from(on_his) - on_his
 		var across := far - axis * far.dot(axis)
-		var to_far := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		var to_far := across.normalized() * (across.length() - Walk._half_a_far_lane(_map, axis))
 		_crossed_by = Vector2i(to_far.normalized().round())
 		var stripes := 0
 		var road := 0
