@@ -822,9 +822,8 @@ data layer.
 |---|---|---|---|---|
 | **0** | the sheet of section 10; it is made, and the player's decision came from it | its evidence folder | nothing | nothing in play |
 | **B to F** | as signed | as signed | as signed | as signed |
-| **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B | nothing |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
-| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 16 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body of its whole lot, 128 by 64 px, for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least at line 186), `tests/test_meters.gd` (the walk the generator asks, line 210), `tests/test_reachability_grid.gd` (the least rows on blocks of 8, line 25), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
+| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 16 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body of its whole lot, 128 by 64 px, for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least at line 186), `tests/test_meters.gd` (the walk the generator asks, line 210), `tests/test_reachability_grid.gd` (the least rows on blocks of 8, line 25), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
@@ -1000,8 +999,8 @@ in six with one floor.
 
 **And the one question only they could answer**, `noise-on-longer-blocks`, above, with their answer; the plan of azure-elk tells what follows from it.
 
-**A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's: the step B3 of
-section 5, switched on by G.
+**A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's. It is built
+(`CityGenerator.COURTYARD_ARCHWAYS`, 1), and G switches it on.
 
 ## 8. The probes of this plan
 
@@ -1106,7 +1105,7 @@ Under each picture one line of plain words saying what it is. The parts are roug
 and color, plain in detail.
 
 **What it decides**: the sidewalk, by the player's answer; by their eye the scale, the block and
-the door. **What it shows as planned, with the alternative on a kit sheet**: the tower (on the sheet at 128 px, on M3's sheet at the 113 px it is built at), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). B to F, B3 and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
+the door. **What it shows as planned, with the alternative on a kit sheet**: the tower (on the sheet at 128 px, on M3's sheet at the 113 px it is built at), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). B to F and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
 
 ## 11. What this replaces in the signed plan
 
