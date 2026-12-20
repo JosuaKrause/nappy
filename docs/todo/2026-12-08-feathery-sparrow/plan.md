@@ -51,7 +51,7 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 5 | the wrong way, a walk back (`back_to_route`) | "This doesn't look right. I'll try a different way." | U-turn arrow beside the park tree | Yes: the first step of the walk back to the route | unchanged (inbox #1830 in jolly-llama) |
 | 6 | the wrong way, no walk back | "I should find a park." | none | No | none |
 | 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | **Open**: it names a thing to use, in sight; the way to it is two moves | none, built on the pick; asked on the board (`crosswalk-arrow`, section 8) |
-| 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | none (the park tree) | **Yes on day 1, decided by the player** (inbox #2417 in golden-raven): the route's next step, at both of its moments; **no on day 2**, where the tree stands alone | **day 1: the slim arrow beside the tree, pointing the route's next step** (step A2); day 2: none |
+| 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | none (the park tree) | **Yes on day 1, decided by the player** (inbox #2417 in golden-raven): the route's next step, at both of its moments; **no on day 2**, where the tree stands alone | **day 1: the slim arrow beside the tree, pointing the route's next step** (in the game, `tools/decisions.sh silver-chipmunk`); day 2: none |
 | 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question; the plan's reading is the question mark and no arrow (inbox #1771 in spry-wombat asked it) | unchanged |
 | 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
 | 11 | the same, a guard at an alley's post | "The guard will let me through." | none | No, the same | none |
@@ -445,27 +445,10 @@ In the pull requests, never in chat.
 
 ## 7. The steps
 
-One mechanism a pull request. **A2 and C are built beside each other; D last.** D changes the by-seed probe
-(`tests/probes/walk_thoughts_by_seed.gd`, the mark of the way he comes) and A2 adds rows to the sheet of clouds; C only
-runs the probe. **C waits only for whoever holds `assets/atlases/membership.json`.** **D waits for C**, so that the man
+One mechanism a pull request, C and then D. D changes the by-seed probe
+(`tests/probes/walk_thoughts_by_seed.gd`, the mark of the way he comes); C only runs the probe.
+**C waits only for whoever holds `assets/atlases/membership.json`.** **D waits for C**, so that the man
 who stands whole on the screen is the standing picture.
-
-**A2. The park's thought points the way on day 1.** Row 8 (inbox #2417 in golden-raven).
-
-- Changes on the screen: on day 1, "I should take her to a park. She'll sleep there." shows the slim blue
-  arrow beside the park tree, pointing the route's next step, at both of its moments (eight seconds at her
-  door without leaving the doorstep, and the park coming into her view); on day 2 the tree stands alone, as
-  today. The arrow is true or it is not there: it is over where the route's next step is another (the route
-  turns) and comes off the cloud that tick, as the rule for every arrow says.
-- Owns: `way_to_park_watcher.gd` (it states the route's next step as a `ThoughtWay` through the route's own
-  reader, `TutorialRoute.way_on()`, on day 1 only, and none on day 2), its suite (day 1: the arrow at each
-  moment and its end where the next step is another; **day 2: none**), the sheet of clouds
-  (`olive_yak_thought_sheet.gd`: the day-1 park cloud with its arrow, the day-2 cloud without),
-  `docs/EVENTS.md` and **cues** where they say the park's cloud has no sign.
-- Waits for: nothing. Its slim arrow stands sideways beside the tree, 18 px wide, and 48 px (28 + 2 + 18) on 44 px of
-  paper, which the cloud's seat holds, as wide as the sign laid in it and never under 14.
-- Measured by: its suite; the sheet; the probe's thoughts equal to main's on day 2 and, on day 1, equal but
-  for the arrow.
 
 **C. He stands and looks, and his dog barks.** Sections 5.3 to 5.5, at the place he stands today.
 
@@ -515,7 +498,7 @@ anything for it.
 park. She'll sleep there." shows the slim blue arrow beside the tree on day 1, pointing the route's next step,
 at both of its moments: when she has stood eight seconds on her doorstep without walking, and when the park
 comes into her view. On day 2, where the second park comes into view, the tree stands alone. No later day has
-the thought: day 1 helps, day 2 no longer does, and the help is taken away. Step A2 builds it.
+the thought: day 1 helps, day 2 no longer does, and the help is taken away. It is in the game (`tools/decisions.sh silver-chipmunk`).
 
 **What it replaces.** The record `tools/decisions.sh speckled-egret-silver-kestrel` reads inbox #1841 in
 merry-wombat (that the tutorial teaches how to work out the way to a park, and that "making the player rely on
