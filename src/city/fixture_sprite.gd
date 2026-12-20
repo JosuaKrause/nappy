@@ -23,6 +23,9 @@ var _drawer: SceneryDrawer
 var _fixture: Fixture
 ## Its kind's row.
 var _row: FixtureKinds.Row
+## What its picture and its long shadow cover, its foot at the origin. Worked out once, since a fixture never
+## moves or turns, and the scenery residency asks every fixture of the city for it at each of its updates.
+var _covered := Rect2()
 ## Its shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the library draws
 ## shadows as polygons (`--polygon-shadows`) and it fills its own.
 var _shadow: GroundShadow = null
@@ -35,6 +38,8 @@ func _init(fixture: Fixture, atlas: AtlasLibrary, drawer: SceneryDrawer) -> void
 	_atlas = atlas
 	_drawer = drawer
 	position = fixture.place()
+	_covered = _picture_rect().merge(Rect2(-_row.foot_on_shadow(),
+			AtlasTable.baked().native_size(_row.shadow(fixture.faces()))))
 
 func _ready() -> void:
 	_shadow = GroundShadow.under(self, _atlas)
@@ -56,10 +61,7 @@ func _picture_rect() -> Rect2:
 ##
 ## Its picture and its long shadow.
 func _scenery_bounds() -> Rect2:
-	var shadow := Rect2(-_row.foot_on_shadow(),
-			AtlasTable.baked().native_size(_row.shadow(_fixture.faces())))
-	var covered := _picture_rect().merge(shadow)
-	return Rect2(global_position + covered.position, covered.size)
+	return Rect2(global_position + _covered.position, _covered.size)
 
 func _draw() -> void:
 	if not residence().is_resident():
