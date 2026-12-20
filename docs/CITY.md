@@ -2185,14 +2185,16 @@ where a hard seal stands. Asking the looser question — does a chain touch this
 spares every street at every junction the walk turns at, which is several times as much open ground
 as the chains themselves.
 
-**A seal never stands over the mouth of an archway a chain goes through.** A court with two archways is
-walked in by one street and out by the other, and the chain turns off a street into the archway at a
-tile that need not be the midpoint, where a seal stands. The tiles of the archways of such a court that a
-chain carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), which the seals keep clear of as
+**A seal never stands over the mouth of an archway a chain goes through**, a court with one archway
+as a court with two. A chain turns off a street into an archway at a tile that need not be the
+midpoint, where a seal stands, and a court is one of the calm places the escape passes, so a seal over
+its mouth would shut a place she is meant to rest in; a court with two archways is walked in by one
+street and out by the other, and a lost bridge would follow. The tiles of the archways that a chain
+carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), which the seals keep clear of as
 they do the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
-never repaired after. A court with one archway is left out of it: the chain goes in and out by the
-same mouth, so the street outside still leads on and no exit is lost, but a seal may stand over that
-mouth and shut the court, one of the calm places the escape passes.
+never repaired after. A street that holds such a mouth is sealed with the same picture where the
+mouth is clear of its bodies, a tile or three along from the midpoint, and every street off the walk is
+sealed as before.
 
 ### Regions and the wall
 
