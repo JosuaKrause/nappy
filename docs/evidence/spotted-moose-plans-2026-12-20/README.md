@@ -39,7 +39,7 @@ so a sentence that says `plan.md` means `design.md` here.
 | `discussion/r1-fable.md` | Round 1, the Fable planner: its answers to the critique of its plan, and the joint plan one line per difference. |
 | `discussion/r2-opus.md` | Round 2, the Opus planner: its answers to the joint plan the Fable planner drafted from both round-1 files. |
 | `discussion/r3-fable.md` | Round 3, the Fable planner: each point of round 2 taken or held, and the plan revised in one pass. |
-| `joint-plan.md` | The plan both planners signed, as signed. The queue's `plan.md` is its copy, with the three commits of this README's "Where" named by that README instead of by their hashes, since a governed doc names no commit. |
+| `joint-plan.md` | The plan both planners signed, as signed. The queue's `plan.md` is its copy, with the three commits of this README's "Where" named by that README instead of by their hashes, since a governed doc names no commit, and with the trees given to the steps that lay them instead of to R1. |
 | `probes/results.txt`, `probes/furniture_curb.gd`, `probes/refused-ground.patch` | The census of what a day's events take of the curb, tile by tile, the probe that prints it and the patch that lays the refused ground. |
 | `probes/opus-bend-run.txt`, `probes/opus-bend-probe.gd`, `probes/opus-bend.patch` | The walk down one sidewalk past a body at the curb: as main, with the walkers one lane over and with them bent round it, the probe, the run's output and the patch. |
 

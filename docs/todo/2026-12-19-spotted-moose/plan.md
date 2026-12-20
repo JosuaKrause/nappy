@@ -208,7 +208,7 @@ The check is in px, on the suite's seeds with a day planned: past every body, wi
 
 - **Before the flip**: every step up to 15, which is lamps, lights and every body of the streets.
 - **After it**: the larger trees (1.4) and the parks, whose hedges, ways in and paths come with step 8 of feathery-hawk.
-- **The pictures do not wait for the flip.** The plan of sandy-penguin puts the kit's families (M1 to M4) and the step that installs trees, lamps, signals and the park's things (R1) in the line that runs after the flip. The street's fixtures are rendered already, in three evidence folders, so steps P1 and P2 here install them as a family of their own. R1 keeps what this plan does not install: the trees, the quay's lantern and rail, and the parks' things.
+- **The pictures do not wait for the flip.** The plan of sandy-penguin puts the kit's families (M1 to M4) and the step that installs trees, lamps, signals and the park's things (R1) in the line that runs after the flip. The street's fixtures are rendered already, in three evidence folders, so steps P1 and P2 here install them as a family of their own. The trees' pictures are installed by M4's family, for steps 18 and 19e, which lay them; R1 keeps the quay's lantern and rail.
 - **Beside curly-marmot's steps**: step 1 follows W1 (pull request #2457, which writes `world_map.gd` and `city_map.gd`); step 7b is not built beside E2 and S (`seal_planner.gd`); step 8 goes in before W2 and C (`walker_strategy.gd`).
 
 ## 5. The steps
