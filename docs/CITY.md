@@ -1137,9 +1137,10 @@ usually stands on one industrial block or beside the district.
 `Tuning.POWER_STATION_DAY` — the last day — `RouteTree.for_day` joins the door's pavement to the
 day's tree with a spur: the shortest way from the door to the nearest cell already on the tree,
 grown after the branches and the trunk and rolling nothing, so the rest of the day's corridor is
-exactly what it would have been without the station. The spur keeps off every open park's ground
+exactly what it would have been without the station. The spur keeps off the main road and off every open park's ground
 and streets like any other route, bar the street the door stands on, which may be a park's (a
-station beside a park has its door on the park's street): no search is run again without the rule.
+station beside a park has its door on the park's street). Where that leaves it no way, it falls back on
+the streets beside parks, and only then on the main road ("How the corridor is built").
 That one addition is what keeps the door
 reachable, through rules the day already follows for the rest of the tree: a boundary crossing
 the spur takes is a door rather than wall, no seal stands on it, and no closure lands on it. And
@@ -1296,15 +1297,23 @@ ground is out of the graph as before and its streets are ordinary. **No route th
 through a park** *(inbox #2390 in jolly-otter, the player: parks are not meant as cut through, a route
 shouldn't go through one in the first place)*, one she has used included: a used park that
 `calm_to_shut()` could not take off the routes (it would have left fewer than two calm areas, or cut
-ground off from her) is an open park for the day and is kept off every route like any other. **Nothing
-is let through as a last resort**: a probe that finds no way without those cells finds none, and an
+ground off from her) is an open park for the day and is kept off every route like any other. **A park's
+ground is in no search at all**, and a branch has no search that lets a park's street in either: an
 area with no way home that keeps off every other park is off the day's tree, as an area no street
-reaches is. The city owes the way round: no generated city measured needs a route through a park,
-and the tree is grown again for no area, trunk or spur in any of them. The one street beside a park
-a route may walk that is not on its way to that park is **the street a destination's door stands on**
-(the power station's front door on the last night, `RouteTree._grow_a_spur_to()`): a door on a park's
-street is reached along that street or not at all, and the park's ground stays out of reach. The
-tutorial route's own search runs without the rule, since its ground is laid and runs along no other
+reaches is. What leaves every park a way round the others is where the generator puts them: no two calm areas stand anywhere in each other's
+eight-block ring, corners included (the table of calm ground above), so no street that leaves a park's corner runs beside
+another park.
+
+**Two ways may walk a street beside a park they are not going to: the trunk, which joins the doorstep to the
+tree, and the last night's way to the power station's door (the spur).** The door's own street is in every search for that
+way, since a door on a park's street has no way that does not start along it (`RouteTree._grow_a_spur_to()`).
+Beyond that each looks in one order (`RouteTree._path_by_the_rules()`): keeping off the main road and
+every park's streets; where that finds nothing, with the parks' streets let in; and only where that finds
+nothing either, with the main road let in as well. *(PLAYTEST-22, the player: a path should never go alongside the
+main road, paths can only cross it.)* That the parks' streets come before the main road is a pick between two of
+the player's words, open to their overturn: a street beside a park costs her nothing on the last night, and "a street adjacent to a park is
+not on a route" (inbox #1950 in lilac-koala) was said of the first day's walk. The
+tutorial route's own search has the parks' streets let in, since its ground is laid and runs along no other
 park; the escape's two chains (`FinalePlanner`) are grown under the same rule, a leg between two
 stops walking the ground of no calm area but the one it leaves and the one it goes to.
 A cell a probe cannot get home from without breaking this (a dead-end street off a box it cannot
@@ -1340,16 +1349,17 @@ algorithm."*
 
 So the growth walks a **smaller graph**, and the player named the shape of the fix: *"why not just
 remove the street tiles and main street blocks from the graph entirely?"* Three kinds of cell are
-out of it. The first and the third are out for every probe; the main road is out for every probe that has a way
-without it, and put back only for one that has none:
+out of it. All three are out for every branch; the trunk and the spur take the parks' streets and then the main
+road back, only where they have no way without them:
 
 - **a carriageway between two junctions**, so a route crosses a street only where crossing is legal;
 - **the main road anywhere but at a junction** — its pavements as much as its carriageway, since the
   rule about the spine is that a route never goes *alongside* it. Crossing it at a junction is
-  untouched. The trunk and the spur take it back as their last try (below);
+  untouched. The trunk and the spur take it back as their last try;
 - **the ground of every open park and the cells of its streets** (R2), the doorstep's own street
   excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
-  else, the street a destination's door stands on excepted. No search is run again with them in.
+  else, the street a destination's door stands on excepted. The trunk and the spur take the streets back, never
+  the ground, before they take the main road.
 
 **A junction box is kept whole**, all nine cells of it, and is out of none of the three. No cell is
 half in it, a box being three by three cells; keeping only the crosswalk cells would refuse the corner cells a
@@ -1367,12 +1377,9 @@ pavement if she wants to.
 
 **Nothing can be cut off by it.** A street's two pavements are joined through the junction boxes
 at both ends of it, so refusing the carriageway takes no ground out of reach, by the lattice rather
-than by a repair. The other two kinds can cut ground off. The spine has a fallback:
-`RouteTree`'s trunk and spur searches put the main road back when the doorstep has no other
-way out at all, because a tree that is not joined to the home is worse than a trunk on a bad street.
-The open parks (R2) have none: their streets can leave every start of a park's probe leading only
-through another park's street, and that park is then off the day's tree; no route is let through a
-park to keep it on.
+than by a repair. The other two kinds can cut ground off, so the trunk and the spur have a fallback on each, the
+parks' streets and then the main road, because a doorstep or a power station's door that is not joined to the tree is
+worse than a way along a bad street. A park's ground has none: no route is let through a park to keep another on the tree.
 
 ### What a row denies is what it charges for
 
@@ -2052,7 +2059,7 @@ and on a bad roll every street the home led to could be off-tree and sealed at o
 **The main road is exempt too, and a route never runs along it in the first place.** The spine's own
 cells are out of the graph `RouteTree` grows on everywhere but at a junction — she may still cross
 it wherever she likes, which is unchanged and unrestricted — so the main road is off every day's
-tree by construction.
+tree by construction, but for the last try of the trunk and of the way to the power station's door.
 Sealing it as well would wall the one street the design deliberately leaves open, so `SealPlanner`
 refuses it outright rather than treating "off the tree" as reason enough. It is already the worst
 ground in the game to stand on (0.35× decay against an ordinary street's 1.0), which is why making
@@ -2114,8 +2121,8 @@ street on the walk, so the seal pass would seal it like any street off the tree:
 far junctions keep their mouth seals.
 
 **On a day that walks no tutorial route the streets of a park are sealed like any street off the tree**, the one a
-route ends beside included, and with R2 every street of every open park (bar the street the power station's door
-stands on, on the last night) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
+route ends beside included, and with R2 every street of every open park (bar those the trunk or the way to the power
+station's door walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a

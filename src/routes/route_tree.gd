@@ -1109,8 +1109,9 @@ func _grow_the_trunk() -> void:
 ## grown on, then with the streets beside open parks let in, and only then with the main road let in as
 ## well. *(2026-09-03, playtest 22, the player: "a path should never go alongside the main road ... paths can
 ## only cross the main road".)* That is the stronger of the two words the fallbacks go against, the
-## other being that a street adjacent to a park is not on a route (inbox #1950 in lilac-koala): a street beside a
-## park costs her nothing. No search lets a park's ground in (`_is_another_areas()`).
+## other being that a street adjacent to a park is not on a route (inbox #1950 in lilac-koala), said of the first
+## day's walk: a street beside a park costs her nothing on the last night. No search lets a park's ground in
+## (`_is_another_areas()`).
 func _path_by_the_rules(search: Callable) -> Array[int]:
 	var found: Array[int] = []
 	for fallback in 3:

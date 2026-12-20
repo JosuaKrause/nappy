@@ -109,6 +109,12 @@ static func _paint_day_one(map: CityMap) -> void:
 	state.begin_day(map.plans_by_block(), 1)
 	map.repaint(state)
 
+## Paints `map` as the last day finds its blocks, the ground she walks the escape on.
+static func _paint_the_last_day(map: CityMap) -> void:
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), Tuning.RUN_LENGTH_DAYS)
+	map.repaint(state)
+
 static func _plan_for(seed_value: int) -> Dictionary:
 	var map := MapCache.of(seed_value)
 	_paint_day_one(map)
@@ -169,15 +175,21 @@ func _test_each_chain_passes_three_distinct_calm_areas(t: TestRunner) -> void:
 						break
 				t.check(reached, "seed %d: the walk enters the calm it stops at" % seed_value)
 
+## A city whose bridge chain, with every leg a plain shortest walk, crosses its first stop again on the way
+## out of its second on the last day's ground.
+const STOP_CROSSED_SEED := 4243
+
 ## *"A route shouldn't go through it in the first place"* (inbox #2390 in jolly-otter), the escape's
 ## walk included: a chain meets the calm ground of its own stops once each, in the order it stops at
 ## them, and walks none of the other chain's. A leg that cuts across a stop it has not reached yet, or
 ## across the other chain's park, shows as a stop met out of order or met twice, or as a node in the
-## other chain's ground.
+## other chain's ground. **Asked on the last day's ground**, the one she walks it on: some of the parks are
+## taken by then, so the stops and the legs are others than day 1's.
 func _test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to(t: TestRunner) -> void:
-	for seed_value: int in SEEDS:
-		var built := _plan_for(seed_value)
-		var plan: FinalePlanner.Plan = built["plan"]
+	for seed_value: int in SEEDS + [STOP_CROSSED_SEED]:
+		var map := MapCache.of(seed_value)
+		_paint_the_last_day(map)
+		var plan := FinalePlanner.route(map)
 		for index in plan.chains.size():
 			var chain: FinalePlanner.Chain = plan.chains[index]
 			var other: FinalePlanner.Chain = plan.chains[1 - index]
@@ -2734,9 +2746,7 @@ func _test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground(t
 	var courts := 0
 	for seed_value: int in SHUT_COURT_SEEDS:
 		var map := MapCache.of(seed_value)
-		var state := CityState.new()
-		state.begin_day(map.plans_by_block(), Tuning.RUN_LENGTH_DAYS)
-		map.repaint(state)
+		_paint_the_last_day(map)
 		var run := RunState.new()
 		run.start_run(seed_value)
 		var walk := FinalePlanner.route(map)
