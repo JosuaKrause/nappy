@@ -230,7 +230,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | nothing |
 | 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | nothing |
 | 6 | **The lights for people on foot show the walk's phase**, each casting the long shadow of its own shape (`walk_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`); rule 5 begins for the main road's lights | `traffic_light.gd`, `traffic_light_drawer.gd`, `fixture_kinds.gd` | 5 |
-| 7a | **The rule keeps the day's ground off a fixture** | new `street_rules/fixture_ground_rule.gd`; `street_invalidation.gd` | 5 |
+| 7a | **The rule keeps the day's ground off a fixture** | `street_rules/fixture_ground_rule.gd` (in for a lamp's foot; here the 8 px, every kind, the crowds); `street_invalidation.gd` | 5 |
 | 7b | **A seal steps off a fixture** | `seal_planner.gd` | 5 |
 | 7c | **The named askers ask** | `dawn_ambient.gd`, `resistance_director.gd`, `event_director.gd` | 5 |
 | 8 | **A walker changes lane at a fixture's tile** | `mover.gd`, `blocked_layer.gd`, `city_map.gd`, `walker_strategy.gd`, `clear_ground.gd`, `crowd.gd` | 5 |
