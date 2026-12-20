@@ -76,11 +76,15 @@ func _test_it_moves_only_where_it_is_seen(t: TestRunner, kind: ParkPeople.Pose) 
 	var unseen := await _drawn_frames(t, atlas)
 	t.check(unseen == 0, "off the screen not once (%d)" % unseen)
 	view.look_at(ON_IT)
+	# The game's time stands still meanwhile, or a blink due just then is a second drawing of its own.
+	var clock := Engine.time_scale
+	Engine.time_scale = 0.0
 	var back := 0
 	for _frame in 2:
 		await t.get_tree().process_frame
 		if not atlas.pictures_asked().is_empty():
 			back += 1
+	Engine.time_scale = clock
 	t.check(back == 1, "back on it, it is drawn once for all it missed, and at once (%d times in 2 frames)" % back)
 	var again := await _drawn_frames(t, atlas)
 	t.check(again >= 5, "and it goes on moving (%d times in %.0fs)" % [again, PLAYED])
