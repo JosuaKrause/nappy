@@ -1,6 +1,6 @@
 # The litter bin as it fills and overflows
 
-Pictures for the first item of the entry `docs/todo/2026-12-19-spotted-stork/`: the bin of the streets and parks nearly empty, half full,
+Pictures for the entry `docs/todo/2026-12-19-spotted-stork/`, whose item puts them into the game: the bin of the streets and parks nearly empty, half full,
 full, and overflowing with trash on its rim and on the ground. They rest on the player's words "The garbage bin can be basically empty
 in the beginning and once the city starts to fall apart we can have them overflow with trash" (inbox #2454 in bouncy-finch).
 
@@ -27,7 +27,7 @@ where things stand in them is picked by hand. That the states are told apart is 
 | Half full | `bin_half` | 22 by 33 | Pale and mixed colors behind the lower part of the slats, dark above, one paper in the dark opening |
 | Full | `bin_full` | 23 by 33 | The same up to the ring, and the opening full of paper |
 | Overflowing | `bin_over_a`, `_b`, `_c` | 25 by 37 or 38 | A heap over the ring that breaks the bin's outline, and trash on the ground |
-| The trash on the ground | `bin_trash_a`, `_b`, `_c` | 45 to 48 by 31 to 33 | |
+| The trash on the ground | `bin_trash_a`, `_b`, `_c` | 43 to 48 by 25 to 29 | Small flat things round the foot |
 
 - **What is thrown away:** paper cups, cans, a green bottle with a label, newspapers rolled and open, pizza boxes, bags of brown paper
   torn at the mouth, small tied bags of pale plastic, paper pressed into balls. What fills the bin is these things too, laid in layers and
@@ -48,19 +48,22 @@ where things stand in them is picked by hand. That the states are told apart is 
 
   | Lay-out | West | East | North | South |
   |---|---|---|---|---|
-  | A | 21 | 22 | 16 | 12 |
-  | B | 21 | 23 | 15 | 12 |
-  | C | 20 | 22 | 17 | 12 |
+  | A | 22 | 22 | 14 | 11 |
+  | B | 19 | 21 | 13 | 11 |
+  | C | 21 | 20 | 11 | 10 |
 
-- A bin whose foot is less than 16 pixels from the edge of the road, as the ones on the lower sidewalk here (14), has a few small
-  things on the road behind it.
-- Nothing in it is higher than a cup on its side, 3 pixels on the picture, and the ground shows between the things.
+- A bin whose foot is less than 14 pixels from the edge of the road has trash reaching over that edge, behind the bin; at 14, as here,
+  all of it lies on the sidewalk.
+- Nothing in it is higher than a cup on its side, 3 pixels on the picture. The ground shows between the
+  things, but for the ball of paper, which touches the green cup in A and the brown bag in C.
+- **What is tipped over points more to the west or the east than up or down the picture**, where a bottle would look as if it stood.
 
 ## Lay-outs
 
-A lay-out is a number: the seed picks what fills the bin, what lies on top, on which side, and where each thing on the ground lies.
-`KINDS` in `bins.py` has the three numbers, and another number gives another lay-out with no other work; one is looked at before it is
-taken, since chance can put a pale thing on a pale one. Any heap goes with any trash on the ground, so three and three are nine.
+A lay-out of the heap is a number, which picks what fills the bin, what lies on top and on which side (`HEAPS` in `bins.py`), and one of
+the trash on the ground is another, which picks where each thing lies (`FALLEN`). Another number gives another lay-out with no other
+work; one is looked at before it is taken, since chance can put two things together so that they read as one, as a brown bag under the
+box's lid reads as a sign on a post. Any heap goes with any trash on the ground, so three and three are nine.
 
 ## What looks weak
 
@@ -68,7 +71,8 @@ taken, since chance can put a pale thing on a pale one. Any heap goes with any t
   mixed gray.
 - **Behind the slats no single thing can be named**; it reads as trash in a bin, not as a cup or a can.
 - **The brown paper bag and the box's lid are close to the sidewalk's color**, so they show less than the newspaper and the cups.
-- **The things on the ground lie in a ring** round the foot rather than blown to one side.
+- **The things on the ground lie on all sides of the foot** rather than blown to one.
+- **The bin hides part of them**: in A the green cup, the ball of paper and some of the can, in B the bottle, in C the can.
 - **There is no photograph of a litter bin in `docs/reference/`.** `trash-pile-at-entrance-01.jpg` and `trash-pile-on-sidewalk-01.jpg` gave the
   cardboard and the pale, half clear bags among the brown, `trash-bags-along-wall-01.jpg` the dark sacks this keeps apart from; the cups, cans
   and the rest are made from knowledge of them.

@@ -202,9 +202,11 @@ def lay(scene, build, at, turn=0.0, tilt=0.0, size=1.0, pressed=False, line=2.5,
     build(own)
     way = Euler((tilt, 0.0, turn)).to_matrix()
     placed = {key: [way @ (Vector(p) * size) for p in points] for key, (points, _faces) in own.parts.items()}
-    if not pressed and at[2] == 0.0:  # what lies on the ground touches it
+    if not pressed and at[2] == 0.0:  # what lies on the ground touches it, its middle at the point
         low = min(p.z for points in placed.values() for p in points)
-        placed = {key: [p - Vector((0, 0, low - 0.15)) for p in points] for key, points in placed.items()}
+        xs, ys = ([p[side] for points in placed.values() for p in points] for side in (0, 1))
+        middle = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, low - 0.15))
+        placed = {key: [p - middle for p in points] for key, points in placed.items()}
     scene.thing(line, seam)
     for key, points in placed.items():
         laid = [(p.x + at[0], p.y + at[1], p.z + at[2]) for p in points]
@@ -347,39 +349,42 @@ def overflowing(scene, seed):
 
 
 AROUND = [  # what lies round the foot: the thing, how far it is tipped over, its size and how much room it takes
-    (newspaper, 0.0, 1.0, 6.2),
-    (flat_box, 0.0, 1.0, 6.2),
+    (newspaper, 0.0, 1.0, 5.8),
+    (flat_box, 0.0, 1.0, 5.6),
     (paper_bag, DOWN, 0.85, 4.0),
     (cup, DOWN, 0.95, 3.2),
     (lambda s: can(s, BLUE), DOWN, 0.95, 2.6),
     (lambda s: cup(s, RED), DOWN, 0.95, 3.2),
-    (bottle, DOWN, 0.9, 3.4),
+    (bottle, DOWN, 0.9, 4.6),
     (lambda s: crumple(s, PAPER, 1.7, 6), 0.0, 1.0, 2.2),
 ]
 REACH, DEEP = 22.0, 18.0  # how far from the middle a thing on the ground lies at most, along the street and across it
 
 
 def on_the_ground(scene, seed):
-    """What fell from the bin, round its foot and not under it, one beside the other."""
+    """What fell from the bin, round its foot and not under it, one beside the other. What is tipped over points more to
+    the west or the east than up or down the picture, where it would look as if it stood."""
     flat(scene)
     chance, taken = random.Random(seed), [(0.0, 0.0, 8.2)]
     for build, tilt, size, room in AROUND:
         for _ in range(4000):
             a, share = chance.uniform(0, TAU), math.sqrt(chance.uniform(0.1, 1.0))
             x, y = share * (REACH - room) * math.cos(a), share * (DEEP - room * 0.8) * math.sin(a)
-            if all(math.hypot(x - u, y - v) > room + r for u, v, r in taken):
+            if all(math.hypot(x - u, (y - v) * 0.9) > room + r for u, v, r in taken):
                 break
         else:
             raise SystemExit(f"no room for {build}")
         taken.append((x, y, room))
-        lay(scene, build, (x, y, 0.0), chance.uniform(0, TAU) if tilt else chance.uniform(-0.6, 0.6), tilt, size)
+        turn = chance.uniform(-0.6, 0.6) + (chance.choice((-1, 1)) * TAU / 4 if tilt else 0.0)
+        lay(scene, build, (x, y, 0.0), turn, tilt, size)
 
 
-KINDS = {"a": 1, "b": 2, "c": 3}  # the lay-outs of an overflowing bin, each from its number
+HEAPS = {"a": 1, "b": 2, "c": 3}  # the lay-outs of an overflowing bin, each from its number
+FALLEN = {"a": 17, "b": 20, "c": 69}  # those of the trash on the ground
 THINGS = {"bin_empty": nearly_empty, "bin_half": half_full, "bin_full": full}
-THINGS |= {f"bin_over_{name}": (lambda s, n=n: overflowing(s, n)) for name, n in KINDS.items()}
+THINGS |= {f"bin_over_{name}": (lambda s, n=n: overflowing(s, n)) for name, n in HEAPS.items()}
 RUNS = {name: shut(build) for name, build in THINGS.items()}  # what `make.py` takes the shadow from
-THINGS |= {f"bin_trash_{name}": (lambda s, n=n: on_the_ground(s, n)) for name, n in KINDS.items()}
+THINGS |= {f"bin_trash_{name}": (lambda s, n=n: on_the_ground(s, n)) for name, n in FALLEN.items()}
 
 if __name__ == "__main__":
     make.KINDS = [sys.modules["__main__"]]
