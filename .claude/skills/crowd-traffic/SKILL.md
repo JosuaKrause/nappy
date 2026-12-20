@@ -71,7 +71,8 @@ what clips a car's horn short.
 **The horn is as long as the road she stands on is wide, and timed from the car's nose.**
 `Tuning.car_horn_time()` is asked for the road under her (`WorldMap.road_px_at()`, the wider of the two
 in a junction box), by the crowd's cars and the events' alike, so a street's width changes its horn
-and no number has to follow. Never write the horn's seconds or the watch's px down a second time.
+and no number has to follow. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` times it from its middle:
+its nose is no danger, and one rolling to a stand beside her would sound at every stop. Never write the horn's seconds or the watch's px down a second time.
 `tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
 the watch against the fastest car, and drives cars at her to read the warning she gets, so **a change
 to the horn, to `CAR_SPEED`, or to either watch fails that suite rather than only on the street** if

@@ -14,7 +14,6 @@ extends "res://tests/crowd_street_rig.gd"
 ## numbers, the crowd's watch, the road under her feet and the car's own nose each have a say in that
 ## warning, which is why this suite combines them.
 
-const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const BUS := preload("res://src/autoload/event_bus.gd")
 
 func run(t: TestRunner) -> void:

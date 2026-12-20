@@ -614,7 +614,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    | 96px | 2.09 s | 2.2 s |
    | 128px | 2.78 s | 2.9 s |
 
-   Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
+   A car too slow to run anybody over times it from its middle instead, so one that rolls to a stand
+   beside her says nothing. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
    of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
    stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
    horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
