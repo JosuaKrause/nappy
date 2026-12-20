@@ -18,7 +18,7 @@ day and `tools/shot.sh <png> 11.3 --seed 4242 --spawn signal --no-save --day-len
 phase held (0 the main road green, 1 its amber, 2 the side street green, 3 the side street's amber), and
 `--blackout` added for the dark one; the "before" cells are the same commit with `src/city/traffic_light.gd` and
 `src/city/traffic_light_drawer.gd` as `main` has them (`5f5546140`). The cells are cropped to 800 by 630 px of the 1280 by 720 frame (no debug readout) and joined with Pillow; the zoom
-sheets are 140 by 195 px of the screen round each head, enlarged twice with nearest neighbour. Revision: `c9663d13b451579ce9f449c02076036f0ff86384`.
+sheets are 140 by 195 px of the screen round each head, enlarged twice with nearest neighbour. Revision: `c9663d13b451579ce9f449c02076036f0ff86384`, and `refs/pull/2468/head` for the pull request that carries these files.
 
 | File | What it shows |
 |---|---|
