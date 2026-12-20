@@ -1147,8 +1147,8 @@ usually stands on one industrial block or beside the district.
 day's tree with a spur: the shortest way from the door to the nearest cell already on the tree,
 grown after the branches and the trunk and rolling nothing, so the rest of the day's corridor is
 exactly what it would have been without the station. The spur keeps off the main road and off every open park's ground
-and streets like any other route, bar the street the door stands on, which may be a park's (a
-station beside a park has its door on the park's street). Where that leaves it no way, it falls back on
+and streets like any other route, bar the street the door stands on, which may be a park's (the door
+is on the station's south side, so it is where the park lies south of it). Where that leaves it no way, it falls back on
 the streets beside parks, and only then on the main road ("How the corridor is built").
 That one addition is what keeps the door
 reachable, through rules the day already follows for the rest of the tree: a boundary crossing
@@ -1320,8 +1320,9 @@ Beyond that each looks in one order (`RouteTree._path_by_the_rules()`): keeping 
 every park's streets; where that finds nothing, with the parks' streets let in; and only where that finds
 nothing either, with the main road let in as well. *(PLAYTEST-22, the player: a path should never go alongside the
 main road, paths can only cross it.)* That the parks' streets come before the main road is a pick between two of
-the player's words, open to their overturn: a street beside a park costs her nothing on the last night, and "a street adjacent to a park is
-not on a route" (inbox #1950 in lilac-koala) was said of the first day's walk. The
+the player's words, open to their overturn. The other, "a street adjacent to a park is not on a route" (inbox #1950 in lilac-koala), is said
+of every route, with the first day's walk as its example; the orchestrating session's reading is that the main road
+weighs more, since a street beside a park costs her nothing on the last night. The
 tutorial route's own search has the parks' streets let in, since its ground is laid and runs along no other
 park; the escape's two chains (`FinalePlanner`) are grown under the same rule, a leg between two
 stops walking the ground of no calm area but the one it leaves and the one it goes to.
