@@ -129,7 +129,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 **The amber.** A car that commits as the amber begins must have its deadly front half out of the box before the side street's green: its braking distance (26.4 px at 130 px a second), the box (240 px along the main road) and its half length (28.45 px at real size), so 2.27 s. The amber is **2.4 s**. Her longest wait to cross the main road is about 14 s (10 today); G measures it at a wave of two blocks and of three.
 
 **The ground on tiles of 36, 40, 44 and 48 px.** No picture is stretched and no cell is smaller than a tile.
-- **A floor** (sidewalk slabs, asphalt, alley, grass) is a picture that repeats. It is laid by its place in px and cut at the tile's rectangle, so it runs on over a tile's line with no seam. Where a tile's rectangle crosses the picture's own edge it is drawn in parts, four at most.
+- **A floor** (sidewalk slabs, asphalt, alley, grass) is a picture that repeats. It is laid by its place in px and cut at the tile's rectangle, so it runs on over a tile's line with no seam. Where a tile's rectangle crosses the picture's own edge it is drawn in parts, nine at most on the player's streets.
 - **An edge piece** (curb, gutter, line, the bar where a car waits) is rendered 32 px long along its street, which every tile is, and is laid on its band's line in px.
 - **A corner and a crossing** are rendered once for their bands: a corner of 80 by 72 px, crossings over 128 and over 96.
 - **A mark of one tile** (a crack, a cover) is laid unscaled on its tile's middle.
