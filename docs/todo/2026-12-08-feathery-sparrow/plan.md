@@ -110,11 +110,9 @@ obsolete (one more second, then it fades); one she is following stays to the end
 | turn back (row 3) | `WayBack.from()` | the way back is no longer the one the press began with |
 | the wrong way (row 5) | `WayToRoute.toward()`; on the route, `TutorialRoute.way_on()` | no walk back exists, or the step is another than the cloud went up with |
 
-**One of them changes on the screen, and step A says so.** Today `HintWatch` reads the watcher's direction
-every tick. When she walks back onto the route under the wrong-way cloud, the direction is zero, the arrow
-comes off and her words become "I should find a park.", though the watcher's own `is_over()` says "she has
-followed it, and an arrow she is following stays to the end", as **cues** does. With the way stated once
-(4.1), the arrow stays until the watcher says it is over: the rule as written, and a change a player sees.
+**The wrong-way arrow stays on the screen while she obeys it.** When she walks back onto the route under that
+cloud, no direction is left to read, and the way the thought stated once (4.1) keeps the arrow until the watcher
+says it is over: an arrow she is following stays to the end, as **cues** says.
 
 **With no arrow, a cloud shows the sign it has today** (the filer's proposal, kept): a thing to cross for
 whose arrow came off shows the sound lines for its last second, with its words unchanged (a thing's words
@@ -125,16 +123,16 @@ second line; the blocked sidewalk is never asked without a way across.
 
 - **It can be read as the thing's heading.** The sign sits left of the picture when it points left, right
   otherwise, so it points away from the picture. The dog's side picture faces right; an arrow on its right
-  can read "the dog goes that way". Nothing measures this; step B's stills show all four directions. Held
+  can read "the dog goes that way". Nothing measures this; the stills of the way across show all four directions. Held
   ready, not built: the picture mirrored to look away from the arrow.
 - **It points across from where she stands, not at a crosswalk.** On days with no route, 15 of 71 *cross*
   arrows had bare road across from her (the critique's probe, `critic/noroute.txt`). A player who steps there gets "I shouldn't
   walk in the road. I'll use the crosswalk.", which replaces the cloud at once. Accepted: the arrow says
   which side, the stripes are how (the lesson's words in `docs/EVENTS.md` are "cross the street at the
-  crosswalk"), and the second thought refines the first. Step B counts these and shows one.
+  crosswalk"), and the second thought refines the first. The probe counts these.
 - **Other arrows are on the screen.** The home arrow (blue, at the screen's edge, while she carries the
-  sleeping baby home) and the task arrow (red) answer other questions and can point another way. Step B
-  shows one walk home with both.
+  sleeping baby home) and the task arrow (red) answer other questions and can point another way. The walk home with both
+  is not shown, since the probe's walk ends before the return phase.
 - **At the tutorial's corner it does not say the turn after it.** The far sidewalk is on the route's
   ground (`TutorialRoute.runs_over()`), so no wrong-way thought follows the crossing; a player who walks
   on past the far corner is turned by the wrong-way cloud, as today.
@@ -376,7 +374,7 @@ line follower** (walks the route's line 1.5 s after his thought, then crosses) a
 of the way he comes); and **gate 3a**, the stall's thought stands 3.7 s or more on as many walks as on
 main. Step D runs all four over the 450 seeds, bare and with the touch controls' covered corners, and
 prints his loudest noise on her beside her nearest distance. Step C runs them to show a picture moves no
-number. Steps A and B run both readers on seeds 1 to 30, both days.
+number. The probe's both readers run on seeds 1 to 30, both days.
 
 ### 6.2 What was run for this plan
 
@@ -404,7 +402,7 @@ since); `probes/stand_whole.py` reads the probe's per-tick lines; `probes/tally-
 
 **The after-landing case stays open.** The entry says a follower who crossed as told on seed 6, landed on
 the far sidewalk and walked on along her route met him at 15 px, and that a fix "is measured by the game's
-own runs". Step B tells her to make that crossing and step D moves where he is when she lands; neither
+own runs". The arrow tells her to make that crossing and step D moves where he is when she lands; neither
 fixes it. Step D runs the game's own burst of that walk before and after and reports his distance and
 noise at her nearest; it is no gate of this plan.
 
@@ -412,10 +410,9 @@ noise at her nearest; it is no gate of this plan.
 
 - **Every cloud, seen**: the sheet of every cloud (`tools/test.sh probes/olive_yak_thought_sheet.gd`)
   gains each row that may be crossed for with its *cross* cloud in the four directions, slim and U-turn.
-  Step A leaves the sheet pixel for pixel; step B changes those clouds and no other.
 - **Every *cross* has its arrow, and none is a slim arrow against her walk**: over both tutorial days,
   seeds 1 to 150, both readers, the by-seed probe prints each thought's way as it goes up. Every *cross*
-  has one of the four directions; where her heading has a part against it the manner is *back*, each such
+  has one of the four directions; where her heading is turned 45 degrees or more from the street's line, away from the far sidewalk, the manner is *back*, each such
   walk listed (seeds 22, 37 and 59 expected among 1 to 60); no other case has a way, bar the park's thought on day 1.
 - **Arrows over bare road**, counted on a day with no route, with one still. **Arrows that came off**,
   each with the fact that took it off; at the tutorial's first dog walker the expected count is 0.
@@ -440,9 +437,6 @@ noise at her nearest; it is no gate of this plan.
 
 In the pull requests, never in chat.
 
-- **Step B, stills**, each beside the same frame on main: the tutorial's corner as the cloud goes up, from
-  the top and from the bottom (seeds 6 and 1); the man shouting on seed 22 with the U-turn arrow; a dog
-  walker on her own sidewalk on a later day; one arrow over bare road; one walk home with the home arrow.
 - **Step C, the sheet first**: the five stand and ten bark pictures at their own size and three times it,
   each beside its rest frame; then a sheet of the pose in all eight sectors, in, standing and out.
 - **Step D, bursts and a clip**: seeds 6 and 1, both readers, a burst from his stop to his walking on
@@ -451,27 +445,10 @@ In the pull requests, never in chat.
 
 ## 7. The steps
 
-One mechanism a pull request. **A first; then B, and A2 after B; C beside them; D last.** A, B and D change the
-by-seed probe (`tests/probes/walk_thoughts_by_seed.gd`: A where it stands in for the hint classes, B in the
-probes of 6.3, D the mark of the way he comes); C only runs it. A2 and B both add rows to the sheet of clouds.
-**C waits only for whoever holds `assets/atlases/membership.json`, not for B**: its drawings are made beside
-A and B. **D waits for B merged and for C**, so the probe is edited in turn and the man who stands whole on
-the screen is the standing picture.
-
-**A. A thought's way is one value, and its arrow follows from it.**
-
-- Changes on the screen: one thing, the wrong-way arrow stays while she follows it back onto the route
-  (2.2). The builder writes that test from **cues**' rule first, shows it failing on main, and the pull
-  request shows the cloud before and after (`tests/probes/wrong_way_bubble.gd`).
-- Owns: `src/player/hints/thought_way.gd` (new), `hint_watcher.gd`, `hint_watch.gd`, `hint_sign.gd`,
-  `hint_signs.gd`, `hint_pictures.gd`, `cross_street_watcher.gd`, `turn_back_watcher.gd`,
-  `back_to_route_watcher.gd`, `use_zebra_watcher.gd`, `thought_bubble.gd` where it reads the sign;
-  `tests/test_thought_way.gd` (new), `test_hint_signs.gd`, `test_hint_watch.gd`, `test_hint_watchers.gd`,
-  `test_hint_pictures.gd`, `test_thought_bubble.gd`; the probes that stand in for these classes
-  (`walk_thoughts_by_seed.gd`, `olive_yak_thought_sheet.gd`, `wrong_way_bubble.gd`); `docs/EVENTS.md`
-  where it says the words change when the arrow comes off.
-- Waits for: nothing. Measured by: its suites; the sheet equal before and after; the probe's thoughts
-  equal on seeds 1 to 30, both days.
+One mechanism a pull request. **A2 and C are built beside each other; D last.** D changes the by-seed probe
+(`tests/probes/walk_thoughts_by_seed.gd`, the mark of the way he comes) and A2 adds rows to the sheet of clouds; C only
+runs the probe. **C waits only for whoever holds `assets/atlases/membership.json`.** **D waits for C**, so that the man
+who stands whole on the screen is the standing picture.
 
 **A2. The park's thought points the way on day 1.** Row 8 (inbox #2417 in golden-raven).
 
@@ -479,29 +456,16 @@ the screen is the standing picture.
   arrow beside the park tree, pointing the route's next step, at both of its moments (eight seconds at her
   door without leaving the doorstep, and the park coming into her view); on day 2 the tree stands alone, as
   today. The arrow is true or it is not there: it is over where the route's next step is another (the route
-  turns) and comes off the cloud that tick, as step A's rule says.
+  turns) and comes off the cloud that tick, as the rule for every arrow says.
 - Owns: `way_to_park_watcher.gd` (it states the route's next step as a `ThoughtWay` through the route's own
   reader, `TutorialRoute.way_on()`, on day 1 only, and none on day 2), its suite (day 1: the arrow at each
   moment and its end where the next step is another; **day 2: none**), the sheet of clouds
   (`olive_yak_thought_sheet.gd`: the day-1 park cloud with its arrow, the day-2 cloud without),
   `docs/EVENTS.md` and **cues** where they say the park's cloud has no sign.
-- Waits for: A, and B: its slim arrow stands sideways beside the tree, 18 px wide in a 14 px seat and
-  48 px (28 + 2 + 18) on 44 px of paper, so it needs B's wider seat and **A2 comes after B**. A2 and B
-  each add rows to `olive_yak_thought_sheet.gd`, so A2 merges `main` and keeps both sets of rows.
+- Waits for: nothing. Its slim arrow stands sideways beside the tree, 18 px wide, and 48 px (28 + 2 + 18) on 44 px of
+  paper, which the cloud's seat holds, as wide as the sign laid in it and never under 14.
 - Measured by: its suite; the sheet; the probe's thoughts equal to main's on day 2 and, on day 1, equal but
   for the arrow.
-
-**B. "I'll cross the street" shows which way across.** Row 1.
-
-- Owns: `far_sidewalk.gd`, `seen_things.gd`, `seen_thing_watcher.gd`, `thought_bubble.gd` (the seat),
-  `hint_signs.gd` (its words); `docs/EVENTS.md` ("What each thought teaches", the thought bubble's cell),
-  `docs/GRAPHICS.md` (the bubble's row), `.claude/skills/cues/SKILL.md`; the suites and probes of 6.3; its
-  evidence folder.
-- **A skill changes**: **cues** then says sound lines stand beside a thing to keep away from or not on her
-  way, that a thing to cross for carries the slim arrow toward the far sidewalk, or the U-turn arrow where
-  that lies behind her walk (inbox #2393 in jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in jolly-llama), and that her heading
-  picks that drawing and never the direction. The report to the player names it.
-- Waits for: A. Measured by: 6.3; shown: 6.5's stills.
 
 **C. He stands and looks, and his dog barks.** Sections 5.3 to 5.5, at the place he stands today.
 
@@ -514,7 +478,7 @@ the screen is the standing picture.
 - Who: the fifteen drawings are **svg-art** work, come first in the branch and go to the player as a sheet
   before the code (the back views first); one builder if it draws, or a drawing agent and then a coder on
   one branch.
-- Waits for: whoever holds `assets/atlases/membership.json` at the time, and for nothing else (not for B).
+- Waits for: whoever holds `assets/atlases/membership.json` at the time, and for nothing else.
   Measured by: 6.4; the entry's
   gates equal to main's to the walk; shown: the sheets.
 
@@ -527,14 +491,14 @@ the screen is the standing picture.
   `test_route_spec.gd`, `tests/dog_walker_tracks.gd` (a replay from each way); the by-seed probe (the
   mark of the way he comes, and the rows of 5.2's table, so `probes/stand_whole.py` is not needed
   again); `docs/EVENTS.md` ("The lessons on the tutorial route").
-- Waits for: B merged (the shared probe) and C merged, so that the man who stands whole on the screen is the
+- Waits for: C merged, so that the man who stands whole on the screen is the
   standing picture and not a walking figure held still, which the entry rules out.
 - Measured by: 6.1 on 450 seeds, bare and with touch; the game's run of seed 6 (6.2); shown: 6.5's
   bursts and clip.
 - Its numbers are of today's streets: eight tiles is the stall street's whole length. The queue entry
   sandy-penguin (the city at people's scale) re-measures his send when the scale changes.
 
-**What the crosswalk's answer adds, only if the player asks, a small step after A**: the crosswalk's thought
+**What the crosswalk's answer adds, only if the player asks, a small step of its own**: the crosswalk's thought
 points along her street to the stripes (`use_zebra_watcher.gd`, `nearest_crossing.gd`, section 8).
 
 ## 8. What the player decided, and one question
@@ -572,7 +536,7 @@ with nothing to know it by (inbox #2152 in speckled-pelican), and the arrow is w
   - **Why it is open:** "use the crosswalk" names a thing to use. Whether that is a thought about going a way is a reading, and it is the plan's either way.
   - **Measured:** on every road tile of twelve cities (47,332 tiles; `probes/crosswalk-in-view.txt`) stripes lie within ten tiles, on her own street; the nearest are 82 px away on average and 322 px at most, and they are on the screen from 99.4% of the tiles (off it only on streets that run up the screen, where her view reaches 180 px). So the crosswalk the cloud means is nearly always one she can see.
   - **It also follows the new arrow:** "I'll cross the street" now points across from where she stands, and on about one such thought in five on later days that is bare road. A player who steps there gets this thought next.
-  - **With the arrow:** the slim blue arrow beside the picture, pointing along her street toward the nearest stripes. Costs: the true move is two (off the road, then along the sidewalk to the stripes), and the one arrow can only show the second from where she stands, along the road her words say she should not walk in; the game must learn where the nearest crosswalk is, where today it only asks whether one is near (`use_zebra_watcher.gd`, `nearest_crossing.gd`, one small step after A).
+  - **With the arrow:** the slim blue arrow beside the picture, pointing along her street toward the nearest stripes. Costs: the true move is two (off the road, then along the sidewalk to the stripes), and the one arrow can only show the second from where she stands, along the road her words say she should not walk in; the game must learn where the nearest crosswalk is, where today it only asks whether one is near (`use_zebra_watcher.gd`, `nearest_crossing.gd`, one small step of its own).
   - **Without, as today:** the cloud says what to use and not where; the stripes are in sight.
   - **My pick:** no arrow. The thought names a thing to use that she can nearly always see, and the way to it is not one step. This is the narrower reading of your "whenever", which is why it is put to you and not only decided; the arrow can be added later without touching the rest.
 

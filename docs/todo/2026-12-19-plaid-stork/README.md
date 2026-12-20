@@ -14,6 +14,6 @@ after: 2026-12-19-sandy-lynx
 **Items.**
 1. [the-mail-truck-stands-in-the-game-parked-and-driving.md](the-mail-truck-stands-in-the-game-parked-and-driving.md).
 
-**The band `next`** is the filer's proposal; the player named none.
+**The band `next`** is the filer's proposal; the player named none. The item waits, besides the entries above, for step 11 of the plan of the entry spotted-moose, the first mailboxes in the game (its step 20 is this item).
 
 **Proposed, not asked for:** that the truck is one more look of the parked delivery van and a vehicle of its own in the traffic; the places and how often are the item's picks, each open to the player's overturn. The plainer alternative is a row of its own for both.
