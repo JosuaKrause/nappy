@@ -2701,7 +2701,7 @@ which must not say *"at a zebra"* on a street that has none.
 - **The wave runs one way, and it cannot run two.** A car going with it holds its phase at
   every junction; a car going against it advances two travel times per junction and meets a green
   at chance. Measured on the wave alone: **93% green with it, 51% against**. It is not fixable —
-  a two-way wave needs a 5.7s cycle and the side green plus its ambers is 9.0s — and the
+  a two-way wave needs a 5.7s cycle and the side green plus its two ambers of 2 s is 9.0s — and the
   asymmetric offset beats every symmetric one on average. `Tuning.SIGNAL_PROGRESSION_BLOCKS`
   carries the derivation; `tests/crowd_rig.gd` walks a car down the platoon rather than
   restating the arithmetic.
@@ -2709,7 +2709,10 @@ which must not say *"at a zebra"* on a street that has none.
   is red, which is while the side street is green, so that green has to be longer than the walk
   across the carriageway with the doubled hard-fail margin. `tests/test_tuning_fairness.gd`'s signals check.
 - **The amber is a clearance period, not a warning.** The crossing arm stays red through it, and a
-  car too close to stop is counted as already in the box.
+  car too close to stop is counted as already in the box. So it is worked out from the box
+  (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
+  stop in, the box along the main road and the front half of its own body, the half that kills. That
+  is 2 s on a box of 192px and 2.4 s on one of 240.
 - **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its

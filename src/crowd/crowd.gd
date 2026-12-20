@@ -129,16 +129,6 @@ const BUMP_DURATION := 1.2
 ## carelessness costs, and it costs less when it happens because it is not the whole game.
 const BUMP_INTENSITY := 18.0
 
-## How far out the crowd watches a car so it can sound this horn — separate from
-## `Tuning.CAR_ZEBRA_SIGHT`, which stays the strike's own reach and the give-way scan's. The horn's
-## warning has to reach as far as the car's own travel at `Tuning.CAR_HORN_TIME`, so this has to be at
-## least `Tuning.CAR_SPEED.y * Tuning.CAR_HORN_TIME` (296px) for the fastest car in the city — below that the
-## watch clips the warning short of `Tuning.CAR_HORN_TIME` rather than the car's speed doing it.
-## `tests/test_tuning_fairness.gd` checks it against the fastest
-## car at boot, and the crowd-traffic skill's "The traffic fairness contract" states the same
-## thing.
-const CAR_HORN_SIGHT := 296.0
-
 ## Seconds a car has to have been stopped, dead level with a closed checkpoint gate, before it
 ## opens for it. *(2026-09-02, the player: "cars need to slow down to a full stop before the gate
 ## opens and they can go ahead again.")* See `Crowd._stop_for_gates()`.
@@ -214,6 +204,11 @@ var _world: WorldContext
 ## huts the crowd holds walkers at. Null for none, a rig with no streets behind it.
 var _streets: DayStreets
 var _map: CityMap
+## How far out the crowd watches a car so it can sound its horn at her (`Tuning.car_horn_watch()`), for the
+## widest road of the map's streets: separate from `Tuning.CAR_ZEBRA_SIGHT`, which is the strike's own
+## reach and the give-way scan's. The crowd-traffic skill's "The traffic fairness contract" says why
+## there are two.
+var _horn_watch := 0.0
 ## How a walker pushed out of her way moves (`_bump()`): over `_map` through the city's navigator,
 ## so a contact never shoves anybody into a wall, a barrier or a body.
 var _navigator: Navigator
@@ -365,6 +360,7 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 	_boom = rows.by_id("checkpoint_gate")
 	_world = world
 	_map = map
+	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
 	_signals = signals
 	_streets = streets
@@ -1327,7 +1323,10 @@ func _meet_the_player() -> void:
 	if not _player:
 		return
 	var here := _player.global_position
-	var on_the_road := Tile.is_road(_map.tile_type_at_world(here))
+	var her_tile := _map.world_to_tile(here)
+	var on_the_road := Tile.is_road(_map.tile_at(her_tile))
+	# The horn's seconds are those of the road she stands on, so they are read once, from her own tile.
+	var horn_time := Tuning.car_horn_time(_map.road_px_at(her_tile)) if on_the_road else 0.0
 	var shove := Vector2.ZERO
 	var closing := false
 
@@ -1352,7 +1351,7 @@ func _meet_the_player() -> void:
 			continue
 		# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach and the give-way
 		# scan's (`pedestrian_ahead`) — both are about a car that has already noticed her, and
-		# neither changes here. The horn's watch is wider (`CAR_HORN_SIGHT`), because a fast
+		# neither changes here. The horn's watch is wider (`_horn_watch`), because a fast
 		# car's fairness contract needs more warning than 200px of travel gives it; see
 		# `tests/test_tuning_fairness.gd`'s traffic check and the crowd-traffic skill's "The traffic fairness
 		# contract" (`DECISIONS.md`, M191, the horn watches as far as the contract needs).
@@ -1365,8 +1364,8 @@ func _meet_the_player() -> void:
 			continue
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
 			return
-		if distance <= CAR_HORN_SIGHT:
-			closing = _horn(agent, here) or closing
+		if distance <= _horn_watch:
+			closing = _horn(agent, here, horn_time) or closing
 
 	if shove != Vector2.ZERO:
 		_player.shove(shove.normalized() * BUMP_SHOVE_SPEED)
@@ -1479,14 +1478,21 @@ func car_that_struck_her() -> CrowdAgent:
 
 ## The horn, sounded at somebody standing in the lane this car is about to occupy. Returns
 ## true while the car is closing, which is what puts the mark over the player's head. Only ever
-## called from within `CAR_HORN_SIGHT` of her (`_physics_process`), which is wider than
-## the strike's own `CAR_ZEBRA_SIGHT` so a fast car's own cap on this — `speed * CAR_HORN_TIME`
-## below — is never the watch clipping it short instead.
-func _horn(agent: CrowdAgent, here: Vector2) -> bool:
+## called from within `_horn_watch` of her (`_meet_the_player()`), which is wider than
+## the strike's own `CAR_ZEBRA_SIGHT` so a fast car's own cap on this — the `seconds` of its travel
+## below, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
+## short instead.
+##
+## **Timed from the nose**, which is what reaches her (`CarStrike`): timed from the car's middle, the
+## half of it in front would come out of her warning. **A car that stands sounds nothing**, however
+## close beside its nose she is.
+func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
+	if agent.speed() <= 0.0:
+		return false
 	var forward := agent.heading()
 	var offset := here - agent.global_position
 	var ahead := offset.dot(forward)
-	if ahead <= 0.0 or ahead > agent.speed() * Tuning.CAR_HORN_TIME:
+	if ahead <= 0.0 or ahead - Tuning.CAR_STRIKE_HALF_LENGTH > agent.speed() * seconds:
 		return false
 	if absf(offset.dot(Vector2(-forward.y, forward.x))) > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
 		return false

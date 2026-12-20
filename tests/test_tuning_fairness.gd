@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://tests/crowd_street_rig.gd"
 ## **The fairness contracts that are about shared numbers rather than about an event**, stated over
 ## `Tuning` and failing the suite, and so CI, when a number is unfair. A row of the catalogue validates
 ## itself when it is first asked for (`EventDef.validate()`, which also holds a pursuer to
@@ -7,13 +7,25 @@ extends RefCounted
 ##
 ## Each check states the contract in the terms it is felt in, with the numbers in the message, so a
 ## failure says which number to move and by how much.
+##
+## **The traffic's contract is about the warning she gets and not about a number**, so it is also asked of
+## cars driven at her: a real `Crowd` with one car (`crowd_street_rig.gd`) and a real event's car, each on a
+## map of nothing but streets (`tests/fixtures/street_map.gd`), on today's streets and on the player's. The
+## numbers, the crowd's watch, the road under her feet and the car's own nose each have a say in that
+## warning, which is why this suite combines them.
+
+const StreetMap := preload("res://tests/fixtures/street_map.gd")
+const BUS := preload("res://src/autoload/event_bus.gd")
 
 func run(t: TestRunner) -> void:
 	_test_the_horn_is_long_enough_to_cross_the_carriageway(t)
-	_test_the_crowd_watches_far_enough_to_sound_the_horn(t)
+	await _test_a_car_driven_at_her_warns_her_in_time(t)
+	await _test_a_car_driven_into_a_box_warns_for_the_wider_road(t)
+	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
 	_test_the_side_streets_green_clears_the_carriageway(t)
+	_test_the_amber_clears_the_lethal_half_of_a_committed_car(t)
 	_test_the_return_patrols_keep_their_shape(t)
 	_test_the_city_has_a_calm_area_for_every_day_of_an_act(t)
 
@@ -22,25 +34,157 @@ func run(t: TestRunner) -> void:
 ## A car is not an event, so `Tuning.validate_event()` never sees it: it has no telegraph, it is not in
 ## the catalogue, and it is lethal. What stands in for the telegraph is the road itself — the carriageway
 ## is painted, permanent and learnable, and stepping off the kerb is a choice the player makes. On top of
-## that, a car that is actually going to hit somebody sounds its horn `CAR_HORN_TIME` out, and that
-## warning must be long enough to walk the whole width of the carriageway with the doubled margin a hard
-## fail is owed. The dark junction of the last night's blackout is held to this check too: the spine's
+## that, a car that is actually going to hit somebody sounds its horn first, and that
+## warning must be long enough to walk the whole width of the road she stands on with the doubled margin a
+## hard fail is owed. The dark junction of the last night's blackout is held to this check too: the spine's
 ## traffic does not give way at its zebras lit or dark, so what is left between her and a hard fail
 ## is the painted carriageway and the horn, stated in seconds of the car's own travel.
+##
+## Here by formula, on every road of both lattices; below by the warning a car gives that is driven at her.
 func _test_the_horn_is_long_enough_to_cross_the_carriageway(t: TestRunner) -> void:
-	var required := Tuning.required_horn_time(Lattices.widest_road_px())
-	t.check(Tuning.CAR_HORN_TIME >= required,
-			"Unfair traffic: CAR_HORN_TIME %.2fs < required %.2fs (carriageway %.0fpx)"
-			% [Tuning.CAR_HORN_TIME, required, Lattices.widest_road_px()])
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		for street: StreetSection in [lattice.up(), lattice.across()]:
+			var road := street.road_px()
+			t.check(Tuning.car_horn_time(road) >= Tuning.required_horn_time(road),
+					"Unfair traffic: a horn of %.2fs < required %.2fs (carriageway %.0fpx)"
+					% [Tuning.car_horn_time(road), Tuning.required_horn_time(road), road])
+		# The horn above is only as long as the crowd watches far enough to let the fastest car sound it,
+		# measured to the car's middle where the horn is timed from its nose.
+		var widest := maxf(lattice.up().road_px(), lattice.across().road_px())
+		var needs := Tuning.CAR_SPEED.y * Tuning.car_horn_time(widest) + Tuning.CAR_STRIKE_HALF_LENGTH
+		t.check(Tuning.car_horn_watch(lattice.widest_road_px()) >= needs,
+				"Unfair traffic: the crowd watches %.0fpx out < %.0fpx the fastest car needs on a road of %.0fpx"
+				% [Tuning.car_horn_watch(lattice.widest_road_px()), needs, widest])
 
-## The duration above is only true if the crowd watches far enough to let a car sound it — see
-## `CAR_HORN_SIGHT`. Checked against the fastest car, since a slower one needs less reach.
-func _test_the_crowd_watches_far_enough_to_sound_the_horn(t: TestRunner) -> void:
-	var required := Tuning.required_horn_sight()
-	t.check(Crowd.CAR_HORN_SIGHT >= required,
-			("Unfair traffic: CAR_HORN_SIGHT %.0fpx < %.0fpx the fastest car needs "
-			+ "(%.0fpx/s x %.2fs CAR_HORN_TIME)")
-			% [Crowd.CAR_HORN_SIGHT, required, Tuning.CAR_SPEED.y, Tuning.CAR_HORN_TIME])
+## **The warning she gets from the crowd's own cars**: one driven at her where she stands in its lane, at the
+## slowest and the fastest a car goes, on both directions' roads, sounds its horn at least as long before its
+## nose reaches her as she needs to walk that road. The roads are today's and the two the player chose, in
+## tiles of 32 px (`Lattices.the_players_roads()`), which is the grid the crowd finds its lanes by.
+func _test_a_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_roads()]:
+		for vertical: bool in [true, false]:
+			for speed: float in [Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y]:
+				var street := lattice.streets(vertical)
+				# In the middle of the fourth block along the street, clear of both of its zebras.
+				var along := lattice.cross_streets(vertical).end_px(3) + lattice.block() * Tuning.TILE_SIZE * 0.5
+				var warning := await _the_warning_of_a_car(t, lattice, vertical, along, speed)
+				t.check(warning >= Tuning.required_horn_time(street.road_px()),
+						"a car at %.0fpx/s warns her %.2fs before it strikes, at least the %.2fs to walk %.0fpx of road"
+						% [speed, warning, Tuning.required_horn_time(street.road_px()), street.road_px()])
+
+## **In a junction box she has the wider road's warning**, whichever street the car is on: driven down the
+## narrower of the two at her in the middle of the box, where the way off it is the wider one's.
+func _test_a_car_driven_into_a_box_warns_for_the_wider_road(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_roads()
+	var warning := await _the_warning_of_a_car(t, lattice, false, lattice.up().middle_px(3), Tuning.CAR_SPEED.y)
+	var widest := lattice.up().road_px()
+	t.check(widest > lattice.across().road_px(), "the street the car is not on has the wider road")
+	t.check(warning >= Tuning.required_horn_time(widest),
+			"driven across a box at her, a car warns her %.2fs, at least the %.2fs to walk the wider road's %.0fpx"
+			% [warning, Tuning.required_horn_time(widest), widest])
+
+## Seconds from the horn to the strike of one car of the crowd that drives at `speed` at her, who stands
+## `along` its street in its lane: the fourth street of that direction on a map of nothing but `lattice`'s
+## streets, off the main road, so that no light holds it. It goes down the lane by the far curb, the lower or
+## the righthand one, whose line lies in its own tile on every one of these roads. -1 where it never sounded or
+## never struck.
+func _the_warning_of_a_car(t: TestRunner, lattice: StreetLattice, vertical: bool, along: float,
+		speed: float) -> float:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var crowd := a_crowd(t, map)
+	crowd.leave_out(true, false)
+	var street := lattice.streets(vertical)
+	var far_lane := street.road_lanes()[1]
+	var lane := CrowdLanes.lane_centre(street, 3, far_lane)
+	var her_place := Vector2(lane, along) if vertical else Vector2(along, lane)
+	var heading := (Vector2.DOWN if vertical else Vector2.RIGHT) * CrowdLanes.road_direction(street, far_lane)
+	# Further off than the longest horn reaches, so the first of it is heard.
+	var from := her_place - heading * (Tuning.car_horn_watch(lattice.widest_road_px()) + 60.0)
+	var placed := crowd.add_recipe_actor("car", CrowdAgent.Kind.CAR, from, heading, speed, 1)
+	t.check(placed["error"] == "", "the car is placed: %s" % placed["error"])
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	her.global_position = her_place
+	var bus: BUS = BUS.new()
+	crowd.use_bus(bus)
+	crowd.use_player(her)
+	crowd.use_focus(StrollerFocus.new(her))
+	# The tick of the first horn and of the strike, counted on the ticks the crowd itself runs on.
+	var at := {}
+	var now := [0]
+	bus.car_near_miss.connect(func(_where: Vector2) -> void:
+		if not at.has("horn"):
+			at["horn"] = now[0])
+	bus.hard_fail_triggered.connect(func(_why: String) -> void: at["strike"] = now[0])
+	var each := func(ticks: int) -> bool:
+		now[0] = ticks
+		return at.has("strike")
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(8.0), PhysicsTicks.FASTER, each)
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	crowd.use_bus(null)
+	her.free()
+	bus.free()
+	free_crowd(crowd)
+	if not at.has("horn") or not at.has("strike"):
+		return -1.0
+	var ticks: int = at["strike"] - at["horn"]
+	return float(ticks) / float(Engine.physics_ticks_per_second)
+
+## **The cars of the events keep the same contract**, the patrol car, the fire truck and the unmarked van
+## (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's
+## streets and of the player's, each warns her at least as long before its strike as she needs to walk the road.
+## The van is its row without the man it pulls up to let out and the notice it does so on, so that it drives on.
+func _test_an_events_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+		var van := Shipped.rows().by_id("abduction").redraft()
+		van.hunt(null)
+		van.hunting(null)
+		van.notice(null)
+		for row: EventDef in [Shipped.rows().by_id("police_patrol"), Shipped.rows().by_id("fire_truck"), van.build()]:
+			for vertical: bool in [true, false]:
+				var street := lattice.streets(vertical)
+				var along := lattice.cross_streets(vertical).end_px(3) + lattice.block() * Tuning.TILE_SIZE * 0.5
+				var warning := _the_warning_of_an_event(t, map, row, vertical, along)
+				t.check(warning >= Tuning.required_horn_time(street.road_px()),
+						"%s warns her %.2fs before it strikes, at least the %.2fs to walk %.0fpx of road"
+						% [row.id(), warning, Tuning.required_horn_time(street.road_px()), street.road_px()])
+
+## Seconds from the mark over her head to the strike of the car of `def`, driven down the fourth street of that
+## direction of `map` at her, who stands `along` it in its lane. -1 where it never warned or never struck.
+func _the_warning_of_an_event(t: TestRunner, map: CityMap, def: EventDef, vertical: bool, along: float) -> float:
+	var street := map.lattice().streets(vertical)
+	var lane := CrowdLanes.lane_centre(street, 3, CrowdLanes.road_lane(street, 1.0))
+	var her := Vector2(lane, along) if vertical else Vector2(along, lane)
+	var heading := Vector2.DOWN if vertical else Vector2.RIGHT
+	var warns := EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(map.lattice().widest_road_px())
+	var from := her - heading * (def.speed() * warns + 100.0)
+	var where := WhereSheIs.nowhere()
+	var car := EventInstance.new()
+	car.setup(def, from, PackedVector2Array([from, her + heading * 400.0]), heading,
+			EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where))
+	car.restore(EventSave.new(def.telegraphs_for(), 0.0))
+	t.add_child(car)
+	car.set_process(false)
+	where.tell(her, her + heading.orthogonal() * Tuning.PLAYER_BODY_RADIUS)
+	var warned_at := -1
+	var struck_at := -1
+	var step := 1.0 / 60.0
+	for frame in int(14.0 / step):
+		car.step(step)
+		if warned_at < 0 and car.closes_on(her):
+			warned_at = frame
+		if car.is_lethal_at(her):
+			struck_at = frame
+			break
+	car.free()
+	return float(struck_at - warned_at) * step if warned_at >= 0 and struck_at >= 0 else -1.0
 
 ## The three answers a walker may be given at a door are one draw of one number, so the two fractions have
 ## to leave something over — held is the remainder, and a remainder of nothing is a door nobody is ever
@@ -68,12 +212,30 @@ func _test_a_walker_can_get_round_a_body(t: TestRunner) -> void:
 ## gives way, and the only thing standing between her and a hard fail is the length of the light — so
 ## the side street's green has to be long enough to cross the carriageway with the same doubled margin
 ## every other lethal thing in the game owes. Stated over the crossing she is making rather than over
-## the light she is watching: it is the side street that is green while the main road is stopped.
+## the light she is watching: it is the side street that is green while the main road is stopped, and the
+## main road runs up the screen.
 func _test_the_side_streets_green_clears_the_carriageway(t: TestRunner) -> void:
-	var required := Tuning.required_horn_time(Lattices.widest_road_px())
-	t.check(Tuning.SIGNAL_SIDE_GREEN_SECONDS > required,
-			"Unfair signal: side green %.2fs < %.2fs needed to cross %.0fpx of carriageway"
-			% [Tuning.SIGNAL_SIDE_GREEN_SECONDS, required, Lattices.widest_road_px()])
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		var road := lattice.up().road_px()
+		t.check(Tuning.SIGNAL_SIDE_GREEN_SECONDS > Tuning.required_horn_time(road),
+				"Unfair signal: side green %.2fs < %.2fs needed to cross %.0fpx of carriageway"
+				% [Tuning.SIGNAL_SIDE_GREEN_SECONDS, Tuning.required_horn_time(road), road])
+
+## **She walks onto the main road as the side street's green begins, and no car of it can still strike her
+## there**: the slowest car, which commits as the amber begins with its nose just nearer the box than it can
+## stop in, has driven that distance, the box and its own lethal front half by the time the amber is over.
+## The box is as long along the main road as the streets that cross it are wide.
+func _test_the_amber_clears_the_lethal_half_of_a_committed_car(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		var slowest := Tuning.CAR_SPEED.x
+		var box := lattice.across().width_px()
+		var drives := CarStrategy.braking_distance(slowest) + box + Tuning.CAR_STRIKE_HALF_LENGTH
+		t.check(Tuning.signal_amber_seconds(box) * slowest > drives,
+				"Unfair signal: a car drives %.0fpx in an amber of %.2fs < the %.0fpx out of a box of %.0fpx"
+				% [Tuning.signal_amber_seconds(box) * slowest, Tuning.signal_amber_seconds(box), drives, box])
+		t.check(Tuning.signal_main_green_seconds(lattice.across().period_px(), box) > Tuning.SIGNAL_SIDE_GREEN_SECONDS,
+				"and the two ambers leave the main road the longer green (%.1fs)"
+				% Tuning.signal_main_green_seconds(lattice.across().period_px(), box))
 
 # -------------------------------------------------------------- return patrols ---
 
