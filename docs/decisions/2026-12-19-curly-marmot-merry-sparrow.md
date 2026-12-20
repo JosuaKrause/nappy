@@ -10,6 +10,7 @@ Step S of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`, section 5), pul
 - **The reversing truck** stays at its wall, and on a wider sidewalk stands out far enough to leave 27 px at its nose.
 - **A body put on the middle of a road's tile** stands on its traffic lane's line. One put off it stays where it was put: a door's boom stands on the middle of its road, and the first version moved it.
 - **A corner of a block stays open** by a formula. It refuses none of today's rows.
+- **The rule for the man who paces counts a parked van as she meets it**, with her 14 px beside it. `PacingOpeningRule` keeps her a way along a street he shouts on, and on a street running across it took a van for one lane, so a van could shut the last way past him; main did too. It asks the functions of `RouteSidewalkRule`. Over 240 days it refuses 14 placements more, and five delivery vans and one shouting man fewer stand, of 86,213 bodies.
 
 | Free px, up the screen or left / down or right | today, up | today, across | new streets, up | new streets, across |
 |---|---|---|---|---|
@@ -31,9 +32,10 @@ Beside main, over six cities and seven days: every row stands as often to within
 
 - The route rig's recorded walks of days 10 and 12 are new, since the vans stand elsewhere; day 12's is run seed 17, since seed 1 now reaches its goal inside the window. The scripted run's log has one delivery van more on day 1 and one repair van more on day 2.
 - The neighbor's walk with every crossing shut was held to the fewest road tiles and is held to the least cost, which is what `StationWay` promises; one city takes one road tile more.
+- The case of the man who paces drew his beat with no seed and asked about tiles the day never offers a van; it failed in 34 runs of 60 here. It is seeded, walks him both ways and asks the tiles the day offers.
 - No scene recipe's drafted field moved.
 
-**Left:** a parked vehicle's real size (golden-pelican's step I), with which the strip of sidewalk one sees below its tires on a street running across goes, the crowd beside a van (step C), the streets' widths (G). `RouteGroundRule` and the rows that pace read the tile a body was put on and not where it stands, off by up to half a tile, as before. Scaffolding, the moving van and the skip name no ground of their own, so the check on load knows them by `PARKED` alone.
+**Left:** a parked vehicle's real size (golden-pelican's step I), with which the strip of sidewalk one sees below its tires on a street running across goes, the crowd beside a van (step C), the streets' widths (G). `RouteGroundRule` reads the tile a body was put on and not where it stands, off by up to half a tile, as before. Scaffolding, the moving van and the skip name no ground of their own, so the check on load knows them by `PARKED` alone.
 
 ## Evidence
 
