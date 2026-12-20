@@ -9,7 +9,7 @@ extends Node2D
 ## rebuilds `_props`; nothing here rolls its own placement.
 
 var _placed: Array[Litter.Placed] = []
-var _street_tree_pits: Array[StreetTrees.Planted] = []
+var _street_tree_pits: Array[Fixture] = []
 var _map: CityMap = null
 var streamed := false
 var _resident: Dictionary = {}
@@ -54,9 +54,9 @@ func set_placed(placed: Array[Litter.Placed]) -> void:
 	queue_redraw()
 
 ## Street-tree beds are flat ground marks, so they belong to this layer rather than to the
-## y-sorted `Entities` layer that owns the standing tree. The planted positions remain fixed for
+## y-sorted `Entities` layer that owns the standing tree. Where the trees stand is fixed for
 ## the run; `CityMap` supplies which pits today's fallen-tree closures have emptied.
-func set_street_tree_pits(placed: Array[StreetTrees.Planted], city_map: CityMap) -> void:
+func set_street_tree_pits(placed: Array[Fixture], city_map: CityMap) -> void:
 	_street_tree_pits = placed
 	_map = city_map
 	_refresh_chunks()
@@ -76,7 +76,7 @@ func _refresh_chunks() -> void:
 			_litter_chunks[key] = []
 		(_litter_chunks[key] as Array).append(entry)
 	for entry in _street_tree_pits:
-		var key := SceneryGround.key_for(entry.tile)
+		var key := SceneryGround.key_for(entry.tile())
 		if not _pit_chunks.has(key):
 			_pit_chunks[key] = []
 		(_pit_chunks[key] as Array).append(entry)
@@ -110,10 +110,10 @@ func _prepare_chunk(key: Vector2i) -> void:
 	for entry: Litter.Placed in _litter_chunks.get(key, []):
 		var texture := _atlas.region(Litter.TEXTURES[entry.texture_index])
 		layer.append(texture, Rect2(entry.position - texture.get_size() * 0.5, texture.get_size()))
-	for entry: StreetTrees.Planted in _pit_chunks.get(key, []):
-		if not _map.is_tree_pit_emptied(entry.tile):
+	for entry: Fixture in _pit_chunks.get(key, []):
+		if not _map.is_tree_pit_emptied(entry.tile()):
 			var texture := _atlas.region(TREE_PIT)
-			layer.append(texture, Rect2(entry.position - texture.get_size() * 0.5, texture.get_size()))
+			layer.append(texture, Rect2(entry.place() - texture.get_size() * 0.5, texture.get_size()))
 
 func _draw() -> void:
 	if streamed:
@@ -124,7 +124,7 @@ func _draw() -> void:
 				texture.get_size()), Rect2())
 	var pit := _atlas.region(TREE_PIT)
 	for entry in _street_tree_pits:
-		if _map and _map.is_tree_pit_emptied(entry.tile):
+		if _map and _map.is_tree_pit_emptied(entry.tile()):
 			continue
-		_drawer.draw(self, pit, Rect2(entry.position - pit.get_size() * 0.5, pit.get_size()),
+		_drawer.draw(self, pit, Rect2(entry.place() - pit.get_size() * 0.5, pit.get_size()),
 				Rect2())

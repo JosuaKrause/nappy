@@ -1310,8 +1310,8 @@ func _add_a_physical_body(bodies: Array, plan: EventPlan) -> void:
 ##
 ## **And the fifth refusal, a standing street tree's own ground** (`docs/CITY.md`, "Street trees"):
 ## every catalogue placement and every seal body on these same full days is asked whether it stands
-## on a tile `StreetTrees.footprint_tiles` covers. The seals are asked here rather than only in
-## `tests/test_seals.gd` because they are the half that does **not** go through
+## on a tile the map's fixtures refuse the day (`CityFixtures.refused_tiles()`). The seals are asked
+## here rather than only in `tests/test_seals.gd` because they are the half that does **not** go through
 ## `RowGround.tiles_for()` — `SealPlanner._seal_along_tile` is a second implementation of
 ## one rule, and a day's plan is where the two have to agree. `fallen_tree` is the single exception
 ## and is excluded by name: it is the body that stands in a pit and empties it.
@@ -1394,7 +1394,7 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 			# **A tree and an event never share ground** — `docs/CITY.md`, "Street trees". Checked
 			# over the same full days, against the tree footprints themselves rather than against
 			# the pit tiles, since the refusal is stated over the ground the shadow reaches.
-			var trees := StreetTrees.footprint_tiles(map)
+			var trees := map.fixtures().refused_tiles()
 			for seal in seals:
 				if seal.row_id() == "fallen_tree":
 					continue   # the one body that stands in a pit, and empties it; see below

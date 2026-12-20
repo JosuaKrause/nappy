@@ -1974,7 +1974,7 @@ bounded scene's or a stretch's walk keeps the answers the install asked.
 as a check on what a roll came back with:
 
 - a tile closed today (`CityMap.is_closed`);
-- **a tile a standing street tree occupies or reaches over** (`StreetTrees.footprint_tiles`, the
+- **a tile a standing street tree occupies or reaches over** (`CityFixtures.refused_tiles()`, the
   tree's own ground shape — the one the shadow is drawn from). *(2026-09-12, the player: "events
   can only be placed where no trees are (except for the fallen tree which must empty out one tree
   lot)".)* The trees are the city's and fixed for the run while the events are the day's, so the

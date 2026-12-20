@@ -118,6 +118,13 @@ src/
 	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
+	city_fixtures.gd      the city's fixtures, today the street trees: laid once from
+	                      the finished map, which holds it and hands it out; the drawing, the
+	                      closures, the seals and the ground a row is offered ask it (CityFixtures)
+	fixture.gd            one of those things: its kind, its place, its tile, its street and how far
+	                      round it the day is refused (Fixture)
+	street_trees.gd       where the street trees stand, from the city's seed: the placer the fixtures
+	                      ask once (StreetTrees)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -186,7 +193,7 @@ src/
 	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
 	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
-	                      props draw with it and the street trees' planner keeps it clear
+	                      props draw with it and the street trees' placer keeps it clear
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
 	traffic_light.gd      one signal head on a junction corner, facing the arm it controls
 	traffic_light_drawer.gd  what a signal head draws itself through; the city hands it in
@@ -1450,6 +1457,14 @@ the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()`
 `Tuning.TILE_SIZE` px on a map with no streets. A reader asks `world_to_tile()`, `tile_to_world()` or the grid, and none
 divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
 closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
+
+**The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
+(`src/city/fixture.gd`, data layer) for each, today the street trees alone (a precinct's posts are in the map's own record
+and the main road's traffic lights are the city's). The map lays it once when
+it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
+builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
+It asks each placer once (`StreetTrees.planted()`) and no reader asks a placer. Its lists and sets are read-only, so a
+reader that takes something out of one duplicates it, and a copy of a map shares it.
 
 ## WorldContext
 
