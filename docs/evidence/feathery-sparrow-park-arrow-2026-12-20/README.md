@@ -20,5 +20,5 @@ beside the park tree, pointing the route's next step; day 2's shows the tree alo
 the walk that leads to it. One seed, the tile the line enters on.
 
 **How.** `RESOLUTION=1280x720 tools/shot.sh day1-doorstep.png 12 --seed 6 --day 1 --no-save --no-telemetry --player-view`;
-`tools/test.sh probes/olive_yak_thought_sheet.gd`; `PARK_VIEW_DAY=1 PARK_VIEW_OUTPUT=<folder> <godot> --path . --resolution 1280x720 res://tests/probes/sparrow_park_arrow_view.tscn -- --no-save` (and day 2). Source revision 11bdfb87d33f6df8477abab378022096d0f5a8b2
+`tools/test.sh probes/olive_yak_thought_sheet.gd`; `PARK_VIEW_DAY=1 PARK_VIEW_OUTPUT=<folder> <godot> --path . --resolution 1280x720 res://tests/probes/sparrow_park_arrow_view.tscn -- --no-save` (and day 2). Source revision eb232db8f679021f4b7e81b446cd0dba910af07b
 (the pull request's head, `refs/pull/N/head`, carries it).
