@@ -73,6 +73,13 @@ class _Route extends TutorialRoute:
 	func way_on(tile: Vector2i) -> Vector2i:
 		return onward if runs_over(tile) else Vector2i.ZERO
 
+	## The park's way in from beside it (its last box and end cell): to the right.
+	##
+	## Overrides TutorialRoute.way_to_park.
+	func way_to_park(tile: Vector2i) -> Vector2i:
+		var step := way_on(tile)
+		return step if step != Vector2i.ZERO else (Vector2i.RIGHT if _beside.has_point(tile) else Vector2i.ZERO)
+
 	## Overrides TutorialRoute.has_in_its_park.
 	func has_in_its_park(tile: Vector2i) -> bool:
 		return _park.has_point(tile)
@@ -887,6 +894,11 @@ func _test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t: Te
 	view.show_rect(map.tile_rect_to_world(park))
 	t.check(sighted.asks(_frame_at(start)) and sighted.way().direction() == Vector2i.DOWN,
 			"the park coming into her view carries the arrow too")
+	var beside := _Route.new(-1, park, [Vector2i(1, 0)] as Array[Vector2i], park_block, Rect2i(10, 10, 3, 3))
+	var at_the_park := WayToParkWatcher.new(map, view)
+	at_the_park.begin_walk(beside)
+	t.check(at_the_park.asks(_frame_at(Vector2i(11, 11))) and at_the_park.way().direction() == Vector2i.RIGHT,
+			"the park coming into her view in the last box carries the step toward the park")
 	var day_two := _Route.new(0, park, [Vector2i(1, 0)] as Array[Vector2i], park_block, Rect2i(),
 			Lattices.game().block_rect(Vector2i(0, 0)))
 	var again := WayToParkWatcher.new(map, view)

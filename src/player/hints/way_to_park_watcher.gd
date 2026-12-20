@@ -11,7 +11,7 @@ extends HintWatcher
 ## day 1 leaves belongs to the new park when it comes into view.
 ##
 ## **On day 1 the thought carries the slim arrow beside the tree, pointing the route's next step**
-## (`TutorialRoute.way_on()` from the tile she stands on), at both moments, and **on day 2 the tree stands
+## (`TutorialRoute.way_to_park()` from the tile she stands on: the route's own way on, and in its last box and end cell the step toward the park), at both moments, and **on day 2 the tree stands
 ## alone**: the first day helps and the second no longer does, so the player is weaned gradually (inbox #2417 in
 ## golden-raven). **An arrow is true or it is not there** (inbox #1830 in jolly-llama): it is over the tick the
 ## route's next step from where she stands is another than the one the cloud went up with (the route turns at a
@@ -90,7 +90,7 @@ func asks(frame: HintFrame) -> bool:
 		return false
 	var tile := _map.world_to_tile(frame.position())
 	if not _route.is_walked_again():
-		_direction = _route.way_on(tile)
+		_direction = _route.way_to_park(tile)
 	if _route.has_in_its_park(tile):
 		_in_the_park = true
 		return false

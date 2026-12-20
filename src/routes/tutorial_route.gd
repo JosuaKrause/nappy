@@ -575,6 +575,42 @@ func way_on(tile: Vector2i) -> Vector2i:
 			return unit.step()
 	return Vector2i.ZERO
 
+## **The step toward the park from `tile`**, as a unit step on the screen: `way_on()` wherever it has one, and
+## where it has none, the last two stretches of the route as they are laid: from the last junction box the step
+## toward the end cell, and from the end cell the step into the park. **Each is a step only where the two rects
+## share an edge** (`_step_across()`), so the step is ground she can walk; where the park's way in lies across
+## the last street, or the cell is not beside the box, there is none and a sign that names a way names no way
+## (an arrow is true or it is not there). Zero off the route and in the park. A method beside `way_on()` and not
+## `way_on()` itself, since the route's line (`RouteLine`) reads `way_on()` and takes no corner in the last box.
+func way_to_park(tile: Vector2i) -> Vector2i:
+	var step := way_on(tile)
+	if step != Vector2i.ZERO or _junctions.is_empty():
+		return step
+	var end := _the_end_cell()
+	if not end.has_area():
+		return Vector2i.ZERO
+	if end.has_point(tile):
+		return _step_across(_park_rect, end)
+	var box := _box(_junctions[_junctions.size() - 1])
+	if box.has_point(tile):
+		return _step_across(end, box)
+	return Vector2i.ZERO
+
+## The screen step from `from` to the rect `to` when the two share an edge (they touch along it, and their
+## spans overlap on the other axis); zero otherwise.
+static func _step_across(to: Rect2i, from: Rect2i) -> Vector2i:
+	var along_x := to.position.x < from.end.x and from.position.x < to.end.x
+	var along_y := to.position.y < from.end.y and from.position.y < to.end.y
+	if along_x and to.position.y == from.end.y:
+		return Vector2i.DOWN
+	if along_x and to.end.y == from.position.y:
+		return Vector2i.UP
+	if along_y and to.position.x == from.end.x:
+		return Vector2i.RIGHT
+	if along_y and to.end.x == from.position.x:
+		return Vector2i.LEFT
+	return Vector2i.ZERO
+
 ## **Every tile the route runs over**, as a set of tiles: exactly the tiles `runs_over()` answers.
 func ground() -> Dictionary:
 	var found := {}

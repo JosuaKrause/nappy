@@ -496,6 +496,8 @@ class Walk:
 		var walks := TutorialWalks.on(city.map())
 		var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
 		var route := walks.route_for(DaySpec.TutorialWalk.FIRST if _day == 1 else DaySpec.TutorialWalk.SECOND)
+		if route != null:
+			_note_the_park_way(route)
 		if first == null or route == null:
 			print("BUBBLES %s: no route" % _tag())
 			city.free()
@@ -1091,6 +1093,33 @@ class Walk:
 			_park_arrow_from = _clock
 			_park_arrow_at = _player.global_position
 			_park_arrow_judged = false
+
+	## **The step toward the park on the route's last two stretches, held against the map** (`PARKWAY`): for every route tile
+	## where `way_on()` has none and `TutorialRoute.way_to_park()` has one, whether the tile one step on is walkable ground and
+	## whether it is no further from the park's own ground (`PARKWAYBAD` names each that is not walkable, or leads away from it).
+	## `PARKWAY` counts the tiles with a step and those without one in the last box and the end cell.
+	func _note_the_park_way(route: TutorialRoute) -> void:
+		var with_step := 0
+		var without := 0
+		var bad := 0
+		var park := _map.lattice().block_rect(route.park_block())
+		var centre := Vector2(park.get_center())
+		for key: Variant in route.ground().keys():
+			var tile: Vector2i = key
+			if route.way_on(tile) != Vector2i.ZERO:
+				continue
+			var step := route.way_to_park(tile)
+			if step == Vector2i.ZERO:
+				without += 1
+				continue
+			with_step += 1
+			var onto := tile + step
+			var walkable := Tile.is_walkable(_map.tile_at(onto))
+			var nearer := Vector2(onto).distance_to(centre) <= Vector2(tile).distance_to(centre)
+			if not walkable or not nearer:
+				bad += 1
+				print("PARKWAYBAD %s: tile %s step %s walkable %s nearer %s" % [_tag(), tile, step, walkable, nearer])
+		print("PARKWAY %s: %d route tiles with a step toward the park at the end, %d without, %d bad" % [_tag(), with_step, without, bad])
 
 	## Judges, two seconds after an arrow of the way to the park went up, whether she has walked it backwards.
 	func _judge_the_park_arrow() -> void:
