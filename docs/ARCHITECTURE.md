@@ -150,7 +150,7 @@ src/
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
-	scenery_drawer.gd     what a scenery layer and the decals lay their pictures through; the city
+	scenery_drawer.gd     what a scenery layer, the decals and a park's people lay their pictures through; the city
 	                      hands it in, and an event's drawer its own to the event's scenery
 	shadow_drawer.gd      what the buildings' shadows and the shade on each roof are filled through; the
 	                      city hands it in
@@ -175,10 +175,16 @@ src/
 	city_exit.gd          the two ways out of the city, the tunnel or the bridge, as a value (data:
 	                      the texts, the day's spec and the finale key on it)
 	prop.gd               small scenery, feet-anchored so it y-sorts against the player
-	park_people.gd        where a park's people stand, from the city seed, clear of what the park
-	                      stands; a pure placement a suite asks of a map
-	park_figure.gd        one of a park's people: a still, silent figure registered with the
-	                      scenery residency; it steps away only when a cordon walks it out
+	park_people.gd        where a park's people are, who they are and the way they face, from the
+	                      city seed, clear of what the park stands; a pure placement a suite
+	                      asks of a map
+	park_figure.gd        one of a park's people: a silent figure registered with the scenery
+	                      residency, drawn anew when its clock says so and the drawn view shows
+	                      it; it steps away only when a cordon walks it out
+	park_person_look.gd   how one of them is drawn: the pictures of who they are and where each
+	                      lies, at rest, at play and, a child, on foot
+	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
+	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
 	                      props draw with it and the street trees' planner keeps it clear
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
@@ -656,7 +662,8 @@ src/
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,
-	                         drawn as the crowd's walker in their coat, moved by the cordon
+	                         a grown-up drawn as the crowd's walker in their coat, a child as
+	                         the child who played there, moved by the cordon
 	contact_point.gd        touch to complete — a chalk mark, a task's own event instance, or a
 	                         bare point a task computes for itself (a region door, a park's swing)
   telemetry/
@@ -900,17 +907,18 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
-  crowd/                  cars and the park's people, body plus colour trim
+  crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
+  illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
-  illustrated/long-shadows/  the shadows the crowd's people and cars, the policeman, the robber, the guard and the police car cast, rendered from the same models
+  illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
   illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
@@ -1611,7 +1619,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, the grown-ups leaving a park, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the other events) or the polygon
+  rendered from a model (the crowd, a park's people, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the signal heads, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small

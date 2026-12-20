@@ -2541,12 +2541,15 @@ is loud, and the reason a park is quiet.
   structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
-  Every park the day leaves open holds a handful of still figures, seated on benches, standing on
+  Every park the day leaves open holds a handful of figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (64 tiles) of its open ground, 3 in a one-block park and 23 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
-  people every morning and on a retry. They have no body, no field and no noise, and none is a
+  people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
+  stands elsewhere then, most of the other grown-ups keep their places and coats but may have another head, and
+  the children may be placed anew. Each has a small motion by a clock of their own, a blink or a breath
+  (`ParkPersonClock`), that nothing in play sets off. They have no body, no field and no noise, and none is a
   crowd agent, so the park keeps its quiet: the noise floor is the crowd's sum and they are not in
   it. They stand once the day's plan is made and before her first frame
   (`City.people_the_parks()`, which `DayDirector` asks): none in a park the dawn spoils, whose

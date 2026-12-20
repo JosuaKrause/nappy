@@ -917,7 +917,7 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 			"and the officer is gone where she cannot see him (%.1fs)" % waited)
 	_end(fixture)
 
-## **The park's own people get up and walk out ahead of the tape** (the still figures every park
+## **The park's own people get up and walk out ahead of the tape** (the figures every park
 ## has, `ParkFigure`, stood on the city's parks before the touch): nobody vanishes in her view, since
 ## whoever she can see is replaced in the same tick by a walker standing where they stood, and a
 ## walker is gone only where she cannot see it; whoever she cannot see is gone at once. Nobody walks
