@@ -4,14 +4,16 @@
 
 **She sees:** nothing. The streets change at the flip G, and what the player gets from this step is that they change without a thing standing in a wall or on a road.
 
-**What is run.** Dawns planned and days walked on the tests' uneven lattice, the one `Lattices.the_players_streets()` (step W3) makes, whose tiles have the sides of the plan's sizes (36, 40, 44 and 48 px across a street's width, 32 px along it), over several seeds and several days of each act; the walk is the one `tests/probes/tile_grid_dawns.gd` makes, and a run that ends in a failed check names its seed and day.
+**What is run.** Dawns planned and days walked on the tests' uneven lattice, the one `Lattices.the_players_streets()` (step W3) makes, whose tiles have the sides of the plan's sizes (36, 40, 44 and 48 px across a street's width, 32 px along it), over several seeds and several days of each act; the dawns are planned and the crowd is stepped as `tests/probes/tile_grid_dawns.gd` does, and she is walked by a probe of this step's own along each day's planned route, from the home to the calm place and back, since that probe walks nobody. A place that fails names its seed, its day and the tile.
 
-**What is asked of the running game**, each as a count of the places that fail, which is zero:
-- Everything that stands stands on its own kind of tile: a body of the day, a mast and a tree stand on a tile of the kind their row asks for, and none on a building or outside the map.
-- Nothing overlaps a wall: no body's footprint crosses a building or a region wall.
-- Every route end is reached: each day's routes reach every end they were planned to, on a way she can walk.
+**What is asked of the running game.** Each question is asked twice, of the same seeds and days: on today's lattice of 32 px tiles and on the uneven one. What today's city does by design is in the first answer (walkers cross the road at the crosswalks; the truck that backs into a building stands 8 px inside its wall, and the plan's section 5 keeps its back in the wall; a protest's circle reaches into a building on some days), so **what has to be zero is a kind of failure, or a depth of one, that today's city does not have**:
+- Everything that stands stands on its own kind of tile: a body of the day, a mast and a tree on a tile of the kind their row asks for, none outside the map.
+- What reaches into a building or a region wall: which rows do, and how many px deep. On the uneven lattice no other row does, and none deeper than the plan's section 5 says for it or, where the plan says nothing, than on today's.
+- Every route end is reached: each day's routes reach every end they were planned to, and she walks one whole without a wall stopping her.
 - Every seal closes what it closes: a hard seal leaves no gap of 28 px or more across its street, and a soft seal takes the sidewalks and leaves the roadway.
-- Nobody in the crowd walks in a wall or on the roadway: over a run of the crowd on the street, no walker's feet are on a building or in a lane of cars, and no car's footprint is in a wall.
+- Nobody in the crowd stands in a wall, no walker is on a roadway outside a crosswalk more often than on today's lattice, and no car's footprint is in a wall.
+
+The two lattices do not plan the same city, so the counts are compared by kind and by rate, never place by place.
 
 **Waits for:** W2, W3, W4, E2, S and C, every step that changes what a street is asked, so that it is the last before G and asks the game G will change. G waits for it. **Files:** a probe or a suite beside `tests/probes/tile_grid_dawns.gd` and the suites of the generator, in the way **writing-tests** says (a sweep that asserts an exact guarantee of every generated city is a test of the generator, a measurement across cities is a probe); a fix a failure asks for goes in the file that is wrong, in the pull request of this step. **city**, **events**, **crowd-traffic** and **writing-tests** govern the files.
 

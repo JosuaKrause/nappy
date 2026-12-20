@@ -229,7 +229,7 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 | W2 | the dawns of several cities equal main's body by body (the Opus probe's hash, `opus/o2_dawns.gd`); the lint check; the suites touched |
 | W3 | on the game's lattice every answer in px equals today's; on the fixture of the player's widths the suites of the lattice, the route cells, the route tree, the lanes, the turns and what spans a street pass. The 84 failing checks of `test_turns` and `test_crowd_bodies` (Opus probe) are traced here |
 | W4 | stills before and after are the same pixel for pixel; the time to prepare a region and the frame's time beside main's |
-| U | on the uneven lattice, over several seeds and days: everything that stands stands on its own kind of tile, nothing overlaps a wall, every route end is reached, every seal closes what it closes, nobody in the crowd walks in a wall or on the roadway |
+| U | the same seeds and days on today's lattice and on the uneven one, compared by kind: nothing stands on a kind of tile, reaches into a wall or walks on a roadway outside a crosswalk that does not today, every route end is reached and walked to, every seal closes what it closes |
 | E2 | on the fixture no strip of 28 px lies across a walled or sealed street; on the game's lattice every wall stands as today |
 | C | on both fixtures no walker stands in a strip under 28 px beside a body; the crowd's floor and contacts (`tests/crowd_rig.gd`) beside main's |
 | S | `tests/test_sidewalk_is_shut.gd` on today's lattice and on the fixture; stills of a van on each kind of street; what a day places beside main's (`tests/probes/placement_rows.gd`) |
