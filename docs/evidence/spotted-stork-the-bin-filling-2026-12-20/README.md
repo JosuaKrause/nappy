@@ -55,7 +55,7 @@ where things stand in them is picked by hand. That the states are told apart is 
 - A bin whose foot is less than 14 pixels from the edge of the road has trash reaching over that edge, behind the bin; at 14, as here,
   all of it lies on the sidewalk.
 - Nothing in it is higher than a cup on its side, 3 pixels on the picture. The ground shows between the
-  things, but for the ball of paper, which touches the green cup in A and the brown bag in C.
+  things, but for the ball of paper and the green cup in A, and a corner of the newspaper and the red cup in C.
 - **What is tipped over points more to the west or the east than up or down the picture**, where a bottle would look as if it stood.
 
 ## Lay-outs
