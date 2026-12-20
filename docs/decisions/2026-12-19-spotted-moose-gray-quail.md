@@ -14,6 +14,8 @@ The plan let the lamps go first while nothing the day stands touches a lamp's fo
 
 Planned on cities 1 to 64 on every day and in the escape, and on 1 to 300 on day 10, beside the same cities without lamps: of what the dawn places nothing but those two touches a foot (the protest 195, 204 and 226 times on days 12, 13 and 14, three of four by 2 px or less and at most 22; the firefight 7 times, at most 8). All 300 cities keep their riot van, 256 at another place. Each day places as many as before to within 4 in 64 cities, and 21 of 34,743 fewer on day 10.
 
+**Day 7's task van** is stood by the resistance's director, which the dawn's rule never judges. It now asks the same question before it stands the van (`FixtureGroundRule.stands_over_a_foot()`): of 120 cities 3 had the van over a foot, the worst seen in the game by 20 px, and none has now; no task is lost, and only those 3 vans stand elsewhere, since the draw is the same and only a refused tile is drawn again. What else a director stands by itself has no body to be drawn through (day 6's man shouting, the burnt shell, the robber) or was measured and reaches no foot: the raid's two vans beside her door (0 of 240 places), the roadblock put across a section on day 13 (0 of 40) and the masts. The raid's vans and that roadblock are measured and not guaranteed; step 7c has the directors ask.
+
 ## Chosen where the plan is silent, open to overturn
 
 - The same roll picks which of the corner's two roads the arm reaches over, so never a wall; all four pictures are used.
