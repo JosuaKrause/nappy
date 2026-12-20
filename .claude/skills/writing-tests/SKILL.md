@@ -189,8 +189,8 @@ the real build nor the step that read it off survives into the pull request.
   flash curve's shape `FINALE_DISTANT_FLASH_SHAPE_B` is solved from the mean wait
   `FINALE_DISTANT_FLASH_MEAN_SECONDS` between the building's distant window flashes, and the test
   catches the two going out of step) all stay; a test that only restates one setting's
-  value goes. `CAR_HORN_TIME >= required_horn_time()` fails when somebody lowers the horn time
-  below what is fair, because it encodes *why* the number has a floor rather than what the number
+  value goes. `car_horn_time(road) >= required_horn_time(road)` fails when somebody shortens the
+  horn below what is fair, because it encodes *why* the number has a floor rather than what the number
   is: it says **"you broke the thing the number was for"**, never **"you changed a number"**.
 
   Three that look prunable and are not: a **guard that a sweep was not vacuous** (`"there were cells
@@ -213,7 +213,7 @@ the real build nor the step that read it off survives into the pull request.
   game shows** (inbox #1095 in curly-rabbit). It stays only when both hold: the information cannot
   be had another way, and the test needs it to confirm the behavior; such a case may hint that its
   module's design is suboptimal. Its line goes in a kept group of `tools/test_only_members.txt` with
-  the reason (the fairness helpers `Tuning.required_horn_time`, `required_horn_sight` and
+  the reason (the fairness helpers `Tuning.required_horn_time` and
   `sleepiness_gain_calm` are there, since the relationship tests above rest on them). The rule also
   reaches a var, a signal or a constant with no use anywhere under `src/`,
   a constant nothing reads being the same dead weight.

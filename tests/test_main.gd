@@ -1983,7 +1983,7 @@ func _ground_of(city: City) -> SceneryGround:
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
-## steps. The check reads the actual static `TileMapLayer` cells plus the independently drawn
+## steps. The check reads the actual static ground cells plus the independently drawn
 ## south-water cells rather than re-deriving what should be there.
 func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var run := RunCity.started_run(SEED)

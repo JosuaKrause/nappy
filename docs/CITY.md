@@ -1147,7 +1147,11 @@ usually stands on one industrial block or beside the district.
 `Tuning.POWER_STATION_DAY` — the last day — `RouteTree.for_day` joins the door's pavement to the
 day's tree with a spur: the shortest way from the door to the nearest cell already on the tree,
 grown after the branches and the trunk and rolling nothing, so the rest of the day's corridor is
-exactly what it would have been without the station. That one addition is what keeps the door
+exactly what it would have been without the station. The spur keeps off the main road and off every open park's ground
+and streets like any other route, bar the street the door stands on, which may be a park's (the door
+is on the station's south side, so it is where the park lies south of it). Where that leaves it no way, it falls back on
+the streets beside parks, and only then on the main road ("How the corridor is built").
+That one addition is what keeps the door
 reachable, through rules the day already follows for the rest of the tree: a boundary crossing
 the spur takes is a door rather than wall, no seal stands on it, and no closure lands on it. And
 `ClosurePlanner` asks for the door beside the calm before accepting each closure that day, so a
@@ -1298,11 +1302,31 @@ to a courtyard ends on the first cell of one of its archways, which touches the 
 the ground of every open park and both sidewalks of every one of its streets are out of every probe's
 graph (`RouteTree._is_another_areas()`), so no street beside a park is on a route that is not on its
 way to that park; a route still crosses a junction at a park's corner, since a box touches the park
-only diagonally. A park she has used this act is not open here: its ground is out of the graph as before and its streets are
-ordinary. A probe that finds no way without those cells (the doorstep's way out is walled by parks'
-streets, or a park's every start cell leads only through another's) is grown again with them in,
-and so are the trunk and the spur, so R2 takes no area off the tree; the tutorial route's own search
-runs without it, since its ground is laid.
+only diagonally. A park she has used this act and that the day's routes are taken off (`ClosurePlanner.calm_to_shut()`) is not open here: its
+ground is out of the graph as before and its streets are ordinary. **No route the game plans goes
+through a park** *(inbox #2390 in jolly-otter, the player: parks are not meant as cut through, a route
+shouldn't go through one in the first place)*, one she has used included: a used park that
+`calm_to_shut()` could not take off the routes (it would have left fewer than two calm areas, or cut
+ground off from her) is an open park for the day and is kept off every route like any other. **A park's
+ground is in no search at all**, and a branch has no search that lets a park's street in either: an
+area with no way home that keeps off every other park is off the day's tree, as an area no street
+reaches is. What leaves every park a way round the others is where the generator puts them: no two calm areas stand anywhere in each other's
+eight-block ring, corners included (the table of calm ground above), so no street that leaves a park's corner runs beside
+another park.
+
+**Two ways may walk a street beside a park they are not going to: the trunk, which joins the doorstep to the
+tree, and the last night's way to the power station's door (the spur).** The door's own street is in every search for that
+way, since a door on a park's street has no way that does not start along it (`RouteTree._grow_a_spur_to()`).
+Beyond that each looks in one order (`RouteTree._path_by_the_rules()`): keeping off the main road and
+every park's streets; where that finds nothing, with the parks' streets let in; and only where that finds
+nothing either, with the main road let in as well. *(PLAYTEST-22, the player: a path should never go alongside the
+main road, paths can only cross it.)* That the parks' streets come before the main road is a pick between two of
+the player's words, open to their overturn. The other, "a street adjacent to a park is not on a route" (inbox #1950 in lilac-koala), is said
+of every route, with the first day's walk as its example; the orchestrating session's reading is that the main road
+weighs more, since a street beside a park costs her nothing on the last night. The
+tutorial route's own search has the parks' streets let in, since its ground is laid and runs along no other
+park; the escape's two chains (`FinalePlanner`) are grown under the same rule, a leg between two
+stops walking the ground of no calm area but the one it leaves and the one it goes to.
 A cell a probe cannot get home from without breaking this (a dead-end street off a box it cannot
 enter again) is neither a start nor a step. The lattice count (`StreetNetwork.route_count()`) ends a
 route at either junction of a street the area opens onto already, which is the same sentence at the
@@ -1336,16 +1360,17 @@ algorithm."*
 
 So the growth walks a **smaller graph**, and the player named the shape of the fix: *"why not just
 remove the street tiles and main street blocks from the graph entirely?"* Three kinds of cell are
-out of it. The first is out for every probe; the other two are out for every probe that has a way
-without them, and put back only for one that has none:
+out of it. All three are out for every branch; the trunk and the spur take the parks' streets and then the main
+road back, only where they have no way without them:
 
 - **a carriageway between two junctions**, so a route crosses a street only where crossing is legal;
 - **the main road anywhere but at a junction** — its pavements as much as its carriageway, since the
   rule about the spine is that a route never goes *alongside* it. Crossing it at a junction is
-  untouched. The trunk and the spur take it back as their last try (below);
+  untouched. The trunk and the spur take it back as their last try;
 - **the ground of every open park and the cells of its streets** (R2), the doorstep's own street
   excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
-  else. A branch, the trunk or the spur with no way without them is grown again with them in (below).
+  else, the street a destination's door stands on excepted. The trunk and the spur take the streets back, never
+  the ground, before they take the main road.
 
 **A junction box is kept whole**, all nine cells of it, and is out of none of the three. No cell is
 half in it, a box being three by three cells; keeping only the crosswalk cells would refuse the corner cells a
@@ -1363,12 +1388,9 @@ pavement if she wants to.
 
 **Nothing can be cut off by it.** A street's two pavements are joined through the junction boxes
 at both ends of it, so refusing the carriageway takes no ground out of reach, by the lattice rather
-than by a repair. The other two kinds can cut ground off, and each has a fallback of its own. The
-spine: `RouteTree`'s trunk and spur searches put the main road back when the doorstep has no other
-way out at all, because a tree that is not joined to the home is worse than a trunk on a bad street.
-The open parks (R2): their streets can wall in a doorstep, or leave every start of a park's probe
-leading only through another park's street, so a branch, the trunk or the spur with no way without
-them is grown again with them in, and each such fallback is counted (`RouteTree._r2_fallbacks`).
+than by a repair. The other two kinds can cut ground off, so the trunk and the spur have a fallback on each, the
+parks' streets and then the main road, because a doorstep or a power station's door that is not joined to the tree is
+worse than a way along a bad street. A park's ground has none: no route is let through a park to keep another on the tree.
 
 ### What a row denies is what it charges for
 
@@ -2048,7 +2070,7 @@ and on a bad roll every street the home led to could be off-tree and sealed at o
 **The main road is exempt too, and a route never runs along it in the first place.** The spine's own
 cells are out of the graph `RouteTree` grows on everywhere but at a junction — she may still cross
 it wherever she likes, which is unchanged and unrestricted — so the main road is off every day's
-tree by construction.
+tree by construction, but for the last try of the trunk and of the way to the power station's door.
 Sealing it as well would wall the one street the design deliberately leaves open, so `SealPlanner`
 refuses it outright rather than treating "off the tree" as reason enough. It is already the worst
 ground in the game to stand on (0.35× decay against an ordinary street's 1.0), which is why making
@@ -2110,8 +2132,8 @@ street on the walk, so the seal pass would seal it like any street off the tree:
 far junctions keep their mouth seals.
 
 **On a day that walks no tutorial route the streets of a park are sealed like any street off the tree**, the one a
-route ends beside included, and with R2 every street of every open park (bar one a fallback probe
-walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
+route ends beside included, and with R2 every street of every open park (bar those the trunk or the way to the power
+station's door walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
@@ -2706,7 +2728,7 @@ which must not say *"at a zebra"* on a street that has none.
 - **The wave runs one way, and it cannot run two.** A car going with it holds its phase at
   every junction; a car going against it advances two travel times per junction and meets a green
   at chance. Measured on the wave alone: **93% green with it, 51% against**. It is not fixable —
-  a two-way wave needs a 5.7s cycle and the side green plus its ambers is 9.0s — and the
+  a two-way wave needs a 5.7s cycle and the side green plus its two ambers of 2 s is 9.0s — and the
   asymmetric offset beats every symmetric one on average. `Tuning.SIGNAL_PROGRESSION_BLOCKS`
   carries the derivation; `tests/crowd_rig.gd` walks a car down the platoon rather than
   restating the arithmetic.
@@ -2714,7 +2736,10 @@ which must not say *"at a zebra"* on a street that has none.
   is red, which is while the side street is green, so that green has to be longer than the walk
   across the carriageway with the doubled hard-fail margin. `tests/test_tuning_fairness.gd`'s signals check.
 - **The amber is a clearance period, not a warning.** The crossing arm stays red through it, and a
-  car too close to stop is counted as already in the box.
+  car too close to stop is counted as already in the box. So it is worked out from the box
+  (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
+  stop in, the box along the main road and the front half of its own body, the half that kills. That
+  is 2 s on a box of 192px and 2.4 s on one of 240.
 - **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its
@@ -2811,7 +2836,7 @@ an invisible wall.
   each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
   where the bridge leaves; a lantern stands opposite the axis of every street and the middle of every
   block. Water has its own surfaces, drawn from one live tile of drifting
-  lines and absent from the static ground sheet and TileMap; the bulkhead and bridge remain in the
+  lines and absent from the static ground sheet and its regions; the bulkhead and bridge remain in the
   static ground, the bulkhead row being the opaque sea wall, and the water begins at its foot, on
   the row south of it, so it never meets the promenade.
 - **A band runs the full width of the map, and there is nothing at a corner.** North and south own
@@ -2843,7 +2868,7 @@ never count as a route to a calm area.
 
 Top-down camera with a fake vertical extrusion:
 
-- Ground is freeable nearby `TileMapLayer` chunks over `assets/ground_tileset.tres`. Kerbs, centre lines and
+- Ground is freeable nearby `SceneryRegion` chunks drawn from the sheet `assets/ground_tileset.tres` names. Kerbs, centre lines and
   zebra crossings are authored tiles chosen per cell by `GroundTiles`, not geometry
   recomputed on every redraw.
   `GroundLayers` builds their illustrated textures from shared bases and transparent details

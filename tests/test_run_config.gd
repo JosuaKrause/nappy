@@ -440,16 +440,16 @@ func _test_the_city_hands_each_value_to_its_part(t: TestRunner) -> void:
 	# region that enters the load view in that one call, where an unlocked residency queues it.
 	# The view stands in the map's far south-east, away from the doorstep, with the load view's east
 	# edge a few pixels short of a region's border, which the second update's step then crosses.
-	var chunk := SceneryGround.CHUNK_PX
-	var far := Vector2(city.map().size_in_tiles()) * Tuning.TILE_SIZE * 0.75
-	var border := floorf(far.x / chunk)
-	var first := Rect2(border * chunk - 8.0 - 640.0 - SceneryResidency.LOAD_MARGIN, far.y,
+	var far := city.map().world_size() * 0.75
+	var border := SceneryGround.key_for(city.map().world_to_tile(far)).x
+	var border_x := SceneryGround.bounds(Vector2i(border, 0), city.map().grid()).position.x
+	var first := Rect2(border_x - 8.0 - 640.0 - SceneryResidency.LOAD_MARGIN, far.y,
 			640.0, 480.0)
 	city.scenery.update(first)
 	city.scenery.update(Rect2(first.position + Vector2(64.0, 0.0), first.size))
 	var entered := false
 	for key: Vector2i in city.scenery_ground.chunks():
-		entered = entered or key.x == int(border)
+		entered = entered or key.x == border
 	t.check(entered and city.scenery_ground.pending().is_empty(),
 			"and the scenery, whose update prepares the whole load view in one frame")
 	t.check(not RunCity.events(city).world.surroundings().draws()

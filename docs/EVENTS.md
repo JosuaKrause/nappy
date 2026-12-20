@@ -1125,7 +1125,8 @@ but strikes, where a strike stated over the touch alone would be stopped short b
 switched-off kill the constraint below refuses for a standing thing. **Its contract is
 a crowd car's** ("The traffic fairness contract" in `docs/MECHANICS.md`): the painted carriageway
 she chooses to step onto — with her on the sidewalk and her pram poking over the kerb, the car
-stops for her — and a warning `Tuning.CAR_HORN_TIME` (1.6s) of its own travel before the strike,
+stops for her — and the warning of a horn before the strike, in seconds of its own travel and
+as long as the road she stands on asks for (`Tuning.car_horn_time()`; 1.6s on a road of 64px),
 the exclamation mark over her head (`EventCarDriving.closes_on()`), which is longer than walking off
 the carriageway with the doubled margin, which `tests/test_tuning_fairness.gd`'s traffic check holds — the
 warning is stated in seconds of the car's own travel, so no row's numbers can break it. The doubled red caret is over the car whenever staying put in its lane
@@ -1138,8 +1139,8 @@ collision at all -- I can walk through it without it being lethal"; asked what t
 do: "Lethal driving, solid parked")*. `fire_truck` carries `VehicleSpec` with a capsule 58px long
 (`fire_engine.svg`, bumper to bumper) and 26px wide (`fire_engine_front.svg`, flank to flank); its
 picture is anchored over that body as the patrol car's is. **While it drives down its street to the
-kerb it is lethal only in front of it**, with a car's warning: the exclamation mark `CAR_HORN_TIME`
-(1.6s) of its travel before the strike, on top of the one-second badge it already has from off screen
+kerb it is lethal only in front of it**, with a car's warning: the exclamation mark a horn
+(1.6s of its travel on a road of 64px) before the strike, on top of the one-second badge it already has from off screen
 (M226; inbox #598, "fire truck has heavy penalty"), so it is warned of first and again in her lane.
 That holds where it is created too. Just out of sight on any street — up a north-south one the
 view's 180px half height plus the engine's own picture, across an east-west one its 320px half

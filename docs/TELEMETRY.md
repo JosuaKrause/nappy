@@ -944,7 +944,7 @@ What each bucket catches, and what it cannot:
 
 | Bucket | What it holds | What it cannot catch |
 |---|---|---|
-| scenery | `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations included; and, in a deferred window around everything the update queues for the engine's flush, a new region's tile map update and a newly shown building's, shadow chunk's or decal's first `_draw()` | the renderer's own work on the new pictures, which is `draw`'s; a first draw that was already queued before the update made the item resident |
+| scenery | `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations included; and, in a deferred window around everything the update queues for the engine's flush, a new region's first `_draw()` and a newly shown building's, shadow chunk's or decal's first `_draw()` | the renderer's own work on the new pictures, which is `draw`'s; a first draw that was already queued before the update made the item resident |
 | crowd | the crowd's tick, once a physics tick rather than once a drawn frame: `Crowd._physics_process()`, every agent's step inside it (`LaneMover.step()`: its motion, its clocks and its redraw gate), the traffic and the player half | the agents' drawing (`draw`), the engine's interpolation of them between ticks, and their halos' fades (`process_rest`) |
 | influence | the baby's influence sweep: `Baby._physics_process()`, whose cost is `excitement_sources_at()` over every live event and walker near her | — |
 | events | event updates: `EventManager._physics_process()`, every live event's step inside it (`EventInstance.step()`), and every `EventInstance._process()`, its look's redraw gate; not the units drawn as she comes near them (`unit_draw`) | the events' drawing (`draw`) |
@@ -961,9 +961,8 @@ What each bucket catches, and what it cannot:
 
 The two rests are the remainder: what the named systems do not account for. A headless run has
 no pre-draw or post-draw callback, so its whole span after the process step is `draw`, its
-`render` is `0` and its `drawn` column is `0`. **The scenery queue's deferred window is what makes the ground modes comparable**: mode 3
-already flushes each step's tile map work inside its own timer, while modes 1 and 2 leave it to the
-engine's flush, so without the window their scenery cost would land in `draw`. Its share of a
+`render` is `0` and its `drawn` column is `0`. **The scenery queue's deferred window is what makes the ground modes comparable**: a region's first `_draw()`
+runs in the engine's flush in every mode, so without the window the scenery cost would land in `draw`. Its share of a
 frame's `scenery` is the row's `scenery_deferred_usec`.
 
 **A slow frame is one that ran into the next refresh: longer than one and a half display

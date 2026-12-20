@@ -473,7 +473,7 @@ static func _bucket_notes() -> Dictionary:
 		"process_rest": "process work no named system claims: main, HUD, day clock, "
 			+ "scenery animation, the debug readout",
 		"scenery": "SceneryResidency.update(): the scenery queue under its 2ms budget, guard "
-			+ "preparations included, and the tile map work and first draws its jobs left to the "
+			+ "preparations included, and the first draws its jobs left to the "
 			+ "deferred flush (also counted as scenery_deferred_usec); the renderer's own work on "
 			+ "the new pictures is draw's",
 		"crowd": "the crowd's tick: Crowd._physics_process(), every agent's step inside it (LaneMover.step())",

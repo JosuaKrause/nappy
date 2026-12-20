@@ -18,6 +18,7 @@ priority: now
 
 **Items.**
 1. [real-size-vehicles-and-the-streets-in-the-game.md](real-size-vehicles-and-the-streets-in-the-game.md), built as the pull requests B to K of [plan.md](plan.md), the signed plan.
+2. [a-car-that-speeds-up-warns-her-in-time.md](a-car-that-speeds-up-warns-her-in-time.md), before the streets are switched on (G).
 
 **The band `now`** rests on the player's words "let's focus on the size first" and "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur): the sizes come before the other vehicle work.
 

@@ -583,6 +583,12 @@ func is_street(_tile: Vector2i) -> bool:
 func is_carriageway(_tile: Vector2i) -> bool:
 	return true
 
+## How wide the road is of the street `tile` stands in, in px (`StreetLattice.road_px_at()`): what a horn
+## has to leave her the time to walk off (`Tuning.car_horn_time()`). `0` where there is no street.
+func road_px_at(tile: Vector2i) -> float:
+	var streets := lattice()
+	return streets.road_px_at(tile) if streets != null else 0.0
+
 ## Whether `tile` is a zebra's paint.
 func is_crossing(_tile: Vector2i) -> bool:
 	return false

@@ -92,6 +92,7 @@ const CASES: Array[String] = [
 	"_test_an_escape_draws_at_least_two_full_bags",
 	"_test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways",
 	"_test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground",
+	"_test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -106,6 +107,12 @@ func run_cases(t: TestRunner, indices: Array[int]) -> void:
 static func _paint_day_one(map: CityMap) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
+	map.repaint(state)
+
+## Paints `map` as the last day finds its blocks, the ground she walks the escape on.
+static func _paint_the_last_day(map: CityMap) -> void:
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), Tuning.RUN_LENGTH_DAYS)
 	map.repaint(state)
 
 static func _plan_for(seed_value: int) -> Dictionary:
@@ -167,6 +174,140 @@ func _test_each_chain_passes_three_distinct_calm_areas(t: TestRunner) -> void:
 						reached = true
 						break
 				t.check(reached, "seed %d: the walk enters the calm it stops at" % seed_value)
+
+## A city whose bridge chain, with every leg a plain shortest walk, crosses its first stop again on the way
+## out of its second on the last day's ground.
+const STOP_CROSSED_SEED := 4243
+
+## The cities, on the last day's ground, that show each of the three things the escape's rule does, named for
+## the leg that the plain shortest walk would run along if the rule were not kept. Each is proved to still
+## show it (`_the_plain_walk_crosses`), so a change to the generator that takes the situation away fails here
+## and does not leave the case passing on a city that no longer asks anything.
+## - a leg to the exit crossing a stop the chain has already left: `4243`;
+## - a leg crossing a park of the other chain (`339462`) or one that is a stop of neither (`352171`);
+## - a leg crossing a stop of its own chain it has not reached yet (`338610`).
+const _SITUATIONS := {
+	STOP_CROSSED_SEED: "left",
+	339462: "other",
+	352171: "neither",
+	338610: "ahead",
+}
+
+## *"A route shouldn't go through it in the first place"* (inbox #2390 in jolly-otter), the escape's
+## walk included: a chain walks the ground of **no calm area but its own stops, each met once, in the
+## order it stops at them**. The walk's calm areas, every one of the day (`ClosurePlanner.calm_areas()`),
+## are read off its nodes and must be the stops, in order: a leg across a stop it has left, across one it
+## has not reached yet, across the other chain's park or across a park that is a stop of neither shows as
+## a stop met twice, met out of order, or as an area that is none of its stops. **Asked on the last day's
+## ground**, the one she walks it on: some of the parks are taken by then, so the stops and the legs are
+## others than day 1's.
+func _test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to(t: TestRunner) -> void:
+	for seed_value: int in SEEDS + _SITUATIONS.keys():
+		var map := MapCache.of(seed_value)
+		_paint_the_last_day(map)
+		var grid := ReachabilityGrid.build(map)
+		var area_of := {}
+		var areas := ClosurePlanner.calm_areas(map)
+		for at in areas.size():
+			for tile in map.rect_tiles(areas[at].rect):
+				var node := grid.node_at(tile)
+				if node >= 0 and Tile.is_calm(map.tile_at(tile)):
+					area_of[node] = at
+		var plan := FinalePlanner.route(map)
+		var stops_of: Array[Array] = []
+		for chain: FinalePlanner.Chain in plan.chains:
+			var stop_areas: Array[int] = []
+			for stop: FinalePlanner.CalmArea in chain.stops:
+				stop_areas.append(area_of[stop.nodes[0]])
+			stops_of.append(stop_areas)
+		var shown := {}
+		for index in plan.chains.size():
+			var chain: FinalePlanner.Chain = plan.chains[index]
+			var met: Array[int] = []
+			for node in chain.nodes:
+				var at: int = area_of.get(node, -1)
+				if at >= 0 and (met.is_empty() or met[met.size() - 1] != at):
+					met.append(at)
+			t.check(met == stops_of[index],
+					"seed %d: a chain walks the calm areas of its stops once each, in order, and no other (%s, its stops %s)"
+					% [seed_value, met, stops_of[index]])
+			var taken: Dictionary = {}
+			if index == 1:
+				taken = plan.chains[0].cells.duplicate()
+				taken.erase(grid.cell_of(chain.nodes[0]))
+			for kind: String in _the_plain_walk_crosses(grid, chain, taken, area_of, stops_of[index], stops_of[1 - index]):
+				shown[kind] = true
+		if _SITUATIONS.has(seed_value):
+			t.check(shown.has(_SITUATIONS[seed_value]),
+					"seed %d: the plain shortest walk still crosses a park (%s) that the chain keeps off" % [seed_value, _SITUATIONS[seed_value]])
+
+## What the plain shortest legs of `chain` (each from where the last leg ended to the nearest node of its
+## next stop, the exit last, with `taken` the other chain's cells as wall and no calm area as wall) cross
+## beyond the area they leave and the area they go to, as a set of names: `"left"` a stop the chain has
+## left already, `"ahead"` a stop it has not reached yet, `"other"` a stop of the other chain, `"neither"`
+## an area that is a stop of no chain. The legs are read off the chain's own nodes, which end each leg at
+## the first node of its target.
+func _the_plain_walk_crosses(grid: ReachabilityGrid, chain: FinalePlanner.Chain, taken: Dictionary,
+		area_of: Dictionary, own: Array[int], other: Array[int]) -> Dictionary:
+	var kinds := {}
+	var at := 0
+	for leg in own.size() + 1:
+		var wanted := {}
+		if leg < chain.stops.size():
+			for node in chain.stops[leg].nodes:
+				wanted[node] = true
+		else:
+			wanted[chain.nodes[chain.nodes.size() - 1]] = true
+		var to := at
+		while to < chain.nodes.size() and not wanted.has(chain.nodes[to]):
+			to += 1
+		if to >= chain.nodes.size():
+			break
+		var allowed: Array[int] = []
+		if leg > 0:
+			allowed.append(own[leg - 1])
+		if leg < own.size():
+			allowed.append(own[leg])
+		for node in _the_plain_shortest_walk(grid, chain.nodes[at], wanted, taken):
+			var area: int = area_of.get(node, -1)
+			if area < 0 or allowed.has(area):
+				continue
+			var held := own.find(area)
+			if held >= 0:
+				kinds["left" if held < leg else "ahead"] = true
+			elif other.has(area):
+				kinds["other"] = true
+			else:
+				kinds["neither"] = true
+		at = to
+	return kinds
+
+## The nodes of the shortest walk from `from` to the nearest of `wanted`, over every node but those in
+## `taken` cells, breadth first in the order the grid lists neighbours.
+func _the_plain_shortest_walk(grid: ReachabilityGrid, from: int, wanted: Dictionary,
+		taken: Dictionary) -> Array[int]:
+	var previous := {from: -1}
+	var queue: Array[int] = [from]
+	var head := 0
+	var found := from if wanted.has(from) else ReachabilityGrid.NONE
+	while head < queue.size() and found == ReachabilityGrid.NONE:
+		var node: int = queue[head]
+		head += 1
+		for edge: Array in grid.neighbours(node):
+			var next: int = edge[0]
+			if previous.has(next) or taken.has(grid.cell_of(next)):
+				continue
+			previous[next] = node
+			if wanted.has(next):
+				found = next
+				break
+			queue.append(next)
+	var path: Array[int] = []
+	var at := found
+	while at != ReachabilityGrid.NONE:
+		path.append(at)
+		at = previous[at]
+	return path
 
 ## The tunnel is at the north end of the spine and the bridge at its south end — the two exits
 ## `CityEdge` draws and already lets her walk into. A chain that ended anywhere else would be a
@@ -2697,9 +2838,7 @@ func _test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground(t
 	var courts := 0
 	for seed_value: int in SHUT_COURT_SEEDS:
 		var map := MapCache.of(seed_value)
-		var state := CityState.new()
-		state.begin_day(map.plans_by_block(), Tuning.RUN_LENGTH_DAYS)
-		map.repaint(state)
+		_paint_the_last_day(map)
 		var run := RunState.new()
 		run.start_run(seed_value)
 		var walk := FinalePlanner.route(map)

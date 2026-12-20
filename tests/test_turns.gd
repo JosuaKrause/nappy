@@ -107,9 +107,9 @@ func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
 				"the tightest circle is %.0f on streets %d and %d wide, not %.2f"
 				% [pair[1], lattice.up().width(), lattice.across().width(), tightest])
 		var lateral := Tuning.CAR_TURN_SPEED * Tuning.CAR_TURN_SPEED / tightest
-		t.check(lateral <= CarStrategy.CAR_BRAKE,
+		t.check(lateral <= Tuning.CAR_BRAKE,
 				"a car is never asked to corner harder than it can brake (%.0f against %.0f px/s²)"
-				% [lateral, CarStrategy.CAR_BRAKE])
+				% [lateral, Tuning.CAR_BRAKE])
 		t.check(tightest > Tuning.CAR_STRIKE_HALF_WIDTH,
 				"the tightest arc is wider than the body's own half width, so no turn is a pivot "
 				+ "(%.0f over %.0f)" % [tightest, Tuning.CAR_STRIKE_HALF_WIDTH])

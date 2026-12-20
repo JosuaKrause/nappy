@@ -11,6 +11,7 @@ extends RefCounted
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const OneBoxStreet := preload("res://tests/one_box_street.gd")
+const OpenRoad := preload("res://tests/open_road.gd")
 
 const STEP := 1.0 / 60.0
 const WALK := 2.0
@@ -42,12 +43,13 @@ func _patrol() -> EventDef:
 	return Shipped.rows().by_id("police_patrol")
 
 ## A live car of `def` on `route`, in the tree so its body exists, stepped by hand, drawn through
-## `drawer` when one is handed in.
+## `drawer` when one is handed in. With no `map` it drives on open road as wide as the game's widest.
 func _car(t: TestRunner, def: EventDef, route: PackedVector2Array, map: WorldMap,
 		where: WhereSheIs, lights: TrafficSignals = null,
 		drawer: EventDrawer = null) -> EventInstance:
 	var car := EventInstance.new()
-	var surroundings := EventSurroundings.new().reading(Shipped.rows()).on(map) \
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()) \
+			.on(map if map != null else OpenRoad.new(Lattices.widest_road_px())) \
 			.hearing(where).stopping_at(lights)
 	if drawer != null:
 		surroundings.drawing_through(drawer)
@@ -256,8 +258,8 @@ func _test_a_driving_car_ahead_of_her_is_solid_and_not_lethal(t: TestRunner) -> 
 	player.free()
 	car.free()
 
-## In its lane in front of it, on the carriageway, a driving car warns her `CAR_HORN_TIME` of its
-## travel before it strikes — longer than walking off the carriageway takes — and then strikes her
+## In its lane in front of it, on the carriageway, a driving car warns her the horn of the road she is on,
+## in seconds of its travel, before it strikes — longer than walking off the carriageway takes — and then strikes her
 ## before its body would ever stop against her.
 func _test_in_front_of_a_driving_car_is_lethal_after_its_warning(t: TestRunner) -> void:
 	for facing: Vector2 in [Vector2.LEFT, Vector2.UP, Vector2.RIGHT]:
@@ -283,8 +285,8 @@ func _test_in_front_of_a_driving_car_is_lethal_after_its_warning(t: TestRunner) 
 		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(Lattices.widest_road_px()),
 				"facing %s, warned %.2fs before the strike, at least the %.2fs to walk off the road"
 				% [facing, warning, Tuning.required_horn_time(Lattices.widest_road_px())])
-		t.check(absf(warning - Tuning.CAR_HORN_TIME) <= 2.0 * STEP,
-				"and the warning is the car's own horn time (%.2fs)" % warning)
+		t.check(absf(warning - Tuning.car_horn_time(Lattices.widest_road_px())) <= 2.0 * STEP,
+				"and the warning is that road's horn (%.2fs)" % warning)
 		t.check(not held, "facing %s, the strike fires before the car would stop against her"
 				% facing)
 		t.check(car.source().will_be_lethal(player.global_position),

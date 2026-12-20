@@ -415,8 +415,10 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery.setup(self, _map, scenery_ground, _building_shadows, _decals)
 	add_child(scenery)
 	scenery_ground.use_mode(_ground_mode)
+	_decals.use_grid(_map.grid())
 	_decals.use_atlas(_atlas)
 	_decals.draw_through(_scenery_drawer)
+	scenery_ground.draw_through(_scenery_drawer)
 	_decals.stream_in_chunks()
 	_building_shadows.stream_in_chunks()
 	_building_shadows.draw_through(_shadow_drawer)
@@ -1904,7 +1906,7 @@ func _composed_ground_tile_set() -> TileSet:
 
 ## What the city stops at, on each of its four sides.
 ##
-## The resident tilemap covers only the current view. Outside the finite city, this continues the
+## The resident ground covers only the current view. Outside the finite city, this continues the
 ## landscape far enough for that view without continuing the city itself: no roads, walkable cells
 ## or collision are added.
 ##
@@ -1933,8 +1935,8 @@ func _composed_ground_tile_set() -> TileSet:
 ## portal's opening (`CityEdge.TUNNEL_DEPTH_TILES`), because past the mouth the road is inside the
 ## mountain and what is on top of it is rock.
 ##
-## Nothing here is walkable and none of it has a `GameEnums.TileType`: this paints the tilemap
-## and the separate animated water surface,
+## Nothing here is walkable and none of it has a `GameEnums.TileType`: this names the ground's
+## pictures and where the separate animated water lies,
 ## and `CityMap` is untouched, so the walkable set and every guarantee stated over it are identical
 ## tile for tile. The boundary wall is still what stops her.
 func _paint_outside_the_map(tile: Vector2i) -> int:

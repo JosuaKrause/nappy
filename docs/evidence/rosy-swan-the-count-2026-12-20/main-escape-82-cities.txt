@@ -1,0 +1,18 @@
+ESCAPE seed 4431: a chain holds 11 cells of a park that is none of its stops
+ESCAPE seed 5176: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE seed 5280: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE seed 102176: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE seed 102176: a chain holds 4 cells of a park that is none of its stops
+ESCAPE seed 157525: a chain meets its own stops as [1, 0, 1, 2], not in order
+ESCAPE seed 268223: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE seed 1: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE seed 5: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE seed 23: a chain holds 4 cells of a park that is none of its stops
+== no route through a park: 82 cities, lattice game, days 2 to 14 (0 city-days) ==
+PLANNED 0 routes of 0 branches | open areas with no branch 0 | days with fewer than two open areas (the city's own arcs) 0
+ACROSS routes holding a cell of another park { "unused": 0, "used, kept open": 0, "used, taken off": 0 } (cells { "unused": 0, "used, kept open": 0, "used, taken off": 0 }) | cells of the trunk or the spur { "unused": 0, "used, kept open": 0, "used, taken off": 0 } | days with one 0
+ALONG routes walking a street beside another open park 0 (0 cells, the trunk's and the spur's included)
+RUNS probes grown again without the park rule 0, on 0 days | days with a used park kept open 0
+TUTORIAL 164 walks, tiles of the line on another park's ground 0
+ESCAPE 164 chains, 3 holding a cell of a park that is none of their stops (19 cells), 0 cut short, 7 meet their own stops out of order, 0 walk the other chain's parks
+DOOR 0 last days, 0 on which the tree does not reach the power station's door
