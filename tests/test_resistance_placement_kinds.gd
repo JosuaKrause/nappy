@@ -12,9 +12,9 @@ extends "res://tests/resistance_rig.gd"
 ##   (`room_along()`) to find the way along her street and the manager's drawing of the ground
 ##   along it (`draw_the_ground_round()`); the fake manager has neither over a street, so the case
 ##   stands on the manager the city's dawn hands the director.
-## The task van of day 7 is drawn from a real city's sidewalks and checked against the lamps the generator
-## stood there (`_test_the_task_van_stands_off_a_lamps_foot()`): what the lamps stand, and which sidewalk
-## tiles are drawn from, are the city's.
+## The task van of day 7 is drawn over a pool of the least's own sidewalk tiles and checked against the
+## lamps the generator stood there (`_test_the_task_van_stands_off_a_lamps_foot()`): where the lamps
+## stand is the city's, which pool the draw is made over is the case's.
 ## The raid, the market waiting while she can see it and the neighbor's window boarded from day 11
 ## are `tests/test_resistance_happenings.gd`'s, on its stand-ins; her door's picture sealed and
 ## restored and the window's own boarding are `tests/test_home_block.gd`'s.
@@ -55,33 +55,66 @@ func run(t: TestRunner) -> void:
 	await _test_the_column_comes_down_the_main_road(t)
 	_free_city()
 
-## The cities whose first draw of day 7's van, from every sidewalk tile of the city, lands on a tile where
-## its body stands over the foot of a crossing's lamp (the mark read where a played day's first tick
-## leaves it).
-const LAMP_VAN_SEEDS: Array[int] = [7002, 7052, 7060]
+## How many days' draws of the van's place the case asks, each on a stream of its own.
+const VAN_DRAWS := 20
 
-## **The van of day 7's task is not stood over the foot of a crossing's lamp**: the director draws its
-## place from every sidewalk tile of the city, and a tile where the van's body would stand over a foot
-## is no place for it, wherever the lamps of that city stand. Each city is one where the first draw lands
-## on such a tile; the check is of the property and not of the tile: the van is in the street, and no
-## piece of its body, as it stands, reaches a foot (`CityFixtures.has_a_foot_under()`).
+## How many clear tiles stand among the ones a van would stand over a foot on, so that a draw has
+## somewhere to go.
+const CLEAR_TILES_AMONG_THEM := 3
+
+## **The van of day 7's task is not stood over the foot of a crossing's lamp**: a tile where the van's
+## body would stand over a foot is no place for it, wherever the draw lands. The step is a copy of the
+## van's, offered at dawn with the goal met, over a pool made of the tiles of one type the case
+## paints: every sidewalk tile of the city where a van stands over a foot, and a few clear ones. The
+## case proves its own ground, that most of what the draw can land on is a tile a van would stand
+## over a foot on, so it cannot pass on a city where nothing could go wrong; then every draw is the
+## day's own, on a stream of its own, and no place of it is read from where one happens to land.
 func _test_the_task_van_stands_off_a_lamps_foot(t: TestRunner) -> void:
-	for seed_value in LAMP_VAN_SEEDS:
-		_build_city_in_a_new_run(t, seed_value)
-		var fixtures := _city.map().fixtures()
-		t.check(not fixtures.of_kind(Fixture.Kind.STREET_LAMP).is_empty(),
-				"seed %d: the city has lamps for the van to keep off" % seed_value)
-		var read := _read_the_mark_the_first_tick_leaves(t, 7, seed_value)
-		var director: ResistanceDirector = read[0]
-		var player: Stroller = read[1]
-		var van := director.rider()
-		t.check(van != null and van.row_id() == "delivery_van",
-				"seed %d: day 7's task is on offer, its van standing in the street" % seed_value)
-		if van != null:
-			t.check(not fixtures.has_a_foot_under(van.stance().pieces()),
-					"seed %d: the van's body stands over no lamp's foot" % seed_value)
-		player.free()
-		director.free()
+	var van := Shipped.rows().by_id("delivery_van")
+	var run := _build_the_least_in_a_new_run(t)
+	var over_a_foot: Array[Vector2i] = []
+	var clear: Array[Vector2i] = []
+	for tile in _least_map.tiles_of_type(GameEnums.TileType.SIDEWALK):
+		if _van_stands_over_a_foot_on(van, tile):
+			over_a_foot.append(tile)
+		elif clear.size() < CLEAR_TILES_AMONG_THEM and not over_a_foot.is_empty() \
+				and (tile - over_a_foot[0]).length() < 6.0:
+			clear.append(tile)
+	t.check(over_a_foot.size() > 3 * CLEAR_TILES_AMONG_THEM,
+			"the city has sidewalk tiles a van would stand over a lamp's foot on (%d)" % over_a_foot.size())
+	t.check(clear.size() == CLEAR_TILES_AMONG_THEM, "and clear ones beside them to draw")
+	for tile in over_a_foot + clear:
+		_least_map.set_tile(tile, GameEnums.TileType.SPOILED)
+
+	var step := _copy_of_step(ResistanceSteps.by_index(4))
+	step.index = 99
+	step.placement = [GameEnums.TileType.SPOILED]
+	step.needs_goal = true
+	var calendar: Array[ResistanceSteps.Step] = [step]
+	for index in Tuning.RESISTANCE_GOAL:
+		run.complete_resistance_step(index)
+	var director := _director_on_the_least(t)
+	director.use_steps(calendar)
+	var stood := 0
+	for draw in VAN_DRAWS:
+		director.start_day(step.day, _rng(step.day, "resistance", draw), 300.0)
+		var rider := director.rider()
+		if rider == null:
+			continue
+		stood += 1
+		t.check(not _least_map.fixtures().has_a_foot_under(rider.stance().pieces()),
+				"draw %d: the van's body stands over no lamp's foot" % draw)
+	t.check(stood == VAN_DRAWS, "every draw stood its van (%d of %d)" % [stood, VAN_DRAWS])
+	director.free()
+	_free_the_least()
+
+## Whether the body of `row`, stood on `tile` as the director stands a task's rider, reaches over the
+## foot of one of the least's lamps: the question asked of the map's own fixtures, apart from the
+## director's.
+func _van_stands_over_a_foot_on(row: EventDef, tile: Vector2i) -> bool:
+	var at := _least_map.tile_to_world(tile)
+	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
+	return _least_map.fixtures().has_a_foot_under(stance.pieces())
 
 func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)
