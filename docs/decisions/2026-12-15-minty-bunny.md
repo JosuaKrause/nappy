@@ -4,7 +4,7 @@ Step B3 of the plan of sandy-penguin. **No city changes by it:** `CityGenerator.
 
 ## What the player asked
 
-"inner court yards should have two entrances" (PLAYTEST-24 1), read as: in by one archway and out by another, onto a different street.
+"inner court yards should have two entrances" (PLAYTEST-24 1), read as: in by one archway and out by another, onto a different street. That the two archways are on opposite sides of the court, and that the large court of a joined block has two as well, are the filer's proposals and not the player's words; the plainer alternative was a second archway onto whichever side the roll gives.
 
 ## What was built
 

@@ -1179,10 +1179,10 @@ static func _inset_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> R
 ## are only as deep as the court, so an archway through one can leave a piece shallower than the lot's
 ## least: that is joined to its neighbor by `_without_shallow_pieces()`, as beside any archway or any
 ## other hole, and `validation_problems()` still refuses a city with a shallow piece left.
-## `tests/test_generator.gd` holds on blocks of 6, 8, 10 and 12, single and joined into an apartment
-## complex, at a least of 2, 3 and 4, that a seed's city valid with one archway is the seed's own city and
-## valid with two. The first side is the roll every court has always had, so a city of one archway is the
-## city it was.
+## `tests/test_generator.gd` holds on today's lattice and on the plan's (blocks of 8 at a least of 2, of 10 at
+## a least of 4), single and joined into an apartment complex, that a seed's city valid with one archway is the
+## seed's own city and valid with two. The first side is the roll every court has always had, so a city of
+## one archway is the city it was.
 static func _archway_sides(first: int, count: int) -> Array[int]:
 	var sides: Array[int] = [first]
 	if count >= 2:

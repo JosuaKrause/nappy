@@ -90,7 +90,7 @@ func run(t: TestRunner) -> void:
 	_test_the_search_through_the_seeds_is_rare(t)
 	_stand_on(fixture, FIXTURE_LEAST_ROWS, FIXTURE_SEEDS_TO_VALIDATE, FIXTURE_ARCHWAYS)
 	_run_with_two_archways(t)
-	_test_the_side_opposite_the_first_archway_always_fits(t)
+	_test_the_side_opposite_the_first_archway_has_room(t)
 
 ## Makes `lattice` the one the next cases lay their cities out on, by `least_rows`.
 func _stand_on(lattice: StreetLattice, least_rows: int, seeds_to_validate: int,
@@ -1509,49 +1509,46 @@ func _test_a_court_has_the_archways_it_was_handed_each_onto_a_street_of_its_own(
 						"%s has its two archways on opposite sides" % where)
 	t.check(courts > 0, "the sweep had courts to ask (%d)" % courts)
 
-## **The opposite side always fits.** A court of a lot of one block or of an apartment complex, cut by two
-## archways on opposite sides, leaves no piece shallower than its lot's least (`CityGenerator._archway_sides()`
-## takes no second look), on blocks of 6, 8, 10 and 12 at a least of 2, 3 and 4. Every court has both archways, on
-## opposite sides; and a city that is valid with one archway is valid with two, so that the second shallow
-## piece is none a court made. (Blocks of 6 at a least of 3 and 4 and blocks of 8 at a least of 4 are cities
-## no seed lays validly, with or without the second archway: only the sides are asked of them.) Courts of
-## both kinds are asked.
-const OPPOSITE_BLOCKS := [6, 8, 10, 12]
-const OPPOSITE_LEAST := [2, 3, 4]
+## **The side opposite the first archway has room**, on the two lattices the game has: today's blocks of 8 at
+## a least of 2 rows, and the plan's blocks of 10 at a least of 4. Every court, of one block or of an apartment
+## complex, has both archways, on opposite sides; and a city that is valid with one archway is valid with two,
+## so that no piece the second archway leaves is left shallow (`CityGenerator._without_shallow_pieces()`).
+const OPPOSITE_PAIRS := [Vector2i(8, 2), Vector2i(10, 4)]
 const OPPOSITE_SEEDS := 3
 
-func _test_the_side_opposite_the_first_archway_always_fits(t: TestRunner) -> void:
+func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
 	var single := 0
 	var joined := 0
 	var validated := 0
-	for block_size: int in OPPOSITE_BLOCKS:
+	for pair: Vector2i in OPPOSITE_PAIRS:
+		var block_size := pair.x
+		var least := pair.y
 		var lattice := Lattices.seven_up_six_across(block_size, 2)
-		for least: int in OPPOSITE_LEAST:
-			for seed_value in OPPOSITE_SEEDS:
-				var seed_of_the_city := seed_value * 977 + 31
-				var where := "blocks of %d, least %d, seed %d" % [block_size, least, seed_of_the_city]
-				var map := CityGenerator.generate(seed_of_the_city, lattice, least, 2)
-				var with_one := CityGenerator.generate(seed_of_the_city, lattice, least, 1)
-				# `generate()` takes the next seed when a city is refused, so a second archway that broke
-				# the seed would otherwise be hidden by the next seed's city: the two are the seed's own.
-				if with_one.city_seed() == seed_of_the_city \
-						and CityGenerator.validation_problems(with_one).is_empty():
-					validated += 1
-					t.check(map.city_seed() == seed_of_the_city,
-							"%s: a seed valid with one archway is not given up with two" % where)
-					t.check(CityGenerator.validation_problems(map).is_empty(),
-							"%s: a city valid with one archway is valid with two" % where)
-				for block: Vector2i in map.blocks_with_layouts():
-					if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
-						continue
-					var layout: BlockLayout = map.layout_of(block)
-					var archways := layout.passage_rects()
-					var is_single := map.lot_blocks(block).size == Vector2i.ONE
-					single += int(is_single)
-					joined += int(not is_single)
-					t.check(archways.size() == 2 and _side_of(archways[0], layout.open_ground()) ^ 1
-							== _side_of(archways[1], layout.open_ground()),
-							"%s: the court of block %s has two archways on opposite sides" % [where, block])
+		for seed_value in OPPOSITE_SEEDS:
+			var seed_of_the_city := seed_value * 977 + 31
+			var where := "blocks of %d, least %d, seed %d" % [block_size, least, seed_of_the_city]
+			var map := CityGenerator.generate(seed_of_the_city, lattice, least, 2)
+			var with_one := CityGenerator.generate(seed_of_the_city, lattice, least, 1)
+			# `generate()` takes the next seed when a city is refused, so a second archway that broke
+			# the seed would otherwise be hidden by the next seed's city: the two are the seed's own.
+			if with_one.city_seed() == seed_of_the_city \
+					and CityGenerator.validation_problems(with_one).is_empty():
+				validated += 1
+				t.check(map.city_seed() == seed_of_the_city,
+						"%s: a seed valid with one archway is not given up with two" % where)
+				t.check(CityGenerator.validation_problems(map).is_empty(),
+						"%s: a city valid with one archway is valid with two" % where)
+			for block: Vector2i in map.blocks_with_layouts():
+				if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
+					continue
+				var layout: BlockLayout = map.layout_of(block)
+				var archways := layout.passage_rects()
+				var is_single := map.lot_blocks(block).size == Vector2i.ONE
+				single += int(is_single)
+				joined += int(not is_single)
+				t.check(archways.size() == 2 and _side_of(archways[0], layout.open_ground()) ^ 1
+						== _side_of(archways[1], layout.open_ground()),
+						"%s: the court of block %s has two archways on opposite sides" % [where, block])
 	t.check(single > 0 and joined > 0,
 			"courts of one block (%d) and of an apartment complex (%d) were asked" % [single, joined])
 	t.check(validated > 0, "some city was valid with one archway to hold the two to (%d)" % validated)
