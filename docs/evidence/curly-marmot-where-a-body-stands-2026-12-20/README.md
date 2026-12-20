@@ -6,7 +6,7 @@ neither; on the wider sidewalks the player chose this keeps holding, where a bod
 lane. What a day places, the doors, the parks and the lessons she reaches are as on main.
 
 **Revisions.** main at `948a7ad55329e031a5a42d22ddddee5321a1926e`; here at
-`fb67b42b50034d8eb70847e119bb2a563c4be254` (`refs/pull/@PR@/head`).
+`fb67b42b50034d8eb70847e119bb2a563c4be254` (`refs/pull/2477/head`).
 
 ## The stills
 
