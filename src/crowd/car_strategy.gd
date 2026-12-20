@@ -406,13 +406,17 @@ func _give_way(delta: float) -> void:
 		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `Tuning.CAR_BRAKE` does instead.
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
 	wanted = minf(wanted, _following_speed())
-	wanted = _stand_for_her(wanted, delta)
-	_speeding_up = wanted > _mover.speed()
-	var rate := Tuning.CAR_BRAKE if wanted < _mover.speed() else CAR_ACCELERATE
+	if _her_within_reach < INF:
+		wanted = _stand_for_her(wanted, delta)
+	else:
+		_stood_for_her = 0.0
+	var speed := _mover.speed()
+	_speeding_up = wanted > speed
+	var rate := Tuning.CAR_BRAKE if wanted < speed else CAR_ACCELERATE
 	_lane.ease_speed_toward(wanted, rate * delta)
 
 ## **A car that is not speeding up does not begin to while she is within the reach its speeding up would
-## have**: the speed `wanted` cut to the speed it has, and to a stand when that is too slow to strike anybody
+## have** (`finds_her_ahead()` noted her there this tick): the speed `wanted` cut to the speed it has, and to a stand when that is too slow to strike anybody
 ## (`Tuning.CAR_STRIKE_MIN_SPEED`), where a car creeping on would close on her under its horn. No horn that
 ## starts as a car moves can be as early as the contract asks for her standing that near it (the traffic
 ## fairness contract, the **crowd-traffic** skill), so the car stays where its horn would have been early
@@ -421,15 +425,12 @@ func _give_way(delta: float) -> void:
 ##
 ## **It does not stand for good.** Once it has stood a horn's length for her while nothing else held it, it
 ## sounds its horn, and once it has stood two it drives off at her, the horn's whole length after the horn
-## began. A horn's length is twice what walking the road she stands on takes, so she crosses in front of a
+## began. A horn's length is more than twice what walking the road she stands on takes, so she crosses in front of a
 ## car in less than it and no car sounds at somebody only crossing; a car held by something else as well (a
 ## light, the car in front, a speed too slow to strike) is not counted as standing for her.
 func _stand_for_her(wanted: float, delta: float) -> float:
 	var horn := _her_within_reach
 	_her_within_reach = INF
-	if horn == INF:
-		_stood_for_her = 0.0
-		return wanted
 	var speed := _mover.speed()
 	if wanted <= speed:
 		return wanted
@@ -454,12 +455,12 @@ func _stand_for_her(wanted: float, delta: float) -> float:
 ## Overrides LaneStrategy.finds_her_ahead.
 func finds_her_ahead(ahead: float, seconds: float) -> bool:
 	var speed := _mover.speed()
-	var own := _lane.cruise_speed()
+	var reach := travel_speeding_up(seconds, speed, _lane.cruise_speed())
 	if _speeding_up:
-		return ahead - nose <= travel_speeding_up(seconds, speed, own)
+		return ahead - nose <= reach
 	var from := nose if speed >= Tuning.CAR_STRIKE_MIN_SPEED else 0.0
 	var sounds := ahead - from <= speed * seconds
-	if not _lane.is_in_the_arc() and ahead - nose <= travel_speeding_up(seconds, speed, own):
+	if ahead - nose <= reach and not _lane.is_in_the_arc():
 		_her_within_reach = seconds
 		sounds = sounds or _stood_for_her >= seconds
 	return sounds
