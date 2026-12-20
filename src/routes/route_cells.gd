@@ -65,12 +65,14 @@ class Axis extends RefCounted:
 var _columns: Axis
 var _rows: Axis
 var _count: Vector2i
+var _grid: TileGrid
 
 ## The cells of a map of `map_size` tiles laid out on `lattice`: the whole lattice's size unless a map
 ## drawn smaller says its own.
 func _init(lattice: StreetLattice, map_size: Vector2i = lattice.map_tiles()) -> void:
 	_columns = Axis.new(lattice.up(), lattice.block())
 	_rows = Axis.new(lattice.across(), lattice.block())
+	_grid = lattice.grid()
 	_count = cell_of(map_size - Vector2i.ONE) + Vector2i.ONE
 
 ## How many cells the map has each way. The last column and row reach past the edge of a map that
@@ -90,5 +92,4 @@ func rect_of(cell: Vector2i) -> Rect2i:
 
 ## The middle of `cell` on the ground, in px.
 func middle_of(cell: Vector2i) -> Vector2:
-	var rect := rect_of(cell)
-	return (Vector2(rect.position) + Vector2(rect.size) * 0.5) * Tuning.TILE_SIZE
+	return _grid.rect_of(rect_of(cell)).get_center()

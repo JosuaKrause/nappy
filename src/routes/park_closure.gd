@@ -92,6 +92,8 @@ var _to_along := 0.0
 ## Whether each end turns a corner onto the next side's run (`fence()`).
 var _joined_start := false
 var _joined_end := false
+## Where the tiles of the lattice this fence stands on lie in px.
+var _grid: TileGrid
 
 func _init(lattice: StreetLattice, anchor: Vector2i, calm_rect: Rect2i, strip: Rect2i, out: Vector2i,
 		start_turns := false, end_turns := false) -> void:
@@ -100,10 +102,11 @@ func _init(lattice: StreetLattice, anchor: Vector2i, calm_rect: Rect2i, strip: R
 	_outward = out
 	_joined_start = start_turns
 	_joined_end = end_turns
-	var tile := float(Tuning.TILE_SIZE)
+	_grid = lattice.grid()
 	var horizontal := out.y != 0
-	_from_along = (strip.position.x if horizontal else strip.position.y) * tile
-	_to_along = (strip.end.x if horizontal else strip.end.y) * tile
+	var along := _grid.axis(not horizontal)
+	_from_along = along.start_of(strip.position.x if horizontal else strip.position.y)
+	_to_along = along.start_of(strip.end.x if horizontal else strip.end.y)
 	if _joined_start:
 		_from_along = _line(calm_rect, Vector2i.LEFT if horizontal else Vector2i.UP)
 	if _joined_end:
@@ -166,9 +169,8 @@ static func _any_covers(strips: Array[Rect2i], tile: Vector2i) -> bool:
 
 ## The world coordinate of the fence line on `rect`'s `out` side, across that side: half a
 ## barrier's depth inside the area's edge. A y for a north or south side, an x for a west or east.
-static func _line(rect: Rect2i, out: Vector2i) -> float:
-	var world := Rect2(Vector2(rect.position) * Tuning.TILE_SIZE,
-			Vector2(rect.size) * Tuning.TILE_SIZE)
+func _line(rect: Rect2i, out: Vector2i) -> float:
+	var world := _grid.rect_of(rect)
 	var inset := Tuning.CLOSURE_BARRIER_DEPTH * 0.5
 	if out == Vector2i.UP:
 		return world.position.y + inset

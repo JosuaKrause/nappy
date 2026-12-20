@@ -94,6 +94,7 @@ run uv run python tools/test_check_layers.py
 run uv run python tools/test_check_overrides.py
 run uv run python tools/test_check_closure_writers.py
 run uv run python tools/test_check_lattice_readers.py
+run uv run python tools/test_check_tile_arithmetic.py
 run uv run python tools/test_check_test_paths.py
 run uv run python tools/test_check_doc_paths.py
 run uv run python tools/test_check_queue_layout.py

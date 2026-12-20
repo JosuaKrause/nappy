@@ -91,7 +91,7 @@ func _test_the_map_holds_what_a_body_shuts_until_it_goes(t: TestRunner) -> void:
 	shut.shut_by(disc, at, Vector2.RIGHT)
 	var before := map.obstruction_version()
 	for owner: int in [1, 2]:
-		map.obstruct_body(owner, disc.tiles_under(at), shut)
+		map.obstruct_body(owner, disc.tiles_under(TileGrid.even(), at), shut)
 	t.check(map.obstruction_version() != before and not map.passable(lane, car)
 			and map.passable(lane, Mover.in_a_lane(false)) and map.passable(lane, Mover.on_foot())
 			and not map.passable(Vector2i(18, ROW), Mover.on_foot()),
@@ -112,7 +112,7 @@ func _test_the_map_holds_what_a_body_shuts_until_it_goes(t: TestRunner) -> void:
 	var truck_at := Vector2((24.5) * Tuning.TILE_SIZE, 528.0)
 	var truck_shut := ShutLanes.new(map.lattice())
 	truck_shut.shut_by(truck, truck_at, Vector2.DOWN)
-	map.obstruct_body(3, truck.tiles_under(truck_at), truck_shut)
+	map.obstruct_body(3, truck.tiles_under(TileGrid.even(), truck_at), truck_shut)
 	t.check(not map.passable(across_lane, across_car) and map.passable(across_lane, Mover.in_a_lane(true)),
 			"a body in the street across shuts its lane to the cars of that street alone")
 	map.release_obstruction(3)

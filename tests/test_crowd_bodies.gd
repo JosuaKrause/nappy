@@ -520,7 +520,7 @@ func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRun
 		var placed := sited.position
 		sited.free()
 		var axis := BodyStance.of(map, def, at, Vector2.RIGHT).pieces()[0].axis()
-		var before := def.ground_shape().tiles_under(placed, axis)
+		var before := def.ground_shape().tiles_under(TileGrid.even(), placed, axis)
 		var after := EventSpawner.footprint_of(BodyStance.of(map, def, at, Vector2.RIGHT))
 		before.sort()
 		after.sort()
@@ -553,7 +553,7 @@ func _test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t: TestRun
 	var at := Vector2(float(base) * Tuning.TILE_SIZE + float(Lattices.up().width()) * 16.0,
 			(float(along) + 0.5) * Tuning.TILE_SIZE)
 	var axis := BodyStance.of(map, def, at, Vector2.RIGHT).pieces()[0].axis()
-	var whole_band := def.ground_shape().tiles_under(at, axis)
+	var whole_band := def.ground_shape().tiles_under(TileGrid.even(), at, axis)
 	var cars := EventSpawner.footprint_of(BodyStance.of(map, def, at, Vector2.RIGHT))
 	t.check(not cars.is_empty(), "the cars stand on ground (%d tiles)" % cars.size())
 	t.check(cars.size() < whole_band.size(),

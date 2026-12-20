@@ -414,7 +414,9 @@ func the_ground_his_way_may_be_searched_from(lesson: TutorialLessons.Lesson) -> 
 	var way := way_toward_her_along(lesson)
 	if way.size() < 2:
 		return Vector2.INF
-	var past := way[0] + way[1].direction_to(way[0]) * (Tuning.TILE_SIZE * float(CORNER_DEPTH_TILES))
+	var outward := way[1].direction_to(way[0])
+	var along_y := absf(outward.y) > absf(outward.x)
+	var past := way[0] + outward * absf(_map.grid().span_from(way[0], along_y, CORNER_DEPTH_TILES))
 	if _map.tile_at(_map.world_to_tile(past)) != GameEnums.TileType.SIDEWALK:
 		return Vector2.INF
 	return past

@@ -116,7 +116,8 @@ static func place_of(lattice: StreetLattice, at_junction: Vector2i, heading: Vec
 	var right := Vector2(-heading.y, heading.x)
 	var half := lattice.cross_streets(vertical).width_px() * 0.5
 	var curb := lattice.streets(vertical).road_px() * 0.5 + inset
-	return lattice.box_middle(at_junction) * float(Tuning.TILE_SIZE) - heading * (half + inset) + right * curb
+	var middle := lattice.grid().rect_of(lattice.box_rect(at_junction)).get_center()
+	return middle - heading * (half + inset) + right * curb
 
 ## Points an edge-on head at the traffic it stops. `heading` is the way that traffic travels, so
 ## the visors have to face back down it.

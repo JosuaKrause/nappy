@@ -568,7 +568,7 @@ func _road_top() -> float:
 
 ## The last y a truck's centre may stand at on the main road, half a tile in from the map's edge.
 func _road_bottom() -> float:
-	return _map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
+	return _map.world_size().y - Tuning.TILE_SIZE * 0.5
 
 ## Whether a column coming `going` (1 south, -1 north) with its front truck at `place` stands in
 ## the main road's lane, its front and its back both on the map.

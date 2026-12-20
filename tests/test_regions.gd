@@ -1287,8 +1287,8 @@ func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t:
 			# are wider than that leaves a hole between its bodies: what the bodies' own length leaves is
 			# all that may be open (the picture and the length are step G's of golden-pelican's plan).
 			var own_length := wall[0].obstructs_within()
-			var left_by_the_length := maxf(0.0, (section.middle() - section.sidewalk_middle(0))
-					* Tuning.TILE_SIZE - 2.0 * own_length)
+			var left_by_the_length := maxf(0.0, (section.width_px() * 0.5 - section.sidewalk_middle_px(0))
+					- 2.0 * own_length)
 			for bodies: Array[EventPlan] in [wall, door]:
 				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, bodies))
 				var is_the_wall := bodies == wall

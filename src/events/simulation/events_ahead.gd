@@ -498,7 +498,7 @@ func draw_what_comes_near(at: Vector2, stream_radius: float) -> void:
 	if not draw:
 		return
 	var began := _now_usec()
-	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
+	var tile := world.map().world_to_tile(at)
 	if tile != _asked_at or _still_wanted:
 		_asked_at = tile
 		_draw_what_is_wanted(draw, at, stream_radius)
@@ -542,7 +542,7 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) 
 ## **Works the units' draws ahead** (`_work_ahead()`), nearest first.
 func _work_the_units_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) -> void:
 	var dropped := draw.read_one_again()
-	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
+	var tile := world.map().world_to_tile(at)
 	if _nothing_to_work_out and tile == _scanned_at and not dropped:
 		return
 	var spent := func() -> bool:

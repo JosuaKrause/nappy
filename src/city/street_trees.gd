@@ -220,10 +220,10 @@ static func footprint_tiles(map: CityMap) -> Dictionary:
 	var tiles := {}
 	var radius := TreePictures.widest_reach()
 	for tree in planted(map):
-		var low := ((tree.position - Vector2.ONE * radius) / float(Tuning.TILE_SIZE)).floor()
-		var high := ((tree.position + Vector2.ONE * radius) / float(Tuning.TILE_SIZE)).floor()
-		for y in range(int(low.y), int(high.y) + 1):
-			for x in range(int(low.x), int(high.x) + 1):
+		var low := map.world_to_tile(tree.position - Vector2.ONE * radius)
+		var high := map.world_to_tile(tree.position + Vector2.ONE * radius)
+		for y in range(low.y, high.y + 1):
+			for x in range(low.x, high.x + 1):
 				tiles[Vector2i(x, y)] = true
 	return tiles
 
@@ -354,7 +354,7 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 				continue
 			if rng.randf() >= STREET_TREE_PLANT_CHANCE:
 				continue
-			var along_world := (along_tile + 0.5) * float(Tuning.TILE_SIZE)
+			var along_world := lattice.grid().axis(not run.horizontal).middle_of(along_tile)
 			if last_along > -INF and absf(along_world - last_along) < spacing:
 				continue
 			var tree := Planted.new()

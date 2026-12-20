@@ -81,7 +81,7 @@ func _sweep(map: CityMap, plans: Array[EventPlan], label: String, seed_value: in
 		var rasterised: Array[Vector2i] = []
 		for k in mini(own, solids.size()):
 			var solid: WalkGround.Solid = solids[k]
-			for tile in solid.shape.tiles_under(solid.centre, solid.axis):
+			for tile in solid.shape.tiles_under(TileGrid.even(), solid.centre, solid.axis):
 				if not rasterised.has(tile):
 					rasterised.append(tile)
 		if rasterised == tiles:

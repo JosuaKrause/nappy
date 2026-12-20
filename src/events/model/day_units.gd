@@ -60,8 +60,7 @@ static func of(lattice: StreetLattice, locations: Array[Location], day_seed: int
 		(grouped[key] as Array[Location]).append(location)
 	for key in keys:
 		var tiles: Rect2i = kinds[key]
-		var bounds := Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE,
-				Vector2(tiles.size) * Tuning.TILE_SIZE)
+		var bounds := lattice.grid().rect_of(tiles)
 		var unit := PlacementUnit.new(key.x as PlacementGround.Kind, tiles, bounds,
 				grouped[key] as Array[Location], day_seed)
 		units._units[unit.name()] = unit

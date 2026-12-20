@@ -112,7 +112,7 @@ func _init(map: CityMap, tree: RouteTree, walk: WalkEvents, locations: DayLocati
 		judge: LocationGround, ground: SitedGround, boxes: PlanBoxes = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
-	_path_half_width = float(map.lattice().widest_street() - 1) * Tuning.TILE_SIZE
+	_path_half_width = map.lattice().widest_street_px() - float(Tuning.TILE_SIZE)
 	_tree = tree
 	_walk = walk
 	_locations = locations

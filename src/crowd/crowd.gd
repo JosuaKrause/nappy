@@ -1525,7 +1525,7 @@ func recycle_cars_on(tiles: Array[Vector2i]) -> void:
 		var lane := agent.lane()
 		if lane.kind() != CrowdAgent.Kind.CAR:
 			continue
-		for under in lane.shape().tiles_under(agent.position, agent.heading()):
+		for under in lane.shape().tiles_under(_map.grid(), agent.position, agent.heading()):
 			if covered.has(under):
 				agent.leave_if_unseen()
 				break
