@@ -10,7 +10,8 @@ extends RefCounted
 ## pictures and signs are fakes that answer on cue and the bubble is a fake
 ## that records what it is told; frames pass for real (the watch ticks in physics).
 ##
-## **One case uses the real `WayToParkWatcher`**, for a stated reason: the fault it holds was in the order of calls between
+## **Two cases use the real `WayToParkWatcher`** (the doorstep's cloud that ends early, and the one whose time runs
+## out), for a stated reason: the fault they hold was in the order of calls between
 ## the watch and that watcher (a cloud that ends early is asked `is_over()` on its last tick), which a fake that answers on
 ## cue cannot repeat, so the watcher is real over a fake map, view and route.
 ##
@@ -1445,8 +1446,9 @@ func _test_a_higher_thought_waits_out_the_standing_ones_first_second_and_an_urge
 			"a waiting thought that no longer holds when the second is over is never put up (%s)" % [gone_lines])
 	_finish(third_her, third_watch)
 
-## **The watch tells a watcher each way its cloud comes down** (`HintWatcher.cloud_down()`): its time out, its obsolete second
-## out, another thought taking its place, a walk beginning; and not while it stands or is lowered under the exclamation mark.
+## **The watch tells a watcher each way its cloud comes down** (`HintWatcher.cloud_down()`): its obsolete second out,
+## another thought taking its place, a walk beginning; and not while it stands or is lowered under the exclamation mark.
+## Its time running out is the case below with the real watcher.
 func _test_a_watcher_is_told_each_way_its_cloud_comes_down(t: TestRunner) -> void:
 	var low := _Cue.new(HintKind.Kind.USE_ZEBRA)
 	var high := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)

@@ -869,8 +869,8 @@ func _test_a_walked_again_route_asks_nothing_at_the_start(t: TestRunner) -> void
 	t.check(watcher.asks(_frame_at(start)), "and asks when the park comes into view")
 
 ## **On day 1 the park's thought names the route's next step, at both its moments, and on day 2 it names none**
-## (inbox #2417 in golden-raven): the slim arrow's way is `TutorialRoute.way_to_park()` from where she stands, kept
-## while she walks it and over the tick the next step is another or none.
+## (inbox #2417 in golden-raven): the slim arrow's way is `TutorialRoute.way_to_park()` from where she stands at
+## each tick, another where the next step is another and none where there is none.
 func _test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t: TestRunner) -> void:
 	var park_block := Vector2i(1, 1)
 	var park := Lattices.game().block_rect(park_block)
