@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "name": "One car of the crowd at the slowest speed, driving at her where she stands in its lane",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1456,
+    2530
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 3,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "actors": [
+   {
+    "name": "car_north",
+    "kind": "car",
+    "at": [
+     1456,
+     2938
+    ],
+    "direction": "north",
+    "speed": 130
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "3.2p",
+  "duration": 3.2,
+  "capture_at": 1.5,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    90,
+    60
+   ]
+  },
+  "observations": []
+ }
+}

@@ -44,6 +44,7 @@ var _narrowest_sidewalk_px: float
 var _widest_sidewalk_px: float
 var _nearest_far_lane_px: float
 var _widest_px: float
+var _widest_road_px: float
 var _longest_period_px: float
 ## Where every tile of a map laid out on these streets lies, in px.
 var _grid: TileGrid
@@ -74,6 +75,7 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 	_widest_sidewalk_px = maxf(_up.sidewalk_px(), _across.sidewalk_px())
 	_nearest_far_lane_px = minf(_up.far_lane_px(), _across.far_lane_px())
 	_widest_px = maxf(_up.width_px(), _across.width_px())
+	_widest_road_px = maxf(_up.road_px(), _across.road_px())
 	_longest_period_px = maxf(_up.period_px(), _across.period_px())
 
 ## The section of the streets running up the screen or across it, its sidewalk and its road as wide as given and
@@ -130,6 +132,11 @@ func widest_street() -> int:
 ## The same in px.
 func widest_street_px() -> float:
 	return _widest_px
+
+## The wider of the two directions' roads, in px (`StreetSection.road_px()`): the furthest she ever has
+## to walk off a road, for a reach that has to be long enough whichever she stands on.
+func widest_road_px() -> float:
+	return _widest_road_px
 
 ## The narrower of the two directions' sidewalks, in px (`StreetSection.sidewalk_px()`): for a body
 ## that has to fit on whichever it stands on.
@@ -209,6 +216,15 @@ func offsets_at(tile: Vector2i) -> Vector2i:
 	var x := posmod(tile.x, _up_period)
 	var y := posmod(tile.y, _across_period)
 	return Vector2i(x if x < _up_width else -1, y if y < _across_width else -1)
+
+## **How wide the road is of the street a tile stands in**, in px: what somebody on it has to walk off. In
+## a junction box, which is in two streets, the wider of the two, since a car comes to her there from
+## either. `0` for a tile in no street.
+func road_px_at(tile: Vector2i) -> float:
+	var in_one_up := posmod(tile.x, _up_period) < _up_width
+	if posmod(tile.y, _across_period) < _across_width:
+		return _widest_road_px if in_one_up else _across.road_px()
+	return _up.road_px() if in_one_up else 0.0
 
 ## The street running up the screen where `vertical`, and across it where not, that `coordinate` lies
 ## in, or `-1` where it lies in a block (`StreetSection.street_at()`).

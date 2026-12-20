@@ -104,7 +104,7 @@ const PARTS := {
 	],
 	"streets": [
 		"_test_a_main_road_is_kept_by_its_lights",
-		"_test_a_signal_gives_her_time_to_cross",
+		"_test_the_wave_meets_a_green",
 		"_test_a_precinct_has_no_cars_in_it",
 		"_test_a_precinct_stops_the_street_that_crosses_it",
 		"_test_cars_do_not_enter_a_junction_they_cannot_leave",
@@ -549,7 +549,7 @@ func _mean_excitement(at: Vector2, seconds: float) -> float:
 ## before the car does, at the slowest a car ever goes. The horn's length against the carriageway
 ## and the horn's watch are that suite's.
 func _test_the_slowest_cars_horn_outruns_its_own_length(t: TestRunner) -> void:
-	t.check(Tuning.CAR_SPEED.x * Tuning.CAR_HORN_TIME > Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
+	t.check(Tuning.CAR_SPEED.x * Tuning.car_horn_time(Lattices.game().widest_road_px()) > Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
 			"even the slowest car sounds its horn from further off than its own length")
 
 ## Giving way has to be *visible from the kerb*, which means the braking starts well before
@@ -576,7 +576,7 @@ func _test_a_car_can_always_stop_for_a_zebra_it_can_see(t: TestRunner) -> void:
 	t.check(eases_from >= Tuning.CAR_SPEED.y,
 			"the fastest car eases off as the zebra comes into sight (%.0f against %.0f)"
 			% [eases_from, Tuning.CAR_SPEED.y])
-	t.check(CarStrategy.CAR_ZEBRA_APPROACH_BRAKE < CarStrategy.CAR_BRAKE,
+	t.check(CarStrategy.CAR_ZEBRA_APPROACH_BRAKE < Tuning.CAR_BRAKE,
 			"and the approach is gentler than the brake it keeps in reserve")
 
 ## M191: the horn's own watch reaches further than the strike's, so a fast car sounds it before
@@ -612,7 +612,8 @@ func _test_the_horn_watches_further_than_the_strike_does(t: TestRunner) -> void:
 
 	# Halfway between the two watches, so a few pixels of separation correction cannot land the
 	# test on the wrong side of either.
-	var distance := Tuning.CAR_ZEBRA_SIGHT + (Crowd.CAR_HORN_SIGHT - Tuning.CAR_ZEBRA_SIGHT) * 0.5
+	var watch := Tuning.car_horn_watch(Lattices.game().widest_road_px())
+	var distance := Tuning.CAR_ZEBRA_SIGHT + (watch - Tuning.CAR_ZEBRA_SIGHT) * 0.5
 	rig.global_position = agent.global_position + agent.heading() * distance
 	t.check(Tile.is_road(map.tile_type_at_world(rig.global_position)),
 			"she stands on the carriageway ahead of the car")
@@ -634,8 +635,8 @@ func _test_the_horn_watches_further_than_the_strike_does(t: TestRunner) -> void:
 	t.check(not first.is_empty() and first["distance"] > Tuning.CAR_ZEBRA_SIGHT
 			and agent.mood().is_startled(),
 			("a car %.0fpx off — beyond the strike's own watch (CAR_ZEBRA_SIGHT %.0fpx) but "
-			+ "inside the horn's (CAR_HORN_SIGHT %.0fpx) — sounds its horn")
-			% [distance, Tuning.CAR_ZEBRA_SIGHT, Crowd.CAR_HORN_SIGHT])
+			+ "inside the horn's (%.0fpx) — sounds its horn")
+			% [distance, Tuning.CAR_ZEBRA_SIGHT, watch])
 	t.check(not first.is_empty() and first["ahead"] == Vector2.INF,
 			"and the give-way scan still does not see her from beyond its own watch")
 	RunCity.simulation(_city).meet_her(null)
@@ -1171,16 +1172,10 @@ func _spine_cars_ignore_the_kerb(t: TestRunner) -> int:
 				% [cruising, agent.speed()])
 	return tested
 
-## The contract the light replaces the courtesy with: the amber clears the box, and the wave
-## meets a green. The side street's green against the walk across is test_tuning_fairness's.
-func _test_a_signal_gives_her_time_to_cross(t: TestRunner) -> void:
-	# The amber is a clearance period, so a car that has just committed has to be out of the box
-	# before the crossing arm goes green. Slowest car, longest box.
-	var box := Lattices.game().widest_street_px() + Tuning.CAR_STRIKE_HALF_LENGTH * 2.0
-	t.check(Tuning.SIGNAL_AMBER_SECONDS * Tuning.CAR_SPEED.x > box,
-			"the amber clears the junction it is protecting (%.0fpx of %.0f)"
-			% [Tuning.SIGNAL_AMBER_SECONDS * Tuning.CAR_SPEED.x, box])
-	# And the wave. This used to assert that the cycle is an even multiple of the travelling time,
+## The wave meets a green. The side street's green against the walk across, and the amber against the box
+## it clears, are test_tuning_fairness's.
+func _test_the_wave_meets_a_green(t: TestRunner) -> void:
+	# This used to assert that the cycle is an even multiple of the travelling time,
 	# on the grounds that it "lets both directions progress" — which is the condition upside down
 	# and was true of an arrangement that has never existed. *(M46.)* The property that is real is
 	# behavioural, so it is walked rather than restated: a car holding the progression speed down
@@ -2284,7 +2279,7 @@ func _closest_two_cars_in_a_lane() -> float:
 ## *reach* the speed its gap allows. If the headway were shorter than the time it takes to brake
 ## from cruise, the queue would resolve by interpenetration again however good the controller is.
 func _test_a_car_can_honour_the_headway_it_keeps(t: TestRunner) -> void:
-	var braking := Tuning.CAR_SPEED.y / CarStrategy.CAR_BRAKE
+	var braking := Tuning.CAR_SPEED.y / Tuning.CAR_BRAKE
 	t.check(Tuning.CAR_HEADWAY_TIME > braking,
 			"the headway (%.2fs) outlasts the time to stop from full speed (%.2fs)"
 			% [Tuning.CAR_HEADWAY_TIME, braking])

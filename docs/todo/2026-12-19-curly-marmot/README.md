@@ -25,9 +25,9 @@ Then, of the van of real size (`deeper-walks.png`, `i-long-van.png`, `j-wider-va
 5. [days-run-on-tiles-that-are-not-square.md](days-run-on-tiles-that-are-not-square.md): step U, the running game asked on a lattice whose tiles are not square.
 6. [the-ground-from-the-new-pieces.md](the-ground-from-the-new-pieces.md): step O.
 
-The flip G, the horn's step F and the steps H to K, T1 to T4 are the signed plans' own and stay in the entries golden-pelican and sandy-penguin; section 8 of the plan names what each waits for.
+The flip G and the steps H to K, T1 to T4 are the signed plans' own and stay in the entries golden-pelican and sandy-penguin; section 8 of the plan names what each waits for.
 
-**Steps G and I of golden-pelican wait for this entry**: G waits for F, W2, W4, S, C and U; I builds on the stance of step S. The plan changes the widths of the signed plans of golden-pelican and sandy-penguin, and the noise rule of azure-elk's (a noise is round and a quarter larger).
+**Steps G and I of golden-pelican wait for this entry**: G waits for W2, W4, S, C and U; I builds on the stance of step S. The plan changes the widths of the signed plans of golden-pelican and sandy-penguin, and the noise rule of azure-elk's (a noise is round and a quarter larger).
 
 **The band `now` and the absence of an `after:` line are the orchestrating session's ruling**, since the entry holds up work that is `now`. The player named no band.
 
