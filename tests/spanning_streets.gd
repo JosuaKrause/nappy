@@ -56,3 +56,16 @@ static func reaches_of(map: CityMap, segment: StreetNetwork.Segment, plans: Arra
 	for plan in plans:
 		reaches.append(Vector2(across(map, segment, plan.body_at()), plan.obstructs_within()))
 	return reaches
+
+## The place across `segment` and the reach either way across it of each solid piece of `plans`, where the body
+## stands once it is built (`BodyStance.of_plan()`), as `widest_gap()` reads them: what a body parked along its
+## street takes of the street's width, where `reaches_of()` reads its length.
+static func pieces_of(map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan]) -> Array[Vector2]:
+	var across_it := Vector2.DOWN if segment.horizontal else Vector2.RIGHT
+	var reaches: Array[Vector2] = []
+	for plan in plans:
+		for piece in BodyStance.of_plan(map, plan).pieces():
+			var shape := piece.ground_shape()
+			reaches.append(Vector2(across(map, segment, piece.center()),
+					absf(piece.axis().dot(across_it)) * shape.spine_half_length() + shape.rounding_radius()))
+	return reaches
