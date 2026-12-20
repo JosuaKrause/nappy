@@ -1,6 +1,6 @@
 extends "res://tests/crowd_street_rig.gd"
 ## The crowd against the things standing in the street: a café's tables, a construction band, a
-## kerbed van, a stall. *("yes every solid body should do that -- not necessarily force a turn
+## parked van, a stall. *("yes every solid body should do that -- not necessarily force a turn
 ## around but at least avoid the solid".)*
 ##
 ## Kept apart from `crowd_rig.gd` because that file already holds the longest cases on disk and these
@@ -629,7 +629,7 @@ func _test_a_walker_passes_a_crash_on_its_pavement(t: TestRunner, crowd: Crowd, 
 # "cars shouldn't avoid it. I noticed cars turning around even though the obstacle is on the
 # sidewalk. only things like a fallen tree (which blocks the whole street) should prevent cars from
 # entering" (playtest 78, 2026-09-19). A body stands on the tiles whose **middle** it covers, so
-# these two are the two ends of that one rule: a van at the kerb, which overhangs the carriageway
+# these two are the two ends of that one rule: a body at the kerb, which overhangs the carriageway
 # and takes none of it, and a tree across the street, which takes all of it.
 
 ## Stands a real row's own body on the street through the same `EventSpawner.footprint_of()`
@@ -651,12 +651,12 @@ func _offsets_of(covered: Array[Vector2i], base: int) -> Array:
 	offsets.sort()
 	return offsets
 
-## A van parked at the kerb takes its own lane of pavement and no carriageway at all, so both lanes
-## keep driving and a car goes past it.
+## A van parked on a street running up takes both lanes of its own pavement and no carriageway at all, so
+## both lanes keep driving and a car goes past it.
 ##
-## The van is `GroundShape.band(22.0)` and the kerb lane centre is 16px from the kerb, so its body
-## genuinely overhangs the road by six pixels — the tile the overhang lands in is the whole
-## question, and the record answers it by asking whether the middle of that tile is covered.
+## The van is `GroundShape.band(22.0)` and stands on the middle of its 64px pavement (`SidewalkStance`), 16px from
+## the line of either lane of it, so its body covers the middles of both tiles and 10px of the pavement are left
+## before the road.
 func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
 	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch to park a van on")
@@ -666,14 +666,14 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 	var base := corridor * Lattices.up().period()
 	var body_at := run.y + Lattices.across().period() + 2
 	var def := Shipped.rows().by_id("delivery_van")
-	t.check(def != null and def.sidewalk_lane() == EventDef.Pavement.AT_THE_KERB,
-			"'delivery_van' is the kerb-pinned row this test is about")
+	t.check(def != null and def.sidewalk_lane() == EventDef.Pavement.PARKED,
+			"'delivery_van' is the parked row this test is about")
 	var kerb_lane: int = Lattices.up().sidewalk_lanes()[1]
 	var covered := _stand_a_row(map, def, Vector2(CrowdLanes.lane_centre(Lattices.up(), corridor, kerb_lane),
 			map.grid().rows().middle_of(body_at)))
 	var offsets := _offsets_of(covered, base)
-	t.check(offsets == [kerb_lane],
-			"a van at the kerb stands on its own lane of pavement and nothing else (offsets %s)"
+	t.check(offsets == [kerb_lane - 1, kerb_lane],
+			"a parked van stands on both lanes of its pavement and nothing else (offsets %s)"
 			% [offsets])
 
 	crowd.start_day(1, _rng(1), Vector2.ZERO)

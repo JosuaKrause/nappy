@@ -75,6 +75,8 @@ func run(t: TestRunner) -> void:
 	_test_only_a_car_that_drives_lies_along_its_heading(t)
 	_test_where_a_body_stands_is_read_from_one_place(t)
 	_test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t)
+	_test_a_parked_vehicle_stands_across_its_sidewalk(t)
+	_test_a_body_in_the_road_stands_on_its_lanes_line(t)
 	_test_a_spread_rotates_with_the_street(t)
 	_test_stationary_vehicles_face_their_street(t)
 	_test_a_crash_is_solid_only_where_its_cars_are(t)
@@ -166,13 +168,16 @@ func _rows_on_the_band_middle() -> Array[EventDef]:
 			rows.append(row)
 	return rows
 
-## **Standing a stood point gives the same point**, for each row that stands on its band's middle, on
-## both street axes, each of the street's six lanes and a point at the lane's middle and two off it:
+## **Standing a stood point gives the same point**, for each row that stands on its band's middle and each
+## parked one, on both street axes, each of the street's six lanes and a point at the lane's middle and two off it:
 ## the middle lies on the line between the band's two lanes, and a second standing read the lane
 ## past that line and moved the point half a tile toward the other lane. A point not yet stood still
 ## moves to the middle.
 func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 	var rows := _rows_on_the_band_middle()
+	for row in CatalogueRows.every():
+		if row.sidewalk_lane() == EventDef.Pavement.PARKED:
+			rows.append(row)
 	t.check(not rows.is_empty(), "there were rows to ask (%d)" % rows.size())
 	var asked := 0
 	var moved := 0
@@ -181,7 +186,7 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 		var map := SidewalkStreets.new(north_south)
 		var across := Vector2.RIGHT if north_south else Vector2.DOWN
 		for lane in Lattices.game().streets(north_south).width():
-			var tile := Vector2i(lane + 12, 20) if north_south else Vector2i(20, lane + 12)
+			var tile := Vector2i(lane + 14, 20) if north_south else Vector2i(20, lane + 14)
 			for from_the_middle: float in [0.0, 5.0, -9.0]:
 				var built := map.tile_to_world(tile) + across * from_the_middle
 				for row in rows:
@@ -203,8 +208,8 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 			"the roadblock stood at its kerb is stood where it is")
 	t.check(asked == (Lattices.up().width() + Lattices.across().width()) * 3 * rows.size() and moved == 0,
 			"a stood point is stood where it is: %d of %d moved" % [moved, asked])
-	# The four sidewalk lanes of a street each move to their band's middle, half a tile from where
-	# they were built: the guard that the sweep above is not asking points that never move.
+	# From each of the four sidewalk lanes of a street the body moves off the lane's middle it was
+	# built at: the guard that the sweep above is not asking points that never move.
 	t.check(unstood == 0, "a sidewalk point built at a lane's middle is moved (%d stayed)" % unstood)
 
 ## **A stance made from a point already stood lays its pieces out where its build point's
@@ -217,7 +222,7 @@ func _test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t: TestRu
 	for north_south: bool in [false, true]:
 		var map := SidewalkStreets.new(north_south)
 		for lane in Lattices.game().streets(north_south).width():
-			var tile := Vector2i(lane + 12, 20) if north_south else Vector2i(20, lane + 12)
+			var tile := Vector2i(lane + 14, 20) if north_south else Vector2i(20, lane + 14)
 			var built := map.tile_to_world(tile)
 			for row in _rows_on_the_band_middle():
 				var from_build := BodyStance.of(map, row, built, Vector2.RIGHT).pieces()
@@ -234,7 +239,7 @@ func _test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t: TestRu
 
 func _test_a_planned_body_stands_where_its_plan_was_placed(t: TestRunner) -> void:
 	var map := SidewalkStreets.new(false)
-	var at := map.tile_to_world(Vector2i(20, 12))
+	var at := map.tile_to_world(Vector2i(20, 14))
 	for id: String in ["market_stall", "roadblock", "car_accident"]:
 		var row := Shipped.rows().by_id(id)
 		var plan := EventPlan.new(row, at)
@@ -313,12 +318,12 @@ func _test_only_a_car_that_drives_lies_along_its_heading(t: TestRunner) -> void:
 
 ## **Where a body stands once built is `BodyStance.of()`'s one answer**, which a body
 ## moved after dawn (`EventInstance.move_to()`) takes as a new body does: on a pavement lane, a
-## stationary solid row the pavement does not pin is stood on the middle of its band; on a
-## carriageway lane, a row that spans the street is stood on the kerb beside it; a mobile row, a
+## stationary solid row the pavement does not pin is stood on the middle of its band and a parked
+## vehicle where one stands across its sidewalk; on a carriageway lane, a row that spans the street is stood on the kerb beside it; a mobile row, a
 ## pinned one or one with no body where it is put.
 func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 	var map := SidewalkStreets.new(false)
-	var lane := Vector2i(20, 12)
+	var lane := Vector2i(20, 14)
 	t.check(map.pavement_inward(lane) != Vector2i.ZERO, "the street has a pavement lane to stand a body on")
 	var at := map.tile_to_world(lane)
 	var solid_unpinned := 0
@@ -327,8 +332,10 @@ func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 		var is_centred := def.stands_on_its_band_middle()
 		if is_centred:
 			solid_unpinned += 1
-		t.check((stands != at) == is_centred,
-				"%s stands %s" % [def.id(), "on the middle of its band, off its lane" if is_centred else "where it is put"])
+		var is_parked := def.sidewalk_lane() == EventDef.Pavement.PARKED
+		t.check((stands != at) == (is_centred or is_parked),
+				"%s stands %s" % [def.id(), "on the middle of its band, off its lane" if is_centred
+				else "parked across its sidewalk" if is_parked else "where it is put"])
 	t.check(solid_unpinned > 0, "the catalogue has a stationary solid row the pavement does not pin")
 	var on_the_road := _carriageway_point()
 	t.check(on_the_road != Vector2.INF, "the street has a carriageway lane beside a kerb")
@@ -352,21 +359,20 @@ func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 	t.check(at_the_kerb > 0, "the catalogue has a row that spans the street and stands at its kerb")
 	t.check(in_the_middle > 0, "and a row that closes its street and stands on the middle of it")
 
-## **The kerb exception must not silently regress.** `delivery_van` and `ice_cream_van` are
-## `pavement_side == AT_THE_KERB` on purpose, so a body stood on a kerb lane's pavement is left flush
-## against the kerb where a body with any `pavement_side`, `construction`, is stood on the middle of
-## the two-lane band. That a kerb-parked van still leaves no line to the frontage is
-## `tests/test_events_catalogue.gd`'s arithmetic.
+## **The kerb exception must not silently regress.** `food_cart` is `pavement_side == AT_THE_KERB` on
+## purpose, so a body stood on a kerb lane's pavement is left flush against the kerb where a body with any
+## `pavement_side`, `construction`, is stood on the middle of the two-lane band. That it leaves her a lane is
+## `tests/test_sidewalk_is_shut.gd`'s.
 func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: TestRunner) -> void:
 	var map := SidewalkStreets.new(true)
 	# The kerb lane of a north-south street's near-start pavement pair — a sidewalk's width less one
 	# is the tile whose road-side neighbour is the carriageway.
 	var kerb_tile := Vector2i(Lattices.game().sidewalk() - 1, Lattices.across().width() + 3)
 
-	var van := Shipped.rows().by_id("delivery_van")
-	var parked := BodyStance.of(map, van, map.tile_to_world(kerb_tile), Vector2.RIGHT)
-	t.check(parked.center().is_equal_approx(map.tile_to_world(kerb_tile)),
-			"'delivery_van' (AT_THE_KERB) is left exactly where it was placed, not re-centred")
+	var cart := Shipped.rows().by_id("food_cart")
+	var pinned := BodyStance.of(map, cart, map.tile_to_world(kerb_tile), Vector2.RIGHT)
+	t.check(pinned.center().is_equal_approx(map.tile_to_world(kerb_tile)),
+			"'food_cart' (AT_THE_KERB) is left exactly where it was placed, not re-centred")
 
 	# The exemption is meaningful, not a no-op: an ANY-`pavement_side` body sited on the very same
 	# tile does get moved, onto the middle of the two-lane band — half a tile from the tile centre,
@@ -377,6 +383,61 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 			+ Vector2(map.pavement_inward(kerb_tile)) * (Tuning.TILE_SIZE * 0.5)
 	t.check(centred.center().is_equal_approx(band_centre),
 			"'construction' (pavement_side ANY) is re-centred onto the pavement band")
+
+## **Where a parked vehicle stands across each sidewalk of each kind of street**, in px from its street's low edge,
+## worked out by hand on the game's streets (sidewalks of 64) and the player's (80 on a street running up, 72 on one
+## across): on a street up the middle of the sidewalk; on one across 27 free up the screen of it on both sidewalks, or
+## all there is where that is less. The van's body is 44px wide, the ice cream van's 48 and the raid's van's 88, which is
+## deeper than any sidewalk and so is centered. A plan reads the same place with no map (`EventPlan.body_at()`).
+func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
+	# The lattice, the row, then the low and the high sidewalk of a street up and of one across.
+	var by_hand: Array[Array] = [
+		[Lattices.game(), "delivery_van", 32.0, 160.0, 42.0, 170.0],
+		[Lattices.game(), "skip", 32.0, 160.0, 42.0, 170.0],
+		[Lattices.game(), "ice_cream_van", 32.0, 160.0, 40.0, 168.0],
+		[Lattices.game(), "moving_van", 32.0, 160.0, 40.0, 168.0],
+		[Lattices.game(), "night_raid", 32.0, 160.0, 32.0, 160.0],
+		[Lattices.the_players_streets(), "delivery_van", 40.0, 248.0, 49.0, 217.0],
+		[Lattices.the_players_streets(), "repair_van", 40.0, 248.0, 48.0, 216.0],
+		[Lattices.the_players_streets(), "night_raid", 40.0, 248.0, 36.0, 204.0],
+	]
+	for case: Array in by_hand:
+		var lattice: StreetLattice = case[0]
+		var id: String = case[1]
+		var row := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id(id)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			for high: bool in [false, true]:
+				var want: float = case[2 + (2 if horizontal else 0) + (1 if high else 0)]
+				var offset := segment.section().curb_lanes()[1 if high else 0]
+				var first := segment.tile_rect().position
+				var plan := EventPlan.new(row, map.tile_to_world(
+						first + (Vector2i(3, offset) if horizontal else Vector2i(offset, 3))))
+				var stands := BodyStance.of_plan(map, plan).center()
+				var name := "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk)" % [id,
+						"high" if high else "low", "across" if horizontal else "up", segment.section().sidewalk_px()]
+				t.close_to(SpanningStreets.across(map, segment, stands), want, name)
+				t.check(plan.body_at().is_equal_approx(stands),
+						"%s is read in the same place with no map (%s, %s)" % [name, plan.body_at(), stands])
+
+## **A body that stands in a lane of the road stands on the lane's line** (`StreetLane.line()`): on the player's street
+## running up, 32px from its curb, where the tile it is put on has its middle 22px from it; on one running across, on the
+## tile's own middle, 24px; and on the middle tile of a road three wide, which names no lane, where it is put.
+func _test_a_body_in_the_road_stands_on_its_lanes_line(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var row := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id("lane_crater")
+	var map := SpanningStreets.map_of(lattice)
+	# Whether the street runs across, the tile across it, and the px from the street's low edge.
+	for case: Array in [[false, 2, 112.0], [false, 3, 144.0], [false, 4, 176.0], [true, 2, 96.0], [true, 3, 144.0]]:
+		var horizontal: bool = case[0]
+		var offset: int = case[1]
+		var want: float = case[2]
+		var segment := SpanningStreets.street_of(lattice, horizontal)
+		var tile := segment.tile_rect().position + (Vector2i(3, offset) if horizontal else Vector2i(offset, 3))
+		var stands := BodyStance.of(map, row, map.tile_to_world(tile), Vector2.RIGHT).center()
+		t.close_to(SpanningStreets.across(map, segment, stands), want,
+				"a crater in the road's tile %d of a street running %s" % [offset, "across" if horizontal else "up"])
 
 ## **A spread's rotation is a property of the street it stands on.** Playtest 13 and 19 both report
 ## it from play: *"they're always horizontal even when they should be vertical."* A tile whose `x`

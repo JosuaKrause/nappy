@@ -2,7 +2,7 @@ extends RefCounted
 ## `PlanBuilder`, the entry a recipe sites an authored row by (`place_at()`): the day's spacing,
 ## asked of the builder the game makes (`GamePlanBuilder.over()`) over the cached generated map of a
 ## seed with no city round it, since the spacing reads the candidate, the plans standing and the map
-## alone. And which way `build()` faces a vehicle parked at a curb, over a hand-laid street.
+## alone. And which way `build()` faces a parked vehicle, over a hand-laid street.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
@@ -14,7 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
 
-## **A vehicle parked at a curb heads the way the traffic beside it goes** (inbox #2332 in
+## **A parked vehicle heads the way the traffic beside it goes** (inbox #2332 in
 ## pebbly-otter), on each of the four sidewalks a street has:
 ## every row that parks is built on one tile of each. Its heading spends no draw of the day's
 ## stream, so a seed's day is the same day. A row that stands at the curb and is no vehicle, and a

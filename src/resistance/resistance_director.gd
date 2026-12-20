@@ -2876,7 +2876,7 @@ static func target_ground(map: CityMap, day: int,
 ##
 ## **Never inside a solid event body, either — but checked after the draw, not folded into the
 ## pool.** `CityMap.is_obstructed()` is the day's own record of where a café's tables, a
-## construction band, a kerbed van or any other stationary body stands, filled by
+## construction band, a parked van or any other stationary body stands, filled by
 ## `EventManager.start_day()` from the dawn's plan before this director ever runs and by each unit
 ## as it draws (`EventStreaming.add()`) — an open, walkable tile can still have a body parked on it,
 ## which `is_walkable()` has no way to see.

@@ -40,7 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t)
 	_test_spread_classification_follows_every_look_and_copy(t)
 	_test_a_spread_body_fits_the_ground_it_stands_on(t)
-	_test_a_kerbed_body_still_pins_the_frontage(t)
+	_test_a_centred_fence_reaches_past_both_edges_of_its_sidewalk(t)
 	_test_a_roadblock_covers_its_own_sidewalk_and_the_road(t)
 	_test_a_closing_roadblock_covers_all_of_its_street(t)
 	_test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t)
@@ -278,7 +278,7 @@ func _find_deep_copies(folder: String, into: Array[String]) -> void:
 
 ## A `SIDEWALK` tile is one lane of a two-lane pavement, two tiles (64px) wide
 ## in total, and it is one piece of walkable ground rather than two lanes a body has to fit inside
-## one of. `BodyStance._centred_on_the_pavement_band()` moves a stationary, unpinned
+## one of. `BodyStance` moves a stationary, unpinned
 ## (`pavement_side == ANY`) body from the lane tile `EventScheduler` chose to the middle of that
 ## whole band, so this is half of the *band*, not half of a *lane*.
 static func _sidewalk_spread_clearance() -> float:
@@ -287,7 +287,7 @@ static func _sidewalk_spread_clearance() -> float:
 ## A `ROAD` or `CROSSING` tile sits much further from a building line: a sidewalk and half
 ## a tile, worst case, because it is one of the carriageway tiles in the middle of the
 ## corridor rather than at either edge of it. `CityMap.pavement_inward()` answers zero for either,
-## by design, so `_centred_on_the_pavement_band()` leaves such a body where the scheduler put it.
+## by design, so such a body stands on its lane's line, which is where the scheduler put it on a tile of 32px.
 static func _carriageway_spread_clearance() -> float:
 	return (Lattices.game().sidewalk() + 0.5) * Tuning.TILE_SIZE
 
@@ -489,7 +489,7 @@ func _test_the_food_cart_is_a_pinch_she_can_squeeze_past(t: TestRunner) -> void:
 
 ## **The repair van is a wall by fit and by nothing else** *(minty-hedgehog 13: "sewer/cable/electricity
 ## repair van with orange cones and manhole")*: on every day it stands it is placed as a wall
-## (`EventScheduler.role_for()`), since its body at the kerb leaves no line along the sidewalk it
+## (`EventScheduler.role_for()`), since its body parked on its sidewalk leaves no line along the one it
 ## stands on (`EventScheduler.leaves_no_line_along_a_sidewalk()`); and not by cost, since it does not
 ## end the day, walking through it costs under `EventScheduler.WALL_WORTH_OF_COST`, and what it
 ## charges for reaches no far lane (`EventDef.reaches_the_far_lane()`). So the day spreads it along
@@ -507,7 +507,7 @@ func _test_the_repair_van_is_a_wall_by_fit_and_not_by_cost(t: TestRunner) -> voi
 				"day %d: the repair van is placed as a wall (role %d)" % [day, role])
 	t.check(days > 0, "the repair van stands on some day of the run (%d)" % days)
 	t.check(EventScheduler.leaves_no_line_along_a_sidewalk(row),
-			"its %.0fpx body at the kerb leaves no line along its sidewalk" % row.obstructs_within())
+			"its %.0fpx body leaves no line along its sidewalk" % row.obstructs_within())
 	t.check(not row.ends_the_day() and not row.reaches_the_far_lane()
 			and row.walk_through_cost() < EventScheduler.WALL_WORTH_OF_COST,
 			"and it is no wall by cost (%.1f points to walk through it, where %.1f makes a wall)"
@@ -645,28 +645,12 @@ func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 					% [def.id(), half * 2.0, clearance * 2.0, tile_type])
 	t.check(checked >= 5, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
 
-## **The kerb exception must not silently regress.** `delivery_van` and `ice_cream_van` are
-## `pavement_side == AT_THE_KERB` on purpose — `EventCatalogue`'s own docstring is "a parked van
-## belongs at the kerb" — so `_centred_on_the_pavement_band()` must leave them flush against it
-## rather than re-centring them onto the pavement band the way `construction` is (where each stands
-## is `tests/test_body_stance.gd`'s). A kerb-parked
-## `VEHICLE_BODY` (44px across) still has to leave a gap to the frontage narrower than the pram, or
-## the row stops being an obstacle: `docs/EVENTS.md`'s `delivery_van` row reads that placement as
-## "a **wall** by physical fit", and the gap is the exact shape of "no line to walk."
-func _test_a_kerbed_body_still_pins_the_frontage(t: TestRunner) -> void:
-	var kerb_edge := Tuning.TILE_SIZE * 0.5
-	var band := Lattices.game().sidewalk() * Tuning.TILE_SIZE
-	var frontage_gap := (band - kerb_edge) - EventCatalogue.VEHICLE_BODY
-	t.check(frontage_gap < Tuning.PLAYER_BODY_RADIUS * 2.0,
-			"a %.0fpx VEHICLE_BODY at the kerb leaves %.0fpx to the frontage, narrower than the "
-			% [EventCatalogue.VEHICLE_BODY, frontage_gap]
-			+ "%.0fpx pram" % (Tuning.PLAYER_BODY_RADIUS * 2.0))
-
+## **A fence centred on its sidewalk is in the way on both its lanes**, stated as the arithmetic that decides it rather
+## than as a distance: with `construction` centred on the band, no point on the pavement is far enough from it to clear
+## `obstructs_within() + PLAYER_BODY_RADIUS`. What every other row that shuts a sidewalk leaves of it is
+## `tests/test_sidewalk_is_shut.gd`'s, the vans parked across theirs included.
+func _test_a_centred_fence_reaches_past_both_edges_of_its_sidewalk(t: TestRunner) -> void:
 	var barrier := Shipped.rows().by_id("construction")
-	# And the payoff, stated as the arithmetic that decides it rather than as a distance: with
-	# `construction` centred on the band, no point on the pavement is far enough from it to clear
-	# `obstructs_within() + PLAYER_BODY_RADIUS` — the pram cannot pass on either lane, which is what
-	# "the only Act I event that is physically in the way" means.
 	var half_band := Lattices.game().sidewalk() * Tuning.TILE_SIZE * 0.5
 	t.check(barrier.obstructs_within() + Tuning.PLAYER_BODY_RADIUS > half_band,
 			"a centred 'construction' (%.0fpx + %.0fpx pram) reaches past either edge of the %.0fpx "

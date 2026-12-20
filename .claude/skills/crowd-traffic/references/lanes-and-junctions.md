@@ -161,9 +161,9 @@ its two streets, so the two directions are kept apart.
 
 **A car's swept body in a turn asks the tiles**, since an arc is in no lane.
 
-**Counting every tile a body touches instead is not conservative, it is wrong at the kerb.** A van
-pinned to the kerb overhangs its lane tile by a few pixels, which would put a whole lane of
-carriageway in the record and turn every car on that street for something parked on the sidewalk.
+**Counting every tile a body touches instead is not conservative, it is wrong at the kerb.** A
+body that reaches a few pixels over the kerb would put a whole lane of carriageway in the record and
+turn every car on that street for something standing on the sidewalk.
 
 ## Sampling a tile grid by stepping world points aliases
 

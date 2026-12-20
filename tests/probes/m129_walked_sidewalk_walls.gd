@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## `EventScheduler.leaves_no_line_along_a_sidewalk` asks two questions of a row's own numbers now:
 ## a **cost** one (`EventDef.reaches_the_far_lane()`, "what does this row bill a passer-by")
-## and a **physical** one (`_closes_the_band_by_its_own_placement`, "does a passer-by have anywhere
+## and a **physical** one (`EventDef.shuts_its_sidewalk()`, "does a passer-by have anywhere
 ## left to stand"), and either is enough to make the row a wall — refused a route cell entirely by
 ## `RowGround._times_for_role()`. Both are asked once, from the def alone, before a tile is ever chosen, by the
 ## placement's own ground (`RowGround.offers_for_role()`). This probe checks the result of that decision against the day as

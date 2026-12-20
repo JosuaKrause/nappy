@@ -199,8 +199,8 @@ func held_by(plan: EventPlan) -> Array[Solid]:
 ## A placement's pieces as they stand for the whole walk — its own body, and its successor's
 ## where it leaves a solid one — with nothing for a mobile row or one with no body. Each is
 ## `BodyStance.pieces()`, the layout `EventInstance.setup()` stands a stationary body by,
-## asked of the stance made from where the plan was placed: recentred on the pavement band unless
-## `pavement_side` pins it or on the kerb beside its lane for a row that stands at its kerb, its
+## asked of the stance made from where the plan was placed: across its sidewalk where the row
+## stands on one (`SidewalkStance`) or on the kerb beside its lane for a row that stands at its kerb, its
 ## pieces laid along the street's own spread axis.
 func solids_of(plan: EventPlan) -> Array[Solid]:
 	var found: Array[Solid] = []

@@ -131,6 +131,14 @@ func _prepare(tag: String, parent: Node) -> void:
 		body.stand_in_the_wall()
 	corridor = Corridor.of(_tree)
 
+## Where the bodies of the region wall's doors stand.
+func doors() -> PackedVector2Array:
+	return _doors
+
+## The tutorial route the day was planned with, or null.
+func tutorial_route() -> TutorialRoute:
+	return _route
+
 ## What stands for the day before the dawn places anything: the seals and the region wall's bodies.
 func standing() -> Array[EventPlan]:
 	return _standing.duplicate()

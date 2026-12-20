@@ -19,6 +19,10 @@ extends RefCounted
 ##   times, the far sidewalk of a route's street and a turning one street out alike, a gap `gap`
 ##   times that, and ground further out once; one that ends the day is offered ground two turnings
 ##   out `deep` times and the rim once; a wall by its fit alone is offered what friction is.
+## - **A parked vehicle never shuts the crossing street's sidewalk**: one so long that it would leave her
+##   under 28px of it is refused the tile beside the junction and offered the next one, on the game's
+##   streets and on the player's, where each street's tiles and sidewalks are another width. No row of
+##   the catalogue is that long, so the vehicle is drafted here.
 ## - **A row that stands only in alleys is refused an alley the routes run down**, and offered one
 ##   a turning away.
 
@@ -77,6 +81,7 @@ func run(t: TestRunner) -> void:
 	_test_friction_is_drawn_onto_the_routes_streets(t)
 	_test_a_wall_never_stands_on_a_route(t)
 	_test_an_alley_row_is_refused_an_alley_the_routes_run_down(t)
+	_test_a_long_vehicle_keeps_a_corner_open(t)
 	_test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t)
 
 ## A row that stands on `type`, in the lane `side` of a sidewalk, one that ends the day when `lethal`.
@@ -229,6 +234,46 @@ func _test_an_alley_row_is_refused_an_alley_the_routes_run_down(t: TestRunner) -
 	var anywhere := elsewhere_too.build()
 	t.check(ground.offers_for_role(anywhere, GameEnums.BlockerRole.FRICTION).has(required),
 			"and a row that stands elsewhere too is offered it")
+
+## A silent vehicle parked along its street that reaches `reach` px along it either way.
+func _parked(reach: float, lattice: StreetLattice) -> EventDef:
+	var draft := EventDraft.new("", lattice)
+	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
+	draft.body(BodySpec.solid(GroundShape.segment(reach - 22.0, 22.0)).walked_round().parked()
+			.parked_along_its_street())
+	draft.in_the_lane(EventDef.Pavement.PARKED)
+	return draft.build()
+
+## **A vehicle parked beside a junction leaves her the crossing street's sidewalk**, 28px of it to walk along. One that
+## reaches 70px along its street leaves, from the tile beside the junction box, the 16px to the box and the crossing
+## sidewalk's width less those 70: 10px on the game's streets (64px), 18 and 26 on the player's (72 and 80px). Each is
+## refused, and the next tile, 32px further from the box, is offered. A delivery van's 22px is offered the first.
+func _test_a_long_vehicle_keeps_a_corner_open(t: TestRunner) -> void:
+	# The lattice, whether the vehicle's street runs across the screen, and what it leaves from the tile beside the box.
+	for case: Array in [
+		[Lattices.game(), false, 10], [Lattices.game(), true, 10],
+		[Lattices.the_players_streets(), false, 18], [Lattices.the_players_streets(), true, 26],
+	]:
+		var lattice: StreetLattice = case[0]
+		var across: bool = case[1]
+		var left: int = case[2]
+		var map := SpanningStreets.map_of(lattice)
+		var ground := RowGround.new(map, null, false, RowGround.Weights.new(), Callable())
+		var long := ground.offers_for(_parked(70.0, lattice))
+		var short := ground.offers_for(_parked(22.0, lattice))
+		var segment := SpanningStreets.street_of(lattice, across)
+		var rect := segment.tile_rect()
+		var length := rect.size.x if across else rect.size.y
+		for curb in segment.section().curb_lanes():
+			for from_the_end in 2:
+				for end: int in [from_the_end, length - 1 - from_the_end]:
+					var tile := rect.position + (Vector2i(end, curb) if across else Vector2i(curb, end))
+					var name := "%d tiles from a junction on a street running %s with %.0fpx sidewalks crossing it" % [
+							from_the_end, "across" if across else "up",
+							lattice.cross_streets(not across).sidewalk_px()]
+					t.check(long.has(tile) == (from_the_end > 0), "a vehicle reaching 70px is %s %s, where it leaves %dpx"
+							% ["offered" if from_the_end > 0 else "refused", name, left + 32 * from_the_end])
+					t.check(short.has(tile), "a vehicle reaching 22px is offered %s" % name)
 
 ## **A tile asked alone is answered as the whole map is**: `offers_for_role_at()` says of every tile
 ## of the map, and of a few off it, what `offers_for_role().has()` does, for every lane of the

@@ -1113,10 +1113,9 @@ static func _the_walls_road_body(def: EventDef) -> EventDef:
 	draft.body(def.body().spanning(BodySpec.Span.ROAD))
 	return draft.build()
 
-## A soft seal: one body per pavement, at the lane nearest the kerb — which is where a kerbed row
-## like `delivery_van` already wants to be, and where any other row's own auto-centring
-## (`BodyStance._centred_on_the_pavement_band`) puts it regardless of which of the pavement's
-## two lanes this names.
+## A soft seal: one body per pavement, put on the lane nearest the kerb, which is where a parked row
+## like `delivery_van` is placed, and standing across its pavement as its row does
+## (`SidewalkStance`), which shuts it.
 static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_ids: Array[String], along: int = -1) -> Array[EventPlan]:
 	var tiles := _cross_section_tiles(segment, along)
@@ -1212,7 +1211,8 @@ static func sealed_variant(def: EventDef, suppress_recenter: bool) -> EventDef:
 static func sealed_draft(def: EventDef, suppress_recenter: bool) -> EventDraft:
 	var draft := def.redraft()
 	draft.aftermath(Aftermath.none())
-	if suppress_recenter and def.sidewalk_lane() == EventDef.Pavement.ANY:
+	if suppress_recenter and (def.sidewalk_lane() == EventDef.Pavement.ANY
+			or def.sidewalk_lane() == EventDef.Pavement.PARKED):
 		draft.in_the_lane(EventDef.Pavement.AT_THE_KERB)
 	return draft
 

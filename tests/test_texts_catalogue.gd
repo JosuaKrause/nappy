@@ -38,6 +38,7 @@ const _ALLOWED_FILES := {
 	"res://src/visuals/atlas_library.gd": "atlas and ground-layer errors reported to a developer",
 	"res://src/visuals/ground_layers.gd": "atlas and ground-layer errors reported to a developer",
 	"res://src/events/model/event_scheduler.gd": "placement reasons written to the run log",
+	"res://src/events/data/sidewalk_stance.gd": "why a row may not stand on a sidewalk, which the error on load says",
 	"res://src/events/simulation/events_ahead.gd": "log notes about what is placed while she walks",
 	"res://src/events/simulation/walk_siting.gd": "the reasons her walk's siting waited, written to the run log",
 	"res://src/events/simulation/warning_board.gd": "log notes about a warning withdrawn",

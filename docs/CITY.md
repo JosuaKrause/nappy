@@ -1211,7 +1211,7 @@ of her.
   at any price, because *"a wall is also when you physically cannot walk through"*. That last
   reading splits into two: a row wide or loud enough to also cost her something (`EventDef.line_reach()`
   crossing the sidewalk's own far lane) is a wall **by cost**; a silent, narrow body that leaves no
-  lane purely by where it stands (`delivery_van`, pinned `AT_THE_KERB`) is a wall **by fit**, and
+  lane purely by where it stands (`delivery_van`, parked across its sidewalk) is a wall **by fit**, and
   the two are weighted differently below. For a row that **paces**, "where it stands" is its beat,
   so that last question is asked of the placement rather than of the row: a beat she can leave, at
   a crossing or by a side route, is friction and a beat she cannot is a wall — and a beat wide
@@ -1657,6 +1657,8 @@ So **on a route street carrying a pacing row, the rows reaching that street are 
 whether a walk from one of its junctions to the other survives. Both directions of the collision are
 the same question and both are refused: a pacing row may not take ground where what is already there
 would close its opening, and a standing row may not take the opening a pacing row already leaves.
+A body counts with her own 14px beside it, where it stands on its street, as it does on a walked sidewalk: a van
+parked across a sidewalk shuts it, though the van charges her nothing.
 
 **It is scoped to the streets a pacing row stands on**, which is what keeps it from being a second,
 wider copy of the width rule. Two standing rows closing a street between them is a different shape,
