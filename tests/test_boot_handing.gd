@@ -5,7 +5,8 @@ extends RefCounted
 ## touch her), and every world's events are handed the cover of the on-screen controls (the day's
 ## city, the escape's city), so the joystick scheme's covered corners are out of sight in each, and
 ## the day director is handed the run's `--spawn` target and `--meters` override, which move where she
-## starts and what the baby's bars hold once the first day runs.
+## starts and what the baby's bars hold once the first day runs, and the city is handed the view the
+## screen draws, which its parks' people ask before they draw a motion.
 ##
 ## **Combined by composition, for this reason:** the guarantee is what `main` hands the worlds it builds
 ## (the crowd her, the events the controls' cover), and `main` is the composition root that does the
@@ -35,6 +36,10 @@ const _SCRATCH_SAVE := "user://test_boot_handing_scratch.json"
 const BEHIND_THE_TITLE_TICKS := 5
 ## How far from the doorstep she is carried: well beyond the patch the crowd simulates round her.
 const CARRIED_AWAY := Vector2(600.0, 0.0)
+## How much of the game a park is watched for, in seconds, longer than any of its people stays without a
+## motion, and how much faster than the clock on the wall.
+const PARK_WATCHED := 8.0
+const FASTER := 4.0
 ## The run every boot here plays: the seed handed to its configuration.
 const SEED := 4242
 
@@ -44,6 +49,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_escapes_city_is_handed_the_controls_cover(t)
 	await _test_the_day_director_is_handed_the_spawn_target_and_the_meters(t)
 	await _test_polygon_shadows_reaches_the_library_every_shadow_is_built_from(t)
+	await _test_the_citys_people_are_handed_the_screens_view(t)
 
 ## A boot of a run made for it (`tests/seat.gd`): the seat holds the run the game plays and the node
 ## its sitting is parked in, and `booted` is the boot over it. Freed by `end()`.
@@ -154,3 +160,40 @@ func _test_polygon_shadows_reaches_the_library_every_shadow_is_built_from(t: Tes
 	t.check(ShadowChildren.of(Boot.player(polygons.booted.main)).is_empty(),
 			"a boot given --polygon-shadows leaves her no shadow node")
 	polygons.end()
+
+## **The city is handed the one view the game draws with** (`City.use_the_drawn_view()`): at a large park, its people
+## on the screen are drawn as they move, and those prepared round it and off it not once, where a person whose
+## view is no screen's moves everywhere. Read off the figures' own drawing in the booted game.
+func _test_the_citys_people_are_handed_the_screens_view(t: TestRunner) -> void:
+	var played := await _boot(t, Callable(), ["--seed", str(SEED), "--day", "3", "--spawn", "zone", "--invincible"])
+	var main := played.booted.main
+	await Boot.press_title(t, main, "Tap")
+	for _frame in 5:
+		await t.get_tree().process_frame
+	var viewport := main.get_viewport()
+	var shown := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
+	var beyond := shown.grow(DrawnView.MARGIN + maxf(ParkPersonLook.REACH.size.x, ParkPersonLook.REACH.size.y))
+	var city := Boot.city(main)
+	var on_it := [0, 0]
+	var off_it := [0, 0]
+	for figure in city.park_people_within(Rect2(Vector2.ZERO, city.map().world_size())):
+		if not figure.residence().is_resident():
+			continue
+		if shown.has_point(figure.position):
+			on_it[0] += 1
+			figure.draw.connect(func() -> void: on_it[1] += 1)
+		elif not beyond.has_point(figure.position):
+			off_it[0] += 1
+			figure.draw.connect(func() -> void: off_it[1] += 1)
+	var clock := Engine.time_scale
+	Engine.time_scale = FASTER
+	var watched := 0.0
+	while watched < PARK_WATCHED:
+		await t.get_tree().process_frame
+		watched += t.get_process_delta_time()
+	Engine.time_scale = clock
+	t.check(on_it[0] > 0 and on_it[1] > 0, "the %d people on the screen are drawn as they move (%d times)"
+			% [on_it[0], on_it[1]])
+	t.check(off_it[0] > 0 and off_it[1] == 0, "the %d prepared off it are not (%d times)"
+			% [off_it[0], off_it[1]])
+	played.end()

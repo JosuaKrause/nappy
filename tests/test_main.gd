@@ -1267,6 +1267,11 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 	booted.free_all()
 	seat.end()
 
+## The room `figure` is given, as world ground.
+func _room_of(figure: ParkFigure) -> Rect2:
+	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
+	return Sprites.standing_rect(figure.position, room)
+
 ## **Day 1's opening shot drives cars on the pan and keeps them out of the home block's picture, sits
 ## the park's squirrels from its first frame, and fades into play** (inbox #2088 in freckled-owl).
 ## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
@@ -1362,7 +1367,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	if squirrels.size() == 1:
 		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
 		for figure in city.park_people_within(park):
-			if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(group):
+			if _room_of(figure).intersects(group):
 				overlaps += 1
 	t.check(overlaps == 0, "none of the park's people stands where the squirrels do (%d)" % overlaps)
 	t.check(not is_instance_valid(fade) or fade.is_queued_for_deletion(),
