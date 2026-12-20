@@ -1,0 +1,11 @@
+# A lamp stands at a corner of every ordinary crossing
+
+**Step 2 of the plan** (sections 1.2 and 2.3). **She sees:** the first new thing, a lamp at a corner of every ordinary crossing, dark.
+
+**The player's words:** the player likes "street lights" among the new additions and "we need to be careful about placing them" (inbox #2445 in plush-yak); "I want to see everything we planned in game" (inbox #2451 in bouncy-finch).
+
+**What it is:** one lamp at one corner of every ordinary crossing, the corner rolled (`fixture_lamp:<city>:<crossing>`), 6 px behind both road edges, between the ends of the two walks; sited, drawn from P1's pictures, its tile refused to the day by the owner (`RowGround`), the masts asking in `MastSites.is_eligible()`. A lamp has no body: she walks through it, as through today's tree and traffic light. The corner lamps go in before the rule of 8 px (step 7a) under a test: the plan's reason is that a corner's lamp stands in the crossing's box and covers one tile, and a vehicle at a curb and a seal stand in a side whose first tile's middle is over 60 px away; if a seed breaks the test, the lamps wait for step 7a. Nothing is done twice: the tiles stay `RowGround`'s half of the rule and 7a adds the px.
+
+**Files:** new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd` under `src/city/`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd`. **Waits for:** the owner (step 1) and P1. **A release is not cut between this step and the lit lamps (step 4)**, or lamps stand dark at dusk. **city**, **crowd-traffic**, **cues**, **designing-classes**, **godot** and **verify** govern the files (the lamp is a drawing in the street).
+
+**Checks:** `tests/probes/placement_rows.gd` on six cities, days 3, 7, 11 and 14, beside main's 2241, read once and written down (the curb tile at both ends of every side reads 2238; start value 2230 or more); nothing the day stands touches a lamp's foot, as a test on the suite's seeds; six masts on every seed; on days 1 and 2 every lesson main places stands; the idle redraws (`tests/probes/brisk_koala_idle_redraws.gd`). Shown: stills with her in them, by day, and a clip of her walking through a lamp, to judge whether that looks wrong.

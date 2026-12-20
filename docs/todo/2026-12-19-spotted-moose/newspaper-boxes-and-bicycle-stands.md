@@ -1,0 +1,9 @@
+# Newspaper boxes and bicycle stands
+
+**Step 12 of the plan** (section 1.2). **She sees:** three newspaper boxes in a row before a block of shops or a civic block, and bicycle stands, empty and with a bicycle. They stop her: each has a body, the size it is drawn.
+
+**The player's words:** "bike rack, bike rack with bike, news boxes ... I like" (inbox #2451 in bouncy-finch).
+
+**What it is:** `fixture_kinds.gd` lays the two kinds in the spots the owner has sited: newspaper boxes, 36 by 7, 20 a city; bicycle stands, 24 by 3 empty and 44 by 8 with a bicycle, 43 spots of stands, in every second such spot a stand with a bicycle, fixed for the run (so no ground opens or shuts by the day). A spot of stands with a bin holds one empty stand; without a bin it holds two empty stands or one with a bicycle.
+
+**Files:** `fixture_kinds.gd`. **Waits for:** step 11. **city** and **verify** govern the file. **Checks:** the rules of 1.1 as a test in the game's own cities; `placement_rows.gd` inside step 7a's gate; the idle redraws; the pictures of a screen counted against the plan's 3.4 (a dozen bodies at most).
