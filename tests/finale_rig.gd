@@ -90,6 +90,7 @@ const CASES: Array[String] = [
 	"_test_the_game_walks_her_in_and_the_ending_waits_for_it",
 	"_test_the_escape_leaves_its_trucks_to_the_director",
 	"_test_an_escape_draws_at_least_two_full_bags",
+	"_test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -402,11 +403,33 @@ func _test_a_street_of_roadblocks_leaves_a_walk_past_every_reach(t: TestRunner) 
 	_roadblocks_leave_a_walk_past_every_reach(t, "C", {"roadblock": 1, "finale_explosion": 1},
 			"a roadblock and an explosion a street")
 
+## **A court with two archways is walked in by one and out by the other**, so the walk turns off a street
+## into an archway at a tile that need not be the street's midpoint, where a seal stands. The seeds are
+## the ones whose seal stood over an archway's mouth and cut the walk off the bridge before the walk
+## spared the archways (`FinalePlanner.Plan.end_tiles()`), on the game's lattice and on the fixture of
+## blocks of ten (streets of seven and six, the least rows four), each with the number of archways handed
+## in as two. A case that fails with the walk not sparing them.
+const TWO_ARCHWAY_SEEDS := [39, 48, 73, 74, 87]
+
+func _test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways(t: TestRunner) -> void:
+	var game := func(seed_value: int) -> CityMap:
+		return CityGenerator.generate(seed_value, Lattices.game(), CityGenerator.MIN_BUILDING_ROWS, 2)
+	var fixture := func(seed_value: int) -> CityMap:
+		return CityGenerator.generate(seed_value, Lattices.seven_up_six_across(10, 2), 4, 2)
+	var seeds: Array[int] = []
+	seeds.assign(TWO_ARCHWAY_SEEDS)
+	_roadblocks_leave_a_walk_past_every_reach(t, "D", {"roadblock": 1},
+			"two archways, game lattice, a roadblock a street", seeds, game)
+	_roadblocks_leave_a_walk_past_every_reach(t, "D", {"roadblock": 1},
+			"two archways, fixture, a roadblock a street", seeds, fixture)
+
 func _roadblocks_leave_a_walk_past_every_reach(t: TestRunner, bag_name: String, counts: Dictionary,
-		label: String) -> void:
+		label: String, seeds: Array[int] = [], make := Callable()) -> void:
+	if seeds.is_empty():
+		seeds.assign(ROADBLOCK_STREET_SEEDS)
 	var roadblocks := 0
-	for seed_value: int in ROADBLOCK_STREET_SEEDS:
-		var map := MapCache.of(seed_value)
+	for seed_value: int in seeds:
+		var map: CityMap = make.call(seed_value) if make.is_valid() else MapCache.of(seed_value)
 		_paint_day_one(map)
 		var bare := _bare_plan(map, seed_value)
 		var placed := _escape_rows_from(map, bare, counts, bag_name)
@@ -431,7 +454,7 @@ func _roadblocks_leave_a_walk_past_every_reach(t: TestRunner, bag_name: String, 
 						found = true
 			t.check(found, "seed %d, %s: the %s is reached past every roadblock's reach"
 					% [seed_value, label, "tunnel" if kind == CityExit.Kind.TUNNEL else "bridge"])
-	t.check(roadblocks > 40, "there were streets of roadblocks to walk past (%d)" % roadblocks)
+	t.check(roadblocks > 40 or make.is_valid(), "there were streets of roadblocks to walk past (%d)" % roadblocks)
 
 ## Marks every grid point within the catch of a row the plan stands that is not mobile and ends the
 ## day, a pursuer waiting at its post included, measured from where its `EventInstance` stands, and

@@ -456,30 +456,30 @@ func case_a_closure_never_lands_on_a_calm_areas_own_access(t: TestRunner) -> voi
 						% [map.city_seed(), day, closure.street_key()])
 	t.check(checked > 0, "some closures were planned to check (%d)" % checked)
 
-## **A court with two archways onto two streets may lose one of them and never both** (a pick, open to the
-## player's overturn): over the days of cities laid by two archways, a court's streets are never all
-## among the day's closures, and some day does close one, so the rule is what keeps the court open and not
-## a day that never reached it. A court with one way in, which the case above holds, keeps its street.
-func case_a_court_with_two_archways_never_loses_both_streets(t: TestRunner) -> void:
-	var courts := 0
-	var one_shut := 0
+## **A court with two archways keeps both its streets**: a closure never lands on either street of a court
+## with two archways, the refusal of every calm area's access streets (`ClosurePlanner`) applied to a court
+## that has two. Over cities laid by two archways, some court has two streets to ask, so a court that is
+## never reached cannot pass it, and a planner that let the second street be closed fails it.
+func case_a_closure_never_lands_on_either_street_of_a_court_with_two_archways(t: TestRunner) -> void:
+	var streets := 0
+	var closures := 0
 	for map in _maps:
+		var access := {}
+		for area in ClosurePlanner.calm_areas(map):
+			var layout := map.layout_of(area.block)
+			if layout == null or layout.passage_rects().size() < 2:
+				continue
+			for segment in area.access:
+				access[segment.key()] = true
+		streets += access.size()
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-			var closed := _closed_set(_plan(map, day))
-			for area in ClosurePlanner.calm_areas(map):
-				var layout := map.layout_of(area.block)
-				if layout == null or layout.passage_rects().size() < 2 or area.access.size() < 2:
-					continue
-				courts += 1
-				var shut := 0
-				for segment in area.access:
-					shut += int(closed.has(segment.key()))
-				one_shut += int(shut > 0)
-				t.check(shut < area.access.size(),
-						"seed %d day %d: the court of block %s keeps one of its %d streets open (%d shut)"
-						% [map.city_seed(), day, area.block, area.access.size(), shut])
-	t.check(courts > 0, "some day had a court with two archways to ask (%d)" % courts)
-	t.check(one_shut > 0, "some day shut one of a court's streets, so the rule was asked (%d)" % one_shut)
+			for closure in _plan(map, day):
+				closures += 1
+				t.check(not access.has(closure.street_key()),
+						"seed %d day %d: closure at %s is not a street of a court with two archways"
+						% [map.city_seed(), day, closure.street_key()])
+	t.check(streets > 0, "some court had two archways to ask (%d streets)" % streets)
+	t.check(closures > 0, "some closures were planned to check (%d)" % closures)
 
 ## `ClosurePlanner._invariant_holds`, restated here rather than exposed from it: a test that asks
 ## the code under test what the right answer is has not checked anything. `closed` is the

@@ -97,11 +97,11 @@ const COURTYARD_CHANCE := 0.35
 
 const COURTYARD_SIZE_TILES := 4
 
-## **How many archways each courtyard is cut with**, one tile wide each and onto a street of its own:
-## the number `generate()` lays a city by unless it is handed another, one or more. With one, a court
-## is a pocket with one door; with two it is a way through the block, in by one street and out by
-## another (`_archway_sides()`). A block that cannot take them all takes the next best it allows, so the
-## number is the most a court has and never fewer than one.
+## **How many archways each courtyard is cut with**, one tile wide each and onto a street of its own: the
+## number `generate()` lays a city by unless it is handed another, one or two. With one, a court is a pocket
+## with one door; with two it is a way through the block, in by one street and out by the one across it
+## (`_archway_sides()`). It is handed down to the carve of each block (`_build_block()`) and kept nowhere:
+## what a court has is asked of its layout (`BlockLayout.passage_rects()`).
 const COURTYARD_ARCHWAYS := 1
 
 ## **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one
@@ -250,12 +250,11 @@ static func _attempt(seed_value: int, lattice: StreetLattice,
 	var map := CityMap.new(lattice)
 	map.generated_from(seed_value)
 	map.lay_least_building_rows(least_rows)
-	map.lay_courtyard_archways(archways)
 
 	_assign_street_kinds(map, choices)
 	StreetLayout.lay(map)
 	var purposes := _assign_purposes(map, rng, choices)
-	var block_rects := _build_blocks(map, purposes, rng, choices)
+	var block_rects := _build_blocks(map, purposes, rng, choices, archways)
 	# **Again, now the blocks are built**: a quiet square's statue or fountain stands in the post
 	# record beside the precincts' posts, and its footing exists only once its block is carved.
 	map.index_posts()
@@ -970,7 +969,8 @@ static func _shuffle(array: Array, rng: RandomNumberGenerator) -> void:
 ## redone every day from the block's current purpose and must not re-roll anything. The
 ## tiles this lays down are day 1's; `CityMap.repaint()` owns every day after that.
 static func _build_blocks(map: CityMap, purposes: Dictionary,
-		rng: RandomNumberGenerator, choices: Dictionary = {}) -> Dictionary:
+		rng: RandomNumberGenerator, choices: Dictionary = {},
+		archways: int = COURTYARD_ARCHWAYS) -> Dictionary:
 	var block_rects := {}
 	# Iterate in a fixed order; `purposes` is keyed by an unordered shuffle. Blocks a calm zone
 	# absorbed are not in it at all — their ground belongs to the anchor and is built with it.
@@ -983,7 +983,7 @@ static func _build_blocks(map: CityMap, purposes: Dictionary,
 					if block == Vector2i(int(pin.block[0]), int(pin.block[1])):
 						layout_rng = RandomNumberGenerator.new()
 						layout_rng.seed = int(pin.seed)
-				block_rects[block] = _build_block(map, block, purposes[block], layout_rng)
+				block_rects[block] = _build_block(map, block, purposes[block], layout_rng, archways)
 	return block_rects
 
 ## **A statue or a fountain at the quiet square's centre** *(minty-hedgehog 11: "the parks with
@@ -1058,7 +1058,7 @@ const _SHUT := 1
 const _REACHED := 2
 
 static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpose,
-		rng: RandomNumberGenerator) -> Array[Rect2i]:
+		rng: RandomNumberGenerator, archways: int = COURTYARD_ARCHWAYS) -> Array[Rect2i]:
 	# The whole lot, which for a four-block calm zone is 22 tiles square and takes in the
 	# corridors between its own blocks. Everything below is written against the lot rather than
 	# the block, so a zone is a big park and not a special case.
@@ -1091,10 +1091,7 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		# The first archway's side is the roll every court has always had, so a city of one archway is
 		# the city it was; the others are worked out from it and draw nothing.
 		var first_side := rng.randi_range(0, 3)
-		var least := _rows_beside_court(map.least_building_rows(), lot.size.y) if one_block \
-				else map.least_building_rows()
-		for side in _archway_sides(lot, layout.open_ground(), first_side, map.courtyard_archways(),
-				least):
+		for side in _archway_sides(first_side, archways):
 			layout.carve_passage(_archway_rect(lot, layout.open_ground(), side))
 		map.fill_rect(layout.open_ground(), GameEnums.TileType.COURTYARD)
 		map.add_courtyard(layout.open_ground())
@@ -1171,41 +1168,23 @@ static func _inset_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> R
 	var offset := Vector2i(rng.randi_range(1, maxi(1, span.x)), rng.randi_range(1, maxi(1, span.y)))
 	return Rect2i(lot.position + offset, Vector2i.ONE * size)
 
-## The sides of its lot a court is cut an archway through, the first the roll's (`first`) and the
-## others by what the lot allows: `count` of them at most, each onto a street of its own, since two sides
-## of a lot never open onto the same street.
+## The sides of its lot a court is cut an archway through: the first the roll's (`first`) and, where
+## `count` is two, the side opposite it. A side is 0 north, 1 south, 2 west or 3 east, so `side ^ 1` is
+## the opposite one, and two sides of a lot never open onto the same street.
 ##
-## **The side opposite the first is tried first, then the two beside it** (a side is 0 north, 1 south, 2 west
-## or 3 east, so that `side ^ 1` is the opposite one and `side ^ 2` and `side ^ 3` the two beside it), so a court that can be walked
-## through goes in by one street and out by the one across it. A side is taken only if the pieces of
-## building the archways leave are all as deep as the lot's `least` once the shallow ones are joined
-## (`_archways_leave_building()`): checked before it is accepted, never repaired after. A lot that
-## allows no second side keeps the one, which is how a city of two archways has a court with one.
-static func _archway_sides(lot: Rect2i, court: Rect2i, first: int, count: int,
-		least: int) -> Array[int]:
+## **The opposite side always fits, so there is nothing to try and nothing to repair.** The court's
+## bands north and south keep `_rows_beside_court()` rows, which is the lot's own least, and its strips
+## west and east are the lot's whole depth, so an archway through the middle of one side cuts a piece
+## of the lot into two that are each as deep as the least: the north archway and the south archway
+## leave the same pieces a north one leaves, mirrored, and the east and the west archways the same
+## pieces as one of them. `tests/test_generator.gd` holds it on blocks of 6, 8, 10 and 12, single and
+## joined into an apartment complex, at a least of 2, 3 and 4. The first side is the roll every court
+## has always had, so a city of one archway is the city it was.
+static func _archway_sides(first: int, count: int) -> Array[int]:
 	var sides: Array[int] = [first]
-	for next: int in [first ^ 1, first ^ 2, first ^ 3]:
-		if sides.size() >= count:
-			break
-		var tried := sides.duplicate()
-		tried.append(next)
-		if _archways_leave_building(lot, court, tried, least):
-			sides.append(next)
+	if count >= 2:
+		sides.append(first ^ 1)
 	return sides
-
-## Whether the lot, with `court` and an archway on each of `sides` cut out of it, leaves pieces of
-## building that are none of them shallower than `least` rows once `_without_shallow_pieces()` has joined
-## what it can.
-static func _archways_leave_building(lot: Rect2i, court: Rect2i, sides: Array[int],
-		least: int) -> bool:
-	var rects: Array[Rect2i] = [lot]
-	rects = _subtract_all(rects, court)
-	for side in sides:
-		rects = _subtract_all(rects, _archway_rect(lot, court, side))
-	for piece in _without_shallow_pieces(_keep_nonempty(rects), least):
-		if piece.size.y < least:
-			return false
-	return true
 
 ## The archway out of a courtyard on `side` (0 north, 1 south, 2 west, 3 east): one tile wide, from the
 ## court to the nearest point on that edge of the lot. Without one the court is a sealed hole in the

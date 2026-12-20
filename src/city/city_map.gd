@@ -230,9 +230,6 @@ var _front_yard_rects: Array[Rect2i] = []
 ## The fewest rows deep a building piece of this city is (`least_building_rows()`), laid by the
 ## generator that made it.
 var _least_building_rows: int = CityGenerator.MIN_BUILDING_ROWS
-## How many archways each courtyard of this city is cut with (`courtyard_archways()`), laid by the
-## generator that made it.
-var _courtyard_archways: int = CityGenerator.COURTYARD_ARCHWAYS
 ## Blocks that are calm ground *right now*. Recomputed by `repaint()`, because which ground
 ## is calm is the thing that changes over a run.
 var _calm_blocks: Array[Vector2i] = []
@@ -533,13 +530,6 @@ func front_yard_lots() -> Array[Rect2i]:
 func least_building_rows() -> int:
 	return _least_building_rows
 
-## How many archways each courtyard of this city is cut with, the number its generator laid it by
-## (`_courtyard_archways`): the most a court has, since a block that cannot take them all takes the
-## next best it allows (`CityGenerator._archway_sides()`). The courts' own ways in are asked of their
-## layouts (`BlockLayout.passage_rects()`).
-func courtyard_archways() -> int:
-	return _courtyard_archways
-
 ## The blocks that are calm ground right now, anchor blocks only (`_calm_blocks`).
 func calm_blocks_now() -> Array[Vector2i]:
 	return _calm_blocks
@@ -838,10 +828,6 @@ func add_front_yard(rect: Rect2i) -> void:
 func lay_least_building_rows(rows: int) -> void:
 	_least_building_rows = rows
 
-## Records how many archways each courtyard of this city is cut with (`_courtyard_archways`).
-func lay_courtyard_archways(count: int) -> void:
-	_courtyard_archways = count
-
 ## Notes a pinned choice the generator could not honor, for the recipe to report
 ## (`_recipe_diagnostics`).
 func note_diagnostic(text: String) -> void:
@@ -1110,7 +1096,6 @@ func copy() -> CityMap:
 	twin._building_rects = _building_rects.duplicate()
 	twin._front_yard_rects = _front_yard_rects.duplicate()
 	twin._least_building_rows = _least_building_rows
-	twin._courtyard_archways = _courtyard_archways
 	twin._calm_blocks = _calm_blocks.duplicate()
 	twin._playgrounds = _playgrounds.duplicate()
 	twin._home_block = _home_block
@@ -1144,8 +1129,7 @@ func copy() -> CityMap:
 ## - the ground, `tiles` (`PackedByteArray`, one byte per tile);
 ## - the lots, `building_rects`, `big_buildings`, `alley_rects`, `square_rects`,
 ##   `courtyard_rects` and `front_yard_rects`, and the multi-block lots, `zones`, each the rect of
-##   blocks it spans (each an `Array[Rect2i]`), `least_building_rows` (`int`) and
-##   `courtyard_archways` (`int`);
+##   blocks it spans (each an `Array[Rect2i]`), and `least_building_rows` (`int`);
 ## - each anchor block's arc, `_block_plans` (block -> `BlockPlan`), and its carves,
 ##   `block_layouts` (block -> `BlockLayout.capture()`);
 ## - the precincts, `precincts` (`Array[Vector4i]`);
@@ -1182,7 +1166,6 @@ func capture() -> Dictionary:
 			"tiles": _tiles.duplicate(), "building_rects": _building_rects.duplicate(),
 			"front_yard_rects": _front_yard_rects.duplicate(),
 			"least_building_rows": _least_building_rows,
-			"courtyard_archways": _courtyard_archways,
 			"big_buildings": _big_buildings.duplicate(), "alley_rects": _alley_rects.duplicate(),
 			"square_rects": _square_rects.duplicate(), "courtyard_rects": _courtyard_rects.duplicate(),
 			"zones": zones, "block_plans": plans, "block_layouts": layouts,
@@ -1212,7 +1195,6 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	# reads as laid by the generator's own number.
 	map._front_yard_rects.assign(facts.get("front_yard_rects", []))
 	map._least_building_rows = int(facts.get("least_building_rows", CityGenerator.MIN_BUILDING_ROWS))
-	map._courtyard_archways = int(facts.get("courtyard_archways", CityGenerator.COURTYARD_ARCHWAYS))
 	map._big_buildings.assign(facts["big_buildings"])
 	map._alley_rects.assign(facts["alley_rects"])
 	map._square_rects.assign(facts["square_rects"])

@@ -151,15 +151,13 @@ func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_
 ## **A court with two archways keeps both through a copy and a restore.** The game's cities have one, so
 ## the second archway (`BlockLayout.passage_rects()`) is a fact only a city handed two shows: on a city of
 ## the fixture laid by two, a copy and a map restored from the capture hold the same archways, in the same
-## order, on every court, and the number the city was laid by.
+## order, on every court.
 func _test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(
 		t: TestRunner) -> void:
 	var lattice := Lattices.seven_up_six_across(10, 2)
 	var original := CityGenerator.generate(SEEDS[0], lattice, 4, 2)
 	var two := 0
 	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
-		t.check(twin.courtyard_archways() == 2,
-				"a copy and a restored map keep the number of archways the city was laid by")
 		for block: Vector2i in original.blocks_with_layouts():
 			var layout: BlockLayout = original.layout_of(block)
 			t.check((twin.layout_of(block) as BlockLayout).passage_rects() == layout.passage_rects(),
