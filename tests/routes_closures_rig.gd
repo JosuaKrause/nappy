@@ -35,9 +35,10 @@ var _maps: Array[CityMap] = []
 
 ## The maps `first` to `first + count - 1` of the sweep, each generated from the seed it has in the
 ## whole sweep (`BASE_SEED + index * 13`), so a part sees the cities the one suite saw.
-func prepare(first: int, count: int) -> void:
+func prepare(first: int, count: int, archways: int = CityGenerator.COURTYARD_ARCHWAYS) -> void:
 	for i in range(first, first + count):
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game()))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game(),
+				CityGenerator.MIN_BUILDING_ROWS, archways))
 
 
 ## The whole point. Every seed, every day, after the planner has taken what it wants.
@@ -454,6 +455,31 @@ func case_a_closure_never_lands_on_a_calm_areas_own_access(t: TestRunner) -> voi
 						"seed %d day %d: closure at %s is not a calm area's own access street"
 						% [map.city_seed(), day, closure.street_key()])
 	t.check(checked > 0, "some closures were planned to check (%d)" % checked)
+
+## **A court with two archways keeps both its streets**: a closure never lands on either street of a court
+## with two archways, the refusal of every calm area's access streets (`ClosurePlanner`) applied to a court
+## that has two. Over cities laid by two archways, some court has two streets to ask, so a court that is
+## never reached cannot pass it, and a planner that let the second street be closed fails it.
+func case_a_closure_never_lands_on_either_street_of_a_court_with_two_archways(t: TestRunner) -> void:
+	var streets := 0
+	var closures := 0
+	for map in _maps:
+		var access := {}
+		for area in ClosurePlanner.calm_areas(map):
+			var layout := map.layout_of(area.block)
+			if layout == null or layout.passage_rects().size() < 2:
+				continue
+			for segment in area.access:
+				access[segment.key()] = true
+		streets += access.size()
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			for closure in _plan(map, day):
+				closures += 1
+				t.check(not access.has(closure.street_key()),
+						"seed %d day %d: closure at %s is not a street of a court with two archways"
+						% [map.city_seed(), day, closure.street_key()])
+	t.check(streets > 0, "some court had two archways to ask (%d streets)" % streets)
+	t.check(closures > 0, "some closures were planned to check (%d)" % closures)
 
 ## `ClosurePlanner._invariant_holds`, restated here rather than exposed from it: a test that asks
 ## the code under test what the right answer is has not checked anything. `closed` is the
