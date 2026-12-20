@@ -14,7 +14,7 @@ between main and the branch means the same fingerprint of the tree's routes cell
 which says nothing of a placement the tree does not decide.
 
 **Where.** `main` before: `cbd303d60e88338c9255c8af4d1f070d379f11bf`. The branch after: `203c4c20468d4c8c9e5eb07e4ef6c7caf5dcfe0a`
-(`refs/pull/PR/head` holds the pull request's head, which merges main's newer commits; the figures of the probe on that merge
+(`refs/pull/2467/head` holds the pull request's head, which merges main's newer commits; the figures of the probe on that merge
 are the same as these). The probe is `tests/probes/rosy_swan_park_routes.gd`; the other three are the checked-in
 `route_fingerprint.gd`, `placement_fingerprint.gd` and `cordon_placement_fingerprint.gd`.
 
