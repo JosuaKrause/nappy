@@ -60,8 +60,8 @@ func _test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t: TestRunner) ->
 					"a head for traffic driving %s at the box %s stands in the middle of tile %s (%s)"
 					% [heading, box, expected[heading], at / Tuning.TILE_SIZE])
 
-## Each head shows `signal_<way>_<lamp>` for the way it faces and the phase it is given, and its foot is the
-## one its way's picture has. The head from the north shows its back in every phase, since no lamp is
+## Each head shows `signal_<way>_<lamp>` for the way it faces and the phase it is given.
+## The head from the north shows its back in every phase, since no lamp is
 ## seen from there.
 func _test_a_head_shows_the_picture_of_its_way_and_its_lamp(t: TestRunner) -> void:
 	for heading: Vector2 in WAY_OF:
