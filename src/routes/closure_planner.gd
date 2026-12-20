@@ -525,14 +525,15 @@ static func _barrier_tiles(map: CityMap, closed: Dictionary) -> Dictionary:
 ## - **A park is walked through**, so a barrier on any of its access streets — every street round
 ##   its lot, since `_access_segments` finds all of them — closes nothing. It is read as broken by
 ##   anybody standing at it looking at the open ground beside it.
-## - **A courtyard is a pocket with one door**, so a barrier beside it is a real closure — but not
-##   on the one street its archway opens onto, which is a courtyard's *own* access street and
-##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it.
+## - **A courtyard is a pocket with a door**, so a barrier beside it is a real closure — but not
+##   on a street its archway opens onto, which is a courtyard's *own* access street and
+##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it. A court
+##   with two archways keeps both its streets for the same reason: each is a way in.
 ##
 ## Refusing every area's access streets happens to cover both without asking which kind of calm
 ## area it is: an open block's access is every side of it, so refusing all of it is refusing
-## "beside the park"; a courtyard's access is the one street its archway is on, so refusing it is
-## refusing exactly that street and nothing beside it.
+## "beside the park"; a courtyard's access is the street or streets its archways are on, so
+## refusing it is refusing exactly those and nothing beside them.
 ##
 ## **Stated over the cells the barrier touches, not over the map.** M45 measured the global version
 ## — *does this closure lengthen the best route to any calm area* — and it does not work: 350

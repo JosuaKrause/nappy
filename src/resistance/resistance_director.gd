@@ -1628,9 +1628,11 @@ func _drawing_shows(row: EventDef, feet: Vector2) -> bool:
 ## always `ALLEY_WIDTH_TILES` (2) wide and the rest of the lot long): the end tiles of its long axis
 ## in the mark's own column or row, ordered by distance from `at`.
 ##
-## **A courtyard's passage** (`CityGenerator._passage_rect()`, the other `ALLEY` ground the city
-## builds: one tile wide, closed at the courtyard): `[its street end, the courtyard's inner end]` —
-## see `_courtyard_inner_end()`. The passage's own far end is within `core_within()` plus
+## **A courtyard's passage** (`CityGenerator._archway_rect()`, the other `ALLEY` ground the city
+## builds: one tile wide, opening into the courtyard, which has one or more): `[its street end, the
+## courtyard's inner end]` — see `_courtyard_inner_end()`, the tile of the court farthest from the mark
+## whichever archway the mark is in, so a court with a second archway gives the robber the court's far
+## side, and he may stand by the other way out. The passage's own far end is within `core_within()` plus
 ## `ContactPoint.REACH` of a mark in it, so the robber stands in the courtyard beyond. *(2026-09-27,
 ## the player: "robber at inner end of the courtyard is fine. I encountered it in game and it worked
 ## well for me. you just have to lure the robber out first.")*
