@@ -59,7 +59,7 @@ func read_ahead(plans: Array[EventPlan]) -> void:
 		if reading.is_whole:
 			continue
 		if not plan.paces_a_beat() and plan.counts_against_the_line():
-			var reach := _cumulative_lane_reach_of(plan.row())
+			var reach := lane_reach_of(plan.row())
 			for index in buckets.near(plan.reach_box(reach)):
 				var entry: Array = entries[index]
 				_is_near(plan, index, entry[2])
@@ -123,7 +123,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## by waiting.
 ##
 ## **Two readings, either enough to refuse the candidate.** `closes_the_run` is the cost one, over
-## `_cumulative_lane_reach_of` rather than `EventDef.line_reach()` alone —
+## `lane_reach_of()` rather than `EventDef.line_reach()` alone —
 ## `EventDef.shuts_its_sidewalk()`'s own role clause is asked of a row's own numbers before
 ## a tile is chosen, but `RowGround._times_for_role()` still offers a `WALL` a cell of the *same* lane that does not
 ## itself `carries_a_route` (a route need not use every cell of the block it is walked along), so a
@@ -133,7 +133,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 func _leaves_the_routes_sidewalk_open(candidate: EventPlan, already: Array[EventPlan]) -> bool:
 	if not _corridor or candidate.paces_a_beat() or not candidate.counts_against_the_line():
 		return true
-	var reach := _cumulative_lane_reach_of(candidate.row())
+	var reach := lane_reach_of(candidate.row())
 	var entries := _corridor.walked_sidewalks(_map)
 	for index in entries.size():
 		var entry: Array = entries[index]
@@ -148,7 +148,7 @@ func _leaves_the_routes_sidewalk_open(candidate: EventPlan, already: Array[Event
 		if closes_the_run(_map, entry[1], segment.horizontal, standing):
 			return false
 		if closes_a_walked_sidewalk_band(_map, entry[1], segment.horizontal,
-				_physical_bodies_of(standing)):
+				bodies_of(_map, standing)):
 			return false
 	return true
 
@@ -187,7 +187,7 @@ func _is_near(plan: EventPlan, index: int, world: Rect2) -> bool:
 		if reading.is_whole:
 			return false
 		reading.near[index] = not plan.paces_a_beat() and plan.counts_against_the_line() \
-				and plan.reach_touches(world, _cumulative_lane_reach_of(plan.row()))
+				and plan.reach_touches(world, lane_reach_of(plan.row()))
 	var near: bool = reading.near[index]
 	return near
 
@@ -202,13 +202,13 @@ func _reading_of(plan: EventPlan) -> _Reading:
 		_readings[plan] = reading
 	return reading
 
-## The reach `_leaves_the_routes_sidewalk_open` filters candidates by: the greater of
+## The reach this rule and the pacing one (`PacingOpeningRule`) gather the rows near a street by: the greater of
 ## `EventDef.line_reach()`'s cost-based reach and the physical standoff a solid body needs
 ## (`obstructs_within() + PLAYER_BODY_RADIUS`). A silent, cheap body — `delivery_van`'s own numbers —
 ## can close a lane by presence alone while charging nothing to walk past, so the filter that
 ## decides which rows are even worth asking `closes_a_walked_sidewalk_band` about has to see the
 ## wider of the two rather than only the one `EventDef.line_reach()` already answers.
-static func _cumulative_lane_reach_of(def: EventDef) -> float:
+static func lane_reach_of(def: EventDef) -> float:
 	if def.obstructs_within() <= 0.0:
 		return def.line_reach()
 	return maxf(def.line_reach(), def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS)
@@ -218,19 +218,30 @@ static func _cumulative_lane_reach_of(def: EventDef) -> float:
 ## (`BodyStance.of_plan()`: a van parked across its sidewalk, a stall on the middle of one, a
 ## roadblock's band on the kerb beside its lane) — a row with no body contributes nothing to a
 ## physical reading, however loud it is.
-func _physical_bodies_of(rows: Array[EventPlan]) -> Array:
+static func bodies_of(map: CityMap, rows: Array[EventPlan]) -> Array:
 	var found: Array = []
 	for plan in rows:
 		if plan.obstructs_within() > 0.0:
-			var at := BodyStance.of_plan(_map, plan).center()
+			var at := BodyStance.of_plan(map, plan).center()
 			found.append(Vector3(at.x, at.y, plan.obstructs_within()))
 	return found
 
+## Whether a body of `bodies` (`bodies_of()`) keeps her off `at`, the middle of a tile: her own body beside it counted,
+## so a tile this answers is one she cannot pass the body on. The one reading of a body both questions below ask.
+static func _a_body_takes(at: Vector2, bodies: Array) -> bool:
+	for body: Vector3 in bodies:
+		if body.z > 0.0 and at.distance_to(Vector2(body.x, body.y)) <= body.z + Tuning.PLAYER_BODY_RADIUS:
+			return true
+	return false
+
 ## The same question over an arbitrary run of a street's ground, which is what lets the width rule
 ## ask it of one sidewalk band and the pacing rule of the whole street. `horizontal` is the
-## direction the walk has to get from one end of `rect` to the other along.
+## direction the walk has to get from one end of `rect` to the other along. `bodies` (`bodies_of()`) are what
+## she cannot walk through, for a caller whose walk has to get past the cost of `rows` and the bodies at once:
+## the pacing rule, where a van shuts the opening a beat leaves. This rule asks the bodies apart
+## (`closes_a_walked_sidewalk_band()`).
 static func closes_the_run(map: CityMap, rect: Rect2i, horizontal: bool,
-		rows: Array[EventPlan]) -> bool:
+		rows: Array[EventPlan], bodies: Array = []) -> bool:
 	var free := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -238,9 +249,9 @@ static func closes_the_run(map: CityMap, rect: Rect2i, horizontal: bool,
 			if not map.is_open(tile) or is_a_carriageway_tile(map, tile, horizontal):
 				continue
 			var at := map.tile_to_world(tile)
-			var taken := false
+			var taken := _a_body_takes(at, bodies)
 			for plan in rows:
-				if plan.denies(at, plan.line_reach()):
+				if taken or plan.denies(at, plan.line_reach()):
 					taken = true
 					break
 			if not taken:
@@ -319,15 +330,7 @@ static func closes_a_walked_sidewalk_band(map: CityMap, band: Rect2i, horizontal
 			last = maxi(last, along)
 			if map.is_closed(tile):
 				continue
-			var at := map.tile_to_world(tile)
-			var taken := false
-			for body: Vector3 in bodies:
-				var reach: float = body.z
-				if reach > 0.0 and at.distance_to(Vector2(body.x, body.y)) \
-						<= reach + Tuning.PLAYER_BODY_RADIUS:
-					taken = true
-					break
-			if not taken:
+			if not _a_body_takes(map.tile_to_world(tile), bodies):
 				free[tile] = true
 	if first < 0:
 		return false

@@ -1657,6 +1657,8 @@ So **on a route street carrying a pacing row, the rows reaching that street are 
 whether a walk from one of its junctions to the other survives. Both directions of the collision are
 the same question and both are refused: a pacing row may not take ground where what is already there
 would close its opening, and a standing row may not take the opening a pacing row already leaves.
+A body counts with her own 14px beside it, where it stands on its street, as it does on a walked sidewalk: a van
+parked across a sidewalk shuts it, though the van charges her nothing.
 
 **It is scoped to the streets a pacing row stands on**, which is what keeps it from being a second,
 wider copy of the width rule. Two standing rows closing a street between them is a different shape,

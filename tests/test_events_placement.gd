@@ -962,7 +962,8 @@ func _a_route_is_walked_along(corridor: Corridor, band: Rect2i) -> bool:
 ## So the claim is about a **street carrying a pacing row**, asked of every row reaching that street
 ## at once: a walk from one of its junctions to the other has to survive all of them together. That
 ## is what `PacingOpeningRule._leaves_a_pacing_beats_opening` refuses a placement for, and asserting it
-## over the finished day is what catches anything a later pass adds without asking.
+## over the finished day is what catches anything a later pass adds without asking. A body counts where it
+## stands with her own beside it, as the rule counts it.
 ##
 ## **It cannot pass vacuously**: a sample where no pacing row ever stood on a route street would
 ## satisfy it having checked nothing, so those streets are counted and asserted. `homeless_yeller`
@@ -1002,8 +1003,7 @@ func _test_a_pacing_rows_opening_stays_open(t: TestRunner) -> void:
 			var rect := map.tile_rect_to_world(segment.tile_rect())
 			var standing: Array[EventPlan] = []
 			for plan in counted:
-				if plan.reach_touches(rect,
-						plan.line_reach()):
+				if plan.reach_touches(rect, RouteSidewalkRule.lane_reach_of(plan.row())):
 					standing.append(plan)
 			if _a_walk_along_the_street(map, segment, standing):
 				continue
@@ -1024,12 +1024,14 @@ func _test_a_pacing_rows_opening_stays_open(t: TestRunner) -> void:
 ## may not cross there anyway, four-connected so a barrier laid diagonally counts as closing it.
 func _a_walk_along_the_street(map: CityMap, segment: StreetNetwork.Segment,
 		rows: Array[EventPlan]) -> bool:
-	return _a_walk_along(map, segment.tile_rect(), segment.horizontal, rows)
+	return _a_walk_along(map, segment.tile_rect(), segment.horizontal, rows,
+			RouteSidewalkRule.bodies_of(map, rows))
 
 ## The same walk over an arbitrary run of a street's ground — one sidewalk band of it, or the whole
-## street — from one end of `rect` to the other along `horizontal`.
+## street — from one end of `rect` to the other along `horizontal`, past the bodies `bodies` (`Vector3(x, y,
+## radius)` each) with her own beside them.
 func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
-		rows: Array[EventPlan]) -> bool:
+		rows: Array[EventPlan], bodies: Array = []) -> bool:
 	var free := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -1048,6 +1050,9 @@ func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
 						plan.line_reach()):
 					taken = true
 					break
+			for body: Vector3 in bodies:
+				taken = taken or map.tile_to_world(tile).distance_to(Vector2(body.x, body.y)) \
+						<= body.z + Tuning.PLAYER_BODY_RADIUS
 			if not taken:
 				free[tile] = true
 	var last := (rect.end.x - 1) if horizontal else (rect.end.y - 1)

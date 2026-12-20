@@ -104,10 +104,10 @@ enum Look {
 	# ---- seal pictures (off the day's route tree; see SealPlanner) ----
 	FALLEN_TREE,  ## A trunk down kerb to kerb, roots at one end and crown at the other.
 	CAR_ACCIDENT, ## Two cars locked together, glass and an onlooker on each pavement.
-	SKIP,         ## A skip at the kerb. Half of a soft seal.
+	SKIP,         ## A skip across its sidewalk. Half of a soft seal.
 	SCAFFOLDING,  ## Poles and boards closing the footway. The other half of a soft seal.
 	BURST_MAIN,   ## A crater, water across the asphalt, a barrier at each kerb.
-	MOVING_VAN, ## A lorry at the kerb with its ramp down.
+	MOVING_VAN, ## A lorry parked across its sidewalk with its ramp down.
 	BURNT_OUT_CAR, ## A car burnt to the shell, `BURNT_SHELL`'s charred palette at vehicle scale.
 	COLLAPSED_FRONTAGE, ## A frontage spilled into the street, brick and a fallen beam.
 	WORKS_FENCE,  ## Mesh fence panels wall to wall, a no-entry sign, the paving lifted behind.
@@ -181,8 +181,8 @@ enum Look {
 	              ## under a yellow and green striped umbrella: its side on an east-west street, its
 	              ## end on a north-south one, its long side along the kerb either way. Badged by the
 	              ## side view.
-	# ---- the repair van at the kerb, its manhole open ----
-	REPAIR_VAN,   ## A utility crew's van at the kerb and its site: an open manhole in a yellow
+	# ---- the repair van across its sidewalk, its manhole open ----
+	REPAIR_VAN,   ## A utility crew's van on the sidewalk and its site: an open manhole in a yellow
 	              ## guard frame, the cover lifted, a worker in a hard hat waist-deep in it, orange
 	              ## cones. Three pictures of one look (`LookSpec.in_variants()`): the sewer crew's
 	              ## grey-green van and suction hose, the cable crew's white van and cable drum, the
@@ -771,7 +771,7 @@ var _hunting: HuntSpec
 ##   (never inside a junction box, and only where its man gets out no nearer her than his least gap,
 ##   `gets_out_no_nearer_than()`) and lets one man out, whose errand below the hunting rung is a passer-by and
 ##   comes for her from it; once he is back in, the van drives on.
-## - **`night_raid`'s hunting copy**, a van that stands at the kerb: it stops nowhere, since it never
+## - **`night_raid`'s hunting copy**, a van parked on the sidewalk: it stops nowhere, since it never
 ##   moves, and lets two men out, whose catch ends the day; men who give up walk back, and the van
 ##   stands where it stood. No vehicle chases her like a running man; the van keeps whatever catch it
 ##   has cold.
