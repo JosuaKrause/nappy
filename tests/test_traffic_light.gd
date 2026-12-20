@@ -1,30 +1,44 @@
 extends RefCounted
-## A signal head: where it stands at its junction (`TrafficLight.place_of()`); and lit, it shows its face
-## with one lamp on it, and with the power out it is drawn again with no lamp at all (what the last
-## night's blackout does to it, `tests/test_blackout.gd`).
+## A signal head: where it stands at its junction (`TrafficLight.place_of()`); which of the four modelled
+## pictures it shows for the way it faces and the lamp the signals give it, the dark one with the power
+## out (what the last night's blackout does to it, `tests/test_blackout.gd`); and that it casts the long
+## shadow of its own way.
 ##
 ## The head is handed the signals and a drawer that records what it draws, as the city hands it both;
-## the signals are a stand-in that answers green while it has power, since which lamp the clock picks is
+## the signals are a stand-in whose phase a check sets, since which lamp the clock picks is
 ## `TrafficSignals`' (`tests/test_traffic_signals.gd`) and no city or map is built.
 
 const RecordingTrafficLightDrawer := preload("res://tests/recording_traffic_light_drawer.gd")
 const UI := preload("res://tests/ui_screens.gd")
 const ShadowChildren := preload("res://tests/shadow_children.gd")
 
-## Signals that are green for every arm while they have power: the head reads `is_powered()` first, so
-## what it shows with the power out is the real class's answer.
-class GreenSignals extends TrafficSignals:
+## Signals that give every arm the phase a check sets (0 red, 1 amber, 2 green) while they have power:
+## the head reads `is_powered()` first, so what it shows with the power out is the real class's answer.
+class PhasedSignals extends TrafficSignals:
+	var phase := 2
+
 	func _init() -> void:
 		super(CityMap.new(Lattices.game()))
 
 	## Overrides TrafficSignals.green_for.
 	func green_for(_junction: Vector2i, _vertical: bool) -> bool:
-		return true
+		return phase == 2
+
+	## Overrides TrafficSignals.amber_for.
+	func amber_for(_junction: Vector2i, _vertical: bool) -> bool:
+		return phase == 1
+
+## The way each heading's head faces, as its pictures name it: the traffic going up the screen is
+## stopped by a head facing down it, going down by one facing up it, and the two across by the edge-on
+## heads, each turned to the side the traffic comes from.
+const WAY_OF := {Vector2.UP: "south", Vector2.DOWN: "north", Vector2.RIGHT: "west", Vector2.LEFT: "east"}
+const LAMP_OF := ["red", "amber", "green"]
 
 func run(t: TestRunner) -> void:
 	_test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t)
-	await _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t)
-	await _test_a_head_draws_its_shadow_from_the_shadow_page(t)
+	await _test_a_head_shows_the_picture_of_its_way_and_its_lamp(t)
+	await _test_a_head_is_drawn_dark_when_the_power_goes(t)
+	await _test_a_head_casts_the_long_shadow_of_its_way(t)
 
 ## **A head stands on the sidewalk tile against the curb, at the right of the traffic it stops and just short of
 ## the junction box**, whichever way that traffic drives: on the game's streets, and on streets seven tiles wide
@@ -45,43 +59,65 @@ func _test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t: TestRunner) ->
 					"a head for traffic driving %s at the box %s stands in the middle of tile %s (%s)"
 					% [heading, box, expected[heading], at / Tuning.TILE_SIZE])
 
-func _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t: TestRunner) -> void:
-	var signals := GreenSignals.new()
+## Each head shows `signal_<way>_<lamp>` for the way it faces and the phase it is given, and its foot is the
+## one its way's picture has. The head from the north shows its back in every phase, since no lamp is
+## seen from there.
+func _test_a_head_shows_the_picture_of_its_way_and_its_lamp(t: TestRunner) -> void:
+	for heading: Vector2 in WAY_OF:
+		var signals := PhasedSignals.new()
+		var light := TrafficLight.new()
+		var drawer := RecordingTrafficLightDrawer.new()
+		light.mount(null, drawer, Vector2i.ZERO, signals)
+		light.faces(heading)
+		t.add_child(light)
+		for phase in 3:
+			signals.phase = phase
+			await UI.frames(t, 2)
+			var way: String = WAY_OF[heading]
+			var expected := "signal_north_dark" if way == "north" else "signal_%s_%s" % [way, LAMP_OF[phase]]
+			var shown := drawer.shown()
+			t.check(shown.get("picture") == StringName("illustrated/street-fixtures/" + expected),
+					"a head for traffic going %s shows %s in phase %d (%s)" % [heading, expected, phase, shown])
+		light.free()
+
+## With the power out a head is drawn again in its dark picture, every lens unlit.
+func _test_a_head_is_drawn_dark_when_the_power_goes(t: TestRunner) -> void:
+	var signals := PhasedSignals.new()
 	var light := TrafficLight.new()
-	var head := RecordingTrafficLightDrawer.new()
-	light.mount(null, head, Vector2i.ZERO, signals)
+	var drawer := RecordingTrafficLightDrawer.new()
+	light.mount(null, drawer, Vector2i.ZERO, signals)
 	light.faces(Vector2.UP)
 	t.add_child(light)
 	await UI.frames(t, 2)
-	var lit_head := head.shown()
-	var lit_lamps: Array = lit_head.get("lamps", [])
-	t.check(lit_head.get("picture") == TrafficLight.HEAD and lit_lamps.size() == 1,
-			"a lit signal head shows its face with one lamp on it (%s)" % [lit_head])
+	var lit := drawer.shown()
 	signals.use_power(false)
 	await UI.frames(t, 2)
-	var dark_head := head.shown()
-	var dark_lamps: Array = dark_head.get("lamps", [0])
-	t.check(dark_head.get("frame", -1) > lit_head.get("frame", -1)
-			and dark_head.get("picture") == TrafficLight.HEAD and dark_lamps.is_empty(),
-			"a signal head is drawn again with no lamp at all (%s)" % [dark_head])
+	var dark := drawer.shown()
+	t.check(lit.get("picture") == &"illustrated/street-fixtures/signal_south_green",
+			"a head with power shows its green lamp (%s)" % [lit])
+	t.check(dark.get("frame", -1) > lit.get("frame", -1)
+			and dark.get("picture") == &"illustrated/street-fixtures/signal_south_dark",
+			"a head is drawn again in its dark picture (%s)" % [dark])
 	light.free()
 
 ## **A head's shadow is a node of its own on the shadow page**, not a polygon between its picture and
-## the next: built under the head, drawn once with the baked oval, and left out under
+## the next: built under the head, drawn from the long shadow of the way it faces, and left out under
 ## `--polygon-shadows`, where the head fills its own.
-func _test_a_head_draws_its_shadow_from_the_shadow_page(t: TestRunner) -> void:
+func _test_a_head_casts_the_long_shadow_of_its_way(t: TestRunner) -> void:
 	for polygons: bool in [false, true]:
-		var library := ShadowChildren.library(polygons)
-		var light := TrafficLight.new()
-		light.mount(library, RecordingTrafficLightDrawer.new(), Vector2i.ZERO, GreenSignals.new())
-		light.faces(Vector2.UP)
-		t.add_child(light)
-		await UI.frames(t, 2)
-		var shadows := ShadowChildren.of(light)
-		if polygons:
-			t.check(shadows.is_empty(), "drawn as polygons a head has no shadow node")
-		else:
-			t.check(shadows.size() == 1, "a head has one shadow node (%d)" % shadows.size())
-			t.check(library.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
-					"which draws the baked oval")
-		light.free()
+		for heading: Vector2 in WAY_OF:
+			var library := ShadowChildren.library(polygons)
+			var light := TrafficLight.new()
+			light.mount(library, RecordingTrafficLightDrawer.new(), Vector2i.ZERO, PhasedSignals.new())
+			light.faces(heading)
+			t.add_child(light)
+			await UI.frames(t, 2)
+			var shadows := ShadowChildren.of(light)
+			if polygons:
+				t.check(shadows.is_empty(), "drawn as polygons a head has no shadow node")
+			else:
+				var way: String = WAY_OF[heading]
+				t.check(shadows.size() == 1, "a head has one shadow node (%d)" % shadows.size())
+				t.check(library.pictures_asked().has(StringName("illustrated/long-shadows/signal_" + way)),
+						"a head facing %s draws the long shadow signal_%s" % [way, way])
+			light.free()

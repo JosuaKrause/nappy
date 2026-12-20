@@ -4,34 +4,42 @@ extends ScenerySprite
 ##
 ## It is the only thing in the game that tells the player when a main road is safe to cross, so
 ## it is held to the vocabulary's first rule — *the entity itself carries it* — rather than being
-## a coloured dot: the head is drawn, the live lamp is painted in its own place on the head, and
+## a coloured dot: the head is drawn with its live lamp lit in the picture, and
 ## which lamp is lit is the whole message. There is no caret and no badge, because a signal is
 ## not a danger that changes over time; it is an instruction that is either given or not.
 ##
 ## Feet-anchored like everything else and added to the y-sorted layer, so she walks in front of a
 ## head on the near kerb and behind one on the far side of the junction.
 
-## Region names on the `street_kit` atlas group — `_enter_tree()`/`_exit_tree()` acquire and
-## release it, matching `ClosureMarker`'s own pairing since both belong to the same group.
-const HEAD := &"props/signal_head"
-const HEAD_BACK := &"props/signal_head_back"
-const HEAD_SIDE := &"props/signal_head_side"
+## The modelled head, as a region of the `street_kit` page, for each of the four ways a head faces and
+## each of its states (`_picture()`): `signal_<way>_<state>` of `art/illustrated/street-fixtures/`, 72 px
+## high, with its lamp lit in the picture itself. `_enter_tree()`/`_exit_tree()` take and give back the
+## page, matching `ClosureMarker`'s own pairing since both belong to the same group.
+const PICTURES := "illustrated/street-fixtures/signal_%s_%s"
+## The long shadow of the head facing `way`, `signal_<way>` of `art/illustrated/long-shadows/`: one for
+## every state of a head, since a lamp's color moves it by at most 7 levels of 255 in two pixels.
+const SHADOWS := "illustrated/long-shadows/signal_%s"
+## Where the foot of each picture lies on it, in px from its top left corner: the middle of the post's
+## base, which is the head's own position. The post stands left of centre in the picture of a head seen
+## from the east and right of it in one seen from the west, where the visor reaches out on the other
+## side. The north head has the one picture, its back, in every state.
+const FEET: Dictionary[String, Vector2] = {
+	"south": Vector2(10.0, 74.0),
+	"east": Vector2(7.0, 80.0),
+	"north": Vector2(10.0, 79.0),
+	"west": Vector2(12.0, 80.0),
+}
+## Where the foot lies on a shadow picture, which is the same for all four.
+const SHADOW_FOOT := Vector2(56.0, 4.0)
+## The word of each lamp in a picture's name, by `_lamp()`'s answer; the power out is `DARK`.
+const LAMP_WORDS: Array[String] = ["red", "amber", "green"]
 
-## Where each lamp sits on the head, as an offset from the node's feet, and how big the lit patch
-## is. Matched by hand to the drawings: all are 42 tall with the lamps at y 2, 8 and 14 from
-## the top, and the side view shows a cone under a visor rather than a full disc.
-##
-## **The three views are the cue.** Four identical heads on one junction say nothing about which
-## road each is stopping, and from directly above a head has no face to point with. So the one
-## facing down the screen is drawn face-on, the ones facing across it are drawn edge-on, and the
-## one facing up the screen — north of the junction, looking at the traffic coming down the spine —
-## shows its back and no lamp at all: what you can see of the lamp *is* which street it means, and
-## the face-on head across the junction already carries the whole of that arm's message.
-const LAMP_HEIGHTS := [-38.0, -32.0, -26.0]
-const LAMP_SIZE := Vector2(6.0, 4.0)
-const LAMP_SIZE_SIDE := Vector2(3.0, 2.0)
-## How far along its own visor the side view's lit cone sits, in px from the post's centre.
-const LAMP_SIDE_OFFSET := 3.0
+## **The four pictures are the cue.** Four identical heads on one junction say nothing about which road
+## each is stopping, so the head facing down the screen, at the driver of the traffic going up it, is
+## drawn face-on; the two facing across it are drawn edge-on, the lamps at the side the head turns to;
+## and the head facing up the screen, to the traffic coming down the spine, shows its back and no lamp at
+## all. What a player sees of a head is *which street it means*, and the face-on head across the
+## junction already carries the whole of that arm's message.
 
 ## The junction this head belongs to and which of its two arms it is showing. A head faces the
 ## traffic it stops, so one junction has up to four of them and each says something different.
@@ -65,13 +73,14 @@ func mount(library: AtlasLibrary, heads: TrafficLightDrawer, at_junction: Vector
 func _ready() -> void:
 	_shadow = GroundShadow.under(self, _atlas)
 	if _shadow != null:
-		_shadow.cast(_shadow_ovals())
+		_shadow.cast_picture(StringName(SHADOWS % _way()), -SHADOW_FOOT)
 
 ## The head's shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
 ## library draws shadows as polygons (`--polygon-shadows`) and the head fills its own.
 var _shadow: GroundShadow = null
 
-## A head's own ground shape: a point of this radius, small enough that its shadow is one oval.
+## The oval a head fills under `--polygon-shadows`, where no shadow picture is drawn: a point of this
+## radius, small enough to be one oval.
 const SHADOW_RADIUS := 5.0
 
 func _shadow_ovals() -> Array[Rect2]:
@@ -93,8 +102,11 @@ func _apply_residence(resident: bool) -> void:
 	set_process(resident and not _faces_away)
 
 ## Overrides ScenerySprite._scenery_bounds.
+##
+## The ground the head and its long shadow cover: the tallest picture reaches 80 px above the foot, the
+## widest 12 px to its sides, and the shadow 56 px to the west and 53 to the south of it.
 func _scenery_bounds() -> Rect2:
-	return Rect2(global_position - Vector2(16, 48), Vector2(32, 64))
+	return Rect2(global_position - Vector2(60, 86), Vector2(84, 142))
 
 ## `_lamp()`'s answer while the power is out: no lamp at all, which is what a dead light looks like
 ## and the whole of how the blackout reaches a signal head.
@@ -150,19 +162,26 @@ func _lamp() -> int:
 		return 1
 	return 0
 
+## The way the head faces, as the word its pictures carry: down the screen is south, up it is north, and
+## an edge-on head faces the side it is mirrored to.
+func _way() -> String:
+	if arm_is_vertical:
+		return "north" if _faces_away else "south"
+	return "west" if _mirrored else "east"
+
+## The region the head is drawn with now: its way and the lamp it shows. From the north it is the back,
+## the same picture in every state.
+func _picture() -> StringName:
+	var way := _way()
+	if _faces_away:
+		return StringName(PICTURES % [way, "dark"])
+	var lamp := _lamp()
+	return StringName(PICTURES % [way, "dark" if lamp == DARK else LAMP_WORDS[lamp]])
+
 func _draw() -> void:
 	if not residence().is_resident():
 		return
 	if _shadow == null:
 		for oval in _shadow_ovals():
 			draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
-	if arm_is_vertical and _faces_away:
-		drawer.draw_head(self, HEAD_BACK, false)
-		return
-	drawer.draw_head(self, HEAD if arm_is_vertical else HEAD_SIDE, _mirrored)
-	var lamp := _lamp()
-	# With the power out the head is all that is left: its three lenses are drawn dark in the
-	# picture itself, and no lamp is painted over any of them.
-	if lamp == DARK:
-		return
-	drawer.draw_lamp(self, lamp, not arm_is_vertical, _mirrored)
+	drawer.draw_head(self, _picture(), FEET[_way()])
