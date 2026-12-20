@@ -55,8 +55,7 @@ var _lanes: Array[StreetLane] = []
 
 ## Not made by a reader: `StreetLattice` makes its two. Whether these streets run up the screen,
 ## then in tiles the block between two of them, one sidewalk and the road, and in px the sidewalk and the
-## road. The
-## lattice refuses a width whose tiles could not be walked on (`refusal_of()`).
+## road. The lattice refuses a width whose tiles could not be walked on (`refusal_of()`).
 func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int, sidewalk_wide: int,
 		road_wide: int) -> void:
 	_runs_up = runs_up

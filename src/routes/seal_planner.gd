@@ -822,7 +822,7 @@ static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## tile of an end cell counts: the weaker clearance a site falls back to where no site clears the
 ## whole walk (`_seal_along_tile()`). False on every other street, so a street with no end cell is
 ## sealed where it always was, and for no route and for a walk with no end cells. The escape's chain has
-## end cells only where it goes through a court with two archways: the archways' tiles it carries.
+## end cells only where it goes through a court: the archways' tiles it carries.
 static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int, route: RouteSource, end_cells_only := false) -> bool:
 	if route == null:
