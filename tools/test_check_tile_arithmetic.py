@@ -202,6 +202,14 @@ class CheckTileArithmeticTests(unittest.TestCase):
         self.assertEqual(len(found), 1, found)
         self.assertTrue(found[0].startswith("src/crowd/crowd.gd: no longer holds a line"), found)
 
+    def test_the_help_prints_each_percent_sign_once(self) -> None:
+        out = io.StringIO()
+        with mock.patch.object(sys, "stdout", out), self.assertRaises(SystemExit) as stopped:
+            check_tile_arithmetic.main(["--help"])
+        self.assertEqual(stopped.exception.code, 0)
+        self.assertIn("int(at.x) % Tuning.TILE_SIZE", out.getvalue())
+        self.assertNotIn("%%", out.getvalue())
+
     def test_a_checkout_with_no_grid_passes(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             self.assertEqual(check_tile_arithmetic.scan(Path(raw)), [])

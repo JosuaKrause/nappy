@@ -40,7 +40,7 @@ stays under. `tools/check_lattice_readers.py` fails one of the four read anywher
 each a repeating pattern of integer tile sizes, which the lattice joins from its two sections' (`StreetLattice.grid()`)
 and a map hands out (`WorldMap.grid()`). A street's tiles need not be as wide as a block's, so no reader divides a
 place by `Tuning.TILE_SIZE` or multiplies a tile's number by it: it asks the grid (`world_to_tile()`, `tile_to_world()`,
-`tile_rect_to_world()`, `tile_at()`, `span_from()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
+`tile_rect_to_world()`, `tile_at()`, `span_from()`, `size_beyond()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
 grid, with a table of the sites that stay (a length counted in tiles inside a block) and of those a later step converts.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes

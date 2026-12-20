@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_a_rect_of_tiles_covers_the_ground_of_its_tiles(t)
 	_test_each_axis_is_asked_by_its_direction(t)
 	_test_a_count_of_tiles_is_the_px_they_add_up_to(t)
+	_test_the_first_tile_beyond_a_rect_is_the_one_outside_it_on_every_side(t)
 	_test_a_shape_covers_the_tiles_of_the_grid_it_is_handed(t)
 
 static func _uneven() -> TileGrid:
@@ -74,6 +75,20 @@ func _test_a_count_of_tiles_is_the_px_they_add_up_to(t: TestRunner) -> void:
 			"along y the rows count: 48 and 36 on from row 3, and 36 + 36 + 48 back")
 	t.check(grid.span_from(Vector2(0.0, 150.0), true, 0) == 0.0 and grid.span_from(Vector2(-10.0, -10.0), false, -1) == -40.0,
 			"no tiles is no px, and a count back past the origin is the pattern's last tile and the one before it")
+
+## A park's cordon steps out of its park by the first tile beyond it, which is not the tile its line stands in: asked of the
+## rect of columns 3 and 4 and rows 2 and 3, where the four tiles beyond are 44, 40, 36 and 36 px wide or high and the two
+## tiles inside it on the south and east sides, which the step of a tile out of the park's own tile would take, 48 and 44.
+func _test_the_first_tile_beyond_a_rect_is_the_one_outside_it_on_every_side(t: TestRunner) -> void:
+	var grid := _uneven()
+	var park := Rect2i(3, 2, 2, 2)
+	t.check(grid.size_beyond(park, Vector2i.LEFT) == 44.0, "west of columns 3 and 4 is column 2, 44 px")
+	t.check(grid.size_beyond(park, Vector2i.RIGHT) == 40.0, "east of them is column 5, 40 px and not column 4's 44")
+	t.check(grid.size_beyond(park, Vector2i.UP) == 36.0, "north of rows 2 and 3 is row 1, 36 px")
+	t.check(grid.size_beyond(park, Vector2i.DOWN) == 36.0, "south of them is row 4, 36 px and not row 3's 48")
+	var even := TileGrid.even()
+	for outward: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		t.check(even.size_beyond(park, outward) == 32.0, "on the even grid every side is one tile of 32 px (%s)" % outward)
 
 func _test_a_shape_covers_the_tiles_of_the_grid_it_is_handed(t: TestRunner) -> void:
 	var uneven := _uneven()

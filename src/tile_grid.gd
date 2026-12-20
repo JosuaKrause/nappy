@@ -78,6 +78,17 @@ func span_from(place: Vector2, along_y: bool, count: int) -> float:
 	var index := along.index_at(place.y if along_y else place.x)
 	return along.start_of(index + count) - along.start_of(index)
 
+## **How far across the first tile beyond `tiles` is, in px**, on the side `outward` faces (one of the four unit steps,
+## `Vector2i.UP`, `RIGHT`, `DOWN` or `LEFT`): the tile just outside the rect, which a step out from its edge crosses. It is
+## the size of the tile outside on every side, the north and west one before the rect's first row and column and the
+## south and east one after its last, and not the size of the tile a point stands in.
+func size_beyond(tiles: Rect2i, outward: Vector2i) -> float:
+	var along_y := outward.y != 0
+	var towards_the_end := outward.x + outward.y > 0
+	var first := tiles.position.y if along_y else tiles.position.x
+	var end := tiles.end.y if along_y else tiles.end.x
+	return axis(along_y).size_of(end if towards_the_end else first - 1)
+
 ## The ground a rect of tiles covers.
 func rect_of(tiles: Rect2i) -> Rect2:
 	var low := start_of(tiles.position)

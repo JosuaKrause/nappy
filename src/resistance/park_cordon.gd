@@ -579,10 +579,11 @@ func _gap_point(k: int) -> Vector2:
 func _point_outside(stretch: Stretch) -> Vector2:
 	return _a_tile_out((stretch.a + stretch.b) * 0.5, stretch.outward)
 
-## The point a tile on from `at` in the direction `outward` (one of the four, a unit step of tiles), a tile of the map's
-## grid and not 32 px: the sidewalk outside a park is a street's.
+## The point a step on from `at` in the direction `outward` (one of the four, a unit step of tiles): the size of the first
+## tile beyond the park on that side, which is a street's sidewalk and not 32 px, whichever way the step goes and whether
+## `at` is on the line inside the park or already outside it.
 func _a_tile_out(at: Vector2, outward: Vector2i) -> Vector2:
-	return at + Vector2(outward) * absf(_map.grid().span_from(at, outward.y != 0, outward.x + outward.y))
+	return at + Vector2(outward) * _map.grid().size_beyond(_rect, outward)
 
 ## Walking distance from home over the day's obstruction with the park's own ground blocked, as the
 ## cordon leaves it.

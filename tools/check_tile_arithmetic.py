@@ -317,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/check_tile_arithmetic.py",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        description=(__doc__ or "").replace("%", "%%"),
+        description=__doc__,
         epilog="example: uv run python tools/check_tile_arithmetic.py",
         allow_abbrev=False,
     )
