@@ -246,6 +246,8 @@ var _ground_recipe := GroundRecipe.new()
 ## exits, lights, markers, ground and decals. `main` and `RunCity` hand it in; `build()` refuses a
 ## city never equipped.
 var _atlas: AtlasLibrary = null
+## What the screen shows, for what of the city moves on its own (`use_the_drawn_view()`).
+var _drawn_view := DrawnView.new()
 ## What the decals, every vent's turning rotor and every closure piece lay their pictures through
 ## (`SceneryDrawer`): the one drawer, handed to the decals, to every closure piece and, inside the
 ## roof drawer, to every building.
@@ -368,6 +370,11 @@ func use_tutorial_walks(walks: TutorialWalks) -> void:
 ## The run the city stands in; `build()` refuses a city never handed one.
 func use_run(the_run: RunState) -> void:
 	_run = the_run
+
+## Hands in the one drawn view of the screen (`DrawnView`), which the park's people ask before they draw a
+## motion, before `people_the_parks()`. A city handed none has no screen, and everything of it moves.
+func use_the_drawn_view(view: DrawnView) -> void:
+	_drawn_view = view
 
 ## The two ways the scenery's preparation is scheduled: how a needed ground region is scheduled
 ## (`--ground-mode`), and whether a scripted recipe's playback is locked to frames.
@@ -1676,7 +1683,7 @@ func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> 
 			if not _recipe_contains(placed.at()):
 				continue
 			var figure := ParkFigure.new()
-			figure.dress(_atlas, placed)
+			figure.dress(_atlas, placed, _drawn_view)
 			_park_people.append(figure)
 			add_entity(figure)
 			scenery.register(figure.residence())

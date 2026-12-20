@@ -17,7 +17,11 @@ every motion in every pose:
 
 `<way>` is the way the person faces on the map. `people.json` has the canvases, their ground points and, for every coat,
 where its head goes. `_shadow.png` are the shadows, and `bench_<way>_before.png` is what of the bench stands before who
-sits on it, seen from that side.
+sits on it, seen from that side. `child_<way>_stands` and `child_<way>_steps_<n>` are the child on foot, and
+`child_<way>_<play>_left.png` is what it leaves on the sand. `park_bench.png` is the bench as short as the game's.
+
+`--game ART` then installs what the game shows of them, cut to what is on them, into `ART/park-people/` and
+`ART/long-shadows/`, with the canvases, the ground points and the heads' places in `ART/park-people/places.json`.
 """
 
 import argparse
@@ -47,8 +51,12 @@ BREATH = 1.0 / corner.C  # how far the chest rises: a pixel of the picture
 
 # Each kind's canvas and the pixel of it over the person's own point on the ground.
 CANVAS = {"sitter": ((48, 46), (24, 33)), "stander": ((26, 42), (13, 35)), "child": ((32, 32), (16, 20))}
+CANVAS |= {"foot": ((30, 38), (15, 28))}  # the child on foot
 HEAD_CANVAS = ((18, 24), (9, 10))
 SHADOW_CANVAS = {"sitter": ((58, 48), (40, 18)), "stander": ((38, 31), (26, 7)), "child": ((36, 34), (24, 14))}
+SHADOW_CANVAS |= {"foot": ((38, 31), (26, 10))}
+# The game's bench is 30 pixels long with its legs 12 from the middle, and so is this one; its canvases as above.
+SHORT = {"half": 15.0, "ends": 12.6, "canvas": ((34, 34), (17, 25)), "shadow": ((64, 48), (44, 18))}
 
 # ---------------------------------------------------------------- who they are ---
 
@@ -469,6 +477,30 @@ def plays():
     return made
 
 
+def walks():
+    """The child on foot: standing, and the two steps of its walk, an arm ahead with the other side's leg."""
+    made = {"stands": {"hips": (0.0, 0.0, 10.5), "lean": 2.0,
+                       "legs": {"R": ((0.2, -1.8, 1.2), (1.0, -0.1, 0.0)), "L": ((-0.2, 1.8, 1.2), (1.0, 0.1, 0.0))},
+                       "arms": {"R": ((0.9, -4.5, 9.4), (-1.0, -0.2, 0.0)), "L": ((0.5, 4.5, 9.4), (-1.0, 0.2, 0.0))},
+                       "toes": {"R": (2.2, 0.0, -0.2), "L": (2.2, 0.0, -0.2)}}}  # fmt: skip
+    ahead, behind = (3.6, 1.7, 1.5), (-3.4, 1.7, 2.6)
+    hand, back = (3.4, 4.0, 10.6), (-2.4, 4.4, 10.0)
+    for name, first, other in (("steps_1", "R", "L"), ("steps_2", "L", "R")):
+        side = {"R": -1.0, "L": 1.0}
+
+        def on(point, limb_of, side=side):
+            return (point[0], point[1] * side[limb_of], point[2])
+
+        made[name] = {
+            "hips": (0.0, 0.0, 10.0),
+            "lean": 5.0,
+            "legs": {first: (on(ahead, first), (1.0, 0.0, 0.2)), other: (on(behind, other), (1.0, 0.0, 0.2))},
+            "arms": {first: (on(back, first), (-1.0, 0.0, -0.2)), other: (on(hand, other), (-1.0, 0.0, -0.4))},
+            "toes": {first: (2.1, 0.0, 0.4), other: (1.8, 0.0, -1.2)},
+        }
+    return made
+
+
 def reached(start, end, first, second, pole):
     """The bend of a limb of two bones, whose end comes as near as it can to where it should be."""
     far = end - start
@@ -495,7 +527,8 @@ def child(how, who, way):
     """The child's still parts in a pose, and where the middle of the head is. Who faces west is left-handed, so that
     the pail stands before the knees and is not hidden behind the face."""
     hand_of, aside = ("L", -1.0) if way == "west" else ("R", 1.0)
-    if way == "west":
+    plays_here = "toes" not in how
+    if way == "west" and plays_here:
         how = left_handed(how)
     its, made, size = SMALL[who], [], CHILD
     far = "R" if way == "west" else "L"
@@ -519,7 +552,7 @@ def child(how, who, way):
         legs = walker.toned(its["legs"], walker.FAR if shade else 1.0)
         made.append(limb(f"leg.{name}", [hip, knee, ankle], [1.7, 1.45, 1.15], legs, f"leg.{name}"))
         shoes = walker.toned(its["shoes"], walker.FAR if shade else 1.0)
-        toe = Vector((-2.2, 0.0, -0.2))
+        toe = Vector((-2.2, 0.0, -0.2) if plays_here else how["toes"][name])
         made.append(limb(f"shoe.{name}", [ankle - toe * 0.2, ankle + toe], [(1.2, 1.15), (0.95, 1.05)], shoes,
                          f"leg.{name}", flat=True))  # fmt: skip
         wrist, pole = how["arms"][name]
@@ -542,7 +575,7 @@ def child(how, who, way):
         made.append(drum("hole", hole, [(2.9, 0.0), (2.8, 0.1)], SAND_DARK, "ground", flat=True))
         heap = [(2.8, 0.0), (2.2, 0.9), (1.0, 1.6)]
         made.append(drum("dug up", (hole[0] + 1.6, hole[1] + 4.2 * aside), heap, SAND_HEAP, "ground", smooth=True))
-    else:
+    elif plays_here:
         heap = [(4.4, 0.0), (3.9, 1.2), (2.6, 2.5), (1.0, 3.2)]
         made.append(drum("heap", (9.4, 0.0), heap, SAND_HEAP, "ground", smooth=True))
     neck = chest + up * size["neck"]
@@ -693,7 +726,8 @@ class Work:
             for way, (number, who) in itertools.product(WAYS, enumerate(SMALL)):
                 parts, middle = child(how, who, way)
                 self.heads[f"child_{way}_{pose}"] = facing_point(middle, way)
-                coat, trim = stage.seen(parts, owned(parts), way)
+                own = owned(parts)
+                coat, trim = stage.seen(parts, own, way)
                 if not number:
                     self.save(f"child_{way}_{pose}_coat", coat)
                 self.save(f"child_{way}_{pose}_trim_{who}", trim)
@@ -703,6 +737,32 @@ class Work:
                         part.data.transform(Matrix.Translation(middle))
                     left = " left-handed" if way == "west" else ""
                     self.solids[f"child_{pose[:-2]}{left}"] = ("child", solid(parts + top))
+                    gone(top)
+                    self.solids[f"child_{pose[:-2]}_left{left}"] = ("child", solid(left_behind(parts)))
+                if not number and pose.endswith("_1"):
+                    stays = left_behind(parts)
+                    for part in parts:
+                        part.hide_render = part not in stays
+                    self.save(f"child_{way}_{pose[:-2]}_left", stage.seen(stays, {part: own[part] for part in stays}, way)[1])
+                gone(parts)
+
+    def children_on_foot(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        STUFF.clear()
+        stage = Stage(CANVAS["foot"], self.out)
+        for pose, how in walks().items():
+            for way, (number, who) in itertools.product(WAYS, enumerate(SMALL)):
+                parts, middle = child(how, who, way)
+                self.heads[f"child_{way}_{pose}"] = facing_point(middle, way)
+                coat, trim = stage.seen(parts, owned(parts), way)
+                if not number:
+                    self.save(f"child_{way}_{pose}_coat", coat)
+                self.save(f"child_{way}_{pose}_trim_{who}", trim)
+                if way == "south" and not number:
+                    top = head(who, "open", 0.0, CHILD["head"])
+                    for part in top:
+                        part.data.transform(Matrix.Translation(middle))
+                    self.solids[f"child_{pose}"] = ("foot", solid(parts + top))
                     gone(top)
                 gone(parts)
 
@@ -729,6 +789,31 @@ class Work:
             corner.render(seat.turned(made, WAYS[way]), *seat.CANVAS[way], self.out / f"bench_{way}_before.png")
 
 
+    def short_bench(self):
+        """The bench as long as the game's, whose legs stand where its legs stand, and the shadow of it alone and of it
+        with somebody on it, in one picture: two laid over each other would be darker where they meet."""
+        seat.HALF, seat.ENDS = SHORT["half"], SHORT["ends"]
+        body, made = Grown(), {"park_bench": seat.bench()}
+        for pose, how in seats().items():
+            if pose in seat.POSES:
+                moves = moves_of(how)
+                top = head("brown", "open", 0.0)
+                for part in top:
+                    part.data.transform(Matrix.Translation(moves["head"] @ Vector((0.0, 0.0, walker.HEAD))))
+                parts = body.struck(moves, True) + top
+                made[f"park_bench_{pose}"] = seat.joined(made["park_bench"], solid(parts))
+                gone(parts)
+        corner.render(seat.turned(made["park_bench"], WAYS["south"]), *SHORT["canvas"], self.out / "park_bench.png", True)
+        for name, model in made.items():
+            turned = seat.turned(model, WAYS["south"])
+            corner.render(turned.pressed(), *SHORT["shadow"], self.out / f"{name}_shadow.png")
+
+
+def left_behind(parts):
+    """What a child at play has beside it: the pail, the hole and the heaps of sand."""
+    return [part for part in parts if part["group"] in ("pail", "ground")]
+
+
 def owned_once(parts):
     """The materials a thing in the hand was made with, kept on it since it is dressed again for every view."""
     for part in parts:
@@ -737,14 +822,93 @@ def owned_once(parts):
     return {part: bpy.data.materials[part["own"]] for part in parts}
 
 
+# ---------------------------------------------------------------- the game's own ---
+
+
+def opened(path):
+    """A written picture, its rows from the top."""
+    kept = bpy.data.images.load(str(path))
+    kept.alpha_mode = "STRAIGHT"
+    pixels = np.empty(len(kept.pixels), dtype=np.float32)
+    kept.pixels.foreach_get(pixels)
+    made = pixels.reshape(kept.size[1], kept.size[0], 4)[::-1]
+    bpy.data.images.remove(kept)
+    return made
+
+
+def shown():
+    """What the game shows, by the group whose pictures share a canvas: each picture's name. Who sits is seen from the
+    front, as the game's benches are, and only a child on foot goes away from the viewer, so only its views from behind
+    are kept."""
+    groups = {"sitter": [], "stander": [], "child": [], "foot": [], "head": [], "bench": ["park_bench"]}
+    for pose in seats():
+        here = f"sitter_south_{pose}"
+        groups["sitter"] += [f"{here}_coat", *([] if pose.startswith("to_") else [f"{here}_in_coat"])]
+        groups["sitter"] += [f"{here}_trim_{who}" for who in GROWN]
+    for way, (pose, arms) in itertools.product(WAYS, (p.rsplit("_", 1) for p in stances())):
+        here = f"stander_{way}_{pose}_{arms}"
+        if way != "north":
+            groups["stander"] += [f"{here}_coat", f"{here}_in_coat"]
+            groups["stander"] += [f"{here}_trim_{who}" for who in GROWN if ARMS[who] == arms]
+    for way, (kind, poses) in itertools.product(WAYS, (("child", plays()), ("foot", walks()))):
+        if way == "north" and kind == "child":
+            continue
+        for pose in poses:
+            groups[kind] += [f"child_{way}_{pose}_coat", *(f"child_{way}_{pose}_trim_{who}" for who in SMALL)]
+        if kind == "child":
+            groups[kind] += [f"child_{way}_{play}_left" for play in ("digs", "smooths")]
+    for who, way, look in itertools.product(EVERYBODY, WAYS, LOOKS):
+        if way != "north" or (who in SMALL and look == "open"):
+            groups["head"].append(f"head_{way}_{who}_{look}")
+    shadows = {"bench": ["park_bench", *(f"park_bench_{pose}" for pose in seat.POSES)]}
+    shadows |= {"stander": [], "child": [], "foot": []}
+    for way in WAYS:
+        if way != "north":
+            shadows["stander"] += [f"stander_{way}_{pose}" for pose in stances()]
+            shadows["child"] += [f"child_{way}_{play}{left}" for play in ("digs", "smooths") for left in ("", "_left")]
+        shadows["foot"] += [f"child_{way}_{pose}" for pose in walks()]
+    return groups, shadows
+
+
+def install(out, art, heads):
+    """Cuts every group to the smallest canvas that holds all of its pictures and writes them where the game reads them."""
+    groups, shadows = shown()
+    anchors = {"head": HEAD_CANVAS[1], "bench": SHORT["canvas"][1]} | {kind: at for kind, (_size, at) in CANVAS.items()}
+    fallen = {"bench": SHORT["shadow"][1]} | {kind: at for kind, (_size, at) in SHADOW_CANVAS.items()}
+    places = {"pictures": {}, "shadows": {}}
+    for part, folder, named, ground in (
+        ("pictures", "park-people", groups, anchors),
+        ("shadows", "long-shadows", {k: [f"{n}_shadow" for n in names] for k, names in shadows.items()}, fallen),
+    ):
+        (art / folder).mkdir(parents=True, exist_ok=True)
+        for group, names in named.items():
+            kept = {name: opened(out / f"{name}.png") for name in names}
+            used = np.max([one[..., 3] for one in kept.values()], axis=0) > 0.0
+            rows, columns = np.flatnonzero(used.any(axis=1)), np.flatnonzero(used.any(axis=0))
+            top, left = int(rows[0]), int(columns[0])
+            high, wide = int(rows[-1]) + 1 - top, int(columns[-1]) + 1 - left
+            for name, one in kept.items():
+                called = name if part == "pictures" else f"park_{name.removeprefix('park_').removesuffix('_shadow')}"
+                walker.save(art / folder / f"{called}.png", one[top : top + high, left : left + wide][::-1])
+            at = ground[group]
+            places[part][group] = {"canvas": [wide, high], "ground": [at[0] - left, at[1] - top], "pictures": len(kept)}
+    coats = {name.removesuffix("_coat") for names in groups.values() for name in names if name.endswith("_coat")}
+    places["heads"] = {name: heads[name] for name in sorted(coats) if not name.endswith("_in")}
+    for name in coats:  # who breathes in holds the head a pixel higher, and nothing else moves it
+        if name.endswith("_in") and heads[name] != [heads[name[:-3]][0], heads[name[:-3]][1] - 1]:
+            raise SystemExit(f"the head of {name} is not a pixel over {name[:-3]}")
+    (art / "park-people" / "places.json").write_text(json.dumps(places, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(
         prog="people.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parts = ("heads", "sitter", "stander", "child")
+    parts = ("heads", "sitter", "stander", "child", "foot", "bench")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--only", nargs="+", choices=parts, default=parts, help="some of the parts (all)")
+    parser.add_argument("--only", nargs="*", choices=parts, default=parts, help="some of the parts (all)")
+    parser.add_argument("--game", type=Path, metavar="ART", help="the game's `art/illustrated`, to install into")
     options = parser.parse_args(given)
     out = options.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -757,15 +921,21 @@ def main():
         work.grown("stander", stances(), lambda pose: [w for w in GROWN if pose.endswith(ARMS[w])])
     if "child" in options.only:
         work.children()
+    if "foot" in options.only:
+        work.children_on_foot()
     work.shadows()
     if "sitter" in options.only:
         work.before()
+    if "bench" in options.only:
+        work.short_bench()
     notes = {"canvas": CANVAS, "head canvas": HEAD_CANVAS, "shadow canvas": SHADOW_CANVAS, "heads": work.heads}
     kept = out / "people.json"
     if kept.exists():  # what another run of some of the parts noted
         notes["heads"] = json.loads(kept.read_text(encoding="utf-8"))["heads"] | notes["heads"]
     notes["heads"] = dict(sorted(notes["heads"].items()))
     kept.write_text(json.dumps(notes, indent=1) + "\n", encoding="utf-8")
+    if options.game:
+        install(out, options.game.resolve(), notes["heads"])
 
 
 if __name__ == "__main__":
