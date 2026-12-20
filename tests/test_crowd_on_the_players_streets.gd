@@ -1,7 +1,8 @@
 extends "res://tests/crowd_street_rig.gd"
 ## **The crowd on the streets the player chose** (`Lattices.the_players_streets()`), whose tiles across a street are 36
 ## to 48px where a block's are 32: each check is of a place along or across a street that is wrong where a tile is
-## taken for 32px, and the last is of a whole crowd that walks and drives there for a minute.
+## taken for 32px, and the last is of a whole crowd that walks and drives there for a minute. The pair of cars turning
+## round before a shut junction is driven on today's streets too, since what holds them is the same on both.
 ##
 ## **It combines the crowd with the streets it goes on** (`Crowd`, `CrowdAgent`, `CrowdField`, `CrowdLanes`,
 ## `WalkerDoorHold` over a `StreetMap`), since what it asks is whether the one stands where the other is, which no
@@ -38,6 +39,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_turns_round_short_of_a_shut_road(t)
 	_test_a_car_turns_into_each_arm_and_round(t)
 	_test_a_car_turns_away_from_a_precinct_past_the_junction(t)
+	_test_two_cars_turning_round_before_a_shut_junction_do_not_hold_each_other(t)
 	_test_a_walker_turns_by_what_stands_where_it_lands(t)
 	_test_a_walker_turns_the_corner_before_a_shut_sidewalk(t)
 	_test_a_walker_that_turns_lands_on_a_sidewalk(t)
@@ -125,6 +127,16 @@ func _test_a_morning_of_even_walkers_stands_on_its_lanes(t: TestRunner) -> void:
 	t.check(first == {true: 1936.0, false: 2128.0} and last == {true: 3280.0, false: 3472.0},
 			"from the first whole tile of a block in the field to the last: %s to %s" % [first, last])
 	free_crowd(crowd)
+	# Where the field's edge is the first px of a block's tile, 2512 down, that tile is whole and its walkers are the
+	# first: the second tile of the block below the fifth street across, at 2528.
+	crowd = a_crowd(t, _map())
+	crowd.start_day(1, _rng(1), Vector2(2700, 3312), true, false, true)
+	var nearest := INF
+	for agent in crowd.agents():
+		if not agent.is_car() and agent.travelling_vertically():
+			nearest = minf(nearest, agent.position.y)
+	t.check(nearest == 2528.0, "from the tile that starts at the field's edge: %.0f" % nearest)
+	free_crowd(crowd)
 
 ## A precinct is one footway, and its walkers go down the middle of each of its tiles.
 func _test_a_precincts_walkers_go_down_the_middle_of_its_tiles(t: TestRunner) -> void:
@@ -203,7 +215,8 @@ func _test_a_walker_steps_round_on_the_side_with_room(t: TestRunner) -> void:
 	map.unlist_move(stands)
 	free_crowd(crowd)
 
-## A walker beside a body on the next tile of its sidewalk that steps aside toward it stops at the edge of its own tile.
+## A walker beside a body on the next tile of its sidewalk that steps aside toward it stops at the edge of its own tile,
+## and stays there, held a px short of it on a tile of any width: the first row's tile is 40px wide.
 func _test_a_walker_is_held_in_its_tile_beside_a_body(t: TestRunner) -> void:
 	for row: Array in [[Vector2(1228, 1521), Vector2.DOWN, Vector2.RIGHT, Vector2i(35, 43), 1256.0],
 			[Vector2(1492, 1521), Vector2.DOWN, Vector2.LEFT, Vector2i(39, 43), -1464.0],
@@ -213,11 +226,20 @@ func _test_a_walker_is_held_in_its_tile_beside_a_body(t: TestRunner) -> void:
 		map.obstruct_tiles(1, [row[3]] as Array[Vector2i])
 		var crowd := a_crowd(t, map)
 		var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, row[0], row[1], Tuning.PEDESTRIAN_SPEED.x)
-		walker.step_aside(row[2], Tuning.BUMP_STEP_ASIDE, 0.6)
-		var furthest := _furthest(crowd, walker, row[2], 0.6)
-		t.check(furthest <= float(row[4]) and furthest >= float(row[4]) - 1.5,
-				"a walker at %s beside a body stops at the edge of its tile, %.0f: at %.1f"
-				% [row[0], absf(row[4]), absf(furthest)])
+		# Aside for a second and watched for 0.6 of it, so nothing it does after it steps back is read.
+		walker.step_aside(row[2], Tuning.BUMP_STEP_ASIDE, 1.0)
+		crowd.use_focus(FakeCrowdFocus.new(walker.position))
+		var toward: Vector2 = row[2]
+		var furthest := walker.position.dot(toward)
+		var held := INF
+		for frame in roundi(0.6 / STEP):
+			crowd.step(STEP)
+			furthest = maxf(furthest, walker.position.dot(toward))
+			if furthest >= float(row[4]) - 1.5:
+				held = minf(held, walker.position.dot(toward))
+		t.check(furthest <= float(row[4]) and held <= float(row[4]) and held >= float(row[4]) - 1.5,
+				"a walker at %s beside a body stops at the edge of its tile, %.0f, and stays: at %.1f, back to %.1f"
+				% [row[0], absf(row[4]), absf(furthest), absf(held)])
 		free_crowd(crowd)
 
 ## A car the one in front of it pushes back goes no further than the near edge of a shut row behind it.
@@ -355,6 +377,42 @@ func _test_a_car_turns_away_from_a_precinct_past_the_junction(t: TestRunner) -> 
 	t.check(stands[1].is_equal_approx(Vector2.LEFT) and absf(stands[0].y - 1776.0) < 0.5,
 			"it comes out in the lane west, at 1776: it is at %s, heading %s" % [stands[0], stands[1]])
 
+## **Two cars turning round before a junction a precinct shuts, one from each side, do not hold each other**: each
+## turns round in the street and comes out heading back, and neither comes to a stand on its arc. The fifth street
+## across is a precinct for the three blocks from the sixth street up to the ninth, so its junction with the seventh is
+## shut to cars; one car drives down the seventh street towards it and one up, one of them 170px short of the box and
+## the other `spacing` further. It is driven on the player's streets, where the box is 2240 to 2480 down and the lanes
+## 3760 and 3824 across, and on today's, where they are 1792 to 1984 and 2768 and 2800: a car on the arc of a half
+## turn in the street holds no box, so it is not approaching the one it turned short of.
+func _test_two_cars_turning_round_before_a_shut_junction_do_not_hold_each_other(t: TestRunner) -> void:
+	for row: Array in [["the player's", Lattices.the_players_streets(), 3760.0, 3824.0, 2240.0, 2480.0],
+			["today's", Lattices.game(), 2768.0, 2800.0, 1792.0, 1984.0]]:
+		for spacing: float in [0.0, 40.0, 90.0, 130.0, 260.0, -90.0]:
+			var map := StreetMap.full(5, [Vector4i(0, 4, 5, 7)] as Array[Vector4i], row[1])
+			var crowd := a_crowd(t, map)
+			var down := a_car_at(crowd, Vector2(row[2], float(row[4]) - 170.0 - maxf(spacing, 0.0)), Vector2.DOWN)
+			var up := a_car_at(crowd, Vector2(row[3], float(row[5]) + 170.0 + maxf(-spacing, 0.0)), Vector2.UP)
+			crowd.use_focus(FakeCrowdFocus.new(Vector2(row[2], (float(row[4]) + float(row[5])) * 0.5)))
+			var came_back: Dictionary[CrowdAgent, bool] = {down: false, up: false}
+			var stood: Dictionary[CrowdAgent, float] = {down: 0.0, up: 0.0}
+			var longest: Dictionary[CrowdAgent, float] = {down: 0.0, up: 0.0}
+			for frame in roundi(12.0 / STEP):
+				var was: Dictionary[CrowdAgent, Vector2] = {down: down.position, up: up.position}
+				crowd.step(STEP)
+				for car: CrowdAgent in [down, up]:
+					var on_the_arc := car.lane().is_in_the_arc()
+					stood[car] = stood[car] + STEP if on_the_arc and car.position.distance_to(was[car]) < 0.05 else 0.0
+					longest[car] = maxf(longest[car], stood[car])
+					var way := Vector2.UP if car == down else Vector2.DOWN
+					came_back[car] = came_back[car] or (not car.is_turning() and car.heading().is_equal_approx(way))
+				if came_back[down] and came_back[up]:
+					break
+			t.check(came_back[down] and came_back[up] and longest[down] < 0.1 and longest[up] < 0.1,
+					"on %s streets, two cars %.0fpx apart turn round before the shut junction and come back (%s and %s), "
+					% [row[0], spacing, came_back[down], came_back[up]]
+					+ "neither standing on its arc: %.2fs and %.2fs" % [longest[down], longest[up]])
+			free_crowd(crowd)
+
 ## A walker turns into a street whose sidewalk is free for five tiles from where it turns, though it is shut after them:
 ## the bodies stand on tile 44 and the walker on 39.
 func _test_a_walker_turns_by_what_stands_where_it_lands(t: TestRunner) -> void:
@@ -453,9 +511,12 @@ const STANDS := 1.0
 ## **A morning's crowd walks and drives for a minute and everybody stays where they belong**: nobody is in a wall, no
 ## walker is on a road outside a crosswalk, no part of a car is off the road, and whoever stands has a reason: a car is
 ## at the line before a junction or behind another car, and a walker has none, with no door and no event on the map.
+## A walker that keeps a lane down the middle of a precinct's street past its end is left out, since the crowd does
+## that on today's streets as well and no width of a street makes it (`_keeps_a_precincts_lane()`).
 func _test_a_crowd_goes_about_for_a_minute(t: TestRunner) -> void:
-	# The fourth street up is a precinct for a block, so the crowd has one to walk on and to drive round.
-	var map := _map([Vector4i(1, 3, 2, 3)])
+	# The fourth street up is a precinct for a block and the sixth across one for three, so the crowd has one each
+	# way to walk on and to drive round, and turns round in the street before the junctions the second one shuts.
+	var map := _map([Vector4i(1, 3, 2, 3), Vector4i(0, 5, 5, 7)])
 	var crowd := a_crowd(t, map)
 	var middle := map.world_size() * 0.5
 	crowd.start_day(2, _rng(1), middle)
@@ -481,8 +542,8 @@ func _test_a_crowd_goes_about_for_a_minute(t: TestRunner) -> void:
 			if frame % 5 != 0:
 				continue
 			var ground := map.tile_type_at_world(at)
-			if ground == GameEnums.TileType.BUILDING or (ground == GameEnums.TileType.ROAD and not agent.is_car()) \
-					or (agent.is_car() and not body_is_on_the_road(map, agent)):
+			if ground == GameEnums.TileType.BUILDING or (agent.is_car() and not body_is_on_the_road(map, agent)) \
+					or (ground == GameEnums.TileType.ROAD and not agent.is_car() and not _keeps_a_precincts_lane(map, agent)):
 				astray.append("%s at %s" % ["a car" if agent.is_car() else "a walker", at])
 	var cars := turned.keys().filter(func(agent: CrowdAgent) -> bool: return agent.is_car()).size()
 	t.check(cars > 0 and turned.size() > cars, "fixture: cars and walkers turn in the minute (%d and %d)"
@@ -491,13 +552,27 @@ func _test_a_crowd_goes_about_for_a_minute(t: TestRunner) -> void:
 	t.check(idle.is_empty(), "nobody stands still for no reason: %d times, %s" % [idle.size(), idle.slice(0, 4)])
 	free_crowd(crowd)
 
-## Whether a car that stands is at the line before a junction or has another car a gap ahead of it in its lane.
+## Whether a car that stands is at the line before a junction or has another car a gap ahead of it in its lane. A car
+## on the arc of a turn has neither: it is past the line, and a car standing there is in the way of whoever it turns
+## across.
 func _has_to_wait(crowd: Crowd, car: CrowdAgent) -> bool:
+	if car.lane().is_in_the_arc():
+		return false
 	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SETBACK + 8.0:
 		return true
 	for other in crowd.agents():
 		var ahead := (other.position - car.position).dot(car.heading())
 		if other.is_car() and ahead > 0.0 and ahead < Tuning.CAR_GAP_MIN + 10.0 \
 				and absf((other.position - car.position).cross(car.heading())) < 20.0:
+			return true
+	return false
+
+## Whether a walker on a road is on one of the lanes down the middle of a precinct's street, outside the precinct: a
+## walker that leaves a precinct on such a lane keeps it into the road beyond, on today's streets as well.
+static func _keeps_a_precincts_lane(map: CityMap, walker: CrowdAgent) -> bool:
+	var vertical := walker.travelling_vertically()
+	for span in map.precinct_stretches():
+		if (span.x == 1) == vertical and span.y == walker.lane().corridor_index() \
+				and map.lattice().streets(vertical).is_road(walker.lane().lane_index()):
 			return true
 	return false

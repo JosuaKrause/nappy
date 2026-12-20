@@ -24,16 +24,19 @@ extends RefCounted
 ## How far each footway lane is pushed away from the middle of its own footway, in px.
 ##
 ## **The careful line has to be wide enough to aim at.** A contact fires inside `BUMP_RADIUS` of a
-## lane centre, so the line with no contact on it is `TILE_SIZE - 2 * BUMP_RADIUS` wide — at tile
-## centres, **four pixels**. The crowd is built on "careless is expensive and careful is free", and
+## lane centre, so with the lanes at their tiles' middles the line with no contact on it is a
+## sidewalk tile less `2 * BUMP_RADIUS` wide: on a tile of 32, **four pixels**. The crowd is built
+## on "careless is expensive and careful is free", and
 ## a careful half nobody can aim at is one they can only occasionally be on: measured over three
 ## seeds, forty seconds down an arterial lane centre costs 13.7 contacts and the midline costs 0.0,
 ## which is 148 points of a 100 meter riding on those pixels.
 ##
 ## Pushing the two lanes of a footway apart widens that line without touching `BUMP_RADIUS`, which
 ## is the honest direction: the body stays the size it is drawn and the *street* is what changes.
-## At 8 the clear line is 20px — she aims at the middle of the pavement and gets it — and the
-## lanes sit 8px inside the footway's own edges, so nobody walks in a wall or off a kerb.
+## At 8 the clear line is a sidewalk tile less 12px, 20px on a tile of 32 and 24 to 28 on the
+## player's streets — she aims at the middle of the pavement and gets it — and each lane sits half
+## a tile less 8px inside its footway's own edge, 8px on a tile of 32 and 10 to 12 on the player's
+## streets, so nobody walks in a wall or off a kerb.
 ##
 ## It is deliberately **not** applied in a precinct, whose lanes are every tile across a
 ## street with no carriageway in it (`StreetSection.every_lane()`), so there are no footways to have a middle, and the pairs the
