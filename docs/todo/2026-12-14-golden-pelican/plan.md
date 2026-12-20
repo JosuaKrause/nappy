@@ -351,7 +351,7 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is step S of the entry curly-marmot's plan, before G. I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
-| K | **The crash and the wrecks at real size**, on both street widths; the crash's two cars cover two of the road's three tiles (`test_crowd_bodies`) | the whole game at one size | nothing | crash #2342, judged after it |
+| K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
 
 After K: the noise pass (the player's), the camera (the entry leafy-moose, the camera moves
 smartly), and velvet-magpie's comparison for what is not a vehicle.
@@ -515,7 +515,7 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 | `test_tutorial_route` | a tile written for a street of six: on seven it is the road and not the park-side sidewalk | G |
 | `test_seals` | the one-tree street's tree is at a written tile | G |
 | `test_way_on` | box edges written for a street of six | G |
-| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | K |
+| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | G |
 | `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
 | `test_checkpoints` | the boom's arm is 90 px and the road 96; six cases lay a door by hand at the tiles and the hut offsets of a street of six | G |
 | `test_events_catalogue` | one roadblock reach, from the widest street, also on the street of six: it leaves 48 of the far sidewalk's 64 px, and its picture is wider than its tile clears | E |
@@ -540,7 +540,7 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 
 - `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
 - The boom's arm, one picture of 90 px, on a road of 96 (G), and the roadblock's one reach for both streets (E).
-- The 96 px bodies of the seals, half a street of six (E), and the crash's, whose two cars stand where they are drawn (K).
+- The 96 px bodies of the seals, half a street of six (E), and the crash's, whose two cars stand where they are drawn (G).
 - The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
 
 **Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.

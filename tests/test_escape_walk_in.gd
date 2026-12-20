@@ -50,6 +50,8 @@ func _check_the_walk_in(t: TestRunner, exit_kind: int, row_px: float) -> void:
 	t.check(absf(her.global_position.y - target.y) <= step * 2.0,
 			"and only when she is %s (%s, wanted %s)"
 			% ["inside" if tunnel else "across", her.global_position, target])
+	var past := (target.y - her.global_position.y) * (1.0 if tunnel else -1.0)
+	t.check(past >= -0.1, "and not short of it (%.2f px past)" % past)
 	t.check(not her.is_led() and her.releases() == 1 and not walk.is_walking(),
 			"she is handed back at the end")
 	for _frame in 5:

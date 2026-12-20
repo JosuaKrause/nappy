@@ -18,7 +18,7 @@ Step W3 of the plan (`docs/todo/2026-12-19-curly-marmot/plan.md`). The player's 
 | how wide a strip round her way an event is sited in | 160 | 248 |
 | how far a slow walker's noise may reach | 112 | 150 |
 
-The plan listed these four. Going through every reader found five more: the route's line (`route_line.gd`), what is on her sidewalk and her street (`seen_things.gd`), the copy of a row kept per street (`event_def.gd`), the widest street a scene is drawn across (`event_catalogue.gd`) and the kerb-and-road body (`body_spec.gd`). Reading finds what it looks for, which is why step U runs the game on such tiles.
+The plan listed these four. Going through every reader found five more: the route's line (`route_line.gd`), what is on her sidewalk and her street (`seen_things.gd`), the copy of a row kept per street (`event_def.gd`), the widest street a scene is drawn across (`event_catalogue.gd`) and the kerb-and-road body (`body_spec.gd`). The review found four after that: how near the middle of the map's last row the escape is won and how far past it the map's edge lies, both from the row's depth that the day's start hands on (`DaySpec.exit_row_px()`, in place of `FINALE_EXIT_DEPTH`), and in the route rig the lanes a checkpoint hut opens and the ground a tile covers. Reading finds what it looks for, which is why step U runs the game on such tiles.
 
 ## The 84 failing checks of the Opus probe
 
