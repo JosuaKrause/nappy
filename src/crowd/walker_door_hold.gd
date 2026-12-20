@@ -36,7 +36,10 @@ var _inside: Node2D = null
 var queue: Array[Node2D] = []
 
 ## **How far a hut may stand off a body's line and still be on it**, in px: what makes a door's two
-## huts one each rather than both belonging to everybody, and leaves the boom to the cars.
+## huts one each rather than both belonging to everybody, and leaves the boom to the cars. A hut stands on the
+## middle line of its sidewalk and a walker's lane runs half a tile and `CrowdLanes.SIDEWALK_LANE_SPREAD` off it:
+## 24px on a sidewalk of two 32px tiles and 28px on one of two 40px ones. The boom, on the middle of the road, is
+## 40px or more off the lane nearest to it.
 const LANE_TOLERANCE := 32.0
 
 var _lattice: StreetLattice
@@ -71,8 +74,8 @@ func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float)
 		return INF
 	if (offset - forward * along).length() > LANE_TOLERANCE:
 		return INF
-	var across := position.x if vertical else position.y
-	if _lattice.streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
+	var street := _lattice.streets(vertical)
+	if street.offset_at(street.coordinate_at(position.x if vertical else position.y)) < 0:
 		return INF
 	return along
 

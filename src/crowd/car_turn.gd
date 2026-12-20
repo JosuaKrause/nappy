@@ -88,7 +88,7 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 	var entry := _carriageway_edge(turn._exit_street, band, direction)
 	var own_line := CrowdLanes.lane_centre(street, corridor, CrowdLanes.road_lane(street, direction))
 	var leaves_at := street.start_px(corridor) \
-			+ float((street.road_end() if turning > 0.0 else street.road_start()) * Tuning.TILE_SIZE)
+			+ street.px_of(street.road_end() if turning > 0.0 else street.road_start())
 	# **A car's back swings to the outside of its turn**, and on the arm that turns *away* from its
 	# own kerb the outside is that kerb. Beginning the arc at the carriageway's edge then drags the
 	# tail over the pavement of the street it is still leaving — two pixels of it, measured, which is
@@ -292,7 +292,7 @@ static func _kerb_side(street: StreetSection, lane: int) -> float:
 ## World coordinate of the near edge of a corridor's carriageway, coming at it along `direction`.
 static func _carriageway_edge(street: StreetSection, band: int, direction: float) -> float:
 	var offset := street.road_start() if direction > 0.0 else street.road_end()
-	return float(street.start_of(band) + offset) * float(Tuning.TILE_SIZE)
+	return street.start_px(band) + street.px_of(offset)
 
 ## And the middle of it, which is where an about-face is taken.
 static func carriageway_centre(street: StreetSection, band: int) -> float:

@@ -51,7 +51,10 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 	var crowd := _a_crowd_with_lights(t, map, signals)
 	var fresh := TrafficSignals.new(map)
 	var junction := Vector2i(map.main_road_corridor(), 3)
-	signals.advance(Tuning.signal_cycle_seconds(Lattices.across().period_px()) * 0.5)
+	for tenth in ceili(Tuning.signal_cycle_seconds(Lattices.across().period_px()) * 10.0):
+		if signals.green_for(junction, true) != fresh.green_for(junction, true):
+			break
+		signals.advance(0.1)
 	t.check(signals.green_for(junction, true) != fresh.green_for(junction, true),
 			"the lights a day has run on are at another point of their cycle than fresh ones")
 	crowd.start_day(1, _rng(), Vector2.ZERO)
@@ -70,8 +73,7 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 ## The box of the junction where vertical corridor `across` meets horizontal corridor `along`, in
 ## world pixels.
 func _box_of(across: int, along: int) -> Rect2:
-	var box := Lattices.game().box_rect(Vector2i(across, along))
-	return Rect2(Vector2(box.position) * Tuning.TILE_SIZE, Vector2(box.size) * Tuning.TILE_SIZE)
+	return Lattices.game().grid().rect_of(Lattices.game().box_rect(Vector2i(across, along)))
 
 ## Two cars on crossing streets come to one box that no light decides, one of them well ahead of the
 ## other (the near one at the box a hundred pixels off, the far one nearly two hundred). Right of way
@@ -119,7 +121,8 @@ func _test_a_car_warns_and_strikes_only_on_the_carriageway(t: TestRunner) -> voi
 	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var kerb_side := 1.0 if lane == Lattices.up().road_lanes()[-1] else -1.0
 	var lane_x := CrowdLanes.lane_centre(Lattices.up(), 2, lane)
-	var kerb := lane_x + kerb_side * float(Tuning.TILE_SIZE) * 0.5
+	var road := Lattices.up()
+	var kerb := road.middle_px(2) + kerb_side * road.road_px() * 0.5
 	# A stretch of the street between two boxes, with the car's way past her clear of both.
 	var from_y := 24.0 * float(Tuning.TILE_SIZE)
 	var warned := await _watch_her_at(t, map, lane, Vector2(kerb + kerb_side * 4.0, from_y + 100.0),
@@ -288,17 +291,15 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 	var crowd := _a_crowd_with_lights(t, map, TrafficSignals.new(map))
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
-	var period := Lattices.up().period()
 	var south_lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var north_lane := CrowdLanes.road_lane(Lattices.up(), -1.0)
 	var walls: Array[Vector2i] = []
-	for row: int in [34, 35]:
-		walls.append(Vector2i(2 * period + south_lane, row))
-	for row: int in [26, 27]:
-		walls.append(Vector2i(2 * period + north_lane, row))
-	for column: int in [26, 27]:
-		for row in range(28, 34):
-			walls.append(Vector2i(column, row))
+	var tiles := Lattices.game().box_rect(Vector2i(2, 2))
+	for step in 2:
+		walls.append(Vector2i(tiles.position.x + south_lane, tiles.end.y + step))
+		walls.append(Vector2i(tiles.position.x + north_lane, tiles.position.y - 1 - step))
+		for row in range(tiles.position.y, tiles.end.y):
+			walls.append(Vector2i(tiles.position.x - 1 - step, row))
 	map.obstruct_tiles(1, walls)
 	var box := _box_of(2, 2)
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
@@ -314,11 +315,12 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 		crowd.step(STEP)
 		first_turned = first_turned or southbound.is_turning()
 		second_turned = second_turned or northbound.is_turning()
-		if southbound.is_turning() and northbound.is_turning():
+		if southbound.is_turning() and northbound.is_turning() \
+				and southbound.turn_lane_key() == northbound.turn_lane_key():
 			both_turning += 1
 	t.check(first_turned and second_turned, "both cars take their turn in the end (%s, %s)"
 			% [first_turned, second_turned])
 	t.check(both_turning == 0,
-			"the car that steps first does not turn into the lane the other has booked (%d frames of both turning)"
+			"the car that steps first does not turn into the lane the other has booked (%d frames of both turning into it)"
 			% both_turning)
 	free_crowd(crowd)

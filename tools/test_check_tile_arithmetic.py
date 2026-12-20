@@ -133,7 +133,7 @@ class CheckTileArithmeticTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 0)
         self.assertIn("What it cannot see", out.getvalue())
 
-    def test_the_even_grid_and_the_static_tile_of_are_a_kind_of_their_own(self) -> None:
+    def test_the_even_grid_and_a_static_tile_of_are_a_kind_of_their_own(self) -> None:
         for line in ("var grid := TileGrid.even()", "var tile := WorldMap.tile_of(at)"):
             with self.subTest(line=line):
                 found = hits({"src/ui/hud.gd": reader(line)})

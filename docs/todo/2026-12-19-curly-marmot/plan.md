@@ -61,7 +61,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | What the line asks | Lines | Who answers | What happens |
 |---|---|---|---|
 | Which tile a place is in, where a tile's middle or rectangle is, **through the map** (`WorldMap.world_to_tile()`, `tile_to_world()`, `tile_rect_to_world()`) | every call | the map, from its grid | right already |
-| The same, **by hand** (a place divided by 32, a tile's number times 32) | 87 | `TileGrid`, through the map | moved (W2: the crowd's) |
+| The same, **by hand** (a place divided by 32, a tile's number times 32) | 87 | `TileGrid`, through the map | moved (the crowd's: `tools/decisions.sh cozy-owl`) |
 | A width or a place **across a street** | 7, and 6 lane middles | `StreetSection`, in px | there |
 | The lattice's own sums | 16 | `StreetLattice`, `StreetSection` | there |
 | How many tiles cover a reach (a reach over 32, rounded up) | 27 | stays | still enough: no tile is under 32 |
@@ -165,7 +165,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | 6, "128 or 160 ... 192 or 224 ... 64 or 96"; the region wall | the roadblock 168 or 208, what closes a street 240 or 288, the boom 96 or 128. A region wall's body on the road spans its road |
 | 7, "104 from the middle of her sidewalk" | 136 on a street up and 108 on one across, both outside a car's field of 104 |
 | 8, row F | as signed; the horn's time is a formula of the road's px and the amber's relation one of the box's px. (`tools/decisions.sh bouncy-tapir`) |
-| 8, row G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96 (the horn, its watch and the amber follow from them by themselves), the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers. Fits the crash's two cars to the road of 128 px too: where they stand is read off a picture of a 192 px street (`_car_accident_parts()`, `event_catalogue.gd`), so they cover two of its three tiles. A crosswalk's stripes begin where its road begins: laid by their place in the world they start 8 px off the 16 px repeat on a street running across, with a sliver of 2 px at the north curb and a stripe cut to 5 px at the south. Waits for W2, C, U and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
+| 8, row G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96 (the horn, its watch and the amber follow from them by themselves), the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers. Fits the crash's two cars to the road of 128 px too: where they stand is read off a picture of a 192 px street (`_car_accident_parts()`, `event_catalogue.gd`), so they cover two of its three tiles. A crosswalk's stripes begin where its road begins: laid by their place in the world they start 8 px off the 16 px repeat on a street running across, with a sliver of 2 px at the north curb and a stripe cut to 5 px at the south. Waits for C, U and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
 | 8, row I | Its place rule is in the game (`tools/decisions.sh merry-sparrow`). I brings the footprints, the field kept, the work site, `validate()`'s nearest approach and each parked vehicle at real size |
 | 10, "A street running across is today's 192" | 240 of the screen's 360 px up it, and 288 of its 640 across. The far sidewalk's outer 24 px are off the screen from her sidewalk's middle |
 
@@ -184,7 +184,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | 4.2, "A noise's reach" | the radii of a row's noise times 1.25 (`Tuning.NOISE_REACH_SCALE`); what chases her and the last day's explosion keep theirs |
 | 4.2 and 4.4, the far lane 32 and the way across 112 | asked of the lattice for the direction: 36 and 40; 150 and 188 |
 | 4.4, "a px inside a block counts 0.8 ... exactly as far across the street" | A noise is a circle a quarter larger. From the far sidewalk it costs no more than today |
-| 5, the order | W2 and C before G. T3 no longer waits for N2 to N7 |
+| 5, the order | C before G. T3 no longer waits for N2 to N7 |
 | 7, told 7, 13, 14 | 12 to 17 px on each side on a street up, 27 hidden behind and 10 to 15 in front on one across; the city is 1.36 times as wide and 1.25 times as high as today's; the far sidewalk as above |
 
 ### azure-elk
@@ -205,23 +205,21 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 
 | | Mechanism | Files | She sees | Waits on |
 |---|---|---|---|---|
-| **W2** | **The crowd asks its street for a place along and across** | `src/crowd/lane_mover.gd`, `walker_strategy.gd`, `car_strategy.gd`, `crowd.gd`, `crowd_lanes.gd`, `car_turn.gd`, `car_free_start.gd`, `walker_door_hold.gd`, `lane_strategy.gd`; the lane mover holds its tile's px edges and asks the grid only when it leaves the tile (a division costs about 100 ns, `WorldMap.tile_of()` through the grid 300, `map.world_to_tile()` 257, `tile_at()` on uneven tiles about 480, and a step asks about 700 times), `WorldMap.tile_of()` deleted; the check's list emptied; **gate: the crowd step no slower than main's** | nothing | nothing |
-| **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | W2 |
+| **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | nothing |
 | **U** | **Days run on tiles that are not square**: dawns planned and days walked on the tests' uneven lattice, over several seeds and days, and what stands, where she can walk and what the seals leave open asked of the running game | a probe or a suite beside `tests/probes/tile_grid_dawns.gd` and the generator's suites; the files a failure names | nothing | W2, C |
-| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | W2, C, U, and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
+| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | C, U, and golden-pelican's item a-car-that-speeds-up-warns-her-in-time |
 | **H, T1, T2, I, J, K, T4, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only |
 | **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
 
 - **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. The steps of section 8 wait for what their rows name.
-- **W2** waits for nothing. C follows it. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
-- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script. W2 moves no px.
+- **C** waits for nothing. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
+- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script.
 - **No release is cut from G until T3, T4 and K are in**, as signed.
 
 **The checks of each step**
 
 | Step | Holds |
 |---|---|
-| W2 | the dawns of several cities equal main's body by body (the Opus probe's hash, `opus/o2_dawns.gd`); the lint check; the suites touched |
 | U | the same seeds and days on today's lattice and on the uneven one, compared by kind: nothing stands on a kind of tile, reaches into a wall or walks on a roadway outside a crosswalk that does not today, every route end is reached and walked to, every seal closes what it closes |
 | C | on both fixtures no walker stands in a strip under 28 px beside a body; the crowd's floor and contacts (`tests/crowd_rig.gd`) beside main's |
 | G | the generator's seeds; the three closure suites; the lights at a wave of two and three; what a day places, by the four counts of **balance**, beside main's |

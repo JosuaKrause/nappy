@@ -136,6 +136,8 @@ const SEEN_UP := 0.643
 ## Six each way: both roads run from 512 to 576, their lanes down 528 and 560. Seven up, six across: the road up runs from
 ## 544 to 640, its lanes down 568 (south) and 616 (north), and the road across is the same, west along 528 and
 ## east along 560.
+## The widths the player chose: the road up runs from 688 to 816, its lanes down 720 and up 784, and the road across from
+## 632 to 728, west along 656 and east along 704.
 func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> void:
 	var down := Vector2.DOWN
 	var up := Vector2.UP
@@ -159,7 +161,17 @@ func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> 
 		[right, up, Vector2(581.785, 560), Vector2(616, 538), 34.215],
 		[left, up, Vector2(640, 528), Vector2(616, 512.568), 24.0],
 		[left, down, Vector2(602.215, 528), Vector2(568, 550), 34.215]]
-	for pair: Array in [[_six_each_way(), six], [Lattices.seven_up_six_across(8, 2), seven]]:
+	var players := [
+		[down, left, Vector2(720, 635.424), Vector2(688, 656), 32.0],
+		[down, right, Vector2(720, 658.99), Vector2(790, 704), 70.0],
+		[up, right, Vector2(784, 724.576), Vector2(816, 704), 32.0],
+		[up, left, Vector2(784, 701.01), Vector2(714, 656), 70.0],
+		[right, down, Vector2(688, 704), Vector2(720, 724.576), 32.0],
+		[right, up, Vector2(714, 704), Vector2(784, 658.99), 70.0],
+		[left, up, Vector2(816, 656), Vector2(784, 635.424), 32.0],
+		[left, down, Vector2(790, 656), Vector2(720, 701.01), 70.0]]
+	for pair: Array in [[_six_each_way(), six], [Lattices.seven_up_six_across(8, 2), seven],
+			[Lattices.the_players_streets(), players]]:
 		var lattice: StreetLattice = pair[0]
 		for row: Array in pair[1]:
 			var way: Vector2 = row[0]
@@ -170,7 +182,7 @@ func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> 
 			var arc := CarTurn.into_an_arm(lattice, vertical, way.x + way.y, 1, starts.x if vertical else starts.y, 1,
 					CrowdLanes.road_lane(lattice.cross_streets(vertical), turning), turning, Vector2i.ONE)
 			_check_the_circle(t, arc, starts, row[3], out, row[4], PI * 0.5,
-					"%d wide up, driving %s and turning %s" % [lattice.up().width(), way, out])
+					"%.0fpx wide up, driving %s and turning %s" % [lattice.up().width_px(), way, out])
 
 ## An arc drives from `starts` to `ends`, on a circle of `radius` on the ground through `turned` radians, leaving its
 ## lane the way it runs and reaching the next pointing `out`.

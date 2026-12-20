@@ -105,13 +105,6 @@ func has_ground() -> bool:
 
 # ----------------------------------------------------------------- conversion ---
 
-## The tile of a world point on the even grid of `Tuning.TILE_SIZE` px: **the crowd's lane mover asks it every
-## tick** (about 700 asks a step, where a call of the grid costs three times the division), so it stays the plain
-## division until the crowd holds its tile's px edges and asks its map's grid only when it leaves them. Nothing else
-## calls it.
-static func tile_of(world_position: Vector2) -> Vector2i:
-	return Vector2i(floori(world_position.x / Tuning.TILE_SIZE), floori(world_position.y / Tuning.TILE_SIZE))
-
 ## **Where every tile of this map lies in px**: the street lattice's grid on a map with streets, and on a map with
 ## none the even grid of `Tuning.TILE_SIZE`. Every conversion between a place and a tile is asked of it, through
 ## the three methods below or directly, and no reader divides a place by a tile's size (`TileGrid`).

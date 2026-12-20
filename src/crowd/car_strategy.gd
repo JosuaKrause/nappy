@@ -1004,11 +1004,10 @@ func _distance_to_the_blockage() -> float:
 	if _lane.blocked_in() == LaneMover.NOTHING_AHEAD:
 		return figure
 	var along := _lane.position_along()
-	var here := floori(along / float(Tuning.TILE_SIZE))
-	var tile := here + _lane.blocked_in() * signi(int(_lane.direction()))
-	var edge := float(tile * Tuning.TILE_SIZE)
-	if _lane.direction() < 0.0:
-		edge += float(Tuning.TILE_SIZE)
+	var crossing := _lane.crossing_street()
+	var tile := crossing.coordinate_at(along) + _lane.blocked_in() * signi(int(_lane.direction()))
+	# The edge of that tile the car comes to: its low one going up the axis, its high one going down.
+	var edge := crossing.px_of(tile if _lane.direction() >= 0.0 else tile + 1)
 	return minf(figure, maxf(0.0, (edge - along) * _lane.direction() - nose))
 
 ## Where a car braking for a blockage aims to come to rest: a half turn's worth of road short of it,
@@ -1033,10 +1032,9 @@ func _room_to_stop_in() -> float:
 ## late, the sweep is sampled rather than solved, and both of those are worth a fraction of a pixel
 ## — so a car that comes to rest with precisely `CarTurn.about_face_reach()` in front of it finds
 ## its own about-face refused, either as an arc starting behind the car or as a swept body clipping
-## the tile the barrier is on. Stated as the slack the geometry already has: a 28px body in a 32px
-## lane, which is the one spare distance anywhere in a turn and the same four pixels the arc's own
-## entry is offset by where it swings its tail toward its kerb.
-const TURN_ROOM_MARGIN := float(Tuning.TILE_SIZE) - 2.0 * Tuning.CAR_STRIKE_HALF_WIDTH
+## the tile the barrier is on. Those fractions are the brake's and the sweep's and no street's, so the margin is
+## a few px however wide the lane is.
+const TURN_ROOM_MARGIN := 4.0
 
 ## Whether this car has gone further past the edge of the map than it may before it stops existing.
 ##
@@ -1317,7 +1315,7 @@ func _pick_an_arm(crossing: int, first: float) -> float:
 	# leave no room. A car with nowhere else to go turns round instead, which is what a driver
 	# meeting a bollarded street actually does.
 	if not _map.is_driveable(not _lane.is_vertical(), crossing,
-			floori(_lane.position_across() / float(Tuning.TILE_SIZE))):
+			_lane.street().coordinate_at(_lane.position_across())):
 		return 0.0
 	var open: Array[float] = []
 	for turning: float in [first, -first]:

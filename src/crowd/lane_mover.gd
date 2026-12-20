@@ -38,9 +38,9 @@ const STEER_SPEED := 90.0
 static func _tiles_looked_ahead(lattice: StreetLattice) -> int:
 	return lattice.widest_street() + 1
 
-## The same distance in px, for the probes.
+## The same distance in px, for the probes: the widest street and a tile of the block beyond it.
 static func lookahead(lattice: StreetLattice) -> float:
-	return float(_tiles_looked_ahead(lattice) * Tuning.TILE_SIZE)
+	return maxf(lattice.up().width_px(), lattice.across().width_px()) + Tuning.TILE_SIZE
 
 ## What `Lane.blocked_in()` answers where nothing within the look-ahead is in the way: more tiles
 ## than any look-ahead reaches.
@@ -164,6 +164,17 @@ var _lookahead_tiles := 0
 var _street_now: StreetSection
 var _crossing_now: StreetSection
 var _lookahead_px := 0.0
+## **The tile it last asked its map's grid about and the ground that tile covers, in px** (`_hold_the_tile_of()`): a body is in
+## one tile for many ticks, and whether a place is still in it is one look at a rect, where the grid is asked
+## several times a tick for every agent otherwise. No ground at all until it asks, and after it is handed a map.
+var _tile := Vector2i.ZERO
+var _tile_ground := Rect2()
+## The corridor its lane is crossing, `-1` in the block between two, and the stretch of its lane that is true of, from
+## the first px to the one past the last (`Lane.corridor_crossed()`). An empty stretch until it is asked, and after it
+## turns onto the other axis (`_face()`).
+var _crossed := -1
+var _crossed_from := INF
+var _crossed_to := -INF
 ## Its own RNG, seeded from the day and its own index. Per-agent rather than shared so a
 ## turn taken at a junction cannot depend on the order agents happen to reach junctions in
 ## — which frame timing would otherwise decide.
@@ -282,6 +293,15 @@ class Lane:
 	## How the streets that cross its lane are laid out: where the junctions lie along it.
 	func crossing_street() -> StreetSection:
 		return _of._crossing_now
+
+	## The corridor it stands in of the streets that cross its lane, or `-1` in the block between two:
+	## `CrowdLanes.corridor_at()` where it stands, asked of every walker every tick, so the street is asked only when
+	## it leaves the corridor or the block it was in.
+	func corridor_crossed() -> int:
+		var along := _of.position.y if _of._vertical else _of.position.x
+		if along < _of._crossed_from or along >= _of._crossed_to:
+			_of._cross_at(along)
+		return _of._crossed
 
 	func kind() -> Kind:
 		return _of._kind
@@ -611,16 +631,22 @@ func _take_the_shape() -> void:
 	_shape = _strategy.ground_shape()
 	_move.use_body_radius(_shape.reach())
 
+## Takes the map it moves on, at either setup: its streets, how far it looks ahead on them, and nothing held of a tile
+## it stood in before.
+func _take_the_map(map: CityMap) -> void:
+	_map = map
+	_lattice = map.lattice()
+	_lookahead_tiles = _tiles_looked_ahead(_lattice)
+	_lookahead_px = lookahead(_lattice)
+	_tile_ground = Rect2()
+
 ## Constructs a pinned actor through the same initial lane eligibility as a rolled morning.
 ## The cross coordinate must already be the lane center; authoring never snaps a placement.
 func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value: int,
 		at: Vector2, direction: Vector2, speed: float) -> String:
 	_take_kind(agent_kind as Kind)
 	_take_the_shape()
-	_map = map
-	_lattice = map.lattice()
-	_lookahead_tiles = _tiles_looked_ahead(_lattice)
-	_lookahead_px = lookahead(_lattice)
+	_take_the_map(map)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
@@ -631,8 +657,8 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	_corridor = CrowdLanes.corridor_at(_street_now, _cross())
 	if _corridor < 0:
 		return "actor is outside a street corridor"
-	_lane = _street_now.offset_at(floori(_cross() / Tuning.TILE_SIZE))
-	var offsets := _strategy.lane_offsets_at(floori(_along() / Tuning.TILE_SIZE))
+	_lane = _street_now.offset_at(_street_now.coordinate_at(_cross()))
+	var offsets := _strategy.lane_offsets_at(_crossing_now.coordinate_at(_along()))
 	if not _lane in offsets:
 		return "actor lane is not available to its kind"
 	var problem := _strategy.placement_problem()
@@ -658,10 +684,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 		axis_roll: float) -> void:
 	_take_kind(agent_kind)
 	_take_the_shape()
-	_map = map
-	_lattice = map.lattice()
-	_lookahead_tiles = _tiles_looked_ahead(_lattice)
-	_lookahead_px = lookahead(_lattice)
+	_take_the_map(map)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
@@ -883,7 +906,9 @@ func step(delta: float) -> void:
 	# game one always does (about 44 stand on every tick of day 1), so the gate saves nothing there;
 	# it saves each agent's call into its strategy in a world with no figure at all, as in the crowd
 	# probes and the rigs.
-	var stood_on := WorldMap.tile_of(position)
+	if not _tile_ground.has_point(position):
+		_hold_the_tile_of(position)
+	var stood_on := _tile
 	_propose_the_step(delta)
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
@@ -946,30 +971,35 @@ func _propose_the_step(delta: float) -> void:
 ## along the street beside the body and crossing once it is past — which is what a person does. The
 ## along half is given up only when there is nowhere legal left at all, and an agent already
 ## standing somewhere it may not be is left alone, since there is nothing there to preserve.
+##
+## Asked before anything holds another tile, so the ground held (`_tile_ground`) is still the ground of `stood_on`.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
-	var now := WorldMap.tile_of(_move.steps_to())
-	if now == stood_on or _strategy.may_stand_on(now) or not _strategy.may_stand_on(stood_on):
+	if _tile_ground.has_point(_move.steps_to()):
 		return
-	_hold_inside_the_tile(stood_on, false)
+	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())) or not _strategy.may_stand_on(stood_on):
+		return
+	_hold_inside_the_tile(false)
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())):
 		return
-	_hold_inside_the_tile(stood_on, true)
+	_hold_inside_the_tile(true)
 
-## Pulls one axis of the proposed step back inside the tile band this agent started the step in. A
+## Pulls one axis of the proposed step back inside the tile this agent started the step in (`_tile_ground`). A
 ## pixel short of the far edge, the same fencepost `_recycle` gives up so a clamp cannot land exactly
 ## on the line and read as the next tile along.
-func _hold_inside_the_tile(stood_on: Vector2i, along_axis: bool) -> void:
-	var band := stood_on.y if (_vertical == along_axis) else stood_on.x
-	var low := float(band * Tuning.TILE_SIZE)
-	var on_y := _vertical == along_axis
-	var held := clampf(_move.steps_to().y if on_y else _move.steps_to().x, low,
-			low + float(Tuning.TILE_SIZE) - 1.0)
+func _hold_inside_the_tile(along_axis: bool) -> void:
 	var held_to := _move.steps_to()
-	if on_y:
-		held_to.y = held
+	if _vertical == along_axis:
+		held_to.y = clampf(held_to.y, _tile_ground.position.y, _tile_ground.end.y - 1.0)
 	else:
-		held_to.x = held
+		held_to.x = clampf(held_to.x, _tile_ground.position.x, _tile_ground.end.x - 1.0)
 	_move.step_to(held_to)
+
+## Holds the tile `place` is in and its ground (`_tile_ground`), asked of the map's grid. What needs the tile of a
+## place looks first whether the ground held has it, where it stands and not in here: it is every agent's every tick,
+## and the call would cost more than the look.
+func _hold_the_tile_of(place: Vector2) -> void:
+	_tile = _map.world_to_tile(place)
+	_tile_ground = _map.tile_rect_to_world(Rect2i(_tile, Vector2i.ONE))
 
 ## How fast it is actually going, for the strike test. A car that has stopped for a crossing
 ## cannot run anybody over.
@@ -1028,9 +1058,9 @@ func junction_occupied() -> Vector2i:
 	var half := _nose
 	var along := _along()
 	var crossing := _crossing_now
-	var tile_along := floori((along - half) / float(Tuning.TILE_SIZE))
+	var tile_along := crossing.coordinate_at(along - half)
 	if crossing.offset_at(tile_along) < 0:
-		tile_along = floori((along + half) / float(Tuning.TILE_SIZE))
+		tile_along = crossing.coordinate_at(along + half)
 		if crossing.offset_at(tile_along) < 0:
 			return Vector2i(-1, -1)
 	return GiveWay.junction_at(crossing.index_at(tile_along), _corridor, _vertical)
@@ -1148,8 +1178,7 @@ func _furthest_back_towards(target: float) -> float:
 		if _strategy.cannot_go_on(_vertical, next):
 			# The edge of the last good tile on the side the car is sliding toward.
 			var band := tile.y if _vertical else tile.x
-			var low := float(band * Tuning.TILE_SIZE)
-			return low if _direction > 0.0 else low + float(Tuning.TILE_SIZE) - 1.0
+			return _crossing_now.px_of(band) if _direction > 0.0 else _crossing_now.px_of(band + 1) - 1.0
 		tile = next
 	return target
 
@@ -1214,6 +1243,19 @@ func _face(vertical: bool) -> void:
 	_vertical = vertical
 	_street_now = _lattice.streets(vertical)
 	_crossing_now = _lattice.cross_streets(vertical)
+	_crossed_to = -INF
+
+## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
+func _cross_at(along: float) -> void:
+	var index := _crossing_now.index_at_px(along)
+	if along < _crossing_now.end_px(index):
+		_crossed = index
+		_crossed_from = _crossing_now.start_px(index)
+		_crossed_to = _crossing_now.end_px(index)
+		return
+	_crossed = -1
+	_crossed_from = _crossing_now.end_px(index)
+	_crossed_to = _crossing_now.start_px(index + 1)
 
 ## Where this agent travels in its lane. A car sits on its lane's line; a walker is pushed toward
 ## the outer edge of its own footway, which is what leaves a gap between the two lanes of a
@@ -1240,8 +1282,10 @@ func _lane_centre_here() -> float:
 ## **Where it is asked from is the kind's** (`LaneStrategy.scans_from_its_lane`): a car asks from its
 ## lane centre and a walker from its body.
 func _look_ahead() -> void:
-	var here := WorldMap.tile_of(CarTurn.world(_vertical, _along(), _lane_centre)) \
-			if _scans_from_its_lane else WorldMap.tile_of(position)
+	var from := CarTurn.world(_vertical, _along(), _lane_centre) if _scans_from_its_lane else position
+	if not _tile_ground.has_point(from):
+		_hold_the_tile_of(from)
+	var here := _tile
 	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction:
 		return
 	_scan_at = here
@@ -1604,7 +1648,7 @@ func _recycle() -> void:
 ## there only out of her view (`_out_of_view()`); in it the end is a wall.
 func _walks_off_the_stretch() -> bool:
 	var ahead := Vector2(_lane_centre, _along()) if _vertical else Vector2(_along(), _lane_centre)
-	ahead += (Vector2.DOWN if _vertical else Vector2.RIGHT) * signf(_direction) * Tuning.TILE_SIZE * 0.5
+	ahead += (Vector2.DOWN if _vertical else Vector2.RIGHT) * signf(_direction) * (0.5 * Tuning.TILE_SIZE)
 	return _map.is_cut_off(_map.world_to_tile(ahead))
 
 ## **A recycle on a stretch: in at one of its ends, out of her view.** *(azure-beaver, proposed and
@@ -1620,7 +1664,7 @@ func _enter_at_a_stretch_end() -> void:
 	var before := _placement_taken()
 	var ends: Array[Dictionary] = []
 	for end in _field.ends_of_the_stretch():
-		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
+		var along := _lattice.cross_streets(end.vertical).axis().middle_of(end.along)
 		var across := _lattice.streets(end.vertical).middle_px(end.corridor)
 		if beyond_every_view(Vector2(across, along) if end.vertical else Vector2(along, across)):
 			ends.append(end)
@@ -1636,7 +1680,7 @@ func _enter_at_a_stretch_end() -> void:
 		if not _strategy.enter_at_an_end(along_tile):
 			continue
 		_cruise = _speed
-		_set_along((along_tile + 0.5) * Tuning.TILE_SIZE)
+		_set_along(_crossing_now.axis().middle_of(along_tile))
 		_lane_centre = _lane_centre_here()
 		_set_cross(_lane_centre)
 		_junction = -1

@@ -55,6 +55,7 @@ func run(t: TestRunner) -> void:
 	_test_the_route_it_is_made_for(t)
 	_test_the_next_street_over(t)
 	_test_it_holds_for_the_citys_own_block(t)
+	_test_it_holds_by_the_px_of_the_players_streets(t)
 
 ## A route whose ground past the crossing with no cars is the one rect it is handed, as
 ## `TutorialRoute.ground_past_the_crossing_with_no_cars()` answers it.
@@ -145,3 +146,19 @@ func _test_it_holds_for_the_citys_own_block(t: TestRunner) -> void:
 		t.check(_let_in == 0, "blocks of %d: a tile short of a block off the route holds" % block)
 		start.watch_her((below + Vector2(0.0, block)) * Tuning.TILE_SIZE)
 		t.check(_let_in == 1, "blocks of %d: a block off it lets the cars in" % block)
+
+## **On the streets the player chose the route's ground is where its streets are**, and a block is the 320px between
+## two of them: along the second street across, which lies from 560 to 800px down and whose block past the third street up
+## is from 1504 to 1824 across, with the doorstep street on the block before, from 896 to 1216.
+func _test_it_holds_by_the_px_of_the_players_streets(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var home := StreetNetwork.Segment.new(lattice, Vector2i(1, 1), true)
+	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(lattice, Vector2i(2, 1), true)]
+	# Past the crossing is a tile of the sidewalk across the lesson street, the last of it and of the block.
+	var past := Rect2i(Vector2i(50, 21), Vector2i.ONE)
+	for row: Array in [[Vector2(1000, 800 + 319), false], [Vector2(1000, 800 + 321), true], [Vector2(1600, 560 - 319), false],
+			[Vector2(1600, 560 - 321), true], [Vector2(1808, 800 - 37), false], [Vector2(1808, 800 - 35), true]]:
+		var start := CarFreeStart.for_route(_PastRoute.new(home, streets, past), lattice, _hold, _release)
+		_let_in = 0
+		start.watch_her(row[0])
+		t.check((_let_in == 1) == row[1], "at %s the cars are %s" % [row[0], "let in" if row[1] else "held"])

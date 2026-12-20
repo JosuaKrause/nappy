@@ -72,3 +72,53 @@ func a_crowd(t: TestRunner, map: CityMap) -> Crowd:
 ## Frees the world `a_crowd()` made, and the crowd and every agent in it with it.
 func free_crowd(crowd: Crowd) -> void:
 	crowd.get_parent().free()
+
+## An agent of `crowd` placed at a point written out by hand, as a task scene's is.
+func an_actor(crowd: Crowd, kind: CrowdAgent.Kind, at: Vector2, way: Vector2, speed: float,
+		seed_value := 7) -> CrowdAgent:
+	var placed := crowd.add_recipe_actor("rig-%d" % crowd.agent_count(), kind, at, way, speed, seed_value)
+	assert(placed["error"] == "", "the rig's agent is placed: %s" % placed["error"])
+	return placed["actor"]
+
+## A car placed the same way, at the slowest a car drives.
+func a_car_at(crowd: Crowd, at: Vector2, way: Vector2) -> CrowdAgent:
+	return an_actor(crowd, CrowdAgent.Kind.CAR, at, way, Tuning.CAR_SPEED.x)
+
+## The streets leaving the junction of the third street up and the fourth across, by the way out.
+const ARMS := {Vector2.DOWN: Vector3i(2, 3, 1), Vector2.UP: Vector3i(2, 2, 1), Vector2.RIGHT: Vector3i(2, 3, 0),
+		Vector2.LEFT: Vector3i(1, 3, 0)}
+
+## A car placed at `from` on the way to that junction, driving `way`, with every arm but `open` and the one it comes by
+## held for the day, driven until it has made one turn or twelve seconds are up: where it stands then and which way it
+## points.
+func turned_out_by(t: TestRunner, map: CityMap, from: Vector2, way: Vector2, open: Array[Vector2]) -> PackedVector2Array:
+	for out: Vector2 in ARMS:
+		if out != -way and not out in open:
+			map.hold_segment(ARMS[out], HeldStreets.Why.SEAL)
+	var crowd := a_crowd(t, map)
+	var car := a_car_at(crowd, from, way)
+	var turning := false
+	var off_the_road := 0
+	for frame in 720:
+		crowd.use_focus(FakeCrowdFocus.new(car.position))
+		crowd.step(1.0 / 60.0)
+		if car.is_turning():
+			turning = true
+			off_the_road += int(not body_is_on_the_road(map, car))
+		elif turning:
+			break
+	t.check(turning and not car.is_turning(), "driving %s it turns and comes out" % way)
+	t.check(off_the_road == 0, "driving %s its body keeps to the road (%d frames off it)" % [way, off_the_road])
+	var stands := PackedVector2Array([car.position, car.heading()])
+	free_crowd(crowd)
+	return stands
+
+## Whether every part of a car's body is over a road or a crosswalk.
+static func body_is_on_the_road(map: CityMap, car: CrowdAgent) -> bool:
+	var nose := car.heading()
+	var side := Vector2(-nose.y, nose.x)
+	for along: float in [-26.0, -13.0, 0.0, 13.0, 26.0]:
+		for across: float in [-14.0, 0.0, 14.0]:
+			if not Tile.is_road(map.tile_at(map.world_to_tile(car.position + nose * along + side * across))):
+				return false
+	return true

@@ -589,8 +589,10 @@ const BUMP_CLEAR_RADIUS := 19.0
 ## own pavement band by `CrowdAgent.step_aside`, because a walker that yields into the carriageway
 ## is a walker under a car.
 ##
-## A tile is the width of one pedestrian lane, so this is exactly "they move over one".
-const BUMP_STEP_ASIDE := float(TILE_SIZE)
+## **Past `BUMP_CLEAR_RADIUS` and short of the other lane**: she is on the walker's own line when it steps over, so
+## more than the radius leaves her clear of it, and the lanes of a footway are 48px apart at the least, so it ends
+## between them rather than on the line of somebody there.
+const BUMP_STEP_ASIDE := 32.0
 const BUMP_STEP_ASIDE_TIME := 2.5
 
 ## How far ahead somebody notices a pram coming and moves over, and how near her line they have

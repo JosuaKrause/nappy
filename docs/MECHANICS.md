@@ -754,8 +754,8 @@ visible arc and then disappears backwards past every other car in it. **The room
 checked before the arc starts or the turn is not taken**, and the landing frame decides nothing.
 
 **What a car does when nothing fits is brake.** It aims to stop a half turn's worth of road short of
-whatever is in the way, plus the slack a 28px body has in a 32px lane, which is what leaves it
-somewhere it can still turn round with a little to spare. **A manoeuvre that fits exactly does not
+whatever is in the way, plus a few px however wide the lane is (`CarStrategy.TURN_ROOM_MARGIN`), which is what
+leaves it somewhere it can still turn round with a little to spare. **A manoeuvre that fits exactly does not
 fit**: a brake arrives a frame late and a swept body is sampled rather than solved, so a car that
 stops with precisely the arc's own length in front of it finds its own turn refused.
 

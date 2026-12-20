@@ -980,7 +980,7 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 			continue
 		var across: float = body.placed_at().x if vertical else body.placed_at().y
 		var street := Lattices.game().streets(vertical)
-		if street.is_road(street.offset_at(floori(across / float(Tuning.TILE_SIZE)))):
+		if street.is_road(street.offset_at(street.coordinate_at(across))):
 			continue    # the boom over the roadway, which is the cars' own
 		var probe := _walker_approaching(scene, body.placed_at(), 160.0,
 				WalkerStrategy.DoorAnswer.PASSES)
@@ -1182,7 +1182,7 @@ func _times_the_hut_takes_a_walker_turned_round_beyond_it(scene: Dictionary, hut
 	var corridor := CrowdLanes.corridor_at(street, hut_across)
 	var first := 0 if CrowdLanes.nearest_sidewalk(street, corridor, hut_across) < 2 else 2
 	var direction := 1.0 if scene["at_a"] else -1.0
-	var body_along := floori((hut_along + direction * beyond) / float(Tuning.TILE_SIZE))
+	var body_along := Lattices.game().cross_streets(vertical).coordinate_at(hut_along + direction * beyond)
 	var body: Array[Vector2i] = []
 	for offset: int in [street.sidewalk_lanes()[first], street.sidewalk_lanes()[first + 1]]:
 		var across_tile := street.start_of(corridor) + offset
@@ -1507,9 +1507,7 @@ func _test_the_doorstep_street_is_not_shut_by_its_own_hold(t: TestRunner) -> voi
 ## reach beyond the edge) on its way in, which is the whole of how it looks like it drives across
 ## rather than stopping dead at the kerb.
 func _test_only_cars_go_over_the_bridge(t: TestRunner) -> void:
-	var spine_x := (_city.map().main_road_corridor() * Lattices.up().period()
-			+ Lattices.up().width() * 0.5) \
-			* float(Tuning.TILE_SIZE)
+	var spine_x := Lattices.up().middle_px(_city.map().main_road_corridor())
 	var limit := _city.map().world_size().y
 	var at := Vector2(spine_x, limit - Tuning.TILE_SIZE)
 	RunCity.crowd(_city).start_day(1, _rng(1), at)
@@ -1605,8 +1603,8 @@ func _test_agents_do_not_overrun_an_ordinary_edge(t: TestRunner) -> void:
 ## sentence (nobody at all, rather than no walker and no off-spine car). Running both was the same
 ## refusal paid for twice.
 func _test_out_of_bounds_is_blocked_except_a_car_on_the_spine(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * Lattices.up().period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Lattices.up().width() * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var edges: Array[Vector2] = [
 		Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1663,8 +1661,8 @@ func _tunnel_entry_room() -> float:
 ## the crowd's own spine cars are recycled as they leave the field, and the landings past the edge
 ## are read.
 func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * Lattices.up().period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Lattices.up().width() * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var ends := {
 		"tunnel": Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1709,8 +1707,8 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 ## never drives off the end of its deck. Stood at each end, the furthest any spine car gets past the
 ## map edge is measured over thirty seconds, by which time the furthest has settled.
 func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * Lattices.up().period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Lattices.up().width() * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var ends := {
 		"tunnel": Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1758,8 +1756,8 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 ## outbound ones, and a handful — the fallback of six missed rolls, which is the reported state —
 ## is what the check has to refuse.
 func _test_cars_come_out_of_the_tunnel_and_off_the_bridge(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * Lattices.up().period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Lattices.up().width() * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var ends := {
 		"tunnel": Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1806,7 +1804,7 @@ func _test_cars_come_out_of_the_tunnel_and_off_the_bridge(t: TestRunner) -> void
 ## on_the_spine` does: against `CityMap.in_bounds`, not a pixel tolerance, so a walker standing on
 ## the mountain, the forest or the water band is exactly what fails this.
 func _test_nobody_enters_across_a_plain_edge(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * Lattices.up().period() * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
 	var away_from_spine := spine_lo * 0.5
 	var size := _city.map().world_size()
 	var edges := {
