@@ -106,6 +106,9 @@ ALLOWED: dict[tuple[str, str, str], str] = {
         "the crowd's lane mover asks it every tick, about 700 times a step, and a call of the grid costs three times "
         "the division; W2 holds the lane mover's tile edges and deletes this"
     ),
+    ("src/city/street_section.gd", "band_px", "multiply"): (
+        "the lattice lays the grid: a sidewalk or a road it is given no width for is its tiles at 32 px each"
+    ),
     ("src/world/world_map.gd", "grid", "even"): "the grid of a map with no streets is the even one",
     ("src/city/building.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/city/building_facade.gd", "TILE", "alias"): INSIDE_A_BLOCK,
@@ -148,11 +151,7 @@ ALLOWED: dict[tuple[str, str, str], str] = {
 
 # (file, function or constant, kind) -> the step of the tile plan that converts that site: a line that is right only
 # while every tile is 32 px along it.
-LATER: dict[tuple[str, str, str], str] = {
-    ("src/events/simulation/pending_warning.gd", "_down_her_line", "multiply"): (
-        "W3, a street's widths in px: it steps a tile sideways as many times as the widest street is wide"
-    ),
-}
+LATER: dict[tuple[str, str, str], str] = {}
 
 # file under the root -> the step of the tile plan that converts it.
 STILL_TO_DO: dict[str, str] = {
@@ -165,7 +164,6 @@ STILL_TO_DO: dict[str, str] = {
     "src/crowd/lane_strategy.gd": "W2, the crowd asks its street for a place",
     "src/crowd/walker_door_hold.gd": "W2, the crowd asks its street for a place",
     "src/crowd/walker_strategy.gd": "W2, the crowd asks its street for a place",
-    "src/player/hints/far_sidewalk.gd": "W3, a street's widths in px: a lane is a tile across her sidewalk",
 }
 
 

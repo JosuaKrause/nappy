@@ -1906,7 +1906,7 @@ city's begins with a whole clock. The countdown, the three losing paths, the
 a day's and none of them change; **the goal is the section's own**: the building's service exit,
 reached once its fade has covered the screen, and the city's tunnel or bridge, won when her centre
 is on the spine's last row at either end, across the carriageway
-(`DayController.FINALE_EXIT_DEPTH`), reached however the baby is. The border junction's crossing
+(`DaySpec.exit_row_px()`), reached however the baby is. The border junction's crossing
 before that row is still the city. The last row is the threshold: her own control ends there, and
 the game walks her on by herself into the tunnel or across the bridge (`EscapeWalkIn`).
 

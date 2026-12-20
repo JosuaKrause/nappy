@@ -55,12 +55,6 @@ const AHEAD_COSINE := 0.3
 const FALLBACK_SECONDS := 0.5
 ## Her own width: the room a sidewalk must leave beside a solid body.
 const ROOM := FarSidewalk.ROOM
-## How far a thing's centre stands from her line and still stands on her own sidewalk: its two lanes and
-## a lane's slack.
-const ON_HER_SIDEWALK_PX := 48.0
-## How far from her line a thing on the street straight on still is that street's: from the middle of her sidewalk to
-## the far curb.
-const ON_HER_STREET_PX := 160.0
 ## How long after the first look that sorts a thing a *not that way* is offered, in seconds: the second a thought must
 ## stand to be read (`HintWatch.STAND_SECONDS`, which it mirrors so the sorter does not depend on the watch) and a margin
 ## of 0.2 s, since the thought that replaces a standing *not that way* at once (a thought that asks a move) can come
@@ -247,7 +241,7 @@ func _is_a_thing(event: EventInstance) -> bool:
 	return event.has_a_thought()
 
 ## **Whether `event` is ahead of her**: within `AHEAD_COSINE` of her facing, or, on a walk with a route line, on the
-## sidewalk that line leads along (within `ON_HER_SIDEWALK_PX` of it) and more than a tile on along it. A thing round the
+## sidewalk that line leads along (`_on_her_sidewalk_px()`) and more than a tile on along it. A thing round the
 ## corner the line turns at is ahead before she has turned to face it, so the thought about a thing coming down the
 ## sidewalk the line leads onto does not wait for her to turn the corner. Off the route, and on a day with no route, only her
 ## facing counts (merry-wombat #1841).
@@ -256,8 +250,24 @@ func _is_ahead(event: EventInstance, frame: HintFrame, way: HerWay) -> bool:
 	var to_it := at - frame.position()
 	if to_it.length() < 1.0 or to_it.normalized().dot(frame.heading()) >= AHEAD_COSINE:
 		return true
-	return way.is_the_routes() and way.distance_to(at) <= ON_HER_SIDEWALK_PX \
+	return way.is_the_routes() and way.distance_to(at) <= _on_her_sidewalk_px(way.direction_at(at)) \
 			and way.nearest_to(at).distance_to(frame.position()) > float(Tuning.TILE_SIZE)
+
+## The street of her way where it runs in `direction`, whichever of the two kinds that is.
+func _street_along(direction: Vector2) -> StreetSection:
+	return _map.lattice().streets(absf(direction.y) > absf(direction.x))
+
+## **How far a thing's centre stands from her line and still stands on her own sidewalk**, on a street running in
+## `direction`, in px: her line is the sidewalk's middle, so its half and half a lane's slack.
+func _on_her_sidewalk_px(direction: Vector2) -> float:
+	var street := _street_along(direction)
+	return (street.sidewalk_px() + street.far_lane_px()) * 0.5
+
+## **How far from her line a thing on the street straight on still is that street's**, on one running in `direction`, in
+## px: from the middle of her sidewalk to the street's far edge.
+func _on_her_street_px(direction: Vector2) -> float:
+	var street := _street_along(direction)
+	return street.width_px() - street.sidewalk_px() * 0.5
 
 ## **The case of `event`** against `way`; `straight` is her own sidewalk straight on, which the
 ## route's line turns away from.
@@ -267,7 +277,7 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
 	var direction := way.direction_at(at)
 	var place := HerPlace.new(FarSidewalk.new(_map, on, direction), _map)
 	var lateral := on.distance_to(at)
-	var hers := lateral <= ON_HER_SIDEWALK_PX \
+	var hers := lateral <= _on_her_sidewalk_px(direction) \
 			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
 	var distance := event.global_position.distance_to(way.start())
 	var kind := _case_of(event, way, straight, place.street(), hers)
@@ -290,7 +300,7 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 		return SeenCase.Kind.FINE_QUIET if thought.is_harmless_quiet() else SeenCase.Kind.NONE
 	if not loud or not thought.is_to_avoid():
 		return SeenCase.Kind.NONE
-	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= ON_HER_STREET_PX \
+	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= _on_her_street_px(straight.direction_at(at)) \
 			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
 			straight.direction_at(at)).farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
 		# Said only of a thing on the street straight on (a side street's noise is not that street's), and only where that
@@ -351,7 +361,7 @@ func _crossing_answers(event: EventInstance, street: FarSidewalk) -> bool:
 	var along := street.along_of(event.body_position())
 	var lane := street.farthest_far_lane_from(event.body_position())
 	if street.pass_net_beside(event, lane, maxf(along - event.heard_within(), 0.0),
-			maxf(along + event.heard_within(), FarSidewalk.LANE)) > 0.0:
+			maxf(along + event.heard_within(), Tuning.TILE_SIZE)) > 0.0:
 		return false
 	return street.is_a_way_across(_events, _crossings, maxf(along - event.heard_within(), 0.0),
-			maxf(along + event.heard_within(), FarSidewalk.LANE))
+			maxf(along + event.heard_within(), Tuning.TILE_SIZE))

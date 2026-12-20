@@ -14,7 +14,7 @@ extends Node
 ## Each way out is configured by what `CityEdge` draws, never by a number of its own: the tunnel is
 ## walked as deep as its opening (`CityEdge.TUNNEL_DEPTH_TILES` rows, where the ramp is fully
 ## dark) and the bridge as far as its deck runs (`CityEdge.BRIDGE_DECK_PX`), both from the map's
-## edge, half a tile past the threshold row's centre.
+## edge, half the threshold row's depth past its centre.
 
 signal arrived
 
@@ -33,18 +33,20 @@ func _ready() -> void:
 	set_physics_process(false)
 
 ## Where the walk ends for a way out (`CityExit.Kind`, as an `int`), from its threshold point
-## (`DaySpec.exit_points()`: the middle of the carriageway on the spine's last row).
-static func _target_for(exit_kind: int, threshold: Vector2) -> Vector2:
-	var half_row := Tuning.TILE_SIZE * 0.5
+## (`DaySpec.exit_points()`: the middle of the carriageway on the spine's last row) and how deep that
+## row is, in px (`DaySpec.exit_row_px()`).
+static func _target_for(exit_kind: int, threshold: Vector2, row_px: float) -> Vector2:
+	var half_row := row_px * 0.5
 	if exit_kind == CityExit.Kind.TUNNEL:
 		return threshold + Vector2(0.0,
 				-(half_row + CityEdge.TUNNEL_DEPTH_TILES * float(Tuning.TILE_SIZE)))
 	return threshold + Vector2(0.0, half_row + CityEdge.BRIDGE_DECK_PX)
 
-## Takes her by the hand at the threshold of `exit_kind`, whose point on the spine is `threshold`.
-func begin(player: Stroller, exit_kind: int, threshold: Vector2) -> void:
+## Takes her by the hand at the threshold of `exit_kind`, whose point on the spine is `threshold`, the
+## middle of a row `row_px` deep.
+func begin(player: Stroller, exit_kind: int, threshold: Vector2, row_px: float) -> void:
 	_player = player
-	_target = _target_for(exit_kind, threshold)
+	_target = _target_for(exit_kind, threshold, row_px)
 	_speed = speed_for(exit_kind)
 	_heading = Vector2.UP if exit_kind == CityExit.Kind.TUNNEL else Vector2.DOWN
 	set_physics_process(true)

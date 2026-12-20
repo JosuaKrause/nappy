@@ -147,6 +147,8 @@ var goal := Goal.HOME
 var _exits := {}
 ## How wide the road out is, in px. Read through `exit_road_px()`.
 var _exit_road_px := 0.0
+## How deep the last row of that road is, in px. Read through `exit_row_px()`.
+var _exit_row_px := 0.0
 ## Seconds on the clock.
 var _length := Tuning.DAY_LENGTH_SECONDS
 ## Whether the clock reads to the hundredth and tells the HUD every frame, rather than to the whole
@@ -469,6 +471,11 @@ func exit_points() -> Dictionary:
 func exit_road_px() -> float:
 	return _exit_road_px
 
+## How deep the last row of that road is, in px: the row a way out's threshold is the middle of, so half of it lies
+## between the threshold and the map's edge.
+func exit_row_px() -> float:
+	return _exit_row_px
+
 ## Whether the countdown is shown and ticked to the hundredth (the escape's).
 func counts_in_hundredths() -> bool:
 	return clock_hundredths
@@ -554,10 +561,11 @@ func draws_before_she_sets_off() -> bool:
 
 ## Hands the walk its ways out, as the world it is walked in answers them (`DayWorld.exits()`): a
 ## `Goal.CITY_EDGE` walk's two, and none for any other (`_exits`), `road_px` the width of the road
-## they stand on.
-func use_exits(the_exits: Dictionary, road_px: float) -> void:
+## they stand on and `row_px` the depth of its last row, whose middle each of them is.
+func use_exits(the_exits: Dictionary, road_px: float, row_px: float) -> void:
 	_exits = the_exits
 	_exit_road_px = road_px
+	_exit_row_px = row_px
 
 ## Whether nothing stands on the street her front door opens onto or round the home block
 ## (`_holds_the_home_streets`): every day's rule, and not the escape's.

@@ -8,7 +8,7 @@ extends RefCounted
 ## **One suite across the readers, for one reason**: the guarantee is that no reader takes a tile for a
 ## bay or a floor, nor a bay for a tile, which spans `Building` (what it draws and what it answers),
 ## `CityFronts` (the neighbor's window), `PosterWalls` (the tile a sheet is torn from) and the last touch of
-## day 8 (`ResistanceDirector.DOOR_REACH`), and no one reader's own suite can say it of the others. The
+## day 8 (`Building.door_reach()`), and no one reader's own suite can say it of the others. The
 ## grid is a value, so it is built as it is; the fronts are real `Building`s stood by hand, read off the
 ## pictures they are drawn with (`tests/front_reads.gd`), and the street the sheets hang over is a
 ## `FakeStreetMap`. The fire over a front asks no grid, and is `tests/test_building_fire.gd`'s.
@@ -284,19 +284,26 @@ func _test_a_portico_stands_in_the_middle_of_the_bays(t: TestRunner) -> void:
 		t.check(blank == front[2], "the blank tiles of %d are %s (%s)" % [front[0], front[2], blank])
 		building.free()
 
-## **Day 8's door is touched from the whole tile of sidewalk below it** (`ResistanceDirector.DOOR_REACH`),
-## however high a floor is: the way in's point is as near the sidewalk on every front.
+## **Day 8's door is touched from the whole tile of sidewalk below it** (`Building.door_reach()`),
+## however high a floor is and however deep that tile is: the way in's point is as near the sidewalk on every
+## front, and the reach goes to the tile's far corners, 32 px down on the game's streets and 36 on a street across
+## of the widths the player chose, where √(16² + 52²) is 54.4 px.
 func _test_the_way_in_is_within_reach_of_the_sidewalk(t: TestRunner) -> void:
 	for size: Vector2i in [Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3)]:
 		for purpose in PURPOSES:
 			var building := _stand(t, FrontGrid.new(size.x, size.y), purpose, 6, 6)
 			await UI.frames(t, 1)
 			var door := building.way_in_local_point(0.0)
-			for corner: Vector2 in [Vector2(door.x - TILE * 0.5, TILE), Vector2(door.x + TILE * 0.5, TILE)]:
-				t.check(door.distance_to(corner) <= ResistanceDirector.DOOR_REACH + 0.01,
-						"district %d, bay and floor %s: the door's point %s reaches %s" % [purpose, size, door, corner])
+			for pair: Array in [[Lattices.game(), 32.0], [Lattices.the_players_streets(), 36.0]]:
+				for aside: float in [-TILE * 0.5, TILE * 0.5]:
+					var corner := Vector2(door.x + aside, float(pair[1]))
+					t.check(door.distance_to(corner) <= Building.door_reach(pair[0]) + 0.01,
+							"district %d, bay and floor %s: the door's point %s reaches %s" % [purpose, size, door, corner])
 			t.check(door.y < 0.0 and door.y >= -36.0, "and is on the door's picture (%s)" % door)
 			building.free()
+	t.close_to(Building.door_reach(Lattices.the_players_streets()), 54.406, "and no further than that", 0.01)
+	t.close_to(Building.door_over_frontage(Lattices.the_players_streets()), 34.0,
+			"a door's point is 34 px over the middle of a tile 36 px deep")
 
 ## A street with one real front on its north side, `cols` tiles wide, and the real `PosterWalls` over it:
 ## the building and the walls, for a case to paste and spray on. The walls are the case's to free.

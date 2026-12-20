@@ -132,7 +132,7 @@ func _print_sweep(t: TestRunner, vertical: bool, column: int, walking: bool) -> 
 	var places := 0
 	var along := crossing.start_px(2)
 	while along < crossing.start_px(3):
-		var across := (float(column) + 0.5) * Tuning.TILE_SIZE
+		var across := Lattices.game().grid().axis(not vertical).middle_of(column)
 		var her := Vector2(across, along) if vertical else Vector2(along, across)
 		along += PLACE_STEP
 		places += 1

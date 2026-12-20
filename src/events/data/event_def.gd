@@ -348,7 +348,7 @@ func body() -> BodySpec:
 ## for a street the row is already as long for. **The row as the catalogue holds it is the one for the
 ## widest street**, so what is asked of the row before it stands anywhere (a placement's room, a rule's
 ## clearance) is the conservative reading, and a plan holds the copy for the street it stands on
-## (`EventPlan`). A copy per width is made once and kept.
+## (`EventPlan`). A copy per direction is made once and kept.
 func on_the_street_at(at: Vector2) -> EventDef:
 	if not _body.spans_a_street() or not at.is_finite():
 		return self
@@ -356,20 +356,20 @@ func on_the_street_at(at: Vector2) -> EventDef:
 	if (offsets.x >= 0) == (offsets.y >= 0):
 		return self
 	var street := _lattice.streets(offsets.x >= 0)
-	var fitted := _body.on_a_street_of(street, _lattice.sidewalk_px())
+	var fitted := _body.on_a_street_of(street)
 	if fitted == _body:
 		return self
-	if not _on_streets.has(street.width()):
+	if not _on_streets.has(street.runs_up()):
 		var draft := redraft()
 		draft.body(fitted)
 		var variant := draft.build()
 		variant.validate()
-		_on_streets[street.width()] = variant
-	var on_it: EventDef = _on_streets[street.width()]
+		_on_streets[street.runs_up()] = variant
+	var on_it: EventDef = _on_streets[street.runs_up()]
 	return on_it
 
-## The copy of the row for each street width it is not already the row for (`on_the_street_at()`), by
-## the width in tiles.
+## The copy of the row for each direction of street it is not already the row for
+## (`on_the_street_at()`), by whether that street runs up the screen.
 var _on_streets := {}
 
 ## Its ground shape: the datum its shadow and its solid body are both derived from, or null for a
@@ -2094,11 +2094,12 @@ func _has_a_line_to_avoid() -> bool:
 
 ## Whether the row's reach (`line_reach()`) is at least the far lane's, so the lane she would use
 ## to get past is itself billed. The far lane is the line a stroller needs across a sidewalk,
-## measured between the two lanes of one (`StreetLattice.far_lane_px()`): a sidewalk of two tiles
-## means its centre is one tile (32px) from the near one, and a free tile is a line because a tile
-## is wider than the 28px stroller (`2 * PLAYER_BODY_RADIUS`).
+## measured between the two lanes of one on the street where they are nearest
+## (`StreetLattice.nearest_far_lane_px()`), since the row is asked before it has a street: a sidewalk
+## of two tiles means its centre is one tile (32px) from the near one, and a free tile is a line
+## because a tile is wider than the 28px stroller (`2 * PLAYER_BODY_RADIUS`).
 func reaches_the_far_lane() -> bool:
-	return line_reach() >= _lattice.far_lane_px()
+	return line_reach() >= _lattice.nearest_far_lane_px()
 
 ## **Whether a row that comes down a sidewalk toward her on foot, slower than she walks, is heard at the
 ## far column of her line** (`_way_across_reach_bound()`): it is sent ahead of her or comes down her line,
@@ -2110,11 +2111,13 @@ func is_heard_at_the_far_column() -> bool:
 ## The distance from a sidewalk's curb edge to the middle of the column against the buildings across
 ## the street (`WayAcrossRule`'s far column), in px: what a row slower than she is that comes down her
 ## sidewalk on foot must stay under (`validate()`), so that the far column is out of its reach from
-## every line of hers. Measured on the narrowest street of the city, where the far column is
-## nearest, so a row under it is out of reach on every street.
+## every line of hers. Measured on the street of the city where the far column is nearest, so a row
+## under it is out of reach on every street.
 func _way_across_reach_bound() -> float:
-	return _lattice.narrowest_street_px() - _lattice.sidewalk_px() \
-			- Tuning.TILE_SIZE * 0.5
+	return minf(_curb_to_the_far_column(_lattice.up()), _curb_to_the_far_column(_lattice.across()))
+
+static func _curb_to_the_far_column(street: StreetSection) -> float:
+	return street.road_px() + street.sidewalk_px() - street.frontage_tile_px() * 0.5
 
 ## How far a row denies ground: **the disc it charges for**, `obstructs_within()` wherever it has a
 ## body, the larger of the two where both apply. A row that neither charges nor obstructs (the

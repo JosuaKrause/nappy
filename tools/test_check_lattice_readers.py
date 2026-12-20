@@ -15,11 +15,14 @@ import check_lattice_readers
 TUNING = (
     "extends Node\n\nconst BLOCK_SIZE := 8\nconst SIDEWALK_WIDTH := 2\n"
     "const ROAD_TILES_ACROSS := 2\nconst ROAD_TILES_UP := 2\n"
+    "const SIDEWALK_PX_ACROSS := 64\nconst ROAD_PX_ACROSS := 64\n"
+    "const SIDEWALK_PX_UP := 64\nconst ROAD_PX_UP := 64\n"
 )
 LATTICE = (
     "class_name StreetLattice\nextends RefCounted\n\nstatic func of_the_game() -> StreetLattice:\n"
     "\treturn StreetLattice.new(Tuning.BLOCK_SIZE, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_ACROSS,\n"
-    "\t\t\tTuning.ROAD_TILES_UP)\n"
+    "\t\t\tTuning.ROAD_TILES_UP, Tuning.SIDEWALK_PX_ACROSS, Tuning.ROAD_PX_ACROSS,\n"
+    "\t\t\tTuning.SIDEWALK_PX_UP, Tuning.ROAD_PX_UP)\n"
 )
 
 
@@ -69,11 +72,15 @@ class CheckLatticeReadersTests(unittest.TestCase):
         self.assertEqual(len(hits({"tests/probes/probe.gd": line, "tools/table.gd": line})), 2)
 
     def test_the_constant_read_inside_tuning_fails(self) -> None:
-        for line in ("const HALF := BLOCK_SIZE / 2", "const ROAD_TILES_UP := SIDEWALK_WIDTH"):
+        for line in (
+            "const HALF := BLOCK_SIZE / 2",
+            "const ROAD_TILES_UP := SIDEWALK_WIDTH",
+            "const ROAD_PX_UP := SIDEWALK_PX_UP",
+        ):
             with self.subTest(line=line):
                 found = hits({check_lattice_readers.TUNING: TUNING + line + "\n"})
                 self.assertEqual(len(found), 1, found)
-                self.assertIn("src/autoload/tuning.gd:7:", found[0])
+                self.assertIn("src/autoload/tuning.gd:11:", found[0])
 
     def test_a_name_of_the_same_words_elsewhere_passes(self) -> None:
         line = reader("var tiles := BLOCK_SIZE + Tuning.BLOCK_SIZE_OF_THE_PARK + Other.SIDEWALK_WIDTH")

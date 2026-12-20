@@ -108,7 +108,7 @@ src/
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
-	street_lattice.gd     where every block, sidewalk and road lies, built from the city's four layout numbers;
+	street_lattice.gd     where every block, sidewalk and road lies, built from the city's counts of tiles and widths in px;
 	                      everything that asks is handed it (StreetLattice)
 	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
 	                      where each one starts (StreetSection)
@@ -1447,13 +1447,15 @@ to the builder as it hands the city's), and what is drawn in the world is the wo
 is walked in is the run flow's choice (`main`), which hands that world's map down.
 
 **How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
-from `Tuning`'s block size, sidewalk width and the width of the road in each direction. `main` makes
+from `Tuning`'s counts of tiles (a block, a sidewalk, the road of each direction) and four widths in px (the sidewalk
+and the road of each direction), which the tiles of a street share out. `main` makes
 the game's (`StreetLattice.of_the_game()`) and hands it to the generator, which builds the map on it,
 and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks
 `WorldMap.lattice()`, null on a map with no streets; a helper with no map is handed the lattice, or the one
-`StreetSection` it needs. Nothing else reads the four numbers (`tools/check_lattice_readers.py`), so
+`StreetSection` it needs. Nothing else reads those numbers (`tools/check_lattice_readers.py`), so
 the streets up the screen and the streets across it may differ in width. A suite stands on
-`Lattices.game()` or on a lattice whose two directions differ (`tests/lattices.gd`).
+`Lattices.game()`, on a lattice whose two directions differ or on one whose tiles across a street are not 32 px
+(`Lattices.the_players_streets()`, `tests/lattices.gd`).
 
 **Where every tile lies in px is one object's, `TileGrid`** (`src/tile_grid.gd`, data layer): the columns along x and the
 rows along y, each a `TileAxis` (`src/tile_axis.gd`) of tile sizes that repeat. Each `StreetSection` holds its own axis,

@@ -285,7 +285,7 @@ static func is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool
 ## The line a stroller needs, stated as a width rather than a reach: an edge-to-edge gap has to be
 ## at least this wide for her whole body to fit inside it, once a row's own edge and the sidewalk's
 ## true boundary — the kerb, or the frontage wall — are both hard edges neither of them may cross.
-## The same number as the far-lane distance `EventDef` compares a reach to (`StreetLattice.far_lane_px()`, one tile of 32px; `EventDef.reaches_the_far_lane()` asks it), read as a
+## The same number as the far-lane distance `EventDef` compares a reach to (`StreetLattice.nearest_far_lane_px()`, one tile of 32px; `EventDef.reaches_the_far_lane()` asks it), read as a
 ## width because this clause measures one directly rather than comparing a reach to a fixed tile.
 const HER_LANE_CLEARANCE := 2.0 * Tuning.PLAYER_BODY_RADIUS
 

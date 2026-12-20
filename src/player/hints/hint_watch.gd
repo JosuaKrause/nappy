@@ -277,6 +277,7 @@ func _must_rest(watcher: HintWatcher) -> bool:
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
 		_give_back_if_replaced_barely_seen()
+		_showing.cloud_down()
 	var id := HintKind.id_of(watcher.kind())
 	var counted := watcher.counted_as()
 	var shows := _ledger.record_show(counted)
@@ -371,6 +372,7 @@ func _give_back_if_replaced_barely_seen() -> void:
 
 func _take_down() -> void:
 	if _showing != null:
+		_showing.cloud_down()
 		_rest_left = REST_SECONDS
 		_rest_follows_a_cross = _showing.is_a_cross_thought()
 	_showing = null

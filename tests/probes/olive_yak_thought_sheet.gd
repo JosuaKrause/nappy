@@ -155,8 +155,12 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 	var sections: Array[Dictionary] = []
 	var fixed: Array[_Cloud] = []
 	var none := ThoughtPicture.new()
+	for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WAY_TO_PARK, none, step,
+				"the park, day 1: next step %s" % _named(step),
+				"the goal is a park, and that one is it; day 1 shows the way, day 2 no longer does"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WAY_TO_PARK, none, Vector2i.ZERO,
-			"the way to the park", "the goal is a park, and that one is it"))
+			"the park, day 2: the tree alone", "the goal is a park, and that one is it"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.BACK_TO_ROUTE, none, Vector2i.LEFT,
 			"the wrong way, arrow left", "this is not the way, so she turns back"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.USE_ZEBRA, none, Vector2i.ZERO,
@@ -281,7 +285,7 @@ func _lays_a_crosswalk(kind: HintKind.Kind) -> bool:
 ## a barrier and the wrong way, none for any other.
 func _way_of(kind: HintKind.Kind, direction: Vector2i) -> ThoughtWay:
 	match kind:
-		HintKind.Kind.CROSS_STREET:
+		HintKind.Kind.CROSS_STREET, HintKind.Kind.WAY_TO_PARK:
 			return ThoughtWay.walk(direction)
 		HintKind.Kind.TURN_BACK, HintKind.Kind.BACK_TO_ROUTE:
 			return ThoughtWay.back(direction)

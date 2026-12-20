@@ -194,25 +194,27 @@ func _test_each_chain_reaches_its_own_edge(t: TestRunner) -> void:
 				"seed %d: the two chains leave by different ways" % seed_value)
 	_check_the_threshold_covers_the_last_row_and_not_the_tile_before(t)
 
-## The threshold (`DayController.FINALE_EXIT_DEPTH` either side of the last row's centre) holds her
+## The threshold (half the last row's depth either side of its centre, `DaySpec.exit_row_px()`) holds her
 ## centre pressed against the map's edge (her body's radius short of it) on both ways out, and
-## stops short of the row before it, the border junction's crossing she is still on. Read off the
-## map's own exit rows, once: the figure does not depend on the seed.
+## stops short of the row before it, the border junction's crossing she is still on. The depth the day's
+## start hands the walk is the frontage tile of a street running across, and both last rows are that
+## deep. Read off the map's own exit rows, once: the figure does not depend on the seed.
 func _check_the_threshold_covers_the_last_row_and_not_the_tile_before(t: TestRunner) -> void:
 	var map := MapCache.of(SEEDS[0])
 	var edge_south := map.world_size().y
+	var row_px := map.lattice().across().frontage_tile_px()
 	for exit_kind: int in [CityExit.Kind.TUNNEL, CityExit.Kind.BRIDGE]:
 		var tunnel := exit_kind == CityExit.Kind.TUNNEL
-		var row := map.tile_to_world(FinalePlanner.exit_tile(map, exit_kind)).y
+		var tile := FinalePlanner.exit_tile(map, exit_kind)
+		var row := map.tile_to_world(tile).y
 		var pressed := Tuning.PLAYER_BODY_RADIUS if tunnel else edge_south - Tuning.PLAYER_BODY_RADIUS
 		var name := "tunnel" if tunnel else "bridge"
-		t.check(absf(pressed - row) <= DayController.FINALE_EXIT_DEPTH,
+		t.check(map.grid().size_of(tile).y == row_px, "the %s's last row is %.0f px deep" % [name, row_px])
+		t.check(absf(pressed - row) <= row_px * 0.5,
 				"her centre pressed to the edge is inside the %s's threshold" % name)
-		var before := row + (float(Tuning.TILE_SIZE) if tunnel else -float(Tuning.TILE_SIZE))
-		t.check(absf(before - row) > DayController.FINALE_EXIT_DEPTH,
+		var before := map.tile_to_world(tile + (Vector2i.DOWN if tunnel else Vector2i.UP)).y
+		t.check(absf(before - row) > row_px * 0.5,
 				"the row before it, a whole tile back, is outside the %s's threshold" % name)
-	t.check(DayController.FINALE_EXIT_DEPTH <= Tuning.TILE_SIZE * 0.5,
-			"the threshold never reaches into the tile before the last row")
 
 # ----------------------------------------------------------------- the walls ---
 
