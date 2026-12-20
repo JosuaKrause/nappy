@@ -1,5 +1,7 @@
 # Parks with hedges, park by park, and one long park in every city (feathery-hawk): the amended plan
 
+**The sizes in this plan do not stand:** the player wants no calm zone of one block and a city as large as that takes (inbox #2473 in lilac-hedgehog), which the entry tiny-finch plans. It replaces section 5, step L, section 10's pick and which kind of hedge a park gets by its size. The hedge, its ways in, the route's rule, what stands inside and her thought at a closed side stand, and steps 1, 2 and 4 depend on no size.
+
 The plan for the entry feathery-hawk (parks with a hedge that lets her in at few places) with the player's answer in it (inbox #2442 in plush-yak): a park has a hedge with two ways in, a hedge with four, or no hedge; where she enters through a hedge, the street beside the way in is on her route; and the two questions that came with the answer, whether parks should be larger and whether the city then needs more blocks.
 
 **Who wrote it, and who has read it.** The Fable planner wrote this plan after the Opus planner had signed the plan it amends (the plan of two planners, merged by the Fable planner and signed by the Opus planner with five changes: `merged-plan.md` and `sign-opus.md` in the evidence folder). **The Opus planner has not read this one.** The review of the pull request that files it is its second pair of eyes.

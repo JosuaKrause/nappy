@@ -261,8 +261,8 @@ const CITY_BLOCKS := Vector2i(11, 11)
 ## street you meet every third block is simply what a street is.
 const PRECINCT_BLOCKS := 3
 
-## Seconds the **side** street gets, and the amber between the two arms. The main road gets
-## whatever is left of the cycle, which is most of it.
+## Seconds the **side** street gets. The main road gets whatever the side street and the two ambers
+## leave of the cycle, which is most of it.
 ##
 ## The side green is the one the player is actually spending: she crosses a main road while the
 ## main road is red, which is while the side street is green. So it has to be long enough to walk
@@ -270,12 +270,8 @@ const PRECINCT_BLOCKS := 3
 ## while she is on the paint is the traffic contract broken by the one thing that was supposed to
 ## be keeping it. `tests/test_tuning_fairness.gd` states exactly that.
 ##
-## The amber is a clearance period rather than a warning — the crossing arm stays red through it,
-## and a car too close to stop is treated as already in the box — so it only has to be long
-## enough for a committed car to be out the far side. At `CAR_SPEED.x` two seconds is 260px
-## against a 192px junction.
+## The amber is worked out from the box it clears (`signal_amber_seconds()`).
 const SIGNAL_SIDE_GREEN_SECONDS := 5.0
-const SIGNAL_AMBER_SECONDS := 2.0
 
 ## How many junctions apart a green wave repeats. **The whole cycle is derived from this**, and
 ## it is the difference between a signalled spine and a car park.
@@ -629,11 +625,13 @@ const CAR_STRIKE_HALF_WIDTH := 14.0
 ## zebra is scenery, and walking into one must not end the day.
 const CAR_STRIKE_MIN_SPEED := 20.0
 
-## Seconds of travel at which a car sounds its horn at somebody standing in its lane. This is
-## the traffic fairness contract, and `tests/test_tuning_fairness.gd` checks it: the warning has to be
-## long enough to walk out of the carriageway before the car arrives, with the same doubled
-## margin every other hard fail gets.
-const CAR_HORN_TIME := 1.6
+## **What a time worked out from a street's px has over the shortest that is fair**, in seconds,
+## before it is rounded up to the next tenth (`_fair_with_a_spare()`): the horn's (`car_horn_time()`) and
+## the amber's (`signal_amber_seconds()`). More than three of the crowd's thirty ticks a second, so a
+## horn heard a tick late and a strike a tick early still leave her the whole of what is fair. The
+## hundredth past a tenth is what gives a road of 64 px a horn of 1.6 s and not of 1.5.
+const FAIR_TIME_SPARE := 0.11
+
 ## The horn itself, as a jolt on the car that sounded it. A near miss costs something even
 ## when it is only a near miss.
 const CAR_HORN_INTENSITY := 18.0
@@ -649,11 +647,18 @@ const CAR_HORN_OUTER_RADIUS := 132.0
 ##
 ## The relationship that matters, and the one `tests/crowd_rig.gd` states: the headway has to
 ## be longer than the *braking* time from cruise, or a car physically cannot honour it and the
-## queue resolves by interpenetration again. `CarStrategy.CAR_BRAKE` is shared with the zebra, so this is
+## queue resolves by interpenetration again. `CAR_BRAKE` is shared with the zebra, so this is
 ## free to check and cheap to get wrong.
 const CAR_HEADWAY_TIME := 0.85
 const CAR_GAP_MIN := 66.0
 
+## Deceleration when a car gives way at a crossing, the hardest it can push: what its stopping distance
+## (`CarStrategy.braking_distance()`) and the amber (`signal_amber_seconds()`) are worked out from.
+const CAR_BRAKE := 320.0
+
+## How far ahead a car looks for a crossing to give way at. The relationship that matters is
+## `CAR_ZEBRA_SIGHT > CarStrategy.braking_distance(CAR_SPEED.y) + CAR_STOP_LINE_SETBACK`: a car always has
+## room to stop **at the line** for a zebra it can see, so giving way is never a screech.
 const CAR_ZEBRA_SIGHT := 200.0
 ## How far before the paint a car giving way comes to rest, measured to the car's centre. Its
 ## nose is `CAR_STRIKE_HALF_LENGTH` in front of that, so it stops a few pixels short of the
@@ -694,7 +699,7 @@ const CAR_JUNCTION_SIGHT := 200.0
 ## road, so 60px/s spends 0.42s in it and the one over the far lane, a circle of 22, 0.58s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.19s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
-## StreetLattice.tightest_turn()` is 225px/s² of lateral acceleration, under `CarStrategy.CAR_BRAKE`'s 320 — a car is
+## StreetLattice.tightest_turn()` is 225px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
 ## never asked to corner harder than it can brake. It is also well over `CAR_STRIKE_MIN_SPEED`, so a
 ## turning car is still a lethal one and a junction is not a safe place to stand.
 ##
@@ -1075,20 +1080,46 @@ func signal_cycle_seconds(apart: float) -> float:
 
 ## What is left of the cycle for the main road, which is most of it — the spine carries five times
 ## an ordinary street's traffic, so an even split starves it and backs the queue through the
-## junction behind.
-func signal_main_green_seconds(apart: float) -> float:
-	return signal_cycle_seconds(apart) - SIGNAL_SIDE_GREEN_SECONDS - SIGNAL_AMBER_SECONDS * 2.0
+## junction behind. `box` is the junction box's length along the main road, in px, which the amber clears.
+func signal_main_green_seconds(apart: float, box: float) -> float:
+	return signal_cycle_seconds(apart) - SIGNAL_SIDE_GREEN_SECONDS - signal_amber_seconds(box) * 2.0
+
+## **The amber between the two arms of a junction whose box is `box` px long along the main road**: 2 s on a
+## box of 192 px.
+##
+## It is a clearance period rather than a warning — the crossing arm stays red through it, and a car
+## too close to stop is treated as already in the box — so it is as long as a car that commits as it
+## begins takes to clear the box for whoever walks on the side street's green: the last distance the
+## slowest car can stop in, the box, and the front half of its body, which is the half that kills.
+func signal_amber_seconds(box: float) -> float:
+	var commits_at := CAR_SPEED.x * CAR_SPEED.x / (2.0 * CAR_BRAKE)
+	return _fair_with_a_spare((commits_at + box + CAR_STRIKE_HALF_LENGTH) / CAR_SPEED.x)
+
+## **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in
+## its lane on a road `road_width` px wide**: 1.6 s on 64 px, 2.2 on 96 and 2.9 on 128. The crowd's cars
+## (`Crowd._horn()`) and the cars of the events (`EventCarDriving`) alike, each asked for the road she
+## stands on (`WorldMap.road_px_at()`). This is the traffic fairness contract, and
+## `tests/test_tuning_fairness.gd` holds the warning she gets to it.
+func car_horn_time(road_width: float) -> float:
+	return _fair_with_a_spare(required_horn_time(road_width))
 
 ## Shortest horn a lethal car may fairly give on a road `road_width` px across, which is what she has
-## to clear when it goes. What `tests/test_tuning_fairness.gd` holds `CAR_HORN_TIME` to, and
-## what the lethal vehicles' tests hold their warning to.
+## to clear when it goes: long enough to walk out of the carriageway before the car arrives, with the
+## same doubled margin every other hard fail gets. What `tests/test_tuning_fairness.gd` and the lethal
+## vehicles' tests hold their warning to.
 func required_horn_time(road_width: float) -> float:
 	return road_width * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
 
-## Shortest reach the crowd's horn watch may fairly have: enough for the fastest car to sound
-## the whole of `CAR_HORN_TIME` before it arrives. What `tests/test_tuning_fairness.gd` holds `Crowd.CAR_HORN_SIGHT` to.
-func required_horn_sight() -> float:
-	return CAR_SPEED.y * CAR_HORN_TIME
+## **How far from her the crowd asks a car whether it sounds its horn**, on streets whose widest road is
+## `widest_road` px: as far as the fastest car drives in the longest horn there is, and half a car, since
+## the horn is timed from the nose and the distance is to the car's middle. Any nearer and the watch,
+## not the car's speed, would say when she is warned.
+func car_horn_watch(widest_road: float) -> float:
+	return CAR_SPEED.y * car_horn_time(widest_road) + CAR_STRIKE_HALF_LENGTH
+
+## `shortest`, the fewest seconds that are fair, with `FAIR_TIME_SPARE` over it and rounded up to a tenth.
+func _fair_with_a_spare(shortest: float) -> float:
+	return ceilf((shortest + FAIR_TIME_SPARE) * 10.0) / 10.0
 
 ## People on the streets in a given act.
 func crowd_pedestrians(act: int) -> int:

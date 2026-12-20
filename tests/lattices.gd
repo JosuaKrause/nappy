@@ -61,7 +61,7 @@ static func lay_a_street(map: CityMap, from: Vector2i, length: int, vertical: bo
 ## The wider of the game's two roads, in px: what a horn has to leave her time to cross whichever street
 ## the car is on.
 static func widest_road_px() -> float:
-	return maxf(up().road_px(), across().road_px())
+	return game().widest_road_px()
 
 ## **A lattice whose streets are seven tiles wide up the screen and six across it**, on blocks of
 ## `block` tiles with sidewalks of `sidewalk`: what holds a reader to asking for the street it
@@ -82,3 +82,10 @@ static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
 ## one.
 static func the_players_streets() -> StreetLattice:
 	return StreetLattice.new(10, 2, 2, 3, 72, 96, 80, 128)
+
+## **The two roads of the player's streets, 96 px across the screen and 128 up it, in tiles of 32**: three
+## and four of them, between sidewalks of two, on blocks of ten. For the crowd, which finds the lane a car is
+## placed in by tiles of 32 px (`LaneMover.setup_at()`) and so refuses one on `the_players_streets()`, where the
+## case is about how wide the road is.
+static func the_players_roads() -> StreetLattice:
+	return StreetLattice.new(10, 2, 3, 4)

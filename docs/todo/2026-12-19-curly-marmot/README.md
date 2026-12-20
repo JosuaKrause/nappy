@@ -1,4 +1,7 @@
 priority: now
+upnext: true
+
+**The new streets are what matters most for now:** "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog). Read as (the assistant's reading, not the player's words): every step up to the streets' being switched on starts before other work, in whichever entry it stands: this one's, golden-pelican's step G, which switches them on, and what G waits for. It holds until G is merged, also if this entry closes before. Bugs and pull requests already open go on.
 
 # curly-marmot — Every street's roads and sidewalks in the middle of their vehicles, on tiles that are not square · filed 2026-12-19
 
@@ -24,9 +27,9 @@ Then, of the van of real size (`deeper-walks.png`, `i-long-van.png`, `j-wider-va
 4. [days-run-on-tiles-that-are-not-square.md](days-run-on-tiles-that-are-not-square.md): step U, the running game asked on a lattice whose tiles are not square.
 5. [the-ground-from-the-new-pieces.md](the-ground-from-the-new-pieces.md): step O.
 
-The flip G, the horn's step F and the steps H to K, T1 to T4 are the signed plans' own and stay in the entries golden-pelican and sandy-penguin; section 8 of the plan names what each waits for.
+The flip G and the steps H to K, T1 to T4 are the signed plans' own and stay in the entries golden-pelican and sandy-penguin; section 8 of the plan names what each waits for.
 
-**Steps G and I of golden-pelican wait for this entry**: G waits for F, W2, S, C and U; I builds on the stance of step S. The plan changes the widths of the signed plans of golden-pelican and sandy-penguin, and the noise rule of azure-elk's (a noise is round and a quarter larger).
+**Steps G and I of golden-pelican wait for this entry**: G waits for W2, S, C and U; I builds on the stance of step S. The plan changes the widths of the signed plans of golden-pelican and sandy-penguin, and the noise rule of azure-elk's (a noise is round and a quarter larger).
 
 **The band `now` and the absence of an `after:` line are the orchestrating session's ruling**, since the entry holds up work that is `now`. The player named no band.
 

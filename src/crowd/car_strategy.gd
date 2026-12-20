@@ -40,7 +40,7 @@ enum TurnRoundCause {
 
 const CAR_ACCELERATE := 150.0
 
-## The deceleration a car *aims* at when it eases up to a stop line, as opposed to `CAR_BRAKE`,
+## The deceleration a car *aims* at when it eases up to a stop line, as opposed to `Tuning.CAR_BRAKE`,
 ## which is the hardest it can push. Giving way has to be **visible from the kerb**, which is why
 ## the looking starts at `Tuning.CAR_ZEBRA_SIGHT` rather than at the line, and why the approach is shaped
 ## by a gentle rate with only the emergency using the hard one.
@@ -51,16 +51,10 @@ const CAR_ACCELERATE := 150.0
 ## then grabbing the brake at the last legal instant.
 ##
 ## **Getting this wrong in the obvious way makes no car ever stop**: shaping the approach with
-## `CAR_BRAKE` itself puts the onset of braking and the commit point at the *same* moment, so a car
+## `Tuning.CAR_BRAKE` itself puts the onset of braking and the commit point at the *same* moment, so a car
 ## glides up to the line at full speed, decides it can no longer stop, and drives through. The test
 ## that catches it is the one that says *where* a car stops rather than whether.
 const CAR_ZEBRA_APPROACH_BRAKE := 90.0
-
-## Deceleration when a car gives way at a crossing, and how far ahead it looks for one. The
-## relationship that matters is `Tuning.CAR_ZEBRA_SIGHT > braking_distance(Tuning.CAR_SPEED.y) +
-## Tuning.CAR_STOP_LINE_SETBACK`: a car always has room to stop **at the line** for a zebra it can see,
-## so giving way is never a screech.
-const CAR_BRAKE := 320.0
 
 ## Why each arc `_plan_a_turn()` tried on its last run was refused, one `TurnRefusal` per
 ## `TurnCandidate` slot — the planner's own record of a decision that otherwise leaves no trace.
@@ -116,7 +110,7 @@ const SHADOW_ACROSS := 30.0
 ## Distance a car needs to stop from a given speed. Used by the crossing logic and asserted
 ## against `Tuning.CAR_ZEBRA_SIGHT` in `tests/crowd_rig.gd`.
 static func braking_distance(speed: float) -> float:
-	return speed * speed / (2.0 * CAR_BRAKE)
+	return speed * speed / (2.0 * Tuning.CAR_BRAKE)
 
 ## A car's ground shape — a capsule along its travel axis, sized from `SHADOW_ALONG` and
 ## `SHADOW_ACROSS`: `radius` is half the across measurement and `half_length` is what is left of
@@ -374,10 +368,10 @@ func _give_way(delta: float) -> void:
 		# point rather than toward zero** is the whole of it: aiming at zero stops the car wherever
 		# the curve happens to end, which is most of a block early.
 		# The gentle rate is what makes the easing start in sight of the kerb — see
-		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `CAR_BRAKE` does instead.
+		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `Tuning.CAR_BRAKE` does instead.
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
 	wanted = minf(wanted, _following_speed())
-	var rate := CAR_BRAKE if wanted < _mover.speed() else CAR_ACCELERATE
+	var rate := Tuning.CAR_BRAKE if wanted < _mover.speed() else CAR_ACCELERATE
 	_lane.ease_speed_toward(wanted, rate * delta)
 
 ## How far this car has to the stop line of a crossing it should give way at, or `INF` when
