@@ -74,7 +74,7 @@ const LEAD := 500.0
 ## another width moves it.
 static func far_sidewalk_offset(lattice: StreetLattice) -> float:
 	var street := lattice.across()
-	return (street.sidewalk_middle(street.road_end()) - street.sidewalk_middle(0)) * float(Tuning.TILE_SIZE)
+	return street.sidewalk_middle_px(street.road_end()) - street.sidewalk_middle_px(0)
 
 func run(t: TestRunner) -> void:
 	_row("homeless_yeller")

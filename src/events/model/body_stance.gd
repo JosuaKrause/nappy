@@ -37,10 +37,14 @@ var _street_spine := Vector2.RIGHT
 ## The pieces it is made of laid round the origin along its street's spine, made the first time
 ## they are asked for and kept: a body that does not drive never turns.
 var _round_the_origin: Array[StandingPiece] = []
+## Where the tiles lie on the map the stance was made on, `null` for a stance made with no map, whose pieces
+## then name no tiles.
+var _grid: TileGrid
 
 ## Not asked for directly: `of()` and `of_plan()` are how a stance is made.
 func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
-		facing: Vector2) -> void:
+		facing: Vector2, tile_grid: TileGrid = null) -> void:
+	_grid = tile_grid
 	_row = row
 	_center = center
 	_vertical = vertical
@@ -57,7 +61,7 @@ func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
 static func of(map: WorldMap, row: EventDef, at: Vector2, facing: Vector2) -> BodyStance:
 	var center := _stood_at(map, row, at)
 	return BodyStance.new(row, center, lies_vertically_at(map, center),
-			_stands_side_on(row.body(), map, center, facing), facing)
+			_stands_side_on(row.body(), map, center, facing), facing, map.grid())
 
 ## **How a planned body stands once it is built**: `of()` of where its plan was placed
 ## (`EventPlan.placed_at()`) and the way it is sited facing (`EventPlan.faces()`), the one
@@ -98,19 +102,17 @@ static func stands_without_a_map(row: EventDef, at: Vector2) -> Vector2:
 ## so moved is still on the road, and `StreetLattice.curb_beside()` takes it back to the curb it
 ## came from.
 static func _in_from_the_kerb(lattice: StreetLattice, kerb: Vector2) -> Vector2:
-	var offsets := lattice.offsets_at(
-			Vector2i(floori(kerb.x / Tuning.TILE_SIZE), floori(kerb.y / Tuning.TILE_SIZE)))
+	var offsets := lattice.offsets_at(lattice.grid().tile_at(kerb))
 	if (offsets.x >= 0) == (offsets.y >= 0):
 		return kerb
 	var vertical := offsets.x >= 0
 	var street := lattice.streets(vertical)
 	var coordinate := kerb.x if vertical else kerb.y
-	var across := (float(offsets.x if vertical else offsets.y)
-			+ fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE))
+	var across := street.into_px(coordinate)
 	var toward_the_road := Vector2.ZERO
-	if is_equal_approx(across, float(street.road_start())):
+	if is_equal_approx(across, street.px_of(street.road_start())):
 		toward_the_road = Vector2.RIGHT if vertical else Vector2.DOWN
-	elif is_equal_approx(across, float(street.road_end())):
+	elif is_equal_approx(across, street.px_of(street.road_end())):
 		toward_the_road = Vector2.LEFT if vertical else Vector2.UP
 	var sidewalk_px := 0.5 * (street.width_px() - street.road_px())
 	return kerb + toward_the_road * 0.5 * (street.road_px() - sidewalk_px)
@@ -190,7 +192,7 @@ func _laid_out(center: Vector2, spine: Vector2) -> Array[StandingPiece]:
 		var offset := piece.offset_for(_vertical)
 		laid.append(StandingPiece.new(
 				center + (Vector2(0.0, offset) if _vertical else Vector2(offset, 0.0)),
-				piece.ground_shape(), spine))
+				piece.ground_shape(), spine, _grid))
 	return laid
 
 ## Where a body of `row` built at `at` stands: `at` moved to the middle of its pavement band
@@ -227,14 +229,14 @@ static func _centred_on_the_pavement_band(map: WorldMap, at: Vector2) -> Vector2
 	var offsets := map.corridor_offsets(tile)
 	var x_offset := offsets.x
 	var offset := x_offset if x_offset >= 0 else offsets.y
-	var band_offset := map.lattice().streets(x_offset >= 0).sidewalk_middle(offset)
+	var street := map.lattice().streets(x_offset >= 0)
+	var band_middle := street.sidewalk_middle_px(offset)
 	var across := Vector2.RIGHT if x_offset >= 0 else Vector2.DOWN
 	# Worked out from the coordinate, as `StreetLattice.curb_beside()` is, not from the tile: the point's
-	# place across the street in tiles is its tile's offset plus how far into the tile it lies, and
-	# it moves by what is left to the band's middle, so a point already there moves nothing.
+	# place across the street is how far into its street it lies, and it moves by what is left to the
+	# band's middle, so a point already there moves nothing.
 	var coordinate := at.x if x_offset >= 0 else at.y
-	var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
-	return at + across * (band_offset - into) * Tuning.TILE_SIZE
+	return at + across * (band_middle - street.into_px(coordinate))
 
 ## **A spread's rotation is a property of the street it stands on**, not a field on the row: a
 ## barrier that lies correctly across a north-south street lies along the kerb — parallel to the

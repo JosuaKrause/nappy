@@ -26,7 +26,7 @@ const CAR_ZEBRA_WAIT_RADIUS := 56.0
 ## along the axis: inside a corridor the one it is in, in the block band between two the one that
 ## lies the way it is pointing.
 static func box_index(crossing: StreetSection, along: float, direction: float) -> int:
-	var along_tile := floori(along / float(Tuning.TILE_SIZE))
+	var along_tile := crossing.coordinate_at(along)
 	var index := crossing.index_at(along_tile)
 	if crossing.offset_at(along_tile) < 0 and direction > 0.0:
 		index += 1
@@ -89,13 +89,13 @@ static func owes_her_way(map: WorldMap, vertical: bool, at: Vector2, her: Vector
 ## commit rule's business, which is the caller's own.
 static func zebra_edge_ahead(map: WorldMap, at: Vector2, vertical: bool, direction: float,
 		her: Vector2) -> float:
-	var tile := float(Tuning.TILE_SIZE)
+	var along_axis := map.grid().axis(vertical)
 	var waiting_along := her.y if vertical else her.x
 	var step := Vector2i(0, signi(int(direction))) if vertical else Vector2i(signi(int(direction)), 0)
 	var here := map.world_to_tile(at)
 	# The first tile of the run of paint being walked, or -1 between runs.
 	var run_start := -1
-	for k in range(0, ceili(Tuning.CAR_ZEBRA_SIGHT / tile) + 1):
+	for k in range(0, ceili(Tuning.CAR_ZEBRA_SIGHT / float(Tuning.TILE_SIZE)) + 1):
 		var at_tile := here + step * k
 		var along_index: int = at_tile.y if vertical else at_tile.x
 		if not map.is_crossing(at_tile):
@@ -105,11 +105,11 @@ static func zebra_edge_ahead(map: WorldMap, at: Vector2, vertical: bool, directi
 			run_start = along_index
 		# Distance along the street, not straight-line: somebody at the far kerb of a wide
 		# corridor is beside the crossing, not two tiles from it.
-		if absf(waiting_along - float(along_index) * tile) > CAR_ZEBRA_WAIT_RADIUS:
+		if absf(waiting_along - along_axis.start_of(along_index)) > CAR_ZEBRA_WAIT_RADIUS:
 			continue
 		# The near edge of the run: its lowest coordinate going one way and its highest going the
 		# other, since the scan starts at the end nearest the car.
-		return float(run_start + (0 if direction > 0.0 else 1)) * tile
+		return along_axis.start_of(run_start + (0 if direction > 0.0 else 1))
 	return INF
 
 ## **Whether a zebra edge lies past the box ahead**: further along than the box's near edge `near`
@@ -125,15 +125,14 @@ static func lies_past_the_box(edge: float, near: float, direction: float) -> boo
 ## within a sight circle of the zebra: any later the nose is already in the box.
 static func waits_past_the_box(map: WorldMap, index: int, direction: float, cross: float,
 		vertical: bool, her: Vector2) -> bool:
-	var tile := float(Tuning.TILE_SIZE)
 	var her_along := her.y if vertical else her.x
 	var crossing := map.lattice().cross_streets(vertical)
 	var first := crossing.start_of(index) + (crossing.road_end() if direction > 0.0 else 0)
-	var lane_index := floori(cross / tile)
+	var lane_index := map.grid().axis(not vertical).index_at(cross)
 	for k in map.lattice().sidewalk():
 		var zebra := Vector2i(lane_index, first + k) if vertical \
 				else Vector2i(first + k, lane_index)
 		if map.is_crossing(zebra) \
-				and absf(her_along - float(first + k) * tile) <= CAR_ZEBRA_WAIT_RADIUS:
+				and absf(her_along - crossing.px_of(first + k)) <= CAR_ZEBRA_WAIT_RADIUS:
 			return true
 	return false

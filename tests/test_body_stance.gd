@@ -34,8 +34,8 @@ class SidewalkStreets extends WorldMap:
 	## Overrides WorldMap.corridor_offsets.
 	func corridor_offsets(tile: Vector2i) -> Vector2i:
 		if _north_south:
-			return Vector2i(posmod(tile.x, lattice().up().width()), -1)
-		return Vector2i(-1, posmod(tile.y, lattice().across().width()))
+			return Vector2i(lattice().up().offset_at(tile.x), -1)
+		return Vector2i(-1, lattice().across().offset_at(tile.y))
 
 	## Overrides WorldMap.pavement_inward.
 	func pavement_inward(tile: Vector2i) -> Vector2i:
@@ -149,7 +149,7 @@ func _test_the_crash_leaves_the_ground_between_its_cars_open(t: TestRunner) -> v
 			if not covered.has(tile):
 				covered.append(tile)
 	var stood := BodyStance.of(map, row, _AT, Vector2.RIGHT).center()
-	var whole := row.ground_shape().tiles_under(stood, pieces[0].axis())
+	var whole := row.ground_shape().tiles_under(TileGrid.even(), stood, pieces[0].axis())
 	t.check(not covered.is_empty(), "the cars cover tiles")
 	var inside := true
 	for tile in covered:
@@ -519,7 +519,7 @@ func _test_a_body_stands_in_the_middle_of_the_band_of_the_street_it_is_on(t: Tes
 	t.check(not rows.is_empty(), "there were rows to ask (%d)" % rows.size())
 	for north_south: bool in [true, false]:
 		var map := SidewalkStreets.new(north_south, lattice)
-		var start := 21 if north_south else 18
+		var start := lattice.up().start_of(1) if north_south else lattice.across().start_of(1)
 		for lane: int in [0, 1, 4 if not north_south else 5, 5 if not north_south else 6]:
 			var tile := Vector2i(start + lane, 20) if north_south else Vector2i(20, start + lane)
 			var expected := (float(start) + (1.0 if lane < 2 else (6.0 if north_south else 5.0))) * Tuning.TILE_SIZE

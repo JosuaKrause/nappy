@@ -39,7 +39,7 @@ func is_open_through(way: HerWay, at: Vector2, own: Rect2) -> bool:
 	for i in range(0, tiles_on + 1):
 		for k in range(-width, width + 1):
 			var tile := from + step * i + across * k
-			if own.has_point(WorldMap.centre_of(tile)):
+			if own.has_point(_map.tile_to_world(tile)):
 				continue
 			if _map.street_runs_along(tile) == runs and _is_shut(tile):
 				return false

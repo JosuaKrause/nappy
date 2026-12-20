@@ -31,4 +31,5 @@ static func widest(lattice: StreetLattice) -> float:
 	return near(lattice) + lattice.longest_period_px()
 
 static func _half_a_block(lattice: StreetLattice) -> float:
-	return float(lattice.block() * Tuning.TILE_SIZE) * 0.5
+	return minf(lattice.up().period_px() - lattice.up().width_px(),
+			lattice.across().period_px() - lattice.across().width_px()) * 0.5
