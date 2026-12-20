@@ -9,9 +9,9 @@ extends RefCounted
 ## (a building, the void round an authored stretch, off the map), a precinct's posts, today's
 ## closures (the fenced park's ground included), the tiles a soft seal shuts to walkers, and the
 ## tiles under a stationary solid body, with the lanes of the road it shuts beside them, since a lane is
-## as wide as its street makes it and a tile is not. A mover names the ones that stop it: a figure on foot is
-## stopped by all five, a car by all but the soft seals, which take only the pavement, and a
-## plan of the city as built by the first two alone.
+## as wide as its street makes it and a tile is not, and the lanes of a sidewalk it leaves too narrow a strip on for a
+## walker of the crowd. A mover names the ones that stop it: a figure on foot is stopped by the first five, a car by
+## all but the soft seals, which take only the pavement, and a plan of the city as built by the first two alone.
 ##
 ## A mover is a value: the shared ones (`lattice()`, `on_foot()`, ...) are built once and never
 ## changed, so a caller that wants a different radius asks for its own.
@@ -34,13 +34,17 @@ const STREETS := 32
 const LANES_UP := 64
 ## The same of the streets running across the screen (`ShutLanes.across()`).
 const LANES_ACROSS := 128
+## The sidewalk lane tiles a stationary solid body shuts to the crowd's walkers beside it, each a lane whose line lies in
+## a strip it leaves free that she cannot pass (`ShutLanes.walkers()`): asked by a walker of the crowd, and by nobody
+## who walks by a body of their own, whom the strip stops or lets through as it stops her.
+const WALKER_LANES := 256
 ## The layers a day puts down, as against the ground, the posts and the streets, which are the city
 ## as built. A mover standing on one may walk off it, and a line from inside one may see out of it
 ## (`CityMap.clear_line()`), since a figure placed on a solid has to be able to leave it.
 const TODAY := CLOSED | SOFT_SEALS | BODIES
-## Every layer the day's blocked record holds: the ones above and the cars' lanes, which stop no figure
+## Every layer the day's blocked record holds: the ones above, the cars' lanes and the walkers', which stop no figure
 ## on foot. An event car is asked for tile by tile (`vehicle()`), and the lane it drives apart (`WayOn`).
-const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS
+const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS | WALKER_LANES
 
 ## The layers that stop this mover, `GROUND | POSTS | ...`.
 var _blocked_by := GROUND | POSTS

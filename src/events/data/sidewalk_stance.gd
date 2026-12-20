@@ -3,7 +3,8 @@ extends RefCounted
 ## **Where a body stands across its sidewalk and what it leaves free on either side**: the one function of the row,
 ## the street and the side of it, so the place a body stands (`BodyStance`), whether the row is a wall
 ## (`EventScheduler.role_for()`), the room kept round her where she is put down
-## (`EventScheduler.clearance_around_her()`) and the row's own check on load (`EventDef.validate()`) cannot disagree.
+## (`EventScheduler.clearance_around_her()`), the row's own check on load (`EventDef.validate()`) and the lanes the
+## crowd's walkers keep off beside a body (`lanes_she_cannot_pass()`) cannot disagree.
 ##
 ## **A parked vehicle, and the skip** (`EventDef.Pavement.PARKED`):
 ##
@@ -30,12 +31,18 @@ var _middle: float
 var _free_low: float
 var _free_high: float
 var _moved: float
+var _lanes_shut: Array[int] = []
 
 func _init(middle: float, half: float, low_edge: float, street: StreetSection, tile_middle: float) -> void:
 	_middle = middle
 	_free_low = middle - half - low_edge
 	_free_high = low_edge + street.sidewalk_px() - middle - half
 	_moved = absf(middle - tile_middle)
+	for offset in street.sidewalk_lanes():
+		var line := street.lane(offset).line()
+		if (line >= low_edge and line < middle - half and _free_low < HER_WIDTH) \
+				or (line > middle + half and line <= low_edge + street.sidewalk_px() and _free_high < HER_WIDTH):
+			_lanes_shut.append(offset)
 
 ## How a body of `row` placed on the sidewalk tile at `offset` across `street` stands.
 static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkStance:
@@ -55,7 +62,15 @@ static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkSta
 				middle = low_edge + (from_the_house if offset < street.road_start() else band - from_the_house)
 		EventDef.Pavement.AT_THE_KERB, EventDef.Pavement.AT_THE_FRONT:
 			middle = tile_middle
-	return SidewalkStance.new(middle, half, low_edge, street, tile_middle)
+	return standing_at(row, street, offset, middle)
+
+## **How a body of `row` whose middle stands `middle` px into `street` stands across the sidewalk of the tile at
+## `offset`**, wherever across it that is: what a body already stood on its street leaves
+## (`BodyStance.lanes_beside_it_she_cannot_pass()`), read with the numbers `of()` reads where it puts one.
+static func standing_at(row: EventDef, street: StreetSection, offset: int, middle: float) -> SidewalkStance:
+	var band := street.sidewalk_px()
+	return SidewalkStance.new(middle, row.body().half_across_its_street(),
+			street.sidewalk_middle_px(offset) - band * 0.5, street, (street.px_of(offset) + street.px_of(offset + 1)) * 0.5)
 
 ## **Every way a body of `row` may stand on a sidewalk of its streets**: on both directions of street and both sidewalks,
 ## from each tile across them the row may be placed on.
@@ -118,6 +133,14 @@ func widest_free() -> float:
 ## Whether she fits past the body on neither side.
 func shuts_the_sidewalk() -> bool:
 	return widest_free() < HER_WIDTH
+
+## **The lanes of its sidewalk whose line lies in a strip it leaves free that is narrower than she is**, as offsets
+## across the street: lanes the crowd's walkers keep off beside it, so that they turn round where she has to. A lane
+## whose line the body covers is not among them, since that is the body's own ground (`GroundShape.tiles_under()`).
+## On a street running across, a parked van leaves `BEHIND_PX` behind it and the lane along the houses' line lies in
+## them; a body that leaves a lane she fits through (`EventDef.leaves_a_lane()`) shuts none.
+func lanes_she_cannot_pass() -> Array[int]:
+	return _lanes_shut
 
 ## How far the body stands from the middle of the tile it was placed on, in px.
 func moved_px() -> float:
