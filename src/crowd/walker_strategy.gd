@@ -38,11 +38,12 @@ enum DoorState { WALKING, WAITING, INSPECTION, EMERGING }
 const STRIDE := PI / 0.09
 
 ## How near they have to come to her — at their **closest approach**, not right now — to bother
-## getting out of the way. Wider than the lane-to-midline gap on an ordinary two-lane footway
-## (24px, half the 48px `CrowdLanes.SIDEWALK_LANE_SPREAD` puts between the footway's own two lanes),
-## so a walker holding an ordinary lane on an ordinary head-on pass steps aside instead of brushing
-## past at close to full intensity the whole way. Short of that 48px itself, so only the lane she is
-## actually closing on empties and a pavement does not part like the Red Sea in front of her.
+## getting out of the way. Wider than the lane-to-midline gap on an ordinary two-lane footway (half of
+## what lies between its lanes, a tile and twice `CrowdLanes.SIDEWALK_LANE_SPREAD`: 24px where its tiles are
+## 32px, 28px where they are 40px), so a walker holding an ordinary lane on an ordinary head-on pass steps
+## aside instead of brushing past at close to full intensity the whole way. Short of the whole gap (48px at the
+## least), so only the lane she is actually closing on empties and a pavement does not part like the Red Sea in
+## front of her. `tests/test_tuning_fairness.gd` holds it between the two.
 const CROWD_YIELD_LATERAL := 30.0
 
 ## How far ahead that approach is predicted. Long enough to be worth acting on — a walker needs
@@ -92,12 +93,12 @@ const WALKER_DOOR_QUEUE_SPACING := 26.0
 ## two sides of a door are symmetric.
 const WALKER_DOOR_STOP_DISTANCE := 40.0
 
-## How far ahead a walker begins going round a body, in tiles. Four tiles is 128px, a second and
+## How far ahead a walker begins going round a body, in tiles. Four tiles is 128px or more, a second and
 ## three quarters at the fastest a walker goes — long enough to read as *going round that* rather
 ## than as a lane change taken a street early, and comfortably over what the crossing itself costs.
 ##
 ## **The floor under it is the crossing time, and `tests/test_tuning_fairness.gd` states it**: the two lanes of
-## one footway are `Tuning.TILE_SIZE + 2 * CrowdLanes.SIDEWALK_LANE_SPREAD` (48px) apart and a walker
+## one footway are a tile and twice `CrowdLanes.SIDEWALK_LANE_SPREAD` apart (48px in tiles of 32) and a walker
 ## closes on its lane at `CrowdAgent.STEER_SPEED`, so a walker that starts too late arrives beside
 ## the body still halfway across — which is a walker clipping a café rather than avoiding one.
 const WALKER_BODY_SIDESTEP_TILES := 4
@@ -281,7 +282,7 @@ func choose_lane(roll: float) -> void:
 		corridor = CrowdLanes.pick_corridor_in_range(_rng, _map, vertical, corridors, false)
 	var along: float = _mover.position.y if vertical else _mover.position.x
 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor,
-			floori(along / float(Tuning.TILE_SIZE)))
+			_map.lattice().cross_streets(vertical).coordinate_at(along))
 	var lane := offsets[_rng.randi_range(0, offsets.size() - 1)]
 	var direction := 1.0 if _rng.randf() < 0.5 else -1.0
 	_lane.start_in_a_lane(vertical, corridor, lane, direction,
@@ -294,7 +295,7 @@ func choose_lane(roll: float) -> void:
 func lane_centre_here() -> float:
 	return CrowdLanes.walker_lane_centre(_lane.street(), _lane.corridor_index(), _lane.lane_index(),
 			CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
-			floori(_lane.position_along() / float(Tuning.TILE_SIZE))))
+			_lane.crossing_street().coordinate_at(_lane.position_along())))
 
 ## Overrides LaneStrategy.forget_the_detour.
 func forget_the_detour() -> void:
@@ -682,7 +683,7 @@ func give_way_on_the_step(delta: float) -> void:
 
 ## **The side of its own line a walker pushed along that line steps out to**, as a world direction:
 ## the side `away` leans to (the side it already stands on of the figure), or, with no lean, the
-## side with more of its footway beside it; but never one with less than half a tile of footway left
+## side with more of its footway beside it; but never one with less than half his lane's tile of footway left
 ## when the other has more, since a step that the footway's edge stops short is a walker held in
 ## front of the figure, a step from where it started.
 func _side_to_step_to(forward: Vector2, away: Vector2) -> Vector2:
@@ -700,7 +701,7 @@ func _side_to_step_to(forward: Vector2, away: Vector2) -> Vector2:
 		var swapped := room
 		room = room_other
 		room_other = swapped
-	if room < float(Tuning.TILE_SIZE) * 0.5 and room_other > room:
+	if room < _lane.street().axis().size_of(_lane.lane_index()) * 0.5 and room_other > room:
 		return -side
 	return side
 
@@ -718,13 +719,13 @@ const _FIGURE_NOTICE_SQUARED := SeparationPass.NOTICE_REACH * SeparationPass.NOT
 ## put somebody 48px into the road to get out of her way, which is a pedestrian under a car.
 func _pavement_band() -> Vector2:
 	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
-			floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
+			_lane.crossing_street().coordinate_at(_lane.position_along()))
 	# A precinct has one footway and it is the whole street, so there is no far side to be on.
-	var footway := _footway_of(_lane.street(), offsets, _lane.lane_index())
+	var street := _lane.street()
+	var footway := _footway_of(street, offsets, _lane.lane_index())
 	# A footway is whole tiles, so it reaches from the low edge of its first to the high edge of its last.
-	var tile := float(Tuning.TILE_SIZE)
-	return Vector2.ONE * _lane.street().start_px(_lane.corridor_index()) \
-			+ Vector2(footway[0] * tile, (footway[footway.size() - 1] + 1) * tile)
+	return Vector2.ONE * street.start_px(_lane.corridor_index()) \
+			+ Vector2(street.px_of(footway[0]), street.px_of(footway[footway.size() - 1] + 1))
 
 ## How fast this walker is going right now as a fraction of its own pace: hurrying across in front
 ## of her, waiting for her to pass, or simply walking. See `step_aside()`.
@@ -741,21 +742,11 @@ func _yield_factor() -> float:
 ## her line inside the notice distance and not so much that a pavement breaks into a jog.
 const YIELD_HURRY := 1.7
 
-## The tile along its axis `_consider_turning()` last asked the lattice about, and the corridor it
-## answered: the answer is a fact about the tile, and a walker is on one for about twenty ticks.
-var _crossing_tile := 0x7fffffff
-var _crossing_here := -1
-
 ## A walker rounds a corner. Rolled once per junction, and the new lane is whichever
 ## pavement is nearest: someone turning a corner keeps to the side they are already on
 ## rather than stepping across the carriageway to do it.
 func _consider_turning() -> void:
-	var along := _lane.position_along()
-	var tile := floori(along / Tuning.TILE_SIZE)
-	if tile != _crossing_tile:
-		_crossing_tile = tile
-		_crossing_here = CrowdLanes.corridor_at(_lane.crossing_street(), along)
-	var crossing := _crossing_here
+	var crossing := _lane.corridor_crossed()
 	if crossing < 0:
 		_lane.leave_the_junction()
 		return
@@ -1055,7 +1046,7 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 	var lane := CrowdLanes.nearest_sidewalk(street, corridor, cross)
 	if not _map.has_solid_bodies():
 		return lane
-	var along_tile := floori(along / float(Tuning.TILE_SIZE))
+	var along_tile := _map.lattice().cross_streets(vertical).coordinate_at(along)
 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, along_tile)
 	if not offsets.has(lane):
 		return lane
@@ -1107,7 +1098,7 @@ func _stop_going_round_a_body() -> void:
 ## its exit lane exactly, so where it may start from is the arc's own geometry rather than a band.
 func _can_turn_here() -> bool:
 	var crossing := _lane.crossing_street()
-	var offset := crossing.offset_at(floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
+	var offset := crossing.offset_at(crossing.coordinate_at(_lane.position_along()))
 	if offset < 0:
 		return false
 	return not crossing.is_road(offset)

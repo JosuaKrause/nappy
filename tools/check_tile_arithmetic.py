@@ -14,7 +14,8 @@ text and fails four kinds of line (`Tuning.TILE_SIZE` below is also `float(Tunin
 - **multiply**: a tile's number multiplied by it, `Vector2(tile) * Tuning.TILE_SIZE`, `tiles * Tuning.TILE_SIZE`,
   `Tuning.TILE_SIZE * count` (a product of the size and anything but a number written out, which is a length
   such as half a tile);
-- **even**: `TileGrid.even()` or `WorldMap.tile_of()`, the grid of a reader that names no map;
+- **even**: `TileGrid.even()`, the grid of a reader that names no map, or a call of any `tile_of()`, the name of a
+  division that is asked of no grid;
 - **alias**: the size copied into a name of its own, `const TILE := float(Tuning.TILE_SIZE)`, which the check
   would not follow into the lines that read the name.
 
@@ -33,8 +34,8 @@ the number is itself one factor of a longer product (`Tuning.TILE_SIZE * 2 * til
 (`fposmod`, `posmod`, `fmod`, `snappedf`, `snappedi`) with the size or a literal 32 among its arguments, however
 nested, and a division by a literal `32` or `32.0` on a line that floors, are the divide kind. Another class's copy
 of the size, named where the constant is declared (`Building.TILE`), counts as the size where it is read. And
-**`TileGrid.even()` and `WorldMap.tile_of()` are the kind `even`**, listed like the others: a reader that asks the
-even grid names no map, so it is right only where every tile is 32.
+**`TileGrid.even()` is the kind `even`**, listed like the others: a reader that asks the even grid names no map, so it is
+right only where every tile is 32.
 
 A remainder (`int(at.x) % Tuning.TILE_SIZE`), an integer division of a place cast with `int()`, a product assigned
 with `*=`, a product with a `Vector2(Tuning.TILE_SIZE, ...)` and a call of `tile_of()` on any receiver are caught too.
@@ -102,10 +103,6 @@ ALONG_A_STREET = (
 
 # (file under the root, function or constant the line stands in, kind) -> the reason it may stand there.
 ALLOWED: dict[tuple[str, str, str], str] = {
-    ("src/world/world_map.gd", "tile_of", "divide"): (
-        "the crowd's lane mover asks it every tick, about 700 times a step, and a call of the grid costs three times "
-        "the division; W2 holds the lane mover's tile edges and deletes this"
-    ),
     ("src/city/street_section.gd", "band_px", "multiply"): (
         "the lattice lays the grid: a sidewalk or a road it is given no width for is its tiles at 32 px each"
     ),
@@ -127,6 +124,10 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/city/city.gd", "camera_bounds", "multiply"): OUTSIDE,
     ("src/city/city_edge.gd", "_swallow_the_road", "multiply"): OUTSIDE,
     ("src/city/city_edge.gd", "_roof_the_tunnel", "alias"): OUTSIDE,
+    ("src/crowd/car_strategy.gd", "TUNNEL_ROOM", "multiply"): OUTSIDE,
+    ("src/crowd/car_strategy.gd", "_spine_room", "multiply"): OUTSIDE,
+    ("src/crowd/car_strategy.gd", "has_left_the_map", "alias"): OUTSIDE,
+    ("src/crowd/lane_strategy.gd", "has_left_the_map", "alias"): OUTSIDE,
     ("src/day/escape_walk_in.gd", "_target_for", "multiply"): OUTSIDE,
     ("src/routes/seal_planner.gd", "ALLEY_MOUTH_BODY_REACH", "multiply"): "an alley's width, inside a block",
     ("src/routes/seal_planner.gd", "_widest_that_fits_a_mouth", "multiply"): "an alley's width, inside a block",
@@ -155,15 +156,6 @@ LATER: dict[tuple[str, str, str], str] = {}
 
 # file under the root -> the step of the tile plan that converts it.
 STILL_TO_DO: dict[str, str] = {
-    "src/crowd/car_free_start.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/car_strategy.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/car_turn.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/crowd.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/crowd_lanes.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/lane_mover.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/lane_strategy.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/walker_door_hold.gd": "W2, the crowd asks its street for a place",
-    "src/crowd/walker_strategy.gd": "W2, the crowd asks its street for a place",
     "src/city/city_decals.gd": "W4, the ground laid into each tile's rectangle",
     "src/city/scenery_ground.gd": "W4, the ground laid into each tile's rectangle",
     "src/city/sea_wall_splash.gd": "W4, the ground laid into each tile's rectangle",

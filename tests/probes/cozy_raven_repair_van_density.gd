@@ -70,7 +70,7 @@ func _measure(map: CityMap, day: int, row: EventDef, c: Dictionary) -> void:
 		tiles.append(map.world_to_tile(plan.placed_at()))
 		if corridor.carries_a_route(map.world_to_tile(plan.placed_at())):
 			c["on_route"] = int(c["on_route"]) + 1
-		var crew := row.look().variant_at(WorldMap.tile_of(stands))
+		var crew := row.look().variant_at(map.world_to_tile(stands))
 		crews[crew] = int(crews[crew]) + 1
 	c["placed"] = int(c["placed"]) + vans.size()
 	for branch in tree.branches():

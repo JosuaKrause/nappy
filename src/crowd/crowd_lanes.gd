@@ -95,14 +95,14 @@ static func lane_centre(street: StreetSection, index: int, offset: int) -> float
 static func walker_lane_centre(street: StreetSection, index: int, offset: int,
 		offsets: Array[int]) -> float:
 	if offsets.size() != street.sidewalk_lanes().size():
-		return street.start_px(index) + (offset + 0.5) * Tuning.TILE_SIZE
+		return street.start_px(index) + street.axis().middle_of(offset)
 	var lane := street.lane(offset)
 	return lane_centre(street, index, offset) \
 			+ SIDEWALK_LANE_SPREAD * (lane.curb_side() if lane.is_inner() else -lane.curb_side())
 
 ## Corridor index a world coordinate falls in, or -1 when it is inside a block.
 static func corridor_at(street: StreetSection, world_coordinate: float) -> int:
-	return street.street_at(floori(world_coordinate / Tuning.TILE_SIZE))
+	return street.street_at(street.coordinate_at(world_coordinate))
 
 ## The sidewalk lane nearest a world coordinate within corridor `index`. Used when a walker
 ## turns a corner: it keeps to the pavement it is already standing on rather than snapping

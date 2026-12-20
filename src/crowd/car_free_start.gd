@@ -42,17 +42,14 @@ func _init(route: Array[Rect2], past_the_crossing: Array[Rect2], block: float,
 ## streets: the near sidewalk of the next street over, or a block down a side street.
 static func for_route(route: TutorialRoute, lattice: StreetLattice, hold_cars: Callable,
 		let_cars_in: Callable) -> CarFreeStart:
-	var ground: Array[Rect2] = [_world_rect(route.doorstep_street().run_rect())]
+	var ground: Array[Rect2] = [lattice.grid().rect_of(route.doorstep_street().run_rect())]
 	for segment in route.lesson_streets():
-		ground.append(_world_rect(segment.run_rect()))
+		ground.append(lattice.grid().rect_of(segment.run_rect()))
 	var past: Array[Rect2] = []
 	for rect in route.ground_past_the_crossing_with_no_cars():
-		past.append(_world_rect(rect))
-	return CarFreeStart.new(ground, past, float(lattice.block() * Tuning.TILE_SIZE),
+		past.append(lattice.grid().rect_of(rect))
+	return CarFreeStart.new(ground, past, lattice.up().start_px(1) - lattice.up().end_px(0),
 			hold_cars, let_cars_in)
-
-static func _world_rect(tiles: Rect2i) -> Rect2:
-	return Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE, Vector2(tiles.size) * Tuning.TILE_SIZE)
 
 ## Holds the cars now rather than on the first tick: a morning with no title in front of it.
 func hold_now() -> void:

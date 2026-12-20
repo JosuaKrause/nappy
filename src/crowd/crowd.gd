@@ -76,15 +76,13 @@ const BUMP_PLAYER_SHARE := 0.3
 
 ## How far to either side of a checkpoint gate's own line a car may sit and still count as *in its
 ## lane*, so `Crowd._stop_for_gates()` can tell a car on the gate's own street from one on a
-## different, unrelated corridor. Half the carriageway (`StreetSection.road_px()`,
-## 64px, so 32px each side of the centre line) plus a small margin for the two lanes either side of
-## it.
+## different, unrelated corridor. A gate stands on the middle line of its road and a car drives a quarter of the
+## road off it (`StreetLane.line()`): 16px on a road of 64px and 32px on one of 128px, the widest, and a few px
+## more for a car still steering onto its line.
 const GATE_LANE_TOLERANCE := 40.0
 
-## How far to either side of its own line of travel a walker will look for a hut, in px. A tile: a
-## walker's lane sits exactly 24px across from the hut on its own sidewalk (the hut is on the
-## sidewalk band's centre line, the two walker lanes are `CrowdLanes.SIDEWALK_LANE_SPREAD` either
-## side of their tile centres), and the boom over the road is 64px further still — so a tile picks
+## How far to either side of its own line of travel a walker will look for a hut, in px
+## (`WalkerDoorHold.LANE_TOLERANCE`, which says what lies how far off a walker's lane): it picks
 ## out the hut on the walker's own sidewalk and nothing else. The car's own equivalent is
 ## `GATE_LANE_TOLERANCE`, which is wide where this is narrow, because a carriageway is one lane of
 ## traffic and a sidewalk has a door structure standing across it.
@@ -632,16 +630,20 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 		var crossing := _map.lattice().cross_streets(vertical)
 		var corridors := _field.corridor_range(vertical)
 		var along := _field.along_bounds(vertical)
+		# The tiles that lie whole between the two bounds.
+		var first := crossing.coordinate_at(along.x)
+		if crossing.px_of(first) < along.x:
+			first += 1
 		for corridor in range(corridors.x, corridors.y + 1):
 			for lane: int in street.sidewalk_lanes():
-				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
+				for tile in range(first, crossing.coordinate_at(along.y)):
 					if crossing.offset_at(tile) >= 0:
 						continue
 					var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, tile)
 					if not lane in offsets:
 						continue
 					var cross := CrowdLanes.walker_lane_centre(street, corridor, lane, offsets)
-					var distance := (tile + 0.5) * Tuning.TILE_SIZE
+					var distance := crossing.axis().middle_of(tile)
 					var at := Vector2(cross, distance) if vertical else Vector2(distance, cross)
 					var heading := (Vector2.DOWN if vertical else Vector2.RIGHT) * (1 if rng.randf() < 0.5 else -1)
 					var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
