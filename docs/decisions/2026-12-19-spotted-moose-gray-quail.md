@@ -8,16 +8,16 @@ One lamp at one corner of every ordinary crossing, off the main road and off the
 
 ## A part of the rule in px came with it, against the plan's order
 
-The plan let the lamps go first while nothing the day stands touches a lamp's foot. Without a rule three rows reach one: day 10's riot van, a parked body (3 of 300 cities, by 10 px), and, wide enough to reach over the lamp from the next tile, the protest of days 12 to 14 and the firefight of day 13. A lamp drawn through a van is what the player's "careful about placing them" rules out, so `FixtureGroundRule` (`src/events/model/street_rules/`) refuses a standing body whose ground reaches a foot.
+The plan let the lamps go first while nothing the day stands touches a lamp's foot. Without a rule four rows reach one: day 10's riot van, a parked body (3 of 300 cities, by 10 px), day 7's task van, which the resistance's director stands by itself and not the dawn (3 of 100 cities, by 20 px), and, wide enough to reach over the lamp from the next tile, the protest of days 12 to 14 and the firefight of day 13. A lamp drawn through a van is what the player's "careful about placing them" rules out, so `FixtureGroundRule` (`src/events/model/street_rules/`) refuses a standing body whose ground reaches a foot, and the director leaves such tiles out of the draw for the things a task stands on the sidewalk.
 
 **The protest and the firefight are passed over, the orchestrating session's pick, open to the player's overturn:** both are crowds of people standing in a street, a lamp among them is what a street looks like, and the lamp has no body to be drawn inside. The step that keeps the day's ground 8 px off a fixture takes the exception away (`EventDef.stands_in_ranks()`).
 
-Planned on cities 1 to 64 on every day and in the escape, and on 1 to 300 on day 10, beside the same cities without lamps: nothing but those two touches a foot (the protest 195, 204 and 226 times on days 12, 13 and 14, three of four by 2 px or less and at most 22; the firefight 7 times, at most 8). All 300 cities keep their riot van, 256 at another place. Each day places as many as before to within 4 in 64 cities, and 21 of 34,743 fewer on day 10.
+Planned on cities 1 to 64 on every day and in the escape, and on 1 to 300 on day 10, beside the same cities without lamps: of what the dawn places nothing but those two touches a foot (the protest 195, 204 and 226 times on days 12, 13 and 14, three of four by 2 px or less and at most 22; the firefight 7 times, at most 8). All 300 cities keep their riot van, 256 at another place. Each day places as many as before to within 4 in 64 cities, and 21 of 34,743 fewer on day 10.
 
 ## Chosen where the plan is silent, open to overturn
 
 - The same roll picks which of the corner's two roads the arm reaches over, so never a wall; all four pictures are used.
-- Only the corners her walks of days 1 and 2 turn round stay free, not the whole crossing.
+- Only the corners a sidewalk of her walks of days 1 and 2 ends at stay free, not the whole crossing.
 - Where all four corners of a crossing are on those walks it has no lamp (one crossing on 2 of 9 cities). Where her line crosses a box corner to corner, a lamp may stand at one of the other two corners and she passes it.
 - Under `--polygon-shadows` a lamp casts one oval, as a traffic light does.
 - A crossing with no corner between two of the city's streets has no lamp, rather than one against a wall or a lawn.
