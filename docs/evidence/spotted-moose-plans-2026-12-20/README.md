@@ -18,7 +18,7 @@ expected to run on a later main.
 
 **Where.** The census ran on main at `0ae132ca24917970bdb7c76a342642e78410f8f1`. The walk ran on main at
 `41f6959f577f8a1b83fa792c5d2e0834e575a8ca` with `probes/opus-bend.patch` applied. The plans and the rounds read the code on
-main at `2fe5a9b494b33ff11a75da421b41de590380a59f`.
+main at `2fe5a9b494b33ff11a75da421b41de590380a59f`. The folder was filed in pull request #2460 (`refs/pull/2460/head`).
 
 **How a probe is run.** Copy the script under `tests/probes/` of a checkout of that revision, apply the patch it names,
 and run it by path with `tools/test.sh probes/<script>.gd`, one Godot run at a time, headless. The header of each script
