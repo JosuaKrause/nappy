@@ -1,8 +1,8 @@
 class_name StreetLattice
 extends RefCounted
 ## **The layout of the city's streets and blocks**, the one object that owns its arithmetic: a
-## block is so many tiles on a side, every street has two sidewalks of one width, and a street's road
-## is as wide as its direction says. Streets and blocks alternate from the map's corner, with a
+## block is so many tiles on a side, every street has two sidewalks of as many tiles, and how many
+## tiles its road has and how wide its sidewalks and its road are in px its direction says. Streets and blocks alternate from the map's corner, with a
 ## street on every side of every block:
 ##
 ##     |<- street ->|<--- block --->|<- street ->|<--- block --->| ...
@@ -18,12 +18,13 @@ extends RefCounted
 ##
 ## **The two directions need not be alike**, so nothing here answers "a street's width": a reader
 ## with a street asks that street's direction, one keeping a promise on whatever street it is kept
-## asks the street that binds (`widest_street()`, `narrowest_street_px()`).
+## asks the street that binds, by a name that says which one that is (`widest_street()`,
+## `narrowest_sidewalk_px()`).
 ##
 ## Numbers and arithmetic only: no map, no node and nothing that stands on the ground. A `CityMap`
 ## is built with one and answers it (`WorldMap.lattice()`); a caller with no map is handed it. The
 ## game's is made once by the composition root, from `Tuning` (`of_the_game()`), and this file is the
-## only reader of the four numbers there (`tools/check_lattice_readers.py`). A suite makes another to
+## only reader of the numbers there (`tools/check_lattice_readers.py`). A suite makes another to
 ## ask about streets of another width (`tests/lattices.gd`).
 
 var _block: int
@@ -39,10 +40,10 @@ var _across_period: int
 # The street that binds each way, held beside them for the same reason.
 var _widest: int
 # The same in px, which never change either.
-var _sidewalk_px: float
-var _far_lane_px: float
+var _narrowest_sidewalk_px: float
+var _widest_sidewalk_px: float
+var _nearest_far_lane_px: float
 var _widest_px: float
-var _narrowest_px: float
 var _longest_period_px: float
 ## Where every tile of a map laid out on these streets lies, in px.
 var _grid: TileGrid
@@ -50,26 +51,44 @@ var _grid: TileGrid
 ## The lattice the game is played on, as `Tuning` has it.
 static func of_the_game() -> StreetLattice:
 	return StreetLattice.new(Tuning.BLOCK_SIZE, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_ACROSS,
-			Tuning.ROAD_TILES_UP)
+			Tuning.ROAD_TILES_UP, Tuning.SIDEWALK_PX_ACROSS, Tuning.ROAD_PX_ACROSS, Tuning.SIDEWALK_PX_UP,
+			Tuning.ROAD_PX_UP)
 
 ## In tiles: a block's side, one sidewalk, the road of a street running across the screen and the
-## road of one running up it.
-func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int) -> void:
+## road of one running up it. Then in px: one sidewalk and the road of a street running across, and of
+## one running up, each left out (`0`) where its tiles are `Tuning.TILE_SIZE` wide. A width whose
+## tiles are refused (`StreetSection.refusal_of()`) is an engine error.
+func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int,
+		sidewalk_px_across := 0, road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0) -> void:
 	_block = block_tiles
 	_sidewalk = sidewalk_tiles
-	_up = StreetSection.new(true, block_tiles, sidewalk_tiles, road_up)
-	_across = StreetSection.new(false, block_tiles, sidewalk_tiles, road_across)
+	_up = _section_of(true, road_up, sidewalk_px_up, road_px_up)
+	_across = _section_of(false, road_across, sidewalk_px_across, road_px_across)
 	_up_width = _up.width()
 	_up_period = _up.period()
 	_across_width = _across.width()
 	_across_period = _across.period()
 	_widest = maxi(_up_width, _across_width)
 	_grid = TileGrid.new(_up.axis(), _across.axis())
-	_sidewalk_px = minf(_up.px_of(_sidewalk), _across.px_of(_sidewalk))
-	_far_lane_px = minf(_up.px_of(_sidewalk - 1), _across.px_of(_sidewalk - 1))
+	_narrowest_sidewalk_px = minf(_up.sidewalk_px(), _across.sidewalk_px())
+	_widest_sidewalk_px = maxf(_up.sidewalk_px(), _across.sidewalk_px())
+	_nearest_far_lane_px = minf(_up.far_lane_px(), _across.far_lane_px())
 	_widest_px = maxf(_up.width_px(), _across.width_px())
-	_narrowest_px = minf(_up.width_px(), _across.width_px())
 	_longest_period_px = maxf(_up.period_px(), _across.period_px())
+
+## The section of the streets running up the screen or across it, its sidewalk and its road as wide as given and
+## refused where the tiles of either cannot be walked on.
+func _section_of(runs_up: bool, road: int, sidewalk_px: int, road_px: int) -> StreetSection:
+	var sidewalk_wide := _wide(sidewalk_px, _sidewalk)
+	var road_wide := _wide(road_px, road)
+	for refused: String in [StreetSection.refusal_of(sidewalk_wide, _sidewalk), StreetSection.refusal_of(road_wide, road)]:
+		if not refused.is_empty():
+			push_error("a street running %s: %s" % ["up" if runs_up else "across", refused])
+	return StreetSection.new(runs_up, _block, _sidewalk, road, sidewalk_wide, road_wide)
+
+## A band's width in px: the one given, or that of `tiles` tiles as wide as a block's where none is.
+static func _wide(px: int, tiles: int) -> int:
+	return px if px > 0 else tiles * Tuning.TILE_SIZE
 
 ## **Where every tile of a map on these streets lies, in px**: the streets running up lay the columns out and the
 ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
@@ -105,15 +124,6 @@ func block() -> int:
 func sidewalk() -> int:
 	return _sidewalk
 
-## One sidewalk's width, in px: the narrower of the two directions', which is the one that binds.
-func sidewalk_px() -> float:
-	return _sidewalk_px
-
-## How far apart the two outer lanes of one sidewalk run, in px: from the middle of the tile
-## against the buildings to the middle of the tile at the curb.
-func far_lane_px() -> float:
-	return _far_lane_px
-
 # ----------------------------------------------------------------- the street that binds ---
 
 ## The widest a street is, in tiles: for a lead or a look ahead, which has to be long enough
@@ -125,9 +135,19 @@ func widest_street() -> int:
 func widest_street_px() -> float:
 	return _widest_px
 
-## The narrowest a street is, in px: for a bound a reach has to stay under on every street.
-func narrowest_street_px() -> float:
-	return _narrowest_px
+## The narrower of the two directions' sidewalks, in px (`StreetSection.sidewalk_px()`): for a body
+## that has to fit on whichever it stands on.
+func narrowest_sidewalk_px() -> float:
+	return _narrowest_sidewalk_px
+
+## The wider of them, in px: for a reach that has to cover whichever it is on.
+func widest_sidewalk_px() -> float:
+	return _widest_sidewalk_px
+
+## How far apart the two outer lanes of one sidewalk run (`StreetSection.far_lane_px()`) on the
+## street where they are nearest, in px: for a reach that may not touch the far one on any street.
+func nearest_far_lane_px() -> float:
+	return _nearest_far_lane_px
 
 ## The longer of the two periods, in px: no street and block of the map are longer.
 func longest_period_px() -> float:

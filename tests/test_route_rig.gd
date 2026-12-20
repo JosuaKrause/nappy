@@ -948,7 +948,7 @@ func _test_task_target_resolves_for_the_door_task_on_day_9(t: TestRunner) -> voi
 ## it, and the tile straight across from it comes before a diagonal one** (feathery-marmot, the
 ## day-8 door): the door is walked to from the tile straight out from the facade (32px), never a
 ## diagonal (45px), which a leg arriving within `RouteRigPlanner.ARRIVE_RADIUS` could leave past
-## the door's reach (`ResistanceDirector.DOOR_REACH`, 50.6px).
+## the door's reach (`Building.door_reach()`, 50.6px).
 func _test_task_target_resolves_for_the_station_door_on_the_last_night(t: TestRunner) -> void:
 	var fixture := _build_fixture(t, Tuning.RUN_LENGTH_DAYS, Tuning.RESISTANCE_GOAL)
 	var director := fixture["resistance"] as ResistanceDirector
@@ -978,7 +978,7 @@ func _test_task_target_resolves_for_the_station_door_on_the_last_night(t: TestRu
 			"the door at %s is walked to from the tile straight out from it (got %s)"
 			% [map.world_to_tile(door), map.world_to_tile(resolved)])
 	t.check(resolved.distance_to(door) + RouteRigPlanner.ARRIVE_RADIUS
-			< ResistanceDirector.DOOR_REACH,
+			< Building.door_reach(map.lattice()),
 			"which, arrived at within the rig's own radius, is inside the door's reach")
 	_free_fixture(fixture)
 

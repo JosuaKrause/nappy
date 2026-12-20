@@ -150,7 +150,7 @@ func resolve(word: String) -> Vector2:
 ## for exactly as long as `mark` itself would have, on a day with a task still to walk to. **A
 ## contact on a wall or on a body is walked to from the open ground nearest it**
 ## (`_reachable_point_near()`): every contact stands on its item, so day 8's and the last night's
-## stand on a door on a facade, a building tile no plan can end on, which `DOOR_REACH` (about
+## stand on a door on a facade, a building tile no plan can end on, which `door_reach()` (about
 ## 50.6px) completes from the tile straight below (32px); the van's and a mast's stand on their own
 ## body's tile, which a plan cannot end on either and which their body reach completes from beside.
 func _task_target() -> Vector2:
@@ -241,7 +241,7 @@ func _reachable_point_near(centre: Vector2) -> Vector2:
 ## The tiles of the square ring `radius` out from a tile, as offsets, **nearest first**: the four
 ## straight across before anything diagonal. Scanned row by row instead, the ring's first open tile
 ## below a door was its diagonal (45px from the door's point) rather than the tile straight below it
-## (32px), and arriving within `ARRIVE_RADIUS` of that could leave her past day 8's `DOOR_REACH`
+## (32px), and arriving within `ARRIVE_RADIUS` of that could leave her past day 8's `door_reach()`
 ## (50.6px), so the leg ended without the touch. Ties keep the row-by-row order, so the search is the
 ## same every time.
 static func _ring_nearest_first(radius: int) -> Array[Vector2i]:

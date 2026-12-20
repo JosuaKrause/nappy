@@ -2070,7 +2070,7 @@ can get past there.
 hard walls on the side of the sidewalk that is on the path -- how can this be so hard to do
 correctly?")* `delivery_van` bills nothing (peak 0) and its 22px `obstructs_within()` stays
 under the cost clause's 32px threshold, but parked `AT_THE_KERB` — 16px in from the kerb edge, the
-lane tile it is never re-centred off — it leaves `(StreetLattice.sidewalk_px() - TILE_SIZE * 0.5) -
+lane tile it is never re-centred off — it leaves `(StreetLattice.narrowest_sidewalk_px() - TILE_SIZE * 0.5) -
 22 = 26px` to the frontage, narrower than the 28px she needs (`2 * PLAYER_BODY_RADIUS`). So
 `EventScheduler._closes_the_band_by_its_own_placement` reads a row's own numbers against the exact
 edge its `pavement_side` stands it at — the kerb or the frontage lane's own tile centre, or the

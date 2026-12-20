@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 	_test_the_wait_is_counted_from_the_first_sort_whatever_its_case(t)
 	_test_the_wait_is_counted_from_the_first_sort_and_not_from_first_sight(t)
 	_test_not_that_way_is_said_only_of_a_thing_on_the_street_straight_on(t)
+	_test_the_street_straight_on_is_as_wide_as_its_own_tiles_make_it(t)
 	_test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t)
 	_test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_far_from_across(t)
 	_test_loud_but_across_the_street_is_for_a_thing_across_the_street(t)
@@ -793,6 +794,27 @@ func _test_not_that_way_is_said_only_of_a_thing_on_the_street_straight_on(t: Tes
 			"a loud thing on the street straight on is not that way")
 	t.check(_not_that_way_case(p.y + 16, FakeOpenStreet.new()) == SeenCase.Kind.NONE,
 			"the same thing in the junction box beside the street is named by no case")
+
+## **The street straight on reaches to its far edge, whatever its width**: on the widths the player chose, whose streets up
+## are 288 px across, she walks the right sidewalk, its middle 248 px from the far edge, the route turns right at the
+## second row, and a thing in the far sidewalk's outer lane, 228 px from her line and 226 down the street from the corner,
+## heard 260 px away, is *not that way*.
+func _test_the_street_straight_on_is_as_wide_as_its_own_tiles_make_it(t: TestRunner) -> void:
+	var map := FakeStreetMap.new(Lattices.the_players_streets())
+	map.lay_a_street(Vector2i(17, 22), 24, true)
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(22, 22, 2, 1), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(22, 23, 12, 2), 1, Vector2i.RIGHT, true)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(Vector2(628.0, 1090.0), 10.0, 260.0)
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new(true))
+	things.begin_walk(route)
+	_look_for(things, Vector2(856.0, 810.0), _waited_looks() + 2)
+	var found := things.nearest(_all())
+	t.check(found != null and found.case() == SeenCase.Kind.NOT_THAT_WAY, "a thing in the far lane of the street straight on is not that way")
+	events.free()
+	thing.free()
 
 ## What a beating loud thing in a junction's box is, to her standing at `her_tile` (the middle of the tile) with the route's line
 ## changing side and going on along her street: the route's line is sorted against, since no sidewalk of hers runs straight

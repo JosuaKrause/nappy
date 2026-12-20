@@ -16,11 +16,20 @@ extends RefCounted
 ## names. A road has two lanes whatever its width, each half of it, named by the tile against its own
 ## curb, so on a road three tiles wide the middle tile names none.
 ##
-## **Where its tiles lie in px is the section's own axis** (`TileAxis`: the tiles of one period, repeated along the
-## map), which the lattice joins with the other direction's into the map's grid (`StreetLattice.grid()`); every
-## width, edge and place in px below is asked of it.
+## **A sidewalk and a road are each so many px wide, and their tiles share that out** (`_share()`): a tile of a
+## street need not be as wide as a block's, which is `Tuning.TILE_SIZE`. Where they lie is the section's own axis
+## (`TileAxis`: the tiles of one period, repeated along the map), which the lattice joins with the other direction's
+## into the map's grid (`StreetLattice.grid()`); every width, edge and place in px below is asked of it. **Half a
+## street's tile is not half of `Tuning.TILE_SIZE`**, so a middle, a curb and a lane's line are asked here too.
 ##
 ## Numbers and arithmetic only: it names no map, and what stands on a street is the map's answer.
+
+## What a tile's share of its band is a multiple of, in px, so that its half and its quarter are whole px too.
+const GRAIN := 4
+## **The widest a street's tile may be, and one px more**: from here on she and a body beside her fit in one tile
+## (`2 * Tuning.PLAYER_BODY_RADIUS` each), and "this tile is shut" stops saying that there is no way past. The least is
+## `Tuning.TILE_SIZE`, the step a search takes: under it the step passes a tile over.
+const TOO_WIDE_PX := 4.0 * Tuning.PLAYER_BODY_RADIUS
 
 var _runs_up: bool
 var _block: int
@@ -30,8 +39,9 @@ var _width: int
 var _period: int
 ## The tiles of one period along the axis the width lies on, a street's first and then a block's.
 var _axis: TileAxis
-## The three widths that never change, in px, held so a reader that asks every tick is not made to sum tiles.
+## The widths that never change, in px, held so a reader that asks every tick is not made to sum tiles.
 var _width_px: float
+var _sidewalk_px: float
 var _road_px: float
 var _period_px: float
 ## How big every tile is where they are all one size, else zero: asked of the axis only where they differ.
@@ -44,8 +54,11 @@ var _every_lane: Array[int] = []
 var _lanes: Array[StreetLane] = []
 
 ## Not made by a reader: `StreetLattice` makes its two. Whether these streets run up the screen,
-## then in tiles the block between two of them, one sidewalk and the road.
-func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> void:
+## then in tiles the block between two of them, one sidewalk and the road, and in px the sidewalk and the
+## road. The
+## lattice refuses a width whose tiles could not be walked on (`refusal_of()`).
+func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int, sidewalk_wide: int,
+		road_wide: int) -> void:
 	_runs_up = runs_up
 	_block = block
 	_sidewalk = sidewalk_tiles
@@ -53,10 +66,12 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
 	_width = 2 * sidewalk_tiles + road_tiles
 	_period = block + _width
 	var sizes: Array[int] = []
-	sizes.resize(_period)
+	sizes.resize(block)
 	sizes.fill(Tuning.TILE_SIZE)
-	_axis = TileAxis.new(sizes)
+	_axis = TileAxis.new(_share(sidewalk_wide, sidewalk_tiles) + _share(road_wide, road_tiles)
+			+ _share(sidewalk_wide, sidewalk_tiles) + sizes)
 	_width_px = _axis.start_of(_width)
+	_sidewalk_px = _axis.start_of(_sidewalk)
 	_road_px = _axis.start_of(_width - _sidewalk) - _axis.start_of(_sidewalk)
 	_period_px = _axis.start_of(_period)
 	_even_px = _axis.uniform_size()
@@ -70,6 +85,39 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
 	var between := (low_curb + high_curb) * 0.5
 	_take(StreetLane.new(road_start(), low_curb, between, true, -1.0))
 	_take(StreetLane.new(road_end() - 1, between, high_curb, true, 1.0))
+
+## **Why a band `wide` px across is refused in `tiles` tiles**, in words, or `""` where it is not: a tile of it
+## would be under `Tuning.TILE_SIZE` or as wide as `TOO_WIDE_PX`, or its two halves would not be alike.
+static func refusal_of(wide: int, tiles: int) -> String:
+	var sizes := _share(wide, tiles)
+	var sum := 0
+	for size in sizes:
+		sum += size
+		if size < Tuning.TILE_SIZE:
+			return "%d px in %d tiles makes one of %d px, and a search that steps %d px passes it over" \
+					% [wide, tiles, size, Tuning.TILE_SIZE]
+		if size >= TOO_WIDE_PX:
+			return "%d px in %d tiles makes one of %d px, and from %d px she fits beside a body in one tile" \
+					% [wide, tiles, size, int(TOO_WIDE_PX)]
+	if sum != wide:
+		return "%d px cannot be shared out among %d tiles alike on both sides of the middle" % [wide, tiles]
+	return ""
+
+## The sizes of the `tiles` tiles a band `wide` px across is shared out among, low edge first: alike on both sides of its
+## middle, each a multiple of `GRAIN`, and what that leaves over on the two outer ones, so 128 px are three tiles of 44,
+## 40 and 44.
+static func _share(wide: int, tiles: int) -> Array[int]:
+	var sizes: Array[int] = []
+	sizes.resize(tiles)
+	if tiles == 1:
+		sizes[0] = wide
+		return sizes
+	var each := wide / tiles / GRAIN * GRAIN
+	sizes.fill(each)
+	var over := (wide - each * tiles) / 2
+	sizes[0] += over
+	sizes[tiles - 1] += over
+	return sizes
 
 ## The lane a sidewalk's tile is: the tile's own width, the one against the curb the inner one.
 func _sidewalk_lane(offset: int) -> StreetLane:
@@ -104,6 +152,20 @@ func width() -> int:
 ## How wide a street is, in px.
 func width_px() -> float:
 	return _width_px
+
+## How wide one of its two sidewalks is, in px.
+func sidewalk_px() -> float:
+	return _sidewalk_px
+
+## How far apart the two outer lanes of one sidewalk run, in px: from the middle of the tile against the
+## buildings to the middle of the tile at the curb.
+func far_lane_px() -> float:
+	return _axis.middle_of(_sidewalk - 1) - _axis.middle_of(0)
+
+## How wide the sidewalk's tile against the buildings is, in px: what a front's door stands over, and half of
+## it what lies between the line of the buildings and the middle of the lane along them.
+func frontage_tile_px() -> float:
+	return _axis.size_of(0)
 
 ## How wide its road is, in tiles.
 func road() -> int:

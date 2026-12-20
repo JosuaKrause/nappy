@@ -530,7 +530,8 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 ## one whose streets are seven tiles wide up the screen and six across it (the widest binds): the
 ## outer tile of the far sidewalk is laid on, and with the tile past it alone on the table nothing is laid.
 func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2),
+			Lattices.the_players_streets()]:
 		var widest := lattice.widest_street()
 		for row: int in [ROW_Y + widest - 1, ROW_Y + widest]:
 			var rig := _rig(5, 40, lattice)

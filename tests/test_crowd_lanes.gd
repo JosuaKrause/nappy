@@ -3,17 +3,18 @@ extends RefCounted
 ## (`way_beside()`), over a hand-laid street (`FakeStreetMap`) and no city.
 
 func run(t: TestRunner) -> void:
-	_test_the_way_beside_a_sidewalk_is_its_own_lanes(t)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		_test_the_way_beside_a_sidewalk_is_its_own_lanes(t, lattice)
 	_test_there_is_no_way_beside_a_tile_with_no_curb(t)
 
 ## The city drives on the right, so the lane against each of a street's two sidewalks goes its own
 ## way: up the screen beside the east sidewalk and down it beside the west one, right beside the
 ## south sidewalk and left beside the north one. Both tiles of a sidewalk answer the same. The lane a
 ## car headed that way is given (`road_lane()`) is the one whose tile touches the sidewalk.
-func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
-	var map := FakeStreetMap.new()
-	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
-	var box := Lattices.game().box_size()
+func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := FakeStreetMap.new(lattice)
+	var corner := lattice.box_origin(Vector2i.ONE * 2)
+	var box := lattice.box_size()
 	map.lay_a_street(corner + Vector2i(0, box.y), 4, true)
 	map.lay_a_street(corner + Vector2i(box.x, 0), 4, false)
 	var near: Array[int] = [0, 1]
@@ -31,7 +32,7 @@ func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
 			var way := CrowdLanes.way_beside(map, corner + across)
 			t.check(way == expected, "the traffic beside the %s sidewalk, tile %d, goes %s (%s)"
 					% [side[3], offset, expected, way])
-		var lane := CrowdLanes.road_lane(Lattices.game().streets(vertical), expected.x + expected.y)
+		var lane := CrowdLanes.road_lane(lattice.streets(vertical), expected.x + expected.y)
 		var curb := offsets[1] if offsets == near else offsets[0]
 		t.check(absi(lane - curb) == 1,
 				"and a car going that way drives the lane touching the %s curb (%d beside %d)"

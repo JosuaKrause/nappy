@@ -10,7 +10,10 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **The lattice is fixed for the run.** Only a block's purpose changes, along the arc planned for
   it, and no purpose change moves a walkable tile.
 - **Where a street starts and how wide it is are asked of `StreetLattice`**, for the street that is
-  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it.
+  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it. **A middle, a curb, a lane's line and half a
+  tile across a street are asked in px of its `StreetSection`**: a sidewalk and a road have a width in px each and their
+  tiles share it out, so none of them is a count times 32. No check sees a half of one written as
+  `Tuning.TILE_SIZE * 0.5`; a suite asks on `Lattices.the_players_streets()`, whose tiles across a street are not 32 px.
 - **Which tile a place is in, and where a tile lies in px, are asked of the map's grid** (`WorldMap.grid()`, `TileGrid`):
   no reader divides a place by a tile's size or multiplies a tile's number by it. `tools/check_tile_arithmetic.py` holds
   it, with a table of the lengths and the files still to convert.

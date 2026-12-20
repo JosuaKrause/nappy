@@ -231,19 +231,18 @@ func spanning(span: Span) -> BodySpec:
 	spec._span = span
 	return spec._made()
 
-## **The same body at the length a street of `street`'s width gives it**, `sidewalk_px` being one of
-## that street's sidewalks: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
+## **The same body at the length a street of `street`'s width gives it**: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
 ## half the street for `Span.WHOLE_STREET`, and a capsule of half the road kept to its own rounding for
 ## `Span.ROAD`. Itself where it takes its length from no street, and for a street that gives the length
 ## it has, so a street the row was written for hands back the same value.
-func on_a_street_of(street: StreetSection, sidewalk_px: float) -> BodySpec:
+func on_a_street_of(street: StreetSection) -> BodySpec:
 	if _span == Span.NONE or _shape == null:
 		return self
 	var half_run := 0.5 * street.width_px()
 	var shape: GroundShape = null
 	match _span:
 		Span.KERB_AND_ROAD:
-			shape = GroundShape.band(half_run - 0.5 * sidewalk_px)
+			shape = GroundShape.band(half_run - 0.5 * street.sidewalk_px())
 		Span.WHOLE_STREET:
 			shape = GroundShape.band(half_run)
 		_:

@@ -95,11 +95,12 @@ func run(t: TestRunner) -> void:
 # ------------------------------------------------------------------ the numbers ---
 
 ## The speed of a turn and the tightest circle its streets have, stated as the relationships that make them right
-## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on streets of six both ways and of seven and six: the
-## circle is the streets' own, 16 on roads two tiles wide and 24 where the road up the screen is three, the nearer
-## of the two lanes to its curb.
+## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on streets of six both ways, of seven and six and of the
+## widths the player chose: the circle is the streets' own, 16 on roads two tiles wide, 24 where the road up the screen
+## is three and 32 where that road is 128 px, the nearer of the two lanes to its curb.
 func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
-	for pair: Array in [[_six_each_way(), 16.0], [Lattices.seven_up_six_across(8, 2), 24.0]]:
+	for pair: Array in [[_six_each_way(), 16.0], [Lattices.seven_up_six_across(8, 2), 24.0],
+			[Lattices.the_players_streets(), 32.0]]:
 		var lattice: StreetLattice = pair[0]
 		var tightest := lattice.tightest_turn()
 		t.check(is_equal_approx(tightest, pair[1]),
@@ -207,12 +208,16 @@ func _check_the_circle(t: TestRunner, arc: CarTurn, starts: Vector2, ends: Vecto
 
 ## **A half turn joins the two lanes by the one circle there is**, half the ground between them: 16px on a road up
 ## the screen two tiles wide and 24 on one of three, and 24.9 on a road across it, whose 32px between the lanes are
-## 49.8 of ground. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the
+## 49.8 of ground. On the widths the player chose it is 32 up the screen, between the lanes at 720 and 784 of the second
+## street, and 37.3 across it, whose lanes at 656 and 704 are 74.7 of ground apart. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the
 ## furthest a corner of the car gets from there.
 func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 	var six := _six_each_way()
 	var seven := Lattices.seven_up_six_across(8, 2)
-	for row: Array in [[six, Vector2.DOWN, Vector2(528, 300), Vector2(560, 300), 16.0],
+	var players := Lattices.the_players_streets()
+	for row: Array in [[players, Vector2.DOWN, Vector2(720, 300), Vector2(784, 300), 32.0],
+			[players, Vector2.RIGHT, Vector2(300, 704), Vector2(300, 656), 37.325],
+			[six, Vector2.DOWN, Vector2(528, 300), Vector2(560, 300), 16.0],
 			[six, Vector2.RIGHT, Vector2(300, 560), Vector2(300, 528), 24.883],
 			[seven, Vector2.UP, Vector2(616, 300), Vector2(568, 300), 24.0],
 			[seven, Vector2.LEFT, Vector2(300, 528), Vector2(300, 560), 24.883]]:

@@ -673,7 +673,7 @@ class Walk:
 				else Vector2(0.0, signf(toward.y))
 		var far := street.farthest_far_lane_from(here) - here
 		var across := far - axis * far.dot(axis)
-		var to_the_far_middle := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		var to_the_far_middle := across.normalized() * (across.length() - 0.5 * Tuning.TILE_SIZE)
 		_crossed_by = Vector2i(to_the_far_middle.normalized().round())
 		var corner_at := _path.size() - 1
 		for j in range(_index, _path.size() - 1):
@@ -696,7 +696,7 @@ class Walk:
 					var along := offset.dot(axis)
 					var out := absf(offset.dot(to_the_far_middle.normalized()))
 					# Stripes laid across her street run from her sidewalk to the far one.
-					if out >= FarSidewalk.LANE and out <= to_the_far_middle.length() and absf(along) < best:
+					if out >= Tuning.TILE_SIZE and out <= to_the_far_middle.length() and absf(along) < best:
 						best = absf(along)
 						where = along
 			if best == INF:
@@ -761,7 +761,7 @@ class Walk:
 			return
 		var far := street.farthest_far_lane_from(on_his) - on_his
 		var across := far - axis * far.dot(axis)
-		var to_far := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		var to_far := across.normalized() * (across.length() - 0.5 * Tuning.TILE_SIZE)
 		_crossed_by = Vector2i(to_far.normalized().round())
 		var stripes := 0
 		var road := 0

@@ -309,7 +309,7 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 				% [arm_near, arm_far, solid_low, solid_high])
 
 ## **What a door stands on the street it is on stands on that street's own ground**, on a street of six
-## tiles and of seven, running either way (`SpanningStreets`): each hut's body covers only sidewalk
+## tiles and of seven, of the game's widths and of the player's, running either way (`SpanningStreets`): each hut's body covers only sidewalk
 ## tiles, the boom's body (its arm laid across the street, half the road either way) covers every road
 ## tile of the street and no sidewalk tile. The door is stood as the planner stands it, on hand-laid
 ## ground, since the case is the street's width and no seed lays a street seven tiles wide. The picture
@@ -331,7 +331,7 @@ func _test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t: 
 				var is_the_boom := body.row_id() == "checkpoint_gate"
 				var axis := across_it if is_the_boom else Vector2.RIGHT
 				var covered := {}
-				for tile in body.row().ground_shape().tiles_under(TileGrid.even(), body.placed_at(), axis):
+				for tile in body.row().ground_shape().tiles_under(map.grid(), body.placed_at(), axis):
 					covered[SpanningStreets.offset_across(map, segment, map.tile_to_world(tile))] = true
 				var every_road_tile := true
 				for offset in section.width():

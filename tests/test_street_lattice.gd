@@ -25,6 +25,12 @@ func run(t: TestRunner) -> void:
 		_test_a_road_lane_has_its_curb_and_its_middle(t, lattice)
 	_test_a_lane_is_its_line_its_band_and_its_curb(t)
 	_test_where_a_walker_and_a_car_go_down_a_lane(t)
+	_test_the_players_streets_in_px(t)
+	_test_where_a_walker_and_a_car_go_down_the_players_streets(t)
+	_test_where_the_players_streets_lie_on_the_map(t)
+	_test_a_point_across_the_players_streets(t)
+	_test_which_of_the_players_streets_binds(t)
+	_test_a_width_its_tiles_cannot_carry_is_refused(t)
 	_test_the_street_that_binds(t)
 	_test_the_grid_the_streets_lay(t)
 	_test_the_block_and_the_sidewalk_are_numbers_too(t)
@@ -139,7 +145,7 @@ func _test_px_agree_with_tiles(t: TestRunner, lattice: StreetLattice) -> void:
 				"%s: where one starts, ends and has its middle in px" % _name(lattice, section))
 		t.check(section.index_at_px(section.start_px(2)) == 2 and section.index_at_px(section.start_px(2) - 1.0) == 1,
 				"%s: a place in px is in the street its tile is in" % _name(lattice, section))
-	t.check(lattice.sidewalk_px() == 64.0 and lattice.far_lane_px() == 32.0,
+	t.check(lattice.narrowest_sidewalk_px() == 64.0 and lattice.widest_sidewalk_px() == 64.0 and lattice.nearest_far_lane_px() == 32.0,
 			"a sidewalk is 64px and its outer lanes are one tile apart")
 
 func _test_the_blocks_fill_the_map_between_the_streets(t: TestRunner, lattice: StreetLattice) -> void:
@@ -278,6 +284,118 @@ func _test_where_a_walker_and_a_car_go_down_a_lane(t: TestRunner) -> void:
 	t.check(paving == ([496.0, 528.0, 560.0, 592.0, 624.0, 656.0, 688.0] as Array[float]),
 			"on a precinct's paving a walker goes down the middle of each tile: %s" % [paving])
 
+## **A street of each direction on the widths the player chose, across it**, every number worked out by hand from the
+## widths: up the screen 80, 128 and 80 px in tiles of 40 40, 44 40 44 and 40 40, across it 72, 96 and 72 in tiles of
+## 36 36, 48 48 and 36 36. A car's lane is half the road, its line the middle of that half: 32 px from its curb on
+## one and 24 on the other.
+func _test_the_players_streets_in_px(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var up := lattice.up()
+	var across := lattice.across()
+	var edges: Array[float] = []
+	for offset in up.width() + 1:
+		edges.append(up.px_of(offset))
+	t.check(edges == ([0.0, 40.0, 80.0, 124.0, 164.0, 208.0, 248.0, 288.0] as Array[float]),
+			"the tiles of a street up share out its bands: %s" % [edges])
+	edges.clear()
+	for offset in across.width() + 1:
+		edges.append(across.px_of(offset))
+	t.check(edges == ([0.0, 36.0, 72.0, 120.0, 168.0, 204.0, 240.0] as Array[float]),
+			"and those of one across: %s" % [edges])
+	t.check(up.width_px() == 288.0 and up.road_px() == 128.0 and up.sidewalk_px() == 80.0
+			and up.far_lane_px() == 40.0 and up.frontage_tile_px() == 40.0,
+			"a street up is 288 wide, its road 128, its sidewalk 80 and its lanes 40 apart")
+	t.check(across.width_px() == 240.0 and across.road_px() == 96.0 and across.sidewalk_px() == 72.0
+			and across.far_lane_px() == 36.0 and across.frontage_tile_px() == 36.0,
+			"one across is 240, 96, 72 and 36")
+	t.check(up.sidewalk_middle_px(1) == 40.0 and up.sidewalk_middle_px(5) == 248.0
+			and across.sidewalk_middle_px(1) == 36.0 and across.sidewalk_middle_px(4) == 204.0,
+			"a sidewalk's middle is half of it from its street's edge")
+	var lanes := {up: {0: [20.0, Vector2(0, 40)], 1: [60.0, Vector2(40, 80)], 2: [112.0, Vector2(80, 144)],
+			4: [176.0, Vector2(144, 208)], 5: [228.0, Vector2(208, 248)], 6: [268.0, Vector2(248, 288)]},
+			across: {0: [18.0, Vector2(0, 36)], 1: [54.0, Vector2(36, 72)], 2: [96.0, Vector2(72, 120)],
+			3: [144.0, Vector2(120, 168)], 4: [186.0, Vector2(168, 204)], 5: [222.0, Vector2(204, 240)]}}
+	for street: StreetSection in lanes:
+		var expected: Dictionary = lanes[street]
+		for tile in street.width():
+			var lane := street.lane(tile)
+			if not expected.has(tile):
+				t.check(lane == null, "the middle tile of a road of three names no lane")
+				continue
+			var line_and_band: Array = expected[tile]
+			t.check(lane.line() == line_and_band[0] and lane.band() == line_and_band[1],
+					"lane %d of a street %.0f px wide runs down %.0f in %s" % [tile, street.width_px(), lane.line(), lane.band()])
+
+## **Where a walker and a car go down the second of them**, from 608 px on a street up and 560 on one across: a car on
+## its lane's line, and a walker 8 px off the middle of a lane 40 or 36 px wide.
+func _test_where_a_walker_and_a_car_go_down_the_players_streets(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var driven := {lattice.up(): {2: 720.0, 4: 784.0}, lattice.across(): {2: 656.0, 3: 704.0}}
+	var walked := {lattice.up(): {0: 620.0, 1: 676.0, 5: 828.0, 6: 884.0}, lattice.across(): {0: 570.0, 1: 622.0, 4: 738.0, 5: 790.0}}
+	for street: StreetSection in driven:
+		var roads: Dictionary = driven[street]
+		for lane: int in roads:
+			t.check(CrowdLanes.lane_centre(street, 1, lane) == roads[lane], "a car in lane %d goes down %.0f" % [lane, roads[lane]])
+		var sidewalks: Dictionary = walked[street]
+		for lane: int in sidewalks:
+			t.check(CrowdLanes.walker_lane_centre(street, 1, lane, street.sidewalk_lanes()) == sidewalks[lane],
+					"and a walker in lane %d goes down %.0f" % [lane, sidewalks[lane]])
+
+## **Where those streets lie along the map**: a period up is seven tiles of street and ten of block, 608 px, and one
+## across 560, and a block's tiles stay 32 px square.
+func _test_where_the_players_streets_lie_on_the_map(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	t.check(lattice.up().period_px() == 608.0 and lattice.across().period_px() == 560.0,
+			"a street and a block are 608 px along a street across and 560 along one up")
+	t.check(lattice.up().start_px(2) == 1216.0 and lattice.up().end_px(2) == 1504.0
+			and lattice.up().middle_px(2) == 1360.0, "the third street up starts at 1216, ends at 1504 and has its middle at 1360")
+	var grid := lattice.grid()
+	t.check(lattice.map_tiles() == Vector2i(194, 182) and grid.start_of(lattice.map_tiles()) == Vector2(6976, 6400),
+			"the map is 194 by 182 tiles, 6976 by 6400 px")
+	t.check(grid.rect_of(lattice.box_rect(Vector2i.ONE)) == Rect2(608, 560, 288, 240),
+			"a junction box is 288 by 240 px: %s" % grid.rect_of(lattice.box_rect(Vector2i.ONE)))
+	t.check(grid.rect_of(lattice.block_rect(Vector2i.ONE)) == Rect2(896, 800, 320, 320),
+			"and a block 320 px a side: %s" % grid.rect_of(lattice.block_rect(Vector2i.ONE)))
+	# 608 + 123 is the last px of the street's third tile, the road's first, and 608 + 124 the first of its fourth.
+	t.check(grid.tile_at(Vector2(731, 800)) == Vector2i(19, 22) and grid.tile_at(Vector2(732, 832)) == Vector2i(20, 23),
+			"a tile across a street is as wide as its band makes it, and 32 px along it")
+
+## **A point of each lane of the road goes to its own curb and to the street's middle**, on those streets: the second
+## street up starts at 608, with its curbs at 688 and 816 and its middle at 752; the second across at 560, with them at
+## 632 and 728 and it at 680.
+func _test_a_point_across_the_players_streets(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	for row: Array in [[true, 690.0, 688.0, 752.0], [true, 751.0, 688.0, 752.0], [true, 753.0, 816.0, 752.0],
+			[true, 815.0, 816.0, 752.0], [false, 634.0, 632.0, 680.0], [false, 681.0, 728.0, 680.0]]:
+		var along := 850.0 if row[0] else 950.0
+		var at := _at(row[0], row[1], along)
+		t.check(lattice.curb_beside(at) == _at(row[0], row[2], along)
+				and lattice.street_middle_beside(at) == _at(row[0], row[3], along),
+				"%s goes to its curb %s and its street's middle %s" % [at, lattice.curb_beside(at), lattice.street_middle_beside(at)])
+
+## What a promise on whatever street it is kept is measured on: the two bounds that differ by direction, each by the
+## name of the one that binds.
+func _test_which_of_the_players_streets_binds(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	t.check(lattice.widest_street_px() == 288.0, "the widest street is the one up")
+	t.check(lattice.narrowest_sidewalk_px() == 72.0 and lattice.widest_sidewalk_px() == 80.0,
+			"the narrowest sidewalk is the one across and the widest the one up")
+	t.check(lattice.nearest_far_lane_px() == 36.0, "two lanes of a sidewalk are nearest on a street across")
+	t.check(lattice.longest_period_px() == 608.0, "the longest period is the wider street's")
+
+## **A band whose tiles would be under 32 px or 56 and over is refused, and says why**; the widths the game and the
+## fixtures stand on are not. 56 is twice her body's 28 px.
+func _test_a_width_its_tiles_cannot_carry_is_refused(t: TestRunner) -> void:
+	for fine: Vector2i in [Vector2i(64, 2), Vector2i(72, 2), Vector2i(80, 2), Vector2i(96, 2), Vector2i(128, 3),
+			Vector2i(110, 2), Vector2i(32, 1), Vector2i(288, 9)]:
+		t.check(StreetSection.refusal_of(fine.x, fine.y).is_empty(),
+				"%d px in %d tiles is taken: '%s'" % [fine.x, fine.y, StreetSection.refusal_of(fine.x, fine.y)])
+	for refused: Array in [[Vector2i(62, 2), "31 px"], [Vector2i(112, 2), "56 px"], [Vector2i(128, 2), "64 px"],
+			[Vector2i(128, 5), "28 px"], [Vector2i(56, 1), "56 px"], [Vector2i(73, 2), "73 px"]]:
+		var band: Vector2i = refused[0]
+		var why := StreetSection.refusal_of(band.x, band.y)
+		t.check(why.contains(String(refused[1])), "%d px in %d tiles is refused and says so: '%s'" % [band.x, band.y, why])
+
 static func _at(vertical: bool, across: float, along: float) -> Vector2:
 	return Vector2(across, along) if vertical else Vector2(along, across)
 
@@ -300,7 +418,6 @@ func _test_the_grid_the_streets_lay(t: TestRunner) -> void:
 func _test_the_street_that_binds(t: TestRunner) -> void:
 	var odd := _odd()
 	t.check(odd.widest_street() == 7 and odd.widest_street_px() == 7.0 * PX, "the widest street is the one up")
-	t.check(odd.narrowest_street_px() == 6.0 * PX, "the narrowest is the one across")
 	t.check(odd.longest_period_px() == 15.0 * PX, "the longest period is the wider street's")
 
 ## A lattice on blocks of twelve with sidewalks of one: nothing here knows the game's numbers.

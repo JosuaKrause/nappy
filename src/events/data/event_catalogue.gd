@@ -244,13 +244,13 @@ func _draft(id: String) -> EventDraft:
 ## The widest a `SpreadLook._draw_spread`-style body (`SpreadLook._draw_spread`,
 ## `RankLook._draw_cafe`) may be on a `SIDEWALK` tile before it draws past the sidewalk it stands on.
 ##
-## A sidewalk is one piece of walkable ground, `StreetLattice.sidewalk_px()` (64px)
-## across, not two lanes a body has to fit inside one of. `EventInstance.setup()` centres a
+## A sidewalk is one piece of walkable ground, 64px across on the narrower of the two kinds of street
+## (`StreetLattice.narrowest_sidewalk_px()`, since a row may stand on either), not two lanes a body has to fit inside one of. `EventInstance.setup()` centres a
 ## stationary, unpinned (`pavement_side == ANY`) body on that whole band, so the ground a row may
 ## fill is the full band and this is half of it. `tests/test_events_catalogue.gd`,
 ## `_test_a_spread_body_fits_the_ground_it_stands_on`, checks it over the whole catalogue.
 func sidewalk_spread_max() -> float:
-	return _lattice.sidewalk_px() * 0.5
+	return _lattice.narrowest_sidewalk_px() * 0.5
 
 ## **A body that takes its length from the street it stands on, written for the widest street**
 ## (`BodySpec.spanning()`, `EventDef.on_the_street_at()`): `spec` as long as the widest street the
@@ -258,9 +258,9 @@ func sidewalk_spread_max() -> float:
 ## stands anywhere (a placement's room, a rule's clearance) is the widest street's, the conservative
 ## reading, and on a street of the widest width the row is its own copy.
 func _spanning_the_widest_street(spec: BodySpec, span: BodySpec.Span) -> BodySpec:
-	var widest := _lattice.up() if _lattice.up().width() >= _lattice.across().width() \
+	var widest := _lattice.up() if _lattice.up().width_px() >= _lattice.across().width_px() \
 			else _lattice.across()
-	return spec.spanning(span).on_a_street_of(widest, _lattice.sidewalk_px())
+	return spec.spanning(span).on_a_street_of(widest)
 
 ## Every heat level a run can reach. Progress runs 0..`RESISTANCE_GOAL`; a task completed past the
 ## goal adds nothing, because full heat is the qualification rather than the last errand. A
@@ -1484,7 +1484,7 @@ func _market_stall() -> EventDef:
 ## carries the wall.
 ##
 ## **The core is the sidewalk it stands on.** core reach is a sidewalk's own
-## width (`StreetLattice.sidewalk_px()`, 64px): the smallest radius that holds the whole
+## width, the wider of the two kinds of street's (`StreetLattice.widest_sidewalk_px()`, 64px): the smallest radius that holds the whole
 ## footway from anywhere on it, and from the kerb-side tile (the worst one) it stops short of the
 ## far kerb, so the thing closes one side of a street and never the street. A line past the core at
 ## core reach costs what the same line past a busker costs.
@@ -1507,7 +1507,7 @@ func _leaf_blower() -> EventDef:
 	# Swept in bursts rather than held, so there is a rhythm to time a pass through, as
 	# `homeless_yeller` has, at a scale that makes a whole corner of a park unusable.
 	row.field(FieldSpec.of(19.3, 45.0, 190.0)
-			.with_a_core(35.0, _lattice.sidewalk_px())
+			.with_a_core(35.0, _lattice.widest_sidewalk_px())
 			.pulsing_every(4.0))
 	row.warning(WarningSpec.lasting(1.8))
 	# **A wall row, and on day 1 it is half of the entire wall pool**, so its weight and its cap are

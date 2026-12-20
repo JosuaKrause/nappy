@@ -20,6 +20,7 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_test_a_protest_stays_something_she_can_be_routed_through(t)
 	_test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t)
+	_test_a_reach_is_held_to_the_street_of_the_players_that_binds(t)
 	_test_one_barrier_costs_less_than_the_hold_it_stands_at(t)
 	_test_catalogue_is_fair(t)
 	_test_every_charger_is_built_from_the_runs_charger_timing(t)
@@ -794,19 +795,18 @@ func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
 func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t: TestRunner) -> void:
 	for lattice in SpanningStreets.lattices():
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
-		var sidewalk := lattice.sidewalk_px()
 		for id: String in ["roadblock", "closing_roadblock", "checkpoint_gate"]:
 			var row := rows.by_id(id)
-			var widest := lattice.streets(lattice.up().width() >= lattice.across().width())
+			var widest := lattice.streets(lattice.up().width_px() >= lattice.across().width_px())
 			for vertical: bool in [true, false]:
 				var street := lattice.streets(vertical)
 				var road_tile := street.start_of(1) + street.road_start()
 				var block_tile := lattice.streets(not vertical).end_of(1) + 2
 				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
-				var at := (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
+				var at := lattice.grid().middle_of(tile)
 				var plan := EventPlan.new(row, at)
 				var expected: float = {
-					"roadblock": (street.width_px() - sidewalk) * 0.5,
+					"roadblock": (street.width_px() - street.sidewalk_px()) * 0.5,
 					"closing_roadblock": street.width_px() * 0.5,
 					"checkpoint_gate": street.road_px() * 0.5,
 				}[id]
@@ -1055,6 +1055,30 @@ func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRu
 	t.check(car.keeps_to_the_carriageway() and car.line_reach() >= far_column
 			and not car.is_heard_at_the_far_column(),
 			"a car on the carriageway is not held however far it is heard (%.1fpx)" % car.line_reach())
+
+## **What a row reaches and fills is held to the street that binds**, on the widths the player chose, worked out by hand:
+## the far column is 150 px from the curb on a street across (96 of road, 72 of sidewalk less half its tile of 36)
+## and 188 on one up, so a row on foot down her sidewalk is held from 150; two lanes of a sidewalk are 36 px apart on
+## the one and 40 on the other, so a reach of 36 takes the far lane; a body spread over a sidewalk fits the 72; and
+## the leaf blower's loud core covers the 80.
+func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner) -> void:
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.the_players_streets())
+	var walker := rows.by_id("dog_walker")
+	for pair: Array in [[149.0, false], [150.5, true], [187.0, true]]:
+		var reach: float = pair[0]
+		var low := 1.0
+		var high := reach * 8.0
+		for _step in 40:
+			var middle := (low + high) * 0.5
+			if _widened(walker, middle).line_reach() < reach:
+				low = middle
+			else:
+				high = middle
+		t.check(_widened(walker, high).is_heard_at_the_far_column() == bool(pair[1]),
+				"a walker whose line reach is %.1f px %s held" % [reach, "is" if pair[1] else "is not"])
+		t.check(_widened(walker, high).reaches_the_far_lane(), "and takes the far lane of her sidewalk")
+	t.check(rows.by_id("construction").obstructs_within() == 36.0, "boards across a sidewalk are 36 px either side of its middle")
+	t.check(rows.by_id("leaf_blower").field().core_reach() == 80.0, "the leaf blower's core is the wider sidewalk's width")
 
 ## `row` with its field reaching `outer` px, built.
 func _widened(row: EventDef, outer: float) -> EventDef:

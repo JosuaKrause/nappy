@@ -357,7 +357,7 @@ and by the rule every other target uses, usually from beside her along her own s
 no start across it has a way to her.
 
 `station-door-corner.json` is for the question whether the station's door is touched from the far
-outer corners of the two sidewalk tiles in front of it (`ResistanceDirector.DOOR_REACH`, 50.6px,
+outer corners of the two sidewalk tiles in front of it (`Building.door_reach()`, 50.6px,
 against the corners' 57.7px): she starts on the west corner, where the door is not touched, walks a
 few steps west and back to the corner, where it is still not touched, and one step east touches
 it. No guard waits at the station's door; touching it sends the robber, from across the

@@ -74,3 +74,11 @@ static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
 ## on blocks of `block` tiles with sidewalks of `sidewalk`, the road what is left between the sidewalks.
 static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
 	return StreetLattice.new(block, sidewalk, 8 - 2 * sidewalk, 9 - 2 * sidewalk)
+
+## **A lattice of the widths the player chose by eye for the city's streets** (inbox #2425 and #2427 in speckled-marmot;
+## inbox #2434 in bouncy-llama): a street running up the screen has sidewalks of 80 px and a road of 128, one running
+## across it 72 and 96, on blocks of ten tiles. Their tiles across are 40 40, 44 40 44, 40 40 and 36 36, 48 48,
+## 36 36, so a reader that takes a tile across a street for 32 px is right on every other lattice here and wrong on this
+## one.
+static func the_players_streets() -> StreetLattice:
+	return StreetLattice.new(10, 2, 2, 3, 72, 96, 80, 128)
