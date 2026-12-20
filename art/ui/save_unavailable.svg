@@ -7,7 +7,7 @@
      symbol in two states; a change to one owes the same change to the other. Over it, a single
      diagonal from top-left to bottom-right, the direction a crossed-out symbol is read in. It runs
      past the case (24 to 104 on this grid) at both ends, so it crosses out the whole object
-     rather than marking its label. A red core (#e04a3f, the same red as `Palette.SIGNAL_RED`, the
+     rather than marking its label. A red core (#e04a3f, a traffic light's red, the
      lamp that says she may not go, and no danger red: a save that was not kept is not a danger)
      in a casing of the dark the rest of the art is outlined in (#221f28, `Palette.OUTLINE`), so it
      holds against the blue case, the pale label and whatever screen is behind. Square caps on

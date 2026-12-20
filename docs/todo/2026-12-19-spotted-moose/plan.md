@@ -48,7 +48,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 |---|---|---|---|---|---|---|
 | Street tree (today's; from step 18 linden, acacia, birch) | none | pit 32 by 27, trunk 15 by 9 | on the curb lane's line | its crown (1.4) | about 27, as today | today's six runs; two periods apart |
 | Street lamp | none | 12 by 8 | 18 / 14 | nothing is refused for it | about 125 at corners, 70 on sides, 22 on the main road | below |
-| Traffic light (today's picture, 42 px high; from step 3 the modelled one, 72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficLight.place_of()` |
+| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficLight.place_of()` |
 | Light for people on foot (54 px high, so it comes after the taller traffic light) | none | 10 by 6 | 16 / 12 | nothing | 4 to each crossing of the main road | at both ends of each of the two walks over the main road, beside the walk, facing the walker |
 | Hydrant with two posts | one long body | 50 by 10 | 21 / 16 | nothing | 50 | a spot of two tiles, alone |
 | Mailbox | body | 15 by 10 | 22 / 16 | 20 px behind it | 25, one at least in each field of 4 by 4 blocks | a spot |
@@ -217,7 +217,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 2 | 2, 3 | **lamps at the crossings**; the taller traffic lights |
+| 2 | 2 | **lamps at the crossings** |
 | 3 | 4, 5 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
@@ -229,9 +229,8 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
 | 2 | **A lamp stands at a corner of every ordinary crossing**: sited, drawn, its tile refused to the day, the masts asking | new `street_fixture_plan.gd`, `fixture_kinds.gd`, `fixture_sprite.gd`; `city_fixtures.gd`, `city.gd`, `mast_sites.gd` | nothing |
-| 3 | **The main road's traffic lights at real size**, a picture and its long shadow only: the head casts the long shadow of its own shape (`signal_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`) in place of today's oval | `traffic_light.gd`, `traffic_light_drawer.gd` | nothing |
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | 2 |
-| 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | 2, 3 |
+| 5 | **The owner sites every street fixture and answers every question of 2.1**; nothing more is laid | `street_fixture_plan.gd`, `fixture_kinds.gd`, `city_fixtures.gd`, `traffic_signals.gd`, `traffic_light.gd` | 2 |
 | 6 | **The lights for people on foot show the walk's phase**, each casting the long shadow of its own shape (`walk_<way>`, `GroundShadow.cast_picture()` called from `traffic_light.gd`); rule 5 begins for the main road's lights | `traffic_light.gd`, `traffic_light_drawer.gd`, `fixture_kinds.gd` | 5 |
 | 7a | **The rule keeps the day's ground off a fixture** | new `street_rules/fixture_ground_rule.gd`; `street_invalidation.gd` | 5 |
 | 7b | **A seal steps off a fixture** | `seal_planner.gd` | 5 |
@@ -262,7 +261,6 @@ No release is cut between steps 2 and 4, or lamps stand dark at dusk.
 | Step | Holds |
 |---|---|
 | 2 | `tests/probes/placement_rows.gd` on six cities, days 3, 7, 11, 14, beside main's 2241, read once and written down: the curb tile at both ends of every side reads 2238, the box's own corner was never read. Start value: 2230 or more. Nothing the day stands touches a lamp's foot, as a test on the suite's seeds. Six masts on every seed. On days 1 and 2 every lesson main places stands. The idle redraws (`tests/probes/brisk_koala_idle_redraws.gd`) |
-| 3 | every head where main has it, the lamps' colors by the phase as on main; no rule and no ground changes |
 | 4 | lit below a share of the day's light that the step names, dark in the blackout and with `--blackout`; nothing redraws while she stands still |
 | 5 | the game's fingerprint equal to step 2's, since nothing more is laid. A census suite with every kind handed in: every rule of 1.1 on the suite's seeds, the same seed the same list, a kind left out moves no other, a mailbox in every field that has a site, no spot on a lesson's side |
 | 6 | a figure green while the walk over the main road is open to walkers and red otherwise, dark in the blackout; the day's count beside main with rule 5 on for the eight poles |
