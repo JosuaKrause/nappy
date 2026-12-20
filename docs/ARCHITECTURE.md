@@ -295,6 +295,8 @@ src/
 	  placement_view.gd     the three views on the city's events: on the route, route-adjacent, off it
 	  placement_ground.gd   the four kinds of ground a unit is: a street, a junction box, an alley, a
 	                        park or a square, and which tile types each holds for a row to stand on
+	  sidewalk_stance.gd    where a body stands across a sidewalk of any width and what it leaves free
+	                        on either side: the one function the stance, the role and the row's check ask
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
