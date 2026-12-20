@@ -244,9 +244,10 @@ func _test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_
 	t.check(FarSidewalk.new(down, on_the_road, Vector2.DOWN).way_across() == Vector2i.ZERO,
 			"a point on no sidewalk has no far side and no way across")
 
-## **A heading is from the far side where it has a part against the way across** (the far sidewalk lies behind the way
-## she walks): along the street, across toward the far side and diagonally toward it are not; across away from it and
-## diagonally away from it are.
+## **A heading is from the far side where it is turned more than 45 degrees from the street's line, away from the far
+## side** (the far sidewalk lies behind the way she walks): along the street, across toward the far side and diagonally
+## toward it are not; across away from it and diagonally away from it are; and a lean off the street's line is not, on
+## either hand, until the heading is 45 degrees round.
 func _test_a_heading_is_from_the_far_side_where_it_has_a_part_against_the_way_across(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
 	t.check(not street.is_headed_from_the_far_side(Vector2.DOWN), "walking along the street is not from the far side")
@@ -254,6 +255,14 @@ func _test_a_heading_is_from_the_far_side_where_it_has_a_part_against_the_way_ac
 	t.check(not street.is_headed_from_the_far_side(Vector2(1.0, 1.0).normalized()), "nor diagonally toward it")
 	t.check(street.is_headed_from_the_far_side(Vector2.LEFT), "walking away from it is")
 	t.check(street.is_headed_from_the_far_side(Vector2(-1.0, 1.0).normalized()), "and diagonally away from it")
+	# A heading turned `degrees` from the street's line (which runs down the screen) toward the way away from the far side.
+	for hand: float in [1.0, -1.0]:
+		for lean: float in [1.0, 5.0, 20.0, 44.0]:
+			var heading := Vector2(-sin(deg_to_rad(lean)), hand * cos(deg_to_rad(lean)))
+			t.check(not street.is_headed_from_the_far_side(heading),
+					"a heading %d degrees off the street's line, away from the far side, is not from it (hand %d)" % [lean, hand])
+		var round_46 := Vector2(-sin(deg_to_rad(46.0)), hand * cos(deg_to_rad(46.0)))
+		t.check(street.is_headed_from_the_far_side(round_46), "46 degrees off the street's line is (hand %d)" % hand)
 	var bare := FarSidewalk.new(_street(), Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y), Vector2.DOWN)
 	t.check(not bare.is_headed_from_the_far_side(Vector2.LEFT), "a street with no far side has no heading from it")
 

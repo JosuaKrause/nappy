@@ -61,9 +61,11 @@ func run(t: TestRunner) -> void:
 	_test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t)
 	_test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t)
 	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
+	_test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t)
 	_test_a_thing_to_cross_for_is_still_to_cross_for_until_one_of_the_three_facts_turns_false(t)
 	_test_a_thing_that_walks_on_along_her_sidewalk_is_still_to_cross_for(t)
 	_test_a_thing_that_is_gone_or_has_left_the_street_is_no_longer_to_cross_for(t)
+	_test_a_thing_that_has_gone_over_or_left_the_street_is_no_longer_to_cross_for_by_its_place_alone(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -882,6 +884,41 @@ func _test_a_thing_that_walks_on_along_her_sidewalk_is_still_to_cross_for(t: Tes
 		thing.body_at += Vector2(0.0, 64.0)
 		thing.position = thing.body_at
 	t.check(_cross_thing(_street(), walked_on), "a thing that has walked 64 px on along her sidewalk is still to cross for")
+	# Far enough on, with a reach of 120 px, its noise at the lane it was sorted against is under the walking decay, while at
+	# the lane abreast of it it is not: only the lane abreast says it is still loud at her sidewalk.
+	var walked_far := func(thing: FakeEvent, _map: FakeStreetMap) -> void:
+		thing.loudest_reach = 120.0
+		thing.body_at += Vector2(0.0, 96.0)
+		thing.position = thing.body_at
+	t.check(_cross_thing(_street(), walked_far),
+			"one that has walked 96 px on, its noise gone at the lane it was sorted against, is still to cross for by the lane abreast of it")
+
+## **The two places a thing may stand that end its arrow, with its noise and the crossing as they were**: a thing that is
+## loud at her sidewalk (9 a second, reaching 400 px) but pulses, so that a walk past it on the far sidewalk nets no rise, is
+## still to cross for wherever the street's facts of noise and crossing are all there is to ask; it is not once it has gone
+## over to the far sidewalk, nor once it has left her side of the street it stood on.
+func _test_a_thing_that_has_gone_over_or_left_the_street_is_no_longer_to_cross_for_by_its_place_alone(t: TestRunner) -> void:
+	var pulsing_and_loud_far := func(thing: FakeEvent, _map: FakeStreetMap) -> void:
+		thing.loudest_rate = 9.0
+		thing.loudest_reach = 400.0
+		thing.heard = 400.0
+		thing.pulse_length = 5.0
+	var gone_over := func(thing: FakeEvent, map: FakeStreetMap) -> void:
+		pulsing_and_loud_far.call(thing, map)
+		thing.body_at = _her(7) + Vector2(144.0, 0.0)
+		thing.position = thing.body_at
+	var left_the_street := func(thing: FakeEvent, map: FakeStreetMap) -> void:
+		pulsing_and_loud_far.call(thing, map)
+		thing.body_at = _her(7) + Vector2(-200.0, 0.0)
+		thing.position = thing.body_at
+	t.check(_cross_thing(_street(), pulsing_and_loud_far),
+			"loud at her sidewalk, with a pass on the far sidewalk netting no rise, it is still to cross for where it stood")
+	t.check(not _cross_thing(_street(), gone_over), "the same thing gone over to the far sidewalk is not, by its place alone")
+	var beside := _her(7) + Vector2(-100.0, 0.0)
+	t.check(not _cross_thing(_street(), gone_over, beside),
+			"nor one that never stood on her side (sorted from an alley beside it), gone over to the far sidewalk")
+	t.check(not _cross_thing(_street(), left_the_street),
+			"and the same thing that has left her side of the street it stood on is not, by its place alone")
 
 ## **A thing that is gone, or has left the street, is no longer to cross for**: a thing the world has retired, and one that
 ## has turned off her street's across extent (an alley, another street).

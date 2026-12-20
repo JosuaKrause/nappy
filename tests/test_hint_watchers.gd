@@ -356,6 +356,7 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading(t)
 	_test_no_other_case_of_a_thing_seen_names_a_way(t)
 	_test_the_arrow_of_a_thing_to_cross_for_is_over_when_crossing_is_no_longer_the_answer(t)
+	_test_an_arrow_that_came_off_stays_off_for_that_cloud(t)
 	_test_the_arrow_of_a_thing_to_cross_for_stays_while_she_follows_it(t)
 	_test_the_arrow_stays_on_a_day_with_no_route_as_she_turns_toward_the_far_side(t)
 	_test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t)
@@ -2077,6 +2078,12 @@ func _crossed_for(heading: Vector2, with_route := true) -> Array:
 	watcher.asks(HintFrame.new(her + Vector2(0.0, 4.0), heading, 0.1, true))
 	return [watcher, seen]
 
+## Her street runs down the screen and its far sidewalk lies to the right: the heading `degrees` off straight down, toward
+## the far sidewalk or away from it.
+func _off_the_street_line(degrees: float, toward_the_far_side: bool) -> Vector2:
+	var lean := sin(deg_to_rad(degrees))
+	return Vector2(lean if toward_the_far_side else -lean, cos(deg_to_rad(degrees)))
+
 ## **A thing to cross for names the way across the street**: the screen step to the far sidewalk, a way she walks (the slim
 ## arrow) where the far sidewalk is not behind the way she walks, and a way back (the U-turn arrow) where it is. Her heading
 ## picks the manner and never the direction.
@@ -2085,7 +2092,13 @@ func _test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading
 			[Vector2.RIGHT, ThoughtWay.Manner.WALK, "walking toward the far sidewalk"],
 			[Vector2(1.0, 1.0).normalized(), ThoughtWay.Manner.WALK, "walking diagonally toward it"],
 			[Vector2.LEFT, ThoughtWay.Manner.BACK, "walking away from it"],
-			[Vector2(-1.0, 1.0).normalized(), ThoughtWay.Manner.BACK, "walking diagonally away from it"]]:
+			[Vector2(-1.0, 1.0).normalized(), ThoughtWay.Manner.BACK, "walking diagonally away from it"],
+			[_off_the_street_line(1.0, false), ThoughtWay.Manner.WALK, "a finger a degree off straight along, away from it"],
+			[_off_the_street_line(1.0, true), ThoughtWay.Manner.WALK, "a finger a degree off straight along, toward it"],
+			[_off_the_street_line(44.0, false), ThoughtWay.Manner.WALK, "44 degrees off the street's line, away from it"],
+			[_off_the_street_line(44.0, true), ThoughtWay.Manner.WALK, "44 degrees off the street's line, toward it"],
+			[_off_the_street_line(46.0, false), ThoughtWay.Manner.BACK, "46 degrees off the street's line, away from it"],
+			[_off_the_street_line(46.0, true), ThoughtWay.Manner.WALK, "46 degrees off the street's line, toward it"]]:
 		var made := _crossed_for(one[0])
 		var watcher: SeenThingWatcher = made[0]
 		var way := watcher.way()
@@ -2124,12 +2137,39 @@ func _test_the_arrow_of_a_thing_to_cross_for_is_over_when_crossing_is_no_longer_
 	t.check(watcher.about() == &"cross", "the thing stands as a thing to cross for")
 	var frame := HintFrame.new(_her_at(4) + Vector2(0.0, 8.0), Vector2.DOWN, 0.1, true)
 	t.check(not watcher.is_over(frame), "as it went up, the arrow is not over")
+	# Asked again after the show, the watcher's candidate is none (the thing is spent): the thing that stands is judged.
+	watcher.asks(frame)
 	seen.thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
-	t.check(watcher.is_over(frame), "the thing's noise fallen under the walking decay, the arrow is over")
-	seen.thing.loudest_rate = 10.0
-	t.check(not watcher.is_over(frame), "and true again where it is not: it is the street's facts that are read")
+	t.check(watcher.is_over(frame), "the thing's noise fallen under the walking decay, the arrow is over (the standing thing judged)")
+	seen.free_all()
+	made = _crossed_for(Vector2.DOWN)
+	watcher = made[0]
+	seen = made[1]
+	watcher.shown()
 	seen.map.close(Vector2i(Lattices.up().period() + 4, Lattices.across().period() + 4 + 12))
 	t.check(watcher.is_over(frame), "a tile of the far sidewalk shut abreast of it, the arrow is over")
+	seen.free_all()
+
+## **An arrow that came off stays off for that cloud**: when crossing stops answering and she then steps onto the stripes
+## headed across, and turns round on her own sidewalk, the arrow does not come back (an arrow that came off is not one she
+## follows); the next cloud's arrow is judged afresh. The walk is a day with no route, the cafe tables' arrow of seed 23.
+func _test_an_arrow_that_came_off_stays_off_for_that_cloud(t: TestRunner) -> void:
+	var made := _crossed_for(Vector2.DOWN, false)
+	var watcher: SeenThingWatcher = made[0]
+	var seen: _Seen = made[1]
+	watcher.shown()
+	var own_side := HintFrame.new(_her_at(5), Vector2.DOWN, 0.1, true)
+	t.check(not watcher.is_over(own_side), "the arrow stands true as it goes up")
+	seen.thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
+	t.check(watcher.is_over(own_side), "its noise fallen under the walking decay, it comes off")
+	seen.thing.loudest_rate = 10.0
+	var on_stripes := _her_at(6) + Vector2(1.5 * Tuning.TILE_SIZE, 0.0)
+	t.check(watcher.is_over(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
+			"on the stripes, headed across, it stays off: it is not one she follows")
+	t.check(watcher.is_over(HintFrame.new(_her_at(5), Vector2.LEFT, 0.1, true)),
+			"and on her own side again, turned round, with the thing loud as it was")
+	watcher.shown()
+	t.check(not watcher.is_over(own_side), "the next cloud's arrow is judged afresh")
 	seen.free_all()
 
 ## **An arrow she is following stays**: crossing that street toward the far sidewalk, on its carriageway or stripes, and

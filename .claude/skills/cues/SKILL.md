@@ -244,7 +244,7 @@ nothing beside its picture, bar one: cross the street, whose how-to is a move, l
 **on** the crosswalk, from her sidewalk to the far one, which says *do this move*. **A thing to cross for
 ("That dog is barking. I'll cross the street.") carries the slim blue arrow beside it, in place of the sound
 lines**, pointing across its street to the far sidewalk, or the U-turn arrow where that sidewalk lies behind the way she
-walks as the thought goes up (the arrow of a way back); her heading picks that drawing and never the direction (inbox #2393 in
+walks (her heading turned more than 45 degrees from the street's line, away from it) as the thought goes up (the arrow of a way back); her heading picks that drawing and never the direction (inbox #2393 in
 jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in jolly-llama). A cloud holds one sign, so the
 noise is told by her words, the picture of the thing that makes it and the rim, and the sound lines come back for the
 cloud's last second if its arrow comes off. Two blue arrows, then, each beside a picture or on one: the U-turn for a way back
@@ -468,7 +468,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   the player asked that a thought about going a certain defined way use the arrow (inbox #2393 in jolly-otter), and the
   arrow in place of the sound lines is the option the player was shown, since a cloud holds one sign. That the U-turn arrow
   is the sign where the far sidewalk is the one she has just left is the plan's reading of inbox #1830 in jolly-llama, which
-  asks the reversing arrow on the barrier and wrong-way bubbles; that the seat is as wide as the sign laid in it, so the dog
+  asks the reversing arrow on the barrier and wrong-way bubbles, and that it shows only where her heading is turned more than 45 degrees from the street's line, away from the far sidewalk, narrowing the plan's "a part against" to the mirror of `FarSidewalk.is_headed_across()`'s rule (the orchestrator's decision), is the plan's pick; that the seat is as wide as the sign laid in it, so the dog
   shrinks by up to a seventh, is the plan's pick. Open to the player's overturn; the alternatives are the slim arrow there,
   no arrow there, a second 14 px arrow so the picture never shrinks, and the sound lines with the arrow.
 

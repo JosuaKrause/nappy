@@ -23,10 +23,11 @@ extends HintWatcher
 ##
 ## **A thing to cross for names its way** (inbox #2393 in jolly-otter): the street it stands on, across to its far sidewalk
 ## (`FarSidewalk.way_across()`), the slim arrow beside its picture in place of the sound lines, or the U-turn arrow where
-## the far sidewalk lies behind the way she walks as the thought goes up (`FarSidewalk.is_headed_from_the_far_side()`,
+## the far sidewalk lies behind the way she walks as the thought goes up (her heading turned more than 45 degrees from
+## the street's line, away from the far sidewalk: `FarSidewalk.is_headed_from_the_far_side()`,
 ## the U-turn arrow being the sign of a way back). Her heading picks the drawing and never the direction. The arrow is
 ## over (`is_over()`) when crossing is no longer the answer (`SeenThings.is_still_to_cross_for()`), unless she follows
-## it: crossing that street toward the far sidewalk or across it. The other cases name no way and keep the sound lines
+## it: crossing that street toward the far sidewalk or across it. An arrow that has come off stays off for that cloud. The other cases name no way and keep the sound lines
 ## or the picture alone.
 
 ## The most shows a thing's own row gets in a run.
@@ -40,6 +41,8 @@ var _candidate: SeenThing = null
 var _standing: SeenThing = null
 ## Her heading on the tick `asks()` was last called: it picks the arrow's drawing for a thing to cross for.
 var _heading := Vector2.DOWN
+## Whether the standing thing's arrow has come off as untrue: it stays off until the next `shown()`.
+var _came_off := false
 
 ## A watcher for `hint` about the things of `cases` standing `where`.
 func _init(things: SeenThings, hint: HintKind.Kind, cases: Array[SeenCase.Kind],
@@ -58,6 +61,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	_things.begin_walk(route)
 	_candidate = null
 	_standing = null
+	_came_off = false
 	_heading = Vector2.DOWN
 
 ## The thing the thought is about, as its thought picture shows it.
@@ -141,7 +145,8 @@ func way() -> ThoughtWay:
 		return ThoughtWay.back(street.way_across())
 	return ThoughtWay.walk(street.way_across())
 
-## Whether the arrow of the standing thing to cross for has stopped being true: she does not follow it (crossing that
+## Whether the arrow of the standing thing to cross for has stopped being true (and stays off for that cloud: an arrow
+## that came off is not one she follows, so stepping onto the road does not put it back): she does not follow it (crossing that
 ## street toward the far sidewalk, or across it) and crossing is no longer the answer to the thing
 ## (`SeenThings.is_still_to_cross_for()`). Judges the thing that stands, never the candidate `way()` answers for.
 ##
@@ -149,9 +154,12 @@ func way() -> ThoughtWay:
 func is_over(frame: HintFrame) -> bool:
 	if _standing == null or _standing.case() != SeenCase.Kind.CROSS:
 		return false
+	if _came_off:
+		return true
 	if _standing.place().at(frame) != HerPlace.Kind.ON_HER_SIDE:
 		return false
-	return not _things.is_still_to_cross_for(_standing)
+	_came_off = not _things.is_still_to_cross_for(_standing)
+	return _came_off
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
@@ -173,6 +181,7 @@ func is_obsolete(frame: HintFrame) -> bool:
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_standing = _candidate
+	_came_off = false
 	if _standing != null:
 		_things.spend(_standing)
 

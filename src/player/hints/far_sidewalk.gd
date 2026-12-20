@@ -225,12 +225,14 @@ func is_headed_across(direction: Vector2) -> bool:
 		return false
 	return direction.dot(_across) * _toward_the_far_side() >= absf(direction.dot(_axis)) - ACROSS_SLACK
 
-## Whether `direction` (a unit heading) has a part against the way across: it runs away from the far sidewalk, so the far
-## sidewalk lies behind the way it walks. `ACROSS_SLACK` keeps float noise on a heading along the street from counting.
+## Whether `direction` (a unit heading) is headed from the far sidewalk: the part of it against the way across at least
+## the part along the street, less `ACROSS_SLACK`, the mirror of `is_headed_across()`'s rule, so that the far sidewalk
+## lies behind the way she walks, more than 45 degrees turned from the street's line. A heading a few degrees off the
+## street's line (a finger resting a little to one side of straight) is not.
 func is_headed_from_the_far_side(direction: Vector2) -> bool:
-	if _far_lanes.is_empty():
+	if _far_lanes.is_empty() or direction.is_zero_approx():
 		return false
-	return direction.dot(_across) * _toward_the_far_side() < -ACROSS_SLACK
+	return -direction.dot(_across) * _toward_the_far_side() >= absf(direction.dot(_axis)) - ACROSS_SLACK
 
 ## Which way across her line the far sidewalk lies, 1.0 or -1.0.
 func _toward_the_far_side() -> float:
