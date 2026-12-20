@@ -79,7 +79,7 @@ So the design counts redraws, a figure's idle costing: a blink two redraws every
 
 ## The order of the steps
 
-First the kinds with no motion at all that she sees most; the player judges each kind as a clip and says yes or no before the next.
+First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
 1. **The park's people** (1, 2, 3): every park has them and the park before the home is the first one she walks past. Sitters from the three poses of #2407 and a blink, standers and children from the pose set above. The figures and their motions are modelled and liked (inbox #2435 in bouncy-llama; pull request #2432, `docs/evidence/jolly-penguin-the-parks-people-move-2026-12-19/`: four grown-ups and two children, each breathing, blinking and looking around, no two in step), so what is left of this step is the code that puts them in the game. This step also does the measurement on a phone.
 2. **Crowd walkers standing** (26) and **the accident's onlookers** (4), who stand on the seal the player meets from day 6: the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so after the measurement.

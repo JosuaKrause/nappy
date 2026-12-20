@@ -239,20 +239,25 @@ block. Three is a size the city makes nowhere else.**
   that holds on both lattices, except the calm zone's, which G rewrites with the rate.
 - **The two pieces beside her doorstep** are 4 by 2 tiles on a block of 10 and cannot hold a floor
   and a roof. They stay what they are in rows, one of wall and one above it, and are drawn as what
-  that is at K: a walled front yard, a wall 32 px high with a yard behind it (the name **front
-  yard** is this plan's; a part of the kit), two bays wide each. They are unwalkable on the
-  map as today, and G stands each a body (item 1 of the four things below), so that nothing about where
-  she walks at her door changes. Her building behind them is 10 by 8: three
+  that is at K: a front yard, a small front garden behind a low iron fence on a stone curb, with
+  flat stones, a flowering tree or a barrel, bushes and ivy, and no hedge (the name **front
+  yard** is this plan's; a part of the kit). Each is a picture of 132 by 120 px, cut out of one
+  model with the six steps of her stoop and the foot of her house, so that the steps and both
+  gardens stand in one scene under one light. They are unwalkable on the
+  map as today, and G stands each a body of its whole lot, 128 by 64 px (item 1 of the four
+  things below), so that nothing about where she walks at her door changes. Her building behind them is 10 by 8: three
   floors and two rows of roof. Her front is five bays wide and her door is its middle bay, so
   every bay is whole.
   The generator names the two pieces a lot of their own kind: a piece beside the doorstep
   that cannot hold a floor and a roof is a front yard, so on today's lattice, where it can, it
   stays the building it is. **This reads the player's "no building shall be only one tile high"
-  (inbox #1957 in minty-gecko: one wall and one roof at the least) as kept, since a walled yard
+  (inbox #1957 in minty-gecko: one wall and one roof at the least) as kept, since a garden
   is no building; it is a reading, told with the first sheet, which shows her doorstep.** From G
-  to N they are drawn as today's two side pieces are. **Five things are G's, which a brief
+  to N they are drawn as today's two side pieces are. A garden that is a lot of 4 by 2 tiles has the body of the lot
+  and no more of the picture: the lots of today's lattice are buildings of 96 by 64 px, and a yard
+  has no body there (`CityGenerator._carve_home()`). **Five things are G's, which a brief
   written from this plan carries**: (1) `City` stands each front
-  yard (`CityMap.front_yard_lots()`) with a body, a wall she cannot walk through, as it stands a
+  yard (`CityMap.front_yard_lots()`) with a body of its whole lot, 128 by 64 px, that she cannot walk through, as it stands a
   `Building` on each `building_lots()` entry; a yard is in no such entry, so with the map alone she walks through the two tiles beside her door (0 bodies on the fixture where each
   flanking piece of today's lattice has 1); (2) `RecipeCityContext` carries the yards: its
   `RECT_LISTS` gains `front_yard_rects`, since `capture()` drops them and `validate()` refuses a
@@ -483,9 +488,14 @@ it. The walkers keep their pictures.**
 
 ### 3.7 Trees
 
-**Decided: a street tree is a newly planted tree at K, 3.75 m: 72 px tall, its trunk clear to
-46 px, its crown 44 px wide and 26 high. Where trees are planted, and how rare they are, does not
-change.**
+**Decided: a street tree is a young tree of about 5 m, the larger of the two modelled (the
+orchestrating session's pick, open to the player's overturn, on the player's words that "the big
+versions of the trees generally look better than the small versions", inbox #2451 in bouncy-finch):
+a picture of 74 by 109 px (the linden), 76 by 110 (the acacia) or 59 by 110 (the birch), its trunk
+clear up to a crown that begins at 37 px, over a walker's head, and is 69, 70 or 54 px wide and 43 to
+45 high. Where trees are planted, and how rare they are, does not change.** The smaller one, 4.2 m,
+a picture 61 by 95, 62 by 95 or 52 by 95 px with a crown 46 to 58 wide and 34 to 35 high, is the other
+choice and is modelled beside it (`docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19/`).
 
 - **The player's words are about what a tree hides and how many there are**: "trees read like
   obstacles (they add noise) so it makes detecting actual obstacles harder [...] trees must be
@@ -493,22 +503,32 @@ change.**
   events like yeller, dog walker, etc." (the record M115, and `src/city/street_trees.gd`).
 - **Rarity follows the periods, not the pixels**: six runs of three to five blocks, a pit every
   two periods, planted 55% of the time; 28 street trees a city at a block of 10 (24 to 32, `t5_court_4x4_rows3.out.txt`) where there are 27 today (23 to 33, `j2_block8.out.txt`).
-- **The crown is sized by what it must not hide** (`j1_numbers.py` section 7): 26 px high, so it
-  never covers a whole person (a walker is 34, a parent 44); 44 px wide, so it never covers half
-  a car (88.5); an area of about 900 px2, where today's two pictures cover 783 and 570.
-- **A taller tree moves its cover, it does not remove it.** Today's crown is drawn 10 to 39 px
-  above its foot and covers a figure at the trunk (24 of a walker's 34 rows) and none at the
-  wall. A crown that begins at 46 px clears every head at the trunk and covers a figure standing
-  at the wall behind a tree on the north curb (24 rows). A young tree of 5 m (96 px, with a crown
-  3 m across, 75 by 50 px, about 2,950 px2) covers that figure whole and the far lane's whole
-  width.
-- **A crown cannot be kept off the road**: it is drawn north of its foot, over the road from the
-  south curb or over the front from the north one. Today's crowns lie over 23 to 30 px of the near
-  lane; the new one lies over 26 px, most of it the far lane. Planting on north curbs only would
-  put every crown on a front's ground floor and on the people at it, the ones the player named.
-- The first sheet shows one beside the man who shouts on his beat (the row `homeless_yeller`).
-  The tree of 5 m is shown beside it on the furniture's kit sheet (M4), where the parks' trees are
-  judged too.
+- **What the larger tree hides**, measured with somebody of the crowd, 37 px high, walking behind it
+  (`sizes.py` of the furniture's folder): walking past, nobody is hidden whole for longer than a step
+  (1.1 at most); standing still, somebody is hidden for as long as they stand, on a street running up
+  over 2.3 to 3.5 times the ground the smaller tree's crown hides (479 to 626 px of ground against 163 to
+  243; the pit covers 864), and on the upper sidewalk of a street running across over no more than the
+  smaller one (87 to 103 against 103 to 170, since the wall ends the ground behind it). Her with the pram is hidden by at most 89% where the
+  smaller tree hides 80%, and a car by at most a third.
+- **A taller tree moves its cover, it does not remove it.** A crown cannot be kept off the road: it is
+  drawn north of its foot, over the road from the south curb or over the front from the north one.
+  Planting on north curbs only would put every crown on a front's ground floor and on the people at it,
+  the ones the player named.
+- **The rule that replaces the tree of 72 px with a crown of 26 high, which never hid a whole person**
+  (its numbers are in the furniture's README, "What putting it into the game needs"):
+  - **A tree stands 38 px or more from a door, an alley's mouth or a way into a park**, measured from
+    the middle of its foot, on the upper sidewalk of a street running across; on the lower sidewalk,
+    where its crown hangs over the road, only its pit, 16 px to each side, must not lie before one. On
+    a street running up it stands 102 px or more south of the south edge of an alley's mouth or a way
+    in, or north of its north edge by the 14 px of its pit, since a nearer tree covers the sidewalk
+    before it from the curb to 28 px from the wall.
+  - **Two trees never stand close enough to hide a car between them.**
+  - **The marks that show an event are drawn over the crowns** (the man who shouts, the dog walker),
+    in a layer over the trees and under the houses, or over a house too where none can be found.
+  - **Planting stays as rare as above.**
+- The sheet of the furniture shows the larger tree beside the man who shouts on his beat, and the
+  smaller one beside it (`tree-sizes-upper.png`, `tree-sizes-lower.png`). The player judges both in the
+  game by eye (the review item freckled-magpie).
 
 ### 3.8 Events against fronts
 
@@ -804,15 +824,15 @@ data layer.
 | **B to F** | as signed | as signed | as signed | as signed |
 | **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B | nothing |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
-| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 16 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least at line 186), `tests/test_meters.gd` (the walk the generator asks, line 210), `tests/test_reachability_grid.gd` (the least rows on blocks of 8, line 25), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
+| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 16 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body of its whole lot, 128 by 64 px, for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least at line 186), `tests/test_meters.gd` (the walk the generator asks, line 210), `tests/test_reachability_grid.gd` (the least rows on blocks of 8, line 25), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
 | **I, J, K** | as signed, with the footprints; the rule of 3.4 is step S of the entry curly-marmot's plan, before G, with its checks "where it stands" and "a corner stays open" in the suite | as signed | as signed | as signed, and no van at a curb |
 | **T4** | **a length along the city covers the periods it covers today**: the routes, the patrol car's reach on the night of the raid, the hints' search for a crossing | `src/events/data/event_catalogue.gd`, `parts/route_spec.gd`, `src/resistance/happenings.gd`, `src/player/hints/nearest_crossing.gd` | G | a patrol that covers its blocks |
 | **T3** | **noise**: the bar's fall of 4.2 and the scale of 4.4: the scale 1.25, the fall 5.1, the peaks, the sixteen telegraphs, the dog walker's role pinned (the azure-elk plan's T3) | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md` | K, T2, T4 | noise that fills a block as it does today |
-| **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**). **Left of M1**: the table (`CityKit`), the fronts as a family under `art/illustrated/` which the player has said yes to (inbox #2439 in bouncy-llama), and the half bay of blank wall (3.3); the models, their script and camera and the pictures are in `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/` (the record azure-lynx). **Left of M2**: the ground's lines of the table and the ground as a family under `art/illustrated/`, both after the player's yes to its look (the review item sandy-penguin); and the models of the grounds no other step owns, which are next: the sand, the forest, the spoiled calm places and the land round the city (sea wall, fence, mountain, scree). The models of all the rest, their scripts and the pictures are in `docs/evidence/sandy-penguin-the-ground-2026-12-19/`. **Left of M3**: the roofs' part of the table (`CityKit`), with each thing's foot and the outline of its shadow, and the roofs as a family under `art/illustrated/` which the player has said yes to, the low roofs bare (inbox #2439 in bouncy-llama); the models, their script and the pictures, the tower at 113 px among them, are in `docs/evidence/quiet-gecko-roofs-and-water-tower-2026-12-19/`. **Left of M4**: the one-of-a-kind buildings, not modelled; and for the furniture its part of the table (`CityKit`) and its family under `art/illustrated/`, which the player likes (inbox #2445 in plush-yak), the trees apart, on which they decide once they have seen them modelled again (inbox #2444 in plush-yak). All of it stays: street and park lamps, bins, flower beds, the playground's pieces, and the lights for people on foot at the main road's crossings only. Where each thing stands is planned apart before any of it goes into the game. A mailbox, hydrants and six things nobody asked for (newspaper boxes, a telephone, a parking meter, a fire alarm, a street sign and a bicycle stand) are modelled in `docs/evidence/sandy-penguin-mailbox-and-hydrants-2026-12-19/`. The player's "we can also do mailbox, hydrants, etc." (inbox #2445 in plush-yak) is read as allowing things of that kind, said before any of them was modelled or shown; the six themselves are the orchestrating session's picks, and which of them stay is the player's, asked on the board. Where each stands is planned apart too (the entry spotted-moose). The street tree is the small one of 3.7; the one of 5 m is modelled and not used, which is the orchestrating session's pick, told to the player. The high hedge and its gateposts are picked for the hedged parks (the entry feathery-hawk), with ways in of three tiles on the east and west sides in place of the two (48 px) of that entry's plan, section 6, since two are hard to see; both are the orchestrating session's picks, open to the player. The furniture's models, their scripts and the pictures are in `docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19/` | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
-| **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards, and where the sheets and the resistance's signs go (3.3) | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), `poster_walls.gd`, `graffiti_places.gd`, the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
+| **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**), and no part waits for a yes to a picture before it goes into the game. That is the assistant's reading of "let's build it for now anyway; I want to see everything we planned in game" (inbox #2451 in bouncy-finch), whose second half is about everything; it overlaps the player's earlier "decide one by one" (inbox #2209 in woolly-raven), which stays as their right to send back each part, now after seeing it in the game. **Left of M1**: the table (`CityKit`), the fronts as a family under `art/illustrated/` which the player has said yes to (inbox #2439 in bouncy-llama), and the half bay of blank wall (3.3); the models, their script and camera and the pictures are in `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/` (the record azure-lynx). **Left of M2**: the ground's lines of the table and the ground as a family under `art/illustrated/`, both for now, with no wait for a yes to its look (the assistant's reading of inbox #2451 in bouncy-finch, as in the first row of this table; the review item sandy-penguin asks what is too loud or too plain, and its answer is a correction); the alley paved in uneven flat stones that are warmer than the road, since the player found it "almost the same color as the street" (inbox #2451 in bouncy-finch); and the models of the grounds no other step owns, which are next: the sand, the forest, the spoiled calm places and the land round the city (sea wall, fence, mountain, scree). The models of all the rest, their scripts and the pictures are in `docs/evidence/sandy-penguin-the-ground-2026-12-19/`. **Left of M3**: the roofs' part of the table (`CityKit`), with each thing's foot and the outline of its shadow, and the roofs as a family under `art/illustrated/` which the player has said yes to, the low roofs bare (inbox #2439 in bouncy-llama); the models, their script and the pictures, the tower at 113 px among them, are in `docs/evidence/quiet-gecko-roofs-and-water-tower-2026-12-19/`. **Left of M4**: the one-of-a-kind buildings, not modelled; and for the furniture its part of the table (`CityKit`) and its family under `art/illustrated/`, which the player likes (inbox #2445 in plush-yak), the trees too, modelled again after the oak (inbox #2444 in plush-yak): they "look mostly good now", with the birch turned so that no cut branches show, the upper trunks mostly behind leaves and the larger versions preferred (inbox #2451 in bouncy-finch), which the models follow. All of it stays: street and park lamps, bins, flower beds, the playground's pieces, and the lights for people on foot at the main road's crossings only. Where each thing stands is planned apart before any of it goes into the game. A mailbox, a relay mailbox (the box with no slot), hydrants with their posts and six things nobody asked for (newspaper boxes, a telephone, a parking meter, a fire alarm, a street sign and a bicycle stand, empty and with a bicycle) are modelled in `docs/evidence/sandy-penguin-mailbox-and-hydrants-2026-12-19/`. The player's "we can also do mailbox, hydrants, etc." (inbox #2445 in plush-yak) allows things of that kind. Of the six they like the newspaper boxes and the bicycle stand with and without a bicycle, and they take out the telephone, the parking meter, the fire alarm and the street sign (inbox #2451 in bouncy-finch), which are modelled and not used. Where each that stays stands is planned apart (the entry spotted-moose). The street tree is the larger one of 3.7, about 5 m, the orchestrating session's pick, open to the player's overturn; the smaller is modelled beside it. The high hedge and its gateposts are picked for the hedged parks (the entry feathery-hawk), with ways in of three tiles on the east and west sides in place of the two (48 px) of that entry's plan, section 6, since two are hard to see; both are the orchestrating session's picks, open to the player. The furniture's models, their scripts and the pictures are in `docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19/` | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
+| **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts (the cooling machine behind its bars among them, as it is modelled until the player's photograph comes: the entry curly-marten), her building and its front yards, and where the sheets and the resistance's signs go (3.3) | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), `poster_walls.gd`, `graffiti_places.gd`, the fire's views | L, G, M1 | doors she fits, shops of two bays |
 | **O** | the ground drawn from M2: sidewalk, curb, road, crossings, alleys, the squares, the courtyard, the precinct, the doorstep and a park's paths | `src/city/ground_tiles.gd` and its tiles | G, M2 | the ground of the streets, the squares and the parks at K |
 | **P** | roof things from M3, placed by their foot's cells, shadows from the table's outlines; the building's one tile kept | `src/city/building.gd` (`_roof_layout()`), `roof_drawer.gd`, `roof_shadows.gd`; `roof_silhouettes.gd` goes | N, M3 | the towers and their shadows |
 | **R1** | trees, lamps, signals, benches and the park's things from M4 | `src/city/tree_pictures.gd`, `street_trees.gd`, `traffic_light_drawer.gd`, `quay_lantern.gd`, `quay_rail.gd`, `scenery_drawer.gd` | M4 | the street's furniture in one style |
@@ -936,7 +956,7 @@ sheet's folder, put together by hand).
    does.
 
 *What the game has as the picture shows it:* her house (three floors, five windows wide, the door
-in the middle, a walled front yard on each side of it), the alley between two houses, the water
+in the middle, a front yard on each side of it, a garden behind a low iron fence), the alley between two houses, the water
 tower on a house of two floors, every parked vehicle in the middle of its sidewalk, and two houses
 in six with one floor.
 
@@ -973,9 +993,9 @@ in six with one floor.
     (shadows by height are shown on the sheet of the roofs' parts).
 16. A door's opening is 54 px tall with its leaf at 48; a walker of the crowd reads smaller at it
     than the parents, as beside them today.
-17. A street tree is a newly planted one (a tree of 5 m is shown on the sheet of the street's
-    furniture).
-18. The two pieces beside her door are walled front yards, which reads "no building shall be only
+17. A street tree is a young tree of about 5 m, the larger of the two modelled (the smaller, 4.2 m,
+    is the other choice; 3.7).
+18. The two pieces beside her door are front yards, which reads "no building shall be only
     one tile high" as kept, since a yard is no building.
 
 **And the one question only they could answer**, `noise-on-longer-blocks`, above, with their answer; the plan of azure-elk tells what follows from it.
@@ -1069,10 +1089,10 @@ its street running across is.
 1. **Today's corner**: blocks of 8, streets of 6, today's fronts, the vehicles at real size.
 2. **The corner as planned**: streets 192 across and 224 up, blocks of 384.
    - North-east: the middle of her building, four floors of 64 and two rows of roof, her doorstep
-     of 2 by 2 tiles and the walled front yards on both sides of it.
+     of 2 by 2 tiles and the front yards on both sides of it.
    - North-west: a building of three floors with two shops of 128 and its door, six rows of roof,
      the water tower of 128 px on it with its outline shadow.
-   - The building's shadow at one tile. One street tree of 72 px, with the man who shouts beside
+   - The building's shadow at one tile. One street tree of 72 px, the tree of the first sheet (3.7 now decides a tree of about 5 m), with the man who shouts beside
      it.
    - The father in her doorway (opening 54 by 32, leaf 48), the policeman and a walker at the other
      door. A delivery van centered on the street across, the mother with the stroller stopped behind

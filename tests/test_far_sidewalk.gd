@@ -58,6 +58,10 @@ func run(t: TestRunner) -> void:
 	_test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t)
 	_test_the_pass_is_summed_along_the_lane(t)
 	_test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t)
+	_test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_street_lies(t)
+	_test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across(t)
+	_test_a_point_is_on_her_side_short_of_the_far_sidewalk_and_within_the_street(t)
+	_test_the_lane_abreast_of_a_point_follows_it_along_the_street(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -215,3 +219,68 @@ func _test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t: T
 	t.check(side.has_a_far_side(), "a street running across has one across its carriageway of two tiles")
 	t.close_to(side.farthest_far_lane_from(along + Vector2(0.0, -16.0)).y - along.y, 144.0,
 			"and the furthest far lane from a thing in her upper lane is 144 px across")
+
+## **The way across is the street's own fact**: the screen step from her sidewalk over the carriageway to the far
+## sidewalk, one of the four directions whichever way she faces, and zero for a point on no sidewalk (no far side).
+## A street running up the screen is crossed to the right from its left sidewalk and to the left from its right one; one
+## running across the screen is crossed down from its upper sidewalk and up from its lower one.
+func _test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_street_lies(t: TestRunner) -> void:
+	var down := _street()
+	t.check(FarSidewalk.new(down, _her_line(), Vector2.DOWN).way_across() == Vector2i.RIGHT,
+			"from the left sidewalk of a street up the screen it is across to the right")
+	t.check(FarSidewalk.new(down, _her_line(), Vector2.UP).way_across() == Vector2i.RIGHT,
+			"whichever way she walks along it")
+	t.check(FarSidewalk.new(down, _her_line() + Vector2(128.0, 0.0), Vector2.DOWN).way_across() == Vector2i.LEFT,
+			"from its right sidewalk, to the left")
+	var across := FakeStreetMap.new()
+	across.lay_a_street(Vector2i(Lattices.across().period() + 4, Lattices.up().period()), 24, false)
+	var upper := Vector2(float(Lattices.across().period() + 12) * Tuning.TILE_SIZE,
+			float(Lattices.up().period() + 1) * Tuning.TILE_SIZE)
+	t.check(FarSidewalk.new(across, upper, Vector2.RIGHT).way_across() == Vector2i.DOWN,
+			"from the upper sidewalk of a street across the screen it is down")
+	t.check(FarSidewalk.new(across, upper + Vector2(0.0, 128.0), Vector2.RIGHT).way_across() == Vector2i.UP,
+			"from its lower sidewalk, up")
+	var on_the_road := Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y)
+	t.check(FarSidewalk.new(down, on_the_road, Vector2.DOWN).way_across() == Vector2i.ZERO,
+			"a point on no sidewalk has no far side and no way across")
+
+## **A heading is from the far side where it is turned 45 degrees or more from the street's line, away from the far
+## side** (the far sidewalk lies behind the way she walks): along the street, across toward the far side and diagonally
+## toward it are not; across away from it and diagonally away from it are; and a lean off the street's line is not, on
+## either hand, until the heading is 45 degrees round.
+func _test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across(t: TestRunner) -> void:
+	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
+	t.check(not street.is_headed_from_the_far_side(Vector2.DOWN), "walking along the street is not from the far side")
+	t.check(not street.is_headed_from_the_far_side(Vector2.RIGHT), "walking toward the far side is not")
+	t.check(not street.is_headed_from_the_far_side(Vector2(1.0, 1.0).normalized()), "nor diagonally toward it")
+	t.check(street.is_headed_from_the_far_side(Vector2.LEFT), "walking away from it is")
+	t.check(street.is_headed_from_the_far_side(Vector2(-1.0, 1.0).normalized()), "and diagonally away from it")
+	# A heading turned `degrees` from the street's line (which runs down the screen) toward the way away from the far side.
+	for hand: float in [1.0, -1.0]:
+		for lean: float in [1.0, 5.0, 20.0, 44.0]:
+			var heading := Vector2(-sin(deg_to_rad(lean)), hand * cos(deg_to_rad(lean)))
+			t.check(not street.is_headed_from_the_far_side(heading),
+					"a heading %d degrees off the street's line, away from the far side, is not from it (hand %d)" % [lean, hand])
+		var round_46 := Vector2(-sin(deg_to_rad(46.0)), hand * cos(deg_to_rad(46.0)))
+		t.check(street.is_headed_from_the_far_side(round_46), "46 degrees off the street's line is (hand %d)" % hand)
+	var bare := FarSidewalk.new(_street(), Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y), Vector2.DOWN)
+	t.check(not bare.is_headed_from_the_far_side(Vector2.LEFT), "a street with no far side has no heading from it")
+
+## **A point is on her side short of the far sidewalk and within the street**: her own sidewalk's lanes and the
+## carriageway are, the far sidewalk is not, and neither is a point past her own sidewalk's outer edge (an alley, or another
+## street's tiles after a turn).
+func _test_a_point_is_on_her_side_short_of_the_far_sidewalk_and_within_the_street(t: TestRunner) -> void:
+	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
+	t.check(street.is_on_her_side(_her_line() + Vector2(-16.0, 40.0)), "a point on her own sidewalk is on her side")
+	t.check(street.is_on_her_side(_her_line() + Vector2(64.0, 40.0)), "one on the carriageway too")
+	t.check(not street.is_on_her_side(_her_line() + Vector2(144.0, 40.0)), "one on the far sidewalk is not")
+	t.check(not street.is_on_her_side(_her_line() + Vector2(-100.0, 40.0)), "nor one past her sidewalk's outer edge")
+
+## **The lane abreast of a point follows the point along the street**: the lane of her sidewalk furthest from a thing, moved
+## to where the thing stands now, so a thing that has walked on is read against the lane beside it and not the one it left.
+func _test_the_lane_abreast_of_a_point_follows_it_along_the_street(t: TestRunner) -> void:
+	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
+	var thing := _her_line() + Vector2(-16.0, 200.0)
+	var lane := street.farthest_lane_abreast_of(thing)
+	t.close_to(lane.x - _her_line().x, 16.0, "the lane is the one furthest across from the thing")
+	t.close_to(street.along_of(lane), street.along_of(thing), "and lies abreast of it along the street")
