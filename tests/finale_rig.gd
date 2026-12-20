@@ -195,7 +195,7 @@ const _SITUATIONS := {
 
 ## *"A route shouldn't go through it in the first place"* (inbox #2390 in jolly-otter), the escape's
 ## walk included: a chain walks the ground of **no calm area but its own stops, each met once, in the
-## order it stops at them**. The walk's calm areas, every one of the day (`FinalePlanner.calm_areas()`),
+## order it stops at them**. The walk's calm areas, every one of the day (`ClosurePlanner.calm_areas()`),
 ## are read off its nodes and must be the stops, in order: a leg across a stop it has left, across one it
 ## has not reached yet, across the other chain's park or across a park that is a stop of neither shows as
 ## a stop met twice, met out of order, or as an area that is none of its stops. **Asked on the last day's
@@ -207,10 +207,12 @@ func _test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to(t: TestRunner)
 		_paint_the_last_day(map)
 		var grid := ReachabilityGrid.build(map)
 		var area_of := {}
-		var areas := FinalePlanner.calm_areas(map, grid)
+		var areas := ClosurePlanner.calm_areas(map)
 		for at in areas.size():
-			for node in areas[at].nodes:
-				area_of[node] = at
+			for tile in map.rect_tiles(areas[at].rect):
+				var node := grid.node_at(tile)
+				if node >= 0 and Tile.is_calm(map.tile_at(tile)):
+					area_of[node] = at
 		var plan := FinalePlanner.route(map)
 		var stops_of: Array[Array] = []
 		for chain: FinalePlanner.Chain in plan.chains:
