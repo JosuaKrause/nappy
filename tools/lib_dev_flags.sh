@@ -18,6 +18,13 @@ _dev_flag_table() {
         | awk 'NF==2'
 }
 
+# Prints "flag what its value may be", one per line, from dev_flags.gd's DEV_FLAG_VALUES: the flags
+# whose range `--help` prints beside their shape.
+_dev_flag_values() {
+    sed -n '/^## DEV_FLAG_VALUES$/,/^## END_DEV_FLAG_VALUES$/p' "$PROJECT_DIR/src/dev/dev_flags.gd" \
+        | sed -e '1d' -e '$d' -e 's/^##[[:space:]]*//'
+}
+
 # Loud failure if the table cannot be found at all -- a renamed marker must not silently make
 # every flag "unknown" (nothing would ever work) or silently accept everything (the whole point
 # of validating). Call once, before trusting the table for anything.
@@ -40,7 +47,7 @@ dev_flag_names() {
 # says what each flag takes without a second, hand-typed copy of the table to drift from it.
 # Semantics (what the value *means*) stay in README.md's own table; this is shape only.
 dev_flag_usage_lines() {
-    local name arity args
+    local name arity args note
     while read -r name arity; do
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
@@ -55,7 +62,8 @@ dev_flag_usage_lines() {
         case "$suffix" in
             *\**) args+=" (repeatable)" ;;
         esac
-        printf '  %s%s\n' "$name" "$args"
+        note="$(_dev_flag_values | awk -v flag="$name" '$1 == flag { $1 = ""; print }')"
+        printf '  %s%s%s\n' "$name" "$args" "${note:+   $note}"
     done < <(_dev_flag_table)
 }
 

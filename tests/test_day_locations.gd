@@ -55,6 +55,19 @@ static func _views() -> _Views:
 	views.views = {ON: PlacementView.View.ON_THE_ROUTE, BESIDE: PlacementView.View.ROUTE_ADJACENT}
 	return views
 
+## A whole block's lot, the fourth block across and the fourth down, for a square to be laid on.
+static func _square_block() -> Rect2i:
+	return Rect2i(Vector2i(Lattices.up().end_of(3), Lattices.across().end_of(3)),
+			Vector2i(Lattices.game().block(), Lattices.game().block()))
+
+## How many `DayLocations.OPEN_CELL` cells the square of `_square_block()` touches: the cells are the map's own
+## grid, so a block that does not start on a cell's edge touches one more each way.
+static func _cells_of_the_square() -> int:
+	var square := _square_block()
+	var first := square.position / DayLocations.OPEN_CELL
+	var last := (square.end - Vector2i.ONE) / DayLocations.OPEN_CELL
+	return (last.x - first.x + 1) * (last.y - first.y + 1)
+
 static func _segment(key: Vector3i) -> StreetNetwork.Segment:
 	return StreetNetwork.Segment.new(Lattices.game(), Vector2i(key.x, key.y), key.z == 0)
 
@@ -91,8 +104,8 @@ func _test_a_street_is_three_sections_along_its_length(t: TestRunner) -> void:
 		lengths.append(tiles.size.x)
 		x = tiles.end.x
 	t.check(x == rect.end.x, "and the three reach the street's far end")
-	t.check(lengths == ([3, 2, 3] as Array[int]),
-			"a block of 8 tiles is split 3, 2 and 3, so the street has a middle (%s)" % [lengths])
+	t.check(lengths == ([3, 4, 3] as Array[int]),
+			"a block of 10 tiles is split 3, 4 and 3, so the street has a middle (%s)" % [lengths])
 
 func _test_each_street_is_filed_under_the_view_it_is_told(t: TestRunner) -> void:
 	var locations := DayLocations.lay_out(CityMap.new(Lattices.game()), _views())
@@ -195,14 +208,15 @@ static func _grounds_of(locations: DayLocations, kind: int) -> Array[Location]:
 	return found
 
 ## **The ground beyond the streets** (the player's "yes" to a group of locations per kind of ground,
-## inbox #1185 in gentle-owl): on a bare lattice painted with an alley six tiles long, a square eight tiles across
+## inbox #1185 in gentle-owl): on a bare lattice painted with an alley six tiles long, a square a block across
 ## and one crossing in a junction box, the alley is three locations along its length, the square a
-## grid of four cells, and the junction box one location, each told the view the corridor gives it.
+## grid of the `DayLocations.OPEN_CELL` cells it touches, and the junction box one location, each told the
+## view the corridor gives it.
 func _test_the_ground_beyond_the_streets_has_its_own_locations(t: TestRunner) -> void:
 	var map := CityMap.new(Lattices.game())
-	var alley := Rect2i(Vector2i(20, 6), Vector2i(2, 6))
+	var alley := Rect2i(Vector2i(Lattices.up().end_of(1), Lattices.across().end_of(0)), Vector2i(2, 6))
 	map.fill_rect(alley, GameEnums.TileType.ALLEY)
-	var square := Rect2i(Vector2i(48, 48), Vector2i(8, 8))
+	var square := _square_block()
 	map.fill_rect(square, GameEnums.TileType.SQUARE)
 	var box := Lattices.game().box_origin(Vector2i(3, 3))
 	map.set_tile(box + Vector2i(2, 2), GameEnums.TileType.CROSSING)
@@ -220,8 +234,13 @@ func _test_the_ground_beyond_the_streets_has_its_own_locations(t: TestRunner) ->
 		for y in range(cell.tiles().position.y, cell.tiles().end.y):
 			for x in range(cell.tiles().position.x, cell.tiles().end.x):
 				covered[Vector2i(x, y)] = true
-	t.check(cells.size() == 4 and covered.size() == 64,
-			"a square of 8 by 8 tiles is a grid of four cells covering it (%d cells)" % cells.size())
+	var every_tile := true
+	for y in range(square.position.y, square.end.y):
+		for x in range(square.position.x, square.end.x):
+			every_tile = every_tile and covered.has(Vector2i(x, y))
+	t.check(cells.size() == _cells_of_the_square() and every_tile,
+			"a square a block across is a grid of the cells it touches, covering it (%d cells of %d)"
+			% [cells.size(), _cells_of_the_square()])
 	var junctions := _grounds_of(locations, Location.Kind.JUNCTION)
 	var lattice := StreetNetwork.junction_count()
 	var the_box: Location = null
@@ -325,7 +344,7 @@ func _test_each_kind_of_location_takes_its_own_ground(t: TestRunner) -> void:
 ## open cell holding it; a tile no location holds names none.
 func _test_a_tile_names_the_location_holding_it(t: TestRunner) -> void:
 	var map := CityMap.new(Lattices.game())
-	var square := Rect2i(Vector2i(48, 48), Vector2i(8, 8))
+	var square := _square_block()
 	map.fill_rect(square, GameEnums.TileType.SQUARE)
 	var locations := DayLocations.lay_out(map, _views())
 	var segment := _segment(BESIDE)
@@ -348,7 +367,7 @@ func _test_a_tile_names_the_location_holding_it(t: TestRunner) -> void:
 ## open to a phase; every other location stays open.
 func _test_a_fixed_part_holds_its_location(t: TestRunner) -> void:
 	var map := CityMap.new(Lattices.game())
-	var square := Rect2i(Vector2i(48, 48), Vector2i(8, 8))
+	var square := _square_block()
 	map.fill_rect(square, GameEnums.TileType.SQUARE)
 	var locations := DayLocations.lay_out(map, _views())
 	var open_before := locations.open_locations().size()
@@ -367,8 +386,8 @@ func _test_a_fixed_part_holds_its_location(t: TestRunner) -> void:
 ## a street's sections before its sidewalks, and a location a fixed part holds among them.
 func _test_every_location_is_answered_once(t: TestRunner) -> void:
 	var map := CityMap.new(Lattices.game())
-	map.fill_rect(Rect2i(Vector2i(20, 6), Vector2i(2, 6)), GameEnums.TileType.ALLEY)
-	map.fill_rect(Rect2i(Vector2i(48, 48), Vector2i(8, 8)), GameEnums.TileType.SQUARE)
+	map.fill_rect(Rect2i(Vector2i(Lattices.up().end_of(1), Lattices.across().end_of(0)), Vector2i(2, 6)), GameEnums.TileType.ALLEY)
+	map.fill_rect(_square_block(), GameEnums.TileType.SQUARE)
 	var locations := DayLocations.lay_out(map, _views())
 	var segment := _segment(BESIDE)
 	var held := locations.holding(segment.tile_rect().get_center(), GameEnums.TileType.ROAD)
@@ -379,9 +398,9 @@ func _test_every_location_is_answered_once(t: TestRunner) -> void:
 	for location in all:
 		once[location] = true
 	var streets := map.street_segments().size()
-	var expected := streets * 9 + 3 + 4 + _grounds_of(locations, Location.Kind.JUNCTION).size()
+	var expected := streets * 9 + 3 + _cells_of_the_square() + _grounds_of(locations, Location.Kind.JUNCTION).size()
 	t.check(all.size() == expected and once.size() == all.size(),
-			"every location once: nine a street, three of the alley, four of the square, a box each "
+			"every location once: nine a street, three of the alley, the square's cells, a box each "
 			+ "(%d of %d)" % [all.size(), expected])
 	t.check(all.has(held) and held.is_taken(), "a location a fixed part holds among them")
 	var first_sidewalk := -1
@@ -402,7 +421,7 @@ func _test_every_location_is_answered_once(t: TestRunner) -> void:
 ## while a location of no street's run is its whole.
 func _test_each_location_is_part_of_its_whole(t: TestRunner) -> void:
 	var map := CityMap.new(Lattices.game())
-	var alley := Rect2i(Vector2i(20, 6), Vector2i(2, 6))
+	var alley := Rect2i(Vector2i(Lattices.up().end_of(1), Lattices.across().end_of(0)), Vector2i(2, 6))
 	map.fill_rect(alley, GameEnums.TileType.ALLEY)
 	var square := Rect2i(Vector2i(50, 50), Vector2i(6, 6))
 	map.fill_rect(square, GameEnums.TileType.SQUARE)

@@ -478,17 +478,19 @@ static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNet
 			return named
 	if picked == null:
 		return null
-	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked), trees)
+	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked, map, segment), trees)
 	return SitedSeal.new(segment, picked, along, _place(rows, map, segment, picked, along))
 
 ## **A mouth's named picture, standing where it teaches**, or null where it is refused. The picture is
 ## the lesson, so it is never swapped for a narrower one: the caller rolls the soft pair instead. It
 ## stands on the first tile in from the junction box whose centre is past how far the picture's field
-## reaches along the street (`EventDef.heard_within()`, 96px for the crash, so the fourth tile, 112px
-## in) and past its bodies and hers, so the field reaches no tile of the box and the box and her line
-## through it are free: the crash is felt walking up to the mouth, never from the route. It is also the
-## last tile of the mouth's half of the street, which is the route's kept ground, so no other branch
-## runs there. Refused where a street tree stands across that tile, where a body with hers beside it
+## reaches along the street (`EventDef.heard_within()`, 96px for the crash) and past its bodies and hers
+## as long as the mouth's street makes them (`_reach_of()`), so the field reaches no tile of the box and
+## the box and her line through it are free: the crash is felt walking up to the mouth, never from the
+## route. It stands within the mouth's half of the street, which is the route's kept ground, so no other
+## branch runs there: on a street running across, the crash's half of the street (120px) and her body
+## put it on the fifth tile, 144px in, the last of the half; on one running up it needs the sixth and is
+## refused. Refused where the tile lies past the mouth's half, where a street tree stands across that tile, where a body with hers beside it
 ## covers a cell the walk carries (`RouteSource.carries_a_route()`), where a tile of the box lies in the
 ## field, where the picture is not offered on that day or on that street, and where the mouth is a
 ## pedestrian street the picture does not close.
@@ -502,10 +504,13 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 	for id in candidate.def_ids:
 		field_reach = maxf(field_reach, rows.by_id(id).heard_within())
 	var steps_in := maxi(ceili(field_reach / float(Tuning.TILE_SIZE) - 0.5),
-			ceili(_reach_of(rows, candidate) / float(Tuning.TILE_SIZE) - 0.5))
+			ceili(_reach_of(rows, candidate, map, segment) / float(Tuning.TILE_SIZE) - 0.5))
 	var base: int = (segment.mouth_rect(at_a).position.x if segment.horizontal
 			else segment.mouth_rect(at_a).position.y)
 	var along := base + (1 if at_a else -1) * steps_in
+	var rect := segment.tile_rect()
+	if steps_in >= (rect.size.x if segment.horizontal else rect.size.y) / 2:
+		return null
 	if _crosses_a_tree(segment, along, trees):
 		return null
 	var bodies := _place(rows, map, segment, candidate, along)
@@ -555,12 +560,16 @@ static func named_mouth_notes(map: CityMap, seals: Array[EventPlan], tutorial: T
 static func _seals_a_tutorial_mouth(rows: EventCatalogue, candidate: Candidate) -> bool:
 	return candidate.strength == Strength.SOFT and not _is_left_out_of_a_mouth(rows, candidate)
 
-## How far from a body's centre `candidate` keeps her centre: its widest row's
-## `obstructs_within()` and her own body.
-static func _reach_of(rows: EventCatalogue, candidate: Candidate) -> float:
+## How far from a body's centre `candidate` keeps her centre on `segment`: its widest row's
+## `obstructs_within()` as long as `segment`'s street makes it (`EventDef.on_the_street_at()`: a body that
+## spans its street is as long as the street it stands on, where the catalogue's row is the widest
+## street's), and her own body.
+static func _reach_of(rows: EventCatalogue, candidate: Candidate, map: CityMap,
+		segment: StreetNetwork.Segment) -> float:
+	var on_it := map.tile_rect_to_world(segment.tile_rect()).get_center()
 	var reach := 0.0
 	for id in candidate.def_ids:
-		reach = maxf(reach, rows.by_id(id).obstructs_within())
+		reach = maxf(reach, rows.by_id(id).on_the_street_at(on_it).obstructs_within())
 	return reach + Tuning.PLAYER_BODY_RADIUS
 
 ## Where along `segment` a seal at its `at_a` mouth stands, for a body keeping her centre
@@ -615,7 +624,7 @@ static func runs_through(segment: StreetNetwork.Segment, cells: RouteCells, open
 ## The escape's own seal pictures, in the brief's own words: *"burnt cars, blockades, craters,
 ## etc. block paths through the city."* All four are `intensity = 0.0` rows, which is the same
 ## rule the day's candidates keep — *"static blockages in general shouldn't increase excitement"* —
-## and it matters more here than on a day, because a loud wall either side of a 192px chain street
+## and it matters more here than on a day, because a loud wall either side of a chain street
 ## would price the one route through the city as if she were walking through the walls.
 ##
 ## `roadblock`, whose own badge picture is `checkpoint_block.svg`, is deliberately not one of them
@@ -1398,7 +1407,7 @@ static func alley_mouth_wall(map: CityMap, rect: Rect2i, vertical: bool, at_star
 ##
 ## **The soft rows, where the pictures have any**, since they are sidewalk-sized: a day's
 ## alley-mouth rows are its soft seals. Pictures that seal hard only — the escape's, sized for a
-## 192px street — offer every row, and fitting the mouth is what keeps the widest of them out of the
+## street — offer every row, and fitting the mouth is what keeps the widest of them out of the
 ## buildings either side: the collapsed frontage stood its six tiles of timber across a two-tile
 ## alley and over the roofs. *(Inbox #785 in minty-lemur, 2026-10-18: "does the escape use the same
 ## placement rules as the regular game? it doesn't seem like it does. it should, though. I saw wood

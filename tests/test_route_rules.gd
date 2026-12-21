@@ -72,16 +72,17 @@ static func _at(map: CityMap, id: String, tile: Vector2i) -> EventPlan:
 	return plan
 
 ## A tile of the street north of `ALLEY_BLOCK`, one a route is walked along in the cases below:
-## the route's sidewalk is its south one, `ROUTE_SIDEWALK_ROWS`, one band of 8 tiles by 2.
-const WALKED_STREET_TILE := Vector2i(38, 30)
+## the route's sidewalk is its south one, `ROUTE_SIDEWALK_ROWS`, one band of a block's 10 tiles by 2. On the street's road,
+## level with the block's fifth column.
+const WALKED_STREET_TILE := Vector2i(45, 34)
 ## The two tiles of that band, one on each of its rows in one column, where a food cart (a body 14px
 ## across, which closes one row of the band and not both) stands alone and two close the band. A
 ## delivery van is not used: its body (22px, with her own radius) closes both rows of the band by
 ## itself, so no pair of them could say anything about the second one.
-const CART_NORTH := Vector2i(38, 32)
-const CART_SOUTH := Vector2i(38, 33)
-## A tile of the street south of the alley block, the street the pacing case stands on.
-const PACING_STREET_TILE := Vector2i(38, 44)
+const CART_NORTH := Vector2i(45, 36)
+const CART_SOUTH := Vector2i(45, 37)
+## A tile of the street south of the alley block, the street the pacing case stands on: its road, in the same column.
+const PACING_STREET_TILE := Vector2i(45, 50)
 
 ## The drawn corridor of the first case: the street of `WALKED_STREET_TILE` with a route on its south
 ## sidewalk, so that sidewalk is the one walked entry.
@@ -227,9 +228,10 @@ func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestR
 static func _far_from_the_routes() -> Vector2i:
 	return WALKED_STREET_TILE + Vector2i(0, Lattices.across().period() * 3)
 
-## **A van that shuts the sidewalk a man's beat leaves her is refused**, whichever way he walks: from the middle of the
-## north sidewalk, eight tiles west or east, his lens is never off a stretch of it, and the south one is her way along
-## the street. A delivery van on any tile the day offers it there (`RowGround`) stands across that sidewalk and leaves
+## **A van that shuts the sidewalk a man's beat leaves her is refused**, whichever way he walks: from either end of the
+## north sidewalk, his ten tiles along it, his lens is never off a stretch of it, and the south one is her way along
+## the street. A beat that reaches further than the street's own tiles, into the junction box's wider ones, is longer
+## than twice his reach and leaves no ground he never leaves, so the beats here start at the street's ends. A delivery van on any tile the day offers it there (`RowGround`) stands across that sidewalk and leaves
 ## under the 28px she needs on both sides of it, while what it charges her for covers one of the two tiles alone. Each
 ## beat is drawn on a seed of its own, so both ways are asked every run.
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
@@ -241,7 +243,7 @@ func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var offered := EventScheduler.row_ground(map, corridor).offers_for_role(
 			Shipped.rows().by_id("delivery_van"), GameEnums.BlockerRole.WALL)
 	# How far along the street he starts, the seed his beat is drawn on and the way that seed sends him.
-	for beat: Array in [[3, 1, -1], [4, 2, 1]]:
+	for beat: Array in [[9, 1, -1], [0, 2, 1]]:
 		var start := street.position + Vector2i(int(beat[0]), 0)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(beat[1])
@@ -285,21 +287,21 @@ func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 # ------------------------------------------------------------- the route's ground ---
 
 ## The block the alley is painted over, and the alley a route runs down it: the block's whole
-## interior is alley ground, and the route runs down two of its columns near its west side, from
-## the street north of the block to the street south of it.
+## interior is alley ground, and the route runs down two of its columns near its west side (its second and third),
+## from the street north of the block to the street south of it.
 const ALLEY_BLOCK := Vector2i(2, 2)
-const ROUTE_COLUMNS: Array[int] = [35, 36]
+const ROUTE_COLUMNS: Array[int] = [42, 43]
 ## The row of the alley the bodies are stood on, in the block's middle.
-const ALLEY_ROW := 38
+const ALLEY_ROW := 43
 ## The street north of the block: its far (north) sidewalk's outer row, and the south sidewalk band
 ## the route walks, whose frontage row (against the alley block) the body is stood on.
-const FAR_SIDEWALK_ROW := 28
-const ROUTE_SIDEWALK_ROWS: Array[int] = [32, 33]
-## The home, against the south edge of a block well east of the alley, so its door opens onto the
-## street south of that block, a street no route of the cases runs along; and the tile of that
-## street's near sidewalk the body is stood on.
-const HOME := Rect2i(65, 40, 2, 2)
-const ON_THE_HOME_STREET := Vector2i(66, 43)
+const FAR_SIDEWALK_ROW := 32
+const ROUTE_SIDEWALK_ROWS: Array[int] = [36, 37]
+## The home, on the middle two columns of block (4, 2) against its south edge, well east of the alley, so its door
+## opens onto the street south of that block, a street no route of the cases runs along; and the tile of that street's
+## near sidewalk the body is stood on, its inner row.
+const HOME := Rect2i(79, 46, 2, 2)
+const ON_THE_HOME_STREET := Vector2i(80, 49)
 
 ## A corridor whose routes run along exactly `tiles`, the one question the ground rule asks of it.
 class _Route extends Corridor:
@@ -429,17 +431,20 @@ static func _pacing(map: CityMap, from: Vector2i, to: Vector2i) -> EventPlan:
 ## **The home street is part of her line**: a burst water main in the middle of the street the front
 ## door opens onto, whose field crosses both its sidewalks and stops short of the junction boxes at its
 ## ends, cuts her line from the door and is refused by the line rule; the same burst in the middle of
-## a street far from the home street stands. The corridor names the home street and no route.
+## a street far from the home street stands. The corridor names the home street and no route. A seal is
+## stood on its street's middle, as what spans a street is placed, not on a tile's.
 func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 	var map := _alley_map()
 	var home_street := ClosurePlanner.home_street(map)
 	var corridor := FakeCorridor.new().set_home_street(home_street.key())
 	var rule := RouteLineRule.new(RouteLineGround.new(map, corridor))
 	var burst := Shipped.rows().by_id("burst_water_main")
-	var home := home_street.tile_rect().get_center()
-	var far := home + Vector2i(0, Lattices.across().period() * 3)
-	var on_the_home_street := EventPlan.new(burst, map.tile_to_world(home))
-	var off_the_routes := EventPlan.new(burst, map.tile_to_world(far))
+	var home_at := map.tile_rect_to_world(home_street.tile_rect()).get_center()
+	var home := map.world_to_tile(home_at)
+	var far_at := home_at + Vector2(0.0, Lattices.across().period_px() * 3.0)
+	var far := map.world_to_tile(far_at)
+	var on_the_home_street := EventPlan.new(burst, home_at)
+	var off_the_routes := EventPlan.new(burst, far_at)
 	t.check(_crosses_the_street_and_stops_short_of_its_boxes(burst, on_the_home_street),
 			"the burst counts against her line, and its field crosses the street but stops short "
 			+ "of the boxes at its ends")
@@ -450,10 +455,10 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 
 static func _crosses_the_street_and_stops_short_of_its_boxes(burst: EventDef, plan: EventPlan) -> bool:
 	var half_a_street := Lattices.across().width_px() / 2.0
-	var half_a_block := Lattices.game().block() * Tuning.TILE_SIZE / 2.0
+	var half_a_block := (Lattices.up().start_px(1) - Lattices.up().end_px(0)) / 2.0
 	return plan.counts_against_the_line() \
-			and burst.line_reach() > half_a_street - Tuning.TILE_SIZE / 2.0 \
-			and burst.line_reach() < half_a_block - Tuning.TILE_SIZE / 2.0
+			and burst.line_reach() > half_a_street \
+			and burst.line_reach() < half_a_block
 
 ## **The corridor the game builds hands the line rule the street she starts in**: on a generated
 ## day, `Corridor.of(tree)` carries the tree's home street, and the burst in the middle of it is
@@ -467,17 +472,20 @@ func _test_the_home_street_is_part_of_her_line_in_the_real_corridor(t: TestRunne
 	var corridor := Corridor.of(tree)
 	var rule := RouteLineRule.new(RouteLineGround.new(map, corridor))
 	var burst := Shipped.rows().by_id("burst_water_main")
-	var home := tree.street_it_starts_in().tile_rect().get_center()
-	var far := Vector2i(-1, -1)
+	var home_at := map.tile_rect_to_world(tree.street_it_starts_in().tile_rect()).get_center()
+	var home := map.world_to_tile(home_at)
+	var far_at := Vector2.INF
 	for segment in map.street_network().segments():
-		var middle := segment.tile_rect().get_center()
-		if far == Vector2i(-1, -1) and corridor.depth(middle) >= 3 \
-				and map.tile_at(middle) == GameEnums.TileType.ROAD:
-			far = middle
-	t.check(far != Vector2i(-1, -1), "there is a street far from every route")
-	t.check(not rule.allows(EventPlan.new(burst, map.tile_to_world(home)), home, NONE, NONE),
+		var middle := map.tile_rect_to_world(segment.tile_rect()).get_center()
+		if far_at == Vector2.INF and corridor.depth(map.world_to_tile(middle)) >= 3 \
+				and map.tile_at(map.world_to_tile(middle)) == GameEnums.TileType.ROAD:
+			far_at = middle
+	t.check(far_at != Vector2.INF, "there is a street far from every route")
+	if far_at == Vector2.INF:
+		return
+	t.check(not rule.allows(EventPlan.new(burst, home_at), home, NONE, NONE),
 			"in the middle of the home street the real corridor carries, it is refused")
-	t.check(rule.allows(EventPlan.new(burst, map.tile_to_world(far)), far, NONE, NONE),
+	t.check(rule.allows(EventPlan.new(burst, far_at), map.world_to_tile(far_at), NONE, NONE),
 			"in the middle of a street far from every route it stands")
 
 ## **Which tiles of a street are carriageway is that street's own**: on a lattice whose streets up the screen are seven tiles

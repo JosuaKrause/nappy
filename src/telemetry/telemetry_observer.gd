@@ -50,7 +50,7 @@ const TURN_FOLLOW_RATE := 1.5
 ## velocity and the clock of the tick that has just been stepped, however the tree is ordered.
 const PHYSICS_PRIORITY := 100
 
-## How close to a barrier counts as having seen it. A street is six tiles wide, so this is
+## How close to a barrier counts as having seen it. A street is 240 or 288px wide, so this is
 ## roughly "standing at the junction it is visible from", which is where a closure is meant
 ## to become a decision.
 const CLOSURE_SIGHT := 200.0

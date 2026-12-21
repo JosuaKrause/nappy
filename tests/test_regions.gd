@@ -818,8 +818,9 @@ func _test_closures_and_seals_never_land_on_a_boundary(t: TestRunner) -> void:
 ## *(inbox #1186 in gentle-owl: "traffic on the main road always needs to be able to go from the
 ## tunnel to the bridge unhindered")*. Over every wall day: every crossing of a region boundary on
 ## the spine is a door, whatever the tree says, never a wall; its gate lets the cars through
-## (`GateState.holds_cars()` false, the boom up from the morning); no wall body's circle reaches a
-## tile of the spine's carriageway, and no closure lands on the spine. The wall's bodies are every
+## (`GateState.holds_cars()` false, the boom up from the morning); no wall body's footprint, the tiles
+## its body covers as the day records them (`EventSpawner.footprint_of()`), is a tile of the spine's
+## carriageway, and no closure lands on the spine. The wall's bodies are every
 ## body of the region plan that closes ground, so with them a car meets nothing of the plan's
 ## anywhere along the main road.
 ##
@@ -865,7 +866,8 @@ func _test_the_main_road_is_never_walled(t: TestRunner) -> void:
 						% [map.city_seed(), day, segment.key()])
 			var covered: Dictionary[Vector2i, bool] = {}
 			for body in plan.wall_plans():
-				_add_circle(map, covered, body.placed_at(), body.obstructs_within())
+				for tile in EventSpawner.footprint_of(BodyStance.of_plan(map, body)):
+					covered[tile] = true
 			var on_the_road := 0
 			for tile in covered:
 				if carriageway.has(tile):
@@ -1226,9 +1228,10 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 			checked += 1
 			# The carriageway band on the cross-street axis: the middle of the street's own cross-section,
 			# with a sidewalk of pavement on either side of it.
+			var section := Lattices.game().streets(not segment.horizontal)
 			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
-					+ Lattices.game().sidewalk() * Tuning.TILE_SIZE
-			var road_width: float = Lattices.game().streets(not segment.horizontal).road_px()
+					+ section.sidewalk_px()
+			var road_width: float = section.road_px()
 			var across_high := across_low + road_width
 			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x
 			var gate_along: float = gate.placed_at().x if segment.horizontal else gate.placed_at().y
@@ -1296,7 +1299,7 @@ func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t:
 func _test_the_walls_road_body_spans_its_road(t: TestRunner) -> void:
 	# Each lattice's road and widest seam, for its street running up and then for the one running across.
 	var by_hand: Array[Array] = [
-		[Lattices.game(), 64.0, 0.0, 64.0, 0.0],
+		[Lattices.square_tiles(), 64.0, 0.0, 64.0, 0.0],
 		[Lattices.seven_up_six_across(8, 2), 96.0, 0.0, 64.0, 0.0],
 		[Lattices.nine_up_eight_across(8, 2), 160.0, 0.0, 128.0, 0.0],
 		[Lattices.the_players_streets(), 128.0, 8.0, 96.0, 4.0],

@@ -1,6 +1,6 @@
 # The design of one rule for speeds and distances
 
-**A structural design, by two planners' debate, made once the new streets are switched on** (golden-pelican's step G, which it waits for). The design comes first; its build steps are filed from the signed plan, and the steps that measure timings (curly-marmot's plan, T1 and T3) wait for that build.
+**A structural design, by two planners' debate, made on the new streets, which are in the game.** The design comes first; its build steps are filed from the signed plan, and the steps that measure timings (curly-marmot's plan, T1 and T3) wait for that build.
 
 **What the player gets:** everything that moves goes slower on the screen up and down than sideways, by the share the camera shortens the ground, so that nothing else behaves differently and feet stay planted at one step rate. The words and the picks are in [README.md](README.md).
 

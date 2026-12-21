@@ -234,11 +234,18 @@ func spanning(span: Span) -> BodySpec:
 
 ## **The same body at the length a street of `street`'s width gives it**: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
 ## half the street for `Span.WHOLE_STREET`, and a capsule of half the road kept to its own rounding for
-## `Span.ROAD`. Itself where it takes its length from no street, and for a street that gives the length
-## it has, so a street the row was written for hands back the same value.
+## `Span.ROAD`, its pieces fitted to the street's road (`BodyPiece.on_a_road_of()`: the crash's two cars cover
+## the road of any street). Itself where it takes its length from no street, and for a street that gives the
+## length and the road it has, so a street the row was written for hands back the same value.
 func on_a_street_of(street: StreetSection) -> BodySpec:
 	if _span == Span.NONE or _shape == null:
 		return self
+	var pieces: Array[BodyPiece] = []
+	var refitted := false
+	for piece in _pieces:
+		var fitted := piece.on_a_road_of(street.road_px())
+		refitted = refitted or fitted != piece
+		pieces.append(fitted)
 	var half_run := 0.5 * street.width_px()
 	var shape: GroundShape = null
 	match _span:
@@ -249,10 +256,11 @@ func on_a_street_of(street: StreetSection) -> BodySpec:
 		_:
 			var rounding := _shape.rounding_radius()
 			shape = GroundShape.segment(maxf(0.0, 0.5 * street.road_px() - rounding), rounding)
-	if is_equal_approx(shape.reach(), _shape.reach()):
+	if is_equal_approx(shape.reach(), _shape.reach()) and not refitted:
 		return self
 	var spec := _copy()
 	spec._shape = shape
+	spec._pieces = pieces
 	return spec._made()
 
 ## Whether it takes its length from the street it stands on (`spanning()`).

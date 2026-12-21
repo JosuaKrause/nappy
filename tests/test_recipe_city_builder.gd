@@ -23,15 +23,17 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 	t.check(_errors(built).is_empty(), "opposite-curb tree recipe constructs: %s" % [built.errors])
 	if not _errors(built).is_empty():
 		return
-	var source := Vector2i(50, 74)
-	var destination := Vector2i(50, 71)
+	var move: Dictionary = (recipe.city.tree_moves as Array)[0]
+	var source := Vector2i(int(move.from[0]), int(move.from[1]))
+	var destination := Vector2i(int(move.to[0]), int(move.to[1]))
 	var pits := {}
 	var map: CityMap = built.map
 	for tree in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
 		pits[tree.tile()] = tree
 	t.check(not pits.has(source) and pits.has(destination),
 			"planning moves the original tree pit across the road")
-	for target: Array in [[50, 73], [51, 71]]:
+	# The road beside the pit, and the sidewalk beside where it goes.
+	for target: Array in [[source.x, source.y - 1], [destination.x + 1, destination.y]]:
 		var invalid: Dictionary = recipe.duplicate(true)
 		invalid.city.tree_moves[0].to = target
 		t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(),

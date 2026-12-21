@@ -506,10 +506,10 @@ func _physics_process(delta: float) -> void:
 	_steering = input_dir
 
 	if input_dir != Vector2.ZERO:
-		velocity = velocity.move_toward(input_dir * top_speed, Tuning.ACCELERATION * delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, input_dir, top_speed, delta)
 		_turn_toward(input_dir.normalized(), delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, Vector2.ZERO, 0.0, delta)
 	_update_view()
 	if _pram_collision:
 		# Unsquashed, unlike `pram_draw_offset()`: the collision body stays in the plain 2D plane
@@ -529,11 +529,11 @@ func _physics_process(delta: float) -> void:
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
 		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
-	# Stride cadence is driven by distance covered, so it stays in step at any speed.
+	# Stride cadence is driven by the ground covered, so it stays in step at any speed and whichever way she goes.
 	if _carrying:
-		_advance_walk_phase(velocity.length() * delta)
+		_advance_walk_phase(current_speed() * delta)
 	else:
-		_pushing.cover(velocity.length() * delta, velocity.length() / Tuning.WALK_SPEED)
+		_pushing.cover(current_speed() * delta, current_speed() / Tuning.WALK_SPEED)
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
 	_alert_left = maxf(0.0, _alert_left - delta)
@@ -541,6 +541,15 @@ func _physics_process(delta: float) -> void:
 		_alert = Alert.NONE
 	_update_camera(delta)
 	queue_redraw()
+
+## **Her velocity as seen, one tick of `delta` on from `from`**: toward `heading`, her steering, at `speed` px of ground
+## a second, by `Tuning.ACCELERATION`, or toward standing with no heading, by `Tuning.FRICTION`. She goes the way she is
+## steered on the screen, and speeds up, goes and slows over the ground she covers (`travel`, `GroundRule.travel()`), so
+## up the screen she is seen to go slower by the share of speeds and takes as long to get there. What a movement script's
+## plan works her walk out by too (`WalkPlan`).
+static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
+	var rate := Tuning.ACCELERATION if heading != Vector2.ZERO else Tuning.FRICTION
+	return travel.seen(travel.of_seen(from).move_toward(travel.of_seen(travel.step(heading, speed)), rate * delta))
 
 ## Her shadow under her and the pram's under the pram where it is drawn this frame, or none while
 ## she carries the baby in her arms and there is no pram. A cast that moved nothing redraws nothing.
@@ -597,7 +606,7 @@ func is_detained() -> bool:
 func is_led() -> bool:
 	return _led
 
-## **The game walks her on by herself**: she goes `heading` at `speed` whatever is held, through
+## **The game walks her on by herself**: she goes `heading` at `speed` px of ground a second whatever is held, through
 ## anything that would stop her, the map's boundary walls included, since the escape's end walks her
 ## past the map's edge into the tunnel or across the bridge (`EscapeWalkIn`). Her body, her gait,
 ## her view and her camera are the ordinary ones; only the steering and the ground are not hers.
@@ -1110,16 +1119,18 @@ func camera() -> Camera2D:
 # ------------------------------------------------------------------ queries ---
 # Consumed by `Baby` to decide how the meters move.
 
+## How much ground she covers a second, whichever way she goes: `Tuning.WALK_SPEED` at a walk. How fast she is seen to go
+## is `velocity`'s own length, less up and down the screen where the share of speeds is under 1.
 func current_speed() -> float:
-	return velocity.length()
+	return _map.ground_rule().travel().length(velocity)
 
 ## True when the rig is close enough to stationary that sleepiness should drain.
 func is_idle() -> bool:
-	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
+	return current_speed() < Tuning.IDLE_SPEED_THRESHOLD
 
 ## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running.
 func run_excess_ratio() -> float:
-	var excess := velocity.length() - Tuning.WALK_SPEED
+	var excess := current_speed() - Tuning.WALK_SPEED
 	if excess <= 0.0:
 		return 0.0
 	return clampf(excess / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 0.0, 1.0)
@@ -1146,7 +1157,7 @@ func _draw() -> void:
 	# and nothing offset in front of her, so the cue over the bundle floats over her own column —
 	# see `_draw_baby_cue()` and `baby_cue_lift()`, both of which already treat a zero offset as
 	# "shares her column" without a branch of their own.
-	var gait := clampf(velocity.length() / Tuning.WALK_SPEED, 0.0, 1.6)
+	var gait := clampf(current_speed() / Tuning.WALK_SPEED, 0.0, 1.6)
 	var drawn := pose(gait)
 
 	if _polygon_shadows:

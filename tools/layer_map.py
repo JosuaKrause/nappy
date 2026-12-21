@@ -97,6 +97,7 @@ FILES: dict[str, str] = {
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
     "src/sprites.gd": "world",
+    "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
@@ -138,6 +139,7 @@ FILES: dict[str, str] = {
     "src/city/shut_lanes.gd": "data",
     "src/city/street_fixture_plan.gd": "model",
     "src/city/street_lane.gd": "data",
+    "src/city/city_sizes.gd": "data",
     "src/city/street_lattice.gd": "data",
     "src/city/street_section.gd": "data",
     "src/city/street_trees.gd": "model",

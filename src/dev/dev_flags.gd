@@ -35,6 +35,13 @@ extends RefCounted
 ##   --day-length    1
 ##   --meters        2
 ##   --chargers      2
+##   --block         1
+##   --tile          1
+##   --streets-up    1
+##   --streets-across 1
+##   --house-rows    1
+##   --archways      1
+##   --up-the-screen 2
 ##   --spawn         1
 ##   --follow        1
 ##   --route         1
@@ -88,6 +95,26 @@ extends RefCounted
 ##   --recipe-manifest 1
 ##   --recipe-draft  1
 ## END_DEV_FLAG_TABLE
+##
+## What a flag's value may be, printed after its shape by `tools/run.sh --help`, for the flags whose
+## range is worth reading there. The numbers are `CitySizes`' own, which `tests/test_city_sizes.gd` holds
+## these lines to.
+##
+## DEV_FLAG_VALUES
+##   --block a block in tiles, wide x deep: 10x13, each way 10 to 14
+##   --tile a tile inside a block in px, wide x high: 32x32, each way an even number, 28 to 48
+##   --streets-up a sidewalk (64 to 108) and the road (64 to 208) of a street running up the screen, in px: 80,128
+##   --streets-across the same of a street running across the screen: 72,96
+##   --house-rows the fewest rows of tiles a building is deep: 2, 4 or 6
+##   --archways the ways into a courtyard: 1 or 2
+## END_DEV_FLAG_VALUES
+## The flags whose every value is a number in one range, with the least and the most it may be:
+## `tools/lib_dev_flags.sh` refuses any other before Godot starts. The numbers are the ones the game refuses
+## by (`GroundRule.takes()`), which `tests/test_run_config.gd` holds these lines to.
+##
+## DEV_FLAG_RANGES
+##   --up-the-screen 0.4 1
+## END_DEV_FLAG_RANGES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
 ## that supply the input themselves. A run Godot's own movie writer records (`--write-movie`, which
@@ -190,9 +217,9 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `ground_rule_override()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
-## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
+## `frame_record_requested()`, `polygon_shadows_requested()`, `city_sizes_asked()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
 ## leaves only through the browser's download when the player taps its page button. Open on a debug
 ## build whatever the page says, and on a release page once `readout_requested()` holds, so a
@@ -212,7 +239,7 @@ static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
-	"polygonshadows",
+	"polygonshadows", "block", "tile", "streets-up", "streets-across", "house-rows", "archways", "up-the-screen",
 ]
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
@@ -460,6 +487,58 @@ static func _parse_charger_timing(warning: String, reach: String) -> Vector2:
 			% [warning, reach, Tuning.OFFSCREEN_WARNING_MIN]) + "%.2f to %.2f, ignoring the flag"
 			% [ChargerTiming.LEAST_REACH, ChargerTiming.MOST_REACH])
 	return Vector2(-1.0, -1.0)
+
+## **The sizes of the city that were asked for**, each setting's name (`CitySizes.SETTINGS`: `block`, `tile` and
+## the others) to the words it was given, from `--block 10x13` or, in the open bundle, from `?block=10x13`. What the
+## words mean and whether a city can be laid out on them are `CitySizes.read()`'s.
+func city_sizes_asked() -> Dictionary:
+	var asked := {}
+	for setting: String in CitySizes.SETTINGS:
+		var word := _word_after("--" + setting)
+		if "--" + setting in active_args():
+			asked[setting] = word
+		elif live_debug_requested():
+			for parameter in _query.trim_prefix("?").split("&"):
+				var pair := parameter.split("=", true, 1)
+				if pair.size() == 2 and pair[0] == setting:
+					asked[setting] = pair[1].uri_decode()
+	return asked
+
+## `--up-the-screen <speeds> <distances>` (or `?up-the-screen=speeds,distances` in the open bundle): how fast movers go
+## and how far reaches go up and down the screen beside sideways, in place of the shipped rule
+## (`GroundRule.shipped()`), so the two can be tried by playing. Null for "not given", and for a pair that is refused.
+func ground_rule_override() -> GroundRule:
+	var args := active_args()
+	var index := args.find("--up-the-screen")
+	if index != -1 and index + 2 < args.size():
+		return _parse_ground_rule(args[index + 1], args[index + 2])
+	if live_debug_requested():
+		return _ground_rule_from_query(_query)
+	return null
+
+## The bare parsing of `?up-the-screen=`: anything but two comma-separated words refuses the whole value with
+## `push_warning`, and the two are read as `--up-the-screen`'s are.
+static func _ground_rule_from_query(query: String) -> GroundRule:
+	for parameter in query.trim_prefix("?").split("&"):
+		var pair := parameter.split("=", true, 1)
+		if pair.size() != 2 or pair[0] != "up-the-screen":
+			continue
+		var words := pair[1].split(",")
+		if words.size() == 2:
+			return _parse_ground_rule(words[0], words[1])
+		push_warning("?up-the-screen: '%s' is not two comma-separated numbers, ignoring" % pair[1])
+		return null
+	return null
+
+## The bare parsing of the two shares. One that is no number, or that the rule does not take, refuses the whole flag with
+## `push_warning` rather than being clamped, as `--chargers` does.
+static func _parse_ground_rule(speeds: String, distances: String) -> GroundRule:
+	if speeds.is_valid_float() and distances.is_valid_float() \
+			and GroundRule.takes(float(speeds)) and GroundRule.takes(float(distances)):
+		return GroundRule.new(float(speeds), float(distances))
+	push_warning("--up-the-screen: '%s %s' is not two numbers from %.1f to 1, ignoring the flag"
+			% [speeds, distances, GroundRule.LEAST])
+	return null
 
 ## `--overview` frames the whole city at once.
 func overview_requested() -> bool:

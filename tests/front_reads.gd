@@ -4,8 +4,8 @@ extends RefCounted
 ## A building paints its front through the `FrontDrawer` it is handed (`Building.equip()`), and
 ## `RecordingFrontDrawer` records every picture it is told to paint instead of painting it. This reads
 ## the record by where each picture was put, in the building's own space: a wall cell's top-left
-## corner is `(-columns() * TILE / 2 + col * TILE, -(row + 1) * TILE)`, rows counted north from the
-## ground line, and a picture stood on its foot (a door, a balcony, the portico) is put at the middle
+## corner is `(left_edge() + col * TILE, -(row + 1) * TILE)`, rows counted north from the ground line,
+## with the last column drawn back to the lot's east edge (`Building.columns()`), and a picture stood on its foot (a door, a balcony, the portico) is put at the middle
 ## of its bottom edge. That layout is the front's drawn geometry, so a suite asking where a window or
 ## a door shows asks the picture and not a member of the building that decided it.
 ##
@@ -95,10 +95,13 @@ static func door_pictures() -> Array[StringName]:
 
 ## The local x of the left edge of column 0.
 func left_edge() -> float:
-	return -building.columns() * TILE * 0.5
+	return building.column_span(0).x - building.global_position.x
 
 ## The column a picture painted with its top-left corner at x `at_x` starts in.
 func column_of_corner(at_x: float) -> int:
+	var last := building.columns() - 1
+	if is_equal_approx(at_x + building.global_position.x, building.column_span(last).x):
+		return last
 	return roundi((at_x - left_edge()) / TILE)
 
 ## The column a picture stood with the middle of its bottom edge at x `foot_x` stands in.

@@ -950,7 +950,9 @@ func _test_a_day_started_through_the_manager_is_planned_on_its_streets(t: TestRu
 ## hand is deterministic where waiting for the scheduler to place one on some day would not be.
 func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("alley_robbery")
-	var plan := EventPlan.new(def, Vector2(500.0, 500.0))
+	# On the sidewalk at a corner of the second junction's box, open ground she is seen across.
+	var corner := Vector2(Lattices.up().start_of(1) + 1, Lattices.across().start_of(1) + 1)
+	var plan := EventPlan.new(def, Lattices.px_at(corner + Vector2(0.5, 0.5)))
 	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
 	_stage.events().start_recipe([plan] as Array[EventPlan], DaySpec.for_day(1), 1,
 			plan.placed_at())
@@ -1136,7 +1138,7 @@ func _live(plan: EventPlan) -> EventInstance:
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
 ## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
 ##   only with her own walking and never jumps to another piece of ground;
-## - **he is created once his second is up, on a sidewalk, wholly out of sight, with his telegraph
+## - **he is created once his second is up, on a sidewalk, at a place wholly out of her sight, with his telegraph
 ##   spent**, and he comes into sight as soon as he moves — or, where the ground just out of sight is
 ##   a cross street's carriageway and his sidewalk is beyond it, as soon as he has ridden that far —
 ##   which takes the badge down.
@@ -1180,9 +1182,11 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	edge.setup(manager, player)
 	manager.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	var created: Array[EventInstance] = []
+	var placed: Array[Vector2] = []
 	var where := func(at: Vector2) -> Vector2:
 		return PendingWarning.down_her_line(map, def, at, Vector2.UP, VisibleView.around(at, null))
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
+		placed.append(place)
 		var path := PendingWarning.route_down_her_line(map, place, at, Vector2.UP)
 		# Created as the game's own arrival creates him (`EventSpawner.spawn_warned()`), so he is
 		# in the manager's own list and the edge measures him as it does the game's own badge.
@@ -1249,9 +1253,10 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		var view := VisibleView.around(her, null)
 		t.check(ground.has(map.tile_at(map.world_to_tile(bike.global_position))),
 				"on a sidewalk")
+		# Where he is created, before the step of the same frame that starts him onto the screen.
 		t.check(SpawnSiting.is_out_of_sight(view, EventFootprints.footprint_of(def), her,
-				bike.global_position),
-				"wholly out of sight the frame he exists")
+				placed[0]),
+				"at a place wholly out of sight the frame he exists (%s, now %s)" % [placed[0], bike.global_position])
 		t.check(not bike.is_telegraphing(), "with his telegraph already spent, so he can end the day")
 		# He rides on under the manager's own ticks, she standing where she was left.
 		var seen := {"since": 0.0, "into_sight": INF, "gone": INF}

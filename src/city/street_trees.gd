@@ -232,7 +232,7 @@ static func _too_close_to_a_run_on_the_same_line(lattice: StreetLattice, run: Ru
 static func _min_run_gap_blocks(lattice: StreetLattice, horizontal: bool) -> int:
 	var period := lattice.cross_streets(not horizontal).period()
 	var tiles_needed := _pit_spacing(lattice, horizontal) / float(Tuning.TILE_SIZE)
-	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + lattice.block() - 1) \
+	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + lattice.cross_streets(not horizontal).block() - 1) \
 			/ float(period))
 	return maxi(gap, 1)
 
@@ -283,7 +283,7 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 		var segment_key := Vector3i(block, run.index, 0) if run.horizontal \
 				else Vector3i(run.index, block, 1)
 		var base := crossing.end_of(block)
-		for k in range(_MOUTH_MARGIN_TILES, lattice.block() - _MOUTH_MARGIN_TILES):
+		for k in range(_MOUTH_MARGIN_TILES, crossing.block() - _MOUTH_MARGIN_TILES):
 			var along_tile := base + k
 			var tile := Vector2i(along_tile, cross_tile) if run.horizontal \
 					else Vector2i(cross_tile, along_tile)

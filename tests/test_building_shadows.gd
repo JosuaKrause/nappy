@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 func _drawn_over(t: TestRunner, rects: Array[Rect2i]) -> Dictionary:
 	var drawer := RecordingShadowDrawer.new()
 	var shadows := BuildingShadows.new()
+	shadows.use_grid(TileGrid.even())
 	shadows.draw_through(drawer)
 	shadows.set_buildings(rects)
 	t.add_child(shadows)
@@ -69,6 +70,7 @@ func _test_resident_geometry_matches_the_complete_union(t: TestRunner) -> void:
 	var drawer := RecordingShadowDrawer.new()
 	var asked := [0]
 	var shadows := BuildingShadows.new()
+	shadows.use_grid(map.grid())
 	shadows.draw_through(drawer)
 	shadows.use_falls_on(func(_tile: Vector2i) -> bool:
 		asked[0] += 1
@@ -80,7 +82,7 @@ func _test_resident_geometry_matches_the_complete_union(t: TestRunner) -> void:
 					+ " (%d tiles asked about)" % asked[0])
 	t.add_child(shadows)
 	var whole := Rect2(Vector2.ZERO, map.world_size()).grow(
-			BuildingShadows.CHUNK_TILES * BuildingShadows.TILE)
+			BuildingShadows.CHUNK_TILES * float(Tuning.TILE_SIZE))
 	shadows.update_view(whole, whole)
 	await t.get_tree().process_frame
 	# Each drawn chunk's tiles, filed under the chunk the first of them falls in; a chunk with
@@ -116,6 +118,7 @@ func _test_resident_geometry_matches_the_complete_union(t: TestRunner) -> void:
 ## with every chunk round it prepared.
 func _under_a_roof(t: TestRunner, roofs: RoofShadows, drawer: RecordingShadowDrawer) -> BuildingShadows:
 	var shadows := BuildingShadows.new()
+	shadows.use_grid(TileGrid.even())
 	shadows.draw_through(drawer)
 	shadows.stream_in_chunks()
 	shadows.catch_from(roofs)
@@ -125,11 +128,11 @@ func _under_a_roof(t: TestRunner, roofs: RoofShadows, drawer: RecordingShadowDra
 	return shadows
 
 ## Two chunks each way, in the world's coordinates.
-const AROUND := Rect2(0, 0, 2 * BuildingShadows.CHUNK_TILES * BuildingShadows.TILE,
-		2 * BuildingShadows.CHUNK_TILES * BuildingShadows.TILE)
+const AROUND := Rect2(0, 0, 2 * BuildingShadows.CHUNK_TILES * float(Tuning.TILE_SIZE),
+		2 * BuildingShadows.CHUNK_TILES * float(Tuning.TILE_SIZE))
 
 func _test_what_falls_from_a_roof_darkens_no_shaded_ground_twice(t: TestRunner) -> void:
-	var tile := BuildingShadows.TILE
+	var tile := float(Tuning.TILE_SIZE)
 	var roofs := FakeRoofShadows.new()
 	# From the building's south wall two tiles down, over the row its own shadow fills, and beside its
 	# north-west corner, over the tile its shadow cuts on the diagonal.
@@ -157,6 +160,7 @@ func _test_what_falls_from_a_roof_darkens_no_shaded_ground_twice(t: TestRunner) 
 	# A stretch of a city refuses the ground past its edge.
 	drawer = RecordingShadowDrawer.new()
 	shadows = BuildingShadows.new()
+	shadows.use_grid(TileGrid.even())
 	shadows.draw_through(drawer)
 	shadows.stream_in_chunks()
 	shadows.use_falls_on(func(at: Vector2i) -> bool: return at.y < 15)
@@ -173,7 +177,7 @@ func _test_what_falls_from_a_roof_darkens_no_shaded_ground_twice(t: TestRunner) 
 	shadows.free()
 
 func _test_what_falls_is_drawn_by_the_chunk_it_lies_in(t: TestRunner) -> void:
-	var edge := BuildingShadows.CHUNK_TILES * BuildingShadows.TILE
+	var edge := BuildingShadows.CHUNK_TILES * float(Tuning.TILE_SIZE)
 	var roofs := FakeRoofShadows.new()
 	roofs.street_shade.lay(ShadeArea.corners(Rect2(edge - 30, edge + 40, 60, 20)))
 	var drawer := RecordingShadowDrawer.new()

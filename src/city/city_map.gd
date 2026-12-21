@@ -227,9 +227,6 @@ var _building_rects: Array[Rect2i] = []
 ## The pieces beside her doorstep that are too shallow to hold a floor and a roof: solid ground that no
 ## building stands on, a front yard (`front_yard_lots()`).
 var _front_yard_rects: Array[Rect2i] = []
-## The fewest rows deep a building piece of this city is (`least_building_rows()`), laid by the
-## generator that made it.
-var _least_building_rows: int = CityGenerator.MIN_BUILDING_ROWS
 ## Blocks that are calm ground *right now*. Recomputed by `repaint()`, because which ground
 ## is calm is the thing that changes over a run.
 var _calm_blocks: Array[Vector2i] = []
@@ -524,11 +521,11 @@ func building_lots() -> Array[Rect2i]:
 func front_yard_lots() -> Array[Rect2i]:
 	return _front_yard_rects
 
-## The fewest rows deep a building piece of this city is, the number its generator laid it by
-## (`_least_building_rows`). A piece of a lot with a court inside its block may be shallower
+## The fewest rows deep a building piece of this city is, one of the sizes its lattice is laid out by
+## (`CitySizes.house_rows()`). A piece of a lot with a court inside its block may be shallower
 ## (`CityGenerator._least_rows_in()`).
 func least_building_rows() -> int:
-	return _least_building_rows
+	return _lattice.sizes().house_rows()
 
 ## The blocks that are calm ground right now, anchor blocks only (`_calm_blocks`).
 func calm_blocks_now() -> Array[Vector2i]:
@@ -824,10 +821,6 @@ func add_building_lot(rect: Rect2i) -> void:
 func add_front_yard(rect: Rect2i) -> void:
 	_front_yard_rects.append(rect)
 
-## Records the fewest rows deep a building piece of this city is (`_least_building_rows`).
-func lay_least_building_rows(rows: int) -> void:
-	_least_building_rows = rows
-
 ## Notes a pinned choice the generator could not honor, for the recipe to report
 ## (`_recipe_diagnostics`).
 func note_diagnostic(text: String) -> void:
@@ -1002,11 +995,11 @@ func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
 	return street_kind(vertical, index, tile.y if vertical else tile.x)
 
-## How deep the framed border band outside the finite map is, in tiles: one block, on every side. The
+## How deep the framed border band outside the finite map is, in tiles: a block's longer side, on every side. The
 ## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
 ## the view asks for them, the player's camera included.
 func outside_depth() -> int:
-	return _lattice.block()
+	return maxi(_lattice.block_size().x, _lattice.block_size().y)
 
 ## Whether there is a carriageway here. The one question a car asks about a street that a walker
 ## never does: a precinct is paved from frontage to frontage, so it is perfectly walkable ground
@@ -1097,7 +1090,6 @@ func copy() -> CityMap:
 	twin._precinct_spans = _precinct_spans.duplicate()
 	twin._building_rects = _building_rects.duplicate()
 	twin._front_yard_rects = _front_yard_rects.duplicate()
-	twin._least_building_rows = _least_building_rows
 	twin._calm_blocks = _calm_blocks.duplicate()
 	twin._playgrounds = _playgrounds.duplicate()
 	twin._home_block = _home_block
@@ -1167,7 +1159,6 @@ func capture() -> Dictionary:
 			"power_station_door_key": _power_station_door_key,
 			"tiles": _tiles.duplicate(), "building_rects": _building_rects.duplicate(),
 			"front_yard_rects": _front_yard_rects.duplicate(),
-			"least_building_rows": _least_building_rows,
 			"big_buildings": _big_buildings.duplicate(), "alley_rects": _alley_rects.duplicate(),
 			"square_rects": _square_rects.duplicate(), "courtyard_rects": _courtyard_rects.duplicate(),
 			"zones": zones, "block_plans": plans, "block_layouts": layouts,
@@ -1194,10 +1185,8 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	map._tiles = (facts["tiles"] as PackedByteArray).duplicate()
 	# Assigned into the typed arrays: an untyped `Array` put in an `Array[T]` field is dropped.
 	map._building_rects.assign(facts["building_rects"])
-	# A saved context that names neither (a recipe file's context holds neither) has no front yard and
-	# reads as laid by the generator's own number.
+	# A saved context that names none (a recipe file's context holds none) has no front yard.
 	map._front_yard_rects.assign(facts.get("front_yard_rects", []))
-	map._least_building_rows = int(facts.get("least_building_rows", CityGenerator.MIN_BUILDING_ROWS))
 	map._big_buildings.assign(facts["big_buildings"])
 	map._alley_rects.assign(facts["alley_rects"])
 	map._square_rects.assign(facts["square_rects"])
