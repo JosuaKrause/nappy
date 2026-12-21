@@ -79,6 +79,7 @@ func run(t: TestRunner) -> void:
 	_test_a_wall_body_holds_its_location_and_a_seal_none(t)
 	_test_a_scripted_row_takes_a_location_of_its_own(t)
 	_test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t)
+	_test_a_body_spanning_the_road_blocks_with_its_own_shape(t)
 	_test_a_spoiler_on_a_route_stands_beside_it(t)
 	_test_calm_she_has_not_used_is_left_alone(t)
 	_test_successors_resolve(t)
@@ -969,6 +970,40 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 	t.check(grid.reaches(calm_tile.call(clean_block), blocked, reached),
 			"with every body the day stands, the clean calm area is still reached from home")
 	map.close_streets([])
+
+## **A body that spans the road blocks the way with its own shape** (`EventScheduler.discs_of()`), as long as its road is
+## wide and as deep along the street as its rounding: the road's barrier of a region's wall
+## (`SealPlanner.place_hard_on()`) on the player's street running up, whose road is 128 px, shuts the ground half its
+## road across from its middle and 32 px along, and not 40 px along, where a disc of its 64 px reach would. On the
+## game's street, a road of 64 px, it is the one disc of 32 px it always was.
+func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		var map := SpanningStreets.map_of(lattice)
+		var segment := SpanningStreets.street_of(lattice, false)
+		var barrier: EventPlan = null
+		for plan in SealPlanner.place_hard_on(RunCity.rows_on(lattice), map, segment, "roadblock", true):
+			if plan.row().body().spans_the_road():
+				barrier = plan
+		t.check(barrier != null, "the wall's road barrier spans its road")
+		if barrier == null:
+			continue
+		var at := barrier.body_at()
+		var discs := EventScheduler.discs_of(map, barrier, at, barrier.blocking_radius())
+		var road := lattice.up().road_px()
+		var covered := func(point: Vector2) -> bool:
+			for disc in discs:
+				if point.distance_to(Vector2(disc.x, disc.y)) <= disc.z:
+					return true
+			return false
+		var name := "on a road of %d px" % road
+		t.check(covered.call(at + Vector2(road * 0.5 - 1.0, 0.0)) and covered.call(at - Vector2(road * 0.5 - 1.0, 0.0)),
+				"%s it shuts the road curb to curb" % name)
+		t.check(covered.call(at + Vector2(0.0, 31.0)), "%s and 31 px along the street from its middle" % name)
+		t.check(not covered.call(at + Vector2(0.0, 40.0)) and not covered.call(at - Vector2(0.0, 40.0)),
+				"%s and not 40 px along it" % name)
+		if lattice == Lattices.game():
+			var one: Array[Vector3] = [Vector3(at.x, at.y, 32.0)]
+			t.check(discs == one, "on the game's road it is the one disc of its reach (%s)" % [discs])
 
 # ------------------------------------------------------- a spoiler beside a route ---
 

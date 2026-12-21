@@ -415,7 +415,8 @@ func _cut_of(map: CityMap, route: Array) -> Dictionary:
 			if map.passable(next, ground):
 				queue.append(next)
 				continue
-			var why := "post" if map.post_tiles().has(next) else "closed" if map.closed_tile_set().has(next) \
+			var why := "post" if not map.passable(next, Mover.of(Mover.POSTS)) \
+					else "closed" if map.closed_tile_set().has(next) \
 					else "soft-sealed" if map.soft_sealed_tiles().has(next) else _ground(map, next)
 			if not cut.has(why):
 				cut[why] = []
@@ -614,7 +615,7 @@ func _ask_the_crowd(city: City, map: CityMap, day: int, city_seed: int) -> void:
 				continue
 			_count("CROWD walker-frames")
 			if not map.in_bounds(tile) or not map.is_walkable(tile):
-				var on := "a post" if map.post_tiles().has(tile) else _ground(map, tile)
+				var on := "a post" if not map.passable(tile, Mover.of(Mover.POSTS)) else _ground(map, tile)
 				_count("CROWD walker-in-a-wall")
 				_count("CROWD walker-in-a-wall on %s" % on)
 				_at("walker-in-a-wall", city_seed, day, tile, "on %s" % on)

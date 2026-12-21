@@ -65,19 +65,42 @@ const CONTACT_GROUND: Array[Rule] = [Rule.LEGAL_GROUND, Rule.OPEN_TO_IT]
 const HELD_CONTACT_GROUND: Array[Rule] = [Rule.GROUND_EVEN_IF_HELD, Rule.OPEN_TO_IT]
 
 ## **What the day's region shuts**, as the city hands it (`DayStreets.siting_region()`): the
-## crossing alleys a wall closes, and each body of the wall and of the district doors as a disc,
+## crossing alleys a wall closes, and each body of the wall and of the district doors as discs,
 ## kerb to kerb across a street (`RegionPlanner._add_door_bodies()`,
 ## `SealPlanner.place_hard_on()`), so a line through a door or the wall passes through one of
-## them wherever it crosses.
+## them wherever it crosses. A body is the disc of its reach, but one that spans the road (the
+## wall's road barrier, a door's boom) is its own shape, as the day's rules read it
+## (`EventScheduler.discs_of()`): a disc of its reach would stand half its road along the street, so
+## on a wide road she would stand inside it before the body stops her.
 class Region:
 	extends RefCounted
 	## The walled-off crossing alleys (`RegionPlan.walled_alleys()`).
 	var walled_alleys: Array[Rect2i] = []
-	## Where each body of the wall and the doors stands, in world px.
+	## The middle of each disc, in world px.
 	var centres := PackedVector2Array()
-	## How far each body's disc reaches from its centre (`EventDef.obstructs_within()`), paired with
-	## `centres` index for index.
+	## How far each disc reaches from its middle, paired with `centres` index for index.
 	var radii := PackedFloat64Array()
+	## The bodies of the wall and the doors, laid as discs on the map by `laid_on()`.
+	var _bodies: Array[EventPlan] = []
+
+	## A region of the wall's and the doors' `bodies` and the crossing alleys `walled`.
+	func _init(bodies: Array[EventPlan] = [], walled: Array[Rect2i] = []) -> void:
+		_bodies = bodies
+		walled_alleys = walled
+
+	## **The region with its bodies laid as discs on `map`**, once (`EventScheduler.discs_of()`, each where it was
+	## placed, `EventPlan.placed_at()`): itself, its discs added to any written in already. Without a map a body that
+	## spans the road has no street to be read on, and is the disc of its reach.
+	func laid_on(map: WorldMap) -> Region:
+		for body in _bodies:
+			var discs: Array[Vector3] = [Vector3(body.placed_at().x, body.placed_at().y, body.obstructs_within())]
+			if map != null:
+				discs = EventScheduler.discs_of(map, body, body.placed_at(), body.obstructs_within())
+			for disc in discs:
+				centres.append(Vector2(disc.x, disc.y))
+				radii.append(disc.z)
+		_bodies = []
+		return self
 
 ## **What one placement asks**, worked out once for her standing where she is: the camera's whole
 ## view placed against, what the thing draws and how it walks, how far a start beside her is, and
@@ -151,9 +174,10 @@ func _init(map: CityMap, navigator: Navigator, view := Callable(), region := Cal
 func map() -> CityMap:
 	return _map
 
-## Today's region as the city hands it, or null.
+## Today's region as the city hands it, its bodies laid on this siting's map (`Region.laid_on()`), or null.
 func _region_today() -> Region:
-	return _region.call() if _region.is_valid() else null
+	var today: Region = _region.call() if _region.is_valid() else null
+	return today.laid_on(_map) if today != null else null
 
 ## What a placement of something drawing `box` and walking as `mover` asks with her standing at
 ## `her` (`Ask`).

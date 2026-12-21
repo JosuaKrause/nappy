@@ -216,14 +216,15 @@ static func lane_reach_of(def: EventDef) -> float:
 ## `rows` reduced to `[position.x, position.y, obstructs_within()]` triples, the shape
 ## `closes_a_walked_sidewalk_band` asks for, each where its body stands on its street
 ## (`BodyStance.of_plan()`: a van parked across its sidewalk, a stall on the middle of one, a
-## roadblock's band on the kerb beside its lane) — a row with no body contributes nothing to a
-## physical reading, however loud it is.
+## roadblock's band on the kerb beside its lane), and a body that spans the road as its own shape
+## (`EventScheduler.discs_of()`) — a row with no body contributes nothing to a physical reading, however
+## loud it is.
 static func bodies_of(map: CityMap, rows: Array[EventPlan]) -> Array:
 	var found: Array = []
 	for plan in rows:
 		if plan.obstructs_within() > 0.0:
-			var at := BodyStance.of_plan(map, plan).center()
-			found.append(Vector3(at.x, at.y, plan.obstructs_within()))
+			found.append_array(EventScheduler.discs_of(map, plan, BodyStance.of_plan(map, plan).center(),
+					plan.obstructs_within()))
 	return found
 
 ## Whether a body of `bodies` (`bodies_of()`) keeps her off `at`, the middle of a tile: her own body beside it counted,

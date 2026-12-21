@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_out_of_sight_and_off_the_view(t)
 	_test_the_view_of_a_tick_is_placed_against_with_its_margin(t)
 	_test_clear_of_the_boundary_and_a_clear_run(t)
+	_test_a_body_spanning_the_road_is_read_by_its_shape(t)
 	_test_a_chase_reaches_her_or_does_not(t)
 	_test_one_search_answers_both_callers(t)
 	_test_the_boundary_refuses_a_start_even_as_the_fallback(t)
@@ -152,6 +153,30 @@ func _test_clear_of_the_boundary_and_a_clear_run(t: TestRunner) -> void:
 	map.set_tile(HER_TILE + Vector2i(-4, 0), GameEnums.TileType.BUILDING)
 	t.check(not siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, beside),
 			"a building on the line is not")
+
+## **A body of the region that spans the road is read by its own shape** (`Region.laid_on()`): on the player's street
+## running up, a road of 128 px, she stopped in front of the wall's road barrier stands 46 px along the street from
+## its middle, inside the 64 px disc of its reach and outside the barrier, so a start behind her on her own side of the
+## wall runs at her clear of it, and one on the far side does not.
+func _test_a_body_spanning_the_road_is_read_by_its_shape(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var map := SpanningStreets.map_of(lattice)
+	var barrier: EventPlan = null
+	for plan in SealPlanner.place_hard_on(RunCity.rows_on(lattice), map, SpanningStreets.street_of(lattice, false),
+			"roadblock", true):
+		if plan.row().body().spans_the_road():
+			barrier = plan
+	t.check(barrier != null, "the wall's road barrier spans its road")
+	if barrier == null:
+		return
+	var at := barrier.placed_at()
+	var her := at + Vector2(0.0, 46.0)
+	var siting := _siting(map, _view_about(her), SpawnSiting.Region.new([barrier] as Array[EventPlan]))
+	var asked := siting.ask(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
+	t.check(siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, at + Vector2(0.0, 300.0)),
+			"a start behind her on her side of the wall runs at her clear of it")
+	t.check(not siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, at - Vector2(0.0, 300.0)),
+			"one on the far side runs through it")
 
 ## A chase straight at her that slides along walls reaches her round a wall it meets at a slant,
 ## not through one it meets square-on, not through a region body, and not past its limit.

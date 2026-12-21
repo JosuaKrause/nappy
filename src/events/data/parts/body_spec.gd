@@ -259,6 +259,12 @@ func on_a_street_of(street: StreetSection) -> BodySpec:
 func spans_a_street() -> bool:
 	return _span != Span.NONE
 
+## Whether it takes its length from the road alone (`Span.ROAD`: a door's boom, the road's barrier of a region's
+## wall): a capsule as long as the road is wide and as deep along the street as its rounding, so a disc of its reach
+## overstates it along the street by half the road less the rounding.
+func spans_the_road() -> bool:
+	return _span == Span.ROAD
+
 ## The same body solid in `pieces` only, inside its own shape and nowhere else.
 func in_pieces(pieces: Array[BodyPiece]) -> BodySpec:
 	var spec := _copy()
