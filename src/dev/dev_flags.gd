@@ -43,6 +43,7 @@ extends RefCounted
 ##   --archways      1
 ##   --up-the-screen 2
 ##   --step-rate     2
+##   --her-speed     1
 ##   --spawn         1
 ##   --follow        1
 ##   --route         1
@@ -115,6 +116,7 @@ extends RefCounted
 ##
 ## DEV_FLAG_RANGES
 ##   --up-the-screen 0.4 1
+##   --her-speed 0.8 2
 ## END_DEV_FLAG_RANGES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
@@ -218,7 +220,7 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `ground_rule_override()`, `step_rate()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `ground_rule_override()`, `step_rate()`, `her_speed()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
 ## `frame_record_requested()`, `polygon_shadows_requested()`, `city_sizes_asked()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
@@ -241,7 +243,7 @@ const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
 	"polygonshadows", "block", "tile", "streets-up", "streets-across", "house-rows", "archways", "up-the-screen",
-	"steprate",
+	"steprate", "her-speed",
 ]
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
@@ -568,6 +570,29 @@ static func _step_rate_from_query(query: String) -> Vector2:
 		push_warning("?steprate: '%s' is not two comma-separated numbers, ignoring" % pair[1])
 		return Vector2.ONE
 	return Vector2.ONE
+
+## The least and the most `--her-speed` takes.
+const _HER_SPEED_LEAST := 0.8
+const _HER_SPEED_MOST := 2.0
+
+## `--her-speed <factor>` (or `?her-speed=factor` in the open bundle): how many times as fast she walks and runs as
+## `Tuning.WALK_SPEED` and `Tuning.RUN_SPEED` say, so that a pace can be judged by playing (inbox #2531). Nobody else
+## goes faster for it. One outside `_HER_SPEED_LEAST` to `_HER_SPEED_MOST` refuses the flag with `push_warning`
+## rather than being clamped. 1 for "not given".
+func her_speed() -> float:
+	var word := _word_after("--her-speed")
+	if word == "" and live_debug_requested():
+		for parameter in _query.trim_prefix("?").split("&"):
+			var pair := parameter.split("=", true, 1)
+			if pair.size() == 2 and pair[0] == "her-speed":
+				word = pair[1]
+	if word == "":
+		return 1.0
+	if word.is_valid_float() and float(word) >= _HER_SPEED_LEAST and float(word) <= _HER_SPEED_MOST:
+		return float(word)
+	push_warning("--her-speed: '%s' is not a number from %.1f to %.1f, ignoring the flag"
+			% [word, _HER_SPEED_LEAST, _HER_SPEED_MOST])
+	return 1.0
 
 ## The least and the most `--step-rate` takes: past them it is no walk.
 const _STEP_RATE_LEAST := 0.25

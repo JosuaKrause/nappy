@@ -59,11 +59,16 @@ var _travel: UnshortenedGround
 ## One entry per smoothed turn: `{"from": Vector2, "to": Vector2, "centre": float, "width": int}`,
 ## `centre` and `width` in ticks. See `_plan_turns()`.
 var _turns: Array[Dictionary] = []
+## How many times as fast she walks and runs as `Tuning` says.
+var _her_speed := 1.0
 
 ## A plan for `steps` (`AutoScreenshot.parse_script()`'s shape) at `ticks_per_second`, smoothing
-## its turns when `smooth` is true, for a walk over the ground `travel` (`GroundRule.travel()`, the run's).
-static func make(steps: Array[Dictionary], ticks_per_second: int, smooth: bool, travel: UnshortenedGround) -> WalkPlan:
+## its turns when `smooth` is true, for a walk over the ground `travel` (`GroundRule.travel()`, the run's) by her at
+## `her_speed` times her speeds (`Stroller.go_at()`).
+static func make(steps: Array[Dictionary], ticks_per_second: int, smooth: bool, travel: UnshortenedGround,
+		her_speed := 1.0) -> WalkPlan:
 	var plan := WalkPlan.new()
+	plan._her_speed = her_speed
 	plan._travel = travel
 	plan._steps = steps
 	plan._ticks_per_second = ticks_per_second
@@ -163,7 +168,7 @@ func _plan_turns() -> void:
 		if a == Vector2.ZERO or b == Vector2.ZERO or a.is_equal_approx(b) \
 				or bool(before.get("run", false)) != bool(after.get("run", false)):
 			continue
-		var speed := Tuning.RUN_SPEED if bool(after.get("run", false)) else Tuning.WALK_SPEED
+		var speed := _her_speed * (Tuning.RUN_SPEED if bool(after.get("run", false)) else Tuning.WALK_SPEED)
 		# Her velocity, as seen, once settled on each step.
 		var before_it := _travel.step(a, speed)
 		var after_it := _travel.step(b, speed)
@@ -187,7 +192,7 @@ func _plan_turns() -> void:
 		var width := mini(wanted_width, floori(2.0 * minf(centre - earliest, latest - centre)))
 		# No faster than her velocity can follow: a blend that outran the acceleration would lag
 		# behind its own fractions, and the sum the centre is placed by would no longer hold.
-		var fastest := ceili(_travel.length(change) / (Tuning.ACCELERATION * dt) * (1.0 + 1e-6))
+		var fastest := ceili(_travel.length(change) / (Tuning.ACCELERATION * _her_speed * dt) * (1.0 + 1e-6))
 		if width < fastest:
 			continue
 		_turns.append({"from": a, "to": b, "centre": centre, "width": width})
@@ -221,11 +226,11 @@ func _replay_abrupt_velocity(ticks: int) -> Array[Vector2]:
 		var index := step_at(tick)
 		if index < _steps.size() and _steps[index].direction != Vector2.ZERO:
 			var running := bool(_steps[index].get("run", false))
-			var speed := Tuning.RUN_SPEED if running else Tuning.WALK_SPEED
+			var speed := _her_speed * (Tuning.RUN_SPEED if running else Tuning.WALK_SPEED)
 			var direction: Vector2 = _steps[index].direction
-			velocity = Stroller.eased(_travel, velocity, direction, speed, dt)
+			velocity = Stroller.eased(_travel, velocity, direction, speed, dt * _her_speed)
 		else:
-			velocity = Stroller.eased(_travel, velocity, Vector2.ZERO, 0.0, dt)
+			velocity = Stroller.eased(_travel, velocity, Vector2.ZERO, 0.0, dt * _her_speed)
 		replay.append(velocity)
 	return replay
 

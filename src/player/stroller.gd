@@ -224,6 +224,20 @@ func step_at(rate: Vector2) -> void:
 	_step_rate = rate
 	_pushing.step_at(rate)
 
+## How many times as fast she walks and runs as `Tuning` says (`go_at()`).
+var _her_speed := 1.0
+
+## Has her walk and run `factor` times as fast as `Tuning.WALK_SPEED` and `Tuning.RUN_SPEED` say: `main` hands her
+## `--her-speed` as it makes her. She picks up and loses her speed in the same time.
+func go_at(factor: float) -> void:
+	_her_speed = factor
+
+func _walking_speed() -> float:
+	return Tuning.WALK_SPEED * _her_speed
+
+func _running_speed() -> float:
+	return Tuning.RUN_SPEED * _her_speed
+
 ## The parent page `_ready()` took a reference on, so `_exit_tree()` gives back the same one even
 ## if `_is_male` were ever written afterwards. Empty before she is ready, which is why releasing it
 ## is safe only from `_exit_tree()`, which cannot run before `_ready()` has.
@@ -512,17 +526,17 @@ func _physics_process(delta: float) -> void:
 		# for free, since `top_speed` below is only ever reached through a nonzero `input_dir`.
 		input_dir = Vector2.ZERO
 	input_dir = _redirect_along_a_flight(input_dir)
-	var top_speed := Tuning.RUN_SPEED if Input.is_action_pressed("run") else Tuning.WALK_SPEED
+	var top_speed := _running_speed() if Input.is_action_pressed("run") else _walking_speed()
 	if is_led():
 		input_dir = _led_heading
 		top_speed = _led_speed
 	_steering = input_dir
 
 	if input_dir != Vector2.ZERO:
-		velocity = eased(_map.ground_rule().travel(), velocity, input_dir, top_speed, delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, input_dir, top_speed, delta * _her_speed)
 		_turn_toward(input_dir.normalized(), delta)
 	else:
-		velocity = eased(_map.ground_rule().travel(), velocity, Vector2.ZERO, 0.0, delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, Vector2.ZERO, 0.0, delta * _her_speed)
 	_update_view()
 	if _pram_collision:
 		# Unsquashed, unlike `pram_draw_offset()`: the collision body stays in the plain 2D plane
@@ -546,8 +560,11 @@ func _physics_process(delta: float) -> void:
 	if _carrying:
 		_advance_walk_phase(current_speed() * delta)
 	else:
-		var seen := velocity.length()
-		_pushing.cover(velocity * delta, _pace(), current_speed() / seen if seen > 0.0 else 1.0)
+		# What she came by, and not what she steers for: held by a wall or a body she does not walk on the spot.
+		var came := global_position - before_the_slide
+		var ground := _map.ground_rule().travel().length(came)
+		_held_ticks = 0 if ground > PushingFigure.STANDS_UP_TO * _walking_speed() * delta else _held_ticks + 1
+		_pushing.cover(came, _pace(), ground / came.length() if came != Vector2.ZERO else 1.0)
 		_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
@@ -577,9 +594,14 @@ func _process(_delta: float) -> void:
 	_stand_the_shadows()
 	queue_redraw()
 
-## Her speed over her walking speed.
+## Her speed over her walking speed, as she is drawn: nothing once she has been held where she is for
+## `_HELD_TICKS`, however she steers.
 func _pace() -> float:
-	return current_speed() / Tuning.WALK_SPEED
+	return current_speed() / _walking_speed() if _held_ticks < _HELD_TICKS else 0.0
+
+## The ticks she has come no further for, and how many of them have her drawn standing.
+var _held_ticks := 0
+const _HELD_TICKS := 3
 
 ## Puts her shadow and the pram's with the two as they are drawn (`PushingFigure.off_their_ground()`), by
 ## moving the nodes and not by casting them again, so nothing is redrawn for it.
@@ -1170,10 +1192,10 @@ func is_idle() -> bool:
 
 ## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running.
 func run_excess_ratio() -> float:
-	var excess := current_speed() - Tuning.WALK_SPEED
+	var excess := current_speed() - _walking_speed()
 	if excess <= 0.0:
 		return 0.0
-	return clampf(excess / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 0.0, 1.0)
+	return clampf(excess / (_running_speed() - _walking_speed()), 0.0, 1.0)
 
 ## Where the visible pram, its shadow, baby cue and debug field sit relative to the parent's feet:
 ## the place the view that is drawn has for it, and not one that turns on smoothly with `_facing`,

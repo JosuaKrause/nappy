@@ -154,6 +154,8 @@ var _smooth := false
 var _plan: WalkPlan
 ## The ground she covers in this run, which the plan's walk is over (`GroundRule.travel()`).
 var _travel: UnshortenedGround
+## How many times as fast she goes in this run (`RunConfig.her_speed()`).
+var _her_speed := 1.0
 ## Physics ticks since the smooth script started, the clock `_plan` is read on.
 var _plan_tick := 0
 ## Whether to answer a pursuit by running, and how long to dither before doing it.
@@ -191,6 +193,7 @@ static func from_config(config: RunConfig) -> AutoScreenshot:
 	var node := AutoScreenshot.new()
 	node._path = config.screenshot_path()
 	node._travel = config.ground_rule().travel()
+	node._her_speed = config.her_speed()
 	node._recording = config.records_a_movie()
 	var after := config.rig_after()
 	if after != -1.0:
@@ -337,7 +340,7 @@ func use_before_capture(prepare: Callable) -> void:
 
 func _ready() -> void:
 	if _smooth:
-		_plan = WalkPlan.make(_script, Engine.physics_ticks_per_second, true, _travel)
+		_plan = WalkPlan.make(_script, Engine.physics_ticks_per_second, true, _travel, _her_speed)
 		# After the stroller's own physics tick, the way a recipe's playback presses, so the input
 		# pressed on tick `n` is the one she reads on tick `n + 1`.
 		process_physics_priority = 100

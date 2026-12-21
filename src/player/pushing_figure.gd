@@ -93,13 +93,28 @@ func restart() -> void:
 ## px of ground each px seen is: over 1 where ground up the screen is walked slower than it is seen
 ## (`GroundRule.travel()`), so that she steps as quickly up the screen as across it.
 func cover(moved: Vector2, speed: float, of_ground := 1.0) -> void:
-	var paced := (moved if _runs(speed) else moved * _step_rate) * of_ground
-	_stepped = paced.length() / (_run if _runs(speed) else _walk).ground()
+	if _runs(speed):
+		_stepped = moved.length() * of_ground / _run.ground()
+	else:
+		_stepped = maxf((moved * _step_rate).length() * of_ground * _LEAST_OF_THE_GROUND,
+				_sideways_steps(moved * _step_rate, of_ground)) / _walk.ground()
 	if _stepped > 0.0:
 		_cycle_ahead = moved / _stepped
 	_step = fposmod(_step + _stepped, 1.0)
 	_shown = _step
 	_rolled = fposmod(_rolled + moved.length() * of_ground, RollingWheels.CYCLE)
+
+## The least they step on a slant, as a share of what the ground they cover asks.
+const _LEAST_OF_THE_GROUND := 0.7
+
+## The ground their steps go by when they are seen to move by `moved`: whichever of the eight ways they are drawn in, what
+## keeps the foot from sliding sideways, so that on a slant it slides up or down the screen alone, where the
+## player minds it less (inbox #2515). Straight up and down, all the ground they cover.
+static func _sideways_steps(moved: Vector2, of_ground: float) -> float:
+	var steepness := absf(atan2(moved.y, absf(moved.x)))
+	if steepness > PI * 3.0 / 8.0:
+		return moved.length() * of_ground
+	return absf(moved.x) * (sqrt(2.0) if steepness > PI / 8.0 else 1.0)
 
 ## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.
