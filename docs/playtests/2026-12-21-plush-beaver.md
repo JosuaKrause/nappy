@@ -24,7 +24,7 @@
 
 4. **Context** (the assistant's):
 
-   Said in the session chat right after my summary of the words above, which said the vans' real-size step will check that the picture reads as fully blocked, not only the ground the van takes. The mock-ups of the new layout are the page #2231's street pictures and pull request #2422's real-size van pictures (deeper-walks.png, i-long-van.png, j-wider-van.png), with the van placed in the middle of the sidewalk, half a walker's width free on each side (inbox #2427 in speckled-marmot, inbox #2428 in bouncy-llama).
+   Said in the session chat right after my summary of the words above, which said the vans' real-size step will check that the picture reads as fully blocked, not only the ground the van takes. The pictures of the new layout with a real-size van are pull request #2422's j-wider-van.png and long-van.png, shown on the page #2231. In them the van stands in the middle of the sidewalk on a street running up, 12 px free on each side, and nearer the curb on one running across, 10 px in front of it and 27 behind it.
 
 5. **The player's words.**
 
@@ -32,7 +32,7 @@
 
 6. **Read as:** (the assistant's interpretation, not the player's words)
 
-   The mock-ups of trucks and vans parked on the sidewalk in the new layout are the standard for "reads as fully blocked": the real-size vehicles in the game are judged against them, and match them. Which mock-ups are meant (my reading): the real-size van pictures of pull request #2422 and the street pictures of the page #2231 that followed.
+   The mock-ups of trucks and vans parked on the sidewalk in the new layout are the standard for "reads as fully blocked": the real-size vehicles in the game are judged against them, and match them. Which mock-ups are meant (my reading, since the words name no file): the real-size van pictures of pull request #2422 (j-wider-van.png, long-van.png) and the street pictures of the page #2231 that followed. On a street running across they show how blocked a parked van has to read, not where it stands: there it stands nearer the curb in them.
 
 ## #2498
 
