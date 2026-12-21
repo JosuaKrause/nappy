@@ -196,7 +196,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 | 2 and 3 | not built: every reader reads the row's px, as today |
 | 4, the peaks | set by T3 from the cost table with the fall 5.1: about 0.81 to 0.88 of today's. The food cart's loud reach stays under 36 px |
 | 6, N2 to N7 | **N2 to N7 are not built.** N0 and N1 are merged. N5's contracts read the row's own radii and so hold the scaled ones as they are |
-| 6, T3 | The scale 1.25, the fall 5.1, the peaks, the telegraphs, the roles pinned. Waits for K, T2 and T4. Checks as signed, and: no row's pass from the far sidewalk costs more than today's on either kind of street |
+| 6, T3 | The scale 1.25, the fall 5.1, the peaks, the telegraphs, the roles pinned. Waits for K, T2, T4 and the build of snowy-ferret's speed rule. Checks as signed, and: no row's pass from the far sidewalk costs more than today's on either kind of street |
 | 8, told 1, 5, 6 | Crossing a street running across gets her as far out of a noise as today, a street running up further. A noise is round, a quarter larger |
 
 ## 8. The steps
@@ -207,13 +207,13 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 |---|---|---|---|---|
 | **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | nothing |
 | **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | no step of this plan: C and U are built (`tools/decisions.sh woolly-panda`, `grassy-penguin`) |
-| **H, T1, T2, I, J, K, T4, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only |
+| **H, T2, I, J, K, T4, T1, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only. T1 and T3 also wait for the build of the speed rule of the entry snowy-ferret, not only its design, since both measure what it changes, so no release is cut until that rule is built; T1 stands after T4 for it, so that the vehicles' steps H to K and T4 do not wait (the orchestrator's pick, written by the assistant, open to the player's overturn) |
 | **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
 
 - **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. The steps of section 8 wait for what their rows name.
 - **C** waits for nothing. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
 - **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script.
-- **No release is cut from G until T3, T4 and K are in**, as signed.
+- **No release is cut from G until K, T4, T1 and T3 are in**, as signed.
 
 **The checks of each step**
 
