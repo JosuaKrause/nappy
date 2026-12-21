@@ -23,9 +23,41 @@ put back straight after. Godot 4.7.2.
 snapshot_burst 8`. Pictures: `uv run --with pillow python compose.py <today> <new> <B> .`, each argument a
 burst's folder. Heights: `uv run --with numpy python region_heights.py`.
 
+## Three trials of another shape
+
+The player chose the height of B and not the arch. These draw three other shapes at that height beside the arch, as
+trials: nothing here says one is installed.
+
+| File | What it is |
+|---|---|
+| `water-shapes-side-by-side-3x.png`, `water-shapes-side-by-side-game-size.png` | The arch, C, D and E at one moment, three times as large and at the game's size. |
+| `water-shape-{arch,c,d,e}-four-moments.png` | Each shape at four moments 1.2 s apart, three times as large. |
+| `water-shape-{arch,c,d,e}.gif` | Each shape for six seconds, three times as large. |
+
+- **C:** the water's own cells and outlines worked out for the rows above the waterline, squeezed about three to one and
+  harder near the top so none passes 8 world px. The water is the cells whose centers lie in the pattern's row at the
+  foot or below it; its top edge is their own upper outlines.
+- **D:** C, its height scaled along the wall between a quarter and the whole by two slow waves (210 world px long passing in
+  4.5 s, and 131 px in 7.3 s the other way).
+- **E:** C, its height driven by a swell every 3.2 s that runs along the wall: up in 0.45 s, back over the rest, the
+  top edge thickened to foam as it rises and the stone it reached left dark until the next.
+
+They are drawn by a trial shader that is not in the repository, over the running water tile and
+`art/tiles/bulkhead.svg` in a scene of their own at the game's zoom and the map's own place for the wall, on the
+same water clock for all four, on the tree of 2b4ef714606a6927a18b1637d5441709b953f767. The rail, the lanterns and the shadows are not in it.
+
+Heights of the water's top edge over those six seconds and 640 px of wall, in world px, read off the pictures:
+
+| | 5% | half | 95% | highest |
+|---|---|---|---|---|
+| arch | 0 | 5.5 | 7.5 | 7.5 |
+| C | 3 | 5.5 | 6.5 | 8 |
+| D | 1.5 | 3.5 | 5.5 | 8 |
+| E | 1.5 | 2.5 | 5 | 7.5 |
+
 ## How high the regions climb
 
-Over sixty seconds and every row of the tile a 32 px wall row's foot can fall on:
+The arch at the height of A, over sixty seconds and every row of the tile a 32 px wall row's foot can fall on:
 
 | | 5% | 25% | half | 75% | 95% |
 |---|---|---|---|---|---|
