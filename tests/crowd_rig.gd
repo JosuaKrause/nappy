@@ -1010,6 +1010,12 @@ func _test_traffic_gives_way_at_a_crossing(t: TestRunner) -> void:
 		# claim below is that the *courtesy* ends when the pedestrian steps off.
 		if not _road_is_clear_ahead(agent):
 			continue
+		# And with no car standing in its lane short of the zebra: the rig steps the one car and never
+		# the frame around it, so a car the morning put there stands there throughout, and the car under
+		# test queues behind it wherever it happens to be rather than stopping for the zebra. Whether
+		# the first cars of the morning have one is the draw's.
+		if _a_car_stands_in_its_lane_before(agent, crossing):
+			continue
 		tested += 1
 		# The crowd is a field around the player, and this rig has no player: without moving the
 		# focus onto the car it is outside the box, recycles on the first frame, and every
@@ -1070,6 +1076,19 @@ func _road_is_clear_ahead(agent: CrowdAgent) -> bool:
 		if agent.lane().strategy().cannot_go_on(vertical, here + step_tile * step):
 			return false
 	return true
+
+## Whether another car of the crowd stands in `agent`'s lane ahead of it, short of the far side of the
+## zebra tile at `crossing`.
+func _a_car_stands_in_its_lane_before(agent: CrowdAgent, crossing: Vector2) -> bool:
+	var forward := agent.heading()
+	var reach := (crossing - agent.global_position).dot(forward) + Tuning.TILE_SIZE
+	for other in RunCity.crowd(_city).agents():
+		if other == agent or other.lane().kind() != CrowdAgent.Kind.CAR:
+			continue
+		var offset := other.global_position - agent.global_position
+		if absf(offset.cross(forward)) < 8.0 and offset.dot(forward) > 0.0 and offset.dot(forward) < reach:
+			return true
+	return false
 
 ## Distance from a car's centre to the near edge of the first zebra in front of it, walked tile by
 ## tile the way the car walks it. `INF` when there is none within sight.
@@ -1954,38 +1973,38 @@ func _test_a_body_finds_what_stands_across_a_bucket_edge(t: TestRunner) -> void:
 			_check_a_gate_across_a_bucket_edge_holds_the_car(t, vertical, direction, bucket)
 	# A walker finds a hut across the edge, and of two huts at the same distance the lower index
 	# wins whichever bucket is visited first: on a sidewalk lane just below an edge and on one just
-	# above it, so the walker looks into the bucket above and into the bucket below.
-	var lanes := _sidewalk_lanes_beside_a_bucket_edge(bucket)
+	# above it, so the walker looks into the bucket above and into the bucket below. Asked on streets
+	# of square tiles (`Lattices.square_tiles()`), whose sidewalk lanes lie beside a bucket edge
+	# whatever widths the game's streets have: which lanes do is a fact of the lattice.
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.square_tiles())
+	var lanes := _sidewalk_lanes_beside_a_bucket_edge(map, bucket)
 	t.check(lanes.size() == 2 and lanes[0]["centre"] < lanes[0]["edge"]
 			and lanes[1]["centre"] > lanes[1]["edge"],
 			"a sidewalk lane stands just below a bucket edge and another just above one")
-	var city_plan := _city.streets().region_plan()
-	await PhysicsTicks.settle(t)
 	for lane in lanes:
-		await _check_a_walker_finds_a_hut_across_a_bucket_edge(t, lane)
-	# The plan the huts were made from was the test's own: the city has the one it had, and no huts.
-	_city.streets().replace_region_plan(city_plan)
+		await _check_a_walker_finds_a_hut_across_a_bucket_edge(t, map, lane)
+	# The gates were handed to the city's crowd and its day emptied for the car: it starts its day again.
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(1))
 
-## The sidewalk lanes of this city's vertical streets whose centre is within 12px of a bucket edge that
+## The sidewalk lanes of `map`'s vertical streets whose centre is within 12px of a bucket edge that
 ## runs through their street (the tiles either side of the edge are both street): each as the lane's
 ## `centre`, the `edge`, its `corridor` and its `offset`. The first lane found below an edge comes first
-## and the first above one second, when the city has both; which streets qualify is a fact about the
-## lattice (a street is `StreetSection.period()` tiles from the next and a bucket four tiles wide).
-func _sidewalk_lanes_beside_a_bucket_edge(bucket: float) -> Array[Dictionary]:
+## and the first above one second, when the map has both; which streets qualify is a fact about the
+## lattice (where a street's lanes lie against the 128px buckets).
+func _sidewalk_lanes_beside_a_bucket_edge(map: CityMap, bucket: float) -> Array[Dictionary]:
 	var below := {}
 	var above := {}
-	var map := _city.map()
+	var up := map.lattice().up()
+	var columns := map.lattice().grid().columns()
 	for corridor in range(1, CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x) - 1):
 		if corridor == map.main_road_corridor():
 			continue
-		for offset in Lattices.up().sidewalk_lanes():
-			var centre := CrowdLanes.walker_lane_centre(Lattices.up(), corridor, offset, Lattices.up().sidewalk_lanes())
+		for offset in up.sidewalk_lanes():
+			var centre := CrowdLanes.walker_lane_centre(up, corridor, offset, up.sidewalk_lanes())
 			var edge := roundf(centre / bucket) * bucket
-			var columns := Lattices.game().grid().columns()
-			if absf(centre - edge) > 12.0 or Lattices.up().offset_at(columns.index_at(edge + 0.5)) < 0 \
-					or Lattices.up().offset_at(columns.index_at(edge - 0.5)) < 0:
+			if absf(centre - edge) > 12.0 or up.offset_at(columns.index_at(edge + 0.5)) < 0 \
+					or up.offset_at(columns.index_at(edge - 0.5)) < 0:
 				continue
 			var found := {"centre": centre, "edge": edge, "corridor": corridor, "offset": offset}
 			if centre < edge and below.is_empty():
@@ -1998,15 +2017,16 @@ func _sidewalk_lanes_beside_a_bucket_edge(bucket: float) -> Array[Dictionary]:
 			lanes.append(found)
 	return lanes
 
-## A walker walking down the sidewalk lane `lane` (`_sidewalk_lanes_beside_a_bucket_edge()`'s), with huts
-## ahead of it that a region plan stands either side of the lane's bucket edge, 16px from it, handed to
-## the city (`DayStreets.replace_region_plan()`, which a scene recipe's authored plan takes) so that
-## `Crowd.start_day()` makes a `WalkerDoorHold` of each detaining door body as it does every day. The
+## A walker walking down the sidewalk lane `lane` of `map` (`_sidewalk_lanes_beside_a_bucket_edge()`'s), with
+## huts ahead of it that a region plan stands either side of the lane's bucket edge, 16px from it, handed to
+## the crowd's streets (`DayStreets.replace_region_plan()`, which a scene recipe's authored plan takes) so
+## that `Crowd.start_day()` makes a `WalkerDoorHold` of each detaining door body as it does every day. The
 ## hut the walker is asked to find is the one in its own bucket, then the one across the edge, then of
-## two the same distance ahead the one first in the plan. The walker is pinned through
-## `Crowd.add_recipe_actor()` and the crowd's own physics tick runs; the hut it found is read off its
-## `door_ahead`, which `Crowd._hold_walkers_at_doors()` writes and the walker's strategy reads.
-func _check_a_walker_finds_a_hut_across_a_bucket_edge(t: TestRunner, lane: Dictionary) -> void:
+## two the same distance ahead the one first in the plan. The crowd is the rig's bare one over `map`
+## (`a_crowd()`); the walker is pinned through `Crowd.add_recipe_actor()` and the crowd's own physics
+## tick runs; the hut it found is read off its `door_ahead`, which `Crowd._hold_walkers_at_doors()`
+## writes and the walker's strategy reads.
+func _check_a_walker_finds_a_hut_across_a_bucket_edge(t: TestRunner, map: CityMap, lane: Dictionary) -> void:
 	var edge: float = lane["edge"]
 	var side := "just below the edge" if lane["centre"] < edge else "just above the edge"
 	var along := 8.0 * Tuning.TILE_SIZE
@@ -2023,23 +2043,25 @@ func _check_a_walker_finds_a_hut_across_a_bucket_edge(t: TestRunner, lane: Dicti
 		{"huts": [below, above], "found": below,
 				"says": "two huts the same distance ahead, in the other order: the first is its hut"},
 	]
+	var streets := DayStreets.new()
+	var crowd: Crowd = _rig.a_crowd(t, map, streets)
 	for case in cases:
 		var plan := RegionPlan.new()
 		for hut: EventPlan in case["huts"]:
 			plan.add_door_plan(hut)
-		_city.streets().replace_region_plan(plan)
-		RunCity.crowd(_city).use_focus(null)
-		RunCity.crowd(_city).start_day(1, _rng(1), Vector2(lane["centre"], along), false)
+		streets.replace_region_plan(plan)
+		crowd.use_focus(null)
+		crowd.start_day(1, _rng(1), Vector2(lane["centre"], along), false)
 		# A walker that walks through a door is not held at it, so it only looks.
-		var walker: CrowdAgent = _rig.agent_on(_city, _city.map(), CrowdAgent.Kind.WALKER,
-				lane["corridor"], lane["offset"], along, 1.0, true, Lattices.up().sidewalk_lanes(), -1.0,
-				_rig.seed_for_door_answer(WalkerStrategy.DoorAnswer.PASSES))
+		var walker: CrowdAgent = _rig.an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(lane["centre"], along),
+				Vector2.DOWN, 60.0, _rig.seed_for_door_answer(WalkerStrategy.DoorAnswer.PASSES))
 		await PhysicsTicks.pass_ticks(t, 1)
 		var wanted: EventPlan = case["found"]
 		var hut := walker.lane().door_ahead()
 		t.check(hut != null and hut.stands_at() == wanted.placed_at(),
 				"%s, %s (found %s, wanted %s)" % [case["says"], side,
 				hut.stands_at() if hut else "none", wanted.placed_at()])
+	_rig.free_crowd(crowd)
 
 ## A car driving `direction` along a straight stretch of ordinary street on the axis `vertical`, with a
 ## closed gate (`Crowd.set_gates()`, which `main` hands the day's gates) sited ahead of it where the
