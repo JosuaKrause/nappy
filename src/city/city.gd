@@ -2026,7 +2026,9 @@ func _border_source(x: int, y: int) -> int:
 
 	if _leaves_by_the_spine(x):
 		var on_to_the_bridge := south > 0
-		var into_the_tunnel := north > 0 and north <= CityEdge.TUNNEL_DEPTH_TILES
+		# The rows that lie under the portal's opening, whose depth is the picture's and not a count of the city's rows.
+		var into_the_tunnel := north > 0 and _map.grid().rows().start_of(y + 1) \
+				> -CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE
 		if on_to_the_bridge or into_the_tunnel:
 			return GroundTiles.source_for(_map, Vector2i(x, clampi(y, 0, _map.size_in_tiles().y - 1)), _day)
 	if north > 0:

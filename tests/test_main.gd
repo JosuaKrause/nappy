@@ -132,6 +132,35 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
+## Every lattice `main` asked its city's map on, and a real city laid out on each.
+class LatticeSource extends RefCounted:
+	var asked: Array[StreetLattice] = []
+
+	func ask(seed_value: int, lattice: StreetLattice) -> CityMap:
+		asked.append(lattice)
+		return CityGenerator.generate(seed_value, lattice)
+
+## **`main` lays its city out on the run's own sizes** (`RunConfig.city_sizes()`), one lattice for the map and for the
+## rows; and sizes no city can be laid out on end the game before a map is asked for.
+func _test_a_boot_lays_its_city_out_on_the_runs_sizes(t: TestRunner) -> void:
+	var calls := Calls.new()
+	var source := LatticeSource.new()
+	var main := _instance(["--block", "10x13"], calls)
+	main.use_city_maps(source.ask)
+	await _enter(t, main)
+	t.check(source.asked.size() == 1 and source.asked[0].block_size() == Vector2i(10, 13),
+			"the map is asked for on blocks of 10 by 13")
+	t.check(Boot.city(main).map().lattice() == source.asked[0], "and the city stands on that map")
+	for node: Node in _all(main, "EventInstance").slice(0, 1):
+		t.check((node as EventInstance).row().lattice() == source.asked[0], "its rows are written for the same streets")
+	_shut(t, main)
+	source.asked.clear()
+	var refused := _instance(["--block", "9x13"], calls)
+	refused.use_city_maps(source.ask)
+	t.add_child(refused)
+	t.check(calls.quits.size() == 1 and source.asked.is_empty(), "a block of nine tiles ends the game with no city made")
+	_shut(t, refused)
+
 ## **`main` hands the baby her world at every place it puts her in one** (`Baby.set_world()`): the
 ## escape builds the building first and the city when she walks out of the service door, with the
 ## same stroller rig, and so the same `Baby`, reparented between them, so a baby told her world once
@@ -471,6 +500,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_readout_is_not_assembled_outside_a_debug_build(t)
 	await _test_the_readout_flag_shows_it_on_a_release_build(t)
 	_test_the_debug_mode_note_only_exists_when_requested(t)
+	await _test_a_boot_lays_its_city_out_on_the_runs_sizes(t)
 	_test_the_frame_graph_only_exists_when_requested(t)
 	_test_graph_starts_on_under_spikes_or_layers_six(t)
 	_test_key_six_resolves_to_the_frame_graph_layer(t)

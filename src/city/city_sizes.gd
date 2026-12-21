@@ -20,8 +20,9 @@ const BLOCK_TILES := Vector2i(10, 14)
 ## The least and the most px a tile inside a block may be, each way.
 const TILE_PX := Vector2i(28, 48)
 ## The least and the most px a sidewalk may be: under the first its two tiles are too narrow to step over
-## (`StreetSection.refusal_of()`), and over the second she fits beside a body in one of them.
-const SIDEWALK_PX := Vector2i(64, 108)
+## (`StreetSection.refusal_of()`), and over the second she gets past a parked van, which has to shut the sidewalk it
+## stands on (`EventDef.validate()`; `tests/probes/city_sizes_rows.gd` prints which rows bind).
+const SIDEWALK_PX := Vector2i(64, 96)
 ## The least and the most px a road may be: two lanes a car wide each, and as wide as four tiles are taken.
 const ROAD_PX := Vector2i(64, 208)
 ## The tiles a road may have across, fewest and most: the count is worked out from its width (`_road_tiles_for()`).

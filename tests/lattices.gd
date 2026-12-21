@@ -23,6 +23,11 @@ static func of(block: int, sidewalk: int, road_across: int, road_up: int, sidewa
 			_street(sidewalk, road_across, sidewalk_px_across, road_px_across),
 			game_sizes.house_rows(), game_sizes.archways()))
 
+## **The streets and blocks of a run started on other sizes**: `asked` in the words of the flags, each setting left out
+## the game's (`CitySizes.read()`).
+static func asked_for(asked: Dictionary) -> StreetLattice:
+	return StreetLattice.new(CitySizes.read(asked))
+
 static func _street(sidewalk: int, road: int, sidewalk_px: int, road_px: int) -> CitySizes.Street:
 	return CitySizes.Street.new(sidewalk_px if sidewalk_px != 0 else sidewalk * 32,
 			road_px if road_px != 0 else road * 32, sidewalk, road)

@@ -38,7 +38,7 @@ func _test_words_that_are_no_size_are_refused_by_name(t: TestRunner) -> void:
 func _test_a_choice_no_city_stands_on_is_refused(t: TestRunner) -> void:
 	for asked: Dictionary in [{"block": "9x13"}, {"block": "10x15"}, {"block": "-10x10"}, {"tile": "26x32"},
 			{"tile": "32x50"}, {"tile": "33x32"}, {"streets-up": "60,128"}, {"streets-up": "80,210"},
-			{"streets-across": "72,97"}, {"streets-across": "112,96"}, {"house-rows": "3"}, {"house-rows": "0"},
+			{"streets-across": "72,97"}, {"streets-across": "98,96"}, {"house-rows": "3"}, {"house-rows": "0"},
 			{"house-rows": "6"}, {"archways": "3"}, {"archways": "0"}]:
 		t.check(CitySizes.read(asked).refusal() != "", "%s is refused" % [asked])
 	t.check(CitySizes.read({"house-rows": "6", "block": "10x14"}).refusal() == "",

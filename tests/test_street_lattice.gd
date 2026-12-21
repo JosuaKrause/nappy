@@ -14,7 +14,7 @@ const SIDEWALK := 2
 func run(t: TestRunner) -> void:
 	_test_each_direction_has_its_own_width(t)
 	_test_streets_and_cross_streets_name_the_direction(t)
-	for lattice: StreetLattice in [Lattices.square_tiles(), _odd()]:
+	for lattice: StreetLattice in [Lattices.square_tiles(), _odd(), _deep()]:
 		_test_every_coordinate_is_in_one_street_or_one_block(t, lattice)
 		_test_a_street_is_sidewalk_road_sidewalk(t, lattice)
 		_test_the_lanes_are_the_tiles_they_name(t, lattice)
@@ -37,9 +37,14 @@ func run(t: TestRunner) -> void:
 	_test_the_street_that_binds(t)
 	_test_the_grid_the_streets_lay(t)
 	_test_the_block_and_the_sidewalk_are_numbers_too(t)
+	_test_a_block_and_its_tiles_have_a_width_and_a_depth(t)
 
 static func _odd() -> StreetLattice:
 	return Lattices.seven_up_six_across(BLOCK, SIDEWALK)
+
+## Blocks ten tiles wide and thirteen deep, where whoever takes a block's other side is wrong.
+static func _deep() -> StreetLattice:
+	return Lattices.asked_for({"block": "10x13", "streets-up": "64,96", "streets-across": "64,64"})
 
 static func _sections(lattice: StreetLattice) -> Array[StreetSection]:
 	return [lattice.up(), lattice.across()]
@@ -462,3 +467,17 @@ func _test_the_block_and_the_sidewalk_are_numbers_too(t: TestRunner) -> void:
 	t.check(lattice.up().period() == 19 and lattice.across().period() == 18, "the periods follow the block")
 	t.check(lattice.block_rect(Vector2i.ONE) == Rect2i(26, 24, 12, 12),
 			"block (1, 1) lies past two of each: %s" % lattice.block_rect(Vector2i.ONE))
+
+## A block of 10 by 13 tiles of 28 by 48 px on the player's streets: 280 px wide and 624 deep, each asked of the direction
+## it lies between, and a street running up is as long as the block beside it is deep.
+func _test_a_block_and_its_tiles_have_a_width_and_a_depth(t: TestRunner) -> void:
+	var lattice := Lattices.asked_for({"block": "10x13", "tile": "28x48"})
+	t.check(lattice.block_size() == Vector2i(10, 13) and lattice.up().block() == 10 and lattice.across().block() == 13,
+			"the width is the streets up's and the depth the streets across's")
+	t.check(lattice.up().period_px() == 288.0 + 280.0 and lattice.across().period_px() == 240.0 + 624.0,
+			"the periods in px are %.0f and %.0f" % [lattice.up().period_px(), lattice.across().period_px()])
+	t.check(lattice.grid().rect_of(lattice.block_rect(Vector2i(1, 1))).size == Vector2(280.0, 624.0),
+			"and a block covers that much ground")
+	t.check(lattice.street_rect(Vector2i(1, 1), false).size == Vector2i(7, 13)
+			and lattice.street_rect(Vector2i(1, 1), true).size == Vector2i(10, 6),
+			"a street running up is thirteen tiles long and one running across ten")

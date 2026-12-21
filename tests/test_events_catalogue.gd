@@ -64,6 +64,7 @@ func run(t: TestRunner) -> void:
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 	_test_a_catch_by_the_vans_man_is_the_vans(t)
 	_test_the_widest_street_is_the_one_widest_in_px(t)
+	_test_every_row_is_fair_on_every_street_a_run_may_have(t)
 
 ## **The cat dashes the whole way across the widest street before it expires**, on the game's
 ## lattice and on one whose streets are seven tiles wide up the screen and six across it: its time is
@@ -1086,6 +1087,20 @@ func _test_the_widest_street_is_the_one_widest_in_px(t: TestRunner) -> void:
 		var reach := rows.by_id("closing_roadblock").obstructs_within()
 		t.check(reach == 132.0, "with streets up %.0f px wide in %d tiles and across %.0f in %d, the roadblock reaches 132 px (%.0f)"
 				% [lattice.up().width_px(), lattice.up().width(), lattice.across().width_px(), lattice.across().width(), reach])
+
+## **Every row is fair on every street a run may be started on** (`CitySizes`): at the ends of the ranges of a sidewalk
+## and a road, and between, no row is refused as it loads. A sidewalk 4 px wider than the range is one a parked van no
+## longer shuts, which is what ends the range (`tests/probes/city_sizes_rows.gd`).
+func _test_every_row_is_fair_on_every_street_a_run_may_have(t: TestRunner) -> void:
+	for setting: String in ["streets-up", "streets-across"]:
+		for sidewalk: int in [CitySizes.SIDEWALK_PX.x, 80, CitySizes.SIDEWALK_PX.y]:
+			for road: int in [CitySizes.ROAD_PX.x, CitySizes.ROAD_PX.y]:
+				var lattice := Lattices.asked_for({setting: "%d,%d" % [sidewalk, road]})
+				var refused: Array[String] = []
+				for row in EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).all():
+					if not row.validate():
+						refused.append(row.id())
+				t.check(refused.is_empty(), "%s of %d and %d: no row is refused (%s)" % [setting, sidewalk, road, refused])
 
 ## `row` with its field reaching `outer` px, built.
 func _widened(row: EventDef, outer: float) -> EventDef:

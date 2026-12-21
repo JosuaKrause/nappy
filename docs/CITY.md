@@ -72,7 +72,7 @@ playing** (inbox #2514): flags of `tools/run.sh`, and the same words in the page
 |---|---|---|---|
 | `--block 10x13` | a block, wide x deep, in tiles | `10x10` | 10 to 14 each way |
 | `--tile 32x40` | a tile inside a block, wide x high, in px | `32x32` | an even number each way, 28 to 48 |
-| `--streets-up 80,128` | a sidewalk and the road of a street running up the screen, in px | `80,128` | a sidewalk of 64 to 108, a road of 64 to 208 |
+| `--streets-up 80,128` | a sidewalk and the road of a street running up the screen, in px | `80,128` | a sidewalk of 64 to 96, a road of 64 to 208 |
 | `--streets-across 72,96` | the same of a street running across | `72,96` | the same |
 | `--house-rows 4` | the fewest rows of tiles a building is deep | `2` | 2, 4 or 6 |
 | `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
@@ -86,7 +86,7 @@ tools/run.sh --seed 7 --block 10x13     # 10 wide and 13 deep
 ```
 
 - **A choice no city can be laid out on is refused in one line**, before a city is made (`CitySizes.refusal()`): a
-  number outside its range, a road whose px its tiles cannot share out alike, buildings too deep for the block. The
+  number outside its range, a sidewalk so wide that a parked van no longer shuts it, a road whose px its tiles cannot share out alike, buildings too deep for the block. The
   game then ends; a page, which cannot end itself, says so in the readout and plays the game's sizes.
 - **What is set is shown** in the developer readout, a line each, and in the second line of the run log. A run with any
   of them neither reads nor writes the player's save.

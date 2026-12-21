@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_resolved_config_cannot_change(t)
 	_test_a_recipe_stands_in_for_the_run_flags(t)
 	_test_the_charger_timing_is_the_flags_or_the_shipped_one(t)
+	_test_the_city_sizes_are_the_flags_or_the_games(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
 	_test_the_title_is_skipped_by_a_rig_or_a_recipe(t)
@@ -218,6 +219,28 @@ func _test_the_charger_timing_is_the_flags_or_the_shipped_one(t: TestRunner) -> 
 			RunConfig.parse(none, "", true)]:
 		t.check(config.charger_timing().same_as(shipped),
 				"a run that asked for no timing it can read plays the shipped one")
+
+## **The sizes a run's city is laid out by** (`RunConfig.city_sizes()`): a debug build's flags, or a release page's words
+## once it asked `?debug=1`, the game's own for every one not given; and the game's altogether, with the reason, where
+## what was asked for lays out no city or a scene recipe is played, which is written for the game's.
+func _test_the_city_sizes_are_the_flags_or_the_games(t: TestRunner) -> void:
+	var none := PackedStringArray()
+	var flagged := RunConfig.parse(_words(["--block", "10x13", "--archways", "2"]), "", true)
+	t.check(flagged.city_sizes().block() == Vector2i(10, 13) and flagged.city_sizes().archways() == 2
+			and flagged.city_sizes_refusal() == "", "--block 10x13 --archways 2 are the run's: %s" % flagged.city_sizes().words())
+	var page := RunConfig.parse(none, "?debug=1&block=12x12&streets-up=96%2C160", false)
+	t.check(page.city_sizes().block() == Vector2i(12, 12) and page.city_sizes().streets(true).road_px() == 160
+			and page.used_a_web_debug_flag(), "a page that asked ?debug=1 reads the same words, and leaves the save alone")
+	for config: RunConfig in [RunConfig.parse(none, "?block=12x12", false), RunConfig.parse(none, "", true),
+			RunConfig.parse(_words(["--block", "12x12"]), "", false)]:
+		t.check(config.city_sizes().are_the_games() and config.city_sizes_refusal() == "",
+				"a run that asked for none it can read is on the game's")
+	for words: Array in [["--block", "9x13"], ["--tile", "wide"], ["--block", "12x12", "--recipe", "res://a.json"]]:
+		var refused := RunConfig.parse(_words(words), "", true)
+		t.check(refused.city_sizes().are_the_games() and refused.city_sizes_refusal() != "",
+				"%s is refused, and nothing is laid out on it: %s" % [words, refused.city_sizes_refusal()])
+	t.check(RunConfig.parse(_words(["--recipe", "res://a.json"]), "", true).city_sizes_refusal() == "",
+			"a recipe on the game's sizes is no refusal")
 
 ## A day's length is decided in one place and handed on as a number: `--day-length` for every day
 ## and every escape section when given, else each one's own.

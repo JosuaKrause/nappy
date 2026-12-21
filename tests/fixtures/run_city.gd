@@ -39,7 +39,7 @@ static func started_run(run_seed: int) -> RunState:
 	run.start_run(run_seed)
 	return run
 
-## The catalogues `rows_on()` has built for lattices other than the game's, by the lattice's sizes (`_sizes_of()`).
+## The catalogues `rows_on()` has built for lattices other than the game's, by the lattice's sizes (`CitySizes.words()`).
 static var _rows_on := {}
 
 ## The catalogue at the shipped charger timing on `lattice`: the shipped one (`Shipped.rows()`) on the game's

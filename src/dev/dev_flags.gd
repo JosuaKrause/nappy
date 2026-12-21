@@ -102,7 +102,7 @@ extends RefCounted
 ## DEV_FLAG_VALUES
 ##   --block a block in tiles, wide x deep: 10x13, each way 10 to 14
 ##   --tile a tile inside a block in px, wide x high: 32x32, each way an even number, 28 to 48
-##   --streets-up a sidewalk (64 to 108) and the road (64 to 208) of a street running up the screen, in px: 80,128
+##   --streets-up a sidewalk (64 to 96) and the road (64 to 208) of a street running up the screen, in px: 80,128
 ##   --streets-across the same of a street running across the screen: 72,96
 ##   --house-rows the fewest rows of tiles a building is deep: 2, 4 or 6
 ##   --archways the ways into a courtyard: 1 or 2
