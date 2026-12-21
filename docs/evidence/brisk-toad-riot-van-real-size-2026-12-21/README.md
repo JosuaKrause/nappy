@@ -112,7 +112,7 @@ Every length from 5.5 m up is over it.
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made on main at
 eb1a73e304b8ee8eacb7731a4cac703ad85f4b8f. The streets are those of f791aec5326abc44aa3e4f9abe6b5d76da8044bf (`refs/pull/2422/head`), the ground of
 b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b (`refs/pull/2410/head`) and the fronts of f736e398283ff062cd9269e3dacbe797432fa666
-(`refs/pull/2424/head`), as in the mail truck's README. The scripts here are at `refs/pull/NUMBER/head`.
+(`refs/pull/2424/head`), as in the mail truck's README. The scripts here are at `refs/pull/2532/head`.
 
 ```bash
 here=docs/evidence/brisk-toad-riot-van-real-size-2026-12-21 name=riot_van
