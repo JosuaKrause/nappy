@@ -34,7 +34,7 @@ func _test_the_mouse_prefers_a_pile(t: TestRunner) -> void:
 	var expected := 0.0
 	var variance := 0.0
 	for i in 12:
-		var map := CityGenerator.generate(BASE_SEED + i * 173)
+		var map := CityGenerator.generate(BASE_SEED + i * 173, Lattices.game())
 		var piles := GarbageSacks.alley_pile_tiles(map, day)
 		if piles.is_empty():
 			continue

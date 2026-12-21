@@ -17,9 +17,9 @@ const _OWN_SEED := 6151
 class CountingGenerator extends RefCounted:
 	var calls := 0
 
-	func generate(seed_value: int) -> CityMap:
+	func generate(seed_value: int, lattice: StreetLattice) -> CityMap:
 		calls += 1
-		return CityGenerator.generate(seed_value)
+		return CityGenerator.generate(seed_value, lattice)
 
 func run(t: TestRunner) -> void:
 	_test_the_cache_hands_out_the_seeds_own_city(t)
@@ -30,7 +30,7 @@ func run(t: TestRunner) -> void:
 ## What the cache hands out for a seed is that seed's city: the ground the generator lays for it.
 func _test_the_cache_hands_out_the_seeds_own_city(t: TestRunner) -> void:
 	var cached := MapCache.of(SEED)
-	var generated := CityGenerator.generate(SEED)
+	var generated := CityGenerator.generate(SEED, Lattices.game())
 	t.check(cached.walk_tiles() == generated.walk_tiles()
 			and cached.home_world_position() == generated.home_world_position(),
 			"the cache hands out the city seed %d generates" % SEED)
@@ -50,8 +50,8 @@ func _test_each_caller_gets_a_map_of_its_own(t: TestRunner) -> void:
 ## The source a boot is handed answers a seed with that seed's city, a map of its own each call.
 func _test_the_source_hands_the_cache(t: TestRunner) -> void:
 	var source := MapCache.source()
-	var first: CityMap = source.call(SEED)
-	var second: CityMap = source.call(SEED)
+	var first: CityMap = source.call(SEED, Lattices.game())
+	var second: CityMap = source.call(SEED, Lattices.game())
 	t.check(first != second and first.walk_tiles() == second.walk_tiles(),
 			"the source hands a copy of the seed's city each time it is asked")
 
@@ -62,10 +62,10 @@ func _test_a_seed_is_generated_once(t: TestRunner) -> void:
 	var counting := CountingGenerator.new()
 	var first := MapCache.of(_OWN_SEED, counting.generate)
 	var second := MapCache.of(_OWN_SEED, counting.generate)
-	var third: CityMap = MapCache.source().call(_OWN_SEED)
+	var third: CityMap = MapCache.source().call(_OWN_SEED, Lattices.game())
 	t.check(counting.calls == 1,
 			"seed %d is generated once however often it is asked for (%d generations)"
 			% [_OWN_SEED, counting.calls])
 	t.check(first != second and second != third
-			and first.walk_tiles() == CityGenerator.generate(_OWN_SEED).walk_tiles(),
+			and first.walk_tiles() == CityGenerator.generate(_OWN_SEED, Lattices.game()).walk_tiles(),
 			"each ask is a copy of the one real city")

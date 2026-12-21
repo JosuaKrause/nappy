@@ -88,6 +88,8 @@ FILES: dict[str, str] = {
     "src/frame_timing.gd": "data",
     "src/game_enums.gd": "data",
     "src/ground_shape.gd": "data",
+    "src/tile_axis.gd": "data",
+    "src/tile_grid.gd": "data",
     "src/main.gd": "root",
     "src/simulation_builder.gd": "root",
     "src/offscreen.gd": "data",
@@ -95,6 +97,7 @@ FILES: dict[str, str] = {
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
     "src/sprites.gd": "world",
+    "src/unshortened_ground.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
     # keeps across a scene reload, which the view and the observers are handed.
@@ -104,14 +107,25 @@ FILES: dict[str, str] = {
     # city: the map, its generation and its run-scoped state are the model; the scene and its
     # furniture (the folder's own layer) are the world; the ways out of the city are data, since
     # the texts and the day's spec are keyed on them. A tree's pictures and the ground its trunk
-    # takes are data, which the street trees' planner and the prop that draws a tree both read.
+    # takes are data, which the street trees' planner and the prop that draws a tree both read. A
+    # tag's look is a value the walls hand the fronts, data; the run's list of the tags' places and
+    # the count that stands them are the model.
     "src/city/block_layout.gd": "model",
     "src/city/block_plan.gd": "model",
     "src/city/city_exit.gd": "data",
+    # the city's fixtures, the street trees and the crossings' lamps, laid once from the finished map and held by it
+    "src/city/city_fixtures.gd": "model",
     "src/city/city_generator.gd": "model",
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
+    "src/city/fixture.gd": "data",
+    "src/city/fixture_kinds.gd": "data",
+    # how a front is divided into bays and floors is a value every reader of a front is handed, data
+    "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",
+    "src/city/graffiti.gd": "model",
+    "src/city/graffiti_look.gd": "data",
+    "src/city/graffiti_places.gd": "model",
     "src/city/held_streets.gd": "model",
     "src/city/ground_tiles.gd": "model",
     "src/city/litter.gd": "model",
@@ -121,6 +135,11 @@ FILES: dict[str, str] = {
     "src/city/tile.gd": "model",
     "src/city/tutorial_ground.gd": "model",
     "src/city/traffic_signals.gd": "model",
+    "src/city/shut_lanes.gd": "data",
+    "src/city/street_fixture_plan.gd": "model",
+    "src/city/street_lane.gd": "data",
+    "src/city/street_lattice.gd": "data",
+    "src/city/street_section.gd": "data",
     "src/city/street_trees.gd": "model",
     "src/city/street_layout.gd": "model",
     "src/city/through_roads.gd": "model",
@@ -194,10 +213,7 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerStrategy._walker_today": "a constant mover",
     "WalkerStrategy._soft_sealed_today": "a constant mover",
     "WalkerStrategy._bodies_today": "a constant mover",
-    "CarStrategy._car_today": "a constant mover",
     "ResistanceSteps._all": "the calendar, built once from constants",
-    "EventFootprints._warning_sizes": "sizes read off the baked pictures, the same on every read",
-    "EventFootprints._warning_guard": "a size read off the baked pictures, the same on every read",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",
     "EventExcitement._NO_WALLS": "open ground, never written",

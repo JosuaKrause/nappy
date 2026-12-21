@@ -46,11 +46,11 @@ func _map_with_two_parks() -> CityMap:
 	var map := StreetMap.full()
 	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
 	map.record_home_block(home)
-	var home_lot := CityMap.block_rect(home)
+	var home_lot := Lattices.game().block_rect(home)
 	map.lay_home(Rect2i(home_lot.position.x + home_lot.size.x / 2 - 1, home_lot.end.y - 2, 2, 2))
 	for block: Vector2i in [USED, CLEAN]:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 2)
 	map.recompute_calm(state)

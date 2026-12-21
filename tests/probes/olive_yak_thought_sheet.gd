@@ -12,7 +12,8 @@ extends RefCounted
 ## (`EventDef.thought()`), one cloud for each case its declaration may raise (the cases `SeenThings` names it by:
 ## *keep away* and *not that way* for a thing to avoid, with *cross* and *fine, far* where it declares
 ## that answer; *fine, with room* or *fine, quiet* for a harmless one), the row's thought picture
-## (`EventPictures.thought_picture_of()`) beside three sound lines for a thing to avoid and alone for a harmless one.
+## (`EventPictures.thought_picture_of()`) beside three sound lines for a thing to avoid, beside the arrow across its
+## street for a thing to cross for (in each of the four ways, as a way walked and as a way back) and alone for a harmless one.
 ## Then the pictures the entry olive-yak altered beside their alternatives (its plan, step 5), each case's real words
 ## under them: the schoolchildren as one child (the badge's silhouette), two side by side and three (the pick); the
 ## cafe tables as the bare table and as the table with its sitter (the pick). Last the rows that declare none, each
@@ -82,7 +83,20 @@ func run(t: TestRunner) -> void:
 	bubble.draw_through(recorder)
 	t.add_child(bubble)
 	var sections := _sections(HintPictures.new(atlas), HintSigns.new(), HintWords.new())
+	var only := OS.get_environment("SHEET_ONLY_TITLE")
 	var none_rows := _rows_that_declare_none()
+	if only != "":
+		# SHEET_ONLY_TITLE keeps the clouds whose title starts with it, and no row that declares none.
+		none_rows.clear()
+		var kept: Array[Dictionary] = []
+		for section: Dictionary in sections:
+			var matching: Array[_Cloud] = []
+			for cloud: _Cloud in section["clouds"]:
+				if cloud.title.begins_with(only):
+					matching.append(cloud)
+			if not matching.is_empty():
+				kept.append({"title": section["title"], "clouds": matching})
+		sections = kept
 	var height := MARGIN
 	var plan: Array[Dictionary] = []
 	for section: Dictionary in sections:
@@ -141,8 +155,12 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 	var sections: Array[Dictionary] = []
 	var fixed: Array[_Cloud] = []
 	var none := ThoughtPicture.new()
+	for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WAY_TO_PARK, none, step,
+				"the park, day 1: next step %s" % _named(step),
+				"the goal is a park, and that one is it; day 1 shows the way, day 2 no longer does"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WAY_TO_PARK, none, Vector2i.ZERO,
-			"the way to the park", "the goal is a park, and that one is it"))
+			"the park, day 2: the tree alone", "the goal is a park, and that one is it"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.BACK_TO_ROUTE, none, Vector2i.LEFT,
 			"the wrong way, arrow left", "this is not the way, so she turns back"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.USE_ZEBRA, none, Vector2i.ZERO,
@@ -173,16 +191,41 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 		if not spec.raises():
 			continue
 		for kind in _cases_of(spec):
+			if kind == SeenCase.Kind.CROSS:
+				avoid.append_array(_crossed_for_in_every_way(pictures, signs, words, def))
+				continue
 			var cloud := _thing_seen(pictures, signs, words, def, kind)
 			if spec.is_to_avoid():
 				avoid.append(cloud)
 			else:
 				harmless.append(cloud)
-	sections.append({"title": "Things to avoid: the picture beside three sound lines", "clouds": avoid})
+	sections.append({"title": "Things to avoid: the picture beside three sound lines, or for a thing to cross for the arrow across its street (a way walked, the slim arrow; a way back, the U-turn arrow)", "clouds": avoid})
 	sections.append({"title": "Harmless things: the picture alone", "clouds": harmless})
 	sections.append({"title": "The altered pictures beside their alternatives (the pick is marked PICK)",
 			"clouds": _alternatives(pictures, signs, words)})
 	return sections
+
+## A thing to cross for in each of the four ways across its street, as a way she walks (the slim arrow) and as a way
+## back (the U-turn arrow, where the far sidewalk lies behind the way she walks).
+func _crossed_for_in_every_way(pictures: HintPictures, signs: HintSigns, words: HintWords, def: EventDef) -> Array[_Cloud]:
+	var clouds: Array[_Cloud] = []
+	for back: bool in [false, true]:
+		for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var way := ThoughtWay.back(step) if back else ThoughtWay.walk(step)
+			var cloud := _thing_seen(pictures, signs, words, def, SeenCase.Kind.CROSS, null,
+					"%s, cross, %s %s" % [def.id(), "way back" if back else "way across", _named(step)], way)
+			clouds.append(cloud)
+	return clouds
+
+func _named(step: Vector2i) -> String:
+	match step:
+		Vector2i.UP:
+			return "up"
+		Vector2i.DOWN:
+			return "down"
+		Vector2i.LEFT:
+			return "left"
+	return "right"
 
 ## The schoolchildren and the cafe tables, each in the case a walk meets it in most, as its pick and as each
 ## alternative the plan put beside it.
@@ -201,9 +244,9 @@ func _alternatives(pictures: HintPictures, signs: HintSigns, words: HintWords) -
 			"C. schoolchildren: three children (PICK)"))
 	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS,
 			EventPictures.overlaid([StringName(EventPictures.CAFE_TABLE)] as Array[StringName]),
-			"D. cafe tables: the bare table (before; alternative)"))
+			"D. cafe tables: the bare table (before; alternative)", ThoughtWay.walk(Vector2i.RIGHT)))
 	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS, null,
-			"E. cafe tables: the table with its sitter (PICK)"))
+			"E. cafe tables: the table with its sitter (PICK)", ThoughtWay.walk(Vector2i.RIGHT)))
 	return clouds
 
 ## The cases `SeenThings` may name a row by, from what the row declares.
@@ -226,24 +269,38 @@ func _fixed(pictures: HintPictures, signs: HintSigns, words: HintWords, kind: Hi
 		subject: ThoughtPicture, direction: Vector2i, title: String, lesson: String, called := &"") -> _Cloud:
 	var cloud := _Cloud.new()
 	cloud.title = title
-	cloud.picture = pictures.of(kind, subject, direction)
-	cloud.sign = signs.of(kind, direction)
+	cloud.picture = pictures.of(kind, subject, direction if _lays_a_crosswalk(kind) else Vector2i.ZERO)
+	cloud.sign = signs.of(kind, _way_of(kind, direction))
 	cloud.sign_name = String(cloud.sign.region()) if not cloud.sign.is_none() else "none"
 	cloud.regions = ", ".join(subject.names()) if not subject.is_empty() else "the hint's own picture"
 	cloud.words = words.line_for(HintKind.id_of(kind), direction, &"", called)
 	cloud.lesson = lesson
 	return cloud
 
+## Whether the hint shows a crosswalk, which `direction` lays the way its street runs.
+func _lays_a_crosswalk(kind: HintKind.Kind) -> bool:
+	return kind == HintKind.Kind.CROSS_STREET or kind == HintKind.Kind.USE_ZEBRA
+
+## The way the hint names when its arrow points `direction`: one she walks on across the street, one back for
+## a barrier and the wrong way, none for any other.
+func _way_of(kind: HintKind.Kind, direction: Vector2i) -> ThoughtWay:
+	match kind:
+		HintKind.Kind.CROSS_STREET, HintKind.Kind.WAY_TO_PARK:
+			return ThoughtWay.walk(direction)
+		HintKind.Kind.TURN_BACK, HintKind.Kind.BACK_TO_ROUTE:
+			return ThoughtWay.back(direction)
+	return ThoughtWay.none()
+
 ## A thought about `def`'s thing in case `kind`, its picture `laid` where given (an alternative) and the row's own
 ## thought picture otherwise, titled `title` where given.
 func _thing_seen(pictures: HintPictures, signs: HintSigns, words: HintWords, def: EventDef,
-		kind: SeenCase.Kind, laid: ThoughtPicture = null, title := "") -> _Cloud:
+		kind: SeenCase.Kind, laid: ThoughtPicture = null, title := "", way := ThoughtWay.none()) -> _Cloud:
 	var hint := HintKind.Kind.WALK_WIDE if def.thought().is_to_avoid() else HintKind.Kind.WALK_PAST
 	var subject := laid if laid != null else EventPictures.thought_picture_of(def.picture())
 	var cloud := _Cloud.new()
 	cloud.title = title if title != "" else "%s, %s" % [def.id(), String(SeenCase.id_of(kind))]
 	cloud.picture = pictures.of(hint, subject, Vector2i.ZERO)
-	cloud.sign = signs.of(hint)
+	cloud.sign = signs.of(hint, way)
 	cloud.sign_name = String(cloud.sign.region()) if not cloud.sign.is_none() else "none"
 	cloud.regions = ", ".join(subject.names())
 	cloud.words = words.line_for(HintKind.id_of(hint), Vector2i.ZERO, SeenCase.id_of(kind), def.thought().called_as())
@@ -267,9 +324,9 @@ func _reasons_in_the_catalogue() -> Dictionary:
 	var id := ""
 	for i in source.size():
 		var line := source[i].strip_edges()
-		var open := line.find("EventDraft.new(")
+		var open := line.find("_draft(")
 		if open >= 0:
-			var rest := line.substr(open + "EventDraft.new(".length())
+			var rest := line.substr(open + "_draft(".length())
 			id = rest.substr(0, rest.find(")")).trim_prefix("\"").trim_suffix("\"")
 			if id == "BURNT_SHELL_ID":
 				id = EventCatalogue.BURNT_SHELL_ID

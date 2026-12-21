@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Day 8, staged: a patrol car stops for her, south of it, and lets a policeman out on her side; no patrol car stops before day 9 in play",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    1616,
+    2768
+   ]
+  },
+  "start": {
+   "world": [
+    1846,
+    2832
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "heat": 3
+   }
+  ],
+  "background": {
+   "crowd": true
+  }
+ },
+ "playback": {
+  "walk": "12p",
+  "duration": 9,
+  "capture_at": 2,
+  "observations": [],
+  "settled_camera": true
+ }
+}

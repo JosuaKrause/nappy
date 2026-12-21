@@ -51,13 +51,13 @@ func run(t: TestRunner) -> void:
 
 ## The hand map: every park and the courtyard painted on bare ground.
 static func _map() -> CityMap:
-	var map := CityMap.new()
-	map.fill_rect(CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
+	var map := CityMap.new(Lattices.game())
+	map.fill_rect(Lattices.game().blocks_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
 	var one_block: Array[Vector2i] = [USED, SMALL, PLAY, TINY]
 	for park in one_block:
-		map.fill_rect(CityMap.block_rect(park), GameEnums.TileType.PARK)
-	map.fill_rect(CityMap.block_rect(COURT), GameEnums.TileType.COURTYARD)
-	var lawn := CityMap.block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
+		map.fill_rect(Lattices.game().block_rect(park), GameEnums.TileType.PARK)
+	map.fill_rect(Lattices.game().block_rect(COURT), GameEnums.TileType.COURTYARD)
+	var lawn := Lattices.game().block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
 	map.fill_rect(lawn, GameEnums.TileType.PLAYGROUND)
 	map.set_tile(lawn.position + PLAY_GRASS, GameEnums.TileType.PARK)
 	return map
@@ -67,15 +67,15 @@ static func _map() -> CityMap:
 ## `TINY`'s is a four-tile square, which has none.
 static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 	var calm := FakeCalmAreas.new()
-	var small := Rect2i(CityMap.block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
-	var tiny := Rect2i(CityMap.block_rect(TINY).position + Vector2i(2, 2), Vector2i(4, 4))
+	var small := Rect2i(Lattices.game().block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
+	var tiny := Rect2i(Lattices.game().block_rect(TINY).position + Vector2i(2, 2), Vector2i(4, 4))
 	var rects := {
 		TINY: tiny,
-		WIDE: CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))),
-		USED: CityMap.block_rect(USED),
+		WIDE: Lattices.game().blocks_rect(Rect2i(WIDE, Vector2i(2, 2))),
+		USED: Lattices.game().block_rect(USED),
 		SMALL: small,
-		COURT: CityMap.block_rect(COURT),
-		PLAY: CityMap.block_rect(PLAY),
+		COURT: Lattices.game().block_rect(COURT),
+		PLAY: Lattices.game().block_rect(PLAY),
 	}
 	for block: Vector2i in rects:
 		var rect: Rect2i = rects[block]
@@ -159,7 +159,7 @@ func _test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t: TestRun
 				"and on park grass, never a playground (%s)" % tile)
 		t.check(group.placed_at() == map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center(),
 				"at the middle of its tile")
-	var grass := CityMap.block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES).position \
+	var grass := Lattices.game().block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES).position \
 			+ PLAY_GRASS
 	for group in groups:
 		if _area_at(map, calm, group.placed_at()) == PLAY:

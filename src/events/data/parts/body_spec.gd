@@ -47,7 +47,7 @@ enum Lie {
 	## ask the spread's corner question.
 	ALONG,
 	## Across its street (`across_its_street()`): a stationary vehicle left broadside across the
-	## carriageway, the burnt-out car, where the moving van stands along the kerb, and a door's boom,
+	## carriageway, the burnt-out car, where the moving van stands along its sidewalk, and a door's boom,
 	## whose lowered arm is a capsule across the carriageway (`checkpoint_gate`). Decides which
 	## view it shows on a street (`BodyStance.stands_side_on()`) and so which way its body lies.
 	## **Only on a street**: on a junction or ground with no street the lay follows the body's
@@ -55,6 +55,31 @@ enum Lie {
 	## has its street (`tests/east_west_street.gd`, `tests/north_south_street.gd`) and never on
 	## open ground.
 	ACROSS,
+	## Parked along its street, headed the way the traffic of the lane beside its curb goes
+	## (`parked_along_its_street()`), as every parked vehicle stands (inbox #2332 in pebbly-otter):
+	## the delivery van, the ice cream van, the repair van, the moving van and the raid's van.
+	## Wherever it is placed it is headed so (`PlanBuilder.parked_heading()`), so the heading follows
+	## from where it stands. **Only the heading is said here**: the body stays
+	## its own shape, and a vehicle that closes its sidewalk closes it on every street alike.
+	PARKED_ALONG,
+}
+
+## **Which part of its street a body takes its length across from**, so that the body is as long as the
+## street it stands on is wide: the same row on a wider street is a longer body, and on a narrower one
+## a shorter, with no second row. A body that says none keeps the shape it was written with, wherever it
+## stands (`spanning()`, `on_a_street_of()`).
+enum Span {
+	## The shape as written, on every street.
+	NONE,
+	## **Its own sidewalk and the road, and the far sidewalk left whole** (the roadblock): half of the
+	## street less a sidewalk's, either way from the kerb it stands on.
+	KERB_AND_ROAD,
+	## **The whole street, both sidewalks and the road** (the closing roadblock): half the street either
+	## way from its middle.
+	WHOLE_STREET,
+	## **The road** (a door's boom, the road's barrier of a region's wall): half the road either way from its
+	## middle, the shape's rounding kept.
+	ROAD,
 }
 
 ## **When the row's body is solid to her.** Almost every body is a place, solid from its first frame
@@ -162,6 +187,7 @@ var _solid_when := SolidWhen.ALWAYS
 var _stands_as := StandsAs.UNDECLARED
 var _when_it_stops := WhenItStops.UNDECLARED
 var _lie := Lie.AS_IT_FACES
+var _span := Span.NONE
 ## The pieces its body is made of with the default filled in: the declared ones, or one piece at
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
 ## made, since `EventLook._draw_body_shadow()` asks on every draw of every visible event.
@@ -189,12 +215,55 @@ static func solid(shape: GroundShape) -> BodySpec:
 	return spec._made()
 
 ## The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
-## footprint): what a copy placed where the ground is another width does (a seal's hard body, an
-## alley's mouth wall), and a row of a different shape.
+## footprint) but its span: what a copy placed where the ground is another width does (a seal's hard
+## body, an alley's mouth wall), and a row of a different shape. A body given a shape of its own takes
+## its length from no street.
 func reshaped(shape: GroundShape) -> BodySpec:
 	var spec := _copy()
 	spec._shape = shape
+	spec._span = Span.NONE
 	return spec._made()
+
+## The same body, as long as the street it stands on is wide, in the way `span` says
+## (`on_a_street_of()`): the shape it carries is the one for the street it is written for, and a plan
+## fits it to the street it stands on.
+func spanning(span: Span) -> BodySpec:
+	var spec := _copy()
+	spec._span = span
+	return spec._made()
+
+## **The same body at the length a street of `street`'s width gives it**: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
+## half the street for `Span.WHOLE_STREET`, and a capsule of half the road kept to its own rounding for
+## `Span.ROAD`. Itself where it takes its length from no street, and for a street that gives the length
+## it has, so a street the row was written for hands back the same value.
+func on_a_street_of(street: StreetSection) -> BodySpec:
+	if _span == Span.NONE or _shape == null:
+		return self
+	var half_run := 0.5 * street.width_px()
+	var shape: GroundShape = null
+	match _span:
+		Span.KERB_AND_ROAD:
+			shape = GroundShape.band(half_run - 0.5 * street.sidewalk_px())
+		Span.WHOLE_STREET:
+			shape = GroundShape.band(half_run)
+		_:
+			var rounding := _shape.rounding_radius()
+			shape = GroundShape.segment(maxf(0.0, 0.5 * street.road_px() - rounding), rounding)
+	if is_equal_approx(shape.reach(), _shape.reach()):
+		return self
+	var spec := _copy()
+	spec._shape = shape
+	return spec._made()
+
+## Whether it takes its length from the street it stands on (`spanning()`).
+func spans_a_street() -> bool:
+	return _span != Span.NONE
+
+## Whether it takes its length from the road alone (`Span.ROAD`: a door's boom, the road's barrier of a region's
+## wall): a capsule as long as the road is wide and as deep along the street as its rounding, so a disc of its reach
+## overstates it along the street by half the road less the rounding.
+func spans_the_road() -> bool:
+	return _span == Span.ROAD
 
 ## The same body solid in `pieces` only, inside its own shape and nowhere else.
 func in_pieces(pieces: Array[BodyPiece]) -> BodySpec:
@@ -262,6 +331,12 @@ func across_its_street() -> BodySpec:
 	spec._lie = Lie.ACROSS
 	return spec._made()
 
+## The same body, a vehicle parked along its street, headed the way its lane's traffic goes.
+func parked_along_its_street() -> BodySpec:
+	var spec := _copy()
+	spec._lie = Lie.PARKED_ALONG
+	return spec._made()
+
 # -------------------------------------------------------------- questions ---
 
 ## Whether it has a body at all: something she is stopped by, rather than a figure she walks up to
@@ -295,6 +370,21 @@ func solid_reach() -> float:
 	for piece in _laid:
 		furthest = maxf(furthest, piece.reach())
 	return furthest
+
+## **How far its body reaches from its middle across its street, in px**: its whole reach where it is laid across
+## the street (a spread, a rank, a vehicle left broadside), and its rounding where its spine runs along it, as a
+## parked vehicle's does. What says how much of its sidewalk it leaves (`SidewalkStance`). 0 for a row that stops
+## nothing.
+func half_across_its_street() -> float:
+	if obstructs_within() <= 0.0:
+		return 0.0
+	if _lie == Lie.PARKED_ALONG or _lie == Lie.AS_IT_FACES:
+		return _shape.rounding_radius()
+	return _shape.reach()
+
+## Whether it is somebody, a person or an animal, rather than an object or nothing on the ground.
+func is_somebody() -> bool:
+	return _stands_as == StandsAs.SOMEBODY
 
 ## Whether it says it is solid and has no shape to be solid as, a body that would stop nobody while
 ## claiming to (`solid()` is handed a shape, which GDScript cannot refuse to be null);
@@ -339,7 +429,8 @@ func parks() -> bool:
 func says_whether_it_parks() -> bool:
 	return _when_it_stops != WhenItStops.UNDECLARED
 
-## How it lies on its street: as a spread across it, along it, across it, or as it faces.
+## How it lies on its street: as a spread across it, along it, across it, parked along it with its
+## lane's traffic, or as it faces.
 func lies() -> Lie:
 	return _lie
 
@@ -370,4 +461,5 @@ func _copy() -> BodySpec:
 	spec._stands_as = _stands_as
 	spec._when_it_stops = _when_it_stops
 	spec._lie = _lie
+	spec._span = _span
 	return spec

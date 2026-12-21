@@ -67,6 +67,11 @@ re-rolls its position and finds bollards every time, so `LaneMover.setup()` pick
   both arms and its tail is still in the way after its nose has left. It claims it from the moment
   the arc begins and not from the moment it commits: holding it for the length of an approach
   empties the crossing street for no reason.
+- **The lane a turn joins makes room for it only once the turning car has the box**
+  (`LaneMover.has_the_box_it_turns_in()`). The landing is inside the box, so a crossing car that got
+  there first and stopped behind the booking holds the box against the car it waits for, and both
+  stand for good. A road three tiles wide shows it: the look-ahead is the wider street's, so a car
+  going up or down books its turn with two tiles still to go.
 
 The collision that gets through is deliberate and is **not** a catalogue row: it startles the cars
 it happened to, which composes by addition like every other body. An event nobody meets in a run is
@@ -124,7 +129,7 @@ landing is taken with no room left to cross is an arm the walker does not turn i
 
 **The two kinds do not get the same warning, and the reason is what each can do about one.** A car's
 answer to a wall is an arc that needs a junction box to fit in, and there is no reverse gear — so it
-has to decide while the last junction is still in front of it, which is what `LaneMover.LOOKAHEAD_TILES` is
+has to decide while the last junction is still in front of it, which is what `LaneMover.Lane.lookahead_tiles()` is
 measured to reach. A walker's answer costs a stride and can be taken anywhere, so it acts only when
 the barrier is the **next tile** (`LaneStrategy.acts_within`).
 
@@ -138,17 +143,36 @@ segment-wide hold is a car's warning and nobody else's.
 **If you find yourself unifying the two, this is the entry.** The symmetric version is the one that
 reads as correct and is the defect.
 
-## A body's ground is the tiles whose middle it covers
+## A body's ground is the tiles whose middle it covers, and the lanes whose line it covers
 
-**Every lane here is travelled down its own centre line** — a car on its lane centre, which is a
-tile centre, a walker eight pixels either side of one — so a tile whose centre a body leaves clear
-still has a line down it and a tile whose centre it covers has none. That is the only question
-`CityMap.obstructed_tiles` is ever asked, so it is the rule `GroundShape.tiles_under()` rasterises
-by.
+**A walker goes down a lane a tile wide, eight pixels either side of its middle**, so a tile whose
+middle a body leaves clear still has a line down it and a tile whose middle it covers has none. That
+is the rule `GroundShape.tiles_under()` rasterises by, and what `CityMap.obstructed_tiles` holds.
 
-**Counting every tile a body touches instead is not conservative, it is wrong at the kerb.** A van
-pinned to the kerb overhangs its lane tile by a few pixels, which would put a whole lane of
-carriageway in the record and turn every car on that street for something parked on the sidewalk.
+**A walker does not go where she could not**, so a body also writes down the sidewalk lanes beside it
+whose line lies in a strip it leaves free narrower than she is wide (`ShutLanes.walkers()`, from
+`BodyStance.lanes_beside_it_she_cannot_pass()`, which asks the one `SidewalkStance`), and a walker of
+the crowd asks one layer for both (`Mover.WALKER_GROUND`, the bodies' tiles and those lanes), at the
+cost of the one lookup it made for the bodies alone. Nobody else asks it: a figure with a body of its
+own is stopped by the strip itself. A walker she pushes is kept off it too (`Crowd._pushed`), and,
+like a body's tile, it is ground a walker standing in may walk off (`Mover.LEFT_FROM_INSIDE`). A body
+known only by its tiles (`obstruct_tiles()`) shuts no walker lane, since it has no stance to read the
+strip from.
+
+**A car's lane is half the road, whatever the road's width, so its line need not be a tile's
+middle** (`StreetLane`): on a road three tiles wide each lane is 48px and its line 24 from its curb.
+So a body also writes down the lanes it shuts (`ShutLanes`): the ones **whose line it covers, and the
+one its own middle stands in**. A car asks one lookup, its own lane's tile on the layer of its
+street's direction (`Mover.in_a_lane()`), and a body may reach some way into a lane without shutting
+it. **The middle tile of three is nobody's lane**: read as a tile of both, a fire truck stopped in
+its own lane would shut the oncoming one as well. A tile of a junction box is in a lane of each of
+its two streets, so the two directions are kept apart.
+
+**A car's swept body in a turn asks the tiles**, since an arc is in no lane.
+
+**Counting every tile a body touches instead is not conservative, it is wrong at the kerb.** A
+body that reaches a few pixels over the kerb would put a whole lane of carriageway in the record and
+turn every car on that street for something standing on the sidewalk.
 
 ## Sampling a tile grid by stepping world points aliases
 

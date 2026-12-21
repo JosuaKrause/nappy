@@ -2,13 +2,49 @@ extends RefCounted
 ## `PlanBuilder`, the entry a recipe sites an authored row by (`place_at()`): the day's spacing,
 ## asked of the builder the game makes (`GamePlanBuilder.over()`) over the cached generated map of a
 ## seed with no city round it, since the spacing reads the candidate, the plans standing and the map
-## alone.
+## alone. And which way `build()` faces a parked vehicle, over a hand-laid street.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
+const StreetMap := preload("res://tests/fixtures/street_map.gd")
 
 func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
+	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
+	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
+	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
+
+## **A parked vehicle heads the way the traffic beside it goes** (inbox #2332 in
+## pebbly-otter), on each of the four sidewalks a street has:
+## every row that parks is built on one tile of each. Its heading spends no draw of the day's
+## stream, so a seed's day is the same day. A row that stands at the curb and is no vehicle, and a
+## wreck, which lies across its street, keep the facing a plan starts with.
+func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
+	var box := Lattices.game().box_size()
+	map.lay_a_street(corner + Vector2i(0, box.y), 4, true)
+	map.lay_a_street(corner + Vector2i(box.x, 0), 4, false)
+	var curbs: Array[Array] = [
+			[Vector2i(1, box.y + 1), Vector2.DOWN, "west"],
+			[Vector2i(box.x - 2, box.y + 1), Vector2.UP, "east"],
+			[Vector2i(box.x + 1, 1), Vector2.LEFT, "north"],
+			[Vector2i(box.x + 1, box.y - 2), Vector2.RIGHT, "south"]]
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var stream := rng.state
+	for curb in curbs:
+		var tile: Vector2i = corner + curb[0]
+		for id: String in ["delivery_van", "ice_cream_van", "repair_van", "moving_van", "night_raid"]:
+			var parked := builder.build(Shipped.rows().by_id(id), tile, rng)
+			t.check(parked.faces() == curb[1], "%s on the %s sidewalk heads %s (%s)"
+					% [id, curb[2], curb[1], parked.faces()])
+		for id: String in ["food_cart", "burnt_out_car"]:
+			var other := builder.build(Shipped.rows().by_id(id), tile, rng)
+			t.check(other.faces() == Vector2.RIGHT, "%s on the %s sidewalk is not turned (%s)"
+					% [id, curb[2], other.faces()])
+	t.check(rng.state == stream, "and no heading spends a draw of the day's stream")
 
 ## `PlanBuilder.place_at()`, the entry a recipe sites an authored row by, keeps the day's spacing:
 ## on a tile the same row already holds (the day's spacing refuses it: a body inside another's
@@ -47,3 +83,42 @@ func _test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t: TestR
 	var elsewhere := builder.place_at(def, far, rng, crowded)
 	t.check(far != Vector2i(-1, -1) and elsewhere != null,
 			"on a tile well clear of it, `place_at()` sites the row")
+
+## **A route keeps one block of the streets it crosses from the city's wall** (`room_along()`): on a lattice whose
+## streets up are seven wide and across six on blocks of eight (periods of 15 and 14 tiles), the 11 blocks make a map of
+## 172 by 160 tiles, and a route running up or down the screen leaves 14 tiles at its end, one running across it 15.
+func _test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var builder := GamePlanBuilder.over(map)
+	t.check(map.size_in_tiles() == Vector2i(172, 160), "the map is %s tiles" % [map.size_in_tiles()])
+	t.check(builder.room_along(Vector2i(10, 10), Vector2i.DOWN) == 160 - 1 - 10 - 14,
+			"a route going down from y = 10 has room until 14 tiles short of the wall")
+	t.check(builder.room_along(Vector2i(100, 100), Vector2i.UP) == 100 - 14,
+			"and one going up from y = 100 until 14 tiles from the top")
+	t.check(builder.room_along(Vector2i(10, 10), Vector2i.RIGHT) == 172 - 1 - 10 - 15,
+			"one going across from x = 10 has room until 15 tiles short of the wall")
+	t.check(builder.room_along(Vector2i(100, 100), Vector2i.LEFT) == 100 - 15,
+			"and one going back from x = 100 until 15 tiles from the left")
+
+## **A route that starts near the wall behind it and is cut short is refused**, since it would finish against
+## the wall: on the lattice of `_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall()`, each row
+## that goes along a street, built at x = 8 on a street running across, is refused where its `within` ends at
+## x = 14 (a tile short of the 15 a route running across keeps from the wall behind it, which `room_along()` does not
+## measure) and sited where `within` runs on to x = 24, ending 15 or more tiles from the wall.
+func _test_a_route_cut_short_near_the_wall_behind_it_is_refused(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var tile := Vector2i(8, 16)
+	var cut_short := Rect2i(Vector2i.ZERO, Vector2i(15, 160))
+	var room := Rect2i(Vector2i.ZERO, Vector2i(25, 160))
+	for id: String in ["dog_walker", "homeless_yeller", "chatting_mother", "police_patrol", "abduction",
+			"military_convoy"]:
+		var def := Shipped.rows().by_id(id)
+		t.check(def.route().kind() == RouteSpec.Kind.ALONG_STREET, "%s goes along a street" % id)
+		t.check(builder.build(def, tile, rng, cut_short) == null,
+				"%s, cut short at x = 14, finishes 14 tiles from the wall and is refused" % def.id())
+		var sited := builder.build(def, tile, rng, room)
+		t.check(sited != null and map.world_to_tile(sited.walks()[1]).x >= 15,
+				"%s with room to x = 24 is sited, ending 15 or more tiles from the wall" % def.id())

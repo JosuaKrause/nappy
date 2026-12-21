@@ -374,7 +374,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_gait_phase = 0.0
 	_gait_moving = false
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = definition.look().variant_at(WorldMap.tile_of(position))
+	_picture_variant = definition.look().variant_at(_map.world_to_tile(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -391,7 +391,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 
 ## The alley (`WorldMap.alley_at()`) that `at` falls inside, in **world** space, or an empty
 ## `Rect2` when it is not inside any — open ground, the building, or a placement that has fallen
-## off the lattice. `corridor_offset` cannot answer this the way `BodyStance.lies_vertically_at()`
+## off the lattice. `StreetSection.offset_at()` cannot answer this the way `BodyStance.lies_vertically_at()`
 ## does: an alley is cut into the middle of a block rather than laid on the periodic street
 ## pattern that function reads, so its own tiles are never on a corridor at all.
 static func _alley_rect_at(map: WorldMap, at: Vector2) -> Rect2:
@@ -848,9 +848,9 @@ func _tick(delta: float) -> void:
 	var post := _composed.barrier_post()
 	if post and post.has_left_its_body() and not _guard_spent:
 		# The body is a child of a node that is walking away, so it is re-pinned on every frame he
-		# moves. The band's picture is its own node (`RoadblockLook.RoadblockBand`), which stands at
-		# the body and needs no redraw for it. A spent guard moves nothing, so there is nothing to
-		# re-pin.
+		# moves. The band's picture is its slices and the guards still posted, nodes of their own
+		# (`SpreadLook.Slice`, `RoadblockLook.PostedGuard`) standing at the body, which need no redraw
+		# for it. A spent guard moves nothing, so there is nothing to re-pin.
 		post.keep_the_body()
 
 ## **A pursuer that warns over the street is drawn on the warning layer for the whole of its
@@ -917,7 +917,7 @@ var _charge: ChargeRecord
 ## (`CheckpointController.warn_at_the_doors()`, which sets it every frame, through
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
-## `guard_alert_front` beside the hut instead of `guard_standing`
+## his raised hand beside the hut instead of his arms down
 ## (`CheckpointLook._draw_checkpoint_hut()`, asking `is_its_guard_warning()`).
 var _guard_warns_her := false
 
@@ -1273,7 +1273,7 @@ func move_to(at: Vector2) -> void:
 	_body.land_at(stance)
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = _def.look().variant_at(WorldMap.tile_of(position))
+	_picture_variant = _def.look().variant_at(_map.world_to_tile(position))
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()
@@ -1666,9 +1666,10 @@ func caret_intensity_over_horizon() -> float:
 ## `intensity_override` (`< 0.0` means "not given") replaces `current_intensity()`: the projection
 ## passes `caret_intensity_over_horizon()`, the row's live rate, in place of whatever a telegraph has
 ## it damped to. `velocity_override` (`Vector2.INF` means "not given") replaces `travel_velocity()`
-## for the kernel: the projection translates the sample point by `caret_velocity()`, and the ellipse
-## that point is measured against has to be oriented by that same velocity — a pursuer holding its
-## stand-off is still, and about to lunge.
+## for the kernel: the projection moves the source along `caret_velocity()`, and the ellipse its
+## field is measured against has to be oriented by that same velocity — a pursuer holding its
+## stand-off is still, and about to lunge. A flock, whose birds stand about the instance's present
+## place, is asked at her point slid back by what the source has moved.
 func field_at(world_position: Vector2, intensity_override: float,
 		velocity_override: Vector2) -> float:
 	if is_gone():
@@ -2701,6 +2702,11 @@ func is_drawn_as_a_pelican() -> bool:
 ## handed nothing.
 func where_its_placards_point() -> Vector2:
 	return _surroundings.where_protests_point()
+
+## What shows on the front of the building directly north of where it stands
+## (`CityFronts.facade_behind()`), or null with none there: what a street fire burns on.
+func facade_behind() -> BuildingFacade:
+	return _surroundings.fronts().facade_behind(global_position)
 
 ## The route it walks, in world space; empty, or one point, for one that stands (`_path`), as a
 ## plan's `walks()` answers.

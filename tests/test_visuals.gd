@@ -17,8 +17,7 @@ extends RefCounted
 ## SVG bake carries the thing being transferred *from*, where the same three are deliberately not
 ## true: an authored `tiles/layers/*.svg` is a whole opaque tile, because an SVG bake composes
 ## nothing (`GroundLayers._layer_recipe()` returns `{}` for one); the authored `props/garbage_sack`
-## leaves a pixel under its own feet; and the authored `rig/pram_side` is drawn two pixels left of
-## its canvas centre. The authored vectors are judged by eye under the **svg-art** skill. Every
+## leaves a pixel under its own feet. The authored vectors are judged by eye under the **svg-art** skill. Every
 ## release and every CI run is a default bake, so the gated half is asked on every tree that
 ## matters and the suite says out loud when it is not.
 ##
@@ -69,18 +68,21 @@ func run(t: TestRunner) -> void:
 		print("test_visuals: %s bake — the transfer registration rules are not asked of the "
 				% AtlasTable.baked().bake_mode() + "authored vectors; see this file's own note")
 	_test_the_rig_stands_on_its_canvas_bottom(t)
+	_test_the_pushing_pictures_stand_on_their_ground(t)
 	_test_ground_tiles_cover_their_cell(t)
 	_test_ground_components_keep_their_canvas(t)
 	_test_props_keep_the_placement_their_callers_draw_on(t)
 	_test_baby_cues_keep_a_transparent_border(t)
+	_test_the_strollers_wheels_end_level_with_the_shoes(t)
+	_test_no_dark_bar_stands_over_the_hood_going_south(t)
 
 # ------------------------------------------------------------------- the rig ---
 
-## Every mother, father and pram view is an upright figure the game draws feet-down on a point
+## Every view of a parent carrying the baby is an upright figure the game draws feet-down on a point
 ## (`Sprites.draw_standing()`), so its artwork has to reach the bottom of its own canvas and sit
 ## centred across it — otherwise she floats or walks beside herself when she turns. Each also has
-## to carry real transparency *inside* its own bounds: the gaps between an arm and a body, and
-## between a pram's wheels, are what stop a figure reading as a filled block.
+## to carry real transparency *inside* its own bounds: the gaps between an arm and a body are
+## what stop a figure reading as a filled block.
 func _test_the_rig_stands_on_its_canvas_bottom(t: TestRunner) -> void:
 	var checked := 0
 	for name: StringName in BakedRegions.names():
@@ -103,7 +105,30 @@ func _test_the_rig_stands_on_its_canvas_bottom(t: TestRunner) -> void:
 			var visible_centre := float(bounds.position.x) + float(bounds.size.x) / 2.0
 			t.check(absf(visible_centre - float(image.get_width()) / 2.0) <= ANCHOR_TOLERANCE,
 					"%s stays centred on its ground anchor" % name)
-	t.check(checked >= 60, "there were rig views to ask about (%d)" % checked)
+	t.check(checked >= 30, "there were rig views to ask about (%d)" % checked)
+
+## A parent pushing the stroller, and the stroller, are drawn by the point of the ground they stand on,
+## which is the same few rows over the lower edge of every picture of a figure (`PushingFigure`): a
+## standing parent's shoes and the stroller's wheels reach down to it, and nothing is cut by an edge.
+func _test_the_pushing_pictures_stand_on_their_ground(t: TestRunner) -> void:
+	var checked := 0
+	for name: StringName in BakedRegions.names():
+		var text := String(name)
+		var parent := text.begins_with("illustrated/mother/") or text.begins_with("illustrated/father/")
+		if not parent and not text.begins_with("illustrated/stroller/"):
+			continue
+		var image := _region_image(name)
+		checked += 1
+		if image == null or image.is_invisible():
+			t.check(false, "%s reads back off its page with a picture on it" % name)
+			continue
+		if parent and not text.contains("/stand_"):
+			continue
+		var below := PushingFigure.PARENT_BELOW_THE_GROUND if parent \
+				else PushingFigure.STROLLER_BELOW_THE_GROUND
+		t.check(_visible_bounds(image).end.y > image.get_height() - int(below),
+				"%s reaches down to the ground it stands on" % name)
+	t.check(checked >= 280, "there were pushing pictures to ask about (%d)" % checked)
 
 # ---------------------------------------------------------------- the ground ---
 
@@ -240,7 +265,47 @@ func _test_baby_cues_keep_a_transparent_border(t: TestRunner) -> void:
 					break
 		t.check(clear, "%s keeps its outermost row and column transparent" % name)
 
+## From the side the stroller's near wheels end on the row the parent's shoes end on, put down as
+## `Stroller.pose()` puts the two down (PLAYTEST-65).
+func _test_the_strollers_wheels_end_level_with_the_shoes(t: TestRunner) -> void:
+	for sector: int in [0, 4]:
+		var stroller := _solid_bottom(StringName(PushingFigure.stroller_region(sector))) \
+				+ PushingFigure.STROLLER_BELOW_THE_GROUND + PushingFigure.stroller_place(sector).y
+		for father: bool in [false, true]:
+			var standing := PushingFigure.new(father).parent_picture(sector, 0.0)
+			var shoes := _solid_bottom(StringName(standing)) + PushingFigure.PARENT_BELOW_THE_GROUND
+			t.check(stroller == shoes, "the wheels end on the row %s ends on (%.0f and %.0f px under the ground)"
+					% [standing, stroller, shoes])
+
+## Going south the stroller is drawn without its bar, which stood as a black edge over the hood
+## (minty-hedgehog #442): nothing in the hood's upper half is as dark as the bar is.
+func _test_no_dark_bar_stands_over_the_hood_going_south(t: TestRunner) -> void:
+	var image := _region_image(StringName(PushingFigure.stroller_region(2)))
+	t.check(image != null, "the stroller going south is a baked region")
+	if image == null:
+		return
+	var bounds := _visible_bounds(image)
+	var darkest := 1.0
+	for y in range(bounds.position.y, bounds.position.y + 8):
+		for x in image.get_width():
+			var color := image.get_pixel(x, y)
+			if color.a >= 0.5:
+				darkest = minf(darkest, color.v)
+	t.check(darkest > 0.3, "nothing over the hood is as dark as the bar (%.2f)" % darkest)
+
 # ----------------------------------------------------------------- the pixels ---
+
+## How far the lowest row of the region `name` that is at least half covered ends from the picture's
+## lower edge, in px, up being negative.
+func _solid_bottom(name: StringName) -> float:
+	var image := _region_image(name)
+	if image == null:
+		return NAN
+	for y in range(image.get_height() - 1, -1, -1):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a >= 0.5:
+				return float(y + 1 - image.get_height())
+	return NAN
 
 ## One region's own pixels, read out of its group's page. The page is loaded for the read and
 ## dropped again, so this suite leaves nothing acquired behind it — and it is read per region

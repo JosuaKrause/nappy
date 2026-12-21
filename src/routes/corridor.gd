@@ -184,7 +184,7 @@ func walked_sidewalks(map: CityMap) -> Array:
 			if depth(rect.position) != 0:
 				continue
 			var walked := 0
-			for band in sidewalk_bands(rect, segment.horizontal):
+			for band in map.lattice().sidewalk_bands(rect, segment.horizontal):
 				if not _walks_along(band):
 					continue
 				walked += 1
@@ -199,15 +199,6 @@ func walked_sidewalks(map: CityMap) -> Array:
 		_walked_sidewalks = found
 		_walked_for = map
 	return _walked_sidewalks
-
-## The two sidewalk bands of a street's own tile rect, in the order the corridor runs across it
-## (`walked_sidewalks()` and `WalkGround` ask it of a street).
-static func sidewalk_bands(rect: Rect2i, horizontal: bool) -> Array[Rect2i]:
-	var across := Vector2i.DOWN if horizontal else Vector2i.RIGHT
-	var size := Vector2i(rect.size.x, Tuning.SIDEWALK_WIDTH) if horizontal \
-			else Vector2i(Tuning.SIDEWALK_WIDTH, rect.size.y)
-	var far := across * (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH)
-	return [Rect2i(rect.position, size), Rect2i(rect.position + far, size)]
 
 ## Whether a route's cell stands on any tile of `band` (`walked_sidewalks()` keeps the bands this
 ## answers yes for).

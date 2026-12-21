@@ -56,7 +56,7 @@ func _measure_caps() -> void:
 			by_act_budgeted[act][id] = []
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		for day in ACT_SAMPLE_DAYS:
 			var act := Tuning.act_for_day(day)
 			var state := CityState.new()

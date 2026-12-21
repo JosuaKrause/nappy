@@ -1,8 +1,8 @@
 class_name CarLook
 extends AgentLook
-## A car's picture: five authored views of three layers, a body tinted per car, and its bob over its
-## wheels. Its caret is the agent's (`CrowdAgent._draw_mark()`), and the redraw key carries the live
-## heading as well as the sector, because the anchor and the shadow read it.
+## A car's picture: five authored views of three layers, a body tinted per car, and its bob over
+## wheels that roll. Its caret is the agent's (`CrowdAgent._draw_mark()`), and the redraw key carries
+## the live heading as well as the sector, because the anchor and the shadow read it.
 
 ## Which authored view each of `EightDirection`'s eight sectors draws — identical to the walker's
 ## table, since the crowd car shares the same five projections and the same west-mirror convention
@@ -15,7 +15,8 @@ const VIEW_BY_SECTOR: Array[String] = [
 ## The five authored views, keyed by name the way the walker's tables are. Three layers per view on
 ## one canvas and one anchor: the body, tinted per car; the trim, glass and lamps, untinted above it;
 ## and the wheels, untinted above both, which stay on the ground while the body and trim ride
-## `bob()`. Front and back are 30x46, side is 52x30, the diagonals are 52x42.
+## `bob()`. Front and back are 30x46, side is 52x30, the diagonals are 52x42. The wheels are named
+## here as they start; `RollingWheels.picture()` names the picture they have rolled on to.
 const BODY_BY_VIEW := {
 	"front": "crowd/car_front_body",
 	"back": "crowd/car_back_body",
@@ -32,6 +33,26 @@ const TRIM_BY_VIEW := {
 	"back_diagonal": "crowd/car_back_diagonal_trim",
 }
 
+## A taxi's body and trim, in the same five views and on the same canvases but for the side, which is two rows taller
+## for the sign over the roof's far edge: the body in white for the yellow to tint, and over it everything else on the
+## car, the sign, the rails, the mirrors, the glass and the lamps. A taxi draws the same wheels as every car
+## (`WHEELS_BY_VIEW`) and casts the same long shadow.
+const TAXI_BODY_BY_VIEW := {
+	"front": "illustrated/crowd-taxi/taxi_front_body",
+	"back": "illustrated/crowd-taxi/taxi_back_body",
+	"side": "illustrated/crowd-taxi/taxi_side_body",
+	"front_diagonal": "illustrated/crowd-taxi/taxi_front_diagonal_body",
+	"back_diagonal": "illustrated/crowd-taxi/taxi_back_diagonal_body",
+}
+
+const TAXI_TRIM_BY_VIEW := {
+	"front": "illustrated/crowd-taxi/taxi_front_trim",
+	"back": "illustrated/crowd-taxi/taxi_back_trim",
+	"side": "illustrated/crowd-taxi/taxi_side_trim",
+	"front_diagonal": "illustrated/crowd-taxi/taxi_front_diagonal_trim",
+	"back_diagonal": "illustrated/crowd-taxi/taxi_back_diagonal_trim",
+}
+
 const WHEELS_BY_VIEW := {
 	"front": "crowd/car_front_wheels",
 	"back": "crowd/car_back_wheels",
@@ -39,6 +60,11 @@ const WHEELS_BY_VIEW := {
 	"front_diagonal": "crowd/car_front_diagonal_wheels",
 	"back_diagonal": "crowd/car_back_diagonal_wheels",
 }
+
+## How many of the cars the traffic brings in are taxis, one in so many: the share of `dress()`'s rolls that come out
+## a taxi. A taxi is a car in everything but its picture and its paint, so this number moves nothing of how the street
+## is driven, and nothing but what she sees.
+const TAXI_ONE_IN := 10
 
 ## The same hold as `WalkerLook.IDLE_SPEED`. `velocity()` is `heading()` — unit length, cardinal in a
 ## lane or the tangent of an arc mid-turn — times the actual speed, so a car braked to a stop reads
@@ -64,11 +90,6 @@ const HEADING_STEPS := 128.0
 ## lane bob fully, and only a car braking below it settles.
 const BOB_FULL_SPEED := Tuning.CAR_TURN_SPEED
 
-## How finely the redraw key reads a car's bob: a quarter of a world pixel, half a screen pixel at
-## the camera's zoom. A car in a lane changes nothing else about its picture from one frame to the
-## next, so this is the step it redraws on while it is moving, and a stopped one never does.
-const BOB_STEPS_PER_PX := 4.0
-
 ## How much empty canvas each authored view leaves below its drawn content, in px — read off
 ## `facings.csv`'s alpha bounds (`docs/evidence/svg-vehicles-2026-09-10/facings.csv`, the `car`
 ## rows): the two diagonals draw to y40 of a 42-tall canvas and front and back to y44 of a 46-tall
@@ -82,42 +103,70 @@ const CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 2.0,
 }
 
-## Where on the canvas of a rendered shadow (49x34) the middle of the car's ground line is, in px. The
+## Where on the canvas of a rendered shadow (50x34) the middle of the car's ground line is, in px. The
 ## render writes it beside the pictures (`art/illustrated/long-shadows/shadows.json`, its car's
 ## `anchor`), and a new length moves it.
-const GROUND_LINE_ON_THE_SHADOW := Vector2(27.0, 27.0)
+const GROUND_LINE_ON_THE_SHADOW := Vector2(28.0, 26.0)
 
-## How much ground this car has covered, wrapped to one `WheelBob.WAVELENGTH`, which is the phase of
-## the rise and fall its body rides over its wheels. Advanced by distance actually covered, once per
-## tick, the way a walker's stride is.
+## Whether this car is a taxi, decided when it is dressed and again each time the traffic brings it in.
+var _taxi := false
+
+## How much ground this car has covered, wrapped to one `RollingWheels.CYCLE`: how far its wheels have
+## rolled, and the phase of the rise and fall its body rides over them. Advanced by distance actually
+## covered, once per tick, the way a walker's stride is.
 var _travelled := 0.0
+
+## Takes whether this car is a taxi from `roll`, the state of the agent's own random numbers once its paint is rolled.
+## **Read and never drawn from**, so that a car that comes out a taxi leaves every other draw of its seed, and every
+## other car of the day, exactly where they were. The state's high bits are mixed before they are counted, since the
+## low bits of a congruential generator repeat with a short period.
+##
+## Overrides AgentLook.dress.
+func dress(roll: int) -> void:
+	_taxi = posmod(hash(roll >> 16), TAXI_ONE_IN) == 0
+
+## A car that the traffic brings in again is a taxi or not afresh, by the state of the agent's random numbers
+## at that moment, read as `dress()` reads it and never drawn from.
+##
+## Overrides AgentLook.come_in_anew.
+func come_in_anew(roll: int) -> void:
+	dress(roll)
+
+## A taxi is drawn in its yellow, whatever paint it rolled.
+##
+## Overrides AgentLook.paint.
+func paint(rolled: Color) -> Color:
+	return Palette.TAXI_PAINT if _taxi else rolled
 
 ## Adds the ground this tick covered. Called once per tick, never from the drawing, which a halo
 ## ring calls several times a frame.
 ##
 ## Overrides AgentLook.advance.
 func advance(moving: Vector2, delta: float) -> void:
-	_travelled = wrapf(_travelled + moving.length() * delta, 0.0, WheelBob.WAVELENGTH)
+	_travelled = wrapf(_travelled + moving.length() * delta, 0.0, RollingWheels.CYCLE)
 
 ## The lift this car's body rides right now, the `bob()` `EntityHalo` asks every owner for:
-## `WheelBob.lift()` over the ground it has covered, at full height from `BOB_FULL_SPEED` up and
-## fading to nothing as it slows, so a car braking to a light settles onto its wheels rather than
-## freezing mid-rise, and a stopped car sits still. `CrowdAgent._draw()` lifts the whole drawing by
-## it and `draw_body()` draws the wheels back down by it, which is what lets the halo's ring ride
+## `RollingWheels.lift()` over the ground it has covered, which moves where the wheels take a step, at
+## full height from `BOB_FULL_SPEED` up and fading to nothing as it slows, so a car braking to a light
+## settles onto its wheels rather than freezing mid-rise, and a stopped car sits still.
+## `CrowdAgent._draw()` lifts the whole drawing by it and `draw_body()` draws the wheels back down by it, which is what lets the halo's ring ride
 ## the same lift and trace the body where it is drawn. The shadow is the agent's own
 ## `GroundShadow`, which the lift never reaches.
 ##
 ## Overrides AgentLook.bob.
 func bob() -> float:
-	return WheelBob.lift(_travelled, _agent.velocity().length() / BOB_FULL_SPEED)
+	return RollingWheels.lift(_travelled, _agent.velocity().length() / BOB_FULL_SPEED)
 
 ## Overrides AgentLook.carets.
 func carets() -> bool:
 	return true
 
-## What the car draws at `moving`, its `velocity()`: the sector, the mirror, and the bob quantised
-## by `BOB_STEPS_PER_PX`, one `velocity()` serving the bob and the sector, and the sector
-## `draw_body()` draws. The sector is advanced from the car's velocity alone. There is no cross term
+## What the car draws at `moving`, its `velocity()`: the sector `draw_body()` draws, the mirror, and
+## the drawing its wheels and its bob owe (`RollingWheels.drawing()`): a new one once in
+## `RollingWheels.STEP` px of road, and between two of them only as it settles below `BOB_FULL_SPEED`.
+## One `velocity()` serves the bob and the sector.
+##
+## The sector is advanced from the car's velocity alone. There is no cross term
 ## the way a walker has one: `velocity()` is already the instantaneous line of travel, cardinal in a
 ## lane and the tangent of the arc mid-turn, so the sector runs through the diagonal for exactly the
 ## length of a turn and holds at whichever cardinal or diagonal it last pointed while the car is at
@@ -127,7 +176,7 @@ func carets() -> bool:
 ##
 ## Overrides AgentLook.picture.
 func picture(moving: Vector2) -> Vector3i:
-	var third := roundi(WheelBob.lift(_travelled, moving.length() / BOB_FULL_SPEED) * BOB_STEPS_PER_PX)
+	var third := RollingWheels.drawing(_travelled, moving.length() / BOB_FULL_SPEED)
 	view = EightDirection.update(view, moving, IDLE_SPEED)
 	return Vector3i(view, 1 if flipped() else 0, third)
 
@@ -209,7 +258,8 @@ func cast_on(shadow: GroundShadow) -> void:
 ## Draws the body, trim and wheels onto `canvas`. **Both callers have already lifted the canvas by
 ## `bob()`**, so what stays on the ground, a car's wheels, is drawn back down by the same amount
 ## here, and the body and the trim are drawn where the lift puts them. That split is the whole of
-## the bob: the wheels never move, the paint and the glass above them rise and fall about a pixel.
+## the bob: the wheels never leave the road, the paint and the glass above them rise and fall about a
+## pixel. The wheels roll on through their own pictures (`RollingWheels.picture()`).
 ## Reads the agent's library's `region()`, which is null with an engine error the moment
 ## `crowd` is not acquired; `Crowd.start_day()` acquires it before an agent exists to draw.
 ##
@@ -223,9 +273,12 @@ func draw_body(canvas: CanvasItem) -> void:
 	# The same heading the debug view's bounding box is drawn on, so the picture cannot register
 	# against a car that is not there.
 	var anchor := body_anchor(view_name, forward)
-	var body := _agent.picture_region(region_of(BODY_BY_VIEW[view_name]))
-	var trim := _agent.picture_region(region_of(TRIM_BY_VIEW[view_name]))
-	var wheels := _agent.picture_region(region_of(WHEELS_BY_VIEW[view_name]))
+	var bodies := TAXI_BODY_BY_VIEW if _taxi else BODY_BY_VIEW
+	var trims := TAXI_TRIM_BY_VIEW if _taxi else TRIM_BY_VIEW
+	var body := _agent.picture_region(region_of(bodies[view_name]))
+	var trim := _agent.picture_region(region_of(trims[view_name]))
+	var wheels := _agent.picture_region(region_of(
+			RollingWheels.picture(WHEELS_BY_VIEW[view_name], drawn.x, _travelled)))
 	Sprites.draw_standing(canvas, body, anchor, Vector2.ZERO, flip, _agent.clothing_colour())
 	Sprites.draw_standing(canvas, trim, anchor, Vector2.ZERO, flip)
 	# Last: each tyre is drawn over the paint.

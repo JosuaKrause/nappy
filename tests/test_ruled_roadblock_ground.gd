@@ -3,7 +3,8 @@ extends RefCounted
 ## touches it: every tile on the map within a tile and a half of its disc, by row and then by
 ## column. Stood on a drawn street map (`DrawnStreetMap`), the roadblock where a tile's centre is,
 ## so the tiles a row away from it are at known distances; what the dawn's close by and the
-## resistance director make of the tiles is checked by their own suites.
+## resistance director make of the tiles is checked by their own suites. And how far round a roadblock put
+## down the sections are offered again (`reoffer_within()`).
 
 const _MAIN_ROAD := 8
 const _BODY_TILE := Vector2i(30, 30)
@@ -12,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_the_reach_is_held_by_named_tiles(t)
 	_test_no_tile_off_the_map_is_asked(t)
 	_test_the_tiles_come_by_row_and_then_by_column(t)
+	_test_the_room_asked_again_is_two_fields_and_the_longer_period(t)
 
 func _plan_at(map: CityMap, at: Vector2) -> EventPlan:
 	return EventPlan.new(Shipped.rows().by_id("roadblock"), at)
@@ -50,3 +52,25 @@ func _test_the_tiles_come_by_row_and_then_by_column(t: TestRunner) -> void:
 		var before := tiles[i - 1]
 		ordered = ordered and (before.y < tiles[i].y or (before.y == tiles[i].y and before.x < tiles[i].x))
 	t.check(ordered, "the tiles come row by row and, in a row, column by column")
+
+## A day's ground that offers no row a tile, which is all the case below needs of one.
+class _NoGround extends RowGround:
+	func _init(map: CityMap) -> void:
+		super(map, null, false, null, Callable())
+
+	## Overrides RowGround.offers_for_role.
+	func offers_for_role(_def: EventDef, _role: GameEnums.BlockerRole) -> Dictionary:
+		return {}
+
+## **Past the two fields lies a block and the wider street**, 448px on the game's lattice and a tile more where
+## the streets up the screen are a tile wider, so no section a rule could ask about is left out on either axis.
+func _test_the_room_asked_again_is_two_fields_and_the_longer_period(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("roadblock")
+	var fields := 2.0 * maxf(def.field_reach(), EventScheduler.EVENT_SPACING_ANY)
+	var past := {Lattices.game(): 448.0, Lattices.seven_up_six_across(8, 2): 480.0}
+	for lattice: StreetLattice in past:
+		var map := CityMap.new(lattice)
+		var events := DayEvents.new()
+		var ground := RuledRoadblockGround.new(def, 13, map, null, events, _NoGround.new(map), null, null)
+		t.check(is_equal_approx(ground.reoffer_within() - fields, past[lattice]),
+				"past two fields the sections are offered again %.0fpx out" % past[lattice])

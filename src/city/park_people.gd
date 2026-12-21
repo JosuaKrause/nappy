@@ -1,18 +1,20 @@
 class_name ParkPeople
 extends RefCounted
-## **Where a park's people stand**: the still figures every park has, seated on a bench or standing
+## **Where a park's people are, and who they are**: the figures every park has, seated on a bench or standing
 ## on the grass, and children at its playground, so a park has people in it as everywhere else in
 ## the city does (inbox #2077 in dappled-otter: "when starting the park should have people around as
-## anywhere else"). Placed from the *city* seed, as the park's trees are, so a park holds the same
-## people every morning and a retried day stands them where they stood.
+## anywhere else"). Placed from the *city* seed, as the park's trees are, so a retried day stands
+## the same people where they stood, and so does every morning on which the same things stand in the park. Where
+## a day's animals keep some ground, somebody is placed elsewhere: most of the other grown-ups keep their places
+## and coats but may have another head (`_dealt()`), and the children may be placed anew.
 ##
 ## **Silent scenery, which is what keeps a park the quiet place it is**: a figure has no body, no
 ## field, no noise and is no crowd agent (`ParkFigure`), so the noise floor a park answers with, the
 ## crowd's sum, is what it was with nobody in it.
 ##
-## **Checked before it is accepted, never thinned out afterwards**: a figure stands only where its
-## whole picture keeps clear of every picture already standing in the park (its trees, its swing
-## frame, the figures placed before it) and stays on the park's open ground; a grown-up's feet stand
+## **Checked before it is accepted, never thinned out afterwards**: a figure stands only where the room
+## it keeps (`ROOM_FOR`) is clear of every picture already standing in the park (its trees, its swing
+## frame) and of every other figure's room, and stays on the park's open ground; a grown-up's feet stand
 ## on the grass and a child's on the playground's sand. A spot that fails is rolled again, a bounded
 ## number of times, and a park too full of trees for every figure it is owed holds fewer.
 ##
@@ -43,70 +45,62 @@ const ROOM := 4.0
 ## How many spots are rolled for each figure a park is owed before it makes do with fewer.
 const TRIES := 12
 
-## The region of each pose's coat layer, tinted with the person's coat, and of its trim, drawn
-## untinted above it (`art/crowd/park_*.svg`, in the "crowd" atlas group, the crowd walker's own). Every pose's two
-## layers share one canvas and one feet anchor, so a pose's picture is its coat's size.
-const BODY := {
-	Pose.SITTING: &"crowd/park_sitter_body",
-	Pose.STANDING: &"crowd/park_stander_body",
-	Pose.CHILD: &"crowd/park_child_body",
+## **The room each of them is given**, in px across and up from their feet: what is kept clear of the trees
+## and of one another, the bench included for who sits on one. It is a size of its own and not the size of a
+## picture, so a new picture moves nobody.
+const ROOM_FOR := {
+	Pose.SITTING: Vector2(32.0, 31.0),
+	Pose.STANDING: Vector2(18.0, 38.0),
+	Pose.CHILD: Vector2(14.0, 26.0),
 }
-const TRIM := {
-	Pose.SITTING: &"crowd/park_sitter_trim",
-	Pose.STANDING: &"crowd/park_stander_trim",
-	Pose.CHILD: &"crowd/park_child_trim",
-}
-## The bench a seated person sits on, on the seated person's own canvas, drawn under the coat so it
-## stands on when they get up (`ParkFigure.step_away()`).
-const BENCH := &"crowd/park_bench"
 
-## One figure: how it is drawn, where its feet stand, its coat and whether it is mirrored.
+## One figure: where they are placed, their coat, who they are and the way they face, and the number their
+## clock runs by.
 class Placed extends RefCounted:
-	var _pose: ParkPeople.Pose
 	var _at: Vector2
 	var _coat: Color
-	var _flip: bool
+	var _look: ParkPersonLook
+	var _roll: int
 
-	func _init(pose: ParkPeople.Pose, at: Vector2, coat: Color, flip: bool) -> void:
-		_pose = pose
+	func _init(at: Vector2, coat: Color, look: ParkPersonLook, roll: int) -> void:
 		_at = at
 		_coat = coat
-		_flip = flip
+		_look = look
+		_roll = roll
 
-	## How the figure is drawn.
+	## Whether they sit, stand or play.
 	func pose() -> ParkPeople.Pose:
-		return _pose
+		return _look.kind()
 
-	## Where its feet stand.
+	## Where they are: the feet, and for who sits the foot of the bench.
 	func at() -> Vector2:
 		return _at
 
-	## The colour its coat layer is tinted with, one of the crowd's own (`Palette.COATS`).
+	## The colour their coat is tinted with, one of the crowd's own (`Palette.COATS`).
 	func coat() -> Color:
 		return _coat
 
-	## Whether it is drawn mirrored.
-	func is_flipped() -> bool:
-		return _flip
+	## Who they are and the way they face, as they are drawn.
+	func look() -> ParkPersonLook:
+		return _look
 
-## The region `pose`'s coat layer is drawn from.
-static func body_of(pose: Pose) -> StringName:
-	return BODY[pose]
+	## What their clock is drawn from (`ParkPersonClock`): the run's city and the place, so no two in a city
+	## share one and each is the same every morning.
+	func roll() -> int:
+		return _roll
 
-## The region `pose`'s trim layer is drawn from.
-static func trim_of(pose: Pose) -> StringName:
-	return TRIM[pose]
-
-## The ground a figure of `pose` with its feet at `at` is drawn over: its canvas, anchored at the
-## bottom centre, the bench included for a seated one. Read off the region table, which answers with
-## nothing acquired.
-static func drawn_rect(pose: Pose, at: Vector2) -> Rect2:
-	return Sprites.standing_rect(at, Vector2(AtlasTable.baked().native_size(body_of(pose))))
+## The room somebody of `pose` at `at` is given (`ROOM_FOR`), as world ground.
+static func _room_at(pose: Pose, at: Vector2) -> Rect2:
+	var room: Vector2 = ROOM_FOR[pose]
+	return Sprites.standing_rect(at, room)
 
 ## **The people of the park on `block`**, laid out as `layout` carves it on `map`, kept clear of
 ## `standing`, the pictures the park already stands (its trees and its swing frame, each the
 ## ground it is drawn over): the grown-ups first, on the grass, then the children on the
 ## playground's sand where it has one. The same answer for the same city every time it is asked.
+##
+## **Who they are and the way they face move nobody**: both are worked out from the place, after it is found
+## and on no stream of the city's, so where people are and in which coat is what the placing alone decides.
 static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		standing: Array[Rect2]) -> Array[Placed]:
 	var found: Array[Placed] = []
@@ -116,7 +110,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 	rng.seed = hash("park_people:%d:%d:%d" % [map.city_seed(), block.x, block.y])
 	var taken: Array[Rect2] = standing.duplicate()
 	var open := layout.open_ground()
-	var block_area := float(Tuning.BLOCK_SIZE * Tuning.BLOCK_SIZE)
+	var block_area := float(map.lattice().block() * map.lattice().block())
 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
 	var park := map.tile_rect_to_world(open)
 	# A grown-up's picture stays off the playground, which is the children's, as well as off what
@@ -126,46 +120,141 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		off_the_sand.append(map.tile_rect_to_world(layout.playground_rect()))
 	var grass := park.grow(-EDGE_INSET)
 	var adults := roundi(ADULTS_PER_BLOCK * lots)
+	var spots: Array[Vector2] = []
+	var coats: Array[Color] = []
+	var poses: Array[Pose] = []
 	var tries := 0
-	var stood := 0
-	while stood < adults and tries < adults * TRIES:
+	while spots.size() < adults and tries < adults * TRIES:
 		tries += 1
 		var pose := Pose.SITTING if rng.randf() < SITTING_SHARE else Pose.STANDING
 		var at := Vector2(rng.randf_range(grass.position.x, grass.end.x),
 				rng.randf_range(grass.position.y, grass.end.y))
 		var coat := _coat(rng)
-		var flip := rng.randf() < 0.5
+		# One number of the stream goes unused, so that everybody after this one is where they are.
+		rng.randf()
 		if map.tile_type_at_world(at) != GameEnums.TileType.PARK:
 			continue
 		if not map.is_open(map.world_to_tile(at)):
 			continue
-		var rect := drawn_rect(pose, at)
+		var rect := _room_at(pose, at)
 		if not park.encloses(rect) or _crowds(rect, taken) or _crowds(rect, off_the_sand):
 			continue
 		taken.append(rect)
-		found.append(Placed.new(pose, at, coat, flip))
-		stood += 1
+		spots.append(at)
+		coats.append(coat)
+		poses.append(pose)
+	var dealt := _dealt(spots, ParkPersonLook.GROWN_UPS, _first_dealt(map, block))
+	for number in spots.size():
+		var roll := _roll_of(map, spots[number])
+		var way := ParkPersonLook.SOUTH if poses[number] == Pose.SITTING \
+				else ParkPersonLook.WAYS[absi(roll) % ParkPersonLook.WAYS.size()]
+		found.append(Placed.new(spots[number], coats[number],
+				ParkPersonLook.new(poses[number], dealt[number], way), roll))
 	if not layout.has_playground():
 		return found
 	var sand := map.tile_rect_to_world(layout.playground_rect()).grow(-SAND_INSET)
 	var children := CHILDREN + rng.randi_range(0, 1)
+	spots.clear()
+	coats.clear()
 	tries = 0
-	stood = 0
-	while stood < children and tries < children * TRIES:
+	while spots.size() < children and tries < children * TRIES:
 		tries += 1
 		var at := Vector2(rng.randf_range(sand.position.x, sand.end.x),
 				rng.randf_range(sand.position.y, sand.end.y))
 		var coat := _coat(rng)
-		var flip := rng.randf() < 0.5
+		# One number of the stream goes unused, so that everybody after this one is where they are.
+		rng.randf()
 		if map.tile_type_at_world(at) != GameEnums.TileType.PLAYGROUND:
 			continue
-		var rect := drawn_rect(Pose.CHILD, at)
+		var rect := _room_at(Pose.CHILD, at)
 		if _crowds(rect, taken):
 			continue
 		taken.append(rect)
-		found.append(Placed.new(Pose.CHILD, at, coat, flip))
-		stood += 1
+		spots.append(at)
+		coats.append(coat)
+	# The way each child faces waits for all of them to be placed, so that nobody's sand is under another.
+	dealt = _dealt(spots, ParkPersonLook.CHILDREN, _first_dealt(map, block))
+	var whole_sand := map.tile_rect_to_world(layout.playground_rect())
+	for number in spots.size():
+		var roll := _roll_of(map, spots[number])
+		var way := _way_to_play(spots[number], roll, whole_sand, taken)
+		var play_ground: Rect2 = ParkPersonLook.PLAY_GROUND[way]
+		taken.append(Rect2(spots[number] + play_ground.position, play_ground.size))
+		found.append(Placed.new(spots[number], coats[number], ParkPersonLook.new(Pose.CHILD, dealt[number], way,
+				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll))
 	return found
+
+## Which of `models` each of the people at `spots` is, in the order of `spots`, so that nobody is the double
+## of the one nearest them: of two who look alike somebody else always stands nearer to each.
+##
+## Whoever is nearest somebody is dealt before them, and each is dealt the model whose nearest bearer is
+## farthest away, one nobody bears yet before any other. So the nearest one's is the last they would get, and
+## nobody is there twice before everybody is there once. `first` is the model the dealing begins with. Worked
+## out from the places alone.
+static func _dealt(spots: Array[Vector2], models: Array[StringName], first: int) -> Array[StringName]:
+	var dealt: Array[StringName] = []
+	dealt.resize(spots.size())
+	dealt.fill(&"")
+	var number := 0
+	for start in spots.size():
+		# From somebody to whoever is nearest them, and on, until one who is dealt or two who are each other's.
+		var chain: Array[int] = []
+		var next := start
+		while next >= 0 and dealt[next] == &"" and not chain.has(next):
+			chain.append(next)
+			next = _nearest_to(spots, next)
+		chain.reverse()
+		for somebody in chain:
+			var best := -1.0
+			var who := &""
+			for turn in models.size():
+				var model := models[(first + number + turn) % models.size()]
+				var away := INF
+				for other in spots.size():
+					if dealt[other] == model:
+						away = minf(away, spots[somebody].distance_squared_to(spots[other]))
+				if away > best:
+					best = away
+					who = model
+			dealt[somebody] = who
+			number += 1
+	return dealt
+
+## The one of `spots` nearest the one numbered `somebody`, or -1 where there is no other.
+static func _nearest_to(spots: Array[Vector2], somebody: int) -> int:
+	var nearest := -1
+	for other in spots.size():
+		if other != somebody and (nearest < 0 or spots[somebody].distance_squared_to(spots[other])
+				< spots[somebody].distance_squared_to(spots[nearest])):
+			nearest = other
+	return nearest
+
+## Where the dealing of the modelled people begins on `block`, so two parks do not begin with the same one.
+static func _first_dealt(map: CityMap, block: Vector2i) -> int:
+	return absi(hash("park_people_dealt:%d:%d:%d" % [map.city_seed(), block.x, block.y])) \
+			% ParkPersonLook.GROWN_UPS.size()
+
+## The number everything of one person's own is drawn from: the run's city and the place they are in.
+static func _roll_of(map: CityMap, at: Vector2) -> int:
+	return hash("park_person:%d:%s" % [map.city_seed(), at])
+
+## The way a child at `at` faces: the first from the child's own `roll` on whose play (`PLAY_GROUND`) lies
+## wholly on the `sand` and under nothing of `taken`, or the first that lies on the sand, or simply the first.
+static func _way_to_play(at: Vector2, roll: int, sand: Rect2, taken: Array[Rect2]) -> StringName:
+	var ways := ParkPersonLook.WAYS
+	var on_the_sand := &""
+	for turn in ways.size():
+		var way := ways[(absi(roll) + turn) % ways.size()]
+		var ground: Rect2 = ParkPersonLook.PLAY_GROUND[way]
+		var there := Rect2(at + ground.position, ground.size)
+		if not sand.encloses(there):
+			continue
+		if on_the_sand == &"":
+			on_the_sand = way
+		var own := _room_at(Pose.CHILD, at)
+		if taken.all(func(other: Rect2) -> bool: return other == own or not there.intersects(other)):
+			return way
+	return on_the_sand if on_the_sand != &"" else ways[absi(roll) % ways.size()]
 
 ## One of the crowd's own coats, rolled on `rng`.
 static func _coat(rng: RandomNumberGenerator) -> Color:

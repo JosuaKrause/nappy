@@ -40,7 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_dawn_and_what_was_made_over_since_are_the_sweep_over_all_of_it(t)
 
 func _test_the_park_and_the_obstruction_are_both_shut_from_the_home(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var kept := RecordingKept.new(map)
 	var ground := ParkCordonGround.new(map, kept)
 	var blocked := {Vector2i(1, 1): true}
@@ -55,7 +55,7 @@ func _test_the_park_and_the_obstruction_are_both_shut_from_the_home(t: TestRunne
 	t.check(blocked.size() == 1, "the obstruction asked under is left as it was")
 
 func _test_every_ask_goes_to_the_held_field_and_answers_what_it_says(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var kept := RecordingKept.new(map)
 	var ground := ParkCordonGround.new(map, kept)
 	var rect := Rect2i(4, 4, 3, 3)
@@ -69,7 +69,7 @@ func _test_every_ask_goes_to_the_held_field_and_answers_what_it_says(t: TestRunn
 			"under the obstruction as it grew, the park's nine tiles shut with it")
 
 func _test_a_forgotten_sweep_is_the_held_fields_to_forget(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var kept := RecordingKept.new(map)
 	var ground := ParkCordonGround.new(map, kept)
 	ground.outside(Rect2i(4, 4, 3, 3), {})
@@ -78,7 +78,7 @@ func _test_a_forgotten_sweep_is_the_held_fields_to_forget(t: TestRunner) -> void
 
 ## The lattice `KeptWalkField`'s suite sweeps, with a park block set in it.
 func _lattice() -> CityMap:
-	var map := CityMap.new(Vector2i(WIDTH, HEIGHT))
+	var map := CityMap.new(Lattices.game(), Vector2i(WIDTH, HEIGHT))
 	map.fill_rect(Rect2i(0, 0, WIDTH, HEIGHT), GameEnums.TileType.BUILDING)
 	for y: int in [2, 7, 12]:
 		map.fill_rect(Rect2i(0, y, WIDTH, 1), GameEnums.TileType.SIDEWALK)
@@ -106,5 +106,10 @@ func _test_the_dawn_and_what_was_made_over_since_are_the_sweep_over_all_of_it(t:
 			"made over for the ground a unit drawn since shut, it is the sweep over all of it")
 	t.check(not map.reaches(ground.outside(park, drawn), Vector2i(3, 4)),
 			"the tile a unit's body stands on is not reached")
+	var turned := drawn.duplicate()
+	turned.erase(Vector2i(3, 4))
+	turned[Vector2i(14, 7)] = true
+	t.check(ground.outside(park, turned) == swept.call(turned),
+			"a tile open again beside a tile shut since is the sweep over what is shut now, not the held field made over")
 	t.check(ground.outside(park, dawn) == swept.call(dawn),
 			"and a body that left gives its ground back: the sweep over what is shut now")

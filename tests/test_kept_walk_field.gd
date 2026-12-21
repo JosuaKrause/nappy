@@ -27,14 +27,13 @@ class _Map:
 func run(t: TestRunner) -> void:
 	_test_the_first_ask_sweeps_and_the_same_ground_asked_again_is_not_swept(t)
 	_test_more_ground_shut_is_made_over_and_is_what_a_sweep_over_it_gives(t)
-	_test_ground_that_is_open_again_is_swept_afresh(t)
 	_test_another_door_or_another_days_record_is_swept_afresh(t)
 	_test_the_ground_it_was_made_with_is_shut_in_every_sweep(t)
 	_test_a_tile_off_the_map_shuts_nothing(t)
 	_test_a_forgotten_field_is_swept_afresh(t)
 
 func _lattice() -> _Map:
-	var map := _Map.new(Vector2i(WIDTH, HEIGHT))
+	var map := _Map.new(Lattices.game(), Vector2i(WIDTH, HEIGHT))
 	map.fill_rect(Rect2i(0, 0, WIDTH, HEIGHT), GameEnums.TileType.BUILDING)
 	for y: int in [2, 7, 12]:
 		map.fill_rect(Rect2i(0, y, WIDTH, 1), GameEnums.TileType.SIDEWALK)
@@ -79,16 +78,6 @@ func _test_more_ground_shut_is_made_over_and_is_what_a_sweep_over_it_gives(t: Te
 	shut[Vector2i(3, 9)] = true
 	t.check(kept.lay(_door(map), shut) == map.walk_field(_door(map), shut) and map.sweeps == 1,
 			"and made over again from the one it made over")
-
-func _test_ground_that_is_open_again_is_swept_afresh(t: TestRunner) -> void:
-	var map := _lattice()
-	var kept := KeptWalkField.new(map, {})
-	kept.lay(_door(map), _shut([Vector2i(6, 2), Vector2i(11, 5)]))
-	map.sweeps = 0
-	var fewer := _shut([Vector2i(11, 5), Vector2i(14, 7)])
-	var field := kept.lay(_door(map), fewer)
-	t.check(map.sweeps == 1, "a tile open again is not a repair: the ground is swept afresh")
-	t.check(field == map.walk_field(_door(map), fewer), "and the field is the sweep over it")
 
 func _test_another_door_or_another_days_record_is_swept_afresh(t: TestRunner) -> void:
 	var map := _lattice()

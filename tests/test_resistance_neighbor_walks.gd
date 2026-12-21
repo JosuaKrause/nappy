@@ -55,7 +55,7 @@ func run(t: TestRunner) -> void:
 	_test_a_way_shut_on_the_morning_neighbor_is_laid_again(t)
 	_test_a_station_door_no_way_reaches_has_him_leave_as_a_route_that_ran_out(t)
 	_test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_door(t)
-	_test_where_only_the_carriageway_joins_he_crosses_it_at_the_fewest_tiles(t)
+	_test_where_only_the_carriageway_joins_his_way_costs_the_least(t)
 	_test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t)
 	_test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t)
 	_test_he_steps_into_the_doorway_and_is_gone(t)
@@ -161,10 +161,24 @@ func _road_tiles_on(walks: PackedVector2Array) -> int:
 				count += 1
 	return count
 
+## How many tiles `walks` steps onto.
+func _tiles_on(walks: PackedVector2Array) -> int:
+	var map := _city.map()
+	var count := 0
+	for k in range(1, walks.size()):
+		var legs := map.world_to_tile(walks[k]) - map.world_to_tile(walks[k - 1])
+		count += absi(legs.x) + absi(legs.y)
+	return count
+
 ## The fewest carriageway tiles any way from `from` to the door's pavement runs over, over the
-## ground the figure may stand on now (a 0-1 breadth-first search, a carriageway tile costing one),
-## or -1 where no way reaches it; with `off_the_road` only whether sidewalks alone reach it (0 or -1).
+## ground the figure may stand on now, or -1 where no way reaches it.
 func _fewest_road_tiles(from: Vector2, mover: Mover) -> int:
+	return _least_of(from, mover, 1, 0)
+
+## The least any way from `from` to the door's pavement costs, over the ground the figure may stand on
+## now, where a carriageway tile costs `on_the_road` and any other `elsewhere`, or -1 where no way
+## reaches it.
+func _least_of(from: Vector2, mover: Mover, on_the_road: int, elsewhere: int) -> int:
 	var map := _city.map()
 	var door := map.power_station_door_tiles()
 	var best := {map.world_to_tile(from): 0}
@@ -181,7 +195,7 @@ func _fewest_road_tiles(from: Vector2, mover: Mover) -> int:
 			var next := tile + step
 			if not map.in_bounds(next) or not map.passable(next, mover):
 				continue
-			var cost := here + (1 if map.tile_at(next) == GameEnums.TileType.ROAD else 0)
+			var cost := here + (on_the_road if map.tile_at(next) == GameEnums.TileType.ROAD else elsewhere)
 			if not best.has(next) or cost < int(best[next]):
 				best[next] = cost
 				queue.append(next)
@@ -296,13 +310,14 @@ func _test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_doo
 			% [more_than_fewest])
 
 ## **Where only the carriageway joins** the ground he stands on to the door's — every crossing shut by
-## a body before the dawn, so each block's sidewalks are an island — he crosses at the fewest
-## carriageway tiles the ground leaves, and still goes in at the door. Traffic treats him as it
+## a body before the dawn, so each block's sidewalks are an island — he takes a carriageway tile only
+## where a way without it is longer than it costs (`StationWay.ROAD_COST`), so his way costs the least
+## the ground leaves, and he still goes in at the door. Traffic treats him as it
 ## treats every event figure: only the crowd moves round him (the crowd's cars give way to what
 ## stands in their lane), so a figure on the carriageway holds the traffic behind him, which is what the
 ## cost keeps to the tiles that have no way round.
-func _test_where_only_the_carriageway_joins_he_crosses_it_at_the_fewest_tiles(t: TestRunner) -> void:
-	var too_many: Array[int] = []
+func _test_where_only_the_carriageway_joins_his_way_costs_the_least(t: TestRunner) -> void:
+	var dearer: Array[int] = []
 	var no_road: Array[int] = []
 	var not_in: Array[int] = []
 	for seed_value in range(1, 4):
@@ -314,18 +329,20 @@ func _test_where_only_the_carriageway_joins_he_crosses_it_at_the_fewest_tiles(t:
 			_free_the_directors()
 			continue
 		var on_the_road := _road_tiles_on(walker.walks())
-		var fewest := _fewest_road_tiles(walker.walks()[0], EventInstance.mover_for(walker.row()))
+		var cost := _tiles_on(walker.walks()) + on_the_road * (StationWay.ROAD_COST - 1)
+		var least := _least_of(walker.walks()[0], EventInstance.mover_for(walker.row()), StationWay.ROAD_COST, 1)
 		if on_the_road == 0:
 			no_road.append(seed_value)
-		if fewest > 0 and on_the_road > fewest:
-			too_many.append(seed_value)
+		# The draws round her door may shut a tile of a way laid before them, so it may cost less than the least now.
+		if cost > least:
+			dearer.append(seed_value)
 		_walk_until_it_is_over(walker)
 		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
 			not_in.append(seed_value)
 		_city.map().release_obstruction(SHUT_OWNER)
 		_free_the_directors()
 	t.check(no_road.is_empty(), "with every crossing shut his way takes carriageway tiles (not in %s)" % [no_road])
-	t.check(too_many.is_empty(), "and no more of them than the ground leaves (more in %s)" % [too_many])
+	t.check(dearer.is_empty(), "and his way costs the least the ground leaves (dearer in %s)" % [dearer])
 	t.check(not_in.is_empty(), "and he goes in at the door all the same (not in %s)" % [not_in])
 
 ## **A hut in the line of his way holds him as it holds a walker** (`EventDoorQueue`, over the crowd's
@@ -348,7 +365,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 		for k in range(1, walks.size()):
 			if walks[k - 1].distance_to(walks[k]) > walks[longest - 1].distance_to(walks[longest]):
 				longest = k
-		var hut := WalkerDoorHold.new()
+		var hut := WalkerDoorHold.new(Lattices.game())
 		hut.stand_at((walks[longest - 1] + walks[longest]) * 0.5)
 		var holds: Array[WalkerDoorHold] = [hut]
 		RunCity.events(_city).door_holds().use(func() -> Array[WalkerDoorHold]: return holds)
@@ -418,7 +435,7 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				var heading := walker.facing_now()
 				var vertical := absf(heading.y) > absf(heading.x)
 				var across := walker.global_position.x if vertical else walker.global_position.y
-				if CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE))) < 0:
+				if Lattices.game().streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
 					at_a_mouth.append(seed_value)
 				else:
 					held_at_a_corridor_hut += 1
@@ -438,7 +455,7 @@ func _the_days_huts() -> Array[WalkerDoorHold]:
 		return huts
 	for body in plan.door_plans():
 		if body.detains_her():
-			var hold := WalkerDoorHold.new()
+			var hold := WalkerDoorHold.new(Lattices.game())
 			hold.stand_at(body.placed_at())
 			huts.append(hold)
 	return huts

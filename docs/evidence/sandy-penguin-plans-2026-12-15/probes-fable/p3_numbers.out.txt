@@ -1,0 +1,158 @@
+== 1. What a person needs of a front, and what each factor gives (px as drawn) ==
+the mother: 45 px drawn, 58.7 units of the model's height
+                    today  true to her   x1.5   x1.9   x2.0   x2.5
+door leaf high       19.2         54.4    28.8   36.5   38.4   48.0
+door leaf wide        8.0         31.5    12.0   15.2   16.0   20.0
+storey               32.0         77.7    48.0   60.8   64.0   80.0
+shop storey          36.0         96.4    54.0   68.4   72.0   90.0
+window high          16.4         34.8    24.6   31.2   32.8   41.0
+window wide          13.2         31.5    19.8   25.1   26.4   33.0
+shop front wide      64.0        174.8    96.0  121.6  128.0  160.0
+the opening with its fanlight is 26 px today (the entrance) and 30 (a shop's door):
+  x1.5: 39 and 45 px against her 45 and the father's 47
+  x1.9: 49 and 57 px against her 45 and the father's 47
+  x2.0: 52 and 60 px against her 45 and the father's 47
+a storey of whole tiles: 1 tile 32, 2 tiles 64, 3 tiles 96; a door of 54 and a lintel need 60 or more
+
+== 2. The footprint rule at each sidewalk width (gap toward the curb / toward the house) ==
+at the curb if that leaves under 28 to the house, else in the middle; shut = under 28 on both sides
+sidewalk 64:
+  delivery van     across: centered 15.9 / 15.9 shut; up: at the curb 0 / 13.8 shut
+  ice cream truck  across: centered 16.1 / 16.1 shut; up: at the curb 0 / 14.6 shut
+  repair van       across: centered 15.9 / 15.9 shut; up: at the curb 0 / 13.8 shut
+  unmarked van     across: centered 16.1 / 16.1 shut; up: at the curb 0 / 14.6 shut
+sidewalk 80:
+  delivery van     across: centered 23.9 / 23.9 shut; up: centered 14.9 / 14.9 shut
+  ice cream truck  across: centered 24.1 / 24.1 shut; up: centered 15.3 / 15.3 shut
+  repair van       across: centered 23.9 / 23.9 shut; up: centered 14.9 / 14.9 shut
+  unmarked van     across: centered 24.1 / 24.1 shut; up: centered 15.3 / 15.3 shut
+sidewalk 88:
+  delivery van     across: centered 27.9 / 27.9 shut; up: centered 18.9 / 18.9 shut
+  ice cream truck  across: centered 28.1 / 28.1 OPEN; up: centered 19.3 / 19.3 shut
+  repair van       across: centered 27.9 / 27.9 shut; up: centered 18.9 / 18.9 shut
+  unmarked van     across: centered 28.1 / 28.1 OPEN; up: centered 19.3 / 19.3 shut
+sidewalk 96:
+  delivery van     across: centered 31.9 / 31.9 OPEN; up: centered 22.9 / 22.9 shut
+  ice cream truck  across: centered 32.1 / 32.1 OPEN; up: centered 23.3 / 23.3 shut
+  repair van       across: centered 31.9 / 31.9 OPEN; up: centered 22.9 / 22.9 shut
+  unmarked van     across: centered 32.1 / 32.1 OPEN; up: centered 23.3 / 23.3 shut
+sidewalk 128:
+  delivery van     across: centered 47.9 / 47.9 OPEN; up: centered 38.9 / 38.9 OPEN
+  ice cream truck  across: centered 48.1 / 48.1 OPEN; up: centered 39.3 / 39.3 OPEN
+  repair van       across: centered 47.9 / 47.9 OPEN; up: centered 38.9 / 38.9 OPEN
+  unmarked van     across: centered 48.1 / 48.1 OPEN; up: centered 39.3 / 39.3 OPEN
+the road: two cars and the line need 64.2 across and 97.4 up; 2 tiles = 64, 3 tiles = 96
+  a road of 96 on a street across leaves 31.8 px of margin
+  a road of 128 on a street across leaves 63.8 px of margin
+
+== 3. The lattice: a block of 8, 12 and 16 tiles on plan Q's streets (6 tiles across, 7 up) ==
+block 8 tiles = 256 px: period 480 px across the screen, 448 px up it; the map with 11 by 11 blocks 172 by 160 tiles
+  walking: a block 2.78 s; from one junction to the next 5.22 s along a street across, 4.87 s along one running up (11.5 and 12.3 junctions a minute)
+  the screen: 1.33 periods wide, 0.80 high; 20 by 11.25 tiles
+  the next junction box comes into view 0 px into the block walking across the screen (0.0 s), 46 px walking up it (0.5 s, 18% of the block)
+  lights, a wave of 3 blocks: cycle 17.1 s, main green 8.1 s, so her longest wait to cross the main road is 10.1 s
+  lights, a wave of 2 blocks: cycle 11.4 s, main green 2.4 s, so her longest wait to cross the main road is 4.4 s
+  a street's three sections: [3, 2, 3] tiles = [96, 64, 96] px; the longest footprint is 111.3 (the fire truck), a van's 85.9
+  a bay of 64: 4 to a block's front; a van of 85.9 is 34% of the block
+  measured (probe 2, the generator run on this block size with streets of 6): 11 by 11 blocks: nearest calm area median 16.7 s, every route median 44.5 s, mean 63.2 s
+block 12 tiles = 384 px: period 608 px across the screen, 576 px up it; the map with 11 by 11 blocks 216 by 204 tiles
+  walking: a block 4.17 s; from one junction to the next 6.61 s along a street across, 6.26 s along one running up (9.1 and 9.6 junctions a minute)
+  the screen: 1.05 periods wide, 0.62 high; 20 by 11.25 tiles
+  the next junction box comes into view 18 px into the block walking across the screen (0.2 s), 174 px walking up it (1.9 s, 45% of the block)
+  lights, a wave of 3 blocks: cycle 21.9 s, main green 12.9 s, so her longest wait to cross the main road is 14.9 s
+  lights, a wave of 2 blocks: cycle 14.6 s, main green 5.6 s, so her longest wait to cross the main road is 7.6 s
+  a street's three sections: [4, 4, 4] tiles = [128, 128, 128] px; the longest footprint is 111.3 (the fire truck), a van's 85.9
+  a bay of 64: 6 to a block's front; a van of 85.9 is 22% of the block
+  measured (probe 2, the generator run on this block size with streets of 6): 11 by 11 blocks: nearest 18.1 s, median 50.8 s, mean 71.6 s; 9 by 9 blocks: nearest 17.4 s, median 47.3 s, mean 60.1 s
+block 16 tiles = 512 px: period 736 px across the screen, 704 px up it; the map with 11 by 11 blocks 260 by 248 tiles
+  walking: a block 5.57 s; from one junction to the next 8.00 s along a street across, 7.65 s along one running up (7.5 and 7.8 junctions a minute)
+  the screen: 0.87 periods wide, 0.51 high; 20 by 11.25 tiles
+  the next junction box comes into view 146 px into the block walking across the screen (1.6 s), 302 px walking up it (3.3 s, 59% of the block)
+  lights, a wave of 3 blocks: cycle 26.8 s, main green 17.8 s, so her longest wait to cross the main road is 19.8 s
+  lights, a wave of 2 blocks: cycle 17.9 s, main green 8.9 s, so her longest wait to cross the main road is 10.9 s
+  a street's three sections: [5, 6, 5] tiles = [160, 192, 160] px; the longest footprint is 111.3 (the fire truck), a van's 85.9
+  a bay of 64: 8 to a block's front; a van of 85.9 is 17% of the block
+  measured (probe 2, the generator run on this block size with streets of 6): 11 by 11 blocks: nearest 25.0 s, median 59.1 s, mean 79.8 s; 9 by 9 blocks: nearest 23.7 s, median 49.4 s, mean 65.7 s
+
+== 4. The reach of every row, against a street and a block (px; docs/COSTS.md) ==
+63 rows; none of these numbers moves. The share of a block a field covers along its street
+(twice its outer radius over the block's length), today, at 12 tiles and at 16:
+row                             role  inner  outer   256    384    512   crosses a street of 192 / 224
+finale_explosion                wall    300    520   406%   271%   203%   reaches the far sidewalk's middle: both
+firefight                       wall     84    374   292%   195%   146%   reaches the far sidewalk's middle: both
+fire_truck                      wall     70    340   266%   177%   133%   reaches the far sidewalk's middle: both
+night_raid                      wall     70    330   258%   172%   129%   reaches the far sidewalk's middle: both
+military_convoy                 wall     76    300   234%   156%   117%   reaches the far sidewalk's middle: both
+protest                     friction     39    269   210%   140%   105%   reaches the far sidewalk's middle: both
+burning_building           set_piece     60    260   203%   135%   102%   reaches the far sidewalk's middle: both
+abduction                   friction     54    250   195%   130%    98%   reaches the far sidewalk's middle: both
+alley_robbery                   wall     26    245   191%   128%    96%   reaches the far sidewalk's middle: both
+ice_cream_van                   wall     48    240   188%   125%    94%   reaches the far sidewalk's middle: both
+homeless_yeller             friction     45    210   164%   109%    82%   reaches the far sidewalk's middle: both
+loudspeaker                 friction     45    210   164%   109%    82%   reaches the far sidewalk's middle: both
+curfew_announce                 wall     45    210   164%   109%    82%   reaches the far sidewalk's middle: both
+construction                    wall     46    200   156%   104%    78%   reaches the far sidewalk's middle: both
+robber_giving_chase             wall     26    200   156%   104%    78%   reaches the far sidewalk's middle: both
+policeman_giving_chase          wall     26    200   156%   104%    78%   reaches the far sidewalk's middle: both
+guardsman_giving_chase          wall     26    200   156%   104%    78%   reaches the far sidewalk's middle: both
+busker                      friction     45    190   148%    99%    74%   reaches the far sidewalk's middle: both
+leaf_blower                     wall     45    190   148%    99%    74%   reaches the far sidewalk's middle: both
+police_patrol               friction     44    185   145%    96%    72%   reaches the far sidewalk's middle: both
+charging_dog                    none     26    182   143%    95%    71%   reaches the far sidewalk's middle: both
+roadblock                   friction     86    179   140%    93%    70%   reaches the far sidewalk's middle: both
+closing_roadblock           friction     86    179   140%    93%    70%   reaches the far sidewalk's middle: both
+reversing_lorry                 wall     46    175   137%    91%    68%   reaches the far sidewalk's middle: both
+pigeon_flock                    none     26    168   131%    88%    66%   reaches the far sidewalk's middle: both
+playground                      none     40    150   117%    78%    59%   reaches the far sidewalk's middle: across only
+delivery_van                    wall     40    150   117%    78%    59%   reaches the far sidewalk's middle: across only
+repair_van                      wall     40    150   117%    78%    59%   reaches the far sidewalk's middle: across only
+loose_dog                       none     30    140   109%    73%    55%   reaches the far sidewalk's middle: across only
+cat_dash                        none     30    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+schoolchildren                  none     34    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+checkpoint_gate             friction     84    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+door_guard                      wall     28    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+barricade                   friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+fallen_tree                 friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+skip                        friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+scaffolding                 friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+burst_water_main            friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+moving_van                  friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+burnt_out_car               friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+collapsed_frontage          friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+works_fence                 friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+van_guard_giving_chase          wall     28    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+lane_crater                 friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+impact_crater               friction     40    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+masked_pursuer                  wall     28    120    94%    62%    47%   reaches the far sidewalk's middle: neither
+street_chase                    none     26    110    86%    57%    43%   reaches the far sidewalk's middle: neither
+poster_crew                 friction     30    110    86%    57%    43%   reaches the far sidewalk's middle: neither
+poster_crew_square          friction     30    110    86%    57%    43%   reaches the far sidewalk's middle: neither
+dog_walker                  friction     26    105    82%    55%    41%   reaches the far sidewalk's middle: neither
+checkpoint_hut              friction     84     98    77%    51%    38%   reaches the far sidewalk's middle: neither
+checkpoint_post             friction     84     98    77%    51%    38%   reaches the far sidewalk's middle: neither
+car_accident                    wall     24     96    75%    50%    38%   reaches the far sidewalk's middle: neither
+cyclist                         none     33     90    70%    47%    35%   reaches the far sidewalk's middle: neither
+basement_steam              friction     24     90    70%    47%    35%   reaches the far sidewalk's middle: neither
+burnt_shell                 friction     24     78    61%    41%    30%   reaches the far sidewalk's middle: neither
+chatting_mother             friction     56     70    55%    36%    27%   reaches the far sidewalk's middle: neither
+cafe_tables                     wall     38     64    50%    33%    25%   reaches the far sidewalk's middle: neither
+market_stall                    wall     38     64    50%    33%    25%   reaches the far sidewalk's middle: neither
+squirrels                       none     12     60    47%    31%    23%   reaches the far sidewalk's middle: neither
+alley_mouse                 friction     15     60    47%    31%    23%   reaches the far sidewalk's middle: neither
+neighbor                    friction     20     40    31%    21%    16%   reaches the far sidewalk's middle: neither
+food_cart                   friction     16     38    30%    20%    15%   reaches the far sidewalk's middle: neither
+median outer radius 120; widest 520
+screen-sized numbers that do not move: EVENT_STREAM_RADIUS 900, OUT_OF_SIGHT 420, AHEAD_LEAD_DISTANCE 184, CAR_HORN_SIGHT 452 (plan.md 3.6)
+numbers written as blocks and streets, which grow with the block by their own formula: EVENT_DRAW_AHEAD (a period), RuledRoadblockGround.TASK_ROW_CLOSE_BY (2.5 blocks and 2 streets), WayOn.LEG_TILES (a period), signal_travel_seconds() (a period)
+
+== 5. Crossing a road (plan.md 3.3, 3.6; no width moves here) ==
+a street across, road 64: 0.70 s to walk, the fair horn 1.39 s (set 1.6 and 2.2), side green 5.0 s
+a street up, road 96: 1.04 s to walk, the fair horn 2.09 s (set 1.6 and 2.2), side green 5.0 s
+a junction box 224 by 192: the diagonal 3.21 s
+
+== 6. Atlas pages (probe: the baked pages of main, RGBA in memory) ==
+buildings   390 x 608 = 0.95 MB today; at the new scale about 3.79 MB (area x4.0)
+decoration  190 x 220 = 0.17 MB today; at the new scale about 0.67 MB (area x4.0)
+ground      206 x 240 = 0.20 MB today; at the new scale about 0.40 MB (area x2.0)
+street_kit  534 x 392 = 0.84 MB today; at the new scale about 2.09 MB (area x2.5)
+all pages today 16.96 MB; the city's four pages add about 4.8 MB

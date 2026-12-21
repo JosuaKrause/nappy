@@ -1,0 +1,27 @@
+atlases: baking (png mode) -- no bake manifest: nothing has been baked yet
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T0 lattice: BLOCK_SIZE 10 STREET_WIDTH 6 CITY_BLOCKS (11, 11) map (182, 182) tiles, period 16 tiles; MIN_BUILDING_ROWS 4
+T0 seeds that make a city themselves: 5 of 40; cities found near a seed: 40 of 40
+T0   problem named on a raw seed, 38 times: building lot  is 1 row deep, a building has a wall row and a roof row
+T0   problem named on a raw seed, 84 times: building lot  is 2 row deep, a building has a wall row and a roof row
+T0 a beat of 8 tiles from a sidewalk tile of a street, each way (8 seeds): 163040 beats, 136720 pass a junction box or a side route (83.9%)
+T0 a beat of 12 tiles from a sidewalk tile of a street, each way (8 seeds): 163040 beats, 163040 pass a junction box or a side route (100.0%)
+T0 ground in the made cities, tiles: { "sidewalk": 511612, "road": 295904, "alley": 19640 }; alleys 1019
+T0 shade, one tile: sidewalk 15.6%, road 0.1%, alley 45.0% of its tiles; alleys wholly in shade 0, partly 982, not at all 37
+T0 shade, by height, least storeys: sidewalk 28.7%, road 2.1%, alley 63.3% of its tiles; alleys wholly in shade 2, partly 980, not at all 37
+T0 shade, by height, most storeys: sidewalk 30.0%, road 21.7%, alley 65.3% of its tiles; alleys wholly in shade 2, partly 980, not at all 37
+T0 street trees planted in a city: median 28, least 24, most 32; runs: median 6
+T0 lots 5920, depth x width : count  4x1:2 4x2:1 4x3:1 4x6:422 4x7:1 4x8:3 4x9:1 4x10:975 4x11:1 4x13:1 4x14:4 4x15:3 4x16:1 4x17:1 4x26:17 5x1:2 5x2:1 5x3:1 5x6:1 5x7:1 5x8:2 5x10:2 5x13:1 5x14:3 6x2:126 6x6:1 6x8:1 6x9:1 6x10:308 6x11:1 6x14:1 6x16:1 6x17:1 6x19:1 6x26:6 8x10:41 8x11:2 8x12:1 8x13:1 8x14:2 8x15:1 8x26:8 10x1:1 10x2:332 10x3:1 10x4:349 10x5:3 10x6:334 10x7:3 10x8:8 10x9:3 10x10:2813 10x11:3 10x12:5 10x13:1 10x14:5 10x15:4 10x18:1 10x26:59 12x6:2 12x7:1 12x8:1 12x10:3 12x12:2 12x13:2 12x15:3 12x17:1 12x18:1 12x19:2 12x26:14 26x10:11
+T0 lots of homes and shops, depth x width : count  4x1:2 4x2:1 4x3:1 4x6:408 4x7:1 4x8:3 4x9:1 4x10:867 4x11:1 4x13:1 4x14:4 4x15:3 4x16:1 4x17:1 4x26:17 5x1:2 5x2:1 5x3:1 5x6:1 5x7:1 5x8:2 5x10:2 5x13:1 5x14:3 6x2:116 6x6:1 6x8:1 6x9:1 6x10:308 6x11:1 6x14:1 6x16:1 6x17:1 6x19:1 6x26:6 8x10:41 8x11:2 8x12:1 8x13:1 8x14:2 8x15:1 8x26:8 10x1:1 10x2:298 10x3:1 10x4:319 10x5:3 10x6:300 10x7:3 10x8:8 10x9:3 10x10:2621 10x11:3 10x12:5 10x13:1 10x14:5 10x15:4 10x18:1 10x26:8 12x6:2 12x7:1 12x8:1 12x10:3 12x12:2 12x13:2 12x15:3 12x17:1 12x18:1 12x19:2 12x26:14
+-- j2_city_at_12.gd                      235774 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/j2_city_at_12.gd. Not a green build.
+
+real	10m2.058s
+user	3m59.411s
+sys	0m37.092s

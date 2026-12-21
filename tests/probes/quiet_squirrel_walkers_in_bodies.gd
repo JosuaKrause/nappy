@@ -20,7 +20,7 @@ const SECONDS := 120.0
 func run(t: TestRunner) -> void:
 	for day: int in [2, 7]:
 		var seed_value := 67
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(seed_value)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		run.header().set_day(day)

@@ -286,13 +286,14 @@ func _plan_the_raid() -> void:
 	if not _map:
 		return
 	var door := _map.world_to_tile(_map.doorstep_world_position())
-	var corridor := door.y - CityMap.corridor_offset(door.y)
-	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+	var street := _map.lattice().across()
+	var corridor := door.y - street.offset_at(door.y)
+	var far_side := corridor + street.road_end()
 	for side: int in [-1, 1]:
 		var tile := Vector2i(door.x + side * RAID_VAN_OFFSET_TILES, far_side)
 		if _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not _map.is_closed(tile):
 			_raid_vans.append(_map.tile_to_world(tile))
-	var lane := corridor + Tuning.SIDEWALK_WIDTH
+	var lane := corridor + street.road_start()
 	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, lane)
 	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, lane)
 	if _map.is_walkable(from) and _map.is_walkable(to):
@@ -444,7 +445,7 @@ func board_up(block: Vector2i) -> bool:
 
 ## A block's lot and the sidewalk round it, in world space: what a market on it stands in.
 func _frontage_of(block: Vector2i) -> Rect2:
-	return _map.tile_rect_to_world(_map.lot_rect(block).grow(Tuning.SIDEWALK_WIDTH))
+	return _map.tile_rect_to_world(_map.lot_rect(block).grow(_map.lattice().sidewalk()))
 
 static func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 	var nearest := Vector2(clampf(point.x, rect.position.x, rect.end.x),
@@ -514,8 +515,7 @@ func _maybe_the_column(her: Vector2) -> void:
 
 ## The main road's middle, across it.
 func _spine_x() -> float:
-	return (float(_map.main_road_corridor() * CityMap.period()) + Tuning.STREET_WIDTH * 0.5) \
-			* Tuning.TILE_SIZE
+	return _map.lattice().up().middle_px(_map.main_road_corridor())
 
 ## Puts up the column's warning, coming down the main road toward the point level with `her` from
 ## whichever end the day's stream picks, and returns it — or null when there is no main road or no
@@ -558,7 +558,9 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 
 ## The x of the main road's lane a column coming `going` (1 south, -1 north) drives in.
 func _column_lane(going: float) -> float:
-	return CrowdLanes.lane_centre(_map.main_road_corridor(), CrowdLanes.road_lane(true, going))
+	var spine := _map.lattice().up()
+	return CrowdLanes.lane_centre(spine, _map.main_road_corridor(),
+			CrowdLanes.road_lane(spine, going))
 
 ## The first y a truck's centre may stand at on the main road, half a tile in from the map's edge.
 func _road_top() -> float:
@@ -566,7 +568,7 @@ func _road_top() -> float:
 
 ## The last y a truck's centre may stand at on the main road, half a tile in from the map's edge.
 func _road_bottom() -> float:
-	return _map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
+	return _map.world_size().y - Tuning.TILE_SIZE * 0.5
 
 ## Whether a column coming `going` (1 south, -1 north) with its front truck at `place` stands in
 ## the main road's lane, its front and its back both on the map.
@@ -632,13 +634,13 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	var east := _builder.room_along(tile, Vector2i.RIGHT)
 	var west := _builder.room_along(tile, Vector2i.LEFT)
 	var along := Vector2i.RIGHT if east >= west else Vector2i.LEFT
-	if mini(east, west) >= CityMap.period() and _rng.randf() < 0.5:
+	if mini(east, west) >= _map.lattice().up().period() and _rng.randf() < 0.5:
 		along = -along
 	var mover := EventInstance.mover_for(def)
 	for step in range(1, maxi(east, west) + 1):
 		if (step - 1) % WayConfirmation.STEP == 0:
 			_events.draw_the_ground_round(_map.tile_to_world(tile + along * step),
-					Tuning.EVENT_DRAW_AHEAD)
+					UnitDraw.draw_ahead(_map.lattice()))
 		if not _map.passable(tile + along * step, mover):
 			break
 	var start := door + Vector2(along) * NEIGHBOR_BESIDE_HER

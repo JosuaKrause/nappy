@@ -155,6 +155,16 @@ const CURFEW_DAY_LENGTH_SECONDS := 180.0
 ## sabotage is a must on top of it: `RunCalendar.earned_good_ending()` asks for both.
 const RESISTANCE_GOAL := 5
 
+## **How many of the resistance's tags stand on the walls after each count of tasks done**, by the
+## count read at dawn (index 0 to 8, the eight tasks of days 6 to 13; a ninth counts as the eighth).
+## None at the start, so a player who never helps sees clean walls, and a few more for each task
+## *(inbox #2268 in fluffy-finch, the player deciding the progression: "graffiti should progress how
+## you suggested")*. A tag never moves and a new task only adds, so each step of the table is how
+## many places one task takes (`GraffitiPlaces`) and the table is what `Graffiti` stands. Four a
+## task is the plan's pick, open to the player's overturn; five is the next value if playing shows
+## the growth too faint.
+const GRAFFITI_AFTER_TASKS: Array[int] = [0, 4, 8, 12, 16, 20, 24, 28, 32]
+
 
 ## Day 13's column: this many army trucks down the main road, one behind the other this far apart.
 const COLUMN_TRUCKS := 3
@@ -187,11 +197,31 @@ const HEAT_HUNTS_SPEED := 130.0
 # --------------------------------------------------------------------- city ---
 
 const TILE_SIZE := 32
+# **The numbers the city's streets are laid out by**: four counts of tiles and four widths in px.
+# `StreetLattice` is the one reader of them (`StreetLattice.of_the_game()`,
+# `tools/check_lattice_readers.py`): everything else asks the lattice it is handed, so a street's
+# width is asked of the street.
+#
+# **A sidewalk's and a road's width is theirs, and its tiles share it out** (`StreetSection`), so
+# only a street's tiles are ever another size than `TILE_SIZE`, and only across the street. A width
+# whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
+
+## A block's side, in tiles.
 const BLOCK_SIZE := 8
-## Sidewalk(2) | road(2) | sidewalk(2). A 1-tile sidewalk left only 2px of clearance for
-## the rig, which made walking a street feel like threading a needle.
-const STREET_WIDTH := 6
+## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
+## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
+## needle.
 const SIDEWALK_WIDTH := 2
+## How wide the road of a street running across the screen is, in tiles.
+const ROAD_TILES_ACROSS := 2
+## How wide the road of a street running up the screen is, in tiles.
+const ROAD_TILES_UP := 2
+## The four widths, in px: one sidewalk and the road of a street running across the screen, and of
+## one running up it.
+const SIDEWALK_PX_ACROSS := 64
+const ROAD_PX_ACROSS := 64
+const SIDEWALK_PX_UP := 64
+const ROAD_PX_UP := 64
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
@@ -224,15 +254,15 @@ const CITY_BLOCKS := Vector2i(11, 11)
 # *which kind*, and that is the trade this game is made of.
 #
 # The lattice itself does not move. Every corridor is still `sidewalk | road | sidewalk` and the
-# layout maths is still a modulo — see the note on `STREET_WIDTH`.
+# layout maths is still a modulo — see `StreetSection.offset_at()`.
 
 ## How long a precinct is, in blocks. **Three, with an end you can see, because a precinct has to
 ## be a place rather than a kind of street.** A whole corridor of it is not a precinct — a kind of
 ## street you meet every third block is simply what a street is.
 const PRECINCT_BLOCKS := 3
 
-## Seconds the **side** street gets, and the amber between the two arms. The main road gets
-## whatever is left of the cycle, which is most of it.
+## Seconds the **side** street gets. The main road gets whatever the side street and the two ambers
+## leave of the cycle, which is most of it.
 ##
 ## The side green is the one the player is actually spending: she crosses a main road while the
 ## main road is red, which is while the side street is green. So it has to be long enough to walk
@@ -240,12 +270,8 @@ const PRECINCT_BLOCKS := 3
 ## while she is on the paint is the traffic contract broken by the one thing that was supposed to
 ## be keeping it. `tests/test_tuning_fairness.gd` states exactly that.
 ##
-## The amber is a clearance period rather than a warning — the crossing arm stays red through it,
-## and a car too close to stop is treated as already in the box — so it only has to be long
-## enough for a committed car to be out the far side. At `CAR_SPEED.x` two seconds is 260px
-## against a 192px junction.
+## The amber is worked out from the box it clears (`signal_amber_seconds()`).
 const SIGNAL_SIDE_GREEN_SECONDS := 5.0
-const SIGNAL_AMBER_SECONDS := 2.0
 
 ## How many junctions apart a green wave repeats. **The whole cycle is derived from this**, and
 ## it is the difference between a signalled spine and a car park.
@@ -286,7 +312,7 @@ const MAX_CALM_BLOCKS := 7
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# `2 * BLOCK_SIZE + STREET_WIDTH` = 22 tiles square — 704px, against a block's 256 — and a stretch
+# two blocks and a street, 22 tiles, square — 704px, against a block's 256 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched
@@ -490,7 +516,7 @@ const CAR_OUTER_RADIUS := 104.0
 
 # ------------------------------------------------- walkers round a solid body ---
 # What a walker does about a stationary solid body standing on its own lane — a café's tables, a
-# construction band, a kerbed van, a stall. *("yes every solid body should do that -- not
+# construction band, a parked van, a stall. *("yes every solid body should do that -- not
 # necessarily force a turn around but at least avoid the solid".)* It steps into the other lane of
 # its own footway and steps back after; only a body that takes **every** lane of that footway turns
 # it at the last junction, the way a seal does. See `WalkerStrategy._step_around_a_body()` and
@@ -563,8 +589,10 @@ const BUMP_CLEAR_RADIUS := 19.0
 ## own pavement band by `CrowdAgent.step_aside`, because a walker that yields into the carriageway
 ## is a walker under a car.
 ##
-## A tile is the width of one pedestrian lane, so this is exactly "they move over one".
-const BUMP_STEP_ASIDE := float(TILE_SIZE)
+## **Past `BUMP_CLEAR_RADIUS` and short of the other lane**: she is on the walker's own line when it steps over, so
+## more than the radius leaves her clear of it, and the lanes of a footway are 48px apart at the least, so it ends
+## between them rather than on the line of somebody there.
+const BUMP_STEP_ASIDE := 32.0
 const BUMP_STEP_ASIDE_TIME := 2.5
 
 ## How far ahead somebody notices a pram coming and moves over, and how near her line they have
@@ -599,11 +627,13 @@ const CAR_STRIKE_HALF_WIDTH := 14.0
 ## zebra is scenery, and walking into one must not end the day.
 const CAR_STRIKE_MIN_SPEED := 20.0
 
-## Seconds of travel at which a car sounds its horn at somebody standing in its lane. This is
-## the traffic fairness contract, and `tests/test_tuning_fairness.gd` checks it: the warning has to be
-## long enough to walk out of the carriageway before the car arrives, with the same doubled
-## margin every other hard fail gets.
-const CAR_HORN_TIME := 1.6
+## **What a time worked out from a street's px has over the shortest that is fair**, in seconds,
+## before it is rounded up to the next tenth (`_fair_with_a_spare()`): the horn's (`car_horn_time()`) and
+## the amber's (`signal_amber_seconds()`). More than three of the crowd's thirty ticks a second, so a
+## horn heard a tick late and a strike a tick early still leave her the whole of what is fair. The
+## hundredth past a tenth is what gives a road of 64 px a horn of 1.6 s and not of 1.5.
+const FAIR_TIME_SPARE := 0.11
+
 ## The horn itself, as a jolt on the car that sounded it. A near miss costs something even
 ## when it is only a near miss.
 const CAR_HORN_INTENSITY := 18.0
@@ -619,11 +649,18 @@ const CAR_HORN_OUTER_RADIUS := 132.0
 ##
 ## The relationship that matters, and the one `tests/crowd_rig.gd` states: the headway has to
 ## be longer than the *braking* time from cruise, or a car physically cannot honour it and the
-## queue resolves by interpenetration again. `CarStrategy.CAR_BRAKE` is shared with the zebra, so this is
+## queue resolves by interpenetration again. `CAR_BRAKE` is shared with the zebra, so this is
 ## free to check and cheap to get wrong.
 const CAR_HEADWAY_TIME := 0.85
 const CAR_GAP_MIN := 66.0
 
+## Deceleration when a car gives way at a crossing, the hardest it can push: what its stopping distance
+## (`CarStrategy.braking_distance()`) and the amber (`signal_amber_seconds()`) are worked out from.
+const CAR_BRAKE := 320.0
+
+## How far ahead a car looks for a crossing to give way at. The relationship that matters is
+## `CAR_ZEBRA_SIGHT > CarStrategy.braking_distance(CAR_SPEED.y) + CAR_STOP_LINE_SETBACK`: a car always has
+## room to stop **at the line** for a zebra it can see, so giving way is never a screech.
 const CAR_ZEBRA_SIGHT := 200.0
 ## How far before the paint a car giving way comes to rest, measured to the car's centre. Its
 ## nose is `CAR_STRIKE_HALF_LENGTH` in front of that, so it stops a few pixels short of the
@@ -650,27 +687,26 @@ const CAR_STOP_LINE_SETBACK := 34.0
 ## of it.
 const CAR_JUNCTION_SIGHT := 200.0
 
-## How fast a car takes a turn, and the tightest arc it will take one on.
+## How fast a car takes a turn, in px of ground a second: what its wheels roll, which is seen shorter as the car
+## swings up the screen (`CarTurn.seen_pace_at()`).
 ##
-## **The radius is the city's geometry rather than a dial** — a lane centre sits 16px from its own
-## kerb and the two lanes of a carriageway are 32px apart, so the arc joining one lane to another
-## comes out at 16px on the near-side arm, 48px on the far-side one, and 16px for an about-face. The
-## minimum is the floor under all three: below the car's own half width (`CAR_STRIKE_HALF_WIDTH`,
-## 14px) an arc sweeps the body's inner flank backwards through the centre of its own circle, which
-## is a pivot rather than a turn, and 16 is both a little over that and the exact radius an
-## about-face already has to use. A turn that cannot be taken at this radius or wider is refused, not
-## squeezed.
+## **The radius is the city's geometry rather than a dial.** A turn is a circle on the ground between two lanes
+## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
+## nearer of the two directions' lanes to its own curb: 16px on roads two tiles wide. That is a little over the
+## car's own half width (`CAR_STRIKE_HALF_WIDTH`, 14px), under which an arc sweeps the body's inner flank backwards
+## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
+## radius or wider is refused, not squeezed.
 ##
 ## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 25px of
-## road, so 60px/s spends 0.42s in it and the far-side arm 1.25s — both long enough to watch, where
+## road, so 60px/s spends 0.42s in it and the one over the far lane, a circle of 22, 0.58s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.19s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
-## CarTurn.CAR_TURN_RADIUS_MIN` is 225px/s² of lateral acceleration, under `CarStrategy.CAR_BRAKE`'s 320 — a car is
+## StreetLattice.tightest_turn()` is 225px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
 ## never asked to corner harder than it can brake. It is also well over `CAR_STRIKE_MIN_SPEED`, so a
 ## turning car is still a lethal one and a junction is not a safe place to stand.
 ##
 ## **A car does not always reach it.** The approach eases from the moment the car knows it is
-## turning, at `CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`, and what it knows is bounded by `CrowdAgent.LOOKAHEAD` —
+## turning, at `CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`, and what it knows is bounded by `LaneMover.lookahead()` —
 ## about a hundred pixels of warning at an ordinary closure, which from cruise leaves it entering
 ## the arc at around 130px/s and still braking. Lengthening the lookahead would buy the rest, and
 ## would also move which junction a car turns at, which is a route decision rather than a turn.
@@ -692,20 +728,6 @@ const EVENT_STREAM_RADIUS := 900.0
 ## And how far past it an event has to get before it is taken away again, so an event on the
 ## boundary does not flicker in and out as the player paces.
 const EVENT_STREAM_HYSTERESIS := 260.0
-## **How far beyond the stream radius a unit of the day's locations draws** (a street, a
-## junction box, an alley, a park or a square; `UnitDraw`): one period of the lattice, 448px. A
-## unit is wanted once any part of it is within `EVENT_STREAM_RADIUS` plus this of her, and drawn a
-## unit a tick (`EventsAhead.draw_what_comes_near()`), so a draw is paid for well before the
-## streaming looks there. It is also how far round its place a placement made from her walk
-## draws the units first (`EventsAhead.draw_the_ground_round()`; round every eighth tile of the way
-## from home too, for a place the resistance sends her to beyond the ground already drawn round
-## her, `WayConfirmation`): wider than the widest reach a placement rule asks (a lethal field of
-## 270px), so no unit drawn later can conflict with what was sited there.
-## The same distance is how far beyond that band a draw is worked out ahead of its turn
-## (`EventsAhead.WORK_AHEAD`), so changing it moves the band and the work ahead together.
-## It changes when a draw is paid, never what a day holds: every unit draws the same whatever order
-## the units are drawn in.
-const EVENT_DRAW_AHEAD := float((BLOCK_SIZE + STREET_WIDTH) * TILE_SIZE)
 
 ## Far enough from the player that nothing there can be seen, which is what *nothing vanishes while
 ## you are looking at it* is measured against.
@@ -1048,35 +1070,59 @@ func validate_pursuit(id: String, speed: float, chase_time: float, inner: float,
 		return false
 	return true
 
-## The carriageway, in px — the width the player has to clear when a horn goes.
-func carriageway_width() -> float:
-	return (STREET_WIDTH - SIDEWALK_WIDTH * 2) * float(TILE_SIZE)
-
 ## How long a car takes to get from one junction to the next at a middling cruise. The unit the
-## whole signal cycle is built out of; see `SIGNAL_PROGRESSION_BLOCKS`.
-func signal_travel_seconds() -> float:
-	return (BLOCK_SIZE + STREET_WIDTH) * float(TILE_SIZE) \
-			/ ((CAR_SPEED.x + CAR_SPEED.y) * 0.5)
+## whole signal cycle is built out of; see `SIGNAL_PROGRESSION_BLOCKS`. `apart` is the distance in
+## px from one junction of the main road to the next (`TrafficSignals`).
+func signal_travel_seconds(apart: float) -> float:
+	return apart / ((CAR_SPEED.x + CAR_SPEED.y) * 0.5)
 
 ## One full cycle of a signalled junction, both arms and both ambers.
-func signal_cycle_seconds() -> float:
-	return 2.0 * SIGNAL_PROGRESSION_BLOCKS * signal_travel_seconds()
+func signal_cycle_seconds(apart: float) -> float:
+	return 2.0 * SIGNAL_PROGRESSION_BLOCKS * signal_travel_seconds(apart)
 
 ## What is left of the cycle for the main road, which is most of it — the spine carries five times
 ## an ordinary street's traffic, so an even split starves it and backs the queue through the
-## junction behind.
-func signal_main_green_seconds() -> float:
-	return signal_cycle_seconds() - SIGNAL_SIDE_GREEN_SECONDS - SIGNAL_AMBER_SECONDS * 2.0
+## junction behind. `box` is the junction box's length along the main road, in px, which the amber clears.
+func signal_main_green_seconds(apart: float, box: float) -> float:
+	return signal_cycle_seconds(apart) - SIGNAL_SIDE_GREEN_SECONDS - signal_amber_seconds(box) * 2.0
 
-## Shortest horn a lethal car may fairly give. What `tests/test_tuning_fairness.gd` holds `CAR_HORN_TIME` to, and
-## what the lethal vehicles' tests hold their warning to.
-func required_horn_time() -> float:
-	return carriageway_width() * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
+## **The amber between the two arms of a junction whose box is `box` px long along the main road**: 2 s on a
+## box of 192 px.
+##
+## It is a clearance period rather than a warning — the crossing arm stays red through it, and a car
+## too close to stop is treated as already in the box — so it is as long as a car that commits as it
+## begins takes to clear the box for whoever walks on the side street's green: the last distance the
+## slowest car can stop in, the box, and the front half of its body, which is the half that kills.
+func signal_amber_seconds(box: float) -> float:
+	var commits_at := CAR_SPEED.x * CAR_SPEED.x / (2.0 * CAR_BRAKE)
+	return _fair_with_a_spare((commits_at + box + CAR_STRIKE_HALF_LENGTH) / CAR_SPEED.x)
 
-## Shortest reach the crowd's horn watch may fairly have: enough for the fastest car to sound
-## the whole of `CAR_HORN_TIME` before it arrives. What `tests/test_tuning_fairness.gd` holds `Crowd.CAR_HORN_SIGHT` to.
-func required_horn_sight() -> float:
-	return CAR_SPEED.y * CAR_HORN_TIME
+## **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in
+## its lane on a road `road_width` px wide**: 1.6 s on 64 px, 2.2 on 96 and 2.9 on 128, counted over the way a car
+## speeding up covers speeding up (`CarStrategy.travel_speeding_up()`). The crowd's cars
+## (`Crowd._horn()`) and the cars of the events (`EventCarDriving`) alike, each asked for the road she
+## stands on (`WorldMap.road_px_at()`). This is the traffic fairness contract, and
+## `tests/test_tuning_fairness.gd` holds the warning she gets to it.
+func car_horn_time(road_width: float) -> float:
+	return _fair_with_a_spare(required_horn_time(road_width))
+
+## Shortest horn a lethal car may fairly give on a road `road_width` px across, which is what she has
+## to clear when it goes: long enough to walk out of the carriageway before the car arrives, with the
+## same doubled margin every other hard fail gets. What `tests/test_tuning_fairness.gd` and the lethal
+## vehicles' tests hold their warning to.
+func required_horn_time(road_width: float) -> float:
+	return road_width * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
+
+## **How far from her the crowd asks a car whether it sounds its horn**, on streets whose widest road is
+## `widest_road` px: as far as the fastest car drives in the longest horn there is, and half a car, since
+## the horn is timed from the nose and the distance is to the car's middle. Any nearer and the watch,
+## not the car's speed, would say when she is warned.
+func car_horn_watch(widest_road: float) -> float:
+	return CAR_SPEED.y * car_horn_time(widest_road) + CAR_STRIKE_HALF_LENGTH
+
+## `shortest`, the fewest seconds that are fair, with `FAIR_TIME_SPARE` over it and rounded up to a tenth.
+func _fair_with_a_spare(shortest: float) -> float:
+	return ceilf((shortest + FAIR_TIME_SPARE) * 10.0) / 10.0
 
 ## People on the streets in a given act.
 func crowd_pedestrians(act: int) -> int:

@@ -99,17 +99,26 @@ func show_given_back() -> void:
 func begin_walk(_route: TutorialRoute) -> void:
 	pass
 
-## **The screen direction this hint's arrow points**: one of up, down, left or right, a way she can
-## walk from where she stands, read from the world and never from the way she faces; zero where the
-## hint has no arrow, or no direction is true now. Read the tick the hint applies and every tick
-## its bubble is up (`HintWatch`). A watcher whose hint is its arrow does not ask while this is zero.
-func direction() -> Vector2i:
+## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how
+## she goes it, a way she can walk from where she stands, read from the world and never from the way she faces;
+## `ThoughtWay.none()` where the hint names no way or none is true now. **Read the tick the hint applies**
+## (`HintWatch`), before `shown()`, and the arrow the cloud carries follows from it until `is_over()` says it
+## has stopped being true. A watcher whose hint is its arrow does not ask while this is none. It answers for the
+## candidate, the thing it asks about this tick; `is_over()` answers for the one that stands.
+func way() -> ThoughtWay:
+	return ThoughtWay.none()
+
+## **The step across the street a crosswalk picture shows**, so that its stripes are laid the way its street
+## runs on the screen (up or down for a street that runs across it, left or right for one that runs up it);
+## zero where the hint shows no crosswalk or none is known. A picture's fact and no arrow's: it names no way.
+func across_the_street() -> Vector2i:
 	return Vector2i.ZERO
 
 ## **Whether the arrow this hint's bubble carries has stopped being true**, so that `HintWatch` takes
 ## the arrow off the cloud that tick (an arrow is true or it is not there) and the bubble becomes
-## obsolete. An arrow she is following is true: it stays to the end. Asked each tick only of the
-## watcher whose bubble is up (`HintWatch`).
+## obsolete. An arrow she is following is true: it stays to the end. It judges the way that stands, the one
+## the cloud carries (`shown()`, or `stands_again()`), never the candidate `way()` answers for. Asked each
+## tick only of the watcher whose bubble is up (`HintWatch`).
 func is_over(_frame: HintFrame) -> bool:
 	return false
 
@@ -126,6 +135,24 @@ func is_obsolete(_frame: HintFrame) -> bool:
 func asks(_frame: HintFrame) -> bool:
 	return false
 
-## Called when this watcher's hint wins and goes up, so it can disarm.
+## Called when this watcher's hint wins and goes up, so it can disarm, and the way it stated that tick is the
+## one that stands.
 func shown() -> void:
 	pass
+
+## **Called by `HintWatch` when this watcher's cloud comes down, whatever the reason** (its time, its obsolete second, another
+## thought that takes its place, a walk that begins): the one way a watcher that asks again for its own cloud knows it no longer
+## stands. A cloud lowered under the exclamation mark is not down: it comes back, and this is not called. A question
+## (`is_over()`, `is_obsolete()`) is never how a watcher knows, since it is also asked on the tick a cloud ends early.
+func cloud_down() -> void:
+	pass
+
+## **Called when this watcher asks again while its own cloud stands** (the same hint, applying once more, as a
+## second press into a barrier does). **Answers whether the cloud's way moves with it**: true where the way it states
+## now is the one that stands, so that the cloud takes it and `is_over()` judges it from then on (only turn back, whose
+## second press is the press the cloud is about; the way to the park, whose watcher asks again for its own cloud each tick it stands so that the cloud carries the route's next step from where she stands); false, the default, where the cloud keeps the way it went up with,
+## since the way this watcher states when it asks again is not the one its `is_over()` judges (the wrong way's
+## watcher, armed again off the route; a thing seen, which asks about another thing once its own is spent). It
+## disarms nothing and counts no show: it is the same cloud.
+func stands_again() -> bool:
+	return false

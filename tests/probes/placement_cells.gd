@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 		var events_by := {}
 		var beats_by := {}
 		for i in SEEDS:
-			var map := CityGenerator.generate(BASE + i * STEP)
+			var map := CityGenerator.generate(BASE + i * STEP, Lattices.game())
 			# The run's mast sites, worked out once on the city as built, as the game does.
 			var sites := MastSites.compute(Shipped.rows(), map)
 			var state := CityState.new()

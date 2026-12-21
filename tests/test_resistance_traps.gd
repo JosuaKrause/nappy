@@ -345,7 +345,7 @@ func _test_every_guarded_target_sends_a_robber_from_off_screen(t: TestRunner) ->
 			continue
 		# A door on a facade (the burnt building's, the station's) stands on the building's own
 		# ground-floor tile, which nobody can stand on: she touches it from the sidewalk tile
-		# straight below, inside its `DOOR_REACH`.
+		# straight below, inside its `door_reach()`.
 		var her := director.contact_position()
 		if not _city.map().is_walkable(_city.map().world_to_tile(her)):
 			her += Vector2(0.0, Tuning.TILE_SIZE)
@@ -964,7 +964,7 @@ func _assert_a_trap_row_is_never_the_schedulers(t: TestRunner, id: String) -> vo
 			for def in Shipped.rows().available_on(day, heat):
 				t.check(def.id() != id,
 						"day %d at heat %d does not offer '%s'" % [day, heat, id])
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	var consumed: Array[String] = []
 	var plans := GameDawn.of(DaySpec.for_day(ResistanceDirector.TRAP_FIRST_DAY),
 			_rng(ResistanceDirector.TRAP_FIRST_DAY, "events"), map).spent(consumed) \

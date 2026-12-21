@@ -108,7 +108,7 @@ static func _frames_for(t: TestRunner, clock: HaloRig.FrameClock, seconds: float
 		await t.get_tree().process_frame
 
 func _def(id: String, intensity: float, inner := 40.0, outer := 150.0) -> EventDef:
-	var draft := EventDraft.new(id)
+	var draft := EventDraft.new(id, Lattices.game())
 	draft.field(FieldSpec.of(intensity, inner, outer))
 	# No telegraph damping to reason about: `is_telegraphing()` is `age < telegraphs_for()`, and
 	# age starts at 0.0, so a zero telegraph is never true.

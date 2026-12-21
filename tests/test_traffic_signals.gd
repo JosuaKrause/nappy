@@ -12,6 +12,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 func run(t: TestRunner) -> void:
 	_test_a_dark_junction_is_negotiated(t)
 	_test_amber_is_a_clearance_period(t)
+	_test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t)
 
 ## With no light, nothing but the crowd's own box rule decides a spine junction: a car with nobody
 ## crossing is let through on the spine exactly as on a side street, rather than held at a red that no
@@ -25,7 +26,7 @@ func _test_a_dark_junction_is_negotiated(t: TestRunner) -> void:
 	for i in 24:
 		if not signals.green_for(junction, true):
 			reds += 1
-		signals.advance(Tuning.signal_cycle_seconds() / 24.0)
+		signals.advance(Tuning.signal_cycle_seconds(Lattices.across().period_px()) / 24.0)
 	t.check(reds > 0, "a lit spine junction holds its own traffic for part of the cycle (%d/24)"
 			% reds)
 	t.check(signals.is_signalled(junction), "and its lights decide it")
@@ -44,7 +45,8 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 	var signals := TrafficSignals.new(map)
 	var junction := Vector2i(map.main_road_corridor(), 3)
 	var step := 0.05
-	var cycle := Tuning.signal_cycle_seconds()
+	var cycle := Tuning.signal_cycle_seconds(Lattices.across().period_px())
+	var amber := Tuning.signal_amber_seconds(Lattices.across().width_px())
 	# Time of the last green of each arm (index 0 the main arm, 1 the side street's), -INF before.
 	var last_green: Array[float] = [-INF, -INF]
 	var both_green := 0
@@ -66,9 +68,9 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 			ambers[1] += 1
 		# An arm turning green needs the other arm to have been off green for an amber, less one
 		# sample of the clock's step.
-		if main_green and now - last_green[1] < Tuning.SIGNAL_AMBER_SECONDS - step:
+		if main_green and now - last_green[1] < amber - step:
 			green_too_soon += 1
-		if side_green and now - last_green[0] < Tuning.SIGNAL_AMBER_SECONDS - step:
+		if side_green and now - last_green[0] < amber - step:
 			green_too_soon += 1
 		if main_green:
 			last_green[0] = now
@@ -84,3 +86,20 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 	t.check(green_too_soon == 0,
 			"an arm turns green only an amber after the other left its green (%d samples)"
 			% green_too_soon)
+
+## **The cycle is built out of the distance between two junctions of the spine**, which is the period of the streets that
+## cross it, the ones running across the screen: on a lattice whose streets across are six tiles wide on blocks of eight
+## (14 tiles, 448 px between two junctions) and whose streets up are seven (15 tiles, 480 px), the main arm's green
+## from the top of the cycle lasts what 448 px gives, not what the spine's own period gives.
+func _test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var signals := TrafficSignals.new(map)
+	var junction := Vector2i(map.main_road_corridor(), 0)
+	var step := 0.01
+	var green := 0.0
+	while signals.green_for(junction, true) and green < 100.0:
+		signals.advance(step)
+		green += step
+	var expected := Tuning.signal_main_green_seconds(448.0, 192.0)
+	t.check(absf(green - expected) <= 2.0 * step,
+			"the main arm is green for %.2f s, the 448 px between two junctions of the spine give %.2f s" % [green, expected])

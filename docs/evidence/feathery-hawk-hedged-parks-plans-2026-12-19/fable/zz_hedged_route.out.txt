@@ -1,0 +1,35 @@
+PARKS over 40 cities, cities by how many parks carry a hedge: { 2: 10, 1: 21, 3: 2, 0: 7 } (47 parks)
+STRETCH four         tiles from a route's end cell to the nearest way in: n 1165 mean 2.0 median 2 p90 2 max 2 | routes with no way to one under the day's closures: 0
+STRETCH two_opposite tiles from a route's end cell to the nearest way in: n 1165 mean 3.6 median 5 p90 5 max 5 | routes with no way to one under the day's closures: 0
+STRETCH two_adjacent tiles from a route's end cell to the nearest way in: n 1165 mean 4.8 median 2 p90 11 max 11 | routes with no way to one under the day's closures: 0
+STRETCH two_rolled   tiles from a route's end cell to the nearest way in: n 1165 mean 3.9 median 5 p90 5 max 11 | routes with no way to one under the day's closures: 0
+STRETCH one          tiles from a route's end cell to the nearest way in: n 1165 mean 7.2 median 5 p90 14 max 14 | routes with no way to one under the day's closures: 0
+SEALS planned with a body, over 560 city-days: 129339
+SEALS four         standing on a stretch: 650 | park-days with one: 453 of 607
+SEALS two_opposite standing on a stretch: 589 | park-days with one: 466 of 607
+SEALS two_adjacent standing on a stretch: 763 | park-days with one: 493 of 607
+SEALS two_rolled   standing on a stretch: 639 | park-days with one: 472 of 607
+SEALS one          standing on a stretch: 794 | park-days with one: 514 of 607
+LOST four         park-days reached without the hedge and not with it: today's seals 60, stretches clear 0, of 607
+LOST two_opposite park-days reached without the hedge and not with it: today's seals 178, stretches clear 0, of 607
+LOST two_adjacent park-days reached without the hedge and not with it: today's seals 170, stretches clear 0, of 607
+LOST two_rolled   park-days reached without the hedge and not with it: today's seals 179, stretches clear 0, of 607
+LOST one          park-days reached without the hedge and not with it: today's seals 314, stretches clear 0, of 607
+REACH day  1 | no hedge 8.90 | two_rolled: today's seals 8.53, stretches clear 8.90 | two_opposite: today's seals 8.50, stretches clear 8.90 | two_adjacent: today's seals 8.50, stretches clear 8.90
+REACH day  2 | no hedge 8.90 | two_rolled: today's seals 8.53, stretches clear 8.90 | two_opposite: today's seals 8.53, stretches clear 8.90 | two_adjacent: today's seals 8.55, stretches clear 8.90
+REACH day  3 | no hedge 8.90 | two_rolled: today's seals 8.57, stretches clear 8.90 | two_opposite: today's seals 8.55, stretches clear 8.90 | two_adjacent: today's seals 8.55, stretches clear 8.90
+REACH day  4 | no hedge 8.90 | two_rolled: today's seals 8.22, stretches clear 8.90 | two_opposite: today's seals 8.22, stretches clear 8.90 | two_adjacent: today's seals 8.35, stretches clear 8.90
+REACH day  5 | no hedge 8.90 | two_rolled: today's seals 8.47, stretches clear 8.90 | two_opposite: today's seals 8.50, stretches clear 8.90 | two_adjacent: today's seals 8.50, stretches clear 8.90
+REACH day  6 | no hedge 8.90 | two_rolled: today's seals 8.38, stretches clear 8.90 | two_opposite: today's seals 8.32, stretches clear 8.90 | two_adjacent: today's seals 8.40, stretches clear 8.90
+REACH day  7 | no hedge 8.90 | two_rolled: today's seals 8.38, stretches clear 8.90 | two_opposite: today's seals 8.45, stretches clear 8.90 | two_adjacent: today's seals 8.32, stretches clear 8.90
+REACH day  8 | no hedge 8.28 | two_rolled: today's seals 7.67, stretches clear 8.28 | two_opposite: today's seals 7.65, stretches clear 8.28 | two_adjacent: today's seals 7.65, stretches clear 8.28
+REACH day  9 | no hedge 7.45 | two_rolled: today's seals 7.28, stretches clear 7.45 | two_opposite: today's seals 7.28, stretches clear 7.45 | two_adjacent: today's seals 7.35, stretches clear 7.45
+REACH day 10 | no hedge 6.88 | two_rolled: today's seals 6.70, stretches clear 6.88 | two_opposite: today's seals 6.72, stretches clear 6.88 | two_adjacent: today's seals 6.78, stretches clear 6.88
+REACH day 11 | no hedge 6.30 | two_rolled: today's seals 6.25, stretches clear 6.30 | two_opposite: today's seals 6.28, stretches clear 6.30 | two_adjacent: today's seals 6.22, stretches clear 6.30
+REACH day 12 | no hedge 6.25 | two_rolled: today's seals 6.17, stretches clear 6.25 | two_opposite: today's seals 6.17, stretches clear 6.25 | two_adjacent: today's seals 6.15, stretches clear 6.25
+REACH day 13 | no hedge 4.92 | two_rolled: today's seals 4.80, stretches clear 4.92 | two_opposite: today's seals 4.80, stretches clear 4.92 | two_adjacent: today's seals 4.85, stretches clear 4.92
+REACH day 14 | no hedge 4.92 | two_rolled: today's seals 4.88, stretches clear 4.92 | two_opposite: today's seals 4.88, stretches clear 4.92 | two_adjacent: today's seals 4.88, stretches clear 4.92
+REACH city-days with fewer than two calm areas reached: {  }
+-- zz_hedged_route.gd                    934748 ms
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_hedged_route.gd. Not a green build.

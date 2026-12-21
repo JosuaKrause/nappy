@@ -11,15 +11,6 @@ extends Node
 ## building's service exit and the city's two ways out are goals of this clock exactly as her front
 ## door is, and a lost section ends here through the same three losing paths a day does.
 
-## How far from an exit's threshold (`DaySpec.exit_points()`, the middle of the carriageway on the
-## spine's last row) her centre may lie along the spine and still be on that last row: half a tile,
-## so only the last row counts. Her body (`Tuning.PLAYER_BODY_RADIUS`, 14px) cannot take her centre
-## past the map's edge, so the row is as far as her own control goes; the tile before it, the
-## border junction's crossing, is the street she is still on. The reach across the spine is the
-## carriageway's own half width (`_reached_an_exit()`). Reaching the row wins the section; the
-## game then walks her into the tunnel or across the bridge (`EscapeWalkIn`).
-const FINALE_EXIT_DEPTH := Tuning.TILE_SIZE * 0.5
-
 signal day_finished(result: GameEnums.DayResult)
 
 ## What this day is: its goal and its clock. Handed in by whoever starts the day, before `start()`
@@ -264,16 +255,21 @@ func _reached_the_goal() -> bool:
 	return false
 
 ## Whether she is at the threshold of the tunnel or the bridge — her centre on the last row of the
-## spine, across the carriageway, at either end (`_spec.exit_points()`, `FINALE_EXIT_DEPTH`) — and
-## which, kept in `_exit_reached`. The street before it, the border junction's crossing, is not. The
-## win is decided here; she is walked in afterwards.
+## spine, across the carriageway, at either end — and which, kept in `_exit_reached`. A threshold
+## (`_spec.exit_points()`) is the middle of the carriageway on that row, so she is on it within half the
+## row's depth of it along the spine (`DaySpec.exit_row_px()`) and half the road's width across it
+## (`DaySpec.exit_road_px()`). Her body (`Tuning.PLAYER_BODY_RADIUS`, 14px) cannot take her centre past
+## the map's edge, so the row is as far as her own control goes; the row before it, the border junction's
+## crossing, is the street she is still on. The win is decided here; the game then walks her into the
+## tunnel or across the bridge (`EscapeWalkIn`).
 func _reached_an_exit() -> bool:
 	if not _player:
 		return false
-	var half_width := Tuning.carriageway_width() * 0.5
+	var half_width := _spec.exit_road_px() * 0.5
+	var half_row := _spec.exit_row_px() * 0.5
 	for kind: int in _spec.exit_points():
 		var away: Vector2 = _player.global_position - _spec.exit_points()[kind]
-		if absf(away.x) <= half_width and absf(away.y) <= FINALE_EXIT_DEPTH:
+		if absf(away.x) <= half_width and absf(away.y) <= half_row:
 			_exit_reached = kind
 			return true
 	return false

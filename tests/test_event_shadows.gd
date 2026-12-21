@@ -18,16 +18,19 @@ const STEP := 1.0 / 60.0
 func run(t: TestRunner) -> void:
 	await _test_a_figure_casts_the_oval_its_outline_traces(t)
 	await _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t)
-	await _test_a_police_car_casts_one_oval_per_wheel_pair(t)
+	await _test_a_drawn_vehicle_casts_one_oval_per_wheel_pair(t)
 	await _test_a_barrier_casts_no_oval_and_keeps_its_polygon(t)
 	await _test_polygon_shadows_and_no_atlas_leave_an_event_no_node(t)
 	await _test_polygon_shadows_are_still_filled(t)
 	await _test_a_figures_oval_is_lifted_with_it(t)
 	await _test_a_vehicles_oval_stays_on_the_ground(t)
 	await _test_a_modelled_man_casts_his_own_long_shadow(t)
+	await _test_a_mirrored_man_casts_a_shadow_that_is_not(t)
+	await _test_the_thief_and_the_policeman_cast_a_long_shadow_each(t)
 	await _test_a_copy_of_its_picture_puts_no_shadow_down(t)
 	await _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t)
 	await _test_the_far_guard_walks_off_over_his_shadow(t)
+	await _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t)
 
 ## An atlas with the pages an event is drawn from held, or null while one is not wanted.
 func _atlas() -> AtlasLibrary:
@@ -102,6 +105,37 @@ func _test_a_modelled_man_casts_his_own_long_shadow(t: TestRunner) -> void:
 	filled.free()
 	atlas.release(&"events")
 
+## **A man whose picture is mirrored casts the shadow of the way he goes**, as it was rendered: going west
+## the robber is drawn in his picture going east, over the shadow of him going west.
+func _test_a_mirrored_man_casts_a_shadow_that_is_not(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("alley_robbery"), false, atlas, null,
+			DrawnEvent.AT, Vector2.LEFT)
+	var stood := DrawnEvent.shown(instance).filter(func(entry: Dictionary) -> bool:
+			return entry.canvas == instance and entry.kind == &"stand")
+	t.check(stood.size() == 1 and stood[0].picture == "illustrated/robber/stand_east" and stood[0].mirrored,
+			"the robber facing west is drawn once, in his picture facing east, mirrored (%s)" % [stood])
+	var shadow := _shadow_of(instance)
+	t.check(shadow != null and shadow.pictures() == 1 and shadow.shown().is_empty()
+			and shadow.picture() == &"illustrated/long-shadows/robber_stand_west",
+			"over the one shadow rendered of him facing west, and no oval")
+	t.check(shadow != null and shadow.picture_middle().x < 0.0 and shadow.picture_middle().y > 0.0,
+			"which falls to the south-west")
+	instance.free()
+	atlas.release(&"events")
+
+## **The thief and the policeman behind him each cast the long shadow rendered from him**, and no oval.
+func _test_the_thief_and_the_policeman_cast_a_long_shadow_each(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("street_chase"), false, atlas)
+	var shadow := _shadow_of(instance)
+	t.check(shadow != null and shadow.pictures() == 2 and shadow.shown().is_empty(),
+			"the street chase casts two rendered shadows and no oval")
+	t.check(shadow != null and instance.shadow_outlines(Vector2.ZERO) == shadow.outlines(Vector2.ZERO),
+			"which the debug view traces")
+	instance.free()
+	atlas.release(&"events")
+
 ## **An event's picture copied to another canvas brings no shadow with it**: the halo traces the body, and the
 ## lost day's picture of what ended it (`LossCauseCopy`) stands over the shadow the event still casts. Asked
 ## of **every row the catalogue draws in the street** (the burnt shell is drawn on its building), so that a
@@ -154,8 +188,9 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.release(&"events")
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
-## `RoadblockLook.RoadblockBand`): the slices of a barrier, a café, a protest and a roadblock fill the ground
-## under them, and the band the shadow of each of the two guards posted at it.
+## `RoadblockLook.PostedGuard`): the slices of a barrier, a café, a protest and a roadblock fill the ground
+## under them, and each of the two guards posted at a roadblock casts the long one rendered of him to the
+## shadow node of his own node, on the shadows' layer.
 func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
 	var atlas := _atlas()
 	for id: String in ["barricade", "cafe_tables", "protest", "roadblock"]:
@@ -165,7 +200,10 @@ func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner
 		for canvas in DrawnEvent.drawer_of(instance).shaded():
 			var filled := DrawnEvent.drawer_of(instance).filled_on(canvas).size()
 			under_slices += filled if canvas is SpreadLook.Slice else 0
-			under_guards += filled if canvas is RoadblockLook.RoadblockBand else 0
+		for sibling in instance.get_parent().get_children():
+			if sibling is RoadblockLook.PostedGuard:
+				var shadow := DrawnEvent.drawer_of(instance).shadow_of(sibling) as RecordingGroundShadow
+				under_guards += shadow.pictures() if shadow != null and shadow.shown().is_empty() else 0
 		t.check(under_slices > 0, "'%s' has its shadow under its slices" % id)
 		t.check(id != "roadblock" or under_guards == 2,
 				"and each guard posted at it has his (%d)" % under_guards)
@@ -193,9 +231,37 @@ func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
 	var walking := DrawnEvent.shown(roadblock).filter(func(drawn: Dictionary) -> bool:
 			return drawn["canvas"] is RoadblockLook.FarGuard)
 	t.check(walking.size() == 1, "the far guard walks off on a node of his own (%d)" % walking.size())
-	t.check(walking.size() == 1 and DrawnEvent.drawer_of(roadblock).filled_on(walking[0]["canvas"]).size() == 1,
-			"over his own shadow")
+	var shadow: RecordingGroundShadow = null
+	if walking.size() == 1:
+		shadow = DrawnEvent.drawer_of(roadblock).shadow_of(walking[0]["canvas"]) as RecordingGroundShadow
+	t.check(shadow != null and shadow.pictures() == 1 and shadow.shown().is_empty(), "over his own long shadow")
+	t.check(roadblock.shadow_outlines(Vector2.ZERO).size() == 3,
+			"and the debug view traces it, his partner's and the barrier's (%d)"
+			% roadblock.shadow_outlines(Vector2.ZERO).size())
 	roadblock.free()
+	atlas.release(&"events")
+
+## **A checkpoint's guard casts the long shadow rendered of him from his own feet**, beside the hut, whose
+## own oval stays under it; an alley's door has him alone, and he casts his from its middle.
+func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> void:
+	var atlas := _atlas()
+	for id: String in ["checkpoint_hut", "checkpoint_post"]:
+		var door := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
+		var shadow := _shadow_of(door)
+		var feet := door.its_guards_feet() - door.global_position
+		var his := ModelledFigure.guard().shadow_box()
+		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_stand_south"
+				and shadow.pictures() == 1 and shadow.picture_box() == Rect2(his.position + feet, his.size),
+				"'%s': the guard's long shadow starts at his feet (%s)" % [id, feet])
+		t.check(shadow != null and EventFootprints.footprint_of(door.row()).encloses(shadow.picture_box()),
+				"'%s': and all of it is in what the row can put on the screen" % id)
+		t.check(shadow != null and shadow.shown().size() == (1 if id == "checkpoint_hut" else 0),
+				"'%s': with the hut's own under it and nothing else" % id)
+		door.raise_its_guards_hand(true)
+		await DrawnEvent.frames(t)
+		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_alert_south",
+				"'%s': his hand raised, his shadow's is too" % id)
+		door.free()
 	atlas.release(&"events")
 
 ## The picture `instance` stands in on its own canvas.
@@ -216,11 +282,12 @@ func _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t: TestRunner) -> voi
 	instance.free()
 	atlas.release(&"events")
 
-## A vehicle's shadow lies under its wheels: two ovals, one per wheel pair, which are the two
+## A drawn vehicle's shadow lies under its wheels (one rendered from a model casts its long shadow,
+## `tests/test_modelled_vehicle.gd`): two ovals, one per wheel pair, which are the two
 ## outlines the debug view traces.
-func _test_a_police_car_casts_one_oval_per_wheel_pair(t: TestRunner) -> void:
+func _test_a_drawn_vehicle_casts_one_oval_per_wheel_pair(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("police_patrol"), false, atlas)
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("fire_truck"), false, atlas)
 	var shadow := _shadow_of(instance)
 	t.check(shadow != null and shadow.shown().size() == 2,
 			"a car casts an oval per wheel pair (%d)" % [0 if shadow == null else shadow.shown().size()])
@@ -287,11 +354,11 @@ func _stand_through(t: TestRunner, drawer: RecordingEventDrawer, atlas: AtlasLib
 	return instance
 
 ## **A figure's shadow rides the bob its draw lifts everything by**, so the oval lands where the
-## polygon was filled: a pursuer stopped mid-stride casts his oval his bob above where it stands
+## polygon was filled: a loose dog stopped mid-stride casts its oval its bob above where it stands
 ## still (zero lift, and it would stand on the ground the polygon never did).
 func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var def := Shipped.rows().by_id("masked_pursuer")
+	var def := Shipped.rows().by_id("loose_dog")
 	var where := WhereSheIs.nowhere()
 	var instance := EventInstance.new()
 	var drawer := RecordingEventDrawer.new(atlas)
@@ -299,8 +366,6 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).drawn_from(atlas) \
 			.hearing(where).drawing_through(DrawnEvent.recording(instance, drawer)))
 	t.add_child(instance)
-	instance.arrive_from_its_warning()
-	instance.restore(EventSave.aged(EventSpawner.age_when_warned(def)))
 	where.tell(Vector2(0.0, -400.0))
 	var bob := 0.0
 	for i in 60:
@@ -312,21 +377,21 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	bob = -absf(sin(instance.path_travelled() * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
 	var shadow := _shadow_of(instance)
 	t.check(shadow != null and not shadow.shown().is_empty() and absf(bob) > 0.3,
-			"a moving pursuer has a shadow and a bob to carry it (%.2f)" % bob)
+			"a running dog has a shadow and a bob to carry it (%.2f)" % bob)
 	if shadow != null and not shadow.shown().is_empty():
 		var traced := _bounds(instance.shadow_outlines(Vector2.ZERO))
 		var lifted := shadow.shown()[0].position.y - traced.position.y
 		t.check(absf(lifted - bob) < 0.2,
-				"his oval stands his bob above his outline (%.2f against %.2f)" % [lifted, bob])
+				"its oval stands its bob above its outline (%.2f against %.2f)" % [lifted, bob])
 	instance.free()
 	atlas.release(&"events")
 
-## **A vehicle's shadow never leaves the ground**: its look draws the body shadow lowered by its bob
+## **A drawn vehicle's shadow never leaves the ground**: its look draws the body shadow lowered by its bob
 ## to meet the lift its draw adds, so the cast oval is the outline the debug view traces on every
 ## frame of its run, however high the body rides (zero lift, and it hangs the bob below the ground).
 func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var def := Shipped.rows().by_id("police_patrol")
+	var def := Shipped.rows().by_id("fire_truck")
 	var route := PackedVector2Array([Vector2.ZERO, Vector2(1200.0, 0.0)])
 	var car := EventInstance.new()
 	var drawer := RecordingEventDrawer.new(atlas)
@@ -347,7 +412,7 @@ func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
 			var traced := _bounds(car.shadow_outlines(Vector2.ZERO))
 			worst = maxf(worst, absf(shadow.shown()[0].position.y - traced.position.y))
 	t.check(shadow != null and lifted_frames > 0,
-			"the car rolled with its body lifted (%d frames)" % lifted_frames)
+			"the engine rolled with its body lifted (%d frames)" % lifted_frames)
 	t.check(worst < 0.2, "and its oval stayed on the ground (off by %.2f at worst)" % worst)
 	car.free()
 	atlas.release(&"events")

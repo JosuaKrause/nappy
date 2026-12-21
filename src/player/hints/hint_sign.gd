@@ -6,12 +6,13 @@ extends RefCounted
 ## region of the `ui` atlas page and never drawn in code.
 ##
 ## **An arrow is one picture turned to the way it points**: a screen direction, one of the four
-## (up, down, left, right), read from the world by a watcher (`HintWatcher.direction()`) and never
+## (up, down, left, right), read from the world by a watcher (`HintWatcher.way()`) and never
 ## from the way she faces. The two arrows are drawn at rest pointing one way each (`MOVE` right,
 ## `TURN` left), and `quarter_turns()` says how far the bubble turns the picture to point the way
 ## the sign says. An arrow that points left stands to the left of the picture, any other sign to
-## the right (`sits_left()`). **A move is laid on the picture**, not beside it: one slim arrow drawn
-## pointing right and turned like the others, at the picture's middle (`is_on_picture()`).
+## the right (`sits_left()`). **A sign the thought lays on its picture** (the crosswalk's move) is not beside
+## it: it stands at the picture's middle, turned like the others (`is_on_picture()`); which sign that is
+## `HintSigns` says, and the sign holds it.
 
 ## A question mark in the cloud's near-black: an invitation to go and look.
 const QUESTION := &"ui/hint_sign_question"
@@ -28,12 +29,15 @@ const _CLOCKWISE: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEF
 
 var _region: StringName = &""
 var _direction := Vector2i.ZERO
+var _on_picture := false
 
 ## A sign that is `region`, a region of the `ui` page; none when left out. An arrow points
-## `direction`, a unit step along one screen axis.
-func _init(region: StringName = &"", direction := Vector2i.ZERO) -> void:
+## `direction`, a unit step along one screen axis. A sign laid `on_picture` stands at the picture's middle,
+## any other beside it.
+func _init(region: StringName = &"", direction := Vector2i.ZERO, on_picture := false) -> void:
 	_region = region
 	_direction = direction
+	_on_picture = on_picture
 
 ## Whether there is no sign: the picture stands alone.
 func is_none() -> bool:
@@ -52,8 +56,8 @@ func quarter_turns() -> int:
 
 ## Whether the sign stands to the left of the picture: an arrow beside it that points left.
 func sits_left() -> bool:
-	return _region != MOVE and _direction == Vector2i.LEFT
+	return not _on_picture and _direction == Vector2i.LEFT
 
 ## Whether the sign is laid on the picture, at its middle, and not in a seat beside it.
 func is_on_picture() -> bool:
-	return _region == MOVE
+	return _on_picture

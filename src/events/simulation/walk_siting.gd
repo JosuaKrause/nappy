@@ -53,11 +53,6 @@ const DUSK_CLEAR_OF_HER := Tuning.EVENT_STREAM_RADIUS
 ## part from it. *(The player, of day 6's man shouting and day 7's van: "you would draw only for the
 ## path and only just ahead", inbox #1549.)*
 const JUST_AHEAD := Tuning.EVENT_STREAM_RADIUS
-## How far to either side of the cells her branch runs through, and of her line of travel, her path
-## reaches for a row a mark rigs: from the sidewalk a route walks to the far kerb, so the far sidewalk
-## of her street is on her path, where a van stands (the day's rules keep a van off the sidewalk a
-## route walks, `RouteSidewalkRule`).
-const PATH_HALF_WIDTH := 5.0 * Tuning.TILE_SIZE
 ## How many locations one ask offers before it waits.
 const LOCATIONS_A_LOOK := 8
 ## How many locations a fire lit at dusk is offered in each of its two passes.
@@ -70,6 +65,12 @@ const _NO_GROUND_ON_THE_BRANCH := "no free ground of its own on the branch ahead
 const _NO_GROUND_JUST_AHEAD := "no free ground of its own on her path just ahead of her, out of her view"
 
 var _map: CityMap
+## **How far to either side of the cells her branch runs through, and of her line of travel, her
+## path reaches** for a row a mark rigs: from the sidewalk a route walks to the far curb, so the far
+## sidewalk of her street is on her path, where a van stands (the day's rules keep a van off the
+## sidewalk a route walks, `RouteSidewalkRule`). From the middle of one outermost lane of the widest
+## street to the middle of the other, in px: the street less one of its tiles against the buildings.
+var _path_half_width: float
 ## The day's routes themselves: a siting on the branch she is walking needs the ordered chain of
 ## cells (`RouteTree.cells_ahead()`).
 var _tree: RouteTree
@@ -111,11 +112,16 @@ func _init(map: CityMap, tree: RouteTree, walk: WalkEvents, locations: DayLocati
 		judge: LocationGround, ground: SitedGround, boxes: PlanBoxes = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
+	_path_half_width = maxf(_between_the_outer_lanes(map.lattice().up()),
+			_between_the_outer_lanes(map.lattice().across()))
 	_tree = tree
 	_walk = walk
 	_locations = locations
 	_judge = judge
 	_ground = ground
+
+static func _between_the_outer_lanes(street: StreetSection) -> float:
+	return street.width_px() - street.frontage_tile_px()
 
 ## The day's one reading of the plans' boxes (`PlanBoxes`): its entries stand across the asks of the
 ## walk, so what one reader made the other finds made.
@@ -173,8 +179,8 @@ func lay_ahead(plan: EventPlan) -> bool:
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
 ## location, nearest to walk to first, that holds tiles of its ground within `JUST_AHEAD` of her
-## down the branch she walks and straight from her, within `PATH_HALF_WIDTH` of that branch,
-## straight ahead of her (ahead along her heading, within `PATH_HALF_WIDTH` of her line of travel)
+## down the branch she walks and straight from her, within `_path_half_width` of that branch,
+## straight ahead of her (ahead along her heading, within `_path_half_width` of her line of travel)
 ## and out of her view, which the day's rules accept. Straight ahead, because the view is wider than
 ## it is tall: ground beside her leaves the view sooner than ground ahead, so without it the nearest
 ## place out of view is often round the corner of a fork or a turn she does not take. The ground
@@ -331,9 +337,9 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 
 ## **The free locations holding tiles of `def`'s ground on her path just ahead of her**, as
 ## `location -> its tiles`, at most `LOCATIONS_A_LOOK`, the nearest to walk to first: a tile counts
-## when it lies within `PATH_HALF_WIDTH` of the centre of a cell of her branch she reaches within
+## when it lies within `_path_half_width` of the centre of a cell of her branch she reaches within
 ## `JUST_AHEAD` (`RouteTree.cells_ahead()`), within `JUST_AHEAD` of her, ahead of her along her
-## heading and within `PATH_HALF_WIDTH` of her line of travel, and none of what
+## heading and within `_path_half_width` of her line of travel, and none of what
 ## `def` draws standing on it could be in her view (`_could_be_in_her_view()`); how near is how far
 ## down her branch the nearest such cell lies. Empty with the reason in `waits()`.
 func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
@@ -347,7 +353,7 @@ func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
 	# Each tile of the row's ground near the branch -> how far down the branch its nearest cell is.
 	var walked_to := {}
 	var found: Array[Vector2i] = []
-	var reach := ceili(PATH_HALF_WIDTH / Tuning.TILE_SIZE)
+	var reach := ceili(_path_half_width / Tuning.TILE_SIZE)
 	for cell in _cells:
 		var down := float(_walked_to[cell])
 		if down > JUST_AHEAD:
@@ -360,11 +366,11 @@ func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
 				if walked_to.has(tile):
 					continue
 				var feet := _map.tile_to_world(tile)
-				if feet.distance_to(centre) > PATH_HALF_WIDTH \
+				if feet.distance_to(centre) > _path_half_width \
 						or feet.distance_to(_at) > JUST_AHEAD or not _ground.takes(def, tile):
 					continue
 				var offset := feet - _at
-				if offset.dot(_heading) <= 0.0 or absf(offset.cross(_heading)) > PATH_HALF_WIDTH:
+				if offset.dot(_heading) <= 0.0 or absf(offset.cross(_heading)) > _path_half_width:
 					continue
 				walked_to[tile] = down
 				found.append(tile)
@@ -404,8 +410,7 @@ func _ground_by_cell(def: EventDef) -> Dictionary:
 	if not _by_cell.has(def):
 		var found := {}
 		for tile: Vector2i in _ground.tiles_of(def):
-			var cell := Vector2i(floori(tile.x / float(ReachabilityGrid.CELL)),
-					floori(tile.y / float(ReachabilityGrid.CELL)))
+			var cell := _map.route_cells().cell_of(tile)
 			if not found.has(cell):
 				found[cell] = [] as Array[Vector2i]
 			(found[cell] as Array[Vector2i]).append(tile)

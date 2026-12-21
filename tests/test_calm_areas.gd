@@ -22,8 +22,8 @@ func run(t: TestRunner) -> void:
 
 ## Two calm blocks, the second a courtyard with a four-tile court.
 func _map() -> CityMap:
-	var map := CityMap.new(Vector2i(50, 20))
-	map.fill_rect(CityMap.block_rect(PARK), GameEnums.TileType.PARK)
+	var map := CityMap.new(Lattices.game(), Vector2i(50, 20))
+	map.fill_rect(Lattices.game().block_rect(PARK), GameEnums.TileType.PARK)
 	map.set_tile(Vector2i(6, 6), GameEnums.TileType.SIDEWALK)
 	var court := Rect2i(22, 8, 4, 4)
 	map.fill_rect(court, GameEnums.TileType.COURTYARD)

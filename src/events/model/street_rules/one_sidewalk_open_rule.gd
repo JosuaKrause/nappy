@@ -66,6 +66,8 @@ class _Body extends RefCounted:
 	var blocks := false
 	var radius := 0.0
 	var at := Vector2.ZERO
+	## The ground it blocks the way with, as the discs the sidewalk's question asks about (`EventScheduler.discs_of()`).
+	var discs: Array[Vector3] = []
 
 	func _init(of_version: int) -> void:
 		version = of_version
@@ -126,12 +128,12 @@ func _closes_its_last_sidewalk(street: StreetNetwork.Segment, candidate: EventPl
 			continue
 		var body: _Body = _body_of(plan)
 		if body.blocks and world.grow(body.radius + Tuning.PLAYER_BODY_RADIUS).has_point(body.at):
-			bodies.append(Vector3(body.at.x, body.at.y, body.radius))
-	var bands := Corridor.sidewalk_bands(rect, street.horizontal)
+			bodies.append_array(body.discs)
+	var bands := _map.lattice().sidewalk_bands(rect, street.horizontal)
 	if not _one_is_open(bands, street.horizontal, bodies):
 		return false
 	var stands := BodyStance.of_plan(_map, candidate).center()
-	bodies.append(Vector3(stands.x, stands.y, candidate.blocking_radius()))
+	bodies.append_array(EventScheduler.discs_of(_map, candidate, stands, candidate.blocking_radius()))
 	return not _one_is_open(bands, street.horizontal, bodies)
 
 ## **What `plan` blocks the way with and where**, read once a plan: `around` is every plan the day
@@ -150,6 +152,7 @@ func _body_of(plan: EventPlan) -> _Body:
 		if body.blocks:
 			body.radius = plan.blocking_radius()
 			body.at = BodyStance.of_plan(_map, plan).center()
+			body.discs = EventScheduler.discs_of(_map, plan, body.at, body.radius)
 		_bodies[plan] = body
 	return body
 

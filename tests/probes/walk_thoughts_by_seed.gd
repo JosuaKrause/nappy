@@ -53,6 +53,14 @@ extends RefCounted
 ## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
 ## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
 ##
+## `PARKUP`, `PARKOFF`, `PARKWRONG`, `PARKWALK`, `PARKWAY`, `PARKFOLLOW` (feathery-sparrow, step A2): the way to the park's thought and its
+## arrow (when it goes up and with which direction, when it comes off and what her next step is then, whether she then walked it
+## backwards), the steps toward the park held against the map from every tile of the route's last box and end cell, and a walker who
+## follows `TutorialRoute.way_to_park()` straight from each tile the line enters the last box on. `WALK_TAIL=<seconds>` walks her on
+## past the path's end that long, so a cloud standing past her reaching the park's edge is read to its end. `WALK_DOORWAIT=<seconds>`
+## has her stand at her door that long before she walks, as a player does who waits for the thought (`PARKSHOWS` says how many of the
+## way to the park's shows the walk counted, which is what is left for day 2).
+##
 ## `WALK_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
@@ -133,15 +141,19 @@ class _Pictures extends HintPictures:
 		super(null)
 
 	## Overrides HintPictures.of.
-	func of(kind: HintKind.Kind, subject: ThoughtPicture, _direction := Vector2i.ZERO) -> HintPicture:
+	func of(kind: HintKind.Kind, subject: ThoughtPicture, _across := Vector2i.ZERO) -> HintPicture:
 		last_subject[HintKind.id_of(kind)] = "+".join(subject.names())
 		return HintPicture.new(Vector2.ONE)
 
 ## Signs that are one dummy for every hint.
 class _Signs extends HintSigns:
+	## The manner of the way last asked for (`ARROW` lines read it as a thought goes up).
+	static var last_manner := ThoughtWay.Manner.NONE
+
 	## Overrides HintSigns.of.
-	func of(_kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
-		return HintSign.new(&"ui/hint_sign_noise", direction)
+	func of(_kind: HintKind.Kind, way: ThoughtWay) -> HintSign:
+		last_manner = way.manner()
+		return HintSign.new(&"ui/hint_sign_noise", way.direction())
 
 func run(t: TestRunner) -> void:
 	var seeds: Array[int] = []
@@ -375,6 +387,9 @@ class Walk:
 	var _cross: CrossStreetWatcher
 	var _sights: SeenThings
 	var _sighted := {}
+	## Each thing sorted *cross* by the probe's own look, by id, and the direction its thought's arrow went up with.
+	var _crossed_for := {}
+	var _arrow_up := {}
 	var _van_state := ""
 	## Her way: the waypoints left to walk and the one she walks to.
 	var _path: Array[Vector2] = []
@@ -441,6 +456,21 @@ class Walk:
 	var _obsolete_at := -1.0
 	var _words_on_the_line_for := 0.0
 	var _park_up := -1.0
+	## The way to the park's thought (feathery-sparrow, step A2): how many times it went up, how many with an arrow, how
+	## many arrows came off the standing cloud, and how many pointed away from what she then did; the arrow standing now,
+	## the second it went up and where she was then.
+	var _park_ups := 0
+	var _park_arrows := 0
+	var _park_offs := 0
+	var _park_wrongs := 0
+	var _park_arrow := Vector2i.ZERO
+	var _park_on := false
+	var _park_standing := false
+	var _park_shown := Vector2i.ZERO
+	var _park_mismatches := 0
+	var _park_arrow_from := 0.0
+	var _park_arrow_at := Vector2.ZERO
+	var _park_arrow_judged := true
 	## Each sighting of a thing, in order, as the probe's own look sorts it: the thing's id, its row, its case and the
 	## second; and the thoughts said about a thing: its id and the case the thought named.
 	var _sorts: Array[Dictionary] = []
@@ -471,12 +501,14 @@ class Walk:
 		var run := RunCity.started_run(_seed)
 		var city: City = RunCity.new_city(WalkThoughtsBySeed.CITY_SCENE)
 		_t.add_child(city)
-		var map := CityGenerator.generate(_seed)
+		var map := CityGenerator.generate(_seed, Lattices.game())
 		RunCity.build(city, run, map)
 		_map = city.map()
 		var walks := TutorialWalks.on(city.map())
 		var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
 		var route := walks.route_for(DaySpec.TutorialWalk.FIRST if _day == 1 else DaySpec.TutorialWalk.SECOND)
+		if route != null:
+			_note_the_park_way(route)
 		if first == null or route == null:
 			print("BUBBLES %s: no route" % _tag())
 			city.free()
@@ -534,12 +566,13 @@ class Walk:
 		_t.add_child(watch)
 		watch.set_physics_process(false)
 		watch.use_player(_player)
-		watch.begin_walk(route)
+		var asked_route: TutorialRoute = null if OS.get_environment("WALK_NOROUTE") != "" else route
+		watch.begin_walk(asked_route)
 		_cross = CrossStreetWatcher.new(city.map(), _events, NearestCrossing.new(city.map()))
-		_cross.begin_walk(route)
+		_cross.begin_walk(asked_route)
 		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()),
 				OpenStreet.new(city.map(), WayBack.new(city.map())))
-		_sights.begin_walk(route)
+		_sights.begin_walk(asked_route)
 		var up := _on_up
 		var down := _on_down
 		var leaving := _on_leaving
@@ -584,6 +617,8 @@ class Walk:
 			_step_the_reach()
 			_note_the_mark()
 			_note_the_dog_walker_sent()
+			_judge_the_park_arrow()
+			_check_the_park_arrow()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -609,6 +644,9 @@ class Walk:
 	## Walks the waypoints of `_path`, which a rerouting (`_cross_the_street()`) replaces in the middle of a step.
 	func _march(tick: Callable, carry: Callable) -> void:
 		_index = 0
+		for _n in int(float(OS.get_environment("WALK_DOORWAIT") if OS.get_environment("WALK_DOORWAIT") != "" else "0") / WalkThoughtsBySeed.STEP):
+			_player.velocity = Vector2.ZERO
+			tick.call()
 		while _index < _path.size():
 			var point := _path[_index]
 			if _player.global_position.distance_to(point) <= 1.0:
@@ -621,6 +659,19 @@ class Walk:
 			if _stands_to_read and _react_at >= 0.0:
 				continue
 			carry.call(_player, toward.normalized(), stride, WalkThoughtsBySeed.STEP)
+		_walk_on_past_the_end(tick, carry)
+
+	## `WALK_TAIL=<seconds>`: after the path's end, her walk goes on the way it ended for that many seconds, so a thought that stands
+	## past her reaching the park's edge is read to its end (the path's end cuts every cloud alike).
+	func _walk_on_past_the_end(tick: Callable, carry: Callable) -> void:
+		var tail := float(OS.get_environment("WALK_TAIL")) if OS.get_environment("WALK_TAIL") != "" else 0.0
+		if tail <= 0.0 or _path.size() < 2:
+			return
+		var way := (_path[_path.size() - 1] - _path[_path.size() - 2]).normalized()
+		for _n in int(tail / WalkThoughtsBySeed.STEP):
+			_player.velocity = way * Tuning.WALK_SPEED
+			tick.call()
+			carry.call(_player, way, Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP, WalkThoughtsBySeed.STEP)
 
 	## The walk of `path` from `from` as a `--walk` script (`README.md`'s dev flags): a leg is its seconds at
 	## the bearing it runs, degrees clockwise from north, so a still of a first sight can be taken in the game
@@ -649,6 +700,11 @@ class Walk:
 				best = point
 		return best
 
+	## Half the tile of a sidewalk against the buildings, in px, on a street of `map` running along `axis`: how far its
+	## outer lane's line lies past the middle of the sidewalk.
+	static func _half_a_far_lane(map: CityMap, axis: Vector2) -> float:
+		return map.lattice().streets(axis.y != 0.0).frontage_tile_px() * 0.5
+
 	## Puts her on the far sidewalk of the street she walks along, from here to the corner it ends at, and back on
 	## the line there: through the street's crosswalk first when `by_a_crosswalk` (the nearest stripes laid across
 	## it, within ten tiles, walked to along her own sidewalk), straight across otherwise.
@@ -665,7 +721,7 @@ class Walk:
 				else Vector2(0.0, signf(toward.y))
 		var far := street.farthest_far_lane_from(here) - here
 		var across := far - axis * far.dot(axis)
-		var to_the_far_middle := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		var to_the_far_middle := across.normalized() * (across.length() - _half_a_far_lane(_map, axis))
 		_crossed_by = Vector2i(to_the_far_middle.normalized().round())
 		var corner_at := _path.size() - 1
 		for j in range(_index, _path.size() - 1):
@@ -688,7 +744,7 @@ class Walk:
 					var along := offset.dot(axis)
 					var out := absf(offset.dot(to_the_far_middle.normalized()))
 					# Stripes laid across her street run from her sidewalk to the far one.
-					if out >= FarSidewalk.LANE and out <= to_the_far_middle.length() and absf(along) < best:
+					if out >= Tuning.TILE_SIZE and out <= to_the_far_middle.length() and absf(along) < best:
 						best = absf(along)
 						where = along
 			if best == INF:
@@ -753,7 +809,7 @@ class Walk:
 			return
 		var far := street.farthest_far_lane_from(on_his) - on_his
 		var across := far - axis * far.dot(axis)
-		var to_far := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		var to_far := across.normalized() * (across.length() - Walk._half_a_far_lane(_map, axis))
 		_crossed_by = Vector2i(to_far.normalized().round())
 		var stripes := 0
 		var road := 0
@@ -878,6 +934,11 @@ class Walk:
 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
 					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
 					on_a_crosswalk])
+		print("PARKSHOWS %s: the way to the park counted %d of %d shows" % [_tag(),
+				Tuning.HINT_SHOWS_PER_LESSON - _ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON),
+				Tuning.HINT_SHOWS_PER_LESSON])
+		print("PARKWALK %s: up %d times, %d with an arrow, %d arrows came off, %d pointed away from what she did, %d ticks the arrow was not the route's next step" % [_tag(),
+				_park_ups, _park_arrows, _park_offs, _park_wrongs, _park_mismatches])
 		print("TEXT %s: longest unbroken stretch %.1f s from %.1f; frames holding two texts %d" % [
 				_tag(), _longest, _longest_from, _two_texts])
 		var said: Array[String] = []
@@ -939,6 +1000,8 @@ class Walk:
 			if thing == null:
 				break
 			_sights.spend(thing)
+			if thing.case() == SeenCase.Kind.CROSS and not _crossed_for.has(thing.id()):
+				_crossed_for[thing.id()] = thing
 			if not _sighted.has(thing.id()):
 				_sighted[thing.id()] = true
 				_sorts.append({"id": thing.id(), "row": thing.row(), "case": thing.case(), "at": _clock})
@@ -968,6 +1031,8 @@ class Walk:
 
 	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int, called: StringName) -> void:
 		_close_standing()
+		if hint != &"way_to_park":
+			_park_standing = false
 		var instance := instance_from_id(thing) as EventInstance
 		var row := instance.row_id() if instance != null else "-"
 		var gap := _player.global_position.distance_to(instance.body_position()) if instance != null else 0.0
@@ -978,6 +1043,7 @@ class Walk:
 		_lines.append("%5.1f UP %s dir %s, %.0f px away, thing at %s, her at %s" % [_clock, _standing, direction, gap,
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
 				_map.world_to_tile(_player.global_position)])
+		_note_the_arrow(hint, direction, about, thing, row)
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
 		_hud.the_thought_stands(hint, direction, about, thing, called)
 		if not same:
@@ -991,6 +1057,8 @@ class Walk:
 			_note_the_blocked(direction)
 		if hint == &"way_to_park" and _park_up < 0.0:
 			_park_up = _clock
+		if hint == &"way_to_park":
+			_note_the_park_arrow(direction)
 		if hint == &"walk_wide" and row == "dog_walker" and not _dog_thought_told:
 			_dog_thought_told = true
 			var heading := _player.velocity.normalized()
@@ -1017,6 +1085,174 @@ class Walk:
 			if _react <= 0.0:
 				_react_at = -1.0
 				_begin_the_crossing()
+
+	## **The arrow a thought went up with** (feathery-sparrow, step B), printed as `ARROW` for a thing to cross for: its second,
+	## the row, the direction and the manner (`WALK`, the slim arrow, or `BACK`, the U-turn arrow), her heading, and `AGAINST`
+	## where the heading is turned 45 degrees or more away from the way across (`FarSidewalk.is_headed_from_the_far_side()`) (the manner is then `BACK`, else `WALK`). `ARROWOFF` is an arrow
+	## that came off a cloud that stands, with the fact that took it off (`GONE_OVER`, `LEFT_THE_STREET`, `QUIET`,
+	## `NO_ANSWER`) read from the thing's own street. `ARROWOTHER` is a direction on any other thought bar the three that
+	## always carried one (cross the street, turn back, the wrong way) and the way to the park.
+	func _note_the_arrow(hint: StringName, direction: Vector2i, about: StringName, thing: int, row: String) -> void:
+		var heading := _player.velocity.normalized() if _player.velocity != Vector2.ZERO else Vector2.DOWN
+		var manner: String = ThoughtWay.Manner.keys()[WalkThoughtsBySeed._Signs.last_manner]
+		if hint == &"walk_wide" and about == &"cross":
+			if direction != Vector2i.ZERO:
+				_arrow_up[thing] = direction
+				var against := -heading.dot(Vector2(direction)) >= absf(heading.dot(Vector2(direction.y, direction.x))) - FarSidewalk.ACROSS_SLACK
+				print("ARROW %s: at %.1f %s, way %s, manner %s, her heading %s%s%s" % [_tag(), _clock, row, direction, manner,
+						heading.snapped(Vector2(0.01, 0.01)), " AGAINST" if against else "",
+						" BARE_ROAD" if _is_bare_road_across(direction) else ""])
+			elif _arrow_up.has(thing):
+				print("ARROWOFF %s: at %.1f %s, the arrow that went up %s came off: %s" % [_tag(), _clock, row,
+						_arrow_up[thing], _fact_that_took_it_off(thing)])
+				_arrow_up.erase(thing)
+		elif direction != Vector2i.ZERO and hint != &"cross_street" and hint != &"turn_back" and hint != &"back_to_route" \
+				and hint != &"way_to_park":
+			print("ARROWOTHER %s: at %.1f %s/%s carries %s" % [_tag(), _clock, hint, about, direction])
+
+	## **The way to the park's thought and its arrow** (feathery-sparrow, step A2), printed as `PARKUP` where it goes up (its
+	## second, the arrow's direction or `NONE`, her tile) and `PARKOFF` where an arrow comes off a cloud that stands (its second
+	## and how long the arrow stood); `PARKWRONG` where, two seconds after an arrow went up, she has walked it backwards (the walk
+	## on her place projected on the arrow is under a quarter tile); `PARKWALK` closes each walk with its counts.
+	func _note_the_park_arrow(direction: Vector2i) -> void:
+		_park_standing = true
+		_park_shown = direction
+		if _park_on and direction == Vector2i.ZERO:
+			_park_on = false
+			_park_offs += 1
+			var next := _route.way_to_park(_map.world_to_tile(_player.global_position))
+			print("PARKOFF %s: at %.1f the arrow that went up %s came off after %.1f s, %s" % [_tag(), _clock, _park_arrow,
+					_clock - _park_arrow_from, "her next step turned to %s" % next if next != Vector2i.ZERO else "no next step"])
+			return
+		_park_ups += 1
+		print("PARKUP %s: at %.1f arrow %s, her tile %s" % [_tag(), _clock,
+				direction if direction != Vector2i.ZERO else "NONE", _map.world_to_tile(_player.global_position)])
+		_park_on = direction != Vector2i.ZERO
+		if _park_on:
+			_park_arrows += 1
+			_park_arrow = direction
+			_park_arrow_from = _clock
+			_park_arrow_at = _player.global_position
+			_park_arrow_judged = false
+
+	## **The step toward the park on the route's last two stretches, held against the map** (`PARKWAY`): for every route tile
+	## where `way_on()` has none and `TutorialRoute.way_to_park()` has one, whether the tile one step on is walkable ground and
+	## whether it is no further from the park's own ground (`PARKWAYBAD` names each that is not walkable, or leads away from it).
+	## `PARKWAY` counts the tiles with a step and those without one in the last box and the end cell.
+	func _note_the_park_way(route: TutorialRoute) -> void:
+		var with_step := 0
+		var without := 0
+		var bad := 0
+		var park := _map.lattice().block_rect(route.park_block())
+		var centre := Vector2(park.get_center())
+		for key: Variant in route.ground().keys():
+			var tile: Vector2i = key
+			if route.way_on(tile) != Vector2i.ZERO:
+				continue
+			var step := route.way_to_park(tile)
+			if step == Vector2i.ZERO:
+				without += 1
+				continue
+			with_step += 1
+			var onto := tile + step
+			var walkable := Tile.is_walkable(_map.tile_at(onto))
+			var nearer := Vector2(onto).distance_to(centre) <= Vector2(tile).distance_to(centre)
+			if not walkable or not nearer:
+				bad += 1
+				print("PARKWAYBAD %s: tile %s step %s walkable %s nearer %s" % [_tag(), tile, step, walkable, nearer])
+		_follow_the_line_in(route)
+		print("PARKWAY %s: %d route tiles with a step toward the park at the end, %d without, %d bad" % [_tag(), with_step, without, bad])
+
+	## **A walker who follows the arrow straight from where the route's line enters the last box** (`PARKFOLLOW`): from each tile
+	## the line enters the box on (a line-ground tile with a way on whose next tile is in the box, which has none), the steps
+	## of `way_to_park()` taken one after another; it is `BAD` where it leaves the route's ground, meets no step, or has not
+	## reached the park in thirty steps, `STEPS` the steps it took.
+	func _follow_the_line_in(route: TutorialRoute) -> void:
+		var line := route.line_ground()
+		var entries: Array[Vector2i] = []
+		for key: Variant in line.keys():
+			var tile: Vector2i = key
+			var onto := tile + route.way_on(tile)
+			if route.way_on(tile) != Vector2i.ZERO and route.way_on(onto) == Vector2i.ZERO and route.runs_over(onto) \
+					and route.steps_along(onto) == route.steps_along(tile) + 1 and not entries.has(onto) \
+					and not route.has_in_its_park(onto):
+				if route.way_to_park(onto) != Vector2i.ZERO:
+					entries.append(onto)
+		var bad := 0
+		var longest := 0
+		for entry in entries:
+			var at := entry
+			var steps := 0
+			var left := false
+			while not route.has_in_its_park(at) and steps < 30:
+				var step := route.way_to_park(at)
+				if step == Vector2i.ZERO:
+					break
+				at += step
+				steps += 1
+				if not route.runs_over(at) and not route.has_in_its_park(at):
+					left = true
+					break
+			longest = maxi(longest, steps)
+			if left or not route.has_in_its_park(at):
+				bad += 1
+				print("PARKFOLLOWBAD %s: entered the last box at %s, stopped at %s after %d steps, left the route %s" % [_tag(),
+						entry, at, steps, left])
+		print("PARKFOLLOW %s: %d tiles the line enters the last box on, %d bad, the longest %d steps" % [_tag(), entries.size(), bad,
+				longest])
+
+	## **At every tick the park's cloud stands, the arrow it carries is the route's next step from her tile** (`PARKMISMATCH` where
+	## it is not, counted in `PARKWALK`).
+	func _check_the_park_arrow() -> void:
+		if not _park_standing:
+			return
+		var expected := Vector2i.ZERO if _route.is_walked_again() else _route.way_to_park(_map.world_to_tile(_player.global_position))
+		if expected != _park_shown:
+			_park_mismatches += 1
+			print("PARKMISMATCH %s: at %.1f the cloud carries %s and the route's next step from her tile is %s" % [_tag(), _clock,
+					_park_shown, expected])
+
+	## Judges, two seconds after an arrow of the way to the park went up, whether she has walked it backwards.
+	func _judge_the_park_arrow() -> void:
+		if _park_arrow_judged or _clock - _park_arrow_from < 2.0:
+			return
+		_park_arrow_judged = true
+		var along := (_player.global_position - _park_arrow_at).dot(Vector2(_park_arrow))
+		if along < float(Tuning.TILE_SIZE) / 4.0:
+			_park_wrongs += 1
+			print("PARKWRONG %s: at %.1f the arrow %s, and she has walked %.0f px along it in two seconds" % [_tag(),
+					_park_arrow_from, _park_arrow, along])
+
+	## Whether the way across from where she stands, `direction`, runs over no crosswalk's stripes before the far sidewalk: she
+	## would step onto bare road (the plan's "arrows over bare road", counted on a walk given no route).
+	func _is_bare_road_across(direction: Vector2i) -> bool:
+		var from := _player.global_position
+		var crossed_road := false
+		for step in range(1, 12 * Tuning.TILE_SIZE / 8):
+			var tile := _map.world_to_tile(from + Vector2(direction) * float(step * 8))
+			var type := _map.tile_at(tile)
+			if type == GameEnums.TileType.CROSSING:
+				return false
+			if type == GameEnums.TileType.ROAD:
+				crossed_road = true
+			elif crossed_road and type == GameEnums.TileType.SIDEWALK:
+				return true
+		return false
+
+	## Which of the three facts of the street turned false for the thing sorted *cross* with id `thing`.
+	func _fact_that_took_it_off(thing: int) -> String:
+		var seen: SeenThing = _crossed_for.get(thing)
+		if seen == null or not seen.is_standing():
+			return "GONE"
+		var at := seen.event().body_position()
+		var street := seen.place().street()
+		if street.stands_across(at):
+			return "GONE_OVER"
+		if seen.stood_on_her_side() and not street.is_on_her_side(at):
+			return "LEFT_THE_STREET"
+		if seen.event().loudest_at(street.farthest_lane_abreast_of(at)) <= Tuning.EXCITEMENT_DECAY_WALKING:
+			return "QUIET"
+		return "NO_ANSWER"
 
 	## Begins the crossing his thought asked for, `WALK_REACT` seconds after it went up (she walks on along her way until
 	## then, as a player who reads the thought does).
@@ -1166,6 +1402,7 @@ class Walk:
 				_map.world_to_tile(_player.global_position), _first_ask["holder"], _named(askers)])
 
 	func _on_down() -> void:
+		_park_standing = false
 		_lines.append("%5.1f DOWN" % _clock)
 		_close_standing()
 		_hud.the_thought_is_down()

@@ -60,7 +60,7 @@ func _test_a_crew_is_offered_only_the_fronts_of_its_lane(t: TestRunner) -> void:
 ## A mast is offered a tile of its ground only where `MastSites.is_eligible()` says a mast site may
 ## be: every tile the narrowing accepts is one, and the ground holds tiles it refuses.
 func _test_a_mast_is_offered_only_what_a_mast_site_may_be(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	var mast := Shipped.rows().mast()
 	var sidewalks: Array[Vector2i] = []
 	var every := 0

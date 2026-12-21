@@ -70,7 +70,7 @@ func _role_and_depth_sweep() -> void:
 	var days_unwinnable := 0
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		var grid := ReachabilityGrid.build(map)
 		for day: int in SAMPLE_DAYS:
 			var state := CityState.new()
@@ -160,7 +160,7 @@ func _some_calm_is_reachable(map: CityMap, grid: ReachabilityGrid, planned: Arra
 
 func _closure_access_vs_rim_sweep() -> void:
 	print("\n== closures, the access-street refusal, and the rim, over %d seeds x 14 days ==" % SEEDS)
-	var total_streets := StreetNetwork.new().segments().size()
+	var total_streets := StreetNetwork.new(Lattices.game()).segments().size()
 	var sum_access := 0
 	var sum_rim := 0
 	var sum_access_and_rim := 0
@@ -174,7 +174,7 @@ func _closure_access_vs_rim_sweep() -> void:
 	var sum_closures_without_filter_on_access := 0
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + 1000 + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + 1000 + i * 31, Lattices.game())
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)

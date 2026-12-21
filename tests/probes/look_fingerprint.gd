@@ -14,7 +14,7 @@ extends RefCounted
 ## row, and every `SAMPLE_EVERY` ticks the frames a draw needs pass and the probe prints:
 ##
 ## - one line per picture the drawer was told since the last sample (canvas, kind, picture, rect,
-##   mirrored, colour, band), a canvas named by what it is (`event`, `sliceN`, `band`, `far_guard`,
+##   mirrored, colour, band), a canvas named by what it is (`event`, `sliceN`, `posted_guard`, `far_guard`,
 ##   `sceneryN`) and never by an instance id;
 ## - one line of what a look made round a fake event that answers what the event answers
 ##   (`FakeEvent.answering_as()`) answers (`drawn_rect_now()`, `mark_rect()`, `current_bob()`) and
@@ -381,13 +381,13 @@ func _nodes(rig: Rig, node: Node, path: String) -> String:
 		index += 1
 	return found
 
-## What `canvas` is, never its instance id: the event, one of its slices, the band, the far guard, or
+## What `canvas` is, never its instance id: the event, one of its slices, a posted guard, the far guard, or
 ## a scenery in the order the look made them.
 func _canvas_name(rig: Rig, canvas: Node, fallback := "other") -> String:
 	if canvas == rig.instance:
 		return "event"
-	if canvas is RoadblockLook.RoadblockBand:
-		return "band"
+	if canvas is RoadblockLook.PostedGuard:
+		return "posted_guard"
 	if canvas is EventScenery:
 		var id := canvas.get_instance_id()
 		if not rig.scenery_ids.has(id):

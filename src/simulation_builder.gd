@@ -116,7 +116,8 @@ func force_the_blackout() -> void:
 ## `buildings`, the day's events on `map` against today's `streets` and the `signals`, the crowd,
 ## and the blackout, in that order (the walls before the events, which site a crew in front of a
 ## blank front; the events before the crowd, whose cars a body placed after dawn recycles; all
-## three before the blackout, which silences the events' masts). `run` is the run they belong to.
+## three before the blackout, which silences the events' masts). `run` is the run they belong to. The
+## events stand before the city's fronts (`CityDressing.fronts()`), which a street fire burns on.
 ## `dark_from_the_start` is the escape's city, dark from its first frame
 ## (`DaySpec.is_dark_from_the_start()`).
 ##
@@ -124,7 +125,7 @@ func force_the_blackout() -> void:
 ## hands the same to the resistance).
 ##
 ## `world` is told what charges her on its streets, and its day's dressing is what the walls paste
-## by (`CityDressing.day_dressed`).
+## by (`CityDressing.day_dressed`), the resistance's tags on them counted first on the same word.
 func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, streets: DayStreets,
 		signals: TrafficSignals, buildings: Array[Building], run: RunState,
 		dark_from_the_start := false) -> WorldSimulation:
@@ -136,10 +137,18 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	posters.use_bus(_bus)
 	simulation.add_child(posters)
 	posters.setup(buildings, map, run, streets)
+	# The resistance's tags on the walls, counted at each dawn before the walls are dressed, on the
+	# same word, so the walls hand the fronts the dawn's count and the run's live one never moves a
+	# tag she is looking at.
+	var places := GraffitiPlaces.of(posters.cells_for_tags(), map.home_tile(),
+			run.run_rng("graffiti"))
+	var graffiti := Graffiti.new(places, run.resistance())
+	posters.wear(graffiti)
+	world.day_dressed.connect(graffiti.count_the_tasks.unbind(2))
 	world.day_dressed.connect(posters.dress_for)
 
 	var events := _new_events(_the_events_surroundings(world).in_the_city(map)
-			.moving_by(navigator).stopping_at(signals))
+			.moving_by(navigator).stopping_at(signals).before(world.fronts()))
 	simulation.add_child(events)
 	events.setup(run, streets, posters)
 	events.force(_forced_row, _forced_interval)

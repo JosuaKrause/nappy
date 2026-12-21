@@ -40,7 +40,7 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(90210))
+	RunCity.build(city, run, CityGenerator.generate(90210, Lattices.game()))
 
 	# Day 2: no tutorial route is handed to the city (day 1's is the suite's other case).
 	var day := 2
@@ -99,7 +99,7 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 				"Ground's twinned cell at %s keeps the atlas coordinates the plain source would have had"
 				% tile)
 	var chunks_before: Array[int] = []
-	for layer: TileMapLayer in city.scenery_ground.chunks().values():
+	for layer: SceneryRegion in city.scenery_ground.chunks().values():
 		chunks_before.append(layer.get_instance_id())
 	var revisited := _visit_every_neighborhood(t, city, true)
 	t.check(chunks_before.any(func(id: int) -> bool: return not is_instance_valid(instance_from_id(id))),
@@ -215,7 +215,7 @@ func _test_a_tutorial_day_is_tinted_on_the_lesson_streets_and_not_on_the_open_on
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(90210))
+	RunCity.build(city, run, CityGenerator.generate(90210, Lattices.game()))
 	var walks := TutorialWalks.on(city.map())
 	var route := walks.route_for(walk)
 	t.check(route != null, "the city lays a tutorial route for day %d" % day)
@@ -262,7 +262,7 @@ func _kerb_cells_drawn(city: City, rect: Rect2i, day := 1) -> Dictionary:
 			found[tile] = city.scenery_ground_source(tile)
 	return found
 
-## Samples every map cell from its real resident TileMapLayer. Small destination views keep
+## Samples every map cell from its real resident region. Small destination views keep
 ## other neighborhoods free to unload; the reverse pass proves reconstruction after eviction.
 func _visit_every_neighborhood(t: TestRunner, city: City, reverse := false) -> VisitedCells:
 	var keys := city.scenery_ground.keys_in(city.map().tile_rect_to_world(
@@ -272,7 +272,7 @@ func _visit_every_neighborhood(t: TestRunner, city: City, reverse := false) -> V
 	var sources := {}
 	var atlas := {}
 	for key: Vector2i in keys:
-		city.prepare_scenery_in(SceneryGround.bounds(key))
+		city.prepare_scenery_in(SceneryGround.bounds(key, city.map().grid()))
 		t.check(city.scenery_ground.chunks().has(key), "visited neighborhood %s has a ground owner" % key)
 		for y in SceneryGround.CHUNK_TILES:
 			for x in SceneryGround.CHUNK_TILES:

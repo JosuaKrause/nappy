@@ -15,16 +15,18 @@ extends Node2D
 ##
 ## **One scale for every layer of a picture, never above 1, with the aspect kept**: the whole picture
 ## fits the box it is given, `PICTURE_ALONE` (34x20, the middle of the paper) when it stands alone
-## and `PICTURE_BESIDE` (28x20) when a sign stands beside it. A picture so wide that fitting its
+## and what the sign's seat leaves of the paper (`_box_beside()`, 28x20 for a seat of 14) when a sign stands beside it. A picture so wide that fitting its
 ## width would take it under `LEAST_SCALE` is cut to its middle instead (the box's width at that
 ## scale), and the cut is the source rectangle the drawer is handed; a picture that is tall rather
 ## than wide is only made smaller.
 ##
-## **A sign is laid at its own size, never scaled**, in a seat `SIGN_SEAT` wide a `SIGN_GAP` to the
-## right of the picture (to the left for an arrow that points left, `HintSign.sits_left()`), the pair
-## centred on the paper; the pair is at most as wide as the paper (28 + 2 + 14 = 44), so a sign is
-## the same in every bubble. A move is laid on the picture at its middle instead
-## (`HintSign.is_on_picture()`), the picture fitted as it is alone. An arrow is turned in quarter turns
+## **A sign is laid at its own size, never scaled**, in a seat a `SIGN_GAP` to the right of the picture
+## (to the left for an arrow that points left, `HintSign.sits_left()`), the pair centred on the paper. **The seat is as
+## wide as the sign laid in it, never under `SIGN_SEAT`**, and the picture's box is what the paper leaves
+## (`_box_beside()`): 28 wide beside a sign of 14 or less (28 + 2 + 14 = 44, the paper), 24 beside the slim arrow
+## pointing sideways (24 + 2 + 18). A picture wider than six to five of its box shrinks by up to a seventh (the dog, 26
+## by 20, to 24 by 18.5), and every other is bound by its height. A sign is the same in every bubble. A sign the thought lays on its picture, the crosswalk's move, stands at the
+## picture's middle instead (`HintSign.is_on_picture()`), the picture fitted as it is alone. An arrow is turned in quarter turns
 ## to point the way it says, through the drawer (`HintSign.quarter_turns()`), and fills its seat turned
 ## as it fills it at rest. The bubble is filtered linearly: the
 ## pages are baked at their own scale and a picture shown small drops rows under the project's
@@ -45,13 +47,12 @@ const CLOUD := Rect2(-33.0, -FOOT_HEIGHT - 46.0, 66.0, 46.0)
 ## anchor (33, 46). Every corner and edge middle of the box lies inside the cloud's fill.
 const PAPER_CENTRE := Vector2(0.0, -28.0)
 const PAPER := Vector2(44.0, 20.0)
-## A sign's seat, its width, and the gap between the picture and the seat.
+## A sign's seat at least this wide, and the gap between the picture and the seat.
 const SIGN_SEAT := 14.0
 const SIGN_GAP := 2.0
-## The box a picture is fitted in when it stands alone, centred on the paper; and beside a sign, the
-## paper less the gap and the seat, so the pair is as wide as the paper at its widest.
+## The box a picture is fitted in when it stands alone, centred on the paper; beside a sign it is what the paper
+## leaves of the gap and the sign's seat (`_box_beside()`), so the pair is as wide as the paper at its widest.
 const PICTURE_ALONE := Vector2(34.0, 20.0)
-const PICTURE_BESIDE := Vector2(PAPER.x - SIGN_GAP - SIGN_SEAT, PAPER.y)
 ## The smallest a picture is drawn at: a wider one is cut to its middle (see the class note).
 const LEAST_SCALE := 0.4
 
@@ -133,15 +134,31 @@ func _draw_picture_and_sign(centre: Vector2) -> void:
 		_draw_picture(centre, PICTURE_ALONE)
 		_draw_sign(centre)
 		return
-	var width := _laid_width(PICTURE_BESIDE)
-	var left := centre.x - (width + SIGN_GAP + SIGN_SEAT) * 0.5
+	var seat := _seat_width()
+	var box := _box_beside(seat)
+	var width := _laid_width(box)
+	var left := centre.x - (width + SIGN_GAP + seat) * 0.5
 	var picture_left := left
-	var seat_middle := left + width + SIGN_GAP + SIGN_SEAT * 0.5
+	var seat_middle := left + width + SIGN_GAP + seat * 0.5
 	if _sign.sits_left():
-		picture_left = left + SIGN_SEAT + SIGN_GAP
-		seat_middle = left + SIGN_SEAT * 0.5
-	_draw_picture(Vector2(picture_left + width * 0.5, centre.y), PICTURE_BESIDE)
+		picture_left = left + seat + SIGN_GAP
+		seat_middle = left + seat * 0.5
+	_draw_picture(Vector2(picture_left + width * 0.5, centre.y), box)
 	_draw_sign(Vector2(seat_middle, centre.y))
+
+## How wide the sign stands once turned: the width of its picture at rest for a turn that leaves it lying, its height
+## for one that stands it up.
+func _laid_sign_width() -> float:
+	var size := _atlas.region(_sign.region()).get_size()
+	return size.x if _sign.quarter_turns() % 2 == 0 else size.y
+
+## The seat the sign is laid in: as wide as the sign, never under `SIGN_SEAT`.
+func _seat_width() -> float:
+	return maxf(SIGN_SEAT, _laid_sign_width())
+
+## The box a picture is fitted in beside a sign in a seat `seat` wide: what the paper leaves of the gap and the seat.
+func _box_beside(seat: float) -> Vector2:
+	return Vector2(PAPER.x - SIGN_GAP - seat, PAPER.y)
 
 ## Lays the sign at its own size, turned as it says, centred on `middle`.
 func _draw_sign(middle: Vector2) -> void:

@@ -1,0 +1,53 @@
+RUN seed 910044 day 14: 1 probes grown again without the park rule
+RUN seed 910126 day 14: 1 probes grown again without the park rule
+RUN seed 910741 day 14: 1 probes grown again without the park rule
+RUN seed 912627 day 14: 1 probes grown again without the park rule
+RUN seed 912668 day 14: 1 probes grown again without the park rule
+RUN seed 912996 day 14: 1 probes grown again without the park rule
+FALLBACK seed 912996 day 14: the spur, on a park's street
+ALONG seed 912996 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 912996 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 912996 day 14: a cell of the trunk or the spur is beside an open park
+RUN seed 914390 day 14: 1 probes grown again without the park rule
+FALLBACK seed 914390 day 14: the spur, on a park's street
+ALONG seed 914390 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 914390 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 914390 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 914390 day 14: a cell of the trunk or the spur is beside an open park
+RUN seed 914554 day 14: 1 probes grown again without the park rule
+RUN seed 914636 day 14: 1 probes grown again without the park rule
+FALLBACK seed 914636 day 14: the spur, on a park's street
+ALONG seed 914636 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 914636 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 914636 day 14: a cell of the trunk or the spur is beside an open park
+RUN seed 916030 day 14: 1 probes grown again without the park rule
+RUN seed 917670 day 14: 1 probes grown again without the park rule
+FALLBACK seed 917670 day 14: the spur, on a park's street
+ALONG seed 917670 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 917670 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 917670 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 917670 day 14: a cell of the trunk or the spur is beside an open park
+RUN seed 917875 day 14: 1 probes grown again without the park rule
+RUN seed 918408 day 14: 1 probes grown again without the park rule
+RUN seed 918777 day 14: 1 probes grown again without the park rule
+FALLBACK seed 918777 day 14: the spur, on a park's street
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+ALONG seed 918777 day 14: a cell of the trunk or the spur is beside an open park
+RUN seed 919023 day 14: 1 probes grown again without the park rule
+RUN seed 919269 day 14: 1 probes grown again without the park rule
+RUN seed 921442 day 14: 1 probes grown again without the park rule
+== no route through a park: 300 cities, lattice game, days 14 to 14 (300 city-days) ==
+PLANNED 1269 routes of 763 branches | open areas with no branch 0 | days with fewer than two open areas (the city's own arcs) 185
+ACROSS routes holding a cell of another park { "unused": 0, "used, kept open": 0, "used, taken off": 0 } (cells { "unused": 0, "used, kept open": 0, "used, taken off": 0 }) | cells of the trunk or the spur { "unused": 0, "used, kept open": 0, "used, taken off": 0 } | days with one 5
+ALONG routes walking a street beside another open park 0 (21 cells, the trunk's and the spur's included)
+RUNS probes grown again without the park rule 17, on 17 days | days with a used park kept open 101
+TUTORIAL 0 walks, tiles of the line on another park's ground 0
+ESCAPE on day 1's ground: 0 chains, 0 holding a cell of a park that is none of their stops (0 cells), 0 cut short, 0 meet their own stops out of order, 0 walk the other chain's parks, the longest 0 nodes
+ESCAPE on the last day's ground: 0 chains, 0 holding a cell of a park that is none of their stops (0 cells), 0 cut short, 0 meet their own stops out of order, 0 walk the other chain's parks, the longest 0 nodes
+FALLBACKS days on which each fell back { "the trunk, on a park\'s street": 0, "the trunk, on the main road": 0, "the spur, on a park\'s street": 5, "the spur, on the main road": 0 } | days the trunk added a cell 0
+DOOR 300 last days, 0 on which the tree does not reach the power station's door, 17 with the door on a park's street

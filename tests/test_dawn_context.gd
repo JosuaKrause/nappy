@@ -130,7 +130,7 @@ func _test_a_walk_with_a_bag_of_its_own_is_handed_none(t: TestRunner) -> void:
 ## A walk with no corridor is laid out along the two streets it names and no other: asked of a
 ## context whose walk is a stand-in naming two streets of a bare city's lattice.
 func _test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var lattice := map.street_segments()
 	var walk := _Walk.new()
 	walk.streets = [lattice[3], lattice[lattice.size() - 2]] as Array[StreetNetwork.Segment]
@@ -154,7 +154,7 @@ func _test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t: TestRunner) 
 ## its walk starts.
 func _test_the_ground_she_starts_on_is_where_the_walk_puts_her(t: TestRunner) -> void:
 	var walk := _Walk.new()
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.lay_home(Rect2i(40, 50, 2, 2))
 	var of_a_day := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, walk, null, null,
 			Callable())
@@ -199,7 +199,7 @@ func _test_only_the_park_a_route_remembers_is_seen_from_its_junction(t: TestRunn
 func _test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	map.lay_main_road(SPINE)
-	var tile := Vector2i(SPINE * CityMap.period() + 3, 20)
+	var tile := Vector2i(SPINE * Lattices.up().period() + 3, 20)
 	var none: Array[EventPlan] = []
 	var asked := {}
 	var specs: Array[DaySpec] = [DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY),

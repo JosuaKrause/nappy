@@ -7,7 +7,7 @@ extends RefCounted
 ## which the region wall a pinned closure is judged against is planned with
 ## (`RegionPlanner.plan_day()`).
 static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
-	var errors := SceneRecipe.validate(data)
+	var errors := SceneRecipe.validate(data, rows.lattice())
 	var result := {"map": null, "anchors": {}, "errors": errors, "manifest": {}}
 	if not errors.is_empty():
 		return result
@@ -50,16 +50,16 @@ static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
 		var block := Vector2i(int(pin["block"][0]), int(pin["block"][1]))
 		if not Rect2i(Vector2i.ZERO, Tuning.CITY_BLOCKS).has_point(block):
 			errors.append("layout.block: pin outside the block lattice")
-	# No map is built yet, so the keys are checked against a lattice of their own: the same streets
+	# No map is built yet, so the keys are checked against a network of their own: the same streets
 	# every city's map holds (`CityMap.street_network()`).
-	var lattice := StreetNetwork.new()
+	var network := StreetNetwork.new(rows.lattice())
 	for pin: Dictionary in choices.get("dead_ends", []):
 		var key := Vector3i(int(pin["segment"][0]), int(pin["segment"][1]), int(pin["segment"][2]))
-		if not lattice.by_key(key):
+		if not network.by_key(key):
 			errors.append("dead_end.segment: unknown lattice segment")
 	if not errors.is_empty():
 		return result
-	var map := CityGenerator._attempt(int(choices["context_seed"]), choices)
+	var map := CityGenerator._attempt(int(choices["context_seed"]), rows.lattice(), choices)
 	_move_street_trees(map, choices.get("tree_moves", []), errors)
 	for pin: Dictionary in choices.get("lots", []):
 		var footprint := SceneRecipe.rect(pin["blocks"])
@@ -122,12 +122,14 @@ static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
 			elif place.has("tile"):
 				at = map.tile_to_world(Vector2i(int(place["tile"][0]), int(place["tile"][1])))
 			else:
-				var tile := Vector2i(int(place["junction"][0]), int(place["junction"][1])) * CityMap.period()
+				var box := map.lattice().box_rect(Vector2i(int(place["junction"][0]),
+						int(place["junction"][1])))
+				var tile := box.position
 				var side: String = place["side"]
 				if side.ends_with("east"):
-					tile.x += Tuning.STREET_WIDTH - 1
+					tile.x = box.end.x - 1
 				if side.begins_with("south"):
-					tile.y += Tuning.STREET_WIDTH - 1
+					tile.y = box.end.y - 1
 				at = map.tile_to_world(tile)
 		if not bounds.has_point(map.world_to_tile(at)) \
 				or (map.has_stretch() and not _on_the_stretch(map, map.world_to_tile(at))):
@@ -153,7 +155,7 @@ static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
 ## visible tile, lot and tree lists are authoritative and feed the same map every rule reads.
 static func _build_authored(rows: EventCatalogue, data: Dictionary,
 		errors: Array[String]) -> Dictionary:
-	var map := RecipeCityContext.restore(data["context"])
+	var map := RecipeCityContext.restore(data["context"], rows.lattice())
 	var result := {"map": null, "anchors": {}, "errors": errors, "manifest": {}}
 	var stretch: Dictionary = data["stretch"]
 	map.begin_stretch()
@@ -223,6 +225,7 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 			errors.append("stretch.cracks: placement outside the stretch")
 		map.add_stretch_crack(tile, Vector2i(int(crack[2]), int(crack[3])))
 	map.keep_dawn_ground()
+	map.lay_fixtures()
 	_plan_closures(rows, data, map, errors)
 	map.show_stretch()
 	for label: String in data.get("anchors", {}):
@@ -237,11 +240,12 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 			elif place.has("tile"):
 				at = map.tile_to_world(RecipeCityContext.point(place["tile"]))
 			else:
-				var tile := RecipeCityContext.point(place["junction"]) * CityMap.period()
+				var box := map.lattice().box_rect(RecipeCityContext.point(place["junction"]))
+				var tile := box.position
 				if str(place["side"]).ends_with("east"):
-					tile.x += Tuning.STREET_WIDTH - 1
+					tile.x = box.end.x - 1
 				if str(place["side"]).begins_with("south"):
-					tile.y += Tuning.STREET_WIDTH - 1
+					tile.y = box.end.y - 1
 				at = map.tile_to_world(tile)
 		if not _on_the_stretch(map, map.world_to_tile(at)):
 			errors.append("anchor.extent: %s outside the stretch" % label)
@@ -319,11 +323,12 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 			errors.append("closure.progression: %s is not available on day %d" % [pin["kind"], day])
 			continue
 		if kind == RoadClosure.Kind.FALLEN_TREE:
-			var pit := StreetTrees.pit_nearest(map, key, map.tile_rect_to_world(segment.tile_rect()).get_center())
+			var pit := map.fixtures().nearest(Fixture.Kind.STREET_TREE, key,
+					map.tile_rect_to_world(segment.tile_rect()).get_center())
 			if not pit:
 				errors.append("closure.tree: no standing tree supplies this fallen tree")
 				continue
-			emptied.append(pit.tile)
+			emptied.append(pit.tile())
 		if kind == RoadClosure.Kind.CRANE and not RoadClosure.takes_a_crane(map, segment):
 			errors.append("closure.crane: %s is not an east-west street with building lots behind it"
 					% [key])
@@ -336,29 +341,31 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 	map.set_closure_tree_pits(emptied)
 
 ## Move a real pit to the opposite curb of its same street. Planning and scenery read
-## StreetTrees.planted, so the tree, pit, collider and event clearance move together.
+## the map's fixtures, which are laid again with the moves, so the tree, the pit and the events'
+## clearance move together.
 static func _move_street_trees(map: CityMap, moves: Array, errors: Array[String]) -> void:
 	if moves.is_empty():
 		return
-	var trees := StreetTrees.planted(map)
+	var trees := map.fixtures().of_kind(Fixture.Kind.STREET_TREE)
 	var selected := {}
 	var destinations := {}
 	for move: Dictionary in moves:
 		var source := Vector2i(int(move["from"][0]), int(move["from"][1]))
 		var destination := Vector2i(int(move["to"][0]), int(move["to"][1]))
-		var original: StreetTrees.Planted = null
+		var original: Fixture = null
 		for tree in trees:
-			if tree.tile == source:
+			if tree.tile() == source:
 				original = tree
 		if not original:
 			errors.append("tree_moves.from: no existing street tree at %s" % source)
 			continue
-		var segment := map.street_network().by_key(original.segment_key)
+		var segment := map.street_network().by_key(original.street())
 		var opposite := source
 		var axis := 1 if segment.horizontal else 0
-		var offset := CityMap.corridor_offset(source[axis])
-		opposite[axis] += (StreetTrees._CURB_OFFSETS[1] - StreetTrees._CURB_OFFSETS[0]) \
-				* (1 if offset == StreetTrees._CURB_OFFSETS[0] else -1)
+		var street := map.lattice().streets(not segment.horizontal)
+		var curbs := street.curb_lanes()
+		opposite[axis] += (curbs[1] - curbs[0]) \
+				* (1 if street.offset_at(source[axis]) == curbs[0] else -1)
 		if destination != opposite or not map.is_open(destination) \
 				or StreetTrees._chebyshev(destination, StreetTrees._door_tile(map)) <= 1:
 			errors.append("tree_moves.to: must be the clear opposite curb of the same street")
@@ -367,12 +374,13 @@ static func _move_street_trees(map: CityMap, moves: Array, errors: Array[String]
 		selected[source] = destination
 		destinations[destination] = true
 	for tree in trees:
-		var tile: Vector2i = selected.get(tree.tile, tree.tile)
+		var tile: Vector2i = selected.get(tree.tile(), tree.tile())
 		for other in trees:
 			if tree == other:
 				continue
-			var other_tile: Vector2i = selected.get(other.tile, other.tile)
+			var other_tile: Vector2i = selected.get(other.tile(), other.tile())
 			if map.tile_to_world(tile).distance_to(map.tile_to_world(other_tile)) < TreePictures.widest_reach() * 2:
 				errors.append("tree_moves.to: overlaps an existing street tree")
 	if errors.is_empty():
 		map.set_recipe_tree_moves(selected)
+		map.lay_fixtures()

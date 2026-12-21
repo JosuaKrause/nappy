@@ -76,15 +76,13 @@ const BUMP_PLAYER_SHARE := 0.3
 
 ## How far to either side of a checkpoint gate's own line a car may sit and still count as *in its
 ## lane*, so `Crowd._stop_for_gates()` can tell a car on the gate's own street from one on a
-## different, unrelated corridor. Half the carriageway (`Tuning.STREET_WIDTH - 2*Tuning.SIDEWALK_WIDTH` tiles,
-## 64px, so 32px each side of the centre line) plus a small margin for the two lanes either side of
-## it.
+## different, unrelated corridor. A gate stands on the middle line of its road and a car drives a quarter of the
+## road off it (`StreetLane.line()`): 16px on a road of 64px and 32px on one of 128px, the widest, and a few px
+## more for a car still steering onto its line.
 const GATE_LANE_TOLERANCE := 40.0
 
-## How far to either side of its own line of travel a walker will look for a hut, in px. A tile: a
-## walker's lane sits exactly 24px across from the hut on its own sidewalk (the hut is on the
-## sidewalk band's centre line, the two walker lanes are `CrowdLanes.SIDEWALK_LANE_SPREAD` either
-## side of their tile centres), and the boom over the road is 64px further still — so a tile picks
+## How far to either side of its own line of travel a walker will look for a hut, in px
+## (`WalkerDoorHold.LANE_TOLERANCE`, which says what lies how far off a walker's lane): it picks
 ## out the hut on the walker's own sidewalk and nothing else. The car's own equivalent is
 ## `GATE_LANE_TOLERANCE`, which is wide where this is narrow, because a carriageway is one lane of
 ## traffic and a sidewalk has a door structure standing across it.
@@ -128,16 +126,6 @@ const BUMP_DURATION := 1.2
 ## Read it with `Tuning.CROWD_YIELD_DISTANCE`: people get out of her way, so a contact is what
 ## carelessness costs, and it costs less when it happens because it is not the whole game.
 const BUMP_INTENSITY := 18.0
-
-## How far out the crowd watches a car so it can sound this horn — separate from
-## `Tuning.CAR_ZEBRA_SIGHT`, which stays the strike's own reach and the give-way scan's. The horn's
-## warning has to reach as far as the car's own travel at `Tuning.CAR_HORN_TIME`, so this has to be at
-## least `Tuning.CAR_SPEED.y * Tuning.CAR_HORN_TIME` (296px) for the fastest car in the city — below that the
-## watch clips the warning short of `Tuning.CAR_HORN_TIME` rather than the car's speed doing it.
-## `tests/test_tuning_fairness.gd` checks it against the fastest
-## car at boot, and the crowd-traffic skill's "The traffic fairness contract" states the same
-## thing.
-const CAR_HORN_SIGHT := 296.0
 
 ## Seconds a car has to have been stopped, dead level with a closed checkpoint gate, before it
 ## opens for it. *(2026-09-02, the player: "cars need to slow down to a full stop before the gate
@@ -214,13 +202,20 @@ var _world: WorldContext
 ## huts the crowd holds walkers at. Null for none, a rig with no streets behind it.
 var _streets: DayStreets
 var _map: CityMap
+## How far out the crowd watches a car so it can sound its horn at her (`Tuning.car_horn_watch()`), for the
+## widest road of the map's streets: separate from `Tuning.CAR_ZEBRA_SIGHT`, which is the strike's own
+## reach and the give-way scan's. The crowd-traffic skill's "The traffic fairness contract" says why
+## there are two.
+var _horn_watch := 0.0
 ## How a walker pushed out of her way moves (`_bump()`): over `_map` through the city's navigator,
 ## so a contact never shoves anybody into a wall, a barrier or a body.
 var _navigator: Navigator
-## What a pushed walker moves as: stopped by the ground, today's closures, the soft seals and every
-## stationary body, and not by a precinct's posts, which the crowd walks between as it always does
-## (it has no body, `CityMap.post_tiles()`).
-var _pushed := Mover.of(Mover.GROUND | Mover.TODAY)
+## What a pushed walker moves as: stopped by the ground, today's closures, the soft seals, every
+## stationary body and the sidewalk lanes beside one that the crowd's walkers keep off
+## (`Mover.WALKER_GROUND`), so a push never shoves one into a strip she could not pass, and not by a
+## precinct's posts, which the crowd walks between as it always does (it has no body,
+## `CityMap.post_tiles()`).
+var _pushed := Mover.of(Mover.GROUND | Mover.CLOSED | Mover.SOFT_SEALS | Mover.WALKER_GROUND)
 ## Whom the crowd makes way for, bumps and strikes: handed in once the world is live and she walks it
 ## (`use_player()`, `WorldSimulation.meet_her()`), none until then and in a rig that has none.
 var _player: Stroller
@@ -331,23 +326,27 @@ func set_gates(gates: Array[GateState]) -> void:
 		if gate.holds_cars():
 			_gates.append(gate)
 
-## How near a boom's own ground point her centre may come and still have some of her rig under it:
-## the boom's body (`checkpoint_gate`'s own shape, read off the row rather than copied here) plus
-## the furthest her rig reaches from her centre, which is the pram's body on her circumference
-## ahead of her (`Tuning.PLAYER_BODY_RADIUS` + `Stroller.PRAM_BODY_RADIUS`, the reach
-## `PosterWalls.PRESS_REACH` is built from too). Stated over the pram rather than over her alone, so
-## an arm cannot come down on the pram she is pushing under it either.
-## Worked out once, from the catalogue `setup()` is handed.
-var _under_the_boom := 0.0
+## The catalogue's `checkpoint_gate`, whose boom a gate's reach is read off (`_under_the_boom_within()`).
+var _boom: EventDef
 
-func _under_the_boom_within() -> float:
-	return _under_the_boom
+## **How near `gate`'s ground point her centre may come and still have some of her rig under its
+## boom**: the boom's body (`checkpoint_gate`'s own shape, read off the row rather than copied here,
+## **fitted to the street the gate stands on**: a boom takes its length from the road it lies across,
+## `BodySpec.Span.ROAD`, so the catalogue's row, the widest street's, is asked for the gate's own with
+## `EventDef.on_the_street_at()`) plus the furthest her rig reaches from her centre, which is the
+## pram's body on her circumference ahead of her (`Tuning.PLAYER_BODY_RADIUS` +
+## `Stroller.PRAM_BODY_RADIUS`, the reach `PosterWalls.PRESS_REACH` is built from too). Stated over
+## the pram rather than over her alone, so an arm cannot come down on the pram she is pushing under
+## it either.
+func _under_the_boom_within(gate: GateState) -> float:
+	return _boom.on_the_street_at(gate.ground_point()).solid_reach() \
+			+ Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
 
 ## Whether she is standing under this gate's arm, so it must not come down on her. `false` before
 ## the first frame has found her, or in a rig with no player — nobody to lower it onto.
 func _is_she_under(gate: GateState) -> bool:
 	return _player != null \
-			and _player.global_position.distance_to(gate.ground_point()) <= _under_the_boom_within()
+			and _player.global_position.distance_to(gate.ground_point()) <= _under_the_boom_within(gate)
 
 ## Hands the crowd the world it is drawn in, the map it walks and drives, the lights its traffic
 ## obeys (`TrafficSignals`), today's streets (`DayStreets`, or null for none) and the navigator a
@@ -358,10 +357,10 @@ func _is_she_under(gate: GateState) -> bool:
 ## (`_under_the_boom_within()`).
 func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: TrafficSignals,
 		streets: DayStreets, navigator: Navigator = null) -> void:
-	_under_the_boom = rows.by_id("checkpoint_gate").solid_reach() \
-			+ Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
+	_boom = rows.by_id("checkpoint_gate")
 	_world = world
 	_map = map
+	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
 	_signals = signals
 	_streets = streets
@@ -439,7 +438,7 @@ func start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
 			for body in plan.door_plans():
 				if not body.detains_her():
 					continue
-				var hold := WalkerDoorHold.new()
+				var hold := WalkerDoorHold.new(_map.lattice())
 				hold.stand_at(body.placed_at())
 				_door_holds.append(hold)
 	# Before either `_populate` call: `setup()` refuses a spot in a pocket the way it refuses one
@@ -629,18 +628,24 @@ func _populate(kind: CrowdAgent.Kind, count: int, rng: RandomNumberGenerator) ->
 func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 	var candidates: Array[CrowdAgent] = []
 	for vertical: bool in [false, true]:
+		var street := _map.lattice().streets(vertical)
+		var crossing := _map.lattice().cross_streets(vertical)
 		var corridors := _field.corridor_range(vertical)
 		var along := _field.along_bounds(vertical)
+		# The tiles that lie whole between the two bounds.
+		var first := crossing.coordinate_at(along.x)
+		if crossing.px_of(first) < along.x:
+			first += 1
 		for corridor in range(corridors.x, corridors.y + 1):
-			for lane: int in CrowdLanes.SIDEWALK_OFFSETS:
-				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
-					if CityMap.corridor_offset(tile) >= 0:
+			for lane: int in street.sidewalk_lanes():
+				for tile in range(first, crossing.coordinate_at(along.y)):
+					if crossing.offset_at(tile) >= 0:
 						continue
 					var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, tile)
 					if not lane in offsets:
 						continue
-					var cross := CrowdLanes.walker_lane_centre(corridor, lane, offsets)
-					var distance := (tile + 0.5) * Tuning.TILE_SIZE
+					var cross := CrowdLanes.walker_lane_centre(street, corridor, lane, offsets)
+					var distance := crossing.axis().middle_of(tile)
 					var at := Vector2(cross, distance) if vertical else Vector2(distance, cross)
 					var heading := (Vector2.DOWN if vertical else Vector2.RIGHT) * (1 if rng.randf() < 0.5 else -1)
 					var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
@@ -856,12 +861,20 @@ func _index_the_queues(lanes: Dictionary) -> void:
 ##
 ## **Nobody ahead of the landing is touched.** They are driving away from it, and giving a car a
 ## leader that is behind it is how a queue deadlocks.
+##
+## **And only once the turning car has its box** (`LaneMover.has_the_box_it_turns_in()`). The landing is inside the
+## box, so a car that came to it first and stopped there behind the booking would hold the box shut against the very
+## car it is making room for, and both would stand for good. Until the turn has the box the crossing cars drive on
+## through it, and once it has, the next one is still at its stop line.
+##
+## **A half turn keeps more room than a quarter turn** (`CarTurn.room_behind_landing()`): its body sweeps further back
+## past the landing than the usual gap leaves between the landing and the nose of the car waiting there.
 func _keep_room_for_the_turning(lanes: Dictionary) -> void:
 	for agent in _cars:
-		if not agent.is_turning():
+		if not agent.has_the_box_it_turns_in():
 			continue
 		var queue: Array[CrowdAgent] = lanes.get(agent.turn_lane_key(), [] as Array[CrowdAgent])
-		var landing := agent.turn_landing()
+		var landing := agent.turn_landing() - agent.turn_room_behind_landing()
 		var follower: CrowdAgent = null
 		var closest := INF
 		for other in queue:
@@ -931,6 +944,14 @@ func _give_way_at_junctions() -> void:
 					in_this_box = []
 					inside_the_box[held_box] = in_this_box
 				in_this_box.append(agent)
+			continue
+		# **A car on the arc of a half turn in the street is approaching nothing.** It holds no box
+		# (`box_held()`: a turn in the street has none), and its distance is read down the lane it
+		# is leaving, so counted here it would be told to hold at a line it is already past: two
+		# cars turning round before a box neither can enter, one from each side, would each be the
+		# other's car in front (`_can_clear_the_box()`) and stand mid-arc for good; one alone could
+		# stand there too, held at a line 0 px ahead of it, across both lanes of its street.
+		if agent.lane().is_in_the_arc():
 			continue
 		var distance := agent.distance_to_junction()
 		if distance > Tuning.CAR_JUNCTION_SIGHT:
@@ -1184,7 +1205,7 @@ func _find_the_hut_in_front_of(agent: CrowdAgent, lines: Array[Dictionary]) -> v
 ## first, which across two of them is not that order).
 func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, index: int) -> void:
 	var hold := _door_holds[index]
-	var along := hold.in_front_of(agent.global_position, forward, vertical, CrowdAgent.LOOKAHEAD)
+	var along := hold.in_front_of(agent.global_position, forward, vertical, hold.seen_from())
 	if along == INF or along > agent.lane().door_ahead_along():
 		return
 	if along == agent.lane().door_ahead_along() and _door_holds.find(agent.lane().door_ahead()) < index:
@@ -1203,7 +1224,7 @@ func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, inde
 ## to the box, plus the box, plus a car's length of road beyond it. `distance` is the car's own
 ## `distance_to_junction()`, which its caller has already read.
 func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
-	var box := Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	var box := _map.lattice().cross_streets(agent.travelling_vertically()).width_px()
 	var far_side := distance + box
 	# **An event figure in its lane beyond the box is a car in front that does not move for it**: it
 	# keeps its course and the car stands for it (inbox #884 in plaid-raven), moving or standing
@@ -1314,7 +1335,10 @@ func _meet_the_player() -> void:
 	if not _player:
 		return
 	var here := _player.global_position
-	var on_the_road := Tile.is_road(_map.tile_type_at_world(here))
+	var her_tile := _map.world_to_tile(here)
+	var on_the_road := Tile.is_road(_map.tile_at(her_tile))
+	# The horn's seconds are those of the road she stands on, so they are read once, from her own tile.
+	var horn_time := Tuning.car_horn_time(_map.road_px_at(her_tile)) if on_the_road else 0.0
 	var shove := Vector2.ZERO
 	var closing := false
 
@@ -1339,7 +1363,7 @@ func _meet_the_player() -> void:
 			continue
 		# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach and the give-way
 		# scan's (`pedestrian_ahead`) — both are about a car that has already noticed her, and
-		# neither changes here. The horn's watch is wider (`CAR_HORN_SIGHT`), because a fast
+		# neither changes here. The horn's watch is wider (`_horn_watch`), because a fast
 		# car's fairness contract needs more warning than 200px of travel gives it; see
 		# `tests/test_tuning_fairness.gd`'s traffic check and the crowd-traffic skill's "The traffic fairness
 		# contract" (`DECISIONS.md`, M191, the horn watches as far as the contract needs).
@@ -1352,8 +1376,8 @@ func _meet_the_player() -> void:
 			continue
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
 			return
-		if distance <= CAR_HORN_SIGHT:
-			closing = _horn(agent, here) or closing
+		if distance <= _horn_watch:
+			closing = _horn(agent, here, horn_time) or closing
 
 	if shove != Vector2.ZERO:
 		_player.shove(shove.normalized() * BUMP_SHOVE_SPEED)
@@ -1466,16 +1490,24 @@ func car_that_struck_her() -> CrowdAgent:
 
 ## The horn, sounded at somebody standing in the lane this car is about to occupy. Returns
 ## true while the car is closing, which is what puts the mark over the player's head. Only ever
-## called from within `CAR_HORN_SIGHT` of her (`_physics_process`), which is wider than
-## the strike's own `CAR_ZEBRA_SIGHT` so a fast car's own cap on this — `speed * CAR_HORN_TIME`
-## below — is never the watch clipping it short instead.
-func _horn(agent: CrowdAgent, here: Vector2) -> bool:
+## called from within `_horn_watch` of her (`_meet_the_player()`), which is wider than
+## the strike's own `CAR_ZEBRA_SIGHT` so a fast car's own cap on this — the `seconds` of its travel
+## below, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
+## short instead.
+##
+## **The crowd finds her near the car**, which is a question about the pair of them, and tells the car where she is
+## against its line (`LaneStrategy.find_her_ahead()`), ahead or behind and to either side, since a car that turns
+## goes where its line does not. **Whether it sounds, and when, is the car's own** (`LaneStrategy.sounds_its_horn_at()`):
+## by how far its own way goes before its horn's band (`CarStrategy.HORN_HALF_WIDTH`, twice the strike's width) covers
+## her, counted while it speeds up over the way it covers speeding up to its own speed, and a horn before it drives off
+## from a stand it made for her, which its strike's way decides (`CarStrategy._way_to()`,
+## `CarStrategy._stand_for_her()`).
+func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
 	var forward := agent.heading()
 	var offset := here - agent.global_position
-	var ahead := offset.dot(forward)
-	if ahead <= 0.0 or ahead > agent.speed() * Tuning.CAR_HORN_TIME:
-		return false
-	if absf(offset.dot(Vector2(-forward.y, forward.x))) > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
+	var strategy := agent.lane().strategy()
+	strategy.find_her_ahead(offset.dot(forward), offset.dot(Vector2(-forward.y, forward.x)), seconds)
+	if not strategy.sounds_its_horn_at(seconds):
 		return false
 	if _bus and not agent.mood().is_startled():
 		_bus.car_near_miss.emit(here)
@@ -1512,7 +1544,7 @@ func recycle_cars_on(tiles: Array[Vector2i]) -> void:
 		var lane := agent.lane()
 		if lane.kind() != CrowdAgent.Kind.CAR:
 			continue
-		for under in lane.shape().tiles_under(agent.position, agent.heading()):
+		for under in lane.shape().tiles_under(_map.grid(), agent.position, agent.heading()):
 			if covered.has(under):
 				agent.leave_if_unseen()
 				break

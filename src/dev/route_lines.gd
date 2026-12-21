@@ -21,14 +21,14 @@ extends Node2D
 ## that is the only time the picture can have changed — a route tree is fixed for the whole day
 ## and nothing about it depends on where she is standing or what the crowd is doing.
 ##
-## **What "the centre of a route's tile" means against a tree grown on two-tile cells.**
+## **What "the centre of a route's tile" means against a tree grown on cells.**
 ## `RouteTree.Branch.routes` is `Array[Array]` of `Vector2i` **cell** coordinates, not tile
 ## coordinates — see docs/DECISIONS.md, M69: a step on the tree is a `ReachabilityGrid` node, one
-## per 4-connected component of a two-tile cell, and the grid keeps no public record of which
+## per 4-connected component of a cell (`RouteCells`), and the grid keeps no public record of which
 ## specific tile of a multi-tile cell a route actually crossed (only `any_tile_of()`, one
 ## representative tile per node, kept for street lookups that do not care which tile answers).
 ## So every interior point of a drawn route here is a **cell** centre
-## (`ReachabilityGrid.CELL` = 2 tiles), honouring the day's plan at the grain it is actually stored
+## (`RouteTree.cell_centre()`), honouring the day's plan at the grain it is actually stored
 ## in rather than inventing a tile-level path the tree never committed to.
 ##
 ## **A polyline starts where the tree starts, and the doorstep is not on the tree.** "A door is
@@ -104,20 +104,12 @@ func _build_routes(tree: RouteTree) -> Array[PackedVector2Array]:
 			var ordered := route.duplicate()
 			ordered.reverse()
 			for cell: Vector2i in ordered:
-				points.append(_cell_centre_world(cell))
+				points.append(tree.cell_centre(cell))
 			if area:
 				points.append(_map.tile_to_world(
 						_calm_endpoint_tile(ordered[ordered.size() - 1], area)))
 			found.append(points)
 	return found
-
-## The world position of a two-tile reachability cell's own centre — the point equidistant from
-## all four of its tiles' centres, at `(cell * CELL + (1, 1)) * TILE_SIZE` rather than any one
-## tile's own `(0.5, 0.5)` offset. See the class doc for why the interior of a route is drawn at
-## this grain instead of a tile's.
-func _cell_centre_world(cell: Vector2i) -> Vector2:
-	var half := float(ReachabilityGrid.CELL) * 0.5
-	return (Vector2(cell * ReachabilityGrid.CELL) + Vector2(half, half)) * Tuning.TILE_SIZE
 
 ## A calm tile actually inside `area`'s own rect, immediately across the border from
 ## `access_cell` — the route's own last cell, which `RouteTree._access_nodes()` guarantees was
@@ -127,7 +119,7 @@ func _cell_centre_world(cell: Vector2i) -> Vector2:
 ##
 ## **The neighbour must leave the cell, and checking that is not optional.** `area.rect` is the
 ## calm area's own *open* rect (`ClosurePlanner.calm_area_rect()`), which answers a design question
-## about which ground is calm and is never adjusted to land on a `ReachabilityGrid` cell boundary —
+## about which ground is calm and is never adjusted to land on a cell's boundary —
 ## only a whole *block* is guaranteed cell-aligned (docs/DECISIONS.md, M69). So a corner tile of
 ## `access_cell` itself can sit inside `area.rect` and read as calm ground while a sibling corner of
 ## the very same cell is the real access tile outside it; without the cross-cell check this method
@@ -140,25 +132,16 @@ func _cell_centre_world(cell: Vector2i) -> Vector2:
 ## to fire.
 func _calm_endpoint_tile(access_cell: Vector2i, area: ClosurePlanner.CalmArea) -> Vector2i:
 	var offsets: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
-	var origin := access_cell * ReachabilityGrid.CELL
-	var cell_tiles: Array[Vector2i] = [
-		origin, origin + Vector2i(1, 0), origin + Vector2i(0, 1), origin + Vector2i(1, 1),
-	]
-	for tile in cell_tiles:
+	var cells := _map.route_cells()
+	var cell_rect := cells.rect_of(access_cell)
+	for tile in _map.rect_tiles(cell_rect):
 		for offset in offsets:
 			var neighbour := tile + offset
-			if _cell_of(neighbour) == access_cell:
+			if cells.cell_of(neighbour) == access_cell:
 				continue
 			if area.rect.has_point(neighbour) and Tile.is_calm(_map.tile_at(neighbour)):
 				return neighbour
-	var centre := origin + Vector2i(1, 1)
+	var centre := cell_rect.get_center()
 	return area.rect.position + Vector2i(
 			clampi(centre.x - area.rect.position.x, 0, maxi(area.rect.size.x - 1, 0)),
 			clampi(centre.y - area.rect.position.y, 0, maxi(area.rect.size.y - 1, 0)))
-
-## The reachability cell a tile belongs to — the same floor division `ReachabilityGrid` itself
-## builds cells from, restated here rather than exposed from it, since nothing else in this class
-## needs a grid instance at all.
-func _cell_of(tile: Vector2i) -> Vector2i:
-	return Vector2i(floori(float(tile.x) / ReachabilityGrid.CELL),
-			floori(float(tile.y) / ReachabilityGrid.CELL))

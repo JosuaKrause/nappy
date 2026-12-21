@@ -13,13 +13,13 @@ func run(t: TestRunner) -> void:
 	_test_only_the_cells_a_route_runs_along_carry_it(t)
 
 func _corridor() -> Corridor:
-	var tree := FakeRouteTree.new(CityMap.new()).set_routes(
+	var tree := FakeRouteTree.new(CityMap.new(Lattices.game())).set_routes(
 			[Vector3i(2, 2, 0), Vector3i(3, 2, 0)] as Array[Vector3i],
 			[Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)] as Array[Vector2i])
 	return Corridor.of(tree)
 
 static func _street(key: Vector3i) -> StreetNetwork.Segment:
-	return StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0)
+	return StreetNetwork.Segment.new(Lattices.game(), Vector2i(key.x, key.y), key.z == 0)
 
 func _test_each_street_is_in_one_of_the_three_views(t: TestRunner) -> void:
 	var corridor := _corridor()
@@ -43,7 +43,7 @@ func _test_ground_beyond_the_streets_is_told_its_view(t: TestRunner) -> void:
 	var corridor := _corridor()
 	var route_tile := _street(Vector3i(2, 2, 0)).tile_rect().get_center()
 	var beside_tile := _street(Vector3i(3, 2, 1)).tile_rect().get_center()
-	var block := Rect2i(Vector2i(6, 6) * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH,
+	var block := Rect2i(Lattices.game().block_rect(Vector2i(6, 6)).position,
 			Vector2i(2, 2))
 	t.check(corridor.view_of_ground(Rect2i(route_tile, Vector2i(2, 2)))
 			== PlacementView.View.ON_THE_ROUTE, "ground reaching a route street is on the route")
@@ -56,8 +56,8 @@ func _test_ground_beyond_the_streets_is_told_its_view(t: TestRunner) -> void:
 ## a cell one step beside it, two steps off it or off the grid altogether does not. Cells are drawn on a
 ## strip of sidewalk, with the steps off the tree set by hand.
 func _test_only_the_cells_a_route_runs_along_carry_it(t: TestRunner) -> void:
-	var map := CityMap.new()
-	map.fill_rect(Rect2i(0, 0, 12, Tuning.STREET_WIDTH), GameEnums.TileType.SIDEWALK)
+	var map := CityMap.new(Lattices.game())
+	map.fill_rect(Rect2i(0, 0, 12, Lattices.across().width()), GameEnums.TileType.SIDEWALK)
 	var on := Vector2i(0, 0)
 	var beside := Vector2i(2, 0)
 	var further := Vector2i(4, 0)

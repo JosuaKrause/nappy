@@ -32,6 +32,10 @@ extends RefCounted
 ## handed is cut by `Navigator.trim()` before a solid on his way (the case that fails with the untrimmed path).
 ## `Navigator.trim()`'s own cut of a route starting inside a building is `tests/test_world_passability.gd`'s.
 ##
+## The patrol, the convoy and the van are sited on a second and a third lattice as well (`_on_the_lattice()`): streets
+## seven tiles wide up the screen and six across it, and the reverse, where the street she is on is not the other
+## direction's width.
+##
 ## On a hand-drawn map, one street running the whole length of the map (`_street()`, north-south or
 ## the same map turned; `_crossroads()` adds a street crossing it at the box ahead of her), with
 ## plans made by hand: plans and rows are data, built as they are, and the director is handed the
@@ -46,11 +50,19 @@ const TILE := Tuning.TILE_SIZE
 ## The map's length in tiles: six of the lattice's periods, so a street with junction boxes at
 ## every period's start either side of her.
 const LENGTH := 84
-## Her tile on the street running north-south: on its east sidewalk, between two junction boxes.
-## On the street running east-west, the same tile turned (`_her()`).
-const HER := Vector2i(4, 36)
+## Her row on the street running north-south, on its east sidewalk between two junction boxes
+## (`_on_her_sidewalk()`). On the street running east-west, her column, on its south sidewalk (`_her()`).
+const HER_ROW := 36
 ## The day the rows are owed on: one the convoy comes on.
 const DAY := 13
+
+## The lattice the cases of one pass stand on (`_on_the_lattice()`), the game's where none is set. A class of its own, so
+## that the ways on below ask it as the cases do.
+class _InUse:
+	static var chosen: StreetLattice = null
+
+	static func lattice() -> StreetLattice:
+		return chosen if chosen else Lattices.game()
 
 ## **A way on whose answers the test sets** (`WayOn`): whether a car may drive a leg
 ## (`driven()`, the leg as it is handed in or none) and whether it has a next leg from where it stands (`next_leg()`), recording
@@ -90,6 +102,8 @@ class FakeWayOn extends WayOn:
 
 func run(t: TestRunner) -> void:
 	_test_the_dog_walker_comes_down_her_sidewalk_toward_her(t)
+	_on_the_lattice(t, Lattices.seven_up_six_across(8, 2), true)
+	_on_the_lattice(t, StreetLattice.new(8, 2, 3, 2), false)
 	for vertical: bool in [true, false]:
 		_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
@@ -155,29 +169,44 @@ func run(t: TestRunner) -> void:
 	_test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chases_bag(t)
 	_test_a_sparse_day_3_is_no_denser_for_the_chase(t)
 
+## **The convoy, the patrol and the van sited on streets that are not alike**, each case on the one lattice, where the
+## street she is on is the one the siting asks for: the streets up the screen seven tiles wide and across it six, her on
+## the one running north-south and the crossing street at the box ahead of her (`_crossroads()`), and the other way round
+## with her on the street running east-west, where the lane, the box and the corridor are those of her street and not of
+## the other direction. She stands on the street's outermost sidewalk tile, which a street the other direction's width does
+## not hold.
+func _on_the_lattice(t: TestRunner, lattice: StreetLattice, vertical: bool) -> void:
+	_InUse.chosen = lattice
+	_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
+	_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
+	_test_the_van_comes_in_the_lane_beside_her_toward_her(t, vertical)
+	if vertical:
+		_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
+		_test_the_convoy_turns_round_the_corner_toward_her(t)
+		_test_the_convoy_never_comes_down_the_crossing_street_behind_her(t)
+		_test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(t)
+		_test_the_convoy_comes_for_her_standing_in_a_box(t)
+		_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
+		_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
+	_InUse.chosen = null
+
 ## One street a period wide running north-south: its west sidewalk, its carriageway and its east
-## sidewalk (`CityMap.corridor_offset()` 0 to 5), and building east of it. Turned where `vertical`
+## sidewalk (`StreetSection.offset_at()` 0 to 5), and building east of it. Turned where `vertical`
 ## is false: the same street running east-west, its north sidewalk, carriageway and south sidewalk.
 static func _street(vertical := true) -> CityMap:
-	var size := Vector2i(CityMap.period(), LENGTH)
-	var map := CityMap.new(size if vertical else Vector2i(size.y, size.x))
-	var bands: Array[Array] = [
-		[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-		[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
-				GameEnums.TileType.ROAD],
-		[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
-				GameEnums.TileType.SIDEWALK]]
+	var period := _InUse.lattice().streets(vertical).period()
+	var map := CityMap.new(_InUse.lattice(), Vector2i(period, LENGTH) if vertical else Vector2i(LENGTH, period))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	for band in bands:
-		var from: int = band[0]
-		var across: int = band[1]
-		var kind: GameEnums.TileType = band[2]
-		map.fill_rect(Rect2i(from, 0, across, LENGTH) if vertical
-				else Rect2i(0, from, LENGTH, across), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, LENGTH, vertical)
 	return map
 
+## The tile at `row` along the sidewalk she walks, the outermost tile, against the building: the east sidewalk of the
+## street running north-south, and the same turned (`_turned()`) on the one running east-west.
+static func _on_her_sidewalk(row: int, vertical := true) -> Vector2i:
+	return Vector2i(_InUse.lattice().streets(vertical).width() - 1, row)
+
 static func _her(vertical := true) -> Vector2:
-	return _turned(HER, vertical)
+	return _turned(_on_her_sidewalk(HER_ROW, vertical), vertical)
 
 ## The middle of `tile` of the street running north-south, or of the same tile turned onto the
 ## street running east-west.
@@ -243,7 +272,7 @@ func _test_the_patrol_comes_down_the_lane_that_drives_toward_her(t: TestRunner,
 		vertical: bool) -> void:
 	var map := _street(vertical)
 	var toward_her := -_walking(vertical)
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+	var lane := CrowdLanes.lane_centre(_InUse.lattice().streets(vertical), 0, CrowdLanes.road_lane(_InUse.lattice().streets(vertical),
 			toward_her.y if vertical else toward_her.x))
 	var half := Tuning.VIEW_HALF_EXTENT.y if vertical else Tuning.VIEW_HALF_EXTENT.x
 	var sited := 0
@@ -288,7 +317,7 @@ func _test_the_convoy_comes_in_the_lane_beside_her_toward_her(t: TestRunner,
 		var path := due[1] as PackedVector2Array
 		var last := path[path.size() - 1]
 		var going := (last - path[0]).normalized()
-		var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+		var lane := CrowdLanes.lane_centre(_InUse.lattice().streets(vertical), 0, CrowdLanes.road_lane(_InUse.lattice().streets(vertical),
 				going.y if vertical else going.x))
 		var across := path[0].x if vertical else path[0].y
 		var up_the_road := (path[0] - _her(vertical)).dot(going)
@@ -329,7 +358,7 @@ func _test_the_van_comes_in_the_lane_beside_her_toward_her(t: TestRunner, vertic
 		var def := due[0] as EventDef
 		var path := due[1] as PackedVector2Array
 		var going := (path[path.size() - 1] - path[0]).normalized()
-		var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+		var lane := CrowdLanes.lane_centre(_InUse.lattice().streets(vertical), 0, CrowdLanes.road_lane(_InUse.lattice().streets(vertical),
 				going.y if vertical else going.x))
 		var across := path[0].x if vertical else path[0].y
 		var up_the_road := (path[0] - _her(vertical)).dot(going)
@@ -393,7 +422,7 @@ func _test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_un
 	var refused_from_beside := 0
 	var without_a_route := 0
 	for row in range(2, LENGTH - 2):
-		var her := _turned(Vector2i(HER.x, row), true)
+		var her := _turned(_on_her_sidewalk(row), true)
 		var due := _due_at(_director(map, "cyclist", _no_plans()), her)
 		if due.size() < 2:
 			var place := PendingWarning.down_her_line(map, Shipped.rows().by_id("cyclist"), her,
@@ -428,7 +457,7 @@ func _test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_un
 ## **A cyclist is not sited where turning into a side street under his badge leaves no place down her
 ## line** (`EventDirector._has_a_route_while_its_badge_is_up()`): her street runs east, and a side
 ## street leaves it to the south between buildings. Down the side street the ground east of her is
-## building further than the place search reaches sideways (`PendingWarning.LATERAL_TILES`), so a
+## building further than the place search reaches sideways (`PendingWarning._lateral_tiles()`), so a
 ## badge raised while she walks along her street comes down with nothing behind it if she turns
 ## into the side street under it. Walking east on her south sidewalk past the side street, from every
 ## tile: where he is sited, every walkable tile within nine tenths of the badge's reach of her has a
@@ -445,7 +474,7 @@ func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_pla
 	var refused_beside := 0
 	var without_a_route := 0
 	for column in range(6, LENGTH - 24):
-		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var her := (Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE
 		var director := _director(map, "cyclist", _no_plans())
 		var due := director.due(10.0, her, Vector2.RIGHT * Tuning.WALK_SPEED)
 		if due.size() < 2:
@@ -497,7 +526,7 @@ func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: 
 	var turned_the_answer := 0
 	var disagreed := 0
 	for column in range(6, LENGTH - 24, 2):
-		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var her := (Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE
 		var answers: Array[bool] = []
 		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT]:
 			var again := _due_at_heading(_restarted(kept), her, heading).size() >= 2
@@ -535,29 +564,19 @@ static func _restarted(director: EventDirector) -> EventDirector:
 static func _due_at_heading(director: EventDirector, her: Vector2, heading: Vector2) -> Array:
 	return director.due(10.0, her, heading * Tuning.WALK_SPEED)
 
-## Her street running east on a square map, and a side street of the same width leaving it to the
+## Her street running east on a square map, and a side street leaving it to the
 ## south at `SIDE_STREET_COLUMN`, buildings elsewhere.
 static func _side_street() -> CityMap:
-	var map := CityMap.new(Vector2i(LENGTH, LENGTH))
+	var map := CityMap.new(_InUse.lattice(), Vector2i(LENGTH, LENGTH))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	for along_x: bool in [true, false]:
-		var start := 0 if along_x else SIDE_STREET_COLUMN
-		var bands: Array[Array] = [
-			[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-			[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
-					GameEnums.TileType.ROAD],
-			[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
-					GameEnums.TileType.SIDEWALK]]
-		for band in bands:
-			var offset: int = band[0]
-			var across: int = band[1]
-			var kind: GameEnums.TileType = band[2]
-			map.fill_rect(Rect2i(0, offset, LENGTH, across) if along_x
-					else Rect2i(start + offset, 0, across, LENGTH), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, LENGTH, false)
+	Lattices.lay_a_street(map, Vector2i(SIDE_STREET_COLUMN, 0), LENGTH, true)
 	return map
 
 ## Her tile row on `_side_street()`: the south sidewalk's outer row.
-const SIDE_STREET_ROW := Tuning.STREET_WIDTH - 1
+static func _side_street_row() -> int:
+	return _InUse.lattice().across().width() - 1
+
 ## The side street's first column.
 const SIDE_STREET_COLUMN := 30
 
@@ -575,12 +594,12 @@ func _test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t: TestRu
 		return
 	var def := plain[0] as EventDef
 	var place := (plain[1] as PackedVector2Array)[0]
-	var entry := float(3 * CityMap.period() * TILE)
-	for case: Array in [[HER.y, _her().y], [3 * CityMap.period() + 2, entry - 1.0],
-			[3 * CityMap.period() + Tuning.STREET_WIDTH + 2, entry - 1.0]]:
+	var entry := float(3 * _InUse.lattice().across().period() * TILE)
+	for case: Array in [[HER_ROW, _her().y], [3 * _InUse.lattice().across().period() + 2, entry - 1.0],
+			[3 * _InUse.lattice().across().period() + _InUse.lattice().across().width() + 2, entry - 1.0]]:
 		var way := FakeWayOn.new()
 		var director := _director(map, "military_convoy", _no_plans(), 1, way)
-		var her := _turned(Vector2i(HER.x, int(case[0])), true)
+		var her := _turned(_on_her_sidewalk(int(case[0])), true)
 		way.asked_on_from.clear()
 		var leg := director.leg_in_the_lane(def, place, her, Vector2.DOWN, _her())
 		var from: Vector2 = way.asked_on_from[0][0] if not way.asked_on_from.is_empty() \
@@ -648,14 +667,14 @@ func _test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(
 	if due.size() >= 2:
 		var path := due[1] as PackedVector2Array
 		var going := (path[1] - path[0]).normalized()
-		var lane := CrowdLanes.lane_centre(CROSSING, CrowdLanes.road_lane(false, going.x))
+		var lane := CrowdLanes.lane_centre(_InUse.lattice().across(), CROSSING, CrowdLanes.road_lane(_InUse.lattice().across(), going.x))
 		var out_of_sight := absf(path[0].x - _her().x) > Tuning.VIEW_HALF_EXTENT.x
-		var box_edge := float(Tuning.STREET_WIDTH * TILE) + 1.0 if going.x < 0.0 else -1.0
+		var box_edge := float(_InUse.lattice().up().width() * TILE) + 1.0 if going.x < 0.0 else -1.0
 		t.check(is_equal_approx(absf(going.x), 1.0) and is_equal_approx(path[0].y, lane) and out_of_sight
 				and path[1].is_equal_approx(Vector2(box_edge, lane)),
 				"down the crossing street's lane from out of sight, its leg crossing her street in "
 				+ "the box ahead of her (%s)" % path)
-	var far := _turned(Vector2i(HER.x, HER.y + 4), true)
+	var far := _turned(_on_her_sidewalk(HER_ROW + 4), true)
 	var far_way := _OffHerStreetWayOn.new()
 	far_way.turns = true
 	var refused := _due_at(_director(map, "military_convoy", _no_plans(), 1, far_way), far)
@@ -680,8 +699,8 @@ func _test_the_convoy_turns_round_the_corner_toward_her(t: TestRunner) -> void:
 		return
 	var path := due[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var lane := CrowdLanes.lane_centre(CROSSING, CrowdLanes.road_lane(false, going.x))
-	var box_edge := float(Tuning.STREET_WIDTH * TILE) + 1.0
+	var lane := CrowdLanes.lane_centre(_InUse.lattice().across(), CROSSING, CrowdLanes.road_lane(_InUse.lattice().across(), going.x))
+	var box_edge := float(_InUse.lattice().up().width() * TILE) + 1.0
 	var last := path.size() - 1
 	t.check(path.size() == 5 and is_equal_approx(path[0].y, lane)
 			and path[1].is_equal_approx(Vector2(box_edge, lane))
@@ -702,8 +721,8 @@ func _test_the_convoy_turns_round_the_corner_toward_her(t: TestRunner) -> void:
 ## goes down the far arm.
 func _test_the_convoy_never_comes_down_the_crossing_street_behind_her(t: TestRunner) -> void:
 	var map := _crossroads()
-	var in_box := _turned(Vector2i(Tuning.STREET_WIDTH - 3, CROSSING * CityMap.period()
-			+ Tuning.STREET_WIDTH - 2), true)
+	var in_box := _turned(Vector2i(_InUse.lattice().up().width() - 3, CROSSING * _InUse.lattice().across().period()
+			+ _InUse.lattice().across().width() - 2), true)
 	var boxed := _due_west(_director(map, "military_convoy", _no_plans(), 1,
 			_OffTheCrossingWayOn.new()), in_box)
 	t.check(boxed.is_empty(), "with her standing in the box, no convoy is sited down the crossing "
@@ -722,7 +741,7 @@ func _test_the_convoy_never_comes_down_the_crossing_street_behind_her(t: TestRun
 	var def := sited[0] as EventDef
 	var path := sited[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var far_edge := JunctionBoxes.exit(CROSSING, going.y > 0.0)
+	var far_edge := JunctionBoxes.exit(_InUse.lattice().across(), CROSSING, going.y > 0.0)
 	var ends := PendingWarning.lane_ends(map, going)
 	for her: Vector2 in [in_box, Vector2(in_box.x, far_edge + going.y * TILE * 2.0)]:
 		var place := PendingWarning.in_its_lane(def, her, path[0], going, ends.x, ends.y)
@@ -770,7 +789,7 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 				% [absf(margin), "further" if margin > 0.0 else "nearer",
 				"sited" if margin > 0.0 else "refused"])
 	var director := _director(map, "military_convoy", _no_plans(), 1, plain_way)
-	var short := JunctionBoxes.short_of(CROSSING, going.y > 0.0)
+	var short := JunctionBoxes.short_of(_InUse.lattice().across(), CROSSING, going.y > 0.0)
 	var into_the_box := Vector2(path[0].x, short + going.y * TILE)
 	var leg := director.leg_in_the_lane(def, into_the_box, _short_of_the_box() + going * reach,
 			going, _short_of_the_box())
@@ -780,8 +799,7 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 ## Her tile on the street running east-west of `_crossroads()`, on its south sidewalk east of the
 ## box where the street running north-south crosses it, a few tiles short of that box.
 static func _short_of_the_box() -> Vector2:
-	return _turned(Vector2i(CROSSING * CityMap.period() + Tuning.STREET_WIDTH - 2,
-			Tuning.STREET_WIDTH + 2), false)
+	return _turned(Vector2i(_InUse.lattice().across().end_of(CROSSING) - 2, _InUse.lattice().up().width() + 2), false)
 
 ## What the director hands out once its wait has passed, with her at `her` walking west.
 static func _due_west(director: EventDirector, her: Vector2) -> Array:
@@ -800,10 +818,10 @@ class _OffTheCrossingWayOn extends FakeWayOn:
 		if path.size() < 2 or path[0].dot(going) < up_to:
 			return PackedVector2Array()
 		if going != Vector2.ZERO and path[0].dot(going) \
-				> JunctionBoxes.exit(CROSSING, going.y > 0.0) * going.y:
+				> JunctionBoxes.exit(_InUse.lattice().across(), CROSSING, going.y > 0.0) * going.y:
 			return PackedVector2Array()
-		var across := path[0].y - float(CROSSING * CityMap.period() * TILE)
-		var in_it := across >= 0.0 and across < float(Tuning.STREET_WIDTH * TILE)
+		var across := path[0].y - float(CROSSING * _InUse.lattice().across().period() * TILE)
+		var in_it := across >= 0.0 and across < float(_InUse.lattice().across().width() * TILE)
 		return PackedVector2Array() if in_it else path
 
 ## **A convoy is sited for her standing in a junction box** (`EventDirector._stands_in_a_box()`), on
@@ -811,14 +829,14 @@ class _OffTheCrossingWayOn extends FakeWayOn:
 ## street along her heading, coming toward her.
 func _test_the_convoy_comes_for_her_standing_in_a_box(t: TestRunner) -> void:
 	var map := _crossroads()
-	var corner := _turned(Vector2i(Tuning.STREET_WIDTH - 1,
-			CROSSING * CityMap.period() + Tuning.STREET_WIDTH - 1), true)
+	var corner := _turned(Vector2i(_InUse.lattice().up().width() - 1,
+			CROSSING * _InUse.lattice().across().period() + _InUse.lattice().across().width() - 1), true)
 	var due := _due_at(_director(map, "military_convoy", _no_plans()), corner)
 	t.check(due.size() >= 2, "with her on a box's corner, the convoy is sited (%d)" % due.size())
 	if due.size() < 2:
 		return
 	var path := due[1] as PackedVector2Array
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(true, 1.0))
+	var lane := CrowdLanes.lane_centre(_InUse.lattice().up(), 0, CrowdLanes.road_lane(_InUse.lattice().up(), 1.0))
 	t.check(is_equal_approx(path[0].x, lane) and path[0].y < corner.y - Tuning.VIEW_HALF_EXTENT.y,
 			"in her street's lane driving south toward her, from out of sight up it (%s)" % path)
 
@@ -826,26 +844,13 @@ func _test_the_convoy_comes_for_her_standing_in_a_box(t: TestRunner) -> void:
 ## of her tile.
 const CROSSING := 2
 
-## The street of `_street()` running north-south on a square map, and a street the same width
+## The street of `_street()` running north-south on a square map, and a street
 ## crossing it east-west at corridor `CROSSING`, its box the next one north of her.
 static func _crossroads() -> CityMap:
-	var map := CityMap.new(Vector2i(LENGTH, LENGTH))
+	var map := CityMap.new(_InUse.lattice(), Vector2i(LENGTH, LENGTH))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	var from := CROSSING * CityMap.period()
-	for vertical: bool in [true, false]:
-		var start := 0 if vertical else from
-		var bands: Array[Array] = [
-			[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-			[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
-					GameEnums.TileType.ROAD],
-			[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
-					GameEnums.TileType.SIDEWALK]]
-		for band in bands:
-			var offset: int = band[0]
-			var across: int = band[1]
-			var kind: GameEnums.TileType = band[2]
-			map.fill_rect(Rect2i(start + offset, 0, across, LENGTH) if vertical
-					else Rect2i(0, start + offset, LENGTH, across), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, LENGTH, true)
+	Lattices.lay_a_street(map, Vector2i(0, _InUse.lattice().across().start_of(CROSSING)), LENGTH, false)
 	return map
 
 ## A way on that refuses every leg setting off in the street running north-south, as a crater or a
@@ -853,7 +858,7 @@ static func _crossroads() -> CityMap:
 class _OffHerStreetWayOn extends FakeWayOn:
 	## Overrides test_event_director.FakeWayOn.driven.
 	func driven(_row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
-		return path if path.size() >= 2 and path[0].x >= Tuning.STREET_WIDTH * TILE \
+		return path if path.size() >= 2 and path[0].x >= _InUse.lattice().up().width() * TILE \
 				else PackedVector2Array()
 
 ## **A car's first leg is sent only where the day's way on says a car may drive it and go on from its
@@ -900,7 +905,7 @@ func _test_a_car_is_sent_only_on_a_leg_it_may_drive_and_go_on_from(t: TestRunner
 ## A row that ends the day at its core, its field holding to 30px and reaching `reach`, on a bare
 ## row's field otherwise.
 func _lethal_by_hand(reach: float) -> EventDef:
-	var bare := EventDraft.new("lethal_by_hand").build()
+	var bare := EventDraft.new("lethal_by_hand", _InUse.lattice()).build()
 	var draft := bare.redraft()
 	draft.lethal(LethalSpec.at_its_core())
 	draft.field(bare.field().holding_to(30.0).reaching(reach))
@@ -1706,7 +1711,7 @@ class FakeTutorialRoute extends TutorialRoute:
 
 ## The row north of which the fake route's park lies.
 const PARK_ROW := 6
-## The rows of lesson (3)'s street on the fake route: her tile (`HER`) lies in it.
+## The rows of lesson (3)'s street on the fake route: her tile lies in it.
 const LESSON_ROWS := Vector2i(30, 40)
 
 ## A director on day 1 owing three moments from her route's bag, handed `route` (none for an
@@ -1738,14 +1743,14 @@ func _test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t: TestRunn
 	var director := _day_one(_street(), FakeTutorialRoute.new())
 	var before := ""
 	for _i in 5:
-		before += _handed_at(director, Vector2i(4, 70))
+		before += _handed_at(director, _on_her_sidewalk(70))
 	t.check(before == "", "nothing is handed out on the route before lesson (3)'s street (%s)"
 			% before)
-	t.check(_handed_at(director, HER, 0.1) == "dog_walker",
+	t.check(_handed_at(director, _on_her_sidewalk(HER_ROW), 0.1) == "dog_walker",
 			"the dog walker is sent the moment she is on lesson (3)'s street")
 	var after := ""
 	for _i in 5:
-		after += _handed_at(director, Vector2i(4, 20))
+		after += _handed_at(director, _on_her_sidewalk(20))
 	t.check(after == "", "and nothing else on the route before the park (%s)" % after)
 
 ## **The hold reaches the ground that touches the park**, where the route no longer runs: her last
@@ -1758,11 +1763,11 @@ func _test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_
 	var director := _day_one(_street(), route)
 	var touching := ""
 	for _i in 5:
-		touching += _handed_at(director, Vector2i(4, PARK_ROW + 3))
+		touching += _handed_at(director, _on_her_sidewalk(PARK_ROW + 3))
 	t.check(touching == "", "nothing is handed out on the sidewalk along the park before she has "
 			+ "stood in the park (%s)" % touching)
-	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
-	t.check(_handed_at(director, Vector2i(4, PARK_ROW + 3), 30.0, Vector2.DOWN) != "",
+	director.due(0.1, _turned(_on_her_sidewalk(PARK_ROW - 2), true), Vector2.ZERO)
+	t.check(_handed_at(director, _on_her_sidewalk(PARK_ROW + 3), 30.0, Vector2.DOWN) != "",
 			"once she has stood in the park the same ground runs on the clock")
 
 ## **Once she has stood in the tutorial park, the first handout on her walk home is the rig's
@@ -1771,16 +1776,16 @@ func _test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_
 ## (PLAYTEST-05 6) are lesson (3)'s and that one.
 func _test_after_the_park_the_second_dog_walker_comes_first(t: TestRunner) -> void:
 	var director := _day_one(_street(), FakeTutorialRoute.new())
-	_handed_at(director, HER, 0.1)
-	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	_handed_at(director, _on_her_sidewalk(HER_ROW), 0.1)
+	director.due(0.1, _turned(_on_her_sidewalk(PARK_ROW - 2), true), Vector2.ZERO)
 	var between := ""
 	for _i in 5:
-		between += _handed_at(director, Vector2i(4, 20), 30.0, Vector2.DOWN)
+		between += _handed_at(director, _on_her_sidewalk(20), 30.0, Vector2.DOWN)
 	t.check(between == "", "nothing is handed out between the park and lesson (3)'s street (%s)"
 			% between)
-	t.check(_handed_at(director, HER, 0.1, Vector2.DOWN) == "dog_walker",
+	t.check(_handed_at(director, _on_her_sidewalk(HER_ROW), 0.1, Vector2.DOWN) == "dog_walker",
 			"the first handout on the walk home is the second dog walker, on lesson (3)'s street")
-	t.check(_handed_at(director, Vector2i(4, 60), 30.0, Vector2.DOWN) != "",
+	t.check(_handed_at(director, _on_her_sidewalk(60), 30.0, Vector2.DOWN) != "",
 			"and homeward of that street the bag runs on the clock")
 
 ## **Coming to lesson (3)'s street, its dog walker comes down the line's sidewalk from the street's
@@ -1795,8 +1800,8 @@ func _test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(
 	t.check(on_her[0] >= LESSON_ROWS.y and leading[0] == on_her[0] + 1,
 			"with her view a tile ahead of her it is sent a tile sooner (rows %d, %d)"
 			% [on_her[0], leading[0]])
-	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
-	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	for sent: Array in [on_her, leading]:
 		var due: Array = sent[1]
 		if due.size() < 2:
@@ -1815,11 +1820,11 @@ func _test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(
 func _test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(
 		t: TestRunner) -> void:
 	var route := FakeTutorialRoute.new()
-	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
-	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	route.way = PackedVector2Array([far, near])
 	var director := _day_one(_street(), route)
-	var her := _turned(Vector2i(4, LESSON_ROWS.y + 3), true)
+	var her := _turned(_on_her_sidewalk(LESSON_ROWS.y + 3), true)
 	var view := VisibleView.around(her, null)
 	t.check(view.sees_any(Rect2(near, Vector2.ONE)) and not view.sees_any(Rect2(far, Vector2.ONE)),
 			"the near end of his street is in her view and the far end is not")
@@ -1847,13 +1852,13 @@ static func _his_drawing() -> Rect2:
 static func _sent_with_his_drawing_at_the_far_end_in_view_by(in_view: float, margin := 0.0,
 		searched_from := true) -> Dictionary:
 	var route := FakeTutorialRoute.new()
-	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
-	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	route.way = PackedVector2Array([far, near])
 	if searched_from:
 		route.searched_from = far + Vector2.UP * (TILE * 2.0)
 	var director := _day_one(_street(), route)
-	var her := _turned(Vector2i(4, LESSON_ROWS.y + 4), true)
+	var her := _turned(_on_her_sidewalk(LESSON_ROWS.y + 4), true)
 	var view := VisibleView.new()
 	var edge := far.y + _his_drawing().end.y - in_view
 	view.look(Rect2(Vector2(her.x - Tuning.VIEW_HALF_EXTENT.x, edge + margin),
@@ -1870,7 +1875,7 @@ static func _he_is_out_of_sight_at(view: VisibleView, at: Vector2) -> bool:
 ## edge, with everything he draws out of it, and not refused until she has turned onto his street. Searched from the
 ## far end, where his drawing is in her view, nothing is sent.
 func _test_his_drawing_in_her_view_at_the_far_end_does_not_hold_him_back(t: TestRunner) -> void:
-	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
 	var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(3.0)
 	var due: Array = sent["due"]
 	t.check(due.size() >= 2, "with his drawing 3 px in her view at the far end he is sent on the first ask")
@@ -1897,12 +1902,12 @@ func _test_a_runner_does_not_hold_him_back_either(t: TestRunner) -> void:
 				"everything he draws is out of her view where he is created")
 
 ## **A step toward the wall at the mark does not hold him back**: her place across her sidewalk gives her 18 px either
-## way (`Tuning.SIDEWALK_WIDTH` tiles wide, her body `Tuning.PLAYER_BODY_RADIUS` either side), and the look-ahead of
+## way (`StreetLattice.sidewalk()` tiles wide, her body `Tuning.PLAYER_BODY_RADIUS` either side), and the look-ahead of
 ## her camera (`Stroller.CAMERA_LOOK_AHEAD` along her new facing, eased at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second
 ## over the 0.2 s she takes to cross to the wall) has moved her view by what it eases to in that time, so her view
 ## stands that far and her room further toward his street than where his drawing at the far end just clears it.
 func _test_a_step_toward_the_wall_at_the_mark_does_not_hold_him_back(t: TestRunner) -> void:
-	var room := float(Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE) * 0.5 - Tuning.PLAYER_BODY_RADIUS
+	var room := float(_InUse.lattice().sidewalk() * Tuning.TILE_SIZE) * 0.5 - Tuning.PLAYER_BODY_RADIUS
 	var eased := 0.0
 	for _tick in int(0.2 * float(Engine.physics_ticks_per_second)):
 		eased = lerpf(eased, Stroller.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y,
@@ -1943,7 +1948,7 @@ func _test_the_edge_of_her_view_is_found_to_the_step(t: TestRunner) -> void:
 ## **Where the route gives no corner past the far end, he is sent from the far end where it is out of her sight**: the
 ## search runs from the far end as it does walking home, with the street's near end in her view.
 func _test_a_route_with_no_corner_past_the_far_end_sends_him_from_the_far_end(t: TestRunner) -> void:
-	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
 	var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(-40.0, 0.0, false)
 	var due: Array = sent["due"]
 	t.check(due.size() >= 2, "with his drawing clear of her view at the far end and no corner past it he is sent")
@@ -1957,8 +1962,8 @@ func _test_a_route_with_no_corner_past_the_far_end_sends_him_from_the_far_end(t:
 ## street and all of it out of her sight, he is not sent on the first ask, 650 px or more from his street,
 ## but once the place the run stops at is within reach of the centre of her view, as without it.
 func _test_ground_that_stops_the_run_does_not_skip_the_reach(t: TestRunner) -> void:
-	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
-	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	var rows: Array[int] = []
 	for blocked: bool in [false, true]:
 		var map := _street()
@@ -1969,7 +1974,7 @@ func _test_ground_that_stops_the_run_does_not_skip_the_reach(t: TestRunner) -> v
 		var director := _day_one(map, route)
 		var sent_at := -1
 		for row in range(LENGTH - 10, LESSON_ROWS.y - 1, -1):
-			var her := _turned(Vector2i(4, row), true)
+			var her := _turned(_on_her_sidewalk(row), true)
 			var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED,
 					VisibleView.around(her, null))
 			if due.size() >= 2:
@@ -1987,17 +1992,17 @@ func _test_ground_that_stops_the_run_does_not_skip_the_reach(t: TestRunner) -> v
 func _test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(
 		t: TestRunner) -> void:
 	var route := FakeTutorialRoute.new()
-	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
-			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
+			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
 	var director := _day_one(_street(), route)
-	_handed_at(director, HER, 0.1)
-	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	_handed_at(director, _on_her_sidewalk(HER_ROW), 0.1)
+	director.due(0.1, _turned(_on_her_sidewalk(PARK_ROW - 2), true), Vector2.ZERO)
 	var plain := Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
-	var far_end := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var far_end := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	var sent_at := -1
 	var path := PackedVector2Array()
 	for row in range(PARK_ROW + 2, LESSON_ROWS.x):
-		var her := _turned(Vector2i(4, row), true)
+		var her := _turned(_on_her_sidewalk(row), true)
 		var due := director.due(30.0, her, Vector2.DOWN * Tuning.WALK_SPEED,
 				VisibleView.around(her, null))
 		if due.size() >= 2:
@@ -2007,7 +2012,7 @@ func _test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_rea
 	t.check(sent_at >= 0, "the second dog walker is sent walking home")
 	if sent_at < 0:
 		return
-	var her_at := _turned(Vector2i(4, sent_at), true)
+	var her_at := _turned(_on_her_sidewalk(sent_at), true)
 	t.check(path[0].distance_to(far_end) < TILE,
 			"created at the street's far end (%v, the far end %v)" % [path[0], far_end])
 	t.check(far_end.distance_to(her_at) <= plain
@@ -2027,14 +2032,14 @@ func _test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_s
 			% [free, ruled])
 	var route := FakeTutorialRoute.new()
 	route.stalls_street_end = 0
-	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
-			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
+			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
 	var director := _day_one(_street(), route)
-	_handed_at(director, HER, 0.1)
-	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	_handed_at(director, _on_her_sidewalk(HER_ROW), 0.1)
+	director.due(0.1, _turned(_on_her_sidewalk(PARK_ROW - 2), true), Vector2.ZERO)
 	var home_sent := false
 	for row in range(PARK_ROW + 2, LESSON_ROWS.x):
-		var her := _turned(Vector2i(4, row), true)
+		var her := _turned(_on_her_sidewalk(row), true)
 		home_sent = director.due(30.0, her, Vector2.DOWN * Tuning.WALK_SPEED,
 				VisibleView.around(her, null)).size() >= 2
 		if home_sent:
@@ -2048,11 +2053,11 @@ static func _first_sent_from_the_far_end(lead: float, stalls_street_end := -1,
 		placed: Array[EventPlan] = [], map: CityMap = null) -> Array:
 	var route := FakeTutorialRoute.new()
 	route.stalls_street_end = stalls_street_end
-	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
-			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
+			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
 	var director := _day_one(map if map != null else _street(), route, placed)
 	for row in range(LENGTH - 10, LESSON_ROWS.y - 1, -1):
-		var her := _turned(Vector2i(4, row), true)
+		var her := _turned(_on_her_sidewalk(row), true)
 		var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED,
 				VisibleView.around(her + Vector2.UP * lead, null))
 		if due.size() >= 2:
@@ -2085,7 +2090,7 @@ func _test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_h
 ## created at the far end with the whole street between them and asked again every `LESSON_SEND_RETRY`.
 func _test_walking_home_the_same_plan_still_holds_him_back(t: TestRunner) -> void:
 	# Walking home he is created at the end of his street she comes to last, the south end.
-	var far_end := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var far_end := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	var beside := EventPlan.new(Shipped.rows().by_id("cafe_tables"), far_end + Vector2(0.75 * TILE, 0.0))
 	var placed: Array[EventPlan] = [beside]
 	t.check(_sent_walking_home(placed).is_empty() and not _sent_walking_home([]).is_empty(),
@@ -2095,13 +2100,13 @@ func _test_walking_home_the_same_plan_still_holds_him_back(t: TestRunner) -> voi
 ## due that sends him, walking south from the park, or empty.
 static func _sent_walking_home(placed: Array[EventPlan]) -> Array:
 	var route := FakeTutorialRoute.new()
-	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
-			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
+			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
 	var director := _day_one(_street(), route, placed)
-	_handed_at(director, HER, 0.1)
-	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	_handed_at(director, _on_her_sidewalk(HER_ROW), 0.1)
+	director.due(0.1, _turned(_on_her_sidewalk(PARK_ROW - 2), true), Vector2.ZERO)
 	for row in range(PARK_ROW + 2, LESSON_ROWS.x):
-		var her := _turned(Vector2i(4, row), true)
+		var her := _turned(_on_her_sidewalk(row), true)
 		var due := director.due(30.0, her, Vector2.DOWN * Tuning.WALK_SPEED, VisibleView.around(her, null))
 		if due.size() >= 2:
 			return due
@@ -2110,7 +2115,7 @@ static func _sent_walking_home(placed: Array[EventPlan]) -> Array:
 ## **Going to the park, the send still asks the day's rule: a field kept clear across his way refuses him.** What
 ## stays asked of the send once the start's spacing is not: a lethal row's field across his street.
 func _test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him(t: TestRunner) -> void:
-	var middle := _turned(Vector2i(4, (LESSON_ROWS.x + LESSON_ROWS.y) / 2), true)
+	var middle := _turned(_on_her_sidewalk((LESSON_ROWS.x + LESSON_ROWS.y) / 2), true)
 	var field := EventPlan.new(_lethal_by_hand(120.0), middle + Vector2(TILE, 0.0))
 	t.check(field.keeps_its_field_clear(), "a lethal row that is no wall keeps its field clear")
 	var placed: Array[EventPlan] = [field]
@@ -2202,12 +2207,12 @@ func _test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t: Test
 	director.start_day(2, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var before := ""
 	for _i in 5:
-		before += _handed_at(director, Vector2i(4, 70))
-		before += _handed_at(director, HER, 0.1)
+		before += _handed_at(director, _on_her_sidewalk(70))
+		before += _handed_at(director, _on_her_sidewalk(HER_ROW), 0.1)
 	t.check(before == "", "nothing is handed out on the route before the park, lesson (3)'s "
 			+ "street included (%s)" % before)
-	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
-	t.check(_handed_at(director, Vector2i(4, 20), 30.0, Vector2.DOWN) != "",
+	director.due(0.1, _turned(_on_her_sidewalk(PARK_ROW - 2), true), Vector2.ZERO)
+	t.check(_handed_at(director, _on_her_sidewalk(20), 30.0, Vector2.DOWN) != "",
 			"once she has stood in the park the bag runs on the clock on the way home")
 
 ## A fake route that teaches no lesson: every answer about a lesson's street is false.
@@ -2227,7 +2232,7 @@ class _BareRoute extends FakeTutorialRoute:
 ## clock's turn wherever she walks.
 func _test_an_ordinary_day_one_is_not_held(t: TestRunner) -> void:
 	var director := _day_one(_street(), null)
-	t.check(_handed_at(director, Vector2i(4, 70)) != "",
+	t.check(_handed_at(director, _on_her_sidewalk(70)) != "",
 			"a handout comes on the clock with no tutorial route")
 
 ## **The schoolchildren run down her sidewalk from day 2 to day 7** *(minty-hedgehog 13)*: a row of

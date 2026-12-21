@@ -69,7 +69,7 @@ func _process(_delta: float) -> void:
 	call_deferred("_draw_if_occluded")
 
 func _draw_if_occluded() -> void:
-	# Deferred TileMap notifications precede this fallback; never finish before _process.
+	# Deferred draw notifications precede this fallback; never finish before _process.
 	if _executed and not DisplayServer.window_can_draw():
 		_forced += 1
 		RenderingServer.force_draw(false)
@@ -102,7 +102,7 @@ func _finish_frame() -> void:
 	for key: Vector2i in after_chunks:
 		if after_chunks[key] != before_chunks.get(key, 0):
 			sections += (4 if _stepped else 1) - int(before_pending.get(key, 0))
-			if guard.intersects(SceneryGround.bounds(key)):
+			if guard.intersects(SceneryGround.bounds(key, _city.map().grid())):
 				guarded += 1
 			else:
 				ordinary += 1
@@ -140,7 +140,7 @@ func _snapshot() -> Dictionary:
 			pending[key] = job.step
 	var chunks := {}
 	for key: Vector2i in _city.scenery_ground.chunks():
-		var layer: TileMapLayer = _city.scenery_ground.chunks()[key]
+		var layer: SceneryRegion = _city.scenery_ground.chunks()[key]
 		chunks[key] = layer.get_instance_id()
 	return {"pending": pending, "chunks": chunks,
 		"guards": _city.scenery.ordinary_guard_preparations}
@@ -156,7 +156,7 @@ func _run() -> void:
 		_city.schedule_scenery(DevFlags.new(OS.get_cmdline_user_args(), "", true).ground_mode() \
 				as SceneryGround.Mode, false)
 		add_child(_city)
-		RunCity.build(_city, run, CityGenerator.generate(4242))
+		RunCity.build(_city, run, CityGenerator.generate(4242, Lattices.game()))
 		_city.scenery.set_process(false)
 		_city.scenery_ground.set_process(false)
 		_city_mode = _city.scenery_ground.mode()
@@ -237,9 +237,9 @@ func _workload() -> Dictionary:
 	var records: Array[String] = []
 	var water_surfaces := 0
 	var water_cells := 0
-	for layer: TileMapLayer in _city.scenery_ground.chunks().values():
-		for cell in layer.get_used_cells():
-			records.append("%s:%s:%s" % [cell, layer.get_cell_source_id(cell), layer.get_cell_atlas_coords(cell)])
+	for layer: SceneryRegion in _city.scenery_ground.chunks().values():
+		for cell in layer.laid_tiles():
+			records.append("%s:%s:%s" % [cell, layer.source_at(cell), layer.atlas_at(cell)])
 		for child in layer.get_children():
 			if child is SceneryWater:
 				water_surfaces += 1

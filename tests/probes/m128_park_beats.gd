@@ -73,7 +73,7 @@ func _busker_never_fills_the_day(t: TestRunner) -> void:
 	t.add_child(city)
 	RunCity.build(city, run, map)
 
-	var busker_at: Vector2 = map.tile_rect_to_world(CityMap.block_rect(block)).get_center()
+	var busker_at: Vector2 = map.tile_rect_to_world(Lattices.game().block_rect(block)).get_center()
 	var real := Shipped.rows().by_id("busker")
 	var standing_at := busker_at + Vector2(real.core_within(), 0.0)
 
@@ -115,7 +115,7 @@ func _busker_never_fills_the_day(t: TestRunner) -> void:
 ## type a dictionary-or-null return without a Variant, and an empty check reads the same either way.
 func _find_one_block_park() -> Dictionary:
 	for city_seed in SEEDS:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		for block in map.calm_blocks_now():
 			if map.starting_purpose(map.anchor_of(block)) == GameEnums.BlockPurpose.PARK \
 					and map.calm_lot_blocks(block) == 1:
@@ -129,7 +129,7 @@ func _time_to_full_sleep(t: TestRunner, city: City, busker_at: Vector2, standing
 	# A fresh `EventDef`, not the catalogue's own, so the sweep never has to mutate and restore the
 	# live row — only `intensity` varies; everything else is read off the real def so the two can
 	# never quietly drift apart.
-	var draft := EventDraft.new("busker")
+	var draft := EventDraft.new("busker", Lattices.game())
 	draft.field(FieldSpec.of(intensity, real.core_within(), real.heard_within())
 			.pulsing_every(real.pulses_every()))
 	draft.warning(WarningSpec.lasting(real.telegraphs_for()))
@@ -259,7 +259,7 @@ func _busker_street_side(t: TestRunner) -> void:
 	# A plain `EventDef`, not the catalogue's own — `emission_at()` only reads `intensity`,
 	# inner radius, outer radius and flock (none by default), so this is the M117 busker
 	# in every field the comparison cares about.
-	var before_draft := EventDraft.new("")
+	var before_draft := EventDraft.new("", Lattices.game())
 	before_draft.field(FieldSpec.of(OLD_BUSKER_INTENSITY, OLD_BUSKER_INNER, OLD_BUSKER_OUTER))
 	var before_def := before_draft.build()
 	var after_def := Shipped.rows().by_id("busker")
@@ -267,7 +267,7 @@ func _busker_street_side(t: TestRunner) -> void:
 	var before_total := 0.0
 	var after_total := 0.0
 	for city_seed in SEEDS:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("m128:%d" % city_seed)
 		var no_one_shots: Array[String] = []
@@ -322,7 +322,7 @@ func _playground_settles(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(city_seed))
+		RunCity.build(city, run, CityGenerator.generate(city_seed, Lattices.game()))
 		var consumed: Array[String] = []
 		var spec := DaySpec.for_day(1)
 		RigStreets.begin(city.streets(), city.map(), spec)

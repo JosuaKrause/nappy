@@ -102,7 +102,7 @@ func _label(hud: Hud, node_name: String) -> Label:
 	return hud.find_child(node_name, true, false) as Label
 
 func _pursuer() -> EventInstance:
-	var draft := EventDraft.new("test_pursuer")
+	var draft := EventDraft.new("test_pursuer", Lattices.game())
 	draft.pursuit(PursuitSpec.at(0.0))
 	draft.warning(WarningSpec.lasting(2.0))
 	var def := draft.build()

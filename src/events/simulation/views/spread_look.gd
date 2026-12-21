@@ -85,7 +85,7 @@ func _spread_extent(along: float, thickness: float) -> Vector2:
 ##
 ## **On the screen it is drawn in slices** (`_build_the_slices()`), one per segment, each standing
 ## at its own feet, so a run going away from the camera sorts slice by slice against her: on this
-## node's own canvas, or the band's, nothing is drawn here. On any other canvas — a rim tracing the
+## node's own canvas nothing is drawn here. On any other canvas — a rim tracing the
 ## whole picture — it is drawn whole, in the order its slices draw it. `origin` moves the whole
 ## spread, its shadow included, to a local point other than the event's own — which is what a body
 ## left standing while its owner walks away needs (`RoadblockLook._draw_roadblock()`,
@@ -266,10 +266,10 @@ var _slice_feet := PackedVector2Array()
 ## Whether this look is drawn in slices, so they are built again if it re-enters the tree.
 var _sliced := false
 
-## Whether a picture drawn on `canvas` is left to the slices: on the event's own canvas, or the
-## band's, once its slices stand.
+## Whether a picture drawn on `canvas` is left to the slices: on the event's own canvas, once its
+## slices stand.
 func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
-	return not _slices.is_empty() and (canvas == event or canvas == band_node())
+	return not _slices.is_empty() and canvas == event
 
 ## Where each slice of this look's picture stands its feet, from the body, in draw order; empty for
 ## a look drawn on the event's node alone.

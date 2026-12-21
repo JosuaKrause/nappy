@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_step_onto_the_road_or_calm_ground_is_told_once(t)
 	_test_a_step_into_a_place_of_the_route_is_told_once(t)
 	_test_each_section_is_won_at_its_own_goal(t)
+	_test_a_way_out_is_as_deep_as_its_last_row(t)
 	for child in t.get_children():
 		if not child in standing:
 			child.free()
@@ -43,6 +44,9 @@ func _rig(t: TestRunner) -> DayController:
 ## A map that answers only what `DayController` asks of the ground under her: sidewalk left of
 ## x = 100, road to x = 200, a park beyond.
 class StripMap extends CityMap:
+	func _init() -> void:
+		super(Lattices.game())
+
 	## Overrides CityMap.tile_type_at_world.
 	func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 		if world_position.x < 100.0:
@@ -88,7 +92,7 @@ class PlacedRoute extends TutorialRoute:
 	var _placed := {}
 
 	func _init() -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
 				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 
 	## Puts `place` on `tile`.
@@ -354,7 +358,8 @@ func _test_each_section_is_won_at_its_own_goal(t: TestRunner) -> void:
 	var city := _rig(t)
 	city.use_the_spec(DaySpec.for_section(DaySpec.Section.CITY, 180.0))
 	city.spec().use_exits({CityExit.Kind.TUNNEL: Vector2(1000.0, 0.0),
-			CityExit.Kind.BRIDGE: Vector2(-1000.0, 0.0)})
+			CityExit.Kind.BRIDGE: Vector2(-1000.0, 0.0)}, Lattices.up().road_px(),
+			Lattices.across().frontage_tile_px())
 	city.day_finished.connect(on_finished)
 	city.start(180.0)
 	city.reach_the_exit()
@@ -367,7 +372,7 @@ func _test_each_section_is_won_at_its_own_goal(t: TestRunner) -> void:
 	t.check(results.is_empty(),
 			"a tile short of the bridge's last row she is still in the city (%s)" % [results])
 	# On the last row, at the carriageway's far side, she is on the bridge.
-	_her.global_position = Vector2(-1000.0 + Tuning.carriageway_width() * 0.5 - 1.0,
+	_her.global_position = Vector2(-1000.0 + Lattices.widest_road_px() * 0.5 - 1.0,
 			float(Tuning.TILE_SIZE) * 0.5 - 1.0)
 	city.tick(0.016)
 	t.check(results == [GameEnums.DayResult.WON] and city.exit_taken() == CityExit.Kind.BRIDGE,
@@ -383,3 +388,21 @@ func _test_each_section_is_won_at_its_own_goal(t: TestRunner) -> void:
 	day.tick(0.016)
 	t.check(results.is_empty(), "a day is won by neither (%s)" % [results])
 	day.free()
+
+## **A way out is won on the whole of its last row, however deep that is**: on the widths the player chose the row is
+## 36 px deep, so 17 px from its middle, with 1 px of the row left before her, the section is won, and 19 px from it, on
+## the row before, it is not.
+func _test_a_way_out_is_as_deep_as_its_last_row(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	for along: float in [-19.0, -17.0, 17.0, 19.0]:
+		var city := _rig(t)
+		city.use_the_spec(DaySpec.for_section(DaySpec.Section.CITY, 180.0))
+		city.spec().use_exits({CityExit.Kind.TUNNEL: Vector2(1000.0, 500.0)}, lattice.up().road_px(),
+				lattice.across().frontage_tile_px())
+		city.start(180.0)
+		_her.global_position = Vector2(1000.0, 500.0 + along)
+		city.tick(0.016)
+		var won := absf(along) < 18.0
+		t.check(city.is_running() != won, "%.0f px from the middle of a row 36 px deep, the section is %s"
+				% [along, "won" if won else "still on"])
+		city.free()

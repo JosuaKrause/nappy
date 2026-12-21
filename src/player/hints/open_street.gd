@@ -7,7 +7,7 @@ extends RefCounted
 ## the noise would teach the wrong reason (inbox #2066 in velvet-kestrel).
 ##
 ## **It asks whole tiles, never places**: the walk goes from her tile one tile at a time along the street's axis to the
-## thing's tile inclusive, and across it from `-ACROSS_TILES` to `+ACROSS_TILES` inclusive, so the answer does not
+## thing's tile inclusive, and across it a street's whole width either way (`StreetSection.width()` of the street she walks), so the answer does not
 ## depend on where in her tile she stands or on how the steps fall. A sample that skips a tile says *not that way* of a
 ## thing beyond a seal.
 ##
@@ -17,9 +17,6 @@ extends RefCounted
 ## own (`CityMap.street_runs_along()`), so a body in a junction box or on a street across it is another street's business.
 ##
 ## Made once with the map and asked of each thing a look sorts that could be *not that way*; keeps nothing.
-
-## How many tiles either side of her way's middle are asked: a street is six wide.
-const ACROSS_TILES := 6
 
 var _map: CityMap
 var _back: WayBack
@@ -38,10 +35,11 @@ func is_open_through(way: HerWay, at: Vector2, own: Rect2) -> bool:
 	var from := _map.world_to_tile(way.start())
 	var to := _map.world_to_tile(at)
 	var tiles_on := (to - from).x * step.x + (to - from).y * step.y
+	var width := _map.lattice().streets(step.y != 0).width()
 	for i in range(0, tiles_on + 1):
-		for k in range(-ACROSS_TILES, ACROSS_TILES + 1):
+		for k in range(-width, width + 1):
 			var tile := from + step * i + across * k
-			if own.has_point(WorldMap.centre_of(tile)):
+			if own.has_point(_map.tile_to_world(tile)):
 				continue
 			if _map.street_runs_along(tile) == runs and _is_shut(tile):
 				return false

@@ -7,10 +7,14 @@ extends RefCounted
 ## is the question everything that reasons about geometry has to ask first.
 
 var _def: EventDef
+## The row the plan was made with, as its maker handed it: what `_def` is fitted from when the plan's
+## place moves (`_fit_to_its_street()`).
+var _declared: EventDef
 var _position: Vector2
 var _path := PackedVector2Array()
 ## Which way it is drawn facing, for a stationary event whose siting decided that. A mobile
-## one gets its facing from the direction it is travelling and ignores this. A lorry backing
+## one gets its facing from the direction it is travelling and ignores this. A vehicle parked on a
+## sidewalk heads the way the lane beside it goes (`PlanBuilder.parked_heading()`). A lorry backing
 ## into a yard has to have its back to the yard, and only the placement knows which side of the
 ## street the yard is on.
 var _facing := Vector2.RIGHT
@@ -65,7 +69,8 @@ var _lethal_and_standing := false
 
 func _init(definition: EventDef, at: Vector2,
 		route := PackedVector2Array()) -> void:
-	_def = definition
+	_declared = definition
+	_def = definition.on_the_street_at(at) if definition else null
 	_position = at
 	_path = route
 	if definition:
@@ -264,6 +269,7 @@ func stand_where(sited: EventPlan) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
 	_position = sited._position
+	_fit_to_its_street()
 	_path = sited._path
 	_facing = sited._facing
 	_role = sited._role
@@ -274,9 +280,18 @@ func came_at(at: Vector2) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
 	_position = at
+	_fit_to_its_street()
+
+## **Takes the row as it is for the street the plan stands on** (`EventDef.on_the_street_at()`): a
+## body that spans its street is as long as that street is wide, whichever street its place moved to.
+## Fitted from the row the plan was made with and never from the copy it holds, so a plan moved back to
+## the street the row is for holds the row itself, and each width has its one copy in the row's cache.
+func _fit_to_its_street() -> void:
+	if _declared:
+		_def = _declared.on_the_street_at(_position)
 
 ## Turns the plan to face `direction`: a crew faces the wall it pastes, the plan builder backs a
-## van in, the region planner sets a door body's axis.
+## lorry in and heads a parked van along its street, the region planner sets a door body's axis.
 func face(direction: Vector2) -> void:
 	_facing = direction
 
@@ -652,8 +667,8 @@ func is_a_boom() -> bool:
 func detains_again() -> bool:
 	return _def.detains_again()
 
-## Which way it is drawn facing, as its siting decided: along its street for a door's
-## bodies, so a door's line is read off them.
+## Which way it is drawn facing, as its siting decided: along its street for a parked vehicle, with
+## the traffic beside it, and for a door's bodies, so a door's line is read off them.
 func faces() -> Vector2:
 	return _facing
 

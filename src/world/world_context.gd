@@ -75,7 +75,7 @@ func excitement_sources_at(world_position: Vector2) -> Array:
 func add_entity(node: Node, layer: int = DrawLayer.Layer.ENTITIES) -> void:
 	layers().node(layer).add_child(node)
 
-## **The park's people standing in `area`** (`ParkFigure`, the still figures every park has) and not
+## **The park's people standing in `area`** (`ParkFigure`, the figures every park has) and not
 ## yet gone, for what empties a park while she walks: day 12's cordon, which walks them out
 ## (`ParkCordon`). None in this base, a world with no parks.
 func park_people_within(_area: Rect2) -> Array[ParkFigure]:

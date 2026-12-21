@@ -25,7 +25,7 @@ const RECIPE_SEED := 11
 const MAST_AT := Vector2(3440, 1936)
 
 func run(t: TestRunner) -> void:
-	var loaded := SceneRecipe.load_file("res://scene-recipes/trailer-trucks.json")
+	var loaded := SceneRecipe.load_file("res://scene-recipes/trailer-trucks.json", Lattices.game())
 	var loaded_data: Dictionary = loaded.data
 	var data: Dictionary = loaded_data.duplicate(true)
 	var setup := {"day": 13, "player": {"at": [16, 16]}}
@@ -92,7 +92,7 @@ func _test_a_fallen_tree_empties_its_pit_before_the_trees_are_refreshed(t: TestR
 	var once: Array[int] = [1]
 	var then_none: Array[int] = [1, 0]
 	var selected := Vector3i(-1, -1, -1)
-	for key: Vector3i in StreetTrees.segment_keys_with_trees(made.map):
+	for key: Vector3i in made.map.fixtures().streets_with(Fixture.Kind.STREET_TREE):
 		if SealPlanner.may_seal(made.map, spec, made.streets.route_tree(),
 				made.map.street_network().by_key(key)):
 			selected = key
@@ -120,10 +120,10 @@ func _test_a_fallen_tree_empties_its_pit_before_the_trees_are_refreshed(t: TestR
 
 ## The street trees' pits the day has emptied (`CityMap.is_tree_pit_emptied()`, what the city reads
 ## to hide a tree).
-func _emptied_pits(map: CityMap) -> Array[StreetTrees.Planted]:
-	var emptied: Array[StreetTrees.Planted] = []
-	for pit in StreetTrees.planted(map):
-		if map.is_tree_pit_emptied(pit.tile):
+func _emptied_pits(map: CityMap) -> Array[Fixture]:
+	var emptied: Array[Fixture] = []
+	for pit in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		if map.is_tree_pit_emptied(pit.tile()):
 			emptied.append(pit)
 	return emptied
 
@@ -239,7 +239,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	var segment := made.map.street_network().by_key(street)
 	var left_alone := SealPlanner.seal_street(Shipped.rows(), made.map, segment,
 			SealPlanner.candidate_named(SealPlanner.FALLEN_TREE_SEAL_ID), made.streets.route_tree(),
-			StreetTrees.footprint_tiles(made.map), [] as Array[Vector2i], false)
+			made.map.fixtures().refused_tiles(), [] as Array[Vector2i], false)
 	var reaches := false
 	for body in left_alone.bodies():
 		reaches = reaches or made.map.main_road_covered_by(body.body_at(), body.blocking_radius())
@@ -297,7 +297,7 @@ func _test_an_authored_soft_seal_stands_as_the_days(t: TestRunner, built: Dictio
 	if cafe != null and street != null:
 		var expected := SealPlanner.seal_street(Shipped.rows(), map, street, cafe,
 				made.streets.route_tree(),
-				StreetTrees.footprint_tiles(map), [] as Array[Vector2i],
+				map.fixtures().refused_tiles(), [] as Array[Vector2i],
 				not spec.seals_off_the_main_road())
 		var key := street.key()
 		var setup: Dictionary = data.setup
@@ -323,7 +323,7 @@ func _test_an_authored_soft_seal_stands_as_the_days(t: TestRunner, built: Dictio
 		for tile in map.rect_tiles(street.tile_rect()):
 			if not map.passable(tile, Mover.of(Mover.SOFT_SEALS)):
 				shut += 1
-		t.check(shut == 2 * Tuning.SIDEWALK_WIDTH,
+		t.check(shut == 2 * Lattices.game().sidewalk(),
 				"and both its sidewalks are shut to walkers there (%d tiles)" % shut)
 		setup.erase("seals")
 	_free(stood)
@@ -457,7 +457,7 @@ func _views_of(locations: DayLocations) -> Array[int]:
 ## walkers than the recipe's area and multiplier asked for (8,444 of the 8,540 asked, read off the
 ## real crowd for this recipe once), and the install says so.
 func _test_an_oversized_uniform_population_is_refused(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var oversized: Dictionary = recipe.duplicate(true)
 	oversized.setup = {"day": 1, "background": {"crowd": true, "crowd_scope": "city",
 			"uniform_walkers": true, "walker_multiplier": 4}}

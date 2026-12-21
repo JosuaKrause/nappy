@@ -27,15 +27,15 @@ const REACH := 36.0
 ## The library is the city's, handed by the director (`atlas`); a contact nobody handed one makes
 ## its own.
 const ATLAS_GROUP := &"decoration"
-## The two prepared pictures a pickup draws from (`docs/GRAPHICS.md`, "M100 — Small, real, and
-## nobody's").
+## The two prepared pictures a pickup draws from (`docs/GRAPHICS.md`): a paper boat, and the same boat
+## with the line she adds under it.
 const MARK := &"props/chalk_mark"
 const MARK_TOUCHED := &"props/chalk_mark_touched"
 
 var step: ResistanceSteps.Step
 var _is_done := false
 ## How close she must be for this contact's touch to complete: `REACH` for a bare point with no
-## size of its own (a chalk mark), `ResistanceDirector.DOOR_REACH` for a door on a facade (day 8's,
+## size of its own (a chalk mark), `Building.door_reach()` for a door on a facade (day 8's,
 ## the last night's), the mast's body reach on day 11 — and, for a chalk mark, how far out its
 ## guard's band is worked from (`ResistanceDirector._maybe_set_a_trap()`; the roadblock's guard is
 ## worked from its body's own reach instead).
@@ -59,14 +59,23 @@ var _rider_offset := Vector2.ZERO
 ## The baked atlas pages this contact draws from (`AtlasLibrary`), handed by its director before
 ## it is added; a contact nobody handed one makes its own when it first enters the tree.
 var _atlas: AtlasLibrary = null
+## What the mark is laid through (`SceneryDrawer`), handed by its director before it is added; a
+## contact nobody handed one makes its own when it first enters the tree.
+var _drawer: SceneryDrawer = null
 
 ## Hands this the atlas library its pictures are read from, once, before it enters the tree.
 func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
+## Hands this what its mark is laid through, before it enters the tree.
+func draw_through(drawer: SceneryDrawer) -> void:
+	_drawer = drawer
+
 func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
+	if _drawer == null:
+		_drawer = SceneryDrawer.new()
 	_atlas.acquire(ATLAS_GROUP)
 
 func _exit_tree() -> void:
@@ -230,12 +239,17 @@ func draws_a_mark() -> bool:
 ## The chalk mark itself — `chalk_mark.svg` untouched, `chalk_mark_touched.svg` once the task is
 ## done, drawn from the `decoration` atlas group exactly as prepared, centre-anchored on this
 ## node's own position. "A picture is an asset, never code": the mark is a prepared picture, and
-## the two pictures carry the 11px-radius circle and cross at the 32×32 scale, so its size and
-## its reading on the pavement come from the art.
+## the two pictures carry the paper boat at the 32×32 scale, the touched one with her line under it,
+## so its size and its reading on the alley's ground come from the art.
+##
+## **An untouched mark's strength rises and falls between half and full, and a touched one stands at
+## full strength**, whatever it had at the moment of the touch: her line is the confirmation, and it
+## has to answer "how do I know I stepped on the chalk" (PLAYTEST-50) every time.
 func _draw_chalk() -> void:
 	var picture := MARK_TOUCHED if _is_done else MARK
 	var texture := _atlas.region(picture)
 	if not texture:
 		return
-	var flicker := 0.75 + 0.25 * sin(_pulse * 2.0)
-	draw_texture(texture, -texture.get_size() * 0.5, Color(1.0, 1.0, 1.0, flicker))
+	var strength := 1.0 if _is_done else 0.75 + 0.25 * sin(_pulse * 2.0)
+	_drawer.draw(self, texture, Rect2(-texture.get_size() * 0.5, texture.get_size()), Rect2(),
+			Color(1.0, 1.0, 1.0, strength))

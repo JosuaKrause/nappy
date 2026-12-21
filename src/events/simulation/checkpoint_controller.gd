@@ -474,14 +474,14 @@ func _start_the_crossing_warning(crossed: EventInstance, here: Vector2) -> bool:
 	return true
 
 ## The index in `_held_crossings` of the held crossing on `door`'s line (the same cross-street line,
-## within a street's width of the body she crossed), or -1.
+## within the widest street's width of the body she crossed), or -1.
 func _held_crossing_on(door: EventInstance) -> int:
 	var axis := door.facing_now()
 	for i in _held_crossings.size():
 		var at: Vector2 = _held_crossings[i][0]
 		var facing: Vector2 = _held_crossings[i][1]
 		if absf(facing.dot(axis)) >= 0.99 and absf((door.global_position - at).dot(axis)) <= 1.0 \
-				and door.global_position.distance_to(at) <= Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
+				and door.global_position.distance_to(at) <= door.row().lattice().widest_street_px():
 			return i
 	return -1
 
@@ -589,7 +589,7 @@ func _hut_that_warns(door: EventInstance, here: Vector2) -> EventInstance:
 			continue
 		# This door's own huts only: another door further along the same line is another street's.
 		if instance.global_position.distance_to(door.global_position) \
-				> Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
+				> door.row().lattice().widest_street_px():
 			continue
 		var range_to := instance.global_position.distance_to(here)
 		if range_to > farthest_at:

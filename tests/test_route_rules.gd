@@ -20,9 +20,10 @@ extends RefCounted
 ##   A row with no body but a reach over it (the curfew announcement) is refused by the cost of walking
 ##   past it alone, and allowed out of its reach; a delivery van alone across the band is refused by
 ##   her own body not passing beside it alone, its cost closing no run.
-## - **The pacing opening:** with a man shouting pacing his beat on a route street, some tile of that
-##   street (its whole ground, on a stand-in corridor that only puts the street on the routes) holds a delivery van that would close the opening his beat leaves, and the rule refuses
-##   it there; with no man there, the same van at the same tile is allowed.
+## - **The pacing opening:** a man shouting paces one sidewalk of a route street, west and then east, his lens
+##   never off a stretch of it, so the other sidewalk is her way along the street. A delivery van on any tile
+##   the day offers it there is refused, and he is refused where the van stands first; with no man there the
+##   same van is allowed. The stand-in corridor only puts the street on the routes.
 ## - **The route's ground:** a barricade (a body 62px each way) on the alley a route runs down is
 ##   refused, and the same barricade on the same alley four tiles beside the route stands; an
 ##   abduction, whose 22px body stops short of the route a tile away and whose 54px lethal inner
@@ -60,6 +61,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t)
 	_test_the_home_street_is_part_of_her_line(t)
 	_test_the_home_street_is_part_of_her_line_in_the_real_corridor(t)
+	_test_a_carriageway_tile_is_one_of_the_road_of_the_street_it_is_in(t)
 
 ## `id` built at `tile` of `map` as the day builds it, given a counted role so it is asked about.
 static func _at(map: CityMap, id: String, tile: Vector2i) -> EventPlan:
@@ -86,7 +88,7 @@ const PACING_STREET_TILE := Vector2i(38, 44)
 static func _walked_corridor(map: CityMap) -> FakeCorridor:
 	var street := map.street_network().segment_containing(WALKED_STREET_TILE)
 	var tiles: Array[Vector2i] = []
-	var band := Corridor.sidewalk_bands(street.tile_rect(), street.horizontal)[1]
+	var band := Lattices.game().sidewalk_bands(street.tile_rect(), street.horizontal)[1]
 	for y in range(band.position.y, band.end.y):
 		for x in range(band.position.x, band.end.x):
 			tiles.append(Vector2i(x, y))
@@ -115,7 +117,7 @@ func _test_a_body_closing_a_route_sidewalk_is_refused(t: TestRunner) -> void:
 			% walked.size())
 	var band: Rect2i = walked[0][1]
 	var middle := band.get_center()
-	var far := middle + Vector2i(0, CityMap.period() * 3)
+	var far := middle + Vector2i(0, Lattices.across().period() * 3)
 	var on_it := _at(map, "burst_water_main", middle)
 	var away := _at(map, "burst_water_main", far)
 	t.check(on_it != null and away != null, "the body stands on both")
@@ -191,7 +193,7 @@ func _test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t: T
 	var rule := RouteSidewalkRule.new(map, corridor)
 	var band: Rect2i = corridor.walked_sidewalks(map)[0][1]
 	var middle := band.get_center()
-	var far := middle + Vector2i(0, CityMap.period() * 3)
+	var far := middle + Vector2i(0, Lattices.across().period() * 3)
 	var on_it := _at(map, "curfew_announce", middle)
 	var away := _at(map, "curfew_announce", far)
 	t.check(on_it != null and away != null and on_it.obstructs_within() == 0.0
@@ -223,33 +225,62 @@ func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestR
 
 ## A tile on a street no route runs along, a street away from the walked one in the cases above.
 static func _far_from_the_routes() -> Vector2i:
-	return WALKED_STREET_TILE + Vector2i(0, CityMap.period() * 3)
+	return WALKED_STREET_TILE + Vector2i(0, Lattices.across().period() * 3)
 
+## **A van that shuts the sidewalk a man's beat leaves her is refused**, whichever way he walks: from the middle of the
+## north sidewalk, eight tiles west or east, his lens is never off a stretch of it, and the south one is her way along
+## the street. A delivery van on any tile the day offers it there (`RowGround`) stands across that sidewalk and leaves
+## under the 28px she needs on both sides of it, while what it charges her for covers one of the two tiles alone. Each
+## beat is drawn on a seed of its own, so both ways are asked every run.
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var map := _alley_map()
 	var corridor := _routed_street_corridor(map)
 	var rule := PacingOpeningRule.new(map, corridor)
-	var street := map.street_network().segment_containing(PACING_STREET_TILE).tile_rect()
-	var man := _at(map, "homeless_yeller", street.get_center())
-	t.check(man != null and man.walks().size() >= 2, "a man shouting paces a beat on the route street")
-	man.give_role(GameEnums.BlockerRole.FRICTION)
-	var around: Array[EventPlan] = [man]
-	var refused_with := 0
-	var allowed_without := 0
-	for y in range(street.position.y, street.end.y):
-		for x in range(street.position.x, street.end.x):
-			var tile := Vector2i(x, y)
-			var van := _at(map, "delivery_van", tile)
-			if van == null or rule.allows(van, tile, around, around):
-				continue
-			refused_with += 1
-			if rule.allows(van, tile, NONE, NONE):
-				allowed_without += 1
-	t.check(refused_with > 0, "with a man pacing a route street, a van closing his beat's opening is refused (%d tiles)"
-			% refused_with)
-	t.check(allowed_without == refused_with,
-			"and every one of those vans is allowed with no man there (%d of %d)"
-			% [allowed_without, refused_with])
+	var segment := map.street_network().segment_containing(PACING_STREET_TILE)
+	var street := segment.tile_rect()
+	var offered := EventScheduler.row_ground(map, corridor).offers_for_role(
+			Shipped.rows().by_id("delivery_van"), GameEnums.BlockerRole.WALL)
+	# How far along the street he starts, the seed his beat is drawn on and the way that seed sends him.
+	for beat: Array in [[3, 1, -1], [4, 2, 1]]:
+		var start := street.position + Vector2i(int(beat[0]), 0)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(beat[1])
+		var man := GamePlanBuilder.over(map).build(Shipped.rows().by_id("homeless_yeller"), start, rng,
+				segment.run_rect())
+		man.give_role(GameEnums.BlockerRole.FRICTION)
+		var west := int(beat[2]) < 0
+		var way := "west" if west else "east"
+		t.check(man.walks().size() == 2 and (man.walks()[1].x < man.walks()[0].x) == west,
+				"the man shouting paces %s along the route street" % way)
+		t.check(rule.allows(man, start, NONE, NONE), "walking %s he leaves her a way along it by himself" % way)
+		var around: Array[EventPlan] = [man]
+		var asked := 0
+		var refused := 0
+		var refused_beside_him := 0
+		var allowed_alone := 0
+		var he_is_refused := 0
+		for y in range(street.position.y, street.end.y):
+			for x in range(street.position.x, street.end.x):
+				var tile := Vector2i(x, y)
+				if not offered.has(tile):
+					continue
+				var van := _at(map, "delivery_van", tile)
+				var stands: Array[EventPlan] = [van]
+				var allowed := rule.allows(van, tile, around, around)
+				if y < segment.tile_rect().position.y + segment.section().road_start():
+					refused_beside_him += 0 if allowed else 1
+					continue
+				asked += 1
+				refused += 0 if allowed else 1
+				allowed_alone += 1 if rule.allows(van, tile, NONE, NONE) else 0
+				he_is_refused += 0 if rule.allows(man, start, stands, stands) else 1
+		t.check(asked == street.size.x and refused == asked,
+				"with him walking %s a van is refused on every tile of the sidewalk he leaves open (%d of %d)"
+				% [way, refused, asked])
+		t.check(refused_beside_him == 0, "and on none of the sidewalk he shuts himself (%d)" % refused_beside_him)
+		t.check(allowed_alone == asked, "each of those vans is allowed with no man there (%d of %d)"
+				% [allowed_alone, asked])
+		t.check(he_is_refused == asked, "and with the van there first he is refused (%d of %d)" % [he_is_refused, asked])
 
 # ------------------------------------------------------------- the route's ground ---
 
@@ -288,19 +319,19 @@ class _Route extends Corridor:
 static func _alley_map() -> CityMap:
 	var map := StreetMap.full()
 	map.lay_home(HOME)
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
-	for y in range(origin.y, origin.y + Tuning.BLOCK_SIZE):
-		for x in range(origin.x, origin.x + Tuning.BLOCK_SIZE):
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
+	for y in range(origin.y, origin.y + Lattices.game().block()):
+		for x in range(origin.x, origin.x + Lattices.game().block()):
 			map.set_tile(Vector2i(x, y), GameEnums.TileType.ALLEY)
 	return map
 
 static func _alley_route() -> _Route:
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
 	var tiles: Array[Vector2i] = []
-	for y in range(origin.y, origin.y + Tuning.BLOCK_SIZE):
+	for y in range(origin.y, origin.y + Lattices.game().block()):
 		for x: int in ROUTE_COLUMNS:
 			tiles.append(Vector2i(x, y))
-	for x in range(origin.x, origin.x + Tuning.BLOCK_SIZE):
+	for x in range(origin.x, origin.x + Lattices.game().block()):
 		for y: int in ROUTE_SIDEWALK_ROWS:
 			tiles.append(Vector2i(x, y))
 	return _Route.new(tiles)
@@ -347,8 +378,8 @@ func _test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t: TestR
 	var map := _alley_map()
 	var route := _alley_route()
 	var counting := RouteGroundRule.new(map, route, true, _home_street(map))
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
-	var middle := origin.x + Tuning.BLOCK_SIZE / 2
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
+	var middle := origin.x + Lattices.game().block() / 2
 	var across := Vector2i(middle, ROUTE_SIDEWALK_ROWS[1])
 	var far := Vector2i(middle, FAR_SIDEWALK_ROW)
 	t.check(map.tile_at(across) == GameEnums.TileType.SIDEWALK
@@ -380,9 +411,9 @@ func _test_a_lens_over_a_routes_ground_off_the_streets_is_refused(t: TestRunner)
 			"the man shouting has no body and counts against her line")
 	t.check(not rule.allows(man, Vector2i(beside, ALLEY_ROW - 3), NONE, NONE),
 			"pacing the alley beside the route, his lens over the route's tiles, he is refused")
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
 	var far := _pacing(map, Vector2i(origin.x + 1, FAR_SIDEWALK_ROW),
-			Vector2i(origin.x + Tuning.BLOCK_SIZE - 2, FAR_SIDEWALK_ROW))
+			Vector2i(origin.x + Lattices.game().block() - 2, FAR_SIDEWALK_ROW))
 	t.check(rule.allows(far, Vector2i(origin.x + 1, FAR_SIDEWALK_ROW), NONE, NONE),
 			"pacing the far side of the street north of the block, his lens short of the alley, he stands")
 	var counting := RouteGroundRule.new(map, route, true, _home_street(map))
@@ -406,7 +437,7 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 	var rule := RouteLineRule.new(RouteLineGround.new(map, corridor))
 	var burst := Shipped.rows().by_id("burst_water_main")
 	var home := home_street.tile_rect().get_center()
-	var far := home + Vector2i(0, CityMap.period() * 3)
+	var far := home + Vector2i(0, Lattices.across().period() * 3)
 	var on_the_home_street := EventPlan.new(burst, map.tile_to_world(home))
 	var off_the_routes := EventPlan.new(burst, map.tile_to_world(far))
 	t.check(_crosses_the_street_and_stops_short_of_its_boxes(burst, on_the_home_street),
@@ -418,8 +449,8 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 			"in the middle of a street far from the home street it stands")
 
 static func _crosses_the_street_and_stops_short_of_its_boxes(burst: EventDef, plan: EventPlan) -> bool:
-	var half_a_street := Tuning.STREET_WIDTH * Tuning.TILE_SIZE / 2.0
-	var half_a_block := Tuning.BLOCK_SIZE * Tuning.TILE_SIZE / 2.0
+	var half_a_street := Lattices.across().width_px() / 2.0
+	var half_a_block := Lattices.game().block() * Tuning.TILE_SIZE / 2.0
 	return plan.counts_against_the_line() \
 			and burst.line_reach() > half_a_street - Tuning.TILE_SIZE / 2.0 \
 			and burst.line_reach() < half_a_block - Tuning.TILE_SIZE / 2.0
@@ -448,3 +479,18 @@ func _test_the_home_street_is_part_of_her_line_in_the_real_corridor(t: TestRunne
 			"in the middle of the home street the real corridor carries, it is refused")
 	t.check(rule.allows(EventPlan.new(burst, map.tile_to_world(far)), far, NONE, NONE),
 			"in the middle of a street far from every route it stands")
+
+## **Which tiles of a street are carriageway is that street's own**: on a lattice whose streets up the screen are seven tiles
+## wide (road at offsets 2 to 4: x = 17 to 19 of the street at x = 15) and across it six (road at offsets 2 and 3: y = 16
+## and 17 of the street at y = 14), a tile at the third road offset of the street up is carriageway where the street across
+## has only sidewalk, and the tiles of a street laid by hand answer as its own width lays them.
+func _test_a_carriageway_tile_is_one_of_the_road_of_the_street_it_is_in(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.seven_up_six_across(8, 2))
+	Lattices.lay_a_street(map, Vector2i(15, 0), 12, true)
+	Lattices.lay_a_street(map, Vector2i(22, 14), 8, false)
+	for x in range(15, 22):
+		t.check(RouteSidewalkRule.is_a_carriageway_tile(map, Vector2i(x, 9), false) == (x >= 17 and x <= 19),
+				"column %d of the street running up is %s" % [x, "road" if x >= 17 and x <= 19 else "sidewalk"])
+	for y in range(14, 20):
+		t.check(RouteSidewalkRule.is_a_carriageway_tile(map, Vector2i(25, y), true) == (y >= 16 and y <= 17),
+				"row %d of the street running across is %s" % [y, "road" if y >= 16 and y <= 17 else "sidewalk"])

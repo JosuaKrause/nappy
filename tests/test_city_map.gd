@@ -42,13 +42,15 @@ const _ALL_LAYERS := Mover.GROUND | Mover.POSTS | Mover.TODAY
 
 func run(t: TestRunner) -> void:
 	for seed_value in SEEDS:
-		var original := CityGenerator.generate(seed_value)
+		var original := CityGenerator.generate(seed_value, Lattices.game())
 		_test_a_copy_keeps_the_generators_guarantees(t, original, seed_value)
 		_test_a_copy_answers_what_the_map_answers(t, original, seed_value)
 		_test_a_copy_taken_during_a_day_carries_the_days_record(t, original, seed_value)
 		_test_what_one_map_is_handed_leaves_the_other_alone(t, original, seed_value)
 		_test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t, original, seed_value)
 		_test_a_restored_map_captures_what_it_was_restored_from(t, original, seed_value)
+	_test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(t)
+	_test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(t)
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
@@ -60,7 +62,7 @@ func run(t: TestRunner) -> void:
 ## a stale one is cached, then the writer or switch runs, then each list equals a fresh scan. A
 ## missing drop in any one of them fails its own pair. Hand-drawn, since each case is a few tiles.
 func _test_the_tiles_of_a_type_follow_the_scene_edges(t: TestRunner) -> void:
-	var map := CityMap.new(_SCENE_EDGE_SIZE)
+	var map := CityMap.new(Lattices.game(), _SCENE_EDGE_SIZE)
 	_around(t, map, "set_tile", func() -> void:
 		map.set_tile(Vector2i(3, 3), GameEnums.TileType.SIDEWALK))
 	_around(t, map, "fill_rect", func() -> void:
@@ -107,7 +109,7 @@ func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: St
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)
 ## reads them again.
 func _test_a_new_day_moves_the_day_record(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEEDS[0])
+	var map := CityGenerator.generate(SEEDS[0], Lattices.game())
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	var before := map.day_record_version()
@@ -125,9 +127,48 @@ func _test_a_restored_map_captures_what_it_was_restored_from(t: TestRunner, orig
 			"seed %d: the capture holds the block arcs" % seed_value)
 	t.check(_comparable(original.copy().capture()) == facts,
 			"seed %d: the copy captures what the map captures" % seed_value)
-	var restored := CityMap.restored(original.capture())
+	var restored := CityMap.restored(original.capture(), Lattices.game())
 	t.check(_comparable(restored.capture()) == facts,
 			"seed %d: the restored map captures what it was restored from" % seed_value)
+
+## **The two facts the game's cities cannot show**: the front yards beside her doorstep, which none of
+## the game's cities has (their pieces hold the least), and the least rows a city was laid by, which on
+## the game's lattice is the default a map falls back to. On a city of the fixture (blocks of 10 on streets
+## of 7 and 6, handed the least rows 4, where both pieces are yards) a copy and a map restored from the
+## capture hold both, so that a line dropping either one fails here and not in a later step that reads them.
+func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(
+		t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(10, 2)
+	var original := CityGenerator.generate(SEEDS[0], lattice, 4)
+	t.check(original.front_yard_lots().size() == 2 and original.least_building_rows() == 4,
+			"the fixture's city has the two front yards and the least rows 4 it was laid by")
+	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
+		t.check(twin.front_yard_lots() == original.front_yard_lots(),
+				"the front yards of a copy and of a restored map are the map's own")
+		t.check(twin.least_building_rows() == 4,
+				"the least rows of a copy and of a restored map are the one the map was laid by")
+
+## **A court with two archways keeps both through a copy and a restore.** The game's cities have one, so
+## the second archway (`BlockLayout.passage_rects()`) is a fact only a city handed two shows: on a city of
+## the fixture laid by two, a copy and a map restored from the capture hold the same archways, in the same
+## order, on every court.
+func _test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(
+		t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(10, 2)
+	var original := CityGenerator.generate(SEEDS[0], lattice, 4, 2)
+	var two := 0
+	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
+		for block: Vector2i in original.blocks_with_layouts():
+			var layout: BlockLayout = original.layout_of(block)
+			t.check((twin.layout_of(block) as BlockLayout).passage_rects() == layout.passage_rects(),
+					"block %s keeps its archways, in order, through a copy and a restore" % [block])
+			two += int(layout.passage_rects().size() == 2)
+	t.check(two > 0, "the city had a court with two archways to keep (%d)" % two)
+	var carved := BlockLayout.new()
+	carved.carve_passage(Rect2i(1, 0, 1, 2))
+	carved.carve_passage(Rect2i(1, 6, 1, 2))
+	t.check(BlockLayout.restored(carved.capture()).passage_rects() == carved.passage_rects(),
+			"a layout captured with two archways is restored with the two")
 
 ## A capture with each block's arc written out as its steps, so two captures compare by value
 ## rather than by which `BlockPlan` each holds.
@@ -146,7 +187,7 @@ func _comparable(facts: Dictionary) -> Dictionary:
 
 ## A map no day has marked calm ground on has nothing to count, so its summary says none.
 func _test_a_map_with_no_calm_ground_says_none(t: TestRunner) -> void:
-	var map := CityMap.new(Vector2i(8, 8))
+	var map := CityMap.new(Lattices.game(), Vector2i(8, 8))
 	t.check(map.calm_blocks_now().is_empty() and map.calm_summary(CityState.new()) == "none",
 			"a map with no calm blocks summarizes its calm ground as none")
 
@@ -244,7 +285,7 @@ func _test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t: TestR
 ## An authored scene's city (`RecipeCityBuilder.build()`) copies with what only a recipe fills: its
 ## saved dawn ground, its stretch and the stretch being active, its tree moves and context.
 func _test_a_copy_of_an_authored_scene_map_carries_its_recipe(t: TestRunner) -> void:
-	var data: Dictionary = SceneRecipe.load_file(SCENE).data
+	var data: Dictionary = SceneRecipe.load_file(SCENE, Lattices.game()).data
 	var map: CityMap = RecipeCityBuilder.build(Shipped.rows(), data).map
 	t.check(map.is_void(Vector2i.ZERO) and map.has_recipe_dawn_ground(),
 			"the authored map has an active stretch and saved dawn ground")
@@ -478,7 +519,7 @@ func _plain(value: Variant) -> Variant:
 ## tiles, buildings, props, litter and cracks, the dawn ground and the lots of buildings. A
 ## method that writes the wrong field, or none, fails its question.
 func _test_what_an_authored_scene_writes_is_what_the_map_answers(t: TestRunner) -> void:
-	var map := CityMap.new(Vector2i(50, 20))
+	var map := CityMap.new(Lattices.game(), Vector2i(50, 20))
 	var window := Rect2i(2, 3, 20, 10)
 	t.check(not map.has_recipe_exterior(), "a map shows no recipe window until it is handed one")
 	map.show_recipe_window(window)

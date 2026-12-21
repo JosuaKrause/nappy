@@ -21,6 +21,9 @@ extends RefCounted
 class PowerSwitches extends Building:
 	var _switched_on := true
 
+	func _init() -> void:
+		super(FrontGrid.new())
+
 	## Overrides Building.switch_power.
 	func switch_power(on: bool) -> void:
 		_switched_on = on
@@ -68,9 +71,9 @@ func run(t: TestRunner) -> void:
 func _begin(t: TestRunner, from_the_start := false) -> void:
 	_resistance = ResistanceRunState.new()
 	_resistance.reset()
-	_map = CityMap.new()
+	_map = CityMap.new(Lattices.game())
 	_map.record_power_station(STATION, Vector3i(-1, -1, -1), STATION_DOOR)
-	_signals = TrafficSignals.new(null)
+	_signals = TrafficSignals.new(_map)
 	_events = FakeEventManager.new()
 	_events.masts_to_silence = 2
 	_buildings.clear()
@@ -145,7 +148,7 @@ func _powered_buildings() -> int:
 
 ## A point `distance` px straight south of the station's lot, the way she walks off from its door.
 func _south_of_the_station(distance: float) -> Vector2:
-	var lot := _map.tile_rect_to_world(CityMap.blocks_tile_rect(_map.power_station_blocks()))
+	var lot := _map.tile_rect_to_world(Lattices.game().blocks_rect(_map.power_station_blocks()))
 	return Vector2(lot.get_center().x, lot.end.y + distance)
 
 # ---------------------------------------------------------------------- tests ---

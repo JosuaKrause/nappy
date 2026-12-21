@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_reach(t)
 	_test_distance_to_spine_of_a_point(t)
 	_test_distance_to_spine_of_a_segment(t)
+	_test_a_shape_reaches_over_a_rect(t)
 	_test_collision_shape_types_and_sizes(t)
 	_test_band_reduces_to_a_point_under_its_own_radius(t)
 	_test_every_catalogue_row_agrees_with_its_shape(t)
@@ -56,6 +57,23 @@ func _test_distance_to_spine_of_a_point(t: TestRunner) -> void:
 			"on a point's own spine (the origin) is zero")
 	t.check(is_equal_approx(shape.distance_to_spine(Vector2(3.0, 4.0)), 5.0),
 			"off it is the plain Euclidean distance, whatever the shape's own radius is")
+
+## Asked of a rect 12 by 8 px round the origin: from its side, past its corner, from inside, and of a
+## segment whose ends are both well off it.
+func _test_a_shape_reaches_over_a_rect(t: TestRunner) -> void:
+	var ground := Rect2(-6, -4, 12, 8)
+	var round_one := GroundShape.point(10.0)
+	t.check(round_one.reaches_over(ground, Vector2(15.9, 0)) and not round_one.reaches_over(ground, Vector2(16, 0)),
+			"a point of radius 10 reaches over the side 9.9 px from it and only touches the one 10 px from it")
+	t.check(round_one.reaches_over(ground, Vector2(11.9, 12)) and not round_one.reaches_over(ground, Vector2(12.1, 12)),
+			"past a corner the distance is to the corner, 6 and 8 px away")
+	t.check(GroundShape.point(1.0).reaches_over(ground, Vector2.ZERO), "a point inside the rect reaches over it")
+	var long := GroundShape.segment(40.0, 5.0)
+	t.check(long.reaches_over(ground, Vector2(0, 8)) and not long.reaches_over(ground, Vector2(0, 10)),
+			"a segment lying beside the rect reaches over it by its side")
+	t.check(long.reaches_over(ground, Vector2.ZERO, Vector2.DOWN), "one lying across it too, its ends 36 px off")
+	t.check(not long.reaches_over(ground, Vector2(0, 50), Vector2.RIGHT)
+			and long.reaches_over(ground, Vector2(0, 48), Vector2.DOWN), "and the way it lies is the way it is asked")
 
 func _test_distance_to_spine_of_a_segment(t: TestRunner) -> void:
 	var shape := GroundShape.segment(10.0, 3.0)
@@ -168,7 +186,7 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:
-	var half_band := Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE * 0.5
+	var half_band := Lattices.game().narrowest_sidewalk_px() * 0.5
 	var checked := 0
 	for def in CatalogueRows.every():
 		if not _SPREAD_LOOKS.has(def.picture()):
@@ -224,7 +242,7 @@ func _along_axis(segment: StreetNetwork.Segment) -> Vector2:
 	return Vector2.RIGHT if segment.horizontal else Vector2.DOWN
 
 func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_HARD_SEAL_SEED)
+	var map := CityGenerator.generate(_HARD_SEAL_SEED, Lattices.game())
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	var def := Shipped.rows().by_id("barricade")
@@ -237,7 +255,7 @@ func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> v
 				"the map has a real %s street to check" % ("horizontal" if horizontal else "vertical"))
 		if not segment:
 			continue
-		var positions := SealPlanner.positions_across(map.tile_rect_to_world(segment.tile_rect()),
+		var positions := StreetSpread.by_reach(map.tile_rect_to_world(segment.tile_rect()),
 				segment.horizontal, def.obstructs_within())
 		t.check(positions.size() > 0, "the seal places at least one body on this street")
 		if positions.is_empty():
@@ -325,7 +343,7 @@ func _test_rect_collision_shape(t: TestRunner) -> void:
 ## stop a tile short of it.
 func _test_a_built_building_carries_its_own_footprint_as_its_body(t: TestRunner) -> void:
 	var footprint := Vector2(96.0, 160.0)
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	building.stand_on(Rect2i(), footprint, building.look_variant(), building.district(), building.height())
 	t.add_child(building)
 	# The body the physics engine reads: the building's collision child.

@@ -49,10 +49,10 @@ extends RefCounted
 ##   its end until she could not be watching), walks out behind them, and is gone once out of her
 ##   sight. Anyone in the park already leaving on their own is turned onto the way too. What the
 ##   day planned in the park that has not streamed in yet is taken out of the day. The crowd never
-##   walks a park, so it has no part in this. **The park's own people** (`ParkFigure`, the still
+##   walks a park, so it has no part in this. **The park's own people** (`ParkFigure`, the
 ##   figures every park has) get up one by one, nearest the gap first, and walk out down the same
 ##   way by themselves, and whoever she could not see is gone at once
-##   (`_send_the_park_people_out()`); a seated person's bench stays.
+##   (`_send_the_park_people_out()`); a seated person's bench and a child's pail and sand stay.
 ## - **If the last gap is taped while she is inside the tape, the day ends**: she is shut in the
 ##   park, a hard fail of its own (`TRAPPED`, `DayController`'s sentence for it). Nothing else about
 ##   the cordon costs her anything: the officers are not pursuers, catch nobody and carry no field.
@@ -224,7 +224,7 @@ class Officer extends RefCounted:
 	## he stands (`ParkCordon._take_on()`).
 	var move := MoveProposal.new()
 
-## One of the park's own people (`ParkFigure`) walking out ahead of the tape: the still figure until
+## One of the park's own people (`ParkFigure`) walking out ahead of the tape: at rest until
 ## their turn to get up, then a walking figure (`ParkLeaver`) down the way out.
 class Leaver extends RefCounted:
 	var figure: ParkFigure = null
@@ -577,7 +577,13 @@ func _gap_point(k: int) -> Vector2:
 
 ## The point a tile out from the middle of a stretch, on the ground outside the park.
 func _point_outside(stretch: Stretch) -> Vector2:
-	return (stretch.a + stretch.b) * 0.5 + Vector2(stretch.outward) * Tuning.TILE_SIZE
+	return _a_tile_out((stretch.a + stretch.b) * 0.5, stretch.outward)
+
+## The point a step on from `at` in the direction `outward` (one of the four, a unit step of tiles): the size of the first
+## tile beyond the park on that side, which is a street's sidewalk and not 32 px, whichever way the step goes and whether
+## `at` is on the line inside the park or already outside it.
+func _a_tile_out(at: Vector2, outward: Vector2i) -> Vector2:
+	return at + Vector2(outward) * _map.grid().size_beyond(_rect, outward)
 
 ## Walking distance from home over the day's obstruction with the park's own ground blocked, as the
 ## cordon leaves it.
@@ -678,7 +684,7 @@ func _needed_count() -> int:
 ## park's — the nearer of the two ways. Answers `[spawn, direction from the sidewalk point to it,
 ## the sidewalk point]`.
 func _spawn_out_of_sight(door: Vector2, outward: Vector2i) -> Array:
-	var kerb := door + Vector2(outward) * Tuning.TILE_SIZE
+	var kerb := _a_tile_out(door, outward)
 	var along := Vector2(absf(float(outward.y)), absf(float(outward.x)))
 	var best := Vector2.INF
 	var best_steps := SEARCH_STEPS + 1
@@ -1049,11 +1055,11 @@ func _send_off(person: EventInstance) -> void:
 
 # ------------------------------------------------------- the park's own people ---
 
-## **The park's own people walk out too**: the still figures every park has (`ParkFigure`, handed
+## **The park's own people walk out too**: the figures every park has (`ParkFigure`, handed
 ## by the world it draws in, `WorldContext.park_people_within()`). Whoever she could see gets up in
 ## turn, nearest the last gap first, `PARK_PEOPLE_STAGGER` apart, and walks out on foot down the
 ## way out at `PARK_CLOSING_LEAVE_SPEED`, laid round the day's bodies (`_lay()`); whoever she could
-## not see is taken away at once, out of her sight. A seated person's bench stays.
+## not see is taken away at once, out of her sight. A seated person's bench stays, and a child's pail.
 func _send_the_park_people_out() -> void:
 	if not _world:
 		return
@@ -1110,12 +1116,12 @@ func _walk_out(person: Leaver, delta: float) -> void:
 	if not _seen(person.at):
 		_let_go_of_the_person(person)
 
-## The still figure gets up: drawn no more where it stood, and a walking figure in its coat in its
+## The figure at rest gets up: drawn no more where it stood, and a walking figure in its coat in its
 ## place in the same tick, so nobody vanishes and nobody appears.
 func _get_up(person: Leaver) -> void:
 	person.figure.step_away()
 	var node := ParkLeaver.new()
-	node.dress(_atlas, person.figure.pose(), person.figure.coat())
+	node.dress(_atlas, person.figure.look(), person.figure.coat())
 	node.position = person.at
 	person.node = node
 	_world.add_entity(node)

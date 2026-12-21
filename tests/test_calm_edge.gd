@@ -18,12 +18,12 @@ func run(t: TestRunner) -> void:
 
 func _park_map() -> CityMap:
 	var map := StreetMap.full()
-	map.fill_rect(CityMap.block_rect(BLOCK), GameEnums.TileType.PARK)
+	map.fill_rect(Lattices.game().block_rect(BLOCK), GameEnums.TileType.PARK)
 	return map
 
 ## Every tile of the lattice around the park, which of them touch it.
 func _touching_tiles(map: CityMap, edge: CalmEdge) -> Array[Vector2i]:
-	var around := CityMap.block_rect(BLOCK).grow(Tuning.STREET_WIDTH + 2)
+	var around := Lattices.game().with_the_streets_round(Lattices.game().block_rect(BLOCK)).grow(2)
 	var found: Array[Vector2i] = []
 	for tile in map.rect_tiles(around):
 		if edge.touches(tile):
@@ -36,14 +36,14 @@ func _touching_tiles(map: CityMap, edge: CalmEdge) -> Array[Vector2i]:
 ## sidewalk, a carriageway or a building.
 func _test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t: TestRunner) -> void:
 	var map := _park_map()
-	var rect := CityMap.block_rect(BLOCK)
+	var rect := Lattices.game().block_rect(BLOCK)
 	var edge := CalmEdge.of(map, rect)
 	var cells := {}
 	var in_a_box := false
 	var off_the_sidewalk := false
 	for tile in _touching_tiles(map, edge):
-		cells[tile / ReachabilityGrid.CELL] = true
-		in_a_box = in_a_box or CityMap.junction_at(tile) != Vector2i(-1, -1)
+		cells[map.route_cells().cell_of(tile)] = true
+		in_a_box = in_a_box or Lattices.game().junction_at(tile) != Vector2i(-1, -1)
 		off_the_sidewalk = off_the_sidewalk or map.tile_at(tile) != GameEnums.TileType.SIDEWALK
 	t.check(cells.size() == 16, "the park's edge is sixteen cells (%d)" % cells.size())
 	t.check(not in_a_box, "no tile of a junction box touches the park")
@@ -63,13 +63,13 @@ func _test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t: Test
 ## of the two streets that meet there along the park; a junction away from the park has none.
 func _test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t: TestRunner) -> void:
 	var map := _park_map()
-	var edge := CalmEdge.of(map, CityMap.block_rect(BLOCK))
+	var edge := CalmEdge.of(map, Lattices.game().block_rect(BLOCK))
 	for corner in _corners():
 		var cells := edge.end_cells_at(corner)
 		t.check(cells.size() == 2, "the corner %s has two end cells (%d)" % [corner, cells.size()])
-		var box := Rect2i(corner * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		var box := Lattices.game().box_rect(corner)
 		for cell in cells:
-			var rect := CalmEdge.rect_of(cell)
+			var rect := map.route_cells().rect_of(cell)
 			t.check(not rect.intersects(box) and rect.grow(1).intersects(box),
 					"the end cell %s at %s lies beside its box, outside it" % [rect, corner])
 			t.check(edge.touches(rect.position), "and touches the park")
@@ -80,7 +80,7 @@ func _test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t: Test
 ## corners, each once, and no junction away from the park; the cells are the edge's sixteen.
 func _test_the_streets_and_junctions_of_a_block_park(t: TestRunner) -> void:
 	var map := _park_map()
-	var edge := CalmEdge.of(map, CityMap.block_rect(BLOCK))
+	var edge := CalmEdge.of(map, Lattices.game().block_rect(BLOCK))
 	var network := map.street_network()
 	var expected := {}
 	for side: int in [StreetNetwork.Side.NORTH, StreetNetwork.Side.SOUTH, StreetNetwork.Side.WEST,
@@ -101,7 +101,7 @@ func _test_the_streets_and_junctions_of_a_block_park(t: TestRunner) -> void:
 ## A cell whose touching tiles nobody can walk on is no part of the edge: a route cannot start there.
 func _test_ground_nobody_can_walk_is_no_edge(t: TestRunner) -> void:
 	var map := _park_map()
-	var rect := CityMap.block_rect(BLOCK)
+	var rect := Lattices.game().block_rect(BLOCK)
 	var cell_tiles := Rect2i(Vector2i(rect.position.x - 2, rect.position.y + 2), Vector2i(2, 2))
 	map.fill_rect(cell_tiles, GameEnums.TileType.BUILDING)
 	var edge := CalmEdge.of(map, rect)

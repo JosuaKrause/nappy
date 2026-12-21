@@ -7,27 +7,28 @@ extends RefCounted
 const TILE := float(Tuning.TILE_SIZE)
 
 func run(t: TestRunner) -> void:
-	var map: CityMap = CityGenerator.generate(4242)
+	var map: CityMap = CityGenerator.generate(4242, Lattices.game())
 	_test_the_box_ahead(t, map)
 	_test_the_stop_line_is_a_setback_short(t)
 	_test_a_light_is_red_only_where_it_is_signalled_and_not_green(t, map)
 	_test_the_main_road_does_not_give_way(t, map)
 	_test_the_zebra_she_waits_at(t, map)
 	_test_a_zebra_past_the_box(t, map)
+	_test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ(t)
 
 func _test_the_box_ahead(t: TestRunner, map: CityMap) -> void:
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var low := float(2 * period) * TILE
 	# In the block band before box 2, going up the axis: that box. Going down: the one behind.
 	var before := low - 3.0 * TILE
-	t.check(GiveWay.box_index(before, 1.0) == 2, "up the axis, the block band's box is the next")
-	t.check(GiveWay.box_index(before, -1.0) == 1, "down the axis, it is the one behind")
-	t.check(GiveWay.box_near_edge(2, 1.0) == low, "its near edge going up is its low edge")
-	t.check(GiveWay.box_near_edge(2, -1.0) == low + float(Tuning.STREET_WIDTH) * TILE,
+	t.check(GiveWay.box_index(Lattices.up(), before, 1.0) == 2, "up the axis, the block band's box is the next")
+	t.check(GiveWay.box_index(Lattices.up(), before, -1.0) == 1, "down the axis, it is the one behind")
+	t.check(GiveWay.box_near_edge(Lattices.up(), 2, 1.0) == low, "its near edge going up is its low edge")
+	t.check(GiveWay.box_near_edge(Lattices.up(), 2, -1.0) == low + float(Lattices.up().width()) * TILE,
 			"and going down its high edge")
-	t.check(is_equal_approx(GiveWay.distance_to_box(before, 1.0, 10.0), 3.0 * TILE - 10.0),
+	t.check(is_equal_approx(GiveWay.distance_to_box(Lattices.up(), before, 1.0, 10.0), 3.0 * TILE - 10.0),
 			"the distance is from the nose, not the centre")
-	t.check(GiveWay.distance_to_box(low + TILE, 1.0, 10.0) < 0.0, "negative once inside")
+	t.check(GiveWay.distance_to_box(Lattices.up(), low + TILE, 1.0, 10.0) < 0.0, "negative once inside")
 	t.check(GiveWay.junction_at(2, 5, true) == Vector2i(5, 2) and GiveWay.junction_at(2, 5, false)
 			== Vector2i(2, 5), "a junction is keyed (column, row) whichever way it is driven")
 
@@ -48,7 +49,7 @@ func _test_a_light_is_red_only_where_it_is_signalled_and_not_green(t: TestRunner
 			"red is the arm that is not green")
 
 func _test_the_main_road_does_not_give_way(t: TestRunner, map: CityMap) -> void:
-	var ordinary := _a_zebra(map)
+	var ordinary := StreetMap.a_zebra(map)
 	t.check(ordinary != Vector2.INF, "found a zebra off the main road")
 	if ordinary == Vector2.INF:
 		return
@@ -57,16 +58,16 @@ func _test_the_main_road_does_not_give_way(t: TestRunner, map: CityMap) -> void:
 	t.check(not GiveWay.owes_her_way(map, false, ordinary, Vector2.INF),
 			"to nobody, nothing")
 	t.check(not GiveWay.owes_her_way(map, false, ordinary,
-			ordinary + Vector2(0.0, float(Tuning.STREET_WIDTH) * TILE)),
+			ordinary + Vector2(0.0, float(Lattices.across().width()) * TILE)),
 			"and not to somebody in the next street over")
 	# The spine runs north-south: a car driving along it is on the main road.
-	var at := map.tile_to_world(Vector2i(map.main_road_corridor() * CityMap.period() + 3, 20))
+	var at := map.tile_to_world(Vector2i(map.main_road_corridor() * Lattices.up().period() + 3, 20))
 	t.check(map.street_kind_at(true, map.world_to_tile(at)) == GameEnums.StreetKind.MAIN,
 			"a column of the main road is the main road")
 	t.check(not GiveWay.owes_her_way(map, true, at, at), "the main road does not give way")
 
 func _test_the_zebra_she_waits_at(t: TestRunner, map: CityMap) -> void:
-	var zebra := _a_zebra(map)
+	var zebra := StreetMap.a_zebra(map)
 	if zebra == Vector2.INF:
 		return
 	var paint := floorf(zebra.x / TILE) * TILE
@@ -87,47 +88,52 @@ func _test_a_zebra_past_the_box(t: TestRunner, map: CityMap) -> void:
 	t.check(GiveWay.lies_past_the_box(300.0, 100.0, 1.0) and not GiveWay.lies_past_the_box(100.4, 100.0, 1.0),
 			"further than half a pixel past the box's near edge")
 	t.check(GiveWay.lies_past_the_box(100.0, 300.0, -1.0), "and the same going down the axis")
-	var lane_y := _lane_to_the_main_road(map)
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	if lane_y < 0:
 		return
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var cross := (float(lane_y) + 0.5) * TILE
 	var c := -1
 	for candidate in range(1, map.main_road_corridor() + 1):
-		if map.is_crossing(Vector2i(candidate * period + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, lane_y)):
+		if map.is_crossing(Vector2i(candidate * period + Lattices.up().width() - Lattices.game().sidewalk(), lane_y)):
 			c = candidate
 			break
 	t.check(c >= 0, "found a box with paint on the far side of it, going up the axis")
 	if c < 0:
 		return
-	var first := c * period + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+	var first := c * period + Lattices.up().width() - Lattices.game().sidewalk()
 	var her := Vector2((float(first) + 0.5) * TILE, cross)
 	t.check(GiveWay.waits_past_the_box(map, c, 1.0, cross, false, her),
 			"waiting on the paint past the box is past it")
 	t.check(not GiveWay.waits_past_the_box(map, c, 1.0, cross, false, her - Vector2(5.0 * TILE, 0.0)),
 			"and not from the near side of the box")
 
-func _lane_to_the_main_road(map: CityMap) -> int:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) == Tuning.SIDEWALK_WIDTH \
-				and map.tile_at(Vector2i(map.main_road_corridor() * CityMap.period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			return y
-	return -1
-
-## The centre of the first `CROSSING` tile on an east-west carriageway lane at a junction off the
-## main road, or `INF`.
-func _a_zebra(map: CityMap) -> Vector2:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) < 0 or not CityMap.is_road_offset(CityMap.corridor_offset(y)):
-			continue
-		for x in range(12, map.size_in_tiles().x - 16):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.CROSSING:
-				continue
-			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
-				continue
-			if map.is_main_road(true, CityMap.junction_index(x + 2)):
-				continue
-			return map.tile_to_world(tile)
-	return Vector2.INF
+## **Each answer is of the street it means** on a lattice whose streets are seven tiles wide up the
+## screen and six across it: how near she is to the line of a car that owes her way is half the car's own street, and
+## the paint she waits at lies past the box of the crossing street. Swapping the two directions
+## answers right on the game's lattice and wrong here.
+func _test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice)
+	for vertical: bool in [true, false]:
+		var way := "driving up" if vertical else "driving across"
+		var crossing := lattice.cross_streets(vertical)
+		var at := Vector2(5.0 * TILE, 5.0 * TILE)
+		var half := lattice.streets(vertical).width_px() * 0.5
+		var near := Vector2(half - 1.0, 0.0) if vertical else Vector2(0.0, half - 1.0)
+		var far := Vector2(half + 1.0, 0.0) if vertical else Vector2(0.0, half + 1.0)
+		t.check(GiveWay.owes_her_way(map, vertical, at, at + near)
+				and not GiveWay.owes_her_way(map, vertical, at, at + far),
+				"%s: she is within half of the car's own street (%.0f px) of its line" % [way, half])
+		for direction: float in [1.0, -1.0]:
+			var first := crossing.start_of(1) + (crossing.road_end() if direction > 0.0 else 0)
+			var lane := 4
+			var paint := Vector2i(lane, first) if vertical else Vector2i(first, lane)
+			map.set_tile(paint, GameEnums.TileType.CROSSING)
+			var cross := (float(lane) + 0.5) * TILE
+			var her := Vector2(cross, (float(first) + 0.5) * TILE) if vertical \
+					else Vector2((float(first) + 0.5) * TILE, cross)
+			t.check(GiveWay.waits_past_the_box(map, 1, direction, cross, vertical, her),
+					"%s, %s: she waits on the paint past the crossing street's box"
+					% [way, "up the axis" if direction > 0.0 else "down it"])
+			map.set_tile(paint, GameEnums.TileType.SIDEWALK)

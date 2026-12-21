@@ -12,6 +12,8 @@ extends RefCounted
 ## of `tests/city_map_cache.gd`. Each check also reads what its building drew (`tests/front_reads.gd`)
 ## and what its roof stood (`tests/roof_reads.gd`), the real `Building` over the real wiring.
 ##
+## The lamps at the crossings are asked of such a city too: one stands for each the map's fixtures hold.
+##
 ## The fire's own flames are asked of the same buildings: they burn along the whole facade of the one
 ## a street fire stands before, and the dawn after it shows that building burnt.
 
@@ -31,6 +33,9 @@ const SWEEP_SEEDS := 10
 const BASE_SEED := 61_400
 ## The seed of the city the burning building's fronts are asked of.
 const FIRE_SEED := 4242
+## How far past the wall's end the smoke of the last window may reach, in pixels: its flame stays
+## inside.
+const WINDOW_SMOKE_LEANS := 5.0
 
 func run(t: TestRunner) -> void:
 	_test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t)
@@ -41,6 +46,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t)
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
 	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
+	_test_the_city_stands_one_lamp_for_each_the_map_holds(t)
 	await _test_the_scarred_building_shows_burnt(t)
 
 ## A dawn re-dresses the city's ground and closures and rebuilds no building: every building the
@@ -96,6 +102,26 @@ func _test_every_building_stands_among_the_entities_at_its_south_edge(t: TestRun
 	t.check(door != null and behind != null and is_equal_approx(door.position.y, behind.position.y)
 			and DrawnOrder.is_over(door, behind),
 			"her street door stands on the edge of the building behind it and is drawn over its wall")
+	city.free()
+
+## One `FixtureSprite` among the y-sorted entities for each lamp the map's owner holds, at its place, and no
+## other.
+func _test_the_city_stands_one_lamp_for_each_the_map_holds(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
+	var standing: Array[Vector2] = []
+	for node in city.layers().node(DrawLayer.Layer.ENTITIES).get_children():
+		if node is FixtureSprite:
+			standing.append((node as FixtureSprite).position)
+	var held: Array[Vector2] = []
+	for lamp in map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
+		held.append(lamp.place())
+	standing.sort()
+	held.sort()
+	t.check(not held.is_empty() and standing == held,
+			"the city stands a lamp at each of the %d places the map holds one (%d)" % [held.size(), standing.size()])
 	city.free()
 
 ## The physics shape the building keeps for its complete collision, found among its children.
@@ -230,7 +256,7 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 	var over_yard := 0
 	var over_hall := 0
 	for seed_value: int in [32, 52]:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
@@ -432,6 +458,7 @@ func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunne
 	var checked_escapes := 0
 	var checked_covered_columns := 0
 	var checked_fully_covered_fronts := 0
+	var facades := {}
 	for i in SWEEP_SEEDS:
 		var map := MapCache.of(BASE_SEED + i * 977)
 		var run := RunCity.started_run(RUN_SEED)
@@ -443,6 +470,7 @@ func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunne
 		for building: Building in city.buildings():
 			var front := _front_of(fronts, building)
 			_check_accessor_invariant(t, building, front, map.city_seed())
+			_check_the_facade(t, building, front, map.city_seed(), facades)
 			if GroundFloorChecks.check_fire_escape(t, front, "seed %d" % map.city_seed()):
 				checked_escapes += 1
 			if building.is_power_station():
@@ -522,6 +550,8 @@ func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunne
 						or Building.STOREFRONT_SHUTTERED_TEXTURES.has(texture),
 						"seed %d: a real commercial building's storefront is still drawn" % map.city_seed())
 		city.free()
+	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units"]:
+		t.check(facades.get(kind, 0) > 0, "the sweep met facades with %s (%d)" % [kind, facades.get(kind, 0)])
 	t.check(checked_non_home > 0, "the sweep built non-home buildings to check (%d)" % checked_non_home)
 	t.check(checked_home > 0, "the sweep built her own building at least once (%d)" % checked_home)
 	t.check(checked_home_multistory > 0,
@@ -559,6 +589,59 @@ func _check_accessor_invariant(t: TestRunner, building: Building, front: FrontRe
 		t.check(not building.covered_ground_cols()[col] if col < building.covered_ground_cols().size() else true,
 				"seed %d: no accessor cell is a covered column — those draw no facade at all, never blank wall" % seed_used)
 
+## What a real building says shows on its front (`Building.facade()`, which the fire burns on) is what
+## it is drawn with: every window at its picture's own corner and of its own style, the door, each shop,
+## what stands out from the wall, and the columns that are drawn at all. `met` counts what the sweep
+## met. The power station says nothing, since it draws a front of its own.
+func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, seed_used: int,
+		met: Dictionary) -> void:
+	var facade := building.facade()
+	if building.is_power_station():
+		t.check(facade == null, "seed %d: the power station has no facade to burn" % seed_used)
+		return
+	var said := "seed %d: the facade at %s has" % [seed_used, building.lot_rect()]
+	t.check(facade.foot() == building.global_position + Vector2(front.left_edge(), 0.0),
+			"%s its foot at the wall's west end" % said)
+	var foot := Vector2(front.left_edge(), 0.0)
+	var windows := {}
+	var tall := false
+	var shops := PackedFloat32Array()
+	for entry in front.painted():
+		if FrontReads.window_pictures().has(entry.picture):
+			windows[Vector2i(entry.col, entry.row)] = entry.at - foot
+			tall = tall or entry.picture in [Building.WINDOW_TALL_DARK, Building.WINDOW_TALL_LIT]
+		elif entry.picture != Building.WALL_BASE and FrontReads.ground_pictures().has(entry.picture):
+			shops.append(entry.at.x - foot.x)
+	t.check(facade.windows() == windows, "%s every window where it is drawn" % said)
+	t.check(windows.is_empty() or facade.has_tall_windows() == tall, "%s the windows' own style" % said)
+	t.check(facade.shops() == shops, "%s every shop where it is drawn" % said)
+	var door := front.door_col()
+	t.check(is_finite(facade.entrance()) == (door >= 0)
+			and (door < 0 or facade.entrance() == door * Building.TILE), "%s its door" % said)
+	var standing_out: Array[StringName] = []
+	for entry in front.stood():
+		if not FrontReads.door_pictures().has(entry.picture):
+			standing_out.append(entry.picture)
+			var overlay := facade.standing_out()[standing_out.size() - 1] \
+					if standing_out.size() <= facade.standing_out().size() else null
+			t.check(overlay != null and overlay.shows() == entry.picture
+					and overlay.foot() == entry.foot - foot, "%s %s where it stands" % [said, entry.picture])
+	t.check(standing_out.size() == facade.standing_out().size(), "%s nothing else standing out" % said)
+	var drawn: Array[int] = []
+	for stretch in facade.open_wall():
+		drawn.append_array(range(roundi(stretch.x / Building.TILE), roundi(stretch.y / Building.TILE)))
+	for col in building.columns():
+		t.check(drawn.has(col) == front.facade_drawn_in(col), "%s column %d as it is drawn" % [said, col])
+	for unit in RoofReads.units_of(building, front.roof_extension()):
+		for cell: Vector2i in unit["cells"]:
+			met["roof units"] = met.get("roof units", 0) + 1
+			t.check(not facade.roof_is_free(cell.y, cell.x * Building.TILE, (cell.x + 1) * Building.TILE),
+					"%s the roof unit on %s" % [said, cell])
+	for kind: Array in [["windows", not windows.is_empty()], ["tall", tall], ["door", door >= 0],
+			["shops", not shops.is_empty()], ["standing out", not standing_out.is_empty()],
+			["covered", drawn.size() < building.columns()]]:
+		met[kind[0]] = met.get(kind[0], 0) + (1 if kind[1] else 0)
+
 ## Hands every building of `city` a drawer that records, drawing from `library` (the one the
 ## city was built with), has it drawn, and answers each building's reads of its front once two
 ## frames have passed.
@@ -587,12 +670,11 @@ static func _under_door(building: Building, col: int, map: CityMap) -> bool:
 ## **The fire only catches where there is a building to burn, and burns on that building alone.**
 ## Every tile `burning_building`'s own placement (`AT_THE_FRONT`) offers has one of the city's
 ## `Building`s directly north of it — never the edge of the world, which `CityMap.tile_at()` reads
-## as `BUILDING` — and the flames a fire sited there draws, read off the pictures its look tells
-## its drawer to stand (`tests/recording_event_drawer.gd`) on real frames, burn along the
-## whole of that building's own facade and stay inside it, including at a site on the first or last
-## column of its lot: every column the city draws a facade on carries a flame, and no column another
-## building's roof covers does. *"the fire should be on the whole building not only the door"*
-## (sandy-egret).
+## as `BUILDING` — and what a fire sited there draws, read off the pictures its look tells its
+## drawer to paint (`tests/recording_event_drawer.gd`) on real frames, burns in every window of that
+## building and in no other place: one burning window over each that the building draws, none on a
+## column another building's roof covers, and none farther past the wall's end than its smoke leans.
+## What stands out from the wall, a fire escape or a portico, is drawn last, so it stands over the fire.
 ##
 ## **Then the dawn after it shows that building burnt** — *"the building is what needs to be burnt,
 ## not an object next to the building"* — through `City.start_day()`, the way a real morning
@@ -602,7 +684,7 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(4)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(FIRE_SEED))
+	RunCity.build(city, run, CityGenerator.generate(FIRE_SEED, Lattices.game()))
 
 	var sites := {}
 	for tile in EventScheduler.row_ground(city.map()).tiles_for(
@@ -610,21 +692,21 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 		sites[tile] = true
 	t.check(sites.size() > 100,
 			"seed %d: there are fronts for the fire to catch on (%d)" % [FIRE_SEED, sites.size()])
-	# Every site holds a street fire of its own on the city's map, found and drawn as the game does,
-	# all drawn by the same three frames.
+	# Every site holds a street fire of its own on the city's map and before its fronts, as the game
+	# stands one, all drawn by the same three frames.
 	var def := Shipped.rows().by_id("burning_building")
 	var fires := {}
 	for tile: Vector2i in sites:
 		if _building_at(city, tile + Vector2i.UP):
-			fires[tile] = DrawnEvent.build(t, def, false, null, city.map(), city.map().tile_to_world(tile))
+			fires[tile] = DrawnEvent.build(t, def, false, null, city.map(),
+					city.map().tile_to_world(tile), Vector2.RIGHT, null, city.fronts())
 	await DrawnEvent.frames(t)
 	var nothing_behind: Array[Vector2i] = []
+	var wrong_windows: Array[Vector2i] = []
 	var spilled: Array[Vector2i] = []
-	var bare: Array[Vector2i] = []
-	var on_a_roof: Array[Vector2i] = []
+	var burnt_over: Array[Vector2i] = []
+	var stood_over := {}
 	var at_a_lot_end := 0
-	var wider_than_five := 0
-	var size := float(Tuning.TILE_SIZE)
 	for tile: Vector2i in sites:
 		var behind := _building_at(city, tile + Vector2i.UP)
 		if not behind:
@@ -633,41 +715,38 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 		if tile.x == behind.lot_rect().position.x or tile.x == behind.lot_rect().end.x - 1:
 			at_a_lot_end += 1
 		var fire: EventInstance = fires[tile]
-		var facade := city.map().tile_rect_to_world(behind.lot_rect())
-		if facade.size.x > 80.0:
-			wider_than_five += 1
-		# Each flame as the span of x it covers in the world.
-		var flames: Array[Vector2] = []
+		var facade := behind.facade()
+		var wall := city.map().tile_rect_to_world(behind.lot_rect())
+		# The corner of every window that burns, in the front's own space, off where its picture lies.
+		var burning: Array[Vector2] = []
+		var past_the_end := false
 		for entry in DrawnEvent.shown(fire):
-			if entry.picture == EventPictures.FLAME:
-				var rect := RecordingEventDrawer.rect_about(entry, fire)
-				flames.append(Vector2(fire.global_position.x + rect.position.x,
-						fire.global_position.x + rect.end.x))
-		for flame in flames:
-			if flame.x < facade.position.x - 0.01 or flame.y > facade.end.x + 0.01:
-				spilled.append(tile)
-				break
-		# Each column, at its middle and a pixel in from both its edges, against every flame's own
-		# span: a column the building draws is burning end to end (so a flame dropped at the end of a
-		# stretch leaves a bare edge), one another building's roof covers (`Building.covered_ground_cols()`)
-		# is not.
-		for col in behind.lot_rect().size.x:
-			var left_edge := facade.position.x + col * size
-			var drawn := not (col < behind.covered_ground_cols().size() and behind.covered_ground_cols()[col])
-			var burning_all := true
-			var burning_any := false
-			for point: float in [left_edge + 1.0, left_edge + size * 0.5, left_edge + size - 1.0]:
-				var burning := false
-				for flame in flames:
-					if flame.x <= point and point <= flame.y:
-						burning = true
-				burning_all = burning_all and burning
-				burning_any = burning_any or burning
-			if drawn and not burning_all:
-				bare.append(tile)
-				break
-			if burning_any and not drawn:
-				on_a_roof.append(tile)
+			var picture: String = entry.picture
+			var loop := StringName(picture.get_file().rstrip("0123456789").trim_suffix("_"))
+			if not String(loop).begins_with("window"):
+				continue
+			var rect := RecordingEventDrawer.rect_about(entry, fire)
+			rect.position += fire.global_position
+			burning.append(rect.position + BuildingFire.LOOPS[loop] - facade.foot())
+			past_the_end = past_the_end or rect.position.x < wall.position.x \
+					or rect.end.x > wall.end.x + WINDOW_SMOKE_LEANS
+		burning.sort()
+		var drawn: Array[Vector2] = facade.windows().values()
+		drawn.sort()
+		if burning != drawn or drawn.is_empty():
+			wrong_windows.append(tile)
+		if past_the_end:
+			spilled.append(tile)
+		# The last pictures it draws, against what stands out from that wall, each on its foot.
+		var shown := DrawnEvent.shown(fire)
+		var overlays := facade.standing_out()
+		for i in overlays.size():
+			var entry := shown[shown.size() - overlays.size() + i]
+			stood_over[overlays[i].shows()] = true
+			if entry.kind != &"stand" or entry.picture != String(overlays[i].shows()) \
+					or not (RecordingEventDrawer.foot_about(entry, fire) + fire.global_position) \
+							.is_equal_approx(facade.foot() + overlays[i].foot()):
+				burnt_over.append(tile)
 				break
 	for fire: EventInstance in fires.values():
 		fire.free()
@@ -676,22 +755,22 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 			% [nothing_behind.size(), nothing_behind.slice(0, 3)])
 	t.check(at_a_lot_end > 0,
 			"and some of them stand at a lot's end, where flames could spill over (%d)" % at_a_lot_end)
+	t.check(wrong_windows.is_empty(),
+			"every window the building draws burns and nothing else does (%d are wrong, first %s)"
+			% [wrong_windows.size(), wrong_windows.slice(0, 3)])
+	t.check(burnt_over.is_empty(),
+			"a fire escape and a portico are drawn last, over the fire (%d are not, first %s)"
+			% [burnt_over.size(), burnt_over.slice(0, 3)])
+	t.check(stood_over.has(Building.CIVIC_PORTICO) and stood_over.size() > 1,
+			"and fronts with each of them burned (%s)" % [stood_over.keys()])
 	t.check(spilled.is_empty(),
 			"the flames stay on the burning building's own facade (%d spill over, first %s)"
 			% [spilled.size(), spilled.slice(0, 3)])
-	t.check(wider_than_five > 0,
-			"and some fronts are wider than five flames could cover (%d)" % wider_than_five)
-	t.check(bare.is_empty(),
-			"the whole facade burns, every column it draws (%d leave one bare, first %s)"
-			% [bare.size(), bare.slice(0, 3)])
-	t.check(on_a_roof.is_empty(),
-			"and never a column another building's roof covers (%d do, first %s)"
-			% [on_a_roof.size(), on_a_roof.slice(0, 3)])
 
 	# **Never the power station's front**: its facade is drawn whole whatever its condition says,
 	# and its transformer yard has no wall for day 8's arrow to end on. Guarded against vacuity by
 	# the station's own fronts, which the same lane offers any row that does not burn.
-	var station := CityMap.blocks_tile_rect(city.map().power_station_blocks())
+	var station := Lattices.game().blocks_rect(city.map().power_station_blocks())
 	t.check(city.map().has_power_station(), "seed %d has a power station" % FIRE_SEED)
 	var station_fronts := 0
 	var lane_of_fronts := EventScheduler.row_ground(city.map()).tiles_for(

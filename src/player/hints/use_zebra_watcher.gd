@@ -9,8 +9,8 @@ extends HintWatcher
 ## not ask, and one that is up is obsolete (`is_obsolete()`) and goes after its second, whether she
 ## has stepped onto the stripes or on to the sidewalk beyond.
 ##
-## It claims no direction of her own and carries no sign, but the crosswalk is laid the way the street
-## she stands on runs on the screen (`direction()`: the way across that street, up or down for one
+## It names no way and carries no sign, but the crosswalk is laid the way the street
+## she stands on runs on the screen (`across_the_street()`: the way across that street, up or down for one
 ## that runs across the screen, left or right for one that runs up it; zero in a junction's box,
 ## where the crosswalk is laid upright), read from the street's own corridor and never from her
 ## heading.
@@ -54,8 +54,8 @@ func begin_walk(route: TutorialRoute) -> void:
 
 ## The way across the street she stands on, as of the last tick this watcher was asked.
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
+## Overrides HintWatcher.across_the_street.
+func across_the_street() -> Vector2i:
 	return _across
 
 ## Overrides HintWatcher.asks.

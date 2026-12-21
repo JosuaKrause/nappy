@@ -17,7 +17,7 @@ extends RefCounted
 ## records each take and give-back, `_Judge` which answers a plan on the first tile it is handed
 ## or null for a location set to refuse, `_Ground` whose tiles a check sets and which records
 ## each ask); `Location`, `EventPlan` and `EventDef` are real (state and data) on the bare
-## lattice (`CityMap.new()`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
+## lattice (`CityMap.new(Lattices.game())`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
 ## its own. What the judge says of a candidate is `tests/test_ruled_location_ground.gd`'s and
 ## `StreetInvalidation`'s, and which tile is a row's ground `tests/test_sited_ground.gd`'s.
 
@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_laying_a_mast_asks_the_ground_only_of_tiles_on_her_way(t)
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
+	_test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
 	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
@@ -47,7 +48,7 @@ const ROW_Y := 10
 
 ## What a check builds: the stand-ins, and the siting over them.
 class _Rig extends RefCounted:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var tree: FakeRouteTree
 	var walk := FakeWalkEvents.new()
 	var locations := _Locations.new()
@@ -145,25 +146,31 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 	return Location.new(null, 0, tiles, Vector2(tiles.get_center()) * float(Tuning.TILE_SIZE),
 			PlacementView.View.ON_THE_ROUTE, available, Location.Kind.SIDEWALK)
 
-## The siting over stand-ins, her way ahead the cells over `first_cell` to `last_cell` along
-## the row `ROW_Y` (a cell is two tiles square), every tile of them carried by the tree and the
-## row's ground.
-static func _rig(first_cell: int, last_cell: int) -> _Rig:
+## The siting over stand-ins, her way ahead the tiles of columns `first_pair * 2` to
+## `last_pair * 2 + 1` along the row `ROW_Y`, two tiles deep: every one of them carried by the tree and
+## the row's ground, and the tree's cells ahead of her the ones they are in.
+static func _rig(first_pair: int, last_pair: int) -> _Rig:
 	var rig := _Rig.new()
 	rig.tree = FakeRouteTree.new(rig.map)
-	var cells := {}
 	var carried: Array[Vector2i] = []
-	for cell in range(first_cell, last_cell + 1):
-		cells[Vector2i(cell, ROW_Y / 2)] = float((cell * 2 - HER.x) * Tuning.TILE_SIZE)
-		for dy in 2:
-			for dx in 2:
-				var tile := Vector2i(cell * 2 + dx, ROW_Y + dy)
-				carried.append(tile)
-				rig.ground.set_of_tiles[tile] = 1
-	rig.tree.set_cells_ahead(cells).set_carried_tiles(carried)
+	for x in range(first_pair * 2, last_pair * 2 + 2):
+		for y in range(ROW_Y, ROW_Y + 2):
+			carried.append(Vector2i(x, y))
+			rig.ground.set_of_tiles[Vector2i(x, y)] = 1
+	rig.tree.set_cells_ahead(_cells_of_the_row(rig.map, first_pair, last_pair)).set_carried_tiles(carried)
 	rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations,
 			rig.judge, rig.ground)
 	return rig
+
+## The cells of `map` the columns of pairs `first_pair` to `last_pair` are in on the row `ROW_Y`, each with
+## how far along the row from her its first such tile is, as `RouteTree.cells_ahead()` names them.
+static func _cells_of_the_row(map: CityMap, first_pair: int, last_pair: int) -> Dictionary:
+	var cells := {}
+	for x in range(first_pair * 2, last_pair * 2 + 2):
+		var cell := map.route_cells().cell_of(Vector2i(x, ROW_Y))
+		if not cells.has(cell):
+			cells[cell] = float((x - HER.x) * Tuning.TILE_SIZE)
+	return cells
 
 ## `location`, as a draw that filled in its unit leaves it: drawn, with nothing on it.
 static func _drawn(location: Location) -> Location:
@@ -254,10 +261,7 @@ static func _tree_without(rig: _Rig, rect: Rect2i) -> FakeRouteTree:
 	for tile: Vector2i in rig.ground.set_of_tiles:
 		if not rect.has_point(tile):
 			carried.append(tile)
-	var cells := {}
-	for cell in range(16, 51):
-		cells[Vector2i(cell, ROW_Y / 2)] = float((cell * 2 - HER.x) * Tuning.TILE_SIZE)
-	return tree.set_cells_ahead(cells).set_carried_tiles(carried)
+	return tree.set_cells_ahead(_cells_of_the_row(rig.map, 16, 50)).set_carried_tiles(carried)
 
 ## Off the day's routes a beat waits and says why.
 func _test_off_the_routes_it_waits_and_says_so(t: TestRunner) -> void:
@@ -520,6 +524,47 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 	t.check(rig.locations.taken.size() == 1 and rig.locations.taken[0][0] == ahead,
 			"and the location is taken for the day")
 
+## **Her path reaches from the outer lane of her street to the outer lane across it, and no further**, on the game's
+## lattice, on one whose streets are seven tiles wide up the screen and six across it, and on the widths the player chose:
+## she walks down a street running up the screen, the widest, in the middle of the lane against the buildings, 160, 192
+## and 248 px from the middle of the lane against the buildings opposite, and a location there is laid on; 4 px nearer
+## her own wall it is out of her path. Where everything stands is the map's own grid's answer, whose tiles are not
+## all 32 px.
+func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
+	for pair: Array in [[Lattices.game(), 160.0], [Lattices.seven_up_six_across(8, 2), 192.0],
+			[Lattices.the_players_streets(), 248.0]]:
+		var lattice: StreetLattice = pair[0]
+		var far_lane := lattice.up().width() - 1
+		var first := lattice.across().end_of(0)
+		for aside: float in [0.0, 4.0]:
+			var rig := _Rig.new()
+			rig.map = CityMap.new(lattice)
+			rig.tree = FakeRouteTree.new(rig.map)
+			var her := rig.map.tile_to_world(Vector2i(0, first)) - Vector2(aside, 0.0)
+			var cells := {}
+			for y in range(first, lattice.across().start_of(3)):
+				var cell := rig.map.route_cells().cell_of(Vector2i(0, y))
+				if not cells.has(cell):
+					cells[cell] = rig.map.tile_to_world(Vector2i(0, y)).y - her.y
+			rig.tree.set_cells_ahead(cells)
+			var tiles := Rect2i(far_lane, first + 14, 1, 2)
+			for y in range(tiles.position.y, tiles.end.y):
+				rig.ground.set_of_tiles[Vector2i(far_lane, y)] = 1
+			var at := Location.new(null, 0, tiles, rig.map.tile_rect_to_world(tiles).get_center(),
+					PlacementView.View.ON_THE_ROUTE, true, Location.Kind.SIDEWALK)
+			rig.locations.table = [at] as Array[Location]
+			rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations, rig.judge, rig.ground)
+			var man := _unplaced("homeless_yeller")
+			rig.walk.set_plans([man] as Array[EventPlan])
+			rig.siting.begin_look(her, Vector2.DOWN)
+			var laid := rig.siting.lay_just_ahead(man)
+			rig.siting.end_look()
+			t.check(rig.map.tile_to_world(tiles.position).x - her.x == float(pair[1]) + aside,
+					"the lane across is %.0f px from her" % (float(pair[1]) + aside))
+			t.check(laid == (aside == 0.0) and _asked(rig.judge) == ([at] if aside == 0.0 else []),
+					"and her path %s it (laid %s, asked %s)" % ["reaches" if aside == 0.0 else "stops short of", laid,
+					_asked(rig.judge)])
+
 ## **A side street of her branch is not straight ahead of her**: her branch forks up a street 8
 ## tiles ahead, and a location 10 tiles up it is nearer to walk to than one 16 tiles ahead on her line
 ## and out of her view (the view is wider than it is tall); the man is laid on her line all the same.
@@ -528,7 +573,8 @@ func _test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t: TestRunn
 	var cells := rig.tree.cells_ahead(_her(), Vector2.RIGHT, INF)
 	# The fork: cells up the street at tile column 18, as near to walk to as 8 tiles and up.
 	for step in range(1, 6):
-		cells[Vector2i(9, ROW_Y / 2 - step)] = float((8 + step * 2) * Tuning.TILE_SIZE)
+		var up_it := rig.map.route_cells().cell_of(Vector2i(18, ROW_Y - step * 2))
+		cells[up_it] = float((8 + step * 2) * Tuning.TILE_SIZE)
 	rig.tree.set_cells_ahead(cells)
 	var up_the_side := Location.new(null, 0, Rect2i(Vector2i(18, 0), Vector2i(2, 4)),
 			Vector2(19.0, 2.0) * float(Tuning.TILE_SIZE), PlacementView.View.ON_THE_ROUTE, true,

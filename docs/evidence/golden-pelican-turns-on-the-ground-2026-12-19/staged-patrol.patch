@@ -1,0 +1,18 @@
+diff --git a/src/dev/scene_recipe_runtime.gd b/src/dev/scene_recipe_runtime.gd
+index 66c39dd7b..da7627166 100644
+--- a/src/dev/scene_recipe_runtime.gd
++++ b/src/dev/scene_recipe_runtime.gd
+@@ -1055,6 +1055,13 @@ func _event_plans(player_at: Vector2, errors: Array[String], calm: CalmAreas,
+ 			errors.append("event %s fails ordinary day/ground/route/spacing placement%s"
+ 					% [entry.name, (": " + "; ".join(why)) if not why.is_empty() else ""])
+ 			continue
++		if entry.name in ["turns_left", "turns_right"]:
++			var out := Vector2.RIGHT if entry.name == "turns_left" else Vector2.LEFT
++			var leg := WayOn.new(map, Navigator.new(map), ThroughRoads.over(map, Mover.vehicle())) \
++					.leg_out_by(def, at, Vector2.DOWN, out, player_at)
++			print("[staged] ", leg)
++			leg.append(leg[leg.size() - 1] + out * 260.0)
++			plan = EventPlan.new(def, at, leg)
+ 		counts[def.id()] = int(counts.get(def.id(), 0)) + 1
+ 		# A day holds no cap on a row its units draw (one of a row in a unit instead,
+ 		# `MarbleDraw`), so a row a unit draws is held to none here either.

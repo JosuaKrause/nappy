@@ -505,7 +505,7 @@ func _test_the_fire_she_meets_is_seen_coming(t: TestRunner) -> void:
 		# across from the frontage it is burning against — `EventSpawner._summon_the_sighted_row()`.
 		var inward := _stage.map().pavement_inward(_stage.map().world_to_tile(plan.placed_at()))
 		var kerb: Vector2 = plan.placed_at() - Vector2(inward) \
-				* (Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE)
+				* (Lattices.game().sidewalk() * Tuning.TILE_SIZE)
 		# She stands where she first saw the fire while the warning runs on the manager's own ticks.
 		var her_at := rig.global_position
 		while _stage.events().pending_warnings().has(warning) \

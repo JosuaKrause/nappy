@@ -138,11 +138,11 @@ static func _named(units: Array[PlacementUnit], name: String) -> PlacementUnit:
 	return null
 
 ## A row a unit far from her door drew with a place, as `[the unit, the row's index in it]`:
-## further from `from` than the stream radius and twice `Tuning.EVENT_DRAW_AHEAD`, so nothing a
+## further from `from` than the stream radius and twice `UnitDraw.draw_ahead()`, so nothing a
 ## start at her door draws reaches it, and passing `wanted` (the unit, the index). Empty where
 ## none does.
 func _a_far_row(drew: Array[_Drew], wanted: Callable, from: Vector2) -> Array:
-	var clear := Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD * 2.0
+	var clear := Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()) * 2.0
 	for one in drew:
 		for k in one.ids.size():
 			if one.places[k] == Vector2.INF or one.places[k].distance_to(from) < clear \
@@ -167,14 +167,14 @@ func _their_rows_are_in_the_world(units: Array[PlacementUnit], at: Vector2,
 
 ## **The day's start draws the ground round her door before the clock runs**
 ## (`EventManager.draw_round_her_start()`, which `DayDirector` asks of where it puts her down): a
-## day started at her door has units within the stream radius and `EventsAhead.START_DRAW_AHEAD`
+## day started at her door has units within the stream radius and two of `UnitDraw.draw_ahead()`
 ## beyond it that have not drawn; once asked, none is left, so none draws on a tick of the clock,
 ## the units beyond are still left to draw as she comes near them, and with the rest of the day
 ## drawn every unit drew what it draws on the day drawn whole: the start changes when a draw is
 ## paid, not what the day holds.
 func _test_the_start_draws_the_ground_round_her_door(t: TestRunner) -> void:
 	var events := _stage.events()
-	var reach := Tuning.EVENT_STREAM_RADIUS + EventsAhead.START_DRAW_AHEAD
+	var reach := Tuning.EVENT_STREAM_RADIUS + 2.0 * UnitDraw.draw_ahead(Lattices.game())
 	_the_day_drawn_whole()
 	var kept := _start()
 	var before := _units().undrawn_within(_home(), reach).size()
@@ -435,7 +435,7 @@ func _test_a_swap_changes_no_units_draw(t: TestRunner) -> void:
 	var map := _stage.map()
 	var drew := _the_day_drawn_whole()
 	var def := Shipped.rows().by_id("roadblock").for_day(DAY)
-	var far := Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD * 2.0
+	var far := Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()) * 2.0
 	# The name of a unit a row of which stands in `section`, far from her door: what a swap there
 	# replaces. "" where the section holds none.
 	var held_in := func(section: Location) -> String:
@@ -907,7 +907,7 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 ## says the work ahead stops short of the far units of the day at all (a check says that some far unit
 ## is left).
 func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: TestRunner) -> void:
-	var well_beyond := Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD * 2.0 + 1000.0
+	var well_beyond := Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()) * 2.0 + 1000.0
 	var far_tiles := {}
 	for one in _the_day_drawn_whole():
 		for k in one.ids.size():

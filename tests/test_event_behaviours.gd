@@ -307,7 +307,7 @@ func _test_the_route_walk_has_no_state_of_its_own(t: TestRunner) -> void:
 func _test_a_departure_begun_on_resume_is_not_written_over(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("police_patrol")
 	var tile := float(Tuning.TILE_SIZE)
-	var map := CityMap.new(Vector2i(24, 3))
+	var map := CityMap.new(Lattices.game(), Vector2i(24, 3))
 	map.fill_rect(Rect2i(0, 0, 24, 3), GameEnums.TileType.ROAD)
 	var path := PackedVector2Array([Vector2(0.5, 1.5) * tile, Vector2(20.5, 1.5) * tile])
 	var first_where := WhereSheIs.nowhere()

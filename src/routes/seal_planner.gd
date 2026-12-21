@@ -325,8 +325,9 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 	# clear); `lined` is which streets may carry a fallen tree at all; `emptied` collects the pits
 	# today's fallen-tree seals take, handed to the map whole at the end so `City` knows which
 	# trees are missing.
-	var trees := StreetTrees.footprint_tiles(map)
-	var lined := StreetTrees.segment_keys_with_trees(map)
+	var trees := map.fixtures().refused_tiles()
+	# A copy: the streets no tree may fall on today are taken out of it below.
+	var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE).duplicate()
 	if not spec.seals_off_the_main_road():
 		_leave_out_streets_whose_tree_falls_on_the_main_road(rows, map, lined)
 	var emptied: Array[Vector2i] = []
@@ -402,7 +403,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 
 ## The rows that teach one of day 1's lessons on the route (`DawnTutorial`): the market stall the
 ## noise she passes wide and the delivery van the sidewalk that makes her cross. Only the van's
-## entry does work here: the stall's reach already passes `TUTORIAL_MOUTH_MOST_REACH`, and the entry
+## entry does work here: the stall's reach already passes `_tutorial_mouth_most_reach()`, and the entry
 ## stays so the lesson rows are left out by what they are, whatever their reach is set to.
 const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK]
 
@@ -412,16 +413,17 @@ const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLesso
 ## market stall's 58px) beside a lesson's crossing can take both lanes, and `RouteLineRule` then
 ## refuses the lesson's row and removes it from the day. *Proposed, not asked for*: the 32px is the
 ## builder's reading of where a lesson starts to be refused, open to overturn.
-const TUTORIAL_MOUTH_MOST_REACH := float((Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE)
+static func _tutorial_mouth_most_reach(lattice: StreetLattice) -> float:
+	return lattice.nearest_far_lane_px()
 
 ## Whether a side street's mouth on the tutorial route is never sealed with `candidate`, a soft
 ## pair: it holds a row that teaches one of the lessons, so a side street sealed with it would blur
 ## that lesson, or one whose reach across her line (`EventDef.line_reach()`) passes
-## `TUTORIAL_MOUTH_MOST_REACH`. Every other soft pair offered that day may seal a mouth.
+## `_tutorial_mouth_most_reach()`. Every other soft pair offered that day may seal a mouth.
 static func _is_left_out_of_a_mouth(rows: EventCatalogue, candidate: Candidate) -> bool:
 	for id in candidate.def_ids:
 		if _TUTORIAL_LESSON_ROWS.has(id) \
-				or rows.by_id(id).line_reach() > TUTORIAL_MOUTH_MOST_REACH:
+				or rows.by_id(id).line_reach() > _tutorial_mouth_most_reach(rows.lattice()):
 			return true
 	return false
 
@@ -511,7 +513,7 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 			return route != null and route.carries_a_route(tile)):
 		return null
 	var junction := segment.a if at_a else segment.b
-	var box_tiles := map.rect_tiles(CityMap.junction_box_rect(junction))
+	var box_tiles := map.rect_tiles(map.lattice().box_rect(junction))
 	for body in bodies:
 		for tile in box_tiles:
 			if _is_along_the_field(map, body, tile, segment, field_reach):
@@ -601,10 +603,12 @@ static func _mouth_along_tile(segment: StreetNetwork.Segment, at_a: bool, reach:
 ## is what `plan_day` uses to check a position a seal has been stepped to in order to clear a street
 ## tree (`FinalePlanner.Plan.walks_the_street()`). `-1` is the midpoint, the same convention
 ## `_cross_section_tiles` already keeps.
-static func runs_through(segment: StreetNetwork.Segment, open_cells: Dictionary,
+##
+## `open_cells` are the chain's, as cells of `cells` (`CityMap.route_cells()`).
+static func runs_through(segment: StreetNetwork.Segment, cells: RouteCells, open_cells: Dictionary,
 		along: int = -1) -> bool:
 	for tile in _cross_section_tiles(segment, along):
-		if open_cells.has(tile / ReachabilityGrid.CELL):
+		if open_cells.has(cells.cell_of(tile)):
 			return true
 	return false
 
@@ -818,7 +822,8 @@ static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## stand on the junction box at the other, which a route runs through. With `end_cells_only`, only a
 ## tile of an end cell counts: the weaker clearance a site falls back to where no site clears the
 ## whole walk (`_seal_along_tile()`). False on every other street, so a street with no end cell is
-## sealed where it always was, and for no route and for a walk with no end cells (the escape's chain).
+## sealed where it always was, and for no route and for a walk with no end cells. The escape's chain has
+## end cells only where it goes through a court: the archways' tiles it carries.
 static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int, route: RouteSource, end_cells_only := false) -> bool:
 	if route == null:
@@ -941,7 +946,7 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## would have offered that tile. So the refusal is applied here instead, at the one place a seal's
 ## site is chosen — the tile nearest the street's own midpoint whose cross-section carries no
 ## standing tree, searched outward from the middle so an ordinary seal barely moves. A street is
-## eight tiles long and `StreetTrees.STREET_TREE_PIT_SPACING` allows at most one pit per kerb on it, so
+## one block long and the trees' spacing, two blocks and more (`StreetTrees`), allows at most one pit per kerb on it, so
 ## a clear tile always exists; the midpoint is the fallback rather than a promise.
 ##
 ## **The fallen tree is the exception, and it is the exception in the other direction**: it stands
@@ -977,8 +982,8 @@ static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: Street
 		if not pit:
 			pit = _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open)
 		if pit:
-			emptied.append(pit.tile)
-			return pit.tile.x if segment.horizontal else pit.tile.y
+			emptied.append(pit.tile())
+			return pit.tile().x if segment.horizontal else pit.tile().y
 		return middle
 	for end_cells_only: bool in [false, true]:
 		for step in count:
@@ -1008,10 +1013,10 @@ static func _leave_out_streets_whose_tree_falls_on_the_main_road(rows: EventCata
 ## `end_cells_only` its end cells alone). Null when the street has no such pit.
 static func _pit_to_fell(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, keeps_the_main_road_open: bool,
-		route: RouteSource = null, end_cells_only := false) -> StreetTrees.Planted:
+		route: RouteSource = null, end_cells_only := false) -> Fixture:
 	var centre := map.tile_rect_to_world(segment.tile_rect()).get_center()
-	for pit in StreetTrees.pits_nearest_first(map, segment.key(), centre):
-		var along := pit.tile.x if segment.horizontal else pit.tile.y
+	for pit in map.fixtures().nearest_first(Fixture.Kind.STREET_TREE, segment.key(), centre):
+		var along := pit.tile().x if segment.horizontal else pit.tile().y
 		if keeps_the_main_road_open and _covers_the_main_road(rows, map, segment, candidate, along):
 			continue
 		if not _covers_the_walk(rows, map, segment, candidate, along, route, end_cells_only):
@@ -1062,19 +1067,25 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## wall stays walkable right up to the one-tile band the wall itself occupies. The row's own shape
 ## is overridden to a point of `Tuning.TILE_SIZE` (32px) for the same reason — the catalogue row's
 ## own 64px reaches two tiles along the street each way, which reaches clean over a through-
-## alley's mouth at the next street along if the wall's body sits at the row's own width. The copy
-## count across the street's `STREET_WIDTH` is still derived from the radius (`positions_across`)
-## rather than chosen by hand; at 32px it comes out at three — the same three positions the
-## checkpoint's own door structure stands its hut/gate/hut on, see `RegionPlanner`.
+## alley's mouth at the next street along if the wall's body sits at the row's own width. The bodies
+## stand by the street's bands (`StreetSpread.by_bands()`): one on each sidewalk and one on the road,
+## the same three positions the checkpoint's own door structure stands its hut/gate/hut on, see
+## `RegionPlanner`, on a street of any width.
 ##
 ## **The middle of three posts no guard.** *(2026-09-25, PLAYTEST-135, statement 8: "maybe four?
 ## one on each sidewalk. would that cover everything?")* Three bodies at a street's width are
-## sidewalk, road, sidewalk — the same order `RegionPlanner._add_door_bodies` reads its own
-## `road_index` from — and a crossing's two sidewalk bodies keep the row's own default two guards
+## sidewalk, road, sidewalk — the order `StreetSpread.ROAD` names, which `RegionPlanner._add_door_bodies`
+## reads its own road body by — and a crossing's two sidewalk bodies keep the row's own default two guards
 ## each (`LookSpec.guard_sides()`) while the road body between them draws none, so a crossing posts
-## four rather than six. The choice is carried on the placement: `_no_wall_guards` builds a
+## four rather than six. The choice is carried on the placement: `_the_walls_road_body()` builds a
 ## redraft of the shared def with its look's guard sides emptied —
 ## `_draw_roadblock()` never has to guess a body's position back out of where it happens to stand.
+##
+## **The road's body spans its road**, as a door's boom does (`BodySpec.Span.ROAD`), and stays one
+## tile in reach along the street, so it lies over no alley's mouth however wide the road is. What
+## is left open across the street is the seam between a sidewalk's body and the edges of its own
+## sidewalk: half of what the sidewalk is wider than the body, nothing on a sidewalk of 64px and 8px
+## on one of 80.
 static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_id: String, at_a: bool) -> Array[EventPlan]:
 	var candidate := rows.by_id(def_id)
@@ -1083,39 +1094,42 @@ static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNet
 	# whatever shape the row carries as a catalogue candidate; the rest of what its body says is kept.
 	sealed.body(candidate.body().reshaped(GroundShape.point(Tuning.TILE_SIZE)))
 	var def := sealed.build()
-	var positions := positions_across(map.tile_rect_to_world(segment.mouth_rect(at_a)),
-			segment.horizontal, def.obstructs_within())
-	var road_def := _no_wall_guards(def) if positions.size() == 3 else null
-	var road_index := positions.size() / 2
+	var positions := StreetSpread.by_bands(map.tile_rect_to_world(segment.mouth_rect(at_a)),
+			segment.horizontal, segment.section())
+	var road_def := _the_walls_road_body(def)
 	var planned: Array[EventPlan] = []
 	for i in positions.size():
-		var body_def := road_def if (road_def and i == road_index) else def
-		planned.append(EventPlan.new(body_def, positions[i]))
+		planned.append(EventPlan.new(road_def if i == StreetSpread.ROAD else def, positions[i]))
 	return planned
 
-## `def` with its posted guards removed on both sides — the region wall's own road body, standing
-## between two sidewalk bodies that keep `def`'s own guard sides unchanged. A redraft
+## The region wall's own road body: `def` with its posted guards removed on both sides and its body
+## as long as the road it stands on is wide, its depth kept (`BodySpec.Span.ROAD`, which the plan
+## fits to its street), standing between two sidewalk bodies that keep `def` unchanged. A redraft
 ## rather than a change of `def` itself: the two sidewalk positions above still hand out the same
 ## shared def, and giving it no guards would take theirs too.
-static func _no_wall_guards(def: EventDef) -> EventDef:
+static func _the_walls_road_body(def: EventDef) -> EventDef:
 	var draft := def.redraft()
 	draft.look(def.look().guarded_on([] as Array[int]))
+	draft.body(def.body().spanning(BodySpec.Span.ROAD))
 	return draft.build()
 
-## A soft seal: one body per pavement, at the lane nearest the kerb — which is where a kerbed row
-## like `delivery_van` already wants to be, and where any other row's own auto-centring
-## (`BodyStance._centred_on_the_pavement_band`) puts it regardless of which of the pavement's
-## two lanes this names.
+## A soft seal: one body per pavement, put on the lane nearest the kerb, which is where a parked row
+## like `delivery_van` is placed, and standing across its pavement as its row does
+## (`SidewalkStance`), which shuts it.
 static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_ids: Array[String], along: int = -1) -> Array[EventPlan]:
 	var tiles := _cross_section_tiles(segment, along)
-	var side_a := tiles[Tuning.SIDEWALK_WIDTH - 1]
-	var side_b := tiles[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH]
+	var curbs := segment.section().curb_lanes()
+	var side_a := tiles[curbs[0]]
+	var side_b := tiles[curbs[1]]
 	var def_a := sealed_variant(rows.by_id(def_ids[0]), false)
 	var def_b := sealed_variant(rows.by_id(def_ids[1]), false)
 	var planned: Array[EventPlan] = []
 	planned.append(EventPlan.new(def_a, map.tile_to_world(side_a)))
 	planned.append(EventPlan.new(def_b, map.tile_to_world(side_b)))
+	# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
+	for body in planned:
+		PlanBuilder.park_along(map, body)
 	return planned
 
 ## The final pass: drop one body of `SEAL_THINNING_FRACTION` of the day's soft pairs, so a
@@ -1159,7 +1173,7 @@ static func _thin_soft_pairs(map: CityMap, pairs: Array, rng: RandomNumberGenera
 			sited.shut_the_sidewalk(map, false)
 	return kept
 
-## Both walker-lane tiles of one pavement side of `segment` — `Tuning.SIDEWALK_WIDTH` of them, not
+## Both walker-lane tiles of one pavement side of `segment` — the whole width of it, not
 ## only the one a soft seal's own body stands on, so a walker on either lane of that pavement is
 ## shut out of it rather than only the one nearest the kerb. `near` is `side_a` in `_place_soft`'s
 ## own naming — the lower end of `_cross_section_tiles`' lattice order — and `false` is `side_b`.
@@ -1167,8 +1181,8 @@ static func _sidewalk_band_tiles(segment: StreetNetwork.Segment, near: bool,
 		along: int = -1) -> Array[Vector2i]:
 	var tiles := _cross_section_tiles(segment, along)
 	if near:
-		return tiles.slice(0, Tuning.SIDEWALK_WIDTH)
-	return tiles.slice(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH)
+		return tiles.slice(0, segment.section().road_start())
+	return tiles.slice(segment.section().road_end())
 
 static func _mark_soft_sealed(map: CityMap, tiles: Array[Vector2i]) -> void:
 	for tile in tiles:
@@ -1197,7 +1211,8 @@ static func sealed_variant(def: EventDef, suppress_recenter: bool) -> EventDef:
 static func sealed_draft(def: EventDef, suppress_recenter: bool) -> EventDraft:
 	var draft := def.redraft()
 	draft.aftermath(Aftermath.none())
-	if suppress_recenter and def.sidewalk_lane() == EventDef.Pavement.ANY:
+	if suppress_recenter and (def.sidewalk_lane() == EventDef.Pavement.ANY
+			or def.sidewalk_lane() == EventDef.Pavement.PARKED):
 		draft.in_the_lane(EventDef.Pavement.AT_THE_KERB)
 	return draft
 
@@ -1211,11 +1226,11 @@ static func _cross_section_tiles(segment: StreetNetwork.Segment,
 	var tiles: Array[Vector2i] = []
 	if segment.horizontal:
 		var x: int = along if along >= 0 else rect.position.x + rect.size.x / 2
-		for row in Tuning.STREET_WIDTH:
+		for row in rect.size.y:
 			tiles.append(Vector2i(x, rect.position.y + row))
 	else:
 		var y: int = along if along >= 0 else rect.position.y + rect.size.y / 2
-		for column in Tuning.STREET_WIDTH:
+		for column in rect.size.x:
 			tiles.append(Vector2i(rect.position.x + column, y))
 	return tiles
 
@@ -1236,7 +1251,7 @@ static func _cross_section_tiles(segment: StreetNetwork.Segment,
 ## `along` narrows the rect to one tile on the street's own along axis, so the bodies land on the
 ## tile `_seal_along_tile` chose rather than on the street's midpoint; `-1` keeps the whole
 ## segment, whose along midpoint is the same thing when no street tree is in the way. The cross
-## axis — the one `positions_across` actually covers — is untouched either way, which is why the
+## axis — the one `StreetSpread.by_reach()` actually covers — is untouched either way, which is why the
 ## edge-to-edge guarantee is unaffected by moving a seal a tile down the street.
 static func _hard_positions(map: CityMap, segment: StreetNetwork.Segment,
 		def: EventDef, along: int = -1) -> Array[Vector2]:
@@ -1245,48 +1260,8 @@ static func _hard_positions(map: CityMap, segment: StreetNetwork.Segment,
 		rect = Rect2i(Vector2i(along, rect.position.y), Vector2i(1, rect.size.y)) \
 				if segment.horizontal \
 				else Rect2i(Vector2i(rect.position.x, along), Vector2i(rect.size.x, 1))
-	return positions_across(map.tile_rect_to_world(rect), segment.horizontal,
+	return StreetSpread.by_reach(map.tile_rect_to_world(rect), segment.horizontal,
 			def.obstructs_within())
-
-## The same spacing arithmetic as `_hard_positions`, generalised to any world rect rather than a
-## segment's own whole `tile_rect()`, and to a radius alone rather than one def's own
-## `obstructs_within()` — `place_hard_on` hands it a one-tile-deep mouth rect, and `RegionPlanner`'s
-## door structure hands it the same rect again to place three *different* defs (two huts and a
-## gate) at the wall's own three-body spacing, which a def-typed signature could not do without a
-## dummy def to carry the radius. Otherwise identical geometry either way: cover `world`'s
-## cross-axis edge to edge with the fewest bodies whose circles still touch, centred on `world`'s
-## own along-axis midpoint.
-##
-## **The outer two stand flush with the edges, never past them.** A street's cross-section ends at
-## the buildings either side, so a body centred half a share from the edge reaches past it by
-## however much its radius is more than half a share: the barricade, at 62px, two to the 192px
-## street, stood 14px into the buildings, and the carts were drawn over the roofs. *(Inbox #785 in minty-lemur,
-## 2026-10-18: "I saw wood on the roof for example")* So the first and last stand one radius in from
-## their edges and the rest are spread evenly between them. The copy count is unchanged, so the
-## neighbours stand closer rather than further apart and still touch; and where the width is a whole
-## number of diameters, the region wall's 32px at a street's 192, the spacing is the even share
-## exactly as before. One body wider than the rect is centred, as before: nothing lets it fit.
-static func positions_across(world: Rect2, horizontal: bool, radius_in: float) -> Array[Vector2]:
-	var width: float = world.size.y if horizontal else world.size.x
-	var radius := maxf(1.0, radius_in)
-	var copies := 1 if 2.0 * radius >= width else ceili(width / (2.0 * radius))
-	var offsets: Array[float] = []
-	if copies == 1:
-		offsets.append(width * 0.5)
-	else:
-		var spacing := (width - 2.0 * radius) / float(copies - 1)
-		for i in copies:
-			offsets.append(radius + spacing * i)
-	var positions: Array[Vector2] = []
-	if horizontal:
-		var along := world.position.x + world.size.x * 0.5
-		for offset in offsets:
-			positions.append(Vector2(along, world.position.y + offset))
-	else:
-		var along := world.position.y + world.size.y * 0.5
-		for offset in offsets:
-			positions.append(Vector2(world.position.x + offset, along))
-	return positions
 
 # ----------------------------------------------------------------------- alleys ---
 

@@ -60,8 +60,8 @@ static func _middle_of_her_sidewalk(map: CityMap, tile: Vector2i, along_x: bool)
 	if map.tile_at(other) != GameEnums.TileType.SIDEWALK:
 		other = tile - inward
 	if map.tile_at(other) != GameEnums.TileType.SIDEWALK:
-		return WorldMap.centre_of(tile).y if along_x else WorldMap.centre_of(tile).x
-	var centre := (WorldMap.centre_of(tile) + WorldMap.centre_of(other)) * 0.5
+		return map.tile_to_world(tile).y if along_x else map.tile_to_world(tile).x
+	var centre := (map.tile_to_world(tile) + map.tile_to_world(other)) * 0.5
 	return centre.y if along_x else centre.x
 
 ## The unit step along the axis this way mostly goes in, down the screen or across it (the one fact of which way the street it

@@ -71,7 +71,7 @@ func _clear() -> void:
 func _manager(t: TestRunner) -> EventManager:
 	var run := RunState.new()
 	run.start_run(SEED)
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	# The world the events are drawn in, as the city and the building hand theirs: the layer a
 	# spawned event is added to (`WorldContext.add_entity()`).
 	var holder := WorldContext.new()
@@ -425,7 +425,7 @@ func _stand(watch: EncounterWatch, instances: Array[EventInstance], at: Vector2,
 ## hold the manager would not begin (another one already running) is not a hold.
 func _test_influenced_follows_the_real_catch_and_hold(t: TestRunner) -> void:
 	_clear()
-	var map := CityMap.new(Vector2i(8, 8))
+	var map := CityMap.new(Lattices.game(), Vector2i(8, 8))
 	map.fill_rect(Rect2i(0, 0, 8, 8), GameEnums.TileType.SIDEWALK)
 	map.set_tile(Vector2i(4, 4), GameEnums.TileType.BUILDING)
 	var guard := EventInstance.new()
@@ -629,7 +629,7 @@ func _test_the_manager_reads_the_controls_scheme(t: TestRunner) -> void:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SEED))
+	RunCity.build(city, run, CityGenerator.generate(SEED, Lattices.game()))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var spec := DaySpec.for_day(DAY)
@@ -691,7 +691,7 @@ func _test_the_manager_tells_the_encounter_under_its_day(t: TestRunner) -> void:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SEED))
+	RunCity.build(city, run, CityGenerator.generate(SEED, Lattices.game()))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var spec := DaySpec.for_day(DAY)

@@ -9,9 +9,10 @@ shader_type canvas_item;
 // `SouthWaterTile`'s texture: the tile's lines drawn a texel a world pixel.
 uniform sampler2D lines : filter_linear, repeat_enable;
 // Every value below is set by `SeaWallSplash` from the water's and the ground's own constants.
-// The tile's side in texels, and a ground cell's side in world pixels.
+// The tile's side in texels, and where the wall's row starts and how tall it is, in world pixels.
 uniform float tile_side;
-uniform float cell_size;
+uniform float row_top;
+uniform float row_height;
 // The wall's face to splash, in world pixels above its foot, at full white.
 uniform float reach;
 // The red of the water's base and of its fullest line, which a texel's whiteness is read between.
@@ -27,9 +28,9 @@ void vertex() {
 }
 
 void fragment() {
-	// The wall's foot is the bottom of the ground cell this pixel is in; the water's first row
+	// The wall's foot is the bottom of the row this pixel is in; the water's first row
 	// starts there, and its centre is half a pixel on.
-	float foot = (floor(world.y / cell_size) + 1.0) * cell_size;
+	float foot = (floor((world.y - row_top) / row_height) + 1.0) * row_height + row_top;
 	float red = texture(lines, vec2(world.x, foot + 0.5) / tile_side).r;
 	float whiteness = clamp((red - base_red) / max(line_red - base_red, 1e-4), 0.0, 1.0);
 	// Pixels above the foot, at this pixel's centre; the splash covers a pixel by how much of it

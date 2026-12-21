@@ -49,7 +49,7 @@ func _masts_of(map: CityMap) -> Array[MastSites.Site]:
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 137))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 137, Lattices.game()))
 	_test_partition_covers_every_real_junction(t)
 	_test_assignment_is_deterministic(t)
 	_test_calm_atoms_are_never_boundary(t)
@@ -71,6 +71,8 @@ func run(t: TestRunner) -> void:
 	_test_door_bodies_stand_on_their_own_ground(t)
 	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	_test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t)
+	_test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t)
+	_test_the_walls_road_body_spans_its_road(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -127,8 +129,8 @@ func _main_road_tiles(map: CityMap) -> Dictionary[Vector2i, bool]:
 	var blocked: Dictionary[Vector2i, bool] = {}
 	if map.main_road_corridor() < 0:
 		return blocked
-	var rect := Rect2i(Vector2i(map.main_road_corridor() * CityMap.period(), 0),
-			Vector2i(Tuning.STREET_WIDTH, map.size_in_tiles().y))
+	var rect := Rect2i(Vector2i(map.main_road_corridor() * Lattices.up().period(), 0),
+			Vector2i(Lattices.up().width(), map.size_in_tiles().y))
 	for tile in map.rect_tiles(rect):
 		blocked[tile] = true
 	return blocked
@@ -668,7 +670,7 @@ func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 ## A crossing alley's own wall bodies draw and collide no wider than the alley's own paving — the
 ## defect `docs/playtests/PLAYTEST-57.md`, "Roofs" reported: a barrier band drawn over the roof
 ## edges of the lots either side of an alley mouth, because the wall's body kept the catalogue
-## `roadblock` row's own reach (`GroundShape.band(EventCatalogue.ROADBLOCK_REACH)`, 128px across)
+## `roadblock` row's own reach (a band of half its street less a sidewalk's, 128px across on a street of 192px)
 ## rather than the alley's own 64px width (`Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE`).
 ## `RegionPlanner._alley_mouth_wall_body()` trims it to a point that draws and collides at exactly
 ## the alley's own width, so this checks the drawn extent (`2 * obstructs_within()`, what
@@ -911,14 +913,14 @@ func _check_the_take_in(t: TestRunner, map: CityMap, day: int, plan: RegionPlan)
 				"seed %d day %d: no junction-box sidewalk tile is in reach of main-road door %s (%d)"
 				% [map.city_seed(), day, segment.key(), in_reach])
 
-## The 16 sidewalk tiles of the junction box at `junction`: the four 2x2 corners of its 6x6 tiles,
+## The sidewalk tiles of the junction box at `junction`: its four corners, a sidewalk wide each way,
 ## outside the two crossing carriageways.
 func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
-	var origin := junction * CityMap.period()
+	var origin := Lattices.game().box_origin(junction)
 	var found: Array[Vector2i] = []
-	for y in Tuning.STREET_WIDTH:
-		for x in Tuning.STREET_WIDTH:
-			if (x < 2 or x >= Tuning.STREET_WIDTH - 2) and (y < 2 or y >= Tuning.STREET_WIDTH - 2):
+	for y in Lattices.across().width():
+		for x in Lattices.up().width():
+			if not Lattices.up().is_road(x) and not Lattices.across().is_road(y):
 				found.append(origin + Vector2i(x, y))
 	return found
 
@@ -1223,11 +1225,10 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 				continue
 			checked += 1
 			# The carriageway band on the cross-street axis: the middle of the street's own cross-section,
-			# with `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side of it.
+			# with a sidewalk of pavement on either side of it.
 			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
-					+ Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
-			var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) \
-					* Tuning.TILE_SIZE
+					+ Lattices.game().sidewalk() * Tuning.TILE_SIZE
+			var road_width: float = Lattices.game().streets(not segment.horizontal).road_px()
 			var across_high := across_low + road_width
 			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x
 			var gate_along: float = gate.placed_at().x if segment.horizontal else gate.placed_at().y
@@ -1241,3 +1242,87 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 					% [map.city_seed(), day] + "(%.1f in %.1f..%.1f)"
 					% [gate_across, across_low, across_high])
 	t.check(checked > 0, "at least one street door's gate was measured (%d)" % checked)
+
+## **The wall and a door stand one body on each sidewalk and one on the road, on a street of any width**,
+## whichever way it runs, on the streets of `SpanningStreets`' lattices (six, seven, eight and nine tiles of 32px, and the
+## widths the player chose):
+## the bodies are placed by the street's bands and not counted by a body's radius, which lays four on 224px
+## and puts a hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands
+## on a sidewalk and the gate on the road, the boom reaches half the road either way, and a door leaves no
+## strip of 28px across the street that nothing covers, no more than the wall does
+## (`_test_the_walls_road_body_spans_its_road`, its widest seam in px). The ground is a hand-laid map of
+## each lattice, since the case is the street's width and no seed lays a street of every width.
+func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var section := segment.section()
+			var name := "a street of %d tiles running %s" % [section.width(),
+					"across the screen" if horizontal else "up it"]
+			var wall := SealPlanner.place_hard_on(rows, map, segment, "roadblock", true)
+			var plan := RegionPlan.new()
+			RegionPlanner.stand_door(rows, map, segment, plan)
+			var door := plan.door_plans()
+			t.check(wall.size() == 3 and door.size() == 3,
+					"%s: the wall stands three bodies (%d) and the door three (%d)" % [name, wall.size(), door.size()])
+			if wall.size() != 3 or door.size() != 3:
+				continue
+			for i in 3:
+				var at_wall := SpanningStreets.offset_across(map, segment, wall[i].placed_at())
+				var at_door := SpanningStreets.offset_across(map, segment, door[i].placed_at())
+				t.check(at_wall == at_door and section.is_road(at_wall) == (i == StreetSpread.ROAD),
+						"%s: body %d of the wall and of the door stand on the same tile, on the road only for the road's (%d, %d)"
+						% [name, i, at_wall, at_door])
+				var guards := wall[i].row().look().guard_sides().size()
+				t.check(guards == (0 if i == StreetSpread.ROAD else 2),
+						"%s: the wall's body %d posts %d guards" % [name, i, guards])
+				t.check(door[i].row_id() == ("checkpoint_gate" if i == StreetSpread.ROAD else "checkpoint_hut"),
+						"%s: the door's body %d is %s" % [name, i, door[i].row_id()])
+			t.check(is_equal_approx(door[StreetSpread.ROAD].obstructs_within(), section.road_px() * 0.5),
+					"%s: the boom reaches half the road either way (%.0f of %.0f)"
+					% [name, door[StreetSpread.ROAD].obstructs_within(), section.road_px()])
+			var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, door))
+			t.check(gap < 28.0, "%s: the door leaves no strip of 28px across it (%.0f)" % [name, gap])
+
+## **The road's body of a region's wall is as long as its road and as deep as a tile's reach either way**, so
+## no strip she could walk through (28px) is left across a walled street and no alley's mouth is
+## covered, on every width of street of `SpanningStreets`' lattices. The numbers are worked out by hand
+## from each street's bands: the body reaches half its road; a sidewalk's body reaches 32px either way from
+## the middle of its sidewalk, so a sidewalk of 64px is covered whole, one of 72 leaves 4px at the
+## buildings and 4 at the curb, and one of 80 leaves 8 and 8. Its spine lies across the street and its
+## rounding, what it is deep, is 32px, so on every street the body is 64px deep along it.
+func _test_the_walls_road_body_spans_its_road(t: TestRunner) -> void:
+	# Each lattice's road and widest seam, for its street running up and then for the one running across.
+	var by_hand: Array[Array] = [
+		[Lattices.game(), 64.0, 0.0, 64.0, 0.0],
+		[Lattices.seven_up_six_across(8, 2), 96.0, 0.0, 64.0, 0.0],
+		[Lattices.nine_up_eight_across(8, 2), 160.0, 0.0, 128.0, 0.0],
+		[Lattices.the_players_streets(), 128.0, 8.0, 96.0, 4.0],
+	]
+	for row: Array in by_hand:
+		var lattice: StreetLattice = row[0]
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var road: float = row[3 if horizontal else 1]
+			var seam: float = row[4 if horizontal else 2]
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var name := "a road of %.0fpx running %s" % [road, "across the screen" if horizontal else "up it"]
+			for at_a: bool in [true, false]:
+				var wall := SealPlanner.place_hard_on(rows, map, segment, "roadblock", at_a)
+				t.check(wall.size() == 3, "%s: the wall stands three bodies (%d)" % [name, wall.size()])
+				if wall.size() != 3:
+					continue
+				var pieces := BodyStance.of_plan(map, wall[StreetSpread.ROAD]).pieces()
+				t.check(pieces.size() == 1, "%s: the wall's road body is one piece (%d)" % [name, pieces.size()])
+				var shape := pieces[0].ground_shape()
+				t.close_to(shape.reach(), road * 0.5, "%s: the wall's road body reaches half the road" % name)
+				t.close_to(shape.rounding_radius(), 32.0, "%s: and is 64px deep along the street" % name)
+				t.check(absf(pieces[0].axis().dot(Vector2.RIGHT if horizontal else Vector2.DOWN)) < 0.001,
+						"%s: with its spine across the street (%s)" % [name, pieces[0].axis()])
+				for i: int in [0, 2]:
+					t.close_to(wall[i].obstructs_within(), 32.0, "%s: the sidewalk's body %d keeps its reach" % [name, i])
+				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, wall))
+				t.close_to(gap, seam, "%s: the widest strip left across the walled street" % name)

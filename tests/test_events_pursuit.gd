@@ -18,7 +18,7 @@ const STEP := 1.0 / 60.0
 ## two tiles wide from the block's north face to its south face: the wall, the corner and the alley
 ## mouth the wall cases chase and hide round, with open ground south of it for a straight run.
 func _map() -> CityMap:
-	var map := CityMap.new(Vector2i(48, 48))
+	var map := CityMap.new(Lattices.game(), Vector2i(48, 48))
 	map.fill_rect(Rect2i(0, 0, 48, 48), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(10, 10, 8, 8), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(13, 10, 2, 8), GameEnums.TileType.ALLEY)
@@ -1104,9 +1104,16 @@ func _an_alley_mouth(map: CityMap) -> Dictionary:
 				continue
 			for d2: Vector2i in [Vector2i(d1.y, d1.x), Vector2i(-d1.y, -d1.x)]:
 				if map.is_walkable(tile + d2) and map.is_walkable(tile + d1 + d2):
+					var half_building := map.grid().size_of(tile) * 0.5
+					var half_alley := map.grid().size_of(tile + d1) * 0.5
 					return {"building": tile, "d1": Vector2(d1), "d2": Vector2(d2),
-							"corner": map.tile_to_world(tile) + Vector2(d1 + d2) * 16.0}
+							"corner": map.tile_to_world(tile) + Vector2(d1 + d2) * half_building,
+							"into": Vector2(d1) * half_alley}
 	return {}
+
+## From `mouth`'s corner along the alley's way across it to the middle of the alley tile (`_an_alley_mouth()`).
+static func _into_the_alley(mouth: Dictionary) -> Vector2:
+	return mouth["into"]
 
 ## The alley robber on `map`, past his notice and chasing, so what follows is about the line between
 ## the two of them and not about the notice. He is set up on `map` with its navigator as
@@ -1177,7 +1184,7 @@ func _a_waiting_robber(t: TestRunner, map: CityMap, mouth: Dictionary, back: flo
 	var corner: Vector2 = mouth["corner"]
 	var d1: Vector2 = mouth["d1"]
 	var d2: Vector2 = mouth["d2"]
-	var at := corner + d1 * 16.0 - d2 * back
+	var at := corner + _into_the_alley(mouth) - d2 * back
 	return _instance(t, Shipped.rows().by_id("alley_robbery"), at,
 			PackedVector2Array(), map, where)
 
@@ -1213,7 +1220,7 @@ func _test_the_robber_does_not_notice_her_through_a_wall(t: TestRunner) -> void:
 	t.check(instance.sight_line_to_her() == Vector2.ZERO
 			and instance.facing_now().normalized().is_equal_approx(looking),
 			"and is not drawn turned toward her: his look is handed no line to her")
-	var in_the_mouth := corner + d1 * 16.0 + d2 * Tuning.PLAYER_BODY_RADIUS
+	var in_the_mouth := corner + _into_the_alley(mouth) + d2 * Tuning.PLAYER_BODY_RADIUS
 	t.check(_sampled_line_is_walkable(map, instance.global_position, in_the_mouth),
 			"in front of the mouth nothing stands between them")
 	instance_where.tell(in_the_mouth)
@@ -1255,7 +1262,7 @@ func _test_the_robber_does_not_lunge_through_a_wall(t: TestRunner) -> void:
 	t.check(instance.is_telegraphing() and instance.global_position.distance_to(round_the_corner)
 			<= def.notice_within(),
 			"past his whole warning, inside his radius, he does not charge through the building")
-	var in_the_mouth := corner + d1 * 16.0 + d2 * Tuning.PLAYER_BODY_RADIUS
+	var in_the_mouth := corner + _into_the_alley(mouth) + d2 * Tuning.PLAYER_BODY_RADIUS
 	instance_where.tell(in_the_mouth)
 	_advance(instance, 0.1)
 	t.check(not instance.is_telegraphing() and not instance.is_waiting(),
@@ -1281,7 +1288,7 @@ func _test_a_late_notice_is_answered_by_his_warning(t: TestRunner) -> void:
 		for answer: String in ["run", "stand"]:
 			var instance_where := WhereSheIs.nowhere()
 			var instance := _a_waiting_robber(t, map, mouth, back, instance_where)
-			var her := corner + d1 * 16.0 + d2 * Tuning.PLAYER_BODY_RADIUS
+			var her := corner + _into_the_alley(mouth) + d2 * Tuning.PLAYER_BODY_RADIUS
 			instance_where.tell(her, Vector2.INF, null, instance_where.is_running())
 			instance.step(STEP)
 			t.check(not instance.is_waiting(), "%dpx in: he notices her in the mouth" % int(back))
@@ -1329,7 +1336,7 @@ func _test_the_robber_keeps_his_stand_off_at_an_alley_mouth(t: TestRunner) -> vo
 	var charged := 0
 	for back: float in [20.0, 40.0, 60.0, 90.0]:
 		var instance_where := WhereSheIs.nowhere()
-		var instance := _instance(t, def, corner + d1 * 16.0 - d2 * back, PackedVector2Array(),
+		var instance := _instance(t, def, corner + _into_the_alley(mouth) - d2 * back, PackedVector2Array(),
 				map, instance_where)
 		var her := corner - d1 * 300.0 + d2 * Tuning.PLAYER_BODY_RADIUS
 		var elapsed := 0.0

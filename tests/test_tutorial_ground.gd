@@ -32,7 +32,7 @@ func _seeds(main_road: int) -> Dictionary:
 	var found := {}
 	var seed_value := 0
 	while found.size() < 2 and seed_value < 100:
-		var junctions := TutorialGround.for_city(main_road, seed_value, HOME).walks()[0].junctions()
+		var junctions := TutorialGround.for_city(main_road, seed_value, HOME, Lattices.game()).walks()[0].junctions()
 		found["south" if junctions[4].y > junctions[0].y else "north"] = seed_value
 		seed_value += 1
 	return found
@@ -41,7 +41,7 @@ func _every_shape() -> Array[TutorialGround]:
 	var found: Array[TutorialGround] = []
 	for main_road in range(3, 9):
 		for seed_value: int in _seeds(main_road).values():
-			found.append(TutorialGround.for_city(main_road, seed_value, HOME))
+			found.append(TutorialGround.for_city(main_road, seed_value, HOME, Lattices.game()))
 	return found
 
 ## The key of the street between two neighbouring junctions, written out so the cases read the
@@ -60,7 +60,7 @@ static func _beside(key: Vector3i) -> Array[Vector2i]:
 ## The worked table: the first walk east of the doorstep, one street along it, then three south,
 ## and the park street on along the park.
 func _test_the_design_table_for_the_eastern_southern_shape(t: TestRunner) -> void:
-	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME)
+	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME, Lattices.game())
 	var first := ground.walks()[0]
 	t.check(first.junctions() == [Vector2i(6, 6), Vector2i(7, 6), Vector2i(7, 7), Vector2i(7, 8),
 			Vector2i(7, 9)], "east then south: five junctions from the doorstep's end")
@@ -113,7 +113,7 @@ func _test_each_shapes_second_walk_is_the_design_table(t: TestRunner) -> void:
 		var far: Vector2i = row[6]
 		var second_park: Vector2i = row[7]
 		var newly: Array = row[8]
-		var ground := TutorialGround.for_city(main_road, int(_seeds(main_road)[turn]), HOME)
+		var ground := TutorialGround.for_city(main_road, int(_seeds(main_road)[turn]), HOME, Lattices.game())
 		var first := ground.walks()[0]
 		var second := ground.walks()[1]
 		t.check(first.park_block() == first_park
@@ -190,7 +190,7 @@ func _test_the_first_walk_is_four_streets_and_one_bend(t: TestRunner) -> void:
 func _test_the_walks_leave_on_the_side_the_main_road_is_not_on(t: TestRunner) -> void:
 	for main_road in range(3, 9):
 		for seed_value: int in _seeds(main_road).values():
-			var ground := TutorialGround.for_city(main_road, seed_value, HOME)
+			var ground := TutorialGround.for_city(main_road, seed_value, HOME, Lattices.game())
 			var junctions := ground.walks()[1].junctions()
 			junctions.append(ground.walks()[1].park_street_far_junction())
 			var east := junctions[1].x > junctions[0].x
@@ -240,8 +240,8 @@ func _test_every_street_meeting_a_walk_has_claimed_ground_beside_it(t: TestRunne
 func _test_the_western_shapes_mirror_the_eastern(t: TestRunner) -> void:
 	var last := Tuning.CITY_BLOCKS.x - 1
 	for turn: String in ["south", "north"]:
-		var east := TutorialGround.for_city(4, _seeds(4)[turn], HOME)
-		var west := TutorialGround.for_city(7, _seeds(7)[turn], HOME)
+		var east := TutorialGround.for_city(4, _seeds(4)[turn], HOME, Lattices.game())
+		var west := TutorialGround.for_city(7, _seeds(7)[turn], HOME, Lattices.game())
 		for index in 2:
 			var mirrored: Array[Vector2i] = []
 			for junction in east.walks()[index].junctions():
@@ -261,14 +261,14 @@ func _test_the_western_shapes_mirror_the_eastern(t: TestRunner) -> void:
 
 func _test_the_seed_picks_the_bend_and_nothing_else(t: TestRunner) -> void:
 	var seeds := _seeds(4)
-	var south := TutorialGround.for_city(4, seeds["south"], HOME)
-	var north := TutorialGround.for_city(4, seeds["north"], HOME)
+	var south := TutorialGround.for_city(4, seeds["south"], HOME, Lattices.game())
+	var north := TutorialGround.for_city(4, seeds["north"], HOME, Lattices.game())
 	t.check(south.walks()[0].junctions().slice(0, 2) == north.walks()[0].junctions().slice(0, 2),
 			"the first run is the same whichever way the second goes")
 	t.check(south.walks()[0].junctions()[4].y > HOME.y + 1
 			and north.walks()[0].junctions()[4].y < HOME.y + 1,
 			"the second run goes south for one seed and north for the other")
-	var again := TutorialGround.for_city(4, seeds["south"], HOME)
+	var again := TutorialGround.for_city(4, seeds["south"], HOME, Lattices.game())
 	t.check(again.walks()[1].junctions() == south.walks()[1].junctions()
 			and again.plain_blocks() == south.plain_blocks()
 			and again.marked_streets() == south.marked_streets(),
@@ -277,16 +277,15 @@ func _test_the_seed_picks_the_bend_and_nothing_else(t: TestRunner) -> void:
 func _test_the_paving_kept_off_is_the_marked_streets_and_both_walks_boxes(t: TestRunner) -> void:
 	for ground in _every_shape():
 		var kept := ground.paving_kept_off()
-		var period := CityMap.period()
 		for key in ground.marked_streets():
-			var rect := StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0).tile_rect()
+			var rect := StreetNetwork.Segment.new(Lattices.game(), Vector2i(key.x, key.y), key.z == 0).tile_rect()
 			t.check(kept.has(rect), "the marked street %s's paving is kept off" % [key])
 		for walk in ground.walks():
 			var boxes: Array[Vector2i] = walk.junctions()
 			boxes.append(walk.park_street_far_junction())
 			for junction in boxes:
-				t.check(kept.has(Rect2i(junction * period, Vector2i.ONE * Tuning.STREET_WIDTH)),
+				t.check(kept.has(Lattices.game().box_rect(junction)),
 						"the box at %s is kept off" % [junction])
-	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME)
-	var doorstep := StreetNetwork.Segment.new(Vector2i(5, 6), true).tile_rect()
+	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME, Lattices.game())
+	var doorstep := StreetNetwork.Segment.new(Lattices.game(), Vector2i(5, 6), true).tile_rect()
 	t.check(not ground.paving_kept_off().has(doorstep), "the doorstep's street is not kept off")

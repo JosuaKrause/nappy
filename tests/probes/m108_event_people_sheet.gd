@@ -41,9 +41,6 @@ func run(t: TestRunner) -> void:
 				_heading_row("chatting_mother", EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW)),
 		_row("chatting mother, talking",
 				_heading_row("chatting_mother", EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW)),
-		_row("robber, waiting (faces her)", _robber_waiting_row()),
-		_row("robber, lunging (faces her lunge)",
-				_heading_row("alley_robbery", EventPictures.ROBBER_LUNGING_BY_VIEW)),
 	])
 
 	_render_sheet("animals-rider-native.png", "animals-rider-3x.png", [
@@ -90,23 +87,6 @@ func _heading_row(def_id: String, by_view: Dictionary) -> Array:
 		var look := instance.look_for(Shipped.rows().by_id(def_id))
 		var view := look.select_view(instance.heading)
 		row.append(_entry(by_view[view], look.is_mirrored()))
-		instance.free()
-	return row
-
-## The waiting robber's own target-facing: where she is told at each of the eight bearings,
-## read back through `robber_waiting_heading()` exactly as `_draw_robber()` does while
-## `is_waiting()`.
-func _robber_waiting_row() -> Array:
-	var row := []
-	var def := Shipped.rows().by_id("alley_robbery")
-	for sector in range(8):
-		var instance := FakeEvent.new()
-		instance.waiting = true
-		# Where she is told, from the origin with a clear line to her: the way to her.
-		instance.line_to_her = _sector_heading(sector) * (def.notice_within() + 40.0)
-		var look := instance.look_for(def)
-		var view := look.select_view(look.robber_waiting_heading())
-		row.append(_entry(EventPictures.ROBBER_WAITING_BY_VIEW[view], look.is_mirrored()))
 		instance.free()
 	return row
 

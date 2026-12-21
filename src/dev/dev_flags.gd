@@ -78,6 +78,7 @@ extends RefCounted
 ##   --parent        1
 ##   --hard          0
 ##   --nerves        1
+##   --tasks         1
 ##   --zoom-out      1?
 ##   --caption       1
 ##   --title-card    1
@@ -947,6 +948,28 @@ static func parse_nerves(raw: String) -> int:
 	push_warning("--nerves: '%s' is not a whole number from 1 to %d, ignoring the flag"
 			% [raw, Tuning.STARTING_NERVES])
 	return 0
+
+## The most tasks of the resistance `--tasks` can start the run with: the eight that earn
+## progress, on days 6 to 13.
+const MOST_TASKS := 8
+
+## `--tasks N`: the fresh run begins with `N` tasks of the resistance counted, so a late day can be
+## looked at with any count. `-1` for "not given", since `0` is a count.
+func tasks_override() -> int:
+	var args := active_args()
+	var index := args.find("--tasks")
+	if index == -1 or index + 1 >= args.size():
+		return -1
+	return parse_tasks(args[index + 1])
+
+## The bare parsing of a `--tasks` value: anything but a whole number from 0 to `MOST_TASKS` is
+## refused with `push_warning` and treated as "not given" (`-1`).
+static func parse_tasks(raw: String) -> int:
+	if raw.is_valid_int() and int(raw) >= 0 and int(raw) <= MOST_TASKS:
+		return int(raw)
+	push_warning("--tasks: '%s' is not a whole number from 0 to %d, ignoring the flag"
+			% [raw, MOST_TASKS])
+	return -1
 
 ## The bare parsing of a `--parent` value.
 static func _parse_parent(raw: String) -> String:

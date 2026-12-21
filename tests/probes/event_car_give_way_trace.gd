@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 				defs.append(hot)
 	var cases := 0
 	for city_seed in SEEDS:
-		var map: CityMap = CityGenerator.generate(city_seed)
+		var map: CityMap = CityGenerator.generate(city_seed, Lattices.game())
 		for def in defs:
 			for rig: Dictionary in _rigs(map):
 				var report := _drive(t, map, def, rig)
@@ -45,27 +45,27 @@ func run(t: TestRunner) -> void:
 func _rigs(map: CityMap) -> Array[Dictionary]:
 	var rigs: Array[Dictionary] = []
 	var tile := float(Tuning.TILE_SIZE)
-	var zebra := _a_zebra(map)
+	var zebra := StreetMap.a_zebra(map)
 	if zebra != Vector2.INF:
 		for direction: float in [1.0, -1.0]:
 			var start: Vector2 = zebra - Vector2(160.0 * direction, 0.0)
 			rigs.append({"name": "zebra_%d" % int(direction), "route": PackedVector2Array(
 					[start, start + Vector2(560.0 * direction, 0.0)]), "her": zebra, "red": false})
-	var lane_y := _lane_to_the_main_road(map)
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	if lane_y < 0:
 		rigs.append_array(_vertical_rigs(map))
 		for rig: Dictionary in rigs:
 			rig["axis"] = rig.get("axis", "x")
 		return rigs
 	var lane := float(lane_y) * tile + tile * 0.5
-	var box_x := float(map.main_road_corridor() * CityMap.period()) * tile
+	var box_x := float(map.main_road_corridor() * Lattices.up().period()) * tile
 	for direction: float in [1.0, -1.0]:
-		var near: float = box_x if direction > 0.0 else box_x + float(Tuning.STREET_WIDTH) * tile
+		var near: float = box_x if direction > 0.0 else box_x + float(Lattices.up().width()) * tile
 		var start := Vector2(near - direction * 260.0, lane)
 		rigs.append({"name": "red_%d" % int(direction), "route": PackedVector2Array(
 				[start, start + Vector2(direction * 660.0, 0.0)]), "her": Vector2.INF,
-				"red": true, "junction": Vector2i(map.main_road_corridor(), CityMap.junction_index(lane_y))})
-	var period := CityMap.period()
+				"red": true, "junction": Vector2i(map.main_road_corridor(), Lattices.across().index_at(lane_y))})
+	var period := Lattices.up().period()
 	var ordinary := -1
 	for c in range(1, map.main_road_corridor()):
 		if _zebras_either_side(map, lane_y, c):
@@ -76,16 +76,16 @@ func _rigs(map: CityMap) -> Array[Dictionary]:
 			continue
 		for direction: float in [1.0, -1.0]:
 			var low: float = float(c * period) * tile
-			var near: float = low if direction > 0.0 else low + float(Tuning.STREET_WIDTH) * tile
-			var first: int = c * period + (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+			var near: float = low if direction > 0.0 else low + float(Lattices.up().width()) * tile
+			var first: int = c * period + (Lattices.up().width() - Lattices.game().sidewalk()
 					if direction > 0.0 else 0)
 			var start := Vector2(near - direction * 220.0, lane)
-			for k in Tuning.SIDEWALK_WIDTH:
+			for k in Lattices.game().sidewalk():
 				for out: float in [0.0, 64.0]:
 					rigs.append({"name": "far_%d_%d_%d_%d" % [c, int(direction), k, int(out)],
 							"route": PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)]),
 							"her": Vector2((float(first + k) + 0.5) * tile, lane - out),
-							"red": false, "junction": Vector2i(map.main_road_corridor(), CityMap.junction_index(lane_y)),
+							"red": false, "junction": Vector2i(map.main_road_corridor(), Lattices.across().index_at(lane_y)),
 							"green": true})
 	rigs.append_array(_vertical_rigs(map))
 	for rig: Dictionary in rigs:
@@ -98,7 +98,7 @@ func _rigs(map: CityMap) -> Array[Dictionary]:
 func _vertical_rigs(map: CityMap) -> Array[Dictionary]:
 	var rigs: Array[Dictionary] = []
 	var tile := float(Tuning.TILE_SIZE)
-	var period := CityMap.period()
+	var period := Lattices.across().period()
 	var spine_x := _spine_lane(map)
 	if spine_x >= 0:
 		var lane := (float(spine_x) + 0.5) * tile
@@ -108,7 +108,7 @@ func _vertical_rigs(map: CityMap) -> Array[Dictionary]:
 				continue
 			for direction: float in [1.0, -1.0]:
 				var low := float(c * period) * tile
-				var near: float = low if direction > 0.0 else low + float(Tuning.STREET_WIDTH) * tile
+				var near: float = low if direction > 0.0 else low + float(Lattices.across().width()) * tile
 				var start := Vector2(lane, near - direction * 260.0)
 				rigs.append({"name": "vred_%d_%d" % [c, int(direction)], "axis": "y",
 						"route": PackedVector2Array([start, start + Vector2(0.0, direction * 660.0)]),
@@ -137,11 +137,11 @@ func _vertical_rigs(map: CityMap) -> Array[Dictionary]:
 			continue
 		for direction: float in [1.0, -1.0]:
 			var low := float(c * period) * tile
-			var near: float = low if direction > 0.0 else low + float(Tuning.STREET_WIDTH) * tile
-			var first: int = c * period + (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+			var near: float = low if direction > 0.0 else low + float(Lattices.across().width()) * tile
+			var first: int = c * period + (Lattices.across().width() - Lattices.game().sidewalk()
 					if direction > 0.0 else 0)
 			var start := Vector2(lane_x, near - direction * 220.0)
-			for k in Tuning.SIDEWALK_WIDTH:
+			for k in Lattices.game().sidewalk():
 				for out: float in [0.0, 64.0]:
 					rigs.append({"name": "vfar_%d_%d_%d_%d" % [c, int(direction), k, int(out)],
 							"axis": "y", "route": PackedVector2Array(
@@ -156,30 +156,30 @@ func _signals_of(map: CityMap) -> TrafficSignals:
 
 ## A column of the main road a north-south lane runs down, or -1.
 func _spine_lane(map: CityMap) -> int:
-	for x in range(map.main_road_corridor() * CityMap.period(),
-			map.main_road_corridor() * CityMap.period() + Tuning.STREET_WIDTH):
-		if CityMap.corridor_offset(x) == Tuning.SIDEWALK_WIDTH \
-				and map.tile_at(Vector2i(x, 4 * CityMap.period() - 4)) == GameEnums.TileType.ROAD:
+	for x in range(map.main_road_corridor() * Lattices.up().period(),
+			map.main_road_corridor() * Lattices.up().period() + Lattices.up().width()):
+		if Lattices.up().offset_at(x) == Lattices.game().sidewalk() \
+				and map.tile_at(Vector2i(x, 4 * Lattices.across().period() - 4)) == GameEnums.TileType.ROAD:
 			return x
 	return -1
 
 ## A column off the main road with a lane in it, where a street's own zebras lie, or -1.
 func _ordinary_column(map: CityMap) -> int:
-	for x in range(CityMap.period(), map.main_road_corridor() * CityMap.period()):
-		if CityMap.corridor_offset(x) == Tuning.SIDEWALK_WIDTH \
+	for x in range(Lattices.up().period(), map.main_road_corridor() * Lattices.up().period()):
+		if Lattices.up().offset_at(x) == Lattices.game().sidewalk() \
 				and map.street_kind_at(true, Vector2i(x, 20)) != GameEnums.StreetKind.MAIN \
 				and map.tile_at(Vector2i(x, 20)) == GameEnums.TileType.ROAD:
 			return x
 	return -1
 
 func _zebras_either_side_v(map: CityMap, column: int, c: int) -> bool:
-	var period := CityMap.period()
-	for y: int in [c * period, c * period + 1, c * period + Tuning.STREET_WIDTH - 2,
-			c * period + Tuning.STREET_WIDTH - 1]:
+	var period := Lattices.across().period()
+	for y: int in [c * period, c * period + 1, c * period + Lattices.across().width() - 2,
+			c * period + Lattices.across().width() - 1]:
 		if map.tile_at(Vector2i(column, y)) != GameEnums.TileType.CROSSING:
 			return false
 	return map.tile_at(Vector2i(column, c * period - 4)) == GameEnums.TileType.ROAD \
-			and map.tile_at(Vector2i(column, c * period + Tuning.STREET_WIDTH + 4)) \
+			and map.tile_at(Vector2i(column, c * period + Lattices.across().width() + 4)) \
 					== GameEnums.TileType.ROAD
 
 func _drive(t: TestRunner, map: CityMap, def: EventDef, rig: Dictionary) -> Dictionary:
@@ -241,35 +241,12 @@ func _drive(t: TestRunner, map: CityMap, def: EventDef, rig: Dictionary) -> Dict
 	car.free()
 	return report
 
-func _lane_to_the_main_road(map: CityMap) -> int:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) == Tuning.SIDEWALK_WIDTH \
-				and map.tile_at(Vector2i(map.main_road_corridor() * CityMap.period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			return y
-	return -1
-
 func _zebras_either_side(map: CityMap, lane_y: int, c: int) -> bool:
-	var period := CityMap.period()
-	for x: int in [c * period, c * period + 1, c * period + Tuning.STREET_WIDTH - 2,
-			c * period + Tuning.STREET_WIDTH - 1]:
+	var period := Lattices.up().period()
+	for x: int in [c * period, c * period + 1, c * period + Lattices.up().width() - 2,
+			c * period + Lattices.up().width() - 1]:
 		if map.tile_at(Vector2i(x, lane_y)) != GameEnums.TileType.CROSSING:
 			return false
 	return map.tile_at(Vector2i(c * period - 4, lane_y)) == GameEnums.TileType.ROAD \
-			and map.tile_at(Vector2i(c * period + Tuning.STREET_WIDTH + 4, lane_y)) \
+			and map.tile_at(Vector2i(c * period + Lattices.up().width() + 4, lane_y)) \
 					== GameEnums.TileType.ROAD
-
-func _a_zebra(map: CityMap) -> Vector2:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) < 0 or not CityMap.is_road_offset(CityMap.corridor_offset(y)):
-			continue
-		for x in range(12, map.size_in_tiles().x - 16):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.CROSSING:
-				continue
-			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
-				continue
-			if map.is_main_road(true, CityMap.junction_index(x + 2)):
-				continue
-			return map.tile_to_world(tile)
-	return Vector2.INF

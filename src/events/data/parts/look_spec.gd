@@ -19,7 +19,7 @@ enum WarningPicture {
 	GUARD_ALERT,
 	## The charging dog's alert.
 	DOG_ALERT,
-	## The alley robber's two alert frames.
+	## The alley robber warning her: the size he is taken to fill, 26 by 44 (`EventPictures.ROBBER_WARNS_AS`).
 	ROBBER_ALERT,
 }
 

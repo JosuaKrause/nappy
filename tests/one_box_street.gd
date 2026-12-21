@@ -14,31 +14,31 @@ const BOX := 1
 
 ## The tile row of the lane a car travelling `direction` along the street drives in.
 static func lane_row(direction: float) -> int:
-	return CityMap.period() + CrowdLanes.road_lane(false, direction)
+	return Lattices.across().period() + CrowdLanes.road_lane(Lattices.across(), direction)
 
 ## The world coordinate of the box's low edge along the lane.
 static func box_low() -> float:
-	return float(BOX * CityMap.period() * Tuning.TILE_SIZE)
+	return Lattices.up().start_px(BOX)
 
-## The world y of the centre of the lane a car travelling `direction` drives in.
+## The world y of the line of the lane a car travelling `direction` drives in (`CrowdLanes.lane_centre()`).
 static func lane_y(direction: float) -> float:
-	return (float(lane_row(direction)) + 0.5) * Tuning.TILE_SIZE
+	return CrowdLanes.lane_centre(Lattices.across(), 1, CrowdLanes.road_lane(Lattices.across(), direction))
 
-## Overrides WorldMap.has_street_lattice.
-func has_street_lattice() -> bool:
-	return true
+## Overrides WorldMap.lattice.
+func lattice() -> StreetLattice:
+	return Lattices.game()
 
 ## Overrides WorldMap.is_carriageway.
 func is_carriageway(tile: Vector2i) -> bool:
-	return CityMap.is_road_offset(CityMap.corridor_offset(tile.y))
+	return Lattices.across().is_road(Lattices.across().offset_at(tile.y))
 
 ## Overrides WorldMap.is_crossing.
 func is_crossing(tile: Vector2i) -> bool:
 	if not is_carriageway(tile):
 		return false
-	var in_box := tile.x - BOX * CityMap.period()
-	return in_box >= 0 and in_box < Tuning.STREET_WIDTH \
-			and (in_box < Tuning.SIDEWALK_WIDTH or in_box >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH)
+	var in_box := tile.x - BOX * Lattices.up().period()
+	return in_box >= 0 and in_box < Lattices.up().width() \
+			and (in_box < Lattices.game().sidewalk() or in_box >= Lattices.up().width() - Lattices.game().sidewalk())
 
 ## Overrides WorldMap.street_kind_at.
 func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:

@@ -20,6 +20,10 @@ const MARK_WIDTH := 15.0
 ## The coat or paint colour, rolled from its look's palette as it is placed.
 var _colour := Color.WHITE
 
+## The colour `_dress()` rolled, which a look may dress the agent over (`AgentLook.paint()`) and which stays
+## underneath when it does.
+var _rolled := Color.WHITE
+
 ## What this agent is dressed in, the colour its picture is drawn in.
 func clothing_colour() -> Color:
 	return _colour
@@ -69,8 +73,9 @@ var touching := false
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them
-## changes. The third is the frame of the walk for a walker and the body's bob for a car, quantised by
-## `CarLook.BOB_STEPS_PER_PX` — the two things each kind draws that move without the sector moving.
+## changes. The third is the frame of the walk for a walker, and for a car the step of its wheels with
+## its body's bob (`RollingWheels.drawing()`) — what each kind draws that moves without the sector
+## moving.
 ##
 ## **This is the quantised half of what the drawing reads, and a car has a continuous half too** —
 ## `_drawn_heading` below. See `end_the_frame()`.
@@ -115,8 +120,9 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
 ## has to name every time-varying thing the look draws and not a plausible subset. A walker's
 ## drawing is the sector, the mirror and the frame of the walk, all three quantised (`AgentLook.picture()`).
-## A car's third term is its body's bob instead, which moves on every frame it is driving while
-## nothing else about a car in a lane does. **A car's drawing also reads its live heading, twice**:
+## A car's third term is the step of its wheels with its body's bob instead, which moves once in eight
+## pixels of road while nothing else about a car in a lane does.
+## **A car's drawing also reads its live heading, twice**:
 ## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
 ## node, and `CarLook.cast_on()` lays the long shadow on that same line. Both are continuous through an arc
 ## while the sector is not, so `CarLook.heading_key()` carries the live heading too. A key made only
@@ -263,10 +269,21 @@ func advance_the_picture(delta: float) -> void:
 ## Overrides LaneMover._dress.
 func _dress() -> void:
 	var palette := _look.palette()
-	_colour = palette[_rng.randi_range(0, palette.size() - 1)]
+	_rolled = palette[_rng.randi_range(0, palette.size() - 1)]
 	# Read and not drawn from: what the look picks by it moves no later draw of this agent's, so a
-	# day's crowd stands and walks where it would without it.
+	# day's crowd stands and walks where it would without it. The paint is rolled all the same, so a
+	# car that dresses as a taxi leaves every other draw of its seed where it was.
 	_look.dress(_rng.state)
+	_colour = _look.paint(_rolled)
+
+## The traffic brings the agent in again: a car is a taxi or not afresh, over the paint it rolled.
+##
+## Overrides LaneMover._come_in_anew.
+func _come_in_anew() -> void:
+	_look.come_in_anew(_rng.state)
+	_colour = _look.paint(_rolled)
+	# The key the redraw gate reads does not carry whether this is a taxi.
+	queue_redraw()
 
 ## Overrides LaneMover._entry_picture_clearance.
 func _entry_picture_clearance() -> float:

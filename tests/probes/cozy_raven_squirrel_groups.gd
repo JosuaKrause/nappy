@@ -20,7 +20,7 @@ func run(_t: TestRunner) -> void:
 	var parks_total := 0
 	var groups_total := 0
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var calm := CalmAreas.of(map)
 		var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(DAY), seed_value, map,
 				RouteSource.new(), calm, null, Callable())

@@ -46,7 +46,7 @@ func run(context: DawnContext) -> void:
 	var ground := context.ground()
 	var whole := spec.draws_before_she_sets_off()
 	var rows := _rows_of(context)
-	var units := DayUnits.of(context.locations().all(), context.day_seed())
+	var units := DayUnits.of(map.lattice(), context.locations().all(), context.day_seed())
 	var events := context.events()
 	var judged := RuledLocationGround.new(day, context.day_seed(), map, events.standing(),
 			context.corridor(),

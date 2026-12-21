@@ -11,6 +11,7 @@ extends RefCounted
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const OneBoxStreet := preload("res://tests/one_box_street.gd")
+const OpenRoad := preload("res://tests/open_road.gd")
 
 const STEP := 1.0 / 60.0
 const WALK := 2.0
@@ -32,6 +33,8 @@ func run(t: TestRunner) -> void:
 	_test_it_gives_way_at_a_zebra_she_waits_at(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
+	_test_the_box_it_holds_at_is_the_crossing_streets(t)
+	_test_the_light_it_obeys_is_its_own_streets(t)
 	_test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t)
 
 # ------------------------------------------------------------------ the rig ---
@@ -40,12 +43,13 @@ func _patrol() -> EventDef:
 	return Shipped.rows().by_id("police_patrol")
 
 ## A live car of `def` on `route`, in the tree so its body exists, stepped by hand, drawn through
-## `drawer` when one is handed in.
+## `drawer` when one is handed in. With no `map` it drives on open road as wide as the game's widest.
 func _car(t: TestRunner, def: EventDef, route: PackedVector2Array, map: WorldMap,
 		where: WhereSheIs, lights: TrafficSignals = null,
 		drawer: EventDrawer = null) -> EventInstance:
 	var car := EventInstance.new()
-	var surroundings := EventSurroundings.new().reading(Shipped.rows()).on(map) \
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()) \
+			.on(map if map != null else OpenRoad.new(Lattices.widest_road_px())) \
 			.hearing(where).stopping_at(lights)
 	if drawer != null:
 		surroundings.drawing_through(drawer)
@@ -162,14 +166,15 @@ func _body_shape(car: EventInstance) -> CollisionShape2D:
 			return child.get_child(0) as CollisionShape2D
 	return null
 
-## The body is the car's drawn ground contact — the side view's 42px bumper to bumper and the end
-## view's 24px flank to flank — and it turns with the car.
+## The body is the car's drawn ground contact — 42px bumper to bumper and 24px flank to flank —
+## and it turns with the car.
 func _test_the_body_is_its_drawn_ground_contact_along_its_heading(t: TestRunner) -> void:
 	var shape := _patrol().ground_shape()
 	t.check(is_equal_approx(shape.reach() * 2.0, 42.0) and is_equal_approx(shape.rounding_radius() * 2.0, 24.0),
 			"the body is 42px long and 24px wide (%.0f by %.0f)" % [shape.reach() * 2.0,
 			shape.rounding_radius() * 2.0])
-	var side := EventPictures.native_size(EventPictures.POLICE_CAR)
+	var facing_east := EventPictures.icon_for(_patrol().picture())
+	var side := EventPictures.native_size(facing_east)
 	t.check(shape.reach() * 2.0 <= side.x, "and no longer than the side view is drawn (%.0fpx)"
 			% side.x)
 	var route := PackedVector2Array([Vector2.ZERO, Vector2(0.0, 80.0), Vector2(400.0, 80.0)])
@@ -197,7 +202,7 @@ func _test_the_body_is_its_drawn_ground_contact_along_its_heading(t: TestRunner)
 	car.set_process(true)
 	for i in 2:
 		await car.get_tree().process_frame
-	var bodies := _pictures_stood(recording.shown_on(car), EventPictures.POLICE_CAR)
+	var bodies := _pictures_stood(recording.shown_on(car), facing_east)
 	t.check(bodies.size() == 1, "its side picture is drawn once (%d)" % bodies.size())
 	t.check(not bodies.is_empty() and is_equal_approx(bodies[0].foot.y, shape.rounding_radius()),
 			"its side picture's bottom lands on its body's southern edge, %.0fpx below the node"
@@ -253,8 +258,8 @@ func _test_a_driving_car_ahead_of_her_is_solid_and_not_lethal(t: TestRunner) -> 
 	player.free()
 	car.free()
 
-## In its lane in front of it, on the carriageway, a driving car warns her `CAR_HORN_TIME` of its
-## travel before it strikes — longer than walking off the carriageway takes — and then strikes her
+## In its lane in front of it, on the carriageway, a driving car warns her the horn of the road she is on,
+## in seconds of its travel, before it strikes — longer than walking off the carriageway takes — and then strikes her
 ## before its body would ever stop against her.
 func _test_in_front_of_a_driving_car_is_lethal_after_its_warning(t: TestRunner) -> void:
 	for facing: Vector2 in [Vector2.LEFT, Vector2.UP, Vector2.RIGHT]:
@@ -277,11 +282,11 @@ func _test_in_front_of_a_driving_car_is_lethal_after_its_warning(t: TestRunner) 
 				break
 		t.check(struck_at > 0.0, "facing %s in its lane, a driving car strikes her" % facing)
 		var warning := struck_at - warned_at
-		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(),
+		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(Lattices.widest_road_px()),
 				"facing %s, warned %.2fs before the strike, at least the %.2fs to walk off the road"
-				% [facing, warning, Tuning.required_horn_time()])
-		t.check(absf(warning - Tuning.CAR_HORN_TIME) <= 2.0 * STEP,
-				"and the warning is the car's own horn time (%.2fs)" % warning)
+				% [facing, warning, Tuning.required_horn_time(Lattices.widest_road_px())])
+		t.check(absf(warning - Tuning.car_horn_time(Lattices.widest_road_px())) <= 2.0 * STEP,
+				"and the warning is that road's horn (%.2fs)" % warning)
 		t.check(not held, "facing %s, the strike fires before the car would stop against her"
 				% facing)
 		t.check(car.source().will_be_lethal(player.global_position),
@@ -342,7 +347,7 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var lane: Vector2 = kerb[0]
 	var outward: Vector2 = kerb[1]
 	var along: Vector2 = kerb[2]
-	var edge := lane + outward * (Tuning.TILE_SIZE * 0.5)
+	var edge := lane + outward * absf(outward.dot(map.grid().size_of(map.world_to_tile(lane)))) * 0.5
 	var route := PackedVector2Array([lane - along * 200.0, lane + along * 200.0])
 	# Her centre a few pixels onto the sidewalk, her pram reaching into the lane toward the car.
 	var on_the_sidewalk := edge + outward * 4.0
@@ -455,7 +460,8 @@ func _test_an_investigating_car_never_leaves_the_carriageway(t: TestRunner) -> v
 	var against: Vector2 = wall[0]
 	var inward: Vector2 = wall[1]
 	# Her back to the building, her pram toward the street.
-	var at := against + inward * (Tuning.TILE_SIZE * 0.5 - Tuning.PLAYER_BODY_RADIUS - 1.0)
+	var half_her_tile := absf(inward.dot(map.grid().size_of(map.world_to_tile(against)))) * 0.5
+	var at := against + inward * (half_her_tile - Tuning.PLAYER_BODY_RADIUS - 1.0)
 	var hot := Shipped.rows().heated(_patrol(), Tuning.RESISTANCE_GOAL)
 	var lane := at - inward * 96.0
 	# Along the lane toward her from the street's far side, ending just past her: the street the
@@ -574,7 +580,7 @@ func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
 		if car.is_lethal_at(player.global_position):
 			struck_at = float(i) * STEP
 			break
-	t.check(struck_at > 0.0 and struck_at - warned_at >= Tuning.required_horn_time(),
+	t.check(struck_at > 0.0 and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px()),
 			"260px behind, it turns, comes back and strikes her only after %.2fs of warning"
 			% (struck_at - warned_at))
 	player.free()
@@ -593,26 +599,27 @@ func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
 ## she stands on the street south of it, in the lane the patrol would turn into. Fails with
 ## `turns_onto_her` removed from the check.
 func _test_a_sent_patrol_refused_its_turn_stands_in_the_box_and_goes_on(t: TestRunner) -> void:
-	var tile := float(Tuning.TILE_SIZE)
-	var period := CityMap.period()
-	var map := CityMap.new(Vector2i.ONE * (2 * Tuning.BLOCK_SIZE + 3 * Tuning.STREET_WIDTH))
+	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i.ONE * 2))
 	map.index_posts()
 	StreetLayout.lay(map)
 	var closed := {}
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
-		closed[Vector2i(period + Tuning.STREET_WIDTH + 2, period + lane)] = true
-		closed[Vector2i(period + lane, Tuning.STREET_WIDTH + 2)] = true
+	var middle_box := Lattices.game().box_rect(Vector2i.ONE)
+	for lane: int in Lattices.across().road_lanes():
+		closed[Vector2i(middle_box.end.x + 2, middle_box.position.y + lane)] = true
+	for lane: int in Lattices.up().road_lanes():
+		closed[Vector2i(middle_box.position.x + lane, Lattices.across().width() + 2)] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 	var way_on := WayOn.new(map, Navigator.new(map), ThroughRoads.over(map, Mover.vehicle()))
-	var east := CrowdLanes.lane_centre(1, CrowdLanes.road_lane(false, 1.0))
-	var south := CrowdLanes.lane_centre(1, CrowdLanes.road_lane(true, 1.0))
-	var route := PackedVector2Array([Vector2(7.0 * tile, east), Vector2(10.0 * tile, east)])
-	var box := Rect2(Vector2.ONE * period * tile, Vector2.ONE * Tuning.STREET_WIDTH * tile)
+	var east := CrowdLanes.lane_centre(Lattices.across(), 1, CrowdLanes.road_lane(Lattices.across(), 1.0))
+	var south := CrowdLanes.lane_centre(Lattices.up(), 1, CrowdLanes.road_lane(Lattices.up(), 1.0))
+	var route := PackedVector2Array([Vector2(Lattices.px_at(Vector2(7.0, 0.0)).x, east),
+			Vector2(Lattices.px_at(Vector2(10.0, 0.0)).x, east)])
+	var box := map.tile_rect_to_world(middle_box)
 	var where := WhereSheIs.nowhere()
 	var car := _car(t, _patrol(), route, map, where)
 	car.go_on_by(way_on)
 	_already_driving(car)
-	var player := _her(t, Vector2(south, box.end.y + 3.0 * tile), Vector2.UP)
+	var player := _her(t, Vector2(south, box.end.y + 96.0), Vector2.UP)
 	var struck := false
 	for _i in int(8.0 / STEP):
 		_drive(car, where, player)
@@ -622,7 +629,7 @@ func _test_a_sent_patrol_refused_its_turn_stands_in_the_box_and_goes_on(t: TestR
 			and not car.is_on_its_way_out(),
 			"it stands in the junction box, still the event it was (%v, facing %v)"
 			% [car.global_position, car.facing_now()])
-	player.global_position = Vector2(26.0 * tile, 25.0 * tile)
+	player.global_position = Lattices.px_at(Vector2(26.0, 25.0))
 	for _i in int(3.0 / STEP):
 		_drive(car, where, player)
 	t.check(car.global_position.y > box.end.y and absf(car.global_position.x - south) < 4.0,
@@ -641,7 +648,9 @@ func _test_a_sent_patrol_refused_its_turn_stands_in_the_box_and_goes_on(t: TestR
 func _test_a_car_leaving_turns_away_and_never_vanishes_beside_her(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(_patrol(), Tuning.RESISTANCE_GOAL)
 	var car_where := WhereSheIs.nowhere()
-	var car := _car(t, hot, PackedVector2Array([Vector2(-200.0, 0.0), Vector2(600.0, 0.0)]),
+	# It starts further back than a horn of its travel on the widest road, so it is driving when it comes to her: one
+	# made standing inside that never pulls away toward her in its lane.
+	var car := _car(t, hot, PackedVector2Array([Vector2(-600.0, 0.0), Vector2(600.0, 0.0)]),
 			null, car_where)
 	var player := _her(t, Vector2.ZERO, Vector2.LEFT)
 	var officer: EventInstance = null
@@ -708,7 +717,7 @@ func _test_a_car_leaving_turns_away_and_never_vanishes_beside_her(t: TestRunner)
 ## never strikes her there, and drives over once she has crossed.
 func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
-	var zebra := _a_zebra(map)
+	var zebra := StreetMap.a_zebra(map)
 	t.check(zebra != Vector2.INF, "found a zebra on an east-west carriageway off the main road")
 	if zebra == Vector2.INF:
 		return
@@ -723,7 +732,7 @@ func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 		struck = struck or car.is_lethal_at(player.global_position)
 		warned = warned or car.closes_on(player.global_position)
 	var nose := car.global_position.x + car.ground_shape().reach()
-	var paint := floorf(zebra.x / Tuning.TILE_SIZE) * Tuning.TILE_SIZE
+	var paint := map.grid().start_of(map.world_to_tile(zebra)).x
 	t.check(not struck and not warned, "on the zebra she is never warned or struck")
 	t.check(_stands(car, car_where, player) and nose <= paint,
 			"it stands short of the paint (nose %.0f, paint %.0f)" % [nose, paint])
@@ -735,40 +744,18 @@ func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 	player.free()
 	car.free()
 
-## The centre of the first `CROSSING` tile on an east-west carriageway lane, at a junction off the
-## main road, on `map`, or `INF`.
-func _a_zebra(map: CityMap) -> Vector2:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) < 0 or not CityMap.is_road_offset(CityMap.corridor_offset(y)):
-			continue
-		for x in range(12, map.size_in_tiles().x - 16):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.CROSSING:
-				continue
-			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
-				continue
-			if map.is_main_road(true, CityMap.junction_index(x + 2)):
-				continue
-			return map.tile_to_world(tile)
-	return Vector2.INF
-
 ## Driving east at the main road, it stops short of the junction on a red light and goes on green.
 func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
 	var signals := TrafficSignals.new(map)
-	var lane_y := -1
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) == Tuning.SIDEWALK_WIDTH \
-				and map.tile_at(Vector2i(map.main_road_corridor() * CityMap.period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			lane_y = y
-			break
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	t.check(lane_y >= 0, "found an east-west lane coming to the main road")
 	if lane_y < 0:
 		return
-	var box_x := float(map.main_road_corridor() * CityMap.period() * Tuning.TILE_SIZE)
-	var lane := float(lane_y) * Tuning.TILE_SIZE + Tuning.TILE_SIZE * 0.5
-	var junction := Vector2i(map.main_road_corridor(), CityMap.junction_index(lane_y))
+	var box_x := Lattices.up().start_px(map.main_road_corridor())
+	var lane := CrowdLanes.lane_centre(Lattices.across(), Lattices.across().index_at(lane_y),
+			Lattices.across().offset_at(lane_y))
+	var junction := Vector2i(map.main_road_corridor(), Lattices.across().index_at(lane_y))
 	# The main road's green, which is the side street's red.
 	signals.restart_cycle()
 	while not signals.green_for(junction, true):
@@ -802,24 +789,18 @@ func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 ## further than the zebra's own 200px sight circle reaches from the box's entry line.
 func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
-	var lane_y := -1
-	for y in range(1, map.size_in_tiles().y - 1):
-		if CityMap.corridor_offset(y) == Tuning.SIDEWALK_WIDTH \
-				and map.tile_at(Vector2i(map.main_road_corridor() * CityMap.period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			lane_y = y
-			break
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	t.check(lane_y >= 0, "found an east-west lane coming to the main road")
 	if lane_y < 0:
 		return
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var zebras := func(c: int) -> bool:
-		for x: int in [c * period, c * period + 1, c * period + Tuning.STREET_WIDTH - 2,
-				c * period + Tuning.STREET_WIDTH - 1]:
+		for x: int in [c * period, c * period + 1, c * period + Lattices.up().width() - 2,
+				c * period + Lattices.up().width() - 1]:
 			if map.tile_at(Vector2i(x, lane_y)) != GameEnums.TileType.CROSSING:
 				return false
 		return map.tile_at(Vector2i(c * period - 4, lane_y)) == GameEnums.TileType.ROAD \
-				and map.tile_at(Vector2i(c * period + Tuning.STREET_WIDTH + 4, lane_y)) \
+				and map.tile_at(Vector2i(c * period + Lattices.up().width() + 4, lane_y)) \
 						== GameEnums.TileType.ROAD
 	var ordinary := -1
 	for c in range(1, map.main_road_corridor()):
@@ -827,29 +808,30 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 			ordinary = c
 			break
 	t.check(ordinary >= 0, "found an ordinary junction on that lane with zebras either side")
-	var lane := float(lane_y) * Tuning.TILE_SIZE + Tuning.TILE_SIZE * 0.5
+	var lane := CrowdLanes.lane_centre(Lattices.across(), Lattices.across().index_at(lane_y),
+			Lattices.across().offset_at(lane_y))
 	var signals := TrafficSignals.new(map)
-	var green := Vector2i(map.main_road_corridor(), CityMap.junction_index(lane_y))
+	var green := Vector2i(map.main_road_corridor(), Lattices.across().index_at(lane_y))
 	signals.restart_cycle()
 	while not signals.green_for(green, false):
 		signals.advance(0.25)
-	var tile := float(Tuning.TILE_SIZE)
+	var columns := Lattices.game().grid().columns()
 	var worst := -INF
 	var cases := 0
 	for c: int in [ordinary, map.main_road_corridor()]:
 		if c < 0:
 			continue
 		var what := "the main road" if c == map.main_road_corridor() else "an ordinary junction"
-		var low: float = float(c * period) * tile
+		var low: float = Lattices.up().start_px(c)
 		for direction: float in [1.0, -1.0]:
-			var near: float = low if direction > 0.0 else low + float(Tuning.STREET_WIDTH) * tile
-			var first: int = c * period + (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+			var near: float = low if direction > 0.0 else low + Lattices.up().width_px()
+			var first: int = c * period + (Lattices.up().width() - Lattices.game().sidewalk()
 					if direction > 0.0 else 0)
 			var start: Vector2 = Vector2(near - direction * 220.0, lane)
 			var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
-			for k in Tuning.SIDEWALK_WIDTH:
+			for k in Lattices.game().sidewalk():
 				for out: float in [0.0, 64.0, 96.0]:
-					var her: Vector2 = Vector2((float(first + k) + 0.5) * tile, lane - out)
+					var her: Vector2 = Vector2(columns.middle_of(first + k), lane - out)
 					var car_where := WhereSheIs.nowhere()
 					var car := _car(t, _patrol(), route, map, car_where, signals)
 					var player := _her(t, her, Vector2.UP)
@@ -871,6 +853,75 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	t.check(cases == 24, "every case ran (%d of 24; the furthest nose %.1fpx from the box)"
 			% [cases, worst])
 
+## **The box it holds at is that of the street that crosses its own**: on streets seven tiles wide up the screen and
+## six across it, with her at the far zebra of the third box along, it stands with its nose at that box's entry line,
+## driving up, down, left and right. One that measured its own street's boxes would stand two tiles out on each.
+func _test_the_box_it_holds_at_is_the_crossing_streets(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * 4).end)
+	map.index_posts()
+	StreetLayout.lay(map)
+	var box := lattice.box_rect(Vector2i.ONE * 2)
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var heading := Vector2(way)
+		var street := lattice.streets(way.y != 0)
+		var lane := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, heading.x + heading.y))
+		var entry := map.tile_rect_to_world(box).get_support(-heading)
+		var line := Vector2(lane, entry.y) if way.y != 0 else Vector2(entry.x, lane)
+		var paint := map.world_to_tile(Vector2(lane, map.tile_rect_to_world(box).get_support(heading).y) if way.y != 0 \
+				else Vector2(map.tile_rect_to_world(box).get_support(heading).x, lane))
+		if way.x + way.y > 0:
+			paint -= way
+		t.check(map.tile_at(paint) == GameEnums.TileType.CROSSING, "driving %s, the box's far row is a zebra" % way)
+		var car_where := WhereSheIs.nowhere()
+		var car := _car(t, _patrol(), PackedVector2Array([line - heading * 220.0, line + heading * 600.0]), map,
+				car_where)
+		var player := _her(t, map.tile_to_world(paint), heading.orthogonal())
+		for i in int(6.0 / STEP):
+			_drive(car, car_where, player)
+		var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
+		t.check(_stands(car, car_where, player) and absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+				"driving %s it stands at the entry line of the crossing street's box (nose %.1fpx from the box)" % [way, nose])
+		player.free()
+		car.free()
+
+## **The light it obeys is the one at its own street's junction**: on the same streets, driving east and west along
+## the fifth street across to the main road, with that junction's light and the one of the street before it showing
+## different colors, it stands before the box on its own red and drives in on its own green. The streets running up
+## put its place on the street before, so a car that counted by them would obey the other light.
+func _test_the_light_it_obeys_is_its_own_streets(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * 5).end)
+	map.index_posts()
+	map.lay_main_road(2)
+	StreetLayout.lay(map)
+	var junction := Vector2i(2, 4)
+	var before := Vector2i(2, 3)
+	var box := map.tile_rect_to_world(lattice.box_rect(junction))
+	for green: bool in [false, true]:
+		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+			var signals := TrafficSignals.new(map)
+			signals.restart_cycle()
+			var waited := 0.0
+			while waited < 120.0 and (signals.green_for(junction, false) != green
+					or signals.green_for(before, false) == green):
+				signals.advance(0.25)
+				waited += 0.25
+			t.check(waited < 120.0, "the junction shows %s and the one before it does not"
+					% ("green" if green else "red"))
+			var lane := CrowdLanes.lane_centre(lattice.across(), junction.y,
+					CrowdLanes.road_lane(lattice.across(), heading.x))
+			var line := Vector2(box.get_support(-heading).x, lane)
+			var car := _car(t, _patrol(), PackedVector2Array([line - heading * 160.0, line + heading * 400.0]),
+					map, WhereSheIs.nowhere(), signals)
+			for i in int(5.0 / STEP):
+				car.step(STEP)
+			var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
+			t.check(nose > 0.0 if green else absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+					"driving %s on its own %s it %s (nose %.1fpx from the box)" % [heading,
+					"green" if green else "red", "drives in" if green else "stands before the box", nose])
+			car.free()
+
 ## **A driving car with its nose in the box strikes her on the far zebra only after the shortest fair horn**:
 ## the patrol drives east or west with its nose 60px into the box, and she walks at her own pace over
 ## the far zebra from the sidewalk 97px off its lane, stopping in the lane. Driving on out of the box over that zebra
@@ -879,7 +930,6 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 ## its own lane of the mocked junction (`OneBoxStreet.lane_y()`).
 func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t: TestRunner) -> void:
 	var map := OneBoxStreet.new()
-	var tile := float(Tuning.TILE_SIZE)
 	for direction: float in [1.0, -1.0]:
 		var near := _box_near_edge(direction)
 		var lane_y := OneBoxStreet.lane_y(direction)
@@ -889,7 +939,8 @@ func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra
 		var car_where := WhereSheIs.nowhere()
 		var car := _car(t, _patrol(), route, map, car_where)
 		_already_driving(car)
-		var player := _her(t, Vector2((_far_zebra_tile(direction) + 0.5) * tile, lane_y - 97.0),
+		var zebra_x := Lattices.game().grid().columns().middle_of(_far_zebra_tile(direction))
+		var player := _her(t, Vector2(zebra_x, lane_y - 97.0),
 				Vector2.DOWN)
 		var warned_at := -1.0
 		var struck_at := -1.0
@@ -904,18 +955,18 @@ func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra
 				struck_at = now
 		var what := "east" if direction > 0.0 else "west"
 		t.check(struck_at < 0.0 or (warned_at >= 0.0
-				and struck_at - warned_at >= Tuning.required_horn_time()),
+				and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px())),
 				"driving %s with its nose in the box and her walking over the far zebra, struck %.2fs after the horn began (needs %.2fs, or no strike)"
-				% [what, struck_at - warned_at, Tuning.required_horn_time()])
+				% [what, struck_at - warned_at, Tuning.required_horn_time(Lattices.widest_road_px())])
 		player.free()
 		car.free()
 
 ## The near edge of the mocked box for a body travelling `direction` (`GiveWay.box_near_edge()`).
 func _box_near_edge(direction: float) -> float:
-	return GiveWay.box_near_edge(OneBoxStreet.BOX, direction)
+	return GiveWay.box_near_edge(Lattices.up(), OneBoxStreet.BOX, direction)
 
 ## The tile along the lane of the zebra on the box's far side for `direction`, the one further along
 ## the way it travels.
 func _far_zebra_tile(direction: float) -> int:
-	var low := OneBoxStreet.BOX * CityMap.period()
-	return low + Tuning.STREET_WIDTH - 1 if direction > 0.0 else low
+	var low := OneBoxStreet.BOX * Lattices.up().period()
+	return low + Lattices.up().width() - 1 if direction > 0.0 else low

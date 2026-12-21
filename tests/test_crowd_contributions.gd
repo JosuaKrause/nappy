@@ -17,7 +17,7 @@ var _rig: RIG = RIG.new()
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
-	var street: Vector2i = _rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var street: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
 	t.check(street.x >= 0, "this city has a straight stretch of street to put a body on")
 	if street.x >= 0:
 		_test_the_contribution_matches_the_unfiltered_kernel(t, crowd, map, street)
@@ -36,7 +36,7 @@ func _test_the_contribution_matches_the_unfiltered_kernel(t: TestRunner, crowd: 
 	var zero := 0
 	var wider_than_the_crowds := 0
 	var along := float(street.y + 2) * Tuning.TILE_SIZE
-	var car_lane: int = CrowdLanes.road_lane(true, 1.0)
+	var car_lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var jolt_intensity := 18.0
 	for kind: CrowdAgent.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
 		var paces: Vector2 = Tuning.CAR_SPEED if kind == CrowdAgent.Kind.CAR \
@@ -53,7 +53,7 @@ func _test_the_contribution_matches_the_unfiltered_kernel(t: TestRunner, crowd: 
 				crowd.clear()
 				var agent: CrowdAgent = _rig.place_on(crowd, map, kind, street.x,
 						car_lane if kind == CrowdAgent.Kind.CAR else 0, along, 1.0, true,
-						CrowdLanes.SIDEWALK_OFFSETS, paces.x if pace == STOPPED else pace)
+						Lattices.up().sidewalk_lanes(), paces.x if pace == STOPPED else pace)
 				if pace == STOPPED:
 					agent.crashed_into()
 					t.check(agent.speed() == 0.0, "a car a crash stopped is at a standstill")
@@ -92,8 +92,8 @@ func _test_the_contribution_matches_the_unfiltered_kernel(t: TestRunner, crowd: 
 	var turner: CrowdAgent = _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, street.x, car_lane,
 			along, 1.0)
 	# A quarter turn into the far-side arm (`CarTurn.into_an_arm()`), a little way round.
-	var arc := CarTurn.into_an_arm(false, 1.0, 0, CrowdLanes.lane_centre(0, CrowdLanes.road_lane(false,
-			1.0)), 0, CrowdLanes.ROAD_OFFSETS[1], 1.0, Vector2i.ZERO)
+	var arc := CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, CrowdLanes.lane_centre(Lattices.across(), 0, CrowdLanes.road_lane(Lattices.across(),
+			1.0)), 0, Lattices.up().road_lanes()[1], 1.0, Vector2i.ZERO)
 	arc.travel_on(23.0)
 	turner.take_the_turn(arc, 0.0)
 	turner.position = Vector2(700.0, -320.0)

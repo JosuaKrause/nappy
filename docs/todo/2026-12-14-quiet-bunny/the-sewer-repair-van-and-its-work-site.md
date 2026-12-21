@@ -6,7 +6,7 @@
 
 **What is then left is to put it into the game:** its two pictures, side on and end on, in the place of `repair_van_sewer.svg` and `repair_van_sewer_end.svg`, and its long shadow. The row casts no shadow today, since its contact shadows are in the pictures. The new ones have none in them.
 
-**What stays:** the row's size on the ground (a 24px body, one disc, half of the 48px the site meets the ground across), its place at the curb, its solidity and its silence, and every mark that tells the player what it is.
+**What stays:** the row's size on the ground (a 24px body, one disc, half of the 48px the site meets the ground across), its place on the sidewalk (`tools/decisions.sh merry-sparrow`), its solidity and its silence, and every mark that tells the player what it is.
 
 **What is judged in the game:** whether the van and the site read as the same repair crew while the other two crews are still drawn flat, and whether it is right that the van's far corner stands up to 12 pixels beyond the circle that blocks.
 

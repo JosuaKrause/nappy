@@ -107,6 +107,8 @@ var _interior: InteriorScene
 ## a boot (`_simulation_builder()`), handed what every part is equipped with and what the
 ## developer's flags decide, and asked for the city's simulation and the building's.
 var _simulations: SimulationBuilder
+## The drawn view of this boot's screen (`_the_drawn_view()`), null until something is handed it.
+var _drawn_view: DrawnView = null
 ## The simulation standing in `_city` (`WorldSimulation`): the day's events, the crowd, the poster
 ## walls and the blackout. Stood with the city, by `_build_the_city()`; null before.
 var _city_simulation: WorldSimulation
@@ -220,8 +222,13 @@ const FRAME_RECORDS_DIR := "user://frame-records"
 var _frame_records_dir := FRAME_RECORDS_DIR
 
 ## Where the maps this boot's cities are built on come from (`use_city_maps()`): asked with the
-## run's seed, it returns a map of its own. The generator, unless a suite hands another.
+## run's seed and the streets' layout (`_lattice`), it returns a map of its own. The generator, unless a
+## suite hands another.
 var _city_maps: Callable = CityGenerator.generate
+
+## **How this game's streets are laid out**, made here once and handed to everything that asks: the
+## maps this boot's cities are built on and the rows of the catalogue.
+var _lattice := StreetLattice.of_the_game()
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -306,7 +313,7 @@ func configure(run_config: RunConfig) -> void:
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
-	_rows = EventCatalogue.of_run(_rows, config.charger_timing())
+	_rows = EventCatalogue.of_run(_rows, config.charger_timing(), _lattice)
 	_escape_scene_requested = config.starts_in_the_escape()
 	_no_focus_pause = config.skips_the_focus_pause()
 	_touch_available = TouchInput.available(config)
@@ -349,7 +356,7 @@ func use_frame_records_dir(dir: String) -> void:
 	_frame_records_dir = dir
 
 ## Hands this boot where the maps its cities are built on come from, in place of the generator
-## (`CityGenerator.generate`): `source.call(seed)` returns a `CityMap` this boot owns from then
+## (`CityGenerator.generate`): `source.call(seed, lattice)` returns a `CityMap` this boot owns from then
 ## on, asked once for each city it builds (the day's and the escape's), since each is repainted and
 ## closed on its own. A suite hands a cache of generated cities (`tests/city_map_cache.gd`), so a
 ## boot does not generate the city its seed already generated in the same process. The run's
@@ -839,8 +846,11 @@ func _apply_the_parent_flag() -> void:
 	if parent != "":
 		_run.header().set_parent_is_father(parent == "father")
 
-## `--hard` and `--nerves N` over the fresh run `RunState.start_run()` just made, so a rig can
-## reach what running out of nerves does in either mode without spending four nerves first.
+## `--hard`, `--nerves N` and `--tasks N` over the fresh run `RunState.start_run()` just made, so a
+## rig can reach what running out of nerves does in either mode without spending four nerves first,
+## and look at a late day with any count of the resistance's tasks. The tasks are set before the
+## first dawn, which photographs them (`RunCalendar.begin_day()`), so a retried day gives back the
+## same count.
 ## `--hard` is also what the title's checkbox opens on (`TitleScreen.open()` reads the
 ## `hard_mode` of the run it is handed), so `--title --hard` photographs it checked. Called
 ## straight after each of this file's two `start_run()` calls, beside
@@ -851,6 +861,9 @@ func _apply_the_mode_flags() -> void:
 	var nerves := config.nerves_override()
 	if nerves > 0:
 		_run.header().set_nerves(nerves)
+	var tasks := config.tasks_override()
+	if tasks >= 0:
+		_run.resistance().set_progress(tasks)
 
 ## What the HUD draws of the developer's furniture: its debug header on a debug build, the release
 ## shape under `--player-view`, and the invincible mark under `--invincible`; whether it teaches the
@@ -940,7 +953,7 @@ func _simulation_builder() -> SimulationBuilder:
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
 	_simulations.use_poster_art(_poster_art)
-	var drawn := DrawnView.on(self)
+	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),
 			FrameRecordTiming.new(_sitting.kept_frame_timing()))
@@ -953,6 +966,13 @@ func _simulation_builder() -> SimulationBuilder:
 		_simulations.force_the_blackout()
 	return _simulations
 
+## The one drawn view of this boot's screen (`DrawnView`), made the first time something is handed it: the
+## events, the crowd and the city's own moving scenery ask the same object.
+func _the_drawn_view() -> DrawnView:
+	if _drawn_view == null:
+		_drawn_view = DrawnView.on(self)
+	return _drawn_view
+
 ## A city node in the tree, handed what decides how it draws and schedules its own ground and
 ## scenery before `build()` reads it.
 func _new_city() -> City:
@@ -960,6 +980,7 @@ func _new_city() -> City:
 	city.equip(_the_trace(), _sitting.atlas(), _sitting.kept_frame_timing())
 	city.use_ground_recipe(_sitting.ground_recipe())
 	city.use_run(_run)
+	city.use_the_drawn_view(_the_drawn_view())
 	city.schedule_scenery(config.ground_mode() as SceneryGround.Mode,
 			config.plays_the_recipe_scripted())
 	city.leave_out(config.leaves_out_the_shadows())
@@ -975,7 +996,7 @@ func _the_run_city() -> CityMap:
 	var authored := _flow.authored_map()
 	if authored:
 		return authored
-	return _city_maps.call(_run.header().run_seed())
+	return _city_maps.call(_run.header().run_seed(), _lattice)
 
 ## **The world `spec` is walked in, standing** (`DayWorldSource.stand()`, which `Worlds` answers
 ## through this): built the first time a section asks for it, and the world already standing on
@@ -1550,7 +1571,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
 	get_tree().paused = true
 	print("[Main] opening shot begun")
-	var line := OpeningShot.line_for(route)
+	var line := OpeningShot.line_for(route, _lattice)
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
 	shot.name = "OpeningShot"
@@ -2499,7 +2520,7 @@ func _walk_out_of_the_city(end: DayEnd) -> void:
 	_baby.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var threshold: Vector2 = _day.spec().exit_points()[end.exit_taken()]
 	_walk_in.arrived.connect(_on_walked_in.bind(end), CONNECT_ONE_SHOT)
-	_walk_in.begin(_player, end.exit_taken(), threshold)
+	_walk_in.begin(_player, end.exit_taken(), threshold, _day.spec().exit_row_px())
 
 ## She is in the tunnel or across the bridge: the world is handed back to the pause and the
 ## epilogue comes up over it.

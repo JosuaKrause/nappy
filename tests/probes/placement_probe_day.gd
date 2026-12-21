@@ -67,7 +67,7 @@ func tree() -> RouteTree:
 	return _tree
 
 func _prepare(tag: String, parent: Node) -> void:
-	map = CityGenerator.generate(BASE + _i * STEP)
+	map = CityGenerator.generate(BASE + _i * STEP, Lattices.game())
 	city = RunCity.new_city(CITY_SCENE)
 	parent.add_child(city)
 	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
@@ -130,6 +130,18 @@ func _prepare(tag: String, parent: Node) -> void:
 	for body in region_plan.wall_plans():
 		body.stand_in_the_wall()
 	corridor = Corridor.of(_tree)
+
+## Where the bodies of the region wall's doors stand.
+func doors() -> PackedVector2Array:
+	return _doors
+
+## The tutorial route the day was planned with, or null.
+func tutorial_route() -> TutorialRoute:
+	return _route
+
+## What stands for the day before the dawn places anything: the seals and the region wall's bodies.
+func standing() -> Array[EventPlan]:
+	return _standing.duplicate()
 
 ## The dawn's placements, planned on the stream both probes use (`placement_view_mix:i:day`),
 ## the street trees refreshed once it has placed.

@@ -35,7 +35,7 @@ func _a_street_crowd(t: TestRunner, map: CityMap) -> Crowd:
 
 ## The first row of a zebra on corridor `CORRIDOR`'s road lane `lane` after row `after`, or -1.
 func _first_zebra_row(map: CityMap, lane: int, after: int) -> int:
-	var column := CORRIDOR * CityMap.period() + lane
+	var column := CORRIDOR * Lattices.up().period() + lane
 	for row in range(after, map.size_in_tiles().y):
 		if map.is_crossing(Vector2i(column, row)):
 			return row
@@ -47,13 +47,13 @@ func _first_zebra_row(map: CityMap, lane: int, after: int) -> int:
 func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float) -> Dictionary:
 	var map := StreetMap.full()
 	var crowd := _a_street_crowd(t, map)
-	var lane := CrowdLanes.road_lane(true, 1.0)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var row := _first_zebra_row(map, lane, 10)
-	var edge := float(row * Tuning.TILE_SIZE)
-	var her := Vector2(CrowdLanes.lane_centre(CORRIDOR, 1), edge + float(Tuning.TILE_SIZE))
+	var edge := map.grid().rows().start_of(row)
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, 1), map.grid().rows().start_of(row + 1))
 	crowd.use_focus(FakeCrowdFocus.new(her))
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, edge - room, 1.0, true,
-			CrowdLanes.SIDEWALK_OFFSETS, Tuning.CAR_SPEED.x)
+			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
 	for frame in int(round(seconds / STEP)):
 		car.lane().see_a_pedestrian_at(her)
 		crowd.step(STEP)
@@ -84,17 +84,17 @@ func _test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t: TestRunner) 
 func _slowest_driving_past_a_figure(t: TestRunner, lanes: int) -> float:
 	var map := StreetMap.full()
 	var crowd := _a_street_crowd(t, map)
-	var lane := CrowdLanes.road_lane(true, 1.0)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var from := 22.0 * float(Tuning.TILE_SIZE)
-	crowd.use_focus(FakeCrowdFocus.new(Vector2(CrowdLanes.lane_centre(CORRIDOR, lane), from)))
+	crowd.use_focus(FakeCrowdFocus.new(Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane), from)))
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, from, 1.0, true,
-			CrowdLanes.SIDEWALK_OFFSETS, Tuning.CAR_SPEED.x)
+			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
 	var move := MoveProposal.new()
 	move.use_body_radius(Shipped.rows().by_id("police_patrol").ground_shape().reach())
 	move.be_walked_round(true)
 	# Stepped into place from beside the lane on the second frame, as a figure that has moved: the
 	# crowd gives way to a figure that moved and not to one that was only put there.
-	var at := Vector2(CrowdLanes.lane_centre(CORRIDOR, lane) + float(lanes * Tuning.TILE_SIZE),
+	var at := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane) + float(lanes * Tuning.TILE_SIZE),
 			from + 140.0)
 	map.list_move(move, at + Vector2(6.0, 0.0))
 	var slowest := INF

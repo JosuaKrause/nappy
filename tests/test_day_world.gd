@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 ## Every part, then the world: a dressing, a crowd and poster walls (nodes, freed by the caller), a
 ## map and streets.
 func _parts() -> Dictionary:
-	return {"dressing": CityDressing.new(), "map": CityMap.new(Vector2i(8, 8)),
+	return {"dressing": CityDressing.new(), "map": CityMap.new(Lattices.game(), Vector2i(8, 8)),
 			"streets": DayStreets.new(), "crowd": Crowd.new(), "posters": PosterWalls.new()}
 
 ## `in_the_city()` handed `parts`, nobody in it, put down at the origin.

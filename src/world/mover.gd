@@ -8,9 +8,11 @@ extends RefCounted
 ## **The layers are the solids of the world, in the order they are laid down.** The ground itself
 ## (a building, the void round an authored stretch, off the map), a precinct's posts, today's
 ## closures (the fenced park's ground included), the tiles a soft seal shuts to walkers, and the
-## tiles under a stationary solid body. A mover names the ones that stop it: a figure on foot is
-## stopped by all five, a car by all but the soft seals, which take only the pavement, and a
-## plan of the city as built by the first two alone.
+## tiles under a stationary solid body, with the lanes of the road it shuts beside them, since a lane is
+## as wide as its street makes it and a tile is not, and the ground a walker of the crowd keeps off for it: its tiles
+## and the lanes of a sidewalk it leaves too narrow a strip on. A mover names the ones that stop it: a figure on foot is
+## stopped by the first five, a car by all but the soft seals, which take only the pavement, a walker of the crowd by
+## the closures, the soft seals and its own ground, and a plan of the city as built by the first two alone.
 ##
 ## A mover is a value: the shared ones (`lattice()`, `on_foot()`, ...) are built once and never
 ## changed, so a caller that wants a different radius asks for its own.
@@ -28,10 +30,28 @@ const BODIES := 16
 ## Street ground only — pavement, carriageway or crossing (`CityMap.is_street()`): what a car keeps
 ## to when it has to find its own way.
 const STREETS := 32
+## The lane tiles a stationary solid body shuts to the cars of the streets running up the screen
+## (`ShutLanes.up()`): asked by a car of its own lane's tile, and of no other ground.
+const LANES_UP := 64
+## The same of the streets running across the screen (`ShutLanes.across()`).
+const LANES_ACROSS := 128
+## **The ground a walker of the crowd keeps off for the bodies standing today**: the tiles under them, as `BODIES`, and
+## the sidewalk lane tiles beside them whose line lies in a strip a body leaves free that she cannot pass
+## (`ShutLanes.walkers()`). Asked by a walker of the crowd in place of `BODIES`, so its question costs the one lookup
+## that one did, and by nobody who walks by a body of their own, whom the strip stops or lets through as it stops her.
+## A layer of the day like those of `TODAY`: a walker standing in it may walk off it (`LEFT_FROM_INSIDE`).
+const WALKER_GROUND := 256
 ## The layers a day puts down, as against the ground, the posts and the streets, which are the city
 ## as built. A mover standing on one may walk off it, and a line from inside one may see out of it
 ## (`CityMap.clear_line()`), since a figure placed on a solid has to be able to leave it.
 const TODAY := CLOSED | SOFT_SEALS | BODIES
+## Every layer the day's blocked record holds: the ones above, the cars' lanes and the walkers' ground, which stop no figure
+## on foot. An event car is asked for tile by tile (`vehicle()`), and the lane it drives apart (`WayOn`).
+const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS | WALKER_GROUND
+## The layers of the day a mover standing in may walk off and a line from inside may see out of
+## (`WorldMap.step_is_clear()`, `Navigator.step()`): `TODAY` and the crowd walkers' ground, which a pushed walker of the
+## crowd keeps off (`Crowd._bump()`).
+const LEFT_FROM_INSIDE := TODAY | WALKER_GROUND
 
 ## The layers that stop this mover, `GROUND | POSTS | ...`.
 var _blocked_by := GROUND | POSTS
@@ -86,5 +106,10 @@ static func on_foot(body_radius := 0.0) -> Mover:
 ## open to a car (`CityMap.soft_sealed_tiles()`).
 static func vehicle(body_radius := 0.0) -> Mover:
 	return Mover.new(GROUND | POSTS | CLOSED | BODIES | STREETS, body_radius)
+
+## **The lanes the bodies shut to a crowd car** driving along a street that runs up the screen where
+## `vertical`, or across it: what stops it of what stands in the street, asked of its lane's own tile.
+static func in_a_lane(vertical: bool, layers := 0) -> Mover:
+	return of(layers | (LANES_UP if vertical else LANES_ACROSS))
 
 static var _shared := {}
