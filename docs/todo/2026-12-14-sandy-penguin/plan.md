@@ -374,8 +374,9 @@ middle of two tiles, not the center of 10 tiles in the block" (inbox #2369 in sp
   - I measures the site at its install and what each vehicle leaves of a corner, the moving van's
     with its ramp first.
 - **The ice cream truck's window.** Its model has a sales window on both sides with a seller
-  leaning out of it, who is part of its picture and does not move; no line of customers exists
-  in the game. If one is ever drawn, it stands at the truck's end along the sidewalk, since the
+  leaning out of it, who is part of its picture. A small motion of the seller is owed ("all of
+  them should have some motion or animation", inbox #2418 in speckled-marmot; the entry jolly-penguin); the
+  model has none yet. No line of customers exists in the game. If one is ever drawn, it stands at the truck's end along the sidewalk, since the
   strip beside it holds nobody.
 - **The doors men get in and out of.** Between a vehicle in the middle and the wall or the curb
   there are 5 to 17 px, and a walker's body is 18 across. Nobody is stood there: a man a parked
