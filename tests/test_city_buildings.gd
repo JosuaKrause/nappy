@@ -221,8 +221,7 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 			for col in building.covered_ground_cols().size():
 				if not building.covered_ground_cols()[col]:
 					continue
-				var south := Vector2i(building.lot_rect().position.x + col,
-						building.lot_rect().position.y + building.lot_rect().size.y)
+				var south := _tile_south_of(map, building, col)
 				t.check(map.in_bounds(south),
 						"seed %d: a covered column's south tile is on the map" % map.city_seed())
 				if not map.in_bounds(south):
@@ -237,7 +236,7 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 						% map.city_seed())
 				if front == null:
 					continue
-				var local_col := south.x - front.lot_rect().position.x
+				var local_col := _column_at(front, _middle_of(building, col))
 				var extension: int = _front_of(fronts, front).roof_rows_at(local_col) - front.roof_tiles()
 				t.check(extension == building.wall_tiles(),
 						"seed %d: no column is left with neither a facade nor a covering roof (%d rows expected, got %d)"
@@ -246,6 +245,24 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 		city.free()
 	t.check(checked > 0, "the sweep met at least one real covered column to check the extension's own wiring on (%d)" % checked)
 	t.check(edge_fronts > 0, "the sweep met a front facing the map's edge (%d)" % edge_fronts)
+
+## The middle of front column `col` of `building`, in the world.
+static func _middle_of(building: Building, col: int) -> float:
+	var span := building.column_span(col)
+	return (span.x + span.y) * 0.5
+
+## The tile directly south of the middle of front column `col` of `building`: a front's columns are
+## 32 px each, and the tiles of a street under its lot are wider.
+static func _tile_south_of(map: CityMap, building: Building, col: int) -> Vector2i:
+	return map.world_to_tile(Vector2(_middle_of(building, col), building.position.y + 1.0))
+
+## The front column of `building` over world `x`, or -1 where it stands on none.
+static func _column_at(building: Building, x: float) -> int:
+	for col in building.columns():
+		var span := building.column_span(col)
+		if x >= span.x and x < span.y:
+			return col
+	return -1
 
 ## A cul-de-sac wall (`CityGenerator._wall_off_one_end()`, a 2-tile lot) can stand directly north
 ## of the power station. Over the station's yard no roof stands to extend, so the wall keeps its
@@ -277,8 +294,8 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 			if wall.is_power_station() or wall.lot_rect().end.y != station.lot_rect().position.y:
 				continue
 			for col in wall.columns():
-				var local := wall.lot_rect().position.x + col - station.lot_rect().position.x
-				if local < 0 or local >= station.columns():
+				var local := _column_at(station, _middle_of(wall, col))
+				if local < 0:
 					continue
 				var covered: bool = col < wall.covered_ground_cols().size() and wall.covered_ground_cols()[col]
 				var station_rows: int = _front_of(fronts, station).roof_rows_at(local)
@@ -336,8 +353,7 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 			for col in building.covered_ground_cols().size():
 				if not building.covered_ground_cols()[col]:
 					continue
-				var south := Vector2i(building.lot_rect().position.x + col,
-						building.lot_rect().position.y + building.lot_rect().size.y)
+				var south := _tile_south_of(map, building, col)
 				if not map.in_bounds(south):
 					continue
 				var front: Building = null
@@ -356,7 +372,7 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 						front_lot = lot_index
 				var same_courtyard := back_lot >= 0 and back_lot == front_lot
 				var expect_seamless := same_courtyard
-				var local_col := south.x - front.lot_rect().position.x
+				var local_col := _column_at(front, _middle_of(building, col))
 				if same_courtyard:
 					var compared := _compare_courtyard_colours(tint_seen, back_lot,
 							[_front_of(fronts, front), _front_of(fronts, building)])

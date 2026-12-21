@@ -39,6 +39,8 @@ extends StaticBody2D
 ## front of it. See each property's own doc.
 
 const TILE := float(Tuning.TILE_SIZE)
+## What rounding may leave of a cell in a lot that is a whole number of them.
+const _HAIR := 0.001
 
 ## How far the collision body's own north edge sits south of the lot's own north edge — the top
 ## of the wall in this projection, which is ground she may step a little way into rather than a
@@ -453,11 +455,23 @@ var _covered_ground_cols: Array[bool] = []
 func covered_ground_cols() -> Array[bool]:
 	return _covered_ground_cols.duplicate()
 
+## Per-column: true where another building's roof covers part of the column and walkable ground or
+## another front the rest, as at the end of a lot laid over a street, whose tiles are wider than a
+## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`).
+var _partly_covered_cols: Array[bool] = []
+
 ## Hands this front which of its ground-floor columns are covered, one entry per column (see
-## `_covered_ground_cols`), and rebuilds it, since the door's column depends on it.
-func mark_covered_ground_cols(cols: Array[bool]) -> void:
+## `_covered_ground_cols`), and which are in part (`_partly_covered_cols`), and rebuilds it, since the
+## door's column depends on both.
+func mark_covered_ground_cols(cols: Array[bool], in_part: Array[bool] = []) -> void:
 	_covered_ground_cols = cols
+	_partly_covered_cols = in_part
 	_rebuild()
+
+## Whether another roof covers part of ground-floor column `col` and not the rest
+## (`_partly_covered_cols`).
+func _is_partly_covered(col: int) -> bool:
+	return col >= 0 and col < _partly_covered_cols.size() and _partly_covered_cols[col]
 
 ## Whether ground-floor column `col` is covered (`_covered_ground_cols`), defaulting to false for an
 ## index the array does not reach.
@@ -472,7 +486,7 @@ func _bay_is_open(bay: int) -> bool:
 	if bay < 0 or bay >= bays():
 		return false
 	for column in range(_grid.tiles_of_bays(bay), _grid.tiles_of_bays(bay + 1)):
-		if _is_covered(column):
+		if _is_covered(column) or _is_partly_covered(column):
 			return false
 	return true
 
@@ -980,13 +994,28 @@ func _prepare_scenery() -> void:
 
 # ------------------------------------------------------------------- layout ---
 
-## Lot width in whole tiles.
+## **How many cells of `TILE` px cover the lot's width**, the last one there for what is left. A lot
+## laid over a street is not a whole number of cells wide, since the street's tiles are not `TILE` px
+## (`StreetLattice.grid()`): its last cell is drawn back to the lot's own edge, over part of the one
+## before it (`_cell()`).
 func columns() -> int:
-	return maxi(1, roundi(_footprint.x / TILE))
+	return maxi(1, ceili(_footprint.x / TILE - _HAIR))
 
-## Lot depth in whole tiles.
+## How many of the front's cells stand clear of each other, from its west edge: all of them but a last
+## one drawn back over its neighbor. A bay, a shop and a sheet are counted in these.
+func _whole_columns() -> int:
+	return maxi(1, floori(_footprint.x / TILE + _HAIR))
+
+## How many cells of `TILE` px cover the lot's depth, the last one there for what is left (`columns()`).
 func rows() -> int:
-	return maxi(1, roundi(_footprint.y / TILE))
+	return maxi(1, ceili(_footprint.y / TILE - _HAIR))
+
+## Where front cell `col` lies along the ground line, west edge and east, in the world: what the city
+## finds the lot's tiles under it by (`City._tiles_under()`).
+func column_span(col: int) -> Vector2:
+	var west := global_position.x if is_inside_tree() else position.x
+	west += _cell(col, 0).x
+	return Vector2(west, west + TILE)
 
 ## Rows of front wall: at least one, and never the lot's last row, so a lot two rows deep (the
 ## fewest the city stands, `CityGenerator.MIN_BUILDING_ROWS`) shows one row of wall and one of roof.
@@ -1000,7 +1029,7 @@ func roof_tiles() -> int:
 
 ## How many whole bays the front has: one window's width of it each (`FrontGrid`).
 func bays() -> int:
-	return _grid.bays_in(columns())
+	return _grid.bays_in(_whole_columns())
 
 ## How many whole floors the wall has (`FrontGrid`).
 func _floors() -> int:
@@ -1497,7 +1526,7 @@ func _front_parapet_texture(col: int) -> StringName:
 ## industrial rather than a block of flats: steel cladding, a hazard-striped ground course, and a
 ## clerestory band of tall, narrow windows filling the top two wall rows, lit or unlit by
 ## `_clerestory_texture()`. Its own colours, never the variant's tint. The parapet turns at either
-## end are the ordinary edge overlays. A station's lot is always eight tiles deep, so its wall is
+## end are the ordinary edge overlays. A station's lot is always a block deep, so its wall is
 ## always tall enough for the base and a two-row clerestory; a shorter one would simply lose the
 ## band.
 func _draw_station_facade(wall_rows: int, hall: Vector2i) -> void:
@@ -1540,10 +1569,14 @@ func hall_cols() -> Vector2i:
 ## (`_build_roof_layers()`): it is ground, so it hides nobody. The yard picture's
 ## lines run off its west edge towards the hall, so a yard west of the hall is drawn mirrored —
 ## through `Sprites.draw_standing`, the one place that mirrors, anchored at the yard's own bottom
-## centre on the lot's south edge. The stacks are pictures of their own (`stand_on_roof()`).
+## centre on the lot's south edge. The picture is smaller than its block, so the yard's gravel runs on
+## round it to the block's edges. The stacks are pictures of their own (`stand_on_roof()`).
 func _draw_station_yard(hall: Vector2i, canvas: CanvasItem = self) -> void:
 	if _station_yard_cols.y <= 0:
 		return
+	for row in rows():
+		for col in range(_station_yard_cols.x, _station_yard_cols.x + _station_yard_cols.y):
+			_front_drawer.paint(canvas, ROOF, _cell(col, row), Palette.STATION_YARD_GRAVEL)
 	var left := _cell(_station_yard_cols.x, 0).x
 	var foot := Vector2(left + _station_yard_cols.y * TILE * 0.5, 0.0)
 	var mirrored := _station_yard_cols.x < hall.x
@@ -1567,13 +1600,21 @@ func stack_feet() -> Array[Vector2]:
 		feet.append(_cell(col, wall_rows + row) + Vector2(TILE * 0.5, TILE))
 	return feet
 
-## Top-left corner of a cell, counting rows northward from the ground line.
+## Top-left corner of a cell, counting rows northward from the ground line. The lot's last column ends
+## on its east edge and its last row on its north edge, whatever the lot measures (`columns()`), and a
+## row past the last, of a roof drawn on over the building behind it, is counted from that north edge.
 func _cell(col: int, row: int) -> Vector2:
-	return Vector2(-columns() * TILE * 0.5 + col * TILE, -(row + 1) * TILE)
+	var past := row + 1 - rows()
+	var up := (row + 1) * TILE if past < 0 else _footprint.y + past * TILE
+	return Vector2(minf(_west() + col * TILE, -_west() - TILE), -up)
+
+## The lot's west edge along the ground line, in local space.
+func _west() -> float:
+	return -_footprint.x * 0.5
 
 ## Where bay `bay` begins along the ground line, in local space.
 func _bay_west_x(bay: int) -> float:
-	return -columns() * TILE * 0.5 + _grid.width_of(bay)
+	return _west() + _grid.width_of(bay)
 
 ## The middle of bay `bay` along the ground line, in local space.
 func _bay_middle_x(bay: int) -> float:
@@ -1692,7 +1733,7 @@ func blank_ground_floor_cells() -> Array[Rect2]:
 	taken.append(_entrance_door_bay())
 	if _portico_is_drawn():
 		taken.append_array(_civic_entrance_bays())
-	for col in columns():
+	for col in _whole_columns():
 		if _ground_floor_texture(col) == WALL_BASE and not taken.has(_grid.bay_of_tile(col)):
 			result.append(Rect2(_cell(col, 0), Vector2(TILE, TILE)))
 	return result
@@ -1700,7 +1741,7 @@ func blank_ground_floor_cells() -> Array[Rect2]:
 ## The tile column a cell `blank_ground_floor_cells()` handed out stands in, which is what its sheet
 ## and its tag are handed over by (`hand_over_posters()`, `hand_over_graffiti()`).
 func column_of_cell(cell: Rect2) -> int:
-	return roundi(cell.position.x / TILE + columns() * 0.5)
+	return roundi((cell.position.x - _west()) / TILE)
 
 ## The sheets on the blank ground-floor cells (`_posters`), after the plinth and before the door and
 ## fire escapes, so a fire escape's platform, whose brackets reach eight pixels into the columns

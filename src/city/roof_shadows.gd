@@ -66,6 +66,9 @@ class Roof extends RefCounted:
 		_piece_of = piece_of
 		_things = things
 
+	## Where the lot's tiles lie in px (`lie_on()`).
+	var _grid := TileGrid.even()
+
 	func lot() -> Rect2i:
 		return _lot
 
@@ -86,7 +89,8 @@ class Roof extends RefCounted:
 		var runs: Array[Rect2i] = []
 		var hall := _hall_on_the_lot()
 		for col in range(hall.x, hall.y):
-			var above := _extension[col] if col < _extension.size() else 0
+			var cell := _cell_over(col)
+			var above := _extension[cell] if cell < _extension.size() else 0
 			var run := Rect2i(_lot.position + Vector2i(col, -above),
 					Vector2i(1, _lot.size.y - _wall_rows + above))
 			if not runs.is_empty() and runs[-1].position.y == run.position.y:
@@ -108,11 +112,26 @@ class Roof extends RefCounted:
 		var hall := _hall_on_the_lot()
 		return Rect2i(_lot.position.x + hall.x, _lot.end.y - rows, hall.y - hall.x, rows)
 
-	## The hall's columns as tiles of the lot. A building counts its columns in 32 px, and a lot laid
-	## over a street's end (a cul-de-sac's wall) has fewer tiles than that, wider ones: its columns
-	## past the lot's last tile are on that tile.
+	## Takes the grid the lot lies on: a building counts its columns in cells of 32 px, and a lot laid
+	## over a street has fewer tiles than that, wider ones (`StreetLattice.grid()`).
+	func lie_on(grid: TileGrid) -> void:
+		_grid = grid
+
+	## The building's cell over the middle of the lot's column `col`.
+	func _cell_over(col: int) -> int:
+		var middle := _grid.middle_of(_lot.position + Vector2i(col, 0)).x
+		return floori((middle - _grid.start_of(_lot.position).x) / TILE)
+
+	## The hall's columns as tiles of the lot, those whose middle a cell of the hall is over.
 	func _hall_on_the_lot() -> Vector2i:
-		return Vector2i(mini(_hall.x, _lot.size.x), mini(_hall.y, _lot.size.x))
+		var tiles := Vector2i(_lot.size.x, _lot.size.x)
+		for col in range(_lot.size.x - 1, -1, -1):
+			var cell := _cell_over(col)
+			if cell >= _hall.y:
+				tiles.y = col
+			if cell >= _hall.x:
+				tiles.x = col
+		return tiles
 
 	## Whether this roof starts at the foot of `other`'s front, in some column, with the front in view
 	## above it: a roof not drawn up over the front it stands against (`Building.extend_roof_over()`).
@@ -147,6 +166,7 @@ func _init(silhouettes: RoofSilhouettes, grid: TileGrid) -> void:
 
 ## Adds a roof of the city, before anything is asked.
 func add(roof: Roof) -> void:
+	roof.lie_on(_grid)
 	_roofs[roof.lot()] = roof
 
 ## Drops what was worked out, since a roof was furnished anew.

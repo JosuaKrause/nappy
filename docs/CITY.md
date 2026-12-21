@@ -2913,7 +2913,11 @@ Top-down camera with a fake vertical extrusion:
   windows. The fills are authored near-white and multiplied by the variant's colour, so the
   six roof colours still cost one asset each rather than six. Edges are overlays drawn on
   top, which is why a corner needs no dedicated corner tile — it takes two edge overlays
-  and the parapet turns.
+  and the parapet turns. A lot laid over a street (the power station's, an apartment complex's, a
+  cul-de-sac's wall) is no whole number of 32 px, since a street's tiles are wider: its last column and
+  its last row are drawn back to the lot's own edge, over part of the one before
+  (`Building.columns()`), and a column another building's roof covers only in part shows its wall and
+  holds nothing.
 - **A roof carries furniture, seeded per building from its block's own starting purpose**
   (`Building.district()`) — vents, installed HVAC and connected mounted duct networks on `INDUSTRIAL`,
   skylights and service bulkheads on `CIVIC`, mostly water tanks with vents and bulkheads on

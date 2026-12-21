@@ -921,7 +921,8 @@ func _spawn_buildings() -> void:
 	# route-redundancy guarantee the same way.
 	for i in buildings.size():
 		if not buildings[i].is_on_home_block():
-			buildings[i].mark_covered_ground_cols(_covered_ground_cols(_map.building_lots()[i]))
+			buildings[i].mark_covered_ground_cols(
+					_covered_ground_cols(buildings[i], _map.building_lots()[i]))
 	var courtyard_of := _courtyard_lot_of(_map.building_lots())
 	assign_roof_extensions(buildings, courtyard_of)
 	_share_courtyard_tint(buildings, courtyard_of)
@@ -946,20 +947,35 @@ func _spawn_buildings() -> void:
 			building.stand_on_roof(stack, feet[at])
 			scenery.register(stack.residence())
 
-## `Building.covered_ground_cols()` for `rect`: true at column `col` where the tile directly south of
-## `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is
+## `Building.covered_ground_cols()` for `building` on `rect`: true at column `col` where any tile
+## under it (`_tiles_under()`) directly south of `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is
 ## `GameEnums.TileType.BUILDING` rather than walkable ground. `map.is_walkable()` is the fixed
 ## lattice fact the **city** skill asks for — "no purpose change may move a walkable tile" — never
 ## `is_open()`'s per-day closures, so this is computed once here rather than in `start_day()`. This
 ## is the candidate set only: `assign_roof_extensions()` keeps a column covered only where a roof
 ## actually reaches it, so a south tile past the map's own edge (`CityMap.tile_at()` reads it as
 ## `BUILDING`) or a power station's yard leaves its front's facade standing.
-func _covered_ground_cols(rect: Rect2i) -> Array[bool]:
+func _covered_ground_cols(building: Building, rect: Rect2i) -> Array[bool]:
 	var result: Array[bool] = []
 	var south_row := rect.position.y + rect.size.y
-	for col in rect.size.x:
-		result.append(not _map.is_walkable(Vector2i(rect.position.x + col, south_row)))
+	for col in building.columns():
+		var covered := false
+		for x in _tiles_under(building, col):
+			covered = covered or not _map.is_walkable(Vector2i(x, south_row))
+		result.append(covered)
 	return result
+
+## The columns of the map's tiles that front cell `col` of `building` stands over, any part of them: one
+## for one over a block, whose tiles are as wide as a cell, and over a street, whose tiles are wider
+## (`StreetLattice.grid()`), the one or two it lies across.
+func _tiles_under(building: Building, col: int) -> Array[int]:
+	var span := building.column_span(col)
+	var tiles: Array[int] = []
+	var south := building.position.y - 1.0
+	var last := _map.world_to_tile(Vector2(span.y - 1.0, south)).x
+	for x in range(_map.world_to_tile(Vector2(span.x + 1.0, south)).x, last + 1):
+		tiles.append(x)
+	return tiles
 
 ## `Building.extend_roof_over()` and the courtyard seams (`Building.mark_courtyard_seams()`) for every
 ## building in `buildings` (parallel to `map.building_lots()`): wherever a building's own
@@ -992,8 +1008,11 @@ func _covered_ground_cols(rect: Rect2i) -> Array[bool]:
 ## (`Building.mark_courtyard_seams()`) — and `Building._roof_cell_edges()` withholds both lips there.
 func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var tile_to_index := {}
+	# Per building, the cells of its front over each column of the map's tiles.
+	var cells_over: Array[Dictionary] = []
 	for i in _map.building_lots().size():
 		var rect: Rect2i = _map.building_lots()[i]
+		cells_over.append(_cells_over_tiles(buildings[i]))
 		for x in rect.size.x:
 			for y in rect.size.y:
 				tile_to_index[Vector2i(rect.position.x + x, rect.position.y + y)] = i
@@ -1012,6 +1031,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		seamless_below.append(falses.duplicate())
 	var covered: Array[Array] = []
 	var reached: Array[Array] = []
+	var in_part: Array[Array] = []
 	for building in buildings:
 		var cols := building.covered_ground_cols()
 		covered.append(cols)
@@ -1019,6 +1039,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		none.resize(cols.size())
 		none.fill(false)
 		reached.append(none)
+		in_part.append(none.duplicate())
 	for i in buildings.size():
 		var back := buildings[i]
 		var back_covered: Array[bool] = covered[i]
@@ -1028,32 +1049,56 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		for col in back_covered.size():
 			if not back_covered[col]:
 				continue
-			var south := Vector2i(rect.position.x + col, rect.position.y + rect.size.y)
-			var front_index: int = tile_to_index.get(south, -1)
-			if front_index < 0:
-				continue
-			var front := buildings[front_index]
-			var front_rect: Rect2i = _map.building_lots()[front_index]
-			var local_col := south.x - front_rect.position.x
-			if front.is_power_station():
-				var hall := front.hall_cols()
-				if local_col < hall.x or local_col >= hall.y:
+			var met := 0
+			var under := _tiles_under(back, col)
+			var seam := courtyard_of[i] >= 0
+			for x in under:
+				var front_index: int = tile_to_index.get(Vector2i(x, rect.end.y), -1)
+				var over := Vector2i.ZERO
+				if front_index >= 0:
+					over = _roofed_cells(buildings[front_index], cells_over[front_index], x)
+				if over.x >= over.y:
 					continue
-			var front_extension: Array[int] = extensions[front_index]
-			front_extension[local_col] = back.wall_tiles()
-			var back_reached: Array[bool] = reached[i]
-			back_reached[col] = true
-			if courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]:
+				met += 1
+				var one_roof := courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]
+				seam = seam and one_roof
+				var front_extension: Array[int] = extensions[front_index]
 				var front_seamless: Array[bool] = seamless[front_index]
-				front_seamless[local_col] = true
-				var back_seamless: Array[bool] = seamless_below[i]
-				back_seamless[col] = true
+				for cell in range(over.x, over.y):
+					front_extension[cell] = maxi(front_extension[cell], back.wall_tiles())
+					front_seamless[cell] = one_roof
+			var back_reached: Array[bool] = reached[i]
+			back_reached[col] = met == under.size()
+			var back_in_part: Array[bool] = in_part[i]
+			back_in_part[col] = met > 0 and met < under.size()
+			var back_seamless: Array[bool] = seamless_below[i]
+			back_seamless[col] = met > 0 and seam
 	for i in buildings.size():
 		buildings[i].extend_roof_over(extensions[i])
 		buildings[i].mark_courtyard_seams(seamless[i], seamless_below[i])
 		var narrowed: Array[bool] = reached[i]
+		var partly: Array[bool] = in_part[i]
 		if covered[i] != narrowed:
-			buildings[i].mark_covered_ground_cols(narrowed)
+			buildings[i].mark_covered_ground_cols(narrowed, partly)
+
+## The cells of `building`'s front over each column of the map's tiles it stands on, `[first, end)` by
+## the tile's x: `_tiles_under()` read the other way.
+func _cells_over_tiles(building: Building) -> Dictionary:
+	var over := {}
+	for col in building.columns():
+		for x in _tiles_under(building, col):
+			var first: int = over[x].x if over.has(x) else col
+			over[x] = Vector2i(first, col + 1)
+	return over
+
+## The cells of `front` over tile column `x` that a roof stands on, `[first, end)`, none where it is a
+## power station's yard.
+func _roofed_cells(front: Building, over: Dictionary, x: int) -> Vector2i:
+	var cells: Vector2i = over.get(x, Vector2i.ZERO)
+	if not front.is_power_station():
+		return cells
+	var hall := front.hall_cols()
+	return Vector2i(maxi(cells.x, hall.x), mini(cells.y, hall.y))
 
 ## Gives every piece of one courtyard lot one tint (`Building.share_tint()`), so the rectangles a
 ## courtyard is cut into read as the one building they are rather than as three or four neighbours.
@@ -1106,11 +1151,13 @@ func _courtyard_lot_of(rects: Array[Rect2i]) -> Array[int]:
 func _dress_the_power_station(building: Building, rect: Rect2i) -> void:
 	if not _map.has_power_station() or rect != _map.lattice().blocks_rect(_map.power_station_blocks()):
 		return
-	var door_col := _map.power_station_door_tiles().position.x - rect.position.x
+	var door := _map.power_station_door_tiles().position.x
 	var block := _map.lattice().block()
-	var door_is_west := door_col < block
-	building.dress_as_power_station(door_col,
-			Vector2i(rect.size.x - block if door_is_west else 0, block))
+	var yard := rect.position.x if door - rect.position.x >= block else rect.end.x - block
+	var over := _cells_over_tiles(building)
+	var door_cells: Vector2i = over[door]
+	var yard_cells: Vector2i = over[yard]
+	building.dress_as_power_station(door_cells.x, Vector2i(yard_cells.x, block))
 
 ## The block a lot belongs to — the city's own lots and the fronts' (`CityFronts`).
 func _block_of(rect: Rect2i) -> Vector2i:
