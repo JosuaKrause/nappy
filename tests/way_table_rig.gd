@@ -31,7 +31,8 @@ const GRAZE := 0.9
 ## and she stands still. Where it strikes her, its way covered her, and its horn came at least the time to walk the road
 ## before the strike. Where the box it strikes with never came within `GRAZE` of her on the way it drove, it drives off
 ## at once, as from nobody, and sounds no horn at her while it stands; on the move its horn's band, twice as wide
-## as its strike, may still sound at her beside its way. Between the two, where the box only touched her as it
+## as its strike (`CarStrike.HORN_HALF_WIDTH`), sounds at her beside its way while she is on the road, and does on a
+## straight, where every place beside its line the table names is inside that band. Between the two, where the box only touched her as it
 ## swung away, between two ticks, either answer is fair and neither is asked: the car answers by the way it will drive,
 ## and stands and sounds for her. Each lane and way has cases struck and cases clear, so neither half holds by having
 ## nothing to ask.
@@ -67,6 +68,10 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 								and (met["horn"] < 0.0 or met["horn"] >= met["moves"]),
 								"%s does not strike her (its box %.2fpx from her at the nearest), so drives off at once (%.2fs after) and sounds nothing at her while it stands (horn %.2fs, moves %.2fs)"
 								% [what, met["closest"], met["drives"], met["horn"], met["moves"]])
+						if way == Way.STRAIGHT and met["on the road"]:
+							t.check(met["horn"] >= 0.0,
+									"%s, on the road inside its horn's band of %.0fpx, hears its horn as it passes her (horn %.2fs)"
+									% [what, CarStrike.HORN_HALF_WIDTH, met["horn"]])
 			t.check(struck > 0 and spared > 0,
 					"%s in lane %d of a road of %.0fpx strikes her in some cases (%d) and is clear of her in others (%d; %d touched her)"
 					% [Way.find_key(way), lane, street.road_px(), struck, spared, touched])

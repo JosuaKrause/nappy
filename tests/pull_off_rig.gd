@@ -2,12 +2,12 @@ extends "res://tests/crowd_street_rig.gd"
 ## **A car of the crowd let go in front of her, and what it does**: one car standing in a lane of a map of nothing but
 ## streets (`tests/fixtures/street_map.gd`), held by an event figure until it is let go, straight on or committed to a
 ## turn the way the game commits one, with her standing or walking off in front of it, and the seconds from then to
-## its horn, its strike and its moving off. `tests/test_tuning_fairness.gd` and `tests/test_tuning_fairness_table.gd`
-## read the traffic fairness contract off it, on today's streets and the player's.
+## its horn, its strike and its moving off. `tests/test_tuning_fairness.gd` and the table of cases
+## (`tests/way_table_rig.gd`) read the traffic fairness contract off it, on today's streets and the player's.
 
 const BUS := preload("res://src/autoload/event_bus.gd")
 
-## How a car of the table is let go (`tests/test_tuning_fairness_table.gd`): straight on; handed a turn round
+## How a car of the table is let go (`tests/way_table_rig.gd`): straight on; handed a turn round
 ## (`CarTurn.about_face()`) whose arc begins 10px or 70px in front of its centre, or at its centre, so that it is in
 ## its arc already; or handed the turn into the side street ahead, toward its own kerb (`CarTurn.into_an_arm()`),
 ## standing 10px short of where the arc begins.
@@ -27,9 +27,15 @@ func covered_from_a_stand(seconds: float, speed: float) -> float:
 	return speed * speeding * 0.5 + speed * (seconds - speeding)
 
 ## The warning a run of the rig measured, for a message: the seconds from the horn to the strike, or that there was no
-## horn.
+## horn or no strike.
 func warning(met: Dictionary) -> String:
+	if met["strike"] < 0.0:
+		return "with no strike"
 	return "%.2fs" % (met["strike"] - met["horn"]) if met["horn"] >= 0.0 else "with no horn"
+
+## The longest a run of `a_car_pulling_off_at_her()` lasts, in seconds: two of the longest horn standing for her, a turn
+## round and the way back at her with time over.
+const RUN_UP_TO := 14.0
 
 ## One car of the crowd standing in lane `lane` of the fourth street of that direction on `map`, a map of nothing but
 ## `lattice`'s streets (one made for the run where none is handed in), held there by an event figure in front of it (the
@@ -42,7 +48,8 @@ func warning(met: Dictionary) -> String:
 ## moves, to the first it drives fast enough to strike anybody and to the first she is out of its path (further from
 ## its line than the strike reaches), each -1 for never; and `closest`, how near its strike box came to her on the way
 ## it drove, in px outside the box, asked at four points between each two ticks (`nearest_the_box_came()`). A run ends
-## at the strike, or once the car is on no turn and she is behind its centre, where nothing it does can reach her.
+## at the strike, once the car is on no turn and she is behind its centre, where nothing it does can reach her, or
+## after `RUN_UP_TO`.
 func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: bool, lane: int, speed: float,
 		from_nose: float, walks_off: bool, beside := 0.0, way := Way.STRAIGHT, map: CityMap = null,
 		faster := PhysicsTicks.FASTER) -> Dictionary:
@@ -125,7 +132,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 		if not at.has("drives") and car.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
 			at["drives"] = ticks
 		return at.has("strike") or (at.has("moves") and not car.is_turning() and offset.dot(car.heading()) < 0.0)
-	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(10.0), faster, each)
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(RUN_UP_TO), faster, each)
 	map.unlist_move(figure)
 	crowd.use_player(null)
 	crowd.use_focus(null)

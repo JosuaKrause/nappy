@@ -69,20 +69,25 @@ so it is checked against a second, wider watch instead: `Tuning.car_horn_watch()
 travel over the longest horn the map's roads need and the half of it in front, so the watch is never
 what clips a car's horn short.
 
-**Whether a car is a danger to her is asked of the way it will drive, once, and nothing else asks it.**
-`CarStrategy._way_to()` answers how far the car goes before its strike box (`CarStrike.hits()`) first covers her
-where she stands, or never: straight on for a car on no turn, worked out as within the strike's half width of its
-line and not behind its centre (`CarStrike.straight_on_until()`, which `tests/test_car_strike.gd` holds to the box
-asked along a straight way); for a car committed to a turn, its straight run-up, then the rest of its arc
-(`CarTurn.strikes_after()`, the box asked at each px) and the line of the lane it lands in, its arc already begun
-included. The crowd hands every car in the horn's watch her offset, ahead or behind and to either side
-(`LaneStrategy.find_her_ahead()`), and asks it whether it sounds its horn (`LaneStrategy.sounds_its_horn_at()`);
-the stand, the horn while it stands, the horn while it speeds up, the horn at its speed and the silence all read
-that one answer. **Never answer "is she in its way" with a stand-in for the way**: a band beside its line
-holds cars for somebody they pass, a car's straight line misses an arc that swings its strike over her beside it
-and holds a car for somebody its turn leaves behind, and a run-up alone misses the arc's first moments and the
-lane it lands in. So a car sounds at nobody it will not cover, a car turning off short of her neither stands nor
-sounds for her, and a car whose arc swings over her does both.
+**Whether a car reaches her is asked of the way it will drive, and nothing else asks it.**
+`CarStrategy._way_to()` answers how far the car goes before a box in front of it (`CarStrike.covers()`, from its
+centre forward the strike's length) first covers her where she stands, or never: straight on for a car on no turn,
+worked out as within the box's half width of its line and not behind its centre (`CarStrike.straight_on_until()`,
+which `tests/test_car_strike.gd` holds to the box asked along a straight way); for a car committed to a turn, its
+straight run-up, then the rest of its arc (`CarTurn.covered_after()`, the box asked at each px) and the line of the
+lane it lands in, its arc already begun included. It is asked at two widths, once each: **the strike's**
+(`Tuning.CAR_STRIKE_HALF_WIDTH`, 14px) for whether the car stands for her, since only a car whose strike reaches her
+has a reason to, and **the horn's band** (`CarStrike.HORN_HALF_WIDTH`, twice that) for whether and when it sounds its
+horn, so somebody at the edge of its path hears it before she steps into it, a straight car's horn is the band along
+its line and a turning car's follows its arc. The crowd hands every car in the horn's watch her offset, ahead or
+behind and to either side (`LaneStrategy.find_her_ahead()`), and asks it whether it sounds its horn
+(`LaneStrategy.sounds_its_horn_at()`). **Never answer "is she in its way" with a stand-in for the way**: a band beside
+its line holds cars for somebody they pass, a car's straight line misses an arc that swings its box over her beside
+it and holds a car for somebody its turn leaves behind, and a run-up alone misses the arc's first moments and the
+lane it lands in. So a car stands for nobody its strike will not reach, a car turning off short of her neither stands
+nor sounds for her, and a car whose arc swings over her does both. **Nor narrow the horn to the strike**: the band is
+the warning somebody beside a car's path gets before she steps in front of it, and narrowing it takes horn lead
+from the strikes of somebody stepping in.
 
 **The horn is as long as the road she stands on is wide, and timed by that way.**
 `Tuning.car_horn_time()` is asked for the road under her (`WorldMap.road_px_at()`, the wider of the two

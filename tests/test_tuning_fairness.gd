@@ -21,6 +21,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_car_that_pulls_off_at_her_warns_her_in_time(t)
 	await _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t)
 	await _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t)
+	await _test_a_car_turning_round_back_at_her_warns_her_in_time(t)
 	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
@@ -201,6 +202,26 @@ func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner)
 		t.check(turning["drives"] >= 0.0 and turning["horn"] < 0.0 and turning["strike"] < 0.0 and straight["horn"] >= 0.0,
 				"a car let go %.0fpx from her on a road of %.0fpx, to turn round 10px on, drives off (%.2fs after) with no horn (%.2fs) and no strike (%.2fs), where with no turn it sounds its horn (%.2fs)"
 				% [from_nose, street.road_px(), turning["drives"], turning["horn"], turning["strike"], straight["horn"]])
+
+## **A car that turns round and comes back at her warns her in time**: let go with a turn round whose arc begins 10px
+## in front of its centre, with her 60px behind its centre on the line of the lane its turn lands it in, it stands for
+## her, sounds its horn and strikes her at least the time to walk the road after it, on all three roads. Its way to
+## her is round its arc and back down the other lane, which its line, ahead of it, never meets.
+func _test_a_car_turning_round_back_at_her_warns_her_in_time(t: TestRunner) -> void:
+	for road: Array in roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var lane: int = street.road_lanes()[0]
+		var line := CrowdLanes.lane_centre(street, 3, lane)
+		var lands := CrowdLanes.road_lane(street, -CrowdLanes.road_direction(street, lane))
+		var beside := absf(CrowdLanes.lane_centre(street, 3, lands) - line)
+		var needs := Tuning.required_horn_time(street.road_px())
+		var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x,
+				-Tuning.CAR_STRIKE_HALF_LENGTH - 60.0, false, beside, Way.ROUND_SOON)
+		t.check(met["strike"] >= 0.0 and met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs,
+				"a car turning round on a road of %.0fpx comes back at her 60px behind it and warns her %s before it strikes (strike %.2fs), at least the %.2fs to walk the road"
+				% [street.road_px(), warning(met), met["strike"], needs])
 
 ## **The cars of the events keep the same contract**, the patrol car, the fire truck and the unmarked van
 ## (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's
