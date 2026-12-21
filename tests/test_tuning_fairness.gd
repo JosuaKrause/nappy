@@ -207,8 +207,8 @@ func _test_a_car_drives_off_past_her_beside_its_path(t: TestRunner) -> void:
 		var street := lattice.streets(vertical)
 		var met := await _a_car_pulling_off_at_her(t, lattice, vertical, street.road_lanes()[1], Tuning.CAR_SPEED.x,
 				40.0, false, 20.0)
-		t.check(met["drives"] >= 0.0 and met["drives"] <= 0.3,
-				"a car let go with her 20px beside its line on a road of %.0fpx drives off at once (%.2fs after)"
+		t.check(met["on the road"] and met["drives"] >= 0.0 and met["drives"] <= 0.3,
+				"a car let go with her on the road 20px beside its line, on a road of %.0fpx, drives off at once (%.2fs after)"
 				% [street.road_px(), met["drives"]])
 		t.check(met["strike"] < 0.0 and (met["horn"] < 0.0 or met["horn"] >= met["moves"]),
 				"and sounds nothing while it stands, nor strikes her (horn %.2fs, moves %.2fs, strike %.2fs)"
@@ -260,7 +260,9 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 		if not at.has("horn"):
 			at["horn"] = now[0])
 	bus.hard_fail_triggered.connect(func(_why: String) -> void: at["strike"] = now[0])
-	var inward := heading.orthogonal() * (1.0 if lane == street.road_lanes()[0] else -1.0)
+	# Toward the road's middle from the car's line, and on over it to the far curb.
+	var to_middle := signf(street.middle_px(3) - line)
+	var inward := Vector2(to_middle, 0.0) if vertical else Vector2(0.0, to_middle)
 	var off := her_place + inward * street.road_px()
 	var each := func(ticks: int) -> bool:
 		now[0] = ticks
@@ -274,6 +276,7 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 			map.unlist_move(figure)
 			her.global_position = car.global_position + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose) \
 					+ inward * beside
+			at["on the road"] = Tile.is_road(map.tile_type_at_world(her.global_position))
 			crowd.use_player(her)
 			return false
 		if walks_off:
@@ -292,7 +295,7 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 	her.free()
 	bus.free()
 	free_crowd(crowd)
-	var met := {}
+	var met := {"on the road": at.get("on the road", false)}
 	for what: String in ["horn", "strike", "moves", "drives"]:
 		met[what] = float(int(at[what]) - int(at["let go"])) / float(Engine.physics_ticks_per_second) \
 				if at.has(what) and at.has("let go") else -1.0
