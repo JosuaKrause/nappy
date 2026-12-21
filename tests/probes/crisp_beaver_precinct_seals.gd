@@ -135,7 +135,8 @@ func _her_widest_band(map: CityMap, segment: StreetNetwork.Segment, along: int,
 		solids.append_array(ground.solids_of(body))
 	var world := map.tile_rect_to_world(segment.tile_rect())
 	var width: float = world.size.y if segment.horizontal else world.size.x
-	var centre := (float(along) + 0.5) * Tuning.TILE_SIZE
+	var centre := map.grid().axis(not segment.horizontal).middle_of(along)
+	# Along a street between its boxes, where its tiles are a block's.
 	var reach := float(STRETCH) * Tuning.TILE_SIZE
 	var widest := 0.0
 	var run := 0.0

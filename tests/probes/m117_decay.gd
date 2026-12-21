@@ -75,7 +75,7 @@ func _ground_rates(t: TestRunner) -> void:
 func _legs(city: City) -> Array[Dictionary]:
 	var map := city.map()
 	var legs: Array[Dictionary] = []
-	var height := float(map.size_in_tiles().y) * Tuning.TILE_SIZE
+	var height := map.world_size().y
 
 	var quietest := 0
 	for index in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x):

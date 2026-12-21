@@ -511,8 +511,7 @@ func _report(tally: Dictionary, by_row: Dictionary, closed_examples: Array[Close
 		var at := record.band.position
 		for culprit: Body in record.culprits:
 			names.append("%s (%s)" % [culprit.id, _SOURCE_NAMES[culprit.source]])
-			at = Vector2i(int(culprit.position.x / float(Tuning.TILE_SIZE)),
-					int(culprit.position.y / float(Tuning.TILE_SIZE)))
+			at = Lattices.game().grid().tile_at(culprit.position)
 		print("   seed %d day %d (act %d): street %s, band %s closed by [%s]"
 				% [record.seed_used, record.day, record.act, record.segment_key, record.band,
 				", ".join(names)])

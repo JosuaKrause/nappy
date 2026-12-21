@@ -329,7 +329,8 @@ func run(t: TestRunner) -> void:
 		for tile in route_tiles:
 			for dx in 4:
 				for dy in 4:
-					var at := Vector2(tile * Tuning.TILE_SIZE) + Vector2(dx, dy) * 8.0 + Vector2.ONE * 4.0
+					var cell := map.grid().rect_of(Rect2i(tile, Vector2i.ONE))
+					var at := cell.position + cell.size * (Vector2(dx, dy) + Vector2.ONE * 0.5) / 4.0
 					for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 						sampled += 1
 						var fresh := TurnBackWatcher.new(map, events, WayBack.new(map))
@@ -612,7 +613,8 @@ func _the_boxes(day: _Day, counts: Dictionary) -> void:
 					var barrier := _arm_tile(origin, pressed, 0, across)
 					var stand := Vector2.ZERO
 					if map.is_closed(barrier):
-						stand = map.tile_to_world(barrier) - Vector2(pressed) * (Tuning.TILE_SIZE * 0.5 + 20.0)
+						stand = map.tile_to_world(barrier) - Vector2(pressed) \
+								* (absf(Vector2(pressed).dot(map.grid().size_of(barrier))) * 0.5 + 20.0)
 					elif by_tile.has(barrier):
 						var plan: EventPlan = by_tile[barrier]
 						var centre := BodyStance.of_plan(map, plan).center()
@@ -712,7 +714,7 @@ func _walks_the_line(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
 	var at := stand
 	var left := false
 	var free := _pieces_she_stands_in(day, stand)
-	for i in 2 * Lattices.up().period() * Tuning.TILE_SIZE:
+	for i in int(2.0 * Lattices.game().longest_period_px()):
 		at += Vector2(arrow)
 		var tile := day.map.world_to_tile(at)
 		if day.map.is_closed(tile) or _held_off_at(day, at, arrow, free) != null:
@@ -940,7 +942,8 @@ func _count_the_park_fence() -> void:
 					var beside := tile - step
 					if map.is_closed(beside) or not map.is_walkable(beside):
 						continue
-					var stand := map.tile_to_world(tile) - Vector2(step) * (Tuning.TILE_SIZE * 0.5 + 20.0)
+					var stand := map.tile_to_world(tile) - Vector2(step) \
+							* (absf(Vector2(step).dot(map.grid().size_of(tile))) * 0.5 + 20.0)
 					var twin := _Twin.new(map, events, null)
 					twin.feed(HintFrame.new(stand, Vector2(step), 0.25))
 					twin.feed(HintFrame.new(stand, Vector2(step), 0.25))

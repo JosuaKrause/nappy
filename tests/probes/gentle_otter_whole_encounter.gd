@@ -171,13 +171,14 @@ func _patrol_routes(seed_value: int, map: CityMap) -> Array[PackedVector2Array]:
 ## A walkable sidewalk point beside `at` across a route running `along`: the nearest sidewalk tile to either side
 ## within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
-	var across := along.orthogonal()
+	var across := Vector2i(along.orthogonal().round())
+	var from := map.world_to_tile(at)
+	var on_its_line := Vector2(absf(along.x), absf(along.y)) * at
 	for k in range(1, Lattices.game().widest_street() + 1):
-		for side: float in [1.0, -1.0]:
-			var point := at + across * side * float(k) * Tuning.TILE_SIZE
-			if map.in_bounds(map.world_to_tile(point)) \
-					and map.tile_at(map.world_to_tile(point)) == GameEnums.TileType.SIDEWALK:
-				return point
+		for side: int in [1, -1]:
+			var tile := from + across * side * k
+			if map.in_bounds(tile) and map.tile_at(tile) == GameEnums.TileType.SIDEWALK:
+				return on_its_line + Vector2(absf(float(across.x)), absf(float(across.y))) * map.tile_to_world(tile)
 	return Vector2.INF
 
 ## Drives one heated patrol down `route` at her where she stands in `city`, through the manager's own steps with
