@@ -121,6 +121,8 @@ var _skip_crowd := false
 var _skip_shadows := false
 var _skip_motion := false
 var _ground_mode := DevFlags.GROUND_MODE_DEFAULT
+## `--step-rate`: how much quicker the parent steps, sideways and up and down the screen.
+var _step_rate := Vector2.ONE
 var _layers_override: Array[int] = []
 var _player_view_requested := false
 var _overview_requested := false
@@ -231,6 +233,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._skip_shadows = "shadows" in skip
 	config._skip_motion = "motion" in skip
 	config._ground_mode = flags.ground_mode()
+	config._step_rate = flags.step_rate()
 	config._layers_override = flags.layers_override()
 	config._player_view_requested = flags.player_view_requested()
 	config._overview_requested = flags.overview_requested()
@@ -468,6 +471,11 @@ func building_flash_gap() -> float:
 ## as the number `SceneryGround.Mode` takes.
 func ground_mode() -> int:
 	return _ground_mode
+
+## How many times as quickly the parent steps as their own legs ask, walking with the stroller: sideways
+## (x) and up and down the screen (y), as `--step-rate` or `?steprate=` says, or once for both.
+func step_rate() -> Vector2:
+	return _step_rate
 
 ## The overlays `--layers` starts on, read-only; empty when none was given.
 func layers_override() -> Array[int]:

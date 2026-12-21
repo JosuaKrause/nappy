@@ -193,7 +193,7 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	var never_ran := true
 	var steps: Dictionary = {}
 	var wheels: Dictionary = {}
-	for _i in 40:
+	for _i in 100:
 		await _frames(t, 1)
 		wheels[rig.pose(1.0).pram_source] = true
 		if _drawn(rig).begins_with("illustrated/mother/walk_"):
@@ -201,7 +201,7 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 		never_ran = never_ran and not _drawn(rig).begins_with("illustrated/mother/run_")
 	t.check(_drawn(rig).begins_with("illustrated/mother/walk_") and never_ran,
 			"at her walking speed she walks, and no tick of it is drawn running (%s)" % _drawn(rig))
-	t.check(steps.size() == PushingFigure.FRAMES,
+	t.check(steps.size() == PushingFigure.WALK_PICTURES,
 			"and the ground takes her through every picture of the walk (%d)" % steps.size())
 	t.check(wheels.size() == RollingWheels.PICTURES,
 			"and rolls the stroller's wheels through all of theirs (%d)" % wheels.size())
@@ -211,7 +211,7 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 		await _frames(t, 1)
 		if _drawn(rig).begins_with("illustrated/mother/run_"):
 			steps[_drawn(rig)] = true
-	t.check(steps.size() == PushingFigure.FRAMES,
+	t.check(steps.size() == PushingFigure.RUN_PICTURES,
 			"and running through every picture of the run (%d)" % steps.size())
 	t.check(_drawn(rig).begins_with("illustrated/mother/run_"), "running, she runs (%s)" % _drawn(rig))
 	Input.action_release(&"run")
@@ -266,12 +266,14 @@ func _test_wrap_boundary_holds(t: TestRunner) -> void:
 ## of the view that is drawn, never at one between two of them, since her hands are on the bar in the
 ## pictures of a view and nowhere else. Its art and its shadow ask the one `pram_draw_offset()`. And
 ## each of the two pictures is put down by the ground in it, the few rows over its lower edge, so that
-## her shoes and its wheels stand on one ground.
+## her shoes and its wheels stand on one ground. Both are drawn as far off her own ground as the other, to
+## where the picture of her step belongs, and both shadows with them.
 func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRunner) -> void:
 	var rig := _rig(t)
 	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
 	var seen: Dictionary = {}
 	var together := true
+	var furthest := 0.0
 	for heading: float in [PI * 0.9, PI * 1.8, PI * 0.7]:
 		_steer(Vector2.from_angle(heading))
 		for _i in 20:
@@ -279,11 +281,17 @@ func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRu
 			var pose := rig.pose(1.0)
 			var place := PushingFigure.stroller_place(pose.view)
 			seen[pose.view] = true
+			var off := pose.parent_foot - Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+			furthest = maxf(furthest, off.length())
 			together = together and rig.pram_draw_offset() == place \
-					and pose.pram_foot == place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND) \
-					and pose.parent_foot == Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
-	t.check(together, "on every tick of a turn she stands on her ground and the stroller at the place "
-			+ "of the view drawn")
+					and pose.pram_foot.is_equal_approx(
+							off + place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND))
+			for shadow in _shadows_of(rig):
+				together = together and shadow.position.is_equal_approx(off)
+	t.check(together, "on every tick of a turn the stroller stands at the place of the view drawn from her, "
+			+ "and both shadows under them")
+	t.check(furthest > 0.0 and furthest <= PushingFigure.MOTHERS_WALK_CYCLE / PushingFigure.WALK_PICTURES * 0.5 + 0.001,
+			"and she no further off her own ground than half a picture's (%.2f px)" % furthest)
 	t.check(seen.size() >= 6, "and the turns went through %d views" % seen.size())
 	_steer(Vector2.ZERO)
 	rig.free()
