@@ -96,12 +96,12 @@ its footprint. Whether it reads so to the eye is judged on a picture.
 
 ## What has to change, and which entry owns it
 
-**The mail truck's scale beside her is the measure for every van and truck**: the player finds its size right, the other
-vehicles of the sheet too small, and the fire truck wrongly smaller than it (inbox #2512). Each remade vehicle is shown to
-the player beside her and the mail truck for a yes or no, and looking right there decides. The lengths below are the
-assistant's proposal, shorter for the fire truck and the truck backing in than the real 9 and 10 m. "Room" is what a person
-asks: the room or door the second table's real one has, less the model's. "High" is today's top plus that much, the least
-that fits a person; a build may go further toward the real height.
+**The mail truck's scale beside her is the measure for every van and truck**: the player finds its size right, "a lot of the
+other ones" too small, and the fire truck wrongly smaller than it (inbox #2512). Each remade vehicle is shown to the player
+beside her and the mail truck for a yes or no, and looking right there decides. The lengths below are the assistant's proposal,
+shorter for the fire truck and the truck backing in than the real 9 and 10 m. "Room" is what a person needs there (about 1.8 m
+to stand, or to stoop or sit where the real one has them do so) less the model's own room or door. "High" is today's top plus
+that much, the least that fits a person; a build may go further toward the real height.
 
 | Vehicle | Long, proposed | Room for a person | High, at least | Entry |
 |---|---|---|---|---|
