@@ -200,7 +200,7 @@ like, are `references/rare-traps.md`, "Imports".
 ## Pausing
 
 **`process_mode` is inherited, so one `PROCESS_MODE_ALWAYS` exempts a whole subtree.** `main.gd`
-sets it on itself so Esc still quits while the summary has the tree paused — and every descendant
+sets it on itself so Esc still answers while a won day's summary has the tree paused — and every descendant
 defaults to `PROCESS_MODE_INHERIT`, so the city, the player, the crowd, the events and the deadline
 all inherit the exemption and `get_tree().paused = true` pauses nothing.
 

@@ -1,6 +1,6 @@
 # The firefighters and the hose stand at the burning building when the fire truck is there
 
-**Waits on:** the firefighters drawn with the ax (the item "the firefighters and the hose"; the firefighters are a yes, the ax the pick), and the improved fire truck (the record teal-yak) in the game, which is the entry brisk-toad's item "the vehicles of the events".
+**Waits on:** the firefighters drawn with the ax (the item "the firefighters and the hose"; the firefighters are a yes, the ax the pick), and the larger fire truck (the record brisk-toad-freckled-hare) in the game, which is the entry brisk-toad's item "the vehicles of the events".
 
 **What the player gets:** when the fire truck stands by the burning building, a few firefighters stand about it and a hose runs from it to the building.
 
