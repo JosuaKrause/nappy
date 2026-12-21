@@ -1,0 +1,107 @@
+{
+ "crowd car": {
+  "long": 88.5,
+  "wide": 46.4,
+  "wide_mirrors": 46.7,
+  "high": 34.6,
+  "high_all": 34.6
+ },
+ "taxi": {
+  "long": 89.1,
+  "wide": 46.4,
+  "wide_mirrors": 47.5,
+  "high": 42.3,
+  "high_all": 42.3
+ },
+ "police car": {
+  "long": 82.8,
+  "wide": 46.4,
+  "wide_mirrors": 46.7,
+  "high": 39.9,
+  "high_all": 39.9
+ },
+ "delivery van (planned)": {
+  "long": 85.9,
+  "wide": 49.8,
+  "wide_mirrors": 54.0,
+  "high": 45.8,
+  "high_all": 45.8
+ },
+ "delivery van (real size)": {
+  "long": 142.3,
+  "wide": 54.7,
+  "wide_mirrors": 58.9,
+  "high": 62.7,
+  "high_all": 62.7
+ },
+ "boxy delivery truck": {
+  "long": 85.9,
+  "wide": 49.8,
+  "wide_mirrors": 54.0,
+  "high": 68.4,
+  "high_all": 68.4
+ },
+ "ice cream truck": {
+  "long": 85.1,
+  "wide": 47.7,
+  "wide_mirrors": 56.2,
+  "high": 62.9,
+  "high_all": 88.3
+ },
+ "repair van": {
+  "long": 70.9,
+  "wide": 42.0,
+  "wide_mirrors": 44.1,
+  "high": 53.5,
+  "high_all": 53.5
+ },
+ "fire truck": {
+  "long": 111.3,
+  "wide": 52.8,
+  "wide_mirrors": 58.1,
+  "high": 65.5,
+  "high_all": 65.5
+ },
+ "unmarked van": {
+  "long": 85.9,
+  "wide": 48.5,
+  "wide_mirrors": 55.1,
+  "high": 38.9,
+  "high_all": 38.9
+ },
+ "army truck": {
+  "long": 107.0,
+  "wide": 49.4,
+  "wide_mirrors": 51.7,
+  "high": 52.5,
+  "high_all": 52.5
+ },
+ "riot van": {
+  "long": 94.4,
+  "wide": 50.2,
+  "wide_mirrors": 58.9,
+  "high": 50.5,
+  "high_all": 50.5
+ },
+ "moving van": {
+  "long": 103.5,
+  "wide": 49.0,
+  "wide_mirrors": 56.2,
+  "high": 58.9,
+  "high_all": 58.9
+ },
+ "backing truck": {
+  "long": 108.4,
+  "wide": 48.3,
+  "wide_mirrors": 56.6,
+  "high": 65.9,
+  "high_all": 65.9
+ },
+ "mail truck": {
+  "long": 158.0,
+  "wide": 53.4,
+  "wide_mirrors": 61.2,
+  "high": 73.0,
+  "high_all": 73.0
+ }
+}
