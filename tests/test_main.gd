@@ -1798,6 +1798,9 @@ func _check_a_lost_day_holds_its_beat_before_the_summary(t: TestRunner, main: Bo
 	day.day_finished.emit(GameEnums.DayResult.WON)
 	t.check(summary.is_showing() and _running_beat(main) == null,
 			"a won day raises its summary at once, with no beat")
+	UI.push(main, _esc())
+	t.check(pause.is_open(), "and Esc over a won day's screen opens the pause")
+	UI.dismiss(pause)
 	await _continue_the_summary(t, main)
 
 ## **Every lost day holds its beat whole, and nothing skips it**: `lose` ends the day; a tap and a
@@ -1830,10 +1833,7 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 	var total := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS) * ticks))
 	for _frame in total / 2:
 		await tree.physics_frame
-	var escape := InputEventKey.new()
-	escape.keycode = KEY_ESCAPE
-	escape.pressed = true
-	UI.push(main, escape)
+	UI.push(main, _esc())
 	UI.push(main, UI.touch_at(Vector2(300.0, 200.0), true))
 	for _frame in total / 2 - 8:
 		await tree.physics_frame
@@ -1866,7 +1866,20 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 			% [what, echoed, shown])
 	t.check(sentence != "" and title.text == sentence,
 			"%s: the reason the beat showed is the screen's own words ('%s')" % [what, sentence])
+	UI.push(main, _esc())
+	t.check(t.get_viewport().is_input_handled() and not pause.is_open() and summary.is_showing(),
+			"%s: Esc over the lost day's screen is taken and opens no pause" % what)
+	if pause.is_open():
+		UI.dismiss(pause)
 	await _continue_the_summary(t, main)
+
+## The Esc key going down, as the `pause` action is bound to it (by its physical key).
+func _esc() -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.physical_keycode = KEY_ESCAPE
+	key.pressed = true
+	return key
 
 ## The day begun, its day 14 set up as `kept_the_last_night` and `hard` say, and the day's end
 ## announced by the day itself: the day's signal, as its clock or its goal would send it.

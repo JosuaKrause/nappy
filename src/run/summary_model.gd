@@ -25,6 +25,8 @@ var _brief := ""
 ## Whether the continue button shows. Not on an ending (Playtest 28 finding 4: "the game over screen
 ## cannot have a continue button"): the held restart stays, and every other screen carries on.
 var shows_continue := true
+## Whether the screen is the outcome of a lost day, or of a lost section of the escape.
+var _tells_a_loss := false
 
 ## The body's format: its first slot is the opening prose as the screen broke it, the rest are
 ## `_body_fill`. A body with no prose is its text after an empty opening.
@@ -58,6 +60,10 @@ func brief_text() -> String:
 ## Whether the screen offers its continue prompt.
 func offers_continue() -> bool:
 	return shows_continue
+
+## Whether the screen is the outcome of a day or a section of the escape that was lost.
+func tells_of_a_loss() -> bool:
+	return _tells_a_loss
 
 ## The body as drawn, with `prose` — `body_prose` as the screen broke it — in its place.
 func body(prose: String) -> String:
@@ -105,6 +111,7 @@ static func day_over(run: RunState, end: DayEnd, section_title := "") -> Summary
 	var model := SummaryModel.new()
 	model._title = _clock_line(end.outcome(), end.loss_reason(), RunState.format_clock_seconds(end.lasted_seconds()))
 	model.title_is_prose = true
+	model._tells_a_loss = end.outcome() != GameEnums.DayResult.WON
 	var day := run.header().day()
 	var nerves := run.header().nerves()
 	var retrying := end.outcome() != GameEnums.DayResult.WON and nerves > 0 and section_title == ""
