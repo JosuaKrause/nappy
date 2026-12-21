@@ -210,6 +210,14 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 func door_is_shut(key: Vector3i) -> bool:
 	return _door_answer == DoorAnswer.TURNS_BACK or key == _refused_door_key
 
+## **A walker's pocket is a stretch of sidewalk too short to walk that bodies shut at both ends**
+## (`CrowdPockets.holds_a_walker()`): placing and re-entering refuse it, and a walker on one leaves unseen
+## (`begin_frame()`). Ground sealed in on a larger scale is not one: a walker walks it to each barrier.
+##
+## Overrides LaneStrategy.is_in_a_pocket.
+func is_in_a_pocket() -> bool:
+	return _pockets != null and _pockets.holds_a_walker(_map.world_to_tile(_mover.position))
+
 ## The clocks on a sidestep and a yield run down. A bump's own sidestep runs out on its clock; one
 ## taken to get round a body does not, since what ends it is being past the body.
 ## `_stop_going_round_a_body()` is what ends that one.
@@ -219,6 +227,10 @@ func door_is_shut(key: Vector3i) -> bool:
 ## she has walked away from still has to be recycled like anybody else. That is the whole of what
 ## happens to it this frame. See `DoorState`.
 ##
+## **On a stretch of sidewalk too short to walk that bodies shut at both ends** (`is_in_a_pocket()`), a walker
+## is recycled the first frame she cannot see it, and walks the stretch as it walks any ground until then, since
+## nothing vanishes where she can see it (M119).
+##
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
 	if _detour_left > 0.0:
@@ -226,6 +238,9 @@ func begin_frame(delta: float) -> bool:
 		if _detour_left <= 0.0 and not _body_detour_held:
 			_lane.end_the_detour()
 	_yield_left = maxf(0.0, _yield_left - delta)
+	if is_in_a_pocket() and _lane.is_out_of_view():
+		_lane.be_recycled()
+		return true
 	if not _is_inside_a_hut():
 		return false
 	if _lane.has_left_the_field():

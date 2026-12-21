@@ -675,7 +675,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture():
 		return "actor placement fails ordinary street/body clearance"
 	if _strategy.is_in_a_pocket():
-		return "car placement is in a closed traffic pocket"
+		return "placement is in a closed pocket"
 	_settle_junction()
 	_dress()
 	return ""
