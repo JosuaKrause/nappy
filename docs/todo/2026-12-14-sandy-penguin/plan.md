@@ -350,27 +350,21 @@ middle of two tiles, not the center of 10 tiles in the block" (inbox #2369 in sp
   delivery van, the repair van, the ice cream truck, the moving van and the raid's van, and the skip with them. The
   food cart keeps the curb, and the lane it leaves on purpose.
 - **The repair van's hole, its frame and its cones** are 20 px across. Beside a van there are 12.7 to 14.9 px, so the site does not stand beside the van: **it stands behind the van along the sidewalk, on both kinds of
-  street, its own middle on the sidewalk's middle line**, wholly inside the sidewalk
+  street, and in front of its nose where the van faces down the screen, since the van would hide it there (the assistant's pick, open to the player's overturn), its own middle on the sidewalk's middle line**, wholly inside the sidewalk
   (inbox #2348 in woolly-elk: "just place it further in"). One stance serves both streets, and
-  the model's render with the hole behind (#2316) is the one both use.
+  the model's render (#2316) is the one both use.
   - **The site is a piece of the row's body** (`BodySpec.declared_pieces()`, the pieces a row's
-    body is declared in), a rectangle behind the van's, so the dawn and she both meet it. The
+    body is declared in), a rectangle at that end of the van's, so the dawn and she both meet it. The
     signed footprint is the van alone, since beside the van she could not get to the site; behind
     it she can, and would walk over the open hole up to the van's doors. Today's disc of 48 px
     covers both.
   - **A repair van is offered no tile where van and site leave under 28 px of a junction's
-    corner.** Van and site together are about 121 px along the sidewalk. On the tile beside a
-    junction the van alone reaches 28.6 px into the corner of 64 on a street running across and
-    leaves 35.4, which she passes; with its site on that side it reaches 60.7 and leaves 3.3, so
-    the sidewalk of the crossing street is shut as well, which neither today's disc nor the signed
-    stance does (`t6_court_and_thumbs.out.txt` section 3, with a site of 32 px; on a street
-    running up 19.3 px are left where the van alone leaves 51.3). That is against "blocked paths
-    will still be blocked the same way" (inbox #2336 in amber-lemur). The van cannot be turned to
-    put its back away from the junction: a parked vehicle is headed the way the lane beside it
-    drives (`PlanBuilder.parked_heading()`; inbox #2332 in pebbly-otter). So the one tile is
-    withheld: the tile beside a junction at the van's back, at most 26 repair vans in the 84 days
-    measured for the signed plan (`corner_shift.out.txt`; how many of the 26 have their back to
-    the junction was not counted). Every other row keeps its tiles, as signed.
+    corner.** Van and site together are 196 px along the sidewalk (138 and 58, #2316). On the first
+    tile beside a junction they leave 25 px of the crossing street's sidewalk on a street running up
+    and nothing on one running across, so that sidewalk is shut as well; on the next tile they leave
+    57 and 30, which she passes. That is against "blocked paths will still be blocked the same way"
+    (inbox #2336 in amber-lemur). So no tile beside a junction is offered, at either end of the
+    block: 8 of a block's 10 are left. Every other row keeps its tiles, as signed.
   - I measures the site at its install and what each vehicle leaves of a corner, the moving van's
     with its ramp first.
 - **The ice cream truck's window.** Its model has a sales window on both sides with a seller
@@ -406,7 +400,7 @@ plan's 5.4), on a street of each direction of the fixture:
   offset, and an installed vehicle's picture is drawn with the footprint's middle, as its install
   writes it into the vehicles' table, on the body's middle;
 - **a corner stays open**: no parked vehicle, its work site counted in, leaves under 28 px of a
-  junction's corner of 80 or 72 (the repair van's withheld tile, above);
+  junction's corner of 80 or 72 (the repair van's withheld tiles, above);
 - the signed checks stand (by the bodies, by walking, the dawn agrees, the other way round). No check on the curb's line is made: no curb is read.
 
 ### 3.5 The water tower
@@ -965,8 +959,8 @@ in six with one floor.
 
 7. **Every parked vehicle stands in the middle of its sidewalk on a street running up**, measured by the ground it stands on and not by its picture, and on a street running across 27 px are free behind it, hidden by its body, and the rest in front. Each one blocks its sidewalk: 12 to 17 px are left on each side on a street running up, and on one running across 27 hidden behind and 10 to 15 in front; she needs 28. Its noise comes from where it stands. From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2).
 8. **The repair van's open hole**, with its frame and cones, stands behind the van and not beside
-   it, and she cannot walk over it. The repair van is never placed on the first tile after a
-   junction with its back to it, since van and hole together would shut the corner and with it
+   it, in front of its nose where it faces down the screen, and she cannot walk over it. The repair
+   van is never placed on a tile beside a junction, since van and hole together would shut the corner and with it
    the sidewalk of the crossing street.
 9. **The truck that backs into a building** is not moved by the middle rule. It stands
    across the sidewalk, its back in the wall, as the player says (inbox #2395 in jolly-otter).
