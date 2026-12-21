@@ -26,7 +26,7 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	var strips: Array[Rect2] = []
 	for draw in drawer.shown_on(splash):
 		strips.append(draw.rect)
-	var reach := SeaWallWater.REACH
+	var reach := SeaWallWater.REACH + SeaWallWater.SPLASH_MOST
 	t.check(strips == ([Rect2(0.0, 168.0 - reach, 40.0, reach), Rect2(40.0, 168.0 - reach, 44.0, reach)] as Array[Rect2]),
 			"each cell's strip is as wide as the cell and ends at the wall's foot (%s)" % [strips])
 	var shader := splash.material as ShaderMaterial
@@ -34,6 +34,7 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 			"and the shader is told where the wall's foot is, which the risen water is laid from")
 	t.check(shader.get_shader_parameter("wall_water") == tile.risen_from(168.0).get_texture(),
 			"and reads the water risen from that foot")
+	t.check(shader.get_shader_parameter("water") == tile.get_texture(), "drawn with the water's own tile")
 	# A shader's value set under a name the shader does not declare is dropped without a word, and one never set
 	# is nothing, so the water would be missing or in the wrong place and only a picture would show it.
 	var declared: Array[String] = []

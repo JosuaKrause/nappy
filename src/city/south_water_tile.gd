@@ -32,6 +32,9 @@ const LINE_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 
 ## The outlines' width, in world pixels.
 const LINE_WIDTH := 1.25
+## How fast the pattern slides north, in world pixels a second: toward the sea wall, whose splashes are the outlines
+## that come up to it (`SeaWallWater`). A cell only breathes where it stands, so without it hardly any would come.
+const INFLOW := 5.0
 
 var _lines: ShaderMaterial
 ## Every material that draws the pattern, the tile's own first: they share its cells, its colours and its clock.
@@ -67,6 +70,7 @@ static func _give_the_water(drawing: ShaderMaterial) -> void:
 	drawing.set_shader_parameter("cell_size", CELL_SIZE)
 	drawing.set_shader_parameter("wrap_cells", CELLS)
 	drawing.set_shader_parameter("line_width", LINE_WIDTH)
+	drawing.set_shader_parameter("inflow", INFLOW)
 	drawing.set_shader_parameter("base_color", BASE_COLOR)
 	drawing.set_shader_parameter("line_color", LINE_COLOR)
 
@@ -75,11 +79,12 @@ static func _give_the_water(drawing: ShaderMaterial) -> void:
 func risen_from(foot: float) -> SeaWallWater:
 	var place := fposmod(foot, side())
 	if not _risen.has(place):
-		var drawings: Array[ShaderMaterial] = [ShaderMaterial.new(), ShaderMaterial.new()]
-		var risen := SeaWallWater.new(place, drawings[0], drawings[1])
+		var drawings: Array[ShaderMaterial] = [ShaderMaterial.new(), ShaderMaterial.new(), ShaderMaterial.new()]
+		var risen := SeaWallWater.new(place, drawings[0], drawings[1], drawings[2])
 		for drawing in drawings:
 			_give_the_water(drawing)
 			drawing.set_shader_parameter("elapsed", _clock)
+		risen.set_clock(_clock)
 		risen.keep_drawing(render_target_update_mode == SubViewport.UPDATE_ALWAYS)
 		_materials.append_array(drawings)
 		_risen[place] = risen
@@ -111,10 +116,13 @@ func set_clock(seconds: float) -> void:
 	_clock = seconds
 	for drawing in _materials:
 		drawing.set_shader_parameter("elapsed", seconds)
+	for risen: SeaWallWater in _risen.values():
+		risen.set_clock(seconds)
 
 ## Draws the tile again on every frame while `on`, and not at all while not: the ground keeps it on
 ## while a water surface stands.
 func keep_drawing(on: bool) -> void:
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	for risen: SeaWallWater in _risen.values():
+		risen.set_clock(_clock)
 		risen.keep_drawing(on)

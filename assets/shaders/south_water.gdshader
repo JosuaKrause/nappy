@@ -23,7 +23,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 at = world / cell_size;
+	vec2 at = slid(world / cell_size, elapsed);
 	vec2 cell = floor(at);
 	float nearest = 1e9;
 	float second = 1e9;

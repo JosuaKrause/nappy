@@ -1,16 +1,10 @@
 shader_type canvas_item;
 render_mode blend_disabled;
-// How high the risen water's edge stands along the wall, now and at earlier moments, drawn into
-// `SeaWallWater`'s record: the first row is now, and each row after it `step_back` seconds earlier. Every row is
-// worked out afresh from the water's clock, so nothing is kept from one frame to the next. The height over
-// `ceiling` is in red, with the fraction eight bits cannot hold in green.
+// How the risen water's edge stood along the wall at the last ticks of `SeaWallWater`'s clock, drawn into its
+// record, a row a tick (`tick_at()`). Every row is worked out from the clock alone, so
+// the record is the same whichever ticks were drawn before it.
 
-#include "res://assets/shaders/sea_wall_rise.gdshaderinc"
-
-// The farthest up the pattern an edge is looked for, in its pixels, in steps no wider than the thinnest cell.
-const float HIGHEST = 48.0;
-const int STEPS = 8;
-const int HALVINGS = 4;
+#include "res://assets/shaders/sea_wall_edge.gdshaderinc"
 
 varying vec2 picture;
 
@@ -18,50 +12,6 @@ void vertex() {
 	picture = VERTEX;
 }
 
-// How much nearer the water is than the stone, in cells, `up` the pattern over the column `x`.
-float nearer_water(float x, float up, float seconds) {
-	vec2 at = vec2(x, foot - up) / cell_size;
-	vec2 square = floor(at);
-	float water = 1e2;
-	float stone = 1e2;
-	for (int row = -1; row <= 2; row++) {
-		for (int along = -1; along <= 1; along++) {
-			Cell cell = cell_in(square + vec2(float(along), float(row)), seconds);
-			vec2 unused;
-			float reach = reach_from(at, cell, unused);
-			if (is_water(cell)) {
-				water = min(water, reach);
-			} else {
-				stone = min(stone, reach);
-			}
-		}
-	}
-	return stone - water;
-}
-
 void fragment() {
-	float x = picture.x * column;
-	float seconds = elapsed - floor(picture.y) * step_back;
-	float above = HIGHEST;
-	float below = 0.0;
-	for (int i = STEPS - 1; i >= 0; i--) {
-		float up = HIGHEST * float(i) / float(STEPS);
-		if (nearer_water(x, up, seconds) > 0.0) {
-			below = up;
-			break;
-		}
-		above = up;
-	}
-	if (above > 0.0) {
-		for (int i = 0; i < HALVINGS; i++) {
-			float middle = (above + below) * 0.5;
-			if (nearer_water(x, middle, seconds) > 0.0) {
-				below = middle;
-			} else {
-				above = middle;
-			}
-		}
-	}
-	float height = up_the_wall((above + below) * 0.5, swell(x, seconds)) / ceiling * 255.0;
-	COLOR = vec4(floor(height) / 255.0, fract(height), 0.0, 1.0);
+	COLOR = edge_over(picture.x * column, tick_at(int(picture.y)));
 }

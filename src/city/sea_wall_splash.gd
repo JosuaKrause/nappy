@@ -1,11 +1,11 @@
 class_name SeaWallSplash
 extends Node2D
 ## The south water risen up the foot of the sea wall's face: over each wall cell that has open water
-## directly south of it, a strip as high as the water rises (`SeaWallWater.REACH`), drawn from the one picture of
-## that water (`SouthWaterTile.risen_from()`) in the same world coordinates as the water below
-## (`assets/shaders/sea_wall_splash.gdshader`), so the water's cells run on up the wall, blue and white together
-## *(2026-12-20: "only the white part actually goes up instead of the entirety")*, and the strips of
-## neighbouring regions meet without a seam. The picture carries the motion and the clock, so a strip is drawn
+## directly south of it, a strip as high as the water and its splash go (`SeaWallWater`). It draws the water's
+## own tile in the same world coordinates as the water below, as far up as the one picture of the risen water says
+## (`SouthWaterTile.risen_from()`, `assets/shaders/sea_wall_splash.gdshader`), so the water's cells run on up the
+## wall, blue and white together *(2026-12-20: "only the white part actually goes up instead of the entirety")*, and
+## the strips of neighbouring regions meet without a seam. The picture carries the motion and the clock, so a strip is drawn
 ## once and the splash holds still when the city clock pauses.
 ##
 ## A child of the region that lays the wall (`SceneryRegion`), so it draws over the wall's tile, under the
@@ -49,6 +49,10 @@ func configure(wall_cells: Array[Vector2i], grid: TileGrid) -> void:
 		var foot := grid.rect_of(Rect2i(_cells[0], Vector2i.ONE)).end.y
 		var risen := _tile.risen_from(foot)
 		var splash := material as ShaderMaterial
+		splash.set_shader_parameter("water", _tile.get_texture())
+		splash.set_shader_parameter("water_size", SouthWaterTile.period())
+		splash.set_shader_parameter("base_color", SouthWaterTile.BASE_COLOR)
+		splash.set_shader_parameter("line_color", SouthWaterTile.LINE_COLOR)
 		splash.set_shader_parameter("wall_water", risen.get_texture())
 		splash.set_shader_parameter("picture_size", Vector2(risen.size))
 		splash.set_shader_parameter("foot", foot)
@@ -62,7 +66,8 @@ func wall_cells() -> Array[Vector2i]:
 ## The strip over wall cell `tile`'s foot, in world pixels.
 func _strip_for(tile: Vector2i) -> Rect2:
 	var rect := _grid.rect_of(Rect2i(tile, Vector2i.ONE))
-	return Rect2(rect.position.x, rect.end.y - SeaWallWater.REACH, rect.size.x, SeaWallWater.REACH)
+	var high := SeaWallWater.REACH + SeaWallWater.SPLASH_MOST
+	return Rect2(rect.position.x, rect.end.y - high, rect.size.x, high)
 
 func _draw() -> void:
 	for tile in _cells:

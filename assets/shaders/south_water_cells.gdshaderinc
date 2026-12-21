@@ -28,6 +28,14 @@ uniform int wrap_cells = 0;
 // The water's clock, in seconds; the caller advances it, and holds it still to pause.
 uniform float elapsed = 0.0;
 
+// How fast the pattern comes in toward the wall, northward, in pixels a second.
+uniform float inflow = 0.0;
+
+// Where in the pattern the place `at` is `seconds` into the clock, in cells: the pattern slides north under it.
+vec2 slid(vec2 at, float seconds) {
+	return at + vec2(0.0, mod(inflow * seconds, cell_size * float(max(wrap_cells, 1))) / cell_size);
+}
+
 // Four uniform values in [0, 1) from a cell's coordinates, without sin(), whose precision on a
 // phone's GPU is too low for a hash (Dave Hoskins, "Hash without Sine").
 vec4 hash42(vec2 p) {
