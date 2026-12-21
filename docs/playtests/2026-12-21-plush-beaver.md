@@ -24,7 +24,7 @@
 
 4. **Context** (the assistant's):
 
-   Said in the session chat right after my summary of the words above, which said the vans' real-size step will check that the picture reads as fully blocked, not only the ground the van takes. The pictures of the new layout with a real-size van are pull request #2422's j-wider-van.png and long-van.png, shown on the page #2231. In them the van stands in the middle of the sidewalk on a street running up, 12 px free on each side, and nearer the curb on one running across, 10 px in front of it and 27 behind it.
+   Said in the session chat right after my summary of the words above, which said the vans' real-size step will check that the picture reads as fully blocked, not only the ground the van takes. The pictures of the new layout with a real-size van are pull request #2422's j-wider-van.png and long-van.png (its right half), shown on the page #2231. In them the van stands in the middle of the sidewalk on a street running up, 12 px free on each side, and nearer the curb on one running across, 10 px in front of it and 27 behind it.
 
 5. **The player's words.**
 
