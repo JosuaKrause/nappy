@@ -1,4 +1,4 @@
-priority: next
+priority: now
 after: 2026-12-14-sandy-penguin
 
 # pebbly-newt — The intro rests, then moves the camera slower · filed 2026-12-14
@@ -17,6 +17,6 @@ after: 2026-12-14-sandy-penguin
 **Items.**
 1. [a-pause-after-the-fade-and-a-slower-camera.md](a-pause-after-the-fade-and-a-slower-camera.md).
 
-**The band `next`** is the filer's proposal, after the city's scale. That the intro waits for the city's scale too is the filer's reading of "tutorial updates" as covering the intro, open to the player's overturn.
+**The band `now`**: a note from playing, and the player named no band (olive-koala 11). That the intro waits for the city's scale is the filer's reading of "tutorial updates" as covering the intro, open to the player's overturn.
 
 **Proposed, not asked for:** a rest of 2 seconds after the fade in ends, the orchestrator's pick, open to the player's overturn; the player named no length. The travel is tall-penguin's: the player said "the travel time shouldn't be fixed -- the speed should be" (inbox #2493 in mossy-lark) of the 7 seconds this entry proposed.

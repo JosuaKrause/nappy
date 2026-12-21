@@ -272,7 +272,7 @@ the kind is, what it holds, what to write instead and one example in the tree.
   (PLAYTEST-67). It says nothing about what the output is for. (The route rig's recorded walk stays, the one
   recording kept by the player's choice: it is the only suite that notices a change in where events are placed, so it
   is re-recorded when placement changes on purpose until another suite notices that, and a walk run only now and
-  then was set aside as one that would be forgotten; inbox #2491 in mossy-lark.) **Write the property the recording
+  then is no substitute, since it would be forgotten and never run; inbox #2491 in mossy-lark.) **Write the property the recording
   stood in for**: for a log, the lines the module under test writes for each event it handles and
   their order, leaving every other module's lines to its own suite; for a seed, the hand-drawn map
   built to the case, since a case that needs a seed to come out right is a case to mock ("Which map

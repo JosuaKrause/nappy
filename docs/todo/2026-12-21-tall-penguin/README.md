@@ -1,4 +1,4 @@
-priority: next
+priority: now
 after: 2026-12-14-sandy-penguin
 after: 2026-12-14-pebbly-newt
 
@@ -8,7 +8,7 @@ after: 2026-12-14-pebbly-newt
 
 **Read as** (the orchestrator's reading, not the player's words):
 - The intro is day 1's opening shot (`OpeningShot`, `src/day/opening_shot.gd`): after the fade-in the camera rests on the tutorial park, then follows the tutorial route back at a steady pace to her door. Today the travel always takes `TRAVEL_SECONDS` (5.0), whatever the route's length, so a long route is crossed fast and a short one slowly.
-- The travel moves at a fixed speed (pixels per second along the route), so a park further away takes longer and a near one less. The speed is slower than today's, as the player's earlier "move the camera a little bit slower" asks (inbox #2355 in woolly-elk); its value is the builder's pick, measured over day 1's route lengths, open to the player's overturn.
+- The travel moves at a fixed speed (pixels per second along the route), so a park further away takes longer and a near one less. The speed is slower than today's on day 1's typical route, as the player's earlier "move the camera a little bit slower" asks (inbox #2355 in woolly-elk). Today every travel takes 5 s whatever the route's length, so today's pace differs on every route; the reference is the typical route's, so a short route may end up a little quicker than today and a long one slower. The value is the builder's pick, measured over day 1's route lengths, open to the player's overturn.
 - The rest after the fade-in stays a time; it is pebbly-newt's.
 - The first quote repeats pebbly-newt's request, which is queued and not yet built; the second is what is new.
 
@@ -16,7 +16,7 @@ after: 2026-12-14-pebbly-newt
 
 **Waits:** after sandy-penguin (the city at people's scale), since that change of scale changes every route's length in pixels and so the speed the measurement picks; and after pebbly-newt, which changes the same shot's rest and is built first so the two do not edit one file at once. A builder may build both in one pull request.
 
-**The band `next`** is the filer's proposal: pebbly-newt's band, since this is the same shot's pace, and the player's words name no band and do not ask for it sooner. A note from playing is filed `now` otherwise; it waits behind sandy-penguin either way.
+**The band `now`**: a note from playing, and the player named no band (olive-koala 11). Its place follows its waits, behind sandy-penguin and pebbly-newt.
 
 **Items.**
 1. [the-travel-at-a-fixed-speed.md](the-travel-at-a-fixed-speed.md)

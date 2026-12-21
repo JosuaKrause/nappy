@@ -1,6 +1,6 @@
-# Playtest mossy-lark — The route rig's walk stays, no arrow on the crosswalk thought, the intro's timing and its camera's speed, the wrong-way thought on a valid path
+# Playtest mossy-lark — The route rig's walk stays, no arrow on the crosswalk thought, the intro's timing and its camera's speed, the wrong-way thought on a valid path, old saves break once
 
-2026-12-21. Four notes captured into the inbox by the orchestrating session, as inbox #2491, #2492, #2493 and #2494: the first two are the player's answers on the Nappy board to two questions, each question quoted in its context block before the answer; the last two were said in the session chat, unprompted, and #2493 has a further word said after the assistant's answer about the queued entry, quoted in the context before it. The quote blocks are the player's words; everything else is the assistant's, marked as such.
+2026-12-21. Five notes captured into the inbox by the orchestrating session, as inbox #2491, #2492, #2493, #2494 and #2496: the first two are the player's answers on the Nappy board to two questions, each question quoted in its context block before the answer; #2493 and #2494 were said in the session chat, unprompted, and #2493 has a further word said after the assistant's answer about the queued entry, quoted in the context before it; #2496 was said in the session chat in answer to the assistant's report on the switch to the new street sizes, quoted in its context. The quote blocks are the player's words; everything else is the assistant's, marked as such.
 
 ## #2491
 
@@ -84,3 +84,33 @@
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    On day 1, where the way she has taken still leads to the park (a valid path), the bubble's words say that she has left the way shown at the start, not that the way is wrong. For example: "This isn't the way I planned. I'll go back to it." The exact words are the builder's pick, open to the player's overturn; the picture (the park tree, the U-turn arrow) and when the bubble goes up stay as they are. Whether any day-1 way is not valid, which would keep today's words, is for the builder to measure. Band now (a note from playing), built after the new streets.
+
+## #2496
+
+1. **Context** (the assistant's):
+
+   Said in the session chat, answering my report on the switch to the player's street sizes (golden-pelican step G, being built), which said: "the save format, so old saves break once" and earlier "old saves break once, as the plan says". Step G raises the save version to 4; a save from before it no longer loads.
+
+2. **The note.**
+
+   > so old saves break once -- that is fine -- no need to keep outdated playthroughs around
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The player confirms golden-pelican's plan: the save version 4 drops older saves, with no migration and nothing kept of an older playthrough. The same holds for a later change of the save format that a layout change forces: an outdated save is let go rather than converted. Recorded in step G's record when it merges.
+
+4. **The player's words.**
+
+   > we don't have a release planned anyway for now -- I'm testing via rc
+
+5. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Said right after the words above, on the same topic. No release is planned for now; the player plays main's build on the candidate page (/rc/). So the save break reaches the player there first, at the merge of step G, and no released player's save is at stake.
+
+6. **The player's words.**
+
+   > have the save files / objects versioned so you can just drop outdated ones
+
+7. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Already how saves work, checked in src/autoload/game_save.gd: the one save file (save.json, and save-rc.json on the candidate page) carries `format_version` (FORMAT_VERSION, 3 today), which is raised only when the saved run's shape or the city a seed builds changes; a file with any other version is dropped for a fresh title screen, never converted, and the next save writes over it. The game stores nothing else a version could go stale in (no settings file; the logs are not read back). Step G raises it to 4, so the player's request needs nothing new: no migration is written, now or for a later change.

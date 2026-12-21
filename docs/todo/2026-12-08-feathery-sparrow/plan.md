@@ -50,7 +50,7 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 4 | turn back, none known | "I can't get through here." | none | No | none |
 | 5 | the wrong way, a walk back (`back_to_route`) | "This doesn't look right. I'll try a different way." | U-turn arrow beside the park tree | Yes: the first step of the walk back to the route | unchanged (inbox #1830 in jolly-llama) |
 | 6 | the wrong way, no walk back | "I should find a park." | none | No | none |
-| 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | **No, decided by the player** ("no arrow -- it should be obvious", inbox #2492 in mossy-lark): it names a thing to use, in sight; the way to it is two moves | none (section 8) |
+| 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | No, the plan's reading: it names a thing to use, in sight; the way to it is two moves | none, decided by the player ("no arrow -- it should be obvious", inbox #2492 in mossy-lark; section 8) |
 | 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | the park tree: the slim arrow beside it on day 1, none on day 2 | **Yes on day 1, decided by the player** (inbox #2417 in golden-raven): the route's next step, at both of its moments; **no on day 2**, where the tree stands alone | **day 1: the slim arrow beside the tree, pointing the route's next step** (in the game, `tools/decisions.sh silver-chipmunk`); day 2: none |
 | 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question; the plan's reading is the question mark and no arrow (inbox #1771 in spry-wombat asked it) | unchanged |
 | 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
@@ -483,10 +483,8 @@ who stands whole on the screen is the standing picture.
 
 ## 8. What the player decided
 
-**The park's thought and the crosswalk's are decided.** The player's words left the crosswalk's choice open,
-searched against their notes and the records first (the nouns: the crosswalk and its cloud, the park's cloud,
-arrow, direction), so it was asked on the board, and the player answered it: no arrow, the sign the cloud has
-today, so no step builds anything for it.
+**The park's thought and the crosswalk's sign are the player's.** The crosswalk's is their answer on the board
+(`crosswalk-arrow`): no arrow, the sign the cloud has today, so no step builds anything for it.
 
 ### The park's thought: an arrow on day 1, none on day 2 (decided)
 
@@ -512,13 +510,14 @@ with nothing to know it by (inbox #2152 in speckled-pelican), and the arrow is w
 Her thought "I shouldn't walk in the road. I'll use the crosswalk." shows no arrow, the pram standing on a band of
 stripes as today: "no arrow -- it should be obvious" (inbox #2492 in mossy-lark), the player's answer on the board
 to the question `crosswalk-arrow`, whether the thought shows a blue arrow toward the nearest crosswalk. The
-question set the player's rule (an arrow "whenever the player has a thought about going a certain (defined) way",
-inbox #2393 in jolly-otter) against what was measured: on every road tile of twelve cities (47,332 tiles;
+question weighs the player's rule (an arrow "whenever the player has a thought about going a certain (defined) way",
+inbox #2393 in jolly-otter) against what is measured: on every road tile of twelve cities (47,332 tiles;
 `probes/crosswalk-in-view.txt`) stripes lie within ten tiles, on her own street, 82 px away on average and 322 px at
 most, and on the screen from 99.4% of the tiles, so the crosswalk the cloud means is nearly always one she can see;
 and the way to it is two moves (off the road, then along the sidewalk), where one arrow can show only the second,
-along the road her words say she should not walk in. So the narrow reading of "names a way" holds for this thought
-by the player's word, and nothing is built for it.
+along the road her words say she should not walk in. So the thought shows no arrow, by the player's word, since the
+way to the stripes should be obvious; nothing is built for it. Whether the thought names a way stays the plan's
+reading (section 9).
 
 **Not put to the player, since their words answer them**: the park's thought (above); the U-turn arrow on turning back and on the wrong
 way (inbox #1830 in jolly-llama); the stop staying the tutorial's first dog walker's (inbox #2392 in
@@ -541,6 +540,6 @@ the chalk mark's question mark and no arrow (inbox #1771 in spry-wombat was a qu
    read as looking at the pram, and no picture of it exists yet.
 5. **The dog's bark as a drawing beside a painted walk** (5.3), in the one scene judged on looks.
 6. **The 294 seeds, the crowd and touch on the full set are step D's** (6.2).
-7. **Rows 10 and 13 are readings** (the hut, *not that way*): "names a way" is where the rule can be read
-   wider, and the plan picks the narrow reading. Row 7, the crosswalk, is no longer one: the player chose no
-   arrow there (inbox #2492 in mossy-lark).
+7. **Rows 7, 10 and 13 are readings** (the crosswalk, the hut, *not that way*): "names a way" is where the
+   rule can be read wider, and the plan picks the narrow reading; row 7's sign, no arrow, is the player's
+   (inbox #2492 in mossy-lark).
