@@ -19,6 +19,10 @@ uniform vec2 swell_period;
 // The first wave's share of the swell, and how much of the full height is left in its troughs.
 uniform float swell_share;
 uniform float swell_low;
+// The record of the edge holds a texel for every `column` pixels along the wall and a row for every `step_back`
+// seconds back from now.
+uniform float column;
+uniform float step_back;
 
 bool is_water(Cell cell) {
 	return cell.centroid.y * cell_size > foot - rise;

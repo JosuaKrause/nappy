@@ -1,8 +1,9 @@
 extends RefCounted
 ## `SeaWallSplash`, the water risen up the sea wall's face: its strips lie at the foot of the wall's cells, where
-## the water begins, and its shader is told where the wall's row lies, on a grid whose rows are not 32 px high and do
-## not start on a whole number of them, and is handed every value it reads. Which cells a region stands a splash over is
-## `tests/test_city_ground_water.gd`'s, and what the shader makes of the water is judged by eye.
+## the water begins, and its shader reads the water risen from that foot, on a grid whose rows are not 32 px high and
+## do not start on a whole number of them, and is handed every value it reads. Which cells a region stands a splash
+## over is `tests/test_city_ground_water.gd`'s, the picture of the risen water is
+## `tests/test_sea_wall_water.gd`'s, and what it looks like is judged by eye.
 
 const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 
@@ -29,11 +30,12 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	t.check(strips == ([Rect2(0.0, 168.0 - reach, 40.0, reach), Rect2(40.0, 168.0 - reach, 44.0, reach)] as Array[Rect2]),
 			"each cell's strip is as wide as the cell and ends at the wall's foot (%s)" % [strips])
 	var shader := splash.material as ShaderMaterial
-	t.check(is_equal_approx(float(shader.get_shader_parameter("row_top")), 120.0)
-			and is_equal_approx(float(shader.get_shader_parameter("row_height")), 48.0),
-			"and the shader is told the wall's row, whose foot the water is read at")
+	t.check(is_equal_approx(float(shader.get_shader_parameter("foot")), 168.0),
+			"and the shader is told where the wall's foot is, which the risen water is laid from")
+	t.check(shader.get_shader_parameter("wall_water") == tile.risen_from(168.0).get_texture(),
+			"and reads the water risen from that foot")
 	# A shader's value set under a name the shader does not declare is dropped without a word, and one never set
-	# is nothing, so a region would have no height or no color and only a picture would show it.
+	# is nothing, so the water would be missing or in the wrong place and only a picture would show it.
 	var declared: Array[String] = []
 	for uniform: Dictionary in shader.shader.get_shader_uniform_list():
 		var uniform_name: String = uniform["name"]

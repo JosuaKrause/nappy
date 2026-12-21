@@ -3,13 +3,17 @@ extends SubViewport
 ## The south water risen up the foot of the sea wall, as one live picture a repeat of the water's tile wide: the
 ## tile's own cells and outlines gone on north of the waterline *(2026-12-21: "the shapes should come from the
 ## voronoi")*, squeezed into the wall's foot (`assets/shaders/sea_wall_water.gdshader`). Which cells are water
-## follows from where the waterline crosses the pattern, so it holds for a wall at any place. The
-## edge rises and falls as those cells breathe, and nothing else moves it.
+## follows from where the waterline crosses the pattern, so it holds for a wall at any place. A slow swell along the
+## wall lifts and lowers them, white foam grows on each peak of the edge while it climbs, and the stone is wet
+## for a moment where the water has stood.
 ##
-## `SouthWaterTile` makes one for each waterline it is asked for (`risen_from()`), hands it the material's
-## share of the pattern and drives its clock, so the two are one water. Every wall cell's strip
-## (`SeaWallSplash`) reads the picture, so the pattern is worked out once a frame for its few rows, whatever
-## the length of wall on screen.
+## The foam and the wet stone are read off the edge's own last seconds, which a second, smaller picture holds
+## (`assets/shaders/sea_wall_edge.gdshader`): it works every past moment out afresh from the water's clock, so nothing
+## is kept between frames and a paused clock holds everything still.
+##
+## `SouthWaterTile` makes one for each waterline it is asked for (`risen_from()`), hands it the water's cells and
+## colors and drives its clock, so the two are one water. Every wall cell's strip (`SeaWallSplash`) reads the
+## picture, so all of this is worked out once a frame for a few rows, whatever the length of wall on screen.
 
 const RISEN_SHADER: Shader = preload("res://assets/shaders/sea_wall_water.gdshader")
 const EDGE_SHADER: Shader = preload("res://assets/shaders/sea_wall_edge.gdshader")
@@ -37,8 +41,10 @@ const FOAM_SECONDS := 1.4
 const WET_SECONDS := 2.2
 const WET_DARKNESS := 0.4
 ## The moments of the edge that are looked back on, the present one first, and the seconds from one to the next.
-const MOMENTS := 12
+const MOMENTS := 8
 const STEP_BACK := WET_SECONDS / (MOMENTS - 1)
+## World pixels along the wall that one texel of that record stands for.
+const COLUMN := 2
 ## Rows past either end of the drawn ones, which the filter blends the first and the last drawn row with.
 const MARGIN := 1
 
@@ -51,7 +57,7 @@ func _init(foot: float, risen: ShaderMaterial, edge: ShaderMaterial) -> void:
 	name = "SeaWallWater"
 	size = Vector2i(SouthWaterTile.side(), ceili(REACH) + 2 * MARGIN)
 	_edge.name = "Edge"
-	_edge.size = Vector2i(SouthWaterTile.side(), MOMENTS)
+	_edge.size = Vector2i(SouthWaterTile.side() / COLUMN, MOMENTS)
 	add_child(_edge)
 	_draw_into(_edge, EDGE_SHADER, edge)
 	_draw_into(self, RISEN_SHADER, risen)
@@ -64,6 +70,7 @@ func _init(foot: float, risen: ShaderMaterial, edge: ShaderMaterial) -> void:
 		drawing.set_shader_parameter("swell_period", SWELL_PERIOD)
 		drawing.set_shader_parameter("swell_share", SWELL_SHARE)
 		drawing.set_shader_parameter("swell_low", SWELL_LOW)
+		drawing.set_shader_parameter("column", float(COLUMN))
 		drawing.set_shader_parameter("step_back", STEP_BACK)
 	risen.set_shader_parameter("foot_row", foot_row())
 	risen.set_shader_parameter("edge_record", _edge.get_texture())
