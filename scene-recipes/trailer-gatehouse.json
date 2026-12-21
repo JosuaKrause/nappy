@@ -1,12 +1,12 @@
 {
   "version": 1, "name": "The father approaches a gatehouse", "seed": 11,
   "extent": {"scope": "full"}, "city": {"context_seed": 1917501},
-  "anchors": {"start": {"world": [3878.5, 3956]}, "gate": {"world": [4240, 3956]}},
+  "anchors": {"start": {"world": [4274, 2836]}, "gate": {"world": [4560, 2836]}},
   "setup": {"tutorial_complete": true, "day": 13, "parent": "father", "player": {"at": "start", "facing": "east"},
-    "background": {"crowd": true}, "gates": [{"segment": [6, 7, 0]}]},
-  "playback": {"settled_camera": true, "walk": "2.67e", "smooth": true, "duration": 2.67, "capture_at": 2.31,
-    "observations": [{"tick": 29, "subject": "player", "condition": "moving"},
-      {"tick": 36, "subject": "player", "condition": "moving"},
-      {"tick": 73, "subject": "player", "condition": "moving"},
-      {"tick": 79, "subject": "player", "condition": "near", "at": "gate", "distance": 100}]}
+    "background": {"crowd": true}, "gates": [{"segment": [7, 5, 0]}]},
+  "playback": {"settled_camera": true, "walk": "2.2e", "smooth": true, "duration": 2.2, "capture_at": 1.9,
+    "observations": [{"tick": 24, "subject": "player", "condition": "moving"},
+      {"tick": 30, "subject": "player", "condition": "moving"},
+      {"tick": 60, "subject": "player", "condition": "moving"},
+      {"tick": 65, "subject": "player", "condition": "near", "at": "gate", "distance": 100}]}
 }

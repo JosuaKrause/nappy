@@ -22,7 +22,7 @@
       {"at":[5200,1698],"kind":"curfew"},
       {"at":[5264,1698],"kind":"curfew"},
       {"at":[5296,1698],"kind":"leader"},
-      {"at":[5360,1698],"kind":"leader"},
+      {"at":[5392,1698],"kind":"leader"},
       {"at":[5424,1698],"kind":"leader"}
     ],
     "actors": [
@@ -56,7 +56,7 @@
   },
   "playback": {
     "walk": "2.13e0.47s0.47n8.09e6.08w20.02s",
-    "duration": 29.29,
+    "duration": 28.95,
     "capture_at": 24.03,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
@@ -67,12 +67,12 @@
       {"tick":88,"subject":"task","condition":"arrowed"},
       {"tick":88,"subject":"task","condition":"off_screen"},
       {"tick":88,"subject":"task","condition":"beyond","at":"mark","distance":540},
-      {"tick":88,"subject":"task","condition":"near","at":"mark","distance":676},
+      {"tick":88,"subject":"task","condition":"near","at":"mark","distance":868},
       {"tick":715,"subject":"task","condition":"offered"},
-      {"tick":827,"subject":"task","condition":"done"},
-      {"tick":827,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":865,"subject":"row:robber_giving_chase","condition":"pursuing"},
-      {"tick":875,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
+      {"tick":835,"subject":"task","condition":"done"},
+      {"tick":835,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":860,"subject":"row:robber_giving_chase","condition":"pursuing"},
+      {"tick":866,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
       {"tick":459,"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
   },

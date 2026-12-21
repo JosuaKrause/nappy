@@ -523,13 +523,13 @@ func _test_heat_installs_the_heated_row(t: TestRunner) -> void:
 	var baby: Baby = player.get_node("Baby")
 	var installed := {}
 	for heat: Variant in [null, EventDef.HEAT_INVESTIGATES_LEVEL]:
-		var entry := {"name": "car", "row": "police_patrol", "at": [4560, 3984]}
+		var entry := {"name": "car", "row": "police_patrol", "at": [6182, 4992]}
 		if heat != null:
 			entry["heat"] = heat
 		var runtime := SceneRecipeRuntime.new()
 		runtime.configure(Shipped.rows(),
 				{"data": {"setup": {"day": own_run.header().day(), "events": [entry],
-				"player": {"at": [4624, 3728]}}}, "manifest": {}, "anchors": {}, "map": city.map()},
+				"player": {"at": [6308, 4666]}}}, "manifest": {}, "anchors": {}, "map": city.map()},
 				_recipe_config(false), own_run)
 		var errors := runtime.install(RunCity.world_of(city, player, baby),
 				DaySpec.for_day(own_run.header().day(), Tuning.DAY_LENGTH_SECONDS))
@@ -899,33 +899,33 @@ func _test_appeared_requires_sight(t: TestRunner) -> void:
 	var context: CityMap = RecipeCityBuilder.build(Shipped.rows(), {"version": 1,
 			"name": "sight", "seed": 1,
 			"extent": {"scope": "full"}, "city": {"context_seed": CONTEXT}}).map
-	var seen := await _sight(t, context, 1.0, 2)
+	var seen := await _sight(t, context, 1.0, 64.0)
 	t.check(seen == [0],
 			"at the default camera zoom, an actor in view counts once it enters view: %s"
 			% [seen])
-	var far := await _sight(t, context, 1.0, 36)
+	var far := await _sight(t, context, 1.0, 1152.0)
 	t.check(far == [1],
 			"an existing actor that never enters the camera does not satisfy appeared: %s"
 			% [far])
-	# At zoom 4 the real half-width is 160px of a 1280px window; an actor 7 tiles (224px) out
-	# has its body (32px) wholly outside it although inside `Tuning.VIEW_HALF_EXTENT.x` (320px),
-	# the stale constant this regression replaces.
-	var close := await _sight(t, context, 4.0, 7)
+	# At zoom 4 the real half-width is 160px of a 1280px window; an actor 224px out has its body
+	# (32px) wholly outside it although inside `Tuning.VIEW_HALF_EXTENT.x` (320px), the stale
+	# constant this regression replaces.
+	var close := await _sight(t, context, 4.0, 224.0)
 	t.check(close == [1],
 			"at zoom 4, an actor wholly outside the actual camera half-width does not count: %s"
 			% [close])
-	# At zoom 0.5 the half-width is 1280px; 36 tiles (1152px) out the body is wholly inside it.
-	var wide := await _sight(t, context, 0.5, 36)
+	# At zoom 0.5 the half-width is 1280px; 1152px out the body is wholly inside it.
+	var wide := await _sight(t, context, 0.5, 1152.0)
 	t.check(wide == [0], "zoomed out, an actor the actual camera includes counts: %s" % [wide])
 
 ## The exit statuses a scripted scene ends its game with: a free-standing walker
-## (`setup.actors`) `tiles` tiles east of her on a sidewalk, a camera of hers at `zoom` in a
+## (`setup.actors`) `px` east of her on a sidewalk, a camera of hers at `zoom` in a
 ## 1280x720 viewport, and the observation that the walker `appeared` by the fifth tick, left to
 ## its own ticks past the scene's half second. Her and the world round her are the stand-ins of
 ## `SceneWorld`, her camera the engine's: `FakeStroller` is given the `Camera2D` the stroller
 ## scene gives her, named as the scene names it, and nothing else of the scene. The
 ## world is made over a copy of `context`, which the day begun on it changes.
-func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[int]:
+func _sight(t: TestRunner, context: CityMap, zoom: float, px: float) -> Array[int]:
 	var own_run := RunState.new()
 	own_run.start_run(4242)
 	own_run.header().set_day(3)
@@ -934,16 +934,16 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 	var from := Vector2i.ZERO
 	var found := false
 	for tile in map.tiles_of_type(GameEnums.TileType.SIDEWALK):
-		var along := tile + Vector2i(tiles, 0)
+		var along := map.world_to_tile(map.tile_to_world(tile) + Vector2(px, 0.0))
 		if map.tile_at(along) == GameEnums.TileType.SIDEWALK and map.is_open(tile) \
 				and map.is_open(along) \
 						and Lattices.across().offset_at(along.y) in Lattices.across().sidewalk_lanes():
 			from = tile
 			found = true
 			break
-	t.check(found, "a sidewalk tile with a sidewalk %d tiles east of it" % tiles)
+	t.check(found, "a sidewalk tile with a sidewalk %.0fpx east of it" % px)
 	var her := map.tile_to_world(from)
-	var there := map.tile_to_world(from + Vector2i(tiles, 0))
+	var there := her + Vector2(px, 0.0)
 	# A walker pinned on a sidewalk stands exactly on its lane (`SceneRecipeRuntime` never snaps
 	# it).
 	there.y = CrowdLanes.walker_lane_centre(Lattices.across(), CrowdLanes.corridor_at(Lattices.across(), there.y),

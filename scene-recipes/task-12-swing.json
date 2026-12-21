@@ -61,7 +61,7 @@
       {"tick":93,"subject":"task","condition":"arrowed"},
       {"tick":93,"subject":"task","condition":"off_screen"},
       {"tick":93,"subject":"task","condition":"beyond","at":"mark","distance":540},
-      {"tick":93,"subject":"task","condition":"near","at":"mark","distance":676},
+      {"tick":93,"subject":"task","condition":"near","at":"mark","distance":868},
       {"tick":490,"subject":"task","condition":"done"},
       {"tick":499,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":238,"subject":"player","condition":"crowd","walkers":2}

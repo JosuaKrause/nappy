@@ -349,6 +349,17 @@ func _test_every_guarded_target_sends_a_robber_from_off_screen(t: TestRunner) ->
 		var her := director.contact_position()
 		if not _city.map().is_walkable(_city.map().world_to_tile(her)):
 			her += Vector2(0.0, Tuning.TILE_SIZE)
+		# A mast's foot is its pole's own ground: she touches it from the first tile beside the foot,
+		# left, right, up or down, that is open to her, as the task sends her
+		# (`ResistanceDirector._ground_beside_a_mast()`).
+		if task.target_kind == ResistanceSteps.TargetKind.MAST:
+			var siting := RunCity.spawn_siting(_city)
+			var foot := _city.map().world_to_tile(her)
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var beside := _city.map().tile_to_world(foot + side)
+				if siting.allows_every(SpawnSiting.CONTACT_GROUND, siting.ask_of_ground(), beside):
+					her = beside
+					break
 		t.check(_city.map().is_walkable(_city.map().world_to_tile(her))
 				and her.distance_to(director.contact_position()) <= director.contact().touch_reach(),
 				"day %d: she stands on open ground within the touch's reach" % day)

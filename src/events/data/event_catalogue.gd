@@ -1041,7 +1041,7 @@ func _delivery_van() -> EventDef:
 ## **The question is not "does the meter come down" but "can a whole day's worth of dipping below
 ## `EXCITEMENT_CALM_THRESHOLD` add up to a full sleep meter".** `Baby._update_sleepiness()` only
 ## fills while excitement is under the threshold, at the rate the calm ground's own lot size sets
-## (`Tuning.sleepiness_calm_multiplier()`, 42x for a one-block park), and is otherwise frozen while
+## (`Tuning.sleepiness_calm_multiplier()`, 32x for a one-block park), and is otherwise frozen while
 ## awake, never given back. A dip lasting a few tenths of a second, repeated every seven-second
 ## beat, is worth far more over a whole day than a beat that merely "averages flat" suggests; the
 ## floor is a net sleep gain slow enough to never reach 100% in the allotted time.

@@ -108,8 +108,8 @@ or her. **Each post is a body** (a circle of the post's shadow radius,
 4.8px, so the body is the drawn ground contact), and the posts stand `CityMap.BOLLARD_SPACING` (14px)
 apart. Her collision shape is her 28px-wide body plus the pram's 8px circle, 14px out along her
 facing, so a gap has to be narrower than her body to shut; 14px less two posts' radii leaves a
-4.4px slit, and the row of five (4px in from either edge of the 64px band) is a wall to her at
-every facing. *(2026-10-10, the player: "it will make the middle of the road impassable when going
+4.4px slit, and the row (seven posts 6px in from either edge of a 96px road, ten 1px in from a 128px
+one) is a wall to her at every facing. *(2026-10-10, the player: "it will make the middle of the road impassable when going
 from street to pedestrian road. that's okay. this is intended".)* The way from the street into the
 precinct is the pavement either side, so the row is a detour inside the junction box, never a cut. Every
 reader that asks where she or a pursuer can stand or step, and every flood that guarantees the
@@ -600,9 +600,9 @@ square.
 
 | | one block | 2×1 zone | 2×2 zone |
 | --- | --- | --- | --- |
-| ground | 8×8 tiles | 22×8 tiles | 22×22 tiles |
-| a full meter of calm | 5.7 s | 8.0 s | 11.3 s |
-| traverses of itself to fill it | 1.4 | 1.05 | 1.05 |
+| ground | 10×10 tiles | 27×10 tiles | 27×26 tiles |
+| a full meter of calm | 7.4 s | 10.5 s | 14.9 s |
+| traverses of itself to fill it | 1.5 | 1.05 | 1.05 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -613,7 +613,7 @@ at is a route decision the square does not offer.
 **The reason zones exist at all is the lap.** A player who reaches a single calm block spends the
 sleep phase walking in a circle inside it, and that is not a bug and not a balance problem — it is
 exactly what the rules ask for. Standing still *drains* sleepiness, so progress requires motion; a
-calm block is eight tiles across; and progress-requires-motion plus small-calm-area is jointly
+calm block is ten tiles across; and progress-requires-motion plus small-calm-area is jointly
 sufficient for a lap. A shorter day changes how many laps there are and cannot remove the lap, and
 no balance pass will.
 
@@ -1533,8 +1533,8 @@ tint (which marks the whole street, not the one sidewalk) still reads as open. T
 staying open is not an answer to that; it is the ground she would have to have been sent down
 instead.
 
-**The numbers make this shape rather than an unlucky roll.** An ordinary street is 192px kerb to
-kerb and a sidewalk 64px of it, and the loudest rows deny more than either from wherever they
+**The numbers make this shape rather than an unlucky roll.** A street is 240px or 288px from one
+row of fronts to the other and a sidewalk 72px or 80px of it, and the loudest rows deny more than either from wherever they
 stand. So a counted row is accepted only if a four-connected walk survives from one of the street's
 junctions to the other **along each sidewalk the tree runs down**, over that band's own tiles, with
 everything the morning has already put down standing too. A row that cannot is refused that ground
@@ -1617,7 +1617,7 @@ the day placed none close by, is not judged by the day's rules, so neither loses
 
 **The closing roadblock is refused on her routes' streets by the same rule.** `closing_roadblock`
 stands on the middle of its street (`EventDef.stands_mid_street()`,
-`StreetLattice.street_middle_beside()`) with a band reaching 96px either way, all 192px of the street
+`StreetLattice.street_middle_beside()`) with a band reaching half the street either way, all 240px or 288px of it
 ("close the street fully", PLAYTEST-135 7), so read at its middle (`BodyStance.of_plan()`) it closes
 both sidewalks and the rule refuses it on any street of her routes where a sidewalk could be kept;
 the route rules refuse it where it would cut a route. So the bags of her routes' streets hold no
@@ -2736,7 +2736,7 @@ which must not say *"at a zebra"* on a street that has none.
 - **The wave runs one way, and it cannot run two.** A car going with it holds its phase at
   every junction; a car going against it advances two travel times per junction and meets a green
   at chance. Measured on the wave alone: **93% green with it, 51% against**. It is not fixable —
-  a two-way wave needs a 5.7s cycle and the side green plus its two ambers of 2 s is 9.0s — and the
+  a two-way wave needs a 7.1s cycle and the side green plus its two ambers of 2.4 s is 9.8s — and the
   asymmetric offset beats every symmetric one on average. `Tuning.SIGNAL_PROGRESSION_BLOCKS`
   carries the derivation; `tests/crowd_rig.gd` walks a car down the platoon rather than
   restating the arithmetic.
@@ -2747,7 +2747,7 @@ which must not say *"at a zebra"* on a street that has none.
   car too close to stop is counted as already in the box. So it is worked out from the box
   (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
   stop in, the box along the main road and the front half of its own body, the half that kills. That
-  is 2 s on a box of 192px and 2.4 s on one of 240.
+  is 2.4 s on a box of 240px and 2.8 s on one of 288.
 - **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its

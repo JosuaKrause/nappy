@@ -15,11 +15,11 @@
     "player": {"at":"start","facing":"east"},
     "task": {"mark":"mark"},
     "events": [
-      {"name":"roadblock","row":"roadblock","at":[3216,2624]}
+      {"name":"roadblock","row":"roadblock","at":[3226,2624]}
     ],
     "posters": [
       {"at":[3344,2818],"kind":"leader"},
-      {"at":[3376,2818],"kind":"leader"},
+      {"at":[3408,2818],"kind":"leader"},
       {"at":[3440,2818],"kind":"leader"},
       {"at":[3472,2818],"kind":"leader"},
       {"at":[3504,2818],"kind":"leader"},
@@ -54,7 +54,7 @@
       {"tick":93,"subject":"task","condition":"arrowed"},
       {"tick":93,"subject":"task","condition":"off_screen"},
       {"tick":93,"subject":"task","condition":"beyond","at":"mark","distance":540},
-      {"tick":93,"subject":"task","condition":"near","at":"mark","distance":644},
+      {"tick":93,"subject":"task","condition":"near","at":"mark","distance":868},
       {"tick":394,"subject":"task","condition":"done"},
       {"tick":399,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":231,"subject":"player","condition":"crowd","walkers":2}

@@ -17,10 +17,10 @@
     "posters": [],
     "actors": [
       {"name":"walker_1","kind":"walker","at":[5748,1243.69],"direction":"south","speed":47.673},
-      {"name":"walker_2","kind":"walker","at":[5100.93,1350],"direction":"east","speed":71.2358},
-      {"name":"walker_3","kind":"walker","at":[5363.32,1350],"direction":"west","speed":62.6429},
-      {"name":"walker_4","kind":"walker","at":[5618.28,1350],"direction":"east","speed":67.8283},
-      {"name":"walker_5","kind":"walker","at":[5699.61,1350],"direction":"east","speed":56.028}
+      {"name":"walker_2","kind":"walker","at":[5100.93,1298],"direction":"east","speed":71.2358},
+      {"name":"walker_3","kind":"walker","at":[5363.32,1298],"direction":"west","speed":62.6429},
+      {"name":"walker_4","kind":"walker","at":[5618.28,1298],"direction":"east","speed":67.8283},
+      {"name":"walker_5","kind":"walker","at":[5699.61,1298],"direction":"east","speed":56.028}
     ],
     "route_bag": {
       "marbles": ["cat_dash","cat_dash","cat_dash","cat_dash","cat_dash","loose_dog","loose_dog","loose_dog","loose_dog","loose_dog","loose_dog","cyclist","cyclist","cyclist"],

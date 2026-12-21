@@ -8,7 +8,7 @@
     "mark": {"tile":[112,78]},
     "start": {"tile":[106,80]},
     "south_mast": {"world":[4316,2784]},
-    "north_mast": {"world":[4688,2426]}
+    "north_mast": {"world":[4592,2426]}
   },
   "setup": {
     "tutorial_complete": true,
@@ -18,7 +18,7 @@
     "task": {"mark":"mark"},
     "events": [
       {"name":"south_mast","row":"loudspeaker","at":[4316,2784],"mast_id":"south"},
-      {"name":"north_mast","row":"loudspeaker","at":[4688,2426],"mast_id":"north"}
+      {"name":"north_mast","row":"loudspeaker","at":[4592,2426],"mast_id":"north"}
     ],
     "posters": [
       {"at":[4560,2258],"kind":"curfew"}
@@ -43,7 +43,7 @@
     }
   },
   "playback": {
-    "walk": "2.33e0.47n0.47s1.43w4.33s1.78e1.76s4.83e9.96n1.78e",
+    "walk": "2.33e0.47n0.47s1.43w4.33s1.78e1.76s4.83e9.96n0.74e",
     "duration": 30.23,
     "capture_at": 28.61,
     "observations": [
@@ -54,13 +54,13 @@
       {"tick":94,"subject":"task","condition":"offered"},
       {"tick":94,"subject":"task","condition":"arrowed"},
       {"tick":94,"subject":"task","condition":"near","at":"south_mast","distance":2},
-      {"tick":793,"subject":"task","condition":"near","at":"south_mast","distance":2},
-      {"tick":793,"subject":"task","condition":"arrowed"},
-      {"tick":837,"subject":"task","condition":"near","at":"north_mast","distance":2},
-      {"tick":837,"subject":"task","condition":"arrowed"},
+      {"tick":775,"subject":"task","condition":"near","at":"south_mast","distance":2},
+      {"tick":775,"subject":"task","condition":"arrowed"},
+      {"tick":815,"subject":"task","condition":"near","at":"north_mast","distance":2},
+      {"tick":815,"subject":"task","condition":"arrowed"},
       {"tick":892,"subject":"task","condition":"done"},
       {"tick":906,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":393,"subject":"player","condition":"crowd","walkers":2,"cars":1}
+      {"tick":375,"subject":"player","condition":"crowd","walkers":2,"cars":1}
     ]
   },
   "stretch": {
