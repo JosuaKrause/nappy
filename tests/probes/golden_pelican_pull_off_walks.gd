@@ -9,17 +9,17 @@ extends RefCounted
 ## - `places`: a hash of where every walker and car stood on every tick, so two runs whose crowds moved alike print
 ##   the same one;
 ## - `horns`, `horn_count`, `sounding`, `points`, `strikes`: as `golden_pelican_horn_walks.gd` counts them;
-## - `near`: every car that pulled off from a stand with her on the road in front of it, nearer than its reach from a
-##   stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
+## - `near`: every car that pulled off from a stand with her on the road in its path (as near its line as the
+##   strike reaches, `Tuning.CAR_STRIKE_HALF_WIDTH`), nearer than its reach from a stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
 ##   entry's item no horn can be early enough for;
-## - `far`: how many times a car speeding up had her in front of it within its reach and beyond the reach of a horn
+## - `far`: how many times a car speeding up had her in front of it, within the horn's band of its line, within its reach and beyond the reach of a horn
 ##   counted at the speed it has, the half a horn counted while it speeds up answers;
-## - `stood_for_her`: car-seconds a car stood with her on the road in front of it within its reach from a stand, and
+## - `stood_for_her`: car-seconds a car stood with her on the road in its path within its reach from a stand, and
 ##   `stands`, each such stand as `[seconds, how it ended, on a crosswalk, first tick, car]`: `pulled off` with her
 ##   still there, `she left`, or `walk ended` (a stand the window ends prints only its first three);
 ## - `standing`: car-seconds every car of the crowd stood, and `in_a_box`: car-seconds a car too slow to strike stood
 ##   in a junction box (the entry pebbly-gecko's question), and `boxes`, each such stand that ended in the window as
-##   `[first tick, seconds, car, whether she stood in front of it within its reach from a stand at any tick of it,
+##   `[first tick, seconds, car, whether she stood in its path within its reach from a stand at any tick of it,
 ##   whether the car ahead of it did so with her, the box and whether the car went up or down the screen]`.
 ##
 ## Run it with `tools/test.sh probes/golden_pelican_pull_off_walks.gd`.
@@ -175,11 +175,13 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 			var forward := agent.heading()
 			var offset := here - agent.global_position
 			var ahead := offset.dot(forward)
-			var in_front := on_the_road and ahead > 0.0 \
-					and absf(offset.dot(Vector2(-forward.y, forward.x))) <= Tuning.CAR_STRIKE_HALF_WIDTH * 2.0
+			var across := absf(offset.dot(Vector2(-forward.y, forward.x)))
+			# In the horn's band beside its line, and in its path: as near its line as the strike reaches.
+			var in_front := on_the_road and ahead > 0.0 and across <= Tuning.CAR_STRIKE_HALF_WIDTH * 2.0
+			var in_its_path := in_front and across <= Tuning.CAR_STRIKE_HALF_WIDTH
 			var own := agent.lane().cruise_speed()
 			var nose := Tuning.CAR_STRIKE_HALF_LENGTH
-			var from_a_stand := in_front and ahead <= nose + _covered(horn, 0.0, own)
+			var from_a_stand := in_its_path and ahead <= nose + _covered(horn, 0.0, own)
 			# A stand with her in front of it, from its first tick to its last.
 			var stands_for_her := from_a_stand and speed < STILL
 			if from_a_stand and speed < Tuning.CAR_STRIKE_MIN_SPEED:
@@ -196,7 +198,7 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 					stands.append([snappedf((tick - int(stand_began[key])) * STEP, 0.01), ended,
 							stand_on_paint[key], int(stand_began[key]) - WARMUP, index])
 				stand_began.erase(key)
-			# A stand in a junction box, from its first tick to its last, and whether she stood in front of it.
+			# A stand in a junction box, from its first tick to its last, and whether she stood in its path.
 			if boxed:
 				if not box_began.has(key):
 					box_began[key] = tick
@@ -219,7 +221,7 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 			if counting and late and not far_was.get(key, false):
 				far += 1
 			far_was[key] = late
-		# A car in a box whose leader, the nearest car ahead of it in its lane, stands with her in front of it.
+		# A car in a box whose leader, the nearest car ahead of it in its lane, stands with her in its path.
 		for agent in boxed_now:
 			if box_behind[agent.get_instance_id()]:
 				continue
