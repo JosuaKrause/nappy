@@ -1,7 +1,7 @@
 extends RefCounted
-## `SeaWallSplash`, the water's white on the sea wall's face: its strips lie at the foot of the wall's cells, where
+## `SeaWallSplash`, the water risen up the sea wall's face: its strips lie at the foot of the wall's cells, where
 ## the water begins, and its shader is told where the wall's row lies, on a grid whose rows are not 32 px high and do
-## not start on a whole number of them. Which cells a region stands a splash over is
+## not start on a whole number of them, and is handed every value it reads. Which cells a region stands a splash over is
 ## `tests/test_city_ground_water.gd`'s, and what the shader makes of the water is judged by eye.
 
 const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
@@ -32,5 +32,15 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	t.check(is_equal_approx(float(shader.get_shader_parameter("row_top")), 120.0)
 			and is_equal_approx(float(shader.get_shader_parameter("row_height")), 48.0),
 			"and the shader is told the wall's row, whose foot the water is read at")
+	# A shader's value set under a name the shader does not declare is dropped without a word, and one never set
+	# is nothing, so a region would have no height or no color and only a picture would show it.
+	var declared: Array[String] = []
+	for uniform: Dictionary in shader.shader.get_shader_uniform_list():
+		var uniform_name: String = uniform["name"]
+		declared.append(uniform_name)
+	t.check(not declared.is_empty(), "the shader's values can be listed")
+	for uniform_name in declared:
+		t.check(shader.get_shader_parameter(uniform_name) != null,
+				"the shader is handed the %s it reads" % uniform_name)
 	splash.free()
 	tile.free()

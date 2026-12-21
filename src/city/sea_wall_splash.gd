@@ -1,12 +1,15 @@
 class_name SeaWallSplash
 extends Node2D
-## The water's white splashed a little way up the sea wall's face: over the foot of each wall
-## cell that has open water directly south of it, a strip as high as a full-white outline reaches
-## (`REACH`, an eighth of a ground cell), drawn from the south water's own tile in the same world
-## coordinates as the water below (`assets/shaders/sea_wall_splash.gdshader`), so the outlines
-## carry up the wall without a seam and the white flickers as they drift. Only the strip runs a
-## shader, over its few rows, never the water's pixels; the tile carries the motion and the
-## clock, so the splash holds still when the city clock pauses.
+## The south water risen up the foot of the sea wall's face: over each wall cell that has open water
+## directly south of it, a strip (`REACH`) in which every Voronoi cell of the water that meets the wall goes
+## on up it as one region, the water's blue inside the water's white outline *(2026-12-20: "only the
+## white part actually goes up instead of the entirety")*. A region is an arch over its cell, as high as the
+## cell is wide along the wall up to `REACH`, so it swells, sinks and slides as the cell drifts.
+##
+## It is read off the south water's own tile in the same world coordinates as the water below
+## (`assets/shaders/sea_wall_splash.gdshader`), so the outlines carry up the wall without a seam. Only the
+## strip runs a shader, over its few rows, never the water's pixels; the tile carries the motion and
+## the clock, so the splash holds still when the city clock pauses.
 ##
 ## A child of the region that lays the wall (`SceneryRegion`), so it draws over the wall's tile, under the
 ## bridge and under the guard rail and lanterns, which stand in the entities' layer. It stands
@@ -15,9 +18,14 @@ extends Node2D
 ## bands at the corners.
 
 const SPLASH_SHADER: Shader = preload("res://assets/shaders/sea_wall_splash.gdshader")
-## World pixels above the wall's foot that full white reaches: an eighth of a ground cell
-## *(2026-12-04: "white should be allowed at the highest point (eg 1/8 of a tile up)")*.
+## World pixels above the wall's foot that the highest region climbs, its outline included: an
+## eighth of a ground cell *(2026-12-04: "white should be allowed at the highest point (eg 1/8 of a tile
+## up)")*.
 const REACH := Tuning.TILE_SIZE / 8.0
+## How wide a cell is along the wall, in world pixels, when its region climbs the whole `REACH`; a narrower
+## one climbs in proportion. The spacing of the water's cells, so an ordinary cell climbs most of the way,
+## a wide one all of it, and a sliver barely leaves the water.
+const FULL_WIDTH := SouthWaterTile.CELL_SIZE
 
 ## The sea-wall cells the strip stands over, all in one row.
 var _cells: Array[Vector2i] = []
@@ -64,8 +72,8 @@ func _draw() -> void:
 	for tile in _cells:
 		_drawer.fill(self, _strip_for(tile), Color.WHITE)
 
-## The shader's material, its whiteness range taken from the water's own colours so the two never
-## disagree about what white is.
+## The shader's material, its colours and its outline's width the water's own, so a region and the
+## cell it rises from are one drawing.
 static func _splash_material() -> ShaderMaterial:
 	var splash := ShaderMaterial.new()
 	splash.shader = SPLASH_SHADER
@@ -73,7 +81,8 @@ static func _splash_material() -> ShaderMaterial:
 	var line := SouthWaterTile.LINE_COLOR
 	splash.set_shader_parameter("tile_side", float(SouthWaterTile.side()))
 	splash.set_shader_parameter("reach", REACH)
-	splash.set_shader_parameter("base_red", base.r)
-	splash.set_shader_parameter("line_red", lerpf(base.r, line.r, line.a))
-	splash.set_shader_parameter("splash_color", line)
+	splash.set_shader_parameter("full_width", FULL_WIDTH)
+	splash.set_shader_parameter("line_width", SouthWaterTile.LINE_WIDTH)
+	splash.set_shader_parameter("base_color", base)
+	splash.set_shader_parameter("crest_color", Color(base.lerp(line, line.a), 1.0))
 	return splash

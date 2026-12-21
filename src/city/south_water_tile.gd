@@ -28,6 +28,9 @@ const CELLS := 16
 const BASE_COLOR := Color(0.129, 0.349, 0.475, 1.0)
 const LINE_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 
+## The outlines' width, in world pixels.
+const LINE_WIDTH := 1.25
+
 var _lines: ShaderMaterial
 
 func _init() -> void:
@@ -51,6 +54,7 @@ static func lines_material() -> ShaderMaterial:
 	lines.set_shader_parameter("wrap_cells", CELLS)
 	lines.set_shader_parameter("base_color", BASE_COLOR)
 	lines.set_shader_parameter("line_color", LINE_COLOR)
+	lines.set_shader_parameter("line_width", LINE_WIDTH)
 	return lines
 
 ## The tile's side, in texels and in the world pixels it covers.
