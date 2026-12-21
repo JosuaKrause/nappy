@@ -166,10 +166,15 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 ## stood): it waits there while she is in its lane within its warning, and nothing strikes her.
 ## Once she is further along its lane than its warning reaches, it drives on, and the strike comes
 ## after the full warning.
+## How far ahead of its nose the truck `def` warns her (`EventCarDriving.PATROL_STRIKE_LEAD` and its horn on the widest
+## road, at its speed) from its middle.
+static func _warning_reach(def: EventDef) -> float:
+	return (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
+			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
+
 func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 	var def := _truck()
-	var warning_reach := (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
-			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
+	var warning_reach := _warning_reach(def)
 	var nearer_than_its_warning := 0
 	var sides := {Vector2.DOWN: "the north", Vector2.UP: "the south", Vector2.RIGHT: "the west",
 			Vector2.LEFT: "the east"}
@@ -276,8 +281,9 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 				% past)
 		player.free()
 		engine.free()
-	# And between it and its kerb she is still warned in full and struck.
-	engine = _engine(t, PackedVector2Array([Vector2(-700.0, 0.0), Vector2.ZERO]), engine_where)
+	# And between it and its kerb she is still warned in full and struck, created beyond its warning of her.
+	var start := -100.0 - _warning_reach(_truck()) - 40.0
+	engine = _engine(t, PackedVector2Array([Vector2(start, 0.0), Vector2.ZERO]), engine_where)
 	player = _her(t, Vector2(-100.0, 0.0), Vector2.LEFT)
 	var warned_at := -1.0
 	var struck_at := -1.0

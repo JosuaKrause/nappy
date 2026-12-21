@@ -456,22 +456,24 @@ func case_a_closure_never_lands_on_a_calm_areas_own_access(t: TestRunner) -> voi
 
 ## **A court with two archways keeps both its streets**: a closure never lands on either street of a court
 ## with two archways, the refusal of every calm area's access streets (`ClosurePlanner`) applied to a court
-## that has two. Over cities laid by two archways, some court has two streets to ask, so a court that is
-## never reached cannot pass it, and a planner that let the second street be closed fails it.
+## that has two, while it is calm: each day's courts are read on that day's ground, since a court the arc has
+## taken is calm ground no more. Over cities laid by two archways, some court has two streets to ask, so a
+## court that is never reached cannot pass it, and a planner that let the second street be closed fails it.
 func case_a_closure_never_lands_on_either_street_of_a_court_with_two_archways(t: TestRunner) -> void:
 	var streets := 0
 	var closures := 0
 	for map in _maps:
-		var access := {}
-		for area in ClosurePlanner.calm_areas(map):
-			var layout := map.layout_of(area.block)
-			if layout == null or layout.passage_rects().size() < 2:
-				continue
-			for segment in area.access:
-				access[segment.key()] = true
-		streets += access.size()
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-			for closure in _plan(map, day):
+			var planned := _plan(map, day)
+			var access := {}
+			for area in ClosurePlanner.calm_areas(map):
+				var layout := map.layout_of(area.block)
+				if layout == null or layout.passage_rects().size() < 2:
+					continue
+				for segment in area.access:
+					access[segment.key()] = true
+			streets += access.size()
+			for closure in planned:
 				closures += 1
 				t.check(not access.has(closure.street_key()),
 						"seed %d day %d: closure at %s is not a street of a court with two archways"

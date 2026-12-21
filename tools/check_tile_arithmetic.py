@@ -109,7 +109,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/world/world_map.gd", "grid", "even"): "the grid of a map with no streets is the even one",
     ("src/city/building.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/city/building_facade.gd", "TILE", "alias"): INSIDE_A_BLOCK,
-    ("src/city/building_shadows.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/city/front_grid.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/city/roof_shadows.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/city/roof_silhouettes.gd", "TILE", "alias"): INSIDE_A_BLOCK,

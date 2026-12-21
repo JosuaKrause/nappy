@@ -422,10 +422,11 @@ func _stand(watch: EncounterWatch, instances: Array[EventInstance], at: Vector2,
 
 ## *(Inbox #586 in olive-hedgehog, the player: "use the real catch code".)* A guard within reach with a building's
 ## corner between them has not touched her, a cyclist still only warned has not reached her, and a
-## hold the manager would not begin (another one already running) is not a hold.
+## hold the manager would not begin (another one already running) is not a hold. On square tiles
+## (`Lattices.square_tiles()`), so the corner of the building's tile is where the places below stand round.
 func _test_influenced_follows_the_real_catch_and_hold(t: TestRunner) -> void:
 	_clear()
-	var map := CityMap.new(Lattices.game(), Vector2i(8, 8))
+	var map := CityMap.new(Lattices.square_tiles(), Vector2i(8, 8))
 	map.fill_rect(Rect2i(0, 0, 8, 8), GameEnums.TileType.SIDEWALK)
 	map.set_tile(Vector2i(4, 4), GameEnums.TileType.BUILDING)
 	var guard := EventInstance.new()

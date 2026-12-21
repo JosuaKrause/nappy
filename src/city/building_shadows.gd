@@ -28,8 +28,6 @@ extends Node2D
 ## Distant children are freed and rebuilt from the fixed footprints when their areas return. Each
 ## child draws its share of the same tile geometry in world coordinates.
 
-const TILE := float(Tuning.TILE_SIZE)
-
 ## Side length, in tiles, for a shadow chunk. At 16 tiles (512px of 32 px tiles), this sets the area
 ## prepared and culled as one item, while scenery residency determines how many such items exist nearby.
 ## Smaller chunks tighten culling but add renderer items; larger chunks include more off-screen

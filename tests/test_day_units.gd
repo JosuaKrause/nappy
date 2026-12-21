@@ -30,7 +30,7 @@ static func _box_rect(junction: Vector2i) -> Rect2i:
 
 static func _located(segment: StreetNetwork.Segment, tiles: Rect2i, kind: int,
 		whole := Rect2i()) -> Location:
-	return Location.new(segment, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE, ON,
+	return Location.new(segment, 0, tiles, Lattices.game().grid().rect_of(tiles).get_center(), ON,
 			true, kind, whole)
 
 ## A street's two sidewalk locations of its first section and that section.
@@ -162,11 +162,13 @@ func _test_a_lot_touches_the_ground_round_its_block(t: TestRunner) -> void:
 
 func _test_the_undrawn_units_nearest_first(t: TestRunner) -> void:
 	var units := DayUnits.of(Lattices.game(), _city(false), 1)
-	var at := Vector2(_box_rect(Vector2i(4, 1)).get_center()) * Tuning.TILE_SIZE
-	var near := units.undrawn_within(at, 4.0 * Tuning.TILE_SIZE)
+	var box := Lattices.game().grid().rect_of(_box_rect(Vector2i(4, 1)))
+	var at := box.get_center()
+	# A tile past the box's east edge, where its street running east starts.
+	var near := units.undrawn_within(at, box.size.x * 0.5 + Tuning.TILE_SIZE)
 	t.check(near.size() == 2 and near[0].name() == _box_name(Vector2i(4, 1))
 			and near[1].name() == _street_name(Vector2i(4, 1), true),
-			"within four tiles of a box's middle are the box, then its street three tiles off (%s)"
+			"within a tile of a box's edge are the box, then its street (%s)"
 			% [_names(near)])
 	if near.is_empty():
 		return
@@ -181,7 +183,7 @@ func _test_the_undrawn_units_nearest_first(t: TestRunner) -> void:
 	t.check(units.undrawn_within(at, INF).size() == 10
 			and not units.undrawn_within(at, INF).has(near[0]), "and a drawn one is left out")
 	# How far the ground has drawn round a point is the distance to the nearest unit left: the
-	# box she stands in has drawn, so it is the street three tiles off, and with every unit drawn
+	# box she stands in has drawn, so it is the street at its edge, and with every unit drawn
 	# there is no end to it.
 	t.check(is_equal_approx(units.drawn_round(at), _distance(at, near[1]))
 			and units.drawn_round(at) > 0.0
@@ -245,8 +247,8 @@ static func _distance(at: Vector2, unit: PlacementUnit) -> float:
 			clampf(at.y, bounds.position.y, bounds.end.y)))
 
 ## **A reach handed in widens the relation, and only by it**: the two parallel streets either side of
-## a block, 256px apart with no lot between them, do not touch by the item's relation, and do with a
-## reach of 270px, while the street two blocks away still does not.
+## a block, a block's depth apart with no lot between them, do not touch by the item's relation, and do
+## with a reach 14px past that depth, while the street two blocks away still does not.
 func _test_a_reach_widens_what_touches(t: TestRunner) -> void:
 	var north_name := _street_name(Vector2i(1, 1), true)
 	var south_name := _street_name(Vector2i(1, 2), true)
@@ -254,11 +256,12 @@ func _test_a_reach_widens_what_touches(t: TestRunner) -> void:
 	var plain := DayUnits.of(Lattices.game(), _city(false), 1)
 	t.check(not _touch(plain, _unit_named(plain, north_name), _unit_named(plain, south_name)),
 			"by the item's relation two parallel streets a block apart do not touch")
-	var wide := DayUnits.of(Lattices.game(), _city(false), 1, 270.0)
+	var apart := Lattices.game().grid().rect_of(Lattices.game().block_rect(Vector2i(1, 1))).size.y
+	var wide := DayUnits.of(Lattices.game(), _city(false), 1, apart + 14.0)
 	var north := _unit_named(wide, north_name)
 	t.check(_touch(wide, north, _unit_named(wide, south_name))
 			and _touch(wide, _unit_named(wide, south_name), north),
-			"with a reach of 270px they touch, both ways")
+			"with a reach of %.0fpx they touch, both ways" % (apart + 14.0))
 	t.check(not _touch(wide, north, _unit_named(wide, far_name)),
 			"and a street two blocks off still does not")
 
