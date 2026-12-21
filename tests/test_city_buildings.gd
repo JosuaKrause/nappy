@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t)
 	await _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roof(t)
 	await _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t)
+	await _test_a_roof_reaches_over_a_sidewalk_and_over_nothing_else(t)
 	await _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_not(t)
 	await _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t)
 	await _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t)
@@ -315,6 +316,48 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 		city.free()
 	t.check(over_yard > 0, "the seeds have a wall over the station's yard (%d)" % over_yard)
 	t.check(over_hall > 0, "the seeds have a wall over the station's hall (%d)" % over_hall)
+
+## `City`'s own wiring of a roof's reach (`Building.reach_over_the_sidewalk()`): asked in px of the ground
+## each column's roof ends at, a roof reaches over a sidewalk, the same way everywhere, and over nothing
+## else that lies behind a building. A wall across a street with the road behind it reaches nowhere, its
+## sidewalks included, so its roof ends in one line. The city has a building in front of each kind of ground.
+func _test_a_roof_reaches_over_a_sidewalk_and_over_nothing_else(t: TestRunner) -> void:
+	var map := MapCache.of(BASE_SEED)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	var library := AtlasLibrary.new()
+	RunCity.build(city, RunCity.started_run(RUN_SEED), map, null, false, library)
+	var fronts := await _watch_the_fronts(t, city, library)
+	var reaches := {}
+	var ended_over := {}
+	var wrong := PackedStringArray()
+	for building: Building in city.buildings():
+		var north := map.tile_rect_to_world(building.lot_rect()).position.y
+		var front := _front_of(fronts, building)
+		var on_a_road := false
+		for col in building.columns():
+			on_a_road = on_a_road or map.is_carriageway(map.world_to_tile(Vector2(_middle_of(building, col), north - 1.0)))
+		var hall := building.hall_cols()
+		for col in range(hall.x, hall.y):
+			var span := building.column_span(col)
+			var behind := {}
+			for x: float in [span.x + 1.0, span.y - 1.0]:
+				var tile := map.world_to_tile(Vector2(x, north - 1.0))
+				behind["the map's edge" if not map.in_bounds(tile) else str(GameEnums.TileType.find_key(map.tile_at(tile)))] = true
+			var over_sidewalk := behind.keys() == ["SIDEWALK"] and not on_a_road
+			var reach := front.roof_reach_at(col)
+			if over_sidewalk:
+				reaches[reach] = true
+			else:
+				for kind: String in behind:
+					ended_over[kind] = true
+			if (reach > 0.0) != over_sidewalk:
+				wrong.append("%s column %d reaches %.0f over %s" % [building.lot_rect(), col, reach, behind.keys()])
+	t.check(wrong.is_empty(), "a roof reaches over a sidewalk and over nothing else (%s)" % ", ".join(wrong))
+	t.check(reaches.size() == 1, "by the same everywhere (%s)" % [reaches.keys()])
+	for kind: String in ["ALLEY", "COURTYARD", "SQUARE", "BUILDING", "ROAD", "SIDEWALK", "the map's edge"]:
+		t.check(ended_over.has(kind), "the city has a roof that ends with its lot at: %s" % kind)
+	city.free()
 
 ## `City.assign_roof_extensions()`'s own courtyard wiring: a covered column's extension is
 ## seamless exactly when the covered building and the covering building were both cut from the same

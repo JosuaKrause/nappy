@@ -24,6 +24,9 @@ var drawer: RecordingFrontDrawer
 
 ## What the front shows now, on its own canvas: the entries of `RecordingFrontDrawer.shown()`.
 var _shown: Array[Dictionary] = []
+## The roof's reach over the sidewalk behind the building, the entries drawn on from a top roof cell
+## (`Building.reach_over_the_sidewalk()`): in no cell of the front, so in none of the reads by row.
+var _reaches: Array[Dictionary] = []
 
 ## Where the recording drawer a building was handed here is kept on it (`Object.set_meta()`), for
 ## `look()` to read.
@@ -66,9 +69,14 @@ static func look(building: Building) -> Reads:
 ## Reads the drawer's record again, after the building has been drawn once more.
 func refresh() -> void:
 	_shown.clear()
+	_reaches.clear()
+	var far := {}
+	for entry in drawer.shown():
+		if entry.canvas == building and entry.picture == Building.ROOF and entry.height < INF:
+			far[entry.at] = true
 	for entry in drawer.shown():
 		if entry.canvas == building:
-			_shown.append(entry)
+			(_reaches if far.has(entry.at) else _shown).append(entry)
 
 ## The window pictures a front can show.
 static func window_pictures() -> Array[StringName]:
@@ -287,6 +295,34 @@ func roof_edges_at(col: int, row: int) -> int:
 						or Building.ROOF_EDGE_S_BURNT.has(entry.picture):
 					edges |= Building.ROOF_EDGE_BIT_S
 	return edges if roof_here else 0
+
+## How far the roof over column `col` is drawn past its top cell, over the sidewalk behind the building,
+## in px, or 0 where it ends with the cell.
+func roof_reach_at(col: int) -> float:
+	for entry in _reaches:
+		if entry.picture == Building.ROOF and column_of_corner(entry.at.x) == col:
+			return entry.height
+	return 0.0
+
+## The lips drawn at the end of that reach, as `Building.ROOF_EDGE_BIT_*` flags.
+func reach_edges_at(col: int) -> int:
+	var edges := 0
+	for entry in _reaches:
+		if column_of_corner(entry.at.x) == col:
+			match entry.picture:
+				Building.ROOF_EDGE_N: edges |= Building.ROOF_EDGE_BIT_N
+				Building.ROOF_EDGE_W: edges |= Building.ROOF_EDGE_BIT_W
+				Building.ROOF_EDGE_E: edges |= Building.ROOF_EDGE_BIT_E
+	return edges
+
+## How much of the lip `picture` roof cell (`col`, `row`) is drawn with, in px from the cell's top, or 0
+## where it has none.
+func lip_height_at(col: int, row: int, picture: StringName) -> float:
+	for entry in _shown:
+		if entry.picture == picture and column_of_corner(entry.at.x) == col \
+				and row_of_corner(entry.at.y) == building.wall_tiles() + row:
+			return minf(entry.height, TILE)
+	return 0.0
 
 ## Whether roof cell (`col`, `row`) is drawn at all.
 func roof_cell_drawn(col: int, row: int) -> bool:

@@ -3,7 +3,7 @@ extends RefCounted
 ## What a building paints its front through: one call per picture on its front, told which canvas,
 ## which picture and where. `paint()` lays a picture of the front's grid (a wall cell, a window, a
 ## wall or roof edge, a ground-floor shop, a roof cell, the power station's cladding and clerestory
-## band) with its top-left corner at a spot; `stand()` stands an overlay (a door, the civic portico,
+## band) with its top-left corner at a spot, and `paint_top()` its top alone; `stand()` stands an overlay (a door, the civic portico,
 ## a fire-escape balcony, the power station's door, and its yard, which `Building` stands on a layer
 ## of its own under the stacks) on its foot; `hang()` hangs a poster's sheet. The city builds one over its atlas
 ## and hands it to every building it builds (`City._spawn_buildings()`); a building nobody handed
@@ -27,6 +27,14 @@ func _init(atlas: AtlasLibrary) -> void:
 ## colours).
 func paint(canvas: CanvasItem, picture: StringName, at: Vector2, colour := Color.WHITE) -> void:
 	canvas.draw_texture(_atlas.region(picture), at, colour)
+
+## Paints the top `height` px of `picture` on `canvas` as `paint()` paints all of it: a roof cell that is
+## there only in part, as where a roof reaches a little over the sidewalk behind its building.
+func paint_top(canvas: CanvasItem, picture: StringName, at: Vector2, height: float,
+		colour := Color.WHITE) -> void:
+	var region := _atlas.region(picture)
+	var size := Vector2(region.get_width(), minf(height, region.get_height()))
+	canvas.draw_texture_rect_region(region, Rect2(at, size), Rect2(Vector2.ZERO, size), colour)
 
 ## Hangs `sheet`, a poster as `PosterArt.texture_for()` makes it, on `canvas` with its top-left
 ## corner at `at`, in `canvas`'s own space and the sheet's own colours.
