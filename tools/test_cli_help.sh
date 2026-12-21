@@ -1558,6 +1558,79 @@ for gi_script in check test cost-table bake-atlases; do
          && grep -Fq -e "$gi_call" "$root/tools/$gi_script.sh"'
 done
 
+# ------------------- bake-atlases.sh runs the import pass when its class cache is behind the tree ---
+# A scratch project with the real script and its libraries, one group list and a stub for Godot. The
+# stub's import pass writes a cache naming every class_name; its bake behaves as the engine does
+# with a cache that lacks one: script errors, a manifest that stops before the last group, exit 0.
+bk_root="$work_dir/bake-cache"
+mkdir -p "$bk_root/tools" "$bk_root/src" "$bk_root/assets/atlases"
+cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh "$bk_root/tools/"
+printf '{"version": 1, "groups": {"aaa": {}, "zzz": {}}}\n' > "$bk_root/assets/atlases/membership.json"
+echo 'class_name BkOld' > "$bk_root/src/bk_old.gd"
+echo 'class_name BkNew extends RefCounted' > "$bk_root/src/bk_new.gd"
+bk_stub="$work_dir/bake-cache-godot.sh"
+cat > "$bk_stub" <<'STUB'
+#!/usr/bin/env bash
+if [[ "$1" == "--version" ]]; then echo "4.7.2.stable.official.0000000"; exit 0; fi
+project=""
+while [[ $# -gt 0 ]]; do
+    if [[ "$1" == "--path" ]]; then project="$2"; fi
+    if [[ "$1" == "--import" ]]; then mode="import"; fi
+    shift
+done
+cache="$project/.godot/global_script_class_cache.cfg"
+if [[ "${mode:-}" == "import" ]]; then
+    echo import >> "$BK_LOG"
+    mkdir -p "$project/.godot"
+    printf '"class": &"BkOld",\n"class": &"BkNew",\n"path": "current"\n' > "$cache"
+    exit 0
+fi
+echo bake >> "$BK_LOG"
+pages="aaa zzz"
+if ! grep -q '"path": "current"' "$cache" || [[ -n "${BK_BROKEN:-}" ]]; then
+    pages="aaa"
+    echo 'SCRIPT ERROR: Parse Error: Identifier "BkNew" not declared in the current scope.'
+fi
+baked="$project/assets/atlases/baked"
+mkdir -p "$baked"
+outputs=""
+for page in $pages; do
+    : > "$baked/$page.png"
+    outputs="$outputs\"assets/atlases/baked/$page.png\", "
+done
+printf '{"version": 1, "mode": "png", "outputs": [%s"assets/atlases/baked/bake_manifest.json"]}\n' \
+    "$outputs" > "$baked/bake_manifest.json"
+exit 0
+STUB
+chmod +x "$bk_stub"
+# Runs the scratch bake with a cache of the given lines ("none" for no cache file at all).
+bk_run() {
+    rm -rf "$bk_root/.godot" "$bk_root/assets/atlases/baked"
+    if [[ "$1" != "none" ]]; then
+        mkdir -p "$bk_root/.godot"
+        printf '%b' "$1" > "$bk_root/.godot/global_script_class_cache.cfg"
+    fi
+    : > "$work_dir/bake-cache-log"
+    out="$(BK_LOG="$work_dir/bake-cache-log" GODOT="$bk_stub" "$bk_root/tools/bake-atlases.sh" --force 2>&1)"
+    status=$?
+    bk_calls="$(tr '\n' ' ' < "$work_dir/bake-cache-log")"
+}
+bk_run '"class": &"BkOld",\n'
+check_that "bake-atlases.sh imports first, and says so, when the class cache lacks a class_name" \
+    '[[ $status -eq 0 && "$bk_calls" == "import bake " && "$out" == *"the class cache lacks BkNew"* && "$out" != *"SCRIPT ERROR"* ]]'
+bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "current"\n'
+check_that "bake-atlases.sh starts no import pass when the class cache is current" \
+    '[[ $status -eq 0 && "$bk_calls" == "bake " && "$out" != *"import pass"* ]]'
+bk_run none
+check_that "bake-atlases.sh imports silently when there is no class cache" \
+    '[[ $status -eq 0 && "$bk_calls" == "import bake " && "$out" != *"import pass"* ]]'
+bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "moved"\n'
+check_that "bake-atlases.sh imports and bakes once more when the bake fails with script errors" \
+    '[[ $status -eq 0 && "$bk_calls" == "bake import bake " && "$out" == *"baking once more"* ]]'
+BK_BROKEN=1 bk_run none
+check_that "bake-atlases.sh fails a bake that exits 0 without every group's page" \
+    '[[ $status -ne 0 && "$bk_calls" == "import bake " && "$out" == *"groups with no page: zzz"* ]]'
+
 # ------------------- ci-costs-merge.sh blends, and refuses a run that did not measure every suite ---
 cm_dir="$work_dir/ci-costs-merge"
 mkdir -p "$cm_dir"
