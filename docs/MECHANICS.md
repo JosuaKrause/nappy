@@ -12,9 +12,9 @@ The win meter. Fills only under the right conditions.
 | Condition | Rate (per second) |
 | --- | --- |
 | Walking, excitement below calm threshold | `+0.42` |
-| Walking, in a **four-block calm zone** | `+0.42 × 21` = `+8.8` |
-| Walking, in a **two-block** calm area | `+0.42 × 29.7` = `+12.5` |
-| Walking, in a **single-block** calm area | `+0.42 × 42` = `+17.6` |
+| Walking, in a **four-block calm zone** | `+0.42 × 16` = `+6.7` |
+| Walking, in a **two-block** calm area | `+0.42 × 22.6` = `+9.5` |
+| Walking, in a **single-block** calm area | `+0.42 × 32` = `+13.4` |
 | Running | `0` (never fills while running) |
 | Idle / near-idle | `-1.0` (drains) |
 | Excitement at or above `CALM_THRESHOLD` | `0` (frozen, never drains) |
@@ -38,8 +38,8 @@ other, and they are what makes the walk the game:
 
 - A whole day of undisturbed street walking reaches about **76** of 100. The street is real
   progress and can never be enough, so circling the starting block cannot win a day.
-- A calm stretch clears the meter in **11.3s** in a four-block zone and **5.7s** in a single
-  block, and the walk out has already contributed. A second in a park is worth twenty-one on the
+- A calm stretch clears the meter in **14.9s** in a four-block zone and **7.4s** in a single
+  block, and the walk out has already contributed. A second in a park is worth sixteen on the
   pavement, because the park has to be *obviously* the answer. **The reward moves whenever the walk
   to it gets harder**: everything between the doorstep and the park — a solid catalogue, a crowd
   that bites, a pacing man, a robber — is spent on the way there, which is where the day is meant
@@ -50,15 +50,15 @@ other, and they are what makes the walk the game:
 
 **And the calm has to be big enough to walk in.** The three rates above are jointly sufficient for
 a *lap*: progress requires motion, so a calm area smaller than a stretch of walking is somewhere you
-circle rather than somewhere you go. A four-block calm zone is 704px square — 10.8s corner to corner
-against the 11.3s a full meter takes — so the calm is a route. A **2×1** zone is the same claim on
-one axis: 704px long, 7.7s end to end against the 8.0s two blocks fill in. Both margins are narrow
+circle rather than somewhere you go. A four-block calm zone is 928×880px — 13.9s corner to corner
+against the 14.9s a full meter takes — so the calm is a route. A **2×1** zone is the same claim on
+one axis: 928px long across or 880px up, 10.1s or 9.6s end to end against the 10.5s two blocks fill in. Both margins are narrow
 and it is the relationship rather than either number that has to survive: **a calm area must be more
 than one lap wide.** See `docs/CITY.md`, "Calm zones".
 
 **The rate is a curve over the lot's size, and it exists to pay for that lap rather than to be
-generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **21x for four
-blocks, 29.7x for two, 42x for one.**
+generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **16x for four
+blocks, 22.6x for two, 32x for one.**
 
 **It divides by the side rather than by the block count**, and that is the trap in it: a 1x1
 against a 2x2 is a factor of two in width and *four* in area, so dividing by blocks makes a single
@@ -603,8 +603,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 1. **The road itself.** The carriageway is painted, permanent and learnable, and the kerb is
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
-2. **The horn.** A car sounds it at anybody standing in or beside its way, `1.6 s` of its own travel
-   before its strike reaches her on a road of 64px. Its way is the way it will drive: straight on, or,
+2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
+   before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
    committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
    sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
    that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
@@ -614,8 +614,7 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 
    | Road | At least, to be fair | The horn |
    | --- | --- | --- |
-   | 64px | `64 × 2 / 92 = 1.39 s` | 1.6 s |
-   | 96px | 2.09 s | 2.2 s |
+   | 96px | `96 × 2 / 92 = 2.09 s` | 2.2 s |
    | 128px | 2.78 s | 2.9 s |
 
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
@@ -915,7 +914,7 @@ stands on whose line lies in a strip the body leaves free, between it and the si
 28px (`SidewalkStance.HER_WIDTH`), is shut to the crowd's walkers in the rows the body stands in
 (`BodyStance.lanes_beside_it_she_cannot_pass()`), as the tile under the body is, and a walker she
 pushes is not pushed into it. A van parked on a street running across stands with 27px free up the
-screen of it, or what its sidewalk has (20px on a sidewalk of 64), so the lane in that strip is shut: the one
+screen of it, so the lane in that strip is shut: the one
 along the houses on the north sidewalk, the one at the curb on the south. The footway is shut with it,
 and a walker turns round at the van as she must rather than slipping by. The same holds wherever a
 body leaves such a strip: at the nose of the reversing lorry, which leaves 20px toward the curb, and
@@ -1113,7 +1112,7 @@ opens it), with no flag.
   before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`, started by
   `Main._step_her_out_of_the_door()` as the day is planned, which every way into days 1 and 2 passes: the
   title's press, a brief's continue, the opening shot, a summary's continue, a lost day's retry; the walk
-  waits behind whatever screen has the game paused). The walk is 64 px down (about 6 more of
+  waits behind whatever screen has the game paused). The walk is 66 px down (about 6 more of
   overshoot) and she is turned after about a second. The day's clock runs through it and the camera
   follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
   starts her elsewhere and the walk is left out. Every other day she stands where she appeared, facing
@@ -1133,8 +1132,8 @@ opens it), with no flag.
 Nothing is loaded upfront: the crowd and the events exist in the few blocks around the player and
 nowhere else.
 
-**The city is 160×160 tiles and the visible world is 640×360 px — about 20×11 tiles, well under one
-percent of it — the same on every screen.** The window letterboxes to that aspect rather than
+**The city is 6976×6400 px (194×182 tiles) and the visible world is 640×360 px, well under one
+percent of it, the same on every screen.** The window letterboxes to that aspect rather than
 showing more city on a wider monitor, so a measurement stated in world px means the same thing for
 every player. A city-wide population is divided by that before any of it reaches the player,
 which is how a hundred cars read as a street you can ignore. The licence for spending the budget
@@ -1677,8 +1676,8 @@ telegraphs").
 
 Parks, quiet squares, forests and courtyards are `CALM` tiles. Inside them:
 
-- Sleepiness gain ×`21` in a four-block zone, more in a smaller one — a second in a park is worth
-  twenty-one on the street. Only calm ground fills the sleepiness bar at all, which is why that half
+- Sleepiness gain ×`16` in a four-block zone, more in a smaller one — a second in a park is worth
+  sixteen on the street. Only calm ground fills the sleepiness bar at all, which is why that half
   stays a threshold rather than a rate.
 - Excitement decay ×`2.0`, so the park reads on **both** bars — a full meter clears in eight and a
   third seconds of walking under the trees, which is fast enough to be worth the walk and slow

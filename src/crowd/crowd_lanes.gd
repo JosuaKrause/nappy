@@ -69,7 +69,7 @@ static func walkable_offsets(map: CityMap, vertical: bool, index: int,
 ##
 ## A road you have to wait for is the hazard it is meant to be. A road that can only be crossed at
 ## a zebra is *also* fine — traffic gives way there, and the generator puts one at every junction,
-## so nowhere on a street is more than seven tiles from one. What is not fine is a road that cannot
+## so nowhere on a street is more than half a block from one. What is not fine is a road that cannot
 ## be crossed at all and does not say so.
 ##
 ## At 5.0 the arterial keeps the noise floor it has to keep (see `tests/crowd_rig.gd`, "a busy

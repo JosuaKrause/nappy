@@ -11,16 +11,15 @@ extends RefCounted
 ## test hands the shadows a drawer that records what it is told to draw instead of drawing it, and
 ## checks it against the footprints, without reading what the shadows hold.
 
-const TILE := BuildingShadows.TILE
-
-## Draws `tiles` on `canvas`, in world coordinates (every chunk sits at the origin): each full tile
-## whole, each corner triangle as the half of its tile on the building's side of the cut from
-## its north-east corner to its south-west corner, and what falls from the roofs.
-func draw(canvas: CanvasItem, tiles: BuildingShadows.Tiles) -> void:
+## Draws `tiles` on `canvas`, in world coordinates (every chunk sits at the origin), each tile where
+## the map's grid (`grid`) lays it: each full tile whole, each corner triangle as the half of its tile
+## on the building's side of the cut from its north-east corner to its south-west corner, and what
+## falls from the roofs.
+func draw(canvas: CanvasItem, tiles: BuildingShadows.Tiles, grid: TileGrid) -> void:
 	for tile in tiles.full:
-		canvas.draw_rect(Rect2(Vector2(tile) * TILE, Vector2.ONE * TILE), _dark())
+		canvas.draw_rect(grid.rect_of(Rect2i(tile, Vector2i.ONE)), _dark())
 	for tile in tiles.triangles:
-		canvas.draw_colored_polygon(ShadeArea.corner_of_tile(tile), _dark())
+		canvas.draw_colored_polygon(ShadeArea.corner_of_tile(tile, grid), _dark())
 	shade(canvas, tiles.fallen)
 
 ## Fills `area` on `canvas`, in `canvas`'s own space, in one command.

@@ -1461,9 +1461,11 @@ func _test_the_crowd_stays_in_the_field(t: TestRunner) -> void:
 	# is that way does.
 	# The furthest anybody may legitimately be: the far edge of the field (the half extent a field
 	# over this map has here, `CrowdField.half_extent()`), plus the depth of the band agents enter
-	# through, plus the tile of slack the boundary test allows.
+	# through, plus a junction box: a car on its turn across a box follows its arc and is asked
+	# whether it has left the field only once off it (`CarStrategy.begin_frame()`), so it may be a
+	# box's length further behind.
 	var reach := CrowdField.new(_city.map(), start).half_extent() + CrowdAgent.ENTRY_SPREAD \
-			+ Tuning.TILE_SIZE
+			+ _city.map().lattice().widest_street_px()
 	var stragglers := 0
 	var worst := 0.0
 	var ahead := 0
@@ -1785,7 +1787,12 @@ func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner
 	crowd.use_focus(FakeCrowdFocus.new(at))
 	crowd.let_cars_in()
 	crowd.start_day(1, _rng(1), at)
-	var patch := Rect2(at + Vector2(-2000.0, -2000.0), Vector2(2000.0, 4000.0))
+	# West of her, up to the near side of the street up the screen west of her, so the box's cars
+	# outside it drive on two streets up the screen and more: a car that leaves the box across the
+	# screen comes back in at its other edge, inside the patch, and only those up and down stay out.
+	var up := _city.map().lattice().up()
+	var edge := up.start_px(up.index_at_px(at.x))
+	var patch := Rect2(at + Vector2(-2000.0, -2000.0), Vector2(edge - at.x + 2000.0, 4000.0))
 	var inside := _cars_out_of_sight_in(patch)
 	var outside := _cars_on_the_road() - inside
 	t.check(inside >= 2 and outside >= 2,

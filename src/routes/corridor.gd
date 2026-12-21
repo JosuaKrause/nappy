@@ -118,8 +118,8 @@ static func of(tree: RouteTree) -> Corridor:
 ##
 ## It is a list of **junction coordinates** rather than a question about a tile, which is the one
 ## place this class answers in the tree's own units: the rule stated over it (`RouteLineRule`)
-## floods a whole junction **box** with the sidewalks she walks to it, and a box is six tiles
-## square. A per-tile answer would say *this tile is in a route
+## floods a whole junction **box** with the sidewalks she walks to it, and a box is seven tiles
+## by six. A per-tile answer would say *this tile is in a route
 ## junction* and could not say *that crossing is still open*, which is the whole question.
 func route_junctions() -> Array[Vector2i]:
 	return _junctions
@@ -156,7 +156,7 @@ func depth(tile: Vector2i) -> int:
 ##
 ## `depth()` answers a street tile at the grain of its whole street, because a price is a fact about
 ## ground a player may be anywhere across. **Where a thing may *stand* is a different question**: a
-## street's six tiles are a sidewalk cell, a road cell and a sidewalk cell, the growth graph refuses
+## street's tiles are a sidewalk cell, a road cell and a sidewalk cell, the growth graph refuses
 ## the road cells between two junctions, and a branch therefore runs along *one* sidewalk of a
 ## street rather than down the middle of it. So the sidewalk across the street from a route is
 ## ground the route never touches, although the street it belongs to is the route's own — which is

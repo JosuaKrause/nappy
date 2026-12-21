@@ -23,8 +23,8 @@ const EVENT_PRECINCT_WEIGHT := 4
 ## enough that a café and a shouting man can share a corner, far enough that neither is drawn
 ## inside the other.
 const EVENT_SPACING_ANY := 64.0
-## Two events of the same kind never land closer than this. A block is 256px across, so this
-## is "not on the same stretch of pavement" — the objection was never to seeing a second dog
+## Two events of the same kind never land closer than this. A block is 320px across, so this is
+## most of one: "not on the same stretch of pavement" — the objection was never to seeing a second dog
 ## walker, it is to seeing it thirty pixels from the first, which reads as a duplicate rather
 ## than as a second incident.
 const EVENT_SPACING_SAME := 256.0
