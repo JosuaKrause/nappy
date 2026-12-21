@@ -341,7 +341,8 @@ func _test_the_dawn_reads_a_silent_body_where_it_stands(t: TestRunner) -> void:
 
 ## **A row that stands outside its bounds is refused on load** (`SidewalkStance.refusal_of()`, which `EventDef.validate()`
 ## asks): each a row the catalogue could be given by a change of one number or one word, with what is refused worked out by hand
-## on the game's sidewalk of 64px, and beside it the row a little wider or narrower that is not.
+## on the game's sidewalks, 80px on a street running up and 72px on one running across, in two tiles each, and beside it the
+## row a little wider or narrower that is not.
 func _test_a_row_outside_its_bounds_is_refused(t: TestRunner) -> void:
 	var parked := EventDef.Pavement.PARKED
 	var at_the_kerb := EventDef.Pavement.AT_THE_KERB
@@ -349,16 +350,18 @@ func _test_a_row_outside_its_bounds_is_refused(t: TestRunner) -> void:
 	var any := EventDef.Pavement.ANY
 	# What it is, half of how wide, the lane it wants, whether it says it leaves her one, whether it is refused.
 	for case: Array in [
-		# On a street running up, (64 - 2 * 3) / 2 = 29 on each side, and 64 - 2 * 5 is 27 on each.
+		# On a street running up, (80 - 2 * 3) / 2 = 37 on each side, and (80 - 2 * 13) / 2 is 27 on each.
 		["a pole parked on its sidewalk", 3.0, parked, false, true],
-		["a narrow cart parked on its sidewalk", 5.0, parked, false, false],
-		# 64 - 16 - 19 = 29, and 64 - 16 - 22 = 26.
+		["a narrow cart parked on its sidewalk", 13.0, parked, false, false],
+		# From the middle of the curb's tile, 54px into a sidewalk of 72: 54 - 19 = 35, and 54 - 27 = 27.
 		["a cart at the curb that does not say it leaves a lane", 19.0, at_the_kerb, false, true],
 		["the same cart saying so", 19.0, at_the_kerb, true, false],
-		["a van at the curb that says it leaves one", 22.0, at_the_kerb, true, true],
-		["a crate against the houses", 11.0, building, false, false],
-		["the same crate that says it leaves a lane, and leaves 37", 11.0, building, true, false],
-		["a crate against the houses that says so and leaves 24", 24.0, building, true, true],
+		["a van at the curb that says it leaves one", 27.0, at_the_kerb, true, true],
+		# Backed no further than leaves 27 at its nose: 80 - 27 - 2 * 13 = 27 behind it on a street running up.
+		["a crate against the houses", 13.0, building, false, false],
+		# From the middle of the tile along the houses, 18px into a sidewalk of 72: 72 - 18 - 13 = 41, and 72 - 18 - 28 = 26.
+		["the same crate that says it leaves a lane, and leaves 41", 13.0, building, true, false],
+		["a crate against the houses that says so and leaves 26", 28.0, building, true, true],
 		["a box in the middle", 3.0, any, false, true],
 		["a stall in the middle", 24.0, any, false, false],
 	]:

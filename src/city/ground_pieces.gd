@@ -98,6 +98,18 @@ const _ROWS := {
 	GroundTiles.ALLEY_CRACKED_BROKEN_B: [Kind.MARK, GroundTiles.ALLEY],
 }
 
+## **A zebra's stripes begin where its road begins**, so a crossing's floor repeats from its road's edge and not from
+## the world's: the axis its stripes repeat along, `Vector2i(1, 0)` over a street running up (the road's edge is a
+## column), `Vector2i(0, 1)` over one running across (a row), and zero for every other source, which repeats from
+## the world's corner. Laid from the world's, a road whose edge is not on the picture's repeat starts on a sliver of
+## a stripe and ends on a cut one.
+static func repeats_from_its_road(source: int) -> Vector2i:
+	if source == GroundTiles.CROSSING_V:
+		return Vector2i(1, 0)
+	if source == GroundTiles.CROSSING_H:
+		return Vector2i(0, 1)
+	return Vector2i.ZERO
+
 ## Whether `source` has a row: one that has none cannot be laid.
 static func has_row(source: int) -> bool:
 	return _ROWS.has(source)

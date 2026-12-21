@@ -83,7 +83,7 @@ const BACK_FROM_THE_BOX: Array[int] = [0, 6]
 ## its row to be created, and the most it watches one.
 const FIRST_AFTER := 0.5
 const WAIT_FOR_ONE := 3.0
-const WATCH_FOR := 36.0
+const WATCH_FOR := 48.0
 ## Watched longer than this, a row was followed a good while.
 const LONG_WATCH := 15.0
 ## How long a car leaving may stand in her view before it counts as standing.

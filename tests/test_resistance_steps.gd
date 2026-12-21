@@ -887,8 +887,10 @@ func _test_the_sabotage_silences_the_city(t: TestRunner) -> void:
 	t.check(finale != null, "the last night has a contact")
 	t.check(finale != null and finale.needs_goal, "and it is the finale's own")
 	var door := _city.map().power_station_door_position()
-	t.check(director.contact_position().distance_to(door) <= Tuning.TILE_SIZE,
-			"the contact stands on the pavement in front of the power station's front door")
+	var apart := _city.map().world_to_tile(director.contact_position()) - _city.map().world_to_tile(door)
+	t.check(absi(apart.x) + absi(apart.y) <= 1,
+			"the contact stands on the pavement in front of the power station's front door, its tile or the next (%s and %s)"
+			% [director.contact_position(), door])
 	t.check(director.red_arrow_target() == director.contact_position(),
 			"and the red arrow points at it")
 	if finale:

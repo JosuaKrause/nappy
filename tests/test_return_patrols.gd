@@ -239,8 +239,13 @@ func _test_each_patrol_comes_within_its_rigged_bag(t: TestRunner) -> void:
 	var x := EventDirector.RETURN_PATROL_WITHIN_THE_NEXT
 	t.check(director.owed() > count * x, "the day owes more than the patrols' bags (%d)"
 			% director.owed())
-	var walk := Walk.new(director, map)
-	walk.turns_short_by = FAR_FROM_AN_END
+	# She walks on the spot halfway along a block of the main road's sidewalk, where a patrol sent down
+	# her carriageway always has room: one that waits for room (she is in a junction box, where none is
+	# sent toward her) comes after the marbles handed out meanwhile, which is no lateness of its bag.
+	var mid_block := map.tile_to_world(Vector2i(0, Lattices.across().block_middle(
+			map.size_in_tiles().y / Lattices.across().period() / 2))).y
+	var walk := Walk.new(director, map, Vector2(CrowdLanes.arterial_pavement(map).x, mid_block))
+	walk.on_the_spot = true
 	# She walks a minute before the baby is asleep and the return is owed.
 	walk.hand_outs(60.0)
 	director.owe_the_return(RETURN_DAY, 0)

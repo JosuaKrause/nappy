@@ -85,9 +85,10 @@ func _test_the_walk_on_tiles_of_different_sizes_agrees_with_the_even_one(t: Test
 			"a line across the middle of the wall on uneven tiles is blocked")
 	t.check(not uneven.wall_between(Vector2(40.0, 20.0), Vector2(440.0, 20.0)), "a line across the open ground is not")
 
-## A `width`×`height` map of sidewalk with the given tiles built on.
+## A `width`×`height` map of sidewalk with the given tiles built on, on streets of square tiles
+## (`Lattices.square_tiles()`), which every case's pixels are worked out by hand on.
 func _map_with(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:
-	var map := CityMap.new(Lattices.game(), Vector2i(width, height))
+	var map := CityMap.new(Lattices.square_tiles(), Vector2i(width, height))
 	map.fill_rect(Rect2i(0, 0, width, height), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)

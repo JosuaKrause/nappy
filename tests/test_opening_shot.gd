@@ -29,13 +29,12 @@ func _route() -> TutorialRoute:
 	return TutorialRoute.new(null, home, streets, junctions, Vector2i(3, 3), Rect2i())
 
 func _centre(junction: Vector2i) -> Vector2:
-	return (Lattices.game().box_middle(junction)) \
-			* Tuning.TILE_SIZE
+	return Lattices.game().grid().rect_of(Lattices.game().box_rect(junction)).get_center()
 
 func _test_the_line_runs_from_the_park_back_along_the_route(t: TestRunner) -> void:
 	var line := OpeningShot.line_for(_route(), Lattices.game())
 	t.check(line.size() == 4, "the park and three junctions, short of her view (%d)" % line.size())
-	var park := Rect2(Lattices.game().block_rect(Vector2i(3, 3))).get_center() * Tuning.TILE_SIZE
+	var park := Lattices.game().grid().rect_of(Lattices.game().block_rect(Vector2i(3, 3))).get_center()
 	t.check(line[0] == park, "it starts on the park's block")
 	t.check(line[1] == _centre(Vector2i(3, 3)) and line[2] == _centre(Vector2i(2, 3))
 			and line[3] == _centre(Vector2i(2, 2)),
