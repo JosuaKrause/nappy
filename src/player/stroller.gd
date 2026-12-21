@@ -1193,7 +1193,8 @@ func is_idle() -> bool:
 ## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running.
 func run_excess_ratio() -> float:
 	var excess := current_speed() - _walking_speed()
-	if excess <= 0.0:
+	# Trial only: rounding on a slant is no run.
+	if excess <= 0.05:
 		return 0.0
 	return clampf(excess / (_running_speed() - _walking_speed()), 0.0, 1.0)
 
