@@ -6,7 +6,9 @@
 
 **What is on the bodies:** neither body has a parcel drawn on its side, the player's word (inbox #2292 in teal-magpie). The truck's open back is drawn, its inside the darkest of three the player was shown (inbox #2288 in teal-magpie, inbox #2298 in jolly-newt), and is seen only if a truck stands another way than heading east, which is the one way the game parks it.
 
-**What stays:** the row `delivery_van` (it stands parked on the sidewalk and is solid), each body's size on the ground, and the clean and the sprayed version of the entry quiet-bunny.
+**The boxy truck is the one modelled at the mail truck's scale** (the record busy-marten), 148 by 54.2 pixels on the ground; its look waits on the player's yes (the review item busy-marten). The plain van is made again at that scale too (inbox #2512 in olive-hawk).
+
+**What stays:** the row `delivery_van` (it stands parked on the sidewalk and is solid), and the clean and the sprayed version of the entry quiet-bunny.
 
 **What is judged:** a street with both bodies and the unmarked van, whose own model tells it apart at a glance.
 

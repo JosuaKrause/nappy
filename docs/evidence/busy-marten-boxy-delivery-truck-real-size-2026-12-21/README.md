@@ -1,7 +1,7 @@
 # The boxy delivery truck at the mail truck's scale
 
 For the queue entry busy-marten. The player, of the mail truck's size beside her: "I'm okay with sizes like the mail truck"; "a lot
-of the other ones look too small"; "we don't have to match real world size exactly every time" (inbox #2512). So the tall boxy
+of the other ones look too small"; "we don't have to match real world size exactly every time" (inbox #2512 in olive-hawk). So the tall boxy
 delivery truck they said yes to is modelled again, as large as people need it to be. Nothing in the game changes.
 
 **Claim.** It is 5.92 m long and 3.20 m high to its roof, 25 pixels a metre like the people and the houses; a person walks in at its
