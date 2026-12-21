@@ -58,11 +58,11 @@ const PEDESTRIAN_INTENSITY := 4.2
 ## arterial has to stay between the walking decay and three times it, which is `tests/crowd_rig.gd`
 ## and is the one place the noise floor is pinned to anything.
 ##
-## **And 104 is still wider than the street it is on.** A corridor is six tiles — 192px — and a
-## car's field is 208px across, so every tile of both footways is inside it, and the frontage lane,
-## the furthest place from a carriageway there is, sits 64px from the nearer lane centre. Nowhere on
-## an ordinary street is out of the traffic's earshot, which is most of why the noise floor measures
-## flat across a pavement.
+## **And 104 still reaches across the sidewalk beside the car.** A street is 240 or 288px and a
+## car's field 208px across, so from the nearer lane's centre it covers the whole sidewalk out to
+## the building fronts, 96 or 102px away, and with cars both ways every tile of both footways is
+## inside one. Nowhere on an ordinary street is out of the traffic's earshot, which is most of why
+## the noise floor measures flat across a pavement.
 const CAR_INTENSITY := 5.4
 
 var _agent: CrowdAgent

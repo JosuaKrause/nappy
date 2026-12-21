@@ -382,6 +382,12 @@ func _test_the_hall_is_lit_only_on_the_last_night(t: TestRunner) -> void:
 			"on the last night, with the power on, the hall is lit (%s)" % [band])
 	var yards := front.pictures().count(Building.POWER_STATION_YARD)
 	t.check(yards == 1, "and its yard is stood beside it, once (%d)" % yards)
+	var gravel := {}
+	for entry in front.shown():
+		if entry.colour == Palette.STATION_YARD_GRAVEL:
+			gravel[entry.at] = true
+	t.check(gravel.size() == 8 * 8, "on gravel that covers the whole of its block (%d cells of %d)"
+			% [gravel.size(), 8 * 8])
 	front.draws.clear()
 	hall.switch_power(false)
 	await UI.frames(t, 2)

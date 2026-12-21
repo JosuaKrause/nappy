@@ -690,8 +690,8 @@ static func stand_door(rows: EventCatalogue, map: CityMap, segment: StreetNetwor
 ## (`EventDef.detain_distance()`, 80px from a hut's centre) reaches the main road's sidewalk
 ## walking past the door and none of the junction's own sidewalk, where her route crosses the main
 ## road without meeting the door. At the segment's mouth tile the take-in covers 8 to 12 of the
-## junction box's 16 sidewalk tiles. Two tiles in puts the nearest box tile 96px from a hut's
-## centre. Doors off the main road stand on the mouth tile. The inset row is where a through-alley
+## junction box's 16 sidewalk tiles. Two tiles in puts the nearest box tile's centre 100px or more from
+## a hut's centre. Doors off the main road stand on the mouth tile. The inset row is where a through-alley
 ## opens on the street beside it, so an alley's mouth body there stands a tile deeper
 ## (`SealPlanner.alley_mouth_body_rect()`).
 const MAIN_ROAD_DOOR_INSET := 2

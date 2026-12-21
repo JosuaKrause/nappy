@@ -60,9 +60,10 @@ func _test_the_citys_events_move_by_the_navigator_the_city_built(t: TestRunner, 
 
 # ---------------------------------------------------------------------- ground ---
 
-## Twelve tiles square of open sidewalk, to put solids on by hand.
-static func _yard(size := Vector2i(12, 12)) -> CityMap:
-	var map := CityMap.new(Lattices.game(), size)
+## Twelve tiles square of open sidewalk, to put solids on by hand: on square tiles of 32 px (`Lattices.square_tiles()`),
+## which the cases' px are worked out on, unless another lattice is named.
+static func _yard(size := Vector2i(12, 12), lattice: StreetLattice = null) -> CityMap:
+	var map := CityMap.new(lattice if lattice != null else Lattices.square_tiles(), size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
 	return map
 
@@ -70,7 +71,7 @@ static func _yard(size := Vector2i(12, 12)) -> CityMap:
 ## its east side by a column of building and shut by `close_streets()`: the map's own closure, which
 ## closes the ground the street's two barriers cut off from the doorstep.
 static func _yard_with_a_street_shut() -> CityMap:
-	var map := _yard(Lattices.game().box_origin(Vector2i.ONE * 2))
+	var map := _yard(Lattices.game().box_origin(Vector2i.ONE * 2), Lattices.game())
 	var street := map.street_network().by_key(Vector3i(0, 0, 1))
 	var wall := street.tile_rect()
 	map.fill_rect(Rect2i(Vector2i(Lattices.up().width(), wall.position.y), Vector2i(1, wall.size.y)),
@@ -289,7 +290,7 @@ func _sampled_clear_of(solids: Dictionary, map: CityMap, from: Vector2, to: Vect
 
 ## A 10×10 map of sidewalk with the given tiles built on, for the stepper's exact cases.
 func _a_small_map(buildings: Array[Vector2i]) -> CityMap:
-	var map := CityMap.new(Lattices.game(), Vector2i(10, 10))
+	var map := CityMap.new(Lattices.square_tiles(), Vector2i(10, 10))
 	map.fill_rect(Rect2i(0, 0, 10, 10), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)
@@ -538,7 +539,7 @@ func _test_a_car_sees_her_off_street_ground(t: TestRunner) -> void:
 ## its crossing when a whole run would have: when she, walked up by its lead, gets there.
 func _test_a_cut_crossing_still_meets_her_line_on_time(t: TestRunner) -> void:
 	var cat := Shipped.rows().by_id("cat_dash")
-	var whole := float(Lattices.up().width()) * TILE
+	var whole := Lattices.up().width_px()
 	var on_time := cat.telegraphs_for() + whole / cat.speed()
 	for run: float in [whole, whole * 0.5, TILE]:
 		var instance := EventInstance.new()
@@ -687,7 +688,7 @@ func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) ->
 			if collision.shape is CapsuleShape2D \
 					and not is_zero_approx(fposmod(collision.global_rotation, PI * 0.5)):
 				turned_capsules += 1
-			for tile in _tiles_under_collision(collision):
+			for tile in _tiles_under_collision(collision, map.grid()):
 				if not tiles.has(tile):
 					tiles.append(tile)
 		tiles.sort()
@@ -718,7 +719,7 @@ func _test_a_turned_rectangle_body_covers_its_pieces_tiles(t: TestRunner) -> voi
 		t.add_child(body)
 		var tiles: Array[Vector2i] = []
 		for child in body.get_children():
-			for tile in _tiles_under_collision(child as CollisionShape2D):
+			for tile in _tiles_under_collision(child as CollisionShape2D, TileGrid.even()):
 				if not tiles.has(tile):
 					tiles.append(tile)
 		var recorded := StandingPiece.new(at, shape, axis, TileGrid.even()).tiles()
@@ -738,19 +739,19 @@ func _solid_body_of(instance: EventInstance) -> StaticBody2D:
 			return child
 	return null
 
-## The tiles one collision shape covers where it stands: the tiles whose middle lies inside the
+## The tiles of `grid` one collision shape covers where it stands: the tiles whose middle lies inside the
 ## shape the engine collides with, and the tile its own middle stands on.
-func _tiles_under_collision(collision: CollisionShape2D) -> Array[Vector2i]:
+func _tiles_under_collision(collision: CollisionShape2D, grid: TileGrid) -> Array[Vector2i]:
 	var at := collision.global_position
 	var reach := _reach_of(collision.shape)
-	var covered: Array[Vector2i] = [Vector2i(floori(at.x / TILE), floori(at.y / TILE))]
+	var covered: Array[Vector2i] = [grid.tile_at(at)]
 	var inverse := collision.global_transform.affine_inverse()
-	var low := Vector2i((at - Vector2.ONE * reach) / TILE).min(covered[0])
-	var high := Vector2i((at + Vector2.ONE * reach) / TILE).max(covered[0])
+	var low := grid.tile_at(at - Vector2.ONE * reach).min(covered[0])
+	var high := grid.tile_at(at + Vector2.ONE * reach).max(covered[0])
 	for y in range(low.y - 1, high.y + 2):
 		for x in range(low.x - 1, high.x + 2):
 			var here := Vector2i(x, y)
-			if not covered.has(here) and _holds(collision.shape, inverse * _centre(here)):
+			if not covered.has(here) and _holds(collision.shape, inverse * grid.middle_of(here)):
 				covered.append(here)
 	return covered
 
@@ -789,7 +790,7 @@ func _test_a_closure_barrier_stands_on_closed_ground(t: TestRunner, city: City) 
 				continue
 			stood += 1
 			var box := (body.get_child(0) as CollisionShape2D).shape as RectangleShape2D
-			for tile in GroundShape.rect(box.size * 0.5).tiles_under(TileGrid.even(), mouth):
+			for tile in GroundShape.rect(box.size * 0.5).tiles_under(map.grid(), mouth):
 				if not map.is_closed(tile):
 					outside += 1
 	t.check(lines > 0, "the day has barrier lines to check (%d)" % lines)

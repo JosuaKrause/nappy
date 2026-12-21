@@ -11,8 +11,8 @@
  "anchors": {
   "start": {
    "world": [
-    1668,
-    2262
+    2276,
+    2824.75
    ]
   }
  },
@@ -27,44 +27,44 @@
   "posters": [
    {
     "at": [
-     1680,
-     2256
+     2288,
+     2818
     ],
     "kind": "rules"
    },
    {
     "at": [
-     1712,
-     2256
+     2320,
+     2818
     ],
     "kind": "curfew"
    },
    {
     "at": [
-     1744,
-     2256
+     2384,
+     2818
     ],
     "kind": "rules"
    },
    {
     "at": [
-     1776,
-     2256
+     2416,
+     2818
     ],
     "kind": "leader"
    }
   ]
  },
  "playback": {
-  "walk": "2.6@45@",
-  "duration": 2.6,
-  "capture_at": 0.3,
+  "walk": "3.2@46@",
+  "duration": 3.2,
+  "capture_at": 0.37,
   "camera": {
    "zoom": 1.5
   },
   "observations": [
    {
-    "tick": 3,
+    "tick": 4,
     "subject": "player",
     "condition": "moving"
    }

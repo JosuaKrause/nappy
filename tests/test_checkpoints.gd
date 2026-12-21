@@ -383,9 +383,10 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 					var along := x if across_x else y
 					lo = mini(lo, along)
 					hi = maxi(hi, along + 1)
-		var origin: Vector2 = (drawn["rect"] as Rect2).position
-		var first := origin.x if across_x else origin.y
-		span = Vector2(first + lo, first + hi)
+		var rect: Rect2 = drawn["rect"]
+		var first := rect.position.x if across_x else rect.position.y
+		var stretch := rect.size.x / image.get_width() if across_x else rect.size.y / image.get_height()
+		span = Vector2(first + lo * stretch, first + hi * stretch)
 	instance.free()
 	atlas.release(EventPictures.ATLAS_GROUP)
 	return span
@@ -2032,7 +2033,7 @@ func _test_a_raised_boom_does_not_open_the_checkpoint_for_her(t: TestRunner) -> 
 
 	var axis := Vector2.RIGHT
 	var centre := Vector2(7000.0, 7000.0)
-	var gate := GateState.new(centre + Vector2(0.0, 64.0))
+	var gate := GateState.new(centre + Vector2(0.0, _street_door_hut_offset(false)))
 	gate.set_boom_up(true)
 	var hut := _stand(manager, [_door_plan("checkpoint_hut", centre, axis),
 			_door_plan("checkpoint_gate", gate.ground_point(), axis, gate)] as Array[EventPlan])[0]
@@ -2096,12 +2097,13 @@ func _street_door_rig(t: TestRunner, along := Vector2.ZERO, park := Vector2i(-1,
 	return {"city": city, "gate": gate, "huts": huts, "stroller": stroller, "state": state, "map": map}
 
 ## The middle of the carriageway of the third street running across the screen (street 2), level with the middle of
-## tile 38 along it, in the block between its second and third junction boxes; of the third running up the screen
-## where `north_south`, in the same span of rows: where `_street_door_rig()` lays a door's gate.
+## the block after its third junction box; of the third running up the screen where `north_south`, level with the
+## middle of the same block: where `_street_door_rig()` lays a door's gate.
 static func _street_door_at(north_south: bool) -> Vector2:
-	var along := Lattices.px_at(Vector2(38.5, 38.5))
 	var street := Lattices.game().streets(north_south)
-	return Vector2(street.middle_px(2), along.y) if north_south else Vector2(along.x, street.middle_px(2))
+	var cross := Lattices.game().cross_streets(north_south)
+	var along := (cross.end_px(2) + cross.start_px(3)) * 0.5
+	return Vector2(street.middle_px(2), along) if north_south else Vector2(along, street.middle_px(2))
 
 ## How far either side of the gate, across its street, a hut of the door stands: on the middle of each sidewalk, as
 ## `StreetSpread.by_bands()` lays them, half the road and half a sidewalk from the street's middle.

@@ -524,15 +524,16 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 	t.check(rig.locations.taken.size() == 1 and rig.locations.taken[0][0] == ahead,
 			"and the location is taken for the day")
 
-## **Her path reaches from the outer lane of her street to the outer lane across it, and no further**, on the game's
-## lattice, on one whose streets are seven tiles wide up the screen and six across it, and on the widths the player chose:
+## **Her path reaches from the outer lane of her street to the outer lane across it, and no further**, on square tiles,
+## on a lattice whose streets are seven tiles wide up the screen and six across it, and on the game's, the widths the
+## player chose:
 ## she walks down a street running up the screen, the widest, in the middle of the lane against the buildings, 160, 192
 ## and 248 px from the middle of the lane against the buildings opposite, and a location there is laid on; 4 px nearer
 ## her own wall it is out of her path. Where everything stands is the map's own grid's answer, whose tiles are not
 ## all 32 px.
 func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
-	for pair: Array in [[Lattices.game(), 160.0], [Lattices.seven_up_six_across(8, 2), 192.0],
-			[Lattices.the_players_streets(), 248.0]]:
+	for pair: Array in [[Lattices.square_tiles(), 160.0], [Lattices.seven_up_six_across(8, 2), 192.0],
+			[Lattices.game(), 248.0]]:
 		var lattice: StreetLattice = pair[0]
 		var far_lane := lattice.up().width() - 1
 		var first := lattice.across().end_of(0)

@@ -16,8 +16,8 @@ const ROAD := 1
 ##
 ## **The outer two stand flush with the edges, never past them.** A street's cross-section ends at
 ## the buildings either side, so a body centred half a share from the edge reaches past it by
-## however much its radius is more than half a share: the barricade, at 62px, two to the 192px
-## street, stood 14px into the buildings, and the carts were drawn over the roofs. *(Inbox #785 in minty-lemur,
+## however much its radius is more than half a share: the barricade, at 62px, three to a 288px
+## street, would stand 14px into the buildings, and its carts be drawn over the roofs. *(Inbox #785 in minty-lemur,
 ## 2026-10-18: "I saw wood on the roof for example")* So the first and last stand one radius in from
 ## their edges and the rest are spread evenly between them. The copy count is unchanged, so the
 ## neighbours stand closer rather than further apart and still touch. One body wider than the rect is
@@ -39,9 +39,8 @@ static func by_reach(world: Rect2, horizontal: bool, radius_in: float) -> Array[
 ## and the road's `ROAD`, whatever the street's width, asked of the street's section
 ## (`StreetSection.sidewalk_middle_px()`, `width_px()`) and not counted by a body's radius: what a region wall's
 ## and a door's three bodies are placed by. On a street of 192px these are the three places a 32px radius
-## spreads over (`by_reach()`), so the game's own streets are unchanged; a street of 224px has the same
-## three, a body each on the ground it is for, where an even spread by radius lays four and puts a hut on the
-## road.
+## spreads over (`by_reach()`); the game's own streets of 240 and 288px have the same three, a body each on
+## the ground it is for, where an even spread by radius lays four or five and puts a hut on the road.
 static func by_bands(world: Rect2, horizontal: bool, street: StreetSection) -> Array[Vector2]:
 	var offsets: Array[float] = [
 		street.sidewalk_middle_px(0),
