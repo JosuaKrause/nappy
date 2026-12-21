@@ -193,7 +193,7 @@ func dismiss() -> void:
 func is_showing() -> bool:
 	return _root.visible
 
-## Whether the screen up is a lost day's, or a lost section's, outcome screen.
+## Whether the screen up is a loss's: a lost day's or lost section's outcome screen, or `GAME OVER`.
 func shows_a_loss() -> bool:
 	return is_showing() and _raised_for_a_loss
 

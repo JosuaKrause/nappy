@@ -25,7 +25,8 @@ var _brief := ""
 ## Whether the continue button shows. Not on an ending (Playtest 28 finding 4: "the game over screen
 ## cannot have a continue button"): the held restart stays, and every other screen carries on.
 var shows_continue := true
-## Whether the screen is the outcome of a lost day, or of a lost section of the escape.
+## Whether the screen is the outcome of a loss: a lost day, a lost section of the escape, or the
+## `GAME OVER` of a run lost.
 var _tells_a_loss := false
 
 ## The body's format: its first slot is the opening prose as the screen broke it, the rest are
@@ -61,7 +62,7 @@ func brief_text() -> String:
 func offers_continue() -> bool:
 	return shows_continue
 
-## Whether the screen is the outcome of a day or a section of the escape that was lost.
+## Whether the screen is the outcome of a day, a section of the escape or a run that was lost.
 func tells_of_a_loss() -> bool:
 	return _tells_a_loss
 
@@ -154,6 +155,7 @@ static func ending(run: RunState, which: GameEnums.Ending) -> SummaryModel:
 	model._body_fill = [RunState.format_clock(run.header().play_seconds()), _inaccurate_line(run),
 			last_day, day_reached]
 	model.shows_continue = false
+	model._tells_a_loss = which == GameEnums.Ending.BAD
 	return model
 
 ## The escape's own last screen: the tunnel or the bridge behind her (`end.exit_taken()`, a

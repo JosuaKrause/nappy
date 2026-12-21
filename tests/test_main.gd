@@ -1959,6 +1959,15 @@ func _check_the_summary_and_pause_restart_signals_are_both_connected(t: TestRunn
 	UI.push(summary, UI.touch_at(UI.centre(UI.button(summary, "Continue")), true))
 	await UI.frames(t)
 	t.check(summary.is_showing(), "and its continue shows the ending")
+	UI.push(main, _esc())
+	t.check(pause.is_open(), "Esc over a won run's ending opens the pause")
+	UI.dismiss(pause)
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
+	UI.push(main, _esc())
+	t.check(t.get_viewport().is_input_handled() and not pause.is_open() and summary.is_showing(),
+			"and over GAME OVER it is taken and opens no pause")
+	if pause.is_open():
+		UI.dismiss(pause)
 
 	# Nothing of the walk counts behind the ending, with the tree running (the walk's tick,
 	# `_check_play_seconds_only_advance_while_the_world_moves`).

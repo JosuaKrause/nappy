@@ -472,9 +472,9 @@ press, and only when the release is still over the button, so a thumb that lands
 without stopping the day. **Esc** pauses too, on every device, silently. Losing the window's focus
 opens the same screen, unless `--no-focus-pause` says otherwise. Neither ever opens over a
 section's brief or the escape's epilogue, each of which stands between her and a walk not yet begun
-or already done. Over a lost day's screen, a lost section's included, Esc does nothing and no pause
-opens: the restart is on that screen. Esc does open over a won day's summary and over an ending,
-where focus loss does not.
+or already done. Over a lost day's screen, a lost section's and `GAME OVER` included, Esc does
+nothing and no pause opens: the restart is on that screen. Esc does open over a won day's summary
+and over a won run's ending, where focus loss does not.
 
 The stroller faces the movement direction and lags slightly behind the mother, so the
 player can read direction at a glance.
