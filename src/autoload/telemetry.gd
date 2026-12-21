@@ -168,6 +168,9 @@ func begin_run(run_seed: int, played := true) -> void:
 	# A trace is of the city it was walked in, so one laid out by other sizes than the game's says which.
 	if _config and not _config.city_sizes().are_the_games():
 		_log.header("city sizes  %s" % _config.city_sizes().words())
+	# A trace walked under another ground rule than the shipped one says which.
+	if _config and not _config.ground_rule().same_as(GroundRule.shipped()):
+		_log.header("up the screen  %s (speeds, distances)" % _config.ground_rule().words())
 	if _log.file_path() != "":
 		print("[Telemetry] %s" % ProjectSettings.globalize_path(_log.file_path()))
 

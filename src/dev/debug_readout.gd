@@ -51,6 +51,8 @@ var _skip_words: Array[String] = []
 ## The city's sizes, for the readout's own lines beneath the seed: what they are where the run was given others than
 ## the game's, or why the ones it was given were refused. Empty on the game's own.
 var _city_lines: Array[String] = []
+## The run's ground rule where it is not the shipped one, for a line of its own beneath the seed; "" on the shipped one.
+var _rule_words := ""
 ## `--layers`, which starts overlays on without a keypress.
 var _layers_override: Array[int] = []
 ## `--spikes`, which starts the graph on.
@@ -113,6 +115,7 @@ func configure(config: RunConfig) -> void:
 	_readout_requested = config.asks_for_the_readout()
 	_skip_words = config.skip_words()
 	_city_lines = _lines_of_the_city(config)
+	_rule_words = "" if config.ground_rule().same_as(GroundRule.shipped()) else config.ground_rule().words()
 	_layers_override = config.layers_override()
 	_layer_readout_on = not config.asks_for_the_player_view() or config.asks_for_the_readout()
 	_spikes_requested = config.asks_for_spikes()
@@ -306,6 +309,8 @@ func _process(delta: float) -> void:
 	if not _skip_words.is_empty():
 		header.append("skip  %s" % ", ".join(_skip_words))
 	header.append_array(_city_lines)
+	if _rule_words != "":
+		header.append("up the screen  %s" % _rule_words)
 	var phase: String = GameEnums.DayPhase.keys()[_day.phase()]
 	_status.text = "\n".join(header + [
 		"phase %s  %.0fs left" % [phase.to_lower(), _day.seconds_left()],
