@@ -4,7 +4,11 @@ extends RefCounted
 ## there. On the cities of `SEEDS` and the days of `DAYS` it builds the city, starts the day's closures and its events
 ## (`EventManager.start_day()`, which records every body of the day's plan), and takes up to `PER_DAY` parked bodies
 ## (`EventDef.Pavement.PARKED`) that stand on a sidewalk of a street across, not the first along the map's edge, on ground
-## the day does not hold. Round each
+## the day does not hold, and leave a strip there that holds a lane's line and is narrower than she is, so a lane is shut
+## to the walkers beside it (on today's sidewalk of 64 the lanes' lines are 16px in from each edge, so a strip of 17 to
+## 27px; a moving van, whose edge is on the houses' lane's line, is not taken). The strip is read from the body's own
+## pieces across its middle (`StandingPiece.ground_shape()`, `GroundShape.covers()`), which main has too, so the file
+## runs on both checkouts. Round each
 ## it starts the crowd, holds the field on it and steps it `SECONDS`. Prints, per body:
 ##
 ## `AT seed day row at floor f contacts c beside b flow n step ms`
@@ -28,6 +32,8 @@ const PER_DAY := 2
 const SECONDS := 30.0
 const TICK := 1.0 / 30.0
 const NEAR := 128.0
+## How far in from its sidewalk's edges a lane's line lies on today's streets, in px: a strip wider than this holds one.
+const LANE_IN := 16.0
 
 func run(t: TestRunner) -> void:
 	var all := {"bodies": 0, "floor": 0.0, "contacts": 0, "beside": 0, "flow": 0, "step": 0.0}
@@ -66,7 +72,8 @@ func run(t: TestRunner) -> void:
 			all.beside, all.flow, all.step])
 
 ## The stance of `plan`'s body when it is a parked one placed on a sidewalk of a street running across, off a junction,
-## not on the first street along the map's edge and on ground the day does not hold, or null.
+## not on the first street along the map's edge, on ground the day does not hold and leaving a strip that shuts a lane, or
+## null.
 static func _parked_across(map: CityMap, plan: EventPlan) -> BodyStance:
 	if not plan.is_placed() or plan.row() == null or plan.row().sidewalk_lane() != EventDef.Pavement.PARKED \
 			or not plan.row().stands_as_a_fixed_body():
@@ -77,7 +84,22 @@ static func _parked_across(map: CityMap, plan: EventPlan) -> BodyStance:
 	if map.lattice().up().offset_at(tile.x) >= 0 or not across.sidewalk_lanes().has(across.offset_at(tile.y)) \
 			or across.index_at(tile.y) == 0 or map.is_held_at(tile):
 		return null
-	return stance
+	var low_edge := stance.center().y - across.into_px(stance.center().y) \
+			+ across.sidewalk_middle_px(across.offset_at(tile.y)) - across.sidewalk_px() * 0.5
+	var high_edge := low_edge + across.sidewalk_px()
+	# A lane's line clear of the body, with the body within her width of the sidewalk's edge beyond it.
+	if (not _covered(stance, low_edge + LANE_IN) and _covered(stance, low_edge + SidewalkStance.HER_WIDTH - 0.5)) \
+			or (not _covered(stance, high_edge - LANE_IN) and _covered(stance, high_edge - SidewalkStance.HER_WIDTH + 0.5)):
+		return stance
+	return null
+
+## Whether a piece of `stance`'s body covers the point at `y` across its middle.
+static func _covered(stance: BodyStance, y: float) -> bool:
+	var point := Vector2(stance.center().x, y)
+	for piece in stance.pieces():
+		if piece.ground_shape().covers(point, piece.center(), piece.axis()):
+			return true
+	return false
 
 ## The crowd's day started round `stance` and stepped `SECONDS` with the field held on it, read as the header says.
 static func _round(city: City, map: CityMap, day: int, stance: BodyStance, seed_value: int) -> Dictionary:

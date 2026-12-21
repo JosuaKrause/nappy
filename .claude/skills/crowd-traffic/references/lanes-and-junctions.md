@@ -154,8 +154,10 @@ whose line lies in a strip it leaves free narrower than she is wide (`ShutLanes.
 `BodyStance.lanes_beside_it_she_cannot_pass()`, which asks the one `SidewalkStance`), and a walker of
 the crowd asks one layer for both (`Mover.WALKER_GROUND`, the bodies' tiles and those lanes), at the
 cost of the one lookup it made for the bodies alone. Nobody else asks it: a figure with a body of its
-own is stopped by the strip itself. A body known only by its tiles (`obstruct_tiles()`) shuts no
-walker lane, since it has no stance to read the strip from.
+own is stopped by the strip itself. A walker she pushes is kept off it too (`Crowd._pushed`), and,
+like a body's tile, it is ground a walker standing in may walk off (`Mover.LEFT_FROM_INSIDE`). A body
+known only by its tiles (`obstruct_tiles()`) shuts no walker lane, since it has no stance to read the
+strip from.
 
 **A car's lane is half the road, whatever the road's width, so its line need not be a tile's
 middle** (`StreetLane`): on a road three tiles wide each lane is 48px and its line 24 from its curb.

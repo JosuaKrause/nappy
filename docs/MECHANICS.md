@@ -895,8 +895,9 @@ the pavement.
 where the strip the body leaves there is narrower than she is wide.** Each lane of the sidewalk a body
 stands on whose line lies in a strip the body leaves free, between it and the sidewalk's edge, under her
 28px (`SidewalkStance.HER_WIDTH`), is shut to the crowd's walkers in the rows the body stands in
-(`BodyStance.lanes_beside_it_she_cannot_pass()`), as the tile under the body is. A van parked on a street running across stands with 27px free up the screen
-of it, or what its sidewalk has (20px on a sidewalk of 64), so the lane in that strip is shut: the one
+(`BodyStance.lanes_beside_it_she_cannot_pass()`), as the tile under the body is, and a walker she
+pushes is not pushed into it. A van parked on a street running across stands with 27px free up the
+screen of it, or what its sidewalk has (20px on a sidewalk of 64), so the lane in that strip is shut: the one
 along the houses on the north sidewalk, the one at the curb on the south. The footway is shut with it,
 and a walker turns round at the van as she must rather than slipping by. The same holds wherever a
 body leaves such a strip: at the nose of the reversing lorry, which leaves 20px toward the curb, and

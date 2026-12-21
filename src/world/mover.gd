@@ -39,6 +39,7 @@ const LANES_ACROSS := 128
 ## the sidewalk lane tiles beside them whose line lies in a strip a body leaves free that she cannot pass
 ## (`ShutLanes.walkers()`). Asked by a walker of the crowd in place of `BODIES`, so its question costs the one lookup
 ## that one did, and by nobody who walks by a body of their own, whom the strip stops or lets through as it stops her.
+## A layer of the day like those of `TODAY`: a walker standing in it may walk off it (`LEFT_FROM_INSIDE`).
 const WALKER_GROUND := 256
 ## The layers a day puts down, as against the ground, the posts and the streets, which are the city
 ## as built. A mover standing on one may walk off it, and a line from inside one may see out of it
@@ -47,6 +48,10 @@ const TODAY := CLOSED | SOFT_SEALS | BODIES
 ## Every layer the day's blocked record holds: the ones above, the cars' lanes and the walkers' ground, which stop no figure
 ## on foot. An event car is asked for tile by tile (`vehicle()`), and the lane it drives apart (`WayOn`).
 const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS | WALKER_GROUND
+## The layers of the day a mover standing in may walk off and a line from inside may see out of
+## (`WorldMap.step_is_clear()`, `Navigator.step()`): `TODAY` and the crowd walkers' ground, which a pushed walker of the
+## crowd keeps off (`Crowd._bump()`).
+const LEFT_FROM_INSIDE := TODAY | WALKER_GROUND
 
 ## The layers that stop this mover, `GROUND | POSTS | ...`.
 var _blocked_by := GROUND | POSTS
