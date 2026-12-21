@@ -1436,10 +1436,8 @@ func _draw() -> void:
 	var hall := hall_cols()
 	if _power_station:
 		_draw_station_facade(wall_tiles(), hall)
-		_draw_station_roof(Palette.building_roof(tint), hall)
-	else:
-		var roof_colour := Palette.house_roof(tint)
-		_draw_house_roof(Palette.burnt(roof_colour) if is_burnt() else roof_colour)
+	var roof_colour := Palette.house_roof(tint)
+	_draw_house_roof(Palette.burnt(roof_colour) if is_burnt() else roof_colour, hall)
 	# Over the roof and its lips, and under everything that stands on it, since that is this
 	# building's children.
 	if not _roof_shade.is_empty():
@@ -1456,38 +1454,20 @@ func _most_roof_rows(hall: Vector2i) -> int:
 		most = maxi(most, roof_tiles() + _extension_rows(col))
 	return most
 
-## The power station's roof, of the tiles it has always had.
-func _draw_station_roof(colour: Color, hall: Vector2i) -> void:
-	for row in _most_roof_rows(hall):
-		for col in range(hall.x, hall.y):
-			if row >= roof_tiles() + _extension_rows(col):
-				continue
-			var at := _cell(col, wall_tiles() + row)
-			_front_drawer.paint(self, ROOF, at, colour)
-			var edges := _roof_cell_edges(col, row)
-			if edges & ROOF_EDGE_BIT_S:
-				_front_drawer.paint(self, ROOF_EDGE_S, at)
-			if edges & ROOF_EDGE_BIT_N:
-				_front_drawer.paint(self, ROOF_EDGE_N, at)
-			if edges & ROOF_EDGE_BIT_W:
-				_front_drawer.paint(self, ROOF_EDGE_W, at)
-			if edges & ROOF_EDGE_BIT_E:
-				_front_drawer.paint(self, ROOF_EDGE_E, at)
-
 ## Where the low walls round a roof end on it, from its edges, and how far their own shade reaches.
 const _FAR_WALL := 10.0
 const _SIDE_WALL := 5.0
 const _WALL_SHADE := 4.0
 
-## A house's roof: its covering, a pattern of 16 by 8 tiles that begins elsewhere on every house, the low
+## A house's roof, or the power station's over its hall's columns `hall`: its covering, a pattern of 16 by 8 tiles that begins elsewhere on every house, the low
 ## walls round it and the shade of the far one and the eastern one on it, and its reach over a sidewalk
 ## behind it.
-func _draw_house_roof(colour: Color) -> void:
+func _draw_house_roof(colour: Color, hall: Vector2i) -> void:
 	var burnt := "_burnt" if is_burnt() else ""
 	var surface := HouseKit.roof("surface" + burnt)
 	var begins := Vector2i(_lot.position.x * 7 + 5, _lot.position.x * 3 + _lot.position.y)
-	for row in _most_roof_rows(hall_cols()):
-		for col in columns():
+	for row in _most_roof_rows(hall):
+		for col in range(hall.x, hall.y):
 			if row >= roof_tiles() + _extension_rows(col):
 				continue
 			var at := _cell(col, wall_tiles() + row)
@@ -1931,7 +1911,8 @@ func _window_part(level: int, bay: int) -> String:
 	if _condition == Condition.BOARDED or _window_style == _WindowStyle.SHUTTERED:
 		return "window_" + light + "shutters" + bars
 	var under_a_landing := level > 0 and _is_under_an_escape(bay)
-	if _window_style == _WindowStyle.TALL and level == 1 and _floors() > 2 and not under_a_landing:
+	if _window_style == _WindowStyle.TALL and level == 1 and _floors() > 2 and not under_a_landing \
+			and not _is_her_building:
 		return "window_tall_lit" if lit else "window_tall_dark"
 	var rooms := HouseKit.LIT_ROOMS if lit else HouseKit.DARK_ROOMS
 	if under_a_landing:
