@@ -1719,8 +1719,9 @@ func _check_focus_loss(t: TestRunner, main: Boot.MainScript, run: RunState) -> v
 	t.check(pause.is_open(), "a phone sending the app away pauses a played day the same way")
 	_reset_the_screens(t, main)
 
-	# **Unlike `Esc`, which opens the pause over the day summary on purpose**, losing focus does
-	# not choose to open a second screen over one already asking for the player's attention.
+	# **Unlike `Esc`, which opens the pause over a won day's summary on purpose**, losing focus
+	# does not choose to open a second screen over one already asking for the player's
+	# attention.
 	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.WON)),
 			RunFlow.Mode.DAY_OVER)
 	t.check(summary.is_showing(), "the day summary is up")
