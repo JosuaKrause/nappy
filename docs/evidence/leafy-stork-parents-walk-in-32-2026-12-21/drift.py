@@ -2,8 +2,8 @@
 
     uv run --with numpy python drift.py --frames DIR --art DIR --feet FILE --way east --from 30 --to 200 --pictures 32 --out FILE
 
-`--frames` holds the pictures of Godot's movie writer (`frame%08d.png`, 60 a second, 1280 by 720, two screen pixels to a
-pixel of the game), of a run in which the parent walks one way from `--from` to `--to`. `--art` is the folder of the
+`--frames` holds the pictures of Godot's movie writer (`frame%08d.png`, 1280 by 720, two screen pixels to a pixel of
+the game) or of `every_frame.gd`, of a run in which the parent walks one way from `--from` to `--to`. `--art` is the folder of the
 pictures that build draws (`walk_east_0.png` and on) and `--feet` what `feet.py` wrote for the parent.
 
 In every frame it finds which of the walk's pictures is drawn and where, by laying each of them over the screen, and how far
@@ -59,20 +59,25 @@ class Shapes:
         return found
 
 
-def moved(before, now, most):
-    """How far the street went over the screen from one frame to another, in screen pixels, to a tenth or so."""
-    rows, columns = slice(60, 660), slice(120, 1160)
-    axis = 1 if most[0] else 0
-    reach = most[0] or most[1]
-    mask = np.ones(before.shape[:2], bool)
-    mask[220:480, 420:860] = False  # the two of them and what is over them
-    offs = []
-    for shift in range(-reach, reach + 1):
-        there = np.roll(now, -shift, axis=axis)
-        apart = np.abs(there - before).mean(axis=2)[rows, columns]
-        offs.append(float(apart[mask[rows, columns]].mean()))
-    at = int(np.argmin(offs))
-    return at - reach
+def moved(before, now, along, reach):
+    """How far the street went over the screen from one frame to another along an axis, in whole screen pixels.
+
+    Read off every other line, left and right of the two of them, or over and under them. A
+    difference counts for 24 of 255 at most, so that somebody who walks by does not weigh more than the street.
+    """
+    if along:
+        before, now = before.transpose(1, 0, 2), now.transpose(1, 0, 2)
+        lines = np.r_[130:400:2, 880:1150:2]
+    else:
+        lines = np.r_[70:210:2, 490:560:2]
+    there, here = before[lines], now[lines]
+    length = there.shape[1]
+    kept = slice(reach, length - reach)
+    offs = [
+        float(np.minimum(np.abs(here[:, kept.start + shift : kept.stop + shift] - there[:, kept]), 24).mean())
+        for shift in range(-reach, reach + 1)
+    ]
+    return int(np.argmin(offs)) - reach
 
 
 def main():
@@ -100,20 +105,19 @@ def main():
             off, picture, corner = near
     off, picture, corner = shapes.best(first, corner, (8, 8))
     print(f"found at {corner}, {off:.1f} of 255 apart")
-    key, key_view, gone = first, 0, []
+    key, key_view = first, 0
     rows = []
     for n in range(options.start, options.end + 1):
         shown = screen(options.frames, n)
         off, picture, corner = shapes.best(shown, corner, (5, 5))
         # The street against the last key frame, so that nothing adds up over the frames between.
-        far = moved(key, shown, (40, 0) if axis == 0 else (0, 40))
+        far = moved(key, shown, axis, 44)
         seen = key_view + far
-        if abs(far) > 28:
+        if abs(far) > 20:
             key, key_view = shown, seen
         ground = (corner[0] + wide / 2 - seen, corner[1] + high - BELOW * ZOOM)[axis] if axis == 0 else corner[1] + high - BELOW * ZOOM - seen
         here = ground / ZOOM
         row = {"frame": n, "picture": picture, "apart": round(off, 1), "at": here * step[axis], "on screen": corner[axis]}
-        gone.append(row["at"])
         for name, foot in table[picture * 32 // options.pictures].items():
             row[name] = here * step[axis] + foot["spot"][axis] * step[axis]
         rows.append(row)
@@ -122,14 +126,11 @@ def main():
         for stands, group in itertools.groupby(rows, key=lambda row, name=name: name in row):
             if stands:
                 standings.append([(row["frame"], row[name]) for row in group])
-    whole = [s for s in standings if s[0][0] > options.start and s[-1][0] < options.end and len(s) > 5]
-    even = np.polyfit(np.arange(len(gone)), gone, 1)
+    whole = [s for s in standings if s[0][0] > options.start and s[-1][0] < options.end and len(s) > 3]
     told = {
         "standings": len(whole),
         "the foot strays over, px": [round(max(p for _n, p in s) - min(p for _n, p in s), 2) for s in whole],
         "the foot moves in one frame, px, at most": round(max(abs(b[1] - a[1]) for s in whole for a, b in itertools.pairwise(s)), 2),
-        "the parent is off an even walk, px, at most": round(float(np.abs(np.array(gone) - np.polyval(even, np.arange(len(gone)))).max()), 2),
-        "px a second": round(float(even[0]) * 60, 1),
         "pictures shown": len({row["picture"] for row in rows}),
         "worst likeness, of 255": max(row["apart"] for row in rows),
     }

@@ -3,8 +3,8 @@
     uv run python side_by_side.py --before DIR --after DIR --from 60 --to 210 --box 450,250,830,470 --out walk-east.webp
 
 Both folders hold the pictures of Godot's movie writer (`frame%08d.png`), 60 a second, of runs with the same flags, so a
-number is the same moment in both. `--box` is the part of the screen shown, at the size on screen. A picture is shown
-for 17, 17 and 16 ms in turn, which is 60 a second.
+number is the same moment in both. A recording draws nothing between two ticks, so every other picture is the one before
+it again and is left out: 30 a second, shown for 33, 33 and 34 ms in turn. `--box` is the part of the screen shown.
 """
 
 import argparse
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-SHOWN = (17, 17, 16)
+SHOWN = (33, 33, 34)
 GAP, HEAD = 8, 26
 
 
@@ -33,7 +33,7 @@ def main():
     box = tuple(int(side) for side in options.box.split(","))
     wide, high = (box[2] - box[0]) * options.larger, (box[3] - box[1]) * options.larger
     made = []
-    for n in range(options.start, options.end + 1):
+    for n in range(options.start, options.end + 1, 2):
         page = Image.new("RGB", (2 * wide + GAP, high + HEAD), "#efe9dd")
         for column, (folder, said) in enumerate(
             ((options.before, "Today: 8 pictures"), (options.after, "New: 32 pictures"))
