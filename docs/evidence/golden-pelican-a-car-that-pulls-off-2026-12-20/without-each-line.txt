@@ -1,0 +1,75 @@
+== without the horn counted while it speeds up (a car speeding up counts the speed it has, as on main)
+   (12 checks fail)
+   a car of 130px/s standing 154px from her in lane 2 of a road of 64px warns her 1.03s before its nose reaches her, 1.60s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 184px from her in lane 2 of a road of 64px warns her 0.93s before its nose reaches her, 1.60s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 154px from her in lane 3 of a road of 64px warns her 1.03s before its nose reaches her, 1.60s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 184px from her in lane 3 of a road of 64px warns her 0.93s before its nose reaches her, 1.60s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 232px from her in lane 2 of a road of 96px warns her 1.57s before its nose reaches her, 2.20s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 295px from her in lane 2 of a road of 96px warns her 1.43s before its nose reaches her, 2.20s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 232px from her in lane 3 of a road of 96px warns her 1.57s before its nose reaches her, 2.20s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 295px from her in lane 3 of a road of 96px warns her 1.43s before its nose reaches her, 2.20s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 323px from her in lane 2 of a road of 128px warns her 2.23s before its nose reaches her, 2.90s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 424px from her in lane 2 of a road of 128px warns her 2.03s before its nose reaches her, 2.90s after it is let go, at least the 2.78s to walk the road
+   a car of 130px/s standing 323px from her in lane 4 of a road of 128px warns her 2.23s before its nose reaches her, 2.90s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 424px from her in lane 4 of a road of 128px warns her 2.03s before its nose reaches her, 2.90s after it is let go, at least the 2.78s to walk the road
+
+== without the stand for her (a car not yet speeding up speeds up toward her)
+   (15 checks fail)
+   a car of 130px/s standing 40px from her in lane 2 of a road of 64px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 64px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 40px from her in lane 3 of a road of 64px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 40px from her in lane 3 of a road of 64px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 40px from her in lane 2 of a road of 96px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 96px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 40px from her in lane 3 of a road of 96px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 40px from her in lane 3 of a road of 96px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 40px from her in lane 2 of a road of 128px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 128px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.78s to walk the road
+   a car of 130px/s standing 40px from her in lane 4 of a road of 128px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 40px from her in lane 4 of a road of 128px warns her 0.70s before its nose reaches her, 0.73s after it is let go, at least the 2.78s to walk the road
+   walking off a road of 64px in front of a car let go 40px from her, she is neither warned nor struck (0.03s, -1.00s)
+   walking off a road of 96px in front of a car let go 40px from her, she is neither warned nor struck (0.03s, -1.00s)
+   walking off a road of 128px in front of a car let go 40px from her, she is neither warned nor struck (0.03s, -1.00s)
+
+== without the horn while it stands for her
+   (12 checks fail)
+   a car of 130px/s standing 40px from her in lane 2 of a road of 64px warns her 0.70s before its nose reaches her, 3.93s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 64px warns her 0.70s before its nose reaches her, 3.93s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 40px from her in lane 3 of a road of 64px warns her 0.70s before its nose reaches her, 3.93s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 40px from her in lane 3 of a road of 64px warns her 0.70s before its nose reaches her, 3.93s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 40px from her in lane 2 of a road of 96px warns her 0.70s before its nose reaches her, 5.13s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 96px warns her 0.70s before its nose reaches her, 5.13s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 40px from her in lane 3 of a road of 96px warns her 0.70s before its nose reaches her, 5.13s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 40px from her in lane 3 of a road of 96px warns her 0.70s before its nose reaches her, 5.13s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 40px from her in lane 2 of a road of 128px warns her 0.70s before its nose reaches her, 6.53s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 128px warns her 0.70s before its nose reaches her, 6.53s after it is let go, at least the 2.78s to walk the road
+   a car of 130px/s standing 40px from her in lane 4 of a road of 128px warns her 0.70s before its nose reaches her, 6.53s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 40px from her in lane 4 of a road of 128px warns her 0.70s before its nose reaches her, 6.53s after it is let go, at least the 2.78s to walk the road
+
+== without the patience (a car stands for her for as long as she stays)
+   (24 checks fail)
+   a car of 130px/s standing 40px from her in lane 2 of a road of 64px is let go, warns her and reaches her (horn 1.60s, strike -1.00s)
+   a car of 130px/s standing 40px from her in lane 2 of a road of 64px warns her -2.60s before its nose reaches her, -1.00s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 64px is let go, warns her and reaches her (horn 1.60s, strike -1.00s)
+   a car of 185px/s standing 40px from her in lane 2 of a road of 64px warns her -2.60s before its nose reaches her, -1.00s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 40px from her in lane 3 of a road of 64px is let go, warns her and reaches her (horn 1.60s, strike -1.00s)
+   a car of 130px/s standing 40px from her in lane 3 of a road of 64px warns her -2.60s before its nose reaches her, -1.00s after it is let go, at least the 1.39s to walk the road
+   a car of 185px/s standing 40px from her in lane 3 of a road of 64px is let go, warns her and reaches her (horn 1.60s, strike -1.00s)
+   a car of 185px/s standing 40px from her in lane 3 of a road of 64px warns her -2.60s before its nose reaches her, -1.00s after it is let go, at least the 1.39s to walk the road
+   a car of 130px/s standing 40px from her in lane 2 of a road of 96px is let go, warns her and reaches her (horn 2.20s, strike -1.00s)
+   a car of 130px/s standing 40px from her in lane 2 of a road of 96px warns her -3.20s before its nose reaches her, -1.00s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 96px is let go, warns her and reaches her (horn 2.20s, strike -1.00s)
+   a car of 185px/s standing 40px from her in lane 2 of a road of 96px warns her -3.20s before its nose reaches her, -1.00s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 40px from her in lane 3 of a road of 96px is let go, warns her and reaches her (horn 2.20s, strike -1.00s)
+   a car of 130px/s standing 40px from her in lane 3 of a road of 96px warns her -3.20s before its nose reaches her, -1.00s after it is let go, at least the 2.09s to walk the road
+   a car of 185px/s standing 40px from her in lane 3 of a road of 96px is let go, warns her and reaches her (horn 2.20s, strike -1.00s)
+   a car of 185px/s standing 40px from her in lane 3 of a road of 96px warns her -3.20s before its nose reaches her, -1.00s after it is let go, at least the 2.09s to walk the road
+   a car of 130px/s standing 40px from her in lane 2 of a road of 128px is let go, warns her and reaches her (horn 2.93s, strike -1.00s)
+   a car of 130px/s standing 40px from her in lane 2 of a road of 128px warns her -3.93s before its nose reaches her, -1.00s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 40px from her in lane 2 of a road of 128px is let go, warns her and reaches her (horn 2.93s, strike -1.00s)
+   a car of 185px/s standing 40px from her in lane 2 of a road of 128px warns her -3.93s before its nose reaches her, -1.00s after it is let go, at least the 2.78s to walk the road
+   a car of 130px/s standing 40px from her in lane 4 of a road of 128px is let go, warns her and reaches her (horn 2.93s, strike -1.00s)
+   a car of 130px/s standing 40px from her in lane 4 of a road of 128px warns her -3.93s before its nose reaches her, -1.00s after it is let go, at least the 2.78s to walk the road
+   a car of 185px/s standing 40px from her in lane 4 of a road of 128px is let go, warns her and reaches her (horn 2.93s, strike -1.00s)
+   a car of 185px/s standing 40px from her in lane 4 of a road of 128px warns her -3.93s before its nose reaches her, -1.00s after it is let go, at least the 2.78s to walk the road
+

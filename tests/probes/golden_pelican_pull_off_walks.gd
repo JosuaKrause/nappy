@@ -15,8 +15,8 @@ extends RefCounted
 ## - `far`: how many times a car speeding up had her in front of it within its reach and beyond the reach of a horn
 ##   counted at the speed it has, the half a horn counted while it speeds up answers;
 ## - `stood_for_her`: car-seconds a car stood with her on the road in front of it within its reach from a stand, and
-##   `stands`, each such stand as `[seconds, how it ended, on a crosswalk]`: `pulled off` with her still there, `she
-##   left`, or `walk ended`;
+##   `stands`, each such stand as `[seconds, how it ended, on a crosswalk, first tick, car]`: `pulled off` with her
+##   still there, `she left`, or `walk ended` (a stand the window ends prints only its first three);
 ## - `standing`: car-seconds every car of the crowd stood, and `in_a_box`: car-seconds a car too slow to strike stood
 ##   in a junction box (the entry pebbly-gecko's question), and `boxes`, each such stand that ended in the window as
 ##   `[first tick, seconds, car, whether she stood in front of it within its reach from a stand at any tick of it,
