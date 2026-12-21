@@ -85,9 +85,9 @@ func _walk_beside(t: TestRunner, lattice: StreetLattice, van: EventDef, vertical
 	var stance := BodyStance.of(map, van, at, way)
 	_spawner_on(map).record_the_body(1, van, at, way)
 	var low_edge := street.sidewalk_middle_px(curb) - street.sidewalk_px() * 0.5
-	var into := street.into_px(stance.center().x if vertical else stance.center().y) - low_edge
-	line.free_low = into - van.body().half_across_its_street()
-	line.free_high = street.sidewalk_px() - into - van.body().half_across_its_street()
+	var stands := street.into_px(stance.center().x if vertical else stance.center().y) - low_edge
+	line.free_low = stands - van.body().half_across_its_street()
+	line.free_high = street.sidewalk_px() - stands - van.body().half_across_its_street()
 	var reach := 0.0
 	for piece in stance.pieces():
 		reach = maxf(reach, absf((piece.center() - stance.center()).dot(way)) + piece.ground_shape().reach())
