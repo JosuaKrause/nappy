@@ -19,9 +19,13 @@ extends RefCounted
 ## corner and land somewhere else; no full-speed turn that sweeps steadily from `a` to `b` can land
 ## where the abrupt script does, and a reversal at speed cannot avoid a sideways drift at all.
 ##
+## **Up the screen she may be seen to go slower than across it** (`GroundRule.travel()`), so what blends in a straight
+## line is what the press moves her by, `(1 - s)` of the old step's and `s` of the new one's (`_blend()`), and the press is
+## the one that walks her so; where the share of speeds is 1 that is the straight line between the two vectors above.
+##
 ## **Why the blend lands exactly where the abrupt script does.** The stroller moves her velocity
-## toward `input * speed` by at most `Tuning.ACCELERATION` a tick (`Stroller._physics_process()`),
-## so an abrupt turn is itself a straight line in velocity from `a * speed` to `b * speed`, a few
+## toward `input * speed` by at most `Tuning.ACCELERATION` a tick (`Stroller.eased()`),
+## so an abrupt turn is itself a straight line in velocity from what `a` moves her by to what `b` does, a few
 ## ticks long. The blend is the same straight line, slower; on that line only the *sum* of each
 ## tick's fraction of the way from `a` to `b` decides the displacement. The window is long enough
 ## that her velocity reaches every tick's target (`N` is at least the abrupt change's own length in
@@ -50,14 +54,17 @@ const TURN_SECONDS := 0.8
 
 var _steps: Array[Dictionary] = []
 var _ticks_per_second := 30
+## The ground she covers, which her speed is over (`GroundRule.travel()`).
+var _travel: UnshortenedGround
 ## One entry per smoothed turn: `{"from": Vector2, "to": Vector2, "centre": float, "width": int}`,
 ## `centre` and `width` in ticks. See `_plan_turns()`.
 var _turns: Array[Dictionary] = []
 
 ## A plan for `steps` (`AutoScreenshot.parse_script()`'s shape) at `ticks_per_second`, smoothing
-## its turns when `smooth` is true.
-static func make(steps: Array[Dictionary], ticks_per_second: int, smooth: bool) -> WalkPlan:
+## its turns when `smooth` is true, for a walk over the ground `travel` (`GroundRule.travel()`, the run's).
+static func make(steps: Array[Dictionary], ticks_per_second: int, smooth: bool, travel: UnshortenedGround) -> WalkPlan:
 	var plan := WalkPlan.new()
+	plan._travel = travel
 	plan._steps = steps
 	plan._ticks_per_second = ticks_per_second
 	if smooth:
@@ -88,9 +95,14 @@ func input_at(tick: int) -> Dictionary:
 	for turn: Dictionary in _turns:
 		var fraction := _fraction(turn, tick)
 		if fraction > 0.0 and fraction < 1.0:
-			var from: Vector2 = turn.from
-			return {"direction": from.lerp(turn.to, fraction), "run": running, "blending": true}
+			return {"direction": _blend(turn.from, turn.to, fraction), "run": running, "blending": true}
 	return {"direction": direction, "run": running, "blending": false}
+
+## The press that moves her `fraction` of the way from what `from` moves her by to what `to` does: the seen steps blended
+## in a straight line, and back to the heading that walks her so. Never longer than one.
+func _blend(from: Vector2, to: Vector2, fraction: float) -> Vector2:
+	var seen := _travel.step(from, 1.0).lerp(_travel.step(to, 1.0), fraction)
+	return seen / _travel.pace(seen)
 
 ## Presses `input` (`input_at()`'s answer) through the call the touch scheme presses through,
 ## `TouchControls.set_axis()` on both axes, and holds or lets go of `run` to match.
@@ -134,7 +146,7 @@ static func _fraction(turn: Dictionary, tick: int) -> float:
 ## Ticks are counted by the input they sample: the stroller's velocity after reading the input
 ## sampled at tick `j` is `velocity[j + 1]`. `n0` is the first tick whose input is the new step's.
 ## For an abrupt change the shortfall behind an instant one is `D = Σ (1 - σ)` over the ticks after
-## `n0`, `σ` being how far along from `a * speed` to `b * speed` her velocity has got. For the blend,
+## `n0`, `σ` being how far along from the old step's velocity to the new one's hers has got. For the blend,
 ## whose velocity is its own fraction `s` every tick, the shortfall is `Σ (step - s)`, and with a
 ## whole number of ticks in the window that is exactly `centre - (n0 - 0.5)` wherever the centre
 ## sits — so `centre = n0 - 0.5 + D`.
@@ -152,27 +164,30 @@ func _plan_turns() -> void:
 				or bool(before.get("run", false)) != bool(after.get("run", false)):
 			continue
 		var speed := Tuning.RUN_SPEED if bool(after.get("run", false)) else Tuning.WALK_SPEED
+		# Her velocity, as seen, once settled on each step.
+		var before_it := _travel.step(a, speed)
+		var after_it := _travel.step(b, speed)
 		var previous_start: int = starts[k - 1]
 		var n0: int = starts[k]
 		var next_start: int = starts[k + 1]
-		if not _settled(velocity[n0], a * speed) or not _settled(velocity[next_start], b * speed):
+		if not _settled(velocity[n0], before_it) or not _settled(velocity[next_start], after_it):
 			continue
-		# The first tick from which her abrupt velocity holds at `a * speed` up to the turn: the
+		# The first tick from which her abrupt velocity holds at `before_it` up to the turn: the
 		# blend may start no earlier, or it would begin from a velocity it does not expect.
 		var settled_from := n0
-		while settled_from - 1 > previous_start and _settled(velocity[settled_from - 1], a * speed):
+		while settled_from - 1 > previous_start and _settled(velocity[settled_from - 1], before_it):
 			settled_from -= 1
-		var change := (b - a) * speed
+		var change := after_it - before_it
 		var shortfall := 0.0
 		for j in range(n0 + 1, next_start + 1):
-			shortfall += 1.0 - (velocity[j] - a * speed).dot(change) / change.length_squared()
+			shortfall += 1.0 - (velocity[j] - before_it).dot(change) / change.length_squared()
 		var centre := float(n0) - 0.5 + shortfall
 		var earliest := maxf(0.5 * float(previous_start + n0), float(settled_from - 1))
 		var latest := 0.5 * float(n0 + next_start)
 		var width := mini(wanted_width, floori(2.0 * minf(centre - earliest, latest - centre)))
 		# No faster than her velocity can follow: a blend that outran the acceleration would lag
 		# behind its own fractions, and the sum the centre is placed by would no longer hold.
-		var fastest := ceili(change.length() / (Tuning.ACCELERATION * dt) * (1.0 + 1e-6))
+		var fastest := ceili(_travel.length(change) / (Tuning.ACCELERATION * dt) * (1.0 + 1e-6))
 		if width < fastest:
 			continue
 		_turns.append({"from": a, "to": b, "centre": centre, "width": width})
@@ -197,8 +212,7 @@ func _step_start_ticks() -> Array[int]:
 	return starts
 
 ## The stroller's velocity under the abrupt script from a standstill, `ticks + 1` entries long:
-## `Stroller._physics_process()`'s own two lines for open ground, toward the pressed direction at
-## `Tuning.ACCELERATION` a tick or toward rest at `Tuning.FRICTION` with nothing pressed.
+## her own easing on open ground (`Stroller.eased()`).
 func _replay_abrupt_velocity(ticks: int) -> Array[Vector2]:
 	var dt := 1.0 / _ticks_per_second
 	var velocity := Vector2.ZERO
@@ -209,9 +223,9 @@ func _replay_abrupt_velocity(ticks: int) -> Array[Vector2]:
 			var running := bool(_steps[index].get("run", false))
 			var speed := Tuning.RUN_SPEED if running else Tuning.WALK_SPEED
 			var direction: Vector2 = _steps[index].direction
-			velocity = velocity.move_toward(direction * speed, Tuning.ACCELERATION * dt)
+			velocity = Stroller.eased(_travel, velocity, direction, speed, dt)
 		else:
-			velocity = velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * dt)
+			velocity = Stroller.eased(_travel, velocity, Vector2.ZERO, 0.0, dt)
 		replay.append(velocity)
 	return replay
 

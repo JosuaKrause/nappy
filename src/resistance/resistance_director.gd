@@ -1435,7 +1435,7 @@ const FAR_END_REACH_IN := 96.0
 
 ## The mark's own through-alley, as `[nearer edge, farther edge]` along its long axis in the mark's
 ## own column or row — the outer edges of its two end tiles, so the span is the alley's whole length
-## (a block's side, 8 tiles, 256px, for a one-block lot) — or `[]` when `at` is in no
+## (a block's side, 10 tiles, 320px, for a one-block lot) — or `[]` when `at` is in no
 ## through-alley (`CityMap.alley_lots()`): a courtyard's passage, or not an alley at all.
 func _through_alley_span(at: Vector2) -> Array[Vector2]:
 	var span: Array[Vector2] = []

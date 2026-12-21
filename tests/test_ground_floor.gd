@@ -62,6 +62,8 @@ func run(t: TestRunner) -> void:
 	await _test_covered_columns_move_no_storefront_roll(t)
 	await _test_the_door_only_lands_on_a_reachable_column(t)
 	await _test_a_fully_covered_front_has_no_door(t)
+	await _test_a_lot_laid_over_a_street_is_covered_edge_to_edge(t)
+	await _test_nothing_stands_in_a_column_another_roof_covers_in_part(t)
 	await _test_a_covered_fire_escape_column_is_dropped_but_the_roll_is_unchanged(t)
 	await _test_a_covered_portico_column_drops_the_portico_and_the_front_gets_a_door_instead(t)
 
@@ -81,6 +83,66 @@ static func _new_building(t: TestRunner, district: int, footprint: Vector2, heig
 	t.add_child(building)
 	return building
 
+
+## **A lot laid over a street is covered to its edges and no further**: the street's tiles are not 32 px,
+## so the lot is no whole number of a front's cells. The wall and the roof run without a gap from edge to
+## edge both ways, and a roof carried on over the building behind begins at the lot's own north edge. The
+## sizes are ones the city lays (13 tiles by 12 and 14 by 10 of a courtyard's lot, and a cul-de-sac's wall).
+func _test_a_lot_laid_over_a_street_is_covered_edge_to_edge(t: TestRunner) -> void:
+	const EXTENDED := 2
+	for size: Vector2 in [Vector2(444.0, 428.0), Vector2(484.0, 320.0), Vector2(64.0, 240.0)]:
+		var building := FrontReads.new_building()
+		building.stand_on(Rect2i(), size, 0, GameEnums.BlockPurpose.RESIDENTIAL, 64.0)
+		var extension: Array[int] = []
+		extension.resize(building.columns())
+		extension.fill(EXTENDED)
+		building.extend_roof_over(extension)
+		t.add_child(building)
+		await UI.frames(t, 2)
+		var xs: Array[float] = []
+		var ys: Array[float] = []
+		for entry in FrontReads.look(building).painted():
+			if entry.picture in [Building.WALL, Building.ROOF]:
+				var at: Vector2 = entry.at
+				if not xs.has(at.x):
+					xs.append(at.x)
+				if not ys.has(at.y):
+					ys.append(at.y)
+		xs.sort()
+		ys.sort()
+		t.check(xs[0] == -size.x * 0.5 and xs[-1] + Building.TILE == size.x * 0.5,
+				"a front %d px wide is drawn from edge to edge (%.0f to %.0f)"
+				% [int(size.x), xs[0], xs[-1] + Building.TILE])
+		t.check(ys[-1] + Building.TILE == 0.0 and ys[0] == -size.y - EXTENDED * Building.TILE
+				and ys.has(-size.y),
+				"a lot %d px deep is drawn to its north edge, and what is carried on from there (%.0f)"
+				% [int(size.y), ys[0]])
+		var gaps := 0
+		for line: Array[float] in [xs, ys]:
+			for i in range(1, line.size()):
+				gaps += 1 if line[i] - line[i - 1] > Building.TILE else 0
+		t.check(gaps == 0, "with no gap in it (%d gaps)" % gaps)
+		building.free()
+
+## **A column another roof covers in part shows its wall and holds nothing**: no window, no door and no
+## shop, which that roof would cut through.
+func _test_nothing_stands_in_a_column_another_roof_covers_in_part(t: TestRunner) -> void:
+	var in_part: Array[bool] = [true, false, false, true]
+	var none: Array[bool] = [false, false, false, false]
+	var building := FrontReads.new_building()
+	building.stand_on(Rect2i(), Vector2(128.0, 160.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 96.0)
+	building.mark_covered_ground_cols(none, in_part)
+	t.add_child(building)
+	await UI.frames(t, 2)
+	var front := FrontReads.look(building)
+	for col in in_part.size():
+		var windows := 0
+		for row in building.wall_tiles():
+			windows += 1 if front.window_at(col, row) != &"" else 0
+		t.check(front.facade_drawn_in(col), "column %d draws its wall" % col)
+		t.check((windows == 0) == in_part[col] and not (in_part[col] and front.door_col() == col),
+				"column %d holds something exactly where no roof covers part of it (%d windows)" % [col, windows])
+	building.free()
 
 # ------------------------------------------------------------------- the rule ---
 

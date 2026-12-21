@@ -24,9 +24,9 @@ extends RefCounted
 ##   below and the marks: a picture that needs a key is a picture that gets opened once.
 
 ## Pixels per tile. Four is chosen against the thing that has to be legible at the smallest scale
-## in the picture — a **street** is six tiles, so a corridor is 24px and the two
+## in the picture — a **street** is six or seven tiles, so a corridor is 24 or 28px and the two
 ## pavements either side of the carriageway are still distinct bands. At two it is a smear; at
-## eight the map is 1280px square and stops fitting on a screen next to the log.
+## eight the map is over 1,500px wide and stops fitting on a screen next to the log.
 const SCALE := 4
 
 ## The marks laid over the ground, none of which is a tile type.

@@ -8,8 +8,8 @@ extends RefCounted
 ##
 ## Made by `DayLocations.lay_out()` and asked through it. Pure state: no node, nothing that runs.
 
-## Where a street's sections end, as shares of its length: three sections, the middle one shorter
-## on a block of 8 tiles (3, 2 and 3), so a roadblock across the street's middle has a middle to
+## Where a street's sections end, as shares of its length: three sections, the middle one longer
+## on a block of 10 tiles (3, 4 and 3), so a roadblock across the street's middle has a middle to
 ## stand in.
 const SECTION_ENDS: Array[float] = [1.0 / 3.0, 2.0 / 3.0, 1.0]
 

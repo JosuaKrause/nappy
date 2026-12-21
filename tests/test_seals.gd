@@ -40,10 +40,10 @@ const SEEDS := 6
 ## The drawn city of the case where a street's one tree pit stands beside its junction with the main
 ## road: the main road on corridor `ONE_PIT_MAIN_ROAD`, and on the street `ONE_PIT_STREET` that leaves its
 ## east side, one street tree, on the second tile of the street from the junction box, whose fallen
-## tree's disc covers the carriageway. The day is one the game's seal plan fells trees on.
+## tree's disc covers the carriageway, on its sidewalk's curb tile (`_one_pit_tile()`). The day is one the
+## game's seal plan fells trees on.
 const ONE_PIT_MAIN_ROAD := 8
 const ONE_PIT_STREET := Vector3i(8, 1, 0)
-const ONE_PIT_TILE := Vector2i(119, 15)
 const ONE_PIT_DAY := 11
 const BASE_SEED := 71717
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
@@ -137,19 +137,22 @@ func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _E
 ## **A seal stands clear of the end cell of a route where the street lets it.** A burst main's bodies,
 ## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
 ## second tile of an end cell beside the street's box, at the street's near end or its far one: the
-## seal is sited at the nearest tile whose bodies clear it.
+## seal is sited at the nearest tile whose bodies clear it. Asked on streets of square tiles and blocks
+## of eight (`Lattices.square_tiles()`), since on the game's blocks of ten the middle is too far from
+## either end cell for the case to arise.
 func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void:
-	var map := StreetMap.full()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
+	var rows := Shipped.square_tile_rows()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
 	var burst := SealPlanner.candidate_named("burst_main_seal")
-	var middle := SealPlanner.seal_street(Shipped.rows(), map, segment, burst, RouteSource.new(),
+	var middle := SealPlanner.seal_street(rows, map, segment, burst, RouteSource.new(),
 			{}, [] as Array[Vector2i], false)
 	for far: bool in [false, true]:
 		var where := "far" if far else "near"
 		var walk := _end_cell_of(map, segment, far)
 		t.check(_covers(map, middle.bodies(), walk.tiles),
 				"the case is real: a burst main at the street's middle covers the %s end cell" % where)
-		var moved := SealPlanner.seal_street(Shipped.rows(), map, segment, burst, walk, {},
+		var moved := SealPlanner.seal_street(rows, map, segment, burst, walk, {},
 				[] as Array[Vector2i], false)
 		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
 				"told the %s end cell, the seal's bodies cover none of it" % where)
@@ -305,16 +308,19 @@ const _END_CELL_DAYS: Array[int] = [1, 2]
 ## at its west end and, at its east end, the junction box the route runs through. On a day that offers
 ## it only the burst main and the works fence, the same picture at the street's middle covers the end
 ## cell and no site clears the whole walk, so the seal stands where it clears the end cell alone, its
-## own bodies reaching a cell the walk carries (the box at the street's other end).
+## own bodies reaching a cell the walk carries (the box at the street's other end). Asked on streets of
+## square tiles and blocks of eight (`Lattices.square_tiles()`), as the case above is.
 func _test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t: TestRunner) -> void:
-	var map := DrawnStreetMap.drawn(_PRECINCT_MAIN_ROAD, [], _PRECINCT_SPANS)
+	var map := DrawnStreetMap.drawn(_PRECINCT_MAIN_ROAD, [], _PRECINCT_SPANS, Vector2i(-1, -1),
+			Vector2i(-1, -1), [], Vector2i.ONE, [], Lattices.square_tiles())
+	var rows := Shipped.square_tile_rows()
 	var street := map.street_network().by_key(Vector3i(1, 11, 0))
 	var walk := _end_cell_of(map, street, false)
-	for tile in map.rect_tiles(Lattices.game().box_rect(street.b)):
+	for tile in map.rect_tiles(map.lattice().box_rect(street.b)):
 		walk.carried[tile] = true
 	var ends := walk.end_tiles()
 	for day in _END_CELL_DAYS:
-		var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), walk,
+		var seals := SealPlanner.plan_day(rows, map, DaySpec.for_day(day), walk,
 				_seal_rng(map, day))
 		var shown := 0
 		for group: Array in _seals_on_precincts(map, seals):
@@ -322,7 +328,7 @@ func _test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t: 
 			var bodies: Array[EventPlan] = group[2]
 			if not _holds_an_end_tile(map, segment, ends):
 				continue
-			var middle := SealPlanner.seal_street(Shipped.rows(), map, segment,
+			var middle := SealPlanner.seal_street(rows, map, segment,
 					_candidate_of(bodies[0].row_id()), RouteSource.new(), {},
 					[] as Array[Vector2i], false)
 			if not _covers(map, middle.bodies(), ends) or not _reaches_the_walk(map, bodies, walk):
@@ -369,6 +375,11 @@ func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment, ends: Dict
 		if ends.has(tile):
 			return true
 	return false
+
+## The one tree of `ONE_PIT_STREET`: the second tile of the street from the main road's junction box, on
+## the low sidewalk's curb tile.
+static func _one_pit_tile() -> Vector2i:
+	return Vector2i(Lattices.up().end_of(ONE_PIT_MAIN_ROAD) + 1, Lattices.across().start_of(ONE_PIT_STREET.y) + 1)
 
 ## The hard picture whose one row is `row_id`.
 func _candidate_of(row_id: String) -> SealPlanner.Candidate:
@@ -600,7 +611,7 @@ func _test_the_main_road_is_never_sealed(t: TestRunner) -> void:
 ## many draws of its random stream, since whether a draw rolls the fallen tree for that street is
 ## chance. The city suites' maps are asked alongside.
 func _test_no_seal_body_reaches_the_main_road_carriageway(t: TestRunner) -> void:
-	var one_pit: Array[Vector2i] = [ONE_PIT_TILE]
+	var one_pit: Array[Vector2i] = [_one_pit_tile()]
 	var map := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, one_pit)
 	var segment := map.street_network().by_key(ONE_PIT_STREET)
 	var tree := FakeRouteTree.new(map)
@@ -915,9 +926,9 @@ func _test_a_soft_pairs_vans_head_with_their_lanes(t: TestRunner) -> void:
 func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 	var checked := 0
 	var untouched_width := Lattices.across().width_px() - Lattices.game().narrowest_sidewalk_px()
-	var own_pavement := Lattices.game().sidewalk() * Tuning.TILE_SIZE
+	var own_pavement := Lattices.game().narrowest_sidewalk_px()
 	t.check(untouched_width >= Tuning.PLAYER_BODY_RADIUS * 2.0,
-			"the pram (%.0fpx across) fits the %dpx a thinned pair's far side never touches"
+			"the pram (%.0fpx across) fits the %.0fpx a thinned pair's far side never touches"
 			% [Tuning.PLAYER_BODY_RADIUS * 2.0, untouched_width])
 	for candidate in SealPlanner.candidates():
 		if candidate.strength != SealPlanner.Strength.SOFT:
@@ -929,7 +940,7 @@ func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 			checked += 1
 			t.check(def.obstructs_within() * 2.0 <= own_pavement,
 					("seal candidate %s's row %s obstructs %.0fpx across, more than its own " +
-					"%dpx pavement — it could reach the side thinning opens")
+					"%.0fpx pavement — it could reach the side thinning opens")
 					% [candidate.id, id, def.obstructs_within() * 2.0, own_pavement])
 	t.check(checked > 0, "at least one soft candidate's geometry was checked (%d)" % checked)
 
@@ -1100,7 +1111,7 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner) -> void:
 	# Each lattice's narrowest strip, for its street running up and then for the one running across.
 	var by_hand: Array[Array] = [
-		[Lattices.game(), 64.0, 64.0],
+		[Lattices.square_tiles(), 64.0, 64.0],
 		[Lattices.seven_up_six_across(8, 2), 96.0, 64.0],
 		[Lattices.nine_up_eight_across(8, 2), 160.0, 128.0],
 		[Lattices.the_players_streets(), 136.0, 96.0],
@@ -1185,15 +1196,28 @@ func _test_a_placed_crash_keeps_its_two_car_bodies(t: TestRunner) -> void:
 ## thing that number was chosen for, so a change to the falloff shape, the radii or the parts fails
 ## here rather than passing a number back to itself. The **cheapest** open line is what it measures:
 ## a guarantee about a price is a guarantee about the price she can actually get.
+##
+## **And it is the same price on both kinds of street**, to within what one step of the walk can
+## charge: she walks across the band, so how wide the street is does not enter it.
 func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) -> void:
 	var map := _maps[0]
 	var crash := Shipped.rows().by_id("car_accident")
 	var checked := 0
+	var prices := PackedFloat32Array()
 	for vertical: bool in [false, true]:
-		var tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2) if vertical \
-				else Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
+		# On the street's own middle, as a plan stands it: on a street of an even number of tiles no tile's
+		# middle is, and a line from one of those runs inside the houses, where their wall muffles the crash.
+		var tile := Vector2i(Lattices.up().width() + 3, 0) if vertical \
+				else Vector2i(0, Lattices.across().width() + 3)
+		var at := map.tile_to_world(tile)
+		if vertical:
+			at.y = Lattices.across().middle_px(0)
+		else:
+			at.x = Lattices.up().middle_px(0)
+		# The row as long as the street it stands on makes it, as a plan holds it (`EventPlan`).
+		var fitted := crash.on_the_street_at(at)
 		var instance := EventInstance.new()
-		instance.setup(crash, map.tile_to_world(tile), PackedVector2Array(), Vector2.RIGHT,
+		instance.setup(fitted, at, PackedVector2Array(), Vector2.RIGHT,
 				EventSurroundings.new().reading(Shipped.rows()).on(map))
 		# Past its own telegraph, so the field is the rate the row states rather than the damped one
 		# a telegraph holds it to. Never added to the tree: `contribution_at()` is a pure query.
@@ -1202,8 +1226,8 @@ func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) 
 				"the rig stands on a %s street" % ["east-west" if vertical else "north-south"])
 		var cheapest := INF
 		var lanes := 0
-		var offset := -crash.obstructs_within() + Tuning.PLAYER_BODY_RADIUS
-		while offset <= crash.obstructs_within() - Tuning.PLAYER_BODY_RADIUS:
+		var offset := -fitted.obstructs_within() + Tuning.PLAYER_BODY_RADIUS
+		while offset <= fitted.obstructs_within() - Tuning.PLAYER_BODY_RADIUS:
 			if not _blocked_at(instance, offset):
 				lanes += 1
 				cheapest = minf(cheapest, _crash_pass_cost(instance, offset))
@@ -1214,8 +1238,15 @@ func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) 
 				("the cheapest way past a %s crash costs %.1f of a %d meter, past the half "
 				+ "that separates expensive from fatal")
 				% ["east-west" if vertical else "north-south", cheapest, int(Tuning.METER_MAX)])
+		prices.append(cheapest)
 		instance.free()
 	t.check(checked > 0, "and there were lines to walk (%d)" % checked)
+	t.check(absf(prices[0] - prices[1]) <= crash.peak() * CRASH_WALK_STEP,
+			"the crash costs the same to squeeze past on both kinds of street (%.1f up, %.1f across)"
+			% [prices[0], prices[1]])
+
+## One step of the walk past a crash, in seconds.
+const CRASH_WALK_STEP := 1.0 / 60.0
 
 ## Whether her centre may stand `offset` along the scene's own spread axis, clear of every car by
 ## her own body radius.
@@ -1229,14 +1260,17 @@ func _blocked_at(instance: EventInstance, offset: float) -> bool:
 	return false
 
 ## What one straight crossing of the sealed street at `offset` puts on the meter: the crash's field
-## less the walking decay, integrated at `WALK_SPEED` from outside its reach to outside it again.
+## less the walking decay, integrated at `WALK_SPEED` from 8px outside where it is heard
+## (`EventDef.heard_within()`) to as far outside it again. Not from the row's whole reach
+## (`EventDef.field_reach()`), which counts half the street's width although the line crosses the
+## band: the walk prices the crash, and not the quiet ground a wider street would add to it.
 ## The same arithmetic `tests/crowd_rig.gd` prices a main-road crossing with.
 func _crash_pass_cost(instance: EventInstance, offset: float) -> float:
-	var step := 1.0 / 60.0
+	var step := CRASH_WALK_STEP
 	var vertical := instance.solid_axis() == Vector2.DOWN
 	var across := Vector2.RIGHT if vertical else Vector2.DOWN
 	var along := Vector2.DOWN if vertical else Vector2.RIGHT
-	var reach: float = instance.row().field_reach() + 8.0
+	var reach: float = instance.row().heard_within() + 8.0
 	var walker: Vector2 = instance.global_position + along * offset - across * reach
 	var paid := 0.0
 	var travelled := 0.0
@@ -1767,7 +1801,12 @@ func _second_walk(map: CityMap) -> TutorialRoute:
 func _test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t: TestRunner) -> void:
 	var probe := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD)
 	var mouth := probe.street_network().by_key(Vector3i(_CRASH_BEND.x, _CRASH_BEND.y, 0))
-	var steps := ceili(Shipped.rows().by_id("car_accident").heard_within() / float(Tuning.TILE_SIZE) - 0.5)
+	# The tile the planner stands the crash on: past its field along the street and past its bodies and
+	# hers as long as this street makes them (`SealPlanner._seal_a_named_mouth()`).
+	var crash := Shipped.rows().by_id("car_accident")
+	var fitted := crash.on_the_street_at(probe.tile_rect_to_world(mouth.tile_rect()).get_center())
+	var steps := maxi(ceili(crash.heard_within() / float(Tuning.TILE_SIZE) - 0.5),
+			ceili((fitted.obstructs_within() + Tuning.PLAYER_BODY_RADIUS) / float(Tuning.TILE_SIZE) - 0.5))
 	var crash_tile := Vector2i(mouth.mouth_rect(true).position.x + steps, mouth.tile_rect().position.y + 1)
 	var tree: Array[Vector2i] = [crash_tile]
 	var map := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, tree)
@@ -2278,13 +2317,14 @@ func _her_line_past(map: CityMap, segment: StreetNetwork.Segment, along: int,
 		solids.append_array(ground.solids_of(body))
 	var world := map.tile_rect_to_world(segment.tile_rect())
 	var width: float = world.size.y if segment.horizontal else world.size.x
-	var centre := (float(along) + 0.5) * Tuning.TILE_SIZE
-	var reach := float(_PAST_A_SEAL * Tuning.TILE_SIZE)
+	var axis := map.grid().axis(not segment.horizontal)
+	var first := axis.middle_of(along - _PAST_A_SEAL)
+	var last := axis.middle_of(along + _PAST_A_SEAL)
 	var across := Tuning.PLAYER_BODY_RADIUS
 	while across <= width - Tuning.PLAYER_BODY_RADIUS:
 		var clear := true
-		var on := centre - reach
-		while on <= centre + reach and clear:
+		var on := first
+		while on <= last and clear:
 			var at := Vector2(on, world.position.y + across) if segment.horizontal \
 					else Vector2(world.position.x + across, on)
 			for solid in solids:

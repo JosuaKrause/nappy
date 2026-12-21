@@ -255,7 +255,7 @@ block. Three is a size the city makes nowhere else.**
   is no building; it is a reading, told with the first sheet, which shows her doorstep.** From G
   to N they are drawn as today's two side pieces are. A garden that is a lot of 4 by 2 tiles has the body of the lot
   and no more of the picture: the lots of today's lattice are buildings of 96 by 64 px, and a yard
-  has no body there (`CityGenerator._carve_home()`). **Five things are G's, which a brief
+  has no body there (`CityGenerator._carve_home()`). **Five things are the step's that sets the least rows, which a brief
   written from this plan carries**: (1) `City` stands each front
   yard (`CityMap.front_yard_lots()`) with a body of its whole lot, 128 by 64 px, that she cannot walk through, as it stands a
   `Building` on each `building_lots()` entry; a yard is in no such entry, so with the map alone she walks through the two tiles beside her door (0 bodies on the fixture where each
@@ -821,7 +821,7 @@ data layer.
 | **0** | the sheet of section 10; it is made, and the player's decision came from it | its evidence folder | nothing | nothing in play |
 | **B to F** | as signed | as signed | as signed | as signed |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
-| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 16 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body of its whole lot, 128 by 64 px, for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least at line 186), `tests/test_meters.gd` (the walk the generator asks, line 210), `tests/test_reachability_grid.gd` (the least rows on blocks of 8, line 25), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
+| **the least rows** | **no building under four rows deep** (`CityGenerator.MIN_BUILDING_ROWS` 2 to 4), and what is too shallow beside her door is a front yard with a body of its whole lot (section 3.3's list). The streets, the blocks of 10, the calm multiplier and the beats are in the game without it (`tools/decisions.sh golden-pelican`) | `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body of its whole lot, 128 by 64 px, for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least), `tests/test_reachability_grid.gd` (the least rows on blocks of 8), `docs/CITY.md` | nothing | every house a floor and two rows of roof; a front yard on each side of her door |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G, T4, the build of snowy-ferret's speed rule | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
@@ -835,11 +835,10 @@ data layer.
 | **R1** | the quay's lantern and rail from M4. Nothing else of the scenery is left to it: the trees' pictures are installed once, by M4's family, and the street trees stand by step 18 of the plan of spotted-moose and the parks' trees and things by its steps 19b to 19e, the street's own things are installed as pictures, with their long shadows, by its steps P1 and P2 and stand by the steps that lay them, and the bin's states are the entry spotted-stork's | `src/city/quay_lantern.gd`, `quay_rail.gd` | M4 | the quay in one style |
 | **R2** | the one-of-a-kind buildings from M4 | `src/city/building.gd` | P, M4 | the rest of the city in one style |
 
-- **Before the flip** the tile steps C and U of the entry curly-marmot's plan are built; G waits for neither.
 - **After the flip two lines run side by side**: the vehicles' line (H, T2, I, J, K, T4, T1, T3)
   and the kit's (M1 to M4, N, O, P, R1, R2). Until 2026-12-18 one runs at a time, the vehicles'
   first (3.1).
-- **The vehicles' line goes one pull request at a time, in this order: G, H, T2, I, J, K, T4,
+- **The vehicles' line goes one pull request at a time, in this order: H, T2, I, J, K, T4,
   T1, T3**, since every one of them writes `tuning.gd` or the catalogue.
   - T1 and T3 wait for the build of the speed rule of the entry snowy-ferret (slower up and down the screen),
     since both measure what it changes. T1 therefore comes after T4 and not after H, so that the vehicles
@@ -853,8 +852,10 @@ data layer.
     place a parked vehicle's noise comes from, which T3 measures.
     - T3 last. Until it, the longer blocks give back more calm than today's, which makes a day easier and breaks nothing.
   - T4 waits only on G. It moves up where I, J or K is waiting for a model.
-- **No release is cut from G until K, T4, T1 and T3 are in**: between them the city is large and its
-  day is not yet set.
+- **No release is cut until K, T4, T1 and T3 are in**, and the least rows and the courtyards' second archway
+  (the entry minty-bunny) with them: between them the city is large and its day is not yet set. The two city steps are
+  one pull request each, after the switch to the new streets and not in it, so that each change to the cities is looked at by itself (the
+  orchestrator's pick, open to the player's overturn).
 - **What stays small in between**: the fronts from G to N (floors of 32 px on blocks of 10), and
   the vehicles from G to H. Each pull request says so.
 - **The sidewalk things** follow K in velvet-magpie's entry (3.8), and the player's noise pass and
@@ -1002,7 +1003,7 @@ in six with one floor.
 **And the one question only they could answer**, `noise-on-longer-blocks`, above, with their answer; the plan of azure-elk tells what follows from it.
 
 **A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's. It is built
-(`CityGenerator.COURTYARD_ARCHWAYS`, 1), and G switches it on.
+(`CityGenerator.COURTYARD_ARCHWAYS`, 1), and that entry's own step switches it on.
 
 ## 8. The probes of this plan
 
