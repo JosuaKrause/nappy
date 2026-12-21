@@ -1,7 +1,7 @@
-"""The work site behind a repair crew's van: the open manhole, the worker in it, and what guards it.
+"""The work site at an end of a repair crew's van: the open manhole, the worker in it, and what guards it.
 
-`build()` puts it under a vehicle's root, behind the rear of the van, so that any crew's van can stand in front of it;
-`repair_van.py` beside this file is the first to use it. Its parts are those of the photo
+`build()` puts it under a vehicle's root, behind the van or in front of its nose, so that any crew's van can have
+it; `repair_van.py` beside this file is the first to use it. Its parts are those of the photo
 `docs/reference/repair-van-at-manhole-01.jpg`: a barrier of posts and striped bars with room round the hole, a round
 steel rail over the hole, the iron cover and a coil of cable on the ground, and cones. The colors are those of today's
 drawing (`art/events/repair_site.svg`, `repair_van_sewer.svg`). A unit is a pixel of the game, 25 to a metre.
@@ -44,11 +44,11 @@ STEEL = "c9cac2"
 HOLE, RIM = 10.5, 12.5  # the opening's radius and the outer one of the iron ring round it
 RAIL, HOOPS = 12.0, (13.0, 27.0)  # the round rail's radius and how high its two hoops are: 1.08 m
 POST, BAR_AT, BAR = 25.0, 18.0, 1.25  # how high a post is, how high its bar, and half the bar's thickness
-# From the van's rear: where the posts, the hole, the cover, the coil and the cones are, x along it and y across.
+# From the end of the van: where the posts, the hole, the cover, the coil and the cones are, x along it and y across.
 POSTS, POSTS_OUT = (-13.0, -46.0), 25.0
 MANHOLE, COVER, COIL = (-28.0, 8.6), (-24.5, -15.4), (-41.5, -15.0)
 CONES = ((-53.7, 23.6), (-53.7, -23.6), (-4.6, -26.6))
-END = -58.0  # how far behind the van the last cone reaches
+END = -58.0  # how far from the van the last cone reaches
 DEPTH = 25.0
 BELOW = ("ground", "shaft")  # what lies in the ground and is no part of the picture's lowest row
 
@@ -164,8 +164,8 @@ def hole(place):
 
 
 def round_rail(place, gap=70.0):
-    """The steel rail over the hole: two hoops on four rods, all the way round but for the way in, `gap` degrees wide
-    and toward the van. The rods stand at the quarters between the four ways the game shows, so none crosses his face."""
+    """The steel rail over the hole: two hoops on four rods, all the way round but for the way in, which is `gap`
+    degrees wide and toward the van. The rods stand between the four ways the game shows, so none crosses his face."""
     steel = car.material("rail", STEEL)
 
     def spot(degrees, z):
@@ -400,14 +400,16 @@ def lowest_row(root, pitch):
     return low
 
 
-def build(root, rear, coiled=CABLE, depth=DEPTH):
-    """The site behind a van whose rear is at `rear` along it. The worker looks away from the van."""
-    site = Place(root, (rear, 0.0, 0.0))
-    middle = Place(root, (rear + MANHOLE[0], MANHOLE[1], 0.0))
+def build(root, end, ahead=False, coiled=CABLE, depth=DEPTH):
+    """The site behind a van whose rear is at `end` along it, or the same turned half round, `ahead` of a van whose nose
+    is there. The worker looks away from the van."""
+    turned = 180.0 if ahead else 0.0
+    site = Place(root, (end, 0.0, 0.0), turned)
+    middle = Place(root, site.to @ Vector((*MANHOLE, 0.0)), turned)
     hole(middle)
     round_rail(middle)
     barrier(site)
-    worker(Place(root, (rear + MANHOLE[0] + 1.0, MANHOLE[1], 0.0), 180.0), depth)
+    worker(Place(root, site.to @ Vector((MANHOLE[0] + 1.0, MANHOLE[1], 0.0)), turned + 180.0), depth)
     cover(site, COVER)
     coil(site, COIL, coiled)
     for at in CONES:

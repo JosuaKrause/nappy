@@ -256,7 +256,7 @@ reaches over the curb or into the house.
 |---|---|---|---|
 | Delivery van and truck | disc 44 at the curb: -6 / 26 | the stance of the entry curly-marmot's plan, section 5 | the stance of that section |
 | Ice cream truck | disc 48: -8 / 24 | that stance | that stance |
-| Repair van with its hole | disc 48: -8 / 24 | that stance; its work site stays behind the van along the sidewalk, as wide as the van, so nothing is left beside it | that stance, the same site |
+| Repair van with its hole | disc 48: -8 / 24 | that stance; its work site stands behind the van along the sidewalk, as wide as the van, so nothing is left beside it | that stance, the same site; in front of the van's nose where it faces down the screen |
 | Riot van | disc 88: -12 / -12 | by its measure (5.3) | by its measure (5.3) |
 | Moving van | band 48: -8 / 24 | by its measure (5.3) | by its measure (5.3) |
 | Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | it stands on no such street | its back in the wall, at most 27 px free at its nose and 3 px of its body in the wall; from I, at real size, its nose is at the curb |
@@ -276,7 +276,7 @@ reaches over the curb or into the house.
 
 **The repair van's work site stands wholly on the sidewalk.** Of the plan Q pictures, where the
 open manhole, its cones and its barrier stand partly over the curb and the road, the player said:
-"why is the manhole one partially on the kerb/street? just place it further in" (inbox #2348 in woolly-elk). In I the site is moved in toward the house on both kinds of street, behind the van along the sidewalk and as wide as the van, so that nothing is left beside it and no part of it lies on the curb or the road; the van shuts the sidewalk with its stance, so the 28 rule holds as the table gives it. #2316's
+"why is the manhole one partially on the kerb/street? just place it further in" (inbox #2348 in woolly-elk). In I the site is moved in toward the house on both kinds of street, behind the van along the sidewalk and as wide as the van, so that nothing is left beside it and no part of it lies on the curb or the road. A van that faces down the screen has it in front of its nose instead, since it would hide the whole site behind it (the assistant's pick, open to the player's overturn). Van and site are 196 px long either way, their common middle on the middle of the tile, so the pair is offered no tile beside a junction at either end of a block, on both kinds of street: from there it leaves 25 px of the crossing street's sidewalk on a street running up and none on one running across, and from the next tile 57 and 30. The van shuts the sidewalk with its stance, so the 28 rule holds as the table gives it. #2316's
 render of the site is made to that stance.
 
 ### 5.3 The two vehicles the rule decides at their install
@@ -373,7 +373,7 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
 | #2341 men out of vehicles | parked until J; merged with main after the lattice and T3 (the noise); its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 240 and 288; installed by K |
-| #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
+| #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 has its render with the hole behind, and in front of the nose heading down the screen |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
 | #2338, #2339 (the size studies) | merged as records; this plan's numbers are theirs |
 | #2267 police car | merged; J renders it at 1.9 through `ModelledVehicle` |

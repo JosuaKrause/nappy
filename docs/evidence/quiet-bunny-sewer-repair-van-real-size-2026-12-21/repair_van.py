@@ -5,7 +5,12 @@
 Run by Blender, with nothing installed beside it. The people and the houses are 25 pixels a metre and so is the van: a
 unit here is a pixel of the game. Its nose is toward +x and its left side at positive y. It is a van's cab with a tall
 box behind it that a person stands in, after `docs/reference/repair-van-at-manhole-01.jpg`; behind its open rear is the
-work site (`work_site.py` beside this file). The spot it stands on is the middle of van and site together.
+work site (`work_site.py` beside this file), or in front of its nose. The spot it stands on is the middle of all that
+is in the picture.
+
+Under DIR there is a folder for each of `MODELS`: the van with the site behind it, in eight directions; with the site in
+front of its nose, heading south, where the van would hide it; and the van and the site each by itself, in the four
+directions a parked vehicle has.
 
 `shell()` is the van with nothing of a crew in or on it but its paint: the cable crew's and the power crew's vans are to
 be made from it, each with its own things in the bay, the room and on the roof, as `sewer()` puts the sewer crew's.
@@ -15,6 +20,7 @@ The camera, the light, the steps of color, the lines, the way a body is cut and 
 """
 
 import argparse
+import functools
 import json
 import math
 import sys
@@ -49,7 +55,6 @@ FLOOR, CEILING, WALL, BULKHEAD = 16.0, 66.0, HALF - 1.6, 6.0  # the room in the 
 REAR = (21.0, 63.0)  # half as wide as the opening at the rear, and its top
 BAY, BAY_UP = (11.0, 37.0), (25.0, 54.0)  # the bay for the big reel, open on both sides
 MIRROR = 6.0  # how far a mirror stands out of the cab
-SPOT = (NOSE + TAIL + site.END) / 2.0  # the middle of van and site, which the finished model is moved to
 
 GLASS, GLINT, BLACK, STEEL = "2f3742", "7d93a6", "221f28", "8a95a4"
 HEADLAMP, WALLS, BOARDS, SEAT = "e8ddc8", "6c715d", "8a8172", "4a4650"
@@ -169,7 +174,9 @@ def roof(root, paint):
     unit = [rounded(x1 - a, x0 + b, half - c, 2.4, HIGH + up) for a, b, c, up in steps]
     van.unlined(car.loft("unit", unit, white, root))
     for n in range(4):
-        piece("unit_slot", (x0 + 6.0 + 3.2 * n, 7.0, HIGH + 6.7), (x0 + 7.4 + 3.2 * n, 17.0, HIGH + 7.0), "8d8d84", root)
+        piece(
+            "unit_slot", (x0 + 6.0 + 3.2 * n, 7.0, HIGH + 6.7), (x0 + 7.4 + 3.2 * n, 17.0, HIGH + 7.0), "8d8d84", root
+        )
     turned = site.Place(root)
     turned.upright("beacon_foot", (BOX_FRONT - 7.0, 12.0), [(3.0, HIGH), (3.0, HIGH + 1.4)], flat(BLACK), sides=24)
     profile = [(2.5, HIGH + 1.4), (2.5, HIGH + 4.4), (1.6, HIGH + 5.6), (0.4, HIGH + 5.9)]
@@ -271,13 +278,17 @@ def front(root, paint):
         car.add("wiper", arm, [(0, 1, 2, 3)], flat(BLACK), root, lined=False)
         piece("seat", (47.0, side * 6.0, 25.0), (57.0, side * 18.0, 28.6), SEAT, root)
         piece("seat", (45.6, side * 6.4, 28.6), (48.6, side * 17.6, 47.0), SEAT, root)
-        piece("cab_lamp", (TOP - 3.6, side * 14.0, CAB_HIGH - 0.4), (TOP - 1.4, side * 17.0, CAB_HIGH + 0.9), AMBER, root)
+        piece(
+            "cab_lamp", (TOP - 3.6, side * 14.0, CAB_HIGH - 0.4), (TOP - 1.4, side * 17.0, CAB_HIGH + 0.9), AMBER, root
+        )
     piece("bulkhead", (CAB[0] - 0.2, -CAB[2], CAB[3]), (CAB[0] + 0.1, CAB[2], CAB[4]), mail.CABIN["back"], root)
     piece("dashboard", (65.0, 0.8 - CAB[2], CAB[3]), (69.6, CAB[2] - 0.8, 35.0), mail.CABIN["dash"], root)
     ring = []
     for reach in (5.4, 4.2):
         for a in (math.tau * i / 24 for i in range(24)):
-            ring.append((62.4 - 0.75 * reach * math.sin(a), 12.0 + reach * math.cos(a), 37.4 + 0.66 * reach * math.sin(a)))
+            ring.append(
+                (62.4 - 0.75 * reach * math.sin(a), 12.0 + reach * math.cos(a), 37.4 + 0.66 * reach * math.sin(a))
+            )
     faces = [(i, (i + 1) % 24, 24 + (i + 1) % 24, 24 + i) for i in range(24)]
     car.add("steering", ring, faces, flat(mail.CABIN["wheel"]), root, lined=False)
     piece("grille", (TIP - 1.0, -12.4, 17.4), (TIP + 0.3, 12.4, 25.4), BLACK, root)
@@ -299,7 +310,13 @@ def rear(root, paint):
             piece("rear_lamp", (BACK - 0.5, side * 23.0, low), (BACK + 3.4, side * (HALF + 0.5), high), code, root)
         piece("frame", (BACK - 0.2, side * wide, FLOOR), (BACK + 0.4, side * (wide + 1.0), top + 1.0), paint.edge, root)
         piece("grip", (BACK - 1.3, side * 23.6, 45.0), (BACK - 0.3, side * 24.6, 56.0), STEEL, root)
-        piece("stripe", (BACK - 0.12, side * (wide + 1.2), 44.0), (BACK + 0.4, side * (HALF - 0.8), 47.2), paint.stripe, root)
+        piece(
+            "stripe",
+            (BACK - 0.12, side * (wide + 1.2), 44.0),
+            (BACK + 0.4, side * (HALF - 0.8), 47.2),
+            paint.stripe,
+            root,
+        )
     piece("frame", (BACK - 0.2, -wide - 1.0, top), (BACK + 0.4, wide + 1.0, top + 1.0), paint.edge, root)
     for y in (-5.0, 0.0, 5.0):
         piece("top_lamp", (BACK - 0.6, y - 1.4, 66.4), (BACK + 0.4, y + 1.4, 68.2), RED, root)
@@ -386,14 +403,14 @@ def reel(root, middle, out, radius, wide, hose, faces=(1.0,)):
 
 
 ROOM_REEL = (BACK + 8.0, 9.0, FLOOR + 13.0)  # the reel in the room, that the suction hose comes off
+BAY_REEL = ((BAY[0] + BAY[1]) / 2.0, 0.0, (BAY_UP[0] + BAY_UP[1]) / 2.0 - 0.6)
 
 
 def sewer(root):
     """What makes it the sewer crew's: the big reel in the bay, seen from both sides; in the room the reel of the
-    suction hose, shelves with a pump, buckets and a red toolbox, and rubber boots; two sewer pipes on the roof; and the
-    hose out over the sill and down into the hole."""
+    suction hose, shelves with a pump, buckets and a red toolbox, and rubber boots; and two sewer pipes on the roof."""
     here = site.Place(root)
-    x, z = (BAY[0] + BAY[1]) / 2.0, (BAY_UP[0] + BAY_UP[1]) / 2.0 - 0.6
+    x, _, z = BAY_REEL
     reel(root, (x, 0.0, z), (0, 1, 0), 12.4, HALF - 3.4, REEL_HOSE, faces=(1.0, -1.0))
     for side in (LEFT, RIGHT):
         for foot in (BAY[0] + 2.0, BAY[1] - 2.0):
@@ -439,6 +456,27 @@ def sewer(root):
         bore = [(4.4, 0.0), (3.2, 0.0), (2.9, 8.0), (0.0, 8.0)]
         here.on_axle("sewer_bore", (tail, y, up), (1, 0, 0), bore, dark, 28, closed=False)
 
+
+def hose(root, ahead):
+    """The hose from the van down into the hole: the fat one off the reel in the room and over the sill, or, to a hole
+    in front of the nose, the thinner one off the reel in the bay and along the van's right side."""
+    here, middle = site.Place(root), ROOM_REEL
+    if ahead:
+        hole_x, hole_y, side = NOSE - site.MANHOLE[0], -site.MANHOLE[1], -HALF
+        path = [
+            (BAY_REEL[0] + 6.0, side + 2.6, BAY_REEL[2] - 9.0),
+            (BAY_REEL[0] + 10.0, side - 1.0, BAY_UP[0] + 1.0),
+            (BAY_REEL[0] + 14.0, side - 2.6, 9.0),
+            (BAY_REEL[0] + 24.0, side - 2.8, 1.6),
+            (NOSE - 20.0, side - 2.4, 1.6),
+            (NOSE + 4.0, side + 2.0, 1.6),
+            (hole_x - 13.0, hole_y - 6.0, 2.2),
+            (hole_x - 7.6, hole_y - 3.0, 0.4),
+            (hole_x - 6.4, hole_y - 2.4, -6.0),
+            (hole_x - 6.0, hole_y - 2.0, -16.0),
+        ]
+        here.pipe("suction_hose", site.smooth(path, 9), 1.5, car.material("wash", REEL_HOSE))
+        return
     hole_x, hole_y = TAIL + site.MANHOLE[0], site.MANHOLE[1]
     path = [
         (middle[0] - 3.0, middle[1] - 7.6, middle[2] + 2.0),
@@ -457,28 +495,60 @@ def sewer(root):
 STANDING = {"sewer_pipe", "beacon", "unit", "suction_hose", "mirror", "reel_plate", "toolbox", "boot", "bucket", "pump"}
 
 
-def build(with_site=True):
-    """The sewer crew's van with its work site."""
-    root = shell(SEWER)
-    sewer(root)
-    if with_site:
-        site.build(root, TAIL)
-        site.cone(site.Place(root), NOSE_CONE)
+@dataclass(frozen=True)
+class Model:
+    """What is in a picture, and the directions it is rendered in."""
+
+    canvases: dict
+    van: bool = True
+    site: bool = True
+    ahead: bool = False  # the site in front of the nose
+
+    @property
+    def ends(self):
+        """From where to where it reaches along the van."""
+        if not self.van:
+            return TAIL + site.END, TAIL
+        reach = -site.END if self.site else 0.0
+        return (TAIL, NOSE + reach) if self.ahead else (TAIL - reach, NOSE)
+
+
+PARKED = ("east", "west", "south", "north")
+SHORT = van.headings(side=(146, 100, 0), aslant=(0, 0, 0), end=(72, 152, 0))
+ALONE = van.headings(side=(66, 66, 0), aslant=(0, 0, 0), end=(72, 66, 0))
+MODELS = {
+    "repair_van": Model(CANVASES),
+    "repair_van_ahead": Model({"south": CANVASES["south"]}, ahead=True),
+    "repair_van_alone": Model({way: SHORT[way] for way in PARKED}, site=False),
+    "work_site": Model({way: ALONE[way] for way in PARKED}, van=False),
+}
+
+
+def build(model=MODELS["repair_van"]):
+    """The sewer crew's van with its work site, or one of the two."""
+    if model.van:
+        root = shell(SEWER)
+        sewer(root)
+    else:
+        bpy.data.collections.new(car.UNLINED)
+        root = bpy.data.objects.new("work site", None)
+        bpy.context.collection.objects.link(root)
+    if model.site:
+        site.build(root, NOSE if model.ahead else TAIL, model.ahead)
+    if model.van and model.site:
+        hose(root, model.ahead)
     site.rimmed(root, site.STANDING | STANDING)
     for mesh in {part.data for part in root.children if part.type == "MESH"}:
-        mesh.transform(site.Matrix.Translation((-SPOT, 0.0, 0.0)))
+        mesh.transform(site.Matrix.Translation((-sum(model.ends) / 2.0, 0.0, 0.0)))
     return root
-
-
-NOSE_CONE = (NOSE - 4.4, 30.6)  # beside the front of the cab, so that a cone is seen from the front too
 
 
 # ---------------------------------------------------------------------------- the pictures ---
 
 
-def pressed_build():
+def pressed_build(model):
     """The model for its shadow: nothing that is in the ground casts any."""
-    root = build()
+    root = build(model)
     for part in list(root.children):
         if part.name.startswith("shaft"):
             bpy.data.objects.remove(part)
@@ -498,6 +568,8 @@ def measures():
         for vertex in part.data.vertices
         if vertex.co.z >= -0.01
     ]
+    middle = sum(MODELS["repair_van"].ends) / 2.0
+    tail = TAIL - middle
     roofed = ("sewer_pipe", "sewer_bore", "bearer", "unit", "unit_slot", "beacon", "beacon_foot")
 
     def span(axis, wanted=lambda _name, _spot: True):
@@ -505,7 +577,7 @@ def measures():
         return round(max(at) - min(at), 1)
 
     def of_site(name, spot):
-        return spot.x < TAIL - SPOT and name not in ("suction_hose",)
+        return spot.x < tail and name not in ("suction_hose",)
 
     return {
         "a metre": METRE,
@@ -524,11 +596,11 @@ def measures():
         "the rail over it, across and high": [2 * site.RAIL, site.HOOPS[1]],
         "the cab's door, wide and high": [round(DOOR[1] - DOOR[0], 1), DOOR_TOP - DOOR_FOOT],
         "the opening at the rear, wide and high": [2 * REAR[0], REAR[1] - FLOOR],
-        "the room inside, long, wide and high": [round(BULKHEAD - BACK - 1.6, 1), 2 * WALL, CEILING - FLOOR],
+        "the room inside, long, wide and high": [round(BULKHEAD - BACK - 1.6, 1), round(2 * WALL, 1), CEILING - FLOOR],
         "the worker over the ground, with the hat": round(
             max(spot.z for name, spot in spots if name in ("hat", "hat_ridge")), 1
         ),
-        "the middle of the van in front of the spot": round((NOSE + TAIL) / 2.0 - SPOT, 1),
+        "the middle of the van in front of the spot": round((NOSE + TAIL) / 2.0 - middle, 1),
     }
 
 
@@ -538,17 +610,24 @@ def main():
         prog="repair_van.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
+    parser.add_argument("--model", action="append", choices=tuple(MODELS), help="one of them (repeatable; all)")
     parser.add_argument("--view", action="append", choices=tuple(CANVASES), help="one direction (repeatable; all)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size it is rendered at (16)")
-    parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
+    parser.add_argument("--blend", type=Path, help="also save the scene of `repair_van` as this .blend file")
     options = parser.parse_args(given)
-    canvases = {way: CANVASES[way] for way in options.view or CANVASES}
     press = mail.sized()
     car.set_up = mail.lined(car.set_up)
     car.lowest_row = site.lowest_row
-    ways = {way: (way, False) for way in canvases}
-    van.police.long_shadows = lambda out: press.shadows(van.police, pressed_build, ways, out)
-    van.render("repair_van", build, canvases, options)
+    for name in options.model or MODELS:
+        model = MODELS[name]
+        canvases = {way: canvas for way, canvas in model.canvases.items() if way in (options.view or CANVASES)}
+        ways = {way: (way, False) for way in canvases}
+        pressed = functools.partial(pressed_build, model)
+        van.police.long_shadows = lambda out, ways=ways, pressed=pressed: press.shadows(van.police, pressed, ways, out)
+        blend = options.blend if name == "repair_van" else None
+        if canvases:
+            into = types.SimpleNamespace(out=options.out / name, scale=options.scale, blend=blend)
+            van.render(name, functools.partial(build, model), canvases, into)
     (options.out / "measures.json").write_text(json.dumps(measures(), indent=1) + "\n", encoding="utf-8")
 
 
