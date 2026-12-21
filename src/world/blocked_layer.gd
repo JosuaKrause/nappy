@@ -2,9 +2,9 @@ class_name BlockedLayer
 extends RefCounted
 ## **One map's record of what stands on its ground today**, the half of "can this mover stand
 ## here" that is not the ground's own tile type: a precinct's posts, today's closures, the tiles a
-## soft seal shuts to walkers, and the tiles under every stationary solid body with the lanes of the
-## road it shuts to the cars (`ShutLanes`). A map owns one
-## (held by `WorldMap`), and every question about walking — a step, a line, a flood, a
+## soft seal shuts to walkers, and the tiles under every stationary solid body with the lanes it
+## shuts: of the road to the cars, and of the sidewalk beside it to the crowd's walkers (`ShutLanes`).
+## A map owns one (held by `WorldMap`), and every question about walking — a step, a line, a flood, a
 ## placement — reads it through a `Mover`, which names the layers that stop it
 ## (`CityMap.passable()`).
 ##
@@ -30,6 +30,9 @@ var _bodies := {}
 ## screen and of those running across it.
 var _lanes_up := {}
 var _lanes_across := {}
+## Tile -> how many stationary solid bodies keep the crowd's walkers off it: those standing on it, and those that shut
+## the sidewalk lane it names to walkers (`Mover.WALKER_GROUND`).
+var _walker_ground := {}
 ## Owner id -> the lanes it recorded as shut.
 var _shut_by: Dictionary[int, ShutLanes] = {}
 ## Owner id -> the tiles it recorded, so `release()` gives exactly those back.
@@ -49,6 +52,7 @@ func copy() -> BlockedLayer:
 	twin._bodies = _bodies.duplicate()
 	twin._lanes_up = _lanes_up.duplicate()
 	twin._lanes_across = _lanes_across.duplicate()
+	twin._walker_ground = _walker_ground.duplicate()
 	twin._shut_by = _shut_by.duplicate()
 	for owner: int in _owners:
 		var tiles: Array[Vector2i] = _owners[owner]
@@ -94,7 +98,8 @@ func blocks(tile: Vector2i, layers: int) -> bool:
 			or (layers & Mover.SOFT_SEALS != 0 and _soft_sealed.has(tile)) \
 			or (layers & Mover.BODIES != 0 and _bodies.has(tile)) \
 			or (layers & Mover.LANES_UP != 0 and _lanes_up.has(tile)) \
-			or (layers & Mover.LANES_ACROSS != 0 and _lanes_across.has(tile))
+			or (layers & Mover.LANES_ACROSS != 0 and _lanes_across.has(tile)) \
+			or (layers & Mover.WALKER_GROUND != 0 and _walker_ground.has(tile))
 
 ## Writes `value` into `ground` (a flat grid `width` wide and `height` deep, indexed
 ## `y * width + x`) at every tile this record holds in `layers`: how a flood lays the record out once
@@ -142,6 +147,8 @@ func obstruct(owner: int, tiles: Array[Vector2i], shut: ShutLanes) -> void:
 	_count_in(_bodies, tiles)
 	_count_in(_lanes_up, shut.up())
 	_count_in(_lanes_across, shut.across())
+	_count_in(_walker_ground, tiles)
+	_count_in(_walker_ground, shut.walkers())
 	_owners[owner] = tiles
 	_shut_by[owner] = shut
 
@@ -171,6 +178,8 @@ func release(owner: int) -> void:
 	_count_out(_bodies, tiles)
 	_count_out(_lanes_up, _shut_by[owner].up())
 	_count_out(_lanes_across, _shut_by[owner].across())
+	_count_out(_walker_ground, tiles)
+	_count_out(_walker_ground, _shut_by[owner].walkers())
 	_owners.erase(owner)
 	_shut_by.erase(owner)
 
@@ -179,6 +188,7 @@ func clear_bodies() -> void:
 	_bodies.clear()
 	_lanes_up.clear()
 	_lanes_across.clear()
+	_walker_ground.clear()
 	_owners.clear()
 	_shut_by.clear()
 	_body_version += 1

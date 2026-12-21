@@ -266,7 +266,7 @@ func _line_is_clear(from: Vector2, to: Vector2, mover: Mover, to_somebody: bool,
 	if not has_ground():
 		return true
 	var layers := mover.layers_blocked()
-	var today := layers & Mover.TODAY
+	var today := layers & Mover.LEFT_FROM_INSIDE
 	var tile := world_to_tile(from)
 	if not _ground_lets(tile, layers) and _ground_stops(tile, layers, from, to):
 		return false

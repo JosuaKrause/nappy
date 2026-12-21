@@ -72,12 +72,15 @@ func record_the_stance(owner: int, stance: BodyStance) -> Array[Vector2i]:
 	return tiles
 
 ## The lanes of `lattice`'s roads a row's own solid body shuts to the cars as its `stance` says it stands,
-## piece by piece as `footprint_of()` reads its tiles, and none where that has none.
+## piece by piece as `footprint_of()` reads its tiles, and the lanes of its sidewalk it shuts to the crowd's walkers
+## by leaving her too narrow a strip beside it (`BodyStance.lanes_beside_it_she_cannot_pass()`); none where
+## `footprint_of()` has none.
 static func lanes_shut_by(lattice: StreetLattice, stance: BodyStance) -> ShutLanes:
 	var shut := ShutLanes.new(lattice)
 	if stance.row().stands_as_a_fixed_body():
 		for piece in stance.pieces():
 			piece.shut_lanes(shut)
+		shut.shut_to_walkers(stance.lanes_beside_it_she_cannot_pass())
 	return shut
 
 ## The tiles a row's own solid body stands on as its `stance` says it stands, or an empty list

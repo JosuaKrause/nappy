@@ -40,11 +40,14 @@ var _round_the_origin: Array[StandingPiece] = []
 ## Where the tiles lie on the map the stance was made on, `null` for a stance made with no map, whose pieces
 ## then name no tiles.
 var _grid: TileGrid
+## Where the streets lie on that map, `null` for a stance made with no map or on a map with no streets.
+var _lattice: StreetLattice
 
 ## Not asked for directly: `of()` and `of_plan()` are how a stance is made.
 func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
-		facing: Vector2, tile_grid: TileGrid = null) -> void:
+		facing: Vector2, tile_grid: TileGrid = null, street_lattice: StreetLattice = null) -> void:
 	_grid = tile_grid
+	_lattice = street_lattice
 	_row = row
 	_center = center
 	_vertical = vertical
@@ -61,7 +64,7 @@ func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
 static func of(map: WorldMap, row: EventDef, at: Vector2, facing: Vector2) -> BodyStance:
 	var center := _stood_at(map, row, at)
 	return BodyStance.new(row, center, lies_vertically_at(map, center),
-			_stands_side_on(row.body(), map, center, facing), facing, map.grid())
+			_stands_side_on(row.body(), map, center, facing), facing, map.grid(), map.lattice())
 
 ## **How a planned body stands once it is built**: `of()` of where its plan was placed
 ## (`EventPlan.placed_at()`) and the way it is sited facing (`EventPlan.faces()`), the one
@@ -203,6 +206,47 @@ func round_the_origin() -> Array[StandingPiece]:
 	if _round_the_origin.is_empty():
 		_round_the_origin = _laid_out(Vector2.ZERO, _street_spine)
 	return _round_the_origin
+
+## **The sidewalk lanes it leaves her a strip too narrow to pass on**, as the tiles that name them: on the sidewalk its
+## center stands on, each lane whose line lies in a strip it leaves free narrower than she is
+## (`SidewalkStance.lanes_she_cannot_pass()`, read where across the sidewalk its center stands), in every row along the
+## street where its pieces stand on that sidewalk (`pieces()`). The crowd's walkers keep off them
+## (`ShutLanes.walkers()`), so that a walker turns round at a parked van where she has to, and does not pass behind it.
+## None where its center is on no one street's sidewalk (a junction box, a road, ground off the streets), and none for
+## a stance made with no map.
+func lanes_beside_it_she_cannot_pass() -> Array[Vector2i]:
+	var shut: Array[Vector2i] = []
+	if _lattice == null or _grid == null:
+		return shut
+	var own := _grid.tile_at(_center)
+	var offsets := _lattice.offsets_at(own)
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return shut
+	var vertical := offsets.x >= 0
+	var street := _lattice.streets(vertical)
+	var offset := offsets.x if vertical else offsets.y
+	if street.is_road(offset):
+		return shut
+	var lanes := SidewalkStance.standing_at(_row, street, offset,
+			street.into_px(_center.x if vertical else _center.y)).lanes_she_cannot_pass()
+	if lanes.is_empty():
+		return shut
+	var index := street.index_at(own.x if vertical else own.y)
+	var low_side := offset < street.road_start()
+	var rows: Array[int] = []
+	for piece in pieces():
+		for tile in piece.tiles():
+			var across := tile.x if vertical else tile.y
+			var on := street.offset_at(across)
+			var row := tile.y if vertical else tile.x
+			if street.index_at(across) == index and on >= 0 and not street.is_road(on) \
+					and (on < street.road_start()) == low_side and not rows.has(row):
+				rows.append(row)
+	var base := street.start_of(index)
+	for row in rows:
+		for lane in lanes:
+			shut.append(Vector2i(base + lane, row) if vertical else Vector2i(row, base + lane))
+	return shut
 
 # ---------------------------------------------------------------- private ---
 

@@ -210,10 +210,12 @@ var _horn_watch := 0.0
 ## How a walker pushed out of her way moves (`_bump()`): over `_map` through the city's navigator,
 ## so a contact never shoves anybody into a wall, a barrier or a body.
 var _navigator: Navigator
-## What a pushed walker moves as: stopped by the ground, today's closures, the soft seals and every
-## stationary body, and not by a precinct's posts, which the crowd walks between as it always does
-## (it has no body, `CityMap.post_tiles()`).
-var _pushed := Mover.of(Mover.GROUND | Mover.TODAY)
+## What a pushed walker moves as: stopped by the ground, today's closures, the soft seals, every
+## stationary body and the sidewalk lanes beside one that the crowd's walkers keep off
+## (`Mover.WALKER_GROUND`), so a push never shoves one into a strip she could not pass, and not by a
+## precinct's posts, which the crowd walks between as it always does (it has no body,
+## `CityMap.post_tiles()`).
+var _pushed := Mover.of(Mover.GROUND | Mover.CLOSED | Mover.SOFT_SEALS | Mover.WALKER_GROUND)
 ## Whom the crowd makes way for, bumps and strikes: handed in once the world is live and she walks it
 ## (`use_player()`, `WorldSimulation.meet_her()`), none until then and in a rig that has none.
 var _player: Stroller
