@@ -213,7 +213,7 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 - **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. The steps of section 8 wait for what their rows name.
 - **C** waits for nothing. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
 - **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script.
-- **No release is cut from G until T3, T4 and K are in**, as signed.
+- **No release is cut from G until K, T4, T1 and T3 are in**, as signed.
 
 **The checks of each step**
 
