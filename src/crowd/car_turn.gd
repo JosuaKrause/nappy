@@ -222,6 +222,25 @@ func _tangent_seen_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
 	return UnshortenedGround.seen(Vector2(-sin(angle), cos(angle)) * _spin)
 
+## **How far a car on this turn goes, from where it has got to on the arc, before its box `half_width` either side of
+## its line (`CarStrike.covers()`) first covers somebody standing at `here`**, or `INF` for not within `within` px:
+## round the rest of the arc, the box asked at each px of it, and then straight on down the line of the lane it lands
+## in, which it steers onto from wherever its arc ends (`CarStrike.straight_on_until()`). Measured as the car's wheels
+## roll it, which is what its speed covers. What a car committed to a turn stands for her by, at the strike's width,
+## and sounds its horn by, at its horn's band (`CarStrategy._way_to()`): the arc carries its box sideways off its old
+## line, over somebody beside it on the side it swings to and off somebody on it further on.
+func covered_after(here: Vector2, within: float, half_width: float) -> float:
+	var at := _travelled
+	while at < length() and at - _travelled <= within:
+		if CarStrike.covers(point_at(at), heading_at(at), here, half_width):
+			return at - _travelled
+		at += 1.0
+	var heading := heading_at(length())
+	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
+	var on := CarStrike.straight_on_until((here - point_at(length())).dot(heading),
+			(here.x if exit_vertical else here.y) - line, half_width)
+	return length() - _travelled + on if length() - _travelled + on <= within else INF
+
 ## Where the car ends up along the corridor it is joining, as that lane's own queue position — what
 ## a turn has to reserve, since a turn is a placement into somebody else's queue.
 func landing() -> float:
