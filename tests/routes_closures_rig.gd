@@ -238,14 +238,12 @@ func case_a_crane_stands_only_where_its_tower_fits(t: TestRunner) -> void:
 						"%s stands on an east-west street with building lots behind it" % label)
 				var drawn := ClosureMarker.tower_rect(closure.kind())
 				drawn.position += closure.cause_centre(map)
-				var block_top := float(street.tile_rect().position.y - Lattices.game().block()) \
-						* Tuning.TILE_SIZE
+				var block_top := map.grid().rows().start_of(street.tile_rect().position.y - Lattices.game().block())
 				t.check(drawn.position.y >= block_top,
 						"%s's tower tops out inside the block north of its street (%.0f, the block %.0f)"
 						% [label, drawn.position.y, block_top])
-				var under := Rect2i(Vector2i((drawn.position / Tuning.TILE_SIZE).floor()),
-						Vector2i.ZERO)
-				under = under.expand(Vector2i((drawn.end / Tuning.TILE_SIZE).ceil()))
+				var under := Rect2i(map.world_to_tile(drawn.position), Vector2i.ONE)
+				under = under.expand(map.world_to_tile(drawn.end - Vector2.ONE * 0.001) + Vector2i.ONE)
 				for tile in map.rect_tiles(under):
 					if closure.covers_tile(tile) or not map.is_walkable(tile):
 						continue

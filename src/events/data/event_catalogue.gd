@@ -25,11 +25,13 @@ const CAR_ACCIDENT_GAPS_ARE_LETHAL := false
 ##
 ## **Set by the walk, not derived.** `tests/probes/m118_crash_gap.gd` walks the sidewalk gap and the
 ## gap beside the cars at `Tuning.WALK_SPEED` across several seeds and reports the **cheapest**
-## line through them, since a guarantee about a price is a guarantee about the price she can get. At
-## this number that line costs a little over 54 of the hundred-point meter, against the
-## `Tuning.METER_MAX / 2` line `tests/crowd_rig.gd` draws between *expensive* and *fatal*,
-## deliberately on the fatal side, so a meter that is not fresh cannot carry it.
-## `tests/test_seals.gd` asserts that walk rather than this number.
+## line through them, since a guarantee about a price is a guarantee about the price she can get. The
+## price asked is over the `Tuning.METER_MAX / 2` line `tests/crowd_rig.gd` draws between *expensive*
+## and *fatal*, deliberately on the fatal side, so a meter that is not fresh cannot carry it.
+## `tests/test_seals.gd` asserts that walk rather than this number. On streets of 192px this number
+## prices the line a little over 54; on the game's streets of 240 and 288px, whose sidewalks lie
+## further from the band's spine, it prices it under the line, and the number for these streets is
+## the player's to set.
 ##
 ## **What it buys is the meter, not the day**: the pram's nearly-crying cue is the turn-back signal,
 ## and a fresh meter can still force the pass at the price of the rest of the day.
@@ -611,7 +613,7 @@ func neighbor_heading_home() -> EventDef:
 ## `map.playground_rects()`' own prop (`City._dress_blocks`), not this row.
 ##
 ## **Free because a one-block park otherwise has nowhere left to settle her.** outer radius
-## (150) reaches past half of a 256px park block, so a playground with any real cost denied
+## (150) reaches all but 10px of the way from the middle of a 320px park block to its edge, so a playground with any real cost denied
 ## nearly the whole lot rather than merely contesting its middle. `EventKind.AMBIENT` is exempt
 ## from spoiling a park (`EventPlan.spoils()` passes over every playground), so a park
 ## is still contested on the days the scheduler spoils it, just never by its own swings.
@@ -720,7 +722,7 @@ func _cat_dash() -> EventDef:
 	row.field(FieldSpec.of(17.0, 30.0, 120.0))
 	# Long enough to carry it the whole way across the street it starts at the edge of: the widest
 	# street either side of her at 240px/s, and 0.2s to spare, so it does not expire mid-road
-	# (1.8s on streets of six tiles).
+	# (2.6s on the widest, 288px).
 	row.lasts(2.0 * _lattice.widest_street_px() / 240.0 + 0.2)
 	# Faster than a walk, so the escape distance is the forward reach, not the plain radius:
 	# `outer radius · Field.scale(e)` at the cat's own speed (240px/s, e = 0.48, just under the
@@ -2974,7 +2976,8 @@ func _fallen_tree() -> EventDef:
 ##
 ## **The one seal that is solid only in parts, and the one that emits** (PLAYTEST-63). Its shape is
 ## the whole-street band (`BodySpec.Span.WHOLE_STREET`, so one scene on a street of any width, its two
-## cars stay where they were drawn until the crash is made of cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
+## cars read off the picture and fitted to the road of the street it stands on until the crash is made of
+## cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
 ## every planner clears the street by. `BodySpec.in_pieces()` puts a body under each car and leaves the debris
 ## and the two sidewalks open. The price of walking through one of those gaps is the field, not a
 ## wall: see `CAR_ACCIDENT_INTENSITY`, which overturns *a closure is silent* for this row alone
