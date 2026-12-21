@@ -61,7 +61,7 @@ Five notes captured into the inbox by the orchestrating session from the session
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
-   - A yes to the larger fire truck, its size and its look: it goes into the game with the step that brings the driving vehicles to their real size. The review item brisk-toad-gray-swan is answered.
+   - A yes to the larger fire truck, its size and its look: it goes into the game with the step that brings the driving vehicles to their real size. The review item brisk-toad-gray-swan (`2026-12-13-brisk-toad-gray-swan`) is answered.
 
 ## #2529
 
@@ -75,7 +75,7 @@ Five notes captured into the inbox by the orchestrating session from the session
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
-   - A yes to the larger ice cream truck, its size and its look: it goes into the game with the step for the parked vehicles, and its seller gets a small motion then. Its review item is answered.
+   - A yes to the larger ice cream truck, its size and its look: it goes into the game with the step for the parked vehicles, and its seller gets a small motion then. Its review item (`2026-12-14-rosy-kestrel`) is answered.
 
 4. **The player's words.**
 

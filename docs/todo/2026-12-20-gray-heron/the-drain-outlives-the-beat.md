@@ -1,6 +1,6 @@
 # The grey outlives the beat and is gone when the screen goes
 
-**What it is:** the grey the lost day's beat draws stays on while the day-over screen shows, and goes when that screen is dismissed (the next day, the restart or the reload), so the screen never shows over colour. The screens that tell of a loss darken the world behind them a little less, so that the grey is seen, with their words still easy to read ("yeah lighten it", inbox #2521 in golden-lemur).
+**What it is:** the grey the lost day's beat draws stays on while the day-over screen shows, and goes when that screen is dismissed (the next day, the restart or the reload), so the screen never shows over colour. The death screen darkens the world behind it a little less, so that the grey is seen, with its words still easy to read ("yeah lighten it", inbox #2521 in golden-lemur); that the other screens telling of a loss do the same is the assistant's reading.
 
 **Where:**
 - `src/day/loss_hold.gd`: `_finish()` frees `_drain` (a `LossDrain`) before `finished.emit()`; `begin()`/`hold_on_her()` create it. Who owns it afterwards, so that it is freed with the screen and not leaked, is the builder's to settle (**designing-classes**, **godot** on node leaks).
