@@ -84,7 +84,7 @@ won, with no engine error (`--route calm,home --invincible`). No suite was run o
   street running up it has to be 12 to pass a junction from everywhere.
 - `src/crowd/car_free_start.gd`: "a block away" is measured on the width for both directions.
 - `src/city/city_generator.gd`: a court of an apartment complex is a block's side and two tiles each way, 12 by 12. It works, and is a choice.
-- 27 suites under `tests/` read a block's size.
+- 24 suites under `tests/` (30 files) read a block's size.
 
 What asks the lattice already follows: a street's thirds, the lights, the map's size. The front of the power station and the test for a
 lot of one block want the width and stay.
