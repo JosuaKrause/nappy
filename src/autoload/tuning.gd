@@ -36,7 +36,7 @@ const SLEEPINESS_GAIN_WALKING := 0.42
 ##
 ## It also has to be visibly faster than the pavement, not merely faster. A small multiple of a
 ## rate nobody can see does not read as a reward at all.
-const SLEEPINESS_CALM_ZONE_MULTIPLIER := 21.0
+const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
 
 ## How much faster again a **small** calm area fills it, as a curve over the lot's size.
 ##
@@ -207,7 +207,7 @@ const TILE_SIZE := 32
 # whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
 
 ## A block's side, in tiles.
-const BLOCK_SIZE := 8
+const BLOCK_SIZE := 10
 ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
 ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
 ## needle.
@@ -215,13 +215,13 @@ const SIDEWALK_WIDTH := 2
 ## How wide the road of a street running across the screen is, in tiles.
 const ROAD_TILES_ACROSS := 2
 ## How wide the road of a street running up the screen is, in tiles.
-const ROAD_TILES_UP := 2
+const ROAD_TILES_UP := 3
 ## The four widths, in px: one sidewalk and the road of a street running across the screen, and of
 ## one running up it.
-const SIDEWALK_PX_ACROSS := 64
-const ROAD_PX_ACROSS := 64
-const SIDEWALK_PX_UP := 64
-const ROAD_PX_UP := 64
+const SIDEWALK_PX_ACROSS := 72
+const ROAD_PX_ACROSS := 96
+const SIDEWALK_PX_UP := 80
+const ROAD_PX_UP := 128
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##

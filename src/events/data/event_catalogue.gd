@@ -870,8 +870,8 @@ func _alley_mouse() -> EventDef:
 ## passes that she can **leave** by. A junction box is one (she takes the crosswalk while he is at
 ## the far end of his loop) and a side route off the sidewalk's own side is the other, so he is
 ## friction and stays on the route. A beat that passes neither leaves her nothing but walking
-## through him, and that placement is a wall. His beat of eight tiles against a block of
-## eight tiles is why the first is the ordinary case: a beat runs into a junction unless
+## through him, and that placement is a wall. His beat of ten tiles against a block of
+## ten tiles is why the first is the ordinary case: a beat runs into a junction unless
 ## a closure, a calm zone's absorbed corridor or the map's own margin cuts it short.
 ## `StreetInvalidation._a_pacing_beat_walls_a_sidewalk` decides it, per placement.
 func _homeless_yeller() -> EventDef:
@@ -883,9 +883,9 @@ func _homeless_yeller() -> EventDef:
 	row.warning(WarningSpec.lasting(2.6))
 	# A third of a walking pace: something that shuffles reads as somebody who lives on this
 	# sidewalk rather than somebody crossing it.
-	# Eight tiles of footway, walked in about eight seconds each way: long enough that where he is
-	# now is worth looking at, short enough that it is still *a place he is*.
-	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(8).pacing())
+	# A block's ten tiles of footway, walked in about eleven seconds each way: long enough that where
+	# he is now is worth looking at, short enough that it is still *a place he is*.
+	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(10).pacing())
 	# His pacing route never reaches the end of its path and he carries no `duration`, so he leaves
 	# only when the resistance hands him a note (`EventInstance.leave_for_a_completed_task()`); this
 	# is that departure's speed, not his pacing shuffle. Faster than the shuffle, so the note
@@ -1888,7 +1888,7 @@ func _chatting_mother() -> EventDef:
 	# since the ambient field is nearly nothing next to what the conversation costs.
 	row.warning(WarningSpec.lasting(1.0))
 	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32.
-	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(8).pacing())
+	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(10).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
 	# **Thought**: none: neither harmless line is true of her (her hold reaches 48px and
