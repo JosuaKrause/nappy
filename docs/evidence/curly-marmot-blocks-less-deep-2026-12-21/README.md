@@ -27,6 +27,7 @@ A front stands inside its block, 64 for each floor, and its roof is behind it. S
 | Row house | its roof is 64 in place of 128 | its top floor; two floors and a roof of 80 |
 | Bread shop | its roof is 128 in place of 192, and still holds the water tower and the stair house | its roof is 80, too short for the water tower, which stands on the grocer's here |
 | Her home | its top floor; two floors, steps, garden and the whole roof stay | its top floor and the roof but for a strip of 16, with no chimney or skylight. The other way is one floor and a roof of 80 |
+| Corner house with the blue door, beside the two rows | its roof is 128 in place of 192 | its roof is 80, with no air handler (the box with two fans) |
 | Two rows of houses with an alley | nothing whole: both rows and the alley stay, but each row's roof is a strip of 32 with nothing on it | the second row and its alley; the grocer's roof is 144 |
 | Park | two lamps and a bin, left out since it is crowded | those, and the long flower bed |
 | The van parked beside the park | stands 20 over the block's end, before the corner | left out: 72 are free between the park's way in and the corner, and it is 114 long |
