@@ -1,96 +1,86 @@
-# The water rises against the sea wall as a whole, 2026-12-21
+# The water rises against the sea wall, 2026-12-21
 
-**What this shows.** Each Voronoi cell of the south water that meets the sea wall goes on up its face as a
-region, blue inside its white outline (`SeaWallSplash`, calm-osprey), beside the same moments of the
-wall as `main` draws it, where only the outlines' white goes up. Seed 4242, day 1, west of the bridge
-(`--spawn edge:s`), 1280x720, zoom 2, where a world pixel is two on the screen.
+**What this shows.** The south water going up the foot of the sea wall as one water with the rest of it, with a white
+splash where a line of its pattern comes up to its edge, and wet stone where it has sunk (`SeaWallWater`,
+`SeaWallSplash`, calm-osprey), and the shapes tried on the way there.
 
-| File | What it is |
-|---|---|
-| `four-moments-game-size.png` | Four moments of the wall, `main` above and the new water below, at the size the game draws it. |
-| `four-moments-3x.png` | The same four moments of a narrower piece of the wall, three times as large. |
-| `water-rises.gif`, `water-rises.burst.json` | The burst both rows are taken from, twice as large, and the new water's timing record. |
-| `question-how-high.png` | One moment with the regions climbing up to 4 world pixels (A, built) and up to 8 (B), three times as large. |
-| `compose.py` | Makes the pictures from the three bursts. |
-| `region_heights.py` | Works out how high the regions climb, from the two shaders' formulas. |
-
-**Source revision.** The new water is 97acbd6ec11866c9c38264d0e47e0c877ac95371, the first commit of the branch
-`feature-calm-osprey-the-water-rises-against-the-wall-as-a-whole`, and "today" is `main` at
-3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f. B is the first with `SeaWallSplash.REACH` at a quarter of a ground cell,
-put back straight after. Godot 4.7.2.
-
-**Commands.** Each burst: `tools/shot.sh <out>.png 13 --seed 4242 --spawn edge:s --invincible --press
-snapshot_burst 8`. Pictures: `uv run --with pillow python compose.py <today> <new> <B> .`, each argument a
-burst's folder. Heights: `uv run --with numpy python region_heights.py`.
-
-## Three trials of another shape
-
-The player chose the height of B and not the arch. These draw three other shapes at that height beside the arch, as
-trials: nothing here says one is installed.
+## The water as it is built
 
 | File | What it is |
 |---|---|
-| `water-shapes-side-by-side-3x.png`, `water-shapes-side-by-side-game-size.png` | The arch, C, D and E at one moment, three times as large and at the game's size. |
-| `water-shape-{arch,c,d,e}-four-moments.png` | Each shape at four moments 1.2 s apart, three times as large. |
-| `water-shape-{arch,c,d,e}.gif` | Each shape for six seconds, three times as large. |
+| `game-still.png`, `game-still-3x.png` | One moment in the game, at the size it draws and three times as large, with the rail and the shadows. |
+| `game.gif`, `game.burst.json` | The three seconds it is from, twice as large, and their timing record. |
+| `game_pictures.py` | Makes these from the burst's folder. |
+| `water-arrival-1.6s-3x-no-seam.gif`, `water-arrival-1.6s-game-size-no-seam.gif`, `water-arrival-1.6s-four-moments-no-seam.png` | Six seconds of the wall in a small scene of its own, a splash lasting 1.6 s, as built. |
+| `water-arrival-2.4s-3x-no-seam.gif`, `water-arrival-2.4s-four-moments-no-seam.png` | The same with 2.4 s, a trial. |
+| `water-arrival-seam-row-over-time.png` | The row of pixels 1 px over the waterline, seven seconds downward: left with the pattern squeezed on the wall, a trial, right as built. |
 
-- **C:** the water's own cells and outlines worked out for the rows above the waterline, squeezed about three to one and
-  harder near the top so none passes 8 world px. The water is the cells whose centers lie in the pattern's row at the
-  foot or below it; its top edge is their own upper outlines.
-- **D:** C, its height scaled along the wall between a quarter and the whole by two slow waves (210 world px long passing in
-  4.5 s, and 131 px in 7.3 s the other way).
-- **E:** C, its height driven by a swell every 3.2 s that runs along the wall: up in 0.45 s, back over the rest, the
-  top edge thickened to foam as it rises and the stone it reached left dark until the next.
+**Source revision.** The game's pictures are 3e18f49e6c5dcd93deaa5b5bf190ecf37debcaf3 on the branch
+`feature-calm-osprey-the-water-rises-against-the-wall-as-a-whole` (`refs/pull/2516/head`). The clips are the working
+tree just before e060bcc088635ebef7841daeb2ba53191278dc83, with the same edge and splash; their wall and water are drawn
+unfiltered, so the lines are harder than in the game. Godot 4.7.2.
 
-They are drawn by a trial shader that is not in the repository, over the running water tile and
-`art/tiles/bulkhead.svg` in a scene of their own at the game's zoom and the map's own place for the wall, on the
-same water clock for all four, on the tree of 2b4ef714606a6927a18b1637d5441709b953f767. The rail, the lanterns and the shadows are not in it.
+**Command.** `tools/shot.sh <out>.png 13 --seed 4242 --spawn edge:s --invincible --press snapshot_burst 8`, then
+`uv run --with pillow python game_pictures.py <the burst's folder> .`. The small scene, which is not in the
+repository, is the running tile, `art/tiles/bulkhead.svg` and the strips at the game's zoom.
 
-Heights of the water's top edge over those six seconds and 640 px of wall, in world px, read off the pictures:
+**Measured** over 25 s at 60 frames a second and a whole repeat of the picture (384 px of wall), read off the pictures
+themselves, for a wall whose foot is at world height 5152, where the map has it, and at 7008:
 
-| | 5% | half | 95% | highest |
-|---|---|---|---|---|
-| arch | 0 | 5.5 | 7.5 | 7.5 |
-| C | 3 | 5.5 | 6.5 | 8 |
-| D | 1.5 | 3.5 | 5.5 | 8 |
-| E | 1.5 | 2.5 | 5 | 7.5 |
+| | 5152 | 7008 |
+|---|---|---|
+| lines that arrive, a minute for each 100 px of wall | 57 | 53 |
+| the edge's height where one arrives, world px: 10%, half, 90% | 1.9, 4.0, 5.7 | 1.7, 4.3, 5.9 |
+| the edge's height anywhere: half, 90% | 3.1, 5.1 | 2.3, 5.1 |
+| a splash's height at its tallest, over an edge of 3 to 4 px: middle, most | 1.0, 1.9 | 0.8, 1.7 |
+| over an edge of 5 to 6 px: middle, most | 3.8, 5.6 | 2.7, 4.8 |
+| crests of the swell over 4.5 px, and how many of them had a splash over 1 px | 23, 20 | 24, 16 |
+| the most the water's top moves in one frame, world px | 0.41 | 0.46 |
 
-## How high the regions climb
+Without the pattern's slide, worked out from its formulas over two minutes, 0.3 to 0.5 lines a minute arrive for
+each 100 px.
 
-The arch at the height of A, over sixty seconds and every row of the tile a 32 px wall row's foot can fall on:
+**The row over the waterline**, whole 640 px of wall, seven seconds:
 
-| | 5% | 25% | half | 75% | 95% |
-|---|---|---|---|---|---|
-| a cell's width along the wall, world px | 4.9 | 12.9 | 19.4 | 26.0 | 33.9 |
-| its region's height, world px | 1.2 | 2.4 | 3.3 | 4.0 | 4.0 |
+| | Pattern squeezed on the wall | As built | Open water |
+|---|---|---|---|
+| share that is white | 36% | 14% | 10% |
+| longest a place stays white, middle of all places | 1.4 s | 0.3 s | 0.3 s |
 
-A third of the regions stand at the full 4 px, and water stands over 87% of the wall's columns, against
-the outlines' few before. In 384 px of wall about one region a second parts or joins within a single frame:
-the water's own cells close or open that fast there, and the region follows its cell.
+**Cost**, each part drawn 20000 times over (the tile 1000) in that scene, the least of 30 frames over 5 passes, two runs,
+less the scene without it, in thousandths of a millisecond for one:
 
-## The frame's cost
+| Part | |
+|---|---|
+| `main`'s strip, 640 px of wall | 0.10 to 0.18 |
+| the strip here, 640 px | 0.47 to 0.55 |
+| the picture of the wall | 0.21 to 0.25 |
+| the edge now and its splash | 0.55 to 0.60 |
+| the record of the edge, five times a second | about 3.4 each time, from an earlier run on a tree that drew sixteen rows of it |
+| the water's tile, which `main` draws too | 7.6 to 8.4 |
 
-Six 14 s windowed runs of `tools/shot.sh <out>.png 14 --seed 4242 --spawn edge:s --invincible
---frame-record`, `main` and the new water in turn, the first 150 frames dropped, in ms a frame. The machine was
-busy (load 0.33 a core), so the figures are comparable with each other at most, not with a quiet run's.
+That is about one and a half thousandths of a millisecond a frame against `main`'s one or two ten-thousandths.
 
-| Run | Frames | Mean | Middle | 95% | Render mean |
-|---|---|---|---|---|---|
-| `main` 1 | 724 | 15.66 | 12.53 | 23.43 | 7.13 |
-| new 1 | 687 | 16.42 | 13.04 | 28.31 | 7.28 |
-| `main` 2 | 680 | 16.12 | 12.73 | 23.20 | 7.21 |
-| new 2 | 728 | 15.52 | 12.28 | 22.64 | 6.95 |
-| `main` 3 | 698 | 16.21 | 13.04 | 22.88 | 7.34 |
-| new 3 | 502 | 20.87 | 20.87 | 34.93 | 8.40 |
+**Limits.** One seed and one place in the game, under `--invincible`, three seconds at the capture's rate and not
+the game's. The machine was busy (load about 28), so the costs are rough, and they are a desktop's; a phone is untried.
+At 7008 a two-pixel column beside a notch in the edge jumps by 2 to 3 px in one frame three times in the first second; the
+table's last row takes the smaller move of each two neighboring columns and does not show it.
 
-The first two pairs differ less than two runs of the same water do. The third new run is slower in every
-column; nothing in it says whether that is the machine or the water, so the strip was also drawn
-alone: a scene of the tile, the wall and 400 copies of the strip over one another, 1280 px wide, against
-the same scene without them, 200 frames, three passes. The 400 copies added 0.82, 0.27 and 0.22 ms a
-frame with `main`'s shader and 0.57, 0.30 and 0.58 ms with the new one, so one strip's cost is about a
-thousandth of a millisecond either way on this desktop.
+## Tried on the way
 
-**Limits.** One place, one seed, one stretch of three seconds, under `--invincible`. The bursts are
-separate runs, matched frame by frame, so a pair is the same moment to within about a tenth of a
-second. A burst's rate is the capture's, not the game's. The heights are worked out from the
-formulas, not read off the screen. Every time is a desktop's; a phone's renderer is untried.
+| File | What it is |
+|---|---|
+| `water-d-alone-3x.gif`, `water-d-alone-game-size.gif` | The edge and the swell alone, no splash and no slide. |
+| `water-d-foam-3x.gif`, `water-d-foam-game-size.gif`, `water-d-foam-four-moments.png` | The same with foam thickening on the rising peaks. |
+| `water-shapes-side-by-side-3x.png`, `water-shapes-side-by-side-game-size.png` | Four shapes at one moment. |
+| `water-shape-{arch,c,d,e}-four-moments.png`, `water-shape-{arch,c,d,e}.gif` | Each at four moments, and for six seconds, three times as large. |
+| `four-moments-game-size.png`, `four-moments-3x.png`, `water-rises.gif`, `water-rises.burst.json` | The arch in the game beside `main` at 3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f. |
+| `question-how-high.png` | The arch up to 4 world px (A) and up to 8 (B). |
+
+- **The arch:** each cell's stretch of the waterline carried up as a half ellipse, a wider cell higher.
+- **C:** the pattern's own cells and outlines worked out for the rows above the waterline and squeezed into 8 world px.
+- **D:** C, lifted and lowered by two slow waves along the wall. The edge here is D's.
+- **E:** C, driven by a swell every 3.2 s with foam and wet stone.
+
+The arch is 97acbd6ec11866c9c38264d0e47e0c877ac95371; C, D and E were drawn by a trial shader that is not in the
+repository, on the tree of 2b4ef714606a6927a18b1637d5441709b953f767; the two D clips by the working tree of 876b3e9b963f1f01624836790e8e8ac0961992a2.
