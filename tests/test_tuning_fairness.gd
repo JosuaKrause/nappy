@@ -181,8 +181,8 @@ func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
 
 ## **Nearer than a horn could warn her, a car does not run her over while she walks off at once, and drives off once
 ## she has**: let go 40px behind her, it stands while she walks out of its path toward the road's far curb, sounds
-## nothing at her while it stands, and drives within a horn of being let go. A car speeding up past her while she is
-## still within the horn's band beside its path sounds its horn as it goes, as one at its speed would.
+## nothing at her while she is in its path, and drives within a horn of being let go. A car speeding up past her
+## while she is still within the horn's band beside its path sounds its horn as it goes, as one at its speed would.
 func _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t: TestRunner) -> void:
 	for road: Array in _roads_pulled_off_on():
 		var lattice: StreetLattice = road[0]
@@ -190,9 +190,9 @@ func _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t: TestRun
 		var street := lattice.streets(vertical)
 		var met := await _a_car_pulling_off_at_her(t, lattice, vertical, street.road_lanes()[1], Tuning.CAR_SPEED.x,
 				40.0, true)
-		t.check(met["strike"] < 0.0 and (met["horn"] < 0.0 or met["horn"] >= met["moves"]),
-				"walking off a road of %.0fpx in front of a car let go 40px from her, she is not struck and hears nothing while it stands (horn %.2fs, moves %.2fs, strike %.2fs)"
-				% [street.road_px(), met["horn"], met["moves"], met["strike"]])
+		t.check(met["strike"] < 0.0 and (met["horn"] < 0.0 or met["horn"] >= met["out of its path"]),
+				"walking off a road of %.0fpx in front of a car let go 40px from her, she is not struck and hears nothing while she is in its path (horn %.2fs, out of its path %.2fs, strike %.2fs)"
+				% [street.road_px(), met["horn"], met["out of its path"], met["strike"]])
 		t.check(met["drives"] >= 0.0 and met["drives"] <= Tuning.car_horn_time(street.road_px()),
 				"and it drives off %.2fs after it is let go, within a horn of %.2fs"
 				% [met["drives"], Tuning.car_horn_time(street.road_px())])
@@ -219,8 +219,9 @@ func _test_a_car_drives_off_past_her_beside_its_path(t: TestRunner) -> void:
 ## her standing on the road `from_nose` px in front of its nose; then the figure goes and the crowd is handed her, and
 ## she stands there or, `walks_off`, walks at once across the road to its far curb; `beside` px to the side of the
 ## car's line, toward the road's middle, where it is not 0. The seconds from then to the car's
-## first horn at her, to its strike, to the first tick it moves and to the first it drives fast enough to strike
-## anybody, each -1 for never.
+## first horn at her, to its strike, to the first tick it moves, to the first it drives fast enough to strike
+## anybody and to the first she is out of its path (further from its line than the strike reaches), each -1 for
+## never.
 func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: bool, lane: int, speed: float,
 		from_nose: float, walks_off: bool, beside := 0.0) -> Dictionary:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
@@ -282,6 +283,9 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 		if walks_off:
 			her.global_position = her.global_position.move_toward(off,
 					Tuning.WALK_SPEED * Engine.time_scale / Engine.physics_ticks_per_second)
+		var across := absf((her.global_position - car.global_position).dot(heading.orthogonal()))
+		if not at.has("out of its path") and across > Tuning.CAR_STRIKE_HALF_WIDTH:
+			at["out of its path"] = ticks
 		if not at.has("moves") and car.speed() > 0.0:
 			at["moves"] = ticks
 		if not at.has("drives") and car.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
@@ -296,7 +300,7 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 	bus.free()
 	free_crowd(crowd)
 	var met := {"on the road": at.get("on the road", false)}
-	for what: String in ["horn", "strike", "moves", "drives"]:
+	for what: String in ["horn", "strike", "moves", "drives", "out of its path"]:
 		met[what] = float(int(at[what]) - int(at["let go"])) / float(Engine.physics_ticks_per_second) \
 				if at.has(what) and at.has("let go") else -1.0
 	return met
