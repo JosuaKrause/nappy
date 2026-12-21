@@ -159,13 +159,16 @@ var _yield_hurry := false
 var _yield_left := 0.0
 
 ## **What today puts down in a walker's way**, the map's blocked record as a walker of the crowd
-## reads it: closures, soft seals and bodies (`Mover.TODAY`). The ground itself is the lane's own
-## question (`_never_a_street_here()`), and a precinct's posts are not in it, since the crowd has no
-## body and walks between them (`CityMap.post_tiles()`).
-static var _walker_today := Mover.of(Mover.TODAY)
+## reads it: closures, soft seals, and the ground the bodies keep it off (`Mover.WALKER_GROUND`): the tiles
+## under them and the sidewalk lanes beside them whose line lies in a strip she cannot pass, so that a
+## walker does not go where she cannot: it turns round at a parked van as she must rather than passing
+## behind it. The ground itself is
+## the lane's own question (`_never_a_street_here()`), and a precinct's posts are not in it, since the
+## crowd has no body and walks between them (`CityMap.post_tiles()`).
+static var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.WALKER_GROUND)
 ## The layers `cannot_go_on()` asks one at a time, each before the next question it stands for.
 static var _soft_sealed_today := Mover.of(Mover.SOFT_SEALS)
-static var _bodies_today := Mover.of(Mover.BODIES)
+static var _bodies_today := Mover.of(Mover.WALKER_GROUND)
 
 func _init(mover: LaneMover) -> void:
 	super(mover)

@@ -12,10 +12,16 @@ extends RefCounted
 ##
 ## The two directions of street are kept apart: a tile of a junction box is in a lane of each, and a body
 ## can cover the one's line there and not the other's.
+##
+## **And the lanes of a sidewalk it shuts to the crowd's walkers** (`walkers()`): beside a body on a sidewalk, each lane
+## whose line lies in a strip it leaves free that is narrower than she is, so that the crowd does not walk where she
+## cannot (`BodyStance.lanes_beside_it_she_cannot_pass()`). A lane whose line it covers is under it already
+## (`GroundShape.tiles_under()`).
 
 var _lattice: StreetLattice
 var _up: Array[Vector2i] = []
 var _across: Array[Vector2i] = []
+var _walkers: Array[Vector2i] = []
 
 ## Nothing shut yet, on `lattice`'s streets, or on none where a map has no lattice.
 func _init(lattice: StreetLattice) -> void:
@@ -67,6 +73,16 @@ func up() -> Array[Vector2i]:
 ## The shut tiles of the lanes of the streets running across the screen.
 func across() -> Array[Vector2i]:
 	return _across
+
+## Shuts the sidewalk lanes `tiles` name to the crowd's walkers, each once.
+func shut_to_walkers(tiles: Array[Vector2i]) -> void:
+	for tile in tiles:
+		if not _walkers.has(tile):
+			_walkers.append(tile)
+
+## The tiles of the sidewalk lanes shut to the crowd's walkers beside the body, which stop them as its own ground does.
+func walkers() -> Array[Vector2i]:
+	return _walkers
 
 ## Shuts the lane `tile` names, once however many pieces of a body shut it: the record counts bodies.
 func _shut(vertical: bool, tile: Vector2i) -> void:

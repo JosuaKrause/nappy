@@ -6,8 +6,9 @@ extends RefCounted
 ##
 ## **It is the half of `cannot_go_on()` that does not depend on who asks.** A tile is clear to a
 ## kind when the ground is street, today's closures hold nothing on it, no hold lies on its street
-## segment, and the layers that stop that kind (a walker: the soft seals and every body; a car: the lanes
-## the bodies shut along its own axis, and carriageway a car may drive) hold nothing on it. For such a tile
+## segment, and the layers that stop that kind (a walker: the soft seals, every body and the sidewalk
+## lanes a body leaves her too narrow a strip on; a car: the lanes the bodies shut along its own axis,
+## and carriageway a car may drive) hold nothing on it. For such a tile
 ## `WalkerStrategy.cannot_go_on()` and `CarStrategy.cannot_go_on()` answer false for every agent
 ## whatever its lane or its door, so a scan that meets one need not ask the kind. A tile that is not
 ## clear is not answered here: the scan asks the kind, which knows the segment's door, a footway's
@@ -34,7 +35,7 @@ const _KNOWN := 128
 
 ## The layers that stop a walker, a car, and both first.
 var _closed_today := Mover.of(Mover.CLOSED)
-var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.BODIES)
+var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.WALKER_GROUND)
 var _car_up_today := Mover.in_a_lane(true, Mover.CLOSED)
 var _car_across_today := Mover.in_a_lane(false, Mover.CLOSED)
 

@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t, map)
 	_test_a_walker_passes_a_crash_on_its_pavement(t, crowd, map)
 	_test_a_row_at_the_kerb_leaves_both_lanes_driving(t, crowd, map)
+	_test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t, crowd, map)
 	_test_a_row_across_the_whole_street_still_turns_a_car(t, crowd, map)
 	_test_a_precinct_blocked_across_its_width_turns_walkers_round(t, crowd, map)
 	_test_partial_bodies_in_neighbouring_rows_wall_a_precinct(t, crowd, map)
@@ -690,6 +691,45 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 			% [walked["deepest"], map.grid().rows().start_of(body_at + 1)])
 	t.check(still_driving_down(driver, corridor),
 			"without turning off the street it was on")
+	map.clear_day_obstructions()
+
+## **A van parked on a street running across turns a walker round where she could not get by it**: it stands with 27px
+## of its sidewalk free up the screen of it, or what there is, and on today's sidewalk of 64 that is 20px, narrower than
+## her 28. Its 44px body stands 20 to 64px into the north sidewalk and over the middle of one tile along, so it covers
+## the curb lane's tile (its middle 48px in) and not the houses' (16px in), whose line is inside the strip: that lane is
+## shut to the crowd's walkers, the footway is shut, and a walker coming along the houses turns round short of the van
+## rather than slipping by behind it. The lane of the sidewalk across the road is not touched. The van is recorded by
+## hand as the day records one, its tile and the lane it shuts written out: what puts them there is
+## `test_event_spawner_record.gd`'s.
+func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: TestRunner, crowd: Crowd,
+		map: CityMap) -> void:
+	var run := a_straight_run(map, Lattices.game().block(), false)
+	t.check(run.x >= 0, "this city has a straight stretch of street across the screen to park a van on")
+	if run.x < 0:
+		return
+	var street := Lattices.across()
+	var base := run.x * street.period()
+	var body_at := run.y + 5
+	var shut := ShutLanes.new(map.lattice())
+	shut.shut_to_walkers([Vector2i(body_at, base)] as Array[Vector2i])
+	map.obstruct_body(1, [Vector2i(body_at, base + 1)] as Array[Vector2i], shut)
+	crowd.start_day(1, _rng(1), Vector2.ZERO)
+	crowd.clear()
+	var walker := place_on(crowd, map, CrowdAgent.Kind.WALKER, run.x, 0, map.grid().columns().start_of(run.y) + 4.0,
+			1.0, false)
+	t.check(walker.lane().strategy().cannot_go_on(false, Vector2i(body_at, base)),
+			"the lane along the houses behind the van is shut to a walker on it")
+	t.check(not walker.lane().strategy().cannot_go_on(false, Vector2i(body_at, base + street.sidewalk_lanes()[2])),
+			"and the sidewalk across the road is not")
+	var middle := map.grid().columns().middle_of(body_at)
+	var reach := middle - 22.0
+	var furthest := walker.position.x
+	crowd.use_focus(FakeCrowdFocus.new(Vector2(middle, walker.position.y)))
+	for frame in int(round(8.0 / STEP)):
+		crowd.step(STEP)
+		furthest = maxf(furthest, walker.position.x)
+	t.check(furthest < reach, "the walker turns round short of the van, whose near end is at %.0f: it got to %.0f"
+			% [reach, furthest])
 	map.clear_day_obstructions()
 
 ## A fallen tree lies across the whole street — both pavements and both lanes — so a car still turns

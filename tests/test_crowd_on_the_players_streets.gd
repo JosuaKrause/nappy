@@ -32,6 +32,9 @@ func run(t: TestRunner) -> void:
 	_test_a_walker_steps_aside_as_far_as_the_curb(t)
 	_test_a_walker_steps_round_on_the_side_with_room(t)
 	_test_a_walker_is_held_in_its_tile_beside_a_body(t)
+	_test_a_walker_turns_round_where_a_van_leaves_her_no_way_by(t)
+	await _test_she_never_pushes_a_walker_into_the_strip_beside_a_van(t)
+	await _test_a_walker_she_pushes_in_the_strip_stops_at_the_wall(t)
 	_test_a_car_pushed_back_stops_at_what_is_behind_it(t)
 	_test_a_car_is_in_a_box_from_its_first_px_to_its_last(t)
 	_test_a_hut_is_in_front_of_both_lanes_of_its_sidewalk(t)
@@ -241,6 +244,77 @@ func _test_a_walker_is_held_in_its_tile_beside_a_body(t: TestRunner) -> void:
 				"a walker at %s beside a body stops at the edge of its tile, %.0f, and stays: at %.1f, back to %.1f"
 				% [row[0], absf(row[4]), absf(furthest), absf(held)])
 		free_crowd(crowd)
+
+## **A walker turns round at a van parked on the street across rather than slipping by behind it**: the van, 44px
+## wide, stands with 27px of its 72px sidewalk free up the screen of it, narrower than her 28, on the low sidewalk at
+## 1729 (1680 to 1707 free) and on the high one at 1897 (1848 to 1875 free), in the tile 1600 to 1632 along, tile 44.
+## It covers the middle of the tile 49 (1716 to 1752) or 53 (1884 to 1920). The lane whose line is in that strip, the
+## one along the houses at 1698 on the low sidewalk (tile 48) and the one at the curb at 1866 on the high (tile 52), is
+## shut to the crowd's walkers, and a walker on it coming from 1540 goes no nearer the van than its near end at 1594.
+## The van is recorded by hand, its tile and the lane it shuts written out.
+func _test_a_walker_turns_round_where_a_van_leaves_her_no_way_by(t: TestRunner) -> void:
+	for case: Array in [[Vector2i(44, 49), Vector2i(44, 48), 1690.0], [Vector2i(44, 53), Vector2i(44, 52), 1858.0]]:
+		var map := _map()
+		var shut := ShutLanes.new(map.lattice())
+		shut.shut_to_walkers([case[1]] as Array[Vector2i])
+		map.obstruct_body(1, [case[0]] as Array[Vector2i], shut)
+		var crowd := a_crowd(t, map)
+		var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(1540.0, case[2]), Vector2.RIGHT, 60.0)
+		var furthest := _furthest(crowd, walker, Vector2.RIGHT, 6.0)
+		t.check(furthest < 1594.0, "a walker at %.0f beside a van on %s turns round short of it: got to %.1f"
+				% [case[2], case[0], furthest])
+		free_crowd(crowd)
+
+## **She never pushes a walker into the strip beside a van she could not pass** (`Crowd._bump()`): the van of the case
+## above on the low sidewalk, its houses' lane in the tile 1600 to 1632 along shut to the crowd's walkers, and a walker
+## of that lane 2px short of the tile at (1598, 1690), walking back from it. She stands still 4px off it, 2 toward the
+## van and 3.5 toward the curb, so the push to the 19px the crowd clears a contact to, 10.5px, is half along the street
+## and would take it 3px into the tile after its own step. It is never on the tile in the second she stands there: the
+## push slides it toward the houses instead.
+func _test_she_never_pushes_a_walker_into_the_strip_beside_a_van(t: TestRunner) -> void:
+	var path := await _pushed_by_her(t, Vector2(1598.0, 1690.0), Vector2(1596.0, 1693.5))
+	var furthest := 0.0
+	for at in path:
+		furthest = maxf(furthest, at.x)
+	t.check(path[0] != Vector2(1598.0, 1690.0) and furthest < 1600.0,
+			"a walker she pushes is not shoved into the strip beside the van: got to %.1f" % furthest)
+
+## **A walker standing in the strip is pushed over the ground like any other** (`Navigator.step()`): one inside the
+## shut tile at (1610, 1690), 10px from the houses' wall at 1680, with her 4px toward the curb, is pushed toward the
+## wall by 10.5px, and stops at it rather than going into the houses.
+func _test_a_walker_she_pushes_in_the_strip_stops_at_the_wall(t: TestRunner) -> void:
+	var path := await _pushed_by_her(t, Vector2(1610.0, 1690.0), Vector2(1610.0, 1694.0))
+	var nearest := INF
+	for at in path:
+		nearest = minf(nearest, at.y)
+	t.check(path[0] != Vector2(1610.0, 1690.0) and nearest >= 1680.0,
+			"a walker she pushes from inside the strip stops at the houses: got to %.1f" % nearest)
+
+## Where a walker of the houses' lane beside the van at (1616, 1734), placed at `from` walking away from it before the
+## van is recorded, as one already there when a van is put down is, stands on each of the physics frames of a second
+## while she stands still at `her_at`. She is a stand-in (`FakeStroller`) put
+## down out of the tree, which is all the crowd reads of her for a bump, and the crowd runs its own live tick on the
+## tree's physics frames, the one tick that meets her (`Crowd.use_player()`). The walker is not drawn, since the rig
+## hands the crowd no pictures.
+func _pushed_by_her(t: TestRunner, from: Vector2, her_at: Vector2) -> Array[Vector2]:
+	var map := _map()
+	var crowd := a_crowd(t, map)
+	var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, from, Vector2.LEFT, 60.0)
+	walker.hide()
+	var shut := ShutLanes.new(map.lattice())
+	shut.shut_to_walkers([Vector2i(44, 48)] as Array[Vector2i])
+	map.obstruct_body(1, [Vector2i(44, 49)] as Array[Vector2i], shut)
+	var her := FakeStroller.new()
+	her.global_position = her_at
+	crowd.use_player(her)
+	crowd.use_focus(FakeCrowdFocus.new(walker.position))
+	var path: Array[Vector2] = []
+	for frame in Engine.physics_ticks_per_second:
+		await t.get_tree().physics_frame
+		path.append(walker.position)
+	her.free()
+	free_crowd(crowd)
+	return path
 
 ## A car the one in front of it pushes back goes no further than the near edge of a shut row behind it.
 func _test_a_car_pushed_back_stops_at_what_is_behind_it(t: TestRunner) -> void:
