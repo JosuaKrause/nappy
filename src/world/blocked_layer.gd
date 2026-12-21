@@ -85,11 +85,6 @@ func todays_soft_sealed_tiles() -> Dictionary:
 func todays_body_tiles() -> Dictionary:
 	return _bodies
 
-## The ground the crowd's walkers keep off as the record itself, tile -> how many bodies keep them off it: the bodies'
-## tiles and the sidewalk lanes beside them she cannot pass (`Mover.WALKER_GROUND`, `CityMap.walker_ground_tiles()`).
-func todays_walker_ground() -> Dictionary:
-	return _walker_ground
-
 ## How many times a tile has entered or left the bodies' ground: a version a reader compares with
 ## the one its own answer was built from (`CityMap.obstruction_version`).
 func body_ground_changes() -> int:

@@ -31,7 +31,6 @@ func run(t: TestRunner) -> void:
 	_test_a_walker_passes_a_crash_on_its_pavement(t, crowd, map)
 	_test_a_row_at_the_kerb_leaves_both_lanes_driving(t, crowd, map)
 	_test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t, crowd, map)
-	_test_no_walker_stays_between_two_vans_three_tiles_apart(t, crowd, map)
 	_test_a_row_across_the_whole_street_still_turns_a_car(t, crowd, map)
 	_test_a_precinct_blocked_across_its_width_turns_walkers_round(t, crowd, map)
 	_test_partial_bodies_in_neighbouring_rows_wall_a_precinct(t, crowd, map)
@@ -732,64 +731,6 @@ func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: 
 	t.check(furthest < reach, "the walker turns round short of the van, whose near end is at %.0f: it got to %.0f"
 			% [reach, furthest])
 	map.clear_day_obstructions()
-
-## **No walker stays on two tiles of sidewalk that two vans three tiles apart shut at both ends** (`CrowdPockets`'s
-## walkers' half): two vans parked on the north sidewalk of a street across, as the case above records one, its tile at
-## the curb and the houses lane beside it, on the 4th and the 7th tile of the stretch (the first past its junction
-## box and two more). The footway between them, two tiles, has no way out and is too short to walk. A morning round it starts nobody there, a walker is not placed there,
-## and a walker that stood there before the second van came leaves once she cannot see it, 600px off along the street
-## (out of sight, inside the crowd's field), and not while she can. Vans six tiles apart leave a stretch of five, which
-## is walked: a walker is placed there and stays.
-func _test_no_walker_stays_between_two_vans_three_tiles_apart(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.game().block(), false)
-	if run.x < 0:
-		return
-	var base := run.x * Lattices.across().period()
-	var first := run.y + 3
-	t.check(map.lattice().junction_at(Vector2i(first, base)).x < 0
-			and map.lattice().junction_at(Vector2i(first + 6, base)).x < 0,
-			"the stretch's 4th to 10th tiles are street between two junctions")
-	var columns := map.grid().columns()
-	var between := Vector2(columns.start_of(first + 1) + 4.0, 0.0)
-	for gap: int in [3, 6]:
-		# The walker who was there before the second van came.
-		crowd.start_day(1, _rng(1), between)
-		crowd.clear()
-		var before := place_on(crowd, map, CrowdAgent.Kind.WALKER, run.x, 0, between.x, 1.0, false)
-		between.y = before.position.y
-		for along: int in [first, first + gap]:
-			var shut := ShutLanes.new(map.lattice())
-			shut.shut_to_walkers([Vector2i(along, base)] as Array[Vector2i])
-			map.obstruct_body(along, [Vector2i(along, base + 1)] as Array[Vector2i], shut)
-		var pocket := gap == 3
-		crowd.use_focus(FakeCrowdFocus.new(between))
-		var stayed := true
-		for frame in 30:
-			crowd.step(STEP)
-			stayed = stayed and before.position.x < columns.start_of(first + gap) and before.position.x >= columns.start_of(first + 1)
-		t.check(stayed, "vans %d tiles apart: a walker between them is not taken away where she can see it" % gap)
-		crowd.use_focus(FakeCrowdFocus.new(between + Vector2(600.0, 0.0)))
-		var left := false
-		for frame in 30:
-			crowd.step(STEP)
-			left = left or before.position.x < columns.start_of(first + 1) or before.position.x >= columns.start_of(first + gap) \
-					or absf(before.position.y - between.y) > 64.0
-		t.check(left == pocket, "vans %d tiles apart: the walker between them %s once she cannot see it"
-				% [gap, "leaves" if pocket else "stays"])
-		var placed := crowd.add_recipe_actor("between", CrowdAgent.Kind.WALKER, between, Vector2.RIGHT, 60.0, 7)
-		t.check((placed["error"] == "placement is in a closed pocket") == pocket,
-				"vans %d tiles apart: a walker %s placed between them: %s" % [gap, "is not" if pocket else "is", placed["error"]])
-		# The morning, round the stretch.
-		var started := 0
-		for day in range(1, 7):
-			crowd.start_day(day, _rng(day), between)
-			for agent in crowd.agents():
-				var tile := map.world_to_tile(agent.position)
-				if tile.x > first and tile.x < first + 3 and (tile.y == base or tile.y == base + 1):
-					started += 1
-		t.check((started == 0) == pocket, "vans %d tiles apart: six mornings round them start %d walkers on the two tiles past the first"
-				% [gap, started])
-		map.clear_day_obstructions()
 
 ## A fallen tree lies across the whole street — both pavements and both lanes — so a car still turns
 ## away from it at the last junction. The turn-at-the-junction is a car's only answer: it cannot

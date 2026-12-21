@@ -289,8 +289,8 @@ func is_in_a_pocket() -> bool:
 	return _pockets.holds(_map.world_to_tile(_mover.position))
 
 ## How fast this car is going as a fraction of its own pace while a pocket has caught it: nothing at
-## all while it is standing where the seal caught it, its ordinary pace otherwise. A car's alone: a
-## walker on its own kind of pocket walks on (`WalkerStrategy.is_in_a_pocket()`).
+## all while it is standing where the seal caught it, its ordinary pace otherwise. Always one for a
+## walker, which is never in a pocket.
 ##
 ## A factor beside `_hold_factor()` and `_yield_factor()` for the same reason those two are: nothing
 ## has to remember what the speed used to be. And it is what makes the stopped picture free —

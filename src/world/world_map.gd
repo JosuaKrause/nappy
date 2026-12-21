@@ -199,11 +199,6 @@ func is_clear_today(tile: Vector2i, mover: Mover) -> bool:
 func obstructed_tiles() -> Dictionary:
 	return _blocked.todays_body_tiles()
 
-## The tiles the crowd's walkers keep off today for the bodies standing, as tile -> how many bodies keep them off it
-## (`Mover.WALKER_GROUND`, `BlockedLayer.todays_walker_ground()`).
-func walker_ground_tiles() -> Dictionary:
-	return _blocked.todays_walker_ground()
-
 ## Whether any stationary solid body stands on a tile today.
 func has_solid_bodies() -> bool:
 	return not _blocked.todays_body_tiles().is_empty()

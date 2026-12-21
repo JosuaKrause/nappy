@@ -173,8 +173,7 @@ func may_be_placed_on(_tile: Vector2i) -> bool:
 func door_is_shut(_key: Vector3i) -> bool:
 	return false
 
-## Whether this agent stands somewhere it could never leave: for a car carriageway today's seals have shut in, for a
-## walker a stretch of sidewalk too short to walk that bodies have shut at both ends. See `CrowdPockets`.
+## Whether this agent stands on carriageway today's seals have shut in. See `CrowdPockets`.
 func is_in_a_pocket() -> bool:
 	return false
 
