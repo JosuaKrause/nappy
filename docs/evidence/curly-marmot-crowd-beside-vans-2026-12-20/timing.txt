@@ -45,3 +45,12 @@ main 4 75045
 branch 4 76294
 # one run of this branch at 52a134e81a683e224935e69c10c64508a2f1de38 with the walkers' pockets left empty (CrowdPockets._short_footways() not called), after the fourth series
 nopockets 1 75344
+# fifth series: the same probe, main with the probe copied in against this branch at 70b9154cbcb1d3978bd64ac9e2f32d6e8be21eae (the pushed walker kept off the strip; the walkers' pocket of the fourth series taken out)
+branch 1 76510
+main 1 75202
+main 2 75818
+branch 2 75277
+branch 3 75200
+main 3 75015
+main 4 75423
+branch 4 74936
