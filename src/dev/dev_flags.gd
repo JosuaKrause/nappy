@@ -92,7 +92,7 @@ extends RefCounted
 ##
 ## The flags whose every value is a number in one range, with the least and the most it may be:
 ## `tools/lib_dev_flags.sh` refuses any other before Godot starts. The numbers are the ones the game refuses
-## by (`GroundRule.takes()`), which `tests/test_run_config.gd` holds these lines to.
+## by (`GroundRule.refusal_of()`), which `tests/test_run_config.gd` holds these lines to.
 ##
 ## DEV_FLAG_RANGES
 ##   --up-the-screen 0.4 1
@@ -199,7 +199,7 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `ground_rule_override()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `up_the_screen_asked()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
 ## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
@@ -472,39 +472,19 @@ static func _parse_charger_timing(warning: String, reach: String) -> Vector2:
 
 ## `--up-the-screen <speeds> <distances>` (or `?up-the-screen=speeds,distances` in the open bundle): how fast movers go
 ## and how far reaches go up and down the screen beside sideways, in place of the shipped rule
-## (`GroundRule.shipped()`), so the two can be tried by playing. Null for "not given", and for a pair that is refused.
-func ground_rule_override() -> GroundRule:
+## (`GroundRule.shipped()`), so the two can be tried by playing. The words as given, or none where it was not; whether they
+## make a rule is `GroundRule.refusal_of()`'s.
+func up_the_screen_asked() -> PackedStringArray:
 	var args := active_args()
 	var index := args.find("--up-the-screen")
-	if index != -1 and index + 2 < args.size():
-		return _parse_ground_rule(args[index + 1], args[index + 2])
+	if index != -1:
+		return args.slice(index + 1, index + 3)
 	if live_debug_requested():
-		return _ground_rule_from_query(_query)
-	return null
-
-## The bare parsing of `?up-the-screen=`: anything but two comma-separated words refuses the whole value with
-## `push_warning`, and the two are read as `--up-the-screen`'s are.
-static func _ground_rule_from_query(query: String) -> GroundRule:
-	for parameter in query.trim_prefix("?").split("&"):
-		var pair := parameter.split("=", true, 1)
-		if pair.size() != 2 or pair[0] != "up-the-screen":
-			continue
-		var words := pair[1].split(",")
-		if words.size() == 2:
-			return _parse_ground_rule(words[0], words[1])
-		push_warning("?up-the-screen: '%s' is not two comma-separated numbers, ignoring" % pair[1])
-		return null
-	return null
-
-## The bare parsing of the two shares. One that is no number, or that the rule does not take, refuses the whole flag with
-## `push_warning` rather than being clamped, as `--chargers` does.
-static func _parse_ground_rule(speeds: String, distances: String) -> GroundRule:
-	if speeds.is_valid_float() and distances.is_valid_float() \
-			and GroundRule.takes(float(speeds)) and GroundRule.takes(float(distances)):
-		return GroundRule.new(float(speeds), float(distances))
-	push_warning("--up-the-screen: '%s %s' is not two numbers from %.1f to 1, ignoring the flag"
-			% [speeds, distances, GroundRule.LEAST])
-	return null
+		for parameter in _query.trim_prefix("?").split("&"):
+			var pair := parameter.split("=", true, 1)
+			if pair.size() == 2 and pair[0] == "up-the-screen":
+				return pair[1].uri_decode().split(",")
+	return PackedStringArray()
 
 ## `--overview` frames the whole city at once.
 func overview_requested() -> bool:

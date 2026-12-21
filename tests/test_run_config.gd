@@ -40,6 +40,8 @@ func run(t: TestRunner) -> void:
 	_test_a_resolved_config_cannot_change(t)
 	_test_a_recipe_stands_in_for_the_run_flags(t)
 	_test_the_charger_timing_is_the_flags_or_the_shipped_one(t)
+	_test_the_ground_rule_is_the_flags_or_the_shipped_one(t)
+	_test_the_flag_tables_range_is_the_rules_own(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
 	_test_the_title_is_skipped_by_a_rig_or_a_recipe(t)
@@ -218,6 +220,51 @@ func _test_the_charger_timing_is_the_flags_or_the_shipped_one(t: TestRunner) -> 
 			RunConfig.parse(none, "", true)]:
 		t.check(config.charger_timing().same_as(shipped),
 				"a run that asked for no timing it can read plays the shipped one")
+
+## **How a length up the screen counts in a run** (`RunConfig.ground_rule()`): a debug build's `--up-the-screen`, or a
+## release page's `?up-the-screen=` once it asked `?debug=1`, which then counts as having used the bundle, so the page's
+## save is neither read nor written; anywhere else the shipped rule. What makes no rule, and any but the shipped one under
+## a scene recipe, is refused by name and the shipped one is the run's.
+func _test_the_ground_rule_is_the_flags_or_the_shipped_one(t: TestRunner) -> void:
+	var none := PackedStringArray()
+	var asked := GroundRule.new(0.643, 0.8)
+	var flagged := RunConfig.parse(_words(["--up-the-screen", "0.643", "0.8"]), "", true)
+	t.check(flagged.ground_rule().same_as(asked) and flagged.ground_rule_refusal() == "",
+			"--up-the-screen 0.643 0.8 is the run's rule, the speeds first (%s)" % flagged.ground_rule().words())
+	var page := RunConfig.parse(none, "?debug=1&up-the-screen=0.643,0.8", false)
+	t.check(page.ground_rule().same_as(asked) and page.used_a_web_debug_flag(),
+			"a release page that asked ?debug=1 reads ?up-the-screen= and counts as having used the bundle")
+	for config: RunConfig in [RunConfig.parse(none, "?up-the-screen=0.643,0.8", false),
+			RunConfig.parse(_words(["--up-the-screen", "0.643", "0.8"]), "", false), RunConfig.parse(none, "", true)]:
+		t.check(config.ground_rule().same_as(GroundRule.shipped()) and config.ground_rule_refusal() == "",
+				"a run that may ask for no rule, or asks for none, has the shipped one")
+	for words: Array in [["0.39", "1"], ["1", "1.01"], ["fast", "1"], ["0.8"]]:
+		var refused := RunConfig.parse(_words(["--up-the-screen"] + words), "", true)
+		t.check(refused.ground_rule().same_as(GroundRule.shipped())
+				and refused.ground_rule_refusal().contains(" ".join(PackedStringArray(words))),
+				"%s is refused by name (%s)" % [words, refused.ground_rule_refusal()])
+	t.check(RunConfig.parse(none, "?debug=1&up-the-screen=0.8", false).ground_rule_refusal() != "",
+			"and so is one number in a page's address")
+	var least: String = str(GroundRule.LEAST)
+	t.check(RunConfig.parse(_words(["--up-the-screen", least, "1"]), "", true).ground_rule_refusal() == "",
+			"both ends of the range are taken")
+	var recipe := ["--recipe", "scene.json", "--up-the-screen"]
+	t.check(RunConfig.parse(_words(recipe + ["0.643", "1"]), "", true).ground_rule_refusal().contains("recipe"),
+			"a scene recipe is refused under another rule than the shipped one")
+	var shipped := GroundRule.shipped().words().split(" ")
+	t.check(RunConfig.parse(_words(recipe + Array(shipped)), "", true).ground_rule_refusal() == "",
+			"and played on the shipped one, asked for or not")
+
+## The shell tools refuse a share before Godot starts by the range the flag table names, and the game by `GroundRule`'s:
+## the two are one range.
+func _test_the_flag_tables_range_is_the_rules_own(t: TestRunner) -> void:
+	var source := FileAccess.get_file_as_string("res://src/dev/dev_flags.gd")
+	var block := source.get_slice("## DEV_FLAG_RANGES\n", 1).get_slice("## END_DEV_FLAG_RANGES", 0)
+	var range_line := ""
+	for line in block.split("\n"):
+		if line.contains("--up-the-screen"):
+			range_line = line.get_slice("--up-the-screen", 1).strip_edges()
+	t.check(range_line == "%s 1" % GroundRule.LEAST, "the table's range is %s to 1 (it says '%s')" % [GroundRule.LEAST, range_line])
 
 ## A day's length is decided in one place and handed on as a number: `--day-length` for every day
 ## and every escape section when given, else each one's own.

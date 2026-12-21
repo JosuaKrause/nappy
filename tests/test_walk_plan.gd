@@ -32,6 +32,13 @@ var _rule := GroundRules.plain()
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
+	# On ground that counts the same up the screen as across it, and on ground that does not.
+	for rule: GroundRule in [GroundRule.new(0.643, 1.0), GroundRule.new(0.8, 0.643)]:
+		_rule = rule
+		await _test_west_then_north_ends_where_the_abrupt_script_does(t)
+		await _test_an_oblique_bearing_turn_ends_where_the_abrupt_script_does(t)
+		await _test_a_running_turn_and_a_turn_after_a_short_lead_in(t)
+	_rule = GroundRules.plain()
 	await _test_west_then_north_ends_where_the_abrupt_script_does(t)
 	await _test_the_turn_sweeps_through_the_bearings_between(t)
 	await _test_an_oblique_bearing_turn_ends_where_the_abrupt_script_does(t)
@@ -249,8 +256,9 @@ func _test_what_is_never_smoothed_presses_exactly_the_abrupt_script(t: TestRunne
 ## The deadzone `Input.get_vector()` applies is undone before the press, so what she reads is the
 ## blend itself, not a slower walk still.
 func _test_a_blended_press_reads_back_as_the_blend(t: TestRunner) -> void:
+	var plan := WalkPlan.make([], Engine.physics_ticks_per_second, true, _rule.travel())
 	for wanted: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.1, 0.0), Vector2(0.3, -0.6)]:
-		WalkPlan.press({"direction": wanted, "run": false, "blending": true})
+		plan.press({"direction": wanted, "run": false, "blending": true})
 		var read := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		t.check(read.distance_to(wanted) < 0.0001,
 				"a blended press of %s reads back as itself (got %s)" % [wanted, read])

@@ -1364,7 +1364,7 @@ func _physics_process(_delta: float) -> void:
 	_apply_input()
 
 func _apply_input() -> void:
-	WalkPlan.press(_plan.input_at(_tick))
+	_plan.press(_plan.input_at(_tick))
 
 ## Overrides AuthoredScene.elapsed.
 func elapsed() -> float:

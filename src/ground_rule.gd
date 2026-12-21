@@ -36,9 +36,19 @@ func _init(speeds: float, distances: float) -> void:
 static func shipped() -> GroundRule:
 	return GroundRule.new(Tuning.SPEEDS_UP_THE_SCREEN, Tuning.DISTANCES_UP_THE_SCREEN)
 
-## Whether a setting may be `share`.
-static func takes(share: float) -> bool:
-	return share >= LEAST and share <= 1.0
+## Why the words a run was asked its two settings in make no rule, in one line, or `""` where they do (`of_words()`).
+static func refusal_of(words_given: PackedStringArray) -> String:
+	if words_given.size() == 2:
+		var refused := false
+		for word in words_given:
+			refused = refused or not word.is_valid_float() or float(word) < LEAST or float(word) > 1.0
+		if not refused:
+			return ""
+	return "'%s' is not two numbers from %.1f to 1, the speeds and the distances" % [" ".join(words_given), LEAST]
+
+## The rule of two words `refusal_of()` does not refuse.
+static func of_words(words_given: PackedStringArray) -> GroundRule:
+	return GroundRule.new(float(words_given[0]), float(words_given[1]))
 
 ## The ground a mover covers: for a step, and for a length held against a mover's speed and a time.
 func travel() -> UnshortenedGround:

@@ -132,6 +132,40 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
+## A map source that keeps the streets it was asked to lay a city on.
+class AskedStreets extends RefCounted:
+	var streets: Array[StreetLattice] = []
+
+	func ask(seed_value: int, lattice: StreetLattice) -> CityMap:
+		streets.append(lattice)
+		return MapCache.of(seed_value)
+
+## **`main` lays the city on streets under the run's own ground rule**, which is where whoever moves on its map finds it,
+## and hands the escape's building, which has no streets, the same one.
+func _test_the_runs_ground_rule_is_its_worlds(t: TestRunner) -> void:
+	var rule := GroundRule.new(0.643, 0.8)
+	var main := _instance(["--up-the-screen", "0.643", "0.8"], Calls.new())
+	var asked := AskedStreets.new()
+	main.use_city_maps(asked.ask)
+	await _enter(t, main)
+	t.check(asked.streets.size() == 1 and asked.streets[0].ground_rule().same_as(rule),
+			"the city's streets are under the rule --up-the-screen asked for")
+	_shut(t, main)
+	main = await _boot(t, ["--up-the-screen", "0.643", "0.8", "--start-escape", "--no-title"], Calls.new())
+	var her := Boot.player(main)
+	t.check(her.press_for(Vector2(1.0, 1.0)).is_equal_approx(rule.travel().heading_of_seen(Vector2(1.0, 1.0))),
+			"and she walks the building under it")
+	_shut(t, main)
+
+func _test_a_refused_ground_rule_ends_the_game_before_anything_is_built(t: TestRunner) -> void:
+	var calls := Calls.new()
+	var main := _instance(["--up-the-screen", "0.2", "1"], calls)
+	var asked := AskedStreets.new()
+	main.use_city_maps(asked.ask)
+	t.add_child(main)
+	t.check(calls.quits.size() == 1 and asked.streets.is_empty(), "a rule out of range quits with no city asked for")
+	main.free()
+
 ## **`main` hands the baby her world at every place it puts her in one** (`Baby.set_world()`): the
 ## escape builds the building first and the city when she walks out of the service door, with the
 ## same stroller rig, and so the same `Baby`, reparented between them, so a baby told her world once
@@ -461,6 +495,8 @@ func run(t: TestRunner) -> void:
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
+	await _test_the_runs_ground_rule_is_its_worlds(t)
+	await _test_a_refused_ground_rule_ends_the_game_before_anything_is_built(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
 	await _test_main_connects_her_release_to_the_controls(t)

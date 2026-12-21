@@ -369,6 +369,8 @@ func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
 func _ready() -> void:
+	if config.ground_rule_refusal() != "" and _refuse_the_ground_rule():
+		return
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
 	_take_the_sitting()
@@ -2995,6 +2997,16 @@ func _end_with(code: int) -> void:
 		_quit_override.call()
 		return
 	get_tree().quit(code)
+
+## Says in one line why the run is not played on the ground rule asked for, before anything is built, and ends the game,
+## which it answers. Where the game cannot end itself (a page) it says so and goes on with the shipped rule, which the
+## readout names as such.
+func _refuse_the_ground_rule() -> bool:
+	print("[Main] --up-the-screen refused: %s" % config.ground_rule_refusal())
+	if not QuitOption.available(config):
+		return false
+	_end_with(1)
+	return true
 
 func _quit() -> void:
 	if _session:

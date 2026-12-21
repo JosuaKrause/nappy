@@ -44,6 +44,17 @@ func length(way: Vector2) -> float:
 func pace(heading: Vector2) -> float:
 	return heading.length() / length(heading) if heading != Vector2.ZERO else 1.0
 
+## The heading on the ground of a mover seen heading `heading` on the screen, as long as that is.
+func heading_of_seen(heading: Vector2) -> Vector2:
+	return of_seen(heading) * pace(heading)
+
+## The heading on the screen of a mover heading `on_the_ground`, as long as that is: `heading_of_seen()` back.
+func heading_seen(on_the_ground: Vector2) -> Vector2:
+	if on_the_ground == Vector2.ZERO:
+		return Vector2.ZERO
+	var shown := seen(on_the_ground)
+	return shown * (on_the_ground.length() / shown.length())
+
 ## Where a mover that covers `covered` px of ground is seen to go, along `heading` on the screen. A heading shorter than
 ## one covers its own share of them, as a stick held part of the way walks her slower.
 func step(heading: Vector2, covered: float) -> Vector2:

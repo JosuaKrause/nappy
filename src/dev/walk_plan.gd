@@ -104,7 +104,7 @@ func _blend(from: Vector2, to: Vector2, fraction: float) -> Vector2:
 	var seen := _travel.step(from, 1.0).lerp(_travel.step(to, 1.0), fraction)
 	return seen / _travel.pace(seen)
 
-## Presses `input` (`input_at()`'s answer) through the call the touch scheme presses through,
+## Presses `input` (`input_at()`'s answer), whose direction is the way she is to go on the screen, through the call the touch scheme presses through,
 ## `TouchControls.set_axis()` on both axes, and holds or lets go of `run` to match.
 ##
 ## **A blended press is lengthened by the deadzone first.** `Input.get_vector()`, which the stroller
@@ -112,10 +112,12 @@ func _blend(from: Vector2, to: Vector2, fraction: float) -> Vector2:
 ## - deadzone)`, so pressing the blend as it is would walk her slower still than the blend asks
 ## for. The press is the length that mapping turns back into the blend's own. An unblended step is
 ## pressed untouched, bit for bit what the abrupt script presses.
-static func press(input: Dictionary) -> void:
-	var direction: Vector2 = input.direction
+##
+## **What is pressed is a heading on the ground** (`Stroller.input_she_moves_by()`), so the direction is turned to it.
+func press(input: Dictionary) -> void:
+	var direction := _travel.heading_of_seen(input.direction)
 	if bool(input.get("blending", false)):
-		direction = pressed_for(direction)
+		direction = _pressed_for(direction)
 	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
 	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
 	if bool(input.run):
@@ -126,7 +128,7 @@ static func press(input: Dictionary) -> void:
 ## The vector to press so that `Input.get_vector()` on the four `move_*` actions reads back
 ## `wanted`, whose length is below one. Nothing for nothing: a zero blend (the middle of a
 ## reversal) is a release, the same as a stand.
-static func pressed_for(wanted: Vector2) -> Vector2:
+static func _pressed_for(wanted: Vector2) -> Vector2:
 	var length := wanted.length()
 	if length == 0.0:
 		return Vector2.ZERO

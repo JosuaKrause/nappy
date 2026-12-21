@@ -7,6 +7,7 @@ func run(t: TestRunner) -> void:
 	_test_what_is_shown_is_put_back(t)
 	_test_a_way_turned_a_quarter_on_the_ground_is_as_long(t)
 	_test_a_step_covers_what_it_was_asked_along_its_heading(t)
+	_test_a_heading_goes_to_the_ground_and_back(t)
 	_test_a_share_of_one_changes_no_bit(t)
 
 func _test_what_is_shown_is_put_back(t: TestRunner) -> void:
@@ -43,11 +44,24 @@ func _test_a_step_covers_what_it_was_asked_along_its_heading(t: TestRunner) -> v
 		t.close_to(ground.length(ground.step(Vector2(0.3, -0.4), 92.0)), 46.0, "a heading half as long covers half")
 		t.check(ground.step(Vector2.ZERO, 92.0) == Vector2.ZERO, "and none goes nowhere")
 
+func _test_a_heading_goes_to_the_ground_and_back(t: TestRunner) -> void:
+	for share in SHARES:
+		var ground := UnshortenedGround.new(share)
+		for heading: Vector2 in [Vector2.UP, Vector2(1.0, 1.0).normalized(), Vector2(-0.2, 0.5)]:
+			var on_the_ground := ground.heading_of_seen(heading)
+			t.check(absf(on_the_ground.length() - heading.length()) < 0.0001
+					and absf(on_the_ground.angle_to(ground.of_seen(heading))) < 0.0001,
+					"at %.3f a heading of %s on the screen is as long on the ground and lies the way the ground does" % [share, heading])
+			t.check(ground.heading_seen(on_the_ground).distance_to(heading) < 0.0001, "and is itself, shown again")
+		t.check(ground.heading_seen(Vector2.ZERO) == Vector2.ZERO and ground.heading_of_seen(Vector2.ZERO) == Vector2.ZERO,
+				"no heading is none either way")
+
 ## Compared to the bit: what is played at a share of 1 is the plain px on every tick.
 func _test_a_share_of_one_changes_no_bit(t: TestRunner) -> void:
 	var ground := UnshortenedGround.new(1.0)
 	for turn in 64:
 		var way := Vector2(0.873, 0.0).rotated(TAU * turn / 64.0 + 0.1)
 		t.check(ground.of_seen(way) == way and ground.seen(way) == way and ground.length(way) == way.length()
-				and ground.pace(way) == 1.0 and ground.step(way, 168.0) == way * 168.0,
+				and ground.pace(way) == 1.0 and ground.step(way, 168.0) == way * 168.0
+				and ground.heading_seen(way) == way and ground.heading_of_seen(way) == way,
 				"%s is itself at a share of 1" % way)

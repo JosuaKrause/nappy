@@ -99,6 +99,8 @@ var _meters_override := Vector2(-1.0, -1.0)
 var _charger_timing_override := Vector2(-1.0, -1.0)
 ## How a length up the screen counts beside one across it in this run; see `ground_rule()`.
 var _ground_rule: GroundRule = null
+## Why the one asked for is not the run's, `""` where it is or none was.
+var _ground_rule_refusal := ""
 var _forced_row := ""
 var _forced_interval := 0.0
 var _pelican := false
@@ -210,8 +212,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._spawn_target = flags.spawn_target()
 	config._meters_override = flags.meters_override()
 	config._charger_timing_override = flags.charger_timing_override()
-	var asked_rule := flags.ground_rule_override()
-	config._ground_rule = asked_rule if asked_rule != null else GroundRule.shipped()
+	config._take_the_ground_rule(flags.up_the_screen_asked(), flags.recipe_path())
 	config._forced_row = flags.forced_row()
 	config._forced_interval = flags.forced_interval()
 	config._pelican = flags.pelican()
@@ -386,10 +387,31 @@ func charger_timing() -> ChargerTiming:
 	return ChargerTiming.of(_charger_timing_override.x, _charger_timing_override.y)
 
 ## **How a length up the screen counts beside one across it in this run**: `--up-the-screen`'s (or
-## `?up-the-screen=`'s), or the shipped rule. `main` builds the run's lattice with it and hands it to the building's map,
-## and whoever moves asks the map it is on.
+## `?up-the-screen=`'s), or the shipped rule, which is also the run's where what was asked for is refused
+## (`ground_rule_refusal()`). `main` builds the run's lattice with it and hands it to the building's map, and whoever
+## moves asks the map it is on.
 func ground_rule() -> GroundRule:
 	return _ground_rule
+
+## Why the ground rule asked for is not the run's, in one line, or `""` where it is.
+func ground_rule_refusal() -> String:
+	return _ground_rule_refusal
+
+## A scene recipe is played on the shipped rule alone: its walk is written in seconds and headings (`WalkPlan`), which end
+## elsewhere where she goes up the screen at another speed.
+func _take_the_ground_rule(asked: PackedStringArray, recipe: String) -> void:
+	_ground_rule = GroundRule.shipped()
+	if asked.is_empty():
+		return
+	_ground_rule_refusal = GroundRule.refusal_of(asked)
+	if _ground_rule_refusal != "":
+		return
+	var rule := GroundRule.of_words(asked)
+	if recipe != "" and not rule.same_as(_ground_rule):
+		_ground_rule_refusal = "a scene recipe's walk is written in seconds for the shipped %s, not for %s" \
+				% [_ground_rule.words(), rule.words()]
+		return
+	_ground_rule = rule
 
 ## The row `--force` sends, or `""`.
 func forced_row() -> String:

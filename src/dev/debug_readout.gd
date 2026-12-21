@@ -48,7 +48,8 @@ var _readout_requested := false
 ## The validated `--skip` words, for the readout's own `skip` line beneath the seed, so a picture
 ## taken under `--skip` says what it measured.
 var _skip_words: Array[String] = []
-## The run's ground rule where it is not the shipped one, for a line of its own beneath the seed; "" on the shipped one.
+## The run's ground rule where it is not the shipped one, or why the one asked for was refused, for a line of its own
+## beneath the seed; "" on the shipped one.
 var _rule_words := ""
 ## `--layers`, which starts overlays on without a keypress.
 var _layers_override: Array[int] = []
@@ -111,7 +112,11 @@ func configure(config: RunConfig) -> void:
 	_debug = config.is_debug_build()
 	_readout_requested = config.asks_for_the_readout()
 	_skip_words = config.skip_words()
-	_rule_words = "" if config.ground_rule().same_as(GroundRule.shipped()) else config.ground_rule().words()
+	_rule_words = config.ground_rule_refusal()
+	if _rule_words != "":
+		_rule_words = "refused, the shipped one used: %s" % _rule_words
+	elif not config.ground_rule().same_as(GroundRule.shipped()):
+		_rule_words = config.ground_rule().words()
 	_layers_override = config.layers_override()
 	_layer_readout_on = not config.asks_for_the_player_view() or config.asks_for_the_readout()
 	_spikes_requested = config.asks_for_spikes()

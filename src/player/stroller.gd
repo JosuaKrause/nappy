@@ -492,7 +492,7 @@ func step_back_in() -> void:
 	_tick_place.process_mode = Node.PROCESS_MODE_INHERIT
 
 func _physics_process(delta: float) -> void:
-	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_dir := input_she_moves_by()
 	if _detained_for > 0.0:
 		_detained_for = maxf(0.0, _detained_for - delta)
 		# Ignored rather than read: the run key doing nothing during a capture falls out of this
@@ -663,10 +663,18 @@ func _stand_still_after_the_hold() -> void:
 	velocity = Vector2.ZERO
 	let_out_of_the_hold.emit()
 
-## The held input as she moves by it: what `Input.get_vector()` says. Read-only, for the
-## telemetry's blocked watch and the joystick's knob, which must show the heading she walks.
+## The held input as she moves by it, the way she heads on the screen. **What is pressed is a heading on the ground**
+## (`Input.get_vector()`), shown as the ground is by the share of speeds (`GroundRule.travel()`): two arrow keys held
+## together walk her as far across as up on the ground, so on the screen less far up. Whatever steers her toward a point
+## on the screen presses `press_for()` instead. Read-only, for the telemetry's blocked watch and the joystick's knob too,
+## which must show the heading she walks.
 func input_she_moves_by() -> Vector2:
-	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	return _map.ground_rule().travel().heading_seen(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+
+## What to press for her to walk `heading` on the screen: the same way on the ground, as long. For a finger, which she
+## goes exactly where it points (`TouchControls`), and for the rigs that walk her toward a point.
+func press_for(heading: Vector2) -> Vector2:
+	return _map.ground_rule().travel().heading_of_seen(heading)
 
 ## Resets physics interpolation on her own body, but only where the reset can do anything.
 ##

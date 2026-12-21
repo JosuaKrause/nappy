@@ -15,6 +15,7 @@ func run(t: TestRunner) -> void:
 	await _test_with_both_shares_at_one_she_walks_in_plain_px(t)
 	await _test_a_walk_down_the_screen_is_the_walk_across_it_seen_shorter(t)
 	await _test_led_down_the_screen_she_covers_as_much_as_across_it(t)
+	await _test_two_keys_head_her_evenly_on_the_ground_and_a_finger_where_it_points(t)
 
 func _rig(t: TestRunner, rule: GroundRule) -> Stroller:
 	var rig := Stroller.new()
@@ -96,6 +97,31 @@ func _test_a_walk_down_the_screen_is_the_walk_across_it_seen_shorter(t: TestRunn
 	_hold([])
 	t.check(absf(rig.velocity.y - Tuning.WALK_SPEED * 0.643) < 0.01, "and is seen at the share of her speed (%.2f px a second)" % rig.velocity.y)
 	rig.free()
+
+## **What is pressed is a heading on the ground.** Two arrow keys held together walk her as far down as across on the
+## ground, so at a share of 0.643 she heads 32.7 degrees down the screen at 77 px a second of it. A finger that points 45
+## degrees down, which presses `Stroller.press_for()`, walks her 45 degrees down. Either way she covers her walk.
+func _test_two_keys_head_her_evenly_on_the_ground_and_a_finger_where_it_points(t: TestRunner) -> void:
+	for rule in GroundRules.of_every_kind():
+		var share := rule.travel().pace(Vector2.DOWN)
+		var rig := _rig(t, rule)
+		_hold([&"move_right", &"move_down"])
+		await PhysicsTicks.pass_ticks(t, 25)
+		var keyed := rig.velocity
+		_hold([])
+		t.check(absf(keyed.x - Tuning.WALK_SPEED * sqrt(0.5)) < 0.01 and absf(keyed.y - keyed.x * share) < 0.01
+				and absf(rig.current_speed() - Tuning.WALK_SPEED) < 0.01,
+				"under %s two keys walk her as far down as across on the ground (%s px a second as seen)" % [rule.words(), keyed])
+		t.check(rig.input_she_moves_by() == Vector2.ZERO, "and nothing held is no heading")
+		var press := rig.press_for(Vector2(1.0, 1.0).normalized())
+		TouchControls.set_axis(&"move_left", &"move_right", press.x)
+		TouchControls.set_axis(&"move_up", &"move_down", press.y)
+		await PhysicsTicks.pass_ticks(t, 25)
+		t.check(absf(rig.velocity.x - rig.velocity.y) < 0.01 and absf(rig.current_speed() - Tuning.WALK_SPEED) < 0.01
+				and absf(rig.input_she_moves_by().angle_to(Vector2(1.0, 1.0))) < 0.0001,
+				"and a finger 45 degrees down walks her there (%s)" % rig.velocity)
+		_hold([])
+		rig.free()
 
 func _test_led_down_the_screen_she_covers_as_much_as_across_it(t: TestRunner) -> void:
 	for rule in GroundRules.of_every_kind():
