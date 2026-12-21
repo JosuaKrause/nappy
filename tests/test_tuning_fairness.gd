@@ -23,6 +23,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_car_that_pulls_off_at_her_warns_her_in_time(t)
 	await _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t)
 	await _test_a_car_drives_off_past_her_beside_its_path(t)
+	await _test_a_car_turning_short_of_her_does_not_stand_for_her(t)
+	await _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t)
 	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
@@ -190,7 +192,8 @@ func _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t: TestRun
 		var street := lattice.streets(vertical)
 		var met := await _a_car_pulling_off_at_her(t, lattice, vertical, street.road_lanes()[1], Tuning.CAR_SPEED.x,
 				40.0, true)
-		t.check(met["strike"] < 0.0 and (met["horn"] < 0.0 or met["horn"] >= met["out of its path"]),
+		t.check(met["strike"] < 0.0 and met["out of its path"] >= 0.0
+				and (met["horn"] < 0.0 or met["horn"] >= met["out of its path"]),
 				"walking off a road of %.0fpx in front of a car let go 40px from her, she is not struck and hears nothing while she is in its path (horn %.2fs, out of its path %.2fs, strike %.2fs)"
 				% [street.road_px(), met["horn"], met["out of its path"], met["strike"]])
 		t.check(met["drives"] >= 0.0 and met["drives"] <= Tuning.car_horn_time(street.road_px()),
@@ -214,16 +217,62 @@ func _test_a_car_drives_off_past_her_beside_its_path(t: TestRunner) -> void:
 				"and sounds nothing while it stands, nor strikes her (horn %.2fs, moves %.2fs, strike %.2fs)"
 				% [met["horn"], met["moves"], met["strike"]])
 
+## **A car that turns off its line short of her does not stand for her, and still does where it reaches her**: on
+## all three roads, a car let go with a turn round (`CarTurn.about_face()`) whose arc begins 10px in front of its
+## centre, with her on its line 40, 60 and 90px in front of its nose, past where it leaves its line, drives off at
+## once, sounds nothing and turns away without striking her. With her 4px past where the arc begins, where its nose
+## still swings on over her as it starts round, and with her 40px in front of its nose and the arc 70px on, short of
+## which it reaches her on its line, it stands for her and warns her as a car with no turn does.
+func _test_a_car_turning_short_of_her_does_not_stand_for_her(t: TestRunner) -> void:
+	for road: Array in _roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var lane: int = street.road_lanes()[1]
+		for from_nose: float in [40.0, 60.0, 90.0]:
+			var met := await _a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x, from_nose, false,
+					0.0, 10.0)
+			t.check(met["drives"] >= 0.0 and met["drives"] <= 0.3 and met["horn"] < 0.0 and met["strike"] < 0.0,
+					"a car let go to turn round 10px on, with her %.0fpx from its nose on a road of %.0fpx, drives off at once (%.2fs after) and turns away, sounding nothing (horn %.2fs) and not striking her (%.2fs)"
+					% [from_nose, street.road_px(), met["drives"], met["horn"], met["strike"]])
+		var needs := Tuning.required_horn_time(street.road_px())
+		for reaches: Array in [[14.0, 10.0], [40.0, 70.0]]:
+			var met := await _a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x, reaches[0], false,
+					0.0, reaches[1])
+			t.check(met["horn"] >= 0.0 and met["strike"] >= 0.0 and met["strike"] - met["horn"] >= needs,
+					"a car let go to turn round %.0fpx on, with her %.0fpx from its nose on a road of %.0fpx, stands for her and warns her %.2fs before it reaches her, at least the %.2fs to walk the road (horn %.2fs, strike %.2fs)"
+					% [reaches[1], reaches[0], street.road_px(), met["strike"] - met["horn"], needs, met["horn"],
+					met["strike"]])
+
+## **A car speeding up toward a turn short of her is silent**: let go with her just past the reach its horn has as
+## it pulls off, so that it does not stand for her, on its line, and a turn round whose arc begins 10px in front of
+## its centre, it drives off and turns away with no horn; the same car with no turn sounds its horn at her, so it is
+## the turn, not the distance, that keeps it silent. On all three roads.
+func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner) -> void:
+	for road: Array in _roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var lane: int = street.road_lanes()[1]
+		var speed := Tuning.CAR_SPEED.x
+		var from_nose := _covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed) + 2.0
+		var turning := await _a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false, 0.0, 10.0)
+		var straight := await _a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
+		t.check(turning["drives"] >= 0.0 and turning["horn"] < 0.0 and turning["strike"] < 0.0 and straight["horn"] >= 0.0,
+				"a car let go %.0fpx from her on a road of %.0fpx, to turn round 10px on, drives off (%.2fs after) with no horn (%.2fs) and no strike (%.2fs), where with no turn it sounds its horn (%.2fs)"
+				% [from_nose, street.road_px(), turning["drives"], turning["horn"], turning["strike"], straight["horn"]])
+
 ## One car of the crowd standing in lane `lane` of the fourth street of that direction on a map of nothing but
 ## `lattice`'s streets, held there by an event figure in front of it (the crowd stands for one, `CarStrategy`), with
 ## her standing on the road `from_nose` px in front of its nose; then the figure goes and the crowd is handed her, and
 ## she stands there or, `walks_off`, walks at once across the road to its far curb; `beside` px to the side of the
-## car's line, toward the road's middle, where it is not 0. The seconds from then to the car's
+## car's line, toward the road's middle, where it is not 0; and, where `turns_at` is not less than 0, handed a turn round
+## (`CarTurn.about_face()`) as it is let go, whose arc begins `turns_at` px in front of its centre. The seconds from then to the car's
 ## first horn at her, to its strike, to the first tick it moves, to the first it drives fast enough to strike
 ## anybody and to the first she is out of its path (further from its line than the strike reaches), each -1 for
 ## never.
 func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: bool, lane: int, speed: float,
-		from_nose: float, walks_off: bool, beside := 0.0) -> Dictionary:
+		from_nose: float, walks_off: bool, beside := 0.0, turns_at := -1.0) -> Dictionary:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
 	var crowd := a_crowd(t, map)
 	crowd.leave_out(true, false)
@@ -278,6 +327,11 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 			her.global_position = car.global_position + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose) \
 					+ inward * beside
 			at["on the road"] = Tile.is_road(map.tile_type_at_world(her.global_position))
+			if turns_at >= 0.0:
+				var way := CrowdLanes.road_direction(street, lane)
+				var from := car.global_position.y if vertical else car.global_position.x
+				car.take_the_turn(CarTurn.about_face(lattice, vertical, way, 3, lane, line, from + way * turns_at,
+						CrowdLanes.road_lane(street, -way), Vector2i(-1, -1)), turns_at)
 			crowd.use_player(her)
 			return false
 		if walks_off:
@@ -290,7 +344,8 @@ func _a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: 
 			at["moves"] = ticks
 		if not at.has("drives") and car.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
 			at["drives"] = ticks
-		return at.has("strike") or ((walks_off or beside > 0.0) and at.has("drives") and ticks - int(at["drives"]) > 60)
+		return at.has("strike") or ((walks_off or beside > 0.0 or turns_at >= 0.0) and at.has("drives")
+				and ticks - int(at["drives"]) > 60)
 	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(10.0), PhysicsTicks.FASTER, each)
 	map.unlist_move(figure)
 	crowd.use_player(null)

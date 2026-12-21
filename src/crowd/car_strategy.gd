@@ -105,6 +105,10 @@ var _her_within_reach := INF
 ## is out of its reach.
 var _stood_for_her := 0.0
 
+## Whether the crowd last found her where this car turns off its line before it reaches her (`find_her_ahead()`,
+## `_turns_off_before()`): what its horn is silent for (`sounds_its_horn_at()`), asked right after.
+var _turns_off_before_her := false
+
 
 ## What stands in a car's way today along a street that runs up the screen, and along one that runs across
 ## it: the closures and its own lane where a body shuts it (`ShutLanes`). A soft seal takes only the
@@ -267,6 +271,7 @@ func on_recycled() -> void:
 	_speeding_up = false
 	_her_within_reach = INF
 	_stood_for_her = 0.0
+	_turns_off_before_her = false
 
 ## A car has no gait, and its stride is its own length, the same 52px the body is measured over.
 ##
@@ -452,14 +457,31 @@ func _stand_for_her(wanted: float, delta: float) -> float:
 ## she is in its path, as near its line as the strike reaches (`Tuning.CAR_STRIKE_HALF_WIDTH`), and nearer its
 ## nose than it would cover speeding up to its own speed in her road's horn (`travel_speeding_up()`), unless it
 ## is speeding up already or in its turn's arc. Beside its path she is no reason to stand: it would drive past
-## her.
+## her. **Nor where it turns off its line before it reaches her** (`_turns_off_before()`), which its horn is
+## silent for too (`sounds_its_horn_at()`).
 ##
 ## Overrides LaneStrategy.find_her_ahead.
 func find_her_ahead(ahead: float, across: float, seconds: float) -> void:
-	if across > Tuning.CAR_STRIKE_HALF_WIDTH or _speeding_up or _lane.is_in_the_arc():
+	_turns_off_before_her = _turns_off_before(ahead, across)
+	if absf(across) > Tuning.CAR_STRIKE_HALF_WIDTH or _speeding_up or _lane.is_in_the_arc() \
+			or _turns_off_before_her:
 		return
 	if ahead - nose <= travel_speeding_up(seconds, _mover.speed(), _lane.cruise_speed()):
 		_her_within_reach = seconds
+
+## **Whether this car turns off its line before it reaches her**, `ahead` px in front of its centre and `across`
+## px to the side of its line: committed to a turn (`LaneMover.take_the_turn()`), with her past its straight
+## run-up to the arc, where its nose would reach her before the arc begins (`ahead - nose` within
+## `Lane.turn_run_up()`), and left behind by the arc (`CarTurn.leaves_behind()`), which carries its strike on
+## toward her a little way past where it begins. A car turning round, or into a side street, short of her on its
+## line drives off and turns away; standing or sounding its horn for her there is for somebody it never reaches.
+## Always false for a car on no turn.
+func _turns_off_before(ahead: float, across: float) -> bool:
+	var turn := _lane.turn()
+	if turn == null or (not _lane.is_in_the_arc() and ahead - nose <= _lane.turn_run_up()):
+		return false
+	var forward := _mover.heading()
+	return turn.leaves_behind(_mover.position + forward * ahead + Vector2(-forward.y, forward.x) * across)
 
 ## **Whether it sounds its horn at her, `ahead` px in front of its centre** on the road in its way, where the
 ## horn is `seconds` long (`Tuning.car_horn_time()`).
@@ -470,10 +492,14 @@ func find_her_ahead(ahead: float, across: float, seconds: float) -> void:
 ## (`Tuning.CAR_STRIKE_MIN_SPEED`) and not speeding up counts from its middle**: the nose of a car that rolls to
 ## a stand in a queue is no danger to her beside it, and would sound at her every time it stops. **And a car
 ## standing for her sounds a horn before it drives off** (`_stand_for_her()`), once it has stood all but one of
-## `STANDS_FOR_HER_HORNS`.
+## `STANDS_FOR_HER_HORNS`. **A car that turns off its line before it reaches her is silent**
+## (`_turns_off_before()`, which `find_her_ahead()` asked this tick), on its run-up and in its arc, whatever its
+## speed: the way its count reaches along its line, or along the tangent of its arc, is not the way it goes.
 ##
 ## Overrides LaneStrategy.sounds_its_horn_at.
 func sounds_its_horn_at(ahead: float, seconds: float) -> bool:
+	if _turns_off_before_her:
+		return false
 	var speed := _mover.speed()
 	if _speeding_up:
 		return ahead - nose <= travel_speeding_up(seconds, speed, _lane.cruise_speed())

@@ -1502,8 +1502,8 @@ func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
 	var forward := agent.heading()
 	var offset := here - agent.global_position
 	var ahead := offset.dot(forward)
-	var across := absf(offset.dot(Vector2(-forward.y, forward.x)))
-	if ahead <= 0.0 or across > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
+	var across := offset.dot(Vector2(-forward.y, forward.x))
+	if ahead <= 0.0 or absf(across) > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
 		return false
 	var strategy := agent.lane().strategy()
 	strategy.find_her_ahead(ahead, across, seconds)

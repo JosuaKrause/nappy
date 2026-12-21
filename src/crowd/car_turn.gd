@@ -222,6 +222,23 @@ func _tangent_seen_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
 	return UnshortenedGround.seen(Vector2(-sin(angle), cos(angle)) * _spin)
 
+## **Whether a car on this turn leaves somebody standing at `here` behind it**, from where it has got to on the arc
+## on: its strike (`CarStrike.hits()`) reaches her nowhere on the rest of the arc, asked at each px of it, and it
+## lands with her behind its exit heading. What a car committed to a turn stands and sounds its horn for
+## (`CarStrategy._turns_off_before()`): her on its line past where the arc begins is somebody it never reaches,
+## while the first moments of the arc still carry its nose on toward her, further on a wider circle and on one
+## seen across the screen, where the arc is not shortened. The straight run-up before the arc is the car's own
+## line, and not asked here.
+func leaves_behind(here: Vector2) -> bool:
+	if (here - point_at(length())).dot(heading_at(length())) > 0.0:
+		return false
+	var at := _travelled
+	while at < length():
+		if CarStrike.hits(point_at(at), heading_at(at), Tuning.CAR_STRIKE_MIN_SPEED, here):
+			return false
+		at += 1.0
+	return true
+
 ## Where the car ends up along the corridor it is joining, as that lane's own queue position — what
 ## a turn has to reserve, since a turn is a placement into somebody else's queue.
 func landing() -> float:
