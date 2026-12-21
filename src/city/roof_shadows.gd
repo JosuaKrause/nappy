@@ -84,7 +84,8 @@ class Roof extends RefCounted:
 	## The tiles the roof is drawn over, columns of one depth taken together.
 	func tiles() -> Array[Rect2i]:
 		var runs: Array[Rect2i] = []
-		for col in range(_hall.x, _hall.y):
+		var hall := _hall_on_the_lot()
+		for col in range(hall.x, hall.y):
 			var above := _extension[col] if col < _extension.size() else 0
 			var run := Rect2i(_lot.position + Vector2i(col, -above),
 					Vector2i(1, _lot.size.y - _wall_rows + above))
@@ -104,7 +105,14 @@ class Roof extends RefCounted:
 
 	## The foot of this building's front, the `rows` of wall south of `tiles_above(rows)`.
 	func foot_of_the_front(rows: int) -> Rect2i:
-		return Rect2i(_lot.position.x + _hall.x, _lot.end.y - rows, _hall.y - _hall.x, rows)
+		var hall := _hall_on_the_lot()
+		return Rect2i(_lot.position.x + hall.x, _lot.end.y - rows, hall.y - hall.x, rows)
+
+	## The hall's columns as tiles of the lot. A building counts its columns in 32 px, and a lot laid
+	## over a street's end (a cul-de-sac's wall) has fewer tiles than that, wider ones: its columns
+	## past the lot's last tile are on that tile.
+	func _hall_on_the_lot() -> Vector2i:
+		return Vector2i(mini(_hall.x, _lot.size.x), mini(_hall.y, _lot.size.x))
 
 	## Whether this roof starts at the foot of `other`'s front, in some column, with the front in view
 	## above it: a roof not drawn up over the front it stands against (`Building.extend_roof_over()`).
@@ -126,12 +134,16 @@ class Fall extends RefCounted:
 	var street := ShadeArea.new()
 
 var _silhouettes: RoofSilhouettes
+## Where each tile lies in px: the map's grid (`WorldMap.grid()`).
+var _grid: TileGrid
 ## Every roof of the city, by its lot.
 var _roofs: Dictionary = {}
 var _falls: Dictionary = {}
 
-func _init(silhouettes: RoofSilhouettes) -> void:
+## `grid` is the map's (`WorldMap.grid()`), where every lot and tile lies in px.
+func _init(silhouettes: RoofSilhouettes, grid: TileGrid) -> void:
 	_silhouettes = silhouettes
+	_grid = grid
 
 ## Adds a roof of the city, before anything is asked.
 func add(roof: Roof) -> void:
@@ -173,10 +185,10 @@ func _roofs_near(tiles: Rect2i) -> Array[Roof]:
 			near.append(_roofs[lot])
 	return near
 
-static func _in_px(tiles: Rect2i) -> Rect2:
-	return Rect2(Vector2(tiles.position) * TILE, Vector2(tiles.size) * TILE)
+func _in_px(tiles: Rect2i) -> Rect2:
+	return _grid.rect_of(tiles)
 
-static func _all_in_px(tiles: Array[Rect2i]) -> Array[Rect2]:
+func _all_in_px(tiles: Array[Rect2i]) -> Array[Rect2]:
 	var all: Array[Rect2] = []
 	for rect in tiles:
 		all.append(_in_px(rect))
@@ -207,9 +219,9 @@ func _lay_the_step_down(area: ShadeArea, roof: Roof) -> void:
 			for x in range(run.position.x, run.end.x):
 				var tile := Vector2i(x, y)
 				if stands_higher.call(tile + Vector2i(1, -1)):
-					area.lay(ShadeArea.full_tile(tile))
+					area.lay(ShadeArea.full_tile(tile, _grid))
 				elif stands_higher.call(tile + Vector2i.UP):
-					area.lay(ShadeArea.corner_of_tile(tile))
+					area.lay(ShadeArea.corner_of_tile(tile, _grid))
 
 # ------------------------------------------------------- what stands on a roof ---
 

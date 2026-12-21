@@ -566,10 +566,11 @@ func _kerb_site_fits(kerb: Vector2i, inward: Vector2i, clear: Dictionary) -> boo
 	return true
 
 ## The chokepoint the rig stalled at: a kerbed `delivery_van` (22px) covers only its own kerb
-## tile's centre, so `CityMap.obstructed_tiles` records that tile alone — yet the frontage tile
-## beside it is 10px from the van's side, under her 14px radius, and so is the carriageway's first
-## lane. `body_clear_tiles()` must keep a plan off both, and off the kerb tiles either side, while
-## leaving the carriageway's second lane open: that is the way past a van at the kerb.
+## tile's centre, so `CityMap.obstructed_tiles` records that tile alone — yet a tile beside it whose
+## middle is nearer the van's side than her 14px radius is one she cannot stand in the middle of.
+## `body_clear_tiles()` must keep a plan off each such tile, the frontage tile and the carriageway's
+## first lane where their middles are that near and the kerb tiles either side, while leaving the
+## carriageway's second lane open: that is the way past a van at the kerb.
 func _test_body_clearance_keeps_her_off_the_frontage_beside_a_kerbed_van(t: TestRunner) -> void:
 	_check_clearance_beside_a_kerbed_van(t, _planner())
 
@@ -600,8 +601,17 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 	t.check(_city.map().is_obstructed(kerb) and not _city.map().is_obstructed(frontage),
 			"the tile record has the van's kerb tile and not the frontage tile beside it")
 	var clear := planner.body_clear_tiles()
-	t.check(clear.has(frontage), "the frontage tile beside the van is kept clear of")
-	t.check(clear.has(kerb - inward), "the carriageway's first lane beside the van is kept clear of")
+	# A tile is kept clear of exactly where its middle is nearer the van's side than her radius: the frontage
+	# and the carriageway's first lane are where the streets' tiles across put them, 10px from the van's side
+	# on tiles of 32px and further on the game's.
+	var surface := func(tile: Vector2i) -> float:
+		return van.global_position.distance_to(_city.map().tile_to_world(tile)) - van.ground_shape().reach()
+	for named: Array in [[frontage, "the frontage tile beside the van"],
+			[kerb - inward, "the carriageway's first lane beside the van"]]:
+		var tile: Vector2i = named[0]
+		var near: bool = surface.call(tile) < Tuning.PLAYER_BODY_RADIUS
+		t.check(clear.has(tile) == near, "%s is kept clear of exactly where its middle is nearer the van than her "
+				% named[1] + "radius (%.1fpx from its side)" % surface.call(tile))
 	t.check(clear.has(kerb - along) and clear.has(kerb + along),
 			"the kerb tiles either side of the van are kept clear of")
 	t.check(not clear.has(kerb - inward * 2), "the carriageway's second lane stays open")
@@ -626,7 +636,7 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 	_city.map().release_obstruction(van.get_instance_id())
 
 ## **A tile of a body's clearance the plan chose to cross is walked at its roomiest point, not its
-## centre.** The carriageway's first lane beside a kerbed `delivery_van` has its centre 10px from the
+## centre.** The carriageway's first lane beside a `delivery_van` held at the kerb has its centre 10px from the
 ## van's side, under her 14px radius, and room past it on the far side: a plan held down that lane
 ## (the second lane and the pavement kept off, as a re-plan keeps off what caught her) keeps the
 ## tile as a waypoint of its own and moves it off the van, which is how she gets through a gap that
@@ -638,8 +648,12 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 		return
 	var inward := _city.map().pavement_inward(kerb)
 	var along := Vector2i(inward.y, inward.x)
-	var van := _a_van_held_at(kerb)
 	var lane := kerb - inward
+	# Held toward the road from the kerb tile's middle, so the lane's middle is 10px from its side whatever
+	# the street's tiles across are.
+	var van_row := SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true)
+	var van := RunCity.events(_city).spawn_extra(van_row, _city.map().tile_to_world(lane)
+			+ Vector2(inward) * (van_row.ground_shape().reach() + 10.0))
 	var surface := func(point: Vector2) -> float:
 		return van.global_position.distance_to(point) - van.ground_shape().reach()
 	var centre := _city.map().tile_to_world(lane)
@@ -1517,8 +1531,12 @@ func _test_she_runs_from_the_raised_hand_along_the_street_until_he_gives_up(t: T
 	street.free()
 	_stroller.reset_at(_city.map().doorstep_world_position())
 
+## How far along her street either way `_a_street_tile_far_from_home()` keeps to one street, in tiles.
+const _ALONG_ITS_STREET := 4
+
 ## A street tile (`CityMap.street_runs_along()` is not zero) she can stand on, at least twelve tiles from
-## the doorstep so a leg to 'home' from it outlasts a few frames, nearest first.
+## the doorstep so a leg to 'home' from it outlasts a few frames, nearest first, with its street running the
+## same way `_ALONG_ITS_STREET` tiles either side of it, so the runs and walks of a case stay on that street.
 func _a_street_tile_far_from_home(map: CityMap) -> Vector2i:
 	var door := map.world_to_tile(map.doorstep_world_position())
 	var best := Vector2i(-1, -1)
@@ -1528,6 +1546,12 @@ func _a_street_tile_far_from_home(map: CityMap) -> Vector2i:
 			var tile := Vector2i(x, y)
 			if not map.is_open(tile) or map.is_obstructed(tile) or not map.is_street(tile) \
 					or map.street_runs_along(tile) == Vector2i.ZERO:
+				continue
+			var runs := map.street_runs_along(tile)
+			var straight := true
+			for k in range(-_ALONG_ITS_STREET, _ALONG_ITS_STREET + 1):
+				straight = straight and map.street_runs_along(tile + runs * k) == runs
+			if not straight:
 				continue
 			var distance := Vector2(tile - door).length()
 			if distance >= 12.0 and distance < best_distance:
@@ -1648,40 +1672,40 @@ const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
 	[6, 46, [
-		Vector2(2670.4, 2704.0), Vector2(2704.0, 2609.6), Vector2(2704.0, 2487.0), Vector2(2762.5, 2415.9),
-		Vector2(2885.2, 2416.0), Vector2(3007.8, 2416.0), Vector2(3130.5, 2416.0), Vector2(3253.2, 2416.0),
-		Vector2(3375.8, 2416.0), Vector2(3498.5, 2416.0), Vector2(3600.3, 2437.5), Vector2(3600.0, 2560.2),
-		Vector2(3600.0, 2682.8), Vector2(3600.0, 2805.5), Vector2(3600.0, 2928.2), Vector2(3600.0, 3050.8),
-		Vector2(3600.0, 3173.5), Vector2(3600.0, 3296.2), Vector2(3600.0, 3418.8), Vector2(3600.0, 3541.5),
-		Vector2(3600.0, 3664.2), Vector2(3658.2, 3728.0), Vector2(3780.8, 3728.0), Vector2(3852.6, 3769.8),
-		Vector2(3856.3, 3750.5), Vector2(3762.1, 3728.0), Vector2(3728.0, 3823.3), Vector2(3728.0, 3946.0),
-		Vector2(3728.0, 4068.6), Vector2(3728.0, 4191.3), Vector2(3728.0, 4314.0), Vector2(3728.0, 4412.1),
-		Vector2(3728.0, 4534.8), Vector2(3728.0, 4657.4), Vector2(3728.0, 4780.1), Vector2(3728.0, 4902.8),
-		Vector2(3811.0, 4944.0), Vector2(3933.6, 4944.0), Vector2(4056.3, 4944.0), Vector2(4179.0, 4944.0),
+		Vector2(3562.1, 3414.0), Vector2(3684.7, 3414.0), Vector2(3807.4, 3414.0), Vector2(3930.1, 3414.0),
+		Vector2(3930.1, 3414.0), Vector2(3930.1, 3414.0), Vector2(3930.1, 3414.0), Vector2(3918.0, 3414.0),
+		Vector2(4040.6, 3414.0), Vector2(4163.3, 3414.0), Vector2(4286.0, 3414.0), Vector2(4408.6, 3414.0),
+		Vector2(4531.3, 3414.0), Vector2(4654.0, 3414.0), Vector2(4776.6, 3414.0), Vector2(4899.3, 3414.0),
+		Vector2(5022.0, 3414.0), Vector2(5144.6, 3414.0), Vector2(5267.3, 3414.0), Vector2(5390.0, 3414.0),
+		Vector2(5512.6, 3414.0), Vector2(5635.3, 3414.0), Vector2(5758.0, 3414.0), Vector2(5880.6, 3414.0),
+		Vector2(6003.3, 3414.0), Vector2(6103.0, 3434.8), Vector2(6108.9, 3548.6), Vector2(6231.5, 3546.0),
+		Vector2(6346.1, 3555.5), Vector2(6348.0, 3678.1), Vector2(6350.3, 3680.4), Vector2(6348.0, 3559.6),
+		Vector2(6348.0, 3437.0), Vector2(6442.1, 3414.0), Vector2(6564.8, 3414.0), Vector2(6649.0, 3377.7),
+		Vector2(6771.7, 3378.0), Vector2(6894.4, 3378.0), Vector2(6916.0, 3270.4), Vector2(6916.0, 3147.7),
 	]],
 	[10, 2, [
-		Vector2(2632.9, 2736.0), Vector2(2704.1, 2794.5), Vector2(2645.4, 2864.1), Vector2(2543.7, 2885.5),
-		Vector2(2544.0, 3008.2), Vector2(2544.0, 3130.8), Vector2(2473.3, 3184.0), Vector2(2416.0, 3254.8),
-		Vector2(2416.0, 3377.5), Vector2(2416.0, 3500.2), Vector2(2416.0, 3622.8), Vector2(2416.0, 3745.5),
-		Vector2(2416.0, 3868.2), Vector2(2416.0, 3990.8), Vector2(2416.0, 4113.5), Vector2(2416.0, 4236.2),
-		Vector2(2416.0, 4358.8), Vector2(2394.8, 4460.7), Vector2(2272.2, 4462.0), Vector2(2149.5, 4463.4),
-		Vector2(2062.6, 4500.4), Vector2(1940.0, 4496.1), Vector2(1817.3, 4496.0), Vector2(1694.6, 4496.0),
-		Vector2(1572.0, 4496.0), Vector2(1520.0, 4425.5), Vector2(1520.0, 4302.8), Vector2(1542.6, 4335.8),
-		Vector2(1520.0, 4429.9), Vector2(1578.5, 4496.0), Vector2(1701.1, 4496.0), Vector2(1808.8, 4475.1),
-		Vector2(1808.0, 4401.6), Vector2(1808.0, 4278.9), Vector2(1808.0, 4156.2), Vector2(1816.5, 4042.7),
-		Vector2(1931.1, 4038.0), Vector2(1957.4, 3985.3), Vector2(2000.0, 3900.8), Vector2(2000.0, 3778.2),
+		Vector2(3445.8, 3414.0), Vector2(3323.2, 3414.0), Vector2(3308.0, 3521.2), Vector2(3250.4, 3582.4),
+		Vector2(3127.7, 3582.0), Vector2(3100.0, 3677.1), Vector2(3100.0, 3799.7), Vector2(3100.0, 3922.4),
+		Vector2(3100.0, 4045.1), Vector2(3157.7, 4106.5), Vector2(3280.3, 4106.0), Vector2(3403.0, 4106.0),
+		Vector2(3525.7, 4106.0), Vector2(3648.3, 4106.0), Vector2(3668.0, 3998.5), Vector2(3725.5, 3937.5),
+		Vector2(3848.2, 3938.0), Vector2(3970.9, 3938.0), Vector2(4093.5, 3938.0), Vector2(4144.0, 3892.3),
+		Vector2(4144.0, 3801.5), Vector2(4144.0, 3678.8), Vector2(4144.0, 3556.1), Vector2(4038.0, 3546.0),
+		Vector2(3915.3, 3546.0), Vector2(3916.0, 3427.1), Vector2(3809.1, 3414.0), Vector2(3686.4, 3414.0),
+		Vector2(3597.9, 3378.0), Vector2(3475.3, 3378.0), Vector2(3352.6, 3378.0), Vector2(3308.0, 3294.9),
+		Vector2(3308.0, 3172.2), Vector2(3308.0, 3123.2), Vector2(3308.0, 3123.2), Vector2(3266.1, 2955.2),
+		Vector2(3268.0, 2857.3), Vector2(3268.0, 2857.3), Vector2(3436.4, 2854.6), Vector2(3425.3, 2818.1),
 	]],
 	[12, 17, [
-		Vector2(2576.0, 2799.2), Vector2(2517.7, 2864.0), Vector2(2395.0, 2864.0), Vector2(2272.3, 2864.0),
-		Vector2(2149.7, 2864.0), Vector2(2027.0, 2864.0), Vector2(1904.3, 2864.0), Vector2(1781.7, 2864.0),
-		Vector2(1659.0, 2864.0), Vector2(1536.3, 2864.0), Vector2(1520.0, 2971.5), Vector2(1520.0, 3094.1),
-		Vector2(1520.0, 3216.8), Vector2(1520.0, 3339.5), Vector2(1520.0, 3462.1), Vector2(1520.0, 3584.8),
-		Vector2(1618.6, 3591.1), Vector2(1632.5, 3585.4), Vector2(1556.8, 3632.0), Vector2(1520.0, 3714.1),
-		Vector2(1436.9, 3760.0), Vector2(1314.3, 3760.0), Vector2(1191.6, 3760.0), Vector2(1076.4, 3769.9),
-		Vector2(1072.0, 3892.0), Vector2(1072.0, 4014.6), Vector2(1072.0, 4137.3), Vector2(1154.6, 4176.0),
-		Vector2(1277.2, 4176.0), Vector2(1360.2, 4129.7), Vector2(1430.0, 4080.0), Vector2(1552.7, 4080.0),
-		Vector2(1675.4, 4080.0), Vector2(1798.0, 4080.0), Vector2(1920.7, 4080.0), Vector2(2043.3, 4081.4),
-		Vector2(2166.0, 4082.9), Vector2(2288.7, 4084.4), Vector2(2411.3, 4086.0), Vector2(2534.0, 4087.5),
+		Vector2(3445.8, 3414.0), Vector2(3323.2, 3414.0), Vector2(3308.0, 3521.2), Vector2(3316.7, 3586.0),
+		Vector2(3439.1, 3582.0), Vector2(3561.8, 3582.0), Vector2(3684.5, 3582.0), Vector2(3758.1, 3582.0),
+		Vector2(3880.7, 3582.0), Vector2(3954.3, 3582.0), Vector2(4077.0, 3582.0), Vector2(4144.0, 3640.5),
+		Vector2(4144.0, 3763.2), Vector2(4150.1, 3842.1), Vector2(4144.0, 3720.0), Vector2(4144.0, 3597.3),
+		Vector2(4036.7, 3582.0), Vector2(3914.0, 3582.0), Vector2(3916.0, 3700.4), Vector2(3916.0, 3823.1),
+		Vector2(3916.0, 3945.8), Vector2(3916.0, 4068.4), Vector2(3916.0, 4191.1), Vector2(3916.0, 4313.8),
+		Vector2(3916.0, 4436.4), Vector2(3916.0, 4559.1), Vector2(3916.0, 4681.8), Vector2(3808.4, 4702.0),
+		Vector2(3707.2, 4723.3), Vector2(3699.3, 4837.1), Vector2(3632.0, 4890.5), Vector2(3573.9, 4962.8),
+		Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3), Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3),
+		Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3), Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3),
 	]],
 ]
 

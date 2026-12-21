@@ -421,6 +421,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery_ground.draw_through(_scenery_drawer)
 	_decals.stream_in_chunks()
 	_building_shadows.stream_in_chunks()
+	_building_shadows.use_grid(_map.grid())
 	_building_shadows.draw_through(_shadow_drawer)
 	_building_shadows.skip_drawing(_skip_shadows)
 	# The street's decoration, acquired before the first day is drawn. The baked "decoration" page
@@ -883,7 +884,7 @@ func _spawn_buildings() -> void:
 	var roof_drawer := RoofDrawer.new(_atlas, _scenery_drawer)
 	var front_drawer := FrontDrawer.new(_atlas)
 	if not _skip_shadows:
-		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE))
+		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE), _map.grid())
 	var buildings: Array[Building] = []
 	for rect in _map.building_lots():
 		var world := _map.tile_rect_to_world(rect)
