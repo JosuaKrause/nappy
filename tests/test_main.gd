@@ -1988,8 +1988,19 @@ func _check_the_summary_and_pause_restart_signals_are_both_connected(t: TestRunn
 	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
 	var grey := _grey_behind(main)
 	t.check(grey != null and _drained_share(grey) == 1.0, "GAME OVER stands over a grey world")
+	var dim := summary.get_node(^"Root/Dim") as ColorRect
+	var over_a_loss := dim.color.a
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.NEUTRAL), RunFlow.Mode.ENDING)
+	var over_a_won_ending := dim.color.a
+	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.WON)),
+			RunFlow.Mode.DAY_OVER)
+	var over_a_won_day := dim.color.a
+	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.LOST_TIMEOUT)),
+			RunFlow.Mode.DAY_OVER)
+	t.check(dim.color.a < over_a_won_day and over_a_loss < over_a_won_ending,
+			"a loss's screen lets more of the world through than a won one")
 	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
-	t.check(main.find_children("LossDrain", "", false, false).size() == 1,
+	t.check(main.get_children().filter(func(node: Node) -> bool: return node is LossDrain).size() == 1,
 			"and a second loss's screen over the first adds no second grey")
 	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.NEUTRAL), RunFlow.Mode.ENDING)
 	t.check(_grey_behind(main) == null, "a screen that tells of no loss put over it gives the colour back")
