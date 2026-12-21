@@ -11,6 +11,8 @@ after: 2026-12-14-golden-pelican
 - It starts once the new streets are on (golden-pelican's step G), as the orchestrator's reading of inbox #2475 in lilac-hedgehog, the same as mossy-yak.
 - `now` as any note from playing.
 
+**And the screen a little lighter.** Asked whether the death screen should be a little lighter so that the black and white behind it is seen, the player said, direct quote: "yeah lighten it" (inbox #2521 in golden-lemur, `docs/playtests/2026-12-21-golden-lemur.md`). Read as: the screen after a lost day, and the other screens that tell of a loss, darken the world less than the 86 percent of today, and the words on them stay easy to read. A won day's screen is not meant. How much is not said beyond the question's "a little"; the builder picks from pictures, open to the player's overturn.
+
 **Context.** The grey is `LossDrain` (`src/day/loss_drain.gd`, `assets/shaders/loss_drain.gdshader`): a full-screen rectangle that draws the pixel under it as its own luma (not `CanvasModulate`, which cannot remove hue), decided in tawny-trout (`tools/decisions.sh tawny-trout`) with the cause alone in colour (`LossCauseCopy`); the beat as a whole is frosty-lark's. `LossHold._finish()` frees the drain, the flash, the copy and the reason, and only then emits `finished`, after which `Main._show_the_day_over()` calls `_summary.show_summary(model, _flow.mode())`: that is where colour comes back, so the screen shows over a coloured world. `main.gd` precompiles the grey's shader at start so the beat does not hitch on first use (`LossDrain.warm_material()`).
 
 **Items.**

@@ -9,11 +9,19 @@ after: 2026-12-21-mossy-dolphin
 - Blocks are not made less deep. The 320 px of the new streets, one of the four cases, is too thin as well, so a block gets deeper than that.
 - A house holds at least a room and a hallway behind its front.
 
+**The size: 10 tiles wide and 12 deep, everywhere.** Of the picture "Her home, deeper" (pull request #2527), whose case E is a block of 12 tiles with her home 7.5 m deep, 8.5 with its roof going 16 px over the sidewalk behind, the player said, direct quote: "I think E is makes sense? 8.5m -- we would apply the 12 tiles uniformly for vertical block size across the city, right?" (inbox #2523 in golden-lemur, `docs/playtests/2026-12-21-golden-lemur.md`). Read as: every block of the city is 12 tiles deep (384 px), hers and all others alike, unless playing says otherwise; the words are about the depth, so a block stays 10 tiles wide.
+
 **What it replaces:** "10 tiles long" (inbox #2369 in spotted-lark), as far as a block's depth goes. That block is what the new streets go in with (pull request #2511), since the widths of the streets do not depend on it.
 
-**The measure** (the assistant's): the street's camera shows a metre of ground up the screen as about 16 px, so a roof is as deep on the screen as the house is. The 64 px of today are a house about 4 m deep, 96 are 6 m, 128 are 8 and 160 are 10. A room and a hallway take about 6 m.
+**The measure** (the assistant's): the street's camera shows a metre of ground up the screen as about 16 px, and the roof's raised far edge takes 7 px of its picture. So roofs of 64, 96, 128 and 160 px are houses of 3.5, 5.5, 7.5 and 9.5 m, and 16 px over the sidewalk add a meter to the look. A room and a hallway take about 5.5 m.
 
-**Open, for the player:** how deep a block is, and whether it also gets wider. They say it by playing: mossy-dolphin makes a block's width and depth settings.
+**What the measuring found** (pull request #2527, folder `docs/evidence/curly-marmot-blocks-that-hold-a-house-2026-12-21/`, on 40 cities): the generator refuses no city at 10 by 12; nine tenths of the added ground goes to the houses. How a day plays at this size, and whether it is fair, is not measured.
+
+**Picks of the orchestrator's, open to the player's overturn:**
+- A house is at least 4 rows of tiles deep. With 2, one house in fifteen has no room for a floor and a roof.
+- A roof keeps at least 3 rows, where sandy-penguin's plan asks for 2. With both picks four houses in five are 5.5 m deep or more; it costs a house of six rows a floor. One house in five, beside an alley, a square or a courtyard, stays 3.5 m deep, or 4.5 with its roof over a sidewalk.
+
+**Asked, not answered by the player:** does a house as deep as its block, 16.5 m with a large and rather bare roof, bother them? The orchestrator's pick is another floor on such a house, which takes rows from its roof. It is built on the pick and judged by playing.
 
 **Items.**
 1. [the-blocks-grow-with-the-houses-on-them.md](the-blocks-grow-with-the-houses-on-them.md)
