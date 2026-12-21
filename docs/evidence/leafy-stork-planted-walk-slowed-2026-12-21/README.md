@@ -1,0 +1,1 @@
+Pictures of the walk with the planted foot (`leafy-stork-planted-walk-2026-12-21`), played at half and at a quarter of their speed for the player to judge by, as they asked. The frames are the same, each held longer; nothing is this slow in the game. `slow.py` makes them.
