@@ -233,9 +233,10 @@ class _Events extends EventManager:
 		else:
 			door.be_a_hut()
 
-	## Stands a roadblock at `at`.
+	## Stands a roadblock at `at`, reaching as far as a body that shuts a sidewalk from its curb-side tile
+	## (`_shutting_a_sidewalk()`).
 	func stand_a_roadblock(at: Vector2) -> void:
-		stand_a_body(at, 40.0)
+		stand_a_body(at, Lattices.px_at(Vector2(1.5, 0.0)).x - 8.0)
 		var block: _Body = _bodies.back()
 		block.be_a_roadblock()
 
@@ -377,8 +378,13 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
 
+## **How far a body standing in the middle of a sidewalk's curb-side tile reaches when it is to shut that sidewalk**: to 8 px
+## short of the sidewalk's frontage (40 px on a sidewalk of 64), so it leaves her less room than her body on either side.
+static func _shutting_a_sidewalk() -> float:
+	return Lattices.px_at(Vector2(1.5, 0.0)).x - 8.0
+
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
-	return HintFrame.new(Vector2(tile * Tuning.TILE_SIZE) + Vector2.ONE * 16.0, heading, seconds)
+	return HintFrame.new(Lattices.px_at(Vector2(tile) + Vector2(0.5, 0.5)), heading, seconds)
 
 func _back_to(route: TutorialRoute, way: WayToRoute = null) -> BackToRouteWatcher:
 	var watcher := BackToRouteWatcher.new(_Ground.new(), way if way != null else _WayIn.new())
@@ -500,7 +506,7 @@ func _test_a_walk_back_that_steps_off_the_start_is_one_time(t: TestRunner) -> vo
 func _test_the_arrow_she_follows_back_onto_the_route_is_never_untrue(t: TestRunner) -> void:
 	var way := _WayIn.new()
 	var watcher := _back_to(_Route.new(10, Rect2i()), way)
-	var at := Vector2(tile_px(14), tile_px(4))
+	var at := Lattices.px_at(Vector2(14.5, 4.5))
 	_over_tick(watcher, at, 1.0, Vector2.LEFT)
 	watcher.shown()
 	var untrue := 0
@@ -532,7 +538,7 @@ func _test_the_arrow_she_follows_back_onto_the_route_is_never_untrue(t: TestRunn
 func _test_the_bubble_is_obsolete_when_she_does_what_it_asks(t: TestRunner) -> void:
 	var way := _WayIn.new()
 	var watcher := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(0, 40, 4, 4)), way)
-	var at := Vector2(tile_px(14), tile_px(4))
+	var at := Lattices.px_at(Vector2(14.5, 4.5))
 	_over_tick(watcher, at, 1.0, Vector2.UP)
 	watcher.shown()
 	t.check(not _over_tick(watcher, at, 0.1, Vector2.UP)[1], "standing, it stays up")
@@ -561,8 +567,9 @@ func _test_the_bubble_is_obsolete_when_she_does_what_it_asks(t: TestRunner) -> v
 	t.check(not _over_tick(park, at, 0.1, Vector2.UP)[1] and _over_tick(park, at + Vector2(64.0, 0.0), 0.1, Vector2.UP)[1],
 			"stepping from off the route onto ground beside the park, the bubble is obsolete")
 
+## The middle of column `tile` of the game's grid, in px.
 static func tile_px(tile: int) -> float:
-	return float(tile * Tuning.TILE_SIZE) + 16.0
+	return _x(tile + 0.5)
 
 ## A tick at the pixel position `at`: what `asks()` answered and whether `is_obsolete()` then said so.
 func _over_tick(watcher: BackToRouteWatcher, at: Vector2, seconds: float, heading: Vector2) -> Array[bool]:
@@ -679,7 +686,7 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 + 1), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	var her := Vector2i(x0, y0)
 	t.check(watcher.asks(_frame_at(her, 0.1, Vector2.DOWN)), "walking along her closed sidewalk it asks")
@@ -709,7 +716,9 @@ func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is
 	var map := _Ground.new()
 	var x0 := corner.x
 	var second_row := Lattices.across().start_of(2)
-	var y0 := second_row - 3
+	# Her in the block's last row before the junction, so her way straight on (`HerWay.LOOK_PX`) reaches the body just past
+	# the box however wide the side street is.
+	var y0 := second_row - 1
 	for y in range(y0 - 12, y0 + 12):
 		for offset in range(Lattices.up().width()):
 			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
@@ -720,7 +729,7 @@ func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is
 			map.lay(Vector2i(x0 + column, row), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, second_row + 6), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, second_row + 6), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	t.check(map.pavement_inward(Vector2i(x0, second_row)) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
 	t.check(watcher.asks(_frame_at(Vector2i(x0, y0), 0.1, Vector2.DOWN)),
@@ -847,7 +856,7 @@ func _test_the_game_leading_her_out_of_her_door_does_not_silence_the_start(t: Te
 			"and its thought stands, the walk not having counted as leaving the doorstep")
 
 func _led_frame_at(tile: Vector2i, seconds: float) -> HintFrame:
-	return HintFrame.new(Vector2(tile * Tuning.TILE_SIZE) + Vector2.ONE * 16.0, Vector2.DOWN, seconds,
+	return HintFrame.new(Lattices.px_at(Vector2(tile) + Vector2(0.5, 0.5)), Vector2.DOWN, seconds,
 			false, true)
 
 ## **On a route she has walked before the start asks nothing** (`TutorialRoute.is_walked_again()`,
@@ -1190,8 +1199,8 @@ func _test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t: TestRunner) 
 	for y in range(2, 6):
 		_street_row(map, y, 0, 20)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var cafe := Vector2(9.0 * 32.0 + 16.0, 3.0 * 32.0 + 30.0)
-	var seal := Vector2(9.0 * 32.0 + 16.0, 4.0 * 32.0 + 2.0)
+	var cafe := Lattices.px_at(Vector2(9.5, 4.0)) - Vector2(0.0, 2.0)
+	var seal := Lattices.px_at(Vector2(9.5, 4.0)) + Vector2(0.0, 2.0)
 	events.stand_a_body(cafe, 16.0)
 	var way := _eastbound()
 	way.open_tiles[map.world_to_tile(cafe)] = true
@@ -1208,7 +1217,7 @@ func _test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t: TestRunner) 
 func _test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t: TestRunner) -> void:
 	var map := _Ground.new()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var her := Vector2(3.0 * 32.0 + 16.0, 9.0 * 32.0 + 16.0)
+	var her := Lattices.px_at(Vector2(3.5, 9.5))
 	var van := her + Vector2(39.0, -51.0)
 	events.stand_a_body(van, 40.0, GroundShape.segment(28.0, 12.0), Vector2.RIGHT)
 	var watcher := _day_one_turn_back(map, events, _southbound())
@@ -1233,15 +1242,15 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	var south := Vector2.DOWN
 	var watcher := CrossStreetWatcher.new(map, events, crossings)
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "an open sidewalk asks nothing")
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	t.check(watcher.asks(_frame_at(her, 0.1, south)), "a body on her sidewalk ahead, the far one open, asks")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away from the body, nothing")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT)), "nor across the street")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "once shown it waits for the moment to pass")
 	var both := _Events.new(Shipped.rows(), EventSurroundings.new())
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center(), 40.0)
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	t.check(not CrossStreetWatcher.new(map, both, crossings).asks(_frame_at(her, 0.1, south)),
 			"with the far sidewalk closed too, crossing is no answer")
 	var bare := NearestCrossing.new(_Ground.new())
@@ -1268,7 +1277,7 @@ func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
 	var her := Vector2i(corner.x, corner.y + 6)
 	var map := _street_with_a_crosswalk(her)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings, FakeOpenStreet.new())
 	things.begin_walk(route)
@@ -1318,7 +1327,7 @@ func _test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch
 	var on_the_far_stretch := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 3), Vector2i.ONE)).get_center()
 	for reach: float in [10.0, 120.0]:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-		events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+		events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 		var dog := FakeEvent.new()
 		dog.body_at = on_the_far_stretch
 		dog.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING + 4.0
@@ -1426,11 +1435,11 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 		checkpoint.free()
 	var beside := _Events.new(Shipped.rows(), EventSurroundings.new())
 	beside.stand_a_hut(ahead)
-	beside.stand_a_body(ahead + Vector2(0.0, 32.0), 40.0)
+	beside.stand_a_body(ahead + Vector2(0.0, 32.0), _shutting_a_sidewalk())
 	t.check(CrossStreetWatcher.new(map, beside, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
 			"a body that closes it beside the hut still asks")
 	var far := _Events.new(Shipped.rows(), EventSurroundings.new())
-	far.stand_a_body(ahead, 40.0)
+	far.stand_a_body(ahead, _shutting_a_sidewalk())
 	far.stand_a_hut(far_ahead)
 	t.check(not CrossStreetWatcher.new(map, far, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
 			"a hut on the far sidewalk keeps the far one from being open: nothing")
@@ -1786,7 +1795,7 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 	_street_row(map, 3, 0, 20)
 	map.close(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var from := Vector2(Vector2i(5, 3) * Tuning.TILE_SIZE) + Vector2.ONE * 16.0
+	var from := Lattices.px_at(Vector2(5.5, 3.5))
 	var away := TurnBackWatcher.WALKED_AWAY_PIXELS
 	var walks := {"across the box, toward the park": Vector2.DOWN, "along the arrow": Vector2.UP,
 			"back the way she pressed from": Vector2.LEFT}
@@ -1860,9 +1869,16 @@ func _seen_street() -> FakeStreetMap:
 	return map
 
 ## The middle of her two lanes, `tiles` down the street from its first row.
-func _her_at(tiles: int) -> Vector2:
-	return Vector2(float(Lattices.up().period() + 1) * Tuning.TILE_SIZE,
-			float(Lattices.across().period() + 4 + tiles) * Tuning.TILE_SIZE)
+func _her_at(tiles: float) -> Vector2:
+	return Lattices.px_at(Vector2(Lattices.up().period() + 1, Lattices.across().period() + 4 + tiles))
+
+## The middle of her left lane, `tiles` down the street, level with `_her_at()`.
+func _on_her_lane(tiles: int) -> Vector2:
+	return Vector2(_x(Lattices.up().period() + 0.5), _her_at(tiles).y)
+
+## Where the line `tile` tiles across the map lies, in px (`Lattices.px_at()`).
+static func _x(tile: float) -> float:
+	return Lattices.px_at(Vector2(tile, 0.0)).x
 
 ## A door-like thing at `at` that is loud at `rate` within a long reach, named `row`.
 func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
@@ -1923,7 +1939,7 @@ func _asked_after_a_step(watcher: SeenThingWatcher, her: Vector2) -> bool:
 ## is asked for by the third, so no thing is spoken of twice.
 func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestRunner) -> void:
 	var her := _her_at(2)
-	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 	var seen := _seeing(loud, her)
 	var here := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	var there := _avoid(seen, SeenThings.Where.ELSEWHERE)
@@ -1933,14 +1949,14 @@ func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestR
 	t.check(not fine.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)), "nor the harmless one")
 	t.check(here.subject() == loud.thought_picture(), "the thought is shown with the picture of the thing")
 	seen.free_all()
-	var far := _seen_thing(Vector2(float(Lattices.up().period() + 5) * Tuning.TILE_SIZE - 16.0, _her_at(5).y), 3.0, "cart")
+	var far := _seen_thing(Vector2(_x(Lattices.up().period() + 4.5), _her_at(5).y), 3.0, "cart")
 	var across := _seeing(far, her)
 	var harmless := _harmless(across)
 	t.check(_asked_after_a_step(harmless, her), "a loud thing far off, under the walking decay, asks the harmless watcher")
 	t.check(not _avoid(across, SeenThings.Where.ANYWHERE).asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)),
 			"and not the one for things to avoid")
 	across.free_all()
-	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
 	var plain := _seeing(quiet, her)
 	t.check(_asked_after_a_step(_harmless(plain), her), "a quiet thing on her sidewalk asks the harmless watcher")
 	plain.free_all()
@@ -1950,7 +1966,7 @@ func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestR
 ## it is offered again**.
 func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> void:
 	var her := _her_at(2)
-	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 	var seen := _seeing(loud, her)
 	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	t.check(_asked_after_a_step(watcher, her), "the thing is asked for")
@@ -1967,7 +1983,7 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	watcher.begin_walk(null)
 	t.check(watcher.about() == &"" and watcher.thing() == 0, "a walk afresh forgets what it was about")
 	seen.free_all()
-	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
 	var plain := _seeing(quiet, her)
 	var fine := _harmless(plain)
 	t.check(_asked_after_a_step(fine, her), "a quiet thing is asked for")
@@ -1996,7 +2012,7 @@ func _asked_for_a_second(watcher: SeenThingWatcher, her: Vector2) -> bool:
 ## A loud thing of `row` on the street straight on, past the turn the route takes, whose field is too weak to
 ## reach the route's own line: the thing *not that way* is named for.
 func _loud_straight_on(row: String) -> _Door:
-	var thing := _seen_thing(_her_at(8) + Vector2(-16.0, 0.0), 10.0, row)
+	var thing := _seen_thing(_on_her_lane(8), 10.0, row)
 	thing.loudest_reach = 40.0
 	thing.heard = 40.0
 	return thing
@@ -2024,7 +2040,7 @@ func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought
 	alone.free_all()
 	for off_way_first: bool in [false, true]:
 		var far := _loud_straight_on("dog_walker")
-		var near := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+		var near := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 		var both := _seeing(far, her)
 		var pair := _avoid(both, SeenThings.Where.ANYWHERE)
 		pair.begin_walk(route)
@@ -2053,7 +2069,7 @@ func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought
 ## a higher hint that replaces the thought within its first second gives it back without a freed object.
 func _test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t: TestRunner) -> void:
 	var her := _her_at(2)
-	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 	var seen := _seeing(loud, her)
 	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	_asked_after_a_step(watcher, her)
@@ -2073,7 +2089,7 @@ func _test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t
 ## **A thought to avoid is obsolete once the thing is behind her, and a harmless one never is**.
 func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t: TestRunner) -> void:
 	var her := _her_at(2)
-	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 	var seen := _seeing(loud, her)
 	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	_asked_after_a_step(watcher, her)
@@ -2083,7 +2099,7 @@ func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behi
 			"nor when she turns to face another way: behind her is read from her way, not her heading")
 	t.check(watcher.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1, true)), "with the thing behind her it is")
 	seen.free_all()
-	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
 	var plain := _seeing(quiet, her)
 	var fine := _harmless(plain)
 	_asked_after_a_step(fine, her)
@@ -2118,10 +2134,10 @@ func _test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sid
 ## across it only on its far sidewalk, where the thought is obsolete.
 func _test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t: TestRunner) -> void:
 	var p := Lattices.game().box_origin(Vector2i.ONE)
-	var dog := _seen_thing(_her_at(5) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var dog := _seen_thing(_on_her_lane(5), 10.0, "dog_walker")
 	dog.loudest_reach = 100.0
 	dog.heard = 100.0
-	var her := Vector2(float(p.x - 3) * Tuning.TILE_SIZE, float(p.y + 5) * Tuning.TILE_SIZE)
+	var her := Lattices.px_at(Vector2(p.x - 3, p.y + 5))
 	var seen := _seeing(dog, her)
 	seen.map.lay_a_street(Vector2i(p.x - 12, p.y + 4), 12, false)
 	seen.map.lay(Vector2i(p.x + 2, p.y + 10), GameEnums.TileType.CROSSING)
@@ -2138,14 +2154,14 @@ func _test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_
 	t.check(watcher.about() == &"cross", "it is the cross case")
 	t.check(not watcher.is_obsolete(HintFrame.new(step, Vector2.RIGHT, 0.1, true)),
 			"and not obsolete there: being offset from its street is not being across it")
-	t.check(watcher.is_obsolete(HintFrame.new(Vector2(float(p.x + 5) * Tuning.TILE_SIZE, _her_at(5).y), Vector2.DOWN, 0.1, true)),
+	t.check(watcher.is_obsolete(HintFrame.new(Vector2(_x(p.x + 5), _her_at(5).y), Vector2.DOWN, 0.1, true)),
 			"it is obsolete on the far sidewalk of its street")
 	seen.free_all()
 
 ## **A cross thought stands while she walks along her own street through a junction's stripes**: they cross a side
 ## street's carriageway and not the thing's, so she is not crossing it.
 func _test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t: TestRunner) -> void:
-	var dog := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var dog := _seen_thing(_on_her_lane(12), 10.0, "dog_walker")
 	dog.loudest_reach = 100.0
 	dog.heard = 100.0
 	var her := _her_at(4)
@@ -2159,14 +2175,14 @@ func _test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_jun
 	watcher.shown()
 	t.check(watcher.about() == &"cross", "it is the cross thought")
 	for tiles: float in [6.0, 8.0, 8.5, 9.0, 9.5, 10.0]:
-		t.check(not watcher.is_obsolete(HintFrame.new(_her_at(0) + Vector2(0.0, tiles * Tuning.TILE_SIZE),
+		t.check(not watcher.is_obsolete(HintFrame.new(_her_at(tiles),
 				Vector2.DOWN, 0.1, true)),
 				"it stands %.1f tiles down her street, over the side street's stripes" % tiles)
 	seen.free_all()
 
 ## **A cross thought is obsolete while she crosses its street on its stripes**, headed across.
 func _test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t: TestRunner) -> void:
-	var dog := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var dog := _seen_thing(_on_her_lane(12), 10.0, "dog_walker")
 	dog.loudest_reach = 100.0
 	dog.heard = 100.0
 	var her := _her_at(4)
@@ -2176,7 +2192,7 @@ func _test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_strip
 	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	_asked_after_a_step(watcher, her)
 	watcher.shown()
-	var on_stripes := _her_at(6) + Vector2(1.5 * Tuning.TILE_SIZE, 0.0)
+	var on_stripes := Vector2(_x(Lattices.up().period() + 2.5), _her_at(6).y)
 	t.check(watcher.is_obsolete(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
 			"on its stripes, headed across, it is obsolete")
 	t.check(not watcher.is_obsolete(HintFrame.new(on_stripes, Vector2.DOWN, 0.1, true)),
@@ -2187,7 +2203,7 @@ func _test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_strip
 ## things to avoid on her sidewalk, asked on its first frame and a step on with her heading `heading`. The walk has a route
 ## down her street (`with_route`), so that the thing is sorted against the route's line whichever way she faces.
 func _crossed_for(heading: Vector2, with_route := true) -> Array:
-	var dog := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var dog := _seen_thing(_on_her_lane(12), 10.0, "dog_walker")
 	dog.loudest_reach = 100.0
 	dog.heard = 100.0
 	var her := _her_at(4)
@@ -2237,14 +2253,14 @@ func _test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading
 ## lines or the picture alone, and the watcher with nothing to name states none.
 func _test_no_other_case_of_a_thing_seen_names_a_way(t: TestRunner) -> void:
 	var her := _her_at(2)
-	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 	var seen := _seeing(loud, her)
 	var keep_away := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	t.check(keep_away.way().is_none(), "with nothing asked yet it names no way")
 	t.check(_asked_after_a_step(keep_away, her) and keep_away.way().is_none(),
 			"a thing to keep away from names none (no crosswalk to cross by)")
 	seen.free_all()
-	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
 	var plain := _seeing(quiet, her)
 	var fine := _harmless(plain)
 	t.check(_asked_after_a_step(fine, her) and fine.way().is_none(), "a harmless thing names none")
@@ -2288,7 +2304,7 @@ func _test_an_arrow_that_came_off_stays_off_for_that_cloud(t: TestRunner) -> voi
 	seen.thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
 	t.check(watcher.is_over(own_side), "its noise fallen under the walking decay, it comes off")
 	seen.thing.loudest_rate = 10.0
-	var on_stripes := _her_at(6) + Vector2(1.5 * Tuning.TILE_SIZE, 0.0)
+	var on_stripes := Vector2(_x(Lattices.up().period() + 2.5), _her_at(6).y)
 	t.check(watcher.is_over(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
 			"on the stripes, headed across, it stays off: it is not one she follows")
 	t.check(watcher.is_over(HintFrame.new(_her_at(5), Vector2.LEFT, 0.1, true)),
@@ -2306,10 +2322,10 @@ func _test_the_arrow_of_a_thing_to_cross_for_stays_while_she_follows_it(t: TestR
 	watcher.shown()
 	t.check(watcher.about() == &"cross", "the thing stands as a thing to cross for")
 	seen.thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
-	var on_stripes := _her_at(6) + Vector2(1.5 * Tuning.TILE_SIZE, 0.0)
+	var on_stripes := Vector2(_x(Lattices.up().period() + 2.5), _her_at(6).y)
 	t.check(not watcher.is_over(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
 			"on its stripes, headed across, she follows the arrow")
-	var across := Vector2(float(Lattices.up().period() + 5) * Tuning.TILE_SIZE, _her_at(8).y)
+	var across := Vector2(_x(Lattices.up().period() + 5), _her_at(8).y)
 	t.check(not watcher.is_over(HintFrame.new(across, Vector2.DOWN, 0.1, true)), "and across the street, on its far sidewalk")
 	t.check(watcher.is_over(HintFrame.new(_her_at(5), Vector2.DOWN, 0.1, true)),
 			"back on her own side, with the noise fallen, it is over")

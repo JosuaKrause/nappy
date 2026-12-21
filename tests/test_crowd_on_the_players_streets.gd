@@ -456,11 +456,12 @@ func _test_a_car_turns_away_from_a_precinct_past_the_junction(t: TestRunner) -> 
 ## across is a precinct for the three blocks from the sixth street up to the ninth, so its junction with the seventh is
 ## shut to cars; one car drives down the seventh street towards it and one up, one of them 170px short of the box and
 ## the other `spacing` further. It is driven on the player's streets, where the box is 2240 to 2480 down and the lanes
-## 3760 and 3824 across, and on today's, where they are 1792 to 1984 and 2768 and 2800: a car on the arc of a half
-## turn in the street holds no box, so it is not approaching the one it turned short of.
+## 3760 and 3824 across, and on today's, where they are 1792 to 1984 and 2768 and 2800 (`Lattices.square_tiles()`,
+## which are today's streets whatever widths the game's have): a car on the arc of a half turn in the street holds no
+## box, so it is not approaching the one it turned short of.
 func _test_two_cars_turning_round_before_a_shut_junction_do_not_hold_each_other(t: TestRunner) -> void:
 	for row: Array in [["the player's", Lattices.the_players_streets(), 3760.0, 3824.0, 2240.0, 2480.0],
-			["today's", Lattices.game(), 2768.0, 2800.0, 1792.0, 1984.0]]:
+			["today's", Lattices.square_tiles(), 2768.0, 2800.0, 1792.0, 1984.0]]:
 		for spacing: float in [0.0, 40.0, 90.0, 130.0, 260.0, -90.0]:
 			var map := StreetMap.full(5, [Vector4i(0, 4, 5, 7)] as Array[Vector4i], row[1])
 			var crowd := a_crowd(t, map)

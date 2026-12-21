@@ -504,15 +504,37 @@ static func _takes_a_whole_sidewalk(def: EventDef) -> bool:
 
 # ---------------------------------------------------------------- park rules ---
 
-## Today's closures plus every blocker's own obstruction circle, each where its body stands
+## Today's closures plus the ground every blocker blocks the way with (`discs_of()`: its obstruction circle, or a
+## body that spans the road as its own shape), each where its body stands
 ## (`EventPlan.body_at()`: a roadblock's band on the kerb beside its lane), as the `blocked` set
 ## `ReachabilityGrid.flood()` takes. Public because the probes that measure what a day closes paint
 ## the same set, and a second copy of this loop would be a second answer to the same question.
 static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 	var blocked := map.closed_tile_set().duplicate()
 	for plan in blockers:
-		block_a_disc(map, blocked, plan.body_at(), plan.blocking_radius())
+		for disc in discs_of(map, plan, plan.body_at(), plan.blocking_radius()):
+			block_a_disc(map, blocked, Vector2(disc.x, disc.y), disc.z)
 	return blocked
+
+## **The ground `plan` blocks the way with, as discs** `Vector3(x, y, radius)`, as the day's rules read a body: the one
+## disc of `radius` round `at`, where the reader reads the plan, for every body but one that takes its length from the
+## road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
+## (`BodyStance.pieces()`), moved by as much as `at` lies off where its body stands and covered by discs as
+## `WalkGround.Solid.discs()` lays them, with the disc of `radius` added where `radius` reaches past the body (a catch
+## that shuts more ground). A disc of its reach would stand half its road along the street where the body is only as
+## deep as its rounding: on a road of 128 px, 64 px where it is 32 for the barrier and 12 for the boom. On a road
+## of 64 px the barrier is the one disc it always was.
+static func discs_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> Array[Vector3]:
+	if not plan.row().body().spans_the_road():
+		return [Vector3(at.x, at.y, radius)]
+	var found: Array[Vector3] = []
+	if radius > plan.obstructs_within():
+		found.append(Vector3(at.x, at.y, radius))
+	var stance := BodyStance.of_plan(map, plan)
+	for piece in stance.pieces():
+		var solid := WalkGround.Solid.new(piece.center() - stance.center() + at, piece.ground_shape(), piece.axis())
+		found.append_array(solid.discs())
+	return found
 
 ## Paints one disc of ground into a `blocked` set — a body's obstruction, or a field treated as
 ## ground she will not walk through.

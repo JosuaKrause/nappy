@@ -61,15 +61,16 @@ func agent_on(city: City, map: CityMap, kind: CrowdAgent.Kind, corridor: int, la
 			speed, seed_value)
 
 ## A crowd on `map` in a bare world held under `t`, built the way a task scene's rig builds it (the
-## world, the map, the lights and no streets handed to `Crowd.setup()`) and with no city around it,
-## which a suite of the crowd does not test. Free it with `free_crowd()`.
-func a_crowd(t: TestRunner, map: CityMap) -> Crowd:
+## world, the map, the lights and the day's streets handed to `Crowd.setup()`, empty ones where none
+## are given) and with no city around it, which a suite of the crowd does not test. Free it with
+## `free_crowd()`.
+func a_crowd(t: TestRunner, map: CityMap, streets: DayStreets = null) -> Crowd:
 	var world := WorldContext.new()
 	t.add_child(world)
 	var crowd := Crowd.new()
 	crowd.name = "Crowd"
 	world.add_child(crowd)
-	crowd.setup(Shipped.rows(), world, map, TrafficSignals.new(map), DayStreets.new())
+	crowd.setup(Shipped.rows(), world, map, TrafficSignals.new(map), streets if streets else DayStreets.new())
 	return crowd
 
 ## Frees the world `a_crowd()` made, and the crowd and every agent in it with it.

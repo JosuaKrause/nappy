@@ -186,7 +186,7 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:
-	var half_band := Lattices.game().sidewalk() * Tuning.TILE_SIZE * 0.5
+	var half_band := Lattices.game().narrowest_sidewalk_px() * 0.5
 	var checked := 0
 	for def in CatalogueRows.every():
 		if not _SPREAD_LOOKS.has(def.picture()):

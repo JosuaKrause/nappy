@@ -995,10 +995,10 @@ func _test_a_push_held_off_the_wall_does_not_tear(t: TestRunner) -> void:
 	bollard.position = Vector2(rect.get_center().x, rect.position.y + 2.0)
 	_city.add_child(bollard)
 	_run.posters().paste(tile, PosterArt.Kind.RULES, false, 1)
-	_stand_at(tile, Tuning.TILE_SIZE * 0.5, Vector2.UP, Tuning.TILE_SIZE - 1.0)
+	_stand_at(tile, rect.size.x * 0.5, Vector2.UP, rect.size.y - 1.0)
 	await _wait(t, 2.0)
 	var back := _her.global_position.y - rect.position.y
-	t.check(back > PosterWalls.PRESS_REACH and back < Tuning.TILE_SIZE,
+	t.check(back > PosterWalls.PRESS_REACH and back < rect.size.y,
 			"she is held on the front tile, back of the push's reach (%.1fpx from the face)" % back)
 	t.check(_run.posters().has_intact_sheet(tile),
 			"a heading into the wall from back on the sidewalk tears nothing")

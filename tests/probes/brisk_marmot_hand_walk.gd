@@ -74,8 +74,11 @@ func run(t: TestRunner) -> void:
 			var reactions: Array[float] = REACTIONS
 			if answer == Answer.DO_NOTHING:
 				reactions = [0.0]
-			for k in int(float(BLOCK_TILES) * Tuning.TILE_SIZE / STEP_PX):
-				var along := float(BLOCK_FIRST_TILE) * Tuning.TILE_SIZE + float(k) * STEP_PX
+			var tiles_along := Lattices.game().grid().axis(vertical)
+			var block_start := tiles_along.start_of(BLOCK_FIRST_TILE)
+			var block_px := tiles_along.start_of(BLOCK_FIRST_TILE + BLOCK_TILES) - block_start
+			for k in int(block_px / STEP_PX):
+				var along := block_start + float(k) * STEP_PX
 				for reaction: float in reactions:
 					var ran := await _street_walk(t, vertical, along, answer, reaction)
 					walks += 1

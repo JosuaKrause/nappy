@@ -188,6 +188,8 @@ func _test_the_siting_reads_the_days_region_off_the_streets(t: TestRunner) -> vo
 	_build_city_on_a_map_in_a_new_run(t, map)
 	_city.streets().replace_region_plan(_region_plan(_city.map()))
 	var region := _city.streets().siting_region()
+	if region != null:
+		region.laid_on(_city.map())
 	t.check(region != null and region.centres.size() > 0, "day 10 has a region wall and doors")
 	t.check(region != null and not region.walled_alleys.is_empty(), "and walls off an alley")
 	if region == null or region.centres.is_empty() or region.walled_alleys.is_empty():

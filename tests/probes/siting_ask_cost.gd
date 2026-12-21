@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 		per_call.sort()
 		var region := city.streets().siting_region()
 		print("SITING_ASK_COST_JSON " + JSON.stringify({"day": day,
-				"bodies": region.centres.size() if region else 0,
+				"bodies": region.laid_on(city.map()).centres.size() if region else 0,
 				"same": is_same(city.streets().siting_region(), city.streets().siting_region()),
 				"us_per_call": snappedf(per_call[ROUNDS / 2], 0.001)}))
 	city.free()

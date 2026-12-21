@@ -276,20 +276,23 @@ func _find_deep_copies(folder: String, into: Array[String]) -> void:
 	for sub in DirAccess.get_directories_at(folder):
 		_find_deep_copies("%s/%s" % [folder, sub], into)
 
-## A `SIDEWALK` tile is one lane of a two-lane pavement, two tiles (64px) wide
-## in total, and it is one piece of walkable ground rather than two lanes a body has to fit inside
+## A `SIDEWALK` tile is one lane of a two-lane pavement, the whole sidewalk wide in total (the narrower
+## of the two directions' here), and it is one piece of walkable ground rather than two lanes a body has to fit inside
 ## one of. `BodyStance` moves a stationary, unpinned
 ## (`pavement_side == ANY`) body from the lane tile `EventScheduler` chose to the middle of that
 ## whole band, so this is half of the *band*, not half of a *lane*.
 static func _sidewalk_spread_clearance() -> float:
-	return Lattices.game().sidewalk() * Tuning.TILE_SIZE * 0.5
+	return Lattices.game().narrowest_sidewalk_px() * 0.5
 
-## A `ROAD` or `CROSSING` tile sits much further from a building line: a sidewalk and half
-## a tile, worst case, because it is one of the carriageway tiles in the middle of the
+## A `ROAD` or `CROSSING` tile sits much further from a building line: a sidewalk and the way to its
+## lane's line, worst case, because it is one of the carriageway tiles in the middle of the
 ## corridor rather than at either edge of it. `CityMap.pavement_inward()` answers zero for either,
-## by design, so such a body stands on its lane's line, which is where the scheduler put it on a tile of 32px.
+## by design, so such a body stands on its lane's line (`StreetLane.line()`), the nearer of the two directions' here.
 static func _carriageway_spread_clearance() -> float:
-	return (Lattices.game().sidewalk() + 0.5) * Tuning.TILE_SIZE
+	var nearest := INF
+	for street: StreetSection in [Lattices.up(), Lattices.across()]:
+		nearest = minf(nearest, street.lane(street.road_start()).line())
+	return nearest
 
 
 ## **A protest has to stay `FRICTION`, and its intensity sits close enough to the line that this
@@ -775,8 +778,8 @@ func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
 ## door's boom on a road tile of each direction holds the row as long as that street. The roadblock reaches
 ## half the street less a sidewalk's from its kerb, the closing one half the street from its middle and the
 ## boom half the road from its own; the row the catalogue holds, before it stands anywhere, is the one for
-## the widest street, and a plan placed nowhere (a junction box) keeps it. On the game's own lattice the
-## plan's row is the catalogue's.
+## the widest street, and a plan placed nowhere (a junction box) keeps it. Where the two directions' streets are
+## as wide in px, the plan's row is the catalogue's on both.
 func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t: TestRunner) -> void:
 	for lattice in SpanningStreets.lattices():
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
@@ -790,22 +793,27 @@ func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is
 				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
 				var at := lattice.grid().middle_of(tile)
 				var plan := EventPlan.new(row, at)
-				var expected: float = {
-					"roadblock": (street.width_px() - street.sidewalk_px()) * 0.5,
-					"closing_roadblock": street.width_px() * 0.5,
-					"checkpoint_gate": street.road_px() * 0.5,
-				}[id]
+				var expected := _spanning_reach(id, street)
 				var name := "%s on a street of %d tiles running %s" % [id, street.width(),
 						"up the screen" if vertical else "across it"]
 				t.check(is_equal_approx(plan.obstructs_within(), expected),
 						"%s reaches %.0fpx either way (%.0f)" % [name, expected, plan.obstructs_within()])
 				t.check(is_equal_approx(row.obstructs_within(), plan.obstructs_within())
-						== (street.width() == widest.width()),
+						== is_equal_approx(expected, _spanning_reach(id, widest)),
 						"%s: the row the catalogue holds is the one for the widest street" % name)
-				var junction := EventPlan.new(row, (Vector2(lattice.box_rect(Vector2i.ONE).get_center())
-						+ Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE))
+				var junction := EventPlan.new(row, lattice.grid().middle_of(lattice.box_rect(Vector2i.ONE).get_center()))
 				t.check(is_equal_approx(junction.obstructs_within(), row.obstructs_within()),
 						"%s: a plan in a junction box keeps the row as it is" % id)
+
+## How far `id`, a row that spans its street, reaches either way on `street`: the roadblock half the street less a
+## sidewalk's from its kerb, the closing one half the street from its middle and the boom half the road from its own.
+static func _spanning_reach(id: String, street: StreetSection) -> float:
+	match id:
+		"roadblock":
+			return (street.width_px() - street.sidewalk_px()) * 0.5
+		"closing_roadblock":
+			return street.width_px() * 0.5
+	return street.road_px() * 0.5
 
 ## **Nothing that spans a street reaches past its frontages**, whatever the street: every row of the
 ## catalogue that takes its length from its street (`BodySpec.spans_a_street()`), as a plan of it
@@ -1011,8 +1019,12 @@ func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	var walker := rows.by_id("dog_walker")
-	var street := Lattices.up() if Lattices.up().width() <= Lattices.across().width() else Lattices.across()
-	var far_column := (street.width() - 0.5 - street.road_start()) * Tuning.TILE_SIZE
+	# From the curb (the road's first tile's start) to the middle of the column against the buildings across the
+	# street, on whichever of the two directions' streets has it nearer.
+	var far_column := INF
+	for street: StreetSection in [Lattices.up(), Lattices.across()]:
+		far_column = minf(far_column, street.width_px() - street.frontage_tile_px() * 0.5
+				- street.px_of(street.road_start()))
 	for level in range(0, EventCatalogue.heat_levels()):
 		var heated := rows.heated(walker, level)
 		t.check(not heated.is_heard_at_the_far_column(),

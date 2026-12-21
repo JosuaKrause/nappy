@@ -206,7 +206,7 @@ func _test_the_day_is_placed_by_role(t: TestRunner) -> void:
 ## **A body narrow enough to move off the wall's own middle can still stay friction**, and
 ## `poster_crew` is the row that proves it: `AGAINST_THE_BUILDING` rather than `ANY` (a crew pastes
 ## posters at the wall it works on, not in the middle of the pavement) pins its 11px body to the
-## frontage lane's own tile centre, `TILE_SIZE * 0.5` from the wall, spanning 5-27px of the 64px
+## frontage lane's own tile centre, half that tile from the wall, spanning 5-27px of a 64px
 ## band and leaving 37px to the kerb — over the 28px she needs — where centred it would have left
 ## only 21px on each side. So the population below is one row across two days. `delivery_van` is a wall by
 ## the same reading: parked on the middle of the band it leaves her 10px on each side, and on a street running across
@@ -232,7 +232,7 @@ func _test_friction_on_a_sidewalk_can_be_walked_past(t: TestRunner) -> void:
 			t.check(not def.reaches_the_far_lane(),
 					"day %d: '%s' is friction on a sidewalk and denies %.1fpx of it, so the far"
 					% [day, def.id(), def.line_reach()]
-					+ " lane (%.0fpx out) is still a line" % float((Lattices.game().sidewalk() - 1) * Tuning.TILE_SIZE))
+					+ " lane (%.0fpx out) is still a line" % Lattices.game().nearest_far_lane_px())
 	t.check(checked >= 2,
 			"and the catalogue has rows on a sidewalk to ask it of (%d)" % checked)
 
@@ -349,15 +349,17 @@ func _role_it_places_as(def: EventDef, day: int, map: CityMap, corridor: Corrido
 
 ## The edge-to-edge gap left across a sidewalk band past the row's body stood where its
 ## `pavement_side` puts it, by hand from the body's radius and the band: the physical reading of a
-## row that leaves her no way past it.
+## row that leaves her no way past it. The band is the narrower of the two directions' sidewalks, in px from its
+## curb, and a pinned body stands on the middle of its tile there.
 func _gap_past_the_body(def: EventDef) -> float:
-	var band := float(Lattices.game().sidewalk()) * Tuning.TILE_SIZE
+	var street := Lattices.up() if Lattices.up().sidewalk_px() <= Lattices.across().sidewalk_px() else Lattices.across()
+	var band := street.sidewalk_px()
 	var pos: float
 	match def.sidewalk_lane():
 		EventDef.Pavement.AT_THE_KERB:
-			pos = Tuning.TILE_SIZE * 0.5
+			pos = street.frontage_tile_px() * 0.5
 		EventDef.Pavement.AGAINST_THE_BUILDING:
-			pos = band - Tuning.TILE_SIZE * 0.5
+			pos = band - street.frontage_tile_px() * 0.5
 		EventDef.Pavement.PARKED:
 			# The wider of the two kinds of street: the middle of the band on one running up, and all there is, 27px at
 			# most, behind it on one running across.
@@ -1192,7 +1194,8 @@ func _test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t: TestRunne
 				continue
 			on_her_sidewalk += 1
 			var across := Vector2(inward)
-			var frontage := map.tile_to_world(tile + inward) + across * Tuning.TILE_SIZE * 0.5
+			var frontage := map.tile_to_world(tile + inward) \
+					+ across * absf(across.dot(map.grid().size_of(tile + inward))) * 0.5
 			var body := BodyStance.of_plan(map, plan).center()
 			var gap := absf((frontage - body).dot(across)) - row.obstructs_within()
 			t.check(gap >= SidewalkStance.HER_WIDTH,

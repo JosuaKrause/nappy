@@ -33,6 +33,10 @@ const POCKET_CITY_SEED := 8
 ## so the case is read again whenever the generator changes what a city is.
 const CONTENDED_TURNS_CITY_SEED := 4249
 const STEP := 1.0 / 60.0
+## How many times every agent of the morning is put back in beside a plain edge
+## (`_test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture()`): about half the morning's cars are the
+## spine's, which the case leaves out, and a quarter of a recycle lands heading into the one axis it reads.
+const ENTRY_ROUNDS := 10
 ## The rig of `test_crowd_bodies.gd`: agents placed on the street through `Crowd.add_recipe_actor()`.
 const RIG := preload("res://tests/test_crowd_bodies.gd")
 
@@ -430,7 +434,10 @@ func _test_nobody_is_placed_in_a_sealed_junction(t: TestRunner) -> void:
 ## the player's own *"it looks very weird otherwise"* about the pacing this replaces).
 ##
 ## The crowd is placed first and the seals go up under it, which is the one case a placement cannot
-## prevent and is also the only way to get a car into a pocket now that `setup()` refuses to.
+## prevent and is also the only way to get a car into a pocket now that `setup()` refuses to. Whether
+## the morning's own cars stand in the box then is the draw's, so one is stood there before the seal,
+## pinned through `Crowd.add_recipe_actor()` as a task scene pins one, in the lane down the street up
+## the screen, mid-box.
 ##
 ## **Cars only, because there is no walker pocket**: a walker caught by the same seals walks the
 ## stubs and turns at the barrier on the end of each, which is the test above.
@@ -444,13 +451,17 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(12), at)
 	_advance_watching(4.0, at)
+	var down := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var lane := CrowdLanes.lane_centre(Lattices.up(), CrowdLanes.corridor_at(Lattices.up(), at.x), down)
+	var pinned: CrowdAgent = _rig.a_car_at(RunCity.crowd(_city), Vector2(lane, at.y), Vector2.DOWN)
 	for arm: StreetNetwork.Segment in sealed["arms"]:
 		_city.map().hold_segment(arm.key(), HeldStreets.Why.SEAL)
 	RunCity.crowd(_city).step(STEP)
 
 	var watched := _inside(rect, CrowdAgent.Kind.CAR)
-	t.check(watched > 0,
-			"there were cars standing in the junction when it was sealed (%d)" % watched)
+	t.check(rect.has_point(_city.map().world_to_tile(pinned.position)) and watched > 0,
+			"there were cars standing in the junction when it was sealed, the one stood there among them (%d)"
+			% watched)
 	# Positions recorded here, right after the seal and one crowd step, and compared once more
 	# below after the whole watch — a standing body's position is what M146 asks for, not merely
 	# that the count holds, which a body pacing the box from one seal to the other would pass too.
@@ -1902,9 +1913,11 @@ func _test_the_entry_roll_is_kept_inside_its_own_room(t: TestRunner) -> void:
 ## not prove the guarantee rather than assume it: **fails without the fix**, since before it every
 ## roll in `[0, 45)` was accepted rather than only `[38, 45)` (or `[26-ish, 45)` for a car).
 ##
-## Read off the recycles the crowd makes itself, as the bodies that leave a box with its north edge
-## 45px from the true one land again; a city of this test's own, so no other test's closures or seals
-## can shut the corridors it stands beside and starve it of samples.
+## Read off the crowd's own recycle (`be_recycled()` on an agent's lane, what the crowd does to a body that leaves
+## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 45px
+## from the true one: the landings are made rather than waited for, since how many of a minute's leavers land heading
+## into this axis is the draw's, and on wider streets a minute left too few cars to say anything. A city of this test's
+## own, so no other test's closures or seals can shut the corridors it stands beside and starve it of samples.
 func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRunner) -> void:
 	# The box's north edge 45px from the true one, as the west edge is 50px in the test above; the
 	# focus is in from the west and east edges as well, so the box is not grown to make up for ground
@@ -1914,15 +1927,13 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 	var bounds := CrowdField.new(_city.map(), at).along_bounds(true)
 	t.check(is_equal_approx(bounds.x, 45.0),
 			"the field's own edge sits 45px from the true one, or the rig below is not testing it")
-	var landings := Landings.new(RunCity.crowd(_city))
 	var worst := {CrowdAgent.Kind.WALKER: INF, CrowdAgent.Kind.CAR: INF}
 	var samples := {CrowdAgent.Kind.WALKER: 0, CrowdAgent.Kind.CAR: 0}
 	RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(at))
-	for frame in int(round(60.0 / STEP)):
-		RunCity.crowd(_city).step(STEP)
+	for round_number in ENTRY_ROUNDS:
 		for agent in RunCity.crowd(_city).agents():
-			if not landings.landed(agent) or not agent.travelling_vertically() \
-					or agent.heading().y <= 0.0:
+			agent.lane().be_recycled()
+			if not agent.travelling_vertically() or agent.heading().y <= 0.0:
 				continue
 			# The spine's own tunnel exception (M94), not the guarantee this test holds.
 			var agent_kind := agent.lane().kind()
@@ -1935,8 +1946,7 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 	for kind: CrowdAgent.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
 		var label := "car" if kind == CrowdAgent.Kind.CAR else "walker"
 		t.check(samples[kind] > 5,
-				"%s: enough landings come into this axis to say anything (%d)"
-				% [label, samples[kind]])
+				"%s: enough landings come into this axis to say anything (%d)" % [label, samples[kind]])
 		t.check(worst[kind] >= 0.0,
 				"%s: the picture never reaches past the true edge (worst %.1fpx short of its own "
 				% [label, worst[kind]] + "clearance)")

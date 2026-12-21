@@ -18,11 +18,11 @@ static func lane_row(direction: float) -> int:
 
 ## The world coordinate of the box's low edge along the lane.
 static func box_low() -> float:
-	return float(BOX * Lattices.up().period() * Tuning.TILE_SIZE)
+	return Lattices.up().start_px(BOX)
 
-## The world y of the centre of the lane a car travelling `direction` drives in.
+## The world y of the line of the lane a car travelling `direction` drives in (`CrowdLanes.lane_centre()`).
 static func lane_y(direction: float) -> float:
-	return (float(lane_row(direction)) + 0.5) * Tuning.TILE_SIZE
+	return CrowdLanes.lane_centre(Lattices.across(), 1, CrowdLanes.road_lane(Lattices.across(), direction))
 
 ## Overrides WorldMap.lattice.
 func lattice() -> StreetLattice:

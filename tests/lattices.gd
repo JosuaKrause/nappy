@@ -19,6 +19,15 @@ static func up() -> StreetSection:
 static func across() -> StreetSection:
 	return game().across()
 
+## **Where `tile` lies in px on `lattice`'s grid** (the game's where none is named), counted in tiles and their
+## fractions: the start of the tile its whole part names and that tile's own size again times its fraction, so
+## `x + 0.5` is the middle of tile `x` and `x + 1.0` the line between it and the next, whatever the two tiles' sizes.
+## What a suite writes in place of a tile count times 32.
+static func px_at(tile: Vector2, lattice: StreetLattice = null) -> Vector2:
+	var grid := (lattice if lattice != null else game()).grid()
+	var whole := Vector2i(tile.floor())
+	return grid.start_of(whole) + (tile - Vector2(whole)) * grid.size_of(whole)
+
 ## The tiles of a map of the game's streets with `blocks` blocks along each axis and a street on every side of
 ## each: a hand-drawn lattice of a few junction boxes, where the game's own map has `Tuning.CITY_BLOCKS`.
 static func map_of(blocks: Vector2i) -> Vector2i:
@@ -74,6 +83,11 @@ static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
 ## on blocks of `block` tiles with sidewalks of `sidewalk`, the road what is left between the sidewalks.
 static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
 	return StreetLattice.new(block, sidewalk, 8 - 2 * sidewalk, 9 - 2 * sidewalk)
+
+## **A lattice of square tiles**: every tile 32 px a side, so a sidewalk and a road of two tiles are 64 px each, on blocks
+## of eight tiles. What a case worked out by hand in px of such a street stands on, whatever widths the game's streets have.
+static func square_tiles() -> StreetLattice:
+	return StreetLattice.new(8, 2, 2, 2)
 
 ## **A lattice of the widths the player chose by eye for the city's streets** (inbox #2425 and #2427 in speckled-marmot;
 ## inbox #2434 in bouncy-llama): a street running up the screen has sidewalks of 80 px and a road of 128, one running

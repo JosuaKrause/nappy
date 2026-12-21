@@ -122,14 +122,22 @@ func _test_a_row_that_spans_the_street_stands_at_its_kerb(t: TestRunner) -> void
 	t.check(pieces.size() == 1, "the roadblock is one piece (%d)" % pieces.size())
 	if pieces.is_empty():
 		return
-	t.check(pieces[0].center().is_equal_approx(Lattices.game().curb_beside(lane)),
+	t.check(pieces[0].center().is_equal_approx(_in_from_the_kerb(lane)),
 			"it stands on the kerb beside its lane")
 	t.check(not pieces[0].center().is_equal_approx(lane), "and not where it was built")
 
-## A point in a carriageway lane, which the kerb beside it moves, or `Vector2.INF` when there is none.
+## Where a row that stands at its kerb stands, built at `lane` on `_carriageway_point()`'s street running up the
+## screen: on the kerb beside the lane, moved toward the road by half of what the road is wider than a sidewalk, which is
+## nothing where the two are as wide.
+func _in_from_the_kerb(lane: Vector2) -> Vector2:
+	var curb := Lattices.game().curb_beside(lane)
+	return curb + (lane - curb).normalized() * 0.5 * (Lattices.up().road_px() - Lattices.up().sidewalk_px())
+
+## A point in a carriageway lane of a street running up the screen, which the kerb beside it moves, or `Vector2.INF`
+## when there is none.
 func _carriageway_point() -> Vector2:
 	for tile_x in range(0, 60):
-		var at := Vector2((float(tile_x) + 0.5) * Tuning.TILE_SIZE, 336.0)
+		var at := Lattices.px_at(Vector2(float(tile_x) + 0.5, 10.5))
 		if not Lattices.game().curb_beside(at).is_equal_approx(at):
 			return at
 	return Vector2.INF
@@ -352,10 +360,10 @@ func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 			in_the_middle += 1
 		var expected := on_the_road
 		if kerbed:
-			expected = Lattices.game().curb_beside(on_the_road)
+			expected = _in_from_the_kerb(on_the_road)
 		elif mid_street:
 			expected = Lattices.game().street_middle_beside(on_the_road)
-		t.check(stands == expected, "%s stands %s" % [def.id(), "on the kerb beside its lane" if kerbed
+		t.check(stands.is_equal_approx(expected), "%s stands %s" % [def.id(), "on the kerb beside its lane" if kerbed
 				else "on the middle of its street" if mid_street else "where it is put on the road"])
 	t.check(at_the_kerb > 0, "the catalogue has a row that spans the street and stands at its kerb")
 	t.check(in_the_middle > 0, "and a row that closes its street and stands on the middle of it")
@@ -376,28 +384,28 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 			"'food_cart' (AT_THE_KERB) is left exactly where it was placed, not re-centred")
 
 	# The exemption is meaningful, not a no-op: an ANY-`pavement_side` body sited on the very same
-	# tile does get moved, onto the middle of the two-lane band — half a tile from the tile centre,
-	# in the direction `pavement_inward()` answers for this lane.
+	# tile does get moved, onto the middle of the two-lane band — the line between this tile and the
+	# one `pavement_inward()` answers for this lane, wherever the grid lays it.
 	var barrier := Shipped.rows().by_id("construction")
 	var centred := BodyStance.of(map, barrier, map.tile_to_world(kerb_tile), Vector2.RIGHT)
-	var band_centre := map.tile_to_world(kerb_tile) \
-			+ Vector2(map.pavement_inward(kerb_tile)) * (Tuning.TILE_SIZE * 0.5)
+	var band_centre := Lattices.px_at(Vector2(kerb_tile) + Vector2(0.5, 0.5)
+			+ Vector2(map.pavement_inward(kerb_tile)) * 0.5)
 	t.check(centred.center().is_equal_approx(band_centre),
 			"'construction' (pavement_side ANY) is re-centred onto the pavement band")
 
 ## **Where a parked vehicle stands across each sidewalk of each kind of street**, in px from its street's low edge,
-## worked out by hand on the game's streets (sidewalks of 64) and the player's (80 on a street running up, 72 on one
+## worked out by hand on streets of square tiles (sidewalks of 64, `Lattices.square_tiles()`) and the player's (80 on a street running up, 72 on one
 ## across): on a street up the middle of the sidewalk; on one across 27 free up the screen of it on both sidewalks, or
 ## all there is where that is less. The van's body is 44px wide, the ice cream van's 48 and the raid's van's 88, which is
 ## deeper than any sidewalk and so is centered. A plan reads the same place with no map (`EventPlan.body_at()`).
 func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 	# The lattice, the row, then the low and the high sidewalk of a street up and of one across.
 	var by_hand: Array[Array] = [
-		[Lattices.game(), "delivery_van", 32.0, 160.0, 42.0, 170.0],
-		[Lattices.game(), "skip", 32.0, 160.0, 42.0, 170.0],
-		[Lattices.game(), "ice_cream_van", 32.0, 160.0, 40.0, 168.0],
-		[Lattices.game(), "moving_van", 32.0, 160.0, 40.0, 168.0],
-		[Lattices.game(), "night_raid", 32.0, 160.0, 32.0, 160.0],
+		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 42.0, 170.0],
+		[Lattices.square_tiles(), "skip", 32.0, 160.0, 42.0, 170.0],
+		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 40.0, 168.0],
+		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 40.0, 168.0],
+		[Lattices.square_tiles(), "night_raid", 32.0, 160.0, 32.0, 160.0],
 		[Lattices.the_players_streets(), "delivery_van", 40.0, 248.0, 49.0, 217.0],
 		[Lattices.the_players_streets(), "repair_van", 40.0, 248.0, 48.0, 216.0],
 		[Lattices.the_players_streets(), "night_raid", 40.0, 248.0, 36.0, 204.0],
@@ -423,7 +431,7 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 						"%s is read in the same place with no map (%s, %s)" % [name, plan.body_at(), stands])
 
 ## **The sidewalk lanes a body leaves her too narrow a strip on** (`lanes_beside_it_she_cannot_pass()`), as the tiles
-## that name them, worked out by hand on the game's streets (sidewalks of 64, lanes' lines 16 and 48px into the low
+## that name them, worked out by hand on streets of square tiles (`Lattices.square_tiles()`: sidewalks of 64, lanes' lines 16 and 48px into the low
 ## sidewalk and 144 and 176 into the street on the high one) and the player's (80 up the screen, lines 20 and 60, and 228
 ## and 268 on the high sidewalk of 288; 72 across it, lines 18 and 54, and 186 and 222 on the high sidewalk of 240), on
 ## the low and the high sidewalk of a street running up and of one running across:
@@ -441,11 +449,11 @@ func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> vo
 	# The lattice, the row, then the lanes shut on the low and the high sidewalk of a street up and of one across, as
 	# offsets across the street.
 	var by_hand: Array[Array] = [
-		[Lattices.game(), "delivery_van", [], [], [0], [4]],
+		[Lattices.square_tiles(), "delivery_van", [], [], [0], [4]],
 		[Lattices.the_players_streets(), "delivery_van", [], [], [0], [4]],
-		[Lattices.game(), "reversing_lorry", [1], [4], [1], [4]],
+		[Lattices.square_tiles(), "reversing_lorry", [1], [4], [1], [4]],
 		[Lattices.the_players_streets(), "reversing_lorry", [1], [5], [1], [4]],
-		[Lattices.game(), "leaf_blower", [0, 1], [4, 5], [0, 1], [4, 5]],
+		[Lattices.square_tiles(), "leaf_blower", [0, 1], [4, 5], [0, 1], [4, 5]],
 		[Lattices.the_players_streets(), "leaf_blower", [], [], [0, 1], [4, 5]],
 		[Lattices.the_players_streets(), "food_cart", [], [], [], []],
 	]

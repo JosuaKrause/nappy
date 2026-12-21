@@ -261,9 +261,12 @@ static func encounters() -> Array[Dictionary]:
 	# it carries no badge: its lead is the sight of it down the street, not a siting rule.
 	var convoy := Shipped.rows().by_id("military_convoy")
 	var streamed_from := Vector2(0.0, -Tuning.EVENT_STREAM_RADIUS)
+	# On a street running up the screen, from the line of the road's lane against its curb to the line between the
+	# two tiles of that side's sidewalk: how far beside a lane she walks on the sidewalk next to it.
+	var beside_the_lane := Lattices.up().lane(Lattices.up().road_start()).line() - Lattices.up().px_of(1)
 	list.append({"def": convoy, "how": "streamed in down her street",
 			"path": PackedVector2Array([streamed_from, streamed_from + Vector2(0.0, 4000.0)]),
-			"her": Vector2(Tuning.TILE_SIZE * 1.5, 0.0), "heading": up, "warm": 0.0})
+			"her": Vector2(beside_the_lane, 0.0), "heading": up, "warm": 0.0})
 
 	# `loose_dog` does not telegraph: sent down her line unannounced (`EventsAhead.
 	# _send_down_her_line()`), created at once just out of sight, its telegraph spent.
@@ -291,7 +294,7 @@ static func encounters() -> Array[Dictionary]:
 	# She is on the sidewalk beside that road, a little past the kerb it stops at, looking up the
 	# road it comes down — so it drives at her and stops behind her.
 	var truck := Shipped.rows().by_id("fire_truck")
-	var kerb := Vector2(-Tuning.TILE_SIZE * 1.5, 150.0)
+	var kerb := Vector2(-beside_the_lane, 150.0)
 	var truck_where := func(her: Vector2) -> Vector2:
 		return PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0)
 	var truck_route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
@@ -300,7 +303,7 @@ static func encounters() -> Array[Dictionary]:
 
 	# Day 13's column: warned in its lane of the main road, level with her; the front truck, driving
 	# south at her as she walks north beside the lane.
-	var lane_x := -Tuning.TILE_SIZE * 1.5
+	var lane_x := -beside_the_lane
 	# The copy of the row the column is made of (`EventSpawner.as_warned()`), held to the minimum a
 	# warning first owes.
 	var column := EventSpawner.as_warned(convoy)
@@ -342,7 +345,7 @@ static func encounters() -> Array[Dictionary]:
 	# The copy the director sends ahead of her (`EventDef.as_sent_ahead()`), at no heat.
 	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
 	var lane := CrowdLanes.road_lane(Lattices.across(), -1.0)
-	var lateral := float(lane - 1) * Tuning.TILE_SIZE
+	var lateral := Lattices.across().lane(lane).line() - Lattices.across().lane(1).line()
 	var patrol_at := PendingWarning.in_its_lane(patrol, Vector2.ZERO, Vector2(0.0, lateral),
 			Vector2.LEFT, -INF, INF)
 	list.append({"def": patrol, "how": "director, down the road toward her",
@@ -350,9 +353,11 @@ static func encounters() -> Array[Dictionary]:
 			"her": Vector2.ZERO, "heading": right, "warm": 0.0})
 
 	# `door_guard`: steps out of the hut beside her, at the door geometry
-	# `tests/test_checkpoints.gd` walks — 32px along the street, 48px across.
+	# `tests/test_checkpoints.gd` walks — 32px along the street (the hut's reach), and across it from her, 16px off
+	# the gate's line in the near lane, to the hut on the middle of the sidewalk (half the road and half a sidewalk
+	# from the street's middle).
 	var guard := Shipped.rows().by_id("door_guard")
-	var guard_at := Vector2(32.0, 48.0)
+	var guard_at := Vector2(32.0, 0.5 * (Lattices.across().road_px() + Lattices.across().sidewalk_px()) - 16.0)
 	list.append({"def": guard, "how": "steps out of the hut beside her",
 			"path": PackedVector2Array(), "spawn": guard_at, "her": Vector2(1.0, 0.0),
 			"heading": (guard_at - Vector2(1.0, 0.0)).normalized(), "warm": 0.0})
