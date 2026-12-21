@@ -28,8 +28,9 @@ func run(t: TestRunner) -> void:
 	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
 	_test_a_siting_over_a_fixed_view(t)
 
+## A yard of sidewalk `size` tiles, on square tiles (`Lattices.square_tiles()`), so a tile's middle is `_centre()`.
 static func _yard(size := Vector2i(60, 40)) -> CityMap:
-	var map := CityMap.new(Lattices.game(), size)
+	var map := CityMap.new(Lattices.square_tiles(), size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
 	return map
 

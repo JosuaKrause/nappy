@@ -885,9 +885,9 @@ func _homeless_yeller() -> EventDef:
 	row.warning(WarningSpec.lasting(2.6))
 	# A third of a walking pace: something that shuffles reads as somebody who lives on this
 	# sidewalk rather than somebody crossing it.
-	# A block's ten tiles of footway, walked in about eleven seconds each way: long enough that where
-	# he is now is worth looking at, short enough that it is still *a place he is*.
-	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(10).pacing())
+	# A block's footway, ten tiles on the game's streets, walked in about eleven seconds each way: long
+	# enough that where he is now is worth looking at, short enough that it is still *a place he is*.
+	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_lattice.block()).pacing())
 	# His pacing route never reaches the end of its path and he carries no `duration`, so he leaves
 	# only when the resistance hands him a note (`EventInstance.leave_for_a_completed_task()`); this
 	# is that departure's speed, not his pacing shuffle. Faster than the shuffle, so the note
@@ -1890,8 +1890,9 @@ func _chatting_mother() -> EventDef:
 	# (70-56)/92 = 0.15s required; it does not end the day, so no doubled margin. Generous rather than tight,
 	# since the ambient field is nearly nothing next to what the conversation costs.
 	row.warning(WarningSpec.lasting(1.0))
-	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32.
-	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(10).pacing())
+	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32, pacing a
+	# block's footway.
+	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_lattice.block()).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
 	# **Thought**: none: neither harmless line is true of her (her hold reaches 48px and
@@ -3013,9 +3014,9 @@ func _car_accident() -> EventDef:
 	row.thought(ThoughtSpec.to_avoid().called(&"crash"))
 	return row.build()
 
-## Where the two cars stand, read off the two authored pictures at the scale
-## `SpreadLook._draw_wide_scene` fits each to the street: 192px of street over a 200px picture, so a
-## pixel of art is 0.96px of ground and the picture's centre is the scene's centre.
+## Where the two cars stand, read off the two authored pictures at the scale they were drawn for, a
+## street of 192px over a 200px picture, so a pixel of art is 0.96px of ground and the picture's centre
+## is the scene's centre.
 ##
 ## `car_accident.svg` (north-south street): the cars are drawn at x 63–91 and 92–120, and
 ## `car_accident_shadow.svg` puts their ground contacts at 77 and 106, which agree (an end-on car is
@@ -3029,15 +3030,28 @@ func _car_accident() -> EventDef:
 ## number makes the two bodies meet rather than leaving a one-pixel slot between them on the
 ## north-south picture. Debris and onlookers carry no body: they are what the gaps are.
 ##
-## **Read over that picture's road of 64px, and fitted to the road of the street it stands on**
-## (`BodyPiece.read_over_a_road_of()`): the crash shuts the road, so on a road of 128px the two cars
-## stand twice as far from its middle and are twice as large, and leave a strip of the road under the
-## 28px she needs, as they do on 64. The sidewalks keep the lane a walker passes on.
+## **The pair stands on the middle of the road, fitted to the road of the street it stands on**
+## (`BodyPiece.read_over_a_road_of()`): the crash shuts the road, one car on each lane. The pair is
+## read as the art spaces the two cars, about the middle between them (`CAR_ACCIDENT_PAIR_MIDDLE`,
+## where the art draws them a little off the road's middle), over a road of 64px; on a road of 128px
+## the two stand twice as far from its middle and are twice as large, so they cover both lanes and
+## the tile between, and leave a strip of the road beside each curb under the 28px she needs, as they
+## do on 64. The sidewalks keep the lane a walker passes on. The picture is fitted to the whole
+## street rather than its road (`SpreadLook._draw_wide_scene()`), so on a street of 240 or 288px the
+## drawn cars stand inside the bodies rather than on them, until the crash is made of cars of its own
+## (step K of the plan).
 func _car_accident_parts() -> Array[BodyPiece]:
+	var middle := CAR_ACCIDENT_PAIR_MIDDLE
 	return [
-		BodyPiece.at(-22.1, -11.5, GroundShape.point(14.0)).read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
-		BodyPiece.at(5.8, 9.6, GroundShape.point(14.0)).read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
+		BodyPiece.at(-22.1 - middle.x, -11.5 - middle.y, GroundShape.point(14.0))
+				.read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
+		BodyPiece.at(5.8 - middle.x, 9.6 - middle.y, GroundShape.point(14.0))
+				.read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
 	] as Array[BodyPiece]
+
+## The middle between the art's two cars, from the picture's centre, in px: `x` on the north-south picture and `y`
+## on the east-west one (`_car_accident_parts()`).
+const CAR_ACCIDENT_PAIR_MIDDLE := Vector2((-22.1 + 5.8) * 0.5, (-11.5 + 9.6) * 0.5)
 
 ## The road the crash's two pictures are drawn over, in px: a street of 192px, its sidewalks and road a third each.
 const CAR_ACCIDENT_READ_OVER_ROAD := 64.0

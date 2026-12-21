@@ -36,12 +36,10 @@ func run(t: TestRunner) -> void:
 	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
 	_test_a_sweep_keeps_one_row_from_another(t)
 
-## The three by three lattice, its streets laid with no main road and no precinct.
+## The three by three lattice, its streets laid with no main road and no precinct, on streets of square
+## tiles (`Lattices.square_tiles()`), which the places the cases write out are worked out on.
 static func _lattice() -> CityMap:
-	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i(2, 2)))
-	map.index_posts()
-	StreetLayout.lay(map)
-	return map
+	return _laid(Lattices.square_tiles(), 3)
 
 ## The way on over `map` as it stands now.
 static func _way_on(map: CityMap) -> WayOn:
@@ -64,9 +62,10 @@ static func _laid(lattice: StreetLattice, boxes: int) -> CityMap:
 	StreetLayout.lay(map)
 	return map
 
-## The centre of the lane of corridor `index` that drives `direction` (a unit along one axis).
+## The centre of the lane of corridor `index` that drives `direction` (a unit along one axis), on `_lattice()`'s
+## streets.
 static func _lane(index: int, direction: Vector2i) -> float:
-	return _lane_of(Lattices.game(), index, direction)
+	return _lane_of(Lattices.square_tiles(), index, direction)
 
 ## The same on `lattice`.
 static func _lane_of(lattice: StreetLattice, index: int, direction: Vector2i) -> float:

@@ -141,8 +141,8 @@ func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _E
 ## of eight (`Lattices.square_tiles()`), since on the game's blocks of ten the middle is too far from
 ## either end cell for the case to arise.
 func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void:
-	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.square_tiles())
-	var rows := _square_tile_rows()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
+	var rows := Shipped.square_tile_rows()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
 	var burst := SealPlanner.candidate_named("burst_main_seal")
 	var middle := SealPlanner.seal_street(rows, map, segment, burst, RouteSource.new(),
@@ -313,7 +313,7 @@ const _END_CELL_DAYS: Array[int] = [1, 2]
 func _test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t: TestRunner) -> void:
 	var map := DrawnStreetMap.drawn(_PRECINCT_MAIN_ROAD, [], _PRECINCT_SPANS, Vector2i(-1, -1),
 			Vector2i(-1, -1), [], Vector2i.ONE, [], Lattices.square_tiles())
-	var rows := _square_tile_rows()
+	var rows := Shipped.square_tile_rows()
 	var street := map.street_network().by_key(Vector3i(1, 11, 0))
 	var walk := _end_cell_of(map, street, false)
 	for tile in map.rect_tiles(map.lattice().box_rect(street.b)):
@@ -380,14 +380,6 @@ func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment, ends: Dict
 ## the low sidewalk's curb tile.
 static func _one_pit_tile() -> Vector2i:
 	return Vector2i(Lattices.up().end_of(ONE_PIT_MAIN_ROAD) + 1, Lattices.across().start_of(ONE_PIT_STREET.y) + 1)
-
-## The catalogue's rows on streets of square tiles (`Lattices.square_tiles()`), made once a process.
-static func _square_tile_rows() -> EventCatalogue:
-	if _square_rows == null:
-		_square_rows = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.square_tiles())
-	return _square_rows
-
-static var _square_rows: EventCatalogue = null
 
 ## The hard picture whose one row is `row_id`.
 func _candidate_of(row_id: String) -> SealPlanner.Candidate:
