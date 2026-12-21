@@ -220,6 +220,7 @@ STATIC_CACHES: dict[str, str] = {
     "EntityHalo._shared_material": "one shader material every halo shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",
     "EventExcitement._NO_WALLS": "open ground, never written",
+    "HouseKit._roof_things": "a table built from constants",
     "AtlasTable._baked": "the baked region table, read once from the bake's file and never written",
 }
 
