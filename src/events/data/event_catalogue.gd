@@ -3026,11 +3026,19 @@ func _car_accident() -> EventDef:
 ## 14px of radius apiece: a car is drawn 28px wide, 26.9px of ground at this scale, and the round
 ## number makes the two bodies meet rather than leaving a one-pixel slot between them on the
 ## north-south picture. Debris and onlookers carry no body: they are what the gaps are.
+##
+## **Read over that picture's road of 64px, and fitted to the road of the street it stands on**
+## (`BodyPiece.read_over_a_road_of()`): the crash shuts the road, so on a road of 128px the two cars
+## stand twice as far from its middle and are twice as large, and leave a strip of the road under the
+## 28px she needs, as they do on 64. The sidewalks keep the lane a walker passes on.
 func _car_accident_parts() -> Array[BodyPiece]:
 	return [
-		BodyPiece.at(-22.1, -11.5, GroundShape.point(14.0)),
-		BodyPiece.at(5.8, 9.6, GroundShape.point(14.0)),
+		BodyPiece.at(-22.1, -11.5, GroundShape.point(14.0)).read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
+		BodyPiece.at(5.8, 9.6, GroundShape.point(14.0)).read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
 	] as Array[BodyPiece]
+
+## The road the crash's two pictures are drawn over, in px: a street of 192px, its sidewalks and road a third each.
+const CAR_ACCIDENT_READ_OVER_ROAD := 64.0
 
 ## Half of a soft seal: a skip on its sidewalk, facing `scaffolding` on the other. It stands as a parked
 ## vehicle does (`EventDef.Pavement.PARKED`), like `delivery_van`.

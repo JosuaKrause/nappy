@@ -26,9 +26,11 @@ func use_sheet(sheet: GroundSheet, drawer: SceneryDrawer) -> void:
 	_sheet = sheet
 	_drawer = drawer
 
-## Lays the picture cell `coords` of source `source` into `rect`, the rectangle `tile` has. A source
-## `GroundPieces` has no row for is an engine error and leaves the tile bare.
-func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i) -> void:
+## Lays the picture cell `coords` of source `source` into `rect`, the rectangle `tile` has. A floor's repeats
+## start at `floor_from`, the world's corner but for a floor that repeats from its road's edge
+## (`GroundPieces.repeats_from_its_road()`), whose caller hands that edge. A source `GroundPieces` has no row for
+## is an engine error and leaves the tile bare.
+func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i, floor_from := Vector2.ZERO) -> void:
 	if not GroundPieces.has_row(source):
 		push_error("the ground source %d has no row in GroundPieces, so tile %s is not laid" % [source, tile])
 		assert(false, "every ground source has a row in GroundPieces")
@@ -36,7 +38,7 @@ func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i) -> void:
 	_laid[tile] = Vector3i(source, coords.x, coords.y)
 	match GroundPieces.kind_of(source):
 		GroundPieces.Kind.FLOOR:
-			_repeat(rect, _sheet.picture(source, coords), Vector2.ZERO)
+			_repeat(rect, _sheet.picture(source, coords), floor_from)
 		GroundPieces.Kind.EDGE:
 			_lay_edge(rect, source, coords)
 		GroundPieces.Kind.MIDDLE:

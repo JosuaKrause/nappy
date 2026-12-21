@@ -18,14 +18,19 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 
 The city is a grid of **blocks** separated by **streets**.
 
-- `BLOCK_SIZE` = 8 × 8 tiles of block interior
-- A street is 6 tiles: sidewalk (2, `SIDEWALK_WIDTH`) | road (2) | sidewalk (2). The road's width is a
-  number per direction, `ROAD_TILES_ACROSS` for a street running across the screen and
-  `ROAD_TILES_UP` for one running up it
-- How wide a sidewalk and a road are in px is a number per direction too (`SIDEWALK_PX_ACROSS`, `ROAD_PX_ACROSS`,
-  `SIDEWALK_PX_UP`, `ROAD_PX_UP`, 64 each), and each shares it out among its tiles
+- `BLOCK_SIZE` = 10 × 10 tiles of block interior, every tile of a block 32 × 32 px
+- A street has a sidewalk of 2 tiles (`SIDEWALK_WIDTH`) on each side of its road. The road's width is a
+  number per direction, `ROAD_TILES_ACROSS` (2) for a street running across the screen and
+  `ROAD_TILES_UP` (3) for one running up it, so a street running across is 6 tiles and one running up 7
+- How wide a sidewalk and a road are in px is a number per direction too: a street running across has
+  sidewalks of 72 px and a road of 96 (`SIDEWALK_PX_ACROSS`, `ROAD_PX_ACROSS`), 240 px in all, one running up
+  sidewalks of 80 px and a road of 128 (`SIDEWALK_PX_UP`, `ROAD_PX_UP`), 288 px. Each band shares its px out
+  among its tiles (36 36 | 48 48 | 36 36 across, 40 40 | 44 40 44 | 40 40 up), and every tile is 32 px long
+  along its street: the road is two cars' footprints and the yellow line between them, and the sidewalk a
+  van stands in the middle of with no way past it (the player's widths, inbox #2427 in speckled-marmot and
+  inbox #2434 in bouncy-llama)
 - `CITY_BLOCKS` = 11 × 11 blocks
-- Total: 160 × 160 tiles, or 5120 px square at a 32 px tile
+- Total: 194 × 182 tiles, or 6976 × 6400 px; a junction's box is 7 × 6 tiles, 288 × 240 px
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
 

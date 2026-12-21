@@ -337,7 +337,9 @@ func _test_a_car_that_is_not_driving_strikes_nobody(t: TestRunner) -> void:
 	player.free()
 
 ## Off the carriageway nothing strikes her: a pram poking over the kerb into its lane is a car that
-## stops for her. On the carriageway beside the same kerb, it strikes.
+## stops for her. On the carriageway beside the same kerb, inside the strike of the car in its lane, it
+## strikes: a lane's line lies as far from its curb as half its road's lane is wide, so how far into
+## the road the strike reaches is the car's width against the road's, and the step is taken within it.
 func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
 	var kerb := _a_kerb(map)
@@ -382,7 +384,9 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	t.check(car.global_position.distance_to(stood_at) > 30.0,
 			"and it drives on once she is out of its way")
 	car.free()
-	var in_the_road := edge - outward * 4.0
+	var in_the_road := lane + outward * (Tuning.CAR_STRIKE_HALF_WIDTH - 4.0)
+	t.check(map.tile_at(map.world_to_tile(in_the_road)) == GameEnums.TileType.ROAD,
+			"the step is on the carriageway")
 	player.global_position = in_the_road
 	car = _car(t, _patrol(), route, map, car_where)
 	struck = false
