@@ -120,7 +120,7 @@ the plan, and 185:
 ## Make it again
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
-3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, whose folders it reads; the scripts here are at `refs/pull/PRNUMBER/head`.
+3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, whose folders it reads; the scripts here are at `refs/pull/2524/head`.
 
 ```bash
 here=docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21 E=docs/evidence
