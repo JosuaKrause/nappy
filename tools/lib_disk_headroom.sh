@@ -50,6 +50,8 @@ HEADROOM_DEFAULT_RESERVE_MIB=3072
 # Each comment gives the measured figure and how far the estimate is above it.
 headroom_measured_peak_mib() {
     case "$1" in
+        # tools/render-models.sh, one family's renders in its scratch folder. Estimate to be measured.
+        model-render) echo 2000 ;;
         # `git worktree add` of every tracked file: 1,130,972 KiB (checkout 1,128,768 plus its
         # admin directory), about 1,104 MiB. Estimate +27%.
         worktree-full) echo 1400 ;;

@@ -301,6 +301,9 @@ assert_exit "audit-pck.sh --help"    zero ./tools/audit-pck.sh --help
 assert_exit "svg-preview.sh --help"  zero ./tools/svg-preview.sh --help
 assert_exit "svg-preview.sh -h"      zero ./tools/svg-preview.sh -h
 assert_exit "audit-pck.sh -h"        zero ./tools/audit-pck.sh -h
+assert_exit "render-models.sh --help"  zero ./tools/render-models.sh --help
+assert_exit "render-models.sh --bogus" nonzero ./tools/render-models.sh --bogus
+assert_exit "render-models.sh (unknown family)" nonzero ./tools/render-models.sh nobody
 assert_exit "cost-table.sh --help"   zero ./tools/cost-table.sh --help
 assert_exit "cost-table.sh -h"       zero ./tools/cost-table.sh -h
 assert_exit "prune-merged.sh --help" zero ./tools/prune-merged.sh --help
