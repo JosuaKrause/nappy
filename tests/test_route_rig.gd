@@ -1644,8 +1644,8 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 
 # ------------------------------------------------------------ the walk ---
 
-## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
-## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
+## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for as many
+## ticks as the golden holds samples, `WALK_TICKS` at most, at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
 ## within `WALK_TOLERANCE` pixels: half a sample's walking and an eighth of a tile, well above the
 ## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the
 ## rig makes on the day as the catalogue now places it**, recorded from the rig and the same on every
@@ -1661,8 +1661,8 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles, and act 4's is day 12's on run seed 17,
-## whose walk neither stands still nor paces at its goal inside the window, as the walks of run seeds 1 to 13 do.
+## so day 10's never idles, and act 4's, day 12's on run seed 17, ends a sample short of the calm
+## ground it comes to, where the rig paces to settle the baby (`RouteRig._pace()`).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
@@ -1703,9 +1703,7 @@ const WALKS: Array[Array] = [
 		Vector2(4036.7, 3582.0), Vector2(3914.0, 3582.0), Vector2(3916.0, 3700.4), Vector2(3916.0, 3823.1),
 		Vector2(3916.0, 3945.8), Vector2(3916.0, 4068.4), Vector2(3916.0, 4191.1), Vector2(3916.0, 4313.8),
 		Vector2(3916.0, 4436.4), Vector2(3916.0, 4559.1), Vector2(3916.0, 4681.8), Vector2(3808.4, 4702.0),
-		Vector2(3707.2, 4723.3), Vector2(3699.3, 4837.1), Vector2(3632.0, 4890.5), Vector2(3573.9, 4962.8),
-		Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3), Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3),
-		Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3), Vector2(3585.4, 4958.0), Vector2(3573.4, 4961.3),
+		Vector2(3707.2, 4723.3), Vector2(3699.3, 4837.1), Vector2(3632.0, 4890.5),
 	]],
 ]
 
@@ -1727,7 +1725,8 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	var ticks := [0]
 	var places: Array[Vector2] = []
 	var first_difference := [-1]
-	await _real_frames(t, WALK_TICKS, func(_at: float) -> bool:
+	var window := WALK_TICKS if golden.is_empty() else golden.size() * WALK_SAMPLE
+	await _real_frames(t, window, func(_at: float) -> bool:
 		ticks[0] += 1
 		if ticks[0] % WALK_SAMPLE != 0:
 			return false
