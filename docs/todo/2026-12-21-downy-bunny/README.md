@@ -13,7 +13,7 @@ after: 2026-12-21-mossy-dolphin
 
 **The measure** (the assistant's): the street's camera shows a metre of ground up the screen as about 16 px, so a roof is as deep on the screen as the house is. The 64 px of today are a house about 4 m deep, 96 are 6 m, 128 are 8 and 160 are 10. A room and a hallway take about 6 m.
 
-**Open, for the player:** how deep a block is, and whether it also gets wider. They say it by playing: mossy-dolphin makes a block's width and depth settings. The numbers and the pictures of deeper houses are being made in `docs/evidence/`.
+**Open, for the player:** how deep a block is, and whether it also gets wider. They say it by playing: mossy-dolphin makes a block's width and depth settings.
 
 **Items.**
 1. [the-blocks-grow-with-the-houses-on-them.md](the-blocks-grow-with-the-houses-on-them.md)
