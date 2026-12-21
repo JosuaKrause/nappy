@@ -4,7 +4,7 @@ extends RefCounted
 ## level of wall, each a whole number of lot tiles. `Building` asks this how wide a bay and how high a
 ## floor is, which bay a tile is in, how many whole ones a front holds and where the window of a bay on
 ## a floor stands, so nothing on a front takes a tile for a bay or a row for a floor: a bay and a floor
-## are one tile each today, and what changes when they are not is these two numbers.
+## are two tiles each, and what changes when they are not is these two numbers.
 ##
 ## **What is a tile stays one, and is not asked here**: the wall and its plinth, which fill the lot's
 ## own tiles; the sidewalk before it, and so the cell a poster hangs on, which is the tile she tears it
@@ -27,8 +27,8 @@ extends RefCounted
 const TILE := float(Tuning.TILE_SIZE)
 
 ## How many tiles wide a bay is, and how many tiles high a floor is.
-const BAY_TILES := 1
-const FLOOR_TILES := 1
+const BAY_TILES := 2
+const FLOOR_TILES := 2
 
 ## How many bays a shop is wide.
 const SHOP_BAYS := 2

@@ -223,6 +223,10 @@ const SIDEWALK_PX_ACROSS := 72
 const ROAD_PX_ACROSS := 96
 const SIDEWALK_PX_UP := 80
 const ROAD_PX_UP := 128
+## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
+## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
+## `City` is its one reader and hands it to every building.
+const ROOF_REACH_PX := 16
 ## How many archways each courtyard is cut with, one tile wide each and onto a street of its own, one or
 ## two. With one, a court is a pocket with one door; with two it is a way through the block, in by one
 ## street and out by the one across it (`CityGenerator`).

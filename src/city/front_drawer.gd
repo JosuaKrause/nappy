@@ -28,6 +28,12 @@ func _init(atlas: AtlasLibrary) -> void:
 func paint(canvas: CanvasItem, picture: StringName, at: Vector2, colour := Color.WHITE) -> void:
 	canvas.draw_texture(_atlas.region(picture), at, colour)
 
+## Paints the piece `source` of `picture`, in the picture's own px, as `paint()` paints all of it: a stretch of a
+## pattern that is repeated, as a house's bricks and a roof's covering are.
+func paint_part(canvas: CanvasItem, picture: StringName, source: Rect2, at: Vector2,
+		colour := Color.WHITE) -> void:
+	canvas.draw_texture_rect_region(_atlas.region(picture), Rect2(at, source.size), source, colour)
+
 ## Hangs `sheet`, a poster as `PosterArt.texture_for()` makes it, on `canvas` with its top-left
 ## corner at `at`, in `canvas`'s own space and the sheet's own colours.
 func hang(canvas: CanvasItem, sheet: Texture2D, at: Vector2) -> void:

@@ -206,6 +206,21 @@ static func building_roof(variant: int) -> Color:
 static func building_wall(variant: int) -> Color:
 	return building_roof(variant).darkened(0.42)
 
+## The colour a house's bricks are multiplied by, a variant's own in a little shade, and the one its roof's
+## covering is, drained toward the grey of old roofing felt. `HouseKit`'s pictures of both are near white.
+static func house_wall(variant: int) -> Color:
+	return _shaded(building_roof(variant))
+
+static func house_roof(variant: int) -> Color:
+	return building_roof(variant).lerp(Color("8c8882"), 0.42)
+
+static func _shaded(colour: Color) -> Color:
+	return Color(colour.r * 0.86, colour.g * 0.86, colour.b * 0.86)
+
+## A burnt house's bricks, whatever they were, and the line a house ends with to the west and the east.
+const HOUSE_WALL_BURNT := Color(0.472, 0.411, 0.347)
+const HOUSE_EDGE := Color(0.2, 0.18, 0.2)
+
 ## A burnt-out block keeps its own colour underneath, drained and darkened, so the corner is
 ## recognisably the corner it was — which is the whole point of a scar.
 static func burnt(colour: Color) -> Color:

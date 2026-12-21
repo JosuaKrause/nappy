@@ -271,13 +271,10 @@ func cells_for_tags() -> Array[Vector2i]:
 	for wall in _walls:
 		var cols: Array = wall["cols"]
 		var tiles: Array = wall["tiles"]
-		var blank := {}
-		for col: int in cols:
-			blank[col] = true
 		for i in cols.size():
 			var col: int = cols[i]
 			var tile: Vector2i = tiles[i]
-			if blank.has(col - 1) and blank.has(col + 1) and _clear_of_alleys(tile + Vector2i.UP):
+			if (wall["building"] as Building).is_between_windows(col) and _clear_of_alleys(tile + Vector2i.UP):
 				found.append(tile)
 	return found
 
