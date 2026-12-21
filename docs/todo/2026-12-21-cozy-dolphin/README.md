@@ -1,5 +1,5 @@
 priority: now
-after: 2026-12-19-curly-marten
+after: 2026-12-14-sandy-penguin
 
 # cozy-dolphin — A stroller ramp on the steps to her home's door, shown beside the steps · filed 2026-12-21
 
@@ -11,7 +11,7 @@ after: 2026-12-19-curly-marten
 - The player's idea is a ramp in the middle of the steps. One alternative is shown beside it, a ramp along one side of the steps; the two are the orchestrator's pick for what to show, open to the player's overturn.
 - Nothing about where she walks changes: her doorstep and the front yards keep their bodies and their place on the map; the ramp is part of the stoop's picture.
 
-**Waits:** the `after:` line names curly-marten (the player's notes on the new streets), whose item 3 is her home's front modelled again, the model the ramp is drawn on; the steps go into the game with the plan of sandy-penguin, which curly-marten itself waits on. The pictures can be made from the model as it stands; a ramp the player chooses goes into the game with the steps.
+**Waits:** the `after:` line names sandy-penguin (the city drawn and modelled at people's scale), whose plan builds her front and its steps into the game: the steps with its step O, the front yards with N and G. It does not name curly-marten, whose item 3 settled her front's model but which stays open only for the barred air conditioner's photograph. The pictures can be made from the model as it stands (#2456); a ramp the player chooses goes into the game with the steps.
 
 **The band `now`**: a note from playing, filed `now` since the player named no band (olive-koala 11).
 
