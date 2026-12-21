@@ -5,7 +5,9 @@
 # and way, the first of each.
 
 == the change as it stands
-   4335 checks, 0 failures
+   4335 checks, 0 failures, on 2c50d761c, against which the first twelve sections below were run
+   4530 checks, 0 failures, with the check that a car inching off beside her is silent added, against which the
+   last section was run
 
 == without the stand (find_her_ahead() notes her for no stand)
    (596 checks fail)
@@ -286,3 +288,13 @@
       3  test_tuning_fairness.gd  -  a check of the suite, the first below
 
    test_tuning_fairness.gd: a car let go 154px from her on a road of 64px, to turn round 10px on, drives off (0.13s after) with no horn (0.03s) and no strike (-1.00s), where with no turn it sounds its horn (0.03s)
+
+== without main's silence for a car inching off beside her (a car under 20 px/s speeding up counts its horn speeding up)
+   (117 checks fail)
+   48  test_tuning_fairness_table_128.gd  STRAIGHT  beside its path, a horn while it inched off below 20 px/s
+   30  test_tuning_fairness_table_64.gd  STRAIGHT  beside its path, a horn while it inched off below 20 px/s
+   39  test_tuning_fairness_table_96.gd  STRAIGHT  beside its path, a horn while it inched off below 20 px/s
+
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 40px from its nose and 15px beside its line, beside its path, hears no horn while it inches off below a speed that can strike (horn 0.03s, fast enough 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 40px from its nose and 15px beside its line, beside its path, hears no horn while it inches off below a speed that can strike (horn 0.03s, fast enough 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 40px from its nose and 15px beside its line, beside its path, hears no horn while it inches off below a speed that can strike (horn 0.03s, fast enough 0.13s)

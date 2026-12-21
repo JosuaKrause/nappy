@@ -621,7 +621,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
    toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
    run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
-   a stand beside her, or a queue standing beside her, sets off no horn. **And a car nearer her than
+   a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
+   up beside her path, a queue car inching into a gap. **And a car nearer her than
    it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
    in its way stays standing, sounds its horn once it has stood a horn's length for her and drives off once
    it has stood two, so it warns her a horn before it moves and never holds its queue for good while she

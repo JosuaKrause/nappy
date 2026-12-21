@@ -77,7 +77,7 @@ which `tests/test_car_strike.gd` holds to the box asked along a straight way); f
 straight run-up, then the rest of its arc (`CarTurn.covered_after()`, the box asked at each px) and the line of the
 lane it lands in, its arc already begun included. It is asked at two widths, once each: **the strike's**
 (`Tuning.CAR_STRIKE_HALF_WIDTH`, 14px) for whether the car stands for her, since only a car whose strike reaches her
-has a reason to, and **the horn's band** (`CarStrike.HORN_HALF_WIDTH`, twice that) for whether and when it sounds its
+has a reason to, and **the horn's band** (`CarStrategy.HORN_HALF_WIDTH`, twice that) for whether and when it sounds its
 horn, so somebody at the edge of its path hears it before she steps into it, a straight car's horn is the band along
 its line and a turning car's follows its arc. The crowd hands every car in the horn's watch her offset, ahead or
 behind and to either side (`LaneStrategy.find_her_ahead()`), and asks it whether it sounds its horn
@@ -98,7 +98,8 @@ own speed, and at that speed for the rest of the horn), one formula for every ca
 toward her warns her a whole horn before its strike reaches her; a car at its speed counts that speed, and
 is warned no longer for it. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` and not speeding up times it
 from its middle, half a car further: its nose is no danger, and one rolling to a stand beside her would sound
-at every stop, so a car queueing beside her stays silent. Never write the horn's seconds or the watch's px down
+at every stop, so a car queueing beside her stays silent. So does one that slow speeding up with only its horn's
+band over her, a queue car inching into a gap beside her, as on main. Never write the horn's seconds or the watch's px down
 a second time.
 
 **Nearer than that reach, a car does not start toward her** (`CarStrategy._stand_for_her()`): a crowd car

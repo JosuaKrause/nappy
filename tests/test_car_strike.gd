@@ -19,7 +19,7 @@ func run(t: TestRunner) -> void:
 	var covered := 0
 	var wrong: Array[String] = []
 	var unlike: Array[String] = []
-	for half_width: float in [Tuning.CAR_STRIKE_HALF_WIDTH, CarStrike.HORN_HALF_WIDTH]:
+	for half_width: float in [Tuning.CAR_STRIKE_HALF_WIDTH, CarStrategy.HORN_HALF_WIDTH]:
 		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2(3.0, 4.0) / 5.0]:
 			for ahead: float in [-40.0, -0.5, 0.5, 13.0, 25.9, 26.1, 40.0, 90.0, 230.0, 350.0]:
 				for across: float in [-30.0, -28.1, -27.9, -15.0, -14.1, -13.9, -7.0, 0.0, 7.0, 13.9, 14.1, 15.0, 27.9,

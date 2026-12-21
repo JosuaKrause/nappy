@@ -12,8 +12,9 @@ leaves the horn before every strike as it is on main, and costs under one per ce
 for her waits seconds longer and can back up through a junction box behind it.
 
 **The revisions.** Main is 04fca138aa57814cf0710dc6430d1c8c45390340. Here is the branch of the pull request that adds
-this folder (`refs/pull/2479/head`) at the commit that last wrote these files. The walks, the tick and the checks
-without each line were run on both as they are now. The light turning green was recorded on main
+this folder (`refs/pull/2479/head`) at the commit that last wrote these files. The walks and the checks without each
+line were run on both as they are now; the tick on 2c50d761c30b813b5a5ddc1a92a6cb92103012e5, before a car inching off
+beside her below 20 px/s was made silent, a branch of the horn that adds no work. The light turning green was recorded on main
 948017aedf39347c29da341ddb3c7b152752272d and on d59d2909edd6799b858fd2af0f5cb3765ce44acc, the first version of
 this change, whose car standing on her line at a light does what this one's does; the walks on the two mains moved
 every walker and car to the same place on every tick.
@@ -48,14 +49,14 @@ strike reaches, 14 px; "the horn's band" is twice that. Totals over the four cro
 | Walk | Horns | Strikes | Pulled off at her in its path nearer than a horn reaches | Speeding up, her in the horn's band beyond a horn at its speed and within one speeding up | Car-seconds standing with her in its path | Longest such stand (s) | Such stands ended by pulling off at her | Car-seconds under 20 px/s in a junction box |
 |---|---|---|---|---|---|---|---|---|
 | over the main road mid-block | 87 → 87 | 3 → 3 | 0 → 0 | 1 → 1 | 5.4 → 5.4 | 0.3 → 0.3 | 0 → 0 | 59.6 → 59.6 |
-| over the main road at a crosswalk | 88 → 99 | 4 → 4 | 2 → 0 | 17 → 17 | 15.2 → 16.1 | 0.3 → 0.3 | 1 → 0 | 45.8 → 45.8 |
+| over the main road at a crosswalk | 88 → 96 | 4 → 4 | 2 → 0 | 17 → 17 | 15.2 → 16.1 | 0.3 → 0.3 | 1 → 0 | 45.8 → 45.8 |
 | over the main road at a crosswalk, standing in its lane | 55 → 54 | 4 → 4 | 10 → 5 | 38 → 28 | 137.7 → 197.9 | 6.33 → 6.33 | 10 → 5 | 167.1 → 244.1 |
 | over a street mid-block | 59 → 60 | 4 → 4 | 0 → 0 | 1 → 1 | 0.0 → 0.1 | 0 → 0.13 | 0 → 0 | 66.0 → 66.0 |
 | over a street at a crosswalk | 5 → 5 | 0 → 0 | 0 → 0 | 0 → 0 | 136.1 → 136.1 | 0.3 → 0.3 | 0 → 0 | 312.3 → 312.3 |
 | over a street, stopping in its middle | 45 → 47 | 4 → 4 | 0 → 0 | 4 → 4 | 0.0 → 0.0 | 0 → 0 | 0 → 0 | 61.4 → 61.4 |
-| down the main road | 105 → 109 | 1 → 1 | 0 → 0 | 30 → 30 | 3.0 → 3.0 | 0.3 → 0.3 | 0 → 0 | 12.9 → 12.9 |
-| down a street | 60 → 61 | 0 → 0 | 0 → 0 | 22 → 22 | 0.6 → 0.6 | 0.3 → 0.3 | 0 → 0 | 25.4 → 25.4 |
-| **all** | 504 → 522 | 20 → 20 | 12 → 5 | 113 → 103 | 298.1 → 359.2 | 6.33 → 6.33 | 11 → 5 | 750.5 → 827.5 |
+| down the main road | 105 → 108 | 1 → 1 | 0 → 0 | 30 → 30 | 3.0 → 3.0 | 0.3 → 0.3 | 0 → 0 | 12.9 → 12.9 |
+| down a street | 60 → 62 | 0 → 0 | 0 → 0 | 22 → 22 | 0.6 → 0.6 | 0.3 → 0.3 | 0 → 0 | 25.4 → 25.4 |
+| **all** | 504 → 519 | 20 → 20 | 12 → 5 | 113 → 103 | 298.1 → 359.2 | 6.33 → 6.33 | 11 → 5 | 750.5 → 827.5 |
 
 - **On main the pull-offs at her in its path come where a light turns green with her on the main road's crosswalk
   in front of the first car.** Crossing mid-block, none: a car that stood there stood for her on an ordinary
@@ -66,9 +67,12 @@ strike reaches, 14 px; "the horn's band" is twice that. Totals over the four cro
   that car's horn began): eight strikes in the window, the same cars on the same ticks, with 0.3, 0.33, 0.03, 0.27,
   0.13, 0.03, 0.13 and 0.93 s of horn on each side. All eight are of her stepping into the lane of a car already
   moving, which no horn can be early enough for; the other twelve strikes come in the warm-up.
-- **The horns rise by 18**: a car speeding up past her in the horn's band sounds a little earlier than on main, which
+- **The horns rise by 15**: a car fast enough to strike speeding up past her in the horn's band sounds a little earlier than on main, which
   splits or joins a few horns. The walks down a road's middle line, where she is 16 px from each lane's line, in no
-  car's path and inside every car's horn's band, sound as on main or a little more (105 → 109, 60 → 61).
+  car's path and inside every car's horn's band, sound as on main or a little more (105 → 108, 60 → 62).
+- **A car inching off beside her below 20 px/s is silent, as on main**: one that slow, speeding up with only its
+  horn's band over her, counts its horn from its middle at the speed it has. Counted speeding up instead, the walks
+  had 522 horns rather than 519, three more at the main road's crosswalk, the strikes and their horns the same.
 - **Twenty of the 32 walks moved every walker and car to the same place on every tick** (`places`), both walks down
   a road's middle line among them.
 - **The car-seconds in junction boxes** count every car slower than 20 px/s in a box, a turn waited for included.
@@ -107,8 +111,9 @@ streets on both walks, so this is the whole tick on each, not the new lines alon
 
 `without-each-line.txt` is the five suites of the contract (`tests/test_tuning_fairness.gd`, `tests/test_car_strike.gd`
 and the table, `tests/test_tuning_fairness_table_64.gd`, `_96.gd` and `_128.gd`) run with one line of the change
-taken out at a time, all on the revision here: the line, the checks that fail counted by suite, way and what went
-wrong, and the first failure of each. As it stands, every check passes; each of the twelve lines taken out fails
-between 3 and 596 checks.
+taken out at a time: the line, the checks that fail counted by suite, way and what went wrong, and the first failure
+of each. Twelve lines were taken out on 2c50d761c30b813b5a5ddc1a92a6cb92103012e5, whose `src/` and `tests/` are this
+revision's but for a car inching off beside her, and the thirteenth, that car's silence, on the revision here. As it
+stands, every check passes; each line taken out fails between 3 and 596 checks.
 
 Evidence footprint: 10 files, about 1.3 MB.

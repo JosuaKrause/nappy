@@ -8,11 +8,6 @@ extends RefCounted
 ## heading and its speed, and of where she stands. `Crowd._strike()` asks it for the collision and
 ## the day's end; it is a static function so the box can be asked about without a car on the street.
 
-## **How far either side of a car's line its horn's band reaches**, twice the strike's half width: the box a car sounds
-## its horn by (`CarStrategy.sounds_its_horn_at()`), the strike's own length in front of its centre and this wide, so
-## somebody about to step into its path hears it before she is in it.
-const HORN_HALF_WIDTH := Tuning.CAR_STRIKE_HALF_WIDTH * 2.0
-
 ## Whether a car at `centre`, pointing along `heading` at `speed`, strikes somebody standing at `here`.
 static func hits(centre: Vector2, heading: Vector2, speed: float, here: Vector2) -> bool:
 	if speed < Tuning.CAR_STRIKE_MIN_SPEED:
@@ -21,7 +16,7 @@ static func hits(centre: Vector2, heading: Vector2, speed: float, here: Vector2)
 
 ## Whether the box in front of a car at `centre`, pointing along `heading`, `half_width` either side of its line,
 ## covers somebody standing at `here`: the strike's (`hits()`) at `Tuning.CAR_STRIKE_HALF_WIDTH`, the horn's band at
-## `HORN_HALF_WIDTH`.
+## `CarStrategy.HORN_HALF_WIDTH`.
 static func covers(centre: Vector2, heading: Vector2, here: Vector2, half_width: float) -> bool:
 	var offset := here - centre
 	# Only from the car's centre forward: behind it the car is driving away from her.

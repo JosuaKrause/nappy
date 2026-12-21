@@ -1497,10 +1497,11 @@ func car_that_struck_her() -> CrowdAgent:
 ##
 ## **The crowd finds her near the car**, which is a question about the pair of them, and tells the car where she is
 ## against its line (`LaneStrategy.find_her_ahead()`), ahead or behind and to either side, since a car that turns
-## goes where its line does not. **Whether it covers her, and when it sounds, is the car's own**
-## (`LaneStrategy.sounds_its_horn_at()`): by how far its own way goes before its strike covers her, counted while it
-## speeds up over the way it covers speeding up to its own speed, and a horn before it drives off from a stand it
-## made for her (`CarStrategy._way_to()`, `CarStrategy._stand_for_her()`).
+## goes where its line does not. **Whether it sounds, and when, is the car's own** (`LaneStrategy.sounds_its_horn_at()`):
+## by how far its own way goes before its horn's band (`CarStrategy.HORN_HALF_WIDTH`, twice the strike's width) covers
+## her, counted while it speeds up over the way it covers speeding up to its own speed, and a horn before it drives off
+## from a stand it made for her, which its strike's way decides (`CarStrategy._way_to()`,
+## `CarStrategy._stand_for_her()`).
 func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
 	var forward := agent.heading()
 	var offset := here - agent.global_position

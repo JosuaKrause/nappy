@@ -20,9 +20,11 @@ const TABLE_FASTER := 64
 const TABLE_FRAME_SLEEP_USEC := 200
 ## How near the strike box (`CarStrike.hits()`) may come to her on the way a car drove, in px outside it, for the table
 ## to count her as touched rather than clear. Under the 1px by which the table's 15px lies outside the strike's half
-## width, so a car going straight past her there is asked to be clear of her; over how near a car comes whose way
-## covers her for less than a tick's travel, where its arc turns its box's corner away from her, and passes her
-## between two ticks (0.65px, her 10px in front of a turn round 10px on and 14px to its kerb's side).
+## width, so a car going straight past her there is asked to be clear of her; over how near a car comes that passes
+## her between two ticks where its box only grazes her, mostly as its arc turns the box's corner away from her (up
+## to 0.78px, her 15px beside a turn round 70px on). The way a car asks is swept a px at a time: where the sweep finds
+## it covering her the touched car stands and sounds (0.65px, her 10px in front of a turn round 10px on and 14px to
+## its kerb's side), and where it does not the car drives off at once and passes her with its horn's band sounding.
 const GRAZE := 0.9
 
 ## **Wherever a car's own way covers her she is warned in time, and wherever it does not it neither stands nor sounds
@@ -31,11 +33,14 @@ const GRAZE := 0.9
 ## and she stands still. Where it strikes her, its way covered her, and its horn came at least the time to walk the road
 ## before the strike. Where the box it strikes with never came within `GRAZE` of her on the way it drove, it drives off
 ## at once, as from nobody, and sounds no horn at her while it stands; on the move its horn's band, twice as wide
-## as its strike (`CarStrike.HORN_HALF_WIDTH`), sounds at her beside its way while she is on the road, and does on a
-## straight, where every place beside its line the table names is inside that band. Between the two, where the box only touched her as it
-## swung away, between two ticks, either answer is fair and neither is asked: the car answers by the way it will drive,
-## and stands and sounds for her. Each lane and way has cases struck and cases clear, so neither half holds by having
-## nothing to ask.
+## as its strike (`CarStrategy.HORN_HALF_WIDTH`), sounds at her beside its way while she is on the road, and does on a
+## straight, where every place beside its line the table names is inside that band. With her 40px or more from its
+## nose, that horn waits until the car is fast enough to strike: a car inching off beside her slower than that counts
+## its horn from its middle at the speed it has, as on main, which does not reach her that far ahead.
+## Between the two, where the box only grazed her between two ticks (`GRAZE`), either answer is fair and neither is
+## asked: the car stands and sounds where its swept way covers her, and drives off at once, its band sounding as it
+## passes, where it does not; the two lanes of a road can answer one place differently. Each lane and way has cases
+## struck and cases clear, so neither half holds by having nothing to ask.
 func holds_the_table_on(t: TestRunner, road: Array) -> void:
 	var frame_sleep := OS.low_processor_usage_mode_sleep_usec
 	OS.low_processor_usage_mode_sleep_usec = TABLE_FRAME_SLEEP_USEC
@@ -71,7 +76,10 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 						if way == Way.STRAIGHT and met["on the road"]:
 							t.check(met["horn"] >= 0.0,
 									"%s, on the road inside its horn's band of %.0fpx, hears its horn as it passes her (horn %.2fs)"
-									% [what, CarStrike.HORN_HALF_WIDTH, met["horn"]])
+									% [what, CarStrategy.HORN_HALF_WIDTH, met["horn"]])
+							t.check(from_nose < 40.0 or met["horn"] >= met["drives"],
+									"%s, beside its path, hears no horn while it inches off below a speed that can strike (horn %.2fs, fast enough %.2fs)"
+									% [what, met["horn"], met["drives"]])
 			t.check(struck > 0 and spared > 0,
 					"%s in lane %d of a road of %.0fpx strikes her in some cases (%d) and is clear of her in others (%d; %d touched her)"
 					% [Way.find_key(way), lane, street.road_px(), struck, spared, touched])
