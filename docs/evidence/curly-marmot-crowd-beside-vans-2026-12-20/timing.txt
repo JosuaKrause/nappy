@@ -34,3 +34,14 @@ main 3 75007
 toggled 3 75245
 toggled 4 75391
 main 4 74549
+# fourth series: the real-days probe as it now takes its bodies (only those whose strip shuts a lane), main with the probe copied in against this branch at 52a134e81a683e224935e69c10c64508a2f1de38 (a pushed walker kept off the strip, and the walkers' pockets)
+branch 1 76129
+main 1 74685
+main 2 74725
+branch 2 76992
+branch 3 75611
+main 3 75138
+main 4 75045
+branch 4 76294
+# one run of this branch at 52a134e81a683e224935e69c10c64508a2f1de38 with the walkers' pockets left empty (CrowdPockets._short_footways() not called), after the fourth series
+nopockets 1 75344

@@ -1169,13 +1169,22 @@ pocket, so the pocket rule above does not hold it. A walker needs none of this.
 
 **Sealed-off ground has walkers in it, and they keep walking.** *(2026-09-19: "they should be able
 to spawn inside a closed off section but shouldn't stand in one place but instead walk until they
-are forced to turn around (by the environment)".)* There is no walker pocket: a person turns round
-in a stride, so a crossing sealed on all four sides is ground to walk the whole of — down each stub
+are forced to turn around (by the environment)".)* A person turns round in a stride, so a crossing
+sealed on all four sides is ground to walk the whole of — down each stub
 to the barrier on the end of it, about-face, and back out into the next one. The morning places
 walkers there like any street and a recycle lands them there like any street. What used to make
 that ground look like a trap was walkers giving a street up from a junction away and pacing the
 one junction they had left, which is fixed where it was caused — see "The crowd goes round a seal"
 above — rather than by emptying the ground of people.
+
+**The one walker pocket is a stretch of sidewalk too short to walk.** Two bodies that each shut
+their footway to the crowd's walkers, a few tiles apart on one sidewalk, leave the stretch between
+them with no way out and no junction in it. A walker turns round on entering the last open tile, so
+on a stretch of two tiles (`CrowdPockets.WALKER_POCKET_TILES`) it has a tile or none to walk and
+about-faces every time its stride allows: the back and forth a walker with nowhere to go must not
+do (PLAYTEST-66). No walker is placed there, morning or recycle, and one already there when the
+second body comes walks on until it is further than `OUT_OF_SIGHT` from the camera and is recycled
+then, as a sealed-in car is. A longer stretch is walked to each end like any sealed-in ground.
 
 **The morning's own placement is unpacked before the first frame is drawn.** Every car is placed
 without consulting the ones already placed, so some of them start inside each other, and the

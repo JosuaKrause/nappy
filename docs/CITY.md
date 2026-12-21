@@ -2676,18 +2676,20 @@ is loud, and the reason a park is quiet.
   carriageway once per day from the same `CityMap.held_streets()` the crowd already reads, and labels every
   connected piece that reaches at most one junction. A car's placement — the morning's and every
   recycle after it — refuses a spot inside one the way it refuses a spot with no room, because a
-  car cannot turn round against a barrier and one stopped nose-on holds its queue. **A walker has
-  no pocket.** It turns in a stride wherever it meets a barrier, so closed-off ground carries
-  walkers like any street: they walk each stub to the barrier on its end and come back, and a
-  closed street reads as closed by its barriers and its missing traffic, not by missing people.
+  car cannot turn round against a barrier and one stopped nose-on holds its queue. **A walker's
+  only pocket is a stretch of sidewalk too short to walk** that two bodies shut at both ends
+  (MECHANICS, "The one walker pocket"). Otherwise it turns in a stride wherever it meets a barrier,
+  so closed-off ground carries walkers like any street: they walk each stub to the barrier on its
+  end and come back, and a closed street reads as closed by its barriers and its missing traffic,
+  not by missing people.
 
 - **And whoever is sealed in leaves, at the first moment nobody is watching.** A seal that goes up
   under somebody already standing there is the one case a placement cannot prevent, so an agent in a
-  pocket, which is only ever a car, is recycled like anybody who has left the field — but only
+  pocket is recycled like anybody who has left the field — but only
   once it is more than
   `OUT_OF_SIGHT` from the camera, which is *nothing vanishes while you are looking at it* again. In
-  view it stands exactly where the seal caught it — no step, no steering, no turn — so a sealed
-  crossing holds a car or two standing rather than shunting between its seals. The distance
+  view a car stands exactly where the seal caught it — no step, no steering, no turn — so a sealed
+  crossing holds a car or two standing rather than shunting between its seals; a walker walks on. The distance
   is measured from `CrowdField.centre_point()`, which is the player, and the field's own edge is
   twice as far out — so this and the recycle of a car a body is put down on near her (day 13's
   swapped roadblock, an added mast, a place put on her route, a siting moved;

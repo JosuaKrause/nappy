@@ -157,7 +157,9 @@ cost of the one lookup it made for the bodies alone. Nobody else asks it: a figu
 own is stopped by the strip itself. A walker she pushes is kept off it too (`Crowd._pushed`), and,
 like a body's tile, it is ground a walker standing in may walk off (`Mover.LEFT_FROM_INSIDE`). A body
 known only by its tiles (`obstruct_tiles()`) shuts no walker lane, since it has no stance to read the
-strip from.
+strip from. Two such bodies a few tiles apart on one sidewalk shut the stretch between them at both
+ends; one of at most two tiles is a walkers' pocket (`CrowdPockets.holds_a_walker()`), refused to
+placement and left unseen, since a walker there only about-faces (PLAYTEST-66).
 
 **A car's lane is half the road, whatever the road's width, so its line need not be a tile's
 middle** (`StreetLane`): on a road three tiles wide each lane is 48px and its line 24 from its curb.

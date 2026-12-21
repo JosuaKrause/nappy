@@ -4,7 +4,8 @@
 shut to the crowd's walkers), walkers no longer slip by behind a van parked on a street running across, where it leaves
 20 px on today's sidewalk of 64 and 27 px on the player's of 72; they turn round short of it. Nothing piles up at a
 van on the hand-drawn streets: fewer walkers stand near it and fewer bump into each other there (`beside-vans.txt`).
-The crowd's step is a few tenths of a percent over main's, inside the spread of main's own runs (`timing.txt`).
+The crowd's step on real days is 1.2% over main's at the least of four alternating rounds, every round of this
+branch above every round of main (`timing.txt`, fourth series).
 
 **Its limits:** the stills are one van on one street of one city (seed 7132, day 2), the crowd started round it and
 photographed whenever a walker was on its sidewalk within 72 px of it, so they are a selection of moments, not a
@@ -15,7 +16,7 @@ the street, which the probe's hidden layers leave undrawn.
 
 **Where:** main at 948017aedf39347c29da341ddb3c7b152752272d; this branch at 52a093d0b5fae6ce845d270b17ad479648410bfa
 (and `refs/pull/N/head` of its pull request, N as the pull request names it) for the stills and `beside-vans.txt`, at
-5fa94a97fac5af9c75d2a2929b65ef146c0cb4b1 for `real-days.txt`, and as `timing.txt` says for each series of times. The probes
+52a134e81a683e224935e69c10c64508a2f1de38 for `real-days.txt`, and as `timing.txt` says for each series of times. The probes
 were copied into a detached checkout of main to run there.
 
 ## The files
@@ -37,12 +38,15 @@ Footprint: 7 files.
   6 and 11, two parked bodies a day on a street across that leave a strip holding a lane's line narrower than she is
   (delivery vans and skips; a moving van's edge is on the lane's line on today's sidewalk, so it shuts nothing new),
   the crowd started round each for 30 s. The floor is the same on both (42.85), contacts are 4347 on main and 4312
-  here, flow 5978 and 5971. Walkers beside a body are 9 frames on main and 160 here, all but 9 of them one walker: on
-  seed 4242's day 2 a second skip stands three tiles along the same sidewalk, the crowd starts a walker on the two
-  tiles between them, and with both strips shut, a pocket of sidewalk with no way out, it turns round over and over
-  within 5 px of the first skip's strip for the whole 30 s. On main no walker stood there in those 30 s.
-- `timing.txt`: the crowd's step summed over that probe's 24 runs at the commits it names, which took the first two
-  parked bodies a day on a street across whatever their strip, main and this branch alternating, the order of each
+  here, flow 5978 and 5937, and walkers beside a body 9 frames on both. Before the walkers' pockets, this branch had
+  160 beside-frames, 151 of them one walker: on seed 4242's day 2 a second skip stands three tiles along the same
+  sidewalk, the crowd started a walker on the two tiles between them, and with both strips shut it paced there for
+  the whole 30 s (a rig of two tiles between two vans paces 35 px, an about-face every 0.6 s). That stretch is now a
+  walkers' pocket and nobody is started on it.
+- `timing.txt`: the crowd's step summed over that probe's 24 runs at the commits it names. The first three series
+  took the first two parked bodies a day on a street across whatever their strip; the fourth takes the bodies above,
+  against this branch with the pushed walker and the walkers' pockets, and one run with the pockets left empty
+  follows it (75344, between main's rounds and this branch's). Main and this branch alternate, the order of each
   round reversed every other round. The machine has 24 cores and its one-minute load stayed between 0.6 and 2.5 while
   they ran, one Godot run at a time.
 
