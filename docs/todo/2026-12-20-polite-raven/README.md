@@ -10,7 +10,6 @@ after: 2026-12-20-fluffy-marten
 **Read as** (the assistant's reading, not the player's words):
 - Her and the stroller are drawn in sixteen ways in place of eight, and nothing else is: the crowd, the cars and every other family keep eight ("not everything needs this treatment"). The pictures are rendered from the models the eight come from, so the hands meet the bar exactly in each, as the player noticed they do now. A turn of 90 degrees then passes through three pictures in place of one, and a walk at an angle between two keys is within 11 degrees of its true heading in place of 22.
 - Blending two pictures during a turn is not built. Her hands sit in different places in each picture and a blend would show two sets of hands.
-- **The carrying pictures are in too (the filer's reading, not the player's words):** she carrying the baby in the escape is the player too and jumps the same way, so the carrying pictures get sixteen ways as well; the item says so.
 - What is built (read in the code): her facing turns continuously (`Stroller.FACING_TURN_SPEED`, 12 radians a second) and the picture is one of eight chosen by `EightDirection` (`SECTOR_DEGREES`, 22.5, a sector 45 degrees wide; `HYSTERESIS_DEGREES`, 5, a hold at each boundary so float noise cannot flicker it), through `PushingFigure`, one picture per way, from the `mother` and `father` atlas groups in `assets/atlases/membership.json`.
 
 **It comes after the render tool (the filer's sequencing, a proposal).** Sixteen ways is a re-render of the parents and the stroller, and the player asked for the tool that renders families in one command in the same note ("would be cool to have a script to recreate one or more or all textures from models"), but as a wish and not as a gate on the sixteen ways. So the `after:` line naming fluffy-marten, "One command renders the modelled families again and bakes their sheets", is the filer's; if the player prefers the re-render done first by hand, the line goes.
@@ -25,3 +24,5 @@ after: 2026-12-20-fluffy-marten
 
 **Items.**
 1. [sixteen-ways-for-her-and-the-stroller.md](sixteen-ways-for-her-and-the-stroller.md)
+
+**Her carrying the baby in the escape is not here.** The carrying pictures are the drawn `art/rig/<parent>_carrying_*.svg` set, which the render tool cannot reach; the entry bouncy-lark, "Her carrying the baby in the escape is turned sixteen ways", files them (the orchestrator's reading).
