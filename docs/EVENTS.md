@@ -991,7 +991,10 @@ it moves by (see "Every mover is stopped by what stops her" below). It is taken 
 instances, since the crowd is steered across the whole map while an instance only exists within
 `Tuning.EVENT_STREAM_RADIUS` of the player. A piece stands on the tiles whose **middle** it covers
 (`GroundShape.tiles_under()`), since every lane is travelled down its own centre line: a van
-parked on a street running up stands between the sidewalk's two tiles and takes both. The exemptions
+parked on a street running up stands between the sidewalk's two tiles and takes both. Beside it the record
+holds the sidewalk lanes shut to the crowd's walkers, each whose line lies in a strip the body leaves free
+narrower than she is wide (`BodyStance.lanes_beside_it_she_cannot_pass()`, from `SidewalkStance`; see
+docs/MECHANICS.md), and the car lanes it shuts (`ShutLanes`). The exemptions
 below are the rows the record leaves out, plus one the crowd has its own answer for already: a
 door body holds walkers at the gatehouse and cars at the boom. A hard seal's and a region wall's bodies
 are in the record like any other, because they are what a walker walks up to; a car is turned a
@@ -1416,7 +1419,8 @@ makes sense against one of them asks for it.
 **One function says it**: `SidewalkStance.of(row, street, offset)` (`src/events/data/sidewalk_stance.gd`), for a
 street of any width, with the strip it leaves free on either side. The body that collides (`BodyStance`), the row's
 role (`EventDef.shuts_its_sidewalk()`), the row's own check on load (`SidewalkStance.refusal_of()`, asked by `EventDef.validate()`) and the room
-kept round her (`EventDef.stands_off_its_tile_by()`) all ask it.
+kept round her (`EventDef.stands_off_its_tile_by()`) all ask it, and so do the sidewalk lanes the crowd's walkers
+keep off beside a body (`SidewalkStance.lanes_she_cannot_pass()`): a lane whose line lies in a strip under her 28px.
 
 | The row wants | On a street running up the screen | On a street running across it |
 |---|---|---|

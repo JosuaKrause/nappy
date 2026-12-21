@@ -708,7 +708,8 @@ street that does not go through. What stands *in* a street for the day is a seco
 two kinds are asked it at different distances: a car reads a held segment and any body on its own
 lane from the last junction, because its turn needs a junction box, while a walker walks into a
 street that is shut further along and turns where it meets the body itself — a soft seal's
-sidewalks, or the tiles whose middle a stationary solid body covers (`CityMap.obstructed_tiles`).
+sidewalks, or the tiles whose middle a stationary solid body covers (`CityMap.obstructed_tiles`) and the
+sidewalk lanes beside it whose line lies in a strip it leaves narrower than she is wide.
 See docs/MECHANICS.md, "The crowd goes round a seal".
 
 The zebras on a zone's edge are the case that looks obvious and is not. A crossing sits where a

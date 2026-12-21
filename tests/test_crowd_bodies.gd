@@ -698,7 +698,7 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 ## her 28. The lane along the houses has its line 16px from that edge, inside the strip, so it is shut to the crowd's
 ## walkers as the van's own tile is (`BodyStance.lanes_beside_it_she_cannot_pass()`), the footway is shut, and a walker
 ## coming along the houses turns round short of the van rather than slipping by behind it. The lane of the sidewalk
-## across the road is not touched.
+## across the road is not touched. The van is recorded the way a live one is (`EventSpawner.record_the_body()`).
 func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
 	var run := a_straight_run(map, Lattices.game().block(), false)
@@ -710,9 +710,10 @@ func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: 
 	var body_at := run.y + 5
 	var row := Shipped.rows().by_id("delivery_van")
 	var curb: int = street.sidewalk_lanes()[1]
-	var stance := BodyStance.of(map, row, Vector2(map.grid().columns().middle_of(body_at),
-			CrowdLanes.lane_centre(street, run.x, curb)), Vector2.RIGHT)
-	map.obstruct_body(1, EventSpawner.footprint_of(stance), EventSpawner.lanes_shut_by(map.lattice(), stance))
+	var at := Vector2(map.grid().columns().middle_of(body_at), CrowdLanes.lane_centre(street, run.x, curb))
+	var stance := BodyStance.of(map, row, at, Vector2.RIGHT)
+	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows()).on(map))
+	EventSpawner.new(world, WarningBoard.new(world)).record_the_body(1, row, at, Vector2.RIGHT)
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
 	var walker := place_on(crowd, map, CrowdAgent.Kind.WALKER, run.x, 0, map.grid().columns().start_of(run.y) + 4.0,

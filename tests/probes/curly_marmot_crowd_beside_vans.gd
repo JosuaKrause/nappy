@@ -2,14 +2,15 @@ extends RefCounted
 ## Measurement probe for curly-marmot's step C, the crowd does not walk where she cannot: **where the crowd's walkers go
 ## beside a parked delivery van**, on today's streets (`Lattices.game()`) and on the ones the player chose
 ## (`Lattices.the_players_streets()`), on a street running up and one running across, the van on each sidewalk. The van
-## is recorded as the day records a body (`BodyStance.of()`, `EventSpawner.footprint_of()`,
-## `EventSpawner.lanes_shut_by()`) on a hand-drawn map of streets (`StreetMap.full()`), and a day's crowd walks round it
-## for `SECONDS` from each of `MORNINGS`. One line a case:
+## is recorded as the day records a body (`EventSpawner.record_the_body()`, which stands it with `BodyStance.of()`) on a
+## hand-drawn map of streets (`StreetMap.full()`), and a day's crowd walks round it for `SECONDS` from each of
+## `MORNINGS`. One line a case:
 ##
 ##     BESIDE <streets> <up|across> <low|high> free <behind>/<in front> narrow <frames> <walkers> inside <frames>
 ##            passes <n> beside <walkers> near <frames> contacts <frames>
 ##
-## - `free`: the px the van leaves on the side up the screen or to the left, and on the other (`SidewalkStance`);
+## - `free`: the px the van leaves on the side up the screen or to the left, and on the other, its body's half width
+##   either side of where it stands;
 ## - `narrow`: walker-frames, and walkers, standing beside the van on its sidewalk in a strip it leaves free that is
 ##   narrower than she is (`SidewalkStance.HER_WIDTH`, 28px), the strip read across the sidewalk at the walker's own
 ##   place along it; `inside`: walker-frames inside the van's body;
@@ -82,11 +83,11 @@ func _walk_beside(t: TestRunner, lattice: StreetLattice, van: EventDef, vertical
 	var at := Vector2(across, along) if vertical else Vector2(along, across)
 	var way := Vector2.DOWN if vertical else Vector2.RIGHT
 	var stance := BodyStance.of(map, van, at, way)
-	map.obstruct_body(1, EventSpawner.footprint_of(stance), EventSpawner.lanes_shut_by(map.lattice(), stance))
-	var sidewalk := SidewalkStance.of(van, street, curb)
-	line.free_low = sidewalk.free_low()
-	line.free_high = sidewalk.free_high()
+	_spawner_on(map).record_the_body(1, van, at, way)
 	var low_edge := street.sidewalk_middle_px(curb) - street.sidewalk_px() * 0.5
+	var into := street.into_px(stance.center().x if vertical else stance.center().y) - low_edge
+	line.free_low = into - van.body().half_across_its_street()
+	line.free_high = street.sidewalk_px() - into - van.body().half_across_its_street()
 	var reach := 0.0
 	for piece in stance.pieces():
 		reach = maxf(reach, absf((piece.center() - stance.center()).dot(way)) + piece.ground_shape().reach())
@@ -163,3 +164,8 @@ static func _covered(stance: BodyStance, place: Vector2, across: float, vertical
 		if piece.ground_shape().covers(point, piece.center(), piece.axis()):
 			return true
 	return false
+
+## A spawner over `map`, which records a body the way a live one is recorded.
+static func _spawner_on(map: CityMap) -> EventSpawner:
+	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows()).on(map))
+	return EventSpawner.new(world, WarningBoard.new(world))

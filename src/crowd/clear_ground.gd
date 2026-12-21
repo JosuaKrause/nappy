@@ -35,7 +35,7 @@ const _KNOWN := 128
 
 ## The layers that stop a walker, a car, and both first.
 var _closed_today := Mover.of(Mover.CLOSED)
-var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.BODIES | Mover.WALKER_LANES)
+var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.WALKER_GROUND)
 var _car_up_today := Mover.in_a_lane(true, Mover.CLOSED)
 var _car_across_today := Mover.in_a_lane(false, Mover.CLOSED)
 
