@@ -8,7 +8,7 @@ For the queue entry azure-elk, "the timings and the noise scale with the city", 
 
 ## 1. The rule
 
-**A noise is priced by plain px. The radii of a row's noise are multiplied by `Tuning.NOISE_REACH_SCALE`, 1.0 until T3 and 1.25 from it, when the catalogue drafts the row.** Every reader then reads px, as today.
+**A noise is priced by plain px. The radii of a row's noise are multiplied by `Tuning.NOISE_REACH_SCALE`, 1.0 until T3 and 1.25 from it, when the catalogue drafts the row.** Every reader then reads px, as today. T3 waits for the build of the speed rule of the entry snowy-ferret, which may change how far a noise reaches up and down the screen (its README, "Where it meets azure-elk").
 
 - A deadly core, the leaf blower's loud core (the wider sidewalk's width, 80 px, since it reaches across the sidewalk he stands on), a body, a catch and a hold are not multiplied; nor is a row that chases her (seven rows) or the last day's explosion, which keep their reach, and a row with no noise stays as it is. The crowd's own fields stay.
 - At 1.0 the game runs today's arithmetic from the step that adds the number.
