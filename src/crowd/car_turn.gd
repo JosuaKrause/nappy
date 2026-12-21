@@ -222,22 +222,24 @@ func _tangent_seen_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
 	return UnshortenedGround.seen(Vector2(-sin(angle), cos(angle)) * _spin)
 
-## **Whether a car on this turn leaves somebody standing at `here` behind it**, from where it has got to on the arc
-## on: its strike (`CarStrike.hits()`) reaches her nowhere on the rest of the arc, asked at each px of it, and it
-## lands with her behind its exit heading. What a car committed to a turn stands and sounds its horn for
-## (`CarStrategy._turns_off_before()`): her on its line past where the arc begins is somebody it never reaches,
-## while the first moments of the arc still carry its nose on toward her, further on a wider circle and on one
-## seen across the screen, where the arc is not shortened. The straight run-up before the arc is the car's own
-## line, and not asked here.
-func leaves_behind(here: Vector2) -> bool:
-	if (here - point_at(length())).dot(heading_at(length())) > 0.0:
-		return false
+## **How far a car on this turn goes, from where it has got to on the arc, before its strike first covers somebody
+## standing at `here`**, or `INF` for not within `within` px: round the rest of the arc, its strike box
+## (`CarStrike.hits()`) asked at each px of it, and then straight on down the line of the lane it lands in, which it
+## steers onto from wherever its arc ends (`CarStrike.straight_on_until()`). Measured as the car's wheels roll it,
+## which is what its speed covers. What a car committed to a turn stands and sounds its horn by
+## (`CarStrategy._way_to()`): the arc carries its strike sideways off its old line, over somebody beside it on the
+## side it swings to and off somebody on it further on.
+func strikes_after(here: Vector2, within: float) -> float:
 	var at := _travelled
-	while at < length():
+	while at < length() and at - _travelled <= within:
 		if CarStrike.hits(point_at(at), heading_at(at), Tuning.CAR_STRIKE_MIN_SPEED, here):
-			return false
+			return at - _travelled
 		at += 1.0
-	return true
+	var heading := heading_at(length())
+	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
+	var on := CarStrike.straight_on_until((here - point_at(length())).dot(heading),
+			(here.x if exit_vertical else here.y) - line)
+	return length() - _travelled + on if length() - _travelled + on <= within else INF
 
 ## Where the car ends up along the corridor it is joining, as that lane's own queue position — what
 ## a turn has to reserve, since a turn is a placement into somebody else's queue.

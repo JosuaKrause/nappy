@@ -1493,21 +1493,18 @@ func car_that_struck_her() -> CrowdAgent:
 ## below, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
 ## short instead.
 ##
-## **The crowd finds her in front of the car**, which is a question about the pair of them, and tells the car
-## (`LaneStrategy.find_her_ahead()`): a car stands for her where it could not warn her in time if it pulled
-## off (`CarStrategy._stand_for_her()`). **When it sounds is the car's own** (`LaneStrategy.sounds_its_horn_at()`),
-## from the way it would cover in `seconds`: timed from its nose, counted while it speeds up over the way it
-## covers speeding up to its own speed, and a horn before it drives off from a stand it made for her.
+## **The crowd finds her near the car**, which is a question about the pair of them, and tells the car where she is
+## against its line (`LaneStrategy.find_her_ahead()`), ahead or behind and to either side, since a car that turns
+## goes where its line does not. **Whether it covers her, and when it sounds, is the car's own**
+## (`LaneStrategy.sounds_its_horn_at()`): by how far its own way goes before its strike covers her, counted while it
+## speeds up over the way it covers speeding up to its own speed, and a horn before it drives off from a stand it
+## made for her (`CarStrategy._way_to()`, `CarStrategy._stand_for_her()`).
 func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
 	var forward := agent.heading()
 	var offset := here - agent.global_position
-	var ahead := offset.dot(forward)
-	var across := offset.dot(Vector2(-forward.y, forward.x))
-	if ahead <= 0.0 or absf(across) > Tuning.CAR_STRIKE_HALF_WIDTH * 2.0:
-		return false
 	var strategy := agent.lane().strategy()
-	strategy.find_her_ahead(ahead, across, seconds)
-	if not strategy.sounds_its_horn_at(ahead, seconds):
+	strategy.find_her_ahead(offset.dot(forward), offset.dot(Vector2(-forward.y, forward.x)), seconds)
+	if not strategy.sounds_its_horn_at(seconds):
 		return false
 	if _bus and not agent.mood().is_startled():
 		_bus.car_near_miss.emit(here)

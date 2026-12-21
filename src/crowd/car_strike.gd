@@ -18,3 +18,14 @@ static func hits(centre: Vector2, heading: Vector2, speed: float, here: Vector2)
 	if along < 0.0 or along > Tuning.CAR_STRIKE_HALF_LENGTH:
 		return false
 	return absf(offset.dot(Vector2(-heading.y, heading.x))) <= Tuning.CAR_STRIKE_HALF_WIDTH
+
+## **How far a car driving straight on goes before its strike first covers somebody `ahead` px in front of its
+## centre and `across` px to the side of its line**, or `INF` for never: `ahead - CAR_STRIKE_HALF_LENGTH`, and nothing
+## for somebody inside the box already, for somebody within its half width of the line and not behind its centre.
+## The box only slides along the line, so this is `hits()` asked at every point of a straight way, worked out
+## rather than asked (`tests/test_car_strike.gd` holds the two together). What a car's way to her is on a straight
+## (`CarStrategy._way_to()`), and on the straight a turn lands it on (`CarTurn.strikes_after()`).
+static func straight_on_until(ahead: float, across: float) -> float:
+	if ahead < 0.0 or absf(across) > Tuning.CAR_STRIKE_HALF_WIDTH:
+		return INF
+	return maxf(0.0, ahead - Tuning.CAR_STRIKE_HALF_LENGTH)
