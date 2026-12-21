@@ -14,10 +14,10 @@
 - placements and lengths stated as a walk's time;
 - the day's length.
 
-**What it picks from the assistant's note on inbox #2502** (open to the player's overturn, and to be checked by the design): one rule in one place for speeds and distances alike, reach measured on the ground; the share about 0.64; the longer walks measured and the day given more time if it needs it. How deep a block is stays open (below), so the design holds for any depth.
+**What it picks from the assistant's note on inbox #2502** (open to the player's overturn, and to be checked by the design): one rule in one place for speeds and distances alike, reach measured on the ground; the share about 0.64; the longer walks measured and the day given more time if it needs it. 
 
 **What the design settles or states:** where the one rule lives; the share each walking model's pictures need (the camera angles in the README); the noise's shape against azure-elk's circle; the rows of the signed plans it changes, curly-marmot's section 4 among them; what is measured again (the day's clock, the noise peaks, the horn's times) and which step of golden-pelican or sandy-penguin already measures it; what chases her and the last day's explosion, whose reach azure-elk keeps.
 
-**Not decided, and not the design's to decide:** whether blocks are less deep (pull request #2503) and which walk clip is a walk whose foot stays put (pull request #2504). The design is written for the answer there is when it starts, and says what another answer changes.
+**The two shares are settings** given when the game starts, one for speeds and one for distances (inbox #2514 in olive-hawk), so each build step is something the player can play with other values. **How deep a block is** belongs to the entry downy-bunny, deeper than today's plan and not less (inbox #2506 in olive-hawk); the design holds at any depth.
 
-**What is judged:** by the player, in play: that a walk, a chase and a noise feel the same in every direction, and that no foot slides.
+**What is judged:** by the player, in play: which two shares they want, and that a walk, a chase and a noise feel the same in every direction.
