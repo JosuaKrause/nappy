@@ -16,12 +16,15 @@ extends RefCounted
 ##   by its distance to the nearest tile she can.
 ## - `ROUTE`: every route of the day's tree (`RouteTree.branches()`) still joins its home end to its calm end over tiles
 ##   she may stand on (`WorldMap.passable()`, `Mover.on_foot()`) with the day's bodies on record, and over ground her
-##   body fits through: cells of `CELL` px on an open tile of the route whose middle keeps `Tuning.PLAYER_BODY_RADIUS`
-##   from every tile that is not open and from every solid piece standing still (`BodyStance.of_plan()`), a door's
-##   bodies aside, since she is let through a door. On the first `WALKS_A_DAY` routes that fit, she, the rig of
-##   `scenes/player/stroller.tscn`, walks that way whole, from the home's end to the calm end and back, sliding along
-##   what she meets, the events streamed in round her as she goes. `WALK stopped` names each place she is held, its
-##   seed, day and tile and what held her: what holds her where her body fits is what the plan does not know of.
+##   body fits through: cells of `CELL` px on an open tile of the route whose middle (`_cell_middle()`) keeps
+##   `Tuning.PLAYER_BODY_RADIUS` from every tile that is not open and from every solid piece standing still
+##   (`BodyStance.of_plan()`), a door's bodies aside, since she is let through a door. On the first `WALKS_A_DAY`
+##   routes that fit, she, the rig of `scenes/player/stroller.tscn`, walks that way whole, from the home's end to the
+##   calm end and back, sliding along what she meets, the events streamed in round her as she goes (`_walk()`).
+##   `WALK stopped` names each place she is held, its seed, day and tile and what held her: what holds her where her
+##   body fits is what the plan does not know of. Apart from it, `WALK turned-at` counts the legs whose end her pram,
+##   ahead of her, met first, and `WALK through-a-door` the doors whose bodies held her, which the game holds her at
+##   and lets her through.
 ## - `SEAL`: every hard seal and every region wall leaves no strip of 28 px or more across its street
 ##   (`SpanningStreets.pieces_of()`), and every soft seal leaves none on the sidewalk it stands on and leaves its
 ##   roadway open.
@@ -49,6 +52,8 @@ const SAMPLE := 2.0
 ## Her step on a walk, in px, and how near a tile's middle she has to come.
 const WALK_STEP := 4.0
 const ARRIVED := 6.0
+## What the engine's margin round a body adds to how far short the pram holds her, in px.
+const PRAM_MARGIN := 1.0
 ## How fine her way is planned, in px, and every how many of its cells she is walked to.
 const CELL := 6.0
 const WAYPOINT_EVERY := 4
@@ -82,7 +87,7 @@ func run(t: TestRunner) -> void:
 		_lattice_name = name
 		var started := Time.get_ticks_msec()
 		for city_seed in seeds:
-			_a_city(t, lattices[name], city_seed)
+			await _a_city(t, lattices[name], city_seed)
 		var keys := _counts.keys()
 		keys.sort()
 		for key: String in keys:
@@ -121,6 +126,7 @@ func _a_city(t: TestRunner, lattice: StreetLattice, city_seed: int) -> void:
 		rng.seed = hash("uneven-events:%d:%d" % [city_seed, day])
 		var consumed: Array[String] = []
 		events.start_day(DaySpec.for_day(day), rng, consumed, map.doorstep_world_position())
+		await _let_the_day_before_go(t, city)
 		events.draw_the_ground_round(map.world_size() * 0.5, map.world_size().length())
 		var plans: Array[EventPlan] = []
 		for plan in events.plans():
@@ -134,6 +140,15 @@ func _a_city(t: TestRunner, lattice: StreetLattice, city_seed: int) -> void:
 		_ask_the_routes(city, map, plans, city_seed, day)
 		_ask_the_crowd(city, map, day, city_seed)
 	city.free()
+
+## **Lets a frame pass with the city held still**, so that what the start of a day took out of the day before
+## (`EventManager._clear()`, each event by `EventInstance.take_out()`, a `queue_free()`) is gone, its body with it, as
+## the frames between two days make it gone in the game. Without it every day's bodies stood on into the next days'
+## walks, since the probe ran in one frame. Nothing in the city ticks in the frame.
+func _let_the_day_before_go(t: TestRunner, city: City) -> void:
+	city.process_mode = Node.PROCESS_MODE_DISABLED
+	await t.get_tree().process_frame
+	city.process_mode = Node.PROCESS_MODE_INHERIT
 
 # ------------------------------------------------------------------------------ where it stands ---
 
@@ -471,14 +486,14 @@ func _her_path(map: CityMap, route: Array, blockers: Dictionary) -> PackedVector
 	var ends := {}
 	for tile in _tiles(cells.rect_of(route[0])):
 		ends[tile] = true
+	var grid := map.grid()
 	var free := {}
 	var is_free := func(c: Vector2i) -> bool:
 		if not free.has(c):
-			free[c] = _she_fits(map, (Vector2(c) + Vector2(0.5, 0.5)) * CELL, on_route, blockers)
+			free[c] = _she_fits(map, _cell_middle(grid, c), on_route, blockers)
 		return free[c]
 	var came_from: Dictionary[Vector2i, Vector2i] = {}
 	var queue: Array[Vector2i] = []
-	var grid := map.grid()
 	for tile in _tiles(cells.rect_of(route[route.size() - 1])):
 		var rect := grid.rect_of(Rect2i(tile, Vector2i.ONE))
 		var c := Vector2i((rect.get_center() / CELL).floor())
@@ -491,7 +506,7 @@ func _her_path(map: CityMap, route: Array, blockers: Dictionary) -> PackedVector
 	while head < queue.size():
 		var c := queue[head]
 		head += 1
-		var at := (Vector2(c) + Vector2(0.5, 0.5)) * CELL
+		var at := _cell_middle(grid, c)
 		if at.distance_to(goal) < nearest:
 			nearest = at.distance_to(goal)
 			_last_reached = "nearest at tile %s, %.0f px short" % [map.world_to_tile(at), nearest]
@@ -500,7 +515,7 @@ func _her_path(map: CityMap, route: Array, blockers: Dictionary) -> PackedVector
 			var back := c
 			while came_from[back] != back:
 				back = came_from[back]
-				path.append((Vector2(back) + Vector2(0.5, 0.5)) * CELL)
+				path.append(_cell_middle(grid, back))
 			path.reverse()
 			return path
 		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
@@ -509,6 +524,19 @@ func _her_path(map: CityMap, route: Array, blockers: Dictionary) -> PackedVector
 				came_from[next] = c
 				queue.append(next)
 	return PackedVector2Array()
+
+## **Where the cell `c` asks whether she fits**: its middle, moved onto the middle line of its tile, across or along,
+## where that line runs through the cell. So every tile is asked along its middle lines, and an opening one tile wide
+## between two that are not open, which leaves her middle a band of a few px about its middle line (4 px on a tile of
+## 32), is found whatever the cells' size.
+static func _cell_middle(grid: TileGrid, c: Vector2i) -> Vector2:
+	var at := (Vector2(c) + Vector2(0.5, 0.5)) * CELL
+	var tile_middle := grid.middle_of(grid.tile_at(at))
+	if absf(tile_middle.x - at.x) <= CELL * 0.5:
+		at.x = tile_middle.x
+	if absf(tile_middle.y - at.y) <= CELL * 0.5:
+		at.y = tile_middle.y
+	return at
 
 ## Whether her middle fits at `at`: on an open tile of the route, her half width from every tile that is not open and
 ## from every piece of `blockers`.
@@ -532,16 +560,28 @@ func _she_fits(map: CityMap, at: Vector2, on_route: Dictionary, blockers: Dictio
 			return false
 	return true
 
-## Walks her along `path` and back, as the header says.
+## **Walks her along `path` and back**, as the header says, leg by leg: to every corner of the path and to every
+## `WAYPOINT_EVERY`th cell between, so that each leg runs along one row or column of the cells the path was planned
+## over, which keep her body clear. Her pram is set ahead of her the way she goes, as the game sets it
+## (`Stroller._physics_process()`: on her own circle's edge, along her facing), so it reaches
+## `Stroller.PRAM_BODY_RADIUS` past her body into ground the path keeps clear of her body only. A leg that ends with
+## the pram against what is ahead, no further short than that, has met what she turns at, as a player turns at the
+## end of a street, and is counted as `WALK turned-at`. One held by a door's body is `WALK through-a-door`: the planned
+## way goes through a door, as she is let through one, and the game holds her there, at its hut or post until it sets
+## her down past it, at its lowered boom until a car raises it (`_is_a_door_part()`), so the rig sets her down at the
+## first end of a leg past the door's bodies, where her body stands in none (`_stands_in_a_door()`), and walks on. One that ends any other way short of its end is
+## `WALK stopped`, counted too by whether her body or the pram was held. The rig turns her pram at once where the game
+## swings it over a few ticks.
 func _walk(city: City, map: CityMap, path: PackedVector2Array, city_seed: int, day: int) -> void:
 	var events := RunCity.events(city)
 	var her: Stroller = STROLLER.instantiate()
 	city.add_child(her)
 	her.set_physics_process(false)
 	var pram := her.get_node("PramCollisionShape2D") as CollisionShape2D
-	var there_and_back := PackedVector2Array()
-	for i in range(0, path.size(), WAYPOINT_EVERY):
-		there_and_back.append(path[i])
+	var there_and_back := PackedVector2Array([path[0]])
+	for i in range(1, path.size() - 1):
+		if i % WAYPOINT_EVERY == 0 or (path[i] - path[i - 1]).normalized() != (path[i + 1] - path[i]).normalized():
+			there_and_back.append(path[i])
 	there_and_back.append(path[path.size() - 1])
 	var back := there_and_back.duplicate()
 	back.reverse()
@@ -550,9 +590,15 @@ func _walk(city: City, map: CityMap, path: PackedVector2Array, city_seed: int, d
 	events.stream_around(her.global_position)
 	var streamed_at := her.global_position
 	_count("WALK walks")
+	var let_through := false
 	for goal in there_and_back:
+		if let_through:
+			her.global_position = goal
+			let_through = _stands_in_a_door(her)
+			continue
 		var steps := int(her.global_position.distance_to(goal) / WALK_STEP) + 12
 		var caught: Object = null
+		var by_the_pram := false
 		for _i in steps:
 			var to_go := goal - her.global_position
 			if to_go.length() <= ARRIVED * 0.5:
@@ -561,12 +607,22 @@ func _walk(city: City, map: CityMap, path: PackedVector2Array, city_seed: int, d
 			var hit := her.move_and_collide(to_go.limit_length(WALK_STEP))
 			if hit != null:
 				caught = hit.get_collider()
+				by_the_pram = hit.get_local_shape() == pram
 				her.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
 		_count("WALK legs")
-		if her.global_position.distance_to(goal) > ARRIVED:
+		var short := her.global_position.distance_to(goal)
+		if short > ARRIVED:
 			var what := _what_it_is(caught)
-			_count("WALK stopped %s" % what)
-			_at("stopped", city_seed, day, map.world_to_tile(goal), "by %s" % what)
+			if _is_a_door_part(caught):
+				_count("WALK through-a-door %s" % what)
+				let_through = true
+			elif by_the_pram and short <= Stroller.PRAM_BODY_RADIUS + PRAM_MARGIN:
+				_count("WALK turned-at %s" % what)
+			else:
+				_count("WALK stopped %s" % what)
+				_count("WALK stopped-by-the-%s %s" % ["pram" if by_the_pram else "body", what])
+				_at("stopped", city_seed, day, map.world_to_tile(goal), "by %s, %s, %.0f px short" % [what,
+						"the pram" if by_the_pram else "her body", short])
 			her.global_position = goal
 		if her.global_position.distance_to(streamed_at) > 128.0:
 			streamed_at = her.global_position
@@ -585,6 +641,31 @@ static func _what_it_is(collider: Object) -> String:
 			return (node as EventInstance).row().id()
 		node = node.get_parent()
 	return "a-%s" % (collider as Node).get_class() if collider is Node else collider.get_class()
+
+## Whether her body, where she stands, is in a door's body: what the game's door sets her down clear of.
+static func _stands_in_a_door(her: Stroller) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = (her.get_node("CollisionShape2D") as CollisionShape2D).shape
+	query.transform = Transform2D(0.0, her.global_position)
+	query.collision_mask = her.collision_mask
+	query.exclude = [her.get_rid()]
+	for found in her.get_world_2d().direct_space_state.intersect_shape(query):
+		var collider: Object = found["collider"]
+		if _is_a_door_part(collider):
+			return true
+	return false
+
+## Whether `collider` is a body of a door's: a hut or a post, which in the game holds her and sets her down past the
+## door (`CheckpointController`), or the boom between the huts, a wall across the carriageway while it is lowered, where
+## no hut takes her in, which a car raises (`Crowd._stop_for_gates()`).
+static func _is_a_door_part(collider: Object) -> bool:
+	var node := collider as Node
+	while node != null:
+		if node is EventInstance:
+			var row := (node as EventInstance).row()
+			return row.detains_her() or row.is_a_boom()
+		node = node.get_parent()
+	return false
 
 # ---------------------------------------------------------------------------------------- crowd ---
 

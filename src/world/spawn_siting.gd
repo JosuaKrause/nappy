@@ -90,7 +90,9 @@ class Region:
 
 	## **The region with its bodies laid as discs on `map`**, once (`EventScheduler.discs_of()`, each where it was
 	## placed, `EventPlan.placed_at()`): itself, its discs added to any written in already. Without a map a body that
-	## spans the road has no street to be read on, and is the disc of its reach.
+	## spans the road has no street to be read on, and is the disc of its reach. **The first lay is the only one**: it
+	## hands its bodies over, so whatever map asks first decides how a region that is handed out again (`DayStreets`
+	## keeps the day's) is laid. The game asks only from `SpawnSiting._region_today()`, always with the siting's map.
 	func laid_on(map: WorldMap) -> Region:
 		for body in _bodies:
 			var discs: Array[Vector3] = [Vector3(body.placed_at().x, body.placed_at().y, body.obstructs_within())]
