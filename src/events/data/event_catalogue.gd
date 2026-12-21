@@ -27,21 +27,21 @@ const CAR_ACCIDENT_GAPS_ARE_LETHAL := false
 ## gap beside the cars at `Tuning.WALK_SPEED` across several seeds and reports the **cheapest**
 ## line through them, since a guarantee about a price is a guarantee about the price she can get. The
 ## price asked is over the `Tuning.METER_MAX / 2` line `tests/crowd_rig.gd` draws between *expensive*
-## and *fatal*, deliberately on the fatal side, so a meter that is not fresh cannot carry it.
-## `tests/test_seals.gd` asserts that walk rather than this number. On streets of 192px this number
-## prices the line a little over 54; on the game's streets of 240 and 288px, whose sidewalks lie
-## further from the band's spine, it prices it under the line, and the number for these streets is
-## the player's to set.
+## and *fatal*, deliberately on the fatal side, so a meter that is not fresh cannot carry it: at this
+## number the line costs a little under 64 of the hundred points, from where the crash is first heard
+## to where it is last heard. **It costs the same on every street**, since she walks across the band
+## and the field reaches as far along a wide street as along a narrow one. `tests/test_seals.gd`
+## asserts that walk rather than this number.
 ##
 ## **What it buys is the meter, not the day**: the pram's nearly-crying cue is the turn-back signal,
 ## and a fresh meter can still force the pass at the price of the rest of the day.
 ## `CAR_ACCIDENT_GAPS_ARE_LETHAL` is the other reading, left switchable.
 const CAR_ACCIDENT_INTENSITY := 50.0
 ## The radius that would end the day under `CAR_ACCIDENT_GAPS_ARE_LETHAL`, measured from the scene's
-## own centre. Above the cars' own 36.1px reach plus her 14px body, so she can reach the thing that
-## kills (`EventDef.validate()` refuses a lethal row whose body holds her outside its own inner
-## radius), and inside the 96px band so the gaps either side of the cars are what it covers.
-const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 56.0
+## own centre. Above the cars' own reach on the widest road (56px on one of 128) plus her 14px body, so
+## she can reach the thing that kills (`EventDef.validate()` refuses a lethal row whose body holds her
+## outside its own inner radius), and inside the 96px the crash is heard within.
+const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 76.0
 ## **How long a charger that waits for her warns before he charges**, in seconds, while she stays
 ## inside his one radius (`PursuitSpec.warns_for()`, `EventInstance.warns_by_radius()`; inbox #788 in
 ## minty-lemur), and how long a door's guard warns once she has crossed its line
@@ -2213,7 +2213,7 @@ func _curfew_announce() -> EventDef:
 ## that lane (`EventDef.stands_at_its_kerb()`, `StreetLattice.curb_beside()`), moved toward the road by
 ## half of what the road is wider than a sidewalk (12px on a street running across, 24 on one running
 ## up: `BodyStance.stands_without_a_map()`), from where its band reaches half the street less a
-## sidewalk's (48px of a 240px street across, 64 of a 288px one up) either way across it: to the frontage on its own side and to
+## sidewalk's (84px on a street of 240px across, 104 on one of 288 up) either way across it: to the frontage on its own side and to
 ## the far kerb, and no further. So a roadblock on one of her routes' streets leaves her the far sidewalk to
 ## pass on (`OneSidewalkOpenRule`), baiting the guard away if he hunts.
 ##

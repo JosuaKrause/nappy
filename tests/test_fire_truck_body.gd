@@ -156,6 +156,12 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 		player.free()
 		engine.free()
 
+## How far ahead of its nose the truck `def` warns her (`EventCarDriving.PATROL_STRIKE_LEAD` and its horn on the widest
+## road, at its speed) from its middle.
+static func _warning_reach(def: EventDef) -> float:
+	return (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
+			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
+
 ## **Created where the game creates it**, just out of sight up its street
 ## (`PendingWarning.on_its_route()`, the place `EventSpawner._summon_the_sighted_row()` asks for),
 ## from each of the four sides, with her standing in its lane facing it. On any street that place is
@@ -166,12 +172,6 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 ## stood): it waits there while she is in its lane within its warning, and nothing strikes her.
 ## Once she is further along its lane than its warning reaches, it drives on, and the strike comes
 ## after the full warning.
-## How far ahead of its nose the truck `def` warns her (`EventCarDriving.PATROL_STRIKE_LEAD` and its horn on the widest
-## road, at its speed) from its middle.
-static func _warning_reach(def: EventDef) -> float:
-	return (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
-			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
-
 func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 	var def := _truck()
 	var warning_reach := _warning_reach(def)

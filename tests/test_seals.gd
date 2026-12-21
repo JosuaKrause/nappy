@@ -1196,10 +1196,14 @@ func _test_a_placed_crash_keeps_its_two_car_bodies(t: TestRunner) -> void:
 ## thing that number was chosen for, so a change to the falloff shape, the radii or the parts fails
 ## here rather than passing a number back to itself. The **cheapest** open line is what it measures:
 ## a guarantee about a price is a guarantee about the price she can actually get.
+##
+## **And it is the same price on both kinds of street**, to within what one step of the walk can
+## charge: she walks across the band, so how wide the street is does not enter it.
 func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) -> void:
 	var map := _maps[0]
 	var crash := Shipped.rows().by_id("car_accident")
 	var checked := 0
+	var prices := PackedFloat32Array()
 	for vertical: bool in [false, true]:
 		var tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2) if vertical \
 				else Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
@@ -1227,8 +1231,15 @@ func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) 
 				("the cheapest way past a %s crash costs %.1f of a %d meter, past the half "
 				+ "that separates expensive from fatal")
 				% ["east-west" if vertical else "north-south", cheapest, int(Tuning.METER_MAX)])
+		prices.append(cheapest)
 		instance.free()
 	t.check(checked > 0, "and there were lines to walk (%d)" % checked)
+	t.check(absf(prices[0] - prices[1]) <= crash.peak() * CRASH_WALK_STEP,
+			"the crash costs the same to squeeze past on both kinds of street (%.1f up, %.1f across)"
+			% [prices[0], prices[1]])
+
+## One step of the walk past a crash, in seconds.
+const CRASH_WALK_STEP := 1.0 / 60.0
 
 ## Whether her centre may stand `offset` along the scene's own spread axis, clear of every car by
 ## her own body radius.
@@ -1242,14 +1253,17 @@ func _blocked_at(instance: EventInstance, offset: float) -> bool:
 	return false
 
 ## What one straight crossing of the sealed street at `offset` puts on the meter: the crash's field
-## less the walking decay, integrated at `WALK_SPEED` from outside its reach to outside it again.
+## less the walking decay, integrated at `WALK_SPEED` from 8px outside where it is heard
+## (`EventDef.heard_within()`) to as far outside it again. Not from the row's whole reach
+## (`EventDef.field_reach()`), which counts half the street's width although the line crosses the
+## band: the walk prices the crash, and not the quiet ground a wider street would add to it.
 ## The same arithmetic `tests/crowd_rig.gd` prices a main-road crossing with.
 func _crash_pass_cost(instance: EventInstance, offset: float) -> float:
-	var step := 1.0 / 60.0
+	var step := CRASH_WALK_STEP
 	var vertical := instance.solid_axis() == Vector2.DOWN
 	var across := Vector2.RIGHT if vertical else Vector2.DOWN
 	var along := Vector2.DOWN if vertical else Vector2.RIGHT
-	var reach: float = instance.row().field_reach() + 8.0
+	var reach: float = instance.row().heard_within() + 8.0
 	var walker: Vector2 = instance.global_position + along * offset - across * reach
 	var paid := 0.0
 	var travelled := 0.0

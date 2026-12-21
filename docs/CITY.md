@@ -2114,7 +2114,8 @@ junction box that keeps its bodies, and hers beside them, out of the box, past a
 walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
 the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
 `car_accident_seal` on the first tile in from the junction box whose centre is past its field along the
-street (the fourth, 112px in), so the field reaches no tile of the box and her line is free, no body with
+street and past its reach there (the fifth, 144px in, on a street running across; on one running up the
+sixth would be past the mouth's half of the block, so there the mouth takes the soft pair), so the field reaches no tile of the box and her line is free, no body with
 hers beside it covers a cell the tree carries, and it stands on the mouth half's last tile, the route's kept
 ground, where no branch runs. It is checked when it is placed, never assumed: where a street tree stands
 across that tile or a body would cover a cell of the walk, the mouth takes a rolled soft pair like every

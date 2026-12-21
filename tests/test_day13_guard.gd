@@ -44,7 +44,8 @@ extends RefCounted
 ## and the day's roadblocks, the task's guard and the arrow are what the day's order plans on a
 ## generated city: no drawn street holds a day 13. **No case rests on a city's luck**: the walk of a
 ## guard who comes round the buildings is bounded by the streets' walk to her over his speed
-## (`_the_walk_between()`), so it holds on any city, and the placement and the far side are asserted over several cities
+## (`_the_walk_between()`), and he is parked on a city where that walk outlasts his chase and on one
+## where it does not (`PARKED_SEEDS`); the placement and the far side are asserted over several cities
 ## (`PLACEMENT_SEEDS`, and the two cities of the probes' days on which a guard once stood on her
 ## only way), a guarantee of every city the generator makes; a seed that fails is investigated.
 ##
@@ -66,6 +67,9 @@ const DAY := 13
 ## The cities day 13's own roadblock is placed on, each under the day's rules
 ## (`tests/probes/calm_pelican_day13_roadblock.gd` measures the share over more).
 const PLACEMENT_SEEDS: Array[int] = [4242, 90210, 555, 271828]
+## The cities a guard parked at another roadblock is set on her in: on the first every other roadblock is a
+## longer walk from him than his chase lasts, on the second there is one he reaches within it.
+const PARKED_SEEDS: Array[int] = [SEED, 271828]
 ## The seed of the run each test's city stands in (`_build_city()`): the one the runner starts the
 ## live run on between suites, so the posters and everything else the run decides are what they
 ## were when these cities stood in that run. Nothing the director places reads it: each day's
@@ -103,8 +107,11 @@ func run(t: TestRunner) -> void:
 	for seed_value: int in [1234567, 314159]:
 		_test_the_guard_stands_on_the_far_side_from_her(t, seed_value)
 	_streams = "day13-guard:"
-	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, true)
-	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, false)
+	var came_all_the_way := 0
+	for seed_value: int in PARKED_SEEDS:
+		came_all_the_way += int(_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, true, seed_value))
+	t.check(came_all_the_way > 0, "on some city a guard parked elsewhere has the time to come all the way to her")
+	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, false, SEED)
 	_test_out_of_her_view_the_done_task_sends_him_under_a_badge(t)
 	_test_half_in_her_sight_the_done_task_waits(t)
 	_test_a_guard_warning_her_when_the_task_is_done_still_charges(t)
@@ -614,11 +621,13 @@ func _the_walk_between(map: CityMap, from: Vector2, to: Vector2) -> float:
 ## live roadblock while the guard is held at the task's own by her view on him; without, he has
 ## already noticed her at the task's own before she touches it, and is warning her by sight in her
 ## view: the task's own second of warning replaces his. He comes all the way to her where his
-## chase (`EventDef.lasts_for()`) outlasts the walk to her; where it does not, he walks her way until
-## it ends.
-func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool) -> void:
-	var city := _build_city(t, SEED)
-	var director := _start_the_day(t, city, SEED)
+## chase (`EventDef.lasts_for()`) outlasts the walk to her, and she touches a roadblock that near him
+## where the city has one; where it has none, he walks her way until his chase ends. Answers whether
+## he came all the way.
+func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool,
+		seed_value: int) -> bool:
+	var city := _build_city(t, seed_value)
+	var director := _start_the_day(t, city, seed_value)
 	var player := _rig_player(t, director, director.contact_position())
 	_view = Rect2()
 	var mark := director.current_step()
@@ -626,12 +635,12 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		director.contact().complete_now()
 	var step := director.current_step()
 	var guard: EventInstance = _task_guard()
-	var what := "parked at another roadblock" if parked else "already after her"
+	var what := ("parked at another roadblock" if parked else "already after her") + ", seed %d" % seed_value
 	t.check(step != null and guard != null and guard.is_waiting(),
 			"(%s) the task offers a roadblock, guarded by a waiting guard" % what)
 	if step == null or guard == null:
 		_tear_down(player, director, city)
-		return
+		return false
 	var map := city.map()
 	var touched: EventInstance = director.rider()
 	if parked:
@@ -639,11 +648,16 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		var held := guard.global_position
 		_view = Rect2(held - Vector2(64.0, 64.0), Vector2(128.0, 128.0))
 		_settle_the_arrow(director)
-		touched = _her_way_to_another_roadblock(director, player, director.rider())
+		var in_his_time := func(roadblock: EventInstance) -> bool:
+			var beside := _beside(map, roadblock.body_position(), ContactPoint.body_reach(roadblock))
+			return beside != Vector2.INF and _seconds_to_walk(map, guard, beside) <= guard.row().lasts_for()
+		touched = _her_way_to_another_roadblock(director, player, director.rider(), in_his_time)
+		if touched == null:
+			touched = _her_way_to_another_roadblock(director, player, director.rider())
 		t.check(touched != null, "(%s) there is another live roadblock to touch" % what)
 		if touched == null:
 			_tear_down(player, director, city)
-			return
+			return false
 		_choose_again(director)
 		t.check(_task_guard() == guard and guard.global_position == held
 				and guard.is_waiting()
@@ -687,7 +701,7 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		guard.step(0.2)
 		t.check(not guard.is_telegraphing(), "(%s) and charges once it has run" % what)
 		_tear_down(player, director, city)
-		return
+		return false
 	var start := guard.global_position.distance_to(at)
 	var standoff := PursuitSpec.standoff(guard.row().chase_speed(), guard.row().standoff_reach())
 	var nearest := start
@@ -695,7 +709,7 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 	var lethal := false
 	# The walk of the streets between them, at his speed, and a second for the tenth-second steps.
 	var street_walk := _the_walk_between(map, guard.global_position, at)
-	var walk_for := street_walk / guard.row().chase_speed() + 1.0
+	var walk_for := _seconds_to_walk(map, guard, at)
 	var last_at := guard.global_position
 	while walked < walk_for and not lethal and not guard.is_gone():
 		RunCity.events(city).world.where_she_is().tell(at)
@@ -706,7 +720,8 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		lethal = guard.is_lethal_at(at)
 	# He walks round the buildings between them (`EventInstance._chase_way`), so he comes all
 	# the way to her stand-off however many blocks stood between them, within his chase.
-	if walk_for <= guard.row().lasts_for():
+	var has_the_time := walk_for <= guard.row().lasts_for()
+	if has_the_time:
 		t.check(lethal or nearest <= standoff + 1.0,
 				"(%s) he comes from %.0fpx away to her (nearest %.0fpx, stand-off %.0fpx, caught %s, %.1fs)"
 				% [what, start, nearest, standoff, lethal, walked])
@@ -717,6 +732,12 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 				"(%s) his chase ends on the way to her, %.0fpx of the %.0fpx walk still to go (%.1fs, gone %s)"
 				% [what, left, street_walk, walked, guard.is_gone()])
 	_tear_down(player, director, city)
+	return has_the_time
+
+## How long `guard` takes to walk the streets from where he stands to `at` at his chase's speed, and a
+## second for the tenth-second steps he is walked in.
+func _seconds_to_walk(map: CityMap, guard: EventInstance, at: Vector2) -> float:
+	return _the_walk_between(map, guard.global_position, at) / guard.row().chase_speed() + 1.0
 
 ## **Out of her view, the done task sends him at her under a badge** *(inbox #764 in minty-lemur, the player: "yes,
 ## we can do a 1s on screen and 1s off-screen warning if they were not visible")*: the waiting guard

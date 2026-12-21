@@ -37,10 +37,6 @@ extends "res://tests/resistance_rig.gd"
 const CITIES := 40
 ## The cities the morning neighbor is walked on, each on one of `MORNING_DAYS`.
 const MORNING_CITIES := 9
-## **City 2 is left out of the morning walks**: its day 9 puts a burst water main across the street in
-## front of the station's door, over both of the door's tiles, and nothing keeps a body off them on a
-## day that is not the station's own (`Tuning.POWER_STATION_DAY`), so he has no way in that morning.
-const MORNING_SEEDS_FROM := 3
 ## The mornings before day 10 the neighbor is walked on: an early one, a middle one, and day 9's,
 ## whose region walls close the city into districts with checkpoint doors.
 const MORNING_DAYS: Array[int] = [3, 5, 9]
@@ -213,7 +209,7 @@ func _test_the_morning_neighbor_goes_in_at_the_station_door(t: TestRunner) -> vo
 	var without: Array[int] = []
 	var short: Array[int] = []
 	var left: Array[int] = []
-	for seed_value: int in [1] + range(MORNING_SEEDS_FROM, MORNING_SEEDS_FROM + MORNING_CITIES - 1):
+	for seed_value in range(1, MORNING_CITIES + 1):
 		var day: int = MORNING_DAYS[seed_value % MORNING_DAYS.size()]
 		var walker := _morning_neighbor(t, day, seed_value)
 		if walker == null:
@@ -359,7 +355,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 	var went_through: Array[int] = []
 	var never_inside: Array[int] = []
 	var not_in: Array[int] = []
-	for seed_value: int in [1, 3, 4]:
+	for seed_value: int in [1, 2, 4]:
 		var walker := _morning_neighbor(t, 9, seed_value)
 		if walker == null:
 			_free_the_directors()

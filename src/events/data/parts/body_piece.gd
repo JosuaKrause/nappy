@@ -19,7 +19,6 @@ extends RefCounted
 ## so where the cars sit is a fact about the picture in use. `along` is read off the north-south
 ## asset and `along_vertical` off its `_vertical` sibling, both at the scale
 ## `SpreadLook._draw_wide_scene` fits the picture to the street.
-
 ##
 ## **A piece read off a picture of a road of one width stands on a road of any width** (`read_over_a_road_of()`):
 ## where the scene shuts a road, its cars cover that road on every street, as far from its middle and as large
