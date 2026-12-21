@@ -13,7 +13,7 @@ after: 2026-12-14-sandy-penguin
 
 **Waits:** the `after:` line names sandy-penguin (the city drawn and modelled at people's scale), whose plan builds her front and its steps into the game: the steps with its step O, the front yards with N and G. It does not name curly-marten, whose item 3 settled her front's model but which stays open only for the barred air conditioner's photograph. The pictures can be made from the model as it stands (#2456); a ramp the player chooses goes into the game with the steps.
 
-**The band `now`**: a note from playing, filed `now` since the player named no band (olive-koala 11).
+**The band `now`** is the filer's proposal: the words came after looking at the page of pictures #2231 (the new model of her front), not from playing, and the player named no band, so the default for a note from playing (olive-koala 11) does not set it. `now` because the pictures are cheap to make from the model as it stands and the answer decides what goes into the game with the steps, which sandy-penguin's plan builds next.
 
 **Items.**
 1. [a-ramp-on-her-stoop-in-pictures.md](a-ramp-on-her-stoop-in-pictures.md)

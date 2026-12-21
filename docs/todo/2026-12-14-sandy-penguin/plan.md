@@ -55,7 +55,7 @@ Words used throughout:
   named, the water tower's and the other roof things', as outlines (3.2).
 - **The water tower is 4.1 m to its top where a real one is 9**, one section of its tank shorter
   than the first sheet's at the player's word: a picture of 113 px on a roof of six rows (3.5).
-- **A parked vehicle stands with the middle of its footprint on the middle of its sidewalk** on a street running up, and on one running across 27 px are free behind it and the rest in front; it shuts the sidewalk from there (3.4).
+- **A parked vehicle stands with the middle of its footprint on the middle of its sidewalk** on a street running up, and on one running across 27 px are free behind it and the rest in front; it shuts the sidewalk from there (3.4). From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2).
 - **Every time and length the city's size sets moves with it** (section 4): the day's clock by
   what the walked days measure, the sleep meter's rate with it, the calm rate by the zone, the
   routes and the bar's fall by the period, the beats by the block, the crowd by the street it
@@ -298,7 +298,7 @@ block. Three is a size the city makes nowhere else.**
 
 ### 3.4 Where a parked vehicle stands across its sidewalk
 
-**The rule: a vehicle parked on a sidewalk stands along its street. On a street running up the middle of its footprint is on the middle line of its sidewalk; on a street running across 27 px are free behind it, up the screen, where its drawn body hides them, and the rest in front** (the player's later words, inbox #2428 in bouncy-llama; the entry curly-marmot's plan, section 5, has the table of every vehicle, and one function says it).
+**The rule: a vehicle parked on a sidewalk stands along its street. On a street running up the middle of its footprint is on the middle line of its sidewalk; on a street running across 27 px are free behind it, up the screen, where its drawn body hides them, and the rest in front** (the player's later words, inbox #2428 in bouncy-llama; the entry curly-marmot's plan, section 5, has the table of every vehicle, and one function says it). From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2).
 
 - **The footprint** is the rectangle the vehicles' table gives (`VehicleFootprint.of(look)`, the
   signed plan's 4.1: the tire box and whatever rests on the ground).
@@ -958,7 +958,7 @@ in six with one floor.
 
 *What follows from blocks of 10 tiles and from the middle:*
 
-7. **Every parked vehicle stands in the middle of its sidewalk on a street running up**, measured by the ground it stands on and not by its picture, and on a street running across 27 px are free behind it, hidden by its body, and the rest in front. Each one blocks its sidewalk: 12 to 17 px are left on each side on a street running up, and on one running across 27 hidden behind and 10 to 15 in front; she needs 28. Its noise comes from where it stands.
+7. **Every parked vehicle stands in the middle of its sidewalk on a street running up**, measured by the ground it stands on and not by its picture, and on a street running across 27 px are free behind it, hidden by its body, and the rest in front. Each one blocks its sidewalk: 12 to 17 px are left on each side on a street running up, and on one running across 27 hidden behind and 10 to 15 in front; she needs 28. Its noise comes from where it stands. From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2).
 8. **The repair van's open hole**, with its frame and cones, stands behind the van and not beside
    it, and she cannot walk over it. The repair van is never placed on the first tile after a
    junction with its back to it, since van and hole together would shut the corner and with it

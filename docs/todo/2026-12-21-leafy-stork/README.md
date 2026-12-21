@@ -16,7 +16,7 @@ after: 2026-12-14-golden-pelican
 
 **Waits:** the `after:` lines name curly-marmot, whose steps come before the new streets, and golden-pelican, whose step G switches them on, the orchestrator's reading of "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog) that the queue's other held entries carry. The question to the player waits on nothing. The entry polite-raven (her and the stroller drawn in sixteen ways) changes how many directions she has; a rate that follows the ground is worked out for each direction she is drawn in, whichever lands first.
 
-**The band `now`**: a note from playing, filed `now` since the player named no band (olive-koala 11).
+**The band `now`** is the filer's proposal: the words were said in the session chat, unprompted, and the note does not say they came from a run of the game, so the default for a note from playing (olive-koala 11) does not set it; the player named no band. `now` because the question to the player is asked at once (the clip is posted on #2231) and a yes changes walks the player sees on every day.
 
 **Items.**
 1. [the-step-rate-follows-the-ground.md](the-step-rate-follows-the-ground.md)
