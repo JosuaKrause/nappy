@@ -1,53 +1,53 @@
-# main at 948017aedf39347c29da341ddb3c7b152752272d
-AT seed 4242 day 2 moving_van at (1232.0, 488.0) floor 2.02 contacts 298 beside 0 flow 451 step 4499
-AT seed 4242 day 2 moving_van at (1232.0, 616.0) floor 3.97 contacts 81 beside 2 flow 335 step 4309
-AT seed 4242 day 6 skip at (336.0, 1386.0) floor 3.75 contacts 560 beside 0 flow 238 step 3484
-AT seed 4242 day 6 moving_van at (784.0, 1384.0) floor 0.91 contacts 416 beside 1 flow 438 step 3500
-AT seed 4242 day 11 delivery_van at (4816.0, 490.0) floor 0.41 contacts 0 beside 0 flow 60 step 1212
-AT seed 4242 day 11 delivery_van at (4816.0, 618.0) floor 0.57 contacts 0 beside 0 flow 72 step 1180
-AT seed 24757 day 2 moving_van at (2128.0, 488.0) floor 1.37 contacts 585 beside 0 flow 419 step 4512
-AT seed 24757 day 2 moving_van at (2128.0, 616.0) floor 3.35 contacts 1833 beside 0 flow 370 step 4344
-AT seed 24757 day 6 moving_van at (784.0, 488.0) floor 2.72 contacts 478 beside 0 flow 375 step 3442
-AT seed 24757 day 6 moving_van at (784.0, 616.0) floor 1.53 contacts 195 beside 0 flow 303 step 3435
-AT seed 24757 day 11 delivery_van at (1232.0, 490.0) floor 0.98 contacts 0 beside 0 flow 134 step 1247
+# main at 948017aedf39347c29da341ddb3c7b152752272d, the probe copied in
+AT seed 4242 day 2 skip at (1680.0, 490.0) floor 1.13 contacts 303 beside 0 flow 404 step 4590
+AT seed 4242 day 2 skip at (1680.0, 938.0) floor 0.11 contacts 27 beside 0 flow 371 step 4307
+AT seed 4242 day 6 skip at (336.0, 1386.0) floor 3.75 contacts 560 beside 0 flow 238 step 3462
+AT seed 4242 day 6 delivery_van at (2128.0, 1386.0) floor 0.17 contacts 277 beside 0 flow 354 step 3262
+AT seed 4242 day 11 delivery_van at (4816.0, 490.0) floor 0.41 contacts 0 beside 0 flow 60 step 1219
+AT seed 4242 day 11 delivery_van at (4816.0, 618.0) floor 0.57 contacts 0 beside 0 flow 72 step 1178
+AT seed 24757 day 2 delivery_van at (3920.0, 938.0) floor 0.00 contacts 127 beside 0 flow 344 step 4235
+AT seed 24757 day 2 delivery_van at (3920.0, 1066.0) floor 0.53 contacts 98 beside 0 flow 333 step 4200
+AT seed 24757 day 6 delivery_van at (2128.0, 490.0) floor 0.85 contacts 163 beside 0 flow 259 step 3458
+AT seed 24757 day 6 delivery_van at (2128.0, 618.0) floor 0.47 contacts 25 beside 0 flow 327 step 3336
+AT seed 24757 day 11 delivery_van at (1232.0, 490.0) floor 0.98 contacts 0 beside 0 flow 134 step 1239
 AT seed 24757 day 11 delivery_van at (1232.0, 618.0) floor 0.32 contacts 93 beside 0 flow 77 step 1202
-AT seed 91117 day 2 delivery_van at (3024.0, 490.0) floor 6.07 contacts 589 beside 2 flow 342 step 4363
-AT seed 91117 day 2 delivery_van at (3024.0, 618.0) floor 7.82 contacts 976 beside 0 flow 247 step 4315
-AT seed 91117 day 6 moving_van at (784.0, 936.0) floor 2.08 contacts 228 beside 0 flow 334 step 3481
-AT seed 91117 day 6 moving_van at (784.0, 1064.0) floor 0.65 contacts 164 beside 0 flow 367 step 3434
-AT seed 91117 day 11 delivery_van at (336.0, 490.0) floor 0.97 contacts 0 beside 0 flow 36 step 1341
-AT seed 91117 day 11 delivery_van at (336.0, 618.0) floor 0.47 contacts 0 beside 0 flow 43 step 1272
-AT seed 7 day 2 moving_van at (3920.0, 488.0) floor 4.05 contacts 113 beside 0 flow 435 step 4374
-AT seed 7 day 2 moving_van at (3920.0, 616.0) floor 0.86 contacts 468 beside 0 flow 526 step 4277
-AT seed 7 day 6 delivery_van at (336.0, 938.0) floor 3.50 contacts 263 beside 7 flow 290 step 4442
-AT seed 7 day 6 delivery_van at (336.0, 1066.0) floor 5.54 contacts 30 beside 0 flow 227 step 4384
-AT seed 7 day 11 delivery_van at (4816.0, 1386.0) floor 0.16 contacts 0 beside 0 flow 47 step 1273
-AT seed 7 day 11 delivery_van at (4816.0, 1514.0) floor 0.49 contacts 8 beside 0 flow 50 step 1252
-ALL bodies 24 floor 54.55 contacts 7378 beside 12 flow 6216 step 74574
+AT seed 91117 day 2 delivery_van at (3024.0, 490.0) floor 6.07 contacts 589 beside 2 flow 342 step 4324
+AT seed 91117 day 2 delivery_van at (3024.0, 618.0) floor 7.82 contacts 976 beside 0 flow 247 step 4262
+AT seed 91117 day 6 skip at (1680.0, 938.0) floor 3.07 contacts 201 beside 0 flow 510 step 3376
+AT seed 91117 day 6 delivery_van at (2576.0, 1066.0) floor 3.24 contacts 277 beside 0 flow 531 step 3228
+AT seed 91117 day 11 delivery_van at (336.0, 490.0) floor 0.97 contacts 0 beside 0 flow 36 step 1327
+AT seed 91117 day 11 delivery_van at (336.0, 618.0) floor 0.47 contacts 0 beside 0 flow 43 step 1244
+AT seed 7 day 2 delivery_van at (1232.0, 1834.0) floor 0.89 contacts 202 beside 0 flow 325 step 4356
+AT seed 7 day 2 delivery_van at (1232.0, 1962.0) floor 1.35 contacts 128 beside 0 flow 357 step 4270
+AT seed 7 day 6 delivery_van at (336.0, 938.0) floor 3.50 contacts 263 beside 7 flow 290 step 4430
+AT seed 7 day 6 delivery_van at (336.0, 1066.0) floor 5.54 contacts 30 beside 0 flow 227 step 4360
+AT seed 7 day 11 delivery_van at (4816.0, 1386.0) floor 0.16 contacts 0 beside 0 flow 47 step 1248
+AT seed 7 day 11 delivery_van at (4816.0, 1514.0) floor 0.49 contacts 8 beside 0 flow 50 step 1232
+ALL bodies 24 floor 42.85 contacts 4347 beside 9 flow 5978 step 73345
 
-# this branch at 7e9619afb7a65855bb701a8a8bb8c7c4f781afc9
-AT seed 4242 day 2 moving_van at (1232.0, 488.0) floor 2.02 contacts 298 beside 0 flow 478 step 4601
-AT seed 4242 day 2 moving_van at (1232.0, 616.0) floor 3.97 contacts 81 beside 2 flow 312 step 4407
-AT seed 4242 day 6 skip at (336.0, 1386.0) floor 3.75 contacts 560 beside 0 flow 238 step 3571
-AT seed 4242 day 6 moving_van at (784.0, 1384.0) floor 0.91 contacts 416 beside 1 flow 438 step 3589
-AT seed 4242 day 11 delivery_van at (4816.0, 490.0) floor 0.41 contacts 0 beside 0 flow 60 step 1239
-AT seed 4242 day 11 delivery_van at (4816.0, 618.0) floor 0.57 contacts 0 beside 0 flow 72 step 1201
-AT seed 24757 day 2 moving_van at (2128.0, 488.0) floor 1.37 contacts 585 beside 0 flow 419 step 4670
-AT seed 24757 day 2 moving_van at (2128.0, 616.0) floor 3.35 contacts 1833 beside 0 flow 370 step 4497
-AT seed 24757 day 6 moving_van at (784.0, 488.0) floor 2.72 contacts 478 beside 0 flow 375 step 3567
-AT seed 24757 day 6 moving_van at (784.0, 616.0) floor 1.53 contacts 195 beside 0 flow 303 step 3534
-AT seed 24757 day 11 delivery_van at (1232.0, 490.0) floor 0.98 contacts 0 beside 0 flow 134 step 1285
-AT seed 24757 day 11 delivery_van at (1232.0, 618.0) floor 0.32 contacts 93 beside 0 flow 85 step 1238
-AT seed 91117 day 2 delivery_van at (3024.0, 490.0) floor 6.07 contacts 589 beside 2 flow 342 step 4467
-AT seed 91117 day 2 delivery_van at (3024.0, 618.0) floor 7.82 contacts 976 beside 0 flow 247 step 4425
-AT seed 91117 day 6 moving_van at (784.0, 936.0) floor 2.08 contacts 228 beside 0 flow 334 step 3566
-AT seed 91117 day 6 moving_van at (784.0, 1064.0) floor 0.65 contacts 164 beside 0 flow 367 step 3502
-AT seed 91117 day 11 delivery_van at (336.0, 490.0) floor 0.97 contacts 0 beside 0 flow 36 step 1351
-AT seed 91117 day 11 delivery_van at (336.0, 618.0) floor 0.47 contacts 0 beside 0 flow 43 step 1281
-AT seed 7 day 2 moving_van at (3920.0, 488.0) floor 4.05 contacts 113 beside 0 flow 435 step 4450
-AT seed 7 day 2 moving_van at (3920.0, 616.0) floor 0.86 contacts 468 beside 0 flow 526 step 4333
-AT seed 7 day 6 delivery_van at (336.0, 938.0) floor 3.50 contacts 263 beside 7 flow 290 step 4501
-AT seed 7 day 6 delivery_van at (336.0, 1066.0) floor 5.54 contacts 30 beside 0 flow 227 step 4450
-AT seed 7 day 11 delivery_van at (4816.0, 1386.0) floor 0.16 contacts 0 beside 0 flow 47 step 1264
-AT seed 7 day 11 delivery_van at (4816.0, 1514.0) floor 0.49 contacts 8 beside 0 flow 50 step 1249
-ALL bodies 24 floor 54.55 contacts 7378 beside 12 flow 6228 step 76238
+# this branch at 5fa94a97fac5af9c75d2a2929b65ef146c0cb4b1
+AT seed 4242 day 2 skip at (1680.0, 490.0) floor 1.13 contacts 268 beside 151 flow 389 step 4604
+AT seed 4242 day 2 skip at (1680.0, 938.0) floor 0.11 contacts 27 beside 0 flow 371 step 4300
+AT seed 4242 day 6 skip at (336.0, 1386.0) floor 3.75 contacts 560 beside 0 flow 238 step 3551
+AT seed 4242 day 6 delivery_van at (2128.0, 1386.0) floor 0.17 contacts 277 beside 0 flow 354 step 3272
+AT seed 4242 day 11 delivery_van at (4816.0, 490.0) floor 0.41 contacts 0 beside 0 flow 60 step 1193
+AT seed 4242 day 11 delivery_van at (4816.0, 618.0) floor 0.57 contacts 0 beside 0 flow 72 step 1163
+AT seed 24757 day 2 delivery_van at (3920.0, 938.0) floor 0.00 contacts 127 beside 0 flow 344 step 4182
+AT seed 24757 day 2 delivery_van at (3920.0, 1066.0) floor 0.53 contacts 98 beside 0 flow 333 step 4167
+AT seed 24757 day 6 delivery_van at (2128.0, 490.0) floor 0.85 contacts 163 beside 0 flow 259 step 3324
+AT seed 24757 day 6 delivery_van at (2128.0, 618.0) floor 0.47 contacts 25 beside 0 flow 327 step 3316
+AT seed 24757 day 11 delivery_van at (1232.0, 490.0) floor 0.98 contacts 0 beside 0 flow 134 step 1234
+AT seed 24757 day 11 delivery_van at (1232.0, 618.0) floor 0.32 contacts 93 beside 0 flow 85 step 1189
+AT seed 91117 day 2 delivery_van at (3024.0, 490.0) floor 6.07 contacts 589 beside 2 flow 342 step 4308
+AT seed 91117 day 2 delivery_van at (3024.0, 618.0) floor 7.82 contacts 976 beside 0 flow 247 step 4266
+AT seed 91117 day 6 skip at (1680.0, 938.0) floor 3.07 contacts 201 beside 0 flow 510 step 3354
+AT seed 91117 day 6 delivery_van at (2576.0, 1066.0) floor 3.24 contacts 277 beside 0 flow 531 step 3194
+AT seed 91117 day 11 delivery_van at (336.0, 490.0) floor 0.97 contacts 0 beside 0 flow 36 step 1310
+AT seed 91117 day 11 delivery_van at (336.0, 618.0) floor 0.47 contacts 0 beside 0 flow 43 step 1233
+AT seed 7 day 2 delivery_van at (1232.0, 1834.0) floor 0.89 contacts 202 beside 0 flow 325 step 4280
+AT seed 7 day 2 delivery_van at (1232.0, 1962.0) floor 1.35 contacts 128 beside 0 flow 357 step 4186
+AT seed 7 day 6 delivery_van at (336.0, 938.0) floor 3.50 contacts 263 beside 7 flow 290 step 4487
+AT seed 7 day 6 delivery_van at (336.0, 1066.0) floor 5.54 contacts 30 beside 0 flow 227 step 4369
+AT seed 7 day 11 delivery_van at (4816.0, 1386.0) floor 0.16 contacts 0 beside 0 flow 47 step 1236
+AT seed 7 day 11 delivery_van at (4816.0, 1514.0) floor 0.49 contacts 8 beside 0 flow 50 step 1224
+ALL bodies 24 floor 42.85 contacts 4312 beside 160 flow 5971 step 72941
