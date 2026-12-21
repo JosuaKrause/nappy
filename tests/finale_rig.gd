@@ -2529,9 +2529,10 @@ func _test_the_escape_pauses_the_same_way_a_day_does(t: TestRunner) -> void:
 
 ## Esc opens no pause over a section's brief or the epilogue, each of which stands between her and
 ## a walk not yet begun or done, nor over a lost section's outcome screen, which is a lost day's
-## screen (tall-goose #2484); focus loss opens over none of them. **Booted for real** on the city section and walked through each screen the way the
-## game reaches it — the brief, the outcome screen of a loss, the retry's brief, the epilogue —
-## with every `Esc` pushed through the viewport and every continue pressed there.
+## screen (tall-goose #2484); focus loss opens over none of them. **Booted for real** on the
+## city section and walked through each screen the way the game reaches it — the brief, the
+## outcome screen of a loss, the retry's brief, the epilogue — with every `Esc` pushed through
+## the viewport and every continue pressed there.
 func _test_pause_does_not_open_over_a_section_brief_or_the_epilogue(t: TestRunner) -> void:
 	var escape := await _boot_the_escape(t, DaySpec.Section.CITY)
 	var main := escape.main

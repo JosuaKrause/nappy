@@ -318,9 +318,9 @@ func _acknowledge_and_resume() -> void:
 ##
 ## **`R` restarts the run**, and it is the other half of the dead end the title screen closes. With
 ## a won run's ending offering `Esc`, `Esc` opening this, and this offering only `Esc` and `Q`,
-## there would be two screens and no key that plays again. A run is also abandonable long before it has
-## ended — a day gone wrong on a city you do not want to walk any more is exactly when somebody
-## reaches for the pause — so the key belongs here and not only on the ending.
+## there would be two screens and no key that plays again. A run is also abandonable long before
+## it has ended — a day gone wrong on a city you do not want to walk any more is exactly when
+## somebody reaches for the pause — so the key belongs here and not only on the ending.
 ##
 ## It is deliberately not confirmed. `R` clears the save the same way the held restart button does
 ## (`GameSave.clear()`, wired through `main._restart_run()`) and starts the run over; `R` is not

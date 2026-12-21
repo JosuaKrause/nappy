@@ -102,7 +102,8 @@ var _continue_shown := true
 ## The `RunFlow.Mode` the screen up was raised in, as an `int`, sent back with its continue.
 var _raised_in := 0
 
-## Whether the model the screen was last raised with is a loss's (`SummaryModel.tells_of_a_loss()`).
+## Whether the model the screen was last raised with is a loss's
+## (`SummaryModel.tells_of_a_loss()`).
 var _raised_for_a_loss := false
 
 ## Shown on every device — see `PauseScreen._refresh_buttons()`, the same split on the same
@@ -193,7 +194,8 @@ func dismiss() -> void:
 func is_showing() -> bool:
 	return _root.visible
 
-## Whether the screen up is a loss's: a lost day's or lost section's outcome screen, or `GAME OVER`.
+## Whether the screen up is a loss's: a lost day's or lost section's outcome screen, or
+## `GAME OVER`.
 func shows_a_loss() -> bool:
 	return is_showing() and _raised_for_a_loss
 

@@ -396,11 +396,11 @@ func _ready() -> void:
 	_sitting.atlas().use_trace_note(_session.trace().note)
 	_sitting.atlas().use_polygon_shadows(config.draws_shadows_as_polygons())
 	# Esc has to work even while a summary has the tree paused (a won day's or a won ending's),
-	# so this node keeps running through a pause. Everything under it that *is* the game is put back to pausable as it is
-	# created — see `_pauses_with_the_game()`. A child left on the default INHERIT inherits
-	# ALWAYS from here, and then the pause does nothing to it: the summary sets
-	# `get_tree().paused` while the player walks, the crowd drives and the resistance deadline
-	# runs out behind a screen saying the day is over.
+	# so this node keeps running through a pause. Everything under it that *is* the game is put
+	# back to pausable as it is created — see `_pauses_with_the_game()`. A child left on the
+	# default INHERIT inherits ALWAYS from here, and then the pause does nothing to it: the
+	# summary sets `get_tree().paused` while the player walks, the crowd drives and the
+	# resistance deadline runs out behind a screen saying the day is over.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# As early as this scene's own script can act — see `RigLock`'s own doc for why nothing earlier
 	# is reachable from GDScript at all.
@@ -2848,15 +2848,15 @@ func _somebody_is_playing() -> bool:
 ## every frame of every day, so the pause screen never opens at all, and both a green suite and a
 ## screenshot pass it: nothing in either presses a key. `--press` is how a rig can.
 ##
-## **It does nothing over a loss's screen**: a lost day's, a lost section of the escape's, which is
-## the same screen, and `GAME OVER`, the ending of a run lost. The key is taken and opens nothing
-## (tall-goose #2484), and the restart is on the screen itself. Which screens those are is asked of
-## the screen (`DaySummary.shows_a_loss()`).
-## It opens **over** a won day's summary and over a won run's ending; `PauseScreen` puts back the
-## paused state it found rather than setting `false`, so the two pauses compose.
-## It does **not** open over the title screen, which is the one screen with nothing behind it to
-## pause: the game has not started, `Esc` would stop a stopped tree, and the way out of the title is
-## the two keys it already offers. See `TitleScreen`.
+## **It does nothing over a loss's screen**: a lost day's, a lost section of the escape's, which
+## is the same screen, and `GAME OVER`, the ending of a run lost. The key is taken and opens
+## nothing (tall-goose #2484), and the restart is on the screen itself. Which screens those are
+## is asked of the screen (`DaySummary.shows_a_loss()`). It opens **over** a won day's summary
+## and over a won run's ending; `PauseScreen` puts back the paused state it found rather than
+## setting `false`, so the two pauses compose. It does **not** open over the title screen, which
+## is the one screen with nothing behind it to pause: the game has not started, `Esc` would stop
+## a stopped tree, and the way out of the title is the two keys it already offers. See
+## `TitleScreen`.
 ##
 ## **Nor does it open over the escape's brief or its epilogue.**
 ## Each stands between her and something that has not started yet — a section's walk, or the title
@@ -2901,14 +2901,15 @@ func _unhandled_input(event: InputEvent) -> void:
 ## its `left_the_game`, on `NOTIFICATION_APPLICATION_FOCUS_OUT` and `NOTIFICATION_APPLICATION_PAUSED`,
 ## is connected here in `_add_the_return_window()`.
 ##
-## **This does not open over any screen `_summary` shows**, the ones Esc does open over included (a
-## won day's summary and a won run's ending): Esc is a choice the player made to open a second screen
-## over the one already up, and focus loss is not a choice at all, so opening over a screen already
-## asking for the player's attention would read as the game answering a question nobody asked. The
-## title screen and an already-open pause are excluded for the same reason `_unhandled_input()`
-## excludes them. **Nor does it open over the beat a lost day holds on its cause** (`LossHold`),
-## which asks for the same attention as the summary it leads to; Esc in the beat does nothing either
-## (`_unhandled_input()` takes it), since nothing skips the beat.
+## **This does not open over any screen `_summary` shows**, the ones Esc does open over included
+## (a won day's summary and a won run's ending): Esc is a choice the player made to open a
+## second screen over the one already up, and focus loss is not a choice at all, so opening over
+## a screen already asking for the player's attention would read as the game answering a
+## question nobody asked. The title screen and an already-open pause are excluded for the same
+## reason `_unhandled_input()` excludes them. **Nor does it open over the beat a lost day holds
+## on its cause** (`LossHold`), which asks for the same attention as the summary it leads to;
+## Esc in the beat does nothing either (`_unhandled_input()` takes it), since nothing skips the
+## beat.
 ##
 ## **Getting focus back does not resume the day.** The pause screen stays up until the player
 ## continues, the way it does after Esc: somebody coming back to the window has not yet looked at
