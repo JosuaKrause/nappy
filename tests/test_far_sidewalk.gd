@@ -79,6 +79,12 @@ func _her_line() -> Vector2:
 func _across(tiles: float) -> float:
 	return Lattices.px_at(Vector2(Lattices.up().period() + tiles, 0.0)).x - _her_line().x
 
+## **How far the field of a thing on her left lane reaches when it is to cross the street**: a quarter again as far as the
+## far sidewalk's outer lane lies from that lane, so that lane is four fifths of the reach from the thing (160 px of 200 on a
+## street of 64 px sidewalks and road).
+func _reaching_the_far_lane() -> float:
+	return 1.25 * (_across(5.5) - _across(0.5))
+
 func _test_her_lanes_and_the_far_ones_are_read_off_the_street(t: TestRunner) -> void:
 	var map := _street()
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
@@ -130,7 +136,8 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 	events.stand_a_body(_her_line() + Vector2(_across(6.0), 100.0), 8.0)
 	t.check(street.is_a_way_across(events, crossings, 0.0, 320.0),
 			"a narrow body at the far sidewalk's edge leaves her room to pass: crossing is still an answer")
-	events.stand_a_body(_her_line() + Vector2(_across(5.5), 100.0), 40.0)
+	# Standing on the far sidewalk's outer lane and leaving 8 px of it at the curb.
+	events.stand_a_body(_her_line() + Vector2(_across(5.5), 100.0), _across(5.5) - _across(4.0) - 8.0)
 	t.check(not street.is_a_way_across(events, crossings, 0.0, 320.0), "a body on the far stretch that leaves her no room: it is not")
 	var shut := _street()
 	shut.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 8), GameEnums.TileType.CROSSING)
@@ -163,7 +170,8 @@ func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) ->
 	var far_sidewalk := _her_line() + Vector2(_across(5.5), 100.0)
 	var cases: Array[Array] = [
 		["a thing on the far sidewalk, loud over the stretch", far_sidewalk, loud, 60.0, false],
-		["a thing on her own sidewalk whose field crosses the street", _her_line() + Vector2(_across(0.5), 100.0), loud, 200.0, false],
+		["a thing on her own sidewalk whose field crosses the street", _her_line() + Vector2(_across(0.5), 100.0), loud,
+				_reaching_the_far_lane(), false],
 		["a thing past the stretch's end whose field reaches its last point", _her_line() + Vector2(_across(5.5), 380.0), loud, 100.0, false],
 		["a thing under the walking decay", far_sidewalk, Tuning.EXCITEMENT_DECAY_WALKING - 1.0, 60.0, true],
 		["a thing whose field falls short of the stretch", _her_line() + Vector2(_across(5.5), 700.0), loud, 100.0, true],
@@ -177,9 +185,9 @@ func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) ->
 		events.free()
 
 ## **The pass's net is summed along the lane** (`FarSidewalk.pass_net_beside()`): a thing whose field falls off with the distance
-## (`1 - (d / reach)^2`, as a row's does) stands on her own sidewalk reaching 200 px, so the far lane is 160 px from it: its field
-## there is 0.36 of the rate at the nearest point and 0.24 of the rate on average over the stretch of the lane inside its reach (120 px
-## each way). A rate whose nearest point is over the walking decay and whose average is under it nets no rise, and one whose average
+## (`1 - (d / reach)^2`, as a row's does) stands on her own sidewalk reaching a quarter again as far as the far lane lies from it
+## (`_reaching_the_far_lane()`): its field there is 0.36 of the rate at the nearest point and 0.24 of the rate on average over the
+## stretch of the lane inside its reach (three fifths of the reach each way). A rate whose nearest point is over the walking decay and whose average is under it nets no rise, and one whose average
 ## is over nets a rise: a net read from the nearest point alone would give the first the other sign.
 func _test_the_pass_is_summed_along_the_lane(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
@@ -197,11 +205,11 @@ func _test_the_pass_is_summed_along_the_lane(t: TestRunner) -> void:
 		var thing := FakeEvent.new()
 		thing.body_at = at
 		thing.loudest_rate = float(one[0])
-		thing.loudest_reach = 200.0
-		thing.heard = 200.0
+		thing.loudest_reach = _reaching_the_far_lane()
+		thing.heard = _reaching_the_far_lane()
 		thing.loudest_falls_off = true
 		thing.pulse_length = float(one[1])
-		var net := street.pass_net_beside(thing, lane, along - 200.0, along + 200.0)
+		var net := street.pass_net_beside(thing, lane, along - _reaching_the_far_lane(), along + _reaching_the_far_lane())
 		t.check((net > 0.0) == bool(one[2]), "a falling field %s nets %s (%.1f)" % [one[3], "a rise" if bool(one[2]) else "no rise", net])
 		thing.free()
 

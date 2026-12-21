@@ -233,9 +233,10 @@ class _Events extends EventManager:
 		else:
 			door.be_a_hut()
 
-	## Stands a roadblock at `at`.
+	## Stands a roadblock at `at`, reaching as far as a body that shuts a sidewalk from its curb-side tile
+	## (`_shutting_a_sidewalk()`).
 	func stand_a_roadblock(at: Vector2) -> void:
-		stand_a_body(at, 40.0)
+		stand_a_body(at, Lattices.px_at(Vector2(1.5, 0.0)).x - 8.0)
 		var block: _Body = _bodies.back()
 		block.be_a_roadblock()
 
@@ -376,6 +377,11 @@ func run(t: TestRunner) -> void:
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
+
+## **How far a body standing in the middle of a sidewalk's curb-side tile reaches when it is to shut that sidewalk**: to 8 px
+## short of the sidewalk's frontage (40 px on a sidewalk of 64), so it leaves her less room than her body on either side.
+static func _shutting_a_sidewalk() -> float:
+	return Lattices.px_at(Vector2(1.5, 0.0)).x - 8.0
 
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
 	return HintFrame.new(Lattices.px_at(Vector2(tile) + Vector2(0.5, 0.5)), heading, seconds)
@@ -680,7 +686,7 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 + 1), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	var her := Vector2i(x0, y0)
 	t.check(watcher.asks(_frame_at(her, 0.1, Vector2.DOWN)), "walking along her closed sidewalk it asks")
@@ -710,7 +716,9 @@ func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is
 	var map := _Ground.new()
 	var x0 := corner.x
 	var second_row := Lattices.across().start_of(2)
-	var y0 := second_row - 3
+	# Her in the block's last row before the junction, so her way straight on (`HerWay.LOOK_PX`) reaches the body just past
+	# the box however wide the side street is.
+	var y0 := second_row - 1
 	for y in range(y0 - 12, y0 + 12):
 		for offset in range(Lattices.up().width()):
 			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
@@ -721,7 +729,7 @@ func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is
 			map.lay(Vector2i(x0 + column, row), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, second_row + 6), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, second_row + 6), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	t.check(map.pavement_inward(Vector2i(x0, second_row)) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
 	t.check(watcher.asks(_frame_at(Vector2i(x0, y0), 0.1, Vector2.DOWN)),
@@ -1234,15 +1242,15 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	var south := Vector2.DOWN
 	var watcher := CrossStreetWatcher.new(map, events, crossings)
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "an open sidewalk asks nothing")
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	t.check(watcher.asks(_frame_at(her, 0.1, south)), "a body on her sidewalk ahead, the far one open, asks")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away from the body, nothing")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT)), "nor across the street")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "once shown it waits for the moment to pass")
 	var both := _Events.new(Shipped.rows(), EventSurroundings.new())
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center(), 40.0)
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	t.check(not CrossStreetWatcher.new(map, both, crossings).asks(_frame_at(her, 0.1, south)),
 			"with the far sidewalk closed too, crossing is no answer")
 	var bare := NearestCrossing.new(_Ground.new())
@@ -1269,7 +1277,7 @@ func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
 	var her := Vector2i(corner.x, corner.y + 6)
 	var map := _street_with_a_crosswalk(her)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings, FakeOpenStreet.new())
 	things.begin_walk(route)
@@ -1319,7 +1327,7 @@ func _test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch
 	var on_the_far_stretch := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 3), Vector2i.ONE)).get_center()
 	for reach: float in [10.0, 120.0]:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-		events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+		events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 		var dog := FakeEvent.new()
 		dog.body_at = on_the_far_stretch
 		dog.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING + 4.0
@@ -1427,11 +1435,11 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 		checkpoint.free()
 	var beside := _Events.new(Shipped.rows(), EventSurroundings.new())
 	beside.stand_a_hut(ahead)
-	beside.stand_a_body(ahead + Vector2(0.0, 32.0), 40.0)
+	beside.stand_a_body(ahead + Vector2(0.0, 32.0), _shutting_a_sidewalk())
 	t.check(CrossStreetWatcher.new(map, beside, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
 			"a body that closes it beside the hut still asks")
 	var far := _Events.new(Shipped.rows(), EventSurroundings.new())
-	far.stand_a_body(ahead, 40.0)
+	far.stand_a_body(ahead, _shutting_a_sidewalk())
 	far.stand_a_hut(far_ahead)
 	t.check(not CrossStreetWatcher.new(map, far, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
 			"a hut on the far sidewalk keeps the far one from being open: nothing")
