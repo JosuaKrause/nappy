@@ -1197,23 +1197,18 @@ func _test_a_placed_crash_keeps_its_two_car_bodies(t: TestRunner) -> void:
 ## here rather than passing a number back to itself. The **cheapest** open line is what it measures:
 ## a guarantee about a price is a guarantee about the price she can actually get.
 ##
-## **And it is the same price on both kinds of street**, to within what one step of the walk can
-## charge: she walks across the band, so how wide the street is does not enter it.
+## **And it is the same price on both kinds of street**: she walks across the band, so how wide the
+## street is does not enter it, and the walk is the same steps on both.
 func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) -> void:
-	var map := _maps[0]
+	# A drawn city, whose streets are open from end to end: on a generated one a cul-de-sac's wall may stand
+	# in the street, and a wall muffles the crash on the lines behind it.
+	var map := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD)
 	var crash := Shipped.rows().by_id("car_accident")
 	var checked := 0
 	var prices := PackedFloat32Array()
 	for vertical: bool in [false, true]:
-		# On the street's own middle, as a plan stands it: on a street of an even number of tiles no tile's
-		# middle is, and a line from one of those runs inside the houses, where their wall muffles the crash.
-		var tile := Vector2i(Lattices.up().width() + 3, 0) if vertical \
-				else Vector2i(0, Lattices.across().width() + 3)
-		var at := map.tile_to_world(tile)
-		if vertical:
-			at.y = Lattices.across().middle_px(0)
-		else:
-			at.x = Lattices.up().middle_px(0)
+		var at := _middle_of_an_open_street(map, vertical)
+		t.check(at != Vector2.INF, "the drawn city has a %s street" % ["east-west" if vertical else "north-south"])
 		# The row as long as the street it stands on makes it, as a plan holds it (`EventPlan`).
 		var fitted := crash.on_the_street_at(at)
 		var instance := EventInstance.new()
@@ -1241,9 +1236,18 @@ func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) 
 		prices.append(cheapest)
 		instance.free()
 	t.check(checked > 0, "and there were lines to walk (%d)" % checked)
-	t.check(absf(prices[0] - prices[1]) <= crash.peak() * CRASH_WALK_STEP,
-			"the crash costs the same to squeeze past on both kinds of street (%.1f up, %.1f across)"
+	t.check(absf(prices[0] - prices[1]) < 0.01,
+			"the crash costs the same to squeeze past on both kinds of street (%.3f up, %.3f across)"
 			% [prices[0], prices[1]])
+
+## The middle of the first street of `map` that runs across the screen (`across`) or up it and is not the main road,
+## in the world, or `INF` for none: the middle of its own ground both ways, as a seal stands on it.
+func _middle_of_an_open_street(map: CityMap, across: bool) -> Vector2:
+	for segment in map.street_network().segments():
+		if segment.horizontal == across and map.has_street(segment.key()) \
+				and not map.main_road_covered_by(map.tile_rect_to_world(segment.tile_rect()).get_center(), 1.0):
+			return map.tile_rect_to_world(segment.tile_rect()).get_center()
+	return Vector2.INF
 
 ## One step of the walk past a crash, in seconds.
 const CRASH_WALK_STEP := 1.0 / 60.0
