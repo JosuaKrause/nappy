@@ -618,8 +618,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    toward her warns her as long before its nose reaches her as one at its speed does. A car too slow to
    run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
    a stand beside her, or a queue standing beside her, sets off no horn. **And a car nearer her than
-   it would cover speeding up in a horn does not start toward her**: a car standing in front of her on
-   the road stays standing, sounds its horn once it has stood a horn's length for her and drives off once
+   it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
+   in its path, as near its line as its strike reaches, stays standing, sounds its horn once it has stood a horn's length for her and drives off once
    it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
    stands there. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
    of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it

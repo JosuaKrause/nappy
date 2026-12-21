@@ -80,12 +80,15 @@ from its middle: its nose is no danger, and one rolling to a stand beside her wo
 so a car queueing beside her stays silent. Never write the horn's seconds or the watch's px down a second time.
 
 **Nearer than that reach, a car does not start toward her** (`CarStrategy._stand_for_her()`): a crowd car
-not yet speeding up, outside a turn, with her on the road in front of it within the way it would cover
+not yet speeding up and not in its turn's arc, with her on the road in its path (within the strike's width
+of its line, `Tuning.CAR_STRIKE_HALF_WIDTH`, not the horn's wider band) and within the way it would cover
 speeding up in her road's horn, keeps the speed it has instead of speeding up, so a standing car stays
-standing. It sounds its horn once it has stood a horn's length for her, and drives off once it has stood
-two, so a stand never holds its queue for good while she stands still there — the patience an event
-car has not (`EventCarDriving` stands for as long as she stays in its lane), and it is counted only
-while nothing else holds the car.
+standing. The crowd tells the car where she is (`LaneStrategy.find_her_ahead()`) before it asks whether
+it sounds its horn (`LaneStrategy.sounds_its_horn_at()`). It sounds its horn once it has stood a horn's
+length for her, and drives off once it has stood two (`CarStrategy.STANDS_FOR_HER_HORNS`), so a stand
+never holds its queue for good while she stands still there — the patience an event car has not
+(`EventCarDriving` stands for as long as she stays in its lane), and it is counted only while nothing
+else holds the car. Beside its path she holds no car: it drives past her.
 `tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
 the watch against the fastest car, and drives cars at her and lets standing ones go in front of her to
 read the warning she gets, so **a change
