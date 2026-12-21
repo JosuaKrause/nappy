@@ -1,0 +1,11 @@
+# The caret asks the car's whole way
+
+**What happens:** the red caret, the mark over a car that would strike her, is doubled and red exactly when `CrowdExcitement.will_be_lethal()` says so, which asks the car's strike box on its current heading, a straight line: she is within the box's width of its line, ahead of its centre, and the distance closes within `Tuning.EXPECTED_IMPACT_HORIZON` at the car's closing speed. Since golden-pelican's last step the car's own stand and horn ask its whole way instead (`CarStrategy._way_to()`: the straight run-up left to it, then the rest of its arc and the lane it lands in, `CarTurn.covered_after()`). So for a car committed to a turn the two disagree, in both directions:
+- **A car that turns off short of her**, into a side street or round, never reaches her, so it does not stand for her and sounds no horn, while the caret over it is red, since her place is on the line it leaves.
+- **A car whose turn swings its box onto her**, beside its straight line, is held and sounds its horn, while the caret over it is not red, since she is outside the straight box's width.
+
+**What it should do:** the caret asks the same way the stand and the horn ask: red over a car exactly when its whole way (turn included) brings its strike box over her within the horizon. The car's way is already worked out once a frame for the cars near her (`CarStrategy.find_her_ahead()` keeps `_way_to_her`), so the caret reads that one answer and does not work a second geometry out.
+
+**Files:** `src/crowd/crowd_excitement.gd` (`will_be_lethal()`), `src/crowd/car_strategy.gd`, `src/crowd/crowd_agent.gd` (`_draw_mark()` reads it), `src/crowd/car_turn.gd`. **Not looked into yet:** a car beyond the cars `find_her_ahead()` is asked for has no `_way_to_her`; whether the caret over a far car keeps the straight line or reads the way where it exists is the builder's to say, with the reason. **Waits for:** the entry's `after:` lines.
+
+**Check:** a car committed to a turn that leaves her line short of her: no red caret, and no stand or horn either; a car whose arc swings over her beside its line: a red caret together with its stand and horn; a car on no turn: the caret as before. **cues** and **crowd-traffic** govern the files.
