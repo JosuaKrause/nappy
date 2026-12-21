@@ -10,6 +10,7 @@ description: Rules for the crowd and the traffic — separation, lanes and junct
 - **The traffic fairness contract**: a car is lethal and is not an event, so the painted
   carriageway and a horn long enough to walk its whole width stand in for the telegraph.
 - **A crowd car is lethal only in front of it, while it drives**: horn, caret and strike share one box.
+- **Whether a car covers her is asked once, of the way it will drive**, and its stand and every horn read that answer.
 - **On the main road the light is the contract**: the side street's green is long enough to cross.
 - **Anything else that becomes lethal outside the catalogue needs its own stated contract.**
 - **Separation between bodies is positional, never a force**: move them apart.
@@ -68,14 +69,51 @@ so it is checked against a second, wider watch instead: `Tuning.car_horn_watch()
 travel over the longest horn the map's roads need and the half of it in front, so the watch is never
 what clips a car's horn short.
 
-**The horn is as long as the road she stands on is wide, and timed from the car's nose.**
+**Whether a car reaches her is asked of the way it will drive, and nothing else asks it.**
+`CarStrategy._way_to()` answers how far the car goes before a box in front of it (`CarStrike.covers()`, from its
+centre forward the strike's length) first covers her where she stands, or never: straight on for a car on no turn,
+worked out as within the box's half width of its line and not behind its centre (`CarStrike.straight_on_until()`,
+which `tests/test_car_strike.gd` holds to the box asked along a straight way); for a car committed to a turn, its
+straight run-up, then the rest of its arc (`CarTurn.covered_after()`, the box asked at each px) and the line of the
+lane it lands in, its arc already begun included. It is asked at two widths, once each: **the strike's**
+(`Tuning.CAR_STRIKE_HALF_WIDTH`, 14px) for whether the car stands for her, since only a car whose strike reaches her
+has a reason to, and **the horn's band** (`CarStrategy.HORN_HALF_WIDTH`, twice that) for whether and when it sounds its
+horn, so somebody at the edge of its path hears it before she steps into it, a straight car's horn is the band along
+its line and a turning car's follows its arc. The crowd hands every car in the horn's watch her offset, ahead or
+behind and to either side (`LaneStrategy.find_her_ahead()`), and asks it whether it sounds its horn
+(`LaneStrategy.sounds_its_horn_at()`). **Never answer "is she in its way" with a stand-in for the way**: a band beside
+its line holds cars for somebody they pass, a car's straight line misses an arc that swings its box over her beside
+it and holds a car for somebody its turn leaves behind, and a run-up alone misses the arc's first moments and the
+lane it lands in. So a car stands for nobody its strike will not reach, a car turning off short of her neither stands
+nor sounds for her, and a car whose arc swings over her does both. **Nor narrow the horn to the strike**: the band is
+the warning somebody beside a car's path gets before she steps in front of it, and narrowing it takes horn lead
+from the strikes of somebody stepping in.
+
+**The horn is as long as the road she stands on is wide, and timed by that way.**
 `Tuning.car_horn_time()` is asked for the road under her (`WorldMap.road_px_at()`, the wider of the two
 in a junction box), by the crowd's cars and the events' alike, so a street's width changes its horn
-and no number has to follow. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` times it from its middle:
-its nose is no danger, and one rolling to a stand beside her would sound at every stop. Never write the horn's seconds or the watch's px down a second time.
+and no number has to follow. **A crowd car that speeds up counts the way it covers speeding up**
+(`CarStrategy.travel_speeding_up()`: from the speed it has, at `CarStrategy.CAR_ACCELERATE`, to its lane's
+own speed, and at that speed for the rest of the horn), one formula for every car, so one pulling off
+toward her warns her a whole horn before its strike reaches her; a car at its speed counts that speed, and
+is warned no longer for it. A crowd car under `Tuning.CAR_STRIKE_MIN_SPEED` and not speeding up times it
+from its middle, half a car further: its nose is no danger, and one rolling to a stand beside her would sound
+at every stop, so a car queueing beside her stays silent. So does one that slow speeding up with only its horn's
+band over her, a queue car inching into a gap beside her, as on main. Never write the horn's seconds or the watch's px down
+a second time.
+
+**Nearer than that reach, a car does not start toward her** (`CarStrategy._stand_for_her()`): a crowd car
+not yet speeding up, whose way covers her within the way it would cover speeding up in her road's horn,
+keeps the speed it has instead of speeding up, so a standing car stays standing. It sounds its horn once it has
+stood a horn's length for her, and drives off once it has stood two (`CarStrategy.STANDS_FOR_HER_HORNS`), so a
+stand never holds its queue for good while she stands still there — the patience an event car has not
+(`EventCarDriving` stands for as long as she stays in its lane), and it is counted only while nothing
+else holds the car. Where its way does not cover her she holds no car: it drives past her, or turns away.
 `tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
-the watch against the fastest car, and drives cars at her to read the warning she gets, so **a change
-to the horn, to `CAR_SPEED`, or to either watch fails that suite rather than only on the street** if
+the watch against the fastest car, and drives cars at her and lets standing ones go in front of her to
+read the warning she gets, and `tests/way_table_rig.gd`, a suite a road width, lets a standing car go at every place
+beside and in front of her its table names, straight on and committed to turns, so **a change
+to the horn, to `CAR_SPEED`, or to either watch fails those suites rather than only on the street** if
 they stop agreeing. Nothing checks it at boot.
 
 **If anything else ever becomes lethal without being in the catalogue, it needs its own stated

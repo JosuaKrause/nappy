@@ -1,4 +1,4 @@
-extends "res://tests/crowd_street_rig.gd"
+extends "res://tests/pull_off_rig.gd"
 ## **The fairness contracts that are about shared numbers rather than about an event**, stated over
 ## `Tuning` and failing the suite, and so CI, when a number is unfair. A row of the catalogue validates
 ## itself when it is first asked for (`EventDef.validate()`, which also holds a pursuer to
@@ -14,12 +14,14 @@ extends "res://tests/crowd_street_rig.gd"
 ## numbers, the crowd's watch, the road under her feet and the car's own nose each have a say in that
 ## warning, which is why this suite combines them.
 
-const BUS := preload("res://src/autoload/event_bus.gd")
-
 func run(t: TestRunner) -> void:
 	_test_the_horn_is_long_enough_to_cross_the_carriageway(t)
 	await _test_a_car_driven_at_her_warns_her_in_time(t)
 	await _test_a_car_driven_into_a_box_warns_for_the_wider_road(t)
+	await _test_a_car_that_pulls_off_at_her_warns_her_in_time(t)
+	await _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t)
+	await _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t)
+	await _test_a_car_turning_round_back_at_her_warns_her_in_time(t)
 	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
@@ -135,6 +137,91 @@ func _the_warning_of_a_car(t: TestRunner, lattice: StreetLattice, vertical: bool
 		return -1.0
 	var ticks: int = at["strike"] - at["horn"]
 	return float(ticks) / float(Engine.physics_ticks_per_second)
+
+## **A car that pulls off from a stand warns her in time, however near her it stood**: at the slowest and the fastest
+## a car goes, in both lanes of roads of 64, 96 and 128px, standing in its lane `from_nose` px in front of a car that
+## stood and is let go, she is warned at least as long before its nose reaches her as she needs to walk the road. From
+## just past the reach a horn has as the car pulls off (`covered_from_a_stand()` in the road's horn) it is the horn
+## counted while it speeds up; from 40px it is the car that stands for her, sounds its horn
+## while it stands and drives off a horn later. Either way it is let go and does not stand for good: she is struck in
+## the end, since she never moves.
+func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
+	for road: Array in roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var needs := Tuning.required_horn_time(street.road_px())
+		for lane: int in street.road_lanes():
+			for speed: float in [Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y]:
+				var reach := covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed)
+				for from_nose: float in [40.0, reach + 2.0]:
+					var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
+					var what := "a car of %.0fpx/s standing %.0fpx from her in lane %d of a road of %.0fpx" \
+							% [speed, from_nose, lane, street.road_px()]
+					t.check(met["horn"] >= 0.0 and met["strike"] >= 0.0,
+							"%s is let go, warns her and reaches her (horn %.2fs, strike %.2fs)"
+							% [what, met["horn"], met["strike"]])
+					t.check(met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs and met["strike"] >= needs,
+							"%s warns her %s before it strikes her, %.2fs after it is let go, at least the %.2fs to walk the road"
+							% [what, warning(met), met["strike"], needs])
+
+## **Nearer than a horn could warn her, a car does not run her over while she walks off at once, and drives off once
+## she has**: let go 40px behind her, it stands while she walks out of its path toward the road's far curb, sounds
+## nothing at her while she is in its path, and drives within a horn of being let go. A car speeding up past her
+## while she is still within the horn's band beside its path sounds its horn as it goes, as one at its speed would.
+func _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t: TestRunner) -> void:
+	for road: Array in roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var met := await a_car_pulling_off_at_her(t, lattice, vertical, street.road_lanes()[1], Tuning.CAR_SPEED.x,
+				40.0, true)
+		t.check(met["strike"] < 0.0 and met["out of its path"] >= 0.0
+				and (met["horn"] < 0.0 or met["horn"] >= met["out of its path"]),
+				"walking off a road of %.0fpx in front of a car let go 40px from her, she is not struck and hears nothing while she is in its path (horn %.2fs, out of its path %.2fs, strike %.2fs)"
+				% [street.road_px(), met["horn"], met["out of its path"], met["strike"]])
+		t.check(met["drives"] >= 0.0 and met["drives"] <= Tuning.car_horn_time(street.road_px()),
+				"and it drives off %.2fs after it is let go, within a horn of %.2fs"
+				% [met["drives"], Tuning.car_horn_time(street.road_px())])
+
+## **A car speeding up toward a turn short of her is silent**: let go with her just past the reach its horn has as
+## it pulls off, so that it does not stand for her, on its line, and a turn round whose arc begins 10px in front of
+## its centre, it drives off and turns away with no horn; the same car with no turn sounds its horn at her, so it is
+## the turn, not the distance, that keeps it silent. On all three roads.
+func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner) -> void:
+	for road: Array in roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var lane: int = street.road_lanes()[1]
+		var speed := Tuning.CAR_SPEED.x
+		var from_nose := covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed) + 2.0
+		var turning := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false, 0.0,
+				Way.ROUND_SOON)
+		var straight := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
+		t.check(turning["drives"] >= 0.0 and turning["horn"] < 0.0 and turning["strike"] < 0.0 and straight["horn"] >= 0.0,
+				"a car let go %.0fpx from her on a road of %.0fpx, to turn round 10px on, drives off (%.2fs after) with no horn (%.2fs) and no strike (%.2fs), where with no turn it sounds its horn (%.2fs)"
+				% [from_nose, street.road_px(), turning["drives"], turning["horn"], turning["strike"], straight["horn"]])
+
+## **A car that turns round and comes back at her warns her in time**: let go with a turn round whose arc begins 10px
+## in front of its centre, with her 60px behind its centre on the line of the lane its turn lands it in, it stands for
+## her, sounds its horn and strikes her at least the time to walk the road after it, on all three roads. Its way to
+## her is round its arc and back down the other lane, which its line, ahead of it, never meets.
+func _test_a_car_turning_round_back_at_her_warns_her_in_time(t: TestRunner) -> void:
+	for road: Array in roads_pulled_off_on():
+		var lattice: StreetLattice = road[0]
+		var vertical: bool = road[1]
+		var street := lattice.streets(vertical)
+		var lane: int = street.road_lanes()[0]
+		var line := CrowdLanes.lane_centre(street, 3, lane)
+		var lands := CrowdLanes.road_lane(street, -CrowdLanes.road_direction(street, lane))
+		var beside := absf(CrowdLanes.lane_centre(street, 3, lands) - line)
+		var needs := Tuning.required_horn_time(street.road_px())
+		var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x,
+				-Tuning.CAR_STRIKE_HALF_LENGTH - 60.0, false, beside, Way.ROUND_SOON)
+		t.check(met["strike"] >= 0.0 and met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs,
+				"a car turning round on a road of %.0fpx comes back at her 60px behind it and warns her %s before it strikes (strike %.2fs), at least the %.2fs to walk the road"
+				% [street.road_px(), warning(met), met["strike"], needs])
 
 ## **The cars of the events keep the same contract**, the patrol car, the fire truck and the unmarked van
 ## (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's

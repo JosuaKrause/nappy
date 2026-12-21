@@ -1098,7 +1098,8 @@ func signal_amber_seconds(box: float) -> float:
 	return _fair_with_a_spare((commits_at + box + CAR_STRIKE_HALF_LENGTH) / CAR_SPEED.x)
 
 ## **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in
-## its lane on a road `road_width` px wide**: 1.6 s on 64 px, 2.2 on 96 and 2.9 on 128. The crowd's cars
+## its lane on a road `road_width` px wide**: 1.6 s on 64 px, 2.2 on 96 and 2.9 on 128, counted over the way a car
+## speeding up covers speeding up (`CarStrategy.travel_speeding_up()`). The crowd's cars
 ## (`Crowd._horn()`) and the cars of the events (`EventCarDriving`) alike, each asked for the road she
 ## stands on (`WorldMap.road_px_at()`). This is the traffic fairness contract, and
 ## `tests/test_tuning_fairness.gd` holds the warning she gets to it.
