@@ -226,9 +226,10 @@ var _frame_records_dir := FRAME_RECORDS_DIR
 ## suite hands another.
 var _city_maps: Callable = CityGenerator.generate
 
-## **How this game's streets are laid out**, made here once and handed to everything that asks: the
-## maps this boot's cities are built on and the rows of the catalogue.
-var _lattice := StreetLattice.of_the_game()
+## **How this game's streets are laid out**, made once by `configure()` under the run's ground rule
+## (`RunConfig.ground_rule()`) and handed to everything that asks: the maps this boot's cities are built on and the
+## rows of the catalogue.
+var _lattice: StreetLattice = null
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -310,6 +311,8 @@ class Worlds extends DayWorldSource:
 ## recipe's boot hands it the same run with the recipe on top.
 func configure(run_config: RunConfig) -> void:
 	config = run_config
+	if _lattice == null or not _lattice.ground_rule().same_as(config.ground_rule()):
+		_lattice = StreetLattice.of_the_game(config.ground_rule())
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
@@ -1155,6 +1158,7 @@ func _build_the_escape_building() -> void:
 	add_child(_interior)
 	_pauses_with_the_game(_interior)
 	_interior.build()
+	_interior.map().use_ground_rule(config.ground_rule())
 	_interior.exit_requested.connect(_day.reach_the_exit)
 
 	_player = _make_player()

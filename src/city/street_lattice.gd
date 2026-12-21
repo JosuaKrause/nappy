@@ -48,19 +48,24 @@ var _widest_road_px: float
 var _longest_period_px: float
 ## Where every tile of a map laid out on these streets lies, in px.
 var _grid: TileGrid
+## How a length up these streets counts beside one across them (`ground_rule()`).
+var _rule: GroundRule
 
-## The lattice the game is played on, as `Tuning` has it.
-static func of_the_game() -> StreetLattice:
+## The lattice the game is played on, as `Tuning` has it, under the run's `rule` or, where none is named, the shipped one.
+static func of_the_game(rule: GroundRule = null) -> StreetLattice:
 	return StreetLattice.new(Tuning.BLOCK_SIZE, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_ACROSS,
 			Tuning.ROAD_TILES_UP, Tuning.SIDEWALK_PX_ACROSS, Tuning.ROAD_PX_ACROSS, Tuning.SIDEWALK_PX_UP,
-			Tuning.ROAD_PX_UP)
+			Tuning.ROAD_PX_UP, rule)
 
 ## In tiles: a block's side, one sidewalk, the road of a street running across the screen and the
 ## road of one running up it. Then in px: one sidewalk and the road of a street running across, and of
 ## one running up, each left out (`0`) where its tiles are `Tuning.TILE_SIZE` wide. A width whose
-## tiles are refused (`StreetSection.refusal_of()`) is an engine error.
+## tiles are refused (`StreetSection.refusal_of()`) is an engine error. And the ground rule the city on it is played by,
+## the shipped one where none is named.
 func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int,
-		sidewalk_px_across := 0, road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0) -> void:
+		sidewalk_px_across := 0, road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0,
+		rule: GroundRule = null) -> void:
+	_rule = rule if rule != null else GroundRule.shipped()
 	_block = block_tiles
 	_sidewalk = sidewalk_tiles
 	_up = _section_of(true, road_up, sidewalk_px_up, road_px_up)
@@ -92,6 +97,11 @@ func _section_of(runs_up: bool, road: int, sidewalk_px: int, road_px: int) -> St
 ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
 func grid() -> TileGrid:
 	return _grid
+
+## **How a length up the screen counts beside one across it on these streets**, which a map on them hands out as its own
+## (`WorldMap.ground_rule()`).
+func ground_rule() -> GroundRule:
+	return _rule
 
 # ----------------------------------------------------------------- the two directions ---
 
@@ -286,14 +296,14 @@ func with_the_streets_round(rect: Rect2i) -> Rect2i:
 	return rect.grow_individual(_up_width, _across_width, _up_width, _across_width)
 
 ## **The radius of the tightest circle a car turns on anywhere on these streets**, on the ground before the camera
-## shortens it (`UnshortenedGround`): the nearer of the two directions' lanes to its own curb, which is the circle
+## shortens it (`GroundRule.drawn()`): the nearer of the two directions' lanes to its own curb, which is the circle
 ## that fits the corner of a junction box between the lane a car leaves and the one it joins.
 func tightest_turn() -> float:
 	return minf(_lane_from_its_curb(_up), _lane_from_its_curb(_across))
 
-static func _lane_from_its_curb(street: StreetSection) -> float:
+func _lane_from_its_curb(street: StreetSection) -> float:
 	var lane := street.lane(street.road_start())
-	return UnshortenedGround.length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
+	return _rule.drawn().length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
 
 # ------------------------------------------------------------ a point across its street ---
 
