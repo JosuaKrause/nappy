@@ -373,7 +373,7 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
 | #2341 men out of vehicles | parked until J; merged with main after the lattice and T3 (the noise); its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 240 and 288; installed by K |
-| #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
+| #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed with or after I: #2318 as it is, since it is made at the scale of the people (145 by 53.6 px on the ground), and the others as they are remade at that scale. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
 | #2338, #2339 (the size studies) | merged as records; this plan's numbers are theirs |
 | #2267 police car | merged; J renders it at 1.9 through `ModelledVehicle` |

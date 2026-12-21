@@ -373,10 +373,10 @@ middle of two tiles, not the center of 10 tiles in the block" (inbox #2369 in sp
     the junction was not counted). Every other row keeps its tiles, as signed.
   - I measures the site at its install and what each vehicle leaves of a corner, the moving van's
     with its ramp first.
-- **The ice cream truck's window.** Its model has a sales window on both sides and nobody is
-  drawn at it; no line of customers exists in the game. Nothing stands beside it, so nothing
-  moves. If a line of customers is ever drawn, it stands at the truck's end along the sidewalk,
-  since 16.1 px beside it hold nobody.
+- **The ice cream truck's window.** Its model has a sales window on both sides with a seller
+  leaning out of it, who is part of its picture and does not move; no line of customers exists
+  in the game. If one is ever drawn, it stands at the truck's end along the sidewalk, since the
+  strip beside it holds nobody.
 - **The doors men get in and out of.** Between a vehicle in the middle and the wall or the curb
   there are 5 to 17 px, and a walker's body is 18 across. Nobody is stood there: a man a parked
   vehicle lets out appears at its end, on the sidewalk's middle line, or from behind it, as the

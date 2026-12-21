@@ -1,7 +1,7 @@
 # The ice cream truck at the mail truck's scale
 
 For the queue entry rosy-kestrel. The player, of the mail truck's size beside her: "I'm okay with sizes like the mail truck"; "a lot
-of the other ones look too small"; "we don't have to match real world size exactly every time" (inbox #2512). So the ice cream truck
+of the other ones look too small"; "we don't have to match real world size exactly every time" (inbox #2512 in olive-hawk). So the ice cream truck
 is modelled again, as large as people need it to be. Nothing in the game changes.
 
 **Claim.** It is 5.80 m long and 2.86 m high to its roof, 25 pixels a metre like the people and the houses; a person stands in it and
@@ -36,6 +36,10 @@ Read off the model into `measures.json`.
 | The cab's door, wide and high | 20.5 and 51 | 0.82 and 2.04 |
 | The rear doors, wide and high | 40 and 46 | 1.60 and 1.84 |
 | The room inside, high | 47 | 1.88 |
+
+The table of every vehicle beside a person (`docs/evidence/sandy-lynx-every-vehicle-beside-a-person-2026-12-21/`) asks for at least
+3.12 m, the first model's height and the 0.6 m its low room lacked. This one is 2.86 m high and its room is 1.88, enough to stand
+in: what lies under its floor and over its ceiling takes 0.98 m, where it took 1.31 in the first model.
 
 In the picture heading east it is 146 by 95 pixels with its line and its cone; the mail truck is 160 by 88. The length is the
 assistant's pick, in the middle of the 5.5 to 6 m proposed for vans and boxy trucks, and so is the height.
