@@ -171,6 +171,8 @@ func begin_run(run_seed: int, played := true) -> void:
 	# A trace walked under another ground rule than the shipped one says which.
 	if _config and not _config.ground_rule().same_as(GroundRule.shipped()):
 		_log.header("up the screen  %s (speeds, distances)" % _config.ground_rule().words())
+	if _config and _config.her_speed() != 1.0:
+		_log.header("her speed  %.2f times" % _config.her_speed())
 	if _log.file_path() != "":
 		print("[Telemetry] %s" % ProjectSettings.globalize_path(_log.file_path()))
 

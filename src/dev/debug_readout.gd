@@ -53,6 +53,8 @@ var _skip_words: Array[String] = []
 var _city_lines: Array[String] = []
 ## The run's ground rule where it is not the shipped one, for a line of its own beneath the seed; "" on the shipped one.
 var _rule_words := ""
+## How many times as fast she goes in this run, for a line of its own where it is not once.
+var _her_speed := 1.0
 ## `--layers`, which starts overlays on without a keypress.
 var _layers_override: Array[int] = []
 ## `--spikes`, which starts the graph on.
@@ -116,6 +118,7 @@ func configure(config: RunConfig) -> void:
 	_skip_words = config.skip_words()
 	_city_lines = _lines_of_the_city(config)
 	_rule_words = "" if config.ground_rule().same_as(GroundRule.shipped()) else config.ground_rule().words()
+	_her_speed = config.her_speed()
 	_layers_override = config.layers_override()
 	_layer_readout_on = not config.asks_for_the_player_view() or config.asks_for_the_readout()
 	_spikes_requested = config.asks_for_spikes()
@@ -311,6 +314,8 @@ func _process(delta: float) -> void:
 	header.append_array(_city_lines)
 	if _rule_words != "":
 		header.append("up the screen  %s" % _rule_words)
+	if _her_speed != 1.0:
+		header.append("her speed  %.2f" % _her_speed)
 	var phase: String = GameEnums.DayPhase.keys()[_day.phase()]
 	_status.text = "\n".join(header + [
 		"phase %s  %.0fs left" % [phase.to_lower(), _day.seconds_left()],

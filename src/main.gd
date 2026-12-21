@@ -914,6 +914,7 @@ func _make_player() -> Stroller:
 	player.use_atlas(_sitting.atlas())
 	player.draw_as_father(_run.header().parent_is_father())
 	player.step_at(config.step_rate())
+	player.go_at(config.her_speed())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
 	player.use_a_steady_camera(config.forces_steady_camera() or DisplayServer.get_name() == "headless")
 	var baby := player.get_node("Baby") as Baby

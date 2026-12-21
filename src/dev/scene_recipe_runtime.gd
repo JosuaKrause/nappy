@@ -558,7 +558,7 @@ func configure(rows: EventCatalogue, result: Dictionary, config: RunConfig, run:
 		_manifest.anchors[label] = [at.x, at.y]
 	_plan = WalkPlan.make(AutoScreenshot.parse_script(str(_playback().get("walk", ""))),
 			Engine.physics_ticks_per_second, bool(_playback().get("smooth", false)),
-			_config.ground_rule().travel())
+			_config.ground_rule().travel(), _config.her_speed())
 	_observations = _playback().get("observations", [])
 	_duration_ticks = roundi(float(_playback().get("duration", 5)) * Engine.physics_ticks_per_second)
 	if config.screenshot_path() != "":

@@ -25,6 +25,18 @@ _dev_flag_values() {
         | sed -e '1d' -e '$d' -e 's/^##[[:space:]]*//'
 }
 
+# Prints "least most" for $1 where dev_flags.gd's DEV_FLAG_RANGES holds every value of it to a range,
+# and nothing for any other flag.
+_dev_flag_range() {
+    sed -n '/^## DEV_FLAG_RANGES$/,/^## END_DEV_FLAG_RANGES$/p' "$PROJECT_DIR/src/dev/dev_flags.gd" \
+        | awk -v flag="$1" '$2 == flag { print $3, $4 }'
+}
+
+# Whether $1 is a plain number from $2 to $3.
+_is_in_range() {
+    [[ "$1" =~ ^[0-9]*[.]?[0-9]+$ ]] && awk -v x="$1" -v least="$2" -v most="$3" 'BEGIN { exit !(x >= least && x <= most) }'
+}
+
 # Loud failure if the table cannot be found at all -- a renamed marker must not silently make
 # every flag "unknown" (nothing would ever work) or silently accept everything (the whole point
 # of validating). Call once, before trusting the table for anything.
@@ -47,7 +59,7 @@ dev_flag_names() {
 # says what each flag takes without a second, hand-typed copy of the table to drift from it.
 # Semantics (what the value *means*) stay in README.md's own table; this is shape only.
 dev_flag_usage_lines() {
-    local name arity args note
+    local name arity args note range
     while read -r name arity; do
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
@@ -62,6 +74,8 @@ dev_flag_usage_lines() {
         case "$suffix" in
             *\**) args+=" (repeatable)" ;;
         esac
+        range="$(_dev_flag_range "$name")"
+        [[ -n "$range" ]] && args+="   from ${range% *} to ${range#* }"
         note="$(_dev_flag_values | awk -v flag="$name" '$1 == flag { $1 = ""; print }')"
         printf '  %s%s%s\n' "$name" "$args" "${note:+   $note}"
     done < <(_dev_flag_table)
@@ -108,10 +122,16 @@ validate_dev_flags() {
         i=$(( i + 1 ))
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
-        local consumed=0
+        local consumed=0 range
+        range="$(_dev_flag_range "$tok")"
         while (( consumed < required )); do
             if (( i >= n )); then
                 echo "$tok is missing its value" >&2
+                return 1
+            fi
+            # shellcheck disable=SC2086 # the range is two words on purpose
+            if [[ -n "$range" ]] && ! _is_in_range "${args[$i]}" $range; then
+                echo "$tok takes numbers from ${range% *} to ${range#* }, and ${args[$i]} is not one" >&2
                 return 1
             fi
             i=$(( i + 1 ))
