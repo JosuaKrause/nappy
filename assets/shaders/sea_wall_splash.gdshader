@@ -1,9 +1,9 @@
 shader_type canvas_item;
 // The south water risen up the foot of the sea wall's face. Under its edge it is the water's own tile, read in the world's
 // coordinates as the water below reads it, so the two are one water and an outline crosses the waterline
-// without a seam. Where that edge stands, the splash over it and the wet stone are `SeaWallWater`'s picture's.
+// without a seam (`SceneryWater` draws it filtered too). Where that edge stands, the splash over it and the wet stone are `SeaWallWater`'s picture's.
 
-uniform sampler2D water : filter_nearest, repeat_enable;
+uniform sampler2D water : filter_linear, repeat_enable;
 uniform sampler2D wall_water : filter_linear, repeat_enable;
 // The water's blue and its outlines' white with their opacity in the alpha, as its tile has them.
 uniform vec4 base_color : source_color;
