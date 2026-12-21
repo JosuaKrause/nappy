@@ -102,6 +102,9 @@ var _continue_shown := true
 ## The `RunFlow.Mode` the screen up was raised in, as an `int`, sent back with its continue.
 var _raised_in := 0
 
+## Whether the model the screen was last raised with is a loss's (`SummaryModel.tells_of_a_loss()`).
+var _raised_for_a_loss := false
+
 ## Shown on every device — see `PauseScreen._refresh_buttons()`, the same split on the same
 ## question, now answered the same way here: one control scheme means the same buttons everywhere.
 ## Its own function still, for the same reason: a test can call this again after changing what it
@@ -129,6 +132,7 @@ func _refresh_buttons() -> void:
 ## the continue/restart pair already says what a tap does.
 func show_summary(model: SummaryModel, raised_in: int) -> void:
 	_raised_in = raised_in
+	_raised_for_a_loss = model.tells_of_a_loss()
 	_fill(model)
 	_continue_shown = model.offers_continue()
 	_present()
@@ -188,6 +192,10 @@ func dismiss() -> void:
 
 func is_showing() -> bool:
 	return _root.visible
+
+## Whether the screen up is a loss's: a lost day's or lost section's outcome screen, or `GAME OVER`.
+func shows_a_loss() -> bool:
+	return is_showing() and _raised_for_a_loss
 
 ## Whether the screen's own layer is presenting rotated — computed fresh rather than pushed in
 ## from `main`, for the same reason `PauseScreen._wants_rotation()` is: `TouchControls` is the only
