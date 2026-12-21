@@ -77,6 +77,11 @@ as 30.2 px up the screen, which is 59 px a second at 1.96 cycles a second. She i
 the hood shows over her head. Her stroller stands 19 px up the screen from her where today's stands 13. Every way she faces would have to
 be rendered from 40 degrees, or the camera would change as she turns.
 
+**M matches the crowd and the street, and parts her from those who chase her.** The policeman, the guard and the robber are modelled from 25
+degrees, as she is today. What is recorded for that camera: the policeman stayed at 25 since from 40 the peak of his cap hides his eyes (the
+record quiet-puffin), and the doors are sized by figures seen from it (`docs/todo/2026-12-14-sandy-penguin/plan.md`, 3.6). With M he either
+stays at 25 beside her or is rendered again with a cap whose peak leaves the eyes free. Her own face read in one quick render of M going south.
+
 **N** is seen from today's 25 degrees and covers the same 30.2 px with a stride half as long again. **A walk with a foot always down does
 not reach that**: today's walk made longer moves her hips up and down by 2.0 px at a cycle of 21.4 px, 2.7 at 23.4, 3.6 at 25.3 and
 6.5 at 30.2, against 1.4 today, so past about 23 px she sinks into every step. N therefore has both feet off the ground for a fifth of
