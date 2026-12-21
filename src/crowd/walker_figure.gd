@@ -40,6 +40,8 @@ const BELOW_THE_GROUND_POINT := 7.0
 ## (`art/illustrated/long-shadows/shadows.json`, its walker's `anchor`), and a new length moves it.
 const GROUND_POINT_ON_THE_SHADOW := Vector2(26.0, 7.0)
 
+## The two walks as pictures, the same for both.
+var _stride := Stride.new(FRAMES, CYCLE)
 var _walk := 0
 ## The ground covered since the walk began, wrapped to one `CYCLE`.
 var _ground := 0.0
@@ -60,7 +62,7 @@ func cover(ground: float) -> void:
 ## The frame of the walk the ground covered has come to, 0 to `FRAMES - 1`. Each shows from half a
 ## frame before its own place in the cycle to half a frame after it.
 func walking_frame() -> int:
-	return int(_ground / CYCLE * FRAMES + 0.5) % FRAMES
+	return _stride.picture_after(_ground)
 
 ## Draws the person onto `canvas` with their ground point at its origin, facing `sector` at `frame`, a
 ## `walking_frame()` or `STANDING`: the body, authored in white and gray, tinted in their `coat`, and
