@@ -7,7 +7,7 @@ the pull-offs at her that main has, adds no strikes, and costs no measurable tim
 for her longer, by seconds, and a queue held for her can back up through a junction box behind it.
 
 **The revisions.** Main is 948017aedf39347c29da341ddb3c7b152752272d. Here is
-32905e743de9188316457cd5cca9047a3089b995, on the branch of the pull request that adds this folder (PULL_REF). Both
+32905e743de9188316457cd5cca9047a3089b995, on the branch of the pull request that adds this folder (`refs/pull/2479/head`). Both
 probes below were copied into a checkout of main and run there unchanged; the walks probe's header comment was
 corrected after the runs, and nothing it does changed.
 
