@@ -1627,6 +1627,9 @@ check_that "bake-atlases.sh imports silently when there is no class cache" \
 bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "moved"\n'
 check_that "bake-atlases.sh imports and bakes once more when the bake fails with script errors" \
     '[[ $status -eq 0 && "$bk_calls" == "bake import bake " && "$out" == *"baking once more"* ]]'
+BK_BROKEN=1 bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "current"\n'
+check_that "bake-atlases.sh retries a failing bake once, then fails and says so" \
+    '[[ $status -ne 0 && "$bk_calls" == "bake import bake " && "$out" == *"baking once more"* && "$out" == *"FAILED: the bake ran and its outputs are still stale"* ]]'
 BK_BROKEN=1 bk_run none
 check_that "bake-atlases.sh fails a bake that exits 0 without every group's page" \
     '[[ $status -ne 0 && "$bk_calls" == "import bake " && "$out" == *"groups with no page: zzz"* ]]'
