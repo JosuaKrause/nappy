@@ -65,7 +65,7 @@ grid, with a table of the sites that stay (a length counted in tiles inside a bl
 ### The sizes are settings
 
 **The sizes that give the city its proportions are given when the game starts, so that they can be tried by
-playing** (inbox #2514): flags of `tools/run.sh`, and the same words in the page's address behind `?debug=1`
+playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same words in the page's address behind `?debug=1`
 (`?debug=1&block=10x13&streets-up=80,128`). They combine freely, and one left out is the game's own.
 
 | Flag | What it sets | The game's | What it takes |
@@ -77,17 +77,18 @@ playing** (inbox #2514): flags of `tools/run.sh`, and the same words in the page
 | `--house-rows 4` | the fewest rows of tiles a building is deep | `2` | 2, 4 or 6 |
 | `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
 
-Three to try, on one seed so that only the sizes differ:
+Three to try, on one seed so that only the sizes differ (`tools/run.sh --seed 7` is that city on the game's):
 
 ```sh
-tools/run.sh --seed 7                   # the game's sizes
-tools/run.sh --seed 7 --block 12x12     # blocks of 12 by 12
-tools/run.sh --seed 7 --block 10x13     # 10 wide and 13 deep
+tools/run.sh --seed 7 --block 10x12 --house-rows 4     # 10 wide and 12 deep, no house under 4 rows
+tools/run.sh --seed 7 --block 12x12                    # square blocks, 12 by 12
+tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 ```
 
 - **A choice no city can be laid out on is refused in one line**, before a city is made (`CitySizes.refusal()`): a
-  number outside its range, a sidewalk so wide that a parked van no longer shuts it, a road whose px its tiles cannot share out alike, buildings too deep for the block. The
-  game then ends; a page, which cannot end itself, says so in the readout and plays the game's sizes.
+  number outside its range, a sidewalk so wide
+  that a parked van no longer shuts it, a road whose px its tiles cannot share out alike, buildings too deep for the
+  block. The game then ends; a page, which cannot end itself, says so in the readout and plays the game's sizes.
 - **What is set is shown** in the developer readout, a line each, and in the second line of the run log. A run with any
   of them neither reads nor writes the player's save.
 - **A scene recipe is written for the game's sizes** and is refused with others.
