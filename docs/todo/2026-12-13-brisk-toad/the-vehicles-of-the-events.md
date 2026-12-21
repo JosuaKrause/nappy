@@ -27,3 +27,5 @@
 **What stays:** each vehicle's size, colors, writing and lights, so that it is known at a glance as the one it is; wheels of their own where the game draws them apart from the body; and its danger marks.
 
 **How it is judged:** on the master pull request, each vehicle by itself.
+
+**The fire truck is modelled again at the scale of the people** (the record brisk-toad-freckled-hare), 7.40 m long, since the player found it smaller than the mail truck (inbox #2512 in olive-hawk). It waits on their yes. What is left after it is to put it into the game: its eight directions, its wheels in three steps, its long shadow, its footprint of 185 by 56 pixels, and the arrival at the fire with the hose and the firefighters' places laid out for that length (the entry crisp-toad).
