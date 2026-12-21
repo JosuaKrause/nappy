@@ -3,8 +3,8 @@
 For the queue entry `docs/todo/2026-12-19-sandy-lynx/`: each vehicle's length, width and height beside a person, before any model
 is changed (inbox #2428 in bouncy-llama). Nothing in the game changes.
 
-**Claim.** The model sizes are read off the models' own scripts. **Limits.** The real vehicles' sizes are looked up in secondary
-sources or guessed, and one real model stands for a whole kind. Which real vehicle a model is compared with, what counts as too
+**Claim.** The model sizes are read off the models' own scripts. **Limits.** The real vehicles' sizes are a guide and not the
+measure (inbox #2512): they are looked up in secondary sources or guessed, and one real model stands for a whole kind. Which real vehicle a model is compared with, what counts as too
 far off, and the sizes proposed below are the assistant's choices, open to the player's overturn.
 
 ![Every vehicle's side view beside her](sheet.png)
@@ -25,44 +25,47 @@ wheels, "high" the top (the ice cream truck without its cone, 3.53 m with it). M
 | Crowd car | 88 x 46 x 35 | 3.54 x 1.86 x 1.38 | 4.92 x 1.84 x 1.45 | mid-size sedan [1] |
 | Taxi | 89 x 46 x 42 | 3.56 x 1.86 x 1.69 (the sign) | 4.92 x 1.84 x 1.45 | the same [1] |
 | Police car | 83 x 46 x 40 | 3.31 x 1.86 x 1.60 (the light bar) | 5.39 x 1.99 x 1.48 | police sedan [2] |
-| Delivery van, planned | 86 x 50 x 46 | 3.44 x 1.99 x 1.83 | 5.98 x 2.02 x 2.77 | high-roof cargo van [3] [4] |
-| Delivery van, real size | 142 x 55 x 63 | 5.69 x 2.19 x 2.51 | 5.98 x 2.02 x 2.77 | the same [3] [4] |
-| Boxy delivery truck | 86 x 50 x 68 | 3.44 x 1.99 x 2.74 | 6.00 x 2.41 x 3.00 | walk-in step van [5]; length **guessed** |
-| Ice cream truck | 85 x 48 x 63 | 3.40 x 1.91 x 2.52 | 6.00 x 2.30 x 3.00 | step van [5] |
+| Delivery van, planned | 86 x 50 x 46 | 3.44 x 1.99 x 1.83 | 5.98 x 2.07 x 2.78 | high-roof cargo van [3] |
+| Delivery van, real size | 142 x 55 x 63 | 5.69 x 2.19 x 2.51 | 5.98 x 2.07 x 2.78 | the same [3] |
+| Boxy delivery truck | 86 x 50 x 68 | 3.44 x 1.99 x 2.74 | 6.12 x 2.26 x 2.74 | walk-in step van, the shortest body of [5] |
+| Ice cream truck | 85 x 48 x 63 | 3.40 x 1.91 x 2.52 | 6.12 x 2.26 x 2.74 | the same [5] |
 | Repair van (the van alone) | 71 x 42 x 54 | 2.84 x 1.68 x 2.14 | 5.50 x 2.02 x 2.15 | full-size van chassis [6]; a box body on it **guessed** |
 | Fire truck | 111 x 53 x 66 | 4.45 x 2.11 x 2.62 | 9.10 x 2.50 x 3.20 | pumper, the short end [7] |
 | Unmarked van | 86 x 48 x 39 | 3.44 x 1.94 x 1.56 | 5.50 x 2.02 x 2.15 | full-size cargo van [6] |
-| Army truck | 107 x 49 x 52 | 4.28 x 1.98 x 2.10 | 6.71 x 2.44 x 2.84 (cab) | 2.5-ton cargo truck [8] |
+| Army truck | 107 x 49 x 52 | 4.28 x 1.98 x 2.10 | 6.98 x 2.36 x 2.82 (cab) | 2.5-ton cargo truck, the infobox of [8] |
 | Riot van | 94 x 50 x 50 | 3.78 x 2.01 x 2.02 | 5.93 x 2.02 x 2.62 | high-roof van [4] |
 | Moving van | 104 x 49 x 59 | 4.14 x 1.96 x 2.36 (ramp down) | 6.90 x 2.45 x 3.20 | 15-foot rental truck [9]; outer sizes **guessed** from its inside |
 | Truck backing in | 108 x 48 x 66 | 4.34 x 1.93 x 2.64 | 10.10 x 2.59 x 3.66 | 26-foot box truck [10] |
-| Mail truck | 158 x 53 x 73 | 6.32 x 2.14 x 2.92 | 6.00 x 2.41 x 3.00 | walk-in step van [5]; the small postal truck is 4.46 x 1.91 x 2.16 [11] |
+| Mail truck | 158 x 53 x 73 | 6.32 x 2.14 x 2.92 | 6.12 x 2.26 x 2.74 | the same [5]; the small postal truck is 4.46 x 1.91 x 2.16 [11] |
 
-Two rows differ from section 4.1 of golden-pelican's plan, which has long by wide in px. **The repair van there is 89.3 by 50.2
-and the van alone is 70.9 by 42.0**: 89.3 reaches over the cones and the barrier of its work site. The unmarked van there is 87.4
-by 49.4 and measures 85.9 by 48.5 here. The other rows agree within 2 px. The plan's riot van and moving van, "measured at
-its install", are 94 by 50 and 104 by 49.
+**The mail truck is not shorter than the shortest walk-in step van found** (6.32 m against 6.12 m, the 10 ft 4 in body of
+[5]). It is 13% shorter than the shortest body of the larger chassis's sheet [12], 7.24 m.
+
+Against section 4.1 of golden-pelican's plan (long by wide, px): the repair van alone is 70.9 by 42.0, and 89.3 by 50.2 with
+the cones and barrier of its work site, as the plan's row says. **The truck backing in is 108.4 by 48.3 here and 110.6 by
+49.4 there**, 2.2 px shorter. The other rows the plan has sizes for agree within 2 px. Its riot van and moving van,
+"measured at its install", are 94 by 50 and 104 by 49.
 
 ## Can a person stand in it, and does it hold a door
 
-A person needs about 1.8 m to stand. The model's heights are read off the heights of its floor, roof and door parts; where no
-interior is modelled it is said.
+A person needs about 1.8 m to stand. The model's room is the floor to the ceiling and its door the foot to the top of the
+door or rear opening, both measured by `measure.py` (`floor`, `ceiling`, `room`, `doors` in `measures.json`).
 
-| Vehicle | Model: room inside, door | The real one | The model |
+| Vehicle | Model: room, door | The real one | The model |
 |---|---|---|---|
-| Cars, taxi, police car | sits; door about 1.1 | one sits | as the real one |
+| Cars, taxi, police car | sits; no room measured | one sits | as the real one |
 | Delivery van, planned | no interior; 1.83 outside | stands, 2.01 [4] | **no** |
-| Delivery van, real size | no interior; cab door about 1.9 (**guessed** from its window) | stands | yes, by its outside (2.51) |
-| Boxy delivery truck | 1.42 inside, rear opening 1.42 | stands, 2.06 [5] | **no** |
-| Ice cream truck | 1.26 inside, rear door 1.40 | stands, 2.06 [5] | **no** |
-| Repair van | 1.26 inside the box | stands in a walk-in box (**guessed**) | **no** |
+| Delivery van, real size | no interior; 2.51 outside, cab door about 1.9 (**guessed** from its window) | stands | yes, by its outside |
+| Boxy delivery truck | 1.41, rear opening 1.26 | stands, 1.85 [5] | **no** |
+| Ice cream truck | 1.21, rear door 1.40 | stands, 1.85 [5] | **no** |
+| Repair van | 1.06 | stands in a walk-in box (**guessed**) | **no** |
 | Fire truck | crew cab door 1.50 | sits; climbs in by a door (about 1.8, **guessed**) | no room is owed; the door is low |
-| Unmarked van | 0.90 inside, side door 0.83 | stoops, about 1.3 inside, door about 1.2 (**guessed**) | **no**, not even stooped |
-| Army truck | 1.11 under the canvas | sits or stoops, about 1.5 (**guessed**) | **low** |
-| Riot van | 1.26 inside, side door 1.20 | stands, 2.01 [4] | **no** |
-| Moving van | 1.52 inside, rear door 1.38, side door 1.30 | stands, 2.18, door 1.96 [9] | **no** |
-| Truck backing in | at most 1.68 inside the box, cab door 1.23 | stands, 2.44 [10] | **no** |
-| Mail truck | 1.90 inside, doors 2.02 and 1.84 | stands | yes |
+| Unmarked van | 0.85, side door 0.83 | stoops, about 1.3 inside, door about 1.2 (**guessed**) | **no**, not even stooped |
+| Army truck | 1.07 under the canvas | sits or stoops, about 1.5 (**guessed**) | **low** |
+| Riot van | 1.19, side door 1.20 | stands, 2.01 [4] | **no** |
+| Moving van | 1.38, rear door 1.38, side door 1.30 | stands, 2.18, door 1.96 [9] | **no** |
+| Truck backing in | at most 1.61 (a closed box), cab door 1.23 | stands, 2.44 [10] | **no** |
+| Mail truck | 1.90 in the cab, door 2.02 | stands | yes |
 
 ## The road and the sidewalk
 
@@ -93,23 +96,27 @@ its footprint. Whether it reads so to the eye is judged on a picture.
 
 ## What has to change, and which entry owns it
 
-The sizes are proposals. "For a person" is what the second table asks; "to the real one" is the first table's difference, and how
-far a length follows it is a choice: the real-size delivery van the player was shown is 5.6 m, a little short of 6.0.
+**The mail truck's scale beside her is the measure for every van and truck**: the player finds its size right, the other
+vehicles of the sheet too small, and the fire truck wrongly smaller than it (inbox #2512). Each remade vehicle is shown to
+the player beside her and the mail truck for a yes or no, and looking right there decides. The lengths below are the
+assistant's proposal, shorter for the fire truck and the truck backing in than the real 9 and 10 m. "Room" is what a person
+asks: the room or door the second table's real one has, less the model's. "High" is today's top plus that much, the least
+that fits a person; a build may go further toward the real height.
 
-| Vehicle | For a person | To the real one: long, wide, high | Entry |
-|---|---|---|---|
-| Delivery van | the real-size model exists and is not installed | installs as it is (+2.3 long, +0.7 high over the planned one) | busy-marten (both delivery bodies go in), with golden-pelican's steps I and J |
-| Boxy delivery truck | about +0.4 high (3.0) | +2.6, +0.4, +0.3 | busy-marten |
-| Ice cream truck | about +0.55 (2.8), a taller sales window and door | +2.6, +0.4, +0.5 | rosy-kestrel (#2318) |
-| Repair van, and its cable and power crews | about +0.55 inside a walk-in box (**guessed**) | +2.7, +0.3, none | quiet-bunny (#2316) |
-| Riot van | about +0.55 (2.5) | +2.2, none, +0.6 | brisk-toad, the vehicles of the events |
-| Moving van | about +0.3 (2.6) | +2.8, +0.5, +0.8 | brisk-toad (#2327) |
-| Truck backing in | about +0.15 (2.8), with a taller cab door | +5.8, +0.7, +1.0 | brisk-toad (#2328) |
-| Unmarked van | door and inside about +0.4 (2.0) | +2.1, none, +0.6 | brisk-toad |
-| Army truck | about +0.4 under the canvas | +2.4, +0.5, +0.7 (the cab +1.2) | brisk-toad |
-| Fire truck | a taller crew cab door | +4.6, +0.4, +0.6 | brisk-toad |
-| Cars, taxi, police car | nothing | stay, the player's word | none |
-| Mail truck | nothing | nothing | plaid-stork installs it |
+| Vehicle | Long, proposed | Room for a person | High, at least | Entry |
+|---|---|---|---|---|
+| Delivery van | 5.69, the real-size model (5.6 as the player was shown it, 5.69 over its bumpers), not installed | enough | 2.51 as it is | busy-marten (both delivery bodies go in), with golden-pelican's steps I and J |
+| Boxy delivery truck | 5.5 to 6 | +0.4 | 2.74 + 0.4 = 3.14 | busy-marten |
+| Ice cream truck | 5.5 to 6 | +0.6, a taller sales window and door | 2.52 + 0.6 = 3.12 | rosy-kestrel (#2318) |
+| Repair van, and its cable and power crews | 5.5 to 6 | +0.75 (**guessed** walk-in box) | 2.14 + 0.75 = 2.89 | quiet-bunny (#2316) |
+| Riot van | 5.5 to 6 | +0.6 | 2.02 + 0.6 = 2.62 | brisk-toad, the vehicles of the events |
+| Unmarked van | 5.5 to 6 | +0.45 to stoop, door +0.4 | 1.56 + 0.45 = 2.01 | brisk-toad |
+| Army truck | just under 7 | +0.45 under the canvas | 2.10 + 0.45 = 2.55 | brisk-toad |
+| Moving van | just under 7 | +0.4 | 2.36 + 0.4 = 2.76 | brisk-toad (#2327) |
+| Fire truck | 7 to 8 | a taller crew cab door | about 3.2, above the mail truck's 2.92 (inbox #2512) | brisk-toad |
+| Truck backing in | 7 to 8 | +0.2, a taller cab door | 2.64 + 0.2 = 2.84 | brisk-toad (#2328) |
+| Cars, taxi, police car | as they are (inbox #2442 in plush-yak) | nothing | as they are | none |
+| Mail truck | 6.32, as it is | enough | 2.92 as it is | plaid-stork installs it |
 
 Two limits bind any growth:
 
@@ -125,13 +132,16 @@ Two limits bind any growth:
 2. <https://www.autopadre.com/vehicle-dimensions/ford-crown-victoria/2010-police-interceptor-22621>
 3. <https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2026/specs/2026_Ford_Transit_Specs.pdf>
 4. <https://www.carexpert.com.au/mercedes-benz/sprinter/311/exterior-and-dimensions>
-5. <https://morganolson.com/wp-content/uploads/2023/01/Morgan-Olson-Ford-F59-chassisBODYspec-ML004_23A.pdf>
+5. <https://morganolson.com/wp-content/uploads/2022/04/Morgan-Olson-Ford-E350-E450-chassisBODYspec-ML003_22A.pdf>
 6. <https://www.autoblog.com/buy/2010-Ford-E_250-Commercial__Cargo_Van/specs/>
 7. <https://www.jdpower.com/cars/shopping-guides/what-are-the-dimensions-of-firetrucks>
 8. <https://en.wikipedia.org/wiki/M35_series_2%C2%BD-ton_6%C3%976_cargo_truck>
 9. <https://www.uhaul.com/Truck-Rentals/15ft-Moving-Truck-Rental/>
 10. <https://engineerfix.com/how-big-is-a-26-foot-moving-truck/>
 11. <https://en.wikipedia.org/wiki/Grumman_LLV>
+12. <https://morganolson.com/wp-content/uploads/2023/01/Morgan-Olson-Ford-F59-chassisBODYspec-ML004_23A.pdf>
+
+The pages of [2], [6] and [7] refuse an automated reader, so their figures are as a web search reported them.
 
 ## Make them again
 

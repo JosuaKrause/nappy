@@ -36,14 +36,14 @@ ROWS = [
     Row("crowd car", (4.92, 1.84, 1.45), f"{HOW_BIG}/car", cars=True),
     Row("taxi", (4.92, 1.84, 1.45), None, cars=True),
     Row("police car", (5.39, 1.99, 1.48), f"{HOW_BIG}/police_car/police_car_east.png", cars=True),
-    Row("delivery van (planned)", (5.98, 2.02, 2.77), f"{HOW_BIG}/delivery_van/delivery_van_east.png"),
+    Row("delivery van (planned)", (5.98, 2.07, 2.78), f"{HOW_BIG}/delivery_van/delivery_van_east.png"),
     Row(
         "delivery van (real size)",
-        (5.98, 2.02, 2.77),
+        (5.98, 2.07, 2.78),
         "golden-pelican-a-van-fills-its-sidewalk-2026-12-19/models-long/1.90/delivery_van/delivery_van_east.png",
     ),
-    Row("boxy delivery truck", (6.0, 2.41, 3.0), f"{HOW_BIG}/delivery_truck/delivery_truck_east.png"),
-    Row("ice cream truck", (6.0, 2.3, 3.0), f"{HOW_BIG}/ice_cream_van/ice_cream_van_east.png"),
+    Row("boxy delivery truck", (6.12, 2.26, 2.74), f"{HOW_BIG}/delivery_truck/delivery_truck_east.png"),
+    Row("ice cream truck", (6.12, 2.26, 2.74), f"{HOW_BIG}/ice_cream_van/ice_cream_van_east.png"),
     Row("repair van", (5.5, 2.02, 2.15), "side/repair_van_alone_west.png"),
     Row("fire truck", (9.1, 2.5, 3.2), f"{HOW_BIG}/fire_truck/fire_truck_east.png"),
     Row(
@@ -51,11 +51,11 @@ ROWS = [
         (5.5, 2.02, 2.15),
         f"{MAIL}/1.90/unmarked_van/unmarked_van_east.png",
     ),
-    Row("army truck", (6.71, 2.44, 2.84), "side/army_truck_east.png"),
+    Row("army truck", (6.98, 2.36, 2.82), "side/army_truck_east.png"),
     Row("riot van", (5.93, 2.02, 2.62), "side/riot_van_east.png"),
     Row("moving van", (6.9, 2.45, 3.2), "side/moving_van_west.png"),
     Row("backing truck", (10.1, 2.59, 3.66), "side/backing_truck_east.png"),
-    Row("mail truck", (6.0, 2.41, 3.0), f"{MAIL}/1.00/mail_truck/mail_truck_east.png"),
+    Row("mail truck", (6.12, 2.26, 2.74), f"{MAIL}/1.00/mail_truck/mail_truck_east.png"),
 ]
 CELL, COLUMNS, HEAD = (310, 150), 2, 40
 

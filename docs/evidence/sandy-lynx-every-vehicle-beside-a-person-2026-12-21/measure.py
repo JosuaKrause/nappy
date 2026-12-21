@@ -11,14 +11,22 @@ the game's pixels at real size, 25 to a metre:
 - wide: over the wheels (the tire box).
 - wide_mirrors: over the mirrors, where the model has any; else as wide as its widest piece near the ground.
 - high: the highest point of the vehicle. The ice cream truck's cone and what is on it are left out; high_all has them.
+- floor, ceiling, room: for a model with a room in it (ROOMS), how high its floor and its ceiling are over the ground
+  and what lies between, found by rays up and down from a grid of points along the room's middle; the commonest pair
+  counts, so that furniture in the way does not. Where the model has a part named floor, its top is the floor. The
+  backing truck's box is closed, so its room is the space between the faces of a solid box.
+- doors: from where to where each door or rear opening of a model reaches over the ground (DOORS), by its parts.
 """
 
 import json
 import sys
 import types
+from collections import Counter
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 EVIDENCE = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
@@ -87,6 +95,83 @@ MODELS = {
 }
 
 
+# name: (from, to, the height the rays start at), along the vehicle and over the ground, in the game's pixels
+ROOMS = {
+    "boxy delivery truck": (-40, -5, 35),
+    "ice cream truck": (-36, -4, 35),
+    "repair van": (-21, -2, 28),
+    "unmarked van": (-36, 2, 24),
+    "army truck": (-48, 2, 36),
+    "riot van": (-40, 5, 28),
+    "moving van": (-24, 20, 38),
+    "backing truck": (-45, 20, 45),
+    "mail truck": (24, 40, 40),  # the cab
+}
+# name: {door: (the part that gives its foot, or a height; the part that gives its top; which end of that part)}
+DOORS = {
+    "boxy delivery truck": {"rear opening": ("floor", "rolled_door", 0)},
+    "ice cream truck": {"rear door": ("rear_door", "rear_door", 1)},
+    "fire truck": {"crew cab door": ("door_seam", "door_seam", 1)},
+    "unmarked van": {"side door": ("door", "door", 1)},
+    "riot van": {"side door": ("door", "door", 1)},
+    "moving van": {"rear door": ("rear_door", "rear_door", 1), "side door": ("side_door", "side_door", 1)},
+    "backing truck": {"cab door": ("door_seam", "door_seam", 1)},
+    "mail truck": {"cab door": ("door", "door", 1)},
+}
+
+
+def shown(root):
+    """Every part that is seen, by name, with its points and faces in the game's pixels before scaling."""
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    for part in root.children:
+        if part.type != "MESH" or part.hide_render:
+            continue
+        shape = part.evaluated_get(graph)
+        points = [shape.matrix_world @ v.co for v in shape.data.vertices]
+        yield part.name.split(".")[0], points, [list(face.vertices) for face in shape.data.polygons]
+
+
+def room(root, k, spot):
+    """The floor and the ceiling of the room, in the game's pixels."""
+    points, faces, boards = [], [], []
+    for name, own, polygons in shown(root):
+        if name == "floor":
+            boards += [p.z * k for p in own]
+        faces += [[len(points) + at for at in face] for face in polygons]
+        points += [p * k for p in own]
+    tree = BVHTree.FromPolygons(points, faces)
+    first, last, height = spot
+    pairs = Counter()
+    for x in range(first, last + 1, 2):
+        for y in (-7.3, -4.1, -1.7, 1.7, 4.1, 7.3):
+            for shift in (0.0, -17.0 if spot == ROOMS["repair van"] else 0.0):
+                start = Vector((x, y + shift, height))
+                down, up = (tree.ray_cast(start, Vector((0, 0, way)))[0] for way in (-1, 1))
+                if down is not None and up is not None:
+                    pairs[round(down.z, 1), round(up.z, 1)] += 1
+    floor, ceiling = pairs.most_common(1)[0][0]
+    if boards:
+        floor = round(max(boards), 1)
+        ceilings = Counter()
+        for (_low, high), count in pairs.items():
+            ceilings[high] += count
+        ceiling = ceilings.most_common(1)[0][0]
+    return {"floor": floor, "ceiling": ceiling, "room": round(ceiling - floor, 1)}
+
+
+def doors(root, k, asked, floor):
+    heights = {}
+    for name, own, _faces in shown(root):
+        heights.setdefault(name, []).extend(p.z * k for p in own)
+    found = {}
+    for door, (foot, top, end) in asked.items():
+        low = floor if foot == "floor" else min(heights[foot])
+        high = (min, max)[end](heights[top])
+        found[door] = [round(low, 1), round(high, 1)]
+    return found
+
+
 def span(points, axis):
     return max(p[axis] for p in points) - min(p[axis] for p in points)
 
@@ -128,7 +213,12 @@ def main():
                 del sys.modules[loaded]
         module = script(EVIDENCE / path)
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        found[name] = measured(build(module), k)
+        root = build(module)
+        found[name] = measured(root, k)
+        if name in ROOMS:
+            found[name] |= room(root, k, ROOMS[name])
+        if name in DOORS:
+            found[name]["doors"] = doors(root, k, DOORS[name], found[name].get("floor"))
         print("MEASURE", name, found[name])
     OUT.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
 
