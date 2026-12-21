@@ -10,4 +10,4 @@ The riot van of the night raid, of the entry brisk-toad, made again at the scale
 - `EventInstance._door_at()` puts the two men the van lets out beside a circle of 44 pixels, which no longer covers it. With the van's own rectangle that sum gives 10 pixels from its middle, inside the van; the install has to make it 40.2. One walks out of the door at a time, and the door is shut in every picture but the one.
 - Parked it leaves 12.8 pixels on each side on a street running up and 18.5 on one running across, so it shuts its sidewalk. At 148 it is over the 136 above which golden-pelican's plan offers no tile beside a junction on a street running across. Two of them at her door have 44 pixels between them.
 
-**Picks, open to the player's overturn.** Its length and height; the two windows in the rear doors; four bars before the windshield; the benches inside.
+**Picks, open to the player's overturn.** Its length and height; two windows a side behind the side door, for one long one; four bars before the windshield; the benches inside.
