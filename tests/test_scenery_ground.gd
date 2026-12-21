@@ -15,19 +15,20 @@ func run(t: TestRunner) -> void:
 	for mode: SceneryGround.Mode in [SceneryGround.Mode.ONE, SceneryGround.Mode.STEPPED]:
 		await _test_every_tile_fills_the_rectangle_the_grid_gives_it(t, mode)
 	_test_a_view_ending_on_a_tiles_line_asks_for_nothing_past_it(t)
+	await _test_a_crosswalks_stripes_begin_where_its_road_begins(t)
 
 ## Two floors and no other source, in turn, so that each tile's pieces come from another picture than those of the
 ## tiles beside it.
 func _source_at(tile: Vector2i) -> int:
 	return GroundTiles.SIDEWALK if posmod(tile.x + tile.y, 2) == 0 else GroundTiles.ROAD
 
-## A ground over the uneven map, standing in the tree and drawing through `drawer`, from a sheet that has the two
-## floors side by side.
-func _ground(t: TestRunner, map: CityMap, drawer: SceneryDrawer) -> SceneryGround:
+## A ground over `map`, standing in the tree and drawing through `drawer`, from a sheet that has `floors` side by
+## side, 32 px each, and whose source on a tile is `source_at`'s.
+func _ground(t: TestRunner, map: CityMap, drawer: SceneryDrawer, source_at := _source_at,
+		floors: Array[int] = [GroundTiles.SIDEWALK, GroundTiles.ROAD]) -> SceneryGround:
 	var tiles := TileSet.new()
 	tiles.tile_size = Vector2i(32, 32)
-	var texture := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
-	var floors: Array[int] = [GroundTiles.SIDEWALK, GroundTiles.ROAD]
+	var texture := ImageTexture.create_from_image(Image.create(32 * floors.size(), 32, false, Image.FORMAT_RGBA8))
 	for index in floors.size():
 		var source := TileSetAtlasSource.new()
 		source.texture = texture
@@ -38,7 +39,7 @@ func _ground(t: TestRunner, map: CityMap, drawer: SceneryDrawer) -> SceneryGroun
 	var ground := SceneryGround.new()
 	ground.draw_through(drawer)
 	t.add_child(ground)
-	ground.configure(map, _source_at, tiles)
+	ground.configure(map, source_at, tiles)
 	return ground
 
 func _test_every_tile_fills_the_rectangle_the_grid_gives_it(t: TestRunner, mode: SceneryGround.Mode) -> void:
@@ -88,4 +89,34 @@ func _test_a_view_ending_on_a_tiles_line_asks_for_nothing_past_it(t: TestRunner)
 			"a px further south it reaches the region to the south")
 	t.check(ground.keys_in(Rect2(line, Vector2.ONE)) == ([Vector2i(1, 1)] as Array[Vector2i]),
 			"and a view starting on the lines is in the region past them")
+	ground.free()
+
+## **A crosswalk's stripes begin where its road begins** (`GroundPieces.repeats_from_its_road()`): over the road of
+## the first street running across, on the game's streets, whose road starts 72 px down, a sidewalk's width that is
+## not a whole repeat of the picture, every piece of the crossing's floor that starts at the road's edge is cut from
+## the picture's top, so the stripes start whole at the curb rather than on the sliver the world's repeat leaves there.
+func _test_a_crosswalks_stripes_begin_where_its_road_begins(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), Vector2i(24, 24))
+	var across := Lattices.game().across()
+	var road_from := across.start_px(0) + across.px_of(across.road_start())
+	var source_at := func(tile: Vector2i) -> int:
+		return GroundTiles.CROSSING_H if across.is_road(across.offset_at(tile.y)) else GroundTiles.SIDEWALK
+	var drawer := RecordingSceneryDrawer.new()
+	var floors: Array[int] = [GroundTiles.SIDEWALK, GroundTiles.CROSSING_H]
+	var ground := _ground(t, map, drawer, source_at, floors)
+	ground.prepare(Vector2i.ZERO)
+	await t.get_tree().process_frame
+	var at_the_curb := 0
+	var cut_from_the_top := 0
+	for draw in drawer.shown():
+		var piece: Rect2 = draw.rect
+		var picture: Rect2 = draw.source
+		if picture.position.x < 32.0 or not is_equal_approx(piece.position.y, road_from):
+			continue
+		at_the_curb += 1
+		cut_from_the_top += int(is_zero_approx(picture.position.y))
+	t.check(fmod(road_from, 32.0) != 0.0, "the road starts off the picture's repeat (%.0f px)" % road_from)
+	t.check(at_the_curb > 0 and cut_from_the_top == at_the_curb,
+			"every piece of the crossing at the curb is cut from the picture's top (%d of %d)"
+			% [cut_from_the_top, at_the_curb])
 	ground.free()

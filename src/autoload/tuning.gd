@@ -26,7 +26,7 @@ const METER_MAX := 100.0
 ## so a change to the length of a day cannot quietly make the street sufficient again.
 const SLEEPINESS_GAIN_WALKING := 0.42
 ## How much faster calm ground fills the meter than an ordinary street. A four-block zone is
-## **11.3s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
+## **14.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
 ##
 ## Deliberately generous once the park is reached, because **the day is meant to be lost on the
 ## way there and not in it.** That makes this the constant that decides whether a day is winnable
@@ -41,10 +41,10 @@ const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
 ## How much faster again a **small** calm area fills it, as a curve over the lot's size.
 ##
 ## The rate goes as `1 / sqrt(blocks)`, normalised so a `CALM_ZONE_BLOCKS`-square zone is the base:
-## **21x for four blocks (11.3s from empty), 29.7x for two (8.0s), 42x for one (5.7s)**.
+## **16x for four blocks (14.9s from empty), 22.6x for two (10.5s), 32x for one (7.4s)**.
 ##
 ## **It divides by the side and not by the area, because a lap is a length.** A four-block zone is
-## 22 tiles square and has a route through it; a single block is eight tiles across and has a lap
+## 27 tiles across and 26 up and has a route through it; a single block is ten tiles across and has a lap
 ## round it. Paying inversely to the *width* of a lot pays each of them about the same for a lap, so
 ## a small area stops being the weaker destination for a reason that has nothing to do with what it
 ## is for, and *which* calm area to head for stays a real question — which is `docs/CITY.md`'s own
@@ -292,8 +292,8 @@ const SIGNAL_SIDE_GREEN_SECONDS := 5.0
 ## **93% of arrivals green with the wave, 51% against it** — and 51% is chance, because the main
 ## green is 47% of the cycle.
 ##
-## **A two-way wave is not available at any price here.** It needs `cycle = 2·travel` = 5.7s, and
-## the side green plus its two ambers is 9.0s before the main road gets a second. Widening `travel`
+## **A two-way wave is not available at any price here.** It needs `cycle = 2·travel` = 7.1s, and
+## the side green plus its two ambers is 9.8s before the main road gets a second. Widening `travel`
 ## instead means a spine cruise under 100px/s, barely above a walk. Nor does another offset scheme
 ## do better on average: `θ = travel` buys one direction a perfect run and leaves the other at
 ## chance (72% overall), while `θ = cycle/2` puts *both* directions on a three-phase sweep at 47%
@@ -307,12 +307,12 @@ const MAX_CALM_BLOCKS := 7
 
 # ---------------------------------------------------- multi-block calm zones ---
 # A calm area has to be big enough to have a *route* through it. Progress requires motion —
-# standing still *drains* sleepiness — and a calm block is eight tiles across, which is jointly
+# standing still *drains* sleepiness — and a calm block is ten tiles across, which is jointly
 # sufficient for a **lap**: the player circles inside it until the meter fills. That is not a
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# two blocks and a street, 22 tiles, square — 704px, against a block's 256 — and a stretch
+# two blocks and a street, 928px across and 880 up, against a block's 320 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched
@@ -331,11 +331,11 @@ const CALM_ZONE_BLOCKS := 2
 ## rectangle — so a 2x1 is a lot of two blocks with the single street between them painted over.
 ##
 ## Both orientations are here on purpose. A city whose rectangles all run the same way is a rule
-## somebody learns once rather than a place, and the two are genuinely different to walk: a 22x8
+## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x10
 ## strip is a length with two ends, and which end you come in at is a route decision.
 ##
 ## The rate curve covers them without a case: `sleepiness_calm_multiplier` is `1 / sqrt` of the
-## block count, so two blocks fill in 8.0s against the square's 11.3s and a 2x1 pays for about one
+## block count, so two blocks fill in 10.5s against the square's 14.9s and a 2x1 pays for about one
 ## traverse of its long side, exactly as a square pays for one diagonal.
 const CALM_ZONE_SHAPES: Array[Vector2i] = [
 	Vector2i(CALM_ZONE_BLOCKS, CALM_ZONE_BLOCKS),

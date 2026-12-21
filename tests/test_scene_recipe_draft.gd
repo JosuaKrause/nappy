@@ -21,7 +21,7 @@ const SCENE := "res://scene-recipes/task-07-package.json"
 const DAY := 7
 ## A mark she reads from beside it, at an alley's mouth of the context city, and the alley
 ## behind it.
-const MOUTH := Vector2i(92, 69)
+const MOUTH := Vector2i(112, 79)
 
 ## The diagnostics a builder's answer carries.
 func _errors(result: Dictionary) -> Array[String]:

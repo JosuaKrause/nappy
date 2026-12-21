@@ -435,7 +435,8 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				var heading := walker.facing_now()
 				var vertical := absf(heading.y) > absf(heading.x)
 				var across := walker.global_position.x if vertical else walker.global_position.y
-				if Lattices.game().streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
+				var street := Lattices.game().streets(vertical)
+				if street.offset_at(street.coordinate_at(across)) < 0:
 					at_a_mouth.append(seed_value)
 				else:
 					held_at_a_corridor_hut += 1

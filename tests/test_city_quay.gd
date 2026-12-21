@@ -71,7 +71,7 @@ func _test_the_rail_runs_the_shore(t: TestRunner, city: City, rails: Array[QuayR
 			and spans[spans.size() - 1].end.x >= edge.x + Tuning.OUT_OF_SIGHT,
 			"the rail runs past both ends of the map as far as anything can be seen from her")
 	var bridge_x := city.bridge_world_position().x
-	var corridor := Lattices.up().width() * float(Tuning.TILE_SIZE)
+	var corridor := Lattices.up().width_px()
 	for i in range(1, spans.size()):
 		var gap_from := spans[i - 1].end.x
 		var gap_to := spans[i].position.x

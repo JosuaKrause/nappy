@@ -713,9 +713,9 @@ func _recipe_config(scripted: bool, manifest_path := "") -> RunConfig:
 ## the day-7 and day-10 scenes start at, and the one the day-10 scene pins its neighbor's start near
 ## home with: a sidewalk a block from her door, nowhere near the walk the day draws a start from.
 const CONTEXT := 1917501
-const MOUTH := Vector2i(92, 69)
-const MARK := Vector2i(92, 68)
-const NEAR_HOME := Vector2i(62, 84)
+const MOUTH := Vector2i(115, 79)
+const MARK := Vector2i(115, 78)
+const NEAR_HOME := Vector2i(75, 96)
 
 ## A task scene installed and begun as `main` begins one: the context city on `day`, in a run of its
 ## own with the recipes' seed, a real director handed to the runtime's `install()` as the day director
@@ -750,7 +750,7 @@ func _task_scene(t: TestRunner, day: int, task: Dictionary) -> TaskScene:
 	var mark := map.tile_to_world(MARK)
 	var pinned := {"mark": [mark.x, mark.y]}
 	if task.get("neighbor", false):
-		mark = map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(66, 146)))
+		mark = map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 166)))
 		var near := map.tile_to_world(NEAR_HOME)
 		pinned = {"mark": [mark.x, mark.y], "neighbor": [near.x, near.y]}
 	var start := map.tile_to_world(MOUTH)

@@ -380,8 +380,7 @@ func _test_a_dawn_guard_keeps_clear_of_where_she_steps_out(t: TestRunner) -> voi
 			continue
 		_build_the_least_in_a_new_run(t, seed_value)
 		var door := waits_at + Vector2(0.0, 245.0)
-		_least_map.lay_home(Rect2i(roundi(door.x / Tuning.TILE_SIZE - 1.0),
-				roundi((door.y - Tuning.TILE_SIZE * 0.5) / Tuning.TILE_SIZE), 2, 2))
+		_least_map.lay_home(Rect2i(_least_map.world_to_tile(door), Vector2i(2, 2)))
 		var start := _least_map.stepping_out_position()
 		t.check(waits_at.distance_to(start) <= clearance
 				and waits_at.distance_to(_least_map.doorstep_world_position())

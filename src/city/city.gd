@@ -764,26 +764,23 @@ func _spawn_the_edge_of_the_city() -> void:
 ## lattice period apart, so the ones opposite a street end line up with the street; the spine's own
 ## axis is the bridge, and has none.
 func _fit_out_the_bulkhead() -> void:
-	var tile := float(Tuning.TILE_SIZE)
 	var edge := _map.world_size().y
-	var reach := ceili(Tuning.OUT_OF_SIGHT / tile)
+	var reach := Tuning.OUT_OF_SIGHT
 	var up := _map.lattice().up()
-	var spine_west := up.start_of(_map.main_road_corridor())
-	var spine_east := up.end_of(_map.main_road_corridor())
-	var runs: Array[Vector2i] = [Vector2i(-reach, spine_west),
-		Vector2i(spine_east, _map.size_in_tiles().x + reach)]
+	var runs: Array[Vector2] = [Vector2(-reach, up.start_px(_map.main_road_corridor())),
+		Vector2(up.end_px(_map.main_road_corridor()), _map.world_size().x + reach)]
 	for run in runs:
 		var rail := QuayRail.new()
-		rail.dress(_atlas, (run.y - run.x) * tile)
-		rail.position = Vector2(run.x * tile, edge + QuayRail.FOOT_BELOW_EDGE)
+		rail.dress(_atlas, run.y - run.x)
+		rail.position = Vector2(run.x, edge + QuayRail.FOOT_BELOW_EDGE)
 		add_entity(rail)
 		scenery.register(rail.residence())
-	var spacing := up.period() * 0.5
-	var axis := up.middle()
+	var spacing := up.period_px() * 0.5
+	var axis := up.middle_px(0)
 	var first := ceili((-reach - axis) / spacing)
-	var last := floori((_map.size_in_tiles().x + reach - axis) / spacing)
+	var last := floori((_map.world_size().x + reach - axis) / spacing)
 	for step in range(first, last + 1):
-		var x := (axis + step * spacing) * tile
+		var x := axis + step * spacing
 		if is_equal_approx(x, _spine_centre_x()):
 			continue
 		var lantern := QuayLantern.new()

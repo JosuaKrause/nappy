@@ -120,7 +120,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/city/city.gd", "_height_for", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "_home_building_height", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "_draw_as_the_recipe_says", "multiply"): "a building's height in rows of 32 px",
-    ("src/city/city.gd", "_fit_out_the_bulkhead", "alias"): OUTSIDE,
     ("src/city/city.gd", "camera_bounds", "multiply"): OUTSIDE,
     ("src/city/city_edge.gd", "_swallow_the_road", "multiply"): OUTSIDE,
     ("src/city/city_edge.gd", "_roof_the_tunnel", "alias"): OUTSIDE,

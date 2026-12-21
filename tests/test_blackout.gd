@@ -34,9 +34,10 @@ class PowerSwitches extends Building:
 		return _switched_on
 
 const BASE_SEED := 4242
-## Seed 4242's generated power station: the pair of blocks it stands on and the door's tile rect.
+## A power station: the pair of blocks it stands on and the door's tile rect, on the sidewalk tiles
+## below the middle two of its west block.
 const STATION := Rect2i(Vector2i(6, 2), Vector2i(2, 1))
-const STATION_DOOR := Rect2i(Vector2i(93, 42), Vector2i(2, 1))
+const STATION_DOOR := Rect2i(Vector2i(113, 48), Vector2i(2, 1))
 ## How many windows' worth of buildings the blackout is handed.
 const BUILDINGS := 3
 
