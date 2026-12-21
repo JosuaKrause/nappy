@@ -160,9 +160,9 @@ func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
 					t.check(met["horn"] >= 0.0 and met["strike"] >= 0.0,
 							"%s is let go, warns her and reaches her (horn %.2fs, strike %.2fs)"
 							% [what, met["horn"], met["strike"]])
-					t.check(met["strike"] - met["horn"] >= needs and met["strike"] >= needs,
-							"%s warns her %.2fs before its nose reaches her, %.2fs after it is let go, at least the %.2fs to walk the road"
-							% [what, met["strike"] - met["horn"], met["strike"], needs])
+					t.check(met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs and met["strike"] >= needs,
+							"%s warns her %s before it strikes her, %.2fs after it is let go, at least the %.2fs to walk the road"
+							% [what, warning(met), met["strike"], needs])
 
 ## **Nearer than a horn could warn her, a car does not run her over while she walks off at once, and drives off once
 ## she has**: let go 40px behind her, it stands while she walks out of its path toward the road's far curb, sounds

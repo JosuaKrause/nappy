@@ -1746,6 +1746,12 @@ field with its value before and after (`tests/shared_state.gd`).
   staying on the right surface through a corner, and the emergent noise floor (a busy street
   never lets the meter fall; a back street does; a park is out of earshot).
 - `test_tuning_fairness.gd` — the traffic, signal and return-patrol contracts over `Tuning`'s numbers.
+- `test_tuning_fairness_table_64.gd`, `_96.gd` and `_128.gd` — the traffic contract asked of a car's own way at a
+  table of places beside and in front of her, straight on and committed to turns, one suite a road width
+  (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
+  runner does not load).
+- `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
+  along it.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
   accumulated street closures.
 - `test_masts.gd` — the loudspeaker masts: fixed sites from `Tuning.MAST_FIRST_DAY`, none

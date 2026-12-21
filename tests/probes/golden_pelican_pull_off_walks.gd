@@ -9,6 +9,7 @@ extends RefCounted
 ## - `places`: a hash of where every walker and car stood on every tick, so two runs whose crowds moved alike print
 ##   the same one;
 ## - `horns`, `horn_count`, `sounding`, `points`, `strikes`: as `golden_pelican_horn_walks.gd` counts them;
+## - `struck`: each strike in the window as `[tick, car, seconds since that car's horn at her began, -1 for none in the walk]`;
 ## - `near`: every car that pulled off from a stand with her on the road in its path (as near its line as the
 ##   strike reaches, `Tuning.CAR_STRIKE_HALF_WIDTH`), nearer than its reach from a stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
 ##   entry's item no horn can be early enough for;
@@ -113,6 +114,8 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 	var box_behind := {}
 	var box_at := {}
 	var was := {}
+	var horned_at := {}
+	var struck: Array[Array] = []
 	var speed_was := {}
 	var far_was := {}
 	var stand_began := {}
@@ -138,6 +141,7 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 		her.global_position = here
 		her.velocity = going * Tuning.WALK_SPEED
 		_horns = 0
+		var strikes_were := _strikes
 		crowd._physics_process(STEP)
 		var counting := tick >= WARMUP
 		var her_tile := map.world_to_tile(here)
@@ -160,6 +164,7 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 				sounding += 1
 			if told > 0 and loud and not was.get(key, false):
 				told -= 1
+				horned_at[key] = tick
 				if counting:
 					horns.append([tick - WARMUP, index, roundi(agent.speed())])
 			was[key] = loud
@@ -230,6 +235,12 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 				box_behind[agent.get_instance_id()] = [tick - WARMUP, agents.find(leader)]
 		if counting:
 			points_charged += crowd.sources().total_at(here) * STEP
+		if counting and _strikes > strikes_were:
+			var striker := crowd.car_that_struck_her()
+			var since := -1.0
+			if striker != null and horned_at.has(striker.get_instance_id()):
+				since = snappedf((tick - int(horned_at[striker.get_instance_id()])) * STEP, 0.01)
+			struck.append([tick - WARMUP, agents.find(striker), since])
 	for key: int in stand_began:
 		stands.append([snappedf((WARMUP + WINDOW - int(stand_began[key])) * STEP, 0.01), "walk ended",
 				stand_on_paint[key]])
@@ -238,7 +249,7 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 			"strikes": _strikes, "near": near, "far": far,
 			"stood_for_her": snappedf(stood_for_her * STEP, 0.01), "stands": stands,
 			"standing": snappedf(standing * STEP, 0.1), "in_a_box": snappedf(in_a_box * STEP, 0.1), "boxes": boxes,
-			"horns": horns}
+			"horns": horns, "struck": struck}
 
 ## The nearest car ahead of `agent` in its lane within two car lengths and a half, or null.
 func _leader_of(agent: CrowdAgent, agents: Array[CrowdAgent]) -> CrowdAgent:
