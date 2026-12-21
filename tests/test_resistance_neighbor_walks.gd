@@ -146,6 +146,16 @@ func _walk_until_it_is_over(walker: EventInstance) -> Vector2:
 func _is_at_the_station_door(at: Vector2) -> bool:
 	return _city.map().power_station_door_tiles().grow(1).has_point(_city.map().world_to_tile(at))
 
+## Whether a walk that ended at `at` ended as it may: in at the station's door, or, where he left short of it,
+## with no way left from there to the door over the ground as it stands. No way to the station is
+## guaranteed him (`ResistanceHappenings._send_the_neighbor_to_work()`): the units round her door are
+## drawn after his way is laid, and one of them may shut the only street to it. A way that stands and
+## was not found is a fault.
+func _ended_as_it_may(walker: EventInstance, at: Vector2) -> bool:
+	if walker.is_gone():
+		return _is_at_the_station_door(at)
+	return _fewest_road_tiles(at, EventInstance.mover_for(walker.row())) == -1
+
 ## How many carriageway tiles the way `walks` runs over, counting each tile of every straight run.
 func _road_tiles_on(walks: PackedVector2Array) -> int:
 	var map := _city.map()
@@ -202,13 +212,15 @@ func _least_of(from: Vector2, mover: Mover, on_the_road: int, elsewhere: int) ->
 	return least
 
 ## **The neighbor walks to the power station's door and is gone only there**, on every city and
-## morning: he is sent (a way reaches the door), is still in the world on every tick of the walk,
-## and the tick that ends it has him on a tile of the pavement in front of the station's door,
-## going in rather than leaving. The days include day 9's, with its checkpoint doors.
+## morning: he is sent, is still in the world on every tick of the walk, and the tick that ends it has
+## him on a tile of the pavement in front of the station's door, going in rather than leaving. He leaves
+## short of it only where no way to it is left (`_ended_as_it_may()`). The days include day 9's, with
+## its checkpoint doors.
 func _test_the_morning_neighbor_goes_in_at_the_station_door(t: TestRunner) -> void:
 	var without: Array[int] = []
 	var short: Array[int] = []
 	var left: Array[int] = []
+	var went_in := 0
 	for seed_value in range(1, MORNING_CITIES + 1):
 		var day: int = MORNING_DAYS[seed_value % MORNING_DAYS.size()]
 		var walker := _morning_neighbor(t, day, seed_value)
@@ -218,14 +230,17 @@ func _test_the_morning_neighbor_goes_in_at_the_station_door(t: TestRunner) -> vo
 			var gone_at := _walk_until_it_is_over(walker)
 			if gone_at == Vector2.INF:
 				left.append(seed_value)
-			elif not walker.is_gone() or not _is_at_the_station_door(gone_at):
+			elif not _ended_as_it_may(walker, gone_at):
 				short.append(seed_value)
+			elif walker.is_gone():
+				went_in += 1
 		_free_the_directors()
 	t.check(without.is_empty(), "a neighbor is sent to work in every one of the %d cities (not in %s)"
 			% [MORNING_CITIES, without])
 	t.check(left.is_empty(), "and none walks all the way without going in (still walking in %s)" % [left])
-	t.check(short.is_empty(), "and goes in only at the station's door, never leaving or gone short of it (in %s)"
+	t.check(short.is_empty(), "and goes in only at the station's door, never gone short of it nor leaving while a way to it is left (in %s)"
 			% [short])
+	t.check(went_in > 0, "and does go in (in %d of the cities)" % went_in)
 
 ## **A way shut on him is laid again from where he stands**: a body put down across the middle of the
 ## way he was given, on the tile of its longest leg, is walked round, and he still goes in at the door.
@@ -348,7 +363,8 @@ func _test_where_only_the_carriageway_joins_his_way_costs_the_least(t: TestRunne
 ## **A hut in the line of his way holds him as it holds a walker** (`EventDoorQueue`, over the crowd's
 ## own `WalkerDoorHold`): a hut set on the middle of his way, with another body inside it, he
 ## stops short of it, waits until that one is out, is not drawn while he is inside for the walkers'
-## hold, and comes out on the far side and goes in at the station's door. A real day-9 door on the
+## hold, and comes out on the far side and goes in at the station's door where a way to it is left
+## (`_ended_as_it_may()`). A real day-9 door on the
 ## way is held the same: the huts of the day's region plan are handed in as the crowd's are.
 func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner) -> void:
 	var never_waited: Array[int] = []
@@ -377,11 +393,13 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 		var waited := false
 		var hidden := false
 		var passed_it := false
+		var stood_at := walker.global_position
 		var time := 0.0
-		while time < LONGEST_WALK and not walker.is_gone():
+		while time < LONGEST_WALK and not walker.is_gone() and not walker.is_on_its_way_out():
 			var before := walker.global_position
 			walker.step(0.1)
 			time += 0.1
+			stood_at = before if walker.is_on_its_way_out() else walker.global_position
 			hidden = hidden or not walker.visible
 			still_for = still_for + 0.1 if walker.global_position.distance_to(before) < 0.01 \
 					and walker.visible else 0.0
@@ -398,7 +416,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 			went_through.append(seed_value)
 		if not hidden:
 			never_inside.append(seed_value)
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
+		if not _ended_as_it_may(walker, stood_at):
 			not_in.append(seed_value)
 		if ahead != null:
 			ahead.free()
@@ -406,7 +424,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 	t.check(never_waited.is_empty(), "he stands short of a hut with a body inside it (never did in %s)" % [never_waited])
 	t.check(went_through.is_empty(), "and does not pass it while that body is inside (did in %s)" % [went_through])
 	t.check(never_inside.is_empty(), "is let in once it is out, and not drawn while inside (never in %s)" % [never_inside])
-	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door (not in %s)" % [not_in])
+	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door while a way to it is left (not in %s)" % [not_in])
 
 ## **A real day-9 door holds him only where it holds a walker**: the huts of the day's region plan,
 ## made as the crowd makes them (a hut for each door body that detains, an alley door's guards at the
