@@ -1,6 +1,4 @@
 priority: now
-after: 2026-12-19-curly-marmot
-after: 2026-12-14-golden-pelican
 
 # snowy-ferret — Everything moves slower up and down the screen, so feet stay planted · filed 2026-12-21
 
@@ -36,4 +34,4 @@ after: 2026-12-14-golden-pelican
 **Items.**
 1. [the-design-of-one-rule-for-speeds-and-distances.md](the-design-of-one-rule-for-speeds-and-distances.md)
 
-**The band `now` and the `after:` lines are the filer's proposal**; the player named no band. `now` because the words change how everything that moves moves and leafy-stork waits on it. It comes after curly-marmot and golden-pelican because the design is made once the new streets are switched on (golden-pelican's step G), and the new streets are "most important for now" (inbox #2475 in lilac-hedgehog).
+**The band `now` and the place are the filer's proposal**; the player named no band. `now` because the words change how everything that moves moves and leafy-stork waits on it. **It waits for golden-pelican's step G**, the switch to the new streets, which are "most important for now" (inbox #2475 in lilac-hedgehog), and not for the whole of that entry, so there is no `after:` line. It goes before the steps that measure timings (curly-marmot's plan, T1, the day's clock, and T3, the noise peaks), since the rule changes what they measure and they would be measured twice.
