@@ -246,10 +246,13 @@ func _check_a_touch_from_the_near_half_of_the_sidewalk(t: TestRunner, director: 
 	if contact == null or door == Vector2.INF:
 		t.check(false, "day 8's task has a contact to touch")
 		return
-	var foot := door + Vector2.DOWN * Tuning.TILE_SIZE * 0.5
-	var sidewalk := float(Lattices.game().sidewalk() * Tuning.TILE_SIZE)
-	var near := foot + Vector2.DOWN * (sidewalk * 0.5 - 4.0)
-	var far := foot + Vector2.DOWN * (sidewalk * 0.5 + 4.0)
+	# The door stands half a building's row over the line of the fronts (`Building.WAY_IN_HEIGHT`), and the sidewalk of
+	# the street running across the screen below it starts there, its tile against the buildings first.
+	var foot := door + Vector2.DOWN * Building.WAY_IN_HEIGHT
+	var frontage := Lattices.across().frontage_tile_px()
+	var sidewalk := Lattices.across().sidewalk_px()
+	var near := foot + Vector2.DOWN * (frontage - 4.0)
+	var far := foot + Vector2.DOWN * (frontage + 4.0)
 	var past := foot + Vector2.DOWN * (sidewalk + Tuning.TILE_SIZE * 0.5)
 	t.check(_city.map().tile_at(_city.map().world_to_tile(near))
 				== GameEnums.TileType.SIDEWALK
@@ -267,7 +270,7 @@ func _check_a_touch_from_the_near_half_of_the_sidewalk(t: TestRunner, director: 
 			% door.distance_to(far))
 	var corners: Array[Vector2] = []
 	for side: float in [-1.0, 1.0]:
-		corners.append(foot + Vector2(side * (Tuning.TILE_SIZE * 0.5 - 1.0), sidewalk * 0.5 - 1.0))
+		corners.append(foot + Vector2(side * (Tuning.TILE_SIZE * 0.5 - 1.0), frontage - 1.0))
 	var touched := ContactTouches.touches_from(director, corners)
 	for k in corners.size():
 		t.check(touched[k],
@@ -1222,16 +1225,15 @@ func _test_the_column_comes_down_the_main_road(t: TestRunner) -> void:
 	var planned: Array[EventInstance] = RunCity.events(_city).instances().duplicate()
 	var map := _city.map()
 	var door := map.doorstep_world_position()
-	# The main road's middle, across it: the corridor the map names as the main road, a street's
-	# width from its first tile.
-	var spine := (float(map.main_road_corridor() * Lattices.up().period()) + Lattices.up().width() * 0.5) \
-			* Tuning.TILE_SIZE
+	# The main road's middle, across it: the corridor the map names as the main road.
+	var spine := Lattices.up().middle_px(map.main_road_corridor())
+	var height := map.world_size().y
 	var far_from_it := Vector2(spine + ResistanceHappenings.COLUMN_WITHIN * 2.0, door.y)
 	# She has walked as long as a way takes to be chosen, far from the road.
 	happenings.tick(EventDirector.ON_HER_WAY_AFTER, far_from_it, Vector2.RIGHT * Tuning.WALK_SPEED)
 	t.check(_the_column(planned).is_empty(), "nothing comes while she is far from the main road")
-	var her := Vector2(spine - Lattices.up().width() * 0.5 * Tuning.TILE_SIZE + Tuning.TILE_SIZE,
-			map.size_in_tiles().y * Tuning.TILE_SIZE * 0.5)
+	# On the line between the two tiles of the main road's low sidewalk, half way down the map.
+	var her := Vector2(Lattices.up().start_px(map.main_road_corridor()) + Lattices.up().px_of(1), height * 0.5)
 	happenings.tick(STEP, her, Vector2.ZERO)
 	t.check(_the_column(planned).is_empty(),
 			"near it, the column's warning goes up with no truck in the world yet")
@@ -1262,9 +1264,10 @@ func _test_the_column_comes_down_the_main_road(t: TestRunner) -> void:
 	t.check(trucks.size() == Tuning.COLUMN_TRUCKS,
 			"once the warning is over, a column of %d trucks comes (%d)"
 			% [Tuning.COLUMN_TRUCKS, trucks.size()])
-	var edge := minf(her.y, map.size_in_tiles().y * Tuning.TILE_SIZE - her.y) - Tuning.TILE_SIZE
+	var edge := minf(her.y, height - her.y) - Tuning.TILE_SIZE
+	# Half a tile in from the map's edge, a length the road's first and last rows are deeper than.
 	var top := Tuning.TILE_SIZE * 0.5
-	var bottom := map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
+	var bottom := height - Tuning.TILE_SIZE * 0.5
 	for i in trucks.size():
 		var truck := trucks[i]
 		t.check(truck.row_id() == "military_convoy" and truck.walks().size() == 2,

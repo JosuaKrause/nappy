@@ -84,6 +84,11 @@ static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
 static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
 	return StreetLattice.new(block, sidewalk, 8 - 2 * sidewalk, 9 - 2 * sidewalk)
 
+## **A lattice of square tiles**: every tile 32 px a side, so a sidewalk and a road of two tiles are 64 px each, on blocks
+## of eight tiles. What a case worked out by hand in px of such a street stands on, whatever widths the game's streets have.
+static func square_tiles() -> StreetLattice:
+	return StreetLattice.new(8, 2, 2, 2)
+
 ## **A lattice of the widths the player chose by eye for the city's streets** (inbox #2425 and #2427 in speckled-marmot;
 ## inbox #2434 in bouncy-llama): a street running up the screen has sidewalks of 80 px and a road of 128, one running
 ## across it 72 and 96, on blocks of ten tiles. Their tiles across are 40 40, 44 40 44, 40 40 and 36 36, 48 48,
