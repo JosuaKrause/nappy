@@ -1,6 +1,6 @@
-# Playtest cozy-puffin — The biker is placed where his way to her is open
+# Playtest cozy-puffin — The biker, and everything placed ahead of her, is placed where its way to her is open
 
-2026-12-20. Said in the orchestrating session's chat, captured as inbox #2481; the quote blocks are the player's words, in the order they were said. The agent's side of the two exchanges (the summary and the reading the player answered) is under each answer.
+2026-12-20. Said in the orchestrating session's chat, captured as inbox #2481 and #2483; the quote blocks are the player's words, in the order they were said within each note. The agent's side of each exchange (the summary, the read-back and the filing message the player answered) is under each answer.
 
 ## #2481
 
@@ -30,6 +30,24 @@
 
    > yes the placement shouldn't jump around because she chose a different direction (in a way the warning pushes her to go into a different direction)
 
+7. **The assistant's comment:**
+
+   Filed in #2482. From here on the playtest file is the record; a later thought is a new note.
+
+## #2483
+
+1. **Context** (the assistant's):
+
+   The player answered this message of the assistant's, about the filing of inbox #2481 (the biker placed only where his way to her is open, his street and sidewalk chosen when the badge goes up), which read exactly: "Your note on the biker is now in the queue (#2482), waiting for a check that it matches your words. It's set to be built once the new streets are live. A correction to what I told you earlier: the loose dog gets no warning badge, it just appears. So of your two changes, only one reaches the dog: it too will be placed only where its way to her is open. The other change, keeping the spot that was chosen when the badge appeared, is for the biker alone." Earlier the assistant had told the player: "The loose dog is placed the same way, so the same fix covers it."
+
+2. **The note.**
+
+   > there are two loose dogs. one with badge and one without, no?
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Two dogs come at her from ahead: the loose dog (no badge, created out of sight down her line) and the charging dog (sent by the director from off screen after a half-second badge, then chasing). The note #2481's words, "when placing something ahead of the player it should take possible paths into account", cover every row placed ahead of her, so both halves reach the charging dog and every badged row placed ahead, and the open-way half reaches every row placed ahead.
+
 ## Routing
 
-1. **#2481** -> [misty-koala, the biker is placed where his way to her is open, chosen at the warning](../todo/2026-12-20-misty-koala/README.md), band `now` as a note from playing, behind the new streets.
+1. **#2481 and #2483** -> [misty-koala, everything placed ahead of her is placed where its way to her is open, and the biker's place is chosen at the warning](../todo/2026-12-20-misty-koala/README.md), band `now` as notes from playing, behind the new streets.
