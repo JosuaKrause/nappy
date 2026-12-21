@@ -56,6 +56,8 @@ class Roof extends RefCounted:
 	var _piece_of: int
 	## What stands on it, `func() -> Array[Thing]`, asked once.
 	var _things: Callable
+	## Where the lot's tiles lie in px, handed by the `RoofShadows` it is added to (`lie_on()`).
+	var _grid: TileGrid
 
 	func _init(lot: Rect2i, wall_rows: int, extension: Array[int], hall: Vector2i, piece_of: int,
 			things: Callable) -> void:
@@ -65,9 +67,6 @@ class Roof extends RefCounted:
 		_hall = hall
 		_piece_of = piece_of
 		_things = things
-
-	## Where the lot's tiles lie in px (`lie_on()`).
-	var _grid := TileGrid.even()
 
 	func lot() -> Rect2i:
 		return _lot

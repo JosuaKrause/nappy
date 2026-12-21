@@ -1205,12 +1205,19 @@ func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) 
 	var checked := 0
 	var prices := PackedFloat32Array()
 	for vertical: bool in [false, true]:
-		var tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2) if vertical \
-				else Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
+		# On the street's own middle, as a plan stands it: on a street of an even number of tiles no tile's
+		# middle is, and a line from one of those runs inside the houses, where their wall muffles the crash.
+		var tile := Vector2i(Lattices.up().width() + 3, 0) if vertical \
+				else Vector2i(0, Lattices.across().width() + 3)
+		var at := map.tile_to_world(tile)
+		if vertical:
+			at.y = Lattices.across().middle_px(0)
+		else:
+			at.x = Lattices.up().middle_px(0)
 		# The row as long as the street it stands on makes it, as a plan holds it (`EventPlan`).
-		var fitted := crash.on_the_street_at(map.tile_to_world(tile))
+		var fitted := crash.on_the_street_at(at)
 		var instance := EventInstance.new()
-		instance.setup(fitted, map.tile_to_world(tile), PackedVector2Array(), Vector2.RIGHT,
+		instance.setup(fitted, at, PackedVector2Array(), Vector2.RIGHT,
 				EventSurroundings.new().reading(Shipped.rows()).on(map))
 		# Past its own telegraph, so the field is the rate the row states rather than the damped one
 		# a telegraph holds it to. Never added to the tree: `contribution_at()` is a pure query.
