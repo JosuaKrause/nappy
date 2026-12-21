@@ -1,7 +1,5 @@
 # The stroller's wheels turn by the ground they cover
 
-**Proposed, not asked for** (the filer's proposal): the player asked for no sliding feet; the wheels beside those feet slide too, and this item fixes them.
-
 **What the player gets:** pushing the stroller, its wheels turn as far as the ground under them asks, so they do not slide over the paving.
 
 **What there is today.** The stroller's wheels turn as the crowd's cars' do (`RollingWheels`, `src/visuals/rolling_wheels.gd`, called from `src/player/pushing_figure.gd`): three pictures, each a third of the way from one spoke to the next, one taken every 8 px of ground, and not the road a wheel truly covers. So they turn about a quarter of a turn where they should turn about once, and going north they do not turn at all (the assistant's finding and figures, pull request #2504).

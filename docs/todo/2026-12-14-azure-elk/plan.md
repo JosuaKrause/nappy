@@ -66,7 +66,7 @@ One mechanism a pull request, one fresh builder each. Each brief reads its file 
 **T3, noise on the bigger city.** Balance.
 - The scale 1.25, the fall 5.1, the peaks of section 4 taken from `docs/COSTS.md` and measured row by row (a row that fades or swells, the curfew's announcement and the protest, at the age its description names), the telegraphs, the roles pinned.
 - Files: `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md`.
-- Waits for K, T2 and T4 of the plan of sandy-penguin.
+- Waits for K, T2 and T4 of the plan of sandy-penguin and for the build of snowy-ferret's speed rule.
 - Checks: the cost table, both passes of every row beside today's; no row changes its role; **no row's pass from the far sidewalk costs more than today's, on either kind of street**; no loud reach crosses the far lane or the way across; all six masts find a place; no mark shows over her where she steps out; what a day places is measured beside main's. Must not change: what chases her, the explosion, a deadly core, a body, a catch, a hold.
 
 ## 7. Weighed and set aside
