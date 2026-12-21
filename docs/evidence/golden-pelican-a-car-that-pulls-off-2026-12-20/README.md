@@ -3,13 +3,16 @@
 **The claim.** A car of the crowd that speeds up toward her sounds its horn as long before its nose reaches her as
 one at its own speed does, and one that would pull off nearer her than such a horn reaches, with her in its path,
 stands until it has warned her for a horn, so no car pulls off at her inside a fair horn, only after one. A car she
-stands beside, out of its path, drives past her. Over played walks this removes the pull-offs at her that main has,
+stands beside, out of its path, drives past her, and one about to turn off its line short of her, round or into a
+side street, neither stands nor sounds its horn for her. Over played walks this removes the pull-offs at her that main has,
 adds no strikes, and costs no measurable time in the crowd's tick. A queue held for her waits seconds longer and can
 back up through a junction box behind it.
 
 **The revisions.** Main is 948017aedf39347c29da341ddb3c7b152752272d. Here is
 d59d2909edd6799b858fd2af0f5cb3765ce44acc, on the branch of the pull request that adds this folder
-(`refs/pull/2479/head`). Both probes below and the recipe were run on a checkout of main unchanged.
+(`refs/pull/2479/head`). Both probes below and the recipe were run on a checkout of main unchanged. The walks were
+run again on 07bfded3afeea72a63236a9ba629a46b0d16ff8f, which adds the turn short of her, and came out byte for byte
+the same as `walks-here.txt`: no car in them was turning off short of her.
 
 ## The light turns green with her in front of the first car
 
@@ -91,6 +94,7 @@ streets on both walks, so this is the whole tick on each, not the new lines alon
 ## Each check without its line
 
 `without-each-line.txt` is `tests/test_tuning_fairness.gd` run with one line of the change taken out at a time: the
-line, then the checks that fail.
+line, then the checks that fail. The first five were run on d59d2909edd6799b858fd2af0f5cb3765ce44acc, the last three,
+on the turn short of her, on 07bfded3afeea72a63236a9ba629a46b0d16ff8f, whose suite has the turn's cases as well.
 
 Evidence footprint: 10 files, about 1.3 MB.

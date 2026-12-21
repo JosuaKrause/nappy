@@ -621,7 +621,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
    in its path, as near its line as its strike reaches, stays standing, sounds its horn once it has stood a horn's length for her and drives off once
    it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
-   stands there. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
+   stands there. A car about to turn off its line, round or into a side street, short of where she
+   stands on it neither stands nor sounds its horn for her, since it never reaches her. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
    of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
    stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
    horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the

@@ -88,10 +88,15 @@ it sounds its horn (`LaneStrategy.sounds_its_horn_at()`). It sounds its horn onc
 length for her, and drives off once it has stood two (`CarStrategy.STANDS_FOR_HER_HORNS`), so a stand
 never holds its queue for good while she stands still there — the patience an event car has not
 (`EventCarDriving` stands for as long as she stays in its lane), and it is counted only while nothing
-else holds the car. Beside its path she holds no car: it drives past her.
+else holds the car. Beside its path she holds no car: it drives past her. **Nor does a car that turns off its
+line before it reaches her** (`CarStrategy._turns_off_before()`): committed to a turn or a turn round, with her
+past its straight run-up and left behind by its arc (`CarTurn.leaves_behind()`: its strike reaches her nowhere
+on the rest of the arc, and it lands with her behind it), it neither stands nor sounds its horn for her, at any
+speed, on its run-up or in its arc. The run-up alone is not the test: the arc's first moments carry its strike on
+over her a little way past where it begins, further on a wider circle.
 `tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
-the watch against the fastest car, and drives cars at her and lets standing ones go in front of her to
-read the warning she gets, so **a change
+the watch against the fastest car, and drives cars at her and lets standing ones go in front of her, some
+with a turn round short of her, to read the warning she gets, so **a change
 to the horn, to `CAR_SPEED`, or to either watch fails that suite rather than only on the street** if
 they stop agreeing. Nothing checks it at boot.
 
