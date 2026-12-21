@@ -1,7 +1,15 @@
 # Runs Godot's import pass on a project without letting the editor rewrite files the player has open
-# in the script editor. Not a script of its own -- `source` it, then
+# in the script editor, and says when the class cache that pass writes is behind the tree. Not a
+# script of its own -- `source` it, then
 #
 #   godot_import GODOT PROJECT_DIR     # `GODOT --headless --import --path PROJECT_DIR`; Godot's own exit status
+#   godot_missing_classes PROJECT_DIR  # every `class_name` the cache does not hold, one per line
+#
+# **What is asked of the cache is which classes it holds, not which files are newer.** A
+# modification time says only that a script changed, which every ordinary edit does, so asking it
+# would start an import pass after any edit. A `class_name` the cache has never heard of is what
+# stops a script resolving, and it is exactly checkable: every name declared under src/ and tests/
+# must appear in the cache's own `"class": &"Name"` list. It costs a couple of greps.
 #
 # **Why it exists.** `--import` starts the editor headless. The editor reopens the script editor's tabs
 # from `.godot/editor/editor_layout.cfg` (a text file such as `docs/ARCHITECTURE.md`, whatever
@@ -20,6 +28,22 @@
 
 # shellcheck source=tools/lib_platform.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+
+godot_missing_classes() {
+    local project="$1" cache declared
+    cache="$project/.godot/global_script_class_cache.cfg"
+    declared=$(grep -rhE '^class_name [A-Za-z_][A-Za-z0-9_]*' \
+            --include='*.gd' "$project/src" "$project/tests" 2>/dev/null \
+        | awk '{print $2}' | sort -u)
+    # A missing cache file counts as every name missing, which is the fresh-clone case.
+    if [[ ! -f "$cache" ]]; then
+        echo "$declared"
+        return
+    fi
+    comm -23 <(echo "$declared") \
+        <(grep -oE '"class": &"[A-Za-z_][A-Za-z0-9_]*"' "$cache" \
+            | sed 's/.*&"//; s/"$//' | sort -u)
+}
 
 godot_import() {
     local godot="$1" project="$2" tmp_root scratch version settings_dir status
