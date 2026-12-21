@@ -71,37 +71,43 @@ func _street() -> FakeStreetMap:
 
 ## The middle of her two lanes on the street's left sidewalk, ten tiles down it.
 func _her_line() -> Vector2:
-	return Vector2(float(Lattices.up().period() + 1) * Tuning.TILE_SIZE,
-			float(Lattices.across().period() + 10) * Tuning.TILE_SIZE)
+	return Lattices.px_at(Vector2(Lattices.up().period() + 1, Lattices.across().period() + 10))
+
+## How far across the street from her line the line `tiles` tiles into the street lies, in px: `0.5` her left lane,
+## `1.5` her right one, `2` her curb, `3` the middle of the carriageway, `5.5` the far sidewalk's outer lane and `6`
+## its frontage, as the street's own tiles make them.
+func _across(tiles: float) -> float:
+	return Lattices.px_at(Vector2(Lattices.up().period() + tiles, 0.0)).x - _her_line().x
 
 func _test_her_lanes_and_the_far_ones_are_read_off_the_street(t: TestRunner) -> void:
 	var map := _street()
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	t.check(street.is_on_a_sidewalk(), "the middle of two sidewalk lanes is on a sidewalk")
 	t.check(street.has_a_far_side(), "and the street has a far side across its carriageway")
-	var far := street.farthest_far_lane_from(_her_line() + Vector2(-16.0, 0.0))
-	t.close_to(far.x - _her_line().x, 144.0, "the far sidewalk's furthest lane from a thing on her left lane is 144 px across")
+	var far := street.farthest_far_lane_from(_her_line() + Vector2(_across(0.5), 0.0))
+	t.close_to(far.x - _her_line().x, _across(5.5), "the far sidewalk's furthest lane from a thing on her left lane is its outer one")
 
 func _test_the_lane_a_careful_pass_walks_is_the_furthest_from_the_thing(t: TestRunner) -> void:
 	var map := _street()
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
-	var thing := _her_line() + Vector2(-16.0, 40.0)
-	t.close_to(street.farthest_lane_from(thing).x - _her_line().x, 16.0, "a thing in her left lane leaves the right lane to walk")
-	var on_the_right := _her_line() + Vector2(16.0, 40.0)
-	t.close_to(street.farthest_lane_from(on_the_right).x - _her_line().x, -16.0, "and the other way round")
+	var thing := _her_line() + Vector2(_across(0.5), 40.0)
+	t.close_to(street.farthest_lane_from(thing).x - _her_line().x, _across(1.5), "a thing in her left lane leaves the right lane to walk")
+	var on_the_right := _her_line() + Vector2(_across(1.5), 40.0)
+	t.close_to(street.farthest_lane_from(on_the_right).x - _her_line().x, _across(0.5), "and the other way round")
 
 func _test_room_is_the_widest_gap_beside_a_body(t: TestRunner) -> void:
 	var map := _street()
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
-	var lane := _her_line() + Vector2(-16.0, 0.0)
-	t.close_to(street.room_beside(lane, 24.0), 24.0, "a body 24 px each side of the middle of a lane leaves 24 px: less than her own width")
-	t.check(street.room_beside(lane, 24.0) < SeenThings.ROOM, "so it shuts her sidewalk")
+	var lane := _her_line() + Vector2(_across(0.5), 0.0)
+	var leaves_24 := _across(2.0) - _across(0.5) - 24.0
+	t.close_to(street.room_beside(lane, leaves_24), 24.0, "a body as wide either side of the middle of a lane as leaves 24 px: less than her own width")
+	t.check(street.room_beside(lane, leaves_24) < SeenThings.ROOM, "so it shuts her sidewalk")
 	t.check(street.room_beside(lane, 8.0) >= SeenThings.ROOM, "a narrower body leaves her room")
-	t.close_to(street.room_beside(_her_line(), 0.0), 32.0, "a point in the middle leaves a lane each side")
+	t.close_to(street.room_beside(_her_line(), 0.0), _across(2.0), "a point in the middle leaves a lane each side")
 
 func _test_a_point_on_no_sidewalk_has_no_lanes(t: TestRunner) -> void:
 	var map := _street()
-	var on_the_road := Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y)
+	var on_the_road := Vector2(_her_line().x + _across(3.0), _her_line().y)
 	var street := FarSidewalk.new(map, on_the_road, Vector2.DOWN)
 	t.check(not street.is_on_a_sidewalk(), "the middle of the carriageway is on no sidewalk")
 	t.close_to(street.room_beside(on_the_road, 0.0), 0.0, "and leaves no room beside anything")
@@ -111,7 +117,7 @@ func _test_her_stretch_runs_along_the_street(t: TestRunner) -> void:
 	var map := _street()
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	var hers := street.her_stretch(320.0)
-	t.close_to(hers.size.x, 64.0, "her stretch is her two lanes wide")
+	t.close_to(hers.size.x, _across(2.0) - _across(0.0), "her stretch is her two lanes wide")
 	t.close_to(hers.size.y, 320.0, "and as long as it is asked")
 
 func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_near(t: TestRunner) -> void:
@@ -121,10 +127,10 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 	var crossings := NearestCrossing.new(map)
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	t.check(street.is_a_way_across(events, crossings, 0.0, 320.0), "open across with a crosswalk near: crossing is an answer")
-	events.stand_a_body(_her_line() + Vector2(160.0, 100.0), 8.0)
+	events.stand_a_body(_her_line() + Vector2(_across(6.0), 100.0), 8.0)
 	t.check(street.is_a_way_across(events, crossings, 0.0, 320.0),
 			"a narrow body at the far sidewalk's edge leaves her room to pass: crossing is still an answer")
-	events.stand_a_body(_her_line() + Vector2(144.0, 100.0), 40.0)
+	events.stand_a_body(_her_line() + Vector2(_across(5.5), 100.0), 40.0)
 	t.check(not street.is_a_way_across(events, crossings, 0.0, 320.0), "a body on the far stretch that leaves her no room: it is not")
 	var shut := _street()
 	shut.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 8), GameEnums.TileType.CROSSING)
@@ -139,10 +145,10 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 
 func _test_a_point_stands_across_only_within_the_far_sidewalk(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
-	t.check(street.stands_across(_her_line() + Vector2(144.0, 40.0)), "a point in the far sidewalk's lanes stands across")
-	t.check(not street.stands_across(_her_line() + Vector2(-16.0, 40.0)), "one on her own sidewalk does not")
-	t.check(not street.stands_across(_her_line() + Vector2(-100.0, 40.0)), "nor one in an alley beside her side, as near as the far curb")
-	t.check(not street.stands_across(_her_line() + Vector2(64.0, 40.0)), "nor one on the carriageway")
+	t.check(street.stands_across(_her_line() + Vector2(_across(5.5), 40.0)), "a point in the far sidewalk's lanes stands across")
+	t.check(not street.stands_across(_her_line() + Vector2(_across(0.5), 40.0)), "one on her own sidewalk does not")
+	t.check(not street.stands_across(_her_line() + Vector2(-_across(4.0) - 4.0, 40.0)), "nor one in an alley beside her side, as near as the far curb")
+	t.check(not street.stands_across(_her_line() + Vector2(_across(3.0), 40.0)), "nor one on the carriageway")
 
 ## **A far stretch a loud thing's field reaches is no way across**: a thing in sight whose field on the lane of the stretch
 ## furthest from it would raise her meter over a walk past (`FarSidewalk.pass_net_beside()` above zero: louder than the
@@ -154,14 +160,14 @@ func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) ->
 	var crossings := NearestCrossing.new(map)
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	var loud := Tuning.EXCITEMENT_DECAY_WALKING + 1.0
-	var far_sidewalk := _her_line() + Vector2(144.0, 100.0)
+	var far_sidewalk := _her_line() + Vector2(_across(5.5), 100.0)
 	var cases: Array[Array] = [
 		["a thing on the far sidewalk, loud over the stretch", far_sidewalk, loud, 60.0, false],
-		["a thing on her own sidewalk whose field crosses the street", _her_line() + Vector2(-16.0, 100.0), loud, 200.0, false],
-		["a thing past the stretch's end whose field reaches its last point", _her_line() + Vector2(144.0, 380.0), loud, 100.0, false],
+		["a thing on her own sidewalk whose field crosses the street", _her_line() + Vector2(_across(0.5), 100.0), loud, 200.0, false],
+		["a thing past the stretch's end whose field reaches its last point", _her_line() + Vector2(_across(5.5), 380.0), loud, 100.0, false],
 		["a thing under the walking decay", far_sidewalk, Tuning.EXCITEMENT_DECAY_WALKING - 1.0, 60.0, true],
-		["a thing whose field falls short of the stretch", _her_line() + Vector2(144.0, 700.0), loud, 100.0, true],
-		["a thing on her own sidewalk whose field stays on it", _her_line() + Vector2(-16.0, 100.0), loud, 60.0, true],
+		["a thing whose field falls short of the stretch", _her_line() + Vector2(_across(5.5), 700.0), loud, 100.0, true],
+		["a thing on her own sidewalk whose field stays on it", _her_line() + Vector2(_across(0.5), 100.0), loud, 60.0, true],
 	]
 	for one in cases:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
@@ -177,7 +183,7 @@ func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) ->
 ## is over nets a rise: a net read from the nearest point alone would give the first the other sign.
 func _test_the_pass_is_summed_along_the_lane(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
-	var at := _her_line() + Vector2(-16.0, 100.0)
+	var at := _her_line() + Vector2(_across(0.5), 100.0)
 	var lane := street.farthest_far_lane_from(at)
 	var along := street.along_of(at)
 	# [rate, a beat of this length (zero for a steady thing), whether the pass nets a rise, wording]
@@ -256,17 +262,16 @@ func _test_the_way_across_is_the_screen_step_toward_the_far_sidewalk_each_way_a_
 			"from the left sidewalk of a street up the screen it is across to the right")
 	t.check(FarSidewalk.new(down, _her_line(), Vector2.UP).way_across() == Vector2i.RIGHT,
 			"whichever way she walks along it")
-	t.check(FarSidewalk.new(down, _her_line() + Vector2(128.0, 0.0), Vector2.DOWN).way_across() == Vector2i.LEFT,
+	t.check(FarSidewalk.new(down, _her_line() + Vector2(_across(5.0), 0.0), Vector2.DOWN).way_across() == Vector2i.LEFT,
 			"from its right sidewalk, to the left")
 	var across := FakeStreetMap.new()
 	across.lay_a_street(Vector2i(Lattices.across().period() + 4, Lattices.up().period()), 24, false)
-	var upper := Vector2(float(Lattices.across().period() + 12) * Tuning.TILE_SIZE,
-			float(Lattices.up().period() + 1) * Tuning.TILE_SIZE)
+	var upper := Lattices.px_at(Vector2(Lattices.across().period() + 12, Lattices.up().period() + 1))
 	t.check(FarSidewalk.new(across, upper, Vector2.RIGHT).way_across() == Vector2i.DOWN,
 			"from the upper sidewalk of a street across the screen it is down")
-	t.check(FarSidewalk.new(across, upper + Vector2(0.0, 128.0), Vector2.RIGHT).way_across() == Vector2i.UP,
+	t.check(FarSidewalk.new(across, Vector2(upper.x, Lattices.px_at(Vector2(0.0, Lattices.up().period() + 5)).y), Vector2.RIGHT).way_across() == Vector2i.UP,
 			"from its lower sidewalk, up")
-	var on_the_road := Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y)
+	var on_the_road := Vector2(_her_line().x + _across(3.0), _her_line().y)
 	t.check(FarSidewalk.new(down, on_the_road, Vector2.DOWN).way_across() == Vector2i.ZERO,
 			"a point on no sidewalk has no far side and no way across")
 
@@ -289,7 +294,7 @@ func _test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across
 					"a heading %d degrees off the street's line, away from the far side, is not from it (hand %d)" % [lean, hand])
 		var round_46 := Vector2(-sin(deg_to_rad(46.0)), hand * cos(deg_to_rad(46.0)))
 		t.check(street.is_headed_from_the_far_side(round_46), "46 degrees off the street's line is (hand %d)" % hand)
-	var bare := FarSidewalk.new(_street(), Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y), Vector2.DOWN)
+	var bare := FarSidewalk.new(_street(), Vector2(_her_line().x + _across(3.0), _her_line().y), Vector2.DOWN)
 	t.check(not bare.is_headed_from_the_far_side(Vector2.LEFT), "a street with no far side has no heading from it")
 
 ## **A point is on her side short of the far sidewalk and within the street**: her own sidewalk's lanes and the
@@ -297,16 +302,16 @@ func _test_a_heading_is_from_the_far_side_from_45_degrees_against_the_way_across
 ## street's tiles after a turn).
 func _test_a_point_is_on_her_side_short_of_the_far_sidewalk_and_within_the_street(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
-	t.check(street.is_on_her_side(_her_line() + Vector2(-16.0, 40.0)), "a point on her own sidewalk is on her side")
-	t.check(street.is_on_her_side(_her_line() + Vector2(64.0, 40.0)), "one on the carriageway too")
-	t.check(not street.is_on_her_side(_her_line() + Vector2(144.0, 40.0)), "one on the far sidewalk is not")
-	t.check(not street.is_on_her_side(_her_line() + Vector2(-100.0, 40.0)), "nor one past her sidewalk's outer edge")
+	t.check(street.is_on_her_side(_her_line() + Vector2(_across(0.5), 40.0)), "a point on her own sidewalk is on her side")
+	t.check(street.is_on_her_side(_her_line() + Vector2(_across(3.0), 40.0)), "one on the carriageway too")
+	t.check(not street.is_on_her_side(_her_line() + Vector2(_across(5.5), 40.0)), "one on the far sidewalk is not")
+	t.check(not street.is_on_her_side(_her_line() + Vector2(-_across(4.0) - 4.0, 40.0)), "nor one past her sidewalk's outer edge")
 
 ## **The lane abreast of a point follows the point along the street**: the lane of her sidewalk furthest from a thing, moved
 ## to where the thing stands now, so a thing that has walked on is read against the lane beside it and not the one it left.
 func _test_the_lane_abreast_of_a_point_follows_it_along_the_street(t: TestRunner) -> void:
 	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
-	var thing := _her_line() + Vector2(-16.0, 200.0)
+	var thing := _her_line() + Vector2(_across(0.5), 200.0)
 	var lane := street.farthest_lane_abreast_of(thing)
-	t.close_to(lane.x - _her_line().x, 16.0, "the lane is the one furthest across from the thing")
+	t.close_to(lane.x - _her_line().x, _across(1.5), "the lane is the one furthest across from the thing")
 	t.close_to(street.along_of(lane), street.along_of(thing), "and lies abreast of it along the street")

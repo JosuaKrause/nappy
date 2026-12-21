@@ -19,6 +19,15 @@ static func up() -> StreetSection:
 static func across() -> StreetSection:
 	return game().across()
 
+## **Where `tile` lies in px on `lattice`'s grid** (the game's where none is named), counted in tiles and their
+## fractions: the start of the tile its whole part names and that tile's own size again times its fraction, so
+## `x + 0.5` is the middle of tile `x` and `x + 1.0` the line between it and the next, whatever the two tiles' sizes.
+## What a suite writes in place of a tile count times 32.
+static func px_at(tile: Vector2, lattice: StreetLattice = null) -> Vector2:
+	var grid := (lattice if lattice != null else game()).grid()
+	var whole := Vector2i(tile.floor())
+	return grid.start_of(whole) + (tile - Vector2(whole)) * grid.size_of(whole)
+
 ## The tiles of a map of the game's streets with `blocks` blocks along each axis and a street on every side of
 ## each: a hand-drawn lattice of a few junction boxes, where the game's own map has `Tuning.CITY_BLOCKS`.
 static func map_of(blocks: Vector2i) -> Vector2i:
