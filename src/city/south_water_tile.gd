@@ -12,6 +12,9 @@ extends SubViewport
 ## world pixels and its outlines are magnified on screen as the ground is. It is drawn again on every frame while
 ## `keep_drawing()` is on, and not at all while it is off; its clock is the ground's
 ## (`set_clock()`), so it holds still while gameplay is paused.
+##
+## What the pattern is, its cells and how they breathe, is `assets/shaders/south_water_cells.gdshaderinc`'s, which the
+## water risen up the sea wall draws from too (`risen_from()`).
 
 const LINES_SHADER: Shader = preload("res://assets/shaders/south_water.gdshader")
 ## World pixels between neighbouring centroids, on average: three quarters of a ground cell, since
@@ -23,8 +26,7 @@ const CELL_SIZE := 24.0
 ## block never straddles the tile's edge; a street's tile may, and is then drawn in parts (`pieces_of()`).
 const CELLS := 16
 ## The water's blue, #215979, and its outlines' white with their opacity in the alpha: the one
-## place the water's colours are stated (`lines_material()` hands them to the shader), and what a
-## texel of the tile is read against to tell how white it is (`SeaWallSplash`).
+## place the water's colours are stated (`_give_the_water()` hands them to the shaders).
 const BASE_COLOR := Color(0.129, 0.349, 0.475, 1.0)
 const LINE_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 
@@ -32,6 +34,12 @@ const LINE_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 const LINE_WIDTH := 1.25
 
 var _lines: ShaderMaterial
+## Every material that draws the pattern, the tile's own first: they share its cells, its colours and its clock.
+var _materials: Array[ShaderMaterial] = []
+## The water risen up a wall, keyed by where in the pattern the wall's foot is, so that feet a whole tile apart
+## share one.
+var _risen: Dictionary[float, SeaWallWater] = {}
+var _clock := 0.0
 
 func _init() -> void:
 	name = "SouthWaterTile"
@@ -39,6 +47,7 @@ func _init() -> void:
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 	size = Vector2i(side(), side())
 	_lines = lines_material()
+	_materials.append(_lines)
 	var canvas := ColorRect.new()
 	canvas.name = "Lines"
 	canvas.size = Vector2(side(), side())
@@ -50,12 +59,32 @@ func _init() -> void:
 static func lines_material() -> ShaderMaterial:
 	var lines := ShaderMaterial.new()
 	lines.shader = LINES_SHADER
-	lines.set_shader_parameter("cell_size", CELL_SIZE)
-	lines.set_shader_parameter("wrap_cells", CELLS)
-	lines.set_shader_parameter("base_color", BASE_COLOR)
-	lines.set_shader_parameter("line_color", LINE_COLOR)
-	lines.set_shader_parameter("line_width", LINE_WIDTH)
+	_give_the_water(lines)
 	return lines
+
+## Hands `drawing` the size, repeat, outline and colours of the water, the same for every shader that draws it.
+static func _give_the_water(drawing: ShaderMaterial) -> void:
+	drawing.set_shader_parameter("cell_size", CELL_SIZE)
+	drawing.set_shader_parameter("wrap_cells", CELLS)
+	drawing.set_shader_parameter("line_width", LINE_WIDTH)
+	drawing.set_shader_parameter("base_color", BASE_COLOR)
+	drawing.set_shader_parameter("line_color", LINE_COLOR)
+
+## The picture of this water risen up a wall whose foot is at the world height `foot`, made when it is first
+## asked for, on the tile's clock and drawn while the tile is.
+func risen_from(foot: float) -> SeaWallWater:
+	var place := fposmod(foot, side())
+	if not _risen.has(place):
+		var drawings: Array[ShaderMaterial] = [ShaderMaterial.new(), ShaderMaterial.new()]
+		var risen := SeaWallWater.new(place, drawings[0], drawings[1])
+		for drawing in drawings:
+			_give_the_water(drawing)
+			drawing.set_shader_parameter("elapsed", _clock)
+		risen.keep_drawing(render_target_update_mode == SubViewport.UPDATE_ALWAYS)
+		_materials.append_array(drawings)
+		_risen[place] = risen
+		add_child(risen)
+	return _risen[place]
 
 ## The tile's side, in texels and in the world pixels it covers.
 static func side() -> int:
@@ -79,9 +108,13 @@ static func period() -> Vector2:
 
 ## Sets the water's clock, in seconds, which moves its outlines.
 func set_clock(seconds: float) -> void:
-	_lines.set_shader_parameter("elapsed", seconds)
+	_clock = seconds
+	for drawing in _materials:
+		drawing.set_shader_parameter("elapsed", seconds)
 
 ## Draws the tile again on every frame while `on`, and not at all while not: the ground keeps it on
 ## while a water surface stands.
 func keep_drawing(on: bool) -> void:
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	for risen: SeaWallWater in _risen.values():
+		risen.keep_drawing(on)

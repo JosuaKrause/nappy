@@ -25,7 +25,7 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	var strips: Array[Rect2] = []
 	for draw in drawer.shown_on(splash):
 		strips.append(draw.rect)
-	var reach := SeaWallSplash.REACH
+	var reach := SeaWallWater.REACH
 	t.check(strips == ([Rect2(0.0, 168.0 - reach, 40.0, reach), Rect2(40.0, 168.0 - reach, 44.0, reach)] as Array[Rect2]),
 			"each cell's strip is as wide as the cell and ends at the wall's foot (%s)" % [strips])
 	var shader := splash.material as ShaderMaterial

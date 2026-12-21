@@ -101,22 +101,23 @@ TileSet and composed sheet, repeats that tile over its cells in world coordinate
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
-The water rises against the sea wall as a whole, its blue and its white together: `SeaWallSplash`
-(`src/city/sea_wall_splash.gd`), a child of the region that lays the wall, so it draws over
-the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
-pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
-a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
+The water rises against the sea wall as a whole, its cells going on up the stone, blue and white together. The
+cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (where each centroid sits, how it breathes, how
+wide an outline is), and both the tile's shader and `assets/shaders/sea_wall_water.gdshader` draw from it.
+The second works out the rows north of the waterline as if the water went on, two and a half pixels of the
+pattern to a pixel of the wall and more near the top, since the wall stands upright. The water there is every
+cell whose centroid sits in it or at most half a cell above the waterline, wherever in the pattern the wall's foot
+falls; the top edge is those cells' own outlines with the cells past them, so it rises and falls as they
+breathe and nothing else moves it, and it comes down to the waterline between them here and there. The stone
+above is bare. A cell that a neighbor closes over fades as it goes. It is one picture, `SeaWallWater`
+(`src/city/sea_wall_water.gd`), a repeat of the tile wide and 8 world pixels high (`REACH`, a quarter of a ground
+cell), made by the tile for the wall's foot (`SouthWaterTile.risen_from()`) and redrawn with it on the same clock.
+`SeaWallSplash` (`src/city/sea_wall_splash.gd`), a child of the region that lays the wall, so it draws over
+the wall's tile and under the bridge, the guard rail and the lanterns, lays that picture over the foot of each
+wall cell that has a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
 that is every wall cell but the bridge's columns, and the splash continues under the grass and
-forest bands at the corners. In the strip, `assets/shaders/sea_wall_splash.gdshader` carries each Voronoi cell
-that meets the wall on up its face as one region, the water's opaque blue inside an outline of the
-water's own white and width, with the stone bare above it. For each column it looks along the tile's
-first row of water below the foot, in the same world coordinates as the water, for the cell's
-outlines to the west and the east; the region is the upper half of an ellipse between them, so it
-meets the water's outlines at the foot, and its height is the cell's width along the wall over 24
-pixels (`FULL_WIDTH`, the cells' own spacing), up to the whole strip. So the regions swell, sink and
-slide as the cells drift, and hold still with the water when the city clock pauses. Only the
-strip's few rows run that shader, never the water's pixels, so the water's
-cost above is unchanged. The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
+forest bands at the corners. The pattern is worked out for the picture's few rows once a frame, and a strip of
+wall reads it once a pixel. The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
 tile in the three-quarter view: the coping at the promenade's level in its rows 0 to 6 and the
 wall's face below, three courses of ashlar darkening to the wet at its foot. It has no transfer,
 so both bakes draw it from the SVG; the transfer that drew the course of stone it replaced is in
