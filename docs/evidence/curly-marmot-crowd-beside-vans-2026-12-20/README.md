@@ -40,9 +40,10 @@ Footprint: 7 files.
   the crowd started round each for 30 s. The floor is the same on both (42.85), contacts are 4347 on main and 4312
   here, flow 5978 and 5971. Walkers beside a body are 9 frames on main and 160 here, 151 of them one walker: on seed
   4242's day 2 a second skip stands three tiles along the same sidewalk, the crowd starts a walker on the two tiles
-  between them, and with both strips shut it walks that stretch end to end for the whole 30 s, as the record M156 has a
-  walker shut in do. A rig of the same stretch paces 35 px, an about-face every 0.58 s; four tiles, 65 px every 1.08 s;
-  five, 97 px every 1.62 s. The other 9 frames are main's.
+  between them, and with both strips shut it paces a stride, 35 px, from the first skip's strip to 29 px short of the
+  second's, for the whole 30 s, as the record M156 has a walker shut in do: it turns when the next tile is shut, as a
+  walker does at any barrier. A rig of two vans paces 35 px on two open tiles, an about-face every 0.58 s; 65 px every
+  1.08 s on four and 97 px every 1.62 s on five, about 31 px short of each strip. The other 9 frames are main's.
 - `timing.txt`: the crowd's step summed over that probe's 24 runs at the commits it names. The first three series
   took the first two parked bodies a day on a street across whatever their strip. The fourth and fifth take the bodies
   above: the fourth against a commit with a walkers' pocket since taken out (with one run with the pocket left empty
