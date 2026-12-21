@@ -137,8 +137,9 @@ func shuts_the_sidewalk() -> bool:
 ## **The lanes of its sidewalk whose line lies in a strip it leaves free that is narrower than she is**, as offsets
 ## across the street: lanes the crowd's walkers keep off beside it, so that they turn round where she has to. A lane
 ## whose line the body covers is not among them, since that is the body's own ground (`GroundShape.tiles_under()`).
-## On a street running across, a parked van leaves `BEHIND_PX` behind it and the lane along the houses' line lies in
-## them; a body that leaves a lane she fits through (`EventDef.leaves_a_lane()`) shuts none.
+## On a street running across, a parked van leaves up to `BEHIND_PX` up the screen of it, and the lane in that strip is
+## shut: the one along the houses on the north sidewalk, the one at the curb on the south. A body that leaves a lane she
+## fits through (`EventDef.leaves_a_lane()`) shuts none.
 func lanes_she_cannot_pass() -> Array[int]:
 	return _lanes_shut
 

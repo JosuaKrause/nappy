@@ -695,10 +695,12 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 
 ## **A van parked on a street running across turns a walker round where she could not get by it**: it stands with 27px
 ## of its sidewalk free up the screen of it, or what there is, and on today's sidewalk of 64 that is 20px, narrower than
-## her 28. The lane along the houses has its line 16px from that edge, inside the strip, so it is shut to the crowd's
-## walkers as the van's own tile is (`BodyStance.lanes_beside_it_she_cannot_pass()`), the footway is shut, and a walker
-## coming along the houses turns round short of the van rather than slipping by behind it. The lane of the sidewalk
-## across the road is not touched. The van is recorded the way a live one is (`EventSpawner.record_the_body()`).
+## her 28. Its 44px body stands 20 to 64px into the north sidewalk and over the middle of one tile along, so it covers
+## the curb lane's tile (its middle 48px in) and not the houses' (16px in), whose line is inside the strip: that lane is
+## shut to the crowd's walkers, the footway is shut, and a walker coming along the houses turns round short of the van
+## rather than slipping by behind it. The lane of the sidewalk across the road is not touched. The van is recorded by
+## hand as the day records one, its tile and the lane it shuts written out: what puts them there is
+## `test_event_spawner_record.gd`'s.
 func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
 	var run := a_straight_run(map, Lattices.game().block(), false)
@@ -708,12 +710,9 @@ func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: 
 	var street := Lattices.across()
 	var base := run.x * street.period()
 	var body_at := run.y + 5
-	var row := Shipped.rows().by_id("delivery_van")
-	var curb: int = street.sidewalk_lanes()[1]
-	var at := Vector2(map.grid().columns().middle_of(body_at), CrowdLanes.lane_centre(street, run.x, curb))
-	var stance := BodyStance.of(map, row, at, Vector2.RIGHT)
-	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows()).on(map))
-	EventSpawner.new(world, WarningBoard.new(world)).record_the_body(1, row, at, Vector2.RIGHT)
+	var shut := ShutLanes.new(map.lattice())
+	shut.shut_to_walkers([Vector2i(body_at, base)] as Array[Vector2i])
+	map.obstruct_body(1, [Vector2i(body_at, base + 1)] as Array[Vector2i], shut)
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
 	var walker := place_on(crowd, map, CrowdAgent.Kind.WALKER, run.x, 0, map.grid().columns().start_of(run.y) + 4.0,
@@ -722,9 +721,10 @@ func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: 
 			"the lane along the houses behind the van is shut to a walker on it")
 	t.check(not walker.lane().strategy().cannot_go_on(false, Vector2i(body_at, base + street.sidewalk_lanes()[2])),
 			"and the sidewalk across the road is not")
-	var reach := stance.center().x - row.ground_shape().reach()
+	var middle := map.grid().columns().middle_of(body_at)
+	var reach := middle - 22.0
 	var furthest := walker.position.x
-	crowd.use_focus(FakeCrowdFocus.new(stance.center()))
+	crowd.use_focus(FakeCrowdFocus.new(Vector2(middle, walker.position.y)))
 	for frame in int(round(8.0 / STEP)):
 		crowd.step(STEP)
 		furthest = maxf(furthest, walker.position.x)

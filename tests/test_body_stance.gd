@@ -423,18 +423,30 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 						"%s is read in the same place with no map (%s, %s)" % [name, plan.body_at(), stands])
 
 ## **The sidewalk lanes a body leaves her too narrow a strip on** (`lanes_beside_it_she_cannot_pass()`), as the tiles
-## that name them, worked out by hand: a parked delivery van on the low and the high sidewalk of a street running up and
-## of one running across, on the game's streets and the player's, and the food cart, which leaves her a lane. On a
-## street up the van covers both lanes' lines, which is its own ground, so it shuts none beside it. On a street across
-## it leaves 20px behind it on the game's sidewalk of 64 and 27 on the player's of 72, up the screen, and the line of
-## the lane there, 16 and 18px from that edge, lies in them: the lane along the houses on the low sidewalk, and the one
-## at the curb on the high, in the van's own row. The cart at the curb leaves 42px on the player's street.
+## that name them, worked out by hand on the game's streets (sidewalks of 64, lanes' lines 16 and 48px into the low
+## sidewalk and 144 and 176 into the street on the high one) and the player's (80 up the screen, lines 20 and 60, and 228
+## and 268 on the high sidewalk of 288; 72 across it, lines 18 and 54, and 186 and 222 on the high sidewalk of 240), on
+## the low and the high sidewalk of a street running up and of one running across:
+##
+## - **a parked delivery van, 44px wide.** On a street up it covers both lanes' lines, its own ground, and shuts none.
+##   On one across it leaves 20px (27 on the player's) up the screen of it, and the lane whose line is there is shut:
+##   the one along the houses on the low sidewalk, the one at the curb on the high, a strip on the body's low side.
+## - **the reversing lorry, 56px across, against the building.** It leaves 20px at its nose, toward the curb (26 or 27
+##   on the player's), and the curb lane is shut: on the low sidewalk the strip is on the body's high side, on the high
+##   sidewalk on its low side, so the two halves of the rule are each asked on both kinds of street.
+## - **the man with a leaf blower, 22px, on the middle of the sidewalk.** He leaves 21px either side and shuts both
+##   lanes; on the player's street up 29, which she passes, and none; on the player's street across 25, and both.
+## - **the food cart at the curb**, which leaves her a lane on purpose: 34px, and none.
 func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> void:
 	# The lattice, the row, then the lanes shut on the low and the high sidewalk of a street up and of one across, as
 	# offsets across the street.
 	var by_hand: Array[Array] = [
 		[Lattices.game(), "delivery_van", [], [], [0], [4]],
 		[Lattices.the_players_streets(), "delivery_van", [], [], [0], [4]],
+		[Lattices.game(), "reversing_lorry", [1], [4], [1], [4]],
+		[Lattices.the_players_streets(), "reversing_lorry", [1], [5], [1], [4]],
+		[Lattices.game(), "leaf_blower", [0, 1], [4, 5], [0, 1], [4, 5]],
+		[Lattices.the_players_streets(), "leaf_blower", [], [], [0, 1], [4, 5]],
 		[Lattices.the_players_streets(), "food_cart", [], [], [], []],
 	]
 	for case: Array in by_hand:
