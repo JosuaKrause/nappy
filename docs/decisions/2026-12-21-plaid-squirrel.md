@@ -11,6 +11,6 @@ plaid-squirrel's one item, pull request #2513. Found by the orchestrating sessio
 
 **Decided:** the cache is compared by class names and not by file times, which the item had asked for. Every edit to a script with a `class_name` is newer than the cache, so each would start a pass, and a file that arrives with an older time would be missed.
 
-**Checked** with Godot on a stale cache, a current one, none, and a moved script: 12 pages each time, the same to the byte as a bake from no cache. `tools/test_cli_help.sh` holds five cases with a stand-in for Godot.
+**Checked** with Godot on a stale cache, a current one, none, and a moved script: 12 pages each time, the same to the byte as a bake from no cache. `tools/test_cli_help.sh` holds six cases with a stand-in for Godot.
 
 **Left as it is:** `tools/bake_atlases.gd` run by hand still exits 0 when a group's bake dies of a script error; the wrapper catches it. A change to that file makes every checkout bake again.
