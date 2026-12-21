@@ -834,7 +834,7 @@ data layer.
 | **R1** | the quay's lantern and rail from M4. Nothing else of the scenery is left to it: the trees' pictures are installed once, by M4's family, and the street trees stand by step 18 of the plan of spotted-moose and the parks' trees and things by its steps 19b to 19e, the street's own things are installed as pictures, with their long shadows, by its steps P1 and P2 and stand by the steps that lay them, and the bin's states are the entry spotted-stork's | `src/city/quay_lantern.gd`, `quay_rail.gd` | M4 | the quay in one style |
 | **R2** | the one-of-a-kind buildings from M4 | `src/city/building.gd` | P, M4 | the rest of the city in one style |
 
-- **Before the flip** the tile step C of the entry curly-marmot's plan is built. G waits for it, as that plan's section 8 says.
+- **Before the flip** the tile steps C and U of the entry curly-marmot's plan are built; G waits for neither.
 - **After the flip two lines run side by side**: the vehicles' line (H, T1, T2, I, J, K, T4, T3)
   and the kit's (M1 to M4, N, O, P, R1, R2). Until 2026-12-18 one runs at a time, the vehicles'
   first (3.1).
