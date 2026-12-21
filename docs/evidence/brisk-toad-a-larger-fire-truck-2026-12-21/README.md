@@ -73,6 +73,7 @@ By its parts, each at a person's size, and nowhere by stretching:
   gaps between them closed.
 - **Two axles at the rear**, as the real ladder trucks have and as the truck before had, on larger wheels.
 - **The wheels have the muted spokes** of the police car, which turn (the record busy-koala-breezy-panda).
+- **The tail lamps are changed**: three a side in a dark housing, red, amber and red, where the truck before had one red lamp a side.
 - The stripes, the silver shutter under its amber band, the legs that fold out, the bumper with its hose and red lamps, the mats and fans
   on the roof and the lamps on its corners are the parts of the truck before.
 
@@ -87,10 +88,10 @@ By its parts, each at a person's size, and nowhere by stretching:
 - **What the streets give** (golden-pelican's plan, 3.4): on the ground a road of 128 running up and one of 149 running across, with the
   lanes' middles 32 and 37 from the curb. The cars there turn on a circle of 32, which is a third of what this truck needs. On that
   circle its picture would spin on the spot and not drive round.
-- **On its own circle it fits between the curbs, but not in its lanes.** Turning right it reaches over the middle line by 19 pixels in all
-  from a street running up into one running across, and by 29 the other way round; turning left by 49 and 58. No wheel crosses a corner
-  and no bumper a curb. A real fire truck takes both halves of the road in the same way. So a turn needs a radius of the truck's own,
-  105 where `CAR_TURN_RADIUS_MIN` gives 32, and the oncoming half empty while it turns.
+- **On its own circle it needs both halves of the road.** Between the inner side of its rear wheels (77 pixels from the middle of the
+  turn) and the outer corner of its bumper (198) it sweeps a band 121 pixels wide. The whole road holds that, 128 or 149; its half, 64
+  or 75, is 46 to 57 short. A real fire truck takes both halves in the same way. So a turn needs a radius of the truck's own, 105 where
+  `CAR_TURN_RADIUS_MIN` gives 32, and the oncoming half empty while it turns.
 
 **The corner rule of the plan's 4.2** (a vehicle over 136 pixels gets no tile beside a junction on a street running across, over 187 on one
 running up) is for what parks on a sidewalk. The truck parks in the road, so the rule does not reach it; it is 185.
