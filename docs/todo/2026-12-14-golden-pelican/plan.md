@@ -316,8 +316,10 @@ The riot van's and the moving van's footprints are measured when their models ar
 
 - **Saves**: `GameSave.FORMAT_VERSION` goes from 3 to 4 once, at G; a saved run is dropped, with no migration,
   as the player confirms ("so old saves break once -- that is fine -- no need to keep outdated playthroughs around",
-  inbox #2496 in mossy-lark): no release is planned and the player plays the candidate page, and a save of
-  another version is already dropped for a fresh title screen, never converted (`src/autoload/game_save.gd`).
+  inbox #2496 in mossy-lark), and "we don't have a release planned anyway for now -- I'm testing via rc" (inbox
+  #2496 in mossy-lark). They ask "have the save files / objects versioned so you can just drop outdated ones"
+  (inbox #2496 in mossy-lark), which the game already does: a save of another version is dropped for a fresh title
+  screen, never converted (`src/autoload/game_save.gd`).
 - **The 26 scene recipes** are tiles and pixels of seeded cities. At G a script under `tools/`
   converts every authored tile and pixel from one lattice to the other (a block or a street and an
   offset in it; a road position lane line to lane line), then `tools/scene-draft.sh` redrafts the

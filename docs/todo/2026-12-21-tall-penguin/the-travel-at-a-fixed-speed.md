@@ -1,6 +1,6 @@
 # The travel at a fixed speed
 
-**What the player gets:** the opening shot's camera follows the route back from the park to her door at one pace, slower than today's, so the walk back takes as long as the route is long.
+**What the player gets:** the opening shot's camera follows the route back from the park to her door at one pace, slower than today's on day 1's typical route (today every travel takes 5 s whatever the route's length), so the walk back takes as long as the route is long.
 
 **It covers:** the travel's speed in place of `TRAVEL_SECONDS` in `src/day/opening_shot.gd`, with the travel's time worked out once from the day's route length; the speed's value, measured over day 1's routes on the city at people's scale (the shortest, the typical and the longest travel it gives), the builder's pick, open to the player's overturn; everything that reads the shot's length (`OpeningShot`'s time left, the car patch, the door, the morning's fade clock in `src/day/morning_fade_clock.gd`) staying true at every route length; `tests/test_opening_shot.gd`, which times its checks from the two constants, reading the travel's time instead.
 
