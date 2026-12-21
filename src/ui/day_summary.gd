@@ -26,6 +26,9 @@ extends CanvasLayer
 ## cross-script enum is not the same type as itself as a parameter (the **godot** skill).
 signal continued(raised_in: int)
 signal restart_requested()
+## A screen was put up, one over another included, or dismissed: what `shows_a_loss()` answers may
+## have changed.
+signal screen_changed()
 
 @onready var _root: Control = $Root
 @onready var _heading: Label = $Root/Center/Lines/Heading
@@ -136,6 +139,7 @@ func show_summary(model: SummaryModel, raised_in: int) -> void:
 	_fill(model)
 	_continue_shown = model.offers_continue()
 	_present()
+	screen_changed.emit()
 
 ## **The title as this screen will show it, for the beat before it to put up in the same place**
 ## (`LossReason`): a layer saying the model's title in the title label's size, colour and line breaks,
@@ -189,6 +193,7 @@ func dismiss() -> void:
 	_root.hide()
 	get_tree().paused = false
 	_restart_button.cancel_hold()
+	screen_changed.emit()
 
 func is_showing() -> bool:
 	return _root.visible

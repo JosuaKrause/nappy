@@ -2551,6 +2551,7 @@ func _test_pause_does_not_open_over_a_section_brief_or_the_epilogue(t: TestRunne
 	EventBus.hard_fail_triggered.emit("abduction")
 	await Boot.wait_out_the_loss_beat(t, main)
 	t.check(summary.is_showing() and title.text != words, "a lost section's outcome screen is up")
+	t.check(main.get_node_or_null(^"LossDrain") != null, "over a world that stays grey")
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	t.check(not pause.is_open(), "losing focus does not open the pause over it")
 	t.get_viewport().push_input(_action("pause"))
@@ -2563,6 +2564,7 @@ func _test_pause_does_not_open_over_a_section_brief_or_the_epilogue(t: TestRunne
 
 	await Boot.press_continue(t, main)
 	t.check(summary.is_showing() and title.text == words, "the retry's brief is up")
+	t.check(main.get_node_or_null(^"LossDrain") == null, "in colour again")
 	t.get_viewport().push_input(_action("pause"))
 	t.check(not pause.is_open(), "Esc does not open the pause over it")
 
