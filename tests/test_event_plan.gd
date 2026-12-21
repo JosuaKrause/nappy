@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_test_what_its_field_reaches(t)
 	_test_what_it_says_of_its_live_event_is_its_handles_answer(t)
 	_test_where_its_body_stands(t)
+	_test_a_plan_moved_to_another_street_is_the_row_for_that_street(t)
 	_test_a_plan_stands_where_a_candidate_was_judged(t)
 	_test_a_plan_turns_to_face(t)
 	_test_the_box_round_what_it_measures_from(t)
@@ -69,7 +70,7 @@ func _test_the_wall_s_body_says_so(t: TestRunner) -> void:
 
 func _test_what_stands_clear_of_it(t: TestRunner) -> void:
 	var her := 14.0
-	var bare := EventDraft.new("").build()
+	var bare := EventDraft.new("", Lattices.game()).build()
 	var nothing := EventPlan.new(bare, Vector2(320, 320))
 	t.check(nothing.clearance(her) == 0.0, "an event with no body and no hard fail asks no clearance")
 	var silent := bare.redraft()
@@ -262,13 +263,13 @@ class FakeStanding extends WhereItStands:
 		return field_answer
 
 ## **Where a plan's body stands** (`EventPlan.body_at()`): a roadblock placed in a carriageway lane
-## stands on the kerb beside it (`CityMap.kerb_beside()`), and its geometry reads it there; a
+## stands on the kerb beside it (`StreetLattice.curb_beside()`), and its geometry reads it there; a
 ## sidewalk row and the region wall's pinned roadblock stand where they were placed. The lane is the
 ## inner one of a north-south street, three blocks of tiles past a corridor along it.
 func _test_where_its_body_stands(t: TestRunner) -> void:
 	var tile := float(Tuning.TILE_SIZE)
-	var lane := Vector2((Tuning.SIDEWALK_WIDTH + 0.5) * tile, (Tuning.STREET_WIDTH + 3.5) * tile)
-	var kerb := CityMap.kerb_beside(lane)
+	var lane := Vector2((Lattices.game().sidewalk() + 0.5) * tile, (Lattices.across().width() + 3.5) * tile)
+	var kerb := Lattices.game().curb_beside(lane)
 	t.check(kerb != lane, "the lane point has a kerb beside it")
 	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
 	t.check(roadblock.body_at() == kerb and roadblock.placed_at() == lane,
@@ -282,7 +283,7 @@ func _test_where_its_body_stands(t: TestRunner) -> void:
 	# A body is asked again after the plan's place changes: where the plan is judged to stand
 	# (`stand_where()`) and where it last came (`came_at()`).
 	var other_lane := lane + Vector2(0.0, tile)
-	var other_kerb := CityMap.kerb_beside(other_lane)
+	var other_kerb := Lattices.game().curb_beside(other_lane)
 	t.check(other_kerb != kerb, "the lane point beside it has a kerb of its own")
 	var moved := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
 	t.check(moved.body_at() == kerb, "a roadblock stands on its kerb before it is moved")
@@ -290,6 +291,47 @@ func _test_where_its_body_stands(t: TestRunner) -> void:
 	t.check(moved.body_at() == other_kerb, "a plan stood where another was judged stands on that one's kerb")
 	moved.came_at(lane)
 	t.check(moved.body_at() == kerb, "and a plan that came where she stands stands on that one's kerb")
+
+## **A plan's row is the row for the street it stands on, wherever it is moved to**
+## (`EventPlan.stand_where()`, `came_at()`): on a lattice whose streets are seven tiles wide up the screen
+## and six across it, a roadblock and a door's boom moved from a street running across to one running up
+## and back reach what each street gives them (half the street less a sidewalk's, half the road), and a
+## plan moved back to the widest street holds the catalogue's own row and one moved to the narrower
+## street the one copy the row makes for it, however often it moves, so that a move does not build a row
+## from a row.
+func _test_a_plan_moved_to_another_street_is_the_row_for_that_street(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+	var up := _road_tile_of(lattice, true)
+	var across := _road_tile_of(lattice, false)
+	for id: String in ["roadblock", "checkpoint_gate"]:
+		var catalogue_row := rows.by_id(id)
+		var plan := EventPlan.new(catalogue_row, across)
+		var narrow := plan.row()
+		t.check(narrow != catalogue_row and narrow.obstructs_within() < catalogue_row.obstructs_within(),
+				"%s: placed on the street of six it holds a row shorter than the catalogue's (%.0f of %.0f)"
+				% [id, narrow.obstructs_within(), catalogue_row.obstructs_within()])
+		plan.stand_where(EventPlan.new(catalogue_row, up))
+		t.check(plan.row() == catalogue_row,
+				"%s: moved by stand_where() to the widest street it holds the catalogue's own row" % id)
+		plan.came_at(across)
+		t.check(plan.row() == narrow,
+				"%s: moved back by came_at() to the street of six it holds the same copy as before" % id)
+		plan.stand_where(EventPlan.new(catalogue_row, up))
+		plan.came_at(up)
+		t.check(plan.row() == catalogue_row and is_equal_approx(plan.obstructs_within(),
+				catalogue_row.obstructs_within()),
+				"%s: and the catalogue's own row again on the widest street, reaching %.0f"
+				% [id, plan.obstructs_within()])
+
+## The middle of the first road tile of the street of `lattice` running up the screen where `vertical`,
+## across it where not, a block along from its first junction.
+func _road_tile_of(lattice: StreetLattice, vertical: bool) -> Vector2:
+	var street := lattice.streets(vertical)
+	var road_tile := street.start_of(1) + street.road_start()
+	var block_tile := lattice.streets(not vertical).end_of(1) + 2
+	var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
+	return (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
 
 func _test_a_plan_stands_where_a_candidate_was_judged(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("poster_crew")
@@ -358,7 +400,7 @@ func _test_the_box_a_reach_touches_is_inside(t: TestRunner) -> void:
 ## the rects it touches on the far side of the kerb lie outside a box grown from the placed point.
 func _test_the_reach_box_starts_where_the_body_stands(t: TestRunner) -> void:
 	var tile := float(Tuning.TILE_SIZE)
-	var lane := Vector2((Tuning.SIDEWALK_WIDTH + 0.5) * tile, (Tuning.STREET_WIDTH + 3.5) * tile)
+	var lane := Vector2((Lattices.game().sidewalk() + 0.5) * tile, (Lattices.across().width() + 3.5) * tile)
 	var block := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
 	t.check(block.body_at() != block.placed_at(), "the roadblock's body stands off the point it was placed at")
 	var reach := 40.0

@@ -17,6 +17,8 @@ priority: next
 **Items.**
 1. [the-ice-cream-van-from-the-real-truck.md](the-ice-cream-van-from-the-real-truck.md).
 
+**Open small points** (inbox #2332 in pebbly-otter): whether the ice cream truck has a seller at its window or none, and its colors, are not answered by the player. The picks that stand are a seller at the window and light blue rather than the photo's white and dark blue (the assistant's reading, not the player's words).
+
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 
 **Proposed, not asked for:** the band `next`, open to the player's overturn.

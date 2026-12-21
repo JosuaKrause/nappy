@@ -125,6 +125,7 @@ func looking_at() -> Vector2:
 static func _stretch_ends_of(stretch_map: CityMap) -> Array[Dictionary]:
 	var ends: Array[Dictionary] = []
 	var seen := {}
+	var lattice := stretch_map.lattice()
 	for y in stretch_map.size_in_tiles().y:
 		for x in stretch_map.size_in_tiles().x:
 			var tile := Vector2i(x, y)
@@ -132,19 +133,20 @@ static func _stretch_ends_of(stretch_map: CityMap) -> Array[Dictionary]:
 				continue
 			for vertical: bool in [true, false]:
 				var cross: int = tile.x if vertical else tile.y
-				if CityMap.corridor_offset(cross) < 0:
+				if lattice.streets(vertical).offset_at(cross) < 0:
 					continue
 				var step := Vector2i.DOWN if vertical else Vector2i.RIGHT
+				var box := lattice.cross_streets(vertical).width()
 				for outward: int in [-1, 1]:
 					if not stretch_map.is_cut_off(tile + step * outward):
 						continue
 					var run := 0
-					while run <= Tuning.STREET_WIDTH and stretch_map.in_stretch(tile - step * outward * (run + 1)):
+					while run <= box and stretch_map.in_stretch(tile - step * outward * (run + 1)):
 						run += 1
-					if run < Tuning.STREET_WIDTH:
+					if run < box:
 						continue
 					var along: int = tile.y if vertical else tile.x
-					var corridor := CityMap.junction_index(cross)
+					var corridor := lattice.streets(vertical).index_at(cross)
 					var key := Vector4i(int(vertical), corridor, along, -outward)
 					if seen.has(key):
 						continue
@@ -239,6 +241,7 @@ func corridor_range(vertical: bool) -> Vector2i:
 	var last := CrowdLanes.corridor_count(blocks) - 1
 	# The cross-axis coordinate is what picks a corridor: a vertical corridor is a range of x.
 	var here: float = _centre.x if vertical else _centre.y
-	var lo := floori((here - radius) / float(CityMap.period() * Tuning.TILE_SIZE))
-	var hi := floori((here + radius) / float(CityMap.period() * Tuning.TILE_SIZE))
+	var street := _map.lattice().streets(vertical)
+	var lo := street.index_at_px(here - radius)
+	var hi := street.index_at_px(here + radius)
 	return Vector2i(clampi(lo, 0, last), clampi(hi, 0, last))

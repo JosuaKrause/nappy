@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 	t.check(true, "a probe asserts nothing")
 
 func _measure(t: TestRunner, seed_value: int) -> void:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var walks := TutorialWalks.on(map)
 	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
 	var route := walks.route_for(DaySpec.TutorialWalk.SECOND)

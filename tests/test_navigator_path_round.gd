@@ -17,7 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_the_same_rect_for_both_asks_the_way_outside(t)
 
 func _yard() -> CityMap:
-	var map := CityMap.new(SIZE)
+	var map := CityMap.new(Lattices.game(), SIZE)
 	map.fill_rect(Rect2i(Vector2i.ZERO, SIZE), GameEnums.TileType.SIDEWALK)
 	return map
 

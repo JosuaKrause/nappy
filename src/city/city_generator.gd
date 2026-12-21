@@ -71,11 +71,14 @@ const ALLEY_CHANCE := {
 	GameEnums.BlockPurpose.BIG_BUILDING: 0.0,
 }
 
-## How many tiles a side the footing of a quiet square's statue or fountain covers: the middle two by
-## two of the lot, whose shared corner is the lot's centre on every lot a quiet square has (one block,
-## 8 tiles a side, or a zone of 22 by 8 or 22 by 22, all even). `Prop.MONUMENT_FOOTING_RADIUS` is the
-## circle on it that stops her body, drawn as the base's own ground circle, and it covers the middle of
-## each of the four tiles, so the tiles the map records as solid and the body she meets agree.
+## How many tiles a side the footing of a quiet square's statue or fountain covers: two by two, as
+## near the lot's middle as whole tiles let it stand (`_raise_the_monument()`). On a side of even length
+## (a lot of one block, 8 tiles, or of two blocks and a street running across, 22) the footing's shared
+## corner is the lot's centre; on a side of odd length (two blocks and a street running up, 23 on
+## streets seven tiles wide) no whole-tile footing of two has an exact middle, so it stands half a tile
+## to the low side of it. `Prop.MONUMENT_FOOTING_RADIUS` is the circle on it that stops her body, drawn
+## as the base's own ground circle, and it covers the middle of each of the four tiles, so the tiles
+## the map records as solid and the body she meets agree.
 const MONUMENT_FOOTING_TILES := 2
 
 ## A commercial block goes dark before anything else happens to it.
@@ -94,9 +97,26 @@ const COURTYARD_CHANCE := 0.35
 
 const COURTYARD_SIZE_TILES := 4
 
-## The fewest rows deep a building piece is: one row of wall and one row of roof. Every cut the
-## generator makes keeps to it (`_court_rect()`, `_without_one_row_pieces()`), and
-## `CityGenerator`'s suite holds every piece of every seed to it.
+## **How many archways each courtyard is cut with**, one tile wide each and onto a street of its own: the
+## number `generate()` lays a city by unless it is handed another, one or two. With one, a court is a pocket
+## with one door; with two it is a way through the block, in by one street and out by the one across it
+## (`_archway_sides()`). It is handed down to the carve of each block (`_build_block()`) and kept nowhere:
+## what a court has is asked of its layout (`BlockLayout.passage_rects()`).
+const COURTYARD_ARCHWAYS := 1
+
+## **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one
+## a row of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is
+## one floor (two rows of wall) and two rows of roof. `generate()` takes the number it lays a city by,
+## this one unless it is handed another; an even number of two or more.
+##
+## Every cut is written over it. An alley across a block is cut on a multiple of half of it, at least
+## that many rows from the lot's north and south edges (`_alley_rect()`); a court inside one block
+## keeps its size and leaves the same rows of building north and south of it, what the block leaves
+## and never more than this (`_court_rect()`); the pieces a cut leaves are joined until each is as
+## deep as its own lot's least (`_least_rows_in()`, asked by `_without_shallow_pieces()` and by
+## `validation_problems()`); a piece beside her doorstep that cannot hold that many rows is a front
+## yard (`_carve_home()`); and the wall across a dead end is that many rows deep on a street running
+## up the screen (`_wall_off_one_end()`).
 const MIN_BUILDING_ROWS := 2
 
 ## Chance a calm block that *may* be taken is scheduled to be, and the earliest day it can
@@ -125,17 +145,22 @@ const MIN_CALM_BLOCKS := 5
 ##
 ## **It is a calm zone's mechanism with the opposite ground.** A zone absorbs the streets between
 ## four blocks and paints park over them; this absorbs them and builds over them, so what comes out
-## is a mass 22 tiles square with a court in the middle and one archway in. That is what makes it calm
+## is a mass 22 tiles square with a court in the middle and its archways in (`COURTYARD_ARCHWAYS`). That is what makes it calm
 ## you have to *find* rather than calm you can see from the street — the courtyard's whole idea, at
 ## the size where the block around it is a landmark.
 ##
-## The court is ten tiles rather than the four a single-block courtyard gets, because a hole four
-## tiles wide in a mass twenty-two across is a light well rather than somewhere to stand. Ten
-## leaves six tiles of building on every side and crosses in 4.9s against the 5.7s it fills in, so
-## it sits with every other calm area at about one traverse per meter.
+## The court is a block's side and two tiles (`_apartment_court_tiles()`) rather than the four a
+## single-block courtyard gets, because a hole four tiles wide in a mass twenty-two across is a light
+## well rather than somewhere to stand. On blocks of 8 that is ten tiles, which leaves twelve tiles of
+## building across the mass, the court's place among them rolled (`_court_rect()`), and crosses in 4.9s against the 5.7s it fills in, so it sits with every
+## other calm area at about one traverse per meter.
 ##
 ## One per city at most. It is a landmark and a secret, and two of them in a city is neither.
-const APARTMENT_COURT_TILES := 10
+##
+## **How many tiles a side the court is on `lattice`**: a block's side and two tiles, so that the mass
+## round it holds a period less two tiles of building from side to side whatever the block's size.
+static func _apartment_court_tiles(lattice: StreetLattice) -> int:
+	return lattice.block() + 2
 
 ## How deep the wall across a dead end is, in tiles. Two rather than one: a one-tile slab is a
 ## line rather than a building, and what has to read from the far end of the street is *this does
@@ -173,8 +198,23 @@ const MIN_CUL_DE_SACS := 4
 
 const MAX_BIG_BUILDINGS := 2
 
-## Walking distance in tiles, not straight-line: the calm has to be earned.
+## Walking distance in tiles, not straight-line: the calm has to be earned. **Thirty on a lattice whose
+## mean period is `HOME_TO_PARK_REFERENCE_PERIOD_TILES`**, and on any other the same number of
+## periods (`_min_home_to_park_tiles()`), since the walk is measured against the streets it crosses.
 const MIN_HOME_TO_PARK_TILES := 30
+
+## The mean of the two periods (a block and the street after it, up and across) of the lattice
+## `MIN_HOME_TO_PARK_TILES` is set on: blocks of 8 on streets of 6.
+const HOME_TO_PARK_REFERENCE_PERIOD_TILES := 14
+
+## The least walk from her doorstep to calm ground on `lattice`, in tiles: `MIN_HOME_TO_PARK_TILES` over
+## the reference period, taken over the lattice's mean period and rounded up, so that the walk is the
+## same number of periods whatever the block and the streets are (30 on the game's lattice, 36 on
+## blocks of 10 on streets of 7 and 6).
+static func _min_home_to_park_tiles(lattice: StreetLattice) -> int:
+	var periods := lattice.up().period() + lattice.across().period()
+	var reference := 2 * HOME_TO_PARK_REFERENCE_PERIOD_TILES
+	return (MIN_HOME_TO_PARK_TILES * periods + reference - 1) / reference
 
 ## The home is a notch in the south edge of a residential block.
 const HOME_SIZE_TILES := Vector2i(2, 2)
@@ -186,11 +226,15 @@ const HOME_SIZE_TILES := Vector2i(2, 2)
 ## beside this floor. Set by the orchestrator, open to overturn.
 const POWER_STATION_MIN_BLOCKS_FROM_HOME := 4
 
-## Generates a city, retrying with adjacent seeds until the guarantees hold.
-static func generate(seed_value: int) -> CityMap:
+## Generates a city, retrying with adjacent seeds until the guarantees hold. `least_rows` is the one
+## number of the rows a building needs (`MIN_BUILDING_ROWS`), handed in so that a city on another
+## lattice can be laid by another; `archways` is the number of archways each courtyard is cut with
+## (`COURTYARD_ARCHWAYS`), handed in the same way.
+static func generate(seed_value: int, lattice: StreetLattice,
+		least_rows: int = MIN_BUILDING_ROWS, archways: int = COURTYARD_ARCHWAYS) -> CityMap:
 	var last: CityMap = null
 	for attempt in MAX_ATTEMPTS:
-		var map := _attempt(seed_value + attempt)
+		var map := _attempt(seed_value + attempt, lattice, {}, least_rows, archways)
 		last = map
 		if _validate(map) == "":
 			return map
@@ -198,16 +242,19 @@ static func generate(seed_value: int) -> CityMap:
 			% [seed_value, _validate(last)])
 	return last
 
-static func _attempt(seed_value: int, choices: Dictionary = {}) -> CityMap:
+static func _attempt(seed_value: int, lattice: StreetLattice,
+		choices: Dictionary = {}, least_rows: int = MIN_BUILDING_ROWS,
+		archways: int = COURTYARD_ARCHWAYS) -> CityMap:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var map := CityMap.new()
+	var map := CityMap.new(lattice)
 	map.generated_from(seed_value)
+	map.lay_least_building_rows(least_rows)
 
 	_assign_street_kinds(map, choices)
 	StreetLayout.lay(map)
 	var purposes := _assign_purposes(map, rng, choices)
-	var block_rects := _build_blocks(map, purposes, rng, choices)
+	var block_rects := _build_blocks(map, purposes, rng, choices, archways)
 	# **Again, now the blocks are built**: a quiet square's statue or fountain stands in the post
 	# record beside the precincts' posts, and its footing exists only once its block is carved.
 	map.index_posts()
@@ -229,8 +276,12 @@ static func _attempt(seed_value: int, choices: Dictionary = {}) -> CityMap:
 	# regions any earlier would let a region's own growth cross ground the run is about to take
 	# away.
 	_assign_regions(map)
-	for rects: Array[Rect2i] in block_rects.values():
-		map.add_building_lots(_without_one_row_pieces(rects))
+	for block: Vector2i in block_rects:
+		var rects: Array[Rect2i] = block_rects[block]
+		map.add_building_lots(_without_shallow_pieces(rects, _least_rows_in(map, block)))
+	# **Last**: what stands on a street reads which streets there are, what each is and what the
+	# blocks beside it were built as, and the hard blockers above decide the first.
+	map.lay_fixtures()
 	return map
 
 ## Partitions the lattice's junctions into `Tuning.REGION_COUNT` regions — see `RegionPlanner`'s
@@ -286,7 +337,7 @@ static func _assign_street_kinds(map: CityMap, choices: Dictionary = {}) -> void
 	# recipe city, which is made from exact pins, lays none and is what it always was.
 	if choices.is_empty():
 		map.lay_tutorial(TutorialGround.for_city(map.main_road_corridor(), map.city_seed(),
-				home_block()))
+				home_block(), map.lattice()))
 	_place_precincts(map, rng)
 	if choices.has("precincts"):
 		map.clear_precincts()
@@ -383,8 +434,8 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 		var multi := footprint.size != Vector2i.ONE
 		var eligible := true
 		if BlockPlan.is_calm(purpose):
-			eligible = _zone_fits(purposes, footprint, map.main_road_corridor(), map.precinct_stretches()) if multi \
-					else _calm_may_sit_here(footprint, map.main_road_corridor()) and not _has_calm_neighbour(purposes, footprint)
+			eligible = _zone_fits(purposes, footprint, map) if multi \
+					else _calm_may_sit_here(footprint, map) and not _has_calm_neighbour(purposes, footprint)
 		for block in _blocks_in(footprint):
 			if purposes.has(block) and not (block == home_block() and purpose == GameEnums.BlockPurpose.RESIDENTIAL):
 				eligible = false
@@ -406,9 +457,9 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 			else:
 				pinned_courts += 1
 
-	var areas := _place_calm_zones(purposes, zones, shuffled, rng, map.main_road_corridor(),
-			map.precinct_stretches(), pinned_zones, pinned_square) + pinned_calm + tutorial_parks
-	_place_apartment_complexes(purposes, zones, shuffled, rng, map.main_road_corridor(), map.precinct_stretches(), pinned_complexes)
+	var areas := _place_calm_zones(purposes, zones, shuffled, rng, map, pinned_zones,
+			pinned_square) + pinned_calm + tutorial_parks
+	_place_apartment_complexes(purposes, zones, shuffled, rng, map, pinned_complexes)
 
 	var calm_target := rng.randi_range(MIN_CALM_BLOCKS, Tuning.MAX_CALM_BLOCKS)
 	for block: Vector2i in shuffled:
@@ -416,7 +467,7 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 			break
 		if purposes.has(block) or _has_calm_neighbour(purposes, Rect2i(block, Vector2i.ONE)):
 			continue
-		if not _calm_may_sit_here(Rect2i(block, Vector2i.ONE), map.main_road_corridor()):
+		if not _calm_may_sit_here(Rect2i(block, Vector2i.ONE), map):
 			continue
 		purposes[block] = _OPEN_CALM[rng.randi_range(0, _OPEN_CALM.size() - 1)]
 		areas += 1
@@ -441,7 +492,7 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 		purposes[remaining[index]] = GameEnums.BlockPurpose.RESIDENTIAL
 		index += 1
 
-	_cut_courtyards(purposes, remaining, rng, map.main_road_corridor(), pinned_courts)
+	_cut_courtyards(purposes, remaining, rng, map, pinned_courts)
 	_record_zones(map, purposes, zones)
 	return purposes
 
@@ -469,14 +520,14 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 ## - **Never beside other calm.** A four-block park with a quiet square across the road from it is
 ##   one calm area with an awkward middle, and the point of several is that they are somewhere else.
 static func _place_calm_zones(purposes: Dictionary, zones: Dictionary,
-		shuffled: Array[Vector2i], rng: RandomNumberGenerator, main_road: int,
-		precinct_spans: Array[Vector4i], existing: int = 0, square_exists: bool = false) -> int:
+		shuffled: Array[Vector2i], rng: RandomNumberGenerator, map: CityMap,
+		existing: int = 0, square_exists: bool = false) -> int:
 	var wanted := rng.randi_range(MIN_CALM_ZONES, Tuning.MAX_CALM_ZONES)
 	var made := 0
 	for index in maxi(0, wanted - existing):
 		var shapes := _shapes_to_try(index + (1 if square_exists else 0), rng)
 		for shape in shapes:
-			if _place_one_zone(purposes, zones, shuffled, rng, main_road, precinct_spans, shape):
+			if _place_one_zone(purposes, zones, shuffled, rng, map, shape):
 				made += 1
 				break
 	return made
@@ -495,11 +546,10 @@ static func _shapes_to_try(index: int, rng: RandomNumberGenerator) -> Array[Vect
 ## Puts one zone of exactly this shape down, at the first anchor that will take it. False when
 ## nowhere in the city will.
 static func _place_one_zone(purposes: Dictionary, zones: Dictionary, shuffled: Array[Vector2i],
-		rng: RandomNumberGenerator, main_road: int, precinct_spans: Array[Vector4i],
-		shape: Vector2i) -> bool:
+		rng: RandomNumberGenerator, map: CityMap, shape: Vector2i) -> bool:
 	for anchor in shuffled:
 		var footprint := Rect2i(anchor, shape)
-		if not _zone_fits(purposes, footprint, main_road, precinct_spans):
+		if not _zone_fits(purposes, footprint, map):
 			continue
 		var purpose := _OPEN_CALM[rng.randi_range(0, _OPEN_CALM.size() - 1)]
 		for block in _blocks_in(footprint):
@@ -512,7 +562,7 @@ static func _place_one_zone(purposes: Dictionary, zones: Dictionary, shuffled: A
 ##
 ## **The same pass as a calm zone and the opposite ground.** A zone absorbs the streets between its
 ## blocks and paints park over them; this absorbs them and *builds over* them, so what comes out is
-## a mass twenty-two tiles square with a court in the middle and one archway in. Nothing here is a
+## a mass twenty-two tiles square with a court in the middle and its archways in. Nothing here is a
 ## new mechanism: the footprint test, the absorb, the lot rect and the daily repaint are a calm
 ## zone's.
 ##
@@ -531,13 +581,13 @@ static func _place_one_zone(purposes: Dictionary, zones: Dictionary, shuffled: A
 ##   makes the crowd, the telemetry map and the big-building placement all treat them correctly
 ##   without any of them learning about apartment complexes. See `_record_zones`.
 static func _place_apartment_complexes(purposes: Dictionary, zones: Dictionary,
-		shuffled: Array[Vector2i], rng: RandomNumberGenerator, main_road: int,
-		precinct_spans: Array[Vector4i], existing: int = 0) -> void:
+		shuffled: Array[Vector2i], rng: RandomNumberGenerator, map: CityMap,
+		existing: int = 0) -> void:
 	var span := Vector2i.ONE * Tuning.CALM_ZONE_BLOCKS
 	for _made in maxi(0, Tuning.MAX_APARTMENT_COMPLEXES - existing):
 		for anchor in shuffled:
 			var footprint := Rect2i(anchor, span)
-			if not _zone_fits(purposes, footprint, main_road, precinct_spans):
+			if not _zone_fits(purposes, footprint, map):
 				continue
 			for block in _blocks_in(footprint):
 				purposes[block] = GameEnums.BlockPurpose.COURTYARD
@@ -552,27 +602,28 @@ static func home_block() -> Vector2i:
 ## Whether a footprint is close enough to the home that putting calm ground in it would undo the
 ## thing the walk out is for.
 ##
-## The two rules about the home compete — it is central, and it is `MIN_HOME_TO_PARK_TILES` of
+## The two rules about the home compete — it is central, and it is `_min_home_to_park_tiles()` of
 ## walking from calm ground — and with the home pinned to the middle this is the only remaining
 ## place to settle that.
 ##
 ## Stated in blocks because the lattice is what it constrains, and **derived from the tile guarantee
 ## rather than authored beside it**, or the two drift apart the first time either moves. A block `d`
-## away starts `d * period()` tiles from the home block's own origin, of which `BLOCK_SIZE` is the
-## home's lot — so the shortest walk to it is about `d * period() - BLOCK_SIZE`, and the clearance is
-## the smallest `d` that clears the guarantee.
+## away along an axis starts `d` of that axis's periods from the home block's own origin, of which one
+## block's side is the home's lot — so the shortest walk to it is about `d` periods less a block, and
+## the clearance is the smallest `d` that clears the guarantee.
 ##
 ## It is a floor rather than the guarantee itself: walking distance is not straight-line, and the
 ## home sits in the *south* edge of its block, so real distances come out longer. `_validate()`
 ## still checks the tile guarantee, which is what catches the case this approximation is wrong
 ## about.
-static func _too_near_the_home(footprint: Rect2i) -> bool:
+static func _too_near_the_home(footprint: Rect2i, lattice: StreetLattice) -> bool:
 	var home := home_block()
-	var clearance := ceili(float(MIN_HOME_TO_PARK_TILES + Tuning.BLOCK_SIZE)
-			/ float(CityMap.period()))
+	var tiles := float(_min_home_to_park_tiles(lattice) + lattice.block())
+	var clearance := Vector2i(ceili(tiles / float(lattice.up().period())),
+			ceili(tiles / float(lattice.across().period())))
 	for block in _blocks_in(footprint):
 		var away: Vector2i = (block - home).abs()
-		if maxi(away.x, away.y) < clearance:
+		if away.x < clearance.x and away.y < clearance.y:
 			return true
 	return false
 
@@ -584,9 +635,10 @@ static func _paves_the_tutorial(map: CityMap, span: Vector4i) -> bool:
 	var ground := map.tutorial_ground()
 	if not ground:
 		return false
-	var reach := _precinct_rect(span)
-	reach = reach.grow_individual(0, Tuning.STREET_WIDTH, 0, Tuning.STREET_WIDTH) if span.x == 1 \
-			else reach.grow_individual(Tuning.STREET_WIDTH, 0, Tuning.STREET_WIDTH, 0)
+	var reach := _precinct_rect(span, map.lattice())
+	var box := map.lattice().box_size()
+	reach = reach.grow_individual(0, box.y, 0, box.y) if span.x == 1 \
+			else reach.grow_individual(box.x, 0, box.x, 0)
 	for kept in ground.paving_kept_off():
 		if kept.intersects(reach):
 			return true
@@ -595,13 +647,15 @@ static func _paves_the_tutorial(map: CityMap, span: Vector4i) -> bool:
 ## The tile rect a precinct span owns: the full cross-section (sidewalk, road, sidewalk) across
 ## the blocks it covers, not the widened tail `CityMap.street_kind` reaches into a crossroads to
 ## kill that street's zebra. The same bounds `tests/test_generator.gd`'s own precinct check uses.
-static func _precinct_rect(span: Vector4i) -> Rect2i:
+static func _precinct_rect(span: Vector4i, lattice: StreetLattice) -> Rect2i:
 	var vertical := span.x == 1
-	var lo := span.z * CityMap.period() + Tuning.STREET_WIDTH
-	var hi := (span.w + 1) * CityMap.period()
-	var band := span.y * CityMap.period()
-	return Rect2i(Vector2i(band, lo), Vector2i(Tuning.STREET_WIDTH, hi - lo)) if vertical \
-			else Rect2i(Vector2i(lo, band), Vector2i(hi - lo, Tuning.STREET_WIDTH))
+	var street := lattice.streets(vertical)
+	var crossing := lattice.cross_streets(vertical)
+	var lo := crossing.end_of(span.z)
+	var hi := crossing.start_of(span.w + 1)
+	var band := street.start_of(span.y)
+	return Rect2i(Vector2i(band, lo), Vector2i(street.width(), hi - lo)) if vertical \
+			else Rect2i(Vector2i(lo, band), Vector2i(hi - lo, street.width()))
 
 ## Whether any tile of `footprint` lies on a precinct's own paving. A precinct is paved frontage to
 ## frontage, so nothing that takes ground for itself — a big building's mass, a calm zone's or an
@@ -609,9 +663,9 @@ static func _precinct_rect(span: Vector4i) -> Rect2i:
 ## footprint is accepted, never as a repair afterwards (`CLAUDE.md`, "Closures and events are
 ## checked before they are accepted, never repaired afterwards"): a hard blocker or an absorbed
 ## street that already covered precinct ground would have nothing left to check it against.
-static func _touches_a_precinct(precinct_spans: Array[Vector4i], footprint: Rect2i) -> bool:
-	for span in precinct_spans:
-		if _precinct_rect(span).intersects(footprint):
+static func _touches_a_precinct(map: CityMap, footprint: Rect2i) -> bool:
+	for span in map.precinct_stretches():
+		if _precinct_rect(span, map.lattice()).intersects(footprint):
 			return true
 	return false
 
@@ -639,8 +693,8 @@ static func _touches_a_precinct(precinct_spans: Array[Vector4i], footprint: Rect
 ## answer a question about a city answers for both axes — which is how a phantom east-west arterial
 ## gets into a busyness curve, and how a zone that would absorb the middle east-west corridor gets
 ## refused for no reason.
-static func _calm_may_sit_here(footprint: Rect2i, main_road: int) -> bool:
-	if _too_near_the_home(footprint):
+static func _calm_may_sit_here(footprint: Rect2i, map: CityMap) -> bool:
+	if _too_near_the_home(footprint, map.lattice()):
 		return false
 	var outer := Rect2i(Vector2i.ONE, Tuning.CITY_BLOCKS - Vector2i.ONE * 2)
 	if not outer.encloses(footprint):
@@ -648,6 +702,7 @@ static func _calm_may_sit_here(footprint: Rect2i, main_road: int) -> bool:
 	# A corridor runs between the block column of the same index and the one before it, so the two
 	# columns beside corridor `main_road` are `main_road - 1` and `main_road`. Refusing both is also
 	# what keeps a zone from *absorbing* a stretch of the spine, which is the guard this replaced.
+	var main_road := map.main_road_corridor()
 	return footprint.position.x > main_road or footprint.end.x <= main_road - 1
 
 ## Whether a calm zone's footprint is inside the map, somewhere calm ground may go, wholly
@@ -659,13 +714,12 @@ static func _calm_may_sit_here(footprint: Rect2i, main_road: int) -> bool:
 ## its streets *solid*: that is the shape that built over a precinct's own corridor on seed 24757,
 ## found by `tests/test_generator.gd` and left as a gap in `docs/TODO.md` until this refused it at
 ## the source rather than repairing it after.
-static func _zone_fits(purposes: Dictionary, footprint: Rect2i, main_road: int,
-		precinct_spans: Array[Vector4i]) -> bool:
+static func _zone_fits(purposes: Dictionary, footprint: Rect2i, map: CityMap) -> bool:
 	if footprint.end.x > Tuning.CITY_BLOCKS.x or footprint.end.y > Tuning.CITY_BLOCKS.y:
 		return false
-	if not _calm_may_sit_here(footprint, main_road):
+	if not _calm_may_sit_here(footprint, map):
 		return false
-	if _touches_a_precinct(precinct_spans, CityMap.blocks_tile_rect(footprint)):
+	if _touches_a_precinct(map, map.lattice().blocks_rect(footprint)):
 		return false
 	for block in _blocks_in(footprint):
 		if purposes.has(block):
@@ -705,17 +759,17 @@ static func _record_zones(map: CityMap, purposes: Dictionary, zones: Dictionary)
 ## courtyard is hidden calm, but it is still one of the outlines on the map and still somewhere she
 ## can settle, so a court in the outer ring is a calm area at the edge of the map. The home
 ## clearance comes with it for a plainer reason: a courtyard is calm ground, so
-## `_validate()`'s `MIN_HOME_TO_PARK_TILES` check can fail a whole city for one cut beside the front
+## `_validate()`'s `_min_home_to_park_tiles()` check can fail a whole city for one cut beside the front
 ## door — refusing the block is cheaper than rolling the map again.
 static func _cut_courtyards(purposes: Dictionary, remaining: Array[Vector2i],
-		rng: RandomNumberGenerator, main_road: int, existing: int = 0) -> void:
+		rng: RandomNumberGenerator, map: CityMap, existing: int = 0) -> void:
 	var cut := existing
 	for block in remaining:
 		if cut >= Tuning.MAX_COURTYARD_BLOCKS:
 			return
 		if purposes[block] != GameEnums.BlockPurpose.RESIDENTIAL:
 			continue
-		if not _calm_may_sit_here(Rect2i(block, Vector2i.ONE), main_road):
+		if not _calm_may_sit_here(Rect2i(block, Vector2i.ONE), map):
 			continue
 		if _has_calm_neighbour(purposes, Rect2i(block, Vector2i.ONE)):
 			continue
@@ -775,7 +829,7 @@ static func _absorb_streets(map: CityMap, footprint: Rect2i, solid := false) -> 
 		for y in range(footprint.position.y, footprint.end.y):
 			_absorb_one(map, Vector3i(x, y, 1), solid)
 
-	_seal_stub_crossings(map, CityMap.blocks_tile_rect(footprint))
+	_seal_stub_crossings(map, map.lattice().blocks_rect(footprint))
 
 static func _absorb_one(map: CityMap, key: Vector3i, solid: bool) -> void:
 	map.mark_street_absent(key)
@@ -792,13 +846,13 @@ static func _absorb_one(map: CityMap, key: Vector3i, solid: bool) -> void:
 ## tile before it — and nothing has to be crossed there either, so it becomes pavement and the road
 ## visibly ends at the junction rather than poking into ground that is no longer a street.
 ##
-## `grow(SIDEWALK_WIDTH)` is exactly that spur and nothing else: the band it adds is one pavement
+## Growing by a sidewalk's width is exactly that spur and nothing else: the band it adds is one pavement
 ## deep, which alongside a block is pavement already and inside a junction is precisely the quarter
 ## beyond the crossroads. It only ever turns a **crossing** to pavement — never a road tile, because
 ## the stub is always the surviving corridor's own sidewalk band crossed by the vanished corridor's
 ## road, and a sidewalk band is never typed `ROAD`.
 static func _seal_stub_crossings(map: CityMap, gone: Rect2i) -> void:
-	for tile in map.rect_tiles(gone.grow(Tuning.SIDEWALK_WIDTH)):
+	for tile in map.rect_tiles(gone.grow(map.lattice().sidewalk())):
 		if gone.has_point(tile):
 			continue
 		if map.tile_at(tile) == GameEnums.TileType.CROSSING:
@@ -918,7 +972,8 @@ static func _shuffle(array: Array, rng: RandomNumberGenerator) -> void:
 ## redone every day from the block's current purpose and must not re-roll anything. The
 ## tiles this lays down are day 1's; `CityMap.repaint()` owns every day after that.
 static func _build_blocks(map: CityMap, purposes: Dictionary,
-		rng: RandomNumberGenerator, choices: Dictionary = {}) -> Dictionary:
+		rng: RandomNumberGenerator, choices: Dictionary = {},
+		archways: int = COURTYARD_ARCHWAYS) -> Dictionary:
 	var block_rects := {}
 	# Iterate in a fixed order; `purposes` is keyed by an unordered shuffle. Blocks a calm zone
 	# absorbed are not in it at all — their ground belongs to the anchor and is built with it.
@@ -931,7 +986,7 @@ static func _build_blocks(map: CityMap, purposes: Dictionary,
 					if block == Vector2i(int(pin.block[0]), int(pin.block[1])):
 						layout_rng = RandomNumberGenerator.new()
 						layout_rng.seed = int(pin.seed)
-				block_rects[block] = _build_block(map, block, purposes[block], layout_rng)
+				block_rects[block] = _build_block(map, block, purposes[block], layout_rng, archways)
 	return block_rects
 
 ## **A statue or a fountain at the quiet square's centre** *(minty-hedgehog 11: "the parks with
@@ -951,6 +1006,7 @@ static func _build_blocks(map: CityMap, purposes: Dictionary,
 ## (the speckled-lemur entry's proposal), open to the player's overturn.
 static func _raise_the_monument(map: CityMap, block: Vector2i, lot: Rect2i,
 		layout: BlockLayout) -> void:
+	# The whole-tile division rounds toward the lot's low edge: half a tile off the middle on an odd side.
 	var side := Vector2i.ONE * MONUMENT_FOOTING_TILES
 	var footing := Rect2i(lot.position + (lot.size - side) / 2, side)
 	if not _the_square_stays_crossable(map, lot, footing):
@@ -1005,7 +1061,7 @@ const _SHUT := 1
 const _REACHED := 2
 
 static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpose,
-		rng: RandomNumberGenerator) -> Array[Rect2i]:
+		rng: RandomNumberGenerator, archways: int = COURTYARD_ARCHWAYS) -> Array[Rect2i]:
 	# The whole lot, which for a four-block calm zone is 22 tiles square and takes in the
 	# corridors between its own blocks. Everything below is written against the lot rather than
 	# the block, so a zone is a big park and not a special case.
@@ -1031,16 +1087,21 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 	if purpose == GameEnums.BlockPurpose.COURTYARD:
 		# The court is sized from the **lot**, not from a constant: a four-block apartment complex
 		# is a mass twenty-two tiles square, and a hole four tiles wide in it is a light well
-		# rather than somewhere to stand. See `APARTMENT_COURT_TILES`.
-		var court := COURTYARD_SIZE_TILES if lot.size.x <= Tuning.BLOCK_SIZE \
-				else APARTMENT_COURT_TILES
-		layout.carve_open_ground(_court_rect(lot, court, rng))
-		layout.carve_passage(_passage_rect(lot, layout.open_ground(), rng))
+		# rather than somewhere to stand. See `_apartment_court_tiles()`.
+		var one_block := lot.size.x <= map.lattice().block()
+		var court := COURTYARD_SIZE_TILES if one_block else _apartment_court_tiles(map.lattice())
+		layout.carve_open_ground(_court_rect(lot, court, one_block, map.least_building_rows(), rng))
+		# The first archway's side is the roll every court has always had, so a city of one archway is
+		# the city it was; the others are worked out from it and draw nothing.
+		var first_side := rng.randi_range(0, 3)
+		for side in _archway_sides(first_side, archways):
+			layout.carve_passage(_archway_rect(lot, layout.open_ground(), side))
 		map.fill_rect(layout.open_ground(), GameEnums.TileType.COURTYARD)
-		map.fill_rect(layout.passage_rect(), GameEnums.TileType.ALLEY)
 		map.add_courtyard(layout.open_ground())
 		rects = _subtract_all(rects, layout.open_ground())
-		rects = _subtract_all(rects, layout.passage_rect())
+		for archway in layout.passage_rects():
+			map.fill_rect(archway, GameEnums.TileType.ALLEY)
+			rects = _subtract_all(rects, archway)
 
 	if purpose == GameEnums.BlockPurpose.COMMERCIAL:
 		layout.carve_square(_corner_rect(lot, SQUARE_SIZE_TILES, rng))
@@ -1064,24 +1125,41 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 	# home block and leaves everyone else's layout exactly what it already was for this seed.
 	var wants_an_alley := rng.randf() < float(ALLEY_CHANCE[purpose])
 	if block != home_block() and wants_an_alley:
-		layout.carve_alley(_alley_rect(lot, rng))
+		layout.carve_alley(_alley_rect(lot, map.least_building_rows(), rng))
 		map.fill_rect(layout.alley_rect(), GameEnums.TileType.ALLEY)
 		map.add_alley(layout.alley_rect())
 		rects = _subtract_all(rects, layout.alley_rect())
 
 	return _keep_nonempty(rects)
 
-## The court of a courtyard lot: `_inset_rect()`'s, moved south to leave `MIN_BUILDING_ROWS` of building
-## along the lot's north edge when the roll left fewer.
+## The court of a courtyard lot: `_inset_rect()`'s, moved to leave `_rows_beside_court()` rows of building
+## along the lot's north edge and as many along its south edge, when the roll left fewer.
 ##
-## **A building is never one row deep** (`MIN_BUILDING_ROWS`), and the band north of the court is
-## the one cut no other piece can take over: it spans the whole lot, with the court below it and a
-## street above. The south edge never needs it, since `_inset_rect()` already keeps two tiles of
-## building there. The draw is made as it always was, so no other court of any seed moves.
-static func _court_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> Rect2i:
+## **A building is never shallower than its lot's least** (`_least_rows_in()`), and the bands north and south of
+## the court are the cuts no other piece can take over: each spans the whole lot, with the court on one
+## side and a street on the other. **A court inside one block keeps its size and leaves the same rows
+## north and south of it**, what the block leaves (`(rows - size) / 2`) and never more than the least:
+## two on blocks of 8, three on blocks of 10 with a least of 4, so the court's two cuts fall on the
+## block's third and seventh rows, the only cuts on an odd row, where a piece of three rows is one floor
+## and one row of roof. **The court of an apartment complex keeps the least itself and lies on a
+## multiple of half of it from the lot's north edge**, so its cuts fall on even rows at a least of 4.
+## The draw is made as it always was, so no other court of any seed moves.
+static func _court_rect(lot: Rect2i, size: int, one_block: bool, least: int,
+		rng: RandomNumberGenerator) -> Rect2i:
 	var court := _inset_rect(lot, size, rng)
-	court.position.y = maxi(court.position.y, lot.position.y + MIN_BUILDING_ROWS)
+	var keeps := _rows_beside_court(least, lot.size.y, size)
+	var first := lot.position.y + keeps
+	var last := maxi(first, lot.end.y - size - keeps)
+	var y := clampi(court.position.y, first, last)
+	if not one_block:
+		y -= (y - lot.position.y) % maxi(1, least / 2)
+	court.position.y = maxi(y, first)
 	return court
+
+## The rows of building a court of `size` rows leaves north of itself and south of itself in a lot `rows`
+## deep: what the lot leaves on each side, and never more than `least`.
+static func _rows_beside_court(least: int, rows: int, size: int = COURTYARD_SIZE_TILES) -> int:
+	return mini(least, (rows - size) / 2)
 
 ## A rect of `size` tiles somewhere inside `lot`, never touching its edge.
 ##
@@ -1093,11 +1171,31 @@ static func _inset_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> R
 	var offset := Vector2i(rng.randi_range(1, maxi(1, span.x)), rng.randi_range(1, maxi(1, span.y)))
 	return Rect2i(lot.position + offset, Vector2i.ONE * size)
 
-## The archway out of a courtyard: one tile wide, from the court to the nearest point on one
-## of the lot's four edges. Without it the court is a sealed hole in the map — which is how
-## the first version of courtyards failed, on every seed, at the connectivity check.
-static func _passage_rect(lot: Rect2i, court: Rect2i, rng: RandomNumberGenerator) -> Rect2i:
-	var side := rng.randi_range(0, 3)
+## The sides of its lot a court is cut an archway through: the first the roll's (`first`) and, where
+## `count` is two, the side opposite it. A side is 0 north, 1 south, 2 west or 3 east, so `side ^ 1` is
+## the opposite one, and two sides of a lot never open onto the same street.
+##
+## **The side opposite always has room, so no other side is tried.** The court's bands north and south
+## keep `_rows_beside_court()` rows, which is the lot's own least, and the second archway goes through
+## the same middle of the court from the other side, so the north and the south archways leave the same
+## pieces, mirrored, and the west and the east archways likewise. The strips west and east of the court
+## are only as deep as the court, so an archway through one can leave a piece shallower than the lot's
+## least: that is joined to its neighbor by `_without_shallow_pieces()`, as beside any archway or any
+## other hole, and `validation_problems()` still refuses a city with a shallow piece left.
+## `tests/test_generator.gd` holds on today's lattice and on the plan's (blocks of 8 at a least of 2, of 10 at
+## a least of 4), single and joined into an apartment complex, that a seed's city valid with one archway is the
+## seed's own city and valid with two. The first side is the roll every court has always had, so a city of
+## one archway is the city it was.
+static func _archway_sides(first: int, count: int) -> Array[int]:
+	var sides: Array[int] = [first]
+	if count >= 2:
+		sides.append(first ^ 1)
+	return sides
+
+## The archway out of a courtyard on `side` (0 north, 1 south, 2 west, 3 east): one tile wide, from the
+## court to the nearest point on that edge of the lot. Without one the court is a sealed hole in the
+## map — which is how the first version of courtyards failed, on every seed, at the connectivity check.
+static func _archway_rect(lot: Rect2i, court: Rect2i, side: int) -> Rect2i:
 	var middle := court.position + court.size / 2
 	match side:
 		0:  # north
@@ -1125,21 +1223,26 @@ static func _corner_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> 
 		position.y = lot.end.y - size
 	return Rect2i(position, Vector2i.ONE * size)
 
-## A through-alley spanning the lot, leaving at least two tiles of building either side.
+## A through-alley spanning the lot, leaving at least two tiles of building either side, and across the
+## lot (east to west) at least `least` rows from its north edge and from its south edge, on a multiple
+## of half of `least`.
 ##
-## **The offset is even, and that is not a style choice.** A lot's own position is always even —
-## `STREET_WIDTH` and `BLOCK_SIZE` both are, so every block origin is a sum of even numbers — and
-## `ALLEY_WIDTH_TILES` is 2, so an even offset lands the alley exactly on a cell boundary and it
+## **The offset is even, and that is not a style choice.** The lot is a whole block, and a block's
+## route cells are two tiles each, counted from the block's own edge (`RouteCells`), wherever that
+## edge lies: its origin is even on the game's streets and odd and even in turn on streets seven wide. `ALLEY_WIDTH_TILES`
+## is 2, so an even offset from the lot's edge lands the alley exactly on a cell boundary and it
 ## comes out one cell wide, always. An odd offset would straddle two cell columns and the alley
 ## would be two cells wide one time in three, which is not the "two connections instead of four"
 ## a two-tile alley is supposed to be.
-static func _alley_rect(lot: Rect2i, rng: RandomNumberGenerator) -> Rect2i:
+static func _alley_rect(lot: Rect2i, least: int, rng: RandomNumberGenerator) -> Rect2i:
 	var width := Tuning.ALLEY_WIDTH_TILES
 	var offset := _even_offset(rng, 2, maxi(2, lot.size.x - width - 2))
 	if rng.randf() < 0.5:
 		return Rect2i(Vector2i(lot.position.x + offset, lot.position.y),
 				Vector2i(width, lot.size.y))
-	return Rect2i(Vector2i(lot.position.x, lot.position.y + offset),
+	var rows := clampi(offset, least, maxi(least, lot.size.y - width - least))
+	rows -= rows % maxi(1, least / 2)
+	return Rect2i(Vector2i(lot.position.x, lot.position.y + rows),
 			Vector2i(lot.size.x, width))
 
 ## An even integer rolled from `low` to `high` inclusive, both ends pulled inward to the nearest
@@ -1152,8 +1255,8 @@ static func _even_offset(rng: RandomNumberGenerator, low: int, high: int) -> int
 	return lo + rng.randi_range(0, (hi - lo) / 2) * 2
 
 ## Every non-degenerate piece is kept. Dropping one would leave BUILDING tiles with no Building
-## node over them — an invisible wall the player walks straight through. A piece one row deep is
-## not dropped either but joined to its neighbor, `_without_one_row_pieces()`.
+## node over them — an invisible wall the player walks straight through. A piece shallower than its
+## lot's least rows is not dropped either but joined to its neighbor, `_without_shallow_pieces()`.
 static func _keep_nonempty(rects: Array[Rect2i]) -> Array[Rect2i]:
 	var kept: Array[Rect2i] = []
 	for rect in rects:
@@ -1191,38 +1294,40 @@ static func _subtract(outer: Rect2i, hole: Rect2i) -> Array[Rect2i]:
 				Vector2i(outer.end.x - overlap.end.x, overlap.size.y)))
 	return pieces
 
-## `rects` with every piece one row deep joined to the piece beside it, the same tiles in fewer or
-## recut pieces.
+## `rects` with every piece shallower than `least` rows joined to the piece beside it, the same tiles
+## in fewer or recut pieces. `least` is the block's own (`_least_rows_in()`).
 ##
-## **A building is never one row deep** (`MIN_BUILDING_ROWS`): a roof with no wall on the screen,
-## or a wall with no roof, is a strip, not a building. A hole cut through a piece leaves one when it
-## lands a row from the piece's edge, and `_subtract()` cuts every piece on its own, so a row left
-## beside an archway has no say in what lies beyond it. This is the cut laid differently rather than
-## a piece dropped (dropping one leaves solid tiles with no building over them): `_join_one_row_piece()`.
-## The pass runs once, over a block's finished pieces, so no source of a hole needs its own rule. A
-## piece it cannot join stays, and `validation_problems()` names it, so `generate()` takes the next seed.
-static func _without_one_row_pieces(rects: Array[Rect2i]) -> Array[Rect2i]:
+## **A building is never shallower than its lot's least**: a roof with no wall on the screen, or a wall
+## with no roof, is a strip, not a building. A hole cut through a piece leaves one when it lands
+## fewer rows than that from the piece's edge, and `_subtract()` cuts every piece on its own, so a
+## row left beside an archway has no say in what lies beyond it. This is the cut laid differently
+## rather than a piece dropped (dropping one leaves solid tiles with no building over them):
+## `_join_shallow_piece()`. The pass runs once, over a block's finished pieces, so no source of a hole
+## needs its own rule. A piece it cannot join stays, and `validation_problems()` names it, so
+## `generate()` takes the next seed.
+static func _without_shallow_pieces(rects: Array[Rect2i], least: int) -> Array[Rect2i]:
 	var pieces: Array[Rect2i] = []
 	pieces.append_array(rects)
 	var again := true
 	while again:
 		again = false
 		for i in pieces.size():
-			if pieces[i].size.y >= MIN_BUILDING_ROWS:
+			if pieces[i].size.y >= least:
 				continue
-			if _join_one_row_piece(pieces, i):
+			if _join_shallow_piece(pieces, i, least):
 				again = true
 				break
 	return pieces
 
-## Joins `pieces[index]`, one row deep, to a piece above or below it, and says whether it did.
+## Joins `pieces[index]`, shallower than `least` rows, to a piece above or below it, and says whether
+## it did.
 ##
 ## **Two ways, the plainer first.** A piece of exactly the same columns merges whole. Otherwise a piece
-## above or below that spans its columns and shares an edge with them gives it that strip of its own
-## rows: the one row and the strip become one piece of the one row's columns, and the neighbor loses
-## those columns. A piece the row sits in the middle of the span of would be cut in three by that,
-## so it is left.
-static func _join_one_row_piece(pieces: Array[Rect2i], index: int) -> bool:
+## above or below that spans its columns and shares an edge with them, and is itself at least `least`
+## rows deep, gives it that strip of its own rows: the shallow piece and the strip become one piece of
+## the shallow piece's columns, and the neighbor loses those columns. A piece the shallow one sits in
+## the middle of the span of would be cut in three by that, so it is left.
+static func _join_shallow_piece(pieces: Array[Rect2i], index: int, least: int) -> bool:
 	var row := pieces[index]
 	for strip_only: bool in [false, true]:
 		for other_index in pieces.size():
@@ -1235,7 +1340,7 @@ static func _join_one_row_piece(pieces: Array[Rect2i], index: int) -> bool:
 				return true
 			var aligned_west := other.position.x == row.position.x and other.end.x > row.end.x
 			var aligned_east := other.end.x == row.end.x and other.position.x < row.position.x
-			if not strip_only or not (aligned_west or aligned_east) or other.size.y < MIN_BUILDING_ROWS:
+			if not strip_only or not (aligned_west or aligned_east) or other.size.y < least:
 				continue
 			var strip := Rect2i(Vector2i(row.position.x, other.position.y), Vector2i(row.size.x, other.size.y))
 			var rest_x := other.position.x + row.size.x if aligned_west else other.position.x
@@ -1253,14 +1358,14 @@ static func _join_one_row_piece(pieces: Array[Rect2i], index: int) -> bool:
 ## leaves only a few directions into the rest of the city — half the ways out of a corner block are
 ## a wall — so the home sits at the centre of the odd-numbered lattice, unconditionally.
 ##
-## The `MIN_HOME_TO_PARK_TILES` distance guarantee is settled in `_assign_purposes` instead, by
+## The `_min_home_to_park_tiles()` distance guarantee is settled in `_assign_purposes` instead, by
 ## keeping calm ground away from the middle (`_too_near_the_home`) — so the guarantee holds because
 ## of where calm ground is allowed to go, not because of where the home goes. `_validate()` still
 ## checks it, because a clearance stated in blocks is an approximation of a guarantee stated in
 ## tiles.
 static func _place_home(map: CityMap, block_rects: Dictionary) -> void:
 	var block := home_block()
-	_carve_home(map, block_rects, block, _home_rect(block))
+	_carve_home(map, block_rects, block, _home_rect(block, map.lattice()))
 
 ## The home notch: `HOME_SIZE_TILES` centred on the south edge of the lot.
 ##
@@ -1268,17 +1373,35 @@ static func _place_home(map: CityMap, block_rects: Dictionary) -> void:
 ## roll (`_build_block`), so every tile of its lot is `BUILDING` here and the centred notch always
 ## clears. Checking that and sliding when it did not was a repair for a case the roll no longer
 ## creates; removed rather than left standing as dead ground to reason about.
-static func _home_rect(block: Vector2i) -> Rect2i:
-	var lot := CityMap.block_rect(block)
+static func _home_rect(block: Vector2i, lattice: StreetLattice) -> Rect2i:
+	var lot := lattice.block_rect(block)
 	var size := HOME_SIZE_TILES
 	return Rect2i(Vector2i(lot.position.x + (lot.size.x - size.x) / 2, lot.end.y - size.y), size)
 
+## **The two pieces beside her doorstep are buildings where each can hold a floor and a roof, and
+## front yards where it cannot**: a piece of the block's cut, in the doorstep's own rows and against it
+## to the west or the east, that is shallower than the block's least rows (`_least_rows_in()`) is a lot of
+## its own kind (`CityMap.front_yard_lots()`) and no building. Its tiles stay unwalkable on the map, but
+## the map does not stop her: the body that does is the `Building` `City` stands over a lot, and a yard
+## has none until the step that draws it stands one (on today's lattice no piece is a yard, so the
+## body stands). It is kept out of the block's pieces, so the join pass does not recut it into the
+## band above. On the game's lattice, where the pieces are two rows and the
+## least is two, every one of them stays the building it is.
 static func _carve_home(map: CityMap, block_rects: Dictionary, block: Vector2i,
 		home: Rect2i) -> void:
 	map.fill_rect(home, GameEnums.TileType.HOME)
 	map.lay_home(home)
 	map.record_home_block(block)
-	block_rects[block] = _keep_nonempty(_subtract_all(block_rects[block], home))
+	var least := _least_rows_in(map, block)
+	var kept: Array[Rect2i] = []
+	for piece in _keep_nonempty(_subtract_all(block_rects[block], home)):
+		var beside := piece.position.y >= home.position.y and piece.end.y <= home.end.y \
+				and (piece.end.x == home.position.x or piece.position.x == home.end.x)
+		if beside and piece.size.y < least:
+			map.add_front_yard(piece)
+		else:
+			kept.append(piece)
+	block_rects[block] = kept
 
 # ----------------------------------------------------------- hard blockers ---
 
@@ -1475,7 +1598,8 @@ static func _place_big_buildings(map: CityMap, purposes: Dictionary, block_rects
 	elif station_pair.has_area():
 		var station: Dictionary = choices["power_station"]
 		var door: Array = station["door_block"]
-		if map.power_station_door_tiles() != _door_rect(Vector2i(int(door[0]), int(door[1]))):
+		if map.power_station_door_tiles() != _door_rect(Vector2i(int(door[0]), int(door[1])),
+				map.lattice()):
 			map.note_diagnostic("power_station.door_ineligible")
 
 # ------------------------------------------------------------- power station ---
@@ -1544,7 +1668,7 @@ static func _place_power_station(map: CityMap, purposes: Dictionary, block_rects
 			var street := map.street_network().beside_block(block, StreetNetwork.Side.SOUTH)
 			if RegionPlanner.ground_region_of(map, street) == home_region:
 				continue
-			map.record_power_station(pair, street.key(), _door_rect(block))
+			map.record_power_station(pair, street.key(), _door_rect(block, map.lattice()))
 			return
 		before.restore(map, purposes, block_rects, between)
 
@@ -1623,8 +1747,8 @@ static func _blocks_from_home(block: Vector2i) -> int:
 
 ## The pavement in front of the door on `block`'s south frontage: `CityMap.POWER_STATION_DOOR_TILES`
 ## wide, centred on the block, on the first sidewalk row of the street below it.
-static func _door_rect(block: Vector2i) -> Rect2i:
-	var lot := CityMap.block_rect(block)
+static func _door_rect(block: Vector2i, lattice: StreetLattice) -> Rect2i:
+	var lot := lattice.block_rect(block)
 	var width := CityMap.POWER_STATION_DOOR_TILES
 	return Rect2i(Vector2i(lot.position.x + (lot.size.x - width) / 2, lot.end.y), Vector2i(width, 1))
 
@@ -1704,9 +1828,9 @@ static func _the_pair_is_free(map: CityMap, purposes: Dictionary, pair: Rect2i,
 		home: StreetNetwork.Segment, reference: RouteTree, calm: Dictionary) -> bool:
 	if pair.end.x > Tuning.CITY_BLOCKS.x - 1 or pair.end.y > Tuning.CITY_BLOCKS.y - 1:
 		return false
-	if _too_near_the_home(pair):
+	if _too_near_the_home(pair, map.lattice()):
 		return false
-	if _touches_a_precinct(map.precinct_stretches(), CityMap.blocks_tile_rect(pair)):
+	if _touches_a_precinct(map, map.lattice().blocks_rect(pair)):
 		return false
 	var ground := map.tutorial_ground()
 	for block in _blocks_in(pair):
@@ -1755,7 +1879,7 @@ static func _make_the_pair_solid(map: CityMap, purposes: Dictionary, block_rects
 		block_rects[block] = nothing
 	map.add_big_building(pair)
 
-	var mass := CityMap.blocks_tile_rect(pair)
+	var mass := map.lattice().blocks_rect(pair)
 	map.fill_rect(mass, GameEnums.TileType.BUILDING)
 	var solid: Array[Rect2i] = [mass]
 	block_rects[pair.position] = solid
@@ -1802,7 +1926,7 @@ static func _wall_off_one_end(map: CityMap, segment: StreetNetwork.Segment,
 	# Grown *into* the street, never into the junction: the crossroads keeps its zebras and its
 	# lights, and what is walled is the road beyond it. A wall inside the junction would take the
 	# crossing with it, which is a pedestrian route that has nothing to do with this street.
-	var into := CUL_DE_SAC_WALL_TILES - 1
+	var into := _dead_end_wall_tiles(segment.horizontal, map.least_building_rows()) - 1
 	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
 	if not at_a:
 		wall.position -= along * into
@@ -1814,7 +1938,34 @@ static func _wall_off_one_end(map: CityMap, segment: StreetNetwork.Segment,
 	_seal_stub_crossings(map, wall)
 	return wall
 
+## How many tiles deep the wall across a dead end is: `CUL_DE_SAC_WALL_TILES` columns on a street
+## running across, and on a street running up at least `least` rows, since the wall is a building
+## and a building is that many rows deep. A street running across is as many rows deep as it is wide.
+static func _dead_end_wall_tiles(horizontal: bool, least: int) -> int:
+	return CUL_DE_SAC_WALL_TILES if horizontal else maxi(CUL_DE_SAC_WALL_TILES, least)
+
 # --------------------------------------------------------------- validation ---
+
+## **The fewest rows deep a building piece of `block`'s lot is, the one place that asks it**: the cut
+## and the join (`_without_shallow_pieces()`, `_carve_home()`) and `validation_problems()`.
+## It is the city's own number (`CityMap.least_building_rows()`), except in a lot of one block that
+## holds a court, where the pieces beside the court are what the block leaves (`_rows_beside_court()`):
+## three rows on blocks of 10 at a least of 4. An apartment complex's lot has the city's number, since
+## its court keeps that many rows.
+static func _least_rows_in(map: CityMap, block: Vector2i) -> int:
+	var least := map.least_building_rows()
+	if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD \
+			or map.lot_blocks(block).size != Vector2i.ONE:
+		return least
+	return _rows_beside_court(least, map.lot_rect(block).size.y)
+
+## The same for the lot `lot` of a built city: the block's own where the lot stands inside one block,
+## and the city's number for a lot that spans streets or blocks (a dead end's wall, a landmark).
+static func _least_rows_of_lot(map: CityMap, lot: Rect2i) -> int:
+	var block := map.lattice().block_of(lot.position)
+	if map.lattice().block_rect(block).encloses(lot):
+		return _least_rows_in(map, block)
+	return map.least_building_rows()
 
 ## Returns "" when the map satisfies every guarantee in docs/CITY.md, else why it does not.
 static func _validate(map: CityMap) -> String:
@@ -1829,12 +1980,28 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 		problems.append("no home was placed")
 		return problems # Remaining route checks require an actual home.
 
-	# A piece the join pass could not join is a one-row building, and the seed moves on
+	# A piece the join pass could not join is shallower than its lot's least, and the seed moves on
 	# (`generate()`): a strip is not a building, and dropping it would leave solid tiles bare.
 	for lot in map.building_lots():
-		if lot.size.y < MIN_BUILDING_ROWS:
-			problems.append("building lot %s is %d row deep, a building has a wall row and a roof row"
-					% [lot, lot.size.y])
+		var least := _least_rows_of_lot(map, lot)
+		if lot.size.y < least:
+			problems.append("building lot %s is %d row deep, a building here needs %d: a wall and a roof"
+					% [lot, lot.size.y, least])
+			if not all_problems:
+				return problems
+
+	# A front yard is solid ground no building stands over: a walkable tile in one is a hole in a wall, and
+	# a building over one is a building where a floor and a roof do not fit.
+	for yard in map.front_yard_lots():
+		var walkable := false
+		for tile in map.rect_tiles(yard):
+			walkable = walkable or map.is_walkable(tile)
+		var built_over := false
+		for lot in map.building_lots():
+			built_over = built_over or lot.intersects(yard)
+		if walkable or built_over:
+			problems.append("front yard %s is %s" % [yard,
+					"walkable ground" if walkable else "built over"])
 			if not all_problems:
 				return problems
 
@@ -1923,9 +2090,10 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 			return problems
 
 	var calm_distance := map.home_to_nearest_calm()
-	if calm_distance < MIN_HOME_TO_PARK_TILES:
+	var least_walk := _min_home_to_park_tiles(map.lattice())
+	if calm_distance < least_walk:
 		problems.append("home is only %d tiles from calm ground, need %d" % [
-			calm_distance, MIN_HOME_TO_PARK_TILES])
+			calm_distance, least_walk])
 		if not all_problems:
 			return problems
 
@@ -2006,12 +2174,12 @@ static func _tutorial_walk_problem(map: CityMap, walk: TutorialGround.Walk) -> S
 	var boxes: Array[Vector2i] = walk.junctions()
 	boxes.append(walk.park_street_far_junction())
 	for junction in boxes:
-		var box := CityMap.junction_box_rect(junction)
+		var box := map.lattice().box_rect(junction)
 		for tile in map.rect_tiles(box):
 			if not map.is_driveable_at(true, tile):
 				return "its junction %s is paved at %s" % [junction, tile]
 	var park := walk.park_block()
-	if not _calm_may_sit_here(Rect2i(park, Vector2i.ONE), map.main_road_corridor()):
+	if not _calm_may_sit_here(Rect2i(park, Vector2i.ONE), map):
 		return "its park %s stands where calm ground may not" % [park]
 	var layout := map.layout_of(park)
 	if map.lot_blocks(park) != Rect2i(park, Vector2i.ONE) \

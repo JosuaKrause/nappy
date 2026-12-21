@@ -707,7 +707,7 @@ is made as the warning goes up, so the first line already knows.
 | `plan` | `RunSession`, `main.gd`, `City`, `ClosurePlanner`, `EventScheduler`, the dawn's phases (`DawnPhase`), `HintWatch` | What today is: what is shut, where the calm is, what the dawn placed and the units drawn as the day starts (each unit draws as she comes near it, so the dusk map shows what the walk drew), and the region wall's own shape — how many boundary segments, walls and doors, and which regions hold calm; and, on the escape's city, how many marbles its bag drew for how many rows; and, as every city walk starts (the escape's building writes none), how many shows each thought-bubble hint has left (`hint shows left: turn_back 3, back_to_route every time, use_zebra 3, ...`, `HintWatch.begin_walk()`, in the order the hints rank: a count for a hint that shows a few times a run, `every time` for the wrong-way hint, and for a thing seen the rows and cases already shown, `walk_wide spent dog_walker 1, ...` or `spent none`; a *not that way* thought lists as `not_that_way/<row>`, as in `walk_wide spent not_that_way/dog_walker 1, dog_walker 1`), so a day 2 whose bubble stayed down is read against what day 1 spent |
 | `roll` | the dawn's phases (`DawnPhase`), `ResistanceDirector`, `PosterWalls`, `EventManager` | Which way a run-branching roll went, with the number and the threshold — and, for a one-shot, that the day owes it her walk (none is rolled for). A torn poster's marble is one: which marble the tear drew and how many are left in the bag, and, on a pursuit marble, who was sent after her, from where and whether with a clear run at her (or that nobody was, with no ground out of her sight). So is the bag day 6's, day 7's or day 11's mark rigs her route with: which marbles the next events on it are drawn from |
 | `arc` | `CityState` | Which block became something else, and what caused it |
-| `scar` | `EventManager`, `PosterWalls` | Where the city stopped being recomputable — a scar an event left, a crew starting and finishing a wall, a poster she tore down |
+| `scar` | `EventManager`, `PosterWalls` | Where the city stopped being recomputable — a scar an event left, a crew starting and finishing a wall, a poster she tore down — and, at each dawn that stands any, how many of the resistance's tags stand on the walls, which follows the tasks she did |
 | `ahead` | `EventManager` | Where the director put something from her own walk and where she was standing: a run across her line, a row down her line at the moment its warning is over and it is created, a dog walker or a patrol the director sends ahead of her as it is created, a convoy it sends down the road beside her at the moment its warning is over and it is created, from ahead of her, and how far up the road, day 3's fire sited or moved on the branch she is walking, a place a marble from her route's bag put on it (the mast after day 11's mark, laid past the streaming band; the man shouting after day 6's mark and the van after day 7's, laid just ahead of her), and how far ahead of her, the men a vehicle let out where it stopped for her — the investigating patrol's one, the unmarked van's one or a hunting van's two, where it stood, how far from her, and who got out (ending ` for a passer-by` where his catch is not hers to end the day by, ` for her` where it ends the day) (`EventsAhead.let_the_officers_out()`) — or — on a day she won without it ever entering the world — where it was lit at dusk instead, a line that ends with what her walk waited on (`reason xN; ...`, the reasons `WalkSiting.waits()` counts, or "nothing"); and a unit drawn on a tick of the clock beyond the stream radius with its draw not ready (`EventsAhead.draw_what_comes_near()`): its name, whether its draw was under way, not begun, or worked out and stale, and how far from her, so a walk's frame record of a whole draw in the `unit_draw` bucket says which unit it was and why it was not ready. The only record of a placement no seed reproduces, since it depends on the route she took |
 | `taken` | `EventGrab` | What the man an unmarked van lets out did with his errand, one line each: `'abduction' takes a passer-by at <tile>, <n>px from her` when the crowd gave a walker up to him, or `'abduction' takes nobody at <tile>: <why>` when none was in reach when his raised-hand second ended or none was reached in time. The first kind is also counted (`nappy-day-N-van-took-a-passer-by`). Written by the man himself through the run's trace (`EventSurroundings.trace()`), so a data-level rig reads it with no city behind it |
 | `chat` | `EventManager` | A detention conversation started — which one, where, and how long it holds her. Written whenever `detains_for()` fires, not only for `chatting_mother`, so a redetaining door's own toll is on this line too; what it costs the meter is on the line as well, since a sleeping baby pays nothing and an awake one pays `Tuning.CHAT_EXCITEMENT` |
@@ -944,7 +944,7 @@ What each bucket catches, and what it cannot:
 
 | Bucket | What it holds | What it cannot catch |
 |---|---|---|
-| scenery | `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations included; and, in a deferred window around everything the update queues for the engine's flush, a new region's tile map update and a newly shown building's, shadow chunk's or decal's first `_draw()` | the renderer's own work on the new pictures, which is `draw`'s; a first draw that was already queued before the update made the item resident |
+| scenery | `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations included; and, in a deferred window around everything the update queues for the engine's flush, a new region's first `_draw()` and a newly shown building's, shadow chunk's or decal's first `_draw()` | the renderer's own work on the new pictures, which is `draw`'s; a first draw that was already queued before the update made the item resident |
 | crowd | the crowd's tick, once a physics tick rather than once a drawn frame: `Crowd._physics_process()`, every agent's step inside it (`LaneMover.step()`: its motion, its clocks and its redraw gate), the traffic and the player half | the agents' drawing (`draw`), the engine's interpolation of them between ticks, and their halos' fades (`process_rest`) |
 | influence | the baby's influence sweep: `Baby._physics_process()`, whose cost is `excitement_sources_at()` over every live event and walker near her | — |
 | events | event updates: `EventManager._physics_process()`, every live event's step inside it (`EventInstance.step()`), and every `EventInstance._process()`, its look's redraw gate; not the units drawn as she comes near them (`unit_draw`) | the events' drawing (`draw`) |
@@ -961,9 +961,8 @@ What each bucket catches, and what it cannot:
 
 The two rests are the remainder: what the named systems do not account for. A headless run has
 no pre-draw or post-draw callback, so its whole span after the process step is `draw`, its
-`render` is `0` and its `drawn` column is `0`. **The scenery queue's deferred window is what makes the ground modes comparable**: mode 3
-already flushes each step's tile map work inside its own timer, while modes 1 and 2 leave it to the
-engine's flush, so without the window their scenery cost would land in `draw`. Its share of a
+`render` is `0` and its `drawn` column is `0`. **The scenery queue's deferred window is what makes the ground modes comparable**: a region's first `_draw()`
+runs in the engine's flush in every mode, so without the window the scenery cost would land in `draw`. Its share of a
 frame's `scenery` is the row's `scenery_deferred_usec`.
 
 **A slow frame is one that ran into the next refresh: longer than one and a half display
@@ -995,7 +994,7 @@ material or a draw call, so `draw_calls` and `render_objects` on the same seed r
 the split as without. The row counts the game's own `_draw()` calls in the frame by kind:
 `draws_crowd` (each `CrowdAgent`), `draws_events` (each `EventInstance`), `draws_halos` (each
 `EntityHalo` rim re-trace), `draws_scenery` (buildings, their roof objects, station layers and
-shadow chunks, decals, props, the city's edges, water and ground layers), `draws_badges`
+shadow chunks, decals, props, the park's people, the city's edges, water and ground layers), `draws_badges`
 (`DangerEdge`), `draws_player` (her stroller) and `draws_other` (traffic lights, chalk, closure
 and fence markers, the HUD's own drawing). Each but `draws_crowd` is counted by
 `FrameRecorder` listening to the node's `draw` signal (below), so a call that returns early is still
@@ -1363,8 +1362,8 @@ build has nothing in `project.godot` to reach:
   a frame cost" above for what that interval covers. `line()` itself is unchanged: it already
   writes once a second, at the interval the reading covers, so it carries no label at all.
 - **`5` the day's routes** — one purple polyline per route the day's `RouteTree` offers, doorstep
-  to calm area, over the centres of the two-tile reachability cells the tree actually grew on
-  (`ReachabilityGrid`, docs/DECISIONS.md M69) rather than individual tiles — the tree keeps no
+  to calm area, over the centres of the cells the tree actually grew on
+  (`RouteCells`, docs/DECISIONS.md M69) rather than individual tiles — the tree keeps no
   record of which tile of a multi-tile cell a route crossed. Redrawn once at the start of a day
   (`RouteLines.refresh()`, once `RunFlow` announces the day planned), never per frame, because the plan it
   draws does not change until the next one is grown. Where branches share a trunk the lines

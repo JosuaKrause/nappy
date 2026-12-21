@@ -34,6 +34,7 @@ const FORCED_WITHIN := 6.0
 func run(t: TestRunner) -> void:
 	_test_a_release_build_reads_no_command_line_flag(t)
 	_test_a_debug_build_reads_them(t)
+	_test_tasks_starts_the_run_with_that_many_tasks(t)
 	_test_a_release_page_opens_the_bundle_only_with_debug(t)
 	_test_the_polygon_shadows_switch_reads_like_the_frame_record(t)
 	_test_a_resolved_config_cannot_change(t)
@@ -100,6 +101,23 @@ func _test_a_debug_build_reads_them(t: TestRunner) -> void:
 			and debug.escape_bag() == "B",
 			"and every other flag given is read")
 	t.check(debug.dev_flag_words().size() == 13, "the words themselves are kept, all of them")
+
+## `--tasks N` reaches the run's configuration on a debug build and not on a release one, `0` is a
+## count of its own, and a value that is not a whole number from 0 to 8 is refused with the flag's
+## own warning and read as "not given", never clamped into range.
+func _test_tasks_starts_the_run_with_that_many_tasks(t: TestRunner) -> void:
+	for count: int in [0, 3, DevFlags.MOST_TASKS]:
+		t.check(_tasks(["--tasks", str(count)], true) == count,
+				"a debug build starts the run with --tasks %d counted" % count)
+	t.check(_tasks([], true) == -1, "no flag is the run's own count")
+	t.check(_tasks(["--tasks", "3"], false) == -1, "a release build reads no --tasks")
+	for refused: String in ["9", "-1", "x", "", "3.5", "100"]:
+		t.check(_tasks(["--tasks", refused], true) == -1,
+				"--tasks '%s' is refused and read as not given, not clamped" % refused)
+
+## The count of tasks a config parsed from `words` starts the run with, `-1` for none.
+func _tasks(words: Array, debug_build: bool) -> int:
+	return RunConfig.parse(_words(words), "", debug_build).tasks_override()
 
 ## The release-safe bundle answers to a release page only once it asked `?debug=1`; using one of its
 ## parameters is what keeps that page off the save.
@@ -361,7 +379,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 			var her := Boot.player(booted.main)
 			# Far from the station on day 1, with no sabotage done: the lights go out only if the
 			# blackout was handed `--blackout`.
-			var lot := city.map().tile_rect_to_world(CityMap.blocks_tile_rect(city.map().power_station_blocks()))
+			var lot := city.map().tile_rect_to_world(Lattices.game().blocks_rect(city.map().power_station_blocks()))
 			her.set_physics_process(false)
 			her.global_position = Vector2(lot.get_center().x,
 					lot.end.y + Blackout.BLACKOUT_DISTANCE + 8.0)
@@ -422,16 +440,16 @@ func _test_the_city_hands_each_value_to_its_part(t: TestRunner) -> void:
 	# region that enters the load view in that one call, where an unlocked residency queues it.
 	# The view stands in the map's far south-east, away from the doorstep, with the load view's east
 	# edge a few pixels short of a region's border, which the second update's step then crosses.
-	var chunk := SceneryGround.CHUNK_PX
-	var far := Vector2(city.map().size_in_tiles()) * Tuning.TILE_SIZE * 0.75
-	var border := floorf(far.x / chunk)
-	var first := Rect2(border * chunk - 8.0 - 640.0 - SceneryResidency.LOAD_MARGIN, far.y,
+	var far := city.map().world_size() * 0.75
+	var border := SceneryGround.key_for(city.map().world_to_tile(far)).x
+	var border_x := SceneryGround.bounds(Vector2i(border, 0), city.map().grid()).position.x
+	var first := Rect2(border_x - 8.0 - 640.0 - SceneryResidency.LOAD_MARGIN, far.y,
 			640.0, 480.0)
 	city.scenery.update(first)
 	city.scenery.update(Rect2(first.position + Vector2(64.0, 0.0), first.size))
 	var entered := false
 	for key: Vector2i in city.scenery_ground.chunks():
-		entered = entered or key.x == int(border)
+		entered = entered or key.x == border
 	t.check(entered and city.scenery_ground.pending().is_empty(),
 			"and the scenery, whose update prepares the whole load view in one frame")
 	t.check(not RunCity.events(city).world.surroundings().draws()
@@ -439,7 +457,7 @@ func _test_the_city_hands_each_value_to_its_part(t: TestRunner) -> void:
 			== EventSpawner.PelicanRig.ALWAYS,
 			"the events")
 	# The blackout counts the city as sabotaged: with her far from the station, the lights go out.
-	var lot := city.map().tile_rect_to_world(CityMap.blocks_tile_rect(
+	var lot := city.map().tile_rect_to_world(Lattices.game().blocks_rect(
 			city.map().power_station_blocks()))
 	var she := Stroller.new()
 	var camera := Camera2D.new()

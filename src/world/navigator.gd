@@ -95,7 +95,7 @@ func _sweep_is_clear(from: Vector2, delta: Vector2, mover: Mover) -> bool:
 	var start := _map.world_to_tile(from)
 	var asked := mover
 	if not _map.passable(start, mover):
-		var built := Mover.new(mover.layers_blocked() & ~Mover.TODAY)
+		var built := Mover.new(mover.layers_blocked() & ~Mover.LEFT_FROM_INSIDE)
 		if not _map.passable(start, built):
 			return true
 		asked = built

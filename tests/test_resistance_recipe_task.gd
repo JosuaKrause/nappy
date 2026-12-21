@@ -147,8 +147,8 @@ func _test_a_pinned_mark_is_read_and_its_task_placed_near_it(t: TestRunner) -> v
 	t.check(task != null and task.task_event_id == "delivery_van" and not task.is_pickup,
 			"and the day's task is on offer")
 	var target := director.contact_position()
-	t.check(target.distance_to(mark) >= ResistanceDirector.NEAR_THE_MARK
-			and target.distance_to(mark) < ResistanceDirector.NEAR_THE_MARK + Tuning.TILE_SIZE,
+	t.check(target.distance_to(mark) >= MarkReach.near(Lattices.game())
+			and target.distance_to(mark) < MarkReach.near(Lattices.game()) + Tuning.TILE_SIZE,
 			"placed where a path from the mark first reaches the circle round her (%.0fpx)"
 			% target.distance_to(mark))
 	t.check(director.red_arrow_target() == target, "with its arrow on the van")
@@ -273,6 +273,6 @@ func _test_day_eleven_puts_up_a_mast_where_no_mast_stands_at_all(t: TestRunner) 
 	var mast := ResistanceReads.mast_at(director, stand.events)
 	var foot := stand.events.mast_foot(mast)
 	t.check(mast != "" and foot != Vector2.INF
-			and foot.distance_to(mark) >= ResistanceDirector.NEAR_THE_MARK,
+			and foot.distance_to(mark) >= MarkReach.near(Lattices.game()),
 			"a mast put up for it on the circle round her")
 	stand.free_all()

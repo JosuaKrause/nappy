@@ -31,9 +31,12 @@ extends RefCounted
 
 const SEEDS: Array[int] = [4242, 90210, 7, 31337, 555]
 const DAYS: Array[int] = [1, 5, 8, 11, 14]
-## Half the width of a junction box: the reach below which a row standing on a street beside a
-## crossing cannot cover the box's own arm however close it stands.
-const A_JUNCTION_BOXES_HALF_WIDTH := Tuning.STREET_WIDTH * Tuning.TILE_SIZE * 0.5
+## Half the width of the narrower street, a junction box's shorter side: the reach below which a
+## row standing on a street beside a crossing cannot cover the box's own arm however close it
+## stands.
+static func _a_junction_boxes_half_width() -> float:
+	return Lattices.across().width_px() * 0.5
+
 
 func run(t: TestRunner) -> void:
 	var crew_draft := Shipped.rows().by_id("poster_crew").redraft()
@@ -41,7 +44,7 @@ func run(t: TestRunner) -> void:
 	var crew := crew_draft.build()
 	var pooled := _Figures.new()
 	for city_seed in SEEDS:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var figures := _Figures.new()
 		for day in DAYS:
@@ -91,7 +94,7 @@ func _read_day(map: CityMap, sites: Array[MastSites.Site], crew: EventDef, city_
 				if corridor.depth(offered_tile) == 0:
 					on_it += 1
 			figures.unweighted += float(on_it) / maxf(1.0, float(offered.size()))
-			if plan.line_reach() <= A_JUNCTION_BOXES_HALF_WIDTH:
+			if plan.line_reach() <= _a_junction_boxes_half_width():
 				figures.narrow += 1
 
 ## What the sampled days of one city, or of all of them, placed.

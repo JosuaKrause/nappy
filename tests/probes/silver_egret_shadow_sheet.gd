@@ -1,6 +1,6 @@
 extends RefCounted
 ## Evidence rig for silver-egret, a shadow is where the object meets the ground: draws every car
-## and vehicle the change reaches at all eight `EightDirection` sectors, each twice, over the shadow
+## and drawn vehicle the change reaches at all eight `EightDirection` sectors, each twice, over the shadow
 ## it cast before (its ground shape's own `GroundShape.shadow_outline()`, the one oval or capsule)
 ## and over the one it casts now (`EventLook.shadow_outlines()`, `AgentLook.shadow_outlines()`, one
 ## oval per wheel pair). The riot van and the moving van, whose ground shape is their scene
@@ -13,7 +13,7 @@ extends RefCounted
 ## make. The pictures are re-rasterised from their authored SVGs, as
 ## `tests/probes/m108_event_vehicles_sheet.gd` does, and stood where the game stands them: on the
 ## node, or over the body for the cars that drive (`EventLook.body_anchor()`,
-## `CarLook.body_anchor()`). The police car is drawn a third time with its body riding up by
+## `CarLook.body_anchor()`). The fire engine is drawn a third time with its body riding up by
 ## `WheelBob.HEIGHT` over the wheels and shadow that stay on the ground, its second ride frame.
 ##
 ## Not a suite: it saves one PNG per row and prints their names, so it lives under `tests/probes/`,
@@ -38,8 +38,7 @@ func run(t: TestRunner) -> void:
 	var rig := ViewRig.new()
 	_crowd_car_rows(rig)
 	rig.release_atlas()
-	_event_rows("police", "police_patrol", EventPictures.POLICE_CAR_BY_VIEW, false, true)
-	_event_rows("fire-engine", "fire_truck", EventPictures.FIRE_ENGINE_BY_VIEW, true)
+	_event_rows("fire-engine", "fire_truck", EventPictures.FIRE_ENGINE_BY_VIEW, true, true)
 	_event_rows("delivery-van", "delivery_van", EventPictures.DELIVERY_VAN_BY_VIEW, true)
 	_event_rows("army-truck", "military_convoy", EventPictures.ARMY_TRUCK_BY_VIEW, true)
 	_event_rows("ice-cream-van", "ice_cream_van", EventPictures.ICE_CREAM_VAN_BY_VIEW, false)
@@ -58,15 +57,15 @@ func run(t: TestRunner) -> void:
 func _sector_heading(sector: int) -> Vector2:
 	return Vector2.from_angle(deg_to_rad(sector * 45.0))
 
-## A turn whose tangent is exactly `sector`'s diagonal, halfway round a quarter turn from an
+## A turn whose tangent is exactly `sector`'s diagonal, part way round a quarter turn from an
 ## east-west lane — `tests/test_car_views.gd`'s own `_turn_facing()`.
 func _turn_facing(sector: int) -> CarTurn:
 	var direction := 1.0 if sector in [1, 7] else -1.0
 	var turning := 1.0 if sector in [1, 3] else -1.0
-	var lane := CrowdLanes.road_lane(false, direction)
-	var turn := CarTurn.into_an_arm(false, direction, 0, CrowdLanes.lane_centre(0, lane), 0,
-			CrowdLanes.ROAD_OFFSETS[0], turning, Vector2i.ZERO)
-	turn.travel_on(turn.length() * 0.5)
+	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
+	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
+	turn.travel_on(turn.length() * atan(1.0 / UnshortenedGround.UP_THE_SCREEN) / (PI * 0.5))
 	return turn
 
 func _crowd_car_rows(rig: ViewRig) -> void:

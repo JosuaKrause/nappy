@@ -35,6 +35,17 @@ static func region_of(name: String) -> StringName:
 func dress(_roll: int) -> void:
 	pass
 
+## Called when the agent comes back in at the field's edge, with `roll` read as `dress()` reads it. A look whose
+## picture is decided afresh for each coming in answers it; the others keep what they wear.
+func come_in_anew(_roll: int) -> void:
+	pass
+
+## The colour the agent's coat or paint is drawn in, given `rolled`, the one it rolled from `palette()`. A look that
+## dresses the agent in a colour of its own, a taxi's yellow, answers that, and every other answers `rolled`. Asked
+## once the agent has been dressed (`dress()`), and kept by the agent until it is dressed again.
+func paint(rolled: Color) -> Color:
+	return rolled
+
 ## Starts the look's own state afresh for a placement.
 func restart() -> void:
 	pass
@@ -49,8 +60,8 @@ func flipped() -> bool:
 	return EightDirection.is_mirrored(view)
 
 ## The quantised half of the redraw key — the sector, the mirror (0 or 1) and a third term, the
-## frame of the walk for a walker and the body's bob for a car — advancing the sector from `moving`, the
-## agent's `velocity()` that the caller already holds.
+## frame of the walk for a walker, the step of the wheels and the bob for a car — advancing the
+## sector from `moving`, the agent's `velocity()` that the caller already holds.
 func picture(_moving: Vector2) -> Vector3i:
 	return Vector3i(view, 1 if flipped() else 0, 0)
 

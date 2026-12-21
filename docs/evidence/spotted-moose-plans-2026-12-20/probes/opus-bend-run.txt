@@ -1,0 +1,35 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+OB way (1, 4, 156) curb tile 18 things 11
+OB way (3, 4, 156) curb tile 46 things 11
+[RunState] run started, seed=4242
+[RunState] run started, seed=4242
+[RunState] run started, seed=4242
+[RunState] run started, seed=4242
+[RunState] run started, seed=4242
+OB 0 main line 32 contacts 1 in 626 s = 0.06 per 40 s
+OB 0 main line 36 contacts 1 in 626 s = 0.06 per 40 s
+OB 0 main line 40 contacts 4 in 626 s = 0.26 per 40 s
+OB 0 main line 42 contacts 4 in 626 s = 0.26 per 40 s
+OB 1 lane line 32 contacts 3 in 626 s = 0.19 per 40 s
+OB 1 lane line 36 contacts 4 in 626 s = 0.26 per 40 s
+OB 1 lane line 40 contacts 14 in 626 s = 0.89 per 40 s
+OB 1 lane line 42 contacts 15 in 626 s = 0.96 per 40 s
+OB 2 bend24 line 32 contacts 13 in 626 s = 0.83 per 40 s
+OB 2 bend24 line 36 contacts 8 in 626 s = 0.51 per 40 s
+OB 2 bend24 line 40 contacts 3 in 626 s = 0.19 per 40 s
+OB 2 bend24 line 42 contacts 3 in 626 s = 0.19 per 40 s
+OB 3 bend30 line 32 contacts 16 in 626 s = 1.02 per 40 s
+OB 3 bend30 line 36 contacts 13 in 626 s = 0.83 per 40 s
+OB 3 bend30 line 40 contacts 11 in 626 s = 0.70 per 40 s
+OB 3 bend30 line 42 contacts 9 in 626 s = 0.57 per 40 s
+LEAK  placement_opus_bend.gd left shared state changed, EventBus.signal.crowd_bumped: [] -> ["<placement_opus_bend#-9223371760869571090>.<anonymous lambda>"]
+LEAK  placement_opus_bend.gd left shared state changed, lane_mover.probe_at: [0: ] -> [11: Vector2(1920, 272), Vector2(1920, 720), Vector2(1920, 1168), Vector2(1920, 1616), Vector2(1920, 2064), Vector2(1920, 2512), Vector2(1920, 2960), Vector2...
+-- placement_opus_bend.gd               1483345 ms
+
+FAIL  placement_opus_bend.gd left shared state changed, EventBus.signal.crowd_bumped: [] -> ["<placement_opus_bend#-9223371760869571090>.<anonymous lambda>"]
+FAIL  placement_opus_bend.gd left shared state changed, lane_mover.probe_at: [0: ] -> [11: Vector2(1920, 272), Vector2(1920, 720), Vector2(1920, 1168), Vector2(1920, 1616), Vector2(1920, 2064), Vector2(1920, 2512), Vector2(1920, 2960), Vector2...
+1 checks, 2 failures
+PARTIAL RUN — only suites matching probes/placement_opus_bend.gd. Not a green build.

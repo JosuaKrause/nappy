@@ -45,7 +45,7 @@ class _Route extends TutorialRoute:
 	## Overrides TutorialRoute.far_sidewalk.
 	func far_sidewalk(street: StreetNetwork.Segment) -> Rect2i:
 		var rect := street.tile_rect()
-		return Rect2i(rect.position, Vector2i(rect.size.x, Tuning.SIDEWALK_WIDTH))
+		return Rect2i(rect.position, Vector2i(rect.size.x, Lattices.game().sidewalk()))
 
 	## Overrides TutorialRoute.units_past_the_first_block.
 	func units_past_the_first_block() -> Array[Rect2i]:
@@ -157,7 +157,7 @@ func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner
 				% [row_id, stood_on])
 
 static func _box_centre(junction: Vector2i) -> Vector2:
-	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
+	return Lattices.game().box_middle(junction)
 
 ## Where each lesson's row is to stand on `route`: `[row id, its band, its anchor, how far from the
 ## anchor it may be]`, read off the route's slots. A slot that starts at the middle of its sidewalk
@@ -178,7 +178,7 @@ static func _wanted(route: TutorialRoute) -> Array[Array]:
 					_length(band) * 0.25 + mini(band.size.x, band.size.y)])
 		else:
 			wanted.append([slot.row_id(), band, _box_centre(route.arrives_at(street)),
-					_length(band) * 0.5 + Tuning.STREET_WIDTH])
+					_length(band) * 0.5 + (Lattices.up().width() + Lattices.across().width()) * 0.5])
 	return wanted
 
 ## The length of `band`, a sidewalk, along its street, in tiles.
@@ -273,7 +273,7 @@ static func _planned_day_one(seed_value: int, layout: TutorialLessons.Layout = n
 ## far boxes]`.
 static func _planned_day(seed_value: int, day: int, layout: TutorialLessons.Layout = null,
 		trace: RunTrace = null) -> Array:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var walk := DaySpec.for_day(day).tutorial_walk()
 	var route := TutorialWalks.on(map).route_for(walk)
 	if day > 1:
@@ -323,9 +323,9 @@ static func _planned_day(seed_value: int, day: int, layout: TutorialLessons.Layo
 func _test_the_quiet_ground_is_told_once_the_lessons_are_judged(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var first := Vector2i(2, 2)
-	var street := StreetNetwork.Segment.new(first, true)
-	var quiet: Array[Rect2i] = [street.tile_rect(), CityMap.junction_box_rect(first),
-			CityMap.junction_box_rect(first + Vector2i.RIGHT)]
+	var street := StreetNetwork.Segment.new(Lattices.game(), first, true)
+	var quiet: Array[Rect2i] = [street.tile_rect(), Lattices.game().box_rect(first),
+			Lattices.game().box_rect(first + Vector2i.RIGHT)]
 	for answers_quiet_ground: bool in [true, false]:
 		var route := _Route.new()
 		route.streets = [street]

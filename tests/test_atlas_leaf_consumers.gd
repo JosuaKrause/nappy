@@ -70,8 +70,8 @@ func _test_every_building_region_is_baked_on_its_group(t: TestRunner) -> void:
 	names.append_array(Building.STOREFRONT_TEXTURES)
 	names.append_array(Building.STOREFRONT_AWNING_TEXTURES)
 	names.append_array(Building.STOREFRONT_SHUTTERED_TEXTURES)
-	names.append_array([Building.WINDOW_BURNT, Building.ENTRANCE_DOOR_BURNT,
-			Building.STOREFRONT_BURNT])
+	names.append_array([Building.WINDOW_BURNT, Building.WINDOW_TALL_BURNT,
+			Building.ENTRANCE_DOOR_BURNT, Building.STOREFRONT_BURNT])
 	names.append_array(Building.ROOF_EDGE_S_BURNT)
 	# The posters a building's wall carries, every picture `PosterArt` can hand it.
 	names.append_array(PosterArt.SHEETS.values())
@@ -85,11 +85,11 @@ func _test_every_building_region_is_baked_on_its_group(t: TestRunner) -> void:
 func _test_building_acquires_and_releases_buildings(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
-	var a := Building.new()
+	var a := Building.new(FrontGrid.new())
 	a.equip(atlas, RoofDrawer.new(atlas), FrontDrawer.new(atlas))
 	t.add_child(a)
 	t.check(pages.held(&"buildings"), "the first building takes the page")
-	var b := Building.new()
+	var b := Building.new(FrontGrid.new())
 	b.equip(atlas, RoofDrawer.new(atlas), FrontDrawer.new(atlas))
 	t.add_child(b)
 	t.check(pages.loads(&"buildings") == 1,
@@ -108,12 +108,15 @@ func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = [
 		ClosureMarker.FENCE_ACROSS, ClosureMarker.FENCE_ALONG, ClosureMarker.SIGN,
 		ParkFenceMarker.RAIL_ALONG, ParkFenceMarker.JOINT, ParkFenceMarker.MOUNTED_SIGN,
-		TrafficLight.HEAD, TrafficLight.HEAD_BACK, TrafficLight.HEAD_SIDE,
 		CityEdge.TUNNEL, CityEdge.BRIDGE,
 	]
 	names.append_array(ClosureMarker.CAUSES.values())
 	names.append_array(ClosureMarker.CAUSES_VERTICAL.values())
 	names.append_array(ClosureMarker.TOWERS.values())
+	for way: String in ["south", "east", "west"]:
+		for state: String in ["dark", "red", "amber", "green"]:
+			names.append(StringName(TrafficLight.PICTURES % [way, state]))
+	names.append(StringName(TrafficLight.PICTURES % ["north", "dark"]))
 	_check_regions(t, names, &"street_kit", "the street kit")
 	t.check(AtlasTable.baked().group_of(CityEdge.MOUNTAIN) == &"ground",
 			"the city edge's mountain tile is on the ground page, not street_kit")
@@ -137,7 +140,7 @@ func _test_street_kit_consumers_share_one_reference_count(t: TestRunner) -> void
 	light.mount(atlas, null, Vector2i.ZERO, null)
 	t.add_child(light)
 	var edge := CityEdge.new()
-	edge.dress(atlas, CityEdge.Piece.TUNNEL)
+	edge.dress(atlas, CityEdge.Piece.TUNNEL, Lattices.up(), Lattices.game().block())
 	t.add_child(edge)
 	var park := ParkFenceMarker.new()
 	park.use_atlas(atlas)
@@ -174,7 +177,7 @@ func _test_each_street_kit_consumer_holds_its_own_reference(t: TestRunner) -> vo
 			return node,
 		"the city edge": func(atlas: AtlasLibrary) -> Node:
 			var node := CityEdge.new()
-			node.dress(atlas, CityEdge.Piece.TUNNEL)
+			node.dress(atlas, CityEdge.Piece.TUNNEL, Lattices.up(), Lattices.game().block())
 			return node,
 		"the park fence": func(atlas: AtlasLibrary) -> Node:
 			var node := ParkFenceMarker.new()
@@ -207,7 +210,7 @@ func _test_city_edge_also_holds_ground(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
 	var edge := CityEdge.new()
-	edge.dress(atlas, CityEdge.Piece.TUNNEL)
+	edge.dress(atlas, CityEdge.Piece.TUNNEL, Lattices.up(), Lattices.game().block())
 	t.add_child(edge)
 	t.check(pages.held(&"street_kit"), "the city edge holds street_kit on its own")
 	t.check(pages.held(&"ground"), "and holds ground alongside it, for the mountain tile")

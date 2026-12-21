@@ -105,7 +105,7 @@ func _where(map: CityMap, corridor: Corridor, plan: EventPlan) -> String:
 		if corridor.carries_a_route(tile_on):
 			return "on"
 	for junction: Vector2i in [segment.a, segment.b]:
-		var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		var box := Lattices.game().box_rect(junction)
 		for tile_in in map.rect_tiles(box):
 			if corridor.carries_a_route(tile_in):
 				return "adjacent"
@@ -126,7 +126,7 @@ func _start(t: TestRunner, seed_value: int) -> City:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(DAY)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	run.attempt_spend().block_arcs().begin_day(city.map().plans_by_block(), DAY)
 	city.start_day(run.attempt_spend().block_arcs(), DAY, run.calendar().day_rng(DAY,
 			"closures"), spec)
@@ -151,8 +151,8 @@ func _bodies(city: City, seed_value: int) -> void:
 			if map.main_road_corridor() < 0:
 				continue
 			for going: float in [1.0, -1.0]:
-				var lane_x := CrowdLanes.lane_centre(map.main_road_corridor(),
-						CrowdLanes.road_lane(true, going))
+				var lane_x := CrowdLanes.lane_centre(Lattices.up(), map.main_road_corridor(),
+						CrowdLanes.road_lane(Lattices.up(), going))
 				for y in range(0, map.size_in_tiles().y, 3):
 					var tile := map.world_to_tile(Vector2(lane_x, map.tile_to_world(Vector2i(0, y)).y))
 					if map.street_network().segment_containing(tile) == null or not map.is_driveable_at(true, tile):
@@ -179,10 +179,11 @@ func _bodies(city: City, seed_value: int) -> void:
 			var open_sides := 0
 			for side in 2:
 				var open := false
-				for k in Tuning.STREET_WIDTH:
+				var width := Lattices.game().streets(not segment.horizontal).width()
+				for k in width:
 					var tile := Vector2i(rect.position.x + k, centre.y) if not segment.horizontal \
 							else Vector2i(centre.x, rect.position.y + k)
-					var near_side := k < Tuning.STREET_WIDTH / 2
+					var near_side := k < width / 2
 					if near_side != (side == 0):
 						continue
 					if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not on.has(tile):
@@ -208,8 +209,8 @@ func _scar_discs(city: City, seed_value: int) -> void:
 	var sites := 0
 	var through := 0
 	for going: float in [1.0, -1.0]:
-		var lane_x := CrowdLanes.lane_centre(map.main_road_corridor(),
-				CrowdLanes.road_lane(true, going))
+		var lane_x := CrowdLanes.lane_centre(Lattices.up(), map.main_road_corridor(),
+				CrowdLanes.road_lane(Lattices.up(), going))
 		for y in range(0, map.size_in_tiles().y, 3):
 			var tile := map.world_to_tile(Vector2(lane_x, map.tile_to_world(Vector2i(0, y)).y))
 			var segment := map.street_network().segment_containing(tile)

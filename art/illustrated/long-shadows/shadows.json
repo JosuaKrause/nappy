@@ -13,13 +13,145 @@
  },
  "car": {
   "canvas": [
-   49,
+   50,
    34
   ],
   "anchor": [
-   27,
-   27
+   28,
+   26
   ],
   "pictures": 8
+ },
+ "police_car": {
+  "canvas": [
+   48,
+   33
+  ],
+  "anchor": [
+   27,
+   24
+  ],
+  "pictures": 8
+ },
+ "street_lamp": {
+  "canvas": [
+   76,
+   67
+  ],
+  "anchor": [
+   69,
+   4
+  ],
+  "pictures": 4
+ },
+ "signal": {
+  "canvas": [
+   61,
+   57
+  ],
+  "anchor": [
+   56,
+   4
+  ],
+  "pictures": 4
+ },
+ "walk_light": {
+  "canvas": [
+   48,
+   44
+  ],
+  "anchor": [
+   43,
+   4
+  ],
+  "pictures": 4
+ },
+ "hydrant": {
+  "canvas": [
+   18,
+   14
+  ],
+  "anchor": [
+   14,
+   2
+  ],
+  "pictures": 4
+ },
+ "mailbox": {
+  "canvas": [
+   31,
+   26
+  ],
+  "anchor": [
+   23,
+   5
+  ],
+  "pictures": 4
+ },
+ "relay_box": {
+  "canvas": [
+   31,
+   26
+  ],
+  "anchor": [
+   23,
+   5
+  ],
+  "pictures": 4
+ },
+ "news_boxes": {
+  "canvas": [
+   50,
+   37
+  ],
+  "anchor": [
+   33,
+   11
+  ],
+  "pictures": 4
+ },
+ "bicycle": {
+  "canvas": [
+   47,
+   34
+  ],
+  "anchor": [
+   28,
+   12
+  ],
+  "pictures": 4
+ },
+ "post": {
+  "canvas": [
+   16,
+   14
+  ],
+  "anchor": [
+   13,
+   2
+  ],
+  "pictures": 1
+ },
+ "bike_stand": {
+  "canvas": [
+   33,
+   24
+  ],
+  "anchor": [
+   20,
+   8
+  ],
+  "pictures": 2
+ },
+ "bin": {
+  "canvas": [
+   31,
+   27
+  ],
+  "anchor": [
+   24,
+   5
+  ],
+  "pictures": 4
  }
 }

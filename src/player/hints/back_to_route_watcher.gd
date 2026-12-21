@@ -23,9 +23,10 @@ extends HintWatcher
 ##
 ## **An arrow is true or it is not there** (inbox #1830 in jolly-llama): the direction is read from the
 ## route and the world every tick and never from her heading, which only says whether to speak. With
-## none there is no bubble, and a bubble that is up loses its arrow the tick its direction is no longer the
-## one it went up with (`is_over()`), and is obsolete once she has walked `WALKED_BACK_PIXELS` the
-## arrow's way (inbox #1860 in speckled-ibis) or is beside the park (`is_obsolete()`).
+## none there is no bubble, and a bubble that is up loses its arrow the tick its direction is another one than
+## it went up with, or she stands off the route with no way back (`is_over()`), and keeps it while she stands on
+## the route again, an arrow she follows staying to the end. It is obsolete once she has walked
+## `WALKED_BACK_PIXELS` the arrow's way (inbox #1860 in speckled-ibis) or is beside the park (`is_obsolete()`).
 ##
 ## **One bubble per time she goes wrong**: going up disarms the watcher, and it is armed again by one
 ## step the right way on the route, further along than the lowest point she stood at since the bubble
@@ -104,12 +105,13 @@ func begin_walk(route: TutorialRoute) -> void:
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
 
-## The way back as of the last tick this watcher was asked: along the route off it or behind on it,
-## zero for none.
+## The way back as of the last tick this watcher was asked: along the route off it or behind on it, none
+## where there is none (she stands on the route again, which does not take an arrow she has followed off
+## the cloud: `is_over()`).
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
-	return _direction
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.back(_direction)
 
 ## Whether the arrow has stopped being true: its direction is another one than the bubble went up with,
 ## or she has stood off the route for `OFF_ROUTE_SECONDS` and no walk back exists. **A direction of none

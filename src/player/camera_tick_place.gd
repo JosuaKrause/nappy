@@ -34,10 +34,10 @@ func _init(camera: Camera2D) -> void:
 	_camera = camera
 
 func _physics_process(_delta: float) -> void:
-	hold_now()
+	_hold_now()
 
 ## Takes the camera's place as it stands, once a tick.
-func hold_now() -> void:
+func _hold_now() -> void:
 	var place := screen_centre_of(_camera)
 	var travel := _place.distance_to(place) if _held else 0.0
 	_growth = maxf(travel - _travel, 0.0)

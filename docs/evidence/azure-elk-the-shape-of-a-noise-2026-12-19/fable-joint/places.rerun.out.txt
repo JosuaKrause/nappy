@@ -1,0 +1,8 @@
+1. a pass along a street running across, the row standing in the middle of a junction (her line 20 px and 128 px across from it)
+   protest    today  22.9  11.4 | shape, in the junction  21.7  10.2 | the plan's table (on a block's sidewalk)  22.1  10.8
+   firefight  today  66.3  54.6 | shape, in the junction  67.0  54.4 | the plan's table (on a block's sidewalk)  66.3  55.1
+
+2. the street musician in a park, her on the near sidewalk's middle (32 px out of the block) and the far one's (160 px)
+   today, 80 px into his park                       near   1.6  far   0.0
+   shape, 100 px in (the same share of the block)   near   1.2  far   0.0
+   shape, 80 px in (the same px)                    near   4.3  far   0.0

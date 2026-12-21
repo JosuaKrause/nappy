@@ -21,6 +21,7 @@ func run(t: TestRunner) -> void:
 	_test_a_closed_street_carries_no_route(t)
 	_test_a_route_through_a_closed_street_is_not_a_second_route(t)
 	_test_the_count_stops_at_its_cap(t)
+	_test_a_street_is_as_wide_as_the_streets_running_its_way(t)
 
 ## Every street of the lattice but the ones named, as the `closed` set `route_count()` is handed.
 func _all_closed_but(network: StreetNetwork, open: Array[Vector3i]) -> Dictionary:
@@ -37,7 +38,7 @@ func _access(network: StreetNetwork, key: Vector3i) -> Array[StreetNetwork.Segme
 ## The doorstep street runs south from junction (0, 0). A chain of four streets along the top row
 ## leads east to the street the calm area opens onto.
 func _test_a_closed_street_carries_no_route(t: TestRunner) -> void:
-	var network := StreetNetwork.new()
+	var network := StreetNetwork.new(Lattices.game())
 	var home := network.by_key(Vector3i(0, 0, 1))
 	var arrive := Vector3i(4, 0, 0)
 	var chain: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(2, 0, 0),
@@ -60,7 +61,7 @@ func _test_a_closed_street_carries_no_route(t: TestRunner) -> void:
 ## street at (2, 0): the top row, and the row below with the last step up. A closure on the second
 ## leaves one, never two, since the closed street is not a street a route can take.
 func _test_a_route_through_a_closed_street_is_not_a_second_route(t: TestRunner) -> void:
-	var network := StreetNetwork.new()
+	var network := StreetNetwork.new(Lattices.game())
 	var home := network.by_key(Vector3i(0, 0, 1))
 	var arrive := Vector3i(2, 0, 0)
 	var top: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0)]
@@ -82,7 +83,7 @@ func _test_a_route_through_a_closed_street_is_not_a_second_route(t: TestRunner) 
 
 ## The same two routes, counted up to a cap: a cap is a ceiling, so one asked for one is one.
 func _test_the_count_stops_at_its_cap(t: TestRunner) -> void:
-	var network := StreetNetwork.new()
+	var network := StreetNetwork.new(Lattices.game())
 	var home := network.by_key(Vector3i(0, 0, 1))
 	var arrive := Vector3i(2, 0, 0)
 	var open: Array[Vector3i] = [arrive, Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(0, 1, 0),
@@ -94,3 +95,10 @@ func _test_the_count_stops_at_its_cap(t: TestRunner) -> void:
 			"a cap of one stops at one although two routes are open")
 	t.check(network.route_count(home, _access(network, arrive), closed, 2) == 2,
 			"a cap of two counts both routes")
+
+## A street's section is that of the streets running its way: a street running down the screen (key `z` of 1) is seven
+## tiles wide on a lattice whose streets up are seven and across are six, one running east (`z` of 0) six.
+func _test_a_street_is_as_wide_as_the_streets_running_its_way(t: TestRunner) -> void:
+	var network := StreetNetwork.new(Lattices.seven_up_six_across(8, 2))
+	t.check(network.by_key(Vector3i(1, 1, 1)).section().width() == 7, "a street running up the screen is seven tiles wide")
+	t.check(network.by_key(Vector3i(1, 1, 0)).section().width() == 6, "a street running across it is six")

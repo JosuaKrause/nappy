@@ -55,7 +55,7 @@ func run(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("police_patrol"), Tuning.RESISTANCE_GOAL)
 	var pooled := Tally.new()
 	for seed_value: int in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 8)
 		map.repaint(state)
@@ -70,7 +70,7 @@ func run(t: TestRunner) -> void:
 				if at == Vector2.INF:
 					continue
 				her.global_position = at
-				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_now()
+				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_at(Stroller.view_centre_of(her))
 				var played := await _the_whole_encounter(t, city, her, hot, route)
 				var landed: float = played["landed"]
 				var kind: Tally.Kind = played["kind"]
@@ -171,13 +171,14 @@ func _patrol_routes(seed_value: int, map: CityMap) -> Array[PackedVector2Array]:
 ## A walkable sidewalk point beside `at` across a route running `along`: the nearest sidewalk tile to either side
 ## within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
-	var across := along.orthogonal()
-	for k in range(1, Tuning.STREET_WIDTH + 1):
-		for side: float in [1.0, -1.0]:
-			var point := at + across * side * float(k) * Tuning.TILE_SIZE
-			if map.in_bounds(map.world_to_tile(point)) \
-					and map.tile_at(map.world_to_tile(point)) == GameEnums.TileType.SIDEWALK:
-				return point
+	var across := Vector2i(along.orthogonal().round())
+	var from := map.world_to_tile(at)
+	var on_its_line := Vector2(absf(along.x), absf(along.y)) * at
+	for k in range(1, Lattices.game().widest_street() + 1):
+		for side: int in [1, -1]:
+			var tile := from + across * side * k
+			if map.in_bounds(tile) and map.tile_at(tile) == GameEnums.TileType.SIDEWALK:
+				return on_its_line + Vector2(absf(float(across.x)), absf(float(across.y))) * map.tile_to_world(tile)
 	return Vector2.INF
 
 ## Drives one heated patrol down `route` at her where she stands in `city`, through the manager's own steps with

@@ -13,7 +13,7 @@ extends RefCounted
 ## because a measurement must come from a city the generator can produce.
 ##
 ## **Its figures are stale when any of these changes**: `StreetTrees` (`STREET_TREE_RUNS`, the run
-## length bounds, `STREET_TREE_PLANT_CHANCE`, `STREET_TREE_PIT_SPACING`, what a run may take), the city
+## length bounds, `STREET_TREE_PLANT_CHANCE`, the pits' spacing, what a run may take), the city
 ## generator (the lattice, the street kinds, the purposes of the blocks and the dead ends and big
 ## buildings that take streets out) or `Tuning.CITY_BLOCKS`. Run it again and put the figures in a new
 ## folder under `docs/evidence/` (the last one is `docs/evidence/gentle-otter-city-measurements-2026-12-13/`).
@@ -43,7 +43,7 @@ func _read(sweep: Dictionary) -> void:
 	var over := 0
 	var bare := 0
 	for i in count:
-		var map := CityGenerator.generate(int(sweep.base) + i * int(sweep.step))
+		var map := CityGenerator.generate(int(sweep.base) + i * int(sweep.step), Lattices.game())
 		var ordinary := 0
 		for segment in map.street_network().segments():
 			if not map.has_street(segment.key()):
@@ -51,9 +51,9 @@ func _read(sweep: Dictionary) -> void:
 			if StreetTrees._street_kind_of(map, segment) != GameEnums.StreetKind.ORDINARY:
 				continue
 			ordinary += 1
-		var lined := StreetTrees.segment_keys_with_trees(map).size()
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE).size()
 		var runs := StreetTrees.runs(map)
-		var pits := StreetTrees.planted(map).size()
+		var pits := map.fixtures().of_kind(Fixture.Kind.STREET_TREE).size()
 		var share := float(lined) / float(maxi(1, ordinary))
 		if runs.size() < StreetTrees.STREET_TREE_RUNS:
 			short_runs += 1

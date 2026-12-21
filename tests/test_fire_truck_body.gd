@@ -12,6 +12,7 @@ extends RefCounted
 ## `EventManager` tells it.
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const OpenRoad := preload("res://tests/open_road.gd")
 
 const STEP := 1.0 / 60.0
 const WALK := 2.0
@@ -39,7 +40,8 @@ func _engine(t: TestRunner, route: PackedVector2Array, where: WhereSheIs,
 		drawer: EventDrawer = null) -> EventInstance:
 	var def := _truck()
 	var engine := EventInstance.new()
-	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where)
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+			.on(OpenRoad.new(Lattices.widest_road_px()))
 	if drawer != null:
 		surroundings.drawing_through(drawer)
 	engine.setup(def, route[0], route, (route[1] - route[0]).normalized(), surroundings)
@@ -122,8 +124,8 @@ func _test_the_body_is_solid_while_it_drives_and_lethal_only_ahead(t: TestRunner
 	player.free()
 	engine.free()
 
-## In its lane, on the carriageway, a car's warning comes `CAR_HORN_TIME` of its travel before the
-## strike, at least as long as walking off the carriageway takes, and the strike fires before the
+## In its lane, on the carriageway, a car's warning comes a horn (`Tuning.car_horn_time()`) of its travel
+## before the strike, at least as long as walking off the carriageway takes, and the strike fires before the
 ## body would ever stop against her.
 func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 	for facing: Vector2 in [Vector2.LEFT, Vector2.UP]:
@@ -146,9 +148,9 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 				break
 		t.check(struck_at > 0.0, "facing %s in its lane, the driving truck strikes her" % facing)
 		var warning := struck_at - warned_at
-		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(),
+		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(Lattices.widest_road_px()),
 				"facing %s, warned %.2fs before the strike, at least the %.2fs to walk off the road"
-				% [facing, warning, Tuning.required_horn_time()])
+				% [facing, warning, Tuning.required_horn_time(Lattices.widest_road_px())])
 		t.check(not held, "and it did not stop against her first")
 		t.check(engine.source().will_be_lethal(player.global_position), "the doubled caret was up over it")
 		player.free()
@@ -166,7 +168,7 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 ## after the full warning.
 func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 	var def := _truck()
-	var warning_reach := (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.CAR_HORN_TIME) * def.speed() \
+	var warning_reach := (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
 			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
 	var nearer_than_its_warning := 0
 	var sides := {Vector2.DOWN: "the north", Vector2.UP: "the south", Vector2.RIGHT: "the west",
@@ -207,10 +209,10 @@ func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 				struck_at = now
 				break
 		t.check(struck_at > 0.0 and warned_at >= 0.0
-				and struck_at - warned_at >= Tuning.required_horn_time(),
+				and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px()),
 				"from %s, once she is beyond its warning it drives on and strikes her %.2fs after "
 				% [side, struck_at - warned_at] + "the mark, at least the %.2fs to walk off the road"
-				% Tuning.required_horn_time())
+				% Tuning.required_horn_time(Lattices.widest_road_px()))
 		player.free()
 		engine.free()
 	t.check(nearer_than_its_warning == 4,
@@ -288,7 +290,7 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 			struck_at = now
 			break
 	t.check(struck_at > 0.0 and warned_at >= 0.0
-			and struck_at - warned_at >= Tuning.required_horn_time(),
+			and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px()),
 			"between it and its kerb she is warned %.2fs before the strike" % (struck_at - warned_at))
 	player.free()
 	engine.free()

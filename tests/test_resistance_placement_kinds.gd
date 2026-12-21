@@ -12,6 +12,9 @@ extends "res://tests/resistance_rig.gd"
 ##   (`room_along()`) to find the way along her street and the manager's drawing of the ground
 ##   along it (`draw_the_ground_round()`); the fake manager has neither over a street, so the case
 ##   stands on the manager the city's dawn hands the director.
+## The task van of day 7 is drawn over a pool of the least's own sidewalk tiles and checked against the
+## lamps the generator stood there (`_test_the_task_van_stands_off_a_lamps_foot()`): where the lamps
+## stand is the city's, which pool the draw is made over is the case's.
 ## The raid, the market waiting while she can see it and the neighbor's window boarded from day 11
 ## are `tests/test_resistance_happenings.gd`'s, on its stand-ins; her door's picture sealed and
 ## restored and the window's own boarding are `tests/test_home_block.gd`'s.
@@ -37,6 +40,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t)
 	_test_the_door_task_sits_at_a_region_door(t)
 	_test_a_day_is_built_in_its_order(t)
+	_test_the_task_van_stands_off_a_lamps_foot(t)
 	_test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t)
 	_test_a_read_mark_does_not_pile_up_across_several_ordinary_days(t)
 	_test_the_door_task_never_borders_the_home_block(t)
@@ -50,6 +54,67 @@ func run(t: TestRunner) -> void:
 	_test_the_market_is_found_gone(t)
 	await _test_the_column_comes_down_the_main_road(t)
 	_free_city()
+
+## How many days' draws of the van's place the case asks, each on a stream of its own.
+const VAN_DRAWS := 20
+
+## How many clear tiles stand among the ones a van would stand over a foot on, so that a draw has
+## somewhere to go.
+const CLEAR_TILES_AMONG_THEM := 3
+
+## **The van of day 7's task is not stood over the foot of a crossing's lamp**: a tile where the van's
+## body would stand over a foot is no place for it, wherever the draw lands. The step is a copy of the
+## van's, offered at dawn with the goal met, over a pool made of the tiles of one type the case
+## paints: every sidewalk tile of the city where a van stands over a foot, and a few clear ones. The
+## case proves its own ground, that most of what the draw can land on is a tile a van would stand
+## over a foot on, so it cannot pass on a city where nothing could go wrong; then every draw is the
+## day's own, on a stream of its own, and no place of it is read from where one happens to land.
+func _test_the_task_van_stands_off_a_lamps_foot(t: TestRunner) -> void:
+	var van := Shipped.rows().by_id("delivery_van")
+	var run := _build_the_least_in_a_new_run(t)
+	var over_a_foot: Array[Vector2i] = []
+	var clear: Array[Vector2i] = []
+	for tile in _least_map.tiles_of_type(GameEnums.TileType.SIDEWALK):
+		if _van_stands_over_a_foot_on(van, tile):
+			over_a_foot.append(tile)
+		elif clear.size() < CLEAR_TILES_AMONG_THEM and not over_a_foot.is_empty() \
+				and (tile - over_a_foot[0]).length() < 6.0:
+			clear.append(tile)
+	t.check(over_a_foot.size() > 3 * CLEAR_TILES_AMONG_THEM,
+			"the city has sidewalk tiles a van would stand over a lamp's foot on (%d)" % over_a_foot.size())
+	t.check(clear.size() == CLEAR_TILES_AMONG_THEM, "and clear ones beside them to draw")
+	for tile in over_a_foot + clear:
+		_least_map.set_tile(tile, GameEnums.TileType.SPOILED)
+
+	var step := _copy_of_step(ResistanceSteps.by_index(4))
+	step.index = 99
+	step.placement = [GameEnums.TileType.SPOILED]
+	step.needs_goal = true
+	var calendar: Array[ResistanceSteps.Step] = [step]
+	for index in Tuning.RESISTANCE_GOAL:
+		run.complete_resistance_step(index)
+	var director := _director_on_the_least(t)
+	director.use_steps(calendar)
+	var stood := 0
+	for draw in VAN_DRAWS:
+		director.start_day(step.day, _rng(step.day, "resistance", draw), 300.0)
+		var rider := director.rider()
+		if rider == null:
+			continue
+		stood += 1
+		t.check(not _least_map.fixtures().has_a_foot_under(rider.stance().pieces()),
+				"draw %d: the van's body stands over no lamp's foot" % draw)
+	t.check(stood == VAN_DRAWS, "every draw stood its van (%d of %d)" % [stood, VAN_DRAWS])
+	director.free()
+	_free_the_least()
+
+## Whether the body of `row`, stood on `tile` as the director stands a task's rider, reaches over the
+## foot of one of the least's lamps: the question asked of the map's own fixtures, apart from the
+## director's.
+func _van_stands_over_a_foot_on(row: EventDef, tile: Vector2i) -> bool:
+	var at := _least_map.tile_to_world(tile)
+	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
+	return _least_map.fixtures().has_a_foot_under(stance.pieces())
 
 func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)
@@ -138,7 +203,7 @@ const MAST_CITY_SEED := 4245
 ## *"or better to the door but the acceptance radius centered at the door should have a large
 ## enough radius for half the sidewalk to be covered"* (sandy-egret). The shell has no body and
 ## draws nothing, so its own position is bare sidewalk. The door is read off the building behind the
-## shell (the lot `City` draws burnt) independently of `Building.way_in_local_x()`: its entrance
+## shell (the lot `City` draws burnt) independently of `Building.way_in_local_point()`: its entrance
 ## door's column centre when it has one (the column its door is drawn in), half a tile up its ground
 ## floor.
 func _check_the_task_is_at_the_burnt_buildings_door(t: TestRunner, director: ResistanceDirector) -> void:
@@ -181,10 +246,13 @@ func _check_a_touch_from_the_near_half_of_the_sidewalk(t: TestRunner, director: 
 	if contact == null or door == Vector2.INF:
 		t.check(false, "day 8's task has a contact to touch")
 		return
-	var foot := door + Vector2.DOWN * Tuning.TILE_SIZE * 0.5
-	var sidewalk := float(Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE)
-	var near := foot + Vector2.DOWN * (sidewalk * 0.5 - 4.0)
-	var far := foot + Vector2.DOWN * (sidewalk * 0.5 + 4.0)
+	# The door stands half a building's row over the line of the fronts (`Building.WAY_IN_HEIGHT`), and the sidewalk of
+	# the street running across the screen below it starts there, its tile against the buildings first.
+	var foot := door + Vector2.DOWN * Building.WAY_IN_HEIGHT
+	var frontage := Lattices.across().frontage_tile_px()
+	var sidewalk := Lattices.across().sidewalk_px()
+	var near := foot + Vector2.DOWN * (frontage - 4.0)
+	var far := foot + Vector2.DOWN * (frontage + 4.0)
 	var past := foot + Vector2.DOWN * (sidewalk + Tuning.TILE_SIZE * 0.5)
 	t.check(_city.map().tile_at(_city.map().world_to_tile(near))
 				== GameEnums.TileType.SIDEWALK
@@ -202,7 +270,7 @@ func _check_a_touch_from_the_near_half_of_the_sidewalk(t: TestRunner, director: 
 			% door.distance_to(far))
 	var corners: Array[Vector2] = []
 	for side: float in [-1.0, 1.0]:
-		corners.append(foot + Vector2(side * (Tuning.TILE_SIZE * 0.5 - 1.0), sidewalk * 0.5 - 1.0))
+		corners.append(foot + Vector2(side * (Tuning.TILE_SIZE * 0.5 - 1.0), frontage - 1.0))
 	var touched := ContactTouches.touches_from(director, corners)
 	for k in corners.size():
 		t.check(touched[k],
@@ -217,7 +285,7 @@ func _check_a_touch_from_the_near_half_of_the_sidewalk(t: TestRunner, director: 
 ## Every front day 3's fire can catch on, and so every place day 8's task can end, has a way in on
 ## the building behind it (`CityFronts.way_in_behind()`): its entrance door's column when it has one, and
 ## always ground the touch is measured over — a sidewalk tile straight below it, the near half
-## `ResistanceDirector.DOOR_REACH` is sized to.
+## `Building.door_reach()` is sized to.
 func _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t)
 	var size := float(Tuning.TILE_SIZE)
@@ -512,7 +580,7 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 			"touching it activates the door perform the same day")
 
 	t.check(not mark_contact.is_queued_for_deletion() and is_instance_valid(mark_contact),
-			"the mark's own touched ContactPoint stays standing, crossed through")
+			"the mark's own touched ContactPoint stays standing, her line under it")
 	t.check(mark_contact.is_finished(), "showing chalk_mark_touched.svg")
 	t.check(director.read_mark() == mark_contact, "tracked as the day's own read mark")
 	t.check(director.contact() != mark_contact, "the perform's own contact is a fresh one")
@@ -555,7 +623,7 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 				% [attempt + 1, _live_chalk_marks()])
 		_read_the_mark(director)
 		t.check(_live_chalk_marks() == 1,
-				"attempt %d: and exactly one once it is read, crossed through (%d)"
+				"attempt %d: and exactly one once it is read, her line under it (%d)"
 				% [attempt + 1, _live_chalk_marks()])
 		t.check(_live("alley_robbery").size() == 1,
 				"attempt %d: and one robber stands, no leftover from an earlier attempt (%d)"
@@ -565,8 +633,8 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 	_end_the_day(the_day)
 
 ## velvet-plover, "a mark she has read is gone from every alley" — *"the mark now shows in all
-## alleys -- once it is checked it shouldn't appear anywhere else."* A read mark stays, crossed
-## through, until the day ends (*"Stays crossed, until the day ends"*), so this asks what answers
+## alleys -- once it is checked it shouldn't appear anywhere else."* A read mark stays, her
+## line under it, until the day ends (*"Stays crossed, until the day ends"*), so this asks what answers
 ## the report: exactly one mark's touched picture is standing once she has read it, across several
 ## ordinary days in a row, none of them failed or retried.
 func _test_a_read_mark_does_not_pile_up_across_several_ordinary_days(t: TestRunner) -> void:
@@ -582,7 +650,7 @@ func _test_a_read_mark_does_not_pile_up_across_several_ordinary_days(t: TestRunn
 		_read_the_mark(director)
 		var after := _live_chalk_marks()
 		t.check(after == 1,
-				"day %d: reading it leaves it standing, crossed through, alone (%d)"
+				"day %d: reading it leaves it standing, her line under it, alone (%d)"
 				% [day, after])
 	director.free()
 
@@ -701,7 +769,7 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 	t.check(day == 12, "the swing is day 12's task")
 	var forced := 0
 	for seed_value: int in [SEED, 181000, 283947, 299785, 307704]:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var park := CityGenerator.swing_park(map)
 		t.check(park.x >= 0, "seed %d: the city chose a park for the swing" % seed_value)
 		if park.x < 0:
@@ -994,7 +1062,7 @@ const CITY_WHERE_A_DRAW_CROSSES_THE_WALK := 8
 ## blocks from her door, over ground whose units draw only as she comes near, so a body drawn
 ## there later would stand on the walk already given. Day 10's mark touched as the day starts, on
 ## the test city and on one where a unit along the first walk laid draws a body across it: every
-## unit any part of which lies within `Tuning.EVENT_DRAW_AHEAD` of the walk, asked at each corner
+## unit any part of which lies within `UnitDraw.draw_ahead()` of the walk, asked at each corner
 ## and every `WayConfirmation.STEP` tiles between, has drawn; no tile of the walk is shut by a
 ## body (`DayReach.is_shut()`); and the rest of the day has not drawn.
 func _test_the_neighbors_walk_home_is_over_drawn_ground(t: TestRunner) -> void:
@@ -1029,12 +1097,12 @@ func _test_the_neighbors_walk_home_is_over_drawn_ground(t: TestRunner) -> void:
 				var at := neighbor.walks()[k] if along == 0.0 \
 						else neighbor.walks()[k].move_toward(neighbor.walks()[k + 1], along)
 				if is_zero_approx(fmod(along, stride)):
-					undrawn += units.undrawn_within(at, Tuning.EVENT_DRAW_AHEAD).size()
+					undrawn += units.undrawn_within(at, UnitDraw.draw_ahead(Lattices.game())).size()
 				if reach.is_shut(_city.map().world_to_tile(at)):
 					shut += 1
 				along += Tuning.TILE_SIZE
 		t.check(undrawn == 0, "seed %d: no undrawn unit lies within %.0fpx of the walk (%d do)"
-				% [seed_value, Tuning.EVENT_DRAW_AHEAD, undrawn])
+				% [seed_value, UnitDraw.draw_ahead(Lattices.game()), undrawn])
 		t.check(shut == 0, "seed %d: and no tile of the walk is shut by a body (%d are)"
 				% [seed_value, shut])
 		t.check(not units.undrawn_within(Vector2.ZERO, INF).is_empty(),
@@ -1091,7 +1159,7 @@ func _test_the_market_is_found_gone(t: TestRunner) -> void:
 	t.check(gone.size() == 1, "by then a block waiting to board up is gone (%s)" % [gone])
 	var block := gone[0] if gone.size() == 1 else Vector2i(-1, -1)
 	if block.x >= 0:
-		var frontage := _city.map().tile_rect_to_world(_city.map().lot_rect(block).grow(Tuning.SIDEWALK_WIDTH))
+		var frontage := _city.map().tile_rect_to_world(_city.map().lot_rect(block).grow(Lattices.game().sidewalk()))
 		t.check(_distance_to_rect(door, frontage) >= Tuning.OUT_OF_SIGHT,
 				"out of her sight")
 		t.check(state.purpose_of(_city.map().plans_by_block(), block)
@@ -1157,16 +1225,15 @@ func _test_the_column_comes_down_the_main_road(t: TestRunner) -> void:
 	var planned: Array[EventInstance] = RunCity.events(_city).instances().duplicate()
 	var map := _city.map()
 	var door := map.doorstep_world_position()
-	# The main road's middle, across it: the corridor the map names as the main road, a street's
-	# width from its first tile.
-	var spine := (float(map.main_road_corridor() * CityMap.period()) + Tuning.STREET_WIDTH * 0.5) \
-			* Tuning.TILE_SIZE
+	# The main road's middle, across it: the corridor the map names as the main road.
+	var spine := Lattices.up().middle_px(map.main_road_corridor())
+	var height := map.world_size().y
 	var far_from_it := Vector2(spine + ResistanceHappenings.COLUMN_WITHIN * 2.0, door.y)
 	# She has walked as long as a way takes to be chosen, far from the road.
 	happenings.tick(EventDirector.ON_HER_WAY_AFTER, far_from_it, Vector2.RIGHT * Tuning.WALK_SPEED)
 	t.check(_the_column(planned).is_empty(), "nothing comes while she is far from the main road")
-	var her := Vector2(spine - Tuning.STREET_WIDTH * 0.5 * Tuning.TILE_SIZE + Tuning.TILE_SIZE,
-			map.size_in_tiles().y * Tuning.TILE_SIZE * 0.5)
+	# On the line between the two tiles of the main road's low sidewalk, half way down the map.
+	var her := Vector2(Lattices.up().start_px(map.main_road_corridor()) + Lattices.up().px_of(1), height * 0.5)
 	happenings.tick(STEP, her, Vector2.ZERO)
 	t.check(_the_column(planned).is_empty(),
 			"near it, the column's warning goes up with no truck in the world yet")
@@ -1176,7 +1243,7 @@ func _test_the_column_comes_down_the_main_road(t: TestRunner) -> void:
 	RunCity.events(_city).use_player(body)
 	var lead := Offscreen.min_boundary()
 	if warning:
-		t.check(CrowdLanes.corridor_at(warning.points_at().x) == _city.map().main_road_corridor(),
+		t.check(CrowdLanes.corridor_at(Lattices.up(), warning.points_at().x) == _city.map().main_road_corridor(),
 				"pointing up the main road")
 		t.check(warning.seconds_left() <= Tuning.WARNING_ALONE_MAX,
 				"for at most a second alone (%.2fs)" % warning.seconds_left())
@@ -1197,14 +1264,15 @@ func _test_the_column_comes_down_the_main_road(t: TestRunner) -> void:
 	t.check(trucks.size() == Tuning.COLUMN_TRUCKS,
 			"once the warning is over, a column of %d trucks comes (%d)"
 			% [Tuning.COLUMN_TRUCKS, trucks.size()])
-	var edge := minf(her.y, map.size_in_tiles().y * Tuning.TILE_SIZE - her.y) - Tuning.TILE_SIZE
+	var edge := minf(her.y, height - her.y) - Tuning.TILE_SIZE
+	# Half a tile in from the map's edge, a length the road's first and last rows are deeper than.
 	var top := Tuning.TILE_SIZE * 0.5
-	var bottom := map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
+	var bottom := height - Tuning.TILE_SIZE * 0.5
 	for i in trucks.size():
 		var truck := trucks[i]
 		t.check(truck.row_id() == "military_convoy" and truck.walks().size() == 2,
 				"each is the catalogue's own truck on a path")
-		t.check(CrowdLanes.corridor_at(truck.walks()[0].x) == map.main_road_corridor()
+		t.check(CrowdLanes.corridor_at(Lattices.up(), truck.walks()[0].x) == map.main_road_corridor()
 				and is_equal_approx(truck.walks()[0].x, truck.walks()[1].x),
 				"in one lane of the main road")
 		t.check(truck.walks()[0].distance_to(her) >= minf(lead, edge) - 1.0,

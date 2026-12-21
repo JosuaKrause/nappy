@@ -134,8 +134,8 @@ var _stood := {}
 func _init(map: CityMap, standing: Array[EventPlan] = [],
 		route: RouteSource = null) -> void:
 	_map = map
-	_columns = ceili(float(map.size_in_tiles().x * Tuning.TILE_SIZE) / STEP) + 1
-	_rows = ceili(float(map.size_in_tiles().y * Tuning.TILE_SIZE) / STEP) + 1
+	_columns = ceili(map.world_size().x / STEP) + 1
+	_rows = ceili(map.world_size().y / STEP) + 1
 	_fits.resize(_columns * _rows)
 	_tiles.resize(map.size_in_tiles().x * map.size_in_tiles().y)
 	for plan in standing:
@@ -199,8 +199,8 @@ func held_by(plan: EventPlan) -> Array[Solid]:
 ## A placement's pieces as they stand for the whole walk — its own body, and its successor's
 ## where it leaves a solid one — with nothing for a mobile row or one with no body. Each is
 ## `BodyStance.pieces()`, the layout `EventInstance.setup()` stands a stationary body by,
-## asked of the stance made from where the plan was placed: recentred on the pavement band unless
-## `pavement_side` pins it or on the kerb beside its lane for a row that stands at its kerb, its
+## asked of the stance made from where the plan was placed: across its sidewalk where the row
+## stands on one (`SidewalkStance`) or on the kerb beside its lane for a row that stands at its kerb, its
 ## pieces laid along the street's own spread axis.
 func solids_of(plan: EventPlan) -> Array[Solid]:
 	var found: Array[Solid] = []
@@ -240,7 +240,7 @@ func leaves_a_sidewalk_open(own: Array[Solid]) -> bool:
 		var near := own.duplicate()
 		near.append_array(_standing_near(world.grow(Tuning.PLAYER_BODY_RADIUS)))
 		var open := false
-		for band in Corridor.sidewalk_bands(rect, segment.horizontal):
+		for band in _map.lattice().sidewalk_bands(rect, segment.horizontal):
 			# Only the discs that reach this band are handed in: the band's own question is
 			# every tile against every disc, and most of a street's bodies stand on the other
 			# side of it.
@@ -369,7 +369,7 @@ func _she_fits(point: Vector2i) -> bool:
 ## Whether the tile under `at` is in the map, walkable and not closed, asked of the map once per
 ## tile.
 func _tile_open(at: Vector2) -> bool:
-	var tile := WorldMap.tile_of(at)
+	var tile := _map.world_to_tile(at)
 	if not _map.in_bounds(tile):
 		return false
 	var index := tile.y * _map.size_in_tiles().x + tile.x

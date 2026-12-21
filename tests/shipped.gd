@@ -11,7 +11,7 @@ static var _shipped: EventCatalogue = null
 ## The shipped catalogue.
 static func rows() -> EventCatalogue:
 	if _shipped == null:
-		_shipped = EventCatalogue.new(EventCatalogue.shipped_charger_timing())
+		_shipped = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.game())
 	return _shipped
 
 ## **Whether `def` is on the lethal rung of the heat ladder**, read off what its copy at the heat that

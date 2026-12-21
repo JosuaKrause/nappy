@@ -382,7 +382,6 @@ static func _where_the_wall_starts(open: Vector2, shut: Vector2, source: Vector2
 ## take more away. A line from the source to the outline lies inside the outline's bounds with the
 ## source added, so where this is false no line on it can be walled and none need be asked.
 static func _deep_ground_meets(grid: WorldMap, rect: Rect2) -> bool:
-	var size := float(Tuning.TILE_SIZE)
 	var depth := minf(Tuning.THIN_WALL_SHIELD_DEPTH, Tuning.WALL_SHIELD_DEPTH)
 	var first := grid.world_to_tile(rect.position)
 	var last := grid.world_to_tile(rect.end)
@@ -391,8 +390,9 @@ static func _deep_ground_meets(grid: WorldMap, rect: Rect2) -> bool:
 			var tile := Vector2i(x, y)
 			if grid.is_walkable(tile):
 				continue
-			var low := Vector2(tile) * size
-			var high := low + Vector2(size, size)
+			var lies := grid.grid().rect_of(Rect2i(tile, Vector2i.ONE))
+			var low := lies.position
+			var high := lies.end
 			if grid.is_walkable(Vector2i(x - 1, y)):
 				low.x += depth
 			if grid.is_walkable(Vector2i(x + 1, y)):

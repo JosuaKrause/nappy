@@ -1,0 +1,79 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+GRAF3_CITY seed 4242 sites 82, blocks { "RESIDENTIAL": 85, "PARK": 4, "COURTYARD": 4, "FOREST": 2, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 6, "BIG_BUILDING": 4 }
+[RunState] run started, seed=90210
+GRAF3_CITY seed 90210 sites 82, blocks { "RESIDENTIAL": 89, "PARK": 3, "COURTYARD": 4, "FOREST": 1, "QUIET_SQUARE": 1, "CIVIC": 2, "COMMERCIAL": 8, "BIG_BUILDING": 2, "INDUSTRIAL": 5 }
+[RunState] run started, seed=7
+GRAF3_CITY seed 7 sites 80, blocks { "RESIDENTIAL": 87, "PARK": 2, "QUIET_SQUARE": 2, "COURTYARD": 4, "FOREST": 2, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 5, "BIG_BUILDING": 2 }
+[RunState] run started, seed=31337
+GRAF3_CITY seed 31337 sites 80, blocks { "RESIDENTIAL": 87, "PARK": 3, "FOREST": 3, "COURTYARD": 4, "QUIET_SQUARE": 1, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 5, "BIG_BUILDING": 2 }
+[RunState] run started, seed=555
+GRAF3_CITY seed 555 sites 85, blocks { "RESIDENTIAL": 88, "PARK": 3, "FOREST": 3, "COURTYARD": 3, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 6, "BIG_BUILDING": 2 }
+[RunState] run started, seed=1234
+GRAF3_CITY seed 1234 sites 81, blocks { "RESIDENTIAL": 84, "PARK": 3, "FOREST": 3, "COURTYARD": 1, "QUIET_SQUARE": 1, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 6, "BIG_BUILDING": 4 }
+[RunState] run started, seed=98765
+GRAF3_CITY seed 98765 sites 81, blocks { "RESIDENTIAL": 87, "PARK": 3, "QUIET_SQUARE": 1, "COURTYARD": 4, "FOREST": 3, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 5, "BIG_BUILDING": 2 }
+[RunState] run started, seed=2024
+GRAF3_CITY seed 2024 sites 82, blocks { "RESIDENTIAL": 88, "PARK": 3, "FOREST": 2, "COURTYARD": 3, "QUIET_SQUARE": 2, "CIVIC": 2, "COMMERCIAL": 8, "INDUSTRIAL": 5, "BIG_BUILDING": 2 }
+GRAF3 5 a task, day 07, 1 tasks (5 tags): a route passes 0.57 (0.06 on paper), none on 60%, most 4, in view 4.2% of the way, two at once 0.00%
+GRAF3 6 a task, day 07, 1 tasks (6 tags): a route passes 0.70 (0.13 on paper), none on 53%, most 5, in view 5.0% of the way, two at once 0.00%
+GRAF3 8 then 5, day 07, 1 tasks (8 tags): a route passes 0.88 (0.20 on paper), none on 44%, most 5, in view 6.6% of the way, two at once 0.00%
+GRAF3 8 then 6, day 07, 1 tasks (8 tags): a route passes 0.88 (0.20 on paper), none on 44%, most 5, in view 6.6% of the way, two at once 0.00%
+GRAF3 5 a task, day 08, 2 tasks (10 tags): a route passes 0.74 (0.26 on paper), none on 59%, most 5, in view 6.3% of the way, two at once 0.00%
+GRAF3 6 a task, day 08, 2 tasks (12 tags): a route passes 0.84 (0.28 on paper), none on 51%, most 5, in view 6.8% of the way, two at once 0.05%
+GRAF3 8 then 5, day 08, 2 tasks (13 tags): a route passes 0.92 (0.28 on paper), none on 46%, most 5, in view 7.4% of the way, two at once 0.05%
+GRAF3 8 then 6, day 08, 2 tasks (14 tags): a route passes 0.97 (0.31 on paper), none on 46%, most 5, in view 7.7% of the way, two at once 0.09%
+GRAF3 5 a task, day 09, 3 tasks (15 tags): a route passes 1.52 (0.49 on paper), none on 29%, most 5, in view 12.6% of the way, two at once 0.21%
+GRAF3 6 a task, day 09, 3 tasks (18 tags): a route passes 1.88 (0.74 on paper), none on 22%, most 6, in view 15.4% of the way, two at once 0.22%
+GRAF3 8 then 5, day 09, 3 tasks (18 tags): a route passes 1.88 (0.74 on paper), none on 22%, most 6, in view 15.4% of the way, two at once 0.22%
+GRAF3 8 then 6, day 09, 3 tasks (20 tags): a route passes 1.98 (0.76 on paper), none on 21%, most 6, in view 16.0% of the way, two at once 0.29%
+GRAF3 5 a task, day 10, 4 tasks (20 tags): a route passes 1.75 (0.83 on paper), none on 20%, most 8, in view 15.8% of the way, two at once 0.87%
+GRAF3 6 a task, day 10, 4 tasks (24 tags): a route passes 2.17 (0.93 on paper), none on 16%, most 9, in view 18.4% of the way, two at once 1.44%
+GRAF3 8 then 5, day 10, 4 tasks (23 tags): a route passes 2.04 (0.89 on paper), none on 19%, most 9, in view 17.3% of the way, two at once 1.42%
+GRAF3 8 then 6, day 10, 4 tasks (26 tags): a route passes 2.36 (1.03 on paper), none on 15%, most 9, in view 20.1% of the way, two at once 1.50%
+GRAF3 5 a task, day 11, 5 tasks (25 tags): a route passes 2.59 (1.30 on paper), none on 12%, most 9, in view 20.9% of the way, two at once 0.72%
+GRAF3 6 a task, day 11, 5 tasks (30 tags): a route passes 3.15 (1.62 on paper), none on 8%, most 10, in view 24.9% of the way, two at once 0.99%
+GRAF3 8 then 5, day 11, 5 tasks (28 tags): a route passes 2.89 (1.56 on paper), none on 12%, most 10, in view 23.2% of the way, two at once 0.78%
+GRAF3 8 then 6, day 11, 5 tasks (32 tags): a route passes 3.35 (1.68 on paper), none on 7%, most 12, in view 26.6% of the way, two at once 1.12%
+GRAF3 5 a task, day 12, 6 tasks (30 tags): a route passes 3.08 (1.73 on paper), none on 11%, most 9, in view 23.3% of the way, two at once 1.35%
+GRAF3 6 a task, day 12, 6 tasks (36 tags): a route passes 3.62 (1.95 on paper), none on 5%, most 9, in view 27.2% of the way, two at once 1.91%
+GRAF3 8 then 5, day 12, 6 tasks (33 tags): a route passes 3.35 (1.76 on paper), none on 6%, most 9, in view 25.1% of the way, two at once 1.77%
+GRAF3 8 then 6, day 12, 6 tasks (38 tags): a route passes 3.71 (1.99 on paper), none on 4%, most 10, in view 28.0% of the way, two at once 1.99%
+GRAF3 5 a task, day 13, 7 tasks (35 tags): a route passes 3.59 (1.67 on paper), none on 8%, most 11, in view 25.7% of the way, two at once 2.13%
+GRAF3 6 a task, day 13, 7 tasks (42 tags): a route passes 4.36 (2.12 on paper), none on 8%, most 15, in view 31.2% of the way, two at once 3.57%
+GRAF3 8 then 5, day 13, 7 tasks (38 tags): a route passes 3.92 (1.92 on paper), none on 8%, most 13, in view 28.7% of the way, two at once 2.33%
+GRAF3 8 then 6, day 13, 7 tasks (44 tags): a route passes 4.53 (2.17 on paper), none on 8%, most 15, in view 32.3% of the way, two at once 3.69%
+GRAF3 5 a task, day 14, 1 tasks (5 tags): a route passes 0.38 (0.14 on paper), none on 69%, most 2, in view 3.9% of the way, two at once 0.00%
+GRAF3 5 a task, day 14, 3 tasks (15 tags): a route passes 1.23 (0.39 on paper), none on 32%, most 4, in view 11.6% of the way, two at once 0.14%
+GRAF3 5 a task, day 14, 5 tasks (25 tags): a route passes 2.25 (0.83 on paper), none on 22%, most 7, in view 18.4% of the way, two at once 1.20%
+GRAF3 5 a task, day 14, 8 tasks (40 tags): a route passes 4.00 (1.78 on paper), none on 5%, most 14, in view 30.8% of the way, two at once 4.13%
+GRAF3 6 a task, day 14, 1 tasks (6 tags): a route passes 0.43 (0.19 on paper), none on 64%, most 2, in view 4.4% of the way, two at once 0.00%
+GRAF3 6 a task, day 14, 3 tasks (18 tags): a route passes 1.61 (0.65 on paper), none on 25%, most 5, in view 14.3% of the way, two at once 0.66%
+GRAF3 6 a task, day 14, 5 tasks (30 tags): a route passes 2.88 (1.31 on paper), none on 10%, most 9, in view 22.4% of the way, two at once 2.45%
+GRAF3 6 a task, day 14, 8 tasks (48 tags): a route passes 4.70 (2.05 on paper), none on 4%, most 15, in view 35.0% of the way, two at once 4.95%
+GRAF3 8 then 5, day 14, 1 tasks (8 tags): a route passes 0.65 (0.27 on paper), none on 51%, most 3, in view 6.4% of the way, two at once 0.00%
+GRAF3 8 then 5, day 14, 3 tasks (18 tags): a route passes 1.61 (0.65 on paper), none on 25%, most 5, in view 14.3% of the way, two at once 0.66%
+GRAF3 8 then 5, day 14, 5 tasks (28 tags): a route passes 2.61 (1.17 on paper), none on 13%, most 9, in view 21.1% of the way, two at once 1.70%
+GRAF3 8 then 5, day 14, 8 tasks (43 tags): a route passes 4.25 (1.78 on paper), none on 5%, most 15, in view 32.3% of the way, two at once 4.30%
+GRAF3 8 then 6, day 14, 1 tasks (8 tags): a route passes 0.65 (0.27 on paper), none on 51%, most 3, in view 6.4% of the way, two at once 0.00%
+GRAF3 8 then 6, day 14, 3 tasks (20 tags): a route passes 1.73 (0.69 on paper), none on 25%, most 5, in view 14.7% of the way, two at once 0.77%
+GRAF3 8 then 6, day 14, 5 tasks (32 tags): a route passes 3.09 (1.42 on paper), none on 9%, most 9, in view 24.2% of the way, two at once 2.68%
+GRAF3 8 then 6, day 14, 8 tasks (50 tags): a route passes 4.86 (2.13 on paper), none on 4%, most 16, in view 36.1% of the way, two at once 5.30%
+GRAF3_VANS day 7: city a day 34.4, of them seals 28.8; a route has in view 2.73, none on 27%; by block, seen a route: FOREST 0.10  RESIDENTIAL 2.12  COURTYARD 0.05  COMMERCIAL 0.21  PARK 0.06  CIVIC 0.05  INDUSTRIAL 0.12  QUIET_SQUARE 0.02  
+GRAF3_VANS day 8: city a day 35.1, of them seals 30.0; a route has in view 2.47, none on 22%; by block, seen a route: RESIDENTIAL 1.98  COMMERCIAL 0.15  INDUSTRIAL 0.06  FOREST 0.06  PARK 0.12  COURTYARD 0.02  QUIET_SQUARE 0.06  CIVIC 0.02  BIG_BUILDING 0.01  
+GRAF3_VANS day 9: city a day 12.8, of them seals 11.0; a route has in view 1.07, none on 52%; by block, seen a route: PARK 0.10  COMMERCIAL 0.11  RESIDENTIAL 0.69  BIG_BUILDING 0.03  COURTYARD 0.07  QUIET_SQUARE 0.03  INDUSTRIAL 0.03  
+GRAF3_VANS day 10: city a day 16.5, of them seals 14.0; a route has in view 1.16, none on 46%; by block, seen a route: RESIDENTIAL 0.83  PARK 0.08  BIG_BUILDING 0.01  QUIET_SQUARE 0.03  FOREST 0.10  INDUSTRIAL 0.03  COURTYARD 0.04  CIVIC 0.04  
+GRAF3_VANS day 11: city a day 15.2, of them seals 12.6; a route has in view 1.21, none on 40%; by block, seen a route: RESIDENTIAL 0.91  COMMERCIAL 0.05  PARK 0.10  FOREST 0.09  INDUSTRIAL 0.03  QUIET_SQUARE 0.03  BIG_BUILDING 0.01  
+GRAF3_VANS day 12: city a day 14.1, of them seals 11.2; a route has in view 0.80, none on 63%; by block, seen a route: RESIDENTIAL 0.58  INDUSTRIAL 0.11  COMMERCIAL 0.02  QUIET_SQUARE 0.06  BIG_BUILDING 0.01  COURTYARD 0.01  
+GRAF3_VANS day 13: city a day 16.5, of them seals 15.5; a route has in view 1.47, none on 57%; by block, seen a route: RESIDENTIAL 0.93  COURTYARD 0.05  INDUSTRIAL 0.03  PARK 0.18  COMMERCIAL 0.17  QUIET_SQUARE 0.04  FOREST 0.07  
+GRAF3_VANS day 14: city a day 13.2, of them seals 12.1; a route has in view 1.13, none on 56%; by block, seen a route: INDUSTRIAL 0.13  RESIDENTIAL 0.64  FOREST 0.14  COMMERCIAL 0.04  CIVIC 0.01  QUIET_SQUARE 0.08  PARK 0.09  
+-- graffiti_plan_opus_3.gd               252116 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_plan_opus_3.gd. Not a green build.
+
+real	4m23.001s
+user	4m7.824s
+sys	0m2.272s

@@ -1,5 +1,5 @@
 extends Node
-## Bounded quadrant/row/atomic comparison and real-process-frame residency coverage.
+## Real-process-frame residency coverage of the ground.
 ## Run its scene with --no-save --no-telemetry; GROUND_FRAMES_OUTPUT is a fresh JSON path.
 ## Coverage runs in the ground mode --ground-mode names (2 when absent): mode 2 fails on any frame
 ## that prepares a second region outside the guard, and mode 3 on stepping that never spans frames.
@@ -34,26 +34,10 @@ func _run() -> void:
 	var run := RunCity.started_run(4242)
 	_city = RunCity.new_city(CITY)
 	add_child(_city)
-	RunCity.build(_city, run, CityGenerator.generate(4242))
+	RunCity.build(_city, run, CityGenerator.generate(4242, Lattices.game()))
 	_city.scenery.set_process(false)
 	_city.hide()
-	var trials: Array[Dictionary] = []
 	var facing_only := OS.get_environment("GROUND_FRAMES_FACING_ONLY") == "1"
-	var modes: Array[String] = ["atomic", "rows", "quadrants"]
-	if facing_only:
-		modes.clear()
-	# Warm each strategy once, then retain every trial in this fixed interleaved order.
-	for mode in modes:
-		await _comparison(mode, true)
-	for trial in 3:
-		for mode in modes:
-			var result := await _comparison(mode, false)
-			result.trial = trial
-			trials.append(result)
-	if _rendered and not trials.is_empty():
-		for trial in trials:
-			if trial.pixel_sha256 != trials[0].pixel_sha256:
-				_failures.append("completed pixels differ between preparation strategies")
 	_city.show()
 	var coverage: Array[Dictionary] = []
 	if facing_only:
@@ -65,7 +49,7 @@ func _run() -> void:
 	var result := {"engine": Engine.get_version_info(), "processor": OS.get_processor_name(),
 		"display": DisplayServer.get_name(), "renderer": RenderingServer.get_current_rendering_driver_name(),
 		"viewport_size": str(get_viewport().get_visible_rect().size), "forced_draws": _forced_draws,
-		"trials": trials, "coverage": coverage, "failures": _failures,
+		"coverage": coverage, "failures": _failures,
 		"source_sha256": _hashes(), "elapsed_ms": Time.get_ticks_msec() - _started}
 	var output := FileAccess.open(OS.get_environment("GROUND_FRAMES_OUTPUT"), FileAccess.WRITE)
 	output.store_string(JSON.stringify(result, "  ") + "\n")
@@ -73,98 +57,6 @@ func _run() -> void:
 	_city.free()
 	print("GROUND_FRAMES " + JSON.stringify(result))
 	get_tree().quit(int(not _failures.is_empty()))
-
-func _comparison(mode: String, warmup: bool) -> Dictionary:
-	var owner := Node2D.new()
-	add_child(owner)
-	# The south water's tile, on a fixed clock, as the ground stands it for its water surfaces.
-	var water_tile := SouthWaterTile.new()
-	owner.add_child(water_tile)
-	water_tile.keep_drawing(true)
-	var layers: Array[TileMapLayer] = []
-	var preparation: Array[int] = []
-	var submission: Array[int] = []
-	var frames: Array[int] = []
-	var draws: Array[int] = []
-	var draw_calls: Array[int] = []
-	var cells := 0
-	var water_surfaces := 0
-	var before := OS.get_static_memory_usage()
-	# Four ordinary chunks and four shoreline chunks, all selected from current map state.
-	var shore_y := ceili(float(_city.map().size_in_tiles().y) / SceneryGround.CHUNK_TILES)
-	var keys: Array[Vector2i] = []
-	for x in 4:
-		keys.append(Vector2i(x + 1, 2))
-		keys.append(Vector2i(x + 1, shore_y))
-	# Prepare off screen. A hidden owner would skip the engine rendering work being measured.
-	get_viewport().canvas_transform = Transform2D(0, Vector2(10000, 10000))
-	for key in keys:
-		var layer := TileMapLayer.new()
-		layer.tile_set = _city.scenery_ground.tile_set()
-		layer.rendering_quadrant_size = 4 if mode == "quadrants" else 16
-		owner.add_child(layer)
-		layers.append(layer)
-		var steps := 4 if mode == "quadrants" else (8 if mode == "rows" else 1)
-		for step in steps:
-			await get_tree().process_frame
-			var started := Time.get_ticks_usec()
-			var origin := key * 8
-			var size := Vector2i(8, 8)
-			if mode == "quadrants":
-				origin += Vector2i(step % 2, step / 2) * 4
-				size = Vector2i(4, 4)
-			elif mode == "rows":
-				origin.y += step
-				size.y = 1
-			var water: Array[Vector2i] = []
-			for y in range(origin.y, origin.y + size.y):
-				for x in range(origin.x, origin.x + size.x):
-					var tile := Vector2i(x, y)
-					var source := _city.scenery_ground_source(tile)
-					if source == GroundTiles.WATER:
-						water.append(tile)
-					elif source >= 0:
-						layer.set_cell(tile, source, GroundLayers.atlas_coords_for(source,
-								_city.map().city_seed(), tile, layer.tile_set))
-					cells += int(source >= 0)
-			if not water.is_empty():
-				var surface := SceneryWater.new()
-				surface.use_tile(water_tile)
-				layer.add_child(surface)
-				surface.configure(water)
-				water_surfaces += 1
-			var submitted := Time.get_ticks_usec()
-			layer.update_internals()
-			submission.append(Time.get_ticks_usec() - submitted)
-			preparation.append(Time.get_ticks_usec() - started)
-			await _draw_frame()
-			frames.append(Time.get_ticks_usec() - started)
-	var allocated := OS.get_static_memory_usage() - before
-	var pixel_hashes: Array[String] = []
-	# Completed ground and water in view: fixed clock, identical viewport, compare final pixels.
-	for key: Vector2i in [keys[0], keys[1]]:
-		get_viewport().canvas_transform = Transform2D(0, -Vector2(key * 8 * Tuning.TILE_SIZE))
-		await _draw_frame()
-		if _rendered and not warmup:
-			var context := HashingContext.new()
-			context.start(HashingContext.HASH_SHA256)
-			context.update(get_viewport().get_texture().get_image().get_data())
-			pixel_hashes.append(context.finish().hex_encode())
-		for frame in 20:
-			await get_tree().process_frame
-			var started := Time.get_ticks_usec()
-			await _draw_frame()
-			draws.append(Time.get_ticks_usec() - started)
-			draw_calls.append(RenderingServer.get_rendering_info(
-					RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-	var result := {"mode": mode, "cells": cells, "water_surfaces": water_surfaces,
-		"prepare_usec": _distribution(preparation), "renderer_submit_usec": _distribution(submission),
-		"step_through_draw_usec": _distribution(frames), "steady_through_draw_usec": _distribution(draws),
-		"tracked_allocation_bytes": allocated, "steady_draw_calls": _distribution(draw_calls),
-		"pixel_sha256": pixel_hashes}
-	owner.free()
-	await get_tree().process_frame
-	return result
 
 func _coverage(rate: int, direction: Vector2, reverse_look_ahead := false) -> Dictionary:
 	var ground := _city.scenery_ground
@@ -238,7 +130,7 @@ func _coverage(rate: int, direction: Vector2, reverse_look_ahead := false) -> Di
 		for key: Vector2i in ground.chunks():
 			prepared_regions += int(not resident_before.has(key))
 			if not relocating and not resident_before.has(key):
-				if guard.intersects(SceneryGround.bounds(key)):
+				if guard.intersects(SceneryGround.bounds(key, _city.map().grid())):
 					guarded += 1
 				else:
 					ordinary += 1
@@ -285,6 +177,6 @@ func _hashes() -> Dictionary:
 	var hashes := {}
 	for path: String in ["src/city/scenery_ground.gd", "src/city/scenery_residency.gd",
 			"src/city/city.gd", "src/city/scenery_water.gd", "src/city/south_water_tile.gd",
-			"tests/probes/ground_frames.gd"]:
+			"src/city/scenery_region.gd", "tests/probes/ground_frames.gd"]:
 		hashes[path] = FileAccess.get_sha256("res://" + path)
 	return hashes

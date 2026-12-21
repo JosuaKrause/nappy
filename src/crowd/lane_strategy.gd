@@ -32,7 +32,7 @@ var nose := 0.0
 ## that needs a junction box to fit in, and reversing where it stands is the last resort with no
 ## path in it, so a car that drove up to a wall would stand there nose-on and take the street behind
 ## it with it. It has to decide while the last junction is still in front of it, which is what
-## `LaneMover.LOOKAHEAD_TILES` is measured to reach.
+## `LaneMover.Lane.lookahead_tiles()` is measured to reach.
 ##
 ## **A walker acts only on the next tile, because its answer costs a stride.** *(2026-09-19:
 ## "pedestrians should only avoid the area if they cannot reach it physically. right now they give
@@ -259,6 +259,18 @@ func blocked_by_a_figure() -> bool:
 ## Gets out of the way of somebody at `here` going `velocity`, for a kind that does.
 func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 	pass
+
+## **The crowd found her on the road** (`Crowd._horn()`), `_ahead` px ahead of its centre and `_across` px to the side
+## of its line (toward `Vector2(-heading.y, heading.x)`, and less than nothing the other way), where her road's horn
+## is `_seconds` long: told before it is asked whether it sounds its horn, for a kind that answers to her by what it
+## does next. Nothing, for a kind that does not.
+func find_her_ahead(_ahead: float, _across: float, _seconds: float) -> void:
+	pass
+
+## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
+## (`find_her_ahead()`): never, for a kind with no horn.
+func sounds_its_horn_at(_seconds: float) -> bool:
+	return false
 
 ## **Gives way, on this step, to the movers that keep their course** — event figures, event cars and
 ## cordon officers (`SeparationPass`, the map's): changes the step its mover has proposed

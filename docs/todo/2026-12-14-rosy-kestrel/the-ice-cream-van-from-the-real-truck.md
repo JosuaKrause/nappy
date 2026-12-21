@@ -10,6 +10,6 @@
 
 **What is left after the yes:** its picture and its long shadow in the game in place of today's drawing. It is parked and always heads east, so its wheels stay in its one picture. It is 7 pixels taller than today's, so what stands behind it and any mark over it are looked at in a run.
 
-**What stays:** its size on the ground, its place at the kerb and its solidity (24px; the row's arguments are in `docs/EVENTS.md`), today's colors, unless the player prefers the photo's, and every mark that tells the player what it is.
+**What stays:** its size on the ground, its place on the sidewalk (`tools/decisions.sh merry-sparrow`) and its solidity (24px; the row's arguments are in `docs/EVENTS.md`), today's colors, unless the player prefers the photo's, and every mark that tells the player what it is.
 
 **What is judged:** whether the modelled van is read as the same ice cream van at the game's size, with its sales window, and whether it stands in one street with the modelled cars. It is shown on the master pull request of the entry brisk-toad.

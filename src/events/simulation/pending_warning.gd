@@ -99,8 +99,9 @@ func tick(delta: float, her: Vector2) -> bool:
 
 ## How far down her line, past just out of sight, a place may be moved to reach its ground or a
 ## walkable tile, in tiles — two streets' widths, which carries it across the carriageway of a
-## cross street and the junction it makes.
-const FURTHER_TILES := Tuning.STREET_WIDTH * 2
+## cross street and the junction it makes, on the widest street of the city.
+static func _further_tiles(map: CityMap) -> int:
+	return map.lattice().widest_street() * 2
 
 ## **How far her view can come while `row`'s badge is up alone**, in px: her running the whole of its
 ## `warned_for()` (`Tuning.RUN_SPEED`), and the camera's lead ahead of her
@@ -115,14 +116,15 @@ static func reach_during_the_badge(row: EventDef) -> float:
 # ------------------------------------------------------------ down her line ---
 
 ## How far to either side of her line a place down it may be moved to reach its ground, in tiles —
-## a street's width, which reaches from any lane of a corridor to both of its sidewalks.
-const LATERAL_TILES := Tuning.STREET_WIDTH
+## the widest street's width, which reaches from any lane of a corridor to both of its sidewalks.
+static func _lateral_tiles(map: CityMap) -> int:
+	return map.lattice().widest_street()
 
 ## Where a row that comes down her own line (`cyclist`, `loose_dog`) is created: just out of sight in
 ## `direction` from her (`SpawnSiting.just_out_of_sight()`), on the nearest ground
 ## `def.ground_kinds()` names — a sidewalk or a square — and still out of sight there. Moved
-## sideways first, within `LATERAL_TILES`, and where there is none level with that point — the
-## carriageway of a cross street is ahead — further down her line, within `FURTHER_TILES`, never
+## sideways first, within `_lateral_tiles()`, and where there is none level with that point — the
+## carriageway of a cross street is ahead — further down her line, within `_further_tiles()`, never
 ## nearer. `Vector2.INF` where there is none.
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
@@ -154,18 +156,31 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, her, direction)
 	if not map:
 		return ahead
-	var along := direction * Tuning.TILE_SIZE
-	var across := Vector2(-direction.y, direction.x) * Tuning.TILE_SIZE
-	for further in FURTHER_TILES + 1:
-		var level := ahead + along * float(further)
-		for step in LATERAL_TILES + 1:
+	var grid := map.grid()
+	var across := Vector2(-direction.y, direction.x)
+	var lateral := _lateral_tiles(map)
+	for further in _further_tiles(map) + 1:
+		var level := ahead + direction * _tiles_on(grid, ahead, direction, further)
+		for step in lateral + 1:
 			for side: float in [1.0, -1.0]:
-				var at := level + across * (float(step) * side)
+				var at := level + across * side * _tiles_on(grid, level, across * side, step)
 				if _may_stand(siting, asked, map, row, at):
 					return at
 				if step == 0:
 					break
 	return Vector2.INF
+
+## **How far from `from` the same part of the tile `tiles` on is, the way `way` goes**, in px: tiles across a street
+## are not all one size, so a place as far into each of them is not a step of one length (`TileGrid`). Counted
+## along the axis `way` mostly goes.
+static func _tiles_on(grid: TileGrid, from: Vector2, way: Vector2, tiles: int) -> float:
+	var along_y := absf(way.y) > absf(way.x)
+	var axis := grid.axis(along_y)
+	var place := from.y if along_y else from.x
+	var here := axis.index_at(place)
+	var there := here + tiles * (1 if (way.y if along_y else way.x) > 0.0 else -1)
+	return absf(axis.start_of(there) - axis.start_of(here)
+			+ (place - axis.start_of(here)) * (axis.size_of(there) / axis.size_of(here) - 1.0))
 
 ## **How far along the way from `from` to `to` `row` may be created with every point of the way before it
 ## out of her sight too**: the point nearest `to` that the run of places out of her sight, which starts
@@ -216,7 +231,7 @@ static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 
 ## Where a pursuer the director sends at her down her heading (`charging_dog`, on the day it teaches
 ## the run) is created: just out of sight along `direction` from her, or further out along it up to
-## `FURTHER_TILES` to the first point it may stand on (`CityMap.passable()`, as the row walks) still
+## `_further_tiles()` to the first point it may stand on (`CityMap.passable()`, as the row walks) still
 ## out of sight. It comes at her in a straight line from there, stopped by what stops her, so nothing
 ## about its ground is asked but that it can stand on it. `Vector2.INF` where there is none; `map`
 ## null is open ground.
@@ -229,7 +244,7 @@ static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, directi
 	if not map:
 		return ahead
 	var step := direction * (Tuning.TILE_SIZE * 0.5)
-	for further in FURTHER_TILES * 2 + 1:
+	for further in _further_tiles(map) * 2 + 1:
 		var at := ahead + step * float(further)
 		if siting.allows(SpawnSiting.Rule.OPEN_TO_IT, asked, at) \
 				and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):
@@ -299,9 +314,8 @@ static func in_its_lane(row: EventDef, her: Vector2, lane: Vector2, going: Vecto
 ## it: half a tile in from the map's edges, where `in_its_lane()` holds a place.
 static func lane_ends(map: CityMap, going: Vector2) -> Vector2:
 	var vertical := absf(going.y) > absf(going.x)
-	var size := map.size_in_tiles()
-	var tiles := size.y if vertical else size.x
-	return Vector2(Tuning.TILE_SIZE * 0.5, tiles * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5)
+	var extent := map.world_size().y if vertical else map.world_size().x
+	return Vector2(Tuning.TILE_SIZE * 0.5, extent - Tuning.TILE_SIZE * 0.5)
 
 # ------------------------------------------------------- what a caller asks ---
 

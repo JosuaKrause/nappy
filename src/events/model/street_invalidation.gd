@@ -8,7 +8,9 @@ extends RefCounted
 ## junction box she crosses (`WayAcrossRule`), her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
-## that closes ground (`MainRoadOpenRule`); on a day's walk, one sidewalk of every street of her routes kept
+## that closes ground (`MainRoadOpenRule`); no standing body over the foot of one of the city's fixtures
+## (`FixtureGroundRule`); no row put down on ground a seal or the region wall's bodies
+## take (`SharedGroundRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
@@ -60,6 +62,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
+	_rules.append(FixtureGroundRule.new(map))
+	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)
 	_way_rule = WayAcrossRule.new(_ground)
@@ -220,7 +224,7 @@ static func _a_beat_reaches_a_way_out(plan: EventPlan, map: CityMap) -> bool:
 	# past `to` without ever landing on it.
 	var at := from
 	for _step in maxi(absi(to.x - from.x), absi(to.y - from.y)) + 1:
-		if CityMap.junction_at(at) != Vector2i(-1, -1) or _a_side_route_opens_off(map, at):
+		if map.lattice().junction_at(at) != Vector2i(-1, -1) or _a_side_route_opens_off(map, at):
 			return true
 		at += step
 	return false
@@ -241,7 +245,7 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 	if inward == Vector2i.ZERO:
 		return false
 	var at := tile
-	for _across in Tuning.SIDEWALK_WIDTH:
+	for _across in map.lattice().sidewalk():
 		at += inward
 		if map.tile_at(at) != GameEnums.TileType.SIDEWALK:
 			break
@@ -260,7 +264,8 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 ## protecting:
 ##
 ## - `EventScheduler.EVENT_SPACING_ANY` — nothing is ever drawn inside anything else. Two tiles, thousands of
-##   candidates, so refusing costs a re-roll and nothing else.
+##   candidates, so refusing costs a re-roll and nothing else. Asked here among the placed rows; what
+##   stands besides them, the seals and the region wall's bodies, is `SharedGroundRule`'s to ask of.
 ## - **Nothing else happens inside a lethal event's field.** `Tuning.validate_event()` states the
 ##   telegraph contract *per event* and the player experiences the sum, so at one event per block
 ##   "walk out of this radius" can quietly mean "walk into the next one". For a row that only costs

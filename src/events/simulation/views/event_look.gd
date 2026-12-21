@@ -92,7 +92,7 @@ var _picture := Vector4i(-1, 0, 0, 0)
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, which is why the key
 ## below names every time-varying thing `draw()` and `draw_body()` read rather than a plausible
-## subset, and why `_picture_never_settles()` stands beside it for the three cases whose picture is
+## subset, and why `_picture_never_settles()` stands beside it for the few cases whose picture is
 ## a continuous function of the clock and could not be named by a key at all.
 ##
 ## The key is stored on every drawn frame whether or not it asked for a draw, so the *transition out of*
@@ -170,19 +170,15 @@ const SWELL_STEPS := 128.0
 ## Whether this row's picture keeps moving between one tick and the next whatever the key says, so
 ## that gating it on the key at all would freeze an animation.
 ##
-## Two, and each is a continuous function of the clock rather than a frame chosen from a set: a
-## **flock**, whose eleven birds each hold their own position, lift and wingbeat phase; and a **burning
-## building**, whose every flame is sized off `sin(age × k)` and is drawn rather than authored, so
-## no part of a street fire's picture holds still but its smoke. Every one of them is a handful of
+## One here: a **flock**, whose eleven birds each hold their own position, lift and wingbeat phase, a
+## continuous function of the clock rather than a frame chosen from a set. It is a handful of
 ## instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
-## with the ground it covers in a way no key can name adds itself in its override (`FigureLook`'s
-## schoolchildren and street chase while they run).
+## in a way no key can name adds itself in its override (`FigureLook`'s
+## schoolchildren and street chase while they run, `FireLook`'s fire that burns where it stands).
 func _picture_never_settles() -> bool:
-	if not event.birds().is_empty():
-		return true
-	return _look.picture() == EventDef.Look.BURNING_BUILDING
+	return not event.birds().is_empty()
 
 ## Which of its two idle frames the event's own picture shows right now, for the key: false for a
 ## look whose own canvas draws no idle frame. **Only the looks that actually read an idle timer
@@ -195,18 +191,18 @@ func _picture_never_settles() -> bool:
 func _idle_frame_in_key() -> bool:
 	return false
 
+## Whether the stride is in its stepping half, for the key (`gait_is_stepping()`). A look that draws
+## one picture through the whole stride leaves it out.
+func _stride_in_key() -> bool:
+	return gait_is_stepping()
+
 ## Which heading the next draw would pick the event's eight-view sector from.
 ##
-## Ordinarily `EventInstance.facing_now()`. Two exceptions. A robber who has not noticed her yet:
-## `PursuerLook._draw_robber()` picks his view from `robber_waiting_heading()` — her position,
-## whenever anything has told the event where she is and nothing built stands between them — rather
-## than from the alley he was
-## sited facing, so the key has to read the same thing or the one turn in the game that happens
-## without the body moving would never reach the screen. And a roadblock guard still standing at his
-## band, who is drawn facing out from his post (`RoadblockLook._drawn_heading()`).
+## Ordinarily `EventInstance.facing_now()`. Two exceptions, each its own look's: a robber who has not noticed
+## her yet watches her (`PursuerLook._drawn_heading()`), and a roadblock guard still standing at his band is
+## drawn facing out from his post (`RoadblockLook._drawn_heading()`). The key reads the same thing the drawing
+## does, or a turn that happens without the body moving would never reach the screen.
 func _drawn_heading() -> Vector2:
-	if _look.picture() == EventDef.Look.ROBBER and event.is_waiting():
-		return robber_waiting_heading()
 	return event.facing_now()
 
 ## Which pose `RankLook._draw_protest()` is standing its rank in: 0 for anything that is not a
@@ -244,7 +240,7 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_gone() else 0)
 	flags = flags * 2 + (1 if EventFootprints.hidden_by_its_hold(event) else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
-	flags = flags * 2 + (1 if gait_is_stepping() else 0)
+	flags = flags * 2 + (1 if _stride_in_key() else 0)
 	# The normal dog alone tells its two steps apart (`EventPictures.dog_picture()`), so only its
 	# two looks carry the stride's half: every other family draws the same picture in both halves.
 	var three_pose_dog := picture in [EventDef.Look.DOG_WALKER, EventDef.Look.LOOSE_DOG]
@@ -290,7 +286,8 @@ func _beside_the_figure(_view: String, _mirrored: bool) -> int:
 	return 0
 
 ## What the ground the event has covered has brought its figure to, for the key: the lift of its bob, in
-## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in.
+## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in, and one
+## whose wheels roll the drawing those owe (`EventVehicleLook`).
 func _step_in_key() -> int:
 	return roundi(current_bob() * BOB_STEPS_PER_PX)
 
@@ -326,8 +323,9 @@ func draw() -> void:
 
 ## Gives the event its shadow node, once, when it is made: the shadow of what it draws on its own
 ## canvas is drawn from the shadow page by this child, each draw putting down what it casts
-## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own
-## (a slice, the band, the far guard), which fills its polygons itself.
+## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own:
+## a slice fills its polygons itself, and a guard standing in the street (`RoadblockLook`) has a
+## shadow node of its own.
 func stand_its_shadow() -> void:
 	if _shadow == null:
 		_shadow = _drawer.shadow_under(event)
@@ -356,12 +354,13 @@ func _mark_has_its_own_node() -> bool:
 ## Apart from `draw()` so `EntityHalo` can ride the same lift: a walking entity's ring of
 ## re-drawn bodies has to bob with it, or the outline slides off the sprite it is meant to trace.
 ##
-## **A vehicle rolls rather than strides**: a look in `EventPictures.WHEELS_BY_LOOK` rides
+## **A vehicle rolls rather than strides**: one that `EventPictures.rolls_on_its_wheels()` rides
 ## `WheelBob.lift()` over the ground it has covered while it is covering any, about a pixel on the
 ## body alone — see `_draw_eight_view()` for the wheels it leaves on the ground — and sits still the
-## tick it stops.
+## tick it stops. One rendered from a model rides that bob on the steps of its wheels
+## (`EventVehicleLook.current_bob()`).
 func current_bob() -> float:
-	if EventPictures.WHEELS_BY_LOOK.has(_look.picture()):
+	if EventPictures.rolls_on_its_wheels(_look.picture()):
 		return WheelBob.lift(event.path_travelled()) if event.gait_is_moving() else 0.0
 	if event.pursues() or event.is_on_its_way_out():
 		return -absf(sin(event.path_travelled() * EventPictures.BOB_PER_PX)) \
@@ -449,18 +448,23 @@ func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
 		sector: int, ground: float, at := Vector2.ZERO) -> void:
 	_drawer.stand(canvas, figure.picture(pose, sector, ground),
-			at - Vector2(0.0, current_bob()) + figure.foot())
+			at - Vector2(0.0, current_bob()) + figure.foot(), Vector2.ZERO,
+			figure.is_mirrored(pose, sector))
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
 ## cast to the event's shadow node from the event's own canvas. Where the event has no node
-## (`--polygon-shadows`), its body shadow, since a rendered shadow is on the shadow page alone. Nothing on
-## any other canvas, as for every shadow (`_stands_on()`).
+## (`--polygon-shadows`), a shadow filled in its place, since a rendered shadow is on the shadow page alone: its
+## body's, or the disc of `radius` where he is not the event's own body. Nothing on any other canvas, as for
+## every shadow (`_stands_on()`).
 func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
-		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	if _shadow == null:
+		sector: int, ground: float, at := Vector2.ZERO, radius := 0.0) -> void:
+	if _shadow != null:
+		if canvas == event:
+			figure.cast_on(_shadow, pose, sector, ground, at)
+	elif radius > 0.0:
+		_draw_shadow(canvas, at - Vector2(0.0, current_bob()), radius)
+	else:
 		_draw_body_shadow(canvas, at - Vector2(0.0, current_bob()))
-	elif canvas == event:
-		figure.cast_on(_shadow, pose, sector, ground, at)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
@@ -475,12 +479,19 @@ func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFi
 func _draw_body_shadow(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 	_put_down_shadow(canvas, shadow_ovals(origin), shadow_polygons(origin))
 
-## The ground this row's body shadow covers with its node at `origin`, what `_draw_body_shadow()`
-## fills: one `GroundShape` outline per solid piece of its stance, none for a look that casts no
+## The ground this row's shadow covers with its node at `origin`: the long shadows its node casts where its
+## figures are drawn from a model (`_cast_modelled()`), and otherwise what `_draw_body_shadow()`
+## fills, one `GroundShape` outline per solid piece of its stance, none for a look that casts no
 ## shadow (`LookSpec.casts_a_shadow()`). Read by the debug view's shadow layer (`DebugLayers`,
 ## through `EventInstance.shadow_outlines()`) at the event's own position, so the layer and the
 ## shadow cannot disagree.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if _shadow != null and not EventPictures.modelled(_look.picture()).is_empty():
+		return _shadow.outlines(origin)
+	return _body_shadow_outlines(origin)
+
+## `shadow_outlines()` of its body alone, for a look whose figures cast theirs beside it.
+func _body_shadow_outlines(origin: Vector2) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	if not _look.casts_a_shadow():
 		return outlines
@@ -673,10 +684,10 @@ func drawn_rect_now() -> Rect2:
 		rect = rect.merge(Rect2(Vector2(minf(behind, 0.0), -8.0),
 				Vector2(absf(behind), 6.0)).grow(1.0))
 	rect.position.y += current_bob()
-	var figure := EventPictures.modelled(_look.picture())
-	if figure != null:
+	var figures := EventPictures.modelled(_look.picture())
+	for figure in figures:
 		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
-		rect = rect.merge(figure.box().grow(trail))
+		rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.box()).grow(trail))
 	if event.rim() != null:
 		rect = rect.grow(EntityHalo.HALO_MARGIN)
 	var mark := mark_rect()
@@ -685,8 +696,8 @@ func drawn_rect_now() -> Rect2:
 	var front := _front_box()
 	if front.has_area():
 		rect = rect.merge(front)
-	if figure != null:
-		rect = rect.merge(figure.shadow_box().grow(trail))
+	for figure in figures:
+		rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per

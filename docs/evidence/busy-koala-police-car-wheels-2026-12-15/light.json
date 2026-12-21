@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Day 8: the police car drives up to a red light, waits, and drives on past her, among the crowd's cars",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    1648,
+    2768
+   ]
+  },
+  "start": {
+   "world": [
+    2000,
+    2832
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "route_seed": 1
+   }
+  ],
+  "background": {
+   "crowd": true
+  }
+ },
+ "playback": {
+  "walk": "30p",
+  "duration": 26,
+  "capture_at": 2,
+  "observations": [],
+  "settled_camera": true
+ }
+}

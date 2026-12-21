@@ -9,6 +9,21 @@ description: Rules for the city — the lattice and what may change about it, ti
 
 - **The lattice is fixed for the run.** Only a block's purpose changes, along the arc planned for
   it, and no purpose change moves a walkable tile.
+- **Where a street starts and how wide it is are asked of `StreetLattice`**, for the street that is
+  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it. **A middle, a curb, a lane's line and half a
+  tile across a street are asked in px of its `StreetSection`**: a sidewalk and a road have a width in px each and their
+  tiles share it out, so none of them is a count times 32. No check sees a half of one written as
+  `Tuning.TILE_SIZE * 0.5`; a suite asks on `Lattices.the_players_streets()`, whose tiles across a street are not 32 px.
+- **Which tile a place is in, and where a tile lies in px, are asked of the map's grid** (`WorldMap.grid()`, `TileGrid`):
+  no reader divides a place by a tile's size or multiplies a tile's number by it. `tools/check_tile_arithmetic.py` holds
+  it, with a table of the lengths and the files still to convert.
+- **The street trees and the crossings' lamps are asked of the map's fixtures** (`WorldMap.fixtures()`, `CityFixtures`; a precinct's posts are in
+  `CityMap.index_posts()`'s record and the main road's traffic lights are the city's): which there are, the tiles the day is refused for them, the streets that have one, the nearest to a
+  place. A lamp stands in a junction's box and is on no street (`Fixture.is_on_a_street()`). Only that object asks a placer (`StreetTrees.planted()`,
+  `StreetFixturePlan.lamps_at_crossings()`), once, when the map is finished (`CityMap.lay_fixtures()`);
+  whatever changes what stands after that lays them again, and no reader asks a placer past it.
+- **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
+  a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.
 - **Closures and events are checked before they are accepted, never repaired afterwards.**
 - **Anything new that closes a street goes through `ClosurePlanner`.** `tools/check_closure_writers.py` holds it.
@@ -63,18 +78,24 @@ why the absent streets are a set of segment keys and `closed_tile_set()` is a se
 
 ## No building is one tile high
 
-**Every building piece the generator stands is at least `CityGenerator.MIN_BUILDING_ROWS` (2) rows
-deep: one row of wall and one row of roof at the minimum, and that holds for the pieces of a
+**Every building piece the generator stands is at least its lot's least rows deep, the one number
+`CityGenerator.MIN_BUILDING_ROWS` (2) unless `generate()` is handed another (one row of wall and one of
+roof at the minimum, one floor and two rows of roof at 4), asked of `CityGenerator._least_rows_in()`, and that holds for the pieces of a
 courtyard, the strips beside an archway or an alley and every other cut** (the player's words, inbox #1957 in minty-gecko). A roof with no wall or a wall with no roof is a strip and not a
 building. **Only the depth, what shows as height on the screen, is held; that width is free is this skill's own
 reading of the rule, not the player's, and open to overturn** (a one-wide, four-deep piece is a narrow building).
 
-- **A cut that would leave a one-row piece is laid differently, and the piece is never dropped**: a
-  solid tile with no building over it is a wall she walks through unseen. `_court_rect()` keeps two
-  rows of building north of a court, and `_without_one_row_pieces()` joins any other one-row piece to
-  its neighbor above or below, the same tiles in recut pieces.
+- **A cut that would leave a shallow piece is laid differently, and the piece is never dropped**: a
+  solid tile with no building over it is a wall she walks through unseen. `_court_rect()` keeps the
+  rows of building a court's block leaves north and south of it (never more than the least), and
+  `_without_shallow_pieces()` joins any other shallow piece to its neighbor above or below, the same
+  tiles in recut pieces. The one exception to joining is the pair beside her doorstep: where one cannot
+  hold the least rows it is a front yard (`CityMap.front_yard_lots()`), marked on the map as unwalkable
+  ground that no building stands over, so with no body (her body against a wall is the `Building` over a
+  lot): there is none on today's blocks, and where a lattice makes one the step that draws the yard stands
+  its body; a reader that must put something over every solid tile asks `front_yard_lots()` as well.
 - **A new source of holes or lots needs no rule of its own** when its pieces reach `CityMap.building_lots()`
-  through a block's carved rects; `_without_one_row_pieces()` runs over every block's pieces. A lot
+  through a block's carved rects; `_without_shallow_pieces()` runs over every block's pieces. A lot
   added any other way (a dead end's plug, a recipe's authored lot) is held to the same depth by hand.
 - **`tests/test_generator.gd` holds it over many seeds** and asserts the tiles are still covered
   exactly once, and `tests/probes/no_one_tile_buildings.gd` prints how many pieces a sweep leaves

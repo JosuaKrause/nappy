@@ -1,0 +1,40 @@
+== 1. plan-opus.md 4.2: 'a route of three blocks has the same events and the same people as today, 30 percent further apart' ==
+the crowd is a number of people in a box of 1600 px a side round her (CROWD_FIELD_RADIUS 800),
+whatever the lattice: [200, 150, 42, 70] walkers and [34, 26, 8, 16] cars by act. Street in that box, mid-map:
+  today, block 8, streets 6 and 6      11429 px of street (1.00 of today's), so 1.00 times today's walkers and cars on each px of street; a walk of three blocks is 1.00 to 1.00 of today's long
+  plan Q, block 8, streets 7 up        11048 px of street (0.97 of today's), so 1.03 times today's walkers and cars on each px of street; a walk of three blocks is 1.07 to 1.00 of today's long
+  block 10 on plan Q's streets          9706 px of street (0.85 of today's), so 1.18 times today's walkers and cars on each px of street; a walk of three blocks is 1.21 to 1.14 of today's long
+  block 12 on plan Q's streets          8655 px of street (0.76 of today's), so 1.32 times today's walkers and cars on each px of street; a walk of three blocks is 1.36 to 1.29 of today's long
+  block 16 on plan Q's streets          7115 px of street (0.62 of today's), so 1.61 times today's walkers and cars on each px of street; a walk of three blocks is 1.64 to 1.57 of today's long
+  (arithmetic: the box's corridors are counted as fractions; the crowd's own measures of the balance skill are a run's)
+
+== 2. plan-opus.md 4.2 and 4.6 ('OUT_OF_SIGHT keeps its pixels', 'nothing pops in: nothing changes') against 4.5 (the leads asked of the camera) ==
+OUT_OF_SIGHT 420: the far corner of the view is 367 px from her, and the look-ahead (46, 0.7 of it up and down the screen) pushes it to 408 across and 384 up
+  plan-opus.md 4.5, walking across: a lead of 176: the far corner is 528 px from her, +108 against OUT_OF_SIGHT; the view ends 496 px ahead of her and 144 behind
+  plan-opus.md 4.5, walking up or down: a lead of 120: the far corner is 439 px from her, +19 against OUT_OF_SIGHT; the view ends 300 px ahead of her and 60 behind
+  design-fable.md 3.5, walking up or down: a lead of about 110: the far corner is 432 px from her, +12 against OUT_OF_SIGHT; the view ends 290 px ahead of her and 70 behind
+  a pursuer at the band's top (148 px/s against her 92) closes 144 px in 2.6 s and 274 px in 4.9 s
+  readers of Stroller.CAMERA_LOOK_AHEAD in src/: autoload/tuning.gd, city/blackout.gd, city/city.gd, crowd/car_strategy.gd, events/simulation/event_director.gd, events/simulation/pending_warning.gd, events/simulation/walk_siting.gd, main.gd, world/visible_view.gd
+
+== 3. plan-opus.md 4.1 and its question: 'a screen shows 0.66 of a block' ==
+  block  8: the screen's area over a block and its street's 1.15 (plan-opus.md's figure); along the screen 1.43 periods wide and 0.80 high; a block itself is 256 px of the screen's 640 by 360
+  block 10: the screen's area over a block and its street's 0.83 (plan-opus.md's figure); along the screen 1.18 periods wide and 0.70 high; a block itself is 320 px of the screen's 640 by 360
+  block 12: the screen's area over a block and its street's 0.66 (plan-opus.md's figure); along the screen 1.05 periods wide and 0.62 high; a block itself is 384 px of the screen's 640 by 360
+  block 16: the screen's area over a block and its street's 0.44 (plan-opus.md's figure); along the screen 0.87 periods wide and 0.51 high; a block itself is 512 px of the screen's 640 by 360
+
+== 4. plan-opus.md 3.3 and 5.4: 'a paving slab 0.64 by 0.664 m, 16 by 10.7 (two by three to a tile)' ==
+a joint one pixel wide, centred on each slab's edge, as shares of the two pixel rows it lies on:
+  3 slabs to a tile (10.67 px each): at  0.00: row 31 0.50, row 0 0.50; at 10.67: row 10 0.83, row 11 0.17; at 21.33: row 20 0.17, row 21 0.83
+  2 slabs to a tile (16.00 px each): at  0.00: row 31 0.50, row 0 0.50; at 16.00: row 15 0.50, row 16 0.50
+  4 slabs to a tile (8.00 px each): at  0.00: row 31 0.50, row 0 0.50; at  8.00: row 7 0.50, row 8 0.50; at 16.00: row 15 0.50, row 16 0.50; at 24.00: row 23 0.50, row 24 0.50
+  three to a tile lays its three joints three ways; two or four to a tile lay every joint the same way
+
+== 5. plan-opus.md 5.8: 'twice as large each way and half as many on a facade: the buildings' page about doubles' ==
+  the page holds 82 pictures, each once however many a front draws: {'wall, window, door, shop, roof edge, fire escape': 40, 'one of a kind (power station, home door, portico)': 11, 'poster, graffiti': 20, 'on a roof': 11}
+  a part twice as large each way is four times the pixels; how many of it a front draws is not on the page
+
+== 6. plan-opus.md 8, option 1: a block of 10 ==
+  block  8: a street's three sections (StreetLocations.SECTION_ENDS, thirds rounded) [3, 2, 3] tiles = [96, 64, 96] px; front bays of 64: 4; route cells of 2: 4; a van of 85.9 fits a section: False; the fire truck of 111.3: False
+  block 10: a street's three sections (StreetLocations.SECTION_ENDS, thirds rounded) [3, 4, 3] tiles = [96, 128, 96] px; front bays of 64: 5; route cells of 2: 5; a van of 85.9 fits a section: True; the fire truck of 111.3: False
+  block 12: a street's three sections (StreetLocations.SECTION_ENDS, thirds rounded) [4, 4, 4] tiles = [128, 128, 128] px; front bays of 64: 6; route cells of 2: 6; a van of 85.9 fits a section: True; the fire truck of 111.3: True
+  block 16: a street's three sections (StreetLocations.SECTION_ENDS, thirds rounded) [5, 6, 5] tiles = [160, 192, 160] px; front bays of 64: 8; route cells of 2: 8; a van of 85.9 fits a section: True; the fire truck of 111.3: True

@@ -1,0 +1,108 @@
+extends RefCounted
+## **A street fixture as it is drawn** (`FixtureSprite`): which picture a lamp shows for the way it faces and
+## that it stands on its foot, the long shadow it casts, that it has no body, and when it is drawn again.
+##
+## It is handed a lamp made here and a drawer that records what it is told to lay
+## (`tests/recording_scenery_drawer.gd`), as the city hands it both. Where the foot lies is judged by the
+## pictures' own pixels and never by the table that says it (`FixtureKinds`).
+
+const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
+const ShadowChildren := preload("res://tests/shadow_children.gd")
+const UI := preload("res://tests/ui_screens.gd")
+
+const WORD_OF: Dictionary[Vector2i, String] = {Vector2i.DOWN: "south", Vector2i.RIGHT: "east",
+		Vector2i.UP: "north", Vector2i.LEFT: "west"}
+const AT := Vector2(1240, 860)
+
+func run(t: TestRunner) -> void:
+	for way in WORD_OF:
+		await _test_a_lamp_stands_on_its_foot_turned_its_way(t, way)
+	await _test_it_is_drawn_once_while_it_stands(t)
+	await _test_polygon_shadows_take_the_shadow_node_away(t)
+
+static func _lamp(way: Vector2i, library: AtlasLibrary, drawer: SceneryDrawer) -> FixtureSprite:
+	return FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP, AT, Vector2i(38, 26), way),
+			library, drawer)
+
+## The picture of its way is laid with its base centered on the place and its lowest solid row within a few px
+## of it, the arm reaching over the side it faces; its shadow is that way's and starts at the foot, running west
+## and south; and everything drawn lies in the bounds the scenery residency keeps it by.
+func _test_a_lamp_stands_on_its_foot_turned_its_way(t: TestRunner, way: Vector2i) -> void:
+	var library := ShadowChildren.library()
+	var drawer := RecordingSceneryDrawer.new()
+	var lamp := _lamp(way, library, drawer)
+	t.add_child(lamp)
+	await UI.frames(t, 2)
+	var name := "illustrated/street-fixtures/street_lamp_%s" % WORD_OF[way]
+	t.check(lamp.position == AT, "a lamp stands at its fixture's place")
+	t.check(lamp.find_children("*", "CollisionObject2D", true, false).is_empty(), "and has no body")
+	var shown := drawer.shown_on(lamp)
+	t.check(shown.size() == 1 and shown[0].texture == library.region(StringName(name)),
+			"facing %s it shows %s" % [way, name])
+	var rect: Rect2 = shown[0].rect
+	var image := Image.load_from_file(ProjectSettings.globalize_path("res://art/%s.png" % name))
+	t.check(image != null and rect.size == Vector2(image.get_size()), "at the picture's own size (%s)" % rect)
+	var low := _lowest_solid_row(image)
+	var below := rect.position.y + float(low)
+	t.check(below >= 0.0 and below <= 6.0, "its lowest solid row lies %.1f px below its place (0 to 6)" % below)
+	var base := rect.position.x + _middle_of_row(image, low - 2)
+	t.check(absf(base) <= 1.5, "and its base is centered %.1f px off it (1.5)" % base)
+	var reach := rect.get_center().x
+	t.check(absf(reach) <= 1.5 if way.x == 0 else signf(reach) == float(way.x) and absf(reach) > 5.0,
+			"the arm reaches toward %s (the picture's middle %.1f px beside the foot)" % [way, reach])
+	var shadows := ShadowChildren.of(lamp)
+	t.check(shadows.size() == 1
+			and library.pictures_asked().has(StringName("illustrated/long-shadows/street_lamp_%s" % WORD_OF[way])),
+			"it casts the long shadow of its way")
+	var cast := shadows[0].outlines(Vector2.ZERO)
+	t.check(cast.size() == 1, "which is one picture")
+	var shadow := Rect2(cast[0][0], cast[0][2] - cast[0][0])
+	t.check(shadow.position.x < -50.0 and shadow.end.x >= 0.0 and shadow.end.x <= 10.0
+			and shadow.position.y >= -8.0 and shadow.position.y <= 0.0 and shadow.end.y > 50.0,
+			"starting at the foot and running west and south of it (%s)" % shadow)
+	var bounds := lamp.residence().bounds()
+	t.check(bounds.encloses(Rect2(rect.position + AT, rect.size))
+			and bounds.encloses(Rect2(shadow.position + AT, shadow.size)),
+			"and the bounds it is kept by hold the picture and the shadow (%s)" % bounds)
+	lamp.free()
+
+## Nothing in it moves, so it is laid once while it stands near the view; far away it lays nothing, and back
+## near the view it is laid again.
+func _test_it_is_drawn_once_while_it_stands(t: TestRunner) -> void:
+	var drawer := RecordingSceneryDrawer.new()
+	var lamp := _lamp(Vector2i.RIGHT, ShadowChildren.library(), drawer)
+	t.add_child(lamp)
+	await UI.frames(t, 12)
+	t.check(drawer.draws.size() == 1, "standing near the view it is laid once (%d)" % drawer.draws.size())
+	lamp.residence().set_resident(false)
+	await UI.frames(t, 2)
+	t.check(drawer.draws.size() == 1, "far from the view it lays nothing")
+	lamp.residence().set_resident(true)
+	await UI.frames(t, 2)
+	t.check(drawer.draws.size() == 2, "and near it again it is laid again (%d)" % drawer.draws.size())
+	lamp.free()
+
+func _test_polygon_shadows_take_the_shadow_node_away(t: TestRunner) -> void:
+	var lamp := _lamp(Vector2i.UP, ShadowChildren.library(true), RecordingSceneryDrawer.new())
+	t.add_child(lamp)
+	await UI.frames(t, 2)
+	t.check(ShadowChildren.of(lamp).is_empty(), "drawn as polygons a lamp has no shadow node")
+	lamp.free()
+
+## The lowest row of `image` with a solid pixel (alpha over half).
+static func _lowest_solid_row(image: Image) -> int:
+	for y in range(image.get_height() - 1, -1, -1):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.5:
+				return y
+	return -1
+
+## The middle of the solid pixels of `row`, in px from the picture's left edge.
+static func _middle_of_row(image: Image, row: int) -> float:
+	var first := -1
+	var last := -1
+	for x in image.get_width():
+		if image.get_pixel(x, row).a > 0.5:
+			first = x if first < 0 else first
+			last = x
+	return float(first + last + 1) * 0.5

@@ -16,7 +16,7 @@ extends RefCounted
 ## Two things are measured separately, deliberately decoupled from each other:
 ##
 ## - **How long each leg takes** comes from the day's real corridor: `RouteTree.for_day`'s first
-##   branch to a calm area, walked in cells (`ReachabilityGrid.CELL` = 2 tiles each) at
+##   branch to a calm area, walked from the middle of one cell to the next at
 ##   `Tuning.WALK_SPEED`. The outbound leg is the settle; the return leg retraces the same
 ##   distance, capped by whatever of the day's clock (`Tuning.day_length`) is left. This is the
 ##   same either way — `owe_the_return()` changes what the queue hands out, not how long the leg
@@ -64,7 +64,7 @@ func _measure_return_phase() -> void:
 	const MAX_EXAMPLES := 8
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		for day in ACT_SAMPLE_DAYS:
 			var act := Tuning.act_for_day(day)
 			var state := CityState.new()
@@ -79,9 +79,11 @@ func _measure_return_phase() -> void:
 			var route: Array = branch.routes[0]
 
 			var day_len := Tuning.day_length(day)
-			var leg_cells := maxi(route.size() - 1, 0)
-			var out_seconds := minf(day_len,
-					float(leg_cells) * float(ReachabilityGrid.CELL) * Tuning.TILE_SIZE / Tuning.WALK_SPEED)
+			var leg := 0.0
+			for step in range(1, route.size()):
+				leg += map.route_cells().middle_of(route[step - 1]).distance_to(
+						map.route_cells().middle_of(route[step]))
+			var out_seconds := minf(day_len, leg / Tuning.WALK_SPEED)
 			var return_seconds := minf(out_seconds, maxf(0.0, day_len - out_seconds))
 
 			var plan_rng := RandomNumberGenerator.new()

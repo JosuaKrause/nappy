@@ -4,7 +4,7 @@ extends "res://tests/crowd_street_rig.gd"
 ## crowd's own random numbers are seeded with 1, as a day's start needs a generator and the cases do
 ## not depend on which): the day's start putting the lights back to the top of their cycle, a
 ## junction's right of way going to the nearest car, a car striking and sounding its horn only for
-## somebody on the carriageway, a car crediting its leader's speed when it asks whether it may enter a
+## somebody on the carriageway and sounding nothing as it rolls to a stand, a car crediting its leader's speed when it asks whether it may enter a
 ## box, a car's caret reaching the whole impact horizon, and a turning car's landing being booked in
 ## the index for the cars that step before it.
 ##
@@ -15,12 +15,14 @@ extends "res://tests/crowd_street_rig.gd"
 ## asked about. What each of those collaborators does by itself is its own suite's
 ## (`test_traffic_signals.gd`, `test_car_front.gd`, `test_turns.gd`).
 
+const BUS := preload("res://src/autoload/event_bus.gd")
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	_test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t)
 	_test_the_nearest_car_takes_an_unsignalled_box_first(t)
 	await _test_a_car_warns_and_strikes_only_on_the_carriageway(t)
+	await _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t)
 	_test_a_car_may_follow_a_moving_leader_into_a_box(t)
 	_test_a_car_foresees_her_anywhere_within_the_horizon(t)
 	_test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t)
@@ -49,7 +51,10 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 	var crowd := _a_crowd_with_lights(t, map, signals)
 	var fresh := TrafficSignals.new(map)
 	var junction := Vector2i(map.main_road_corridor(), 3)
-	signals.advance(Tuning.signal_cycle_seconds() * 0.5)
+	for tenth in ceili(Tuning.signal_cycle_seconds(Lattices.across().period_px()) * 10.0):
+		if signals.green_for(junction, true) != fresh.green_for(junction, true):
+			break
+		signals.advance(0.1)
 	t.check(signals.green_for(junction, true) != fresh.green_for(junction, true),
 			"the lights a day has run on are at another point of their cycle than fresh ones")
 	crowd.start_day(1, _rng(), Vector2.ZERO)
@@ -68,8 +73,7 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 ## The box of the junction where vertical corridor `across` meets horizontal corridor `along`, in
 ## world pixels.
 func _box_of(across: int, along: int) -> Rect2:
-	var side := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-	return Rect2(Vector2(across, along) * float(CityMap.period() * Tuning.TILE_SIZE), Vector2(side, side))
+	return Lattices.game().grid().rect_of(Lattices.game().box_rect(Vector2i(across, along)))
 
 ## Two cars on crossing streets come to one box that no light decides, one of them well ahead of the
 ## other (the near one at the box a hundred pixels off, the far one nearly two hundred). Right of way
@@ -83,10 +87,10 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 	var box := _box_of(2, 2)
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
-	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(true, 1.0),
-			box.position.y - 100.0 - 14.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
-	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(false, 1.0),
-			box.position.x - 190.0 - 26.0, 1.0, false, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
+			box.position.y - 100.0 - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
+	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.across(), 1.0),
+			box.position.x - 190.0 - 26.0, 1.0, false, Lattices.across().sidewalk_lanes(), cruise)
 	t.check(far.distance_to_junction() - near.distance_to_junction() > Crowd.CAR_JUNCTION_TIE,
 			"one car is clearly nearer the box than the other")
 	var near_slowest := INF
@@ -114,10 +118,11 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 ## pixels into the sidewalk, in the horn's width and out of the strike's, as the car drives past.
 func _test_a_car_warns_and_strikes_only_on_the_carriageway(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var lane := CrowdLanes.road_lane(true, 1.0)
-	var kerb_side := 1.0 if lane == CrowdLanes.ROAD_OFFSETS[-1] else -1.0
-	var lane_x := CrowdLanes.lane_centre(2, lane)
-	var kerb := lane_x + kerb_side * float(Tuning.TILE_SIZE) * 0.5
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var kerb_side := 1.0 if lane == Lattices.up().road_lanes()[-1] else -1.0
+	var lane_x := CrowdLanes.lane_centre(Lattices.up(), 2, lane)
+	var road := Lattices.up()
+	var kerb := road.middle_px(2) + kerb_side * road.road_px() * 0.5
 	# A stretch of the street between two boxes, with the car's way past her clear of both.
 	var from_y := 24.0 * float(Tuning.TILE_SIZE)
 	var warned := await _watch_her_at(t, map, lane, Vector2(kerb + kerb_side * 4.0, from_y + 100.0),
@@ -138,7 +143,7 @@ func _watch_her_at(t: TestRunner, map: CityMap, lane: int, her_at: Vector2, from
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
 	place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane, from_y, 1.0, true,
-			CrowdLanes.SIDEWALK_OFFSETS, Tuning.CAR_SPEED.x)
+			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
 	var her := Stroller.new()
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -167,6 +172,58 @@ func _watch_her_at(t: TestRunner, map: CityMap, lane: int, her_at: Vector2, from
 	free_crowd(crowd)
 	return {"on_sidewalk": on_sidewalk, "near_misses": heard.size(), "struck": struck.size()}
 
+## **A car that rolls to a stand beside her does not sound its horn at her**: one comes up to the main road's
+## red light on a side street, and from the moment it is down to half the speed it could run anybody over
+## at (`Tuning.CAR_STRIKE_MIN_SPEED`) she is beside its nose, nearer than half a car to its middle and
+## further than it drives in a horn at that speed. It stands there, and it has sounded nothing.
+func _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var signals := TrafficSignals.new(map)
+	var crowd := _a_crowd_with_lights(t, map, signals)
+	crowd.start_day(1, _rng(), Vector2.ZERO)
+	crowd.clear()
+	# The main road's green has just begun, so the side street's red lasts past the car's stop.
+	var junction := Vector2i(map.main_road_corridor(), 3)
+	while signals.green_for(junction, true):
+		signals.advance(0.1)
+	while not signals.green_for(junction, true):
+		signals.advance(0.1)
+	var box := _box_of(junction.x, junction.y)
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 3, CrowdLanes.road_lane(Lattices.across(), 1.0),
+			box.position.x - 190.0, 1.0, false, [], Tuning.CAR_SPEED.x)
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	her.global_position = box.get_center() + Vector2(0.0, 2000.0)
+	var bus: BUS = BUS.new()
+	crowd.use_bus(bus)
+	crowd.use_player(her)
+	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
+	var horns := [0]
+	bus.car_near_miss.connect(func(_where: Vector2) -> void: horns[0] += 1)
+	var rolled := [0]
+	var each := func(_ticks: int) -> bool:
+		if car.speed() > Tuning.CAR_STRIKE_MIN_SPEED * 0.5:
+			return false
+		her.global_position = car.global_position + Vector2(Tuning.CAR_STRIKE_HALF_LENGTH - 2.0,
+				-Tuning.CAR_STRIKE_HALF_WIDTH - 4.0)
+		rolled[0] += 1 if car.speed() > 0.0 else 0
+		return car.speed() <= 0.0
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(8.0), PhysicsTicks.FASTER, each)
+	t.check(rolled[0] > 1 and car.speed() <= 0.0 and Tile.is_road(map.tile_type_at_world(her.global_position)),
+			"the car rolled to a stand beside her on the road (%d ticks, now %.0fpx/s)" % [rolled[0], car.speed()])
+	t.check(horns[0] == 0, "and sounded nothing at her (%d horns)" % horns[0])
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	crowd.use_bus(null)
+	her.free()
+	bus.free()
+	free_crowd(crowd)
+
 ## A car comes to an unsignalled box with nobody crossing, its leader just past the box's far side and
 ## driving on. The room it has to clear the box is the gap to the leader and what the leader is about
 ## to cover in a headway (the leader's speed, which the crowd tells the follower when it spaces the
@@ -181,15 +238,15 @@ func _test_a_car_may_follow_a_moving_leader_into_a_box(t: TestRunner) -> void:
 	var box := _box_of(2, 2)
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
-	var lane := CrowdLanes.road_lane(true, 1.0)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var behind := 120.0
 	var follower := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
-			box.position.y - behind - 14.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			box.position.y - behind - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	# The room to clear the box: to its far side, with a gap's worth of road beyond it, less twenty
 	# pixels, which only the leader's own speed makes up.
 	var room := behind + box.size.y + Tuning.CAR_GAP_MIN - 20.0
 	var leader := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
-			follower.global_position.y + room, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			follower.global_position.y + room, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var slowest := INF
 	for frame in 60:
 		crowd.step(STEP)
@@ -209,8 +266,8 @@ func _test_a_car_foresees_her_anywhere_within_the_horizon(t: TestRunner) -> void
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
 	var top := Tuning.CAR_SPEED.y
-	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(true, 1.0),
-			24.0 * float(Tuning.TILE_SIZE), 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, top)
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
+			24.0 * float(Tuning.TILE_SIZE), 1.0, true, Lattices.up().sidewalk_lanes(), top)
 	var forward := car.heading()
 	var within := top * Tuning.EXPECTED_IMPACT_HORIZON * 0.9 + Tuning.CAR_STRIKE_HALF_LENGTH
 	t.check(car.mood().will_be_lethal(car.global_position + forward * within),
@@ -234,25 +291,23 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 	var crowd := _a_crowd_with_lights(t, map, TrafficSignals.new(map))
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
-	var period := CityMap.period()
-	var south_lane := CrowdLanes.road_lane(true, 1.0)
-	var north_lane := CrowdLanes.road_lane(true, -1.0)
+	var south_lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var north_lane := CrowdLanes.road_lane(Lattices.up(), -1.0)
 	var walls: Array[Vector2i] = []
-	for row: int in [34, 35]:
-		walls.append(Vector2i(2 * period + south_lane, row))
-	for row: int in [26, 27]:
-		walls.append(Vector2i(2 * period + north_lane, row))
-	for column: int in [26, 27]:
-		for row in range(28, 34):
-			walls.append(Vector2i(column, row))
+	var tiles := Lattices.game().box_rect(Vector2i(2, 2))
+	for step in 2:
+		walls.append(Vector2i(tiles.position.x + south_lane, tiles.end.y + step))
+		walls.append(Vector2i(tiles.position.x + north_lane, tiles.position.y - 1 - step))
+		for row in range(tiles.position.y, tiles.end.y):
+			walls.append(Vector2i(tiles.position.x - 1 - step, row))
 	map.obstruct_tiles(1, walls)
 	var box := _box_of(2, 2)
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
 	var northbound := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, north_lane, box.end.y + 230.0,
-			-1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			-1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var southbound := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, south_lane,
-			box.position.y - 150.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			box.position.y - 150.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var both_turning := 0
 	var first_turned := false
 	var second_turned := false
@@ -260,11 +315,12 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 		crowd.step(STEP)
 		first_turned = first_turned or southbound.is_turning()
 		second_turned = second_turned or northbound.is_turning()
-		if southbound.is_turning() and northbound.is_turning():
+		if southbound.is_turning() and northbound.is_turning() \
+				and southbound.turn_lane_key() == northbound.turn_lane_key():
 			both_turning += 1
 	t.check(first_turned and second_turned, "both cars take their turn in the end (%s, %s)"
 			% [first_turned, second_turned])
 	t.check(both_turning == 0,
-			"the car that steps first does not turn into the lane the other has booked (%d frames of both turning)"
+			"the car that steps first does not turn into the lane the other has booked (%d frames of both turning into it)"
 			% both_turning)
 	free_crowd(crowd)

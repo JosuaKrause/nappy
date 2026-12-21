@@ -1,6 +1,6 @@
 extends RefCounted
 ## **How much sidewalk a body leaves open across the street from it**, for the rule that a body
-## blocks her way unless it leaves a gap a whole sidewalk wide (`Tuning.SIDEWALK_WIDTH` tiles).
+## blocks her way unless it leaves a gap a whole sidewalk wide (`StreetLattice.sidewalk()`).
 ## Not a suite: it prints rather than asserts.
 ##
 ##     tools/test.sh probes/minty_quail_sidewalk_gap.gd > out.txt
@@ -32,8 +32,8 @@ func run(t: TestRunner) -> void:
 		for going: float in [1.0, -1.0]:
 			if map.main_road_corridor() < 0:
 				break
-			var lane_x := CrowdLanes.lane_centre(map.main_road_corridor(),
-					CrowdLanes.road_lane(true, going))
+			var lane_x := CrowdLanes.lane_centre(Lattices.up(), map.main_road_corridor(),
+					CrowdLanes.road_lane(Lattices.up(), going))
 			for y in range(0, map.size_in_tiles().y, 3):
 				var tile := map.world_to_tile(Vector2(lane_x, map.tile_to_world(Vector2i(0, y)).y))
 				if map.street_network().segment_containing(tile) == null or not map.is_driveable_at(true, tile):
@@ -82,16 +82,17 @@ func _gap(map: CityMap, def: EventDef, at: Vector2, facing: Vector2) -> String:
 	for tile in foot:
 		on[tile] = true
 		lines[tile.y if not segment.horizontal else tile.x] = true
-	var worst := [Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH]
+	var worst := [Lattices.game().sidewalk(), Lattices.game().sidewalk()]
 	for line: int in lines:
 		var open := [0, 0]
-		for k in Tuning.STREET_WIDTH:
+		var width := Lattices.game().streets(not segment.horizontal).width()
+		for k in width:
 			var tile := Vector2i(rect.position.x + k, line) if not segment.horizontal \
 					else Vector2i(line, rect.position.y + k)
 			if not rect.has_point(tile) or map.tile_at(tile) != GameEnums.TileType.SIDEWALK \
 					or on.has(tile):
 				continue
-			open[0 if k < Tuning.STREET_WIDTH / 2 else 1] += 1
+			open[0 if k < width / 2 else 1] += 1
 		worst[0] = mini(worst[0], open[0])
 		worst[1] = mini(worst[1], open[1])
 	return "%d/%d" % [mini(worst[0], worst[1]), maxi(worst[0], worst[1])]
@@ -115,7 +116,7 @@ func _start(t: TestRunner, seed_value: int) -> City:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(DAY)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	run.attempt_spend().block_arcs().begin_day(city.map().plans_by_block(), DAY)
 	city.start_day(run.attempt_spend().block_arcs(), DAY, run.calendar().day_rng(DAY,
 			"closures"), spec)

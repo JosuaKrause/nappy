@@ -55,7 +55,7 @@ func _ground_rates(t: TestRunner) -> void:
 			var run := RunCity.started_run(RUN_SEED)
 			var city: City = RunCity.new_city(CITY_SCENE)
 			t.add_child(city)
-			RunCity.build(city, run, CityGenerator.generate(city_seed))
+			RunCity.build(city, run, CityGenerator.generate(city_seed, Lattices.game()))
 			for row: Dictionary in _legs(city):
 				var name: String = row["name"]
 				var result := _walk(city, row["from"], row["to"], day, city_seed)
@@ -75,14 +75,14 @@ func _ground_rates(t: TestRunner) -> void:
 func _legs(city: City) -> Array[Dictionary]:
 	var map := city.map()
 	var legs: Array[Dictionary] = []
-	var height := float(map.size_in_tiles().y) * Tuning.TILE_SIZE
+	var height := map.world_size().y
 
 	var quietest := 0
 	for index in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x):
 		if CrowdLanes.busyness_for(map, true, index, true) < CrowdLanes.busyness_for(map, true, quietest, true):
 			quietest = index
 	var quiet := map.tile_to_world(Vector2i(
-			quietest * CityMap.period() + Tuning.SIDEWALK_WIDTH - 1, map.size_in_tiles().y / 2))
+			quietest * Lattices.up().period() + Lattices.game().sidewalk() - 1, map.size_in_tiles().y / 2))
 	legs.append({"name": "quiet pavement", "from": Vector2(quiet.x, height * 0.3),
 			"to": Vector2(quiet.x, height * 0.7)})
 
@@ -181,9 +181,11 @@ func _precinct_leg(map: CityMap) -> Array:
 		return []
 	var span: Vector4i = map.precinct_stretches()[map.precinct_stretches().size() - 1]
 	var vertical := span.x == 1
-	var across := span.y * CityMap.period() + Tuning.STREET_WIDTH / 2
-	var from_along := span.z * CityMap.period() + Tuning.STREET_WIDTH
-	var to_along := span.w * CityMap.period() + Tuning.STREET_WIDTH
+	var street := Lattices.game().streets(vertical)
+	var crossing := Lattices.game().cross_streets(vertical)
+	var across := street.start_of(span.y) + street.width() / 2
+	var from_along := crossing.end_of(span.z)
+	var to_along := crossing.end_of(span.w)
 	var from := Vector2i(across, from_along) if vertical else Vector2i(from_along, across)
 	var to := Vector2i(across, to_along) if vertical else Vector2i(to_along, across)
 	return [map.tile_to_world(from), map.tile_to_world(to)]
@@ -192,7 +194,7 @@ func _precinct_leg(map: CityMap) -> Array:
 func _calm_leg(map: CityMap) -> Array:
 	if map.calm_blocks_now().is_empty():
 		return []
-	var rect := CityMap.block_rect(map.calm_blocks_now()[0])
+	var rect := Lattices.game().block_rect(map.calm_blocks_now()[0])
 	var from := map.tile_to_world(rect.position + Vector2i.ONE)
 	var to := map.tile_to_world(rect.position + rect.size - Vector2i.ONE * 2)
 	return [from, to]

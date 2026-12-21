@@ -603,13 +603,42 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 1. **The road itself.** The carriageway is painted, permanent and learnable, and the kerb is
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
-2. **The horn.** A car sounds it `1.6 s` out at anybody standing in its lane, which must
-   exceed the time to walk the whole width of the carriageway with the doubled margin every
-   hard fail is owed: `64px × 2 / 92 = 1.39 s`. The horn is itself a jolt (~8 points), so a
-   near miss costs something even when it stays a near miss. The crowd watches for it from
-   `CAR_HORN_SIGHT` (296px) out — wider than the 200px the strike and the give-way scan use,
-   since a fast car needs more than 200px of travel to sound the whole `1.6 s` — and
-   `tests/test_tuning_fairness.gd`'s traffic check checks that reach against the fastest car.
+2. **The horn.** A car sounds it at anybody standing in or beside its way, `1.6 s` of its own travel
+   before its strike reaches her on a road of 64px. Its way is the way it will drive: straight on, or,
+   committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
+   sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
+   that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
+   box, 14px either side, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
+   on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
+   time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
+
+   | Road | At least, to be fair | The horn |
+   | --- | --- | --- |
+   | 64px | `64 × 2 / 92 = 1.39 s` | 1.6 s |
+   | 96px | 2.09 s | 2.2 s |
+   | 128px | 2.78 s | 2.9 s |
+
+   A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
+   toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
+   run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
+   a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
+   up beside her path, a queue car inching into a gap. **And a car nearer her than
+   it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
+   in its way stays standing, sounds its horn once it has stood a horn's length for her and drives off once
+   it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
+   stands there. One whose strike's way does not cover her does not stand for her: a car passing beside
+   her, which may still sound its horn as it passes, or one turning off its line, round or into a side
+   street, short of where she stands on it, which is silent. One whose turn swings its strike over her
+   beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
+   it, its turn already begun included. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
+   of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
+   stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
+   horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
+   strike and the give-way scan use. `tests/test_tuning_fairness.gd`'s traffic check holds all of it,
+   by formula, by cars driven at her and by standing cars let go in front of her, and
+   `tests/way_table_rig.gd` lets standing cars go straight on and into turns at a table of places beside
+   and in front of her, on each road width in a suite of its own (`tests/test_tuning_fairness_table_64.gd`,
+   `_96.gd` and `_128.gd`).
 
 The horn also raises the **exclamation mark over the player**, the load-bearing cue of the visual
 vocabulary. See docs/EVENTS.md.
@@ -617,7 +646,7 @@ vocabulary. See docs/EVENTS.md.
 **A patrol car keeps the same contract.** `police_patrol` is a car (docs/EVENTS.md, "Solid things
 are solid"): a solid body she walks round in every state, which ends the day only in front of its
 nose while it drives its route and she stands on the carriageway. Its warning is the same
-`Tuning.CAR_HORN_TIME` of its own travel before the strike, said with the same exclamation mark
+horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
 gives way where the crowd's cars do**: it stops short of a zebra she is waiting at on any street
@@ -629,8 +658,8 @@ traffic does not give way at a zebra, so what stands between her and a hard fail
 of the side street's green (`tests/test_tuning_fairness.gd`'s signals check). On the last night, after the blackout, the
 lights are dead: a spine junction is negotiated the way a side street's is, and crossing the spine
 is kept by the same two things every other street's carriageway is — the paint and the horn. The
-spine's carriageway is the same 64px as every street's and the horn is stated in seconds of the
-car's own travel, so the check above is the dark spine's check too. That night's roads are harder
+horn is the one the spine's own width asks for, in seconds of the car's own travel, so the check
+above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
 Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the
@@ -685,18 +714,28 @@ starts, drives its own lane up to where the arc begins, and then follows the cur
 so its position and its heading are continuous the whole way round, and it lands on the centre line
 of the lane it was turning into rather than steering across to it afterwards.
 
+**The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
+up the screen at 0.643 of its length (`UnshortenedGround`), so a turn is drawn as a circle a little
+flattened, and a car slows on the screen as it swings up it while its wheels keep their pace. The slowing is not
+gradual at the ends of an arc that meets a street running up the screen: a car is seen at 0.643 of its pace
+heading up the screen in the arc and at its whole pace in the street, so the speed seen steps between the two in
+one frame (60 and 38.6px/s at the turn's own speed) as the arc begins or ends there. Its place and its heading
+stay continuous through the step.
+
 **The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free
-parameter, and fixing it by where the arc *starts* is what makes a turn sit inside the junction it
-is taken at: a lane centre is 16px from its own kerb and the two lanes of a carriageway are 32px
-apart, so the near-side arm is a 16px radius, the far-side arm 48px, and an about-face 16px with no
-choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s) is the speed the arc is taken at — 0.42s in
-the tightest quarter turn, where the 130px/s cruise would be through it in 0.19s — and the approach
-eases toward it from the moment the car knows it is turning.
+parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
+at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
+directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 16px on roads two tiles wide. The
+far-side arm is a circle of 22px there, and an about-face is half the ground between the two
+lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
+taken at — 0.42s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.19s —
+and the approach eases toward it from the moment the car knows it is turning.
 
 **A car's back swings to the outside of its turn**, which is why the two arms start in different
 places. Turning toward its own kerb, the tail swings into the far lane, which is road; turning away
 from it, the tail swings over the pavement of the street it is still leaving, so that arm does not
-begin until the tail is past the kerb — a body's half length into the junction.
+begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
+the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
 **Nothing is committed to before it has been checked.** The car's whole body (52×28px, not just its front-half strike box) swept along the curve is the
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
@@ -712,7 +751,16 @@ traffic in that lane keeps driving in the meantime. So the booked landing is giv
 **stopped leader**: the nearest car behind it keeps a headway to the spot exactly as it would to any
 car in front of it, and the gap is open by the time the turn arrives. Nobody ahead of the landing is
 told anything, since they are driving away from it and a leader behind a car is how a queue
-deadlocks.
+deadlocks. Nor is anybody until the turning car has its junction: the landing is inside the box, and a
+crossing car that stopped in the box behind it would be what the turning car is waiting for.
+
+**A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
+`Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than
+that on a street running across, about 49px of the strike box, because the camera shortens the ground up the screen
+(on a street running up it is about 34, and the gap is enough), so the lane keeps the difference free as well
+(`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
+whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
+the gap at the landing less that room, which a car behind it refuses.
 
 **And the arrival is never moved off the end of its own arc.** A brake aims at a point and arrives
 late, so the follower that was holding back can settle a little inside the minimum gap rather than
@@ -724,16 +772,16 @@ visible arc and then disappears backwards past every other car in it. **The room
 checked before the arc starts or the turn is not taken**, and the landing frame decides nothing.
 
 **What a car does when nothing fits is brake.** It aims to stop a half turn's worth of road short of
-whatever is in the way, plus the slack a 28px body has in a 32px lane, which is what leaves it
-somewhere it can still turn round with a little to spare. **A manoeuvre that fits exactly does not
+whatever is in the way, plus a few px however wide the lane is (`CarStrategy.TURN_ROOM_MARGIN`), which is what
+leaves it somewhere it can still turn round with a little to spare. **A manoeuvre that fits exactly does not
 fit**: a brake arrives a frame late and a swept body is sampled rather than solved, so a car that
 stops with precisely the arc's own length in front of it finds its own turn refused.
 
 Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
 about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
 reach — an about-face in the street. **That last one is the one manoeuvre whose swept body crosses a
-kerb**, by 8px, and it is a fact about the city rather than a concession: a half turn between two
-lanes 32px apart is a 16px arc, and a car's corners then reach 40px from the centre of it. The
+kerb**, and it is a fact about the city rather than a concession: a half turn between the two lanes
+of one road is as wide as they are apart, and a car's corners then reach past both kerbs. The
 alternative manoeuvre is a three-point turn, and the traffic has no reverse gear. Every hard blocker
 is still refused, so a car turning round in a dead end never touches what it stopped for.
 
@@ -843,7 +891,7 @@ a time; see "A checkpoint" above.
 
 **And every other solid body diverts the crowd too, as far as avoiding it.** *(2026-09-12: "yes
 every solid body should do that -- not necessarily force a turn around but at least avoid the
-solid".)* A café's tables, a construction band, a kerbed van, a stall, a skip, a burnt-out car:
+solid".)* A café's tables, a construction band, a parked van, a stall, a skip, a burnt-out car:
 `CityMap.obstructed_tiles` records the tiles each stationary solid body stands on — every piece of
 it, for the one row that is several (`docs/EVENTS.md`, "A row may be solid in parts") — filled from
 the day's plan rather than from the events in the world: the dawn's plan as the day starts, and
@@ -852,13 +900,28 @@ radius of her. The crowd is steered over ground wider than the reach an event ex
 catalogue's own solidity rule exempts them; so is a body on a segment that is held anyway, and so
 is a door, because a hard seal and a gatehouse each already have an answer.
 
-**A body stands on the tiles whose middle it covers, and that is what keeps a row on the pavement
-out of the road.** Every lane in the city is travelled down its own centre line — a car sits on its
-lane centre, which is a tile centre, and a walker eight pixels either side of one — so a tile whose
-centre a body leaves clear still has a line down it to walk or drive. A delivery van pinned to the
-kerb is a 22px body around a lane centre 16px from the kerb: it overhangs the carriageway by six
-pixels, and counting every tile it touches handed the crowd a whole 32px lane of road as taken,
-which turned every car on that street for something parked on the pavement.
+**A body stands on the tiles whose middle it covers, and shuts the car lanes whose line it covers or
+its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
+Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
+however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
+lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 16px
+from the kerb overhangs the carriageway by six pixels: counting every tile it touches would hand the
+crowd a whole 32px lane of road as taken, and turn every car on that street for something standing on
+the pavement.
+
+**A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
+where the strip the body leaves there is narrower than she is wide.** Each lane of the sidewalk a body
+stands on whose line lies in a strip the body leaves free, between it and the sidewalk's edge, under her
+28px (`SidewalkStance.HER_WIDTH`), is shut to the crowd's walkers in the rows the body stands in
+(`BodyStance.lanes_beside_it_she_cannot_pass()`), as the tile under the body is, and a walker she
+pushes is not pushed into it. A van parked on a street running across stands with 27px free up the
+screen of it, or what its sidewalk has (20px on a sidewalk of 64), so the lane in that strip is shut: the one
+along the houses on the north sidewalk, the one at the curb on the south. The footway is shut with it,
+and a walker turns round at the van as she must rather than slipping by. The same holds wherever a
+body leaves such a strip: at the nose of the reversing lorry, which leaves 20px toward the curb, and
+on both sides of the man with a leaf blower, 21px each. A strip she can pass leaves its lane open, and
+a figure with a body of its own (hers, a pursuer's) is stopped by the strip itself and never by this
+record.
 
 **A walker steps round it and a car turns at the junction, and the difference is that a walker has
 another lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the
@@ -904,7 +967,7 @@ parked.
 The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she stands
 past the crossing taught with no cars, lesson (4)'s zebra, as the tutorial route answers it
 (`TutorialRoute.ground_past_the_crossing_with_no_cars()`: the sidewalk the line leaves that zebra
-on and everything after it, never the sidewalk she arrives on before the delivery van) or she is a block (`Tuning.BLOCK_SIZE` tiles) from the tutorial route's streets, wherever she left
+on and everything after it, never the sidewalk she arrives on before the delivery van) or she is a block (`StreetLattice.block()`) from the tutorial route's streets, wherever she left
 it: the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
 the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
 back to the route holds nothing again. Every other day lets the cars in before its morning is
@@ -1708,8 +1771,8 @@ where the street plays on, and so does the crowd: every walker and car moves, gi
 horn and is bumped once a tick, on every machine, and is drawn interpolated between two ticks, as
 she is. Inside the tick the traffic is spaced out, the doors held and she is met first, and then
 every agent steps, so a strike, a horn or a bump reads where the last tick left the cars. What an agent's picture does besides move is redrawn on the tick, thirty times a second: a
-car's bob over its wheels and a walker's gait step at that rate even on a faster screen, while a
-marked car's caret, a danger cue, breathes with its horn on every drawn frame. The escape's clock,
+car's rolling wheels, the bob over them and a walker's gait step at that rate even on a faster
+screen, while a marked car's caret, a danger cue, breathes with its horn on every drawn frame. The escape's clock,
 which reads to the hundredth, is drawn between two ticks as the tick's countdown advanced by how far
 the frame is into the next one (`Engine.get_physics_interpolation_fraction()`), so its label moves
 on every drawn frame without the countdown itself moving off the tick.
@@ -1886,7 +1949,7 @@ city's begins with a whole clock. The countdown, the three losing paths, the
 a day's and none of them change; **the goal is the section's own**: the building's service exit,
 reached once its fade has covered the screen, and the city's tunnel or bridge, won when her centre
 is on the spine's last row at either end, across the carriageway
-(`DayController.FINALE_EXIT_DEPTH`), reached however the baby is. The border junction's crossing
+(`DaySpec.exit_row_px()`), reached however the baby is. The border junction's crossing
 before that row is still the city. The last row is the threshold: her own control ends there, and
 the game walks her on by herself into the tunnel or across the bridge (`EscapeWalkIn`).
 

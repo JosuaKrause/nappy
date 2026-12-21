@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 	for case: Array in CASES:
 		var seed_value: int = case[0]
 		var day: int = case[1]
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(seed_value)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		run.header().set_day(day)

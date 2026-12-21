@@ -6,11 +6,13 @@ extends RefCounted
 ## More ground than one cycle of any gait, in px.
 const _GROUND := 200
 
-## Every picture of `figure`, in every pose and every way.
+## Every picture of `figure`, in every pose he has and every way. A pose he has is one the page holds a
+## picture of; which those are is `tests/test_modelled_figure.gd`'s.
 static func all(figure: ModelledFigure) -> Dictionary:
 	var found := {}
 	for pose: ModelledFigure.Pose in ModelledFigure.WORDS:
-		found.merge(of(figure, pose))
+		if AtlasTable.baked().has_region(StringName(figure.picture(pose, 0, 0.0))):
+			found.merge(of(figure, pose))
 	return found
 
 ## Every picture of `figure` in `pose`, or only those facing `sector` when one is named, each under its own

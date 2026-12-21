@@ -46,7 +46,7 @@ func _a_mark_puts_a_van_on_her_way(t: TestRunner, seed_value: int) -> bool:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	# What the events tell the run log: a place is put on her route when a line says so.
 	var put_down: Array[String] = []
 	RunCity.events(city).world.surroundings().tracing_to(RecordingTrace.new(put_down))
@@ -204,9 +204,8 @@ static func _routes_it_cuts(city: City, body: Array[Vector2i]) -> Vector2i:
 				continue
 			var ground := {}
 			for cell: Vector2i in route:
-				for dy in ReachabilityGrid.CELL:
-					for dx in ReachabilityGrid.CELL:
-						ground[cell * ReachabilityGrid.CELL + Vector2i(dx, dy)] = true
+				for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+					ground[tile] = true
 			var first: Vector2i = route[0]
 			var last: Vector2i = route[route.size() - 1]
 			if not _along_route(map, ground, first, last, its):
@@ -226,17 +225,15 @@ static func _along_route(map: CityMap, ground: Dictionary, first: Vector2i, last
 				and (not map.is_obstructed(tile) or ignoring.has(tile))
 	var queue: Array[Vector2i] = []
 	var reached := {}
-	for dy in ReachabilityGrid.CELL:
-		for dx in ReachabilityGrid.CELL:
-			var tile := first * ReachabilityGrid.CELL + Vector2i(dx, dy)
-			if open.call(tile):
-				reached[tile] = true
-				queue.append(tile)
+	for tile in map.rect_tiles(map.route_cells().rect_of(first)):
+		if open.call(tile):
+			reached[tile] = true
+			queue.append(tile)
 	var head := 0
 	while head < queue.size():
 		var tile: Vector2i = queue[head]
 		head += 1
-		if Vector2i(tile.x / ReachabilityGrid.CELL, tile.y / ReachabilityGrid.CELL) == last:
+		if map.route_cells().cell_of(tile) == last:
 			return true
 		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := tile + side

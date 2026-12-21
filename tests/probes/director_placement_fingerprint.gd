@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in DAYS:
 			printed += _a_day(t, city, run, seed_value, day)
 		city.free()
@@ -260,12 +260,10 @@ func _convoy_trucks(city: City, before: Array[EventInstance]) -> Array[EventInst
 func _the_column(city: City, director: ResistanceDirector, player: Stroller, label: String) -> int:
 	var happenings := director._happenings
 	var map := city.map()
-	var spine := (float(map.main_road_corridor() * CityMap.period())
-			+ Tuning.STREET_WIDTH * 0.5) \
-			* Tuning.TILE_SIZE
+	var spine := Lattices.up().middle_px(map.main_road_corridor())
 	var printed := 0
 	var hers: Array[Vector2] = [Vector2(spine, 600.0), Vector2(spine + 90.0, 40.0),
-			Vector2(spine - 130.0, map.size_in_tiles().y * Tuning.TILE_SIZE - 50.0),
+			Vector2(spine - 130.0, map.world_size().y - 50.0),
 			Vector2(300.0, 900.0)]
 	for her in hers:
 		_stand(city, player, her)
@@ -327,7 +325,7 @@ func _the_events_ahead(city: City, player: Stroller, label: String) -> int:
 			_print("%s ahead at %s column going %s -> %s" % [label, tile, going,
 					_point(PendingWarning.in_its_lane(column, her, Vector2(her.x - 40.0, 0.0),
 							Vector2(0.0, going), 16.0,
-							map.size_in_tiles().y * Tuning.TILE_SIZE - 16.0, view))])
+							map.world_size().y - 16.0, view))])
 			printed += 1
 		# The men a hunting van owes get out beside it.
 		var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"),

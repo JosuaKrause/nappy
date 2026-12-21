@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -49,6 +49,7 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			# Backing in, so it faces *out* of the wall it is against: the box is the end that is
 			# coming towards you and it has to be the end that is in the yard.
 			placed.face(-Vector2(_map.pavement_inward(tile)))
+		park_along(_map, placed)
 		return placed
 	match def.route().kind():
 		RouteSpec.Kind.ALONG_STREET:
@@ -58,6 +59,30 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			return null if route.is_empty() else EventPlan.new(def, at, route)
 		_:
 			return EventPlan.new(def, at)
+
+## **Turns `plan` the way a parked vehicle stands on its street** (`parked_heading()`), for what
+## `build()` sites and for the seals' vans, which `SealPlanner` places by itself.
+static func park_along(map: WorldMap, plan: EventPlan) -> void:
+	plan.face(parked_heading(map, plan.row(), plan.placed_at(), plan.faces()))
+
+## **The heading of `row` standing at `at`**: where the row is a parked vehicle
+## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
+## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
+## there is no one curb. The one rule a parked vehicle's heading is decided by, asked for a plan
+## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
+## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
+static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
+	if not row.is_parked_along_its_street():
+		return otherwise
+	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
+	return way if way != Vector2.ZERO else otherwise
+
+## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
+## when nothing sited it, to the right. The one answer for an event placed by hand
+## (`EventSpawner.spawn()`) and for whoever asks where such a body will stand before it is placed
+## (`ResistanceDirector`'s task van).
+static func unplanned_heading(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
+	return parked_heading(map, row, at, Vector2.RIGHT)
 
 ## The placement a recipe or a planner puts at one site, or null: the candidate `build()` sites on
 ## `tile` that the handed room among placed plans (the game's `StreetInvalidation.room_around()`)
@@ -81,7 +106,7 @@ func body_stands_at(plan: EventPlan) -> Vector2:
 ## Distance in tiles from a tile to the edge of the map along a direction, less a
 ## one-block margin so a route always ends inside the city rather than against the wall.
 func room_along(tile: Vector2i, direction: Vector2i) -> int:
-	var margin := CityMap.period()
+	var margin := _map.lattice().cross_streets(direction.y != 0).period()
 	var room := 0
 	if direction.x > 0:
 		room = _map.size_in_tiles().x - 1 - tile.x
@@ -101,7 +126,7 @@ func room_along(tile: Vector2i, direction: Vector2i) -> int:
 ## the engine leaves behind out on the boundary every single time.
 func _along_street_path(tile: Vector2i, def: EventDef,
 		rng: RandomNumberGenerator, within := Rect2i()) -> PackedVector2Array:
-	var vertical_corridor := CityMap.corridor_offset(tile.x) >= 0
+	var vertical_corridor := _map.corridor_offsets(tile).x >= 0
 	var forward := Vector2i.DOWN if vertical_corridor else Vector2i.RIGHT
 	var backward := -forward
 
@@ -148,7 +173,7 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	# a re-roll; `tests/test_events_scheduler.gd`'s `_test_along_street_paths_stay_in_bounds`
 	# checks it over all fourteen days.
 	var finish := tile + along * length
-	var edge := CityMap.period()
+	var edge := _map.lattice().cross_streets(along.y != 0).period()
 	var at_end: int = finish.x if along.x != 0 else finish.y
 	var limit: int = _map.size_in_tiles().x if along.x != 0 else _map.size_in_tiles().y
 	if at_end < edge or at_end > limit - edge:

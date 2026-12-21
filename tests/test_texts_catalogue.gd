@@ -38,6 +38,7 @@ const _ALLOWED_FILES := {
 	"res://src/visuals/atlas_library.gd": "atlas and ground-layer errors reported to a developer",
 	"res://src/visuals/ground_layers.gd": "atlas and ground-layer errors reported to a developer",
 	"res://src/events/model/event_scheduler.gd": "placement reasons written to the run log",
+	"res://src/events/data/sidewalk_stance.gd": "why a row may not stand on a sidewalk, which the error on load says",
 	"res://src/events/simulation/events_ahead.gd": "log notes about what is placed while she walks",
 	"res://src/events/simulation/walk_siting.gd": "the reasons her walk's siting waited, written to the run log",
 	"res://src/events/simulation/warning_board.gd": "log notes about a warning withdrawn",
@@ -68,6 +69,14 @@ const _ALLOWED_LITERALS := {
 	"res://src/routes/seal_planner.gd": {
 		"day %d's tutorial: the %s is refused its tile at the mouth of street %s":
 				"a run-log line saying a named seal picture was refused its tile",
+	},
+	"res://src/city/street_section.gd": {
+		"%d px in %d tiles makes one of %d px, and a search that steps %d px passes it over":
+				"the engine error that refuses a street's width, pushed by the lattice",
+		"%d px in %d tiles makes one of %d px, and from %d px she fits beside a body in one tile":
+				"the same error, for a tile too wide",
+		"%d px cannot be shared out among %d tiles alike on both sides of the middle":
+				"the same error, for a width that does not divide alike",
 	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",

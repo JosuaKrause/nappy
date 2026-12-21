@@ -233,7 +233,7 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 
 | Field | What it holds |
 |---|---|
-| `context` | explicit off-camera topology: row runs `[type, length]`, block arcs and layouts (a quiet square's `monument` rectangle and `monument_kind` where it has one), home and station, regions, lots and trees; no generated witness |
+| `context` | explicit off-camera topology: row runs `[type, length]`, block arcs and layouts (a courtyard's `passage`, its first archway, and `more_passages`, the rectangles of the others, where it has more than one; a quiet square's `monument` rectangle and `monument_kind` where it has one), home and station, regions, lots and trees; no generated witness |
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
 | `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least two rows deep: no building is one tile high), drawn with that district, variant, wall height in tiles and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
@@ -285,7 +285,7 @@ the task allows from where she reads the mark, which also tests that it is put o
 *(the player, inbox #502: "in the scene we can use the minimum distance which in turn also serves
 as test whether it will be properly off screen")*. Days 6, 7, 8 and 11 leave the placement to
 the director, which puts the target where a path from her first reaches the 576px circle round her
-(`ResistanceDirector.NEAR_THE_MARK`), on the stretch, out of her view. A scene plans no day of its
+(`MarkReach.near()`), on the stretch, out of her view. A scene plans no day of its
 own, so day 13's scene authors the roadblock its task finds, on a street beside her route; day 13's roadblock is the
 nearest the scene placed that her paths reach within that circle or up to a block and a street further
 out (1,024px). A scene's walk has no day's locations, so its task never swaps one across a section, as
@@ -357,7 +357,7 @@ and by the rule every other target uses, usually from beside her along her own s
 no start across it has a way to her.
 
 `station-door-corner.json` is for the question whether the station's door is touched from the far
-outer corners of the two sidewalk tiles in front of it (`ResistanceDirector.DOOR_REACH`, 50.6px,
+outer corners of the two sidewalk tiles in front of it (`Building.door_reach()`, 50.6px,
 against the corners' 57.7px): she starts on the west corner, where the door is not touched, walks a
 few steps west and back to the corner, where it is still not touched, and one step east touches
 it. No guard waits at the station's door; touching it sends the robber, from across the

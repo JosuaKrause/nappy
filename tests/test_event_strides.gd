@@ -44,8 +44,6 @@ const WALK: PackedVector2Array = [
 const GAIT_FAMILY_DICTS := {
 	"person": [EventPictures.PERSON_BY_VIEW, EventPictures.PERSON_BY_VIEW_B],
 	"yeller": [EventPictures.YELLER_BY_VIEW, EventPictures.YELLER_BY_VIEW_B],
-	"robber_lunging": [EventPictures.ROBBER_LUNGING_BY_VIEW, EventPictures.ROBBER_LUNGING_BY_VIEW_B],
-	"robber_alert": [EventPictures.ROBBER_ALERT_BY_VIEW, EventPictures.ROBBER_ALERT_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
 	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
 	"chatting_mother_walking":
@@ -56,7 +54,6 @@ const GAIT_FAMILY_DICTS := {
 	"cyclist": [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B],
 	"pelican_cyclist": [EventPictures.PELICAN_BY_VIEW, EventPictures.PELICAN_BY_VIEW_B],
 	"mouse": [EventPictures.MOUSE_BY_VIEW, EventPictures.MOUSE_BY_VIEW_B],
-	"guard_gripping": [EventPictures.GUARD_GRIPPING_BY_VIEW, EventPictures.GUARD_GRIPPING_BY_VIEW_B],
 	"held_passer_by_body": [EventPictures.HELD_PASSER_BY_BODY_BY_VIEW, EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B],
 	"held_passer_by_trim": [EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW, EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B],
 }
@@ -471,12 +468,8 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		var row := HoldingMan.row_on(day)
 		var drawer := RecordingEventDrawer.new()
 		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
-		var modelled := EventPictures.modelled(row.picture())
-		var gripping := EventPictures.GUARD_GRIPPING_BY_VIEW.values()
-		var gripping_b := EventPictures.GUARD_GRIPPING_BY_VIEW_B.values()
-		if modelled != null:
-			gripping = ModelledPictures.of(modelled, ModelledFigure.Pose.HOLDING).values()
-			gripping_b = []
+		var figure := EventPictures.modelled(row.picture())[0]
+		var gripping := ModelledPictures.of(figure, ModelledFigure.Pose.HOLDING)
 		t.add_child(man)
 		var together := true
 		var man_steps := 0
@@ -493,17 +486,13 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 			var held_frame := ""
 			for drawn in drawer.shown():
 				var picture: String = drawn["picture"]
-				if modelled != null and picture in gripping:
-					man_frame = "b" if modelled.is_passing(ModelledFigure.Pose.HOLDING,
+				if gripping.has(picture):
+					man_frame = "b" if figure.is_passing(ModelledFigure.Pose.HOLDING,
 							man.path_travelled()) else "a"
-				elif picture in gripping_b:
-					man_frame = "b"
 				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body_b"):
 					held_frame = "b"
 				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body"):
 					held_frame = "a"
-				elif picture in gripping:
-					man_frame = "a"
 			sampled += 1
 			together = together and man_frame != "" and man_frame == held_frame
 			man_steps += 1 if man_frame == "b" else 0

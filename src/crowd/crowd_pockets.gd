@@ -109,7 +109,7 @@ func _flood(map: CityMap) -> PackedByteArray:
 			# a warning is an error in this project's parse.
 			var y := floori(float(index) / float(width))
 			var x := index - y * width
-			var junction := CityMap.junction_at(Vector2i(x, y))
+			var junction := map.lattice().junction_at(Vector2i(x, y))
 			if junction.x >= 0:
 				if first.x < 0:
 					first = junction
@@ -151,14 +151,15 @@ func _is_a_lane(map: CityMap, tile: Vector2i) -> bool:
 		return false
 	if not map.is_driveable_at(true, tile):
 		return false
-	var across_x := CityMap.corridor_offset(tile.x)
-	var across_y := CityMap.corridor_offset(tile.y)
+	var offsets := map.corridor_offsets(tile)
+	var across_x := offsets.x
+	var across_y := offsets.y
 	if across_x >= 0 and across_y >= 0:
 		return true
 	if across_x < 0 and across_y < 0:
 		return false
 	var offset := across_x if across_x >= 0 else across_y
-	return CityMap.is_road_offset(offset)
+	return map.lattice().streets(across_x >= 0).is_road(offset)
 
 ## Takes today's held segments out of the open ground — a hard seal's street, a region wall's, a
 ## closure's — except the ones the crowd is carved out of. Painted from the segments themselves

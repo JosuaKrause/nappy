@@ -82,7 +82,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(city_seed))
+		RunCity.build(city, run, CityGenerator.generate(city_seed, Lattices.game()))
 		for day in _listed("TICK_SWEEP_DAYS", DAYS):
 			for walk in _listed_words("TICK_SWEEP_WALKS", WALKS):
 				for repetition in REPETITIONS:

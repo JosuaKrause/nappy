@@ -103,7 +103,7 @@ func _read_the_mark(t: TestRunner, seed_value: int) -> Dictionary:
 	var run := RunCity.started_run(RUN_SEED)
 	var city := RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	var director := ResistanceDirector.new()
 	var player := _start_the_day(t, city, run, director, seed_value)
 	var day := {"city": city, "director": director, "player": player}

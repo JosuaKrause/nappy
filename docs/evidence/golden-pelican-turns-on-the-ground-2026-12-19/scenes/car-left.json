@@ -1,0 +1,63 @@
+{
+ "version": 1,
+ "name": "car-left",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501,
+  "closures": [
+   {
+    "segment": [
+     8,
+     4,
+     1
+    ],
+    "kind": "roadworks"
+   }
+  ]
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    3440,
+    1808
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 4,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "actors": [
+   {
+    "name": "b",
+    "kind": "car",
+    "at": [
+     3664,
+     1664
+    ],
+    "direction": "south",
+    "speed": 130
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "duration": 7,
+  "capture_at": 2,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    240,
+    80
+   ]
+  },
+  "observations": []
+ }
+}

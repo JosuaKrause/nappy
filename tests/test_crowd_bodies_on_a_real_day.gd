@@ -40,7 +40,7 @@ func run(t: TestRunner) -> void:
 func _test_nobody_ever_stands_in_a_body_on_a_real_day(t: TestRunner) -> void:
 	var cars_seen := 0
 	for city_seed: int in [4242, 24757, 91117]:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(city_seed)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)

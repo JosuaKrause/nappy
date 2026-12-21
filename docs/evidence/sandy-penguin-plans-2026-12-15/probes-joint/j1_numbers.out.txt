@@ -1,0 +1,197 @@
+== 1. The factors ==
+a block's side: 256 -> 384 px, x1.50
+a period (a block and the street after it) today 448 px, walked in 4.87 s
+  along a street across (over a street running up, 7 tiles): 608 px, x1.357, 6.61 s
+  along a street up (over a street running across, 6 tiles): 576 px, x1.286, 6.26 s
+  the mean of the two: 592 px, x1.321; the plan's round factor for a time is 4/3 and for a rate 3/4
+a calm zone of 2 by 2 blocks, corner to corner: 10.82 s -> 15.00 s, x1.387
+the walk from her door to the nearest calm area (probe p6, 40 cities, streets of 6): 45 -> 55 tiles, 15.7 -> 19.1 s, x1.22; to the second: 54 -> 68 tiles, x1.26
+a street's width: 192 -> 192 px across the screen (x1), 192 -> 224 px up it (x1.17, the signed plan)
+
+== 2. How far noise carries: every row's outer radius against the street (docs/COSTS.md) ==
+63 rows; outer radii, px: least 38, median 120, most 520; 17 rows stand at exactly 120
+from the middle of her sidewalk the middle of the far one is 128 px away on a street across and 160 on a street up (sidewalk 64, road 64 and 96)
+  radii x1.0   (kept): 29 of 63 rows reach the far sidewalk's middle on a street across, 25 on a street up
+  radii x1.286 (the period along a street up): 50 of 63 rows reach the far sidewalk's middle on a street across, 29 on a street up
+  radii x1.32  (the mean period): 52 of 63 rows reach the far sidewalk's middle on a street across, 29 on a street up
+  radii x1.357 (the period along a street across): 53 of 63 rows reach the far sidewalk's middle on a street across, 46 on a street up
+  radii x1.5   (the block): 55 of 63 rows reach the far sidewalk's middle on a street across, 49 on a street up
+so a field scaled with the block stops leaving the other sidewalk on 23 rows of a street across (29 -> 52) and on up to 24 of a street up (25 -> 49)
+  a field of the median outer radius (120) covers 54% of a period, today
+  a field of the median outer radius (120) covers 42% of a period, block 12, along a street up
+  a field of the median outer radius (120) covers 39% of a period, block 12, along a street across
+the excitement bar's fall while walking (Tuning.EXCITEMENT_DECAY_WALKING 6.0 a second; its comment: a quiet street nets about 3.8 a second, so the crowd's floor there is about 2.2):
+  today: net fall 3.8 a second; a period of quiet street (448 px, 4.87 s) gives back 18.5 points; a full bar empties in 26 s
+  block 12, kept: net fall 3.8 a second; a period of quiet street (592 px, 6.43 s) gives back 24.5 points; a full bar empties in 26 s
+  block 12, x3/4: net fall 2.3 a second; a period of quiet street (592 px, 6.43 s) gives back 14.8 points; a full bar empties in 43 s
+  block 12, 5.1: net fall 2.9 a second; a period of quiet street (592 px, 6.43 s) gives back 18.7 points; a full bar empties in 34 s
+one pass straight through a field, as arithmetic on the table's pass cost (the dose is the cost plus the decay over the time inside the outer radius):
+  busker: outer 190, 4.13 s inside; costs 34.7 today; with the fall at 5.1, 38.4; with its radii x4/3 and the fall kept, 46.3 (two in a row 93 of the bar's 100, today 69)
+  leaf_blower: outer 190, 4.13 s inside; costs 52.9 today; with the fall at 5.1, 56.6; with its radii x4/3 and the fall kept, 70.5 (two in a row 141 of the bar's 100, today 106)
+  homeless_yeller: outer 210, 4.57 s inside; costs 40.0 today; with the fall at 5.1, 44.1; with its radii x4/3 and the fall kept, 53.3 (two in a row 107 of the bar's 100, today 80)
+  loudspeaker: outer 210, 4.57 s inside; costs 40.0 today; with the fall at 5.1, 44.1; with its radii x4/3 and the fall kept, 53.3 (two in a row 107 of the bar's 100, today 80)
+rows whose field ends between 128 and 160 px, which reach the far sidewalk's middle on a street across and not on one up: delivery_van, loose_dog, playground, repair_van
+the 29 rows that reach it today: abduction, alley_robbery, burning_building, busker, charging_dog, closing_roadblock, construction, curfew_announce, delivery_van, finale_explosion, fire_truck, firefight, guardsman_giving_chase, homeless_yeller, ice_cream_van, leaf_blower, loose_dog, loudspeaker, military_convoy, night_raid, pigeon_flock, playground, police_patrol, policeman_giving_chase, protest, repair_van, reversing_lorry, roadblock, robber_giving_chase
+
+== 3. The meters and the day's clock ==
+the calm zone's relation of tests/test_generator.gd (one traverse is not a whole meter; a block and a zone cost about the same a traverse):
+  lattice                       walking gain  calm x   calm rate   zone fill  traverse  laps: zone block strip
+  today                          0.420       21.0     8.82/s    11.34 s   10.82 s   1.05  1.44  1.05
+  block 12, nothing moved        0.420       21.0     8.82/s    11.34 s   15.00 s   0.76  0.96  0.74   FAILS
+  block 12, calm x 15            0.420       15.0     6.30/s    15.87 s   15.00 s   1.06  1.34  1.04
+  block 12, calm x 14            0.420       14.0     5.88/s    17.01 s   15.00 s   1.13  1.44  1.12
+  block 12, gain x3/4, calm x 21 0.315       21.0     6.62/s    15.12 s   15.00 s   1.01  1.28  0.99   FAILS
+  block 12, gain x3/4, calm x 20 0.315       20.0     6.30/s    15.87 s   15.00 s   1.06  1.34  1.04
+  block 12, gain x3/4, calm x 19 0.315       19.0     5.99/s    16.71 s   15.00 s   1.11  1.42  1.10
+the day (Tuning: 'a whole day of clean street walking reaches 88% of the meter'; tests/test_meters.gd holds it over day_length()):
+  today                    day 210 s, curfew 180 s: a day of street alone reaches 88% and 76%
+  clock kept, gain kept    day 210 s, curfew 180 s: a day of street alone reaches 88% and 76%
+  clock x4/3, gain kept    day 280 s, curfew 240 s: a day of street alone reaches 118% and 101%
+  clock x4/3, gain x3/4    day 280 s, curfew 240 s: a day of street alone reaches 88% and 76%
+  a day walked well, today: out 15.7 s (the meter at 6.6), calm 10.6 s, back 15.7 s = 41.9 s, 20% of the clock; the walk out fills 6.6 points
+  a day walked well, block 12, nothing moved: out 19.1 s (the meter at 8.0), calm 10.4 s, back 19.1 s = 48.7 s, 23% of the clock; the walk out fills 8.0 points
+  a day walked well, block 12, clock x4/3, gain x3/4, calm x 20: out 19.1 s (the meter at 6.0), calm 14.9 s, back 19.1 s = 53.2 s, 19% of the clock; the walk out fills 6.0 points
+the lights (Tuning.signal_cycle_seconds(): twice SIGNAL_PROGRESSION_BLOCKS times a car's travel over a period of the main road, which runs up):
+  today, wave 3: cycle 17.1 s, main green 8.1 s (47%), her longest wait to cross the main road 10.1 s
+  block 12, wave 3: cycle 21.9 s, main green 12.9 s (59%), her longest wait to cross the main road 14.9 s
+  block 12, wave 2: cycle 14.6 s, main green 5.6 s (38%), her longest wait to cross the main road 7.6 s
+
+== 4. Lengths along a street written by hand ==
+in periods of the lattice (a period 14 tiles today; 18 along a street up and 19 along one across on a block of 12):
+  pacing beat, the man who shouts (30 px/s): 8 tiles = 0.57 periods today; kept, 0.43 on 12; at 12 tiles 0.65; one way 8.5 s -> 12.8 s
+  pacing beat, the chatting mother (26 px/s): 8 tiles = 0.57 periods today; kept, 0.43 on 12; at 12 tiles 0.65; one way 9.8 s -> 14.8 s
+  the dog walker's route (32 px/s): 30 tiles = 2.14 periods today; kept, 1.62 on 12; at 40 tiles 2.16; one way 30.0 s -> 40.0 s
+  the police patrol's route (74 px/s): 40 tiles = 2.86 periods today; kept, 2.16 on 12; at 54 tiles 2.92; one way 17.3 s -> 23.4 s
+  the unmarked van's route (130 px/s): 50 tiles = 3.57 periods today; kept, 2.70 on 12; at 68 tiles 3.68; one way 12.3 s -> 16.7 s
+  the army column's route (120 px/s): 50 tiles = 3.57 periods today; kept, 2.70 on 12; at 68 tiles 3.68; one way 13.3 s -> 18.1 s
+  a route with no length written (RouteSpec.DEFAULT_TILES): 24 tiles = 1.71 periods today; kept, 1.30 on 12; at 32 tiles 1.73
+  a beat of 8 passes a junction box or a side route from 100% of sidewalk tiles on a block of 8 (p6), 73% on 12, and a beat of 12 from 100% on 12 (j2)
+cuts into a block (tiles), against a block of 8 and of 12:
+  the plaza in a shops' block (SQUARE_SIZE_TILES): 4 -> 6; half the block's side both times
+  a court (COURTYARD_SIZE_TILES): 4 -> 6; 6 wide; 4 deep, since 4 rows of building stand north and south of it
+  the apartment court (APARTMENT_COURT_TILES) in a mass of 22 -> 30 or 31: 10 -> 14; leaves 8 tiles of building a side where it leaves 6
+  the crane's strip (RoadClosure.CRANE_REACH_TILES): 7 -> 7; kept: the reach of a crane's arm, a vehicle's
+  the search for a crossing (NearestCrossing.SEARCH_TILES): 10 -> 14; a crossing is at a junction, at most half a period off: 7 tiles today, 9.5 on 12
+  the apartment court's own relation (its comment: 'crosses in 4.9s against the 5.7s it fills in'): today 4.9 s against 5.7 s; at 14 tiles 6.9 s against 7.9 s (gain x3/4, calm x 20)
+
+== 5. The curb-or-middle rule on a sidewalk of 64 px (she needs 28) ==
+at the curb if that leaves under the threshold toward the house, otherwise centered; 'curb' is the line the footprint's side stands on, px in from the sidewalk band's edge
+ threshold 28:
+  crowd car, taxi, police car
+      across: middle 16.9/16.9; middle 16.9/16.9; middle 16.9/16.9  (nearest to the threshold: 1.9 px)
+      up: curb 0.0/17.3; curb 2.4/14.9; curb 4.0/13.3  (nearest to the threshold: 10.7 px)
+  delivery van and truck
+      across: middle 15.9/15.9; middle 15.9/15.9; curb 4.0/27.7  << the curb's line decides  (nearest to the threshold: 0.3 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 14.2 px)
+  ice cream truck
+      across: middle 16.1/16.1; middle 16.1/16.1; middle 16.1/16.1  (nearest to the threshold: 0.2 px)
+      up: curb 0.0/14.6; curb 2.4/12.2; curb 4.0/10.6  (nearest to the threshold: 13.4 px)
+  repair van alone
+      across: middle 15.9/15.9; middle 15.9/15.9; curb 4.0/27.7  << the curb's line decides  (nearest to the threshold: 0.3 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 14.2 px)
+  repair van with its hole beside it (across) or behind it (up)
+      across: curb 0.0/11.7; curb 2.4/9.3; curb 4.0/7.7  (nearest to the threshold: 16.3 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 14.2 px)
+  unmarked van, army truck, backing truck (along the street)
+      across: middle 16.1/16.1; middle 16.1/16.1; middle 16.1/16.1  (nearest to the threshold: 0.2 px)
+      up: curb 0.0/14.6; curb 2.4/12.2; curb 4.0/10.6  (nearest to the threshold: 13.4 px)
+  fire truck
+      across: middle 14.9/14.9; curb 2.4/27.4; curb 4.0/25.8  << the curb's line decides  (nearest to the threshold: 0.6 px)
+      up: curb 0.0/10.8; curb 2.4/8.4; curb 4.0/6.8  (nearest to the threshold: 17.2 px)
+  moving van, from the clips' 27.3 to 27.7 and 9 to 10 left at 4 px in
+      across: middle 15.8/15.8; middle 15.8/15.8; curb 4.0/27.5  << the curb's line decides  (nearest to the threshold: 0.5 px)
+      up: curb 0.0/13.5; curb 2.4/11.1; curb 4.0/9.5  (nearest to the threshold: 14.5 px)
+ threshold 24:
+  crowd car, taxi, police car
+      across: middle 16.9/16.9; middle 16.9/16.9; middle 16.9/16.9  (nearest to the threshold: 5.9 px)
+      up: curb 0.0/17.3; curb 2.4/14.9; curb 4.0/13.3  (nearest to the threshold: 6.7 px)
+  delivery van and truck
+      across: middle 15.9/15.9; middle 15.9/15.9; middle 15.9/15.9  (nearest to the threshold: 3.7 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 10.2 px)
+  ice cream truck
+      across: middle 16.1/16.1; middle 16.1/16.1; middle 16.1/16.1  (nearest to the threshold: 4.2 px)
+      up: curb 0.0/14.6; curb 2.4/12.2; curb 4.0/10.6  (nearest to the threshold: 9.4 px)
+  repair van alone
+      across: middle 15.9/15.9; middle 15.9/15.9; middle 15.9/15.9  (nearest to the threshold: 3.7 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 10.2 px)
+  repair van with its hole beside it (across) or behind it (up)
+      across: curb 0.0/11.7; curb 2.4/9.3; curb 4.0/7.7  (nearest to the threshold: 12.3 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 10.2 px)
+  unmarked van, army truck, backing truck (along the street)
+      across: middle 16.1/16.1; middle 16.1/16.1; middle 16.1/16.1  (nearest to the threshold: 4.2 px)
+      up: curb 0.0/14.6; curb 2.4/12.2; curb 4.0/10.6  (nearest to the threshold: 9.4 px)
+  fire truck
+      across: middle 14.9/14.9; middle 14.9/14.9; middle 14.9/14.9  (nearest to the threshold: 1.8 px)
+      up: curb 0.0/10.8; curb 2.4/8.4; curb 4.0/6.8  (nearest to the threshold: 13.2 px)
+  moving van, from the clips' 27.3 to 27.7 and 9 to 10 left at 4 px in
+      across: middle 15.8/15.8; middle 15.8/15.8; middle 15.8/15.8  (nearest to the threshold: 3.5 px)
+      up: curb 0.0/13.5; curb 2.4/11.1; curb 4.0/9.5  (nearest to the threshold: 10.5 px)
+ threshold 20:
+  crowd car, taxi, police car
+      across: middle 16.9/16.9; middle 16.9/16.9; middle 16.9/16.9  (nearest to the threshold: 9.9 px)
+      up: curb 0.0/17.3; curb 2.4/14.9; curb 4.0/13.3  (nearest to the threshold: 2.7 px)
+  delivery van and truck
+      across: middle 15.9/15.9; middle 15.9/15.9; middle 15.9/15.9  (nearest to the threshold: 7.7 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 6.2 px)
+  ice cream truck
+      across: middle 16.1/16.1; middle 16.1/16.1; middle 16.1/16.1  (nearest to the threshold: 8.2 px)
+      up: curb 0.0/14.6; curb 2.4/12.2; curb 4.0/10.6  (nearest to the threshold: 5.4 px)
+  repair van alone
+      across: middle 15.9/15.9; middle 15.9/15.9; middle 15.9/15.9  (nearest to the threshold: 7.7 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 6.2 px)
+  repair van with its hole beside it (across) or behind it (up)
+      across: curb 0.0/11.7; curb 2.4/9.3; curb 4.0/7.7  (nearest to the threshold: 8.3 px)
+      up: curb 0.0/13.8; curb 2.4/11.4; curb 4.0/9.8  (nearest to the threshold: 6.2 px)
+  unmarked van, army truck, backing truck (along the street)
+      across: middle 16.1/16.1; middle 16.1/16.1; middle 16.1/16.1  (nearest to the threshold: 8.2 px)
+      up: curb 0.0/14.6; curb 2.4/12.2; curb 4.0/10.6  (nearest to the threshold: 5.4 px)
+  fire truck
+      across: middle 14.9/14.9; middle 14.9/14.9; middle 14.9/14.9  (nearest to the threshold: 5.8 px)
+      up: curb 0.0/10.8; curb 2.4/8.4; curb 4.0/6.8  (nearest to the threshold: 9.2 px)
+  moving van, from the clips' 27.3 to 27.7 and 9 to 10 left at 4 px in
+      across: middle 15.8/15.8; middle 15.8/15.8; middle 15.8/15.8  (nearest to the threshold: 7.5 px)
+      up: curb 0.0/13.5; curb 2.4/11.1; curb 4.0/9.5  (nearest to the threshold: 6.5 px)
+ the player was shown a van at the curb leaving 24 of her 28 on a street across and asked for the middle, and a truck leaving 14 on a street up stays at the curb (amber-lemur)
+ what these footprints leave at the curb, any curb line from 0 to 4 px in: on a street up at most 17.3 (a car), on a street across at least 25.8 (the fire truck), the repair van with its hole aside;
+ a threshold of 20 is 2.7 px from the first and 5.8 from the second, and the widest gap it leaves at a curb is 20 px, 8 under her 28
+
+== 6. The water tower against the roofs it stands on ==
+the picture a tower makes through the vehicles' camera, from the front of its foot to the far rim of its top (probe p9): 9 m to the top with a tank 4 m across is 100 px wide and 236.6 high; it scales with the tower
+roofs: 5743 lots of homes and shops over 40 cities on a block of 12 with the row rule (probe j2); a front of 2 or 3 storeys, each half the time, never more than leaves two rows of roof; a thing stands on no outermost row or column of its roof (Building._roof_interior_cells()), and its picture's top stays inside its lot
+  roofs by their rows: 2 rows 33%, 3 rows 1%, 4 rows 4%, 6 rows 31%, 8 rows 30%, 10 rows 0%, 12 rows 0%
+  roofs with an inner cell at all (3 rows and 3 columns or more), which are the roofs that carry anything: 63%
+  tower                               picture w x h   of true   roofs that hold it   of the roofs that carry anything   rows to stand in, mean
+  today's tank, enlarged to K's 2.5 m     24 x    56   0.24       62.9%              100.0%                        4.8
+  design-fable.md's, 84 units             36 x    84   0.36       62.1%               98.6%                        3.8
+  3 rows of roof (96 px)                  41 x    96   0.41       62.1%               98.6%                        3.8
+  4 rows of roof (128 px)                 54 x   128   0.54       58.3%               92.7%                        3.0
+  4.5 rows (144 px)                       61 x   144   0.61       58.3%               92.7%                        2.0
+  5 rows of roof (160 px)                 68 x   160   0.68       54.4%               86.4%                        2.0
+  6 rows (192 px)                         81 x   192   0.81       27.0%               42.9%                        2.0
+  true size, 9 m (plan-opus.md)          100 x   237   1.00        0.4%                0.6%                        2.8
+  for comparison, today (block 8, probe p6, every lot, a front of three rows where the lot allows): 55% of roofs have an inner cell
+  the tower at 128 px: 4.9 m to its top at K, 93 px of height on the screen, its tank 54 px across; its shadow's far end 61 px west and as far south on the map at RoofSilhouettes.FALL 0.65
+  at 144 px: 5.5 m to its top at K, 105 px of height on the screen, its tank 61 px across; its shadow's far end 68 px west and as far south on the map at RoofSilhouettes.FALL 0.65
+  at 160 px: 6.1 m to its top at K, 117 px of height on the screen, its tank 68 px across; its shadow's far end 76 px west and as far south on the map at RoofSilhouettes.FALL 0.65
+
+== 7. A street tree's crown: what it covers ==
+today's tree_a: its crown is drawn from 10 to 39 px above its foot, 34 px at its widest, 783 px2
+today's tree_b: its crown is drawn from 17 to 47 px above its foot, 24 px at its widest, 570 px2
+a young tree at K, 5 m (plan-opus.md): crown from 46 to 96 px above its foot, 75 px wide, an ellipse of 2945 px2
+a newly planted tree at K, 3.75 m (this plan): crown from 46 to 72 px above its foot, 44 px wide, an ellipse of 898 px2
+a figure standing d px north of the trunk is drawn from d to d + its height above the tree's foot; rows of it under the crown, of a walker's 34 and a parent's 44, at 0, 16, 32 and 48 px north (48 is the wall's foot from a tree on the north curb):
+  today's tree_a: 0 px: 24 and 29; 16 px: 23 and 23; 32 px: 7 and 7; 48 px: 0 and 0
+  today's tree_b: 0 px: 17 and 27; 16 px: 30 and 30; 32 px: 15 and 15; 48 px: 0 and 0
+  a young tree at K, 5 m (plan-opus.md): 0 px: 0 and 0; 16 px: 4 and 14; 32 px: 20 and 30; 48 px: 34 and 44
+  a newly planted tree at K, 3.75 m (this plan): 0 px: 0 and 0; 16 px: 4 and 14; 32 px: 20 and 26; 48 px: 24 and 24
+where a tree stands (StreetTrees: the sidewalk tile at the curb, both curbs): its foot is 16 px from the road and 48 px from the wall
+  today's tree_a: on the south curb of a street across its crown lies over 23 px of the road's 64 (0 of them the far lane's 32); on the north curb over 0 px of the front's foot; a car is 88.5 px long and the crown 34
+  today's tree_b: on the south curb of a street across its crown lies over 30 px of the road's 64 (0 of them the far lane's 32); on the north curb over 0 px of the front's foot; a car is 88.5 px long and the crown 24
+  a young tree at K, 5 m (plan-opus.md): on the south curb of a street across its crown lies over 34 px of the road's 64 (32 of them the far lane's 32); on the north curb over 48 px of the front's foot; a car is 88.5 px long and the crown 75
+  a newly planted tree at K, 3.75 m (this plan): on the south curb of a street across its crown lies over 26 px of the road's 64 (24 of them the far lane's 32); on the north curb over 24 px of the front's foot; a car is 88.5 px long and the crown 44
+
+== 8. A building's shadow, px on the map, as far west as south ==
+the player's rule (M122): one tile, 32 px, at any height
+  by height, the people's and cars' rule, half the height (coral-hedgehog): 1 storeys 32 px, 2 storeys 64 px, 3 storeys 96 px, 4 storeys 128 px, 5 storeys 160 px
+  by height, the roof things' rule (RoofSilhouettes.FALL): 1 storeys 42 px, 2 storeys 83 px, 3 storeys 125 px, 4 storeys 166 px, 5 storeys 208 px
+  a sidewalk is 64 px, an alley 64, a road 64 or 96: at half the height a front of 2 storeys shades its whole sidewalk and one of 3 reaches 32 px into the road

@@ -280,7 +280,7 @@ func _test_composed_sources_keep_ids_and_visible_detail(t: TestRunner) -> void:
 			continue
 		for variant in GroundLayers.DAMAGE_VARIANTS:
 			t.check(damage.has_tile(Vector2i(variant, 0)),
-					"damage source %d exposes atlas cell %d to TileMapLayer" % [source_id, variant])
+					"damage source %d exposes atlas cell %d to the ground" % [source_id, variant])
 		var base := _layer_image(page, str(source_bases.get(str(source_id), "")) + "_base.png")
 		var pool: Array = pools.get(str(source_types.get(str(source_id), "")), [])
 		if base == null or pool.size() != GroundLayers.DAMAGE_VARIANTS:

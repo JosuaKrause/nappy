@@ -126,26 +126,28 @@ const FIRE_ESCAPE_PLATFORM_A := &"buildings/fire_escape_platform_a"
 const FIRE_ESCAPE_PLATFORM_B := &"buildings/fire_escape_platform_b"
 const CIVIC_PORTICO := &"props/civic_portico"
 ## The one way in a multi-story front with no storefront and no portico has — see
-## `_entrance_door_col()`. 32×36px, a whole wall cell wide and rising four pixels into the row above
+## `_entrance_door_bay()`. 32×36px, a whole wall cell wide and rising four pixels into the row above
 ## the way a storefront does, drawn standing on the ground line at its column's centre. An
 ## `INDUSTRIAL` front gets the heavier steel one; every other purpose that gets a door gets the
 ## plain one.
 const ENTRANCE_DOOR := &"buildings/entrance_door"
 const ENTRANCE_DOOR_INDUSTRIAL := &"buildings/entrance_door_industrial"
 ## The neighbor's boarded window, from day 11 on: a 32×32 overlay, the same cell and registration
-## as `WINDOW_DARK`, drawn over whichever window picture `_neighbor_window_col` already has so the
-## front's own lintel and sill stay. `CityFronts.board_neighbor_window()` picks the column and boards it through
+## as `WINDOW_DARK`, drawn over whichever window picture `_neighbor_window_bay` already has so the
+## front's own lintel and sill stay. `CityFronts.board_neighbor_window()` picks the bay and boards it through
 ## `board_neighbor_window_at()`, the setter, its one caller in the game.
 const NEIGHBOR_WINDOW_SEALED := &"buildings/window_boarded_sealed"
 ## **A burnt building is drawn burnt, not only dark**: *"the *building* is what needs to be burnt"*
-## (olive-koala, statement 4). Under `Condition.BURNT` every window of every style is the burnt-out
-## one (black to the back of the room, glass in shards, soot over the lintel), an entrance door is
+## (olive-koala, statement 4). Under `Condition.BURNT` every window is the burnt-out
+## one (black to the back of the room, glass in shards, soot over the lintel), the tall one where the
+## building's windows are tall, an entrance door is
 ## the burnt doorway boarded shut, a storefront pair is the gutted shop, and the front parapet is
 ## the charred, broken coping — each in its intact picture's own canvas and registration, drawn
 ## where the intact one would be. The wall and roof keep their own tinted fills: the wall drained
 ## to ash (`Palette.burnt_wall()`) so the soot shows black on it, the roof blackened
 ## (`Palette.burnt()`).
 const WINDOW_BURNT := &"buildings/window_burnt"
+const WINDOW_TALL_BURNT := &"buildings/window_tall_burnt"
 const ENTRANCE_DOOR_BURNT := &"buildings/entrance_door_burnt"
 const STOREFRONT_BURNT := &"buildings/storefront_burnt"
 ## The charred parapet comes as two pictures broken in different places, drawn on alternate
@@ -181,34 +183,41 @@ const _STACK_CELLS: Array[Vector2i] = [Vector2i(9, 2), Vector2i(4, 1)]
 
 ## Share of a storefront cell that gets the sloped-awning variant instead of the plain one.
 const STOREFRONT_AWNING_SHARE := 0.35
-## Share of `RESIDENTIAL` buildings tall enough for one (`FIRE_ESCAPE_MIN_WALL_ROWS`) that get a
+## Share of `RESIDENTIAL` buildings tall enough for one (`FIRE_ESCAPE_MIN_FLOORS`) that get a
 ## fire escape at all.
 const FIRE_ESCAPE_SHARE := 0.3
-## The fewest wall rows a front carries a fire escape on — three floors, the top one plain, one
+## The fewest floors a front carries a fire escape on — three floors, the top one plain, one
 ## flight and the ground floor's platform (`_fire_escape_landings()`). *(2026-09-23, the player,
 ## PLAYTEST-124.md statement 17: "a two floor building cannot have a fire escape".)* On two, the
 ## escape would be the platform alone, a balcony with no way down.
-const FIRE_ESCAPE_MIN_WALL_ROWS := 3
+const FIRE_ESCAPE_MIN_FLOORS := 3
 ## Share of any one balcony — a stair piece or the ground-floor platform, on either escape a front
 ## carries — that shows the potted-plant picture, rolled independently balcony by balcony rather
 ## than once for the whole escape. *(2026-09-23, the player, PLAYTEST-124.md statement 19: "the
 ## flower pot version should be chosen at random.")* A third reads as lived-in without turning busy.
 const FIRE_ESCAPE_POT_SHARE := 1.0 / 3.0
-## How far apart (in whole columns, centre to centre) two escapes on the same front must stand.
+## How wide the picture of a fire escape is, in pixels.
+const FIRE_ESCAPE_WIDTH := 48.0
+## How far apart (in pixels, centre to centre) two escapes on the same front must stand at least.
 ## *(2026-09-23, the player, PLAYTEST-124.md statement 20: "a wide building front could support two
 ## fire escapes but only if there is enough of a gap between them (at least 1.5 full fire escape
-## widths between them)".)* The escape picture is 48px wide (1.5 columns of `TILE`, 32px), so 1.5
-## widths of gap between the pictures' own edges is 1.5 × 48 = 72px; each picture's own half-width
-## off its centre column is half of 48px, 0.75 columns, so the centres sit at least
-## 0.75 + 72.0 / TILE + 0.75 = 3.75 columns apart, rounded up to the nearest whole column a column
-## index can actually move to.
-const FIRE_ESCAPE_GAP_COLUMNS := 4
-## The fewest columns a front needs to even try for a second escape. Both escapes keep off the
-## corner columns, so each is drawn from the interior range `[1, cols - 2]`, `cols - 2` values
-## wide; fitting two picks `FIRE_ESCAPE_GAP_COLUMNS` apart inside it needs that range to span at
-## least the gap, i.e. `(cols - 2) - 1 >= FIRE_ESCAPE_GAP_COLUMNS`, so `cols >= 7`.
-const SECOND_FIRE_ESCAPE_MIN_COLUMNS := 7
-## Share of a front wide enough for a second escape (`SECOND_FIRE_ESCAPE_MIN_COLUMNS`, and already
+## widths between them)".)* 1.5 widths of gap between the pictures' own edges and half a width at each
+## end of it, so 2.5 widths. It is a distance on the wall, whatever a bay is; how many bays make it is
+## the grid's answer (`_escape_gap_bays()`).
+const FIRE_ESCAPES_APART := 2.5 * FIRE_ESCAPE_WIDTH
+## How far (in pixels, centre to centre) a door keeps clear of a fire escape where it can: half of the
+## escape's picture and half of the door's, 32px wide, so the landing hides none of the door.
+const DOOR_CLEAR_OF_ESCAPE := (FIRE_ESCAPE_WIDTH + _DOOR_PICTURE_WIDTH) * 0.5
+## How far up its door the point of a way in is (`way_in_local_point()`), in pixels over the ground
+## line: half a tile. **Not half a floor**: it is where a touch made from the sidewalk is measured to
+## (`door_reach()`, worked out from it), so it stays as near the sidewalk as it is
+## whatever a floor's height is, and is on the door of any.
+const WAY_IN_HEIGHT := TILE * 0.5
+## How high the ground floor's pictures of a door and a shop are: four pixels more than a tile.
+const _GROUND_PICTURE_HEIGHT := 36.0
+## How wide the pictures of an entrance door and of the civic portico are.
+const _DOOR_PICTURE_WIDTH := 32.0
+## Share of a front wide enough for a second escape (`_second_escape_min_bays()`, and already
 ## carrying the first) that rolls one.
 const SECOND_FIRE_ESCAPE_SHARE := 0.4
 ## Share of a `LIVED_IN` commercial storefront that has gone shuttered by the time
@@ -295,6 +304,38 @@ const VENT_FRAME_INTERVAL := 1.4
 
 ## Lot size in px: x = width, y = depth (how far north it extends).
 var _footprint := Vector2(96.0, 96.0)
+
+## How the front is divided into bays and floors: what a window's column, a shop's width, a floor's
+## height and the row a fire escape's balcony stands on are counted in. Handed in as the building is
+## made, the one the city divides every front by; a building makes none of its own. The wall and the
+## roof stay in tiles, and so do `columns()` and `wall_tiles()`, which say how many.
+var _grid: FrontGrid
+
+## **How far a touch at a door reaches from the door's point** (`CityFronts.way_in_behind()`): the whole tile
+## of sidewalk in front of the door, its bottom corners included, for day 8's burnt building and the last
+## night's station. *(sandy-egret: "or better to the door but the acceptance radius centered at the door should
+## have a large enough radius for half the sidewalk to be covered".)* The sidewalk is two tiles
+## (`StreetLattice.sidewalk()`), so its near half is the one frontage-lane tile below the door. **Every front
+## faces down the screen**, so that is a tile of a street running across, as deep as that street's sidewalk
+## makes it: the door's point is `door_over_frontage()` above its middle, so its far corners are half a tile
+## across and half its depth more down, √(16² + 48²) ≈ 50.6px where it is 32px deep. Straight in front of the
+## door that reaches 2.6px past the line between the frontage lane and the kerb lane and no further, so the
+## kerb lane's far side and the street never count. A way in on a column line rather than a column's middle (a
+## storefront pair, a portico on an even-width front) covers the frontage lane a tile either side of the line,
+## less those two tiles' outer far corners.
+static func door_reach(lattice: StreetLattice) -> float:
+	return Vector2(TILE * 0.5, door_over_frontage(lattice) + lattice.across().frontage_tile_px() * 0.5).length()
+
+## How far a door's point stands over the middle of the frontage-lane tile below it: that tile's upper half,
+## and how far up the door its point is (`WAY_IN_HEIGHT`). Worked out from the building's own number and the
+## street's, so a door's point cannot move out of `door_reach()`, and the same on every front, since neither is
+## a size of its bays or floors.
+static func door_over_frontage(lattice: StreetLattice) -> float:
+	return lattice.across().frontage_tile_px() * 0.5 + WAY_IN_HEIGHT
+
+## A building whose front is divided into the bays and floors of `grid`, the city's.
+func _init(grid: FrontGrid) -> void:
+	_grid = grid
 
 ## Requested extruded height in px (`height()`). Snapped down to whole tiles, and always left at
 ## least one tile of roof on a lot two or more tiles deep, which every lot the city stands is
@@ -423,6 +464,26 @@ func mark_covered_ground_cols(cols: Array[bool]) -> void:
 func _is_covered(col: int) -> bool:
 	return _covered_ground_cols[col] if col >= 0 and col < _covered_ground_cols.size() else false
 
+## **Whether `bay` is a bay something can stand in**: one of the front's whole ones (`bays()`) with no
+## tile of it covered (`_covered_ground_cols`). A window, a door, a shop, a fire escape and a portico
+## each ask it, so none stands in part of a bay: where a front leaves part of one, at its east end or
+## beside a covered tile, the tiles that are left are blank wall.
+func _bay_is_open(bay: int) -> bool:
+	if bay < 0 or bay >= bays():
+		return false
+	for column in range(_grid.tiles_of_bays(bay), _grid.tiles_of_bays(bay + 1)):
+		if _is_covered(column):
+			return false
+	return true
+
+## The bays something can stand in (`_bay_is_open()`), from the west.
+func _open_bays() -> Array[int]:
+	var open: Array[int] = []
+	for bay in bays():
+		if _bay_is_open(bay):
+			open.append(bay)
+	return open
+
 ## Per-column: how many extra roof rows this front draws north of its own lot, continuing its own
 ## roof tiles and colour up to the roof line of whichever building stands north of it and covers
 ## one of its columns — so a covered front's hidden facade reads as one roof meeting another,
@@ -511,22 +572,22 @@ func _is_seamlessly_covered(col: int) -> bool:
 ## floor is row 0 and the first floor the one above it, as the escape counts them — the nearest
 ## column above the door itself. Her own floor, down the hall from her own door (PLAYTEST-131).
 ## That lot's height is fixed rather than rolled (`City.HOME_BUILDING_WALL_ROWS`), always at least
-## four wall rows, so the third floor `neighbor_window_row()` names is always there — off the top
+## four wall rows, so the third floor `neighbor_window_floor()` names is always there — off the top
 ## of the screen at the normal camera on her doorstep, facing away down the street, but in frame
 ## once she turns to face the building. Set once and never rolled itself, so a redraw is all a
 ## change needs.
-var _neighbor_window_col := -1
+var _neighbor_window_bay := -1
 
-## The upper-floor column the neighbor's boarded window draws over, or -1 while none is boarded
-## (see `_neighbor_window_col`).
-func neighbor_window_col() -> int:
-	return _neighbor_window_col
+## The upper-floor bay the neighbor's boarded window draws over, or -1 while none is boarded
+## (see `_neighbor_window_bay`).
+func neighbor_window_bay() -> int:
+	return _neighbor_window_bay
 
-## Boards the neighbor's window over upper-floor column `col`, on the row `neighbor_window_row()`
-## names, for the rest of the run (see `_neighbor_window_col`): `CityFronts.board_neighbor_window()`
-## picks the column.
-func board_neighbor_window_at(col: int) -> void:
-	_neighbor_window_col = col
+## Boards the neighbor's window over upper-floor bay `bay`, on the floor `neighbor_window_floor()`
+## names, for the rest of the run (see `_neighbor_window_bay`): `CityFronts.board_neighbor_window()`
+## picks the bay.
+func board_neighbor_window_at(bay: int) -> void:
+	_neighbor_window_bay = bay
 	queue_redraw()
 
 ## The torn pictures this front draws its sheets through, handed over by `PosterWalls.setup()` to
@@ -548,6 +609,25 @@ var _posters: Dictionary = {}
 ## crossed out (`PosterArt.texture_for()`). Handed over with `_posters` by `PosterWalls.refresh()`,
 ## which asks the run; a front holds no run of its own.
 var _neighbor_taken := false
+
+## The resistance's tags on this front's blank ground-floor cells, column -> `GraffitiLook`: the
+## ones whose paint lies over the cell's sheet, or on bare wall, and the ones beneath a sheet. Handed
+## over by `PosterWalls`, which owns which tag stands where and the rule of paint and paper; this
+## only draws them (`_draw_graffiti()`).
+var _graffiti_over: Dictionary = {}
+var _graffiti_under: Dictionary = {}
+
+## The pictures each sign of the resistance is sprayed with on a wall, the outline (with its mist)
+## and then the fill, each a white layer tinted by its color (`GraffitiLook`).
+const GRAFFITI_LAYERS := {
+	GraffitiLook.Sign.SPROUT: [&"graffiti/sprout_wall_outline", &"graffiti/sprout_wall_fill"],
+	GraffitiLook.Sign.TWO_BIRDS: [&"graffiti/two_birds_wall_outline", &"graffiti/two_birds_wall_fill"],
+	GraffitiLook.Sign.CLOSED_EYE: [&"graffiti/closed_eye_wall_outline",
+			&"graffiti/closed_eye_wall_fill"],
+}
+## Where a sign's 32 by 30 picture stands from its cell's top-left corner, before its shift along
+## the wall: four pixels up, so the sign's foot sits above the plinth on plain wall.
+const GRAFFITI_ON_WALL := Vector2(0.0, -4.0)
 
 ## Equips the building before the city adds it: its atlas and the roof and front drawers it draws
 ## through. The city registers it with the scenery itself, so it is not resident on its own
@@ -653,6 +733,14 @@ func hand_over_posters(cells: Dictionary, taken: bool) -> void:
 	_posters = cells
 	queue_redraw()
 
+## Hands this front the resistance's tags on its cells, column -> `GraffitiLook`: `over` drawn over
+## the sheets, `under` beneath them (see `_graffiti_over`). `PosterWalls`' one hand-over of the
+## paint, made with the sheets', which redraws the front.
+func hand_over_graffiti(over: Dictionary, under: Dictionary) -> void:
+	_graffiti_over = over
+	_graffiti_under = under
+	queue_redraw()
+
 var _condition := Condition.LIVED_IN
 
 ## What has happened to this building's block (`_condition`).
@@ -742,16 +830,16 @@ var _storefront_awning: Array[bool] = []
 var _storefront_shutter_severity: Array[float] = []
 ## The column(s) a `RESIDENTIAL` building's fire escape(s) climb, floor by floor: empty for the
 ## share that rolled none, one entry for the ordinary share, two for a wide front that also rolled
-## the second (`SECOND_FIRE_ESCAPE_MIN_COLUMNS`, `SECOND_FIRE_ESCAPE_SHARE`), first-rolled first.
-var _fire_escape_cols: Array[int] = []
+## the second (`_second_escape_min_bays()`, `SECOND_FIRE_ESCAPE_SHARE`), first-rolled first.
+var _fire_escape_bays: Array[int] = []
 ## Per escape column, whether each of its landings (`_fire_escape_landings()`'s own rows) shows the
 ## potted-plant picture — `col` to `{row: bool}` — rolled independently balcony by balcony rather
-## than once for the whole escape (`FIRE_ESCAPE_POT_SHARE`). Empty wherever `_fire_escape_cols` is.
+## than once for the whole escape (`FIRE_ESCAPE_POT_SHARE`). Empty wherever `_fire_escape_bays` is.
 var _fire_escape_pots: Dictionary = {}
 ## The ground-floor column an entrance door would stand in, rolled for every building by
-## `_build_entrance()` whether or not it ends up with one — `_entrance_door_col()` is what decides
+## `_build_entrance()` whether or not it ends up with one — `_entrance_door_bay()` is what decides
 ## that, so the home flag and the district's own entrance can change without rolling anything.
-var _door_col := 0
+var _door_bay := 0
 ## The roof layout the roof layers draw (`_roof_layout()`, one entry per unit), cached at build
 ## time and cleared while the building's scenery is not resident. Sorted north-most (highest row)
 ## first, so the roof layers can paint far units before near ones without re-sorting every frame —
@@ -910,6 +998,14 @@ func wall_tiles() -> int:
 func roof_tiles() -> int:
 	return rows() - wall_tiles()
 
+## How many whole bays the front has: one window's width of it each (`FrontGrid`).
+func bays() -> int:
+	return _grid.bays_in(columns())
+
+## How many whole floors the wall has (`FrontGrid`).
+func _floors() -> int:
+	return _grid.floors_in(wall_tiles())
+
 ## Whether a window is showing a light. Only a lived-in block ever does: a boarded street is
 ## the same street with nobody in it, and that reads at a glance where a colour shift alone
 ## would not.
@@ -920,18 +1016,36 @@ func _lit(index: int) -> bool:
 
 ## Window lighting is fixed at build time, not rolled per frame, or the city would flicker.
 func _build_windows() -> void:
+	var rng := _window_rolls()
+	_windows.clear()
+	for i in bays() * _floors():
+		_windows.append(rng.randf() < LIT_WINDOW_CHANCE)
+	_window_style = _style_rolled(rng.randf())
+
+## The windows' own stream, at its start: one roll for each window's light, then one for the style
+## of them all.
+func _window_rolls() -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	_windows.clear()
-	for i in columns() * wall_tiles():
-		_windows.append(rng.randf() < LIT_WINDOW_CHANCE)
-	var style_roll := rng.randf()
-	if style_roll < SHUTTERED_WINDOW_CHANCE:
-		_window_style = _WindowStyle.SHUTTERED
-	elif style_roll < SHUTTERED_WINDOW_CHANCE + TALL_WINDOW_CHANCE:
-		_window_style = _WindowStyle.TALL
-	else:
-		_window_style = _WindowStyle.PLAIN
+	return rng
+
+static func _style_rolled(roll: float) -> _WindowStyle:
+	if roll < SHUTTERED_WINDOW_CHANCE:
+		return _WindowStyle.SHUTTERED
+	if roll < SHUTTERED_WINDOW_CHANCE + TALL_WINDOW_CHANCE:
+		return _WindowStyle.TALL
+	return _WindowStyle.PLAIN
+
+## The style its windows are drawn in, whether or not its scenery is resident, which is when they are
+## rolled (`_build_windows()`): the same roll, read past the lights'. A boarded building is
+## shuttered whatever it rolled.
+func _shown_window_style() -> _WindowStyle:
+	if _condition == Condition.BOARDED:
+		return _WindowStyle.SHUTTERED
+	var rng := _window_rolls()
+	for i in bays() * _floors():
+		rng.randf()
+	return _style_rolled(rng.randf())
 
 ## The ground floor's own shops, and the fire escape(s) a `RESIDENTIAL` facade may carry. A
 ## district's own seed, distinct from `_build_windows()`'s, so an awning roll or a fire-escape
@@ -943,17 +1057,17 @@ func _build_front() -> void:
 	_storefront_variant.clear()
 	_storefront_awning.clear()
 	_storefront_shutter_severity.clear()
-	_fire_escape_cols.clear()
+	_fire_escape_bays.clear()
 	_fire_escape_pots.clear()
-	var cols := columns()
+	var bay_count := bays()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("front:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	if _district == GameEnums.BlockPurpose.COMMERCIAL and wall_tiles() >= 2:
+	if _district == GameEnums.BlockPurpose.COMMERCIAL and _floors() >= 2:
 		# A shuffled bag gives one frontage a varied mixture while keeping the same building's
 		# storefront choices stable across redraws, day changes, and condition changes.
 		var bag: Array[int] = []
 		var previous_variant := -1
-		for col in range(0, cols - 1, 2):
+		for bay in range(0, bay_count - 1, _grid.shop_bays()):
 			if bag.is_empty():
 				for index in STOREFRONT_TEXTURES.size():
 					bag.append(index)
@@ -970,11 +1084,12 @@ func _build_front() -> void:
 			previous_variant = _storefront_variant[-1]
 			_storefront_awning.append(rng.randf() < STOREFRONT_AWNING_SHARE)
 			_storefront_shutter_severity.append(rng.randf())
-	elif _district == GameEnums.BlockPurpose.RESIDENTIAL and wall_tiles() >= 2 \
+	elif _district == GameEnums.BlockPurpose.RESIDENTIAL and _floors() >= 2 \
 			and rng.randf() < FIRE_ESCAPE_SHARE:
 		# Away from the corner columns where there is room to choose one, so the escape does not
 		# sit on top of `WALL_EDGE_W`/`WALL_EDGE_E`'s own parapet turn.
-		var first_col := rng.randi_range(1, cols - 2) if cols >= 3 else rng.randi_range(0, cols - 1)
+		var first_bay := rng.randi_range(1, bay_count - 2) if bay_count >= 3 \
+				else rng.randi_range(0, maxi(0, bay_count - 1))
 		# Rolled on every front of two rows or more and only then dropped from the ones too short
 		# to carry it, so the stream is consumed exactly as far on every front and the bound can
 		# move without moving a roll. Her own building rolls this the same as any other
@@ -982,13 +1097,13 @@ func _build_front() -> void:
 		# too short to carry it — she has a stair inside instead (the player, PLAYTEST-128.md:
 		# "the home building shouldn't have a fire escape (it has a double staircase inside)") — so
 		# `_is_home_building` moves nothing else on this stream either. A covered column
-		# (`_is_covered()`) drops it the same way: no platform or brackets ever reach a
+		# (`_bay_is_open()`) drops it the same way: no platform or brackets ever reach a
 		# column nobody can stand in front of, and no picture exists for a stair with nothing
 		# under its lowest landing, so the whole escape goes rather than only its ground floor.
-		if wall_tiles() >= FIRE_ESCAPE_MIN_WALL_ROWS and not _is_home_building and not _is_covered(first_col):
-			_fire_escape_cols.append(first_col)
-	if not _fire_escape_cols.is_empty():
-		_build_fire_escape_extras(cols)
+		if _floors() >= FIRE_ESCAPE_MIN_FLOORS and not _is_home_building and _bay_is_open(first_bay):
+			_fire_escape_bays.append(first_bay)
+	if not _fire_escape_bays.is_empty():
+		_build_fire_escape_extras(bay_count)
 
 ## The rolls a fire escape needs beyond whether it exists and its own column — which balconies show
 ## the potted-plant picture, and whether a wide front carries a second escape — drawn from a seed of
@@ -997,106 +1112,115 @@ func _build_front() -> void:
 ## (PLAYTEST-124.md statements 19 and 20). Read only once the first escape's own column is fixed, so
 ## the second escape's own gap check always has a first column to measure against.
 ##
-## A second escape's own column can land on a covered one (`_is_covered()`) even where the
+## A second escape's own bay can land on a covered one (`_bay_is_open()`) even where the
 ## first did not, since the two are independent columns; dropped afterward, the same "roll still
 ## runs, only the result is dropped" way `_build_front()` already drops a covered first column,
 ## rather than reaching into `_roll_fire_escape_extras()`'s own candidate list to keep that pure
-## function's stream untouched by anything but its own four arguments.
-func _build_fire_escape_extras(cols: int) -> void:
+## function's stream untouched by anything but its own arguments.
+func _build_fire_escape_extras(bay_count: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("escape:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	var extras := _roll_fire_escape_extras(cols, _fire_escape_cols[0], _fire_escape_landings(), rng)
-	var kept_cols: Array[int] = []
+	var extras := _roll_fire_escape_extras(bay_count, _escape_gap_bays(), _fire_escape_bays[0],
+			_fire_escape_landings(), rng)
+	var kept_bays: Array[int] = []
 	var kept_pots := {}
-	for col: int in extras["cols"]:
-		if not _is_covered(col):
-			kept_cols.append(col)
-			kept_pots[col] = extras["pots"][col]
-	_fire_escape_cols = kept_cols
+	for bay: int in extras["bays"]:
+		if _bay_is_open(bay):
+			kept_bays.append(bay)
+			kept_pots[bay] = extras["pots"][bay]
+	_fire_escape_bays = kept_bays
 	_fire_escape_pots = kept_pots
 
-## The pure roll behind `_build_fire_escape_extras()`, split out as a function of its inputs the way
-## `_door_column_from()` already is. `first_col` is the column `_build_front()`'s
-## own `front:` stream already fixed; `landing_rows` is `_fire_escape_landings()`'s own row list,
-## the same for every escape on one front since it comes from `wall_tiles()` alone. Returns
-## `{"cols": Array[int], "pots": Dictionary}` — `cols` holds `first_col` alone, or both, if the
-## front is wide enough (`SECOND_FIRE_ESCAPE_MIN_COLUMNS`) and the second escape's own roll lands;
-## `pots` maps each of those columns to its own `{row: bool}`, from `_roll_pots()`.
-static func _roll_fire_escape_extras(cols: int, first_col: int, landing_rows: Array[int],
-		rng: RandomNumberGenerator) -> Dictionary:
-	var escape_cols: Array[int] = [first_col]
-	var pots := {first_col: _roll_pots(landing_rows, rng)}
-	if cols >= SECOND_FIRE_ESCAPE_MIN_COLUMNS and rng.randf() < SECOND_FIRE_ESCAPE_SHARE:
-		var candidates: Array[int] = []
-		for col in range(1, cols - 1):
-			if absi(col - first_col) >= FIRE_ESCAPE_GAP_COLUMNS:
-				candidates.append(col)
-		if not candidates.is_empty():
-			var second_col: int = candidates[rng.randi_range(0, candidates.size() - 1)]
-			escape_cols.append(second_col)
-			pots[second_col] = _roll_pots(landing_rows, rng)
-	return {"cols": escape_cols, "pots": pots}
+## How many bays apart two escapes on this front stand at least: the fewest that are
+## `FIRE_ESCAPES_APART`, four at a bay of one tile.
+func _escape_gap_bays() -> int:
+	return _grid.bays_covering(FIRE_ESCAPES_APART)
 
-## One `randf() < FIRE_ESCAPE_POT_SHARE` draw per landing, in the order `landing_rows` lists them —
+## The fewest bays a front needs to even try for a second escape, where two stand `gap` bays apart at
+## least. Both escapes keep off the corner bays, so each is drawn from the interior range
+## `[1, bays - 2]`, which has to span the gap: `(bays - 2) - 1 >= gap`, seven bays at a bay of one tile.
+static func _second_escape_min_bays(gap: int) -> int:
+	return gap + 3
+
+## The pure roll behind `_build_fire_escape_extras()`, split out as a function of its inputs the way
+## `_door_bay_from()` already is. `gap` is `_escape_gap_bays()`, and `first_bay` is the bay `_build_front()`'s
+## own `front:` stream already fixed; `landing_floors` is `_fire_escape_landings()`'s own floor list,
+## the same for every escape on one front since it comes from `_floors()` alone. Returns
+## `{"bays": Array[int], "pots": Dictionary}` — `bays` holds `first_bay` alone, or both, if the
+## front is wide enough (`_second_escape_min_bays()`) and the second escape's own roll lands;
+## `pots` maps each of those bays to its own `{floor: bool}`, from `_roll_pots()`.
+static func _roll_fire_escape_extras(bay_count: int, gap: int, first_bay: int,
+		landing_floors: Array[int], rng: RandomNumberGenerator) -> Dictionary:
+	var escape_bays: Array[int] = [first_bay]
+	var pots := {first_bay: _roll_pots(landing_floors, rng)}
+	if bay_count >= _second_escape_min_bays(gap) and rng.randf() < SECOND_FIRE_ESCAPE_SHARE:
+		var candidates: Array[int] = []
+		for bay in range(1, bay_count - 1):
+			if absi(bay - first_bay) >= gap:
+				candidates.append(bay)
+		if not candidates.is_empty():
+			var second_bay: int = candidates[rng.randi_range(0, candidates.size() - 1)]
+			escape_bays.append(second_bay)
+			pots[second_bay] = _roll_pots(landing_floors, rng)
+	return {"bays": escape_bays, "pots": pots}
+
+## One `randf() < FIRE_ESCAPE_POT_SHARE` draw per landing, in the order `landing_floors` lists them —
 ## lowest first, the same order `_fire_escape_landings()` returns.
-static func _roll_pots(landing_rows: Array[int], rng: RandomNumberGenerator) -> Dictionary:
+static func _roll_pots(landing_floors: Array[int], rng: RandomNumberGenerator) -> Dictionary:
 	var pots := {}
-	for row in landing_rows:
-		pots[row] = rng.randf() < FIRE_ESCAPE_POT_SHARE
+	for level in landing_floors:
+		pots[level] = rng.randf() < FIRE_ESCAPE_POT_SHARE
 	return pots
 
-## Which ground-floor column the entrance door stands in. A seed of its own, distinct from
+## Which ground-floor bay the entrance door stands in. A seed of its own, distinct from
 ## `_build_windows()`'s and `_build_front()`'s, so the door moves no window, style, storefront,
 ## awning, shutter or fire-escape roll. Read after `_build_front()`, since the door keeps clear of
-## every fire escape the front has — see `_door_column_from()`. `_fire_escape_cols` already holds both
+## every fire escape the front has — see `_door_bay_from()`. `_fire_escape_bays` already holds both
 ## columns by the time this runs, since `_rebuild()` calls `_build_front()` first, so a second
 ## escape is avoided the same way the first always was and the door's own roll — its tiering and
 ## how many values it draws from the `door:` stream — is unchanged on any front that still has zero
-## or one. `_covered_ground_cols` is read the same way: it only narrows which columns the tiers
+## or one. `_open_bays()` is read the same way: it only narrows which bays the tiers
 ## already offer, so a front with nothing in front of it rolls exactly as before.
 func _build_entrance() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("door:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	_door_col = _door_column_from(columns(), _fire_escape_cols, _covered_ground_cols, rng)
+	_door_bay = _door_bay_from(bays(), _open_bays(), _fire_escape_bays,
+			_grid.bays_covering(DOOR_CLEAR_OF_ESCAPE), rng)
 
-## The door's column, rolled from the first non-empty tier: an interior column clear of every fire
-## escape and both its neighbours, then any column clear of all of them, then any column but an
-## escape's own. `escapes` holds zero, one or two columns — empty or one entry reads exactly the way
-## the old single `escape` int (`-1` or a column) did, so a front with no second escape rolls this
-## the same as before. The escapes' landings reach eight pixels into both neighbouring columns at
-## the ground floor, so a door beside one would be half hidden; the corner columns come second only
-## as the courtesy a fire escape pays `WALL_EDGE_W`/`WALL_EDGE_E`, since the door's own margin
-## clears the edge line. `covered` is excluded from every tier before any of them is even
-## built, the same as an escape's own column, so the door only ever *lands* on a reachable column
-## — re-placed onto whichever one the tiers still offer rather than simply dropped — without
-## spending a second `randi_range()` call: exactly one tier still yields exactly one call, whatever
-## it excludes. Returns -1 where every column is covered, escaped or otherwise excluded from all
-## three tiers — a front with no reachable column has no door.
-static func _door_column_from(cols: int, escapes: Array[int], covered: Array[bool],
-		rng: RandomNumberGenerator) -> int:
+## The door's bay, of the `bay_count` the front has, rolled from the first non-empty tier: an interior
+## bay `clear_from` bays or more from every fire escape (`DOOR_CLEAR_OF_ESCAPE`), then any bay that far
+## from all of them, then any bay but an escape's own. `escapes` holds zero, one or two bays. An
+## escape's landing is wider than the door's own margin leaves room for, eight pixels into both
+## neighbors of a bay of one tile, so a door nearer than that would be half hidden; the corner bays
+## come second only as the courtesy a fire escape pays `WALL_EDGE_W`/`WALL_EDGE_E`, since the door's
+## own margin clears the edge line. Only the `open_bays` are in any tier (`_open_bays()`), so the door
+## only ever *lands* on a reachable bay — re-placed onto whichever one the tiers still offer rather
+## than simply dropped — without spending a second `randi_range()` call: exactly one tier yields
+## exactly one call, whatever it excludes. Returns -1 where every bay is covered, escaped or otherwise
+## excluded from all three tiers — a front with no reachable bay has no door.
+static func _door_bay_from(bay_count: int, open_bays: Array[int], escapes: Array[int],
+		clear_from: int, rng: RandomNumberGenerator) -> int:
 	var tiers: Array[Array] = [[], [], []]
-	for col in cols:
-		if col < covered.size() and covered[col]:
-			continue
+	for bay in open_bays:
 		var clear := true
 		for escape in escapes:
-			if absi(col - escape) <= 1:
+			if absi(bay - escape) < clear_from:
 				clear = false
 				break
-		var interior := cols < 3 or (col > 0 and col < cols - 1)
+		var interior := bay_count < 3 or (bay > 0 and bay < bay_count - 1)
 		if clear and interior:
-			tiers[0].append(col)
+			tiers[0].append(bay)
 		if clear:
-			tiers[1].append(col)
-		if not escapes.has(col):
-			tiers[2].append(col)
+			tiers[1].append(bay)
+		if not escapes.has(bay):
+			tiers[2].append(bay)
 	for tier in tiers:
 		if not tier.is_empty():
 			var picked: int = tier[rng.randi_range(0, tier.size() - 1)]
 			return picked
 	return -1
 
-## The ground-floor column this front's entrance door stands in, or -1 for a front that has none:
+## The ground-floor bay this front's entrance door stands in, or -1 for a front that has none:
 ## a multi-story front is a way in, and a front that already has one gets no second. A storefront
 ## is a commercial front's way in and the portico is a civic front's; her own building has her
 ## street door already cut into her block; a one-row facade keeps its
@@ -1105,37 +1229,43 @@ static func _door_column_from(cols: int, escapes: Array[int], covered: Array[boo
 ## whether the storefront or portico actually *draws* (`_has_visible_storefront()`,
 ## `_portico_is_drawn()`) rather than only whether one was rolled matters: a front whose only way
 ## in rolled entirely onto covered columns still needs its own door, on whatever reachable column
-## `_door_col` already is.
-func _entrance_door_col() -> int:
-	if _power_station or _is_home_building or wall_tiles() < 2:
+## `_door_bay` already is.
+func _entrance_door_bay() -> int:
+	if _power_station or _is_home_building or _floors() < 2:
 		return -1
 	if _district == GameEnums.BlockPurpose.CIVIC and _portico_is_drawn():
 		return -1
 	if _district == GameEnums.BlockPurpose.COMMERCIAL and _has_visible_storefront():
 		return -1
-	return _door_col
+	return _door_bay
 
 ## Where this front's way in stands, as a local x on its ground line: the entrance door's column
-## (`_entrance_door_col()`), else the civic portico, centred on the facade (`_draw_front_overlay()`),
-## else the drawn storefront pair nearest `near` — and `near` itself on a front with none of them,
-## a one-row facade, which keeps its windows and has no door. Day 8's task ends at the burnt
+## (`_entrance_door_bay()`), else the civic portico (`_portico_x()`),
+## else the drawn shop nearest `near` — and `near` itself on a front with none of them,
+## a one-floor facade, which keeps its windows and has no door. Day 8's task ends at the burnt
 ## building's door (`CityFronts.way_in_behind()`): *"or better to the door"* (sandy-egret).
-func way_in_local_x(near: float) -> float:
-	var door := _entrance_door_col()
+func _way_in_local_x(near: float) -> float:
+	var door := _entrance_door_bay()
 	if door >= 0:
-		return _cell(door, 0).x + TILE * 0.5
+		return _bay_middle_x(door)
 	if _portico_is_drawn():
-		return 0.0
+		return _portico_x()
 	var best_x := near
 	var best := INF
+	var shop := _grid.shop_bays()
 	for store in _storefront_variant.size():
-		if not _pair_is_storefront(store * 2):
+		if not _shop_is_drawn(store * shop):
 			continue
-		var x := _cell(store * 2, 0).x + TILE
+		var x := _bay_west_x(store * shop) + _grid.width_of(shop) * 0.5
 		if absf(x - near) < best:
 			best = absf(x - near)
 			best_x = x
 	return best_x
+
+## Where this front's way in stands in local space: `_way_in_local_x()` along the ground line,
+## `WAY_IN_HEIGHT` up the door. `CityFronts.way_in_behind()` ends day 8's task there.
+func way_in_local_point(near: float) -> Vector2:
+	return Vector2(_way_in_local_x(near), -WAY_IN_HEIGHT)
 
 ## The door picture for this front's district: steel on an `INDUSTRIAL` block, the plain one on
 ## every other — and on a burnt building, whatever its district, the burnt doorway boarded shut.
@@ -1148,54 +1278,99 @@ func _entrance_door_texture() -> StringName:
 
 # ------------------------------------------------------------------ drawing ---
 
-## Whether `row` draws a window at column `col`. Every row does, except the ground floor
-## (`row == 0`) of a multi-story building: a ground floor is shops or blank wall, never windows
-## (`docs/CITY.md`, "A front is district and block purpose"); a one-row facade has no upper floor to
+## Whether floor `level` draws a window in bay `bay`. Every floor does, except the ground floor
+## (`level == 0`) of a multi-story building: a ground floor is shops or blank wall, never windows
+## (`docs/CITY.md`, "A front is district and block purpose"); a one-floor facade has no upper floor to
 ## make it multi-story in the first place.
 ## **Her own building (`_is_her_building`) is the one exception and looks like an ordinary house**: a
-## window in every column of every floor, the ground floor included, except the columns her street
-## door stands in front of (`_column_under_door()`). How many windows the escape's hallways and lobby
+## window in every bay of every floor, the ground floor included, except the bays her street
+## door stands in front of (`_bay_under_door()`). How many windows the escape's hallways and lobby
 ## have is not tied to this (`InteriorMap.WINDOW_COLUMNS`, `InteriorMap.LOBBY_WINDOW_COLUMNS`): only
 ## the floors are.
 ## Reads no RNG of its own —
 ## `_build_windows()` still rolls exactly the same `_windows` array and `_window_style` it always
-## has, so which upper windows are lit and the window style are unaffected by this rule. **Never
-## asked at all for a covered column (`_is_covered()`)**: `_draw()`'s own wall loop skips one
-## outright, facade and all, before this is ever called there — see the class doc's own section on
-## the roof extension that stands in its place.
-func _draws_window_at(row: int, col: int) -> bool:
-	if _is_her_building and wall_tiles() >= 2:
-		return row > 0 or not _column_under_door(col)
-	return row > 0 or wall_tiles() < 2
+## has, so which upper windows are lit and the window style are unaffected by this rule. **None in a
+## bay that is not whole and open (`_bay_is_open()`), nor over the wall's last whole floor**: the one
+## answer `_draw()` and `facade()` both take, so what is drawn and what burns are the same windows.
+func _draws_window_at(level: int, bay: int) -> bool:
+	if level < 0 or level >= _floors() or not _bay_is_open(bay):
+		return false
+	if _is_her_building and _floors() >= 2:
+		return level > 0 or not _bay_under_door(bay)
+	return level > 0 or _floors() < 2
 
-## Whether this front draws a window at (`row`, `col`): `_draws_window_at()`'s answer, for the one
-## caller that places something over a window (`CityFronts.board_neighbor_window()`).
-func has_window_at(row: int, col: int) -> bool:
-	return _draws_window_at(row, col)
+## Whether this front draws a window at floor `level`, bay `bay`: `_draws_window_at()`'s answer, for
+## the one caller that places something over a window (`CityFronts.board_neighbor_window()`).
+func has_window_at(level: int, bay: int) -> bool:
+	return _draws_window_at(level, bay)
 
-## Whether ground-floor column `col`'s world-space footprint overlaps her street door
-## (`_door_span`): the door may straddle two columns, and both draw plain wall. False without a span.
-func _column_under_door(col: int) -> bool:
-	var min_x := global_position.x + _cell(col, 0).x
-	return min_x < _door_span.y and min_x + TILE > _door_span.x
+## Whether ground-floor bay `bay`'s world-space footprint overlaps her street door
+## (`_door_span`): the door may straddle two bays, and both draw plain wall. False without a span.
+func _bay_under_door(bay: int) -> bool:
+	var min_x := global_position.x + _bay_west_x(bay)
+	return min_x < _door_span.y and min_x + _grid.bay_width() > _door_span.x
 
-## Column `col`'s own world-space horizontal centre — `CityFronts.board_neighbor_window()`'s own way of
-## finding the column nearest the door without reaching into `_cell()`, which stays private to
+## Bay `bay`'s own world-space horizontal centre — `CityFronts.board_neighbor_window()`'s own way of
+## finding the bay nearest the door without reaching into the local grid, which stays private to
 ## this file.
-func column_centre_x(col: int) -> float:
-	return global_position.x + _cell(col, 0).x + TILE * 0.5
+func bay_centre_x(bay: int) -> float:
+	return global_position.x + _bay_middle_x(bay)
 
-## The wall row `_neighbor_window_col` draws the boarded overlay on — row index 3, the third floor,
-## since the ground floor is row 0. The one building this is ever set on always has at least four
-## wall rows (`City.HOME_BUILDING_WALL_ROWS`, fixed rather than rolled), so row 3 is always there —
-## no fallback needed, since the height that guarantees it is fixed rather than rolled.
-func neighbor_window_row() -> int:
+## What shows on this front, as numbers (`BuildingFacade`), for what is drawn over it without being
+## part of it: the fire that burns on it. Null for the power station, which draws a front of its own.
+## Read off the same rolls the drawing is, resident or not, so the two agree; it stands in the world,
+## so it is asked of a building in the tree.
+func facade() -> BuildingFacade:
+	if _power_station:
+		return null
+	var west := _bay_west_x(0)
+	var open: Array[Vector2i] = []
+	for col in columns():
+		if _is_covered(col):
+			continue
+		if not open.is_empty() and open[-1].y == col:
+			open[-1].y = col + 1
+		else:
+			open.append(Vector2i(col, col + 1))
+	var windows: Dictionary[Vector2i, Vector2] = {}
+	var shops := PackedFloat32Array()
+	for bay in bays():
+		for level in _floors():
+			if _draws_window_at(level, bay):
+				windows[Vector2i(bay, level)] = _window_corner(bay, level) - Vector2(west, 0.0)
+		if bay % _grid.shop_bays() == 0 and _shop_is_drawn(bay):
+			shops.append(_bay_west_x(bay) - west)
+	var units: Array[Vector2i] = []
+	for unit in _roof_layout():
+		units.append_array(unit["cells"] as Array[Vector2i])
+	var shown := BuildingFacade.new(global_position + Vector2(west, 0.0), wall_tiles(), roof_tiles(),
+			open).with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
+			.with_shops(shops).with_standing_out(_standing_out_from(west)).with_roof_units(units)
+	var door := _entrance_door_bay()
+	return shown if door < 0 \
+			else shown.with_an_entrance(_bay_middle_x(door) - _DOOR_PICTURE_WIDTH * 0.5 - west)
+
+## What stands out from this wall in front of its windows, in the order `_draw_front_overlay()` draws
+## it, each foot measured from `west` on the ground line: the fire escapes' balconies, and the portico.
+func _standing_out_from(west: float) -> Array[BuildingFacade.Overlay]:
+	var found: Array[BuildingFacade.Overlay] = []
+	for balcony in _fire_escape_balconies():
+		found.append(BuildingFacade.Overlay.new(balcony.shows(),
+				balcony.foot() - Vector2(west, 0.0)))
+	if _portico_is_drawn():
+		found.append(BuildingFacade.Overlay.new(CIVIC_PORTICO, Vector2(_portico_x() - west, 0.0)))
+	return found
+
+## The floor `_neighbor_window_bay` draws the boarded overlay on: floor index 3, the third floor
+## up, since the ground floor is floor 0. The one building this is ever set on always has at least
+## four floors (`City.HOME_BUILDING_WALL_ROWS` tiles of wall, four floors at a floor of one tile),
+## fixed rather than rolled, so floor 3 is always there: no fallback is needed.
+func neighbor_window_floor() -> int:
 	return 3
 
 func _draw() -> void:
 	if not _residence.is_resident():
 		return
-	var cols := columns()
 	var wall_rows := wall_tiles()
 	var roof_rows := roof_tiles()
 	var tint := _variant if _tint_variant < 0 else _tint_variant
@@ -1214,36 +1389,31 @@ func _draw() -> void:
 			# A covered column's whole facade is skipped — wall, window and every edge — since nobody
 			# can ever stand in front of it; the roof loop below draws the front that covers it up to
 			# that front's own roof line instead.
-			if _is_covered(col):
-				continue
-			var at := _cell(col, row)
-			_front_drawer.paint(self, WALL, at, wall_colour)
-			if _draws_window_at(row, col):
-				var index := row * cols + col
-				var window_at := at
-				if row == 1 and (not _storefront_variant.is_empty() or _entrance_door_col() >= 0):
-					# A 36px storefront or door rises four pixels into this row; lift every upper
-					# window two pixels so its sill remains visible, the whole row alike.
-					window_at.y -= 2.0
-				_front_drawer.paint(self, window_texture(index), window_at)
-				if col == _neighbor_window_col and row == neighbor_window_row():
-					_front_drawer.paint(self, NEIGHBOR_WINDOW_SEALED, window_at)
-			if col == hall.x:
-				_front_drawer.paint(self, WALL_EDGE_W, at)
-			if col == hall.y - 1:
-				_front_drawer.paint(self, WALL_EDGE_E, at)
+			if not _is_covered(col):
+				_front_drawer.paint(self, WALL, _cell(col, row), wall_colour)
+		# A floor's windows go up with its last row of wall, so none of its own tiles is painted over
+		# one, however many a bay and a floor are, and the next floor's wall still is: it cuts the two
+		# pixels `_window_corner()` lifts a window by.
+		if _grid.ends_a_floor(row):
+			_draw_windows(_grid.floor_of_tile(row))
+		if not _is_covered(hall.x):
+			_front_drawer.paint(self, WALL_EDGE_W, _cell(hall.x, row))
+		if not _is_covered(hall.y - 1):
+			_front_drawer.paint(self, WALL_EDGE_E, _cell(hall.y - 1, row))
 
 	# Ground-floor substitutions are drawn after every wall cell, so a 64px storefront cannot be
-	# painted over by the neighboring half of its pair. A 36px source is offset four pixels north
-	# to keep its bottom edge on the shared ground line; facades with only one wall row keep the
+	# painted over by the neighboring half of its pair. Each stands with its bottom edge on the shared
+	# ground line, so a 36px source rises four pixels over its row; facades with only one wall row keep the
 	# ordinary wall base because there is not enough height for the complete entrance.
-	for col in range(hall.x, hall.y if not _power_station else hall.x):
+	for col in (0 if _power_station else columns()):
 		var ground_name := _ground_floor_texture(col)
 		if ground_name != &"":
-			var y_offset := TILE - _atlas.region(ground_name).get_height()
-			_front_drawer.paint(self, ground_name, _cell(col, 0) + Vector2(0.0, y_offset))
+			_front_drawer.paint(self, ground_name,
+					Vector2(_cell(col, 0).x, -_atlas.region(ground_name).get_height()))
 
+	_draw_graffiti(_graffiti_under)
 	_draw_posters()
+	_draw_graffiti(_graffiti_over)
 	_draw_front_overlay()
 
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
@@ -1276,6 +1446,17 @@ func _draw() -> void:
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()
+
+## The windows of floor `level`, one in each bay `_draws_window_at()` gives one, and the neighbor's
+## boards over hers.
+func _draw_windows(level: int) -> void:
+	for bay in bays():
+		if not _draws_window_at(level, bay):
+			continue
+		var at := _window_corner(bay, level)
+		_front_drawer.paint(self, window_texture(level * bays() + bay), at)
+		if bay == _neighbor_window_bay and level == neighbor_window_floor():
+			_front_drawer.paint(self, NEIGHBOR_WINDOW_SEALED, at)
 
 ## Which parapet overlays roof cell (`col`, `row`) draws, as `ROOF_EDGE_BIT_*` flags, or 0 for a
 ## cell that is not roof at all. Row 0 is the roof's front lip, directly above the wall, and a
@@ -1390,12 +1571,37 @@ func stack_feet() -> Array[Vector2]:
 func _cell(col: int, row: int) -> Vector2:
 	return Vector2(-columns() * TILE * 0.5 + col * TILE, -(row + 1) * TILE)
 
-## `WALL_BASE`, unless `col` is the first column of a complete two-column `COMMERCIAL` shopfront —
-## its own fill is opaque, which is what lets this stay a plain substitution rather than a second
-## draw call skipping the windows. The second column returns `null` because its partner already
-## paints both cells; an odd final column stays `WALL_BASE`.
+## Where bay `bay` begins along the ground line, in local space.
+func _bay_west_x(bay: int) -> float:
+	return -columns() * TILE * 0.5 + _grid.width_of(bay)
+
+## The middle of bay `bay` along the ground line, in local space.
+func _bay_middle_x(bay: int) -> float:
+	return _bay_west_x(bay) + _grid.bay_width() * 0.5
+
+## Top-left corner of the cell of bay `bay` on floor `level`, in local space (`FrontGrid.window_rect()`
+## moved to the front's own foot).
+func _bay_cell(bay: int, level: int) -> Vector2:
+	return _grid.window_rect(bay, level).position + Vector2(_bay_west_x(0), 0.0)
+
+## Top-left corner of the window in a cell. A 36px storefront or door rises four pixels into floor 1
+## of a front whose floor is one tile, so on a front with either, that whole floor of windows is lifted
+## two pixels, which keeps its sills visible.
+func _window_corner(bay: int, level: int) -> Vector2:
+	var at := _bay_cell(bay, level)
+	if level == 1 and _GROUND_PICTURE_HEIGHT > _grid.floor_height() \
+			and (not _storefront_variant.is_empty() or _entrance_door_bay() >= 0):
+		at.y -= 2.0
+	return at
+
+## What the ground floor shows in tile column `col`: `WALL_BASE`, the plinth, which is a tile of the wall
+## and fills every one nothing else does, unless `col` is in a complete `COMMERCIAL` shop
+## (`FrontGrid.shop_bays()` bays wide) — its own fill is opaque, which is what lets this stay a plain
+## substitution rather than a second draw call skipping the windows. A shop's first column shows its
+## picture and the others return `&""`, since that picture already paints them; a final part of a shop
+## stays `WALL_BASE`.
 ##
-## A `BURNT` building's pairs are all the gutted shop, and a `BOARDED` block shutters every one of
+## A `BURNT` building's shops are all the gutted shop, and a `BOARDED` block shutters every one of
 ## its own storefronts outright. Short of either, a shop
 ## still shutters early once `Tuning.degradation_for(day) * AMBIENT_SHUTTER_SHARE` has passed the
 ## cell's own fixed roll — the city's services failing ahead of any one block's arc, which is why
@@ -1403,86 +1609,98 @@ func _cell(col: int, row: int) -> Vector2:
 func _ground_floor_texture(col: int) -> StringName:
 	if _is_covered(col):
 		return &""
-	if _storefront_variant.is_empty():
+	var shop := _grid.shop_bays()
+	var store := _grid.bay_of_tile(col) / shop
+	if not _shop_is_drawn(store * shop):
 		return WALL_BASE
-	if col % 2 == 1:
-		return &"" if _pair_is_storefront(col - 1) else WALL_BASE
-	if not _pair_is_storefront(col):
-		return WALL_BASE
+	if col != _grid.tiles_of_bays(store * shop):
+		return &""
 	if _condition == Condition.BURNT:
 		return STOREFRONT_BURNT
-	var store := col / 2
 	var index: int = _storefront_variant[store]
 	var ambient_shutter := _storefront_shutter_severity[store] < Tuning.degradation_for(_day) * AMBIENT_SHUTTER_SHARE
 	if _condition == Condition.BOARDED or ambient_shutter:
 		return STOREFRONT_SHUTTERED_TEXTURES[index]
 	return STOREFRONT_AWNING_TEXTURES[index] if _storefront_awning[store] else STOREFRONT_TEXTURES[index]
 
-## Whether the two-column pair starting at even column `first` actually draws as a storefront: a
-## complete pair within `_storefront_variant`'s own range, inside the front's own width, and with
-## neither of its own two columns covered (`_is_covered()`) — a storefront's own two-column
-## span only ever lands on reachable columns, the same as the entrance door. The roll behind
+## Whether the shop beginning at bay `first`, a multiple of `FrontGrid.shop_bays()`, actually draws as
+## a storefront: a complete shop within `_storefront_variant`'s own range, with every one of its bays
+## whole and open (`_bay_is_open()`) — a shop's own span
+## only ever lands on reachable bays, the same as the entrance door. The roll behind
 ## `first` still ran in `_build_front()` regardless; this only says whether it gets painted.
-func _pair_is_storefront(first: int) -> bool:
+func _shop_is_drawn(first: int) -> bool:
 	if _storefront_variant.is_empty():
 		return false
-	var store := first / 2
-	if store >= _storefront_variant.size() or first + 1 >= columns():
+	var shop := _grid.shop_bays()
+	var store := first / shop
+	if store >= _storefront_variant.size():
 		return false
-	return not _is_covered(first) and not _is_covered(first + 1)
-
-## Whether this `COMMERCIAL` front's storefront draws anywhere at all — every rolled pair checked
-## through `_pair_is_storefront()`, since a storefront that rolled but landed entirely on covered
-## columns offers no way in after all, and `_entrance_door_col()` reads this to decide whether
-## the front still needs its own door.
-func _has_visible_storefront() -> bool:
-	for store in _storefront_variant.size():
-		if _pair_is_storefront(store * 2):
-			return true
-	return false
-
-## Whether this `CIVIC` front's portico actually draws: every column of `_civic_entrance_cols()`
-## reachable, since one picture cannot show a door on one column and no facade at all on its
-## covered neighbour. `_entrance_door_col()` reads this the same way it reads
-## `_has_visible_storefront()`.
-func _portico_is_drawn() -> bool:
-	if _district != GameEnums.BlockPurpose.CIVIC:
-		return false
-	for col in _civic_entrance_cols():
-		if _is_covered(col):
+	for bay in range(first, first + shop):
+		if not _bay_is_open(bay):
 			return false
 	return true
 
-## The ground-floor cells with nothing on them but the plain wall and its plinth — no window, no
-## storefront, no civic entrance, no entrance door and not a column a fire escape stands against.
-## Local space, one `Vector2(TILE, TILE)` rect per blank column, in
-## the same top-left convention `_cell()` already uses for every draw call in this file. Empty for
-## the power station (it draws its own front), a one-row facade (not multi-story, so the rule never
+## Whether this `COMMERCIAL` front's storefront draws anywhere at all — every rolled pair checked
+## through `_shop_is_drawn()`, since a storefront that rolled but landed entirely on covered
+## columns offers no way in after all, and `_entrance_door_bay()` reads this to decide whether
+## the front still needs its own door.
+func _has_visible_storefront() -> bool:
+	for store in _storefront_variant.size():
+		if _shop_is_drawn(store * _grid.shop_bays()):
+			return true
+	return false
+
+## Whether this `CIVIC` front's portico actually draws: every bay of `_civic_entrance_bays()`
+## reachable, since one picture cannot show a door on one bay and no facade at all on its
+## covered neighbour, and none on a front too narrow for a bay. `_entrance_door_bay()` reads this the
+## same way it reads `_has_visible_storefront()`.
+func _portico_is_drawn() -> bool:
+	var entrance := _civic_entrance_bays()
+	for bay in entrance:
+		if not _bay_is_open(bay):
+			return false
+	return not entrance.is_empty()
+
+## Where the civic portico's foot stands along the ground line, in local space: the middle of the
+## front's whole bays, so in the middle of one or on the line between two, whatever is left of the
+## front beside them.
+func _portico_x() -> float:
+	return (_bay_west_x(0) + _bay_west_x(bays())) * 0.5
+
+## **The cells of the ground floor a poster may hang on**, the one place that says what a poster's
+## place is: the ground-floor cells with nothing on them but the plain wall and its plinth — no
+## window, no storefront, no civic entrance, no entrance door and not a bay a fire escape stands
+## against. **One cell to a tile column**, a tile wide and a tile high over the ground line, since a
+## sheet is a tile wide and is pasted and torn from the sidewalk tile it hangs over (`PosterWalls`),
+## however many tiles a bay is; whether the column is blank is asked of the bay it is in, so nothing
+## hangs in the bay of a door, a shop, a portico or a fire escape, and a sheet hangs on the blank wall
+## beside the last whole bay as on any other. Local space, in the same
+## top-left convention `_cell()` uses for every draw call in this file. Empty for
+## the power station (it draws its own front), a one-floor facade (not multi-story, so the rule never
 ## reaches it) and any building on the home block, her own included: its ground floor is blank wall,
 ## but the home-block guard (`_is_home_building`) keeps it out of the poster ground, so no poster
-## goes on her front. A covered column
+## goes on her front. A covered bay
 ## is excluded too, but needs no check of its own here: `_ground_floor_texture()` already
 ## answers `&""` rather than `WALL_BASE` for one, so the loop below leaves it out on its own. Read by
-## `PosterWalls` — it is the ground a poster crew pastes on.
+## `PosterWalls` — it is the ground a poster crew pastes on, and `column_of_cell()` names each by its
+## column.
 func blank_ground_floor_cells() -> Array[Rect2]:
 	var result: Array[Rect2] = []
-	if _power_station or _is_home_building or wall_tiles() < 2:
+	if _power_station or _is_home_building or _floors() < 2:
 		return result
-	var entrance_cols: Array[int] = []
+	var taken: Array[int] = _fire_escape_bays.duplicate()
+	taken.append(_entrance_door_bay())
 	if _portico_is_drawn():
-		entrance_cols = _civic_entrance_cols()
-	var door_col := _entrance_door_col()
+		taken.append_array(_civic_entrance_bays())
 	for col in columns():
-		if entrance_cols.has(col) or col == door_col or _fire_escape_cols.has(col):
-			continue
-		if _ground_floor_texture(col) == WALL_BASE:
-			result.append(_ground_cell(col))
+		if _ground_floor_texture(col) == WALL_BASE and not taken.has(_grid.bay_of_tile(col)):
+			result.append(Rect2(_cell(col, 0), Vector2(TILE, TILE)))
 	return result
 
-## The ground-floor cell of column `col`, in local space: one tile, in the same top-left convention
-## `blank_ground_floor_cells()` hands out and `_cell()` uses for every draw call in this file.
-func _ground_cell(col: int) -> Rect2:
-	return Rect2(_cell(col, 0), Vector2(TILE, TILE))
+## The tile column a cell `blank_ground_floor_cells()` handed out stands in, which is what its sheet
+## and its tag are handed over by (`hand_over_posters()`, `hand_over_graffiti()`).
+func column_of_cell(cell: Rect2) -> int:
+	return roundi(cell.position.x / TILE + columns() * 0.5)
 
 ## The sheets on the blank ground-floor cells (`_posters`), after the plinth and before the door and
 ## fire escapes, so a fire escape's platform, whose brackets reach eight pixels into the columns
@@ -1498,24 +1716,43 @@ func _draw_posters() -> void:
 		var side := float(cell["side"])
 		var over := Vector2.ZERO
 		if int(cell["under"]) != PosterState.NONE:
-			draw_texture(_poster_art.texture_for(_atlas, int(cell["under"]), int(cell["under_tear"]),
-					_neighbor_taken),
+			_front_drawer.hang(self, _poster_art.texture_for(_atlas, int(cell["under"]),
+					int(cell["under_tear"]), _neighbor_taken),
 					at + PosterArt.UNDER_OFFSET * Vector2(side, 1.0))
 			over = PosterArt.OVER_OFFSET * Vector2(side, 1.0)
-		draw_texture(_poster_art.texture_for(_atlas, int(cell["kind"]), int(cell["tear"]),
+		_front_drawer.hang(self, _poster_art.texture_for(_atlas, int(cell["kind"]), int(cell["tear"]),
 				_neighbor_taken), at + over)
 
-## The column(s) `civic_portico.svg` actually paints over, read back from `_cell()` rather than
-## assumed: the portico is a fixed 32px overlay centred on the facade (`_draw_front_overlay()`),
-## which straddles two columns whenever `columns()` is even rather than landing on one exactly.
-func _civic_entrance_cols() -> Array[int]:
+## The resistance's tags in `tags` (column -> `GraffitiLook`), each two paints of its sign, the
+## outline and then the fill over it, in its pair's colors, at its cell's corner moved by
+## `GRAFFITI_ON_WALL` and its shift. Drawn round the sheets (`_draw()`: the tags beneath, the sheets,
+## the tags over) and before the door and the fire escapes, so those stand in front of the paint
+## as they stand in front of a sheet. A burnt front draws none, as it draws no sheet: the paint went
+## with the fire, and the tag is not moved to another wall.
+func _draw_graffiti(tags: Dictionary) -> void:
+	if tags.is_empty() or _condition == Condition.BURNT:
+		return
+	for col: int in tags:
+		var tag: GraffitiLook = tags[col]
+		var layers: Array = GRAFFITI_LAYERS[tag.which_sign()]
+		var at := _cell(col, 0) + GRAFFITI_ON_WALL + Vector2(tag.shift(), 0.0)
+		var outline: StringName = layers[0]
+		var fill: StringName = layers[1]
+		_front_drawer.paint(self, outline, at, tag.outline())
+		_front_drawer.paint(self, fill, at, tag.fill())
+
+## The bay(s) `civic_portico.svg` actually paints over, read back from the bays' own places rather than
+## assumed: the portico is a fixed 32px overlay centred on the front's bays (`_portico_x()`),
+## which straddles two bays whenever `bays()` is even rather than landing on one exactly.
+func _civic_entrance_bays() -> Array[int]:
 	var result: Array[int] = []
 	if _district != GameEnums.BlockPurpose.CIVIC:
 		return result
-	for col in columns():
-		var x := _cell(col, 0).x
-		if x < 16.0 and x + TILE > -16.0:
-			result.append(col)
+	var west := _portico_x() - _DOOR_PICTURE_WIDTH * 0.5
+	for bay in bays():
+		var x := _bay_west_x(bay)
+		if x < west + _DOOR_PICTURE_WIDTH and x + _grid.bay_width() > west:
+			result.append(bay)
 	return result
 
 ## The window pair for a wall cell, from `_window_style` — except a `BOARDED` block, which forces
@@ -1524,7 +1761,7 @@ func _civic_entrance_cols() -> Array[int]:
 ## any other.
 func window_texture(index: int) -> StringName:
 	if _condition == Condition.BURNT:
-		return WINDOW_BURNT
+		return WINDOW_TALL_BURNT if _window_style == _WindowStyle.TALL else WINDOW_BURNT
 	var style := _WindowStyle.SHUTTERED if _condition == Condition.BOARDED else _window_style
 	match style:
 		_WindowStyle.SHUTTERED:
@@ -1541,64 +1778,70 @@ func window_texture(index: int) -> StringName:
 ## line `_cell`'s own row 0 already sits on, so `Sprites.draw_standing()`'s bottom-centre contract
 ## needs no offset math here.
 func _draw_front_overlay() -> void:
-	var door_col := _entrance_door_col()
-	if door_col >= 0:
-		var door_x := _cell(door_col, 0).x + TILE * 0.5
-		_front_drawer.stand(self, _entrance_door_texture(), Vector2(door_x, 0.0))
-	if not _fire_escape_cols.is_empty():
+	var door_bay := _entrance_door_bay()
+	if door_bay >= 0:
+		_front_drawer.stand(self, _entrance_door_texture(), Vector2(_bay_middle_x(door_bay), 0.0))
+	if not _fire_escape_bays.is_empty():
 		_draw_fire_escape()
 	if _portico_is_drawn():
-		_front_drawer.stand(self, CIVIC_PORTICO, Vector2(0.0, 0.0))
+		_front_drawer.stand(self, CIVIC_PORTICO, Vector2(_portico_x(), 0.0))
 	if _power_station:
 		var x := _cell(_station_door_col, 0).x + TILE * CityMap.POWER_STATION_DOOR_TILES * 0.5
 		_front_drawer.stand(self, POWER_STATION_DOOR, Vector2(x, 0.0))
 
-## The rows whose floor line carries one of this front's fire-escape balconies, lowest first, or
-## empty for a front with none. The same rows for every escape the front has — a floor's height
-## does not depend on which column the escape stands in. A row's floor line is its bottom edge, so
-## row 1's balcony is the first floor's, standing on the ground floor's top edge, and the last is
+## The floors whose floor line carries one of this front's fire-escape balconies, lowest first, or
+## empty for a front with none. The same floors for every escape the front has — a floor's height
+## does not depend on which bay the escape stands in. A floor's line is its bottom edge, so
+## floor 1's balcony is the first floor's, standing on the ground floor's top edge, and the last is
 ## the top floor's: "you start at the bottom of the top floor then the same texture gets placed on
 ## each floor" (PLAYTEST-124.md, statement 13). Every balcony but the lowest hangs a flight down
 ## through the floor below it to the next balcony down; the lowest is the platform alone, so the
 ## ground floor carries only the brackets under it and nothing comes down to the sidewalk.
 func _fire_escape_landings() -> Array[int]:
 	var result: Array[int] = []
-	if _fire_escape_cols.is_empty():
+	if _fire_escape_bays.is_empty():
 		return result
-	for row in range(1, wall_tiles()):
-		result.append(row)
+	for level in range(1, _floors()):
+		result.append(level)
 	return result
 
-## The picture for the balcony on `row`'s floor line of the escape standing in `col`: the platform
-## alone on the lowest, the balcony and its flight on every other; the potted-plant picture or the
-## plain one, per `_fire_escape_pots[col][row]` — rolled balcony by balcony rather than once for the
-## whole escape, so the two pictures mix within one escape and between the two on a wide front.
-## `&""` where no balcony was rolled for that column and row — no escape stands there, which is every
-## column of a front without one and every column but the escape's own — the way
-## `_ground_floor_texture()` answers `&""` for a column nothing is drawn in.
-func _fire_escape_texture(col: int, row: int) -> StringName:
-	var pots: Dictionary = _fire_escape_pots.get(col, {})
-	if not pots.has(row):
+## The picture for the balcony on floor `level`'s floor line of the escape standing in `bay`: the
+## platform alone on the lowest, the balcony and its flight on every other; the potted-plant picture
+## or the plain one, per `_fire_escape_pots[bay][level]` — rolled balcony by balcony rather than once
+## for the whole escape, so the two pictures mix within one escape and between the two on a wide front.
+## `&""` where no balcony was rolled for that bay and floor — no escape stands there, which is every
+## bay of a front without one and every bay but the escape's own — the way
+## `_ground_floor_texture()` answers `&""` for a bay nothing is drawn in.
+func _fire_escape_texture(bay: int, level: int) -> StringName:
+	var pots: Dictionary = _fire_escape_pots.get(bay, {})
+	if not pots.has(level):
 		return &""
-	var pot: bool = pots[row]
-	if row <= 1:
+	var pot: bool = pots[level]
+	if level <= 1:
 		return FIRE_ESCAPE_PLATFORM_A if pot else FIRE_ESCAPE_PLATFORM_B
 	return FIRE_ESCAPE_A if pot else FIRE_ESCAPE_B
 
 ## Every fire escape the front carries, one picture per floor (`_fire_escape_landings()`) per column
-## (`_fire_escape_cols`). Each picture's balcony sits one row above its bottom edge and its flight
-## hangs through the row below, so the balcony on `row`'s floor line is anchored on the floor line
-## of `row - 1`. Each escape is drawn from the top down, so each balcony's railing stands in front
+## (`_fire_escape_bays`). Each picture's balcony sits one floor above its bottom edge and its flight
+## hangs through the floor below, so the balcony on floor `level`'s floor line is anchored on the floor
+## line of `level - 1`. Each escape is drawn from the top down, so each balcony's railing stands in front
 ## of the foot of the flight that comes down onto it. Every picture is drawn the same way round: the
 ## flights all face one direction, never alternating, on either escape.
 func _draw_fire_escape() -> void:
+	for balcony in _fire_escape_balconies():
+		_front_drawer.stand(self, balcony.shows(), balcony.foot())
+
+## Every balcony `_draw_fire_escape()` draws, in its order, each foot in local space.
+func _fire_escape_balconies() -> Array[BuildingFacade.Overlay]:
+	var found: Array[BuildingFacade.Overlay] = []
 	var landings := _fire_escape_landings()
-	for col in _fire_escape_cols:
-		var x := _cell(col, 0).x + TILE * 0.5
+	for bay in _fire_escape_bays:
+		var x := _bay_middle_x(bay)
 		for i in range(landings.size() - 1, -1, -1):
-			var row := landings[i]
-			var foot := Vector2(x, _cell(col, row - 1).y + TILE)
-			_front_drawer.stand(self, _fire_escape_texture(col, row), foot)
+			var level := landings[i]
+			found.append(BuildingFacade.Overlay.new(_fire_escape_texture(bay, level),
+					Vector2(x, _bay_cell(bay, level - 1).y + _grid.floor_height())))
+	return found
 
 # ------------------------------------------------------------- roof furniture ---
 

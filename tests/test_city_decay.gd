@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 	_test_sacks_wait_for_the_curve_then_alleys_before_fronts(t)
 	await _test_boarded_storefronts_and_windows_shutter(t)
 	await _test_a_burnt_building_shows_nothing_intact(t)
+	await _test_a_tall_window_burns_out_tall(t)
 	await _test_ambient_shuttering_waits_for_the_curve(t)
 	await _test_storefront_variants_use_seeded_bags(t)
 
@@ -65,7 +66,7 @@ static func _count_cracked(map: CityMap, tiles: Array[Vector2i], day: int) -> in
 
 func _test_cracks_are_deterministic_and_grow(t: TestRunner) -> void:
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i)
+		var map := CityGenerator.generate(BASE_SEED + i, Lattices.game())
 		var sidewalks := _tiles_of(map, GameEnums.TileType.SIDEWALK)
 		var baseline := {}
 		for tile in sidewalks:
@@ -95,9 +96,9 @@ func _test_cracks_are_deterministic_and_grow(t: TestRunner) -> void:
 ## (**writing-tests**: a share over generated cities is a measurement, not a test).
 func _test_pavement_cracks_before_road(t: TestRunner) -> void:
 	var size := Vector2i(40, 40)
-	var pavement := CityMap.new(size)
+	var pavement := CityMap.new(Lattices.game(), size)
 	pavement.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
-	var road := CityMap.new(size)
+	var road := CityMap.new(Lattices.game(), size)
 	road.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.ROAD)
 	# Only the places where both grounds are plain asphalt and plain paving, the ones that crack: a
 	# kerb or a lane line is drawn as it is on every day.
@@ -129,7 +130,7 @@ func _test_pavement_cracks_before_road(t: TestRunner) -> void:
 
 func _test_litter_stays_off_roads_and_calm_ground(t: TestRunner) -> void:
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i)
+		var map := CityGenerator.generate(BASE_SEED + i, Lattices.game())
 		var placed := Litter.placed(map, Tuning.RUN_LENGTH_DAYS)
 		t.check(not placed.is_empty(), "the last day places at least some litter (seed %d)" % [BASE_SEED + i])
 		for entry in placed:
@@ -140,7 +141,7 @@ func _test_litter_stays_off_roads_and_calm_ground(t: TestRunner) -> void:
 			t.check(not Tile.is_calm(type), "no litter decal lands inside a calm area")
 
 func _test_litter_grows_with_the_day(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	t.check(Litter.placed(map, 1).is_empty(), "day 1 places no litter")
 	var last := 0
 	for day: int in [Tuning.DEGRADATION_FIRST_DAY, 8, 11, Tuning.RUN_LENGTH_DAYS]:
@@ -151,7 +152,7 @@ func _test_litter_grows_with_the_day(t: TestRunner) -> void:
 # ---------------------------------------------------------------------- sacks ---
 
 func _test_sacks_wait_for_the_curve_then_alleys_before_fronts(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	t.check(GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY - 1).is_empty(),
 			"no sack stands before the curve starts")
 	var at_onset := GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY)
@@ -217,7 +218,7 @@ func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
 	var buildings: Array[Building] = []
 	var fronts: Array[RecordingFrontDrawer] = []
 	for i in 12:
-		var building := Building.new()
+		var building := Building.new(FrontGrid.new())
 		var front := RecordingFrontDrawer.new()
 		var atlas := AtlasLibrary.new()
 		building.equip(atlas, RoofDrawer.new(atlas), front)
@@ -247,7 +248,8 @@ func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
 		# layout, and the mock says what each was drawn with.
 		# Every cell above the ground floor, on a front that is not hers.
 		var window_cells := (building.wall_tiles() - 1) * building.columns()
-		var burnt_windows := drawn.count(Building.WINDOW_BURNT)
+		var burnt_windows := drawn.count(Building.WINDOW_BURNT) \
+				+ drawn.count(Building.WINDOW_TALL_BURNT)
 		t.check(window_cells > 0 and burnt_windows == window_cells,
 				"a burnt front is drawn with a burnt window in each of its %d window cells (%d)"
 				% [window_cells, burnt_windows])
@@ -266,6 +268,44 @@ func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
 	t.check(windows > 0 and shops > 0 and doors > 0,
 			"burnt windows, shops and doors were drawn to ask about (%d, %d, %d)"
 			% [windows, shops, doors])
+
+## **A burnt window has the size of the one that burned**: a front is drawn lived in and then burnt, and
+## where its windows were tall each is drawn burnt tall, and where they were not none is. Counted over
+## both, a tall front burnt short would pass.
+func _test_a_tall_window_burns_out_tall(t: TestRunner) -> void:
+	var fronts: Array[RecordingFrontDrawer] = []
+	var buildings: Array[Building] = []
+	for i in 12:
+		var building := Building.new(FrontGrid.new())
+		var front := RecordingFrontDrawer.new()
+		var atlas := AtlasLibrary.new()
+		building.equip(atlas, RoofDrawer.new(atlas), front)
+		building.stand_on(Rect2i(), Vector2(128.0, 128.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 96.0)
+		building.position = Vector2(9000.0 + i * 173.0, 9100.0 + i * 61.0)
+		t.add_child(building)
+		building.residence().set_resident(true)
+		building.show_condition(Building.Condition.LIVED_IN)
+		buildings.append(building)
+		fronts.append(front)
+	await UI.frames(t, 2)
+	var were_tall: Array[int] = []
+	for i in buildings.size():
+		were_tall.append(fronts[i].pictures().count(Building.WINDOW_TALL_DARK)
+				+ fronts[i].pictures().count(Building.WINDOW_TALL_LIT))
+		buildings[i].show_condition(Building.Condition.BURNT)
+	await UI.frames(t, 2)
+	var tall_fronts := 0
+	for i in buildings.size():
+		var drawn := fronts[i].pictures()
+		var windows := (buildings[i].wall_tiles() - 1) * buildings[i].columns()
+		tall_fronts += int(were_tall[i] > 0)
+		t.check(drawn.count(Building.WINDOW_TALL_BURNT) == were_tall[i]
+				and drawn.count(Building.WINDOW_BURNT) == windows - were_tall[i],
+				"%d tall windows of %d burn out tall (%d) and the others do not (%d)" % [were_tall[i],
+				windows, drawn.count(Building.WINDOW_TALL_BURNT), drawn.count(Building.WINDOW_BURNT)])
+		buildings[i].free()
+	t.check(tall_fronts > 0 and tall_fronts < buildings.size(),
+			"tall fronts and others were burnt (%d of %d tall)" % [tall_fronts, buildings.size()])
 
 func _test_ambient_shuttering_waits_for_the_curve(t: TestRunner) -> void:
 	var any_shuttered_late := false

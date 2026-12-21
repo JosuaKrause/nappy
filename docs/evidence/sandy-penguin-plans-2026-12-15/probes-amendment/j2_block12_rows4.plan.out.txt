@@ -1,0 +1,17 @@
+J2 lattice: BLOCK_SIZE 12 STREET_WIDTH 6 CITY_BLOCKS (11, 11) map (204, 204) tiles, period 18 tiles; MIN_BUILDING_ROWS 4
+J2 seeds that make a city themselves: 37 of 40; cities found near a seed: 40 of 40
+J2   problem named on a raw seed, 1 times: 36 of 25963 walkable tiles are cut off from the home
+J2   problem named on a raw seed, 1 times: 84 of 25763 walkable tiles are cut off from the home
+J2   problem named on a raw seed, 1 times: 96 of 25856 walkable tiles are cut off from the home
+J2 a beat of 8 tiles from a sidewalk tile of a street, each way (8 seeds): 196560 beats, 143552 pass a junction box or a side route (73.0%)
+J2 a beat of 12 tiles from a sidewalk tile of a street, each way (8 seeds): 196560 beats, 196560 pass a junction box or a side route (100.0%)
+J2 ground in the made cities, tiles: { "sidewalk": 594780, "road": 336264, "alley": 23544 }; alleys 1012
+J2 shade, one tile: sidewalk 16.4%, road 0.1%, alley 45.9% of its tiles; alleys wholly in shade 0, partly 981, not at all 31
+J2 shade, by height, least storeys: sidewalk 31.1%, road 2.1%, alley 73.8% of its tiles; alleys wholly in shade 4, partly 977, not at all 31
+J2 shade, by height, most storeys: sidewalk 32.6%, road 24.2%, alley 77.5% of its tiles; alleys wholly in shade 4, partly 977, not at all 31
+J2 street trees planted in a city: median 28, least 23, most 34; runs: median 6
+J2 lots 6223, depth x width : count  4x1:6 4x2:16 4x3:21 4x4:35 4x5:35 4x6:151 4x7:22 4x8:340 4x9:14 4x10:14 4x11:8 4x12:515 4x13:1 4x14:1 4x15:2 4x18:2 4x19:1 4x21:2 4x22:1 4x30:11 5x1:4 5x2:6 5x3:9 5x4:14 5x5:2 5x6:7 5x7:4 5x8:2 5x10:1 5x12:2 5x13:1 5x15:1 5x18:2 6x1:4 6x2:136 6x3:7 6x4:9 6x5:2 6x6:6 6x7:4 6x10:1 6x12:483 6x19:1 6x22:2 6x30:4 8x12:311 8x13:1 8x14:1 8x15:1 8x16:1 8x17:1 8x30:6 10x1:1 10x2:3 10x3:5 10x4:3 10x5:2 10x6:5 10x7:3 10x8:3 10x9:3 10x10:2 10x11:3 10x12:42 10x13:4 10x14:5 10x15:1 10x16:8 10x17:7 10x18:1 10x19:2 10x21:1 10x23:1 10x30:11 12x2:248 12x4:250 12x6:250 12x7:1 12x8:248 12x10:1 12x11:1 12x12:2783 12x18:1 12x19:1 12x22:1 12x30:55 14x7:1 14x22:1 14x30:6 16x9:1 16x11:1 16x18:1 16x20:1 16x30:14 30x12:7
+J2 lots of homes and shops, depth x width : count  4x1:6 4x2:16 4x3:21 4x4:35 4x5:35 4x6:140 4x7:22 4x8:340 4x9:14 4x10:14 4x11:8 4x12:466 4x13:1 4x14:1 4x15:2 4x18:2 4x19:1 4x21:2 4x22:1 4x30:11 5x1:4 5x2:6 5x3:9 5x4:14 5x5:2 5x6:7 5x7:4 5x8:2 5x10:1 5x12:2 5x13:1 5x15:1 5x18:2 6x1:4 6x2:125 6x3:7 6x4:9 6x5:2 6x6:6 6x7:4 6x10:1 6x12:434 6x19:1 6x22:2 6x30:4 8x12:311 8x13:1 8x14:1 8x15:1 8x16:1 8x17:1 8x30:6 10x1:1 10x2:3 10x3:5 10x4:3 10x5:2 10x6:5 10x7:3 10x8:3 10x9:3 10x10:2 10x11:3 10x12:42 10x13:4 10x14:5 10x15:1 10x16:8 10x17:7 10x18:1 10x19:2 10x21:1 10x23:1 10x30:11 12x2:216 12x4:224 12x6:224 12x7:1 12x8:216 12x10:1 12x11:1 12x12:2595 12x18:1 12x19:1 12x22:1 12x30:6 14x7:1 14x22:1 14x30:6 16x9:1 16x11:1 16x18:1 16x20:1 16x30:14
+-- j2_city_at_12.gd                       60501 ms
+1 checks, 0 failures
+real	1m6.613s

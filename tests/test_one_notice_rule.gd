@@ -7,7 +7,7 @@ extends RefCounted
 const NONE: Array[EventPlan] = []
 
 func run(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var flock := Shipped.rows().by_id("pigeon_flock")
 	var reach := flock.notice_within()
 	var placed: Array[EventPlan] = [EventPlan.new(flock, Vector2(800, 800))]

@@ -68,8 +68,20 @@ func record_the_body(owner: int, def: EventDef, at: Vector2, facing: Vector2) ->
 ## recorded, none for a row the record leaves out.
 func record_the_stance(owner: int, stance: BodyStance) -> Array[Vector2i]:
 	var tiles := footprint_of(stance)
-	world.map().obstruct_tiles(owner, tiles)
+	world.map().obstruct_body(owner, tiles, lanes_shut_by(world.map().lattice(), stance))
 	return tiles
+
+## The lanes of `lattice`'s roads a row's own solid body shuts to the cars as its `stance` says it stands,
+## piece by piece as `footprint_of()` reads its tiles, and the lanes of its sidewalk it shuts to the crowd's walkers
+## by leaving her too narrow a strip beside it (`BodyStance.lanes_beside_it_she_cannot_pass()`); none where
+## `footprint_of()` has none.
+static func lanes_shut_by(lattice: StreetLattice, stance: BodyStance) -> ShutLanes:
+	var shut := ShutLanes.new(lattice)
+	if stance.row().stands_as_a_fixed_body():
+		for piece in stance.pieces():
+			piece.shut_lanes(shut)
+		shut.shut_to_walkers(stance.lanes_beside_it_she_cannot_pass())
+	return shut
 
 ## The tiles a row's own solid body stands on as its `stance` says it stands, or an empty list
 ## for anything `CityMap.obstructed_tiles` deliberately leaves out — a mobile row, a door body,
@@ -105,10 +117,13 @@ static func footprint_of(stance: BodyStance) -> Array[Vector2i]:
 	return covered
 
 ## Adds an event outside the day's plan and outside the streaming, at a path the caller chose.
-## The director's cats arrive this way, and so does the resistance's robbery.
+## The director's cats arrive this way, and so does the resistance's robbery. A parked vehicle placed
+## this way, day 7's task van or a raid's van, is headed as a planned one is
+## (`PlanBuilder.parked_heading()`).
 func spawn(def: EventDef, at: Vector2,
 		path := PackedVector2Array()) -> EventInstance:
-	var instance := create(def, at, path)
+	var instance := create(def, at, path, true,
+			PlanBuilder.unplanned_heading(world.map(), def, at))
 	world.take_in(instance)
 	return instance
 

@@ -1,0 +1,57 @@
+{
+ "version": 1,
+ "name": "Day 1: she stands on the main road's crosswalk in the lane, in front of the first car waiting at a red light, and waits for green",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501,
+  "main_road": 5
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    2352,
+    2856
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 1,
+  "parent": "mother",
+  "signal_time": 11.07,
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "actors": [
+   {
+    "name": "car",
+    "kind": "car",
+    "at": [
+     2352,
+     3090
+    ],
+    "direction": "north",
+    "speed": 130
+   }
+  ]
+ },
+ "playback": {
+  "walk": "13p",
+  "duration": 13,
+  "capture_at": 7,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    0,
+    80
+   ]
+  },
+  "observations": [
+   {"tick": 150, "subject": "car", "condition": "near_player", "distance": 120}
+  ]
+ }
+}

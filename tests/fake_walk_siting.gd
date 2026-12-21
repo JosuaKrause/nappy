@@ -23,7 +23,7 @@ var _places := {}
 var _still_ahead := true
 
 func _init() -> void:
-	super(null, null, FakeWalkEvents.new(), null, null, null)
+	super(CityMap.new(Lattices.game()), null, FakeWalkEvents.new(), null, null, null)
 
 ## Sets where a plan of the row `id` is laid: `lay_ahead()` and `lay_just_ahead()` stand it at `at`.
 ## A row with none set is refused.

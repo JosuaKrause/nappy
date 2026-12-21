@@ -33,6 +33,10 @@ const POCKET_CITY_SEED := 8
 ## so the case is read again whenever the generator changes what a city is.
 const CONTENDED_TURNS_CITY_SEED := 4249
 const STEP := 1.0 / 60.0
+## How many times every agent of the morning is put back in beside a plain edge
+## (`_test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture()`): about half the morning's cars are the
+## spine's, which the case leaves out, and a quarter of a recycle lands heading into the one axis it reads.
+const ENTRY_ROUNDS := 10
 ## The rig of `test_crowd_bodies.gd`: agents placed on the street through `Crowd.add_recipe_actor()`.
 const RIG := preload("res://tests/test_crowd_bodies.gd")
 
@@ -212,7 +216,7 @@ func _a_junction_at_home(map: CityMap, home: Dictionary) -> Dictionary:
 			for arm in arms:
 				ordinary = ordinary and map.has_street(arm.key())
 				at_home = at_home or home.has(arm.key())
-			var rect := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+			var rect := Lattices.game().box_rect(junction)
 			var centre := rect.get_center()
 			if ordinary and at_home and map.is_street(centre) and map.is_driveable_at(true, centre):
 				return {"arms": arms, "centre": centre}
@@ -236,10 +240,10 @@ func run_door_day(t: TestRunner) -> void:
 		var door_city: City = door_day["city"]
 		door_city.free()
 
-## Where a hard seal stands its bodies across `segment`: `SealPlanner.positions_across()` over the
+## Where a hard seal stands its bodies across `segment`: `StreetSpread.by_reach()` over the
 ## segment's whole cross-section, at the seal's own body radius, as the planner places a seal.
 func _across(segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
-	return SealPlanner.positions_across(_city.map().tile_rect_to_world(segment.tile_rect()),
+	return StreetSpread.by_reach(_city.map().tile_rect_to_world(segment.tile_rect()),
 			segment.horizontal, def.obstructs_within())
 
 ## One stride of `agent` in seconds at the fastest its kind goes: its strategy's stride length
@@ -280,7 +284,7 @@ func _advance(seconds: float) -> void:
 ## walkers at all, since a sealed street with nobody on it was the complaint.
 ##
 ## The seal is stood here the way `SealPlanner` stands one — the same `sealed_variant` and the same
-## `positions_across()` across the street — rather than by planning a day, so the segment under test is
+## `StreetSpread.by_reach()` across the street — rather than by planning a day, so the segment under test is
 ## this one and not whatever the seed rolled.
 func _test_a_hard_seal_shuts_its_street_to_the_crowd(t: TestRunner) -> void:
 	var segment: StreetNetwork.Segment = null
@@ -304,7 +308,7 @@ func _test_a_hard_seal_shuts_its_street_to_the_crowd(t: TestRunner) -> void:
 		owner += 1
 		for tile: Vector2i in covered:
 			body_tiles[tile] = true
-	t.check(body_tiles.size() >= Tuning.STREET_WIDTH,
+	t.check(body_tiles.size() >= Lattices.game().streets(not segment.horizontal).width(),
 			"the seal's bodies stand across the whole street (%d tiles)" % body_tiles.size())
 
 	var rect := segment.tile_rect()
@@ -430,7 +434,10 @@ func _test_nobody_is_placed_in_a_sealed_junction(t: TestRunner) -> void:
 ## the player's own *"it looks very weird otherwise"* about the pacing this replaces).
 ##
 ## The crowd is placed first and the seals go up under it, which is the one case a placement cannot
-## prevent and is also the only way to get a car into a pocket now that `setup()` refuses to.
+## prevent and is also the only way to get a car into a pocket now that `setup()` refuses to. Whether
+## the morning's own cars stand in the box then is the draw's, so one is stood there before the seal,
+## pinned through `Crowd.add_recipe_actor()` as a task scene pins one, in the lane down the street up
+## the screen, mid-box.
 ##
 ## **Cars only, because there is no walker pocket**: a walker caught by the same seals walks the
 ## stubs and turns at the barrier on the end of each, which is the test above.
@@ -444,13 +451,17 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(12), at)
 	_advance_watching(4.0, at)
+	var down := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var lane := CrowdLanes.lane_centre(Lattices.up(), CrowdLanes.corridor_at(Lattices.up(), at.x), down)
+	var pinned: CrowdAgent = _rig.a_car_at(RunCity.crowd(_city), Vector2(lane, at.y), Vector2.DOWN)
 	for arm: StreetNetwork.Segment in sealed["arms"]:
 		_city.map().hold_segment(arm.key(), HeldStreets.Why.SEAL)
 	RunCity.crowd(_city).step(STEP)
 
 	var watched := _inside(rect, CrowdAgent.Kind.CAR)
-	t.check(watched > 0,
-			"there were cars standing in the junction when it was sealed (%d)" % watched)
+	t.check(rect.has_point(_city.map().world_to_tile(pinned.position)) and watched > 0,
+			"there were cars standing in the junction when it was sealed, the one stood there among them (%d)"
+			% watched)
 	# Positions recorded here, right after the seal and one crowd step, and compared once more
 	# below after the whole watch — a standing body's position is what M146 asks for, not merely
 	# that the count holds, which a body pacing the box from one seal to the other would pass too.
@@ -812,7 +823,7 @@ func _a_junction_to_seal(t: TestRunner) -> Dictionary:
 					break
 			if not ordinary:
 				continue
-			var rect := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+			var rect := Lattices.game().box_rect(junction)
 			var centre := rect.get_center()
 			if not _city.map().is_street(centre) \
 					or not _city.map().is_driveable_at(true, centre):
@@ -979,8 +990,8 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 		if body.row().detains_for() <= 0.0 or not mouth.has_point(body.placed_at()):
 			continue
 		var across: float = body.placed_at().x if vertical else body.placed_at().y
-		if CityMap.is_road_offset(
-				CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE)))):
+		var street := Lattices.game().streets(vertical)
+		if street.is_road(street.offset_at(street.coordinate_at(across))):
 			continue    # the boom over the roadway, which is the cars' own
 		var probe := _walker_approaching(scene, body.placed_at(), 160.0,
 				WalkerStrategy.DoorAnswer.PASSES)
@@ -1003,13 +1014,14 @@ func _walker_approaching(scene: Dictionary, hut_at: Vector2, back: float,
 	var vertical: bool = scene["vertical"]
 	var hut_across: float = hut_at.x if vertical else hut_at.y
 	var hut_along: float = hut_at.y if vertical else hut_at.x
-	var corridor := CrowdLanes.corridor_at(hut_across)
-	var lane := CrowdLanes.nearest_sidewalk(corridor, hut_across)
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, hut_across)
+	var lane := CrowdLanes.nearest_sidewalk(street, corridor, hut_across)
 	# Toward the mouth from inside the door's own segment, whichever end the mouth is at.
 	var direction := -1.0 if scene["at_a"] else 1.0
 	if inward:
 		direction = -direction
-	var centre := CrowdLanes.walker_lane_centre(corridor, lane, CrowdLanes.SIDEWALK_OFFSETS)
+	var centre := CrowdLanes.walker_lane_centre(street, corridor, lane, street.sidewalk_lanes())
 	var along := hut_along - direction * back
 	var heading := Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 	# The entry a task scene's pinned actor takes (`Crowd.add_recipe_actor()`); the seed is one whose
@@ -1177,13 +1189,14 @@ func _times_the_hut_takes_a_walker_turned_round_beyond_it(scene: Dictionary, hut
 	RunCity.crowd(city).clear()
 	var hut_across: float = hut.stands_at().x if vertical else hut.stands_at().y
 	var hut_along: float = hut.stands_at().y if vertical else hut.stands_at().x
-	var corridor := CrowdLanes.corridor_at(hut_across)
-	var first := 0 if CrowdLanes.nearest_sidewalk(corridor, hut_across) < 2 else 2
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, hut_across)
+	var first := 0 if CrowdLanes.nearest_sidewalk(street, corridor, hut_across) < 2 else 2
 	var direction := 1.0 if scene["at_a"] else -1.0
-	var body_along := floori((hut_along + direction * beyond) / float(Tuning.TILE_SIZE))
+	var body_along := Lattices.game().cross_streets(vertical).coordinate_at(hut_along + direction * beyond)
 	var body: Array[Vector2i] = []
-	for offset: int in [CrowdLanes.SIDEWALK_OFFSETS[first], CrowdLanes.SIDEWALK_OFFSETS[first + 1]]:
-		var across_tile := corridor * CityMap.period() + offset
+	for offset: int in [street.sidewalk_lanes()[first], street.sidewalk_lanes()[first + 1]]:
+		var across_tile := street.start_of(corridor) + offset
 		body.append(Vector2i(across_tile, body_along) if vertical else Vector2i(body_along, across_tile))
 	var owner := 987654
 	map.obstruct_tiles(owner, body)
@@ -1305,11 +1318,12 @@ func _test_a_car_still_stops_for_the_boom(t: TestRunner, scene: Dictionary) -> v
 	var gate: GateState = city.streets().region_plan().gate_states()[0]
 	var gate_across: float = gate.ground_point().x if vertical else gate.ground_point().y
 	var gate_along: float = gate.ground_point().y if vertical else gate.ground_point().x
-	var corridor := CrowdLanes.corridor_at(gate_across)
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, gate_across)
 	var direction := -1.0 if scene["at_a"] else 1.0
-	var lane := CrowdLanes.road_lane(vertical, direction)
+	var lane := CrowdLanes.road_lane(street, direction)
 	var car: CrowdAgent = _rig.agent_on(city, map, CrowdAgent.Kind.CAR, corridor, lane,
-			gate_along - direction * 180.0, direction, vertical, CrowdLanes.SIDEWALK_OFFSETS,
+			gate_along - direction * 180.0, direction, vertical, street.sidewalk_lanes(),
 			Tuning.CAR_SPEED.x, 7)
 
 	# Watched against the moment the boom first goes up rather than against its state at the end:
@@ -1408,21 +1422,21 @@ func _cross_section_tiles(segment: StreetNetwork.Segment) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
 	if segment.horizontal:
 		var mid_x := rect.position.x + rect.size.x / 2
-		for row in Tuning.STREET_WIDTH:
+		for row in Lattices.across().width():
 			tiles.append(Vector2i(mid_x, rect.position.y + row))
 	else:
 		var mid_y := rect.position.y + rect.size.y / 2
-		for column in Tuning.STREET_WIDTH:
+		for column in Lattices.up().width():
 			tiles.append(Vector2i(rect.position.x + column, mid_y))
 	return tiles
 
-## Both walker-lane tiles of one pavement side of `segment` — `Tuning.SIDEWALK_WIDTH` of them, the
+## Both walker-lane tiles of one pavement side of `segment` — a sidewalk of them, the
 ## whole footway rather than only the one lane a soft seal's own body happens to stand on.
 func _sidewalk_side_tiles(segment: StreetNetwork.Segment, near: bool) -> Array[Vector2i]:
 	var tiles := _cross_section_tiles(segment)
 	if near:
-		return tiles.slice(0, Tuning.SIDEWALK_WIDTH)
-	return tiles.slice(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH)
+		return tiles.slice(0, Lattices.game().sidewalk())
+	return tiles.slice(tiles.size() - Lattices.game().sidewalk())
 
 func _all_soft_sealed(tiles: Array[Vector2i]) -> bool:
 	for tile in tiles:
@@ -1504,9 +1518,7 @@ func _test_the_doorstep_street_is_not_shut_by_its_own_hold(t: TestRunner) -> voi
 ## reach beyond the edge) on its way in, which is the whole of how it looks like it drives across
 ## rather than stopping dead at the kerb.
 func _test_only_cars_go_over_the_bridge(t: TestRunner) -> void:
-	var spine_x := (_city.map().main_road_corridor() * CityMap.period()
-			+ Tuning.STREET_WIDTH * 0.5) \
-			* float(Tuning.TILE_SIZE)
+	var spine_x := Lattices.up().middle_px(_city.map().main_road_corridor())
 	var limit := _city.map().world_size().y
 	var at := Vector2(spine_x, limit - Tuning.TILE_SIZE)
 	RunCity.crowd(_city).start_day(1, _rng(1), at)
@@ -1544,7 +1556,7 @@ func _test_the_crowd_agrees_a_zone_absorbed_the_corridor(t: TestRunner) -> void:
 	if _city.map().zone_anchors().is_empty():
 		return
 	var anchor: Vector2i = _city.map().zone_anchors()[0]
-	var footprint := CityMap.blocks_tile_rect(_city.map().zone_footprint(anchor))
+	var footprint := Lattices.game().blocks_rect(_city.map().zone_footprint(anchor))
 	var at := _city.map().tile_rect_to_world(footprint).get_center()
 	RunCity.crowd(_city).start_day(1, _rng(1), at)
 
@@ -1602,8 +1614,8 @@ func _test_agents_do_not_overrun_an_ordinary_edge(t: TestRunner) -> void:
 ## sentence (nobody at all, rather than no walker and no off-spine car). Running both was the same
 ## refusal paid for twice.
 func _test_out_of_bounds_is_blocked_except_a_car_on_the_spine(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * CityMap.period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var edges: Array[Vector2] = [
 		Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1649,14 +1661,19 @@ class Landings extends RefCounted:
 		_was[id] = agent.position
 		return before.distance_to(agent.position) > JUMP
 
+## How far past the map's north edge a car may be put coming out of the tunnel: the roof over the
+## portal, the border's depth of rock, less half a car.
+func _tunnel_entry_room() -> float:
+	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - Tuning.CAR_STRIKE_HALF_LENGTH
+
 ## A spine car that is put into the world past the map's edge is put out of anybody's sight: coming
 ## out of the tunnel it is wholly inside the opaque dark and no deeper than the mountain roof, and
 ## coming onto the bridge it is beyond the camera's reach from the map's edge. Stood at each end,
 ## the crowd's own spine cars are recycled as they leave the field, and the landings past the edge
 ## are read.
 func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * CityMap.period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var ends := {
 		"tunnel": Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1676,7 +1693,7 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 			RunCity.crowd(_city).step(STEP)
 			for agent in RunCity.crowd(_city).agents():
 				if agent.lane().kind() != CrowdAgent.Kind.CAR or not _city.map().is_main_road(
-						true, CrowdLanes.corridor_at(agent.position.x)):
+						true, CrowdLanes.corridor_at(Lattices.up(), agent.position.x)):
 					continue
 				if not landings.landed(agent):
 					continue
@@ -1685,7 +1702,7 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 					landed += 1
 					if y > -CarStrategy.TUNNEL_ROOM:
 						in_view += 1
-					if y < -CarStrategy.TUNNEL_ENTRY_ROOM:
+					if y < -_tunnel_entry_room():
 						too_deep += 1
 				elif name == "bridge" and y > size.y:
 					landed += 1
@@ -1701,8 +1718,8 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 ## never drives off the end of its deck. Stood at each end, the furthest any spine car gets past the
 ## map edge is measured over thirty seconds, by which time the furthest has settled.
 func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * CityMap.period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var ends := {
 		"tunnel": Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1729,7 +1746,7 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 				furthest_south = maxf(furthest_south, agent.position.y - size.y)
 				if agent.position.y < 0.0 or agent.position.y > size.y:
 					seen_past_the_edge += 1
-		t.check(furthest_north <= CarStrategy.TUNNEL_ENTRY_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(furthest_north <= _tunnel_entry_room() + Tuning.CAR_STRIKE_HALF_LENGTH,
 				"%s: arrivals stay beneath the tunnel roof (furthest %.0fpx)"
 				% [name, furthest_north])
 		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
@@ -1750,8 +1767,8 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 ## outbound ones, and a handful — the fallback of six missed rolls, which is the reported state —
 ## is what the check has to refuse.
 func _test_cars_come_out_of_the_tunnel_and_off_the_bridge(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * CityMap.period() * float(Tuning.TILE_SIZE)
-	var spine_hi := spine_lo + Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
+	var spine_hi := Lattices.up().end_px(_city.map().main_road_corridor())
 	var size := _city.map().world_size()
 	var ends := {
 		"tunnel": Vector2((spine_lo + spine_hi) * 0.5, Tuning.TILE_SIZE),
@@ -1783,7 +1800,7 @@ func _test_cars_come_out_of_the_tunnel_and_off_the_bridge(t: TestRunner) -> void
 				% [name, outbound])
 		# A car enters at most `ENTRY_SPREAD` out but leaves by the whole of the exit's room (the
 		# deck is longer than the entry band), so the fraction asked for is scaled by that.
-		var room := CarStrategy.BRIDGE_RUN if name == "bridge" else CarStrategy.TUNNEL_ENTRY_ROOM
+		var room := CarStrategy.BRIDGE_RUN if name == "bridge" else _tunnel_entry_room()
 		var exposure := minf(CrowdAgent.ENTRY_SPREAD, room) / room
 		t.check(float(inbound) >= float(outbound) * exposure / 4.0,
 				"%s: cars come in by it too (%d frames heading in against %d heading out)"
@@ -1798,7 +1815,7 @@ func _test_cars_come_out_of_the_tunnel_and_off_the_bridge(t: TestRunner) -> void
 ## on_the_spine` does: against `CityMap.in_bounds`, not a pixel tolerance, so a walker standing on
 ## the mountain, the forest or the water band is exactly what fails this.
 func _test_nobody_enters_across_a_plain_edge(t: TestRunner) -> void:
-	var spine_lo := _city.map().main_road_corridor() * CityMap.period() * float(Tuning.TILE_SIZE)
+	var spine_lo := Lattices.up().start_px(_city.map().main_road_corridor())
 	var away_from_spine := spine_lo * 0.5
 	var size := _city.map().world_size()
 	var edges := {
@@ -1896,9 +1913,11 @@ func _test_the_entry_roll_is_kept_inside_its_own_room(t: TestRunner) -> void:
 ## not prove the guarantee rather than assume it: **fails without the fix**, since before it every
 ## roll in `[0, 45)` was accepted rather than only `[38, 45)` (or `[26-ish, 45)` for a car).
 ##
-## Read off the recycles the crowd makes itself, as the bodies that leave a box with its north edge
-## 45px from the true one land again; a city of this test's own, so no other test's closures or seals
-## can shut the corridors it stands beside and starve it of samples.
+## Read off the crowd's own recycle (`be_recycled()` on an agent's lane, what the crowd does to a body that leaves
+## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 45px
+## from the true one: the landings are made rather than waited for, since how many of a minute's leavers land heading
+## into this axis is the draw's, and on wider streets a minute left too few cars to say anything. A city of this test's
+## own, so no other test's closures or seals can shut the corridors it stands beside and starve it of samples.
 func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRunner) -> void:
 	# The box's north edge 45px from the true one, as the west edge is 50px in the test above; the
 	# focus is in from the west and east edges as well, so the box is not grown to make up for ground
@@ -1908,20 +1927,18 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 	var bounds := CrowdField.new(_city.map(), at).along_bounds(true)
 	t.check(is_equal_approx(bounds.x, 45.0),
 			"the field's own edge sits 45px from the true one, or the rig below is not testing it")
-	var landings := Landings.new(RunCity.crowd(_city))
 	var worst := {CrowdAgent.Kind.WALKER: INF, CrowdAgent.Kind.CAR: INF}
 	var samples := {CrowdAgent.Kind.WALKER: 0, CrowdAgent.Kind.CAR: 0}
 	RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(at))
-	for frame in int(round(60.0 / STEP)):
-		RunCity.crowd(_city).step(STEP)
+	for round_number in ENTRY_ROUNDS:
 		for agent in RunCity.crowd(_city).agents():
-			if not landings.landed(agent) or not agent.travelling_vertically() \
-					or agent.heading().y <= 0.0:
+			agent.lane().be_recycled()
+			if not agent.travelling_vertically() or agent.heading().y <= 0.0:
 				continue
 			# The spine's own tunnel exception (M94), not the guarantee this test holds.
 			var agent_kind := agent.lane().kind()
 			if agent_kind == CrowdAgent.Kind.CAR and _city.map().is_main_road(
-					true, CrowdLanes.corridor_at(agent.position.x)):
+					true, CrowdLanes.corridor_at(Lattices.up(), agent.position.x)):
 				continue
 			samples[agent_kind] += 1
 			worst[agent_kind] = minf(worst[agent_kind],
@@ -1929,8 +1946,7 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 	for kind: CrowdAgent.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
 		var label := "car" if kind == CrowdAgent.Kind.CAR else "walker"
 		t.check(samples[kind] > 5,
-				"%s: enough landings come into this axis to say anything (%d)"
-				% [label, samples[kind]])
+				"%s: enough landings come into this axis to say anything (%d)" % [label, samples[kind]])
 		t.check(worst[kind] >= 0.0,
 				"%s: the picture never reaches past the true edge (worst %.1fpx short of its own "
 				% [label, worst[kind]] + "clearance)")

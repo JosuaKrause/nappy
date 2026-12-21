@@ -97,7 +97,7 @@ static func offered_by_street(closure_kind: int) -> bool:
 static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 	if not street.horizontal:
 		return false
-	var ground := _crane_ground(street)
+	var ground := _crane_ground(street, map.lattice())
 	if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(ground):
 		return false
 	for tile in map.rect_tiles(ground):
@@ -108,13 +108,13 @@ static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 ## The tiles the tower of a crane on the east-west `street` stands over: the whole depth of the
 ## block to its north, across every tile a strip `CRANE_REACH_TILES` wide centred on the street's
 ## middle touches.
-static func _crane_ground(street: StreetNetwork.Segment) -> Rect2i:
+static func _crane_ground(street: StreetNetwork.Segment, lattice: StreetLattice) -> Rect2i:
 	var rect := street.tile_rect()
 	var middle := rect.position.x + rect.size.x * 0.5
 	var from := floori(middle - CRANE_REACH_TILES * 0.5)
 	var to := ceili(middle + CRANE_REACH_TILES * 0.5)
-	return Rect2i(Vector2i(from, rect.position.y - Tuning.BLOCK_SIZE),
-			Vector2i(to - from, Tuning.BLOCK_SIZE))
+	return Rect2i(Vector2i(from, rect.position.y - lattice.block()),
+			Vector2i(to - from, lattice.block()))
 
 ## The kinds that can close a **street** on a given day. `Array[int]` rather than `Array[Kind]`
 ## because an enum is not a legal array element type — the values are `Kind` all the same. `PARK`
@@ -193,11 +193,11 @@ func barrier_runs_across() -> bool:
 	return not _segment.horizontal
 
 ## How wide a line of barrier is, in pixels — a street's own width, since its mouth is exactly
-## that wide by construction. `City._spawn_barrier()` reads this rather than `Tuning.STREET_WIDTH`
-## directly, so a closure whose line is not a street's width (`ParkClosure`, one line the length of
+## that wide by construction. `City._spawn_barrier()` reads this rather than the street's
+## width directly, so a closure whose line is not a street's width (`ParkClosure`, one line the length of
 ## a whole edge) can say so without this class knowing anything drew it that way.
 func barrier_width() -> float:
-	return Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	return _segment.section().width_px()
 
 ## How far up the screen an end-on line's panels are drawn above the ground they cover. None for a
 ## street, whose line meets no other. The park's renderer positions its two rails separately

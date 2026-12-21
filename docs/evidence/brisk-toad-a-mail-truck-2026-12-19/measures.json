@@ -1,0 +1,17 @@
+{
+ "a metre": 25.0,
+ "long": 158.0,
+ "wide over its box": 54.4,
+ "wide over rail and flares": 56.4,
+ "wide over its mirrors": 61.2,
+ "high": 73.0,
+ "the cab's door, wide and high": [
+  21.0,
+  50.5
+ ],
+ "the rear door, wide and high": [
+  40.8,
+  46.0
+ ],
+ "the cab inside, high": 47.5
+}

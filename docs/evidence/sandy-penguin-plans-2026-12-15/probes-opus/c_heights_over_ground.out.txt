@@ -1,0 +1,13 @@
+mother  stand_south   canvas (14, 50) opaque rows 1..46: head top 43 px over the ground point, feet 2 below it
+mother  stand_north   canvas (14, 50) opaque rows 0..46: head top 44 px over the ground point, feet 2 below it
+mother  stand_east    canvas (34, 50) opaque rows 1..46: head top 43 px over the ground point, feet 2 below it
+mother  walk_south_0  canvas (14, 50) opaque rows 2..48: head top 42 px over the ground point, feet 4 below it
+mother  walk_north_0  canvas (14, 50) opaque rows 1..50: head top 43 px over the ground point, feet 6 below it
+father  stand_south   canvas (16, 50) opaque rows 1..46: head top 43 px over the ground point, feet 2 below it
+father  stand_north   canvas (16, 50) opaque rows 0..47: head top 44 px over the ground point, feet 3 below it
+father  stand_east    canvas (36, 50) opaque rows 1..46: head top 43 px over the ground point, feet 2 below it
+father  walk_south_0  canvas (16, 50) opaque rows 2..48: head top 42 px over the ground point, feet 4 below it
+father  walk_north_0  canvas (16, 50) opaque rows 1..50: head top 43 px over the ground point, feet 6 below it
+walker  front         canvas (26, 42) opaque rows 1..40: head top 34 px over the anchor row 35, lowest row 40
+walker  side          canvas (26, 42) opaque rows 1..39: head top 34 px over the anchor row 35, lowest row 39
+walker  back          canvas (26, 42) opaque rows 1..38: head top 34 px over the anchor row 35, lowest row 38

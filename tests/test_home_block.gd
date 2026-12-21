@@ -4,7 +4,7 @@ extends RefCounted
 ## building — the one lot the door's own world-space span stands in front of — always has a third
 ## floor, where she lives and the escape begins (PLAYTEST-131), so it never depends on a height
 ## roll (PLAYTEST-134: "the home building shouldn't depend on the seed. I thought we fixed
-## that?"). The neighbor's boarded window (`Building.neighbor_window_row()`) boards that same
+## that?"). The neighbor's boarded window (`Building.neighbor_window_floor()`) boards that same
 ## floor, the top one, down the hall from her own door — off the top of the screen at the normal
 ## camera on her doorstep, since she starts facing away down the street and the camera leads the
 ## view with her facing, but in frame once she turns to face the building (PLAYTEST-134, statement
@@ -17,18 +17,19 @@ extends RefCounted
 ## and on the same cell when asked again and on a fresh load. When the happenings ask for it is
 ## `tests/test_resistance_happenings.gd`'s.
 ##
-## **The home block's own lot geometry was already seed-independent before this change** —
-## `CityGenerator` carves it from `Tuning.BLOCK_SIZE`, `CityGenerator.HOME_SIZE_TILES` and the fixed
-## middle block alone, never from `map.city_seed()` — which is what makes `City._variant_for()` and
-## `City._height_for()` cheap to fix: each takes an early return for a home-block rect to a fixed
-## choice (a hash of the rect's own position alone, or one of two fixed wall-row counts) and
-## otherwise runs exactly the code it always has, so a non-home building's own roll is untouched.
+## **The home block's own lot geometry is seed-independent** —
+## `CityGenerator` carves it from the block's size, `CityGenerator.HOME_SIZE_TILES`, the city's least
+## rows for a building and the fixed middle block alone, never from `map.city_seed()` — which is what
+## makes `City._variant_for()` and `City._height_for()` cheap to fix: each takes an early return for a
+## home-block rect to a fixed choice (a hash of the rect's own position alone, or one of two fixed
+## wall-row counts) and otherwise runs exactly the code it always has, so a non-home building's own roll
+## is untouched. The two pieces beside her doorstep are buildings where each holds the least rows and
+## front yards, which no building stands over, where it does not (`CityMap.front_yard_lots()`); the cases
+## below that count the home block's buildings count its building lots.
 ##
 ## Roof furniture needed no code of its own: `Building._build_roof_furniture()` already refuses to
-## place anything on a roof under three interior rows, and every home-block building's own fixed
-## height leaves `roof_tiles()` at two or fewer on the one lot depth `CityGenerator` ever carves
-## for the block (checked below), so it was always empty there and stays that way with nothing
-## added to guard it.
+## place anything on a roof under three interior rows, so a home-block building whose roof is that
+## shallow carries none, and the two seeds' furniture is the same wherever it carries any.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const UI := preload("res://tests/ui_screens.gd")
@@ -51,6 +52,7 @@ const CITY_SWEEP_SEEDS := 6
 
 func run(t: TestRunner) -> void:
 	_test_the_home_block_lot_geometry_is_already_seed_independent(t)
+	_test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t)
 	await _test_her_building_has_the_escapes_floors_and_windows(t)
 	await _test_every_home_block_building_is_the_same_across_two_seeds(t)
 	_test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_seeds(t)
@@ -65,7 +67,7 @@ func run(t: TestRunner) -> void:
 # ------------------------------------------------------------------- fixtures ---
 
 static func _city_for(t: TestRunner, seed_value: int, library: AtlasLibrary = null) -> City:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var run := RunCity.started_run(seed_value)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -82,7 +84,7 @@ static func _window_pictures(building: Building) -> Array[StringName]:
 static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
 	for rect in map.building_lots():
-		if City.block_of(rect) == map.home_block_coordinate():
+		if Lattices.game().block_of(rect.position) == map.home_block_coordinate():
 			rects.append(rect)
 	rects.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
 	return rects
@@ -92,7 +94,7 @@ static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 static func _deepest_home_block_rect(map: CityMap) -> Rect2i:
 	var deepest := Rect2i()
 	for rect in map.building_lots():
-		if City.block_of(rect) == map.home_block_coordinate() and rect.size.y > deepest.size.y:
+		if Lattices.game().block_of(rect.position) == map.home_block_coordinate() and rect.size.y > deepest.size.y:
 			deepest = rect
 	return deepest
 
@@ -225,17 +227,58 @@ func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
 
 # ------------------------------------------------------------- the lot geometry ---
 
-## The premise the rest of this suite leans on: the home block's own three lots — the door's own
-## and the two flanking the notch — are the same rects on every seed, because `CityGenerator`
-## derives them from `Tuning` constants and the fixed middle block alone.
+## The premise the rest of this suite leans on: the home block's own lots — the door's own and the
+## two flanking the notch — are the same rects on every seed, because `CityGenerator` derives them from
+## `Tuning` constants, the city's least rows and the fixed middle block alone.
 func _test_the_home_block_lot_geometry_is_already_seed_independent(t: TestRunner) -> void:
-	var short := CityGenerator.generate(SHORT_SEED)
-	var other := CityGenerator.generate(OTHER_SEED)
+	var short := CityGenerator.generate(SHORT_SEED, Lattices.game())
+	var other := CityGenerator.generate(OTHER_SEED, Lattices.game())
 	var short_rects := _home_block_rects(short)
 	var other_rects := _home_block_rects(other)
 	t.check(short_rects == other_rects,
 			"the home block's own lot rects are identical on every seed (seed %d: %s, seed %d: %s)"
 			% [SHORT_SEED, short_rects, OTHER_SEED, other_rects])
+
+## **The home block is her building and the two pieces beside her doorstep**, on the game's lattice and on the
+## fixture of blocks of 10 whose least rows for a building are 4: the home block's building lots, its front
+## yards and her doorstep's notch are the block's whole lot with nothing laid twice; each piece beside the
+## doorstep is a building where it holds the least rows and a front yard where it does not; and her own
+## building, the deepest, holds the wall rows her escape stands in and a roof over them.
+func _test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t: TestRunner) -> void:
+	for case: Array in [[Lattices.game(), CityGenerator.MIN_BUILDING_ROWS],
+			[Lattices.seven_up_six_across(10, 2), 4]]:
+		var lattice: StreetLattice = case[0]
+		var least: int = case[1]
+		for seed_value: int in [SHORT_SEED, OTHER_SEED, 1000, 8919]:
+			var map := CityGenerator.generate(seed_value, lattice, least)
+			var block := lattice.block_rect(map.home_block_coordinate())
+			var home := map.home_tile_rect()
+			var covered := home.get_area()
+			var rects: Array[Rect2i] = [home]
+			var her_building := Rect2i()
+			for lot in map.building_lots():
+				if block.encloses(lot):
+					covered += lot.get_area()
+					rects.append(lot)
+					her_building = lot if lot.size.y > her_building.size.y else her_building
+					var beside := lot.position.y >= home.position.y and lot.end.y <= home.end.y
+					t.check(not beside or lot.size.y >= least,
+							"seed %d: the building %s beside her doorstep holds %d rows" % [seed_value, lot, least])
+			for yard in map.front_yard_lots():
+				covered += yard.get_area()
+				rects.append(yard)
+				t.check(yard.size.y < least and block.encloses(yard),
+						"seed %d: the front yard %s is on her block and cannot hold %d rows" % [seed_value, yard, least])
+			var overlap := false
+			for i in rects.size():
+				for j in range(i + 1, rects.size()):
+					overlap = overlap or rects[i].intersects(rects[j])
+			t.check(covered == block.get_area() and not overlap,
+					"seed %d: her block is her building, the two pieces beside her doorstep and the notch, laid once (%d of %d)"
+					% [seed_value, covered, block.get_area()])
+			t.check(her_building.size.y - 1 >= City.HOME_BUILDING_WALL_ROWS,
+					"seed %d: her building (%s) holds %d wall rows and a roof" % [seed_value, her_building,
+					City.HOME_BUILDING_WALL_ROWS])
 
 # --------------------------------------------------------------- fixed visuals ---
 
@@ -256,9 +299,11 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 	for lot: Rect2i in other_by_lot:
 		FrontReads.watch(other_by_lot[lot], other_library)
 	await UI.frames(t, 2)
-	t.check(short_by_lot.size() == 3 and other_by_lot.size() == 3,
-			"both seeds build all three home-block buildings (%d vs %d)"
-			% [short_by_lot.size(), other_by_lot.size()])
+	var short_lots := _home_block_rects(CityGenerator.generate(SHORT_SEED, Lattices.game())).size()
+	var other_lots := _home_block_rects(CityGenerator.generate(OTHER_SEED, Lattices.game())).size()
+	t.check(short_by_lot.size() == short_lots and other_by_lot.size() == other_lots and short_lots > 0,
+			"both seeds build a home-block building on each of the block's building lots (%d of %d vs %d of %d)"
+			% [short_by_lot.size(), short_lots, other_by_lot.size(), other_lots])
 	for lot: Rect2i in short_by_lot:
 		t.check(other_by_lot.has(lot), "lot %s exists on both seeds" % lot)
 		if not other_by_lot.has(lot):
@@ -271,10 +316,11 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 				"lot %s: window style and lit-window pattern match across seeds" % lot)
 		t.check(a.residence().is_resident() and b.residence().is_resident(),
 				"lot %s: the scenery is built on both seeds, so the roof is drawn" % lot)
-		# Every home-block roof is empty (see the class doc), so comparing the two seeds' lists would
-		# compare empty with empty; each is asked to be empty instead.
-		t.check(_roof_units_on(a).is_empty() and _roof_units_on(b).is_empty(),
-				"lot %s: no roof furniture on either seed" % lot)
+		# A roof under three rows carries no furniture (see the class doc), and wherever one does carry
+		# any it is the same on both seeds.
+		t.check(_roof_units_on(a) == _roof_units_on(b)
+				and (a.roof_tiles() >= 3 or _roof_units_on(a).is_empty()),
+				"lot %s: the same roof furniture on both seeds, none on a roof under three rows" % lot)
 	_check_the_units_are_seen(t, short, "seed %d" % SHORT_SEED)
 	_check_the_units_are_seen(t, other, "seed %d" % OTHER_SEED)
 	short.free()
@@ -293,7 +339,7 @@ func _test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_s
 	var checked := 0
 	for i in WIDE_SWEEP_SEEDS:
 		var seed_value := 1000 + i * 8191
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var door_rect := _deepest_home_block_rect(map)
 		t.check(door_rect.size.y - 1 >= City.HOME_BUILDING_WALL_ROWS,
 				"seed %d: the door building's own lot (%s) is deep enough for %d wall rows and a roof"
@@ -315,7 +361,7 @@ func _test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t: Test
 			t.check(building.wall_tiles() >= City.HOME_BUILDING_WALL_ROWS,
 					"seed %d: her own building has at least %d wall rows (%d)"
 					% [seed_value, City.HOME_BUILDING_WALL_ROWS, building.wall_tiles()])
-			t.check(building.neighbor_window_row() == 3,
+			t.check(building.neighbor_window_floor() == 3,
 					"seed %d: the neighbor's window row is always the third floor" % seed_value)
 			checked += 1
 		city.free()
@@ -407,7 +453,7 @@ func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) 
 		for building: Building in city.buildings():
 			if building.is_on_home_block() or building.is_power_station():
 				continue
-			var block := City.block_of(building.lot_rect())
+			var block := Lattices.game().block_of(building.lot_rect().position)
 			by_block[block] = by_block.get(block, []) + [building]
 			var key := [block, building.lot_rect().size.y]
 			by_block_and_depth[key] = by_block_and_depth.get(key, []) + [building]
@@ -457,17 +503,17 @@ func _test_the_neighbors_window_boards_once_and_stays_on_one_cell(t: TestRunner)
 	if building == null:
 		city.free()
 		return
-	t.check(building.neighbor_window_col() == -1, "unboarded until the fronts are asked")
+	t.check(building.neighbor_window_bay() == -1, "unboarded until the fronts are asked")
 	city.fronts().board_neighbor_window()
-	var col := building.neighbor_window_col()
+	var col := building.neighbor_window_bay()
 	t.check(col >= 0, "boarded once asked")
-	t.check(building.has_window_at(building.neighbor_window_row(), col),
+	t.check(building.has_window_at(building.neighbor_window_floor(), col),
 			"the boarded cell is one of her building's windows")
 	city.fronts().board_neighbor_window()
-	t.check(building.neighbor_window_col() == col, "the same cell when asked again")
+	t.check(building.neighbor_window_bay() == col, "the same cell when asked again")
 	var reloaded := _city_for(t, SHORT_SEED)
 	reloaded.fronts().board_neighbor_window()
-	t.check(HomeDoorReads.building(reloaded).neighbor_window_col() == col,
+	t.check(HomeDoorReads.building(reloaded).neighbor_window_bay() == col,
 			"and the same cell on a fresh load")
 	reloaded.free()
 	city.free()
@@ -481,7 +527,7 @@ func _test_the_sealed_door_stands_after_a_reload(t: TestRunner) -> void:
 	GivenRun.scars(run, [{"id": City.SEALED_DOOR_SCAR, "position": Vector2.ZERO, "since_day": 10}])
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED, Lattices.game()))
 	t.check(HomeDoorReads.is_sealed(city),
 			"a boot whose scars already carry the seal starts the door sealed")
 	city.free()
@@ -495,7 +541,7 @@ func _test_a_lost_day_ten_restores_the_ordinary_door(t: TestRunner) -> void:
 	GivenRun.scars(run, [{"id": City.SEALED_DOOR_SCAR, "position": Vector2.ZERO, "since_day": 10}])
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED, Lattices.game()))
 	t.check(HomeDoorReads.is_sealed(city), "the door starts sealed, or this test checks nothing")
 	GivenRun.scars(run, [])
 	var state := CityState.new()
@@ -519,7 +565,7 @@ func _test_her_door_swings_open_and_shut_in_the_picture_it_stands_in(t: TestRunn
 					"since_day": 10}])
 		var city: City = CITY_SCENE.instantiate()
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+		RunCity.build(city, run, CityGenerator.generate(SHORT_SEED, Lattices.game()))
 		city.home_door().swing_open()
 		var opened: Variant = HomeDoorReads.door(city).get("picture")
 		city.home_door().swing_shut()

@@ -14,7 +14,7 @@ of lower rank, so every unit's draw is the same whatever her path, what drawing 
 would give, but for a unit a beat of her walk stands in or beside, or one touching a unit whose draw that changed (below). A unit within the stream
 radius of her is drawn before the streaming looks there (`EventManager.stream_around()` and the
 manager's tick). **The day's start draws more than that before its clock runs**: every unit within
-`EventsAhead.START_DRAW_AHEAD` (896px) beyond the stream radius of where she is put down
+`EventsAhead._start_draw_ahead()` (896px) beyond the stream radius of where she is put down
 (`EventManager.draw_round_her_start()`, asked by `DayDirector`), so no unit round her door draws on a
 frame of the clock; a draw is one frame wherever it starts, and the one-unit-a-tick drain beyond the
 stream radius is where a hitch of 20 to 48 ms came from. **A unit's draw is work taken in steps** (`SteppedWork`:
@@ -39,8 +39,8 @@ draws the same (inbox #1521 in breezy-magpie). **A place the resistance sends he
 where it stands** (`WayConfirmation`, asked wherever a
 contact is stood or moved, `ResistanceDirector._she_can_be_sent_to()`): inside the ground already
 drawn round her (the stream radius, and round where she reads a mark as far as its task is looked
-for and `Tuning.EVENT_DRAW_AHEAD` beyond) it stands as it is, her own paths reaching it without
-coming within `WayConfirmation.CLEAR` of an undrawn unit; beyond that ground, the units along a
+for and `UnitDraw.draw_ahead()` beyond) it stands as it is, her own paths reaching it without
+coming within `WayConfirmation._clear_by()` of an undrawn unit; beyond that ground, the units along a
 way from home and round the place draw first. So what a place is judged against is whole, and
 nothing a unit draws later stands inside it. The one exception is day 8's burnt building on a day
 none of the sidewalk below its door can be reached: its contact and red arrow stay on the facade
@@ -86,9 +86,12 @@ play calls it.
 `ExcitementSource.contribution_at()` zeroes a positive field when `WorldMap.wall_between()` finds
 the line from the source to her a tile deep in a building, or at the middle of a wall only one tile
 thick; anything else that ever emits is an `ExcitementSource` and goes through the same question.
-The trap is the caret's projection: it translates *her* point rather than moving the source, which
-is right for the field and wrong for the wall — a wall stays where it is, so the projection asks it
-between the two bodies' own projected places.
+The trap is the caret's projection: each sample asks an event's field at the two places the pair will
+stand (where it will be and where she will be), and the wall between those same two places, never
+between the thing's present place and a point slid to stand for her. A flock and a crowd body, whose
+field is in plain px about where the body stands now, still slide her point by what the body has
+moved, which is right for the field and wrong for the wall, so their wall is asked between the two
+places as well.
 
 A contact **startles the person she walked into** — the jolt is a decaying part of that agent's
 own field (`CrowdExcitement`). Anything that wants to "add excitement" should find a body to put it

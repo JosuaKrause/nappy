@@ -24,7 +24,7 @@ const SECONDS := 30.0
 
 func run(t: TestRunner) -> void:
 	for city_seed: int in SEEDS:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)

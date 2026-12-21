@@ -37,7 +37,7 @@ func _masts_of(map: CityMap) -> Array[MastSites.Site]:
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 37))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 37, Lattices.game()))
 		_mast_sites[_maps[i].city_seed()] = MastSites.compute(Shipped.rows(),
 				_maps[i])
 	_test_a_used_area_is_taken_off_the_tree_and_stays_open(t)
@@ -557,7 +557,7 @@ func _a_body_stands_inside(map: CityMap, events: DayEvents, calm: CalmAreas, blo
 ## the day's plan. (That the pass never offers a row her walk sites is the case after the catalogue
 ## below.)
 func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
-	var map := CityGenerator.generate(61028)
+	var map := CityGenerator.generate(61028, Lattices.game())
 	var day := 14
 	var block := Vector2i(6, 8)
 	var used: Array[Vector2i] = [block]
@@ -586,7 +586,7 @@ func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
 ## crew) and no others, so that a park's spoil pass has nothing to offer but a row her walk sites.
 class OnlyWhatHerWalkSites extends EventCatalogue:
 	func _init() -> void:
-		super(EventCatalogue.shipped_charger_timing())
+		super(EventCatalogue.shipped_charger_timing(), Lattices.game())
 
 	## Overrides EventCatalogue.of_kind.
 	func of_kind(kind: GameEnums.EventKind, day: int, heat: int = 0) -> Array[EventDef]:
@@ -607,7 +607,7 @@ class OnlyWhatHerWalkSites extends EventCatalogue:
 ## pass stands nothing in the lot, and without it the crew would stand in it. The courtyard is held
 ## to be a counted, unfenced calm area that day first, so a lot no park stands on fails the case.
 func _test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t: TestRunner) -> void:
-	var map := CityGenerator.generate(61028)
+	var map := CityGenerator.generate(61028, Lattices.game())
 	var day := 14
 	var block := Vector2i(6, 8)
 	var used: Array[Vector2i] = [block]
@@ -701,7 +701,7 @@ func _test_a_carried_fence_keeps_two_calm_areas_on_the_tree(t: TestRunner) -> vo
 	var short := 0
 	var act_three := range(Tuning.ACT_START_DAYS[2], Tuning.ACT_START_DAYS[3])
 	for i in CARRIED_SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 37)
+		var map := CityGenerator.generate(BASE_SEED + i * 37, Lattices.game())
 		var home := map.world_to_tile(map.doorstep_world_position())
 		for every_area_used: bool in [false, true]:
 			var fenced := Vector2i(-1, -1)
@@ -872,7 +872,7 @@ func _test_the_city_stands_a_barrier_body_along_the_fenced_park(t: TestRunner) -
 	city.draw_scenery_through(recording)
 	var library := AtlasLibrary.new()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(BASE_SEED), null, false, library)
+	RunCity.build(city, run, CityGenerator.generate(BASE_SEED, Lattices.game()), null, false, library)
 	var day := 9
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), day)
@@ -946,8 +946,8 @@ func _test_the_fence_pieces_stand_in_draw_order(t: TestRunner,
 	city.draw_scenery_through(recording)
 	var library := AtlasLibrary.new()
 	t.add_child(city)
-	var map := CityGenerator.generate(BASE_SEED)
-	var short_run := ParkClosure.new(Vector2i.ZERO, Rect2i(117, 121, 4, 4),
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
+	var short_run := ParkClosure.new(Lattices.game(), Vector2i.ZERO, Rect2i(117, 121, 4, 4),
 			Rect2i(120, 122, 1, 1), Vector2i.RIGHT)
 	for closure in fenced:
 		map.add_recipe_closure(closure)

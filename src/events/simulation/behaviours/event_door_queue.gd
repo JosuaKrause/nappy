@@ -100,14 +100,16 @@ func _leave_the_hut_behind() -> void:
 		_hut = null
 		_state = State.WALKING
 
-## The nearest hut in front of him: ahead within the lookahead, near his line.
+## The nearest hut in front of him: ahead within the lookahead (`WalkerDoorHold.seen_from()`), near
+## his line.
 func _hut_ahead() -> WalkerDoorHold:
 	var heading := _heading()
 	var vertical := absf(heading.y) > absf(heading.x)
 	var found: WalkerDoorHold = null
-	var nearest := LaneMover.LOOKAHEAD
+	var nearest := INF
 	for hut in _holds.huts():
-		var along := hut.in_front_of(_figure.place(), heading, vertical, nearest)
+		var along := hut.in_front_of(_figure.place(), heading, vertical,
+				minf(nearest, hut.seen_from()))
 		if along == INF:
 			continue
 		nearest = along

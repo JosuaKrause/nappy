@@ -1,0 +1,57 @@
+KINDS over 40 cities: { "FOREST": 36, "COURTYARD zone": 39, "QUIET_SQUARE zone": 21, "PARK tutorial": 62, "PARK could be hedged": 17, "PARK swing": 15, "QUIET_SQUARE": 37, "COURTYARD": 74, "PARK zone": 18, "FOREST zone": 19, "PARK tutorial and swing": 18 }
+KINDS parks that could be hedged, cities by how many they have: { 1: 11, 0: 26, 2: 3 } (17 parks)
+END routes to such parks, their length in tiles: n 440 mean 177.8 median 128 p90 344 max 886
+WALK four             extra tiles from her doorstep onto the park: n 17 mean 3.0 median 3 p90 3 max 3 | as a share of the walk, percent: n 17 mean 4.0 median 4 p90 6 max 7
+WALK three            extra tiles from her doorstep onto the park: n 17 mean 3.0 median 3 p90 3 max 3 | as a share of the walk, percent: n 17 mean 4.0 median 4 p90 6 max 7
+WALK two_opposite     extra tiles from her doorstep onto the park: n 17 mean 3.0 median 3 p90 3 max 3 | as a share of the walk, percent: n 17 mean 4.0 median 4 p90 6 max 7
+WALK two_adjacent     extra tiles from her doorstep onto the park: n 17 mean 3.5 median 3 p90 3 max 12 | as a share of the walk, percent: n 17 mean 4.5 median 4 p90 7 max 11
+WALK one              extra tiles from her doorstep onto the park: n 17 mean 4.6 median 3 p90 12 max 12 | as a share of the walk, percent: n 17 mean 6.0 median 4 p90 17 max 17
+WALK corners_diagonal extra tiles from her doorstep onto the park: n 17 mean 3.9 median 6 p90 6 max 6 | as a share of the walk, percent: n 17 mean 4.9 median 6 p90 11 max 11
+WALK corners_four     extra tiles from her doorstep onto the park: n 17 mean 0.0 median 0 p90 0 max 0 | as a share of the walk, percent: n 17 mean 0.0 median 0 p90 0 max 0
+OTHER four             extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+OTHER three            extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+OTHER two_opposite     extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+OTHER two_adjacent     extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+OTHER one              extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+OTHER corners_diagonal extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+OTHER corners_four     extra tiles to a calm area with no hedge: n 339 mean 0.0 median 0 p90 0 max 0
+END four             tiles from a route's end cell to the nearest way in: n 440 mean 2.0 median 2 p90 2 max 2
+END three            tiles from a route's end cell to the nearest way in: n 440 mean 2.7 median 2 p90 5 max 5
+END two_opposite     tiles from a route's end cell to the nearest way in: n 440 mean 3.8 median 5 p90 5 max 5
+END two_adjacent     tiles from a route's end cell to the nearest way in: n 440 mean 4.9 median 2 p90 11 max 11
+END one              tiles from a route's end cell to the nearest way in: n 440 mean 7.7 median 5 p90 14 max 14
+END corners_diagonal tiles from a route's end cell to the nearest way in: n 440 mean 2.6 median 5 p90 5 max 5
+END corners_four     tiles from a route's end cell to the nearest way in: n 440 mean 0.0 median 0 p90 0 max 0
+REACH day  1 | no hedge 8.90 | four 8.85 | three 8.80 | two_opposite 8.68 | two_adjacent 8.78 | one 8.62 | corners_diagonal 8.88 | corners_four 8.90
+REACH day  2 | no hedge 8.90 | four 8.88 | three 8.82 | two_opposite 8.78 | two_adjacent 8.80 | one 8.65 | corners_diagonal 8.88 | corners_four 8.90
+REACH day  3 | no hedge 8.90 | four 8.90 | three 8.88 | two_opposite 8.72 | two_adjacent 8.80 | one 8.70 | corners_diagonal 8.85 | corners_four 8.90
+REACH day  4 | no hedge 8.90 | four 8.82 | three 8.78 | two_opposite 8.70 | two_adjacent 8.72 | one 8.62 | corners_diagonal 8.82 | corners_four 8.90
+REACH day  5 | no hedge 8.90 | four 8.88 | three 8.80 | two_opposite 8.78 | two_adjacent 8.78 | one 8.65 | corners_diagonal 8.90 | corners_four 8.90
+REACH day  6 | no hedge 8.90 | four 8.75 | three 8.75 | two_opposite 8.68 | two_adjacent 8.70 | one 8.57 | corners_diagonal 8.90 | corners_four 8.90
+REACH day  7 | no hedge 8.90 | four 8.85 | three 8.80 | two_opposite 8.80 | two_adjacent 8.72 | one 8.68 | corners_diagonal 8.88 | corners_four 8.90
+REACH day  8 | no hedge 8.28 | four 8.10 | three 8.10 | two_opposite 8.03 | two_adjacent 8.00 | one 7.95 | corners_diagonal 8.25 | corners_four 8.28
+REACH day  9 | no hedge 7.45 | four 7.42 | three 7.40 | two_opposite 7.38 | two_adjacent 7.38 | one 7.30 | corners_diagonal 7.45 | corners_four 7.45
+REACH day 10 | no hedge 6.88 | four 6.88 | three 6.85 | two_opposite 6.85 | two_adjacent 6.83 | one 6.72 | corners_diagonal 6.88 | corners_four 6.88
+REACH day 11 | no hedge 6.30 | four 6.30 | three 6.30 | two_opposite 6.30 | two_adjacent 6.28 | one 6.20 | corners_diagonal 6.30 | corners_four 6.30
+REACH day 12 | no hedge 6.25 | four 6.25 | three 6.22 | two_opposite 6.20 | two_adjacent 6.20 | one 6.12 | corners_diagonal 6.25 | corners_four 6.25
+REACH day 13 | no hedge 4.92 | four 4.92 | three 4.92 | two_opposite 4.92 | two_adjacent 4.92 | one 4.90 | corners_diagonal 4.92 | corners_four 4.92
+REACH day 14 | no hedge 4.92 | four 4.92 | three 4.92 | two_opposite 4.90 | two_adjacent 4.92 | one 4.85 | corners_diagonal 4.92 | corners_four 4.92
+REACH city-days 560 | with fewer than two calm areas reached, no hedge: 0 | with hedges: {  }
+REACH days a hedged park stands calm: { "four": 222, "three": 222, "two_opposite": 222, "two_adjacent": 222, "one": 222, "corners_diagonal": 222, "corners_four": 222 } | of them reached without its hedge and not with it: { "two_opposite": 64, "one": 110, "two_adjacent": 59, "corners_diagonal": 9, "four": 23, "three": 38 }
+GATES corners_diagonal: 0 of 2 usable: 9 park-days
+GATES corners_diagonal: 2 of 2 usable: 213 park-days
+GATES corners_four: 4 of 4 usable: 222 park-days
+GATES four: 0 of 4 usable: 23 park-days
+GATES four: 4 of 4 usable: 199 park-days
+GATES one: 0 of 1 usable: 110 park-days
+GATES one: 1 of 1 usable: 112 park-days
+GATES three: 0 of 3 usable: 38 park-days
+GATES three: 3 of 3 usable: 184 park-days
+GATES two_adjacent: 0 of 2 usable: 59 park-days
+GATES two_adjacent: 2 of 2 usable: 163 park-days
+GATES two_opposite: 0 of 2 usable: 64 park-days
+GATES two_opposite: 2 of 2 usable: 158 park-days
+GATES seal bodies planned 129339 | reaching a tile of a way in, by variant: {  }
+-- zz_hedged_parks.gd                    821129 ms
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_hedged_parks.gd. Not a green build.

@@ -79,7 +79,7 @@ class _Draw extends RefCounted:
 		return nearest
 
 func _loop() -> CityMap:
-	var map := CityMap.new(Vector2i(40, 24))
+	var map := CityMap.new(Lattices.game(), Vector2i(40, 24))
 	map.fill_rect(Rect2i(0, 0, 40, 24), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(LEFT, TOP, 40, 2), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(LEFT, BOTTOM, 40, 2), GameEnums.TileType.SIDEWALK)
@@ -116,12 +116,12 @@ const HER := Vector2i(39, 6)
 func _test_a_place_inside_the_ground_drawn_round_her_stands_unasked(t: TestRunner) -> void:
 	var map := _loop()
 	# The one unit left to draw stands across the bottom, further from her than the place and
-	# `WayConfirmation.CLEAR` together.
+	# `_clear_by()` together.
 	var draw := _draw(map, [_across(map, BOTTOM)] as Array[EventPlan])
 	var her := map.tile_to_world(HER)
-	t.check(draw.drawn_round(her) - WayConfirmation.CLEAR > her.distance_to(map.tile_to_world(PLACE)),
+	t.check(draw.drawn_round(her) - _clear_by() > her.distance_to(map.tile_to_world(PLACE)),
 			"the ground round her has drawn %.0fpx out, past the place and %.0fpx beyond"
-			% [draw.drawn_round(her), WayConfirmation.CLEAR])
+			% [draw.drawn_round(her), _clear_by()])
 	var stands := _confirmation(map, draw).a_way_stands(PLACE, her, draw.leaves_free)
 	t.check(stands and draw.asked.is_empty() and draw.undrawn.size() == 1,
 			"a place her paths reach inside the ground drawn round her stands, with no draw asked "
@@ -148,7 +148,7 @@ func _test_a_place_only_a_way_round_reaches_is_asked_from_home(t: TestRunner) ->
 	var her := map.tile_to_world(HER)
 	t.check(draw.reach.is_shut(Vector2i(RIGHT, 9)) and draw.reach.is_shut(Vector2i(RIGHT + 1, 9))
 			and draw.reach.reaches(PLACE)
-			and draw.drawn_round(her) - WayConfirmation.CLEAR > her.distance_to(map.tile_to_world(PLACE)),
+			and draw.drawn_round(her) - _clear_by() > her.distance_to(map.tile_to_world(PLACE)),
 			"a body across the far side leaves the place reached only the long way round, through "
 			+ "ground that has not drawn")
 	var stands := _confirmation(map, draw).a_way_stands(PLACE, her, draw.leaves_free)
@@ -258,3 +258,8 @@ func _test_a_pass_draws_round_the_ground_round_names(t: TestRunner) -> void:
 	t.check(draw.asked.size() >= points.size() and draw.asked.slice(0, points.size()) == Array(points),
 			"and the first pass asks the units round those points, in that order")
 	t.check(WayConfirmation.ground_round([] as Array[Vector2i], map).is_empty(), "a way with none has no ground")
+
+## How far from a way that stands the nearest undrawn unit lies at least: a draw's reach less half a
+## step of the way, where the draws were made.
+static func _clear_by() -> float:
+	return UnitDraw.draw_ahead(Lattices.game()) - WayConfirmation.STEP * Tuning.TILE_SIZE / 2.0

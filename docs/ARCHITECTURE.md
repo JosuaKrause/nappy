@@ -65,6 +65,8 @@ src/
 	summary_model.gd      what a summary screen says, pure; the run's standing and the tally, once
   player/
 	stroller.gd           movement, input, speed state
+	pushing_figure.gd     the run's parent pushing the stroller as drawn: which picture of each the ground
+	                      covered comes to, and where the stroller stands before the parent
 	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
 	                      once a tick by a child of hers that runs after the camera
 	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
@@ -75,14 +77,17 @@ src/
 	  hint_watch.gd         asks the watchers each tick, puts the winner in the bubble, owns the bubble;
 	                        a higher hint replaces a lower one that is up; reports what the cloud says
 	                        (the hint's id and its arrow's direction, and its coming down) on the bus
-	  hint_watcher.gd       one hint's question: does it apply now
+	  hint_watcher.gd       one hint's question: does it apply now, and the way it names when it does
+	  thought_way.gd        the way a thought names as one value: a screen step and how she goes it (on
+	                        along it or back), read from the watcher as the cloud goes up
 	  hint_frame.gd         what a watcher is asked against, one tick: where she is, which way she faces
 	  hint_kind.gd          the eight hints and their ids
 	  hint_picture.gd       what a bubble shows: layers back to front, each a texture and its rect
 	  hint_pictures.gd      which in-game picture each hint shows, taken from where the street takes it
-	  hint_signs.gd         which sign each hint carries beside its picture (a question mark, sound lines,
-	                        an arrow turned to a screen direction, or none); hint_sign.gd is the value, a
-	                        region of the ui page and the direction it points
+	  hint_signs.gd         which sign a thought carries beside its picture (a question mark, sound lines,
+	                        the arrow of its way's manner turned to the way's direction, or none);
+	                        hint_sign.gd is the value, a region of the ui page, the direction it points
+	                        and whether it is laid on the picture
 	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
 	                        city's walk field from the route's ground), the one way the wrong-way arrow points
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
@@ -103,8 +108,28 @@ src/
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
+	street_lattice.gd     where every block, sidewalk and road lies, built from the city's counts of tiles and widths in px;
+	                      everything that asks is handed it (StreetLattice)
+	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
+	                      where each one starts (StreetSection)
+	street_lane.gd        one lane of a street: its line, its band, road or sidewalk, its curb's side,
+	                      and whether it is the inner sidewalk lane (StreetLane)
+	shut_lanes.gd         the lanes of the road a standing body shuts to the cars: the ones whose line
+	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
+	city_fixtures.gd      the city's fixtures, the street trees and the crossings' lamps: laid once from
+	                      the finished map, which holds it and hands it out; the drawing, the closures, the
+	                      seals, the masts' sites and the ground a row is offered ask it (CityFixtures)
+	fixture.gd            one of those things: its kind, its place, its tile, its street or that it stands in a
+	                      crossing, the way it faces and how far round it the day is refused (Fixture)
+	fixture_kinds.gd      what each kind of street fixture is, one row a kind: its foot, how far behind the road
+	                      it stands, its pictures and its long shadow (FixtureKinds)
+	street_trees.gd       where the street trees stand, from the city's seed: a placer the fixtures
+	                      ask once (StreetTrees)
+	street_fixture_plan.gd  where the lamps at the crossings stand, from the city's seed: the other placer
+	                      (StreetFixturePlan)
+	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -129,10 +154,15 @@ src/
 	block_layout.gd       one block's carves, also fixed at generation
 	city_state.gd         run-scoped: how far along each arc the run has got
 	building.gd           one lot, assembled from 32px facade and roof tiles
+	building_facade.gd    where a building's front has its wall, windows, entrance, shops and roof
+	                      equipment (`BuildingFacade`), a value the building answers of itself and
+	                      the city's fronts answer for the sidewalk before it
+	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
+	                      and hands it to every building, and no other reader of a front needs it
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
-	scenery_drawer.gd     what a scenery layer and the decals lay their pictures through; the city
+	scenery_drawer.gd     what a scenery layer, the decals and a park's people lay their pictures through; the city
 	                      hands it in, and an event's drawer its own to the event's scenery
 	shadow_drawer.gd      what the buildings' shadows and the shade on each roof are filled through; the
 	                      city hands it in
@@ -141,7 +171,11 @@ src/
 	                      its picture
 	roof_shadows.gd       where the shadows of what stands on the roofs lie: on the roof, on a lower one,
 	                      on the street
-	scenery_ground.gd     freeable ground chunks, prepared whole or across frames by mode
+	scenery_ground.gd     freeable ground regions, prepared whole or across frames by mode
+	scenery_region.gd     one region of the ground: each tile's picture drawn into its grid rectangle
+	ground_pieces.gd      how each ground source fills a rectangle: floor, edge, middle or mark, and an edge's side
+	ground_sheet.gd       where each ground picture lies on the composed sheet
+	rect_cut.gd           a rectangle cut at the lines of a repeating picture, one part a repeat it crosses
 	scenery_residency.gd  camera view, preparation budget, and wider visual eviction boundary
 	scenery_residence.gd  one placement's standing with the residency: resident or not, the
 	                      ground it covers, and the switch; a building, the home door and
@@ -157,19 +191,27 @@ src/
 	city_exit.gd          the two ways out of the city, the tunnel or the bridge, as a value (data:
 	                      the texts, the day's spec and the finale key on it)
 	prop.gd               small scenery, feet-anchored so it y-sorts against the player
-	park_people.gd        where a park's people stand, from the city seed, clear of what the park
-	                      stands; a pure placement a suite asks of a map
-	park_figure.gd        one of a park's people: a still, silent figure registered with the
-	                      scenery residency; it steps away only when a cordon walks it out
+	park_people.gd        where a park's people are, who they are and the way they face, from the
+	                      city seed, clear of what the park stands; a pure placement a suite
+	                      asks of a map
+	park_figure.gd        one of a park's people: a silent figure registered with the scenery
+	                      residency, drawn anew when its clock says so and the drawn view shows
+	                      it; it steps away only when a cordon walks it out
+	park_person_look.gd   how one of them is drawn: the pictures of who they are and where each
+	                      lies, at rest, at play and, a child, on foot
+	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
+	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
-	                      props draw with it and the street trees' planner keeps it clear
+	                      props draw with it and the street trees' placer keeps it clear
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
 	traffic_light.gd      one signal head on a junction corner, facing the arm it controls
 	traffic_light_drawer.gd  what a signal head draws itself through; the city hands it in
   routes/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
 	                      an instance per city map, read through the map it is handed
-	reachability_grid.gd  the tile graph contracted into two-tile cells; is there a walkable path
+	route_cells.gd        the cells a route is searched in, the bands of the street lattice: which cell a
+	                      tile is in, and a cell as tiles; the map makes them and hands them out
+	reachability_grid.gd  the tile graph contracted into those cells; is there a walkable path
 	reachability_flood.gd one flood of that grid taken a few keys at a time, so a flood owed to a
 	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it
@@ -192,6 +234,7 @@ src/
 	                      and the view a whole street is in: on the route, route-adjacent, off it
 	seal_planner.gd       seals every street off the day's route tree (a share of them from the
 	                      gatehouse day), and every street off the escape's two chains
+	street_spread.gd      where the bodies across a street stand: a hard seal's by their reach, a wall's and a door's one on each of the street's bands
 	region_plan.gd        one day's wall and doors, and the bodies and gates they stand as; read and built through methods
 	gate_state.gd         one checkpoint gate's ground point and boom, shared by the crowd and the gate's instance
 	region_planner.gd     partitions the lattice into regions; turns the day's tree into a wall with doors, and stands the checkpoint structure and gate state at every door
@@ -220,7 +263,8 @@ src/
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
-	car_look.gd           a car's picture: five views in three layers, its bob over its wheels
+	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll,
+	                      and the one car in ten dressed as a taxi
 	crowd_view.gd         what the crowd is handed of the screen: the drawn box and the camera's
 	                      square, and the out-of-view rule built on them (`ScreenCrowdView` answers)
 	crowd_focus.gd        where the crowd's simulated patch stands, asked once a tick (`StrollerFocus`
@@ -256,6 +300,8 @@ src/
 	  placement_view.gd     the three views on the city's events: on the route, route-adjacent, off it
 	  placement_ground.gd   the four kinds of ground a unit is: a street, a junction box, an alley, a
 	                        park or a square, and which tile types each holds for a row to stand on
+	  sidewalk_stance.gd    where a body stands across a sidewalk of any width and what it leaves free
+	                        on either side: the one function the stance, the role and the row's check ask
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -371,6 +417,8 @@ src/
 	                        day; and each unit's fresh bag of its fill
 	  roadblock_phase.gd    day 13's roadblock phase at dawn: route-adjacent sections drawn with a bias
 	                        toward the farthest from those placed, until every route tile has one close by
+	  mark_reach.gd         how far round where she read a mark its task is looked for, in blocks and
+	                        streets of the city's lattice: the circle, and day 13's wider rings
 	  scripted_phase.gd     the dawn phase of a scripted row: one open location drawn, weighted by
 	                        the row's role, offered the row and assigned what it took
 	  view_bag.gd           a bag of marbles drawn without putting back: a unit's, of its view's and
@@ -410,7 +458,9 @@ src/
 	                        the ground both line rules ask), the way across the street kept at each
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
-	                        bodies and of cost, one sidewalk of a street of her routes kept open
+	                        bodies and of cost, the ground the seals and the region wall's bodies take
+	                        kept free of rows, a lamp's foot kept clear of standing bodies, one
+	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
 	  street_invalidation.gd the rules a walk composes from its spec, asked of a candidate: no room
@@ -456,7 +506,8 @@ src/
 	                         its row, how it stands on its street (`BodyStance`), where she is and
 	                         its gate's boom state, asked by its event and told what happens to it
 	  event_surroundings.gd what every live event of a world is set up in (`EventSurroundings`): its
-	                         map and navigator, where she is, the world it is drawn in, its drawer,
+	                         map and navigator, where she is, the world it is drawn in, the building
+	                         fronts round it, its drawer,
 	                         the drawn view its looks are gated by, its timing sink, its trace, its
 	                         atlas, the car's lights and where a protest points; built once where the
 	                         world is (`SimulationBuilder`), handed to the manager as it is made and
@@ -481,7 +532,11 @@ src/
 	                         every picture (each a region of the baked `events` page) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
-	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot);
+	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
+	                         and a vehicle rendered from a model as a `ModelledVehicle`
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
+	                         eight ways and the numbers that stand them), which the vehicles' look, the
+	                         badge and the measurements all ask;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -489,6 +544,9 @@ src/
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
 	                         which a pursuer's look builds from the event and the drawer it is handed;
+	                         the pieces of a building's fire are `BuildingFire`'s
+	                         (`views/building_fire.gd`), made by the fire's look from the front the
+	                         event stands before (`EventInstance.facade_behind()`);
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -623,7 +681,8 @@ src/
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,
-	                         drawn as the crowd's walker in their coat, moved by the cordon
+	                         a grown-up drawn as the crowd's walker in their coat, a child as
+	                         the child who played there, moved by the cordon
 	contact_point.gd        touch to complete — a chalk mark, a task's own event instance, or a
 	                         bare point a task computes for itself (a region door, a park's swing)
   telemetry/
@@ -669,7 +728,8 @@ src/
 	                      his way and the ground he covered come to, and the long shadow of it
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
-	                      (the ground, the posts, the day's closures, soft seals and bodies) and
+	                      (the ground, the posts, the day's closures, soft seals, bodies and the lanes
+	                      the bodies shut to the cars) and
 	                      how wide it is
 	blocked_layer.gd      one map's record of what stands on its ground today, read through a
 	                      mover (`WorldMap.passable()`, `WorldMap.clear_line()`)
@@ -821,6 +881,9 @@ src/
 	eight_direction.gd    the eight-sector heading selector the stroller and the crowd both draw by
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
+	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
+	                       covered, the bob on the same steps, and the redraw key of both; the
+	                       crowd's cars, the police car and the stroller take theirs from it
   dev/
 	auto_screenshot.gd    render N frames, save a PNG, quit
 	still_watch.gd        --quit-when-still: once she has moved, quits and saves a picture the
@@ -848,25 +911,34 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
+  unshortened_ground.gd   the ground before the camera shortens it up the screen, where a car's turn is a circle
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
+  tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
+  tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
 art/                      the authoring pictures, behind a .gdignore: the engine imports none
                           of them, keeps no .import sidecar beside them and exports nothing
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
   tiles/                  ground tiles, 32x32 SVG
   buildings/              facade and roof tiles, 32x32 SVG
-  rig/                    the mother and the pram, per direction
+  rig/                    each parent carrying the baby, per direction
   props/                  trees, the swing frame, the bollard, the door
   events/                 one body per EventDef.Look
-  checkpoints/            the region door: hut, boom gate, guards
+  checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
-  crowd/                  cars and the park's people, body plus colour trim
+  crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
+  illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
-  illustrated/long-shadows/  the shadows the modelled people and cars cast, rendered from the same models
+  illustrated/robber/     the robber in every pose, rendered from a Blender model
+  illustrated/guard/      the guard in every pose, rendered from a Blender model
+  illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
+  illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
+  illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
+  illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
@@ -1382,6 +1454,36 @@ to the builder as it hands the city's), and what is drawn in the world is the wo
 `EventSurroundings.drawn_in()`, which every event it makes is set up in). Which world a day spec
 is walked in is the run flow's choice (`main`), which hands that world's map down.
 
+**How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
+from `Tuning`'s counts of tiles (a block, a sidewalk, the road of each direction) and four widths in px (the sidewalk
+and the road of each direction), which the tiles of a street share out. `main` makes
+the game's (`StreetLattice.of_the_game()`) and hands it to the generator, which builds the map on it,
+and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks
+`WorldMap.lattice()`, null on a map with no streets; a helper with no map is handed the lattice, or the one
+`StreetSection` it needs. Nothing else reads those numbers (`tools/check_lattice_readers.py`), so
+the streets up the screen and the streets across it may differ in width. A suite stands on
+`Lattices.game()`, on a lattice whose two directions differ or on one whose tiles across a street are not 32 px
+(`Lattices.the_players_streets()`, `tests/lattices.gd`).
+
+**Where every tile lies in px is one object's, `TileGrid`** (`src/tile_grid.gd`, data layer): the columns along x and the
+rows along y, each a `TileAxis` (`src/tile_axis.gd`) of tile sizes that repeat. Each `StreetSection` holds its own axis,
+the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()` hands the map's out, the even grid of
+`Tuning.TILE_SIZE` px on a map with no streets. A reader asks `world_to_tile()`, `tile_to_world()` or the grid, and none
+divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
+closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
+
+**The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
+(`src/city/fixture.gd`, data layer) for each, the street trees and the crossings' lamps (a precinct's posts are in the map's own record
+and the main road's traffic lights are the city's). The map lays it once when
+it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
+builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
+It asks each placer once (`StreetTrees.planted()`, `StreetFixturePlan.lamps_at_crossings()`) and no reader asks a placer.
+A street fixture's sizes and pictures are one row of `FixtureKinds` (data layer), which its placer sites it by and its
+`FixtureSprite` (world layer) draws it by; a fixture in a junction's box says it is on no street. Whether a standing body reaches over a lamp's foot is asked of it in px (`has_a_foot_under()`),
+by `FixtureGroundRule` (model layer) alone, which the day's placement asks of every plan and the resistance's
+director asks of the van it stands for a task. Its lists and sets are read-only, so a
+reader that takes something out of one duplicates it, and a copy of a map shares it.
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1504,9 +1606,19 @@ one figure a slice, a wide scene one
   fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.
-- Ground: freeable `TileMapLayer` children of `SceneryGround`, fed by `GroundTiles`,
+- Ground: freeable `SceneryRegion` children of `SceneryGround`, fed by `GroundTiles`,
   which is the only place that decides which
-  tile a cell gets. Source ids in `assets/ground_tileset.tres` are positional and
+  tile a cell gets. A region draws each tile's picture into the rectangle the map's grid gives the
+  tile (`TileGrid`, so a street's tiles may be wider or deeper than a block's 32 px), by what the
+  source is (`GroundPieces`, which has a row for every source): a floor repeats by its place in the
+  world and is cut at the tile's rectangle (`RectCut`; a street's 44 by 48 px tile can cross two of the
+  picture's lines each way, nine parts), an edge (a curbstone, half a center line, a dotted line of the main
+  road's crossing) lies flush on the side its band's line is on and runs along it by its place in the world,
+  with the floor beside it in the rest of the rectangle, a road's whole center line on the middle tile of an
+  odd number is the two halves meeting on that tile's middle, and a mark (a crack, a tile of grass) lies
+  unscaled on the rectangle's middle over its floor; where the rectangle is the picture's own size every kind
+  but the whole center line is the picture in the rectangle. `GroundSheet` says where each picture lies on
+  the composed sheet. Source ids in `assets/ground_tileset.tres` are positional and
   `ground_tiles.gd` mirrors them by hand — adding a tile means appending to both, in order.
   Each source names its picture's region on the baked `ground` page instead of holding a texture,
   and `GroundLayers` composites shared bases and transparent components out of that page's image
@@ -1529,8 +1641,7 @@ one figure a slice, a wide scene one
   ground region inside the soft CPU budget, which each frame applies afresh to what the last
   one left: mode 1 prepares every needed region whole in its frame, as many as the
   budget allows; mode 2, the default, at most one whole region a frame, the rest waiting; mode 3 advances
-  each region at most one renderer quadrant per process frame, explicitly flushing TileMap
-  internals each step, its incomplete regions separately owned until complete and paused
+  each region at most one quadrant of four by four tiles per process frame, its incomplete regions separately owned until complete and paused
   between the load and retention boundaries. State edits and leaving retention cancel them.
   In every mode the safety guard completes a region synchronously. The camera's transformed viewport determines coverage, including rotation
   and overview; lifecycle relocations prepare their destination before play. A city clock drives
@@ -1550,7 +1661,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, the grown-ups leaving a park and the policeman on foot, day 12's cordon officers with him) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the events) or the polygon
+  rendered from a model (the crowd, a park's people, the main road's traffic lights, the street lamps, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
@@ -1635,6 +1746,12 @@ field with its value before and after (`tests/shared_state.gd`).
   staying on the right surface through a corner, and the emergent noise floor (a busy street
   never lets the meter fall; a back street does; a park is out of earshot).
 - `test_tuning_fairness.gd` — the traffic, signal and return-patrol contracts over `Tuning`'s numbers.
+- `test_tuning_fairness_table_64.gd`, `_96.gd` and `_128.gd` — the traffic contract asked of a car's own way at a
+  table of places beside and in front of her, straight on and committed to turns, one suite a road width
+  (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
+  runner does not load).
+- `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
+  along it.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
   accumulated street closures.
 - `test_masts.gd` — the loudspeaker masts: fixed sites from `Tuning.MAST_FIRST_DAY`, none
@@ -1650,6 +1767,8 @@ field with its value before and after (`tests/shared_state.gd`).
   read surface: no game class reads anything back off the composition root, so a suite reads its
   tree rather than a query only tests would call. A boot handed `maps` builds its cities on what
   that source returns (`main.use_city_maps()`) rather than generating them.
+- `lattices.gd` — a helper the runner does not load: the street lattices a suite stands its ground on, the
+  game's and one whose streets up the screen are a tile wider than those across it.
 - `city_map_cache.gd` — a helper the runner does not load: each seed's city generated once per test
   process and kept, every caller handed its own `CityMap.copy()` of it, so the rigs that build the
   same seed's city again and again generate it once and nothing one suite does to its map reaches
@@ -1684,7 +1803,7 @@ field with its value before and after (`tests/shared_state.gd`).
   without the sabotage or beside the station, every window, light and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
-  `test_traffic_light.gd` (a signal head with no lamp), `test_traffic_signals.gd` (a dark junction
+  `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
   left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
   real city and crowd).
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each

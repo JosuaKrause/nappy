@@ -295,7 +295,7 @@ func _test_the_escape_is_in_the_run_log_as_a_day_is(t: TestRunner) -> void:
 
 	_log.begin_run(0)
 	_log.begin_section(DaySpec.BUILDING_DAY, "Escape the building", 4242, 180.0)
-	observer.watch(CityMap.new(), events, player, baby, null, null, null, "the building")
+	observer.watch(CityMap.new(Lattices.game()), events, player, baby, null, null, null, "the building")
 	observer.start(false)
 	clock.start(180.0)
 	# One frame of every watcher a day runs, in a building with no map, no corridor, no crowd and
@@ -360,13 +360,13 @@ func _test_the_escape_is_in_the_run_log_as_a_day_is(t: TestRunner) -> void:
 	events.free()
 
 ## A bare observer in the tree on a running day clock, with a map of no streets for the tile in the
-## sentence: `Rig.new(t, _log, CityMap.new())` hands the observer what `main` hands the escape's —
+## sentence: `Rig.new(t, _log, CityMap.new(Lattices.game()))` hands the observer what `main` hands the escape's —
 ## the player, the baby, the day's clock and the world — and every test lets real frames pass.
-## `CityMap.new()` is a real map with nothing generated onto it — `world_to_tile` is arithmetic on
+## `CityMap.new(Lattices.game())` is a real map with nothing generated onto it — `world_to_tile` is arithmetic on
 ## `Tuning.TILE_SIZE` and asks the generator for nothing.
 func _blocked_rig(t: TestRunner) -> Rig:
 	_fresh_log()
-	return Rig.new(t, _log, CityMap.new())
+	return Rig.new(t, _log, CityMap.new(Lattices.game()))
 
 ## Holds `action` for `hold` seconds of real frames — `Input.action_press`, the same call
 ## `src/dev/auto_screenshot.gd` uses for `--walk`, so this is the polled state `Stroller` itself
@@ -726,7 +726,7 @@ func _walk_the_arrivals(t: TestRunner, where: String, begin: Vector2i) -> void:
 ## second a handful of frames, and is put back after.
 func _test_the_observer_watches_its_frames_on_real_frames(t: TestRunner) -> void:
 	_fresh_log()
-	var rig := Rig.new(t, _log, CityMap.new(), null, true)
+	var rig := Rig.new(t, _log, CityMap.new(Lattices.game()), null, true)
 	rig.player.global_position = Vector2(100.0, 100.0)
 	_log.begin_run(0)
 	_log.begin_day(1, 1, 1, 1, Rig.LENGTH)
@@ -784,7 +784,7 @@ const HITCH_MSECS: Array[int] = [15, 25, 45]
 ## `hitch_msec` milliseconds: the same ticks, a frame to every few of them.
 func _turn_lines_of_a_walk(t: TestRunner, hitch_msec: int) -> Array[String]:
 	_fresh_log()
-	var rig := Rig.new(t, _log, CityMap.new())
+	var rig := Rig.new(t, _log, CityMap.new(Lattices.game()))
 	rig.player.global_position = Vector2(100.0, 100.0)
 	_log.begin_run(0)
 	_log.begin_day(1, 1, 1, 1, Rig.LENGTH)

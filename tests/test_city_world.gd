@@ -143,7 +143,7 @@ func _test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t: TestRunner,
 	var none := city.camera_bounds(0.0)
 	var led := city.camera_bounds(46.0)
 	t.check(none.size.is_equal_approx(city.map().world_size()
-			+ Vector2.ONE * 2.0 * CityMap.OUTSIDE_DEPTH_TILES * float(Tuning.TILE_SIZE)),
+			+ Vector2.ONE * 2.0 * city.map().outside_depth() * float(Tuning.TILE_SIZE)),
 			"with no look-ahead the framing is the map and its whole border band")
 	t.check(led.position.is_equal_approx(none.position + Vector2.ONE * 46.0)
 			and led.size.is_equal_approx(none.size - Vector2.ONE * 92.0),

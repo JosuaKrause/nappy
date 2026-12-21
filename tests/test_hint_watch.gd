@@ -4,11 +4,16 @@ extends RefCounted
 ## takes the bubble down and re-arms every watcher. The picture the bubble is told is the one the
 ## pictures answer for the winner's kind and subject, and a hint with no picture to show is neither
 ## shown nor counted; the sign it is told is the one the signs answer for the winner's kind and the
-## direction its arrow points, made again when that direction changes and none while the watcher says the
-## arrow is untrue; a bubble whose watcher says she already does what it asks is obsolete: it stands
+## way it stated as the cloud went up, made again when the arrow comes off (the watcher says it is untrue) and when the
+## watcher asks again under its own cloud and states another way; a bubble whose watcher says she already does what it asks is obsolete: it stands
 ## its second, which she can win back until the fade begins, and then fades out and goes. Watchers,
 ## pictures and signs are fakes that answer on cue and the bubble is a fake
 ## that records what it is told; frames pass for real (the watch ticks in physics).
+##
+## **Two cases use the real `WayToParkWatcher`** (the doorstep's cloud that ends early, and the one whose time runs
+## out), for a stated reason: the fault they hold was in the order of calls between
+## the watch and that watcher (a cloud that ends early is asked `is_over()` on its last tick), which a fake that answers on
+## cue cannot repeat, so the watcher is real over a fake map, view and route.
 ##
 ## **She is the real stroller scene**, for a stated reason: the watch reads her own position,
 ## facing and alert (`facing_direction()`, `alert_level()`), and the mark over her is raised the
@@ -23,6 +28,7 @@ class _Cue extends HintWatcher:
 	var _walks: Array[TutorialRoute] = []
 	var _subject := ThoughtPicture.new()
 	var _direction := Vector2i.ZERO
+	var _across := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
 	var _counted := &""
@@ -32,6 +38,9 @@ class _Cue extends HintWatcher:
 	var _thing := 0
 	var _called := &""
 	var given_back := 0
+	var stood_again := 0
+	var came_down := 0
+	var _moves_its_way := false
 	var _per_thing := false
 	var _urgent := false
 	var _asks_no_move := false
@@ -98,9 +107,36 @@ class _Cue extends HintWatcher:
 	func pre_empts() -> bool:
 		return _urgent
 
-	## Points the hint's arrow `direction`.
+	## Points the hint's arrow `direction`: a way across for the crosswalk's hint, a way back for any other.
 	func point(direction: Vector2i) -> void:
 		_direction = direction
+
+	## Overrides HintWatcher.way.
+	func way() -> ThoughtWay:
+		if _kind == HintKind.Kind.CROSS_STREET:
+			return ThoughtWay.walk(_direction)
+		return ThoughtWay.back(_direction)
+
+	## Sets the step across the street the crosswalk's picture shows, another fact than the way.
+	func lay_the_stripes(step: Vector2i) -> void:
+		_across = step
+
+	## Overrides HintWatcher.across_the_street.
+	func across_the_street() -> Vector2i:
+		return _across
+
+	## Overrides HintWatcher.cloud_down.
+	func cloud_down() -> void:
+		came_down += 1
+
+	## Overrides HintWatcher.stands_again.
+	func stands_again() -> bool:
+		stood_again += 1
+		return _moves_its_way
+
+	## Makes the watcher one whose cloud takes the way it states when it asks again, as turn back's does.
+	func move_its_way() -> void:
+		_moves_its_way = true
 
 	## Says the hint's arrow is no longer true, or is true.
 	func end(over := true) -> void:
@@ -169,10 +205,6 @@ class _Cue extends HintWatcher:
 	func subject() -> ThoughtPicture:
 		return _subject
 
-	## Overrides HintWatcher.direction.
-	func direction() -> Vector2i:
-		return _direction
-
 	## Overrides HintWatcher.is_over.
 	func is_over(_frame: HintFrame) -> bool:
 		return _over
@@ -240,8 +272,8 @@ class _Signs extends HintSigns:
 		return made
 
 	## Overrides HintSigns.of.
-	func of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
-		return sign_of(kind, direction)
+	func of(kind: HintKind.Kind, way: ThoughtWay) -> HintSign:
+		return sign_of(kind, way.direction())
 
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
@@ -310,7 +342,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t)
 	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
-	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
+	await _test_the_sign_follows_from_the_way_read_once_as_the_cloud_goes_up(t)
 	await _test_the_pictures_are_asked_with_the_way_the_watcher_points(t)
 	_test_a_walk_says_the_shows_each_hint_has_left(t)
 	await _test_a_bubble_she_makes_obsolete_stands_its_second_and_fades_out(t)
@@ -318,12 +350,15 @@ func run(t: TestRunner) -> void:
 	await _test_a_bubble_fades_over_the_last_of_its_time_and_says_so_once(t)
 	await _test_an_untrue_arrow_comes_off_at_once_and_the_bubble_goes_after_its_second(t)
 	await _test_a_true_arrow_stays_to_the_end(t)
+	await _test_an_arrow_she_follows_stays_when_the_watcher_no_longer_points(t)
+	await _test_a_watcher_that_asks_again_under_its_cloud_re_points_it(t)
+	await _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t)
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
 	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
-	await _test_the_cloud_is_reported_again_when_its_arrow_turns(t)
+	await _test_the_cloud_is_reported_again_when_its_arrow_comes_off(t)
 	await _test_the_cloud_coming_down_is_reported_however_it_comes_down(t)
 	await _test_a_replacing_hint_is_reported_going_up(t)
 	await _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t)
@@ -334,6 +369,30 @@ func run(t: TestRunner) -> void:
 	await _test_a_thought_that_rests_only_after_a_cross_rests_after_one_alone(t)
 	await _test_the_report_carries_the_case_and_the_thing(t)
 	await _test_a_given_back_show_is_told_to_its_watcher(t)
+	await _test_a_watcher_is_told_each_way_its_cloud_comes_down(t)
+	await _test_the_doorsteps_cloud_is_not_put_up_again_after_it_ends_early(t)
+	await _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t)
+
+## A route that is day 1's (no park remembered), passes none and leads on down the column.
+class _DoorRoute extends TutorialRoute:
+	func _init() -> void:
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true),
+				[] as Array[StreetNetwork.Segment], [Vector2i(1, 0)] as Array[Vector2i], Vector2i(1, 1), Rect2i(), null,
+				[] as Array[StreetNetwork.Segment], Rect2i())
+
+	## Overrides TutorialRoute.way_to_park.
+	func way_to_park(_tile: Vector2i) -> Vector2i:
+		return Vector2i.DOWN
+
+	## Overrides TutorialRoute.has_in_its_park.
+	func has_in_its_park(_tile: Vector2i) -> bool:
+		return false
+
+## A view that sees nothing.
+class _NoView extends VisibleView:
+	## Overrides VisibleView.sees_any.
+	func sees_any(_rect: Rect2) -> bool:
+		return false
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
@@ -481,7 +540,7 @@ func _test_a_walk_starts_afresh(t: TestRunner) -> void:
 	watch.use_player(her)
 	await _frames(t, 3)
 	cue.stop()
-	var route := TutorialRoute.new(null, StreetNetwork.Segment.new(Vector2i.ZERO, true),
+	var route := TutorialRoute.new(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i.ZERO, true),
 			[] as Array[StreetNetwork.Segment], [] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 	watch.begin_walk(route)
 	t.check(not bubble.is_shown_now(), "a walk's start takes down the bubble the last walk left up")
@@ -589,12 +648,13 @@ func _test_the_pictures_are_asked_with_the_way_the_watcher_points(t: TestRunner)
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.CROSS_STREET)
 	cue.point(Vector2i.DOWN)
+	cue.lay_the_stripes(Vector2i.RIGHT)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
-	t.check(_pictures.directions_asked().has(Vector2i.DOWN),
-			"the pictures are asked with the way the hint points, so a crosswalk is laid the way its street runs")
+	t.check(_pictures.directions_asked().has(Vector2i.RIGHT) and not _pictures.directions_asked().has(Vector2i.DOWN),
+			"the pictures are asked with the step across the street the watcher says, never with its way, so a crosswalk is laid the way its street runs")
 	_finish(her, watch)
 
 func _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t: TestRunner) -> void:
@@ -629,7 +689,7 @@ func _test_the_bubble_is_told_the_winners_sign_with_its_picture(t: TestRunner) -
 			"the bubble is told each winner's own sign with its picture (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)
 
-func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t: TestRunner) -> void:
+func _test_the_sign_follows_from_the_way_read_once_as_the_cloud_goes_up(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
@@ -640,14 +700,18 @@ func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it
 	await _frames(t, 3)
 	var pointing_left: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT)]
 	t.check(bubble.told_signs() == pointing_left,
-			"the bubble is told the sign made for the direction the watcher points (%d told)" % bubble.told_signs().size())
+			"the bubble is told the sign that follows from the way the watcher stated (%d told)" % bubble.told_signs().size())
 	cue.stop()
 	cue.point(Vector2i.UP)
 	await _frames(t, 3)
-	var then_up: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT),
-			_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.UP)]
-	t.check(bubble.told_signs() == then_up and lines.size() == 1,
-			"a direction that changes while it is up makes the sign again, the same show (%d told)" % bubble.told_signs().size())
+	t.check(bubble.told_signs() == pointing_left and lines.size() == 1,
+			"a watcher that points elsewhere while the cloud is up does not re-point it: the way is read once (%d told)" % bubble.told_signs().size())
+	cue.end()
+	await _frames(t, 3)
+	var then_none: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT),
+			_signs.sign_of(HintKind.Kind.TURN_BACK)]
+	t.check(bubble.told_signs() == then_none and _shows_in(lines) == 1,
+			"and the arrow comes off the same show when the watcher says it is no longer true (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)
 
 ## **A bubble she made obsolete before she could read it leaves the lesson its show** (judged at the moment it
@@ -824,6 +888,90 @@ func _test_a_true_arrow_stays_to_the_end(t: TestRunner) -> void:
 	await _frames(t, 30)
 	t.check(not bubble.is_shown_now(), "and goes only when its time is out")
 	_finish(her, watch)
+
+## **An arrow she is following stays to the end** (**cues**): the wrong-way arrow's watcher points nowhere once she
+## stands on the route again, and says the arrow is not over, so the cloud keeps the arrow it went up with, its
+## words unchanged, and the bubble stands its whole show.
+func _test_an_arrow_she_follows_stays_when_the_watcher_no_longer_points(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, true, true)
+	cue.point(Vector2i.LEFT)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, 0.4, 0.0, HintLedger.new(), bus,
+			0.05, 0.05)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
+	cue.point(Vector2i.ZERO)
+	await _frames(t, 5)
+	var arrow: Array[HintSign] = [_signs.sign_of(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)]
+	t.check(bubble.is_shown_now() and bubble.told_signs() == arrow
+			and told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)],
+			"a watcher that points nowhere and says her arrow is not over leaves the cloud its arrow and its words (%s)" % [told])
+	await _frames(t, 30)
+	t.check(not bubble.is_shown_now(), "and the bubble goes when its time is out")
+	_finish(her, watch)
+	bus.free()
+
+## **The cloud follows its own watcher's new ask, and only that**: a watcher that asks again while its cloud stands
+## (a second press into a barrier) is told it stands, and the cloud takes the way it states now, the same show, the same
+## picture; a watcher that asks no more does not re-point the cloud.
+func _test_a_watcher_that_asks_again_under_its_cloud_re_points_it(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
+	cue.move_its_way()
+	cue.point(Vector2i.LEFT)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.point(Vector2i.UP)
+	await _frames(t, 3)
+	t.check(told == [_up(HintKind.Kind.TURN_BACK, Vector2i.LEFT), _up(HintKind.Kind.TURN_BACK, Vector2i.UP)]
+			and _shows_in(lines) == 1 and cue.stood_again > 0,
+			"the watcher asks again and states another way: the cloud and her words take it, it is told it stands, and no second show is counted (%s)" % [told])
+	cue.stop()
+	cue.point(Vector2i.RIGHT)
+	var stood := cue.stood_again
+	await _frames(t, 3)
+	t.check(told.size() == 2 and cue.stood_again == stood,
+			"and a watcher that no longer asks leaves the cloud as it stands (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+## **A watcher whose cloud does not move with its asking leaves the cloud its way**: the wrong-way watcher armed again
+## off the route, or a seen-thing watcher asking about another thing, states a way the cloud does not carry and its
+## `is_over()` does not judge. The cloud keeps the way it went up with, also after its arrow went off and came back.
+func _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE)
+	cue.point(Vector2i.LEFT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.point(Vector2i.RIGHT)
+	await _frames(t, 3)
+	cue.end()
+	await _frames(t, 3)
+	cue.end(false)
+	await _frames(t, 3)
+	var left := _up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)
+	t.check(told == [left, _up(HintKind.Kind.BACK_TO_ROUTE), left],
+			"it asks again stating another way and is told, and the cloud keeps its own, off and back on (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
 
 func _test_a_bubble_replaced_at_once_gives_its_show_back(t: TestRunner) -> void:
 	var lines: Array[String] = []
@@ -1039,7 +1187,7 @@ func _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t: TestRu
 	_finish(her, watch)
 	bus.free()
 
-func _test_the_cloud_is_reported_again_when_its_arrow_turns(t: TestRunner) -> void:
+func _test_the_cloud_is_reported_again_when_its_arrow_comes_off(t: TestRunner) -> void:
 	var told: Array[String] = []
 	var bus := _BUS.new()
 	_listened_to(bus, told)
@@ -1050,11 +1198,12 @@ func _test_the_cloud_is_reported_again_when_its_arrow_turns(t: TestRunner) -> vo
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
+	cue.stop()
 	cue.point(Vector2i.DOWN)
+	cue.end()
 	await _frames(t, 4)
-	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT),
-			_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.DOWN)],
-			"the arrow turning reports the same hint with its new way, and no coming down between (%s)" % [told])
+	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT), _up(HintKind.Kind.BACK_TO_ROUTE)],
+			"an arrow that is no longer true is reported off the same hint, and no coming down between (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
 
@@ -1296,3 +1445,89 @@ func _test_a_higher_thought_waits_out_the_standing_ones_first_second_and_an_urge
 	t.check(gone_bubble.told() == only_lower,
 			"a waiting thought that no longer holds when the second is over is never put up (%s)" % [gone_lines])
 	_finish(third_her, third_watch)
+
+## **The watch tells a watcher each way its cloud comes down** (`HintWatcher.cloud_down()`): its obsolete second out,
+## another thought taking its place, a walk beginning; and not while it stands or is lowered under the exclamation mark.
+## Its time running out is the case below with the real watcher.
+func _test_a_watcher_is_told_each_way_its_cloud_comes_down(t: TestRunner) -> void:
+	var low := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	var high := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	high.be_urgent()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [high, low] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0,
+			HintLedger.new(), null, OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(low.came_down == 0, "it is not told while its cloud stands")
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 3)
+	t.check(low.came_down == 0, "nor while the exclamation mark lowers it: the cloud comes back")
+	her.stand_down(&"")
+	await _frames(t, 3)
+	high.start()
+	await _frames(t, 3)
+	t.check(low.came_down == 1, "it is told when another thought takes its place (%d, shown %s)" % [low.came_down, bubble.is_shown_now()])
+	high.stop()
+	high.be_obsolete()
+	var guard := 0
+	while high.came_down == 0 and guard < 90:
+		await _frames(t, 1)
+		guard += 1
+	t.check(high.came_down == 1, "and when its obsolete second runs out")
+	await _frames(t, 100)
+	var before := high.came_down + low.came_down
+	t.check(bubble.is_shown_now(), "fixture: a cloud stands again")
+	watch.begin_walk(null)
+	t.check(high.came_down + low.came_down == before + 1, "a walk beginning says it of the standing cloud, once")
+	_finish(her, watch)
+
+## **The doorstep's cloud is not put up again when it ends early** (she waits eight seconds, the arrow shows her the way, she
+## walks off): the real watcher with the real watch, the order of calls the game makes. The watcher asks nothing again after
+## the cloud is down, and the one show is counted once, so day 2's thought is not left with none.
+func _test_the_doorsteps_cloud_is_not_put_up_again_after_it_ends_early(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var watcher := WayToParkWatcher.new(map, _NoView.new())
+	watcher.begin_walk(_DoorRoute.new())
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [watcher] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0, ledger, null,
+			OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watcher.asks(HintFrame.new(her.global_position, Vector2.DOWN, WayToParkWatcher.ON_THE_DOORSTEP_SECONDS + 0.5, false, false))
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "after eight seconds on the doorstep the cloud is up, with the arrow")
+	var left := ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON)
+	her.global_position += Vector2(Tuning.TILE_SIZE * 3, 0)
+	await _frames(t, 90)
+	t.check(not bubble.is_shown_now(), "she walks off and its obsolete second runs out")
+	await _frames(t, 60)
+	t.check(not bubble.is_shown_now(), "it does not come up again")
+	t.check(ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
+			"and no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
+	_finish(her, watch)
+
+## **The doorstep's cloud is not put up again when its time runs out** (she stays on the doorstep): the real watcher with the
+## real watch, the way a cloud ends that the case above leaves out. Its show is short so the time runs out in a few frames;
+## one show is counted, not two.
+func _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var watcher := WayToParkWatcher.new(map, _NoView.new())
+	watcher.begin_walk(_DoorRoute.new())
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [watcher] as Array[HintWatcher], [], bubble, 0.3, 0.0, ledger, null,
+			OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
+	var her := _her(t)
+	watcher.asks(HintFrame.new(her.global_position, Vector2.DOWN, WayToParkWatcher.ON_THE_DOORSTEP_SECONDS + 0.5, false, false))
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "after eight seconds on the doorstep the cloud is up")
+	var left := ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON)
+	await _frames(t, 40)
+	t.check(not bubble.is_shown_now(), "its time runs out and it goes")
+	await _frames(t, 60)
+	t.check(not bubble.is_shown_now() and ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
+			"and it is not put up again: no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
+	_finish(her, watch)

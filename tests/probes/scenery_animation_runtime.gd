@@ -36,7 +36,7 @@ func _ready() -> void:
 	_fixtures.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_fixtures)
 	_roof.real = RoofDrawer.new(_atlas)
-	_building = Building.new()
+	_building = Building.new(FrontGrid.new())
 	_building.equip(_atlas, _roof, FrontDrawer.new(_atlas))
 	_building.stand_on(Rect2i(), Vector2(192, 192), _building.look_variant(),
 			GameEnums.BlockPurpose.INDUSTRIAL, 64)
@@ -77,7 +77,7 @@ func _ready() -> void:
 	clock.tile = _tile
 	_fixtures.add_child(clock)
 	_water.use_tile(_tile)
-	_water.configure(cells)
+	_water.configure(cells, TileGrid.even())
 	_watch(_water, "water_surface")
 	if DisplayServer.get_name() == "headless":
 		print("Fixture construction passed; drawing requires a display")

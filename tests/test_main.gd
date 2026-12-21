@@ -58,7 +58,7 @@ class AskedSource extends RefCounted:
 	var seeds: Array[int] = []
 	var handed: Array[CityMap] = []
 
-	func ask(seed_value: int) -> CityMap:
+	func ask(seed_value: int, _lattice: StreetLattice) -> CityMap:
 		seeds.append(seed_value)
 		var map := MapCache.of(seed_value)
 		handed.append(map)
@@ -113,7 +113,7 @@ func _test_a_boot_gives_the_day_its_configured_length(t: TestRunner) -> void:
 func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner) -> void:
 	var calls := Calls.new()
 	var main := await _boot(t, ["--chargers", "1.5", "1.2", "--day", "8"], calls)
-	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2))
+	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2), Lattices.game())
 	var moved := 0
 	var nearer_the_asked := true
 	for node: Node in _all(main, "EventInstance"):
@@ -326,18 +326,33 @@ func _test_main_binds_the_family_before_the_first_draw(t: TestRunner) -> void:
 		var booted: Boot.Booted = await _boot_catching_the_rig(t, seat, ["--parent", parent], on_a_day)
 		var rig := Boot.player(booted.main)
 		t.check(in_the_escape == [male] and on_a_day == [male] and rig != null
-				and rig.pose(1.0).mother_sources[0].begins_with("rig/father_") == male
+				and rig.pose(1.0).parent_source.contains("father") == male
 				and seat.run.header().parent_is_father() == male,
 				"ordinary and escape construction share a choice bound before the first draw")
 		booted.free_all()
 		seat.end()
+
+## **`--tasks N` is in the run before its first dawn photographs the resistance**: a real boot of
+## `main` on `--tasks 3` counts three tasks and the dawn's photograph holds them, so a lost day,
+## which gives back what the dawn photographed, leaves three, where a count set after the dawn
+## would differ from it and be given back as none.
+func _test_the_first_dawn_holds_the_tasks_the_flag_gave(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--tasks", "3"], null, false,
+			MapCache.source())
+	var resistance := seat.run.resistance()
+	t.check(resistance.progress() == 3 and not resistance.differs_from_dawn(),
+			"a boot on --tasks 3 counts three tasks and the dawn holds them (%d)"
+			% resistance.progress())
+	booted.free_all()
+	seat.end()
 
 ## A boot of `main` over `seat`'s run on `words`, with the family of every stroller that entered the
 ## tree during it, at the moment it entered, appended to `entered`.
 func _boot_catching_the_rig(t: TestRunner, seat: Seat, words: Array, entered: Array[bool]) -> Boot.Booted:
 	var catch := func(node: Node) -> void:
 		if node is Stroller:
-			entered.append((node as Stroller).pose(1.0).mother_sources[0].begins_with("rig/father_"))
+			entered.append((node as Stroller).pose(1.0).parent_source.contains("father"))
 	t.get_tree().node_added.connect(catch)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, words, null, false, MapCache.source())
 	t.get_tree().node_added.disconnect(catch)
@@ -384,7 +399,7 @@ func _test_the_still_watch_writes_into_the_boots_run_log(t: TestRunner) -> void:
 		# signal cycle, which reaches the tick the light lets her go and arms the watch there, then
 		# held still: it fires the first time she has stood still for the hold with the light
 		# letting her go, within one more cycle, and the wait ends the moment the line is written.
-		var cycle := PhysicsTicks.ticks_for(Tuning.signal_cycle_seconds(), _SCALE)
+		var cycle := PhysicsTicks.ticks_for(Tuning.signal_cycle_seconds(Lattices.across().period_px()), _SCALE)
 		var step := Vector2(StillWatch.STILL_RADIUS + 50.0, 0.0)
 		var bound := 2 * cycle + PhysicsTicks.ticks_for(0.5 + 1.0, _SCALE)
 		await PhysicsTicks.pass_ticks(t, bound, func(ran: int) -> bool:
@@ -450,6 +465,7 @@ func run(t: TestRunner) -> void:
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
 	await _test_main_connects_her_release_to_the_controls(t)
 	await _test_main_binds_the_family_before_the_first_draw(t)
+	await _test_the_first_dawn_holds_the_tasks_the_flag_gave(t)
 	await _test_the_still_watch_writes_into_the_boots_run_log(t)
 	await _test_a_placed_player_keeps_room_limits(t)
 	await _test_the_readout_is_not_assembled_outside_a_debug_build(t)
@@ -1251,6 +1267,11 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 	booted.free_all()
 	seat.end()
 
+## The room `figure` is given, as world ground.
+func _room_of(figure: ParkFigure) -> Rect2:
+	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
+	return Sprites.standing_rect(figure.position, room)
+
 ## **Day 1's opening shot drives cars on the pan and keeps them out of the home block's picture, sits
 ## the park's squirrels from its first frame, and fades into play** (inbox #2088 in freckled-owl).
 ## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
@@ -1346,7 +1367,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	if squirrels.size() == 1:
 		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
 		for figure in city.park_people_within(park):
-			if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(group):
+			if _room_of(figure).intersects(group):
 				overlaps += 1
 	t.check(overlaps == 0, "none of the park's people stands where the squirrels do (%d)" % overlaps)
 	t.check(not is_instance_valid(fade) or fade.is_queued_for_deletion(),
@@ -1962,7 +1983,7 @@ func _ground_of(city: City) -> SceneryGround:
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
-## steps. The check reads the actual static `TileMapLayer` cells plus the independently drawn
+## steps. The check reads the actual static ground cells plus the independently drawn
 ## south-water cells rather than re-deriving what should be there.
 func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var run := RunCity.started_run(SEED)
@@ -1986,7 +2007,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				lead if toward.y > size.y * 0.5 else -lead)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		var band := Rect2(Vector2.ZERO, size).grow(
-				CityMap.OUTSIDE_DEPTH_TILES * float(Tuning.TILE_SIZE))
+				city.map().outside_depth() * float(Tuning.TILE_SIZE))
 		beyond_the_band = beyond_the_band or not band.encloses(window)
 		city.prepare_scenery_in(window)
 		var lo := city.map().world_to_tile(window.position)
@@ -2025,8 +2046,8 @@ func _test_the_overview_is_landscape_to_every_edge(t: TestRunner) -> void:
 	var lo := city.map().world_to_tile(view.position)
 	var hi := city.map().world_to_tile(view.end - Vector2.ONE)
 	var middle_y := city.map().size_in_tiles().y / 2
-	var south_spine_x := (city.map().main_road_corridor() * CityMap.period()
-			+ Tuning.SIDEWALK_WIDTH)
+	var south_spine_x := (city.map().main_road_corridor() * Lattices.up().period()
+			+ Lattices.game().sidewalk())
 	var keys := _ground_of(city).keys_in(view)
 
 	t.check(keys.has(SceneryGround.key_for(lo)) and keys.has(SceneryGround.key_for(hi)),
@@ -2040,12 +2061,12 @@ func _test_the_overview_is_landscape_to_every_edge(t: TestRunner) -> void:
 	t.check(city.scenery_ground_source(Vector2i(lo.x, hi.y)) == GroundTiles.WATER \
 			and city.scenery_ground_source(hi) == GroundTiles.WATER,
 			"south owns both overview corners as water")
-	for depth: int in [CityMap.OUTSIDE_DEPTH_TILES, CityMap.OUTSIDE_DEPTH_TILES * 4]:
+	for depth: int in [city.map().outside_depth(), city.map().outside_depth() * 4]:
 		t.check(city.scenery_ground_source(Vector2i(south_spine_x,
 				city.map().size_in_tiles().y + depth)) != GroundTiles.WATER,
 				"the southern bridge's road carries on %d tiles out, to the edge of any view" % depth)
 	t.check(city.scenery_ground_source(Vector2i(south_spine_x - 2,
-			city.map().size_in_tiles().y + CityMap.OUTSIDE_DEPTH_TILES * 4)) == GroundTiles.WATER,
+			city.map().size_in_tiles().y + city.map().outside_depth() * 4)) == GroundTiles.WATER,
 			"the water either side of the bridge goes on too")
 
 	city.free()

@@ -29,7 +29,7 @@ const TAIL := 10.0
 ## The finale's plan for a seed, built the way `tests/finale_rig.gd` (run by `test_finale_a.gd`, `_b.gd` and `_c.gd`) builds it: the map, the walk
 ## (`plan`) and what stands on it (`placements`).
 static func plan_for(seed_value: int) -> Dictionary:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.repaint(state)

@@ -7,22 +7,22 @@ extends RefCounted
 ## on it, so a walk's first block has no route line and `HerWay` runs straight on there. A route with no
 ## ground lays nothing. *Derived once and handed around*: `SeenThings` asks it each look.
 
-## A box has more tiles than a street step's two lanes or the end cell's four.
-const _BOX_TILES := 8
-## How far from the line she can stand and still be on the route: a street's width.
-const OFF_THE_LINE_PX := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-
 var _points := PackedVector2Array()
+## How far from the line she can stand and still be on the route: the widest street's width
+## (`StreetLattice.widest_street_px()`), since the route runs along either kind.
+var _off_the_line_px: float
 
-func _init(route: TutorialRoute) -> void:
-	_points = _lay(route)
+## The line of `route` through a city on `lattice`.
+func _init(route: TutorialRoute, lattice: StreetLattice) -> void:
+	_points = _lay(route, lattice)
+	_off_the_line_px = lattice.widest_street_px()
 
 ## Whether the route has no line.
 func is_empty() -> bool:
 	return _points.size() < 2
 
 ## The line from the point of it nearest `at`, for `length` pixels or to its end; empty where `at` is
-## farther than `OFF_THE_LINE_PX` from it (she is not on the route's streets).
+## farther than the widest street is wide from it (she is not on the route's streets).
 func from(at: Vector2, length: float) -> PackedVector2Array:
 	if is_empty():
 		return PackedVector2Array()
@@ -35,7 +35,7 @@ func from(at: Vector2, length: float) -> PackedVector2Array:
 			best = at.distance_to(closest)
 			index = i
 			start = closest
-	if best > OFF_THE_LINE_PX:
+	if best > _off_the_line_px:
 		return PackedVector2Array()
 	var way := PackedVector2Array([start])
 	var left := length
@@ -50,8 +50,11 @@ func from(at: Vector2, length: float) -> PackedVector2Array:
 		last = _points[i]
 	return way
 
-## One centre per step of the route, with a corner added where the line turns in a junction box.
-func _lay(route: TutorialRoute) -> PackedVector2Array:
+## One centre per step of the route, with a corner added where the line turns in a junction box: a step
+## holding a whole box's tiles, `lattice.box_size()` of them, where a street's step has its sidewalk's lanes and the end cell's is
+## smaller than any box.
+func _lay(route: TutorialRoute, lattice: StreetLattice) -> PackedVector2Array:
+	var box := lattice.box_size()
 	var by_step := {}
 	var ground := route.line_ground()
 	for key: Variant in ground.keys():
@@ -72,9 +75,9 @@ func _lay(route: TutorialRoute) -> PackedVector2Array:
 		var tiles: Array = by_step[step]
 		var centre := Vector2.ZERO
 		for tile: Vector2i in tiles:
-			centre += WorldMap.centre_of(tile)
+			centre += lattice.grid().middle_of(tile)
 		centres.append(centre / float(tiles.size()))
-		is_a_box.append(tiles.size() > _BOX_TILES)
+		is_a_box.append(tiles.size() >= box.x * box.y)
 		var first: Vector2i = tiles[0]
 		ways.append(route.way_on(first))
 	var line := PackedVector2Array()

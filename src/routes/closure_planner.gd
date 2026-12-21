@@ -146,8 +146,8 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	# candidates are tried — only the barrier tiles a candidate would add do.
 	var grid := ReachabilityGrid.build(map)
 	# Which segment has a standing street tree, asked once rather than once per candidate — see
-	# `StreetTrees` for why the same set also decides what `City` draws.
-	var tree_segments := StreetTrees.segment_keys_with_trees(map)
+	# `CityFixtures`, which also answers what `City` draws.
+	var tree_segments := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 	# The pits today's fallen trees take, collected as they are chosen and handed to the map whole
 	# below.
 	var emptied: Array[Vector2i] = []
@@ -166,9 +166,9 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 				# the answer is the one nearest the middle of the street it closed — a gap at the
 				# far end of the street from the wreck would read as two different trees.
 				var centre := map.tile_rect_to_world(segment.tile_rect()).get_center()
-				var pit := StreetTrees.pit_nearest(map, segment.key(), centre)
+				var pit := map.fixtures().nearest(Fixture.Kind.STREET_TREE, segment.key(), centre)
 				if pit:
-					emptied.append(pit.tile)
+					emptied.append(pit.tile())
 		else:
 			# **A wall off the tree should never fail this**, so a failure is not a near miss to be
 			# skipped quietly — it means the corridor and the wall disagree about where she is
@@ -224,7 +224,7 @@ static func calm_area_rect(map: CityMap, block: Vector2i) -> Rect2i:
 	var layout := map.layout_of(block)
 	if layout and layout.has_open_ground():
 		return layout.open_ground()
-	return CityMap.block_rect(block)
+	return map.lattice().block_rect(block)
 
 ## The streets a calm area can be entered from, found by walking out from its own tiles rather
 ## than by reasoning about the lot's geometry.
@@ -298,7 +298,11 @@ static func _queue_walkable_neighbours(map: CityMap, tile: Vector2i, visited: Di
 ##   impassable. That is stronger than the calm count, and it is the one question that covers every
 ##   guarantee at once: the other calm areas, day 9's door and the power station's door, and every
 ##   street a route could need, since a park that is the only way between two parts of the city is a
-##   park a route still has to be allowed through.
+##   park she walks through herself, and the ground must stay whole for her. **No route the game plans
+##   goes through a park either way** (`RouteTree`, R2; inbox #2390 in jolly-otter, the player: "parks
+##   are not meant as cut through. A route shouldn't go through it in the first place"): a park
+##   refused here stays an open park for the day, which the tree keeps every route off, so the city
+##   owes the way round it.
 ##
 ## `protected` is never excluded: day 12's park, whose swing is the day's task. An area that is not
 ## calm today (requisitioned since, or never calm) is not in `map.calm_blocks_now()` and is passed over.
@@ -525,14 +529,15 @@ static func _barrier_tiles(map: CityMap, closed: Dictionary) -> Dictionary:
 ## - **A park is walked through**, so a barrier on any of its access streets — every street round
 ##   its lot, since `_access_segments` finds all of them — closes nothing. It is read as broken by
 ##   anybody standing at it looking at the open ground beside it.
-## - **A courtyard is a pocket with one door**, so a barrier beside it is a real closure — but not
-##   on the one street its archway opens onto, which is a courtyard's *own* access street and
-##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it.
+## - **A courtyard is a pocket with a door**, so a barrier beside it is a real closure — but not
+##   on a street its archway opens onto, which is a courtyard's *own* access street and
+##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it. A court
+##   with two archways keeps both its streets for the same reason: each is a way in.
 ##
 ## Refusing every area's access streets happens to cover both without asking which kind of calm
 ## area it is: an open block's access is every side of it, so refusing all of it is refusing
-## "beside the park"; a courtyard's access is the one street its archway is on, so refusing it is
-## refusing exactly that street and nothing beside it.
+## "beside the park"; a courtyard's access is the street or streets its archways are on, so
+## refusing it is refusing exactly those and nothing beside them.
 ##
 ## **Stated over the cells the barrier touches, not over the map.** M45 measured the global version
 ## — *does this closure lengthen the best route to any calm area* — and it does not work: 350

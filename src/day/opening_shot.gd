@@ -96,18 +96,13 @@ func _ready() -> void:
 ## The shot's way back for `route`, in world pixels, short of its end: the park, then the junctions
 ## the route passes from its far end back to the one it leaves the doorstep's street at. A straight
 ## line between two points, so it runs down the middle of each street. `begin()` ends it on her view.
-static func line_for(route: TutorialRoute) -> Array[Vector2]:
+static func line_for(route: TutorialRoute, lattice: StreetLattice) -> Array[Vector2]:
 	var junctions := route.junctions()
-	var park := Rect2(CityMap.block_rect(route.park_block()))
-	var line: Array[Vector2] = [park.get_center() * Tuning.TILE_SIZE]
+	var grid := lattice.grid()
+	var line: Array[Vector2] = [grid.rect_of(lattice.block_rect(route.park_block())).get_center()]
 	for i in range(junctions.size() - 1, -1, -1):
-		line.append(_junction_centre(junctions[i]))
+		line.append(grid.rect_of(lattice.box_rect(junctions[i])).get_center())
 	return line
-
-## The middle of the junction's box, in world pixels.
-static func _junction_centre(junction: Vector2i) -> Vector2:
-	var middle := Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
-	return middle * Tuning.TILE_SIZE
 
 ## Cuts the view from `drawing`, the current camera showing her now, to the first point of `line`
 ## and starts the shot, whose way ends on `drawing`'s own screen centre and whose last part is
