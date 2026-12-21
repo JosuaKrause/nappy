@@ -89,29 +89,11 @@ fi
 # common path is unchanged and the rare one just starts. check.sh imports through godot_import
 # (tools/lib_godot_import.sh), which is what makes calling it from here safe.
 #
-# **The test is which classes are cached, not which files are newer.** A modification time says
-# only that a script changed, which is what every ordinary edit does -- rebuilding on that would
-# make "edit a script, play it" cost a full import every time. What actually breaks the boot is a
-# `class_name` the cache has never heard of, and that is exactly checkable: every name declared in
-# the tree must appear in the cache's own `"class": &"Name"` list. Costs a couple of greps and has
-# no false positives.
+# **The test is which classes are cached, not which files are newer**: godot_missing_classes
+# (tools/lib_godot_import.sh) says why, and tools/bake-atlases.sh asks the same question.
 CACHE="$PROJECT_DIR/.godot/global_script_class_cache.cfg"
-
-# Names declared in the tree that the cache has never heard of, one per line; empty when the cache
-# is current. A missing cache file counts as every name missing, which is the fresh-clone case.
-missing_classes() {
-    local declared
-    declared=$(grep -rhE '^class_name [A-Za-z_][A-Za-z0-9_]*' \
-            --include='*.gd' "$PROJECT_DIR/src" "$PROJECT_DIR/tests" \
-        | awk '{print $2}' | sort -u)
-    if [[ ! -f "$CACHE" ]]; then
-        echo "$declared"
-        return
-    fi
-    comm -23 <(echo "$declared") \
-        <(grep -oE '"class": &"[A-Za-z_][A-Za-z0-9_]*"' "$CACHE" \
-            | sed 's/.*&"//; s/"$//' | sort -u)
-}
+# shellcheck source=tools/lib_godot_import.sh
+source "$PROJECT_DIR/tools/lib_godot_import.sh"
 
 # The same shape for textures. Every `.import` sidecar in the tree is a repository file that
 # names the imported copy it stands for under `.godot/imported/`, and that copy is exactly what a
@@ -142,7 +124,7 @@ if ! "$PROJECT_DIR/tools/bake-atlases.sh" --check >/dev/null 2>&1; then
     atlases_stale="yes"
 fi
 
-missing=$(missing_classes)
+missing=$(godot_missing_classes "$PROJECT_DIR")
 unimported=$(missing_imports)
 if [[ -n "$missing" || -n "$unimported" || -n "$atlases_stale" ]]; then
     if [[ -n "$atlases_stale" ]]; then
@@ -169,7 +151,7 @@ if [[ -n "$missing" || -n "$unimported" || -n "$atlases_stale" ]]; then
         echo "tools/check.sh failed; run it directly to see why" >&2
         exit 1
     fi
-    missing=$(missing_classes)
+    missing=$(godot_missing_classes "$PROJECT_DIR")
     if [[ -n "$missing" ]]; then
         echo "still absent after the rebuild: ${missing//$'\n'/, }" >&2
         echo "the import pass ran and did not register them, so this is not a stale cache" >&2
