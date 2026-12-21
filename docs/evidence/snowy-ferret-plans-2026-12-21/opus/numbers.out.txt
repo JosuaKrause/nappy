@@ -1,0 +1,26 @@
+share: sin 40 deg = 0.6428
+her diagonal: ground 45 deg is seen at 32.7 deg and 77.3 px/s; a way aimed at 45 deg on the screen goes 70.4 px/s
+blocks 320 deep: a period up 560 px = 871 on the ground, 9.47 s; across 608, 6.61 s; mean 739, 1.65 of 448; quiet fall for 18.5 points a period 4.50
+   wave of 3, half a car 26.0: cycle 33.2 s, amber 3.4, main green 21.4 (64%), her longest wait 28.2
+   wave of 3, half a car 44.25: cycle 33.2 s, amber 3.6, main green 21.0 (63%), her longest wait 28.2
+   wave of 2, half a car 26.0: cycle 22.1 s, amber 3.4, main green 10.3 (47%), her longest wait 17.1
+   wave of 2, half a car 44.25: cycle 22.1 s, amber 3.6, main green 9.9 (45%), her longest wait 17.1
+   calm zone corner to corner 18.0 s; across 10.1, up 14.9; fills in 14.9 at 16
+blocks 256 deep: a period up 496 px = 771 on the ground, 8.38 s; across 608, 6.61 s; mean 690, 1.54 of 448; quiet fall for 18.5 points a period 4.67
+   wave of 3, half a car 26.0: cycle 29.4 s, amber 3.4, main green 17.6 (60%), her longest wait 24.4
+   wave of 3, half a car 44.25: cycle 29.4 s, amber 3.6, main green 17.2 (58%), her longest wait 24.4
+   wave of 2, half a car 26.0: cycle 19.6 s, amber 3.4, main green 7.8 (40%), her longest wait 14.6
+   wave of 2, half a car 44.25: cycle 19.6 s, amber 3.6, main green 7.4 (38%), her longest wait 14.6
+   calm zone corner to corner 16.2 s; across 10.1, up 12.7; fills in 14.9 at 16
+blocks 208 deep: a period up 448 px = 697 on the ground, 7.57 s; across 608, 6.61 s; mean 652, 1.46 of 448; quiet fall for 18.5 points a period 4.81
+   wave of 3, half a car 26.0: cycle 26.5 s, amber 3.4, main green 14.7 (56%), her longest wait 21.5
+   wave of 3, half a car 44.25: cycle 26.5 s, amber 3.6, main green 14.3 (54%), her longest wait 21.5
+   wave of 2, half a car 26.0: cycle 17.7 s, amber 3.4, main green 5.9 (33%), her longest wait 12.7
+   wave of 2, half a car 44.25: cycle 17.7 s, amber 3.6, main green 5.5 (31%), her longest wait 12.7
+   calm zone corner to corner 15.0 s; across 10.1, up 11.1; fills in 14.9 at 16
+road of a street across, crossed up the screen: 149 px on the ground, 1.62 s, least horn 3.25, horn 3.4, watch at H 673 on the ground
+road of a street up, crossed sideways: 128 px on the ground, 1.39 s, least horn 2.78, horn 2.9, watch at H 581 on the ground
+half the view: sideways 320 px = 3.48 s; up 180 px = 280 on the ground = 3.04 s (today 1.96 )
+street in the crowd's box, px: up 4211 across 4571 sum 8782 ; on the ground 11120 of today's 11429 = 0.973
+far sidewalk's middle: across 261 on the ground, up 208; today 128. A reach of 210 is seen at 135 up the screen, 262 at 169
+sidewalk's two lanes: across 36 px = 56 , up 40; way across: 150 = 233 , 188
