@@ -1,6 +1,6 @@
 # The shadow sheet is one channel
 
-**What it is:** the baked shadow sheet is written as an image of one eight-bit channel (its alpha), loaded as a texture of one channel, and drawn so that the channel is the shadow's alpha under its tint. On disk about 79 KB in place of the RGBA sheet's 92 KB imported; in memory about 0.6 MB in place of 2.3 MB.
+**What it is:** the baked shadow sheet is written as an image of one eight-bit channel (its alpha), loaded as a texture of one channel, and drawn so that the channel is the shadow's alpha under its tint. At main 01e6d124f that is about 1.7 MB in memory in place of about 6.9 MB, and about 423 KB on disk today as the RGBA sheet (the one-channel file is measured by the builder); `tools/bake-atlases.sh` makes the sheet to measure.
 
 **Where:**
 - `tools/bake_atlases.gd` and `tools/bake-atlases.sh` (the bake writes a page from a group's members; the `shadows` group in `assets/atlases/membership.json` is the one whose pixels are all white), and `assets/atlases/baked/shadows.png.import` (the import settings: a one-channel image needs its compression and format set, and the import file is a build output).
