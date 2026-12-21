@@ -165,6 +165,9 @@ func begin_run(run_seed: int, played := true) -> void:
 	_log.header("nappy %s log  %s  version %s"
 			% ["run" if played else "rig", Time.get_datetime_string_from_system(),
 			BuildInfo.source_version()])
+	# A trace is of the city it was walked in, so one laid out by other sizes than the game's says which.
+	if _config and not _config.city_sizes().are_the_games():
+		_log.header("city sizes  %s" % _config.city_sizes().words())
 	if _log.file_path() != "":
 		print("[Telemetry] %s" % ProjectSettings.globalize_path(_log.file_path()))
 

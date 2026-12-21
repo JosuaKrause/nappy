@@ -8,7 +8,7 @@ static var _game: StreetLattice = null
 ## The lattice the game lays its cities out on, made once a process and never written to.
 static func game() -> StreetLattice:
 	if _game == null:
-		_game = StreetLattice.of_the_game()
+		_game = StreetLattice.new(CitySizes.of_the_game())
 	return _game
 
 ## The game's streets running up the screen.

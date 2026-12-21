@@ -1152,7 +1152,7 @@ func _dress_the_power_station(building: Building, rect: Rect2i) -> void:
 	if not _map.has_power_station() or rect != _map.lattice().blocks_rect(_map.power_station_blocks()):
 		return
 	var door := _map.power_station_door_tiles().position.x
-	var block := _map.lattice().block()
+	var block := _map.lattice().block_size().x
 	var yard := rect.position.x if door - rect.position.x >= block else rect.end.x - block
 	var over := _cells_over_tiles(building)
 	var door_cells: Vector2i = over[door]
@@ -1182,7 +1182,7 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
 	# Shallow lots left beside an alley or a plaza are capped to a low wall rather than letting
 	# the extrusion swallow the whole roof. No lot the generator makes is one row deep
-	# (`CityGenerator.MIN_BUILDING_ROWS`), so the cap always leaves a roof row.
+	# (`CityMap.least_building_rows()`), so the cap always leaves a roof row.
 	var cap := mini(lot_depth_tiles - 1, floori(lot_depth_tiles * MAX_HEIGHT_FRACTION))
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
 
@@ -1644,7 +1644,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	# follows the area actually being dressed. Clamped at one block from below rather than
 	# scaled down: a courtyard is a quarter of a block and its three trees are what makes it
 	# read as a court rather than as a yard, which is a tuned number and not an area.
-	var block_area := float(_map.lattice().block() * _map.lattice().block())
+	var block_area := float(_map.lattice().block_size().x * _map.lattice().block_size().y)
 	var open := layout.open_ground()
 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
 	var wanted := roundi(per_block * lots)

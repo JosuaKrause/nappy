@@ -35,6 +35,12 @@ extends RefCounted
 ##   --day-length    1
 ##   --meters        2
 ##   --chargers      2
+##   --block         1
+##   --tile          1
+##   --streets-up    1
+##   --streets-across 1
+##   --house-rows    1
+##   --archways      1
 ##   --spawn         1
 ##   --follow        1
 ##   --route         1
@@ -88,6 +94,19 @@ extends RefCounted
 ##   --recipe-manifest 1
 ##   --recipe-draft  1
 ## END_DEV_FLAG_TABLE
+##
+## What a flag's value may be, printed after its shape by `tools/run.sh --help`, for the flags whose
+## range is worth reading there. The numbers are `CitySizes`' own, which `tests/test_city_sizes.gd` holds
+## these lines to.
+##
+## DEV_FLAG_VALUES
+##   --block a block in tiles, wide x deep: 10x13, each way 10 to 14
+##   --tile a tile inside a block in px, wide x high: 32x32, each way an even number, 28 to 48
+##   --streets-up a sidewalk (64 to 108) and the road (64 to 208) of a street running up the screen, in px: 80,128
+##   --streets-across the same of a street running across the screen: 72,96
+##   --house-rows the fewest rows of tiles a building is deep: 2, 4 or 6
+##   --archways the ways into a courtyard: 1 or 2
+## END_DEV_FLAG_VALUES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
 ## that supply the input themselves. A run Godot's own movie writer records (`--write-movie`, which
@@ -192,7 +211,7 @@ static func _readout_from_query(query: String) -> bool:
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
 ## `meters_override()`, `charger_timing_override()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
-## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
+## `frame_record_requested()`, `polygon_shadows_requested()`, `city_sizes_asked()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
 ## leaves only through the browser's download when the player taps its page button. Open on a debug
 ## build whatever the page says, and on a release page once `readout_requested()` holds, so a
@@ -212,7 +231,7 @@ static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
-	"polygonshadows",
+	"polygonshadows", "block", "tile", "streets-up", "streets-across", "house-rows", "archways",
 ]
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
@@ -460,6 +479,22 @@ static func _parse_charger_timing(warning: String, reach: String) -> Vector2:
 			% [warning, reach, Tuning.OFFSCREEN_WARNING_MIN]) + "%.2f to %.2f, ignoring the flag"
 			% [ChargerTiming.LEAST_REACH, ChargerTiming.MOST_REACH])
 	return Vector2(-1.0, -1.0)
+
+## **The sizes of the city that were asked for**, each setting's name (`CitySizes.SETTINGS`: `block`, `tile` and
+## the others) to the words it was given, from `--block 10x13` or, in the open bundle, from `?block=10x13`. What the
+## words mean and whether a city can be laid out on them are `CitySizes.read()`'s.
+func city_sizes_asked() -> Dictionary:
+	var asked := {}
+	for setting: String in CitySizes.SETTINGS:
+		var word := _word_after("--" + setting)
+		if "--" + setting in active_args():
+			asked[setting] = word
+		elif live_debug_requested():
+			for parameter in _query.trim_prefix("?").split("&"):
+				var pair := parameter.split("=", true, 1)
+				if pair.size() == 2 and pair[0] == setting:
+					asked[setting] = pair[1].uri_decode()
+	return asked
 
 ## `--overview` frames the whole city at once.
 func overview_requested() -> bool:

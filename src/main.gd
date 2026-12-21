@@ -226,9 +226,10 @@ var _frame_records_dir := FRAME_RECORDS_DIR
 ## suite hands another.
 var _city_maps: Callable = CityGenerator.generate
 
-## **How this game's streets are laid out**, made here once and handed to everything that asks: the
-## maps this boot's cities are built on and the rows of the catalogue.
-var _lattice := StreetLattice.of_the_game()
+## **How this game's streets and blocks are laid out**, made once by `configure()` of the run's own sizes
+## (`RunConfig.city_sizes()`) and handed to everything that asks: the maps this boot's cities are built on and the
+## rows of the catalogue.
+var _lattice: StreetLattice = null
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -310,6 +311,8 @@ class Worlds extends DayWorldSource:
 ## recipe's boot hands it the same run with the recipe on top.
 func configure(run_config: RunConfig) -> void:
 	config = run_config
+	if _lattice == null or _lattice.sizes().words() != config.city_sizes().words():
+		_lattice = StreetLattice.new(config.city_sizes())
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
@@ -366,6 +369,8 @@ func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
 func _ready() -> void:
+	if config.city_sizes_refusal() != "" and _refuse_the_city_sizes():
+		return
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
 	_take_the_sitting()
@@ -2991,6 +2996,16 @@ func _end_with(code: int) -> void:
 		_quit_override.call()
 		return
 	get_tree().quit(code)
+
+## Says in one line why the sizes asked for lay out no city, before one is made, and ends the game, which it answers.
+## Where the game cannot end itself (a page) it says so and goes on with the game's own sizes, which the readout
+## names as such.
+func _refuse_the_city_sizes() -> bool:
+	print("[Main] no city on these sizes: %s" % config.city_sizes_refusal())
+	if not QuitOption.available(config):
+		return false
+	_end_with(1)
+	return true
 
 func _quit() -> void:
 	if _session:

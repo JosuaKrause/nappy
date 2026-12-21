@@ -183,7 +183,7 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 		if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(lot) or not lot.has_area():
 			errors.append("stretch.buildings: lot outside the map or empty")
 			continue
-		if lot.size.y < CityGenerator.MIN_BUILDING_ROWS:
+		if lot.size.y < map.least_building_rows():
 			errors.append("stretch.buildings: lot %s is one row deep, a building has a wall row and a roof row" % lot)
 			continue
 		if not _fronts_the_stretch(map, lot):

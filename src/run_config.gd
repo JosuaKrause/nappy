@@ -97,6 +97,9 @@ var _spawn_target := ""
 var _meters_override := Vector2(-1.0, -1.0)
 ## `--chargers`' warning and radius factor, or `(-1, -1)`; see `charger_timing()`.
 var _charger_timing_override := Vector2(-1.0, -1.0)
+## The sizes the run's city is laid out by, and why the ones asked for were refused (`""` where they were not).
+var _city_sizes: CitySizes = null
+var _city_sizes_refusal := ""
 var _forced_row := ""
 var _forced_interval := 0.0
 var _pelican := false
@@ -208,6 +211,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._spawn_target = flags.spawn_target()
 	config._meters_override = flags.meters_override()
 	config._charger_timing_override = flags.charger_timing_override()
+	config._take_the_city_sizes(CitySizes.read(flags.city_sizes_asked()), flags.recipe_path())
 	config._forced_row = flags.forced_row()
 	config._forced_interval = flags.forced_interval()
 	config._pelican = flags.pelican()
@@ -380,6 +384,23 @@ func charger_timing() -> ChargerTiming:
 	if _charger_timing_override.x < 0.0:
 		return EventCatalogue.shipped_charger_timing()
 	return ChargerTiming.of(_charger_timing_override.x, _charger_timing_override.y)
+
+## **The sizes this run's city is laid out by** (`--block`, `--tile`, `--streets-up`, `--streets-across`,
+## `--house-rows`, `--archways`, or the same words in the page's address), each one not given the game's own. The
+## game's altogether where what was asked for is refused (`city_sizes_refusal()`). `main` builds the run's lattice of
+## them, which everything else is handed.
+func city_sizes() -> CitySizes:
+	return _city_sizes
+
+## Why the sizes asked for are not the run's, in one line, or `""` where they are.
+func city_sizes_refusal() -> String:
+	return _city_sizes_refusal
+
+func _take_the_city_sizes(asked: CitySizes, recipe: String) -> void:
+	_city_sizes_refusal = asked.refusal()
+	if _city_sizes_refusal == "" and recipe != "" and not asked.are_the_games():
+		_city_sizes_refusal = "a scene recipe is written for the game's own sizes, not for %s" % asked.words()
+	_city_sizes = asked if _city_sizes_refusal == "" else CitySizes.of_the_game()
 
 ## The row `--force` sends, or `""`.
 func forced_row() -> String:
