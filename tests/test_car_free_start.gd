@@ -86,11 +86,11 @@ func _test_the_route_it_is_made_for(t: TestRunner) -> void:
 	var start := CarFreeStart.for_route(_PastRoute.new(home, streets, half), Lattices.game(), _hold, _release)
 	_held = 0
 	_let_in = 0
-	start.watch_her(Vector2(streets[1].tile_rect().get_center()) * Tuning.TILE_SIZE)
+	start.watch_her(Lattices.px_at(Vector2(streets[1].tile_rect().get_center())))
 	t.check(_held == 1 and _let_in == 0, "standing on the second lesson street is not past the crossing")
-	start.watch_her((Vector2(street.position) + Vector2(1.5, 1.5)) * Tuning.TILE_SIZE)
+	start.watch_her(Lattices.px_at(Vector2(street.position) + Vector2(1.5, 1.5)))
 	t.check(_let_in == 0, "nor is the street's near end, short of what the route says is past it")
-	start.watch_her(Vector2(half.get_center()) * Tuning.TILE_SIZE)
+	start.watch_her(Lattices.px_at(Vector2(half.get_center())))
 	t.check(_let_in == 1, "standing on the ground the route says is past the crossing lets the cars in")
 
 ## **The next street over lets the cars in** (inbox #1948 in the chat of 2026-12-03): a row of lesson
@@ -105,29 +105,28 @@ func _test_the_next_street_over(t: TestRunner) -> void:
 	var far_away := Rect2i(Vector2i(500, 500), Vector2i.ONE)
 	var period := float(Lattices.up().period())
 	var block := float(Lattices.game().block())
-	var tile := float(Tuning.TILE_SIZE)
 	var start := CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), Lattices.game(), _hold, _release)
 	_held = 0
 	_let_in = 0
-	start.watch_her(Vector2(2.5 * period, 3.0) * tile)
-	start.watch_her(Vector2(2.0 * period + 1.0, 0.5) * tile)
-	start.watch_her(Vector2(3.0 * period, 6.5) * tile)
+	start.watch_her(Lattices.px_at(Vector2(2.5 * period, 3.0)))
+	start.watch_her(Lattices.px_at(Vector2(2.0 * period + 1.0, 0.5)))
+	start.watch_her(Lattices.px_at(Vector2(3.0 * period, 6.5)))
 	t.check(_held == 1 and _let_in == 0,
 			"on the route's street, in a junction box and just past its mouth, the cars stay held")
-	start.watch_her(Vector2(2.5 * period, 6.0 + block - 1.0) * tile)
+	start.watch_her(Lattices.px_at(Vector2(2.5 * period, 6.0 + block - 1.0)))
 	t.check(_let_in == 0, "a tile short of a block from the route is still held")
 
 	start = CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), Lattices.game(), _hold, _release)
 	_let_in = 0
-	start.watch_her(Vector2(2.5 * period, Lattices.across().period() + 0.5) * tile)
+	start.watch_her(Lattices.px_at(Vector2(2.5 * period, Lattices.across().period() + 0.5)))
 	t.check(_let_in == 1,
 			"standing on the near sidewalk of the next street over lets the cars in")
 
 	start = CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), Lattices.game(), _hold, _release)
 	_let_in = 0
-	start.watch_her(Vector2(3.0 * period + 2.0, 6.0 + block - 0.5) * tile)
+	start.watch_her(Lattices.px_at(Vector2(3.0 * period + 2.0, 6.0 + block - 0.5)))
 	t.check(_let_in == 0, "walking down a side street, just short of a block, is still held")
-	start.watch_her(Vector2(3.0 * period + 2.0, 6.0 + block + 1.0) * tile)
+	start.watch_her(Lattices.px_at(Vector2(3.0 * period + 2.0, 6.0 + block + 1.0)))
 	t.check(_let_in == 1, "a block down a side street lets the cars in")
 
 ## **How far off lets the cars in is the city's own block**, whatever its streets' widths: a tile short of

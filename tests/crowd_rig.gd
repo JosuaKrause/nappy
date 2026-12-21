@@ -222,7 +222,7 @@ func _test_a_walker_draws_its_own_answer_at_a_door(t: TestRunner) -> void:
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(1))
 	RunCity.crowd(_city).clear()
-	var along := float(run.y + 2) * Tuning.TILE_SIZE
+	var along := Lattices.px_at(Vector2(0, run.y + 2)).y
 	var car_lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var walkers_placed := 0
 	var cars_placed := 0
@@ -508,7 +508,7 @@ func _crossing_the_main_road_costs() -> float:
 	var corridor := _city.map().main_road_corridor()
 	var from_x := CrowdLanes.lane_centre(Lattices.up(), corridor, 0)
 	var to_x := CrowdLanes.lane_centre(Lattices.up(), corridor, Lattices.up().sidewalk_lanes()[-1])
-	var start := Vector2(from_x, float(_city.map().size_in_tiles().y / 2) * Tuning.TILE_SIZE)
+	var start := Vector2(from_x, Lattices.px_at(Vector2(0, _city.map().size_in_tiles().y / 2)).y)
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(1), start)
 	var worst := 0.0
@@ -597,7 +597,7 @@ func _test_the_horn_watches_further_than_the_strike_does(t: TestRunner) -> void:
 	RunCity.crowd(_city).clear()
 	var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var agent: CrowdAgent = _rig.agent_on(_city, map, CrowdAgent.Kind.CAR, street.x, lane,
-			float(street.y + 2) * Tuning.TILE_SIZE, 1.0, true, Lattices.up().sidewalk_lanes(),
+			Lattices.px_at(Vector2(0, street.y + 2)).y, 1.0, true, Lattices.up().sidewalk_lanes(),
 			Tuning.CAR_SPEED.y)
 
 	var rig := Stroller.new()
@@ -824,7 +824,7 @@ func _test_walking_into_somebody_displaces_and_startles_them(t: TestRunner) -> v
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(1))
 	RunCity.crowd(_city).clear()
-	var along := float(run.y + 4) * Tuning.TILE_SIZE
+	var along := Lattices.px_at(Vector2(0, run.y + 4)).y
 	var walker: CrowdAgent = _rig.agent_on(_city, map, CrowdAgent.Kind.WALKER, run.x, 0, along, 1.0)
 	# Another on the next lane over, the width of a lane away from her, to be passed wide.
 	var other: CrowdAgent = _rig.agent_on(_city, map, CrowdAgent.Kind.WALKER, run.x, 1, along, 1.0)
@@ -1983,9 +1983,9 @@ func _sidewalk_lanes_beside_a_bucket_edge(bucket: float) -> Array[Dictionary]:
 		for offset in Lattices.up().sidewalk_lanes():
 			var centre := CrowdLanes.walker_lane_centre(Lattices.up(), corridor, offset, Lattices.up().sidewalk_lanes())
 			var edge := roundf(centre / bucket) * bucket
-			var column := roundi(edge / float(Tuning.TILE_SIZE))
-			if absf(centre - edge) > 12.0 or Lattices.up().offset_at(column) < 0 \
-					or Lattices.up().offset_at(column - 1) < 0:
+			var columns := Lattices.game().grid().columns()
+			if absf(centre - edge) > 12.0 or Lattices.up().offset_at(columns.index_at(edge + 0.5)) < 0 \
+					or Lattices.up().offset_at(columns.index_at(edge - 0.5)) < 0:
 				continue
 			var found := {"centre": centre, "edge": edge, "corridor": corridor, "offset": offset}
 			if centre < edge and below.is_empty():
@@ -2053,11 +2053,12 @@ func _check_a_gate_across_a_bucket_edge_holds_the_car(t: TestRunner, vertical: b
 			else ("east" if direction > 0.0 else "west")
 	var lane: int = CrowdLanes.road_lane(Lattices.game().streets(vertical), direction)
 	# A corridor whose lane for this direction is near enough a bucket edge that a gate within the
-	# gate tolerance of it stands on the other side (a lane tile is 32px and an edge falls every 128, so
-	# which corridors qualify is a fact about the city).
+	# gate tolerance of it stands on the other side (an edge falls every 128px, so which corridors qualify is a fact
+	# about the city and its lattice).
 	var run := _a_straight_run_on(vertical, Lattices.game().block(), func(corridor: int) -> bool:
 		var cross := CrowdLanes.lane_centre(Lattices.game().streets(vertical), corridor, lane)
-		return absf(cross - roundf(cross / bucket) * bucket) <= Crowd.GATE_LANE_TOLERANCE - 8.0 - 1.0)
+		var off := absf(cross - roundf(cross / bucket) * bucket)
+		return off >= 1.0 and off <= Crowd.GATE_LANE_TOLERANCE - 8.0 - 1.0)
 	t.check(run.x >= 0, "%s: this city has a straight stretch of street with a lane near a bucket edge" % way)
 	if run.x < 0:
 		return
@@ -2065,7 +2066,7 @@ func _check_a_gate_across_a_bucket_edge_holds_the_car(t: TestRunner, vertical: b
 	RunCity.crowd(_city).clear()
 	var start_tile := run.y + 1 if direction > 0.0 else run.y + Lattices.game().block() - 2
 	var car: CrowdAgent = _rig.agent_on(_city, map, CrowdAgent.Kind.CAR, run.x, lane,
-			(float(start_tile) + 0.5) * Tuning.TILE_SIZE, direction, vertical)
+			Lattices.game().grid().axis(vertical).middle_of(start_tile), direction, vertical)
 	var line := car.global_position.x if vertical else car.global_position.y
 	var edge := roundf(line / bucket) * bucket
 	var past_the_edge := edge + 8.0 * signf(edge - line)
@@ -2319,7 +2320,7 @@ func _test_the_crowd_is_drawn_between_ticks_and_a_jump_is_not(t: TestRunner) -> 
 	RunCity.crowd(_city).start_day(1, _rng(1))
 	RunCity.crowd(_city).clear()
 	var car: CrowdAgent = _rig.agent_on(_city, map, CrowdAgent.Kind.CAR, run.x,
-			CrowdLanes.road_lane(Lattices.up(), 1.0), float(run.y + 2) * Tuning.TILE_SIZE, 1.0)
+			CrowdLanes.road_lane(Lattices.up(), 1.0), Lattices.px_at(Vector2(0, run.y + 2)).y, 1.0)
 	var mark := _ResetMark.new()
 	car.add_child(mark)
 	t.check(car.is_physics_interpolated_and_enabled(),

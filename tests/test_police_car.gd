@@ -347,7 +347,7 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var lane: Vector2 = kerb[0]
 	var outward: Vector2 = kerb[1]
 	var along: Vector2 = kerb[2]
-	var edge := lane + outward * (Tuning.TILE_SIZE * 0.5)
+	var edge := lane + outward * absf(outward.dot(map.grid().size_of(map.world_to_tile(lane)))) * 0.5
 	var route := PackedVector2Array([lane - along * 200.0, lane + along * 200.0])
 	# Her centre a few pixels onto the sidewalk, her pram reaching into the lane toward the car.
 	var on_the_sidewalk := edge + outward * 4.0
@@ -804,29 +804,30 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 			ordinary = c
 			break
 	t.check(ordinary >= 0, "found an ordinary junction on that lane with zebras either side")
-	var lane := float(lane_y) * Tuning.TILE_SIZE + Tuning.TILE_SIZE * 0.5
+	var lane := CrowdLanes.lane_centre(Lattices.across(), Lattices.across().index_at(lane_y),
+			Lattices.across().offset_at(lane_y))
 	var signals := TrafficSignals.new(map)
 	var green := Vector2i(map.main_road_corridor(), Lattices.across().index_at(lane_y))
 	signals.restart_cycle()
 	while not signals.green_for(green, false):
 		signals.advance(0.25)
-	var tile := float(Tuning.TILE_SIZE)
+	var columns := Lattices.game().grid().columns()
 	var worst := -INF
 	var cases := 0
 	for c: int in [ordinary, map.main_road_corridor()]:
 		if c < 0:
 			continue
 		var what := "the main road" if c == map.main_road_corridor() else "an ordinary junction"
-		var low: float = float(c * period) * tile
+		var low: float = Lattices.up().start_px(c)
 		for direction: float in [1.0, -1.0]:
-			var near: float = low if direction > 0.0 else low + float(Lattices.up().width()) * tile
+			var near: float = low if direction > 0.0 else low + Lattices.up().width_px()
 			var first: int = c * period + (Lattices.up().width() - Lattices.game().sidewalk()
 					if direction > 0.0 else 0)
 			var start: Vector2 = Vector2(near - direction * 220.0, lane)
 			var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
 			for k in Lattices.game().sidewalk():
 				for out: float in [0.0, 64.0, 96.0]:
-					var her: Vector2 = Vector2((float(first + k) + 0.5) * tile, lane - out)
+					var her: Vector2 = Vector2(columns.middle_of(first + k), lane - out)
 					var car_where := WhereSheIs.nowhere()
 					var car := _car(t, _patrol(), route, map, car_where, signals)
 					var player := _her(t, her, Vector2.UP)
