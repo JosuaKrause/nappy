@@ -97,6 +97,9 @@ const COURTYARD_CHANCE := 0.35
 
 const COURTYARD_SIZE_TILES := 4
 
+## The least an archway may be wide, in px: her body and the least room to push the pram through on (2px each side).
+const LEAST_ARCHWAY_PX := 2.0 * Tuning.PLAYER_BODY_RADIUS + 4.0
+
 # **How many archways a courtyard is cut with and the fewest rows deep a building is are the city's sizes**
 # (`CitySizes.archways()`, `CitySizes.house_rows()`, asked of the lattice the city is laid out on). What a court has
 # is asked of its layout (`BlockLayout.passage_rects()`).
@@ -1080,7 +1083,8 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		# the city it was; the others are worked out from it and draw nothing.
 		var first_side := rng.randi_range(0, 3)
 		for side in _archway_sides(first_side, map.lattice().sizes().archways()):
-			layout.carve_passage(_archway_rect(lot, layout.open_ground(), side))
+			layout.carve_passage(_archway_rect(lot, layout.open_ground(), side,
+					_archway_tiles(map.lattice().sizes(), side < 2)))
 		map.fill_rect(layout.open_ground(), GameEnums.TileType.COURTYARD)
 		map.add_courtyard(layout.open_ground())
 		rects = _subtract_all(rects, layout.open_ground())
@@ -1177,24 +1181,29 @@ static func _archway_sides(first: int, count: int) -> Array[int]:
 		sides.append(first ^ 1)
 	return sides
 
-## The archway out of a courtyard on `side` (0 north, 1 south, 2 west, 3 east): one tile wide, from the
+## The archway out of a courtyard on `side` (0 north, 1 south, 2 west, 3 east): `wide` tiles wide, from the
 ## court to the nearest point on that edge of the lot. Without one the court is a sealed hole in the
 ## map — which is how the first version of courtyards failed, on every seed, at the connectivity check.
-static func _archway_rect(lot: Rect2i, court: Rect2i, side: int) -> Rect2i:
-	var middle := court.position + court.size / 2
+static func _archway_rect(lot: Rect2i, court: Rect2i, side: int, wide := 1) -> Rect2i:
+	var middle := court.position + court.size / 2 - Vector2i.ONE * (wide - 1)
 	match side:
 		0:  # north
 			return Rect2i(Vector2i(middle.x, lot.position.y),
-					Vector2i(1, court.position.y - lot.position.y))
+					Vector2i(wide, court.position.y - lot.position.y))
 		1:  # south
 			return Rect2i(Vector2i(middle.x, court.end.y),
-					Vector2i(1, lot.end.y - court.end.y))
+					Vector2i(wide, lot.end.y - court.end.y))
 		2:  # west
 			return Rect2i(Vector2i(lot.position.x, middle.y),
-					Vector2i(court.position.x - lot.position.x, 1))
+					Vector2i(court.position.x - lot.position.x, wide))
 		_:  # east
 			return Rect2i(Vector2i(court.end.x, middle.y),
-					Vector2i(lot.end.x - court.end.x, 1))
+					Vector2i(lot.end.x - court.end.x, wide))
+
+## How many tiles wide an archway running up the screen (`vertical`) or across it is: one, and two where one is too
+## narrow to push the pram through (`LEAST_ARCHWAY_PX`).
+static func _archway_tiles(sizes: CitySizes, vertical: bool) -> int:
+	return 1 if (sizes.tile().x if vertical else sizes.tile().y) >= LEAST_ARCHWAY_PX else 2
 
 ## A rect of `size` tiles pinned to one of the lot's four corners, so it opens onto the
 ## streets on two sides.

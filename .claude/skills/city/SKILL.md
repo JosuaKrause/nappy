@@ -10,7 +10,10 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **The lattice is fixed for the run.** Only a block's purpose changes, along the arc planned for
   it, and no purpose change moves a walkable tile.
 - **Where a street starts and how wide it is are asked of `StreetLattice`**, for the street that is
-  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it. **A middle, a curb, a lane's line and half a
+  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it. **A block's width and its depth differ in a run
+  started on other sizes** (`docs/CITY.md`, "The sizes are settings"), and so may a tile's: a reader asks the axis it means
+  (`StreetSection.block()`), and `lattice.sizes()` (`CitySizes`) for a size that is no street's. How many tiles a px reach may
+  cover is `TileGrid.most_tiles_in()`, never the reach over 32. **A middle, a curb, a lane's line and half a
   tile across a street are asked in px of its `StreetSection`**: a sidewalk and a road have a width in px each and their
   tiles share it out, so none of them is a count times 32. No check sees a half of one written as
   `Tuning.TILE_SIZE * 0.5`; a suite asks on `Lattices.the_players_streets()`, whose tiles across a street are not 32 px.
@@ -79,7 +82,7 @@ why the absent streets are a set of segment keys and `closed_tile_set()` is a se
 ## No building is one tile high
 
 **Every building piece the generator stands is at least its lot's least rows deep, the one number
-`CityGenerator.MIN_BUILDING_ROWS` (2) unless `generate()` is handed another (one row of wall and one of
+`Tuning.MIN_BUILDING_ROWS` (2) unless the city's sizes say another (`CitySizes.house_rows()`; one row of wall and one of
 roof at the minimum, one floor and two rows of roof at 4), asked of `CityGenerator._least_rows_in()`, and that holds for the pieces of a
 courtyard, the strips beside an archway or an alley and every other cut** (the player's words, inbox #1957 in minty-gecko). A roof with no wall or a wall with no roof is a strip and not a
 building. **Only the depth, what shows as height on the screen, is held; that width is free is this skill's own

@@ -104,7 +104,7 @@ class FakeWayOn extends WayOn:
 func run(t: TestRunner) -> void:
 	_test_the_dog_walker_comes_down_her_sidewalk_toward_her(t)
 	_on_the_lattice(t, Lattices.seven_up_six_across(8, 2), true)
-	_on_the_lattice(t, StreetLattice.new(8, 2, 3, 2), false)
+	_on_the_lattice(t, Lattices.of(8, 2, 3, 2), false)
 	for vertical: bool in [true, false]:
 		_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)

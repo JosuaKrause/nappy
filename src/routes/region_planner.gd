@@ -620,7 +620,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## The wall's own body at one mouth of a crossing alley — `SealPlanner.alley_mouth_wall()`'s own
 ## placement, a tile deeper where a street door's body in `doors` stands beside the mouth
 ## (`SealPlanner.alley_mouth_body_rect()`), with its def's shape then overridden to a point of half
-## the alley's own width (`SealPlanner.ALLEY_MOUTH_BODY_REACH`, 32px) rather than left at the
+## the alley's own width (`SealPlanner.alley_mouth_body_reach()`, 32px) rather than left at the
 ## catalogue row's own 64px reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
 ## this touches nothing the catalogue or another instance shares.
 ##
@@ -646,7 +646,7 @@ static func _alley_mouth_wall_body(rows: EventCatalogue, map: CityMap, rect: Rec
 	var wall := rows.by_id(_WALL_DEF_ID)
 	var draft := SealPlanner.sealed_draft(wall, true)
 	draft.body(wall.body().reshaped(
-			GroundShape.point(SealPlanner.ALLEY_MOUTH_BODY_REACH)))
+			GroundShape.point(SealPlanner.alley_mouth_body_reach(map.lattice(), vertical))))
 	draft.look(wall.look().guarded_on([_alley_mouth_street_side(at_start)] as Array[int]))
 	return SealPlanner.alley_mouth_wall(map, rect, vertical, at_start, draft.build(), doors)
 

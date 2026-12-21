@@ -63,7 +63,7 @@ func _street_of(step: Vector2i) -> StreetSection:
 ## The tiles of one arm of the box: `step` is the way the arm leads from the box.
 func _arm(step: Vector2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
-	for along in range(_InUse.lattice().block()):
+	for along in range(_InUse.lattice().cross_streets(step.x == 0).block()):
 		for across in _street_of(step).width():
 			if step.x != 0:
 				var x := _InUse.box().x + _InUse.lattice().up().width() + along if step.x > 0 else _InUse.box().x - 1 - along
@@ -111,7 +111,7 @@ func _in_by(way: WayBack, step: Vector2i) -> void:
 	_walk(way, tiles)
 
 func run(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 2)]:
 		_InUse.chosen = lattice
 		_on_the_lattice(t)
 	_InUse.chosen = null

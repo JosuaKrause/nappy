@@ -58,7 +58,7 @@ static func _views() -> _Views:
 ## A whole block's lot, the fourth block across and the fourth down, for a square to be laid on.
 static func _square_block() -> Rect2i:
 	return Rect2i(Vector2i(Lattices.up().end_of(3), Lattices.across().end_of(3)),
-			Vector2i(Lattices.game().block(), Lattices.game().block()))
+			Lattices.game().block_size())
 
 ## How many `DayLocations.OPEN_CELL` cells the square of `_square_block()` touches: the cells are the map's own
 ## grid, so a block that does not start on a cell's edge touches one more each way.

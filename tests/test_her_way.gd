@@ -192,7 +192,7 @@ func _test_she_is_on_the_route_within_the_widest_street_of_its_line(t: TestRunne
 ## a street's step is still a step of the line.
 func _test_a_box_is_told_from_a_street_step_by_the_lattice(t: TestRunner) -> void:
 	var s := float(Tuning.TILE_SIZE)
-	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(12, 9, 2, 3)]:
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), Lattices.of(12, 9, 2, 3)]:
 		var walk := lattice.sidewalk()
 		var box := lattice.box_size()
 		var route := _Route.new()

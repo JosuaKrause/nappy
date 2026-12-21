@@ -948,7 +948,7 @@ func main_road_covered_by(at: Vector2, radius: float) -> bool:
 		return false
 	var spine := _lattice.up()
 	var left := spine.start_of(_main_road)
-	var reach := ceili(radius / float(Tuning.TILE_SIZE))
+	var reach := grid().most_tiles_in(radius)
 	var centre := world_to_tile(at)
 	for dx in range(-reach, reach + 1):
 		var x := centre.x + dx

@@ -1081,7 +1081,7 @@ func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner
 ## direction's streets are six tiles and 264 px wide and the other's seven tiles and 240, a roadblock across the whole
 ## street reaches 132 px either way, whichever direction is which.
 func _test_the_widest_street_is_the_one_widest_in_px(t: TestRunner) -> void:
-	for lattice: StreetLattice in [StreetLattice.new(10, 2, 3, 2, 72, 96, 80, 104), StreetLattice.new(10, 2, 2, 3, 80, 104, 72, 96)]:
+	for lattice: StreetLattice in [Lattices.of(10, 2, 3, 2, 72, 96, 80, 104), Lattices.of(10, 2, 2, 3, 80, 104, 72, 96)]:
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
 		var reach := rows.by_id("closing_roadblock").obstructs_within()
 		t.check(reach == 132.0, "with streets up %.0f px wide in %d tiles and across %.0f in %d, the roadblock reaches 132 px (%.0f)"

@@ -1703,7 +1703,7 @@ func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: V
 	var reach := PendingWarning.reach_during_the_badge(def)
 	var spots: Array[Vector2] = [at]
 	var start := _map.world_to_tile(at)
-	var span := int(ceil(reach / Tuning.TILE_SIZE))
+	var span := _map.grid().most_tiles_in(reach)
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := start + Vector2i(dx, dy)

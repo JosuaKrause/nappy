@@ -140,7 +140,7 @@ static func tiles_touching(map: CityMap, plan: EventPlan) -> Array[Vector2i]:
 	var reach := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
 	var body := plan.body_at()
 	var centre := map.world_to_tile(body)
-	var span := ceili(reach / Tuning.TILE_SIZE)
+	var span := map.grid().most_tiles_in(reach)
 	var found: Array[Vector2i] = []
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):

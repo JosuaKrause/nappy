@@ -108,7 +108,9 @@ src/
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
-	street_lattice.gd     where every block, sidewalk and road lies, built from the city's counts of tiles and widths in px;
+	city_sizes.gd         the sizes a city is laid out by, the game's or the run's own: a block, a tile, the
+	                      streets' widths, what a building needs, and why a choice is refused (CitySizes)
+	street_lattice.gd     where every block, sidewalk and road lies, built from the city's sizes;
 	                      everything that asks is handed it (StreetLattice)
 	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
 	                      where each one starts (StreetSection)
@@ -1455,9 +1457,10 @@ to the builder as it hands the city's), and what is drawn in the world is the wo
 is walked in is the run flow's choice (`main`), which hands that world's map down.
 
 **How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
-from `Tuning`'s counts of tiles (a block, a sidewalk, the road of each direction) and four widths in px (the sidewalk
-and the road of each direction), which the tiles of a street share out. `main` makes
-the game's (`StreetLattice.of_the_game()`) and hands it to the generator, which builds the map on it,
+from the city's sizes, `CitySizes` (`src/city/city_sizes.gd`): a block's width and depth, a tile's size inside it, the
+sidewalk's and the road's width of each direction, which the tiles of a street share out, and what a building needs.
+Their defaults are `Tuning`'s; a run's own are its configuration's (`RunConfig.city_sizes()`, `docs/CITY.md`, "The sizes
+are settings"). `main` makes the run's lattice of them and hands it to the generator, which builds the map on it,
 and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks
 `WorldMap.lattice()`, null on a map with no streets; a helper with no map is handed the lattice, or the one
 `StreetSection` it needs. Nothing else reads those numbers (`tools/check_lattice_readers.py`), so

@@ -245,12 +245,12 @@ func _test_the_home_block_lot_geometry_is_already_seed_independent(t: TestRunner
 ## doorstep is a building where it holds the least rows and a front yard where it does not; and her own
 ## building, the deepest, holds the wall rows her escape stands in and a roof over them.
 func _test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t: TestRunner) -> void:
-	for case: Array in [[Lattices.game(), CityGenerator.MIN_BUILDING_ROWS],
+	for case: Array in [[Lattices.game(), Lattices.game().sizes().house_rows()],
 			[Lattices.seven_up_six_across(10, 2), 4]]:
 		var lattice: StreetLattice = case[0]
 		var least: int = case[1]
 		for seed_value: int in [SHORT_SEED, OTHER_SEED, 1000, 8919]:
-			var map := CityGenerator.generate(seed_value, lattice, least)
+			var map := CityGenerator.generate(seed_value, Lattices.housed(lattice, least))
 			var block := lattice.block_rect(map.home_block_coordinate())
 			var home := map.home_tile_rect()
 			var covered := home.get_area()

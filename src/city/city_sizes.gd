@@ -7,7 +7,7 @@ extends RefCounted
 ## else, so a run played on other sizes is the same code with another object.
 ##
 ## `of_the_game()` answers the sizes the game is played on, `Tuning`'s, and this file is their one reader
-## (`tools/check_lattice_readers.py`). `with_block()` and the like answer new sizes with one of them changed.
+## (`tools/check_lattice_readers.py`). `read()` answers them with the run's settings in place of its own.
 ##
 ## **It never changes, and it holds any numbers it is given**: `refusal()` says in one line why a city cannot be laid
 ## out on them, and is asked before one is (`RunConfig.city_sizes_refusal()`).
@@ -125,12 +125,12 @@ static func read(asked: Dictionary) -> CitySizes:
 			unread = "%s '%s' is not %s" % [setting, said, SETTINGS[setting]]
 			break
 		match setting:
-			"block": sizes = sizes.with_block(Vector2i(numbers[0], numbers[1]))
-			"tile": sizes = sizes.with_tile(Vector2i(numbers[0], numbers[1]))
-			"streets-up": sizes = sizes.with_streets(true, numbers[0], numbers[1])
-			"streets-across": sizes = sizes.with_streets(false, numbers[0], numbers[1])
-			"house-rows": sizes = sizes.with_house_rows(numbers[0])
-			"archways": sizes = sizes.with_archways(numbers[0])
+			"block": sizes = sizes._with_block(Vector2i(numbers[0], numbers[1]))
+			"tile": sizes = sizes._with_tile(Vector2i(numbers[0], numbers[1]))
+			"streets-up": sizes = sizes._with_streets(true, numbers[0], numbers[1])
+			"streets-across": sizes = sizes._with_streets(false, numbers[0], numbers[1])
+			"house-rows": sizes = sizes._with_house_rows(numbers[0])
+			"archways": sizes = sizes._with_archways(numbers[0])
 	sizes._unread = unread
 	return sizes
 
@@ -145,26 +145,26 @@ static func _numbers_in(said: String, between: String) -> Array[int]:
 # --------------------------------------------------------------- one of them changed ---
 
 ## These sizes on blocks of `tiles`, wide and deep.
-func with_block(tiles: Vector2i) -> CitySizes:
+func _with_block(tiles: Vector2i) -> CitySizes:
 	return CitySizes.new(tiles, _tile, _up, _across, _house_rows, _archways)
 
 ## These sizes with a tile inside a block of `px`, wide and high.
-func with_tile(px: Vector2i) -> CitySizes:
+func _with_tile(px: Vector2i) -> CitySizes:
 	return CitySizes.new(_block, px, _up, _across, _house_rows, _archways)
 
 ## These sizes with the streets running up the screen (`runs_up`) or across it given a sidewalk and a road of that many
 ## px. The road's tiles are as many as before where they can share the new width out, and else the fewest that can.
-func with_streets(runs_up: bool, sidewalk_px: int, road_px: int) -> CitySizes:
+func _with_streets(runs_up: bool, sidewalk_px: int, road_px: int) -> CitySizes:
 	var was := _up if runs_up else _across
 	var now := Street.new(sidewalk_px, road_px, was.sidewalk_tiles(), _road_tiles_for(road_px, was.road_tiles()))
 	return CitySizes.new(_block, _tile, now if runs_up else _up, _across if runs_up else now, _house_rows, _archways)
 
 ## These sizes with buildings at least `rows` rows deep.
-func with_house_rows(rows: int) -> CitySizes:
+func _with_house_rows(rows: int) -> CitySizes:
 	return CitySizes.new(_block, _tile, _up, _across, rows, _archways)
 
 ## These sizes with `count` archways to a courtyard.
-func with_archways(count: int) -> CitySizes:
+func _with_archways(count: int) -> CitySizes:
 	return CitySizes.new(_block, _tile, _up, _across, _house_rows, count)
 
 static func _road_tiles_for(px: int, before: int) -> int:
@@ -184,6 +184,11 @@ func block() -> Vector2i:
 ## A tile's size in px inside a block: `x` its width, `y` its height.
 func tile() -> Vector2i:
 	return _tile
+
+## A tile inside a block as long as it is on average over both ways, in px: what a walk that goes both ways is counted
+## in tiles by.
+func mean_tile_px() -> float:
+	return (_tile.x + _tile.y) * 0.5
 
 ## The streets running up the screen where `runs_up`, and across it where not.
 func streets(runs_up: bool) -> Street:

@@ -1133,7 +1133,7 @@ func _roadblock_guard_spot(rng: RandomNumberGenerator, body: Vector2, reach: flo
 	var beyond := [{}, {}]
 	var centre := _map.world_to_tile(body)
 	var farthest := task_guard_farthest(_rows, reach)
-	var span := ceili(farthest / Tuning.TILE_SIZE)
+	var span := _map.grid().most_tiles_in(farthest)
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre + Vector2i(dx, dy)
@@ -1449,18 +1449,23 @@ func _through_alley_span(at: Vector2) -> Array[Vector2]:
 		if ends.size() < 2:
 			return span
 		var axis := (ends[1] - ends[0]).normalized()
-		var half := Tuning.TILE_SIZE * 0.5
+		var half := _tile_along(ends[0], axis) * 0.5
 		span.append(ends[0] - axis * half)
 		span.append(ends[1] + axis * half)
 		return span
 	return span
 
 ## How far in from its mouth tile a mark at `at` stands, along the alley's `axis` from its nearer
-## edge `near`: 0 on the mouth tile's centre, one tile (32px) for a mark one tile in, which is where
+## edge `near`: 0 on the mouth tile's centre, one tile for a mark one tile in, which is where
 ## a mark stands, and no more than that for any point further in. The guard moves in by the same distance (`_guard_two_thirds_through()`), so he
 ## keeps the distance from the mark he had when it stood on the mouth.
 func _depth_of_the_mark(at: Vector2, near: Vector2, axis: Vector2) -> float:
-	return clampf((at - near).dot(axis) - Tuning.TILE_SIZE * 0.5, 0.0, Tuning.TILE_SIZE)
+	var tile := _tile_along(at, axis)
+	return clampf((at - near).dot(axis) - tile * 0.5, 0.0, tile)
+
+## How long the tile at `at` is along the unit `axis`, in px.
+func _tile_along(at: Vector2, axis: Vector2) -> float:
+	return absf(_map.grid().size_of(_map.world_to_tile(at)).dot(axis))
 
 ## Where a chalk mark's guard stands in a through-alley whose edges are `span`
 ## (`_through_alley_span()`): **two-thirds of the way through it**, from the edge nearer the mark at
@@ -1492,7 +1497,7 @@ func _guard_two_thirds_through(at: Vector2, span: Array[Vector2], min_distance: 
 	var far: Vector2 = span[1]
 	var axis := (far - near).normalized()
 	var lowest := (at - near).dot(axis) + min_distance
-	var highest := near.distance_to(far) - Tuning.TILE_SIZE * 0.5
+	var highest := near.distance_to(far) - _tile_along(far - axis, axis) * 0.5
 	var two_thirds := near.distance_to(far) * THROUGH_THE_ALLEY + _depth_of_the_mark(at, near, axis)
 	var wanted := clampf(maxf(two_thirds, lowest), lowest, maxf(highest, lowest))
 	var step := Tuning.TILE_SIZE * 0.25
@@ -2670,7 +2675,8 @@ func _send_the_neighbor_home() -> EventInstance:
 ## How many tiles of walk from her door the neighbor's start is asked for: `NEIGHBOR_WALK_HOME_SECONDS`
 ## of their own walk.
 func _neighbor_walk_asked_for() -> int:
-	return roundi(NEIGHBOR_WALK_HOME_SECONDS * _rows.neighbor_heading_home().speed() / Tuning.TILE_SIZE)
+	return roundi(NEIGHBOR_WALK_HOME_SECONDS * _rows.neighbor_heading_home().speed()
+			/ _map.lattice().sizes().mean_tile_px())
 
 ## What the neighbor's walk home is laid round as the day stands: the ground the reach shuts and
 ## every body standing but the doorstep's own (`_bodies_standing_but_the_door()`). A copy.

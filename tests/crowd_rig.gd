@@ -215,7 +215,7 @@ func _test_a_walker_draws_its_own_answer_at_a_door(t: TestRunner) -> void:
 	# first roll of that stream, and the speed it is then dealt is the second. A car's own answer is
 	# never drawn -- the boom is what stops a car, and a car that spent a number here would turn
 	# differently at every junction it has ever turned at -- so its speed is the stream's first roll.
-	var run: Vector2i = _rig.a_straight_run(_city.map(), Lattices.game().block())
+	var run: Vector2i = _rig.a_straight_run(_city.map(), Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch of street to pin actors on")
 	if run.x < 0:
 		return
@@ -586,7 +586,7 @@ func _test_a_car_can_always_stop_for_a_zebra_it_can_see(t: TestRunner) -> void:
 ## drives the real `Crowd._physics_process`.
 func _test_the_horn_watches_further_than_the_strike_does(t: TestRunner) -> void:
 	var map := _city.map()
-	var street: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
+	var street: Vector2i = _rig.a_straight_run(map, Lattices.across().block())
 	t.check(street.x >= 0, "this city has a straight stretch of street for a car to sound its horn on")
 	if street.x < 0:
 		return
@@ -817,7 +817,7 @@ func _test_a_bump_costs_and_one_of_them_is_survivable(t: TestRunner) -> void:
 ## once the contact is over, which is what shows that she was shoved the other way.
 func _test_walking_into_somebody_displaces_and_startles_them(t: TestRunner) -> void:
 	var map := _city.map()
-	var run: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
+	var run: Vector2i = _rig.a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "there is a stretch of pavement to walk into somebody on")
 	if run.x < 0:
 		return
@@ -2084,7 +2084,7 @@ func _check_a_gate_across_a_bucket_edge_holds_the_car(t: TestRunner, vertical: b
 	# A corridor whose lane for this direction is near enough a bucket edge that a gate within the
 	# gate tolerance of it stands on the other side (an edge falls every 128px, so which corridors qualify is a fact
 	# about the city and its lattice).
-	var run := _a_straight_run_on(vertical, Lattices.game().block(), func(corridor: int) -> bool:
+	var run := _a_straight_run_on(vertical, Lattices.game().cross_streets(vertical).block(), func(corridor: int) -> bool:
 		var cross := CrowdLanes.lane_centre(Lattices.game().streets(vertical), corridor, lane)
 		var off := absf(cross - roundf(cross / bucket) * bucket)
 		return off >= 1.0 and off <= Crowd.GATE_LANE_TOLERANCE - 8.0 - 1.0)
@@ -2093,7 +2093,7 @@ func _check_a_gate_across_a_bucket_edge_holds_the_car(t: TestRunner, vertical: b
 		return
 	RunCity.crowd(_city).start_day(1, _rng(1))
 	RunCity.crowd(_city).clear()
-	var start_tile := run.y + 1 if direction > 0.0 else run.y + Lattices.game().block() - 2
+	var start_tile := run.y + 1 if direction > 0.0 else run.y + Lattices.game().cross_streets(vertical).block() - 2
 	var car: CrowdAgent = _rig.agent_on(_city, map, CrowdAgent.Kind.CAR, run.x, lane,
 			Lattices.game().grid().axis(vertical).middle_of(start_tile), direction, vertical)
 	var line := car.global_position.x if vertical else car.global_position.y
@@ -2342,7 +2342,7 @@ func _test_the_motion_skip_stops_an_agent_in_its_tracks(t: TestRunner) -> void:
 ## interpolation, while it is shown, since Godot drops a reset made on a node hidden in the tree.
 func _test_the_crowd_is_drawn_between_ticks_and_a_jump_is_not(t: TestRunner) -> void:
 	var map := _city.map()
-	var run: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
+	var run: Vector2i = _rig.a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch of street to drive a car on")
 	if run.x < 0:
 		return

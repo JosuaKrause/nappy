@@ -92,7 +92,7 @@ func _test_every_coordinate_is_in_one_street_or_one_block(t: TestRunner, lattice
 						or lattice.street_at(section.runs_up(), at) != index:
 					wrong.append(at)
 				at += 1
-			for _tile in lattice.block():
+			for _tile in section.block():
 				if section.offset_at(at) != -1 or section.index_at(at) != index or section.street_at(at) != -1 \
 						or lattice.street_at(section.runs_up(), at) != -1:
 					wrong.append(at)
@@ -101,7 +101,7 @@ func _test_every_coordinate_is_in_one_street_or_one_block(t: TestRunner, lattice
 				% [_name(lattice, section), wrong])
 		t.check(section.index_at(-1) == -1 and section.offset_at(-1) == -1,
 				"%s: the tile outside the map is in no street and before the first" % _name(lattice, section))
-		t.check(section.block_middle(1) == section.end_of(1) + lattice.block() / 2,
+		t.check(section.block_middle(1) == section.end_of(1) + section.block() / 2,
 				"%s: a block's middle tile is half a block past its street" % _name(lattice, section))
 
 func _test_a_street_is_sidewalk_road_sidewalk(t: TestRunner, lattice: StreetLattice) -> void:
@@ -151,13 +151,13 @@ func _test_the_blocks_fill_the_map_between_the_streets(t: TestRunner, lattice: S
 	t.check(lattice.box_rect(Tuning.CITY_BLOCKS).end == lattice.map_tiles(), "the last junction's box is the map's corner")
 	for which: Vector2i in [Vector2i.ZERO, Vector2i(3, 5), last]:
 		var rect := lattice.block_rect(which)
-		t.check(rect.size == Vector2i.ONE * lattice.block() and lattice.block_of(rect.position) == which
+		t.check(rect.size == lattice.block_size() and lattice.block_of(rect.position) == which
 				and lattice.block_of(rect.end - Vector2i.ONE) == which,
 				"block %s is found from its first tile and its last" % which)
 	var pair := lattice.blocks_rect(Rect2i(2, 3, 2, 2))
 	t.check(pair.position == lattice.block_rect(Vector2i(2, 3)).position
 			and pair.end == lattice.block_rect(Vector2i(3, 4)).end
-			and pair.size == Vector2i.ONE * 2 * lattice.block() + lattice.box_size(),
+			and pair.size == 2 * lattice.block_size() + lattice.box_size(),
 			"four blocks take in the streets between them: %s" % pair)
 	t.check(lattice.blocks_rect(Rect2i(2, 3, 1, 1)) == lattice.block_rect(Vector2i(2, 3)), "one block is its own rect")
 
@@ -416,8 +416,7 @@ func _test_the_road_a_tile_stands_on(t: TestRunner) -> void:
 	t.check(lattice.road_px_at(Vector2i(51 + 12, 48 + 11)) == 0.0, "and in a block: no road")
 
 ## **A band whose tiles would be under 32 px or 56 and over is refused, and says why**; the widths the game and the
-## fixtures stand on are not. 56 is twice her body's 28 px. **A width under zero is one of them**: 0 is the only
-## number that gives a band no width of its own, its tiles then 32 px each.
+## fixtures stand on are not. 56 is twice her body's 28 px. **A width under zero is one of them**.
 func _test_a_width_its_tiles_cannot_carry_is_refused(t: TestRunner) -> void:
 	for fine: Vector2i in [Vector2i(64, 2), Vector2i(72, 2), Vector2i(80, 2), Vector2i(96, 2), Vector2i(128, 3),
 			Vector2i(110, 2), Vector2i(32, 1), Vector2i(288, 9)]:
@@ -428,8 +427,7 @@ func _test_a_width_its_tiles_cannot_carry_is_refused(t: TestRunner) -> void:
 		var band: Vector2i = refused[0]
 		var why := StreetSection.refusal_of(band.x, band.y)
 		t.check(why.contains(String(refused[1])), "%d px in %d tiles is refused and says so: '%s'" % [band.x, band.y, why])
-	t.check(StreetSection.band_px(0, 2) == 64 and StreetSection.band_px(72, 2) == 72, "two tiles given no width are 64 px")
-	var under := StreetSection.refusal_of(StreetSection.band_px(-72, 2), 2)
+	var under := StreetSection.refusal_of(-72, 2)
 	t.check(under.contains("-72 px in 2 tiles"), "a width of -72 px is refused as what it is: '%s'" % under)
 
 static func _at(vertical: bool, across: float, along: float) -> Vector2:
@@ -459,7 +457,7 @@ func _test_the_street_that_binds(t: TestRunner) -> void:
 ## A lattice on blocks of twelve with sidewalks of one: nothing here knows the game's numbers.
 func _test_the_block_and_the_sidewalk_are_numbers_too(t: TestRunner) -> void:
 	var lattice := Lattices.seven_up_six_across(12, 1)
-	t.check(lattice.block() == 12 and lattice.sidewalk() == 1, "a block of twelve and a sidewalk of one")
+	t.check(lattice.block_size() == Vector2i(12, 12) and lattice.sidewalk() == 1, "a block of twelve and a sidewalk of one")
 	t.check(lattice.up().road() == 5 and lattice.across().road() == 4, "the roads take what the sidewalks leave")
 	t.check(lattice.up().period() == 19 and lattice.across().period() == 18, "the periods follow the block")
 	t.check(lattice.block_rect(Vector2i.ONE) == Rect2i(26, 24, 12, 12),

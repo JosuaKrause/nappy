@@ -148,7 +148,7 @@ func _test_purposes_never_change_what_is_walkable(t: TestRunner) -> void:
 	# front yards: solid ground no building stands over, which no purpose's change opens.
 	var yards := 0
 	for i in 4:
-		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.seven_up_six_across(10, 2), 4)
+		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.housed(Lattices.seven_up_six_across(10, 2), 4))
 		var before := _walkable_set(map)
 		map.repaint(_worst_case(map))
 		t.check(before == _walkable_set(map),
@@ -627,7 +627,7 @@ func _test_a_run_stays_off_a_precinct_on_streets_of_two_widths(t: TestRunner) ->
 ## streets twelve tiles wide up the screen and six across it the lot-lengths are twenty tiles and fourteen, and a
 ## run that took the other's would keep four blocks or two.
 func _test_two_runs_on_one_line_keep_their_gap_on_streets_of_two_widths(t: TestRunner) -> void:
-	var lattice := StreetLattice.new(8, 2, 2, 8)
+	var lattice := Lattices.of(8, 2, 2, 8)
 	for axis: int in [0, 1]:
 		var nearest := 100
 		for i in 24:
@@ -658,7 +658,7 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 			t.check(within >= crossing.width(),
 					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile()])
 			var into_block := within - crossing.width()
-			t.check(into_block >= 1 and into_block <= Lattices.game().block() - 2,
+			t.check(into_block >= 1 and into_block <= crossing.block() - 2,
 					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile()])
 	t.check(checked > 0, "there were pits to check (%d)" % checked)
 

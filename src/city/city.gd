@@ -438,7 +438,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# Footprints are fixed for the run (`docs/DECISIONS.md`, M61); streamed shadow chunks derive
 	# their geometry from this source as they become resident.
 	var shown_rects: Array[Rect2i] = []
-	for footprint in _map.building_lots():
+	for footprint in _lots_with_a_building():
 		if _recipe_shows_building(footprint):
 			shown_rects.append(footprint)
 	if _map.has_stretch():
@@ -873,6 +873,12 @@ func _spawn_signal_heads() -> void:
 				add_entity(light)
 				scenery.register(light.residence())
 
+## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
+## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
+## ground nobody walks on is solid and drawn. No city of the game's sizes has a yard.
+func _lots_with_a_building() -> Array[Rect2i]:
+	return _map.building_lots() + _map.front_yard_lots()
+
 func _spawn_buildings() -> void:
 	# A stretch's buildings are measured against the city they were cut from — which of their
 	# columns a neighbouring roof covers, how far a roof reaches over an alley — rather than
@@ -886,7 +892,8 @@ func _spawn_buildings() -> void:
 	if not _skip_shadows:
 		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE), _map.grid())
 	var buildings: Array[Building] = []
-	for rect in _map.building_lots():
+	var lots := _lots_with_a_building()
+	for rect in lots:
 		var world := _map.tile_rect_to_world(rect)
 		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
@@ -894,7 +901,7 @@ func _spawn_buildings() -> void:
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)
 		building.stand_on(rect, world.size, _variant_for(rect), _map.starting_purpose(_block_of(rect)),
-				_height_for(rect, rect.size.y))
+				_height_for(rect, _rows_of_wall_and_roof(rect)))
 		# A stretch's authored values are the inputs to its geometry, not a repaint after it: the
 		# height decides the roof extension a touching lot needs, and the variant decides the tint
 		# shared by pieces of one courtyard. Ordinary generated cities have no listed values, so
@@ -922,8 +929,8 @@ func _spawn_buildings() -> void:
 	for i in buildings.size():
 		if not buildings[i].is_on_home_block():
 			buildings[i].mark_covered_ground_cols(
-					_covered_ground_cols(buildings[i], _map.building_lots()[i]))
-	var courtyard_of := _courtyard_lot_of(_map.building_lots())
+					_covered_ground_cols(buildings[i], lots[i]))
+	var courtyard_of := _courtyard_lot_of(lots)
 	assign_roof_extensions(buildings, courtyard_of)
 	_share_courtyard_tint(buildings, courtyard_of)
 	_map.restore_edges(edges)
@@ -978,7 +985,7 @@ func _tiles_under(building: Building, col: int) -> Array[int]:
 	return tiles
 
 ## `Building.extend_roof_over()` and the courtyard seams (`Building.mark_courtyard_seams()`) for every
-## building in `buildings` (parallel to `map.building_lots()`): wherever a building's own
+## building in `buildings` (parallel to `_lots_with_a_building()`): wherever a building's own
 ## `covered_ground_cols()` marks a column covered, the tile directly south of it belongs to some
 ## other lot's rect — the one whose roof now has to reach up to meet the covered building's own
 ## roof — found by a tile lookup over every rect rather than a spatial search, since the whole set
@@ -1010,8 +1017,9 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 	var tile_to_index := {}
 	# Per building, the cells of its front over each column of the map's tiles.
 	var cells_over: Array[Dictionary] = []
-	for i in _map.building_lots().size():
-		var rect: Rect2i = _map.building_lots()[i]
+	var lots := _lots_with_a_building()
+	for i in lots.size():
+		var rect := lots[i]
 		cells_over.append(_cells_over_tiles(buildings[i]))
 		for x in rect.size.x:
 			for y in rect.size.y:
@@ -1045,7 +1053,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		var back_covered: Array[bool] = covered[i]
 		if back_covered.is_empty():
 			continue
-		var rect: Rect2i = _map.building_lots()[i]
+		var rect := lots[i]
 		for col in back_covered.size():
 			if not back_covered[col]:
 				continue
@@ -1107,7 +1115,7 @@ func _roofed_cells(front: Building, over: Dictionary, x: int) -> Vector2i:
 ## supplies the tint instead; a hidden witness piece must not choose the visible colour. A tint
 ## rather than a shared variant (`Building.look_variant()`), which would erase the other authored
 ## rolls the buildings keep.
-## `courtyard_of` is `_courtyard_lot_of()`'s answer for `map.building_lots()`.
+## `courtyard_of` is `_courtyard_lot_of()`'s answer for `_lots_with_a_building()`.
 func _share_courtyard_tint(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var first_variant := {}
 	if _map.has_stretch():
@@ -1157,7 +1165,8 @@ func _dress_the_power_station(building: Building, rect: Rect2i) -> void:
 	var over := _cells_over_tiles(building)
 	var door_cells: Vector2i = over[door]
 	var yard_cells: Vector2i = over[yard]
-	building.dress_as_power_station(door_cells.x, Vector2i(yard_cells.x, block))
+	var last_yard_cells: Vector2i = over[yard + block - 1]
+	building.dress_as_power_station(door_cells.x, Vector2i(yard_cells.x, last_yard_cells.y - yard_cells.x))
 
 ## The block a lot belongs to — the city's own lots and the fronts' (`CityFronts`).
 func _block_of(rect: Rect2i) -> Vector2i:
@@ -1172,6 +1181,11 @@ func _variant_for(rect: Rect2i) -> int:
 	if _block_of(rect) == _map.home_block_coordinate():
 		return absi(hash("home:%d:%d" % [rect.position.x, rect.position.y]))
 	return absi(hash("%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y]))
+
+## How many rows of 32 px, the size of a wall's and a roof's picture, the depth of the lot `rect` is: its own rows of
+## tiles where a tile is 32 px high, and never fewer than one of wall and one of roof.
+func _rows_of_wall_and_roof(rect: Rect2i) -> int:
+	return maxi(mini(rect.size.y, 2), roundi(rect.size.y * _map.lattice().sizes().tile().y / float(Tuning.TILE_SIZE)))
 
 func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	if _block_of(rect) == _map.home_block_coordinate():
