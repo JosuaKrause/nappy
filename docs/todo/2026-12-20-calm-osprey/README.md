@@ -4,10 +4,11 @@ after: 2026-12-14-golden-pelican
 
 # calm-osprey — The water at the bulkhead rises against the wall as a whole · filed 2026-12-20
 
-**The player's words** (the playtest file is `docs/playtests/2026-12-20-tall-goose.md`, inbox #2484 in tall-goose). Direct quote: "also also the water at the bulkhead doesn't read as splashing against it -- only the white part actually goes up instead of the entirety".
+**The player's words** (the playtest file is `docs/playtests/2026-12-20-tall-goose.md`, inbox #2484 in tall-goose). Direct quotes (and inbox #2487 in tall-goose, "why is the blue part 0? it should still extend in a voronoi region?"): "also also the water at the bulkhead doesn't read as splashing against it -- only the white part actually goes up instead of the entirety".
 
 **Read as** (the assistant's reading, not the player's words):
 - At the wall, the whole wave rises against it, the blue body of the water with its white lines, not only the white crest. Today only the lines' white goes up the wall's face, in a strip of an eighth of a ground cell.
+- The orchestrator's reading of inbox #2487 in tall-goose: what climbs the wall is the water's own pattern. The splash continues each Voronoi cell that meets the wall up its face as a region, blue with its white outline, not only the outline's white. This replaces the one-texel whiteness mapping (the shader reads the one texel at the foot of each column and draws `whiteness * reach` high), and so narrows jolly-bison's "smaller numbers go less high up" as snowy-quail built it. How high each region climbs is the builder's pick.
 - The orchestrator's reading: the player's present words say the blue left off the wall is what makes it not read as splashing. The height of the whole wave and how the blue meets the wall's stone are the builder's pick, measured and shown to the player as a picture early (`.claude/skills/orchestrating/references/visual-attempts.md`), open to the player's overturn; the wall's stone is not changed.
 - It starts once the new streets are on (golden-pelican's step G), as inbox #2475 in lilac-hedgehog read by the orchestrator, the same as mossy-yak.
 

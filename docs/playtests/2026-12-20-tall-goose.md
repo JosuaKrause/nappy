@@ -36,3 +36,17 @@ Said in the orchestrating session's chat and written as inbox #2484; the quote b
 8. **The player's words.**
 
    > esc shouldn't do anything on the death screen
+
+## #2487
+
+1. **Context** (the assistant's):
+
+   Said after the assistant's message about the filing of inbox #2484 (the water at the bulkhead), which read: "Today a splash rises only as high as the water is white, so the blue part has no height at all. That's why only the white crest goes up the wall. Making the whole wave rise means changing how a splash's height is worked out." The code: `assets/shaders/sea_wall_splash.gdshader` reads, for each column of the wall, the one texel of the south water's tile at the wall's foot and draws white up the wall `whiteness * reach` high; the water is drifting Voronoi cells (`south_water.gdshader`), white outlines on the blue base `#215979`, so a column whose foot texel is inside a cell gets no height.
+
+2. **The note.**
+
+   > why is the blue part 0? it should still extend in a voronoi region?
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The orchestrator's reading: what climbs the wall is the water's own pattern, each Voronoi cell that meets the wall continued up its face as a region, blue with its white outline, not only the outline's white; how high each region climbs is the builder's pick, shown to the player in a picture.
