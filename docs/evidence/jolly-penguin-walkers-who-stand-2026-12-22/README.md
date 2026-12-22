@@ -13,8 +13,8 @@ about 1 ms longer with it, for a cause not found ("Redraws and frame time"). **L
 one busy desktop computer, and **no phone**. The before and the now of the clips and of the frame records are the same tree with one part
 swapped, not two releases. Who stands how often is not measured: the counts are of a few runs with a player who stands or walks blind.
 
-**Where the numbers come from.** `refs/pull/N/head` holds every commit named here
-(`git fetch origin refs/pull/N/head`).
+**Where the numbers come from.** `refs/pull/2607/head` holds every commit named here
+(`git fetch origin refs/pull/2607/head`).
 
 - The clips: before is `src/crowd/walker_look.gd` and `walker_figure.gd` of `45dff8d6cc770be38698e2abce31c638a28c0e2b` over the tree of
   `0e5a63a0b413fb7548768c630703453b70639e1b`, now is that tree.
