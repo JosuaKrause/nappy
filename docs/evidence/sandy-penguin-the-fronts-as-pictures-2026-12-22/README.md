@@ -63,4 +63,6 @@ rm tests/test_zz_assembled.gd*
 
 The family's row in `tools/render_models.py` names its scripts: `make.py` of `azure-lynx-all-the-fronts-2026-12-19` (the shops with
 96 rays to a point, the rest with 24), `missing.py` and `gardens_shadow.py` of this folder, and `make_front.py` of
-`sandy-penguin-the-ground-2026-12-19` for her front. All but the last render on the graphics card; `--no-card` renders them on the processor.
+`sandy-penguin-the-ground-2026-12-19` for her front. All but the last render on the graphics card; `--no-card` renders them on the processor. Rendered
+a second time, 161 of the 164 are the same bytes; `shop_burnt`, `shop_cafe_boarded` and `shop_signs_shut` differ in one pixel by 1 of 255,
+which the card leaves between two runs, so `--check` names those or others like them and exits 1.
