@@ -27,6 +27,9 @@ const DOOR_DAY_SEED := 4246
 ## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
 ## matter of the city, and about half the cities (4242's among them) have none there.
 const POCKET_CITY_SEED := 8
+## The block her home is recorded on in the home pockets case: an inner one, off the main road of
+## `StreetMap.full()`, so each of its four corners is a whole four-armed junction.
+const POCKET_HOME := Vector2i(7, 5)
 ## The city the contended-turns scenario stands in: a seal at one junction forces turns that end in
 ## front of the camera, which a city only does when its sealed junction has traffic through it. A
 ## seed holds each of this rig's cases by the city it lays (4244's has none of these turns on screen),
@@ -159,45 +162,45 @@ func _still_open(car: CrowdAgent, vertical: bool, tiles: Array[Vector2i]) -> int
 	return open
 
 ## A pocket is walled by a street round the home block that a closure, a wall or a hard seal also
-## holds, and not by one held for the home block alone, over several seeds' cities: a junction at
-## the home block with every arm held, the home block's own arms held for the home block as well.
+## holds, and not by one held for the home block alone: a junction at the home block with every arm
+## held, the home block's own arms held for the home block as well. On a whole lattice of streets
+## (`StreetMap`) with her home recorded on the inner block `POCKET_HOME`, since what a generated city's
+## calm ground leaves standing round the home block is a matter of its seed.
 func run_home_pockets(t: TestRunner) -> void:
-	var seeds: Array[int] = [1, 2, 3, 4, POCKET_CITY_SEED]
-	for city_seed in seeds:
-		var map := MapCache.of(city_seed)
-		var home := {}
-		for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
-			home[segment.key()] = true
-		var found := _a_junction_at_home(map, home)
-		t.check(not found.is_empty(), "seed %d has a plain four-armed junction at the home block" % city_seed)
-		if found.is_empty():
-			continue
-		var arms: Array[StreetNetwork.Segment] = []
-		arms.assign(found["arms"])
-		var centre: Vector2i = found["centre"]
-		var reasons: Array[HeldStreets.Why] = [
-				HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
-		for reason in reasons:
-			map.clear_day_holds()
-			var on_home := 0
-			for arm in arms:
-				map.hold_segment(arm.key(), reason)
-				if home.has(arm.key()):
-					map.hold_segment(arm.key(), HeldStreets.Why.HOME)
-					on_home += 1
-			var pockets := CrowdPockets.new()
-			pockets.refresh(map)
-			t.check(on_home > 0 and pockets.holds(centre),
-					"seed %d: arms held for reason %d, %d of them round the home block too, make a pocket"
-					% [city_seed, reason, on_home])
+	var map := StreetMap.full()
+	map.record_home_block(POCKET_HOME)
+	var home := {}
+	for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
+		home[segment.key()] = true
+	var found := _a_junction_at_home(map, home)
+	t.check(not found.is_empty(), "there is a plain four-armed junction at the home block")
+	if found.is_empty():
+		return
+	var arms: Array[StreetNetwork.Segment] = []
+	arms.assign(found["arms"])
+	var centre: Vector2i = found["centre"]
+	var reasons: Array[HeldStreets.Why] = [
+			HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
+	for reason in reasons:
 		map.clear_day_holds()
+		var on_home := 0
 		for arm in arms:
-			map.hold_segment(arm.key(), HeldStreets.Why.HOME if home.has(arm.key()) else HeldStreets.Why.SEAL)
-		var open_pockets := CrowdPockets.new()
-		open_pockets.refresh(map)
-		t.check(not open_pockets.holds(centre),
-				"seed %d: arms round the home block held for it alone stay open, so no pocket" % city_seed)
-		map.clear_day_holds()
+			map.hold_segment(arm.key(), reason)
+			if home.has(arm.key()):
+				map.hold_segment(arm.key(), HeldStreets.Why.HOME)
+				on_home += 1
+		var pockets := CrowdPockets.new()
+		pockets.refresh(map)
+		t.check(on_home > 0 and pockets.holds(centre),
+				"arms held for reason %d, %d of them round the home block too, make a pocket"
+				% [reason, on_home])
+	map.clear_day_holds()
+	for arm in arms:
+		map.hold_segment(arm.key(), HeldStreets.Why.HOME if home.has(arm.key()) else HeldStreets.Why.SEAL)
+	var open_pockets := CrowdPockets.new()
+	open_pockets.refresh(map)
+	t.check(not open_pockets.holds(centre),
+			"arms round the home block held for it alone stay open, so no pocket")
 
 ## A junction with four arms, a drive-through centre and at least one arm round the home block:
 ## `{"arms", "centre"}`, or empty.
