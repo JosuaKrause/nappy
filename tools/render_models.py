@@ -320,6 +320,25 @@ FAMILIES: tuple[Family, ...] = (
         tuple(Entry("fixture-shadows/shadows_fixtures.json", kind, kind) for kind in FIXTURE_KINDS),
     ),
     Family(
+        "ground",
+        "the ground: streets, alleys, squares, her steps and a park's paths",
+        (
+            Blender(_record("sandy-penguin-the-ground-2026-12-19", "make.py"), _out("ground-pieces"), card=True),
+            Blender(_record("sandy-penguin-the-ground-2026-12-19", "make_front.py"), _out("ground-pieces")),
+            Blender(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_alley.py"),
+                _out("ground-alley"),
+                card=True,
+            ),
+            Python(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
+                ("--pieces", "{work}/ground-pieces", "--alley", "{work}/ground-alley", *_out("ground")),
+            ),
+        ),
+        (Take("ground/*.png", "ground"),),
+        ("ground/*.png",),
+    ),
+    Family(
         "burning-building",
         "the burning building's fire and smoke (Blender simulates it, Godot draws its still parts)",
         (
