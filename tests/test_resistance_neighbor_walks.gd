@@ -462,7 +462,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 ## alley mouths among them), are handed in, and wherever he is hidden for a hold the hut stands in a
 ## corridor across his line, as the crowd's walkers' own test asks. A guard at an alley mouth, which
 ## stops nobody walking past it on the street outside, never holds him; and he still goes in at the
-## station's door. Seeds 15, 19, 25, 28 and 30 have such guards beside his way.
+## station's door, or leaves where no way to it is left (`_ended_as_it_may()`). Seeds 15, 19, 25, 28 and 30 have such guards beside his way.
 func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestRunner) -> void:
 	var at_a_mouth: Array[int] = []
 	var not_in: Array[int] = []
@@ -476,8 +476,13 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 		RunCity.events(_city).door_holds().use(func() -> Array[WalkerDoorHold]: return huts)
 		var time := 0.0
 		var was_hidden := false
+		var stood := Vector2.INF
 		while time < LONGEST_WALK and not walker.is_gone():
+			var before := walker.global_position
 			walker.step(0.1)
+			if walker.is_gone() or walker.is_on_its_way_out():
+				stood = before
+				break
 			time += 0.1
 			var hidden := not walker.visible
 			if hidden and not was_hidden:
@@ -490,12 +495,13 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				else:
 					held_at_a_corridor_hut += 1
 			was_hidden = hidden
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
+		if not _is_at_the_station_door(walker.global_position) \
+				and (stood == Vector2.INF or _fewest_road_tiles(stood, EventInstance.mover_for(walker.row())) != -1):
 			not_in.append(seed_value)
 		_free_the_directors()
 	t.check(at_a_mouth.is_empty(), "no hut he is held in stands outside a corridor, as an alley mouth's guard does (held at one in %s)" % [at_a_mouth])
 	t.check(held_at_a_corridor_hut > 0, "a hut in a corridor on his way does hold him (held %d times)" % held_at_a_corridor_hut)
-	t.check(not_in.is_empty(), "and he goes in at the station's door all the same (not in %s)" % [not_in])
+	t.check(not_in.is_empty(), "and he goes in at the station's door all the same, while a way to it is left (not in %s)" % [not_in])
 
 ## The huts the crowd makes of the day's region plan: one for each door body that detains her.
 func _the_days_huts() -> Array[WalkerDoorHold]:

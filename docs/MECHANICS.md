@@ -1186,7 +1186,7 @@ ends in it.
 Nothing is loaded upfront: the crowd and the events exist in the few blocks around the player and
 nowhere else.
 
-**The city is 6976×6400 px (194×182 tiles) and the visible world is 640×360 px, well under one
+**The city is 6976×7104 px (194×204 tiles) and the visible world is 640×360 px, well under one
 percent of it, the same on every screen.** The window letterboxes to that aspect rather than
 showing more city on a wider monitor, so a measurement stated in world px means the same thing for
 every player. A city-wide population is divided by that before any of it reaches the player,

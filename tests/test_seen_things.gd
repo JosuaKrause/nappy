@@ -855,7 +855,7 @@ func _test_not_that_way_is_said_only_of_a_thing_on_the_street_straight_on(t: Tes
 	var p := Lattices.game().box_origin(Vector2i.ONE)
 	t.check(_not_that_way_case(p.y + 12, FakeOpenStreet.new()) == SeenCase.Kind.NOT_THAT_WAY,
 			"a loud thing on the street straight on is not that way")
-	t.check(_not_that_way_case(p.y + 16, FakeOpenStreet.new()) == SeenCase.Kind.NONE,
+	t.check(_not_that_way_case(p.y + Lattices.across().period(), FakeOpenStreet.new()) == SeenCase.Kind.NONE,
 			"the same thing in the junction box beside the street is named by no case")
 
 ## **The street straight on reaches to its far edge, whatever its width**: on the widths the player chose, whose streets up
