@@ -36,7 +36,7 @@ extends Node
 ## — lettered or angled — presses through `TouchControls.set_axis()`, the exact call the real
 ## touch scheme presses `move_left`/`move_right` and `move_up`/`move_down` through, at the step's
 ## own fractional strength: a 45° step presses both axes at 0.707 each rather than one axis at
-## 1.0, so the vector stays unit length and the rig still walks at `Tuning.WALK_SPEED` (92px/s)
+## 1.0, so the vector stays unit length and the rig still walks at `Tuning.WALK_SPEED` (124px/s)
 ## like every other press in the game — a step that pressed a shorter vector would reintroduce the
 ## slow walk M82 deleted. A letter's own bearing (0°, 90°, 180° or 270°) presses exactly one axis
 ## at full strength, which is the same press a bare direction already makes — nothing downstream
@@ -66,7 +66,7 @@ extends Node
 ## is worth writing down, because the failure was not a bad reading, it was a *reversed* one: the
 ## director sites what it owes in front of the direction she is actually travelling, so a rig that
 ## started running before the dog was placed had the dog placed in front of the **run** — and then
-## sprinted into it at 168px/s. Three traces of a lethal dog "arriving from nowhere" were a rig
+## sprinted into it at a full run. Three traces of a lethal dog "arriving from nowhere" were a rig
 ## running at it.
 ##
 ## An optional delay in seconds is how long she dithers first, which is the axis worth measuring:
@@ -256,7 +256,7 @@ const KEY_PREFIX := "key:"
 ## the same way it always warned on an unrecognised word.
 ##
 ## **Three more shapes, for a trailer shot's path of several legs** (`tools/trailer.sh`): a
-## duration may carry a decimal point (`1.5s`), since a whole second is 92px of street and a turn
+## duration may carry a decimal point (`1.5s`), since a whole second is 124px of street and a turn
 ## wants finer placing than that; `p` stands still for its duration (`0.5p`) — she stops, sees
 ## the wrong street for what it is, and turns — with nothing pressed, the same as a player letting
 ## go; and an **upper-case** letter is that direction at a run (`2S`), `run` held for the step and

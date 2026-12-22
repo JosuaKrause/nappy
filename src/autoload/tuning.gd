@@ -885,8 +885,8 @@ const HINT_SHOWS_PER_LESSON := 3
 ## not an end she can walk out of**. *(Amendment 8 of M226, the player: "pursuers should never (or a
 ## long time) stop pursuing if she walks -- that will make it impossible to walk away".)* Walking
 ## away loses by construction: the pursuer is faster than a walk, and it keeps coming for longer than
-## any start it can be given takes to close at the 38px/s walking leaves it (from just off screen to
-## her side, about 340px, that is under 9s). Running is what ends a chase, at `PURSUIT_SHAKEN_OFF`'s
+## any start it can be given takes to close at the 51px/s walking leaves it (from just off screen to
+## her side, about 340px, that is under 7s). Running is what ends a chase, at `PURSUIT_SHAKEN_OFF`'s
 ## rate, so the sprint is priced by how soon she runs, never by this clock. A long cap rather than
 ## none, so a pursuer stood against a wall it cannot get round lets go in the end rather than
 ## charging her from behind it for the rest of the day. Every pursuer holds it: the day-3 dog, the
@@ -956,7 +956,7 @@ const PURSUIT_MIN_NOTICE := 1.5
 ##
 ## **Stated over the player, not over the gap**, and the two are not the same rule in a real street.
 ## The same idea as geometry — *the gap has been opening for this long* — is unusable: a run opens
-## the gap at 38px/s against the day-3 dog, a fifth of a pixel a frame, so anything that momentarily
+## the gap at 51px/s against the day-3 dog, less than a pixel a frame, so anything that momentarily
 ## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.37s the
 ## about-turn itself takes. The dog then goes on chasing somebody who is visibly sprinting, which is
 ## the one outcome that makes the mechanic unteachable.

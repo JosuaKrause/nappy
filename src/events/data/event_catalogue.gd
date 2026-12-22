@@ -107,7 +107,7 @@ const FINALE_EXPLOSION_FELT_WITHIN := FINALE_EXPLOSION_SET_OFF_WITHIN * 1.5
 ## in seconds: he respawns, forcing her to switch sides again.
 ##
 ## **Stated against what one run costs her.** A shaft is three floors of eight tiles (768px) and he
-## runs it at `Tuning.PURSUER_SPEED` (130px/s), so a run is about six seconds, and the next is not
+## runs it at `Tuning.PURSUER_SPEED` (175.5px/s), so a run is about four and a half seconds, and the next is not
 ## in the world until she is within the masked man's `EventDef.sets_off_within()` of the foot of
 ## the shaft again. Six seconds of nothing between runs is long enough that
 ## stepping out of a door and straight back in is a real answer, short enough that waiting one
@@ -617,7 +617,7 @@ func _neighbor() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## An unhurried walk, half hers (`Tuning.WALK_SPEED`, 92px/s): somebody going to a shift, and
+## An unhurried walk, under half hers (`Tuning.WALK_SPEED`, 124px/s): somebody going to a shift, and
 ## somebody she can catch.
 const NEIGHBOR_WALK_SPEED := 46.0
 
@@ -694,10 +694,10 @@ func _playground() -> EventDef:
 ## carried only so a row with a look has a shape.
 ##
 ## **The field is a formality**: peak 0, its radii wider than the spread, as a flock's arithmetic asks
-## (`EventFlock.bird_outer()`: the outer radius less the spread). It notices her at 120px, inside the
+## (`EventFlock.bird_outer()`: the outer radius less the spread). It notices her at 161px, inside the
 ## view's short half (`Tuning.VIEW_HALF_EXTENT.y`, 180px), so she sees them sit up, and far enough
 ## that they are gone before she is among them; the alert lasts under half a second, the beat after it
-## a fifth of one, and they leave at 170px/s, faster than her run (`Tuning.RUN_SPEED`, 168), so she
+## a fifth of one, and they leave a little faster than her run (`Tuning.RUN_SPEED`), so she
 ## never catches one. No badge: nothing comes toward her (`WarningSpec.unannounced()`).
 ##
 ## *Picks, each open to the player's overturn* (inbox #1831 in dotted-raven): free rather than a small
@@ -926,7 +926,7 @@ func _homeless_yeller() -> EventDef:
 	# His pacing route never reaches the end of its path and he carries no `duration`, so he leaves
 	# only when the resistance hands him a note (`EventInstance.leave_for_a_completed_task()`); this
 	# is that departure's speed, not his pacing shuffle. Faster than the shuffle, so the note
-	# visibly changes what he is doing, and well under her `Tuning.WALK_SPEED` (92px/s), so
+	# visibly changes what he is doing, and well under her `Tuning.WALK_SPEED` (124px/s), so
 	# following him out is never the fast way home.
 	row.leaves_at(60.0)
 	row.drawn(2.0, 18)
@@ -1378,7 +1378,7 @@ func _loose_dog() -> EventDef:
 ## an event's figures.
 ##
 ## **It asks the loose dog's question with a wide body**: a thing coming at her that she cannot
-## out-walk (120px/s, faster than her walk's 92, slower than her run's 168 and the dog's 132), so no
+## out-walk (152px/s, faster than her walk's 124, slower than her run's 227 and the dog's 164), so no
 ## place on that sidewalk is outside it, and the answers are routes: cross before it arrives, turn
 ## off into a side street or a park, or stand and take about half of what the dog costs. The cheap,
 ## frequent member of that family, and gone with act III, when the streets keep a fifth of their
@@ -1440,7 +1440,7 @@ func _schoolchildren() -> EventDef:
 ## rows, which these days decide, so a story beat is not left to chance.
 ##
 ## **It asks the loose dog's question once, cheaply**: a man running at her faster than she walks
-## (150px/s, over her walk's 92 and the 130 of the men who chase her later, under her run's 168), so
+## (182px/s, over her walk's 124 and the 175.5 of the men who chase her later, under her run's 227), so
 ## no place on that sidewalk is outside him, and the answer is a step across the street or into a
 ## doorway's lane. **The field is the robber's alone**: what costs is the man running at her, never
 ## the man chasing him, so the policeman adds nothing to the meter. One pass with her standing on
@@ -1584,7 +1584,7 @@ func _leaf_blower() -> EventDef:
 ##
 ## **A place rather than a moment, because a flock has to exist before it is seen** (PLAYTEST-69).
 ## A row the director sites is created a reaction window in front of her
-## (`Tuning.AHEAD_LEAD_DISTANCE`, 184px, inside the 320px half-view on a sideways heading), which a
+## (`Tuning.AHEAD_LEAD_DISTANCE`, 248px, inside the 320px half-view on a sideways heading), which a
 ## cat can afford. Eleven birds cannot: a flock is a *patch of sidewalk*, and one that was not there
 ## a second ago is not one anybody can plan around. On a tile they are pecking about from the moment
 ## the day streams them in at `Tuning.EVENT_STREAM_RADIUS` (900px), so what she sees from down the
@@ -1604,7 +1604,7 @@ func _leaf_blower() -> EventDef:
 ##
 ## **Its telegraph (`telegraphs_for()`) is 1.7s and is the backstop rather than the wait.** It only decides a flock she
 ## came near and never reached (80px off the middle, say); shortening it would put *those* birds up
-## sooner. `Tuning.validate_event()` asks 1.55s of this geometry and the number clears it.
+## sooner. `Tuning.validate_event()` asks 1.14s of this geometry and the number clears it.
 ##
 ## **Intensity 42, and walking into them is meant to be dear** (PLAYTEST-117 25): flushing at the
 ## birds charges the burst while she is *among* them, so the straight line through the middle costs
@@ -1677,7 +1677,7 @@ func _pigeon_flock() -> EventDef:
 	row.flock(FlockSpec.of(11, 62.0))
 	row.lasts(4.0)
 	# On the ground the whole time, which makes this a thing to walk around rather than a thing that
-	# happens. Over the 1.55s the contract asks of a 168px field, measured from the moment it
+	# happens. Over the 1.14s the contract asks of a 168px field, measured from the moment it
 	# notices her (`EventDef.notice_within()`). The backstop for a flock she passed without
 	# reaching; the flush at the birds ends it for one she walked into. Faster than she can run,
 	# and up: they are gone in a second and a half and they are gone *somewhere*.
@@ -1749,8 +1749,8 @@ func _cyclist() -> EventDef:
 	# world, for `Tuning.WARNING_ALONE_MAX` (a second; inbox #569 in busy-quail), and he is created
 	# just out of sight when it is over (`PendingWarning`). What the contract holds is the
 	# badge-to-reach time, `EventDef.warning_time()`, against the flat
-	# `Tuning.OFFSCREEN_WARNING_MIN`: this, plus 0.57s for him to close from where he is created
-	# closest (180px) to his 33px reach at 257px/s with her
+	# `Tuning.OFFSCREEN_WARNING_MIN`: this, plus 0.51s for him to close from where he is created
+	# closest (180px) to his 33px reach at 289px/s with her
 	# walking into him.
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
 	row.route(RouteSpec.at(165.0))
@@ -1959,19 +1959,19 @@ func _chatting_mother() -> EventDef:
 ##
 ## Every number in it is doing one job:
 ##
-## - **130px/s** sits between a walk (92) and a run (168), *symmetrically*: walking loses 38px a
-##   second and running gains 38, so the two answers give opposite outcomes at the same rate, the
-##   version a player can feel. **Asymmetry is the trap**: at 148 running gains only 20px a second,
+## - **175.5px/s** sits halfway between a walk (124) and a run (227): walking loses 51px a
+##   second and running gains 51, so the two answers give opposite outcomes at the same rate, the
+##   version a player can feel. **Asymmetry is the trap**: at 207 running gains only 20px a second,
 ##   so shaking it off takes longer than the chase lasts and the price of doing the right thing is
 ##   set by the clock instead of by the escape.
 ## - **It comes through its own telegraph, and stops short.** A pursuer that waits politely hands
 ##   her more ground in two seconds than the whole chase can take back, so the notice is the sight
 ##   of it closing, but the sight of it closing *onto her* is not notice at all.
-##   `PursuitSpec.standoff()` is where it stops: 104px, six tenths of a second of its own speed
+##   `PursuitSpec.standoff()` is where it stops: 131px, six tenths of a second of its own speed
 ##   outside the radius that ends the day.
 ## - **A capped chase, and a break-off that pays for reacting early.** A run is fourteen points a
 ##   second, so the chase needs a cap, but `Tuning.PURSUIT_SHAKEN_OFF` is what prices the answer:
-##   about 17 points given promptly, the most expensive moment in act I and much cheaper than the
+##   about 15 points given promptly, the most expensive moment in act I and much cheaper than the
 ##   day it buys.
 ## - **Intensity 12.** It is lethal; it does not also need to be the loudest thing in act I. Much
 ##   above this the correct play (run, at 14 points a second, for as long as it takes) costs more
@@ -2093,7 +2093,7 @@ func _police_patrol() -> EventDef:
 	row.field(FieldSpec.of(10.0, 44.0, 185.0))
 	# Slower than a walk, so the escape distance is the falloff band stretched forward by the
 	# patrol's own eccentricity: `(outer radius - inner radius) · Field.scale(e)` at 74px/s
-	# (e = 0.148) is 165px, 1.80s, plus the row's margin.
+	# (e = 0.148) is 165px, 1.33s, plus the row's margin.
 	row.route(RouteSpec.at(74.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(40))
 	# **Sent ahead of her on an ordinary day** (`EventDraft.sent_ahead()`; inbox #1460 in silky-lemur, "just spawn in
 	# the car just ahead of the player? then you guarantee an encounter"): created at once down the
@@ -2470,9 +2470,9 @@ const VAN_TELEGRAPH := 4.4
 ##   the inner radius means the kill can never fire.
 ## - **Get close and he comes at you.** `EventDef.notice_within()`, his one radius, 180px at the
 ##   run's charger reach (225px as shipped): inside that he stands up, turns to face her and walks
-##   at her slowly, at 40px/s (`PursuitSpec.walk_speed()`), holding at his 116px stand-off, for his
+##   at her slowly, at 40px/s (`PursuitSpec.walk_speed()`), holding at his 143px stand-off, for his
 ##   warning (`CHARGER_WARNING`, `PursuitSpec.warns_for()`; inbox #788 in minty-lemur), and if she
-##   is still inside his radius once it has run he lunges, and chases at 130px/s until she has
+##   is still inside his radius once it has run he lunges, and chases at 175.5px/s until she has
 ##   shaken him off. **Turning round from his warning is an answer**: she outwalks his slow walk,
 ##   and once she is outside his radius he stops where he is and waits there (inbox #764 in
 ##   minty-lemur). Once he has lunged, walking away does not work and running away does, which is
@@ -2486,11 +2486,11 @@ func _alley_robbery() -> EventDef:
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.from_day(8)
 	row.ground([GameEnums.TileType.ALLEY])
-	# **The lunge is further out than the catch**: 38px + 130px/s × `PURSUIT_REACTION` = 116px,
+	# **The lunge is further out than the catch**: 38px + 175.5px/s × `PURSUIT_REACTION` = 143px,
 	# while the catch is 26px. The stand-off is stated over `PursuitSpec.lunge_reach()` rather than
-	# the catch, so the room between his lunge and his catch is 116 − 26 = 90px rather than the 78
+	# the catch, so the room between his lunge and his catch is 143 − 26 = 117px rather than the 105
 	# it would be if the lunge followed the catch (inbox #526 in azure-tapir: keep every rule at
-	# 116px). The rule kept beside the 116px, that standing still he lunges no sooner than
+	# that stand-off). The rule kept beside it, that standing still he lunges no sooner than
 	# `Tuning.PURSUIT_MIN_NOTICE` after he appears, is a standing robber's; the sent robber the
 	# resistance's trap reads off this row arrives already chasing (`_robber_giving_chase()`), so
 	# it has no closing-in for the floor to bound. Wider than the trigger, which is the contract
@@ -2512,8 +2512,8 @@ func _alley_robbery() -> EventDef:
 	# that comes after you moves like should not have to learn it again in act III.
 	row.pursuit(PursuitSpec.at(Tuning.PURSUER_SPEED).lunging_from(38.0)
 			# **He walks at her slowly through his notice**, a man getting up off a wall rather than
-			# a man already running: his chase is 130px/s, and closing at that from his trigger would
-			# be over in a tenth of a second. At 40px/s, a little over the dog walker's 32px/s
+			# a man already running: his chase is 175.5px/s, and closing at that from his trigger would
+			# be over at once. At 40px/s, a little over the dog walker's 32px/s
 			# stroll, a stride beat (`EventLook.gait_is_stepping()`, 17.5px of ground) lasts about
 			# 0.44s, near the 450ms the two-frame walks were reviewed at.
 			.walking_at(40.0)
@@ -2521,12 +2521,12 @@ func _alley_robbery() -> EventDef:
 			# clock every charger that waits for her keeps (inbox #788 in minty-lemur), walking at
 			# her and holding at his stand-off while he warns.
 			.warning_for(_chargers.warning()))
-	# Outside his stand-off (116px) and inside his field, which leaves room for both halves of the
+	# Outside his stand-off (143px) and inside his field, which leaves room for both halves of the
 	# row: far enough out that his notice walk is seen, near enough that she has felt him before he
 	# decides anything about her (inbox #761 in minty-lemur). Written 180px and drawn at the run's
 	# charger reach (`ChargerTiming.notice()`, 225px as shipped), as every charger's is
-	# (curly-moose #803): 109px past his stand-off at the slow walk below is under a second of him
-	# walking for a walker coming in (109 / (40 + 92)) and 2.7s for one who stops at the edge; he
+	# (curly-moose #803): 82px past his stand-off at the slow walk below is half a second of him
+	# walking for a walker coming in (82 / (40 + 124)) and 2.0s for one who stops at the edge; he
 	# notices her only once his warning would stand in her view
 	# (`EventInstance._would_stand_in_her_view()`). That is his one radius: he charges if she is
 	# still inside it once his warning has run (`PursuitSpec.warns_for()`, below). The resistance
@@ -2561,7 +2561,7 @@ func _alley_robbery() -> EventDef:
 ## stand-off and no telegraph to spend (the proximity rule is only for standing robbers).
 ##
 ## **The same man, read off `_alley_robbery()` rather than copied beside it**: his body, his field
-## (16 over 26–200px), his 130px/s, his 26px catch and the 116px lunge (`PursuitSpec.lunge_reach()`),
+## (16 over 26–200px), his 175.5px/s, his 26px catch and the 143px stand-off his lunge keeps (`PursuitSpec.lunge_reach()`),
 ## his catch that ends the day and the way he walks off once he has lost her. What differs is **no trigger**
 ## (`EventDef.notice_within()` 0), so he is never `is_waiting()`, and his timing: the day-3
 ## dog's badge and chase, read off `_charging_dog()`. His chase does not give up on a walker
@@ -2621,7 +2621,7 @@ func _robber_giving_chase() -> EventDef:
 ##
 ## **The door guard, read off his row rather than copied**: his shape, his field (18 over a
 ## 28–120px band: `MASKED_MAN_REACH` inside `door_guard`'s own 120px), his catch that ends the day, and
-## `Tuning.PURSUER_SPEED` (130px/s), the figure `_alley_robbery()` hardcodes as the robber's own
+## `Tuning.PURSUER_SPEED` (175.5px/s), the robber's own
 ## `PursuitSpec.speed()`, so nothing about the chase differs from the robber row. What differs from
 ## `robber_giving_chase` is the picture, `EventDef.Look.VAN_GUARD_GIVING_CHASE`, the same
 ## modelled guard as `door_guard` and `masked_pursuer` but badged by the
@@ -2666,7 +2666,7 @@ func _van_guard_giving_chase() -> EventDef:
 ## day's queue, its stream and its bags never reach it.
 ##
 ## **The robber a task sends, in a policeman's coat**: every number read off
-## `_robber_giving_chase()` (his field, his 130px/s, his 26px catch and 116px lunge, the dog's
+## `_robber_giving_chase()` (his field, his 175.5px/s, his 26px catch and his lunge, the dog's
 ## half-second badge, arriving already chasing with no closing in, a chase that does not give up on
 ## a walker within `Tuning.PURSUIT_TIME` and that running shakes off). **His catch ends the day**
 ## (merry-stork). What differs is the picture, `EventDef.Look.POLICEMAN_GIVING_CHASE`
@@ -3358,8 +3358,8 @@ func _checkpoint_post() -> EventDef:
 ## huts stay at their posts, so the door stays manned.
 ##
 ## **The roadblock's hunting guard is the pursuer copied**, and so is the man: the same modelled
-## guard, `Tuning.PURSUER_SPEED` (130px/s, between her
-## walk and her run by the pursuit contract's own margin), no notice of his own, a chase of
+## guard, `Tuning.PURSUER_SPEED` (175.5px/s, halfway between her
+## walk and her run), no notice of his own, a chase of
 ## `Tuning.PURSUIT_TIME`, and `MASKED_MAN_REACH` (28px) as the catch, the core of his own field here
 ## since the field is the man. **Ending the day in its own right, not through its hunt**: a
 ## catch is a detention on every day a door stands and at every heat level, never a rung of the

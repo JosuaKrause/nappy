@@ -381,23 +381,29 @@ This makes the walk home a real second act rather than a victory lap.
 
 | Property | Value |
 | --- | --- |
-| Walk speed | `92 px/s` |
-| Run speed | `168 px/s` |
-| Acceleration | `700 px/s²` |
-| Friction (deceleration) | `900 px/s²` |
+| Walk speed | `124.2 px/s` |
+| Run speed | `226.8 px/s` |
+| Acceleration | `945 px/s²` |
+| Friction (deceleration) | `1215 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
+
+**The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it
+take her 4.9 s across the screen and 5.0 s up it. What is timed to her pace is worked out from it: every pursuer goes
+halfway between her walk and her run (`Tuning.PURSUER_SPEED`), a horn sounds for so many of her crossings of the road, and
+the things that run down her sidewalk keep a lead over her walk. The crowd, the cars, the cyclist and the
+seconds of a day are not.
 
 **Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting of
 the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
 (`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
-slower up and down the screen than across it, at 0.643 of it 59 px a second beside 92, while she covers as much ground,
+slower up and down the screen than across it, at 0.643 of it 80 px a second beside 124, while she covers as much ground,
 takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
 Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. Nothing
 measures by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`). Both ship at 1, where a px up the screen is a px
 across it.
 
 **What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
-ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 77 px a second). A finger is
+ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 104 px a second). A finger is
 turned to the ground before it presses (`Stroller.press_for()`), so she goes exactly where a tap or the joystick points.
 
 Controls: arrow keys or WASD to walk, hold **Shift** to run, **Esc** to pause. There is no
@@ -525,7 +531,7 @@ Three things about it that only show up by walking a rig down a real pavement an
 meter, none of which a data-level test can see:
 
 - **Somebody bumped along their own line of travel steps aside**, rather than being pushed
-  further along it. She walks at 92 and they walk at 60, so pushing them straight ahead
+  further along it. She walks at 124 and they walk at 60, so pushing them straight ahead
   separates nobody: it ploughs a wedge of pedestrians down the pavement in front of her, all of
   them permanently in contact and permanently loud.
 - **A contact startles once, not once per frame.** `CrowdAgent.touching` is the hysteresis.
@@ -627,8 +633,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 
    | Road | At least, to be fair | The horn |
    | --- | --- | --- |
-   | 96px | `96 × 2 / 92 = 2.09 s` | 2.2 s |
-   | 128px | 2.78 s | 2.9 s |
+   | 96px | `96 × 2 / 124.2 = 1.55 s` | 2.2 s |
+   | 128px | 2.06 s | 2.9 s |
 
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
    toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
@@ -642,8 +648,9 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    her, which may still sound its horn as it passes, or one turning off its line, round or into a side
    street, short of where she stands on it, which is silent. One whose turn swings its strike over her
    beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
-   it, its turn already begun included. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
-   of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
+   it, its turn already begun included. Every horn is 2.7 walks across the road (`Tuning.CAR_HORN_CROSSINGS`), more than the two it has to be, with 0.11 s
+   over them (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth of a second: the rest is time to notice and to choose, which
+   walking faster does not shorten. The horn is itself a jolt (~8 points), so a near miss costs something even when it
    stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
    horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
    strike and the give-way scan use. `tests/test_tuning_fairness.gd`'s traffic check holds all of it,
@@ -1443,7 +1450,7 @@ after the first second.
 Two rules answer it, and they are the same rule twice: the contract restated as geometry.
 
 - **`PursuitSpec.standoff()`.** The telegraph is spent closing to `standoff_reach() + speed ×
-  PURSUIT_REACTION` (the reach is the inner radius unless a row catches at a reach of its own; the alley robber catches at 26px and his lunge is measured from 38px, `PursuitSpec.lunge_reach()`, so his stand-off is 116px) and *holding* it, lunging the moment she walks in, because she will: it is sited in
+  PURSUIT_REACTION` (the reach is the inner radius unless a row catches at a reach of its own; the alley robber catches at 26px and his lunge is measured from 38px, `PursuitSpec.lunge_reach()`, so his stand-off is 143px) and *holding* it, lunging the moment she walks in, because she will: it is sited in
   front of her and forward is where she was going. Clamping the approach at zero instead leaves the
   contract true of the dog and false of the encounter — it stands politely still while she closes
   the gap herself.
@@ -1456,14 +1463,14 @@ Two rules answer it, and they are the same rule twice: the contract restated as 
 **A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where
 he may be put down**: `PursuitSpec.least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what
 she walks in her `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him
-(`WALK_SPEED² / (2 × ACCELERATION)`), 120px for the robber's 38px lunge. The vehicle that lets him out
+(`WALK_SPEED² / (2 × ACCELERATION)`), 141px for the robber's 38px lunge. The vehicle that lets him out
 does not stop while a place he may get out is nearer her (`EventInvestigation`), and
 `Tuning.validate_pursuit()` refuses a copy that keeps less or whose notice ends before she can be running
 away. It is priced for her walking at him; her running at him is the case it does not price, as
 `standoff()` does not.
 
-`charging_dog` is 130px/s and intensity 12 for two reasons worth keeping. 130 is *symmetric*:
-walking loses 38px a second and running gains 38, which is the version of "opposite outcomes" a
+`charging_dog` is 175.5px/s and intensity 12 for two reasons worth keeping. 175.5 is *symmetric*, halfway between her
+walk and her run: walking loses 51px a second and running gains 51, which is the version of "opposite outcomes" a
 player can feel. And it is lethal — it does not also need to be the loudest thing in act I.
 
 ### Why the break-off is a rate and not a distance
@@ -1488,17 +1495,17 @@ nought seconds:
 
 | she | outcome | cost |
 | --- | --- | ---: |
-| turns and runs at the lunge | it gives up 1.1s later, 68px at the closest | 0.86s of running, **12 points** |
-| dithers 0.1s, then runs | it gives up, 45px at the closest | 0.86s, 12 points |
+| turns and runs at the lunge | it gives up once she has gained for 0.35s, 81px at the closest | 1.1s of running, **15 points** |
+| dithers 0.1s, then runs | it gives up, 46px at the closest | 1.0s, 14 points |
 | dithers 0.2s or more | caught | the day |
 | walks away | caught | the day |
 | stands still | caught | the day |
 
 **The price of the answer is flat, and that is the design**: running from a thing that follows costs
-about a tenth of the meter, and hesitating costs the day. What reacting sooner buys is margin — 68px
-against 45 — rather than a discount.
+about a seventh of the meter, and hesitating costs the day. What reacting sooner buys is margin — 81px
+against 46 — rather than a discount.
 
-**The open question is the window at the lunge**, which the table puts between 0.1s and 0.2s. She is
+**The open question is the window at the lunge**, which the table puts between 0.15s and 0.2s. She is
 walking *into* the thing at that instant, so the gap closes at its chase speed plus `WALK_SPEED` and the
 stand-off is worth about a third of the `PURSUIT_REACTION` it was bought with; reversing a walk into
 a run costs another 0.37s on top. A player answers during the **telegraph**, where the dog is
@@ -2086,7 +2093,7 @@ of it, another comes up from the foot `EventCatalogue.FINALE_PURSUER_RESPAWN_SEC
 as she is in the building. The answer is the one the row is built around — step through the
 nearest corridor door and let him pass. **A place sets him off** *(minty-dolphin #852, the player:
 "The stair guard can become a charger that is triggered by a location if necessary")*: he is not in
-the world until she comes within 426px of the foot of the shaft *(inbox #764 in minty-lemur, inbox
+the world until she comes within 420px of the foot of the shaft *(inbox #764 in minty-lemur, inbox
 #782 in minty-lemur)*, and walking into that place puts his badge up and brings him there on the same
 tick, already running, with no warning clock *(inbox #788 in minty-lemur, the player: "No delay, as
 on main")*; inside the place already when he may come, his badge is up alone for a second first.
@@ -2193,8 +2200,8 @@ for viewers)*. One the bag stood on a street is set off as she comes within
 points at it for a second, and then it goes off there, but only while it and the crater it leaves
 are wholly out of her sight, so neither a bang nor a crater ever appears in her view. The distance
 is its field's reach (`EventCatalogue.FINALE_EXPLOSION_HEARD_WITHIN`) and as far again as she runs
-in its badge and its bang, so heading straight at one, at a walk or a run, she hears none of its
-bang, and the badge never comes down with nothing after it. The crater is laid the moment it goes
+in its badge and its bang, but no farther than events are streamed (`Tuning.EVENT_STREAM_RADIUS`, 900px), so heading
+straight at one at a walk she hears none of its bang, at a run the edge of its last half second, and the badge never comes down with nothing after it. The crater is laid the moment it goes
 off. As it goes off the city's light is lifted toward
 `Palette.ESCAPE_FLASH_LIGHT`, the light a hallway of the building lifts to while its windows flash,
 by `FlashRhythm.NEAR_PEAK`, rising in a twentieth of a second and dying away eased over

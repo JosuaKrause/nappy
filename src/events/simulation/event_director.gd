@@ -1581,8 +1581,8 @@ func _roll_interval() -> float:
 ## sited while she walked east or west had no offscreen phase at all — it appeared already on
 ## screen. `Offscreen.lead()`, asked for the heading, the closing speed and `def.warned_for()`, asks the real
 ## question instead: how far to the edge of the view *this* heading actually reaches, plus how far
-## it and she together cover in the row's own notice — for `charging_dog` at 130px/s pursuing,
-## closing at 130 + `WALK_SPEED` (92) = 222px/s, `EventDef.warned_for()` of 0.5s buys 111px, sized
+## it and she together cover in the row's own notice — for `charging_dog` at 175.5px/s pursuing,
+## closing at 175.5 + `WALK_SPEED` (124) = 300px/s, `EventDef.warned_for()` of 0.5s buys 150px, sized
 ## against playtest 20's own measurement of how much closing an evasion needed. `WarningSpec`'s badge
 ## notice (`_badge_notice`) says why the dog carries a different notice than the rest of the catalogue,
 ## and its own `telegraphs_for()` is what pays for the longer approach.

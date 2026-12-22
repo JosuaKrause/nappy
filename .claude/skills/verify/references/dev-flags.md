@@ -24,7 +24,7 @@ somewhere.
   from north, and the pair of `@`s is a delimiter rather than decoration: a bearing's digits would
   otherwise run into the next step's. Every step presses both `move_*` axes at fractional strength
   through the same call the touch scheme uses, so the vector stays unit length and the rig walks at
-  `Tuning.WALK_SPEED` (92px/s) — **a step must never press a vector shorter than one**, which is
+  `Tuning.WALK_SPEED` (124px/s) — **a step must never press a vector shorter than one**, which is
   the rule `tests/test_touch.gd` holds for every input path. A malformed step fails the whole
   script rather than being skipped, because a script that silently drops one walks a different
   route than the one asked for. Three more shapes, for a trailer shot's path of several legs

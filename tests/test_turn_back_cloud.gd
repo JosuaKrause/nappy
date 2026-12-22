@@ -48,7 +48,7 @@ class _Bubble extends ThoughtBubble:
 		pass
 
 ## How fast she walks round the body's corner, in px/s, as she walks in play.
-const WALK_SPEED := 92.0
+const WALK_SPEED := Tuning.WALK_SPEED
 
 func run(t: TestRunner) -> void:
 	await _test_a_second_press_under_the_standing_cloud_is_the_one_the_cloud_follows(t)

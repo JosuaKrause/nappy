@@ -112,14 +112,14 @@ const _RESOLVE_TIMEOUT := 2.0
 ## `is_open()`/`is_obstructed()` pair per waypoint still ahead) to ask for on every frame.
 const _REPLAN_INTERVAL := 0.5
 
-## Below this in one `_REPLAN_INTERVAL` is "not really moving" — a sixth of `Tuning.WALK_SPEED`
-## (92px/s) times the interval, well under what an unobstructed leg covers, so a genuine stall
+## Below this in one `_REPLAN_INTERVAL` is "not really moving" — an eighth of `Tuning.WALK_SPEED`
+## (124px/s) times the interval, well under what an unobstructed leg covers, so a genuine stall
 ## (a crowd she cannot press through, a body she has fetched up against) is caught within a couple
 ## of checks even where every tile involved still answers `is_open()`.
 const _STUCK_DISTANCE := 8.0
 
 ## Further than this in one physics frame is a teleport, not a step — a tile, where walking covers
-## `Tuning.WALK_SPEED` (92px/s) over a sixtieth of a second, about a pixel and a half.
+## `Tuning.WALK_SPEED` (124px/s) over a sixtieth of a second, about two pixels.
 const _TELEPORT_DISTANCE := Tuning.TILE_SIZE * 1.0
 
 var _map: CityMap

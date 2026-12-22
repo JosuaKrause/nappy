@@ -300,7 +300,7 @@ func way_to(mover: Mover, sight: Mover) -> ChaseWay:
 # -------------------------------------------------------------------- chases ---
 
 ## How finely `reaches()` walks a chase, in px: an eighth of a tile, finer than a chase's own step
-## at 30 frames a second (130px/s, about 4.3px).
+## at 30 frames a second (175.5px/s, about 5.9px).
 const REACH_STEP := Tuning.TILE_SIZE / 8.0
 
 ## **Whether the chase `mover` takes from `from` reaches somebody standing at `to`** within `limit`

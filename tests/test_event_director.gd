@@ -1991,7 +1991,8 @@ func _test_the_edge_of_her_view_is_found_to_the_step(t: TestRunner) -> void:
 		var at := (due[1] as PackedVector2Array)[0]
 		var gap := view.placement_view().position.y - (at.y + drawing.end.y)
 		worst = maxf(worst, gap)
-		if gap < 0.0:
+		# Less than a thousandth of a px in is his edge on hers, two places in 32-bit numbers.
+		if gap < -0.001:
 			wrong.append(float(in_view))
 	t.check(wrong.is_empty(), "he is sent, out of her view, with her view at every px of her room (wrong at %s)" % [wrong])
 	t.check(worst <= 4.0 + VisibleView.CLEAR_MARGIN,
