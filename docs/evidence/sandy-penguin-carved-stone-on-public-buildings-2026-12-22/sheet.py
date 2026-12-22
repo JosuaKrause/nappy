@@ -142,10 +142,14 @@ class Front:
         return self.size[1] - OVER_THE_HEAD - 16
 
 
-def whole(carved, bays, floors, tiles, brick, reach=16):
-    """A building of set B from the street with all its roof: `tiles` deep, and `reach` px over the sidewalk behind."""
+NOTCHES = 8  # what the teeth at the back stand over the roof's last row
+
+
+def whole(carved, bays, floors, tiles, brick, reach=16, notches=NOTCHES):
+    """A building of set B from the street with all its roof: `tiles` deep, and with its teeth `reach` px over the
+    sidewalk behind, so that the roof itself ends `notches` px before that."""
     front, points, tile = Front(carved, bays, floors, brick, "castle"), ground_points(carved), BAY // 2
-    width, deep = bays * BAY, tiles * tile + reach
+    width, deep = bays * BAY, tiles * tile + reach - notches
     made = Image.new("RGBA", (width + 48, deep + floors * FLOOR + 90), (*GROUND, 255))
     x0, head = 24, 40 + deep
     ImageDraw.Draw(made).rectangle((x0, 40, x0 + width - 1, head), fill=ROOF)
@@ -192,6 +196,36 @@ def sheet(rows, scale=1, head=""):
             x += picture.width + gap
         y += tall + line + gap
     return made
+
+
+def photographed(name, box, high):
+    """A piece of a photograph of `docs/reference/`, `high` px high."""
+    piece = Image.open(ROOT / "docs/reference" / f"{name}.jpg").convert("RGBA").crop(box)
+    return piece.resize((round(piece.width * high / piece.height), high), Image.Resampling.LANCZOS)
+
+
+def before_and_now(before, now):
+    """Set B before and now, at the game's size and three times as large, with what it is after beside it, and one whole
+    building with its roof."""
+    fronts = [Front(carved, 4, 3, YELLOW, "castle").on_the_street() for carved in (before, now)]
+    heads = [f.crop((0, 0, f.width, 170)) for f in fronts]
+    three = [h.resize((h.width * 3, h.height * 3), Image.Resampling.NEAREST) for h in heads]
+    eagle, corner = "rooftop-eagle-parapet-01", "facade-art-deco-parapet-carvings-01"
+    photos = [
+        (photographed(eagle, (25, 175, 140, 315), 420), "photo: the eagle on a parapet's corner"),
+        (photographed(corner, (245, 495, 375, 665), 420), "photo: the eagle under the giant heads"),
+        (photographed(corner, (0, 235, 320, 475), 420), "photo: the notched parapet"),
+    ]
+    return sheet(
+        [
+            photos,
+            [(three[1], "now, three times as large")],
+            [(three[0], "before, three times as large")],
+            [(fronts[0], "before, at the game's size"), (fronts[1], "now, at the game's size")],
+        ],
+        1,
+        "B: the crouched eagles and the notches after the photographs",
+    )
 
 
 NAMES = {

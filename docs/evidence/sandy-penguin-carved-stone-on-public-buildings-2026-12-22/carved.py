@@ -33,8 +33,9 @@ import drawing  # noqa: E402
 import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
-from drawing import Scene, blend, save, up  # noqa: E402
+from drawing import Scene, blend, save, smaller, up  # noqa: E402
 from fronts import BAY, STONE, STONE_DARK  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 LIGHTER = blend(STONE, "ffffff", 0.10)
 FIELD = blend(STONE, STONE_DARK, 0.75)  # the ground of a relief, a little darker than what stands out of it
@@ -290,18 +291,34 @@ def eagle(scene, middle, plate=False):
 NOTCH = 16.0  # a tooth of the notched edge and the gap beside it; a bay begins and ends in the middle of a gap
 
 
+def tooth(scene, low, high, z, color=STONE):
+    """One tooth of the notched edge, from the corner `low` to the corner `high`, (x, y), on the stone at the height `z`:
+    a block with a groove down its face, a step in from it all round, and a smaller block under a sloped cover, as the
+    piers of the photographed parapet end."""
+    (a, c), (b, d) = low, high
+    light, middle = blend(color, "ffffff", 0.08), (a + b) / 2
+    scene.thing(4, 2)
+    scene.box((a, c, z), (b, d, z + 5.4), color, 0.4)
+    scene.thing(1, 1)
+    scene.box((middle - 0.8, c - 0.15, z + 0.2), (middle + 0.8, c + 0.6, z + 4.8), blend(color, "2c2422", 0.4))
+    scene.thing(3, 2)
+    scene.box((a + 1.2, c + 1.2, z + 5.4), (b - 1.2, d - 0.6, z + 8.2), light, 0.3)
+    scene.thing(2, 1)
+    cover = [(d - 0.4, z + 8.2), (c + 1.0, z + 8.2), (c + 1.0, z + 8.6), (c + 2.4, z + 9.5), (d - 0.4, z + 9.5)]
+    scene.molding(a + 0.9, b - 0.9, cover, light)
+
+
 def teeth(scene, x0, x1, color=lambda _k: STONE, gone=()):
-    """The teeth of the notched edge, each a block with a cover that sheds the rain, on the ledge."""
+    """The teeth of the notched edge on the ledge, and between two of them a low panel with a carved boss."""
     z = up(LEDGE) + 11.2
     for k in range(math.floor(x0 / NOTCH), math.ceil(x1 / NOTCH)):
-        if k in gone:
-            continue
-        a, b, stone = k * NOTCH + 3.4, (k + 1) * NOTCH - 3.4, color(k)
-        scene.thing(5, 2)
-        scene.box((a, -6.2, z), (b, 0.4, z + 8.6), stone, 0.3)
-        scene.thing(4, 2)
-        cover = [(1.2, z + 8.6), (-7.0, z + 8.6), (-7.0, z + 10.2), (-3.0, z + 12.4), (1.2, z + 11.4)]
-        scene.molding(a - 0.9, b + 0.9, cover, blend(stone, "ffffff", 0.08))
+        stone = color(k)
+        scene.thing(3, 1)
+        scene.box((k * NOTCH - 3.4, -3.4, z), (k * NOTCH + 3.4, 0.4, z + 2.6), blend(stone, STONE_DARK, 0.5), 0.3)
+        scene.thing(2, 1)
+        scene.ball((k * NOTCH, -3.6, z + 1.4), (2.0, 1.0, 1.2), blend(stone, "ffffff", 0.08), around=10, down=6)
+        if k not in gone:
+            tooth(scene, (k * NOTCH + 3.4, -6.4), ((k + 1) * NOTCH - 3.4, 0.4), z, stone)
 
 
 def notched(scene):
@@ -321,30 +338,25 @@ def burnt_notched(seed, gone):
 
 # ---------------------------------------------------------------------------------- round the roof ---
 
-# The notched edge along a roof's two sides and its back. The roof lies level at the height 0 here, its ground point is
-# in px of the screen, and the sun stands to the east, as for the bars of a ground floor, so that a tooth throws a short
-# shade to the west. A side is seen from above with the front of each tooth, the back from its inside.
+# The notched edge along a roof's two sides and its back. The roof lies level at the height 0 here, and its ground point is
+# in px of the screen. A side is seen from above with the front of each tooth, the back from its inside. The stone is lit
+# from the street, as all of a front is; the shade it throws on the roof is another light's, the one every other thing on
+# a roof throws its shade by (`RoofSilhouettes.FALL`): 0.65 px to the west and 0.65 to the south for each px of height.
+FALL = 0.65
+ROOF_SUN = Vector((FALL * drawing.C, FALL * drawing.C / drawing.S, 1.0)).normalized()
 TILE = 32
 ACROSS = drawing.S  # the px on the screen of one unit of a level thing's depth
 RISES = 9.2  # how far the ledge at the wall's head stands over the roof
 LIP = 2 * TILE  # the row of the roof's end that the back is rendered at
 
 
-def tooth(scene, low, high, color=STONE):
-    """One tooth on the stone round the roof, from the corner `low` to the corner `high`, (x, y), with its cover."""
-    (a, c), (b, d) = low, high
-    scene.thing(4, 2)
-    scene.box((a, c, RISES), (b, d, RISES + 8.6), color, 0.3)
-    scene.thing(3, 2)
-    scene.box((a - 0.7, c - 0.7, RISES + 8.6), (b + 0.7, d + 0.7, RISES + 10.6), blend(color, "ffffff", 0.08), 0.6)
-
-
 def on_a_roof(build):
-    """A scene with the level roof under what `build(scene)` adds, of which a picture keeps the shade alone."""
+    """A scene with the level roof under what `build(scene)` adds, of which a picture keeps the shade alone, by the
+    light of `ROOF_SUN`."""
 
     def built():
         scene = Scene()
-        scene.sun = houses.SIDE_SUN
+        scene.shades_by = ROOF_SUN
         build(scene)
         scene.thing(0, 0)
         scene.box((-kit.BEYOND, -300.0, -1.0), (TILE + kit.BEYOND, 500.0, 0.0), kit.PLAIN, kind="wall")
@@ -360,7 +372,7 @@ def side(scene, east):
     scene.box((x0, -200.0, 0.0), (x1, 400.0, RISES), STONE)
     for k in range(-6, 14):
         middle = (k + 0.5) * NOTCH / ACROSS
-        tooth(scene, (x0 + 0.4, middle - 4.4), (x1 - 0.4, middle + 4.4))
+        tooth(scene, (x0 + 0.4, middle - 4.4), (x1 - 0.4, middle + 4.4), RISES)
 
 
 def back_edge():
@@ -369,12 +381,12 @@ def back_edge():
 
 
 def back(scene):
-    """The stone along the back, its teeth over those of the front."""
+    """The stone along the back, its teeth over those of the front. They end 8 px over the roof's last row."""
     outer = back_edge()
     scene.thing(4, 2)
     scene.box((-kit.BEYOND, outer - 7.4, 0.0), (TILE + kit.BEYOND, outer, RISES), STONE)
     for k in range(-6, 8):
-        tooth(scene, (k * NOTCH + 3.4, outer - 7.0), ((k + 1) * NOTCH - 3.4, outer - 0.4))
+        tooth(scene, (k * NOTCH + 3.4, outer - 7.0), ((k + 1) * NOTCH - 3.4, outer - 0.2), RISES)
 
 
 def corner(scene, east):
@@ -383,7 +395,7 @@ def corner(scene, east):
     x0, x1 = (TILE - 12.6, TILE) if east else (0.0, 12.6)
     scene.thing(4, 2)
     scene.box((x0 if east else 0.0, outer - 12.6, 0.0), (x1, outer, RISES), STONE)
-    tooth(scene, (x0 + 0.4, outer - 12.0), (x1 - 0.4, outer - 0.4))
+    tooth(scene, (x0 + 0.2, outer - 12.0), (x1 - 0.2, outer - 0.2), RISES)
 
 
 # ---------------------------------------------------------------------------------- the heads on their piers ---
@@ -483,48 +495,66 @@ def ledge_lion(scene, x):
 
 
 def gargoyle(scene, x):
-    """A beast crouched on the ledge that leans out over the street, its forepaws on the edge, its head with a long
-    snout turned to the west. A bracket under it takes most of the shade it throws, so little of it is on the wall."""
-    z = up(LEDGE) + 11.4
-    for k, (half, out) in enumerate(((8.0, 8.4), (6.0, 6.4), (3.6, 4.0))):
+    """An eagle crouched on a carved base over the ledge, after the one on the corner of the photographed parapet: its
+    wings folded and their shoulders drawn up behind its neck, their long feathers down to the base, its head bent
+    forward with the hooked beak, its talons on the base's edge. It is turned to the west and a little to the street, so
+    that the head and the beak stand clear of the body."""
+    z = up(LEDGE) + 13.4
+    for low, high, half, out in ((-3.0, 0.0, 12.0, 13.0), (-10.4, -3.0, 9.8, 10.6), (-13.4, -10.4, 7.0, 7.4)):
         scene.thing(4, 2)
-        scene.box((x - half, -out, z - 15.0 - 4.4 * k), (x + half, 1.0, z - 10.6 - 4.4 * k), STONE, 0.5)
-    for side in (-1, 1):
-        scene.thing(4, 2)
-        scene.ball((x + side * 7.0, -1.6, z + 6.4), (4.6, 5.2, 7.0), STONE, around=14, down=10)  # the haunches
-    scene.thing(4, 2)
-    back = [(x, 1.0, z + 9.0), (x, -4.0, z + 13.4), (x, -9.0, z + 13.0), (x - 0.8, -13.0, z + 11.0)]
-    scene.tube(back, [5.4, 7.0, 7.0, 5.0], LIGHTER, 14)
-    for k in range(5):  # the ridge of its back
+        scene.box((x - half, -out, z + low), (x + half, 1.0, z + high), LIGHTER if low == -3.0 else STONE, 0.5)
+    for k in range(-1, 2):  # the leaves carved on the base
         scene.thing(2, 1)
-        scene.ball(
-            (x, 0.4 - 2.6 * k, z + 17.0 + 3.2 * math.sin(0.5 + 0.5 * k)), (1.3, 1.5, 2.0), STONE, around=8, down=6
-        )
-    for side in (-1, 1):
-        scene.thing(4, 2)
-        scene.ball((x + side * 7.0, -9.4, z + 9.4), (4.0, 4.2, 5.2), LIGHTER, around=14, down=10)  # the shoulders
-        scene.thing(3, 2)
-        scene.tube([(x + side * 7.8, -10.4, z + 6.4), (x + side * 8.2, -9.6, z + 1.0), (x + side * 8.2, -9.0, z - 3.4)],
-                   [3.0, 2.3, 2.1], STONE, 10)  # fmt: skip
-        scene.ball((x + side * 8.2, -9.8, z - 4.0), (3.0, 2.4, 2.0), STONE, around=10, down=6)
-    # The head: the skull, the snout with its open jaw, the brow and two ears laid back.
-    hx, hy, hz = x - 2.2, -17.0, z + 12.4
+        scene.ball((x + 5.6 * k, -10.6, z - 6.7), (2.2, 0.9, 2.9), LIGHTER, around=12, down=8)
+
+    turn = math.radians(62)
+    ahead, aside = (-math.sin(turn), -math.cos(turn)), (math.cos(turn), -math.sin(turn))
+
+    def at(u, v, high):
+        """The point `u` ahead of the bird's middle, `v` to its side toward the street, `high` over the base."""
+        u, v = u * 0.92 + 0.6, v * 0.92
+        return (x + 1.6 + ahead[0] * u + aside[0] * v, -5.4 + ahead[1] * u + aside[1] * v, z + high * 0.92)
+
+    def turned_ball(where, radii, color, around=16, down=10):
+        scene.ball(at(*where), radii, color, turn=math.atan2(ahead[1], ahead[0]), around=around, down=down)
+
+    for v in (-4.6, 4.6):  # the far wing, then all of the body, then the near one, each a fan of long feathers
+        if v > 0:
+            for foot in (-3.0, 3.0):
+                scene.thing(3, 2)  # a thigh in its feathers, the foot and its talons over the edge
+                turned_ball((3.0, foot, 7.0), (4.2, 3.2, 5.6), STONE)
+                for k in (-1, 0, 1):
+                    scene.thing(2, 1)
+                    toe = [at(4.0, foot + 1.5 * k, 1.8), at(8.0, foot + 2.0 * k, 1.4), at(9.6, foot + 2.2 * k, -1.0)]
+                    scene.tube(toe, [1.3, 1.2, 0.5], LIGHTER, 8)
+            scene.thing(4, 2)
+            scene.tube([at(-3, 0, 4), at(1, 0, 11), at(4.4, 0, 19), at(5.4, 0, 26), at(7.4, 0, 31)],
+                       [4.6, 6.2, 6.0, 4.6, 4.0], LIGHTER, 16)  # fmt: skip
+            for row, high in enumerate((24.0, 20.0, 16.0, 12.0)):  # rows of feathers down its breast
+                for k in range(3):
+                    scene.thing(1, 1)
+                    round_it = math.radians(-10 + 34 * k + 17 * (row % 2))
+                    out, middle = (5.0, 6.2, 6.4, 6.0)[row], (5.0, 4.2, 2.6, 1.2)[row]
+                    where = (middle + out * math.cos(round_it), out * math.sin(round_it), high)
+                    turned_ball(where, (1.2, 1.5, 2.2), STONE, 10, 8)
+        for k in range(4):
+            share = k / 3
+            scene.thing(4, 3)
+            top, low = at(-1.6 - 2.0 * share, v, 27.0 - 1.0 * share), at(-1.0 - 11.5 * share, v * 0.9, 6.5 - 6.0 * share)
+            out = at(-0.8 - 8.6 * share, v * 1.3, 16.5)
+            scene.tube([top, out, low], [2.8, 3.1, 0.9], FIELD if k % 2 else LIGHTER, 10)
+        scene.thing(5, 3)  # the wing's shoulder, drawn up
+        turned_ball((-2.2, v * 1.15, 25.6), (4.6, 2.9, 6.0), LIGHTER)
+    # The head: a flat crown, the brow over a hollow eye, and the hooked beak.
     scene.thing(4, 2)
-    scene.ball((hx, hy, hz), (5.4, 5.2, 5.0), LIGHTER, around=16, down=10)
+    turned_ball((9.0, 0, 32.4), (5.0, 3.9, 3.9), LIGHTER)
     scene.thing(3, 1)
-    scene.tube([(hx - 2.6, hy - 2.6, hz + 0.4), (hx - 7.6, hy - 5.4, hz - 0.6), (hx - 10.4, hy - 6.8, hz - 1.0)],
-               [3.6, 2.8, 2.4], LIGHTER, 10)  # fmt: skip
-    scene.thing(2, 1)
-    scene.tube([(hx - 2.0, hy - 2.6, hz - 4.6), (hx - 8.4, hy - 5.4, hz - 6.2)], [2.2, 1.4], STONE, 8)
+    beak = [at(12.4, 0, 32.4), at(15.0, 0, 31.8), at(16.6, 0, 29.8), at(16.2, 0, 27.0)]
+    scene.tube(beak, [2.7, 2.3, 1.6, 0.4], STONE, 10)
     scene.thing(1, 1)
-    scene.tube([(hx - 2.0, hy - 3.8, hz - 2.8), (hx - 8.6, hy - 6.6, hz - 3.8)], [1.3, 0.8], HOLLOW, 7)
-    scene.ball((hx - 11.0, hy - 8.0, hz + 0.6), (1.2, 1.2, 1.0), HOLLOW, around=8, down=6)
-    scene.ball((hx - 2.6, hy - 5.0, hz + 2.0), (1.2, 0.9, 1.0), HOLLOW, around=8, down=6)
-    for side, reach in ((-1, 3.4), (1, 6.0)):
-        scene.thing(3, 1)
-        scene.tube(
-            [(hx + side * 2.8, hy + 0.6, hz + 3.6), (hx + side * reach, hy + 2.8, hz + 10.6)], [2.4, 0.4], STONE, 8
-        )
+    turned_ball((10.6, 3.3, 32.6), (1.8, 1.1, 1.5), HOLLOW, 10, 8)
+    scene.thing(2, 1)
+    scene.tube([at(8.0, 3.4, 34.8), at(11.0, 3.6, 34.8), at(13.4, 2.4, 33.8)], [0.8, 1.1, 0.7], STONE, 7)
 
 
 # ---------------------------------------------------------------------------------- the parts ---
@@ -583,7 +613,7 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
         MIDDLE,
     )
     PARTS[f"lion{_end}"] = (at_the_head(_of(lambda s: ledge_lion(s, MIDDLE))), 20, HEAD - 14, (24, 32), HEAD, MIDDLE)
-    PARTS[f"gargoyle{_end}"] = (at_the_head(_of(lambda s: gargoyle(s, MIDDLE))), 12, HEAD - 26, (40, 60), HEAD, MIDDLE)
+    PARTS[f"gargoyle{_end}"] = (at_the_head(_of(lambda s: gargoyle(s, MIDDLE))), 12, HEAD - 26, (40, 68), HEAD, MIDDLE)
     # Round the roof: a tile of a side, a tile of the back and its two ends. A side's ground point is the south-west
     # corner of its tile, that of the back and of a corner is on the roof's last row,
     # at the west end of its tile.
@@ -596,6 +626,23 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
     ):
         _line = LIP if _foot else 0
         PARTS[f"{_name}{_end}"] = (on_a_roof(_of(_build)), _west, _foot, _size, _line, _along)
+
+
+class Carved:
+    """One part's picture: the stone by the light of the fronts and, for what stands on a roof, the shade it throws there
+    by the roof's own. The two renders are of one scene, so what is stone in the one is stone in the other; of a wall or a
+    roof a picture has the shade alone, which is black."""
+
+    def __init__(self, name, folder, samples):
+        build, west, foot, size, _line, _along = PARTS[name]
+        scene = build()
+        part = kit.Part(scene, west, foot, size, folder, samples)
+        self.whole, fine = part.whole, part.fine
+        if hasattr(scene, "shades_by"):
+            scene.sun = scene.shades_by
+            level = ~fine[..., :3].any(axis=2)
+            fine[level] = kit.Part(scene, west, foot, size, folder, samples).fine[level]
+        self.small = smaller(fine)
 
 
 def ground_point(name):
@@ -628,8 +675,7 @@ def main():
     for folder in filter(None, (options.out, options.fine)):
         folder.mkdir(parents=True, exist_ok=True)
     for name in options.only or PARTS:
-        build, west, foot, size, _line, _along = PARTS[name]
-        part = kit.Part(build(), west, foot, size, options.out, options.samples)
+        part = Carved(name, options.out, options.samples)
         save(part.small, options.out / f"{name}.png")
         if options.fine:
             save(part.whole, options.fine / f"{name}.png")
