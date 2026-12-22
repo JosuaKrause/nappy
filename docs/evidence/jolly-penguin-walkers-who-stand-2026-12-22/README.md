@@ -8,7 +8,8 @@ speckled-marmot). Shown the two clips below, the player answered, direct quote: 
 (inbox #2601 in misty-hare).
 
 **Claim.** In the running game a standing walker's picture changes while they stand, two who stand side by side do not move in step, nobody
-walks elsewhere than before, and on a desktop computer no time that can be told from the runs without it is spent. **Limits.** Few seeds,
+walks elsewhere than before. The motion's own work is a few microseconds a tick; with a real window, day 1's frames nevertheless took
+about 1 ms longer with it, for a cause not found ("Redraws and frame time"). **Limits.** Few seeds,
 one busy desktop computer, and **no phone**. The before and the now of the clips and of the frame records are the same tree with one part
 swapped, not two releases. Who stands how often is not measured: the counts are of a few runs with a player who stands or walks blind.
 
@@ -17,9 +18,10 @@ swapped, not two releases. Who stands how often is not measured: the counts are 
 
 - The clips: before is `src/crowd/walker_look.gd` and `walker_figure.gd` of `45dff8d6cc770be38698e2abce31c638a28c0e2b` over the tree of
   `0e5a63a0b413fb7548768c630703453b70639e1b`, now is that tree.
-- The frame records: `7aa6c862df0f9926540690a6abaaaf6934ce61c1` for runs 1 to 3 and `ec9ada78fc9ba948b63fb6ffa937529eca5e2400` for runs 7
-  to 13. "Off" is that tree with the one line of `walker_look.gd` that runs the motion (`_motion.run_on(…)`) commented out, so a stander
-  keeps the first standing picture.
+- The frame records: day 4's pairs and day 1's runs 1 to 3 at `7aa6c862df0f9926540690a6abaaaf6934ce61c1`, runs 7 to 13 at
+  `ec9ada78fc9ba948b63fb6ffa937529eca5e2400`, and every later run at `791f5fa820238d050c70609d179062f4b71d1270`. "Off" is that tree
+  with the one line of `walker_look.gd` that runs the motion (`_motion.run_on(…)`) commented out, so a stander keeps the first standing
+  picture.
 
 ## What is in the folder
 
@@ -69,27 +71,29 @@ crowd's redraws a second move with the frame rate.
 Day 4, three pairs of runs, the mean of the three, off / on: the rest of the process step 0.54 / 0.53 ms, drawing 0.57 / 0.57 ms, the
 renderer 5.53 / 6.03 ms (the pairs differ by +0.78, +0.78 and -0.07 ms), the median of a frame's work 14.47 / 14.64 ms, draw calls equal.
 
-Day 1, ten pairs, each off / on in ms. "First" is the side run first in the pair; runs 4 to 6 were stopped and are not used. The load is
-the machine's one-minute load after each run, on 24 cores.
+Day 1, the median of a frame's work, "on" less "off" in ms, pair by pair. Runs 4 to 6 were stopped and are not used. The load is the
+machine's one-minute load on 24 cores.
 
-| Pair | First | Frame's work, median | Drawing, mean | Rest of the process step, mean | Load |
-|---|---|---|---|---|---|
-| 1 | off | 17.48 / 18.06 | 1.198 / 1.227 | 0.636 / 0.658 | 7.3 / 7.8 |
-| 2 | off | 15.85 / 18.48 | 1.261 / 1.363 | 0.663 / 0.768 | 8.0 / 7.4 |
-| 3 | off | 16.82 / 18.19 | 1.247 / 1.264 | 0.665 / 0.666 | 6.8 / 6.6 |
-| 7 | on | 18.61 / 20.17 | 1.603 / 1.642 | 1.041 / 1.026 | 12.6 / 9.6 |
-| 8 | on | 18.33 / 19.12 | 1.557 / 1.631 | 1.021 / 1.022 | 16.0 / 13.7 |
-| 9 | on | 36.98 / 21.10 | 3.501 / 2.176 | 4.036 / 1.541 | 35.0 / 21.1 |
-| 10 | on | 18.57 / 18.67 | 1.497 / 1.515 | 0.824 / 0.859 | 12.8 / 12.9 |
-| 11 | off | 20.12 / 19.63 | 1.699 / 1.607 | 0.956 / 0.903 | 14.9 / 13.4 |
-| 12 | on | 28.86 / 40.08 | 3.576 / 4.533 | 2.947 / 4.015 | 30.3 / 27.1 |
-| 13 | off | 25.47 / 26.96 | 3.108 / 3.010 | 2.395 / 2.388 | 28.6 / 26 |
+| Series | Which side ran first | Load | On less off, each pair | On higher in |
+|---|---|---|---|---|
+| Runs 1 to 3 | off | 7 to 8 | +0.58, +2.63, +1.37 | 3 of 3 |
+| Runs 7 to 13 | on in 7 to 10 and 12, off in 11 and 13 | 10 to 35 | +1.56, +0.79, -15.88, +0.10, -0.49, +11.22, +1.49 | 5 of 7 |
+| Runs 14 to 18 | turning, on in 14 | 7 to 12 | -0.39, +0.55, +1.14, +0.29, +2.18 | 4 of 5 |
+| Six rounds of three | turning | 10 to 27 | +1.46, +1.02, +0.30, +1.66, +3.88, +2.30 | 6 of 6 |
 
-**What it shows.** The frame's work is higher with the motion in eight of the ten pairs and lower in two, and running "on" first does not
-turn it round (pairs 7, 8 and 10). The differences are small beside what one side moves by between rounds, pairs 9 and 12 were taken in a
-load spike and compare nothing, and no cause in the motion was found: the draw calls are equal, one walker stands in view, the redraws
-differ by 1.15 a second in 2256, and one tick of one walker's motion takes 0.18 microseconds (timed headless, a million calls), so even all
-234 of day 1's crowd standing would take 0.04 ms a tick. So no time is told as the motion's; why the pairs lean one way is not known.
+Pairs 9 and 12 were taken in a load spike and compare nothing. **Running "on" first does not turn it round.** The six rounds of three
+held a third side, a control: the motion on, in a tree modified only by a comment added at the file's end, since the game reads
+`git status` at boot and every "off" tree is a modified one. The control less "off" is +2.18, +0.69, +0.86, +0.21, +2.18, +3.58, and "on"
+less the control is -0.72, +0.32, -0.55, +1.45, +1.70, -1.28: a modified tree is not the reason.
+
+**Where it lies.** In the six rounds every timed column of the record is higher with the motion by 8 to 14% of itself, the events' step and
+the cues, which the motion does not touch, as much as the crowd's. Draw calls, drawn objects and primitives are equal, and the redraws
+differ by 1.15 a second in 2256. A temporary counter in a headless run found one walker standing on day 1's whole map and its motion
+taking about 4 microseconds a tick, the counter's own cost included.
+
+**Headless it does not show.** Five pairs of the same day with `--headless --disable-vsync`, load 15 to 31, "on" less "off":
+-1.18, -0.27, -8.84, -1.48, +2.97. So the game's own code is not measurably slower with the motion; why a run with a window leans the other
+way is not known, and no phone was measured.
 
 ## Who stands
 

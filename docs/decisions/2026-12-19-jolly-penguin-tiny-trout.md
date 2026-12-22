@@ -33,9 +33,10 @@ stands there, and at a crossing where the man who shouts paces, up to 30 s.
 
 On one desktop computer, the last 20 seconds of each run, with and without the motion. A crossing with 4.4 standers in view: 4.7 changes of a
 standing picture a second, the crowd's redraws 718 a second against 713, the process step and drawing equal, draw calls equal. Day 1's start
-with one stander: 1.15 changes a second, 2257 redraws against 2256. There a frame's work was higher with the motion in eight of ten pairs,
-also with that side run first, by less than one side moves between rounds; one walker's motion takes 0.18 microseconds a tick, so that lean is
-not the motion's work, and why it is there is not known. Time at start (the atlas pages held): 24 boots a side, medians 135 and 153 ms in a
+with one stander: 1.15 changes a second, 2257 redraws against 2256. **With a real window a frame's work on day 1 was about 1 ms longer with
+the motion**, in 18 of 21 pairs, also with that side run first and against a control for the modified tree. Every timed part of the frame
+rose alike, parts the motion does not touch among them; headless, five pairs showed no lean; and the motion's own work is about 4
+microseconds a tick for the one walker who stands on the whole map. No cause was found. Time at start (the atlas pages held): 24 boots a side, medians 135 and 153 ms in a
 spread of 100 to 400 ms, not to be told apart. The crowd's page is 1176x1026, 4.83 MB held against 4.38. Nobody walks elsewhere: the nine
 hashes of the crowd's probe are equal. No phone was measured.
 
