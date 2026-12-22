@@ -2785,8 +2785,11 @@ throughout, because each car's own lane was legal.
 - **A car that cannot stop is counted as already in the box** rather than asked to brake, so nobody
   is waved in on top of it. That is the zebra's commit rule applied to a box.
 - **Nothing enters a box it cannot leave.** A car whose own queue has no room beyond the junction
-  waits short of it. Without this one rule a single backed-up queue takes the streets either side
-  of it with it.
+  for the whole of it, its tail included, waits short of it. A car ahead that still rolls counts as
+  room only as far as it goes in one headway or while it eases to a stand, whichever is less. Without
+  this one rule a single backed-up queue takes the streets either side of it with it. **A car that
+  re-enters the crowd is asked the same**: it is not put into a box behind a queue, nor across a car
+  the box has just been given to, but comes in where it can still stop at the line.
 - **Nearest first, then right before left.** Distance alone leaves a symmetric arrival undecided;
   right-before-left alone deadlocks four cars in a ring. In that order there is exactly one winner
   per box per frame, and a light overrides the whole negotiation where there is one.

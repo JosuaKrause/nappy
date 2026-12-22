@@ -945,13 +945,14 @@ func _give_way_at_junctions() -> void:
 					inside_the_box[held_box] = in_this_box
 				in_this_box.append(agent)
 			continue
-		# **A car on the arc of a half turn in the street is approaching nothing.** It holds no box
-		# (`box_held()`: a turn in the street has none), and its distance is read down the lane it
-		# is leaving, so counted here it would be told to hold at a line it is already past: two
-		# cars turning round before a box neither can enter, one from each side, would each be the
-		# other's car in front (`_can_clear_the_box()`) and stand mid-arc for good; one alone could
-		# stand there too, held at a line 0 px ahead of it, across both lanes of its street.
-		if agent.lane().is_in_the_arc():
+		# **A car that turns round in the street is approaching nothing**, from when it commits to the
+		# turn: it holds no box (`box_held()`: a turn in the street has none) and does not go as far as
+		# the one ahead, so whether it could clear that one is not asked. Asked it, two cars turning
+		# round before a box neither can enter, one from each side, would each take the other's booked
+		# landing for the car in front and stand for good, at their lines or, on the arc, across both
+		# lanes of the street.
+		var turn := agent.lane().turn()
+		if turn != null and turn.junction_box().x < 0:
 			continue
 		var distance := agent.distance_to_junction()
 		if distance > Tuning.CAR_JUNCTION_SIGHT:

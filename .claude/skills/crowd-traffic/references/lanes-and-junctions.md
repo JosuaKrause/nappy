@@ -24,9 +24,14 @@ choosing an arm of a junction has to look before it commits:
   `hold_the_box_here()` records the one taken in `TrafficIndex` (the boxes `Crowd._give_way_at_junctions()`
   counted this frame, plus the ones placed since), so the overlap count no longer depends on whether the
   morning's draw or a recycle happens to miss a city's junctions (the record round-plover has the
-  measurement). A recycle whose every roll is refused still takes the first one, so an overlap can
-  still get through. `LaneMover.box_held()` is the one answer to which box a car holds, asked by the
+  measurement). A car the negotiation lets into a box is recorded there the same frame, since it can
+  be past stopping before the next count. A recycle whose every roll is refused comes in where it can
+  stop at the box's line (`CarStrategy.join_the_back_of_the_queue()`), unless that is ground it cannot
+  stand on, so an overlap can still get through. `LaneMover.box_held()` is the one answer to which box a car holds, asked by the
   negotiation and by a placement alike.
+- **A place in a box is asked for room past it too** (`CarStrategy.has_room_here()`): a car put into a box
+  behind a queue stands there as long as one that drove in, and no brake can help it. It is the box rule's own
+  sum, `CarStrategy.has_room_past_a_box()`, never a second one.
 - **A retry is not a guarantee.** Re-rolls into a busy lane still all miss now and then.
   `CarStrategy.join_the_back_of_the_queue()` is the fallback, because behind the last car is the one
   place in a lane that is free by construction.
@@ -79,10 +84,16 @@ a silhouette and a fairness contract spent on decoration.
 
 ## A gap is a snapshot
 
-**"Do not block the box" has to know the queue is moving.** `Crowd._can_clear_the_box` credits the
-leader's speed for one `CAR_HEADWAY_TIME` — the same horizon the car-following rule already trusts
-it for — but **only when the leader is already past the far side**. Crediting it unconditionally
-lets a car follow its leader *into* the box.
+**"Do not block the box" has to know the queue is moving.** `CarStrategy.has_room_past_a_box()` credits the
+way the leader still rolls — in one `CAR_HEADWAY_TIME`, the horizon the car-following rule trusts it for,
+and no further than it rolls while it eases to a stand, since a leader coming up to a queue's end stops
+sooner than a headway of its speed — but **only when the leader is already past the far side**. Crediting
+it unconditionally lets a car follow its leader *into* the box.
+
+**A gap runs from middle to middle, and a distance to a box from a nose.** `gap_ahead()` is the
+difference of two `queue_position()`s, so the road between two cars is the gap less a car's length, and a
+sum that adds the one to the other without that length is 52px too generous: the car stands wholly in the
+box.
 
 **Ask what the number you are crediting is a fact about**: a leader inside the box is the obstacle,
 not evidence about the road beyond it.
