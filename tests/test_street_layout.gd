@@ -20,7 +20,7 @@ func _test_a_road_row_of_the_streets_across_is_the_roads_own_width(t: TestRunner
 	t.check(six_across.tile_at(Vector2i(10, 16)) == GameEnums.TileType.ROAD, "the road of a street six wide is road at y = 16")
 	t.check(six_across.tile_at(Vector2i(10, 18)) == GameEnums.TileType.SIDEWALK,
 			"and its sidewalk, the road of a street seven wide, is sidewalk at y = 18")
-	var seven_across := StreetMap.full(StreetMap.MAIN_ROAD, [], StreetLattice.new(8, 2, 3, 2))
+	var seven_across := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.of(8, 2, 3, 2))
 	t.check(seven_across.tile_at(Vector2i(10, 19)) == GameEnums.TileType.ROAD,
 			"the third road row of a street seven wide is road at y = 19")
 	t.check(seven_across.tile_at(Vector2i(10, 21)) == GameEnums.TileType.SIDEWALK, "and the row past its road is sidewalk")
@@ -37,7 +37,7 @@ func _test_the_spines_exits_keep_the_crossing_of_the_spines_own_columns(t: TestR
 				"the spine's crossing at y = %d stays where its streets are seven wide" % y)
 		t.check(seven_up.tile_at(Vector2i(63, y)) == GameEnums.TileType.SIDEWALK,
 				"the crossing of another street at y = %d is sealed" % y)
-	var six_up := StreetMap.full(StreetMap.MAIN_ROAD, [], StreetLattice.new(8, 2, 3, 2))
+	var six_up := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.of(8, 2, 3, 2))
 	t.check(six_up.tile_at(Vector2i(72, 0)) == GameEnums.TileType.CROSSING,
 			"the spine's crossing stays where its streets are six wide")
 	t.check(six_up.tile_at(Vector2i(60, 0)) == GameEnums.TileType.SIDEWALK, "and another street's is sealed")

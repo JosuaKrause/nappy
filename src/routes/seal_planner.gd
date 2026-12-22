@@ -478,7 +478,7 @@ static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNet
 			return named
 	if picked == null:
 		return null
-	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked, map, segment), trees)
+	var along := _mouth_along_tile(map, segment, at_a, _reach_of(rows, picked, map, segment), trees)
 	return SitedSeal.new(segment, picked, along, _place(rows, map, segment, picked, along))
 
 ## **A mouth's named picture, standing where it teaches**, or null where it is refused. The picture is
@@ -503,8 +503,8 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 	var field_reach := 0.0
 	for id in candidate.def_ids:
 		field_reach = maxf(field_reach, rows.by_id(id).heard_within())
-	var steps_in := maxi(ceili(field_reach / float(Tuning.TILE_SIZE) - 0.5),
-			ceili(_reach_of(rows, candidate, map, segment) / float(Tuning.TILE_SIZE) - 0.5))
+	var steps_in := _tiles_in_from_the_box(map, segment,
+			maxf(field_reach, _reach_of(rows, candidate, map, segment)))
 	var base: int = (segment.mouth_rect(at_a).position.x if segment.horizontal
 			else segment.mouth_rect(at_a).position.y)
 	var along := base + (1 if at_a else -1) * steps_in
@@ -577,20 +577,25 @@ static func _reach_of(rows: EventCatalogue, candidate: Candidate, map: CityMap,
 ## from the box, so the seal never narrows the route's own line through the junction, stepped
 ## further in past any street tree (a seal never stands in one, `_seal_along_tile()`), within the
 ## half of the street nearest the mouth, the route's kept ground (`TutorialRoute.kept_ground()`).
-static func _mouth_along_tile(segment: StreetNetwork.Segment, at_a: bool, reach: float,
+static func _mouth_along_tile(map: CityMap, segment: StreetNetwork.Segment, at_a: bool, reach: float,
 		trees: Dictionary) -> int:
 	var mouth := segment.mouth_rect(at_a).position
 	var base: int = mouth.x if segment.horizontal else mouth.y
 	var rect := segment.tile_rect()
 	var count: int = rect.size.x if segment.horizontal else rect.size.y
 	var inward := 1 if at_a else -1
-	# A tile's centre is half a tile in from its own edge.
-	var first := maxi(0, ceili(reach / float(Tuning.TILE_SIZE) - 0.5))
+	var first := _tiles_in_from_the_box(map, segment, reach)
 	for step in range(first, count / 2):
 		var along := base + inward * step
 		if not _crosses_a_tree(segment, along, trees):
 			return along
 	return base + inward * first
+
+## How many tiles in along `segment` from its junction box the first tile lies whose centre is `reach` or more from
+## the box, whose own centre is half a tile in from its edge.
+static func _tiles_in_from_the_box(map: CityMap, segment: StreetNetwork.Segment, reach: float) -> int:
+	var tile := map.lattice().sizes().tile()
+	return maxi(0, ceili(reach / float(tile.x if segment.horizontal else tile.y) - 0.5))
 
 # ---------------------------------------------------------------- the escape ---
 
@@ -850,7 +855,7 @@ static func _reaches_a_tile(map: CityMap, bodies: Array[EventPlan], counts: Call
 	for body in bodies:
 		var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 		var centre := body.body_at()
-		var tiles := int(ceil(reach / Tuning.TILE_SIZE))
+		var tiles := map.grid().most_tiles_in(reach)
 		var at := map.world_to_tile(centre)
 		for y in range(at.y - tiles, at.y + tiles + 1):
 			for x in range(at.x - tiles, at.x + tiles + 1):
@@ -1356,14 +1361,17 @@ static func alley_mouth_rect(rect: Rect2i, vertical: bool, at_start: bool) -> Re
 	var x := rect.position.x if at_start else rect.end.x - 1
 	return Rect2i(Vector2i(x, rect.position.y), Vector2i(1, rect.size.y))
 
-## The widest body an alley's mouth takes: half the alley's width, `Tuning.ALLEY_WIDTH_TILES` ×
-## `Tuning.TILE_SIZE` / 2 (32px). A seal's mouth row is never wider (`_widest_that_fits_a_mouth()`)
-## and the region wall's mouth body is cut to exactly this (`RegionPlanner._alley_mouth_wall_body`).
-const ALLEY_MOUTH_BODY_REACH := Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE / 2.0
+## The widest body the mouth of an alley running up the screen where `vertical`, and across it where not, takes: half
+## the alley's width, `Tuning.ALLEY_WIDTH_TILES` tiles of a block (32px on the game's). A seal's mouth row is never
+## wider (`_widest_that_fits_a_mouth()`) and the region wall's mouth body is cut to exactly this
+## (`RegionPlanner._alley_mouth_wall_body`).
+static func alley_mouth_body_reach(lattice: StreetLattice, vertical: bool) -> float:
+	var tile := lattice.sizes().tile()
+	return Tuning.ALLEY_WIDTH_TILES * (tile.x if vertical else tile.y) / 2.0
 
 ## **The one-tile-deep rect a body at one end of a through-alley stands in, clear of today's
 ## doors**: the alley's end row (`alley_mouth_rect()`), or the row one tile deeper into the alley
-## where a body of `ALLEY_MOUTH_BODY_REACH` at the end row would overlap one of `doors`' bodies.
+## where a body of `alley_mouth_body_reach()` at the end row would overlap one of `doors`' bodies.
 ##
 ## **A main-road door is what moves it.** Its gatehouses stand `RegionPlanner.MAIN_ROAD_DOOR_INSET`
 ## (2) tiles in from the junction, at the middle of the sidewalk, and a through-alley opens on tiles
@@ -1380,7 +1388,8 @@ static func alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, at
 	var at := map.tile_rect_to_world(mouth).get_center()
 	for door in doors:
 		if door.obstructs_within() > 0.0 \
-				and at.distance_to(door.placed_at()) < door.obstructs_within() + ALLEY_MOUTH_BODY_REACH:
+				and at.distance_to(door.placed_at()) < door.obstructs_within() \
+				+ alley_mouth_body_reach(map.lattice(), vertical):
 			var inward := Vector2i.DOWN if vertical else Vector2i.RIGHT
 			mouth.position += inward if at_start else -inward
 			return mouth
@@ -1428,10 +1437,10 @@ static func _alley_mouth_def(rows: EventCatalogue, pictures: Array[Candidate],
 	return _widest_that_fits_a_mouth(rows, ids)
 
 ## Of `ids`, the row with the widest `obstructs_within()` whose body still fits a through-alley's
-## mouth — `Tuning.ALLEY_WIDTH_TILES` across, so twice its radius no wider than that — or `""` when
+## mouth, the narrower of the two ways an alley runs — `Tuning.ALLEY_WIDTH_TILES` across, so twice its radius no wider than that — or `""` when
 ## none does. The first of equals, in `ids`' own order.
 static func _widest_that_fits_a_mouth(rows: EventCatalogue, ids: Array[String]) -> String:
-	var mouth := float(Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE)
+	var mouth := 2.0 * minf(alley_mouth_body_reach(rows.lattice(), true), alley_mouth_body_reach(rows.lattice(), false))
 	var best_id := ""
 	var best_radius := 0.0
 	for id in ids:

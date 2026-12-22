@@ -48,9 +48,9 @@ var _readout_requested := false
 ## The validated `--skip` words, for the readout's own `skip` line beneath the seed, so a picture
 ## taken under `--skip` says what it measured.
 var _skip_words: Array[String] = []
-## The run's ground rule where it is not the shipped one, or why the one asked for was refused, for a line of its own
-## beneath the seed; "" on the shipped one.
-var _rule_words := ""
+## The settings the run was started on in place of the game's own, for the readout's own lines beneath the seed, or why
+## the ones it was given were refused. Empty on the game's own.
+var _settings_lines: Array[String] = []
 ## `--layers`, which starts overlays on without a keypress.
 var _layers_override: Array[int] = []
 ## `--spikes`, which starts the graph on.
@@ -112,15 +112,21 @@ func configure(config: RunConfig) -> void:
 	_debug = config.is_debug_build()
 	_readout_requested = config.asks_for_the_readout()
 	_skip_words = config.skip_words()
-	_rule_words = config.ground_rule_refusal()
-	if _rule_words != "":
-		_rule_words = "refused, the shipped one used: %s" % _rule_words
-	elif not config.ground_rule().same_as(GroundRule.shipped()):
-		_rule_words = config.ground_rule().words()
+	_settings_lines = _lines_of_the_settings(config)
 	_layers_override = config.layers_override()
 	_layer_readout_on = not config.asks_for_the_player_view() or config.asks_for_the_readout()
 	_spikes_requested = config.asks_for_spikes()
 	_charger_timing = config.charger_timing()
+
+static func _lines_of_the_settings(config: RunConfig) -> Array[String]:
+	var lines: Array[String] = []
+	if config.settings_refusal() != "":
+		lines.append("settings refused, the game's own used:")
+		lines.append(config.settings_refusal())
+	# One setting a line: the column is a few words wide.
+	for setting in config.settings_in_words():
+		lines.append("set  %s" % setting)
+	return lines
 
 ## Builds what the gate allows on the readout's label and layer, and shows the readout in the shape
 ## this build should have. `run` is the run whose seed and calendar day it names (`run.header()`),
@@ -298,8 +304,7 @@ func _process(delta: float) -> void:
 	]
 	if not _skip_words.is_empty():
 		header.append("skip  %s" % ", ".join(_skip_words))
-	if _rule_words != "":
-		header.append("up the screen  %s" % _rule_words)
+	header.append_array(_settings_lines)
 	var phase: String = GameEnums.DayPhase.keys()[_day.phase()]
 	_status.text = "\n".join(header + [
 		"phase %s  %.0fs left" % [phase.to_lower(), _day.seconds_left()],

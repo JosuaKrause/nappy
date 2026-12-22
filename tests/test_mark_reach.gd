@@ -17,6 +17,6 @@ func _test_the_rings(t: TestRunner, lattice: StreetLattice, tiles: Array[float])
 	var rings := MarkReach.rings(lattice)
 	t.check(rings.size() == 3 and rings[0] == tiles[0] * TILE and rings[1] == tiles[1] * TILE
 			and rings[2] == tiles[2] * TILE,
-			"on blocks of %d tiles they are %s tiles: %s px" % [lattice.block(), tiles, rings])
+			"on blocks of %d tiles they are %s tiles: %s px" % [lattice.block_size().x, tiles, rings])
 	t.check(MarkReach.near(lattice) == rings[0] and MarkReach.widest(lattice) == rings[2],
 			"the circle is the first of them and the widest the last")

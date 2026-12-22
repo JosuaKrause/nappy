@@ -10,7 +10,10 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **The lattice is fixed for the run.** Only a block's purpose changes, along the arc planned for
   it, and no purpose change moves a walkable tile.
 - **Where a street starts and how wide it is are asked of `StreetLattice`**, for the street that is
-  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it. **A middle, a curb, a lane's line and half a
+  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it. **A block's width and its depth differ in a run
+  started on other sizes** (`docs/CITY.md`, "The sizes are settings"), and so may a tile's: a reader asks the axis it means
+  (`StreetSection.block()`), and `lattice.sizes()` (`CitySizes`) for a size that is no street's. How many tiles a px reach may
+  cover is `TileGrid.most_tiles_in()`, never the reach over 32. **A middle, a curb, a lane's line and half a
   tile across a street are asked in px of its `StreetSection`**: a sidewalk and a road have a width in px each and their
   tiles share it out, so none of them is a count times 32. No check sees a half of one written as
   `Tuning.TILE_SIZE * 0.5`; a suite asks on `Lattices.the_players_streets()`, whose tiles across a street are not 32 px.
@@ -84,7 +87,7 @@ why the absent streets are a set of segment keys and `closed_tile_set()` is a se
 ## No building is one tile high
 
 **Every building piece the generator stands is at least its lot's least rows deep, the one number
-`CityGenerator.MIN_BUILDING_ROWS` (2) unless `generate()` is handed another (one row of wall and one of
+`Tuning.MIN_BUILDING_ROWS` (2) unless the city's sizes say another (`CitySizes.house_rows()`; one row of wall and one of
 roof at the minimum, one floor and two rows of roof at 4), asked of `CityGenerator._least_rows_in()`, and that holds for the pieces of a
 courtyard, the strips beside an archway or an alley and every other cut** (the player's words, inbox #1957 in minty-gecko). A roof with no wall or a wall with no roof is a strip and not a
 building. **Only the depth, what shows as height on the screen, is held; that width is free is this skill's own
@@ -95,10 +98,11 @@ reading of the rule, not the player's, and open to overturn** (a one-wide, four-
   rows of building a court's block leaves north and south of it (never more than the least), and
   `_without_shallow_pieces()` joins any other shallow piece to its neighbor above or below, the same
   tiles in recut pieces. The one exception to joining is the pair beside her doorstep: where one cannot
-  hold the least rows it is a front yard (`CityMap.front_yard_lots()`), marked on the map as unwalkable
-  ground that no building stands over, so with no body (her body against a wall is the `Building` over a
-  lot): there is none on today's blocks, and where a lattice makes one the step that draws the yard stands
-  its body; a reader that must put something over every solid tile asks `front_yard_lots()` as well.
+  hold the least rows it is a front yard (`CityMap.front_yard_lots()`), unwalkable on the map and in no
+  `building_lots()` entry. There is none at the game's own sizes and two with four or six house rows. **What
+  stops her is the `Building` over a lot, never the map's tile**, so `City` stands a low one on each yard too
+  (`City._lots_with_a_building()`); a reader that must put something over every solid tile asks
+  `front_yard_lots()` as well.
 - **A new source of holes or lots needs no rule of its own** when its pieces reach `CityMap.building_lots()`
   through a block's carved rects; `_without_shallow_pieces()` runs over every block's pieces. A lot
   added any other way (a dead end's plug, a recipe's authored lot) is held to the same depth by hand.

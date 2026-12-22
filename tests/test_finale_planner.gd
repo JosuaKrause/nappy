@@ -13,7 +13,7 @@ func run(t: TestRunner) -> void:
 ## column is 72. The spine's first six rows at each end are laid as building, the width of the street across it less one, so
 ## the first walkable tile inward is the seventh: y = 6 from the tunnel and y = 165 from the bridge.
 func _test_the_exit_tile_is_the_first_walkable_one_inward_in_the_spines_road(t: TestRunner) -> void:
-	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], StreetLattice.new(8, 2, 3, 2))
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.of(8, 2, 3, 2))
 	t.check(map.size_in_tiles() == Vector2i(160, 172), "the map is %s tiles" % [map.size_in_tiles()])
 	map.fill_rect(Rect2i(72, 0, 1, 6), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(72, 166, 1, 6), GameEnums.TileType.BUILDING)

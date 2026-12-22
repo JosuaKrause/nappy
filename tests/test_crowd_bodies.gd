@@ -135,7 +135,7 @@ func _footway_span(corridor: int, near: bool) -> Vector2:
 ## The whole run is inside one block's length of street, with no junction in it, so what is being
 ## asked about is the sidestep and not the random corner turn a walker rolls at every junction.
 func _test_a_walker_steps_round_a_one_lane_body(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch of ordinary street to stand a body in")
 	if run.x < 0:
 		return
@@ -178,7 +178,7 @@ func _test_a_walker_steps_round_a_one_lane_body(t: TestRunner, crowd: Crowd, map
 ## between that junction and the body is the ground that used to be empty and now is not.
 func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.across().block())
 	t.check(run.x >= 0, "this city has a long enough stretch for a walker to turn in")
 	if run.x < 0:
 		return
@@ -189,7 +189,7 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 	# counts. Landing the body against the junction's own last row leaves that window empty and the
 	# count says nothing.
 	var body_at := -1
-	for along in range(run.y + 2, run.y + Lattices.across().period() + Lattices.game().block() - 1):
+	for along in range(run.y + 2, run.y + Lattices.across().period() + Lattices.across().block() - 1):
 		if Lattices.across().offset_at(along - 1) >= 0 or Lattices.across().offset_at(along - 2) >= 0:
 			continue
 		if not _a_junction_below(run.y, along - 2):
@@ -262,7 +262,7 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 ## front of it.
 func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.across().block())
 	t.check(run.x >= 0, "this city has a long enough stretch for a car to turn in")
 	if run.x < 0:
 		return
@@ -310,7 +310,7 @@ func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: Te
 ## body leaves clear is never touched.
 func _test_a_car_a_drawn_body_lands_on_is_recycled_out_of_view(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.across().block())
 	t.check(run.x >= 0, "this city has a stretch of ordinary street to land a body on")
 	if run.x < 0:
 		return
@@ -503,7 +503,7 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 ## because the point is that the two agree: a list would pass while both drifted together. Three
 ## rows of different shapes, so a point body and a band body are both covered.
 func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRunner, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch to site a body on")
 	if run.x < 0:
 		return
@@ -543,7 +543,7 @@ func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRun
 ## because the whole street is shut to the crowd already. So this asks the rasterising — the half
 ## M118 changed — on ground where the answer is not thrown away.
 func _test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t: TestRunner, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().block())
 	if run.x < 0:
 		return
 	var def := SealPlanner.sealed_variant(Shipped.rows().by_id("car_accident"), true)
@@ -585,7 +585,7 @@ func _test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t: TestRun
 ## themselves; what this test is about is the half a walker reads, and the hold has nothing to say
 ## to a walker.
 func _test_a_walker_passes_a_crash_on_its_pavement(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch to stand a crash in")
 	if run.x < 0:
 		return
@@ -659,7 +659,7 @@ func _offsets_of(covered: Array[Vector2i], base: int) -> Array:
 ## the middle of either tile of it, so its body covers both middles and 18px of the pavement are left
 ## before the road.
 func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.across().block())
 	t.check(run.x >= 0, "this city has a long enough stretch to park a van on")
 	if run.x < 0:
 		return
@@ -706,7 +706,7 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 ## `test_event_spawner_record.gd`'s.
 func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.game().block(), false)
+	var run := a_straight_run(map, Lattices.up().block(), false)
 	t.check(run.x >= 0, "this city has a straight stretch of street across the screen to park a van on")
 	if run.x < 0:
 		return
@@ -739,7 +739,7 @@ func _test_a_van_on_a_street_across_turns_a_walker_rather_than_letting_it_by(t: 
 ## away from it at the last junction. The turn-at-the-junction is a car's only answer: it cannot
 ## turn round against a barrier, and a car stopped nose to one holds the junction behind it.
 func _test_a_row_across_the_whole_street_still_turns_a_car(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.across().block())
 	if run.x < 0:
 		return
 	var corridor := run.x
