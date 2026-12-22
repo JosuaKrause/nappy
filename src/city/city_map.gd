@@ -1684,7 +1684,7 @@ func starting_purpose(block: Vector2i) -> GameEnums.BlockPurpose:
 	var plan: BlockPlan = _block_plans.get(block)
 	return plan.starting_purpose() if plan else GameEnums.BlockPurpose.RESIDENTIAL
 
-## The lot nearest a world position, named by its anchor block. Events happen on streets,
+## The lot nearest a world position, named by one of its blocks. Events happen on streets,
 ## between blocks, so "which block did this happen to" is nearest-centre rather than
 ## containment — and it is nearest *lot* centre, so a fire on the edge of a four-block park is
 ## attributed to the park rather than to one quarter of it that has no arc of its own.
@@ -1698,6 +1698,13 @@ func block_at(world_position: Vector2) -> Vector2i:
 			closest = distance
 			best = block
 	return best
+
+## The lot whose ground `world_position` is on, named by its anchor block: what asks which park she is in asks this.
+## `block_at()` names the lot with the nearest middle, which along the rim of a park of several blocks is a house block
+## across the street. A place on a street answers the block before it, which for a street a zone absorbed is the
+## zone's own.
+func lot_holding(world_position: Vector2) -> Vector2i:
+	return anchor_of(_lattice.block_of(world_to_tile(world_position)))
 
 ## Repaints every block interior for the purposes `state` currently holds, and re-derives
 ## the things that follow from them.
