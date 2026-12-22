@@ -38,8 +38,8 @@ var queue: Array[Node2D] = []
 ## **How far a hut may stand off a body's line and still be on it**, in px: what makes a door's two
 ## huts one each rather than both belonging to everybody, and leaves the boom to the cars. A hut stands on the
 ## middle line of its sidewalk and a walker's lane runs half a tile and `CrowdLanes.SIDEWALK_LANE_SPREAD` off it:
-## 24px on a sidewalk of two 32px tiles and 28px on one of two 40px ones. The boom, on the middle of the road, is
-## 40px or more off the lane nearest to it.
+## 26px on a sidewalk of two 36px tiles and 28px on one of two 40px ones. The boom, on the middle of the road, is
+## 58px or more off the lane nearest to it.
 const LANE_TOLERANCE := 32.0
 
 var _lattice: StreetLattice

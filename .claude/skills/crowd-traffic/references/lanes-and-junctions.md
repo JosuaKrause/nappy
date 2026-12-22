@@ -160,7 +160,7 @@ known only by its tiles (`obstruct_tiles()`) shuts no walker lane, since it has 
 strip from.
 
 **A car's lane is half the road, whatever the road's width, so its line need not be a tile's
-middle** (`StreetLane`): on a road three tiles wide each lane is 48px and its line 24 from its curb.
+middle** (`StreetLane`): on a road of 128px, three tiles, each lane is 64px and its line 32 from its curb.
 So a body also writes down the lanes it shuts (`ShutLanes`): the ones **whose line it covers, and the
 one its own middle stands in**. A car asks one lookup, its own lane's tile on the layer of its
 street's direction (`Mover.in_a_lane()`), and a body may reach some way into a lane without shutting

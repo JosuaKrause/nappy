@@ -352,8 +352,8 @@ static func clearance_around_her(def: EventDef) -> float:
 ## **And a wall is also what cannot be walked past.** *(PLAYTEST-77: "a wall is also when you
 ## physically cannot walk through".)* Cost and passability are different questions and the cheap
 ## answer to the second one is not the first: a market stall costs 8.5 points to walk through, well
-## under `WALL_WORTH_OF_COST`, and denies 58px of a 64px sidewalk, so there is no line past it on
-## the sidewalk it stands on at any price. `_takes_a_whole_sidewalk` is that reading, taken from the
+## under `WALL_WORTH_OF_COST`, and denies 58px of a sidewalk of 72px or 80px, which leaves 22px at the most where she
+## needs 28, so there is no line past it on the sidewalk it stands on at any price. `_takes_a_whole_sidewalk` is that reading, taken from the
 ## row's own numbers exactly as the cost one is. What it buys is the placement: friction is aimed at
 ## the route, and a row aimed at the route she is meant to walk has to be one she can get past
 ## there.

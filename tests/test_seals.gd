@@ -1013,7 +1013,7 @@ func _first_real_segment(map: CityMap) -> StreetNetwork.Segment:
 	return null
 
 ## `StreetSpread.by_reach`'s contract for a hard seal: a hard seal's bodies span the street's whole
-## 192px width with no gap between them, whatever the row's own `obstructs_within()` is — see
+## width with no gap between them, whatever the row's own `obstructs_within()` is — see
 ## `seal_planner.gd`'s class doc, "no gap between them." Checked directly for every `HARD`
 ## candidate, including all four dedicated hard-seal pictures, rather than trusted from the
 ## arithmetic alone.
@@ -1139,7 +1139,7 @@ func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner
 					% [segment.section().road_px(), "across the screen" if horizontal else "up it", by])
 
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
-## half the street (`BodySpec.Span.WHOLE_STREET`: 96px of the game's 192px street), so
+## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288), so
 ## `StreetSpread.by_reach()` places exactly one body spanning it edge to edge, rather than repeating the
 ## scene several times across the street. See each row's own class doc in `event_catalogue.gd`; the
 ## street of any width is `_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width()`.

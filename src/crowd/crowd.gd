@@ -77,7 +77,7 @@ const BUMP_PLAYER_SHARE := 0.3
 ## How far to either side of a checkpoint gate's own line a car may sit and still count as *in its
 ## lane*, so `Crowd._stop_for_gates()` can tell a car on the gate's own street from one on a
 ## different, unrelated corridor. A gate stands on the middle line of its road and a car drives a quarter of the
-## road off it (`StreetLane.line()`): 16px on a road of 64px and 32px on one of 128px, the widest, and a few px
+## road off it (`StreetLane.line()`): 24px on a road of 96px and 32px on one of 128px, the widest, and a few px
 ## more for a car still steering onto its line.
 const GATE_LANE_TOLERANCE := 40.0
 

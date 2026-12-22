@@ -865,8 +865,8 @@ static func _the_choice_city() -> CityMap:
 ## which they trip is the game's to investigate, never one to swap). The first case's city is drawn
 ## (`_the_choice_city()`), so no city is searched for.
 const _DRAW_SEED := 3855935566
-## The body stood on the clean area's one way in: a burst water main, whose body reaches 96px each
-## way from the middle of the street, across its 192px. Stood through the run's scars, the one way a
+## The body stood on the clean area's one way in: a burst water main, whose body reaches half the
+## street each way from its middle. Stood through the run's scars, the one way a
 ## day stands a catalogue body on a spot of the caller's choosing (`DawnContext.scars()`).
 const _CUTTING_BODY := "burst_water_main"
 

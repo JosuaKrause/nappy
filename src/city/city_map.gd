@@ -16,8 +16,8 @@ extends WorldMap
 ## road impassable when going from street to pedestrian road. that's okay. this is intended")*, so
 ## every gap has to be narrower than her body alone: her circle is 28px across (14px radius) at
 ## whatever facing, so a gap of 28px or more lets her through sideways-on, and the pram circle
-## only makes that harder. 14px less two posts' 4.8px radii leaves a 4.4px slit, and puts five
-## posts on the 64px band, 4px in from either edge. The pavements either side of the band stay
+## only makes that harder. 14px less two posts' 4.8px radii leaves a 4.4px slit, and puts seven
+## posts on a 96px band, 6px in from either edge, and ten on one of 128, 1px in. The pavements either side of the band stay
 ## open. Open to overturn; `tests/test_bollards.gd` holds the walks.
 const BOLLARD_SPACING := 14.0
 

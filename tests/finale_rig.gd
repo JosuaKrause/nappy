@@ -1516,7 +1516,7 @@ const ESCAPE_ROWS := ["military_convoy", "abduction", "roadblock", "finale_explo
 
 ## **An alley's mouth wall fits the mouth**, on a day and in the escape: the widest row whose body
 ## is no wider than the alley (`SealPlanner.plan_day()` picks it). A day's soft rows always
-## fitted; the escape's own list is street seals sized for a 192px street, and the widest of them
+## fitted; the escape's own list is seals sized for a whole street, and the widest of them
 ## stood across a 64px alley and two tiles into the buildings either side, over their roofs.
 ## *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for example")* Asked of every alley-mouth wall
 ## the escape's plans stand, by its body: nothing of it reaches a building tile.

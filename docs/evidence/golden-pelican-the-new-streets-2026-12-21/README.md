@@ -7,7 +7,10 @@ moments only.
 **Source.** "new" is `6acfac11855a8e3f56bb848ccb3d7715eb3bfa9c` (`refs/pull/2511/head`); "today" is
 `main` at `3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f`. Today is left, new is right.
 
-**Settings.** Window 1280x720, day 9 throughout, mother.
+For `new-streets-court-lip.png` alone, left is `e7846c1c230c4b8506af48d9045b7fcf988eed60` and right is
+`f242f5f8a36f81c4d4548d329b6cda61e27baa51`, both of the pull request.
+
+**Settings.** Window 1280x720, day 9 but where a row says another, mother.
 
 - Street pictures, complex, station, walk: throwaway scene recipes with `extent: full`,
   `city.context_seed: 4242`, `seed: 11`, `setup.day: 9`, her at a junction's sidewalk corner
@@ -28,6 +31,7 @@ moments only.
 | `new-streets-map.webp` | The whole day's map, both at one scale (pixels per world pixel) | the overview command; the new panel is the capture's rectangle from (556,40), 1448x1360, and its part below row 700 of the capture comes from a second run with `--touch`, which moves the meters off the map |
 | `new-streets-complex.png` | New only: the apartment complex that covers 2x2 blocks and the streets between them | junction [1,6], no crowd, walk `0.8n`, T=2.0; 12 frames at offsets x 345, 835, 1325 by y 96, 433, 770, 1107, each cut to (300,46)-(1280,720) and joined |
 | `new-streets-station.png` | New only: the power station and its yard, two blocks and the street between | junction [6,9], the same way; 6 frames at offsets x 354, 844, 1334 by y 47, 384 |
+| `new-streets-court-lip.png` | The south-east corner of an apartment complex's court, where the roof cell reaches 28 px over the court: before the lip was drawn along that part (left) and after (right) | context seed 4249, day 1, junction [1,4], offset [700,-446], no crowd and no events, T=1.5; each half is (240,170)-(800,500) of its capture |
 | `new-streets-walk.webp` | New only: 5.5 s down a street running up and over a crosswalk, game speed, 480x270 at 15 fps | junction [3,4], walk `9.6s`, `tools/record.sh ... --recipe R.json --invincible --no-telemetry`, from second 1.5 |
 
 **Seen in these pictures.**

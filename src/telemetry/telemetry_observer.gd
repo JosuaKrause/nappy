@@ -175,7 +175,7 @@ var _corridor: Corridor
 ## `on` the corridor, `off` it, or `away` from ground the grid cannot reach today. Held across a
 ## junction rather than answered there: `_corridor.depth` still answers for one, but the state is
 ## carried through so the transition line lands on the street either side of it rather than on the
-## four tiles of the crossing itself.
+## tiles of the crossing itself.
 var _path_state := ""
 ## When the current state began, for the transition line, and when it was last totalled, for the
 ## share. They are different numbers: one spans a stretch and the other spans a frame.
