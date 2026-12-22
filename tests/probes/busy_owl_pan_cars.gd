@@ -96,9 +96,9 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 	var shot: OpeningShot = null
 	var frames := 0
 	var with_a_car := 0
-	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
+	var rest_frames := ceili((MorningFadeClock.IN_SECONDS + OpeningShot.REST_SECONDS) * float(Engine.physics_ticks_per_second))
 	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
-	var limit := 30 * 14
+	var limit := 30 * 40
 	var by_tick := ""
 	var home := Rect2()
 	var home_in_view := false

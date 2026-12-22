@@ -235,6 +235,11 @@ func stride_length() -> float:
 func choose_lane(_roll: float) -> void:
 	pass
 
+## Puts the mover in a lane of one corridor, where it stands along it: `choose_lane()` with the street
+## already picked. Only a walker is placed on a street somebody else picks (`LaneMover.seat_on()`).
+func choose_lane_of(_vertical: bool, _corridor: int) -> void:
+	pass
+
 ## Where this agent travels in its lane, across its corridor.
 func lane_centre_here() -> float:
 	return 0.0
