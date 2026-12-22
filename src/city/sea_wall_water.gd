@@ -5,8 +5,8 @@ extends SubViewport
 ## reach over the waterline, squeezed into the wall's foot and lifted and lowered by a slow swell; which cells
 ## those are follows from where the waterline crosses the pattern, so it holds for a wall at any place. Under the
 ## edge the wall shows the water's own drawing, which slides in toward it (`SouthWaterTile.INFLOW`). Where a level white
-## line of that drawing comes to touch the edge, white splashes over it *(2026-12-21: "the moment a white line hits the
-## wall I get the splash")*, and the stone stays dark for a moment wherever there was water or splash *(2026-12-21:
+## line of that drawing comes to touch the edge, white splashes over it *(2026-12-22: "the moment a white line hits the
+## wall I get the splash")*, and the stone stays dark for a while wherever there was water or splash *(2026-12-22:
 ## "wherever there was any water/splash drawn it is wet and fades back to dry")*.
 ##
 ## The picture holds how much of each there is, and every wall cell's strip (`SeaWallSplash`) turns that into colors,
@@ -49,11 +49,12 @@ const SWELL_LOW := 0.25
 const SPLASH_MOST := 9.0
 const SPLASH_LEAST := 2.5
 const SPLASH_SECONDS := 1.6
-## How long the stone stays wet *(2026-12-21: "wet stone is like an afterimage")*, in seconds after water or splash was last
-## drawn on it, how many of them pass before it starts to dry, and how dark it is till then.
-const WET_SECONDS := 2.5
+## How long the stone stays wet, in seconds after water or splash was last drawn on it *(2026-12-22: "so it doesn't look like
+## just a replay of the splash itself")*, how many of them pass before it starts to dry, and how dark it is till then: subtle, and
+## no darker where marks lie over one another. It dries slower the drier it is, so for most of the time a mark is faint.
+const WET_SECONDS := 20.0
 const WET_HOLD := 0.8
-const WET_DARKNESS := 0.55
+const WET_DARKNESS := 0.35
 ## World pixels along the wall that one texel of the record of the edge stands for.
 const COLUMN := 2
 ## Rows past either end of the drawn ones, which the filter blends the first and the last drawn row with.

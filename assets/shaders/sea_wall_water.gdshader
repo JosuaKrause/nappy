@@ -4,7 +4,7 @@ render_mode blend_disabled;
 // from 0 to 1, which the wall's strips (`sea_wall_splash.gdshader`) turn into colors: how white it is (red), how much of
 // the water's own drawing shows (green), how much of the stone is covered by water or splash (blue), and how dark
 // the stone is that water or splash was lately drawn on (alpha). Under its edge it is all water. Over the edge stands the white
-// splash where an outline has just come up to it.
+// splash where a line has just come to touch it.
 
 #include "res://assets/shaders/sea_wall_rise.gdshaderinc"
 #include "res://assets/shaders/sea_wall_moment.gdshaderinc"
@@ -48,8 +48,8 @@ float splashed_at(float x) {
 }
 
 // How wet the stone is under the pixel `at`, from 0 to 1: wet through when water or splash was last drawn on it, and drying
-// evenly since. It is taken together with the four pixels beside it, since each is wet or not as a whole and the mark would have
-// steps for an outline.
+// since, slower the drier it is, so that a mark fades with no last moment to see. It is taken together with the four pixels beside
+// it, since each is wet or not as a whole and the mark would have steps for an outline.
 float wet_at(ivec2 at) {
 	ivec2 size = textureSize(wet_record, 0);
 	float wet = 0.0;
@@ -58,8 +58,8 @@ float wet_at(ivec2 at) {
 		ivec2 here = at + ivec2(int(i == 2) - int(i == 1), int(i == 4) - int(i == 3));
 		vec4 kept = texelFetch(wet_record, ivec2((here.x + size.x) % size.x, clamp(here.y, 0, size.y - 1)), 0);
 		if (kept.a > 0.0) {
-			float dried = clamp((elapsed - moment_kept(kept) - wet_hold) / (wet_seconds - wet_hold), 0.0, 1.0);
-			wet += (1.0 - dried) * (i == 0 ? 2.0 : 1.0);
+			float left = clamp((wet_seconds - elapsed + moment_kept(kept)) / (wet_seconds - wet_hold), 0.0, 1.0);
+			wet += left * left * left * (i == 0 ? 2.0 : 1.0);
 		}
 	}
 	return wet / 6.0;

@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_disabled;
 // Which white lines of the south water touch the risen water's edge from below, read from the water's own drawn pixels
-// *(2026-12-21: "the moment a white line hits the wall I get the splash", "with a three or so pixel window -- if all three
+// *(2026-12-22: "the moment a white line hits the wall I get the splash", "with a three or so pixel window -- if all three
 // would be white the splash starts")*. The edge itself is on the wall's picture alone, so any white there is a line's.
 //
 // It draws two records, a texel for every pixel along the wall. Neither is ever cleared, so a texel that is left alone
