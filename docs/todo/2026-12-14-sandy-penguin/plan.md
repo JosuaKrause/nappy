@@ -77,7 +77,7 @@ Words used throughout:
 | A front | a floor 64 px (two rows), a bay 64 px (two columns), a shop two bays. `FrontGrid` (this design's name) is the one object that owns a front's arithmetic, and a table the kit's script writes (`CityKit`, this design's name) names each part's picture, size, foot, height and shadow outline |
 | The door | an opening 54 by 32 px, set by the parents and the policeman on foot, who stand 43 to 44 and 39 to 41 px over their ground point (`c_heights_over_ground.py`, `p8_people_and_doors.out.txt`) |
 | The lattice | a block's tile 32 px; the signed counts of tiles, with sidewalks of 80 px on a street running up and 72 on one running across (the entry curly-marmot); block 10; 11 by 11 blocks; walking speed 92 px/s |
-| Heights | rolled in floors from today's table (`City._HEIGHT_TILES`: homes, shops and courts two or three, industry one or two, civic three or four, the big building five or six), with two rows of roof left (one on the pieces of three rows beside a court, 3.3); the cap `City.MAX_HEIGHT_FRACTION` (0.55 of a lot's depth) goes |
+| Heights | rolled in floors from today's table (`City._HEIGHT_TILES`: homes, shops and courts two or three, industry one or two, civic three, the big building five or six; one to three floors for all but the big one is the player's, inbox #2568 in frosty-elk, the entry silky-koala), with two rows of roof left (one on the pieces of three rows beside a court, 3.3); the cap `City.MAX_HEIGHT_FRACTION` (0.55 of a lot's depth) goes |
 | The kit | parts modelled once, assembled by the game, one view, the vehicles' camera and shading; direct PNG families, shown on the one gathering pull request |
 | Shadows' direction | as far west as south on the map, laid by `ShadeArea` and `RoofShadows` |
 | The calm rate | measured at the flip, not worked out |
@@ -298,7 +298,7 @@ block. Three is a size the city makes nowhere else.**
 
 ### 3.4 Where a parked vehicle stands across its sidewalk
 
-**The rule: a vehicle parked on a sidewalk stands along its street. On a street running up the middle of its footprint is on the middle line of its sidewalk; on a street running across 27 px are free behind it, up the screen, where its drawn body hides them, and the rest in front** (the player's later words, inbox #2428 in bouncy-llama; the entry curly-marmot's plan, section 5, has the table of every vehicle, and one function says it). From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2). The player's later word moves it from there, lower on a street running across and 9 px closer to the street on one running up, once these steps are in: the entry sunny-hare (inbox #2554 in fluffy-koala).
+**The rule: a vehicle parked on a sidewalk stands along its street. On a street running up the middle of its footprint is on the middle line of its sidewalk; on a street running across 27 px are free behind it, up the screen, where its drawn body hides them, and the rest in front** (the player's later words, inbox #2428 in bouncy-llama; the entry curly-marmot's plan, section 5, has the table of every vehicle, and one function says it). From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2). The player's later word moves it from there on a street running across, lower on its sidewalk, once these steps are in, and leaves it in the middle on one running up: the entry sunny-hare (inbox #2554 in fluffy-koala, inbox #2575 in frosty-elk).
 
 - **The footprint** is the rectangle the vehicles' table gives (`VehicleFootprint.of(look)`, the
   signed plan's 4.1: the tire box and whatever rests on the ground).
@@ -349,28 +349,23 @@ middle of two tiles, not the center of 10 tiles in the block" (inbox #2369 in sp
 - **No parked vehicle is pinned to the curb** (`EventDef.Pavement.PARKED`, `tools/decisions.sh merry-sparrow`): the
   delivery van, the repair van, the ice cream truck, the moving van and the raid's van, and the skip with them. The
   food cart keeps the curb, and the lane it leaves on purpose.
-- **The repair van's hole, its frame and its cones** are 20 px across. Beside a van there are 12.7 to 14.9 px, so the site does not stand beside the van: **it stands behind the van along the sidewalk, on both kinds of
-  street, its own middle on the sidewalk's middle line**, wholly inside the sidewalk
+- **The repair van's hole, its frame and its cones** are 58 px along the sidewalk and as wide as the van (#2316). Beside a van there are 12.7 to 14.9 px, so the site does not stand beside the van: **it stands behind the van along the sidewalk, on both kinds of
+  street, and in front of its nose where the van faces down the screen, since the van would hide it there (the assistant's pick, open to the player's overturn), its own middle on the sidewalk's middle line**, wholly inside the sidewalk
   (inbox #2348 in woolly-elk: "just place it further in"). One stance serves both streets, and
-  the model's render with the hole behind (#2316) is the one both use.
+  the model's render (#2316) is the one both use.
   - **The site is a piece of the row's body** (`BodySpec.declared_pieces()`, the pieces a row's
-    body is declared in), a rectangle behind the van's, so the dawn and she both meet it. The
+    body is declared in), a rectangle at that end of the van's, so the dawn and she both meet it. The
     signed footprint is the van alone, since beside the van she could not get to the site; behind
     it she can, and would walk over the open hole up to the van's doors. Today's disc of 48 px
     covers both.
   - **A repair van is offered no tile where van and site leave under 28 px of a junction's
-    corner.** Van and site together are about 121 px along the sidewalk. On the tile beside a
-    junction the van alone reaches 28.6 px into the corner of 64 on a street running across and
-    leaves 35.4, which she passes; with its site on that side it reaches 60.7 and leaves 3.3, so
-    the sidewalk of the crossing street is shut as well, which neither today's disc nor the signed
-    stance does (`t6_court_and_thumbs.out.txt` section 3, with a site of 32 px; on a street
-    running up 19.3 px are left where the van alone leaves 51.3). That is against "blocked paths
-    will still be blocked the same way" (inbox #2336 in amber-lemur). The van cannot be turned to
-    put its back away from the junction: a parked vehicle is headed the way the lane beside it
-    drives (`PlanBuilder.parked_heading()`; inbox #2332 in pebbly-otter). So the one tile is
-    withheld: the tile beside a junction at the van's back, at most 26 repair vans in the 84 days
-    measured for the signed plan (`corner_shift.out.txt`; how many of the 26 have their back to
-    the junction was not counted). Every other row keeps its tiles, as signed.
+    corner.** Van and site together are 196 px along the sidewalk (138 and 58, #2316). On the first
+    tile beside a junction they leave 25 px of the crossing street's sidewalk on a street running up
+    and nothing on one running across, so that sidewalk is shut as well; on the next tile they leave
+    57 and 30, which she passes. That is against "blocked paths will still be blocked the same way"
+    (inbox #2336 in amber-lemur). So no tile beside a junction is offered, at either end of the
+    block: 8 of a block's 10 are left. A vehicle over 136 px long loses the tile beside a
+    junction on a street running across (golden-pelican's plan, 4.2); every other row keeps its tiles.
   - I measures the site at its install and what each vehicle leaves of a corner, the moving van's
     with its ramp first.
 - **The ice cream truck's window.** Its model has a sales window on both sides with a seller
@@ -406,7 +401,7 @@ plan's 5.4), on a street of each direction of the fixture:
   offset, and an installed vehicle's picture is drawn with the footprint's middle, as its install
   writes it into the vehicles' table, on the body's middle;
 - **a corner stays open**: no parked vehicle, its work site counted in, leaves under 28 px of a
-  junction's corner of 80 or 72 (the repair van's withheld tile, above);
+  junction's corner of 80 or 72 (the repair van's withheld tiles, above);
 - the signed checks stand (by the bodies, by walking, the dawn agrees, the other way round). No check on the curb's line is made: no curb is read.
 
 ### 3.5 The water tower
@@ -965,8 +960,8 @@ in six with one floor.
 
 7. **Every parked vehicle stands in the middle of its sidewalk on a street running up**, measured by the ground it stands on and not by its picture, and on a street running across 27 px are free behind it, hidden by its body, and the rest in front. Each one blocks its sidewalk: 12 to 17 px are left on each side on a street running up, and on one running across 27 hidden behind and 10 to 15 in front; she needs 28. Its noise comes from where it stands. From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2).
 8. **The repair van's open hole**, with its frame and cones, stands behind the van and not beside
-   it, and she cannot walk over it. The repair van is never placed on the first tile after a
-   junction with its back to it, since van and hole together would shut the corner and with it
+   it, in front of its nose where it faces down the screen, and she cannot walk over it. The repair
+   van is never placed on a tile beside a junction, since van and hole together would shut the corner and with it
    the sidewalk of the crossing street.
 9. **The truck that backs into a building** is not moved by the middle rule. It stands
    across the sidewalk, its back in the wall, as the player says (inbox #2395 in jolly-otter).
@@ -1124,24 +1119,24 @@ signed plan's own text carries that correction.**
 | Section 1, "The pull requests are B to K" | B to K stand; this plan adds 0, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
 | Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | sidewalks of 80 px on a street running up and 72 on one running across, the player's (inbox #2427 in speckled-marmot; inbox #2434 in bouncy-llama), in the entry curly-marmot's plan |
 | Section 2's row "the van should be placed in the middle ... unless curbside van is large enough", built as "At the curb where that shuts the sidewalk, else centered" | in the middle of the sidewalk on a street running up, and 27 px behind it on one running across (3.4); the player's later words replace the exception (inbox #2369 in spotted-lark; inbox #2428 in bouncy-llama) |
-| Section 2's row "Placement and blocked paths stay", "every row is offered and chooses the tiles it does today", and section 11's told item on a parked vehicle beside a junction, "so that every placement stays as it is" | stand for every row but the repair van, which is not offered the tile beside a junction at its back (3.4), and the delivery van of 140 px, which is not offered the first tile after a junction on a street running across (the entry curly-marmot's plan, section 5) |
+| Section 2's row "Placement and blocked paths stay", "every row is offered and chooses the tiles it does today", and section 11's told item on a parked vehicle beside a junction, "so that every placement stays as it is" | stand for every row but the repair van, which with its site is offered no tile beside a junction at either end of a block (3.4), and a vehicle over 136 px long, which is not offered the first tile after a junction on a street running across (the entry curly-marmot's plan, section 5) |
 | Section 3.1, "`BLOCK_SIZE` 8" and "the period per axis (15 tiles across the map, 14 down it)" | 10 from G on; 17 and 16 |
 | Section 3.3, "The lights' cycle is built along the main road (a block and a street running across, 448 px) and does not move" | the stretch is 560 px, so the cycle follows to 21.3 s from 17.1; G measures it at a wave of two blocks and of three (4.2) |
 | Section 3.5, "4.7 for a block and its street on a street running across (6.8 today), 6.3 on one running up" | a period is longer, so a lane holds 5.9 and 7.9 real-size cars of 3.5 m (the entry curly-marmot's plan); "the car count is not changed" stands, and H measures |
 | Section 4.2, "The field keeps its shape (a point) and its radii" | the shape (a point), the place and the radii stand; how a reach is measured along a block is 4.4's |
 | Section 4.2, "carries its field 16 px with it, and 9 px on one running up (its middle 25.1 from the curb, 16 today)" | the field goes with the vehicle across its sidewalk, wherever its stance puts it (3.4) |
-| Section 4.2, "A parked vehicle on the tile beside a junction stands where it is placed ... every row is offered and chooses the tiles it does today" | stands for every row but the repair van, which is not offered the tile beside a junction at its back (3.4), and the delivery van of 140 px on a street running across |
+| Section 4.2, "A parked vehicle on the tile beside a junction stands where it is placed ... every row is offered and chooses the tiles it does today" | stands for every row but the repair van, which with its site is offered no tile beside a junction at either end of a block (3.4), and a vehicle over 136 px long on a street running across |
 | Section 1, "at the curb where that leaves under 28 to the house, otherwise in the middle of the sidewalk" | in the middle of the sidewalk on a street running up and 27 px behind it on one running across, by the footprint (3.4) |
 | Section 9, Events, "no field moves" | stands for B to K; T3 changes how a field's reach is measured along a block and the peaks and warnings that go with it (4.4) |
 | Section 5.1, rule 1, "if that leaves under 28 to the house, otherwise in the middle" | a vehicle parked on a sidewalk stands as 3.4 says: the middle of its footprint on the sidewalk's middle line on a street running up, 27 px free behind it on one running across. Rules 2 and 3 stand |
 | Section 5.2, the columns "After" of the rows "Delivery van and truck", "Ice cream truck", "Riot van" and "Moving van" | the stance of 3.4 and its table, and by their measure for the two measured at their install |
-| Section 5.2, the row "Repair van with its hole", and the paragraph under the table, "beside the van on a street running across and behind it on one running up ... the van stands at the curb" | the van at its stance on both kinds of street, 14.9 each side on a street running up and 27 behind and 12.7 in front on one running across, its work site behind it on both, as wide as the van; the site is a solid piece of the body, and the row is offered no tile where the two shut a junction's corner (3.4) |
+| Section 5.2, the row "Repair van with its hole", and the paragraph under the table, "beside the van on a street running across and behind it on one running up ... the van stands at the curb" | the van at its stance on both kinds of street, 14.9 each side on a street running up and 27 behind and 12.7 in front on one running across, its work site behind it on both, and in front of its nose where it faces down the screen, as wide as the van; the site is a solid piece of the body, and the row is offered no tile where the two shut a junction's corner (3.4) |
 | Section 5.2, the rows "Riot van" and "Moving van" on a street running across, "by its measure (5.3)" | the stance of 3.4 |
 | Section 5.3, "A footprint up to 36 deep as seen on a street running across ... is centered there; a wider one stands at the curb" | every footprint takes the stance of 3.4; the installs measure the two footprints and the suite prints what each leaves |
 | Section 5.4, the suite | two checks added: "where it stands" (3.4), the stance of every vehicle, the same for a picture of any size; and "a corner stays open" (section 6) |
 | Section 8, row B | stands |
 | Section 8, row G | stands, and carries the block of 10, the calm multiplier and the beats; the least rows of 4 are a step of their own after it (section 5) |
-| Section 8, row I, "the curb-or-middle rule" | the stance of 3.4, which is in the game (`tools/decisions.sh merry-sparrow`); "#2316 needs its render with the hole behind" stands, and that render serves both kinds of street |
+| Section 8, row I, "the curb-or-middle rule" | the stance of 3.4, which is in the game (`tools/decisions.sh merry-sparrow`); "#2316 needs its render with the hole behind" is done, and that render serves both kinds of street |
 | Section 9, "No building one tile high" | no lot under four rows deep from the step that sets the least rows on, three beside a court inside a block (3.3, section 6) |
 | Section 13, "Whether a seed's lots are the same after the flip" | they are not, since the blocks change; until the flip they are, and the fingerprints of `tests/probes/no_one_tile_buildings.gd` hold it |
 | Section 10, "Nothing." | one rule, measured to the thumbs, and three facts (3.9, section 5) |
