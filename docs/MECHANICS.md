@@ -741,7 +741,8 @@ Five rules, and they are separable:
   stands there** (`Crowd._waited_for_at()`): facing the road, within 4 px of the curb's edge on a street running up the
   screen and 12 px on one running across. She looks like somebody about to cross.
 - **An event car stands at once, so it only stops**: for her step off the curb at the crosswalk it is going over, and for
-  no other.
+  no other. **And a car that turns off in a junction is not held there by her at the crosswalk past it**: it never comes to that
+  paint.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody
