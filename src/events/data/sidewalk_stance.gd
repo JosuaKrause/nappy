@@ -8,10 +8,7 @@ extends RefCounted
 ##
 ## **A parked vehicle, and the skip** (`EventDef.Pavement.PARKED`):
 ##
-## - **on a street running up the screen** the middle of the body is on the middle of its sidewalk;
-## - **on one running across** `BEHIND_PX` are free behind it, up the screen, where its drawn body hides them, and the
-##   rest in front, on both sidewalks: toward the houses on the north one, toward the curb on the south one
-##   (inbox #2428 in bouncy-llama);
+## - **on every street** the middle of the body is on the middle of its sidewalk (inbox #2497 in plush-beaver);
 ## - **never over the curb's line or into a house**: where `BEHIND_PX` does not fit, what there is lies behind, and a
 ##   body deeper than its sidewalk is centered on it.
 ##
@@ -52,9 +49,6 @@ static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkSta
 	var tile_middle := (street.px_of(offset) + street.px_of(offset + 1)) * 0.5
 	var middle := low_edge + band * 0.5
 	match row.sidewalk_lane():
-		EventDef.Pavement.PARKED:
-			if not street.runs_up() and 2.0 * half < band:
-				middle = low_edge + minf(BEHIND_PX, band - 2.0 * half) + half
 		EventDef.Pavement.AGAINST_THE_BUILDING:
 			middle = tile_middle
 			if not row.leaves_a_lane():

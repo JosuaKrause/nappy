@@ -478,7 +478,8 @@ static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNet
 			return named
 	if picked == null:
 		return null
-	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked, map, segment), trees)
+	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked, map, segment), trees,
+			_tiles_beside(rows, picked))
 	return SitedSeal.new(segment, picked, along, _place(rows, map, segment, picked, along))
 
 ## **A mouth's named picture, standing where it teaches**, or null where it is refused. The picture is
@@ -511,7 +512,7 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 	var rect := segment.tile_rect()
 	if steps_in >= (rect.size.x if segment.horizontal else rect.size.y) / 2:
 		return null
-	if _crosses_a_tree(segment, along, trees):
+	if _crosses_a_tree(segment, along, trees, _tiles_beside(rows, candidate)):
 		return null
 	var bodies := _place(rows, map, segment, candidate, along)
 	if _reaches_a_tile(map, bodies, func(tile: Vector2i) -> bool:
@@ -569,16 +570,20 @@ static func _reach_of(rows: EventCatalogue, candidate: Candidate, map: CityMap,
 	var on_it := map.tile_rect_to_world(segment.tile_rect()).get_center()
 	var reach := 0.0
 	for id in candidate.def_ids:
-		reach = maxf(reach, rows.by_id(id).on_the_street_at(on_it).obstructs_within())
+		var row := rows.by_id(id).on_the_street_at(on_it)
+		# A long parked vehicle reaches along the street further than it obstructs across it.
+		reach = maxf(reach, row.ground_shape().reach() if row.body().is_a_long_parked_vehicle()
+				else row.obstructs_within())
 	return reach + Tuning.PLAYER_BODY_RADIUS
 
 ## Where along `segment` a seal at its `at_a` mouth stands, for a body keeping her centre
 ## `reach` off its own: the first tile in from the junction box whose centre is `reach` or more
 ## from the box, so the seal never narrows the route's own line through the junction, stepped
 ## further in past any street tree (a seal never stands in one, `_seal_along_tile()`), within the
-## half of the street nearest the mouth, the route's kept ground (`TutorialRoute.kept_ground()`).
+## half of the street nearest the mouth, the route's kept ground (`TutorialRoute.kept_ground()`). A body
+## that stands over `beside` tiles either side of its own is looked for that much further in.
 static func _mouth_along_tile(segment: StreetNetwork.Segment, at_a: bool, reach: float,
-		trees: Dictionary) -> int:
+		trees: Dictionary, beside := 0) -> int:
 	var mouth := segment.mouth_rect(at_a).position
 	var base: int = mouth.x if segment.horizontal else mouth.y
 	var rect := segment.tile_rect()
@@ -586,9 +591,9 @@ static func _mouth_along_tile(segment: StreetNetwork.Segment, at_a: bool, reach:
 	var inward := 1 if at_a else -1
 	# A tile's centre is half a tile in from its own edge.
 	var first := maxi(0, ceili(reach / float(Tuning.TILE_SIZE) - 0.5))
-	for step in range(first, count / 2):
+	for step in range(first, count / 2 + beside):
 		var along := base + inward * step
-		if not _crosses_a_tree(segment, along, trees):
+		if not _crosses_a_tree(segment, along, trees, beside):
 			return along
 	return base + inward * first
 
@@ -940,7 +945,7 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 	var base: int = rect.position.x if segment.horizontal else rect.position.y
 	var count: int = rect.size.x if segment.horizontal else rect.size.y
 	for along in range(base, base + count):
-		if not _crosses_a_tree(segment, along, trees) \
+		if not _crosses_a_tree(segment, along, trees, _tiles_beside(rows, candidate)) \
 				and not _covers_the_walk(rows, map, segment, candidate, along, route,
 				end_cells_only):
 			return true
@@ -983,6 +988,7 @@ static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: Street
 	var base: int = rect.position.x if segment.horizontal else rect.position.y
 	var count: int = rect.size.x if segment.horizontal else rect.size.y
 	var middle := base + count / 2
+	var reaches := _tiles_beside(rows, candidate)
 	if candidate.id == FALLEN_TREE_SEAL_ID:
 		var centre := map.tile_rect_to_world(rect).get_center()
 		var pit := _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open, route)
@@ -1001,7 +1007,7 @@ static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: Street
 			var along := middle + offset
 			if along < base or along >= base + count:
 				continue
-			if not _crosses_a_tree(segment, along, trees) \
+			if not _crosses_a_tree(segment, along, trees, reaches) \
 					and not _covers_the_walk(rows, map, segment, candidate, along, route,
 					end_cells_only):
 				return along
@@ -1042,11 +1048,17 @@ static func _covers_the_main_road(rows: EventCatalogue, map: CityMap,
 	return false
 
 static func _crosses_a_tree(segment: StreetNetwork.Segment, along: int,
-		trees: Dictionary) -> bool:
-	for tile in _cross_section_tiles(segment, along):
-		if trees.has(tile):
-			return true
+		trees: Dictionary, beside := 0) -> bool:
+	for near in range(along - beside, along + beside + 1):
+		for tile in _cross_section_tiles(segment, near):
+			if trees.has(tile):
+				return true
 	return false
+
+## How many tiles either side of its own a seal's bodies stand over along the street: a long parked vehicle's
+## (`BodySpec.is_a_long_parked_vehicle()`), none for any other.
+static func _tiles_beside(rows: EventCatalogue, candidate: Candidate) -> int:
+	return 2 if rows.by_id(candidate.def_ids[0]).body().is_a_long_parked_vehicle() else 0
 
 static func _place(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int) -> Array[EventPlan]:

@@ -80,6 +80,9 @@ enum Span {
 	## **The road** (a door's boom, the road's barrier of a region's wall): half the road either way from its
 	## middle, the shape's rounding kept.
 	ROAD,
+	## **None of the street, but its direction**: a vehicle parked along it (`of_a_parked_vehicle()`), whose ground is
+	## seen whole across the screen and shortened up it.
+	AS_SEEN,
 }
 
 ## **When the row's body is solid to her.** Almost every body is a place, solid from its first frame
@@ -188,6 +191,9 @@ var _stands_as := StandsAs.UNDECLARED
 var _when_it_stops := WhenItStops.UNDECLARED
 var _lie := Lie.AS_IT_FACES
 var _span := Span.NONE
+## A parked vehicle's own length and width on the ground (`Span.AS_SEEN`).
+var _long := 0.0
+var _wide := 0.0
 ## The pieces its body is made of with the default filled in: the declared ones, or one piece at
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
 ## made, since `EventLook._draw_body_shadow()` asks on every draw of every visible event.
@@ -213,6 +219,22 @@ static func solid(shape: GroundShape) -> BodySpec:
 	spec._shape = shape
 	spec._solid = true
 	return spec._made()
+
+## **The solid body of a vehicle `long` by `wide` px on the ground, parked along its street**: a capsule as long and as wide
+## as the pictures show that ground, on a street running up the screen until it stands on one running across
+## (`on_a_street_of()`).
+static func of_a_parked_vehicle(long: float, wide: float) -> BodySpec:
+	var spec := solid(_as_seen(long, wide, true))
+	spec._long = long
+	spec._wide = wide
+	spec._span = Span.AS_SEEN
+	return spec._made().parked_along_its_street()
+
+static func _as_seen(long: float, wide: float, runs_up: bool) -> GroundShape:
+	var shortened := Tuning.PICTURES_UP_THE_SCREEN
+	var half_long := 0.5 * long * (shortened if runs_up else 1.0)
+	var half_wide := 0.5 * wide * (1.0 if runs_up else shortened)
+	return GroundShape.segment(half_long - half_wide, half_wide)
 
 ## The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
 ## footprint) but its span: what a copy placed where the ground is another width does (a seal's hard
@@ -240,6 +262,13 @@ func spanning(span: Span) -> BodySpec:
 func on_a_street_of(street: StreetSection) -> BodySpec:
 	if _span == Span.NONE or _shape == null:
 		return self
+	if _span == Span.AS_SEEN:
+		var as_seen := _as_seen(_long, _wide, street.runs_up())
+		if is_equal_approx(as_seen.reach(), _shape.reach()):
+			return self
+		var turned := _copy()
+		turned._shape = as_seen
+		return turned._made()
 	var pieces: Array[BodyPiece] = []
 	var refitted := false
 	for piece in _pieces:
@@ -266,6 +295,11 @@ func on_a_street_of(street: StreetSection) -> BodySpec:
 ## Whether it takes its length from the street it stands on (`spanning()`).
 func spans_a_street() -> bool:
 	return _span != Span.NONE
+
+## Whether it is a vehicle parked along its street at its real size (`of_a_parked_vehicle()`), which reaches further along
+## its street than `obstructs_within()` says.
+func is_a_long_parked_vehicle() -> bool:
+	return _span == Span.AS_SEEN
 
 ## Whether it takes its length from the road alone (`Span.ROAD`: a door's boom, the road's barrier of a region's
 ## wall): a capsule as long as the road is wide and as deep along the street as its rounding, so a disc of its reach
@@ -364,7 +398,11 @@ func ground_shape() -> GroundShape:
 ## `solid_reach()` is the first of the two. Every planner reads this one: they clear, space and
 ## refuse ground, and an upper bound is the conservative answer.
 func obstructs_within() -> float:
-	return _shape.reach() if _solid and _shape != null else 0.0
+	if not _solid or _shape == null:
+		return 0.0
+	# A long vehicle shuts its own sidewalk and nothing over the road, so the day's rules read it by its width, as they
+	# read the small one it takes the place of; what she and the crowd meet is the whole of it (`pieces()`).
+	return _shape.rounding_radius() if _span == Span.AS_SEEN else _shape.reach()
 
 ## The furthest any actual body of this row reaches from its own centre: `obstructs_within()` for
 ## every one-piece row, less for a row of several. **This is the "where is she stopped" reading of a
@@ -470,4 +508,6 @@ func _copy() -> BodySpec:
 	spec._when_it_stops = _when_it_stops
 	spec._lie = _lie
 	spec._span = _span
+	spec._long = _long
+	spec._wide = _wide
 	return spec

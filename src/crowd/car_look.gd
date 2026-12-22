@@ -18,19 +18,19 @@ const VIEW_BY_SECTOR: Array[String] = [
 ## `bob()`. Front and back are 30x46, side is 52x30, the diagonals are 52x42. The wheels are named
 ## here as they start; `RollingWheels.picture()` names the picture they have rolled on to.
 const BODY_BY_VIEW := {
-	"front": "crowd/car_front_body",
-	"back": "crowd/car_back_body",
-	"side": "crowd/car_side_body",
-	"front_diagonal": "crowd/car_front_diagonal_body",
-	"back_diagonal": "crowd/car_back_diagonal_body",
+	"front": "illustrated/crowd-car/car_front_body",
+	"back": "illustrated/crowd-car/car_back_body",
+	"side": "illustrated/crowd-car/car_side_body",
+	"front_diagonal": "illustrated/crowd-car/car_front_diagonal_body",
+	"back_diagonal": "illustrated/crowd-car/car_back_diagonal_body",
 }
 
 const TRIM_BY_VIEW := {
-	"front": "crowd/car_front_trim",
-	"back": "crowd/car_back_trim",
-	"side": "crowd/car_side_trim",
-	"front_diagonal": "crowd/car_front_diagonal_trim",
-	"back_diagonal": "crowd/car_back_diagonal_trim",
+	"front": "illustrated/crowd-car/car_front_trim",
+	"back": "illustrated/crowd-car/car_back_trim",
+	"side": "illustrated/crowd-car/car_side_trim",
+	"front_diagonal": "illustrated/crowd-car/car_front_diagonal_trim",
+	"back_diagonal": "illustrated/crowd-car/car_back_diagonal_trim",
 }
 
 ## A taxi's body and trim, in the same five views and on the same canvases but for the side, which is two rows taller
@@ -54,11 +54,11 @@ const TAXI_TRIM_BY_VIEW := {
 }
 
 const WHEELS_BY_VIEW := {
-	"front": "crowd/car_front_wheels",
-	"back": "crowd/car_back_wheels",
-	"side": "crowd/car_side_wheels",
-	"front_diagonal": "crowd/car_front_diagonal_wheels",
-	"back_diagonal": "crowd/car_back_diagonal_wheels",
+	"front": "illustrated/crowd-car/car_front_wheels",
+	"back": "illustrated/crowd-car/car_back_wheels",
+	"side": "illustrated/crowd-car/car_side_wheels",
+	"front_diagonal": "illustrated/crowd-car/car_front_diagonal_wheels",
+	"back_diagonal": "illustrated/crowd-car/car_back_diagonal_wheels",
 }
 
 ## How many of the cars the traffic brings in are taxis, one in so many: the share of `dress()`'s rolls that come out
@@ -106,7 +106,11 @@ const CANVAS_BOTTOM_MARGIN := {
 ## Where on the canvas of a rendered shadow (50x34) the middle of the car's ground line is, in px. The
 ## render writes it beside the pictures (`art/illustrated/long-shadows/shadows.json`, its car's
 ## `anchor`), and a new length moves it.
-const GROUND_LINE_ON_THE_SHADOW := Vector2(28.0, 26.0)
+const GROUND_LINE_ON_THE_SHADOW := Vector2(53.0, 48.0)
+
+## How far below the car's centre the line its picture stands on lies, from the side, on a slant and from an end
+## (`RollingWheels.ground_line_at()`), as the render writes it.
+const MIDDLE := Vector3(13.93, 22.67, 22.54)
 
 ## Whether this car is a taxi, decided when it is dressed and again each time the traffic brings it in.
 var _taxi := false
@@ -198,7 +202,7 @@ func heading_key() -> Vector2i:
 func entry_clearance(vertical: bool) -> float:
 	if vertical:
 		var body := AtlasTable.baked().native_size(region_of(BODY_BY_VIEW["front"]))
-		var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH + float(CANVAS_BOTTOM_MARGIN["front"])
+		var south_reach := MIDDLE.z + float(CANVAS_BOTTOM_MARGIN["front"])
 		return maxf(south_reach, float(body.y) - south_reach)
 	var side := AtlasTable.baked().native_size(region_of(BODY_BY_VIEW["side"]))
 	return float(side.x) * 0.5
@@ -233,8 +237,7 @@ static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
 ## the line every view stands on). Where its wheels touch the road, so where its shadow lies
 ## (`cast_on()`).
 static func ground_line(forward: Vector2) -> float:
-	return Tuning.CAR_STRIKE_HALF_LENGTH * absf(forward.y) \
-			+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(forward.x)
+	return RollingWheels.ground_line_at(forward, MIDDLE)
 
 ## One oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the two ends of its
 ## capsule along the live heading, the nearer one on its picture's ground line (`ground_line()`), so

@@ -344,8 +344,15 @@ func _is_refused_at_a_corner(def: EventDef, tile: Vector2i) -> bool:
 ## Whether a parked vehicle is so long that it shuts the crossing street's sidewalk from the tile beside a junction:
 ## what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask.
 func _can_reach_a_corner(def: EventDef) -> bool:
-	return def.sidewalk_lane() == EventDef.Pavement.PARKED and def.obstructs_within() \
+	return def.sidewalk_lane() == EventDef.Pavement.PARKED and _longest_of(def) \
 			> Tuning.TILE_SIZE * 0.5 + _map.lattice().narrowest_sidewalk_px() - SidewalkStance.HER_WIDTH
+
+## How far a parked vehicle reaches along its street, on the street it reaches furthest along.
+func _longest_of(def: EventDef) -> float:
+	var furthest := 0.0
+	for street: StreetSection in [_map.lattice().up(), _map.lattice().across()]:
+		furthest = maxf(furthest, def.body().on_a_street_of(street).ground_shape().reach())
+	return furthest
 
 ## **Whether a parked vehicle on `tile` leaves her the crossing street's sidewalk at both ends of its street**: what
 ## lies between the tile's middle and the junction box, and the sidewalk of the crossing street inside the box, less
@@ -359,7 +366,7 @@ func _keeps_the_corner_open(def: EventDef, tile: Vector2i) -> bool:
 	var at := _map.tile_to_world(tile)
 	var past := crossing.into_px(at.y if vertical else at.x) - crossing.width_px()
 	var nearest := minf(past, crossing.period_px() - crossing.width_px() - past)
-	return nearest + crossing.sidewalk_px() - def.obstructs_within() >= SidewalkStance.HER_WIDTH
+	return nearest + crossing.sidewalk_px() - def.on_the_street_at(at).ground_shape().reach() >= SidewalkStance.HER_WIDTH
 
 ## Whether `tile` is the lane of the sidewalk `side` names (`EventDef.Pavement`).
 ##

@@ -144,7 +144,7 @@ func _init(mover: LaneMover) -> void:
 
 ## The along-track length and across-track width of the car's ground shape — fixed constants rather
 ## than read off a texture, so a picture cannot resize the ground a car takes up.
-const SHADOW_ALONG := 52.0
+const SHADOW_ALONG := 72.0
 const SHADOW_ACROSS := 30.0
 
 ## Distance a car needs to stop from a given speed. Used by the crossing logic and asserted
@@ -483,7 +483,8 @@ func find_her_ahead(ahead: float, across: float, seconds: float) -> void:
 	var reach := travel_speeding_up(seconds, _mover.speed(), _lane.cruise_speed())
 	_way_to_her = _way_to(ahead, across, reach, Tuning.CAR_STRIKE_HALF_WIDTH)
 	_way_to_horn = _way_to(ahead, across, reach, HORN_HALF_WIDTH)
-	var straight := _way_to_horn == CarStrike.straight_on_until(ahead, across, HORN_HALF_WIDTH)
+	var straight := _way_to_horn == CarStrike.straight_on_until(ahead, across, HORN_HALF_WIDTH,
+			CarStrike.nose(_mover.heading()))
 	_horn_from_its_middle = ahead if straight and _way_to_horn < INF else _way_to_horn + nose
 	if _way_to_her <= reach and not _speeding_up:
 		_her_within_reach = seconds
@@ -497,7 +498,7 @@ func find_her_ahead(ahead: float, across: float, seconds: float) -> void:
 ## covers her, and one whose arc swings its box over her beside its line does. Nobody further from it than the way
 ## plus the box's corner is asked about the arc at all.
 func _way_to(ahead: float, across: float, within: float, half_width: float) -> float:
-	var straight := CarStrike.straight_on_until(ahead, across, half_width)
+	var straight := CarStrike.straight_on_until(ahead, across, half_width, CarStrike.nose(_mover.heading()))
 	var turn := _lane.turn()
 	if turn == null:
 		return straight if straight <= within else INF
@@ -1064,7 +1065,7 @@ func _the_ground_a_turn_sweeps_is_clear(turn: CarTurn, over_the_kerb: bool) -> b
 			for b in TURN_BODY_SAMPLES.y:
 				var across := lerpf(-1.0, 1.0, float(b) / float(TURN_BODY_SAMPLES.y - 1))
 				var tile := _map.world_to_tile(centre
-						+ forward * (along * Tuning.CAR_STRIKE_HALF_LENGTH)
+						+ forward * (along * Tuning.CAR_TURN_HALF_LENGTH)
 						+ side * (across * Tuning.CAR_STRIKE_HALF_WIDTH))
 				if seen.has(tile):
 					continue
