@@ -3383,7 +3383,7 @@ large:
   stretch costs, which is what the table's own figures assume.
 - **The middle of a pavement is the cheapest line along it**, by `CrowdLanes.SIDEWALK_LANE_SPREAD`,
   which spreads the walkers off it: an ordinary midline is 56 points per forty seconds.
-- **Crossing the main road costs about 30**, and the wait at its lights about 33 more — between them
+- **Crossing the main road costs about 25**, and the wait at its lights about 33 more — between them
   a `dog_walker` and a `loose_dog`, and neither is in `docs/COSTS.md` because neither is an event.
 
 That last point is the one to carry: the cost of a route is not only the events on it, and the
