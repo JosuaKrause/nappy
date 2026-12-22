@@ -68,7 +68,7 @@ func _test_a_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
 			for speed: float in [Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y]:
 				var street := lattice.streets(vertical)
 				# In the middle of the fourth block along the street, clear of both of its zebras.
-				var along := lattice.cross_streets(vertical).end_px(3) + lattice.block() * Tuning.TILE_SIZE * 0.5
+				var along := lattice.cross_streets(vertical).end_px(3) + lattice.cross_streets(vertical).block() * Tuning.TILE_SIZE * 0.5
 				var warning := await _the_warning_of_a_car(t, lattice, vertical, along, speed)
 				t.check(warning >= Tuning.required_horn_time(street.road_px()),
 						"a car at %.0fpx/s warns her %.2fs before it strikes, at least the %.2fs to walk %.0fpx of road"
@@ -237,7 +237,7 @@ func _test_an_events_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
 		for row: EventDef in [Shipped.rows().by_id("police_patrol"), Shipped.rows().by_id("fire_truck"), van.build()]:
 			for vertical: bool in [true, false]:
 				var street := lattice.streets(vertical)
-				var along := lattice.cross_streets(vertical).end_px(3) + lattice.block() * Tuning.TILE_SIZE * 0.5
+				var along := lattice.cross_streets(vertical).end_px(3) + lattice.cross_streets(vertical).block() * Tuning.TILE_SIZE * 0.5
 				var warning := _the_warning_of_an_event(t, map, row, vertical, along)
 				t.check(warning >= Tuning.required_horn_time(street.road_px()),
 						"%s warns her %.2fs before it strikes, at least the %.2fs to walk %.0fpx of road"

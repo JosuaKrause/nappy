@@ -1331,12 +1331,15 @@ build has nothing in `project.godot` to reach:
   **`readout_requested()` also gates `DevFlags.live_debug_requested()`**, the second, smaller
   bundle M193 opens on a release page beside the readout — `?day=`, `?invincible=1`, `?layers=`,
   `?controls=`, `?escape=1`, `?meters=`, `?daylength=`, `?ending=`/`?blackout=1`,
-  `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1` and `?polygonshadows=1` — so the
+  `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1` and the settings a run is started on
+  (`?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=`, `?roof-reach=`, `?up-the-screen=`) — so the
   snapshot key and everything that drives input, takes a picture or writes a file are the only
   things still unreachable from a visitor's address bar, except the frame record's own file, which
   reaches the visitor only through the browser's download when they tap the page's button for it
   (docs/DECISIONS.md, M193, "the live page's ?debug=1 reaches the debug flags"). `GameSave._uses_save()` refuses the save the moment the query
   actually used one of those parameters.
+  A run started on other settings than the game's own names those in `set` lines beneath the seed line, and the run log in
+  its second header line, `settings`.
   Directly beneath the seed line, a `skip` line names what `--skip`/`?skip=` turned off — `events`,
   `crowd`, `shadows`, `motion`, comma-separated, any order (`DevFlags.skip_words()`) — turning the
   desktop's own per-frame draw probes (docs/DECISIONS.md, M124, "the desktop half", rows (e), (d)

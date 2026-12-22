@@ -96,7 +96,7 @@ func _a_street(t: TestRunner) -> Dictionary:
 	rng.seed = hash("test_danger:street")
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
-	var run: Vector2i = _street_rig.a_straight_run(map, Lattices.game().block())
+	var run: Vector2i = _street_rig.a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch of street to place a body on")
 	if run.x < 0:
 		_street_rig.free_crowd(crowd)

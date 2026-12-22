@@ -137,39 +137,46 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
-## A map source that keeps the streets it was asked to lay a city on.
+## Every lattice `main` asked its city's map on, and a real city laid out on each.
 class AskedStreets extends RefCounted:
 	var streets: Array[StreetLattice] = []
 
 	func ask(seed_value: int, lattice: StreetLattice) -> CityMap:
 		streets.append(lattice)
-		return MapCache.of(seed_value)
+		return CityGenerator.generate(seed_value, lattice)
 
-## **`main` lays the city on streets under the run's own ground rule**, which is where whoever moves on its map finds it,
-## and hands the escape's building, which has no streets, the same one.
-func _test_the_runs_ground_rule_is_its_worlds(t: TestRunner) -> void:
+## **`main` lays its city out on the settings the run was started on** (`RunConfig.city_sizes()`, `RunConfig.ground_rule()`),
+## one lattice for the map, whose ground rule whoever moves on it asks, and for the rows; and hands the escape's
+## building, which has no streets, the same rule.
+func _test_a_boot_lays_its_city_out_on_the_runs_settings(t: TestRunner) -> void:
 	var rule := GroundRule.new(0.643, 0.8)
-	var main := _instance(["--up-the-screen", "0.643", "0.8"], Calls.new())
 	var asked := AskedStreets.new()
+	var main := _instance(["--block", "10x13", "--up-the-screen", "0.643", "0.8"], Calls.new())
 	main.use_city_maps(asked.ask)
 	await _enter(t, main)
-	t.check(asked.streets.size() == 1 and asked.streets[0].ground_rule().same_as(rule),
-			"the city's streets are under the rule --up-the-screen asked for")
+	t.check(asked.streets.size() == 1 and asked.streets[0].block_size() == Vector2i(10, 13)
+			and asked.streets[0].ground_rule().same_as(rule),
+			"the map is asked for on blocks of 10 by 13 under the rule --up-the-screen asked for")
+	t.check(Boot.city(main).map().lattice() == asked.streets[0], "and the city stands on that map")
+	for node: Node in _all(main, "EventInstance").slice(0, 1):
+		t.check((node as EventInstance).row().lattice() == asked.streets[0], "its rows are written for the same streets")
 	_shut(t, main)
 	main = await _boot(t, ["--up-the-screen", "0.643", "0.8", "--start-escape", "--no-title"], Calls.new())
 	var her := Boot.player(main)
 	t.check(her.press_for(Vector2(1.0, 1.0)).is_equal_approx(rule.travel().heading_of_seen(Vector2(1.0, 1.0))),
-			"and she walks the building under it")
+			"and she walks the building under the rule")
 	_shut(t, main)
 
-func _test_a_refused_ground_rule_ends_the_game_before_anything_is_built(t: TestRunner) -> void:
-	var calls := Calls.new()
-	var main := _instance(["--up-the-screen", "0.2", "1"], calls)
-	var asked := AskedStreets.new()
-	main.use_city_maps(asked.ask)
-	t.add_child(main)
-	t.check(calls.quits.size() == 1 and asked.streets.is_empty(), "a rule out of range quits with no city asked for")
-	main.free()
+## A refused setting of either kind ends the game before a map is asked for.
+func _test_a_refused_setting_ends_the_game_before_anything_is_built(t: TestRunner) -> void:
+	for words: Array in [["--block", "9x13"], ["--up-the-screen", "0.2", "1"]]:
+		var calls := Calls.new()
+		var main := _instance(words, calls)
+		var asked := AskedStreets.new()
+		main.use_city_maps(asked.ask)
+		t.add_child(main)
+		t.check(calls.quits.size() == 1 and asked.streets.is_empty(), "%s quits with no city asked for" % [words])
+		main.free()
 
 ## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
 ## walked with the movement keys held, her pictures go by twice as fast for the ground she covers as her
@@ -538,8 +545,8 @@ func run(t: TestRunner) -> void:
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
-	await _test_the_runs_ground_rule_is_its_worlds(t)
-	await _test_a_refused_ground_rule_ends_the_game_before_anything_is_built(t)
+	await _test_a_boot_lays_its_city_out_on_the_runs_settings(t)
+	await _test_a_refused_setting_ends_the_game_before_anything_is_built(t)
 	await _test_a_step_rate_run_hands_her_the_rate(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)

@@ -42,7 +42,7 @@ func _test_a_context_carries_no_fact_nothing_reads(t: TestRunner) -> void:
 ## them: a city of two archways saves, validates, restores and saves the same, with both archways on each
 ## court it had, and a list that is not rectangles is refused.
 func _test_a_courts_second_archway_is_saved_and_checked(t: TestRunner) -> void:
-	var city := CityGenerator.generate(4242, Lattices.game(), CityGenerator.MIN_BUILDING_ROWS, 2)
+	var city := CityGenerator.generate(4242, Lattices.housed(Lattices.game(), Lattices.game().sizes().house_rows(), 2))
 	var saved := RecipeCityContext.capture(city)
 	t.check(RecipeCityContext.validate(saved, Lattices.game()).is_empty(),
 			"the context of a city of two archways passes validation")
