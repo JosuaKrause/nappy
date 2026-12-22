@@ -180,7 +180,9 @@ const SHOT_CAR_TRIES := 60
 ## (`Tuning.CAR_GAP_MIN`).
 const SHOT_CAR_ROOM := 3.0 * Tuning.CAR_GAP_MIN
 
-## How many seated cars are looked at, and let go of if no use, in one tick.
+## How many new places are asked for in one tick, each for a seated car that is no use where it is. **A
+## place asked for and not found counts**: it costs the most, every roll of `SHOT_CAR_RESEAT_TRIES`, and
+## while the view closes on her home nearly every one is refused.
 const SHOT_CAR_RESEATS_PER_TICK := 1
 ## How many spots a car seated while the shot runs is rolled for before the tick moves on (each costs a
 ## placement, so a tick keeps to a few).
@@ -1729,20 +1731,23 @@ func _has_room_in_its_lane(agent: CrowdAgent) -> bool:
 	return true
 
 ## Lets go of the seated cars that nobody sees and that will not be in view in the next two seconds, and
-## seats others in their place out of sight, where they will be: a few a tick.
+## seats others in their place out of sight, where they will be: `SHOT_CAR_RESEATS_PER_TICK` asked for a
+## tick, found or not.
 func _reseat_the_shot_cars() -> void:
 	if _shot_cars.is_empty() or not _shot_suits.is_valid() or not _shot_aim.is_valid():
 		return
-	var reseated := 0
+	var asked := 0
+	var seated := false
 	for agent: CrowdAgent in _shot_cars.duplicate():
-		if reseated >= SHOT_CAR_RESEATS_PER_TICK:
+		if asked >= SHOT_CAR_RESEATS_PER_TICK:
 			break
 		if not agent.is_out_of_sight() or _is_coming_into_view(agent):
 			continue
+		asked += 1
 		var fresh := _seat_a_shot_car(_shot_rng.randf_range(0.6, 2.0), true, SHOT_CAR_RESEAT_TRIES)
 		if fresh == null:
 			continue
-		reseated += 1
+		seated = true
 		fresh.reset_physics_interpolation()
 		_agents.erase(agent)
 		_cars.erase(agent)
@@ -1751,7 +1756,7 @@ func _reseat_the_shot_cars() -> void:
 		agent.free()
 	# The new cars are spaced from the ones they stand among now, out of sight, and not by the next
 	# tick's resolve, which moves a car by as much as an overlap asks.
-	if reseated > 0:
+	if seated:
 		_resolve_and_settle()
 
 ## Whether `_shot_suits` takes `agent` as it drives now for one of the next two seconds.
