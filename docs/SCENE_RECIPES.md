@@ -284,17 +284,17 @@ One scene per day whose task names a target, days 6 to 14, puts that target at t
 the task allows from where she reads the mark, which also tests that it is put out of her view
 *(the player, inbox #502: "in the scene we can use the minimum distance which in turn also serves
 as test whether it will be properly off screen")*. Days 6, 7, 8 and 11 leave the placement to
-the director, which puts the target where a path from her first reaches the 576px circle round her
+the director, which puts the target where a path from her first reaches the 768px circle round her
 (`MarkReach.near()`), on the stretch, out of her view. A scene plans no day of its
 own, so day 13's scene authors the roadblock its task finds, on a street beside her route; day 13's roadblock is the
 nearest the scene placed that her paths reach within that circle or up to a block and a street further
-out (1,024px). A scene's walk has no day's locations, so its task never swaps one across a section, as
+out (1,376px). A scene's walk has no day's locations, so its task never swaps one across a section, as
 a played day 13's does; nothing is added in the walk, so where none is, the task has no roadblock. Day 8's burnt building stands
 there for a run with no day-3 fire, its door a tile or two behind the shell. The targets whose
 place is fixed — day 9's district door, day 12's swing and day 14's station door — have no such
 rule, so their scenes put the mark or her start just past that same circle. Day 10's neighbor
 starts at their own least distance, 400px from her. Days 6 to 13 start her a walk from the mark,
-about 172px (5 tiles along a street, outside the 150px `ResistanceDirector.SEEN_DISTANCE` in which
+207px to 224px (6 tiles along a street, outside the 150px `ResistanceDirector.SEEN_DISTANCE` in which
 she notices a mark) and with a clear way to it; the mark is unread and no task is on offer until
 her walk touches it *(the player, inbox #555: "make them not start *on* the mark", answered
 "Unread, walk to it")*. The mark stands one tile into its alley, so her walk turns into the alley
@@ -315,17 +315,17 @@ and holds every observation, and that nothing in the crowd appears or vanishes i
 
 | Recipe | Day and target | She starts | The target, as the scene asserts it |
 |---|---|---|---|
-| `task-06-note.json` | 6, a note for the man shouting | 5 tiles west of the mark, on the street, the mark unread | the man shouting up the street west of the mark, 540–644px from the mark, with the arrow on him |
-| `task-07-package.json` | 7, the package at the van | 5 tiles west of the mark, on the street, the mark unread | the van 540–644px from the mark |
-| `task-08-burnt-shell.json` | 8, the burnt building | 5 tiles west of the mark, on the street, the mark unread | the shell 540–644px from the mark, the arrow on the door behind it |
-| `task-09-crossing.json` | 9, the crossing | 5 tiles west of the mark, on the street, the mark unread | the named district door's gatehouse, 540–676px from the mark (594px), a door on the main road; done by crossing the door |
-| `task-10-neighbor.json` | 10, warning the neighbor | 5 tiles east of the mark on the street above it, the mark unread | the neighbor, 400px or more from where she reads the mark (about 494px from it), walking home |
-| `task-11-mast.json` | 11, silencing a mast | 5 tiles west of the mark, on the street, the mark unread | a mast put up for the task, 540–644px from the mark |
-| `task-11-two-masts.json` | 11, silencing a mast, with two masts answering | 5 tiles west of the mark, on the street, the mark unread | two authored masts, `south` (224px east of the mark, on the street her walk later goes up) and `north` (where the day's own generated mast stands): the red arrow starts on `south` and moves to `north` once her walk up the street beyond passes the point where `north` is the nearer on foot |
-| `task-12-swing.json` | 12, the swing | 5 tiles east of the mark on the street below it, the mark unread | the swing's base, 540–676px from the mark |
-| `task-13-roadblock.json` | 13, into a roadblock's band | 5 tiles west of the mark, on the street, the mark unread | an authored roadblock, standing as one the day placed on the side street off her route, 540–644px from the mark (615px), with the arrow on it; she walks west along her street and up the side street into its band |
-| `task-14-last-night.json` | 14, the station's front door | on the sidewalk west of it | the door on the facade, 576–640px out |
-| `station-door-corner.json` | 14, the station's front door | on the far outer corner of its sidewalk, walking a few steps west and back to it | the door, 57.7px away, outside its 50.6px reach |
+| `task-06-note.json` | 6, a note for the man shouting | 6 tiles west of the mark, on the street, the mark unread | the man shouting up the street west of the mark, 540–836px from the mark, with the arrow on him |
+| `task-07-package.json` | 7, the package at the van | 6 tiles west of the mark, on the street, the mark unread | the van 540–836px from the mark |
+| `task-08-burnt-shell.json` | 8, the burnt building | 6 tiles west of the mark, on the street, the mark unread | the shell 540–836px from the mark, the arrow on the door behind it |
+| `task-09-crossing.json` | 9, the crossing | 6 tiles west of the mark, on the street, the mark unread | the named district door's gatehouse, 540–868px from the mark (774px), a door on the main road; done by crossing the door |
+| `task-10-neighbor.json` | 10, warning the neighbor | 6 tiles east of the mark on the street above it, the mark unread | the neighbor, 400px or more from where she reads the mark (about 474px from it), walking home |
+| `task-11-mast.json` | 11, silencing a mast | 6 tiles west of the mark, on the street, the mark unread | a mast put up for the task, 540–836px from the mark |
+| `task-11-two-masts.json` | 11, silencing a mast, with two masts answering | 6 tiles west of the mark, on the street, the mark unread | two authored masts, `south` (270px east of the mark, on the street her walk later goes up) and `north` (on the sidewalk her walk ends on, near the day's own generated mast and inside the 900px round her start where events are live, `Tuning.EVENT_STREAM_RADIUS`): the red arrow starts on `south` and moves to `north` once her walk up the street beyond passes the point where `north` is the nearer on foot |
+| `task-12-swing.json` | 12, the swing | 6 tiles east of the mark on the street below it, the mark unread | the swing's base, 540–868px from the mark |
+| `task-13-roadblock.json` | 13, into a roadblock's band | 6 tiles west of the mark, on the street, the mark unread | an authored roadblock, standing as one the day placed on the side street off her route, 540–868px from the mark (834px), with the arrow on it; she walks west along her street and up the side street into its band |
+| `task-14-last-night.json` | 14, the station's front door | on the sidewalk west of it | the door on the facade, 768–832px out |
+| `station-door-corner.json` | 14, the station's front door | on the far outer corner of its sidewalk, walking a few steps west and back to it | the door, 61.1px away, outside its 50.6px reach |
 | `fire-truck.json` | 3, the fire and the engine it calls in | on the sidewalk 496px east of the fire | the whole burning building, smoke included, out of her view at the first tick; the engine parked at the kerb in front of it |
 
 Every scene in this table but `fire-truck.json`, which is built on the whole context city with no
@@ -358,7 +358,7 @@ no start across it has a way to her.
 
 `station-door-corner.json` is for the question whether the station's door is touched from the far
 outer corners of the two sidewalk tiles in front of it (`Building.door_reach()`, 50.6px,
-against the corners' 57.7px): she starts on the west corner, where the door is not touched, walks a
+against the corners' 61.1px): she starts on the west corner, where the door is not touched, walks a
 few steps west and back to the corner, where it is still not touched, and one step east touches
 it. No guard waits at the station's door; touching it sends the robber, from across the
 street, as above.

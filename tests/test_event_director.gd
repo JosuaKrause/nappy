@@ -56,13 +56,14 @@ const HER_ROW := 36
 ## The day the rows are owed on: one the convoy comes on.
 const DAY := 13
 
-## The lattice the cases of one pass stand on (`_on_the_lattice()`), the game's where none is set. A class of its own, so
-## that the ways on below ask it as the cases do.
+## The lattice the cases of one pass stand on (`_on_the_lattice()`), square tiles (`Lattices.square_tiles()`) where none
+## is set, since the cases work out their places in tiles of `TILE` px. A class of its own, so that the ways on below
+## ask it as the cases do. The rows are the catalogue's fitted to square tiles (`Shipped.square_tile_rows()`).
 class _InUse:
 	static var chosen: StreetLattice = null
 
 	static func lattice() -> StreetLattice:
-		return chosen if chosen else Lattices.game()
+		return chosen if chosen else Lattices.square_tiles()
 
 ## **A way on whose answers the test sets** (`WayOn`): whether a car may drive a leg
 ## (`driven()`, the leg as it is handed in or none) and whether it has a next leg from where it stands (`next_leg()`), recording
@@ -223,7 +224,7 @@ static func _walking(vertical := true) -> Vector2:
 ## `seed_value`, handed `way_on` (a fake that lets every leg go on unless one is handed).
 static func _director(map: CityMap, row: String, plans: Array[EventPlan],
 		seed_value := 1, way_on: WayOn = null) -> EventDirector:
-	var director := EventDirector.new(Shipped.rows(), map)
+	var director := EventDirector.new(Shipped.square_tile_rows(), map)
 	director.use_way_on(way_on if way_on else FakeWayOn.new())
 	director.force(row, 1.0)
 	var rng := RandomNumberGenerator.new()
@@ -425,7 +426,7 @@ func _test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_un
 		var her := _turned(_on_her_sidewalk(row), true)
 		var due := _due_at(_director(map, "cyclist", _no_plans()), her)
 		if due.size() < 2:
-			var place := PendingWarning.down_her_line(map, Shipped.rows().by_id("cyclist"), her,
+			var place := PendingWarning.down_her_line(map, Shipped.square_tile_rows().by_id("cyclist"), her,
 					Vector2.UP)
 			if place != Vector2.INF:
 				refused_from_beside += 1
@@ -469,7 +470,7 @@ func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_pla
 	var map := _side_street()
 	var navigator := Navigator.new(map)
 	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
-	var cyclist := Shipped.rows().by_id("cyclist")
+	var cyclist := Shipped.square_tile_rows().by_id("cyclist")
 	var sited := 0
 	var refused_beside := 0
 	var without_a_route := 0
@@ -939,9 +940,9 @@ func _test_a_further_leg_keeps_out_of_a_field_kept_clear_and_a_doors_ground(t: T
 	var north := func(tiles: float, across := 0.0) -> Vector2:
 		return _her() + Vector2(across, -tiles * TILE)
 	var field := EventPlan.new(lethal, north.call(20.0, TILE))
-	var cafe := EventPlan.new(Shipped.rows().by_id("cafe_tables"), north.call(31.0,
+	var cafe := EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), north.call(31.0,
 			TILE))
-	var door := EventPlan.new(Shipped.rows().by_id("checkpoint_hut"),
+	var door := EventPlan.new(Shipped.square_tile_rows().by_id("checkpoint_hut"),
 			north.call(-40.0, TILE))
 	door.stand_as_a_door()
 	var plans: Array[EventPlan] = [field, cafe, door]
@@ -950,7 +951,7 @@ func _test_a_further_leg_keeps_out_of_a_field_kept_clear_and_a_doors_ground(t: T
 	t.check(director != null and way_on.told_rule.is_valid(), "the director tells the way on it is handed the day's rule")
 	if not way_on.told_rule.is_valid():
 		return
-	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
+	var patrol := Shipped.square_tile_rows().by_id("police_patrol").as_sent_ahead()
 	var lane := -2.0 * TILE
 	var takes := func(from_tiles: float, to_tiles: float) -> bool:
 		var path := PackedVector2Array([north.call(from_tiles, lane), north.call(to_tiles, lane)])
@@ -973,7 +974,7 @@ func _test_a_sent_row_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 		t.check(false, "the dog walker is handed out with nothing standing")
 		return
 	var start := (open[1] as PackedVector2Array)[0]
-	var cafe := Shipped.rows().by_id("cafe_tables")
+	var cafe := Shipped.square_tile_rows().by_id("cafe_tables")
 	var near: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -TILE))]
 	t.check(_due(_director(map, "dog_walker", near)).is_empty(),
 			"a café a tile from where it starts refuses it")
@@ -991,11 +992,11 @@ func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 		t.check(false, "the van is handed out with nothing standing")
 		return
 	var start := (open[1] as PackedVector2Array)[0]
-	var cafe := Shipped.rows().by_id("cafe_tables")
+	var cafe := Shipped.square_tile_rows().by_id("cafe_tables")
 	var near: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -TILE))]
 	t.check(_due(_director(map, "abduction", near)).is_empty(),
 			"a café a tile from where it would be sited refuses the van")
-	var apart := Shipped.rows().by_id("abduction").heard_within() + cafe.heard_within() + 2.0 * TILE
+	var apart := Shipped.square_tile_rows().by_id("abduction").heard_within() + cafe.heard_within() + 2.0 * TILE
 	var far: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -apart))]
 	t.check(not _due(_director(map, "abduction", far)).is_empty(),
 			"and one further off than the spacing does not")
@@ -1005,12 +1006,12 @@ func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 ## with the cold van's heated copies (the cache is keyed on a row's id and a level, which the escape's
 ## van shares with the cold row).
 func _test_the_escapes_van_is_the_one_that_comes_for_her_at_every_run_heat(t: TestRunner) -> void:
-	var escape := Shipped.rows().escape_van()
+	var escape := Shipped.square_tile_rows().escape_van()
 	for level in EventCatalogue.heat_levels():
-		Shipped.rows().heated(Shipped.rows().by_id("abduction"), level)
+		Shipped.square_tile_rows().heated(Shipped.square_tile_rows().by_id("abduction"), level)
 	for level in range(0, EventCatalogue.heat_levels()):
 		var plans: Array[EventPlan] = [EventPlan.new(escape, Vector2.INF)]
-		var director := EventDirector.new(Shipped.rows(), _street())
+		var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
@@ -1023,7 +1024,7 @@ func _test_the_escapes_van_is_the_one_that_comes_for_her_at_every_run_heat(t: Te
 				sent = due[0]
 				break
 		t.check(sent != null and sent.id() == escape.id() and sent.takes_a_passer_by_by() == null
-				and Shipped.rows().man_out_of(sent, DaySpec.for_day(DAY)).ends_the_day(),
+				and Shipped.square_tile_rows().man_out_of(sent, DaySpec.for_day(DAY)).ends_the_day(),
 				"heat %d: the van she is sent is the escape's, whose man comes for her" % level)
 
 ## **The vans a day sends are handed out, `count` of them, by a walk whose plan leaves that many unplaced**
@@ -1033,7 +1034,7 @@ func _vans_sent(row: EventDef, count: int, level: int, seed_value: int) -> Array
 	var plans: Array[EventPlan] = []
 	for _i in count:
 		plans.append(EventPlan.new(row, Vector2.INF))
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -1052,7 +1053,7 @@ func _vans_sent(row: EventDef, count: int, level: int, seed_value: int) -> Array
 ## for her on one vehicle in `share`: the director's draw is held over the share this row carries,
 ## whatever number the catalogue's own rung says.
 static func _van_sharing(share: int) -> EventDef:
-	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"), EventDef.HEAT_HUNTS_LEVEL)
+	var hot := Shipped.square_tile_rows().heated(Shipped.square_tile_rows().by_id("abduction"), EventDef.HEAT_HUNTS_LEVEL)
 	var draft := hot.redraft()
 	draft.hunt(null)
 	draft.hunting(draft.drafted_hunting().one_in(share))
@@ -1073,7 +1074,7 @@ static func _coming_for_her(vans: Array[EventDef]) -> int:
 ## over several streams and two shares, so both kinds are met, and each van is the van row sent ahead
 ## as it is. A run that straddles a refill is not held: the bag refills when it runs empty.
 func _test_vans_that_share_their_errands_are_drawn_one_per_run(t: TestRunner) -> void:
-	var cold := Shipped.rows().by_id("abduction")
+	var cold := Shipped.square_tile_rows().by_id("abduction")
 	for share: int in [2, 3]:
 		var row := _van_sharing(share)
 		for seed_value: int in [1, 2, 3, 5, 8]:
@@ -1120,7 +1121,7 @@ func _test_which_of_a_pair_comes_for_her_is_drawn(t: TestRunner) -> void:
 ## costs her the same whichever it is (inbox #2016 in downy-owl: "indistinguishable ... to imply the
 ## same risk").
 func _test_the_two_kinds_of_van_differ_only_in_their_errand(t: TestRunner) -> void:
-	var cold := Shipped.rows().by_id("abduction")
+	var cold := Shipped.square_tile_rows().by_id("abduction")
 	var vans := _vans_sent(cold, 4, EventDef.HEAT_HUNTS_LEVEL, 1)
 	var for_her: EventDef = null
 	var taking: EventDef = null
@@ -1150,7 +1151,7 @@ func _test_the_two_kinds_of_van_differ_only_in_their_errand(t: TestRunner) -> vo
 
 ## **Below the hunting heat every van takes a passer-by**, whatever the share the rung has.
 func _test_below_the_hunting_heat_every_van_takes_a_passer_by(t: TestRunner) -> void:
-	var cold := Shipped.rows().by_id("abduction")
+	var cold := Shipped.square_tile_rows().by_id("abduction")
 	for level in range(0, EventDef.HEAT_HUNTS_LEVEL):
 		var vans := _vans_sent(cold, 6, level, 4)
 		var taking := 0
@@ -1164,7 +1165,7 @@ func _test_below_the_hunting_heat_every_van_takes_a_passer_by(t: TestRunner) -> 
 ## share the escape's van did not leave behind would send some of them to take a passer-by the
 ## escape does not have.
 func _test_every_van_of_the_escape_comes_for_her(t: TestRunner) -> void:
-	var escape := Shipped.rows().escape_van()
+	var escape := Shipped.square_tile_rows().escape_van()
 	for level in range(EventDef.HEAT_HUNTS_LEVEL, EventCatalogue.heat_levels()):
 		var vans := _vans_sent(escape, 6, level, 4)
 		var for_her := 0
@@ -1190,8 +1191,8 @@ func _test_a_sent_row_with_no_room_lets_the_next_marbles_through(t: TestRunner) 
 	var blocking := EventPlan.new(lethal, _her() + Vector2(-1.5 * TILE, 0.0))
 	var plans: Array[EventPlan] = [blocking]
 	for _i in 12:
-		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
-	var director := EventDirector.new(Shipped.rows(), map)
+		plans.append(EventPlan.new(Shipped.square_tile_rows().by_id("cat_dash"), Vector2.INF))
+	var director := EventDirector.new(Shipped.square_tile_rows(), map)
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -1251,7 +1252,7 @@ static func _walk_for(director: EventDirector, seconds: float) -> Array[EventPla
 
 ## A director over the street owing `plans` to her walk, handed `siting`.
 static func _director_with_a_siting(plans: Array[EventPlan], siting: FakeWalkSiting) -> EventDirector:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1262,8 +1263,8 @@ static func _director_with_a_siting(plans: Array[EventPlan], siting: FakeWalkSit
 ## than once a walking second (`EventDirector.ON_HER_WAY_LOOK`): none before she has walked
 ## `ON_HER_WAY_AFTER` seconds, then one look a second, each told where she is and her heading.
 func _test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t: TestRunner) -> void:
-	var fire := EventPlan.new(Shipped.rows().by_id("burning_building"), Vector2.INF)
-	var crew := EventPlan.new(Shipped.rows().by_id("poster_crew"), Vector2.INF)
+	var fire := EventPlan.new(Shipped.square_tile_rows().by_id("burning_building"), Vector2.INF)
+	var crew := EventPlan.new(Shipped.square_tile_rows().by_id("poster_crew"), Vector2.INF)
 	var siting := FakeWalkSiting.new()
 	var director := _director_with_a_siting([fire, crew] as Array[EventPlan], siting)
 	_walk_for(director, EventDirector.ON_HER_WAY_AFTER - 1.0)
@@ -1297,7 +1298,7 @@ func _test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t: Test
 ## `ON_HER_WAY_TURNED_AWAY` seconds of walking, is asked again; one that has been in the world is
 ## never asked again.
 func _test_a_placed_plan_behind_her_is_asked_again_and_one_that_was_live_never(t: TestRunner) -> void:
-	var fire := EventPlan.new(Shipped.rows().by_id("burning_building"), Vector2.INF)
+	var fire := EventPlan.new(Shipped.square_tile_rows().by_id("burning_building"), Vector2.INF)
 	var siting := FakeWalkSiting.new().set_place(fire.row_id(), _her() + Vector2.UP * 1500.0)
 	var director := _director_with_a_siting([fire] as Array[EventPlan], siting)
 	var moved := _walk_for(director, EventDirector.ON_HER_WAY_AFTER + 3.0)
@@ -1322,8 +1323,8 @@ func _test_a_placed_plan_behind_her_is_asked_again_and_one_that_was_live_never(t
 ## The next of a recurring row's copies waits while one is laid and not yet in the world, so the
 ## day's crews are spread along the walk.
 func _test_the_next_crew_waits_while_one_is_laid_and_not_yet_real(t: TestRunner) -> void:
-	var first := EventPlan.new(Shipped.rows().by_id("poster_crew"), Vector2.INF)
-	var second := EventPlan.new(Shipped.rows().by_id("poster_crew"), Vector2.INF)
+	var first := EventPlan.new(Shipped.square_tile_rows().by_id("poster_crew"), Vector2.INF)
+	var second := EventPlan.new(Shipped.square_tile_rows().by_id("poster_crew"), Vector2.INF)
 	var siting := FakeWalkSiting.new().set_place(first.row_id(), _her() + Vector2.UP * 1500.0)
 	var director := _director_with_a_siting([first, second] as Array[EventPlan], siting)
 	_walk_for(director, EventDirector.ON_HER_WAY_AFTER + 3.0)
@@ -1370,7 +1371,7 @@ func _test_a_place_rigged_without_the_setting_is_laid_past_the_band(t: TestRunne
 ## marbles and her walk is handed no place to lay.
 func _test_nothing_is_rigged_under_force(t: TestRunner) -> void:
 	var siting := FakeWalkSiting.new().set_place("homeless_yeller", _her() + Vector2.UP * 500.0)
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	director.force("dog_walker", 1.0)
 	var rng := RandomNumberGenerator.new()
@@ -1390,21 +1391,21 @@ func _test_nothing_is_rigged_under_force(t: TestRunner) -> void:
 ## copy does, `BodySpec` holding a `GroundShape` no resource can store) has no shape. Rigged on a route here: the loudspeaker mast, whose row names no
 ## ground, and the car accident.
 func _test_the_copy_on_her_route_shares_its_rows_body(t: TestRunner) -> void:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
-	var ids: Array[String] = [Shipped.rows().mast().id(), "car_accident"]
+	var ids: Array[String] = [Shipped.square_tile_rows().mast().id(), "car_accident"]
 	director.rig_her_route(ids, 2)
 	for id in ids:
 		var routed := director.route_row(id)
 		t.check(routed != null, "'%s' is a row of her route's bag" % id)
 		if routed == null:
 			continue
-		t.check(routed.body() == Shipped.rows().by_id(id).body(),
+		t.check(routed.body() == Shipped.square_tile_rows().by_id(id).body(),
 				"the copy of '%s' on her route is the row's own body" % id)
-		t.check(routed.ground_shape() == Shipped.rows().by_id(id).ground_shape(),
+		t.check(routed.ground_shape() == Shipped.square_tile_rows().by_id(id).ground_shape(),
 				"and it stands on the row's own shape")
 
 ## **The row her route's bag would make is handed out ahead and is the row the rigging then keeps**
@@ -1413,12 +1414,12 @@ func _test_the_copy_on_her_route_shares_its_rows_body(t: TestRunner) -> void:
 ## not kept in the bag by being asked. A mast's copy has the ground its row names none of
 ## (`_with_ground()`).
 func _test_the_row_her_route_would_have_is_the_row_the_rigging_keeps(t: TestRunner) -> void:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
-	var mast := Shipped.rows().mast()
+	var mast := Shipped.square_tile_rows().mast()
 	var next: Variant = director.route_bag().peek()
 	var left := director.route_bag().left()
 	var made := director.route_bag().draws_made()
@@ -1441,7 +1442,7 @@ func _test_the_row_her_route_would_have_is_the_row_the_rigging_keeps(t: TestRunn
 ## does): she is owed the count the scene gives, whatever the bag holds, and the marble the
 ## scene put in the pre-bag is the first one drawn, before the ordinary marbles.
 func _test_a_rigged_route_is_owed_its_count_and_pre_bag(t: TestRunner) -> void:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -1458,10 +1459,10 @@ func _test_a_rigged_route_is_owed_its_count_and_pre_bag(t: TestRunner) -> void:
 ## plans'.
 func _test_a_walk_that_sends_its_own_trucks_is_owed_the_ones_its_plan_left_unplaced(
 		t: TestRunner) -> void:
-	var truck := Shipped.rows().by_id("military_convoy")
+	var truck := Shipped.square_tile_rows().by_id("military_convoy")
 	var plans: Array[EventPlan] = [EventPlan.new(truck, Vector2.INF),
 			EventPlan.new(truck, Vector2.INF), EventPlan.new(truck, _her() + Vector2.UP * 900.0),
-			EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF)]
+			EventPlan.new(Shipped.square_tile_rows().by_id("cat_dash"), Vector2.INF)]
 	for day: int in [1, Tuning.RUN_LENGTH_DAYS]:
 		var sends := _started(day, plans, DaySpec.DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN)
 		t.check(sends.owed() == 2,
@@ -1483,7 +1484,7 @@ func _test_a_walk_that_sends_its_own_trucks_is_owed_the_ones_its_plan_left_unpla
 ## `sends` says what it may send.
 static func _started(day: int, plans: Array[EventPlan], sends: DaySpec.DirectorSends,
 		share := 1.0) -> EventDirector:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1494,7 +1495,7 @@ static func _started(day: int, plans: Array[EventPlan], sends: DaySpec.DirectorS
 ## handout** (`DaySpec.handout_wait_share()`, `EventDirector.start_day()`): on one stream, the
 ## wait a director is handed half of is half the wait of one handed all of it, to a tick.
 func _test_a_walk_lets_the_share_of_the_wait_it_names_pass_between_handouts(t: TestRunner) -> void:
-	var truck := Shipped.rows().by_id("military_convoy")
+	var truck := Shipped.square_tile_rows().by_id("military_convoy")
 	var plans: Array[EventPlan] = [EventPlan.new(truck, Vector2.INF)]
 	var waits: Array[float] = []
 	for share: float in [1.0, 0.5]:
@@ -1550,11 +1551,11 @@ func _test_a_walk_that_sends_nothing_has_nothing_to_hand_out(t: TestRunner) -> v
 ## day-3 row. It guards `behind` for the day something on day 3 is owed as itself.
 func _test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chases_bag(
 		t: TestRunner) -> void:
-	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("charging_dog"), Vector2.INF),
-			EventPlan.new(Shipped.rows().by_id("military_convoy"), Vector2.INF)]
+	var plans: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("charging_dog"), Vector2.INF),
+			EventPlan.new(Shipped.square_tile_rows().by_id("military_convoy"), Vector2.INF)]
 	for _i in 8:
-		plans.append(EventPlan.new(Shipped.rows().by_id("dog_walker"), Vector2.INF))
-	var director := EventDirector.new(Shipped.rows(), _street())
+		plans.append(EventPlan.new(Shipped.square_tile_rows().by_id("dog_walker"), Vector2.INF))
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1578,10 +1579,10 @@ func _test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chas
 ## chase among the rest. A rig of `CHASE_WITHIN` would top the day up to five.
 func _test_a_sparse_day_3_is_no_denser_for_the_chase(t: TestRunner) -> void:
 	for n: int in [1, 2, 3]:
-		var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("charging_dog"), Vector2.INF)]
+		var plans: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("charging_dog"), Vector2.INF)]
 		for _i in n - 1:
-			plans.append(EventPlan.new(Shipped.rows().by_id("dog_walker"), Vector2.INF))
-		var director := EventDirector.new(Shipped.rows(), _street())
+			plans.append(EventPlan.new(Shipped.square_tile_rows().by_id("dog_walker"), Vector2.INF))
+		var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
@@ -1604,23 +1605,23 @@ func _test_a_sparse_day_3_is_no_denser_for_the_chase(t: TestRunner) -> void:
 ## starting a director's day with no plans and asking its bag. A day starting with no plans owes
 ## nothing, and a rig that owes nothing more is not made.
 static func _a_days_moments(day: int) -> Array[EventPlan]:
-	var asked := EventDirector.new(Shipped.rows(), _street())
+	var asked := EventDirector.new(Shipped.square_tile_rows(), _street())
 	asked.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	asked.start_day(day, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
-	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("charging_dog"), Vector2.INF)]
+	var plans: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("charging_dog"), Vector2.INF)]
 	for id: String in ["dog_walker", "cat_dash", "cyclist", "loose_dog"]:
 		if asked.route_row(id) != null:
 			for _i in 6:
-				plans.append(EventPlan.new(Shipped.rows().by_id(id), Vector2.INF))
+				plans.append(EventPlan.new(Shipped.square_tile_rows().by_id(id), Vector2.INF))
 			break
 	return plans
 
 ## A director on the street with no plans, its day `day` started on a stream of `seed_value`, as
 ## `spec` says what it may send.
 static func _walked_director(day: int, seed_value: int, spec: DaySpec) -> EventDirector:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -1717,12 +1718,12 @@ const LESSON_ROWS := Vector2i(30, 40)
 ## A director on day 1 owing three moments from her route's bag, handed `route` (none for an
 ## ordinary day 1) before its day starts, as `EventsAhead.start_day()` hands it.
 static func _day_one(map: CityMap, route: TutorialRoute, placed: Array[EventPlan] = []) -> EventDirector:
-	var director := EventDirector.new(Shipped.rows(), map)
+	var director := EventDirector.new(Shipped.square_tile_rows(), map)
 	director.use_way_on(FakeWayOn.new())
 	director.use_tutorial_route(route)
 	var plans: Array[EventPlan] = []
 	for _i in 3:
-		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
+		plans.append(EventPlan.new(Shipped.square_tile_rows().by_id("cat_dash"), Vector2.INF))
 	plans.append_array(placed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -1842,7 +1843,7 @@ func _test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_i
 
 ## The dog walker's drawn box relative to his feet, and the footprint his creation is judged by.
 static func _his_drawing() -> Rect2:
-	return EventFootprints.footprint_of(Shipped.rows().by_id("dog_walker"))
+	return EventFootprints.footprint_of(Shipped.square_tile_rows().by_id("dog_walker"))
 
 ## **How far her view stands from lesson (3)'s street's far end when his dog walker is sent**: the placement view's
 ## near edge (`VisibleView.placement_view()`, the camera's view grown by `margin`) set so that his drawing at the
@@ -2076,7 +2077,7 @@ func _test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_h
 		t.check(false, "he is sent with nothing standing")
 		return
 	var start := (open_due[1] as PackedVector2Array)[0]
-	var beside := EventPlan.new(Shipped.rows().by_id("cafe_tables"), start + Vector2(0.75 * TILE, 0.0))
+	var beside := EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), start + Vector2(0.75 * TILE, 0.0))
 	t.check(beside.distance_from(start) < EventScheduler.EVENT_SPACING_ANY and not beside.keeps_its_field_clear(),
 			"the café stands within the start's spacing and keeps no field clear")
 	var placed: Array[EventPlan] = [beside]
@@ -2091,7 +2092,7 @@ func _test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_h
 func _test_walking_home_the_same_plan_still_holds_him_back(t: TestRunner) -> void:
 	# Walking home he is created at the end of his street she comes to last, the south end.
 	var far_end := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
-	var beside := EventPlan.new(Shipped.rows().by_id("cafe_tables"), far_end + Vector2(0.75 * TILE, 0.0))
+	var beside := EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), far_end + Vector2(0.75 * TILE, 0.0))
 	var placed: Array[EventPlan] = [beside]
 	t.check(_sent_walking_home(placed).is_empty() and not _sent_walking_home([]).is_empty(),
 			"walking home he is sent with nothing standing, and not with a café beside the far end")
@@ -2186,7 +2187,7 @@ func _test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking
 	if out.size() < 2 or home.size() < 2:
 		return
 	t.check((out[0] as EventDef).route().looks_for() > 0.0 and (home[0] as EventDef).route().looks_for() == 0.0
-			and Shipped.rows().by_id("dog_walker").route().looks_for() == 0.0,
+			and Shipped.square_tile_rows().by_id("dog_walker").route().looks_for() == 0.0,
 			"going to the park his row stops to look; walking home it does not, nor does the catalogue's")
 
 
@@ -2196,12 +2197,12 @@ func _test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking
 ## ground that touches the park until she has stood in the park, and then runs it on the clock on her
 ## walk home as on any ground.
 func _test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t: TestRunner) -> void:
-	var director := EventDirector.new(Shipped.rows(), _street())
+	var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 	director.use_way_on(FakeWayOn.new())
 	director.use_tutorial_route(_BareRoute.new())
 	var plans: Array[EventPlan] = []
 	for _i in 3:
-		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
+		plans.append(EventPlan.new(Shipped.square_tile_rows().by_id("cat_dash"), Vector2.INF))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	director.start_day(2, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
@@ -2241,7 +2242,7 @@ func _test_an_ordinary_day_one_is_not_held(t: TestRunner) -> void:
 func _test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t: TestRunner) -> void:
 	var wrong: Array[int] = []
 	for day in range(1, 9):
-		var director := EventDirector.new(Shipped.rows(), _street())
+		var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
@@ -2260,7 +2261,7 @@ func _test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t: TestRunne
 func _test_the_street_chase_is_rigged_on_day_3_alone(t: TestRunner) -> void:
 	var wrong: Array[String] = []
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-		var director := EventDirector.new(Shipped.rows(), _street())
+		var director := EventDirector.new(Shipped.square_tile_rows(), _street())
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
@@ -2277,7 +2278,7 @@ func _test_the_street_chase_is_rigged_on_day_3_alone(t: TestRunner) -> void:
 	t.check(wrong.is_empty(), "the street chase's bag stands behind the lesson on day 3 and nowhere "
 			+ "else" + ("" if wrong.is_empty() else " (%s)" % "; ".join(wrong)))
 	var forced := _director(_street(), "cyclist", _no_plans())
-	var forced_three := EventDirector.new(Shipped.rows(), _street())
+	var forced_three := EventDirector.new(Shipped.square_tile_rows(), _street())
 	forced_three.use_way_on(FakeWayOn.new())
 	forced_three.force("cyclist", 1.0)
 	var rng_three := RandomNumberGenerator.new()

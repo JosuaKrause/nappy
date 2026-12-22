@@ -39,9 +39,9 @@ const STRIDE := PI / 0.09
 
 ## How near they have to come to her — at their **closest approach**, not right now — to bother
 ## getting out of the way. Wider than the lane-to-midline gap on an ordinary two-lane footway (half of
-## what lies between its lanes, a tile and twice `CrowdLanes.SIDEWALK_LANE_SPREAD`: 24px where its tiles are
-## 32px, 28px where they are 40px), so a walker holding an ordinary lane on an ordinary head-on pass steps
-## aside instead of brushing past at close to full intensity the whole way. Short of the whole gap (48px at the
+## what lies between its lanes, a tile and twice `CrowdLanes.SIDEWALK_LANE_SPREAD`: 26px where its tiles are
+## 36px, 28px where they are 40px), so a walker holding an ordinary lane on an ordinary head-on pass steps
+## aside instead of brushing past at close to full intensity the whole way. Short of the whole gap (52px at the
 ## least), so only the lane she is actually closing on empties and a pavement does not part like the Red Sea in
 ## front of her. `tests/test_tuning_fairness.gd` holds it between the two.
 const CROWD_YIELD_LATERAL := 30.0
@@ -98,7 +98,7 @@ const WALKER_DOOR_STOP_DISTANCE := 40.0
 ## than as a lane change taken a street early, and comfortably over what the crossing itself costs.
 ##
 ## **The floor under it is the crossing time, and `tests/test_tuning_fairness.gd` states it**: the two lanes of
-## one footway are a tile and twice `CrowdLanes.SIDEWALK_LANE_SPREAD` apart (48px in tiles of 32) and a walker
+## one footway are a tile and twice `CrowdLanes.SIDEWALK_LANE_SPREAD` apart (52px, or 56 where the street runs up) and a walker
 ## closes on its lane at `CrowdAgent.STEER_SPEED`, so a walker that starts too late arrives beside
 ## the body still halfway across — which is a walker clipping a café rather than avoiding one.
 const WALKER_BODY_SIDESTEP_TILES := 4

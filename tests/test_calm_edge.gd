@@ -7,6 +7,15 @@ extends RefCounted
 ## The park's block, and the junctions at its four corners.
 const BLOCK := Vector2i(3, 3)
 
+## How many sidewalk cells run along one side of a block: one for each band of
+## `RouteCells.ACROSS_A_BLOCK` tiles of its length.
+static func _cells_a_side() -> int:
+	return Lattices.game().block() / RouteCells.ACROSS_A_BLOCK
+
+## How many cells the edge of a one-block park holds: those along its four sides.
+static func _edge_cells() -> int:
+	return 4 * _cells_a_side()
+
 static func _corners() -> Array[Vector2i]:
 	return [BLOCK, BLOCK + Vector2i.RIGHT, BLOCK + Vector2i.DOWN, BLOCK + Vector2i.ONE]
 
@@ -30,8 +39,8 @@ func _touching_tiles(map: CityMap, edge: CalmEdge) -> Array[Vector2i]:
 			found.append(tile)
 	return found
 
-## **The edge of a one-block park is the sixteen sidewalk cells along its four sides**: both lanes of
-## the sidewalk next to the grass, four cells a street, and nothing else. No tile of a junction box is
+## **The edge of a one-block park is the sidewalk cells along its four sides** (`_edge_cells()`): both
+## lanes of the sidewalk next to the grass, `_cells_a_side()` cells a street, and nothing else. No tile of a junction box is
 ## in it, since a box meets the block at its corner only diagonally, and neither is the far
 ## sidewalk, a carriageway or a building.
 func _test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t: TestRunner) -> void:
@@ -45,7 +54,7 @@ func _test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t: Test
 		cells[map.route_cells().cell_of(tile)] = true
 		in_a_box = in_a_box or Lattices.game().junction_at(tile) != Vector2i(-1, -1)
 		off_the_sidewalk = off_the_sidewalk or map.tile_at(tile) != GameEnums.TileType.SIDEWALK
-	t.check(cells.size() == 16, "the park's edge is sixteen cells (%d)" % cells.size())
+	t.check(cells.size() == _edge_cells(), "the park's edge is %d cells (%d)" % [_edge_cells(), cells.size()])
 	t.check(not in_a_box, "no tile of a junction box touches the park")
 	t.check(not off_the_sidewalk, "only sidewalk touches it")
 	var west := rect.position.x - 1
@@ -77,7 +86,7 @@ func _test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t: Test
 			"a junction away from the park has no end cell")
 
 ## **The streets of a one-block park are the four round it, and its junctions their ends**: the four
-## corners, each once, and no junction away from the park; the cells are the edge's sixteen.
+## corners, each once, and no junction away from the park; the cells are the edge's (`_edge_cells()`).
 func _test_the_streets_and_junctions_of_a_block_park(t: TestRunner) -> void:
 	var map := _park_map()
 	var edge := CalmEdge.of(map, Lattices.game().block_rect(BLOCK))
@@ -96,14 +105,16 @@ func _test_the_streets_and_junctions_of_a_block_park(t: TestRunner) -> void:
 			"the park has four junctions, each once (%s)" % [edge.junctions()])
 	for corner in _corners():
 		t.check(corners.has(corner), "the corner %s is one of the park's junctions" % corner)
-	t.check(edge.cells().size() == 16, "the edge holds sixteen cells (%d)" % edge.cells().size())
+	t.check(edge.cells().size() == _edge_cells(), "the edge holds %d cells (%d)" % [_edge_cells(), edge.cells().size()])
 
-## A cell whose touching tiles nobody can walk on is no part of the edge: a route cannot start there.
+## A cell whose touching tiles nobody can walk on is no part of the edge: a route cannot start there, and
+## the tiles that touch the park are both lanes of all four sides but that cell's four.
 func _test_ground_nobody_can_walk_is_no_edge(t: TestRunner) -> void:
 	var map := _park_map()
 	var rect := Lattices.game().block_rect(BLOCK)
 	var cell_tiles := Rect2i(Vector2i(rect.position.x - 2, rect.position.y + 2), Vector2i(2, 2))
 	map.fill_rect(cell_tiles, GameEnums.TileType.BUILDING)
 	var edge := CalmEdge.of(map, rect)
-	t.check(not edge.touches(cell_tiles.position) and _touching_tiles(map, edge).size() == 60,
+	var touching := 4 * Lattices.game().block() * 2 - cell_tiles.get_area()
+	t.check(not edge.touches(cell_tiles.position) and _touching_tiles(map, edge).size() == touching,
 			"a cell with no walkable tile beside the grass is not in the edge")
