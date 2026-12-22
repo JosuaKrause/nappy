@@ -33,7 +33,8 @@ extends Node
 ## crowd simulates the streets in the picture, so the cars drive the pan as they do under the title.
 ## The cars that could still reach the picture the shot ends on are held
 ## (`_car_patch()`, `Crowd.hold_new_cars_in()`, handed on each tick through `car_patch_changed`): the
-## patch is the picture grown by what the fastest car drives in the seconds left, so a car there that
+## patch is the picture and all the ground the fastest car could drive to it from, by road, in the
+## seconds left (`HeldGround`), so a car there that
 ## nobody can see is parked and none stands in the picture when it comes into view, while a car in view
 ## is left driving, since nothing vanishes in view; and it shrinks as the hand-over nears, so the rest
 ## of the city's cars drive the pan.
@@ -48,13 +49,13 @@ signal closed
 
 ## The patch of the city the cars are kept out of has changed, as the hand-over came nearer
 ## (`_car_patch()`); emitted each tick of the way back, after `keep_cars_off()`.
-signal car_patch_changed(patch: Rect2)
+signal car_patch_changed(patch: HeldGround)
 
 ## Seconds the camera rests on the park before it starts back.
 const REST_SECONDS := 1.0
 ## Seconds the camera takes along the whole way back, at one pace, whatever the route's length.
 const TRAVEL_SECONDS := 5.0
-## The room kept round the ground a car can cover before the hand-over, in world pixels
+## The room kept beyond the ground a car can cover before the hand-over, in world pixels
 ## (`_car_patch()`), for its length and the tick it takes to be seen to.
 const CAR_PATCH_ROOM := 64.0
 
@@ -204,7 +205,7 @@ func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, un
 	while t <= seconds:
 		var then := at + velocity * (t - now)
 		if then.distance_to(camera_point_at(t)) > Tuning.OUT_OF_SIGHT \
-				and _car_patch(picture, end - t).has_point(then):
+				and _car_patch(picture, end - t).covers(then):
 			return false
 		t += 0.25
 	return true
@@ -223,11 +224,12 @@ func keep_cars_off(picture: Rect2) -> void:
 	car_patch_changed.emit(_car_patch(picture, _seconds_until_the_hand_over()))
 
 ## **The patch of the city the opening shot keeps its cars out of**: `picture`, the view the shot ends
-## on, grown by the farthest the fastest car drives (`Tuning.CAR_SPEED`) in `seconds_to_go` and
-## `CAR_PATCH_ROOM`. A car outside it cannot be in the picture by the hand-over, and one inside it
+## on, and every place within the farthest the fastest car drives (`Tuning.CAR_SPEED`) in
+## `seconds_to_go` and `CAR_PATCH_ROOM` of it, by road. A car outside it cannot be in the picture by the
+## hand-over, and one inside it
 ## that nobody can see is parked (`Crowd.hold_new_cars_in()`).
-static func _car_patch(picture: Rect2, seconds_to_go: float) -> Rect2:
-	return picture.grow(Tuning.CAR_SPEED.y * maxf(seconds_to_go, 0.0) + CAR_PATCH_ROOM)
+static func _car_patch(picture: Rect2, seconds_to_go: float) -> HeldGround:
+	return HeldGround.new(picture, Tuning.CAR_SPEED.y * maxf(seconds_to_go, 0.0) + CAR_PATCH_ROOM)
 
 ## The point `distance` px along the line, the last point past its end.
 func _point_at(distance: float) -> Vector2:

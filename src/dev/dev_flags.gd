@@ -41,6 +41,7 @@ extends RefCounted
 ##   --streets-across 1
 ##   --house-rows    1
 ##   --archways      1
+##   --step-rate     2
 ##   --spawn         1
 ##   --follow        1
 ##   --route         1
@@ -209,7 +210,7 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `step_rate()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
 ## `frame_record_requested()`, `polygon_shadows_requested()`, `city_sizes_asked()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
@@ -232,7 +233,7 @@ static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
-	"polygonshadows",
+	"polygonshadows", "steprate",
 ]
 
 ## Whether `name` is a parameter of the bundle. The sizes are asked of the list `city_sizes_asked()` reads the page by,
@@ -501,6 +502,48 @@ func city_sizes_asked() -> Dictionary:
 				if pair.size() == 2 and pair[0] == setting:
 					asked[setting] = pair[1].uri_decode()
 	return asked
+
+## `--step-rate <sideways> <up-and-down>` (or `?steprate=sideways,up-and-down` in the open bundle): how many
+## times as quickly the parent steps as their own legs ask, walking with the stroller, going sideways and
+## going up and down the screen (`PushingFigure.step_at()`), so other rates can be played without a rebuild
+## (inbox #2514 and #2515). Only the drawing: nobody goes faster or slower for it. `(1, 1)` for "not given".
+func step_rate() -> Vector2:
+	var args := active_args()
+	var index := args.find("--step-rate")
+	if index != -1 and index + 2 < args.size():
+		return _parse_step_rate(args[index + 1], args[index + 2])
+	if live_debug_requested():
+		return _step_rate_from_query(_query)
+	return Vector2.ONE
+
+## The bare parsing of `?steprate=`: anything but two comma-separated words refuses the whole value with
+## `push_warning`, and the two are read as `--step-rate`'s are.
+static func _step_rate_from_query(query: String) -> Vector2:
+	for parameter in query.trim_prefix("?").split("&"):
+		var pair := parameter.split("=", true, 1)
+		if pair.size() != 2 or pair[0] != "steprate":
+			continue
+		var words := pair[1].split(",")
+		if words.size() == 2:
+			return _parse_step_rate(words[0], words[1])
+		push_warning("?steprate: '%s' is not two comma-separated numbers, ignoring" % pair[1])
+		return Vector2.ONE
+	return Vector2.ONE
+
+## The least and the most `--step-rate` takes: past them it is no walk.
+const _STEP_RATE_LEAST := 0.25
+const _STEP_RATE_MOST := 4.0
+
+## The bare parsing of the two rates. One outside `_STEP_RATE_LEAST` to `_STEP_RATE_MOST` refuses the whole
+## flag with `push_warning` rather than being clamped, as `--chargers`' numbers do.
+static func _parse_step_rate(sideways: String, up_and_down: String) -> Vector2:
+	if sideways.is_valid_float() and up_and_down.is_valid_float():
+		var rate := Vector2(float(sideways), float(up_and_down))
+		if rate == rate.clampf(_STEP_RATE_LEAST, _STEP_RATE_MOST):
+			return rate
+	push_warning("--step-rate: '%s %s' is not two numbers from %.2f to %.2f, ignoring the flag"
+			% [sideways, up_and_down, _STEP_RATE_LEAST, _STEP_RATE_MOST])
+	return Vector2.ONE
 
 ## `--overview` frames the whole city at once.
 func overview_requested() -> bool:
