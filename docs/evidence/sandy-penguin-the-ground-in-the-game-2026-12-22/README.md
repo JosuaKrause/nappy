@@ -30,6 +30,8 @@ row and the time of composing the sheet are a difference; the counts and the mem
 | | Before | Now |
 |---|---|---|
 | Preparing one region of the ground | 0.9 ms | 1.6 ms |
+| Preparing each of the 575 regions of a city for the first time: middle, slowest twentieth, slowest | 1.2, 1.8, 2.1 ms | 1.6, 2.3, 3.3 ms |
+| Finding the paths of all of a city's parks, once at the start of each day | none | 25 ms |
 | A frame, still, at the game's view | 5.1 ms | 3.7 ms |
 | A frame, still, at twice the view each way | 6.4 ms | 4.9 ms |
 | A frame while walking: middle, slowest twentieth | 6.6, 8.4 ms | 6.0, 9.1 ms |

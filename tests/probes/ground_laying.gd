@@ -2,7 +2,7 @@ extends Node
 ## What laying the ground costs, in a window: the time to prepare a region, the frame that first draws
 ## regions just laid, the frame of a steady view over a resident ground, and the frames of a walk that
 ## streams regions in. It asks the ground only for what every build of it answers (`prepare()`,
-## `clear()`, `chunks()`, `keys_in()`), so the same file runs on a build before a change and after it.
+## `clear()`, `chunks()`, `keys_in()`, `configure()`), so the same file runs on a build before a change and after it.
 ##
 ## Run its scene with --no-save --no-telemetry --disable-vsync, in a window; GROUND_LAYING_OUTPUT is a
 ## fresh path the numbers are written to as one JSON object. A time is the minimum of runs that alternate
@@ -81,6 +81,7 @@ func _run() -> void:
 		steady.append(Time.get_ticks_usec() - at)
 		render_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(
 				get_viewport().get_viewport_rid()))
+	var firsts := _first_preparations()
 	var wide := await _wide(center, extent)
 	var walk := await _walk(center, extent)
 	var result := {"engine": Engine.get_version_info().string, "display": DisplayServer.get_name(),
@@ -89,7 +90,7 @@ func _run() -> void:
 		"prepare_usec": _distribution(prepares), "pass_laid_usec": _distribution(passes),
 		"first_draw_frame_usec": _distribution(first_frames),
 		"steady_frame_usec": _distribution(steady), "steady_render_cpu_ms": _floats(render_cpu),
-		"wide": wide, "walk_frame_usec": walk.frames, "walk_update_usec": walk.updates,
+		"configure_usec": firsts.configures, "first_prepare_usec": firsts.prepares, "wide": wide, "walk_frame_usec": walk.frames, "walk_update_usec": walk.updates,
 		"walk_prepared": walk.prepared}
 	var output := FileAccess.open(OS.get_environment("GROUND_LAYING_OUTPUT"), FileAccess.WRITE)
 	output.store_string(JSON.stringify(result, "  ") + "\n")
@@ -98,6 +99,28 @@ func _run() -> void:
 	_city.free()
 	_camera.free()
 	get_tree().quit(0)
+
+## The time to make the ground ready for a day's city, and then to prepare every region of the city for the first time, as
+## she meets them in play: `configure()` drops all that was worked out before. A region's time is the least of three.
+func _first_preparations() -> Dictionary:
+	var ground := _city.scenery_ground
+	var configures: Array[int] = []
+	var least := {}
+	for _pass in 3:
+		var started := Time.get_ticks_usec()
+		ground.configure(_city.map(), _city.scenery_ground_source, ground.tile_set())
+		configures.append(Time.get_ticks_usec() - started)
+		var last := SceneryGround.key_for(_city.map().size_in_tiles() - Vector2i.ONE)
+		for y in last.y + 1:
+			for x in last.x + 1:
+				var key := Vector2i(x, y)
+				var at := Time.get_ticks_usec()
+				ground.prepare(key)
+				least[key] = mini(least.get(key, 1 << 30) as int, Time.get_ticks_usec() - at)
+				ground.release(key)
+	var prepares: Array[int] = []
+	prepares.assign(least.values())
+	return {"configures": _distribution(configures), "prepares": _distribution(prepares)}
 
 func _wide(center: Vector2, extent: Vector2) -> Dictionary:
 	var rid := get_viewport().get_viewport_rid()
