@@ -2630,6 +2630,10 @@ is loud, and the reason a park is quiet.
   five minutes. About one car in ten (`CarLook.TAXI_ONE_IN`) is a taxi, a yellow car that
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
+- **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
+  or an event's figure by, while something holds their way and in the line at a checkpoint hut, and never for
+  a traffic light, which only the cars obey; standing, they breathe, shift their weight and turn their head
+  by waits of their own (`StandingMotion`), which nothing in play sets off.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the

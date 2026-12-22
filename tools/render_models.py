@@ -237,8 +237,16 @@ FAMILIES: tuple[Family, ...] = (
         "crowd-walkers",
         "the crowd's pedestrian, and its long shadows",
         # One script renders both: the record's own model, walk and shadows, asked for the game's 32 pictures to a walk.
-        (Blender(_record("leafy-stork-crowd-walks-in-32-2026-12-21", "render.py"), _out("walkers")),),
-        (Take("walkers/pictures/walker_*.png", "crowd-walkers"), Take("walkers/shadows/walker_*.png", "long-shadows")),
+        # The other renders the small motion of somebody who stands, from the same model.
+        (
+            Blender(_record("leafy-stork-crowd-walks-in-32-2026-12-21", "render.py"), _out("walkers")),
+            Blender(_record("jolly-penguin-walkers-who-stand-2026-12-22", "stands.py"), _out("stands")),
+        ),
+        (
+            Take("walkers/pictures/walker_*.png", "crowd-walkers"),
+            Take("walkers/shadows/walker_*.png", "long-shadows"),
+            Take("stands/walker_*_stand_*.png", "crowd-walkers"),
+        ),
         ("crowd-walkers/*.png", "long-shadows/walker_*.png"),
         (Entry("walkers/shadows/shadows.json", "walker", "walker"),),
     ),
