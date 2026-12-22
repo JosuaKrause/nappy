@@ -13,6 +13,47 @@ func run(t: TestRunner) -> void:
 	await _test_he_walks_while_he_covers_ground_and_stands_while_he_does_not(t)
 	await _test_he_steps_between_two_ticks(t)
 	await _test_his_shadow_is_drawn_from_the_shadow_page(t)
+	await _test_with_poles_he_is_drawn_carrying_them(t)
+
+## With the barrier's poles he is drawn as the man carrying them with the arm that drops them laid over him, in the
+## step and over the shadow of his plain walk; and he turns by quarters, since he goes along a park's four sides.
+func _test_with_poles_he_is_drawn_carrying_them(t: TestRunner) -> void:
+	var figure := ModelledFigure.policeman()
+	var places := HandPlaces.new()
+	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
+	var wrong: Array[String] = []
+	for is_right: bool in [true, false]:
+		var carried := CarriedPoles.new(is_right, places)
+		var library := ShadowChildren.library()
+		var officer := CordonOfficer.new()
+		officer.use_atlas(library)
+		officer.carry_poles(is_right, places)
+		officer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		t.add_child(officer)
+		await t.get_tree().process_frame
+		var covered := 0.0
+		for leg: Array in [[Vector2.RIGHT, 0], [Vector2(1.0, 1.0).normalized(), 0], [Vector2.DOWN, 2], [Vector2.LEFT, 4],
+				[Vector2.UP, 6]]:
+			var way: Vector2 = leg[0]
+			var sector: int = leg[1]
+			library.pictures_asked()
+			officer.walk(way, 5.0)
+			covered += 5.0
+			await t.get_tree().process_frame
+			var number := figure.frame(ModelledFigure.Pose.WALKING, covered)
+			_cast(figure, shadow, ModelledFigure.Pose.WALKING, sector, covered)
+			var asked := library.pictures_asked()
+			for wanted: StringName in [carried.him(sector, number), carried.arm(sector, CarriedPoles.HOLDING, number),
+					shadow.picture()]:
+				if not asked.has(wanted):
+					wrong.append("%s going %s: %s" % [wanted, way, asked])
+			var hand := officer.position + figure.off_his_ground(ModelledFigure.Pose.WALKING, sector, covered) \
+					+ carried.hand(sector, CarriedPoles.HOLDING, number)
+			if officer.hand().distance_to(hand) > 0.01:
+				wrong.append("his hand going %s is %.1f px off" % [way, officer.hand().distance_to(hand)])
+		officer.free()
+	shadow.free()
+	t.check(wrong.is_empty(), "he carries the poles in his own steps, by quarters (%s)" % [wrong.slice(0, 3)])
 
 func _test_he_walks_while_he_covers_ground_and_stands_while_he_does_not(t: TestRunner) -> void:
 	var figure := ModelledFigure.policeman()

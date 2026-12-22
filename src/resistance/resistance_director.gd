@@ -332,6 +332,11 @@ var _mark_tiles_of_mouths: Array[Vector2i] = []
 func use_atlas(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
+## Hands the director the table of the hands of the officers who put up day 12's barrier, `main`'s, read with
+## their page before the day begins; handed on to the happenings.
+func use_hand_places(places: HandPlaces) -> void:
+	_happenings.use_hand_places(places)
+
 ## Hands the director the map it places on, the run it belongs to, the day's events, today's
 ## streets, the fronts its tasks and happenings change and the world its marks are drawn in — the
 ## city's own, from `main`, or null for each but the map and the run for a rig that places on a map
