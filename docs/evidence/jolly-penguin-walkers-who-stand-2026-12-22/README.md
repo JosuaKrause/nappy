@@ -8,8 +8,8 @@ speckled-marmot). Shown the two clips below, the player answered, direct quote: 
 (inbox #2601 in misty-hare).
 
 **Claim.** In the running game a standing walker's picture changes while they stand, two who stand side by side do not move in step, nobody
-walks elsewhere than before. The motion's own work is a few microseconds a tick; with a real window, day 1's frames nevertheless took
-about 1 ms longer with it, for a cause not found ("Redraws and frame time"). **Limits.** Few seeds,
+walks elsewhere than before. The motion's own work is a few microseconds a tick, and switched off and on inside one running game it
+costs no time that can be measured ("Redraws and frame time"). **Limits.** Few seeds,
 one busy desktop computer, and **no phone**. The before and the now of the clips and of the frame records are the same tree with one part
 swapped, not two releases. Who stands how often is not measured: the counts are of a few runs with a player who stands or walks blind.
 
@@ -39,8 +39,9 @@ such as `build/` and name them under `[autoload]`, as `LookThere="*res://build/l
 ## The pictures
 
 `tools/render-models.sh --check crowd-walkers` runs `stands.py` after the walk's script and compares: the 94 standing pictures come out
-byte for byte, and 46 of the walk's own pictures and shadows differ by a few pixels, none of them touched here (the walk's record counts
-45). 94 new pictures of 26×42: the coat for
+byte for byte, and 46 of the walk's own pictures and shadows differ by at most 4 pixels and 5 of 255, none of them touched here. 45 of
+those are the pictures kept from the walk of 8, as the walk's record counts them; one more, a different one from run to run, can differ by
+a single step of 255 in one pixel (`walker_front_trim_by_hand_22.png` or `_25.png` in two runs). 94 new pictures of 26×42: the coat for
 the weight on both legs and on either, breath in and out, and the head, hands and legs for each of those looking ahead, left and right. From
 the side no weight shift shows, so it has none. One coat serves the three looks: of the 52 figures with a turned head, none is off the
 figure rendered whole by more than 8 of 255 on more than 9 pixels, and the largest difference is 74 of 255.
@@ -92,8 +93,25 @@ differ by 1.15 a second in 2256. A temporary counter in a headless run found one
 taking about 4 microseconds a tick, the counter's own cost included.
 
 **Headless it does not show.** Five pairs of the same day with `--headless --disable-vsync`, load 15 to 31, "on" less "off":
--1.18, -0.27, -8.84, -1.48, +2.97. So the game's own code is not measurably slower with the motion; why a run with a window leans the other
-way is not known, and no phone was measured.
+-1.18, -0.27, -8.84, -1.48, +2.97.
+
+**Early in the same runs it does not show either.** The motion changes the stander's picture from frame 60 on, at about the same rate
+throughout, yet of the 21 pairs "on" is higher in 10 over frames 60 to 300 and in 11 over frames 300 to 600. The lean is in the last
+20 seconds alone.
+
+**Inside one running game it is not there.** The review of this pull request switched the motion off, on and to 40 times its speed inside
+one game, so that process, window, pages and load are the same for all three
+([its figures](https://github.com/JosuaKrause/nappy/pull/2607#pullrequestreview-6464394003)): a switch in `WalkerLook.advance()` that scales the seconds given to `run_on()` by 0, 1 or
+40, turned every 60 process frames in an order that changes, the records read by their `process_frame` column. Day 1, seed 4242, a real
+window on a graphics card, six runs of 4020 frames, load 10 to 13, 126 comparisons of neighboring blocks:
+
+| | Median of a frame's work, less "off" | 95% interval | Higher in |
+|---|---|---|---|
+| Motion on | -0.19 ms | -0.61 to +0.13 | 55 of 126 |
+| Motion 40 times as fast (about 26 more crowd redraws a second) | -0.02 ms | -0.53 to +0.24 | 63 of 126 |
+
+A cost of 1 ms is outside both intervals, and 40 times the dose shows nothing. **So the 1 ms is not the motion's**: separate runs differed
+by that much in their last 20 seconds. Why they leaned one way is not known. No phone was measured.
 
 ## Who stands
 
