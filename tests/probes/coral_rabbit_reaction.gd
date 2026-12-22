@@ -4,12 +4,63 @@ extends "res://tests/probes/m207_warning_lead.gd"
 ## speed she can change at (`Tuning.ACCELERATION`). A pursuer is answered by running away, the cyclist by
 ## walking aside. Run on two builds, the tables say what a change of her speeds does to a late answer.
 ##
+## What she sees is the camera's view, led and trailed as `Stroller` and the scene's camera do it (`Led`), and a sent
+## thing is created just out of that view. `CAMERA=smoothing,ease` (per second) asks the same of another camera.
+##
 ##     tools/test.sh probes/coral_rabbit_reaction.gd
 
 const REACTIONS: Array[float] = [0.3, 0.5, 0.8, 1.0]
 
+## Her camera over the probe's steps: the look-ahead eased toward the way she faces, and the smoothing chasing the
+## place she stood a moment ago, as the drawn camera does (`TutorialWalkRig.FollowCamera`, 1.88 of the game's ticks).
+class Led:
+	const BEHIND_SECONDS := 1.88 / 30.0
+	var _smoothing := Stroller.CAMERA_SMOOTHING
+	var _ease := Stroller.CAMERA_LOOK_AHEAD_EASE
+	var _offset := Vector2.ZERO
+	var _smoothed := Vector2.ZERO
+	var _stood: Array[Vector2] = []
+	var _facing: Vector2
+
+	## Settled as after a while of walking at `velocity`, or standing, facing `facing`.
+	func _init(her: Vector2, velocity: Vector2, facing: Vector2) -> void:
+		var asked := OS.get_environment("CAMERA").split(",", false)
+		if asked.size() == 2:
+			_smoothing = asked[0].to_float()
+			_ease = asked[1].to_float()
+		_facing = facing
+		_smoothed = her - velocity * 20.0
+		_offset = _lead()
+		_stood.append(_smoothed)
+		while _stood.back() != her:
+			var at: Vector2 = _stood.back()
+			step(at.move_toward(her, velocity.length() * STEP), velocity)
+			if velocity == Vector2.ZERO:
+				break
+
+	func _lead() -> Vector2:
+		return Vector2(_facing.x, _facing.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+
+	func step(her: Vector2, velocity: Vector2) -> void:
+		if velocity.length() > 1.0:
+			_facing = velocity.normalized()
+		_offset = _offset.lerp(_lead(), 1.0 - exp(-_tick_rate(_ease) * STEP))
+		_stood.append(her)
+		var behind := maxi(_stood.size() - 1 - roundi(BEHIND_SECONDS / STEP), 0)
+		_smoothed = _smoothed.lerp(_stood[behind], 1.0 - exp(-_tick_rate(_smoothing) * STEP))
+
+	## The rate that goes as far over a tick of the game as the game's own share of `rate` does.
+	static func _tick_rate(rate: float) -> float:
+		return -log(1.0 - rate / 30.0) * 30.0
+
+	func centre() -> Vector2:
+		return _smoothed + _offset
+
 ## Overrides M207Lead.run.
 func run(t: TestRunner) -> void:
+	for heading: Vector2 in [Vector2.UP, Vector2.RIGHT]:
+		var steady := Led.new(Vector2.ZERO, heading * Tuning.WALK_SPEED, heading)
+		print("REACT the camera leads her by %.1f px, walking %s" % [steady.centre().length(), _axis(heading)])
 	print("REACT her walk %.1f, her run %.1f" % [Tuning.WALK_SPEED, Tuning.RUN_SPEED])
 	for encounter in gold_encounters():
 		_print_one(encounter, encounter["def"], encounter["how"])
@@ -57,6 +108,7 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from_si
 	var made: Array[EventInstance] = []
 	var warning: PendingWarning = null
 	var warned_at := INF
+	var camera := Led.new(her, velocity, heading)
 	if encounter.has("waits") or encounter.has("put_down"):
 		var instance := EventInstance.new()
 		var off: float = float(encounter["waits"]) + 60.0 if encounter.has("waits") else float(encounter["put_down"])
@@ -66,8 +118,11 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from_si
 		if encounter.has("put_down"):
 			warned_at = 0.0
 	else:
-		var where: Callable = encounter["where"] if encounter.has("where") else func(at: Vector2) -> Vector2:
+		var ahead: Callable = encounter["where"] if encounter.has("where") else func(at: Vector2) -> Vector2:
 			return PendingWarning.along_her_heading(null, def, at, heading)
+		# A siting asked with no view looks from the place it is handed: the camera's, along her heading.
+		var where := func(at: Vector2) -> Vector2:
+			return ahead.call(at + (camera.centre() - at).project(heading))
 		var arrive := func(place: Vector2, at: Vector2) -> bool:
 			var path: PackedVector2Array = (encounter["route"] as Callable).call(place, at) \
 					if encounter.has("route") else PackedVector2Array()
@@ -96,6 +151,7 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from_si
 				target = Vector2(-heading.y, heading.x) * Tuning.WALK_SPEED
 			velocity = velocity.move_toward(target, Tuning.ACCELERATION * STEP)
 		her += velocity * STEP
+		camera.step(her, velocity)
 		clock += STEP
 		if made.is_empty():
 			warning.tick(STEP, her)
@@ -105,7 +161,7 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from_si
 		it.step(STEP)
 		if warned_at == INF and not it.is_waiting():
 			warned_at = clock
-		if seen_at == INF and VisibleView.around(her, null).sees_any(Rect2(it.global_position + box.position, box.size)):
+		if seen_at == INF and VisibleView.around(camera.centre(), null).sees_any(Rect2(it.global_position + box.position, box.size)):
 			seen_at = clock
 		closest = minf(closest, it.global_position.distance_to(her))
 		if it.is_lethal_at(her) or it.has_stopped_her():
