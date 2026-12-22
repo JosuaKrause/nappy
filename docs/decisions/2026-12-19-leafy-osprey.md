@@ -15,4 +15,6 @@ A finding of the measuring of the new streets, fixed in pull request #2543, on t
 
 **A scene recipe is held to it too**: spans it authors across the main road are refused (`precinct.across`). A stretch's saved city is read as saved, and the one of `task-09-crossing.json` still has such a shore precinct, off the stretch the scene shows.
 
-**Rejected.** Refusing cars the turn at the dead end: it locks the traffic.
+**Known, the morning neighbor.** When one tile of the neighbor's way to the power station is shut, the search for another (`StationWay.way_from()`) ends at 500 tiles, and in 20 of the 120 cities it gives up in some of the asks though sidewalks still lead to the door, 42 of 1598 before this change and 45 of 1584 after. The most one needs is 929 tiles. That is the entry calm-otter's.
+
+**Rejected.** Refusing cars the turn at the dead end: it locks the traffic. Raising the search's bound to 1000 tiles: a search that finds nothing took up to 19.1 ms, 31.9 in a second run, against 9.5 and 15.2 at 500, over a frame of 16 ms.
