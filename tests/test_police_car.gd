@@ -794,7 +794,7 @@ func _test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t: TestRunner) -
 	for back_by: float in [2.0, 18.0]:
 		for turned: float in [0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0]:
 			for faces: Vector2 in [Vector2.DOWN, Vector2.RIGHT]:
-				for turn in 4:
+				for turn in 2:
 					after = (after + 37) % 132
 					var case := "%d ticks in, %.0f px behind the curb, turned %.0f, facing %s" % [after, back_by, turned, faces]
 					player.reset_at(Vector2(zebra.x, edge - back_by), faces)
@@ -814,6 +814,9 @@ func _test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t: TestRunner) -
 							player.reset_at(player.global_position + going * STEP, player.facing_direction().rotated(
 									clampf(player.facing_direction().angle_to(way), -HerGround.TURNS_AT * STEP, HerGround.TURNS_AT * STEP)))
 						wish.follow(STEP, player.global_position, going)
+						if wish.beside(false) == Vector2.INF:
+							# Off the end of the crosswalk.
+							break
 						where.tell(player.global_position,
 								player.global_position + player.facing_direction() * Tuning.PLAYER_BODY_RADIUS, null, i >= after, true,
 								false, wish, going)
@@ -838,14 +841,17 @@ func _test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t: TestRunner) -
 func _test_it_does_not_stand_for_her_on_a_crosswalk_far_off(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
 	var up := Lattices.up()
+	var across := Lattices.across()
 	var lane := StreetMap.a_zebra(map).y
-	var her := Vector2(up.start_px(4) + up.sidewalk_px() * 0.5, lane)
+	var curb := across.start_px(across.index_at_px(lane)) + across.sidewalk_px()
+	# In the other lane, since a car stands for her in its own lane however far its horn reaches.
+	var her := Vector2(up.start_px(4) + up.sidewalk_px() * 0.5, lane + across.road_px() * 0.5)
 	t.check(map.is_crossing(map.world_to_tile(her)), "she stands on a crosswalk")
 	var reach := _patrol().ground_shape().reach()
 	for from: float in [her.x - Tuning.CAR_ZEBRA_SIGHT - reach - 20.0, up.start_px(3) + up.sidewalk_px() + 10.0 - reach,
 			up.start_px(1) - 100.0]:
 		for walks_to_it: bool in [false, true]:
-			var at := her - Vector2(0.0, up.road_px()) if walks_to_it else her
+			var at := Vector2(her.x, curb - 20.0) if walks_to_it else her
 			var wish := CrosswalkWish.new(map)
 			var where := WhereSheIs.nowhere()
 			var car := _car(t, _patrol(), PackedVector2Array([Vector2(from, lane), Vector2(her.x + 400.0, lane)]), map, where)

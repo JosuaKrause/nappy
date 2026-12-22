@@ -4,7 +4,7 @@ extends "res://tests/step_out_rig.gd"
 ## asks a part of. Two sweeps, a `STEP` line a way each: how often she was struck on the crosswalk, and how often a car
 ## that still moved touched some of her ground, in front, at its side and before she stepped, with the fastest.
 ##
-## - **Drawn**, the ordinary one: `STEP_CASES=<n>` cases a way (400), each at a drawn tick of the traffic's turn, at a walk
+## - **Drawn**, the ordinary one: `STEP_CASES=<n>` cases a way (400), each with the car at a drawn place near her, at a walk
 ##   or a run, turned up to 75 degrees either way from straight across, from 1 to 60 px behind the curb, anywhere along the
 ##   crosswalk, facing the road or along it. `STEP_SEED=<n>` draws others.
 ## - **`STEP_GRID=1`**, the lane beside her alone, from the curb's edge at the middle of the crosswalk: straight across and
@@ -51,7 +51,8 @@ func _drawn() -> Array[Array]:
 		step.back_by = 1.0 + 59.0 * pow(rng.randf(), 2.0)
 		step.along = rng.randf_range(0.0, 1.0)
 		step.faces_the_road = rng.randf() < 0.5
-		cases.append([rng.randi_range(0, TICKS - 1), step])
+		step.once_ahead = rng.randf_range(-50.0, 150.0)
+		cases.append([rng.randi_range(TICKS / 2, TICKS - 1), step])
 	return cases
 
 func _sweep(t: TestRunner, map: CityMap, way: Array, cases: Array[Array]) -> void:

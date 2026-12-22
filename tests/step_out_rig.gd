@@ -23,6 +23,9 @@ class Step extends RefCounted:
 	var along := 0.5
 	## Whether she stands turned to the road, her stroller over the curb, or along it, the way the car goes.
 	var faces_the_road := false
+	## She steps out as soon as the car's middle is no more than this many px short of her, below nothing past her, and at
+	## her tick at the latest.
+	var once_ahead := -INF
 
 	func in_words() -> String:
 		return "at %.0f px/s turned %.0f, %.0f px behind the curb at %.2f of the paint, facing %s" % [pace, turned, back_by,
@@ -103,7 +106,12 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 		wish.follow(CrosswalkWish.HOLDS_SECONDS, from, Vector2.ZERO)
 	var going := Vector2.ZERO
 	var have_met := false
-	for ran in out_at + ceili((street.road_px() + step.back_by) / (step.pace * cos(deg_to_rad(step.turned))) / TICK) + 6:
+	var crosses_in := ceili((street.road_px() + step.back_by) / (step.pace * cos(deg_to_rad(step.turned))) / TICK) + 6
+	for ran in out_at + crosses_in:
+		if ran < out_at and ran > stands_for and (from - car.position).dot(forward) <= step.once_ahead:
+			out_at = ran
+		if ran >= out_at + crosses_in:
+			break
 		if ran == stands_for and stands_for > 0:
 			wish.follow(CrosswalkWish.HOLDS_SECONDS - stands_for * TICK, from, Vector2.ZERO)
 		if ran == out_at:

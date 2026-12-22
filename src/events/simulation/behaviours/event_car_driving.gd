@@ -324,10 +324,12 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 				room = minf(room, GiveWay.stop_line(to_the_paint))
 	# **She steps out in front of it or beside it as it goes past her**: it stands where it is, on the paint too, on the
 	# tick she walks to the road or could be in its way within the next, until its tail is past her, so no step off the
-	# curb of a crosswalk is into a car that drives on.
-	if room == INF and _passes_her_at_her_crosswalk(at, heading, vertical) \
+	# curb of a crosswalk is into a car that drives on. One still coming to its line stands short of it where she comes
+	# along the road to meet it.
+	if _passes_her_at_her_crosswalk(at, heading, vertical) \
 			and (_where.steps_out(vertical) or _cannot_pass_her(at, heading, _where.going())):
-		room = 0.0
+		var short_of_her := _touch.road_until_beside(at, heading, _where.ground()) - Tuning.RUN_SPEED * CarStrategy.NOTICES_WITHIN
+		room = 0.0 if room == INF else minf(room, maxf(0.0, short_of_her))
 	return room
 
 ## **Whether the crosswalk she is at is the one this car goes over now**: from when its nose is within that crosswalk's

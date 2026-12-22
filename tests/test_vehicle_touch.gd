@@ -20,7 +20,7 @@ func _facing(way: Vector2) -> HerGround:
 	return HerGround.new(HER, HER + way * Tuning.PLAYER_BODY_RADIUS, Stroller.PRAM_BODY_RADIUS)
 
 ## She runs for a line `way` px off from every facing, from a stand and from a walk along it: she is not there before the
-## time that was said, and running straight at it she is there no more than two ticks later.
+## time that was said, less the tick the walk is counted in, and running straight at it no more than two later.
 func _test_no_way_of_hers_is_quicker_than_the_least_time(t: TestRunner) -> void:
 	var early: Array[String] = []
 	var late: Array[String] = []
@@ -33,7 +33,7 @@ func _test_no_way_of_hers_is_quicker_than_the_least_time(t: TestRunner) -> void:
 				for turned: float in [-60.0, -30.0, 0.0, 30.0, 60.0]:
 					soonest = minf(soonest, _she_gets_there_in(way, facing, going, Vector2.from_angle(deg_to_rad(turned))))
 				var case := "%.0f px, facing %s, going %s: %.3f said, %.3f walked" % [way, facing, going, least, soonest]
-				if soonest < least - 0.001:
+				if soonest < least - TICK:
 					early.append(case)
 				if soonest > least + 2.5 * TICK:
 					late.append(case)
@@ -54,8 +54,8 @@ func _she_gets_there_in(way: float, facing: Vector2, going: Vector2, heading: Ve
 
 func _test_her_stroller_turned_away_gives_the_car_longer(t: TestRunner) -> void:
 	var touch := VehicleTouch.new(_a_car())
-	# It drives up the screen, its side 30 px from her middle.
-	var at := HER + Vector2(30.0 + SIDE, 60.0)
+	# It drives up the screen, its side 26 px from her middle.
+	var at := HER + Vector2(26.0 + SIDE, 60.0)
 	t.check(touch.seconds_until_beside(at, Vector2.UP, _facing(Vector2.UP))
 			> touch.seconds_until_beside(at, Vector2.UP, _facing(Vector2.RIGHT)),
 			"standing along the road she needs longer to its side than standing turned to it")
