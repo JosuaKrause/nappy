@@ -25,9 +25,6 @@ extends RefCounted
 
 ## The share of her walking speed up to which a parent is drawn standing.
 const STANDS_UP_TO := 0.05
-## The share of her walking speed from which a parent is drawn running: just over a walk, so that the
-## running pictures show wherever running costs (`Stroller.run_excess_ratio()`) and a walk never does.
-const RUNS_FROM := 1.1
 ## The pictures of the walk and of the run, each evenly spaced over the gait's two steps (`Stride`).
 const WALK_PICTURES := 32
 const RUN_PICTURES := 8
@@ -89,10 +86,13 @@ func restart() -> void:
 	_shown = 0.0
 	_rolled = 0.0
 
-## Moves the two on by `moved` px of ground in one tick, at `speed` as a share of her walking speed.
-func cover(moved: Vector2, speed: float) -> void:
-	var paced := moved if _runs(speed) else moved * _step_rate
-	_stepped = paced.length() / (_run if _runs(speed) else _walk).ground()
+## Moves the two on by `moved` px of ground in one tick, at a run when `runs`. **Whether they run is
+## `Stroller`'s answer** (`Stroller.run_excess_ratio()`), here and wherever a method takes `runs`, and never
+## worked out here from a speed: so the running pictures show wherever running costs, and a walk, at a
+## slant too, always shows the walk's, each on its own ground.
+func cover(moved: Vector2, runs: bool) -> void:
+	var paced := moved if runs else moved * _step_rate
+	_stepped = paced.length() / (_run if runs else _walk).ground()
 	if _stepped > 0.0:
 		_cycle_ahead = moved / _stepped
 	_step = fposmod(_step + _stepped, 1.0)
@@ -104,30 +104,27 @@ func cover(moved: Vector2, speed: float) -> void:
 func show_between_ticks(into_the_tick: float) -> void:
 	_shown = fposmod(_step - _stepped * (1.0 - into_the_tick), 1.0)
 
-## Whether a parent at `speed` walks, so that what is drawn of them changes from one drawn frame to the next
-## and not only with a tick.
-static func walks(speed: float) -> bool:
-	return speed > STANDS_UP_TO and not _runs(speed)
+## Whether a parent at `speed`, a share of her walking speed, walks, so that what is drawn of them changes
+## from one drawn frame to the next and not only with a tick.
+static func walks(speed: float, runs: bool) -> bool:
+	return speed > STANDS_UP_TO and not runs
 
-static func _runs(speed: float) -> bool:
-	return speed >= RUNS_FROM
-
-## The picture of the gait at `speed` that the ground covered has come to.
-func frame(speed: float) -> int:
-	return _run.picture_at(_step) if _runs(speed) else _walk.picture_at(_shown)
+## The picture of the run or of the walk that the ground covered has come to.
+func frame(runs: bool) -> int:
+	return _run.picture_at(_step) if runs else _walk.picture_at(_shown)
 
 ## How far from where they are the parent at `speed` and the stroller are both drawn, in px: walking, to
 ## the ground the picture shown belongs on, along the way they go and never further than half a picture's
 ## ground, and otherwise nothing.
-func off_their_ground(speed: float) -> Vector2:
-	return _cycle_ahead * _walk.to_its_picture(_shown) if walks(speed) else Vector2.ZERO
+func off_their_ground(speed: float, runs: bool) -> Vector2:
+	return _cycle_ahead * _walk.to_its_picture(_shown) if walks(speed, runs) else Vector2.ZERO
 
 ## The region of the parent facing `sector` at `speed`, a share of her walking speed.
-func parent_picture(sector: int, speed: float) -> String:
+func parent_picture(sector: int, speed: float, runs: bool) -> String:
 	var way := GroundShadow.WAYS[sector]
 	if speed <= STANDS_UP_TO:
 		return "illustrated/%s/stand_%s" % [_parent, way]
-	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if _runs(speed) else "walk", way, frame(speed)]
+	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if runs else "walk", way, frame(runs)]
 
 ## The region of the stroller facing `sector`, its wheels rolled on by the ground covered as the
 ## crowd's cars' are (`RollingWheels`): by a third of the way from one spoke to the next in

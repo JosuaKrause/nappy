@@ -82,8 +82,8 @@ func _test_every_family_source_is_a_baked_region(t: TestRunner) -> void:
 			for gait in GAITS:
 				var figure := PushingFigure.new(male)
 				for _frame in PushingFigure.WALK_PICTURES:
-					sources.append(figure.parent_picture(sector, gait))
-					figure.cover(Vector2.RIGHT * PushingFigure.MOTHERS_WALK_CYCLE / PushingFigure.WALK_PICTURES, 1.0)
+					sources.append(figure.parent_picture(sector, gait, gait > 1.0))
+					figure.cover(Vector2.RIGHT * PushingFigure.MOTHERS_WALK_CYCLE / PushingFigure.WALK_PICTURES, false)
 	for sector in range(8):
 		for wheels in RollingWheels.PICTURES:
 			sources.append(RollingWheels.picture(PushingFigure.stroller_region(sector), sector,

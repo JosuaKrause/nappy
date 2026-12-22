@@ -272,7 +272,7 @@ func _test_the_strollers_wheels_end_level_with_the_shoes(t: TestRunner) -> void:
 		var stroller := _solid_bottom(StringName(PushingFigure.stroller_region(sector))) \
 				+ PushingFigure.STROLLER_BELOW_THE_GROUND + PushingFigure.stroller_place(sector).y
 		for father: bool in [false, true]:
-			var standing := PushingFigure.new(father).parent_picture(sector, 0.0)
+			var standing := PushingFigure.new(father).parent_picture(sector, 0.0, false)
 			var shoes := _solid_bottom(StringName(standing)) + PushingFigure.PARENT_BELOW_THE_GROUND
 			t.check(stroller == shoes, "the wheels end on the row %s ends on (%.0f and %.0f px under the ground)"
 					% [standing, stroller, shoes])
