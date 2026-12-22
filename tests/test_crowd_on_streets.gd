@@ -26,6 +26,8 @@ func run(t: TestRunner) -> void:
 	_test_a_car_may_follow_a_moving_leader_into_a_box(t)
 	_test_a_car_foresees_her_anywhere_within_the_horizon(t)
 	_test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t)
+	await _test_a_car_that_waits_for_her_past_a_junction_leaves_it_free(t)
+	await _test_the_traffic_goes_on_past_somebody_who_stays_at_the_curb(t)
 
 ## A crowd on `map` whose lights are `signals`, in a bare world held under `t`.
 func _a_crowd_with_lights(t: TestRunner, map: CityMap, signals: TrafficSignals) -> Crowd:
@@ -323,4 +325,69 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 	t.check(both_turning == 0,
 			"the car that steps first does not turn into the lane the other has booked (%d frames of both turning into it)"
 			% both_turning)
+	free_crowd(crowd)
+
+## Her, standing at `at` for the crowd to meet: she is moved by nothing.
+func _her_at(t: TestRunner, crowd: Crowd, at: Vector2) -> Stroller:
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	her.global_position = at
+	crowd.use_player(her)
+	crowd.use_focus(StrollerFocus.new(her))
+	return her
+
+func _an_empty_street_crowd(t: TestRunner, map: CityMap) -> Crowd:
+	var crowd := _a_crowd_with_lights(t, map, TrafficSignals.new(map))
+	crowd.start_day(1, _rng(), Vector2.ZERO)
+	crowd.clear()
+	return crowd
+
+## **A car that waits for her at the crosswalk past a junction waits before the junction**: stopped at that paint it would
+## stand in the box, and a car on the other street would wait for as long as she stands there. She stands at the curb
+## of the far crosswalk while a car drives up to the box and one crosses it.
+func _test_a_car_that_waits_for_her_past_a_junction_leaves_it_free(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _an_empty_street_crowd(t, map)
+	var up := Lattices.up()
+	var across := Lattices.across()
+	var box := Rect2(up.start_px(2), across.start_px(2), up.width_px(), across.width_px())
+	var her := _her_at(t, crowd, Vector2(box.position.x + up.sidewalk_px() - 10.0, box.end.y - across.sidewalk_px() * 0.25))
+	var waits := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(up, 1.0), box.position.y - 190.0, 1.0)
+	var crosses := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(across, 1.0), box.position.x - 210.0,
+			1.0, false)
+	var in_the_box := 0
+	for tick in roundi(CrosswalkWish.HOLDS_SECONDS * 30.0) - 15:
+		await t.get_tree().physics_frame
+		in_the_box += int(waits.junction_occupied() == Vector2i(2, 2))
+	t.check(in_the_box == 0 and waits.speed() < Tuning.CAR_STOPPED_SPEED,
+			"it stands before the box, and never in it (%d ticks in it, %.0f px/s)" % [in_the_box, waits.speed()])
+	t.check(crosses.position.x > box.end.x, "and the other street's car has crossed")
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	her.free()
+	free_crowd(crowd)
+
+## **Somebody who stays at the curb of a crosswalk does not hold a car for good**: it stops for her, and drives on past
+## her once the seconds she is waited for are over.
+func _test_the_traffic_goes_on_past_somebody_who_stays_at_the_curb(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _an_empty_street_crowd(t, map)
+	var up := Lattices.up()
+	var top := Lattices.across().start_px(2)
+	var her := _her_at(t, crowd, Vector2(up.start_px(2) + up.sidewalk_px() - 10.0, top + Lattices.across().sidewalk_px() * 0.5))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(up, 1.0), top - 190.0, 1.0)
+	var stood := false
+	for tick in roundi((CrosswalkWish.HOLDS_SECONDS + CrosswalkWish.GOES_SECONDS * 0.5) * 30.0):
+		await t.get_tree().physics_frame
+		stood = stood or (car.speed() < Tuning.CAR_STOPPED_SPEED and car.position.y < top)
+	t.check(stood, "it stops for her")
+	t.check(car.position.y > top + Lattices.across().sidewalk_px(), "and is past the crosswalk before she is waited for again")
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	her.free()
 	free_crowd(crowd)

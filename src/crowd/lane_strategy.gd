@@ -267,6 +267,12 @@ func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 func find_her_ahead(_ahead: float, _across: float, _seconds: float) -> void:
 	pass
 
+## The crowd found her level with a crosswalk over this agent's street, `ahead` px in front of its centre, `across` px
+## to the side of its line and going `sideways` px a second that way; `steps_out` is whether she is on the road or walks
+## to it. Nothing, for a kind that is no danger to her.
+func pass_her_at_a_crosswalk(_ahead: float, _across: float, _sideways: float, _steps_out: bool) -> void:
+	pass
+
 ## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
 ## (`find_her_ahead()`): never, for a kind with no horn.
 func sounds_its_horn_at(_seconds: float) -> bool:

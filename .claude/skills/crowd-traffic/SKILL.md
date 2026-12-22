@@ -126,6 +126,14 @@ check too. Where an event car gives way (a zebra she waits at, a red light, neve
 box) is the **events** skill's rule, in its `references/event-cars.md`, which an edit to the car's
 code loads.
 
+**A car gives way at a crosswalk to somebody who plainly wants to cross there, never to somebody near it**
+(inbox #2566): on its road, walking toward it, or standing at the curb for the first seconds
+of every turn. `CrosswalkWish` is the one answer, followed by the crowd once a tick and read by the crowd's
+cars and the events'. **It never holds a car for good for somebody who stands on the sidewalk, and it always
+holds one for somebody on the paint.** And a car that waits at the crosswalk past a junction waits before the
+box (`Crowd._waits_for_her_past_the_box()`): one car standing in a box for her locks the streets for blocks
+round it.
+
 **The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic on the
 spine does not give way at a zebra — what stops it is the light — so the thing standing between her
 and a hard fail is the length of the **side street's** green, and `tests/test_tuning_fairness.gd`'s

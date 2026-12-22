@@ -18,8 +18,8 @@ extends RefCounted
 ## the paint there is a signal's business and not a courtesy, and taking the exemption away makes a
 ## signal decoration on top of a courtesy that was already enough (the **crowd-traffic** skill).
 
-## How close to the crossing the player has to be for the traffic to yield. Roughly "standing
-## at the kerb waiting", which is the gesture the crossing is for.
+## How far along the street from the paint somebody may be and still be crossing at it. Whether she wants to is
+## `CrosswalkWish`'s answer, and every `her` asked about here is the place it gives, `INF` where she does not.
 const CAR_ZEBRA_WAIT_RADIUS := 56.0
 
 ## **The junction box a body at `along` travelling `direction` is in or coming to**, as its index

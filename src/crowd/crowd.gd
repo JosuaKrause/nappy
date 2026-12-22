@@ -220,6 +220,9 @@ var _pushed := Mover.of(Mover.GROUND | Mover.CLOSED | Mover.SOFT_SEALS | Mover.W
 ## Whom the crowd makes way for, bumps and strikes: handed in once the world is live and she walks it
 ## (`use_player()`, `WorldSimulation.meet_her()`), none until then and in a rig that has none.
 var _player: Stroller
+## Whether she wants to cross a street at its crosswalk, followed once a tick: what a car waits for there, and the
+## events' cars after it (`crosswalk_wish()`).
+var _wish: CrosswalkWish
 ## Where the patch of simulated streets stands, asked once a tick (`_follow_the_focus()`); none
 ## leaves the patch where `start_day()` put it.
 var _focus: CrowdFocus
@@ -361,6 +364,7 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 	_boom = rows.by_id("checkpoint_gate")
 	_world = world
 	_map = map
+	_wish = CrosswalkWish.new(map)
 	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
 	_signals = signals
@@ -373,6 +377,12 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 ## beside her (`use_focus()`): a teardown that frees her calls `meet_her(null)`, which drops both.
 func use_player(player: Stroller) -> void:
 	_player = player
+	_wish.forget()
+
+## Whether she wants to cross at a crosswalk, as the crowd follows it: one object for the crowd's life, which the
+## simulation's builder hands the events for their own cars.
+func crosswalk_wish() -> CrosswalkWish:
+	return _wish
 
 ## Hands the crowd the source that says where its patch of simulated streets stands (`CrowdFocus`):
 ## the patch is on it from here and follows it on every tick, `step()` and the live tick alike. The
@@ -989,7 +999,7 @@ func _give_way_at_junctions() -> void:
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
 		if busy == 0 and not signalled:
-			winner = _first_through(queue, distance_of)
+			winner = _first_through(queue, distance_of, junction)
 		var winner_vertical := winner != null and winner.travelling_vertically()
 		for i in queue.size():
 			var agent := queue[i]
@@ -998,7 +1008,7 @@ func _give_way_at_junctions() -> void:
 			var crossing_is_in_the_box := (busy & (3 - axis)) != 0
 			var outranked := winner != null and winner_vertical != vertical
 			var red := GiveWay.is_red(_signals, junction, vertical)
-			if crossing_is_in_the_box or outranked or red \
+			if crossing_is_in_the_box or outranked or red or _waits_for_her_past_the_box(agent, junction) \
 					or not _can_clear_the_box(agent, distance_of[i]):
 				agent.lane().find_a_junction_to_hold_at(
 						maxf(0.0, GiveWay.stop_line(distance_of[i])))
@@ -1242,6 +1252,33 @@ func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 		room += agent.lane().leader_speed() * Tuning.CAR_HEADWAY_TIME
 	return room >= far_side + Tuning.CAR_GAP_MIN
 
+## **Whether `agent` holds before `junction` for her at the crosswalk on its far side**, where an event car holds too
+## (`GiveWay.waits_past_the_box()`): stopped short of that paint it would stand inside the box, and every street that
+## meets there, and every junction their queues reach back to, would stand with it. One that turns off in the box does
+## not come to that crosswalk.
+func _waits_for_her_past_the_box(agent: CrowdAgent, junction: Vector2i) -> bool:
+	var vertical := agent.travelling_vertically()
+	var her := _wish.over(vertical)
+	if her == Vector2.INF or agent.is_turning() or not GiveWay.owes_her_way(_map, vertical, agent.global_position, her):
+		return false
+	return GiveWay.waits_past_the_box(_map, junction.y if vertical else junction.x, agent.lane().direction(),
+			agent.lane().lane_centre(), vertical, her)
+
+## Tells a car where she stands beside a crosswalk over its street, if she does and its street gives way there, so that
+## it passes her slowly enough to stop for her step (`LaneStrategy.pass_her_at_a_crosswalk()`). Not one on an arc, whose
+## way is not its line.
+func _let_it_pass_her(agent: CrowdAgent) -> void:
+	var vertical := agent.travelling_vertically()
+	var her := _wish.beside(vertical)
+	if her == Vector2.INF or agent.lane().is_in_the_arc() \
+			or not GiveWay.owes_her_way(_map, vertical, agent.global_position, her):
+		return
+	var offset := her - agent.global_position
+	var forward := agent.heading()
+	var side := Vector2(-forward.y, forward.x)
+	agent.lane().strategy().pass_her_at_a_crosswalk(offset.dot(forward), offset.dot(side), _player.velocity.dot(side),
+			_wish.is_stepping_out(vertical))
+
 ## Two cars from crossing arms that have ended up in the same box anyway.
 ##
 ## **It stays possible on purpose.** A car too close to stop carries on — the commit rule, the same
@@ -1272,13 +1309,17 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 
 ## The one car that may take the box this frame. Stable given a stable agent order, which is
 ## what makes a day's traffic reproducible from its seed. `distance_of` is each car's
-## `distance_to_junction()`, in the queue's order.
-func _first_through(queue: Array[CrowdAgent], distance_of: Array[float]) -> CrowdAgent:
-	var best := 0
-	for i in range(1, queue.size()):
-		if _goes_first(queue[i], distance_of[i], queue[best], distance_of[best]):
+## `distance_to_junction()`, in the queue's order. **A car that waits for her past the box is not in the running**
+## (`_waits_for_her_past_the_box()`): the box would stand empty for it while the other street's cars wait. Null where
+## nobody is left.
+func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], junction: Vector2i) -> CrowdAgent:
+	var best := -1
+	for i in queue.size():
+		if _waits_for_her_past_the_box(queue[i], junction):
+			continue
+		if best < 0 or _goes_first(queue[i], distance_of[i], queue[best], distance_of[best]):
 			best = i
-	return queue[best]
+	return null if best < 0 else queue[best]
 
 ## Whether `a` has right of way over `b`: nearest first, and right before left when the two of
 ## them are arriving together. `CAR_JUNCTION_TIE` is what "together" means. Each distance is that
@@ -1324,6 +1365,8 @@ func _tick_the_crowd(delta: float) -> void:
 	# population, so the street stands full of standing people and parked cars.
 	if _skip_motion:
 		return
+	if _player:
+		_wish.follow(delta, _player.global_position, _player.velocity)
 	_advance_the_world(delta)
 	_follow_the_focus()
 	_meet_the_player()
@@ -1369,10 +1412,13 @@ func _meet_the_player() -> void:
 		# `tests/test_tuning_fairness.gd`'s traffic check and the crowd-traffic skill's "The traffic fairness
 		# contract" (`DECISIONS.md`, M191, the horn watches as far as the contract needs).
 		var distance := agent.global_position.distance_to(here)
-		if distance <= Tuning.CAR_ZEBRA_SIGHT:
-			its_lane.see_a_pedestrian_at(here)
+		var wants_to_cross_at := _wish.over(agent.travelling_vertically())
+		if distance <= Tuning.CAR_ZEBRA_SIGHT and wants_to_cross_at != Vector2.INF:
+			its_lane.see_a_pedestrian_at(wants_to_cross_at, _wish.is_stepping_out(agent.travelling_vertically()))
 		else:
 			its_lane.see_no_pedestrian()
+		if distance <= Tuning.CAR_ZEBRA_SIGHT:
+			_let_it_pass_her(agent)
 		if not on_the_road:
 			continue
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):

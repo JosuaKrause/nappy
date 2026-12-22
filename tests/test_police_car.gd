@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_a_sent_patrol_refused_its_turn_stands_in_the_box_and_goes_on(t)
 	_test_a_car_leaving_turns_away_and_never_vanishes_beside_her(t)
 	_test_it_gives_way_at_a_zebra_she_waits_at(t)
+	_test_it_goes_on_past_somebody_who_does_not_want_to_cross(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
 	_test_the_box_it_holds_at_is_the_crossing_streets(t)
@@ -754,6 +755,27 @@ func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 	t.check(car.global_position.x > stood_at.x + 60.0, "and drives over once she has crossed")
 	player.free()
 	car.free()
+
+## Told that she does not want to cross (`CrosswalkWish`), the car drives on past her where she stands beside the
+## crosswalk, on the sidewalk against the wall.
+func _test_it_goes_on_past_somebody_who_does_not_want_to_cross(t: TestRunner) -> void:
+	var map: CityMap = StreetMap.full()
+	var zebra := StreetMap.a_zebra(map)
+	var across := Lattices.across()
+	var her := Vector2(zebra.x, across.start_px(across.index_at_px(zebra.y)) + 12.0)
+	var wish := CrosswalkWish.new(map)
+	for wanting: bool in [true, false]:
+		var where := WhereSheIs.nowhere()
+		var car := _car(t, _patrol(), PackedVector2Array([zebra - Vector2(160.0, 0.0), zebra + Vector2(400.0, 0.0)]),
+				map, where)
+		for i in int(5.0 / STEP):
+			wish.follow(STEP, her, Vector2(0.0, Tuning.WALK_SPEED) if wanting else Vector2.ZERO)
+			where.tell(her, Vector2.INF, null, false, true, false, wish)
+			car.step(STEP)
+		t.check((car.global_position.x < zebra.x) == wanting,
+				"it waits for her walking to the road" if wanting else "and drives on past her standing at the wall")
+		car.free()
+
 
 ## Driving east at the main road, it stops short of the junction on a red light and goes on green.
 func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
