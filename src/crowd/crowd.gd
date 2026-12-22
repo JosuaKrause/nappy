@@ -1274,26 +1274,34 @@ func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 ## not come to that crosswalk.
 func _waits_for_her_past_the_box(agent: CrowdAgent, junction: Vector2i) -> bool:
 	var vertical := agent.travelling_vertically()
-	var her := _wish.over(vertical)
+	var her := _waited_for_at(agent, vertical)
 	if her == Vector2.INF or agent.is_turning() or not GiveWay.owes_her_way(_map, vertical, agent.global_position, her):
 		return false
 	return GiveWay.waits_past_the_box(_map, junction.y if vertical else junction.x, agent.lane().direction(),
 			agent.lane().lane_centre(), vertical, her)
 
+## **Where she stands if `agent` waits for her at a crosswalk over the street it drives along**, `Vector2.INF` if not:
+## while she wants to cross there (`CrosswalkWish.over()`), and for as long as she stands at its curb with her stroller so
+## near its way that it could not go past her (`LaneStrategy.can_pass()`).
+func _waited_for_at(agent: CrowdAgent, vertical: bool) -> Vector2:
+	var wants := _wish.over(vertical)
+	if wants != Vector2.INF or _player == null:
+		return wants
+	var beside := _wish.beside(vertical)
+	if beside == Vector2.INF or agent.lane().strategy().can_pass(_player.ground()):
+		return Vector2.INF
+	return beside
+
 ## Tells a car where she stands beside a crosswalk over its street, if she does and its street gives way there, so that
 ## it passes her slowly enough to stop for her step (`LaneStrategy.pass_her_at_a_crosswalk()`). Not one on an arc, whose
 ## way is not its line.
-func _let_it_pass_her(agent: CrowdAgent) -> void:
+func _let_it_pass_her(agent: CrowdAgent, her: HerGround) -> void:
 	var vertical := agent.travelling_vertically()
-	var her := _wish.beside(vertical)
-	if her == Vector2.INF or agent.lane().is_in_the_arc() \
-			or not GiveWay.owes_her_way(_map, vertical, agent.global_position, her):
+	var beside := _wish.beside(vertical)
+	if beside == Vector2.INF or agent.lane().is_in_the_arc() \
+			or not GiveWay.owes_her_way(_map, vertical, agent.global_position, beside):
 		return
-	var offset := her - agent.global_position
-	var forward := agent.heading()
-	var side := Vector2(-forward.y, forward.x)
-	agent.lane().strategy().pass_her_at_a_crosswalk(offset.dot(forward), offset.dot(side), _player.velocity.dot(side),
-			_wish.is_stepping_out(vertical))
+	agent.lane().strategy().pass_her_at_a_crosswalk(her, _player.velocity, _wish.is_stepping_out(vertical))
 
 ## Two cars from crossing arms that have ended up in the same box anyway.
 ##
@@ -1396,6 +1404,7 @@ func _meet_the_player() -> void:
 	var here := _player.global_position
 	var her_tile := _map.world_to_tile(here)
 	var on_the_road := Tile.is_road(_map.tile_at(her_tile))
+	var her := _player.ground()
 	# The horn's seconds are those of the road she stands on, so they are read once, from her own tile.
 	var horn_time := Tuning.car_horn_time(_map.road_px_at(her_tile)) if on_the_road else 0.0
 	var shove := Vector2.ZERO
@@ -1427,13 +1436,13 @@ func _meet_the_player() -> void:
 		# `tests/test_tuning_fairness.gd`'s traffic check and the crowd-traffic skill's "The traffic fairness
 		# contract" (`DECISIONS.md`, M191, the horn watches as far as the contract needs).
 		var distance := agent.global_position.distance_to(here)
-		var wants_to_cross_at := _wish.over(agent.travelling_vertically())
+		var wants_to_cross_at := _waited_for_at(agent, agent.travelling_vertically())
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and wants_to_cross_at != Vector2.INF:
 			its_lane.see_a_pedestrian_at(wants_to_cross_at, _wish.is_stepping_out(agent.travelling_vertically()))
 		else:
 			its_lane.see_no_pedestrian()
 		if distance <= Tuning.CAR_ZEBRA_SIGHT:
-			_let_it_pass_her(agent)
+			_let_it_pass_her(agent, her)
 		if not on_the_road:
 			continue
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):

@@ -778,7 +778,7 @@ func _tell_them_where_she_is() -> void:
 	if stroller != null and not stroller.is_carrying():
 		pram = stroller.global_position + stroller.facing_direction() * Tuning.PLAYER_BODY_RADIUS
 	world.where_she_is().tell(world.player().global_position, pram, world.visible_view(), running,
-			awake, held, _wish)
+			awake, held, _wish, stroller.velocity if stroller != null else Vector2.ZERO)
 	for instance in world.instances():
 		instance.source().set_outranked(instance.counts_as_one_barrier() and instance != strongest)
 
