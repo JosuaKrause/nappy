@@ -25,8 +25,9 @@ const Seat := preload("res://tests/seat.gd")
 const _SCRATCH_SAVE := "user://pebbly_newt_pan_people.json"
 ## How long her first picture is watched after the hand-over, in seconds.
 const FIRST_SECONDS := 4.0
-## How many crowds the count in play is the mean of, at each place.
+## How many crowds the count in play is the mean of, at each place on the way and at her home.
 const DRAWS := 4
+const HOME_DRAWS := 24
 ## The ticks between two places the count in play is taken at.
 const PLACE_EVERY := 10
 ## The room round the view a walker's picture reaches into it from.
@@ -142,7 +143,7 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 		after_door.append(_count_in(now, door))
 	first.free()
 	last.free()
-	var home_in_play: float = _in_play(crowd, city, [home.get_center()], 0)[0][1]
+	var home_in_play: float = _in_play(crowd, city, [home.get_center()], 0, HOME_DRAWS)[0][1]
 	var in_play := _in_play(crowd, city, looked_at, maxi(moves_at, 0))
 	print("PEOPLE ", JSON.stringify({"seed": seed_value, "wait": wait, "whole_at": whole_at,
 			"moves_at": moves_at, "stops_at": stops_at, "ticks": looked_at.size(),
@@ -210,20 +211,21 @@ func _pops(before: Dictionary[int, Vector2], now: Dictionary[int, Vector2], last
 
 ## The mean number of walkers a crowd in play has in view at the shot's places, one every
 ## `PLACE_EVERY` ticks from the camera's first move on: pairs of a tick and a mean.
-func _in_play(crowd: Crowd, city: City, places: Array[Vector2], from: int) -> Array[Array]:
+func _in_play(crowd: Crowd, city: City, places: Array[Vector2], from: int, draws := DRAWS) -> Array[Array]:
 	var found: Array[Array] = []
 	var settle := float(OS.get_environment("PAN_SETTLE"))
 	city.process_mode = Node.PROCESS_MODE_DISABLED
 	crowd.use_player(null)
 	crowd.use_focus(null)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
+	# Of the city's own, or every city's crowds are rolled alike and twenty cities say no more than one.
+	rng.seed = hash("in_play:%d" % city.map().city_seed())
 	for tick in range(from, places.size(), PLACE_EVERY):
 		var seen := 0
-		for _draw in DRAWS:
+		for _draw in draws:
 			crowd.start_day(1, rng, places[tick])
 			for _step in roundi(settle * 30.0):
 				crowd.step(1.0 / 30.0)
 			seen += _count_in(_walkers_of(crowd), _view(places[tick]))
-		found.append([tick, float(seen) / float(DRAWS)])
+		found.append([tick, float(seen) / float(draws)])
 	return found
