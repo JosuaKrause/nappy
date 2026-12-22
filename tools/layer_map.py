@@ -117,6 +117,8 @@ FILES: dict[str, str] = {
     # the city's fixtures, the street trees and the crossings' lamps, laid once from the finished map and held by it
     "src/city/city_fixtures.gd": "model",
     "src/city/city_generator.gd": "model",
+    # which picture each part of a front is and where it stands on the wall: names and sizes alone
+    "src/city/city_kit.gd": "data",
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
     "src/city/fixture.gd": "data",
