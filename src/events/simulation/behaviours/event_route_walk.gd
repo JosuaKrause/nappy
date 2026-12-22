@@ -243,11 +243,22 @@ func restore(state: Dictionary) -> void:
 
 ## A straight piece of a route: where it begins and which way it goes.
 class Piece extends RefCounted:
-	var from := Vector2.ZERO
-	var heading := Vector2.ZERO
+	var _from: Vector2
+	var _heading: Vector2
 
+	func _init(from: Vector2, heading: Vector2) -> void:
+		_from = from
+		_heading = heading
+
+	func begins_at() -> Vector2:
+		return _from
+
+	func goes_along() -> Vector2:
+		return _heading
+
+	## Whether it goes along a street that runs up the screen.
 	func runs_up() -> bool:
-		return absf(heading.y) > absf(heading.x)
+		return absf(_heading.y) > absf(_heading.x)
 
 ## **The street this route turns into next**, as the first piece along a street's own axis that goes another way than the
 ## one it was last along such an axis, or null where no turn of it is known: a car that turns a corner drives it in a few
@@ -271,10 +282,7 @@ func next_street() -> Piece:
 		if not along_a_street:
 			continue
 		if was != Vector2.ZERO and heading.dot(was) < 0.5:
-			var piece := Piece.new()
-			piece.from = path[i - 1]
-			piece.heading = heading
-			return piece
+			return Piece.new(path[i - 1], heading)
 		was = heading
 	return null
 

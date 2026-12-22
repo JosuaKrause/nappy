@@ -32,7 +32,8 @@ const GRAZE := 0.9
 ## go `AHEAD` in front of her nose and `BESIDE` her line, each way it can be let go (`Way`), in both lanes of the road,
 ## and she stands still. Where it strikes her, its way covered her, and its horn came at least the time to walk the road
 ## before the strike. Where the box it strikes with never came within `GRAZE` of her on the way it drove, it drives off
-## at once, as from nobody, and sounds no horn at her while it stands; on the move its horn's band, twice as wide
+## at once, as from nobody, unless she is on the road at the crosswalk its turn goes over, where it stands for her as long
+## as she is there, and sounds no horn at her while it stands; on the move its horn's band, twice as wide
 ## as its strike (`CarStrategy.HORN_HALF_WIDTH`), sounds at her beside its way while she is on the road, and does on a
 ## straight, where every place beside its line the table names is inside that band. With her 40px or more from its
 ## nose, that horn waits until the car is fast enough to strike: a car inching off beside her slower than that counts
@@ -54,13 +55,20 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 			var struck := 0
 			var spared := 0
 			var touched := 0
+			var waited := 0
 			for beside: float in BESIDE:
 				for from_nose: float in AHEAD:
 					var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x,
 							from_nose, false, beside, way, map, TABLE_FASTER)
 					var what := "a car let go %s in lane %d of a road of %.0fpx, her %.0fpx from its nose and %.0fpx beside its line" \
 							% [Way.find_key(way), lane, street.road_px(), from_nose, beside]
-					if met["strike"] >= 0.0:
+					if met["on the crosswalk it turns onto"]:
+						# Whoever is on the road at a crosswalk is waited for as long as she is there (`CrosswalkWish`).
+						waited += 1
+						t.check(met["strike"] < 0.0 and met["drives"] < 0.0,
+								"%s is on the crosswalk it turns onto, so it stands for her (strike %.2fs, drives %.2fs)"
+								% [what, met["strike"], met["drives"]])
+					elif met["strike"] >= 0.0:
 						struck += 1
 						t.check(met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs,
 								"%s strikes her and warns her %s before, at least the %.2fs to walk the road (strike %.2fs)"
@@ -80,7 +88,7 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 							t.check(from_nose < 40.0 or met["horn"] >= met["drives"],
 									"%s, beside its path, hears no horn while it inches off below a speed that can strike (horn %.2fs, fast enough %.2fs)"
 									% [what, met["horn"], met["drives"]])
-			t.check(struck > 0 and spared > 0,
+			t.check((struck > 0 or waited > 0) and spared > 0,
 					"%s in lane %d of a road of %.0fpx strikes her in some cases (%d) and is clear of her in others (%d; %d touched her)"
 					% [Way.find_key(way), lane, street.road_px(), struck, spared, touched])
 	OS.low_processor_usage_mode_sleep_usec = frame_sleep

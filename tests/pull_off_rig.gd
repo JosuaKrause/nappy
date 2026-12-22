@@ -116,6 +116,10 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 					+ inward * beside
 			off = her.global_position + inward * street.road_px()
 			at["on the road"] = Tile.is_road(map.tile_type_at_world(her.global_position))
+			var wish := CrosswalkWish.new(map)
+			wish.follow(0.0, her.global_position, Vector2.ZERO)
+			at["on the crosswalk it turns onto"] = way == Way.INTO_A_SIDE_STREET and wish.is_stepping_out(not vertical) \
+					and wish.beside(not vertical) != Vector2.INF
 			_let_go(car, lattice, vertical, lane, way, -to_middle)
 			crowd.use_player(her)
 			return false
@@ -141,7 +145,8 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	her.free()
 	bus.free()
 	free_crowd(crowd)
-	var met := {"on the road": at.get("on the road", false), "closest": closest}
+	var met := {"on the road": at.get("on the road", false), "closest": closest,
+			"on the crosswalk it turns onto": at.get("on the crosswalk it turns onto", false)}
 	for what: String in ["horn", "strike", "moves", "drives", "out of its path"]:
 		met[what] = float(int(at[what]) - int(at["let go"])) / float(Engine.physics_ticks_per_second) \
 				if at.has(what) and at.has("let go") else -1.0

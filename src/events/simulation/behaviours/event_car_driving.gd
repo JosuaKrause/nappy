@@ -291,8 +291,8 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	if within_sight_of_the_box and GiveWay.is_red(_lights, box, vertical):
 		room = minf(room, box_line)
 	# The street it leaves that box by: its route turns off there, or it goes on along its own.
-	var out := _route.next_street() if _route != null else null
-	var turns_off := out != null and out.runs_up() != vertical and crossing.index_at_px(out.from.y if vertical else out.from.x) == index
+	var out: EventRouteWalk.Piece = _route.next_street() if _route != null else null
+	var turns_off := out != null and out.runs_up() != vertical and crossing.index_at_px(out.begins_at().y if vertical else out.begins_at().x) == index
 	var her := _waited_for_at(at, heading)
 	var gives_way := GiveWay.owes_her_way(_map, vertical, at, her)
 	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
@@ -304,8 +304,8 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	# box's entry line, where a red light stops it. **The zebra is the one it leaves the box over**, round a corner
 	# as well as straight on.
 	if within_sight_of_the_box:
-		var leaves_at := out.from if turns_off else at
-		var leaves_along := out.heading if turns_off else heading
+		var leaves_at := out.begins_at() if turns_off else at
+		var leaves_along := out.goes_along() if turns_off else heading
 		if GiveWay.owes_her_the_crosswalk_past(_map, box, leaves_at, leaves_along, _waited_for_at(leaves_at, leaves_along)):
 			room = minf(room, box_line)
 	# The zebra she is waiting at.
@@ -332,6 +332,9 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 			and (_where.steps_out(vertical) or _cannot_pass_her(at, heading, _where.going())):
 		var short_of_her := _touch.road_until_beside(at, heading, _where.ground()) - Tuning.RUN_SPEED * CarStrategy.NOTICES_WITHIN
 		room = 0.0 if room == INF else minf(room, maxf(0.0, short_of_her))
+	# On the run-up to a corner it is as near the crosswalk it turns onto as on the corner itself.
+	if out != null and out.runs_up() != vertical:
+		room = minf(room, _room_on_a_corner(at, heading))
 	return room
 
 ## Where she stands if a car at `at` along `heading` waits for her at a crosswalk over that street, `Vector2.INF` if not:
@@ -343,7 +346,7 @@ func _waited_for_at(at: Vector2, heading: Vector2) -> Vector2:
 		return _where.at()
 	return her
 
-## **The same while it drives round a corner** (`WayOn`), along no street's axis: it stands where it is on the tick she
+## **The same while it drives round a corner** (`WayOn`), along no street's axis, and on the run-up to it: it stands where it is on the tick she
 ## could touch it within the next, at whichever crosswalk of the corner she is, and where she walks onto the one it turns
 ## onto, as near as it stands for her step going straight on.
 func _room_on_a_corner(at: Vector2, heading: Vector2) -> float:
@@ -355,9 +358,9 @@ func _room_on_a_corner(at: Vector2, heading: Vector2) -> float:
 	for place: Vector2 in [at, further]:
 		if _touch.seconds_until_touched(place, heading, _where.ground(), _where.going()) <= CarStrategy.NOTICES_WITHIN:
 			return 0.0
-	var out := _route.next_street() if _route != null else null
+	var out: EventRouteWalk.Piece = _route.next_street() if _route != null else null
 	if out == null or not (up if out.runs_up() else across) or not _where.steps_out(out.runs_up()) \
-			or not GiveWay.owes_her_way(_map, out.runs_up(), out.from, _where.at()):
+			or not GiveWay.owes_her_way(_map, out.runs_up(), out.begins_at(), _where.at()):
 		return INF
 	var depth := _map.lattice().cross_streets(out.runs_up()).sidewalk_px()
 	return 0.0 if _touch.gap(at, heading, _where.ground()) <= depth else INF

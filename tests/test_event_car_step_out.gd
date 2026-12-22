@@ -32,7 +32,8 @@ func run(t: TestRunner) -> void:
 								met.append("%s, a street %s, turning %.0f, curb %.0f, turned %.0f, %s" % [found[0],
 										"up" if vertical else "across", turning, curb, turned, "waited for" if still_waited_for else "their turn"])
 		t.check(met.is_empty(), "%s meets her on no step off the curb (%d: %s)" % [id, met.size(), "; ".join(met.slice(0, 6))])
-		t.check(close >= 15, "she stepped out close to %s driving (%d of %d times)" % [id, close, case])
+		# The van stops for its man as it sees her (`EventInvestigation`), so it is seldom near her driving.
+		t.check(close >= 15 or row.investigates(), "she stepped out close to %s driving (%d of %d times)" % [id, close, case])
 
 ## The car's way: down its street to the junction, over it or round its corner, and on.
 func _route(vertical: bool, turning: float) -> PackedVector2Array:
