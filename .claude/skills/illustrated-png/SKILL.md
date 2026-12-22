@@ -72,7 +72,8 @@ or a simulation is a direct family too, held by its scripts in the place of a pr
 the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
 (inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the burning building's fire,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
-and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`).
+and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), and the houses' fronts,
+`art/illustrated/house-fronts/`, part by part, which no house is drawn from yet (inbox #2439 in bouncy-llama).
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.
@@ -125,7 +126,7 @@ meet, the parents' hands on the stroller's bar, it is
 by the offset of the view it draws.
 
 **A family the game holds is rendered, installed and baked by name with `tools/render-models.sh`**
-(`--check` says whether the installed pictures are what the scripts make, `--help` the rest). Its table
+(`--check` says whether the installed pictures are what the scripts make, a renderer's noise apart, `--help` the rest). Its table
 (`tools/render_models.py`) says which script makes which family and which files are the game's, and runs
 the scripts where their records keep them. A family whose model moves to a new script, or that is new to
 the game, gets its row there in the same change.

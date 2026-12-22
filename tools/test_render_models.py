@@ -89,6 +89,7 @@ class CommandLineTests(unittest.TestCase):
             done = self.run_tool(*args)
             self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("street-fixtures", self.run_tool().stdout)
+        self.assertIn("noise", self.run_tool("--help").stdout)
 
     def test_what_it_does_not_know_is_refused(self) -> None:
         for args in (("nobody",), ("--nothing",), ("guard", "nobody"), ("--chec", "guard"), ("--check",)):
@@ -239,6 +240,35 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(
             (self.art / models.SHADOWS_JSON).read_text(), '{\n "length": 0.5,\n "one": {\n  "a": 2\n }\n}\n'
         )
+
+    def test_a_renderers_noise_is_named_and_left_alone_and_a_step_more_is_a_difference(self) -> None:
+        pixels, levels = models.NOISE_PIXELS, models.NOISE_LEVELS
+        for name, count, by in (
+            ("noise.png", pixels, levels),
+            ("wide.png", pixels + 1, levels),
+            ("far.png", 1, levels + 1),
+        ):
+            kept = Image.new("RGBA", (pixels, 2), (100, 100, 100, 255))
+            made = kept.copy()
+            for k in range(count):
+                made.putpixel((k % pixels, k // pixels), (100, 100, 100 + by, 255))
+            kept.save(self.art / "one" / name)
+            made.save(self.made / "one" / name)
+        installed = (self.art / "one/noise.png").read_bytes()
+        found = models.compare(self.family, self.made, {}, self.art)
+        self.assertEqual([name for name, _how in found.noise], ["one/noise.png"])
+        self.assertEqual([name for name, _how in found.changed], ["one/far.png", "one/wide.png"])
+        self.assertEqual(models.install(found, self.made, {}, self.art), 2)
+        self.assertEqual((self.art / "one/noise.png").read_bytes(), installed)
+        for name in ("wide.png", "far.png"):
+            (self.made / "one" / name).unlink()
+            (self.art / "one" / name).unlink()
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            alone = models.compare(self.family, self.made, {}, self.art)
+            models.report(alone)
+        self.assertTrue(alone.same())
+        self.assertIn(f"one/noise.png: {pixels} pixels, by at most {levels} of 255", said.getvalue())
 
 
 if __name__ == "__main__":
