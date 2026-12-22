@@ -1,0 +1,64 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+N1 share 0.643. Walk as seen: across 92.0, up 59.2, 45 deg on the screen 70.4 px/s; run 168.0 / 108.0 / 128.5
+N1 a press 45 deg on the screen heads 57.3 deg on the ground; the ground's diagonal is seen at 32.7 deg
+N1 the screen shows 640 by 560 px of ground (640 by 360 seen)
+
+N2 period along x 608 px, along y 560 px; block 10 tiles
+N2 today's rule: 6.61 s and 6.09 s (mean 6.35)
+N2 speed share 1.000, blocks 320 deep: across 6.61 s, up 6.09 s (mean 6.35 s, 1.30 of today's 4.87 s, 1.00 of the flip's 6.35 s); walked, a block and its street are 608 by 560
+N2 speed share 1.000, blocks 368 deep: across 6.61 s, up 6.61 s (mean 6.61 s, 1.36 of today's 4.87 s, 1.04 of the flip's 6.35 s); walked, a block and its street are 608 by 608
+N2 speed share 1.000, blocks 416 deep: across 6.61 s, up 7.13 s (mean 6.87 s, 1.41 of today's 4.87 s, 1.08 of the flip's 6.35 s); walked, a block and its street are 608 by 656
+N2 speed share 0.800, blocks 320 deep: across 6.61 s, up 7.61 s (mean 7.11 s, 1.46 of today's 4.87 s, 1.12 of the flip's 6.35 s); walked, a block and its street are 608 by 700
+N2 speed share 0.800, blocks 368 deep: across 6.61 s, up 8.26 s (mean 7.43 s, 1.53 of today's 4.87 s, 1.17 of the flip's 6.35 s); walked, a block and its street are 608 by 760
+N2 speed share 0.800, blocks 416 deep: across 6.61 s, up 8.91 s (mean 7.76 s, 1.59 of today's 4.87 s, 1.22 of the flip's 6.35 s); walked, a block and its street are 608 by 820
+N2 speed share 0.643, blocks 320 deep: across 6.61 s, up 9.47 s (mean 8.04 s, 1.65 of today's 4.87 s, 1.27 of the flip's 6.35 s); walked, a block and its street are 608 by 871
+N2 speed share 0.643, blocks 368 deep: across 6.61 s, up 10.28 s (mean 8.44 s, 1.73 of today's 4.87 s, 1.33 of the flip's 6.35 s); walked, a block and its street are 608 by 946
+N2 speed share 0.643, blocks 416 deep: across 6.61 s, up 11.09 s (mean 8.85 s, 1.82 of today's 4.87 s, 1.39 of the flip's 6.35 s); walked, a block and its street are 608 by 1020
+
+N3 road up 128 px (crossed sideways), road across 96 px (crossed up or down the screen)
+N3 horn today: on the road up 2.9 s (least fair 2.78), on the road across 2.2 s (2.09); watch 562 px
+N3 horn under the rule: road up 2.9 s (2.78), road across 3.4 s (3.25): its width on the ground is 149 px
+N3 the watch on the ground 655 px: seen 655 px along a street across, 421 px along a street up (the screen's half is 320 and 180)
+N3 speeds alone, horn kept: crossing the road across takes 1.62 s of the horn's 2.2 s (margin 1.36, asked 2)
+
+N4 lights today: apart 560 px, box 240 px: cycle 21.3 s, amber 2.4 s, main green 11.5 s, side green 5.0 s; she waits at most 16.3 s
+N4 speed share 0.800, blocks 320 deep, wave of 3: apart 700, box 300 as driven: cycle 26.7 s, amber 2.9 s, main green 15.9 s (60%); she waits at most 21.7 s
+N4 speed share 0.800, blocks 320 deep, wave of 2: apart 700, box 300 as driven: cycle 17.8 s, amber 2.9 s, main green 7.0 s (39%); she waits at most 12.8 s
+N4 speed share 0.800, blocks 368 deep, wave of 3: apart 760, box 300 as driven: cycle 29.0 s, amber 2.9 s, main green 18.2 s (63%); she waits at most 24.0 s
+N4 speed share 0.800, blocks 368 deep, wave of 2: apart 760, box 300 as driven: cycle 19.3 s, amber 2.9 s, main green 8.5 s (44%); she waits at most 14.3 s
+N4 speed share 0.800, blocks 416 deep, wave of 3: apart 820, box 300 as driven: cycle 31.2 s, amber 2.9 s, main green 20.4 s (65%); she waits at most 26.2 s
+N4 speed share 0.800, blocks 416 deep, wave of 2: apart 820, box 300 as driven: cycle 20.8 s, amber 2.9 s, main green 10.0 s (48%); she waits at most 15.8 s
+N4 speed share 0.643, blocks 320 deep, wave of 3: apart 871, box 373 as driven: cycle 33.2 s, amber 3.4 s, main green 21.4 s (64%); she waits at most 28.2 s
+N4 speed share 0.643, blocks 320 deep, wave of 2: apart 871, box 373 as driven: cycle 22.1 s, amber 3.4 s, main green 10.3 s (47%); she waits at most 17.1 s
+N4 speed share 0.643, blocks 368 deep, wave of 3: apart 946, box 373 as driven: cycle 36.0 s, amber 3.4 s, main green 24.2 s (67%); she waits at most 31.0 s
+N4 speed share 0.643, blocks 368 deep, wave of 2: apart 946, box 373 as driven: cycle 24.0 s, amber 3.4 s, main green 12.2 s (51%); she waits at most 19.0 s
+N4 speed share 0.643, blocks 416 deep, wave of 3: apart 1020, box 373 as driven: cycle 38.9 s, amber 3.4 s, main green 27.1 s (70%); she waits at most 33.9 s
+N4 speed share 0.643, blocks 416 deep, wave of 2: apart 1020, box 373 as driven: cycle 25.9 s, amber 3.4 s, main green 14.1 s (54%); she waits at most 20.9 s
+N4 speed share 1, blocks 368 deep, wave of 3: cycle 23.2 s, she waits at most 18.2 s
+N4 speed share 1, blocks 416 deep, wave of 3: cycle 25.0 s, she waits at most 20.0 s
+N4 a side street's car crosses the main road's box, 288 px along x: amber 2.8 s either way
+N4 crossing the main road on the side green: 1.39 s of 5.0 s, unchanged (she walks sideways)
+
+N5 the telegraph contract, rows held to the walk out of their field: 47
+N5 speed share 0.643, reach share 1.000 (the walk out up the screen takes 1.56 as long): 35 rows warn too briefly: burnt_shell 0.70 of 0.91, curfew_announce 2.00 of 2.79, barricade 0.90 of 1.35, fallen_tree 0.90 of 1.35, car_accident 0.90 of 1.22, skip 0.90 of 1.35, scaffolding 0.90 of 1.35, burst_water_main 0.90 of 1.35, moving_van 0.90 of 1.35, burnt_out_car 0.90 of 1.35, collapsed_frontage 0.90 of 1.35, works_fence 0.90 of 1.35, lane_crater 0.90 of 1.35, impact_crater 0.90 of 1.35, cat_dash 2.81 of 3.90, alley_mouse 1.40 of 1.69, dog_walker 1.40 of 1.43, delivery_van 1.30 of 1.86, homeless_yeller 2.60 of 2.97, leaf_blower 1.80 of 2.45, pigeon_flock 1.70 of 2.40, busker 1.70 of 2.45, construction 1.80 of 2.60, repair_van 1.30 of 1.86, ice_cream_van 2.20 of 3.25, burning_building 2.20 of 3.38, reversing_lorry 3.00 of 4.36, police_patrol 1.97 of 2.80, poster_crew 1.00 of 1.35, poster_crew_square 1.00 of 1.35, abduction 4.40 of 5.71, night_raid 3.00 of 4.40, protest 2.60 of 3.89, military_convoy 4.43 of 6.67, firefight 6.50 of 9.80
+N5 speed share 0.800, reach share 1.000 (the walk out up the screen takes 1.25 as long): 32 rows warn too briefly: burnt_shell 0.70 of 0.73, curfew_announce 2.00 of 2.24, barricade 0.90 of 1.09, fallen_tree 0.90 of 1.09, car_accident 0.90 of 0.98, skip 0.90 of 1.09, scaffolding 0.90 of 1.09, burst_water_main 0.90 of 1.09, moving_van 0.90 of 1.09, burnt_out_car 0.90 of 1.09, collapsed_frontage 0.90 of 1.09, works_fence 0.90 of 1.09, lane_crater 0.90 of 1.09, impact_crater 0.90 of 1.09, cat_dash 2.81 of 3.14, delivery_van 1.30 of 1.49, leaf_blower 1.80 of 1.97, pigeon_flock 1.70 of 1.93, busker 1.70 of 1.97, construction 1.80 of 2.09, repair_van 1.30 of 1.49, ice_cream_van 2.20 of 2.61, burning_building 2.20 of 2.72, reversing_lorry 3.00 of 3.51, police_patrol 1.97 of 2.25, poster_crew 1.00 of 1.09, poster_crew_square 1.00 of 1.09, abduction 4.40 of 4.59, night_raid 3.00 of 3.53, protest 2.60 of 3.12, military_convoy 4.43 of 5.36, firefight 6.50 of 7.88
+N5 speed share 0.643, reach share 0.800 (the walk out up the screen takes 1.24 as long): 32 rows warn too briefly: burnt_shell 0.70 of 0.73, curfew_announce 2.00 of 2.23, barricade 0.90 of 1.08, fallen_tree 0.90 of 1.08, car_accident 0.90 of 0.97, skip 0.90 of 1.08, scaffolding 0.90 of 1.08, burst_water_main 0.90 of 1.08, moving_van 0.90 of 1.08, burnt_out_car 0.90 of 1.08, collapsed_frontage 0.90 of 1.08, works_fence 0.90 of 1.08, lane_crater 0.90 of 1.08, impact_crater 0.90 of 1.08, cat_dash 2.81 of 3.12, delivery_van 1.30 of 1.49, leaf_blower 1.80 of 1.96, pigeon_flock 1.70 of 1.92, busker 1.70 of 1.96, construction 1.80 of 2.08, repair_van 1.30 of 1.49, ice_cream_van 2.20 of 2.60, burning_building 2.20 of 2.70, reversing_lorry 3.00 of 3.49, police_patrol 1.97 of 2.24, poster_crew 1.00 of 1.08, poster_crew_square 1.00 of 1.08, abduction 4.40 of 4.57, night_raid 3.00 of 3.52, protest 2.60 of 3.11, military_convoy 4.43 of 5.34, firefight 6.50 of 7.84
+N5 speed share 0.900, reach share 1.000 (the walk out up the screen takes 1.11 as long): 24 rows warn too briefly: barricade 0.90 of 0.97, fallen_tree 0.90 of 0.97, skip 0.90 of 0.97, scaffolding 0.90 of 0.97, burst_water_main 0.90 of 0.97, moving_van 0.90 of 0.97, burnt_out_car 0.90 of 0.97, collapsed_frontage 0.90 of 0.97, works_fence 0.90 of 0.97, lane_crater 0.90 of 0.97, impact_crater 0.90 of 0.97, delivery_van 1.30 of 1.33, pigeon_flock 1.70 of 1.71, busker 1.70 of 1.75, construction 1.80 of 1.86, repair_van 1.30 of 1.33, ice_cream_van 2.20 of 2.32, burning_building 2.20 of 2.42, reversing_lorry 3.00 of 3.12, police_patrol 1.97 of 2.00, night_raid 3.00 of 3.14, protest 2.60 of 2.78, military_convoy 4.43 of 4.77, firefight 6.50 of 7.00
+N5 speed share 0.643, reach share 0.643 (the walk out up the screen takes 1.00 as long): 0 rows warn too briefly: 
+N5 speed share 1.000, reach share 0.643 (the walk out up the screen takes 1.00 as long): 0 rows warn too briefly: 
+
+N6 AHEAD_LEAD_DISTANCE 184 px is 2.00 s of walking: seen 184 px ahead of her across, 118 px up; left in px it is 3.11 s up
+N6 just out of sight: 320 px to the side, 180 px above or below; on the ground 320 and 280; a thing at 130 px/s arrives in 2.46 s and 2.15 s (today 2.46 and 1.38)
+
+N7 a length asked 2000000 times: plain 22 ns, the static 113 ns, a handed object 174 ns each
+-- snowy_ferret_numbers.gd                 2602 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/snowy_ferret_numbers.gd. Not a green build.
+
+real	0m11.227s
+user	0m9.860s
+sys	0m1.554s

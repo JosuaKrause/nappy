@@ -1,0 +1,32 @@
+320 deep, speeds 1.0: amber 2.4 s, two blocks' drive  7.1 s
+  kept   cycle 21.3  main green 11.5 (54%)  her wait 16.3  | with the wave  0.2 s a light | against it  48% stopped,  3.3 s a light
+  share  cycle 21.3  main green 11.5 (54%)  her wait 16.3  | with the wave  0.2 s a light | against it  48% stopped,  3.3 s a light
+  joint  cycle 21.3  main green 11.5 (54%)  her wait 16.3  | with the wave  0.2 s a light | against it  48% stopped,  3.3 s a light
+320 deep, speeds 0.8: amber 2.9 s, two blocks' drive  8.9 s
+  kept   cycle 21.3  main green 10.5 (49%)  her wait 16.3  | with the wave  0.2 s a light | against it  49% stopped,  1.9 s a light
+  share  cycle 23.5  main green 12.7 (54%)  her wait 18.5  | with the wave  0.2 s a light | against it  49% stopped,  2.8 s a light
+  joint  cycle 23.5  main green 12.7 (54%)  her wait 18.5  | with the wave  0.2 s a light | against it  49% stopped,  2.8 s a light
+320 deep, speeds 0.643: amber 3.4 s, two blocks' drive 11.1 s
+  kept   cycle 21.3  main green  9.5 (45%)  her wait 16.3  | with the wave  0.3 s a light | against it  96% stopped,  9.5 s a light
+  share  cycle 25.7  main green 13.9 (54%)  her wait 20.7  | with the wave  0.2 s a light | against it  49% stopped,  1.9 s a light
+  joint  cycle 25.7  main green 13.9 (54%)  her wait 20.7  | with the wave  0.2 s a light | against it  49% stopped,  1.9 s a light
+320 deep, speeds 0.4: amber 5.2 s, two blocks' drive 17.8 s
+  kept   cycle 21.3  main green  5.9 (28%)  her wait 16.3  | with the wave  0.5 s a light | against it  97% stopped,  3.7 s a light
+  share  cycle 33.5  main green 18.1 (54%)  her wait 28.5  | with the wave  0.3 s a light | against it  33% stopped,  4.1 s a light
+  joint  cycle 33.7  main green 18.3 (54%)  her wait 28.7  | with the wave  0.3 s a light | against it  33% stopped,  4.2 s a light
+416 deep, speeds 1.0: amber 2.4 s, two blocks' drive  8.3 s
+  kept   cycle 21.3  main green 11.5 (54%)  her wait 16.3  | with the wave  0.2 s a light | against it  49% stopped,  2.3 s a light
+  share  cycle 21.3  main green 11.5 (54%)  her wait 16.3  | with the wave  0.2 s a light | against it  49% stopped,  2.3 s a light
+  joint  cycle 21.3  main green 11.5 (54%)  her wait 16.3  | with the wave  0.2 s a light | against it  49% stopped,  2.3 s a light
+416 deep, speeds 0.8: amber 2.9 s, two blocks' drive 10.4 s
+  kept   cycle 21.3  main green 10.5 (49%)  her wait 16.3  | with the wave  0.2 s a light | against it  50% stopped,  0.7 s a light
+  share  cycle 23.5  main green 12.7 (54%)  her wait 18.5  | with the wave  0.2 s a light | against it  49% stopped,  1.5 s a light
+  joint  cycle 23.5  main green 12.7 (54%)  her wait 18.5  | with the wave  0.2 s a light | against it  49% stopped,  1.5 s a light
+416 deep, speeds 0.643: amber 3.4 s, two blocks' drive 13.0 s
+  kept   cycle 21.3  main green  9.5 (45%)  her wait 16.3  | with the wave  0.3 s a light | against it  96% stopped,  7.8 s a light
+  share  cycle 25.7  main green 13.9 (54%)  her wait 20.7  | with the wave  0.2 s a light | against it  12% stopped,  1.0 s a light
+  joint  cycle 25.7  main green 13.9 (54%)  her wait 20.7  | with the wave  0.2 s a light | against it  12% stopped,  1.0 s a light
+416 deep, speeds 0.4: amber 5.2 s, two blocks' drive 20.8 s
+  kept   cycle 21.3  main green  5.9 (28%)  her wait 16.3  | with the wave  0.5 s a light | against it  85% stopped,  0.9 s a light
+  share  cycle 33.5  main green 18.1 (54%)  her wait 28.5  | with the wave  0.3 s a light | against it  94% stopped, 11.5 s a light
+  joint  cycle 36.7  main green 21.3 (58%)  her wait 31.7  | with the wave  0.3 s a light | against it  33% stopped,  3.4 s a light
