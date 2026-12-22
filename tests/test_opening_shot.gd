@@ -85,7 +85,7 @@ func _test_the_last_corner_is_square_in_a_generated_city(t: TestRunner) -> void:
 	_check_the_last_corner(t, _places_of_the_way(t, line, door), Vector2(door.x, line[line.size() - 1].y),
 			OpeningShot.TRAVEL_SPEED / float(Engine.physics_ticks_per_second), "in a generated city")
 
-## A way that comes up to her door level with it has no corner there, and the junction before it stays a turn.
+## A way whose last junction is level with her door already turns there, square, and makes no corner of its own.
 func _test_a_way_level_with_her_door_has_no_corner_to_make(t: TestRunner) -> void:
 	var line: Array[Vector2] = [Vector2(0.0, 900.0), Vector2(1500.0, 900.0)]
 	var places := _places_of_the_way(t, line, Vector2(1500.0, 200.0))
