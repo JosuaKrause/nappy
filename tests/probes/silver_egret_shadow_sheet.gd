@@ -65,7 +65,7 @@ func _turn_facing(sector: int) -> CarTurn:
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
 			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
-	turn.travel_on(turn.length() * atan(1.0 / UnshortenedGround.UP_THE_SCREEN) / (PI * 0.5))
+	turn.travel_on(turn.length() * atan(1.0 / Tuning.PICTURES_UP_THE_SCREEN) / (PI * 0.5))
 	return turn
 
 func _crowd_car_rows(rig: ViewRig) -> void:

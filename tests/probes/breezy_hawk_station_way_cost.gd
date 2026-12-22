@@ -7,7 +7,8 @@ extends RefCounted
 ##
 ## Per city (seed and day) it prints the dawn (`lay_the_way()`), then the re-plans asked from eight
 ## points spread along the way: with a body across the next stretch of it ("shut"), and with the
-## door's pavement shut so no way is found ("none", which spends `StationWay.REPLAN_EXPANSIONS`).
+## door's pavement shut so no way is found ("none", which spends `StationWay.REPLAN_EXPANSIONS`), asked
+## from each of the points. The last line gives the median and the longest of all the "none" asks.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const CITIES: Array[Vector2i] = [Vector2i(4242, 5), Vector2i(77, 9), Vector2i(90210, 3),
@@ -18,6 +19,7 @@ const OWNER := 904
 func run(t: TestRunner) -> void:
 	var worst_replan := 0.0
 	var worst_dawn := 0.0
+	var found_nothing: Array[float] = []
 	for pick in CITIES:
 		var run := RunCity.started_run(RUN_SEED)
 		var city := RunCity.new_city(CITY_SCENE)
@@ -48,14 +50,22 @@ func run(t: TestRunner) -> void:
 			if again.is_empty():
 				print("SW   (no way from point %d)" % k)
 		map.obstruct_tiles(OWNER, map.rect_tiles(map.power_station_door_tiles()))
-		began = Time.get_ticks_usec()
-		way.way_from(points[0])
-		var none := float(Time.get_ticks_usec() - began) / 1000.0
+		var none := 0.0
+		for point in points.slice(0, points.size() - 1):
+			began = Time.get_ticks_usec()
+			var nothing := way.way_from(point).is_empty()
+			var took := float(Time.get_ticks_usec() - began) / 1000.0
+			if nothing:
+				found_nothing.append(took)
+				none = maxf(none, took)
 		map.release_obstruction(OWNER)
 		worst_replan = maxf(worst_replan, maxf(shut_worst, none))
-		print("SW seed %d day %d: dawn %.1f ms, %d corners, reaches %s; re-plan with a body across: worst %.1f ms; none found: %.1f ms"
+		print("SW seed %d day %d: dawn %.1f ms, %d corners, reaches %s; re-plan with a body across: worst %.1f ms; none found: worst %.1f ms"
 				% [pick.x, pick.y, dawn, laid.size(), way.reaches_the_door(), shut_worst, none])
 		city.free()
+	found_nothing.sort()
+	print("SW %d asks that find nothing, bound %d tiles: median %.1f ms, longest %.1f ms" % [found_nothing.size(),
+			StationWay.REPLAN_EXPANSIONS, found_nothing[found_nothing.size() / 2], found_nothing.back()])
 	print("SW worst dawn %.1f ms, worst re-plan %.1f ms" % [worst_dawn, worst_replan])
 	t.check(worst_dawn > 0.0, "the way was timed")
 

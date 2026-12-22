@@ -556,6 +556,27 @@ func _work_the_units_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, be
 	_scanned_at = tile
 	_nothing_to_work_out = true
 
+## **Works the draws of `units` out, in their order, and records none of them**, for the places a camera that
+## is not hers comes to (`ShotEvents`): a frame's budget of work, as working ahead of her walk is
+## (`_work_ahead()`), or every one of them to its end with `at_once`. A unit worked out is undrawn to
+## everything else, and its own turn finds the draw ready.
+func work_out(units: Array[PlacementUnit], at_once := false) -> void:
+	var draw := _walk.unit_draw()
+	if draw == null or units.is_empty():
+		return
+	if not at_once:
+		var frame := _process_frame()
+		if frame == _last_frame:
+			return
+		_last_frame = frame
+	var began := _now_usec()
+	var spent := func() -> bool:
+		return not at_once and _now_usec() - began >= WORK_AHEAD_BUDGET_USEC
+	for unit in units:
+		while not unit.is_drawn() and not draw.is_worked_out(unit):
+			if draw.work_ahead_towards(unit, spent):
+				return
+
 ## **Floods the walk's reach ahead where the draws left it stale** (`DayReach.flood_ahead()`), with
 ## what the frame's budget has left after the draws: the flood the resistance's next placement
 ## would otherwise make in the tick that touches its mark. It places nothing and answers what a
@@ -715,7 +736,7 @@ func place_what_is_owed_ahead(delta: float) -> void:
 	var body := world.player() as CharacterBody2D
 	if not body:
 		return
-	if _pursuer_owed and body.velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+	if _pursuer_owed and EventDirector.is_under_way(world.map(), body.velocity):
 		_pursuer_retry_in -= delta
 		if _pursuer_retry_in <= 0.0:
 			var owed := _pursuer_owed
