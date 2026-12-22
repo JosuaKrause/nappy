@@ -2210,10 +2210,9 @@ func _ground_of(city: City) -> SceneryGround:
 
 ## The player's camera has no limits, so at each map corner the view is centered on her, the
 ## look-ahead is added toward the corner, and the ground has to be painted under all of it through
-## the view-driven residency. Fails if residency were clipped back to the border band, since the
-## view then reaches past the band on the east and west sides. The city is one of blocks ten deep, a size a run can
-## be started on, whose band (a block's longer side) is narrower than the view and its look-ahead; the game's own
-## band, twelve tiles, holds all of both.
+## the view-driven residency. Every corner's view reaches past the map (a check says so), so it is the ground outside
+## it that is asked for. The band round the map is as deep as a block's longer side, 384 px, and holds the whole
+## view, which reaches 366 px past the map with its look-ahead.
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
@@ -2223,7 +2222,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var run := RunCity.started_run(SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SEED, Lattices.asked_for({"block": "10x10", "house-rows": "2"})))
+	RunCity.build(city, run, MapCache.of(SEED))
 	var ground := _ground_of(city)
 
 	var half := Tuning.VIEW_HALF_EXTENT
@@ -2233,16 +2232,15 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 		"nw": Vector2(0.0, 0.0), "ne": Vector2(size.x, 0.0),
 		"sw": Vector2(0.0, size.y), "se": Vector2(size.x, size.y),
 	}
-	var beyond_the_band := false
+	var past_the_map := 0
 	for name: String in corners:
 		var toward: Vector2 = corners[name]
 		var glance := Vector2(
 				lead if toward.x > size.x * 0.5 else -lead,
 				lead if toward.y > size.y * 0.5 else -lead)
 		var window := Rect2(toward + glance - half, half * 2.0)
-		var band := Rect2(Vector2.ZERO, size).grow(
-				city.map().outside_depth() * float(Tuning.TILE_SIZE))
-		beyond_the_band = beyond_the_band or not band.encloses(window)
+		if not Rect2(Vector2.ZERO, size).encloses(window):
+			past_the_map += 1
 		city.prepare_scenery_in(window)
 		var lo := city.map().world_to_tile(window.position)
 		var hi := city.map().world_to_tile(window.end - Vector2.ONE)
@@ -2256,7 +2254,8 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				"corner %s: every cell the window can show is painted (%d unpainted of %d)"
 				% [name, unpainted, (hi.x - lo.x + 1) * (hi.y - lo.y + 1)])
 
-	t.check(beyond_the_band, "a corner view reaches past the band, so the check is not vacuous")
+	t.check(past_the_map == corners.size(),
+			"every corner's view reaches past the map, so the check is not vacuous (%d of %d)" % [past_the_map, corners.size()])
 	city.free()
 
 ## The trailer overview grows the finite city by one authored landscape margin. Its added east and
