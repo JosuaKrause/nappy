@@ -252,9 +252,9 @@ func paced_velocity(moving: Vector2) -> Vector2:
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
 
 ## Overrides LaneStrategy.after_the_step.
-func after_the_step(delta: float) -> void:
+func after_the_step(covered: Vector2) -> void:
 	_consider_turning()
-	_mover.advance_the_picture(delta)
+	_mover.advance_the_picture(covered)
 
 ## Going round a body is the same kind of question as the look-ahead and is answered off the same
 ## cache: which tile, which axis, which way. Asked before the look-ahead's own walk, because that one

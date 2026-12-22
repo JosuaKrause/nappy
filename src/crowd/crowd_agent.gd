@@ -170,7 +170,7 @@ func end_the_frame(delta: float) -> bool:
 		return false
 	changed = changed or _picture_is_stale
 	_picture_is_stale = false
-	_drawn_every_frame = _look.changes_between_ticks(moving) \
+	_drawn_every_frame = _look.changes_between_ticks() \
 			and (not has_a_screen or _view.shown_box().intersects(covers))
 	if _drawn_every_frame:
 		# Left to `_process()`, which runs after the tick and before anything is drawn: a redraw asked for
@@ -285,8 +285,8 @@ func restart_the_picture() -> void:
 	_look.restart()
 
 ## Overrides LaneMover.advance_the_picture.
-func advance_the_picture(delta: float) -> void:
-	_look.advance(velocity(), delta)
+func advance_the_picture(covered: Vector2) -> void:
+	_look.advance(covered)
 
 ## The coat, or the paintwork. Authored near-white and multiplied, the same trick the buildings use,
 ## so a crowd is not one silhouette in one colour ninety times over.

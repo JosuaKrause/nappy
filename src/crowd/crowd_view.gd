@@ -2,8 +2,8 @@ class_name CrowdView
 extends RefCounted
 ## What the crowd is handed of the screen: the one place an agent learns where the camera looks and
 ## which world the viewport shows, so neither the agent nor the crowd reaches for the viewport or
-## names a view-layer class. **The crowd's own idea of "the screen"**, two reads and the rule built
-## on them; the answers come from whoever implements it (`ScreenCrowdView`, `src/ui/`, which reads
+## names a view-layer class. **The crowd's own idea of "the screen"**, two reads and what is worked
+## out from them; the answers come from whoever implements it (`ScreenCrowdView`, `src/ui/`, which reads
 ## the viewport's camera and the `DrawnView` it is handed), handed to the simulation's builder by
 ## `main._simulation_builder()`.
 ##

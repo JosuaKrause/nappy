@@ -33,14 +33,18 @@ func _test_the_walk_goes_by_the_ground_covered(t: TestRunner) -> void:
 	var agreed := true
 	for step in 40:
 		one.restart()
-		one.cover(Vector2.RIGHT * 3.5 * float(step + 1))
-		many.cover(Vector2.DOWN * 1.5)
-		many.cover(Vector2.RIGHT * 2.0)
+		one.cover(3.5 * float(step + 1))
+		many.cover(1.5)
+		many.cover(2.0)
 		agreed = agreed and one.walking_frame() == many.walking_frame()
 	t.check(agreed, "the same ground shows the same frame, however many ticks covered it")
 	var before := one.walking_frame()
-	one.cover(Vector2.ZERO)
+	one.cover(0.0)
 	t.check(one.walking_frame() == before, "no ground covered is no step taken")
+	one.cover(5.0)
+	t.check(one.walking_frame() != before, "ground covered is")
+	one.cover(-5.0)
+	t.check(one.walking_frame() == before, "and pushed back over it they take the same steps backward")
 	one.restart()
 	t.check(one.walking_frame() == WalkerFigure.new().walking_frame(), "a fresh walk starts at its start")
 
@@ -49,7 +53,7 @@ func _test_a_cycle_shows_every_frame_once_in_order(t: TestRunner) -> void:
 	var shown: Array[int] = [figure.walking_frame()]
 	var steps := 540
 	for step in steps:
-		figure.cover(Vector2.RIGHT * WalkerFigure.CYCLE / steps)
+		figure.cover(WalkerFigure.CYCLE / steps)
 		if shown[-1] != figure.walking_frame():
 			shown.append(figure.walking_frame())
 	var expected: Array[int] = []
@@ -65,16 +69,17 @@ func _test_a_cycle_shows_every_frame_once_in_order(t: TestRunner) -> void:
 func _test_walking_they_are_drawn_where_the_picture_belongs(t: TestRunner) -> void:
 	var a_frame := WalkerFigure.CYCLE / WalkerFigure.FRAMES
 	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
-	for way: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2(-1.0, 1.0).normalized()]:
+	for sector: int in [0, 6, 3]:
+		var way := EightDirection.way(sector)
 		var figure := WalkerFigure.new()
 		var ground := 0.0
 		var astray := 0.0
 		var furthest := 0.0
 		for i in 200:
 			var moved := 0.3 + 0.013 * i
-			figure.cover(way * moved)
+			figure.cover(moved)
 			ground += moved
-			var off := _off_their_ground(figure, shadow, figure.walking_frame())
+			var off := _off_their_ground(figure, shadow, sector, figure.walking_frame())
 			var drawn := way * ground + off
 			var frames_gone := roundf(drawn.dot(way) / a_frame)
 			astray = maxf(astray, drawn.distance_to(way * frames_gone * a_frame))
@@ -84,19 +89,20 @@ func _test_walking_they_are_drawn_where_the_picture_belongs(t: TestRunner) -> vo
 		t.check(astray < 0.01, "going %s they are on the frame's own place (%.3f px off it)" % [way, astray])
 		t.check(furthest > 0.25 * a_frame and furthest <= 0.5 * a_frame + 0.001,
 				"which is up to half a frame from where they are (%.2f px)" % furthest)
-		t.check(_off_their_ground(figure, shadow, WalkerFigure.STANDING) == Vector2.ZERO,
+		t.check(_off_their_ground(figure, shadow, sector, WalkerFigure.STANDING) == Vector2.ZERO,
 				"and nothing of it standing")
 	shadow.free()
 
-## How far from its own ground point `figure` is drawn at `frame`.
-static func _off_their_ground(figure: WalkerFigure, shadow: RecordingGroundShadow, frame: int) -> Vector2:
-	figure.cast_on(shadow, 0, frame)
+## How far from its own ground point `figure` is drawn facing `sector` at `frame`.
+static func _off_their_ground(figure: WalkerFigure, shadow: RecordingGroundShadow, sector: int,
+		frame: int) -> Vector2:
+	figure.cast_on(shadow, sector, frame)
 	return shadow.picture_box().position + WalkerFigure.GROUND_POINT_ON_THE_SHADOW
 
 ## The engine draws a body between its last two ticks, and the walk is the one of that place: at the end of
 ## the way the last tick's own, at its start the one of the tick before.
 func _test_between_two_ticks_the_walk_is_between_them(t: TestRunner) -> void:
-	var a_tick := Vector2.LEFT * Tuning.PEDESTRIAN_SPEED.y / Engine.physics_ticks_per_second
+	var a_tick := Tuning.PEDESTRIAN_SPEED.y / Engine.physics_ticks_per_second
 	var figure := WalkerFigure.new()
 	var at_the_start := true
 	var at_the_end := true
@@ -111,7 +117,7 @@ func _test_between_two_ticks_the_walk_is_between_them(t: TestRunner) -> void:
 	t.check(at_the_start, "at the start of a tick's way they are as they were at the last one's end")
 	t.check(at_the_end, "and at its end as the tick left them")
 	figure.restart()
-	figure.cover(Vector2.LEFT * WalkerFigure.CYCLE * 0.5)
+	figure.cover(WalkerFigure.CYCLE * 0.5)
 	figure.show_between_ticks(0.5)
 	t.check(figure.walking_frame() == WalkerFigure.FRAMES >> 2, "half way into half a cycle is a quarter of it")
 
@@ -141,7 +147,7 @@ func _test_a_person_keeps_the_walk_of_their_roll(t: TestRunner) -> void:
 		var figure := WalkerFigure.new()
 		figure.take_walk(roll)
 		figure.restart()
-		figure.cover(Vector2.RIGHT * WalkerFigure.CYCLE * 2.0)
+		figure.cover(WalkerFigure.CYCLE * 2.0)
 		people.append(figure)
 	var drawn: Array[Dictionary] = await WalkerPictures.of(t, people, 1)
 	var counts := {}

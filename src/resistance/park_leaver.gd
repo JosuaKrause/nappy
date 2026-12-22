@@ -59,7 +59,7 @@ func walk(heading: Vector2, moved: float) -> void:
 	if _moving:
 		_heading = heading
 		_travelled += moved
-		_figure.cover(heading.normalized() * moved)
+		_figure.cover(moved)
 	var sector := EightDirection.update(_sector, _heading)
 	if _moving or was_moving or sector != _sector:
 		_sector = sector

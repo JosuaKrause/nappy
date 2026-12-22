@@ -50,10 +50,9 @@ const GROUND_POINT_ON_THE_SHADOW := Vector2(26.0, 7.0)
 ## The two walks as pictures, the same for both.
 var _stride := Stride.new(FRAMES, CYCLE)
 var _walk := 0
-## The ground covered since the walk began, wrapped to one `CYCLE`, and the last tick's share of it, with
-## the way it went.
+## The ground covered since the walk began, wrapped to one `CYCLE`, and the last tick's share of it.
 var _ground := 0.0
-var _moved := Vector2.ZERO
+var _covered := 0.0
 ## The ground covered in the frame that is drawn, wrapped the same: at the last tick, or between it and the
 ## one before.
 var _shown := 0.0
@@ -66,32 +65,32 @@ func take_walk(roll: int) -> void:
 ## Puts the person at the start of their walk.
 func restart() -> void:
 	_ground = 0.0
-	_moved = Vector2.ZERO
+	_covered = 0.0
 	_shown = 0.0
 
-## Walks the person on by `moved` px of ground in one tick.
-func cover(moved: Vector2) -> void:
-	_moved = moved
-	_ground = fposmod(_ground + moved.length(), CYCLE)
+## Walks the person on by `ground` px, the way they face, in one tick; under nothing, they step back by it.
+func cover(ground: float) -> void:
+	_covered = ground
+	_ground = fposmod(_ground + ground, CYCLE)
 	_shown = _ground
 
 ## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.
 func show_between_ticks(into_the_tick: float) -> void:
-	_shown = fposmod(_ground - _moved.length() * (1.0 - into_the_tick), CYCLE)
+	_shown = fposmod(_ground - _covered * (1.0 - into_the_tick), CYCLE)
 
 ## The frame of the walk the ground covered has come to, 0 to `FRAMES - 1`. Each shows from half a
 ## frame before its own place in the cycle to half a frame after it.
 func walking_frame() -> int:
 	return _stride.picture_after(_shown)
 
-## How far from where they are the person is drawn at `frame`, in px: walking, to the ground the frame
-## shown belongs on, along the way they go and never further than half a frame's ground, and standing
-## nothing.
-func off_their_ground(frame: int) -> Vector2:
+## How far from where they are the person is drawn facing `sector` at `frame`, in px: walking, to the ground
+## the frame shown belongs on, along the way they face and never further than half a frame's ground, and
+## standing nothing.
+func off_their_ground(sector: int, frame: int) -> Vector2:
 	if frame == STANDING:
 		return Vector2.ZERO
-	return _moved.normalized() * _stride.to_its_picture(_shown / CYCLE) * CYCLE
+	return EightDirection.way(sector) * _stride.to_its_picture(_shown / CYCLE) * CYCLE
 
 ## Draws the person onto `canvas` with their ground point `off_their_ground()` from its origin, facing
 ## `sector` at `frame`, a `walking_frame()` or `STANDING`: the body, authored in white and gray, tinted in
@@ -100,7 +99,7 @@ func off_their_ground(frame: int) -> Vector2:
 ## one frame name both, so the coat and the legs are never of two instants.
 func draw_on(canvas: CanvasItem, picture_of: Callable, sector: int, frame: int,
 		coat: Color) -> void:
-	var at := off_their_ground(frame) + Vector2(0.0, BELOW_THE_GROUND_POINT)
+	var at := off_their_ground(sector, frame) + Vector2(0.0, BELOW_THE_GROUND_POINT)
 	var flip := EightDirection.is_mirrored(sector)
 	var pose := _pose(sector, frame)
 	var body: AtlasTexture = picture_of.call(_bodies[pose])
@@ -113,7 +112,7 @@ func draw_on(canvas: CanvasItem, picture_of: Callable, sector: int, frame: int,
 ## view's is no mirrored east view (`GroundShadow`).
 func cast_on(shadow: GroundShadow, sector: int, frame: int) -> void:
 	shadow.cast_picture(_shadows[_pose(sector, frame)],
-			off_their_ground(frame) - GROUND_POINT_ON_THE_SHADOW)
+			off_their_ground(sector, frame) - GROUND_POINT_ON_THE_SHADOW)
 
 ## Where in the tables of names the pose facing `sector` at `frame` of this person's walk is.
 func _pose(sector: int, frame: int) -> int:
