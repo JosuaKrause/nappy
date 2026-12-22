@@ -19,7 +19,7 @@
       {"at":[3440,2818],"kind":"rules"}
     ],
     "actors": [
-      {"name":"car_1","kind":"car","at":[3053.44,2944],"direction":"east","speed":182.4326},
+      {"name":"car_1","kind":"car","at":[3053.44,2939],"direction":"east","speed":182.4326},
       {"name":"walker_1","kind":"walker","at":[3293.36,2810],"direction":"west","speed":66.6712},
       {"name":"walker_2","kind":"walker","at":[3330.96,2810],"direction":"east","speed":68.0652},
       {"name":"walker_3","kind":"walker","at":[3614.18,2810],"direction":"east","speed":66.936},

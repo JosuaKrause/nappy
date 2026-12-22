@@ -27,7 +27,7 @@
       {"at":[3632,2818],"kind":"leader"}
     ],
     "actors": [
-      {"name":"car_1","kind":"car","at":[3311.8,2384],"direction":"east","speed":170.1817},
+      {"name":"car_1","kind":"car","at":[3311.8,2379],"direction":"east","speed":170.1817},
       {"name":"walker_1","kind":"walker","at":[3314.32,2302],"direction":"east","speed":69.713},
       {"name":"walker_2","kind":"walker","at":[3226.7,2470],"direction":"west","speed":58.3724},
       {"name":"walker_3","kind":"walker","at":[3783.96,2862],"direction":"east","speed":56.9801},

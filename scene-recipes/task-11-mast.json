@@ -18,8 +18,8 @@
       {"at":[4560,2258],"kind":"curfew"}
     ],
     "actors": [
-      {"name":"car_1","kind":"car","at":[4368,2508.99],"direction":"south","speed":172.6716},
-      {"name":"car_2","kind":"car","at":[3911.81,3504],"direction":"east","speed":134.9993},
+      {"name":"car_1","kind":"car","at":[4373,2508.99],"direction":"south","speed":172.6716},
+      {"name":"car_2","kind":"car","at":[3911.81,3499],"direction":"east","speed":134.9993},
       {"name":"walker_1","kind":"walker","at":[4673.61,2250],"direction":"east","speed":71.8092},
       {"name":"walker_2","kind":"walker","at":[5084,2286.79],"direction":"north","speed":69.1051},
       {"name":"walker_3","kind":"walker","at":[4476,2644.81],"direction":"north","speed":48.7341},
