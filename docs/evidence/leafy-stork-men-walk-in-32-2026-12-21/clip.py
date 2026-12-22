@@ -6,7 +6,8 @@ Both folders are laid out as `art/illustrated/`: `--before` the game's with 8 pi
 together from the game's own pictures and is no recording.** One man goes east, one west and one up the screen, `--speed`
 pixels of the game a second, two pixels of the screen to one of the game, 30 pictures a second. Above, his step covers
 the 54 px it has in the game before; below, the 38 px his own legs cover, and he stands where the picture shown belongs, at
-most half a picture's ground from his even place. `--box` cuts a part out (in the screen's pixels of one half), `--larger`
+most half a picture's ground from his even place. They come in from outside and are gone again after 4.4 s at 80 px a second,
+so that a clip of the whole walk starts over with nobody in it. `--box` cuts a part out (in the screen's pixels of one half), `--larger`
 enlarges it in hard pixels and `--slower` draws that many pictures for one of the game's speed.
 """
 
@@ -25,7 +26,8 @@ BELOW = 7
 SHADOW = (0.0, 0.0, 0.0, 0.22)
 SHOWN = (33, 33, 34)
 # Where each of the three starts, in the game's pixels, and the way he goes.
-STARTS = (("east", (1, 0), (24, 45)), ("west", (-1, 0), (216, 101)), ("north", (0, -1), (266, 170)))
+# They come in from outside and leave again, so that the clip starts over with nobody in it.
+STARTS = (("east", (1, 0), (-24, 45)), ("west", (-1, 0), (324, 101)), ("north", (0, -1), (266, 160)))
 
 
 def drawn(folder, man, pose, way, n, pictures):
@@ -72,6 +74,7 @@ def main():
     parser.add_argument("--before-cycle", type=float, default=54.0, help="the ground a cycle of the 8 covers (54)")
     parser.add_argument("--cycle", type=float, default=38.0, help="the ground a cycle of the 32 covers (38)")
     parser.add_argument("--seconds", type=float, default=2.2, help="of the walk (2.2)")
+    parser.add_argument("--up", type=float, default=1.0, help="the share of his speed he has up the screen, in both halves (1, the game's)")
     parser.add_argument("--from", type=float, default=0.0, dest="start", help="seconds into it (0)")
     parser.add_argument("--box", help="left,top,right,bottom of the part shown")
     parser.add_argument("--larger", type=int, default=1)
@@ -95,7 +98,7 @@ def main():
                 place = math.floor(share * pictures + 0.5)
                 to = went if pictures == 8 else place / pictures * cycle
                 figure, cast = drawn(folder, options.man, options.pose, way, place % pictures, pictures)
-                at = (x + dx * to, y + dy * to)
+                at = (x + dx * to, y + dy * to * options.up)
                 lay(half, cast, at[0] - ON_SHADOW[options.man][0], at[1] - ON_SHADOW[options.man][1])
                 lay(half, figure, at[0] - figure.width / 2, at[1] + BELOW - figure.height)
             shown = half.convert("RGB").crop(box).resize((wide, high), Image.Resampling.NEAREST)

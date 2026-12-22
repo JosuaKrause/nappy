@@ -73,8 +73,9 @@ def find_feet(his, name, walks):
     """Where each standing foot is in each picture, from the poses the pictures are rendered from."""
     man, told = his.man, {}
     for pose in walks:
-        gait = his.robber.gait_of(pose) if name == "robber" else man.Gait(man.Path(man.__file__).parent / "walk.json", man.CYCLES["walk"])
-        wide = 3.4 if pose == "creep" else gait.table.get("feet_wide", man.FEET_WIDE)
+        table = "sprint" if pose == "sprint" else "walk"
+        gait = man.Gait(man.Path(man.__file__).parent / f"{table}.json", man.CYCLES[table])
+        wide = {"creep": 3.4, "sprint": 1.3}.get(pose, gait.table.get("feet_wide", man.FEET_WIDE))
         told[pose] = {"cycle": gait.cycle, "ways": {}}
         for way, view in his.WAYS.items():
             facing, rows = man.turn("Z", man.VIEWS[view]), []
@@ -95,11 +96,14 @@ def main():
     parser = argparse.ArgumentParser(prog="render.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--man", choices=list(MEN), required=True, help="which of the three")
     parser.add_argument("--out", type=Path, required=True, help="the folder everything goes to")
+    parser.add_argument("--run", action="store_true", help="his run in the place of his walks, to compare")
     parser.add_argument("--only", choices=["pictures", "feet"], help="one of the two alone")
     options = parser.parse_args(given)
     out = options.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     folder, walks = MEN[options.man]
+    if options.run:
+        walks = {"sprint": "sprint"}
     his = his_script(folder)
     ask_for_walks(his, options.man, walks)
     if options.only != "pictures":
