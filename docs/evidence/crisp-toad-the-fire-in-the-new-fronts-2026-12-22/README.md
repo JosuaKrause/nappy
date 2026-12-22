@@ -1,6 +1,6 @@
 # The burning building's fire in the new fronts, and the firefighters before such a house
 
-For the record `docs/decisions/2026-12-14-crisp-toad-dappled-raven.md`. The player (inbox #2610), of the clip of the
+For the record `docs/decisions/2026-12-22-sunny-beaver.md`. The player (inbox #2610 in quiet-quail), of the clip of the
 firefighters' arrival: "The firetruck mock up used the old facade. The burning windows need to be redone as well".
 
 **Claim.** Every opening of the new house fronts has its own burning loop, as large for it as today's fire is for today's
@@ -21,8 +21,9 @@ is today's. Daylight only. The cost is counted from the pictures and not measure
 
 - The truck stands where it stood, the men go the same ways, and the door is behind the truck, clear of the hose. Only the water's end moved: it
   reaches the window over the shop, 147 pixels up the screen from the first man's feet instead of 135.
-- Under the fire lies the whole house, windows and all. Only a boarded up window and the neighbor's sealed one show beside it
-  (`numbers.json`); of the others it is at most 9 pixels.
+- Under the fire lies the whole house, windows and all. Only a boarded up window, the neighbor's sealed one and the cage of a cooling
+  machine behind bars show beside it (`numbers.json`); of the others it is at most 16 pixels.
+- A barred window burns in two layers with its bars between: the room behind them, and a flame that licks out before them.
 - Under the hole in the roof the top floor's windows have the small flame (`KitFire.beside_the_hole()`): a tall one ran over the fire up
   there, and the two read as one.
 
