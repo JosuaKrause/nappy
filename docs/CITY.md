@@ -599,8 +599,8 @@ rects on every seed**, where each holds the least rows of a building: a flanking
 is a **front yard** (`CityMap.front_yard_lots()`), of which the game's own sizes have two, as buildings of six rows do, and
 buildings of two rows none. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
 her is a body (she moves by `move_and_slide()` against physics bodies), and the only body over a lot is a `Building`, so
-`City` stands one on each yard as on each building lot, a low one, until a yard has a picture of its own
-(`City._lots_with_a_building()`): she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
+`City` stands a low one on each yard as on each building lot (`City._lots_with_a_building()`), drawn as the front garden
+on that side of her steps (`Building.show_as_a_front_yard()`), whose picture has its own shade: she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
 (`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block_size()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
@@ -3068,12 +3068,14 @@ Top-down camera with a fake vertical extrusion:
     bay or more away. Her own building has none, since she has a stair inside. Behind one no window has flowers or a cooling machine, nor
     is it a tall one: whoever steps out needs the room.
   - **Every front with no other way in has one door** (`Building._entrance_door_bay()`): every `RESIDENTIAL` and `INDUSTRIAL`
-    front, a workshop's of steel, and a `COMMERCIAL` one a single bay wide. A shop is a commercial front's way in and the portico a public
-    building's; a commercial front with an odd bay has a house's door in it. Her block has her own door, and the power station draws
-    its own. The door keeps off a fire escape's bays and, where there is a choice, off the corners.
+    front with a bay in the open, of one floor as of three, a workshop's of steel, and a `COMMERCIAL` one with a single open bay. A shop
+    is a commercial front's way in and the portico a public building's; a commercial front of two floors or more with an odd bay has
+    a house's door in it, to the homes over the shops. Her block has her own door, and the power station draws
+    its own. The door keeps off the corners where there is a choice, and may stand under a fire escape's landing.
   - **Every other free bay of a ground floor is bare brick with no window** (`Building._is_bare_brick()`), so that a crew has
     wall to paste on: the player wants more posters (busy-quail) and none on a house's window (inbox #2412 in woolly-hedgehog). None
-    on the home block, where nobody pastes. A pick, open to the player's overturn.
+    on the home block, where nobody pastes. **A house of one floor gives up one window at most**, and none where it has only the
+    one, since those are all the windows it has. Both are picks, open to the player's overturn.
 - **A column with another building directly south of it has no ground floor** — no shop, blank
   wall, door, portico or fire escape — since every rule above only ever describes ground
   she can actually stand on. The building standing there instead draws its own roof up that wall, in its
@@ -3102,7 +3104,7 @@ Top-down camera with a fake vertical extrusion:
   front keeps every other column's ordinary ground floor untouched:
   a shop only stands
   where both of its bays are reachable, its entrance door is re-placed onto whichever
-  reachable bay the same tiering that already keeps it off a fire escape still offers (never
+  reachable bay the rule that keeps it off the corners still offers (never
   simply dropped while one is reachable), and its portico, one picture across two
   bays, is dropped whole rather than split the moment either is covered, so a
   front left with no other way in still rolls its own door. A front with no reachable column at
@@ -3152,7 +3154,7 @@ Top-down camera with a fake vertical extrusion:
   to the same place and hangs out of her reach. An open shop's glass and the places of the resistance's signs stay one
   high. The rates are set against what she sees along
   her routes, no fewer sheets in a minute of walking than she passed on the walls of tile-wide windows
-  (`docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/`), and `tests/probes/merry_elk_poster_density.gd`
+  (`docs/evidence/polite-moose-poster-density-2026-12-22/`), and `tests/probes/merry_elk_poster_density.gd`
   prints that figure, and the last day's, for every city it reads; no test holds a density. A new sheet on an old one
   mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to
   read as pasted over. What is on the walls is run state
@@ -3196,7 +3198,7 @@ Top-down camera with a fake vertical extrusion:
     pasting, since it decides where the dawn hangs no first sheet as well as where the tags stand.
   - **The look** of the place at position `i` is sign `(i + s) % 3` and pair `(i + p) % 4`, `s` and
     `p` drawn from the same stream, so twelve places in a row are twelve looks; each is shifted a
-    whole number of pixels, up to six, along its wall. A tag never moves and never changes its look.
+    whole number of pixels, up to two, along its wall. A tag never moves and never changes its look.
   - **Paint and paper**: the paint lies over bare wall and over a sheet that is whole and hung at
     dawn, and beneath a sheet that is torn or that a crew pasted today, so a crew pasting on a tag
     covers its middle with the edges showing round the sheet until the next dawn, and a torn

@@ -11,7 +11,7 @@
     "parent": "mother",
     "player": {"at":"start","facing":"east"},
     "task": {"mark":"mark"},
-    "posters": [{"at":[3408,3138],"kind":"rules"},{"at":[3440,3138],"kind":"rules"}],
+    "posters": [{"at":[3376,3138],"kind":"rules"},{"at":[3504,3138],"kind":"rules"}],
     "actors": [
       {"name":"car_1","kind":"car","at":[3053.44,3264],"direction":"east","speed":182.4326},
       {"name":"walker_1","kind":"walker","at":[3293.36,3130],"direction":"west","speed":66.6712},
@@ -117,13 +117,13 @@
     },
     "buildings": [
       {"lot":[109,72,3,6],"district":"residential","variant":2597239413,"height":2,"condition":"lived_in"},
-      {"lot":[75,78,10,12],"district":"residential","variant":2593753553,"height":2,"condition":"lived_in"},
-      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":3,"condition":"lived_in"},
-      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":3,"condition":"lived_in"},
-      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":3,"condition":"lived_in"},
-      {"lot":[75,96,10,12],"district":"residential","variant":2593753590,"height":3,"condition":"lived_in"},
-      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":4,"condition":"lived_in"},
-      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":2,"condition":"lived_in"}
+      {"lot":[75,78,10,12],"district":"residential","variant":2593753553,"height":4,"condition":"lived_in"},
+      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":6,"condition":"lived_in"},
+      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":6,"condition":"lived_in"},
+      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":6,"condition":"lived_in"},
+      {"lot":[75,96,10,12],"district":"residential","variant":2593753590,"height":6,"condition":"lived_in"},
+      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":6,"condition":"lived_in"},
+      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":4,"condition":"lived_in"}
     ],
     "trees": [],
     "props": [

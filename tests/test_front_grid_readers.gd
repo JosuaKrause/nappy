@@ -51,8 +51,8 @@ static func _fronts_of_every_size(t: TestRunner, turns: int) -> Array[Building]:
 	return found
 
 ## Every whole bay of the ground floor holds one thing, a window, a door, or a part of a shop or a portico, or is bare
-## brick, no two beside each other and never all of them, and every one over it a window, but the two over a portico; nothing stands in part of a bay; a front of more than
-## one floor and a bay has a way in; a fire escape hangs in two whole bays; and the facade answers the windows, the
+## brick, no two beside each other and never all of them, and every one over it a window, but the two over a portico; nothing stands in part of a bay; a front
+## with a whole bay has a way in, and one of one floor at most one bay of bare brick; a fire escape hangs in two whole bays; and the facade answers the windows, the
 ## shops and the door that are drawn.
 func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 	var fronts := _fronts_of_every_size(t, 2)
@@ -80,13 +80,15 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 		if bays > 0 and taken.is_empty():
 			wrong.append("%s: the ground floor has no opening" % said)
 		bare += bays - taken.size()
+		if floors == 1 and bays - taken.size() > 1:
+			wrong.append("%s: %d bays of bare brick" % [said, bays - taken.size()])
 		for level in range(1, floors):
 			for bay in bays:
 				var over_a_portico := level == 1 and front.porticos().keys().any(
 						func(first: int) -> bool: return bay == first or bay == first + 1)
 				if windows.has(Vector2i(bay, level)) == over_a_portico:
 					wrong.append("%s: bay %d of floor %d" % [said, bay, level])
-		if floors > 1 and bays > 0 and front.doors().size() + front.shops().size() + front.porticos().size() == 0:
+		if bays > 0 and front.doors().size() + front.shops().size() + front.porticos().size() == 0:
 			wrong.append("%s: no way in" % said)
 		for first in front.escapes():
 			escapes += 1

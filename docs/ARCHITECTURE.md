@@ -1758,10 +1758,9 @@ field with its value before and after (`tests/shared_state.gd`).
 - `test_monument_footing.gd` — a quiet square's statue or fountain: its body is its base's footing
   circle, covers exactly the footing tiles the map records, and stops her real rig from every side
   while she walks past beside it.
-- `test_ground_floor.gd` — the ground floor of a multi-story building is shops or blank wall,
-  never windows, except hers: fixtures per district plus a spread of generated cities, the
-  `_build_windows()`/`_build_front()` RNG streams pinned unchanged, and `Building.
-  blank_ground_floor_cells()`'s own contract (ground-floor, non-window, non-entrance).
+- `test_ground_floor.gd` — what a front shows behind another house, on buildings set up by hand: nothing
+  under that house's roof, a door, a shop, a portico and a fire escape only in the open, and the roof in
+  front carried up the wall; that a house is the same each time it is built, and that her block has no fire escape.
 - `test_events_catalogue.gd` — the catalogue's own static contract, asked of the rows alone:
   the telegraph fairness contract, a spread body fitting its ground, one picture and one badge
   silhouette per row.

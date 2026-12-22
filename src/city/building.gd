@@ -610,14 +610,14 @@ var _posters: Dictionary = {}
 var _two_high: Dictionary = {}
 
 ## Whether the neighbor has been taken, which draws this front's wanted notices with her face
-## crossed out (`PosterArt.texture_for()`). Handed over with `_posters` by `PosterWalls.refresh()`,
+## crossed out (`PosterArt.part_for()`). Handed over with `_posters` by `PosterWalls.refresh()`,
 ## which asks the run; a front holds no run of its own.
 var _neighbor_taken := false
 
 ## The resistance's tags on this front, by the tile column each stands over, column -> `GraffitiLook`: the
 ## ones whose paint lies over the cell's sheet, or on bare wall, and the ones beneath a sheet. Handed
 ## over by `PosterWalls`, which owns which tag stands where and the rule of paint and paper; this
-## only draws them (`_draw_graffiti()`).
+## only draws them (`_on_the_wall()`).
 var _graffiti_over: Dictionary = {}
 var _graffiti_under: Dictionary = {}
 
@@ -1016,6 +1016,10 @@ func bays() -> int:
 func _floors() -> int:
 	return _grid.floors_in(wall_tiles())
 
+## Whether the front is its ground floor alone, with the roof's ledge right over it.
+func _has_one_floor() -> bool:
+	return _floors() < 2
+
 ## Whether a window is showing a light: a lived-in block's do, more of them the later the day, and none with
 ## the power out.
 func _lit(index: int) -> bool:
@@ -1099,7 +1103,7 @@ func _build_front() -> void:
 	var bay_count := bays()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("front:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	if _district == GameEnums.BlockPurpose.COMMERCIAL and _floors() >= 2:
+	if _district == GameEnums.BlockPurpose.COMMERCIAL:
 		# A shuffled bag gives one frontage a varied mixture while keeping the same building's
 		# storefront choices stable across redraws, day changes, and condition changes.
 		var bag: Array[int] = []
@@ -1226,17 +1230,16 @@ static func _door_bay_from(bay_count: int, open_bays: Array[int], rng: RandomNum
 	return offered[rng.randi_range(0, offered.size() - 1)] if not offered.is_empty() else -1
 
 ## The ground-floor bay this front's entrance door stands in, or -1 for a front that has none:
-## a multi-story front is a way in, and a front that already has one gets no second. A storefront
+## every front is a way in, one of one floor too, and a front that already has one gets no second. A storefront
 ## is a commercial front's way in and the portico is a civic front's; her own building has her
-## street door already cut into her block; a front of one floor keeps its
-## windows and has no door; the power station draws its own. A commercial front too narrow for a
+## street door already cut into her block; the power station draws its own. A commercial front too narrow for a
 ## single whole shop, one bay wide, is the one commercial front that gets a door. Reading
 ## whether the storefront or portico actually *draws* (`_has_visible_storefront()`,
 ## `_portico_is_drawn()`) rather than only whether one was rolled matters: a front whose only way
 ## in rolled entirely onto covered bays still needs its own door, in whatever open bay
 ## `_door_bay` already is.
 func _entrance_door_bay() -> int:
-	if _power_station or _is_home_building or _floors() < 2:
+	if _power_station or _is_home_building:
 		return -1
 	if _district == GameEnums.BlockPurpose.CIVIC and _portico_is_drawn():
 		return -1
@@ -1245,10 +1248,10 @@ func _entrance_door_bay() -> int:
 	return _door_bay
 
 ## The bay with a door in it, or -1: its way in (`_entrance_door_bay()`), or on a row of shops the door to the
-## homes over them, in the bay the shops leave at the house's east end.
+## homes over them, in the bay the shops leave at the house's east end. Shops of one floor have no home over them.
 func _drawn_door_bay() -> int:
 	var way_in := _entrance_door_bay()
-	if way_in >= 0 or _power_station or not _has_visible_storefront():
+	if way_in >= 0 or _power_station or _has_one_floor() or not _has_visible_storefront():
 		return way_in
 	var left := bays() - 1
 	return left if bays() % _grid.shop_bays() == 1 and _bay_is_open(left) else -1
@@ -1260,15 +1263,15 @@ func _is_unlit() -> bool:
 ## The door of this front: burnt with its house, a workshop's of steel, and else one of three colors.
 func _door() -> CityKit.Part:
 	if _condition == Condition.BURNT:
-		return CityKit.door(CityKit.Door.BURNT)
+		return CityKit.door(CityKit.Door.BURNT, false, _has_one_floor())
 	if _district == GameEnums.BlockPurpose.INDUSTRIAL:
 		return CityKit.door(CityKit.Door.STEEL, _is_unlit())
 	return CityKit.door(_STREET_DOORS[posmod(_variant / DOOR_TURNS_AFTER, _STREET_DOORS.size())], _is_unlit())
 
 ## Where this front's way in stands, as a local x on its ground line: the entrance door's column
-## (`_entrance_door_bay()`), else the civic portico (`_portico_x()`),
-## else the drawn shop nearest `near` — and `near` itself on a front with none of them,
-## a one-floor facade, which keeps its windows and has no door. Day 8's task ends at the burnt
+## (`_entrance_door_bay()`), else the middle of the civic portico (`_civic_entrance_bays()`),
+## else the drawn shop nearest `near` — and `near` itself on a front with none of them, one nobody can stand
+## before. Day 8's task ends at the burnt
 ## building's door (`CityFronts.way_in_behind()`): *"or better to the door"* (sandy-egret).
 func _way_in_local_x(near: float) -> float:
 	var door := _entrance_door_bay()
@@ -1315,9 +1318,10 @@ func _ground_floor_has_room_at(bay: int) -> bool:
 
 ## **Whether bay `bay` of the ground floor is bare brick with no window in it**: every other one of the bays with
 ## room for a window, of an odd number the greater half, so that a crew has wall to paste on (`sheet_places()`). *(The player, busy-quail: "the poster
-## density should be higher"; woolly-hedgehog: "all poster positions are fine except on regular windows".)* Told by
-## the house alone, for the run. A house whose one free bay is all the opening it has keeps its window, and the
-## home block, where nobody pastes, all of them.
+## density should be higher"; woolly-hedgehog: "all poster positions are fine except on regular windows".)* **On a
+## house of one floor one bay at most**, since it has no windows but these, and none where it has room for one window
+## alone. Told by the house alone, for the run. A house whose one free bay is all the opening it has keeps its window,
+## and the home block, where nobody pastes, all of them.
 func _is_bare_brick(bay: int) -> bool:
 	if _is_home_building:
 		return false
@@ -1329,6 +1333,8 @@ func _is_bare_brick(bay: int) -> bool:
 			free += 1
 			if other < bay:
 				before += 1
+	if _has_one_floor():
+		return free > 1 and before == absi(hash([_variant, _lot.position, "brick"])) % free
 	if free == 1:
 		return _drawn_door_bay() >= 0 or _portico_is_drawn() or _has_visible_storefront()
 	return before % 2 == (0 if free % 2 == 1 else absi(hash([_variant, _lot.position, "brick"])) % 2)
@@ -1430,7 +1436,7 @@ func front() -> HouseFront:
 	if _drawn_door_bay() >= 0:
 		below[_drawn_door_bay()] = _door()
 	if _portico_is_drawn():
-		below[_civic_entrance_bays()[0]] = CityKit.portico(_condition == Condition.BURNT)
+		below[_civic_entrance_bays()[0]] = CityKit.portico(_condition == Condition.BURNT, _has_one_floor())
 	var shown := _bare_front().seen_from_floor(_first_floor_in_sight()).with_a_ledge_along(_ledge_stretches()) \
 			.with_pipes(_pipe_ends()).with_windows(windows).with_a_ground_floor(below) \
 			.with_on_the_wall(_on_the_wall()).with_escapes(_fire_escape_parts())
@@ -1781,7 +1787,7 @@ func _bays_are_open(first: int, count: int) -> bool:
 ## or its board.
 func _shop_at(first: int) -> CityKit.Part:
 	if _condition == Condition.BURNT:
-		return CityKit.burnt_shop()
+		return CityKit.burnt_shop(_has_one_floor())
 	return CityKit.shop(_storefront_variant[first / _grid.shop_bays()] as CityKit.Goods, _trade_at(first),
 			not _powered)
 

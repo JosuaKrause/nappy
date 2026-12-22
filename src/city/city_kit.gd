@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## **Data, with no scene and no choice**: the pictures are named and never loaded, and which part a house
 ## gets is the house's. How bays and floors divide a front is `FrontGrid`'s, and the px here fit a bay and
-## a floor of `BAY` by `FLOOR`. A house builds with today's drawings until its grid has that size.
+## a floor of `BAY` by `FLOOR`.
 ##
 ## **Every place on a part is measured from its ground point**: the west end of its first bay on the line of
 ## its floor, or for the ledge the wall's head; x to the east and y down the screen, so what stands on the
@@ -19,8 +19,7 @@ extends RefCounted
 ## picture a house shows (`Part.piece_on_a_house()`), and which windows stand behind a fire escape's landing
 ## (`stands_behind_an_escape()`). **So is what shows a light**: with the power out a door and a shop are asked for
 ## `dark`, and get the picture with their lamps off, or their own where there is no lamp in it; a window has looks of
-## its own for that. In what order a house lays them, and what it puts where, is the house's: the
-## step that builds one has it in docs/todo/2026-12-14-sandy-penguin/plan.md (section 13).
+## its own for that. In what order a house lays them is `HouseFront`'s, and what it puts where `Building`'s.
 
 ## The bay and the floor the parts are modelled for, in px.
 const BAY := 64.0
@@ -35,9 +34,6 @@ const SHEETS_APART := 24.0
 const WALL_FOR_A_SIGN := 34.0
 ## The wall at a house's end that the rain pipe down it takes.
 const BESIDE_A_PIPE := 9.0
-## The wall a house has beside its last whole bay where its width is odd: half a bay, blank. It is the
-## first half of the strips' pictures and of the bricks', and no part of its own.
-const HALF_BAY := BAY * 0.5
 ## What the teeth at the back of a notched edge stand over the roof's last row. **A roof with that edge ends so much
 ## earlier than another's**, so that its teeth end where the other roof would: 16 px over a sidewalk behind it, which is
 ## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
@@ -106,6 +102,7 @@ class Part extends RefCounted:
 	var _over_the_ledge := true
 	var _from_the_west_end := 0.0
 	var _from_the_east_end := 0.0
+	var _shows_up_to := INF
 
 	func _init(name: String, ground_at: Vector2, bays_wide := 1) -> void:
 		_picture = StringName(_FOLDER + name)
@@ -138,6 +135,11 @@ class Part extends RefCounted:
 	func with_ends(from_the_west_end: float, from_the_east_end: float) -> Part:
 		_from_the_west_end = from_the_west_end
 		_from_the_east_end = from_the_east_end
+		return self
+
+	## The part with nothing of its picture shown over `height` px from its ground point.
+	func up_to(height: float) -> Part:
+		_shows_up_to = height
 		return self
 
 	## The region it is drawn as.
@@ -189,11 +191,12 @@ class Part extends RefCounted:
 	## The piece of its picture, `size` px large, that shows on a house `house_width` px wide with its ground
 	## point `west` px from the house's west end. **A house cuts all it lays at its two ends**: the shade at the
 	## foot of a shop's wall runs 8 px past the shop's bays, a pipe's shade past the house, and a strip's
-	## last piece past the half bay of blank wall.
+	## last piece past the half bay of blank wall. Soot that would run past the ledge onto the roof is cut there.
 	func piece_on_a_house(size: Vector2, west: float, house_width: float) -> Rect2:
 		var from := clampf(_ground_point.x - west, 0.0, size.x)
 		var to := clampf(_ground_point.x - west + house_width, from, size.x)
-		return Rect2(from, 0.0, to - from, size.y)
+		var top := maxf(0.0, _ground_point.y - _shows_up_to)
+		return Rect2(from, top, to - from, size.y - top)
 
 const _DOORS: Dictionary[Door, String] = {
 	Door.GREEN: "green", Door.BLACK: "black", Door.BLUE: "blue", Door.STEEL: "steel", Door.BURNT: "burnt",
@@ -260,14 +263,19 @@ const _SHOP_WINDOW := Rect2(47.0, -54.0, 74.0, 44.0)
 ## What is open between a portico's two columns.
 const _PORCH := Rect2(40.0, -55.0, 48.0, 35.0)
 
+## How high over the sidewalk the top of the ledge of a house of one floor is, in px, where the soot on its face ends:
+## over it lies the roof, which no soot of the wall reaches.
+const _LEDGE_TOP := FLOOR + 7.0
+
 # -------------------------------------------------------------------- in a bay ---
 
 ## A house's door, in a bay of its own, `dark` with the power out. The burnt one has no light, and the soot of a
-## floor above it: a house of one floor has no door and no shop (`Building`).
-static func door(which: Door, dark := false) -> Part:
+## floor above it, which on a house of one floor, `under_the_ledge`, ends on the ledge (`_LEDGE_TOP`).
+static func door(which: Door, dark := false, under_the_ledge := false) -> Part:
 	var foot := Vector2(0.0, 90.0) if which == Door.BURNT else Vector2(0.0, 84.0)
 	var end := _DARK if dark and which != Door.BURNT else ""
-	return Part.new("door_" + _DOORS[which] + end, foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
+	var made := Part.new("door_" + _DOORS[which] + end, foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
+	return made.up_to(_LEDGE_TOP) if under_the_ledge and which == Door.BURNT else made
 
 ## The portico of a public building, over two bays. It rises 17 px over its floor, and the soot over the burnt
 ## one 36, so on the floor above no window stands in its two bays. A public building of one floor has one too,
@@ -297,9 +305,11 @@ static func shop(goods: Goods, trade: Trade, dark := false) -> Part:
 	return made.with_openings([_SHOP_DOOR, _SHOP_WINDOW])\
 			.with_places([Vector2(58.0, 6.0), Vector2(110.0, 6.0)], Vector2(58.0, 6.0))
 
-## A shop after a fire, one picture whatever it sold, with the soot of a floor above it.
-static func burnt_shop() -> Part:
-	return Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
+## A shop after a fire, one picture whatever it sold, with the soot of a floor above it, which on a house of one
+## floor, `under_the_ledge`, ends on the ledge (`_LEDGE_TOP`).
+static func burnt_shop(under_the_ledge := false) -> Part:
+	var made := Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
+	return made.up_to(_LEDGE_TOP) if under_the_ledge else made
 
 ## A window, on a ground floor behind its bars (`has_bars()`), on any other without.
 static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:

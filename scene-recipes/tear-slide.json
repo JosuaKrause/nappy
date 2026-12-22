@@ -4,17 +4,16 @@
   "seed": 11,
   "extent": {"scope":"full"},
   "city": {"context_seed":1917501},
-  "anchors": {"start":{"world":[2276,3144.75]}},
+  "anchors": {"start":{"world":[2308,3144.75]}},
   "setup": {
     "tutorial_complete": true,
     "day": 8,
     "parent": "mother",
     "player": {"at":"start","facing":"north"},
     "posters": [
-      {"at":[2288,3138],"kind":"rules"},
-      {"at":[2320,3138],"kind":"curfew"},
-      {"at":[2384,3138],"kind":"rules"},
-      {"at":[2416,3138],"kind":"leader"}
+      {"at":[2320,3138],"kind":"rules"},
+      {"at":[2352,3138],"kind":"curfew"},
+      {"at":[2384,3138],"kind":"leader"}
     ]
   },
   "playback": {

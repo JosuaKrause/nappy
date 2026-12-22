@@ -2321,7 +2321,7 @@ func _place_at_a_swing(rng: RandomNumberGenerator, her := Vector2.INF) -> Vector
 	return _map.swing_position(layout.playground_rect()) if layout else tile
 
 ## **The station's door point on its facade**: the middle of the drawn door
-## (`Building._draw_front_overlay()`, centred on the two pavement tiles of
+## (`Building._draw_station_facade()`, centred on the two pavement tiles of
 ## `CityMap.power_station_door_tiles()`), `Building.WAY_IN_HEIGHT` up it — the same point
 ## `CityFronts.way_in_behind()` gives a building's door, so the same `Building.door_reach()` covers the pavement in
 ## front of it the same way. `Building.door_over_frontage()` above the pavement rect's centre, which is half a

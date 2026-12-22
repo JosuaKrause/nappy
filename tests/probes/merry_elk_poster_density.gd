@@ -30,7 +30,7 @@ extends RefCounted
 ## sheet_places()`), the city generator (the lots and streets a wall stands on), the route
 ## tree a dawn weighs by (`RouteTree`, `Corridor`) or `Tuning.VIEW_HALF_EXTENT`. Run it again and put
 ## the figures in a new folder under `docs/evidence/` (the last one is
-## `docs/evidence/gentle-otter-poster-density-2026-12-13/`).
+## `docs/evidence/polite-moose-poster-density-2026-12-22/`).
 ## Run: tools/test.sh probes/merry_elk_poster_density.gd   (prints MERRY_ELK lines)
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")

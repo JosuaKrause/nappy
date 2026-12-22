@@ -12,15 +12,15 @@
     "player": {"at":"start","facing":"west"},
     "task": {"mark":"mark"},
     "posters": [
-      {"at":[1520,5010],"kind":"leader"},
+      {"at":[1552,5010],"kind":"leader"},
+      {"at":[1584,5010],"kind":"leader"},
       {"at":[1616,5010],"kind":"leader"},
-      {"at":[1648,5010],"kind":"leader"},
-      {"at":[1712,5010],"kind":"rules"},
+      {"at":[1744,5010],"kind":"rules"},
       {"at":[1776,5010],"kind":"rules"},
       {"at":[1808,5010],"kind":"rules"},
-      {"at":[2128,5010],"kind":"uniform"},
-      {"at":[2288,5010],"kind":"rules"},
-      {"at":[2320,5010],"kind":"rules"},
+      {"at":[2192,5010],"kind":"uniform"},
+      {"at":[2352,5010],"kind":"rules"},
+      {"at":[2384,5010],"kind":"rules"},
       {"at":[2416,5010],"kind":"rules"}
     ],
     "actors": [
@@ -163,14 +163,14 @@
       "playground": [[151,42,43],[152,42,43],[153,42,44],[154,42,44]]
     },
     "buildings": [
-      {"lot":[24,132,10,12],"district":"residential","variant":3830569752,"height":2,"condition":"lived_in"},
-      {"lot":[41,132,10,12],"district":"residential","variant":3874448829,"height":3,"condition":"lived_in"},
-      {"lot":[58,132,3,12],"district":"residential","variant":3918327906,"height":2,"condition":"lived_in"},
-      {"lot":[63,132,5,12],"district":"residential","variant":3950347773,"height":2,"condition":"lived_in"},
-      {"lot":[75,132,10,12],"district":"residential","variant":3989483166,"height":2,"condition":"lived_in"},
-      {"lot":[29,150,5,12],"district":"residential","variant":3835313473,"height":3,"condition":"lived_in"},
-      {"lot":[58,150,10,7],"district":"commercial","variant":3918327943,"height":2,"condition":"boarded"},
-      {"lot":[75,150,10,12],"district":"industrial","variant":3989483203,"height":2,"condition":"lived_in"}
+      {"lot":[24,132,10,12],"district":"residential","variant":3830569752,"height":4,"condition":"lived_in"},
+      {"lot":[41,132,10,12],"district":"residential","variant":3874448829,"height":6,"condition":"lived_in"},
+      {"lot":[58,132,3,12],"district":"residential","variant":3918327906,"height":4,"condition":"lived_in"},
+      {"lot":[63,132,5,12],"district":"residential","variant":3950347773,"height":4,"condition":"lived_in"},
+      {"lot":[75,132,10,12],"district":"residential","variant":3989483166,"height":4,"condition":"lived_in"},
+      {"lot":[29,150,5,12],"district":"residential","variant":3835313473,"height":6,"condition":"lived_in"},
+      {"lot":[58,150,10,7],"district":"commercial","variant":3918327943,"height":4,"condition":"boarded"},
+      {"lot":[75,150,10,12],"district":"industrial","variant":3989483203,"height":4,"condition":"lived_in"}
     ],
     "trees": [[59,148],[63,145]],
     "props": [

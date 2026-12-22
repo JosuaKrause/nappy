@@ -50,7 +50,7 @@ class Laid extends RefCounted:
 	## ends it is cut at, and of the bricks no more than the wall's height.
 	func piece(size: Vector2) -> Rect2:
 		var shown := _part.piece_on_a_house(size, _at.x - _between.x, _between.y - _between.x)
-		var top := maxf(0.0, _part.ground_point().y - _height)
+		var top := maxf(shown.position.y, _part.ground_point().y - _height)
 		return Rect2(shown.position.x, top, shown.size.x, size.y - top)
 
 var _grid: FrontGrid

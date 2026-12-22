@@ -22,6 +22,9 @@ const SOLID := 0.75
 const SURE := 230
 ## How many px over a floor's line the ledge at its head reaches: the most the soot under it may.
 const OVER_THE_HEAD := 7.0
+## The wall a house has beside its last whole bay where its width is odd: blank, the first half of the strips' pictures
+## and of the bricks', and no part of its own.
+const HALF_BAY := CityKit.BAY * 0.5
 
 func run(t: TestRunner) -> void:
 	var parts := _every_part()
@@ -197,7 +200,8 @@ func _reach_of(part: CityKit.Part, at_least: int) -> Rect2:
 	var wide := image.get_width()
 	var low := Vector2i(wide, image.get_height())
 	var high := Vector2i.ZERO
-	for row in image.get_height():
+	var shown := part.piece_on_a_house(image.get_size(), part.ground_point().x, INF)
+	for row in range(int(shown.position.y), image.get_height()):
 		for column in wide:
 			if bytes[(row * wide + column) * 4 + 3] >= at_least:
 				low = Vector2i(mini(low.x, column), mini(low.y, row))
@@ -292,7 +296,7 @@ func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
 		var drawn := _drawn(part)
 		t.check(drawn.position.x == 0.0 and drawn.size.x == CityKit.BAY,
 				"%s is a bay wide, from the bay's west end" % _name_of(part))
-	t.check(CityKit.BAY - CityKit.HALF_BAY == Tuning.TILE_SIZE and CityKit.HALF_BAY == Tuning.TILE_SIZE,
+	t.check(HALF_BAY == Tuning.TILE_SIZE,
 			"the half bay covers the one tile a front of odd width has over")
 	var bricks := _drawn(CityKit.bricks())
 	t.check(bricks.end.y == 0.0 and fposmod(bricks.size.x, CityKit.BAY) == 0.0
@@ -359,8 +363,10 @@ func _test_the_bare_wall_is_bare(t: TestRunner) -> void:
 func _test_soot_under_the_ledge_ends_on_it(t: TestRunner) -> void:
 	var under: Array[CityKit.Part] = [CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false),
 			CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true),
-			CityKit.window(CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE, false)]
+			CityKit.window(CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE, false),
+			CityKit.door(CityKit.Door.BURNT, false, true), CityKit.burnt_shop(true)]
 	var over: Array[CityKit.Part] = [CityKit.window(CityKit.WindowLook.BURNT, false),
+			CityKit.door(CityKit.Door.BURNT), CityKit.burnt_shop(),
 			CityKit.window(CityKit.WindowLook.BURNT, true), CityKit.window(CityKit.WindowLook.TALL_BURNT, false)]
 	var ledge := _reach_of(CityKit.strip(CityKit.Strip.LEDGE), 1)
 	t.check(ledge.position.y == -OVER_THE_HEAD, "the ledge reaches so far over the wall's head")
@@ -442,7 +448,7 @@ func _on_a_house(part: CityKit.Part, west: float, house_width: float) -> Rect2:
 	return Rect2(west - part.ground_point().x + piece.position.x, 0.0, piece.size.x, 1.0)
 
 func _test_a_house_cuts_what_it_lays_at_its_ends(t: TestRunner) -> void:
-	var wide := 2.0 * CityKit.BAY + CityKit.HALF_BAY
+	var wide := 2.0 * CityKit.BAY + HALF_BAY
 	var shop := CityKit.shop(CityKit.Goods.CAFE, CityKit.Trade.AWNING)
 	var laid := _on_a_house(shop, 0.0, wide)
 	t.check(_drawn(shop).position.x < 0.0 and laid.position.x == 0.0,
@@ -452,14 +458,14 @@ func _test_a_house_cuts_what_it_lays_at_its_ends(t: TestRunner) -> void:
 	laid = _on_a_house(shop, 0.0, shop.bays() * CityKit.BAY)
 	t.check(laid.end.x == shop.bays() * CityKit.BAY, "and is cut at the east end")
 	laid = _on_a_house(CityKit.strip(CityKit.Strip.BAND), 2.0 * CityKit.BAY, wide)
-	t.check(laid.end.x == wide and laid.size.x == CityKit.HALF_BAY, "the half bay is half a strip")
+	t.check(laid.end.x == wide and laid.size.x == HALF_BAY, "the half bay is half a strip")
 	for burnt: bool in [false, true]:
 		for part: CityKit.Part in [CityKit.pipe(true, burnt), CityKit.pipe(false, burnt)]:
 			var iron := _reach_of(part, SURE)
 			var from_the_west := part.at_the_end(false, wide) + iron.position.x
 			var from_the_east := wide - part.at_the_end(true, wide) - iron.end.x
-			t.check(from_the_west >= 0.0 and from_the_east >= 0.0 and from_the_west < CityKit.HALF_BAY * 0.5
-					and from_the_east < CityKit.HALF_BAY * 0.5,
+			t.check(from_the_west >= 0.0 and from_the_east >= 0.0 and from_the_west < HALF_BAY * 0.5
+					and from_the_east < HALF_BAY * 0.5,
 					"%s stands at either end of a house and inside it" % _name_of(part))
 	var edge := CityKit.edge()
 	t.check(edge.at_the_end(false, wide) == 0.0
@@ -511,7 +517,7 @@ func _test_a_crouched_eagle_looks_outward(t: TestRunner) -> void:
 		var inward: Array[String] = []
 		var asked := 0
 		for tiles in range(4, 15):
-			var wide := tiles * CityKit.HALF_BAY
+			var wide := tiles * HALF_BAY
 			for line in range(1, ceili(wide / CityKit.BAY)):
 				var along := line * CityKit.BAY
 				var outward := -1.0 if along <= wide - along else 1.0

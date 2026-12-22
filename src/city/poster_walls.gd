@@ -366,7 +366,7 @@ func _is_two_high(wall: Dictionary, i: int) -> bool:
 	if wall["glass"][i] or _graffiti.has_a_place_at(tiles[i]):
 		return false
 	var spread := ALL_TWO_HIGH - FIRST_TWO_HIGH + 1
-	return _day >= FIRST_TWO_HIGH + posmod(hash([_run.header().run_seed(), tiles[0], "two high"]), spread)
+	return _day >= FIRST_TWO_HIGH + posmod(hash([_run.header().run_seed(), tiles[0], "stacked"]), spread)
 
 # ------------------------------------------------------------------- dawn ---
 

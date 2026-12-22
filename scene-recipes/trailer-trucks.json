@@ -14,9 +14,9 @@
     "barriers": [{"segment":[3,5,0],"end":"a"}],
     "posters": [
       {"at":[2320,3138],"kind":"rules"},
+      {"at":[2352,3138],"kind":"wanted"},
       {"at":[2384,3138],"kind":"curfew"},
-      {"at":[2416,3138],"kind":"wanted"},
-      {"at":[2736,3138],"kind":"leader"},
+      {"at":[2768,3138],"kind":"leader"},
       {"at":[2832,3138],"kind":"uniform"},
       {"at":[2864,3138],"kind":"rules"}
     ],

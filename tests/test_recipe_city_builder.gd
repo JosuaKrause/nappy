@@ -239,7 +239,11 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	var first: Dictionary = building.stretch.buildings[0]
 	first.lot[1] = int(first.lot[1]) + 1
 	first.lot[3] = int(first.lot[3]) - 1
-	first.height = int(first.height) + 1
+	var tall := int(first.height)
+	first.height = tall + 1
+	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), building)).is_empty(),
+			"a wall that is no whole number of floors is refused")
+	first.height = tall + FrontGrid.FLOOR_TILES
 	var rebuilt := RecipeCityBuilder.build(Shipped.rows(), building)
 	var rebuilt_map: CityMap = rebuilt.map
 	t.check(_errors(rebuilt).is_empty()

@@ -624,7 +624,7 @@ static func _things_in(front: FrontReads, bay: int) -> int:
 ## `City._spawn_buildings()`'s own wiring of `is_on_home_block()`, `mark_as_her_building()` and
 ## `covered_ground_cols()` off `CityMap.home_block_coordinate()`, `map.home_tile_rect()` and `map.is_walkable()`,
 ## rather than a fixture set directly: a covered bay has nothing on its ground floor and its windows on the floors
-## over the roof before it, a house with a bay in the open has a way in, and her building has a window in every bay her
+## over the roof before it, a house of any height with a bay in the open has a way in, and her building has a window in every bay her
 ## door is not in.
 func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> void:
 	var met := {}
@@ -653,7 +653,8 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 		t.check(wrong.is_empty(), "seed %d: every front has its things in the open (%d faults, first %s)"
 				% [map.city_seed(), wrong.size(), wrong.slice(0, 3)])
 		city.free()
-	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door", "way in",
+	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
+			"low way in", "high way in",
 			"covered bays", "windows over a roof", "wholly covered"]:
 		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
 
@@ -705,8 +706,8 @@ func _faults_of_a_front(building: Building, front: FrontReads, map: CityMap, sta
 		_count(met, "wholly covered")
 		if ways_in > 0:
 			wrong.append("%s has a way in nobody can stand before" % building.lot_rect())
-	elif building.wall_tiles() > FrontGrid.FLOOR_TILES:
-		_count(met, "way in")
+	else:
+		_count(met, "low way in" if building.wall_tiles() == FrontGrid.FLOOR_TILES else "high way in")
 		if ways_in == 0:
 			wrong.append("%s has no way in" % building.lot_rect())
 	return wrong
@@ -822,7 +823,8 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 		var fire: EventInstance = fires[tile]
 		var facade := behind.facade()
 		var wall := city.map().tile_rect_to_world(behind.lot_rect())
-		# How many windows burn, each over the middle of one of the openings a fire burns in.
+		# How many windows burn, each over the middle of one of the openings a fire burns in. A house of one floor may have
+		# none beside its door or its shops, which burn themselves.
 		var middle := CityKit.window(CityKit.WindowLook.BURNT, false).openings()[0].get_center()
 		var to_burn: Array[Vector2i] = facade.windows().keys().filter(func(cell: Vector2i) -> bool:
 				return not facade.leaves_out_of_a_fire(cell))
@@ -839,7 +841,7 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 					return on_the_front.has_point(facade.windows()[cell] + middle)))
 			past_the_end = past_the_end or rect.position.x < wall.position.x \
 					or rect.end.x > wall.end.x + WINDOW_SMOKE_LEANS
-		if burning != to_burn.size() or burning == 0:
+		if burning != to_burn.size() or burning == 0 and facade.shops().is_empty() and facade.entrance() == Vector2.INF:
 			wrong_windows.append(tile)
 		if past_the_end:
 			spilled.append(tile)
