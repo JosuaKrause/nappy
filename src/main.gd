@@ -1996,7 +1996,7 @@ func _exit_tree() -> void:
 	if _sitting:
 		_sitting.atlas().release_the_loading_moments()
 
-## Gets the Compatibility renderer to compile the halo, shoreline and lost-day grey shader programs
+## Gets the Compatibility renderer to compile the halo, shoreline, sea wall and lost-day grey shader programs
 ## before their first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
 ## pipeline cache is a Forward+/Mobile (RenderingDevice) feature, and the engine's own proposal
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
@@ -2004,7 +2004,9 @@ func _exit_tree() -> void:
 ## halo material, the lost-day grey and the south water's lines (`SouthWaterTile.lines_material()`, the material its
 ## tile draws with), then are freed after the frame reaches the renderer. Their shader outputs are
 ## transparent (the water's draws a transparent colour its shader multiplies in), so the boot
-## cannot flash either probe even though both sit inside the visible canvas.
+## cannot flash either probe even though both sit inside the visible canvas. The sea wall's shaders
+## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
+## small viewport of their own, which nothing shows.
 ##
 ## **At `ground`, not off in the distance.** A canvas item outside the camera's visible rect is
 ## culled before it reaches the renderer — see M139, "one atlas for the crowd", on why an
@@ -2041,6 +2043,19 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	_pauses_with_the_game(water_probe)
 	water_probe.queue_redraw()
 
+	var wall_probe := SubViewport.new()
+	wall_probe.name = "SeaWallWarm"
+	wall_probe.size = Vector2i(2, 2)
+	wall_probe.gui_disable_input = true
+	wall_probe.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for drawing in SeaWallSplash.warm_materials():
+		var cover := ColorRect.new()
+		cover.size = Vector2(wall_probe.size)
+		cover.material = drawing
+		wall_probe.add_child(cover)
+	add_child(wall_probe)
+	_pauses_with_the_game(wall_probe)
+
 	# The grey a lost day's beat reads the screen with: it draws the pixel under it as it is.
 	var grey_probe := Node2D.new()
 	grey_probe.name = "GreyWarm"
@@ -2055,6 +2070,7 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	await get_tree().process_frame
 	halo_probe.queue_free()
 	water_probe.queue_free()
+	wall_probe.queue_free()
 	grey_probe.queue_free()
 
 ## The developer's furniture over the run — see `DebugReadout`, which is handed the run's
