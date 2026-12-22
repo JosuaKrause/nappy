@@ -15,6 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_distance_to_spine_of_a_point(t)
 	_test_distance_to_spine_of_a_segment(t)
 	_test_a_shape_reaches_over_a_rect(t)
+	_test_the_point_of_a_shape_nearest_another(t)
 	_test_collision_shape_types_and_sizes(t)
 	_test_band_reduces_to_a_point_under_its_own_radius(t)
 	_test_every_catalogue_row_agrees_with_its_shape(t)
@@ -57,6 +58,16 @@ func _test_distance_to_spine_of_a_point(t: TestRunner) -> void:
 			"on a point's own spine (the origin) is zero")
 	t.check(is_equal_approx(shape.distance_to_spine(Vector2(3.0, 4.0)), 5.0),
 			"off it is the plain Euclidean distance, whatever the shape's own radius is")
+
+## The point of a body nearest another: on its edge toward a point outside it, the point itself where the body covers it.
+func _test_the_point_of_a_shape_nearest_another(t: TestRunner) -> void:
+	var disc := GroundShape.point(10.0)
+	t.check(disc.nearest_to(Vector2(30, 0), Vector2.ZERO).is_equal_approx(Vector2(10, 0)), "a disc's edge toward the point")
+	t.check(disc.nearest_to(Vector2(3, 4), Vector2.ZERO).is_equal_approx(Vector2(3, 4)), "a point it covers is its own")
+	var long := GroundShape.segment(40.0, 5.0)
+	t.check(long.nearest_to(Vector2(20, 50), Vector2.ZERO).is_equal_approx(Vector2(20, 5)), "beside a segment, straight across")
+	t.check(long.nearest_to(Vector2(0, 100), Vector2(0, 10), Vector2.DOWN).is_equal_approx(Vector2(0, 55)),
+			"past the end of one lying the other way, its rounded end")
 
 ## Asked of a rect 12 by 8 px round the origin: from its side, past its corner, from inside, and of a
 ## segment whose ends are both well off it.

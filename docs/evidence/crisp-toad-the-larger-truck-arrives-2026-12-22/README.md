@@ -11,10 +11,10 @@ nobody of the crowd is on the near sidewalk, where they would walk through the m
 heading west across from the seventh tile of a ten-tile front; the game's truck comes from either end by chance, and the fire can be on any
 tile.
 
-**The house is the old one.** The player, of this clip (inbox #2610), direct quote: "The firetruck mock up used the old facade. The
+**The house is the old one.** The player, of this clip (inbox #2610 in quiet-quail), direct quote: "The firetruck mock up used the old facade. The
 burning windows need to be redone as well". The clip's house wears the old front and the old fire. Their yes (inbox #2608 in
-dappled-stork) stands for the arrival: the truck, the men, the hose and the water. A new clip before a house with the new front, with a
-fire made for its windows, is being made on the branch `art-the-fire-in-the-new-fronts-windows`.
+dappled-stork) stands for the arrival: the truck, the men, the hose and the water. The same arrival before a house with the new front,
+with a fire made for its windows, is in `docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/`.
 
 | File | What it shows |
 |---|---|

@@ -166,6 +166,14 @@ func tiles_under(grid: TileGrid, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> 
 func covers(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
 	return distance_to_spine((point - at).rotated(-axis.angle())) <= _radius
 
+## **The point of this shape's own body nearest `point`**, when it is placed at `at`, lying along `axis`: `point`
+## itself where the body covers it. Asked of a point or a segment, as `reaches_over()` is.
+func nearest_to(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Vector2:
+	assert(_kind != Kind.RECT, "a building's lot is asked of its tiles")
+	var along := axis.normalized()
+	var on_spine := at + along * clampf((point - at).dot(along), -_half_length, _half_length)
+	return on_spine + (point - on_spine).limit_length(_radius)
+
 ## **Whether this shape's own body reaches over `ground`**, a world rect, when it is placed at `at`, lying
 ## along `axis`: exact for any `axis`, and false where the two only touch. Asked of a point or a segment, the
 ## shapes a standing body has; a building's rectangle has no spine to measure from.

@@ -959,9 +959,9 @@ func _dog_walker() -> EventDef:
 	# stated as one row; a cap in single figures makes it a coin flip. Repeats are fine, and
 	# `EVENT_SPACING_SAME` answers two of them thirty pixels apart.
 	row.drawn(4.5, 26)
-	# **Thought**: his dog barks: a noise to cross away from, and fine from across the street; its
+	# **Thought**: his dog barks: a noise on her sidewalk to cross away from; its
 	# bursts travel with him, so there is no beat to time a pass by (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"dog"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"dog"))
 	return row.build()
 
 ## The sidewalk, taken. A cafe spilling out of its frontage: chairs, tables, conversation, and no
@@ -1000,9 +1000,9 @@ func _cafe_tables() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: chairs and voices: a noise to cross away from and fine from across the street; no
+	# **Thought**: chairs and voices: a noise on her side of the street to cross away from; no
 	# pass to time (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"cafe"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"cafe"))
 	return row.build()
 
 ## Parked beside the road, hazards going, half unloaded. Constant and stationary: the plain obstacle the
@@ -1037,9 +1037,9 @@ func _delivery_van() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"delivery_van"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## A park spoiler, and a pleasant one. Nothing about it is threatening; it is simply interesting,
@@ -1078,9 +1078,9 @@ func _busker() -> EventDef:
 	# only calm ground there is, and the calm ground the day keeps clear refuses every one that
 	# would reach it.
 	row.drawn(2.0, 10)
-	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
+	# **Thought**: a noise on her side of the street to cross away from; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"musician"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"musician"))
 	return row.build()
 
 ## The widest body in Act I. It fills the sidewalk band it stands on, which makes it a **wall**
@@ -1110,9 +1110,9 @@ func _construction() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"roadworks"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## **A utility crew at work on the sidewalk: their van, an open manhole in a yellow guard frame, a worker
@@ -1153,9 +1153,9 @@ func _repair_van() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"repair_van"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## Audible from streets away, moving fast down an arterial road, and it parks at the fire
@@ -1478,9 +1478,9 @@ func _market_stall() -> EventDef:
 	#   musician's), and moved by the scaling pass.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.00098)
-	# **Thought**: a noise to cross away from and fine from across the street (lesson 2's stall);
+	# **Thought**: a noise on her side of the street to cross away from (lesson 2's stall);
 	# timing a pass is the man shouting's lesson, not its (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"market_stall"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"market_stall"))
 	return row.build()
 
 ## The loudest thing in act I, and it is a man tidying a park.
@@ -1544,9 +1544,9 @@ func _leaf_blower() -> EventDef:
 	#   off by more than a factor of two.
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0006)
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.3)
-	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
+	# **Thought**: a noise on her side of the street to cross away from; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"leaf_blower"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"leaf_blower"))
 	return row.build()
 
 ## Pigeons off the sidewalk all at once: standing on the ground long before she is near, then up as
@@ -1663,9 +1663,9 @@ func _pigeon_flock() -> EventDef:
 	# - open ground, 0.0038: rare on open ground (its share there against the street
 	#   musician's), and moved by the scaling pass.
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0038)
-	# **Thought**: a flock that bursts up and settles: fine from across the street, no sidewalk to
+	# **Thought**: a flock that bursts up and settles: to keep away from, no sidewalk to
 	# cross to for it and no beat to time (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().fine_across().called(&"pigeons"))
+	row.thought(ThoughtSpec.to_avoid().called(&"pigeons"))
 	return row.build()
 
 ## **The first thing in the game that can end your day, and it arrives on day 2.**
@@ -1764,9 +1764,9 @@ func _ice_cream_van() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
+	# **Thought**: a noise on her side of the street to cross away from; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"ice_cream_van"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"ice_cream_van"))
 	return row.build()
 
 ## **A food cart at the kerb, the vendor at the grill under a striped umbrella** *(minty-hedgehog 13:
@@ -1812,9 +1812,9 @@ func _food_cart() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: its field is under the walking decay and it leaves her a lane: a pinch she squeezes
-	# past (lesson 7's) (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_with_room().called(&"food_cart"))
+	# **Thought**: none: its field is under the walking decay and it leaves her a lane, a pinch she squeezes
+	# past (lesson 7's), and no thought says that a thing is harmless (`SeenCase`).
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## A box lorry reversing across the sidewalk into a yard, beeper going. Act I's second lethal thing,
@@ -1902,8 +1902,7 @@ func _chatting_mother() -> EventDef:
 	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_a_blocks_footway()).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
-	# **Thought**: none: neither harmless line is true of her (her hold reaches 48px and
-	# costs a 5s stop, and her field is under the walking decay), and a passer-by is neither to avoid
+	# **Thought**: none: her field is under the walking decay, and a passer-by is neither to avoid
 	# nor to point at (inbox #2066 in velvet-kestrel); her own lesson has no words yet.
 	row.thought(ThoughtSpec.none())
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
@@ -2841,8 +2840,10 @@ func _military_convoy() -> EventDef:
 	# are this row too, handed to the director by its plan (`DaySpec.hands_the_director()`).
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 1)
-	# **Thought**: keep away only: never timed and never crossed for (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().called(&"convoy"))
+	# **Thought**: none: it drives down the road and never stands on her side of the street (inbox #2578 in plush-magpie),
+	# and coming at 120 px/s it is at her within a second of being seen, too soon for a thought to be acted on. Its badge
+	# warns of it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## The widest hard seal: placed every morning from act IV on across a street off the day's route
@@ -3016,8 +3017,8 @@ func _car_accident() -> EventDef:
 		row.lethal(LethalSpec.at_its_core())
 		row.field(gaps.holding_to(CAR_ACCIDENT_LETHAL_INNER_RADIUS))
 		row.warning(WarningSpec.lasting(1.2))
-	# **Thought**: day 2's loud crash in the route's mouth: keep away, and *not that way* where it is
-	# what shuts the street; never timed and never crossed for (inbox #2066 in velvet-kestrel).
+	# **Thought**: day 2's loud crash in the route's mouth: keep away, where her
+	# way leads into it; never timed and never crossed for (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().called(&"crash"))
 	return row.build()
 
@@ -3073,9 +3074,9 @@ func _skip() -> EventDef:
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"dumpster"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## The other half of the same soft seal: boards over the far footway. `pavement_side` stays `ANY`
@@ -3090,9 +3091,9 @@ func _scaffolding() -> EventDef:
 			.as_a_spread())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"scaffolding"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## A hard seal: a crater with water across the asphalt and a municipal barrier at each kerb, "the
@@ -3154,9 +3155,9 @@ func _moving_van() -> EventDef:
 	row.warning(WarningSpec.lasting(0.9))
 	# Over `GroundShape.BAND_RADIUS`, so it is the one stationary-vehicle row whose shape is a
 	# segment rather than a point — see `EventInstance.solid_axis()`.
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"moving_van"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## A hard seal, acts II-IV: a car burnt to the shell, `BURNT_SHELL`'s charred palette moved onto a
@@ -3173,9 +3174,9 @@ func _burnt_out_car() -> EventDef:
 			.across_its_street())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
-	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
-	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet().called(&"burnt_car"))
+	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
+	# where it leaves her none cross the street answers it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## A hard seal, acts II-IV: rubble spilled frontage to frontage. Single-copy geometry like

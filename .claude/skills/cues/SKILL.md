@@ -204,7 +204,16 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 **Every thought bubble teaches one true lesson** (inbox #2066 in velvet-kestrel): every possible bubble is judged for the lesson it teaches and how, and one that teaches nothing or a wrong lesson is not raised or is altered until it teaches one. Before a bubble is added, or its trigger or its picture is widened, its case is written down in `docs/EVENTS.md`, "What each thought teaches": what the player knows or does after it, and how the picture, the sign and the words each say that.
 
-*The orchestrator's readings of those words, open to the player's overturn:* a bubble teaches nothing or a wrong lesson when its lesson is false for that thing; when its picture shows a part that is not the lesson (the picture is the part of the thing that is the lesson, the source of the noise for a thing to avoid and the obstacle for a harmless one, never a figure who only stands beside it: the dog and not the walker who holds its lead); when she cannot act on it in the time it gives; or when the thought that follows undoes it. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. **A row declares which thought it may raise, or none** (`ThoughtSpec`, written in the catalogue under a `# **Thought**:` comment with its reason), and a thing is named only by the cases its row declares: no thought comes from a rule that sorts every row alike (**events**, "Adding a row").
+*The orchestrator's readings of those words, open to the player's overturn:* a bubble teaches nothing or a wrong lesson when its lesson is false for that thing; when its picture shows a part that is not the lesson (the picture is the part of the thing that is the lesson, the source of the noise, never a figure who only stands beside it: the dog and not the walker who holds its lead); when she cannot act on it in the time it gives; or when the thought that follows undoes it. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. **A row declares which thought it may raise, or none** (`ThoughtSpec`, written in the catalogue under a `# **Thought**:` comment with its reason), and a thing is named only by the cases its row declares: no thought comes from a rule that sorts every row alike (**events**, "Adding a row").
+
+**A thought about a thing in the street, or a guard's door, comes only for what she sees, ahead of her on her own side of the street she walks, and has to act on**
+(inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
+corner she has not turned, at the picture's edge in part or seen before and gone, nor one she is already walking away from
+(crossing the street at a slant, she has it ahead of her still). The thoughts about where she is or goes
+(turn back, wrong way, the crosswalk, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
+harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
+wrong (inbox #2593 in tiny-pelican).
+`tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, to herself, stands in a
@@ -238,7 +247,7 @@ stripes excepted: they are a glyph of their own, since the street's own tiles di
 bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
 woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines beside a thing she has seen that is to be kept away from or is not on her way say *this is noise, keep off* (a harmless one has none, and a thing to cross for carries an arrow in their place, below), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
+sound lines beside a thing she has seen that is to be kept away from say *this is noise, keep off* (a thing to cross for carries an arrow in their place, below), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
 barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, the slim blue arrow beside the park tree on day 1 for the way to the park (the route's next step, at both its moments; day 2's tree stands alone, so the player is weaned gradually, inbox #2417 in golden-raven), and a how-to (the crosswalk, the hut) has
 nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
 **on** the crosswalk, from her sidewalk to the far one, which says *do this move*. **A thing to cross for
