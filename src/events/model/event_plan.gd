@@ -42,11 +42,9 @@ var _mast_id := ""
 var _silenced := false
 
 ## **A plan that comes again** (`repeats()`): seconds from one of its instances coming to the
-## next, and seconds from one being done to the next coming (`EventDef.comes_again_every()`,
-## `repeat_after`, the row's unless a placement gives this plan its own, as each of the building's
-## vents has its own period). Streaming keeps the clock they set (`EventStreaming`).
+## next (`EventDef.comes_again_every()`, the row's unless a placement gives this plan its own, as each
+## of the building's vents has its own period). Streaming keeps the clock they set (`EventStreaming`).
 var _repeat_every := 0.0
-var _repeat_after := 0.0
 ## Seconds from the start of the walk to its first instance coming (`come_first_in()`), so plans that
 ## come again on clocks of their own start out of step. 0 for a plan whose instance may be in the
 ## world at once, which is every plan that does not repeat.
@@ -78,14 +76,13 @@ func _init(definition: EventDef, at: Vector2,
 	_path = route
 	if definition:
 		_repeat_every = definition.comes_again_every()
-		_repeat_after = definition.comes_again_after()
 		_set_off_by_a_place = definition.is_set_off_by_a_place()
 		_lethal_and_standing = definition.ends_the_day() and not definition.pursues()
 
-## Whether this plan's instance comes again once it is done (`comes_again_every()`,
-## `comes_again_after()`, or on her next step onto its ground, `comes_whenever_she_steps_on_it()`).
+## Whether this plan's instance comes again once it is done (`comes_again_every()`, or on
+## her next step onto its ground, `comes_whenever_she_steps_on_it()`).
 func repeats() -> bool:
-	return _repeat_every > 0.0 or _repeat_after > 0.0 or comes_whenever_she_steps_on_it()
+	return _repeat_every > 0.0 or comes_whenever_she_steps_on_it()
 
 ## **Makes a plan a place sets off come each time she steps onto `ground`** (world space), from its
 ## start, rather than once she is near where it starts: the masked man, whom the door she takes to
@@ -854,11 +851,6 @@ func come_again_every(seconds: float) -> void:
 ## a plan that does not come again on a clock.
 func comes_again_every() -> float:
 	return _repeat_every
-
-## Seconds from one of its instances being done to the next coming (`EventDef.comes_again_after()`),
-## 0 for a plan that does not wait on its last instance.
-func comes_again_after() -> float:
-	return _repeat_after
 
 ## Makes its first instance come `seconds` from the start (`first_comes_in()`), so plans that come
 ## again on clocks of their own start out of step: the building's vents, its explosions.

@@ -39,9 +39,6 @@ class StreamedPlan:
 	## Seconds until the plan's instance next comes; nothing streams it in before then. 0 for a
 	## plan whose instance may be in the world now, which is every plan that does not come again.
 	var comes_in := 0.0
-	## Set the frame a wait on the plan's last instance begins, so that frame is not counted off
-	## the wait.
-	var waits_from_now := false
 
 ## What streaming keeps of each plan it has streamed in or that comes again. A plan without an entry
 ## is not in the world and waits for nothing.
@@ -469,8 +466,7 @@ func _mark_plan_spent(instance: EventInstance) -> void:
 # each time she opens their middle door, and the explosions outside come on theirs.
 
 ## Counts every repeating plan's clock down and brings back each whose time has come: a vent its
-## period after its last blow began (`comes_again_every()`), one that waits on its last its wait after
-## that one started leaving (`comes_again_after()`), and one sited at her (`comes_where_she_stands()`) where
+## period after its last blow began (`comes_again_every()`), and one sited at her (`comes_where_she_stands()`) where
 ## she stands now. A row
 ## from outside the walls (`FieldSpec.through_walls()`) is shown by the world as it comes
 ## (`WorldContext.bang_outside()`), whether or not there is anybody for its charge to stand on.
@@ -484,13 +480,8 @@ func bring_back_what_repeats(delta: float) -> void:
 		# counted from its deletion would be the stated one plus however long that took.
 		if entry.live != null and (entry.live.is_on_its_way_out() or entry.live.is_gone()):
 			_done_for_now(plan)
-		if entry.waits_from_now:
-			entry.waits_from_now = false
-			continue
-		# A plan a place sets off is set off by her reaching its place (`SetOffWatch`), not by its
-		# clock: the clock only says when it may come (`may_set_off()`).
+		# A plan a place sets off comes by what she does (`SetOffWatch`) and has no clock.
 		if plan.is_set_off_by_a_place():
-			entry.comes_in = maxf(entry.comes_in - delta, 0.0)
 			continue
 		entry.comes_in -= delta
 		if entry.live != null or entry.comes_in > 0.0:
@@ -505,13 +496,12 @@ func bring_back_what_repeats(delta: float) -> void:
 		stream_in(plan)
 
 ## **Whether a plan a place sets off may come now** (`EventPlan.is_set_off_by_a_place()`,
-## `SetOffWatch`): placed and not spent, its instance not in the world, and, for one that comes again,
-## its wait since the last one run.
+## `SetOffWatch`): placed and not spent, and its instance not in the world.
 func may_set_off(plan: EventPlan) -> bool:
 	if plan.is_spent() or not plan.is_placed():
 		return false
 	var entry: StreamedPlan = _state.get(plan)
-	return entry == null or (entry.live == null and entry.comes_in <= 0.0)
+	return entry == null or entry.live == null
 
 ## **Brings a plan a place set off into the world**, where its warning pointed, once the warning has
 ## run (`SetOffWatch`): created where it starts, told it came under a warning, its telegraph spent
@@ -561,13 +551,9 @@ func find_what_repeats() -> void:
 
 ## A repeating plan whose instance is done, made ready to come again: the instance is let go — a
 ## leaving one walks on out of sight on its own, retired when it is finished — the plan's own body
-## is given back, it will start over from where every instance of it starts, and a wait on its last
-## one (`comes_again_after()`) begins now.
+## is given back, and it will start over from where every instance of it starts.
 func _done_for_now(plan: EventPlan) -> void:
 	var entry := _entry_of(plan)
 	entry.live = null
 	world.map().release_obstruction(plan.get_instance_id())
 	plan.leave_the_world(EventSave.aged(plan.arrives_aged()))
-	if plan.comes_again_after() > 0.0:
-		entry.comes_in = maxf(entry.comes_in, plan.comes_again_after())
-		entry.waits_from_now = true
