@@ -123,12 +123,16 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## Where a row that comes down her own line (`cyclist`, `loose_dog`) is created: just out of sight in
 ## `direction` from her (`SpawnSiting.just_out_of_sight()`), on the nearest ground
 ## `def.ground_kinds()` names — a sidewalk or a square — still out of sight there, **and from which its
-## way back toward her is open until it is in her view** (`SpawnSiting.comes_into_view()`): a place just
-## behind a body standing on the sidewalk is passed over for the next one, since a badge pointing at it
-## would come down with nothing after it ("a badge shouldn't disappear before the entity is visible",
-## minty-dolphin #852). Moved sideways first, within `_lateral_tiles()`, and where there is none level
+## way to her is open** (`SpawnSiting.comes_to_her()`): "when placing something ahead of the player it should take
+## possible paths into account" (inbox #2481 in cozy-puffin), so nothing behind a closure or a body is a place.
+## Moved sideways first, within `_lateral_tiles()`, and where there is none level
 ## with that point — the carriageway of a cross street is ahead — further down her line, within
 ## `_further_tiles()`, never nearer. `Vector2.INF` where there is none.
+##
+## **It crosses the road only where her own side has no ground for it**: once a place on her sidewalk is passed over
+## because it is taken or its way to her is shut, the places over the road from her
+## (`StreetSection.is_across_the_road()`) are out, and there is none where her side has no other. "Also biker should be
+## on the same side of the road not the other side" (PLAYTEST-34 4).
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
 ## that said *from there* keeps saying it: she answers it by crossing the street or turning, and a
@@ -154,7 +158,7 @@ static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction:
 		return _down_her_line(siting, map, row, footprint, mover, her, direction)
 
 ## The siting a place down her line is asked of: over `map` against `in_view`, with a navigator of that map, which
-## the way from the place into her view is asked of (`SpawnSiting.comes_into_view()`).
+## the way from the place to her is asked of (`SpawnSiting.comes_to_her()`).
 static func _siting_down_her_line(map: CityMap, in_view: VisibleView) -> SpawnSiting:
 	return SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return in_view)
 
@@ -166,18 +170,25 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 		return ahead
 	var grid := map.grid()
 	var across := Vector2(-direction.y, direction.x)
-	# The lines down her street with no place level with `ahead`, by how far to her side each is, the nearest
-	# first: looked at again further down. A line whose way into her view is shut is dropped: a place further
-	# down it comes back along the same shut way.
+	var street := map.lattice().streets(absf(direction.y) > absf(direction.x))
+	var hers := _across_the_streets(street, her)
+	# The lines down her street with no ground of the row's level with `ahead`, by how far to her side each is, the
+	# nearest first: looked at again further down. A line whose way to her is shut is dropped: a place further down
+	# it comes back along the same shut way.
 	var lines := PackedFloat64Array()
+	var her_side_is_shut := false
 	for step in _lateral_tiles(map) + 1:
 		for side: float in [1.0, -1.0]:
 			var beside := side * _tiles_on(grid, ahead, across * side, step)
 			var at := ahead + across * beside
-			if not _may_stand(siting, asked, map, row, at):
-				lines.append(beside)
-			elif siting.comes_into_view(asked, at, -direction):
-				return at
+			var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
+			if not (over_the_road and her_side_is_shut):
+				if not _is_a_place(siting, asked, map, row, at):
+					lines.append(beside)
+				elif _comes_from(siting, asked, at, direction):
+					return at
+				elif not over_the_road:
+					her_side_is_shut = true
 			if step == 0:
 				break
 	for further in range(1, _further_tiles(map) + 1):
@@ -185,13 +196,31 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 		var i := 0
 		while i < lines.size():
 			var at := level + across * lines[i]
-			if not _may_stand(siting, asked, map, row, at):
+			var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
+			if over_the_road and her_side_is_shut:
+				lines.remove_at(i)
+			elif not _is_a_place(siting, asked, map, row, at):
 				i += 1
-			elif siting.comes_into_view(asked, at, -direction):
+			elif _comes_from(siting, asked, at, direction):
 				return at
 			else:
+				her_side_is_shut = her_side_is_shut or not over_the_road
 				lines.remove_at(i)
+		if lines.is_empty():
+			break
 	return Vector2.INF
+
+## The coordinate across the streets `street` is a section of that the place `at` lies in.
+static func _across_the_streets(street: StreetSection, at: Vector2) -> int:
+	return street.coordinate_at(at.x if street.runs_up() else at.y)
+
+## Ground of `row`'s own kind, wholly out of her sight there: whether it is open is `_comes_from()`'s.
+static func _is_a_place(siting: SpawnSiting, asked: SpawnSiting.Ask, map: CityMap, row: EventDef, at: Vector2) -> bool:
+	return row.stands_on(map.tile_at(map.world_to_tile(at))) and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at)
+
+## Whether the place `at`, `direction` from her, is open to the row and its way back to her is.
+static func _comes_from(siting: SpawnSiting, asked: SpawnSiting.Ask, at: Vector2, direction: Vector2) -> bool:
+	return siting.allows(SpawnSiting.Rule.OPEN_TO_IT, asked, at) and siting.comes_to_her(asked, at, -direction)
 
 ## **How far from `from` the same part of the tile `tiles` on is, the way `way` goes**, in px: tiles across a street
 ## are not all one size, so a place as far into each of them is not a step of one length (`TileGrid`). Counted

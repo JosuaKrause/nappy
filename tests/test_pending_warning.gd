@@ -7,6 +7,8 @@ func run(t: TestRunner) -> void:
 	_test_it_is_moved_to_the_far_lane_of_the_widest_street(t)
 	_test_it_is_moved_down_her_line_tile_by_tile(t)
 	_test_it_is_not_just_behind_a_body(t)
+	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
+	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
 	_test_it_is_not_on_a_line_beside_her_view(t)
 	_test_the_route_runs_past_her_at_the_side_of_the_map(t)
 
@@ -41,7 +43,7 @@ func _test_it_is_moved_down_her_line_tile_by_tile(t: TestRunner) -> void:
 	var place := PendingWarning.down_her_line(map, row, her, Vector2.DOWN)
 	t.check(place == Vector2(628.0, 656.0), "the cyclist is created in the middle of that tile, at 628, 656 (%s)" % place)
 
-## **The place is never one he cannot ride into her view from** (minty-dolphin #852): with a body on the tile between
+## **The place is never one he cannot ride to her from** (inbox #2481 in cozy-puffin): with a body on the tile between
 ## the place in her lane and the edge of her view, he is created level with it in the lane beside; with a body in
 ## both lanes there is none, however far down her line there is sidewalk behind them. She walks down the first
 ## of two lanes of sidewalk.
@@ -60,6 +62,59 @@ func _test_it_is_not_just_behind_a_body(t: TestRunner) -> void:
 	map.obstruct_tiles(2, [before + Vector2i.RIGHT])
 	t.check(PendingWarning.down_her_line(map, row, her, Vector2.DOWN) == Vector2.INF,
 			"and with one in each lane there is no place for him")
+
+## **Wherever between them the body stands**, from the edge of her view to the tile before hers, he comes down the
+## lane beside; one on the tile behind her leaves him in her own.
+func _test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var row := Shipped.rows().by_id("cyclist")
+	var column := lattice.up().start_of(1)
+	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
+	var here := Vector2i(column, 5)
+	var her := map.tile_to_world(here)
+	var place := map.world_to_tile(PendingWarning.down_her_line(map, row, her, Vector2.DOWN))
+	var moved := 0
+	for on in range(here.y + 1, place.y):
+		map.obstruct_tiles(1, [Vector2i(column, on)])
+		moved += int(map.world_to_tile(PendingWarning.down_her_line(map, row, her, Vector2.DOWN)) == place + Vector2i.RIGHT)
+	t.check(place.x == column and place.y > here.y + 1 and moved == place.y - here.y - 1,
+			"a body on any of the %d tiles between them moves him to the lane beside (%d)" % [place.y - here.y - 1, moved])
+	map.obstruct_tiles(1, [here + Vector2i.UP])
+	t.check(map.world_to_tile(PendingWarning.down_her_line(map, row, her, Vector2.DOWN)) == place,
+			"and one behind her does not")
+
+## **He is on her side of the road** (PLAYTEST-34 4), the street up the screen and the one across it alike, from the
+## sidewalk on either side: with a body in each lane of her sidewalk, in his way or on the very place, there is no place
+## for him, although the sidewalk over the road is open; with no sidewalk on her side at all he comes down that one.
+func _test_it_crosses_the_road_only_where_her_side_has_no_ground(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var row := Shipped.rows().by_id("cyclist")
+	for vertical: bool in [true, false]:
+		var street := lattice.streets(vertical)
+		var way := Vector2.DOWN if vertical else Vector2.RIGHT
+		for lanes: Array in [[0, 1], [street.width() - 1, street.width() - 2]]:
+			var map := CityMap.new(lattice, lattice.box_rect(Vector2i(2, 2)).end)
+			map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+			Lattices.lay_a_street(map, Vector2i(street.start_of(1), 0) if vertical else Vector2i(0, street.start_of(1)),
+					map.size_in_tiles().y if vertical else map.size_in_tiles().x, vertical)
+			var on := func(lane: int, along: int) -> Vector2i:
+				return Vector2i(street.start_of(1) + lane, along) if vertical else Vector2i(along, street.start_of(1) + lane)
+			var here: Vector2i = on.call(lanes[0], 3)
+			var her := map.tile_to_world(here)
+			var plain := map.world_to_tile(PendingWarning.down_her_line(map, row, her, way))
+			var along := plain.y if vertical else plain.x
+			t.check(plain == on.call(lanes[0], along), "he comes down her own lane (%s)" % plain)
+			for short: int in [0, 2]:
+				map.obstruct_tiles(1, [on.call(lanes[0], along - short), on.call(lanes[1], along - short)])
+				t.check(PendingWarning.down_her_line(map, row, her, way) == Vector2.INF,
+						"her sidewalk shut %d tiles before the place, he does not come down the other one" % short)
+				map.release_obstruction(1)
+			for lane: int in lanes:
+				for tile in range(4, (map.size_in_tiles().y if vertical else map.size_in_tiles().x)):
+					map.set_tile(on.call(lane, tile), GameEnums.TileType.BUILDING)
+			var over := map.world_to_tile(PendingWarning.down_her_line(map, row, her, way))
+			t.check(street.is_across_the_road(here.x if vertical else here.y, over.x if vertical else over.y),
+					"with no sidewalk ahead on her side he comes down the one over the road (%s)" % over)
 
 ## **Nor one on a line that passes her view by**: walking across, with the one strip of sidewalk seven tiles above
 ## her, further than her view reaches up, he would ride past where she cannot see him; three tiles above, he is

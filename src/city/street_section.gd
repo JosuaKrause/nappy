@@ -186,6 +186,15 @@ func road_end() -> int:
 func is_road(offset: int) -> bool:
 	return offset >= _sidewalk and offset < _width - _sidewalk
 
+## **Whether the road of a street lies between the sidewalk tile `one` and `other`**, two coordinates across the
+## streets: `other` on that street's far sidewalk or further off that way. False where `one` is on no sidewalk (on a
+## road, in a block), since it then has no side of a road to be on.
+func is_across_the_road(one: int, other: int) -> bool:
+	var offset := offset_at(one)
+	if offset < 0 or is_road(offset):
+		return false
+	return other - one >= road_end() - offset if offset < road_start() else one - other > offset - road_start()
+
 ## How far into its own sidewalk `offset`, a sidewalk's tile, lies: `0` for the low tile of either.
 func into_sidewalk(offset: int) -> int:
 	return offset if offset < _sidewalk else offset - road_end()

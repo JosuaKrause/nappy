@@ -560,7 +560,7 @@ func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: 
 ## with a leaf blower stands on her sidewalk ahead, so that from the middle of every tile he would be created with
 ## room before it, and from some places between the middles just behind it. Walking north on `_street()`, from her
 ## tile and the ones on: where he is sited, from every second pixel she may walk to straight on, back and to the
-## road under his badge, the arrival's own calls give a route that brings him into her view.
+## road under his badge, the arrival's own calls give a route that brings him as far as her.
 func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) -> void:
 	var map := _street()
 	var body := _on_her_sidewalk(HER_ROW - 10)
@@ -576,7 +576,6 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 			continue
 		sited += 1
 		var def := due[0] as EventDef
-		var box := EventFootprints.footprint_of(def)
 		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT]:
 			for on in range(0, int(Tuning.WALK_SPEED * def.warned_for()), 2):
 				var later := her + way * float(on)
@@ -588,11 +587,10 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 				if place != Vector2.INF:
 					path = navigator.trim(PendingWarning.route_down_her_line(map, place, later, Vector2.UP),
 							EventInstance.mover_for(def))
-				if path.size() < 2 or path[0].distance_to(path[1]) \
-						<= VisibleView.around(later, null).comes_into_view_after(path[0], Vector2.DOWN, box):
+				if path.size() < 2 or path[1].y < later.y:
 					never_came += 1
 	t.check(sited > 0 and asked > 0, "he is sited with the body ahead (%d tiles, %d places asked)" % [sited, asked])
-	t.check(never_came == 0, "and comes into her view from every one of them (%d without)" % never_came)
+	t.check(never_came == 0, "and comes as far as her at every one of them (%d without)" % never_came)
 
 ## **A cyclist is not sited where her walking on under his badge brings his route into a region door's clear
 ## ground**, which the arrival refuses as the siting does (`EventDirector.clear_to_send()`): a door stands across

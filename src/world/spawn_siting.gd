@@ -266,19 +266,17 @@ func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
 		return allows(Rule.OPEN_TO_IT, asked, _map.tile_to_world(tile))
 	return _map.is_clear_today(tile, asked.mover)
 
-## **Whether a thing created at `at` and going `way` (unit) comes into her view before anything solid stops
-## it**: the way is open to it, its body's reach included, until any of what it draws is in the view of
-## `asked`, and `INTO_VIEW` further. False where its way passes the view by. What a warning promises: a
-## thing created behind a solid, or on a line that never meets her view, is a badge with nothing after it.
-func comes_into_view(asked: Ask, at: Vector2, way: Vector2) -> bool:
-	var after := asked.view.comes_into_view_after(at, way, asked.box)
-	if after == INF:
+## **Whether a thing created at `at` and going `way` (unit) comes to her**: its way crosses her view, and is open to
+## it, its body's reach included, until it is level with her. What closes the way behind her is not asked, and one
+## that passes her view by never comes. *("He's only placed where his way to her is open, with nothing beyond a closed
+## street considered. -- yes please", inbox #2481 in cozy-puffin.)* It holds what a warning promises too: a thing
+## stopped before her view is a badge with nothing after it (minty-dolphin #852).
+func comes_to_her(asked: Ask, at: Vector2, way: Vector2) -> bool:
+	var seen_after := asked.view.comes_into_view_after(at, way, asked.box)
+	if seen_after == INF:
 		return false
-	return _navigator.is_open_way(at, at + way * (after + INTO_VIEW), asked.mover)
-
-## How far into her view a thing has to have open ground to come (`comes_into_view()`), in px: about a figure's
-## width, so that some of it is seen and not only its first pixel.
-const INTO_VIEW := 32.0
+	# On a slant it can cross a corner of her view past her level: then it is asked that far.
+	return _navigator.is_open_way(at, at + way * maxf((asked.her - at).dot(way), seen_after), asked.mover)
 
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:

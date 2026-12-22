@@ -19,7 +19,9 @@ extends RefCounted
 ## **And of the check itself**, on the same ground, from `ASKS` places a city on the sidewalks, each
 ## asked of a director of its own: how often he is sited, how long the ask takes, and, for each time
 ## he is sited, whether one of `ARRIVALS` places she can stand on within the badge's reach, drawn
-## anywhere in their tiles and not at their middles, has no way to bring him (`_comes()`).
+## anywhere in their tiles and not at their middles, has no way to bring him as far as her (`_comes()`); and of the
+## route he is sited on, whether it is cut before it is level with her (`sited short of her`) and whether the road of
+## the street she is on a sidewalk of lies between it and her (`sited over the road`).
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const THE_FINDINGS_SEED := 1147869818
@@ -134,7 +136,8 @@ static func _drawn(instance: EventInstance) -> Rect2:
 ## asks what the arrival would find from `ARRIVALS` places she can be at by then.
 func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 	for key: String in ["asked", "sited", "sited usec", "refused usec", "worst usec", "sited with a hole", "arrivals",
-			"no place", "stuck at his place", "cut before her view"]:
+			"no place", "stuck at his place", "cut before her view", "cut before her", "sited short of her",
+			"sited over the road"]:
 		counts[key] = 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("merry-owl:asks:%d" % city_seed)
@@ -174,6 +177,8 @@ func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 		counts["sited"] += 1
 		var path: PackedVector2Array = due[1]
 		var direction := (path[0] - path[1]).normalized()
+		counts["sited short of her"] += int((path[1] - her).dot(direction) > 0.0)
+		counts["sited over the road"] += int(_the_road_is_between(map, her, path[0], direction))
 		var hole := false
 		var tried := 0
 		while tried < ARRIVALS:
@@ -202,7 +207,7 @@ static func _in_the_tile(map: CityMap, tile: Vector2i, rng: RandomNumberGenerato
 	return ground.position + Vector2(rng.randf(), rng.randf()) * ground.size
 
 ## What is wrong with his arrival for her at `her` and the camera showing `seen`, by the arrival's own calls
-## (`EventsAhead._warn_down_her_line()`), or "" where he comes into her view.
+## (`EventsAhead._warn_down_her_line()`), or "" where he comes as far as her.
 static func _comes(map: CityMap, navigator: Navigator, def: EventDef, her: Vector2,
 		direction: Vector2, seen: VisibleView) -> String:
 	var place := PendingWarning.down_her_line(map, def, her, direction, seen)
@@ -219,6 +224,20 @@ static func _comes(map: CityMap, navigator: Navigator, def: EventDef, her: Vecto
 	while ridden <= length:
 		var at := route[0].move_toward(route[1], ridden)
 		if view.intersects(Rect2(at + box.position, box.size)):
-			return ""
+			return "cut before her" if (route[1] - her).dot(direction) > 0.0 else ""
 		ridden += 2.0
 	return "cut before her view"
+
+## Whether she stands on a sidewalk of a street running along `direction` and the whole of its road lies between her
+## column of it and that of `at`.
+static func _the_road_is_between(map: CityMap, her: Vector2, at: Vector2, direction: Vector2) -> bool:
+	var street := map.lattice().streets(absf(direction.y) > absf(direction.x))
+	var one := street.coordinate_at(her.x if street.runs_up() else her.y)
+	var other := street.coordinate_at(at.x if street.runs_up() else at.y)
+	var offset := street.offset_at(one)
+	if offset < 0 or street.is_road(offset):
+		return false
+	var roads := 0
+	for tile in range(mini(one, other) + 1, maxi(one, other)):
+		roads += int(street.is_road(street.offset_at(tile)))
+	return roads >= street.road()

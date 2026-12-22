@@ -791,13 +791,16 @@ from that frame, pointing at the place the thing will come from.
 - **Where its ground has no place for it when the second is up, the warning is withdrawn**: the badge
   goes down, nothing comes, and the run log says so. A fire engine withdrawn this way is summoned
   again while the fire is in sight. **A cyclist the director sends is not given a badge that would be
-  withdrawn for want of a place**: he is sited only where there is a place down her line he can ride
-  into her view from for her standing on the ground within `PendingWarning.reach_during_the_badge()`
+  withdrawn for want of a place**: he is sited only where there is a place down her line that he can ride
+  to her from for her standing on the ground within `PendingWarning.reach_during_the_badge()`
   of where she is (her running the badge's time and the camera's lead swinging either side of her),
   along her line and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the
-  map's edge, a cross street or a street barred across he waits for room, as a sent row with none
+  map's edge, a cross street or a sidewalk barred across he waits for room, as a sent row with none
   does, before any badge goes up (minty-dolphin #852). The region doors' clear ground is asked for each
-  of those spots too, since the arrival asks it; what is placed near his route is not.
+  of those spots too, since the arrival asks it, so a stretch of street near a door can be without a
+  cyclist for as long as she walks it; what is placed near his route is not asked. The spots are the
+  middles of every other tile, so seldom, from a point between them, there is no place after all, and
+  then his badge comes down with nothing after it as any other does.
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
   to the size of the field or the speed.")*; the fairness contract holds the whole warning, from the
@@ -832,10 +835,15 @@ on the sidewalk".)* Each kind of row has its own ground:
   just off screen that way, moved sideways onto the nearest tile of the row's own `placement` within
   a street's width — and where there is none level with it, the carriageway of a cross street being
   ahead, further down her line, never nearer, so there it comes into sight once it has crossed that
-  street. **It is one it can come into her view from** (`SpawnSiting.comes_into_view()`): its way back
-  down that line is open until it is 32 px inside her view, so it is never just behind a man with a leaf
-  blower or a barrier, nor on a line that passes her view by, and takes the next such place where the
-  nearest is not. It is created on a route back down that line and on past her by the same distance, so a
+  street. **It is one its way to her is open from** (`SpawnSiting.comes_to_her()`; *"when placing
+  something ahead of the player it should take possible paths into account"*, inbox #2481 in cozy-puffin):
+  nothing solid stands on the line back until it is level with her, so it is never behind a barrier, a
+  closed street or a man with a leaf blower, nor on a line that passes her view by, and takes the next such
+  place where the nearest is not one; what closes the way behind her is not asked. **And it is on her side of
+  the road** (`StreetSection.is_across_the_road()`): once a place on her own sidewalk is passed over because it
+  is taken or its way is shut, the search keeps to that sidewalk, its other lane and further down it, and
+  where that gives none there is no place. Only where her side has no sidewalk ahead at all does it come down
+  the one over the road. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just

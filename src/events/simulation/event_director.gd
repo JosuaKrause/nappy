@@ -1714,11 +1714,13 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
 ## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
 ## tiles wide holds some), are each asked for a place down her line, what the arrival asks: ground the
-## thing may stand on out of her sight, its way from there open until it is in her view
+## thing may stand on out of her sight, its way from there to her open
 ## (`PendingWarning.down_her_line()`), so a row is refused at siting, before any badge goes up, where any
-## of them has none. **The spots between the middles are answered by the place itself**: a body standing
+## of them has none. **The spots between the middles are left to the place itself**: a body standing
 ## where one of them puts him moves him to the next place rather than leaving him none, so what a spot
-## answers does not turn on where in its tile it is. A badge is never raised for a thing that cannot
+## answers seldom turns on where in its tile it is. Where it does and she is at such a spot when the
+## badge has run, the arrival finds no place and the badge comes down with nothing after it
+## (`PendingWarning.was_withdrawn()`). A badge is not to be raised for a thing that cannot
 ## come: "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852). Ground within
 ## that distance but a building away is asked too, which can refuse a cyclist he would not need to be.
 ## **The region doors are asked of every spot too** (`_may_come_past_the_doors()`), since the arrival asks
