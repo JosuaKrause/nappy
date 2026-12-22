@@ -210,6 +210,8 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/run/attempt_spend_state.gd", "record_scar"): ORDER,
     ("src/run_trace.gd", "compass"): HEADING,
     ("src/sprites.gd", "_inset_triangle"): PICTURE,
+    ("src/vehicle_touch.gd", "seconds_until_touched"): BODY,
+    ("src/vehicle_touch.gd", "she_walks_into_it"): BODY,
     ("src/visuals/atlas_library.gd", "region_name_for"): NO_LENGTH,
     ("src/visuals/eight_direction.gd", "update"): HEADING,
     ("src/world/release_latch.gd", "update"): HOLD,

@@ -5,7 +5,8 @@ extends "res://tests/step_out_rig.gd"
 ## holds it to that: at a walk and a run, straight across and turned up to 45 degrees toward the car and along with it, from
 ## the curb's edge back to the wall, anywhere along the crosswalk, her stroller over the curb or along it. No part of her
 ## is met by a front or a side that moves. The rig's header says why it runs the crowd, the car and the wish together;
-## `tests/probes/plush_lark_step_out.gd` asks thousands more, every second tick among them.
+## `tests/probes/plush_lark_step_out.gd` asks thousands more, every second tick among them. The crosswalk past a
+## junction, and the one a car turns onto, are `tests/test_crosswalk_step_out_past_a_junction.gd`'s.
 
 ## Where the car's middle is when she steps, in px short of her: from its braking way off to its tail beside her, which is
 ## where a car that is too fast meets her.

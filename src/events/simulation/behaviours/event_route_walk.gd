@@ -241,6 +241,51 @@ func save() -> Dictionary:
 func restore(state: Dictionary) -> void:
 	_stood_for = float(state.get("stood_for", 0.0))
 
+## A straight piece of a route: where it begins and which way it goes.
+class Piece extends RefCounted:
+	var _from: Vector2
+	var _heading: Vector2
+
+	func _init(from: Vector2, heading: Vector2) -> void:
+		_from = from
+		_heading = heading
+
+	func begins_at() -> Vector2:
+		return _from
+
+	func goes_along() -> Vector2:
+		return _heading
+
+	## Whether it goes along a street that runs up the screen.
+	func runs_up() -> bool:
+		return absf(_heading.y) > absf(_heading.x)
+
+## **The street this route turns into next**, as the first piece along a street's own axis that goes another way than the
+## one it was last along such an axis, or null where no turn of it is known: a car that turns a corner drives it in a few
+## pieces, and the one after them is the street it lands in. Round a hole it goes on the way it went, which is no turn;
+## a beat has none.
+func next_street() -> Piece:
+	if _course.paces_a_beat():
+		return null
+	var path := _figure.walks()
+	var left := _figure.travelled()
+	var was := Vector2.ZERO
+	for i in range(1, path.size()):
+		var way := path[i] - path[i - 1]
+		var heading := way.normalized()
+		var along_a_street := maxf(absf(heading.x), absf(heading.y)) > 0.99
+		if left > way.length():
+			left -= way.length()
+			was = heading if along_a_street else was
+			continue
+		left = 0.0
+		if not along_a_street:
+			continue
+		if was != Vector2.ZERO and heading.dot(was) < 0.5:
+			return Piece.new(path[i - 1], heading)
+		was = heading
+	return null
+
 ## The length of the whole route, in px.
 func length() -> float:
 	var path := _figure.walks()

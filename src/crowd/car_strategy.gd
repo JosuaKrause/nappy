@@ -462,7 +462,8 @@ func _give_way(delta: float) -> void:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
 	wanted = minf(wanted, _following_speed())
 	# A stop line short of her still stops it there; one further on than she is does not.
-	var past_her := 0.0 if _stops_for_her_step and to_line >= _road_to_her else _past_her
+	var line_before := minf(to_line, _lane.junction_hold())
+	var past_her := 0.0 if _stops_for_her_step and line_before >= _road_to_her else _past_her
 	var stands_at_once := past_her == 0.0 and _mover.speed() <= CRAWLS_AT + 1.0
 	wanted = minf(wanted, past_her)
 	_went_past_her_at = _past_her if _past_her < INF else 0.0
@@ -559,6 +560,9 @@ func will_run_into(her: HerGround, seconds: float) -> bool:
 ##
 ## Overrides LaneStrategy.pass_her_at_a_crosswalk.
 func pass_her_at_a_crosswalk(her: HerGround, going: Vector2, steps_out: bool) -> void:
+	if _lane.turn() != null:
+		_pass_her_on_its_turn(her, going, steps_out)
+		return
 	var heading := _mover.heading()
 	if _touch.is_past(_mover.position, heading, her):
 		return
@@ -577,7 +581,69 @@ func pass_her_at_a_crosswalk(her: HerGround, going: Vector2, steps_out: bool) ->
 ##
 ## Overrides LaneStrategy.can_pass.
 func can_pass(her: HerGround) -> bool:
+	if _lane.turn() != null:
+		return _nearest_on_its_turn(her, Vector2.ZERO).seconds > NOTICES_WITHIN
 	return _pace_beside(her, Vector2.ZERO) > 0.0
+
+## **The same on a turn, asked of the way it really drives** (`CarTurn.place_further_on()`): the run-up, the arc and the
+## lane it lands in, over whichever crosswalks they go. Its ground swings round her there, so no line answers for it: at
+## every place on its way it is at a stand by the time she could touch it there, or it has not come so far.
+func _pass_her_on_its_turn(her: HerGround, going: Vector2, steps_out: bool) -> void:
+	var nearest := _nearest_on_its_turn(her, going)
+	if nearest.seconds == INF:
+		return
+	_past_her = nearest.pace
+	_road_to_her = nearest.on
+	_stops_for_her_step = steps_out and going.dot(nearest.toward) >= 0.0 \
+			and (_stopped_for_her_step or _mover.speed() <= maxf(_past_her, _went_past_her_at) + 1.0)
+
+## Where on its way she could touch it soonest: in how many `seconds` at the least, how far `on` that is, which way it lies
+## from her; and the fastest it may go now with every place on its way in mind.
+class NearestToHer extends RefCounted:
+	var seconds := INF
+	var on := 0.0
+	var toward := Vector2.ZERO
+	var pace := INF
+
+## How far apart the places on a turning car's way are asked, in px.
+const ASKS_EVERY := 4.0
+
+## Asked from where it is to where its tail is past her, or to where it is further on than it needs to look: past the end of
+## its arc by as far as a car sees her (`Tuning.CAR_ZEBRA_SIGHT`).
+func _nearest_on_its_turn(her: HerGround, going: Vector2) -> NearestToHer:
+	var found := NearestToHer.new()
+	var turn := _lane.turn()
+	var run_up := 0.0 if _lane.is_in_the_arc() else _lane.turn_run_up()
+	var last := run_up + turn.length() - turn.distance_travelled() + Tuning.CAR_ZEBRA_SIGHT
+	var on := 0.0
+	while on <= last:
+		var at := _mover.position + _mover.heading() * on if on < run_up else turn.place_further_on(on - run_up)
+		var heading := _mover.heading() if on < run_up else turn.heading_further_on(on - run_up)
+		var seconds := INF
+		# Too far to matter is nearly every place of it, and at its back she is harmless.
+		if at.distance_to(her.middle()) < WITHIN_REACH and not _touch.is_past(at, heading, her) \
+				and _touch.side_touched(at, heading, her) != VehicleTouch.Touched.BACK:
+			seconds = _touch.seconds_until_touched(at, heading, her, going)
+		if seconds < found.seconds:
+			found.seconds = seconds
+			found.on = on
+			found.toward = at - her.middle()
+		if seconds < INF:
+			var there := CRAWLS_AT + Tuning.CAR_BRAKE * (seconds - NOTICES_WITHIN) if seconds > NOTICES_WITHIN else 0.0
+			found.pace = minf(found.pace, minf(maxf(there, _stands_within(on)),
+					sqrt(there * there + 2.0 * CAR_ZEBRA_APPROACH_BRAKE * on)))
+		on += ASKS_EVERY
+	return found
+
+## Further than this from a car's middle, in px, she could not touch it before it stands from the fastest it drives.
+const WITHIN_REACH := 160.0
+
+## The fastest speed it comes to a stand from within `road` px, noticing her included; nothing where it is there already.
+static func _stands_within(road: float) -> float:
+	if road <= 0.0:
+		return 0.0
+	var notices := Tuning.CAR_BRAKE * NOTICES_WITHIN
+	return sqrt(notices * notices + CRAWLS_AT * CRAWLS_AT + 2.0 * Tuning.CAR_BRAKE * road) - notices
 
 ## The speed it may go past `her` at, to be at a stand before she could touch its side: what it comes down from to a crawl
 ## in that time, and nothing where that is no longer than it takes to notice her.

@@ -23,7 +23,8 @@ const TABLE_FRAME_SLEEP_USEC := 200
 ## her line, each way it can be let go (`Way`), in both lanes of the road, and she stands still. Where it sets off it does
 ## so at once, as from nobody, and drives its way without touching her (`VehicleTouch`), or, where her place is further
 ## on than its horn's travel, warns her at least the time to walk the road before it does. Where it stands, it stands for
-## as long as she is there. On a straight, which of the two it is follows from how far beside its line she is. Each lane
+## as long as she is there; and so it does wherever she is on the road at the crosswalk its turn goes over, since
+## whoever is there is waited for (`CrosswalkWish`). On a straight, which of the two it is follows from how far beside its line she is. Each lane
 ## and way has cases of both, so neither half holds by having nothing to ask.
 func holds_the_table_on(t: TestRunner, road: Array) -> void:
 	var frame_sleep := OS.low_processor_usage_mode_sleep_usec
@@ -43,6 +44,10 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 							from_nose, false, beside, way, map, TABLE_FASTER)
 					var what := "a car let go %s in lane %d of a road of %.0fpx, her %.0fpx from its nose and %.0fpx beside its line" \
 							% [Way.find_key(way), lane, street.road_px(), from_nose, beside]
+					if met["on the crosswalk it turns onto"]:
+						t.check(met["strike"] < 0.0 and met["drives"] < 0.0,
+								"%s is on the crosswalk it turns onto, so it stands for her (strike %.2fs, drives %.2fs)"
+								% [what, met["strike"], met["drives"]])
 					if met["strike"] >= 0.0:
 						t.check(met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs,
 								"%s strikes her and warns her %s before, at least the %.2fs to walk the road (strike %.2fs)"

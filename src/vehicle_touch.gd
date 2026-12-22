@@ -124,6 +124,14 @@ func seconds_until_beside(at: Vector2, heading: Vector2, her: HerGround, going :
 	var across := (at - her.middle()).dot(heading.orthogonal())
 	return her.seconds_to_reach(absf(across) - _rounding - TOUCHES_WITHIN, heading.orthogonal() * signf(across), going)
 
+## The least seconds before some of her ground touches it standing at `at` along `heading`, with her going at `going` now,
+## whatever she does (`HerGround.seconds_to_reach()`): nothing where some of it does already. All of its ground lies beyond
+## the line through its nearest place to her, so she is over that line before she touches any of it.
+func seconds_until_touched(at: Vector2, heading: Vector2, her: HerGround, going := Vector2.ZERO) -> float:
+	var along := clampf((her.middle() - at).dot(heading), -_spine, _spine)
+	var nearest := at + heading * along - her.middle()
+	return her.seconds_to_reach(nearest.length() - _rounding - TOUCHES_WITHIN, nearest.normalized(), going)
+
 ## The px between its side's way and her ground, whichever way she turns her stroller (`HerGround.reach()`): nothing
 ## where some turn of hers would touch what it drives over.
 func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
