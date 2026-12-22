@@ -327,6 +327,15 @@ func slope_dir_at(world_position: Vector2) -> int:
 	return InteriorTile.flight_direction(_tiles.get(world_to_tile(world_position),
 			InteriorTile.Kind.NONE))
 
+## **Two degrees, so that only a press straight into a wall stops her.** A landing is one tile wide
+## between a flight up and a flight down, and she comes to it with somebody after her: a stick held
+## almost down on its lowest row, or almost level at the wedge between the flights
+## (`blocker_outline()`), takes her along onto the flight it leans to.
+##
+## Overrides WorldMap.goes_along_a_wall_from.
+func goes_along_a_wall_from() -> float:
+	return deg_to_rad(2.0)
+
 # ------------------------------------------------------------------ the footprint ---
 
 ## The bounding box of every painted cell in the whole building — every part and every gap between
@@ -372,6 +381,11 @@ func footprint() -> Rect2i:
 ## descending-west flight is the mirror, `-x - y`. One unit is 22.6px across the slope.
 const FLIGHT_HALF_WIDTH := 1.125
 
+## How far the face of the wedge between two flights leans from upright, in radians (20 degrees): its
+## top nearest the landing, so a level press against it slides her down to the flight down
+## (`blocker_outline()`).
+const WEDGE_FACE_LEAN := 0.35
+
 ## Every flight in the building as `{normal, centre, cells}`: `normal` is `(slope, -1)`, `centre`
 ## the mean of `normal · cell centre` over the flight's cells, and `cells` the solid cells beside it
 ## (its eight-neighbours that are not walkable), which are the ones `blocker_outline()` cuts. A
@@ -410,11 +424,23 @@ func flight_bands() -> Array[Dictionary]:
 ## The blocker for a solid `tile` as a convex outline in pixels about the tile's centre, or empty
 ## for the plain full cell. Each flight it stands beside cuts away the part of it inside that
 ## flight's band, keeping the side of the band its own centre is on.
+##
+## **The wedge between two flights that meet at a landing has no point.** Its two faces are square to
+## the two diagonals a player holds on that landing, so with a point at the landing's edge a press down
+## and left from the row above the flight down would run straight into the upper face, and she would stand
+## still against it beside the stairs she is pressing toward. Off a stair she goes the way she presses
+## (inbox #782 in minty-lemur), so it is the wall that gives and not the press: the point is cut off by a
+## face that starts at the wedge's top, her body's radius short of the landing, and leans away below it
+## (`WEDGE_FACE_LEAN`). Any press toward it from the landing's rows beside it slides her down it, onto the
+## flight down; from the row above it she is on the flight up before she is at it. Her centre goes past
+## the landing's edge by a quarter of a tile at most.
 func blocker_outline(tile: Vector2i, bands: Array[Dictionary]) -> PackedVector2Array:
 	var corners := PackedVector2Array([Vector2(tile), Vector2(tile) + Vector2(1, 0),
 			Vector2(tile) + Vector2(1, 1), Vector2(tile) + Vector2(0, 1)])
 	var outline := corners
 	var cut := false
+	# The ways out of the blocker through the faces its flights cut, added up.
+	var faces := Vector2.ZERO
 	for band: Dictionary in bands:
 		if not (band["cells"] as Dictionary).has(tile):
 			continue
@@ -423,7 +449,15 @@ func blocker_outline(tile: Vector2i, bands: Array[Dictionary]) -> PackedVector2A
 		var side := signf(normal.dot(Vector2(tile) + Vector2(0.5, 0.5)) - centre)
 		# Kept: `side * (normal · p) >= side * centre + FLIGHT_HALF_WIDTH`.
 		outline = clip_to_half_plane(outline, normal * side, side * centre + FLIGHT_HALF_WIDTH)
+		faces -= normal * side
 		cut = true
+	# A wedge between two flights: the two faces' ways out add up to a level one, toward the landing.
+	if faces.x != 0.0 and is_zero_approx(faces.y):
+		var way := signf(faces.x)
+		var landing := tile.x + (1.0 if way > 0.0 else 0.0)
+		var head := Vector2(landing - way * Tuning.PLAYER_BODY_RADIUS / Tuning.TILE_SIZE, tile.y)
+		var inward := Vector2(-way, 0.0).rotated(way * WEDGE_FACE_LEAN)
+		outline = clip_to_half_plane(outline, inward, inward.dot(head))
 	if not cut or outline == corners:
 		return PackedVector2Array()
 	var local := PackedVector2Array()

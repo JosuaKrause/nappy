@@ -1,7 +1,7 @@
 extends RefCounted
-## One meeting with the escape's masked man on his stairs, for `test_interior_masked_man.gd`: her step
-## onto the first floor's door to them, the door's fade, and her way down from the doorway in their
-## middle to the lobby's door.
+## One meeting with the escape's masked man on his stairs, for `test_interior_masked_man.gd` and
+## `probes/escape_stairwell_guard_trigger.gd`: her step onto the first floor's door to them, through the
+## building's own door and its fade, and her way down from the doorway in their middle to the lobby's door.
 
 const InteriorRig := preload("res://tests/interior_rig.gd")
 const BuildingEvents := preload("res://tests/building_events.gd")
@@ -11,23 +11,80 @@ var _rig: InteriorRig
 func _init(rig: InteriorRig) -> void:
 	_rig = rig
 
-## The lines onto the flight down, local to the grammar: the row of the landing she turns at, what she
-## holds from there, and what to call it.
-const LINES := [
-	[9, ["move_left", "move_down"], "down-left from row 9 (the row above the flight's head tread, the quickest way)"],
-	[10, ["move_left"], "plain left from row 10 (level with the flight's head tread)"],
-	[10, ["move_left", "move_down"], "down-left from row 10"],
-	[11, ["move_left"], "plain left from row 11 (the landing's lowest row)"],
-	[11, ["move_left", "move_up"], "up-left from row 11 (the slowest way)"],
-]
+## What she does on the stairs, from the moment she is put down in their doorway.
+class Way:
+	extends RefCounted
+	## What to call it.
+	var label := ""
+	## The row of the landing she turns at, local to the grammar: she walks straight down to it. The
+	## doorway's own row (`DOORWAY_ROW`) turns her as she sets off.
+	var row := 0
+	## The stick she holds from there.
+	var stick := Vector2.ZERO
+	## Seconds she stands in the doorway first, and seconds she walks before she runs.
+	var stands := 0.0
+	var walks := 0.0
+	## Seconds she holds left and up, the flight he comes down, before she turns to her line.
+	var wrong_for := 0.0
+	## Seconds after she sets off at which she turns back to the door she came out of.
+	var back_after := INF
 
-## One meeting: her real body steps onto the hallway's door, stands on it for the fade to black
-## (`InteriorScene.FADE_SECONDS`) and is put down in the doorway on the stairs, from where she stands for
-## `stands` seconds, walks for `walks` and then runs, down the landing to `line`'s row and on with its
-## keys, up the lobby's landing where she comes onto it, until she is on the lobby's door or caught.
-## Answers the outcome ("through", "caught" or "neither") and how near he came. With `badge` it ends as
-## she comes out, and answers what the screen-edge badge did (`_watch_the_badge()`).
-func meet(t: TestRunner, line: Array, stands: float, walks: float, badge := false) -> Dictionary:
+	func _init(named: String, turns_at: int, holds: Vector2) -> void:
+		label = named
+		row = turns_at
+		stick = holds
+
+	## The same line, stood for and walked for before she runs.
+	func after(standing: float, walking: float) -> Way:
+		var way := Way.new(label, row, stick)
+		way.stands = standing
+		way.walks = walking
+		return way
+
+	## The same line after `seconds` up the wrong flight.
+	func after_the_wrong_flight(seconds: float) -> Way:
+		var way := after(stands, walks)
+		way.wrong_for = seconds
+		return way
+
+	## The same line, turned back to the door after `seconds` of it.
+	func and_back_after(seconds: float) -> Way:
+		var way := after(stands, walks)
+		way.back_after = seconds
+		return way
+
+## The doorway's own row of the stairs, local to the grammar, and the landing's first row below it.
+const DOORWAY_ROW := 7
+const FIRST_ROW := 8
+const _LEFT := Vector2(-1.0, 0.0)
+const _DOWN_LEFT := Vector2(-0.70710678, 0.70710678)
+const _UP_LEFT := Vector2(-0.70710678, -0.70710678)
+
+## The lines onto the flight down that a held key or two makes.
+static func lines() -> Array[Way]:
+	return [
+		Way.new("down-left from row 8 (the first below the doorway)", FIRST_ROW, _DOWN_LEFT),
+		Way.new("down-left from row 9 (the row above the flight's head tread, the quickest way)", 9, _DOWN_LEFT),
+		Way.new("down-left from row 10", 10, _DOWN_LEFT),
+		Way.new("plain left from row 10 (level with the flight's head tread)", 10, _LEFT),
+		Way.new("plain left from row 11 (the landing's lowest row)", 11, _LEFT),
+		Way.new("up-left from row 11 (the slowest way)", 11, _UP_LEFT),
+	]
+
+## The line she holds with a stick `degrees` below straight left from the row `from`.
+static func held_at(degrees: float, from: int) -> Way:
+	return Way.new("a stick %.0f degrees below left from row %d" % [degrees, from], from,
+			Vector2.LEFT.rotated(-deg_to_rad(degrees)))
+
+## One meeting: her real body steps onto the hallway's door, the building's door carries her through its
+## fade (`InteriorScene.process_player()`) and puts her down in the doorway on the stairs, and from there
+## she goes `way` down, up the lobby's landing where she comes onto it, until a door has carried her off
+## the stairs or she is caught. Answers the outcome ("through" to the lobby, "back" in the hallway,
+## "caught" or "neither"), when, from the moment she was put down (`at`), how near he came (`closest`),
+## how far off he was as she came out (`seen_at`) and the most seconds on end she stood still with the
+## stick held, out of a doorway and off the lobby's landing (`stuck`). With `badge` it ends as she comes
+## out, and answers what the screen-edge badge did (`_watch_the_badge()`).
+func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 	# The game's own 30Hz ticks, taken eight times as often as the engine would (`pass_ticks_faster()`),
 	# a tick's step the same.
 	const MAX_TICKS := 300
@@ -41,17 +98,21 @@ func meet(t: TestRunner, line: Array, stands: float, walks: float, badge := fals
 	var map := scene.map()
 	var origin: Vector2i = map.waypoint("stairwell_right") - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
 	var way_in := map.door("hallway_first:right")
-	var bottom: Vector2i = map.door("stairwell_right:landing_lobby").tile
 	var packed: PackedScene = load("res://scenes/player/stroller.tscn")
 	var player: Stroller = packed.instantiate()
 	player.use_carrying_rig()
 	player.set_map(map)
 	scene.add_entity(player)
 	events.use_player(player)
-	_hold_keys([], false)
+	_hold(Vector2.ZERO, false)
 	player.reset_at(map.tile_to_world(way_in.tile + Vector2i.LEFT))
-	var met := {"outcome": "neither", "closest": INF, "badge_down": 0, "unseen_ticks": 0,
-			"badge_side": 0.0, "seen_as_she_comes_out": false}
+	var met := {"outcome": "neither", "closest": INF, "at": 0.0, "seen_at": INF, "stuck": 0.0,
+			"badge_down": 0, "unseen_ticks": 0, "badge_side": 0.0, "seen_as_she_comes_out": false}
+	# Which part of the building the door put her down in last, "" until it has.
+	var put_down := {"part": ""}
+	scene.arrived_through_a_door.connect(func(at: Vector2, look: Vector2) -> void:
+		player.reset_at(at, look)
+		put_down["part"] = InteriorMap.part_at(map.world_to_tile(at)))
 	# **The badge as the game raises it**: a real `DangerEdge` reading these events and her, and her real
 	# camera made current, so the view it asks is the one the building is drawn from.
 	var edge: DangerEdge = null
@@ -69,40 +130,64 @@ func meet(t: TestRunner, line: Array, stands: float, walks: float, badge := fals
 		edge.setup(events, player)
 	await PhysicsTicks.pass_ticks(t, 1)
 	player.reset_at(map.tile_to_world(way_in.tile))
-	var in_the_fade := func(ticks: int) -> bool:
+	var through_the_door := func(ticks: int) -> bool:
+		scene.process_player(player, step)
+		if put_down["part"] != "":
+			return true
 		# The edge draws on a frame, so the tick he comes on is seen on the next.
 		if edge and ticks > 1:
 			_watch_the_badge(edge, events, met)
 		return false
-	await PhysicsTicks.pass_ticks(t, ceili(InteriorScene.FADE_SECONDS / step), in_the_fade)
-	player.reset_at(map.tile_to_world(map.door(way_in.target_door).tile), Vector2.UP)
-	var state := {"turned": false}
+	await PhysicsTicks.pass_ticks(t, MAX_TICKS, through_the_door)
+	put_down["part"] = ""
+	var state := {"turned": false, "stood": player.global_position, "still": 0.0}
 	var hold := func(at: float) -> void:
 		var here := player.global_position
 		var tile := map.world_to_tile(here)
 		var local := tile - origin
-		if not state["turned"] and local.y >= int(line[0]) and here.y >= map.tile_to_world(tile).y:
+		if not state["turned"] and local.y >= way.row and here.y >= map.tile_to_world(tile).y:
 			state["turned"] = true
-		var keys: Array = ["move_down"]
-		if at < stands:
-			keys = []
+		var stick := Vector2.DOWN
+		var set_off := at - way.stands
+		if set_off < 0.0:
+			stick = Vector2.ZERO
+		elif set_off < way.wrong_for:
+			stick = _LEFT
+		elif set_off >= way.back_after:
+			# Back up the landing to the door, or off a flight onto it first.
+			stick = Vector2.RIGHT if map.slope_dir_at(here) != 0 or local.x < 8 else Vector2.UP
+		elif way.wrong_for > 0.0 and local.y < FIRST_ROW + 1 and local.x < 8:
+			stick = Vector2.RIGHT
+		elif local.x <= 1:
+			stick = Vector2.UP
 		elif state["turned"]:
-			keys = ["move_up"] if local.x <= 1 else line[1]
-		_hold_keys(keys, at >= stands + walks)
+			stick = way.stick
+		state["held"] = stick != Vector2.ZERO and local.x > 1 and at < way.stands + way.back_after
+		_hold(stick, set_off >= way.wrong_for + way.walks)
 	# After each tick her step and the building's manager, which steps him and checks the catch, have run,
 	# in the tree's order.
 	var after_the_tick := func(ticks: int) -> bool:
+		met["at"] = ticks * step
 		var man := BuildingEvents.live(events, "masked_pursuer")
-		if man != null:
-			met["closest"] = minf(met["closest"], man.global_position.distance_to(player.global_position))
-			if man.is_lethal_at(player.global_position):
+		var here := player.global_position
+		if man != null and put_down["part"] == "":
+			met["closest"] = minf(met["closest"], man.global_position.distance_to(here))
+			if man.is_lethal_at(here):
 				met["outcome"] = "caught"
 				return true
-		if map.world_to_tile(player.global_position) == bottom:
-			met["outcome"] = "through"
+		var stood: Vector2 = state["stood"]
+		state["still"] = state["still"] + step if state["held"] and here.distance_to(stood) < 0.1 else 0.0
+		met["stuck"] = maxf(met["stuck"], state["still"])
+		state["stood"] = here
+		scene.process_player(player, step)
+		if put_down["part"] != "":
+			met["outcome"] = "through" if put_down["part"] == "lobby" else "back"
 			return true
 		hold.call(ticks * step)
 		return false
+	var coming := BuildingEvents.live(events, "masked_pursuer")
+	if coming != null:
+		met["seen_at"] = coming.global_position.distance_to(player.global_position)
 	hold.call(0.0)
 	if edge:
 		await PhysicsTicks.pass_ticks(t, 1)
@@ -110,7 +195,7 @@ func meet(t: TestRunner, line: Array, stands: float, walks: float, badge := fals
 		met["seen_as_she_comes_out"] = man != null and _in_sight(events, man)
 	else:
 		await PhysicsTicks.pass_ticks_faster(t, MAX_TICKS, WALK_PACE, after_the_tick)
-	_hold_keys([], false)
+	_hold(Vector2.ZERO, false)
 	if edge:
 		edge.free()
 		atlas.release(&"events")
@@ -144,10 +229,11 @@ func _watch_the_badge(edge: DangerEdge, events: EventManager, met: Dictionary) -
 	if not up:
 		met["badge_down"] = int(met["badge_down"]) + 1
 
-func _hold_keys(actions: Array, running: bool) -> void:
-	for a: String in ["move_left", "move_right", "move_up", "move_down", "run"]:
-		Input.action_release(a)
-	for a: String in actions:
-		Input.action_press(a)
+## Holds the stick at `stick`, as the joystick does (`TouchControls.set_axis()`), and the run key.
+func _hold(stick: Vector2, running: bool) -> void:
+	TouchControls.set_axis(&"move_left", &"move_right", stick.x)
+	TouchControls.set_axis(&"move_up", &"move_down", stick.y)
 	if running:
-		Input.action_press("run")
+		Input.action_press(&"run")
+	else:
+		Input.action_release(&"run")

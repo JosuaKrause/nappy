@@ -261,9 +261,11 @@ func use_carrying_rig() -> void:
 var _map := WorldMap.open_ground()
 
 ## Puts her on `map`, the world she walks from now on: `main` as each world is built and she is
-## put into it, a test for the map it stands her on.
+## put into it, a test for the map it stands her on. How nearly straight into a wall she has to press to
+## stand still against it is the map's (`WorldMap.goes_along_a_wall_from()`).
 func set_map(map: WorldMap) -> void:
 	_map = map
+	wall_min_slide_angle = map.goes_along_a_wall_from()
 
 ## Her own ground shape and the pram's, which their shadows are cast from (`_cast_shadows()`) — 9px
 ## and 12px, the same two numbers the shadow always used. Fixed rather than computed in a `setup()`, since
