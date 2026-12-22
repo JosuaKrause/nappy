@@ -137,6 +137,40 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
+## A map source that keeps the streets it was asked to lay a city on.
+class AskedStreets extends RefCounted:
+	var streets: Array[StreetLattice] = []
+
+	func ask(seed_value: int, lattice: StreetLattice) -> CityMap:
+		streets.append(lattice)
+		return MapCache.of(seed_value)
+
+## **`main` lays the city on streets under the run's own ground rule**, which is where whoever moves on its map finds it,
+## and hands the escape's building, which has no streets, the same one.
+func _test_the_runs_ground_rule_is_its_worlds(t: TestRunner) -> void:
+	var rule := GroundRule.new(0.643, 0.8)
+	var main := _instance(["--up-the-screen", "0.643", "0.8"], Calls.new())
+	var asked := AskedStreets.new()
+	main.use_city_maps(asked.ask)
+	await _enter(t, main)
+	t.check(asked.streets.size() == 1 and asked.streets[0].ground_rule().same_as(rule),
+			"the city's streets are under the rule --up-the-screen asked for")
+	_shut(t, main)
+	main = await _boot(t, ["--up-the-screen", "0.643", "0.8", "--start-escape", "--no-title"], Calls.new())
+	var her := Boot.player(main)
+	t.check(her.press_for(Vector2(1.0, 1.0)).is_equal_approx(rule.travel().heading_of_seen(Vector2(1.0, 1.0))),
+			"and she walks the building under it")
+	_shut(t, main)
+
+func _test_a_refused_ground_rule_ends_the_game_before_anything_is_built(t: TestRunner) -> void:
+	var calls := Calls.new()
+	var main := _instance(["--up-the-screen", "0.2", "1"], calls)
+	var asked := AskedStreets.new()
+	main.use_city_maps(asked.ask)
+	t.add_child(main)
+	t.check(calls.quits.size() == 1 and asked.streets.is_empty(), "a rule out of range quits with no city asked for")
+	main.free()
+
 ## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
 ## walked with the movement keys held, her pictures go by twice as fast for the ground she covers as her
 ## legs ask. Which way the two numbers count is `tests/test_pushing_figure.gd`'s.
@@ -504,6 +538,8 @@ func run(t: TestRunner) -> void:
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
+	await _test_the_runs_ground_rule_is_its_worlds(t)
+	await _test_a_refused_ground_rule_ends_the_game_before_anything_is_built(t)
 	await _test_a_step_rate_run_hands_her_the_rate(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
@@ -1325,8 +1361,8 @@ func _room_of(figure: ParkFigure) -> Rect2:
 ## the hand-over no car stands in both, no car appears or vanishes in view on the way (that cars are in view
 ## for most of it is the case below), and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
-## the world and drawn on the first frame, through the shot, and out of it a few frames after the
-## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
+## the world and drawn on the first frame and as long as the park is in view, for show (`ShotEvents`), and out of
+## it a few frames after the hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
 ## before the hand-over, so no cover is over her first picture.
 func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner) -> void:
 	var seat := Seat.new(t)
@@ -1341,10 +1377,14 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var tutorial := city.streets().tutorial_route()
 	var park := city.map().tile_rect_to_world(
 			ClosurePlanner.calm_area_rect(city.map(), tutorial.park_block()))
-	var squirrels := _squirrels_in(events, park)
+	var squirrels := _squirrels_in(city, park)
 	t.check(squirrels.size() == 1 and squirrels[0].is_inside_tree(),
 			"the shot's first frame has the park's group of squirrels in the world (%d)"
 			% squirrels.size())
+	t.check(not events.instances().any(func(instance: EventInstance) -> bool: return instance.row_id() == "squirrels"),
+			"and it is shown for the shot: the day's own group waits for her")
+	# Read now: the group goes once the camera has left the park behind.
+	var squirrels_at := squirrels[0].position if squirrels.size() == 1 else Vector2.INF
 	var home := Rect2(Boot.player(main).camera().get_screen_center_position()
 			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 	var fade := main.get_node_or_null("MorningFade") as MorningFade
@@ -1367,7 +1407,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			break
 		var view := Rect2(shot.camera().get_screen_center_position() - Tuning.VIEW_HALF_EXTENT,
 				Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
-		squirrels_every_frame = squirrels_every_frame and _squirrels_in(events, park).size() == 1
+		squirrels_every_frame = squirrels_every_frame \
+				and (_squirrels_in(city, park).size() == 1 or not view.intersects(park))
 		var now: Dictionary = {}
 		for agent in crowd.agents():
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
@@ -1397,10 +1438,10 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	t.check(appeared == 0 and vanished == 0,
 			"no car appears or vanishes in view on the pan (%d appeared, %d vanished)"
 			% [appeared, vanished])
-	t.check(squirrels_every_frame, "the squirrels sit in the park through the whole shot")
+	t.check(squirrels_every_frame, "the squirrels sit in the park on every frame of the shot that shows it")
 	var overlaps := 0
-	if squirrels.size() == 1:
-		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
+	if squirrels_at != Vector2.INF:
+		var group := Rect2(squirrels_at, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
 		for figure in city.park_people_within(park):
 			if _room_of(figure).intersects(group):
 				overlaps += 1
@@ -1422,7 +1463,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			% [last_in_view.size(), moved])
 	for _frame in 8:
 		await t.get_tree().physics_frame
-	t.check(_squirrels_in(events, park).is_empty(),
+	t.check(_squirrels_in(city, park).is_empty(),
 			"a few frames after the hand-over the group is out of the world, as streaming has it by her")
 	# Play on past the door's shutting and a few seconds more, her first picture watched every frame:
 	# the car-free start holds from the hand-over on, so no car, the pan's own least of all, drives into it.
@@ -1506,11 +1547,13 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		booted.free_all()
 		seat.end()
 
-## The squirrels of `events` standing in `park`.
-func _squirrels_in(events: EventManager, park: Rect2) -> Array[EventInstance]:
+## The squirrels standing in `park` in `city`'s world, the day's own or shown for the shot alone.
+func _squirrels_in(city: City, park: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
-	for instance in events.instances():
-		if instance.row_id() == "squirrels" and park.has_point(instance.position):
+	for node: Node in city.get_node("Entities").get_children():
+		var instance := node as EventInstance
+		if instance != null and not instance.is_queued_for_deletion() and instance.row_id() == "squirrels" \
+				and park.has_point(instance.position):
 			found.append(instance)
 	return found
 

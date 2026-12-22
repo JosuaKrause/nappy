@@ -133,6 +133,7 @@ func run(t: TestRunner) -> void:
 	_test_every_van_of_the_escape_comes_for_her(t)
 	_test_a_sent_row_with_no_room_lets_the_next_marbles_through(t)
 	_test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t)
+	_test_a_walk_up_the_screen_runs_the_clocks_at_the_least_share_of_speeds(t)
 	_test_a_placed_plan_behind_her_is_asked_again_and_one_that_was_live_never(t)
 	_test_the_next_crew_waits_while_one_is_laid_and_not_yet_real(t)
 	_test_a_place_rigged_just_ahead_is_handed_over_with_its_marble_and_laid_just_ahead(t)
@@ -145,6 +146,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_lets_the_share_of_the_wait_it_names_pass_between_handouts(t)
 	_test_a_walk_that_sends_nothing_has_nothing_to_hand_out(t)
 	_test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t)
+	_test_what_the_route_will_send_is_said_before_and_changes_nothing_of_it(t)
 	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
@@ -1286,6 +1288,31 @@ func _test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t: Test
 			and (siting.looks[0][0] as Vector2).is_equal_approx(_her()),
 			"and a look is told where she stands and the way she heads")
 
+## **Up the screen she is going somewhere whatever the share of speeds** (`EventDirector.is_under_way()`): at the least
+## one, where her walk is seen to go slower than `Tuning.AHEAD_MIN_SPEED`, a row owed is handed out and her walk's plans
+## are laid as they are with the share at 1, and slowed to under that speed over the ground she is owed neither.
+func _test_a_walk_up_the_screen_runs_the_clocks_at_the_least_share_of_speeds(t: TestRunner) -> void:
+	for share: float in [1.0, GroundRule.LEAST]:
+		var rule := GroundRule.new(share, 1.0)
+		_InUse.chosen = StreetLattice.new(8, 2, 2, 2, 0, 0, 0, 0, rule)
+		var walk := rule.travel().step(Vector2.UP, Tuning.WALK_SPEED)
+		var slow := rule.travel().step(Vector2.UP, Tuning.AHEAD_MIN_SPEED - 1.0)
+		var no_plans: Array[EventPlan] = []
+		var director := _director(_street(), "dog_walker", no_plans)
+		t.check(director.due(10.0, _her(), slow).is_empty(),
+				"under %s nothing is handed out to her at %.0f px a second as seen" % [rule.words(), -slow.y])
+		t.check(not director.due(10.0, _her(), walk).is_empty(),
+				"and walking, at %.0f as seen, she is sent the dog walker" % -walk.y)
+		var fire := EventPlan.new(Shipped.square_tile_rows().by_id("burning_building"), Vector2.INF)
+		var siting := FakeWalkSiting.new()
+		var sites := _director_with_a_siting([fire] as Array[EventPlan], siting)
+		for _tick in 2:
+			sites.site_what_is_on_her_way(EventDirector.ON_HER_WAY_AFTER, _her(), slow)
+		t.check(siting.asked.is_empty(), "nor is anything laid on her way so slowly")
+		sites.site_what_is_on_her_way(EventDirector.ON_HER_WAY_AFTER, _her(), walk)
+		t.check(siting.asked.has(fire), "and walking, the fire is")
+	_InUse.chosen = null
+
 ## A plan placed and still ahead of her is left alone; one the siting says is no longer ahead, for
 ## `ON_HER_WAY_TURNED_AWAY` seconds of walking, is asked again; one that has been in the world is
 ## never asked again.
@@ -1655,6 +1682,8 @@ class FakeTutorialRoute extends TutorialRoute:
 	var way := PackedVector2Array()
 	## The rows the route does not run over, where the ground touches the park instead: `x` to `y`.
 	var beside := Vector2i.ZERO
+	## The place whose side of a street was last asked for (`way_toward_her_along()`).
+	var asked_from := Vector2.INF
 	func _init() -> void:
 		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
 				Vector2i(-1, -1), Rect2i())
@@ -1681,8 +1710,9 @@ class FakeTutorialRoute extends TutorialRoute:
 	func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y < LESSON_ROWS.y
 	## Overrides TutorialRoute.way_toward_her_along.
-	func way_toward_her_along(_lesson: TutorialLessons.Lesson, _at: Vector2,
+	func way_toward_her_along(_lesson: TutorialLessons.Lesson, at: Vector2,
 			homeward := false) -> PackedVector2Array:
+		asked_from = at
 		if not homeward or way.size() < 2:
 			return way
 		return PackedVector2Array([way[way.size() - 1], way[0]])
@@ -1730,6 +1760,32 @@ func _test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t: TestRunn
 	for _i in 5:
 		after += _handed_at(director, _on_her_sidewalk(20))
 	t.check(after == "", "and nothing else on the route before the park (%s)" % after)
+
+## **What the director will send on her way to the park is said before she walks it** (the opening shot shows
+## him, `what_the_route_will_send()`): lesson (3)'s dog walker from his street's far end toward her, on a plan in
+## no walk. A director asked and one not asked send him alike, and once he is sent there is none left to say,
+## nor on a day with no tutorial route.
+func _test_what_the_route_will_send_is_said_before_and_changes_nothing_of_it(t: TestRunner) -> void:
+	var route := FakeTutorialRoute.new()
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	route.way = PackedVector2Array([far, _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
+	var asked := _day_one(_street(), route)
+	var said := asked.what_the_route_will_send()
+	t.check(said.size() == 1 and said[0].row_id() == "dog_walker" and said[0].placed_at().distance_to(far) < TILE
+			and said[0].walks()[said[0].walks().size() - 1].y > far.y,
+			"it says the dog walker, coming from the far end of his street")
+	t.check(route.asked_from == _street().doorstep_world_position(),
+			"on the sidewalk she comes by from her doorstep, whose side of his street is asked")
+	asked.what_the_route_will_send()
+	var unasked := _day_one(_street(), route)
+	var here := _turned(_on_her_sidewalk(HER_ROW), true)
+	var one := asked.due(0.1, here, Vector2.UP * Tuning.WALK_SPEED)
+	var other := unasked.due(0.1, here, Vector2.UP * Tuning.WALK_SPEED)
+	t.check(one.size() >= 2 and other.size() >= 2 and (one[0] as EventDef).id() == (other[0] as EventDef).id()
+			and one[1] == other[1] and asked.owed() == unasked.owed(),
+			"he is sent as by a director that was not asked")
+	t.check(asked.what_the_route_will_send().is_empty(), "and once sent he is not said again")
+	t.check(_day_one(_street(), null).what_the_route_will_send().is_empty(), "nor on a day with no such route")
 
 ## **The hold reaches the ground that touches the park**, where the route no longer runs: her last
 ## steps to the grass get no cat and no loose dog while she has not stood in the park, and once she

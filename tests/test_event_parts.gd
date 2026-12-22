@@ -23,7 +23,8 @@ func run(t: TestRunner) -> void:
 	_test_a_van_spawned_with_no_plan_heads_with_its_lane(t)
 	_test_the_pelican_bag_is_the_handed_runs(t)
 	_test_a_door_says_what_it_does_to_her_and_moves_nobody(t)
-	_test_a_failed_lesson_retry_leaves_the_director_running(t)
+	_test_a_failed_lesson_retry_leaves_the_director_running(t, GroundRules.plain(), Vector2.RIGHT)
+	_test_a_failed_lesson_retry_leaves_the_director_running(t, GroundRule.new(GroundRule.LEAST, 1.0), Vector2.UP)
 	_test_the_world_lists_the_parts_of_a_door(t)
 	await _test_the_manager_sees_her_only_once_she_is_handed_in(t)
 	_test_only_a_lethal_thing_puts_the_mark_over_her_head(t)
@@ -408,9 +409,11 @@ class _CountingBoard extends WarningBoard:
 		asked += 1
 		return super(def, her, where, arrive)
 
-func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner) -> void:
+## Walking `heading` under `rule`: up the screen at the least share of speeds she is seen to go slower than
+## `Tuning.AHEAD_MIN_SPEED`, and the lesson is asked again all the same, since she covers her walk.
+func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner, rule: GroundRule, heading: Vector2) -> void:
 	# An empty city map: the director owes its retry the same way with nothing on the ground.
-	var map := CityMap.new(Lattices.game())
+	var map := CityMap.new(StreetLattice.of_the_game(rule))
 	var told: Array[String] = []
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map)
@@ -423,13 +426,13 @@ func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner) -> v
 	var director := _RetryDirector.new(Shipped.rows(), map)
 	lesson.use_director(director, null)
 	var body := CharacterBody2D.new()
-	body.velocity = Vector2.RIGHT * Tuning.WALK_SPEED
+	body.velocity = rule.travel().step(heading, Tuning.WALK_SPEED)
 	world.use_player(body)
 	for frame in 150:
 		lesson.place_what_is_owed_ahead(FRAME)
 	t.check(board.asked == 3,
-			"a blocked lesson is asked at once, then retried twice in 2.5s, rather than every frame (%d)"
-			% board.asked)
+			"under %s, a blocked lesson is asked at once, then retried twice in 2.5s, rather than every frame (%d)"
+			% [rule.words(), board.asked])
 	t.check(told.any(func(line: String) -> bool:
 			return line.contains("has nowhere off screen to stand")),
 			"and the run log says the lesson is owed again")
