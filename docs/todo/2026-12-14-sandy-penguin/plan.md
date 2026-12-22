@@ -1235,7 +1235,7 @@ What N builds over `KitFire`, as `house.py` in `docs/evidence/crisp-toad-the-fir
 - **The order**: the smoke along the wall's head, the hole in the roof, the door, the shops and a portico's porch, then the
   windows from the top floor down and each floor from its east end, and last the fire escape again.
 - **A ground floor's window** burns with `KitFire.Opening.BARRED`: the player had the bars put between the fire in the room
-  and the flame that comes out (inbox #2613).
+  and the flame that comes out (inbox #2613 in merry-alpaca).
 - **Which flame**: the rule `BuildingFire._kind_of()` has, by the bay and the floor, with the ground floor's windows now
   among them. The last window of each floor before the wall ends or a lower roof begins has `KitFire.Flame.SMALL`, and on the top
   floor so have the one or two under the hole in the roof (`KitFire.beside_the_hole()`), on a house of one floor too.

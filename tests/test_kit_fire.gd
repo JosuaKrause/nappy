@@ -114,9 +114,10 @@ func _test_the_fire_fills_its_opening(t: TestRunner) -> void:
 		t.check(not part.openings().is_empty() and bare == 0,
 				"%s covers the opening of %s (%d px bare)" % [loop.picture(0), part.picture(), bare])
 
-## The player: "You can put one layer behind and one in front" (inbox #2613). A barred window burns as a plain one does
-## but for the bars: a fire that stays inside is wholly behind them, and of flames that come out the inner layer is
-## behind them and the outer in front, so the bars are seen over a flame's foot and nowhere higher on it.
+## The player: "You can put one layer behind and one in front" (inbox #2613 in merry-alpaca). A barred window burns
+## as a plain one does but for the bars: a fire that stays inside is wholly behind them, and of flames that come out
+## the inner layer is behind them and the outer in front, so the bars are seen over a flame's foot and nowhere
+## higher on it.
 func _test_the_bars_stand_between_the_room_and_the_flame(t: TestRunner) -> void:
 	var hole := CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true).openings()[0]
 	for flame: KitFire.Flame in KitFire.Flame.values():
@@ -163,9 +164,10 @@ func _bar_places() -> Array[Vector2i]:
 				places.append(Vector2i(x, y))
 	return places
 
-## The player: "Keeping the fire behind the bar is fine if the fire stays inside", and of the two layers "Inner later
-## is completely behind" (inbox #2613). A window that burns only in the room shows every bar of the kit's window in
-## every picture of its loop, from the sill to the head, with the fire of a plain window behind them.
+## The player: "Keeping the fire behind the bar is fine if the fire stays inside", and of the two layers "Inner
+## later is completely behind" (inbox #2613 in merry-alpaca). A window that burns only in the room shows every bar
+## of the kit's window in every picture of its loop, from the sill to the head, with the fire of a plain window
+## behind them.
 func _test_a_fire_that_stays_inside_is_behind_its_bars(t: TestRunner) -> void:
 	var middle := CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true).openings()[0].get_center().y
 	var plain := KitFire.window(KitFire.Opening.PLAIN, KitFire.Flame.INSIDE)
