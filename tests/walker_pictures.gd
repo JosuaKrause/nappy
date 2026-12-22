@@ -4,10 +4,10 @@ extends RefCounted
 ## not a suite: the runner loads only `test_*.gd`.
 
 ## The names asked for by each of `figures` at every sector and at each of the first `frames` frames, all of
-## them and the standing one unless told fewer: one dictionary a figure, from `Vector2i(sector, frame)` to
+## them, those of standing still included, unless told fewer: one dictionary a figure, from `Vector2i(sector, frame)` to
 ## the names in the order they were drawn. Waits for a drawn frame.
 static func of(t: TestRunner, figures: Array[WalkerFigure],
-		frames := WalkerFigure.FRAMES + 1) -> Array[Dictionary]:
+		frames := WalkerFigure.ALL_FRAMES) -> Array[Dictionary]:
 	var canvas := Node2D.new()
 	var asked: Array[StringName] = []
 	var picture_of := func(name: StringName) -> AtlasTexture:
