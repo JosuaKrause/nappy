@@ -387,6 +387,19 @@ This makes the walk home a real second act rather than a victory lap.
 | Friction (deceleration) | `900 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
+**Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting of
+the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
+(`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
+slower up and down the screen than across it, at 0.643 of it 59 px a second beside 92, while she covers as much ground,
+takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
+Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. Nothing
+measures by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`). Both ship at 1, where a px up the screen is a px
+across it.
+
+**What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
+ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 77 px a second). A finger is
+turned to the ground before it presses (`Stroller.press_for()`), so she goes exactly where a tap or the joystick points.
+
 Controls: arrow keys or WASD to walk, hold **Shift** to run, **Esc** to pause. There is no
 interact key — touching a resistance chalk mark or a task's own contact is what completes it. The
 keyboard is a device rather than a scheme and works this way regardless of what a pointer does. A
@@ -734,7 +747,7 @@ so its position and its heading are continuous the whole way round, and it lands
 of the lane it was turning into rather than steering across to it afterwards.
 
 **The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
-up the screen at 0.643 of its length (`UnshortenedGround`), so a turn is drawn as a circle a little
+up the screen at 0.643 of its length (`GroundRule.drawn()`, no setting), so a turn is drawn as a circle a little
 flattened, and a car slows on the screen as it swings up it while its wheels keep their pace. The slowing is not
 gradual at the ends of an arc that meets a street running up the screen: a car is seen at 0.643 of its pace
 heading up the screen in the arc and at its whole pace in the street, so the speed seen steps between the two in
@@ -1103,15 +1116,25 @@ opens it), with no flag.
   replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
   goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
   play's start (`WorldSimulation.meet_her()`).
-- **The park's squirrels sit in it from the first frame** (inbox #2088 in freckled-owl). The group
-  the `squirrels` row plans on the tutorial park's lawn (`docs/EVENTS.md`, "Ambient rows") is in the
-  world and drawn on the shot's first frame, held there for the shot's length
-  (`EventManager.keep_live_within()`, one narrow call and not a streaming focus on the shot's camera, which would
-  bring in every planned event within the stream radius of the pan), and let go of at the hand-over
-  (`let_go_of_within()`), when streaming is by her again and the group leaves the world, out of her
-  view, since the park is out of it. The events manager steps while the shot runs (the city and
-  what is under it run while the tree is paused until play begins), so the animals live as they do in
-  play: they sit and forage, and bolt if she comes within their notice, which she does not. The tutorial park has its group on every
+- **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked
+  vehicles, works, closures, stalls and people of the day's events, the lesson's own first, each at its
+  place and past its warning, as she meets it that morning. Her streaming leaves them out of the world, since
+  she is at her door, so `ShotEvents` (`EventManager.show_along()`) stands a figure of each for the shot
+  alone: what the first picture holds stands before its first frame, the park's squirrels among it (inbox
+  #2088 in freckled-owl), and the rest is met by a front that runs 1.5 seconds before the camera on the same
+  way and is stood while still out of its sight, one a tick, so nothing comes into view or goes in it. A
+  figure is taken down once the camera has left it as far behind as she leaves a streamed event.
+  **What her walk will be sent on the way is there too**: the lesson's dog walker, whom the director sends
+  and no plan of the day holds, comes down his street from its far end
+  (`EventDirector.what_the_route_will_send()`, which draws and spends nothing), and she is sent him as she
+  would have been. Where along the street he is when she meets him is her walk's to decide, and so is
+  everything her bag hands out off the route and on her walk home: none of that is in the shot.
+  **The day is not touched by it.** A plan is only read, and a unit of the day's locations that has not drawn
+  is worked out and not recorded; a figure charges nothing, notices nobody, is not in the day's live events
+  and says nothing to the run log or the counter. So she meets each new, at its place and its beginning, a
+  dog walker too. At the shot's end or a skip every figure goes, all of them out of her first picture; what
+  stands round her door is the day's own and stays, and has run since the title as the rest of the street
+  there has. The tutorial park has its group on every
   city: where it has no open grass tile three tiles in, `DawnAmbient` stands the group two tiles in
   (`SQUIRRELS_LEAST_INSET_TILES`, the nearest that still leaves the group's own ground inside the
   calm ground), which every tutorial park has, on the days the shot plays (`DaySpec.opens_on_a_shot()`)

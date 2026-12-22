@@ -937,7 +937,8 @@ func _no_road_the_other_way() -> bool:
 ## ahead.
 func _half_turn_reach(vertical: bool) -> float:
 	if not _half_turn_reaches.has(vertical):
-		_half_turn_reaches[vertical] = CarTurn.about_face_reach(_map.lattice().streets(vertical))
+		_half_turn_reaches[vertical] = CarTurn.about_face_reach(_map.lattice().streets(vertical),
+				_map.ground_rule().drawn())
 	return _half_turn_reaches[vertical]
 
 ## `_half_turn_reach()` by whether the street runs up the screen.

@@ -112,7 +112,7 @@ func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> 
 	var to_the_road := low - into if nearer < 0 else high - into
 	var way := Vector2(to_the_road, to_the_paint)
 	var pace := velocity if vertical else Vector2(velocity.y, velocity.x)
-	var walks := pace.length() > Tuning.IDLE_SPEED_THRESHOLD
+	var walks := _map.ground_rule().travel().length(velocity) > Tuning.IDLE_SPEED_THRESHOLD
 	var heading := pace.normalized()
 	side.steps_out = walks and heading.dot(way.normalized()) >= TOWARD
 	side.wants = side.steps_out
