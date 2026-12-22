@@ -61,6 +61,8 @@ const SAND := Color("cbb083")
 const FOREST_FLOOR := Color("4d6b45")
 const QUIET_STONE := Color("7f8a86")
 const COURTYARD_STONE := Color("9b9384")
+## The gravel of the power station's yard, the ground of its picture (`power_station_yard.svg`).
+const STATION_YARD_GRAVEL := Color("8f8b82")
 ## What calm ground looks like once it has been taken or burnt: churned, colourless.
 const SPOILED_GROUND := Color("6b6357")
 

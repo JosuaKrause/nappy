@@ -92,7 +92,8 @@ static func square_tiles() -> StreetLattice:
 ## **A lattice of the widths the player chose by eye for the city's streets** (inbox #2425 and #2427 in speckled-marmot;
 ## inbox #2434 in bouncy-llama): a street running up the screen has sidewalks of 80 px and a road of 128, one running
 ## across it 72 and 96, on blocks of ten tiles. Their tiles across are 40 40, 44 40 44, 40 40 and 36 36, 48 48,
-## 36 36, so a reader that takes a tile across a street for 32 px is right on every other lattice here and wrong on this
-## one.
+## 36 36, so a reader that takes a tile across a street for 32 px is wrong on this one. The game's own lattice is
+## made of the same numbers (`game()`); this one is built from them as written, so a case that names the player's
+## streets says so.
 static func the_players_streets() -> StreetLattice:
 	return StreetLattice.new(10, 2, 2, 3, 72, 96, 80, 128)

@@ -122,8 +122,9 @@ static func _across_its_sidewalk(lattice: StreetLattice, offsets: Vector2i, row:
 ## its band, which reaches its own sidewalk and the road (`BodySpec.Span.KERB_AND_ROAD`: half the
 ## street less a sidewalk's either way), runs from the frontage to the far kerb and no further:
 ## `kerb`, a point on a curb line, moved toward the road by half of what the road is wider than a
-## sidewalk. That is nothing on a street whose road is as wide as its sidewalk (the game's own) and
-## puts the body further into the road the wider the road is. A point on no curb line of one street
+## sidewalk. That is nothing on a street whose road is as wide as its sidewalk and puts the body
+## further into the road the wider the road is, as on the game's streets, whose roads are wider than
+## their sidewalks. A point on no curb line of one street
 ## (a junction box, ground off the streets) is kept. **Asking twice gives the same point**: a point
 ## so moved is still on the road, and `StreetLattice.curb_beside()` takes it back to the curb it
 ## came from.

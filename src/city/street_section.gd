@@ -206,10 +206,6 @@ func lane(offset: int) -> StreetLane:
 func curb_lanes() -> Array[int]:
 	return _curb_lanes
 
-## Where the middle of a street runs, in tiles from its low edge.
-func middle() -> float:
-	return _width * 0.5
-
 ## The sidewalk tiles across a street, each a lane a walker keeps to, the low sidewalk's first.
 ## Read only: the list is the section's own.
 func sidewalk_lanes() -> Array[int]:

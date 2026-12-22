@@ -1337,8 +1337,9 @@ static func _lesson_walker_reach(homeward: bool) -> float:
 const LESSON_WALKER_HEAD_START := 2.5
 
 ## **How many tiles short of the end of lesson (2)'s street she is when lesson (3)'s dog walker is sent**, going to
-## the park: seven. His thought then goes up as the stall's comes down, 73 or 137 px before the corner his street
-## begins at, with the crosswalk over his street straight ahead of her. Sent earlier he is at the corner before she is
+## the park: seven. His thought then goes up as the stall's comes down or within 1.2 s of it, 52 or 125 px
+## before the crosswalk over his street, which is straight ahead of her: on 40 cities (run seeds 1 to 40) a player who
+## crosses there at once and one who takes a second to read it both land before his noise ever reaches them. Sent earlier he is at the corner before she is
 ## and his noise is on her first; sent later she has less of the street to reach the stripes in (the measurement is
 ## the decision record's, `docs/decisions/2026-12-08-feathery-sparrow.md`).
 const LESSON_WALKER_SEND_TILES := 7

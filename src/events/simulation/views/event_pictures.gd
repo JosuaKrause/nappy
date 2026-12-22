@@ -969,6 +969,10 @@ const BOOM_EW_FAR_POST := Vector2(18.5, 12.0)
 ## and the arm crosses the lanes, which is the shape the picture was drawn as.
 const BOOM_NS_ANCHOR := (BOOM_NS_NEAR_POST + BOOM_NS_FAR_POST) * 0.5
 const BOOM_EW_ANCHOR := (BOOM_EW_NEAR_POST + BOOM_EW_FAR_POST) * 0.5
+## **The road a boom's pictures are drawn across**, in px: their posts stand just outside the curbs of a road
+## this wide and the arm crosses it. A boom on a road of another width is fitted to it along its arm
+## (`CheckpointLook._draw_checkpoint_gate()`).
+const BOOM_DRAWN_OVER_ROAD := 64.0
 
 ## The one silhouette that stands for a look, at any size, as the picture's own path — `""` for a
 ## look with nothing to put in a badge. The badge turns it into a region of the `events` page the
