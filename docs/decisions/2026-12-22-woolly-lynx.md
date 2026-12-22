@@ -2,9 +2,10 @@
 
 ## The player's words
 
-- "not only that it should also show all the correct obstacles on the way" (inbox #2573).
-- "if there's a dog walker the dog walker can just spawn new at the original position when the player comes by" (inbox #2573, added after).
-- On the first clip: "Intro with obstacles, after -- the only obstacle I see is the food stand nothing else".
+- "not only that it should also show all the correct obstacles on the way" (inbox #2573 in frosty-elk).
+- "if there's a dog walker the dog walker can just spawn new at the original position when the player comes by" (inbox #2573 in frosty-elk, added after).
+- On the first clip: "Intro with obstacles, after -- the only obstacle I see is the food stand nothing else" (inbox #2581 in plush-magpie).
+- Shown the whole intro from the running game, these obstacles, the longer rest and the people on the way together: "intro looks fine for now", then of its length "I think 10.6 seconds would be better?", at one constant speed (inbox #2588 in tiny-pelican). The speed is the entry tall-penguin's (the camera travels at a fixed speed), and nothing here rests on it.
 
 ## Why they were missing
 
@@ -22,7 +23,7 @@ A planned event is in the world only within `EventStreaming.stream_radius()` (90
 
 `docs/evidence/woolly-lynx-obstacles-on-the-way-2026-12-22/`, 20 cities.
 
-- 512 of 512 stand in the picture; none appears or goes in view.
+- 512 of 512 stand in the picture; none appears or goes in view, the hand-over to her own camera and a skip's counted too: the nearest figure is then 430 px or more outside her picture.
 - **On her way itself** stand the four lessons, in every city: the food stand, the dog walker, the delivery van that shuts one sidewalk and the man who shouts. The day keeps the rest of the route empty on purpose (gentle-owl #1253). Beside it are 19 to 28 more. At five seconds for the whole travel a lesson is in the picture for 0.7 s, the stand for 1.2 s.
 - The day after the shot, after one showing nothing and after one skipped: the same rows, places, ways and undrawn units. The events round her door differ in age by the ticks the city ran: they live behind the title and the shot as the street there does, as before.
 - A tick costs about 0.9 ms at the median and 3 to 6 ms at the worst.

@@ -37,6 +37,10 @@ Beside it, on the streets that cross and in the alleys, 19 to 28 a city, 0.8 sec
 
 - **Planned events whose place comes into the picture: 512; standing there: 512.** With nothing shown, 105,
   those the day has round her door; with the squirrels the shot had before, 125. None appears or goes in view.
+- **The hand-over**, the tick all figures go and her own camera has the picture, is in that count at commit
+  583aa3fa94f23053a926772d553ad6a5d8d77bb6, the same 20 cities: again 512 of 512, and nothing appears or goes in
+  view, nor with a skip at tick 90 (`SHOT_SKIP=90`; 325 of 325 up to there). The probe's `HAND` lines give the
+  nearest figure's picture as 430 to 464 px outside hers, by city, and the dog walker's as 479 px in each.
 - **The day** after the shot, after a shot showing nothing and after one skipped at its tick 90: the same rows,
   places, ways, undrawn units and ground, 16929 lines, and every plan not in the world untouched. The events
   round her door differ in age alone, by one number for the whole city: the ticks that city had run since the title.

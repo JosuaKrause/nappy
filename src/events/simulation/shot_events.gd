@@ -23,7 +23,10 @@ extends RefCounted
 ## place the front has been, the camera's place among them. What the first picture holds is stood at once
 ## as the shot begins, before its first frame. An event the day has in the world already, round her door,
 ## is the day's own and is left alone, and it is what the shot's last picture shows. What is left of the
-## figures when the shot ends is farther from her door than the streaming reaches, so out of that picture.
+## figures when the shot ends is out of that picture: a figure of a plan is farther from her door than the
+## streaming reaches, or the day would have the event in the world itself, and the dog walker, whom no plan
+## holds, is on his own street a block over, more than twice as far to the side as her picture reaches
+## (`Tuning.VIEW_HALF_EXTENT`).
 
 ## How long before the camera the front runs, in seconds: time for the few events that come within its
 ## sight on one tick to be stood one a tick.
