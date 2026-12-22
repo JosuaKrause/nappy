@@ -268,8 +268,8 @@ finds it a site, which can be after an event behind it, or never; and a row sent
 that has no room when its marble is drawn waits for a later turn that has some (below), so it too
 can be met after an event behind it, or never. **Where a place is laid is a setting of the rig**
 (`EventManager.rig_her_route()`, `just_ahead`): past the streaming band on her branch
-(`WalkSiting.lay_ahead()`), or, for the man shouting and the van, on her path just ahead of her and
-out of her view (`WalkSiting.lay_just_ahead()`). Either way the place takes one of the events the
+(`WalkSiting.lay_ahead()`), or, for the man shouting and the van, on her path just ahead of her, out of
+her view and where her view reaches it as she walks past (`WalkSiting.lay_just_ahead()`). Either way the place takes one of the events the
 bag owes her route, so while the day still owes her at least two events a mark makes the day no
 denser (with fewer left, the owed list is topped up to the rig's size). The scan of the whole city
 for the rigged row's ground is done at the dawn of the mark's day (`EventManager.prepare_her_route_for()`,
@@ -347,7 +347,9 @@ stand:
   #1549, whose questions asked of the man shouting and the van together), besides the van near the
   mark the task rides, which stays the task. It stands under every rule a unit's own van is under: a
   van leaves no line past it on the sidewalk it stands on, so it is never put on a sidewalk a route
-  runs along, and her path reaches the far sidewalk of her street for it (`tests/test_day7_van.gd`).
+  runs along, and her path reaches the far sidewalk of her street for it, where that sidewalk is in her view as she
+  walks past: the view ends 180 px above and below her, so on a street that runs along the screen the far sidewalk can lie
+  past it, and the van waits for a place she sees (`tests/test_day7_van.gd`).
   `tests/probes/calm_pelican_day7_van_met.gd` measures how often a played walk sees it, and how
   often it stood on her line.
 - **Each of the return leg's patrols** — see "The return owes her patrols" below.

@@ -68,7 +68,7 @@ var _map: CityMap
 ## **How far to either side of the cells her branch runs through, and of her line of travel, her
 ## path reaches** for a row a mark rigs: from the sidewalk a route walks to the far curb, so the far
 ## sidewalk of her street is on her path, where a van stands (the day's rules keep a van off the
-## sidewalk a route walks, `RouteSidewalkRule`). From the middle of one outermost lane of the widest
+## sidewalk a route walks, `RouteSidewalkRule`), as far as her view shows it (`_is_passed_in_her_view()`). From the middle of one outermost lane of the widest
 ## street to the middle of the other, in px: the street less one of its tiles against the buildings.
 var _path_half_width: float
 ## The day's routes themselves: a siting on the branch she is walking needs the ordered chain of
@@ -180,8 +180,8 @@ func lay_ahead(plan: EventPlan) -> bool:
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
 ## location, nearest to walk to first, that holds tiles of its ground within `JUST_AHEAD` of her
 ## down the branch she walks and straight from her, within `_path_half_width` of that branch,
-## straight ahead of her (ahead along her heading, within `_path_half_width` of her line of travel)
-## and out of her view, which the day's rules accept. Straight ahead, because the view is wider than
+## straight ahead of her (ahead along her heading, within `_path_half_width` of her line of travel),
+## in her view as she passes it on that line (`_is_passed_in_her_view()`) and out of her view now, which the day's rules accept. Straight ahead, because the view is wider than
 ## it is tall: ground beside her leaves the view sooner than ground ahead, so without it the nearest
 ## place out of view is often round the corner of a fork or a turn she does not take. The ground
 ## there has drawn, so the location is one a drawn unit left empty, the way a beat is laid on one
@@ -339,7 +339,7 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 ## `location -> its tiles`, at most `LOCATIONS_A_LOOK`, the nearest to walk to first: a tile counts
 ## when it lies within `_path_half_width` of the centre of a cell of her branch she reaches within
 ## `JUST_AHEAD` (`RouteTree.cells_ahead()`), within `JUST_AHEAD` of her, ahead of her along her
-## heading and within `_path_half_width` of her line of travel, and none of what
+## heading, within `_path_half_width` of her line of travel and in her view as she passes it, and none of what
 ## `def` draws standing on it could be in her view (`_could_be_in_her_view()`); how near is how far
 ## down her branch the nearest such cell lies. Empty with the reason in `waits()`.
 func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
@@ -370,7 +370,8 @@ func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
 						or feet.distance_to(_at) > JUST_AHEAD or not _ground.takes(def, tile):
 					continue
 				var offset := feet - _at
-				if offset.dot(_heading) <= 0.0 or absf(offset.cross(_heading)) > _path_half_width:
+				if offset.dot(_heading) <= 0.0 or absf(offset.cross(_heading)) > _path_half_width \
+						or not _is_passed_in_her_view(offset):
 					continue
 				walked_to[tile] = down
 				found.append(tile)
@@ -386,6 +387,14 @@ func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
 	if offers.is_empty():
 		_waited(_NO_GROUND_JUST_AHEAD)
 	return offers
+
+## Whether a place `offset` from her is in the view round her (`Tuning.VIEW_HALF_EXTENT`) as she
+## passes it on her line of travel. The view is 180px tall to either side of her and 320 wide, so on a
+## street that runs along the screen the far sidewalk can lie above or below it the whole way, where
+## the far sidewalk of a street running up is in it.
+func _is_passed_in_her_view(offset: Vector2) -> bool:
+	var beside := (offset - _heading * offset.dot(_heading)).abs()
+	return beside.x <= Tuning.VIEW_HALF_EXTENT.x and beside.y <= Tuning.VIEW_HALF_EXTENT.y
 
 ## Whether any of what `def` draws, standing at `feet`, could be in the camera's view while she
 ## stands at `her`: its footprint where it is drawn (`EventFootprints.footprint_of()`, a van's
