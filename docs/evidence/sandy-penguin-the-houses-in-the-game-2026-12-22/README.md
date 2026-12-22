@@ -17,3 +17,11 @@ window of a house is dealt its own kind; `day-13-*.png` and `blackout-*.png` (da
 days; `burnt-*.png`, day 6 with every house of the city set burnt by a line that was never committed, since no house
 of seed 4242 burns by itself where she can be stood. In the late and burnt ones a boarded house's door still shows
 its light and the windows are the ones from before they were dealt one by one.
+
+`sheets-street-of-houses.png` and `sheets-street-of-shops.png` are the game at commit
+9de944920074c149ddff6bc74798fa67a71f6f63 with the sheets of the late days: strips of real captures of seed 4242 at the size the game
+draws, her standing at the crossing, taken with `RESOLUTION=2560x1440 tools/shot.sh <file> <6 or 15> --seed 4242 --day
+<1, 6 or 14> --player-view --invincible --no-title --zoom 0.5` and cut to the street. The strip marked B is the same
+morning with a line that was never committed, which keeps every window of a ground floor, so that a sheet hangs only in
+the gaps between them. In the pictures of day 14 with signs, every place of the run's list of signs is painted by
+another such line, since a run started on a late day has done no task for the resistance.
