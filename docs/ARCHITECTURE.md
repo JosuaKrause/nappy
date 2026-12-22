@@ -705,6 +705,13 @@ src/
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,
 	                         a grown-up drawn as the crowd's walker in their coat, a child as
 	                         the child who played there, moved by the cordon
+	cordon_officer.gd       one of day 12's officers, with or without the barrier's poles
+	carried_poles.gd        the pictures of one who carries them; `hand_places.gd` the table of
+	                         where his hand is in each, `dropping_arm.gd` which moment his arm is in
+	cordon_stringer.gd      when a pole leaves his hand and what tape he pulls: pictures only
+	cordon_pole.gd          one pole, falling and standing; `cordon_ribbon.gd` the loose tape, which
+	                         stops nobody; `cordon_tape.gd` a closed stretch, taut and solid
+	cordon_trail.gd         where an officer stands who has stopped short of where his round is
 	contact_point.gd        touch to complete — a chalk mark, a task's own event instance, or a
 	                         bare point a task computes for itself (a region door, a park's swing)
   telemetry/
@@ -963,6 +970,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
+  illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
@@ -986,6 +994,7 @@ assets/                   what the engine still reads at runtime, and only that
                           and bake_manifest.json, written by tools/bake-atlases.sh
   ground_tileset.tres     one TileSetAtlasSource per ground tile, each naming its picture's
                           baked region rather than holding a texture of its own
+  cordon_hands.json       where the hand of an officer carrying the barrier's poles is in each of his pictures
   ground_layers.json      which shared base and which transparent overlays each ground source
                           composes from; read with FileAccess, so the Web preset's
                           include_filter names it

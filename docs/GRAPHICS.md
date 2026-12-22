@@ -227,7 +227,7 @@ connected park fence. These are separate from the event pictures with similar no
 | `art/closures/park_post.svg` | The park's upright support and corner joint, 18×27, bottom-center anchor, on `street_kit`. A square shaft, cap, two mounting collars and broad foot show the upright structure. Side rails mount 4px inward of the pole center so the shaft remains visible, with supports spaced about 44px apart. One post joins both axes at each corner; unjoined runs end on the same post. |
 | `art/closures/park_sign.svg` | The park's closed plate and its support as one 22×36 composite, bottom-center anchor, on `street_kit`. One stands at the exact midpoint of each run. The sign is drawn after the nearest rail panel that can overlap its plate, with an offset preserving the sign's ground point; later panels cannot cross its face. |
 | `art/closures/cordon_tape_{across,along}.svg` | Day 12's police cordon (`CordonTape`, laid by `ParkCordon`), on `street_kit`. A ribbon of police blue and white in diagonal bands 8px apart, so stretches meet on the same phase. `across` (32×22, bottom-center anchor) is the ribbon broadside, 13.6 to 17px above the ground with the faint line of its shadow under it, stretched to a north or south stretch's own length; `along` (6×32) is the same ribbon end-on, an upright band drawn 13.6px up the screen from the ground it runs over, stretched to a west or east stretch's length from its near end, with no shadow of its own, since it is drawn in the air. |
-| `art/closures/cordon_post.svg` | The cordon's stanchion, 12×22, bottom-center anchor, on `street_kit`: a slim dark pole on a weighted round base with a soft contact shadow under it, the tape's reel housing at the ribbon's height in its blue and white, and a pale cap. One stands at every stretch end the officers reach. |
+| `art/closures/cordon_post.svg` | The cordon's stanchion, 12×22, bottom-center anchor, on `street_kit`: a slim dark pole on a weighted round base with a soft contact shadow under it, the tape's reel housing at the ribbon's height in its blue and white, and a pale cap. One stands at every stretch end the officers reach, dropped there from an officer's hand (`CordonPole`). |
 | `art/closures/sign_closed.svg` | Standing on the middle panel of each barrier line, facing the junction: a red plate with a white bar and a white reflective rim on a steel post. |
 | `art/closures/roadworks{,_vertical}.svg` | Centre marker for a roadworks closure: a trench cut in the road with a ladder standing in it, its spoil heap with a shovel in it, a length of concrete pipe with its hollow mouth showing, and a traffic cone. `roadworks` (64×30) lies across a north-south street; `_vertical` (36×78) is the same dig cut north to south across an east-west one, the trench running down the screen with its far end wall lit and the ladder leaning out over it, the pipe's mouth turned to the camera. |
 | `art/closures/fallen_tree{,_vertical}.svg` | Centre marker for a fallen-tree closure: the root plate torn up on edge, the trunk along the road with a snapped branch, and the crown on its side, the same clumped olive broadleaf as the illustrated street trees. `fallen_tree` (98×40) lies across a north-south street; `_vertical` (44×122) lies across an east-west one, the root plate at the far end with its torn face to the camera, the trunk down the screen and the crown at the near end. |
@@ -579,6 +579,16 @@ with, wherever the game shows him: `art/illustrated/policeman/`, a direct PNG fa
 - **`ModelledFigure` asks nothing about who he is.** One figure is one set of data: the word in his files, his
   ground points, his gaits (how many pictures and shadows, the ground a cycle covers), and the poses that are the same from both sides, which are
   drawn mirrored going west. The policeman names none of those, the guard all of his.
+- **On day 12 he carries the barrier's poles** (`CarriedPoles`, `art/illustrated/policeman-carrying/`): the same man in
+  the same 32 pictures of his walk and standing, with the bundle under one arm. His other arm, which drops the poles and
+  fetches the next, is a picture of its own laid over him, at seven moments of its way (`DroppingArm`), so that it moves
+  while his legs walk on in their own time. Four ways, since he goes along a park's four sides, with the barrier at his
+  right (`right_`) and at his left (`left_`), none mirrored: `{side}_{way}_{0..31}.png` him, `{side}_{way}_{state}_{0..31}.png`
+  the arm, and `stand` for a number where he stands. Where each arm's picture is laid and where its hand is, the render
+  writes into `assets/cordon_hands.json` (`HandPlaces`). His shadow is his plain walk's. The pictures have a page of
+  their own, `cordon_men`, held on that day alone (`ResistanceHappenings.pages_of()`). `carrying.py` and `cut.py` in
+  [their record](evidence/silver-elk-police-drop-the-poles-2026-12-22/README.md) make them, by
+  `tools/render-models.sh policeman-carrying`.
 
 `render.py` in the [record of putting him in the game](evidence/quiet-puffin-policeman-in-game-2026-12-14/README.md)
 renders every picture and every shadow but the walks', which `render.py` in the
