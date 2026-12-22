@@ -155,7 +155,7 @@ shows the water beside the earlier one, and
 
 | Assets | Runtime binding and behaviour |
 |---|---|
-| `art/illustrated/{mother,father}/{walk,run}_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run from a tenth over it, and walk between. The frame follows the ground covered: eight frames to a cycle of two steps, 54px long walking and 76px running, which is 1.7 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
+| `art/illustrated/{mother,father}/walk_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..31}.png`, `run_{…}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run from a tenth over it, and walk between. The frame follows the ground covered: walking, 32 frames to a cycle of two steps, 47px long for the mother and 48.5 for the father, and running, eight to one of 76px, which is 1.96, 1.90 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Walking, the parent and the stroller are drawn on the ground where the frame shown belongs, up to half a frame's ground (0.7px) from where they are. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
 | `art/rig/{mother,father}_carrying_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` selects the same parent's carrying family when she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. Three distinct poses play A, C, B, C: open contact, feet together, opposite contact, feet together. Movement distance advances the loop; stopping selects C. Five authored views supply eight directions, the west ones mirrored. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus 6px), with no pram sprite. |
 | `art/illustrated/stroller/{east,…,north-east}.png`, `{east,south-east,south-west,west,north-west,north-east}_{1,2}.png` | The stroller, the same for both parents: a picture for each sector, none mirrored, and but for north and south two more with the wheels rolled on, picked by the ground covered (`RollingWheels.picture()`). `PushingFigure.stroller_place()` puts its ground ahead of the parent's by the offset of the view drawn: 27px ahead and 2 up east or west, 19 across and 6 down or 10 up in the diagonals, 10 down south and 13 up north. It is drawn over the parent, and under them going up the screen. Every canvas is 41 high with the ground seven rows over its lower edge: 38 wide from the side, 40 in the diagonals, 24 from the front and behind. The thought bubble's pram on the crosswalk is `east` or `south`. |
 | `art/props/baby_{zzz,fuss,cry}.svg` | `src/player/stroller.gd` chooses sleeping, awake/fussing or crying state above the pram. Their transparent canvases keep each outlined glyph inside its own source bounds: zzz is 32×28, fuss 26×25 and cry 28×35, each with its artwork 2px inside the left, top and right edges and a registration line 2, 3 or 7px above the canvas bottom, below which only the bottom of the lowest stroke falls. `Stroller._indicator_anchor()` puts that line, not the canvas bottom, on the cue's bottom-center anchor (`Stroller.INDICATOR_BOTTOM_PADDING`). |
@@ -564,8 +564,14 @@ ponytail, his blue overshirt and short brown hair.
   between two of them, and its shadow, the baby's cue and the debug overlay stand there with it.
 - **Eight directions, none mirrored**: her hair and his are combed to one side, and the light comes from
   one side.
-- **Standing, a walk of eight frames and a run of eight.** The head nods 12 degrees, over a neck that stays
+- **Standing, a walk of 32 frames and a run of eight.** The head nods 12 degrees, over a neck that stays
   upright, and the ponytail hangs still.
+- **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2515), in both parents: the cycle is the
+  ground each model's own legs cover, the frame is picked anew for every drawn picture and not once a tick, and the
+  two are drawn where that frame belongs. Going up and down the screen the frames show a step at 0.42 of its length
+  and the cycle is the same, so there a foot slides about 14px a step, and on a slant about 10px (worked out, not
+  measured). The player allows some sliding up and down the screen ("the planting requirements are less strict",
+  inbox #2515 in olive-hawk), and how much is theirs to judge; `--step-rate` tries other rates.
 - **Her back is upright from the side**, leaning a little into the push, with the hood flat on it and the coat cut
   straight behind (inbox #2363 in silver-rabbit).
 - **The wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): three pictures, each a third of
@@ -577,7 +583,8 @@ ponytail, his blue overshirt and short brown hair.
 - **Going south the stroller has no bar**, which would stand as a black edge over the hood (minty-hedgehog #442). The
   hands show at the hood's upper edge.
 
-The scripts, the settings and the captures are in the
+The walk's 32 frames, how they are rendered and what they cost are in
+[their own record](evidence/leafy-stork-parents-walk-in-32-2026-12-21/README.md). The scripts, the settings and the captures are in the
 [record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md), and the model her
 pictures are rendered from, with her back upright, is in
 [a record of its own](evidence/amber-tapir-her-torso-upright-2026-12-15/README.md).
