@@ -6,7 +6,7 @@ const WALKING := 1.0
 const RUNNING := Tuning.RUN_SPEED / Tuning.WALK_SPEED
 
 func run(t: TestRunner) -> void:
-	_test_the_speed_says_which_gait(t)
+	_test_standing_walking_and_running_are_three_sets(t)
 	_test_every_way_has_its_own_picture(t)
 	_test_one_cycle_of_ground_shows_every_picture_once_in_order(t)
 	_test_going_over_to_a_run_keeps_the_step(t)
@@ -14,24 +14,23 @@ func run(t: TestRunner) -> void:
 	_test_a_restart_begins_the_step_and_the_wheels_again(t)
 	_test_the_stroller_stands_ahead_the_way_they_face(t)
 
-func _test_the_speed_says_which_gait(t: TestRunner) -> void:
+## Whether a speed is a run is told to it (`Stroller.run_excess_ratio()`), and is `tests/test_stroller.gd`'s.
+func _test_standing_walking_and_running_are_three_sets(t: TestRunner) -> void:
 	for father: bool in [false, true]:
 		var figure := PushingFigure.new(father)
 		var folder := "illustrated/%s/" % ("father" if father else "mother")
-		t.check(figure.parent_picture(0, 0.0) == folder + "stand_east", "at rest the parent stands")
-		t.check(figure.parent_picture(0, 0.5) == folder + "walk_east_0", "slowed, they walk")
-		t.check(figure.parent_picture(0, WALKING) == folder + "walk_east_0",
+		t.check(figure.parent_picture(0, 0.0, false) == folder + "stand_east", "at rest the parent stands")
+		t.check(figure.parent_picture(0, 0.5, false) == folder + "walk_east_0", "slowed, they walk")
+		t.check(figure.parent_picture(0, WALKING, false) == folder + "walk_east_0",
 				"and walk at the whole walking speed")
-		t.check(figure.parent_picture(0, WALKING + 0.001) == folder + "walk_east_0",
-				"a hair over it, as rounding leaves it, is still the walk")
-		t.check(figure.parent_picture(0, RUNNING) == folder + "run_east_0", "at a run they run")
+		t.check(figure.parent_picture(0, RUNNING, true) == folder + "run_east_0", "at a run they run")
 
 func _test_every_way_has_its_own_picture(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
 	for speed: float in [0.0, WALKING, RUNNING]:
 		var parents: Dictionary = {}
 		for sector in range(8):
-			parents[figure.parent_picture(sector, speed)] = true
+			parents[figure.parent_picture(sector, speed, speed == RUNNING)] = true
 		t.check(parents.size() == 8, "eight ways are eight pictures at %.1f of a walk" % speed)
 	var strollers: Dictionary = {}
 	for sector in range(8):
@@ -46,7 +45,7 @@ func _test_one_cycle_of_ground_shows_every_picture_once_in_order(t: TestRunner) 
 		var figure := PushingFigure.new(false)
 		var shown: Array[int] = [figure.frame()]
 		for _i in 160:
-			figure.cover(cycle / 80.0, speed)
+			figure.cover(cycle / 80.0, speed == RUNNING)
 			if figure.frame() != shown[-1]:
 				shown.append(figure.frame())
 		t.check(shown.slice(0, 16) == [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7],
@@ -54,12 +53,12 @@ func _test_one_cycle_of_ground_shows_every_picture_once_in_order(t: TestRunner) 
 
 func _test_going_over_to_a_run_keeps_the_step(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
-	figure.cover(PushingFigure.WALK_CYCLE * 3.0 / 8.0, WALKING)
-	t.check(figure.parent_picture(2, WALKING) == "illustrated/mother/walk_south_3", "three eighths of a walk")
-	t.check(figure.parent_picture(2, RUNNING) == "illustrated/mother/run_south_3",
+	figure.cover(PushingFigure.WALK_CYCLE * 3.0 / 8.0, false)
+	t.check(figure.parent_picture(2, WALKING, false) == "illustrated/mother/walk_south_3", "three eighths of a walk")
+	t.check(figure.parent_picture(2, RUNNING, true) == "illustrated/mother/run_south_3",
 			"and going over to a run is on the same step")
-	figure.cover(PushingFigure.RUN_CYCLE / 8.0, RUNNING)
-	t.check(figure.parent_picture(2, RUNNING) == "illustrated/mother/run_south_4",
+	figure.cover(PushingFigure.RUN_CYCLE / 8.0, true)
+	t.check(figure.parent_picture(2, RUNNING, true) == "illustrated/mother/run_south_4",
 			"from where the run goes on by its own longer stride")
 
 ## **From one tick to the next the wheels stay or take the next picture**, at every speed the two go at:
@@ -75,7 +74,8 @@ func _test_no_tick_skips_a_picture_of_the_wheels(t: TestRunner) -> void:
 		var steps := 0
 		var wrong := 0
 		for _i in 10 * Engine.physics_ticks_per_second:
-			figure.cover(speed * Tuning.WALK_SPEED / Engine.physics_ticks_per_second, speed)
+			figure.cover(speed * Tuning.WALK_SPEED / Engine.physics_ticks_per_second,
+					speed == RUNNING)
 			var shown := names.find(figure.stroller_picture(0))
 			if shown == (previous + 1) % names.size():
 				steps += 1
@@ -88,7 +88,7 @@ func _test_no_tick_skips_a_picture_of_the_wheels(t: TestRunner) -> void:
 
 func _test_a_restart_begins_the_step_and_the_wheels_again(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
-	figure.cover(PushingFigure.WALK_CYCLE * 0.4, WALKING)
+	figure.cover(PushingFigure.WALK_CYCLE * 0.4, false)
 	t.check(figure.frame() != 0 and figure.stroller_picture(0) != PushingFigure.stroller_region(0),
 			"part of the way into a step")
 	figure.restart()
