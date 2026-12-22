@@ -14,6 +14,8 @@ credelations from the references?" and "You could use ornaments above the portic
 - The faces on the piers or corners, lion heads or gargoyles along the band under the ledge, the
   notched edge along the top, and over the portico a carved relief such as the ox skull between
   garlands and wheels.
+- The second picture of that wall that the player was told of, a large arched window with ornaments
+  round it, shown beside the carved one; if it is not drawn, they are told so.
 - Each part's burnt look. With the power out the stone sheds no light.
 - The parts as pictures of the fronts' family with their places in the kit's table, held by a
   suite, and what they cost in page size, memory and pictures drawn on the widest public front.

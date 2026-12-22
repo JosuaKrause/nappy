@@ -22,9 +22,11 @@ could use ornaments above the portico as well" (inbox #2616 in merry-alpaca).
 (The assistant's reading, not the player's words.)
 
 **Context.** The photos were taken in as reference "for rooftop / facade details that might be used
-in the future" (inbox #516 in woolly-walrus). Among them `docs/reference/facade-art-deco-heads-01.jpg`
-and `docs/reference/facade-art-deco-parapet-carvings-01.jpg` hold the carved heads and the ox
-skull, and `docs/reference/facade-terracotta-cornice-01.jpg` the lion heads. The fronts the
+in the future" (inbox #516 in woolly-walrus). Of that set,
+`docs/reference/facade-art-deco-heads-01.jpg` and
+`docs/reference/facade-art-deco-parapet-carvings-01.jpg` hold the carved heads and the ox skull. The
+lion heads are in `docs/reference/facade-terracotta-cornice-01.jpg`, which is not of that set: it is
+one of the player's later photographs (pull request #2398). The fronts the
 ornaments go on are the entry sandy-penguin's (the city drawn and modelled at people's scale): their
 pictures are pull request #2606, and they come to the houses with its plan's step N. The work of
 this entry is being built on the branch

@@ -1,11 +1,11 @@
-# Playtest merry-alpaca — The fire with its bars is a yes, doors open for who gets out, the windows vary, ornaments on public buildings, and the car rule is approved
+# Playtest merry-alpaca — The fire with its bars is a yes, doors open for who gets out, the windows vary, ornaments on public buildings, the car rule is approved, the rooms behind the windows, and faster doors
 
 2026-12-22.
 
-Four notes from the session chat, filed from the inbox: the player's words on the burning
-building's new fire (#2613), on the doors of vehicles that let somebody out (#2614), on the new
-houses in the running game (#2616) and on the car rule (#2618). All that is quoted is each
-note's `>` lines; the rest is the assistant's.
+Six notes from the session chat, filed from the inbox: the player's words on the burning
+building's new fire (#2613), on the doors of vehicles that let somebody out (#2614 and #2623), on
+the new houses in the running game and their windows (#2616 and #2619) and on the car rule (#2618).
+All that is quoted is each note's `>` lines; the rest is the assistant's.
 
 **What #2613 becomes:** no entry of its own. The work is the entry sunny-beaver's (the burning
 building's fire is made for the new house fronts), whose branch builds the bars in two layers and
@@ -54,6 +54,10 @@ answered by it.
 9. **Read as:** (the assistant's interpretation, not the player's words)
 
    - Everything new at the top of the page but the bars: the rest of the fire and the firefighters' arrival, the new ground, and the dark doors and shops. The player is told that it is read so, the ground included. The three flaws named for the ground are mended all the same.
+
+    Added at filing (the assistant's reading, not the player's words): the car rule's clips and
+    "Dark house" stood at the top of the page too (statement 7), so "Everything else looks good" is
+    read as covering them as well. It is likely the approval of the car rule that they mean in #2618.
 
 10. **Context** (the assistant's):
 
@@ -191,3 +195,128 @@ speckled-wombat (no car ever overlaps her, and touching a moving one is lethal b
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    - The car rule as the three clips show it has their yes. The section is moved to "Settled".
+
+**What #2619 becomes:** three things. Their yes to the variety of the windows and where the cooling
+machines stand are a paragraph in sandy-penguin's README. The rooms behind the windows (which stand
+over each other, several looks of each, and some life now and then) are an entry of their own,
+silky-badger.
+
+## #2619
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, about 19:00 UTC, in answer to "Are the windows varied enough for you now?", of the pictures "Windows, shops", "Windows, her house" and two streets on #2231 (b86da7a83). There a rule kept every window different from the one under it, cooling machines included. "Line" is the apartments over each other, one a floor, in the same column of windows.
+
+2. **The note.**
+
+   > Variations look fine. Only note is acs are more likely to be on the same line but that's not a big deal and it's not a guarantee but since apartment layouts are the same for the same line it is very likely acs will be in the same window, too
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - The variety of the windows has their yes.
+   - A cooling machine stands likely, not always, in the same column of windows as the one on the floor above or below. For them the rule that a window differs from the one under it does not hold. It is a small wish: "not a big deal".
+
+4. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, a few minutes after the words on the cooling machines, and after the answer that they will mostly line up in one line of apartments.
+
+5. **The player's words.**
+
+   > To a lesser extent that goes for room type
+
+6. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - The room behind a window (kitchen, a room with books, a lamp and so on) tends to be the same kind in the same column of windows, floor over floor, more weakly than the cooling machines.
+
+7. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, right after "To a lesser extent that goes for room type" and the answer that rooms will line up, but more loosely than the cooling machines.
+
+8. **The player's words.**
+
+   > Actually kitchen and bathrooms would be stronger since they need water access which is defining the line. Bedrooms and living rooms and offices would be weaker
+
+9. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - Kitchens and bathrooms stand over each other strongly, floor over floor in one column, since the water pipes run up the line; bedrooms, living rooms and offices more weakly.
+
+10. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, in answer to: kitchens and bathrooms line up over each other strongly, living rooms, studies, bedrooms and offices weakly; there is a living room, a study and a kitchen so far, a bathroom with frosted glass gets drawn, and there is no bedroom of its own.
+
+11. **The player's words.**
+
+    > What would be needed in that case would be variation for each type as well (and maybe some animation sometimes, too?)
+
+12. **Read as:** (the assistant's interpretation, not the player's words)
+
+    - Each kind of room has several looks, so that three kitchens over each other are not the same picture.
+    - "maybe some animation sometimes": now and then something moves behind a window. It is a question and a wish to see, not a fixed ask: it is shown as a clip before it goes in everywhere.
+
+**What #2623 becomes:** no entry of its own: it is about the doors of pebbly-egret, which holds it.
+Which of the two ways of a hinged door is built is not picked yet.
+
+## #2623
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, about 19:45 UTC, in answer to "Do the doors look right to you?", of the clips "Doors, firefighters", "Doors, police car" and the sheet "Doors, all four" on #2231 (#2622 at 617d4f091), in which a door goes through five pictures in 0.6 seconds each way.
+
+2. **The note.**
+
+   > Doors don't need as many animation frames or they can be much faster
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - The doors are too slow, or have more pictures than they need. Both are done: shut, half open, open, in about 0.2 seconds, and shut again as fast.
+   - Nothing else about the doors was named as wrong.
+
+4. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, about 19:48 UTC, right after "Doors don't need as many animation frames or they can be much faster". Her street door in the game has two pictures, shut and open: it stands open for 0.5 seconds, she is there, and 0.6 seconds later it is shut (`DoorOpening`).
+
+5. **The player's words.**
+
+   > For the front door it's birthday right now, too, no?
+
+6. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - "birthday" is read as a typing slip for "binary": her front door is only shut or open, with nothing between, and a vehicle's door may be the same. Told to them so.
+   - So a vehicle's door has one picture, open: it is open from one picture to the next, the person is there a moment later, and it is shut again.
+
+7. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, about 19:53 UTC, in answer to: her front door has two pictures, shut and open, and the vehicles now work the same way, "if autocorrect turned "binary" into "birthday"".
+
+8. **The player's words.**
+
+   > Let's try binary and with a single intermediate frame
+
+9. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - "binary" was the word meant.
+   - Two ways to compare: A, only shut and open; B, one picture between them. Then the player picks.
+
+10. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, about 20:00 UTC, a few minutes after "Let's try binary and with a single intermediate frame", of the vehicles' doors. The fire truck and the police car have hinged doors, the riot van and the unmarked van sliding ones.
+
+11. **The player's words.**
+
+    > That doesn't apply to sliding doors
+
+12. **Read as:** (the assistant's interpretation, not the player's words)
+
+    - Fewer pictures, faster, only shut and open, or one picture between: all of that is for hinged doors. The sliding doors of the two vans keep their slide, as in the clips of the unmarked van they said yes to (0.6 seconds).
+
+13. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, a moment after "That doesn't apply to sliding doors", of the sliding doors.
+
+14. **The player's words.**
+
+    > They need to be faster too though
+
+15. **Read as:** (the assistant's interpretation, not the player's words)
+
+    - The sliding doors keep their slide and are faster too. How fast is not said: 0.3 seconds instead of 0.6 is the pick. It replaces the reading that they stay at 0.6.

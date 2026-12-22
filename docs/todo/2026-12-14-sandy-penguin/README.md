@@ -15,11 +15,21 @@ priority: now
 
 **The windows of one house vary** (the playtest file is `docs/playtests/2026-12-22-merry-alpaca.md`).
 Of the new houses in the running game, direct quote: "The windows in the mockups (or in game?) are
-all the same. We need more variation unless that was just to get a quick feel." (inbox #2616 in
-merry-alpaca). **Read as** (the assistant's reading, not the player's words): the windows of one
+all the same. We need more variation unless that was just to get a quick feel. Houses, shops for
+example." (inbox #2616 in merry-alpaca). "Houses, shops" is the picture of a two-floor house with
+two shops and a door, its five upper windows all with green shutters. **Read as** (the assistant's reading, not the player's words): the windows of one
 house differ from window to window, as in the fronts they said yes to; step N, which puts the new
 fronts on the houses, holds it. The carvings on public buildings and the wall over their portico are
 the entry plaid-toad's.
+
+**Of the varied windows** (the same playtest file), direct quote: "Variations look fine. Only note is
+acs are more likely to be on the same line but that's not a big deal and it's not a guarantee but
+since apartment layouts are the same for the same line it is very likely acs will be in the same
+window, too" (inbox #2619 in merry-alpaca). A line is the apartments over each other, in one column
+of windows. **Read as** (the assistant's reading, not the player's words): the variety has their
+yes; a cooling machine stands likely, not always, in the same column as the one on the floor above
+or below, and for cooling machines the rule that a window differs from the one under it does not
+hold; step N holds it. The rooms behind the windows are the entry silky-badger's.
 
 **Step N, which gives the houses their higher floors, takes the burning building's new fire** from the entry sunny-beaver (the fire made for the new house fronts); that it comes with that step is proposed, not asked for.
 

@@ -6,21 +6,26 @@ men, the unmarked van's man and the passer-by he takes each come through an open
 shuts behind them. Where the vehicle hides that side they come out from behind it.
 
 **The player's words it rests on:** "We should be consistent there" and "Yeah the person can simply
-appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca).
+appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca); "Let's try binary
+and with a single intermediate frame", "That doesn't apply to sliding doors" and "They need to be
+faster too though" (inbox #2623 in merry-alpaca).
 
 **What is made** (the assistant's proposal, not asked for):
 - A table of every vehicle that lets somebody out or takes somebody in: its doors, hinged or
   sliding, from which headings each is seen, and what is already modelled. The event catalogue is
   searched for any beyond the four named in the entry's README.
-- The models' doors and their pictures, shut, on the way and open, with the inside one sees, and
-  what they cost in pictures, page and memory. Where the cost is high, fewer headings are put to
+- The models' doors and their pictures, with the inside one sees, and what they cost in pictures,
+  page and memory. A sliding door keeps its pictures on the way and is faster. A hinged door has its
+  shut and its open picture and, for the second way, one between. Where the cost is high, fewer headings are put to
   the player.
 - The one rule as data: which door, its times, and where the person stands when it is open, held
   by a suite.
-- Stills of each vehicle with its door shut, half open and open, a clip of the firefighters'
-  arrival with the truck's door, and one of the police car letting its man out.
+- Stills of each vehicle with its door shut and open, and on its way where it has such a picture; a
+  clip of the firefighters' arrival with the truck's door and one of the police car letting its man
+  out, each in the two ways, A and B, side by side. The player's pick between them is open, and the
+  rest is built on it once given.
 
-**The time she has** (proposed): the time the door takes, 0.6 seconds as the unmarked van's clips
-have it, never leaves her less notice than today.
+**The time she has** (proposed): a sliding door takes 0.3 seconds, a hinged one a short beat before
+the person is there, and neither ever leaves her less notice than today.
 
 **What is judged:** the player, by eye, in the stills and clips and then in the game.

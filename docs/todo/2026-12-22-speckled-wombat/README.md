@@ -9,7 +9,8 @@ after: 2026-12-14-golden-pelican
 Of the clips of it in the game (a car that waits, a car touched from behind, a lethal touch), which
 still stood at the top of the page of the new graphics, direct quote: "New: your car rule in the
 game - I approved that already, no?" (inbox #2618 in merry-alpaca). **Read as** (the assistant's
-reading, not the player's words): the car rule as the three clips show it is approved.
+reading, not the player's words): the car rule as the three clips show it is approved, likely by
+their "Everything else looks good" (inbox #2613 in merry-alpaca), said while the clips stood there.
 
 **Which vehicles it holds for.** Asked whether the fire truck, the police car and the army trucks should be deadly at the front and side too as soon as they move, direct quote: "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie, `docs/playtests/2026-12-22-plush-magpie.md`).
 

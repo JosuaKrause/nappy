@@ -15,6 +15,13 @@ that opens, is there at full size, and the door shuts again; getting back in wor
 direct quote: "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox
 #2614 in merry-alpaca).
 
+**Of how a door moves**, shown doors that go through five pictures in 0.6 seconds each way, direct
+quote: "Doors don't need as many animation frames or they can be much faster"; of her own front
+door, which is only shut or open, "For the front door it's birthday right now, too, no?" ("birthday"
+read as "binary"); then "Let's try binary and with a single intermediate frame"; and of the two
+vans' sliding doors, "That doesn't apply to sliding doors" and "They need to be faster too though"
+(inbox #2623 in merry-alpaca).
+
 **Read as:**
 - "cats" is a typing slip for cars.
 - One rule for every vehicle that lets somebody out or takes somebody in, the fire truck, the
@@ -22,6 +29,10 @@ direct quote: "Yeah the person can simply appear (no growing or fading) if the d
 - Where the side they use is in view, the door opens first, the person is there at full size from
   one picture to the next, with no growing and no fading, and the door shuts behind them. Getting
   back in works the same way.
+- A hinged door (the fire truck, the police car) is compared in two ways: A, only shut and open; B,
+  with one picture between. The player picks; the pick is open.
+- A sliding door (the riot van, the unmarked van) keeps its slide, and is faster. How fast is not
+  said.
 - Where the vehicle hides that side, no door is needed, and they walk out from behind it.
 (The assistant's reading, not the player's words.)
 
@@ -45,12 +56,12 @@ direct quote: "Yeah the person can simply appear (no growing or fading) if the d
 1. [the-door-opens-for-who-gets-out.md](the-door-opens-for-who-gets-out.md).
 
 **The band `now`** is the filer's proposal; the player named none. The work is being built on the
-branch `art-the-vehicles-doors-open-when-somebody-gets-out`.
+branch `art-the-vehicles-doors-open-when-somebody-gets-out` (pull request #2622).
 
-**Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people, hinged
-on the fire truck's cab and the police car and sliding on the riot van, as the unmarked van's is,
-with a few pictures of a door on its way; one rule kept as data for every vehicle (which door, how
-long it takes, where the person stands), which each vehicle's install into the game asks; that the
-game changes with those installs and not before; and that she never gets less notice than today,
-and may get more where a door takes time. The plainer alternative is a door with two pictures, shut
-and open, and none of it on its way.
+**Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people; a
+sliding door at 0.3 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
+after the door starts and, under B, the whole swing in about 0.15 seconds; one rule kept as data for
+every vehicle (which door, its pictures, how long it takes, where the person stands), which each
+vehicle's install into the game asks; that the game changes with those installs and not before; and
+that she never gets less notice than today, and may get more where a door takes time. The plainer
+alternative to the one rule is each vehicle's own install settling its doors by itself.
