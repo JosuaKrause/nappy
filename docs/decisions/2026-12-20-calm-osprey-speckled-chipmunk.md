@@ -35,7 +35,7 @@ runs of one version differ too.
 **A frame costs no more**, in thousandths of a millisecond, the middle of five runs: the record 4.55 before and 3.54 now each time it is drawn,
 the edge now 1.32 and 1.35, so about 1.70 and 1.65 a frame with the record drawn on one in twelve.
 
-**What is left**, about 250 ms over the start before #2516: three more shaders, each about 20 ms even with a
+**What is left**, about 200 ms in the boot's own frame over the start before #2516 (358 against 155), and 250 ms with the shaders timed alone (335 against 84): three more shaders, each about 20 ms even with a
 one-line body, and what they do, which is the walk over the cells in two of them and the look back for the wet stone
 in the third. Taking that away means taking away part of the look.
 
