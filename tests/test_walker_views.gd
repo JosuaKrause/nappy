@@ -48,6 +48,8 @@ func run(t: TestRunner) -> void:
 	_test_a_stopped_walker_stands_with_both_feet_down(t)
 	await _test_each_walker_keeps_one_of_two_walks(t)
 	await _test_a_placed_walkers_shadow_steps_with_the_walk(t)
+	await _test_every_drawn_frame_is_on_the_pictures_own_ground(t)
+	await _test_a_walker_off_the_screen_is_not_drawn(t)
 	_rig.release_atlas()
 
 # ------------------------------------------------------------------- selector ---
@@ -203,11 +205,11 @@ func _test_a_moving_walker_steps_by_the_ground_it_covers(t: TestRunner) -> void:
 	var figure := WalkerFigure.new()
 	var agreed := true
 	var shown := {}
-	for tick in 60:
+	for tick in 120:
 		# A pace that changes from tick to tick, as a walker's does.
 		var pace := 20.0 + 7.0 * float(tick % 9)
-		look.advance(Vector2.RIGHT * pace, 0.1)
-		figure.cover(pace * 0.1)
+		look.advance(Vector2.RIGHT * pace, 0.02)
+		figure.cover(Vector2.RIGHT * pace * 0.02)
 		agreed = agreed and _drawn_frame(look, agent) == figure.walking_frame()
 		shown[_drawn_frame(look, agent)] = true
 	t.check(agreed, "a moving walker draws the frame its ground has come to")
@@ -258,8 +260,7 @@ func _test_each_walker_keeps_one_of_two_walks(t: TestRunner) -> void:
 
 ## **A placed walker casts its shadow, and it steps with the walk.** Placed the way the game places it
 ## (`CrowdAgent.setup()`, so it has a shape) and put in the tree over a library that records what it
-## is asked for, its shadow node draws the rendered shadow of the pose the body is drawn in, again with
-## every frame of the walk and not in between.
+## is asked for, its shadow node draws the rendered shadow of the pose the body is drawn in.
 func _test_a_placed_walkers_shadow_steps_with_the_walk(t: TestRunner) -> void:
 	var agent := _rig.place(CrowdAgent.Kind.WALKER, Vector2.RIGHT)
 	t.check(agent != null, "a walker is placed heading east")
@@ -269,15 +270,9 @@ func _test_a_placed_walkers_shadow_steps_with_the_walk(t: TestRunner) -> void:
 	recording.acquire(Crowd.ATLAS_GROUP)
 	agent.use_atlas(recording)
 	t.add_child(agent)
-	var drawn: Array[int] = [0]
-	for child in agent.get_children():
-		var shadow := child as GroundShadow
-		if shadow != null:
-			shadow.draw.connect(func() -> void: drawn[0] += 1)
 	await t.get_tree().process_frame
 	var asked := recording.pictures_asked()
 	t.check(not asked.has(GroundShape.SHADOW_OVAL_PICTURE), "a placed walker has no oval under them")
-	t.check(drawn[0] == 1, "the shadow is drawn once (%d)" % drawn[0])
 	var poses := {}
 	var in_step := true
 	var shadow := _shadow_pose_in(asked, "")
@@ -294,9 +289,141 @@ func _test_a_placed_walkers_shadow_steps_with_the_walk(t: TestRunner) -> void:
 				in_step = in_step and String(name).get_slice("_body_", 1) == shadow
 	t.check(in_step, "every redraw shows the shadow of the pose drawn")
 	t.check(poses.size() > 2, "through the frames of the walk (%s)" % [poses.keys()])
-	t.check(drawn[0] < 30, "and not at every tick (%d)" % drawn[0])
 	agent.free()
 	recording.release(Crowd.ATLAS_GROUP)
+
+## The factor the ticks are slowed by for `_test_every_drawn_frame_is_on_the_pictures_own_ground()`, each
+## still a tick's own length of the game, so that several frames are drawn in one.
+const TICKS_APART := 4
+
+## Steps a walker on every tick, as the crowd does, and keeps what each drawn frame shows of it, read after
+## its own `_process()` by running later than it does.
+class DrawnFrames extends Node:
+	var walker: CrowdAgent
+	var shadow: GroundShadow
+	var library: RecordingAtlas
+	## Ticks passed, and where the walker was at the last two.
+	var ticks := 0
+	var previous := Vector2.ZERO
+	var current := Vector2.ZERO
+	## One entry a drawn frame: the tick it is drawn after, how far into the next one, and where the walker
+	## is drawn, read off the shadow that is laid down with it.
+	var drawn_after: Array[int] = []
+	var into: Array[float] = []
+	var places: Array[Vector2] = []
+	## The picture that shows, read off what the last drawing asked for, so of the frame before.
+	var pictures: Array[int] = []
+
+	func _init(of: CrowdAgent, from: RecordingAtlas) -> void:
+		walker = of
+		library = from
+		current = of.position
+		process_priority = 1
+		for child in of.get_children():
+			if child is GroundShadow:
+				shadow = child
+
+	func _physics_process(delta: float) -> void:
+		ticks += 1
+		previous = current
+		walker.step(delta)
+		current = walker.position
+
+	func _process(_delta: float) -> void:
+		if ticks < 2:
+			return
+		var asked := library.pictures_asked()
+		if not places.is_empty():
+			for name in asked:
+				if String(name).contains("_body_"):
+					pictures.append(String(name).get_slice("_", String(name).get_slice_count("_") - 1).to_int())
+		var fraction := Engine.get_physics_interpolation_fraction()
+		drawn_after.append(ticks)
+		into.append(fraction)
+		var corner := shadow.outlines(Vector2.ZERO)[0][0]
+		places.append(previous.lerp(current, fraction) + corner + WalkerFigure.GROUND_POINT_ON_THE_SHADOW)
+
+## **A foot stays put in every frame that is drawn, and not only on the ticks**: the engine draws a walker
+## between its last two ticks, and more than one picture of the walk goes by in a tick. Stepped as the
+## crowd steps it, in every drawn frame the place the walker is drawn is the same place in the picture that
+## shows: that picture's own ground, a picture's ground on from the one before.
+func _test_every_drawn_frame_is_on_the_pictures_own_ground(t: TestRunner) -> void:
+	for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
+		var agent := _rig.place_at_speed(CrowdAgent.Kind.WALKER, way, Tuning.PEDESTRIAN_SPEED.y)
+		t.check(agent != null, "a walker is placed heading %s" % way)
+		if agent == null:
+			continue
+		var recording := RecordingAtlas.new()
+		recording.acquire(Crowd.ATLAS_GROUP)
+		agent.use_atlas(recording)
+		t.add_child(agent)
+		var rate := Engine.physics_ticks_per_second
+		var scale := Engine.time_scale
+		var steps := Engine.max_physics_steps_per_frame
+		Engine.physics_ticks_per_second = floori(rate / float(TICKS_APART))
+		Engine.time_scale = scale * Engine.physics_ticks_per_second / rate
+		Engine.max_physics_steps_per_frame = 1
+		var frames := DrawnFrames.new(agent, recording)
+		t.add_child(frames)
+		while frames.ticks < 6:
+			await t.get_tree().process_frame
+		Engine.physics_ticks_per_second = rate
+		Engine.time_scale = scale
+		Engine.max_physics_steps_per_frame = steps
+		var a_picture := WalkerFigure.CYCLE / WalkerFigure.FRAMES
+		var astray := 0.0
+		var first := 0.0
+		var within_a_tick := 0.0
+		var earliest: Dictionary[int, float] = {}
+		for i in frames.pictures.size():
+			var on_the_picture := frames.places[i].dot(way) - frames.pictures[i] * a_picture
+			if i == 0:
+				first = on_the_picture
+			astray = maxf(astray, absf(wrapf(on_the_picture - first,
+					-WalkerFigure.CYCLE * 0.5, WalkerFigure.CYCLE * 0.5)))
+			var tick := frames.drawn_after[i]
+			earliest[tick] = minf(earliest.get(tick, 1.0), frames.into[i])
+			within_a_tick = maxf(within_a_tick, frames.into[i] - earliest[tick])
+		t.check(within_a_tick > 0.4, "going %s, frames are drawn well apart within one tick (%.2f of it)"
+				% [way, within_a_tick])
+		t.check(astray < 0.05, "going %s, every one of %d drawn frames is on its picture's own ground (%.3f px off)"
+				% [way, frames.pictures.size(), astray])
+		frames.free()
+		agent.free()
+		recording.release(Crowd.ATLAS_GROUP)
+
+## A screen that shows the walkers or is far from them, as a case says.
+class MovedScreen extends CrowdView:
+	var shown := Rect2()
+
+	## Overrides CrowdView.drawn_box.
+	func drawn_box() -> Rect2:
+		return shown
+
+## A walker the screen cannot show is drawn in no frame, walking or not, and one it shows in every frame
+## while it walks.
+func _test_a_walker_off_the_screen_is_not_drawn(t: TestRunner) -> void:
+	var agent := _walker(t, Vector2.RIGHT)
+	if agent == null:
+		return
+	var screen := MovedScreen.new()
+	agent.use_crowd_parts(null, null, screen, null)
+	t.add_child(agent)
+	var drawn: Array[int] = [0]
+	agent.draw.connect(func() -> void: drawn[0] += 1)
+	var here := Rect2(agent.position, Vector2.ZERO).grow(200.0)
+	for shows: bool in [true, false, true]:
+		screen.shown = here if shows else Rect2(here.position - Vector2(5000.0, 5000.0), here.size)
+		agent.end_the_frame(0.0)
+		# The frame in which what was asked for before is drawn.
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		drawn[0] = 0
+		for frame in 8:
+			await t.get_tree().process_frame
+		t.check(drawn[0] >= 7 if shows else drawn[0] == 0, "%s the screen a walking walker is drawn %d times in 8 frames"
+				% ["on" if shows else "off", drawn[0]])
+	agent.free()
 
 ## The pose of the walker's long shadow among `pictures`, or `otherwise` when none is there: what
 ## follows the way in its name.

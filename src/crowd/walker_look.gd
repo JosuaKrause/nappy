@@ -29,19 +29,34 @@ func dress(roll: int) -> void:
 func restart() -> void:
 	_figure.restart()
 
-## Adds the ground this tick covered, `velocity()` being the along-lane speed the crowd already
-## stops to zero at a give-way, a queue or a light. Not idempotent, so it runs once per tick rather
-## than from the drawing, which a halo ring calls several times a frame.
+## Adds the ground this tick covered: `velocity()`, the along-lane speed the crowd already stops to zero
+## at a give-way, a queue or a light, and across the lane what the steering did, so that somebody who
+## steps aside takes steps for it. Not idempotent, so it runs once per tick rather than from the drawing,
+## which a halo ring calls several times a frame.
 ##
 ## Overrides AgentLook.advance.
 func advance(moving: Vector2, delta: float) -> void:
-	_figure.cover(moving.length() * delta)
+	_figure.cover(heading_at(moving) * delta)
+
+## A walker walks in more pictures than there are ticks to show them (`WalkerFigure.FRAMES`).
+##
+## Overrides AgentLook.changes_between_ticks.
+func changes_between_ticks(moving: Vector2) -> bool:
+	return _walks(moving)
+
+## Overrides AgentLook.show_between_ticks.
+func show_between_ticks(into_the_tick: float) -> void:
+	_figure.show_between_ticks(into_the_tick)
+
+## Whether somebody going at `along` is walking, rather than held where they are.
+func _walks(along: Vector2) -> bool:
+	return along.length() > IDLE_SPEED
 
 ## The frame to draw at `along`, a `velocity()` the caller already holds: the walk's own while it
 ## moves, and both feet down once it has stopped *(PLAYTEST-65: "when stopping movement the animation
 ## should always go to the together frame")*.
 func frame_at(along: Vector2) -> int:
-	return WalkerFigure.STANDING if along.length() <= IDLE_SPEED else _figure.walking_frame()
+	return _figure.walking_frame() if _walks(along) else WalkerFigure.STANDING
 
 ## The walker's heading this frame, for `along`, a `velocity()` the caller already holds: its
 ## along-lane velocity plus whatever its steering is doing across the lane right now, which swings a

@@ -89,6 +89,9 @@ var _was_marked := false
 ## True while what this agent shows is not being kept current because none of it can be on the
 ## screen (`CrowdView.drawn_box()`), so the first frame it is back in the box redraws it whatever the key says.
 var _picture_is_stale := false
+## Whether what this agent shows changes between two ticks and some of it can be on the screen, so that
+## `_process()` draws it anew in every drawn frame (`AgentLook.changes_between_ticks()`).
+var _drawn_every_frame := false
 
 ## The rim `ExcitementHalo` lights on this body (`SourceRim`), handed to its source: built on its
 ## first nonzero glow and given back once faded, so only the handful `ExcitementHalo.MAX_SOURCES`
@@ -104,7 +107,7 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 		ENTRY_PICTURE_ROOM * 2.0, MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
 
 ## Asks for a redraw when what this agent is showing has actually changed, and answers whether it
-## asked.
+## had to be redrawn for this tick.
 ##
 ## Moving a Node2D does not invalidate its draw list — the transform is applied when it is
 ## replayed — so an agent only redraws when its picture actually changes. At this population that
@@ -131,20 +134,23 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## picture about nine pixels south of its own body for the rest of its run in that lane — while
 ## `EntityHalo`, which re-traces the body every frame it is drawn, stands where the car belongs.
 ##
-## **It runs on the physics tick, at the end of the agent's step, and nothing of the crowd is left to
-## a drawn frame.** Everything the key reads (the velocity, the gait, the bob, the heading, the
+## **It runs on the physics tick, at the end of the agent's step, and next to nothing of the crowd is left
+## to a drawn frame.** Everything the key reads (the velocity, the gait, the bob, the heading, the
 ## excitement's caret) changes only on a tick, and an interpolated node replays the list it was last
 ## drawn with wherever the frame puts it, so a drawn frame between two ticks has nothing to redraw.
 ## The one thing that moves between ticks is the camera, and the drawn box's margin
-## (`DrawnView.MARGIN`, two tiles) is far wider than it moves in a tick. **The one exception is a
-## marked car's caret while its horn runs**, redrawn every drawn frame by `_process()`.
+## (`DrawnView.MARGIN`, two tiles) is far wider than it moves in a tick. **Two things are the exception,
+## and `_process()` redraws them in every drawn frame**: a marked car's caret while its horn runs, and
+## somebody walking on the screen, whose steps are more pictures than there are ticks
+## (`AgentLook.changes_between_ticks()`).
 ##
 ## Overrides LaneMover.end_the_frame.
 func end_the_frame(delta: float) -> bool:
 	# The clocks only a crowd member keeps, its excitement's clock and the seconds of agitation a
 	# contact or a horn left, run here because every tick that is not skipped ends here.
 	_excitement.advance(delta)
-	var picture := _look.picture(velocity())
+	var moving := velocity()
+	var picture := _look.picture(moving)
 	var drawn_heading := _look.heading_key()
 	var changed := picture != _picture or drawn_heading != _drawn_heading
 	_picture = picture
@@ -158,9 +164,17 @@ func end_the_frame(delta: float) -> bool:
 			and not _view.drawn_box().intersects(
 					Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)):
 		_picture_is_stale = true
+		_drawn_every_frame = false
 		return false
-	if changed or _picture_is_stale:
-		_picture_is_stale = false
+	changed = changed or _picture_is_stale
+	_picture_is_stale = false
+	_drawn_every_frame = _look.changes_between_ticks(moving)
+	if _drawn_every_frame:
+		# Left to `_process()`, which runs after the tick and before anything is drawn: a redraw asked for
+		# here would be drawn at the end of the tick, and drawn over by that one.
+		set_process(true)
+		return changed
+	if changed:
 		# What this redraw puts up is the mark as it stands now — the same answer `_draw()` asks
 		# for, cached against the clock — so a mark that drops on the next frame is taken off.
 		_was_marked = _carets and _excitement.caret_strength() > 0
@@ -176,11 +190,6 @@ func end_the_frame(delta: float) -> bool:
 		return true
 	return false
 
-## The frames between two ticks of a marked car whose horn is still running: the caret's breathing
-## is redrawn at the screen's rate (`_draw_mark()`), the only crowd drawing that is. A car's bob
-## and the walkers' gait are drawn on the tick (30 times a second): redrawing every car on every
-## frame would cost the per-frame work the crowd's step on the tick gave up.
-##
 ## Overrides LaneMover._ready.
 func _ready() -> void:
 	super._ready()
@@ -191,7 +200,18 @@ func _ready() -> void:
 		_shadow.visible = not _skip_draw
 		_cast_shadow()
 
+## Draws anew, at the screen's rate, what changes between two ticks: somebody walking on the screen, in the
+## picture of the step that belongs where the engine draws them now, their shadow with them; and a marked
+## car whose horn is still running, for its caret's breathing (`_draw_mark()`). Stops itself once there is
+## neither. A car's wheels and bob are drawn on the tick (30 times a second): redrawing every car on every
+## frame would cost the per-frame work the crowd's step on the tick gave up.
 func _process(_delta: float) -> void:
+	if _drawn_every_frame:
+		_look.show_between_ticks(Engine.get_physics_interpolation_fraction()
+				if is_physics_interpolated_and_enabled() else 1.0)
+		queue_redraw()
+		_cast_shadow()
+		return
 	if not _excitement.is_startled():
 		set_process(false)
 		return
