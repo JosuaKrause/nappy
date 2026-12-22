@@ -539,7 +539,7 @@ func _test_a_thought_that_could_not_go_up_again_does_not_come_back(t: TestRunner
 	await _frames(t, 3)
 	t.check(not bubble.is_shown_now(), "it is not shown again")
 	t.check(cue.came_down == 1, "its watcher is told that its cloud is down")
-	t.check("not brought back after" in "\n".join(lines), "and the run log says that its show is given back")
+	t.check("withheld after" in "\n".join(lines), "and the run log says that its show is given back")
 	_finish(her, watch)
 
 func _test_a_walk_starts_afresh(t: TestRunner) -> void:

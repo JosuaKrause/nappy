@@ -100,6 +100,8 @@ class _Day:
 	## The thing of the standing thought, by instance id (0 for a thought about none), and its hint and case.
 	var _thing := 0
 	var _what := ""
+	## The hint of the standing thought, empty for none: the same hint reported again is the same thought with another arrow.
+	var _hint := &""
 	var _blind := 0.0
 
 	func _init(t: TestRunner, seed_value: int, day: int, city: City, tally: _Tally) -> void:
@@ -224,13 +226,15 @@ class _Day:
 		return box.intersection(_picture).get_area() / box.get_area()
 
 	func _on_up(hint: StringName, _direction: Vector2i, about: StringName, thing: int, _called: StringName) -> void:
+		var again := hint == _hint and thing == _thing
+		_hint = hint
+		if again:
+			return
 		if thing == 0:
 			_close_the_blind()
 			_thing = 0
 			if hint == &"cross_street":
 				_judge_a_shut_sidewalk()
-			return
-		if _thing == thing:
 			return
 		_close_the_blind()
 		_thing = thing
@@ -278,6 +282,7 @@ class _Day:
 	func _on_down() -> void:
 		_close_the_blind()
 		_thing = 0
+		_hint = &""
 
 	func _judge_what_stands() -> void:
 		if _thing == 0 or _player.alerted > 0.0:

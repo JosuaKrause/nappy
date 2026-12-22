@@ -209,7 +209,7 @@ func _physics_process(delta: float) -> void:
 			_end_early()
 			return
 		if not _showing.comes_back(frame):
-			_give_back_if_barely_seen("not brought back")
+			_give_back_if_barely_seen("withheld")
 			_take_down()
 			return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
