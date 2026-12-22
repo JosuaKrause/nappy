@@ -124,6 +124,12 @@ meet, the parents' hands on the stroller's bar, it is
 `docs/evidence/golden-magpie-parents-in-game-2026-12-14/`: one camera renders both, and the game places one
 by the offset of the view it draws.
 
+**A family the game holds is rendered, installed and baked by name with `tools/render-models.sh`**
+(`--check` says whether the installed pictures are what the scripts make, `--help` the rest). Its table
+(`tools/render_models.py`) says which script makes which family and which files are the game's, and runs
+the scripts where their records keep them. A family whose model moves to a new script, or that is new to
+the game, gets its row there in the same change.
+
 - **The SVG still says the canvas, the ground row and the split into parts**; the render fits them,
   and no offset in the code moves for it. **Where the model does not fit that canvas**, as a striding
   pedestrian does not fit a standing one's, the family is a direct PNG one: a folder of its own below

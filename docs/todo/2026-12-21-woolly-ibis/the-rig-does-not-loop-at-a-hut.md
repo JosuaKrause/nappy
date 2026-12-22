@@ -1,0 +1,11 @@
+# The rig does not loop at a checkpoint's hut
+
+**Seen:** day 9, seed 4242, on the new streets. The rig crosses the district checkpoint by its north hut and is set down east of it, as its task asks. Calm lies south, so it walks down the sidewalk past the door's south hut, 78 px from it. A hut takes her in from 80 px: it is taken in, set down west, comes back by the north hut, and so on until its limit of holds ("stuck: ... the door at" in `m184_route_timing.gd`).
+
+**The cause:** `RouteRigPlanner.door_tiles()` keeps the planner off every tile in a hut's reach but leaves the hut's own row open (its "crossing line"), so that the rig can go through a door. `_add_door_reach()` leaves that row open inside the junction box too, and to somebody walking across it, so a way straight down past the hut costs nothing where it crosses the row. A player walks one column further off, which is free.
+
+**What it takes:** the row open only to a step along it, not across it, which needs a cost that depends on the step's direction (`WeightedField`).
+
+**Tried, and each spoils another walk:** charging the row inside the junction box (day 13, seed 4242, then runs out of day), and charging the rows of the door she has just left (day 13, seed 90210, then loops at another door).
+
+**What is judged:** those three days walked to their end, and the rig's own suite (`tests/test_route_rig.gd`). Until then such a "stuck" line in a timing run is read as the rig's, not the city's.
