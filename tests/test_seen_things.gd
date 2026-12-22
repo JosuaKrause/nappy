@@ -52,6 +52,8 @@ func run(t: TestRunner) -> void:
 	_test_a_thought_is_still_named_only_while_a_look_names_it_the_same(t)
 	_test_what_stands_beside_the_wall_she_faces_is_not_named(t)
 	_test_turning_makes_her_look_afresh(t)
+	_test_what_she_walks_away_from_at_a_slant_is_not_named(t)
+	_test_a_thing_seen_while_she_slants_away_is_named_once_she_goes_straight_on(t)
 	_test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_alley(t)
 	_test_nothing_past_where_the_route_turns_off_is_named(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
@@ -434,6 +436,8 @@ func _test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_all
 	t.check(things.is_a_door_on_her_way(hut, here), "one on her sidewalk ahead, seen whole, is")
 	t.check(not things.is_a_door_on_her_way(hut, _frame(_her(2), 0.1, true, Vector2.UP)), "not with her back to it")
 	t.check(not things.is_a_door_on_her_way(hut, _frame(_her(2), 0.1, true, Vector2.RIGHT)), "nor as she faces across the street")
+	t.check(not things.is_a_door_on_her_way(hut, _frame(_her(2), 0.1, true, Vector2.DOWN.rotated(-deg_to_rad(44.0)))),
+			"nor as she slants away from it over the street")
 	var far := Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y)
 	t.check(not things.is_a_door_on_her_way(hut, _frame(far)), "nor from the other sidewalk")
 	map.alley = Rect2i(Lattices.up().period() - 8, Lattices.across().period() + 4 + 6, 8, 2)
@@ -477,6 +481,75 @@ func _test_turning_makes_her_look_afresh(t: TestRunner) -> void:
 	t.check(things.nearest() == null, "turned to face across the street's line it is not, on that very tick")
 	things.look(_frame(_her(2), 0.01))
 	t.check(things.nearest() != null, "and turned back it is")
+	events.free()
+	thing.free()
+
+## Whether a thing at `thing`, loud everywhere and all in view, is named to her at `her`, stepping along `heading` as she looks.
+func _is_named(thing: FakeEvent, map: FakeStreetMap, her: Vector2, heading: Vector2) -> bool:
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	things.begin_walk(null)
+	things.look(_frame(her, 0.1, true, heading))
+	var named := things.nearest() != null
+	events.free()
+	thing.free()
+	return named
+
+## **What she is walking away from is not named, though it is still ahead of her** (inbox #2578: a thought comes only if she has
+## to act): over the street at a slant from her sidewalk or from the road, or out onto a square beside it. Slanting where the thing
+## is, into the houses that hold her on her sidewalk, or toward a body that lies across the whole street, she still has it to come.
+func _test_what_she_walks_away_from_at_a_slant_is_not_named(t: TestRunner) -> void:
+	var first := Lattices.up().period()
+	var on_the_road := Vector2(_x(first + Lattices.up().road_start() + 0.5), _her(2).y)
+	var out := Vector2.DOWN.rotated(-deg_to_rad(44.0))
+	var slightly_out := Vector2.DOWN.rotated(-deg_to_rad(20.0))
+	var unsteady := Vector2.DOWN.rotated(-deg_to_rad(4.0))
+	var into_the_houses := Vector2.DOWN.rotated(deg_to_rad(44.0))
+	var cases: Array[Array] = [
+		[_her(2), Vector2.DOWN, true, "straight on along her sidewalk"],
+		[_her(2), out, false, "from her sidewalk over the street at a slant"],
+		[_her(2), slightly_out, false, "from her sidewalk over the street at a small slant"],
+		[_her(2), unsteady, true, "straight on with an unsteady finger"],
+		[_her(2), into_the_houses, true, "slanting into the houses"],
+		[on_the_road, Vector2.DOWN, true, "along the road beside her sidewalk"],
+		[on_the_road, out, false, "on the road, slanting on to the far sidewalk"],
+		[on_the_road, into_the_houses, true, "on the road, slanting back to her sidewalk"],
+	]
+	for case in cases:
+		var her: Vector2 = case[0]
+		var heading: Vector2 = case[1]
+		var thing := _thing(Vector2(_x(first + 1.5), _her(8).y), 10.0, 1000.0)
+		t.check(SeenThings.is_ahead(thing.body_at, _frame(her, 0.1, true, heading)), "fixture: %s it is ahead of her" % case[3])
+		t.check(_is_named(thing, _street(), her, heading) == case[2], "%s a thing on it is %s" % [case[3],
+				"named" if case[2] else "not named"])
+	var square := _street()
+	for x in range(1, 9):
+		for y in range(0, 14):
+			square.lay(Vector2i(first - x, Lattices.across().period() + 4 + y), GameEnums.TileType.SQUARE)
+	t.check(not _is_named(_thing(_her(8), 10.0, 1000.0), square, _her(2), into_the_houses),
+			"with a square there in place of the houses she walks out onto it and away from the thing")
+	var crash := _thing(Vector2((_x(first) + _x(first + Lattices.up().width())) * 0.5, _her(8).y), 10.0, 1000.0)
+	crash.shape = GroundShape.band(Lattices.up().width_px() * 0.5)
+	crash.solid_direction = Vector2.RIGHT
+	crash.solid = true
+	crash.thought_spec = ThoughtSpec.to_avoid()
+	t.check(_is_named(crash, _street(), _her(2), out), "a crash from one frontage to the other is before her whichever side she goes to")
+
+## **A thing that comes into view while she slants away is only put off**: it is named on the tick she goes straight on toward it, and
+## one that waits to come back is not named while she slants away.
+func _test_a_thing_seen_while_she_slants_away_is_named_once_she_goes_straight_on(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(8), 10.0, 1000.0)
+	_everywhere(thing, events)
+	var things := _walking(map, events, _her(2))
+	var found := things.nearest()
+	var out := Vector2.DOWN.rotated(-deg_to_rad(44.0))
+	things.look(_frame(_her(2), 0.01, true, out))
+	t.check(things.nearest() == null and not things.is_still_named(found), "turned to slant over the street, between two looks, it is not")
+	things.look(_frame(_her(2), 0.01))
+	t.check(things.nearest() != null and things.is_still_named(found), "and it is as she goes straight on again")
 	events.free()
 	thing.free()
 

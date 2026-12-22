@@ -191,12 +191,15 @@ func _look_along(frame: HintFrame) -> void:
 		_place = HerPlace.new(street, _map)
 
 ## Whether a solid body she sees (`EventManager.sees_half_of()`) stands on her sidewalk's stretch ahead of her
-## (`SeenThings.is_ahead()`: one she stands alongside shuts nothing she faces) and leaves her no room: not a checkpoint's
+## (`SeenThings.is_ahead()`: one she stands alongside shuts nothing she faces; `SeenThings.is_left_behind()`: nor does one she
+## is walking away from) and leaves her no room: not a checkpoint's
 ## hut, post or boom, which are answered at the door and not by crossing.
 func _is_shut_by_a_body(street: FarSidewalk, length: float, frame: HintFrame) -> bool:
+	var along := HerWay.axis_of(frame.heading())
 	for body in _events.bodies_centred_on(street.her_stretch(length)):
 		if body.inspects_her() or body.is_a_boom() or not _events.sees_half_of(body) \
-				or not SeenThings.is_ahead(body.body_position(), frame):
+				or not SeenThings.is_ahead(body.body_position(), frame) \
+				or (_things != null and _things.is_left_behind(body, along, frame)):
 			continue
 		if street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
 			return true

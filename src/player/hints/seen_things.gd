@@ -20,7 +20,8 @@ extends RefCounted
 ## middle alone** (`_is_on_her_side()`): it stands on her sidewalk, or its body reaches over it from the road (day 2's
 ## crash, across the whole street), or it stands on open ground right beside it (a musician on a square), where its noise is
 ## as loud on her sidewalk. A thing across the street, on a street she has not turned into or past where the route
-## turns off asks nothing of her and brings no thought, on every day.
+## turns off asks nothing of her and brings no thought, on every day. **Nor does a thing she is already walking away from**
+## (`is_left_behind()`): crossing the street at a slant she has it ahead of her still, and does what the thought would ask.
 ##
 ## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
 ## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
@@ -44,6 +45,9 @@ const LOOK_EVERY_SECONDS := 0.1
 const STILL_FACING_COSINE := 0.5
 ## How closely a thing lies along her facing to be ahead: the cosine of the angle between the two.
 const AHEAD_COSINE := 0.3
+## The least her heading leans off the street's line to lead her off to a side: the sine of about 9 degrees. Under it she walks
+## straight on, with a finger that is not quite steady.
+const A_LEAN := 0.15
 ## How far over the edge of her sidewalk a body in the road only touches it, in px, and does not reach over it.
 const TOUCHING := 0.5
 ## Where a tile is in no junction box (`WorldMap.junction_box_at()`).
@@ -112,7 +116,7 @@ func nearest() -> SeenThing:
 func is_still_named(thing: SeenThing) -> bool:
 	for found in _found:
 		if found.id() == thing.id():
-			return found.case() == thing.case() and _is_seen_ahead(thing)
+			return found.case() == thing.case() and _is_seen_ahead(found)
 	return false
 
 ## **Whether a district door she may walk through (`EventInstance.inspects_her()`) is one she is walking to**: she sees the
@@ -125,7 +129,8 @@ func is_a_door_on_her_way(door: EventInstance, frame: HintFrame) -> bool:
 		return false
 	var alley := _map.alley_at(_map.world_to_tile(at))
 	if not alley.has_area():
-		return _is_on_her_sidewalk(at, her_way(frame))
+		var way := her_way(frame)
+		return _is_on_her_sidewalk(at, way) and not is_left_behind(door, way.direction_at(at), frame)
 	var ground := _map.tile_rect_to_world(alley)
 	var here := frame.position()
 	var heading := frame.heading()
@@ -133,9 +138,53 @@ func is_a_door_on_her_way(door: EventInstance, frame: HintFrame) -> bool:
 		return absf(heading.y) > absf(heading.x) and here.x >= ground.position.x and here.x <= ground.end.x
 	return absf(heading.x) > absf(heading.y) and here.y >= ground.position.y and here.y <= ground.end.y
 
-## Whether she sees `thing` whole and ahead of her on this tick, what a thought about it has to be to go up.
+## Whether she sees `thing` whole and ahead of her on this tick and is not walking away from it, what a thought about it has to be
+## to go up.
 func _is_seen_ahead(thing: SeenThing) -> bool:
-	return thing.is_standing() and _events.sees_plainly(thing.event()) and is_ahead(thing.event().body_position(), _last_frame)
+	return thing.is_standing() and _events.sees_plainly(thing.event()) and is_ahead(thing.event().body_position(), _last_frame) \
+			and not is_left_behind(thing.event(), thing.way(), _last_frame)
+
+## **Whether her heading leads her away from `event`**, a thing ahead on the street she goes down in the direction `along`: followed as
+## far as abreast of it, her heading takes her off her sidewalk over the curb or onto open ground, or, where she is off it already,
+## further to the side the thing is not on. Walls hold her on her sidewalk, so slanting into the houses leads nowhere; nor does
+## it lead away from a body that lies where she would come to (day 2's crash, from one frontage to the other).
+func is_left_behind(event: EventInstance, along: Vector2, frame: HintFrame) -> bool:
+	var here := frame.position()
+	var forward := frame.heading().dot(along)
+	var ahead := (event.body_position() - here).dot(along)
+	if forward <= 0.0 or ahead <= 0.0:
+		return false
+	var aside := frame.heading() - along * forward
+	if aside.length() < A_LEAN:
+		return false
+	var carried := ahead * aside.length() / forward
+	aside = aside.normalized()
+	var is_off := not _is_a_sidewalk_down(here, along)
+	if is_off and (_nearest_of_the_body(event, here + along * ahead) - here).dot(aside) >= 0.0:
+		return false
+	var walked := 0.0
+	while walked < carried:
+		var next := minf(walked + HerWay.STEP_PX, carried)
+		if not _map.is_walkable(_map.world_to_tile(here + aside * next)):
+			break
+		walked = next
+		is_off = is_off or not _is_a_sidewalk_down(here + aside * walked, along)
+	var abreast := here + aside * walked + along * ahead
+	return is_off and _nearest_of_the_body(event, abreast).distance_to(abreast) >= FarSidewalk.ROOM
+
+## Whether `at` is on a sidewalk she can follow in the direction `along`: a street's that runs that way, or a junction's corner square.
+func _is_a_sidewalk_down(at: Vector2, along: Vector2) -> bool:
+	var tile := _map.world_to_tile(at)
+	var runs := _map.street_runs_along(tile)
+	return _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and (runs == Vector2i.ZERO or absf(along.dot(runs)) > 0.5)
+
+## The point of `event`'s solid body nearest `point`; its middle for a thing with none, or that moves.
+func _nearest_of_the_body(event: EventInstance, point: Vector2) -> Vector2:
+	var at := event.body_position()
+	var shape := event.ground_shape()
+	if not event.is_solid() or shape == null or shape.is_rect():
+		return at
+	return shape.nearest_to(point, at, event.solid_axis())
 
 ## Marks `thing` as spoken for: it is offered no more this walk.
 func spend(thing: SeenThing) -> void:
@@ -224,12 +273,10 @@ func _is_on_her_side(event: EventInstance, way: HerWay) -> bool:
 	var at := event.body_position()
 	if _is_on_her_sidewalk(at, way):
 		return true
-	var shape := event.ground_shape()
-	if event.is_solid() and shape != null and not shape.is_rect():
-		var nearest := shape.nearest_to(way.nearest_to(at), at, event.solid_axis())
-		var half := _street_along(way.direction_at(nearest)).sidewalk_px() * 0.5
-		if way.distance_to(nearest) < half - TOUCHING and _is_on_her_sidewalk(nearest, way):
-			return true
+	var nearest := _nearest_of_the_body(event, way.nearest_to(at))
+	var half := _street_along(way.direction_at(nearest)).sidewalk_px() * 0.5
+	if way.distance_to(nearest) < half - TOUCHING and _is_on_her_sidewalk(nearest, way):
+		return true
 	return way.covers(at) and _is_in_the_open_beside(at, way.nearest_to(at))
 
 ## Whether `at` stands on ground that is no street's (a square, a park, a yard) with nothing but such ground, or the sidewalk,

@@ -1319,8 +1319,8 @@ func _street_with_a_crosswalk(first: Vector2i) -> _Ground:
 	return map
 
 ## Whether the cross-the-street thought asks with a body shutting her sidewalk `rows` below her, `route` being the walk's
-## tutorial route (null for none), her way being straight down her street.
-func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
+## tutorial route (null for none), her way being straight down her street and her heading `heading`.
+func _asks_with_a_body_below(route: TutorialRoute, rows: int, heading := Vector2.DOWN) -> bool:
 	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var her := Vector2i(corner.x, corner.y + 6)
 	var map := _street_with_a_crosswalk(her)
@@ -1329,7 +1329,7 @@ func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings)
 	things.begin_walk(route)
-	var asks := CrossStreetWatcher.new(map, events, crossings, things).asks(_frame_at(her, 0.1, Vector2.DOWN))
+	var asks := CrossStreetWatcher.new(map, events, crossings, things).asks(_frame_at(her, 0.1, heading))
 	events.free()
 	return asks
 
@@ -1356,6 +1356,8 @@ func _test_cross_the_street_looks_only_as_far_as_her_way_goes_on_along_her_stree
 	t.check(_asks_with_a_body_below(changing_side, 8),
 			"where the line only changes side and goes on, a body past the junction is on her way and asks")
 	t.check(_asks_with_a_body_below(null, 9), "with no route nothing cuts her way")
+	t.check(not _asks_with_a_body_below(null, 9, Vector2.DOWN.rotated(-deg_to_rad(20.0))),
+			"and as she already slants over the street, away from the body, nothing asks")
 
 ## **A shut sidewalk whose far stretch a loud thing's field reaches asks no thought**: crossing would land her in
 ## the noise (a dog walker's field over the far sidewalk), so the sidewalk-is-blocked thought stays down; with the
@@ -2258,23 +2260,27 @@ func _off_the_street_line(degrees: float, toward_the_far_side: bool) -> Vector2:
 
 ## **A thing to cross for names the way across the street**: the screen step to the far sidewalk, a way she walks (the slim
 ## arrow) where the far sidewalk is not behind the way she walks, and a way back (the U-turn arrow) where it is. Her heading
-## picks the manner and never the direction.
+## picks the manner and never the direction. Slanting over the street toward the far sidewalk she already does it, and is told nothing.
 func _test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading(t: TestRunner) -> void:
 	for one: Array in [[Vector2.DOWN, ThoughtWay.Manner.WALK, "walking along her street"],
-			[Vector2(1.0, 1.0).normalized(), ThoughtWay.Manner.WALK, "walking diagonally toward it"],
 			[Vector2(-1.0, 1.0).normalized(), ThoughtWay.Manner.BACK, "walking diagonally away from it"],
 			[_off_the_street_line(1.0, false), ThoughtWay.Manner.WALK, "a finger a degree off straight along, away from it"],
 			[_off_the_street_line(1.0, true), ThoughtWay.Manner.WALK, "a finger a degree off straight along, toward it"],
 			[_off_the_street_line(44.0, false), ThoughtWay.Manner.WALK, "44 degrees off the street's line, away from it"],
-			[_off_the_street_line(44.0, true), ThoughtWay.Manner.WALK, "44 degrees off the street's line, toward it"],
-			[_off_the_street_line(46.0, false), ThoughtWay.Manner.BACK, "46 degrees off the street's line, away from it"],
-			[_off_the_street_line(46.0, true), ThoughtWay.Manner.WALK, "46 degrees off the street's line, toward it"]]:
+			[_off_the_street_line(46.0, false), ThoughtWay.Manner.BACK, "46 degrees off the street's line, away from it"]]:
 		var made := _crossed_for(one[0])
 		var watcher: SeenThingWatcher = made[0]
 		var way := watcher.way()
 		t.check(way.manner() == one[1] and way.direction() == Vector2i.RIGHT,
 				"%s: the way across is to the right, as a %s (%s)" % [one[2],
 				"way she walks" if one[1] == ThoughtWay.Manner.WALK else "way back", way.manner()])
+		var seen: _Seen = made[1]
+		seen.free_all()
+	for degrees: float in [20.0, 45.0]:
+		var made := _crossed_for(_off_the_street_line(degrees, true))
+		var watcher: SeenThingWatcher = made[0]
+		t.check(watcher.subject().is_empty() and watcher.way().is_none(),
+				"%.0f degrees off the street's line, toward the far sidewalk: nothing is named" % degrees)
 		var seen: _Seen = made[1]
 		seen.free_all()
 

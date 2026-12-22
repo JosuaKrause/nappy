@@ -3,7 +3,8 @@ extends RefCounted
 ## #2578): every day of a run, each started by the real `DayDirector` (`DayStarts`), walked by somebody who does what a walk
 ## along a route never does: she turns round, turns off, stands, walks back and runs, at random, with the exclamation mark up
 ## now and then. At every thought the probe measures for itself how much of the thing is in the picture and where it stands,
-## with none of the code that asked for the thought.
+## with none of the code that asked for the thought. She crosses streets at a slant too, which is where a thing she is leaving
+## stands ahead of her still.
 ##
 ## Not a suite: it prints rather than asserts, and runs only by name, one Godot at a time:
 ##
@@ -17,7 +18,9 @@ extends RefCounted
 ## - `BLIND`: a stretch of ticks on which a thought about a thing stood with nothing of the thing in the picture, with its length.
 ## - `BAD`: an `UP` that breaks the rule: less than the whole box in the picture (less than half for a box longer than half the
 ##   picture), not drawn, behind her or beside her (a cosine under 0.3), or off her side of the street: with a carriageway between
-##   her line and the nearest of its body (in a junction's box, more than half a lane past the line of her sidewalk's curb), or, for a guard at an alley, with her outside the alley's line.
+##   her line and the nearest of its body (in a junction's box, more than half a lane past the line of her sidewalk's curb), more than
+##   `BESIDE_THE_ROAD` to a side of her as she walks along the road, or on the side her heading leads her away from
+##   (`Rule.leaves_the_side_of()`); for a guard at an alley, with her outside the alley's line.
 ## - `SUMMARY`: the counts of a seed.
 ##
 ## The thoughts are made to come often: a ledger that never runs out, and the walk begun again every `AFRESH` seconds, so a
@@ -32,6 +35,10 @@ const HALF := Vector2(320.0, 180.0)
 ## The widest sidewalk, and half of its wider lane, in px.
 const A_SIDEWALK := 80.0
 const HALF_A_LANE := 20.0
+## How far to a side of her a thing's body may lie as she walks straight along the road beside it, in px.
+const BESIDE_THE_ROAD := 60.0
+## The least lean of her heading off the street's line that leads her away from a thing: the sine of about 12 degrees.
+const A_LEAN := 0.2
 
 ## Her as the game's bubble watch asks her, steered and alerted by the probe.
 class _Walker extends Stroller:
@@ -65,6 +72,38 @@ class _Tally extends RefCounted:
 	var longest := 0.0
 	var ticks := 0
 	var by: Dictionary[String, int] = {}
+
+## What the probes judge a thought by, measured for itself.
+class Rule extends RefCounted:
+	## **Whether her heading leads her away from `event`** as she goes `along` its street from `here`, facing `facing`: it leans off the
+	## street's line, and she is off every sidewalk already with the thing on the side she leans away from, or she comes over the
+	## curb of the sidewalk she is on before she is abreast of the thing. A body that lies across the street is led away from nowhere.
+	static func leaves_the_side_of(event: EventInstance, here: Vector2, facing: Vector2, along: Vector2, map: CityMap) -> bool:
+		var across := facing - along * facing.dot(along)
+		if across.length() < A_LEAN or facing.dot(along) <= 0.0:
+			return false
+		var slope := across.length() / facing.dot(along)
+		across = across.normalized()
+		var to_it := event.body_position() - here
+		var half := half_across(event, across)
+		if half > A_SIDEWALK:
+			return false
+		if map.tile_at(map.world_to_tile(here)) != GameEnums.TileType.SIDEWALK:
+			return to_it.dot(across) + half < 0.0
+		var px := 0.0
+		while px < minf(slope * to_it.dot(along), A_SIDEWALK):
+			if map.is_carriageway(map.world_to_tile(here + across * px)):
+				return true
+			px += 4.0
+		return false
+
+	## How far the solid body of `event` reaches from its middle along `across`, in px; nothing for one that is not solid.
+	static func half_across(event: EventInstance, across: Vector2) -> float:
+		var shape := event.ground_shape()
+		if not event.is_solid() or shape == null or shape.is_rect():
+			return 0.0
+		var far := event.body_position() + across * 1000.0
+		return (shape.nearest_to(far, event.body_position(), event.solid_axis()) - event.body_position()).dot(across)
 
 func run(t: TestRunner) -> void:
 	var seeds := OS.get_environment("KESTREL_SEEDS")
@@ -189,6 +228,8 @@ class _Day:
 		_player.alerted = maxf(0.0, _player.alerted - STEP)
 		_doing_for -= STEP
 		if _doing_for <= 0.0:
+			if absf(_player.facing.x) > 0.1 and absf(_player.facing.y) > 0.1:
+				_player.facing = Vector2(signf(_player.facing.x), 0.0) if _rng.randf() < 0.5 else Vector2(0.0, signf(_player.facing.y))
 			var roll := _rng.randf()
 			var side := Vector2(-_player.facing.y, _player.facing.x) * (1.0 if _rng.randf() < 0.5 else -1.0)
 			_doing_for = _rng.randf_range(0.6, 7.0)
@@ -208,6 +249,10 @@ class _Day:
 				_doing = "turns and stands"
 				_player.facing = side if _rng.randf() < 0.5 else -_player.facing
 				_doing_for = _rng.randf_range(0.5, 2.0)
+			elif roll < 0.86:
+				_player.facing = (_player.facing + side).normalized()
+				_doing = "walks at a slant"
+				_doing_for = _rng.randf_range(0.5, 3.0)
 			if _rng.randf() < 0.1:
 				_player.alerted = _rng.randf_range(0.5, 2.5)
 		_player.steers = _doing != "stands" and _doing != "turns and stands"
@@ -221,7 +266,7 @@ class _Day:
 
 	func _open(way: Vector2) -> bool:
 		var tile := _map.world_to_tile(_player.global_position + way * Tuning.TILE_SIZE * 0.6)
-		return _map.is_walkable(tile)
+		return _map.is_walkable(tile) and _map.is_walkable(_map.world_to_tile(_player.global_position + way * Tuning.TILE_SIZE * 0.3))
 
 	func _share(event: EventInstance) -> float:
 		var box := event.drawn_rect()
@@ -257,28 +302,55 @@ class _Day:
 					event.is_solid()])
 		_say("BAD" if bad else "UP", "%s/%s/%s" % [hint, about, event.row_id()], share, to_it.length(), cosine, side)
 
-	## Whether no carriageway of the street she walks lies between her line and the nearest of the event's body; for a guard at an
-	## alley, whether she is in line with it. In a junction's box, whose ground is all carriageway or corner (a man paces
-	## across it, over the line of her sidewalk and back), it is whether he stands within the line of her sidewalk or half a lane past
-	## its curb; with her in a box or on a carriageway, how far across.
+	## Whether no carriageway of the street she walks lies between her line and the nearest of the event's body and her heading does
+	## not lead her away from it (`Rule.leaves_the_side_of()`); for a guard at an alley, whether she is in line with it. In a junction's
+	## box, whose ground is all carriageway or corner (a man paces across it, over the line of her sidewalk and back), it is whether he
+	## stands within the line of her sidewalk or half a lane past its curb. With her on the road it is the sidewalk her heading leads her onto,
+	## and straight along the road the one within a lane of her.
+	## At a diagonal in a junction's box either street is the one she goes down.
 	func _is_on_her_side(event: EventInstance) -> bool:
-		var along := _player.facing
+		for along in _down_her_street():
+			if _is_on_her_side_down(event, along):
+				return true
+		return false
+
+	func _is_on_her_side_down(event: EventInstance, along: Vector2) -> bool:
+		var facing := _player.facing
+		var here := _player.global_position
 		var across := Vector2(-along.y, along.x)
-		var to_it := event.body_position() - _player.global_position
+		var to_it := event.body_position() - here
 		var offset := to_it.dot(across)
-		var reach := event.ground_shape().reach() if event.is_solid() else 0.0
-		var left := maxf(0.0, absf(offset) - reach)
+		var left := maxf(0.0, absf(offset) - Rule.half_across(event, across))
 		if _map.alley_at(_map.world_to_tile(event.body_position())).has_area():
 			return left < 40.0
-		var abreast := _player.global_position + along * to_it.dot(along)
-		if _map.junction_box_at(_map.world_to_tile(abreast)) != SeenThings.NO_BOX or _map.is_carriageway(_map.world_to_tile(abreast)):
+		if Rule.leaves_the_side_of(event, here, facing, along, _map):
+			return false
+		var on_the_road := _map.is_carriageway(_map.world_to_tile(here))
+		var abreast := here + along * to_it.dot(along)
+		if _map.junction_box_at(_map.world_to_tile(abreast)) != SeenThings.NO_BOX and not on_the_road:
 			return left < _to_the_curb(across * signf(offset)) + HALF_A_LANE
+		if on_the_road:
+			return left < BESIDE_THE_ROAD
 		var px := 0.0
 		while px < left - 4.0:
 			if _map.is_carriageway(_map.world_to_tile(abreast + across * signf(offset) * px)):
 				return false
 			px += 8.0
 		return true
+
+	## The ways she may be going down a street: down the one she stands on, a diagonal included; in a junction's box, the larger part
+	## of her heading, and both parts of a diagonal.
+	func _down_her_street() -> Array[Vector2]:
+		var facing := _player.facing
+		var runs := Vector2(_map.street_runs_along(_map.world_to_tile(_player.global_position)))
+		if runs != Vector2.ZERO and absf(facing.dot(runs)) > 0.7:
+			return [runs * signf(facing.dot(runs))]
+		var ways: Array[Vector2] = []
+		if absf(facing.x) > 0.7:
+			ways.append(Vector2(signf(facing.x), 0.0))
+		if absf(facing.y) > 0.7:
+			ways.append(Vector2(0.0, signf(facing.y)))
+		return ways
 
 	## How far it is from her to the edge of her sidewalk going `toward`, in px; a sidewalk's width where she stands on none.
 	func _to_the_curb(toward: Vector2) -> float:
