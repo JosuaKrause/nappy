@@ -132,7 +132,9 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## **It crosses the road only where her own side has no ground for it**: once a place on her sidewalk is passed over
 ## because it is taken or its way to her is shut, the places over the road from her
 ## (`StreetSection.is_across_the_road()`) are out, and there is none where her side has no other. "Also biker should be
-## on the same side of the road not the other side" (PLAYTEST-34 4).
+## on the same side of the road not the other side" (PLAYTEST-34 4). **Her side is the one she was on when the badge
+## went up**, `warned_at` (where she stands, unless one is given): having crossed to a sidewalk that is shut, she still
+## sees him come down the one she left, where the badge said he would.
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
 ## that said *from there* keeps saying it: she answers it by crossing the street or turning, and a
@@ -141,21 +143,22 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## `map` null is open ground, where every point is ground — the probe and the tests that measure
 ## the timing rather than the city.
 static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
-		in_view: VisibleView = null) -> Vector2:
+		in_view: VisibleView = null, warned_at := Vector2.INF) -> Vector2:
 	return _down_her_line(_siting_down_her_line(map, in_view), map, row, EventFootprints.footprint_of(row),
-			EventInstance.mover_for(row), her, direction)
+			EventInstance.mover_for(row), her, direction, her if warned_at == Vector2.INF else warned_at)
 
 ## `down_her_line()` for her standing at a spot of its asker's choosing, no camera's view given: a
-## `func(her: Vector2) -> Vector2` that answers the place for her standing at `her`,
-## `Vector2.INF` where there is none. What a check over many places asks, one at a time and so
+## `func(her: Vector2) -> Vector2` that answers the place for her standing at `her`, the badge put up with her at
+## `warned_at`, `Vector2.INF` where there is none. What a check over many places asks, one at a time and so
 ## stopped at the first that refuses, the row's footprint and mover and the siting made once
 ## rather than at every spot.
-static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction: Vector2) -> Callable:
+static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction: Vector2,
+		warned_at: Vector2) -> Callable:
 	var siting := _siting_down_her_line(map, null)
 	var footprint := EventFootprints.footprint_of(row)
 	var mover := EventInstance.mover_for(row)
 	return func(her: Vector2) -> Vector2:
-		return _down_her_line(siting, map, row, footprint, mover, her, direction)
+		return _down_her_line(siting, map, row, footprint, mover, her, direction, warned_at)
 
 ## The siting a place down her line is asked of: over `map` against `in_view`, with a navigator of that map, which
 ## the way from the place to her is asked of (`SpawnSiting.comes_to_her()`).
@@ -163,7 +166,7 @@ static func _siting_down_her_line(map: CityMap, in_view: VisibleView) -> SpawnSi
 	return SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return in_view)
 
 static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, footprint: Rect2,
-		mover: Mover, her: Vector2, direction: Vector2) -> Vector2:
+		mover: Mover, her: Vector2, direction: Vector2, warned_at: Vector2) -> Vector2:
 	var asked := siting.ask_in_sight(footprint, mover, her)
 	var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, her, direction)
 	if not map:
@@ -171,7 +174,7 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	var grid := map.grid()
 	var across := Vector2(-direction.y, direction.x)
 	var street := map.lattice().streets(absf(direction.y) > absf(direction.x))
-	var hers := _across_the_streets(street, her)
+	var hers := _across_the_streets(street, warned_at)
 	# The lines down her street with no ground of the row's level with `ahead`, by how far to her side each is, the
 	# nearest first: looked at again further down. A line whose way to her is shut is dropped: a place further down
 	# it comes back along the same shut way.

@@ -196,10 +196,10 @@ func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 			# The camera leads her up to `Stroller.CAMERA_LOOK_AHEAD` the way she goes.
 			var led := there + Vector2.from_angle(later.randf_range(0.0, TAU)) * later.randf() \
 					* Stroller.CAMERA_LOOK_AHEAD
-			var wrong := _comes(map, navigator, cyclist, there, direction, VisibleView.around(led, null))
+			var wrong := _comes(map, navigator, cyclist, there, direction, VisibleView.around(led, null), her)
 			if wrong != "" and prints:
 				print("MO WRONG %s: her %s led %s down %s place %s of map %s" % [wrong, there, led, direction,
-						PendingWarning.down_her_line(map, cyclist, there, direction, VisibleView.around(led, null)), map.world_size()])
+						PendingWarning.down_her_line(map, cyclist, there, direction, VisibleView.around(led, null), her), map.world_size()])
 			if wrong != "":
 				counts[wrong] += 1
 				hole = true
@@ -212,11 +212,11 @@ static func _in_the_tile(map: CityMap, tile: Vector2i, rng: RandomNumberGenerato
 	var ground := map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
 	return ground.position + Vector2(rng.randf(), rng.randf()) * ground.size
 
-## What is wrong with his arrival for her at `her` and the camera showing `seen`, by the arrival's own calls
+## What is wrong with his arrival for her at `her`, his badge put up with her at `warned_at`, and the camera showing `seen`, by the arrival's own calls
 ## (`EventsAhead._warn_down_her_line()`), or "" where he comes as far as her.
 static func _comes(map: CityMap, navigator: Navigator, def: EventDef, her: Vector2,
-		direction: Vector2, seen: VisibleView) -> String:
-	var place := PendingWarning.down_her_line(map, def, her, direction, seen)
+		direction: Vector2, seen: VisibleView, warned_at: Vector2) -> String:
+	var place := PendingWarning.down_her_line(map, def, her, direction, seen, warned_at)
 	if place == Vector2.INF:
 		return "no place"
 	var route := navigator.trim(PendingWarning.route_down_her_line(map, place, her, direction),

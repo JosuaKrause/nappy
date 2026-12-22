@@ -1755,7 +1755,7 @@ func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: V
 	if refused_before > 0:
 		spots.remove_at(refused_before)
 		spots.push_front(_badge_found_no_ground_at)
-	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction)
+	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction, at)
 	for spot in spots:
 		var place: Vector2 = place_from.call(spot)
 		if place == Vector2.INF or not _doors.is_empty() \
