@@ -29,7 +29,7 @@ coral-rabbit's one item.
 
 **Her camera leads her as far as before.** With a fixed smoothing it trailed her by a third more and she stood 22 px behind the middle of the view sideways and 8 up or down, where it was 28 and 14: what comes at her showed later. Worked from her walk it is 28.3 px before and now sideways, 14.6 and 14.6 up or down, read off the windowed game on one seed. A turn, a stop and a start of a run move the view over the same ground in fewer seconds, without a jerk.
 
-**A late answer** (`tests/probes/coral_rabbit_reaction.gd`, through that camera, one answer: turn and run; the cyclist, step aside; `main` at 63ff4db96 and the commit "her turn on the ground it took", one run each). **Whoever got away before still does**, at 0.3, 0.5, 0.8 and 1.0 s, counted from the badge or the raised hand and counted from when the thing itself shows. The nearest it comes, against a catch of 26 px (the cyclist's 33):
+**A late answer** (`tests/probes/coral_rabbit_reaction.gd`, through that camera, one answer: turn and run; the cyclist, step aside; `main` at 63ff4db96 and this change at 7be7e8bf0, one run each). **Whoever got away before still does**, at 0.3, 0.5, 0.8 and 1.0 s, counted from the badge or the raised hand and counted from when the thing itself shows. The nearest it comes, against a catch of 26 px (the cyclist's 33):
 
 | Walking into it, answered | Before | Now |
 |---|---|---|
