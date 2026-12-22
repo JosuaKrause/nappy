@@ -427,6 +427,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
+	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
+	_atlas.acquire(CityKit.ATLAS_GROUP)
 	_paint_ground()
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
@@ -462,12 +464,13 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery.update(_home_scenery_view(), true)
 	queue_redraw()
 
-## Hands the decoration atlas back. `build()`'s `acquire()` is the city's one reference on the
+## Hands the decoration atlas and the fronts' back. `build()`'s `acquire()` is the city's one reference on the
 ## group, so a city freed without the matching `release()` here would leave the page counted, and
 ## resident, for a city that no longer exists. The event families are `EventManager`'s own and are
 ## released by its own `_exit_tree()`.
 func _exit_tree() -> void:
 	if _atlas != null:
+		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
 
 ## Which act's cast the city is under. See Palette.act_tint.
