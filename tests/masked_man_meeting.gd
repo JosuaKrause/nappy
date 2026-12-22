@@ -83,6 +83,7 @@ func meet(t: TestRunner, walk: Array, pace: String, badge := false,
 		camera.reset_smoothing()
 		atlas = AtlasLibrary.new()
 		atlas.acquire(&"events")
+		atlas.acquire(ModelledFigure.ATLAS_GROUP)
 		edge = DangerEdge.new()
 		edge.use_atlas(atlas)
 		edge.size = Vector2(1280.0, 720.0)
@@ -158,6 +159,7 @@ func meet(t: TestRunner, walk: Array, pace: String, badge := false,
 	if edge:
 		edge.free()
 		atlas.release(&"events")
+		atlas.release(ModelledFigure.ATLAS_GROUP)
 	player.free()
 	events.free()
 	scene.free()

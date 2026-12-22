@@ -23,6 +23,7 @@ const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HoldingMan := preload("res://tests/holding_man.gd")
+const DrawnBetweenTicks := preload("res://tests/drawn_between_ticks.gd")
 const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 
 ## What a real dog walker answers walking its route, read off one set up on open ground and walked
@@ -81,6 +82,7 @@ func run(t: TestRunner) -> void:
 	_test_gait_and_idle_phase_reset_on_setup(t)
 	_test_gait_query_is_stable_within_a_tick(t)
 	await _test_the_held_passer_by_steps_with_the_man_who_holds_them(t)
+	await _test_a_man_who_walks_steps_between_two_ticks(t)
 
 # ------------------------------------------------------------------- the tables ---
 
@@ -470,6 +472,8 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
 		var figure := EventPictures.modelled(row.picture())[0]
 		var gripping := ModelledPictures.of(figure, ModelledFigure.Pose.HOLDING)
+		# Drawn where his last tick put him: between two ticks is the test after this one's.
+		man.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		t.add_child(man)
 		var together := true
 		var man_steps := 0
@@ -502,3 +506,42 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		t.check(man_steps > 0 and man_rests > 0,
 				"and both frames were drawn over the walk (%d mid-stride, %d at rest)" % [man_steps, man_rests])
 		man.free()
+
+## **A man who walks is drawn in every frame between two ticks, on the ground of the picture that shows**
+## (`ModelledFigure.off_his_ground()`), so that his foot stays where it was put down: a real man walking a
+## passer-by back, his picture and where he is put down read off the recording drawer.
+func _test_a_man_who_walks_steps_between_two_ticks(t: TestRunner) -> void:
+	var row := HoldingMan.row_on(Tuning.REGION_WALL_FIRST_DAY)
+	var drawer := RecordingEventDrawer.new()
+	var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
+	var figure := EventPictures.modelled(row.picture())[0]
+	var holding := ModelledFigure.Pose.HOLDING
+	t.add_child(man)
+	# On his way back and turned toward it.
+	for i in 6:
+		man.step(STEP)
+	var sector := EightDirection.nearest(man.facing_now())
+	var pictures := {}
+	var seen := {"wanted": "", "foot": Vector2.ZERO, "from": 0, "missed": 0, "frames": 0}
+	var watch := DrawnBetweenTicks.new(man, man.step, func(fraction: float) -> void:
+		if seen["wanted"] != "":
+			var here := drawer.draws.slice(int(seen["from"])).filter(func(drawn: Dictionary) -> bool:
+				return drawn["picture"] == seen["wanted"] and (drawn["foot"] as Vector2).is_equal_approx(
+						seen["foot"]))
+			seen["missed"] += 1 if here.is_empty() else 0
+			seen["frames"] += 1
+		seen["from"] = drawer.draws.size()
+		var ground := man.path_travelled() - man.covered_in_the_last_tick() * (1.0 - fraction)
+		seen["wanted"] = figure.picture(holding, sector, ground)
+		seen["foot"] = figure.off_his_ground(holding, sector, ground) + figure.foot()
+		pictures[seen["wanted"]] = true)
+	await watch.watch(t, 6)
+	t.check(man.is_holding_someone() and EightDirection.nearest(man.facing_now()) == sector,
+			"he walks them back all the while, one way")
+	t.check(watch.apart_within_a_tick() > 0.4 and pictures.size() > 4,
+			"frames are drawn well apart within one tick (%.2f of it, %d pictures)"
+			% [watch.apart_within_a_tick(), pictures.size()])
+	t.check(seen["missed"] == 0, "each is in the picture of the ground he is drawn on, put down where it belongs "
+			+ "(%d of %d are not)" % [seen["missed"], seen["frames"]])
+	watch.free()
+	man.free()

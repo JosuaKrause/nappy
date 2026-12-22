@@ -73,8 +73,7 @@ func walk(heading: Vector2, moved: float) -> void:
 func _process(_delta: float) -> void:
 	if not _steps_between_ticks():
 		return
-	_figure.show_between_ticks(Engine.get_physics_interpolation_fraction()
-			if is_physics_interpolated_and_enabled() else 1.0)
+	_figure.show_between_ticks(DrawnStep.into_the_tick(self))
 	queue_redraw()
 	_cast_shadow()
 

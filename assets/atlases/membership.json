@@ -2207,7 +2207,7 @@
     "men": {
       "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: the policeman, the guard and the robber come into reach at any moment, as the rest of the catalogue does. A page beside the events' because the pictures of their walks do not fit on one with it",
       "padding": "transparent",
-      "consumers": 2,
+      "consumers": 3,
       "members": [
         "art/illustrated/guard/alert_east.png",
         "art/illustrated/guard/alert_north-east.png",

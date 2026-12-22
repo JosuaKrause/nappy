@@ -113,6 +113,7 @@ func redraw_if_the_picture_changed() -> bool:
 		move_nodes()
 		return false
 	_update_scenery()
+	_into_the_tick = DrawnStep.into_the_tick(event)
 	var key := _picture_key()
 	var changed := key != _picture or _picture_is_stale
 	_picture = key
@@ -122,6 +123,10 @@ func redraw_if_the_picture_changed() -> bool:
 		event.queue_redraw()
 	move_nodes(asked)
 	return asked
+
+## How far into the way from its last tick but one to its last the engine draws the event in this frame, 0 to
+## 1. Kept from the drawn frame's own ask, so that the halo and a lost day's copy show the step the body shows.
+var _into_the_tick := 1.0
 
 ## True while what the event shows is not being kept current because none of it can be on the
 ## screen, so the first drawn frame it is back in the box redraws it whatever the key says.
@@ -175,7 +180,7 @@ const SWELL_STEPS := 128.0
 ## instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
-## in a way no key can name adds itself in its override (`FigureLook`'s
+## in a way no key can name adds itself in its override (`PursuerLook`'s man while he walks, `FigureLook`'s
 ## schoolchildren and street chase while they run, `FireLook`'s fire that burns where it stands).
 func _picture_never_settles() -> bool:
 	return not event.birds().is_empty()
@@ -442,13 +447,23 @@ func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 	for outline in polygons:
 		_drawer.fill_shadow(canvas, outline)
 
-## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with the ground he stands on at
-## `at`. **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
+## The ground that picks `figure`'s picture in `pose` in this frame, for a man who is the event's own body: a
+## walk's is what he had covered where the engine draws him now, between his last two ticks, and every other
+## pose's what he has covered (`ModelledFigure.steps_between_ticks()`).
+func _ground_drawn(figure: ModelledFigure, pose: ModelledFigure.Pose) -> float:
+	var covered := event.path_travelled()
+	if not figure.steps_between_ticks(pose):
+		return covered
+	return DrawnStep.between_ticks(covered, event.covered_in_the_last_tick(), _into_the_tick)
+
+## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with him at `at`, drawn from there
+## where his picture belongs (`ModelledFigure.off_his_ground()`). **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
 ## are in his pictures.
 func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
 		sector: int, ground: float, at := Vector2.ZERO) -> void:
 	_drawer.stand(canvas, figure.picture(pose, sector, ground),
-			at - Vector2(0.0, current_bob()) + figure.foot(), Vector2.ZERO,
+			at + figure.off_his_ground(pose, sector, ground) - Vector2(0.0, current_bob()) + figure.foot(),
+			Vector2.ZERO,
 			figure.is_mirrored(pose, sector))
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,

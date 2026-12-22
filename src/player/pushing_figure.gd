@@ -14,7 +14,7 @@ extends RefCounted
 ## foot going sideways stays where it was put down until it lifts: *"only the 32 images going westward
 ## [...] actually have her feet properly planted"* (inbox #2515). The engine draws them between two ticks,
 ## and more than one picture goes by in a tick, so the picture is picked for the moment that is drawn
-## (`show_between_ticks()`). Up and down the screen the camera shortens a step and the foot slides a little
+## (`show_between_ticks()`, `DrawnStep`). Up and down the screen the camera shortens a step and the foot slides a little
 ## (the same note: *"with vertical movement the planting requirements are less strict"*).
 ##
 ## The stroller in these pictures is one solid thing that turns with the parent, both hands where its
@@ -58,14 +58,11 @@ var _run := Stride.new(RUN_PICTURES, RUN_CYCLE)
 ## How much quicker they step than the models' own legs ask, going sideways (x) and up and down the screen
 ## (y), walking.
 var _step_rate := Vector2.ONE
-## How far into the cycle of two steps the parent is, 0 to 1. The walk and the run begin on the same
-## foot, so going from one to the other keeps the step.
-var _step := 0.0
-## The share of a cycle the last tick took them on by, and the ground a whole one covers the way they went.
-var _stepped := 0.0
+## The cycles of two steps the parent has walked. The walk and the run begin on the same foot, so going from
+## one to the other keeps the step.
+var _step := DrawnStep.new()
+## The ground a whole cycle covers the way they went in the last tick that took them anywhere.
 var _cycle_ahead := Vector2.ZERO
-## How far into the cycle the walk is in the frame that is drawn: `_step`, or between the last tick's and it.
-var _shown := 0.0
 ## The ground the stroller has rolled over, in px, wrapped where its wheels start over
 ## (`RollingWheels.CYCLE`).
 var _rolled := 0.0
@@ -81,9 +78,7 @@ func step_at(rate: Vector2) -> void:
 
 ## Puts the parent at the start of a step, and the wheels with them.
 func restart() -> void:
-	_step = 0.0
-	_stepped = 0.0
-	_shown = 0.0
+	_step.restart()
 	_rolled = 0.0
 
 ## Moves the two on by `moved` px of ground in one tick, at a run when `runs`. **Whether they run is
@@ -92,17 +87,16 @@ func restart() -> void:
 ## slant too, always shows the walk's, each on its own ground.
 func cover(moved: Vector2, runs: bool) -> void:
 	var paced := moved if runs else moved * _step_rate
-	_stepped = paced.length() / (_run if runs else _walk).ground()
-	if _stepped > 0.0:
-		_cycle_ahead = moved / _stepped
-	_step = fposmod(_step + _stepped, 1.0)
-	_shown = _step
+	var stepped := paced.length() / (_run if runs else _walk).ground()
+	if stepped > 0.0:
+		_cycle_ahead = moved / stepped
+	_step.take(stepped)
 	_rolled = fposmod(_rolled + moved.length(), RollingWheels.CYCLE)
 
 ## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.
 func show_between_ticks(into_the_tick: float) -> void:
-	_shown = fposmod(_step - _stepped * (1.0 - into_the_tick), 1.0)
+	_step.show_between_ticks(into_the_tick)
 
 ## Whether a parent at `speed`, a share of her walking speed, walks, so that what is drawn of them changes
 ## from one drawn frame to the next and not only with a tick.
@@ -111,13 +105,13 @@ static func walks(speed: float, runs: bool) -> bool:
 
 ## The picture of the run or of the walk that the ground covered has come to.
 func frame(runs: bool) -> int:
-	return _run.picture_at(_step) if runs else _walk.picture_at(_shown)
+	return _run.picture_at(_step.at_the_tick()) if runs else _walk.picture_at(_step.shown())
 
 ## How far from where they are the parent at `speed` and the stroller are both drawn, in px: walking, to
 ## the ground the picture shown belongs on, along the way they go and never further than half a picture's
 ## ground, and otherwise nothing.
 func off_their_ground(speed: float, runs: bool) -> Vector2:
-	return _cycle_ahead * _walk.to_its_picture(_shown) if walks(speed, runs) else Vector2.ZERO
+	return _cycle_ahead * _walk.to_its_picture(_step.shown()) if walks(speed, runs) else Vector2.ZERO
 
 ## The region of the parent facing `sector` at `speed`, a share of her walking speed.
 func parent_picture(sector: int, speed: float, runs: bool) -> String:
