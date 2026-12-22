@@ -31,6 +31,8 @@ How long the crowd's cars stand and what each says it stands for, by `tests/prob
   (`CARS_DAY=<0 to 5> CARS_ONLY=<curb or far> CARS_SECONDS=195`), `main` at 76545e56e31a0db7fe4d7d4fa5f9aa2052a3fd7c against
   this at 78a192cd99187c2b6d9fc4f3ed11ddb8357d84da, far away at cf6a0aff28c153baa3ea8d572d60d5a317caf136, whose pass is the first one
   (`days-branch-curb-first-pass`) and no concern of a car far from her. `days-main-far` is two of the six, and both are the same to the line.
+  `days-branch-curb` asked again at 21d4909a312b3e456e78838be972b61a6db3c745, which waits at the crosswalk a car turns onto, has the same 42 stands,
+  one of them 0.1 s shorter.
 - `over-main`, `over-branch`, `far3-branch`: three days of 40 s (`CARS_DAYS=3 CARS_SECONDS=40`), her walking back and forth
   over a crosswalk, and far away; `over-branch` at 78a192cd99187c2b6d9fc4f3ed11ddb8357d84da, `over-branch-first-pass` and `far3-branch` before it.
 - `trial`: the same three days on the trial the player played, 03ea63649d56ed0ea5a402c60c3a5d61982d5ec5.

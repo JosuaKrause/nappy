@@ -23,7 +23,7 @@ The player, after playing the trial of the bigger city: "cars indefinitely stay 
 | the longest | the whole 195 s watched | 36 s |
 | car-seconds stood for her | 18,404 | 104 |
 
-None of the 42 is for her. With the first pass, which let cars by faster than it should, they were 27, the longest 27 s.
+None of the 42 is for her, and they are the same 42 with the crosswalk a car turns onto asked for. With the first pass, which let cars by faster than it should, they were 27, the longest 27 s.
 
 A car that waits for her before a junction counts as waiting for the junction there, up to 5 s at a time. What is left are cars that wait for the other street's cars.
 
@@ -45,6 +45,7 @@ Three days of 40 s, stands of 12 s or more, before pebbly-gecko: at the curb 29 
 
 **Tried and not kept.** 
 - A pass with no least speed: braking down to nothing beside her, a car took ten seconds and more over the crosswalk, and one city had 13 stands of 12 s in a minute where a crawl of 30 px/s, from which a car stands at once, has 3.
+- Passing over the places on a turning car's way that cannot decide its pace. Asking them all takes about 0.9 ms (measured beside other work on the machine), for a car about to turn onto the crosswalk she is at and up to three times in a tick of 33 ms; the places' own geometry is most of it, so passing over them saved a tenth.
 - The px between her and the car's way instead of the seconds she needs to it: her stroller has to turn first, so the px stop cars she cannot reach.
 
 **Approved by the player**, on the film of it (inbox #2601 in misty-hare: "looks good"): that the traffic goes on past somebody at the curb, her 5 s and its slow turn after them, and that at the very edge the cars wait for as long as she stands there. The entry had asked that a car give way every time she is there, however long it has stood, which cannot hold together with cars that do not stay for good. That film shows the first pass; in the same scene a car goes by her at about 105 px/s now, where it was 110 to 125, and speeds up once its tail is past her and not its middle.
