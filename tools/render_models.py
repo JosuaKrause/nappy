@@ -132,11 +132,18 @@ def _parent(name: str, holds: str) -> Family:
 
 
 def _figure(name: str, holds: str, folder: str) -> Family:
-    """The policeman, the guard and the robber: one script renders pictures and shadows in the game's layout."""
+    """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
+    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those."""
     return Family(
         name,
         holds,
-        (Blender(_record(folder, "render.py"), _out(name)),),
+        (
+            Blender(_record(folder, "render.py"), _out(name)),
+            Blender(
+                _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
+                ("--man", name, "--only", "pictures", *_out(name)),
+            ),
+        ),
         (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows")),
         (f"{name}/*.png", f"long-shadows/{name}_*.png"),
     )

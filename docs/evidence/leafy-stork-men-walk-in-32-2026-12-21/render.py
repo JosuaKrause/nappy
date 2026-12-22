@@ -10,7 +10,8 @@ names are that script's, and every fourth picture is one of its own. The policem
 somebody, the robber walks off and comes at her slowly. **The canvases are the ones his 8 pictures have**, read from the
 `pictures.json` beside that script; it stops when a picture does not fit them.
 
-It writes `<man>/<pose>_<way>_<0 to 31>.png` and `long-shadows/<man>_<pose>_<way>_<0 to 31>.png`, and `feet_<man>.json`: for each
+It writes `<man>/<pose>_<way>_<0 to 31>.png` and `long-shadows/<man>_<pose>_<way>_<0 to 15>.png`, the shadow of every second
+picture (`--shadows 32` keeps them all), and `feet_<man>.json`: for each
 way he faces and each picture, where on the ground each standing foot is, in the game's pixels from the point he stands
 over, y down, with the ground one cycle of the walk covers. `--only feet` writes that alone. Two runs at once need a folder
 each, since his script renders by way of one file in it.
@@ -24,7 +25,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 EVIDENCE = Path(__file__).resolve().parent.parent
-PICTURES = 32
+PICTURES, SHADOWS = 32, 16
 # The folder of each man's own script, and his walks: the game's name of each, and his model's.
 MEN = {
     "policeman": ("quiet-puffin-policeman-in-game-2026-12-14", {"walk": "walk", "hold": "walk"}),
@@ -91,12 +92,26 @@ def find_feet(his, name, walks):
     return told
 
 
+def thin_shadows(folder, name, walks, kept):
+    """Keeps `kept` of a walk's shadows, evenly spaced, and numbers them from 0."""
+    step = PICTURES // kept
+    for path in sorted(folder.glob(f"{name}_*_*.png"), key=lambda path: int(path.stem.rsplit("_", 1)[1])):
+        base, number = path.stem.rsplit("_", 1)
+        if base.split("_")[1] not in walks:
+            continue
+        if int(number) % step:
+            path.unlink()
+        else:
+            path.rename(folder / f"{base}_{int(number) // step}.png")
+
+
 def main():
     given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="render.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--man", choices=list(MEN), required=True, help="which of the three")
     parser.add_argument("--out", type=Path, required=True, help="the folder everything goes to")
     parser.add_argument("--run", action="store_true", help="his run in the place of his walks, to compare")
+    parser.add_argument("--shadows", type=int, choices=[8, 16, 32], default=SHADOWS, help="of a walk (16)")
     parser.add_argument("--only", choices=["pictures", "feet"], help="one of the two alone")
     options = parser.parse_args(given)
     out = options.out.resolve()
@@ -112,6 +127,7 @@ def main():
         keep_canvases(his, options.man, folder)
         sys.argv = ["render.py", "--", "--out", str(out)]
         his.main()
+        thin_shadows(out / "long-shadows", options.man, walks, options.shadows)
 
 
 if __name__ == "__main__":
