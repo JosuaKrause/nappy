@@ -12,3 +12,10 @@ How: `tests/probes/shot_clip.gd` with `CLIP_SEED=7 CLIP_AFTER=30`, the engine's 
 `--fixed-fps 30` and 1280x720 on a virtual display, frames 18 to 242 scaled to 640x360. The shot is the one of
 those commits: one second of rest and five of travel. The cars and walkers are the crowd's own and differ a
 little where a body stands on the way.
+
+## With the lesson's dog walker, at half the speed
+
+`half-speed.mp4` and `half-speed.webp` (10 frames a second, each a whole picture, from the end of the fade on)
+are seed 7 again at commit beb868b9a964a0428407b1acb4e07ee799194fae, recorded at 60 frames a second and played
+at 30. On her way stand, in the order the camera meets them: the homeless man who shouts, the delivery van, the
+dog walker and the food stand.
