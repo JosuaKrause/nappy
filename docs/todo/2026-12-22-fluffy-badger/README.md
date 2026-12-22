@@ -7,4 +7,4 @@ priority: later
 **Items.**
 1. [the-crossing-street-gets-its-turn.md](the-crossing-street-gets-its-turn.md)
 
-**Beside it** stand plush-lark (cars get past a crosswalk that always has people on it), pebbly-gecko (the last car of a queue stops before the junction, pull request #2551) and mossy-otter (a car that gives way to her at the far crosswalk stops inside the junction). **#2551 may settle this one**: the builder of plush-lark compares the two, and if nothing is left this entry goes.
+**Beside it** stand three that are in the game: plush-lark (a car does not wait for her at a crosswalk without end), pebbly-gecko (the last car of a queue stops before the junction) and mossy-otter (a car that gives way to her at the far crosswalk waits before the junction). pebbly-gecko took about half of this one; the item has what is left.
