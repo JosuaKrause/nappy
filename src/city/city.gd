@@ -15,7 +15,9 @@ extends CityDressing
 ## edge is right on every side of the building. What reaches over a lot's edge from the ground
 ## beside it is what is wide: a lorry's picture (60px, against the 16px from a tile's centre to the
 ## edge), her pram drawn 24px out in front of her, a shadow cast to the west. A person's picture
-## (18px) from a tile's centre does not.
+## (18px) from a tile's centre does not. **Behind the building it is the roof that reaches over the
+## ground**, `Tuning.ROOF_REACH_PX` over the sidewalk there (`_roof_reach_over()`), and hides the feet of
+## whoever walks along it.
 ##
 ## **What warns is drawn over the buildings**: her own marks and the thought over her are on
 ## `DrawLayer.Layer.WARNING`. Roof equipment and the power station's two stacks are children of
@@ -167,6 +169,9 @@ var _streets := DayStreets.new()
 ## How every building's front is divided into bays and floors: the city's one grid, handed to each
 ## building as it is made (`Building._init()`).
 var _front_grid := FrontGrid.new()
+## How far every roof reaches over the sidewalk behind its building, in px: read here alone and handed to
+## each building with the columns it holds for (`_roof_reach_over()`).
+var _roof_reach := float(Tuning.ROOF_REACH_PX)
 ## The run's laid tutorial walks, worked out once for the run's city in the composition root and handed
 ## in before `build()` (`use_tutorial_walks()`), or null for a city handed none.
 var _tutorial_walks: TutorialWalks = null
@@ -933,6 +938,8 @@ func _spawn_buildings() -> void:
 	var courtyard_of := _courtyard_lot_of(lots)
 	assign_roof_extensions(buildings, courtyard_of)
 	_share_courtyard_tint(buildings, courtyard_of)
+	for building in buildings:
+		building.reach_over_the_sidewalk(_roof_reach_over(building))
 	_map.restore_edges(edges)
 	for i in buildings.size():
 		var building := buildings[i]
@@ -971,6 +978,25 @@ func _covered_ground_cols(building: Building, rect: Rect2i) -> Array[bool]:
 			covered = covered or not _map.is_walkable(Vector2i(x, south_row))
 		result.append(covered)
 	return result
+
+## **How far `building`'s roof reaches over what lies right behind it**, in px for each column of its front
+## (`Building.reach_over_the_sidewalk()`): `_roof_reach` where a sidewalk lies behind all of the column, and
+## nothing over an alley, a courtyard, a square, a park, another building or the map's edge. **A lot with a
+## road anywhere behind it**, the wall that shuts a street at its far end, has no reach at all, so its roof
+## ends in one straight line across the street and its sidewalks.
+func _roof_reach_over(building: Building) -> Array[float]:
+	var lot := building.lot_rect()
+	var behind := lot.position.y - 1
+	var road := false
+	for x in range(lot.position.x, lot.end.x):
+		road = road or _map.is_carriageway(Vector2i(x, behind))
+	var reach: Array[float] = []
+	for col in building.columns():
+		var sidewalk := not road
+		for x in _tiles_under(building, col):
+			sidewalk = sidewalk and _map.tile_at(Vector2i(x, behind)) == GameEnums.TileType.SIDEWALK
+		reach.append(_roof_reach if sidewalk else 0.0)
+	return reach
 
 ## The columns of the map's tiles that front cell `col` of `building` stands over, any part of them: one
 ## for one over a block, whose tiles are as wide as a cell, and over a street, whose tiles are wider

@@ -5,10 +5,13 @@ extends StaticBody2D
 ## The node origin is the SOUTH edge centre of the lot, so y-sorting against the player
 ## uses the same ground plane the collision does. The lot spans local y in [-depth, 0].
 ##
-## The building's drawn mass fills exactly its lot: the front wall takes the southern
+## The building's drawn mass fills its lot: the front wall takes the southern
 ## `_height` px and the roof takes what is left. That is what an oblique view of a taller
 ## building actually looks like — more wall, less roof — and it keeps every extrusion off
-## the *ground* the player walks on.
+## the *ground* the player walks on, **but for the roof's far edge, which reaches a little over
+## the sidewalk behind the building** (`reach_over_the_sidewalk()`), so whoever walks right behind it
+## is partly behind the roof. Only the picture reaches: the body, the ground and the shadows on it stay
+## where the lot is.
 ##
 ## **A building stands among the world's y-sorted entities at its origin, walls and roof as one
 ## picture** (docs/CITY.md, "Rendering"). The mass extends a whole block north of that origin, so
@@ -18,7 +21,8 @@ extends StaticBody2D
 ## power station's stacks (`StationStack`) are children of the building, so they sort with it and
 ## rise past the lot over whatever stands behind it.
 ##
-##      lot top ─▶ ┌──────────┐  roof   y = -depth .. -height
+##                 ┌──────────┐  the roof's reach over a sidewalk
+##      lot top ─▶ ├──────────┤  roof   y = -depth .. -height
 ##                 ├──────────┤
 ##                 │          │  wall   y = -height .. 0
 ##   origin (0,0)  └──────────┘
@@ -529,6 +533,23 @@ func extend_roof_over(rows: Array[int], shifts: Dictionary[int, float] = {}) -> 
 	_roof_extension_shifts = shifts
 	_rebuild()
 
+## Per column of the front, how many px the roof is drawn up the screen past the lot's north edge, over
+## the sidewalk behind the building, a cell at most; 0 where something else lies behind, and read as 0 past the end
+## (`_reach()`). `City._roof_reach_over()` says which columns and how far. Drawing only.
+var _roof_reach: Array[float] = []
+
+## Hands the building how far its roof reaches over the sidewalk behind it, in px, one entry per
+## column (`_roof_reach`), and redraws it.
+func reach_over_the_sidewalk(px_by_column: Array[float]) -> void:
+	_roof_reach = px_by_column
+	queue_redraw()
+
+## How many px column `col`'s roof is drawn past the lot's north edge (`_roof_reach`): none where no roof
+## stands, as over the power station's yard.
+func _reach(col: int) -> float:
+	var hall := hall_cols()
+	return _roof_reach[col] if col >= hall.x and col < hall.y and col < _roof_reach.size() else 0.0
+
 ## Per-column: whether this front's own extension at that column reaches into another rectangle
 ## of the *same* courtyard lot rather than a genuinely separate building. A single-block or
 ## apartment-complex courtyard is cut into up to four rectangles around its hole
@@ -680,7 +701,7 @@ func relight() -> void:
 ## covered front are all handed over.
 func as_a_roof(piece_of: int) -> RoofShadows.Roof:
 	return RoofShadows.Roof.new(_lot, wall_tiles(), _roof_extension_rows, hall_cols(), piece_of,
-			_things_on_the_roof)
+			_things_on_the_roof, _roof_reach)
 
 ## What stands on this roof and casts a shadow: every unit of its layout and the station's stacks.
 ## Asked of a building in the tree, resident or not, since a roof beside this one wants to know.
@@ -1471,8 +1492,11 @@ func _draw() -> void:
 			var at := _cell(col, wall_rows + row)
 			if row >= roof_rows:
 				at.x += _roof_extension_shifts.get(col, 0.0)
-			_front_drawer.paint(self, ROOF, at, roof_colour)
 			var edges := _roof_cell_edges(col, row)
+			if edges & ROOF_EDGE_BIT_N and _reach(col) > 0.0:
+				_draw_reach(col, at, edges, roof_colour)
+				edges &= ~ROOF_EDGE_BIT_N
+			_front_drawer.paint(self, ROOF, at, roof_colour)
 			if edges & ROOF_EDGE_BIT_S:
 				_front_drawer.paint(self, _front_parapet_texture(col), at)
 			elif row == 0 and _is_partly_covered(col):
@@ -1483,9 +1507,9 @@ func _draw() -> void:
 			elif row == roof_rows - 1 and _roof_extension_shifts.has(col):
 				_front_drawer.paint_across(self, ROOF_EDGE_N, at, _part_beside(_roof_extension_shifts[col]))
 			if edges & ROOF_EDGE_BIT_W:
-				_front_drawer.paint(self, ROOF_EDGE_W, at)
+				_front_drawer.paint_top(self, ROOF_EDGE_W, at, _step_beside(col - 1, row))
 			if edges & ROOF_EDGE_BIT_E:
-				_front_drawer.paint(self, ROOF_EDGE_E, at)
+				_front_drawer.paint_top(self, ROOF_EDGE_E, at, _step_beside(col + 1, row))
 
 	# Over the roof and its lips, and under everything that stands on it, since that is this
 	# building's children.
@@ -1494,6 +1518,28 @@ func _draw() -> void:
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()
+
+## Column `col`'s roof over the sidewalk behind the building, on from its top cell, which is at `at` and has
+## the lips `edges`: the north lip at the end of the reach, and a side lip where the cell has one or the
+## roof beside it reaches less far.
+func _draw_reach(col: int, at: Vector2, edges: int, roof_colour: Color) -> void:
+	var far := at - Vector2(0.0, _reach(col))
+	_front_drawer.paint_top(self, ROOF, far, _reach(col), roof_colour)
+	_front_drawer.paint_top(self, ROOF_EDGE_N, far, _reach(col))
+	if edges & ROOF_EDGE_BIT_W or _is_lower_beside(col, col - 1):
+		_front_drawer.paint_top(self, ROOF_EDGE_W, far, _reach(col))
+	if edges & ROOF_EDGE_BIT_E or _is_lower_beside(col, col + 1):
+		_front_drawer.paint_top(self, ROOF_EDGE_E, far, _reach(col))
+
+## Whether the roof over column `beside` ends south of column `col`'s reach over the sidewalk.
+func _is_lower_beside(col: int, beside: int) -> bool:
+	return _extension_rows(beside) == 0 and _reach(beside) < _reach(col)
+
+## How much of roof row `row`, from its top, stands higher than the roof over column `beside`: all of it,
+## but in the first row past that column's own roof, whose foot its reach over the sidewalk stands beside.
+func _step_beside(beside: int, row: int) -> float:
+	var first := roof_tiles() + _extension_rows(beside)
+	return TILE - _reach(beside) if row == first else TILE
 
 ## The part of a cell's width, from px to px, that a cell moved `shift` px along the front no longer lies
 ## over: its east end where it moved west, its west end where it moved east.
@@ -1526,6 +1572,10 @@ func _draw_windows(level: int) -> void:
 ##   neighbouring column's roof has already stopped: the step between an extended column and a
 ##   shorter one, the same picture the building's true end uses, so a partly covered front reads
 ##   as one roof with a step in it rather than a taller patch dropped beside a shorter one.
+##
+## The lips are the cell's; where the roof reaches over the sidewalk past its top cell, the N lip is
+## drawn at the end of the reach (`_draw_reach()`), and a taller column's side starts there
+## (`_step_beside()`).
 func _roof_cell_edges(col: int, row: int) -> int:
 	var hall := hall_cols()
 	var roof_rows := roof_tiles()

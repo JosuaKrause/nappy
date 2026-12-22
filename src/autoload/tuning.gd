@@ -231,6 +231,12 @@ const COURTYARD_ARCHWAYS := 1
 ## a row of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is
 ## one floor (two rows of wall) and two rows of roof. An even number of two or more.
 const MIN_BUILDING_ROWS := 2
+## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
+## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
+## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
+## whatever can hurt her or warn her at that edge stays recognizable beside the roof. `City` is its one
+## reader and hands it to every building.
+const ROOF_REACH_PX := 16
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
