@@ -29,6 +29,7 @@ const FRONT_DEPTH := 4
 var _blocks := {}
 var _play_at := Vector2.INF
 
+## Overrides roof_shadow_cases._ready.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_mode = OS.get_environment("SHADOWS_MODE")

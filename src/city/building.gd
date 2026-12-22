@@ -1501,8 +1501,9 @@ func _draw() -> void:
 
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
 	# `roof_rows` there, continuing this same fill and colour north up the covered front's wall, so the row
-	# bound is read per column rather than once for the whole building. Which lips each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge
-	# along part of its width only has no such lip there, and the part is drawn beside it.
+	# bound is read per column rather than once for the whole building. Which lips each cell draws is
+	# `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge along part of its
+	# width only has no such lip there, and the part is drawn beside it.
 	var max_rows := roof_rows
 	for col in range(hall.x, hall.y):
 		max_rows = maxi(max_rows, roof_rows + _extension_rows(col))
