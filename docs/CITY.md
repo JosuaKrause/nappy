@@ -71,8 +71,8 @@ in it — see "The home" below. Everything downstream is stated over `CITY_BLOCK
 literal (the event locations per street, the crowd population per corridor, the arterial index), so a
 resize moves the city and nothing else. It is still a density change: re-measure rather than assume.
 
-**A 1-tile sidewalk does not work**: the rig's collision circle is 28 px across, so a 32 px
-sidewalk leaves 2 px of clearance and walking a street is threading a needle. Two tiles of sidewalk
+**A 1-tile sidewalk does not work**: the rig's collision circle is 28 px across, so a sidewalk of one
+36 or 40 px tile leaves 4 or 6 px of clearance a side and walking a street is threading a needle. Two tiles of sidewalk
 is the number the whole layout is sized around.
 
 ### Three kinds of street
@@ -2297,7 +2297,7 @@ every other closure in the game. **A crossing alley's own two wall bodies carry 
 override again, to their own mouth rather than a neighbour's**: the row's shape becomes a point of
 half the alley's own width (`RegionPlanner._alley_mouth_wall_body()`), so the barrier draws and
 collides at exactly the alley's own `ALLEY_WIDTH_TILES × Tuning.TILE_SIZE` (64px) instead of the
-row's own 120px reach, which used to lie over the roof edges of the lots either side of the mouth
+row's own band (84px either way on a street of 240px, 104 on one of 288), which would lie over the roof edges of the lots either side of the mouth
 (`docs/playtests/PLAYTEST-57.md`, "Roofs"). The whole of a boundary segment's ground therefore belongs to the
 region at its **far** end, away from the wall — which end carries it is nudged at generation so that
 matching an alley's other, real bordering street's ground keeps as many alleys as possible from
@@ -2601,7 +2601,7 @@ is loud, and the reason a park is quiet.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
-  grown-ups for each block's worth (64 tiles) of its open ground, 3 in a one-block park and 23 in a
+  grown-ups for each block's worth (100 tiles) of its open ground, 3 in a one-block park and 21 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
@@ -3065,7 +3065,9 @@ Top-down camera with a fake vertical extrusion:
   piece its side (`Building.mark_courtyard_seams()`): the covering piece's column draws no
   `ROOF_EDGE_N` at its extension's top, and the covered piece's column draws no `ROOF_EDGE_S` on
   its first roof row, so the two roofs run into each other with no lip on either side.
-  `Building._roof_cell_edges()` is the one place a roof cell's lips are decided. A covered piece
+  `Building._roof_cell_edges()` is the one place a whole cell's lips are decided. A court laid over a street
+  ends inside a cell, and that cell has its lip along the part that lies on the court (`FrontDrawer.paint_across()`),
+  so the lip runs along the whole of a court's edge, once. A covered piece
   with no roof rows of its own is the one courtyard seam that still caps, since nothing of its own
   carries on above the extension. Every piece of the lot takes one tint (`Building.share_tint()`,
   wall and roof alike), since four tints read as four buildings. An ordinary city takes its first

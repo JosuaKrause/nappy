@@ -18,8 +18,8 @@ extends RefCounted
 ## covers about seven times the area that can end the day for a cyclist (a 90px outer radius against
 ## a 33px lethal reach), and stays up while the bike rides away.
 ##
-## Read it as the step: at `Tuning.WALK_SPEED` it is 64px, which is two tiles, which is the width of the
-## pavement she would have to leave. Long enough to be an instruction she can still obey and short
+## Read it as the step: at `Tuning.WALK_SPEED` it is 64px, most of the width of the pavement (72px or 80px)
+## she would have to leave. Long enough to be an instruction she can still obey and short
 ## enough that it is never up while the answer is "carry on walking".
 const LETHAL_MARK_LEAD := 0.7
 

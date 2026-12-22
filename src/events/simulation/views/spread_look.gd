@@ -76,7 +76,7 @@ func _spread_extent(along: float, thickness: float) -> Vector2:
 ##
 ## **The end cap is inset by half its own width, for the same reason, on either axis.** A cap
 ## centred at `±half` hangs half its own width past the obstruction — `barrier_end.svg` is 6px wide,
-## so a `construction` barrier that obstructs 64px would draw 70 — which is the picture claiming
+## so a `construction` barrier that obstructs 72px would draw 78 — which is the picture claiming
 ## ground the collision does not hold. Insetting so the cap's *outer* edge lands on `±half` makes
 ## the drawn extent equal the obstructed one, matching the segments rather than overhanging them.
 ## A cap is an upright post on both axes, so it is drawn at its own size and its width is what it

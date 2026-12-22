@@ -1982,7 +1982,7 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 ## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
 ## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet
 ## it, and the cap is the half that used to break it — centred at `±half`, `barrier_end.svg` (6px
-## wide) hung 3px past each end of a `construction` barrier's 64px obstruction. A `construction`
+## wide) hung 3px past each end of a `construction` barrier's 72px obstruction. A `construction`
 ## barrier is drawn broadside and end-on with a recording drawer handed in, and the end posts it
 ## stands are read off what it was told to draw: where each post's feet are, against the real
 ## asset size and the real `obstructs_within()`, and in which order each slice draws its post and

@@ -172,6 +172,11 @@ var _pause: PauseScreen
 var _loss_hold: LossHold
 ## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
 var _loss_reason: LossReason
+## The grey the world stays in behind a loss's screen, or null while no such screen is up
+## (`_keep_the_world_grey_behind_a_loss()`).
+var _loss_screen_grey: LossDrain
+## Whether the screen-edge badges were up when the loss's screen took them down.
+var _edge_was_up_before_the_loss := false
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
@@ -395,12 +400,12 @@ func _ready() -> void:
 	_save.use_trace(_session.trace())
 	_sitting.atlas().use_trace_note(_session.trace().note)
 	_sitting.atlas().use_polygon_shadows(config.draws_shadows_as_polygons())
-	# Esc has to work even while the summary has the tree paused, so this node keeps running
-	# through a pause. Everything under it that *is* the game is put back to pausable as it is
-	# created — see `_pauses_with_the_game()`. A child left on the default INHERIT inherits
-	# ALWAYS from here, and then the pause does nothing to it: the summary sets
-	# `get_tree().paused` while the player walks, the crowd drives and the resistance deadline
-	# runs out behind a screen saying the day is over.
+	# Esc has to work even while a summary has the tree paused (a won day's or a won ending's),
+	# so this node keeps running through a pause. Everything under it that *is* the game is put
+	# back to pausable as it is created — see `_pauses_with_the_game()`. A child left on the
+	# default INHERIT inherits ALWAYS from here, and then the pause does nothing to it: the
+	# summary sets `get_tree().paused` while the player walks, the crowd drives and the
+	# resistance deadline runs out behind a screen saying the day is over.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# As early as this scene's own script can act — see `RigLock`'s own doc for why nothing earlier
 	# is reachable from GDScript at all.
@@ -907,6 +912,7 @@ func _make_player() -> Stroller:
 	var player: Stroller = STROLLER.instantiate()
 	player.use_atlas(_sitting.atlas())
 	player.draw_as_father(_run.header().parent_is_father())
+	player.step_at(config.step_rate())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
 	player.use_a_steady_camera(config.forces_steady_camera() or DisplayServer.get_name() == "headless")
 	var baby := player.get_node("Baby") as Baby
@@ -1361,6 +1367,7 @@ func _finale_start_position() -> Vector2:
 func _connect_summary_and_pause_signals() -> void:
 	_summary.continued.connect(_on_summary_continued)
 	_summary.restart_requested.connect(_restart_run)
+	_summary.screen_changed.connect(_keep_the_world_grey_behind_a_loss)
 	_pause.quit_requested.connect(_quit)
 	_pause.restart_requested.connect(_restart_run)
 
@@ -1550,7 +1557,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
 ## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, cars
 ## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
-## the picture the shot ends on, grown by what a car covers before the hand-over, is held for new cars
+## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
 ## when the view comes back and none stands in it from when it comes into view
@@ -1989,7 +1996,7 @@ func _exit_tree() -> void:
 	if _sitting:
 		_sitting.atlas().release_the_loading_moments()
 
-## Gets the Compatibility renderer to compile the halo, shoreline and lost-day grey shader programs
+## Gets the Compatibility renderer to compile the halo, shoreline, sea wall and lost-day grey shader programs
 ## before their first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
 ## pipeline cache is a Forward+/Mobile (RenderingDevice) feature, and the engine's own proposal
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
@@ -1997,7 +2004,9 @@ func _exit_tree() -> void:
 ## halo material, the lost-day grey and the south water's lines (`SouthWaterTile.lines_material()`, the material its
 ## tile draws with), then are freed after the frame reaches the renderer. Their shader outputs are
 ## transparent (the water's draws a transparent colour its shader multiplies in), so the boot
-## cannot flash either probe even though both sit inside the visible canvas.
+## cannot flash either probe even though both sit inside the visible canvas. The sea wall's shaders
+## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
+## small viewport of their own, which nothing shows.
 ##
 ## **At `ground`, not off in the distance.** A canvas item outside the camera's visible rect is
 ## culled before it reaches the renderer — see M139, "one atlas for the crowd", on why an
@@ -2034,6 +2043,19 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	_pauses_with_the_game(water_probe)
 	water_probe.queue_redraw()
 
+	var wall_probe := SubViewport.new()
+	wall_probe.name = "SeaWallWarm"
+	wall_probe.size = Vector2i(2, 2)
+	wall_probe.gui_disable_input = true
+	wall_probe.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for drawing in SeaWallSplash.warm_materials():
+		var cover := ColorRect.new()
+		cover.size = Vector2(wall_probe.size)
+		cover.material = drawing
+		wall_probe.add_child(cover)
+	add_child(wall_probe)
+	_pauses_with_the_game(wall_probe)
+
 	# The grey a lost day's beat reads the screen with: it draws the pixel under it as it is.
 	var grey_probe := Node2D.new()
 	grey_probe.name = "GreyWarm"
@@ -2048,6 +2070,7 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	await get_tree().process_frame
 	halo_probe.queue_free()
 	water_probe.queue_free()
+	wall_probe.queue_free()
 	grey_probe.queue_free()
 
 ## The developer's furniture over the run — see `DebugReadout`, which is handed the run's
@@ -2421,6 +2444,32 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 		_loss_reason = null
 		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
+
+## **The world is grey for as long as a loss's screen is up** (`DaySummary.shows_a_loss()`: a lost
+## day, a lost section of the escape, `GAME OVER`), with a `LossDrain` of its own that goes up as the
+## screen does, in the same call the beat ends in, so no frame in colour comes between them. It
+## follows the screen rather than the beat, so every way to another screen or to the walk gives the
+## colour back, the ending that follows a last nerve keeps it, and a `GAME OVER` reached with no beat
+## has it too. A scene reload (the restart, a normal run back at its checkpoint) frees it with this
+## node. The screen's panel and the HUD are on layers above it and keep their colour; the cause's own
+## picture and the corners' vignette are the beat's and end with it. The screen-edge badges, which are
+## a layer above the grey and are down through the beat, stay down as long as it does.
+func _keep_the_world_grey_behind_a_loss() -> void:
+	var wanted := _summary.shows_a_loss()
+	if wanted == (_loss_screen_grey != null):
+		return
+	if wanted:
+		_loss_screen_grey = LossDrain.new()
+		_loss_screen_grey.drain_to(1.0)
+		add_child(_loss_screen_grey)
+		if _edge_layer:
+			_edge_was_up_before_the_loss = _edge_layer.visible
+			_edge_layer.visible = false
+	else:
+		_loss_screen_grey.free()
+		_loss_screen_grey = null
+		if _edge_layer:
+			_edge_layer.visible = _edge_was_up_before_the_loss
 
 ## What the beat on a lost day marks and takes away: every source in the world, and the one behind
 ## `end`'s cause among them (none when no one thing caused it).
@@ -2848,22 +2897,21 @@ func _somebody_is_playing() -> bool:
 ## every frame of every day, so the pause screen never opens at all, and both a green suite and a
 ## screenshot pass it: nothing in either presses a key. `--press` is how a rig can.
 ##
-## It opens **over** the summary too. Two things fighting over `get_tree().paused` is how a pause
-## stops meaning anything, which is an argument for care rather than for refusing — `PauseScreen`
-## puts back the paused state it found rather than setting `false`, so the two compose. Somebody who
-## has just lost a day and wants out of the game should not have to find the one screen where the
-## key works.
-## It does **not** open over the title screen, which is the one screen with nothing behind it to
-## pause: the game has not started, `Esc` would stop a stopped tree, and the way out of the title is
-## the two keys it already offers. See `TitleScreen`.
+## **It does nothing over a loss's screen**: a lost day's, a lost section of the escape's, which
+## is the same screen, and `GAME OVER`, the ending of a run lost. The key is taken and opens
+## nothing (tall-goose #2484), and the restart is on the screen itself. Which screens those are
+## is asked of the screen (`DaySummary.shows_a_loss()`). It opens **over** a won day's summary
+## and over a won run's ending; `PauseScreen` puts back the paused state it found rather than
+## setting `false`, so the two pauses compose. It does **not** open over the title screen, which
+## is the one screen with nothing behind it to pause: the game has not started, `Esc` would stop
+## a stopped tree, and the way out of the title is the two keys it already offers. See
+## `TitleScreen`.
 ##
-## **The escape's brief and its epilogue are the one exception to "opens over the summary too".**
+## **Nor does it open over the escape's brief or its epilogue.**
 ## Each stands between her and something that has not started yet — a section's walk, or the title
 ## behind the epilogue's own continue — so a second screen stacked over either reads as answering a
-## question nobody asked, the same reason focus loss never opens over any `_summary` at all. A lost
-## section's outcome screen is not among them: it is the day's own screen, and Esc opens over it as
-## it does over a lost day's (minty-lemur #785, nothing should be different). Asked of the day being
-## walked (`_flow.spec()`), so the guard never reaches a day's own summary.
+## question nobody asked, the same reason focus loss never opens over any `_summary` at all. Asked
+## of the day being walked (`_flow.spec()`), so this guard never reaches a day's own summary.
 ##
 ## A rig's run never reaches this with a real key: `RigLock` marks every real event handled in the
 ## `_input` phase, ahead of this one. The debug keys are `DebugReadout`'s own.
@@ -2876,8 +2924,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _pause.is_open() or _title.is_open() or _walk_in.is_walking():
 		return
-	# The escape's own guard — see this function's own doc, "The escape's brief and its epilogue
-	# are the one exception": a section's brief up, whichever way it came, or the epilogue.
+	# Over a loss's screen Esc is taken and does nothing.
+	if _summary and _summary.shows_a_loss():
+		get_viewport().set_input_as_handled()
+		return
+	# The escape's own guard — see this function's own doc: a section's brief up, whichever way it
+	# came, or the epilogue.
 	if _flow.escape_screen_waits() and _summary and _summary.is_showing():
 		return
 	# Nor over the beat a lost day holds, which nothing skips and nothing pauses: Esc is taken and
@@ -2898,15 +2950,15 @@ func _unhandled_input(event: InputEvent) -> void:
 ## its `left_the_game`, on `NOTIFICATION_APPLICATION_FOCUS_OUT` and `NOTIFICATION_APPLICATION_PAUSED`,
 ## is connected here in `_add_the_return_window()`.
 ##
-## **Unlike Esc, this does not open over the day summary or the ending.** Both live behind
-## `_summary.is_showing()`, which `_unhandled_input()`'s own Esc guard above does not even ask —
-## Esc is a choice the player made to open a second screen over the one already up, and focus loss
-## is not a choice at all, so opening over a screen already asking for the player's attention would
-## read as the game answering a question nobody asked. The title screen and an already-open pause
-## are excluded for the same reason `_unhandled_input()` excludes them. **Nor does it open over the
-## beat a lost day holds on its cause** (`LossHold`), which asks for the same attention as the
-## summary it leads to; Esc in the beat does nothing either (`_unhandled_input()` takes it), since
-## nothing skips the beat.
+## **This does not open over any screen `_summary` shows**, the ones Esc does open over included
+## (a won day's summary and a won run's ending): Esc is a choice the player made to open a
+## second screen over the one already up, and focus loss is not a choice at all, so opening over
+## a screen already asking for the player's attention would read as the game answering a
+## question nobody asked. The title screen and an already-open pause are excluded for the same
+## reason `_unhandled_input()` excludes them. **Nor does it open over the beat a lost day holds
+## on its cause** (`LossHold`), which asks for the same attention as the summary it leads to;
+## Esc in the beat does nothing either (`_unhandled_input()` takes it), since nothing skips the
+## beat.
 ##
 ## **Getting focus back does not resume the day.** The pause screen stays up until the player
 ## continues, the way it does after Esc: somebody coming back to the window has not yet looked at
@@ -2925,7 +2977,7 @@ func _pause_on_focus_lost() -> void:
 		return
 	# `_summary.is_showing()` already excludes every screen the escape raises (a section's brief,
 	# a lost section's outcome screen and the epilogue) on exactly the same terms it excludes a
-	# day's own summary and ending — nothing escape-specific to add here, unlike Esc.
+	# day's own summary and ending — nothing escape-specific to add here.
 	# The title stays up, going to black, for the morning fade's first phase and the shot is put up
 	# only under the black: a loss in that gap is remembered as one in the shot is.
 	if is_instance_valid(_morning_fade):

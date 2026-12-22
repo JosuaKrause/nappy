@@ -114,16 +114,16 @@ func column_of_corner(at_x: float) -> int:
 
 ## The column of `entry`, a painted picture. A roof carried on over the building behind is drawn back to that
 ## building's end where it ends inside a column (`Building.extend_roof_over()`), so its last cell there lies over
-## part of the cell beside it: it is read as the column it was moved from, by the side that cell is on. A front
-## lip so moved belongs to a column only partly covered and is no whole column's: -1.
+## part of the cell beside it: it is read as the column it was moved from, by the side that cell is on. A
+## lip painted along part of a cell (`FrontDrawer.paint_across()`) is no whole column's: -1 (`lips_along()`).
 func _column_of(entry: Dictionary) -> int:
+	if entry.has("width"):
+		return -1
 	var at: Vector2 = entry.at
 	var off := fposmod(at.x - left_edge(), TILE)
 	if off < 0.01 or off > TILE - 0.01 or is_equal_approx(
 			at.x + building.global_position.x, building.column_span(building.columns() - 1).x):
 		return column_of_corner(at.x)
-	if entry.picture == Building.ROOF_EDGE_S or Building.ROOF_EDGE_S_BURNT.has(entry.picture):
-		return -1
 	for other in _shown:
 		if other.picture == Building.ROOF and other.at.y == at.y and other.at.x > at.x and other.at.x < at.x + TILE:
 			return floori((at.x - left_edge()) / TILE)
@@ -340,6 +340,17 @@ func lip_height_at(col: int, row: int, picture: StringName) -> float:
 				and row_of_corner(entry.at.y) == building.wall_tiles() + row:
 			return minf(entry.height, TILE)
 	return 0.0
+
+## Where the lip `picture` is drawn along roof row `row`, a whole cell's or a part's alike: the px from the
+## front's west edge each begins and ends at, west to east.
+func lips_along(row: int, picture: StringName) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for entry in _shown:
+		if entry.picture == picture and row_of_corner(entry.at.y) == building.wall_tiles() + row:
+			var west: float = entry.at.x - left_edge()
+			found.append(Vector2(west, west + (entry.get("width", TILE) as float)))
+	found.sort()
+	return found
 
 ## Whether roof cell (`col`, `row`) is drawn at all.
 func roof_cell_drawn(col: int, row: int) -> bool:

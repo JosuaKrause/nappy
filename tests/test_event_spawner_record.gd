@@ -32,8 +32,8 @@ static func _recorded(id: String, horizontal: bool, offset: int) -> CityMap:
 			Vector2.RIGHT if horizontal else Vector2.DOWN)
 	return map
 
-## A delivery van on the north sidewalk of a street running across stands 20 to 64px into it, over the curb lane's tile
-## (its middle 48px in) and leaving 20px along the houses, where the houses' lane's line is (16px in): the map holds the
+## A delivery van on the north sidewalk of a street running across stands 27 to 71px into it, over the curb lane's tile
+## (its middle 54px in) and leaving 27px along the houses, where the houses' tile has its middle (18px in): the map holds the
 ## curb tile as the van's and the houses' tile as kept off by the crowd's walkers only, in the van's own column.
 func _test_a_van_on_a_street_across_hands_the_map_the_lane_behind_it(t: TestRunner) -> void:
 	var map := _recorded("delivery_van", true, 1)
@@ -58,8 +58,8 @@ func _test_a_van_on_a_street_up_hands_the_map_only_its_own_tiles(t: TestRunner) 
 			t.check(map.passable(_tile(segment, along, offset), walker),
 					"and no tile beside it is kept off: %d along, %d across" % [along, offset])
 
-## The man with a leaf blower stands on the middle of a sidewalk of 64 and is 22px wide: he leaves 21px either side,
-## both lanes' lines in them. His middle is on the line between the two tiles, 32px in, and a body always stands on the
+## The man with a leaf blower stands on the middle of a sidewalk of 72 and is 22px wide: he leaves 25px either side,
+## both lanes' lines in them. His middle is on the line between the two tiles, 36px in, and a body always stands on the
 ## tile its middle is in, the curb lane's: the map holds that tile as his and the houses' lane's tile, in his row, as
 ## kept off by the crowd's walkers only.
 func _test_a_man_with_a_leaf_blower_hands_the_map_both_lanes_he_stands_between(t: TestRunner) -> void:

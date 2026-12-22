@@ -50,6 +50,11 @@ const _SCRATCH_SAVE := "user://test_main_scratch.json"
 const _SCALE := 4.0
 ## The factor day 1's opening shot is played at when a check waits for its end.
 const _SHOT_SCALE := 2.0
+## How long the title waits before its press, in seconds, in the check that reads the pan's cars: the
+## traffic of dawn itself, of a press at once, and of a player who reads the title first.
+const _TITLE_WAITS: Array[float] = [0.0, 0.4, 3.0, 20.0]
+## The factor that check plays the pan at.
+const _PAN_SCALE := 4.0
 var _save := GameSave.new(_SCRATCH_SAVE)
 
 ## A map source that records what it is asked and hands back the cache's city of that seed, the
@@ -131,6 +136,44 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			nearer_the_asked,
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
+
+## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
+## walked with the movement keys held, her pictures go by twice as fast for the ground she covers as her
+## legs ask. Which way the two numbers count is `tests/test_pushing_figure.gd`'s.
+func _test_a_step_rate_run_hands_her_the_rate(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE,
+			["--day", "3", "--step-rate", "2", "2"], null, false, MapCache.source())
+	await Boot.press_title_button(t, booted.main)
+	var player := Boot.player(booted.main)
+	await Boot.wait_out_her_door(t, booted.main)
+	# The game's own hand on her walks her through anything, so no wall by her door is in the way.
+	player.lead(Vector2.RIGHT, Tuning.WALK_SPEED)
+	for _tick in Engine.physics_ticks_per_second >> 1:
+		await t.get_tree().physics_frame
+	var advanced := 0
+	var covered := 0.0
+	var picture := -1
+	var place := player.global_position
+	var cycle := PushingFigure.MOTHERS_WALK_CYCLE
+	for _tick in Engine.physics_ticks_per_second:
+		await t.get_tree().physics_frame
+		var source := player.pose(1.0).parent_source
+		if source.contains("father"):
+			cycle = PushingFigure.FATHERS_WALK_CYCLE
+		var shown := source.get_slice("_", source.get_slice_count("_") - 1).to_int()
+		if picture >= 0:
+			advanced += posmod(shown - picture, PushingFigure.WALK_PICTURES)
+			covered += player.global_position.distance_to(place)
+		picture = shown
+		place = player.global_position
+	player.release()
+	var rate := advanced / (covered / cycle * PushingFigure.WALK_PICTURES) if covered > 0.0 else 0.0
+	t.check(covered > cycle and rate > 1.7 and rate < 2.3,
+			"on --step-rate 2 2 she steps twice as quickly as her legs ask (%.2f times, over %.0f px)"
+			% [rate, covered])
+	booted.free_all()
+	seat.end()
 
 ## **`main` hands the baby her world at every place it puts her in one** (`Baby.set_world()`): the
 ## escape builds the building first and the city when she walks out of the service door, with the
@@ -461,6 +504,7 @@ func run(t: TestRunner) -> void:
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
+	await _test_a_step_rate_run_hands_her_the_rate(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
 	await _test_main_connects_her_release_to_the_controls(t)
@@ -488,6 +532,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t)
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
 	await _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t)
+	await _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t)
 	await _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t)
 	await _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t)
 	await _test_a_session_on_one_booted_game(t)
@@ -1277,7 +1322,8 @@ func _room_of(figure: ParkFigure) -> Rect2:
 ## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
 ## on real physics frames: every frame the cars of the crowd are read against the picture the shot
 ## ends on and the one the shot's camera shows. From the frame the home picture comes into view to
-## the hand-over no car stands in both, no car appears or vanishes in view on the way, and the
+## the hand-over no car stands in both, no car appears or vanishes in view on the way (that cars are in view
+## for most of it is the case below), and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
 ## the world and drawn on the first frame, through the shot, and out of it a few frames after the
 ## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
@@ -1311,12 +1357,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var home_in_view := false
 	var appeared := 0
 	var vanished := 0
-	var most_in_view := 0
-	var frames := 0
-	var frames_with_a_car := 0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
-	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
 	var limit := 30 * 12
 	while is_instance_valid(shot) and shot.is_running() and limit > 0:
 		limit -= 1
@@ -1346,16 +1388,9 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 				last_in_view[id] = now[id]
 				if home_in_view and home.grow(20.0).has_point(now[id] as Vector2):
 					in_home_picture += 1
-		most_in_view = maxi(most_in_view, last_in_view.size())
-		frames += 1
-		if frames > rest_frames and not last_in_view.is_empty():
-			frames_with_a_car += 1
 		if is_instance_valid(fade):
 			fade_cover = (fade.get_node("Cover") as ColorRect).color.a
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
-	var share := float(frames_with_a_car) / float(maxi(frames - rest_frames, 1))
-	t.check(share >= 0.5, "a car is in view for most of the pan (%.2f of its frames, up to %d at once)"
-			% [share, most_in_view])
 	t.check(in_home_picture == 0,
 			"no car stands in the home block's picture from when it comes into view to the hand-over (%d car-frames)"
 			% in_home_picture)
@@ -1404,6 +1439,72 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			% in_her_picture)
 	booted.free_all()
 	seat.end()
+
+## **A car is in view for most of the opening shot's pan, however long the title waited before its
+## press**: where the day's own cars are when the shot begins decides which spots the pan's cars find
+## free, so the share is read after each of `_TITLE_WAITS`.
+##
+## **The wait is the game's clock and not the machine's.** A boot and a title's fade take as many
+## physics ticks as the wall clock gives them, so a crowd left running under them has driven a
+## different way on every run: the crowd takes no tick from its making until the shot is put up, nor
+## the city from the end of its boot, which is held still (`Boot.until_booted()`), and the wait is the
+## crowd's own tick (`Crowd.step()`), asked for as many times as the wait has ticks. The crowd's box
+## follows what the shot's camera shows (`CameraFocus`), which the engine draws between two ticks, so
+## that camera is drawn on its ticks here. Every run then counts the same cars, whatever else the
+## machine does. The engine gives the ticks faster than real time, a tick's length unchanged.
+func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: TestRunner) -> void:
+	var ticks := Engine.physics_ticks_per_second
+	var clock := Engine.time_scale
+	var stands := func(node: Node) -> void:
+		if node is Crowd:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	for wait in _TITLE_WAITS:
+		var seat := Seat.new(t)
+		t.get_tree().node_added.connect(stands)
+		var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, true,
+				MapCache.source())
+		var main := booted.main
+		t.get_tree().node_added.disconnect(stands)
+		var city := Boot.city(main)
+		var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
+		var runs := city.process_mode
+		city.process_mode = Node.PROCESS_MODE_DISABLED
+		for _tick in roundi(wait * float(ticks)):
+			crowd.step(1.0 / float(ticks))
+		main.child_entered_tree.connect(func(child: Node) -> void:
+				if child is OpeningShot:
+					city.process_mode = runs
+					crowd.process_mode = Node.PROCESS_MODE_INHERIT)
+		Engine.physics_ticks_per_second = roundi(float(ticks) * _PAN_SCALE)
+		Engine.time_scale = clock * _PAN_SCALE
+		await Boot.press_title(t, main, "Tap", true)
+		var shot := main.find_children("*", "OpeningShot", false, false)[0] as OpeningShot
+		# Set while the camera still rests on the park, so before anything has read it moving.
+		shot.camera().physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		var pan_ticks := 0
+		var with_a_car := 0
+		var at_once := 0
+		var rest := shot.camera().get_screen_center_position()
+		while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
+			var looks_at := shot.camera().get_screen_center_position()
+			if looks_at != rest:
+				var view := Rect2(looks_at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
+				var in_view := 0
+				for agent in crowd.agents():
+					if agent.lane().kind() == CrowdAgent.Kind.CAR and view.has_point(agent.position):
+						in_view += 1
+				pan_ticks += 1
+				with_a_car += int(in_view > 0)
+				at_once = maxi(at_once, in_view)
+			await t.get_tree().physics_frame
+		Engine.physics_ticks_per_second = ticks
+		Engine.time_scale = clock
+		var share := float(with_a_car) / float(maxi(pan_ticks, 1))
+		t.check(pan_ticks >= roundi(OpeningShot.TRAVEL_SECONDS * float(ticks)) - 2 and share >= 0.5,
+				"a car is in view for most of the pan after %.1f s of title (%.2f of its %d ticks, up to %d at once)"
+				% [wait, share, pan_ticks, at_once])
+		booted.free_all()
+		seat.end()
 
 ## The squirrels of `events` standing in `park`.
 func _squirrels_in(events: EventManager, park: Rect2) -> Array[EventInstance]:
@@ -1719,8 +1820,9 @@ func _check_focus_loss(t: TestRunner, main: Boot.MainScript, run: RunState) -> v
 	t.check(pause.is_open(), "a phone sending the app away pauses a played day the same way")
 	_reset_the_screens(t, main)
 
-	# **Unlike `Esc`, which opens the pause over the day summary on purpose**, losing focus does
-	# not choose to open a second screen over one already asking for the player's attention.
+	# **Unlike `Esc`, which opens the pause over a won day's summary on purpose**, losing focus
+	# does not choose to open a second screen over one already asking for the player's
+	# attention.
 	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.WON)),
 			RunFlow.Mode.DAY_OVER)
 	t.check(summary.is_showing(), "the day summary is up")
@@ -1798,6 +1900,10 @@ func _check_a_lost_day_holds_its_beat_before_the_summary(t: TestRunner, main: Bo
 	day.day_finished.emit(GameEnums.DayResult.WON)
 	t.check(summary.is_showing() and _running_beat(main) == null,
 			"a won day raises its summary at once, with no beat")
+	t.check(_grey_behind(main) == null, "and the world behind a won day's screen keeps its colour")
+	UI.push(main, _esc())
+	t.check(pause.is_open(), "and Esc over a won day's screen opens the pause")
+	UI.dismiss(pause)
 	await _continue_the_summary(t, main)
 
 ## **Every lost day holds its beat whole, and nothing skips it**: `lose` ends the day; a tap and a
@@ -1830,10 +1936,7 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 	var total := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS) * ticks))
 	for _frame in total / 2:
 		await tree.physics_frame
-	var escape := InputEventKey.new()
-	escape.keycode = KEY_ESCAPE
-	escape.pressed = true
-	UI.push(main, escape)
+	UI.push(main, _esc())
 	UI.push(main, UI.touch_at(Vector2(300.0, 200.0), true))
 	for _frame in total / 2 - 8:
 		await tree.physics_frame
@@ -1864,9 +1967,42 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 			and absf(shown.size.x - echoed.size.x) <= 1.5,
 			"%s: and it stood where the screen puts it, so the words do not move (beat %s, screen %s)"
 			% [what, echoed, shown])
+	var grey := _grey_behind(main)
+	var edge := main.get_node(^"DangerEdge") as CanvasLayer
+	t.check(grey != null and _drained_share(grey) == 1.0 and _vignette_share(grey) == 0.0,
+			"%s: the world stays grey behind the screen, without the beat's vignette" % what)
+	t.check(not edge.visible, "%s: with the screen-edge badges still down" % what)
 	t.check(sentence != "" and title.text == sentence,
 			"%s: the reason the beat showed is the screen's own words ('%s')" % [what, sentence])
+	UI.push(main, _esc())
+	t.check(t.get_viewport().is_input_handled() and not pause.is_open() and summary.is_showing(),
+			"%s: Esc over the lost day's screen is taken and opens no pause" % what)
+	if pause.is_open():
+		UI.dismiss(pause)
 	await _continue_the_summary(t, main)
+	t.check(_grey_behind(main) == null and edge.visible,
+			"%s: its continue gives the colour and the badges back" % what)
+
+## The grey `main` keeps behind a loss's screen, or null: its own child, the beat's being its hold's.
+static func _grey_behind(main: Node) -> LossDrain:
+	return main.get_node_or_null(^"LossDrain") as LossDrain
+
+static func _drained_share(grey: LossDrain) -> float:
+	var material := (grey.get_node(^"Cover") as ColorRect).material as ShaderMaterial
+	return float(material.get_shader_parameter(LossDrain.DRAINED))
+
+static func _vignette_share(grey: LossDrain) -> float:
+	var material := (grey.get_node(^"Cover") as ColorRect).material as ShaderMaterial
+	var share: Variant = material.get_shader_parameter(LossDrain.VIGNETTE)
+	return 0.0 if share == null else float(share)
+
+## The Esc key going down, as the `pause` action is bound to it (by its physical key).
+func _esc() -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.physical_keycode = KEY_ESCAPE
+	key.pressed = true
+	return key
 
 ## The day begun, its day 14 set up as `kept_the_last_night` and `hard` say, and the day's end
 ## announced by the day itself: the day's signal, as its clock or its goal would send it.
@@ -1946,6 +2082,35 @@ func _check_the_summary_and_pause_restart_signals_are_both_connected(t: TestRunn
 	UI.push(summary, UI.touch_at(UI.centre(UI.button(summary, "Continue")), true))
 	await UI.frames(t)
 	t.check(summary.is_showing(), "and its continue shows the ending")
+	t.check(_grey_behind(main) == null, "a won run's ending stands over colour")
+	UI.push(main, _esc())
+	t.check(pause.is_open(), "Esc over a won run's ending opens the pause")
+	UI.dismiss(pause)
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
+	var grey := _grey_behind(main)
+	t.check(grey != null and _drained_share(grey) == 1.0, "GAME OVER stands over a grey world")
+	var dim := summary.get_node(^"Root/Dim") as ColorRect
+	var over_a_loss := dim.color.a
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.NEUTRAL), RunFlow.Mode.ENDING)
+	var over_a_won_ending := dim.color.a
+	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.WON)),
+			RunFlow.Mode.DAY_OVER)
+	var over_a_won_day := dim.color.a
+	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.LOST_TIMEOUT)),
+			RunFlow.Mode.DAY_OVER)
+	t.check(dim.color.a < over_a_won_day and over_a_loss < over_a_won_ending,
+			"a loss's screen lets more of the world through than a won one")
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
+	t.check(main.get_children().filter(func(node: Node) -> bool: return node is LossDrain).size() == 1,
+			"and a second loss's screen over the first adds no second grey")
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.NEUTRAL), RunFlow.Mode.ENDING)
+	t.check(_grey_behind(main) == null, "a screen that tells of no loss put over it gives the colour back")
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
+	UI.push(main, _esc())
+	t.check(t.get_viewport().is_input_handled() and not pause.is_open() and summary.is_showing(),
+			"and over GAME OVER it is taken and opens no pause")
+	if pause.is_open():
+		UI.dismiss(pause)
 
 	# Nothing of the walk counts behind the ending, with the tree running (the walk's tick,
 	# `_check_play_seconds_only_advance_while_the_world_moves`).

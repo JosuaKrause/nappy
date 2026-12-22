@@ -26,7 +26,7 @@ extends RefCounted
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
 
 ## How far she walks from the middle of her sidewalk on lesson (2)'s street in the third walk, toward lesson (3)'s
-## street, in px: the room she has either way on a 64 px sidewalk with a 28 px body. His drawing at the far end of his
+## street, in px: within the 22 or 26 px she has either way on a sidewalk of 72 or 80 px with a 28 px body. His drawing at the far end of his
 ## street is in her view from there on the layouts where his street runs the way she looks, which the middle of the
 ## sidewalk clears by a fraction of a px, so he is sent from the corner past that end and not nowhere until she has
 ## turned onto his street.

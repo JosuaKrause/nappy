@@ -533,8 +533,8 @@ func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRun
 		checked += 1
 	t.check(checked == 3, "there were one-piece rows to ask about (%d)" % checked)
 
-## A crash records **its two cars** and not the street they are lying across: the tiles its whole
-## 192px band would have taken are a strict superset, and the pavement lanes the picture leaves open
+## A crash records **its two cars** and not the street they are lying across: the tiles a band
+## as wide as its street would have taken are a strict superset, and the pavement lanes the picture leaves open
 ## are in the difference.
 ##
 ## Sited by hand on an unheld street rather than by planning a day, and that is the test's own
@@ -655,8 +655,8 @@ func _offsets_of(covered: Array[Vector2i], base: int) -> Array:
 ## A van parked on a street running up takes both lanes of its own pavement and no carriageway at all, so
 ## both lanes keep driving and a car goes past it.
 ##
-## The van is `GroundShape.band(22.0)` and stands on the middle of its 64px pavement (`SidewalkStance`), 16px from
-## the line of either lane of it, so its body covers the middles of both tiles and 10px of the pavement are left
+## The van is `GroundShape.band(22.0)` and stands on the middle of its 80px pavement (`SidewalkStance`), 20px from
+## the middle of either tile of it, so its body covers both middles and 18px of the pavement are left
 ## before the road.
 func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
 	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
@@ -697,9 +697,9 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 	map.clear_day_obstructions()
 
 ## **A van parked on a street running across turns a walker round where she could not get by it**: it stands with 27px
-## of its sidewalk free up the screen of it, or what there is, and on today's sidewalk of 64 that is 20px, narrower than
-## her 28. Its 44px body stands 20 to 64px into the north sidewalk and over the middle of one tile along, so it covers
-## the curb lane's tile (its middle 48px in) and not the houses' (16px in), whose line is inside the strip: that lane is
+## of its sidewalk free up the screen of it, narrower than
+## her 28. Its 44px body stands 27 to 71px into the north sidewalk and over the middle of one tile along, so it covers
+## the curb lane's tile (its middle 54px in) and not the houses' (18px in), whose line is inside the strip: that lane is
 ## shut to the crowd's walkers, the footway is shut, and a walker coming along the houses turns round short of the van
 ## rather than slipping by behind it. The lane of the sidewalk across the road is not touched. The van is recorded by
 ## hand as the day records one, its tile and the lane it shuts written out: what puts them there is

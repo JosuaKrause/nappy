@@ -1247,7 +1247,7 @@ func _is_door_lot(rect: Rect2i) -> bool:
 ## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
 ## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
 ## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
-## block, six tiles for the door building on every seed tested — comfortably clear of the four
+## block, eight tiles for the door building on every seed tested — comfortably clear of the four
 ## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
 ## reported as a fork rather than silently losing the roof, which is why this clamps to
 ## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.

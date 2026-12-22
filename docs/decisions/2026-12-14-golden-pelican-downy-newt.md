@@ -9,10 +9,32 @@ Step G of golden-pelican's signed plan, pull request #2511: the switch to the st
 - **What spans a road is fitted to it**: the checkpoint's boom is stretched along its arm, the crash's two cars cover both lanes, a crosswalk's stripes begin where its road begins, and a seal reaches as far as its own street and not the widest one.
 - **A building laid over a street is drawn to its lot's edges.** Such a lot (an apartment complex, the power station, a cul-de-sac's wall) is no whole number of 32 px cells. The front counted cells by rounding and the city by tiles, so complexes and the station stood with black holes in them. The last column and row are drawn back to the lot's edge, and the tiles under a cell are found by place. The station's yard has gravel to its block's edges.
 - Building and roof shadows read the map's grid. The 26 scene recipes are converted.
+- **Cars drive day 1's opening shot on the new streets** (the next section).
+
+## The opening shot's cars
+
+On the new streets the camera's way back to her door had a car in view for only 0.36 of it in two of three cities (`tests/test_main.gd` asks for half). Of the 24 cars asked for, 3 to 6 found a place. Both reasons are the streets' sizes, and both fixes follow the streets; the count of cars, the seconds they are spread over and the rolls for each are as they were.
+
+- **The ground kept clear of cars round her home was too large.** It was her picture grown on every side by what a car drives in the time left, 1,266 px at the start. The way home is longer now, so that took in the whole street the camera travels, a block or two aside, and parked its cars before the view came. A car has to drive round the corner, so the ground is measured by road, across and then along (`HeldGround`). It still holds every car that could arrive in time.
+- **A place was rolled along too much street**: all that some car could reach the view from, which grows with the time until the view is there. A roll is now drawn along the stretch from which the rolled car, at its own speed and way, is in the view at that second (`CrowdField.seat_within()`).
+- **A tick looks for one new place, found or not** (`Crowd._reseat_the_shot_cars()`). It counted the places it found. While the view closes on her home nearly every look is refused, so each seated car out of sight had up to 30 rolls on every tick. With more cars seated that came to more than a tick has time for: the game ran several ticks a frame in the shot's last second, and she had walked up to 9.6 px before her camera's first frame was drawn, which `test_main`'s check of that frame showed.
+
+Over the shot's last 45 ticks, a tick being 33 ms, in ten cities (4242, 166299, 1717 and 60 to 66), headless on a busy desktop, from `tests/probes/busy_owl_pan_cars.gd` but for the looks and their time, which were read inside the crowd's tick for this measurement alone:
+
+| | places found counted | looks counted |
+|---|---|---|
+| looks a tick, by city | 3.6 to 8.7 | 1.0 |
+| the looks' time, mean and worst | 24.2 and 64.4 ms | 3.5 and 7.3 ms |
+| the whole tick, mean and worst | 32.1 and 81.7 ms | 10.9 and 40.2 ms |
+| share of the camera's way with a car in view | 0.729 to 0.801 | 0.711 to 0.819 |
+
+On the code as it stands, cities 1 to 52 have a car in view for 0.687 to 0.813 of the way, and cities 4242, 166299 and 1717, each with 0, 7, 14, 21 and 29 ticks under the title, for 0.729 to 0.789 (0.361, 0.373 and 0.711 before any of this). In none of these 67 runs, nor of the ten above, did a car appear or vanish in view, or stand in the picture of her home, on the way there or in the first 4 seconds of play.
+
+Rejected: more rolls for each car (a longer black at the start, and the ground would still park them), more cars, and a crowd's box that reads the camera's own place (it would leave the camera's limits out).
 
 ## Measured, main beside the new streets
 
-The script runs are listed in the pull request's description; every comparison is by rate, since one seed makes two different cities.
+The probes, under `tests/probes/`: the walks `m184_route_timing.gd`, the events placed `placement_rows.gd`, those on screen `merry_lark_four_measures.gd`, the noise `m117_decay.gd`, the cars `golden_pelican_lane_traffic.gd`. Every comparison is by rate, since one seed makes two different cities.
 
 | | main | new |
 |---|---|---|

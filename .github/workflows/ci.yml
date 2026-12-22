@@ -451,7 +451,8 @@ jobs:
       # atlases and imported the project: `gates` runs them on a checkout with neither, so its run
       # says `skip` for the cases that need them (the orphan atlas page, run.sh and shot.sh with a
       # leading `--`, trailer.sh's retained-footage check), and with no uv, ffmpeg or ripgrep on
-      # the runner image for the retained-footage check and decisions.sh's search cases. This run
+      # the runner image for the retained-footage check, render-models.sh's help and decisions.sh's
+      # search cases. This run
       # has all of them, so none of those cases skips here. GODOT stays the test's own stub.
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.3
