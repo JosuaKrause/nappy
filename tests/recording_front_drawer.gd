@@ -32,8 +32,9 @@ func paint_across(canvas: CanvasItem, picture: StringName, at: Vector2, across: 
 	paint(canvas, picture, at + Vector2(across.x, 0.0), colour)
 	draws[-1]["width"] = across.y - across.x
 
-## Overrides FrontDrawer.lay. A part of a house's front is written with one key more, `"laid"`, and its `at` is
-## where its ground point lies.
+## A part of a house's front is written with one key more, `"laid"`, and its `at` is where its ground point lies.
+##
+## Overrides FrontDrawer.lay.
 func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
 	paint(canvas, laid.part().picture(), foot + laid.at(), laid.color())
 	draws[-1]["laid"] = laid
