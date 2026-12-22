@@ -574,7 +574,7 @@ empty street.
   its centre, so one that walks into its side or tail is overlapped. **A car in the middle of a turn
   stands for nobody**: it drives its arc through a figure crossing the junction. **And a car that can still stop does not drive into a junction box it would
   have to stand in**: a figure in its lane beyond the box, moving or standing, holds it at the line,
-  as a stopped car beyond the box does. Two cars are not held: one already within its braking distance
+  as a car standing beyond the box does where it leaves no room for the whole of the next one. Two cars are not held: one already within its braking distance
   of the box, which counts as in it, and one already inside the box when a figure comes into its lane,
   which stands there for as long as the figure stands. A car that stands for a figure is a stopped car to the strike,
   the horn and the queue behind it. No figure waits on the crowd (the one thing an event asks of it, a walker
@@ -929,9 +929,14 @@ once it is past — the same sidestep a bump gives it, aimed at a lane rather th
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway
 and the carriageway still open, which is the whole difference between a body and a seal.
-A precinct is one footway six lanes wide: a body in some of its lanes is stepped round, and whatever
-leaves no way past, one body across all six lanes or several in neighbouring rows that no lane runs
-through, is a wall the walker turns round in front of. A car has
+A precinct is one footway as wide as its street, a lane to every tile across it: a body in some of its
+lanes is stepped round, and whatever leaves no way past, one body across all of them or several in
+neighbouring rows that no lane runs through, is a wall the walker turns round in front of. **A walker
+leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
+before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to
+it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`), and nobody is put down on a middle lane there on
+the way out.
+A car has
 one lane per direction and the oncoming one is not an option, so a body on its own lane tile shuts
 that direction to it and it turns at the last junction; a car already past the last junction stops
 behind the body the way it stops behind a queue, and the oncoming lane keeps flowing.
@@ -1170,7 +1175,8 @@ The radius has one floor and it is the screen: half the viewport diagonal is the
 anything visible can be from the camera, so an agent recycled outside that is always off-camera
 when it appears, whichever way she is facing.
 
-**And a recycle never lands a car somewhere with no way out.** A junction with every arm shut is a
+**And a recycle never lands a car somewhere with no way out.** It is not put into a junction box behind a
+queue that leaves it no room past the box (docs/CITY.md, "Junctions"). A junction with every arm shut is a
 *pocket* — carriageway with no street out of it — and both the morning's placement and every
 recycle refuse a car a spot inside one, because a car cannot turn round against a barrier and one
 stopped nose-on holds the queue behind it. A car a seal goes up around while it is already standing
