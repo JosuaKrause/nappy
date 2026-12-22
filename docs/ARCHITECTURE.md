@@ -315,6 +315,9 @@ src/
 	                        park or a square, and which tile types each holds for a row to stand on
 	  sidewalk_stance.gd    where a body stands across a sidewalk of any width and what it leaves free
 	                        on either side: the one function the stance, the role and the row's check ask
+	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
+	                        shows, when he is outside and where he stands; the vehicles' installs ask
+	                        it, and the game not yet
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
