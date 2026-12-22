@@ -105,6 +105,14 @@ var _heading := Vector2.ZERO
 var _look_in := 0.0
 ## Whether today still owes the market.
 var _market_owed := false
+## The atlas pages `day` draws and no other: the policemen carrying the barrier's poles, on the day of the
+## park. `main` holds them from that day's brief or its boot to the next day's, so none is read while she walks.
+static func pages_of(day: int) -> Array[StringName]:
+	var pages: Array[StringName] = []
+	if day == ResistanceSteps.swing_day():
+		pages.append(CarriedPoles.ATLAS_GROUP)
+	return pages
+
 ## Day 12's park closing: the police cordon round it, from the touch of its swing for the rest of
 ## the day, or null. Kept for the tests.
 var cordon: ParkCordon = null

@@ -1676,11 +1676,10 @@ func _show_the_resume_gate() -> void:
 		return
 	_flow.open_brief()
 	# The second of the two moments a page may load in, open for as long as the brief is up and
-	# shut again by the continue that dismisses it (`_on_summary_continued()`). **Nothing loads
-	# here today** — the boot above already holds every group a day draws — and it is opened
-	# anyway because this is the screen a page the boot could not have known about belongs behind:
-	# a group whose membership depends on the day would be acquired between these two lines.
+	# shut again by the continue that dismisses it (`_on_summary_continued()`): the boot holds every
+	# group an ordinary day draws, and a page only this day draws loads behind this screen.
 	_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_DAY_BRIEF)
+	_hold_the_days_own_pages()
 	_summary.show_summary(SummaryModel.brief_for(_run, _resume_gate_note(), _flow.spec().title()),
 			_flow.mode())
 
@@ -1952,6 +1951,17 @@ func _retire_the_boot_camera() -> void:
 		camera.reset_smoothing()
 		camera.force_update_scroll()
 
+## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
+## another day, inside the loading window that is open: the boot's, or the day brief's.
+func _hold_the_days_own_pages() -> void:
+	var atlas := _sitting.atlas()
+	var today := ResistanceHappenings.pages_of(_run.header().day())
+	for group in ResistanceHappenings.pages_of(ResistanceSteps.swing_day()):
+		if group in today:
+			atlas.hold_for_the_process(group)
+		else:
+			atlas.stop_holding(group)
+
 ## Takes every baked page this boot will ever need, inside a named loading window, and holds it
 ## for the life of the process. *(PLAYTEST-109: "we cannot start loading something in the frame we
 ## need it. UI elements should always be there.")*
@@ -1979,6 +1989,7 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -
 		atlas.hold_for_the_process(group)
 	atlas.stop_holding(Stroller.parent_atlas(not _run.header().parent_is_father()))
 	atlas.hold_for_the_process(Stroller.parent_atlas(_run.header().parent_is_father()))
+	_hold_the_days_own_pages()
 	atlas.close_loading_window()
 	# Beside "city generated in N ms" for the same reason that one is printed: a reader working
 	# out where a boot went belongs next to the other numbers.

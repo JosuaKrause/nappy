@@ -1,7 +1,7 @@
 class_name CordonTape
 extends Node2D
-## One piece of day 12's police cordon (`ParkCordon`): a taped stretch of the park's edge, solid,
-## or a stanchion the tape is strung on. Each stretch is a tile-long slice of the park's edge, its
+## One taped stretch of day 12's police cordon (`ParkCordon`), solid, strung between two poles
+## (`CordonPole`). Each stretch is a tile-long slice of the park's edge, its
 ## own node in the city's y-sorted entity layer at its own feet (`DrawLayer.add_slices()`), so a
 ## side running away from the camera sorts against her stretch by stretch, the way a closure's
 ## panels do (`City._spawn_barrier()`).
@@ -13,8 +13,6 @@ extends Node2D
 ## Feet (`DrawLayer.slice_feet()`): a broadside stretch's are the middle of it; an end-on stretch's
 ## are its near end (the larger y), since an end-on picture is drawn up the screen from its feet.
 
-enum Piece { TAPE, POST }
-
 ## How deep a taped stretch's body is, across the line. Thin, since tape is, and still several
 ## frames of a run deep, so nothing walks through it.
 const DEPTH := 8.0
@@ -24,24 +22,19 @@ const LIFT := 13.6
 
 const TAPE_ACROSS := &"closures/cordon_tape_across"
 const TAPE_ALONG := &"closures/cordon_tape_along"
-const POST := &"closures/cordon_post"
 
-var _piece := Piece.TAPE
 ## Whether a stretch runs across the screen (a north or south side) rather than up it.
 var _across := true
 ## A stretch's length, in pixels along its line.
 var _length := Tuning.TILE_SIZE * 1.0
 
-## Sets this out as `which` piece, and for a tape its direction (across the way, `runs_across`, or
-## along it) and its `reach` along that direction, once, before it enters the tree.
-func set_out(which: Piece, runs_across: bool, reach: float) -> void:
-	_piece = which
+## Sets out its direction (across the way, `runs_across`, or along it) and its `reach` along that
+## direction, once, before it enters the tree.
+func set_out(runs_across: bool, reach: float) -> void:
 	_across = runs_across
 	_length = reach
 
 func _ready() -> void:
-	if _piece != Piece.TAPE:
-		return
 	var body := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
 	var box := RectangleShape2D.new()
@@ -68,9 +61,6 @@ func _exit_tree() -> void:
 	_atlas.release(&"street_kit")
 
 func _draw() -> void:
-	if _piece == Piece.POST:
-		Sprites.draw_standing(self, _atlas.region(POST), Vector2.ZERO)
-		return
 	if _across:
 		var native := Vector2(AtlasTable.baked().native_size(TAPE_ACROSS))
 		draw_texture_rect(_atlas.region(TAPE_ACROSS),

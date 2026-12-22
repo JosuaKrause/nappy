@@ -220,6 +220,9 @@ class Officer extends RefCounted:
 	var person: EventInstance = null
 	var aim := Vector2.INF
 	var node: CordonOfficer = null
+	## What is seen of a taper's work: the poles he lets go and the tape in his hand. Null for an
+	## escort, and with no world to draw in.
+	var stringer: CordonStringer = null
 	## His move each tick (`MoveProposal`), on the map's list of moves while he is out, joined where
 	## he stands (`ParkCordon._take_on()`).
 	var move := MoveProposal.new()
@@ -353,6 +356,8 @@ func _init(rows: EventCatalogue, map: CityMap, navigator: Navigator, events: Eve
 	_area = map.tile_rect_to_world(_rect)
 	var inset := Tuning.CLOSURE_BARRIER_DEPTH * 0.5
 	_line = _area.grow(-inset)
+	if world:
+		_poles = CordonStringer.Poles.new(world, atlas)
 	_cut_the_stretches(_rect)
 
 ## Whether the last gap has been taped.
@@ -375,10 +380,8 @@ func clear() -> void:
 	for person in _people:
 		_let_go_of_the_person(person)
 	_people.clear()
-	for post in _posts:
-		if is_instance_valid(post):
-			post.queue_free()
-	_posts.clear()
+	if _poles:
+		_poles.clear()
 
 ## Once a tick, from `ResistanceHappenings.tick()`. `her` is her position (`Vector2.INF` with no
 ## player). What is in the camera's whole view is the siting's it was handed.
@@ -1163,7 +1166,8 @@ func _move(officer: Officer, delta: float, her: Vector2) -> void:
 			_maybe_gone(officer)
 	officer.move.step_to(officer.at)
 	officer.at = officer.move.commit()
-	_show(officer)
+	_show(officer, delta)
+	_string(officer, her)
 
 ## Walks `step` pixels down the officer's path, dropping each point he reaches. True once the path
 ## is walked.
@@ -1241,7 +1245,7 @@ func _reach_the_edge(officer: Officer) -> void:
 		return
 	officer.top_speed = _length_of(_round_path(officer)) \
 			/ (PARK_CLOSING_STRETCH_MIN * officer.stretches.size())
-	_plant_a_post(_start_of(officer, officer.stretches[0]))
+	_plant(officer, _start_of(officer, officer.stretches[0]), true)
 	_begin_stretch(officer)
 
 ## Sets a taper's pace for the rest of his round at the start of each leg (`_reach_the_edge()`'s
@@ -1310,14 +1314,19 @@ func _tape_what_he_can(officer: Officer, her: Vector2) -> bool:
 	while officer.taped_upto < officer.next:
 		var stretch := officer.stretches[officer.taped_upto]
 		if stretch.needed and not stretch.taped:
-			if _in_the_way(stretch, her) or (_on_the_way_out(stretch) and _still_to_come_out()):
+			if _is_crossed(stretch, her):
 				return false
 			if _still_stepped_on(stretch):
 				return true
 			_tape_up(stretch)
-		_plant_a_post(_end_of(officer, stretch))
+		_plant(officer, _end_of(officer, stretch), officer.taped_upto + 1 < officer.stretches.size())
 		officer.taped_upto += 1
 	return true
+
+## Whether tape on `stretch` would stop somebody now: it would go up through them, or shut the gap before
+## everyone is out.
+func _is_crossed(stretch: Stretch, her: Vector2) -> bool:
+	return _in_the_way(stretch, her) or (_on_the_way_out(stretch) and _still_to_come_out())
 
 ## Whether a body centred at `at` reaching `reach` from its centre overlaps where a stretch's tape
 ## would stand.
@@ -1437,30 +1446,54 @@ func _tape_up(stretch: Stretch) -> void:
 		return
 	var tape := CordonTape.new()
 	tape.use_atlas(_atlas)
-	tape.set_out(CordonTape.Piece.TAPE, stretch.across(), stretch.length())
+	tape.set_out(stretch.across(), stretch.length())
 	stretch.node = tape
 	# A tile-long stretch is one slice of the park's edge, standing at its own feet: the middle of a
 	# broadside stretch, the near end of an end-on one (`DrawLayer.slice_feet()`).
 	var slices: Array[Node2D] = [tape]
 	DrawLayer.add_slices(_world, slices, DrawLayer.slice_feet(stretch.a, stretch.b, 1))
 
-## The posts the tape is strung on, one at every stretch end an officer reaches, never two at one.
-var _posts: Array[CordonTape] = []
-var _post_points: Array[Vector2] = []
+## The poles the tape is strung on, one at every stretch end an officer reaches, never two at one. Null
+## with no world to draw in.
+var _poles: CordonStringer.Poles = null
 
-func _plant_a_post(at: Vector2) -> void:
-	for point in _post_points:
-		if point.distance_to(at) < 1.0:
-			return
-	_post_points.append(at)
-	if not _world:
+## The pole at `at` stands from now; `another` says whether the officer has one more to put up.
+func _plant(officer: Officer, at: Vector2, another: bool) -> void:
+	if officer.stringer:
+		officer.stringer.plant(at, another)
+
+## What is seen of a taper's work this tick, from where he is on his round: the next pole leaves his hand in
+## time to stand as he comes by, unless somebody is in the way of its stretch, and the tape runs along behind
+## him. **Nothing here decides anything**: which stretch closes when is `_tape_what_he_can()`'s.
+func _string(officer: Officer, her: Vector2) -> void:
+	if not officer.stringer:
 		return
-	var post := CordonTape.new()
-	post.use_atlas(_atlas)
-	post.set_out(CordonTape.Piece.POST, true, Tuning.TILE_SIZE * 1.0)
-	post.position = at
-	_posts.append(post)
-	_world.add_entity(post)
+	if officer.phase == Officer.Phase.APPROACH and not officer.stretches.is_empty():
+		officer.stringer.come_toward(_start_of(officer, officer.stretches[0]), _left_to_walk(officer),
+				officer.speed, true)
+		return
+	var k := officer.taped_upto
+	# One who walks on owing a stretch, since somebody has still to step on it, has no tape in his hand.
+	var has_it_in_hand := officer.phase == Officer.Phase.TAPING and (k == officer.next or officer.holding)
+	if not has_it_in_hand or k >= officer.stretches.size():
+		officer.stringer.pull(null, null)
+		return
+	var now := _reach_of(officer, k, her)
+	var next := _reach_of(officer, k + 1, her) if k + 1 < officer.stretches.size() else null
+	if k == officer.next and not (now.gets_tape() and now.is_crossed()):
+		officer.stringer.come_toward(now.to(), _left_to_walk(officer), officer.tape_speed, next != null)
+	officer.stringer.pull(now, next)
+
+func _reach_of(officer: Officer, index: int, her: Vector2) -> CordonStringer.Reach:
+	var stretch := officer.stretches[index]
+	return CordonStringer.Reach.new(_start_of(officer, stretch), _end_of(officer, stretch), stretch.needed,
+			_is_crossed(stretch, her))
+
+## How far an officer has still to walk to the end of the walk he is on.
+static func _left_to_walk(officer: Officer) -> float:
+	var points := PackedVector2Array([officer.at])
+	points.append_array(officer.path)
+	return _length_of(points)
 
 ## An escort on his way in, along the way out from its far end and through the gap, then up to
 ## his person (`_way_up_to()`, laid again whenever they have moved off where it was laid for), whom
@@ -1557,6 +1590,9 @@ func _take_on(officer: Officer) -> void:
 ## Lets an officer go: his move off the map's list and his figure out of the world.
 func _let_go(officer: Officer) -> void:
 	_map.unlist_move(officer.move)
+	if officer.stringer:
+		officer.stringer.clear()
+	officer.stringer = null
 	_free_figure(officer)
 
 func _make_figure(officer: Officer) -> void:
@@ -1565,16 +1601,21 @@ func _make_figure(officer: Officer) -> void:
 	var figure := CordonOfficer.new()
 	figure.use_atlas(_atlas)
 	figure.position = officer.at
+	var tapes := officer.job == Officer.Job.TAPE
+	if tapes:
+		figure.carry_poles(officer.forward)
 	officer.node = figure
 	_world.add_entity(figure)
+	if tapes:
+		officer.stringer = CordonStringer.new(figure, _poles, _world, _atlas)
 
-func _show(officer: Officer) -> void:
+func _show(officer: Officer, delta: float) -> void:
 	var figure := officer.node
 	if not figure or not is_instance_valid(figure):
 		return
 	var moved := figure.position.distance_to(officer.at)
 	figure.position = officer.at
-	figure.walk(officer.heading, moved)
+	figure.walk(officer.heading, moved, delta)
 
 func _free_figure(officer: Officer) -> void:
 	if officer.node and is_instance_valid(officer.node):
