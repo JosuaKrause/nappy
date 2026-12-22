@@ -21,6 +21,17 @@ func circles() -> Array[Vector3]:
 		found.append(Vector3(_pram_at.x, _pram_at.y, _pram_radius))
 	return found
 
+## Where her own middle is.
+func middle() -> Vector2:
+	return _at
+
+## How far from her middle her ground reaches in the direction she faces, her stroller's front: as far as any part of it
+## can be turned.
+func reach() -> float:
+	if _pram_at == Vector2.INF:
+		return Tuning.PLAYER_BODY_RADIUS
+	return maxf(Tuning.PLAYER_BODY_RADIUS, _at.distance_to(_pram_at) + _pram_radius)
+
 ## The same ground with her at `at`, facing as she does.
 func moved_to(at: Vector2) -> HerGround:
 	return HerGround.new(at, _pram_at + (at - _at) if _pram_at != Vector2.INF else Vector2.INF, _pram_radius)

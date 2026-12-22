@@ -118,13 +118,14 @@ func _test_she_moves_into_a_driving_cars_side(t: TestRunner, crowd: Crowd, map: 
 
 func _test_a_driving_cars_back_stops_her(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i,
 		lane: int) -> void:
-	# Slower than her run, or she never comes up to it.
-	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x * 0.5)
+	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x)
 	var her := _her_beside(t, crowd, car, Vector2(-75.0, 0.0))
 	_steer(car.heading(), true)
 	var least := await _nearest_over(t, car, her, 90, false)
 	t.check(_fails.is_empty(), "running into the back of a car that drives ends no day")
-	t.check(least > -PRESSED and least < VehicleTouch.TOUCHES_WITHIN, "it stops her there (%.2fpx apart)" % least)
+	# The engine moves a body at the tick's end, so a driving car's stands a tick of its travel behind it.
+	t.check(least > -PRESSED and least < VehicleTouch.TOUCHES_WITHIN + car.speed() / Engine.physics_ticks_per_second,
+			"it stops her there (%.2fpx apart)" % least)
 	_done_with(crowd, her)
 
 func _test_a_car_drives_into_her(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i, lane: int) -> void:

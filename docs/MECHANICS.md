@@ -648,7 +648,7 @@ nose while it drives its route and she stands on the carriageway. Its warning is
 horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
-gives way where the crowd's cars do**: it stops short of a zebra she is waiting at on any street
+gives way where the crowd's cars do**: it stops short of a zebra she wants to cross at on any street
 but the main road, and at a red light, and drives on only once she is out of its lane or beyond its
 warning — so the zebra below stays the safe way over with a patrol on the street too.
 
@@ -672,11 +672,19 @@ kerb read from her side. See "How a car turns".
 
 ### The zebra is a negotiation
 
-Traffic **gives way** at a crossing somebody is waiting at: a car looks `CAR_ZEBRA_SIGHT`
+Traffic **gives way** at a crossing to somebody who plainly wants to cross there: a car looks `CAR_ZEBRA_SIGHT`
 (200 px) ahead, which is nearly four times the 53 px it needs to stop from top speed. The
 margin is the point — the slowing has to be *visible from the kerb*, because a player deciding
 whether to step off needs to see the car slowing rather than discover afterwards that it would
 have.
+
+**Being near is not wanting to cross** (`CrosswalkWish`). She is waited for while she is on the road at
+the crosswalk, for as long as she is there; while she walks toward it from beside it; and standing at
+the curb at its end, on the half of the sidewalk against the road, for `HOLDS_SECONDS` (5 s). After that the
+traffic goes on past her for `GOES_SECONDS` (6 s) and then waits again, so somebody who only stands there
+holds no car for good, and she is let across a few seconds later without stepping out in front of
+one. Having crossed, she is not waited for at the far curb. Standing against the wall, a few steps along
+the block or walking away, she holds nobody.
 
 So the crossing is the safe way over and jaywalking is the fast way over, which is the choice the
 zebra exists to offer.
@@ -686,7 +694,7 @@ car stopped wherever the curve ran out — with four times the room it needs, mo
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
 somewhere to stop.
 
-Three rules, and they are separable:
+Five rules, and they are separable:
 
 - **The target is the stop line**, `CAR_STOP_LINE_SETBACK` before the near edge of the zebra.
   Measured to the car's centre, so its nose ends up a few pixels clear of the paint.
@@ -700,6 +708,18 @@ Three rules, and they are separable:
   braking distance, this only ever fires for somebody who stepped up after the car had
   committed, never for a player already waiting — and there the horn is the contract rather
   than the brake.
+- **For a crosswalk on the far side of a junction it waits before the junction**
+  (`Crowd._waits_for_her_past_the_box()`), as an event car does. Its line there lies inside the box, and
+  one car standing in the box stops every street that meets in it, and then the junctions their queues
+  reach back to. One already in the box goes on past
+  her while she only stands at the curb, and stops short of the paint when she steps out.
+- **In the traffic's turn a car passes her slowly enough to stop for her**
+  (`CarStrategy.pass_her_at_a_crosswalk()`): while she stands level with the crosswalk, no car goes by faster than
+  it can brake from before she could run into its lane. The lane beside her passes at a crawl of
+  about 28 px/s, the far one faster, and somebody against the wall slows nobody. **If she steps out in front of it, it stops where it is, on the paint too**,
+  and goes on once she is behind its middle or walks off beside it. A car that stands on the paint for a moment
+  is the lesser fault: the other way is a car that reaches her with no warning she could use. An event car
+  stops the same way for her step.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody

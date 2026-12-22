@@ -50,7 +50,7 @@ The thirty-two walks of a minute of `tests/probes/golden_pelican_pull_off_walks.
 
 Before the two fixes of the right of way and of the place a car is put back in, over the first minute of twenty more cities (`tests/probes/golden_pelican_lane_traffic.gd`) cars stood 33.7% of the time where they stood 33.2%, and on day 9 of six, with its streets closed, 25.3% where 25.5%; no two crossing cars were inside each other in a box on either.
 
-**What she meets.** The main road carries 4% fewer cars and the streets over it and beside it a fifth more. The noise of standing beside the main road is the same on the mean of eight cities (6.6 points a second), and the dearest of eight crossings of it costs 25.0 points where it cost 28.4.
+**What she meets.** The main road carries 4% fewer cars and the streets over it and beside it 23 to 24% more. The noise of standing beside the main road is the same on the mean of eight cities (6.6 points a second), and the dearest of eight crossings of it costs 25.0 points where it cost 28.4.
 
 ## Tried on the way
 

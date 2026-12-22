@@ -239,7 +239,7 @@ func will_strike(her: Vector2) -> bool:
 ##   (`TrafficSignals.green_for()`; amber is not green, as it is not for a crowd car): the nose stops
 ##   `Tuning.CAR_STOP_LINE_SETBACK` short of the junction box, where `Crowd._give_way_at_junctions()`
 ##   holds the crowd's cars.
-## - **A zebra she is waiting at**, on a street whose traffic gives way (not the main road, whose
+## - **A zebra she wants to cross at** (`WhereSheIs.wants_to_cross_at()`), on a street whose traffic gives way (not the main road, whose
 ##   crossings the light keeps), within `Tuning.CAR_ZEBRA_SIGHT` ahead, her within half a street of
 ##   the car's line and `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of the paint: the centre stops
 ##   `CAR_STOP_LINE_SETBACK` short of the paint's near edge (`GiveWay.stop_line()`, the crowd car's
@@ -274,7 +274,12 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 		var corridor := _map.lattice().streets(vertical).index_at_px(cross)
 		if GiveWay.is_red(_lights, GiveWay.junction_at(index, corridor, vertical), vertical):
 			room = minf(room, box_line)
-	var gives_way := GiveWay.owes_her_way(_map, vertical, at, _where.at())
+	var her := _where.wants_to_cross_at(vertical)
+	# Somebody at the curb whose stroller, turned to the road, would reach into its way is waited for as well: it could
+	# not go past her without touching her.
+	if her == Vector2.INF and _where.is_beside_a_crosswalk(vertical) and _cannot_pass_her(at, heading):
+		her = _where.at()
+	var gives_way := GiveWay.owes_her_way(_map, vertical, at, her)
 	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
 	# she is along it rather than within a sight circle: decided any later, the nose is already in
 	# the box and the car would stand there, short of that zebra — and nothing enters a box it
@@ -283,12 +288,11 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	# So from `CAR_JUNCTION_SIGHT` out, with her waiting at either tile of that zebra, it holds at the
 	# box's entry line, where a red light stops it.
 	if gives_way and within_sight_of_the_box \
-			and GiveWay.waits_past_the_box(_map, index, direction, cross, vertical,
-					_where.at()):
+			and GiveWay.waits_past_the_box(_map, index, direction, cross, vertical, her):
 		room = minf(room, box_line)
 	# The zebra she is waiting at.
-	if gives_way and at.distance_to(_where.at()) <= Tuning.CAR_ZEBRA_SIGHT:
-		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, _where.at())
+	if gives_way and at.distance_to(her) <= Tuning.CAR_ZEBRA_SIGHT:
+		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, her)
 		if edge < INF:
 			var to_the_paint := (edge - along) * direction
 			# A zebra on the far side of the box ahead would stand the car inside the box, where the
@@ -299,9 +303,24 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 			# waits at, which is a strike if she walks out in front of it (`strikes()`).
 			if to_the_box >= 0.0 and GiveWay.lies_past_the_box(edge, near, direction):
 				room = minf(room, box_line)
-			elif to_the_paint - nose >= 0.0:
+			# For somebody who only stands at the curb one already in the box drives on.
+			elif to_the_paint - nose >= 0.0 and (to_the_box >= 0.0 or _where.steps_out(vertical)):
 				room = minf(room, GiveWay.stop_line(to_the_paint))
+	# **She steps out in front of it or beside it as it goes past her**: it stands where it is, on the paint too, on the
+	# tick she walks to the road, until its tail is past her, so no step off the curb of a crosswalk is into a car that
+	# drives on. Where it could not go past her without touching her it stands short of her.
+	if room == INF and _where.is_beside_a_crosswalk(vertical) and not _touch.is_past(at, heading, _where.ground()) \
+			and GiveWay.owes_her_way(_map, vertical, at, _where.at()):
+		if _where.steps_out(vertical):
+			room = 0.0
+		elif _cannot_pass_her(at, heading):
+			room = _touch.road_until_beside(at, heading, _where.ground())
 	return room
+
+## Whether some turn of hers where she stands would bring her stroller into the way of a car at `at` along `heading`
+## (`VehicleTouch.clear_beside()`).
+func _cannot_pass_her(at: Vector2, heading: Vector2) -> bool:
+	return _touch.clear_beside(at, heading, _where.ground()) <= 0.0
 
 ## `seconds` of the car's travel past the touch, cut to what it can cover before the line it gives
 ## way at (`_room_to_its_line()`) and before the end of a route it stops at (`route_left()`): a

@@ -276,6 +276,20 @@ func runs_into(_her: HerGround) -> bool:
 func will_run_into(_her: HerGround, _seconds: float) -> bool:
 	return false
 
+## The crowd found her level with a crosswalk over this agent's street, on `_her` ground and going at `_going`;
+## `_steps_out` is whether she is on the road or walks to it. Nothing, for a kind that is no danger to her.
+func pass_her_at_a_crosswalk(_her: HerGround, _going: Vector2, _steps_out: bool) -> void:
+	pass
+
+## Whether it can go past `_her` where she stands however she turns: always, for a kind that is no danger to her.
+func can_pass(_her: HerGround) -> bool:
+	return true
+
+## Whether it stops for her at a crosswalk no further along than `_ahead` px in front of its nose: never, for a kind that
+## gives nobody way there.
+func stands_for_her_within(_ahead: float) -> bool:
+	return false
+
 ## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
 ## (`find_her()`): never, for a kind with no horn.
 func sounds_its_horn_at(_seconds: float) -> bool:

@@ -792,6 +792,11 @@ src/
 	                      street at a front door, and the sight geometry; built by the city and
 	                      handed to the events and the resistance, which place every contact,
 	                      guard, mast, neighbor and raid by the same rules
+	crosswalk_wish.gd     whether she plainly wants to cross a street at its crosswalk
+	                      (`CrosswalkWish`): on its road, at the curb for a few seconds out of every
+	                      few more, or walking toward it; followed once a tick by the crowd and
+	                      handed by the simulation's builder to the events, so the crowd's cars and
+	                      the events' wait for one answer
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
 	                      box ahead, the red light, the zebra she waits at, the main road's
 	                      exemption, whether a zebra lies past the box; asked by the crowd's cars

@@ -78,6 +78,24 @@ func straight_on_until(at: Vector2, heading: Vector2, her: HerGround, within := 
 		least = minf(least, maxf(0.0, local.x - _spine - round_of_it))
 	return least
 
+## Whether every part of her is behind its rear end, which driving on takes away from her.
+func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
+	for circle in her.circles():
+		if not _is_behind(_seen_from(at, heading, circle)):
+			return false
+	return true
+
+## The px between its side's way and her ground, whichever way she turns her stroller (`HerGround.reach()`): nothing
+## where some turn of hers would touch what it drives over.
+func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
+	var across := absf((her.middle() - at).dot(heading.orthogonal()))
+	return maxf(0.0, across - _rounding - her.reach() - TOUCHES_WITHIN)
+
+## The px it drives before its nose is level with the nearest of her ground, whichever way she turns, or nothing where
+## it is.
+func road_until_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
+	return maxf(0.0, (her.middle() - at).dot(heading) - _half_length - her.reach() - TOUCHES_WITHIN)
+
 ## Whether she is so far from it that no way of `way` px brings it within `within` px of her, whichever way it turns.
 func is_out_of_reach(at: Vector2, her: HerGround, way: float, within: float) -> bool:
 	for circle in her.circles():
