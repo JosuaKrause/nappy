@@ -7,6 +7,8 @@ after: 2026-12-14-sandy-penguin
 
 **The player asked again, a week later** (inbox #2493 in mossy-lark), direct quote: "the intro sequence timing is still off. is that work item queued? (rest longer on the park, move the camera more slowly)". The request is this entry's, queued and not yet built; the further word on the same note, that the travel's speed is fixed and not its time, is filed as the entry tall-penguin ("the intro's camera travels back at a fixed speed"), which waits on this one.
 
+**And again after playing the trial of the bigger city** (the playtest file is `docs/playtests/2026-12-21-fluffy-koala.md`), direct quote: "the park fade in is still too short -- you are measuring the 2s from after the fade finished?" (inbox #2566 in fluffy-koala). Read as: the rest on the park is too short, and it has to be counted from the moment the picture has faded in all the way, never from the shot's start. The answer to the question is no: on `main` the rest is 1 second counted from the shot's start, and the 2 seconds after the fade are this entry's, still to be built.
+
 **Read as:**
 - The intro is the opening shot: the camera rests on the park, then travels back to her. After the picture has faded in, the camera does not move at once but waits a brief moment, and then it moves a little slower than it does.
 - The player's reason is that the player can take in what they see.

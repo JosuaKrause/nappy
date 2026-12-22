@@ -1,5 +1,7 @@
 # Step 2: a noise is measured by the share of distances, and so is what ends the day inside it
 
+**Parked while the share of the speeds is 1**, as [README.md](README.md) says.
+
 **What the player gets:** with the second number of the flag under 1, a noise reaches less far up and down the screen than sideways, the drawn outline with it, and what ends the day inside a noise ends it there too. A solid thing that ends the day keeps its reach as seen. A warning is lengthened where walking out of its field takes longer.
 
 **Waits on:** step 1 ([she-walks-by-the-share-of-speeds.md](she-walks-by-the-share-of-speeds.md)). Not on the vehicles' step I.

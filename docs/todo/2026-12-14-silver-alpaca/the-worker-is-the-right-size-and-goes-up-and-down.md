@@ -2,7 +2,9 @@
 
 **What the player gets:** the worker at the open manhole of the repair van is the size that fits the van and the people walking by, deeper in the hole than the first model, and he goes up and down, out of the hole and back into it, while the van is there.
 
-**The player's words it rests on:** "the manhole man size is wrong" (inbox #2330 in pebbly-otter); "the manhole man should go up and down" (inbox #2333 in pebbly-otter).
+**The player's words it rests on:** "the manhole man size is wrong" (inbox #2330 in pebbly-otter); "the manhole man should go up and down" (inbox #2333 in pebbly-otter); "can you show the animation for the sewer worker?" (inbox #2559 in fluffy-koala).
+
+**The pictures of him are being made**, to be shown as a clip on the page of new models, pull request #2231.
 
 **What has to be decided at the build:**
 - The size, which follows the true size of the vehicles (the entry golden-pelican). The size shown as wrong is the worker at about twice today's worker, as big as the people walking by.
