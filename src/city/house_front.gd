@@ -129,6 +129,7 @@ func laid() -> Array[Laid]:
 			if west < stretch.y and west + _grid.bay_width() > stretch.x:
 				found.append(Laid.new(CityKit.strip(CityKit.Strip.LEDGE, _burnt, bay), _on_floor(bay, _floors), stretch))
 	_lay_the_windows(found, true)
+	# What stands over a portico, and what carves a public building's top edge over its ledge, belong here.
 	for bay in _ground_floor:
 		found.append(_one(_ground_floor[bay], _on_floor(bay, 0)))
 	found.append_array(_on_the_wall)

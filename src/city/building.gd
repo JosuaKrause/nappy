@@ -74,14 +74,9 @@ const ROOF_EDGE_BIT_E := 8
 ## lights go on one after another between the two (`show_daylight()`).
 const LIT_BY_DAY := 0.12
 const LIT_AT_DUSK := 0.62
-## Which window pair a building's upper floors use — rolled once per building, ordinary street
-## variety rather than anything `_condition` or the day changes. `SHUTTERED` here is a building that
-## was built that way, lit or dark like any other; a `BOARDED` block forces every building to it
-## regardless of this roll, and forces it dark, since `_lit()` already answers false off
-## `LIVED_IN` — see `window_texture()`.
-enum _WindowStyle { PLAIN, TALL, SHUTTERED }
-const TALL_WINDOW_CHANCE := 0.3
-const SHUTTERED_WINDOW_CHANCE := 0.15
+## The share of houses with a floor of tall windows, each with a small balcony: one floor over the ground, every
+## other bay of it, so that no two of them stand side by side or over each other.
+const TALL_WINDOW_CHANCE := 0.45
 
 # ------------------------------------------------------------------- fronts ---
 # A storefront replaces `WALL_BASE` across a two-column ground row (its own fill is opaque over the
@@ -142,13 +137,14 @@ const DOOR_TURNS_AFTER := 7
 const _STREET_DOORS: Array[CityKit.Door] = [CityKit.Door.GREEN, CityKit.Door.BLACK, CityKit.Door.BLUE]
 ## The rooms behind a house's windows, each its dark look and, at the same place, its lit one, so a window keeps
 ## its kind as its light goes on or off. The kit has no dark picture of the kitchen, the books or the blind, which
-## take the nearest dark window; the one with a cooling machine has no lit picture and never lights.
+## take the nearest dark window; the one with a cooling machine has no lit picture and never lights. Every window
+## of a house is dealt its own (`_deal_the_rooms()`).
 const _DARK_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.DARK_PLANT, CityKit.WindowLook.DARK_CAT,
-		CityKit.WindowLook.DARK_DRAWN, CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.DARK_PLANT,
-		CityKit.WindowLook.DARK_COOLER]
+		CityKit.WindowLook.DARK_DRAWN, CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.DARK_SHUTTERS,
+		CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_PLANT]
 const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LAMP, CityKit.WindowLook.LIT_BOOKS,
-		CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.LIT_KITCHEN,
-		CityKit.WindowLook.DARK_COOLER]
+		CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.LIT_SHUTTERS,
+		CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_KITCHEN]
 ## The share of windows boarded up or broken once the city has fallen as far as it does.
 const _BROKEN_WINDOW_SHARE := 0.12
 ## Of the windows with nobody behind them, the share that is boarded and not broken.
@@ -813,10 +809,6 @@ var _window_picks := PackedInt32Array()
 var _window_wear := PackedFloat32Array()
 ## How many of its windows show a light, of all that would at the last of the light (`show_daylight()`).
 var _lit_share := LIT_BY_DAY
-## This building's own upper-floor window style — one of `_WindowStyle`, rolled once with
-## `_windows` itself. A building keeps its own style once a `BOARDED` block that forced
-## `SHUTTERED` un-boards.
-var _window_style := _WindowStyle.PLAIN
 ## One entry per two-column storefront, index into `STOREFRONT_TEXTURES`/`STOREFRONT_AWNING_
 ## TEXTURES`/`STOREFRONT_SHUTTERED_TEXTURES` — populated only for a `COMMERCIAL` building.
 var _storefront_variant: Array[int] = []
@@ -1024,7 +1016,7 @@ func _floors() -> int:
 ## Whether a window is showing a light: a lived-in block's do, more of them the later the day, and none with
 ## the power out.
 func _lit(index: int) -> bool:
-	if _condition != Condition.LIVED_IN or not _powered:
+	if _is_unlit() or _condition == Condition.BURNT:
 		return false
 	return _windows[index] < _lit_share if index < _windows.size() else false
 
@@ -1040,41 +1032,40 @@ func show_daylight(light: float) -> void:
 
 ## Every window's rolls are made at build time, not per frame, or the city would flicker.
 func _build_windows() -> void:
-	var rng := _window_rolls()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
 	_windows.clear()
-	_window_picks.clear()
 	_window_wear.clear()
 	for i in bays() * _floors():
 		_windows.append(rng.randf())
-	_window_style = _style_rolled(rng.randf())
-	for i in bays() * _floors():
-		_window_picks.append(rng.randi_range(0, _DARK_LOOKS.size() - 1))
 		_window_wear.append(rng.randf())
+	_deal_the_rooms(rng)
 
-## The windows' own stream, at its start: one roll for each window's light, then one for the style
-## of them all.
-func _window_rolls() -> RandomNumberGenerator:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	return rng
+## Deals each window its room, floor by floor from the west: one drawn from those that look unlike the window
+## west of it and the one under it, both dark and lit, and, behind a fire escape's landing, from those that may
+## stand there. So one house shows shutters, flowers, curtains and a cooling machine side by side, as the fronts
+## the player said yes to do (inbox #2608 in dappled-stork).
+func _deal_the_rooms(rng: RandomNumberGenerator) -> void:
+	_window_picks.clear()
+	for level in _floors():
+		for bay in bays():
+			var beside: Array[int] = []
+			if bay > 0:
+				beside.append(_window_picks[-1])
+			if level > 0:
+				beside.append(_window_picks[(level - 1) * bays() + bay])
+			var fitting: Array[int] = []
+			for room in _DARK_LOOKS.size():
+				if _looks_unlike(room, beside) and (CityKit.stands_behind_an_escape(_DARK_LOOKS[room])
+						or not _is_behind_an_escape(bay, level)):
+					fitting.append(room)
+			_window_picks.append(fitting[rng.randi_range(0, fitting.size() - 1)])
 
-static func _style_rolled(roll: float) -> _WindowStyle:
-	if roll < SHUTTERED_WINDOW_CHANCE:
-		return _WindowStyle.SHUTTERED
-	if roll < SHUTTERED_WINDOW_CHANCE + TALL_WINDOW_CHANCE:
-		return _WindowStyle.TALL
-	return _WindowStyle.PLAIN
-
-## The style its windows are drawn in, whether or not its scenery is resident, which is when they are
-## rolled (`_build_windows()`): the same roll, read past the lights'. A boarded building is
-## shuttered whatever it rolled.
-func _shown_window_style() -> _WindowStyle:
-	if _condition == Condition.BOARDED:
-		return _WindowStyle.SHUTTERED
-	var rng := _window_rolls()
-	for i in bays() * _floors():
-		rng.randf()
-	return _style_rolled(rng.randf())
+static func _looks_unlike(room: int, others: Array[int]) -> bool:
+	for other in others:
+		if _DARK_LOOKS[room] == _DARK_LOOKS[other] or _LIT_LOOKS[room] == _LIT_LOOKS[other]:
+			return false
+	return true
 
 ## The ground floor's own shops, and the fire escape(s) a `RESIDENTIAL` facade may carry. A
 ## district's own seed, distinct from `_build_windows()`'s, so an awning roll or a fire-escape
@@ -1245,13 +1236,17 @@ func _drawn_door_bay() -> int:
 	var left := bays() - 1
 	return left if bays() % _grid.shop_bays() == 1 and _bay_is_open(left) else -1
 
+## Whether nobody has a light on behind this front: the power is out, or its block is boarded up.
+func _is_unlit() -> bool:
+	return not _powered or _condition == Condition.BOARDED
+
 ## The door of this front: burnt with its house, a workshop's of steel, and else one of three colors.
 func _door() -> CityKit.Part:
 	if _condition == Condition.BURNT:
 		return CityKit.door(CityKit.Door.BURNT)
 	if _district == GameEnums.BlockPurpose.INDUSTRIAL:
-		return CityKit.door(CityKit.Door.STEEL, not _powered)
-	return CityKit.door(_STREET_DOORS[posmod(_variant / DOOR_TURNS_AFTER, _STREET_DOORS.size())], not _powered)
+		return CityKit.door(CityKit.Door.STEEL, _is_unlit())
+	return CityKit.door(_STREET_DOORS[posmod(_variant / DOOR_TURNS_AFTER, _STREET_DOORS.size())], _is_unlit())
 
 ## Where this front's way in stands, as a local x on its ground line: the entrance door's column
 ## (`_entrance_door_bay()`), else the civic portico (`_portico_x()`),
@@ -1336,11 +1331,14 @@ func facade() -> BuildingFacade:
 		else:
 			open.append(Vector2i(col, col + 1))
 	var windows: Dictionary[Vector2i, Rect2] = {}
+	var tall: Array[Vector2i] = []
 	for bay in bays():
 		for level in _floors():
 			if _draws_window_at(level, bay):
-				var tall := _shows_tall_windows() and level > 0 and not _is_behind_an_escape(bay, level)
-				var look := CityKit.WindowLook.TALL_BURNT if tall else CityKit.WindowLook.BURNT
+				var look := CityKit.WindowLook.BURNT
+				if _is_tall(bay, level):
+					tall.append(Vector2i(bay, level))
+					look = CityKit.WindowLook.TALL_BURNT
 				windows[Vector2i(bay, level)] = _opening_of(CityKit.window(look, level == 0), bay, level)
 	var shops: Array[Rect2] = []
 	for first in range(0, bays(), _grid.shop_bays()):
@@ -1352,7 +1350,7 @@ func facade() -> BuildingFacade:
 	for unit in _roof_layout():
 		units.append_array(unit["cells"] as Array[Vector2i])
 	var shown := BuildingFacade.new(global_position + Vector2(_west(), 0.0), wall_tiles(), roof_tiles(),
-			open).ending_at(_footprint.x).with_windows(windows, _shows_tall_windows()) \
+			open).ending_at(_footprint.x).with_windows(windows, tall) \
 			.with_shops(shops).with_standing_out(_bare_front().with_escapes(_fire_escape_parts()).standing_out()) \
 			.with_roof_units(units)
 	var door := _drawn_door_bay()
@@ -1837,8 +1835,7 @@ func window_look(bay: int, level: int) -> CityKit.WindowLook:
 	if bay == _neighbor_window_bay and level == neighbor_window_floor():
 		return CityKit.WindowLook.SEALED
 	var index := level * bays() + bay
-	var behind := _is_behind_an_escape(bay, level)
-	var tall := _shows_tall_windows() and level > 0 and not behind
+	var tall := _is_tall(bay, level)
 	if _condition == Condition.BURNT:
 		var top := level == _floors() - 1
 		if tall:
@@ -1852,16 +1849,17 @@ func window_look(bay: int, level: int) -> CityKit.WindowLook:
 	var lit := _lit(index)
 	if tall:
 		return CityKit.WindowLook.TALL_LIT if lit else CityKit.WindowLook.TALL_DARK
-	if _window_style == _WindowStyle.SHUTTERED:
-		return CityKit.WindowLook.LIT_SHUTTERS if lit else CityKit.WindowLook.DARK_SHUTTERS
-	var pick := _window_picks[index]
-	var look := _LIT_LOOKS[pick] if lit else _DARK_LOOKS[pick]
-	if behind and not CityKit.stands_behind_an_escape(look):
-		return CityKit.WindowLook.LIT_LAMP if lit else CityKit.WindowLook.DARK_PLANT
-	return look
+	return _LIT_LOOKS[_window_picks[index]] if lit else _DARK_LOOKS[_window_picks[index]]
 
-func _shows_tall_windows() -> bool:
-	return _shown_window_style() == _WindowStyle.TALL
+## Whether the window of `bay` on floor `level` is a tall one with a balcony: every other bay of one floor over
+## the ground, on `TALL_WINDOW_CHANCE` of the houses, and none behind a fire escape or on a boarded block. Told by
+## the house alone, resident or not, since the fire asks it too (`facade()`).
+func _is_tall(bay: int, level: int) -> bool:
+	if level == 0 or _condition == Condition.BOARDED or _is_behind_an_escape(bay, level):
+		return false
+	var roll := absi(hash([_variant, _lot.position, "tall"]))
+	return roll % 100 < TALL_WINDOW_CHANCE * 100.0 and level == 1 + roll / 100 % maxi(1, _floors() - 1) \
+			and bay % 2 == roll / 1000 % 2
 
 ## Whether a fire escape's landing hangs before the window of `bay` on floor `level`.
 func _is_behind_an_escape(bay: int, level: int) -> bool:

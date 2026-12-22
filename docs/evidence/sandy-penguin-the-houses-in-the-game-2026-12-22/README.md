@@ -11,3 +11,9 @@ What they do not show: how fast it draws, and any day but the second.
 
 The four `bricks-*.png` are the commit after, the one that adds them: the same places and more with the houses in
 the yellow and the red bricks of the approved fronts, brown between, and her own house brown.
+
+The other pictures are the commit that adds them, or its uncommitted state just before: `windows-*.png`, where every
+window of a house is dealt its own kind; `day-13-*.png` and `blackout-*.png` (day 14 with `--blackout`), the late
+days; `burnt-*.png`, day 6 with every house of the city set burnt by a line that was never committed, since no house
+of seed 4242 burns by itself where she can be stood. In the late and burnt ones a boarded house's door still shows
+its light and the windows are the ones from before they were dealt one by one.

@@ -22,7 +22,7 @@ var _roof_rows: int
 var _open: Array[Vector2i] = []
 var _width := INF
 var _windows: Dictionary[Vector2i, Rect2] = {}
-var _tall_windows := false
+var _tall: Array[Vector2i] = []
 var _entrance := Rect2()
 var _shops: Array[Rect2] = []
 var _standing_out: Array[HouseFront.Laid] = []
@@ -39,11 +39,11 @@ func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i])
 
 # ------------------------------------------------------------------- built with ---
 
-## The windows, each by its bay and floor with its opening in the wall, and whether
-## they are the tall ones. The front as it stands: only the windows that are drawn.
-func with_windows(windows: Dictionary[Vector2i, Rect2], tall: bool) -> BuildingFacade:
+## The windows, each by its bay and floor with its opening in the wall, and which of
+## them are `tall`. The front as it stands: only the windows that are drawn.
+func with_windows(windows: Dictionary[Vector2i, Rect2], tall: Array[Vector2i]) -> BuildingFacade:
 	_windows = windows
-	_tall_windows = tall
+	_tall = tall
 	return self
 
 ## A wall that ends `width` px from its foot. A lot over a street is no whole number of columns, so its last column
@@ -100,9 +100,9 @@ func open_wall() -> Array[Vector2]:
 func windows() -> Dictionary[Vector2i, Rect2]:
 	return _windows
 
-## Whether the windows are the tall ones, which reach lower than the others.
-func has_tall_windows() -> bool:
-	return _tall_windows
+## Whether the window at `cell`, its bay and floor, is a tall one, which reaches lower than the others.
+func has_a_tall_window(cell: Vector2i) -> bool:
+	return cell in _tall
 
 ## The entrance door's opening, or an empty rectangle with none.
 func entrance() -> Rect2:

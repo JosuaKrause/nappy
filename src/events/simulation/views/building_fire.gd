@@ -179,8 +179,8 @@ func _light_the_windows(facade: BuildingFacade) -> void:
 	var cells: Array[Vector2i] = windows.keys()
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return a.y > b.y if a.y != b.y else a.x > b.x)
-	var style := "window_tall" if facade.has_tall_windows() else "window"
 	for cell in cells:
+		var style := "window_tall" if facade.has_a_tall_window(cell) else "window"
 		var kind := _kind_of(cell, not windows.has(cell + Vector2i.RIGHT), cells.size() >= _QUIET_FROM)
 		_pieces.append(Piece.new(StringName("%s_%s" % [style, kind]), _in_the_middle_of(windows[cell], Vector2(_WINDOW, _WINDOW)),
 				3 * cell.x + 2 * cell.y))
