@@ -33,7 +33,7 @@ func _every_part() -> Array[CityKit.Part]:
 	for goods: CityKit.Goods in CityKit.Goods.values():
 		for trade: CityKit.Trade in CityKit.Trade.values():
 			parts.append(CityKit.shop(goods, trade))
-	for look: CityKit.Window in CityKit.Window.values():
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
 		parts.append(CityKit.window(look, false))
 	parts.append_array(_ground_floor_windows())
 	for which: CityKit.Escape in CityKit.Escape.values():
@@ -63,7 +63,7 @@ func _doors() -> Array[CityKit.Part]:
 
 func _ground_floor_windows() -> Array[CityKit.Part]:
 	var windows: Array[CityKit.Part] = []
-	for look: CityKit.Window in CityKit.Window.values():
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
 		if CityKit.has_bars(look):
 			windows.append(CityKit.window(look, true))
 	return windows
@@ -139,7 +139,7 @@ func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
 			"the bricks are whole bays by whole floors, standing on the line")
 
 func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.Window.DARK_PLANT, true)
+	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, true)
 	t.check(CityKit.a_sheet_fits_between(window, window), "a sheet hangs between two windows")
 	t.check(CityKit.a_sheet_fits_between(window, CityKit.portico()), "and between a window and a portico")
 	for door in _doors():

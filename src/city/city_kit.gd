@@ -33,7 +33,7 @@ enum Goods { BREAD, GROCER, CAFE, PHARMACY, SIGNS }
 enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## What a window shows. The ones up to `BURNT` have a second picture behind the bars of a ground floor; the
 ## neighbor's sealed one, the one under a burnt roof's ledge and the tall ones stand on upper floors alone.
-enum Window {
+enum WindowLook {
 	DARK_PLANT, DARK_CAT, DARK_DRAWN, DARK_FLOWERS, DARK_COOLER, DARK_SHUTTERS,
 	LIT_LAMP, LIT_KITCHEN, LIT_BOOKS, LIT_BLIND, LIT_FLOWERS, LIT_SHUTTERS,
 	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
@@ -132,14 +132,14 @@ const _GOODS: Dictionary[Goods, String] = {
 const _TRADES: Dictionary[Trade, String] = {
 	Trade.AWNING: "", Trade.BOARD: "_board", Trade.SHUT: "_shut", Trade.BOARDED: "_boarded",
 }
-const _WINDOWS: Dictionary[Window, String] = {
-	Window.DARK_PLANT: "dark_plant", Window.DARK_CAT: "dark_cat", Window.DARK_DRAWN: "dark_drawn",
-	Window.DARK_FLOWERS: "dark_flowers", Window.DARK_COOLER: "dark_cooler",
-	Window.DARK_SHUTTERS: "dark_shutters", Window.LIT_LAMP: "lit_lamp", Window.LIT_KITCHEN: "lit_kitchen",
-	Window.LIT_BOOKS: "lit_books", Window.LIT_BLIND: "lit_blind", Window.LIT_FLOWERS: "lit_flowers",
-	Window.LIT_SHUTTERS: "lit_shutters", Window.BOARDED: "boarded", Window.BROKEN: "broken",
-	Window.BURNT: "burnt", Window.BURNT_UNDER_THE_LEDGE: "burnt_top", Window.SEALED: "sealed",
-	Window.TALL_DARK: "tall_dark", Window.TALL_LIT: "tall_lit", Window.TALL_BURNT: "tall_burnt",
+const _WINDOWS: Dictionary[WindowLook, String] = {
+	WindowLook.DARK_PLANT: "dark_plant", WindowLook.DARK_CAT: "dark_cat", WindowLook.DARK_DRAWN: "dark_drawn",
+	WindowLook.DARK_FLOWERS: "dark_flowers", WindowLook.DARK_COOLER: "dark_cooler",
+	WindowLook.DARK_SHUTTERS: "dark_shutters", WindowLook.LIT_LAMP: "lit_lamp", WindowLook.LIT_KITCHEN: "lit_kitchen",
+	WindowLook.LIT_BOOKS: "lit_books", WindowLook.LIT_BLIND: "lit_blind", WindowLook.LIT_FLOWERS: "lit_flowers",
+	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
+	WindowLook.BURNT: "burnt", WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
+	WindowLook.TALL_DARK: "tall_dark", WindowLook.TALL_LIT: "tall_lit", WindowLook.TALL_BURNT: "tall_burnt",
 }
 const _STRIPS: Dictionary[Strip, String] = {
 	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice",
@@ -190,21 +190,21 @@ static func burnt_shop() -> Part:
 	return Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
 
 ## A window, on a ground floor behind its bars (`has_bars()`), on any other without.
-static func window(look: Window, on_the_ground_floor: bool) -> Part:
+static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:
 	assert(not on_the_ground_floor or has_bars(look), "a ground floor's window is behind bars")
 	var name := "window_" + _WINDOWS[look] + ("_bars" if on_the_ground_floor else "")
-	var tall := look in [Window.TALL_DARK, Window.TALL_LIT, Window.TALL_BURNT]
-	var burnt := look in [Window.BURNT, Window.BURNT_UNDER_THE_LEDGE, Window.TALL_BURNT]
+	var tall := look in [WindowLook.TALL_DARK, WindowLook.TALL_LIT, WindowLook.TALL_BURNT]
+	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT]
 	return Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
 			.with_openings([_TALL_SASHES if tall else _SASHES]).with_bare_wall(15.0, 15.0)
 
 ## Whether a window has a picture behind the bars of a ground floor, where every house window has them.
-static func has_bars(look: Window) -> bool:
-	return look <= Window.BURNT
+static func has_bars(look: WindowLook) -> bool:
+	return look <= WindowLook.BURNT
 
 ## Whether a lamp is on behind a window.
-static func is_lit(look: Window) -> bool:
-	return (look >= Window.LIT_LAMP and look <= Window.LIT_SHUTTERS) or look == Window.TALL_LIT
+static func is_lit(look: WindowLook) -> bool:
+	return (look >= WindowLook.LIT_LAMP and look <= WindowLook.LIT_SHUTTERS) or look == WindowLook.TALL_LIT
 
 # ------------------------------------------------------------------ on the wall ---
 

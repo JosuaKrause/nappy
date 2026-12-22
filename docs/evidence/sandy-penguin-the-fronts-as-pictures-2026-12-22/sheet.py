@@ -42,7 +42,7 @@ ROWS = (
     ("wall and stone", ["wall", "wall_base", "wall_edge_w", "wall_edge_e", "roof_edge_s_burnt", "roof_edge_s_burnt_b"],
      ["bricks", "plinth", "course", "cornice", "plinth_burnt", "course_burnt_a", "course_burnt_b", "cornice_burnt_a",
       "cornice_burnt_b", "pipe", "pipe_on", "pipe_burnt", "pipe_on_burnt"]),
-    ("her front", ["home_door_open", "home_door_sealed", "home_door_sealed_open"],
+    ("her front", ["door", "home_door_open", "home_door_sealed", "home_door_sealed_open"],
      ["her_garden_west", "her_steps", "her_garden_east", "her_gardens_shadow",
       *(f"her_door_{state}" for state in ("shut", "open", "sealed", "sealed_open"))]),
     ("sheets", [f"poster_{sheet}" for sheet in SHEETS],

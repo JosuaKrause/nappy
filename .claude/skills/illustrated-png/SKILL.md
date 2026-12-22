@@ -72,7 +72,8 @@ or a simulation is a direct family too, held by its scripts in the place of a pr
 the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
 (inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the burning building's fire,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
-and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`).
+and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), and the houses' fronts,
+`art/illustrated/house-fronts/`, part by part, which no house is drawn from yet (inbox #2439 in bouncy-llama).
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.

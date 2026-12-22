@@ -38,16 +38,16 @@ func _house(foot: Vector2i, late: bool) -> void:
 		for level: int in [1, 2]:
 			_lay(CityKit.strip(CityKit.Strip.BAND), at - Vector2(0, (level - 1) * CityKit.FLOOR), 0, wide)
 			if bay < 5:
-				var look := (bay * 5 + level * 3) % 12 as CityKit.Window
+				var look := (bay * 5 + level * 3) % 12 as CityKit.WindowLook
 				if late and bay in [1, 3]:
-					look = CityKit.Window.BOARDED if level == 1 else CityKit.Window.BROKEN
+					look = CityKit.WindowLook.BOARDED if level == 1 else CityKit.WindowLook.BROKEN
 				if bay in [3, 4]:
-					look = CityKit.Window.DARK_PLANT if not late else look
+					look = CityKit.WindowLook.DARK_PLANT if not late else look
 				_lay(CityKit.window(look, false), at - Vector2(0, level * CityKit.FLOOR))
 		_lay(CityKit.strip(CityKit.Strip.LEDGE), at - Vector2(0, 3 * CityKit.FLOOR), 0, wide)
 	var shop := CityKit.shop(CityKit.Goods.CAFE, CityKit.Trade.SHUT if late else CityKit.Trade.AWNING)
-	var window := CityKit.window(CityKit.Window.BROKEN if late else CityKit.Window.LIT_LAMP, true)
-	var boarded := CityKit.window(CityKit.Window.BOARDED if late else CityKit.Window.DARK_CAT, true)
+	var window := CityKit.window(CityKit.WindowLook.BROKEN if late else CityKit.WindowLook.LIT_LAMP, true)
+	var boarded := CityKit.window(CityKit.WindowLook.BOARDED if late else CityKit.WindowLook.DARK_CAT, true)
 	var x := 0.0
 	var before: CityKit.Part = null
 	for part: CityKit.Part in [shop, window, boarded, CityKit.door(CityKit.Door.BLUE)]:
@@ -77,7 +77,7 @@ func _hers(foot: Vector2i) -> void:
 	for x: int in [0, 256]:
 		_lay(CityKit.bricks(), wall + Vector2(x, 0), 0, 256 if x == 0 else 64, Color("9a6a55"))
 	for bay: int in [0, 1, 3, 4]:
-		_lay(CityKit.window(CityKit.Window.LIT_BOOKS if bay == 1 else CityKit.Window.DARK_DRAWN, true),
+		_lay(CityKit.window(CityKit.WindowLook.LIT_BOOKS if bay == 1 else CityKit.WindowLook.DARK_DRAWN, true),
 				wall + Vector2(bay * CityKit.BAY, 0))
 	_lay(CityKit.her_gardens_shadow(), Vector2(foot), 0, -1, Color(0.12, 0.1, 0.16, 0.35))
 	_lay(CityKit.her_door(false, false), wall + Vector2(2 * CityKit.BAY, 0))
