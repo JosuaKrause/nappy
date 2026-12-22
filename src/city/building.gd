@@ -345,7 +345,7 @@ func _init(grid: FrontGrid) -> void:
 
 ## Requested extruded height in px (`height()`). Snapped down to whole tiles, and always left at
 ## least one tile of roof on a lot two or more tiles deep, which every lot the city stands is
-## (`CityGenerator.MIN_BUILDING_ROWS`). Handed over with the lot's other facts by `stand_on()` or
+## (`CityMap.least_building_rows()`). Handed over with the lot's other facts by `stand_on()` or
 ## `draw_as()`.
 var _height := 64.0
 
@@ -1049,7 +1049,7 @@ func column_span(col: int) -> Vector2:
 	return Vector2(west, west + TILE)
 
 ## Rows of front wall: at least one, and never the lot's last row, so a lot two rows deep (the
-## fewest the city stands, `CityGenerator.MIN_BUILDING_ROWS`) shows one row of wall and one of roof.
+## fewest the city stands, `CityMap.least_building_rows()`) shows one row of wall and one of roof.
 ## A lot one row deep would be all wall, since a roof there would overhang the lot behind it.
 func wall_tiles() -> int:
 	return clampi(roundi(_height / TILE), 1, maxi(1, rows() - 1))

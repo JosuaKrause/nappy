@@ -36,7 +36,7 @@ const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	_test_the_raid_seals_her_street_door(t)
-	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 2)]:
 		_test_the_raid_waits_at_her_building_with_the_doorstep_open(t, lattice)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
@@ -80,7 +80,7 @@ func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
 ## after as long, since she covers her walk.
 func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner, rule: GroundRule,
 		heading: Vector2) -> void:
-	var map := _drawn_city(StreetLattice.of_the_game(rule))
+	var map := _drawn_city(Lattices.under(rule))
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)

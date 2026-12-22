@@ -104,7 +104,7 @@ class FakeWayOn extends WayOn:
 func run(t: TestRunner) -> void:
 	_test_the_dog_walker_comes_down_her_sidewalk_toward_her(t)
 	_on_the_lattice(t, Lattices.seven_up_six_across(8, 2), true)
-	_on_the_lattice(t, StreetLattice.new(8, 2, 3, 2), false)
+	_on_the_lattice(t, Lattices.of(8, 2, 3, 2), false)
 	for vertical: bool in [true, false]:
 		_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
@@ -1294,7 +1294,7 @@ func _test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t: Test
 func _test_a_walk_up_the_screen_runs_the_clocks_at_the_least_share_of_speeds(t: TestRunner) -> void:
 	for share: float in [1.0, GroundRule.LEAST]:
 		var rule := GroundRule.new(share, 1.0)
-		_InUse.chosen = StreetLattice.new(8, 2, 2, 2, 0, 0, 0, 0, rule)
+		_InUse.chosen = Lattices.under(rule, Lattices.of(8, 2, 2, 2))
 		var walk := rule.travel().step(Vector2.UP, Tuning.WALK_SPEED)
 		var slow := rule.travel().step(Vector2.UP, Tuning.AHEAD_MIN_SPEED - 1.0)
 		var no_plans: Array[EventPlan] = []

@@ -308,7 +308,7 @@ func _test_every_location_is_grouped_into_one_unit(t: TestRunner) -> void:
 ## have drifted a block apart. The street running east from junction (9, 9) touches the boxes at (9, 9) and (10, 9) and
 ## no other of the row and column round them, and the one running south touches (9, 9) and (9, 10).
 func _test_a_street_touches_the_boxes_at_its_ends_where_the_streets_are_not_alike(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 2)]:
 		var locations: Array[Location] = []
 		for horizontal: bool in [true, false]:
 			var segment := StreetNetwork.Segment.new(lattice, Vector2i(9, 9), horizontal)

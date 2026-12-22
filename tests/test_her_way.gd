@@ -98,4 +98,3 @@ func _test_a_way_says_which_axis_its_street_runs_along(t: TestRunner) -> void:
 	t.check(left.street_runs() == Vector2i.RIGHT, "a way mostly across the screen runs across it")
 	var none := HerWay.new(PackedVector2Array([Vector2(5.0, 5.0), Vector2(5.0, 5.0)]))
 	t.check(none.street_runs() == Vector2i.DOWN, "a way with no direction runs down the screen, as its direction does")
-

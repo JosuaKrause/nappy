@@ -560,9 +560,9 @@ const TWO_ARCHWAY_FIXTURE_SEEDS := [1, 7, 55]
 
 func _test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways(t: TestRunner) -> void:
 	var game := func(seed_value: int) -> CityMap:
-		return CityGenerator.generate(seed_value, Lattices.game(), CityGenerator.MIN_BUILDING_ROWS, 2)
+		return CityGenerator.generate(seed_value, Lattices.housed(Lattices.game(), Lattices.game().sizes().house_rows(), 2))
 	var fixture := func(seed_value: int) -> CityMap:
-		return CityGenerator.generate(seed_value, Lattices.seven_up_six_across(10, 2), 4, 2)
+		return CityGenerator.generate(seed_value, Lattices.housed(Lattices.seven_up_six_across(10, 2), 4, 2))
 	var game_seeds: Array[int] = []
 	game_seeds.assign(TWO_ARCHWAY_GAME_SEEDS)
 	var fixture_seeds: Array[int] = []

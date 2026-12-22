@@ -24,6 +24,8 @@ var _distances: float
 var _travel: UnshortenedGround
 var _reach: UnshortenedGround
 var _drawn: UnshortenedGround
+## What the setting said that makes no rule (`read()`), or `""`.
+var _refusal := ""
 
 func _init(speeds: float, distances: float) -> void:
 	_speeds = speeds
@@ -36,19 +38,33 @@ func _init(speeds: float, distances: float) -> void:
 static func shipped() -> GroundRule:
 	return GroundRule.new(Tuning.SPEEDS_UP_THE_SCREEN, Tuning.DISTANCES_UP_THE_SCREEN)
 
-## Why the words a run was asked its two settings in make no rule, in one line, or `""` where they do (`of_words()`).
-static func refusal_of(words_given: PackedStringArray) -> String:
-	if words_given.size() == 2:
-		var refused := false
-		for word in words_given:
-			refused = refused or not word.is_valid_float() or float(word) < LEAST or float(word) > 1.0
-		if not refused:
-			return ""
-	return "'%s' is not two numbers from %.1f to 1, the speeds and the distances" % [" ".join(words_given), LEAST]
+## **The setting that gives the two shares**, by its name, which is the flag's own without its dashes and the page's
+## parameter, with how its value is written: the same list `CitySizes.SETTINGS` is for the city's sizes.
+const SETTINGS := {
+	"up-the-screen": "two numbers from %.1f to 1, the speeds and the distances, as 0.643,1" % LEAST,
+}
 
-## The rule of two words `refusal_of()` does not refuse.
-static func of_words(words_given: PackedStringArray) -> GroundRule:
-	return GroundRule.new(float(words_given[0]), float(words_given[1]))
+## **The shipped rule, or the one `asked` names in its place**: `asked` maps a name of `SETTINGS` to the words it was
+## given. A value that makes no rule leaves the shipped one and says why (`refusal()`).
+static func read(asked: Dictionary) -> GroundRule:
+	var rule := shipped()
+	for setting: String in SETTINGS:
+		if not asked.has(setting):
+			continue
+		var said: String = asked[setting]
+		var shares := said.split(",")
+		if shares.size() == 2 and _is_a_share(shares[0]) and _is_a_share(shares[1]):
+			rule = GroundRule.new(float(shares[0]), float(shares[1]))
+		else:
+			rule._refusal = "%s '%s' is not %s" % [setting, said, SETTINGS[setting]]
+	return rule
+
+static func _is_a_share(word: String) -> bool:
+	return word.is_valid_float() and float(word) >= LEAST and float(word) <= 1.0
+
+## Why the rule asked for is not this one, in one line, or `""` where it is or none was (`read()`).
+func refusal() -> String:
+	return _refusal
 
 ## The ground a mover covers: for a step, and for a length held against a mover's speed and a time.
 func travel() -> UnshortenedGround:

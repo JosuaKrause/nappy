@@ -46,6 +46,8 @@ var line_to_her := Vector2.ZERO
 var lived := 0.0
 var ticked := 0.0
 var travelled := 0.0
+## What the last tick covered of it (`covered_in_the_last_tick()`).
+var last_covered := 0.0
 ## The stride (`gait_phase()`, `gait_is_moving()`) and its own offset into an idle animation
 ## (`idle_offset()`).
 var stride := 0.0
@@ -172,6 +174,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.lived = instance.age()
 	fake.ticked = instance.clock()
 	fake.travelled = instance.path_travelled()
+	fake.last_covered = instance.covered_in_the_last_tick()
 	fake.stride = instance.gait_phase()
 	fake.striding = instance.gait_is_moving()
 	fake.idle_start = instance.idle_offset()
@@ -231,6 +234,7 @@ func tick(delta: float, moved: float) -> void:
 	lived += delta
 	ticked += delta
 	travelled += moved
+	last_covered = moved
 
 ## A look of `row` made round this fake the way `EventInstance.setup()` makes the real event's
 ## (`EventLooks.for_row()`), drawing through `drawer`, which a test that reads pictures hands
@@ -308,6 +312,10 @@ func clock() -> float:
 ## Overrides EventInstance.path_travelled.
 func path_travelled() -> float:
 	return travelled
+
+## Overrides EventInstance.covered_in_the_last_tick.
+func covered_in_the_last_tick() -> float:
+	return last_covered
 
 ## Overrides EventInstance.gait_phase.
 func gait_phase() -> float:

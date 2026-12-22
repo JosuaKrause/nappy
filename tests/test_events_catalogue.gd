@@ -64,6 +64,7 @@ func run(t: TestRunner) -> void:
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 	_test_a_catch_by_the_vans_man_is_the_vans(t)
 	_test_the_widest_street_is_the_one_widest_in_px(t)
+	_test_every_row_is_fair_on_every_street_a_run_may_have(t)
 
 ## **The cat dashes the whole way across the widest street before it expires**, on the game's
 ## lattice and on one whose streets are seven tiles wide up the screen and six across it: its time is
@@ -788,10 +789,7 @@ func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is
 			var widest := lattice.streets(lattice.up().width_px() >= lattice.across().width_px())
 			for vertical: bool in [true, false]:
 				var street := lattice.streets(vertical)
-				var road_tile := street.start_of(1) + street.road_start()
-				var block_tile := lattice.streets(not vertical).end_of(1) + 2
-				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
-				var at := lattice.grid().middle_of(tile)
+				var at := lattice.grid().middle_of(_on_a_road_of(lattice, vertical))
 				var plan := EventPlan.new(row, at)
 				var expected := _spanning_reach(id, street)
 				var name := "%s on a street of %d tiles running %s" % [id, street.width(),
@@ -815,11 +813,7 @@ func _test_every_row_is_fair_on_both_kinds_of_street(t: TestRunner) -> void:
 		for level: int in [0, EventDef.HEAT_HUNTS_LEVEL, Tuning.RESISTANCE_GOAL]:
 			var row := def.at_heat(level, EventCatalogue.shipped_charger_timing())
 			for vertical: bool in [true, false]:
-				var street := lattice.streets(vertical)
-				var road_tile := street.start_of(1) + street.road_start()
-				var block_tile := lattice.streets(not vertical).end_of(1) + 2
-				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
-				var standing := row.on_the_street_at(lattice.grid().middle_of(tile))
+				var standing := row.on_the_street_at(lattice.grid().middle_of(_on_a_road_of(lattice, vertical)))
 				refitted += int(standing != row)
 				t.check(standing.validate(), "event '%s' at heat %d is fair on a street running %s"
 						% [def.id(), level, "up" if vertical else "across"])
@@ -1101,11 +1095,37 @@ func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner
 ## direction's streets are six tiles and 264 px wide and the other's seven tiles and 240, a roadblock across the whole
 ## street reaches 132 px either way, whichever direction is which.
 func _test_the_widest_street_is_the_one_widest_in_px(t: TestRunner) -> void:
-	for lattice: StreetLattice in [StreetLattice.new(10, 2, 3, 2, 72, 96, 80, 104), StreetLattice.new(10, 2, 2, 3, 80, 104, 72, 96)]:
+	for lattice: StreetLattice in [Lattices.of(10, 2, 3, 2, 72, 96, 80, 104), Lattices.of(10, 2, 2, 3, 80, 104, 72, 96)]:
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
 		var reach := rows.by_id("closing_roadblock").obstructs_within()
 		t.check(reach == 132.0, "with streets up %.0f px wide in %d tiles and across %.0f in %d, the roadblock reaches 132 px (%.0f)"
 				% [lattice.up().width_px(), lattice.up().width(), lattice.across().width_px(), lattice.across().width(), reach])
+
+## **Every row is fair on every street a run may be started on** (`CitySizes`): at the ends of the ranges of a sidewalk
+## and a road, and between, no row is refused as it loads. A sidewalk 4 px wider than the range is one a parked van no
+## longer shuts, which is what ends the range (`tests/probes/city_sizes_rows.gd`).
+func _test_every_row_is_fair_on_every_street_a_run_may_have(t: TestRunner) -> void:
+	for setting: String in ["streets-up", "streets-across"]:
+		for sidewalk: int in [CitySizes.SIDEWALK_PX.x, 80, CitySizes.SIDEWALK_PX.y]:
+			for road: int in [CitySizes.ROAD_PX.x, CitySizes.ROAD_PX.y]:
+				var lattice := Lattices.asked_for({setting: "%d,%d" % [sidewalk, road]})
+				var refused: Array[String] = []
+				for row in CatalogueRows.of(EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)):
+					# As it is written, for the wider of the two streets, and as it stands on each.
+					for tile: Vector2i in [Vector2i.ZERO, _on_a_road_of(lattice, true), _on_a_road_of(lattice, false)]:
+						var standing := row if tile == Vector2i.ZERO \
+								else row.on_the_street_at(lattice.grid().middle_of(tile))
+						if not standing.validate():
+							refused.append(row.id())
+				t.check(refused.is_empty(), "%s of %d and %d: no row is refused (%s)" % [setting, sidewalk, road, refused])
+
+## A tile on the road of a street of `lattice` running up the screen where `vertical` and across it where not, between
+## two crossings.
+func _on_a_road_of(lattice: StreetLattice, vertical: bool) -> Vector2i:
+	var street := lattice.streets(vertical)
+	var road_tile := street.start_of(1) + street.road_start()
+	var block_tile := lattice.streets(not vertical).end_of(1) + 2
+	return Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
 
 ## `row` with its field reaching `outer` px, built.
 func _widened(row: EventDef, outer: float) -> EventDef:
