@@ -5,7 +5,8 @@
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
 where it has them; `before/` beside this file has the two pictures there were. It writes `cages.png`, each kind at the
 game's size and four times as large, by day and with its lamp on; `beside.png`, each cage beside a cut-out of the
-photograph it is after, from `docs/reference/`; and `fronts.png` with `fronts-large.png`, six houses at the game's size
+photograph it is after, from `docs/reference/`; `burnt.png`, the machines through the wall of a burnt house
+between its charred windows; and `fronts.png` with `fronts-large.png`, six houses at the game's size
 and twice as large. Nothing here is a capture of the game.
 """
 
@@ -47,9 +48,9 @@ def lay(scene, made, x, y):
     scene.alpha_composite(whole)
 
 
-def front(parts, color, bays, over_the_line):
+def front(parts, color, bays, over_the_line, burnt=False):
     """A house's front: `bays` from the west, each its three floors from the ground up, a window's name, a door's or
-    None. `over_the_line` are the machines in the wall, (bay, floor, name)."""
+    None. `over_the_line` are the machines in the wall, (bay, floor, name). `burnt`, its stone is the burnt one."""
     floors = 3
     wide, foot, head = len(bays) * BAY, floors * FLOOR + 14, 14
     scene = Image.new("RGBA", (wide, foot + 16), (*WALK, 255))
@@ -58,16 +59,19 @@ def front(parts, color, bays, over_the_line):
     for x in range(0, wide, bricks.width):
         lay(scene, bricks.crop((0, 0, min(bricks.width, wide - x), bricks.height)), x, head)
     for bay in range(len(bays)):
-        lay(scene, parts.picture("plinth"), bay * BAY, foot - 12)
+        lay(scene, parts.picture("plinth_burnt" if burnt else "plinth"), bay * BAY, foot - 12)
         for level in range(1, floors):
-            lay(scene, parts.picture("course"), bay * BAY, foot - (level - 1) * FLOOR - 68)
-        lay(scene, parts.picture("cornice"), bay * BAY, head - 12)
+            course = f"course_burnt_{'ab'[(bay + level) % 2]}" if burnt else "course"
+            lay(scene, parts.picture(course), bay * BAY, foot - (level - 1) * FLOOR - 68)
+        cornice = f"cornice_burnt_{'ab'[bay % 2]}" if burnt else "cornice"
+        lay(scene, parts.picture(cornice), bay * BAY, head - 12)
     for bay, level, name in over_the_line:
         lay(scene, parts.picture(name), bay * BAY + 16, foot - level * FLOOR - 16)
     for bay, column in enumerate(bays):
         for level, name in enumerate(column):
             if name:
-                rows = 84 if name.startswith("door") else 66
+                # How far up its picture a part's ground point is: a burnt window's has its soot over it.
+                rows = 84 if name.startswith("door") else 90 if "burnt" in name else 66
                 lay(scene, parts.picture(name), bay * BAY, foot - level * FLOOR - rows)
     draw = ImageDraw.Draw(scene)
     for x in (0, wide - 1):
@@ -173,6 +177,23 @@ def beside(parts):
     return titled(cells, 2)
 
 
+def charred(parts):
+    """A burnt house with machines through its wall, a column with its grille below and one above without, at the
+    game's size and three times as large."""
+    column = ("window_burnt_bars", "window_burnt", "window_burnt_top")
+    machines = [(bay, 1, "wall_cooler_caged_burnt") for bay in (0, 2)]
+    machines += [(bay, 2, "wall_cooler_burnt") for bay in (0, 2)]
+    pictures = [
+        (title, front(parts, color, [column, column, column], machines, burnt=True))
+        for title, color in (("burnt, on red brick", RED), ("on yellow", YELLOW))
+    ]
+    large, small = titled(pictures, 2, 3), titled(pictures, 2)
+    made = Image.new("RGB", (max(large.width, small.width), large.height + small.height), PAPER)
+    made.paste(large, (0, 0))
+    made.paste(small, (0, large.height))
+    return made
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--parts", type=Path, help="a folder of rendered parts, read before the installed ones")
@@ -182,6 +203,7 @@ def main():
     options.out.mkdir(parents=True, exist_ok=True)
     cages(parts).save(options.out / "cages.png", optimize=True)
     beside(parts).save(options.out / "beside.png", optimize=True)
+    charred(parts).save(options.out / "burnt.png", optimize=True)
     houses = fronts(parts)
     titled(houses, 3).save(options.out / "fronts.png", optimize=True)
     titled(houses, 2, 2).save(options.out / "fronts-large.png", optimize=True)

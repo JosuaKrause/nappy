@@ -304,11 +304,16 @@ static func escape(which: Escape) -> Part:
 			return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
 	return Part.new("escape_roof", Vector2(-40.0, 96.0), 2)
 
-## A cooling machine that goes through the wall right under a window, its ground point the window's. It stands on an
-## upper floor alone, since on the ground floor the stone at the wall's foot is there, and in no bay of a fire escape,
-## whose landing is there. On the first floor over the ground one, `within_reach` of the street, it has a grille.
-static func wall_machine(within_reach: bool) -> Part:
-	return Part.new("wall_cooler" + ("_caged" if within_reach else ""), Vector2(-16.0, 16.0)).behind_the_ledge()
+## A cooling machine that goes through the wall right under the window `window_over`, its ground point the window's,
+## or null where none does: **none under a tall window**, whose balcony and sill come down to where it would stand. It
+## stands on an upper floor alone, since on the ground floor the stone at the wall's foot is there, and in no bay of a
+## fire escape, whose landing is there. On the first floor over the ground one, `within_reach` of the street, it has a
+## grille. On a house that burns or is burnt it is the `burnt` one, blackened, its grille rusty.
+static func wall_machine(window_over: WindowLook, within_reach: bool, burnt := false) -> Part:
+	if _is_tall(window_over):
+		return null
+	var end := ("_caged" if within_reach else "") + ("_burnt" if burnt else "")
+	return Part.new("wall_cooler" + end, Vector2(-16.0, 16.0)).behind_the_ledge()
 
 ## The bricks of a wall, near white, to be multiplied by a house's color: a pattern of four bays by three
 ## floors that meets itself on every side.

@@ -251,7 +251,7 @@ COOLED = (
         for light in ("dark", "lit")
         for end in ("", "_box", "_mesh", "_belly", "_top", "_white")
     ),
-    *("wall_cooler", "wall_cooler_caged"),
+    *(f"wall_cooler{cage}{burnt}" for cage in ("", "_caged") for burnt in ("", "_burnt")),
 )
 FRONT_SHOPS = (
     *(f"shop_{kind}{how}" for kind in ("bread", "grocer", "cafe", "pharmacy", "signs") for how in ("", "_board")),

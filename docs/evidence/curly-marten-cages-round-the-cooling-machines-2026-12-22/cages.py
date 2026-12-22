@@ -264,11 +264,12 @@ class CooledWindow(houses.Window):
 
 class WallMachine:
     """A machine that goes through the wall under a window, in a sleeve of pale metal that stands out of it; on the
-    lowest floor over the ground floor with a grille of iron over its front."""
+    lowest floor over the ground floor with a grille of iron over its front. `burnt`, it has stood through a fire: its
+    metal blackened as the family's burnt parts are, the grille rusty as a ground floor's bars are then."""
 
     HALF, LOW, HIGH, OUT = 11.0, 1, 10, 3.2  # half its width, its rows over the floor's line, how far it stands out
 
-    def __init__(self, scene, middle, floor, caged):
+    def __init__(self, scene, middle, floor, caged, burnt=False):
         def shown(rows, y):
             return (floor * 64 + rows - y * S) / C
 
@@ -280,15 +281,18 @@ class WallMachine:
         scene.box((-half + 1.6, y + 1.6, z0 + 1.4), (half - 1.6, -0.2, z1 - 1.4), GAP)
         for row in range(self.LOW + 2, self.HIGH - 2, 2):
             scene.box((-half + 1.6, y + 1.0, shown(row, y + 1.0)), (half - 1.6, y + 1.7, shown(row + 1, y + 1.0)), GRILLE)
+        if burnt:
+            houses.burnt_colors(scene)
         if caged:
             scene.sun = houses.SIDE_SUN
+            iron = houses.RUST if burnt else BLACK
             for x in (-6.5, -2.5, 2.5, 6.5):
                 scene.thing(0, 0)
-                scene.tube([(x, y - 0.6, z0 + 0.4), (x, y - 0.6, z1 - 0.4)], 0.6, BLACK, 8)
+                scene.tube([(x, y - 0.6, z0 + 0.4), (x, y - 0.6, z1 - 0.4)], 0.6, iron, 8)
             for z in (z0 + 0.6, z1 - 0.6):
                 z = (math.floor(z * C + (y - 0.6) * S) + 0.5 - (y - 0.6) * S) / C
                 scene.thing(0, 0)
-                scene.tube([(-half + 0.5, y - 0.6, z), (half - 0.5, y - 0.6, z)], 0.6, BLACK, 8)
+                scene.tube([(-half + 0.5, y - 0.6, z), (half - 0.5, y - 0.6, z)], 0.6, iron, 8)
         scene.dx = 0.0
 
 
@@ -305,8 +309,9 @@ def parts():
             CooledWindow(scene, make.MIDDLE, 1, lit, cage)
 
         made[f"window_{light}_cooler{f'_{cage}' if cage else ''}"] = (make.bay(build, make.WINDOW_HOLE), *make.WINDOW)
-    for name, caged in (("", False), ("_caged", True)):
-        build = make.bay(lambda s, c=caged: WallMachine(s, make.MIDDLE, 1, c), None)
+    for caged, burnt in itertools.product((False, True), (False, True)):
+        name = ("_caged" if caged else "") + ("_burnt" if burnt else "")
+        build = make.bay(lambda s, c=caged, b=burnt: WallMachine(s, make.MIDDLE, 1, c, b), None)
         made[f"wall_cooler{name}"] = (build, 16, 64 - 4, (32, 20))
     return made
 

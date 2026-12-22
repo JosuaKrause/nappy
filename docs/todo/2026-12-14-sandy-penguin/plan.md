@@ -1215,7 +1215,10 @@ the reasons for the fire escape's, and `assembled.gd` in
   behind the house's cage on the ground floor and bare above (`CityKit.window()`). A machine through the wall is
   `CityKit.wall_machine()`, laid with the whole windows, its ground point that of the window over it: on upper floors
   alone, with its grille (`within_reach`) on the first floor over the ground one. No window with a machine stands on a
-  floor with a landing behind a fire escape, and no machine goes through the wall in an escape's two bays.
+  floor with a landing behind a fire escape, and no machine goes through the wall in an escape's two bays. **None goes
+  through the wall under a tall window**, whose balcony and sill come down to where it would stand: `wall_machine()` is
+  handed the window over it and answers null there, and the column has nothing on that floor. A house that burns or is
+  burnt asks for the `burnt` machine.
 - **A burnt house** takes the burnt stone, pipes and openings throughout, and on its top floor the windows whose soot
   ends on the ledge: on a house of one floor those behind bars. Its bands and its ledge take turns by the bay, the
   band of each floor one bay on from the last. A public building's portico burns with it; the one of today stays whole.

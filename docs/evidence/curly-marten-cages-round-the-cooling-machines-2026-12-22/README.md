@@ -11,6 +11,7 @@ and with the lamp on; and each kind of cage is told from the others.
 | Picture | What it shows |
 |---|---|
 | `beside.png` | Each cage, and the machine through the wall, beside a cut-out of the photograph it is after, five times as large and at the game's size. The cut-outs are of the committed files in `docs/reference/`, with their covers |
+| `burnt.png` | Two burnt houses with machines through the wall between charred windows, the grille below and none above, three times as large and at the game's size |
 | `cages.png` | Each kind four times as large and at the game's size, beside the two pictures they take the place of (`before/`): on red and yellow brick by day, on brown with the lamp on |
 | `fronts.png`, `fronts-large.png` | Six houses, one for each cage and one with machines through its wall, at the game's size and twice as large |
 
@@ -24,6 +25,7 @@ and with the lamp on; and each kind of cage is told from the others.
 | `top` | `ac-cage-box-at-the-top-01` | The machine at the window's head in a box of bars, flat bars with two hearts under it |
 | `white` | `ac-cage-white-top-01` | The same in white paint, in a frame of flat iron, with fewer bars |
 | `wall_cooler_caged`, `wall_cooler` | `ac-cage-mesh-screen-01`, over its window | A machine in a sleeve through the wall under a window, with a grille where it can be reached from the street, and without |
+| the same, `_burnt` | none | The same after a fire: the metal blackened as the family's burnt parts are, the grille rusty as a ground floor's bars are then |
 
 `window_dark_cooler` and `window_lit_cooler` are the same machine on an upper floor, with no cage.
 
@@ -57,5 +59,9 @@ installed `places.json`, byte for byte, with her front's two files put together 
 family's run was stopped before its end, and `make_front.py` alone, which renders on the processor, did not finish in nine
 minutes on the loaded machine.
 
-`cages.py` alone, with `--card --out DIR`, renders these fourteen pictures. `places.py` of
+The two burnt machines through the wall were added on the branch of this folder on top of
+5744bea27ad71115c42d686bf9c085b89cf03ce9, with `cages.py --card --only` and `places.py` as above; the two whole machines
+came out byte for byte as they were.
+
+`cages.py` alone, with `--card --out DIR`, renders these sixteen pictures. `places.py` of
 `docs/evidence/sandy-penguin-the-fronts-as-pictures-2026-12-22/` writes where they stand.
