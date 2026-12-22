@@ -546,7 +546,7 @@ func _physics_process(delta: float) -> void:
 	if _carrying:
 		_advance_walk_phase(velocity.length() * delta)
 	else:
-		_pushing.cover(velocity * delta, _pace())
+		_pushing.cover(velocity * delta, _runs_at(_pace()))
 		_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
@@ -560,7 +560,7 @@ func _physics_process(delta: float) -> void:
 ## two ticks and the picture of her step goes with the ground she is drawn on
 ## (`PushingFigure.show_between_ticks()`). Standing, running and carrying she changes with a tick alone.
 func _process(_delta: float) -> void:
-	if _carrying or not PushingFigure.walks(_pace()):
+	if _carrying or not PushingFigure.walks(_pace(), _runs_at(_pace())):
 		return
 	_pushing.show_between_ticks(Engine.get_physics_interpolation_fraction()
 			if is_physics_interpolated_and_enabled() else 1.0)
@@ -571,12 +571,17 @@ func _process(_delta: float) -> void:
 func _pace() -> float:
 	return velocity.length() / Tuning.WALK_SPEED
 
+## Whether she runs at `gait`, a share of her walking speed: `run_excess_ratio()`'s answer, which everything
+## drawn of her asks.
+static func _runs_at(gait: float) -> bool:
+	return _run_excess_at(gait * Tuning.WALK_SPEED) > 0.0
+
 ## Puts her shadow and the pram's with the two as they are drawn (`PushingFigure.off_their_ground()`), by
 ## moving the nodes and not by casting them again, so nothing is redrawn for it.
 func _stand_the_shadows() -> void:
 	if _polygon_shadows:
 		return
-	var off := _pushing.off_their_ground(_pace())
+	var off := _pushing.off_their_ground(_pace(), _runs_at(_pace()))
 	_shadow.position = off
 	_pram_shadow.position = off
 
@@ -1156,12 +1161,19 @@ func current_speed() -> float:
 func is_idle() -> bool:
 	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
 
-## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running.
+## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running, and above 0.0
+## is what "she runs" means: whoever asks whether she runs asks this, and never compares her speed
+## with `Tuning.WALK_SPEED` on its own.
 func run_excess_ratio() -> float:
-	var excess := velocity.length() - Tuning.WALK_SPEED
-	if excess <= 0.0:
+	return _run_excess_at(velocity.length())
+
+## `run_excess_ratio()` of a body going at `speed`. **A walk is exactly 0.0 in every direction**: a
+## velocity is two rounded numbers, so at a slant the length of a full walk comes out a few millionths
+## of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine calls equal to it is the walk.
+static func _run_excess_at(speed: float) -> float:
+	if speed <= Tuning.WALK_SPEED or is_equal_approx(speed, Tuning.WALK_SPEED):
 		return 0.0
-	return clampf(excess / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 0.0, 1.0)
+	return minf((speed - Tuning.WALK_SPEED) / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 1.0)
 
 ## Where the visible pram, its shadow, baby cue and debug field sit relative to the parent's feet:
 ## the place the view that is drawn has for it, and not one that turns on smoothly with `_facing`,
@@ -1190,7 +1202,7 @@ func _draw() -> void:
 
 	if _polygon_shadows:
 		# Shadows belong to the ground plane, so they go underneath both figures.
-		var off := Vector2.ZERO if _carrying else _pushing.off_their_ground(gait)
+		var off := Vector2.ZERO if _carrying else _pushing.off_their_ground(gait, _runs_at(gait))
 		_fill_shadow(_shape, off)
 		if not _carrying:
 			_fill_shadow(_pram_shape, pram_draw_offset() + off)
@@ -1225,7 +1237,7 @@ func _advance_walk_phase(distance: float) -> void:
 ## The frame of the gait she is in, for the scene recipes' manifest: carrying, the pose of the
 ## carrying set; pushing, the picture of the walk or the run.
 func gait_frame(gait: float) -> int:
-	return _carrying_frame(gait) if _carrying else _pushing.frame(gait)
+	return _carrying_frame(gait) if _carrying else _pushing.frame(_runs_at(gait))
 
 ## Carrying plays contact, passing, opposite contact, passing over one full turn. Keeping
 ## that loop on `TAU` preserves the contact/passing change frequency instead of doubling step rate.
@@ -1248,8 +1260,9 @@ func pose(gait: float) -> Pose:
 		drawn.mirrored = EightDirection.is_mirrored(_view_direction)
 		drawn.parent_source = _carrying_source(_carrying_frame(gait))
 		return drawn
-	drawn.parent_source = _pushing.parent_picture(_view_direction, gait)
-	var off := _pushing.off_their_ground(gait)
+	var runs := _runs_at(gait)
+	drawn.parent_source = _pushing.parent_picture(_view_direction, gait, runs)
+	var off := _pushing.off_their_ground(gait, runs)
 	drawn.parent_foot = off + Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
 	drawn.pram_source = _pushing.stroller_picture(_view_direction)
 	drawn.pram_foot = off + pram_draw_offset() + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
