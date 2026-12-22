@@ -21,7 +21,7 @@ static func covers(centre: Vector2, heading: Vector2, here: Vector2, half_width:
 	var offset := here - centre
 	# Only from the car's centre forward: behind it the car is driving away from her.
 	var along := offset.dot(heading)
-	if along < 0.0 or along > Tuning.CAR_STRIKE_HALF_LENGTH:
+	if along < 0.0 or along > nose(heading):
 		return false
 	return absf(offset.dot(Vector2(-heading.y, heading.x))) <= half_width
 
@@ -32,7 +32,13 @@ static func covers(centre: Vector2, heading: Vector2, here: Vector2, half_width:
 ## point of a straight way, worked out rather than asked (`tests/test_car_strike.gd` holds the two together). What a
 ## car's way to her is on a straight (`CarStrategy._way_to()`), and on the straight a turn lands it on
 ## (`CarTurn.covered_after()`).
-static func straight_on_until(ahead: float, across: float, half_width: float) -> float:
+static func straight_on_until(ahead: float, across: float, half_width: float,
+		reaches := Tuning.CAR_STRIKE_HALF_LENGTH) -> float:
 	if ahead < 0.0 or absf(across) > half_width:
 		return INF
-	return maxf(0.0, ahead - Tuning.CAR_STRIKE_HALF_LENGTH)
+	return maxf(0.0, ahead - reaches)
+
+## How far in front of its centre the nose of a car heading along `heading` is seen: its whole half length across the
+## screen, and less up and down it.
+static func nose(heading: Vector2) -> float:
+	return Vector2(heading.x * Tuning.CAR_STRIKE_HALF_LENGTH, heading.y * Tuning.CAR_STRIKE_HALF_LENGTH_UP).length()

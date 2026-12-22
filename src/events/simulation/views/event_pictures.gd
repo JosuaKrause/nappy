@@ -806,31 +806,89 @@ const WHEELS_BEHIND_THE_BODY: Array[String] = [
 ##   its canvas, and every other view ends two rows above its own, the margins the crowd's car leaves
 ##   (`CarLook.CANVAS_BOTTOM_MARGIN`). It stands as 46 by 26, its body seen from the side without the
 ##   roof the picture shows over it.
+##
+## **The vehicles of real size** (25 px a meter) carry two more: `middle`, how far the ground under the vehicle's middle
+## lies above the line its picture stands on, seen from the side, on a slant and from an end
+## (`RollingWheels.ground_line_at()`), as the render writes it (`report.json`); and `still`, for one that only ever
+## parks, whose wheels are in its one picture and which has the four pictures of a street's own axes. A row drawn in
+## several (`LookSpec.in_variants()`) has a family for each, in the order of `EventInstance.picture_variant()`.
 const MODELLED_VEHICLES := {
-	EventDef.Look.POLICE_CAR: {
+	EventDef.Look.POLICE_CAR: [{
 		"name": "police_car",
-		"canvas_margins": {
-			"front": 2.0,
-			"back": 2.0,
-			"side": 0.0,
-			"front_diagonal": 2.0,
-			"back_diagonal": 2.0,
-		},
-		"ground_point_on_the_shadow": Vector2(27.0, 24.0),
-		"stands_as": Vector2(46.0, 26.0),
-	},
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(50.0, 45.0),
+		"stands_as": Vector2(84.0, 50.0),
+		"middle": Vector3(13.93, 21.37, 20.71),
+	}],
+	EventDef.Look.DELIVERY_VAN: [{
+		"name": "delivery_van",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(100.0, 85.0),
+		"stands_as": Vector2(142.0, 64.0),
+		"middle": Vector3(17.99, 41.76, 41.76),
+		"still": true,
+	}, {
+		"name": "mail_truck",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(112.0, 91.0),
+		"stands_as": Vector2(158.0, 70.0),
+		"middle": Vector3(17.56, 41.6, 44.0),
+		"still": true,
+	}, {
+		"name": "boxy_truck",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(112.0, 85.0),
+		"stands_as": Vector2(148.0, 78.0),
+		"middle": Vector3(17.56, 39.65, 41.0),
+		"still": true,
+	}],
+	EventDef.Look.ICE_CREAM_VAN: [{
+		"name": "ice_cream_truck",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(106.0, 83.0),
+		"stands_as": Vector2(145.0, 78.0),
+		"middle": Vector3(17.56, 39.2, 40.1),
+		"still": true,
+	}],
+	# The boxy truck stands in for the moving van until that has pictures at real size.
+	EventDef.Look.MOVING_VAN: [{
+		"name": "boxy_truck",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(112.0, 85.0),
+		"stands_as": Vector2(148.0, 78.0),
+		"middle": Vector3(17.56, 39.65, 41.0),
+		"still": true,
+	}],
+	EventDef.Look.FIRE_ENGINE: [{
+		"name": "fire_truck",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 2.0, "back_diagonal": 2.0},
+		"ground_point_on_the_shadow": Vector2(130.0, 109.0),
+		"stands_as": Vector2(185.0, 90.0),
+		"middle": Vector3(18.08, 47.74, 53.3),
+	}],
+	EventDef.Look.UNMARKED_VAN: [{
+		"name": "unmarked_van",
+		"canvas_margins": {"front": 2.0, "back": 2.0, "side": 0.0, "front_diagonal": 1.0, "back_diagonal": 1.0},
+		"ground_point_on_the_shadow": Vector2(63.0, 53.0),
+		"stands_as": Vector2(86.0, 50.0),
+		"middle": Vector3(15.39, 25.44, 22.91),
+	}],
 }
 
-## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
-static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
+## The pictures of the model `look` is drawn from in its picture `variant`, or null for a look that is drawn another
+## way.
+static func modelled_vehicle(look: EventDef.Look, variant := 0) -> ModelledVehicle:
 	if not MODELLED_VEHICLES.has(look):
 		return null
-	var family: Dictionary = MODELLED_VEHICLES[look]
+	var families: Array = MODELLED_VEHICLES[look]
+	var family: Dictionary = families[variant % families.size()]
 	var name: String = family["name"]
 	var canvas_margins: Dictionary = family["canvas_margins"]
 	var ground_point_on_the_shadow: Vector2 = family["ground_point_on_the_shadow"]
 	var stands_as: Vector2 = family["stands_as"]
-	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as)
+	var middle: Vector3 = family["middle"]
+	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as, middle,
+			family.has("still"))
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
@@ -1324,9 +1382,10 @@ static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 ## `assets/atlases/membership.json` wants (`tests/test_atlas_events.gd`).
 static func family_sources(look: EventDef.Look) -> Array[String]:
 	var sources: Dictionary = {}
-	var modelled := modelled_vehicle(look)
-	if modelled != null:
-		_collect(sources, modelled.pictures())
+	if MODELLED_VEHICLES.has(look):
+		var families: Array = MODELLED_VEHICLES[look]
+		for variant in families.size():
+			_collect(sources, modelled_vehicle(look, variant).pictures())
 	match look:
 		EventDef.Look.CAT:
 			_collect_views(sources, [CAT_CROUCHED_BY_VIEW, CAT_RUNNING_BY_VIEW,
@@ -1343,14 +1402,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CAFE:
 			_collect_views(sources, [CAFE_SITTER_BY_VIEW, CAFE_SITTER_BY_VIEW_B])
 			_collect(sources, [CAFE_TABLE])
-		EventDef.Look.DELIVERY_VAN:
-			_collect_views(sources, [DELIVERY_VAN_BY_VIEW])
 		EventDef.Look.BUSKER:
 			_collect_views(sources, [BUSKER_BY_VIEW, BUSKER_BY_VIEW_B])
 		EventDef.Look.ROADWORKS:
 			_collect(sources, [BARRIER_SEGMENT, BARRIER_SEGMENT_VERTICAL, BARRIER_END])
-		EventDef.Look.FIRE_ENGINE:
-			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
 		EventDef.Look.BURNING_BUILDING:
 			# The flame of a fire that burns where it stands. What burns on a building's front is
 			# the front's own size and not a picture's on its feet, so `BuildingFire.LOOPS` lists it.
@@ -1376,8 +1431,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
-		EventDef.Look.ICE_CREAM_VAN:
-			_collect_views(sources, [ICE_CREAM_VAN_BY_VIEW])
 		EventDef.Look.LORRY:
 			_collect_views(sources, [LORRY_BY_VIEW, LORRY_WHEELS_BY_VIEW])
 		EventDef.Look.CHARGING_DOG:
@@ -1395,8 +1448,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CLOSING_ROADBLOCK:
 			_collect(sources, [CLOSING_ROADBLOCK_SEGMENT, CLOSING_ROADBLOCK_SEGMENT_VERTICAL,
 					CLOSING_ROADBLOCK_END])
-		EventDef.Look.UNMARKED_VAN:
-			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.RIOT_VAN:
 			_collect_views(sources, [RIOT_VAN_BY_VIEW, RIOT_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.ARMY_TRUCK:
@@ -1427,8 +1478,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [SKIP])
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
-		EventDef.Look.MOVING_VAN:
-			_collect(sources, [MOVING_VAN, MOVING_VAN_VERTICAL, MOVING_VAN_FRONT])
 		EventDef.Look.BURNT_OUT_CAR:
 			_collect(sources, [BURNT_OUT_CAR, BURNT_OUT_CAR_VERTICAL])
 		EventDef.Look.REPAIR_VAN:

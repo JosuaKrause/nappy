@@ -152,6 +152,9 @@ static func _moved(box: Rect2, by: Vector2) -> Rect2:
 ## straight down the screen, and its look's largest canvas margin (`EventLook.body_anchor()`); zero
 ## for every other row, whose pictures stand on the node. `footprint_of()` and `drawn_box_of()` add it.
 static func _picture_drop_of(row: EventDef) -> float:
+	var modelled := EventPictures.modelled_vehicle(row.picture())
+	if modelled != null:
+		return modelled.furthest_ground_line() + 2.0
 	if not EventPictures.is_anchored_over_its_body(row.picture()) or row.ground_shape() == null:
 		return 0.0
 	var margins := EventPictures.canvas_margins(row.picture())

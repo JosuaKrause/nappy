@@ -355,6 +355,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	var stance := BodyStance.of(_map, definition, at, face)
 	position = stance.center()
 	_heading = face
+	_picture_variant = definition.look().variant_at(_map.world_to_tile(position))
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
 			_surroundings.drawer(), not _surroundings.draws(),
 			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail())
@@ -374,7 +375,6 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_gait_phase = 0.0
 	_gait_moving = false
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = definition.look().variant_at(_map.world_to_tile(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -560,6 +560,8 @@ func warning_rect() -> Rect2:
 ## How far a figure's body reaches round its feet when the row's own shape is the solid it stands
 ## at rather than the figure — a guard at his band — in px: the alley robber's own, a man on foot.
 const FIGURE_RADIUS := 9.0
+## The most a car that drives is taken to reach round its middle by what finds its way.
+const LONGEST_MOVER := 30.0
 
 ## **What a row walks as** (`Mover`): a car that drives as a vehicle, kept to the street and passing
 ## a soft seal's pavement; anything else as a figure on foot, stopped by everything that stops her.
@@ -569,7 +571,8 @@ static func mover_for(row: EventDef) -> Mover:
 	var radius := FIGURE_RADIUS
 	var shape := row.ground_shape()
 	if shape != null and (not row.has_a_body() or row.drives()):
-		radius = shape.reach()
+		# A long car goes down its lane by how wide it is, not by the circle round the whole of it.
+		radius = minf(shape.reach(), LONGEST_MOVER) if row.drives() else shape.reach()
 	return Mover.vehicle(radius) if row.drives() else Mover.on_foot(radius)
 
 ## Where each of this instance's solid pieces stands, in world space, with its ground shape and the

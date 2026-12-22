@@ -1023,9 +1023,10 @@ func _cafe_tables() -> EventDef:
 ## would bill several hundred bodies a day for nothing she could see or avoid.
 func _delivery_van() -> EventDef:
 	var row := _draft("delivery_van")
-	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN))
-	row.body(BodySpec.solid(GroundShape.band(VEHICLE_BODY)).walked_round().parked()
-			.parked_along_its_street())
+	# A van, a mail truck or a boxy truck, by where it stands, on the ground of about the middle one of the three
+	# (142 by 55, 158 by 54 and 148 by 54 px).
+	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN).in_variants(3))
+	row.body(BodySpec.of_a_parked_vehicle(150.0, 54.4).walked_round().parked())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 150.0))
@@ -1170,9 +1171,8 @@ func _fire_truck() -> EventDef:
 	var row := _draft("fire_truck")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.FIRE_ENGINE))
-	row.body(BodySpec.footprint(GroundShape.segment(16.0, 13.0)).walked_round().parked())
-	# **The body is the drawing's ground contact**: 58px long (`fire_engine.svg`, x 2 to 60, bumper
-	# to bumper) and 26px wide (`fire_engine_front.svg`, x 4 to 30, flank to flank), a capsule laid
+	row.body(BodySpec.footprint(GroundShape.segment(55.0, 22.0)).walked_round().parked())
+	# **The body is about the drawing's ground contact**: 154px long and 44px wide, a capsule laid
 	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
 	# lethal only in front of it while it drives its route, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
@@ -1748,13 +1748,12 @@ func _cyclist() -> EventDef:
 func _ice_cream_van() -> EventDef:
 	var row := _draft("ice_cream_van")
 	row.look(LookSpec.of(EventDef.Look.ICE_CREAM_VAN))
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
-			.parked_along_its_street())
+	row.body(BodySpec.of_a_parked_vehicle(145.0, 53.6).walked_round().parked())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	# The jingle is a loop, so the meter cost comes and goes on the same period it does.
-	row.field(FieldSpec.of(13.0, 48.0, 240.0).pulsing_every(11.0))
+	row.field(FieldSpec.of(13.0, 48.0, 240.0).pulsing_every(11.0).from_its_centre())
 	row.warning(WarningSpec.lasting(2.2))
 	# `ice_cream_van.svg` is 50px across.
 	row.drawn(1.5, 5)
@@ -2047,7 +2046,7 @@ func _police_patrol() -> EventDef:
 	# car and the investigating one at heat) carry it with them.
 	row.warning(WarningSpec.lasting(1.97).unannounced())
 	row.look(LookSpec.of(EventDef.Look.POLICE_CAR))
-	row.body(BodySpec.footprint(GroundShape.segment(9.0, 12.0)).walked_round().going_on())
+	row.body(BodySpec.footprint(GroundShape.segment(18.0, 18.0)).walked_round().going_on())
 	# **The body is its drawn ground contact**: 42px long, the modelled car from bumper to bumper
 	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
 	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
@@ -2378,9 +2377,8 @@ func _abduction() -> EventDef:
 	var row := _draft("abduction")
 	row.vehicle(VehicleSpec.driving())
 	row.look(LookSpec.of(EventDef.Look.UNMARKED_VAN))
-	# **The body is its drawn ground contact**: 46px long (`unmarked_van.svg`, x 2 to 48, bumper to
-	# bumper) and 26px wide (`unmarked_van_front.svg`, x 4 to 30, flank to flank), a 13px capsule round a
-	# 20px spine laid along its heading, the fire engine's and the patrol car's own construction.
+	# **The body is about its drawn ground contact**: 74px long and 38px wide, a 19px capsule round a
+	# 36px spine laid along its heading, the fire engine's and the patrol car's own construction.
 	row.body(BodySpec.footprint(GroundShape.segment(VAN_BODY_HALF_LENGTH, VAN_BODY_RADIUS))
 			.walked_round().going_on())
 	row.from_day(8)
@@ -2405,10 +2403,10 @@ func _abduction() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## The van's body: a capsule of this radius round a spine of this half length, the picture's own
-## 46px by 26px, laid along its heading.
-const VAN_BODY_RADIUS := 13.0
-const VAN_BODY_HALF_LENGTH := 10.0
+## The van's body: a capsule of this radius round a spine of this half length, one shape between the
+## picture's ground seen from the side and from an end, laid along its heading.
+const VAN_BODY_RADIUS := 19.0
+const VAN_BODY_HALF_LENGTH := 18.0
 ## The peak of the van's field, in points a second: lower than a wall's, since it is a car that
 ## passes her in a lane and not a place she is kept away from, and low enough that a drive-by costs her
 ## no more than twice a patrol car's pass where that pass nets above zero (`docs/COSTS.md` prices the
@@ -3145,8 +3143,7 @@ func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
-	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked()
-			.parked_along_its_street())
+	row.body(BodySpec.of_a_parked_vehicle(148.0, 54.2).walked_round().parked())
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))

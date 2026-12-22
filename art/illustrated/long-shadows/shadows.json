@@ -13,23 +13,23 @@
  },
  "car": {
   "canvas": [
-   50,
-   34
+   94,
+   63
   ],
   "anchor": [
-   28,
-   26
+   53,
+   48
   ],
   "pictures": 8
  },
  "police_car": {
   "canvas": [
-   48,
-   33
+   89,
+   61
   ],
   "anchor": [
-   27,
-   24
+   50,
+   45
   ],
   "pictures": 8
  },
@@ -153,5 +153,71 @@
    5
   ],
   "pictures": 4
+ },
+ "delivery_van": {
+  "canvas": [
+   169,
+   119
+  ],
+  "anchor": [
+   100,
+   85
+  ],
+  "pictures": 4
+ },
+ "mail_truck": {
+  "canvas": [
+   188,
+   130
+  ],
+  "anchor": [
+   112,
+   91
+  ],
+  "pictures": 8
+ },
+ "ice_cream_truck": {
+  "canvas": [
+   175,
+   124
+  ],
+  "anchor": [
+   106,
+   83
+  ],
+  "pictures": 8
+ },
+ "boxy_truck": {
+  "canvas": [
+   182,
+   130
+  ],
+  "anchor": [
+   112,
+   85
+  ],
+  "pictures": 8
+ },
+ "fire_truck": {
+  "canvas": [
+   218,
+   155
+  ],
+  "anchor": [
+   130,
+   109
+  ],
+  "pictures": 8
+ },
+ "unmarked_van": {
+  "canvas": [
+   107,
+   75
+  ],
+  "anchor": [
+   63,
+   53
+  ],
+  "pictures": 8
  }
 }

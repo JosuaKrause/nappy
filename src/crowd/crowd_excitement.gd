@@ -303,5 +303,5 @@ func will_be_lethal(player_position: Vector2) -> bool:
 		return false
 	var closing := vel.dot(forward)
 	if closing <= 0.0:
-		return ahead <= Tuning.CAR_STRIKE_HALF_LENGTH
-	return (ahead - Tuning.CAR_STRIKE_HALF_LENGTH) / closing <= Tuning.EXPECTED_IMPACT_HORIZON
+		return ahead <= CarStrike.nose(forward)
+	return (ahead - CarStrike.nose(forward)) / closing <= Tuning.EXPECTED_IMPACT_HORIZON

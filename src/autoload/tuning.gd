@@ -648,7 +648,12 @@ const CROWD_YIELD_DISTANCE := 96.0
 ## the car's centre, but only its *front half* kills (`Crowd._strike()`): the box runs from the
 ## centre forward `CAR_STRIKE_HALF_LENGTH` and `CAR_STRIKE_HALF_WIDTH` either side of the axis, so
 ## nobody dies behind a car that drives away from them.
-const CAR_STRIKE_HALF_LENGTH := 26.0
+const CAR_STRIKE_HALF_LENGTH := 44.0
+## The same of a car heading straight up or down the screen, whose length is seen shortened (`CarStrike.nose()`).
+const CAR_STRIKE_HALF_LENGTH_UP := 28.0
+## The half length a car's turns are laid out and swept by: that of a car of the size the arcs were drawn for, so a car
+## of real size turns where it always did and swings its ends wider than is asked.
+const CAR_TURN_HALF_LENGTH := 26.0
 const CAR_STRIKE_HALF_WIDTH := 14.0
 ## Below this a car cannot run anybody over, however close they stand to it. A car halted at a
 ## zebra is scenery, and walking into one must not end the day.
@@ -679,7 +684,7 @@ const CAR_HORN_OUTER_RADIUS := 132.0
 ## queue resolves by interpenetration again. `CAR_BRAKE` is shared with the zebra, so this is
 ## free to check and cheap to get wrong.
 const CAR_HEADWAY_TIME := 0.85
-const CAR_GAP_MIN := 66.0
+const CAR_GAP_MIN := 102.0
 
 ## Deceleration when a car gives way at a crossing, the hardest it can push: what its stopping distance
 ## (`CarStrategy.braking_distance()`) and the amber (`signal_amber_seconds()`) are worked out from.
@@ -703,7 +708,7 @@ const CAR_ZEBRA_SIGHT := 200.0
 ## in for a telegraph in the traffic fairness contract. A car halted on the zebra is scenery by
 ## `CAR_STRIKE_MIN_SPEED` and cannot hurt anybody — but it is *unreadable* scenery sitting on the
 ## one place the game has told the player is the safe way across.
-const CAR_STOP_LINE_SETBACK := 34.0
+const CAR_STOP_LINE_SETBACK := 52.0
 
 ## How far out a car starts watching the junction it is coming to.
 ##

@@ -162,7 +162,34 @@ func begin_room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2
 		candidate.give_role(GameEnums.BlockerRole.WALL)
 		if _corridor and _corridor.carries_a_route(tile):
 			return RoomAsk.answered(-INF, true)
+	for other in around:
+		if _stand_in_each_other(candidate, other):
+			return RoomAsk.answered(-INF, true)
 	return RoomAsk.new(_rules, candidate, tile, placed, around, _weigh_the_room, _count_a_refusal)
+
+## The furthest two bodies' middles can lie apart with one still in the other, in px, and the least room something that
+## stands is given round its middle, for what its picture reaches past its body.
+const _LONGEST_APART := 170.0
+const _STANDS_WITHIN := 30.0
+
+## **Whether one of the two is a long parked vehicle (`BodySpec.is_a_long_parked_vehicle()`) that the other would stand
+## in**: neither moves, and the other's middle is nearer the vehicle's body than its own reach along the street.
+static func _stand_in_each_other(one: EventPlan, other: EventPlan) -> bool:
+	var one_is_long := one.row().body().is_a_long_parked_vehicle()
+	if not one_is_long and not other.row().body().is_a_long_parked_vehicle():
+		return false
+	if one.row().moves() or other.row().moves() or one.ground_shape() == null or other.ground_shape() == null:
+		return false
+	var at := one.body_at()
+	var there := other.body_at()
+	if at.distance_squared_to(there) > _LONGEST_APART * _LONGEST_APART:
+		return false
+	var long := one if one_is_long else other
+	var short := other if one_is_long else one
+	var way := there - at if one_is_long else at - there
+	var shape := long.ground_shape()
+	return shape.distance_to_spine(way.rotated(-long.faces().angle())) - shape.rounding_radius() \
+			< maxf(short.ground_shape().reach(), _STANDS_WITHIN)
 
 ## The room round `candidate` among `placed`, as `room_around()` weighs it, over the boxes this keeps.
 func _weigh_the_room(candidate: EventPlan, placed: Array[EventPlan]) -> float:

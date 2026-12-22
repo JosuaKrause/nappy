@@ -42,6 +42,13 @@ const SETTLING_STEPS_PER_PX := 4.0
 ## of a wheel's inside shows: those views have one picture of the wheels and not `PICTURES`.
 const SEEN_FROM_AN_END: Array[int] = [2, 6]
 
+## **How far below the ground under a vehicle's middle the line its picture stands on lies**, heading along `forward`:
+## `middle` is that seen from the side, on a slant of 45 degrees and from an end, and between two of them it goes evenly,
+## so a car in a turn does not jump where its picture changes.
+static func ground_line_at(forward: Vector2, middle: Vector3) -> float:
+	var steepness := atan2(absf(forward.y), absf(forward.x)) / (PI * 0.25)
+	return lerpf(middle.x, middle.y, steepness) if steepness < 1.0 else lerpf(middle.y, middle.z, steepness - 1.0)
+
 ## Which stretch of road, of `STEP` each, a vehicle that has covered `travelled` px is on.
 static func _stretch(travelled: float) -> int:
 	return floori(travelled / STEP)

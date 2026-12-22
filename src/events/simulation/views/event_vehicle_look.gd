@@ -4,14 +4,21 @@ extends EventLook
 ## fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground),
 ## and the stationary wrecks, the moving van and the repair van at its manhole.
 
-## The pictures of the model this vehicle is drawn from, null for one drawn another way.
-var _modelled: ModelledVehicle
+## The pictures of the model this vehicle is drawn from, null for one drawn another way: those of the picture its event
+## is drawn in where it stands (`EventInstance.picture_variant()`).
+var _modelled: ModelledVehicle:
+	get:
+		var variant := event.picture_variant()
+		if variant != _modelled_variant:
+			_modelled_variant = variant
+			_modelled = EventPictures.modelled_vehicle(_look.picture(), variant)
+		return _modelled
+var _modelled_variant := -1
 
 ## Handed, as its event is set up, what every look is handed.
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
-	_modelled = EventPictures.modelled_vehicle(look.picture())
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -86,7 +93,13 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
 		_shadow.cast_picture_more(_modelled.shadow(_view_sector),
 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
-	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
+	var wheels := _modelled.wheels(_view_sector, event.path_travelled())
+	if not wheels.is_empty():
+		_drawer.stand(canvas, wheels, at + back_down)
+
+## Overrides EventLook._south_reach.
+func _south_reach() -> float:
+	return _modelled.ground_line(event.solid_axis()) if _modelled != null else super()
 
 ## A vehicle rendered from a model rides the bob of its wheels with spokes (`RollingWheels.lift()`),
 ## which moves where the wheels take a step and nowhere between, and is back down on them the tick it
@@ -223,6 +236,8 @@ const MOVING_VAN_END_TYRE_FOOT_ROWS := {
 ##
 ## Overrides EventLook._ground_line.
 func _ground_line() -> float:
+	if _modelled != null:
+		return _south_reach()
 	if _look.picture() == EventDef.Look.MOVING_VAN and not event.stands_side_on():
 		var picture := _stationary_picture()
 		return float(MOVING_VAN_END_TYRE_FOOT_ROWS[picture]) - EventPictures.native_size(picture).y

@@ -104,8 +104,8 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 	# **And its nose swings out over the far kerb of the street it joins as it straightens**, so the same
 	# arm is done turning while the nose is still inside the junction, a half length short of its edge.
 	if turning == -_kerb_side(street, CrowdLanes.road_lane(street, direction)):
-		entry += direction * Tuning.CAR_STRIKE_HALF_LENGTH
-		leaves_at -= turning * Tuning.CAR_STRIKE_HALF_LENGTH
+		entry += direction * Tuning.CAR_TURN_HALF_LENGTH
+		leaves_at -= turning * Tuning.CAR_TURN_HALF_LENGTH
 	turn._radius = minf(turn._ground.length_of_seen(vertical, absf(lane_along - entry)),
 			turn._ground.length_of_seen(not vertical, absf(leaves_at - own_line)))
 	turn._tightest = lattice.tightest_turn()
@@ -243,7 +243,7 @@ func covered_after(here: Vector2, within: float, half_width: float) -> float:
 	var heading := heading_at(length())
 	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
 	var on := CarStrike.straight_on_until((here - point_at(length())).dot(heading),
-			(here.x if exit_vertical else here.y) - line, half_width)
+			(here.x if exit_vertical else here.y) - line, half_width, CarStrike.nose(heading))
 	return length() - _travelled + on if length() - _travelled + on <= within else INF
 
 ## Where the car ends up along the corridor it is joining, as that lane's own queue position — what
@@ -291,7 +291,7 @@ static func about_face_reach(street: StreetSection, ground: UnshortenedGround) -
 	for step in REACH_ASKS + 1:
 		var turned := PI * 0.5 * float(step) / float(REACH_ASKS)
 		var heading := Vector2(deep * cos(turned), between * 0.5 * sin(turned)).normalized()
-		reach = maxf(reach, deep * sin(turned) + heading.x * Tuning.CAR_STRIKE_HALF_LENGTH
+		reach = maxf(reach, deep * sin(turned) + heading.x * Tuning.CAR_TURN_HALF_LENGTH
 				+ heading.y * Tuning.CAR_STRIKE_HALF_WIDTH)
 	return reach
 
