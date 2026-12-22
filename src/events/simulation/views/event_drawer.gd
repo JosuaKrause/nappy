@@ -38,6 +38,10 @@ func stand(canvas: CanvasItem, picture: String, foot: Vector2, size := Vector2.Z
 		mirrored := false, colour := Color.WHITE) -> void:
 	Sprites.draw_standing(canvas, EventPictures.drawn(_atlas, picture), foot, size, mirrored, colour)
 
+## Lays one part of a house's front over a fire in it (`FrontDrawer.lay()`), the front's foot at `foot`.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	FrontDrawer.new(_atlas).lay(canvas, laid, foot)
+
 ## Lays `picture` on `canvas` into `rect`, in `canvas`'s own space, tinted by `colour`.
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	canvas.draw_texture_rect(EventPictures.drawn(_atlas, picture), rect, false, colour)

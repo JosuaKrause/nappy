@@ -27,8 +27,8 @@ extends RefCounted
 const TILE := float(Tuning.TILE_SIZE)
 
 ## How many tiles wide a bay is, and how many tiles high a floor is.
-const BAY_TILES := 1
-const FLOOR_TILES := 1
+const BAY_TILES := 2
+const FLOOR_TILES := 2
 
 ## How many bays a shop is wide.
 const SHOP_BAYS := 2

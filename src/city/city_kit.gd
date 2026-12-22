@@ -30,6 +30,9 @@ const WALL_FOR_A_SHEET := 30.0
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
 
+## The atlas group its pictures are baked into.
+const ATLAS_GROUP := &"house_fronts"
+
 const _FOLDER := "illustrated/house-fronts/"
 
 ## The doors of a house: three colors, the workshop's of steel and the burnt one.

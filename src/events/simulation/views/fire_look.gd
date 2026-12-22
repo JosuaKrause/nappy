@@ -49,7 +49,7 @@ func _draw_fire_on_a_front(canvas: CanvasItem, fire: BuildingFire) -> void:
 	for piece in fire.pieces():
 		_drawer.paint(canvas, piece.picture_at(step), _moved(piece.rect()))
 	for overlay in fire.standing_out():
-		_drawer.stand(canvas, overlay.shows(), _front_foot + overlay.foot())
+		_drawer.lay(canvas, overlay, _front_foot)
 
 func _moved(rect: Rect2) -> Rect2:
 	return Rect2(rect.position + _front_foot, rect.size)

@@ -154,19 +154,10 @@ var _sliding := false
 var _run: RunState = null
 ## What is on the walls: the run's `PosterState`, taken off the run by `setup()`.
 var posters: PosterState = null
-## The torn pictures the fronts draw their sheets through, handed in before `setup()` (`equip()`) and
-## on to every front (`Building.use_poster_art()`).
-var _art := PosterArt.new()
-## The baked atlas pages the city draws from (`AtlasLibrary`), handed in (`equip()`) before
-## `setup()`: the torn sheets are composed from its `buildings` page.
-var atlas: AtlasLibrary = null
 
-## Hands the walls what they write to, what they take art from and what they draw from, before
-## `setup()`. See `trace`, `_art` and `atlas`.
-func equip(sink: RunTrace, poster_art: PosterArt, library: AtlasLibrary) -> void:
+## Hands the walls the run log they write to, before `setup()`.
+func equip(sink: RunTrace) -> void:
 	trace = sink
-	_art = poster_art
-	atlas = library
 
 ## The bag the run's tears draw from, rebuilt from `PosterState.tears_made()` whenever it disagrees with
 ## the run — a save loaded, a lost day given back, a new run. See `_the_bag()`.
@@ -229,10 +220,9 @@ func setup(buildings: Array[Building], map: CityMap, run: RunState,
 	for building in buildings:
 		var cols: Array[int] = []
 		var tiles: Array[Vector2i] = []
-		for rect in building.blank_ground_floor_cells():
-			var col := building.column_of_cell(rect)
-			var front := map.world_to_tile(building.global_position
-					+ Vector2(rect.get_center().x, Building.TILE * 0.5))
+		for place in building.sheet_places():
+			var col := place.column()
+			var front := map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
 			if not _is_a_front(map, front):
 				continue
 			cols.append(col)
@@ -241,9 +231,7 @@ func setup(buildings: Array[Building], map: CityMap, run: RunState,
 			continue
 		for i in tiles.size():
 			_by_tile[tiles[i]] = Vector2i(_walls.size(), i)
-		building.use_poster_art(_art)
 		_walls.append({"building": building, "cols": cols, "tiles": tiles})
-	_art.prepare(atlas)
 
 ## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
 ## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
@@ -271,13 +259,15 @@ func cells_for_tags() -> Array[Vector2i]:
 	for wall in _walls:
 		var cols: Array = wall["cols"]
 		var tiles: Array = wall["tiles"]
-		var blank := {}
-		for col: int in cols:
-			blank[col] = true
+		var walls := {}
+		var building: Building = wall["building"]
+		for place in building.sheet_places():
+			if place.ground() == CityKit.Ground.WALL:
+				walls[place.column()] = true
 		for i in cols.size():
 			var col: int = cols[i]
 			var tile: Vector2i = tiles[i]
-			if blank.has(col - 1) and blank.has(col + 1) and _clear_of_alleys(tile + Vector2i.UP):
+			if walls.has(col) and _clear_of_alleys(tile + Vector2i.UP):
 				found.append(tile)
 	return found
 

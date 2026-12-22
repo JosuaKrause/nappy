@@ -205,9 +205,10 @@ const _ROOFS: Array[Color] = [
 static func building_roof(variant: int) -> Color:
 	return _ROOFS[posmod(variant, _ROOFS.size())]
 
-## The visible front face is the roof colour in shade.
+## The visible front face is the roof colour in shade: what the bricks, drawn near white with their own
+## shading, are multiplied by.
 static func building_wall(variant: int) -> Color:
-	return building_roof(variant).darkened(0.42)
+	return building_roof(variant).darkened(0.22)
 
 ## A burnt-out block keeps its own colour underneath, drained and darkened, so the corner is
 ## recognisably the corner it was — which is the whole point of a scar.

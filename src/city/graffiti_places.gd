@@ -27,10 +27,9 @@ extends RefCounted
 
 ## The fewest tiles, the larger of across and down, between two places.
 const SPACING := 12
-## The most pixels a sign is shifted along the wall either way, a whole number, so tags do not sit
-## on the wall's grid. A blank cell has blank cells on both sides (`PosterWalls.cells_for_tags()`),
-## which leaves room for the 32-pixel sign shifted this far.
-const MOST_SHIFT := 6
+## The most pixels a sign is shifted along the wall either way, a whole number, so tags do not sit in line:
+## a sign stands on the bare wall between two parts, which leaves it no more.
+const MOST_SHIFT := 2
 
 ## Each place's front tile, by position on the list.
 var _tiles: Array[Vector2i] = []
