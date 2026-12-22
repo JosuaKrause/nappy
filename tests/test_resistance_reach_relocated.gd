@@ -155,8 +155,8 @@ func _test_day_eleven_puts_up_a_mast_near_the_mark_when_none_is_near(t: TestRunn
 func _test_a_scarred_mast_is_planned_again_only_where_the_day_leaves_it_room(t: TestRunner) -> void:
 	var map := DrawnStreetMap.drawn(_MAST_MAIN_ROAD, [], [], _MAST_HOME)
 	var run := _build_city_on_a_map_in_a_new_run(t, map)
-	var with_room := _city.map().tile_to_world(_MAST_ROOM_TILE)
-	var crowded := _city.map().tile_to_world(_MAST_HOME_TILE)
+	var with_room := _city.map().tile_to_world(_mast_room_tile())
+	var crowded := _city.map().tile_to_world(_mast_home_tile())
 	var scars: Array[Dictionary] = []
 	for foot: Vector2 in [with_room, crowded]:
 		scars.append({"id": DawnMasts.SILENCED_MAST, "position": foot, "since_day": 11})
@@ -182,8 +182,15 @@ func _silenced_mast_stands_at(foot: Vector2) -> bool:
 ## tile far from it and from the main road's masts, and a tile of the home block's own ground.
 const _MAST_MAIN_ROAD := 8
 const _MAST_HOME := Vector2i(3, 5)
-const _MAST_ROOM_TILE := Vector2i(20, 85)
-const _MAST_HOME_TILE := Vector2i(51, 80)
+
+## The street tile: the second row of the street running east-west at row 6, at the first column of the blocks after
+## the street running north-south at column 1.
+static func _mast_room_tile() -> Vector2i:
+	return Vector2i(Lattices.up().end_of(1), Lattices.across().start_of(6) + 1)
+
+## The home block's tile: three columns and four rows into it.
+static func _mast_home_tile() -> Vector2i:
+	return Lattices.game().block_rect(_MAST_HOME).position + Vector2i(3, 4)
 
 ## Whether the day just planned on the test city refuses a mast at `foot`: its tile closed, held or
 ## on the home block, or a district door's checkpoint within the gap and a mast's field of it

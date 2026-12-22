@@ -26,7 +26,7 @@ const METER_MAX := 100.0
 ## so a change to the length of a day cannot quietly make the street sufficient again.
 const SLEEPINESS_GAIN_WALKING := 0.42
 ## How much faster calm ground fills the meter than an ordinary street. A four-block zone is
-## **11.3s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
+## **14.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
 ##
 ## Deliberately generous once the park is reached, because **the day is meant to be lost on the
 ## way there and not in it.** That makes this the constant that decides whether a day is winnable
@@ -36,15 +36,15 @@ const SLEEPINESS_GAIN_WALKING := 0.42
 ##
 ## It also has to be visibly faster than the pavement, not merely faster. A small multiple of a
 ## rate nobody can see does not read as a reward at all.
-const SLEEPINESS_CALM_ZONE_MULTIPLIER := 21.0
+const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
 
 ## How much faster again a **small** calm area fills it, as a curve over the lot's size.
 ##
 ## The rate goes as `1 / sqrt(blocks)`, normalised so a `CALM_ZONE_BLOCKS`-square zone is the base:
-## **21x for four blocks (11.3s from empty), 29.7x for two (8.0s), 42x for one (5.7s)**.
+## **16x for four blocks (14.9s from empty), 22.6x for two (10.5s), 32x for one (7.4s)**.
 ##
 ## **It divides by the side and not by the area, because a lap is a length.** A four-block zone is
-## 22 tiles square and has a route through it; a single block is eight tiles across and has a lap
+## 27 tiles across and 26 up and has a route through it; a single block is ten tiles across and has a lap
 ## round it. Paying inversely to the *width* of a lot pays each of them about the same for a lap, so
 ## a small area stops being the weaker destination for a reason that has nothing to do with what it
 ## is for, and *which* calm area to head for stays a real question — which is `docs/CITY.md`'s own
@@ -207,7 +207,7 @@ const TILE_SIZE := 32
 # whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
 
 ## A block's side, in tiles.
-const BLOCK_SIZE := 8
+const BLOCK_SIZE := 10
 ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
 ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
 ## needle.
@@ -215,13 +215,13 @@ const SIDEWALK_WIDTH := 2
 ## How wide the road of a street running across the screen is, in tiles.
 const ROAD_TILES_ACROSS := 2
 ## How wide the road of a street running up the screen is, in tiles.
-const ROAD_TILES_UP := 2
+const ROAD_TILES_UP := 3
 ## The four widths, in px: one sidewalk and the road of a street running across the screen, and of
 ## one running up it.
-const SIDEWALK_PX_ACROSS := 64
-const ROAD_PX_ACROSS := 64
-const SIDEWALK_PX_UP := 64
-const ROAD_PX_UP := 64
+const SIDEWALK_PX_ACROSS := 72
+const ROAD_PX_ACROSS := 96
+const SIDEWALK_PX_UP := 80
+const ROAD_PX_UP := 128
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
@@ -292,8 +292,8 @@ const SIGNAL_SIDE_GREEN_SECONDS := 5.0
 ## **93% of arrivals green with the wave, 51% against it** — and 51% is chance, because the main
 ## green is 47% of the cycle.
 ##
-## **A two-way wave is not available at any price here.** It needs `cycle = 2·travel` = 5.7s, and
-## the side green plus its two ambers is 9.0s before the main road gets a second. Widening `travel`
+## **A two-way wave is not available at any price here.** It needs `cycle = 2·travel` = 7.1s, and
+## the side green plus its two ambers is 9.8s before the main road gets a second. Widening `travel`
 ## instead means a spine cruise under 100px/s, barely above a walk. Nor does another offset scheme
 ## do better on average: `θ = travel` buys one direction a perfect run and leaves the other at
 ## chance (72% overall), while `θ = cycle/2` puts *both* directions on a three-phase sweep at 47%
@@ -307,12 +307,12 @@ const MAX_CALM_BLOCKS := 7
 
 # ---------------------------------------------------- multi-block calm zones ---
 # A calm area has to be big enough to have a *route* through it. Progress requires motion —
-# standing still *drains* sleepiness — and a calm block is eight tiles across, which is jointly
+# standing still *drains* sleepiness — and a calm block is ten tiles across, which is jointly
 # sufficient for a **lap**: the player circles inside it until the meter fills. That is not a
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# two blocks and a street, 22 tiles, square — 704px, against a block's 256 — and a stretch
+# two blocks and a street, 928px across and 880 up, against a block's 320 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched
@@ -331,11 +331,11 @@ const CALM_ZONE_BLOCKS := 2
 ## rectangle — so a 2x1 is a lot of two blocks with the single street between them painted over.
 ##
 ## Both orientations are here on purpose. A city whose rectangles all run the same way is a rule
-## somebody learns once rather than a place, and the two are genuinely different to walk: a 22x8
+## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x10
 ## strip is a length with two ends, and which end you come in at is a route decision.
 ##
 ## The rate curve covers them without a case: `sleepiness_calm_multiplier` is `1 / sqrt` of the
-## block count, so two blocks fill in 8.0s against the square's 11.3s and a 2x1 pays for about one
+## block count, so two blocks fill in 10.5s against the square's 14.9s and a 2x1 pays for about one
 ## traverse of its long side, exactly as a square pays for one diagonal.
 const CALM_ZONE_SHAPES: Array[Vector2i] = [
 	Vector2i(CALM_ZONE_BLOCKS, CALM_ZONE_BLOCKS),
@@ -590,7 +590,7 @@ const BUMP_CLEAR_RADIUS := 19.0
 ## is a walker under a car.
 ##
 ## **Past `BUMP_CLEAR_RADIUS` and short of the other lane**: she is on the walker's own line when it steps over, so
-## more than the radius leaves her clear of it, and the lanes of a footway are 48px apart at the least, so it ends
+## more than the radius leaves her clear of it, and the lanes of a footway are 52px apart at the least, so it ends
 ## between them rather than on the line of somebody there.
 const BUMP_STEP_ASIDE := 32.0
 const BUMP_STEP_ASIDE_TIME := 2.5
@@ -692,16 +692,16 @@ const CAR_JUNCTION_SIGHT := 200.0
 ##
 ## **The radius is the city's geometry rather than a dial.** A turn is a circle on the ground between two lanes
 ## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
-## nearer of the two directions' lanes to its own curb: 16px on roads two tiles wide. That is a little over the
+## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over twice the
 ## car's own half width (`CAR_STRIKE_HALF_WIDTH`, 14px), under which an arc sweeps the body's inner flank backwards
 ## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
 ## radius or wider is refused, not squeezed.
 ##
-## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 25px of
-## road, so 60px/s spends 0.42s in it and the one over the far lane, a circle of 22, 0.58s — both long enough to watch, where
-## a car taking the same corner at its 130px/s cruise is through it in 0.19s and reads as the swap
+## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 50px of
+## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 54, 1.4s — both long enough to watch, where
+## a car taking the same corner at its 130px/s cruise is through it in 0.39s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
-## StreetLattice.tightest_turn()` is 225px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
+## StreetLattice.tightest_turn()` is 112px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
 ## never asked to corner harder than it can brake. It is also well over `CAR_STRIKE_MIN_SPEED`, so a
 ## turning car is still a lethal one and a junction is not a safe place to stand.
 ##
@@ -1086,8 +1086,8 @@ func signal_cycle_seconds(apart: float) -> float:
 func signal_main_green_seconds(apart: float, box: float) -> float:
 	return signal_cycle_seconds(apart) - SIGNAL_SIDE_GREEN_SECONDS - signal_amber_seconds(box) * 2.0
 
-## **The amber between the two arms of a junction whose box is `box` px long along the main road**: 2 s on a
-## box of 192 px.
+## **The amber between the two arms of a junction whose box is `box` px long along the main road**: 2.4 s on
+## a box of 240 px and 2.8 s on one of 288.
 ##
 ## It is a clearance period rather than a warning — the crossing arm stays red through it, and a car
 ## too close to stop is treated as already in the box — so it is as long as a car that commits as it
@@ -1098,7 +1098,7 @@ func signal_amber_seconds(box: float) -> float:
 	return _fair_with_a_spare((commits_at + box + CAR_STRIKE_HALF_LENGTH) / CAR_SPEED.x)
 
 ## **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in
-## its lane on a road `road_width` px wide**: 1.6 s on 64 px, 2.2 on 96 and 2.9 on 128, counted over the way a car
+## its lane on a road `road_width` px wide**: 2.2 s on 96 px and 2.9 on 128, counted over the way a car
 ## speeding up covers speeding up (`CarStrategy.travel_speeding_up()`). The crowd's cars
 ## (`Crowd._horn()`) and the cars of the events (`EventCarDriving`) alike, each asked for the road she
 ## stands on (`WorldMap.road_px_at()`). This is the traffic fairness contract, and

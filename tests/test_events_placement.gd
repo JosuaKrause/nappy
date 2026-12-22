@@ -206,11 +206,11 @@ func _test_the_day_is_placed_by_role(t: TestRunner) -> void:
 ## **A body narrow enough to move off the wall's own middle can still stay friction**, and
 ## `poster_crew` is the row that proves it: `AGAINST_THE_BUILDING` rather than `ANY` (a crew pastes
 ## posters at the wall it works on, not in the middle of the pavement) pins its 11px body to the
-## frontage lane's own tile centre, half that tile from the wall, spanning 5-27px of a 64px
-## band and leaving 37px to the kerb — over the 28px she needs — where centred it would have left
-## only 21px on each side. So the population below is one row across two days. `delivery_van` is a wall by
-## the same reading: parked on the middle of the band it leaves her 10px on each side, and on a street running across
-## 20px behind it (`SidewalkStance`).
+## frontage lane's own tile centre, half that tile from the wall, spanning 7-29px of a 72px
+## band and leaving 43px to the kerb — over the 28px she needs — where centred it would have left
+## only 25px on each side. So the population below is one row across two days. `delivery_van` is a wall by
+## the same reading: parked on the middle of the band it leaves her 18px on each side, and on a street running across
+## 27px behind it (`SidewalkStance`).
 ##
 ## **The second loop is independent of the scheduler's role on purpose**, re-deriving the edge-to-edge gap
 ## by hand rather than asking the scheduler for it, so a future row narrow enough to slip both
@@ -648,7 +648,7 @@ func _test_a_recipes_drawn_row_keeps_its_route_on_its_run(t: TestRunner) -> void
 ## this sample — it is still what a beat truncated beside a park would be answered by.
 ##
 ## **The walled count is small, and the arithmetic says it has to be.** `homeless_yeller` paces a
-## beat of eight tiles against a block of eight, so a beat laid anywhere on a
+## beat of a block's length against a block, so a beat laid anywhere on a
 ## street runs into the junction box at one end of it unless `PlanBuilder._along_street_path()`
 ## truncates it — at a closure, at a calm zone's absorbed corridor, or against the map's own margin.
 ## The walled case is that truncation, which is why the floor under it is *one* rather than a share:
@@ -883,7 +883,7 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 ## far side staying open answers a van and does not answer a row standing on the route's own side.
 ##
 ## **It is a shape the numbers make rather than a rare accident**, which is why it is worth a check
-## of its own: a sidewalk is 64px and most of the catalogue denies more than that from wherever it
+## of its own: a sidewalk is 72px or 80px and much of the catalogue leaves her no line along one from wherever it
 ## stands. The probe measured a row spanning a whole street breaking 39 routes in 97 cuts before any
 ## of these rules existed.
 ##
