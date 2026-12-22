@@ -1,7 +1,7 @@
 class_name BuildingFacade
 extends RefCounted
 ## **What shows on the front of one building**, as plain numbers: how wide and how high its wall
-## is, which of it another building's roof covers, where each window stands, where its
+## is, where another building's roof covers all of it, where each window stands, where its
 ## entrance and its shops are, what stands out from the wall, and what stands on the roof. The
 ## building answers it (`Building.facade()`) and the city's fronts find the one behind a sidewalk
 ## (`CityFronts.facade_behind()`), for whatever is drawn over a front without being part of it: the
@@ -104,8 +104,10 @@ func head() -> float:
 func roof_rows() -> int:
 	return _roof_rows
 
-## The stretches of the wall that are drawn, each as its west end and its east end, from the west: the
-## whole width, or what another building's roof leaves of it, and never past the wall's own end.
+## The stretches along the front whose wall shows up to its head, each as its west end and its east end, from
+## the west: the whole width but where another building's roof covers all of the wall, and never past the
+## wall's own end. Where a lower house's roof covers its lower floors alone, the stretch is there; which
+## floors show is told by `windows()`.
 func open_wall() -> Array[Vector2]:
 	var stretches: Array[Vector2] = []
 	for run in _open:

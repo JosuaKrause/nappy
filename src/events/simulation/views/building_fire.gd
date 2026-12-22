@@ -177,18 +177,15 @@ func _light_the_windows(facade: BuildingFacade) -> void:
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return a.y > b.y if a.y != b.y else a.x > b.x)
 	var style := "window_tall" if facade.has_tall_windows() else "window"
-	var bays := {}
 	for cell in cells:
-		bays[cell.x] = true
-	for cell in cells:
-		var kind := _kind_of(cell, not bays.has(cell.x + 1), cells.size() >= _QUIET_FROM)
+		var kind := _kind_of(cell, not windows.has(cell + Vector2i.RIGHT), cells.size() >= _QUIET_FROM)
 		_pieces.append(Piece.new(StringName("%s_%s" % [style, kind]), windows[cell],
 				3 * cell.x + 2 * cell.y))
 
 ## Which of the four window fires burns in the window `cell`, its bay and its floor: two big flames,
 ## a small one, and a window that only burns inside. What looks like chance and is always the same.
-## **No big flame in the `last` bay before the wall ends**, or another building's roof covers it,
-## since the wind would carry it past the wall. A window that only burns inside never has another
+## **No big flame in the `last` window of a floor**, where the wall ends or another building's roof covers
+## it, since the wind would carry it past the wall. A window that only burns inside never has another
 ## beside it or over it, and a front with few windows has none (`may_be_quiet`).
 static func _kind_of(cell: Vector2i, last: bool, may_be_quiet: bool) -> String:
 	if may_be_quiet and (2 * cell.x + 2 * cell.y + 3 * cell.x * cell.y) % 6 == 2:
