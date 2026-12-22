@@ -6,7 +6,8 @@ extends RefCounted
 ## went by her in the traffic's turn, so a crosswalk with traffic can be found headless before one is drawn.
 ##
 ## Not a suite: it draws rather than asserts. `CLIP_AT` is which crosswalk, counted from her door (0 the nearest), and `CLIP_SETTLE`
-## how many seconds the traffic runs before she comes to the curb:
+## how many seconds the traffic runs before she comes to the curb. With `CLIP_STEPS=1` she does not wait for the second time: in the
+## traffic's turn she runs out in front of the first car that goes past her, and the clip begins two seconds before that turn.
 ##
 ##     CLIP_AT=2 CLIP_SETTLE=16 godot --path . --resolution 1280x720 --write-movie <folder>/f.png --fixed-fps 30 \
 ##             res://tests/tests.tscn -- probes/plush_lark_curb_clip.gd
@@ -49,8 +50,18 @@ func run(t: TestRunner) -> void:
 	await _pass(t, float(OS.get_environment("CLIP_SETTLE")))
 	print("CLIP begins %d at %s" % [Engine.get_frames_drawn(), ends[0]])
 	_her.reset_at(ends[0], over)
-	await _pass(t, CrosswalkWish.HOLDS_SECONDS)
+	var steps_out := OS.has_environment("CLIP_STEPS")
+	await _pass(t, CrosswalkWish.HOLDS_SECONDS - (2.0 if steps_out else 0.0))
 	print("CLIP cars that stand by her %d" % _cars(true))
+	if steps_out:
+		print("CLIP begins %d at %s" % [Engine.get_frames_drawn(), ends[0]])
+		await _pass(t, 2.0)
+		await _step_out_in_front_of_a_car(t, over, ends[1])
+		print("CLIP ends %d" % Engine.get_frames_drawn())
+		booted.free_all()
+		seat.end()
+		t.check(true, "ran")
+		return
 	var before := {}
 	var past := 0
 	for tick in roundi(CrosswalkWish.GOES_SECONDS / TICK):
@@ -78,6 +89,46 @@ func run(t: TestRunner) -> void:
 	booted.free_all()
 	seat.end()
 	t.check(true, "ran")
+
+## She runs over the road from the moment a car that drives has her between `STEP_FROM` and `STEP_UNTIL` px in front of its middle, in
+## whichever lane. Prints how fast it was then, where it stood for her, and whether any of her ground met a front or side that moved.
+const STEP_FROM := 25.0
+const STEP_UNTIL := 48.0
+## One that only sets off from its line is no car that goes past her: it is at least this fast, in px/s.
+const DRIVES_AT := 50.0
+
+func _step_out_in_front_of_a_car(t: TestRunner, over: Vector2, far_curb: Vector2) -> void:
+	var passes: CrowdAgent = null
+	for tick in roundi(CrosswalkWish.GOES_SECONDS / TICK):
+		await t.get_tree().physics_frame
+		for agent in _crowd.agents():
+			var to_her := _her.global_position - agent.position
+			var ahead := to_her.dot(agent.heading())
+			if agent.lane().kind() == CrowdAgent.Kind.CAR and agent.speed() >= DRIVES_AT and absf(agent.heading().dot(over)) < 0.1 \
+					and absf(to_her.dot(over)) < 130.0 and ahead > STEP_FROM and ahead < STEP_UNTIL:
+				passes = agent
+		if passes != null:
+			break
+	if passes == null:
+		print("CLIP no car went past her")
+		return
+	print("CLIP steps out %d, %.0f px in front of a car at %.0f px/s, %.0f px over the road from her" % [Engine.get_frames_drawn(),
+			(_her.global_position - passes.position).dot(passes.heading()), passes.speed(), (passes.position - _her.global_position).dot(over)])
+	var keys := "move_right" if over.x > 0.5 else "move_left" if over.x < -0.5 else "move_down" if over.y > 0.0 else "move_up"
+	var touch := VehicleTouch.new(passes.shape())
+	var stood_after := -1
+	Input.action_press(keys)
+	for tick in 240:
+		await t.get_tree().physics_frame
+		if stood_after < 0 and passes.speed() < 1.0:
+			stood_after = tick
+			print("CLIP it stands %d ticks later, her %.0f px in front of its middle" % [tick, (_her.global_position - passes.position).dot(passes.heading())])
+		if passes.speed() >= 1.0 and touch.side_touched(passes.position, passes.heading(), _her.ground()) == VehicleTouch.Touched.FRONT_OR_SIDE:
+			print("CLIP touched by it at %.0f px/s" % passes.speed())
+		if (_her.global_position - far_curb).dot(over) >= 0.0:
+			break
+	Input.action_release(keys)
+	await _pass(t, 2.0)
 
 func _pass(t: TestRunner, seconds: float) -> void:
 	for tick in roundi(seconds / TICK):

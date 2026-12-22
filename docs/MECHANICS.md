@@ -662,11 +662,11 @@ horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike,
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
 gives way where the crowd's cars do**: it stops short of a zebra she wants to cross at on any street
-but the main road, and at a red light, and drives on only once she is out of its lane or beyond its
+but along the main road, and at a red light, and drives on only once she is out of its lane or beyond its
 warning — so the zebra below stays the safe way over with a patrol on the street too.
 
 **On the main road the light is the contract, and with the power out the horn is.** The spine's
-traffic does not give way at a zebra, so what stands between her and a hard fail there is the length
+traffic does not give way at a zebra (a car that turns onto it does, below), so what stands between her and a hard fail there is the length
 of the side street's green (`tests/test_tuning_fairness.gd`'s signals check). On the last night, after the blackout, the
 lights are dead: a spine junction is negotiated the way a side street's is, and crossing the spine
 is kept by the same two things every other street's carriageway is — the paint and the horn. The
@@ -736,11 +736,20 @@ Five rules, and they are separable:
   where it is, on the paint too**, and goes on once she is behind it or walks off beside it. A car that stands on the
   paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
 - **Where her stroller, turned to the road or a step from it, would be in a car's way, that lane waits for as long as she
-  stands there** (`Crowd._waited_for_at()`): facing the road, within 8 px of the curb's edge on a street running up the
-  screen and 16 px on one running across. She looks like somebody about to cross.
+  stands there** (`Crowd._waited_for_at()`): facing the road, up to 7 px from the curb's edge on a street running up the
+  screen and 15 px on one running across, and with her stroller along the curb up to 3 px and 11 px. She looks like
+  somebody about to cross.
 - **An event car stands at once, so it only stops**: for her step off the curb at the crosswalk it is going over, and for
-  no other. **And a car that turns off in a junction is not held there by her at the crosswalk past it**: it never comes to that
-  paint.
+  no other.
+- **A car that turns in a junction owes her the crosswalk it turns onto**, exactly as one that goes straight on owes her the
+  one past the junction (`GiveWay.owes_her_the_crosswalk_past()`): it waits for her before the junction, and in the traffic's turn it
+  takes its arc no faster than it can stand from. The crosswalk straight past the junction does not hold it, since it never
+  comes to that paint.
+- **What turns onto the main road gives way there too**, though what drives along the main road does not
+  (`GiveWay.owes_her_way()`): it turns on the side street's green, which is the green she crosses the main road on. It
+  waits while she is on that crosswalk or walks to it. Standing at the main road's curb is no wish to cross, since her
+  light tells her when, so there it passes her slowly instead of waiting its five seconds; only where her stroller would
+  be in its way does it wait for as long as she stands there.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody

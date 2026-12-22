@@ -140,12 +140,20 @@ meet the car as well as over it; all of her ground, the stroller turned to the r
 middle; the car's side until its tail is past her, and not its middle; and the pace of the tick before her step, since the
 pace it may have shrinks as she comes. Where that leaves a car no pace at all, her stroller in its way the moment she
 turns, it waits for her for as long as she stands there: the one case that holds a car for good for somebody on the
-sidewalk. **The pass is only for a crosswalk the car goes over** (`Crowd._turns_off_before()`): asked of its line straight on,
-a car about to turn off in a junction stands in it for somebody on the crosswalk past it. `tests/test_crosswalk_step_out.gd` holds the pass, at a walk and a run, straight across and turned up to 45
-degrees either way, beside each lane; `tests/probes/plush_lark_step_out.gd` asks thousands of steps more, up to 75 degrees.
+sidewalk. **The wait and the pass are for the crosswalk the car's way goes over** (`Crowd._goes_over_the_crosswalk()`), the one it
+turns onto included: asked of the street it drives along now, a car about to turn stands in the junction for somebody on the
+crosswalk straight past it, and strikes her on the one it turns onto. So both are asked of the way it will really drive
+(`GiveWay.owes_her_the_crosswalk_past()`, `CarStrategy._nearest_on_its_turn()`), through the arc and after it.
+**A car that turns onto the main road gives way there as well**, since a side street's green is the green she crosses the main
+road on; a car that has landed is still coming out of the junction over that crosswalk (`LaneMover.Lane.has_just_turned_in()`),
+so asking only while it turns lets it go at the paint. `tests/test_crosswalk_step_out.gd` holds the pass before a junction and
+`tests/test_crosswalk_step_out_past_a_junction.gd` past one, straight on and turning, at a walk and a run, straight across and
+turned up to 45 degrees either way; `tests/test_event_car_step_out.gd` asks the events' cars, and
+`tests/probes/plush_lark_step_out.gd` thousands of steps more, up to 75 degrees.
 
 **The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic on the
-spine does not give way at a zebra — what stops it is the light — so the thing standing between her
+spine does not give way at a zebra — what stops it is the light, and only a car that turns onto the spine owes her its
+crosswalk — so the thing standing between her
 and a hard fail is the length of the **side street's** green, and `tests/test_tuning_fairness.gd`'s
 signals check states it in the same shape: long enough to walk the carriageway with the doubled
 margin.

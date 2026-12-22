@@ -17,7 +17,7 @@ rather than stands.
 ## It gives way where the crowd's cars do
 
 This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car
-gives way short of a zebra she wants to cross at (`WhereSheIs.wants_to_cross_at()`, the crowd's own answer, `CrosswalkWish`) off the main road, and at a red light, so the zebra
+gives way short of a zebra she wants to cross at (`WhereSheIs.wants_to_cross_at()`, the crowd's own answer, `CrosswalkWish`) but along the main road, and at a red light, so the zebra
 stays the safe way over, and **never inside a junction box**: for a zebra beyond the box it holds at
 the box's entry line, since a car standing there holds up the crossing street: the crowd's cars stop short of a standing event car in their lane (`CarStrategy.road_before_a_figure()`). **Decide that before the nose
 reaches the box**, from the box's own sight and wherever she waits along that zebra: a car that
@@ -27,7 +27,11 @@ stands there. One already in the box drives on past somebody who only stands at 
 crosswalk stands where it is on the tick she steps out in front of it**, on the paint too, or could be against its side
 within the next (`VehicleTouch.seconds_until_beside()`). **That stop is for the crosswalk it goes over alone**
 (`EventCarDriving._passes_her_at_her_crosswalk()`): asked without a reach, it stands a car wherever it is on her street,
-blocks away and inside junctions, for as long as she is on any crosswalk of it.
+blocks away and inside junctions, for as long as she is on any crosswalk of it. **Round a corner the crosswalk is the one it
+turns onto** (`EventRouteWalk.next_street()`, `EventCarDriving._room_on_a_corner()`), on the main road as well, whose own traffic
+gives way to nobody: it holds before the junction for her there, and on the corner's pieces stands before she could touch it.
+**Every corner of its route is asked for, not only the first**: a car that has come round one is on a street it turned onto, and
+an answer that names that street as the next one hides the corner after it.
 
 ## Seven traps
 

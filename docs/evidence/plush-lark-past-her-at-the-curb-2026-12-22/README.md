@@ -4,14 +4,18 @@
 crosswalk with her stroller off the road. For five seconds a car waits for her; then it goes past her; the next one
 waits, she crosses, and it drives on.
 
-**How it was made.** `CLIP_AT=2 CLIP_SETTLE=20` and `tests/probes/plush_lark_curb_clip.gd` (its header has the whole
+`a-step-out-in-front-of-a-car.webp`: 6 seconds of the game, half size, 12 pictures a second. In the traffic's turn she runs out from the
+curb with a car 45 px short of her that drives at 104 px/s. It stands 7 ticks of 30 a second later, its nose over the edge of the
+crosswalk, and she goes on over. Made as the other, with `CLIP_STEPS=1 CLIP_AT=2 CLIP_SETTLE=23`, on 21d4909a312b3e456e78838be972b61a6db3c745.
+
+**How the first was made.** `CLIP_AT=2 CLIP_SETTLE=20` and `tests/probes/plush_lark_curb_clip.gd` (its header has the whole
 command), seed 4242, day 2, the third nearest crosswalk to her door, 1280x720 at 30 frames a second, on the game of
 commit fe19b96aa4b6e823adb2468b17fe2b5e26ab4aa9. The traffic is the day's own, and another run of the same command can meet
 other cars. She is put at the curb and walked over by the probe.
 
 **What it does not show.** `--invincible` is on, which stands the day's clock still too: in a played day the baby's
-crying would end it before she has stood there so long. It shows no step off the curb in front of a car that drives:
-that is `steps-and-walkers.txt`'s and `tests/test_crosswalk_step_out.gd`'s to say.
+crying would end it before she has stood there so long. One step off the curb is one step:
+what any other meets is `steps-and-walkers.txt`'s and `tests/test_crosswalk_step_out.gd`'s to say.
 
 **The film the player answered** (inbox #2601 in misty-hare) is of the first pass, at
 ef011ebc09a6f33076abc3bdfdc9fb4f5a13dc3d. In the same scene a car went by her at 110 to 125 px/s there and at about 105 on the
@@ -43,5 +47,10 @@ junction.
   fe19b96aa4b6e823adb2468b17fe2b5e26ab4aa9, how often she was struck or touched by a car that moved, a line a way.
   `lanes-5-px-further` (`STEP_CASES=80 STEP_SEED=5`): the same at 78a192cd99187c2b6d9fc4f3ed11ddb8357d84da, with the road lanes' lines moved 5 px toward the middle of
   the road by hand, which is in no commit.
+- `past-a-junction` (`STEP_OVER=1 STEP_CASES=60 STEP_SEED=21`) and `onto-the-main-road` (`STEP_LIGHTS=1 STEP_CASES=100 STEP_SEED=21`, the cars
+  that turn out of the street across): the same probe at 21d4909a312b3e456e78838be972b61a6db3c745, a car that goes straight over a junction or turns in it, a line a way and a light.
+  `onto-the-main-road-on-main` (`STEP_CASES=150`): its strikes on `main` at 6527fcf1c76b, where the rig cannot ask for touches.
+- `two-greens`: `tests/probes/plush_lark_turns_at_a_light.gd`, how many of 7 cars that all turn onto the main road get through in each of two
+  greens of a side street, by what she does at that crosswalk. The first line's 6 is of a rig just built and not repeated by any other.
 - `walkers-main` and `walkers-branch`: `tests/probes/plush_lark_walkers_on_the_paint.gd`, a minute a day with her at the curb, how
-  often the crowd's cars drive through its walkers on a crosswalk, `main`'s game before the pass against this one's.
+  often the crowd's cars drive through its walkers on a crosswalk, `main`'s game before the pass against this one's, which 21d4909a312b3e456e78838be972b61a6db3c745 repeats to the last number.
