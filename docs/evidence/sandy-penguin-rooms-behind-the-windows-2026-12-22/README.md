@@ -19,6 +19,34 @@ costs, below, is worked out and not measured.
 | `second-front.png`, `second-front-twice.png` | A front of three floors, every lamp off, the house door's too, and under it with half its windows lit. The second column from the west is kitchens and the third bathrooms on every floor; the others change more |
 | `front-moving.gif` | The half lit front for 12 seconds, twice as large: a television, curtains in a draft, a light that goes on, a cat's tail |
 
+## Four rooms modelled whole
+
+The player turned down the rooms and the movements below, since things stood behind the glass to be seen, and asked for a proper room to be
+modelled first (inbox #2633). `third-four-whole-rooms.png` shows four such rooms, for them to judge before more are made:
+each room with its front wall, its curtains and its ceiling taken away, and beside it its window lit and dark, four times as large
+and at the game's size. **None of the four is installed**: the pictures in `art/illustrated/house-fronts/` are those of `rooms.py`.
+
+| Room | Size | Where things stand | What the window shows |
+|---|---|---|---|
+| Kitchen | 2.5 by 3.6 m | sink under the window, counter, stove and refrigerator on the east wall, a table for two on the west one, a lamp at the ceiling | the sink and the tiled floor |
+| Bathroom | 2.5 by 2.8 m | tub on the west wall, toilet and sink on the east one, a lamp over the mirror; the lower sash frosted | the frosted glass and the floor over it |
+| Living room | 5 by 4.1 m, two windows | sofa on the west wall, the television on a chest on the east one, a rug and a low table between them, shelves | the television's light on the rug and the table, never its screen |
+| Bedroom | 5 by 3.6 m, two windows | bed with its head on the east wall, a lamp beside it, wardrobe opposite, chest of drawers | the bed across, and a strip of the rug |
+
+The rooms are 3 m high, since the window's head is 2.7 m over the floor. The camera looks down 40 degrees, so a window shows the floor
+between about 1.2 and 3.2 m behind it and what stands there, and never a wall higher up, a ceiling or a lamp. For the same reason the
+glass mirrors the street and no sky. The frosted pane has one color with the lamp on and another with it off, chosen by hand, since the
+renderer gives a thing one color. The rooms seen whole are finer than anything the game draws.
+
+Made with Blender 5.2.5 LTS from 379fa1b5fb5734cc06e3533c2da8598b99616e2b (`refs/pull/2629/head`); rendered twice, the eight windows were the
+same bytes.
+
+```bash
+here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
+blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/proper_rooms.py -- --out /tmp/rooms --card
+uv run python $here/proper_sheet.py --rooms /tmp/rooms --out /tmp/sheet.png
+```
+
 ## The looks
 
 | Kind | Looks | Which are new |
