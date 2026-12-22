@@ -1,15 +1,17 @@
 extends RefCounted
 ## Evidence probe for speckled-wombat, touching a car: the real game booted on a day with its own traffic, her steered by
-## the keys a player presses, in two takes. **In front**: a car stops for her at a crosswalk, she walks up against its
-## nose and stands there, and it sets off once she is back on the sidewalk. **Behind**: a car stands at the light of the
-## main road, she walks up against its back, and it drives off from her at the green. `CLIP` lines give each take's
-## drawn frames and say whether the day would have been lost, which it must not.
+## the keys a player presses, one take a run (`CLIP_TAKE`). **front**: a car stops for her at a crosswalk, she walks up
+## against its nose and stands there, and it sets off once she is back on the sidewalk. **behind**: a car stands at the light of the
+## main road, she walks up against its back, and it drives off from her at the green. **lethal**: she walks off the curb
+## between two crosswalks in front of a car that drives, which ends the day, so this one is played without `--invincible`.
+## `CLIP` lines give a take's first and last drawn frame and what ended the day, if anything did: which car, with every
+## car near her as it was that tick.
 ##
 ## Not a suite: it draws rather than asserts. `CLIP_AT` is which crosswalk, counted from her door (0 the nearest),
 ## `CLIP_SETTLE` how many seconds the traffic runs before she comes to the curb, `CLIP_BLOCK` which of the main road's
 ## junctions, from the north:
 ##
-##     CLIP_AT=2 CLIP_SETTLE=16 CLIP_BLOCK=4 godot --path . --resolution 1280x720 --write-movie <folder>/f.png \
+##     CLIP_TAKE=front CLIP_AT=2 CLIP_SETTLE=20 godot --path . --resolution 1280x720 --write-movie <folder>/f.png \
 ##             --fixed-fps 30 res://tests/tests.tscn -- probes/speckled_wombat_clip.gd
 
 const Seat := preload("res://tests/seat.gd")
@@ -29,20 +31,24 @@ var _t: TestRunner
 func run(t: TestRunner) -> void:
 	_t = t
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
-	var booted: Boot.Booted = await seat.boot(t, "user://speckled_wombat_clip.json",
-			["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"])
+	var take := OS.get_environment("CLIP_TAKE")
+	var flags := ["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause"]
+	if take != "lethal":
+		flags.append("--invincible")
+	var booted: Boot.Booted = await seat.boot(t, "user://speckled_wombat_clip.json", flags)
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)
 	var city := Boot.city(booted.main)
 	_crowd = RunCity.crowd(city)
 	EventBus.hard_fail_triggered.connect(_say_what_was_lost)
 	_her = Boot.player(booted.main)
-	t.get_tree().physics_frame.connect(_note_the_cars)
-	if OS.get_environment("CLIP_TAKE") != "behind":
-		await _in_front(city.map())
-	if OS.get_environment("CLIP_TAKE") != "front":
-		await _behind(city.map())
-	t.get_tree().physics_frame.disconnect(_note_the_cars)
+	match take:
+		"front":
+			await _in_front(city.map())
+		"behind":
+			await _behind(city.map())
+		"lethal":
+			await _off_the_curb(city.map())
 	EventBus.hard_fail_triggered.disconnect(_say_what_was_lost)
 	booted.free_all()
 	seat.end()
@@ -63,23 +69,42 @@ func _say_what_was_lost(why: String) -> void:
 		print("CLIP   %s at %s heading %s speed %.1f turning %s%s%s" % [agent.get_instance_id(), agent.position, agent.heading(),
 				agent.speed(), agent.is_turning(), parts, "  <- struck" if agent == striker else ""])
 
-	for line: String in _way_here.get(striker.get_instance_id(), []):
-		print("CLIP   the striker before: ", line)
 
-## What each car near her did, a line a tick, by the car: read when one strikes her.
-var _way_here: Dictionary[int, Array] = {}
+func _off_the_curb(map: CityMap) -> void:
+	var ends: PackedVector2Array = CURBS.new()._crosswalks(map)[int(OS.get_environment("CLIP_AT"))]
+	var over := ends[0].direction_to(ends[1])
+	var curb := ends[0] - over * 16.0
+	for along: Vector2 in [over.orthogonal(), -over.orthogonal()]:
+		var beside := ends[0] + along * 6.0 * Tuning.TILE_SIZE
+		if map.tile_at(map.world_to_tile(beside)) == GameEnums.TileType.SIDEWALK \
+				and map.tile_at(map.world_to_tile(beside + over * Tuning.TILE_SIZE * 1.5)) == GameEnums.TileType.ROAD:
+			curb = beside - over * 16.0
+	_her.reset_at(curb, over)
+	await _pass(float(OS.get_environment("CLIP_SETTLE")))
+	for tick in 900:
+		await _t.get_tree().physics_frame
+		if _is_one_coming():
+			break
+	print("CLIP lethal begins %d" % Engine.get_frames_drawn())
+	for tick in 60:
+		_press(over * 10.0)
+		await _t.get_tree().physics_frame
+		if _crowd.car_that_struck_her() != null:
+			break
+	_press(Vector2.ZERO)
+	await _pass(3.0)
+	print("CLIP lethal ends %d" % Engine.get_frames_drawn())
 
-func _note_the_cars() -> void:
-	if _her == null or not is_instance_valid(_her):
-		return
+## Whether a car at its speed is as far from her along its lane as it drives while she walks into it.
+func _is_one_coming() -> bool:
 	for agent in _crowd.agents():
-		if agent.lane().kind() != CrowdAgent.Kind.CAR or agent.position.distance_to(_her.global_position) > 500.0:
-			continue
-		var lines: Array = _way_here.get_or_add(agent.get_instance_id(), [])
-		lines.append("%s speed %.1f gap %.1f horn %s her %s v %s" % [agent.position, agent.speed(), _apart(agent), agent.mood().is_startled(),
-				_her.global_position, _her.velocity])
-		if lines.size() > 75:
-			lines.pop_front()
+		var to_her := _her.global_position - agent.position
+		var ahead := to_her.dot(agent.heading())
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and agent.speed() > 90.0 and not agent.is_turning() \
+				and ahead > agent.speed() * 0.75 and ahead < agent.speed() * 0.95 \
+				and absf(to_her.dot(agent.heading().orthogonal())) < 75.0:
+			return true
+	return false
 
 func _in_front(map: CityMap) -> void:
 	var ends: PackedVector2Array = CURBS.new()._crosswalks(map)[int(OS.get_environment("CLIP_AT"))]
@@ -90,25 +115,34 @@ func _in_front(map: CityMap) -> void:
 	print("CLIP in front begins %d" % Engine.get_frames_drawn())
 	await _walk_to(curb, 60)
 	var car: CrowdAgent = null
-	for tick in 400:
+	for tick in 900:
 		await _t.get_tree().physics_frame
 		car = _a_car_that_stands(func(one: CrowdAgent) -> bool:
 			var to_her := _her.global_position - one.position
-			return absf(to_her.dot(one.heading())) < 110.0 and to_her.dot(one.heading()) > 0.0 \
-					and absf(to_her.dot(one.heading().orthogonal())) < 60.0)
+			return absf(one.heading().dot(over)) < 0.5 and to_her.dot(one.heading()) < 130.0 and to_her.dot(one.heading()) > 0.0 \
+					and absf(to_her.dot(one.heading().orthogonal())) < 90.0)
 		if car != null:
 			break
 	if car == null:
 		print("CLIP no car stopped for her")
+		_say_what_was_lost("nothing")
 		return
-	await _walk_to(car.position + car.heading() * 62.0, 90)
+	# Round its corner and back the same way.
+	var before_it := car.position + car.heading() * 72.0
+	await _walk_to(before_it - over * absf((car.position - _her.global_position).dot(over)), 60)
+	await _walk_to(before_it, 60)
 	await _walk_against(car, -car.heading(), 60)
 	print("CLIP at its nose, %.1fpx apart, its speed %.1f" % [_apart(car), car.speed()])
-	await _pass(2.0)
+	await _pass(1.0)
 	print("CLIP still there, its speed %.1f" % car.speed())
-	await _walk_to(curb - over * 20.0, 90)
+	await _walk_to(before_it, 30)
+	await _walk_to(before_it - over * 95.0, 60)
 	var left := car.position
-	await _pass(3.0)
+	# It may have the crossing street's cars to wait for.
+	for tick in 300:
+		await _t.get_tree().physics_frame
+		if car.position.distance_to(left) > 150.0:
+			break
 	print("CLIP in front ends %d, the car has driven %.0fpx" % [Engine.get_frames_drawn(), car.position.distance_to(left)])
 
 func _behind(map: CityMap) -> void:
@@ -118,13 +152,16 @@ func _behind(map: CityMap) -> void:
 	var walk := streets.start_px(road) + streets.sidewalk_px() - 24.0
 	_her.reset_at(Vector2(walk, others.start_px(int(OS.get_environment("CLIP_BLOCK"))) - 90.0), Vector2.DOWN)
 	var car: CrowdAgent = null
+	# One that has only now come to a stand, so that the light is red for a while yet.
+	var driving: Array[CrowdAgent] = []
 	for tick in 1800:
 		await _t.get_tree().physics_frame
 		car = _a_car_that_stands(func(one: CrowdAgent) -> bool:
-			return one.position.distance_to(_her.global_position) < 130.0 \
+			return driving.has(one) and one.position.distance_to(_her.global_position) < 130.0 \
 					and one.heading().is_equal_approx(Vector2.DOWN) and _has_nobody_behind(one))
 		if car != null:
 			break
+		driving = _crowd.agents().filter(func(one: CrowdAgent) -> bool: return one.speed() >= 1.0)
 	if car == null:
 		print("CLIP no car stood at the light")
 		return
