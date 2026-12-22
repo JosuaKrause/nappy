@@ -172,6 +172,11 @@ var _pause: PauseScreen
 var _loss_hold: LossHold
 ## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
 var _loss_reason: LossReason
+## The grey the world stays in behind a loss's screen, or null while no such screen is up
+## (`_keep_the_world_grey_behind_a_loss()`).
+var _loss_screen_grey: LossDrain
+## Whether the screen-edge badges were up when the loss's screen took them down.
+var _edge_was_up_before_the_loss := false
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
@@ -907,6 +912,7 @@ func _make_player() -> Stroller:
 	var player: Stroller = STROLLER.instantiate()
 	player.use_atlas(_sitting.atlas())
 	player.draw_as_father(_run.header().parent_is_father())
+	player.step_at(config.step_rate())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
 	player.use_a_steady_camera(config.forces_steady_camera() or DisplayServer.get_name() == "headless")
 	var baby := player.get_node("Baby") as Baby
@@ -1361,6 +1367,7 @@ func _finale_start_position() -> Vector2:
 func _connect_summary_and_pause_signals() -> void:
 	_summary.continued.connect(_on_summary_continued)
 	_summary.restart_requested.connect(_restart_run)
+	_summary.screen_changed.connect(_keep_the_world_grey_behind_a_loss)
 	_pause.quit_requested.connect(_quit)
 	_pause.restart_requested.connect(_restart_run)
 
@@ -1989,7 +1996,7 @@ func _exit_tree() -> void:
 	if _sitting:
 		_sitting.atlas().release_the_loading_moments()
 
-## Gets the Compatibility renderer to compile the halo, shoreline and lost-day grey shader programs
+## Gets the Compatibility renderer to compile the halo, shoreline, sea wall and lost-day grey shader programs
 ## before their first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
 ## pipeline cache is a Forward+/Mobile (RenderingDevice) feature, and the engine's own proposal
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
@@ -1997,7 +2004,9 @@ func _exit_tree() -> void:
 ## halo material, the lost-day grey and the south water's lines (`SouthWaterTile.lines_material()`, the material its
 ## tile draws with), then are freed after the frame reaches the renderer. Their shader outputs are
 ## transparent (the water's draws a transparent colour its shader multiplies in), so the boot
-## cannot flash either probe even though both sit inside the visible canvas.
+## cannot flash either probe even though both sit inside the visible canvas. The sea wall's shaders
+## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
+## small viewport of their own, which nothing shows.
 ##
 ## **At `ground`, not off in the distance.** A canvas item outside the camera's visible rect is
 ## culled before it reaches the renderer — see M139, "one atlas for the crowd", on why an
@@ -2034,6 +2043,19 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	_pauses_with_the_game(water_probe)
 	water_probe.queue_redraw()
 
+	var wall_probe := SubViewport.new()
+	wall_probe.name = "SeaWallWarm"
+	wall_probe.size = Vector2i(2, 2)
+	wall_probe.gui_disable_input = true
+	wall_probe.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for drawing in SeaWallSplash.warm_materials():
+		var cover := ColorRect.new()
+		cover.size = Vector2(wall_probe.size)
+		cover.material = drawing
+		wall_probe.add_child(cover)
+	add_child(wall_probe)
+	_pauses_with_the_game(wall_probe)
+
 	# The grey a lost day's beat reads the screen with: it draws the pixel under it as it is.
 	var grey_probe := Node2D.new()
 	grey_probe.name = "GreyWarm"
@@ -2048,6 +2070,7 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	await get_tree().process_frame
 	halo_probe.queue_free()
 	water_probe.queue_free()
+	wall_probe.queue_free()
 	grey_probe.queue_free()
 
 ## The developer's furniture over the run — see `DebugReadout`, which is handed the run's
@@ -2421,6 +2444,32 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 		_loss_reason = null
 		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
+
+## **The world is grey for as long as a loss's screen is up** (`DaySummary.shows_a_loss()`: a lost
+## day, a lost section of the escape, `GAME OVER`), with a `LossDrain` of its own that goes up as the
+## screen does, in the same call the beat ends in, so no frame in colour comes between them. It
+## follows the screen rather than the beat, so every way to another screen or to the walk gives the
+## colour back, the ending that follows a last nerve keeps it, and a `GAME OVER` reached with no beat
+## has it too. A scene reload (the restart, a normal run back at its checkpoint) frees it with this
+## node. The screen's panel and the HUD are on layers above it and keep their colour; the cause's own
+## picture and the corners' vignette are the beat's and end with it. The screen-edge badges, which are
+## a layer above the grey and are down through the beat, stay down as long as it does.
+func _keep_the_world_grey_behind_a_loss() -> void:
+	var wanted := _summary.shows_a_loss()
+	if wanted == (_loss_screen_grey != null):
+		return
+	if wanted:
+		_loss_screen_grey = LossDrain.new()
+		_loss_screen_grey.drain_to(1.0)
+		add_child(_loss_screen_grey)
+		if _edge_layer:
+			_edge_was_up_before_the_loss = _edge_layer.visible
+			_edge_layer.visible = false
+	else:
+		_loss_screen_grey.free()
+		_loss_screen_grey = null
+		if _edge_layer:
+			_edge_layer.visible = _edge_was_up_before_the_loss
 
 ## What the beat on a lost day marks and takes away: every source in the world, and the one behind
 ## `end`'s cause among them (none when no one thing caused it).

@@ -7,7 +7,8 @@ shader_type canvas_item;
 //
 // The screen texture is the one thing a canvas item can read of what is already drawn on the
 // Compatibility renderer (the desktop's and the Web build's alike): one copy of the back buffer
-// when the layer is first drawn, which is why the layer exists only for the beat.
+// when the layer is first drawn, which is why a layer exists only while the grey is wanted: for the
+// beat, and behind a loss's screen while it is up.
 
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
 // How much of the colour is gone, from 0 to 1.

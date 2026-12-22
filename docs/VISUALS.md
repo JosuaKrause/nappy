@@ -30,7 +30,7 @@ reads as the same person pushing the stroller. The female presentation wears red
 presentation has short brown hair and a blue overshirt. A run selects one with equal probability
 from an independent seeded stream, before its player is placed; days and state changes only read it.
 Carrying uses three distinct poses in four phases: open, together, opposite open, together, and
-stopping selects the together pose. Pushing uses eight pictures of the walk, eight of the run and one standing.
+stopping selects the together pose. Pushing uses 32 pictures of the walk, eight of the run and one standing.
 
 ## Reference roles
 
