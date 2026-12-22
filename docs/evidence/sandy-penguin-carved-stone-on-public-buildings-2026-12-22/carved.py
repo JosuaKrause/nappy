@@ -15,7 +15,7 @@ on its picture and how many bays it takes, in the form of `places.json`.
 What is carved is after four photographs of `docs/reference/`: `facade-art-deco-heads-01.jpg` (the two heads, the ox
 skull between garlands and wheels), `facade-terracotta-cornice-01.jpg` (the lions on the ledge, the wreaths round their
 shields, the row of leaves) and `facade-art-deco-parapet-carvings-01.jpg` with `rooftop-eagle-parapet-01.jpg` (the
-eagles, the upright panels, and the notched edge, a parapet of blocks with sloped covers and carved panels between).
+eagles and the notched edge, a parapet of blocks with sloped covers and carved panels between).
 """
 
 import argparse
@@ -39,7 +39,7 @@ from fronts import BAY, STONE, STONE_DARK  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 LIGHTER = blend(STONE, "ffffff", 0.10)
-FIELD = blend(STONE, STONE_DARK, 0.75)  # the ground of a relief, a little darker than what stands out of it
+FIELD = blend(STONE, STONE_DARK, 0.75)  # the darker of a wing's long feathers
 HOLLOW = blend(STONE_DARK, "2c2422", 0.45)  # a socket, a nostril, an open mouth
 FLOOR, HEAD = 64, 192  # the line of the floor a filling is rendered on, and the wall's head, in rows
 LEDGE = make.LEDGE
@@ -77,43 +77,21 @@ def beads(scene, path, radius, color):
         scene.ball((x, y, z), (radius, radius * 0.8, radius), color, around=10, down=6)
 
 
-def panel(scene, x0, x1, low, high, rim=3.2):
-    """The stone field a filling is carved on: a frame, its ground sunk behind it, a foot and a head that stand out."""
-    z0, z1 = up(low), up(high)
-    scene.thing(5, 2)
-    scene.box((x0, -1.4, z0), (x1, 1.0, z1), FIELD)
-    scene.thing(3, 1)
-    scene.frame(x0, x1, z0, z1, -3.0, 0.0, rim, STONE, 0.4)
-    scene.thing(5, 2)
-    scene.molding(x0 - 1.6, x1 + 1.6, [(1, z1 - 1), (-3.4, z1 - 1), (-5.0, z1 + 1.0), (-5.0, z1 + 2.8), (1, z1 + 3.6)],
-                  LIGHTER)  # fmt: skip
-
-
 # ---------------------------------------------------------------------------------- over the portico ---
 
-WIDE = 53.0  # half of a filling, which leaves 11 px of its two bays bare on each side for a pier
-LOW, HIGH = FLOOR + 5, FLOOR + 55
+BRICKS = -0.45  # how far out of the wall a relief is carved from: the face of the bricks
 
 
-def backing(scene, plate):
-    """The depth a relief is carved from: the ground of its framed plate, or the wall's own bricks."""
-    if not plate:
-        return -0.45
-    panel(scene, -WIDE, WIDE, LOW, HIGH)
-    return -1.4
-
-
-def ox(scene, middle, plate=False):
-    """An ox's skull hung with beads, a garland and a wheel on each side of it, on a framed `plate` or straight on the
-    bricks, where it reaches a little wider and hangs from pegs of its own."""
+def ox(scene, middle):
+    """An ox's skull hung with beads, a garland and a wheel on each side of it, straight on the bricks, each garland on
+    a peg of its own."""
     scene.dx = middle
-    y, top, wide = backing(scene, plate), up(FLOOR + (50 if plate else 53)), 29.0 if plate else 33.0
-    if not plate:  # what each garland hangs from
-        for side in (-1, 1):
-            scene.thing(4, 2)
-            scene.turned_out((side * 52.0, y, top - 4.0), [(3.0, 0), (3.0, 3.0), (2.0, 4.2)], LIGHTER, 14)
+    y, top, wide = BRICKS, up(FLOOR + 53), 33.0
+    for side in (-1, 1):  # what each garland hangs from
+        scene.thing(4, 2)
+        scene.turned_out((side * 52.0, y, top - 4.0), [(3.0, 0), (3.0, 3.0), (2.0, 4.2)], LIGHTER, 14)
     for side in (-1, 1):
-        x, z = side * (34.0 if plate else 36.0), up(FLOOR + 38)
+        x, z = side * 36.0, up(FLOOR + 38)
         scene.thing(4, 2)  # the wheel
         ring = [(x + 8.6 * math.cos(TAU * k / 28), y - 1.6, z + 8.6 * math.sin(TAU * k / 28)) for k in range(29)]
         scene.tube(ring, 1.9, STONE, 8)
@@ -121,7 +99,7 @@ def ox(scene, middle, plate=False):
             a = TAU * (k + 0.5) / 8
             scene.tube([(x, y - 1.0, z), (x + 8 * math.cos(a), y - 1.0, z + 8 * math.sin(a))], 0.9, STONE, 6)
         scene.turned_out((x, y, z), [(3.6, 0), (3.6, 2.2), (2.4, 3.4), (1.0, 3.6)], LIGHTER, 14)
-        # The garland, from the horn down under the wheel and up to its ribbon at the panel's edge.
+        # The garland, from the horn down under the wheel and up to its peg.
         scene.thing(5, 2)
         path, thick = [], []
         for k in range(15):
@@ -198,60 +176,46 @@ def wreath(scene, x, y, z, r):
     scene.box((x - h * 0.8, y - 3.2, z - 0.1), (x + h * 0.8, y - 2.0, z + 1.3), STONE)
 
 
-def wreaths(scene, middle, plate=False):
-    """A wreath round a shield on each side of a lion's head, on a framed `plate` with ribbons and a row of
-    leaves, or straight on the bricks, larger, with swags between them and the ends of their bands under them."""
+def wreaths(scene, middle):
+    """A wreath round a shield on each side of a lion's head, straight on the bricks, with swags between them and the
+    ends of their bands under them."""
     scene.dx = middle
-    y, z = backing(scene, plate), up(FLOOR + 34)
+    y, z = BRICKS, up(FLOOR + 34)
     for side in (-1, 1):
-        if not plate:  # the ends of the band a wreath is tied with, under it, and a swag of leaves to the lion's mane
-            for lean in (-1, 1):
-                scene.thing(4, 2)
-                tail = [(side * 35.0 + lean * u, y - 1.6, z - 14.0 - v) for u, v in ((1, 0), (5, 5), (9, 7), (14, 12))]
-                scene.tube(tail, [1.6, 2.2, 2.0, 1.0], STONE, 7)
+        for lean in (-1, 1):  # the ends of the band a wreath is tied with, under it
             scene.thing(4, 2)
-            for k in range(7):
-                t = k / 6
-                leaf = (side * (9.0 + 20.0 * t), y - 1.8, z + 21.0 - 7.0 * math.sin(math.pi * t))
-                scene.ball(leaf, (2.5, 1.8, 2.4), LIGHTER if k % 2 else STONE, around=8, down=6)
-        wreath(scene, side * (32.0 if plate else 35.0), y, z, 14.5 if plate else 16.0)
+            tail = [(side * 35.0 + lean * u, y - 1.6, z - 14.0 - v) for u, v in ((1, 0), (5, 5), (9, 7), (14, 12))]
+            scene.tube(tail, [1.6, 2.2, 2.0, 1.0], STONE, 7)
+        scene.thing(4, 2)
+        for k in range(7):  # a swag of leaves to the lion's mane
+            t = k / 6
+            leaf = (side * (9.0 + 20.0 * t), y - 1.8, z + 21.0 - 7.0 * math.sin(math.pi * t))
+            scene.ball(leaf, (2.5, 1.8, 2.4), LIGHTER if k % 2 else STONE, around=8, down=6)
+        wreath(scene, side * 35.0, y, z, 16.0)
         scene.thing(3, 1)
         ribbon = [
             (side * (12.0 + 6.0 * t), y - 1.4, z + 9.0 - 9.0 * math.sin(math.pi * t)) for t in (0, 0.25, 0.5, 0.75, 1)
         ]
         scene.tube(ribbon, 1.3, STONE, 7)
-    lion(scene, 0.0, y, z + 3.0, 13.0 if plate else 15.0)
-    for k in range(-8, 9) if plate else ():  # the leaves along its head
-        scene.thing(2, 1)
-        scene.ball((k * 5.8, y - 1.0, up(FLOOR + 50)), (2.3, 1.6, 2.8), STONE, around=8, down=6)
+    lion(scene, 0.0, y, z + 3.0, 15.0)
     scene.dx = 0.0
 
 
-def eagle(scene, middle, plate=False):
-    """An eagle on a ball: on a framed `plate` with an upright panel of leaves on each side of it, or straight on the
-    bricks with its wings spread over the whole width and laurel under them, on a small ledge of its own."""
+def eagle(scene, middle):
+    """An eagle on a ball, straight on the bricks, its wings spread over the whole width and laurel under them, on a
+    small ledge of its own."""
     scene.dx = middle
-    y, foot, spread = backing(scene, plate), up(FLOOR + 18), 1.0 if plate else 1.62
+    y, foot, spread = BRICKS, up(FLOOR + 18), 1.62
     for side in (-1, 1):
-        for x in (36.5, 45.0) if plate else ():  # two upright panels, a stem with leaves in each
-            scene.thing(3, 1)
-            scene.frame(side * x - 3.6, side * x + 3.6, up(FLOOR + 11), up(FLOOR + 50), y - 1.8, y, 1.0, STONE, 0.2)
-            scene.thing(2, 1)
-            for k in range(7):
-                z = up(FLOOR + 15) + 6.6 * k
-                for lean in (-1, 1):
-                    scene.ball(
-                        (side * x + lean * 1.1, y - 0.9, z), (1.1, 1.2, 2.4), LIGHTER, turn=0.0, around=8, down=6
-                    )
-        if not plate:  # a branch of laurel under the wing, from the ledge the bird stands on
-            stem = [(side * (12.0 + 39.0 * t), y - 1.2, foot - 7.0 + 11.0 * t * t) for t in (0, 0.25, 0.5, 0.75, 1)]
-            scene.thing(4, 2)
-            scene.tube(stem, 1.2, STONE, 7)
-            for k in range(9):
-                t = (k + 0.5) / 9
-                for lean in (-1, 1):
-                    leaf = (side * (12.0 + 39.0 * t), y - 1.8, foot - 7.0 + 11.0 * t * t + lean * 2.4)
-                    scene.ball(leaf, (2.6, 1.5, 1.9), LIGHTER, around=8, down=6)
+        # A branch of laurel under the wing, from the ledge the bird stands on.
+        stem = [(side * (12.0 + 39.0 * t), y - 1.2, foot - 7.0 + 11.0 * t * t) for t in (0, 0.25, 0.5, 0.75, 1)]
+        scene.thing(4, 2)
+        scene.tube(stem, 1.2, STONE, 7)
+        for k in range(9):
+            t = (k + 0.5) / 9
+            for lean in (-1, 1):
+                leaf = (side * (12.0 + 39.0 * t), y - 1.8, foot - 7.0 + 11.0 * t * t + lean * 2.4)
+                scene.ball(leaf, (2.6, 1.5, 1.9), LIGHTER, around=8, down=6)
         for k in range(7):  # the wing: its long feathers fan out from the shoulder
             t = k / 6
             a = math.radians(-78 + 100 * t)
@@ -265,9 +229,8 @@ def eagle(scene, middle, plate=False):
         scene.ball((side * 8.5, y - 4.0, foot + 27.0), (5.0, 2.8, 4.6), LIGHTER, around=12, down=8)
         scene.thing(3, 1)
         scene.tube([(side * 3.4, y - 4.4, foot + 9.0), (side * 3.8, y - 5.4, foot + 1.0)], [2.6, 1.6], STONE, 8)
-    if not plate:
-        scene.thing(4, 2)
-        scene.box((-13.0, y - 6.0, foot - 11.0), (13.0, 1.0, foot - 7.0), STONE, 0.5)
+    scene.thing(4, 2)
+    scene.box((-13.0, y - 6.0, foot - 11.0), (13.0, 1.0, foot - 7.0), STONE, 0.5)
     scene.thing(4, 2)
     scene.ball((0, y - 2.0, foot - 3.0), (6.4, 4.4, 5.0), STONE, around=16, down=10)
     scene.thing(4, 2)
@@ -507,11 +470,12 @@ def ledge_lion(scene, x):
     lion(scene, x, -5.0, up(HEAD + 1.0), 8.4)
 
 
-def gargoyle(scene, x):
+def gargoyle(scene, x, east):
     """An eagle crouched on a carved base over the ledge, after the one on the corner of the photographed parapet: its
     wings folded and their shoulders drawn up behind its neck, their long feathers down to the base, its head bent
-    forward with the hooked beak, its talons on the base's edge. It is turned to the west and a little to the street, so
-    that the head and the beak stand clear of the body."""
+    forward with the hooked beak, its talons on the base's edge. It is turned to the west or to the `east`, and a little
+    to the street, so that the head and the beak stand clear of the body. Turned round it is the same bird under the
+    same light, carved alike on the side it shows the street."""
     z = up(LEDGE) + 13.4
     for low, high, half, out in ((-3.0, 0.0, 12.0, 13.0), (-10.4, -3.0, 9.8, 10.6), (-13.4, -10.4, 7.0, 7.4)):
         scene.thing(4, 2)
@@ -520,13 +484,13 @@ def gargoyle(scene, x):
         scene.thing(2, 1)
         scene.ball((x + 5.6 * k, -10.6, z - 6.7), (2.2, 0.9, 2.9), LIGHTER, around=12, down=8)
 
-    turn = math.radians(62)
-    ahead, aside = (-math.sin(turn), -math.cos(turn)), (math.cos(turn), -math.sin(turn))
+    turn, way = math.radians(62), 1 if east else -1
+    ahead, aside = (way * math.sin(turn), -math.cos(turn)), (-way * math.cos(turn), -math.sin(turn))
 
     def at(u, v, high):
         """The point `u` ahead of the bird's middle, `v` to its side toward the street, `high` over the base."""
         u, v = u * 0.92 + 0.6, v * 0.92
-        return (x + 1.6 + ahead[0] * u + aside[0] * v, -5.4 + ahead[1] * u + aside[1] * v, z + high * 0.92)
+        return (x - way * 1.6 + ahead[0] * u + aside[0] * v, -5.4 + ahead[1] * u + aside[1] * v, z + high * 0.92)
 
     def turned_ball(where, radii, color, around=16, down=10):
         scene.ball(at(*where), radii, color, turn=math.atan2(ahead[1], ahead[0]), around=around, down=down)
@@ -605,12 +569,11 @@ MIDDLE = make.MIDDLE
 # on the line between two bays.
 PARTS = {}
 for _name, _carve in FILLINGS.items():
-    for _way, _plate in (("", False), ("_plate", True)):
-        for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
-            _build = _of(lambda s, middle, c=_carve, p=_plate: c(s, middle, p))
-            PARTS[f"over_portico_{_name}{_way}{_end}"] = (
-                make.bay(lambda s, b=_build: b(s, BAY), None, 2 * BAY), 8, FLOOR + 2, (112, 60), FLOOR, 0
-            )  # fmt: skip
+    for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
+        _build = _of(_carve)
+        PARTS[f"over_portico_{_name}{_end}"] = (
+            make.bay(lambda s, b=_build: b(s, BAY), None, 2 * BAY), 8, FLOOR + 2, (112, 60), FLOOR, 0
+        )  # fmt: skip
 PARTS["notched"] = (at_the_head(notched), 0, 180, (64, 36), HEAD, 0)
 for _name, _seed, _gone in (("a", 3, (1,)), ("b", 8, ())):
     PARTS[f"notched_burnt_{_name}"] = (at_the_head(burnt_notched(_seed, _gone)), 0, 180, (64, 36), HEAD, 0)
@@ -629,7 +592,10 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
         MIDDLE,
     )
     PARTS[f"lion{_end}"] = (at_the_head(_of(lambda s: ledge_lion(s, MIDDLE))), 20, HEAD - 14, (24, 32), HEAD, MIDDLE)
-    PARTS[f"gargoyle{_end}"] = (at_the_head(_of(lambda s: gargoyle(s, MIDDLE))), 12, HEAD - 26, (40, 68), HEAD, MIDDLE)
+    for _name, _east in (("west", False), ("east", True)):
+        PARTS[f"gargoyle_{_name}{_end}"] = (
+            at_the_head(_of(lambda s, e=_east: gargoyle(s, MIDDLE, e))), 12, HEAD - 26, (40, 68), HEAD, MIDDLE
+        )  # fmt: skip
     # Round the roof: a tile of a side, a tile of the back and its two ends. A side's ground point is the south-west
     # corner of its tile, that of the back and of a corner is on the roof's last row, at the west end of its tile.
     for _name, _build, _foot, _wide in (

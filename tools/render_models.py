@@ -278,9 +278,8 @@ FRONT_REST = (
 )
 CARVED = (  # what is carved on the public buildings, each whole and burnt
     *(
-        f"over_portico_{which}{way}{end}"
+        f"over_portico_{which}{end}"
         for which in ("ox", "eagle", "wreaths")
-        for way in ("", "_plate")
         for end in ("", "_burnt")
     ),
     *(
@@ -289,7 +288,8 @@ CARVED = (  # what is carved on the public buildings, each whole and burnt
         for end in ("", "_burnt")
     ),
     *("notched", "notched_burnt_a", "notched_burnt_b"),
-    *(f"{which}{end}" for which in ("head_visor", "head_ribbed", "lion", "gargoyle") for end in ("", "_burnt")),
+    *(f"{which}{end}" for which in ("head_visor", "head_ribbed", "lion") for end in ("", "_burnt")),
+    *(f"gargoyle_{way}{end}" for way in ("west", "east") for end in ("", "_burnt")),
     *(f"{which}{end}" for which in ("pier", "pier_foot") for end in ("", "_burnt")),
 )
 FRONT_PRINTS = ("--today", "{work}/fronts-today")  # the game's drawings a sheet and a sign are printed with

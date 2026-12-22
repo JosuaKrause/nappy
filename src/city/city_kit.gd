@@ -66,9 +66,10 @@ enum Strip { FOOT, BAND, LEDGE, NOTCHED }
 ## What is carved in the wall over a public building's portico: an ox's skull between garlands and wheels, an
 ## eagle, a lion's head between two wreaths.
 enum Relief { OX, EAGLE, WREATHS }
-## What of carved stone stands at a public building's ledge, over the line between two bays: a giant's head in
-## a helmet, with its visor up or ribbed, which a pier goes up to; a lion's head; an eagle crouched on a base.
-enum Ornament { HEAD_WITH_A_VISOR, HEAD_IN_RIBS, LION, GARGOYLE }
+## What of carved stone stands at a public building's ledge, over the line between two bays, and looks at the
+## street: a giant's head in a helmet, with its visor up or ribbed, which a pier goes up to; a lion's head. The
+## crouched eagle, which looks to a side, is `gargoyle()`.
+enum Ornament { HEAD_WITH_A_VISOR, HEAD_IN_RIBS, LION }
 ## The notched edge along the rest of a roof: a tile of each side, a tile of the back, and the two tiles where a
 ## side and the back meet.
 enum RoofEdge { WEST, EAST, BACK, CORNER_WEST, CORNER_EAST }
@@ -214,7 +215,6 @@ const _RELIEFS: Dictionary[Relief, String] = {
 }
 const _ORNAMENTS: Dictionary[Ornament, String] = {
 	Ornament.HEAD_WITH_A_VISOR: "head_visor", Ornament.HEAD_IN_RIBS: "head_ribbed", Ornament.LION: "lion",
-	Ornament.GARGOYLE: "gargoyle",
 }
 const _ROOF_EDGES: Dictionary[RoofEdge, String] = {
 	RoofEdge.WEST: "side_west", RoofEdge.EAST: "side_east", RoofEdge.BACK: "back",
@@ -226,7 +226,7 @@ const _ROOF_EDGE_FEET: Dictionary[RoofEdge, Vector2] = {
 }
 const _ORNAMENT_FEET: Dictionary[Ornament, Vector2] = {
 	Ornament.HEAD_WITH_A_VISOR: Vector2(16.0, 40.0), Ornament.HEAD_IN_RIBS: Vector2(16.0, 40.0),
-	Ornament.LION: Vector2(12.0, 18.0), Ornament.GARGOYLE: Vector2(20.0, 42.0),
+	Ornament.LION: Vector2(12.0, 18.0),
 }
 const _SHEETS: Dictionary[Sheet, String] = {
 	Sheet.LEADER: "leader", Sheet.RULES: "rules", Sheet.CURFEW: "curfew", Sheet.UNIFORM: "uniform",
@@ -354,16 +354,22 @@ static func edge() -> Part:
 # ------------------------------------------------------- a public building's carved stone ---
 
 ## The relief that fills the wall over a portico, on the first floor over it and in its two bays, where no window
-## stands: straight on the bricks, or `on_a_plate`, a framed panel of stone. It is laid before the portico, whose
-## gable covers the middle of its foot.
-static func over_the_portico(which: Relief, burnt := false, on_a_plate := false) -> Part:
-	var plate := "_plate" if on_a_plate else ""
-	return Part.new("over_portico_" + _RELIEFS[which] + plate + _burnt(burnt), Vector2(-8.0, 62.0), 2).behind_the_ledge()
+## stands, straight on the bricks. It is laid before the portico, whose gable covers the middle of its foot.
+static func over_the_portico(which: Relief, burnt := false) -> Part:
+	return Part.new("over_portico_" + _RELIEFS[which] + _burnt(burnt), Vector2(-8.0, 62.0), 2).behind_the_ledge()
 
 ## What stands at the ledge. **Its ground point is on the wall's head, on the line between two bays**, and it stands
 ## out over the ledge and up before the roof. On a house of one floor it ends over the height a sheet hangs at.
 static func on_the_ledge(which: Ornament, burnt := false) -> Part:
 	return Part.new(_ORNAMENTS[which] + _burnt(burnt), _ORNAMENT_FEET[which], 0)
+
+## The eagle crouched on its base at the ledge, `along` px from the west end of a building `building_width` px wide,
+## its ground point as `on_the_ledge()` has it. **It looks outward, away from the building's middle**: to the west on
+## the west half, to the east on the east half (inbox #2631: "consistently facing outward"), one that stands alone
+## too. Only right on the middle there is no outward, and it looks to the west, as the eagle over the portico does.
+static func gargoyle(along: float, building_width: float, burnt := false) -> Part:
+	var way := "east" if along > building_width * 0.5 else "west"
+	return Part.new("gargoyle_" + way + _burnt(burnt), Vector2(20.0, 42.0), 0)
 
 ## A floor's length of the pier under a head, on the line between two bays: the lowest, which ends on a bracket over
 ## the ground floor, so that a sheet has its wall there, or one of a floor over it. A house of one floor has none.

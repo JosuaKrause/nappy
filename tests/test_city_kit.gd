@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_what_is_laid_over_the_ledge(t)
 	_test_a_house_cuts_what_it_lays_at_its_ends(t)
 	_test_carved_stone_leaves_room(t)
+	_test_a_crouched_eagle_looks_outward(t)
 	_test_the_notched_edge_goes_round_a_roof(t)
 	_test_what_stands_behind_a_landing_leaves_it_free(t)
 
@@ -77,12 +78,18 @@ func _carved(burnt: bool) -> Array[CityKit.Part]:
 	var carved: Array[CityKit.Part] = [CityKit.pier(true, burnt), CityKit.pier(false, burnt)]
 	for which: CityKit.Relief in CityKit.Relief.values():
 		carved.append(CityKit.over_the_portico(which, burnt))
-		carved.append(CityKit.over_the_portico(which, burnt, true))
 	for which: CityKit.RoofEdge in CityKit.RoofEdge.values():
 		carved.append(CityKit.round_the_roof(which, burnt))
-	for which: CityKit.Ornament in CityKit.Ornament.values():
-		carved.append(CityKit.on_the_ledge(which, burnt))
+	carved.append_array(_at_the_ledge(burnt))
 	return carved
+
+## What stands at a public building's ledge, the crouched eagle from both halves of a front.
+func _at_the_ledge(burnt: bool) -> Array[CityKit.Part]:
+	var standing: Array[CityKit.Part] = [CityKit.gargoyle(CityKit.BAY, 4.0 * CityKit.BAY, burnt),
+			CityKit.gargoyle(3.0 * CityKit.BAY, 4.0 * CityKit.BAY, burnt)]
+	for which: CityKit.Ornament in CityKit.Ornament.values():
+		standing.append(CityKit.on_the_ledge(which, burnt))
+	return standing
 
 func _doors() -> Array[CityKit.Part]:
 	var doors: Array[CityKit.Part] = []
@@ -243,15 +250,13 @@ func _body_of(part: CityKit.Part) -> Rect2:
 		# A relief leaves 9 px or more of its two bays free on each side; what stands on a line has it in its middle.
 		"over_portico_ox": Rect2(9.0, -53.0, 110.0, 39.0), "over_portico_eagle": Rect2(13.0, -48.0, 102.0, 42.0),
 		"over_portico_wreaths": Rect2(11.0, -51.0, 106.0, 39.0),
-		"over_portico_ox_plate": Rect2(9.0, -57.0, 109.0, 53.0),
-		"over_portico_eagle_plate": Rect2(9.0, -57.0, 109.0, 53.0),
-		"over_portico_wreaths_plate": Rect2(9.0, -57.0, 109.0, 53.0),
 		"notched_side_west": Rect2(0.0, -32.0, 7.0, 32.0), "notched_side_east": Rect2(25.0, -32.0, 7.0, 32.0),
 		"notched_back": Rect2(0.0, -7.0, 32.0, 18.0),
 		"notched_corner_west": Rect2(0.0, -7.0, 32.0, 31.0), "notched_corner_east": Rect2(0.0, -7.0, 32.0, 31.0),
 		"notched": Rect2(0.0, -13.0, 64.0, 16.0),
 		"head_visor": Rect2(-10.0, -18.0, 20.0, 33.0), "head_ribbed": Rect2(-10.0, -18.0, 20.0, 33.0),
-		"lion": Rect2(-9.0, -3.0, 18.0, 13.0), "gargoyle": Rect2(-13.0, -31.0, 27.0, 37.0),
+		"lion": Rect2(-9.0, -3.0, 18.0, 13.0),
+		"gargoyle_west": Rect2(-13.0, -31.0, 27.0, 37.0), "gargoyle_east": Rect2(-14.0, -31.0, 27.0, 37.0),
 		"pier": Rect2(-9.0, -64.0, 18.0, 64.0), "pier_foot": Rect2(-10.0, -64.0, 19.0, 60.0),
 		"pipe": Rect2(5.0, -64.0, 6.0, 68.0), "pipe_on": Rect2(5.0, -64.0, 6.0, 64.0),
 		"edge": Rect2(0.0, -64.0, 1.0, 64.0),
@@ -455,19 +460,47 @@ func _test_carved_stone_leaves_room(t: TestRunner) -> void:
 		t.check(pier.end.y <= 0.0, "and ends over the ground floor")
 		var shaft := _reach_of(CityKit.pier(false, burnt), SURE)
 		for which: CityKit.Relief in CityKit.Relief.values():
-			for on_a_plate: bool in [false, true]:
-				var relief := CityKit.over_the_portico(which, burnt, on_a_plate)
-				var reach := _reach_of(relief, SURE)
-				t.check(reach.position.x >= shaft.end.x
-						and reach.end.x <= relief.bays() * CityKit.BAY + shaft.position.x,
-						"%s lies between two piers" % _name_of(relief))
-				t.check(reach.position.y > -CityKit.FLOOR and reach.end.y <= 0.0, "and on its own floor")
-				t.check(not relief.goes_over_the_ledge(), "in the ledge's shade")
-		for which: CityKit.Ornament in CityKit.Ornament.values():
-			var ornament := CityKit.on_the_ledge(which, burnt)
+			var relief := CityKit.over_the_portico(which, burnt)
+			var reach := _reach_of(relief, SURE)
+			t.check(reach.position.x >= shaft.end.x
+					and reach.end.x <= relief.bays() * CityKit.BAY + shaft.position.x,
+					"%s lies between two piers" % _name_of(relief))
+			t.check(reach.position.y > -CityKit.FLOOR and reach.end.y <= 0.0, "and on its own floor")
+			t.check(not relief.goes_over_the_ledge(), "in the ledge's shade")
+		for ornament in _at_the_ledge(burnt):
 			t.check(ornament.goes_over_the_ledge(), "%s stands out over the ledge" % _name_of(ornament))
 			t.check(_reach_of(ornament, SURE).end.y <= CityKit.FLOOR - SHEET_ROWS.y,
 					"and ends over a sheet on a house of one floor")
+
+## The side a crouched eagle looks to, as its picture shows it: -1.0 to the west, 1.0 to the east. Its beak is what
+## reaches farthest from its middle in the rows of its head, the uppermost third of it.
+func _way_it_looks(eagle: CityKit.Part) -> float:
+	var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(eagle)])
+	var top := roundi(_reach_of(eagle, SURE).position.y + eagle.ground_point().y)
+	var west := image.get_width()
+	var east := 0
+	for row in range(top, top + 12):
+		for column in image.get_width():
+			if image.get_pixel(column, row).a8 >= SURE:
+				west = mini(west, column)
+				east = maxi(east, column + 1)
+	return signf(west + east - 2.0 * eagle.ground_point().x)
+
+## **On every front the crouched eagles look away from the building's middle**, whole and burnt, on fronts of whole
+## bays and with half a bay over. The one place with no outward, the very middle, has the western one.
+func _test_a_crouched_eagle_looks_outward(t: TestRunner) -> void:
+	for burnt: bool in [false, true]:
+		var inward: Array[String] = []
+		var asked := 0
+		for tiles in range(4, 15):
+			var wide := tiles * CityKit.HALF_BAY
+			for line in range(1, ceili(wide / CityKit.BAY)):
+				var along := line * CityKit.BAY
+				var outward := -1.0 if along <= wide - along else 1.0
+				asked += 1
+				if _way_it_looks(CityKit.gargoyle(along, wide, burnt)) != outward:
+					inward.append("%d of %d px" % [along, wide])
+		t.check(asked > 0 and inward.is_empty(), "a crouched eagle looks outward (%s)" % ", ".join(inward.slice(0, 5)))
 
 ## The notched edge closes round a roof: its pieces are a tile, each repeats without a seam, and a corner is a side
 ## and the back in one. **Nothing of the back stands farther over what is behind the house than the roof is shortened

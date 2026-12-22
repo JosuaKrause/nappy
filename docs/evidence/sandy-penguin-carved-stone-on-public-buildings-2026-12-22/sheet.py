@@ -25,7 +25,7 @@ OVER_THE_HEAD = 46  # what the tallest head needs over the wall's head
 # beside the portico's bays, and what sits on the ledge at the other lines between two bays.
 SETS = {
     "heads": {"filling": "ox", "edge": "cornice", "heads": True, "on_the_lines": None},
-    "castle": {"filling": "eagle", "edge": "notched", "heads": False, "on_the_lines": "gargoyle"},
+    "castle": {"filling": "eagle", "edge": "notched", "heads": False, "on_the_lines": "eagles"},
     "lions": {"filling": "wreaths", "edge": "cornice", "heads": False, "on_the_lines": "lion"},
 }
 WINDOWS = ("dark_plant", "dark_drawn", "lit_lamp", "dark_cat", "dark_plant", "lit_books", "dark_drawn")
@@ -40,7 +40,7 @@ def ground_points(carved):
 class Front:
     """One public building, laid from its west end on the sidewalk's line."""
 
-    def __init__(self, carved, bays, floors, brick, which=None, burnt=False, posters=False, plate=False):
+    def __init__(self, carved, bays, floors, brick, which=None, burnt=False, posters=False):
         self.carved, self.points = carved, ground_points(carved)
         self.size = (bays * BAY, floors * FLOOR + OVER_THE_HEAD + 16)
         self.foot = floors * FLOOR + OVER_THE_HEAD
@@ -53,7 +53,7 @@ class Front:
         top = floors - 1
         self.windows([(b, f) for f in range(floors) for b in range(bays) if self.shows(b, f, door)], top, False)
         if how["filling"] and floors > 1:
-            self.lay(f"over_portico_{how['filling']}{'_plate' if plate else ''}{self.end}", door, 1)
+            self.lay(f"over_portico_{how['filling']}{self.end}", door, 1)
         for bay in range(bays):
             turn = ("_burnt_a", "_burnt_b")[bay % 2] if burnt else ""
             self.lay(how["edge"] + turn, bay, floors)
@@ -67,11 +67,13 @@ class Front:
                     self.lay(("pier_foot" if floor == 1 else "pier") + self.end, line, floor)
                 self.lay(("head_visor", "head_ribbed")[n] + self.end, line, floors)
         elif how["on_the_lines"]:
-            # Where the filling is on the top floor, nothing hangs over it; and a gargoyle stands on every second line,
-            # the two beside the portico first.
-            every = 2 if how["on_the_lines"] == "gargoyle" else 1
+            # Where the filling is on the top floor, nothing hangs over it; and a crouched eagle stands on every second
+            # line, the two beside the portico first, and looks outward, away from the building's middle.
+            eagles = how["on_the_lines"] == "eagles"
+            every = 2 if eagles else 1
             for line in (n for n in lines if (floors != 2 or n != door + 1) and (n - door) % every == 0):
-                self.lay(how["on_the_lines"] + self.end, line, floors)
+                outward = "gargoyle_east" if 2 * line > bays else "gargoyle_west"
+                self.lay((outward if eagles else how["on_the_lines"]) + self.end, line, floors)
         if posters:
             for n, line in enumerate(line for line in range(1, bays) if line not in (door, door + 1, door + 2)):
                 self.lay(("poster_leader", "poster_curfew")[n % 2], line, 0)
@@ -198,36 +200,6 @@ def sheet(rows, scale=1, head=""):
     return made
 
 
-def photographed(name, box, high):
-    """A piece of a photograph of `docs/reference/`, `high` px high."""
-    piece = Image.open(ROOT / "docs/reference" / f"{name}.jpg").convert("RGBA").crop(box)
-    return piece.resize((round(piece.width * high / piece.height), high), Image.Resampling.LANCZOS)
-
-
-def before_and_now(before, now):
-    """Set B before and now, at the game's size and three times as large, with what it is after beside it, and one whole
-    building with its roof."""
-    fronts = [Front(carved, 4, 3, YELLOW, "castle").on_the_street() for carved in (before, now)]
-    heads = [f.crop((0, 0, f.width, 170)) for f in fronts]
-    three = [h.resize((h.width * 3, h.height * 3), Image.Resampling.NEAREST) for h in heads]
-    eagle, corner = "rooftop-eagle-parapet-01", "facade-art-deco-parapet-carvings-01"
-    photos = [
-        (photographed(eagle, (25, 175, 140, 315), 420), "photo: the eagle on a parapet's corner"),
-        (photographed(corner, (245, 495, 375, 665), 420), "photo: the eagle under the giant heads"),
-        (photographed(corner, (0, 235, 320, 475), 420), "photo: the notched parapet"),
-    ]
-    return sheet(
-        [
-            photos,
-            [(three[1], "now, three times as large")],
-            [(three[0], "before, three times as large")],
-            [(fronts[0], "before, at the game's size"), (fronts[1], "now, at the game's size")],
-        ],
-        1,
-        "B: the crouched eagles and the notches after the photographs",
-    )
-
-
 NAMES = {
     "heads": "A  the two giant heads and the ox skull",
     "castle": "B  the notched edge and the eagles",
@@ -239,7 +211,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--carved", type=Path, default=FRONTS, help="the folder with the carved parts")
     parser.add_argument("--out", type=Path, required=True, help="the folder the sheets go to")
-    parser.add_argument("--before", type=Path, help="a folder with the parts as they were, for set B before and now")
     parser.add_argument("--burnt", action="store_true", help="the burnt buildings too, once their parts are there")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
@@ -252,38 +223,32 @@ def main():
     rows = [[(front(which, 5, n, posters=n == 3), NAMES[which] if n == 1 else f"{n} floors") for n in (1, 2, 3)]
             for which in SETS]  # fmt: skip
     sheet(today + rows, 1, "Public buildings of one, two and three floors, at the game's size").save(
-        options.out / "public-buildings-2.png"
+        options.out / "public-buildings-3.png"
     )
     for which in SETS:
         pair = [[(front(which, 4, 2), "two floors"), (front(which, 4, 3), "three floors")]]
-        sheet(pair, 2, NAMES[which] + ", twice as large").save(options.out / f"public-buildings-{which}-large-2.png")
+        sheet(pair, 2, NAMES[which] + ", twice as large").save(options.out / f"public-buildings-{which}-large-3.png")
     three = [[(front(None, 4, 3), "today"), *((front(which, 4, 3), NAMES[which][:1]) for which in SETS)]]
-    sheet(three, 1, "The wall over the portico").save(options.out / "side-by-side-2.png")
-    both = []
-    for which in SETS:
-        plated, bare = front(which, 4, 2, plate=True), front(which, 4, 2)
-        double = [p.resize((p.width * 2, p.height * 2), Image.Resampling.NEAREST) for p in (plated, bare)]
-        both.append([(plated, NAMES[which][:1] + "  on a plate"), (bare, "on the brick"), (double[0], "on a plate, x2"),
-                     (double[1], "on the brick, x2")])  # fmt: skip
-    sheet(both, 1, "Over the portico: on a framed plate, or straight on the brick").save(
-        options.out / "plate-or-brick-2.png"
-    )
+    sheet(three, 1, "The wall over the portico").save(options.out / "side-by-side-3.png")
     walls = {"yellow": YELLOW, "red": RED, "brown": BROWN}
     rows = [[(Front(options.carved, 4, 2, brick, which).on_the_street(), f"{NAMES[which][:1]}  {color}")
              for color, brick in walls.items()] for which in SETS]  # fmt: skip
-    sheet(rows, 1, "Straight on the brick, in the three colors").save(options.out / "on-three-bricks-2.png")
+    sheet(rows, 1, "Straight on the brick, in the three colors").save(options.out / "on-three-bricks-3.png")
+    eagles = front("castle", 4, 3)
+    heads = eagles.crop((0, 0, eagles.width, 170))
+    rows = [[(heads.resize((heads.width * 3, heads.height * 3), Image.Resampling.NEAREST), "three times as large")],
+            [(eagles, "at the game's size"), (front("castle", 5, 3), "five bays"), (front("castle", 3, 3), "one eagle")]]  # fmt: skip
+    sheet(rows, 1, "B: the crouched eagles look outward").save(options.out / "eagles-outward-3.png")
     roofs = [[(whole(options.carved, 5, 3, 5, YELLOW), "B from the street, roof and all"),
               (whole(options.carved, 3, 2, 3, RED), "a smaller one")]]  # fmt: skip
-    sheet(roofs, 1, "The notched edge round the whole roof").save(options.out / "notched-all-round-2.png")
+    sheet(roofs, 1, "The notched edge round the whole roof").save(options.out / "notched-all-round-3.png")
     sheet([[(whole(options.carved, 3, 2, 3, YELLOW), "B")]], 2, "The same, twice as large").save(
-        options.out / "notched-all-round-large-2.png"
+        options.out / "notched-all-round-large-3.png"
     )
-    if options.before:
-        before_and_now(options.before, options.carved).save(options.out / "crouched-eagles-before-and-now.png")
     if options.burnt:
         rows = [[(front(which, 4, n, burnt=True), NAMES[which] if n == 1 else f"{n} floors") for n in (1, 2, 3)]
                 for which in SETS]  # fmt: skip
-        sheet(rows, 1, "The same after a fire").save(options.out / "burnt-2.png")
+        sheet(rows, 1, "The same after a fire").save(options.out / "burnt-3.png")
     for bays in (5, 7):  # the widest front of a block of 10 tiles, the game's, and of 14, the widest it can be given
         for which in (None, *SETS):
             print(f"{bays} bays, 3 floors,", which or "today:", Front(options.carved, bays, 3, BROWN, which).drawn)
