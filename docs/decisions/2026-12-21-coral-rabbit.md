@@ -54,11 +54,15 @@ Seed 4242's day 5 is the one that turned from calm reached to crying, after 15.4
 - A van that takes people stops 141 to 156 px from her, up or down a street (120 to 156).
 - Walking east, the standing foot strays 0.4 to 0.8 px in 13 of 16 standings, 1.4, 2.5 and 10.4 in three; people walk close by her there, but whether they are the reason was not found. Her run was not measured: its pictures and their ground are the same.
 
+**The saved scenes and the recorded walks.** Every scene under `scene-recipes/` covers the ground it covered: its legs are 1.35 times shorter in time, and its ticks, its length and its picture's moment moved with them. No observation was dropped and no distance or count changed. The people, the cars, the fire engine, a guard's check and the neighbor's walk home take the seconds they took, so eleven scenes were set by a traced run of each: on day 11 she stands 3.2 s after reading the mark (the same people and a car are in the picture), at the fire half a second before she turns away (the engine drives in while she is there), on day 9 she goes some 60 px farther along the street before she turns (the cat crosses farther ahead of her), and on day 10 she reaches the neighbor sooner, so the walker and the car are asked for after the warning and not before it. The three walks `tests/test_route_rig.gd` holds the rig to were recorded again over the same ground.
+
+**Day 14's scene steps down the sidewalk for a tenth of a second first.** Played with no screen, the view stops following her at one place west of the station's door, at her old pace too; the old scene passed because the cat ran inside the picture that stood still. In a window the view follows her to the door. Why it stops with no screen was not found.
+
 **What it replaces.** curly-marmot's plan, section 4, kept her at 92 px a second. One walk and one run stays (PLAYTEST-27).
 
 **Rejected.** The old acceleration: the van's man's one second of notice was then shorter than her answer. The masked man's distance worked from equal seconds: 575 px, which loses ways that got past him. Mending a missed badge with longer warnings: the times to a catch are the player's.
 
-**Picks, open to the player's overturn:** the run with the walk; every number in the table but the walk; the convoy's badge; the camera; the reaction after a missed badge as it is.
+**Picks, open to the player's overturn:** the run with the walk; every number in the table but the walk, the car crash's 64 in place of 50 among them; the convoy's badge; the camera; the reaction after a missed badge as it is.
 
 **For the escape with two hallways** (#2586): its masked man needs his own distance, measured on her real body the same way.
 

@@ -31,7 +31,7 @@
   },
   "playback": {
     "walk": "3.23w3.23e1p0.3e",
-    "duration": 10.16,
+    "duration": 9.9,
     "capture_at": 7.26,
     "observations": [
       {"tick":1,"subject":"task","condition":"offered"},
@@ -43,7 +43,7 @@
       {"tick":250,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":276,"subject":"row:robber_giving_chase","condition":"pursuing"},
       {"tick":291,"subject":"row:robber_giving_chase","condition":"near_player","distance":250},
-      {"tick":162,"subject":"player","condition":"crowd","walkers":2}
+      {"tick":195,"subject":"player","condition":"crowd","walkers":2}
     ]
   },
   "draft": {

@@ -33,9 +33,9 @@
     }
   },
   "playback": {
-    "walk": "6.21e",
-    "duration": 6.95,
-    "capture_at": 5.95,
+    "walk": "0.1s6.21e",
+    "duration": 8.1,
+    "capture_at": 6.05,
     "observations": [
       {"tick":1,"subject":"task","condition":"offered"},
       {"tick":1,"subject":"task","condition":"arrowed"},
