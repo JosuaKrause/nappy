@@ -331,7 +331,7 @@ func stride_length() -> float:
 func choose_lane(_roll: float) -> void:
 	var vertical := _pick_axis_by_weight()
 	var corridor := CrowdLanes.pick_corridor_in_range(_rng, _map, vertical,
-			_field.corridor_range(vertical), true)
+			_field.placement_corridors(vertical), true)
 	var street := _map.lattice().streets(vertical)
 	var lane: int = street.road_lanes()[_rng.randi_range(0, 1)]
 	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(street, lane),

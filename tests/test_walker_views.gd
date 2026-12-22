@@ -54,6 +54,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_drawn_frame_is_on_the_pictures_own_ground(t)
 	t.check(_stepped_aside > 0, "there was room to step aside on one side (%d)" % _stepped_aside)
 	await _test_somebody_held_in_place_stands(t)
+	_test_who_stands_moves_and_walks_on_as_they_would(t)
 	_test_held_and_let_go_in_turn_nobody_flickers(t)
 	_test_a_push_against_the_way_they_face_steps_back(t)
 	await _test_a_walker_off_the_screen_is_not_drawn(t)
@@ -235,7 +236,7 @@ func _test_a_stopped_walker_stands_with_both_feet_down(t: TestRunner) -> void:
 	var stands := true
 	for eighth in WalkerFigure.FRAMES:
 		look.advance(Vector2.RIGHT * WalkerFigure.CYCLE / WalkerFigure.FRAMES)
-		stands = stands and _drawn_frame(look, agent) == WalkerFigure.STANDING
+		stands = stands and _drawn_frame(look, agent) >= WalkerFigure.STANDING
 	t.check(stands, "a stopped walker stands, wherever in its stride it stopped")
 	agent.free()
 
@@ -369,7 +370,7 @@ func _test_somebody_held_in_place_stands(t: TestRunner) -> void:
 	agent.queue_redraw()
 	await t.get_tree().process_frame
 	held.append_array(_poses_in(recording.pictures_asked()))
-	t.check(not held.is_empty() and held.all(func(pose: String) -> bool: return pose == "stand"),
+	t.check(not held.is_empty() and held.all(func(pose: String) -> bool: return pose.begins_with("stand")),
 			"and stand there with both feet down (%s)" % [held])
 	_rig.map.release_obstruction(1)
 	var poses := {}
@@ -381,6 +382,38 @@ func _test_somebody_held_in_place_stands(t: TestRunner) -> void:
 	t.check(agent.position != stood_at and poses.size() > 4, "let go, they walk on (%s)" % [poses.keys()])
 	agent.free()
 	recording.release(Crowd.ATLAS_GROUP)
+
+## How long somebody is watched standing, in ticks: longer than any of the waits between two motions.
+const STANDS_FOR := 600
+
+## **Somebody who stands has a small motion, and it begins with the stop**: the first picture is the one a walk
+## stops in, others follow for as long as they stand, asking twice in one tick shows the same one, and let go
+## they walk on in the step they stopped in. The next stop begins from that first picture again. What moves
+## when is `tests/test_standing_motion.gd`'s.
+func _test_who_stands_moves_and_walks_on_as_they_would(t: TestRunner) -> void:
+	var agent := _walker(t, Vector2.RIGHT)
+	if agent == null:
+		return
+	var look := ViewRig.walker_look(agent)
+	var goes := agent.velocity()
+	look.picture(goes)
+	look.advance(Vector2.RIGHT * 9.0)
+	var in_step := look.picture(goes).z
+	for stop in 2:
+		t.check(look.picture(Vector2.ZERO).z == WalkerFigure.STANDING, "stop %d begins in the picture a walk stops in" % stop)
+		var shown := {}
+		var settled := true
+		for tick in STANDS_FOR:
+			look.advance(Vector2.ZERO)
+			var frame := look.picture(Vector2.ZERO).z
+			settled = settled and frame == look.picture(Vector2.ZERO).z and frame >= WalkerFigure.STANDING
+			shown[frame] = true
+		t.check(settled, "stop %d: a tick has one picture, of standing still" % stop)
+		t.check(shown.size() > 4, "stop %d: they move while they stand (%d pictures)" % [stop, shown.size()])
+		# A whole cycle of ground, which comes back to the step they stopped in.
+		look.advance(Vector2.RIGHT * WalkerFigure.CYCLE)
+		t.check(look.picture(goes).z == in_step, "stop %d: let go, they walk on in the step they stopped in" % stop)
+	agent.free()
 
 ## Held and let go in turn, somebody walks on slowly and is never drawn standing in between; and stopped of
 ## themselves they stand at once.
@@ -395,7 +428,7 @@ func _test_held_and_let_go_in_turn_nobody_flickers(t: TestRunner) -> void:
 	for tick in 160:
 		look.advance(Vector2.RIGHT if tick % 4 == 0 else Vector2.ZERO)
 		var frame := _drawn_frame(look, agent)
-		stood += 1 if frame == WalkerFigure.STANDING else 0
+		stood += 1 if frame >= WalkerFigure.STANDING else 0
 		walked[frame] = true
 	t.check(stood == 0, "let go every fourth tick, they never stand (%d ticks of 160)" % stood)
 	t.check(walked.size() == WalkerFigure.FRAMES, "and go through the whole walk (%d)" % walked.size())

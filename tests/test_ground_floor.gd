@@ -15,11 +15,11 @@ extends RefCounted
 ## A covered column reaches the same columns for the opposite reason: where the tile directly
 ## south of a non-home front's own column is another building rather than walkable ground
 ## (`Building.covered_ground_cols()`, another geometry fact `City._spawn_buildings()` hands over, read
-## off `CityMap.is_walkable()`), that column draws no facade at all — no wall, no window at any
-## floor, no storefront, no blank-wall plinth, no door, no portico, no fire escape. The building
-## that covers it draws its own roof further north instead, up to exactly the covered building's
-## own roof line (`Building.extend_roof_over()`, `City.assign_roof_extensions()`) — roof meets
-## roof, so nothing is drawn on a wall nobody can stand in front of. Every roll runs as far on a
+## off `CityMap.is_walkable()`), that column has no ground floor — no storefront, no blank-wall plinth, no
+## door, no portico, no fire escape. The building that covers it draws its own roof up its wall instead
+## (`Building.extend_roof_over()`, `City.assign_roof_extensions()`), as far as its own house is high
+## (`Building.rows_up_the_wall_of()`): nothing of the wall is drawn under that roof, and the floors over it
+## are drawn with their windows. Every roll runs as far on a
 ## covered front as on an open one (the storefront pair, the portico, the door's own covered filter,
 ## the fire escape's drop in `_build_front()`); coverage
 ## decides only which of the answers gets painted, or in the door's case which reachable column it
@@ -54,6 +54,8 @@ func run(t: TestRunner) -> void:
 	await _test_no_second_escape_on_a_front_too_narrow_for_one(t)
 	await _test_the_flower_pot_varies_within_one_escape(t)
 	await _test_a_covered_column_draws_no_facade_and_an_uncovered_one_is_unchanged(t)
+	await _test_a_front_behind_houses_of_several_heights_shows_what_each_leaves(t)
+	_test_a_roof_runs_up_a_wall_as_far_as_its_own_house_is_high(t)
 	await _test_the_roof_is_as_tall_as_its_extension_per_column(t)
 	await _test_roof_cell_edges_on_both_sides_of_a_seamless_seam_and_an_ordinary_one(t)
 	_test_setting_an_extension_late_rebuilds_the_roof_furniture(t)
@@ -164,16 +166,13 @@ func _test_a_courts_edge_has_its_lip_along_all_of_it(t: TestRunner) -> void:
 		south.stand_on(Rect2i(), Vector2(COLS, ROWS) * Building.TILE, 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 		var shifts: Dictionary[int, float] = {2: into.x - Building.TILE, 5: into.y}
 		south.extend_roof_over([2, 2, 2, 0, 0, 2, 2, 2], shifts)
-		var seams: Array[bool] = [true, true, true, false, false, true, true, true]
-		var no_seams: Array[bool] = []
-		south.mark_courtyard_seams(seams, no_seams)
 		t.add_child(south)
 		var north := FrontReads.new_building()
 		north.stand_on(Rect2i(), Vector2(COLS, ROWS) * Building.TILE, 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 		var covered: Array[bool] = [true, true, false, false, false, false, true, true]
 		var in_part: Dictionary[int, float] = {2: into.x, 5: into.y - Building.TILE}
 		north.mark_covered_ground_cols(covered, in_part)
-		north.mark_courtyard_seams(no_seams, seams)
+		north.mark_courtyard_seams([true, true, true, false, false, true, true, true])
 		t.add_child(north)
 		await UI.frames(t, 2)
 		_check_one_line(t, FrontReads.look(south).lips_along(south.roof_tiles() - 1, Building.ROOF_EDGE_N), court,
@@ -882,7 +881,7 @@ func _test_the_flower_pot_varies_within_one_escape(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------------ covered columns ---
 
-## The rule stated directly: a covered column draws no facade at all, not even a window row, and
+## The rule stated directly: a column covered up to its head draws no facade at all, not even a window row, and
 ## an uncovered column of the same front keeps its ground floor, since this fixture is
 ## `RESIDENTIAL` with no door rolled onto either uncovered column (checked below).
 ## `_draw()`'s own wall loop skips a
@@ -908,6 +907,74 @@ func _test_a_covered_column_draws_no_facade_and_an_uncovered_one_is_unchanged(t:
 					"column %d: an uncovered column of the same front keeps its plain-wall ground floor" % col)
 	building.free()
 
+## **Each column of a front shows what the house before it leaves of its wall**, whatever its neighbors do
+## (`Building.mark_covered_ground_cols()`): behind a house of one row all but the first, behind one of two all but
+## the first two, behind one as high as itself nothing, and a column covered in part shows its wall to the
+## ground, with windows only over the roof that cuts it. The ground floor and what stands on it are in the
+## open columns alone, and what burns on the front (`Building.facade()`) is told the same windows.
+func _test_a_front_behind_houses_of_several_heights_shows_what_each_leaves(t: TestRunner) -> void:
+	var covered: Array[bool] = [true, true, true, false, false, false]
+	var in_part: Dictionary[int, float] = {3: 20.0}
+	var rows_up: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 2), Vector2i(4, 4), Vector2i(0, 2),
+			Vector2i.ZERO, Vector2i.ZERO]
+	var wall_from: Array[int] = [1, 2, -1, 0, 0, 0]
+	var windows_from: Array[int] = [1, 2, 4, 2, 1, 1]
+	var doors := 0
+	for variant in 12:
+		var building := FrontReads.new_building()
+		building.stand_on(Rect2i(), Vector2(6, 7) * Building.TILE, variant, GameEnums.BlockPurpose.RESIDENTIAL,
+				4 * Building.TILE)
+		building.mark_covered_ground_cols(covered, in_part, rows_up)
+		t.add_child(building)
+		var front: FrontReads = await _see(t, building)
+		var lowest: Array[int] = []
+		var burns: Array[Vector2i] = building.facade().windows().keys()
+		var wrong: Array[Vector2i] = []
+		for col in building.columns():
+			lowest.append(front.lowest_wall_row_at(col))
+			for row in building.wall_tiles():
+				var cell := Vector2i(col, row)
+				if (front.window_at(col, row) != &"") != (row >= windows_from[col]) \
+						or burns.has(cell) != (row >= windows_from[col]):
+					wrong.append(cell)
+			t.check(front.ground_floor_drawn_in(col) == not covered[col],
+					"column %d has its ground floor exactly where no roof covers it" % col)
+		t.check(lowest == wall_from, "each column's wall begins over the roof before it (%s)" % [lowest])
+		t.check(wrong.is_empty(), "and has its windows on the floors that show whole (%s)" % [wrong])
+		var door := front.door_col()
+		doors += int(door >= 0)
+		t.check(door < 0 or door >= 4, "the door is in a column no roof touches (%d)" % door)
+		t.check(front.escape_cols().all(func(col: int) -> bool: return col >= 4),
+				"and so is a fire escape (%s)" % [front.escape_cols()])
+		t.check(building.facade().open_wall() == ([Vector2(0.0, 2.0) * Building.TILE,
+				Vector2(3.0, 6.0) * Building.TILE] as Array[Vector2]),
+				"the wall shows up to its head but behind the house as high as itself (%s)"
+				% [building.facade().open_wall()])
+		building.free()
+	t.check(doors > 0, "the fronts had doors to look at (%d)" % doors)
+
+## **A roof runs up the wall behind it a floor for each floor of its own house**, whatever a floor's height
+## in rows: to the floor line of a higher one, over all of the wall of one as high or lower, over the ground
+## floor at the least, and over all of the wall of a piece of its own building.
+func _test_a_roof_runs_up_a_wall_as_far_as_its_own_house_is_high(t: TestRunner) -> void:
+	for floor_rows: int in [1, 2]:
+		var houses: Array[Building] = []
+		for floors: int in [1, 2, 3]:
+			var house := Building.new(FrontGrid.new(1, floor_rows))
+			var wall := floors * floor_rows * Building.TILE
+			house.stand_on(Rect2i(), Vector2(96.0, wall + 64.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, wall)
+			houses.append(house)
+		for i in houses.size():
+			for k in houses.size():
+				var up := houses[i].rows_up_the_wall_of(houses[k], false)
+				t.check(up == (mini(i, k) + 1) * floor_rows,
+						"a house of %d floors before one of %d covers %d floors of %d rows (%d rows)"
+						% [i + 1, k + 1, mini(i, k) + 1, floor_rows, up])
+				t.check(houses[i].rows_up_the_wall_of(houses[k], true) == houses[k].wall_tiles(),
+						"and all of the wall where the two are one building")
+		for house in houses:
+			house.free()
+
 ## The roof extension is a geometry fact the city hands each building, per column: a column's
 ## roof is drawn that many rows taller than the building's own, and a building nobody told about one
 ## draws only its own roof.
@@ -928,21 +995,19 @@ func _test_the_roof_is_as_tall_as_its_extension_per_column(t: TestRunner) -> voi
 
 ## The lips a roof cell is drawn with, read off the pictures. A front
 ## five rows deep with two wall rows has three roof rows of its own; columns 1 and 2 extend two rows
-## further north, column 1 seamlessly (into another piece of its own courtyard) and column 2 into a
-## separate building. The covered piece's first roof row is asked on both kinds of seam as well.
+## further north, and end in no lip there, since a house stands behind them. The covered piece's first roof
+## row is asked on both kinds of seam: where its own courtyard's roof carries on into it, and before a
+## separate house, where its front lip is the one line between the two roofs.
 func _test_roof_cell_edges_on_both_sides_of_a_seamless_seam_and_an_ordinary_one(t: TestRunner) -> void:
 	var front_building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL,
 			Vector2(4 * Building.TILE, 5 * Building.TILE), 64.0)
 	t.check(front_building.roof_tiles() == 3, "the fixture front has three roof rows of its own")
 	front_building.extend_roof_over([0, 2, 2, 0])
-	var no_seams: Array[bool] = []
-	var extension_seams: Array[bool] = [false, true, false, false]
-	front_building.mark_courtyard_seams(extension_seams, no_seams)
 	var covered: Array[bool] = [true, true]
 	var back_building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL,
 			Vector2(2 * Building.TILE, 4 * Building.TILE), 64.0, false, Vector2.ZERO, covered)
 	var covered_seams: Array[bool] = [true, false]
-	back_building.mark_courtyard_seams(no_seams, covered_seams)
+	back_building.mark_courtyard_seams(covered_seams)
 	await UI.frames(t, 2)
 	var front: FrontReads = FrontReads.look(front_building)
 	var back: FrontReads = FrontReads.look(back_building)
@@ -952,10 +1017,9 @@ func _test_roof_cell_edges_on_both_sides_of_a_seamless_seam_and_an_ordinary_one(
 	var s := Building.ROOF_EDGE_BIT_S
 	var w := Building.ROOF_EDGE_BIT_W
 	var e := Building.ROOF_EDGE_BIT_E
-	t.check((front.roof_edges_at(1, top) & n) == 0,
-			"the covering side of a seamless seam draws no north lip at the extension's top")
-	t.check((front.roof_edges_at(2, top) & n) != 0,
-			"the covering side of an ordinary seam still caps its extension with a north lip")
+	for col: int in [1, 2]:
+		t.check(front.roof_cell_drawn(col, top) and (front.roof_edges_at(col, top) & n) == 0,
+				"column %d: a roof that runs up a wall has no raised edge where it ends" % col)
 	t.check((front.roof_edges_at(0, roof - 1) & n) != 0,
 			"an unextended column still caps its own roof")
 	t.check((front.roof_edges_at(1, roof) & w) != 0,

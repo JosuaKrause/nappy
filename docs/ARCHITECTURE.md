@@ -264,7 +264,9 @@ src/
 	                      composed `CrowdExcitement`), its rim and caret and the redraw gate; drawn
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
-	walker_look.gd        a walker's picture: its sector, and the frame of its walk
+	walker_look.gd        a walker's picture: its sector, and the frame of its walk or of its standing
+	standing_motion.gd    what a walker who stands does and when: a breath, the weight on a leg, a turn
+	                      of the head (`StandingMotion`)
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
@@ -284,6 +286,8 @@ src/
 	car_strategy.gd       a car's rules: give-way, planned turns, the spine's tunnel and bridge
 	crowd_lanes.gd        the lane geometry of the street grid
 	crowd_field.gd        the box around the player the crowd is simulated in
+	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
+	                      carries it faster than anybody walks
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
@@ -652,8 +656,8 @@ src/
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
 	door_opening.gd       her door opening for her to step out at a day's start and shutting behind
 	                      her: the one sequence every day's start runs (`main`; the shot ends in it)
-	opening_shot.gd       day 1's opening shot: a camera of its own on the park, then back along the
-	                      tutorial route to her own view at her door, which opens for her to step
+	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
+	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
 	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title
 	morning_fade.gd       the morning fade from the title to the park: a cover over the whole screen
 	                      that goes black over the title, then comes up through morning colours;

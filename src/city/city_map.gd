@@ -1649,6 +1649,14 @@ func doorstep_world_position() -> Vector2:
 		return (tile_to_world(tile) + tile_to_world(beside)) * 0.5
 	return tile_to_world(tile)
 
+## The sidewalk tiles below the notch her door stands in, the ones she comes out onto.
+func doorstep_tiles() -> Array[Vector2i]:
+	var tile := Vector2i(_home_rect.position.x, _home_rect.end.y)
+	var found: Array[Vector2i] = [tile]
+	if is_walkable(tile + Vector2i.RIGHT):
+		found.append(tile + Vector2i.RIGHT)
+	return found
+
 ## **Where stepping out of her front door, facing south, puts her**: centred under the door (the door
 ## stands at the middle of the notch's back wall, the notch being two tiles wide), half a tile below
 ## its foot, on the notch's first row. Where she is put down on every day that starts at her door; the

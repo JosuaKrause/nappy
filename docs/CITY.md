@@ -279,7 +279,8 @@ nothing in play is handed it, and day 2 plays as an ordinary act-I day.
   all, the last on the park's near corner (the park junction). **A route ends where it touches a park**: the street that
   goes on from that junction along the park (the park street, `park_street_key()` of the walk) is
   laid, marked and kept plain like the rest of the ground, but it is no lesson street and no part of
-  the route, so the opening shot never travels it and the way along the park is open and empty. The
+  the route, so the way along the park is open and empty; the opening shot runs along half of it, from beside the
+  park's middle to the park junction. The
   route's end is the first sidewalk cell of the park street beside the last junction's box, the end
   cell, where she steps off toward the grass. The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
   street from her door and the long run after it teaches the lessons in turn. The first run
@@ -404,8 +405,9 @@ street:
 - **Past the edge it falls straight down**, by the wall's drawn height onto the street and by the
   difference of the two walls onto a lower roof, and no further along the light, as a building's own
   shadow is one tile whatever its height. A taller building standing in its way stops it, and one
-  behind the thing, to its east or north, does not. Where the next roof south covers this building's
-  front no wall is drawn between the two, so the shadow runs on across that roof where it is.
+  behind the thing, to its east or north, does not. Where the next roof south covers all of this
+  building's front no wall is drawn between the two, so the shadow runs on across that roof where it is; where
+  upper floors show over a lower roof, it falls by them.
 - **A taller building casts on a lower roof beside it the one tile it casts on the street**, by the same
   rule of full tiles and corner triangles, the two low roofs beside the home's steps among them, which
   stand at the foot of the home's front. The pieces of a courtyard are one roof and cast none on each
@@ -2628,6 +2630,10 @@ is loud, and the reason a park is quiet.
   five minutes. About one car in ten (`CarLook.TAXI_ONE_IN`) is a taxi, a yellow car that
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
+- **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
+  or an event's figure by, while something holds their way and in the line at a checkpoint hut, and never for
+  a traffic light, which only the cars obey; standing, they breathe, shift their weight and turn their head
+  by waits of their own (`StandingMotion`), which nothing in play sets off.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the
@@ -2998,8 +3004,8 @@ Top-down camera with a fake vertical extrusion:
   and the parapet turns. A lot laid over a street (the power station's, an apartment complex's, a
   cul-de-sac's wall) is no whole number of 32 px, since a street's tiles are wider: its last column and
   its last row are drawn back to the lot's own edge, over part of the one before
-  (`Building.columns()`), and a column another building's roof covers only in part shows its wall and
-  holds nothing.
+  (`Building.columns()`), and a column another building's roof covers only in part shows its wall, with
+  windows only on the floors over that roof.
 - **A roof carries furniture, seeded per building from its block's own starting purpose**
   (`Building.district()`) — vents, installed HVAC and connected mounted duct networks on `INDUSTRIAL`,
   skylights and service bulkheads on `CIVIC`, mostly water tanks with vents and bulkheads on
@@ -3065,8 +3071,9 @@ Top-down camera with a fake vertical extrusion:
   wall's own footprint rather than reaching over the pavement's walkable band.
 - **A front's columns and floors are one object's answer, and only whole ones count.** The city
   makes one `FrontGrid` and hands it to every building (`Building._init()`): a bay, the width of one
-  window, and a floor are one tile each. A window, a door, a storefront, a portico and a fire
-  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), and
+  window, and a floor are one tile each. A door, a storefront, a portico and a fire
+  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), a window in a
+  whole bay on a floor no other house's roof lies over (`Building._wall_shows_at()`), and
   what a front leaves beside its whole bays is blank wall. The wall, the plinth, the roof and a
   poster's cell stay in tiles whatever a bay is, and the distances between a front's pictures stay
   in pixels.
@@ -3085,15 +3092,26 @@ Top-down camera with a fake vertical extrusion:
   36px tall and rises four pixels into the row above, so every window on that row sits two
   pixels higher to keep its sill clear. The door's cell and a fire escape's are not blank wall:
   `Building.blank_ground_floor_cells()`, the cells a poster can go on, leaves them all out.
-- **A column with another building directly south of it draws no facade at all** — no shop, blank
-  wall, window, door, portico or fire escape — since every rule above only ever describes ground
-  she can actually stand on. The building standing there instead draws its own roof deeper to meet
-  it: extended north by exactly the covered building's own `wall_tiles()` (`Building.
-  extend_roof_over()`), enough to reach the world row the covered building's roof already starts
-  at, edge to edge, in its own colour, with a parapet cap (`ROOF_EDGE_N`) where the two meet —
-  except between two pieces of one courtyard, below — and a step cap (`ROOF_EDGE_W`/`ROOF_EDGE_E`)
-  wherever the extended roof sits beside a shorter column, covered or not — roof meets roof, and
-  nothing is drawn where the covered front's wall would have been.
+- **A column with another building directly south of it has no ground floor** — no shop, blank
+  wall, door, portico or fire escape — since every rule above only ever describes ground
+  she can actually stand on. The building standing there instead draws its own roof up that wall, in its
+  own colour, **as far as its own house is high, a floor for each floor** (`Building.rows_up_the_wall_of()`,
+  handed over by `Building.extend_roof_over()`) *(inbox #2570 in frosty-elk: "the green store roof should connect to the
+  building behind", "otherwise it looks like there is an alley between the buildings", and "here it would need one
+  floor to get to the same level as the other roof")*:
+  - **Before a house as high as itself or lower** it covers all of the wall and the two roofs meet, edge to edge.
+  - **Before a higher one** it ends at a floor line, and the floors above it show with their windows. A house lower
+    than one floor still covers the ground floor.
+  - **It has no raised edge there** (`ROOF_EDGE_N`), before a wall or a roof: a raised edge is what reads as an
+    alley. Between two roofs the front lip of the one behind is the one line. A roof has its raised edge
+    where no house stands right behind it, the power station's fenced yard included, and in one place where
+    one does: the low houses beside her steps keep theirs before her building, whose front stays whole as the
+    one she knows as home (a pick, open to the player's overturn). It has a step cap (`ROOF_EDGE_W`/`ROOF_EDGE_E`)
+    wherever the extended roof sits beside a shorter column, covered or not.
+
+  A front behind houses of several heights is right column by column: each is told how far up it the roofs
+  before it go, all across it and anywhere in it (`Building.mark_covered_ground_cols()`), and draws its wall over the
+  first and its windows over the second. The fire of a burning building burns in the windows that show.
   Decided per column, from `CityMap.is_walkable()` on the tile directly south of the front's own
   ground row (`Building.covered_ground_cols()`, set once by `City._spawn_buildings()`), never from
   anything drawn and never from a day's own closures — a covered column stays covered for the whole
@@ -3110,7 +3128,7 @@ Top-down camera with a fake vertical extrusion:
   same "the roll still runs, only the result is dropped" way her own building already drops one
   (below) — no picture exists for a platform or brackets reaching a column nobody can stand in
   front of. Her own building is never asked: `City._spawn_buildings()` computes this only for a
-  front that is not hers. **A column draws no facade only where a roof actually covers it**
+  front that is not hers. **A column loses its ground floor only where a roof actually covers it**
   (following the player's "Keep its facade"): `City.assign_roof_extensions()` keeps a column
   covered only where an extension reached it, so a column nothing covers — one facing the map's
   own edge (`CityMap.tile_at()` reads a tile past it as `BUILDING`), a power station's yard, or
@@ -3123,22 +3141,19 @@ Top-down camera with a fake vertical extrusion:
   `_subtract_all()`), each its own `Building` — so where one piece's front is covered by another,
   that is the same wall-meets-roof relationship the bullet above already extends a roof to fill,
   but the two pieces are physically one building's roof rather than a front covering a genuinely
-  separate one behind it. `City.assign_roof_extensions()` marks both sides of such a seam wherever
-  both rectangles were cut from the same courtyard lot (`map.lot_rect(block)`), handing each
-  piece its side (`Building.mark_courtyard_seams()`): the covering piece's column draws no
-  `ROOF_EDGE_N` at its extension's top, and the covered piece's column draws no `ROOF_EDGE_S` on
-  its first roof row, so the two roofs run into each other with no lip on either side.
+  separate one behind it. So wherever both rectangles were cut from the same courtyard lot
+  (`map.lot_rect(block)`), the covering piece's roof runs up all of the wall, whatever the two heights are, and
+  `City.assign_roof_extensions()` tells the covered piece (`Building.mark_courtyard_seams()`), whose column then
+  draws no `ROOF_EDGE_S` on its first roof row: the two roofs run into each other with no lip between them.
   `Building._roof_cell_edges()` is the one place a whole cell's lips are decided. A court laid over a street
   ends inside a cell, and that cell has its lip along the part that lies on the court (`FrontDrawer.paint_across()`),
-  so the lip runs along the whole of a court's edge, once. A covered piece
-  with no roof rows of its own is the one courtyard seam that still caps, since nothing of its own
-  carries on above the extension. Every piece of the lot takes one tint (`Building.share_tint()`,
+  so the lip runs along the whole of a court's edge, once. Every piece of the lot takes one tint (`Building.share_tint()`,
   wall and roof alike), since four tints read as four buildings. An ordinary city takes its first
   piece's tint; an authored stretch that shows only part of the courtyard takes the first authored
   piece in the same rectangle order, so hidden context cannot choose the visible colour. The tint
   is a field of its own rather than a shared variant (`Building.look_variant()`), which seeds every other roll a building
-  makes. The ordinary front-and-back case (two genuinely separate buildings) keeps both lips and
-  its own colour, since that step is the real, visible one.
+  makes. The ordinary front-and-back case (two genuinely separate buildings) keeps the one line between the two
+  and each its own colour.
 - **Posters go on that blank wall and nowhere else, one row to a front** (`PosterWalls`). A cell
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
   street — the front is a lot's south face, the one face the city draws — so a lot facing an
