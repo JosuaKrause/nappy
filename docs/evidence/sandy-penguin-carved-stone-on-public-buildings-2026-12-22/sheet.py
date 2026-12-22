@@ -142,6 +142,32 @@ class Front:
         return self.size[1] - OVER_THE_HEAD - 16
 
 
+def whole(carved, bays, floors, tiles, brick, reach=16):
+    """A building of set B from the street with all its roof: `tiles` deep, and `reach` px over the sidewalk behind."""
+    front, points, tile = Front(carved, bays, floors, brick, "castle"), ground_points(carved), BAY // 2
+    width, deep = bays * BAY, tiles * tile + reach
+    made = Image.new("RGBA", (width + 48, deep + floors * FLOOR + 90), (*GROUND, 255))
+    x0, head = 24, 40 + deep
+    ImageDraw.Draw(made).rectangle((x0, 40, x0 + width - 1, head), fill=ROOF)
+
+    def lay(name, x, y, rows=None):
+        picture = Image.open(carved / f"{name}.png").convert("RGBA")
+        if rows:  # the south part of the last tile of a side
+            picture.paste((0, 0, 0, 0), (0, 0, picture.width, picture.height - rows))
+        made.alpha_composite(picture, (x0 + x - points[name][0], y - points[name][1]))
+
+    lay_from = range(0, deep, tile)
+    for y in lay_from:
+        for name, x in (("notched_side_west", 0), ("notched_side_east", width - tile)):
+            lay(name, x, head - y, min(tile, deep - y))
+    for x in range(0, width, tile):
+        lay("notched_back", x, 40)
+    lay("notched_corner_west", 0, 40)
+    lay("notched_corner_east", width - tile, 40)
+    made.alpha_composite(front.image, (x0, head - OVER_THE_HEAD))
+    return made
+
+
 def label(draw, at, words, size=15):
     draw.text(at, words, fill=(245, 240, 230), font=ImageFont.load_default(size))
 
@@ -211,6 +237,12 @@ def main():
     rows = [[(Front(options.carved, 4, 2, brick, which).on_the_street(), f"{NAMES[which][:1]}  {color}")
              for color, brick in walls.items()] for which in SETS]  # fmt: skip
     sheet(rows, 1, "Straight on the brick, in the three colors").save(options.out / "on-three-bricks.png")
+    roofs = [[(whole(options.carved, 5, 3, 5, YELLOW), "B from the street, roof and all"),
+              (whole(options.carved, 3, 2, 3, RED), "a smaller one")]]  # fmt: skip
+    sheet(roofs, 1, "The notched edge round the whole roof").save(options.out / "notched-all-round.png")
+    sheet([[(whole(options.carved, 3, 2, 3, YELLOW), "B")]], 2, "The same, twice as large").save(
+        options.out / "notched-all-round-large.png"
+    )
     if options.burnt:
         rows = [[(front(which, 4, n, burnt=True), NAMES[which] if n == 1 else f"{n} floors") for n in (1, 2, 3)]
                 for which in SETS]  # fmt: skip

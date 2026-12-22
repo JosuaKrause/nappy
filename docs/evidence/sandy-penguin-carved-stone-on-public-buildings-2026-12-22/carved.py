@@ -29,10 +29,11 @@ sys.path[:0] = [
     str(RECORDS / f"azure-lynx-{which}") for which in ("all-the-fronts-2026-12-19", "one-shop-one-door-2026-12-15")
 ]
 
+import drawing  # noqa: E402
 import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
-from drawing import blend, save, up  # noqa: E402
+from drawing import Scene, blend, save, up  # noqa: E402
 from fronts import BAY, STONE, STONE_DARK  # noqa: E402
 
 LIGHTER = blend(STONE, "ffffff", 0.10)
@@ -318,6 +319,73 @@ def burnt_notched(seed, gone):
     return build
 
 
+# ---------------------------------------------------------------------------------- round the roof ---
+
+# The notched edge along a roof's two sides and its back. The roof lies level at the height 0 here, its ground point is
+# in px of the screen, and the sun stands to the east, as for the bars of a ground floor, so that a tooth throws a short
+# shade to the west. A side is seen from above with the front of each tooth, the back from its inside.
+TILE = 32
+ACROSS = drawing.S  # the px on the screen of one unit of a level thing's depth
+RISES = 9.2  # how far the ledge at the wall's head stands over the roof
+LIP = 2 * TILE  # the row of the roof's end that the back is rendered at
+
+
+def tooth(scene, low, high, color=STONE):
+    """One tooth on the stone round the roof, from the corner `low` to the corner `high`, (x, y), with its cover."""
+    (a, c), (b, d) = low, high
+    scene.thing(4, 2)
+    scene.box((a, c, RISES), (b, d, RISES + 8.6), color, 0.3)
+    scene.thing(3, 2)
+    scene.box((a - 0.7, c - 0.7, RISES + 8.6), (b + 0.7, d + 0.7, RISES + 10.6), blend(color, "ffffff", 0.08), 0.6)
+
+
+def on_a_roof(build):
+    """A scene with the level roof under what `build(scene)` adds, of which a picture keeps the shade alone."""
+
+    def built():
+        scene = Scene()
+        scene.sun = houses.SIDE_SUN
+        build(scene)
+        scene.thing(0, 0)
+        scene.box((-kit.BEYOND, -300.0, -1.0), (TILE + kit.BEYOND, 500.0, 0.0), kit.PLAIN, kind="wall")
+        return no_line_along_the_head(scene)
+
+    return built
+
+
+def side(scene, east):
+    """The stone along one side, far past the tile at both its ends, two teeth to a tile."""
+    x0, x1 = (TILE - 7.4, TILE) if east else (0.0, 7.4)
+    scene.thing(4, 2)
+    scene.box((x0, -200.0, 0.0), (x1, 400.0, RISES), STONE)
+    for k in range(-6, 14):
+        middle = (k + 0.5) * NOTCH / ACROSS
+        tooth(scene, (x0 + 0.4, middle - 4.4), (x1 - 0.4, middle + 4.4))
+
+
+def back_edge():
+    """Where the back's outer face stands, so that its ledge ends on the roof's last row."""
+    return (LIP - RISES * drawing.C) / ACROSS
+
+
+def back(scene):
+    """The stone along the back, its teeth over those of the front."""
+    outer = back_edge()
+    scene.thing(4, 2)
+    scene.box((-kit.BEYOND, outer - 7.4, 0.0), (TILE + kit.BEYOND, outer, RISES), STONE)
+    for k in range(-6, 8):
+        tooth(scene, (k * NOTCH + 3.4, outer - 7.0), ((k + 1) * NOTCH - 3.4, outer - 0.4))
+
+
+def corner(scene, east):
+    """The block where a side and the back meet, on both of them, in the place of the back's last tooth."""
+    outer = back_edge()
+    x0, x1 = (TILE - 12.6, TILE) if east else (0.0, 12.6)
+    scene.thing(4, 2)
+    scene.box((x0 if east else 0.0, outer - 12.6, 0.0), (x1, outer, RISES), STONE)
+    tooth(scene, (x0 + 0.4, outer - 12.0), (x1 - 0.4, outer - 0.4))
+
+
 # ---------------------------------------------------------------------------------- the heads on their piers ---
 
 
@@ -516,6 +584,18 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
     )
     PARTS[f"lion{_end}"] = (at_the_head(_of(lambda s: ledge_lion(s, MIDDLE))), 20, HEAD - 14, (24, 32), HEAD, MIDDLE)
     PARTS[f"gargoyle{_end}"] = (at_the_head(_of(lambda s: gargoyle(s, MIDDLE))), 12, HEAD - 26, (40, 60), HEAD, MIDDLE)
+    # Round the roof: a tile of a side, a tile of the back and its two ends. A side's ground point is the south-west
+    # corner of its tile, that of the back and of a corner is on the roof's last row,
+    # at the west end of its tile.
+    for _name, _build, _west, _foot, _size, _along in (
+        ("notched_side_west", lambda s: side(s, False), 0, 0, (16, TILE), 0),
+        ("notched_side_east", lambda s: side(s, True), 0, 0, (TILE, TILE), 0),
+        ("notched_back", back, 0, LIP - 20, (TILE, 32), 0),
+        ("notched_corner_west", lambda s: corner(s, False), 0, LIP - 20, (16, 32), 0),
+        ("notched_corner_east", lambda s: corner(s, True), 16, LIP - 20, (16, 32), 0),
+    ):
+        _line = LIP if _foot else 0
+        PARTS[f"{_name}{_end}"] = (on_a_roof(_of(_build)), _west, _foot, _size, _line, _along)
 
 
 def ground_point(name):
@@ -526,6 +606,8 @@ def ground_point(name):
 
 def bays(name):
     """How many bays of the wall the part takes; none for what stands on the line between two."""
+    if name.startswith(("notched_side", "notched_back", "notched_corner")):
+        return 0
     along = PARTS[name][5]
     return 0 if along else 2 if name.startswith("over_portico_") else 1
 
