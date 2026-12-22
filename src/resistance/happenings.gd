@@ -279,7 +279,7 @@ func _make_the_park_ground_current(reach: DayReach) -> void:
 ## and the doorstep stays reachable** (PLAYTEST-122). Two `night_raid` vans on the far sidewalk of
 ## her own street, `RAID_VAN_OFFSET_TILES` either side of her door, and a patrol car pacing the
 ## carriageway between them. The far sidewalk rather than hers, because a van body closes the
-## sidewalk it stands on (44px against a 64px band), and on her own side two of them would leave the
+## sidewalk it stands on (88px across on a band of 72px), and on her own side two of them would leave the
 ## door reachable only across the traffic; on the far side her own sidewalk runs past the door
 ## open both ways, and the vans are across the street from it, facing it.
 func _plan_the_raid() -> void:

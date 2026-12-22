@@ -203,7 +203,7 @@ static func _to_the_park(city: City, route: TutorialRoute) -> Array[Vector2]:
 ## (the direction of his way, `TutorialRoute.way_toward_her_along()`, never a direction on the screen; negative is away
 ## from it): every point of the row she walks the street's sidewalk along, after the one she lands on from her first
 ## crossing, the corner she steps across his street from included, so that a walker who crosses there crosses along her
-## own row. She has 18 px either way (a 64 px sidewalk, a 28 px body). `points` as it is for no `aside`.
+## own row. She has 22 or 26 px either way (a sidewalk of 72 or 80 px, a 28 px body). `points` as it is for no `aside`.
 static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: CityMap,
 		aside: float) -> Array[Vector2]:
 	var moved: Array[Vector2] = []

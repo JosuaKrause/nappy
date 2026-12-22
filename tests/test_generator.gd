@@ -685,7 +685,7 @@ func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, see
 ##
 ## Playtest 03 watched the traced player walk in a circle inside a courtyard for twenty seconds.
 ## That is what the rules ask for and no balance pass removes it: standing still *drains*
-## sleepiness, so progress requires motion, and a calm block is eight tiles across. The fix has
+## sleepiness, so progress requires motion, and a calm block is ten tiles across. The fix has
 ## to be geometric — the calm has to be big enough that filling the meter is a matter of walking
 ## somewhere rather than of walking round.
 ##
@@ -1536,11 +1536,11 @@ func _test_a_court_has_the_archways_it_was_handed_each_onto_a_street_of_its_own(
 						"%s has its two archways on opposite sides" % where)
 	t.check(courts > 0, "the sweep had courts to ask (%d)" % courts)
 
-## **The side opposite the first archway has room**, on the two lattices the game has: today's blocks of 8 at
-## a least of 2 rows, and the plan's blocks of 10 at a least of 4. Every court, of one block or of an apartment
+## **The side opposite the first archway has room**, on the game's blocks of 10 at
+## its least of 2 rows, and at the plan's least of 4. Every court, of one block or of an apartment
 ## complex, has both archways, on opposite sides; and a city that is valid with one archway is valid with two,
 ## so that no piece the second archway leaves is left shallow (`CityGenerator._without_shallow_pieces()`).
-const OPPOSITE_PAIRS := [Vector2i(8, 2), Vector2i(10, 4)]
+const OPPOSITE_PAIRS := [Vector2i(10, 2), Vector2i(10, 4)]
 const OPPOSITE_SEEDS := 3
 
 func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
@@ -1550,7 +1550,7 @@ func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
 	for pair: Vector2i in OPPOSITE_PAIRS:
 		var block_size := pair.x
 		var least := pair.y
-		# Today's lattice has streets of six tiles both ways, the plan's seven up the screen and six across it.
+		# The game's own widths, and the same streets of seven tiles up and six across on square tiles.
 		var lattice := Lattices.game() if pair == OPPOSITE_PAIRS[0] \
 				else Lattices.seven_up_six_across(block_size, 2)
 		for seed_value in OPPOSITE_SEEDS:

@@ -1,5 +1,5 @@
 extends "res://tests/way_table_rig.gd"
-## **The traffic fairness contract asked of a car's own way on today's road of 64px**: the table of places beside and
+## **The traffic fairness contract asked of a car's own way on a road of 64px**, narrower than any of the game's: the table of places beside and
 ## in front of her, straight on and committed to turns (`tests/way_table_rig.gd`), on that road alone.
 
 func run(t: TestRunner) -> void:

@@ -12,7 +12,7 @@ Step G of golden-pelican's signed plan, pull request #2511: the switch to the st
 
 ## Measured, main beside the new streets
 
-The script runs are listed in the pull request's description; every comparison is by rate, since one seed makes two different cities.
+The probes, under `tests/probes/`: the walks `m184_route_timing.gd`, the events placed `placement_rows.gd`, those on screen `merry_lark_four_measures.gd`, the noise `m117_decay.gd`, the cars `golden_pelican_lane_traffic.gd`. Every comparison is by rate, since one seed makes two different cities.
 
 | | main | new |
 |---|---|---|
