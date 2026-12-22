@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_every_part_of_the_smoke_fades_at_both_its_ends(t)
 	_test_the_roof_burns_where_nothing_stands(t)
 	_test_a_covered_column_parts_the_fire(t)
+	_test_a_lower_roof_before_the_front_has_no_flame_over_it(t)
 	_test_a_front_of_wide_bays_burns_where_its_windows_are(t)
 	_test_the_loops_run_round_and_out_of_step(t)
 
@@ -284,6 +285,31 @@ func _test_a_covered_column_parts_the_fire(t: TestRunner) -> void:
 		full.append(Vector2i(col, 1))
 	t.check(_pieces(BuildingFire.new(_front(14, 3, 4, 1, false, false, open, full)), "roof").is_empty(),
 			"no hole reaches over the covered columns")
+
+## Where a lower house's roof covers the lower floors of part of the front, the last window of each floor
+## that shows beside it has no big flame, which the wind would carry over that roof, and the floors over it burn
+## to the wall's end.
+func _test_a_lower_roof_before_the_front_has_no_flame_over_it(t: TestRunner) -> void:
+	const COLS := 12
+	const ALL := 6
+	var over_it := {}
+	var beside := {}
+	for from in range(1, COLS):
+		var windows: Dictionary[Vector2i, Vector2] = {}
+		for level in range(1, ALL):
+			for col in (COLS if level >= 3 else from):
+				windows[Vector2i(col, level)] = Vector2(col, -(level + 1)) * TILE
+		var open: Array[Vector2i] = [Vector2i(0, COLS)]
+		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, ALL, 4, open).with_windows(windows, false))
+		for piece in _pieces(fire, "window"):
+			var corner := _place(piece)
+			var cell := Vector2i(roundi(corner.x / TILE), roundi(-corner.y / TILE) - 1)
+			if cell.x == from - 1:
+				(beside if cell.y < 3 else over_it)[String(piece.loop())] = true
+	t.check(not beside.is_empty() and beside.keys().all(func(loop: String) -> bool:
+			return loop in ["window_c", "window_alight"]), "no big flame beside a lower roof (%s)" % [beside.keys()])
+	t.check(over_it.has("window_a") and over_it.has("window_b"),
+			"the same bay burns big on the floors that go on over it (%s)" % [over_it.keys()])
 
 ## **The fire asks the front where its pictures are and how far its wall goes, never how it is divided**: on
 ## a front of seven tiles whose three windows a floor stand 64 px apart with a blank tile of wall after the

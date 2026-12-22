@@ -64,6 +64,7 @@ func run(t: TestRunner) -> void:
 	_test_a_taller_building_stops_a_shadow(t)
 	_test_a_taller_building_behind_the_thing_stops_nothing(t)
 	_test_a_shadow_runs_on_over_a_covered_front(t)
+	_test_a_shadow_falls_by_the_floors_that_show_over_a_lower_roof(t)
 	_test_a_taller_building_shades_one_tile_of_a_lower_roof(t)
 	_test_a_roof_at_the_foot_of_a_taller_front_is_shaded(t)
 	_test_a_taller_roofs_reach_starts_its_shadow_farther_up(t)
@@ -202,19 +203,24 @@ func _test_a_taller_building_behind_the_thing_stops_nothing(t: TestRunner) -> vo
 func _caught(shadows: RoofShadows, roof: StandIn) -> float:
 	return ShadeReads.drawn(shadows.on_roof(roof.lot))
 
-## The next building south is drawn up over this one's front (its roof's extension), so no wall
-## shows between the two roofs.
+## The next building south is drawn up over all of this one's front (its roof's extension), so no wall
+## shows between the two roofs: a house as high as this one, or a lower piece of the same courtyard's roof.
 func _test_a_shadow_runs_on_over_a_covered_front(t: TestRunner) -> void:
-	# Asked past the first row, which a taller building to the north shades anyway.
-	for rows: int in [2, 1]:
-		var north := StandIn.new(Rect2i(10, 10, 8, 10), 2, [Vector2(450, 18 * TILE - 20.0)])
-		var south := StandIn.new(Rect2i(10, 20, 8, 10), rows)
-		south.extension.assign([2, 2, 2, 2, 2, 2, 2, 2])
+	# The rows of the wall behind and of the one before it, and the roof both are pieces of.
+	for walls: Array in [[2, 2, -1], [3, 2, 0], [2, 1, 0]]:
+		var behind: int = walls[0]
+		var edge := (20 - behind) * TILE
+		var north := StandIn.new(Rect2i(10, 10, 8, 10), behind, [Vector2(450, edge - 20.0)])
+		var south := StandIn.new(Rect2i(10, 20, 8, 10), int(walls[1]))
+		for col in 8:
+			south.extension.append(behind)
+		for roof: StandIn in [north, south]:
+			roof.piece_of = walls[2]
 		var shadows := _over([north, south])
-		t.check(ShadeReads.times_shaded(shadows.on_roof(south.lot), Vector2(395.3, 18 * TILE + 35.2)) == 1
+		t.check(ShadeReads.times_shaded(shadows.on_roof(south.lot), Vector2(395.3, edge + 35.2)) == 1
 				and shadows.on_street(EVERYWHERE).is_empty(),
-				"where the next roof south covers the front, the shadow runs on across it")
-		t.check(is_equal_approx(shadows.on_roof(north.lot).bounds().end.y, 18 * TILE),
+				"where the next roof south covers the front, the shadow runs on across it (walls %s)" % [walls])
+		t.check(is_equal_approx(shadows.on_roof(north.lot).bounds().end.y, edge),
 				"and this roof keeps its own part")
 	var below := StandIn.new(Rect2i(10, 10, 8, 10), 2, [Vector2(450, 18 * TILE - 20.0)])
 	var higher := StandIn.new(Rect2i(10, 20, 8, 10), 3)
@@ -222,6 +228,24 @@ func _test_a_shadow_runs_on_over_a_covered_front(t: TestRunner) -> void:
 	var stopped := _over([below, higher])
 	t.check(stopped.on_roof(higher.lot).is_empty() and stopped.on_street(EVERYWHERE).is_empty(),
 			"and a higher roof there stops it")
+
+## A lower house before a higher one covers its wall only up to its own height (`Building.rows_up_the_wall_of()`),
+## so the shadow falls by the rows of wall that show between the two roofs, and none of it is left on the street.
+func _test_a_shadow_falls_by_the_floors_that_show_over_a_lower_roof(t: TestRunner) -> void:
+	for low: int in [1, 2]:
+		var edge := 16 * TILE
+		var high := StandIn.new(Rect2i(10, 10, 8, 10), 4, [Vector2(450, edge - 20.0)])
+		var before := StandIn.new(Rect2i(10, 20, 8, 10), low)
+		for col in 8:
+			before.extension.append(low)
+		var shadows := _over([high, before])
+		var falls := (4 - low) * TILE
+		# Asked past the first row, which the higher house shades anyway.
+		var on := shadows.on_roof(before.lot)
+		t.check(ShadeReads.times_shaded(on, Vector2(395.3, edge + falls + 35.2)) == 1
+				and is_equal_approx(on.bounds().end.y, edge + falls + REACHES - 20.0)
+				and shadows.on_street(EVERYWHERE).is_empty(),
+				"over a house %d rows lower the shadow lies %d px farther down (%s)" % [4 - low, falls, on.bounds()])
 
 func _test_a_taller_building_shades_one_tile_of_a_lower_roof(t: TestRunner) -> void:
 	# The low roof spans tiles 10 to 17 across and 10 to 18 down; the tall one stands against its
