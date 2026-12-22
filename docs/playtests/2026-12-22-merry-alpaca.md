@@ -320,3 +320,23 @@ Which of the two ways of a hinged door is built is not picked yet.
 15. **Read as:** (the assistant's interpretation, not the player's words)
 
     - The sliding doors keep their slide and are faster too. How fast is not said: 0.3 seconds instead of 0.6 is the pick. It replaces the reading that they stay at 0.6.
+
+16. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, about 18:22 UTC, after this message: "The vehicle doors: the review found two real problems. The test didn't notice when a door sat far away from its vehicle. And while the door is opening, she could walk a bit closer than you'd want, so the vehicles have to stop with that in mind." What the words mean is not certain, and they are asked: in the game the police car that hunts her and the hunting vans stop near her and let their men out (merry-stork: "it should stop if close to her and a policeman should emerge and pursue her"); the fire truck stops at the fire.
+
+17. **The player's words.**
+
+    > Vehicles with doors that open wouldn't stop for her
+
+18. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, about 18:24 UTC, in answer to the question what "Vehicles with doors that open wouldn't stop for her" means, with three ways: only that the problem does not matter, since they stop to let somebody out and not to let her pass; that they should not give way to her at crosswalks; that they should not stop near her at all. "get" is a typing slip for "her".
+
+19. **The player's words.**
+
+    > Stop close to get doesn't mean stop _for_ her
+
+20. **Read as:** (the assistant's interpretation, not the player's words)
+
+    - The first way: these vehicles stop close to her to let somebody out, which is no stopping for her. Nothing changes in when they stop.

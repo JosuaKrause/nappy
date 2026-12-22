@@ -22,6 +22,13 @@ read as "binary"); then "Let's try binary and with a single intermediate frame";
 vans' sliding doors, "That doesn't apply to sliding doors" and "They need to be faster too though"
 (inbox #2623 in merry-alpaca).
 
+**Of where such a vehicle stops**, told that while a door opens she could walk a bit closer than one
+would want, so that the vehicles have to stop with that in mind, direct quote: "Vehicles with doors
+that open wouldn't stop for her"; and, asked what that means, "Stop close to get doesn't mean stop
+_for_ her" ("get" is a typing slip for "her") (inbox #2623 in merry-alpaca). **Read as** (the
+assistant's reading, not the player's words): a vehicle that stops close to her to let somebody out
+is not stopping for her, and nothing changes in when these vehicles stop.
+
 **Read as:**
 - "cats" is a typing slip for cars.
 - One rule for every vehicle that lets somebody out or takes somebody in, the fire truck, the
