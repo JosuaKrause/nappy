@@ -114,6 +114,7 @@ func run(t: TestRunner) -> void:
 	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
 	_test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t)
 	_test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t)
+	_test_a_cyclist_is_sited_with_the_sidewalk_over_the_road_shut(t)
 	_test_a_cyclist_is_not_sited_where_she_walks_him_into_a_doors_ground(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
@@ -582,7 +583,7 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 				if not navigator.is_open_way(her, later, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)):
 					break
 				asked += 1
-				var place := PendingWarning.down_her_line(map, def, later, Vector2.UP)
+				var place := PendingWarning.down_her_line(map, def, later, Vector2.UP, null, her)
 				var path := PackedVector2Array()
 				if place != Vector2.INF:
 					path = navigator.trim(PendingWarning.route_down_her_line(map, place, later, Vector2.UP),
@@ -591,6 +592,18 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 					never_came += 1
 	t.check(sited > 0 and asked > 0, "he is sited with the body ahead (%d tiles, %d places asked)" % [sited, asked])
 	t.check(never_came == 0, "and comes as far as her at every one of them (%d without)" % never_came)
+
+## **The sidewalk over the road being shut does not hold him back**, although she could cross to it under his badge:
+## he then comes down the one she left, the side of the road being the one she was on when his badge went up
+## (`PendingWarning.down_her_line()`). With her own sidewalk shut in the same place he is refused.
+func _test_a_cyclist_is_sited_with_the_sidewalk_over_the_road_shut(t: TestRunner) -> void:
+	for own: bool in [false, true]:
+		var map := _street()
+		var hers := _on_her_sidewalk(HER_ROW - 4)
+		map.obstruct_tiles(1, [hers if own else Vector2i(0, hers.y), hers + Vector2i.LEFT if own else Vector2i(1, hers.y)])
+		var due := _due(_director(map, "cyclist", _no_plans()))
+		t.check((due.size() >= 2) != own, "%s sidewalk shut, he is %s" % ["her" if own else "the other",
+				"sited" if due.size() >= 2 else "refused"])
 
 ## **A cyclist is not sited where her walking on under his badge brings his route into a region door's clear
 ## ground**, which the arrival refuses as the siting does (`EventDirector.clear_to_send()`): a door stands across

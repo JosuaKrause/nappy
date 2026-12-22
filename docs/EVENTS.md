@@ -840,10 +840,11 @@ on the sidewalk".)* Each kind of row has its own ground:
   nothing solid stands on the line back until it is level with her, so it is never behind a barrier, a
   closed street or a man with a leaf blower, nor on a line that passes her view by, and takes the next such
   place where the nearest is not one; what closes the way behind her is not asked. **And it is on her side of
-  the road** (`StreetSection.is_across_the_road()`): once a place on her own sidewalk is passed over because it
+  the road**, the side she was on when the badge went up (`StreetSection.is_across_the_road()`): once a place on her own sidewalk is passed over because it
   is taken or its way is shut, the search keeps to that sidewalk, its other lane and further down it, and
   where that gives none there is no place. Only where her side has no sidewalk ahead at all does it come down
-  the one over the road. It is created on a route back down that line and on past her by the same distance, so a
+  the one over the road. If she has crossed under the badge, it comes down the sidewalk she crossed to where that
+  is open, and the one she left where it is not. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
