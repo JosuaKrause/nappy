@@ -10,6 +10,10 @@ extends RefCounted
 ## day at her walking pace, north first and turning round at the map's edges, and steps to the nearest open tile beside
 ## her line past what stands on it, as a player would.
 ##
+## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Stroller.CAMERA_LOOK_AHEAD` the way she
+## walks, with the margin a walking camera's drawing can stand off it. Her own camera answers nothing here, since the
+## walk moves her by hand.
+##
 ## **What is counted**, of every cyclist's badge: whether it was withdrawn, whether the cyclist it brought came level
 ## with her (`reached`), and of those how many did on her own side of the road (`on her side`: no road between his line
 ## and hers).
@@ -66,6 +70,9 @@ func _one_day(t: TestRunner, city_seed: int, day: int) -> Dictionary:
 func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, counts: Dictionary) -> void:
 	var map := events.world.city_map()
 	var way := Vector2.UP
+	var focus := FakeViewFocus.new()
+	var margin := VisibleView.margin_after(Tuning.WALK_SPEED / Engine.physics_ticks_per_second)
+	events.use_view_focus(focus)
 	var up: Array[PendingWarning] = []
 	var coming := {}
 	for _tick in int(seconds / STEP):
@@ -75,6 +82,7 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, 
 			way = Vector2.UP
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position = _open_beside(map, Vector2(start.x, her.global_position.y + way.y * Tuning.WALK_SPEED * STEP))
+		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, margin)
 		var before := {}
 		for instance in events.instances():
 			before[instance.get_instance_id()] = true

@@ -16,6 +16,10 @@ extends RefCounted
 ## seed 1147869818, the one the finding names; the others are `MERRY_OWL_FROM` onwards of a fixed
 ## stream. Each city stands one day, day 1 for the finding's and days 1 to 14 in turn for the rest.
 ##
+## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Stroller.CAMERA_LOOK_AHEAD` the way she
+## walks, with the margin a walking camera's drawing can stand off it. Her own camera answers nothing here, since the
+## walk moves her by hand.
+##
 ## **And of the check itself**, on the same ground, from `ASKS` places a city on the sidewalks, each
 ## asked of a director of its own: how often he is sited, how long the ask takes, and, for each time
 ## he is sited, whether one of `ARRIVALS` places she can stand on within the badge's reach, drawn
@@ -90,11 +94,15 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, way: Vector2,
 		counts: Dictionary) -> void:
 	her.global_position = start
 	her.velocity = way * Tuning.WALK_SPEED
+	var focus := FakeViewFocus.new()
+	var margin := VisibleView.margin_after(Tuning.WALK_SPEED / Engine.physics_ticks_per_second)
+	events.use_view_focus(focus)
 	var up: Array[PendingWarning] = []
 	var coming := {}
 	var seconds := OS.get_environment("MERRY_OWL_SECONDS")
 	for tick in int((SECONDS if seconds == "" else float(seconds)) / STEP):
 		her.global_position += her.velocity * STEP
+		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, margin)
 		var before := events.instances().duplicate()
 		events._physics_process(STEP)
 		for warning in events.pending_warnings():
