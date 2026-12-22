@@ -104,6 +104,23 @@ func column_of_corner(at_x: float) -> int:
 		return last
 	return roundi((at_x - left_edge()) / TILE)
 
+## The column of `entry`, a painted picture. A roof carried on over the building behind is drawn back to that
+## building's end where it ends inside a column (`Building.extend_roof_over()`), so its last cell there lies over
+## part of the cell beside it: it is read as the column it was moved from, by the side that cell is on. A front
+## lip so moved belongs to a column only partly covered and is no whole column's: -1.
+func _column_of(entry: Dictionary) -> int:
+	var at: Vector2 = entry.at
+	var off := fposmod(at.x - left_edge(), TILE)
+	if off < 0.01 or off > TILE - 0.01 or is_equal_approx(
+			at.x + building.global_position.x, building.column_span(building.columns() - 1).x):
+		return column_of_corner(at.x)
+	if entry.picture == Building.ROOF_EDGE_S or Building.ROOF_EDGE_S_BURNT.has(entry.picture):
+		return -1
+	for other in _shown:
+		if other.picture == Building.ROOF and other.at.y == at.y and other.at.x > at.x and other.at.x < at.x + TILE:
+			return floori((at.x - left_edge()) / TILE)
+	return ceili((at.x - left_edge()) / TILE)
+
 ## The column a picture stood with the middle of its bottom edge at x `foot_x` stands in.
 func column_of_foot(foot_x: float) -> int:
 	return floori((foot_x - left_edge()) / TILE)
@@ -118,7 +135,7 @@ func painted() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for entry in _shown:
 		if not entry.standing:
-			found.append({"picture": entry.picture, "col": column_of_corner(entry.at.x),
+			found.append({"picture": entry.picture, "col": _column_of(entry),
 					"row": row_of_corner(entry.at.y), "at": entry.at, "colour": entry.colour})
 	return found
 

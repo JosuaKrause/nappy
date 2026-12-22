@@ -363,7 +363,10 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				"--blackout", "--pelican", "--force", "cyclist", str(FORCED_INTERVAL)])
 		if invincible:
 			words.append("--invincible")
-		words.append_array(_words(["--no-save", "--no-telemetry"]))
+		# A named city: on one rolled at the boot a thing standing on the sidewalk where he would be created can
+		# hold him back for the whole of this walk (`EventDirector._has_a_route_while_its_badge_is_up()`), which
+		# is the director's own refusal and says nothing of the flags.
+		words.append_array(_words(["--no-save", "--no-telemetry", "--seed", str(SEED)]))
 		# The run this boot plays is the test's own, parked in a home the game takes it from.
 		var run := RunState.new()
 		var home := Boot.home_playing(t, run)

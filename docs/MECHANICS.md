@@ -737,10 +737,10 @@ stay continuous through the step.
 **The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free
 parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
 at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
-directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 16px on roads two tiles wide. The
-far-side arm is a circle of 22px there, and an about-face is half the ground between the two
+directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 32px, a street running up's. The
+far-side arm is a circle of 54px of ground there, and an about-face is half the ground between the two
 lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
-taken at — 0.42s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.19s —
+taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.39s —
 and the approach eases toward it from the moment the car knows it is turning.
 
 **A car's back swings to the outside of its turn**, which is why the two arms start in different
@@ -930,8 +930,8 @@ pushes is not pushed into it. A van parked on a street running across stands wit
 screen of it, so the lane in that strip is shut: the one
 along the houses on the north sidewalk, the one at the curb on the south. The footway is shut with it,
 and a walker turns round at the van as she must rather than slipping by. The same holds wherever a
-body leaves such a strip: at the nose of the reversing lorry, which leaves 20px toward the curb, and
-on both sides of the man with a leaf blower, 21px each. A strip she can pass leaves its lane open, and
+body leaves such a strip: at the nose of the reversing lorry, which leaves 27px toward the curb, and
+on both sides of the man with a leaf blower on a street running across, 25px each (on one running up he leaves 29). A strip she can pass leaves its lane open, and
 a figure with a body of its own (hers, a pursuer's) is stopped by the strip itself and never by this
 record.
 
