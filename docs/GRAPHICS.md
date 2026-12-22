@@ -111,9 +111,12 @@ waterline without a seam. Where the water ends on the stone is one picture for a
 (`SouthWaterTile.risen_from()`) and drawn on its clock.
 
 - **The edge** is the upper outline of the pattern's cells whose centroid sits in the water or at most half a cell above
-  the waterline, wherever in the pattern the wall's foot falls, as they stand without the slide. It is squeezed so that
+  the waterline, wherever in the pattern the wall's foot falls. The cells are taken as they stand without the slide, so the
+  edge keeps its notches in place while the outlines under it move. It is squeezed so that
   none passes 8 world pixels (`REACH`, a quarter of a ground cell), and two long waves along the wall lift and
-  lower it between a quarter of its height and the whole. It comes down to the waterline here and there.
+  lower it between a quarter of its height and the whole. It comes down to the waterline here and there. Where a cell
+  leans out over a hollow it falls straight down, and the column of two pixels that holds the fall stands at the mean across it,
+  so that it does not jump as the fall moves past.
 - **The splash** is white over the edge. It begins where an outline lying along the edge comes up to it, as wide as the
   stretch that arrives, a fifth of a second after; an upright outline makes none. It is gone after 1.6 seconds
   (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each place, up to 9 pixels over the
@@ -125,7 +128,8 @@ The cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (wh
 how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater`
 holds the edge at the last fifteen ticks of a fifth of a second, drawn again on each tick, and the edge and its splash
 now, drawn each frame; all of it is worked out from the clock, so a pause holds it still. A strip reads the
-tile and the picture once a pixel. The strips are children of the region that lays the wall, so they draw over the
+tile and the picture once a pixel. The boot draws each of the wall's shaders once (`SeaWallSplash.warm_materials()`), so that
+none is compiled as she comes to the shore. The strips are children of the region that lays the wall, so they draw over the
 wall's tile and under the bridge, the guard rail and the lanterns. The wall and the water run the map's full width, so
 every wall cell has a strip but the bridge's columns, the grass and forest bands at the corners included.
 

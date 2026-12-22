@@ -1,7 +1,8 @@
 extends RefCounted
 ## `SeaWallSplash`, the water risen up the sea wall's face: its strips lie at the foot of the wall's cells, where
 ## the water begins, and its shader reads the water risen from that foot, on a grid whose rows are not 32 px high and
-## do not start on a whole number of them, and is handed every value it reads. Which cells a region stands a splash
+## do not start on a whole number of them, and is handed every value it reads; and the materials it gives the boot to
+## warm hold every shader the wall is drawn with. Which cells a region stands a splash
 ## over is `tests/test_city_ground_water.gd`'s, the picture of the risen water is
 ## `tests/test_sea_wall_water.gd`'s, and what it looks like is judged by eye.
 
@@ -9,6 +10,7 @@ const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd
 
 func run(t: TestRunner) -> void:
 	await _test_the_strips_lie_at_the_walls_foot(t)
+	_test_the_boot_is_given_every_shader_of_the_wall(t)
 
 func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	var grid := TileGrid.new(TileAxis.new([40, 44] as Array[int]), TileAxis.new([36, 48] as Array[int]))
@@ -45,5 +47,21 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	for uniform_name in declared:
 		t.check(shader.get_shader_parameter(uniform_name) != null,
 				"the shader is handed the %s it reads" % uniform_name)
+	splash.free()
+	tile.free()
+
+## A shader left out would be compiled where the wall is first stood, as she walks toward the shore, and stop the game there.
+func _test_the_boot_is_given_every_shader_of_the_wall(t: TestRunner) -> void:
+	var tile := SouthWaterTile.new()
+	var splash := SeaWallSplash.new()
+	var drawn: Array[Shader] = [(splash.material as ShaderMaterial).shader]
+	for canvas: ColorRect in tile.risen_from(168.0).find_children("*", "ColorRect", true, false):
+		drawn.append((canvas.material as ShaderMaterial).shader)
+	var warmed: Array[Shader] = []
+	for warm in SeaWallSplash.warm_materials():
+		warmed.append(warm.shader)
+	t.check(drawn.size() > 1, "the wall's pictures are drawn with shaders too (%d)" % drawn.size())
+	for shader in drawn:
+		t.check(warmed.has(shader), "the boot warms %s" % shader.resource_path.get_file())
 	splash.free()
 	tile.free()

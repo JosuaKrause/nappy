@@ -13,6 +13,11 @@ uniform float splash_seconds;
 
 // How far under the edge an outline is seen to come, in pixels of the wall.
 const float COMING = 3.0;
+// Where a cell leans out over a hollow the edge falls straight down, and that fall moves sideways as the cell breathes.
+// A fall of more than `FALL` pixels of the wall inside one column is told from the edge at the column's two ends, and
+// the column then stands at the mean of `ACROSS` places in it: at its middle alone it would jump the whole fall at once.
+const float FALL = 1.0;
+const int ACROSS = 8;
 // The share of its life in which a splash rises.
 const float RISING = 0.35;
 
@@ -56,12 +61,27 @@ float splashing(int texel) {
 	return most;
 }
 
+// How high the edge stands now over the column whose middle is `x`.
+float height_in(float x) {
+	float middle = height_over(x, elapsed);
+	float west = height_over(x - column * 0.45, elapsed);
+	float east = height_over(x + column * 0.45, elapsed);
+	if (max(middle, max(west, east)) - min(middle, min(west, east)) < FALL) {
+		return middle;
+	}
+	float all = 0.0;
+	for (int i = 0; i < ACROSS; i++) {
+		all += height_over(x + column * ((float(i) + 0.5) / float(ACROSS) - 0.5), elapsed);
+	}
+	return all / float(ACROSS);
+}
+
 void fragment() {
 	int texel = int(floor(picture.x));
 	float all = 0.0;
 	for (int i = -4; i <= 4; i++) {
 		all += splashing(texel + i) * (5.0 - abs(float(i)));
 	}
-	COLOR = edge_over(picture.x * column, elapsed);
+	COLOR = packed(height_in(picture.x * column), ceiling);
 	COLOR.b = all / 25.0;
 }
