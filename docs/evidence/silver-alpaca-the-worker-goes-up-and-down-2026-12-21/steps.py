@@ -2,12 +2,14 @@
 
     uv run python steps.py cut --renders DIR
     uv run python steps.py show --evidence DIR --parts DIR [--out DIR]
+    uv run python steps.py beside --before FILE
 
 Run from the repository root; the README makes the folders. `cut` writes the van's and the site's picture with nobody
 in the hole to `empty/`, and the worker of every step to `worker/`: only the pixels in which he shows, cut by the rim
 of the hole and by whatever stands before him. It stops when the still step is not the van's own picture, or when the
 worker laid on the empty hole is off the whole render by more than 32 of 255. `show` writes the strips, the two clips
-and the picture of the van up close.
+and the picture of the van up close. `beside` lays the row on the street running up beside the same row in an earlier
+`street.png`.
 """
 
 import argparse
@@ -313,14 +315,15 @@ def show(options):
             frames.append(scenes[key])
             lasts.append(then - now)
     lasts = [max(10, round(seconds * 1000)) for seconds in lasts]
-    clip(options.out / "at-the-games-size-3.webp", [frame.crop(WHOLE) for frame in frames], lasts)
-    clip(options.out / "three-times-as-large-3.webp", [close(frame) for frame in frames], lasts)
+    clip(options.out / "at-the-games-size-4.webp", [frame.crop(WHOLE) for frame in frames], lasts)
+    clip(options.out / "three-times-as-large-4.webp", [close(frame) for frame in frames], lasts)
 
 
 # What of the crossing is shown: the two vans, the one on the street running across, and the two holes.
 WHOLE = (110, 60, 1240, 640)
 CLOSE = (110, 350, 660, 620)
 HOLES = ((490, 430, 650, 610), (1050, 270, 1210, 450))
+ROW = (1010, 170, 1220, 390)  # the rear of the van on the street running up, with its site and five of its cones
 
 
 def directions(streets, out):
@@ -334,6 +337,20 @@ def directions(streets, out):
         row.draw(scene, at, way)
     large = scene.resize((scene.width * 3 // 2, scene.height * 3 // 2), Image.Resampling.NEAREST)
     large.convert("RGB").save(out / "cones.png", optimize=True)
+
+
+def beside(options):
+    """The row on the street running up as it was and as it is, each three times as large as on the screen."""
+    pieces = [Image.open(path).convert("RGB").crop(ROW) for path in (options.before, FOLDER / "street.png")]
+    pieces = [piece.resize((piece.width * 3, piece.height * 3), Image.Resampling.NEAREST) for piece in pieces]
+    head, gap = 40, 12
+    made = Image.new("RGB", (sum(piece.width for piece in pieces) + gap, pieces[0].height + head), "#f2efe8")
+    pen, x = ImageDraw.Draw(made), 0
+    for piece, name in zip(pieces, ("before", "now"), strict=True):
+        pen.text((x + 8, 6), name, "#1c1b1a", font_size=24)
+        made.paste(piece, (x, head))
+        x += piece.width + gap
+    made.save(FOLDER / "the-tipped-cone-beside-the-one-before.png", optimize=True)
 
 
 def close(frame):
@@ -389,6 +406,9 @@ def main():
     one.add_argument("--parts", type=Path, required=True, help="the folder of the ground and the fronts")
     one.add_argument("--out", type=Path, default=FOLDER, help="the folder the pictures go to")
     one.set_defaults(run=show)
+    one = kinds.add_parser("beside", help="lay the row on the street running up beside an earlier one")
+    one.add_argument("--before", type=Path, required=True, help="the earlier `street.png`")
+    one.set_defaults(run=beside)
     options = parser.parse_args()
     options.run(options)
 

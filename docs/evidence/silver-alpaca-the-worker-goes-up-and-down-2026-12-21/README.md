@@ -13,13 +13,17 @@ art and are no capture of the game. Daylight only.
 
 The player on the first clip: "correct position -- assuming it passes the sneak test (you get hit by a car if you try to sneak past)
 otherwise looks good", and on two mock-ups with cones: "Cones on the road it is. draw one of them tipped over and it's perfect" (both
-inbox #2572). So a row of cones stands on the road beside the van.
+inbox #2572). So a row of cones stands on the road beside the van. Of the row on the street running up, whose tipped cone lay along
+the row: "horizontal looks fine. vertical the cone should fall towards the curb", "otherwise it just looks like an upside down floating
+cone" and "you can just use the horizontal tipped cone, no?" (all inbox #2582). So there it lies across the row, as it does on the
+street running across.
 
 | Picture | What it shows |
 |---|---|
-| `at-the-games-size-3.webp` | A van on a street running across and one on a street running up, as large as on the screen, 17 seconds, one round each. Only the two workers move |
-| `three-times-as-large-3.webp` | The two holes side by side, the same 17 seconds |
+| `at-the-games-size-4.webp` | A van on a street running across and one on a street running up, as large as on the screen, 17 seconds, one round each. Only the two workers move |
+| `three-times-as-large-4.webp` | The two holes side by side, the same 17 seconds |
 | `close-with-cones.png` | The van on the street running across with the worker at his highest, three times as large as on the screen |
+| `the-tipped-cone-beside-the-one-before.png` | The rear of the row on the street running up, three times as large as on the screen: as it was, and as it is |
 | `street.png` | The same two vans and one that faces down the screen, the site in front of its nose |
 | `cones.png` | The row of cones in the eight directions, three pixels for one of the game |
 | `strip-<view>.png` | Every step in one view, five pixels for one of the game |
@@ -34,26 +38,40 @@ On a street running across the van stands 12 pixels lower than the middle of the
 The pictures of #2316 (`quiet-bunny-sewer-repair-van-real-size-2026-12-21/`) have it in the middle on both, which the player called "the
 wrong position" on the street running across.
 
-The player's rule is that somebody who tries to sneak past a parked van on the side of the road is hit by a car. By the note on inbox
-#2572 the van alone does not do that there: pressed against it she is 7.5 pixels past the curb on a street running across and 1.2 on one
-running up, and is hit from 9.0 and 8.6 on. Moved to the curb it would, but there it "leaves a gap on the other side vertically and
-horizontally it is parked on the curbstone" (the player, same note). With the cones, by the same reckoning, she is about 19 and 22 past
-it. That is worked out and not played.
+The cones are there because the player picked them: "cones make sense for the sewer van" (inbox #2572). They stand in her way like the
+van, and whoever goes round them is on the road.
+
+They came out of the player's rule that somebody who tries to sneak past a parked van on the side of the road is hit by a car. Pressed
+against the van without cones her middle is 7.5 pixels past the curb on a street running across and 1.2 on one running up. A car that
+strikes her middle as wide as it is drawn does so from 9.0 and 8.6 on, and so would miss her there: that is the reckoning of the note on
+inbox #2572. At the curb the van passes it, but "leaves a gap on the other side vertically and horizontally it is parked on the
+curbstone" (the player, same note). The player's later rule takes the place of that strike: a car never overlaps her, and touching a
+moving one is lethal but at its back (inbox #2575). By it a car's side reaches her beside the van without cones too, since she is 14
+pixels to each side of her middle.
+
+Going round the cones her middle is about 19 and 22 pixels past the curb. There she is hit by all three: the strike in the game, 14
+pixels to either side of the car's line, which on the new streets is from 10 and 18 on; the one as wide as the car is drawn; and any
+touch. That is worked out and not played.
 
 | The row of cones | |
 |---|---|
 | How many, and how long | 7 on 191.8 pixels, along van and site, which are 196 |
-| How far out into the road | 8.0 pixels of ground, from the curb on; 5.1 of the picture on a street running across |
+| How far out into the road | On a street running across 8.0 pixels of ground from the curb on, 5.1 of the picture. On one running up 7.8 |
 | The widest gap between two | 23.0 pixels of ground, 14.8 of the picture on a street running up; she needs 28 |
 | A cone, high | 16.4 pixels, the van's own cone at nine tenths of its size, so that the row is not wider than 8 |
-| The tipped one | The third from the rear, along the curb, its tip the way the cars drive |
+| The tipped one, heading right or left | The third from the rear, along the row, its tip toward the van's nose |
+| The tipped one, heading any other way | The same one, across the row: its foot on edge on the road, its tip toward the van, 9.4 pixels over the curb |
 
-A car on a street running up passes 3 pixels beside the row. **A vehicle as wide as the mail truck does not**: its box is 4.8 pixels from
-the curb there, and it would drive over the cones. On a street running across it passes them.
+**On a street running up a car of the crowd passes the row by 0.8 pixels of ground**: it is 46.7 wide, half the road is 64, and so its
+side is 8.6 from the curb. A car that is not exactly on its line brushes the cones. **Whatever is wider than 48.4 pixels and drives in the
+middle of its lane goes over them**: the army truck and the unmarked van (49.4), the fire truck (53.2) and the mail truck (54.4, its side
+4.8 from the curb). On a street running across they all pass.
 
 The row is a picture of its own, laid on the edge of the road beside the middle of van and site, so it does not depend on where the van
-stands on its sidewalk. Heading up, the tipped cone's tip points to the rear of the van and not to its nose: seen from its foot, the
-foot hides the rest of it. It covers the same ground either way.
+stands on its sidewalk. **The tipped cone looks the same on both streets**: heading up it is turned as in the view heading right, and
+heading down as in the one heading left, so its tip points to the van in both. Only where it lies and its shadow are of that street. The
+four slanted views, in which no van is parked, have it across the row too. Its tip lies on the sidewalk between the curb and the van,
+whose box is 12.8 pixels from the curb there. `cones.json` has what the row covers for both ways it lies.
 
 ## What he does
 
@@ -104,7 +122,7 @@ change draws one small picture and never the van.
 `worker.py` runs the van's own scripts, so the camera, the light and the lines are theirs, and gives the van's worker another pose and
 depth: his size is unchanged. It renders only the part of the picture round the hole. `steps.py cut` stops when the still step is more
 than one step of 255 off the van's own picture there. `cones.py` stands the cone of the van's site in a row, and stops when the row
-reaches further than 8 pixels into the road.
+reaches further than 8 pixels into the road. The model has the tipped cone in it twice, once each way it lies, and each view shows one.
 
 A second run of `worker.py` was stopped after 84 pictures, all of the three views with the site behind the van among them: 82 were the
 same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
@@ -116,11 +134,16 @@ same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
 - His shadow does not move.
 - Heading right, on the lower sidewalk of a street running across, the van stands between the viewer and its cones and should hide most
   of them. No picture has it, since where the van stands there is not decided.
+- Heading down, the tip of the tipped cone meets the van's mirror on the screen. The mirror is above it, and on the ground 3.4 pixels are
+  left to the van's box.
+- In the two views that head left at a slant the tipped cone shows the underside of its foot. No van is parked that way.
 - On the street running across the last cone of the row stands before a cone of the site.
 
 ## Tried and left
 
 - The vans without cones, at the same places: the first clips, at `652b13ea7b6205fb68d8b53129ad7c75a899567e`.
+- The tipped cone along the row on the street running up, its tip down the screen: at the game's size it looks like a cone on its head
+  (`c4854aeccdc07c0b0a7ccfa8e96436d980b25df6`). With its tip up the screen its foot hides the rest of it.
 - The vans at the curb, 14 pixels lower and 9 closer to the road, without cones: `842642875280ef79261b85d48c68c936abb1978d`.
 - Laying him on the van's own picture, with him in it: where he goes down the street behind him has to show, which nothing laid on top gives.
 - His highest 1.6 pixels higher: the ring of the rail lay over his eyes.
@@ -146,6 +169,8 @@ cp $(ls DIR/cones/repair_van_cones/*.png | grep -v -e _body -e _wheels) DIR/cone
 cp DIR/cones/cones.json $here/
 uv run python $here/steps.py cut --renders DIR/worker
 uv run python $here/steps.py show --evidence DIR/all/docs/evidence --parts DIR/parts/docs/evidence
+git show 0022b8d9cb942e80d5f83ce57c9dae79e601b26a:$here/street.png > DIR/street-before.png
+uv run python $here/steps.py beside --before DIR/street-before.png
 ```
 
 The renders take about an hour while others run on the machine.
