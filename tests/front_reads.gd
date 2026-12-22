@@ -24,6 +24,8 @@ var drawer: RecordingFrontDrawer
 
 ## What the front shows now, on its own canvas: the entries of `RecordingFrontDrawer.shown()`.
 var _shown: Array[Dictionary] = []
+## What of it is painted, by cell (`painted()`), empty until it is asked for.
+var _painted: Array[Dictionary] = []
 ## The roof's reach over the sidewalk behind the building, the entries drawn on from a top roof cell
 ## (`Building.reach_over_the_sidewalk()`): in no cell of the front, so in none of the reads by row.
 var _reaches: Array[Dictionary] = []
@@ -69,6 +71,7 @@ static func look(building: Building) -> Reads:
 ## Reads the drawer's record again, after the building has been drawn once more.
 func refresh() -> void:
 	_shown.clear()
+	_painted.clear()
 	_reaches.clear()
 	var far := {}
 	for entry in drawer.shown():
@@ -139,13 +142,15 @@ static func row_of_corner(at_y: float) -> int:
 	return roundi(-at_y / TILE) - 1
 
 ## Every picture painted (not stood) on the front, as `{"picture", "col", "row", "at", "colour"}`.
+## Worked out once for each `refresh()`.
 func painted() -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
+	if not _painted.is_empty():
+		return _painted
 	for entry in _shown:
 		if not entry.standing:
-			found.append({"picture": entry.picture, "col": _column_of(entry),
+			_painted.append({"picture": entry.picture, "col": _column_of(entry),
 					"row": row_of_corner(entry.at.y), "at": entry.at, "colour": entry.colour})
-	return found
+	return _painted
 
 ## Every picture stood on its foot on the front, as `{"picture", "col", "foot"}`.
 func stood() -> Array[Dictionary]:
@@ -252,7 +257,7 @@ func portico_cols() -> Array[int]:
 	return cols
 
 ## Whether anything of the facade is drawn in column `col`: a wall cell, a window, a shop, a door or
-## a balcony, below the roof. A covered column draws none.
+## a balcony, below the roof. A column covered up to its head draws none.
 func facade_drawn_in(col: int) -> bool:
 	for entry in painted():
 		if entry.col == col and entry.row < building.wall_tiles() and entry.picture != Building.ROOF:
@@ -261,6 +266,21 @@ func facade_drawn_in(col: int) -> bool:
 		if entry.col == col:
 			return true
 	return false
+
+## The lowest row wall is drawn in in column `col`: 0 on a wall that shows down to the ground, more where a
+## lower house's roof covers its foot, -1 where no wall shows.
+func lowest_wall_row_at(col: int) -> int:
+	var lowest := -1
+	for entry in painted():
+		if entry.picture == Building.WALL and entry.col == col:
+			lowest = entry.row if lowest < 0 else mini(lowest, entry.row)
+	return lowest
+
+## Whether anything of the ground floor is drawn in column `col`: its wall, the plinth or a shop, or
+## something stood in it.
+func ground_floor_drawn_in(col: int) -> bool:
+	return lowest_wall_row_at(col) == 0 or ground_floor_at(col) != &"" \
+			or stood().any(func(entry: Dictionary) -> bool: return entry.col == col)
 
 ## The roof rows drawn over column `col`, counted north from the front lip: how many `ROOF` cells
 ## stand in it.
