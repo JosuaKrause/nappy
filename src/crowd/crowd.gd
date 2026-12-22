@@ -1598,15 +1598,15 @@ func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
 func recycle_cars_on(tiles: Array[Vector2i]) -> void:
 	if tiles.is_empty():
 		return
-	var covered := {}
+	var covered: Array[Rect2] = []
 	for tile in tiles:
-		covered[tile] = true
+		covered.append(_map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)))
 	for agent in _agents:
 		var lane := agent.lane()
 		if lane.kind() != CrowdAgent.Kind.CAR:
 			continue
-		for under in lane.shape().tiles_under(_map.grid(), agent.position, agent.heading()):
-			if covered.has(under):
+		for ground in covered:
+			if lane.shape().reaches_over(ground, agent.position, agent.heading()):
 				agent.leave_if_unseen()
 				break
 

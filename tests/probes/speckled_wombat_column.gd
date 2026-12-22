@@ -74,7 +74,7 @@ func _a_try(city: City, director: ResistanceDirector, player: Stroller, way: Str
 		_tick_events(city)
 		var trucks: Array[EventInstance] = []
 		for item: Variant in RunCity.events(city).instances():
-			if is_instance_valid(item) and not before.has(item) and (item as EventInstance).def.id == "military_convoy":
+			if is_instance_valid(item) and not before.has(item) and (item as EventInstance).row_id() == "military_convoy":
 				trucks.append(item as EventInstance)
 		if trucks.size() == Tuning.COLUMN_TRUCKS and not placed:
 			placed = true
@@ -86,7 +86,7 @@ func _a_try(city: City, director: ResistanceDirector, player: Stroller, way: Str
 		var passed := 0
 		var struck := false
 		for truck in trucks:
-			var heading: Vector2 = truck.heading()
+			var heading := truck.travel_velocity().normalized()
 			passed += int((player.global_position - truck.global_position).dot(heading) < -HALF_A_TRUCK - 14.0)
 			struck = struck or truck.is_lethal_at(player.global_position)
 			if truck.closes_on(player.global_position) and warned_at == INF:
