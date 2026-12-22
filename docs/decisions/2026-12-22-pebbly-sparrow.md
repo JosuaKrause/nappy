@@ -23,8 +23,13 @@ Each is one variant among others, and a public building may keep the portico and
 - The winged figure's circle and the face are modelled taller than round and than life, so that the camera does not press them flat.
 - No lamp is in an entrance, so none has a dark picture for the city without power.
 - The small ring is 22 px wide where the photos give 20, and the small horns' panel 22 by 13 where they give 14 to 18 by 9: smaller, the two horns look like one bow.
-- The small winged figure stands between two windows and the small horns over a window or a portico's door, as in the photos. A building has small ones or a big one, never both. Of ten public buildings about three have the small figure, three the small horns, one a big relief.
+- A building has small reliefs or a big one, never both. Of ten public buildings about three have the small figure, three the small horns, one a big relief. With stone on the ground floor alone the horns stand on the brick over it, on the band over a window of the first brick floor, since the stone's cornice fills the place over the ground floor's windows.
+- One in five of the buildings with stone has it on two floors, and only one of three floors.
 
 **Turned down by the player:** the head whose hair is darker than the stone (3), the builder's pick, since it looks as if somebody had put color on it, which nobody would do; and the first head (1), which read as a pale mask. Read as holding for every carving: stone has one color, and what is dark on it is shade and dirt, never paint. The small reliefs keep to it.
+
+**How far up the stone goes**, the player (inbox #2650): "regarding masonry it typically goes only one floor (proportionally) although both versions look okay. it's a way to make a building look glamorous while not exploding its budget. only the first (few) floors are typically looked at by pedestrians so it's not worth extending the facade up too much." So smooth stone on the ground floor is the rule, and two floors, as on building A of the sheets, are the rare one.
+
+**Where the reliefs stand**, the player of the sheet with the small ones: "yes between horizontal buildings for the medal makes sense the horn makes sense above a window. it does *not* make sense above the main entrance". So the winged figure stands between two windows and the horns, small and big, over a window; the horns over a portico's door, which the sheet had shown on brick, are turned down, and the kit has a place for them over windows alone.
 
 **Asked of the player with the sheets** (the review item pebbly-sparrow): whether the small reliefs read at the game's size.

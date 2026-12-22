@@ -1288,8 +1288,10 @@ Each of these is one variant among others and never the rule for all; a public b
 the ground (inbox #2631 in grassy-walrus). `docs/evidence/pebbly-sparrow-stone-fronts-2026-12-22/sheet.py` lays four fronts
 by these rules.
 
-- **Smooth stone** (`CityKit.smooth_stone()`) goes on the bricks of the ground floor, or of the lowest two floors where the
-  building has three. With it go the round foot in the place of the plinth, and at its uppermost floor the cornice or the
+- **Smooth stone** (`CityKit.smooth_stone()`) goes on the bricks of the ground floor. That is the rule: the stone is there
+  for who walks by, who looks at the lowest floor, and more of it would cost too much for what it shows (inbox #2650). **Two floors
+  of it are the rare one**, only on a building of three floors, about one in five of the buildings with stone (the builder's
+  pick, open to the player). With it go the round foot in the place of the plinth, and at its uppermost floor the cornice or the
   balustrade in the place of the band. Between two floors of stone runs no band.
 - **Corner stones** stand on the stone's floors at both ends, after the wall and before the windows, and where they stand no
   rain pipe does. The round foot is laid after them: it stands farther out and runs on under them to the building's edge. In the bay beside them stands only what `stands_beside_corner_stones()` allows: a plain window, no surround.
@@ -1298,14 +1300,20 @@ by these rules.
   one under a face has a heavy surround round that window, laid between the two.
 - **A surround** is laid right after its window, before the ledge on a whole building and after it on a burnt one, round
   a window `stands_in_a_surround()` allows. The one with a garland is for a floor with smooth stone over it.
-- **A relief in a bay** stands in a window's place.
+- **A relief in a bay** stands in a window's place. The horns of plenty do so only on a floor over another, in a bay with a
+  window under them.
 - **A small relief** (`CityKit.small_relief()`), the same two at the size they have on a real house, is laid after the windows
   beside it. The winged figure stands on the line between two windows, at their height, where a sheet would fit
-  (`a_sheet_fits_between()`) and no sheet hangs then. The horns of plenty stand over an opening: over a window with smooth stone
-  above it (`RELIEF_OVER_A_WINDOW`), never over a surround, or over a portico, on the middle of its two bays a floor up, on a
-  building that has none of the three carved sets, whose relief lies there. No figure stands on a line with a pier. Both small
-  ones may stand on one building, one of each; **a small one and a big one never do**. Of ten public buildings about three have
-  the small figure, three the small horns, one a big relief and the rest none, the builder's pick, open to the player.
+  (`a_sheet_fits_between()`) and no sheet hangs then, on brick or smooth stone; not on a line with a pier. The horns of plenty
+  stand over a window (`Part.horns_place()`), under the window of the next floor: on smooth stone that runs on there, or on
+  brick, on the band. The window under them has no surround. None stand over the stone's uppermost floor, whose cornice or
+  balustrade fills that place, so **with stone on the ground floor alone they stand on the brick, over a window of the first
+  floor over it**, and such a building of two floors has none. With brick from the ground two floors are enough.
+- **No horns of plenty, small or big, stand over a building's way in**, neither a portico nor one of the three entrances
+  (the player's correction of the pictures).
+- **How often**, the builder's pick, open to the player: a small one and a big one never stand on one building, both small
+  ones may, one of each. Of ten public buildings about three have the small figure, three the small horns, where a window has
+  room over it, and one a big relief.
 - **No cooling machine goes through the wall** (`wall_machine()`) on the floor right over the stone's uppermost one, where the
   cornice or the balustrade runs, over the small horns, or over an entrance; and none stands in a window with a surround
   (`stands_in_a_surround()`).

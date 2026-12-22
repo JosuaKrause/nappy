@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_a_surround_covers_the_windows_own_stone(t)
 	_test_an_entrance_reaches_the_window_over_it(t)
 	_test_smooth_stone_joins_what_is_beside_it(t)
+	_test_horns_stand_over_a_window_alone(t, parts)
 	_test_a_small_relief_has_the_wall_it_stands_on(t)
 	_test_a_cage_is_round_a_machine_alone(t)
 	_test_a_machine_in_the_wall_is_clear_of_the_windows(t)
@@ -677,9 +678,20 @@ func _test_smooth_stone_joins_what_is_beside_it(t: TestRunner) -> void:
 			t.check(_reach_of(CityKit.stone_strip(which, burnt), SURE).position.y + CityKit.FLOOR
 					>= _reach_of(window, SURE).end.y - 1.0, "the line where the brick begins ends under the windows")
 
+## **The horns of plenty stand over a window and over no way in**: no portico, entrance, door or shop has a place for
+## them, nor has anything else that is no window.
+func _test_horns_stand_over_a_window_alone(t: TestRunner, parts: Array[CityKit.Part]) -> void:
+	var windows := 0
+	for part in parts:
+		var is_a_window := _name_of(part).begins_with("window_")
+		windows += int(is_a_window)
+		t.check((part.horns_place() != Vector2.INF) == is_a_window,
+				"%s has %s place for the horns over it" % [_name_of(part), "a" if is_a_window else "no"])
+	t.check(windows > 0, "some windows were asked")
+
 ## **A small relief touches no stone of what is beside it**: with its shade it keeps to a sheet's wall between two
-## parts, stands clear of a portico's gable under it, and over a window lies between that one's lintel and the sill of
-## what stands over it, a surround too. The big one of the same thing is the larger by far.
+## parts, and over a window lies between that one's lintel, or the band
+## over it, and the sill of what stands over it, a surround too. The big one of the same thing is the larger by far.
 func _test_a_small_relief_has_the_wall_it_stands_on(t: TestRunner) -> void:
 	for burnt: bool in [false, true]:
 		for which: CityKit.BayRelief in CityKit.BayRelief.values():
@@ -687,17 +699,18 @@ func _test_a_small_relief_has_the_wall_it_stands_on(t: TestRunner) -> void:
 			var reach := _reach_of(small, 1)
 			t.check(maxf(-reach.position.x, reach.end.x) <= CityKit.WALL_FOR_A_SHEET * 0.5,
 					"%s has room where a sheet has" % _name_of(small))
-			t.check(reach.end.y - CityKit.FLOOR < _reach_of(CityKit.portico(burnt, true), SURE).position.y,
-					"and over a portico")
 			t.check(_reach_of(CityKit.bay_relief(which, burnt), SURE).get_area() > _reach_of(small, SURE).get_area() * 2.0,
 					"and is no big one")
 		var horns := _reach_of(CityKit.small_relief(CityKit.BayRelief.HORNS_OF_PLENTY, burnt), SURE)
-		horns.position += CityKit.RELIEF_OVER_A_WINDOW
+		horns.position += CityKit.window(CityKit.WindowLook.DARK_PLANT, false).horns_place()
 		for look: CityKit.WindowLook in CityKit.WindowLook.values():
 			for cage: CityKit.Cage in CityKit.Cage.values() if CityKit.has_a_machine(look) else [CityKit.Cage.BOX]:
 				var under := CityKit.window(look, CityKit.has_bars(look), cage)
 				t.check(look >= CityKit.WindowLook.BURNT or horns.end.y <= _reach_of(under, SURE).position.y,
 						"the horns stand over the lintel of %s" % _name_of(under))
+		for bay in 2:
+			t.check(horns.end.y <= _reach_of(CityKit.strip(CityKit.Strip.BAND, burnt, bay), SURE).position.y,
+					"and over the band")
 		var over: Array[CityKit.Part] = [CityKit.window(CityKit.WindowLook.DARK_PLANT, false)]
 		for which: CityKit.Surround in CityKit.Surround.values():
 			over.append(CityKit.surround(which, burnt))

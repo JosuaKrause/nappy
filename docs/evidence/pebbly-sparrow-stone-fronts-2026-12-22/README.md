@@ -14,7 +14,7 @@ drawn from them. The bricks' colors and the choice of windows are the sheet's ow
 
 | Picture | What it shows |
 |---|---|
-| `mixes.png` | Today's front with the gap, and four public buildings A to D, each another mix, at the game's size |
+| `mixes.png` | Today's front with the gap, and four public buildings A to D, each another mix, at the game's size. A has stone on two floors, the rare one; the rule is one |
 | `mixes-large.png` | A to D twice as large |
 | `on-three-bricks.png` | The entrances on two floors and four bays, on the three bricks |
 | `burnt.png` | A to D after a fire |
@@ -39,7 +39,8 @@ and at 22 her wing, robe and lyre stand apart.
 
 **Where they are in the photos.** The ring is in the wall between two windows, its middle at theirs, right under the
 balustrade (`facade-stone-below-brick-above-01`, `ornament-roundel-relief-01`). The horns are over an opening, one course
-above its head, with smooth stone above them (`ornament-cornucopia-relief-01`).
+above its head, with smooth stone above them (`ornament-cornucopia-relief-01`). In the game they stand over a window and never
+over an entrance, the player's correction: on smooth stone right over the lintel, on brick on the band, under the next window's sill.
 
 **How far each stands out of the wall**, in units of the model, which are px on the ground (4 cm each). Today's portico has
 its lowest step 4.6 out and its pediment 7.

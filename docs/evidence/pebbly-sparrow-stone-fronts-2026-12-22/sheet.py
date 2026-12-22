@@ -228,7 +228,7 @@ R, P, G = "surround_round", "surround_pointed", "surround_garland"
 HORNS, ROUND = "relief_horns", "relief_roundel"
 TODAY = Plan(bays=5, floors=3)
 MIXES = {
-    "A  door and window in one, a vase between": Plan(
+    "A  two floors of stone, the rare one": Plan(
         floors=3, brick=BROWN, stone=2, line="stone_ledge", entrance="entrance_vase",
         cells={(3, 0): G, (3, 1): HORNS, (0, 2): R, (4, 2): R}),
     "B  a low portico, a frame round the window": Plan(
@@ -299,12 +299,13 @@ def faces(folders):
     return sheet(rows, 1, "The face over the entrance: at the game's size, twice and four times as large")
 
 
+OVER_A_WINDOW = 33 / FLOOR  # `CityKit.Part.horns_place()`
 SMALL_ONES = {
-    "stone on two floors, the horns over a window": Plan(
-        floors=3, brick=BROWN, stone=2, entrance="entrance_vase",
-        small=(("relief_horns_small", 3.5, 0.5), ("relief_roundel_small", 4, 1))),
-    "brick from the ground, the horns over the door": Plan(
-        floors=3, brick=RED, small=(("relief_horns_small", 2, 1), ("relief_roundel_small", 4, 0))),
+    "stone on the ground floor": Plan(
+        floors=3, brick=BROWN, stone=1, entrance="entrance_vase",
+        small=(("relief_horns_small", 3.5, 1 + OVER_A_WINDOW), ("relief_roundel_small", 4, 0))),
+    "brick from the ground": Plan(
+        floors=3, brick=RED, small=(("relief_horns_small", 3.5, OVER_A_WINDOW), ("relief_roundel_small", 4, 1))),
 }  # fmt: skip
 
 
@@ -322,8 +323,9 @@ def small_beside_big(stone):
         cut = cut.resize((round(cut.width * 256 / cut.height), 256), Image.Resampling.LANCZOS)
         top.append((cut, f"photo: {said}"))
         for words, small in (("small", True), ("big", False)):
+            at = (2, 0) if name == "relief_roundel" else (1.5, OVER_A_WINDOW)
             wall = Plan(bays=3, floors=2, stone=2, corners=False, cells={(1, 0): name} if not small else {},
-                        small=((f"{name}_small", *((2, 0) if name == "relief_roundel" else (1.5, 0.5))),))  # fmt: skip
+                        small=((f"{name}_small", *at),))  # fmt: skip
             front = Front(stone, wall if small else replace(wall, small=()), way_in=False)
             west = BAY if (small and name == "relief_horns") or not small else round(1.5 * BAY)
             piece = front.image.crop((west, front.foot - 92, west + BAY, front.foot - 8))

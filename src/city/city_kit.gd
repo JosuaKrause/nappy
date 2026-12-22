@@ -36,11 +36,6 @@ const HALF_BAY := BAY * 0.5
 ## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
 const NOTCHES_OVER_THE_ROOF := 8.0
 
-## Where the small horns of plenty stand over a window with no stone round it, from the window's own ground point: on its
-## middle, half a floor up, between its lintel and the sill of the window over it. For a floor with smooth stone over
-## it, since a band runs there on brick, and with no `wall_machine()` there.
-const RELIEF_OVER_A_WINDOW := Vector2(HALF_BAY, -FLOOR * 0.5)
-
 const _FOLDER := "illustrated/house-fronts/"
 ## What the name of a picture with its lamps off ends with.
 const _DARK := "_dark"
@@ -115,6 +110,7 @@ class Part extends RefCounted:
 	var _sheets: Array[Vector2] = []
 	var _sign := Vector2.INF
 	var _window := Vector2.INF
+	var _horns := Vector2.INF
 	var _over_the_ledge := true
 	var _from_the_west_end := 0.0
 	var _from_the_east_end := 0.0
@@ -144,6 +140,11 @@ class Part extends RefCounted:
 	## The part with the place of the window over it that belongs to it.
 	func with_a_window(window_at: Vector2) -> Part:
 		_window = window_at
+		return self
+
+	## The part with the place of the small horns of plenty over it.
+	func with_horns(horns_at: Vector2) -> Part:
+		_horns = horns_at
 		return self
 
 	## The part laid before the roof's ledge, which covers it or throws its shade on it.
@@ -197,6 +198,12 @@ class Part extends RefCounted:
 	## on the floor over it and half a bay off the grid. `Vector2.INF` where none does.
 	func window_place() -> Vector2:
 		return _window
+
+	## Where the small horns of plenty stand over it, their ground point: on a window's middle, between its lintel,
+	## or the band over it, and the sill of the window over it. **`Vector2.INF` over every way in**, a portico and an entrance too, where the
+	## player wants none, and over all else that is no window.
+	func horns_place() -> Vector2:
+		return _horns
 
 	## Whether it is laid after the roof's ledge on the floor right under it: what stands out farther than the
 	## ledge, and a fire's soot, which runs out on it. A whole window, a pipe and the wall's stone go before.
@@ -354,7 +361,8 @@ static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX
 	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT,
 			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 	var made := Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
-			.with_openings([_TALL_SASHES if _is_tall(look) else _SASHES]).with_bare_wall(15.0, 15.0)
+			.with_openings([_TALL_SASHES if _is_tall(look) else _SASHES]).with_bare_wall(15.0, 15.0) \
+			.with_horns(Vector2(HALF_BAY, -33.0))
 	return made if burnt else made.behind_the_ledge()
 
 ## Whether a window has a picture behind the bars of a ground floor, where every house window has them.
@@ -429,8 +437,8 @@ static func edge() -> Part:
 
 # ------------------------------------------------------- a public building's stone ---
 
-## A floor of smooth stone in large blocks over four bays, laid on the bricks of the lowest floor, or of the lowest
-## two where there are three. Each floor and every four bays of it meet the next.
+## A floor of smooth stone in large blocks over four bays, laid on the bricks of the lowest floor, seldom of the lowest
+## two, and then only where there are three. Each floor and every four bays of it meet the next.
 static func smooth_stone(burnt := false) -> Part:
 	return Part.new("stone_wall" + _burnt(burnt), Vector2(0.0, FLOOR), 4).behind_the_ledge()
 
@@ -472,18 +480,19 @@ static func stands_in_a_surround(look: WindowLook) -> bool:
 	return not _is_tall(look) and not has_a_machine(look) \
 			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS, WindowLook.BOARDED, WindowLook.SEALED]
 
-## A relief in a window's place, on brick or on smooth stone, on any floor.
+## A relief in a window's place, on brick or on smooth stone. The winged figure stands on any floor, **the horns of
+## plenty only over a window**, with one in their bay on the floor under them, and so never over a way in.
 static func bay_relief(which: BayRelief, burnt := false) -> Part:
 	var bare := 8.0 if which == BayRelief.HORNS_OF_PLENTY else 10.0
 	return Part.new("relief_" + _BAY_RELIEFS[which] + _burnt(burnt), Vector2(0.0, 60.0)) \
 			.with_bare_wall(bare, bare).behind_the_ledge()
 
-## The same relief at the size it has on a real house, 22 px wide, for the wall beside or over an opening: its ground
-## point is under its middle, as a sheet's is, and it is as high up as a window. **It stands on the line between two
-## parts where `a_sheet_fits_between()`, in the place of a sheet**, on brick or smooth stone and on any floor; over a
-## portico with no carved stone over it (`over_the_portico()`), on the middle of its two bays a floor up; and the horns
-## of plenty over a window (`RELIEF_OVER_A_WINDOW`). None stands on a line with a `pier()`. A house has small ones or a
-## big one, not both.
+## The same relief at the size it has on a real house, 22 px wide, its ground point under its middle, as a sheet's is.
+## **The winged figure stands on the line between two windows**, as high up as they are, where `a_sheet_fits_between()`
+## and in the place of a sheet, on brick or smooth stone and on any floor; never on a line with a `pier()`. **The horns
+## of plenty stand over a window** (`Part.horns_place()`) with a window over it, on smooth stone that runs on there or
+## on the brick over the band; not under the stone's uppermost line, whose cornice or balustrade is there, and with no
+## surround round the window and no `wall_machine()` there. A house has small ones or a big one, not both.
 static func small_relief(which: BayRelief, burnt := false) -> Part:
 	var foot := 50.0 if which == BayRelief.HORNS_OF_PLENTY else 54.0
 	return Part.new("relief_" + _BAY_RELIEFS[which] + "_small" + _burnt(burnt), Vector2(16.0, foot), 0) \
