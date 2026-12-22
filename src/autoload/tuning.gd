@@ -5,10 +5,18 @@ extends Node
 
 # ---------------------------------------------------------------- movement ---
 
-const WALK_SPEED := 92.0
-const RUN_SPEED := 168.0
-const ACCELERATION := 700.0
-const FRICTION := 900.0
+## How fast she walks, in px of ground a second, whichever way she goes: a block and the street beside it in 4.9 s
+## across the screen and 5.0 up it. *(inbox #2566 in fluffy-koala, the player, after playing it: "I do like the
+## overall horizontal speed though"; and "the horizontal and vertical block walking time should be the same",
+## inbox #2565.)* What is timed to her walk is worked out from it, or says beside itself why it is not.
+const WALK_SPEED := 124.2
+## How fast she runs: 1.83 times her walk. *(PLAYTEST-27: "there should only ever be one speed (plus a second via
+## running)".)*
+const RUN_SPEED := 226.8
+## How quickly she gets up to speed and comes to a stand, in px a second each second: a walk from standing in
+## 0.13 s, and round from a walk into a run the other way in 0.37 s, which every chase's answer is counted with.
+const ACCELERATION := 945.0
+const FRICTION := 1215.0
 ## Below this speed the player counts as idle (sleepiness drains).
 const IDLE_SPEED_THRESHOLD := 12.0
 
@@ -186,13 +194,14 @@ const COLUMN_SPACING := 128.0
 ## moment he reaches her rather than a field she can stroll out of.
 const OFFICER_STOP_SECONDS := 1.0
 
-## How fast it hunts once it starts — the same 130px/s every other pursuer in the game moves at
-## (`charging_dog`, `alley_robbery`, the man an investigating patrol lets out).
-## `validate_pursuit` allows the band
-## `WALK_SPEED + PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 112 to 148 — and a
+## **How fast everything that comes after her goes**, in px/s (`charging_dog`, `alley_robbery`, the hunting
+## roadblock's guard, the man an investigating patrol lets out, the masked man on the stairs): **halfway between her
+## walk and her run**, 175.5, so walking away loses ground as fast as running away gains it, which is what makes the
+## two answers read as opposites. `validate_pursuit` allows the band
+## `WALK_SPEED + PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 144 to 207 — and a
 ## second speed inside it would be a second answer to "can I outrun this", which is the one
 ## question a pursuit is allowed to ask.
-const HEAT_HUNTS_SPEED := 130.0
+const PURSUER_SPEED := (WALK_SPEED + RUN_SPEED) * 0.5
 
 # --------------------------------------------------------------------- city ---
 
@@ -642,7 +651,9 @@ const BUMP_STEP_ASIDE_TIME := 2.5
 ## honest three ways: they only move a lane, they cannot move into the carriageway
 ## (`WalkerStrategy._pavement_band`), and at `RUN_SPEED` she covers the notice distance in 0.57s against
 ## the 0.36s they need to clear a lane, so **running still hits people**.
-const CROWD_YIELD_DISTANCE := 96.0
+##
+## So the distance is seconds of her walking, a little over one.
+const CROWD_YIELD_DISTANCE := 1.044 * WALK_SPEED
 
 ## The car's body, as a box rather than a circle: a car is two tiles long and one wide, and a
 ## radius that covered its length would kill people standing beside it. The body is symmetric about
@@ -661,6 +672,11 @@ const CAR_STRIKE_MIN_SPEED := 20.0
 ## horn heard a tick late and a strike a tick early still leave her the whole of what is fair. The
 ## hundredth past a tenth is what gives a road of 64 px a horn of 1.6 s and not of 1.5.
 const FAIR_TIME_SPARE := 0.11
+
+## **How many times over she can walk off a road while its horn sounds** (`car_horn_time()`). The fairness contract asks
+## for `TELEGRAPH_HARD_FAIL_MARGIN` of them (`required_horn_time()`); the rest is time to notice and to choose, which
+## walking faster does not shorten.
+const CAR_HORN_CROSSINGS := 2.7
 
 ## The horn itself, as a jolt on the car that sounded it. A near miss costs something even
 ## when it is only a near miss.
@@ -770,9 +786,9 @@ const EVENT_STREAM_HYSTERESIS := 260.0
 const OUT_OF_SIGHT := 420.0
 
 ## How far ahead of the player an `AHEAD` event crosses her line, in px. This is a *reaction
-## window* stated as a distance: at `WALK_SPEED` it is the two seconds she gets between seeing
+## window* stated as a distance: the ground she walks in the two seconds she gets between seeing
 ## the cat crouch and reaching the place it bolts through.
-const AHEAD_LEAD_DISTANCE := 184.0
+const AHEAD_LEAD_DISTANCE := 2.0 * WALK_SPEED
 ## Half the visible view along each axis, in px, from her: the camera sits on her at zoom 2 over a
 ## 1280x720 viewport, so the visible world is 640x360 — 320px sideways, 180px vertically.
 ##
@@ -869,8 +885,8 @@ const HINT_SHOWS_PER_LESSON := 3
 ## not an end she can walk out of**. *(Amendment 8 of M226, the player: "pursuers should never (or a
 ## long time) stop pursuing if she walks -- that will make it impossible to walk away".)* Walking
 ## away loses by construction: the pursuer is faster than a walk, and it keeps coming for longer than
-## any start it can be given takes to close at the 38px/s walking leaves it (from just off screen to
-## her side, about 340px, that is under 9s). Running is what ends a chase, at `PURSUIT_SHAKEN_OFF`'s
+## any start it can be given takes to close at the 51px/s walking leaves it (from just off screen to
+## her side, about 340px, that is under 7s). Running is what ends a chase, at `PURSUIT_SHAKEN_OFF`'s
 ## rate, so the sprint is priced by how soon she runs, never by this clock. A long cap rather than
 ## none, so a pursuer stood against a wall it cannot get round lets go in the end rather than
 ## charging her from behind it for the rest of the day. Every pursuer holds it: the day-3 dog, the
@@ -940,7 +956,7 @@ const PURSUIT_MIN_NOTICE := 1.5
 ##
 ## **Stated over the player, not over the gap**, and the two are not the same rule in a real street.
 ## The same idea as geometry — *the gap has been opening for this long* — is unusable: a run opens
-## the gap at 38px/s against the day-3 dog, a fifth of a pixel a frame, so anything that momentarily
+## the gap at 51px/s against the day-3 dog, less than a pixel a frame, so anything that momentarily
 ## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.37s the
 ## about-turn itself takes. The dog then goes on chasing somebody who is visibly sprinting, which is
 ## the one outcome that makes the mechanic unteachable.
@@ -1132,7 +1148,7 @@ func signal_amber_seconds(box: float) -> float:
 ## stands on (`WorldMap.road_px_at()`). This is the traffic fairness contract, and
 ## `tests/test_tuning_fairness.gd` holds the warning she gets to it.
 func car_horn_time(road_width: float) -> float:
-	return _fair_with_a_spare(required_horn_time(road_width))
+	return _fair_with_a_spare(road_width * CAR_HORN_CROSSINGS / WALK_SPEED)
 
 ## Shortest horn a lethal car may fairly give on a road `road_width` px across, which is what she has
 ## to clear when it goes: long enough to walk out of the carriageway before the car arrives, with the

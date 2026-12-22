@@ -36,8 +36,8 @@ static func min_boundary() -> float:
 ##
 ## **`closing_speed` is the row's own speed plus `WALK_SPEED`, not the row's speed alone** — she is
 ## usually walking into it, so the gap between the siting and the boundary closes at both speeds
-## together. At the default 200ms of `notice`, that is 51px of margin for `cyclist` (165px/s) and
-## 44px for `charging_dog` (130px/s pursuing) — neither number is authored anywhere else, this
+## together. At the default 200ms of `notice`, that is 58px of margin for `cyclist` (165px/s) and
+## 60px for `charging_dog` (175.5px/s pursuing) — neither number is authored anywhere else, this
 ## function is where a row's own notice turns into pixels, per heading.
 static func lead(heading: Vector2, closing_speed: float, notice: float = Tuning.OFFSCREEN_NOTICE) -> float:
 	return boundary(heading) + closing_speed * notice

@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_a_pursuer_is_sited_where_it_can_be_seen(t)
 	_test_a_hard_fail_toward_player_row_is_lethal_by_the_time_it_reaches_her(t)
 	_test_the_day_3_dog_keeps_its_gold_timing(t)
+	_test_a_pursuer_lunges_at_somebody_standing_still(t)
 	_test_the_resistances_pursuers_are_fitted_to_the_dog(t)
 	_test_a_sent_pursuer_counts_running_before_he_is_visible(t)
 	_test_a_paced_event_walks_a_beat(t)
@@ -556,12 +557,37 @@ func _test_the_day_3_dog_keeps_its_gold_timing(t: TestRunner) -> void:
 			if met["caught"]:
 				var chase: float = met["caught_at"] - met["chase_at"]
 				var expected: float = chases[answer]
-				if answer == M207Lead.Answer.AWAY and encounter["heading"] == Vector2.RIGHT:
-					expected = 3.95
 				t.close_to(chase, expected,
 						"%s: the chase, lunge to catch, is the lesson's %.2fs (%.2fs)"
 						% [how, expected, chase], 0.05)
 	edge.free()
+
+## **A pursuer that comes to somebody standing still lunges when it gets to its stand-off**, wherever in the city she
+## stands and whichever way it comes: it closes to exactly that distance, and a place is two rounded numbers, so the
+## gap it stops at may be a hair over it. Held there, it would wait out its whole approach in front of her.
+func _test_a_pursuer_lunges_at_somebody_standing_still(t: TestRunner) -> void:
+	var dog := Shipped.rows().by_id("charging_dog")
+	var from := Offscreen.min_boundary()
+	var closes_in := (from - PursuitSpec.standoff(dog.chase_speed(), dog.standoff_reach())) / dog.chase_speed()
+	var late: Array[String] = []
+	var asked := 0
+	for her: Vector2 in [Vector2.ZERO, Vector2(1942.8, 2720.0), Vector2(3168.3, 2858.3), Vector2(5120.7, 611.9)]:
+		for way in 16:
+			var where := WhereSheIs.nowhere()
+			where.tell(her, Vector2.INF, null, false)
+			var instance := EventInstance.new()
+			instance.setup(dog, her + Vector2.RIGHT.rotated(TAU * way / 16.0) * from, PackedVector2Array(),
+					Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).hearing(where))
+			var clock := 0.0
+			while instance.is_telegraphing() and clock < dog.telegraphs_for():
+				instance.step(STEP)
+				clock += STEP
+			asked += 1
+			if clock > closes_in + 3.0 * STEP:
+				late.append("%s, way %d: %.2fs" % [her, way, clock])
+			instance.free()
+	t.check(late.is_empty(), "the dog lunges as it gets to its stand-off, %.2fs from out of sight, all %d ways (%s)"
+			% [closes_in, asked, "; ".join(late)])
 
 ## **The resistance's own pursuers are warned first like the day-3 dog, and arrive chasing.** *(M137's
 ## timing fork, the player: "A, remove the exemption"; amendment 7 of M226: "why would the robber walk

@@ -28,8 +28,14 @@ const OBLIQUE_Y := 0.7
 const FACING_TURN_SPEED := 12.0
 ## How far the camera leads the player, in px.
 const CAMERA_LOOK_AHEAD := 46.0
-## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
-const CAMERA_LOOK_AHEAD_EASE := 3.0
+## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second):
+## all but a third of the way over 31 px of her walk. Worked from her walk, so a turn shows her what lies the new
+## way after the same ground whatever her pace.
+const CAMERA_LOOK_AHEAD_EASE := Tuning.WALK_SPEED / 30.7
+## The camera's `position_smoothing_speed`, per second: the smoothing trails her by 14 px at a walk and by as much
+## more as a run is faster. Worked from her walk, so that she stands at the same place on the screen at any pace and
+## sees as far ahead of her; a fixed one leaves her further along the view the faster she goes.
+const CAMERA_SMOOTHING := Tuning.WALK_SPEED / 14.4
 
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
@@ -413,6 +419,7 @@ func _ready() -> void:
 	# The camera's own smoothing is the scene's, read once here, and a focus can switch it off
 	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
 	_scene_smoothing = _camera.position_smoothing_enabled
+	_camera.position_smoothing_speed = CAMERA_SMOOTHING
 	_camera_smoothing_when_free = _scene_smoothing
 	# After the camera, so each tick it reads the place the camera's own step made.
 	_tick_place = CameraTickPlace.new(_camera)

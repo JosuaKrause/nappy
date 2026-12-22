@@ -17,7 +17,7 @@ Words made up for this text, none of them in the repository:
 - **front corner** of a park with two ways in: the corner where its two sides with a gap meet. **Back corner**: the opposite one.
 - **route**: the way a day guarantees her from her door to a calm area (a park, a wood, a quiet square or a courtyard, where the baby falls asleep). **Roadblock**: a solid thing the day stands in a street her routes do not use (the code's seal).
 
-Every count of tiles is from blocks of 10 tiles on today's generator with square tiles of 32 px (section 9). She walks 92 px a second, so 3 tiles are about a second.
+Every count of tiles is from blocks of 10 tiles on today's generator with square tiles of 32 px (section 9). The seconds are at a walk of 92 px a second, 3 tiles to the second; at her 124 each is three quarters of it.
 
 ## 1. What is built: three kinds of park
 

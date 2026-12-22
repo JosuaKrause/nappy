@@ -30,7 +30,7 @@ extends RefCounted
 ## **break-off**. See `Tuning.PURSUIT_SHAKEN_OFF`.
 ##
 ## What boxes it in, in both directions: **walking must still lose** and **running must still win**
-## inside `Tuning.PURSUIT_TIME`, both at 38px/s of authority against the day-3 dog, and the stand-off has to
+## inside `Tuning.PURSUIT_TIME`, both at 51px/s of authority against the day-3 dog, and the stand-off has to
 ## be **on screen** — the visible world is 640x360 at zoom 2, so a dog standing much past 180px in
 ## front of her telegraphs off the top of the screen when she walks north or south, and the sight of
 ## it is the whole cue.
@@ -304,9 +304,9 @@ static func standoff(pursue_speed: float, inner: float) -> float:
 ##     standoff_reach + PURSUIT_MIN_MARGIN + WALK_SPEED × PURSUIT_REACTION
 ##             + WALK_SPEED² / (2 × ACCELERATION)
 ##
-## rounded up to a whole pixel, 120 for the robber's 38px lunge. **It is measured from his lunge and not
+## rounded up to a whole pixel, 141 for the robber's 38px lunge. **It is measured from his lunge and not
 ## from his catch**, as every distance rule this man has is (`standoff()`; azure-tapir #526: the
-## player's last answer there is a 116px stand-off with every rule kept, which is why his lunge is
+## player's last answer there is his stand-off with every rule kept, which is why his lunge is
 ## 38px). Derived, never chosen: `Tuning.validate_pursuit()` refuses a copy that keeps a lower one.
 ##
 ## **What it does not price: her running at him.** Like `standoff()`, it is priced for a walk; answering

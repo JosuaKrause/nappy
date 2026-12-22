@@ -29,12 +29,12 @@ const STANDS_UP_TO := 0.05
 const WALK_PICTURES := 32
 const RUN_PICTURES := 8
 ## The ground one cycle of two steps covers, in px. Walking, it is what each model's own legs cover, as the
-## pictures show it from the side, so that the foot on the ground can stay there: 1.96 cycles a second for
-## her and 1.90 for him, whose legs are longer, at `Tuning.WALK_SPEED`, whichever way they go. Running, it
-## is the 2.2 a second the run is posed for.
+## pictures show it from the side, so that the foot on the ground can stay there: 2.64 cycles a second for
+## her and 2.56 for him, whose legs are longer, at `Tuning.WALK_SPEED`, whichever way they go. Running, it
+## is the ground the run is posed for, 2.97 cycles a second at `Tuning.RUN_SPEED`.
 const MOTHERS_WALK_CYCLE := 47.022
 const FATHERS_WALK_CYCLE := 48.45
-const RUN_CYCLE := Tuning.RUN_SPEED / 2.2
+const RUN_CYCLE := 76.364
 
 ## How far below the ground point each figure's pictures end, in px. The ground is in the middle of
 ## every picture across.

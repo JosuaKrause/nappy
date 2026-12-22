@@ -2,7 +2,7 @@ class_name EventUnreachable
 extends EventBehaviour
 ## **A row sent down her line that cannot reach her is retired, not left to run on out of sight**
 ## (sunny-hedgehog): the loose dog. The director sends it ahead of her, but she may turn round or
-## run (`RUN_SPEED` 168 against its 132), and a dog behind her that is not gaining never arrives.
+## run (`RUN_SPEED` 227 against its 164), and a dog behind her that is not gaining never arrives.
 ## Once it is more than its row's `EventDef.out_of_sight_beyond()` from her — nothing it draws on
 ## screen, a pack's last child and the policeman behind the robber included — and has not closed on
 ## her for `GIVES_UP` seconds, it is finished where it stands; nothing is seen to go. A dog that is
@@ -11,8 +11,8 @@ extends EventBehaviour
 ## How long it may be out of sight and not closing on her before it is retired, in seconds.
 const GIVES_UP := 2.0
 ## How often the gap to her is looked at, in seconds, and the least it must have shrunk by, per
-## second, to count as closing — a dog running at 132px/s after a walker going away at 92 closes at
-## 40, a dog after someone running (168px/s) at none.
+## second, to count as closing — a dog running at 164px/s after a walker going away at 124 closes at
+## 40, a dog after someone running (227px/s) at none.
 const LOOK_EVERY := 0.5
 const CLOSING_AT_LEAST := 10.0
 

@@ -515,8 +515,7 @@ class Walk:
 		_player.add_child(_baby)
 		_baby.set_physics_process(false)
 		_player.global_position = _city.map().doorstep_world_position()
-		var follow := CurlyPuffinSight.Rig.FollowCamera.new(camera, CurlyPuffinSight.Rig.AS_IN_PLAY,
-				CurlyPuffinSight.Rig._smoothing_speed())
+		var follow := CurlyPuffinSight.Rig.FollowCamera.new(camera, CurlyPuffinSight.Rig.AS_IN_PLAY)
 		CurlyPuffinSight.Rig._along(_player, _path, tick, follow, Tuning.WALK_SPEED)
 		_report()
 		_player.free()
