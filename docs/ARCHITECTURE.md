@@ -928,6 +928,8 @@ src/
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
   ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
+  her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
+  vehicle_touch.gd        how soon she could be where a vehicle goes past her, and when it is past
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1776,6 +1778,7 @@ field with its value before and after (`tests/shared_state.gd`).
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
+- `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
 - `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
   along it.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under

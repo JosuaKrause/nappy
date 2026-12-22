@@ -726,13 +726,20 @@ Five rules, and they are separable:
   one car standing in the box stops every street that meets in it, and then the junctions their queues
   reach back to. One already in the box goes on past
   her while she only stands at the curb, and stops short of the paint when she steps out.
-- **In the traffic's turn a car passes her slowly enough to stop for her**
-  (`CarStrategy.pass_her_at_a_crosswalk()`): while she stands level with the crosswalk, no car goes by faster than
-  it can brake from before she could run into its lane. The lane beside her passes at a crawl of
-  about 28 px/s, the far one faster, and somebody against the wall slows nobody. **If she steps out in front of it, it stops where it is, on the paint too**,
-  and goes on once she is behind its middle or walks off beside it. A car that stands on the paint for a moment
-  is the lesser fault: the other way is a car that reaches her with no warning she could use. An event car
-  stops the same way for her step.
+- **In the traffic's turn a car passes her slowly enough to stand before she could touch it**
+  (`CarStrategy.pass_her_at_a_crosswalk()`): while she is level with the crosswalk, no car goes by faster than
+  it can brake from in the least time she needs to its side at a run, at whatever angle, her body and her stroller
+  counted (`HerGround`, `VehicleTouch`), until its tail is past her; and short of her it counts the way she may come
+  along the road toward it as well. It goes by at a crawl (`CarStrategy.CRAWLS_AT`, 30 px/s) or not at all. So the lane
+  beside her passes the slower the nearer she stands to the road, and the far one faster. Against the wall she holds
+  nobody, and the cars beside her still slow down a little. **If she steps out in front of it, it stops
+  where it is, on the paint too**, and goes on once she is behind it or walks off beside it. A car that stands on the
+  paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **Where her stroller, turned to the road or a step from it, would be in a car's way, that lane waits for as long as she
+  stands there** (`Crowd._waited_for_at()`): facing the road, within 8 px of the curb's edge on a street running up the
+  screen and 16 px on one running across. She looks like somebody about to cross.
+- **An event car stands at once, so it only stops**: for her step off the curb at the crosswalk it is going over, and for
+  no other.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody

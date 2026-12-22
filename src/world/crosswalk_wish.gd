@@ -14,8 +14,8 @@ extends RefCounted
 ## - **walking toward a crosswalk** near it (`GiveWay.CAR_ZEBRA_WAIT_RADIUS` along the street and its own width across),
 ##   whatever the two halves say, so a car that can still stop does as soon as she turns to the road.
 ##
-## **A car that goes on past her is told she is there** (`beside()`), and passes no faster than it can stop from before she
-## could be in its way; and the moment she steps out (`is_stepping_out()`) every car that can stop does.
+## **A car that goes on past her is told she is there** (`beside()`), and passes no faster than it can stand from before she
+## could touch it; and the moment she steps out (`is_stepping_out()`) every car that can stop does.
 ##
 ## Being near is not wanting: nobody waits for her standing by a wall, a few steps along the block or going past behind.
 ## It is asked on both streets at a corner, each for itself.
