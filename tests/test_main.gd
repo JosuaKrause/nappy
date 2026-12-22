@@ -1359,7 +1359,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var vanished := 0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
-	var limit := 30 * 12
+	# Twice the seconds the shot takes, so that a shot that never ends fails here and not at the runner.
+	var limit := 30 * 30
 	while is_instance_valid(shot) and shot.is_running() and limit > 0:
 		limit -= 1
 		await t.get_tree().physics_frame

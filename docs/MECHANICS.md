@@ -1060,15 +1060,15 @@ opens it), with no flag.
   the patch below never parks it before the view has it. A roll is drawn along the stretch of its
   street the rolled car is in the view from at its second (`CrowdField.seat_within()`: the view's own
   length, moved back by what the car drives until then), so a few rolls find a spot however long the
-  blocks are. **Kept coming**: each tick the crowd looks
-  for one new place, for one seated car that nobody sees and will not see within two seconds: out of
-  sight (`CAR_UNSEEN_ROOM` outside the view) and where a car will be in view within two seconds. Found,
-  the old car goes and a fresh one is seated there; not found, that was the tick's one look all the
-  same, since a look costs a tick the most when every roll is refused, which is nearly always while
-  the view closes on her home (`Crowd._reseat_the_shot_cars()`; the fresh car is for the second of those two that has the
-  fewest seated cars in view; the rolls are made round where the view will be, and a spot
-  within three car gaps of another car in its lane is refused, so the next resolve moves nothing a
-  player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
+  blocks are. **Kept coming**: while one of the next
+  two seconds has fewer than `Crowd.SHOT_CARS_IN_VIEW` (2) seated cars in view, each tick looks for one new place for
+  it, out of sight (`CAR_UNSEEN_ROOM` outside the view), at the second with the fewest, rolled among equals. The fresh
+  car takes the place of a seated one that nobody sees and will not see within two seconds, and with none such it
+  is one more, up to `PAN_CARS`: the hold below lets go of the seated cars it covers, so replacing alone would run
+  out of them. Found or not, that was the tick's one look, since a look costs a tick the most when every roll is
+  refused, which is nearly always while the view closes on her home (`Crowd._reseat_the_shot_cars()`; the rolls are
+  made round where the view will be, and a spot within three car gaps of another car in its lane is refused, so the
+  next resolve moves nothing a player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
   view, and every place a car could drive to it from in the time left, at the fastest a car goes and
   with `CAR_PATCH_ROOM` over (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
   (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
@@ -1076,9 +1076,9 @@ opens it), with no flag.
   then along (`HeldGround`), so a street the view travels a block or two aside from her home keeps its
   cars, which have the corner to go round. The patch shrinks to the picture as the
   hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
-  it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
+  it is parked, a seated car being let go of rather than parked for later (`_park()`), and another seated in its stead where the shot's question allows one. A car in
   view is left driving, so nothing appears or vanishes in view.
-  **What it does not promise**: the view is on the picture for the shot's last second or so, when no
+  **What it does not promise**: the view is on the picture for the shot's last two seconds or so, when no
   car can be in it, and a seated car's road is predicted as a straight line, so a car that turns is
   not where it was placed for. **At the hand-over every car seated for the shot goes**
   (`Crowd.let_go_of_the_shot_cars()`: in sight or not, since the crowd's radius reaches past her

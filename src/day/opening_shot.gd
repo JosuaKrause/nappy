@@ -68,7 +68,7 @@ const CAR_PATCH_ROOM := 64.0
 
 ## How many cars are seated on the streets of the pan's box, besides the day's own, before the shot's
 ## first frame (`Crowd.seat_cars_for_the_shot()`), so the pan has cars driving in view for most of
-## its travel and not only now and then.
+## its travel and not only now and then; and the most it has seated at a time while others are kept coming.
 const PAN_CARS := 24
 
 ## The span of the shot, from its first frame, the cars seated before it are placed to be in view across
