@@ -247,6 +247,11 @@ func is_passing(pose: Pose, ground: float) -> bool:
 	var a_step := _gaits[pose].pictures().pictures_of_a_step()
 	return 2 * (_frame(pose, ground) % a_step) >= a_step
 
+## Which picture of the gait of `pose` `picture()` is after `ground` px, 0 for a pose that is none: for whoever
+## draws him in pictures of their own in the same step.
+func frame(pose: Pose, ground: float) -> int:
+	return _frame(pose, ground)
+
 ## The picture of a gait that `ground` px have come to, each shown from half a picture before its own place in
 ## the cycle to half a picture after it; 0 for a pose that is none.
 func _frame(pose: Pose, ground: float) -> int:
