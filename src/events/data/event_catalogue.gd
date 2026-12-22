@@ -1354,9 +1354,11 @@ func _loose_dog() -> EventDef:
 ## frequent member of that family, and gone with act III, when the streets keep a fifth of their
 ## people.
 ##
-## **The field reaches past the lanes and stops short of where it is made**: the inner 34px is more
-## than the 32px between a sidewalk's two lanes, so the far lane of her own sidewalk does not dodge
-## it (the cyclist's reasoning, PLAYTEST-25 7), and the outer 120px is under the 180px at which a row
+## **The field reaches past the lanes and stops short of where it is made**: the inner 34px was
+## chosen to reach the far lane of her own sidewalk, so that it does not dodge the pack (the cyclist's
+## reasoning, PLAYTEST-25 7). The two lanes are 36px apart on a street running across and 40 on one
+## running up (`StreetSection.far_lane_px()`), so on these streets the far lane is outside the inner
+## radius and inside the outer one, as it is for the cyclist. The outer 120px is under the 180px at which a row
 ## sent down her line is created (`Offscreen.min_boundary()`), which `validate()` requires. One
 ## pass with her standing on its line nets this row's line in `docs/COSTS.md`, between the
 ## cyclist's and the dog's, and running past costs more than walking past
@@ -1777,18 +1779,18 @@ func _ice_cream_van() -> EventDef:
 ## with act III's emptied streets.
 ##
 ## **Three numbers keep it friction, and `tests/test_events_catalogue.gd` reads each off the row**:
-## - **by fit**: `AT_THE_KERB`, on the middle of the tile against the kerb, 16px in from its edge, its 14px body
-##   leaves 64 - (16 + 14) = 34px to the frontage, over the 28px she needs (`SidewalkStance.HER_WIDTH`);
-##   a body over 20px would leave less, and `EventDef.validate()` refuses it;
+## - **by fit**: `AT_THE_KERB`, on the middle of the tile against the kerb, 18px in from its edge on a
+##   street running across and 20 on one running up, its 14px body leaves 72 - (18 + 14) = 40px to the
+##   frontage, or 80 - (20 + 14) = 46, over the 28px she needs (`SidewalkStance.HER_WIDTH`); a body over 26px would leave less, and `EventDef.validate()` refuses it;
 ## - **by what it charges for**: it out-emits the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`)
-##   to `EventDef.line_reach()`, about 30px, short of the far lane's 32px; a peak of about 12.7 at
+##   to `EventDef.line_reach()`, about 30px, short of the far lane's 36px; a peak of about 34.6 at
 ##   these radii would reach it, so the peak and the radii move together or not at all;
 ## - **by cost**: walking through its middle has to cost more than walking round it, which "nothing
 ##   is cheaper to walk through than around" asks, and stay under
 ##   `EventScheduler.WALL_WORTH_OF_COST`; what it costs is its line in `docs/COSTS.md`.
 ##
 ## **The vendor and the grill are heard at the cart and not across the street**: at the middle of the
-## open lane, 32px from its centre, it charges under the walking decay, so a careful pass nets
+## open lane, 36px from its centre or more, it charges under the walking decay, so a careful pass nets
 ## recovery. Constant: a grill does not come and go.
 func _food_cart() -> EventDef:
 	var row := _draft("food_cart")

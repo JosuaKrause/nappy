@@ -408,10 +408,10 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK]
 
 ## How far across her line a soft pair at a side street's mouth may reach before it can refuse a
-## lesson's tiles: the distance between the two lanes of a sidewalk (32px), which is the construction
-## pair's reach and so the widest that stays. A row reaching past it (the café tables' 56px, the
+## lesson's tiles: the distance between the two lanes of a sidewalk where they are nearest, 36px on a street running
+## across, over the construction pair's 32px reach, and so the widest that stays. A row reaching past it (the café tables' 56px, the
 ## market stall's 58px) beside a lesson's crossing can take both lanes, and `RouteLineRule` then
-## refuses the lesson's row and removes it from the day. *Proposed, not asked for*: the 32px is the
+## refuses the lesson's row and removes it from the day. *Proposed, not asked for*: that distance is the
 ## builder's reading of where a lesson starts to be refused, open to overturn.
 static func _tutorial_mouth_most_reach(lattice: StreetLattice) -> float:
 	return lattice.nearest_far_lane_px()

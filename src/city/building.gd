@@ -457,13 +457,15 @@ func covered_ground_cols() -> Array[bool]:
 
 ## Per-column: true where another building's roof covers part of the column and walkable ground or
 ## another front the rest, as at the end of a lot laid over a street, whose tiles are wider than a
-## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`).
-var _partly_covered_cols: Array[bool] = []
+## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`). Column ->
+## how far from the column's own place, in px, its front lip is drawn, so that the lip ends where the cover
+## begins.
+var _partly_covered_cols: Dictionary[int, float] = {}
 
 ## Hands this front which of its ground-floor columns are covered, one entry per column (see
 ## `_covered_ground_cols`), and which are in part (`_partly_covered_cols`), and rebuilds it, since the
 ## door's column depends on both.
-func mark_covered_ground_cols(cols: Array[bool], in_part: Array[bool] = []) -> void:
+func mark_covered_ground_cols(cols: Array[bool], in_part: Dictionary[int, float] = {}) -> void:
 	_covered_ground_cols = cols
 	_partly_covered_cols = in_part
 	_rebuild()
@@ -471,7 +473,7 @@ func mark_covered_ground_cols(cols: Array[bool], in_part: Array[bool] = []) -> v
 ## Whether another roof covers part of ground-floor column `col` and not the rest
 ## (`_partly_covered_cols`).
 func _is_partly_covered(col: int) -> bool:
-	return col >= 0 and col < _partly_covered_cols.size() and _partly_covered_cols[col]
+	return _partly_covered_cols.has(col)
 
 ## Whether ground-floor column `col` is covered (`_covered_ground_cols`), defaulting to false for an
 ## index the array does not reach.
@@ -513,10 +515,17 @@ func _open_bays() -> Array[int]:
 ## only redrawing — before `add_child()`, where `City` already hands it over, that is a no-op.
 var _roof_extension_rows: Array[int] = []
 
+## Column -> how far from the column's own place, in px, its extension is drawn: a column over the end of
+## the building it covers, which over a street is no whole number of columns from this one's own edge, is
+## drawn back to that end, so no roof hangs over the ground beside it.
+var _roof_extension_shifts: Dictionary[int, float] = {}
+
 ## Hands the front the rows its roof runs on north over the covered building, one entry per
-## column (`_roof_extension_rows`), and rebuilds it (`City.assign_roof_extensions()`'s call).
-func extend_roof_over(rows: Array[int]) -> void:
+## column (`_roof_extension_rows`), and how far from their own place the columns at its ends stand
+## (`_roof_extension_shifts`), and rebuilds it (`City.assign_roof_extensions()`'s call).
+func extend_roof_over(rows: Array[int], shifts: Dictionary[int, float] = {}) -> void:
 	_roof_extension_rows = rows
+	_roof_extension_shifts = shifts
 	_rebuild()
 
 ## Per-column: whether this front's own extension at that column reaches into another rectangle
@@ -1373,7 +1382,8 @@ func facade() -> BuildingFacade:
 	for unit in _roof_layout():
 		units.append_array(unit["cells"] as Array[Vector2i])
 	var shown := BuildingFacade.new(global_position + Vector2(west, 0.0), wall_tiles(), roof_tiles(),
-			open).with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
+			open).ending_at(_footprint.x) \
+			.with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
 			.with_shops(shops).with_standing_out(_standing_out_from(west)).with_roof_units(units)
 	var door := _entrance_door_bay()
 	return shown if door < 0 \
@@ -1457,10 +1467,15 @@ func _draw() -> void:
 			if row >= roof_rows + _extension_rows(col):
 				continue
 			var at := _cell(col, wall_rows + row)
+			if row >= roof_rows:
+				at.x += _roof_extension_shifts.get(col, 0.0)
 			_front_drawer.paint(self, ROOF, at, roof_colour)
 			var edges := _roof_cell_edges(col, row)
 			if edges & ROOF_EDGE_BIT_S:
 				_front_drawer.paint(self, _front_parapet_texture(col), at)
+			elif row == 0 and _is_partly_covered(col):
+				_front_drawer.paint(self, _front_parapet_texture(col),
+						at + Vector2(_partly_covered_cols[col], 0.0))
 			if edges & ROOF_EDGE_BIT_N:
 				_front_drawer.paint(self, ROOF_EDGE_N, at)
 			if edges & ROOF_EDGE_BIT_W:

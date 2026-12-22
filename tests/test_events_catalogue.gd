@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_a_reach_is_held_to_the_street_of_the_players_that_binds(t)
 	_test_one_barrier_costs_less_than_the_hold_it_stands_at(t)
 	_test_catalogue_is_fair(t)
+	_test_every_row_is_fair_on_both_kinds_of_street(t)
 	_test_every_charger_is_built_from_the_runs_charger_timing(t)
 	_test_every_timing_the_flag_accepts_keeps_every_row_fair(t)
 	_test_a_second_ask_at_the_same_timing_keeps_the_runs_catalogue(t)
@@ -789,10 +790,7 @@ func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is
 			var widest := lattice.streets(lattice.up().width_px() >= lattice.across().width_px())
 			for vertical: bool in [true, false]:
 				var street := lattice.streets(vertical)
-				var road_tile := street.start_of(1) + street.road_start()
-				var block_tile := lattice.streets(not vertical).end_of(1) + 2
-				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
-				var at := lattice.grid().middle_of(tile)
+				var at := lattice.grid().middle_of(_on_a_road_of(lattice, vertical))
 				var plan := EventPlan.new(row, at)
 				var expected := _spanning_reach(id, street)
 				var name := "%s on a street of %d tiles running %s" % [id, street.width(),
@@ -805,6 +803,22 @@ func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is
 				var junction := EventPlan.new(row, lattice.grid().middle_of(lattice.box_rect(Vector2i.ONE).get_center()))
 				t.check(is_equal_approx(junction.obstructs_within(), row.obstructs_within()),
 						"%s: a plan in a junction box keeps the row as it is" % id)
+
+## **Every row keeps its contract on both kinds of street**, cold and at the rungs its heat turns it into a hunter:
+## the row a plan holds there (`EventDef.on_the_street_at()`) is as long as the street makes it, which moves how
+## near she comes to it and so what its catch, its core and its telegraph are held against.
+func _test_every_row_is_fair_on_both_kinds_of_street(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var refitted := 0
+	for def in CatalogueRows.every():
+		for level: int in [0, EventDef.HEAT_HUNTS_LEVEL, Tuning.RESISTANCE_GOAL]:
+			var row := def.at_heat(level, EventCatalogue.shipped_charger_timing())
+			for vertical: bool in [true, false]:
+				var standing := row.on_the_street_at(lattice.grid().middle_of(_on_a_road_of(lattice, vertical)))
+				refitted += int(standing != row)
+				t.check(standing.validate(), "event '%s' at heat %d is fair on a street running %s"
+						% [def.id(), level, "up" if vertical else "across"])
+	t.check(refitted > 0, "some rows are another length on one of them (%d)" % refitted)
 
 ## How far `id`, a row that spans its street, reaches either way on `street`: the roadblock half the street less a
 ## sidewalk's from its kerb, the closing one half the street from its middle and the boom half the road from its own.
@@ -1097,10 +1111,22 @@ func _test_every_row_is_fair_on_every_street_a_run_may_have(t: TestRunner) -> vo
 			for road: int in [CitySizes.ROAD_PX.x, CitySizes.ROAD_PX.y]:
 				var lattice := Lattices.asked_for({setting: "%d,%d" % [sidewalk, road]})
 				var refused: Array[String] = []
-				for row in EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).all():
-					if not row.validate():
-						refused.append(row.id())
+				for row in CatalogueRows.of(EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)):
+					# As it is written, for the wider of the two streets, and as it stands on each.
+					for tile: Vector2i in [Vector2i.ZERO, _on_a_road_of(lattice, true), _on_a_road_of(lattice, false)]:
+						var standing := row if tile == Vector2i.ZERO \
+								else row.on_the_street_at(lattice.grid().middle_of(tile))
+						if not standing.validate():
+							refused.append(row.id())
 				t.check(refused.is_empty(), "%s of %d and %d: no row is refused (%s)" % [setting, sidewalk, road, refused])
+
+## A tile on the road of a street of `lattice` running up the screen where `vertical` and across it where not, between
+## two crossings.
+func _on_a_road_of(lattice: StreetLattice, vertical: bool) -> Vector2i:
+	var street := lattice.streets(vertical)
+	var road_tile := street.start_of(1) + street.road_start()
+	var block_tile := lattice.streets(not vertical).end_of(1) + 2
+	return Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
 
 ## `row` with its field reaching `outer` px, built.
 func _widened(row: EventDef, outer: float) -> EventDef:

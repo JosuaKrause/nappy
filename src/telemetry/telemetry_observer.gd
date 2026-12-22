@@ -86,8 +86,8 @@ const TRAIL_SAMPLE_DISTANCE := float(Tuning.TILE_SIZE)
 
 ## How long on the road stops being a crossing and starts being a walk down it.
 ##
-## The carriageway is two tiles of a six-tile corridor, so crossing one costs about 0.7s at
-## walking pace and a whole junction about two. Anything past this was not on its way to the
+## The carriageway is 96px of a street running across and 128px of one running up, so crossing one costs
+## 1.0s or 1.4s at walking pace and a whole junction about two. Anything past this was not on its way to the
 ## other side — which means **the presence of a `road` entry is itself the finding**, and the
 ## reader does not have to judge a duration to see it.
 const ROAD_LINGER := 2.5

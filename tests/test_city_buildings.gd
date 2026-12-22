@@ -210,6 +210,16 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 		RunCity.build(city, run, map, null, false, library)
 		var fronts := await _watch_the_fronts(t, city, library)
 		var buildings := city.buildings()
+		var hanging := 0
+		for building: Building in buildings:
+			for entry in _front_of(fronts, building).painted():
+				if entry.picture != Building.ROOF or building.is_power_station():
+					continue
+				var corner: Vector2 = building.global_position + entry.at
+				for x: float in [1.0, Building.TILE - 1.0]:
+					hanging += int(map.is_walkable(map.world_to_tile(corner + Vector2(x, Building.TILE * 0.5))))
+		t.check(hanging == 0, "seed %d: no roof hangs over ground beside the building it covers (%d cells' ends do)"
+				% [map.city_seed(), hanging])
 		for building: Building in buildings:
 			if building.covered_ground_cols().is_empty():
 				continue
@@ -646,7 +656,7 @@ func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, see
 	t.check(standing_out.size() == facade.standing_out().size(), "%s nothing else standing out" % said)
 	var drawn: Array[int] = []
 	for stretch in facade.open_wall():
-		drawn.append_array(range(roundi(stretch.x / Building.TILE), roundi(stretch.y / Building.TILE)))
+		drawn.append_array(range(ceili(stretch.x / Building.TILE), ceili(stretch.y / Building.TILE)))
 	for col in building.columns():
 		t.check(drawn.has(col) == front.facade_drawn_in(col), "%s column %d as it is drawn" % [said, col])
 	for unit in RoofReads.units_of(building, front.roof_extension()):

@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 
 func _refusals(lattice: StreetLattice) -> Array[String]:
 	var found: Array[String] = []
-	for row in EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).all():
+	for row in CatalogueRows.of(EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)):
 		if not row.validate():
 			found.append(row.id())
 	return found

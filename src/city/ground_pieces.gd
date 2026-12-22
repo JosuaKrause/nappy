@@ -110,6 +110,25 @@ static func repeats_from_its_road(source: int) -> Vector2i:
 		return Vector2i(0, 1)
 	return Vector2i.ZERO
 
+## **The slabs of a sidewalk and of an alley repeat from where their row of the city begins**, so a kerbstone, a
+## cracked slab and the paving beside them are cut from one pattern: whether `source` is laid of them. Laid from
+## the world's corner, a sidewalk whose curb is off the picture's repeat has its kerb's slabs and its paving's
+## part along it, and a block's cracked slabs stand half a picture off the ones round them.
+static func is_laid_in_slabs(source: int) -> bool:
+	if not has_row(source):
+		return false
+	var floor_of := source
+	if kind_of(source) == Kind.EDGE or kind_of(source) == Kind.MARK:
+		floor_of = floor_under(source)
+	return floor_of == GroundTiles.SIDEWALK or floor_of == GroundTiles.ALLEY
+
+## How far apart along a course the joints of `source`'s slabs are, in px, for a source laid in them: a cracked
+## slab's picture lines up with the paving under it at every such step. A sidewalk's are half its picture
+## (`sidewalk.svg`), an alley's the whole of it (`alley.svg`).
+static func slab_width(source: int) -> float:
+	var floor_of := source if kind_of(source) == Kind.FLOOR else floor_under(source)
+	return 16.0 if floor_of == GroundTiles.SIDEWALK else 32.0
+
 ## Whether `source` has a row: one that has none cannot be laid.
 static func has_row(source: int) -> bool:
 	return _ROWS.has(source)

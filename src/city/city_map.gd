@@ -1544,8 +1544,8 @@ func lot_blocks(block: Vector2i) -> Rect2i:
 ## function of.
 ##
 ## It is the lot for open calm and **one** for a courtyard, however big the lot is, because what a
-## courtyard offers is its court: a four-block apartment complex is twenty-two tiles of building
-## with ten tiles of ground in the middle of it, and paying it the rate of a four-block park would
+## courtyard offers is its court: a four-block apartment complex is 27 tiles by 26 of building
+## with twelve tiles of ground a side in the middle of it, and paying it the rate of a four-block park would
 ## make the smallest calm area in the city the slowest one in it.
 ##
 ## The answer is unchanged for every lot that existed before apartment complexes did — a

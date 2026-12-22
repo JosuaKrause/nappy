@@ -38,6 +38,7 @@ var _foot: Vector2
 var _wall_rows: int
 var _roof_rows: int
 var _open: Array[Vector2i] = []
+var _width := INF
 var _windows: Dictionary[Vector2i, Vector2] = {}
 var _tall_windows := false
 var _entrance := INF
@@ -61,6 +62,12 @@ func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i])
 func with_windows(windows: Dictionary[Vector2i, Vector2], tall: bool) -> BuildingFacade:
 	_windows = windows
 	_tall_windows = tall
+	return self
+
+## A wall that ends `width` px from its foot. A lot over a street is no whole number of columns, so its last column
+## is drawn back to the lot's edge (`Building.column_span()`), and what is told in columns ends there too.
+func ending_at(width: float) -> BuildingFacade:
+	_width = width
 	return self
 
 ## An entrance door whose picture begins at `west`.
@@ -98,11 +105,11 @@ func roof_rows() -> int:
 	return _roof_rows
 
 ## The stretches of the wall that are drawn, each as its west end and its east end, from the west: the
-## whole width, or what another building's roof leaves of it.
+## whole width, or what another building's roof leaves of it, and never past the wall's own end.
 func open_wall() -> Array[Vector2]:
 	var stretches: Array[Vector2] = []
 	for run in _open:
-		stretches.append(Vector2(run) * TILE)
+		stretches.append(Vector2(_west_of(run.x), minf(run.y * TILE, _width)))
 	return stretches
 
 ## Every window drawn on the wall: its bay and floor, and the top-left corner of its picture.
@@ -128,6 +135,10 @@ func standing_out() -> Array[Overlay]:
 ## Whether no roof equipment stands on row `row` of the roof between `west` and `east`.
 func roof_is_free(row: int, west: float, east: float) -> bool:
 	for cell in _roof_units:
-		if cell.y == row and cell.x * TILE < east and (cell.x + 1) * TILE > west:
+		if cell.y == row and _west_of(cell.x) < east and _west_of(cell.x) + TILE > west:
 			return false
 	return true
+
+## Where column `col` begins: the last one is drawn back to the wall's end.
+func _west_of(col: int) -> float:
+	return minf(col * TILE, _width - TILE)
