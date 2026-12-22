@@ -213,6 +213,16 @@ var _pushing := PushingFigure.new(false)
 func draw_as_father(male: bool) -> void:
 	_is_male = male
 	_pushing = PushingFigure.new(male)
+	_pushing.step_at(_step_rate)
+
+## How much quicker she steps than her legs ask, pushing the stroller at a walk (`step_at()`).
+var _step_rate := Vector2.ONE
+
+## Has her step `rate` times as quickly, sideways (x) and up and down the screen (y), when she walks with
+## the stroller (`PushingFigure.step_at()`): `main` hands her `--step-rate` as it makes her.
+func step_at(rate: Vector2) -> void:
+	_step_rate = rate
+	_pushing.step_at(rate)
 
 ## The parent page `_ready()` took a reference on, so `_exit_tree()` gives back the same one even
 ## if `_is_male` were ever written afterwards. Empty before she is ready, which is why releasing it
@@ -394,6 +404,9 @@ func _ready() -> void:
 		_pram_shadow = GroundShadow.new(_atlas)
 		_pram_shadow.name = "PramShadow"
 		add_child(_pram_shadow)
+		# Moved between two ticks (`_stand_the_shadows()`), so they are never drawn between two places.
+		_shadow.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_pram_shadow.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		_cast_shadows()
 	if _pram_collision:
 		_pram_collision.disabled = _carrying
@@ -533,7 +546,8 @@ func _physics_process(delta: float) -> void:
 	if _carrying:
 		_advance_walk_phase(velocity.length() * delta)
 	else:
-		_pushing.cover(velocity.length() * delta, velocity.length() / Tuning.WALK_SPEED)
+		_pushing.cover(velocity * delta, _runs_at(_pace()))
+		_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
 	_alert_left = maxf(0.0, _alert_left - delta)
@@ -541,6 +555,35 @@ func _physics_process(delta: float) -> void:
 		_alert = Alert.NONE
 	_update_camera(delta)
 	queue_redraw()
+
+## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between
+## two ticks and the picture of her step goes with the ground she is drawn on
+## (`PushingFigure.show_between_ticks()`). Standing, running and carrying she changes with a tick alone.
+func _process(_delta: float) -> void:
+	if _carrying or not PushingFigure.walks(_pace(), _runs_at(_pace())):
+		return
+	_pushing.show_between_ticks(Engine.get_physics_interpolation_fraction()
+			if is_physics_interpolated_and_enabled() else 1.0)
+	_stand_the_shadows()
+	queue_redraw()
+
+## Her speed over her walking speed.
+func _pace() -> float:
+	return velocity.length() / Tuning.WALK_SPEED
+
+## Whether she runs at `gait`, a share of her walking speed: `run_excess_ratio()`'s answer, which everything
+## drawn of her asks.
+static func _runs_at(gait: float) -> bool:
+	return _run_excess_at(gait * Tuning.WALK_SPEED) > 0.0
+
+## Puts her shadow and the pram's with the two as they are drawn (`PushingFigure.off_their_ground()`), by
+## moving the nodes and not by casting them again, so nothing is redrawn for it.
+func _stand_the_shadows() -> void:
+	if _polygon_shadows:
+		return
+	var off := _pushing.off_their_ground(_pace(), _runs_at(_pace()))
+	_shadow.position = off
+	_pram_shadow.position = off
 
 ## Her shadow under her and the pram's under the pram where it is drawn this frame, or none while
 ## she carries the baby in her arms and there is no pram. A cast that moved nothing redraws nothing.
@@ -1082,6 +1125,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	# pram's shadow goes where the pram is drawn now.
 	if _shadow:
 		_cast_shadows()
+		_stand_the_shadows()
 	queue_redraw()
 
 ## Takes the limits off the camera, which is Godot's own default: it follows her, centered, with
@@ -1117,12 +1161,19 @@ func current_speed() -> float:
 func is_idle() -> bool:
 	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
 
-## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running.
+## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running, and above 0.0
+## is what "she runs" means: whoever asks whether she runs asks this, and never compares her speed
+## with `Tuning.WALK_SPEED` on its own.
 func run_excess_ratio() -> float:
-	var excess := velocity.length() - Tuning.WALK_SPEED
-	if excess <= 0.0:
+	return _run_excess_at(velocity.length())
+
+## `run_excess_ratio()` of a body going at `speed`. **A walk is exactly 0.0 in every direction**: a
+## velocity is two rounded numbers, so at a slant the length of a full walk comes out a few millionths
+## of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine calls equal to it is the walk.
+static func _run_excess_at(speed: float) -> float:
+	if speed <= Tuning.WALK_SPEED or is_equal_approx(speed, Tuning.WALK_SPEED):
 		return 0.0
-	return clampf(excess / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 0.0, 1.0)
+	return minf((speed - Tuning.WALK_SPEED) / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 1.0)
 
 ## Where the visible pram, its shadow, baby cue and debug field sit relative to the parent's feet:
 ## the place the view that is drawn has for it, and not one that turns on smoothly with `_facing`,
@@ -1146,14 +1197,15 @@ func _draw() -> void:
 	# and nothing offset in front of her, so the cue over the bundle floats over her own column —
 	# see `_draw_baby_cue()` and `baby_cue_lift()`, both of which already treat a zero offset as
 	# "shares her column" without a branch of their own.
-	var gait := clampf(velocity.length() / Tuning.WALK_SPEED, 0.0, 1.6)
+	var gait := clampf(_pace(), 0.0, 1.6)
 	var drawn := pose(gait)
 
 	if _polygon_shadows:
 		# Shadows belong to the ground plane, so they go underneath both figures.
-		_fill_shadow(_shape, Vector2.ZERO)
+		var off := Vector2.ZERO if _carrying else _pushing.off_their_ground(gait, _runs_at(gait))
+		_fill_shadow(_shape, off)
 		if not _carrying:
-			_fill_shadow(_pram_shape, pram_draw_offset())
+			_fill_shadow(_pram_shape, pram_draw_offset() + off)
 	if _carrying:
 		_draw_parent(drawn)
 	elif PushingFigure.is_stroller_farther(_view_direction):
@@ -1185,7 +1237,7 @@ func _advance_walk_phase(distance: float) -> void:
 ## The frame of the gait she is in, for the scene recipes' manifest: carrying, the pose of the
 ## carrying set; pushing, the picture of the walk or the run.
 func gait_frame(gait: float) -> int:
-	return _carrying_frame(gait) if _carrying else _pushing.frame()
+	return _carrying_frame(gait) if _carrying else _pushing.frame(_runs_at(gait))
 
 ## Carrying plays contact, passing, opposite contact, passing over one full turn. Keeping
 ## that loop on `TAU` preserves the contact/passing change frequency instead of doubling step rate.
@@ -1197,7 +1249,9 @@ func _carrying_frame(gait: float) -> int:
 
 ## What she is drawn as this frame, the one thing `_draw()` draws from and the one thing a test
 ## reads to know what was drawn. `gait` is her speed over `Tuning.WALK_SPEED`; at or below
-## `PushingFigure.STANDS_UP_TO` she stands, whatever the phase of her stride.
+## `PushingFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Walking with the stroller,
+## the two are put down together off her own ground by `PushingFigure.off_their_ground()`, so her hands stay
+## on its bar.
 func pose(gait: float) -> Pose:
 	var drawn := Pose.new()
 	drawn.view = _view_direction
@@ -1206,10 +1260,12 @@ func pose(gait: float) -> Pose:
 		drawn.mirrored = EightDirection.is_mirrored(_view_direction)
 		drawn.parent_source = _carrying_source(_carrying_frame(gait))
 		return drawn
-	drawn.parent_source = _pushing.parent_picture(_view_direction, gait)
-	drawn.parent_foot = Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+	var runs := _runs_at(gait)
+	drawn.parent_source = _pushing.parent_picture(_view_direction, gait, runs)
+	var off := _pushing.off_their_ground(gait, runs)
+	drawn.parent_foot = off + Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
 	drawn.pram_source = _pushing.stroller_picture(_view_direction)
-	drawn.pram_foot = pram_draw_offset() + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
+	drawn.pram_foot = off + pram_draw_offset() + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
 	return drawn
 
 ## The drawn state of `pose()`.

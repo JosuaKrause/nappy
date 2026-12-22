@@ -30,7 +30,7 @@ the numbers, and the motion is the player's to judge.
 - `feet.py`: where each sole is in each picture, from the model. `planted.py`: the clips and the numbers. `check.py`: the
   picture above, and the shoe's own pixels beside the model's numbers.
 
-**60 frames a second**, each one tick of the game: the files are animated WebP, whose frames are shown for 17, 17 and 16 ms in turn. A GIF
+**60 frames a second**; the game ticks 30 times a second and draws her in between: the files are animated WebP, whose frames are shown for 17, 17 and 16 ms in turn. A GIF
 cannot hold that; its frames last 20 ms at the shortest.
 
 ## Measured in every frame

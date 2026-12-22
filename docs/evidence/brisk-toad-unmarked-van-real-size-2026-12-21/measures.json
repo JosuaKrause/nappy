@@ -1,0 +1,40 @@
+{
+ "a metre": 25.0,
+ "footprint, long and wide, over the bumpers and its box": [
+  138.0,
+  52.0
+ ],
+ "wide over its tires": 51.2,
+ "wide over its mirrors": 60.8,
+ "high, to the roof": 58.0,
+ "the sliding door, wide and high": [
+  26.0,
+  39.0
+ ],
+ "its way in, over the floor": [
+  26.0,
+  37.6
+ ],
+ "how far it stands out when open": 3.0,
+ "the door's middle from the van's middle": -4.0,
+ "the floor over the ground": 14.4,
+ "the room inside, long, wide and high": [
+  74.6,
+  44.8,
+  39.0
+ ],
+ "the cab's door, wide and high": [
+  23.0,
+  39.0
+ ],
+ "the two rear doors, wide and high": [
+  40.8,
+  38.6
+ ],
+ "the hood, long, and its front edge over the ground": [
+  24.0,
+  31.4
+ ],
+ "from axle to axle": 90.0,
+ "a wheel, high": 19.2
+}
