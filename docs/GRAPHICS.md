@@ -241,7 +241,7 @@ rows with only one or two pictures still mirror a plain side view east/west (`mo
 the whole-street seal scenes and the moving-van pair still pick an east-west/vertical pair from the
 street axis without rotating the pixels.
 
-**The vehicles that move roll on wheels of their own.** The police car's are rendered from its model
+**Some vehicles have wheels of their own.** The police car's are rendered from its model
 and turn (`RollingWheels`; "The modelled police car" below). The fire engine, unmarked van,
 riot van, army truck and lorry (`EventPictures.WHEELS_BY_LOOK`) each have a
 `<picture>_wheels.svg` beside every one of their five views — `fire_engine_wheels.svg` beside
@@ -254,8 +254,8 @@ the shadow back down by it, so only the body moves. The wheels go over the body,
 views of the 34×50 fire engine, vans, army truck and lorry (`WHEELS_BEHIND_THE_BODY`), whose tyres
 along both flanks were always under the body's edge — at rest every split view is the same picture
 it was before the split. The screen-edge badge draws `EventPictures.silhouette_of()`'s wheels over
-`icon_for()`'s side body in the same rectangle. The parked delivery and ice-cream vans never move
-and keep their tyres in their one picture.
+`icon_for()`'s side body in the same rectangle. The riot van and the lorry are parked, so their bodies
+never bob. The delivery and ice-cream vans never move either and keep their tyres in their one picture.
 
 | Event look or composite | Live SVG assets and behaviour |
 |---|---|

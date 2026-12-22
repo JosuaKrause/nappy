@@ -8,14 +8,14 @@ in olive-hawk). Of how this truck stands: "the backing out lorry does not connec
 in the game changes.
 
 **Claim.** It is 7.04 m long and 3.29 m high, longer and higher than the mail truck and shorter than the fire truck; a person stands
-in its box; with its tail in the wall it covers the sidewalk and its own half of the road, and no more. **Limits.** The pictures are
-put together from the art and not captured from a run. Daylight only. The yard and its gate are drawn for one picture; they are in no
-model and not in the game.
+in its box; with its nose at the curb it shuts the whole sidewalk and leaves the road free, and 96 of its 176 pixels are behind the
+wall's line. **Limits.** The pictures are put together from the art and not captured from a run. Daylight only. The yard and its gate
+are drawn for one picture; they are in no model and not in the game.
 
 | Picture | What it shows |
 |---|---|
-| `street.png` | The truck in the wall of a building with no gate, as today's stands; her coming up to it, the mail truck across the street; as large as on the screen |
-| `street-with-a-gate.png` | The same with an open yard gate in the wall, **a proposal** |
+| `street.png` | The truck in the plain wall of a building, its nose at the curb, as the signed plans have it; her coming up to it, the mail truck and two cars driving by; as large as on the screen |
+| `street-with-a-gate.png` | The same place with an open yard gate in the wall, **the way proposed** |
 | `beside.png` | Her, the mail truck, the truck before (at the 1.9 it was planned at) and now, heading east and north, four pixels for one of the game |
 | `side.png` | The side view beside her and the mail truck, three times as large as on the screen, and as large as on it |
 | `behind.png` | Its tail straight from behind and aslant, a walker of the game beside it; four pixels for one |
@@ -56,35 +56,31 @@ A street running up the screen has 80 pixels of sidewalk, 128 of road and 80 of 
 
 | | In the wall | On the sidewalk | On the road |
 |---|---|---|---|
-| **As shown**, its nose on the middle of the road | 32 (1.28 m) | 80, all of it | 64, all of its half |
-| By the rule in the code (`SidewalkStance`: its middle 16 pixels from the wall) | 72 | 80 | 24 |
-| With its tail at the wall | 0 | 80 | 96, half of the oncoming half too |
+| **As shown**, its nose at the curb | 96 (3.84 m) | 80, all of it | 0 |
+| By the rule in the code (the branch `AGAINST_THE_BUILDING` of `SidewalkStance.of()`: its middle 20 pixels from the wall) | 68 | 80 | 28 |
 
-- **Its half of the road is enough, if at least 32 pixels are in the wall.** The other half stays free: a car, 47 wide, passes with
-  8.6 pixels on either side. So the street is not shut; one sidewalk and one half of the road are.
-- **The rule in the code does not fit it.** 72 pixels in the wall hide the rearmost wheel and part of the one before it, and the 40
-  that are left of its half of the road are too few for a car all the same.
-- **All three axles are seen outside the wall.** The rear ones are set so that the back of the rearmost wheel is 33.5 pixels from the
-  tail. The smaller truck showed two of its three in play.
+- **Its nose at the curb is what the signed plans say** (golden-pelican's, section 11, and curly-marmot's: "From I, at real size, its
+  nose is at the curb"), the pick on the question the player answered in inbox #2395 in jolly-otter: it shuts its sidewalk and no lane
+  of traffic. It also keeps the player's word that "blocked paths will still be blocked the same way" (inbox #2336 in amber-lemur).
+- **The plans' truck was 110 long, with 47 or, on this sidewalk, 30 in the wall. This one is 176, with 96 in it**: more than half.
+- **The code as it is would put its nose 28 pixels into the road.** That leaves 36 of its half, and a car is 47 wide.
+- **What is behind the wall's line**: both rear axles, the rear doors, the lamps at the tail and most of the low one ahead of the rear
+  wheels. What is on the sidewalk: the cab, the front wheel, the tank and a quarter of the box.
 
-**The smallest that still reads as heavy** is about 160 pixels, 6.4 m; this is worked out and not rendered. With the nose on the middle
-of the road 144 pixels are outside the wall whatever the truck's length, and the cab and three axles need 142.5 of them. The rest is in
-the wall, where nobody sees it. So on the street with no gate one of 160 and one of 176 look the same. Under 158 it is shorter than the
-mail truck, and at a gate, where its whole length shows, it would no longer be the longer one.
+**The smallest that still reads as heavy** is about 160 pixels, 6.4 m; this is worked out and not rendered. With the nose at the curb 80
+pixels are outside the wall whatever the truck's length, so in a plain wall no length above that is seen at all. In a gate the whole
+length shows, and under 158 it would be shorter than the mail truck.
 
-The length is the assistant's pick, open to the player's overturn: a little under the fire truck's 7.40, with enough of it behind the
-gate's posts that the tail is plainly inside the yard. So is the height.
+The length is the assistant's pick, open to the player's overturn: a little under the fire truck's 7.40. So is the height.
 
 ## Does it read as backing into the building
 
-- **With no gate, by its cut-off end alone.** The truck meets the wall with no gap, which is what the player had missed. But the
-  building is seen from above, so nothing says that there is an opening: the box ends at the roof's edge. Of its lit lights only the
-  low one ahead of the rear wheels is seen, 6 by 4 pixels.
-- **With a gate, plainly.** Its tail is seen inside the yard between two posts, and at its rear corner two lit reversing lights over
-  the red one, with the low one as a third.
+- **In a plain wall it does not.** What is left is a red cab with a stub of box and one wheel, cut off at the roof's edge. It does not
+  read as a long truck, nothing says that there is an opening, and none of its reversing lights is seen but a sliver of the low one.
+- **In a gate it does, at once.** The tail stands in the open yard between two posts, with both rear axles on the ground, and two lit
+  reversing lights over the red one at its rear corner. The gate's near post hides the low light.
 
-So the gate is what makes it read, and it is recommended for the install. It costs an opening in a building, which the city does not
-have.
+So the truck should stand in a gate and not in a plain wall. That costs an opening in a building, which the city does not have.
 
 ## Part by part
 
@@ -103,46 +99,38 @@ It is longer by its parts, each at a person's size, and nowhere by stretching.
 
 ## For the install
 
-1. **How it stands.** A rule of its own in `SidewalkStance`: so much in the wall, at least 32 pixels, that the nose stays within its
-   half of the road.
-2. **What is solid and what kills.** Today a circle of 28 pixels round its middle is solid and one of 46 ends the day. The truck reaches
-   88 before its middle, so with those numbers she could stand at its bumper, or walk through its cab, unharmed. Both have to follow the
-   rectangle of 176 by 56; today's 18 pixels from the solid circle to the edge of the one that kills, kept all round it, is a proposal.
-   The beeper's reach of 175 is from the middle too.
-3. **The traffic.** Today it stands on the sidewalk alone. This one takes one half of the road, so the cars of that lane have to stop,
-   turn round or pass on the other half, and nothing else may stand on the other half beside it. It should keep away from junctions and
-   crosswalks.
-4. **Her way past.** She has the other sidewalk, or the free half of the road among the cars. The other sidewalk has to be free wherever
-   it stands.
-5. **What is drawn over what.** The building goes over the tail and over its shadow.
-6. **The gate, if it is wanted**: an opening 72 pixels deep up the screen, 4.5 m on the ground, in a building's side, with the yard
-   behind it, the back of the house north of it, the posts and the leaf. The row then asks for such a gate and not for any wall to the
-   east or the west.
-7. **The pictures**: the two in play, east and west, and two long shadows in place of the two ovals. The other six are never seen. The
+1. **How it stands.** Its nose at the curb on any width of sidewalk, so the branch `AGAINST_THE_BUILDING` of `SidewalkStance.of()` has to
+   stop a body as long as this at the curb; and nothing but the building, or its yard, for 96 pixels behind the wall's line.
+2. **What is solid and what kills.** The plans make the solid part the rectangle of its footprint, 176 by 36 as seen, and leave the point
+   its field and its deadly circle of 46 are counted from 48 pixels from the curb. That circle ends 2 pixels short of the curb. So she
+   could touch the bumper from the road, or the cab's side near it, unharmed. What kills has to reach round all of the truck that is on
+   the sidewalk; 18 pixels from the metal, as far as today's circle of 46 stands off the solid one of 28, is a proposal.
+3. **What is drawn over what.** In a plain wall the building goes over the tail and over its shadow. In a gate the yard lies under them and the
+   house south of it goes over the shadow.
+4. **The gate, if it is wanted**: an opening 72 pixels deep up the screen, 4.5 m on the ground, in a building's side, with a yard more
+   than 96 pixels long behind it, the back of the house north of it, the posts and the leaf. The row then asks for such a gate and not
+   for any wall to the east or the west.
+5. **The pictures**: the two in play, east and west, and two long shadows in place of the two ovals. The other six are never seen. The
    west is not the east mirrored: 698 of its 15,700 pixels differ by more than a tenth, by the tanks, the batteries, the intake and the
    exhaust.
 
-## Sentences on main that are untrue today
+## The sentences about it
 
-The pull request #2328 corrects the first five; none of the corrections is on main, and they are listed here and not changed.
+Five sentences of the documents are corrected together with this folder. Three in `docs/EVENTS.md` said that the danger is behind the truck
+(the lane `AGAINST_THE_BUILDING`, the paragraph on act I, the row of `reversing_lorry`): its tail is in the wall with no gap, so the
+danger is to walk up to it. Two in `docs/GRAPHICS.md` had it drive: one said that it backs along at 26 pixels a second, and one counted
+the riot van and the lorry, which are parked, among the vehicles that move.
 
-- `docs/EVENTS.md`, "Which lane of the pavement": "The whole event is that the danger is **behind** a wall of metal". Its tail is in the
-  wall, so nothing is behind it; the danger is to walk up to it.
-- `docs/EVENTS.md`, on act I: "the lorry is static and the danger is *behind* it", for the same reason.
-- `docs/EVENTS.md`, the row of `reversing_lorry`: "the danger is behind it" and "the answer is not to walk into the gap it is backing
-  into". There is no gap.
-- `docs/GRAPHICS.md`, the row of the ice-cream van and the lorry: "the lorry backing along its own short route at 26px/s". It stands
-  still.
-- `docs/GRAPHICS.md`, "The vehicles that move roll on wheels of their own", which names the riot van and the lorry, both parked.
-- The comment on `_reversing_lorry()` in `src/events/data/event_catalogue.gd` has the same gap between the metal and the wall.
+**One stays open, for the install**: the comment on `_reversing_lorry()` in `src/events/data/event_catalogue.gd` still tells of a gap between the
+metal and the wall.
 
 ## What looks weak
 
-- With no gate the truck looks cut off at the roof's edge.
+- In a plain wall the truck looks cut off at the roof's edge, a cab with a stub of box.
 - The mirror stands before the front corner heading east and west and hides part of the turn lamp there.
 - The box's roof is nearly half of the box in the picture from the side, as on every high vehicle under this camera.
 - Beside it the crowd's cars, which stay 3.5 m long by the player's word (inbox #2442 in plush-yak), look small.
-- The gate's near post covers a strip of the box, and its leaf is mostly behind the truck.
+- The gate's near post covers a strip of the box and the low light, and its leaf is mostly behind the truck.
 
 ## Make it again
 

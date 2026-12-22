@@ -5,8 +5,8 @@ from behind, and in its eight directions.
 
 Run from the repository root; the README makes the two folders. The streets, the vehicles and the people are drawn by
 `crossing.py` of the mail truck's folder (brisk-toad) and the folders that loads. The truck's pictures are in `models/`.
-The gate and the yard are drawn here and are a proposal: the game has neither. It prints where the truck stands, and
-stops when its nose is over the middle of the road.
+The gate and the yard are drawn here and are a proposal: the game has neither. The truck stands with its nose at the
+curb, as the signed plans have it, and the script prints how much of it is in the wall and what the wall hides.
 """
 
 import argparse
@@ -24,7 +24,6 @@ import crossing  # noqa: E402
 NEW, MAIL = "backing_truck", crossing.TRUCK
 PEOPLE = Path("art/illustrated")
 PAPER, INK = "#f2efe8", "#1c1b1a"
-IN_THE_WALL = 32  # how much of the truck is behind the wall's line, in the game's pixels
 # The street of `street.png`: how high it is, where the houses' fronts stand, the middle of the truck. It is the plain
 # part of the mail truck's street running up, `PLAIN` rows of it, laid again and again: three of its yellow lines.
 HIGH, LINE, SPOT, PLAIN, LEFT = 360, 500, 196, 144, 96
@@ -100,7 +99,8 @@ def yard(streets, scene, parts):
 
 
 def gate(streets, scene, north):
-    """One side of the open gate: a leaf of steel bars swung in along the wall, and the post it hangs on."""
+    """One side of the open gate: the leaf of steel bars, as long as the opening, swung in along the wall, and the post
+    it hangs on."""
     zoom, wall = streets.chosen.ZOOM, streets.up.begins
     pen, row = ImageDraw.Draw(scene), YARD[0] + 2 if north else YARD[1] + 2
 
@@ -108,7 +108,7 @@ def gate(streets, scene, north):
         pen.rectangle((x0 * zoom, y0 * zoom, x1 * zoom - 1, y1 * zoom - 1), code)
 
     if north:
-        left, high = wall - 62, 44
+        left, high = wall - 118, 44
         for x in range(left, wall - 8, 5):
             fill(x, row - high, x + 2, row, "#39434c")
         for y in (row - high, row - high // 2, row - 5):
@@ -138,18 +138,14 @@ def mother(streets, street, at, frame):
 
 
 def standing(streets, with_gate):
-    """The truck heading east out of the west wall, its nose at the middle of the road, with her coming up to it, the
-    mail truck parked across the street and the traffic."""
+    """The truck heading east out of the west wall, its nose at the curb, with her coming up to it and the traffic going
+    by on both halves of the road."""
     chosen, up = streets.chosen, streets.up
     parts = chosen.fronts.Parts(streets.fronts / "renders", None)
     long = json.loads((streets.models / "measures.json").read_text())["long"]
-    middle, nose = up.begins - IN_THE_WALL + long / 2, up.begins - IN_THE_WALL + long
+    middle = up.road - long / 2
     if not with_gate:
-        half = (up.road + up.far_walk) / 2
-        print(f"{IN_THE_WALL} in the wall, {up.road - up.begins} on the sidewalk, {nose - up.road:.0f} on the road, "
-              f"{half - nose:.0f} to its middle")  # fmt: skip
-        if nose > half:
-            raise SystemExit("it stands in the oncoming half")
+        print(f"{up.begins - up.road + long:.0f} in the wall, {up.road - up.begins} on the sidewalk, 0 on the road")
     laid, zoom = chosen.ground(streets.ground), chosen.ZOOM
     scene = Image.new("RGBA", (laid.width, HIGH * zoom))
     for top in range(0, HIGH, PLAIN):
@@ -159,8 +155,8 @@ def standing(streets, with_gate):
         gate(streets, scene, True)
     street, police = streets.base.Street(scene, None), chosen.police
     street.vehicle(streets.vehicle(NEW), (middle, SPOT), "east")
-    street.vehicle(streets.vehicle(MAIL), ((up.far_walk + up.ends) / 2, 150), "north")
-    street.vehicle(streets.vehicle("car"), (up.road + 32, 60), "south", police.BROWN)
+    street.vehicle(streets.vehicle("car"), (up.road + 32, 226), "south", police.BROWN)
+    street.vehicle(streets.vehicle(MAIL, False), (up.far_walk - 32, 128), "north")
     street.vehicle(streets.vehicle("car"), (up.far_walk - 32, 312), "north", police.GREY)
     mother(streets, street, (up.begins + 42, 290), 2)
     street.walks((up.begins + 24, 66), "south", 2, chosen.sheet.places.OTHER_COAT)

@@ -190,12 +190,12 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 | Army truck (`military_convoy`) | drawing; model #2326 | 106.4 by 49.4 | 106.4 by 31.8 | 49.4 by 68.4 |
 | Riot van (`night_raid`) | drawing; model on its branch | measured at its install | | |
 | Moving van (`moving_van`) | drawing; model #2327 | measured at its install | | |
-| Truck backing in (`reversing_lorry`) | drawing; model #2328 | 110.6 by 49.4 | 110.6 by 31.8 | 49.4 by 71.1 |
+| Truck backing in (`reversing_lorry`) | drawing; model #2546 | 176 by 56 | 176 by 36 | 56 by 113.1 |
 | Crashed cars, wrecks | drawings; models #2319, #2342 | a car's | | |
 
 - **The measure of a footprint** is the tire box and whatever rests on the ground (a moving van's
   ramp), not what hangs over it (mirrors, running boards, open doors): the measure the delivery
-  truck's 50.2 is on. The backing truck is 58.2 long and 26 wide over its box at today's scale (30
+  truck's 50.2 is on. The backing truck's 56 is its box, under which its tires stand (61.6
   over its mirrors). The riot van's and the moving van's files give only sizes with mirrors, boards
   and open doors (50 by 31, 54.5 by 33.9), so their footprints are measured at their installs.
 - **One generated table**: the install of a model writes its length and width into the table the
@@ -219,7 +219,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
   front: its field stays where it is today, on the sidewalk 48 from the curb.
 - **`EventDef.validate()`** asks, for a footprint body under a lethal core, her nearest approach
   (the body's smallest half-extent plus her 14) and not the half diagonal. Every other row keeps
-  `solid_reach()`. The one such row is the truck backing in (core 46): 15.9 + 14 = 29.9 on a street
+  `solid_reach()`. The one such row is the truck backing in (core 46): 18 + 14 = 32 on a street
   running up, the only kind it stands on, under 46, so touching it still ends the day. The riot van
   has no lethal core.
 - **The dawn's readers** (`OneSidewalkOpenRule`, `RouteGroundRule`, `MainRoadOpenRule`,
@@ -373,7 +373,7 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
 | #2341 men out of vehicles | parked until J; merged with main after the lattice and T3 (the noise); its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 240 and 288; installed by K |
-| #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed with or after I: #2318 as it is, since it is made at the scale of the people (145 by 53.6 px on the ground), and the others as they are remade at that scale. #2316 needs its render with the hole behind |
+| #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2546 backing truck, the riot van's branch | models and records, no code; each installed with or after I: #2318 and #2546 as they are, since they are made at the scale of the people (145 by 53.6 and 176 by 56 px on the ground), and the others as they are remade at that scale. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
 | #2338, #2339 (the size studies) | merged as records; this plan's numbers are theirs |
 | #2267 police car | merged; J renders it at 1.9 through `ModelledVehicle` |
@@ -479,7 +479,7 @@ placement (4.2).
 - a hard seal's wreck on a street running up lies along its street, since across it it is longer
   than the sidewalk (K, 5.2);
 - a van that stands in the middle of its sidewalk makes its noise from there (S);
-- the truck backing in ends the day 16 px before she touches its side, where today it is 4, since
+- the truck backing in ends the day 14 px before she touches its side, where today it is 4, since
   its deadly core keeps its place and
   its size while the truck's side changes (I);
 - the main road is quieter on its sidewalks until the noise pass.
