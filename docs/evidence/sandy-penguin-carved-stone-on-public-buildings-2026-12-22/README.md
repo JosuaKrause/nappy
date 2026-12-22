@@ -1,21 +1,24 @@
 # Carved stone on the public buildings
 
 For the record `docs/decisions/2026-12-14-sandy-penguin-sandy-bunny.md` (inbox #2616): what fills the wall over a public building's
-portico, and the heads, the lions, the gargoyles and the notched edge at its ledge, as 21 pictures of the fronts' family,
+portico, and the heads, the lions, the gargoyles and the notched edge at its ledge, as 37 pictures of the fronts' family,
 `art/illustrated/house-fronts/`.
 
 **Claim.** A public building of one, two or three floors has no bare wall over its portico, can be told from a house at the
 game's size, and differs from the next public building, in three sets of parts.
 
 **Limits.** `sheet.py` puts the pictures together from the parts; none is a capture of a run, and no house of the game is drawn
-from them. The bricks' colors and the choice of windows are the sheet's own. The player has seen the first sheets only
-(`first-sets*.png`, whose gargoyles hang under the ledge with wings, which was changed after).
+from them. The bricks' colors and the choice of windows are the sheet's own. The first sheets
+(`first-sets*.png`) are what the player said yes to; their gargoyles hang under the ledge with wings, and were changed after.
 
 | Picture | What it shows |
 |---|---|
 | `public-buildings.png` | Today's front and the three sets, A, B and C, on one, two and three floors, at the game's size |
 | `public-buildings-heads-large.png`, `-castle-large.png`, `-lions-large.png` | A, B and C twice as large |
 | `side-by-side.png` | Today and the three sets on three floors |
+| `plate-or-brick.png` | The reliefs on a framed plate and straight on the brick, at the game's size and twice as large |
+| `on-three-bricks.png` | The reliefs straight on yellow, red and brown brick |
+| `notched-all-round.png`, `-large.png` | Buildings of set B with the notched edge round the whole roof |
 | `burnt.png` | The three sets after a fire |
 | `first-sets.png` and `first-sets-*-large.png` | The sheets first shown |
 
@@ -26,7 +29,7 @@ from them. The bricks' colors and the choice of windows are the sheet's own. The
 ## Make them again
 
 The models are `carved.py`, on the fronts' wall, light and camera in `azure-lynx-all-the-fronts-2026-12-19`. Made on the branch
-after commit 009e268b2432b9adf78d94dc1fec46e890edcecb, with Blender 5.2.5 LTS on the graphics card, 24 rays to a point, about 4 minutes. From the
+after commit 009e268b2432b9adf78d94dc1fec46e890edcecb, with Blender 5.2.5 LTS on the graphics card, 24 rays to a point, about 7 minutes. From the
 root of the repository, with `docs/evidence/` in the checkout:
 
 ```bash

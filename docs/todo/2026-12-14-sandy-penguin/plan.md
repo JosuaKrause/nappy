@@ -1216,6 +1216,20 @@ the reasons for the fire escape's, and `assembled.gd` in
   burnt shop always have a floor of wall for their soot. If that changes, the two need a picture with short soot.
 - **A portico** rises 17 px over its floor and its soot 36, so on the floor above no window stands in its two bays and
   no fire escape hangs there.
+- **A public building's carved stone** is one of three sets, a roll of the building's own, and stands only where its
+  portico does. The relief (`CityKit.over_the_portico()`) lies in the portico's two bays on the first floor over it, before
+  the ledge. A: the ox skull, and on the lines at the two sides of the portico's bays a pier on every floor over the
+  ground floor (`pier()`, the lowest on its bracket) and a head (`on_the_ledge()`), the one with the visor to the west.
+  B: the eagle, `Strip.NOTCHED` in place of `Strip.LEDGE`, and a gargoyle on those two lines and on every second line on
+  from them. C: the wreaths, and a lion on every line between two bays. What stands at the ledge is laid after it and
+  only on a line with a bay of the house on both sides and the ledge on both; over a relief that is on the top floor
+  nothing hangs. **The notches of B go round the whole roof**: where the roof has its west, east and north edge
+  overlays today (`Building`'s `ROOF_EDGE_BIT_*`), and by the same flags, it lays `CityKit.round_the_roof()` in their
+  place, before the front: a side a tile at a time from the wall's head up to the roof's last row, its last tile cut to
+  its south half where half a tile is left, as with the 16 px over the sidewalk; the back a tile at a time with its
+  ground point on that last row; then the two corners. A lower or a covering roof ends the edge where it ends the
+  overlays. What stands on the roof keeps 12 px off the west side, 24 off the east, where the shade falls, and 16 off the
+  back. The reliefs are asked for with or without their plate, as the player picks (the review item brisk-marten). The recipe is `docs/evidence/sandy-penguin-carved-stone-on-public-buildings-2026-12-22/`.
 - **A fire escape** hangs over two bays, on every floor from the first over the ground floor. It is laid from the lowest
   landing up, each flight after the landing it goes down to and the ladder to the roof last. Behind its landings stand
   only the windows `CityKit.stands_behind_an_escape()` allows. It does not hang in a house's first bay beside a rain
