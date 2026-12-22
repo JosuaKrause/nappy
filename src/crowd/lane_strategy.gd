@@ -273,20 +273,6 @@ func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 func find_her_ahead(_ahead: float, _across: float, _seconds: float) -> void:
 	pass
 
-## The crowd found her level with a crosswalk over this agent's street, on `_her` ground and going at `_going`;
-## `_steps_out` is whether she is on the road or walks to it. Nothing, for a kind that is no danger to her.
-func pass_her_at_a_crosswalk(_her: HerGround, _going: Vector2, _steps_out: bool) -> void:
-	pass
-
-## Whether it can go past `_her` where she stands: always, for a kind that is no danger to her.
-func can_pass(_her: HerGround) -> bool:
-	return true
-
-## Whether it stops for her at a crosswalk no further along than `_ahead` px in front of its nose: never, for a kind that
-## gives nobody way there.
-func stands_for_her_within(_ahead: float) -> bool:
-	return false
-
 ## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
 ## (`find_her_ahead()`): never, for a kind with no horn.
 func sounds_its_horn_at(_seconds: float) -> bool:
@@ -357,3 +343,13 @@ func is_clear_of_crossing_traffic() -> bool:
 ## stands in.
 func has_room_here() -> bool:
 	return true
+
+## The crowd worked out what she means to it on its way this tick (`WayPastHer`). Nothing, for a kind that is no danger to
+## her.
+func be_told_of_her(_answer: WayPastHer) -> void:
+	pass
+
+## What she on `_her` ground, `_going` as she does, with the `_crossings` near her, means to it on its way: nothing, for a
+## kind that is no danger to her.
+func way_past(_her: HerGround, _going: Vector2, _crossings: Array[HerCrossing]) -> WayPastHer:
+	return WayPastHer.new()

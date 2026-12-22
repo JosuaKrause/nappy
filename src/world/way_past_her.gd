@@ -1,0 +1,149 @@
+class_name WayPastHer
+extends RefCounted
+## **What she means to a vehicle on the way it will drive from here** (`DrivenWay`), worked out once a tick and read by all
+## that hold it: how fast it may go (`pace()`), whether it holds before the junction (`holds_before_the_junction()`), and
+## how far it may go for somebody on the road in front of it (`room()`).
+##
+## **One question: could she touch it at a place of its way before it could stand?** It is asked of the ground she may go
+## over (`HerCrossing`), never of a street, a light or a turn: a way over none of that ground is free, and over some of it
+## counts whichever way the vehicle came. For each of her grounds, a place is reached no sooner than she can touch the
+## vehicle there, no sooner than she can be on that ground, and no sooner than she has the right to it.
+##
+## **The pace alone keeps her from being struck.** The hold is the courtesy: a wrong one costs time.
+
+## How long a vehicle takes to notice that she has stepped off the curb, in seconds: the physics tick between her step and
+## its brake, and one more that the ticks round the two ways up by.
+const NOTICES_WITHIN := 2.0 / 30.0
+
+## How a vehicle comes down from its speed.
+class Brakes extends RefCounted:
+	var _hard: float
+	var _gently: float
+	var _crawl: float
+
+	## At `hard` px/s² at the most, `gently` as it means to, and from `crawl` px/s to a stand at once.
+	func _init(hard: float, gently: float, crawl: float) -> void:
+		_hard = hard
+		_gently = gently
+		_crawl = crawl
+
+	## The fastest it stands from in `seconds`, noticing her included; nothing where there is no time for more.
+	func stands_in(seconds: float) -> float:
+		return _crawl + _hard * (seconds - NOTICES_WITHIN) if seconds > NOTICES_WITHIN else 0.0
+
+	## The fastest it stands from within `road` px, noticing her included.
+	func stands_within(road: float) -> float:
+		if road <= 0.0:
+			return 0.0
+		var notices := _hard * NOTICES_WITHIN
+		return sqrt(notices * notices + _crawl * _crawl + 2.0 * _hard * road) - notices
+
+	## The speed it may have `road` px before it goes at `speed`, coming down gently.
+	func comes_down_to(speed: float, road: float) -> float:
+		return sqrt(speed * speed + 2.0 * _gently * road)
+
+## How often the place of a straight piece that holds its pace down most is looked for by halves: to less than 2 px of a
+## crosswalk's depth.
+const HALVINGS := 6
+## How far short of the ground she walks over it stands, in px.
+const STANDS_SHORT := 6.0
+
+var _pace := INF
+var _holds := false
+var _room := INF
+
+## The fastest it may go now, in px/s, `INF` for as fast as it likes.
+func pace() -> float:
+	return _pace
+
+## Whether it does not drive into the junction before it: she wants to cross ground it goes over, or stands so that it has
+## no pace past her at all.
+func holds_before_the_junction() -> bool:
+	return _holds
+
+## How far it may go for somebody on the road in front of it or walking to it, in px, `INF` for nobody.
+func room() -> float:
+	return _room
+
+## The answer for a vehicle that drives `way`, whose ground is `touch`'s and which comes down by `brakes`, with `her` on the
+## ground she is on, `going` as she does, and the `crossings` near her.
+static func of(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, going: Vector2,
+		crossings: Array[HerCrossing]) -> WayPastHer:
+	var answer := WayPastHer.new()
+	for crossing in crossings:
+		answer._ask(way, touch, brakes, her, going, crossing)
+	return answer
+
+func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, going: Vector2,
+		crossing: HerCrossing) -> void:
+	var ground := crossing.ground()
+	var half := touch.half_extents()
+	var comes_over_it := INF
+	for piece in way.pieces():
+		var over := piece.over(ground, half)
+		if over.x <= over.y:
+			comes_over_it = piece.begins_after() + over.x
+			break
+	if comes_over_it == INF:
+		return
+	var hers_in := crossing.seconds_until_hers(way.is_turning_onto(crossing.runs_up()))
+	if hers_in == INF:
+		return
+	# She may lean over the edge of it, so a vehicle still coming to it counts from as far off as her ground reaches.
+	var leans_over := ground.grow(her.reach() + STANDS_SHORT)
+	var to_it := crossing.nearest_to(her.middle()) - her.middle()
+	var sooner_no := maxf(hers_in, 0.0 if to_it == Vector2.ZERO \
+			else her.seconds_to_reach(maxf(0.0, to_it.length() - her.reach()), to_it.normalized(), going))
+	var is_past_her := true
+	var has_no_pace := false
+	for piece in way.pieces():
+		var over := piece.over(leans_over, half)
+		if over.x > over.y:
+			continue
+		# It goes past her nearest as its nose comes level with her, and no nearer after that.
+		var level := clampf((her.middle() - piece.place(0.0)).dot(piece.heading()) - half.x + half.y, over.x, over.y)
+		if touch.is_past(piece.place(over.x), piece.heading(), her):
+			continue
+		is_past_her = false
+		var soonest := _seconds_at(piece, level, touch, her, going, sooner_no)
+		has_no_pace = has_no_pace or soonest <= NOTICES_WITHIN
+		_pace = minf(_pace, brakes.comes_down_to(brakes.stands_in(soonest), piece.begins_after() + level))
+		_pace = minf(_pace, _tightest(piece, over.x, level, touch, brakes, her, going, sooner_no))
+	if is_past_her or hers_in > 0.0:
+		return
+	_holds = _holds or crossing.wants_to_cross() or has_no_pace
+	if crossing.steps_out() and not _walks_off(way, touch, her, going):
+		_room = minf(_room, maxf(0.0, comes_over_it - STANDS_SHORT))
+
+## The least seconds before she could touch it `on` px along `piece`, and no sooner than `sooner_no`.
+static func _seconds_at(piece: DrivenWay.Piece, on: float, touch: VehicleTouch, her: HerGround, going: Vector2,
+		sooner_no: float) -> float:
+	var at := piece.place(on)
+	if touch.side_touched(at, piece.heading(), her) == VehicleTouch.Touched.BACK:
+		return INF
+	return maxf(sooner_no, touch.seconds_until_touched(at, piece.heading(), her, going))
+
+## The speed it may have for every place between `first` and `last` px along `piece`: at each it stands before she could
+## touch it there, or has not come so far. She is there sooner the further on it is, and it stands sooner the nearer, so
+## the place that holds it down most is where the two meet.
+static func _tightest(piece: DrivenWay.Piece, first: float, last: float, touch: VehicleTouch, brakes: Brakes, her: HerGround,
+		going: Vector2, sooner_no: float) -> float:
+	var near := first
+	var far := last
+	var before := piece.begins_after()
+	if brakes.stands_in(_seconds_at(piece, far, touch, her, going, sooner_no)) >= brakes.stands_within(before + far):
+		return brakes.stands_in(_seconds_at(piece, far, touch, her, going, sooner_no))
+	for _halving in HALVINGS if far > near else 0:
+		var between := (near + far) * 0.5
+		if brakes.stands_in(_seconds_at(piece, between, touch, her, going, sooner_no)) >= brakes.stands_within(before + between):
+			near = between
+		else:
+			far = between
+	return brakes.stands_within(before + near)
+
+## Whether she goes away from its line where it is, clear of its side already.
+static func _walks_off(way: DrivenWay, touch: VehicleTouch, her: HerGround, going: Vector2) -> bool:
+	var here := way.pieces()[0]
+	var side := here.heading().orthogonal()
+	return touch.clear_beside(here.place(0.0), here.heading(), her) > 0.0 \
+			and (her.middle() - here.place(0.0)).dot(side) * going.dot(side) > 0.0

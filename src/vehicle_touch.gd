@@ -49,6 +49,23 @@ func side_touched(at: Vector2, heading: Vector2, her: HerGround) -> Touched:
 		found = Touched.BACK
 	return found
 
+## **How far it drives straight on before its front or side comes within `within` px of her**, or `INF` for never:
+## nothing where it is that near already, never for somebody behind its rear end. At `TOUCHES_WITHIN` it is how far it
+## goes before it touches her, and further out the band of a horn.
+func straight_on_until(at: Vector2, heading: Vector2, her: HerGround, within := TOUCHES_WITHIN) -> float:
+	var least := INF
+	for circle in her.circles():
+		var local := _seen_from(at, heading, circle)
+		var reach := _rounding + circle.z + within
+		if absf(local.y) > reach or _is_behind(local):
+			continue
+		# Its ground sweeps a band as wide as itself, with the round of its nose in front.
+		var round_of_it := sqrt(reach * reach - local.y * local.y)
+		if local.x < -_spine - round_of_it:
+			continue
+		least = minf(least, maxf(0.0, local.x - _spine - round_of_it))
+	return least
+
 ## Whether every part of her is behind its rear end, which driving on takes away from her.
 func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
 	for circle in her.circles():
@@ -80,6 +97,10 @@ func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
 ## it is.
 func road_until_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
 	return maxf(0.0, (her.middle() - at).dot(heading) - _half_length - her.reach() - TOUCHES_WITHIN)
+
+## How long its ground is from its middle to its bumper, and how wide from its line to its side.
+func half_extents() -> Vector2:
+	return Vector2(_half_length, _rounding)
 
 func _seen_from(at: Vector2, heading: Vector2, circle: Vector3) -> Vector2:
 	return (Vector2(circle.x, circle.y) - at).rotated(-heading.angle())

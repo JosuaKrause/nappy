@@ -35,6 +35,10 @@ func reach() -> float:
 		return Tuning.PLAYER_BODY_RADIUS
 	return maxf(Tuning.PLAYER_BODY_RADIUS, _at.distance_to(_pram_at) + _pram_radius)
 
+## The same ground with her at `at`, facing as she does.
+func moved_to(at: Vector2) -> HerGround:
+	return HerGround.new(at, _pram_at + (at - _at) if _pram_at != Vector2.INF else Vector2.INF, _pram_radius)
+
 ## **The least seconds before any of her ground is `way` px from where her middle is now, toward `toward`**, whatever she
 ## does: she starts from the `going` she has, speeds up to a run (`Tuning.ACCELERATION`, `Tuning.RUN_SPEED`) and turns
 ## her stroller there as she goes (`TURNS_AT`). Nothing where some of it is that far already. So somebody who faces the
