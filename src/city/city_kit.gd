@@ -17,7 +17,9 @@ extends RefCounted
 ## **What the parts themselves settle about laying them is answered here**: what lies over the roof's ledge
 ## (`Part.goes_over_the_ledge()`), where a thing at a house's side stands (`Part.at_the_end()`), what of a
 ## picture a house shows (`Part.piece_on_a_house()`), and which windows stand behind a fire escape's landing
-## (`stands_behind_an_escape()`). In what order a house lays them, and what it puts where, is the house's: the
+## (`stands_behind_an_escape()`). **So is what shows a light**: with the power out a door and a shop are asked for
+## `dark`, and get the picture with their lamps off, or their own where there is no lamp in it; a window has looks of
+## its own for that. In what order a house lays them, and what it puts where, is the house's: the
 ## step that builds one has it in docs/todo/2026-12-14-sandy-penguin/plan.md (section 13).
 
 ## The bay and the floor the parts are modelled for, in px.
@@ -34,6 +36,8 @@ const HALF_BAY := BAY * 0.5
 const ATLAS_GROUP := &"house_fronts"
 
 const _FOLDER := "illustrated/house-fronts/"
+## What the name of a picture with its lamps off ends with.
+const _DARK := "_dark"
 
 ## The doors of a house: three colors, the workshop's of steel and the burnt one.
 enum Door { GREEN, BLACK, BLUE, STEEL, BURNT }
@@ -214,23 +218,30 @@ const _PORCH := Rect2(40.0, -55.0, 48.0, 35.0)
 
 # -------------------------------------------------------------------- in a bay ---
 
-## A house's door, in a bay of its own. The burnt one has the soot of a floor above it: a house of one floor
-## has no door and no shop (`Building`).
-static func door(which: Door) -> Part:
+## A house's door, in a bay of its own, `dark` with the power out. The burnt one has no light, and the soot of a
+## floor above it: a house of one floor has no door and no shop (`Building`).
+static func door(which: Door, dark := false) -> Part:
 	var foot := Vector2(0.0, 90.0) if which == Door.BURNT else Vector2(0.0, 84.0)
-	return Part.new("door_" + _DOORS[which], foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
+	var end := _DARK if dark and which != Door.BURNT else ""
+	return Part.new("door_" + _DOORS[which] + end, foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
 
 ## The portico of a public building, over two bays. It rises 17 px over its floor, and the soot over the burnt
-## one 36, so on the floor above no window stands in its two bays.
-static func portico(burnt := false) -> Part:
-	return Part.new("portico" + ("_burnt" if burnt else ""), Vector2(-8.0, 120.0 if burnt else 92.0), 2) \
+## one 36, so on the floor above no window stands in its two bays. A public building of one floor has one too,
+## `under_the_ledge`: burnt it has no soot over it there, where the ledge and the roof are and no wall. There is
+## no light in any of them.
+static func portico(burnt := false, under_the_ledge := false) -> Part:
+	var sooty := burnt and not under_the_ledge
+	var end := "" if not burnt else "_burnt" if sooty else "_burnt_top"
+	return Part.new("portico" + end, Vector2(-8.0, 120.0 if sooty else 92.0), 2) \
 			.with_openings([_PORCH]).with_bare_wall(19.0, 19.0)
 
 ## A shop, over two bays. A sheet hangs before its window, 6 px lower on an open one's glass, or before a
 ## closed one's door, where a sign is sprayed too. The shade at its wall's foot runs 8 px past its bays on
-## each side, over the next parts' wall, and is cut at the house's end (`Part.piece_on_a_house()`).
-static func shop(goods: Goods, trade: Trade) -> Part:
-	var made := Part.new("shop_" + _GOODS[goods] + _TRADES[trade], Vector2(8.0, 80.0), 2)
+## each side, over the next parts' wall, and is cut at the house's end (`Part.piece_on_a_house()`). An open one
+## is `dark` with the power out; a closed one has no light.
+static func shop(goods: Goods, trade: Trade, dark := false) -> Part:
+	var end := _DARK if dark and trade in [Trade.AWNING, Trade.BOARD] else ""
+	var made := Part.new("shop_" + _GOODS[goods] + _TRADES[trade] + end, Vector2(8.0, 80.0), 2)
 	match trade:
 		Trade.SHUT:
 			return made.with_places([Vector2(23.0, 0.0), Vector2(109.0, 0.0)], Vector2(23.0, 0.0))
@@ -310,10 +321,11 @@ static func edge() -> Part:
 
 # -------------------------------------------------------------------- her front ---
 
-## The door of her house, in the light of her steps and gardens: shut or open, sealed after the raid or not.
-static func her_door(open: bool, sealed: bool) -> Part:
+## The door of her house, in the light of her steps and gardens: shut or open, sealed after the raid or not, and
+## `dark` with the power out.
+static func her_door(open: bool, sealed: bool, dark := false) -> Part:
 	var name := "her_door_" + ("sealed_open" if open and sealed else "open" if open else "sealed" if sealed else "shut")
-	return Part.new(name, Vector2(0.0, 84.0)).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
+	return Part.new(name + (_DARK if dark else ""), Vector2(0.0, 84.0)).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
 
 ## The steps up to her door, a bay wide. Their ground point is on the edge of the sidewalk, 64 px before the
 ## wall's foot, as her gardens' are.

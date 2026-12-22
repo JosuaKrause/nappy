@@ -6,7 +6,8 @@ For the record `docs/decisions/2026-12-14-sandy-penguin-sunny-otter.md`: the mod
 **Claim.** Every part a front of the game draws today has a modelled part of the bigger city's size, but for those the list
 below names, and `CityKit` (`src/city/city_kit.gd`) puts a house together from them.
 
-**Limits.** No house of the game is drawn from the family yet, and the three burnt pictures and the side line made after the rest have been looked at by the
+**Limits.** No house of the game is drawn from the family yet, and the player's yes (inbox #2608 in dappled-stork) was given to the first 164
+pictures: the four burnt ones and the side line made after them, and the 18 with the power out, have been looked at by the
 builder alone. The pictures here are put together from its files and are no
 captures of a run.
 
@@ -14,20 +15,21 @@ captures of a run.
 |---|---|
 | `the-family.png` | Every part of the family beside today's drawings, as large as on the screen |
 | `the-family-large-1.png` to `-4.png` | The same three times as large |
-| `assembled.png` | Put together from what `CityKit` answers alone: a house, a late house and her front; under them, burnt, a house of one floor, one with a shop, a door and tall windows, and a public building. The first two and the one of one floor are five bays and a half wide, so the half bay of blank wall is at their east end |
+| `power-out.png`, `power-out-large.png` | Every door and open shop beside itself with its lamps off, by day and in the color the last night's evening multiplies the city by; the second twice as large |
+| `assembled.png` | Put together from what `CityKit` answers alone: a house, a late house and her front; under them, burnt, a house of one floor, one with a shop, a door and tall windows, a public building of one floor and one of three; and at the bottom the first house and her front with the power out, in that color. The first two and the one of one floor are five bays and a half wide, so the half bay of blank wall is at their east end |
 
 ## Today's parts and the family's
 
 | Today | In the family |
 |---|---|
-| Four shops, open (two pictures each, with an awning and without), shut, burnt | five, under an awning, under a board, shut, boarded up; burnt |
-| House door in one color, workshop door, burnt door | three colors, steel, burnt |
+| Four shops, open (two pictures each, with an awning and without), shut, burnt | five, under an awning, under a board, shut, boarded up; burnt; the ten open ones also with the power out |
+| House door in one color, workshop door, burnt door | three colors, steel, burnt; the first four also with the power out |
 | Window dark, lit, shuttered, tall, burnt, the neighbor's boarded one | seven dark or lit rooms, flowers, a cooling machine, shutters; tall; burnt, also under the roof's ledge, plain, barred and tall; the neighbor's |
 | Ground floor windows, bare | each of those behind bars, but the tall ones and the neighbor's |
 | Fire escape, two kinds of a floor and of a platform | a flight and a lowest landing, each with a pot or none, and a ladder to the roof |
-| Portico, whole on a burnt building too | portico, burnt portico |
+| Portico, whole on a burnt building too | portico; burnt portico, with soot on the floor above it and without |
 | Wall, its foot, its two edges, the roof's south edge burnt | bricks, foot, band, ledge and rain pipe, each whole and burnt but the bricks; the dark line down a house's side |
-| Her door in four states | the same four, in the light of her steps and gardens |
+| Her door in four states | the same four, in the light of her steps and gardens, each also with the power out |
 | Two low houses beside her doorstep | steps, two gardens with their gates, and their shadow |
 | Six sheets, three tears laid over any of them while the game runs | six sheets, each whole and torn three ways |
 | Three signs in four pairs of colors, tinted while the game runs | the same twelve, on bricks, on a shutter, on boards and on paper; the small sprout on paper |
@@ -35,8 +37,11 @@ captures of a run.
 
 **Modelled here** (`missing.py`), since the first folder had them not or in part: the torn sheets (it has 3 of 18), the signs on
 shutters and boards (3 of 24) and on paper (5 of 16), the window boarded up and the one with broken panes, each plain and behind
-bars; the burnt windows whose soot ends on the ledge behind bars and tall; the burnt portico; and the line down a house's side, which
-the first folder's `sheets.py` draws and has no picture of. **The gardens' shadow** (`gardens_shadow.py`) is the outline the first folder measured, drawn as the long shadows are.
+bars; the burnt windows whose soot ends on the ledge behind bars and tall; the burnt portico, a second time without soot, for a public building
+of one floor, where the ledge and the roof are behind its pediment; and the line down a house's side, which the first folder's
+`sheets.py` draws and has no picture of. **With the power out** (`unlit.py`): the models of the two folders with their lamps taken
+out and the glass of a lamp seen unlit, nothing else changed. `unlit.py -- --lamps` lists every part with a light in it: besides the
+windows, which have dark rooms, the ten open shops, four house doors and her four, and no other. **The gardens' shadow** (`gardens_shadow.py`) is the outline the first folder measured, drawn as the long shadows are.
 
 **The paper of a sign over a sheet is one picture for all six sheets.** The sheets lie nearly alike; what differs is the corner
 that came off.
@@ -55,8 +60,9 @@ shops, which are other steps of the plan (`docs/todo/2026-12-14-sandy-penguin/pl
 
 ## Make them again
 
-Made from main at 645ce428f89b71dca3258171f2aad130b3a9a0d6, and what is burnt under the ledge, the burnt portico, the side line and
-`places.json` on the branch at 07210119463630ceaad3d5f7c9eb837f8d0fa708 (`refs/pull/2606/head`), with Blender 5.2.5 LTS. From the root of the repository, with
+Made from main at 645ce428f89b71dca3258171f2aad130b3a9a0d6, what is burnt under the ledge, the burnt portico and the side line
+on the branch at 07210119463630ceaad3d5f7c9eb837f8d0fa708, and what has the power out, the burnt portico without soot and `places.json`
+on the branch at 07e9729454fa7d09f1166ce4ee16c80aa07006f7 (both `refs/pull/2606/head`), with Blender 5.2.5 LTS. From the root of the repository, with
 `docs/evidence/` in the checkout:
 
 ```bash
@@ -71,7 +77,7 @@ rm tests/test_zz_assembled.gd*
 ```
 
 The family's row in `tools/render_models.py` names its scripts: `make.py` of `azure-lynx-all-the-fronts-2026-12-19` (the shops with
-96 rays to a point, the rest with 24), `missing.py`, `gardens_shadow.py` and `places.py` of this folder, and `make_front.py` of
-`sandy-penguin-the-ground-2026-12-19` for her front. All but `places.py`, which renders nothing, and `make_front.py` run on the graphics card; `--no-card` renders them on the processor. Rendered again, 161 of
+96 rays to a point, the rest with 24, and `unlit.py` the same), `missing.py`, `unlit.py`, `gardens_shadow.py` and `places.py` of this folder, and `make_front.py` of
+`sandy-penguin-the-ground-2026-12-19` for her front. All but `places.py`, which renders nothing, and what is hers (`make_front.py`, and `unlit.py` for her doors) run on the graphics card; `--no-card` renders them on the processor. Rendered again, 161 of
 the first 164 pictures are the same bytes and three shops differ in one pixel by 1 of 255, other shops from one run to the next: the card
 leaves that, and the tool counts it as noise and exits 0.
