@@ -28,6 +28,8 @@
 
 **What stays:** each vehicle's colors (its size follows the mail truck's scale beside her, inbox #2512 in olive-hawk), writing and lights, so that it is known at a glance as the one it is; wheels of their own where the game draws them apart from the body; and its danger marks.
 
+**The truck that backs into a yard is modelled at the scale of the people** (the record brisk-toad-breezy-hare), the heavy one with a red cab that beeps across a sidewalk from day 3, 7.04 m long. It waits on the player's yes, and on their word on the gate: in a plain wall it looks cut off, in an open yard gate it reads at once as backing in. What is left is to put it into the game, heading east and west, with what the record lists for the install, and the comment on `_reversing_lorry()` in `src/events/data/event_catalogue.gd` corrected: it says that the danger is a gap between the truck and the wall, and there is none. If the gate is wanted, the opening in the building and its yard are an entry of their own, and the truck then stands only where one is.
+
 **How it is judged:** on the master pull request, each vehicle by itself.
 
 **The fire truck is modelled again at the scale of the people** (the record brisk-toad-freckled-hare), 7.40 m long, since the player found it smaller than the mail truck (inbox #2512 in olive-hawk). They said of it: "firetruck looks good" (inbox #2525 in golden-lemur). What is left is to put it into the game: its eight directions, its wheels in three steps, its long shadow, its footprint of 185 by 56 pixels, and the arrival at the fire with the hose and the firefighters' places laid out for that length (the entry crisp-toad).
