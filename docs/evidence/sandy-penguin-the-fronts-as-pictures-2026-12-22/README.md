@@ -50,7 +50,7 @@ that came off.
 each are it, and `assembled.png` shows it at the end of two houses.
 
 **Where each part stands** (`places.py`) is written from the models: the ground point `make.py` and `graffiti.py` give, the wall a
-part is built in and the holes of that wall. It is installed as `places.json` beside the pictures, and `tests/test_city_kit.gd`
+part is built in and the holes of that wall, and for a window which model of a room is behind it. It is installed as `places.json` beside the pictures, and `tests/test_city_kit.gd`
 compares the game's table with it and with the pixels.
 
 **How the parts are laid** is in the plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, section 13), and `assembled.gd` does it.

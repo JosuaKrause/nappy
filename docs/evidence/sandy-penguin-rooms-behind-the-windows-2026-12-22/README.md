@@ -14,10 +14,10 @@ costs, below, is worked out and not measured.
 
 | Picture | What it shows |
 |---|---|
-| `looks.png`, `looks-twice.png` | Every look by its kind, with its lamp on and beside it off, at the game's size and twice as large |
-| `looks-behind-bars.png`, `looks-behind-bars-twice.png` | The same behind the bars of a ground floor |
-| `front.png`, `front-twice.png` | A front of three floors, every lamp off, and under it with half its windows lit. The second column from the west is kitchens and the third bathrooms on every floor; the others change more |
-| `front-moving.gif` | That front for 12 seconds, twice as large: a television, curtains in a draft, a light that goes on, a cat's tail |
+| `second-looks.png`, `second-looks-twice.png` | Every look by its kind, with its lamp on and beside it off, at the game's size and twice as large |
+| `second-looks-behind-bars.png`, `second-looks-behind-bars-twice.png` | The same behind the bars of a ground floor |
+| `second-front.png`, `second-front-twice.png` | A front of three floors, every lamp off, the house door's too, and under it with half its windows lit. The second column from the west is kitchens and the third bathrooms on every floor; the others change more |
+| `front-moving.gif` | The half lit front for 12 seconds, twice as large: a television, curtains in a draft, a light that goes on, a cat's tail |
 
 ## The looks
 
@@ -33,8 +33,11 @@ costs, below, is worked out and not measured.
 | Tall | the red chair and the lamp; the plant | none |
 
 Of those that are not new, only one of the two lights was modelled, but for the shutters. **A dark picture is the lit room's model with its
-lamps taken out**; where only a dark room was there, its lit picture is that model with a lamp at the ceiling, over what the window shows.
-Drawn curtains with a lamp behind them have a lighter color, since the renderer keeps a cloth's own, and lit they looked like brown wood.
+lamps taken out, and nothing else is changed**; where only a dark room was there, its lit picture is that model with a lamp at the ceiling,
+over what the window shows. So the slats of the shutters stand level with the lamp on and off, and the drawn curtains, those over the cooling
+machine too, are one linen, lighter than the family's first: the renderer keeps a cloth's own color, and with a lamp behind them the darker
+ones looked like brown wood. The render writes which model a window is of into `places.json`, and `tests/test_window_rooms.gd` holds the two
+pictures of a room to one.
 
 **Changed after looking at them:** a lamp in the office that read as a head with a hat (a typewriter now), and a bed between the thin
 curtains that read as somebody standing there (a strip of wallpaper now). Nobody's face or figure is at a window, since the neighbor who
@@ -50,19 +53,21 @@ moving window would be a node of its own over the front, which draws one picture
 
 | What | Pictures more, on an upper floor | On the page, about | Drawn anew | How often it would come |
 |---|---|---|---|---|
-| A light goes on or off | none | nothing | once: the house's front, or one picture where it is a node | now and then |
-| Television | 3 | 0.05 MB | 1 to 3 times a second, uneven, while it is on | one lit television on a screen |
+| A light goes on or off, not with the power out | none | nothing | once: the house's front, or one picture where it is a node | now and then |
+| Television, not with the power out | 3 | 0.05 MB | 1 to 3 times a second, uneven, while it is on | one lit television on a screen |
 | Curtain in a draft | 7 | 0.12 MB | 8 times a second for about a second or four | one breath, then nothing for a long while |
 | The cat's tail | 8 | 0.14 MB | 4 to 8 times a second for four seconds | the same |
 | Steam in a kitchen, a shade that passes behind frosted glass | not made | | | a shade is the nearest to somebody at a window, so it is not proposed |
 
+Where she puts the power out on the last night, every light goes out at once (PLAYTEST-119 16, PLAYTEST-119 17): from then on no window is lit, no television runs and no light goes on.
 The page's figure is what the 70 pictures here added, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:
 the city would give one or two windows near the view such a node, and a window that leaves the view loses it, so nothing runs for the rest of
 the city.
 
 ## Make them again
 
-Made on the branch at 50b024cd19c4e29d69e033b791890866078282d4 (`refs/pull/2629/head`) with Blender 5.2.5 LTS. From the root of the repository, with
+Made on the branch at 50b024cd19c4e29d69e033b791890866078282d4 (`refs/pull/2629/head`) with Blender 5.2.5 LTS; the dark pictures of the shutters, the
+drawn curtains and the cooling machine, and the sheets, at b0a7d64192b32ad3a24deda4b7ab809d06a9e36e. From the root of the repository, with
 `docs/evidence/` in the checkout:
 
 ```bash
@@ -75,4 +80,4 @@ uv run python $here/sheet.py --moving /tmp/moving --out /tmp/sheets
 `rooms.py` builds the rooms in the window of `azure-lynx-all-the-fronts-2026-12-19` and is a step of the family's row in
 `tools/render_models.py`; `places.py` of `sandy-penguin-the-fronts-as-pictures-2026-12-22` writes where they stand with the rest. Rendered a second
 time from the committed script, 68 of the 70 were the same bytes; the two of the ribbed glass on an upper floor had been made before its last color, and the second
-render's are installed. The sheets here still show the first, at most 7 of 255 apart.
+render's are installed and on the sheets. The clip has none of the pictures that were made again.
