@@ -16,7 +16,8 @@ extends RefCounted
 ##   the side of the line she walks, and what she is doing.
 ## - `BLIND`: a stretch of ticks on which a thought about a thing stood with nothing of the thing in the picture, with its length.
 ## - `BAD`: an `UP` that breaks the rule: less than the whole box in the picture (less than half for a box longer than half the
-##   picture), not drawn, behind her or beside her (a cosine under 0.3), or more than a sidewalk and a half to the side of her line.
+##   picture), not drawn, behind her or beside her (a cosine under 0.3), or off her side of the street: with a carriageway between
+##   her line and the nearest of its body, or, for a guard at an alley, with her outside the alley's line.
 ## - `SUMMARY`: the counts of a seed.
 ##
 ## The thoughts are made to come often: a ledger that never runs out, and the walk begun again every `AFRESH` seconds, so a
@@ -246,8 +247,34 @@ class _Day:
 		var box := event.drawn_rect()
 		var needs := 0.5 if box.size.x > HALF.x or box.size.y > HALF.y else 0.999
 		var share := _share(event)
-		var bad := share < needs or not event.is_visible_in_tree() or cosine < 0.3 or side > 100.0
+		var bad := share < needs or not event.is_visible_in_tree() or cosine < 0.3 or not _is_on_her_side(event)
+		if bad:
+			print("SEEN at %v by her at %v facing %v on %s, body reaching %.0f, solid %s" % [event.body_position(), _player.global_position,
+					_player.facing, GameEnums.TileType.keys()[_map.tile_at(_map.world_to_tile(_player.global_position))], event.solid_reach(),
+					event.is_solid()])
 		_say("BAD" if bad else "UP", "%s/%s/%s" % [hint, about, event.row_id()], share, to_it.length(), cosine, side)
+
+	## Whether no carriageway of the street she walks lies between her line and the nearest of the event's body; for a guard at an
+	## alley, whether she is in line with it. In a junction's box, whose ground is all carriageway or corner, and walking down a
+	## carriageway, it is how far across.
+	func _is_on_her_side(event: EventInstance) -> bool:
+		var along := _player.facing
+		var across := Vector2(-along.y, along.x)
+		var to_it := event.body_position() - _player.global_position
+		var offset := to_it.dot(across)
+		var reach := event.ground_shape().reach() if event.is_solid() else 0.0
+		var left := maxf(0.0, absf(offset) - reach)
+		if _map.alley_at(_map.world_to_tile(event.body_position())).has_area():
+			return left < 40.0
+		var abreast := _player.global_position + along * to_it.dot(along)
+		if _map.junction_box_at(_map.world_to_tile(abreast)) != SeenThings.NO_BOX or _map.is_carriageway(_map.world_to_tile(abreast)):
+			return left < 60.0
+		var px := 0.0
+		while px < left - 4.0:
+			if _map.is_carriageway(_map.world_to_tile(abreast + across * signf(offset) * px)):
+				return false
+			px += 8.0
+		return true
 
 	## The body that shuts the sidewalk is one she sees half of, ahead of her: the best seen of the solid ones there.
 	func _judge_a_shut_sidewalk() -> void:

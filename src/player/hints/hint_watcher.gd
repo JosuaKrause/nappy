@@ -26,8 +26,7 @@ func every_time() -> bool:
 
 ## The id this hint's shows are counted under in the run's `HintLedger`, and said in the run log: the
 ## hint's own id, or one that names the thing the thought is about (`walk_wide/dog_walker`), so each
-## thing is taught once; a hint with two kinds of thought about one row has an id for each
-## (`walk_wide/dog_walker`). Read the tick the hint applies, before `shown()`.
+## thing is taught once. Read the tick the hint applies, before `shown()`.
 func counted_as() -> StringName:
 	return HintKind.id_of(kind())
 
@@ -104,11 +103,12 @@ func is_over(_frame: HintFrame) -> bool:
 func is_obsolete(_frame: HintFrame) -> bool:
 	return false
 
-## **Whether the bubble that waited under the exclamation mark comes back now that the mark is down**: coming back is going
-## up once more, so a hint about a thing in the street is held to what it had to be to go up. Asked once, of the watcher whose
-## bubble waited (`HintWatch`).
-func comes_back(frame: HintFrame) -> bool:
-	return not is_obsolete(frame)
+## **Whether the bubble that waited under the exclamation mark comes back now that the mark is down.** A hint about a thing in
+## the street is held to what it had to be to go up, since coming back is going up once more (inbox #2587 in tiny-pelican: no
+## thought about what she does not see); every other hint is about her or the way and comes back, an obsolete one for its obsolete
+## second. Asked once, of the watcher whose bubble waited (`HintWatch`).
+func comes_back(_frame: HintFrame) -> bool:
+	return true
 
 ## Whether the hint applies this tick. Overrides pass the frame's own answer.
 func asks(_frame: HintFrame) -> bool:

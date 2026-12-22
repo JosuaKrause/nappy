@@ -7,7 +7,7 @@ extends Node
 ## keeps its shows for a moment it wins, and **a higher hint that comes to apply replaces a lower one
 ## that is up once that one has stood `STAND_SECONDS`, or at once when the higher one pre-empts**
 ## (`HintWatcher.pre_empts()`: turn back, back to route and the crosswalk, which correct what she does now).
-## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**), and one that is obsolete when the mark comes down (she no longer sees its thing, or does what it asks) or no longer could go up (`HintWatcher.comes_back()`) does not come back. A show is
+## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**), and one about a thing in the street that could no longer go up when the mark comes down (she no longer sees its thing, or does what it asks: `HintWatcher.comes_back()`) does not come back; a thought about her or the way does. A show is
 ## counted in the run's `HintLedger` and said in the run log.
 ##
 ## **What the cloud says is reported through one place** (`_raise_the_bubble()` and
@@ -204,13 +204,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if _waits_under_the_mark:
 		_waits_under_the_mark = false
-		if _showing.is_obsolete(frame):
-			_stood_when_obsolete = _show_seconds - _left
-			_end_early()
-			return
 		if not _showing.comes_back(frame):
-			_give_back_if_barely_seen("withheld")
-			_take_down()
+			if _showing.is_obsolete(frame):
+				_stood_when_obsolete = _show_seconds - _left
+				_end_early()
+			else:
+				_give_back_if_barely_seen("withheld")
+				_take_down()
 			return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
 		_keep_showing(frame)

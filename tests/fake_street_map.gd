@@ -56,6 +56,14 @@ func is_barred_at(tile: Vector2i) -> bool:
 func is_closed(tile: Vector2i) -> bool:
 	return _closed.has(tile)
 
+## Overrides CityMap.is_walkable.
+func is_walkable(tile: Vector2i) -> bool:
+	return Tile.is_walkable(tile_at(tile))
+
+## Overrides CityMap.is_carriageway.
+func is_carriageway(tile: Vector2i) -> bool:
+	return Tile.is_road(tile_at(tile))
+
 ## Overrides CityMap.is_open.
 func is_open(tile: Vector2i) -> bool:
 	return not _closed.has(tile) and Tile.is_walkable(tile_at(tile))

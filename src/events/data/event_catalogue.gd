@@ -954,7 +954,7 @@ func _dog_walker() -> EventDef:
 	# stated as one row; a cap in single figures makes it a coin flip. Repeats are fine, and
 	# `EVENT_SPACING_SAME` answers two of them thirty pixels apart.
 	row.drawn(4.5, 26)
-	# **Thought**: his dog barks: a noise to cross away from, and fine from across the street; its
+	# **Thought**: his dog barks: a noise on her sidewalk to cross away from; its
 	# bursts travel with him, so there is no beat to time a pass by (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"dog"))
 	return row.build()
@@ -995,7 +995,7 @@ func _cafe_tables() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: chairs and voices: a noise to cross away from and fine from across the street; no
+	# **Thought**: chairs and voices: a noise on her side of the street to cross away from; no
 	# pass to time (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"cafe"))
 	return row.build()
@@ -1073,7 +1073,7 @@ func _busker() -> EventDef:
 	# only calm ground there is, and the calm ground the day keeps clear refuses every one that
 	# would reach it.
 	row.drawn(2.0, 10)
-	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
+	# **Thought**: a noise on her side of the street to cross away from; no pass to time (inbox
 	# #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"musician"))
 	return row.build()
@@ -1473,7 +1473,7 @@ func _market_stall() -> EventDef:
 	#   musician's), and moved by the scaling pass.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.00098)
-	# **Thought**: a noise to cross away from and fine from across the street (lesson 2's stall);
+	# **Thought**: a noise on her side of the street to cross away from (lesson 2's stall);
 	# timing a pass is the man shouting's lesson, not its (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"market_stall"))
 	return row.build()
@@ -1539,7 +1539,7 @@ func _leaf_blower() -> EventDef:
 	#   off by more than a factor of two.
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0006)
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.3)
-	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
+	# **Thought**: a noise on her side of the street to cross away from; no pass to time (inbox
 	# #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"leaf_blower"))
 	return row.build()
@@ -1658,7 +1658,7 @@ func _pigeon_flock() -> EventDef:
 	# - open ground, 0.0038: rare on open ground (its share there against the street
 	#   musician's), and moved by the scaling pass.
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0038)
-	# **Thought**: a flock that bursts up and settles: fine from across the street, no sidewalk to
+	# **Thought**: a flock that bursts up and settles: to keep away from, no sidewalk to
 	# cross to for it and no beat to time (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().called(&"pigeons"))
 	return row.build()
@@ -1759,7 +1759,7 @@ func _ice_cream_van() -> EventDef:
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
-	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
+	# **Thought**: a noise on her side of the street to cross away from; no pass to time (inbox
 	# #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"ice_cream_van"))
 	return row.build()
@@ -2835,8 +2835,10 @@ func _military_convoy() -> EventDef:
 	# are this row too, handed to the director by its plan (`DaySpec.hands_the_director()`).
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 1)
-	# **Thought**: keep away only: never timed and never crossed for (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().called(&"convoy"))
+	# **Thought**: none: it drives down the road and never stands on her side of the street (inbox #2578 in plush-magpie),
+	# and coming at 120 px/s it is at her within a second of being seen, too soon for a thought to be acted on. Its badge
+	# warns of it.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## The widest hard seal: placed every morning from act IV on across a street off the day's route

@@ -64,7 +64,7 @@ const THE_LOUD_CRASH := "car_accident_seal"
 ## (`RouteLineRule`); the stall's reaches 58px. *Proposed, not asked for* (gentle-owl #1253, the
 ## orchestrator's sketch).
 const NOISE_PASSED_WIDE := "market_stall"
-## The row that shuts the line's sidewalk for (4), so she crosses with no cars about.
+## The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about.
 const SHUTS_HER_SIDEWALK := "delivery_van"
 ## The row whose beat she times for (6).
 const PACES_HER_SIDEWALK := "homeless_yeller"

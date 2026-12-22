@@ -1,6 +1,6 @@
 class_name SeenThingWatcher
 extends HintWatcher
-## **A thought about a thing to avoid she has just seen** on her own sidewalk (hint `walk_wide`, the sound lines or the
+## **A thought about a thing to avoid she has just seen** on her own side (hint `walk_wide`, the sound lines or the
 ## arrow across the street beside the picture). It asks `SeenThings` for the nearest thing ahead that no thought has spoken for,
 ## and the thought goes up the first time it is asked: **never at the amber caret**, which the thought
 ## about a noise used to wait for (inbox #2045 in teal-gecko: "triggering a bubble at orange is way too
@@ -127,11 +127,11 @@ func asks(frame: HintFrame) -> bool:
 func is_obsolete(frame: HintFrame) -> bool:
 	return _standing != null and (not _things.is_in_sight(_standing) or _holds(_standing, frame))
 
-## Whether she still sees the thing ahead of her, as she had to for the thought to go up.
+## Whether she still sees the thing ahead of her on her side of the street, as she had to for the thought to go up.
 ##
 ## Overrides HintWatcher.comes_back.
 func comes_back(frame: HintFrame) -> bool:
-	return not is_obsolete(frame) and _things.is_seen_ahead(_standing)
+	return not is_obsolete(frame) and _things.is_still_named(_standing)
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
@@ -145,8 +145,8 @@ func show_given_back() -> void:
 	if _standing != null:
 		_things.give_back(_standing)
 
-## Whether the thought's test holds: the thing is gone or behind her, or she already crosses the street of a thing to
-## cross for.
+## Whether the thought's test holds: the thing is gone or behind her, she has crossed to the other side of its street, or she
+## already crosses the street of a thing to cross for.
 func _holds(thing: SeenThing, frame: HintFrame) -> bool:
 	if not thing.is_standing():
 		return true
@@ -154,5 +154,5 @@ func _holds(thing: SeenThing, frame: HintFrame) -> bool:
 	if to_it.dot(thing.way()) < 0.0:
 		return true
 	if thing.case() != SeenCase.Kind.CROSS:
-		return false
+		return thing.place().at(frame) == HerPlace.Kind.ACROSS_IT
 	return thing.place().at(frame) != HerPlace.Kind.ON_HER_SIDE

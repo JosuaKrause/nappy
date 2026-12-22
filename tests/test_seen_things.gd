@@ -47,6 +47,12 @@ func run(t: TestRunner) -> void:
 	_test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t)
 	_test_a_body_far_past_the_noise_does_not_shut_crossing(t)
 	_test_nothing_across_the_street_is_named_however_loud(t)
+	_test_a_body_from_the_road_that_reaches_her_sidewalk_is_named(t)
+	_test_a_thing_on_open_ground_beside_her_sidewalk_is_named(t)
+	_test_a_thought_is_still_named_only_while_a_look_names_it_the_same(t)
+	_test_what_stands_beside_the_wall_she_faces_is_not_named(t)
+	_test_turning_makes_her_look_afresh(t)
+	_test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_alley(t)
 	_test_nothing_past_where_the_route_turns_off_is_named(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
 	_test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t)
@@ -337,6 +343,144 @@ func _test_a_body_far_past_the_noise_does_not_shut_crossing(t: TestRunner) -> vo
 	dog.free()
 	stall.free()
 	before.free()
+
+## **A solid body is on her side by what of it lies there, not by where its middle is** (day 2's crash, its middle on the road and
+## its body from one frontage to the other): it is named from either sidewalk; one that ends short of her sidewalk is not, nor a thing
+## that moves, whatever its shape, since it is where its middle is.
+func _test_a_body_from_the_road_that_reaches_her_sidewalk_is_named(t: TestRunner) -> void:
+	var map := _street()
+	var street := Lattices.up()
+	var middle := Vector2((_x(street.period()) + _x(street.period() + street.width())) * 0.5, _her(7).y)
+	t.check(map.tile_at(map.world_to_tile(middle)) == GameEnums.TileType.ROAD, "fixture: the crash's middle is on the road")
+	var half := street.width_px() * 0.5
+	for case: Array in [[half, true, SeenCase.Kind.KEEP_AWAY, "from frontage to frontage"],
+			[street.road_px() * 0.5, true, SeenCase.Kind.NONE, "from curb to curb"],
+			[half, false, SeenCase.Kind.NONE, "that moves"]]:
+		for far: bool in [false, true]:
+			var reach: float = case[0]
+			var crash := _thing(middle, 10.0, 1000.0)
+			crash.shape = GroundShape.band(reach)
+			crash.solid_direction = Vector2.RIGHT
+			crash.solid = case[1]
+			crash.thought_spec = ThoughtSpec.to_avoid()
+			var her := _her(2)
+			if far:
+				her.x = _x(street.period() + _far() + 1)
+			t.check(_case_from(crash, map, her) == case[2], "a body %s, walked at on the %s sidewalk, is %s" % [case[3],
+					"far" if far else "near", SeenCase.Kind.keys()[case[2]]])
+
+## **A thing on open ground right beside her sidewalk is on her side of the street** (a musician on a square), with nothing between
+## but that ground, and is told as one on her sidewalk is, its arrow staying true; one behind a wall there, or on open ground across
+## the street, is not named.
+func _test_a_thing_on_open_ground_beside_her_sidewalk_is_named(t: TestRunner) -> void:
+	var map := _street()
+	var first := Lattices.up().period()
+	var row := Lattices.across().period() + 4
+	map.lay(Vector2i(first + 2, row + 6), GameEnums.TileType.CROSSING)
+	for x in range(1, 5):
+		for y in range(4, 11):
+			map.lay(Vector2i(first - x, row + y), GameEnums.TileType.SQUARE)
+			map.lay(Vector2i(first + Lattices.up().width() - 1 + x, row + y), GameEnums.TileType.SQUARE)
+	var at := Vector2(_x(first - 1.5), _her(7).y)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var musician := _thing(at, 10.0, 130.0)
+	_everywhere(musician, events)
+	var things := _walking(map, events, _her(2))
+	var found := things.nearest()
+	t.check(found != null and found.case() == SeenCase.Kind.CROSS, "a musician on the square beside her sidewalk is to cross for")
+	t.check(found != null and things.is_still_to_cross_for(found), "and stays so while he stands there")
+	events.free()
+	musician.free()
+	var over := _thing(Vector2(_x(first + Lattices.up().width() + 1.5), _her(7).y), 10.0, 1000.0)
+	t.check(_case_of(over, map) == SeenCase.Kind.NONE, "one on the square across the street is not named")
+	for y in range(4, 11):
+		map.lay(Vector2i(first - 1, row + y), GameEnums.TileType.BUILDING)
+	t.check(_case_of(_thing(at - Vector2(32.0, 0.0), 10.0, 1000.0), map) == SeenCase.Kind.NONE, "nor one behind a wall")
+
+## **A thought that waited could go up again only while a look still names its thing by the same case** (`is_still_named()`).
+func _test_a_thought_is_still_named_only_while_a_look_names_it_the_same(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
+	_everywhere(thing, events)
+	var things := _walking(map, events, _her(2))
+	var found := things.nearest()
+	things.spend(found)
+	t.check(things.is_still_named(found), "a thing spoken for, ahead on her sidewalk, is still named")
+	things.look(_frame(Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y)))
+	t.check(things.is_seen_ahead(found) and not things.is_still_named(found), "from across the street it is seen ahead and not named")
+	things.look(_frame(_her(2)))
+	t.check(things.is_still_named(found), "back on her side it is")
+	thing.loudest_rate = 0.0
+	things.look(_frame(_her(2)))
+	t.check(not things.is_still_named(found), "and not once its noise is gone")
+	events.free()
+	thing.free()
+
+## **A district door is on her way seen whole, ahead, where she walks through it**: a hut on her own sidewalk, a guard at an alley's
+## mouth with her in the alley's line facing along it.
+func _test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_alley(t: TestRunner) -> void:
+	var map := _AlleyMap.new()
+	map.lay_a_street(Vector2i(Lattices.up().period(), Lattices.across().period() + 4), 24, true)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	things.begin_walk(null)
+	var hut := _thing(_her(7), 0.0, 0.0)
+	var here := _frame(_her(2))
+	t.check(not things.is_a_door_on_her_way(hut, here), "a hut not whole in the picture is not")
+	events.whole[hut] = true
+	t.check(things.is_a_door_on_her_way(hut, here), "one on her sidewalk ahead, seen whole, is")
+	t.check(not things.is_a_door_on_her_way(hut, _frame(_her(2), 0.1, true, Vector2.UP)), "not with her back to it")
+	t.check(not things.is_a_door_on_her_way(hut, _frame(_her(2), 0.1, true, Vector2.RIGHT)), "nor as she faces across the street")
+	var far := Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y)
+	t.check(not things.is_a_door_on_her_way(hut, _frame(far)), "nor from the other sidewalk")
+	map.alley = Rect2i(Lattices.up().period() - 8, Lattices.across().period() + 4 + 6, 8, 2)
+	var mouth := map.tile_rect_to_world(map.alley)
+	var guard := _thing(Vector2(mouth.end.x - 16.0, mouth.get_center().y), 0.0, 0.0)
+	events.whole[guard] = true
+	t.check(not things.is_a_door_on_her_way(guard, _frame(_her(3))), "an alley's guard is not as she walks along the street past his alley")
+	var before := Vector2(_her(0).x + 60.0, mouth.get_center().y)
+	t.check(things.is_a_door_on_her_way(guard, _frame(before, 0.1, true, Vector2.LEFT)), "he is as she faces into it")
+	t.check(not things.is_a_door_on_her_way(guard, _frame(before + Vector2(0.0, 80.0), 0.1, true, Vector2.LEFT)),
+			"and not from beside its line")
+	events.free()
+	hut.free()
+	guard.free()
+
+## **What stands in a street beside the wall she faces is not on her way**: from the corner of the street's mouth, off its line, her
+## way ahead is a wall and not that street.
+func _test_what_stands_beside_the_wall_she_faces_is_not_named(t: TestRunner) -> void:
+	var map := _street()
+	var row := Lattices.across().period() + 4
+	map.lay(Vector2i(Lattices.up().period() - 1, row), GameEnums.TileType.SIDEWALK)
+	var at := _on_her_lane(1)
+	var beside := Vector2(_x(Lattices.up().period() - 0.4), _her(0).y)
+	t.check(_case_from(_thing(at, 10.0, 1000.0), map, _her(0)) == SeenCase.Kind.KEEP_AWAY, "fixture: down her street it is named")
+	t.check(_case_from(_thing(at, 10.0, 1000.0), map, beside) == SeenCase.Kind.NONE, "from beside the mouth, facing the wall, it is not")
+
+## **A look is made afresh as she turns**, however lately she last looked: what it found was sorted against the way she faced.
+func _test_turning_makes_her_look_afresh(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_on_her_lane(3), 10.0, 1000.0)
+	_everywhere(thing, events)
+	var things := _walking(map, events, _her(2))
+	t.check(things.nearest() != null, "fixture: ahead on her sidewalk it is named")
+	var aslant := Vector2(-1.0, 0.9).normalized()
+	things.look(_frame(_her(2), 0.01, true, aslant))
+	t.check(things.nearest() == null, "turned to face across the street's line it is not, on that very tick")
+	things.look(_frame(_her(2), 0.01))
+	t.check(things.nearest() != null, "and turned back it is")
+	events.free()
+	thing.free()
+
+## A map with one alley.
+class _AlleyMap extends FakeStreetMap:
+	var alley := Rect2i()
+
+	## Overrides CityMap.alley_at.
+	func alley_at(tile: Vector2i) -> Rect2i:
+		return alley if alley.has_point(tile) else Rect2i()
 
 ## How many rows below the first box's first row (`Lattices.game().box_origin(Vector2i.ONE)`) the next junction box down
 ## her street begins: a period of the streets across.

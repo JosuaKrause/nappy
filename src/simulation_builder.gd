@@ -232,7 +232,7 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 			CrossStreetWatcher.new(map, events, crossings, things),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
-			WalkThroughHutWatcher.new(events)]
+			WalkThroughHutWatcher.new(events, things)]
 	return watchers
 
 ## The simulation's own node, under the world it stands in. A builder handed no atlas makes one

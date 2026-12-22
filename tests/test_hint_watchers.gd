@@ -314,6 +314,17 @@ class _View extends VisibleView:
 				return true
 		return false
 
+## What answers which doors are on her way: every one but those set off it (`SeenThings.is_a_door_on_her_way()`).
+class _OnHerWay extends SeenThings:
+	var off_it: Array[EventInstance] = []
+
+	func _init() -> void:
+		super(null, null, null)
+
+	## Overrides SeenThings.is_a_door_on_her_way.
+	func is_a_door_on_her_way(door: EventInstance, _frame: HintFrame) -> bool:
+		return not off_it.has(door)
+
 ## The far sidewalk's first tile across a street running up the screen, counted from the street's first: the tile
 ## past its road.
 static func _far() -> int:
@@ -368,6 +379,7 @@ func run(t: TestRunner) -> void:
 	_test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
+	_test_the_hut_thought_is_held_to_a_door_on_her_way(t)
 	_test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t)
 	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
 	_test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_sight(t)
@@ -385,6 +397,7 @@ func run(t: TestRunner) -> void:
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_once_it_is_out_of_her_view(t)
 	_test_a_seen_things_thought_comes_back_only_for_what_she_sees_ahead(t)
+	_test_a_keep_away_thought_ends_once_she_has_crossed(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
@@ -1554,7 +1567,7 @@ func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var hut := _Door.new(SKIP)
 	var other := _Door.new(SKIP)
-	var watcher := WalkThroughHutWatcher.new(events)
+	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
 	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "no door in sight, nothing")
 	events.show_doors([hut] as Array[EventInstance])
@@ -1570,6 +1583,38 @@ func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	other.free()
 	events.free()
 
+## **The hut's thought is held to what every thought about a thing is** (inbox #2587 in tiny-pelican): it asks for no door that is
+## not on her way however well in sight, names the door it is about, is obsolete once nothing of the door is in her view or the door
+## has held her, and comes back from under the exclamation mark only for a door still on her way.
+func _test_the_hut_thought_is_held_to_a_door_on_her_way(t: TestRunner) -> void:
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var hut := _Door.new(SKIP)
+	var things := _OnHerWay.new()
+	var watcher := WalkThroughHutWatcher.new(events, things)
+	watcher.begin_walk(null)
+	events.show_doors([hut] as Array[EventInstance])
+	events.show_things([hut] as Array[EventInstance])
+	var here := _frame_at(Vector2i.ZERO)
+	things.off_it = [hut]
+	t.check(not watcher.asks(here), "a door in sight and not on her way asks nothing")
+	things.off_it = []
+	t.check(watcher.asks(here), "and asks once it is on her way: it was not met by being seen")
+	watcher.shown()
+	t.check(watcher.thing() == hut.get_instance_id(), "the thought names its door")
+	t.check(not watcher.is_obsolete(here) and watcher.comes_back(here), "in sight and on her way it stands, and comes back")
+	things.off_it = [hut]
+	t.check(not watcher.is_obsolete(here), "turned round with the door in sight, a cloud that stands stays")
+	t.check(not watcher.comes_back(here), "but one that waited does not come back")
+	things.off_it = []
+	events.show_things([] as Array[EventInstance])
+	t.check(watcher.is_obsolete(here), "out of her view it is obsolete")
+	events.show_things([hut] as Array[EventInstance])
+	hut.held = true
+	t.check(watcher.is_obsolete(here), "and once she has walked through it")
+	hut.free()
+	t.check(watcher.thing() == 0 and watcher.is_obsolete(here), "a door that is gone is no thing, and obsolete")
+	events.free()
+
 ## **The hut watcher says what she calls the door, as the door's row says it** (`ThoughtSpec.called()` on `checkpoint_hut`
 ## and `checkpoint_post`, not a comparison of pictures): a checkpoint's hut is a hut, and the guard alone at an alley's post is
 ## a post, so the words say what is true of the place (the post has no hut to walk through).
@@ -1577,7 +1622,7 @@ func _test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t: TestR
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var hut := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT), Shipped.rows().by_id("checkpoint_hut").thought().called_as())
 	var post := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST), Shipped.rows().by_id("checkpoint_post").thought().called_as())
-	var watcher := WalkThroughHutWatcher.new(events)
+	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
 	t.check(watcher.called() == &"", "before a door is met she calls nothing")
 	events.show_doors([hut] as Array[EventInstance])
@@ -1602,7 +1647,7 @@ func _test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_s
 	var guard := EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST)
 	var hut := _Door.new(hut_names, Shipped.rows().by_id("checkpoint_hut").thought().called_as())
 	var post := _Door.new(guard, Shipped.rows().by_id("checkpoint_post").thought().called_as())
-	var watcher := WalkThroughHutWatcher.new(events)
+	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
 	events.show_doors([post, hut] as Array[EventInstance])
 	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.subject().names() == hut_names
@@ -1637,7 +1682,7 @@ func _test_the_hut_asks_only_for_a_thing_with_a_picture(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var nameless := _Door.new(no_names)
 	events.show_doors([nameless] as Array[EventInstance])
-	var watcher := WalkThroughHutWatcher.new(events)
+	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
 	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a door with no picture asks nothing")
 	nameless.free()
@@ -1662,7 +1707,7 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	var hut: Array[StringName] = [&"events/hut_south"]
 	var door := _Door.new(hut)
 	events.show_doors([door] as Array[EventInstance])
-	var through := WalkThroughHutWatcher.new(events)
+	var through := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	through.begin_walk(null)
 	t.check(through.asks(_frame_at(Vector2i.ZERO)) and through.subject().names() == hut,
 			"walk through the hut names the door in sight")
@@ -2060,6 +2105,23 @@ func _test_a_seen_things_thought_comes_back_only_for_what_she_sees_ahead(t: Test
 	watcher.asks(away)
 	t.check(not watcher.is_obsolete(away), "turned round, a cloud that stands would stay")
 	t.check(not watcher.comes_back(away), "but one that waited does not come back")
+	seen.free_all()
+
+## **A thought to keep away does not come back once she has crossed to the other side**: the thing is still ahead of her and in view,
+## and asks nothing of her any more; and one that stands is obsolete there.
+func _test_a_keep_away_thought_ends_once_she_has_crossed(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "loose_dog")
+	var seen := _seeing(loud, her)
+	var watcher := _avoid(seen)
+	_asked_after_a_step(watcher, her)
+	watcher.shown()
+	t.check(watcher.about() == SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), "fixture: the thought is to keep away")
+	var over := her + Vector2(Lattices.px_at(Vector2(_far(), 0.0)).x, 0.0)
+	var across := HintFrame.new(over, Vector2.DOWN, 0.1, true)
+	watcher.asks(across)
+	t.check(not watcher.comes_back(across), "across the street one that waited does not come back")
+	t.check(watcher.is_obsolete(across), "and one that stands is obsolete")
 	seen.free_all()
 
 ## **A thought to avoid is obsolete once the thing is behind her**.

@@ -106,7 +106,7 @@ class _Cue extends HintWatcher:
 	func end(over := true) -> void:
 		_over = over
 
-	## Says the hint could go up again from under the exclamation mark, or could not.
+	## Says the hint could no longer go up from under the exclamation mark, as one about a thing she does not see any more.
 	func stay_away() -> void:
 		_stays_away = true
 
@@ -303,7 +303,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_lesson_hint_stops_at_its_limit(t)
 	await _test_a_timed_bubble_goes_after_its_show(t)
 	await _test_the_exclamation_mark_wins_the_column(t)
-	await _test_a_thought_obsolete_under_the_mark_does_not_come_back(t)
+	await _test_only_an_obsolete_thought_about_a_thing_stays_away_after_the_mark(t)
 	await _test_a_thought_that_could_not_go_up_again_does_not_come_back(t)
 	await _test_a_walk_starts_afresh(t)
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
@@ -497,10 +497,11 @@ func _test_the_exclamation_mark_wins_the_column(t: TestRunner) -> void:
 	t.check(lines.size() == 1 and bubble.is_shown_now(), "once the mark is down the bubble that waited goes up")
 	_finish(her, watch)
 
-## **A thought that came to nothing under the exclamation mark does not come back**: she no longer sees its thing, or did
-## what it asks, while the mark had the column.
-func _test_a_thought_obsolete_under_the_mark_does_not_come_back(t: TestRunner) -> void:
-	for obsolete: bool in [true, false]:
+## **A thought about a thing that came to nothing under the exclamation mark does not come back** (`HintWatcher.comes_back()`):
+## she no longer sees its thing, or did what it asks, while the mark had the column. **One about her or the way does**, obsolete
+## or not: the turn-back cloud comes back with the arrow of the press she made under the mark.
+func _test_only_an_obsolete_thought_about_a_thing_stays_away_after_the_mark(t: TestRunner) -> void:
+	for about_a_thing: bool in [true, false]:
 		var lines: Array[String] = []
 		var bubble := _Bubble.new()
 		var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
@@ -513,12 +514,15 @@ func _test_a_thought_obsolete_under_the_mark_does_not_come_back(t: TestRunner) -
 		her.warn(Stroller.Alert.SOON, 5.0)
 		await _frames(t, 3)
 		t.check(not bubble.is_shown_now(), "the mark takes the column")
-		cue.be_obsolete(obsolete)
+		cue.be_obsolete()
+		if about_a_thing:
+			cue.stay_away()
 		her.stand_down(&"")
 		for i in 3:
 			await _frames(t, 1)
-			t.check(not (obsolete and bubble.is_shown_now()), "an obsolete one is not shown again (frame %d)" % i)
-		t.check(bubble.is_shown_now() != obsolete, "and one that still holds comes back (obsolete %s)" % obsolete)
+			t.check(not (about_a_thing and bubble.is_shown_now()), "one about a thing is not shown again (frame %d)" % i)
+		t.check(bubble.is_shown_now() != about_a_thing, "and one about her or the way comes back (about a thing %s)" % about_a_thing)
+		t.check(("its show given back" in "\n".join(lines)) == about_a_thing, "the one that stays away gives its show back")
 		_finish(her, watch)
 
 ## **Nor does one that could no longer go up** (`HintWatcher.comes_back()`): she faces away from its thing by then. One that had
