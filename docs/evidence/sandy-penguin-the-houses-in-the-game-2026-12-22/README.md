@@ -25,3 +25,6 @@ draws, her standing at the crossing, taken with `RESOLUTION=2560x1440 tools/shot
 morning with a line that was never committed, which keeps every window of a ground floor, so that a sheet hangs only in
 the gaps between them. In the pictures of day 14 with signs, every place of the run's list of signs is painted by
 another such line, since a run started on a late day has done no task for the resistance.
+
+`sheets-two-high.png` is the commit that adds it, the same way and the same mornings: from day 10 on the fronts begin to
+be pasted two sheets high, and on day 14 all of them are. Its B2 is the same uncommitted line that keeps every window.

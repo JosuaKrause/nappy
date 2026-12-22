@@ -617,6 +617,8 @@ func board_neighbor_window_at(bay: int) -> void:
 ## which owns what is pasted where; this only draws it. A column that is not blank is never handed
 ## one, so nothing here re-checks the window or door rules.
 var _posters: Dictionary = {}
+## The columns of `_posters` pasted two sheets high, as a set.
+var _two_high: Dictionary = {}
 
 ## Whether the neighbor has been taken, which draws this front's wanted notices with her face
 ## crossed out (`PosterArt.texture_for()`). Handed over with `_posters` by `PosterWalls.refresh()`,
@@ -728,10 +730,12 @@ func stand_on_home_block(on_it: bool) -> void:
 	_rebuild()
 
 ## Hands this front the cells it draws and whether the neighbor was taken (see `_posters` and
-## `_neighbor_taken`): `PosterWalls.refresh()`'s one hand-over, which redraws the front.
-func hand_over_posters(cells: Dictionary, taken: bool) -> void:
+## `_neighbor_taken`), and in `two_high` the columns of those with a second sheet over the first:
+## `PosterWalls.refresh()`'s one hand-over, which redraws the front.
+func hand_over_posters(cells: Dictionary, taken: bool, two_high: Dictionary) -> void:
 	_neighbor_taken = taken
 	_posters = cells
+	_two_high = two_high
 	queue_redraw()
 
 ## Hands this front the resistance's tags on its cells, column -> `GraffitiLook`: `over` drawn over
@@ -1473,7 +1477,8 @@ func _pipe_ends() -> Array[bool]:
 	return ends
 
 ## What is pasted and sprayed on the ground floor, in the order it is laid: the tags under a sheet, the sheets,
-## an older one first, and the tags over them, each on what it is sprayed on and again on the paper over that.
+## an older one first and a second row's over it, always whole since she tears the lower one, and the tags over them,
+## each on what it is sprayed on and again on the paper over that.
 ## A fire takes all of it with the paint, and nothing hangs at a place the front no longer has.
 func _on_the_wall() -> Array[HouseFront.Laid]:
 	var found: Array[HouseFront.Laid] = []
@@ -1487,7 +1492,13 @@ func _on_the_wall() -> Array[HouseFront.Laid]:
 			_spray(found, _graffiti_under[col] as GraffitiLook, there[col], there[col].ground())
 	for col: int in _posters:
 		if there.has(col):
-			_paste(found, _posters[col] as Dictionary, there[col].at())
+			var cell: Dictionary = _posters[col]
+			if not _two_high.has(col):
+				_paste(found, cell, there[col].at())
+				continue
+			var hung := CityKit.two_high(there[col].ground())
+			_paste(found, cell, there[col].at() + hung[0])
+			_pin(found, _sheet(int(cell["kind"]), PosterState.INTACT), there[col].at() + hung[1])
 	for col: int in _graffiti_over:
 		if there.has(col):
 			var tag: GraffitiLook = _graffiti_over[col]

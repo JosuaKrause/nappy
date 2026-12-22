@@ -372,5 +372,13 @@ static func sprayed(which: GraffitiLook.Sign, pair: int, on: Ground) -> Part:
 static func small_sprout(pair: int) -> Part:
 	return Part.new("sign_small_sprout_%d_paper" % _pair(pair), Vector2(11.0, 45.0), 0)
 
+## Where the two sheets of a place pasted two high hang, the lower one and the upper one, each from where a single
+## sheet hangs there: over the stone at the wall's foot and under the floor's band, or on a closed shop under its
+## board, with a little brick between the two. None on glass, where a sheet hangs alone.
+static func two_high(on: Ground) -> Array[Vector2]:
+	assert(on != Ground.GLASS, "a sheet on glass hangs alone")
+	var down := 0.0 if on == Ground.WALL else 3.0
+	return [Vector2(0.0, 13.0 + down), Vector2(0.0, -9.0 + down)]
+
 static func _pair(pair: int) -> int:
 	return posmod(pair, Palette.GRAFFITI_PAIRS.size())

@@ -29,6 +29,9 @@ extends Node
 ## - **Pasting over.** A new sheet on an old one covers it exactly most of the time and shows it
 ##   beneath, offset enough to read, the rest (`OVERPASTE_SHARE`).
 ##
+## **In the last days a place is pasted two sheets high** (`_is_two_high()`): an upper sheet over the lower, the same
+## notice, which is no sheet of its own here, only drawn with it.
+##
 ## What takes one down is her, and nothing else: **pushing against the wall** — see
 ## `_push_to_tear()`. A torn sheet stays torn until a crew or a dawn pastes that wall again.
 ##
@@ -81,6 +84,13 @@ const ACT_MORNING_SHARE := 0.25
 ## covering it exactly. The exception: "if it's visibly over pasted for all of them then it will
 ## look weird" (PLAYTEST-123, statement 33). Taste, open to overturn.
 const OVERPASTE_SHARE := 0.25
+
+## The day the first fronts are pasted two sheets high, and the day all of them are: each front begins on a day of its
+## own between the two, told by the run's seed (`_is_two_high()`), so the walls fill up over the last days of act III
+## rather than in one night. The player: "the poster density should be higher ... even the end doesn't have many
+## posters" (busy-quail), where by then nearly every place holds a sheet. Taste, open to overturn.
+const FIRST_TWO_HIGH := 10
+const ALL_TWO_HIGH := 12
 
 ## A crew pastes one sheet this often while it is in her view, and its first one this soon after
 ## she first sees it — so the sheets go up while she watches, which is what "the crew is seen
@@ -199,6 +209,7 @@ func use_player(player: Stroller) -> void:
 ## not (`show_only()`, the escape's city).
 func dress_for(day: int, spec: DaySpec) -> void:
 	_pasted_today.clear()
+	_day = day
 	_read_the_places()
 	if spec.pastes_the_posters():
 		_start_day(day, _streets.route_tree())
@@ -293,7 +304,6 @@ func _clear_of_alleys(wall_tile: Vector2i) -> bool:
 ## is dressed (`dress_for()`), after the day's closures, which is after
 ## `RunState.calendar().begin_day()` photographed the walls, so a retry pastes the same dawn again.
 func _start_day(day: int, tree: RouteTree) -> void:
-	_day = day
 	_day_running = true
 	_jobs.clear()
 	_pressed_for = 0.0
@@ -327,12 +337,15 @@ func _refresh_wall(index: int) -> void:
 	var cells := {}
 	var over := {}
 	var under := {}
+	var two_high := {}
 	for i in (wall["tiles"] as Array).size():
 		var tile: Vector2i = wall["tiles"][i]
 		var col: int = wall["cols"][i]
 		var hangs := state.has_sheet(tile)
 		if hangs:
 			cells[col] = state.sheet_at(tile)
+			if _is_two_high(wall, i):
+				two_high[col] = true
 		var tag := _graffiti.tag_at(tile)
 		if tag == null:
 			continue
@@ -341,8 +354,19 @@ func _refresh_wall(index: int) -> void:
 		else:
 			over[col] = tag
 	var building := wall["building"] as Building
-	building.hand_over_posters(cells, taken)
+	building.hand_over_posters(cells, taken, two_high)
 	building.hand_over_graffiti(over, under)
+
+## Whether the `i`th place of `wall` is pasted two sheets high today: on brick, a shutter and boards, from the front's
+## own day on, and never where the run's list has a sign, which stands where it was sprayed. The upper sheet belongs to
+## the place and to its one sheet in `PosterState`: it goes up with it and shows the same notice, and since it hangs out
+## of her reach, a tear takes the lower one alone.
+func _is_two_high(wall: Dictionary, i: int) -> bool:
+	var tiles: Array[Vector2i] = wall["tiles"]
+	if wall["glass"][i] or _graffiti.has_a_place_at(tiles[i]):
+		return false
+	var spread := ALL_TWO_HIGH - FIRST_TWO_HIGH + 1
+	return _day >= FIRST_TWO_HIGH + posmod(hash([_run.header().run_seed(), tiles[0], "two high"]), spread)
 
 # ------------------------------------------------------------------- dawn ---
 

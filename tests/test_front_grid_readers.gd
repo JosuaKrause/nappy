@@ -210,7 +210,7 @@ func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
 			sheets[place.column()] = {"kind": PosterArt.Kind.RULES, "tear": 0,
 					"under": PosterState.NONE, "under_tear": 0, "side": 1}
 			tags[place.column()] = GraffitiLook.of(GraffitiLook.Sign.SPROUT, 0, 2.0)
-		building.hand_over_posters(sheets, false)
+		building.hand_over_posters(sheets, false, {})
 		building.hand_over_graffiti(tags, {})
 	await UI.frames(t, 2)
 	var wrong: Array[String] = []
