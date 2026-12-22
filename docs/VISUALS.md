@@ -90,10 +90,10 @@ and a page's memory is its area whatever is on it. `assets/atlases/baked/regions
 canvas's size and where on it the part begins, `AtlasLibrary.region()` hands the picture out as the
 whole canvas (the `AtlasTexture`'s `margin`), and nothing that draws one knows of the cut: a picture
 is anchored, mirrored, scaled, turned and cut into slices by its canvas. Two kinds are laid whole.
-**The pages with an extruded border** (`ground`, `buildings`, `interior`) hold tiles, whose edge
-pixels are repeated round them and which the ground compositor, the torn posters, the roofs' shadows
-and the interior's `TileSet` take off the page by rectangle. **And a picture its group lists under
-`whole`** in `assets/atlases/membership.json` is one drawn by coordinates on the page: the burning
+**The pages with an extruded border** (a group whose `padding` is `extrude` in
+`assets/atlases/membership.json`) hold tiles and the parts of a front, whose edge pixels are repeated
+round them; the ground compositor, the torn posters, the roofs' shadows and the interior's `TileSet`
+take theirs off a page by rectangle. **And a picture its group lists under `whole`** in `assets/atlases/membership.json` is one drawn by coordinates on the page: the burning
 building's smoke (`EventDrawer.paint_faded()`), a strip that begins again where it ends. The cut
 saves memory on the graphics card and not download, since empty canvas costs next to nothing in a
 compressed page.

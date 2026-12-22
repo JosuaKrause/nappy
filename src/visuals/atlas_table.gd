@@ -105,8 +105,9 @@ func page_size(group: StringName) -> Vector2i:
 
 ## The rect a region occupies on its page, or an empty rect for a name the bake does not know. **On a
 ## page of sprites it is the part of the picture that is not empty**, `part_at()` on the canvas
-## `native_size()` answers; on a page of tiles (`ground`, `buildings`, `interior`) it is always the
-## whole picture, which is what lets a reader of a page's own pixels take a tile by this rect alone.
+## `native_size()` answers; on a page with an extruded border (a group whose `padding` is `extrude`
+## in `assets/atlases/membership.json`) it is always the whole picture, which is what lets a reader
+## of a page's own pixels take a tile by this rect alone.
 func region_rect(name: StringName) -> Rect2i:
 	var record: Dictionary = _regions.get(String(name), {})
 	if record.is_empty():

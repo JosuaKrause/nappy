@@ -4,7 +4,7 @@ leafy-ferret's one item. **Nobody asked for it in so many words**: it came from 
 
 **Built.** The bake lays each sprite as the part of its canvas that is not empty, with one empty pixel round it, and the region table says where on the canvas that part begins. `AtlasLibrary.region()` hands the picture out with that as the engine's own margin of an `AtlasTexture`, so its size, anchor, mirroring, turning and slices are the whole canvas's, and nothing that draws one changed.
 
-**What is not cut.** The pages of tiles (`ground`, `buildings`, `interior`): their edge pixels are repeated round them, and the ground, the torn posters, the roofs' shadows and the escape's floors are taken off the page by rectangle. Cutting them too would have saved 0.3 MB. And the burning building's smoke, which is a strip that begins again where it ends and is drawn by coordinates on the page: a group lists such pictures under `whole` in `assets/atlases/membership.json`.
+**What is not cut.** The pages with an extruded border (a group whose `padding` is `extrude`): their edge pixels are repeated round them, and the ground, the torn posters, the roofs' shadows and the escape's floors are taken off a page by rectangle. Cutting them too would have saved 0.3 MB. And the burning building's smoke, which is a strip that begins again where it ends and is drawn by coordinates on the page: a group lists such pictures under `whole` in `assets/atlases/membership.json`.
 
 **Measured**, every page before and now (width × height, and MB on the graphics card at four bytes a pixel):
 
