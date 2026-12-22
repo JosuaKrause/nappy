@@ -75,9 +75,8 @@ var _strategy: LaneStrategy
 ## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
 ## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
 ## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
-## shape. There is no body for either. It is the ground a car takes up, not what it hits:
-## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
+## shape. A car near her also has a body of it (`CrowdAgent.stand_in_her_way()`), and touching that ground is what
+## stops her or ends the day (`VehicleTouch`).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
@@ -1095,7 +1094,7 @@ func distance_to_junction() -> float:
 ## Cardinal while an agent is following a lane, and the tangent of its own arc while a car is in a
 ## turn — so it sweeps through the diagonals over the length of the manoeuvre rather than switching
 ## from one axis to the other between two frames. Everything that asks which way a car is pointing
-## goes through this one answer: the lethal strike box and the horn (`Crowd._strike`, `Crowd._horn`),
+## goes through this one answer: what touching the car does and the horn (`Crowd._strike`, `Crowd._horn`),
 ## right of way at a box, the gate's own along/across projection, the shadow and the picture. A turn
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.

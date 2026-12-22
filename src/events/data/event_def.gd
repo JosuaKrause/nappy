@@ -1023,7 +1023,7 @@ func answers_to_heat() -> bool:
 	return _hunts != null
 
 ## **A car that drives**, or null for anything else — see `VehicleSpec`: `police_patrol` and every
-## copy of it, `fire_truck` and `abduction`, the unmarked van, with its escape copy.
+## copy of it, `fire_truck`, `abduction`, the unmarked van, with its escape copy, and `military_convoy`, the army truck.
 var _vehicle: VehicleSpec
 
 ## Which lane of a two-tile sidewalk an event wants. Almost nothing cares, and `ANY` is the default.

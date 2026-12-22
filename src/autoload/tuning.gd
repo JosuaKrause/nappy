@@ -617,14 +617,14 @@ const BUMP_STEP_ASIDE_TIME := 2.5
 const CROWD_YIELD_DISTANCE := 96.0
 
 ## The car's body, as a box rather than a circle: a car is two tiles long and one wide, and a
-## radius that covered its length would kill people standing beside it. The body is symmetric about
-## the car's centre, but only its *front half* kills (`Crowd._strike()`): the box runs from the
-## centre forward `CAR_STRIKE_HALF_LENGTH` and `CAR_STRIKE_HALF_WIDTH` either side of the axis, so
-## nobody dies behind a car that drives away from them.
+## radius that covered its length would reach people standing well clear of its side. It is what the traffic
+## is laid out by: its queues, its turns, its stop lines and its picture's anchor. **What touching a car does is
+## not asked of it** but of the car's own ground (`VehicleTouch`, `CrowdAgent.ground_shape()`).
 const CAR_STRIKE_HALF_LENGTH := 26.0
 const CAR_STRIKE_HALF_WIDTH := 14.0
-## Below this a car cannot run anybody over, however close they stand to it. A car halted at a
-## zebra is scenery, and walking into one must not end the day.
+## The speed, in px/s, under which a car that is not speeding up is rolling to a stand: its horn is counted from its
+## middle (`CarStrategy.sounds_its_horn_at()`) and it does not creep on toward her (`CarStrategy._stand_for_her()`).
+## Not the speed from which a touch ends the day, which is any motion (`VehicleTouch.MOVES_FROM`).
 const CAR_STRIKE_MIN_SPEED := 20.0
 
 ## **What a time worked out from a street's px has over the shortest that is fair**, in seconds,
@@ -673,8 +673,8 @@ const CAR_ZEBRA_SIGHT := 200.0
 ## crosswalk are the same missing thing.
 ##
 ## Why it matters more than it sounds: the painted carriageway is one of the two things standing
-## in for a telegraph in the traffic fairness contract. A car halted on the zebra is scenery by
-## `CAR_STRIKE_MIN_SPEED` and cannot hurt anybody — but it is *unreadable* scenery sitting on the
+## in for a telegraph in the traffic fairness contract. A car halted on the zebra is scenery
+## (`VehicleTouch`) and cannot hurt anybody — but it is *unreadable* scenery sitting on the
 ## one place the game has told the player is the safe way across.
 const CAR_STOP_LINE_SETBACK := 34.0
 

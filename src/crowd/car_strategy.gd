@@ -826,7 +826,7 @@ func _has_room_to_turn(crossing: int, turning: float) -> bool:
 # **A turn is a path a car has to be able to take, and both halves of that were missing.** It used
 # to swap the axis and the lane in the frame it happened: the car was carried sideways across the
 # carriageway by its own steering afterwards, and on the frame itself its heading jumped a right
-# angle — or, turning round, a straight reversal — so the strike box, the horn and the picture all
+# angle — or, turning round, a straight reversal — so its ground, the horn and the picture all
 # pointed somewhere the car had never been going. *(Playtest 53: "when a car turns or turns around
 # it should make a proper turn".)*
 #
@@ -1132,9 +1132,9 @@ func _land_the_turn() -> void:
 
 ## Whether every tile the car's own body passes over during the arc is road it may drive on.
 ##
-## **The car's body is the datum** — the 52×28px rectangle whose front half is the strike box — swept along the
+## **The car's body is the datum** — the 52×28px rectangle the traffic is laid out by — swept along the
 ## curve and sampled at its own corners and the points between them. It is deliberately the same
-## rectangle the game already tells the player is the dangerous part of a car, rather than a second
+## rectangle the car's picture stands on, rather than a second
 ## footprint nobody can see.
 ##
 ## What it adds to `cannot_go_on` is the **kerb** and the bodies beside the lanes. Going straight, a car is kept off the pavement by

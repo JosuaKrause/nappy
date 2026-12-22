@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## **A turn is a path, not a swap.** Changing the axis and the lane in one frame carries a car
 ## sideways across a carriageway and points it somewhere it has never travelled, so everything that
-## reads the heading on that frame — the strike box, the horn, the shadow, the picture — reads
+## reads the heading on that frame — its ground, the horn, the shadow, the picture — reads
 ## something untrue. One circular arc is the whole of the alternative: tangent to the lane the car
 ## is in where it starts and tangent to the lane it is joining where it ends, so position and
 ## heading are continuous by construction and the exit lane is landed on exactly rather than
@@ -270,7 +270,7 @@ func tighten_to(along: float, cross: float) -> bool:
 ## seen.
 ##
 ## The furthest a corner of the swept body gets from the entry point over the whole half turn, the body
-## being the strike box as it is seen at every heading: about a car's own length, longer on a street running
+## being the car's body as it is seen at every heading: about a car's own length, longer on a street running
 ## across the screen, where the half circle is seen at its full depth. **A car has to stop this far short of a
 ## barrier to have anywhere to turn round in**, which is why the brake aims at that point rather than at the
 ## barrier.
