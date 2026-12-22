@@ -2,7 +2,7 @@
 
 coral-rabbit's one item.
 
-**The player's words**, direct quotes: "the movement speed can be faster since everything is bigger now" (inbox #2531 in dappled-heron); "the horizontal and vertical block walking time should be the same even if they're visually not the same size" (inbox #2565 in fluffy-koala); after playing 1.35, "I do like the overall horizontal speed though" (inbox #2566 in fluffy-koala). **On the clips of what is built**, her walk and run and the day-3 dog, before and now: "All yes, I might add some comments later but they can go in as is for now" (inbox #2608).
+**The player's words**, direct quotes: "the movement speed can be faster since everything is bigger now" (inbox #2531 in dappled-heron); "the horizontal and vertical block walking time should be the same even if they're visually not the same size" (inbox #2565 in fluffy-koala); after playing 1.35, "I do like the overall horizontal speed though" (inbox #2566 in fluffy-koala). **On the clips of what is built**, her walk and run and the day-3 dog, before and now: "All yes, I might add some comments later but they can go in as is for now" (inbox #2608 in dappled-stork).
 
 **Built.** She walks 124.2 px a second where it was 92 and runs 226.8 where it was 168, the same up and down the screen as sideways, and speeds up and slows in the same proportion (945 and 1215), so an about-turn takes the 0.37 s it took. The run goes with the walk, as in the trial they liked.
 
