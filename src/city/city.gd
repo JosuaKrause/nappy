@@ -1705,7 +1705,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 ## **Every figure's picture keeps clear of `kept_clear`**, world rects of what the dawn stood in the
 ## parks before them (the squirrels' group: `EventManager.ambient_ground()`), so a person and an
 ## animal never share ground; the people yield because the animals' place is the day's and theirs is
-## the city's, so what moves is a figure's spot, rolled again as for a tree.
+## the city's, so what moves is a figure's spot, rolled again as for a tree. A bench rolled again keeps off the park's paths too.
 ## Yesterday's are taken down first, so asking again for the same day stands the same people.
 ##
 ## Overrides CityDressing.people_the_parks.
@@ -1718,7 +1718,13 @@ func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> 
 		var standing: Array[Rect2] = []
 		standing.assign(_park_pictures[block])
 		standing.append_array(kept_clear)
-		for placed in ParkPeople.placed(_map, block, layout, standing):
+		# Only where the day keeps some ground of this park are its benches placed otherwise than its paths know them.
+		var park := _map.tile_rect_to_world(layout.open_ground())
+		var made_room := kept_clear.any(func(kept: Rect2) -> bool: return kept.intersects(park))
+		var gravel: Array[Rect2] = []
+		if made_room:
+			gravel = scenery_ground.gravel_of(block)
+		for placed in ParkPeople.placed(_map, block, layout, standing, gravel):
 			if not _recipe_contains(placed.at()):
 				continue
 			var figure := ParkFigure.new()

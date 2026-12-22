@@ -39,6 +39,7 @@ func run(t: TestRunner) -> void:
 	_test_nothing_of_a_street_is_on_a_precinct(t)
 	_test_a_sidewalks_slabs_begin_at_the_houses(t)
 	_test_the_main_roads_crossing_is_two_dotted_lines_and_none_at_the_tunnel(t)
+	_test_every_curve_of_a_path_has_its_pictures(t)
 	_test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t)
 
 func _lattices() -> Array[StreetLattice]:
@@ -209,6 +210,20 @@ func _test_the_main_roads_crossing_is_two_dotted_lines_and_none_at_the_tunnel(t:
 			t.check(is_equal_approx(north.position.y, ground.position.y) and is_equal_approx(south.end.y, ground.end.y)
 					and region.parts_of("crossing_up").is_empty(), "the main road's crossing is a dotted line at each of its edges")
 		region.free()
+
+## Every curve a park's path may take has a picture each way it can go, as long as the curve and as wide as the path beside what
+## it goes aside, so that it meets the straight lengths before and after it.
+func _test_every_curve_of_a_path_has_its_pictures(t: TestRunner) -> void:
+	var up := GroundKit.size_of(&"path_up").x
+	var across := GroundKit.size_of(&"path_across").y
+	for far: int in ParkPaths.CURVES:
+		var long: int = ParkPaths.CURVES[far]
+		for end: String in ["e", "w"]:
+			t.check(GroundKit.size_of(StringName("path_up_%d_%s" % [far, end])) == Vector2(up + far, long),
+					"a path up that goes %d px to the %s has its picture" % [far, end])
+		for end: String in ["n", "s"]:
+			t.check(GroundKit.size_of(StringName("path_across_%d_%s" % [far, end])) == Vector2(long, across + far),
+					"a path across that goes %d px to the %s has its picture" % [far, end])
 
 ## A block of grass on a hand-made map, with the trees `ParkTrees` plants there. Where the ways run is `tests/test_park_paths.gd`'s;
 ## here they are laid: gravel all the way from each side a way comes out on to the round place, with a row of setts at the side.

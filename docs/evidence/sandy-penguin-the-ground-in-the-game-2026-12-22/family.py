@@ -44,17 +44,10 @@ PARTS = {
     "lawn_edge_s": ("lawn_edge_s", (0, 26, 64, 32)),
     "lawn_edge_w": ("lawn_edge_w", (0, 0, 6, 64)),
     "lawn_edge_e": ("lawn_edge_e", (26, 0, 32, 64)),
-    "path_up": ("path_up", (12, 0, 52, 128)),
-    "path_across": ("path_across", (0, 11, 128, 53)),
     "mouth_n": ("mouth_n", (12, 0, 52, 8)),
     "mouth_s": ("mouth_s", (12, 24, 52, 32)),
     "mouth_w": ("mouth_w", (0, 11, 8, 53)),
     "mouth_e": ("mouth_e", (24, 11, 32, 53)),
-    # A bend, as far as it reaches along each of its two arms.
-    "path_bend_ne": ("path_bend_ne", (28, 24, 72, 69)),
-    "path_bend_nw": ("path_bend_nw", (24, 24, 68, 69)),
-    "path_bend_se": ("path_bend_se", (28, 27, 72, 72)),
-    "path_bend_sw": ("path_bend_sw", (24, 27, 68, 72)),
 }
 WHOLE = (
     *(f"corner_{which}" for which in ("ne", "nw", "se", "sw")),
@@ -77,30 +70,37 @@ WHOLE = (
     "seam_b",
     *(f"drain_{side}" for side in "nsew"),
     "her_steps",
+    "path_up",
+    "path_across",
+    *(f"path_up_{aside}_{end}" for aside in (24, 56, 104) for end in "ew"),
+    *(f"path_across_{aside}_{end}" for aside in (24, 56, 104) for end in "ns"),
 )
-# The round places where a park's paths meet: half of each, as `make_paths.py` has them, and how far in an opening reaches.
+# The round places where a park's paths meet: half of each, as `make_paths.py` has them.
 ROUND = {"large": (84, 60), "middle": (64, 46), "small": (46, 32)}
 LANE, LEVEL = 20, 21  # half of a path running up, and of one running across
+WIDER, OUT = 12, 12  # how much wider than a path an opening is on each side, and how far past the rim it reaches
 
 
 def round_places(piece):
-    """Each round place closed, cut to its rim, and the four openings a path makes in it, each cut as wide as the path."""
+    """Each round place closed, cut to its rim, and the four openings a path makes in it, each with the place widening into it."""
     made = {}
     for name, (wide, high) in ROUND.items():
         closed, opened = piece(f"round_{name}"), piece(f"round_{name}_open")
         middle = closed.width // 2
-        # The rim stands up a hair, so a picture has a row more at its foot and its head, and a column each side.
-        half_wide, half_high = wide + 1, high + 1
+        # The rim wanders, so a picture has some px more at each side.
+        half_wide, half_high = wide + 4, high + 4
         made[f"round_{name}"] = closed.crop(
             (middle - half_wide, middle - half_high, middle + half_wide, middle + half_high)
         )
-        up = half_high - int(high * (1 - (LANE / wide) ** 2) ** 0.5) + 4
-        side = half_wide - int(wide * (1 - (LANE / high) ** 2) ** 0.5) + 4
+        lane, level = LANE + WIDER, LEVEL + WIDER
+        up = int(high * max(1 - (lane / wide) ** 2, 0) ** 0.5) - 6
+        side = int(wide * max(1 - (level / high) ** 2, 0) ** 0.5) - 6
+        up, side = max(up, 8), max(side, 8)
         for letter, box in {
-            "n": (-LANE, -half_high, LANE, up - half_high),
-            "s": (-LANE, half_high - up, LANE, half_high),
-            "w": (-half_wide, -LEVEL, side - half_wide, LEVEL),
-            "e": (half_wide - side, -LEVEL, half_wide, LEVEL),
+            "n": (-lane, -half_high - OUT, lane, -up),
+            "s": (-lane, up, lane, half_high + OUT),
+            "w": (-half_wide - OUT, -level, -side, level),
+            "e": (side, -level, half_wide + OUT, level),
         }.items():
             made[f"round_{name}_{letter}"] = opened.crop(tuple(middle + edge for edge in box))
     return made
@@ -133,7 +133,7 @@ def family(pieces, alley, paths):
         made[name] = whole.crop(box)
         left = whole.copy()
         left.paste((0, 0, 0, 0), box)
-        if left.getbbox() and not source.startswith(("crossing_main", "path_bend")):
+        if left.getbbox() and not source.startswith("crossing_main"):
             sys.exit(f"{name}: a part of {source} lies outside {box}")
     made.update(round_places(piece))
     return made

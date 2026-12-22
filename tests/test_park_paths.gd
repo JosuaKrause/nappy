@@ -8,6 +8,7 @@ const BIG := Rect2(500.0, 700.0, 872.0, 848.0)
 func run(t: TestRunner) -> void:
 	_test_a_bare_lawn_has_four_straight_paths_to_the_largest_place(t)
 	_test_a_path_goes_round_what_stands_in_its_way(t)
+	_test_a_way_curves_only_where_something_is_in_its_way(t)
 	_test_the_paths_of_a_lawn_with_sand_keep_off_it_or_end_at_it(t)
 	_test_a_lawn_of_several_blocks_has_its_paths(t)
 	_test_a_lawn_with_no_room_has_none(t)
@@ -25,39 +26,43 @@ func _sides_of(paths: ParkPaths, lawn: Rect2) -> int:
 				int(end.y == lawn.end.y) - int(end.y == lawn.position.y))] = true
 	return sides.size()
 
-func _bends(paths: ParkPaths) -> int:
-	var bends := 0
+func _curves(paths: ParkPaths) -> int:
+	var curves := 0
 	for way in paths.runs():
-		bends += way.points().size() - 2
-	return bends
+		curves += way.curves()
+	return curves
 
-## What every lawn's paths hold: nothing stands on them or in the round place, two bends leave room for their pictures, and a
-## way runs along the screen's axes.
+## What every lawn's paths hold: nothing stands on them or in the round place, they keep off the sand, and none turns a corner:
+## each length runs straight toward the way's own side or is one of the curves there are pictures of, the first and the last
+## straight.
 func _check_they_are_clear(t: TestRunner, paths: ParkPaths, things: Array[Rect2], sand: Rect2, named: String) -> void:
 	var half: Vector2 = ParkPaths.PLACES[paths.place()]
 	var in_the_way := 0
-	var cramped := 0
+	var corners := 0
 	var on_the_sand := 0
 	for thing in things:
 		in_the_way += int(((thing.get_center() - paths.meets()) / half).length() < 1.0)
 	for way in paths.runs():
 		var points := way.points()
+		var side := Vector2(way.toward())
 		for index in range(1, points.size()):
-			var run := Rect2(points[index - 1], Vector2.ZERO).expand(points[index])
-			var ground := run.grow_individual(20.0, 0.0, 20.0, 0.0) if run.size.x == 0.0 else run.grow_individual(0.0, 20.0, 0.0, 20.0)
+			var gone := points[index] - points[index - 1]
+			var along := gone.dot(side)
+			var aside := absf(gone.dot(Vector2(side.y, side.x)))
+			var pictured: bool = ParkPaths.CURVES.has(int(aside)) and ParkPaths.CURVES[int(aside)] == int(along)
+			corners += int(along <= 0.0 or aside > 0.0 and (not pictured or index == 1 or index == points.size() - 1))
+		for gravel in way.ground():
 			for thing in things:
-				in_the_way += int(ground.intersects(thing))
-			on_the_sand += int(sand.has_area() and ground.intersects(sand))
-			cramped += int(index > 1 and index < points.size() - 1 and run.size.x + run.size.y < 2.0 * ParkPaths.BEND)
-			cramped += int(run.size.x > 0.0 and run.size.y > 0.0)
+				in_the_way += int(gravel.intersects(thing))
+			on_the_sand += int(sand.has_area() and gravel.intersects(sand))
 	t.check(in_the_way == 0, "%s: nothing stands on a path or in the round place (%d)" % [named, in_the_way])
-	t.check(cramped == 0, "%s: a path runs along the axes and has room for its bends (%d)" % [named, cramped])
+	t.check(corners == 0, "%s: a path runs straight or in a soft curve and turns no corner (%d)" % [named, corners])
 	t.check(on_the_sand == 0, "%s: no path lies on the sand (%d)" % [named, on_the_sand])
 
 func _test_a_bare_lawn_has_four_straight_paths_to_the_largest_place(t: TestRunner) -> void:
 	var paths := ParkPaths.new(LAWN, Rect2(), [])
 	t.check(paths.place() == &"large" and paths.meets() == LAWN.get_center(), "the largest round place is in the lawn's middle")
-	t.check(_sides_of(paths, LAWN) == 4 and _bends(paths) == 0 and paths.openings().size() == 4,
+	t.check(_sides_of(paths, LAWN) == 4 and _curves(paths) == 0 and paths.openings().size() == 4,
 			"and a straight path joins it to each side")
 
 func _test_a_path_goes_round_what_stands_in_its_way(t: TestRunner) -> void:
@@ -65,6 +70,19 @@ func _test_a_path_goes_round_what_stands_in_its_way(t: TestRunner) -> void:
 	var paths := ParkPaths.new(LAWN, Rect2(), things)
 	_check_they_are_clear(t, paths, things, Rect2(), "two trees in the way")
 	t.check(_sides_of(paths, LAWN) == 4, "and every side is still joined (%d)" % _sides_of(paths, LAWN))
+
+## A row of trees across the northern part of the lawn's western half: a way north goes past its end, and every other side is
+## free.
+func _test_a_way_curves_only_where_something_is_in_its_way(t: TestRunner) -> void:
+	var things: Array[Rect2] = []
+	for column in 14:
+		things.append(_tree(BIG.position + Vector2(20.0 + 38.0 * column, 120.0)))
+	var paths := ParkPaths.new(BIG, Rect2(), things)
+	_check_they_are_clear(t, paths, things, Rect2(), "a row of trees")
+	for way in paths.runs():
+		t.check(way.toward() == Vector2i.UP or way.curves() == 0, "a way toward %s, where nothing stands, is straight (%d curves)"
+				% [way.toward(), way.curves()])
+	t.check(_sides_of(paths, BIG) == 4, "and it still comes out at every side (%d)" % _sides_of(paths, BIG))
 
 func _test_the_paths_of_a_lawn_with_sand_keep_off_it_or_end_at_it(t: TestRunner) -> void:
 	var sand := Rect2(LAWN.position + Vector2.ONE * 96.0, Vector2.ONE * 128.0)
@@ -83,8 +101,8 @@ func _test_a_lawn_of_several_blocks_has_its_paths(t: TestRunner) -> void:
 	var paths := ParkPaths.new(BIG, Rect2(), things)
 	t.check(paths.place() != &"", "a lawn of four blocks set with trees has a round place")
 	_check_they_are_clear(t, paths, things, Rect2(), "four blocks")
-	t.check(_sides_of(paths, BIG) == 4 and _bends(paths) > 0, "and its four sides are joined, round the trees (%d sides, %d bends)"
-			% [_sides_of(paths, BIG), _bends(paths)])
+	t.check(_sides_of(paths, BIG) == 4 and _curves(paths) > 0, "and its four sides are joined, round the trees (%d sides, %d curves)"
+			% [_sides_of(paths, BIG), _curves(paths)])
 
 func _test_a_lawn_with_no_room_has_none(t: TestRunner) -> void:
 	var things: Array[Rect2] = []
