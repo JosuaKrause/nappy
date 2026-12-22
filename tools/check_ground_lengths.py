@@ -10,11 +10,16 @@ under `src/` as text and fails each line that measures a way by itself: `distanc
 
 A line passes where one of three tables holds it:
 
-- `STILL_TO_DO`: a file whose lengths wait for a later step of the plan, with the step (V2 to V8). **An entry that
-  no longer holds a line fails**, so a step's pull request takes its own files out.
+- `STILL_TO_DO`: a file whose lengths wait for a later step of the signed plan
+  (`docs/todo/2026-12-21-snowy-ferret/plan.md`), with the step (2 to 5). **An entry that no longer holds a line
+  fails**, so a step's pull request takes its own files out, and nothing but 1 and 1 ships before the table is empty.
 - `SEEN`: a file and the function the line stands in, right in the screen's px whatever the shares are, with the
   reason. An entry that no longer holds a line fails too.
 - `SEEN_FOLDERS`: a folder where no length is one of the world's, with the reason.
+
+**A file waits or is sorted, never both**: one under `STILL_TO_DO` that `SEEN` or `SEEN_FOLDERS` names as well fails.
+So a file taken off `STILL_TO_DO` with a line left in it always fails, until each of its lines asks the rule or its
+function stands in `SEEN` with a reason. The step that converts a file sorts what stays.
 
 The two classes the shares live in are not read, nor are comments and string literals.
 
@@ -23,6 +28,7 @@ What it cannot see:
   that run a case under rules whose shares differ hold those (`tests/ground_rules.gd`);
 - which of the two shares a line asks, once it asks the rule;
 - a file under `STILL_TO_DO` whose new line belongs to no step: the step that converts the file sorts it;
+- a file a step converts that measures nothing this way (the lead of `src/offscreen.gd`): the plan's list has it;
 - a way's length worked out by hand (`sqrt(dx * dx + dy * dy)`), or a line break inside the call;
 - anything outside `src/`.
 
@@ -55,21 +61,26 @@ MEASURED = re.compile(
 FUNC = re.compile(r"^[ \t]*(?:@\w+(?:\([^)]*\))?[ \t]+)*(?:static[ \t]+)?func[ \t]+(\w+)")
 
 BODY = "a body, a contact or a tolerance beside one: it is what its picture covers on the screen"
+HOLD = "measured round a solid body or a door, which is the screen's px whole"
 SCREEN = "about what the screen shows: the view, its edge, the camera or a press on it"
+FAR = "asks whether something is far enough, and a length by any share is never shorter than its seen length"
+DAWN = "a rule of the dawn, which stays as seen, so a seed is the same day at every pair of shares"
+STREAM = "held to the radius the events stream in at, which is about the screen"
 PICTURE = "a place or a size within a picture"
-ORDER = "it only orders places, says whether two are one or searches tiles"
+ORDER = "it only orders places, says whether two are one or counts tiles"
 HEADING = "whether there is a heading, or how long a held one is"
-NO_LENGTH = "not a length of the world: a string's, an array's or a turn's own"
+NO_LENGTH = "not a length of the world: a string's, an array's, or a turn's or a walked line's own answer"
+RIG = "a developer's rig or readout, which walks her and measures her on the screen"
 
 # folder under the root -> why no length in it is one of the world's.
 SEEN_FOLDERS: dict[str, str] = {
-    "src/dev/": "the developer's rigs and readouts, which walk her and measure her on the screen",
     "src/ui/": SCREEN,
     "src/events/simulation/views/": PICTURE,
 }
 
 # (file under the root, function the line stands in) -> why it is right in the screen's px.
 SEEN: dict[tuple[str, str], str] = {
+    ("src/city/blackout.gd", "_distance_from_station"): FAR,
     ("src/city/building.gd", "door_reach"): BODY,
     ("src/city/city.gd", "_dress_block"): PICTURE,
     ("src/city/city.gd", "_too_close_to_a_planted_tree"): PICTURE,
@@ -87,22 +98,105 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/day/loss_hold.gd", "_zoom_for"): SCREEN,
     ("src/day/opening_shot.gd", "begin"): SCREEN,
     ("src/day/opening_shot.gd", "suits_a_car"): SCREEN,
+    ("src/dev/auto_screenshot.gd", "parse_script"): NO_LENGTH,
+    ("src/dev/building_walker.gd", "_has_reached"): RIG,
+    ("src/dev/building_walker.gd", "_physics_process"): RIG,
+    ("src/dev/debug_readout.gd", "_nearest_event_text"): RIG,
+    ("src/dev/dev_rig.gd", "_hold_beside"): RIG,
+    ("src/dev/dev_rig.gd", "_nearest_walkable"): RIG,
+    ("src/dev/route_rig.gd", "_arrive"): RIG,
+    ("src/dev/route_rig.gd", "_count_the_door"): RIG,
+    ("src/dev/route_rig.gd", "_follow"): RIG,
+    ("src/dev/route_rig.gd", "_is_still_after_her"): RIG,
+    ("src/dev/route_rig.gd", "_maybe_replan"): RIG,
+    ("src/dev/route_rig.gd", "_pace"): RIG,
+    ("src/dev/route_rig.gd", "_retarget_if_moved"): RIG,
+    ("src/dev/route_rig.gd", "_steer_the_walk"): RIG,
+    ("src/dev/route_rig.gd", "_unstick"): RIG,
+    ("src/dev/route_rig_planner.gd", "_add_door_reach"): RIG,
+    ("src/dev/route_rig_planner.gd", "_add_pieces_near"): RIG,
+    ("src/dev/route_rig_planner.gd", "_body_pieces_near"): RIG,
+    ("src/dev/route_rig_planner.gd", "_gate_ground"): RIG,
+    ("src/dev/route_rig_planner.gd", "_into_a_door"): RIG,
+    ("src/dev/route_rig_planner.gd", "_line_of_sight"): RIG,
+    ("src/dev/route_rig_planner.gd", "_nearest_live_instance"): RIG,
+    ("src/dev/route_rig_planner.gd", "_ring_nearest_first"): RIG,
+    ("src/dev/route_rig_planner.gd", "_standable_near"): RIG,
+    ("src/dev/route_rig_planner.gd", "_tile_nearest_distance"): RIG,
+    ("src/dev/route_rig_planner.gd", "_tiles_near_point"): RIG,
+    ("src/dev/route_rig_planner.gd", "door_tiles"): RIG,
+    ("src/dev/route_rig_planner.gd", "is_within_any"): RIG,
+    ("src/dev/route_rig_planner.gd", "latch_the_doors_round_her"): RIG,
+    ("src/dev/route_rig_planner.gd", "standing_tile"): RIG,
+    ("src/dev/scene_recipe_draft.gd", "_is_small"): NO_LENGTH,
+    ("src/dev/scene_recipe_runtime.gd", "_bind_task_names"): RIG,
+    ("src/dev/scene_recipe_runtime.gd", "_observe"): RIG,
+    ("src/dev/scene_recipe_runtime.gd", "_watch_the_crowd"): RIG,
+    ("src/dev/still_watch.gd", "_feed"): RIG,
+    ("src/dev/still_watch.gd", "_nearest"): RIG,
+    ("src/dev/still_watch.gd", "_nearest_visible_signalled_junction"): RIG,
+    ("src/dev/walk_plan.gd", "_plan_turns"): RIG,
+    ("src/dev/walk_plan.gd", "_pressed_for"): HEADING,
+    ("src/dev/walk_plan.gd", "_settled"): RIG,
+    ("src/events/model/dawn_phases/dawn_masts.gd", "_plans"): DAWN,
+    ("src/events/model/dawn_phases/dawn_masts.gd", "_was_silenced"): DAWN,
+    ("src/events/model/dawn_phases/dawn_tutorial.gd", "_tiles_for"): DAWN,
+    ("src/events/model/dawn_phases/ruled_roadblock_ground.gd", "_is_inside_her_clearance"): DAWN,
+    ("src/events/model/dawn_phases/ruled_roadblock_ground.gd", "offer"): DAWN,
+    ("src/events/model/dawn_phases/ruled_roadblock_ground.gd", "tiles_touching"): DAWN,
+    ("src/events/model/day_reach.gd", "path_reaches_within"): DAWN,
+    ("src/events/model/day_reach.gd", "paths_over"): DAWN,
     ("src/events/model/day_units.gd", "_gap_between"): ORDER,
+    ("src/events/model/event_plan.gd", "_is_within"): DAWN,
+    ("src/events/model/event_plan.gd", "denies"): DAWN,
+    ("src/events/model/event_plan.gd", "distance_from"): DAWN,
+    ("src/events/model/event_plan.gd", "is_loud_on"): DAWN,
+    ("src/events/model/event_plan.gd", "streaming_distance_from"): DAWN,
+    ("src/events/model/event_scheduler.gd", "across_the_section"): DAWN,
+    ("src/events/model/event_scheduler.gd", "block_a_disc"): DAWN,
+    ("src/events/model/event_scheduler.gd", "street_ground"): DAWN,
+    ("src/events/model/location_fit.gd", "tiles"): DAWN,
+    ("src/events/model/mast_sites.gd", "_circle_touches_rect"): DAWN,
+    ("src/events/model/mast_sites.gd", "_reaches_a_possible_door"): DAWN,
+    ("src/events/model/mast_sites.gd", "_too_close_to_home"): DAWN,
+    ("src/events/model/mast_sites.gd", "compute"): DAWN,
+    ("src/events/model/placement_unit.gd", "distance_from"): DAWN,
+    ("src/events/model/roadblock_phase.gd", "_draw"): DAWN,
+    ("src/events/model/roadblock_phase.gd", "place"): DAWN,
+    ("src/events/model/street_rules/door_clearance_rule.gd", "_distance_to_route"): DAWN,
+    ("src/events/model/street_rules/one_notice_rule.gd", "_keeps_its_notice_to_itself"): DAWN,
+    ("src/events/model/street_rules/route_sidewalk_rule.gd", "_a_body_takes"): DAWN,
+    ("src/events/model/walk_events.gd", "is_clear_at"): DAWN,
     ("src/events/model/walk_ground.gd", "discs"): BODY,
     ("src/events/model/walk_ground.gd", "stops_her_at"): BODY,
+    ("src/events/model/way_confirmation.gd", "_her_own_way_stands"): DAWN,
+    ("src/events/simulation/behaviours/event_door_queue.gd", "_leave_the_hut_behind"): HOLD,
     ("src/events/simulation/behaviours/event_flock.gd", "_fly"): PICTURE,
     ("src/events/simulation/behaviours/event_flock.gd", "_run"): PICTURE,
     ("src/events/simulation/event_body.gd", "come_down_clear_of_her"): BODY,
     ("src/events/simulation/event_manager.gd", "_draw_the_ground_over"): ORDER,
     ("src/events/simulation/event_streaming.gd", "_could_be_watched"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "keep_live"): ORDER,
+    ("src/events/simulation/walk_siting.gd", "_just_ahead_on_her_path"): STREAM,
+    ("src/events/simulation/walk_siting.gd", "_on_her_branch"): FAR,
+    ("src/events/simulation/walk_siting.gd", "lay_off_her_path"): FAR,
     ("src/interior/interior_map.gd", "_build_stairwell"): NO_LENGTH,
     ("src/main.gd", "_stands_at_her_door"): ORDER,
     ("src/player/camera_tick_place.gd", "_hold_now"): SCREEN,
+    ("src/player/hints/cross_street_watcher.gd", "_shut_ahead_and_open_across"): NO_LENGTH,
     ("src/player/hints/use_zebra_watcher.gd", "_heads_for_the_stripes"): HEADING,
     ("src/player/hints/way_to_park_watcher.gd", "_is_off_the_doorstep"): ORDER,
     ("src/player/stroller.gd", "_redirect_along_a_flight"): HEADING,
     ("src/player/stroller.gd", "shove"): BODY,
+    ("src/resistance/contact_point.gd", "overlaps_the_ellipse"): BODY,
+    ("src/resistance/contact_point.gd", "touches_the_body"): HOLD,
+    ("src/resistance/contact_point.gd", "would_complete_at"): BODY,
+    ("src/resistance/happenings.gd", "_distance_to_rect"): SCREEN,
+    ("src/resistance/happenings.gd", "_maybe_raid"): SCREEN,
+    ("src/resistance/happenings.gd", "_send_the_neighbor_to_work"): ORDER,
+    ("src/resistance/neighbor_starts.gd", "_is_clear_of"): FAR,
+    ("src/routes/seal_planner.gd", "_reaches_a_tile"): DAWN,
+    ("src/routes/seal_planner.gd", "alley_mouth_body_rect"): DAWN,
     ("src/routes/tutorial_route.gd", "the_ground_his_way_may_be_searched_from"): HEADING,
     ("src/routes/tutorial_route.gd", "way_toward_her_along"): ORDER,
     ("src/run/attempt_spend_state.gd", "record_scar"): ORDER,
@@ -110,98 +204,71 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/sprites.gd", "_inset_triangle"): PICTURE,
     ("src/visuals/atlas_library.gd", "region_name_for"): NO_LENGTH,
     ("src/visuals/eight_direction.gd", "update"): HEADING,
+    ("src/world/release_latch.gd", "update"): HOLD,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
     ("src/world/separation_pass.gd", "look"): BODY,
     ("src/world/separation_pass.gd", "overlaps_one_standing"): BODY,
     ("src/world/separation_pass.gd", "touches_one_of"): BODY,
-    ("src/world/walk_field.gd", "_begin"): ORDER,
-    ("src/world/walk_field.gd", "_seed_around"): ORDER,
 }
 
-LANE = "V2, a lane mover covers its lane by the share of speeds"
-TRAFFIC = "V3, the traffic's contract reads what is walked and driven"
-WALK = "V4, whatever walks a way covers it by the share of speeds"
-WALK_AND_CHASE = "V4, its step by the share of speeds, and V6, its ranges by the share of distances"
-FIELD = "V5, a field is measured by the share of distances"
-FIELD_AND_CHASE = "V4, a figure's step; V5, its field; and V6, its ranges"
-CHASE = "V6, a chase's and a set-off's ranges are measured by the share of distances"
-CONTRACT = "V7, the contracts, the leads and the screen's edge as it is walked"
-DAWN = "V8, the dawn reads a reach by the share of distances"
+NOISE = "step 2, a noise and what ends the day inside it, by the share of distances"
+CROWD = "step 3, the crowd and its traffic, by the share of speeds"
+EVENTS = "step 4, whoever walks or comes after her: his step by the share of speeds, his ranges by the other"
+NEAREST = "step 5, the nearest place is the nearest to walk"
+NOISE_AND_EVENTS = f"{NOISE}; and {EVENTS}"
+CROWD_AND_EVENTS = f"{CROWD}; and {EVENTS}"
+EVENTS_AND_NEAREST = f"{EVENTS}; and {NEAREST}"
 
 # file under the root -> the step of the plan that converts it.
 STILL_TO_DO: dict[str, str] = {
-    "src/city/blackout.gd": CHASE,
-    "src/crowd/car_look.gd": LANE,
-    "src/crowd/car_strategy.gd": LANE,
-    "src/crowd/car_turn.gd": LANE,
-    "src/crowd/crowd.gd": LANE,
-    "src/crowd/crowd_excitement.gd": FIELD,
-    "src/crowd/crowd_sources.gd": FIELD,
-    "src/crowd/lane_mover.gd": LANE,
-    "src/crowd/walker_look.gd": LANE,
-    "src/crowd/walker_strategy.gd": LANE,
-    "src/dev/debug_layers.gd": FIELD,
-    "src/dev/route_rig_planner.gd": CHASE,
-    "src/events/data/event_def.gd": FIELD,
-    "src/events/model/dawn_phases/dawn_masts.gd": DAWN,
-    "src/events/model/dawn_phases/dawn_spoilers.gd": DAWN,
-    "src/events/model/dawn_phases/dawn_tutorial.gd": DAWN,
-    "src/events/model/dawn_phases/ruled_roadblock_ground.gd": DAWN,
-    "src/events/model/day_reach.gd": DAWN,
-    "src/events/model/event_plan.gd": DAWN,
-    "src/events/model/event_scheduler.gd": DAWN,
-    "src/events/model/location_fit.gd": DAWN,
-    "src/events/model/mast_sites.gd": DAWN,
-    "src/events/model/placement_unit.gd": DAWN,
-    "src/events/model/roadblock_phase.gd": DAWN,
-    "src/events/model/street_rules/door_clearance_rule.gd": DAWN,
-    "src/events/model/street_rules/one_notice_rule.gd": DAWN,
-    "src/events/model/street_rules/route_sidewalk_rule.gd": DAWN,
-    "src/events/model/walk_events.gd": DAWN,
-    "src/events/model/way_confirmation.gd": DAWN,
-    "src/events/simulation/behaviours/event_car_driving.gd": TRAFFIC,
-    "src/events/simulation/behaviours/event_departure.gd": WALK,
-    "src/events/simulation/behaviours/event_door_queue.gd": WALK,
-    "src/events/simulation/behaviours/event_grab.gd": WALK_AND_CHASE,
-    "src/events/simulation/behaviours/event_investigation.gd": CHASE,
-    "src/events/simulation/behaviours/event_notice_run.gd": CHASE,
-    "src/events/simulation/behaviours/event_officer.gd": WALK_AND_CHASE,
-    "src/events/simulation/behaviours/event_pursuit.gd": WALK_AND_CHASE,
-    "src/events/simulation/behaviours/event_route_walk.gd": WALK,
-    "src/events/simulation/behaviours/event_trail.gd": WALK,
-    "src/events/simulation/behaviours/event_unreachable.gd": CHASE,
-    "src/events/simulation/behaviours/roadblock_far_guard.gd": WALK,
-    "src/events/simulation/checkpoint_controller.gd": CHASE,
-    "src/events/simulation/event_director.gd": CONTRACT,
-    "src/events/simulation/event_excitement.gd": FIELD,
-    "src/events/simulation/event_instance.gd": FIELD_AND_CHASE,
-    "src/events/simulation/events_ahead.gd": CONTRACT,
-    "src/events/simulation/pending_warning.gd": CONTRACT,
-    "src/events/simulation/set_off_watch.gd": CHASE,
-    "src/events/simulation/walk_siting.gd": CONTRACT,
-    "src/events/simulation/warning_board.gd": CHASE,
-    "src/events/simulation/way_on.gd": TRAFFIC,
-    "src/ground_shape.gd": FIELD,
-    "src/player/hints/cross_street_watcher.gd": WALK,
-    "src/player/hints/far_sidewalk.gd": FIELD,
-    "src/player/hints/her_way.gd": WALK,
-    "src/player/hints/route_line.gd": WALK,
-    "src/player/hints/seen_things.gd": FIELD,
-    "src/player/hints/turn_back_watcher.gd": CONTRACT,
-    "src/resistance/contact_point.gd": CHASE,
-    "src/resistance/happenings.gd": CHASE,
-    "src/resistance/neighbor_starts.gd": CONTRACT,
-    "src/resistance/park_cordon.gd": WALK,
-    "src/resistance/resistance_director.gd": CHASE,
-    "src/routes/route_tree.gd": CONTRACT,
-    "src/routes/seal_planner.gd": DAWN,
-    "src/telemetry/telemetry_observer.gd": CONTRACT,
-    "src/world/chase_way.gd": WALK,
-    "src/world/excitement_source.gd": FIELD,
-    "src/world/navigator.gd": WALK,
-    "src/world/release_latch.gd": CHASE,
-    "src/world/spawn_siting.gd": CONTRACT,
+    "src/crowd/car_look.gd": CROWD,
+    "src/crowd/car_strategy.gd": CROWD,
+    "src/crowd/car_turn.gd": CROWD,
+    "src/crowd/crowd.gd": CROWD,
+    "src/crowd/crowd_excitement.gd": NOISE,
+    "src/crowd/crowd_sources.gd": NOISE,
+    "src/crowd/lane_mover.gd": CROWD,
+    "src/crowd/walker_look.gd": CROWD,
+    "src/crowd/walker_strategy.gd": CROWD_AND_EVENTS,
+    "src/dev/debug_layers.gd": NOISE,
+    "src/events/data/event_def.gd": NOISE_AND_EVENTS,
+    "src/events/model/dawn_phases/dawn_spoilers.gd": NOISE,
+    "src/events/simulation/behaviours/event_car_driving.gd": CROWD,
+    "src/events/simulation/behaviours/event_departure.gd": EVENTS,
+    "src/events/simulation/behaviours/event_grab.gd": EVENTS,
+    "src/events/simulation/behaviours/event_investigation.gd": EVENTS,
+    "src/events/simulation/behaviours/event_notice_run.gd": EVENTS,
+    "src/events/simulation/behaviours/event_officer.gd": EVENTS,
+    "src/events/simulation/behaviours/event_pursuit.gd": EVENTS,
+    "src/events/simulation/behaviours/event_route_walk.gd": EVENTS,
+    "src/events/simulation/behaviours/event_trail.gd": EVENTS,
+    "src/events/simulation/behaviours/event_unreachable.gd": EVENTS,
+    "src/events/simulation/behaviours/roadblock_far_guard.gd": EVENTS,
+    "src/events/simulation/checkpoint_controller.gd": EVENTS,
+    "src/events/simulation/event_director.gd": EVENTS,
+    "src/events/simulation/event_excitement.gd": NOISE_AND_EVENTS,
+    "src/events/simulation/event_instance.gd": NOISE_AND_EVENTS,
+    "src/events/simulation/events_ahead.gd": EVENTS,
+    "src/events/simulation/pending_warning.gd": EVENTS,
+    "src/events/simulation/set_off_watch.gd": EVENTS,
+    "src/events/simulation/warning_board.gd": NOISE_AND_EVENTS,
+    "src/events/simulation/way_on.gd": CROWD,
+    "src/ground_shape.gd": NOISE,
+    "src/player/hints/far_sidewalk.gd": NOISE,
+    "src/player/hints/her_way.gd": EVENTS,
+    "src/player/hints/route_line.gd": EVENTS,
+    "src/player/hints/seen_things.gd": NOISE,
+    "src/player/hints/turn_back_watcher.gd": EVENTS,
+    "src/resistance/park_cordon.gd": EVENTS,
+    "src/resistance/resistance_director.gd": EVENTS_AND_NEAREST,
+    "src/routes/route_tree.gd": EVENTS,
+    "src/telemetry/telemetry_observer.gd": EVENTS,
+    "src/world/chase_way.gd": EVENTS_AND_NEAREST,
+    "src/world/excitement_source.gd": NOISE,
+    "src/world/navigator.gd": EVENTS,
+    "src/world/spawn_siting.gd": EVENTS,
+    "src/world/walk_field.gd": NEAREST,
 }
 
 
@@ -239,6 +306,10 @@ def scan(root: Path) -> list[str]:
                     f"{rel}:{number}: a way measured in the screen's px in {inside or 'the file'}; "
                     "ask the map's ground rule (tools/check_ground_lengths.py --help)"
                 )
+    for name in sorted(STILL_TO_DO):
+        tables = ["SEEN"] if any(file == name for file, _function in SEEN) else []
+        tables += ["SEEN_FOLDERS"] if any(name.startswith(folder) for folder in SEEN_FOLDERS) else []
+        failures += [f"{name}: waits in STILL_TO_DO and stands in {table} too; take it out of one" for table in tables]
     stale = [(name, "STILL_TO_DO") for name in sorted(set(STILL_TO_DO) - seen_todo)]
     stale += [(f"{file}: {function}", "SEEN") for file, function in sorted(set(SEEN) - seen_sites)]
     stale += [(name, "SEEN_FOLDERS") for name in sorted(set(SEEN_FOLDERS) - seen_folders)]

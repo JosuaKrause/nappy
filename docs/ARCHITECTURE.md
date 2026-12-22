@@ -1478,7 +1478,7 @@ layer): made once from the run's configuration (`RunConfig.ground_rule()`, `--up
 `StreetLattice` the composition root builds and handed out by the map (`WorldMap.ground_rule()`; the building's map,
 which has no streets, is handed it by `main`). A reader names what its length is of, `travel()` for what a mover
 covers, `reach()` for how far a reach goes and `drawn()` for a shape that matches a picture, and asks the `UnshortenedGround`
-it gets. `Stroller` and `WalkPlan` ask the first and `CarTurn` the third; every other length under `src/` is a vector's own, and
+it gets. `Stroller`, `WalkPlan` and `EventDirector.is_under_way()` ask the first and `CarTurn` the third; every other length under `src/` is a vector's own, and
 `tools/check_ground_lengths.py` lists each file that still has to ask, with its step, and each length that stays the
 screen's, with its reason.
 

@@ -34,8 +34,8 @@ priority: now
 
 **The plan.** [plan.md](plan.md), signed by two planners: one rule in one object, five builds and the pick. Where it says more than the picks above (a share from 0.4 to 1, the lengths that stay as seen), the plan holds, and each of its picks is open to the player's overturn. What it was made from is `docs/evidence/snowy-ferret-plans-2026-12-21/`.
 
-**Items.**
-1. [she-walks-by-the-share-of-speeds.md](she-walks-by-the-share-of-speeds.md)
+**Items**, numbered as the plan's steps. The two shares are settings of a run and she walks by the share of speeds, so the plan's step 1 has none.
+
 2. [a-noise-reaches-by-the-share-of-distances.md](a-noise-reaches-by-the-share-of-distances.md)
 3. [the-crowd-and-the-traffic-go-by-the-share-of-speeds.md](the-crowd-and-the-traffic-go-by-the-share-of-speeds.md)
 4. [whoever-walks-or-chases-keeps-his-seconds.md](whoever-walks-or-chases-keeps-his-seconds.md)

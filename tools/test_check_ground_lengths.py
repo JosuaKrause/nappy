@@ -73,7 +73,7 @@ class CheckGroundLengthsTests(unittest.TestCase):
 
     def test_a_listed_line_passes_and_only_where_it_is_listed(self) -> None:
         files = {"src/a.gd": reader("var far := at.distance_to(her)") + "\nfunc _other() -> void:\n\tway.length()\n"}
-        self.assertEqual(hits(files, still_to_do={"src/a.gd": "V4"}), [])
+        self.assertEqual(hits(files, still_to_do={"src/a.gd": "step 4"}), [])
         self.assertEqual(hits(files, folders={"src/": "why"}), [])
         only_one = hits(files, seen={("src/a.gd", "_ask"): "why"})
         self.assertEqual(len(only_one), 1)
@@ -82,12 +82,27 @@ class CheckGroundLengthsTests(unittest.TestCase):
     def test_an_entry_that_holds_no_line_fails(self) -> None:
         files = {"src/a.gd": reader("pass")}
         for found, table in (
-            (hits(files, still_to_do={"src/a.gd": "V4"}), "STILL_TO_DO"),
+            (hits(files, still_to_do={"src/a.gd": "step 4"}), "STILL_TO_DO"),
             (hits(files, seen={("src/a.gd", "_ask"): "why"}), "SEEN"),
             (hits(files, folders={"src/ui/": "why"}), "SEEN_FOLDERS"),
         ):
             self.assertEqual(len(found), 1)
             self.assertIn(f"take it out of {table} ", found[0])
+
+    def test_a_file_that_waits_and_is_sorted_as_well_fails(self) -> None:
+        files = {"src/dev/a.gd": reader("way.length()")}
+        waits = {"src/dev/a.gd": "step 4"}
+        for found, table in (
+            (hits(files, still_to_do=waits, seen={("src/dev/a.gd", "_ask"): "why"}), "SEEN"),
+            (hits(files, still_to_do=waits, folders={"src/dev/": "why"}), "SEEN_FOLDERS"),
+        ):
+            self.assertEqual([line for line in found if f"stands in {table} too" in line], found[:1])
+
+    def test_every_file_still_to_do_fails_once_it_is_taken_off_the_list_as_it_is(self) -> None:
+        with mock.patch.object(check_ground_lengths, "STILL_TO_DO", {}):
+            found = check_ground_lengths.scan(check_ground_lengths.ROOT)
+        lost = [name for name in check_ground_lengths.STILL_TO_DO if not any(f.startswith(f"{name}:") for f in found)]
+        self.assertEqual(lost, [])
 
     def test_a_tree_with_no_ground_rule_has_none_to_ask(self) -> None:
         self.assertEqual(hits({"src/a.gd": reader("way.length()")}, rule=False), [])
