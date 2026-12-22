@@ -1670,7 +1670,8 @@ one figure a slice, a wide scene one
   returning roof animation phases.
 - Buildings: `StaticBody2D` whose collision is the whole lot, plus a `_draw()` that
   assembles that same lot out of 32px tiles — a front wall (the southern `Building.height()` px) and a
-  roof (the remainder). Fitting the mass inside the lot keeps extrusions off the *ground* she
+  roof (the remainder), whose far edge alone is drawn past the lot, a little over a sidewalk behind it
+  (`Building.reach_over_the_sidewalk()`, docs/CITY.md, "Rendering"). Fitting the mass inside the lot keeps extrusions off the *ground* she
   walks on, which is not the same as keeping them off *her* — see the layer note above. A taller building therefore shows more wall and less roof, which is
   what an oblique view of a taller building should look like.
 - Building heights are quantised to whole tiles, because a tiled facade cannot honour a

@@ -9,9 +9,10 @@ extends FrontDrawer
 const SHEET := &"sheet"
 
 ## Every picture the building asked for, in order: `{"canvas", "picture", "at", "colour",
-## "standing", "mirrored", "frame"}`. `at` is the top-left corner of a `paint()` and the foot of a
+## "standing", "mirrored", "height", "frame"}`. `at` is the top-left corner of a `paint()` and the foot of a
 ## `stand()`, in `canvas`'s own space; `standing` says which of the two it was, and `mirrored`
-## whether a `stand()` was mirrored; `frame` is the process frame the building drew it in. A
+## whether a `stand()` was mirrored; `height` is how much of the picture a `paint_top()` was asked for, and
+## `INF` for all of it; `frame` is the process frame the building drew it in. A
 ## `paint_across()` is written where its part begins, with one key more, `"width"`, that part's px.
 var draws: Array[Dictionary] = []
 
@@ -20,8 +21,13 @@ func _init() -> void:
 
 ## Overrides FrontDrawer.paint.
 func paint(canvas: CanvasItem, picture: StringName, at: Vector2, colour := Color.WHITE) -> void:
+	paint_top(canvas, picture, at, INF, colour)
+
+## Overrides FrontDrawer.paint_top.
+func paint_top(canvas: CanvasItem, picture: StringName, at: Vector2, height: float,
+		colour := Color.WHITE) -> void:
 	draws.append({"canvas": canvas, "picture": picture, "at": at, "colour": colour,
-		"standing": false, "mirrored": false, "frame": Engine.get_process_frames()})
+		"standing": false, "mirrored": false, "height": height, "frame": Engine.get_process_frames()})
 
 ## Overrides FrontDrawer.paint_across.
 func paint_across(canvas: CanvasItem, picture: StringName, at: Vector2, across: Vector2,
@@ -36,7 +42,7 @@ func hang(canvas: CanvasItem, _sheet: Texture2D, at: Vector2) -> void:
 ## Overrides FrontDrawer.stand.
 func stand(canvas: CanvasItem, picture: StringName, foot: Vector2, mirrored := false) -> void:
 	draws.append({"canvas": canvas, "picture": picture, "at": foot, "colour": Color.WHITE,
-		"standing": true, "mirrored": mirrored, "frame": Engine.get_process_frames()})
+		"standing": true, "mirrored": mirrored, "height": INF, "frame": Engine.get_process_frames()})
 
 ## What the front shows now: on each canvas it was drawn on (its own, and the power station's yard
 ## layer), the draws of the last frame that canvas was drawn in, since a retained `_draw()` paints

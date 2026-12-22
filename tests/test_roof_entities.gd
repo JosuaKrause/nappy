@@ -449,6 +449,11 @@ class OrderedFront extends FrontDrawer:
 	func paint(_canvas: CanvasItem, picture: StringName, _at: Vector2, _colour := Color.WHITE) -> void:
 		order.append(picture)
 
+	## Overrides FrontDrawer.paint_top.
+	func paint_top(_canvas: CanvasItem, picture: StringName, _at: Vector2, _height: float,
+			_colour := Color.WHITE) -> void:
+		order.append(picture)
+
 	## Overrides FrontDrawer.stand.
 	func stand(_canvas: CanvasItem, picture: StringName, _foot: Vector2, _mirrored := false) -> void:
 		order.append(picture)
