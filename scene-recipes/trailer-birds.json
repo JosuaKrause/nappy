@@ -1,16 +1,31 @@
 {
-  "version": 1, "name": "A bird flock on the father's industrial street", "seed": 11,
-  "extent": {"scope": "full"}, "city": {"context_seed": 1917501,
-    "lots": [{"blocks": [5, 2, 1, 1], "purpose": "park"}]},
-  "anchors": {"start": {"world": [4156, 1698]}, "birds": {"tile": [108, 48]}},
-  "setup": {"tutorial_complete": true, "day": 1, "parent": "father", "player": {"at": "start", "facing": "west"},
-    "background": {"crowd": true, "uniform_walkers": true, "walker_multiplier": 2},
-    "events": [{"name": "birds", "row": "pigeon_flock", "at": "birds"}]},
-  "playback": {"settled_camera": true, "walk": "5.48w1.82@315@", "smooth": true, "duration": 7.3, "capture_at": 3.61,
-    "observations": [{"tick": 40, "subject": "player", "condition": "moving"},
-      {"tick": 60, "subject": "player", "condition": "moving"},
-      {"tick": 100, "subject": "birds", "condition": "visible"},
-      {"tick": 116, "subject": "player", "condition": "moving"},
-      {"tick": 160, "subject": "player", "condition": "moving"},
-      {"tick": 211, "subject": "player", "condition": "moving"}]}
+  "version": 1,
+  "name": "A bird flock on the father's industrial street",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501,"lots":[{"blocks":[5,2,1,1],"purpose":"park"}]},
+  "anchors": {"start":{"world":[4156,1890]},"birds":{"tile":[108,54]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "father",
+    "player": {"at":"start","facing":"west"},
+    "background": {"crowd":true,"uniform_walkers":true,"walker_multiplier":2},
+    "events": [{"name":"birds","row":"pigeon_flock","at":"birds"}]
+  },
+  "playback": {
+    "settled_camera": true,
+    "walk": "5.48w1.82@315@",
+    "smooth": true,
+    "duration": 7.3,
+    "capture_at": 3.61,
+    "observations": [
+      {"tick":40,"subject":"player","condition":"moving"},
+      {"tick":60,"subject":"player","condition":"moving"},
+      {"tick":100,"subject":"birds","condition":"visible"},
+      {"tick":116,"subject":"player","condition":"moving"},
+      {"tick":160,"subject":"player","condition":"moving"},
+      {"tick":211,"subject":"player","condition":"moving"}
+    ]
+  }
 }
