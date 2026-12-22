@@ -6,7 +6,9 @@ in the records under `docs/evidence/` and are run from there, never edited. Run 
 
 Every family goes the same way. Its steps run into a scratch folder; the files a `Take` names, and the entries of
 `long-shadows/shadows.json` an `Entry` names, are put together there as a small copy of `art/illustrated/`; that copy
-is compared with what is installed (`--check`) or installed (the default). A step two families share runs once per call.
+is compared with what is installed (`--check`) or installed (the default). A picture no further from the installed one
+than a renderer's own noise (`NOISE_PIXELS`, `NOISE_LEVELS`) counts as the same and is named. A step two families share
+runs once per call.
 The camera, the canvas and the ground point are each script's own: none of them takes one as an argument.
 """
 
@@ -32,6 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ART = Path("art/illustrated")
 SHADOWS_JSON = "long-shadows/shadows.json"
 EVIDENCE = "docs/evidence"
+# What two renders of one model may differ by, of any family: a graphics card leaves a pixel or two one step apart.
+NOISE_PIXELS, NOISE_LEVELS = 5, 1
 
 
 @dataclass(frozen=True)
@@ -261,6 +265,7 @@ HER_FRONT = (
     *(f"her_door_{state}" for state in ("shut", "open", "sealed", "sealed_open")),
 )
 FRONT_REST = (
+    *("window_burnt_top_bars", "window_tall_burnt_top", "portico_burnt", "edge"),
     *(f"window_{state}{bars}" for state in ("boarded", "broken") for bars in ("", "_bars")),
     *(f"poster_{sheet}_torn_{tear}" for sheet in SHEETS for tear in "abc"),
     *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
@@ -387,14 +392,17 @@ FAMILIES: tuple[Family, ...] = (
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
             ),
+            Blender(_record(FRONTS_AS_PICTURES, "places.py"), ("--hers", "{work}/fronts-hers", *_out("fronts-places"))),
         ),
         (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
+            # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
+            Take("fronts-places/places.json", "house-fronts"),
         ),
-        ("house-fronts/*.png",),
+        ("house-fronts/*",),
     ),
     Family(
         "burning-building",
@@ -530,14 +538,15 @@ def whole(picture: Path) -> bool:
     return True
 
 
-def apart(made: Path, kept: Path) -> str:
-    """How two files that are not the same bytes differ, or nothing where their content is the same."""
+def apart(made: Path, kept: Path) -> tuple[str, bool]:
+    """How two files that are not the same bytes differ, or nothing where their content is the same, and whether that
+    is no more than a renderer's noise."""
     if made.suffix != ".png":
         same = json.loads(made.read_text(encoding="utf-8")) == json.loads(kept.read_text(encoding="utf-8"))
-        return "" if same else "other values"
+        return "" if same else "other values", False
     with Image.open(made) as a, Image.open(kept) as b:
         if a.size != b.size:
-            return f"{a.size[0]}x{a.size[1]} where {b.size[0]}x{b.size[1]} is installed"
+            return f"{a.size[0]}x{a.size[1]} where {b.size[0]}x{b.size[1]} is installed", False
         channels = ImageChops.difference(a.convert("RGBA"), b.convert("RGBA")).split()
     most = channels[0]
     for channel in channels[1:]:
@@ -545,13 +554,16 @@ def apart(made: Path, kept: Path) -> str:
     levels = most.histogram()
     count = sum(levels[1:])
     if not count:
-        return ""
-    return f"{count} pixels, by at most {max(level for level, n in enumerate(levels) if n)} of 255"
+        return "", False
+    furthest = max(level for level, n in enumerate(levels) if n)
+    noise = count <= NOISE_PIXELS and furthest <= NOISE_LEVELS
+    return f"{count} pixels, by at most {furthest} of 255", noise
 
 
 @dataclass
 class Comparison:
-    """What a family's render is against what is installed. Every name is relative to `art/illustrated/`."""
+    """What a family's render is against what is installed. Every name is relative to `art/illustrated/`. What differs
+    by `noise` alone counts as the same."""
 
     files: int
     other_bytes: list[str]
@@ -559,6 +571,7 @@ class Comparison:
     new: list[str]
     not_made: list[str]
     entries: list[str]
+    noise: list[tuple[str, str]]
 
     def same(self) -> bool:
         return not (self.other_bytes or self.changed or self.new or self.not_made or self.entries)
@@ -575,13 +588,15 @@ def installed(family: Family, art: Path) -> set[str]:
 
 def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -> Comparison:
     names = sorted(path.relative_to(made).as_posix() for path in made.rglob("*") if path.is_file())
-    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [])
+    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [], [])
     for name in names:
         if not (art / name).is_file():
             result.new.append(name)
         elif not filecmp.cmp(made / name, art / name, shallow=False):
-            how = apart(made / name, art / name)
-            if how:
+            how, noise = apart(made / name, art / name)
+            if noise:
+                result.noise.append((name, how))
+            elif how:
                 result.changed.append((name, how))
             else:
                 result.other_bytes.append(name)
@@ -592,10 +607,12 @@ def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -
 
 
 def report(comparison: Comparison) -> None:
-    same = comparison.files - len(comparison.changed) - len(comparison.new) - len(comparison.other_bytes)
+    others = (comparison.changed, comparison.new, comparison.other_bytes, comparison.noise)
+    same = comparison.files - sum(len(names) for names in others)
     print(f"  {comparison.files} files rendered, {same} byte for byte what is installed")
     for words, names in (
         ("the same pixels in other bytes", comparison.other_bytes),
+        ("differ by a renderer's noise, which counts as the same", [f"{n}: {how}" for n, how in comparison.noise]),
         ("differ", [f"{name}: {how}" for name, how in comparison.changed]),
         ("rendered and not installed", comparison.new),
         ("installed and not rendered", comparison.not_made),
@@ -610,8 +627,8 @@ def report(comparison: Comparison) -> None:
 
 
 def install(comparison: Comparison, made: Path, entries: dict[str, object], art: Path) -> int:
-    """Puts what differs into the game, and hands back how many. A file whose content is the installed one's is left
-    as it is, and nothing is deleted."""
+    """Puts what differs into the game, and hands back how many. A file whose content is the installed one's, or
+    that is a renderer's noise away from it, is left as it is, and nothing is deleted."""
     names = [name for name, _how in comparison.changed] + comparison.new
     for name in names:
         (art / name).parent.mkdir(parents=True, exist_ok=True)
@@ -639,7 +656,8 @@ def parser() -> argparse.ArgumentParser:
         description="Renders modelled families again from their models, installs the pictures into art/illustrated/ "
         "and bakes the sheets. With no name it lists the families.",
         epilog="Blender is BLENDER from the environment, else `blender` on the PATH. --check exits 1 where anything "
-        "differs.\nexample: tools/render-models.sh --check policeman street-fixtures",
+        f"differs.\nA picture that differs in at most {NOISE_PIXELS} pixels, each by at most {NOISE_LEVELS} of 255, is a "
+        "renderer's noise in every family: it is\nnamed, counts as the same and stays as installed.\nexample: tools/render-models.sh --check policeman street-fixtures",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
     )

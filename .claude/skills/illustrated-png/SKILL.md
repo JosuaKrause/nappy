@@ -126,7 +126,7 @@ meet, the parents' hands on the stroller's bar, it is
 by the offset of the view it draws.
 
 **A family the game holds is rendered, installed and baked by name with `tools/render-models.sh`**
-(`--check` says whether the installed pictures are what the scripts make, `--help` the rest). Its table
+(`--check` says whether the installed pictures are what the scripts make, a renderer's noise apart, `--help` the rest). Its table
 (`tools/render_models.py`) says which script makes which family and which files are the game's, and runs
 the scripts where their records keep them. A family whose model moves to a new script, or that is new to
 the game, gets its row there in the same change.

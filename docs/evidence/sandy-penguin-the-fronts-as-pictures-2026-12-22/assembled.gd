@@ -1,57 +1,107 @@
 extends RefCounted
-## Puts two houses and her front together from the numbers of `CityKit` alone, as pictures, to see that they
-## fit: run as a suite for one call (the folder's README says how), it writes the picture ASSEMBLED names.
+## Puts five houses and her front together from what `CityKit` answers alone, as pictures, to see that the parts
+## fit and that the order of laying them holds: run as a suite for one call (the folder's README says how), it
+## writes the picture ASSEMBLED names.
 
 const ART := "res://art/illustrated/"
 const HIGH := 330
+const BAND := HIGH + 60
 
 var _canvas: Image
+var _west := 0.0
+var _wide := 0.0
 
 func run(t: TestRunner) -> void:
-	_canvas = Image.create_empty(1160, HIGH + 60, false, Image.FORMAT_RGBA8)
+	_canvas = Image.create_empty(1160, 2 * BAND, false, Image.FORMAT_RGBA8)
 	_canvas.fill(Color("8f8a80"))
-	_house(Vector2i(20, HIGH), false)
-	_house(Vector2i(400, HIGH), true)
-	_hers(Vector2i(800, HIGH))
+	_house(Vector2(20, HIGH), false)
+	_house(Vector2(400, HIGH), true)
+	_hers(Vector2(800, HIGH))
+	var bars := CityKit.WindowLook.BURNT_UNDER_THE_LEDGE
+	var tall := CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE
+	_burnt(Vector2(20, BAND + HIGH), 5.5, [[bars, bars, bars, bars, bars]], [])
+	_burnt(Vector2(400, BAND + HIGH), 3.0, [[], [CityKit.WindowLook.TALL_BURNT, CityKit.WindowLook.TALL_BURNT,
+			CityKit.WindowLook.TALL_BURNT], [tall, tall, tall]],
+			[CityKit.burnt_shop(), CityKit.door(CityKit.Door.BURNT)])
+	var plain := CityKit.WindowLook.BURNT
+	_burnt(Vector2(800, BAND + HIGH), 4.0, [[plain, -1, -1, plain], [plain, -1, -1, plain], [bars, bars, bars, bars]],
+			[null, CityKit.portico(true)])
 	t.check(_canvas.save_png(OS.get_environment("ASSEMBLED")) == OK, "the picture is written")
 
-func _lay(part: CityKit.Part, at: Vector2, from := 0, wide := -1, tint := Color.WHITE) -> void:
+func _lay(part: CityKit.Part, at: Vector2, tint := Color.WHITE) -> void:
 	var image := Image.load_from_file(ART + String(part.picture()).trim_prefix("illustrated/") + ".png")
 	image.convert(Image.FORMAT_RGBA8)
 	if tint != Color.WHITE:
 		for y in image.get_height():
 			for x in image.get_width():
 				image.set_pixel(x, y, image.get_pixel(x, y) * tint)
-	var piece := Rect2i(from, 0, image.get_width() - from if wide < 0 else wide, image.get_height())
-	_canvas.blend_rect(image, piece, Vector2i(at - part.ground_point()) + Vector2i(from, 0))
+	var piece := Rect2i(part.piece_on_a_house(Vector2(image.get_size()), at.x - _west, _wide))
+	_canvas.blend_rect(image, piece, Vector2i(at - part.ground_point()) + piece.position)
+
+## What a house lays first: its bricks, its foot and its bands, its pipes, its two edges. Over a shop there is
+## no pipe on the ground floor.
+func _wall(foot: Vector2, bays: float, floors: int, color: Color, burnt: bool, shops: Array[bool]) -> void:
+	_west = foot.x
+	_wide = bays * CityKit.BAY
+	for x in range(0, ceili(bays), 4):
+		_lay_bricks(foot + Vector2(x * CityKit.BAY, 0), floors, color)
+	for bay in ceili(bays):
+		var at := foot + Vector2(bay * CityKit.BAY, 0)
+		_lay(CityKit.strip(CityKit.Strip.FOOT, burnt), at)
+		for level in range(1, floors):
+			_lay(CityKit.strip(CityKit.Strip.BAND, burnt, bay + level), at - Vector2(0, (level - 1) * CityKit.FLOOR))
+	for east: bool in [false, true]:
+		for level in floors:
+			var up := Vector2(0, level * CityKit.FLOOR)
+			var pipe := CityKit.pipe(level == 0, burnt)
+			if level > 0 or not shops[int(east)]:
+				_lay(pipe, foot - up + Vector2(pipe.at_the_end(east, _wide), 0))
+			_lay(CityKit.edge(), foot - up + Vector2(CityKit.edge().at_the_end(east, _wide), 0))
+
+func _lay_bricks(at: Vector2, floors: int, color: Color) -> void:
+	var bricks := Image.load_from_file(ART + String(CityKit.bricks().picture()).trim_prefix("illustrated/") + ".png")
+	bricks.convert(Image.FORMAT_RGBA8)
+	var high := int(floors * CityKit.FLOOR)
+	var wide := int(minf(bricks.get_width(), _west + _wide - at.x))
+	for y in high:
+		for x in wide:
+			_canvas.set_pixel(int(at.x) + x, int(at.y) - high + y,
+					bricks.get_pixel(x, bricks.get_height() - high + y) * color)
+
+## The windows of the top floor on one side of the ledge or the other, and the ledge between them.
+func _ledge(foot: Vector2, bays: float, floors: int, burnt: bool, top: Array[CityKit.Part]) -> void:
+	for over: bool in [false, true]:
+		for bay in top.size():
+			if top[bay] != null and top[bay].goes_over_the_ledge() == over:
+				_lay(top[bay], foot + Vector2(bay * CityKit.BAY, -(floors - 1) * CityKit.FLOOR))
+		if not over:
+			for bay in ceili(bays):
+				_lay(CityKit.strip(CityKit.Strip.LEDGE, burnt, bay),
+						foot + Vector2(bay * CityKit.BAY, -floors * CityKit.FLOOR))
 
 ## Five bays and a half, three floors: a shop, two windows, a door, a window, the half bay.
-func _house(foot: Vector2i, late: bool) -> void:
-	var half := int(CityKit.HALF_BAY)
-	for x: int in [0, 256]:
-		_lay(CityKit.bricks(), Vector2(foot) + Vector2(x, 0), 0, 256 if x == 0 else 64 + half,
-				Color("b08a5c") if not late else Color("a3746a"))
-	for bay in 6:
-		var at := Vector2(foot) + Vector2(bay * CityKit.BAY, 0)
-		var wide := half if bay == 5 else -1
-		_lay(CityKit.strip(CityKit.Strip.FOOT), at, 0, wide)
-		for level: int in [1, 2]:
-			_lay(CityKit.strip(CityKit.Strip.BAND), at - Vector2(0, (level - 1) * CityKit.FLOOR), 0, wide)
-			if bay < 5:
-				var look := (bay * 5 + level * 3) % 12 as CityKit.WindowLook
-				if late and bay in [1, 3]:
-					look = CityKit.WindowLook.BOARDED if level == 1 else CityKit.WindowLook.BROKEN
-				if bay in [3, 4]:
-					look = CityKit.WindowLook.DARK_PLANT if not late else look
-				_lay(CityKit.window(look, false), at - Vector2(0, level * CityKit.FLOOR))
-		_lay(CityKit.strip(CityKit.Strip.LEDGE), at - Vector2(0, 3 * CityKit.FLOOR), 0, wide)
+func _house(foot: Vector2, late: bool) -> void:
+	_wall(foot, 5.5, 3, Color("b08a5c") if not late else Color("a3746a"), false, [true, false])
+	var top: Array[CityKit.Part] = []
+	for level: int in [1, 2]:
+		for bay in 5:
+			var look := (bay * 5 + level * 3) % 12 as CityKit.WindowLook
+			if late and bay in [1, 3]:
+				look = CityKit.WindowLook.BOARDED if level == 1 else CityKit.WindowLook.BROKEN
+			if not late and bay in [3, 4] and not CityKit.stands_behind_an_escape(look):
+				look = CityKit.WindowLook.DARK_PLANT
+			if level == 2:
+				top.append(CityKit.window(look, false))
+			else:
+				_lay(CityKit.window(look, false), foot + Vector2(bay * CityKit.BAY, -level * CityKit.FLOOR))
+	_ledge(foot, 5.5, 3, false, top)
 	var shop := CityKit.shop(CityKit.Goods.CAFE, CityKit.Trade.SHUT if late else CityKit.Trade.AWNING)
 	var window := CityKit.window(CityKit.WindowLook.BROKEN if late else CityKit.WindowLook.LIT_LAMP, true)
 	var boarded := CityKit.window(CityKit.WindowLook.BOARDED if late else CityKit.WindowLook.DARK_CAT, true)
 	var x := 0.0
 	var before: CityKit.Part = null
 	for part: CityKit.Part in [shop, window, boarded, CityKit.door(CityKit.Door.BLUE)]:
-		var at := Vector2(foot) + Vector2(x, 0)
+		var at := foot + Vector2(x, 0)
 		_lay(part, at)
 		if before != null and CityKit.a_sheet_fits_between(before, part):
 			_lay(CityKit.sheet(CityKit.Sheet.RULES), at)
@@ -66,21 +116,47 @@ func _house(foot: Vector2i, late: bool) -> void:
 		x += part.bays() * CityKit.BAY
 		before = part
 	if not late:
-		var over := Vector2(foot) + Vector2(3 * CityKit.BAY, 0)
+		var over := foot + Vector2(3 * CityKit.BAY, 0)
 		_lay(CityKit.escape(CityKit.Escape.LOWEST), over - Vector2(0, CityKit.FLOOR))
 		_lay(CityKit.escape(CityKit.Escape.FLIGHT_WITH_A_POT), over - Vector2(0, 2 * CityKit.FLOOR))
 		_lay(CityKit.escape(CityKit.Escape.TO_THE_ROOF), over - Vector2(0, 2 * CityKit.FLOOR))
 
+## A burnt house: its windows by floor from the ground, -1 for none, and what stands on its ground floor from the
+## west, null for a bay left to its window.
+func _burnt(foot: Vector2, bays: float, windows: Array[Array], below: Array[CityKit.Part]) -> void:
+	var floors := windows.size()
+	var shop := not below.is_empty() and below[0] != null
+	_wall(foot, bays, floors, Color("786959"), true, [shop, false])
+	var top: Array[CityKit.Part] = []
+	for level in floors:
+		for bay in windows[level].size():
+			var look: int = windows[level][bay]
+			var part: CityKit.Part = null if look < 0 else CityKit.window(look as CityKit.WindowLook, level == 0)
+			if level == floors - 1:
+				top.append(part)
+			elif part != null:
+				_lay(part, foot + Vector2(bay * CityKit.BAY, -level * CityKit.FLOOR))
+	_ledge(foot, bays, floors, true, top)
+	var x := 0.0
+	for part in below:
+		if part != null:
+			_lay(part, foot + Vector2(x, 0))
+		x += CityKit.BAY * (part.bays() if part != null else 1)
+
 ## Her door, steps, gardens and their shadow, before a wall of one floor.
-func _hers(foot: Vector2i) -> void:
-	var wall := Vector2(foot) - Vector2(0, CityKit.FLOOR)
-	for x: int in [0, 256]:
-		_lay(CityKit.bricks(), wall + Vector2(x, 0), 0, 256 if x == 0 else 64, Color("9a6a55"))
+func _hers(foot: Vector2) -> void:
+	var wall := foot - Vector2(0, CityKit.FLOOR)
+	_west = foot.x
+	_wide = 5.0 * CityKit.BAY
+	for x: int in [0, 4]:
+		_lay_bricks(wall + Vector2(x * CityKit.BAY, 0), 1, Color("9a6a55"))
 	for bay: int in [0, 1, 3, 4]:
 		_lay(CityKit.window(CityKit.WindowLook.LIT_BOOKS if bay == 1 else CityKit.WindowLook.DARK_DRAWN, true),
 				wall + Vector2(bay * CityKit.BAY, 0))
-	_lay(CityKit.her_gardens_shadow(), Vector2(foot), 0, -1, Color(0.12, 0.1, 0.16, 0.35))
+	_west -= 40.0  # what stands before the house is not cut at its ends
+	_wide += 80.0
+	_lay(CityKit.her_gardens_shadow(), foot, Color(0.12, 0.1, 0.16, 0.35))
 	_lay(CityKit.her_door(false, false), wall + Vector2(2 * CityKit.BAY, 0))
-	_lay(CityKit.her_garden(false), Vector2(foot))
-	_lay(CityKit.her_garden(true), Vector2(foot) + Vector2(3 * CityKit.BAY, 0))
-	_lay(CityKit.her_steps(), Vector2(foot) + Vector2(2 * CityKit.BAY, 0))
+	_lay(CityKit.her_garden(false), foot)
+	_lay(CityKit.her_garden(true), foot + Vector2(3 * CityKit.BAY, 0))
+	_lay(CityKit.her_steps(), foot + Vector2(2 * CityKit.BAY, 0))

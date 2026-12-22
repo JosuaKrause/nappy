@@ -1,5 +1,6 @@
 """Renders the parts of a front that the fronts' first folder has not: torn sheets, the resistance's signs on shutters,
-on boards and on paper, and a house window boarded up and one with its panes broken.
+on boards and on paper, a house window boarded up and one with its panes broken, the burnt windows of a floor right
+under the roof's ledge behind bars and tall, a public building's portico after a fire, and the line down a house's side.
 
 Run by Blender, with no window and nothing installed beside it, from the root of the repository:
 
@@ -7,12 +8,12 @@ Run by Blender, with no window and nothing installed beside it, from the root of
         --python missing.py -- --out DIR --today DIR [--only NAME ...] [--card]
 
 The walls, the sheets, the signs, the shops and the windows are those of `azure-lynx-all-the-fronts-2026-12-19`, run
-from there and changed in nothing; `make.py` of that folder says where each part's ground point is. DIR gets NAME.png
-at the game's size and `missing.json`, the ground point of each on its picture.
+from there and changed in nothing. DIR gets NAME.png at the game's size; `places.py` says where each part's ground point
+is on its picture.
 """
 
 import argparse
-import json
+import math
 import sys
 from pathlib import Path
 
@@ -27,12 +28,12 @@ import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
 import posters  # noqa: E402
-from drawing import blend, save  # noqa: E402
-from fronts import SASH  # noqa: E402
-from shut import RAW, shards  # noqa: E402
+import numpy as np  # noqa: E402
+from drawing import blend, save, up  # noqa: E402
+from fronts import BAY, BRASS_DARK, SASH, STONE, boards, room  # noqa: E402
+from shut import CHAR, CHAR_DARK, CHAR_LIGHT, RAW, flames_left, shards  # noqa: E402
 
 PAIRS = range(len(graffiti.PAIRS))
-WINDOW_FOOT, SHEET_FOOT = [0, 66], [-16, 54]
 
 
 class GivenUp(houses.Window):
@@ -88,6 +89,72 @@ def windows():
     return made
 
 
+# The soot of `window_burnt_top`, so low that it ends on the ledge.
+SHORT_SOOT, BURNT_WINDOW = 12.5, (0, 64 + 2, (64, 88))
+
+
+def burnt_under_the_ledge():
+    """The burnt windows of a floor right under the roof's ledge that `make.py` has not: that of a house of one floor,
+    behind its bars, and a tall one."""
+    made = {}
+    for name, kind, hole, barred in (
+        ("window_burnt_top_bars", houses.Window, make.WINDOW_HOLE, True),
+        ("window_tall_burnt_top", houses.TallWindow, make.TALL_HOLE, False),
+    ):
+        build = make.bay(
+            lambda s, k=kind, b=barred: houses.burnt_window(k, SHORT_SOOT, b)(s, make.MIDDLE, 1), hole
+        )
+        made[name] = (build, *BURNT_WINDOW)
+    return made
+
+
+class BurntPortico(houses.Portico):
+    """The portico after a fire: its stone black, one leaf of its doors gone and one charred, the hall burnt out behind
+    them, and soot on the wall over its pediment, where the smoke came out of the porch."""
+
+    def __init__(self, scene, middle):
+        super().__init__(scene, middle)
+        houses.burnt_colors(scene, {*RAW, "8fa0a3", CHAR, CHAR_LIGHT, CHAR_DARK}, 0.5)
+        scene.dx = middle
+        flames_left(scene, -40, 40, up(66), 46.0, ((-22, 17, 0.72), (3, 22, 1.0), (25, 15, 0.8)))
+        scene.dx = 0.0
+
+    def doors(self):
+        scene, y, z0 = self.scene, self.DEEP, 7.4
+        top = z0 + up(48) - 1
+        room(scene, -18, 18, y + 5, y + 40, z0, top + 12, CHAR, CHAR_DARK, 0, boards(-18, 18, y + 5, y + 40, z0))
+        for a, b in (((-13, y + 9, z0 + 2), (6, y + 26, z0 + 50)), ((2, y + 8, z0 + 2), (-9, y + 30, z0 + 40))):
+            scene.thing(3, 2)
+            scene.tube([a, b], 1.7, CHAR_LIGHT, 4)
+        scene.thing(4, 2)
+        scene.frame(-19.5, 19.5, z0, top + 12.0, y - 2.0, y + 5, (3.5, 3.5, 0, 3.0), STONE, 0.4)
+        scene.thing(3, 1)
+        scene.box((-16, y + 0.4, top), (16, y + 2.4, top + 1.6), CHAR, 0.2)
+        shards(scene, -15, 15, top + 2.0, top + 8.8, y + 1.4, 6, 5)
+        # The leaf that stands, charred through at its head.
+        scene.thing(4, 2)
+        scene.box((0.4, y + 0.6, z0), (15.9, y + 2.4, top - 7.0), CHAR_LIGHT, 0.2)
+        for low, high in ((2.0, 17.0), (19.0, 39.0)):
+            scene.panel(2.2, 14.1, z0 + low, z0 + high, y - 0.4, 1.0, CHAR, CHAR_DARK)
+        scene.thing(2, 1)
+        ring = [(4.5 + 1.5 * math.cos(math.tau * k / 14), y - 1.0, z0 + 29.0 + 1.6 * math.sin(math.tau * k / 14))
+                for k in range(15)]  # fmt: skip
+        scene.tube(ring, 0.36, BRASS_DARK, 7)
+
+
+def portico():
+    burnt = make.bay(lambda s: BurntPortico(s, BAY), BurntPortico.hole(BAY), 2 * BAY)
+    return {"portico_burnt": (burnt, 8, -12, (112, 132))}
+
+
+EDGE = (51, 45, 51)  # the line `sheets.py` of the first folder draws down each side of a house
+
+
+def edge():
+    """That line, a floor of it: one pixel wide, the same at both ends of a house and on a burnt one."""
+    return np.concatenate([np.tile(np.array(EDGE) / 255.0, (64, 1, 1)), np.ones((64, 1, 1))], axis=2)
+
+
 def torn_sheets(today):
     """Each of the six sheets with each of the game's three tears."""
     made = {}
@@ -122,12 +189,14 @@ def main():
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     options = parser.parse_args(argv)
     kit.Rendered.CARD = options.card
-    parts, sprayed = windows() | torn_sheets(options.today), signs()
+    parts, sprayed = windows() | burnt_under_the_ledge() | portico() | torn_sheets(options.today), signs()
     make.SIGNS.update(sprayed)
-    unknown = set(options.only or ()) - {*parts, *sprayed}
+    unknown = set(options.only or ()) - {"edge", *parts, *sprayed}
     if unknown:
         parser.error(f"no such part: {', '.join(sorted(unknown))}")
     options.out.mkdir(parents=True, exist_ok=True)
+    if options.only is None or "edge" in options.only:
+        save(edge(), options.out / "edge.png")
     for name, (build, west, foot, size) in parts.items():
         if options.only is None or name in options.only:
             save(kit.Part(build(), west, foot, size, options.out, options.samples).small, options.out / f"{name}.png")
@@ -136,9 +205,6 @@ def main():
         if options.only is None or name in options.only:
             save(make.sprayed(name, options.today, options.out, options.samples), options.out / f"{name}.png")
             print("made", name, flush=True)
-    table = {name: WINDOW_FOOT if name.startswith("window") else SHEET_FOOT for name in parts}
-    table |= {name: list(graffiti.place(sign)[1]) for name, (_what, sign, _pair) in sprayed.items()}
-    (options.out / "missing.json").write_text(json.dumps(table, indent=1) + "\n")
 
 
 if __name__ == "__main__":
