@@ -1004,8 +1004,9 @@ the park's centre and the junctions the route passes back to the one it leaves t
 at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs
 along a street or straight across to one, never diagonally** (inbox #2579 in plush-magpie): out of the park straight to
 the street beside it, along that to the junction on the park's near corner where the route ends, home by the lesson
-streets, along her own street until it is level with her door, then straight up or down to the door. Its corners are
-quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk. A tap or a key skips to her stepping out. It is an **experiment**:
+streets, along her own street until it is level with her door, then straight up or down to the door. Its corners at the junctions are
+quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk; the last one, from her street to her
+door, is square, along and then up. A tap or a key skips to her stepping out. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus`, `Main._play_the_opening_shot()`; the door's sequence stays, since every day
 opens it), with no flag.

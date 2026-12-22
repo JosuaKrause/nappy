@@ -6,13 +6,17 @@ extends RefCounted
 ## viewport's current camera) and a door opening that records what it is told and steps her out when
 ## the suite says (`tests/fake_door_opening.gd`; the door's own beats are `tests/test_door_opening.gd`'s),
 ## so the camera the shot makes current, the view it hands back, what it asks of the door opening and
-## what it says when are what the game sees.
+## what it says when are what the game sees. One case reads a generated map, as plain data and with no city
+## built: that the way of a real one ends in the corner to her door is the generator's to give.
 
+const MapCache := preload("res://tests/city_map_cache.gd")
 const FakeDoorOpening := preload("res://tests/fake_door_opening.gd")
 
 func run(t: TestRunner) -> void:
 	_test_the_line_runs_from_the_park_back_along_the_route(t)
-	_test_the_camera_comes_to_her_door_along_its_street_and_turns_without_a_jerk(t)
+	_test_the_camera_turns_at_a_junction_and_squares_the_corner_to_her_door(t)
+	_test_the_last_corner_is_square_in_a_generated_city(t)
+	_test_a_way_level_with_her_door_has_no_corner_to_make(t)
 	await _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t)
 	_test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
@@ -51,16 +55,65 @@ func _diagonal_legs(line: Array[Vector2]) -> int:
 		found += int(minf(leg.x, leg.y) > 0.01)
 	return found
 
-## **The camera goes along her street until it is level with her door, then straight to it** (inbox #2579),
-## and takes each corner as a turn: read off where the shot says its camera is on every tick of its way, it
-## moves along one axis but for the corners, never turns by more than a few degrees between two ticks, and
-## keeps its pace through them.
-func _test_the_camera_comes_to_her_door_along_its_street_and_turns_without_a_jerk(t: TestRunner) -> void:
-	var hers := _her_camera(t, Vector2(1500.0, 700.0), Vector2.ZERO)
-	var shot := _shot(t)
-	var door := _door(t)
+## **The camera goes along her street until it is level with her door, then straight to it, round a square
+## corner** (inbox #2579 in plush-magpie; the player of a rounded one: "don't smooth out the turn in the end. go
+## first horizontally to the door -- then vertically"), and takes a junction's corner as a turn: read off where
+## the shot says its camera is on every tick of its way.
+func _test_the_camera_turns_at_a_junction_and_squares_the_corner_to_her_door(t: TestRunner) -> void:
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.0, 900.0)]
-	shot.begin(hers, line, door)
+	var places := _places_of_the_way(t, line, Vector2(1500.0, 700.0))
+	var tick := OpeningShot.TRAVEL_SPEED / float(Engine.physics_ticks_per_second)
+	var in_the_turn := 0
+	var sharpest := 0.0
+	for i in range(1, places.size() - 1):
+		if places[i + 1].x > 750.0:
+			break
+		in_the_turn += int(places[i].x > 0.01 and places[i].y < 899.99)
+		sharpest = maxf(sharpest, absf((places[i] - places[i - 1]).angle_to(places[i + 1] - places[i])))
+	t.check(in_the_turn > 2 and rad_to_deg(sharpest) < 20.0,
+			"it takes the junction's corner as a turn, no two ticks of it sharp (%d ticks, %.0f degrees at most)"
+			% [in_the_turn, rad_to_deg(sharpest)])
+	_check_the_last_corner(t, places, Vector2(1500.0, 900.0), tick, "on a hand-laid way")
+
+## The same corner at the end of the way of a generated city, whose streets, route and door are the ones the
+## game's shot has: the one thing the hand-laid way cannot say is that a real one ends with it.
+func _test_the_last_corner_is_square_in_a_generated_city(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var line := OpeningShot.line_for(TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST), map.lattice())
+	var door := map.stepping_out_position()
+	t.check(absf(line[line.size() - 1].x - door.x) > 100.0, "the way comes along her street to her door")
+	_check_the_last_corner(t, _places_of_the_way(t, line, door), Vector2(door.x, line[line.size() - 1].y),
+			OpeningShot.TRAVEL_SPEED / float(Engine.physics_ticks_per_second), "in a generated city")
+
+## A way that comes up to her door level with it has no corner there, and the junction before it stays a turn.
+func _test_a_way_level_with_her_door_has_no_corner_to_make(t: TestRunner) -> void:
+	var line: Array[Vector2] = [Vector2(0.0, 900.0), Vector2(1500.0, 900.0)]
+	var places := _places_of_the_way(t, line, Vector2(1500.0, 200.0))
+	var off := places.filter(func(at: Vector2) -> bool: return at.x < 1499.99 and at.y < 899.99)
+	t.check(places.size() > 10 and off.is_empty() and places[places.size() - 1].x == 1500.0,
+			"it goes straight up to the door (%d places off its two legs)" % off.size())
+
+## That `places`, a tick apart, run along her street to `corner` and straight on from there, neither cutting it
+## nor stopping at it.
+func _check_the_last_corner(t: TestRunner, places: Array[Vector2], corner: Vector2, tick: float, where: String) -> void:
+	var after := places.filter(func(at: Vector2) -> bool: return absf(at.y - corner.y) > 0.01 and absf(at.x - corner.x) < 0.01)
+	var last: Array[Vector2] = places.slice(places.size() - after.size() - 12)
+	var cut := last.filter(func(at: Vector2) -> bool: return absf(at.x - corner.x) > 0.01 and absf(at.y - corner.y) > 0.01)
+	t.check(after.size() > 2 and cut.is_empty(),
+			"%s it runs along her street to level with her door, then straight to it (%d of the last %d places are on neither)"
+			% [where, cut.size(), last.size()])
+	var shortest := INF
+	for i in range(1, last.size()):
+		var moved := (last[i] - last[i - 1]).abs()
+		shortest = minf(shortest, moved.x + moved.y)
+	t.check(shortest > tick * 0.98, "%s it does not stop or slow at the corner (%.1f px a tick at least, of %.1f)" % [where, shortest, tick])
+
+## Where the camera is on every tick of its way along `line` to her camera's view at `door`.
+func _places_of_the_way(t: TestRunner, line: Array[Vector2], door: Vector2) -> Array[Vector2]:
+	var hers := _her_camera(t, door, Vector2.ZERO)
+	var shot := _shot(t)
+	var opening := _door(t)
+	shot.begin(hers, line, opening)
 	var step := 1.0 / float(Engine.physics_ticks_per_second)
 	var places: Array[Vector2] = []
 	var at := OpeningShot.REST_SECONDS
@@ -68,25 +121,10 @@ func _test_the_camera_comes_to_her_door_along_its_street_and_turns_without_a_jer
 	while at < arrives - step:
 		places.append(shot.camera_point_in(at))
 		at += step
-	var along_no_axis := 0
-	var sharpest := 0.0
-	var slowest := INF
-	for i in range(1, places.size()):
-		var moved := places[i] - places[i - 1]
-		slowest = minf(slowest, moved.length())
-		along_no_axis += int(minf(absf(moved.x), absf(moved.y)) > 0.01)
-		if i > 1:
-			sharpest = maxf(sharpest, absf(moved.angle_to(places[i - 1] - places[i - 2])))
-	var in_a_corner := PI * 0.5 * OpeningShot.CORNER_RADIUS / OpeningShot.TRAVEL_SPEED / step
-	t.check(along_no_axis > 0 and float(along_no_axis) <= 2.0 * (in_a_corner + 2.0),
-			"it moves along one axis but in its two corners (%d of %d ticks)" % [along_no_axis, places.size()])
-	t.check(rad_to_deg(sharpest) < 20.0, "no two ticks turn it sharply (%.0f degrees)" % rad_to_deg(sharpest))
-	t.check(slowest > OpeningShot.TRAVEL_SPEED * step * 0.98, "and it keeps its pace through them (%.1f px a tick)" % slowest)
-	t.check(absf(places[places.size() - 1].x - 1500.0) < 0.01,
-			"it comes to her door straight up or down, level with it (%s)" % places[places.size() - 1])
 	shot.free()
-	door.free()
+	opening.free()
 	hers.free()
+	return places
 
 ## A camera standing for hers, in the tree and current, standing at `at` and looking `lead` ahead
 ## of it, as hers looks ahead of her once she has walked on, its screen centre worked out. With the look-ahead, where it stands and what it shows are two

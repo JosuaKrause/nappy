@@ -2,7 +2,7 @@ class_name OpeningShot
 extends Node
 ## Day 1's opening shot, an experiment the player tries before it is kept (`docs/MECHANICS.md`,
 ## "The opening shot"): the camera cuts to the tutorial park, rests there once the picture is whole, follows the
-## tutorial route back at one speed to her door, along the streets with its corners rounded, her door opens, she steps out, and the door shuts behind her
+## tutorial route back at one speed to her door, along the streets with the corners at its junctions rounded, her door opens, she steps out, and the door shuts behind her
 ## as she walks on *(inbox #2081 in dappled-otter: "the door should open, then the player should
 ## spawn, and the door should close again")*; a tap or a key skips to her stepping out.
 ## `finished` says when play may begin, `closed` when the door has shut and the shot has nothing
@@ -59,7 +59,7 @@ const REST_SECONDS := 2.0
 ## #2493 in mossy-lark: "the travel time shouldn't be fixed -- the speed should be")*. A little over three times
 ## her walk, the player's pick from two speeds: what stands on the way is in the picture for about a second and a half.
 const TRAVEL_SPEED := 300.0
-## How wide the camera takes a corner of its way, in px, and in how many straight pieces.
+## How wide the camera takes a corner at a junction, in px, and in how many straight pieces.
 const CORNER_RADIUS := 120.0
 const CORNER_STEPS := 12
 ## The room kept beyond the ground a car can cover before the hand-over, in world pixels
@@ -117,8 +117,10 @@ static func line_for(route: TutorialRoute, lattice: StreetLattice) -> Array[Vect
 	line.insert(1, Vector2(line[1].x, line[0].y) if runs_up else Vector2(line[0].x, line[1].y))
 	return line
 
-## `line`, whose legs run along the axes, with each corner of it a quarter of a circle of `CORNER_RADIUS`, or
-## as wide as half its shorter leg allows, so the camera turns and does not jerk.
+## `line`, whose legs run along the axes, with each corner at a junction a quarter of a circle of
+## `CORNER_RADIUS`, or as wide as half its shorter leg allows, so the camera turns and does not jerk. **The last
+## corner, from her street to her door, stays square** *(the player, of the camera's way: "don't smooth out the
+## turn in the end. go first horizontally to the door -- then vertically")*.
 static func _rounded(line: Array[Vector2]) -> Array[Vector2]:
 	var rounded: Array[Vector2] = [line[0]]
 	for i in range(1, line.size() - 1):
@@ -126,7 +128,7 @@ static func _rounded(line: Array[Vector2]) -> Array[Vector2]:
 		var back := corner.direction_to(line[i - 1])
 		var on := corner.direction_to(line[i + 1])
 		var radius := minf(CORNER_RADIUS, 0.5 * minf(corner.distance_to(line[i - 1]), corner.distance_to(line[i + 1])))
-		if absf(back.dot(on)) > 0.5 or radius <= 0.0:
+		if i == line.size() - 2 or absf(back.dot(on)) > 0.5 or radius <= 0.0:
 			rounded.append(corner)
 			continue
 		var middle := corner + (back + on) * radius
@@ -146,7 +148,9 @@ func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, w
 	# of the door horizontally and then move vertically from there to get to the door")*.
 	var her_view := drawing.get_screen_center_position()
 	var way := line.duplicate()
-	way.append(Vector2(her_view.x, line[line.size() - 1].y))
+	# A way that is level with her door already has no corner to make.
+	if not is_equal_approx(line[line.size() - 1].x, her_view.x):
+		way.append(Vector2(her_view.x, line[line.size() - 1].y))
 	way.append(her_view)
 	_line = _rounded(way)
 	_reached = [0.0]
