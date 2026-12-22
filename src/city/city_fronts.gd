@@ -124,9 +124,7 @@ func present_block(block: Vector2i, state: CityState) -> void:
 ## normal camera on her doorstep, facing away down the street — turning to face the building
 ## brings it into frame (PLAYTEST-134, statement 4 revisited). Idempotent, so
 ## `ResistanceHappenings.start_day()` calling it every day from day 11 on costs nothing once it is
-## set. That building always has at least four floors (`City.HOME_BUILDING_WALL_ROWS` tiles of wall, four
-## floors at a floor of one tile), fixed rather than rolled, so there is no shorter front here for a
-## topmost floor to stand in for it.
+## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`), so the third is always there.
 func board_neighbor_window() -> void:
 	var building := _home_door_building()
 	if not building or building.neighbor_window_bay() >= 0:

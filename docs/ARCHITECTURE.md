@@ -161,10 +161,12 @@ src/
 	                      the city's fronts answer for the sidewalk before it
 	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
 	                      and hands it to every building, and no other reader of a front needs it
+	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
+	                      where and in what order; the building says what its front has
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
-	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	                      bays, openings and places for a sheet or a sign
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
-	                      it; nothing reads it yet
+	                      it
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -944,7 +946,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           of them, keeps no .import sidecar beside them and exports nothing
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
   tiles/                  ground tiles, 32x32 SVG
-  buildings/              facade and roof tiles, 32x32 SVG
+  buildings/              roof tiles, 32x32 SVG, and the power station
   rig/                    each parent carrying the baby, per direction
   props/                  trees, the swing frame, the bollard, the door
   events/                 one body per EventDef.Look
@@ -963,8 +965,9 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
   illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
-  illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
-  illustrated/front-fire/  the same fire for the openings of the modelled fronts; nothing draws it yet
+  illustrated/burning-building/  the smoke along a burning building's wall, computed by a fire simulation
+  illustrated/house-fronts/  the parts every house's front is put together from, rendered from Blender models
+  illustrated/front-fire/  the loops a building burns in, one for each opening of those fronts
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them

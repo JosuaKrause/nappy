@@ -1355,7 +1355,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
 		EventDef.Look.BURNING_BUILDING:
 			# The flame of a fire that burns where it stands. What burns on a building's front is
-			# the front's own size and not a picture's on its feet, so `BuildingFire.LOOPS` lists it.
+			# the front's own size and not a picture's on its feet, so `BuildingFire` lays it.
 			_collect(sources, [FLAME])
 		EventDef.Look.BURNT_SHELL:
 			# Nothing in the street — the building behind it is drawn burnt instead — so its one

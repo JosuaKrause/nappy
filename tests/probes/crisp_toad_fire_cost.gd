@@ -109,9 +109,10 @@ func _print_the_reach(t: TestRunner) -> void:
 			var reach := {}
 			var fire := BuildingFire.new(front)
 			for piece in fire.pieces():
-				var kind := String(piece.loop()).get_slice("_", 0)
+				var loop := piece.picture_at(0).rsplit("_", true, 1)[0]
+				var kind := loop.get_file().get_slice("_", 0)
 				reach[kind] = maxf(reach.get(kind, -INF),
-						piece.rect().position.x + _end_of(piece.loop()) - wall)
+						piece.rect().position.x + _end_of(loop) - wall)
 			for smoke in fire.smoke():
 				for i in smoke.outline().size():
 					reach["smoke"] = maxf(reach.get("smoke", -INF), smoke.outline()[i].x - wall)
@@ -126,12 +127,12 @@ func _print_the_reach(t: TestRunner) -> void:
 				% [kind, farthest[kind], past[kind]])
 
 ## How far into its picture a loop is seen, from the west, over its eight pictures.
-func _end_of(loop: StringName) -> float:
+func _end_of(loop: String) -> float:
 	if not _ends.has(loop):
 		var end := 0
-		for frame in BuildingFire.FRAMES:
+		for frame in KitFire.FRAMES:
 			var picture := Image.load_from_file(ProjectSettings.globalize_path(
-					"res://art/illustrated/burning-building/%s_%d.png" % [loop, frame]))
+					"res://art/%s_%d.png" % [loop, frame]))
 			for x in range(end, picture.get_width()):
 				for y in picture.get_height():
 					if picture.get_pixel(x, y).a > SEEN:

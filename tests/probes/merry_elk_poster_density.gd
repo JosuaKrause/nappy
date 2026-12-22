@@ -27,7 +27,7 @@ extends RefCounted
 ## **Its figures are stale when any of these changes**: `PosterWalls`' dawn (`DAWN_SHARE_ON_ROUTES`,
 ## `DAWN_SHARE_OFF_ROUTES`, `ACT_MORNING_SHARE`, `KIND_WEIGHTS`, `KIND_FIRST_DAY`, `OVERPASTE_SHARE`,
 ## `_sheets_for()`, the cells the dawn leaves free of a first sheet: `Graffiti.keeps_bare()`), what counts as a front (`PosterWalls._is_a_front()`, `Building.
-## blank_ground_floor_cells()`), the city generator (the lots and streets a wall stands on), the route
+## sheet_places()`), the city generator (the lots and streets a wall stands on), the route
 ## tree a dawn weighs by (`RouteTree`, `Corridor`) or `Tuning.VIEW_HALF_EXTENT`. Run it again and put
 ## the figures in a new folder under `docs/evidence/` (the last one is
 ## `docs/evidence/gentle-otter-poster-density-2026-12-13/`).

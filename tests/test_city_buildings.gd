@@ -732,7 +732,7 @@ func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, see
 		t.check(drawn.has(cell) and facade.has_a_tall_window(cell) == is_tall, "%s the window at %s as it is drawn" % [said, cell])
 	t.check(told.size() == drawn.size(), "%s every window (%d of %d)" % [said, told.size(), drawn.size()])
 	t.check(facade.shops().size() == front.shops().size(), "%s every shop" % said)
-	t.check(facade.entrance().has_area() != front.doors().is_empty(), "%s its door" % said)
+	t.check((facade.entrance() == Vector2.INF) == front.doors().is_empty(), "%s its door" % said)
 	var pieces := 0
 	for first in front.escapes():
 		pieces += front.escapes()[first].size()
@@ -822,7 +822,10 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 		var fire: EventInstance = fires[tile]
 		var facade := behind.facade()
 		var wall := city.map().tile_rect_to_world(behind.lot_rect())
-		# How many windows burn, each in one of the openings the front has.
+		# How many windows burn, each over the middle of one of the openings a fire burns in.
+		var middle := CityKit.window(CityKit.WindowLook.BURNT, false).openings()[0].get_center()
+		var to_burn: Array[Vector2i] = facade.windows().keys().filter(func(cell: Vector2i) -> bool:
+				return not facade.leaves_out_of_a_fire(cell))
 		var burning := 0
 		var past_the_end := false
 		for entry in DrawnEvent.shown(fire):
@@ -832,11 +835,11 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 			var rect := RecordingEventDrawer.rect_about(entry, fire)
 			rect.position += fire.global_position
 			var on_the_front := Rect2(rect.position - facade.foot(), rect.size)
-			burning += int(facade.windows().values().any(
-					func(opening: Rect2) -> bool: return on_the_front.has_point(opening.get_center())))
+			burning += int(to_burn.any(func(cell: Vector2i) -> bool:
+					return on_the_front.has_point(facade.windows()[cell] + middle)))
 			past_the_end = past_the_end or rect.position.x < wall.position.x \
 					or rect.end.x > wall.end.x + WINDOW_SMOKE_LEANS
-		if burning != facade.windows().size() or burning == 0:
+		if burning != to_burn.size() or burning == 0:
 			wrong_windows.append(tile)
 		if past_the_end:
 			spilled.append(tile)

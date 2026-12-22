@@ -1,7 +1,7 @@
 class_name GraffitiPlaces
 extends RefCounted
 ## **The run's list of the places the resistance's tags go, in the order they go up**, and the look
-## each one wears. Worked out once when a city is stood, from the candidate cells the poster walls
+## each one wears. Worked out once when a city is stood, from the candidate places the poster walls
 ## give (`PosterWalls.cells_for_tags()`), her door and the run's own `graffiti` stream, so the same
 ## seed gives the same list in every city of the run and nothing is saved. It holds no count:
 ## how many of the list stand is `Graffiti`'s, the one place that derives it.

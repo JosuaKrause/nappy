@@ -459,7 +459,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "burning-building",
-        "the burning building's fire and smoke (Blender simulates it, Godot draws its still parts)",
+        "the smoke along a burning building's wall (Blender simulates it, Godot draws its still parts)",
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
             _fire("pixels.py", "--seen", "{work}/fire-seen", *_out("fire-simulated")),
@@ -478,11 +478,9 @@ FAMILIES: tuple[Family, ...] = (
                 *_out("fire-merged"),
             ),
         ),
-        # The `glow_` loops it also writes are its parts and not the game's.
-        tuple(
-            Take(f"fire-merged/{loop}_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),))
-            for loop in ("window", "smoke", "roof", "door", "shop")
-        ),
+        # The windows, the roof, the door and the shop it also writes fit fronts of a tile a bay: the game's are
+        # `front-fire`'s.
+        (Take("fire-merged/smoke_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),)),),
         ("burning-building/*.png",),
     ),
 )

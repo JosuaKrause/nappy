@@ -8,41 +8,27 @@ extends RefCounted
 ## **Every piece is one loop of eight pictures** at ten a second, whose last goes on into its first:
 ## the light on the wall, the burnt frame, the fire in the room and the flame are one picture, put
 ## together beforehand, so a window is drawn once. Pieces beside each other start at different
-## pictures, so nothing burns in step. The pictures are `art/illustrated/burning-building/`, made from
-## a simulated fire by `docs/evidence/burning-building-fire-2026-12-14/`, whose `whole.py` is where
-## these rules come from; the front in its `clip-2.webp` is the fire the player said yes to, and this
-## stands the same one on the same front.
+## pictures, so nothing burns in step. **Which loop each part of a front burns with, and where it lies on
+## the part, is `KitFire`'s**; which windows burn with which flame, the hole in the roof and the smoke are
+## this class's, by the rules of the fire the player said yes to (`docs/GRAPHICS.md`, "The fire in the new
+## fronts"). The smoke's strip is `art/illustrated/burning-building/`.
 ##
-## Places are measured from the front's foot, as the facade's are, and every one is the facade's: where a
-## window, a door or a shop is drawn, and where the wall begins and ends. What is drawn over them is as
+## Places are measured from the front's foot, as the facade's are, and every one is the facade's: the ground
+## point of each window, door and shop, and where the wall begins and ends. What is drawn over them is as
 ## large as its own pictures, so nothing here counts a bay, a floor or a tile.
 
-## How many pictures a loop has, and how many it shows in a second.
-const FRAMES := 8
+## How many pictures of a loop a fire shows in a second.
 const PICTURES_A_SECOND := 10.0
 
-const _FOLDER := "illustrated/burning-building/"
+## The smoke's strip, and the point of it that lies on the head of the wall.
+const _SMOKE := "illustrated/burning-building/smoke_%d"
+const _SMOKE_POINT := Vector2(0.0, 120.0)
 
-## Every loop, with the point of its pictures that is put in place: for a window the top-left corner
-## of the window's own picture, for the smoke the head of the wall, for the roof the hole, and for what
-## burns on the ground floor the top-left corner of the door or the shop.
-const LOOPS: Dictionary[StringName, Vector2] = {
-	&"window_a": Vector2(-1, 34), &"window_b": Vector2(-1, 34), &"window_c": Vector2(-1, 14),
-	&"window_alight": Vector2(-1, 7),
-	&"window_tall_a": Vector2(-1, 30), &"window_tall_b": Vector2(-1, 30),
-	&"window_tall_c": Vector2(-1, 10), &"window_tall_alight": Vector2(-1, 4),
-	&"smoke": Vector2(0, 120), &"roof": Vector2(23, 91),
-	&"door": Vector2(0, 42), &"shop": Vector2(0, 42),
-}
-
-## How high the picture of a door or a shop is, from the ground line it stands on.
-const _GROUND_FLOOR_HEIGHT := 36.0
-
-# What burns on the roof: how far west of the middle of the front and how far over the wall's head the
-# hole is, how far its picture's foot reaches to each side of it, and what room it needs.
-const _HOLE := Vector2(-6.0, -34.0)
-const _HOLE_WEST := 24.0
-const _HOLE_EAST := 22.0
+# What burns on the roof: how far west of the middle of the front the hole is, how far its picture's
+# foot reaches to each side of it, and what room it needs.
+const _HOLE_ASIDE := -6.0
+const _HOLE_WEST := 33.0
+const _HOLE_EAST := 31.0
 const _HOLE_STEP := 8.0
 const _HOLE_LEAST_WIDTH := 96.0
 const _HOLE_LEAST_ROWS := 2
@@ -56,7 +42,7 @@ const _STRIP := 160.0
 const _COLUMN := 80.0
 const _NARROWEST := 48.0
 const _ROOF_WEST := 34.0
-const _ROOF_EAST := 26.0
+const _ROOF_EAST := 35.0
 const _LEANS_OVER := 14.0
 const _SMOKE_SINKS := 4.0
 ## How far the smoke leans for each pixel it rises, and how far each end of it fades.
@@ -68,18 +54,15 @@ const _QUIET_FROM := 6
 
 ## One loop standing at one place, whose picture fills `rect`.
 class Piece extends RefCounted:
-	var _loop: StringName
+	var _loop: KitFire.Loop
 	var _rect: Rect2
 	var _starts_at: int
 
-	func _init(loop: StringName, at: Vector2, starts_at: int) -> void:
+	## `loop` with its point at `at`.
+	func _init(loop: KitFire.Loop, at: Vector2, starts_at: int) -> void:
 		_loop = loop
-		_rect = Rect2(at - LOOPS[loop], EventPictures.native_size(BuildingFire._picture_of(loop, 0)))
+		_rect = Rect2(at - loop.ground_point(), EventPictures.native_size(String(loop.picture(0))))
 		_starts_at = starts_at
-
-	## Which loop it is, one of `LOOPS`.
-	func loop() -> StringName:
-		return _loop
 
 	## Where its picture is laid.
 	func rect() -> Rect2:
@@ -87,7 +70,7 @@ class Piece extends RefCounted:
 
 	## The picture it shows `step` pictures into the fire.
 	func picture_at(step: int) -> String:
-		return BuildingFire._picture_of(_loop, step + _starts_at)
+		return String(_loop.picture(step + _starts_at))
 
 ## One part of a stretch of smoke that is drawn at once: the part of the strip laid into `rect()`
 ## that is inside `outline()`, at `shares()` of its own strength at each corner, so that the ends of
@@ -119,22 +102,19 @@ class Smoke extends RefCounted:
 
 	## The picture it shows `step` pictures into the fire.
 	func picture_at(step: int) -> String:
-		return BuildingFire._picture_of(&"smoke", floori(step / 2.0) + _starts_at)
+		return BuildingFire._smoke_picture(floori(step / 2.0) + _starts_at)
 
 var _smoke: Array[Smoke] = []
 var _pieces: Array[Piece] = []
-## How wide a window's loop and a door's are; a shop's is twice that.
-const _WINDOW := 32.0
-
 var _standing_out: Array[HouseFront.Laid] = []
 
 func _init(facade: BuildingFacade) -> void:
 	var hole := _hole_in(facade)
 	_lay_the_smoke(facade, hole)
 	if hole != Vector2.INF:
-		_pieces.append(Piece.new(&"roof", hole, 0))
+		_pieces.append(Piece.new(KitFire.roof(), hole, 0))
 	_light_the_ground_floor(facade)
-	_light_the_windows(facade)
+	_light_the_windows(facade, hole)
 	_standing_out = facade.standing_out()
 
 # --------------------------------------------------------------------- asked for ---
@@ -150,7 +130,8 @@ func pieces() -> Array[Piece]:
 	return _pieces
 
 ## What of the building stands in front of the fire and is drawn again over it: a fire escape,
-## which hangs before the windows that burn, and a portico.
+## which hangs before the windows that burn. A portico is not: the loop in it is only what is open between
+## its columns.
 func standing_out() -> Array[HouseFront.Laid]:
 	return _standing_out
 
@@ -168,55 +149,57 @@ func box() -> Rect2:
 static func step_at(age: float) -> int:
 	return floori(age * PICTURES_A_SECOND)
 
-## The name picture `frame` of a loop is baked under, counted round the loop.
-static func _picture_of(loop: StringName, frame: int) -> String:
-	return "%s%s_%d" % [_FOLDER, loop, posmod(frame, FRAMES)]
+## The name picture `frame` of the smoke's strip is baked under, counted round the loop.
+static func _smoke_picture(frame: int) -> String:
+	return _SMOKE % posmod(frame, KitFire.FRAMES)
 
 # ------------------------------------------------------------------- the windows ---
 
-func _light_the_windows(facade: BuildingFacade) -> void:
+## A fire in every window but those a fire leaves out (`BuildingFacade.leaves_out_of_a_fire()`). Under the roof
+## no tall flame runs into the fire in the `hole`.
+func _light_the_windows(facade: BuildingFacade, hole: Vector2) -> void:
 	var windows := facade.windows()
 	var cells: Array[Vector2i] = windows.keys()
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return a.y > b.y if a.y != b.y else a.x > b.x)
 	for cell in cells:
-		var style := "window_tall" if facade.has_a_tall_window(cell) else "window"
-		var kind := _kind_of(cell, not windows.has(cell + Vector2i.RIGHT), cells.size() >= _QUIET_FROM)
-		_pieces.append(Piece.new(StringName("%s_%s" % [style, kind]), _in_the_middle_of(windows[cell], Vector2(_WINDOW, _WINDOW)),
-				3 * cell.x + 2 * cell.y))
+		if facade.leaves_out_of_a_fire(cell):
+			continue
+		var flame := _flame_in(cell, not windows.has(cell + Vector2i.RIGHT), cells.size() >= _QUIET_FROM)
+		if hole != Vector2.INF and cell.y == cells[0].y:
+			flame = KitFire.beside_the_hole(flame, hole.x - windows[cell].x)
+		var which := KitFire.Opening.BARRED if cell.y == 0 \
+				else KitFire.Opening.TALL if facade.has_a_tall_window(cell) else KitFire.Opening.PLAIN
+		_pieces.append(Piece.new(KitFire.window(which, flame), windows[cell], 3 * cell.x + 2 * cell.y))
 
 ## Which of the four window fires burns in the window `cell`, its bay and its floor: two big flames,
 ## a small one, and a window that only burns inside. What looks like chance and is always the same.
 ## **No big flame in the `last` window of a floor**, where the wall ends or another building's roof covers
 ## it, since the wind would carry it past the wall. A window that only burns inside never has another
 ## beside it or over it, and a front with few windows has none (`may_be_quiet`).
-static func _kind_of(cell: Vector2i, last: bool, may_be_quiet: bool) -> String:
+static func _flame_in(cell: Vector2i, last: bool, may_be_quiet: bool) -> KitFire.Flame:
 	if may_be_quiet and (2 * cell.x + 2 * cell.y + 3 * cell.x * cell.y) % 6 == 2:
-		return "alight"
+		return KitFire.Flame.INSIDE
 	if last:
-		return "c"
+		return KitFire.Flame.SMALL
 	var mixed := (cell.x * 7 + cell.y * 5 + cell.x * cell.x * 3 + cell.x * cell.y * 2) % 11
-	var kinds: Array[String] = ["a", "c", "b", "c"]
-	return kinds[(cell.x + 2 * cell.y + (1 if mixed > 7 else 0)) % 4]
+	var flames: Array[KitFire.Flame] = [KitFire.Flame.TALL, KitFire.Flame.SMALL, KitFire.Flame.TALL_TOO,
+			KitFire.Flame.SMALL]
+	return flames[(cell.x + 2 * cell.y + (1 if mixed > 7 else 0)) % 4]
 
 # -------------------------------------------------------------- the ground floor ---
 
 func _light_the_ground_floor(facade: BuildingFacade) -> void:
-	var lit := 0
+	if facade.entrance() != Vector2.INF:
+		_light(KitFire.door(), facade.entrance())
 	for shop in facade.shops():
-		_pieces.append(Piece.new(&"shop", _on_the_floor_of(shop, 2.0 * _WINDOW), 3 * lit))
-		lit += 1
-	if facade.entrance().has_area():
-		_pieces.append(Piece.new(&"door", _on_the_floor_of(facade.entrance(), _WINDOW), 3 * lit))
+		_light(KitFire.shop(), shop)
+	if facade.portico() != Vector2.INF:
+		_light(KitFire.porch(), facade.portico())
 
-## Where a loop `width` px wide burns in a door or a shop that is open at `opening`: in its middle, on the
-## ground.
-static func _on_the_floor_of(opening: Rect2, width: float) -> Vector2:
-	return Vector2(opening.get_center().x - width * 0.5, -_GROUND_FLOOR_HEIGHT)
-
-## Where a loop of `size` px burns in a window that is open at `opening`: its flames over the sill.
-static func _in_the_middle_of(opening: Rect2, size: Vector2) -> Vector2:
-	return Vector2(opening.get_center().x - size.x * 0.5, opening.end.y - size.y)
+## One way in burning with `loop`, out of step with those lit before it.
+func _light(loop: KitFire.Loop, at: Vector2) -> void:
+	_pieces.append(Piece.new(loop, at, 3 * _pieces.size()))
 
 # ---------------------------------------------------------------------- the roof ---
 
@@ -232,13 +215,13 @@ static func _hole_in(facade: BuildingFacade) -> Vector2:
 		return Vector2.INF
 	var west := widest.x + _HOLE_WEST
 	var east := widest.y - _HOLE_EAST
-	var middle := (widest.x + widest.y) * 0.5 + _HOLE.x
+	var middle := (widest.x + widest.y) * 0.5 + _HOLE_ASIDE
 	for away in ceili((east - west) / _HOLE_STEP) + 1:
 		for side: float in [-1.0, 1.0]:
 			var x := middle + side * away * _HOLE_STEP
 			if x >= west and x <= east \
 					and facade.roof_is_free(_HOLE_ROW, x - _HOLE_WEST, x + _HOLE_EAST):
-				return Vector2(x, facade.head() + _HOLE.y)
+				return Vector2(x, facade.head() - KitFire.HOLE_OVER_THE_HEAD)
 	return Vector2.INF
 
 # --------------------------------------------------------------------- the smoke ---
@@ -290,8 +273,8 @@ static func _sides_of(first: float, last: float, hole_x: float) -> Array[Vector2
 ## into the strip: cut where the strip begins again, and where an end begins to fade. The cuts of an
 ## end lean with the smoke; the part's own west edge is upright.
 func _lay_a_part(west: float, east: float, turn: float, foot: float, starts_at: int) -> void:
-	var size := EventPictures.native_size(_picture_of(&"smoke", 0))
-	var top := foot - LOOPS[&"smoke"].y
+	var size := EventPictures.native_size(_smoke_picture(0))
+	var top := foot - _SMOKE_POINT.y
 	var bottom := top + size.y
 	var fade := minf(_FADE, (east - west) * 0.5)
 	var bands: Array[Vector2] = [Vector2(west, west + fade), Vector2(west + fade, east - fade),

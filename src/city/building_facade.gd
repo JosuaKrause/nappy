@@ -1,8 +1,8 @@
 class_name BuildingFacade
 extends RefCounted
 ## **What shows on the front of one building**, as plain numbers: how wide and how high its wall
-## is, where another building's roof covers all of it, where each window stands, where its
-## entrance and its shops are, what stands out from the wall, and what stands on the roof. The
+## is, where another building's roof covers all of it, where each window, its door, its shops and its
+## portico stand, what stands out from the wall, and what stands on the roof. The
 ## building answers it (`Building.facade()`) and the city's fronts find the one behind a sidewalk
 ## (`CityFronts.facade_behind()`), for whatever is drawn over a front without being part of it: the
 ## burning building of day 3 (`BuildingFire`). A value: it says how the front stood when it was asked
@@ -10,9 +10,9 @@ extends RefCounted
 ##
 ## **Every place in it is measured from `foot()`**, the west end of the wall's ground line, x to the
 ## east and y down the screen, so a point of the wall has a negative y. The wall and the roof are
-## handed in lot tiles and answered in pixels, and a picture on the front is where it is drawn: how the
-## building divides its front into bays and floors (`FrontGrid`) is in none of it but the names of the
-## windows, so whatever is drawn over a front asks no grid of its own.
+## handed in lot tiles and answered in pixels, and a part of the front (`CityKit`) is told by where its ground
+## point lies: how the building divides its front into bays and floors (`FrontGrid`) is in none of it but the
+## names of the windows, so whatever is drawn over a front asks no grid of its own.
 
 const TILE := float(Tuning.TILE_SIZE)
 
@@ -21,10 +21,12 @@ var _wall_rows: int
 var _roof_rows: int
 var _open: Array[Vector2i] = []
 var _width := INF
-var _windows: Dictionary[Vector2i, Rect2] = {}
+var _windows: Dictionary[Vector2i, Vector2] = {}
 var _tall: Array[Vector2i] = []
-var _entrance := Rect2()
-var _shops: Array[Rect2] = []
+var _left_out: Array[Vector2i] = []
+var _entrance := Vector2.INF
+var _portico := Vector2.INF
+var _shops: Array[Vector2] = []
 var _standing_out: Array[HouseFront.Laid] = []
 var _roof_units: Array[Vector2i] = []
 
@@ -39,11 +41,13 @@ func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i])
 
 # ------------------------------------------------------------------- built with ---
 
-## The windows, each by its bay and floor with its opening in the wall, and which of
-## them are `tall`. The front as it stands: only the windows that are drawn.
-func with_windows(windows: Dictionary[Vector2i, Rect2], tall: Array[Vector2i]) -> BuildingFacade:
+## The windows, each by its bay and floor with its ground point, which of them are `tall`, and which are
+## `left_out` of a fire (`KitFire.leaves_out()`). The front as it stands: only the windows that are drawn.
+func with_windows(windows: Dictionary[Vector2i, Vector2], tall: Array[Vector2i],
+		left_out: Array[Vector2i]) -> BuildingFacade:
 	_windows = windows
 	_tall = tall
+	_left_out = left_out
 	return self
 
 ## A wall that ends `width` px from its foot. A lot over a street is no whole number of columns, so its last column
@@ -52,14 +56,19 @@ func ending_at(width: float) -> BuildingFacade:
 	_width = width
 	return self
 
-## An entrance door whose opening is `doorway`.
-func with_an_entrance(doorway: Rect2) -> BuildingFacade:
-	_entrance = doorway
+## An entrance door, by its ground point.
+func with_an_entrance(door: Vector2) -> BuildingFacade:
+	_entrance = door
 	return self
 
-## Its shops, by what is open of each, its door and its window in one.
-func with_shops(openings: Array[Rect2]) -> BuildingFacade:
-	_shops = openings
+## A public building's portico, by its ground point.
+func with_a_portico(portico_at: Vector2) -> BuildingFacade:
+	_portico = portico_at
+	return self
+
+## Its shops, by the ground point of each.
+func with_shops(shops_at: Array[Vector2]) -> BuildingFacade:
+	_shops = shops_at
 	return self
 
 ## What stands out from the wall, in the order it is drawn.
@@ -96,20 +105,28 @@ func open_wall() -> Array[Vector2]:
 		stretches.append(Vector2(_west_of(run.x), minf(run.y * TILE, _width)))
 	return stretches
 
-## Every window drawn on the wall: its bay and floor, and its opening.
-func windows() -> Dictionary[Vector2i, Rect2]:
+## Every window drawn on the wall: its bay and floor, the ground floor's floor being 0, and its ground point.
+func windows() -> Dictionary[Vector2i, Vector2]:
 	return _windows
 
 ## Whether the window at `cell`, its bay and floor, is a tall one, which reaches lower than the others.
 func has_a_tall_window(cell: Vector2i) -> bool:
 	return cell in _tall
 
-## The entrance door's opening, or an empty rectangle with none.
-func entrance() -> Rect2:
+## Whether a fire leaves the window at `cell` out: it stays on the wall as it is.
+func leaves_out_of_a_fire(cell: Vector2i) -> bool:
+	return cell in _left_out
+
+## The entrance door's ground point, `INF` with none.
+func entrance() -> Vector2:
 	return _entrance
 
-## What is open of each shop.
-func shops() -> Array[Rect2]:
+## The portico's ground point, `INF` with none.
+func portico() -> Vector2:
+	return _portico
+
+## The ground point of each shop.
+func shops() -> Array[Vector2]:
 	return _shops
 
 ## What stands out from the wall in front of its windows, in the order it is drawn.

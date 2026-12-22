@@ -12,11 +12,9 @@ enum Kind { LEADER, RULES, CURFEW, UNIFORM, WANTED }
 
 ## Where a pair of sheets stands on its cell when a newer one was pasted over an older one with an
 ## offset (`PosterState`'s `under`): the older one shifted `-side` and up, the newer one `+side`.
-## Eight pixels apart across, two up and down, which shows two fifths of the older 20px sheet — more
-## than a sliver, so it reads as pasted over rather than as a drawing glitch (PLAYTEST-123,
-## statement 31) — and keeps both inside their 32px cell with a gap on every side: the older sheet
-## spans x 2–22 and y 1–23, the newer x 10–30 and y 3–25, clear of the plinth from y 26. Stated for
-## `side` +1; `Building._draw_posters()` multiplies the x by the cell's own side.
+## Eight pixels apart across, two up and down, which shows more than a sliver of the older sheet, so it
+## reads as pasted over rather than as a drawing glitch (PLAYTEST-123, statement 31). Stated for `side` +1;
+## `Building` multiplies the x by the cell's own side.
 const UNDER_OFFSET := Vector2(-4.0, -2.0)
 const OVER_OFFSET := Vector2(4.0, 0.0)
 

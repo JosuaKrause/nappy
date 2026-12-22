@@ -17,6 +17,9 @@ extends RefCounted
 ##
 ## The models' own numbers lie beside the pictures (`places.json`), and the suite holds this table to them.
 
+## The atlas page all of its pictures are on.
+const ATLAS_GROUP := &"front_fire"
+
 ## How many pictures every loop has. The last goes on into the first.
 const FRAMES := 8
 
@@ -75,6 +78,12 @@ static func window(which: Opening, flame: Flame) -> Loop:
 		Opening.BARRED:
 			return Loop.new("window_barred_" + _FLAMES[flame], _WINDOW_POINTS[flame])
 	return Loop.new("window_" + _FLAMES[flame], _WINDOW_POINTS[flame])
+
+## Whether a window that shows `look` is left out of a fire: its boards, or the cage round its cooling machine on a ground
+## floor, stand out past the burnt frame, so a loop laid over them would show them unburnt at its edges.
+static func leaves_out(look: CityKit.WindowLook, on_the_ground_floor: bool) -> bool:
+	return look in [CityKit.WindowLook.BOARDED, CityKit.WindowLook.SEALED] \
+			or on_the_ground_floor and look == CityKit.WindowLook.DARK_COOLER
 
 ## The flame a window right under the roof has beside a burning hole there, `hole_from_the_bay` px east of the west end
 ## of the window's bay: `flame`, or the small one where a tall one would run over the fire in the hole and the two would

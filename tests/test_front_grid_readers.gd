@@ -98,7 +98,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 		drawn.sort()
 		told.sort()
 		if drawn != told or facade.shops().size() != front.shops().size() \
-				or facade.entrance().has_area() == front.doors().is_empty():
+				or (facade.entrance() == Vector2.INF) != front.doors().is_empty():
 			wrong.append("%s: the facade answers another front" % said)
 		building.free()
 	t.check(escapes > 0, "some of the fronts carry an escape (%d)" % escapes)
