@@ -56,9 +56,9 @@ signal car_patch_changed(patch: HeldGround)
 ## before moving the camera")*.
 const REST_SECONDS := 2.0
 ## How fast the camera travels back, in px a second along the way, so a longer route takes longer *(inbox
-## #2493 in mossy-lark: "the travel time shouldn't be fixed -- the speed should be")*. About four times her
-## walk, and slow enough for the streets it passes to be read.
-const TRAVEL_SPEED := 380.0
+## #2493 in mossy-lark: "the travel time shouldn't be fixed -- the speed should be")*. A little over three times
+## her walk, the player's pick from two speeds: what stands on the way is in the picture for about a second and a half.
+const TRAVEL_SPEED := 300.0
 ## How wide the camera takes a corner of its way, in px, and in how many straight pieces.
 const CORNER_RADIUS := 120.0
 const CORNER_STEPS := 12

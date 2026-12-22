@@ -1022,7 +1022,7 @@ opens it), with no flag.
 - **The camera rests on the park for `REST_SECONDS` (2 s), counted from when the picture is whole** (inbox #2355 in
   woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's `IN_SECONDS`
   first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels at one speed,
-  `TRAVEL_SPEED` (380 px a second, about four times her walk), however long the way is** (inbox #2493 in mossy-lark), so
+  `TRAVEL_SPEED` (300 px a second, a little over three times her walk), however long the way is** (inbox #2493 in mossy-lark), so
   a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. The door's own beats, `DoorOpening.OPEN_SECONDS` (0.5 s on her
   open door before she steps out) and `DoorOpening.CLOSE_SECONDS` (0.6 s from her stepping out to the
   door shutting, which play runs through), are held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,

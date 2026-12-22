@@ -1708,18 +1708,14 @@ func let_go_of_the_shot_cars() -> void:
 		_park(agent)
 
 ## **Puts every walker somewhere in the box as a morning does**, wherever it stands: for a cut of the view,
-## which hides it (the opening shot's first frame and its skip). The box has moved further than anybody
+## which hides it (a skip of the opening shot). The box has moved further than anybody
 ## walks, and the streets of the new picture would stand empty.
 func place_the_walkers_anew() -> void:
 	var placed := 0
-	# Only on the streets that cross the box: a walker put on the one beyond its edge would be out of it.
-	var reach := Vector2.ONE * _field.half_extent()
-	_field.seat_within(Rect2(_field.centre_point() - reach, reach * 2.0), 0.0)
 	for agent in _agents:
 		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
 			agent.place_anew(0.0 if placed % 2 == 0 else 1.0)
 			placed += 1
-	_field.end_seating()
 
 ## **Peoples the streets of the opening shot**: the streets round where the box stands now get their people at
 ## once, under the cut, and from here every street the box comes to has as many on it as in play before it can be seen

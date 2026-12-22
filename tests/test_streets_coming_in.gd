@@ -5,7 +5,7 @@ extends RefCounted
 ## walker is put on a stretch is `LaneMover.seat_on()`'s, in `test_lane_mover.gd`.
 
 const WALKERS := 200
-## The px the box is carried in a tick, the opening shot's pace at 30 ticks a second and a little over.
+## The px the box is carried in a tick, a little over the opening shot's pace at 30 ticks a second.
 const STEP := 16.0
 
 func run(t: TestRunner) -> void:
