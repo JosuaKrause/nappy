@@ -8,7 +8,7 @@ priority: next
 
 `_send_the_column()` picks the end the column comes from by whether there is room for the front truck alone. The other way of bringing it, the one a scene recipe uses, does ask that all three fit (`column_fits_at()`).
 
-**A larger gap widens the stretch.** 160 px is proposed for the longer army truck (the entry brisk-toad), and then the same happens within 160 px of the end for two on one spot and within 320 px for the column's spacing.
+**A larger gap widens the stretch.** 160 px is proposed for the longer army truck (pull request #2542, the army truck at the mail truck's scale), and then the same happens within 160 px of the end for two on one spot and within 320 px for the column's spacing.
 
 **Items.**
 1. [the-column-has-room-for-all-its-trucks.md](the-column-has-room-for-all-its-trucks.md)
