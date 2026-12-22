@@ -113,7 +113,7 @@ func _begin(map: WorldMap, ground: PackedInt32Array) -> void:
 ## Seeds every open tile whose centre is within `within` of `at` as at the target `label`.
 func _seed_around(map: WorldMap, at: Vector2, within: float, label: int) -> void:
 	var centre := map.world_to_tile(at)
-	var r := ceili(within / Tuning.TILE_SIZE)
+	var r := map.grid().most_tiles_in(within)
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var tile := centre + Vector2i(dx, dy)

@@ -358,7 +358,7 @@ static func _beside_the_streets(map: CityMap) -> Array[Vector2]:
 			var at := map.tile_to_world(tile)
 			var apart := true
 			for other in points:
-				if other.distance_to(at) < Lattices.game().block() * Tuning.TILE_SIZE:
+				if other.distance_to(at) < Lattices.across().block() * Tuning.TILE_SIZE:
 					apart = false
 			if apart:
 				points.append(at)

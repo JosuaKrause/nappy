@@ -148,7 +148,7 @@ func _test_purposes_never_change_what_is_walkable(t: TestRunner) -> void:
 	# front yards: solid ground no building stands over, which no purpose's change opens.
 	var yards := 0
 	for i in 4:
-		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.seven_up_six_across(10, 2), 4)
+		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.housed(Lattices.seven_up_six_across(10, 2), 4))
 		var before := _walkable_set(map)
 		map.repaint(_worst_case(map))
 		t.check(before == _walkable_set(map),
@@ -625,10 +625,14 @@ func _test_a_run_stays_off_a_precinct_on_streets_of_two_widths(t: TestRunner) ->
 ## **Two runs on one street line keep two lot-lengths between their nearest pits**, whole blocks of it: three blocks
 ## from one run's last to the next one's first where a lot-length is a block and the street that crosses there. With
 ## streets twelve tiles wide up the screen and six across it the lot-lengths are twenty tiles and fourteen, and a
-## run that took the other's would keep four blocks or two.
+## run that took the other's would keep four blocks or two. On blocks 14 tiles of 48px wide a block is 672px, and a run
+## that counted it in tiles of 32 would keep four as well.
 func _test_two_runs_on_one_line_keep_their_gap_on_streets_of_two_widths(t: TestRunner) -> void:
-	var lattice := StreetLattice.new(8, 2, 2, 8)
-	for axis: int in [0, 1]:
+	var of_two_widths := Lattices.of(8, 2, 2, 8)
+	for case: Array in [[of_two_widths, 0], [of_two_widths, 1],
+			[Lattices.asked_for({"block": "14x10", "tile": "48x32"}), 0]]:
+		var lattice: StreetLattice = case[0]
+		var axis: int = case[1]
 		var nearest := 100
 		for i in 24:
 			var map := _drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i)
@@ -658,7 +662,7 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 			t.check(within >= crossing.width(),
 					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile()])
 			var into_block := within - crossing.width()
-			t.check(into_block >= 1 and into_block <= Lattices.game().block() - 2,
+			t.check(into_block >= 1 and into_block <= crossing.block() - 2,
 					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile()])
 	t.check(checked > 0, "there were pits to check (%d)" % checked)
 

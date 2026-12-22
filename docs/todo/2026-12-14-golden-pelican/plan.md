@@ -73,13 +73,13 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 
 The lattice is one object in the game; the record golden-pelican-busy-rabbit says how it was built.
 
-- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four counts in `Tuning` (`BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2, and 3 and a block of 10 after pull request G) and four widths in px (the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
+- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from the city's sizes (`CitySizes`, whose defaults are `Tuning`'s: a block of 8 tiles, sidewalks and roads of 2, and a road of 3 up the screen and a block of 10 after pull request G; and four widths in px, the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
   bands, its road band, the lanes, the curbs.
 - It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
 - `CityMap` is built with one and answers `lattice()`. What has no map is handed it. The composition root makes the
-  game's from `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
-- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the four numbers outside the lattice's file.
+  game's from the run's `CitySizes`, which reads `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
+- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the numbers the city is laid out by (its `NAMES`) outside `CitySizes`.
 - **Readers with no street** take one of three rules:
   - asked of a known street, it takes that street's width;
   - a fairness promise takes the street that binds: the wider for a lead or a look-ahead

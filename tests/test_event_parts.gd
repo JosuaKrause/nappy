@@ -413,7 +413,7 @@ class _CountingBoard extends WarningBoard:
 ## `Tuning.AHEAD_MIN_SPEED`, and the lesson is asked again all the same, since she covers her walk.
 func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner, rule: GroundRule, heading: Vector2) -> void:
 	# An empty city map: the director owes its retry the same way with nothing on the ground.
-	var map := CityMap.new(StreetLattice.of_the_game(rule))
+	var map := CityMap.new(Lattices.under(rule))
 	var told: Array[String] = []
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map)

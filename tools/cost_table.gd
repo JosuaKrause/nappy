@@ -61,7 +61,7 @@ const TITLE_PASS_ASLEEP := "The pass — asleep"
 const ID_WIDTH := 20
 
 ## The lattice every row is placed on and the far sidewalk is measured from.
-var _lattice := StreetLattice.of_the_game()
+var _lattice := StreetLattice.new(CitySizes.of_the_game())
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()

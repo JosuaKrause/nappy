@@ -45,7 +45,7 @@ const STEP := 8
 ## are walked only this far short of the nearest undrawn unit. Beyond the widest reach a placement
 ## rule asks (a lethal field of 270px).
 static func _clear_by(lattice: StreetLattice) -> float:
-	return UnitDraw.draw_ahead(lattice) - STEP * Tuning.TILE_SIZE / 2.0
+	return UnitDraw.draw_ahead(lattice) - STEP * maxi(lattice.sizes().tile().x, lattice.sizes().tile().y) / 2.0
 
 var _map: CityMap
 var _reach: DayReach

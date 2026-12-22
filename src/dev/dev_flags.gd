@@ -35,6 +35,13 @@ extends RefCounted
 ##   --day-length    1
 ##   --meters        2
 ##   --chargers      2
+##   --block         1
+##   --tile          1
+##   --streets-up    1
+##   --streets-across 1
+##   --house-rows    1
+##   --archways      1
+##   --roof-reach    1
 ##   --up-the-screen 2
 ##   --step-rate     2
 ##   --spawn         1
@@ -91,13 +98,21 @@ extends RefCounted
 ##   --recipe-draft  1
 ## END_DEV_FLAG_TABLE
 ##
-## The flags whose every value is a number in one range, with the least and the most it may be:
-## `tools/lib_dev_flags.sh` refuses any other before Godot starts. The numbers are the ones the game refuses
-## by (`GroundRule.refusal_of()`), which `tests/test_run_config.gd` holds these lines to.
+## **What the value of a setting may be** (`_settings()`): after the flag the form of each value, its numbers' least and
+## most with the letter or comma that parts them, and then what it is, in words. `tools/lib_dev_flags.sh` refuses a
+## value of another form before Godot starts and prints the words in `--help`. The numbers are the ones the game
+## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`), which `tests/test_run_config.gd` holds these lines to.
 ##
-## DEV_FLAG_RANGES
-##   --up-the-screen 0.4 1
-## END_DEV_FLAG_RANGES
+## DEV_FLAG_VALUES
+##   --block 10..14x10..14 a block in tiles, wide x deep, each way 10 to 14: 10x13
+##   --tile 28..48x28..48 a tile inside a block in px, wide x high, each way an even number, 28 to 48: 32x32
+##   --streets-up 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running up the screen, in px: 80,128
+##   --streets-across 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running across the screen, in px: 72,96
+##   --house-rows 2..6 the fewest rows of tiles a building is deep: 2, 4 or 6
+##   --archways 1..2 the ways into a courtyard: 1 or 2
+##   --roof-reach 0..32 how far a roof is drawn over the sidewalk behind its building, in px, 0 to 32: 16
+##   --up-the-screen 0.4..1 how fast she goes and how far reaches go up and down the screen beside sideways, each from 0.4 to 1: 0.643 1
+## END_DEV_FLAG_VALUES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
 ## that supply the input themselves. A run Godot's own movie writer records (`--write-movie`, which
@@ -200,7 +215,7 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `up_the_screen_asked()`, `step_rate()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `settings_asked()`, `step_rate()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
 ## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
@@ -215,15 +230,27 @@ func live_debug_requested() -> bool:
 static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 	return is_debug or readout
 
-## The query parameter names `live_debug_requested()`'s bundle answers to. `GameSave._uses_save()`
-## reads `web_debug_flag_used()` against this list, so a release page's visitor who typed one of
+## The query parameter names `live_debug_requested()`'s bundle answers to, but for the settings a run is started on,
+## whose names are `_settings()`' alone (`_is_a_live_debug_name()`). `GameSave._uses_save()`
+## reads `web_debug_flag_used()` against both, so a release page's visitor who typed one of
 ## these never touches the save a real player's page shares, as against `?debug=1` alone, which
 ## opens the bundle without using any of it.
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
-	"polygonshadows", "up-the-screen", "steprate",
+	"polygonshadows", "steprate",
 ]
+
+## **The settings a run may be started on in place of the game's own**, by name: the flag's own without its dashes and the
+## page's parameter. The one list of them, put together from the objects that hold them: the command line and the page
+## are read by it (`settings_asked()`), and the player's save is kept from a page that names one by it.
+static func _settings() -> Array:
+	return CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys()
+
+## Whether `name` is a parameter of the bundle. A setting is asked of the list the page is read by, so none can be read
+## off a page that still plays the player's save.
+static func _is_a_live_debug_name(name: String) -> bool:
+	return name in _LIVE_DEBUG_QUERY_KEYS or name in _settings()
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
 ## open, as against merely being allowed to. `false` on a release page nobody asked `?debug=1` of,
@@ -236,7 +263,7 @@ func web_debug_flag_used() -> bool:
 static func _web_debug_flag_used_in_query(query: String) -> bool:
 	for parameter in query.trim_prefix("?").split("&"):
 		var pair := parameter.split("=", true, 1)
-		if pair.size() >= 1 and pair[0] in _LIVE_DEBUG_QUERY_KEYS:
+		if pair.size() >= 1 and _is_a_live_debug_name(pair[0]):
 			return true
 	return false
 
@@ -471,21 +498,28 @@ static func _parse_charger_timing(warning: String, reach: String) -> Vector2:
 			% [ChargerTiming.LEAST_REACH, ChargerTiming.MOST_REACH])
 	return Vector2(-1.0, -1.0)
 
-## `--up-the-screen <speeds> <distances>` (or `?up-the-screen=speeds,distances` in the open bundle): how fast movers go
-## and how far reaches go up and down the screen beside sideways, in place of the shipped rule
-## (`GroundRule.shipped()`), so the two can be tried by playing. The words as given, or none where it was not; whether they
-## make a rule is `GroundRule.refusal_of()`'s.
-func up_the_screen_asked() -> PackedStringArray:
+## **The settings the run was asked to start on** (`_settings()`), each one's name to the words it was given, from
+## `--block 10x13` or, in the open bundle, from `?block=10x13`; two words (`--up-the-screen 0.643 1`) are joined by a
+## comma, as the page writes them. What the words mean and whether they are refused are for the object that holds the
+## setting (`CitySizes.read()`, `GroundRule.read()`).
+func settings_asked() -> Dictionary:
+	var asked := {}
 	var args := active_args()
-	var index := args.find("--up-the-screen")
-	if index != -1:
-		return args.slice(index + 1, index + 3)
-	if live_debug_requested():
-		for parameter in _query.trim_prefix("?").split("&"):
-			var pair := parameter.split("=", true, 1)
-			if pair.size() == 2 and pair[0] == "up-the-screen":
-				return pair[1].uri_decode().split(",")
-	return PackedStringArray()
+	for setting: String in _settings():
+		var at := args.find("--" + setting)
+		if at != -1:
+			var given := PackedStringArray()
+			for word in args.slice(at + 1):
+				if word.begins_with("--"):
+					break
+				given.append(word)
+			asked[setting] = ",".join(given)
+		elif live_debug_requested():
+			for parameter in _query.trim_prefix("?").split("&"):
+				var pair := parameter.split("=", true, 1)
+				if pair.size() == 2 and pair[0] == setting:
+					asked[setting] = pair[1].uri_decode()
+	return asked
 
 ## `--step-rate <sideways> <up-and-down>` (or `?steprate=sideways,up-and-down` in the open bundle): how many
 ## times as quickly the parent steps as their own legs ask, walking with the stroller, going sideways and
