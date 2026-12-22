@@ -119,7 +119,7 @@ From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folde
 58e3dbb4541ff80ee8ad380ba9f0aaa2d716577d. The streets are those of f791aec5326abc44aa3e4f9abe6b5d76da8044bf (`refs/pull/2422/head`), the
 ground of b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b (`refs/pull/2410/head`) and the fronts of
 f736e398283ff062cd9269e3dacbe797432fa666 (`refs/pull/2424/head`), as in the mail truck's README. The scripts here are at
-`refs/pull/PRNUM/head`.
+`refs/pull/2542/head`.
 
 ```bash
 here=docs/evidence/brisk-toad-army-truck-real-size-2026-12-21
