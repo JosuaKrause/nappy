@@ -27,11 +27,11 @@ extends RefCounted
 ##
 ## **A page may only be read from disk in a loading window.** `load()` blocks the frame that
 ## calls it, so a page that arrives on the frame it is first drawn in is a stutter the player
-## sees — *"we cannot start loading something in the frame we need it"*. A boot sequence opens a
-## window, names the moment it is (`MOMENT_STARTUP`, `MOMENT_DAY_BRIEF`, `MOMENT_ESCAPE`), takes
-## what it wants and closes it again; an `acquire()` that finds its page unloaded with no window
-## open loads it anyway and reports `MOMENT_OUTSIDE` with a `push_error`, which makes the test
-## gate red. See `moment_for_a_load()` for the third state, before any boot has claimed the
+## sees — *"we cannot start loading something in the frame we need it"*. A boot, a resumed day's
+## brief and the end of a day each open a window, name the moment it is
+## (`MOMENT_STARTUP`, `MOMENT_DAY_BRIEF`, `MOMENT_ESCAPE`), take what is wanted and close it
+## again; an `acquire()` that finds its page unloaded with no window open loads it anyway and
+## reports `MOMENT_OUTSIDE` with a `push_error`, which makes the test gate red. See `moment_for_a_load()` for the third state, before any boot has claimed the
 ## moments at all.
 ##
 ## The bake shares this file's `region_name_for()`, `illustrated_path_for()` and `plan()`, so
@@ -475,9 +475,10 @@ func hold_for_the_process(group: StringName) -> void:
 	_resident[group] = true
 	acquire(group)
 
-## Gives back a residency taken earlier. The one caller is a boot whose run draws the *other*
-## parent than the last one did — a held restart rerolls the choice inside one process — and
-## dropping a page nothing in the new run will draw is the whole point of splitting the two.
+## Gives back a residency taken earlier. Its callers are a boot whose run draws the *other*
+## parent than the last one did — a held restart rerolls the choice inside one process — since
+## dropping a page nothing in the new run will draw is the whole point of splitting the two, and
+## `main` for a page only one day draws, once that day is over.
 func stop_holding(group: StringName) -> void:
 	if not _resident.has(group):
 		return
