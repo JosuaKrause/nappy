@@ -2796,8 +2796,8 @@ throughout, because each car's own lane was legal.
 - **Of the cars that can go, nearest first, then right before left.** Distance alone leaves a
   symmetric arrival undecided; right-before-left alone deadlocks four cars in a ring. In that order
   there is at most one winner per box per frame, and a light overrides the whole negotiation where
-  there is one. A car waiting at its line for room beyond the box is no winner, so the crossing
-  street does not wait for it.
+  there is one. A car waiting at its line for room beyond the box is no winner, and neither is one that waits
+  for her at a crosswalk, before the junction or past it, so the crossing street does not wait for it.
 
 A collision stays possible because the commit rule is deliberate, and when it happens it
 **startles the cars it happened to** — loud where it happened, composing by addition like every

@@ -573,6 +573,13 @@ func sounds_its_horn_at(seconds: float) -> bool:
 		return true
 	return _her_within_reach < INF and _stood_for_her >= (STANDS_FOR_HER_HORNS - 1.0) * seconds
 
+## Whether it stops, or has stopped, for her at a crosswalk whose paint begins within `ahead` px of its nose. One that comes
+## too fast to stop does not (`_distance_to_stop_line()`). It reads what the crowd told it last, as its brake does.
+##
+## Overrides LaneStrategy.stands_for_her_within.
+func stands_for_her_within(ahead: float) -> bool:
+	return _distance_to_stop_line() <= maxf(0.0, GiveWay.stop_line(ahead + nose)) + 0.5
+
 ## How far this car has to the stop line of a crossing it should give way at, or `INF` when
 ## there is nothing to give way to — nobody waiting, or **it is already too late to stop**.
 ##

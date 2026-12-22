@@ -1008,11 +1008,16 @@ func _give_way_at_junctions() -> void:
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
 			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
 					and not _waits_for_her_past_the_box(queue[i], junction) and _can_clear_the_box(queue[i], distance_of[i]))
+		# **A car that stands for her at the crosswalk before the box gives it up**: the box would stand empty for
+		# as long as she is waited for.
+		var stands_for_her: Array[bool] = []
+		for i in queue.size():
+			stands_for_her.append(queue[i].lane().strategy().stands_for_her_within(distance_of[i]))
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
 		if busy == 0 and not signalled:
-			winner = _first_through(queue, distance_of, can_go)
+			winner = _first_through(queue, distance_of, can_go, stands_for_her)
 		for i in queue.size():
 			var agent := queue[i]
 			var vertical := agent.travelling_vertically()
@@ -1020,7 +1025,7 @@ func _give_way_at_junctions() -> void:
 			if outranked or not can_go[i]:
 				agent.lane().find_a_junction_to_hold_at(
 						maxf(0.0, GiveWay.stop_line(distance_of[i])))
-			else:
+			elif not stands_for_her[i]:
 				# The box is this car's to drive into, so a car put down this frame keeps out of its way
 				# as if it held it already: it can be past stopping before the next tally.
 				_traffic.hold_box(junction, 1 if vertical else 2)
@@ -1318,14 +1323,16 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 			one.crashed_into()
 			two.crashed_into()
 
-## The one car that may take the box this frame, of those that nothing else keeps out of it (`can_go`), or
-## null when there is none. Stable given a stable agent order, which is what makes a day's traffic
-## reproducible from its seed. `distance_of` is each car's `distance_to_junction()`; both are in the
-## queue's order.
-func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], can_go: Array[bool]) -> CrowdAgent:
+## The one car that may take the box this frame, of those that nothing else keeps out of it (`can_go`) and that
+## do not stand for her before it (`stands_for_her`), or null when there is none. Stable given a stable agent
+## order, which is what makes a day's traffic reproducible from its seed. `distance_of` is each car's `distance_to_junction()`; all three are in
+## the queue's order.
+func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], can_go: Array[bool],
+		stands_for_her: Array[bool]) -> CrowdAgent:
 	var best := -1
 	for i in queue.size():
-		if can_go[i] and (best < 0 or _goes_first(queue[i], distance_of[i], queue[best], distance_of[best])):
+		if can_go[i] and not stands_for_her[i] \
+				and (best < 0 or _goes_first(queue[i], distance_of[i], queue[best], distance_of[best])):
 			best = i
 	return queue[best] if best >= 0 else null
 

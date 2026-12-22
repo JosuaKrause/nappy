@@ -274,6 +274,11 @@ func find_her_ahead(_ahead: float, _across: float, _seconds: float) -> void:
 func pass_her_at_a_crosswalk(_ahead: float, _across: float, _sideways: float, _steps_out: bool) -> void:
 	pass
 
+## Whether it stops for her at a crosswalk no further along than `_ahead` px in front of its nose: never, for a kind that
+## gives nobody way there.
+func stands_for_her_within(_ahead: float) -> bool:
+	return false
+
 ## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
 ## (`find_her_ahead()`): never, for a kind with no horn.
 func sounds_its_horn_at(_seconds: float) -> bool:

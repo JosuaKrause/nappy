@@ -29,7 +29,8 @@ func run(t: TestRunner) -> void:
 	_test_a_car_let_into_a_box_is_counted_for_whoever_is_put_down(t)
 	_test_a_car_foresees_her_anywhere_within_the_horizon(t)
 	_test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t)
-	await _test_a_car_that_waits_for_her_past_a_junction_leaves_it_free(t)
+	for past: bool in [false, true]:
+		await _test_a_car_that_waits_for_her_at_a_junction_leaves_it_free(t, past)
 	await _test_the_traffic_goes_on_past_somebody_who_stays_at_the_curb(t)
 
 ## A crowd on `map` whose lights are `signals`, in a bare world held under `t`.
@@ -454,26 +455,33 @@ func _an_empty_street_crowd(t: TestRunner, map: CityMap) -> Crowd:
 	crowd.clear()
 	return crowd
 
-## **A car that waits for her at the crosswalk past a junction waits before the junction**: stopped at that paint it would
-## stand in the box, and a car on the other street would wait for as long as she stands there. She stands at the curb
-## of the far crosswalk while a car drives up to the box and one crosses it.
-func _test_a_car_that_waits_for_her_past_a_junction_leaves_it_free(t: TestRunner) -> void:
+## **A car that waits for her at a junction's crosswalk gives the junction up**, whichever side of it she stands on. For the
+## crosswalk `past` it, it waits before the junction: stopped at that paint it would stand in the box. For the one before it,
+## it stands at that paint, the nearest car to a box it does not drive into. She stands at the curb while a car
+## drives up to the box and another comes from its left, a little later: the right of way was the first one's.
+func _test_a_car_that_waits_for_her_at_a_junction_leaves_it_free(t: TestRunner, past: bool) -> void:
 	var map := StreetMap.full()
 	var crowd := _an_empty_street_crowd(t, map)
 	var up := Lattices.up()
 	var across := Lattices.across()
 	var box := Rect2(up.start_px(2), across.start_px(2), up.width_px(), across.width_px())
-	var her := _her_at(t, crowd, Vector2(box.position.x + up.sidewalk_px() - 10.0, box.end.y - across.sidewalk_px() * 0.25))
-	var waits := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(up, 1.0), box.position.y - 190.0, 1.0)
-	var crosses := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(across, 1.0), box.position.x - 210.0,
-			1.0, false)
+	var into := across.sidewalk_px() * 0.25
+	var her := _her_at(t, crowd, Vector2(box.position.x + up.sidewalk_px() - 10.0,
+			box.end.y - into if past else box.position.y + into))
+	var waits := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(up, 1.0),
+			box.position.y - (190.0 if past else 130.0), 1.0)
+	var crosses := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(across, -1.0),
+			box.end.x + (210.0 if past else 330.0), -1.0, false)
 	var in_the_box := 0
 	for tick in roundi(CrosswalkWish.HOLDS_SECONDS * 30.0) - 15:
 		await t.get_tree().physics_frame
 		in_the_box += int(waits.junction_occupied() == Vector2i(2, 2))
+	var there := "past" if past else "before"
 	t.check(in_the_box == 0 and waits.speed() < Tuning.CAR_STOPPED_SPEED,
-			"it stands before the box, and never in it (%d ticks in it, %.0f px/s)" % [in_the_box, waits.speed()])
-	t.check(crosses.position.x > box.end.x, "and the other street's car has crossed")
+			"for her at the crosswalk %s it, a car stands before the box and never in it (%d ticks in it, %.0f px/s)"
+			% [there, in_the_box, waits.speed()])
+	t.check(crosses.position.x < box.get_center().x and crosses.speed() > Tuning.CAR_STRIKE_MIN_SPEED,
+			"and the other street's car drives through (her %s it, %.0f px into the box)" % [there, box.end.x - crosses.position.x])
 	crowd.use_player(null)
 	crowd.use_focus(null)
 	her.free()
