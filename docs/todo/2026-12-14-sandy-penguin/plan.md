@@ -1264,6 +1264,12 @@ by these rules.
 - **A surround** is laid right after its window, before the ledge on a whole building and after it on a burnt one, round
   a window `stands_in_a_surround()` allows. The one with a garland is for a floor with smooth stone over it.
 - **A relief in a bay** stands in a window's place.
+- **A small relief** (`CityKit.small_relief()`), the same two at the size they have on a real house, is laid after the windows
+  beside it. The winged figure stands on the line between two windows, at their height, where a sheet would fit
+  (`a_sheet_fits_between()`) and no sheet hangs then. The horns of plenty stand over an opening: over a window with smooth stone
+  above it (`RELIEF_OVER_A_WINDOW`), never over a surround, or over a portico, on the middle of its two bays a floor up. Both small
+  ones may stand on one building, one of each; **a small one and a big one never do**. Of ten public buildings about three have
+  the small figure, three the small horns, one a big relief and the rest none, the builder's pick, open to the player.
 - **Posters** hang on smooth stone as on brick, by the same rule (`a_sheet_fits_between()`): on the line between two plain
   windows, and between an entrance and a plain window. Beside a surround or a relief there is no room for one. The resistance's signs painted on a wall lie on smooth stone as on brick.
 - **How deep each part is**, px out of the wall. On the sidewalk stand an entrance's step (`entrance_vase`,

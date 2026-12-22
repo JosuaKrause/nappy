@@ -32,6 +32,11 @@ const WALL_FOR_A_SHEET := 30.0
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
 
+## Where the small horns of plenty stand over a window with no stone round it, from the window's own ground point: on its
+## middle, half a floor up, between its lintel and the sill of the window over it. For a floor with smooth stone over
+## it, since a band runs there on brick.
+const RELIEF_OVER_A_WINDOW := Vector2(HALF_BAY, -FLOOR * 0.5)
+
 const _FOLDER := "illustrated/house-fronts/"
 ## What the name of a picture with its lamps off ends with.
 const _DARK := "_dark"
@@ -413,6 +418,16 @@ static func bay_relief(which: BayRelief, burnt := false) -> Part:
 	var bare := 8.0 if which == BayRelief.HORNS_OF_PLENTY else 10.0
 	return Part.new("relief_" + _BAY_RELIEFS[which] + _after_a_fire(burnt), Vector2(0.0, 60.0)) \
 			.with_bare_wall(bare, bare).behind_the_ledge()
+
+## The same relief at the size it has on a real house, 22 px wide, for the wall beside or over an opening: its ground
+## point is under its middle, as a sheet's is, and it is as high up as a window. **It stands on the line between two
+## parts where `a_sheet_fits_between()`, in the place of a sheet**, on brick or smooth stone and on any floor; over a
+## portico, on the middle of its two bays a floor up; and the horns of plenty over a window (`RELIEF_OVER_A_WINDOW`).
+## A house has small ones or a big one, not both.
+static func small_relief(which: BayRelief, burnt := false) -> Part:
+	var foot := 50.0 if which == BayRelief.HORNS_OF_PLENTY else 54.0
+	return Part.new("relief_" + _BAY_RELIEFS[which] + "_small" + _after_a_fire(burnt), Vector2(16.0, foot), 0) \
+			.behind_the_ledge()
 
 static func _after_a_fire(burnt: bool) -> String:
 	return "_burnt" if burnt else ""

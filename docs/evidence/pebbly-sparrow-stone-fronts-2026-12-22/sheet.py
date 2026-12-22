@@ -36,7 +36,8 @@ WINDOWS = ("dark_plant", "dark_drawn", "lit_lamp", "dark_cat", "dark_plant", "li
 class Plan:
     """One building: how many `bays` and `floors`, how many floors of `stone`, the `line` where the brick begins, its
     `entrance`, and what stands in single cells, (bay, floor) from the west and from the ground: the stone laid over the
-    window there, or a relief in its place."""
+    window there, or a relief in its place. `small` are the small reliefs, (name, bay, floor) of their middle's ground
+    point."""
 
     bays: int = 5
     floors: int = 2
@@ -46,6 +47,7 @@ class Plan:
     entrance: str = "portico"
     over_the_entrance: str = ""
     cells: dict = field(default_factory=dict)
+    small: tuple = ()
     corners: bool = True
     posters: tuple = ()
     burnt: bool = False
@@ -53,7 +55,7 @@ class Plan:
 
 
 class Front:
-    def __init__(self, stone, plan):
+    def __init__(self, stone, plan, way_in=True, bare=False):
         self.stone, self.plan = stone, plan
         places = json.loads((FRONTS / "places.json").read_text())
         beside = (stone if (stone / "places_stone.json").exists() else FRONTS) / "places_stone.json"
@@ -65,14 +67,18 @@ class Front:
         self.foot = plan.floors * FLOOR + plan.over
         self.size = (plan.bays * BAY, self.foot + 16)
         self.image = Image.new("RGBA", self.size)
+        self.door_is_in = way_in
         self.wall()
+        if bare:
+            return
         if not plan.burnt:
             self.openings()
         for bay in range(plan.bays):
             self.lay("cornice" + self.turn(bay), bay, plan.floors)
         if plan.burnt:
             self.openings()
-        self.way_in()
+        if way_in:
+            self.way_in()
 
     def turn(self, n):
         return ("_burnt_a", "_burnt_b")[n % 2] if self.plan.burnt else ""
@@ -84,7 +90,7 @@ class Front:
     def lay(self, name, bay, floor):
         made, (x, y) = self.picture(name), self.points[name]
         whole = Image.new("RGBA", self.size)
-        whole.paste(made, (round(bay * BAY - x), self.foot - floor * FLOOR - y))
+        whole.paste(made, (round(bay * BAY - x), self.foot - round(floor * FLOOR) - y))
         self.image = Image.alpha_composite(self.image, whole)
 
     def wall(self):
@@ -117,7 +123,7 @@ class Front:
             self.lay(plan.line + self.end, bay, plan.stone - 1)
 
     def door(self):
-        return (self.plan.bays - 2) // 2
+        return (self.plan.bays - 2) // 2 if self.door_is_in else -9
 
     def openings(self):
         """The windows, the stone round them, and the reliefs."""
@@ -131,6 +137,8 @@ class Front:
                     self.window(bay, floor, bay * 3 + floor * 2)
                 if over:
                     self.lay(over + self.end, bay, floor)
+        for name, bay, floor in plan.small:
+            self.lay(name + self.end, bay, floor)
 
     def window(self, bay, floor, n):
         if self.plan.burnt:
@@ -278,7 +286,7 @@ def beside_the_photos(stone):
 def faces(folders):
     """The entrance under the face from each of the `folders` on the third front: at the game's size, twice as large,
     and her head four times as large."""
-    words = ("1  as it was", "2  her hair in the stone's own tone", "3  her hair darker: the one installed")
+    words = ("1  as it was", "2  the one installed", "3  her hair darker, turned down")
     plan, rows = MIXES["C  the face, a balcony, heavy windows"], [[], [], []]
     for folder, said in zip(folders, words, strict=True):
         made = Front(folder, plan)
@@ -291,6 +299,52 @@ def faces(folders):
     return sheet(rows, 1, "The face over the entrance: at the game's size, twice and four times as large")
 
 
+SMALL_ONES = {
+    "stone on two floors, the horns over a window": Plan(
+        floors=3, brick=BROWN, stone=2, entrance="entrance_vase",
+        small=(("relief_horns_small", 3.5, 0.5), ("relief_roundel_small", 4, 1))),
+    "brick from the ground, the horns over the door": Plan(
+        floors=3, brick=RED, small=(("relief_horns_small", 2, 1), ("relief_roundel_small", 4, 0))),
+}  # fmt: skip
+
+
+def small_beside_big(stone):
+    """The two reliefs small and big beside their photo, on the four walls and burnt, and two whole buildings with the
+    small ones, at the game's size and twice as large."""
+    photos = {
+        "relief_roundel": ("facade-stone-below-brick-above-01", (730, 415, 1262, 715)),
+        "relief_horns": ("ornament-cornucopia-relief-01", (0, 90, 405, 660)),
+    }
+    top, walls = [], []
+    for name, said in (("relief_roundel", "the winged figure"), ("relief_horns", "the horns of plenty")):
+        photo, box = photos[name]
+        cut = Image.open(ROOT / f"docs/reference/{photo}.jpg").crop(box)
+        cut = cut.resize((round(cut.width * 256 / cut.height), 256), Image.Resampling.LANCZOS)
+        top.append((cut, f"photo: {said}"))
+        for words, small in (("small", True), ("big", False)):
+            wall = Plan(bays=3, floors=2, stone=2, corners=False, cells={(1, 0): name} if not small else {},
+                        small=((f"{name}_small", *((2, 0) if name == "relief_roundel" else (1.5, 0.5))),))  # fmt: skip
+            front = Front(stone, wall if small else replace(wall, small=()), way_in=False)
+            west = BAY if (small and name == "relief_horns") or not small else round(1.5 * BAY)
+            piece = front.image.crop((west, front.foot - 92, west + BAY, front.foot - 8))
+            top.append(
+                (piece.resize((piece.width * 3, piece.height * 3), Image.Resampling.NEAREST), f"{words}, 3 times")
+            )
+    for burnt in (False, True):
+        for words, stones, brick in (("stone", 1, BROWN), ("yellow", 0, YELLOW), ("red", 0, RED), ("brown", 0, BROWN)):
+            made = Image.new("RGBA", (164, 58))
+            for x, name in ((0, "relief_roundel"), (82, "relief_horns")):
+                wall = Plan(bays=2, floors=1, stone=stones, brick=brick, corners=False, burnt=burnt)
+                front = Front(stone, wall, way_in=False, bare=True)
+                front.lay(name + front.end, 0, 0)
+                front.lay(f"{name}_small{front.end}", 1.15, 0)
+                made.paste(front.image.crop((5, front.foot - 61, 87, front.foot - 3)), (x, 0))
+            walls.append((made, f"{words}{', burnt' if burnt else ''}"))
+    fronts = [(Front(stone, plan).on_the_street(), words) for words, plan in SMALL_ONES.items()]
+    twice = [(p.resize((p.width * 2, p.height * 2), Image.Resampling.NEAREST), "twice as large") for p, _w in fronts]
+    return sheet([top, walls[:4], walls[4:], fronts, twice], 1, "The small reliefs beside the big ones")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the sheets go to")
@@ -299,6 +353,7 @@ def main():
     parser.add_argument("--beside", action="store_true", help="the sheet beside the photos of docs/reference too")
     parser.add_argument("--burning", action="store_true", help="A, B and C while they burn")
     parser.add_argument("--faces", type=Path, nargs=3, help="three folders with an entrance_face.png, for faces.png")
+    parser.add_argument("--small", action="store_true", help="the small reliefs beside the big ones and the photos")
     parser.add_argument("--loops", type=Path, default=FIRES, help="the folder with the fire's loops")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
@@ -326,6 +381,8 @@ def main():
         sheet([rows[0] + rows[1], rows[2] + rows[3]], 1, "The same after a fire").save(options.out / "burnt.png")
     if options.faces:
         faces(options.faces).save(options.out / "faces.png")
+    if options.small:
+        small_beside_big(options.stone).save(options.out / "small-and-big.png")
     if options.burning:
         plans = {words: replace(plan, burnt=True, posters=(), over=72) for words, plan in list(MIXES.items())[:3]}
         fronts = [(Front(options.stone, plan), words) for words, plan in plans.items()]

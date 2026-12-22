@@ -289,6 +289,7 @@ STONE_PARTS = tuple(  # the stone of the public buildings' fronts, each whole an
     for name in (
         *("stone_wall", "base", "stone_ledge", "balustrade", "quoins_west", "quoins_east"),
         *("surround_round", "surround_pointed", "surround_garland", "relief_horns", "relief_roundel"),
+        *("relief_horns_small", "relief_roundel_small"),
         *("entrance_vase", "entrance_framed", "entrance_face"),
     )
     for end in ("", "_burnt")

@@ -40,6 +40,7 @@ TAU = math.tau
 LIGHTER = blend(STONE, "ffffff", 0.12)
 FIELD = blend(STONE, STONE_DARK, 0.8)  # the ground of a relief, a little darker than what stands out of it
 HOLLOW = blend(STONE_DARK, "2c2422", 0.4)
+DEEP = blend(FIELD, "2c2422", 0.16)  # the ground of a small relief, where the dirt stays
 SMOOTH = "c2b7a3"  # the wall of smooth stone, lighter than what is set before it
 JOINT = "9a8f7e"
 OAK, OAK_LIGHT, OAK_DARK = "6b4531", "7f563d", "4e3325"
@@ -418,6 +419,75 @@ def roundel(scene, middle):
     scene.dx = 0.0
 
 
+# The two reliefs once more at the size they have in the photos against a window there (README.md, "How large the small
+# ones are"), modelled anew: the same things of fewer and thicker shapes, since a line round every leaf and feather
+# would fill them at that size. All of it is one stone, darker only where it lies deeper.
+SMALL_RING = 11.0  # half the ring's width, over all
+SMALL_PANEL = (11.0, 13.0)  # half the panel's width, and its height on the picture
+SMALL_AT = FLOOR + 36.5  # the middle of both, at the middle of the windows beside them
+
+
+def small_roundel(scene, middle):
+    """The winged figure in her ring, as wide as a sheet of paper: a robe, a head, one wing, a lyre on an altar."""
+    scene.dx = middle
+    since, z, r, y = len(scene.lines), up(SMALL_AT), SMALL_RING - 1.0, -1.0
+    scene.thing(3, 0)
+    prism(scene, arc((0, z), r + 0.4, 0, 360, 40)[:-1], -0.6, 0.5, DEEP)
+    scene.thing(3, 0)
+    scene.tube(line(arc((0, z), r, 0, 360, 48), -1.0), 1.0, LIGHTER, 8)
+    for k, (root, bow, tip) in enumerate((  # the wing: three feathers that part toward their ends
+        ((2.0, 4.4), (6.6, 5.0), (8.2, -2.6)),
+        ((2.0, 3.6), (5.0, 2.4), (6.2, -5.0)),
+        ((1.8, 2.8), (3.4, 0.6), (4.2, -6.4)),
+    )):  # fmt: skip
+        feather = [(x, z + h) for x, h in (root, bow, ((bow[0] + tip[0]) / 2 + 0.5, (bow[1] + tip[1]) / 2), tip)]
+        scene.thing(1, 0)
+        scene.tube(line(feather, y - 0.2 * k), [0.9, 1.2, 0.9, 0.4], STONE, 8)
+    scene.thing(2, 0)  # the robe, wide at its hem
+    scene.tube(line([(-1.2, z + 4.0), (-1.0, z - 0.5), (-0.4, z - 6.4)], y - 1.6), [1.5, 1.6, 2.3], LIGHTER, 12)
+    scene.thing(2, 0)
+    scene.ball((-1.5, y - 2.0, z + 7.0), (1.7, 1.4, 1.8), LIGHTER, around=14, down=10)
+    scene.thing(0, 0)
+    scene.tube(line([(-1.4, z + 3.6), (-3.6, z + 1.8), (-5.4, z + 3.6)], y - 2.0), [0.9, 0.8, 0.7], LIGHTER, 8)
+    for side in (-1, 1):
+        bow = [(-5.6, z + 1.6), (-5.8 + side * 1.3, z + 3.4), (-5.8 + side * 1.0, z + 5.6)]
+        scene.tube(line(bow, y - 1.0), 0.55, STONE, 7)
+    scene.thing(1, 0)
+    scene.box((-7.2, y - 1.4, z - 5.6), (-4.6, 0, z), STONE, 0.3)
+    scene.box((-7.8, y - 1.8, z), (-4.2, 0, z + 1.2), LIGHTER, 0.2)
+    taller(scene, since, z)
+    scene.dx = 0.0
+
+
+def small_horns(scene, middle):
+    """The two horns of plenty on a sunk panel, as they stand over an opening: two thick horns that wind out of one
+    knot, a rim to each and a heap of fruit on it."""
+    scene.dx = middle
+    half, tall = SMALL_PANEL
+    z0, z1, k = up(SMALL_AT - tall / 2), up(SMALL_AT + tall / 2), half / 11.0
+    scene.thing(3, 0)
+    scene.box((-half - 1, 1.0, z0 - 1), (half + 1, 2.0, z1 + 1), DEEP)
+    for side in (-1, 1):
+        scene.thing(3, 0)
+        path = [(side * x * k, z0 + h * k) for x, h in ((0.6, 3.6), (3.2, 2.8), (6.0, 4.2), (7.0, 8.4))]
+        scene.tube(line(path, 0.0), [0.6 * k, 1.3 * k, 1.9 * k, 2.5 * k], STONE, 12)
+        scene.thing(3, 0)  # the rim, and the fruit heaped on it
+        scene.tube(line([(side * 4.4 * k, z0 + 9.2 * k), (side * 9.6 * k, z0 + 9.2 * k)], -1.8), 0.7 * k, LIGHTER, 8)
+        for (x, h), r, tone in (((4.8, 12.0), 1.8, STONE), ((9.2, 12.0), 1.8, STONE), ((7.0, 13.2), 2.1, LIGHTER)):
+            scene.thing(2, 0)
+            scene.ball((side * x * k, -1.4, z0 + h * k), (r * k, r * k * 0.8, r * k), tone, around=12, down=9)
+        scene.thing(2, 0)  # an end of the ribbon
+        scene.tube(line([(side * 0.8 * k, z0 + 5.4 * k), (side * 2.6 * k, z0 + 8.2 * k)], 0.2), 0.7, STONE, 7)
+    scene.thing(3, 0)
+    scene.ball((0, -1.8, z0 + 3.8 * k), (1.5 * k, 1.4, 1.7 * k), LIGHTER, around=12, down=9)
+    scene.dx = 0.0
+
+
+def small_hole():
+    half, tall = SMALL_PANEL
+    return (BAY / 2 - half, BAY / 2 + half, up(SMALL_AT - tall / 2), up(SMALL_AT + tall / 2))
+
+
 # ---------------------------------------------------------------------------------- entrances ---
 
 
@@ -634,9 +704,10 @@ def framed_above(scene, middle, burnt=False):
 
 def face(scene, y, z):
     """The woman's head on its scroll, `z` where her chin is: a wreath on her parted hair and a veil that falls beside
-    her cheeks, the bracket darker behind her. Under the camera her face is 11 px wide and 13 high, so her hair is a
-    tone of its own, and her eyes, nose and mouth are darker places in the stone with no line round them."""
-    since, bracket, hair = len(scene.lines), blend(STONE_DARK, "2c2422", 0.34), blend(STONE_DARK, "2c2422", 0.58)
+    her cheeks, the bracket darker behind her. Under the camera her face is 11 px wide and 13 high, so her hair
+    is the stone's own tone in its shade, never a color, and her eyes, nose and mouth are darker places in the stone
+    with no line round them."""
+    since, bracket, hair = len(scene.lines), blend(STONE_DARK, "2c2422", 0.34), blend(STONE_DARK, "2c2422", 0.26)
     pale, dim = blend(STONE, "ffffff", 0.34), blend(STONE, HOLLOW, 1.0)
     scene.thing(4, 2)
     scene.box((-10.6, -2.6, z - 5), (10.6, 1.0, z + 17.0), bracket, 0.5)
@@ -777,6 +848,7 @@ def several(build, holes, bays=1, rows=240):
 
 for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
     _foot, _ledge, _rail, _horns, _roundel = map(_of, (rounded_foot, ledge, balustrade, horns, roundel))
+    _few, _ring = _of(small_horns), _of(small_roundel)
     PARTS[f"base{_end}"] = (several(lambda s, b=_foot: b(s, MIDDLE), []), 0, -4, (64, 16), 0, 1)
     PARTS[f"stone_ledge{_end}"] = (several(lambda s, b=_ledge: b(s, MIDDLE), []), 0, 54, (64, 20), 0, 1)
     PARTS[f"balustrade{_end}"] = (several(lambda s, b=_rail: b(s, MIDDLE), []), 0, 52, (64, 28), 0, 1)
@@ -789,6 +861,9 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
         PARTS[f"surround_{_name}{_end}"] = (_made, 0, 72, (64, 72), 64, 1)
     PARTS[f"relief_horns{_end}"] = (several(lambda s, b=_horns: b(s, MIDDLE), [HORNS_HOLE]), 0, 76, (64, 48), 64, 1)
     PARTS[f"relief_roundel{_end}"] = (several(lambda s, b=_roundel: b(s, MIDDLE), []), 0, 76, (64, 48), 64, 1)
+    _panel = [small_hole()]
+    PARTS[f"relief_horns_small{_end}"] = (several(lambda s, b=_few: b(s, MIDDLE), _panel), 16, 90, (32, 24), 64, 0)
+    PARTS[f"relief_roundel_small{_end}"] = (several(lambda s, b=_ring: b(s, MIDDLE), []), 16, 86, (32, 32), 64, 0)
     for _name, (_build, _holes, _high) in ENTRANCES.items():
         _made = burnt_entrance(_build) if _end else _build
         _cut = [(a + BAY, b + BAY, c, d) for a, b, c, d in _holes]
@@ -840,7 +915,8 @@ def places(names):
         place = {"ground_point": [0, FLOOR], "bays": 4, "openings": []}
         if name in PARTS:
             _build, west, foot, size, row, bays = PARTS[name]
-            place = {"ground_point": [-west, size[1] + foot - row], "bays": bays, "openings": []}
+            middle = size[0] // 2 if "_small" in name else 0  # it stands on its middle, as a sheet does
+            place = {"ground_point": [middle or -west, size[1] + foot - row], "bays": bays, "openings": []}
         whole = name.removesuffix("_burnt")
         if whole in ENTRANCES:
             a, b, low, high = ENTRANCES[whole][1][0]

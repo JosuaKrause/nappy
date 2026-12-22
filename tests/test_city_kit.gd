@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_surround_covers_the_windows_own_stone(t)
 	_test_an_entrance_reaches_the_window_over_it(t)
 	_test_smooth_stone_joins_what_is_beside_it(t)
+	_test_a_small_relief_has_the_wall_it_stands_on(t)
 
 ## Every part there is, by asking the table for each in turn.
 func _every_part() -> Array[CityKit.Part]:
@@ -85,6 +86,7 @@ func _stone(burnt: bool) -> Array[CityKit.Part]:
 		stone.append(CityKit.surround(which, burnt))
 	for which: CityKit.BayRelief in CityKit.BayRelief.values():
 		stone.append(CityKit.bay_relief(which, burnt))
+		stone.append(CityKit.small_relief(which, burnt))
 	return stone
 
 func _stone_strips(burnt: bool) -> Array[CityKit.Part]:
@@ -259,6 +261,7 @@ func _body_of(part: CityKit.Part) -> Rect2:
 		"surround_round": Rect2(4.0, -64.0, 56.0, 52.0), "surround_pointed": Rect2(5.0, -64.0, 54.0, 52.0),
 		"surround_garland": Rect2(9.0, -68.0, 46.0, 56.0),
 		"relief_horns": Rect2(8.0, -53.0, 48.0, 35.0), "relief_roundel": Rect2(11.0, -56.0, 42.0, 43.0),
+		"relief_horns_small": Rect2(-11.0, -43.0, 22.0, 13.0), "relief_roundel_small": Rect2(-11.0, -47.0, 22.0, 22.0),
 		"her_steps": Rect2(0.0, -63.0, 64.0, 63.0),
 		"her_garden_west": Rect2(0.0, -99.0, 128.0, 99.0), "her_garden_east": Rect2(0.0, -75.0, 128.0, 75.0),
 		"her_gardens_shadow": Rect2(-11.0, -43.0, 331.0, 74.0),
@@ -554,3 +557,28 @@ func _test_smooth_stone_joins_what_is_beside_it(t: TestRunner) -> void:
 		for which: CityKit.StoneStrip in [CityKit.StoneStrip.CORNICE, CityKit.StoneStrip.BALUSTRADE]:
 			t.check(_reach_of(CityKit.stone_strip(which, burnt), SURE).position.y + CityKit.FLOOR
 					>= _reach_of(window, SURE).end.y - 1.0, "the line where the brick begins ends under the windows")
+
+## **A small relief touches no stone of what is beside it**: with its shade it keeps to a sheet's wall between two
+## parts, stands clear of a portico's gable under it, and over a window lies between that one's lintel and the sill of
+## what stands over it, a surround too. The big one of the same thing is the larger by far.
+func _test_a_small_relief_has_the_wall_it_stands_on(t: TestRunner) -> void:
+	for burnt: bool in [false, true]:
+		for which: CityKit.BayRelief in CityKit.BayRelief.values():
+			var small := CityKit.small_relief(which, burnt)
+			var reach := _reach_of(small, 1)
+			t.check(maxf(-reach.position.x, reach.end.x) <= CityKit.WALL_FOR_A_SHEET * 0.5,
+					"%s has room where a sheet has" % _name_of(small))
+			t.check(reach.end.y - CityKit.FLOOR < _reach_of(CityKit.portico(burnt, true), SURE).position.y,
+					"and over a portico")
+			t.check(_reach_of(CityKit.bay_relief(which, burnt), SURE).get_area() > _reach_of(small, SURE).get_area() * 2.0,
+					"and is no big one")
+		var horns := _reach_of(CityKit.small_relief(CityKit.BayRelief.HORNS_OF_PLENTY, burnt), SURE)
+		horns.position += CityKit.RELIEF_OVER_A_WINDOW
+		var window := CityKit.window(CityKit.WindowLook.BROKEN, false)
+		t.check(horns.end.y <= _reach_of(window, SURE).position.y, "the horns stand over a window's lintel")
+		var over: Array[CityKit.Part] = [window]
+		for which: CityKit.Surround in CityKit.Surround.values():
+			over.append(CityKit.surround(which, burnt))
+		for part in over:
+			t.check(horns.position.y >= _reach_of(part, SURE).end.y - CityKit.FLOOR,
+					"and under the sill of %s" % _name_of(part))

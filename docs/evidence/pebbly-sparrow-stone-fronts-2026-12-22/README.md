@@ -2,14 +2,14 @@
 
 For the entry pebbly-sparrow, stone below and brick above, and entrances with a window (inbox #2631 in grassy-walrus): the
 smooth stone of the lower floors, three entrances that belong to the window over them, heavy surrounds of windows and two
-reliefs, as pictures of the fronts' family, `art/illustrated/house-fronts/`.
+reliefs, each big and small, as pictures of the fronts' family, `art/illustrated/house-fronts/`.
 
 **Claim.** With any of the three entrances a public building has no bare wall between its door and the next floor's windows;
 while it burns the stone stays whole round the fire;
 the parts fit fronts four and five bays wide, on yellow, red and brown brick, with stone on no floor, on one and on two.
 
 **Limits.** `sheet.py` puts the pictures together from the parts; none is a capture of a run, and no house of the game is
-drawn from them. The bricks' colors and the choice of windows are the sheet's own. The photos are the eight cut-outs
+drawn from them. The bricks' colors and the choice of windows are the sheet's own. The photos are the cut-outs
 `sheet.py` names with their boxes; the brands on the cooling machines in two of the photos are outside the boxes.
 
 | Picture | What it shows |
@@ -20,7 +20,26 @@ drawn from them. The bricks' colors and the choice of windows are the sheet's ow
 | `burnt.png` | A to D after a fire |
 | `burning.webp`, `burning.png` | A, B and C while they burn: one round of the fire at the game's size and speed (0.8 s), and its first picture twice as large |
 | `faces.png` | The woman's head as it was at first, and two later ones, at the game's size, twice and four times as large |
+| `small-and-big.png` | The two small reliefs beside their photo and the big ones, three times as large; all four on smooth stone and on the three bricks, whole and burnt; two buildings with the small ones at the game's size and twice as large |
 | `beside-the-photos.webp` | Cut-outs of the photos in `docs/reference/`, each beside the same thing in the game's own pixels, enlarged |
+
+**How large the small ones are.** Both carvings are on one house, photographed within a minute, so its windows and its
+courses of stone are the measure. `measure.py` lays the wall of a photo flat by the four corners of a window and reads the rest
+in that window's width and height.
+
+| | In the photos | On a window of the game (26 by 33 px) | Small | Big |
+|---|---|---|---|---|
+| The winged figure's ring | 0.77 of a window wide, 0.59 of it high, three courses | 20 by 20 px | 22 by 22 | 42 by 43 |
+| The horns' panel | two courses wide, one and a third high: about half a window wide, 0.27 of it high | 14 to 18 by 9 px | 22 by 13 | 48 by 35 |
+
+The steeper photo of the ring says 0.61 for its height; its width cannot be read there, since that window is seen too much
+from the side. The horns' width is read off the courses alone, since no window is whole in their photo. At 18 by 10 px the
+two horns look like one bow, and 22 by 13 is the smallest that showed two horns with fruit; the ring was made at 20, 22 and 24 px,
+and at 22 her wing, robe and lyre stand apart.
+
+**Where they are in the photos.** The ring is in the wall between two windows, its middle at theirs, right under the
+balustrade (`facade-stone-below-brick-above-01`, `ornament-roundel-relief-01`). The horns are over an opening, one course
+above its head, with smooth stone above them (`ornament-cornucopia-relief-01`).
 
 **How far each stands out of the wall**, in units of the model, which are px on the ground (4 cm each). Today's portico has
 its lowest step 4.6 out and its pediment 7.
@@ -43,7 +62,8 @@ repository, with `docs/evidence/` in the checkout:
 ```bash
 here=docs/evidence/pebbly-sparrow-stone-fronts-2026-12-22
 blender --background --factory-startup --python-exit-code 1 --python $here/stone.py -- --out /tmp/stone --card
-uv run python $here/sheet.py --stone /tmp/stone --burnt --beside --burning --out /tmp/sheets
+uv run python $here/sheet.py --stone /tmp/stone --burnt --beside --burning --small --out /tmp/sheets
+uv run --with numpy==2.3.5 python $here/measure.py
 ```
 
 `--beside` reads `docs/reference/`. The installed parts are what `tools/render-models.sh house-fronts` makes. A second
@@ -55,7 +75,7 @@ and without the boards of the days after, and `fire.py` puts the simulated fire 
 `crisp-toad-the-fire-in-the-new-fronts-2026-12-22`) into them and into the windows, with nothing of the plain window's frame. It is 88
 pictures: eight windows' loops and three doorways'.
 
-**The head in `faces.png`**: 1 is `entrance_face.png` at 209685e8a2716318b8d09abe3d09d42589712f24, 3 the installed one, and 2 the same model
-with 0.26 for 0.58 in the blend that `face()` in `stone.py` gives her hair. `sheet.py --faces` takes the three folders.
+**The head in `faces.png`**: 1 is `entrance_face.png` at 209685e8a2716318b8d09abe3d09d42589712f24, 2 the installed one, and 3 the same model
+with 0.58 for 0.26 in the blend that `face()` in `stone.py` gives her hair. `sheet.py --faces` takes the three folders.
 
 `stone.py` writes `places_stone.json` too: where each part's ground point is on its picture and how many bays it takes.
