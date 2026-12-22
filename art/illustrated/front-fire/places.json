@@ -79,6 +79,46 @@
    70
   ]
  },
+ "window_barred_a": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_barred_b": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_barred_c": {
+  "canvas": [
+   68,
+   98
+  ],
+  "ground_point": [
+   -1,
+   99
+  ]
+ },
+ "window_barred_alight": {
+  "canvas": [
+   62,
+   69
+  ],
+  "ground_point": [
+   -1,
+   71
+  ]
+ },
  "door": {
   "canvas": [
    81,
@@ -117,16 +157,6 @@
   "ground_point": [
    33,
    91
-  ]
- },
- "bars": {
-  "canvas": [
-   26,
-   34
-  ],
-  "ground_point": [
-   -19,
-   52
   ]
  }
 }

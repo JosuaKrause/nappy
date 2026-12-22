@@ -10,8 +10,8 @@ afterwards, the simulation is looked at from nearer, and the line stays as thin 
 
 Every loop is its light on the wall, its burnt frame, the fire in the room and the flame in one picture, as today's are. Each
 is cut to what it needs. `places.json` has the canvas of each and the point of it that lies on the ground point of the part of
-the front it burns in: the west end of its first bay on its floor's line. The `bars` picture goes over a window of a ground
-floor, and `roof` is placed by its hole. The smoke along the wall's head is today's strip.
+the front it burns in: the west end of its first bay on its floor's line. A window of a ground floor has loops of its own, with its bars between the
+fire in the room and the flame that licks out before them. `roof` is placed by its hole. The smoke along the wall's head is today's strip.
 """
 
 import argparse
@@ -76,7 +76,9 @@ OPENINGS = {
 }  # fmt: skip
 DARK = "#2a1413"  # the back of a room
 PORCH = (40, -55, 88, -20)  # what is open between a portico's two columns: `CityKit._PORCH`
-SILLS = {"window": -20.0, "window_tall": -11.0}
+SILLS = {"window": -20.0, "window_tall": -11.0, "window_barred": -20.0}
+BARRED = (19, -53, 45, -20)  # the opening the bars stand before: `CityKit._SASHES`
+LICKS_OUT = 9  # about how far over the sill a flame comes out between the bars
 # The light: a pool that is gone at the ends of the window's own bay and floor.
 LIGHT = {"window": ((32.0, -36.5), (32.0, 36.0)), "window_tall": ((32.0, -33.0), (32.0, 38.0))}
 # The smoke of a burning ground floor: the canvas, the foot, the scale, and where the foot is from the ground point.
@@ -194,12 +196,34 @@ def cut(loop):
     return [one.crop(box) for one in loop], [AT[0] - box[0], AT[1] - box[1]]
 
 
+def bars(options, rust):
+    """The bars of a ground floor's window, black before the fire, with so much of their rust as its light falls on them."""
+    made = np.array(opened(options.openings, "bars"), float)
+    made[..., :3] = BLACK + made[..., :3] * rust
+    return Image.fromarray(made.round().astype(np.uint8), "RGBA")
+
+
+def between_the_bars(options, burns, n):
+    """A flame in two layers with the bars between them: its foot, which burns in the room, and all of it from where it
+    licks out, over a ragged line that moves with it."""
+    behind, out = np.array(burns), np.array(burns)
+    y, x = np.mgrid[0 : burns.height, 0 : burns.width]
+    x, y, turn = x - AT[0], y - AT[1], 2 * np.pi * n / FRAMES
+    west, top, east, sill = BARRED
+    behind[(x < west) | (x >= east) | (y < top) | (y >= sill)] = 0
+    out[y > sill - LICKS_OUT - 4 * np.sin(x / 2.6 + turn) - 2.5 * np.sin(x / 5.1 - turn + 1)] = 0
+    page = (-AT[0], -AT[1])
+    return [(Image.fromarray(behind), page), (bars(options, 0.42), (0, -90)), (Image.fromarray(out), page)]
+
+
 def windows(options, seen):
     flames = {kind: [flame(FLAMES[kind], n, seen) for n in range(FRAMES)] for kind in FLAMES}
     for style, sill in SILLS.items():
-        _size, ground, _fires = OPENINGS[style]
-        front, hole = opened(options.openings, style), opened(options.openings, f"{style}_hole")
-        inside = [masked(room(style, n, seen), hole) for n in range(FRAMES)]
+        _size, ground, _fires = OPENINGS["window" if style == "window_barred" else style]
+        barred = style == "window_barred"
+        style_of = "window" if barred else style
+        front, hole = opened(options.openings, style_of), opened(options.openings, f"{style_of}_hole")
+        inside = [masked(room(style_of, n, seen), hole) for n in range(FRAMES)]
         for kind in (*FLAMES, "alight"):
             fire = flames.get(kind)
             amount = [merged.alight(one) for one in (fire or inside)]
@@ -207,10 +231,13 @@ def windows(options, seen):
             for n in range(FRAMES):
                 strength = (1.0 if fire else 0.6) * (0.75 + 0.25 * amount[n] / max(amount))
                 corner = (-ground[0], -ground[1])
-                layers = [(pool(style, strength), corner), (inside[n], corner), (front, corner)]
+                layers = [(pool(style_of, strength), corner), (inside[n], corner), (front, corner)]
                 if fire:
                     foot = FLAMES[kind][4]
-                    layers.append((fire[n], (32 - foot[0], sill - foot[1])))
+                    burns = together([(fire[n], (32 - foot[0], sill - foot[1]))])
+                    layers += between_the_bars(options, burns, n) if barred else [(burns, (-AT[0], -AT[1]))]
+                elif barred:
+                    layers.append((bars(options, 0.18), corner))
                 loop.append(together(layers))
             yield f"{style}_{kind}", *cut(loop)
 
@@ -274,13 +301,6 @@ def roof(options, seen):
     yield "roof", *cut(loop)
 
 
-def bars(options):
-    """The bars of a ground floor's window, black before the fire, a little of their rust left where the sun is on them."""
-    made = np.array(opened(options.openings, "bars"), float)
-    made[..., :3] = BLACK + made[..., :3] * 0.18
-    return cut([together([(Image.fromarray(made.round().astype(np.uint8), "RGBA"), (0, -90))])])
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name, words in (
@@ -301,9 +321,6 @@ def main():
         layout[name] = [list(loop[0].size), foot]
         for n, made in enumerate(loop):
             made.save(options.out / f"{name}_{n}.png")
-    (made,), foot = bars(options)
-    made.save(options.out / "bars.png")
-    layout["bars"] = [list(made.size), foot]
     table = {name: {"canvas": size, "ground_point": foot} for name, (size, foot) in layout.items()}
     (options.out / "places.json").write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8")
     print(len(layout), "loops")

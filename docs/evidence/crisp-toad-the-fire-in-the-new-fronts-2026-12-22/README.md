@@ -23,7 +23,8 @@ is today's. Daylight only. The cost is counted from the pictures and not measure
   reaches the window over the shop, 147 pixels up the screen from the first man's feet instead of 135.
 - Under the fire lies the whole house, windows and all. Only a boarded up window and the neighbor's sealed one show beside it
   (`numbers.json`); of the others it is at most 9 pixels.
-- On the house of one floor a tall flame passes the hole in the roof, and covers half of it.
+- Under the hole in the roof the top floor's windows have the small flame (`KitFire.beside_the_hole()`): a tall one ran over the fire up
+  there, and the two read as one.
 
 ## Making it again
 

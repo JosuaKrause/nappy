@@ -12,12 +12,12 @@ extends RefCounted
 ## the wall, the burnt frame, the fire in the room and the flame are one picture. The burnt frame has the low soot
 ## of a floor under the roof's ledge, since a fire's own smoke stands where the rest would be, so **one loop serves
 ## a window on every floor**, that of a house of one floor among them, and one behind a fire escape's landing, over which
-## the escape is laid again. A window of a ground floor burns with the same loops and has its bars laid over them
-## (`bars()`).
+## the escape is laid again. A window of a ground floor has loops of its own: the fire in the room, the bars before it,
+## and before them the flame that licks out between them, in one picture as well.
 ##
 ## The models' own numbers lie beside the pictures (`places.json`), and the suite holds this table to them.
 
-## How many pictures a loop has. The last goes on into the first.
+## How many pictures every loop has. The last goes on into the first.
 const FRAMES := 8
 
 const _FOLDER := "illustrated/front-fire/"
@@ -26,24 +26,30 @@ const _FOLDER := "illustrated/front-fire/"
 ## that stays inside its bay and a little to the east of it, or only in the room.
 enum Flame { TALL, TALL_TOO, SMALL, INSIDE }
 
+## How far over the wall's head the middle of a burning hole in the roof lies, in px, where nothing on the roof is
+## in its way.
+const HOLE_OVER_THE_HEAD := 48.0
+# From where to where the middle of the hole lies east of a top window's bay for its tall flames to run into the
+# fire on the roof, with some px to spare: they lean east, so it reaches into the next bay.
+const _MEETS_FROM := 8.0
+const _MEETS_TO := 96.0
+
+## The three windows that burn each in its own way: one of an upper floor, a tall one, and one of a ground floor
+## behind its bars.
+enum Opening { PLAIN, TALL, BARRED }
+
 ## A loop: the name its pictures share, and the point on each that is put in place.
 class Loop extends RefCounted:
 	var _name := ""
 	var _point := Vector2.ZERO
-	var _frames := FRAMES
 
-	func _init(name: String, point: Vector2, frames := FRAMES) -> void:
+	func _init(name: String, point: Vector2) -> void:
 		_name = name
 		_point = point
-		_frames = frames
 
 	## The region of picture number `frame`, counted round the loop.
 	func picture(frame: int) -> StringName:
-		return StringName(_FOLDER + _name + ("_%d" % posmod(frame, _frames) if _frames > 1 else ""))
-
-	## How many pictures it has: one where it stands still.
-	func frames() -> int:
-		return _frames
+		return StringName("%s%s_%d" % [_FOLDER, _name, posmod(frame, FRAMES)])
 
 	## Where the ground point of what burns lies on every one of its pictures, in px from the top left corner.
 	func ground_point() -> Vector2:
@@ -61,15 +67,22 @@ const _TALL_WINDOW_POINTS: Dictionary[Flame, Vector2] = {
 	Flame.INSIDE: Vector2(-1.0, 70.0),
 }
 
-## A window of `CityKit.window()`, a tall one or any other.
-static func window(tall: bool, flame: Flame) -> Loop:
-	if tall:
-		return Loop.new("window_tall_" + _FLAMES[flame], _TALL_WINDOW_POINTS[flame])
+## A window of `CityKit.window()`.
+static func window(which: Opening, flame: Flame) -> Loop:
+	match which:
+		Opening.TALL:
+			return Loop.new("window_tall_" + _FLAMES[flame], _TALL_WINDOW_POINTS[flame])
+		Opening.BARRED:
+			return Loop.new("window_barred_" + _FLAMES[flame], _WINDOW_POINTS[flame])
 	return Loop.new("window_" + _FLAMES[flame], _WINDOW_POINTS[flame])
 
-## The bars of a ground floor's window, black before the fire: one picture, over the loop of the window.
-static func bars() -> Loop:
-	return Loop.new("bars", Vector2(-19.0, 52.0), 1)
+## The flame a window right under the roof has beside a burning hole there, `hole_from_the_bay` px east of the west end
+## of the window's bay: `flame`, or the small one where a tall one would run over the fire in the hole and the two would
+## read as one. It holds for the top floor of every house, whose head is as near to its windows on one floor as on three.
+static func beside_the_hole(flame: Flame, hole_from_the_bay: float) -> Flame:
+	if flame == Flame.INSIDE or hole_from_the_bay < _MEETS_FROM or hole_from_the_bay > _MEETS_TO:
+		return flame
+	return Flame.SMALL
 
 ## A house's door, whichever `CityKit.door()` it is.
 static func door() -> Loop:

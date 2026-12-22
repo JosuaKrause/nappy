@@ -58,6 +58,7 @@ class House:
     color: str = "b08a5c"
     escape: int | None = None
     pipes: tuple = (True, True)
+    hole: float | None = None  # how far east of the wall's west end the roof burns
     windows: dict = field(init=False)
 
     def __post_init__(self):
@@ -69,7 +70,7 @@ class House:
         at, self.ground = 0, []
         for name in self.below:
             if name.startswith("window"):
-                self.windows[(at, 0)] = "window"
+                self.windows[(at, 0)] = "window_barred"
             self.ground.append((at, name))
             at += PLACES[name]["bays"]
         self.still = self.page()
@@ -142,6 +143,9 @@ class House:
         for bay, floor in sorted(self.windows, key=lambda one: (-one[1], -one[0])):
             last = bay == ends[floor]
             kind = kind_of(bay, floor, last, len(self.windows) >= QUIET_FROM)
+            # `KitFire.beside_the_hole()`: no tall flame of the top floor runs over the fire on the roof.
+            beside = self.hole is not None and floor == self.floors - 1 and 8 <= self.hole - bay * BAY <= 96
+            kind = "c" if beside and kind != "alight" else kind
             found.append((f"{self.windows[(bay, floor)]}_{kind}", bay, floor, 3 * bay + 2 * floor))
         return found
 
@@ -150,8 +154,6 @@ class House:
         for loop, bay, floor, ahead in self.pieces():
             made, foot = fire.picture(loop, step + ahead)
             self.lay(page, made, foot, bay * BAY, -floor * FLOOR, clipped=False)
-            if floor == 0 and loop.startswith("window"):
-                self.lay(page, *fire.picture("bars"), bay * BAY, 0, clipped=False)
         self.stood_out(page)
 
 

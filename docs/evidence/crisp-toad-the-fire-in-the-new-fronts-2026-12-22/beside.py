@@ -27,9 +27,9 @@ Front, TILE, ZOOM = whole.Front, whole.TILE, whole.ZOOM
 
 HOLE = 48  # how far over the wall's head the hole in the roof is
 ROUND = 16  # pictures: the flames' loop twice, the smoke's once
-THREE = houses.House(5, 3, ("shop_cafe", "window_lit_kitchen_bars", "door_green", "window_dark_cat_bars"), escape=2)
+THREE = houses.House(5, 3, ("shop_cafe", "window_lit_kitchen_bars", "door_green", "window_dark_cat_bars"), escape=2, hole=154)
 LOW = houses.House(5.5, 1, ("window_dark_drawn_bars", "window_lit_lamp_bars", "window_dark_plant_bars",
-                            "window_lit_books_bars", "window_dark_cat_bars"), color="a3746a")  # fmt: skip
+                            "window_lit_books_bars", "window_dark_cat_bars"), color="a3746a", hole=170)  # fmt: skip
 
 
 def streets(_x, y, foot):
@@ -51,7 +51,7 @@ class Shown:
             return scene.convert("RGB")
         self.smoky.draw(scene, self.one, step / 10, only=("smoke",))
         made, foot = self.fire.picture("roof", step)
-        whole.kit.stand(scene, made, (self.one.west + self.one.cols * TILE / 2 - 6, self.one.head() - HOLE), foot)
+        whole.kit.stand(scene, made, (self.one.west + self.house.hole, self.one.head() - HOLE), foot)
         page = self.house.still.copy()
         self.house.burning(page, self.fire, step)
         west, down = self.house.corner()

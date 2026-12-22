@@ -38,13 +38,12 @@ def kinds(cells):
     return [houses.kind_of(b, f, b == ends[f], len(cells) >= houses.QUIET_FROM) for b, f in cells]
 
 
-def cost(table, style, cells, ground, wide, bars=0):
+def cost(table, style, cells, ground, wide):
     sizes = (
         [table[f"{style}_{kind}"][0] for kind in kinds(cells)]
         + [table[name][0] for name in ground]
         + [table["roof"][0]]
     )
-    sizes += [table["bars"][0]] * bars if bars else []
     smoke = max(1, round((wide - 74) / 80)) / 2
     area = sum(a * b for a, b in sizes) + smoke * STRIP[0] * STRIP[1]
     return {"pictures": len(sizes) + int(np.ceil(smoke)), "screens": round(area / SCREEN, 2)}
@@ -66,17 +65,15 @@ def main():
         low = [one for one in cells if one[1] < max(1, wall // 2)] or cells  # a wall as many pixels high as today's
         found["fronts"][name] = {
             "new, as high in pixels": cost(
-                new, "window", low, ["shop", "door"] if bays > 2 else ["door"], cols * 32, below
+                new, "window", low, ["shop", "door"] if bays > 2 else ["door"], cols * 32
             ),
             "today": cost(old, "window", today, ["door"], cols * 32),
-            "new": cost(new, "window", cells, ["shop", "door"] if bays > 2 else ["door"], cols * 32, below),
+            "new": cost(new, "window", cells, ["shop", "door"] if bays > 2 else ["door"], cols * 32),
         }
     for name, table in (("today", {k: v for k, v in old.items() if not k.startswith("glow")}), ("new", new)):
-        each = {k: round(v[0][0] * v[0][1] * 4 * (1 if k == "bars" else 8) / 1024) for k, v in table.items()}
+        each = {k: round(v[0][0] * v[0][1] * 4 * 8 / 1024) for k, v in table.items()}
         found["memory in KiB"][name] = {"all": sum(each.values()), **each}
     for loop, (_size, foot) in new.items():
-        if loop == "bars":
-            continue
         pictures = [array(fire.picture(loop, n)[0]) for n in range(8)]
         changes = [int((np.abs(pictures[n] - pictures[n - 1]).max(axis=2) > 24).sum()) for n in range(8)]
         found["least pixels that change"][loop] = min(changes)
@@ -85,9 +82,9 @@ def main():
             for one in pictures:  # the light alone is what is there at the canvas's ends
                 assert one[:, 0, 3].max() <= 6 and one[:, -1, 3].max() <= 6, f"{loop} has an edge"
         if loop.startswith("window"):
-            tall = "tall" in loop
+            tall, barred = "tall" in loop, "barred" in loop
             for path in sorted(houses.PARTS.glob("window_*.png")):
-                if "burnt" in path.name or ("tall" in path.name) != tall or "bars" in path.name:
+                if "burnt" in path.name or ("tall" in path.name) != tall or path.stem.endswith("_bars") != barred:
                     continue
                 whole = array(houses.part(path.stem))
                 at = houses.PLACES[path.stem]["ground_point"]
