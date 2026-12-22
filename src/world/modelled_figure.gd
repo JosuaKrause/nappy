@@ -84,7 +84,7 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 ## (`pictures.json` in `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`).
 ##
 ## His run takes the ground its foot keeps its spot over, 3 steps a second at the 130px/s of a chase. His
-## walk takes the crowd's own (`WalkerFigure.CYCLE`), 3 steps a second at an officer's 80px/s, which is more
+## walk takes 54px, 3 steps a second at an officer's 80px/s, which is more
 ## than his legs reach, so a foot slides a little, most going north and south.
 static func policeman() -> ModelledFigure:
 	return ModelledFigure.new("policeman", 7.0, Vector2(35.0, 6.0), {
@@ -98,7 +98,7 @@ static func policeman() -> ModelledFigure:
 ## `docs/evidence/quiet-puffin-robber-in-game-2026-12-15/`).
 ##
 ## His runs and his slow walk at her take the ground their foot keeps its spot over, and the walk he leaves
-## at the crowd's (`WalkerFigure.CYCLE`), as the policeman's does. Nothing about him is on one side but the
+## at the policeman's 54px. Nothing about him is on one side but the
 ## bag he runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
 static func robber() -> ModelledFigure:
 	return ModelledFigure.new("robber", 7.0, Vector2(35.0, 6.0), {
@@ -113,7 +113,7 @@ static func robber() -> ModelledFigure:
 ## (`pictures.json` in `docs/evidence/quiet-puffin-guard-in-game-2026-12-15/`).
 ##
 ## His two runs take the ground their foot keeps its spot over, the jog the longer of the two, and his walk
-## and the walk he leads somebody away at the crowd's (`WalkerFigure.CYCLE`), as the policeman's do. Nothing
+## and the walk he leads somebody away at the policeman's 54px. Nothing
 ## about him is on one side: he carries nothing, and he raises, reaches and holds with the hand that is seen.
 static func guard() -> ModelledFigure:
 	return ModelledFigure.new("guard", 7.0, Vector2(37.0, 6.0), {

@@ -4,8 +4,8 @@ extends RefCounted
 ## which picture and where. `paint()` lays a picture of the front's grid (a wall cell, a window, a
 ## wall or roof edge, a ground-floor shop, a roof cell, the power station's cladding and clerestory
 ## band) with its top-left corner at a spot, `paint_top()` its top alone and `paint_across()` part of its
-## width; `stand()` stands an overlay (a door, the civic portico, a fire-escape balcony, the power station's door, and its yard, which `Building` stands on a layer
-## of its own under the stacks) on its foot; `hang()` hangs a poster's sheet. The city builds one over its atlas
+## width; `stand()` stands an overlay (a door, the civic portico, a fire-escape balcony, the power station's
+## door, and its yard, which `Building` stands on a layer of its own under the stacks) on its foot; `hang()` hangs a poster's sheet. The city builds one over its atlas
 ## and hands it to every building it builds (`City._spawn_buildings()`); a building nobody handed
 ## one (a suite's, a developer's preview rig) makes its own over its own atlas when it first enters
 ## the tree.
