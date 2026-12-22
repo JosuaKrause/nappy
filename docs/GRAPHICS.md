@@ -472,6 +472,15 @@ The model's script, its settings and its measurements are in the
 commands that render its pictures with these wheels, and the captures of it in the game, are in
 [its rolling wheels' record](evidence/busy-koala-police-car-wheels-2026-12-15/README.md).
 
+### The doors of the vehicles
+
+A vehicle that lets somebody out opens a door for them on a side in view. `VehicleDoor` is the one rule: which doors the fire
+truck, the police car, the riot van and the unmarked van have, how long one takes, which of its pictures shows and where
+whoever got out stands. A door is a patch laid over the shut vehicle, wheels and all, in the four headings along a street.
+The patches, the scripts that make them and `doors.json`, which says where each is laid, are in
+[the doors' record](evidence/brisk-toad-the-doors-open-2026-12-22/README.md). **The game draws no door**: each vehicle's
+install puts its own in.
+
 ### The modelled pedestrian
 
 The crowd's pedestrians are drawn from one person modelled in Blender, by the modelled car's camera and

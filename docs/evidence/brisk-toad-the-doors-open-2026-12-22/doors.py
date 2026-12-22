@@ -184,7 +184,7 @@ class FireTruck:
                 if thing.name.split(".")[0] in ("coat", "band", "hand", "head") and bounds(thing)[1][1] < 0.0:
                     bpy.data.objects.remove(thing)
         for leaf in made:
-            (x0, x1), (z0, z1) = leaf.along, leaf.up
+            (x0, x1), z0 = leaf.along, leaf.up[0]
             leaf.gather(("stripe",), its.HALF - 1.6)
             # The step half way up to the floor, the floor's worn edge, and on the leaf its lining and its dark edges.
             leaf.box("tread", (x0 + 0.6, x1 - 0.6), (its.HALF - 8.6, its.HALF - 0.6), (15.0, 16.0), its.STEEL)

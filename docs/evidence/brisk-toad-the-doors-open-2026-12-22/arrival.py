@@ -67,6 +67,8 @@ class Truck(arrival.Truck):
         made = super().laid(away, manned)
         body, step = made[1], door(self.since, OPENS, SHUTS)
         called = "fire_truck_manned" if manned else "fire_truck"
+        if manned:  # open, his seat is empty
+            step = min(step, PICTURES - 1)
         corner = body.x, made[2].y
         return made + self.doors.laid("fire_truck", called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
 
