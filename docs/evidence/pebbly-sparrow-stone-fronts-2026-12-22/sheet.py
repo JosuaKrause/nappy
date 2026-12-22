@@ -3,7 +3,9 @@
     uv run python sheet.py --out DIR [--stone DIR] [--burnt]
 
 `--stone` is the folder with the parts of `stone.py`, which is `art/illustrated/house-fronts/` once they are installed.
-The parts are laid in the order of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 13. Pillow and nothing else.
+The parts are laid in the order of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 13. `--beside` also writes
+`beside-the-photos.webp`, cut-outs of the photos in `docs/reference/` next to the fronts' own pixels, enlarged. Pillow
+and nothing else.
 """
 
 import argparse
@@ -191,11 +193,53 @@ MIXES = {
 }  # fmt: skip
 
 
+# A row: the words, a photo of `docs/reference/` and the box cut from it (which leaves out the brands on the cooling
+# machines), a mix, and the box cut from its front in bays and floors from the ground, enlarged so many times.
+BESIDE = (
+    ("the window in the broken pediment", "entrance-window-in-broken-pediment-01", (0, 0, 405, 660), "A",
+     (0.9, 2.1, 3.1, -0.1), 4),
+    ("the frame on the low portico", "entrance-window-over-portico-01", (75, 120, 327, 612), "B",
+     (0.9, 2.1, 3.1, -0.1), 4),
+    ("the face over the arch", "ornament-face-keystone-01", (60, 100, 360, 620), "C", (1.4, 1.2, 2.6, 0.4), 6),
+    ("stone below, the balustrade, heavy windows", "facade-stone-below-brick-above-01", (0, 0, 1280, 565), "C",
+     (0, 2.1, 5, -0.1), 2),
+    ("the corner stones and the round foot", "facade-stone-below-brick-above-corner-01", (0, 100, 345, 720), "A",
+     (0, 2.3, 1.6, -0.1), 4),
+    ("the garland", "facade-stone-below-brick-above-corner-01", (50, 320, 190, 575), "A",
+     (3, 1.15, 4, -0.05), 5),
+    ("the horns of plenty", "ornament-cornucopia-relief-01", (0, 240, 405, 490), "A", (3, 2, 4, 1), 5),
+    ("the winged figure in its circle", "ornament-roundel-relief-01", (90, 225, 265, 400), "C", (3, 1, 4, 0), 5),
+)  # fmt: skip
+
+
+def beside_the_photos(stone):
+    """Each row of `BESIDE`: the photo's cut-out, as high as the picture beside it."""
+    mixes = {words[0]: plan for words, plan in MIXES.items()}
+    reference = ROOT / "docs/reference"
+    rows = []
+    for words, name, box, mix, (west, top, east, bottom), scale in BESIDE:
+        front = Front(stone, mixes[mix])
+        cut = (
+            round(west * BAY),
+            front.foot - round(top * FLOOR),
+            round(east * BAY),
+            front.foot - round(bottom * FLOOR),
+        )
+        made = Image.new("RGBA", (cut[2] - cut[0], cut[3] - cut[1]), (*GROUND, 255))
+        made.alpha_composite(front.image.crop(cut))
+        made = made.resize((made.width * scale, made.height * scale), Image.Resampling.NEAREST)
+        photo = Image.open(reference / f"{name}.jpg").crop(box)
+        photo = photo.resize((round(photo.width * made.height / photo.height), made.height), Image.Resampling.LANCZOS)
+        rows.append([(photo, f"photo: {words}"), (made, f"the game's pixels, {scale} times as large")])
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the sheets go to")
     parser.add_argument("--stone", type=Path, default=FRONTS, help="the folder with the stone's parts")
     parser.add_argument("--burnt", action="store_true", help="the burnt buildings too, once their parts are there")
+    parser.add_argument("--beside", action="store_true", help="the sheet beside the photos of docs/reference too")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
 
@@ -214,6 +258,9 @@ def main():
               f"{words[0]}  {color}")
              for color, brick in walls.items()] for words, plan in MIXES.items()]  # fmt: skip
     sheet(rows, 1, "On the three bricks, four bays wide").save(options.out / "on-three-bricks.png")
+    if options.beside:
+        made = sheet(beside_the_photos(options.stone), 1, "Beside the photos")
+        made.save(options.out / "beside-the-photos.webp", quality=85, method=6)
     if options.burnt:
         rows = [[(front(plan, burnt=True, posters=()), words)] for words, plan in MIXES.items()]
         sheet([rows[0] + rows[1], rows[2] + rows[3]], 1, "The same after a fire").save(options.out / "burnt.png")

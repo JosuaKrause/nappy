@@ -8,7 +8,8 @@ reliefs, as pictures of the fronts' family, `art/illustrated/house-fronts/`.
 the parts fit fronts four and five bays wide, on yellow, red and brown brick, with stone on no floor, on one and on two.
 
 **Limits.** `sheet.py` puts the pictures together from the parts; none is a capture of a run, and no house of the game is
-drawn from them. The bricks' colors and the choice of windows are the sheet's own.
+drawn from them. The bricks' colors and the choice of windows are the sheet's own. The photos are the eight cut-outs
+`sheet.py` names with their boxes; the brands on the cooling machines in two of the photos are outside the boxes.
 
 | Picture | What it shows |
 |---|---|
@@ -16,6 +17,7 @@ drawn from them. The bricks' colors and the choice of windows are the sheet's ow
 | `mixes-large.png` | A to D twice as large |
 | `on-three-bricks.png` | The entrances on two floors and four bays, on the three bricks |
 | `burnt.png` | A to D after a fire |
+| `beside-the-photos.webp` | Cut-outs of the photos in `docs/reference/`, each beside the same thing in the game's own pixels, enlarged |
 
 **How far each stands out of the wall**, in units of the model, which are px on the ground (4 cm each). Today's portico has
 its lowest step 4.6 out and its pediment 7.
@@ -37,7 +39,11 @@ repository, with `docs/evidence/` in the checkout:
 ```bash
 here=docs/evidence/pebbly-sparrow-stone-fronts-2026-12-22
 blender --background --factory-startup --python-exit-code 1 --python $here/stone.py -- --out /tmp/stone --card
-uv run python $here/sheet.py --stone /tmp/stone --burnt --out /tmp/sheets
+uv run python $here/sheet.py --stone /tmp/stone --burnt --beside --out /tmp/sheets
 ```
+
+`--beside` reads `docs/reference/`. The installed parts are what `tools/render-models.sh house-fronts` makes. A second
+render of `stone.py` alone on the graphics card gave the same file for 27 of its 28 pictures and one pixel of the other
+one step of 255 apart, which that tool counts as a renderer's noise.
 
 `stone.py` writes `places_stone.json` too: where each part's ground point is on its picture and how many bays it takes.
