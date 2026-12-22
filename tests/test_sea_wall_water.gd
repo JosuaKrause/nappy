@@ -4,13 +4,19 @@ extends RefCounted
 ## each tick and reaches back far enough; it repeats where the
 ## tile does; and every value its shaders read is handed in. The tile is real, since what is held is that the
 ## two are one water. What the shaders make of it is judged by eye.
+##
+## **How often the record is drawn is asked of a real ground** (`SceneryGround`) with a sea wall, whose own frames
+## run: it follows from what the ground tells the water on every frame, which a tile told by hand would only repeat.
 
+const UnevenMap := preload("res://tests/uneven_map.gd")
 const FOOT := 168.0
+## The row of the uneven map the ground's sea wall stands in; the water starts below it.
+const WALL_ROW := 3
 
 func run(t: TestRunner) -> void:
 	_test_it_is_the_waters_own_pattern(t)
 	_test_it_follows_the_waters_clock_and_drawing(t)
-	_test_its_record_is_drawn_on_a_tick(t)
+	await _test_its_record_is_drawn_on_a_tick(t)
 	_test_its_record_reaches_back_far_enough(t)
 	_test_one_picture_for_feet_a_tile_apart(t)
 	_test_its_swell_repeats_with_the_tile(t)
@@ -73,19 +79,53 @@ func _test_it_follows_the_waters_clock_and_drawing(t: TestRunner) -> void:
 	t.check(record.render_target_update_mode == SubViewport.UPDATE_ONCE, "which is drawn as soon as the water is again")
 	tile.free()
 
-## The record holds the edge at the clock's ticks, so it is drawn again when one has passed and not before.
+## The record holds the edge at the clock's ticks, so it is drawn again when one has passed and not before, whatever
+## the frames between them: it is the dearest of the wall's pictures.
 func _test_its_record_is_drawn_on_a_tick(t: TestRunner) -> void:
-	var tile := SouthWaterTile.new()
-	tile.keep_drawing(true)
-	tile.set_clock(10.0 * SeaWallWater.STEP_BACK)
-	var record := tile.risen_from(FOOT).get_node("Edge") as SubViewport
-	# The engine turns a picture drawn once off by itself once it is; nothing is rendered here.
+	var tiles := TileSet.new()
+	tiles.tile_size = Vector2i(32, 32)
+	var source := TileSetAtlasSource.new()
+	source.texture = ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+	source.texture_region_size = Vector2i(32, 32)
+	source.create_tile(Vector2i.ZERO)
+	tiles.add_source(source, GroundTiles.BULKHEAD)
+	var ground := SceneryGround.new()
+	t.add_child(ground)
+	ground.configure(UnevenMap.new(Lattices.game(), Vector2i(24, 24)) as CityMap, _shore_at, tiles)
+	ground.prepare(Vector2i.ZERO)
+	var record: SubViewport = null
+	for child in ground.get_children():
+		if child is SouthWaterTile:
+			record = child.get_child(-1).get_node("Edge") as SubViewport
+	t.check(record != null and record.render_target_update_mode == SubViewport.UPDATE_ONCE,
+			"a wall that is stood has its record drawn")
+	# The engine draws a picture asked for once and then leaves it; nothing is rendered here, so that is done by hand.
 	record.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	tile.set_clock(10.5 * SeaWallWater.STEP_BACK)
-	t.check(_not_drawn(record), "the record is left as it is between two ticks")
-	tile.set_clock(11.0 * SeaWallWater.STEP_BACK)
-	t.check(record.render_target_update_mode == SubViewport.UPDATE_ONCE, "and drawn again when one passes")
-	tile.free()
+	await t.get_tree().process_frame
+	var drawn := 0
+	var ticks := 0
+	var frames := 0
+	var last := _tick_of(ground)
+	record.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	while ticks < 3 and frames < 100000:
+		await t.get_tree().process_frame
+		frames += 1
+		ticks += int(_tick_of(ground) != last)
+		last = _tick_of(ground)
+		drawn += int(record.render_target_update_mode == SubViewport.UPDATE_ONCE)
+		record.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	t.check(ticks == 3 and frames > ticks, "the ground ran through three ticks, with frames between them (%d)" % frames)
+	t.check(drawn == ticks, "the record is drawn once a tick and not on the frames between (%d times)" % drawn)
+	ground.free()
+
+## The shore the ground is laid from: a sea wall along `WALL_ROW`, the water south of it, and nothing north.
+func _shore_at(tile: Vector2i) -> int:
+	if tile.y == WALL_ROW:
+		return GroundTiles.BULKHEAD
+	return GroundTiles.WATER if tile.y > WALL_ROW else -1
+
+func _tick_of(ground: SceneryGround) -> int:
+	return floori(ground.elapsed() / SeaWallWater.STEP_BACK + 1e-3)
 
 ## A splash and the wet stone are read off the record, so one that reached back less far would cut them short.
 func _test_its_record_reaches_back_far_enough(t: TestRunner) -> void:

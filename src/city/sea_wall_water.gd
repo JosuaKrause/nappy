@@ -62,8 +62,10 @@ const MARGIN := 1
 ## The edge at the last ticks, and the edge and its splash now.
 var _edge := SubViewport.new()
 var _now := SubViewport.new()
-## The last tick of the clock, `STEP_BACK` seconds each, that the record was drawn for.
-var _tick := 0
+## What the three of them are drawn with.
+var _drawings: Array[ShaderMaterial] = []
+## The last tick of the clock, `STEP_BACK` seconds each, that the drawings were told; none before the first.
+var _tick := -1
 
 ## Draws the picture for a waterline at `foot`, a world height, with `risen`, the record of its edge with
 ## `edge` and the present moment with `now`: materials that already hold the water's cells (`SouthWaterTile`).
@@ -79,7 +81,8 @@ func _init(foot: float, risen: ShaderMaterial, edge: ShaderMaterial, now: Shader
 	add_child(_now)
 	_draw_into(_now, NOW_SHADER, now)
 	_draw_into(self, RISEN_SHADER, risen)
-	for drawing: ShaderMaterial in [risen, edge, now]:
+	_drawings.assign([risen, edge, now])
+	for drawing in _drawings:
 		drawing.set_shader_parameter("foot", fposmod(foot, SouthWaterTile.side()))
 		drawing.set_shader_parameter("rise", RISE * SouthWaterTile.CELL_SIZE)
 		drawing.set_shader_parameter("squeeze", SQUEEZE)
@@ -114,21 +117,27 @@ func _draw_into(picture: SubViewport, shader: Shader, drawing: ShaderMaterial) -
 	canvas.material = drawing
 	picture.add_child(canvas)
 
-## Draws the picture again on every frame while `on`, and the record on every tick, and neither while not.
+## Draws the picture again on every frame while `on`, and the record on every tick, and neither while not. The ground
+## says so on every frame, so only a change of it draws the record.
 func keep_drawing(on: bool) -> void:
 	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	if mode == render_target_update_mode:
+		return
 	render_target_update_mode = mode
 	_now.render_target_update_mode = mode
 	_edge.render_target_update_mode = SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED
 
-## Tells it the water's clock says `seconds`, which its drawings are handed by `SouthWaterTile`: the record of the
-## edge is drawn again when a tick has passed.
+## Tells it the water's clock says `seconds`, which its drawings are handed by `SouthWaterTile`: when a tick has
+## passed, they are told which it is and the record of the edge is drawn again.
 func set_clock(seconds: float) -> void:
 	var tick := floori(seconds / STEP_BACK + 1e-3)
-	if tick != _tick:
-		_tick = tick
-		if render_target_update_mode == SubViewport.UPDATE_ALWAYS:
-			_edge.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if tick == _tick:
+		return
+	_tick = tick
+	for drawing in _drawings:
+		drawing.set_shader_parameter("tick", tick)
+	if render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+		_edge.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 ## The row of the picture the waterline lies at, in its pixels from the top.
 static func foot_row() -> float:

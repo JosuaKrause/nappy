@@ -124,5 +124,4 @@ func set_clock(seconds: float) -> void:
 func keep_drawing(on: bool) -> void:
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	for risen: SeaWallWater in _risen.values():
-		risen.set_clock(_clock)
 		risen.keep_drawing(on)

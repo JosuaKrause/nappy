@@ -1,6 +1,6 @@
 // The south water's cells: where each centroid sits, how it breathes and how near a point is to it. The one
-// statement of the pattern, which the water (`south_water.gdshader`) and the water risen up the sea wall
-// (`sea_wall_water.gdshader`) both draw, so a change here changes both and the two always meet.
+// statement of the pattern, which the water (`south_water.gdshader`) draws and the edge of the water risen up the sea
+// wall (`sea_wall_edge.gdshaderinc`) is worked out from, so a change here changes both.
 //
 // One centroid sits in each square cell of `cell_size` pixels, jittered inside it, so a pixel
 // only weighs the few cells around its own and its cost does not grow with the area drawn. A

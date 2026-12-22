@@ -1,6 +1,6 @@
 // Where the risen water's edge stands on the sea wall: which cells of the south water's pattern hold it up, how the wall
 // squeezes them, and the swell that lifts and lowers them; and the record of it (`sea_wall_edge.gdshader`) that
-// the splash and the picture (`sea_wall_splash_time.gdshader`, `sea_wall_water.gdshader`) read.
+// the splash (`sea_wall_now.gdshader`) and the picture (`sea_wall_water.gdshader`) read.
 
 #include "res://assets/shaders/south_water_cells.gdshaderinc"
 
@@ -22,9 +22,11 @@ uniform float swell_low;
 // The record of the edge holds a texel for every `column` pixels along the wall and `moments` rows, which are the last
 // ticks of a clock that ticks every `step_back` seconds, the newest first. The ticks are the water's own and
 // not counted back from now, so that what is read off them, such as when a splash began, is the same on every
-// frame, and the record is drawn again only when one passes.
+// frame, and the record is drawn again only when one passes. Which tick is the newest, `tick`, is `SeaWallWater`'s to
+// say: worked out here from `elapsed`, whose rounding is coarser, it would now and then be another than the record's.
 uniform float column;
 uniform float step_back;
+uniform int tick;
 uniform int moments;
 
 bool is_water(Cell cell) {
@@ -68,7 +70,7 @@ float height_at(sampler2D record, float x, int moment, float most) {
 
 // When row `moment` of the record is, in seconds on the water's clock.
 float tick_at(int moment) {
-	return (floor(elapsed / step_back + 1e-3) - float(moment)) * step_back;
+	return float(tick - moment) * step_back;
 }
 
 // The most a record says of how far under the edge the next outline lies, in pixels of the wall.

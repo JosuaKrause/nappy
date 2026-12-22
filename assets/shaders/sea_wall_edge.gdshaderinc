@@ -52,8 +52,8 @@ vec2 cell_over(float x, float up, float seconds) {
 	return own;
 }
 
-// The edge over the column `x` at `seconds` as a record keeps it: its height, and how far under it the next outline is.
-vec4 edge_over(float x, float seconds) {
+// How high the edge stands on the wall over the place `x` at `seconds`.
+float height_over(float x, float seconds) {
 	float above = HIGHEST;
 	float below = 0.0;
 	float past = 0.0;
@@ -82,8 +82,12 @@ vec4 edge_over(float x, float seconds) {
 	}
 	// Between the last two places the edge is where the two are equally near, so that it moves evenly.
 	float up = within > 0.0 ? mix(below, above, within / max(within - past, 1e-5)) : 0.0;
-	float lift = swell(x, seconds);
-	float height = up_the_wall(up, lift);
+	return up_the_wall(up, swell(x, seconds));
+}
+
+// The edge over the column `x` at `seconds` as a record keeps it: its height, and how far under it the next outline is.
+vec4 edge_over(float x, float seconds) {
+	float height = height_over(x, seconds);
 	// Down from there, the next outline of the cells that come in, which the wall does not squeeze.
 	float deep = DEEPEST;
 	vec2 top = cell_over(x, height, seconds);
