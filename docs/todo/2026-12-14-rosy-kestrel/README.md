@@ -12,12 +12,12 @@ priority: next
 
 **Read as:** the ice cream van is modelled after the real truck on the photo, body, proportions and a sales window one buys at (a counter, the window open, a seller inside); the toy's side full of ice creams on display is out; the toy's photos serve the sides the real photo does not show and nothing more, and the model needed none of them. It is as large beside her as the mail truck is (inbox #2512 in olive-hawk). (The assistant's reading, not the player's words.)
 
-**Context.** The entry brisk-toad's item "the vehicles of the events" lists every vehicle to be modelled, the ice cream van among them. **The ice cream van is held here**, since a real truck and a toy now say what it is built from, and brisk-toad's item points here for it. It is modelled after the real truck and waits on the player's yes (the record and the review item rosy-kestrel); what is then left is to put it into the game. The unmarked van, a model of its own (inbox #2292 in teal-magpie), and the riot van stay with brisk-toad, and the repair vans are the entry quiet-bunny's.
+**Context.** The entry brisk-toad's item "the vehicles of the events" lists every vehicle to be modelled, the ice cream van among them. **The ice cream van is held here**, since a real truck and a toy now say what it is built from, and brisk-toad's item points here for it. It is modelled after the real truck (the record rosy-kestrel) and has the player's yes, direct quote: "bigger ice cream truck looks good" (inbox #2529 in golden-lemur, `docs/playtests/2026-12-21-golden-lemur.md`), read as its size and its look. What is left is to put it into the game. The unmarked van, a model of its own (inbox #2292 in teal-magpie), and the riot van stay with brisk-toad, and the repair vans are the entry quiet-bunny's.
 
 **Items.**
 1. [the-ice-cream-van-from-the-real-truck.md](the-ice-cream-van-from-the-real-truck.md).
 
-**Open small points** (inbox #2332 in pebbly-otter): whether the ice cream truck has a seller at its window or none, and its colors, are not answered by the player. The picks that stand are a seller at the window and light blue rather than the photo's white and dark blue (the assistant's reading, not the player's words).
+**The seller and the colors.** The truck has a seller at its window, whom the player wants to "do something" (inbox #2529 in golden-lemur): that is the entry tall-quail (the seller in the ice cream truck's window does something). Its light blue, rather than the photo's white and dark blue, is the assistant's pick; the player's yes to the look is read as covering it.
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

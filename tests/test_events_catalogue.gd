@@ -623,7 +623,7 @@ func _test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t: TestRunner) -> voi
 ## `skip`, `scaffolding`, `burst_water_main`, `works_fence`, `moving_van`, `burnt_out_car`,
 ## `collapsed_frontage`) — none lists a `ground_kinds()` either, since `SealPlanner` sites them
 ## directly from the street lattice rather than through `EventScheduler`'s tile pool. Their
-## clearance is checked in `tests/test_seals.gd` instead, against the street's own 192px width
+## clearance is checked in `tests/test_seals.gd` instead, against the street's own width
 ## rather than a single tile's, which is the ground they actually stand on.
 func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 	var checked := 0
@@ -729,7 +729,7 @@ func _test_a_roadblock_covers_its_own_sidewalk_and_the_road(t: TestRunner) -> vo
 				t.check(open >= sidewalk,
 						"%s leaves the far sidewalk whole: %.0f of its %.0fpx open" % [name, open, sidewalk])
 
-## **The closing roadblock covers all 192px of its street.** On a hand-drawn street of each axis,
+## **The closing roadblock covers all of its street.** On a hand-drawn street of each axis,
 ## a closing roadblock put on either carriageway lane stands on the street's middle and is solid
 ## from the frontage on one side to the frontage on the other, both sidewalks included.
 func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:

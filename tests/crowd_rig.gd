@@ -1963,7 +1963,7 @@ func _test_the_morning_is_indexed_before_the_first_frame(t: TestRunner) -> void:
 
 ## The checkpoint passes look only at the buckets a body's line covers (`Crowd._near_a_line()`), and
 ## a hut or gate within the lane tolerance can stand in the next bucket over: 128px buckets put an
-## edge 64px into an odd corridor's street, between its lanes. Dropping either neighbour, or the
+## edge between the lanes of some streets. Dropping either neighbour, or the
 ## hut tie going to the later hut, moves no hash the cost probe walks, so they are checked here.
 func _test_a_body_finds_what_stands_across_a_bucket_edge(t: TestRunner) -> void:
 	var crowd := RunCity.crowd(_city)

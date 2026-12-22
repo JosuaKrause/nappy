@@ -13,10 +13,10 @@ const BUS := preload("res://src/autoload/event_bus.gd")
 ## standing 10px short of where the arc begins.
 enum Way { STRAIGHT, ROUND_SOON, ROUND_LATER, IN_ITS_ARC, INTO_A_SIDE_STREET }
 
-## The roads a car pulls off on, as `[lattice, whether the street runs up the screen]`: today's of 64px, and the
-## player's of 96 across and 128 up.
+## The roads a car pulls off on, as `[lattice, whether the street runs up the screen]`: one of 64px, narrower
+## than any of the game's, and the game's of 96 across and 128 up.
 func roads_pulled_off_on() -> Array[Array]:
-	return [[Lattices.game(), true], [Lattices.the_players_streets(), false], [Lattices.the_players_streets(), true]]
+	return [[Lattices.square_tiles(), true], [Lattices.the_players_streets(), false], [Lattices.the_players_streets(), true]]
 
 ## The px a car covers in `seconds` from a stand, speeding up at `CarStrategy.CAR_ACCELERATE` to `speed` and going on
 ## at it: as far as the horn of a car pulling off reaches.

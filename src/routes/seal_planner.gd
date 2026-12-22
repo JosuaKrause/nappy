@@ -1080,7 +1080,7 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## bounds two regions from one end, and the whole of the segment's ground on the far side of the
 ## wall stays walkable right up to the one-tile band the wall itself occupies. The row's own shape
 ## is overridden to a point of `Tuning.TILE_SIZE` (32px) for the same reason — the catalogue row's
-## own 64px reaches two tiles along the street each way, which reaches clean over a through-
+## own band, 84px either way on a street running across and 104 on one running up, would reach clean over a through-
 ## alley's mouth at the next street along if the wall's body sits at the row's own width. The bodies
 ## stand by the street's bands (`StreetSpread.by_bands()`): one on each sidewalk and one on the road,
 ## the same three positions the checkpoint's own door structure stands its hut/gate/hut on, see
@@ -1098,7 +1098,7 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## **The road's body spans its road**, as a door's boom does (`BodySpec.Span.ROAD`), and stays one
 ## tile in reach along the street, so it lies over no alley's mouth however wide the road is. What
 ## is left open across the street is the seam between a sidewalk's body and the edges of its own
-## sidewalk: half of what the sidewalk is wider than the body, nothing on a sidewalk of 64px and 8px
+## sidewalk: half of what the sidewalk is wider than the body, 4px on a sidewalk of 72px and 8px
 ## on one of 80.
 static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_id: String, at_a: bool) -> Array[EventPlan]:
@@ -1250,7 +1250,7 @@ static func _cross_section_tiles(segment: StreetNetwork.Segment,
 
 ## Where a hard seal's bodies stand, spaced so their circles cover the street edge to edge with
 ## no gap between them — the geometry a single `obstructs_within()` cannot promise on its own (a
-## `barricade` at 62px reaches 124 of the street's 192, which is most of it and not all of it).
+## `barricade` at 62px reaches 124 of a street of 240 or 288, about half of it and not all of it).
 ##
 ## **The count is a function of the row's own radius, not a constant.** `copies` is the fewest
 ## bodies whose circles still touch their neighbours across the whole width, so a wider or
@@ -1375,8 +1375,8 @@ static func alley_mouth_body_reach(lattice: StreetLattice, vertical: bool) -> fl
 ##
 ## **A main-road door is what moves it.** Its gatehouses stand `RegionPlanner.MAIN_ROAD_DOOR_INSET`
 ## (2) tiles in from the junction, at the middle of the sidewalk, and a through-alley opens on tiles
-## 2-3 or 4-5 of the street beside it (`CityGenerator._alley_rect()`), so an alley's end row can lie
-## 51px from a gatehouse, inside the two bodies' 64px. One tile deeper it is 80px away. A door off
+## 2-3, 4-5 or 6-7 of the street beside it (`CityGenerator._alley_rect()`), so an alley's end row can lie
+## 58px from a gatehouse, inside the two bodies' 64px. One tile deeper it is 89px away. A door off
 ## the main road stands on its mouth row, where no alley opens, and never moves one. The rule is the
 ## bodies' distance rather than the main road's name, so any door standing beside an alley's mouth
 ## moves it the same way. Every alley-mouth body asks here: a seal's, the region wall's and an alley

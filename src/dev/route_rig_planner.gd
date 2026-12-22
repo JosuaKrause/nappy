@@ -194,8 +194,8 @@ func _nearest_live_instance(event_id: String) -> Vector2:
 	return _reachable_point_near(_task_instance.global_position)
 
 ## How far outward `_reachable_point_near()` searches, in tiles, before giving up and handing back
-## `centre` unchanged — past `roadblock`'s own solid reach (`EventDef.obstructs_within()`, 64px,
-## two tiles) with room to spare, so a body this catalogue actually places is always found well
+## `centre` unchanged — past `roadblock`'s own solid reach (`EventDef.obstructs_within()`, 84px on
+## a street running across and 104 on one running up, three tiles) with room to spare, so a body this catalogue actually places is always found well
 ## inside the budget and only a malformed future row would ever exhaust it.
 const _NEAREST_OPEN_SEARCH_RADIUS := 6
 
@@ -216,8 +216,8 @@ const _NEAREST_OPEN_SEARCH_RADIUS := 6
 ## **Walking to the nearest open ground next to the body reaches the row exactly as reliably as
 ## the real game's own random-bearing offset does, without reproducing its RNG draw.**
 ## `ResistanceDirector._touch_reach()` completes an any-instance task from its body's reach plus
-## `Tuning.PLAYER_BODY_RADIUS` plus `ContactPoint.REACH` of the instance's centre (114px for
-## `roadblock`, 64 + 14 + 36) — comfortably past where the solid edge itself sits (64px) — so
+## `Tuning.PLAYER_BODY_RADIUS` plus `ContactPoint.REACH` of the instance's centre (134px for a
+## `roadblock` on a street running across, 84 + 14 + 36) — comfortably past where the solid edge itself sits (84px) — so
 ## standing on the closest ground the body actually leaves open is always well inside that reach,
 ## whichever side of it she approaches from.
 ##

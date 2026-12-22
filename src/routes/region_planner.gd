@@ -621,12 +621,12 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## placement, a tile deeper where a street door's body in `doors` stands beside the mouth
 ## (`SealPlanner.alley_mouth_body_rect()`), with its def's shape then overridden to a point of half
 ## the alley's own width (`SealPlanner.alley_mouth_body_reach()`, 32px) rather than left at the
-## catalogue row's own 64px reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
+## catalogue row's own reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
 ## this touches nothing the catalogue or another instance shares.
 ##
 ## **The same reach `place_hard_on` already overrides, at the alley's own mouth this time.** The
-## catalogue `roadblock` row's band (half its street less a sidewalk's either way) draws and collides at 128px
-## across — double an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
+## catalogue `roadblock` row's band (half its street less a sidewalk's either way) draws and collides at 168px
+## across on a street running across and 208 on one running up — more than twice an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
 ## would lie across the roof edges of the lots either side of the mouth
 ## (`docs/playtests/PLAYTEST-57.md`, "Roofs": *"the barrier looks on top of the roof in those
 ## pictures"*). A point of 32px draws and collides at exactly 64px, edge to edge with the mouth's

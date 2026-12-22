@@ -903,9 +903,9 @@ is a door, because a hard seal and a gatehouse each already have an answer.
 its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
 Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
 however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
-lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 16px
-from the kerb overhangs the carriageway by six pixels: counting every tile it touches would hand the
-crowd a whole 32px lane of road as taken, and turn every car on that street for something standing on
+lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
+from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the
+crowd a whole lane of road as taken, and turn every car on that street for something standing on
 the pavement.
 
 **A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
@@ -924,7 +924,7 @@ record.
 
 **A walker steps round it and a car turns at the junction, and the difference is that a walker has
 another lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the
-other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px) before it gets there and steers back
+other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px or more) before it gets there and steers back
 once it is past — the same sidestep a bump gives it, aimed at a lane rather than away from a person.
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway
@@ -1840,8 +1840,7 @@ the loss's sentence over it (`LossHold`, `Main._show_the_day_over()`), in three 
    no single cause). When no one thing caused the loss,
    the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
 
-**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player does not want a skip. **The loss's reason is on screen through it** (a crying day no one thing caused says what wore her down: the crowd, the traffic or her own running, one sentence each from `Texts.CRYING_BY_GROUP`, the builder's wording, open to the player's overturn), in the day-over screen's own title (`SummaryModel.day_over()`'s, laid out by the screen's own label: `DaySummary.echo_the_title()`, `LossReason`), where the screen puts it, in the title's cream colour with a dark outline the screen does not need, up once the flash has faded and kept through the hold, so a scene the picture does not explain still is, and the words do not move when the screen comes up. It stands in the 1280x720 box the screens are laid out in and is turned with them in a portrait phone window, and again if the phone is turned during the beat, when the beat's camera turns with it and the framing is worked out again for the new screen shape, carrying on from where the zoom had got to (`LossHold.turn()`). For a loss no one thing caused, her thought bubble (the second channel for that cause) stays visible: the beat frames her below the sentence's band rather than at the middle (`LossHold.hold_on_her()`; the orchestrator's pick, open to the player's overturn), so the sentence covers nothing of her. When it ends, under the summary, the camera, the grey, the
-vignette and every cue go back as they were. Every constant is on `LossHold`.
+**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player does not want a skip. **The loss's reason is on screen through it** (a crying day no one thing caused says what wore her down: the crowd, the traffic or her own running, one sentence each from `Texts.CRYING_BY_GROUP`, the builder's wording, open to the player's overturn), in the day-over screen's own title (`SummaryModel.day_over()`'s, laid out by the screen's own label: `DaySummary.echo_the_title()`, `LossReason`), where the screen puts it, in the title's cream colour with a dark outline the screen does not need, up once the flash has faded and kept through the hold, so a scene the picture does not explain still is, and the words do not move when the screen comes up. It stands in the 1280x720 box the screens are laid out in and is turned with them in a portrait phone window, and again if the phone is turned during the beat, when the beat's camera turns with it and the framing is worked out again for the new screen shape, carrying on from where the zoom had got to (`LossHold.turn()`). For a loss no one thing caused, her thought bubble (the second channel for that cause) stays visible: the beat frames her below the sentence's band rather than at the middle (`LossHold.hold_on_her()`; the orchestrator's pick, open to the player's overturn), so the sentence covers nothing of her. When it ends, under the summary, the camera, the vignette, the cause's picture and every cue go back as they were; **the world stays grey behind the loss's screen until it is dismissed** (a lost day's, a lost section's and `GAME OVER`, `Main._keep_the_world_grey_behind_a_loss()`), the screen-edge badge staying down with it, while the screen's own words and buttons and the HUD keep their colour. A loss's screen darkens the world behind it less than a won day's does (`DaySummary.LOSS_DIM`), so that the grey is seen, and `GAME OVER`'s red heading is a step lighter inside a black outline there. Every constant of the beat is on `LossHold`.
 
 What the cause is, one thing or none, is read in the frame the day ends (`DayDirector.finish_day()`,
 handed on in `DayEnd`), from the name the loss already carries (`LossCause`):

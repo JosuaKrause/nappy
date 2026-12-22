@@ -3973,7 +3973,7 @@ her or is a boom declares none (`tests/test_events_catalogue.gd`).
 - **The market stall, the cafe tables, the leaf blower, the street musician, the ice cream van and the pigeons**
   are loud things whose picture is themselves: *cross* (the pigeons never), *keep away* or *not that way* by where they
   stand and what their noise reaches, *fine, far* from across the street. **The man shouting** is *cross* where a walk past him on the far
-  sidewalk would leave her meter no higher than it began (the pass's net: his field averaged over a whole beat, 0.625 of its top, against the walking decay, over the far lane inside his reach; the line the far-sidewalk check draws for every thing), which is where he stands in her outer lane (the far lane is 160 px from him) and not where he stands in her inner one (128 px); on day 1 he is *cross* on about 55 walks in a hundred that meet him walking the line, and *keep away* where it is more; his bursts are no part of what she thinks (inbox #2080 in
+  sidewalk would leave her meter no higher than it began (the pass's net: his field averaged over a whole beat, 0.625 of its top, against the walking decay, over the far lane inside his reach; the line the far-sidewalk check draws for every thing), which on the game's streets is from either lane of hers: the far lane is 168 px from him or more, and a pass nets no rise from 135 px on. He is *keep away* where there is no way across to take; his bursts are no part of what she thinks (inbox #2080 in
   dappled-otter), so nothing here is timed, and neither are the loudspeaker mast and the basement steam, which are
   *keep away*.
 - **The cafe tables' cloud holds a table with its sitter** (the side view, seated as the street seats the sitter of
@@ -3988,10 +3988,10 @@ her or is a boom declares none (`tests/test_events_catalogue.gd`).
 thoughts, refuses a stretch a thing in her sight is loud on (a thing whose field at the top of its beat is over the walking
 decay on the lane of that stretch farthest from it shuts it), so the sidewalk-is-blocked thought never points back over the
 street she crossed for the dog walker. The dog walker's own *cross*, "That dog is barking. I'll cross the street.", goes up
-as the stall's comes down, 73 or 137 px before the corner his street begins at, and teaches a player who holds her heading or
+as the stall's comes down, 52 or 125 px before the crosswalk over his street, and teaches a player who holds her heading or
 reads for a second the true move. **False lesson today:** a player who follows the drawn line while she reads for 1.5 s walks
 into his noise on every walk the probe's reader walks, and one who stands for 2 s on 225 of 447 (the reader at 1 s is over the
-walking decay on 8 of 450); the entry feathery-sparrow, "His thought gives a player who follows the line time to act", alters it.
+walking decay on 8 of 450), counted on streets of 192px with blocks of 256; the entry feathery-sparrow, "His thought gives a player who follows the line time to act", alters it.
 
 ## Keeping a day winnable
 

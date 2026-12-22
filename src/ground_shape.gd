@@ -86,8 +86,8 @@ static func rect(half_extents_in: Vector2) -> GroundShape:
 	return shape
 
 ## The fixed rounding a spread-drawn or stationary-vehicle row's segment carries, whatever its own
-## reach — see `band()`. **Both halves of why 24, together**: a 48px-thick band on a 64px
-## pavement band leaves 8px a side, under her 14px `Tuning.PLAYER_BODY_RADIUS`, so every pavement
+## reach — see `band()`. **Both halves of why 24, together**: a 48px-thick band on the middle of a
+## pavement of 72px or 80px leaves 12px or 16px a side, under the 28px she is wide (`Tuning.PLAYER_BODY_RADIUS`), so every pavement
 ## a band blocks today stays blocked; and a capsule of a given reach lies entirely inside the disc
 ## of the same reach it replaces (a capsule's every point is within `reach()` of its own centre,
 ## same as a circle's), so every reachability guarantee stated over `obstructs_within()` as a disc
@@ -133,7 +133,7 @@ func reach() -> float:
 ## and a tile whose centre it covers has none — which is exactly the question a walker asks of
 ## this record. A car's lane may be wider than a tile and is asked by its own line, the same rule read
 ## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a 22px body
-## whose middle is 16px from the kerb, and which reaches six pixels over it, as a whole 32px lane of
+## whose middle is 18px from the kerb, and which reaches four pixels over it, as a whole lane of
 ## carriageway taken, and turns every car on the street for something standing on the pavement.
 ##
 ## **The tile the body's own centre stands on is always in**, whatever its rounding reaches: a

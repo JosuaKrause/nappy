@@ -599,7 +599,7 @@ const BUMP_CLEAR_RADIUS := 19.0
 ## is a walker under a car.
 ##
 ## **Past `BUMP_CLEAR_RADIUS` and short of the other lane**: she is on the walker's own line when it steps over, so
-## more than the radius leaves her clear of it, and the lanes of a footway are 48px apart at the least, so it ends
+## more than the radius leaves her clear of it, and the lanes of a footway are 52px apart at the least, so it ends
 ## between them rather than on the line of somebody there.
 const BUMP_STEP_ASIDE := 32.0
 const BUMP_STEP_ASIDE_TIME := 2.5

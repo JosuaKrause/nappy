@@ -5,8 +5,8 @@ extends RefCounted
 ## and the bodies standing. No watcher and no events: the piece is handed her tile and the barrier's.
 ##
 ## The box every case stands in is the one at the crossing of the second street each way (`_InUse.box()`, its first tile),
-## and the lattice's arms are around it: on the game's lattice (a block is 8 tiles, a street 6) north y 8 to 13, south
-## y 20 to 27, west x 6 to 13, east x 20 to 27. Every case runs on the game's lattice, on one whose streets up the screen
+## and the lattice's arms are around it: on the game's lattice (a block is 10 tiles, a street up 7 and one across 6) north y 6 to 15,
+## south y 22 to 31, west x 7 to 16, east x 24 to 33. Every case runs on the game's lattice, on one whose streets up the screen
 ## are seven wide and across it six, and on the reverse (`_on_the_lattice()`), where an arm's width and its length are
 ## those of its own street.
 

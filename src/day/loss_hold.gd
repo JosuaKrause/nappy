@@ -22,6 +22,8 @@ extends Node
 ## player's words are that the entity is the only coloured thing, and the meters are the screen's, not
 ## the world's, a pick of the orchestrator's open to the player's overturn. The thought bubble over
 ## her and the baby's sign stay up, in grey.
+## All of this goes back when the beat ends; the grey behind the screen that follows is `Main`'s,
+## a `LossDrain` of its own.
 ## Its camera is a plain `Camera2D` of its own, made current over hers (hers is paused with the
 ## world), and freed at the end, which hands the view back to hers. **The camera never zooms out**:
 ## a cause off her screen is framed at her own zoom or closer, leaning toward it as far as she stays

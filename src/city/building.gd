@@ -458,8 +458,8 @@ func covered_ground_cols() -> Array[bool]:
 ## Per-column: true where another building's roof covers part of the column and walkable ground or
 ## another front the rest, as at the end of a lot laid over a street, whose tiles are wider than a
 ## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`). Column ->
-## how far from the column's own place, in px, its front lip is drawn, so that the lip ends where the cover
-## begins.
+## how far, in px, the column would move to stand clear of the cover: its front lip is drawn along the
+## part it would still lie over (`_part_still_under()`), so the lip ends where the cover begins.
 var _partly_covered_cols: Dictionary[int, float] = {}
 
 ## Hands this front which of its ground-floor columns are covered, one entry per column (see
@@ -517,7 +517,8 @@ var _roof_extension_rows: Array[int] = []
 
 ## Column -> how far from the column's own place, in px, its extension is drawn: a column over the end of
 ## the building it covers, which over a street is no whole number of columns from this one's own edge, is
-## drawn back to that end, so no roof hangs over the ground beside it.
+## drawn back to that end, so no roof hangs over the ground beside it. The column's own top row, which is not
+## moved, keeps its north lip along the part of it that ground lies behind (`_part_beside()`).
 var _roof_extension_shifts: Dictionary[int, float] = {}
 
 ## Hands the front the rows its roof runs on north over the covered building, one entry per
@@ -1458,7 +1459,8 @@ func _draw() -> void:
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
 	# `roof_rows` there, continuing this same fill and colour north to meet the covered front's own
 	# roof, so the row bound is read per column rather than once for the whole building. Which lips
-	# each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided.
+	# each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge
+	# along part of its width only has no such lip there, and the part is drawn beside it.
 	var max_rows := roof_rows
 	for col in range(hall.x, hall.y):
 		max_rows = maxi(max_rows, roof_rows + _extension_rows(col))
@@ -1474,10 +1476,12 @@ func _draw() -> void:
 			if edges & ROOF_EDGE_BIT_S:
 				_front_drawer.paint(self, _front_parapet_texture(col), at)
 			elif row == 0 and _is_partly_covered(col):
-				_front_drawer.paint(self, _front_parapet_texture(col),
-						at + Vector2(_partly_covered_cols[col], 0.0))
+				_front_drawer.paint_across(self, _front_parapet_texture(col), at,
+						_part_still_under(_partly_covered_cols[col]))
 			if edges & ROOF_EDGE_BIT_N:
 				_front_drawer.paint(self, ROOF_EDGE_N, at)
+			elif row == roof_rows - 1 and _roof_extension_shifts.has(col):
+				_front_drawer.paint_across(self, ROOF_EDGE_N, at, _part_beside(_roof_extension_shifts[col]))
 			if edges & ROOF_EDGE_BIT_W:
 				_front_drawer.paint(self, ROOF_EDGE_W, at)
 			if edges & ROOF_EDGE_BIT_E:
@@ -1490,6 +1494,15 @@ func _draw() -> void:
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()
+
+## The part of a cell's width, from px to px, that a cell moved `shift` px along the front no longer lies
+## over: its east end where it moved west, its west end where it moved east.
+static func _part_beside(shift: float) -> Vector2:
+	return Vector2(TILE + shift, TILE) if shift < 0.0 else Vector2(0.0, shift)
+
+## The rest of that cell's width, which the moved cell still lies over.
+static func _part_still_under(shift: float) -> Vector2:
+	return Vector2(maxf(shift, 0.0), TILE + minf(shift, 0.0))
 
 ## The windows of floor `level`, one in each bay `_draws_window_at()` gives one, and the neighbor's
 ## boards over hers.
@@ -2048,11 +2061,11 @@ func author_roof_furniture(entries: Array) -> Array[String]:
 ## The cells a roof unit may stand on, in the fixed order `_roof_layout()` shuffles:
 ## row by row from row 1, each row west to east over the interior columns, keeping a cell only
 ## below its own column's top (extension included) and leaving out any extension cell
-## `_roof_cell_edges()` gives a lip. Empty for a roof under three columns wide or whose tallest
+## `_roof_cell_edges()` gives a lip and the cell whose north lip runs along part of it (`_roof_extension_shifts`). Empty for a roof under three columns wide or whose tallest
 ## column is under three rows deep, which has no interior cell at all. **The order is
 ## load-bearing:** the shuffle permutes positions, so a building with nothing to cover lands its
 ## units where an unextended roof always has only because its pool is the same cells in the same
-## row-major order. The rows below `roof_tiles()` take no lip check, since no step or seam lip
+## row-major order. The other cells below `roof_tiles()` take no lip check, since no step or seam lip
 ## reaches them.
 func _roof_interior_cells() -> Array[Vector2i]:
 	var interior: Array[Vector2i] = []
@@ -2068,6 +2081,8 @@ func _roof_interior_cells() -> Array[Vector2i]:
 			if row >= roof_rows + _extension_rows(col) - 1:
 				continue
 			if row >= roof_rows and _roof_cell_edges(col, row) != 0:
+				continue
+			if row == roof_rows - 1 and _roof_extension_shifts.has(col):
 				continue
 			interior.append(Vector2i(col, row))
 	return interior

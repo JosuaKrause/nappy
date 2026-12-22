@@ -246,12 +246,12 @@ func _parked(reach: float, lattice: StreetLattice) -> EventDef:
 
 ## **A vehicle parked beside a junction leaves her the crossing street's sidewalk**, 28px of it to walk along. One that
 ## reaches 70px along its street leaves, from the tile beside the junction box, the 16px to the box and the crossing
-## sidewalk's width less those 70: 10px on the game's streets (64px), 18 and 26 on the player's (72 and 80px). Each is
+## sidewalk's width less those 70: 10px on streets of square tiles (64px), 18 and 26 on the player's (72 and 80px). Each is
 ## refused, and the next tile, 32px further from the box, is offered. A delivery van's 22px is offered the first.
 func _test_a_long_vehicle_keeps_a_corner_open(t: TestRunner) -> void:
 	# The lattice, whether the vehicle's street runs across the screen, and what it leaves from the tile beside the box.
 	for case: Array in [
-		[Lattices.game(), false, 10], [Lattices.game(), true, 10],
+		[Lattices.square_tiles(), false, 10], [Lattices.square_tiles(), true, 10],
 		[Lattices.the_players_streets(), false, 18], [Lattices.the_players_streets(), true, 26],
 	]:
 		var lattice: StreetLattice = case[0]
