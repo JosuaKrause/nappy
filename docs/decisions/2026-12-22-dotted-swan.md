@@ -11,6 +11,8 @@ The truck drives up at the row's 190 px a second, its wheels rolling, slows over
 
 **Read as** (the assistant's reading, not the player's words): the arrival is built into day 3 as the clip shows it, once the larger truck is in the game. The truck therefore drives up on screen, which answers the player's earlier question whether there is a transition or it is done off screen (inbox #2287 in teal-magpie). Comments that follow are changes to what is in, and nothing waits for them. The build is the entry crisp-toad's item "the firefighters in the game".
 
+**It covers crisp-toad's item "the firefighters and the hose" too**, which asked for a few firefighters, modelled, and a hose from the truck to the building, shown with the fire and the truck at the size on screen. The clip has them: four men, the one who walks up and down with the ax in place of the long hook ("let's do the axe, it's more iconic", inbox #2295 in teal-magpie), and the hose laid by the man who walks its path. **Read as:** the yes takes four as the number, which was open, and the assistant's reading that the man "in front of the car" (inbox #2299 in jolly-newt) is on the side toward the viewer. Whether the hose is taken for a thing she can trip on or a danger is not in the clip, where she stays on the far sidewalk; it is judged in the build's play of day 3.
+
 **The builder's picks**, where the words say nothing, each open to the player's overturn:
 - The driver is the one who lays the hose.
 - The third man stands nearer to the house than to the curb, since the truck hides whoever stands behind it; 38 px stay free along the front, and she needs 28.
