@@ -1216,6 +1216,29 @@ the reasons for the fire escape's, and `assembled.gd` in
   burnt shop always have a floor of wall for their soot. If that changes, the two need a picture with short soot.
 - **A portico** rises 17 px over its floor and its soot 36, so on the floor above no window stands in its two bays and
   no fire escape hangs there.
+- **A public building's carved stone** is one of three sets, a roll of the building's own, and stands only where its
+  portico does. The relief (`CityKit.over_the_portico()`) lies in the portico's two bays on the first floor over it,
+  before the ledge. A: the ox skull, and on the lines at the two sides of the portico's bays a pier on every floor over
+  the ground floor (`pier()`, the lowest on its bracket) and a head (`on_the_ledge()`), the one with the visor to the
+  west. B: the eagle, `Strip.NOTCHED` in place of `Strip.LEDGE`, and a crouched eagle on those two lines and on every
+  second line on from them, asked for with its place and the building's width (`gargoyle()`), by which it looks outward,
+  away from the building's middle. The portico takes the middle two bays (of an odd number the middle one and the one
+  west of it), so an eagle never stands on the very middle. C: the wreaths, and a lion on every line between two bays.
+  What stands at the ledge is laid after it and only on a line with a bay of the house on both sides and the ledge on
+  both; over a relief that is on the top floor nothing hangs. **The notches of B go round the whole roof**: where the
+  roof has its west, east and north edge overlays today (`Building`'s `ROOF_EDGE_BIT_*`), and by the same flags, it lays
+  `CityKit.round_the_roof()` in their place, before the front. **They end where the roof of any other building ends**:
+  16 px over a sidewalk behind it (`Tuning.ROOF_REACH_PX`, the player's choice, by which a dog there stays
+  recognizable), and at the lot's end over an alley, a courtyard, a square, a park or another roof. The teeth at the
+  back stand 8 px over the roof's last row, so the roof itself, its fill and all, ends 8 px earlier
+  (`CityKit.NOTCHES_OVER_THE_ROOF`): 8 px over a sidewalk, 8 px inside its lot elsewhere. Between two teeth one sees
+  what is behind the house, and whoever walks there is covered no farther than behind any roof. The back is laid a tile
+  at a time with its ground point on that last row, its first and last tile the two corners; a side a tile at a time
+  from the wall's head up to 24 px under that row, where the corner's picture ends, half a tile last where half a tile
+  is left. Where the columns of a roof end at different rows, each run of them has its own back and corners. A lower or
+  a covering roof ends the edge where it ends the overlays. What stands on the roof keeps 12 px off the west side, 20
+  off the east and 24 off the roof's last row, where the stone and its shade lie. The recipe is
+  `docs/evidence/sandy-penguin-carved-stone-on-public-buildings-2026-12-22/`.
 - **A fire escape** hangs over two bays, on every floor from the first over the ground floor. It is laid from the lowest
   landing up, each flight after the landing it goes down to and the ladder to the roof last. Behind its landings stand
   only the windows `CityKit.stands_behind_an_escape()` allows. It does not hang in a house's first bay beside a rain
