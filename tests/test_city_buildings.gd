@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t)
 	await _test_the_real_sweep_runs_each_roof_up_the_wall_as_far_as_its_house_is_high(t)
 	await _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t)
+	await _test_a_roof_before_the_power_stations_yard_ends_with_its_lot(t)
 	await _test_a_roof_reaches_over_a_sidewalk_and_over_nothing_else(t)
 	await _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_not(t)
 	await _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t)
@@ -378,6 +379,38 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 		city.free()
 	t.check(over_yard > 0, "the seeds have a wall over the station's yard (%d)" % over_yard)
 	t.check(over_hall > 0, "the seeds have a wall over the station's hall (%d)" % over_hall)
+
+## A building right south of the power station's yard has fenced ground behind it and no wall to run up, so
+## its roof ends with its own lot, in its raised edge, and the yard is whole. Seed 2 is a city with one, a
+## cul-de-sac's wall; like the seeds above it holds the case only by the city it lays.
+func _test_a_roof_before_the_power_stations_yard_ends_with_its_lot(t: TestRunner) -> void:
+	var map := CityGenerator.generate(2, Lattices.game())
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	var library := AtlasLibrary.new()
+	RunCity.build(city, RunCity.started_run(RUN_SEED), map, null, false, library)
+	var fronts := await _watch_the_fronts(t, city, library)
+	var over_yard := 0
+	for station: Building in city.buildings():
+		if not station.is_power_station():
+			continue
+		var hall := station.hall_cols()
+		for before: Building in city.buildings():
+			if before.lot_rect().position.y != station.lot_rect().end.y:
+				continue
+			for col in before.columns():
+				var behind := _column_at(station, _middle_of(before, col))
+				if behind < 0 or (behind >= hall.x and behind < hall.y):
+					continue
+				over_yard += 1
+				var front := _front_of(fronts, before)
+				t.check(front.roof_rows_at(col) == before.roof_tiles(),
+						"the roof before the yard ends with its lot (column %d, %d rows of %d)"
+						% [col, front.roof_rows_at(col), before.roof_tiles()])
+				t.check(front.roof_edges_at(col, before.roof_tiles() - 1) & Building.ROOF_EDGE_BIT_N != 0,
+						"and has its raised edge there (column %d)" % col)
+	t.check(over_yard > 0, "the city has a roof before the station's yard (%d columns)" % over_yard)
+	city.free()
 
 ## `City`'s own wiring of a roof's reach (`Building.reach_over_the_sidewalk()`): asked in px of the ground
 ## each column's roof ends at, a roof reaches over a sidewalk, the same way everywhere, and over nothing

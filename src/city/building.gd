@@ -464,9 +464,9 @@ func covered_ground_cols() -> Array[bool]:
 
 ## Per-column: true where another building's roof covers part of the column and walkable ground or
 ## another front the rest, as at the end of a lot laid over a street, whose tiles are wider than a
-## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`). Column ->
-## how far, in px, the column would move to stand clear of the cover: its front lip is drawn along the
-## part it would still lie over (`_part_still_under()`), so the lip ends where the cover begins.
+## column. Its facade is drawn, since part of it shows, with windows only on the floors over that roof
+## (`_wall_shows_at()`) and nothing else standing in it (`_bay_is_open()`). Column -> how far, in px, the
+## column would move to stand clear of the cover: its front lip is drawn along the part it would still lie over (`_part_still_under()`), so the lip ends where the cover begins.
 var _partly_covered_cols: Dictionary[int, float] = {}
 
 ## Per column that is covered, whole or in part: how many rows of its wall, from the ground, the roofs in

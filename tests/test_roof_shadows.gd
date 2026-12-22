@@ -204,17 +204,24 @@ func _caught(shadows: RoofShadows, roof: StandIn) -> float:
 	return ShadeReads.drawn(shadows.on_roof(roof.lot))
 
 ## The next building south is drawn up over all of this one's front (its roof's extension), so no wall
-## shows between the two roofs.
+## shows between the two roofs: a house as high as this one, or a lower piece of the same courtyard's roof.
 func _test_a_shadow_runs_on_over_a_covered_front(t: TestRunner) -> void:
-	var north := StandIn.new(Rect2i(10, 10, 8, 10), 2, [Vector2(450, 18 * TILE - 20.0)])
-	var south := StandIn.new(Rect2i(10, 20, 8, 10), 2)
-	south.extension.assign([2, 2, 2, 2, 2, 2, 2, 2])
-	var shadows := _over([north, south])
-	t.check(ShadeReads.times_shaded(shadows.on_roof(south.lot), Vector2(395.3, 18 * TILE + 35.2)) == 1
-			and shadows.on_street(EVERYWHERE).is_empty(),
-			"where the next roof south covers the front, the shadow runs on across it")
-	t.check(is_equal_approx(shadows.on_roof(north.lot).bounds().end.y, 18 * TILE),
-			"and this roof keeps its own part")
+	# The rows of the wall behind and of the one before it, and the roof both are pieces of.
+	for walls: Array in [[2, 2, -1], [3, 2, 0], [2, 1, 0]]:
+		var behind: int = walls[0]
+		var edge := (20 - behind) * TILE
+		var north := StandIn.new(Rect2i(10, 10, 8, 10), behind, [Vector2(450, edge - 20.0)])
+		var south := StandIn.new(Rect2i(10, 20, 8, 10), int(walls[1]))
+		for col in 8:
+			south.extension.append(behind)
+		for roof: StandIn in [north, south]:
+			roof.piece_of = walls[2]
+		var shadows := _over([north, south])
+		t.check(ShadeReads.times_shaded(shadows.on_roof(south.lot), Vector2(395.3, edge + 35.2)) == 1
+				and shadows.on_street(EVERYWHERE).is_empty(),
+				"where the next roof south covers the front, the shadow runs on across it (walls %s)" % [walls])
+		t.check(is_equal_approx(shadows.on_roof(north.lot).bounds().end.y, edge),
+				"and this roof keeps its own part")
 	var below := StandIn.new(Rect2i(10, 10, 8, 10), 2, [Vector2(450, 18 * TILE - 20.0)])
 	var higher := StandIn.new(Rect2i(10, 20, 8, 10), 3)
 	higher.extension.assign([2, 2, 2, 2, 2, 2, 2, 2])

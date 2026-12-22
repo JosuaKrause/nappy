@@ -3049,7 +3049,9 @@ Top-down camera with a fake vertical extrusion:
     than one floor still covers the ground floor.
   - **It has no raised edge there** (`ROOF_EDGE_N`), before a wall or a roof: a raised edge is what reads as an
     alley. Between two roofs the front lip of the one behind is the one line. A roof has its raised edge
-    only where no house stands right behind it, and a step cap (`ROOF_EDGE_W`/`ROOF_EDGE_E`)
+    where no house stands right behind it, the power station's fenced yard included, and in one place where
+    one does: the low houses beside her steps keep theirs before her building, whose front stays whole as the
+    one she knows as home (a pick, open to the player's overturn). It has a step cap (`ROOF_EDGE_W`/`ROOF_EDGE_E`)
     wherever the extended roof sits beside a shorter column, covered or not.
 
   A front behind houses of several heights is right column by column: each is told how far up it the roofs

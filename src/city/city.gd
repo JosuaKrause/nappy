@@ -1014,8 +1014,9 @@ func _tiles_under(building: Building, col: int) -> Array[int]:
 ## it. Each covered column is told how far up its own wall that is, so a front behind houses of several
 ## heights is right column by column. A power
 ## station's yard columns (`hall_cols()`, read after `_dress_the_power_station()` above has made
-## it the station, `is_power_station()`) are skipped since no roof stands there to extend — the yard is fenced ground,
-## not a building mass.
+## it the station, `is_power_station()`) are skipped on both sides, since the yard is fenced ground and
+## not a building mass: no roof stands there to extend, and no wall for the roof of a house south of it to
+## run up, so that one ends with its own lot, in its raised edge.
 ##
 ## **A front column loses its ground floor only where a roof actually covers it.** Once every extension
 ## is placed, each building's `covered_ground_cols()` is narrowed to the columns an extension
@@ -1080,7 +1081,8 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		if back_covered.is_empty():
 			continue
 		var rect: Rect2i = _map.building_lots()[i]
-		for col in back_covered.size():
+		var walled := back.hall_cols()
+		for col in range(walled.x, mini(walled.y, back_covered.size())):
 			if not back_covered[col]:
 				continue
 			var met: Array[int] = []
