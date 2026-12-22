@@ -1,9 +1,16 @@
 # The moving van at the mail truck's scale
 
-For the queue entry brisk-toad: the moving van that stands from day 1 on the sidewalk of either side of a street, its ramp down, and
-shuts both. The player, of the mail truck's size beside her: "I'm okay with sizes like the mail truck"; "a lot of the other ones look
+For the queue entry brisk-toad: the moving van that stands from day 1 on the sidewalk, its ramp down, one on either side of a street, so
+that a pair shuts both sidewalks. About one pair in twelve stands as a single van with the other sidewalk open
+(`SealPlanner.SEAL_THINNING_FRACTION`, 0.08).
+
+The player, of the smaller model: "moving truck I will need another look later once we settle the size" (inbox #2336 in amber-lemur). This
+is that look. Of the mail truck's size beside her: "I'm okay with sizes like the mail truck"; "a lot of the other ones look
 too small"; "we don't have to match real world size exactly every time" (inbox #2512 in olive-hawk). So the van is modelled again at the
 size of the people, 25 pixels a metre. Nothing in the game changes.
+
+**What a yes covers** (the assistant's reading): the model at its size. How a pair looks in the game is judged by the player there, once
+the van is in it on the new streets, as golden-pelican's README has it for the moving vans.
 
 **Claim.** It is 6.72 m long with its ramp in and 8.80 m with it down, and its box is a little higher than the mail truck. A sofa two
 metres long, cartons and somebody upright go in through the rear. It fills its sidewalk, and leaves her the road between two of them.
@@ -85,17 +92,46 @@ so its sidewalk says which picture it is. West's is mirrored for east today.
 - **She cannot pass.** Beside the box 12.8 pixels are free on a street running up, whose sidewalk is 80, and 18.5 on one running across,
   whose sidewalk is 72; she needs 28. Beside the ramp alone there would be 27.5 and 28.0, so the ground it blocks has to be as wide as the
   box all along.
-- **It keeps off the corner.** A block is 320 pixels. By the rule of golden-pelican's plan (4.2) at least 28 pixels of the sidewalk
-  that crosses at a corner stay free, so it may stand in the middle of the third to the eighth of a block's ten tiles on a street running
-  across, and of the second to the ninth on one running up. Then the crosswalk, which begins at the curb, is at least 49 pixels away. In
-  `street.png` the vans stand further in, clear of the corner.
-- **The van on the lower sidewalk hides the lowest 43 pixels of the road**, of 96, as long as it is: 6 more than the mail truck parked
-  there would. Whoever walks close along it is seen from the head up or not at all. In the upper half of the road she is seen whole, as
+- **Where on a block it may stand.** By the rule of golden-pelican's plan (4.2) at least 28 pixels of the sidewalk that crosses at a
+  corner stay free. The middle of van and ramp may then stand on these tiles:
+
+  | Street | Block today | On a block 12 tiles deep |
+  |---|---|---|
+  | Running across | third to eighth of ten | the same: a block stays 10 tiles wide |
+  | Running up | second to ninth of ten | second to eleventh of twelve |
+
+  The player took the block 12 tiles deep: "we would apply the 12 tiles uniformly for vertical block size across the city, right?" (inbox
+  #2523 in golden-lemur; the entry downy-bunny builds it).
+- **A corner has two crosswalks**, and on the tile nearest to it the van keeps off one and stands abreast of the other, on the sidewalk
+  one steps off from:
+
+  | On the nearest tile it may take | Running across | Running up |
+  |---|---|---|
+  | It reaches past the end of its block by | 30 | 23 |
+  | To the crosswalk over the street that crosses, which begins at that street's curb | 50 | 49 |
+  | Abreast of the crosswalk over its own street, which begins where the block ends | the first 27 of 73 | the first 20 of 66 |
+
+  In `street.png` the vans stand further in, clear of both.
+- **The van on the lower sidewalk hides the lowest 41 pixels of the road**, of 96, as long as it is: 6 more than the 35 of the mail truck
+  parked there. Whoever walks close along it is seen from the head up or not at all. In the upper half of the road she is seen whole, as
   in `street.png`.
 
 **For the install**: the row blocks a band of 56 pixels today, a quarter of its length; the four headings each take their own picture,
 since the mirrored one is not the true one; the two ovals of its wheels and the rows they lie on
 (`MOVING_VAN_END_TYRE_FOOT_ROWS`) go when the long shadow comes.
+
+## The wheels
+
+Steel wheels with six round holes, bulging in front and sunk deep at the rear. **They depart from wheels the player said yes to**: of the
+five muted spokes on the crowd's cars, "the new wheels look good" (inbox #2264 in sandy-heron), and the queue has every modelled vehicle
+that goes in rendered with the same wheel. The spokes are there to show a wheel rolling, and this van never rolls. A pick of the
+assistant's, open to the player's overturn.
+
+## Tried and left
+
+On the smaller model (#2327), whose load this one carries over: a red hand truck, a rolled-up rug in the side opening, a hatch in the
+roof and lighter steel for the wheels were spots that drew the eye and meant nothing at the game's size; with the rear doors further off
+the sides the far one was a bump over the roof.
 
 ## What looks weak
 
@@ -103,8 +139,9 @@ since the mirrored one is not the true one; the two ovals of its wheels and the 
 - The roof takes over a third of the picture from the side, as on every tall vehicle under this camera.
 - From behind the sofa is seen from its end, so at the size on the screen it is a red block with a blue blanket.
 - From behind no tire is seen: the lamps and the steps hide them, and only the shadow sets it on the ground.
-- **The west is not the east mirrored**: 844 of 15,079 pixels differ heading west, 703 of 14,060 south-west and 1,367 of 13,787
-  north-west, by the load, the locker and the tank. So it has pictures of its own.
+- **The west is not the east mirrored**: of its 15,079 pixels 2,867 differ heading west, 844 of them by more than 12 of
+  255 in a channel; 3,122 and 703 of 14,060 south-west; 3,865 and 1,367 of 13,787 north-west. That is the load, the locker and the tank.
+  So it has pictures of its own.
 
 ## Make it again
 
