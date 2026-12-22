@@ -354,6 +354,17 @@ darker hind leg keeps its line: a named step of the three-pose recipe the player
 the one limb repaint in either family. Residual shading, body/paw drift and tightly spaced near
 paws in SE/SW remain visible in the normal dog.
 
+### Rendering a family again
+
+`tools/render-models.sh` makes the game's pictures of a modelled family again from its model: with no name it lists
+the families and the scripts that make them, with names or `--all` it renders them, installs what differs into
+`art/illustrated/` (the long shadows and their entries of `shadows.json` with them) and bakes the sheets, and with
+`--check` it only says how the render differs from what is installed. The scripts stay in the records under
+`docs/evidence/`; the table of families is `tools/render_models.py`. Blender is found on the `PATH` or by `BLENDER`.
+The street fixtures' pictures are rendered on an NVIDIA graphics card through CUDA, which the tool asks for unless
+`--no-card` says otherwise; the processor's render of them differs by a few levels in some pixels.
+The sections below say what each family is.
+
 ### The modelled car
 
 The crowd's cars are drawn from one car modelled in Blender:

@@ -1,0 +1,682 @@
+#!/usr/bin/env python3
+"""Renders the modelled families again from their Blender models, installs the game's pictures and bakes the sheets.
+
+The table below (`FAMILIES`) is the one place that says which script makes which family: each family's scripts stay
+in the records under `docs/evidence/` and are run from there, never edited. Run it as `tools/render-models.sh`.
+
+Every family goes the same way. Its steps run into a scratch folder; the files a `Take` names, and the entries of
+`long-shadows/shadows.json` an `Entry` names, are put together there as a small copy of `art/illustrated/`; that copy
+is compared with what is installed (`--check`) or installed (the default). A step two families share runs once per call.
+The camera, the canvas and the ground point are each script's own: none of them takes one as an argument.
+"""
+
+from __future__ import annotations
+
+import argparse
+import filecmp
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+ROOT = Path(__file__).resolve().parent.parent
+ART = Path("art/illustrated")
+SHADOWS_JSON = "long-shadows/shadows.json"
+EVIDENCE = "docs/evidence"
+
+
+@dataclass(frozen=True)
+class Blender:
+    """A script of a record, run by Blender with no window. `card` says it takes `--card` and that its installed
+    pictures were rendered with it, on the graphics card; the processor's render differs from them."""
+
+    script: str
+    args: tuple[str, ...] = ()
+    card: bool = False
+
+
+@dataclass(frozen=True)
+class Python:
+    """A script of a record, run by this environment's Python, or by `uv` with `packages` where it pins one."""
+
+    script: str
+    args: tuple[str, ...] = ()
+    packages: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Shell:
+    """One of the repository's own tools. An argument with a `*` is expanded."""
+
+    script: str
+    args: tuple[str, ...] = ()
+
+
+Step = Blender | Python | Shell
+
+
+@dataclass(frozen=True)
+class Take:
+    """The files of the scratch folder that are the game's pictures: a glob under it, the folder under
+    `art/illustrated/` they go to, and `rename`, pairs of a pattern and its replacement applied to each name."""
+
+    source: str
+    into: str
+    rename: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One entry of a JSON file a step wrote (a shadow's canvas and ground point), put into the game's
+    `shadows.json` under `as_key`."""
+
+    source: str
+    key: str
+    as_key: str
+
+
+@dataclass(frozen=True)
+class Family:
+    """One modelled family: what makes it, and `owns`, the globs under `art/illustrated/` of the files it holds."""
+
+    name: str
+    holds: str
+    steps: tuple[Step, ...]
+    takes: tuple[Take, ...]
+    owns: tuple[str, ...]
+    entries: tuple[Entry, ...] = ()
+
+
+def _record(folder: str, script: str) -> str:
+    return f"{EVIDENCE}/{folder}/{script}"
+
+
+def _out(name: str) -> tuple[str, str]:
+    return ("--out", "{work}/" + name)
+
+
+HEADS = "golden-magpie-front-diagonals-2026-12-14"
+PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
+# The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
+# families runs all of these. That script makes a walk of 8 pictures; the last three steps render the game's, of 32,
+# and put it over them: the only pictures of the parents that the later record replaces.
+WALK_IN_32 = ("--gait", "walk", "--frames", "32")
+PARENTS_STEPS: tuple[Step, ...] = (
+    Blender(_record("amber-tapir-her-torso-upright-2026-12-15", "upright.py"), _out("her")),
+    Blender(_record(HEADS, "his.py"), _out("him")),
+    Blender(_record(PARENTS_GAME, "strollers.py"), _out("strollers")),
+    Python(
+        _record(PARENTS_GAME, "pictures.py"),
+        ("--her", "{work}/her", "--him", "{work}/him", "--strollers", "{work}/strollers", *_out("parents")),
+    ),
+    Blender(_record("amber-tapir-her-torso-upright-2026-12-15", "upright.py"), (*_out("her-walk"), *WALK_IN_32)),
+    Blender(_record(HEADS, "his.py"), (*_out("him-walk"), *WALK_IN_32)),
+    Python(
+        _record("leafy-stork-parents-walk-in-32-2026-12-21", "walk_pictures.py"),
+        ("--her", "{work}/her-walk", "--him", "{work}/him-walk", *_out("parents")),
+    ),
+)
+
+
+def _parent(name: str, holds: str) -> Family:
+    return Family(name, holds, PARENTS_STEPS, (Take(f"parents/{name}/*.png", name),), (f"{name}/*.png",))
+
+
+def _figure(name: str, holds: str, folder: str) -> Family:
+    """The policeman, the guard and the robber: one script renders pictures and shadows in the game's layout."""
+    return Family(
+        name,
+        holds,
+        (Blender(_record(folder, "render.py"), _out(name)),),
+        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows")),
+        (f"{name}/*.png", f"long-shadows/{name}_*.png"),
+    )
+
+
+WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
+# The wheels' first step is installed under the plain name.
+FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
+
+FIRE = "burning-building-fire-2026-12-14"
+
+
+def _burn(scene: str) -> Blender:
+    return Blender(_record(FIRE, "simulate.py"), ("--scene", scene, *_out("fire-seen")))
+
+
+def _fire(script: str, *args: str) -> Python:
+    return Python(_record(FIRE, script), args, ("numpy==2.3.5",))
+
+
+def _preview(out: str, svgs: str) -> Shell:
+    return Shell("tools/svg-preview.sh", ("--scale", "1", "--out", "{work}/" + out, svgs))
+
+
+FURNITURE = "sandy-penguin-the-streets-furniture-2026-12-19"
+CURBSIDE = "sandy-penguin-mailbox-and-hydrants-2026-12-19"
+BINS = "spotted-stork-the-bin-filling-2026-12-20"
+
+WAYS4 = ("south", "east", "north", "west")
+FURNITURE_THINGS = (
+    *(f"street_lamp_{way}{lit}" for way in WAYS4 for lit in ("", "_lit")),
+    *(f"signal_{way}_{lamp}" for way in ("south", "east", "west") for lamp in ("dark", "red", "amber", "green")),
+    "signal_north_dark",
+    *(f"walk_{way}_{lamp}" for way in ("south", "east", "west") for lamp in ("dark", "stop", "walk")),
+    "walk_north_dark",
+)
+CURB_THINGS = (
+    *(f"{thing}_{way}" for thing in ("bicycle", "hydrant", "mailbox", "news_boxes", "relay_box") for way in WAYS4),
+    "bike_stand_across",
+    "bike_stand_up",
+    "post",
+)
+BIN_THINGS = (
+    "bin_empty",
+    "bin_half",
+    "bin_full",
+    *(f"bin_{kind}_{lay}" for kind in ("over", "trash") for lay in "abc"),
+)
+SHADOWS_OF_FOUR_WAYS = (
+    "street_lamp",
+    "signal",
+    "walk",
+    "hydrant",
+    "mailbox",
+    "relay_box",
+    "news_boxes",
+    "bicycle",
+)
+FIXTURE_SHADOWS = (
+    *(f"{thing}_{way}" for thing in SHADOWS_OF_FOUR_WAYS for way in WAYS4),
+    "post",
+    "bike_stand_across",
+    "bike_stand_up",
+    "bin",
+    "bin_over_a",
+    "bin_over_b",
+    "bin_over_c",
+)
+# The entries of `shadows.json` the fixtures have; the light for people on foot is `walk_light` there.
+FIXTURE_KINDS = (
+    "street_lamp",
+    "signal",
+    "walk_light",
+    "hydrant",
+    "mailbox",
+    "relay_box",
+    "news_boxes",
+    "bicycle",
+    "post",
+    "bike_stand",
+    "bin",
+)
+
+
+def _named(folder: str, names: Sequence[str], into: str) -> tuple[Take, ...]:
+    return tuple(Take(f"{folder}/{name}.png", into) for name in names)
+
+
+FAMILIES: tuple[Family, ...] = (
+    Family(
+        "crowd-walkers",
+        "the crowd's pedestrian, and its long shadows",
+        (
+            Blender(_record("teal-osprey-modelled-pedestrians-2026-12-13", "walkers.py"), _out("walkers")),
+            Blender(_record("coral-hedgehog-long-shadows-2026-12-14", "shadows.py"), _out("crowd-shadows")),
+        ),
+        (Take("walkers/walker_*.png", "crowd-walkers"), Take("crowd-shadows/walker_*.png", "long-shadows")),
+        ("crowd-walkers/*.png", "long-shadows/walker_*.png"),
+        (Entry("crowd-shadows/shadows.json", "walker", "walker"),),
+    ),
+    Family(
+        "park-people",
+        "who sits, stands and plays in a park, and their long shadows",
+        (
+            Blender(
+                _record("jolly-penguin-the-parks-people-move-2026-12-19", "people.py"),
+                (*_out("park-renders"), "--game", "{work}/park-art"),
+            ),
+        ),
+        (Take("park-art/park-people/*", "park-people"), Take("park-art/long-shadows/park_*.png", "long-shadows")),
+        ("park-people/*", "long-shadows/park_*.png"),
+    ),
+    _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
+    _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
+    _parent("mother", "the mother pushing the stroller"),
+    _parent("father", "the father pushing the stroller"),
+    _parent("stroller", "the stroller alone"),
+    Family(
+        "crowd-car",
+        "the crowd's car in body, trim and wheels, and its long shadows",
+        (
+            Blender(WHEELS, ("--car", "car", *_out("car"))),
+            Blender(_record("busy-koala-wheels-in-the-game-2026-12-14", "car_shadows.py"), _out("car-shadows")),
+        ),
+        (
+            Take("car/muted/car_*.png", "svg-transfer/crowd", (FIRST_WHEELS,)),
+            Take("car-shadows/car_*.png", "long-shadows"),
+        ),
+        ("svg-transfer/crowd/car_*.png", "long-shadows/car_*.png"),
+        (Entry("car-shadows/shadows.json", "car", "car"),),
+    ),
+    Family(
+        "crowd-taxi",
+        "the taxi among the crowd's cars (its wheels and shadows are the crowd car's)",
+        (Blender(_record("busy-koala-blender-taxi-2026-12-14", "taxi.py"), (*_out("taxi"), "--kind", "plain")),),
+        (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/plain/taxi_*_trim.png", "crowd-taxi")),
+        ("crowd-taxi/*.png",),
+    ),
+    Family(
+        "police-car",
+        "the police car and its wheels, and its long shadows",
+        (
+            Blender(WHEELS, ("--car", "police_car", *_out("police"))),
+            Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
+        ),
+        (
+            Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
+            Take("police-shadows/police_car_*.png", "long-shadows"),
+        ),
+        ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),
+        (Entry("police-shadows/shadows.json", "car", "police_car"),),
+    ),
+    Family(
+        "street-fixtures",
+        "lamps, lights, hydrant, mailboxes, boxes, bicycle stand and bins, and their long shadows",
+        (
+            Blender(_record(FURNITURE, "make.py"), (*_out("furniture"), "--only", *FURNITURE_THINGS), card=True),
+            Blender(
+                _record(CURBSIDE, "render.py"),
+                ("--evidence", EVIDENCE, *_out("curbside"), "--only", *CURB_THINGS),
+                card=True,
+            ),
+            Blender(_record(BINS, "bins.py"), (*_out("bins"), "--only", *BIN_THINGS), card=True),
+            Blender(
+                _record("spotted-moose-the-fixtures-as-pictures-2026-12-19", "shadows.py"), _out("fixture-shadows")
+            ),
+        ),
+        (
+            *_named("furniture", FURNITURE_THINGS, "street-fixtures"),
+            *_named("curbside", CURB_THINGS, "street-fixtures"),
+            *_named("bins", BIN_THINGS, "street-fixtures"),
+            *_named("fixture-shadows", FIXTURE_SHADOWS, "long-shadows"),
+        ),
+        ("street-fixtures/*.png", *(f"long-shadows/{name}.png" for name in FIXTURE_SHADOWS)),
+        tuple(Entry("fixture-shadows/shadows_fixtures.json", kind, kind) for kind in FIXTURE_KINDS),
+    ),
+    Family(
+        "burning-building",
+        "the burning building's fire and smoke (Blender simulates it, Godot draws its still parts)",
+        (
+            *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
+            _fire("pixels.py", "--seen", "{work}/fire-seen", *_out("fire-simulated")),
+            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            _preview("fire-drawn", "{work}/fire-drawn-svg/*.svg"),
+            Python(_record(FIRE, "parts.py"), _out("fire-parts-svg")),
+            _preview("fire-parts", "{work}/fire-parts-svg/*.svg"),
+            _fire("rooms.py", "--seen", "{work}/fire-seen", "--parts", "{work}/fire-parts", *_out("fire-rooms")),
+            _fire(
+                "merged.py",
+                *("--seen", "{work}/fire-seen"),
+                *("--drawn", "{work}/fire-drawn"),
+                *("--simulated", "{work}/fire-simulated"),
+                *("--parts", "{work}/fire-parts"),
+                *("--rooms", "{work}/fire-rooms"),
+                *_out("fire-merged"),
+            ),
+        ),
+        # The `glow_` loops it also writes are its parts and not the game's.
+        tuple(
+            Take(f"fire-merged/{loop}_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),))
+            for loop in ("window", "smoke", "roof", "door", "shop")
+        ),
+        ("burning-building/*.png",),
+    ),
+)
+
+# Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
+NOT_IN_GAME = (
+    "the delivery, unmarked and riot vans, the boxy delivery truck, the army, fire, mail and ice cream trucks, "
+    "the crashed and burnt-out cars and the firefighters"
+)
+
+
+def _expanded(arg: str) -> list[str]:
+    """An argument with a `*` in its file name as the files it names, in order; any other as it is."""
+    if "*" not in arg:
+        return [arg]
+    path = ROOT / arg
+    return sorted(str(found) for found in path.parent.glob(path.name))
+
+
+class Failed(Exception):
+    """A step that did not succeed, or did not write what a family takes from it."""
+
+
+class Runner:
+    """Runs the steps of one call, each once, into one scratch folder."""
+
+    def __init__(self, work: Path, blender: str, card: bool) -> None:
+        self.work, self.blender, self.card = work, blender, card
+        self.done: dict[Step, str] = {}
+
+    def command(self, step: Step) -> list[str]:
+        args: list[str] = []
+        for arg in step.args:
+            filled = arg.replace("{work}", str(self.work))
+            args += _expanded(filled)
+        if isinstance(step, Blender):
+            if self.card and step.card:
+                args.append("--card")
+            ahead = ["--background", "--factory-startup", "--python-exit-code", "1", "--python"]
+            return [self.blender, *ahead, step.script, "--", *args]
+        if isinstance(step, Python):
+            if step.packages:
+                wanted = [word for package in step.packages for word in ("--with", package)]
+                return ["uv", "run", *wanted, "python", step.script, *args]
+            return [sys.executable, step.script, *args]
+        return [step.script, *args]
+
+    def run(self, step: Step) -> None:
+        if step in self.done:
+            if self.done[step]:
+                raise Failed(self.done[step])
+            return
+        log = self.work / "log" / f"{len(self.done):02d}-{Path(step.script).stem}.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        started = time.monotonic()
+        print(f"  {Path(step.script).parent.name}/{Path(step.script).name} ...", flush=True)
+        with log.open("wb") as handle:
+            environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+            status = subprocess.run(
+                self.command(step), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT, env=environment, check=False
+            ).returncode
+        print(f"    {time.monotonic() - started:.0f} s", flush=True)
+        self.done[step] = ""
+        if status != 0:
+            tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-15:])
+            self.done[step] = f"{step.script} exited {status} (log: {log})\n{tail}"
+            raise Failed(self.done[step])
+
+
+def gather(family: Family, work: Path) -> tuple[Path, dict[str, object], list[str]]:
+    """The family's pictures, copied under their game names into a folder laid out as `art/illustrated/`, its entries
+    of `shadows.json`, and what of either the steps did not write whole."""
+    made = work / "made" / family.name
+    shutil.rmtree(made, ignore_errors=True)
+    made.mkdir(parents=True)
+    missing: list[str] = []
+    for take in family.takes:
+        found = sorted(path for path in work.glob(take.source) if path.is_file())
+        if not found:
+            missing.append(f"nothing matches {take.source}")
+        for path in found:
+            name = path.name
+            for pattern, replacement in take.rename:
+                name = re.sub(pattern, replacement, name)
+            if path.suffix == ".png" and not whole(path):
+                missing.append(f"{take.into}/{name}: cut short or no picture")
+                continue
+            (made / take.into).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, made / take.into / name)
+    entries: dict[str, object] = {}
+    for entry in family.entries:
+        try:
+            entries[entry.as_key] = json.loads((work / entry.source).read_text(encoding="utf-8"))[entry.key]
+        except OSError, ValueError, KeyError:
+            missing.append(f"{SHADOWS_JSON}: the entry {entry.as_key}, from {entry.source}")
+    return made, entries, missing
+
+
+def whole(picture: Path) -> bool:
+    """Whether a picture reads to its end."""
+    try:
+        with Image.open(picture) as opened:
+            opened.load()
+    except OSError, SyntaxError, ValueError:
+        return False
+    return True
+
+
+def apart(made: Path, kept: Path) -> str:
+    """How two files that are not the same bytes differ, or nothing where their content is the same."""
+    if made.suffix != ".png":
+        same = json.loads(made.read_text(encoding="utf-8")) == json.loads(kept.read_text(encoding="utf-8"))
+        return "" if same else "other values"
+    with Image.open(made) as a, Image.open(kept) as b:
+        if a.size != b.size:
+            return f"{a.size[0]}x{a.size[1]} where {b.size[0]}x{b.size[1]} is installed"
+        channels = ImageChops.difference(a.convert("RGBA"), b.convert("RGBA")).split()
+    most = channels[0]
+    for channel in channels[1:]:
+        most = ImageChops.lighter(most, channel)
+    levels = most.histogram()
+    count = sum(levels[1:])
+    if not count:
+        return ""
+    return f"{count} pixels, by at most {max(level for level, n in enumerate(levels) if n)} of 255"
+
+
+@dataclass
+class Comparison:
+    """What a family's render is against what is installed. Every name is relative to `art/illustrated/`."""
+
+    files: int
+    other_bytes: list[str]
+    changed: list[tuple[str, str]]
+    new: list[str]
+    not_made: list[str]
+    entries: list[str]
+
+    def same(self) -> bool:
+        return not (self.other_bytes or self.changed or self.new or self.not_made or self.entries)
+
+
+def installed(family: Family, art: Path) -> set[str]:
+    return {
+        path.relative_to(art).as_posix()
+        for pattern in family.owns
+        for path in art.glob(pattern)
+        if path.is_file() and path.suffix != ".import"
+    }
+
+
+def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -> Comparison:
+    names = sorted(path.relative_to(made).as_posix() for path in made.rglob("*") if path.is_file())
+    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [])
+    for name in names:
+        if not (art / name).is_file():
+            result.new.append(name)
+        elif not filecmp.cmp(made / name, art / name, shallow=False):
+            how = apart(made / name, art / name)
+            if how:
+                result.changed.append((name, how))
+            else:
+                result.other_bytes.append(name)
+    if entries:
+        kept = json.loads((art / SHADOWS_JSON).read_text(encoding="utf-8"))
+        result.entries = [key for key, value in entries.items() if kept.get(key) != value]
+    return result
+
+
+def report(comparison: Comparison) -> None:
+    same = comparison.files - len(comparison.changed) - len(comparison.new) - len(comparison.other_bytes)
+    print(f"  {comparison.files} files rendered, {same} byte for byte what is installed")
+    for words, names in (
+        ("the same pixels in other bytes", comparison.other_bytes),
+        ("differ", [f"{name}: {how}" for name, how in comparison.changed]),
+        ("rendered and not installed", comparison.new),
+        ("installed and not rendered", comparison.not_made),
+        (f"entries of {SHADOWS_JSON} that differ", comparison.entries),
+    ):
+        if names:
+            print(f"  {len(names)} {words}:")
+            for name in names[:12]:
+                print(f"    {name}")
+            if len(names) > 12:
+                print(f"    ... and {len(names) - 12} more")
+
+
+def install(comparison: Comparison, made: Path, entries: dict[str, object], art: Path) -> int:
+    """Puts what differs into the game, and hands back how many. A file whose content is the installed one's is left
+    as it is, and nothing is deleted."""
+    names = [name for name, _how in comparison.changed] + comparison.new
+    for name in names:
+        (art / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(made / name, art / name)
+    if comparison.entries:
+        kept = json.loads((art / SHADOWS_JSON).read_text(encoding="utf-8"))
+        kept.update({key: entries[key] for key in comparison.entries})
+        (art / SHADOWS_JSON).write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
+    return len(names) + len(comparison.entries)
+
+
+def listing() -> str:
+    lines = ["The modelled families, and the scripts under docs/evidence/ that make them:"]
+    for family in FAMILIES:
+        lines.append(f"  {family.name:<17} {family.holds}")
+        scripts = dict.fromkeys(step.script.removeprefix(f"{EVIDENCE}/") for step in family.steps)
+        lines += [f"  {'':<17}   {script}" for script in scripts]
+    lines.append(f"Models with no picture in the game have no family. Not a full list of them: {NOT_IN_GAME}.")
+    return "\n".join(lines)
+
+
+def parser() -> argparse.ArgumentParser:
+    made = argparse.ArgumentParser(
+        prog="tools/render-models.sh",
+        description="Renders modelled families again from their models, installs the pictures into art/illustrated/ "
+        "and bakes the sheets. With no name it lists the families.",
+        epilog="Blender is BLENDER from the environment, else `blender` on the PATH. --check exits 1 where anything "
+        "differs.\nexample: tools/render-models.sh --check policeman street-fixtures",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    made.add_argument("names", nargs="*", metavar="NAME", help="families to render (none: list them)")
+    made.add_argument("--all", action="store_true", help="every family")
+    made.add_argument("--check", action="store_true", help="compare with what is installed; install and bake nothing")
+    made.add_argument("--no-bake", action="store_true", help="install without baking the sheets")
+    made.add_argument(
+        "--no-card",
+        action="store_true",
+        help="render the street fixtures on the processor, not the graphics card (CUDA) their pictures were made on",
+    )
+    made.add_argument(
+        "--scratch",
+        type=Path,
+        metavar="DIR",
+        help="work in a new folder of this run under DIR and keep it (default: a temporary folder)",
+    )
+    return made
+
+
+def chosen(names: Sequence[str], every: bool) -> list[Family]:
+    """The families asked for, in the table's order. Raises `ValueError` for what it does not know."""
+    known = [family.name for family in FAMILIES]
+    unknown = [name for name in names if name not in known]
+    if unknown:
+        raise ValueError(f"no such family: {', '.join(unknown)} (the families: {', '.join(known)})")
+    if every and names:
+        raise ValueError("--all takes no names")
+    return [family for family in FAMILIES if every or family.name in names]
+
+
+def headroom(work: Path, count: int) -> bool:
+    """The disk preflight every tool that writes a batch runs (`tools/lib_disk_headroom.sh`)."""
+    script = 'source tools/lib_disk_headroom.sh; headroom_preflight tools/render-models.sh "$1" "" "model-render:$2"'
+    return subprocess.run(["bash", "-c", script, "bash", str(work), str(count)], cwd=ROOT, check=False).returncode == 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    options_parser = parser()
+    options = options_parser.parse_args(argv)
+    try:
+        families = chosen(options.names, options.all)
+    except ValueError as error:
+        options_parser.error(str(error))
+    if not families:
+        if options.check or options.no_bake or options.no_card or options.scratch:
+            options_parser.error("a flag needs a family's name or --all")
+        print(listing())
+        return 0
+    blender = shutil.which(os.environ.get("BLENDER") or "blender")
+    if blender is None:
+        print("render-models: no Blender: put `blender` on the PATH or set BLENDER", file=sys.stderr)
+        return 127
+    blender = str(Path(blender).absolute())
+    missing = sorted({s.script for f in families for s in f.steps if not (ROOT / s.script).is_file()})
+    if missing:
+        print(
+            "render-models: not in this checkout (a sparse one: `git sparse-checkout add docs/evidence`):"
+            "\n  " + "\n  ".join(missing),
+            file=sys.stderr,
+        )
+        return 1
+
+    work = (options.scratch or Path(tempfile.mkdtemp(prefix="render-models-"))).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    if not headroom(work, len(families)):
+        return 1
+    if options.scratch is not None:
+        # A folder of this call's own: what an earlier call left beside it is never taken for this one's.
+        work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
+    runner = Runner(work, blender, card=not options.no_card)
+    art = ROOT / ART
+    failed: list[str] = []
+    differing: list[str] = []
+    for family in families:
+        print(f"{family.name}:", flush=True)
+        why = ""
+        try:
+            for step in family.steps:
+                runner.run(step)
+        except Failed as raised:
+            why = str(raised)
+        made, entries, missing = gather(family, work)
+        comparison = compare(family, made, entries, art)
+        missing += comparison.not_made
+        if why or missing:
+            failed.append(family.name)
+            print(f"  FAILED: {why or 'rendered in part'}", file=sys.stderr)
+            if missing:
+                print(f"  not rendered ({len(missing)}), nothing of this family is installed:", file=sys.stderr)
+                print("\n".join(f"    {name}" for name in missing), file=sys.stderr)
+            continue
+        report(comparison)
+        if not comparison.same():
+            differing.append(family.name)
+        if not options.check:
+            print(f"  installed {install(comparison, made, entries, art)}")
+            if comparison.new:
+                print("  a new picture needs its line in assets/atlases/membership.json")
+
+    status = 1 if failed else 0
+    if failed:
+        print(f"FAILED: {', '.join(failed)} (scratch kept: {work})", file=sys.stderr)
+    if options.check:
+        compared = len(families) - len(failed)
+        if compared:
+            print(f"differ from what is installed: {', '.join(differing) or 'none'} ({compared} compared)")
+        if failed:
+            print(f"not compared: {', '.join(failed)}")
+        status = status or (1 if differing else 0)
+    elif failed:
+        print("nothing is baked")
+    elif not options.no_bake:
+        status = subprocess.run(["tools/bake-atlases.sh"], cwd=ROOT, check=False).returncode
+    if options.scratch is None and not failed:
+        shutil.rmtree(work)
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
