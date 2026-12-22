@@ -93,6 +93,7 @@ const PARTS := {
 		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
 		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
 		"_test_a_tick_of_the_shot_asks_for_one_place_found_or_not",
+		"_test_the_cars_of_the_shot_a_hold_takes_are_replaced",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1940,6 +1941,36 @@ func _test_a_tick_of_the_shot_asks_for_one_place_found_or_not(t: TestRunner) -> 
 			"cars out of sight are seated and new places asked for them (%d seated, %d spots rolled)" % [seated, asked])
 	t.check(most <= Crowd.SHOT_CAR_RESEAT_TRIES,
 			"a tick rolls the spots of one place at most while the shot refuses every one (%d)" % most)
+	crowd.let_go_of_the_shot_cars()
+	crowd.hold_new_cars()
+
+## **Cars seated for the shot that a hold took are replaced**: the hold lets go of every one of them it would
+## park, and the shot still has streets ahead to drive on. All of them are taken at once by a patch over the
+## whole city, and once the patch is off the city the shot has cars again.
+func _test_the_cars_of_the_shot_a_hold_takes_are_replaced(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var suits := func(position: Vector2, _velocity: Vector2, _lead: float, _unseen: bool) -> bool:
+		return position.distance_to(at) > Tuning.OUT_OF_SIGHT
+	var aim := func(_lead: float) -> Vector2: return at
+	var days_own := crowd.agents().duplicate()
+	var shots_cars := func() -> int:
+		var count := 0
+		for agent in crowd.agents():
+			count += int(agent.lane().kind() == CrowdAgent.Kind.CAR and not days_own.has(agent))
+		return count
+	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
+	var seated: int = shots_cars.call()
+	crowd.hold_new_cars_in(HeldGround.new(Rect2(Vector2.ZERO, _city.map().world_size())))
+	var left: int = shots_cars.call()
+	crowd.hold_new_cars_in(HeldGround.new(Rect2(-10000.0, -10000.0, 1.0, 1.0)))
+	_advance(3.0)
+	var again: int = shots_cars.call()
+	t.check(seated >= 4 and left == 0, "the hold takes every car of the shot (%d seated, %d left)" % [seated, left])
+	t.check(again >= 2, "and others are seated for them (%d)" % again)
 	crowd.let_go_of_the_shot_cars()
 	crowd.hold_new_cars()
 
