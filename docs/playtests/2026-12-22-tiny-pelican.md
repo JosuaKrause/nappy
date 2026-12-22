@@ -1,10 +1,11 @@
-# Playtest tiny-pelican — No thought calls a thing harmless, the intro at one fixed speed, and no shell variables in a GitHub write
+# Playtest tiny-pelican — No thought calls a thing harmless, the intro at one fixed speed, no shell variables in a GitHub write, and how the police put up their barrier
 
 2026-12-22.
 
-Three notes from the session chat, filed from the inbox. The first two answer the questions the
+Five notes from the session chat, filed from the inbox. The first two answer the questions the
 assistant had open on the tutorial's thoughts and the intro's camera; the third is about how agents
-write commands. All that is quoted is a note's `>` lines; the rest is the assistant's.
+write commands; the fourth is about the police closing the park on day 12, and the last about the
+tutorial's thoughts again. All that is quoted is a note's `>` lines; the rest is the assistant's.
 
 ## #2587
 
@@ -84,3 +85,38 @@ write commands. All that is quoted is a note's `>` lines; the rest is the assist
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    In place of the proposal: agents are told not to use shell variables in a command that writes to GitHub, so the guard can read it and the refusal does not happen. It covers the wrapper, the role and the write itself; other commands may use variables. The rule that a denial is a stop stays as it is.
+
+## #2592
+
+1. **Context** (the assistant's):
+
+   Answers: "do the policeman, the guard and the robber look right to you? Their clips are on #2231", clips of the running game at commit 07372a858 with their walks in 32 pictures. "The barrier" is the police's striped barrier with posts round a park, which two officers put up as they walk along it (day 12, "Policeman in the game").
+
+2. **The note.**
+
+   > the movements look good. putting up the barrier doesn't look as good as in the old version because back then it was about getting something not something realistic looking. but for now we can keep the movements -- we just have to think about how the barrier putting up will look like
+
+3. **Context** (the assistant's):
+
+   Answers: "should I have a clip made of the new way to put up the barrier? Right now the policeman just walks along the edge, and the barrier appears behind him on its own. These are the options:
+   - A: He puts up posts and pulls the tape. He bends down briefly for each post, sets it on the ground, and the tape runs from it to his hand while he walks on. That's my pick: you can see where the barrier comes from, there are still only two men, and the park closes in the same 12 seconds.
+   - B: The posts are already there, folded down in the ground. He unfolds them and just pulls the tape.
+   - C: Two men per side, one with posts, one with tape."
+
+4. **The player's words.**
+
+   > A but without bending down. he can just drop the poles as he walks
+
+## #2593
+
+1. **Context** (the assistant's):
+
+   Said of the tutorial's fix (grassy-kestrel, still a branch), after the assistant reported: "I told you she'd never get into the dog walker's noise if she crosses after the thought. A more exact measurement shows that isn't true yet [...] crossing after half a second: in 13 of 24 cities; crossing after 0.8 seconds or later: in all 24. So the thought comes too late for a normal player. [...] It won't go into the game like this".
+
+2. **The note.**
+
+   > a late warning is better than a confusing or incorrect warning
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   A thought is never shown earlier at the price of being wrong or unclear: she sees the whole thing, it is ahead on her side, and she has to act. That it comes late does not keep the fix out of the game. Making it come earlier is worth doing only where the thought stays right.
