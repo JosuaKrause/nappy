@@ -1555,7 +1555,8 @@ func _the_opening_shot_route() -> TutorialRoute:
 
 ## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
-## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, cars
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
+## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
 ## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,

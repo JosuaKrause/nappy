@@ -223,7 +223,8 @@ nothing in play is handed it, and day 2 plays as an ordinary act-I day.
   all, the last on the park's near corner (the park junction). **A route ends where it touches a park**: the street that
   goes on from that junction along the park (the park street, `park_street_key()` of the walk) is
   laid, marked and kept plain like the rest of the ground, but it is no lesson street and no part of
-  the route, so the opening shot never travels it and the way along the park is open and empty. The
+  the route, so the way along the park is open and empty; the opening shot runs along half of it, from beside the
+  park's middle to the park junction. The
   route's end is the first sidewalk cell of the park street beside the last junction's box, the end
   cell, where she steps off toward the grass. The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
   street from her door and the long run after it teaches the lessons in turn. The first run

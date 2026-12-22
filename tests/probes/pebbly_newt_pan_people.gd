@@ -17,7 +17,7 @@ extends RefCounted
 ##
 ## `PAN_SEEDS` is a comma list of seeds and ranges ("a:b", both ends in); the default is 4242. `PAN_WAITS` is
 ## the same kind of list of the physics ticks the city runs under the title before the press; the default is 0.
-## Each run prints one `PEOPLE` line, a JSON object.
+## `PAN_SKIP` skips the shot on that tick of it. Each run prints one `PEOPLE` line, a JSON object.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const Boot := preload("res://tests/booted_main.gd")
@@ -128,6 +128,9 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 			popped_at.append(looked_at.size() - 1)
 		before = now
 		before_view = view
+		if looked_at.size() == int(OS.get_environment("PAN_SKIP")):
+			await Boot.skip_the_opening_shot(main)
+			break
 	t.get_tree().process_frame.disconnect(timing)
 	var after: Array[int] = []
 	var after_door: Array[int] = []
@@ -139,12 +142,13 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 		after_door.append(_count_in(now, door))
 	first.free()
 	last.free()
+	var home_in_play: float = _in_play(crowd, city, [home.get_center()], 0)[0][1]
 	var in_play := _in_play(crowd, city, looked_at, maxi(moves_at, 0))
 	print("PEOPLE ", JSON.stringify({"seed": seed_value, "wait": wait, "whole_at": whole_at,
 			"moves_at": moves_at, "stops_at": stops_at, "ticks": looked_at.size(),
 			"length": _length(looked_at), "walkers": walkers, "cars": cars, "in_play": in_play,
 			"popped": popped, "popped_at": popped_at, "door": at_her_door, "after": after,
-			"after_door": after_door, "longest_ms": frames.max(), "tick_ms": tick_ms, "places": _px_of(looked_at)}))
+			"after_door": after_door, "home_in_play": home_in_play, "longest_ms": frames.max(), "tick_ms": tick_ms, "places": _px_of(looked_at)}))
 	booted.free_all()
 	seat.end()
 

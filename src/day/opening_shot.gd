@@ -1,8 +1,8 @@
 class_name OpeningShot
 extends Node
 ## Day 1's opening shot, an experiment the player tries before it is kept (`docs/MECHANICS.md`,
-## "The opening shot"): the camera cuts to the tutorial park, rests there, follows the tutorial route
-## back at a steady pace to her door, her door opens, she steps out, and the door shuts behind her
+## "The opening shot"): the camera cuts to the tutorial park, rests there once the picture is whole, follows the
+## tutorial route back at one speed to her door, along the streets with its corners rounded, her door opens, she steps out, and the door shuts behind her
 ## as she walks on *(inbox #2081 in dappled-otter: "the door should open, then the player should
 ## spawn, and the door should close again")*; a tap or a key skips to her stepping out.
 ## `finished` says when play may begin, `closed` when the door has shut and the shot has nothing
@@ -71,8 +71,8 @@ const CAR_PATCH_ROOM := 64.0
 ## its travel and not only now and then.
 const PAN_CARS := 24
 
-## The span of the shot, from its first frame, the seated cars are placed to be in view across
-## (`suits_a_car()`): the pan, whose last second the view is on the picture itself.
+## The span of the shot, from its first frame, the cars seated before it are placed to be in view across
+## (`suits_a_car()`): the fade, the rest and the way's beginning, from where the crowd seats others as they are needed.
 const CAR_SEATING_SPAN := 5.0
 
 ## How far outside the view a car seated while the shot runs stands, so none of its picture is in it

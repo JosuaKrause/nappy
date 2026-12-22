@@ -1001,9 +1001,11 @@ A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not star
 tutorial route back at one pace to her door, her door opens, the view goes back to her own camera as she
 steps out and play begins, and the door shuts behind her a moment later (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
-at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). The route ends at the junction on the park's
-near corner, so the shot crosses the park's own corner to that junction and follows the lesson
-streets home; it never travels the street along the park. A tap or a key skips to her stepping out. It is an **experiment**:
+at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs
+along a street or straight across to one, never diagonally** (inbox #2579 in plush-magpie): out of the park straight to
+the street beside it, along that to the junction on the park's near corner where the route ends, home by the lesson
+streets, along her own street until it is level with her door, then straight up or down to the door. Its corners are
+quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk. A tap or a key skips to her stepping out. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus`, `Main._play_the_opening_shot()`; the door's sequence stays, since every day
 opens it), with no flag.
@@ -1017,8 +1019,11 @@ opens it), with no flag.
   first frame of the day (`City.people_the_parks()`, `docs/CITY.md`, "Life on the streets") and are
   drawn with the scenery prepared round the park, and the same people stand when the shot hands
   her the view, none added and none taken away (`tests/test_main.gd`).
-- **The length** is `REST_SECONDS` (1 s on the park), `TRAVEL_SECONDS` (5 s along the whole route,
-  whatever its length) on the shot itself; the door's own beats, `DoorOpening.OPEN_SECONDS` (0.5 s on her
+- **The camera rests on the park for `REST_SECONDS` (2 s), counted from when the picture is whole** (inbox #2355 in
+  woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's `IN_SECONDS`
+  first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels at one speed,
+  `TRAVEL_SPEED` (380 px a second, about four times her walk), however long the way is** (inbox #2493 in mossy-lark), so
+  a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. The door's own beats, `DoorOpening.OPEN_SECONDS` (0.5 s on her
   open door before she steps out) and `DoorOpening.CLOSE_SECONDS` (0.6 s from her stepping out to the
   door shutting, which play runs through), are held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
   freed as she steps out, which hands the view back to hers.
@@ -1040,8 +1045,8 @@ opens it), with no flag.
 - **Cars drive the pan for most of its travel, and none is in the home block's picture from the
   moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
   the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
-  outruns traffic (the whole way in five seconds, about three times as fast as the fastest car), so a
-  car is in it for a second or so: the morning's own density leaves most of the pan with none. So the shot supplies cars.
+  outruns traffic (it travels faster than the fastest car), so a
+  car is in it for a second or two: the morning's own density leaves most of the pan with none. So the shot supplies cars.
   **Seated**: before the first frame `OpeningShot.PAN_CARS` cars are placed on the streets of the
   box (`Crowd.seat_cars_for_the_shot()`), each rolled again until `OpeningShot.suits_a_car()` takes
   it: driving straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) at its own second across
@@ -1054,7 +1059,8 @@ opens it), with no flag.
   sight (`CAR_UNSEEN_ROOM` outside the view) and where a car will be in view within two seconds. Found,
   the old car goes and a fresh one is seated there; not found, that was the tick's one look all the
   same, since a look costs a tick the most when every roll is refused, which is nearly always while
-  the view closes on her home (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
+  the view closes on her home (`Crowd._reseat_the_shot_cars()`; the fresh car is for the second of those two that has the
+  fewest seated cars in view; the rolls are made round where the view will be, and a spot
   within three car gaps of another car in its lane is refused, so the next resolve moves nothing a
   player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
   view, and every place a car could drive to it from in the time left, at the fastest a car goes and
@@ -1078,6 +1084,17 @@ opens it), with no flag.
   replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
   goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
   play's start (`WorldSimulation.meet_her()`).
+- **As many people walk the streets of the way as walk a street in play, and none comes or goes in view** (inbox
+  #2566 in fluffy-koala). The camera outruns the walkers too, so left to re-enter at the edge of the crowd's box they
+  would never reach the picture as it travels, and would all gather where it stops. So while the shot runs **the
+  walkers belong to the ground** (`Crowd.seat_walkers_for_the_shot()`): under the black every street of the box gets
+  its people, and from then on each piece of street gets its own when the box comes to it, well before it is in view,
+  as many as a morning puts on it (`StreetsComingIn`: a street's share by how busy it is). A walker the box has left
+  waits where it is to be seated again (`CrowdField.outrun_the_walkers()`), and a few are made over the day's count
+  while none is free. At the hand-over a walker re-enters at the edge again and those over the count go, out of sight
+  only (`Crowd.let_go_of_the_shot_walkers()`). **Nobody walks where she comes out**: the crowd goes round the sidewalk
+  below her door (`CityMap.doorstep_tiles()`) until it has shut. A skip cuts the view, so the box goes to her with it
+  and everybody is placed anew there (`Crowd.place_the_walkers_anew()`).
 - **The park's squirrels sit in it from the first frame** (inbox #2088 in freckled-owl). The group
   the `squirrels` row plans on the tutorial park's lawn (`docs/EVENTS.md`, "Ambient rows") is in the
   world and drawn on the shot's first frame, held there for the shot's length
@@ -1102,7 +1119,7 @@ opens it), with no flag.
   ends as it normally looks and no tint is ever laid over one already showing normally. Under the black,
   once it is whole, the title closes and the shot begins, so the park's first frame, its cars, its
   squirrels and its scenery are all in place before any of it shows and nothing appears during the fade;
-  the pan begins while the park is still coming up (the shot rests `OpeningShot.REST_SECONDS` first).
+  the camera holds still until the park has come up whole, and for its rest after that.
   A press that skips the shot lands on the normal picture at once. A press on the title while it goes
   to black starts nothing twice and skips nothing, since no shot is running yet. The fade holds no
   clock of the day and no input: play begins on the frame it would without it. A resumed day 1's cut
