@@ -28,9 +28,9 @@ const FLOOR := 64.0
 
 ## The wall a sheet needs: its own 20 px, and what keeps it off a sill on each side.
 const WALL_FOR_A_SHEET := 22.0
-## How far apart the middles of two sheets beside each other are at the least: edge to edge, as a crew
-## pastes them.
-const SHEETS_APART := 22.0
+## How far apart the middles of two sheets beside each other are at the least: as a crew pastes them,
+## with a little brick showing between.
+const SHEETS_APART := 24.0
 ## The wall a sign needs: its own 30 px and the 2 px it may be shifted to each side (`GraffitiPlaces.MOST_SHIFT`).
 const WALL_FOR_A_SIGN := 34.0
 ## The wall at a house's end that the rain pipe down it takes.

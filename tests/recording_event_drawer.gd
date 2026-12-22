@@ -52,6 +52,14 @@ func stand(canvas: CanvasItem, picture: String, foot: Vector2, size := Vector2.Z
 	_record(canvas, &"stand", picture, Rect2(foot - Vector2(extent.x * 0.5, extent.y), extent),
 			foot, extent, mirrored, colour)
 
+## A part of a house's front, with its ground point where its foot is.
+##
+## Overrides EventDrawer.lay.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	var at := foot + laid.at()
+	_record(canvas, &"lay", String(laid.part().picture()), Rect2(at, Vector2.ZERO), at, Vector2.ZERO, false,
+			laid.color())
+
 ## Overrides EventDrawer.paint.
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	_record(canvas, &"paint", picture, rect, rect.position, rect.size, false, colour)

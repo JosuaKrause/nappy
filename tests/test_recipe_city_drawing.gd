@@ -292,8 +292,8 @@ func _test_authored_partial_courtyard_controls_live_tint(t: TestRunner) -> void:
 			FrontReads.watch(tint_source, library)
 			FrontReads.watch(visible_sibling, library)
 			await UI.frames(t, 2)
-			var source_wall := FrontReads.look(tint_source).colour_of(Building.WALL)
-			var sibling_wall := FrontReads.look(visible_sibling).colour_of(Building.WALL)
+			var source_wall: Color = FrontReads.look(tint_source).parts_named(["bricks"])[0].colour as Color
+			var sibling_wall: Color = FrontReads.look(visible_sibling).parts_named(["bricks"])[0].colour as Color
 			var authored_wall := Palette.building_wall(authored_variant)
 			t.check(source_wall == authored_wall and sibling_wall == authored_wall,
 					"the first visible piece controls the courtyard's live tint: %s, %s"
