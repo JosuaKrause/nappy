@@ -336,8 +336,11 @@ FAMILIES: tuple[Family, ...] = (
     ),
 )
 
-# Vehicles that have a model in a record and no picture in the game, so there is nothing to render them into.
-NOT_IN_GAME = "the delivery, unmarked and riot vans, the army truck, the fire truck and the mail truck"
+# Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
+NOT_IN_GAME = (
+    "the delivery, unmarked and riot vans, the boxy delivery truck, the army, fire, mail and ice cream trucks, "
+    "the crashed and burnt-out cars and the firefighters"
+)
 
 
 def _expanded(arg: str) -> list[str]:
@@ -398,25 +401,43 @@ class Runner:
             raise Failed(self.done[step])
 
 
-def gather(family: Family, work: Path) -> tuple[Path, dict[str, object]]:
-    """The family's pictures, copied under their game names into a folder laid out as `art/illustrated/`, and its
-    entries of `shadows.json`."""
+def gather(family: Family, work: Path) -> tuple[Path, dict[str, object], list[str]]:
+    """The family's pictures, copied under their game names into a folder laid out as `art/illustrated/`, its entries
+    of `shadows.json`, and what of either the steps did not write whole."""
     made = work / "made" / family.name
     shutil.rmtree(made, ignore_errors=True)
+    made.mkdir(parents=True)
+    missing: list[str] = []
     for take in family.takes:
         found = sorted(path for path in work.glob(take.source) if path.is_file())
         if not found:
-            raise Failed(f"nothing matches {take.source} in {work}")
+            missing.append(f"nothing matches {take.source}")
         for path in found:
             name = path.name
             for pattern, replacement in take.rename:
                 name = re.sub(pattern, replacement, name)
+            if path.suffix == ".png" and not whole(path):
+                missing.append(f"{take.into}/{name}: cut short or no picture")
+                continue
             (made / take.into).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, made / take.into / name)
     entries: dict[str, object] = {}
     for entry in family.entries:
-        entries[entry.as_key] = json.loads((work / entry.source).read_text(encoding="utf-8"))[entry.key]
-    return made, entries
+        try:
+            entries[entry.as_key] = json.loads((work / entry.source).read_text(encoding="utf-8"))[entry.key]
+        except OSError, ValueError, KeyError:
+            missing.append(f"{SHADOWS_JSON}: the entry {entry.as_key}, from {entry.source}")
+    return made, entries, missing
+
+
+def whole(picture: Path) -> bool:
+    """Whether a picture reads to its end."""
+    try:
+        with Image.open(picture) as opened:
+            opened.load()
+    except OSError, SyntaxError, ValueError:
+        return False
+    return True
 
 
 def apart(made: Path, kept: Path) -> str:
@@ -518,7 +539,7 @@ def listing() -> str:
         lines.append(f"  {family.name:<17} {family.holds}")
         scripts = dict.fromkeys(step.script.removeprefix(f"{EVIDENCE}/") for step in family.steps)
         lines += [f"  {'':<17}   {script}" for script in scripts]
-    lines.append(f"Modelled and not in the game, so not here: {NOT_IN_GAME}.")
+    lines.append(f"Models with no picture in the game have no family. Not a full list of them: {NOT_IN_GAME}.")
     return "\n".join(lines)
 
 
@@ -541,7 +562,12 @@ def parser() -> argparse.ArgumentParser:
         action="store_true",
         help="render the street fixtures on the processor, not the graphics card (CUDA) their pictures were made on",
     )
-    made.add_argument("--scratch", type=Path, metavar="DIR", help="work here and keep it (default: a temporary folder)")
+    made.add_argument(
+        "--scratch",
+        type=Path,
+        metavar="DIR",
+        help="work in a new folder of this run under DIR and keep it (default: a temporary folder)",
+    )
     return made
 
 
@@ -578,6 +604,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if blender is None:
         print("render-models: no Blender: put `blender` on the PATH or set BLENDER", file=sys.stderr)
         return 127
+    blender = str(Path(blender).absolute())
     missing = sorted({s.script for f in families for s in f.steps if not (ROOT / s.script).is_file()})
     if missing:
         print(
@@ -591,21 +618,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     work.mkdir(parents=True, exist_ok=True)
     if not headroom(work, len(families)):
         return 1
+    if options.scratch is not None:
+        # A folder of this call's own: what an earlier call left beside it is never taken for this one's.
+        work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
     runner = Runner(work, blender, card=not options.no_card)
     art = ROOT / ART
     failed: list[str] = []
     differing: list[str] = []
     for family in families:
         print(f"{family.name}:", flush=True)
+        why = ""
         try:
             for step in family.steps:
                 runner.run(step)
-            made, entries = gather(family, work)
-        except Failed as error:
-            failed.append(family.name)
-            print(f"  FAILED: {error}", file=sys.stderr)
-            continue
+        except Failed as raised:
+            why = str(raised)
+        made, entries, missing = gather(family, work)
         comparison = compare(family, made, entries, art)
+        missing += comparison.not_made
+        if why or missing:
+            failed.append(family.name)
+            print(f"  FAILED: {why or 'rendered in part'}", file=sys.stderr)
+            if missing:
+                print(f"  not rendered ({len(missing)}), nothing of this family is installed:", file=sys.stderr)
+                print("\n".join(f"    {name}" for name in missing), file=sys.stderr)
+            continue
         report(comparison)
         if not comparison.same():
             differing.append(family.name)
@@ -618,10 +655,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if failed:
         print(f"FAILED: {', '.join(failed)} (scratch kept: {work})", file=sys.stderr)
     if options.check:
-        print(f"differ from what is installed: {', '.join(differing) or 'none'}")
+        compared = len(families) - len(failed)
+        if compared:
+            print(f"differ from what is installed: {', '.join(differing) or 'none'} ({compared} compared)")
+        if failed:
+            print(f"not compared: {', '.join(failed)}")
         status = status or (1 if differing else 0)
-    elif not options.no_bake and len(failed) < len(families):
-        status = subprocess.run(["tools/bake-atlases.sh"], cwd=ROOT, check=False).returncode or status
+    elif failed:
+        print("nothing is baked")
+    elif not options.no_bake:
+        status = subprocess.run(["tools/bake-atlases.sh"], cwd=ROOT, check=False).returncode
     if options.scratch is None and not failed:
         shutil.rmtree(work)
     return status
