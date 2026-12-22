@@ -4,7 +4,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 ## Who stands still today
 
-"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 24 kinds: **3 move while they stand, 21 do not.** The numbers are the ones the steps below use; 1 to 3, the people of the parks, move (`tools/decisions.sh jolly-penguin`).
+"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 23 kinds: **3 move while they stand, 20 do not.** The numbers are the ones the steps below use. 1 to 3, the people of the parks, and 26, whoever of the crowd stands, move (`tools/decisions.sh jolly-penguin`) and are not in it.
 
 | # | Who | Drawn by, from what | What moves today | |
 |---|---|---|---|---|
@@ -30,7 +30,6 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 23 | The cat crouched before it dashes | `cat_crouched_*` | nothing | none |
 | 24 | The food cart's vendor | baked into `food_cart.svg` and `food_cart_end.svg` | nothing | none |
 | 25 | The sewer, cable and power crew in the manhole | baked into `repair_van_*.svg` | nothing | none |
-| 26 | A crowd walker standing still (waiting at a light, held at a hut or a door) | `WalkerLook`, `crowd-walkers/walker_*_stand.png`, one picture a view, shared by both walks | nothing: below `IDLE_SPEED` the standing picture | none |
 | 27 | A cordon officer standing (day 12) | `CordonOfficer`, `policeman/stand_*.png` | the standing picture; how long one stands in play was not traced | none |
 
 **Not a person or an animal, so not in the count:** the swing (`Prop`, `art/props/swing_frame.svg`: the frame only, nobody sits on it and it does not swing); a rider would be a figure to add and the player's words are about the ones that exist.
@@ -55,7 +54,7 @@ Three tools exist, each with a precedent in the game:
 - **for a seated figure**: the three poses of the sitter of #2407 (back on the rest, leaning forward with forearms on thighs, legs crossed) already exist for four sides, so a slow change between them is a motion at no new art; a blink and a head turn are added to them (`docs/evidence/dappled-gecko-bench-from-the-side-2026-12-19/`; its limits: stills, one face and hair for everybody, nobody beside anybody);
 - **for an animal**: the breath (a flank), the head turn and, for a dog, an ear or the tail; the cat's crouch and the dog's rest and alert pictures are meanings (below) and keep theirs.
 
-The standing walker of the crowd has no such pictures today: the modelled pedestrian has two walks and one standing picture a view. The pose set above is what the next modelled pedestrian is rendered with.
+The crowd's standing walker has the breath, the head turn and the weight shift of this set; it has no blink, since the modelled pedestrian wears dark glasses, and no weight shift from the side, where none shows.
 
 ## What it must not do
 
@@ -78,7 +77,7 @@ So the design counts redraws. Measured on a desktop computer, a view with 18 of 
 
 First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
-1. **Crowd walkers standing** (26) and **the accident's onlookers** (4), who stand on the seal the player meets from day 6: the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so it is measured as the parks' people were.
+1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, and nobody of the crowd waits at a light, since only cars obey the lights. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
 2. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
 3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
 4. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
