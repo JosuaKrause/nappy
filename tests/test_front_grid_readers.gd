@@ -187,7 +187,7 @@ static func _wall_faults(front: FrontReads, covered: Array[int]) -> Array[String
 	var shops := _places_of(front, _shop_pictures())
 	var in_the_open: Array[int] = []
 	for stretch in building.facade().open_wall():
-		in_the_open.append_array(range(roundi(stretch.x / TILE), roundi(stretch.y / TILE)))
+		in_the_open.append_array(range(ceili(stretch.x / TILE), ceili(stretch.y / TILE)))
 	for col in building.columns():
 		var open := not covered.has(col)
 		if in_the_open.has(col) != open:

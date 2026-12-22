@@ -6,11 +6,14 @@ priority: now
 
 **And of two things after that** (the playtest file is `docs/playtests/2026-12-22-tiny-pelican.md`, inbox #2587 in tiny-pelican). Asked whether the thoughts that only say something is harmless should go too, direct quote: "we don't need thoughts that tell you something is harmless. that's the opposite what we want to teach." And of the dog walker, while this was not yet in `main`, direct quote: "I got the dog thought again without having the walker visible".
 
+**And of a thought that comes late** (inbox #2593 in tiny-pelican), after the assistant reported that the dog walker's thought came too late on the branch: a player who starts to cross half a second after it still meets his noise in 13 of 24 cities, and in all 24 after 0.8 seconds or more. Direct quote: "a late warning is better than a confusing or incorrect warning".
+
 **Read as** (the assistant's reading, not the player's words):
 - A thought about a thing comes only when she can see it, it is ahead of her on the street she walks and on her side of it, and she has to do something about it. The far sidewalk, a street she has not turned into and what is outside the picture bring none.
 - No thought calls a thing harmless, on any day. *Fine, quiet* ("I can get past that moving van on this side.") and *fine, with room* (the food cart's, "That food cart is sizzling, but I can get by.") go. A thought always means that she has to do something.
 - The lesson's obstacle stands on the side she comes by, so that she has to act.
-- The dog walker's thought comes once she has turned into his street and sees him coming her way, with time left to act.
+- The dog walker's thought comes once she has turned into his street and sees him coming her way, with as much time left to act as that allows.
+- A thought is never shown earlier at the price of being wrong or unclear. That one comes late does not keep this out of the game; making it come earlier is worth doing only where the thought stays right.
 - The lessons and their order stay the player's (gentle-owl #1253).
 
 **The finding** (the assistant's, measured on `main` over 24 cities and three walks each: along the route's line, keeping to her door's side, and on the opposite sidewalk):
@@ -40,6 +43,6 @@ priority: now
 - silky-plover (the tutorial route does not rely on switching sides) asks for the same sides, and this covers most of it.
 - feathery-sparrow (his thought gives a player who follows the line time to act) has steps about the same dog walker, and its plan's table still has the four thoughts that go.
 
-**It is being built** on the branch `fix-the-tutorials-thoughts-come-when-she-can-act`, stacked on pull request #2511. That pull request also brings the review items up to date that ask about these thoughts: sunny-tapir, feathery-sparrow, olive-yak and grassy-beaver-calm-newt.
+**It is being built** on the branch `fix-the-tutorials-thoughts-come-when-she-can-act`. Its pull request also brings the review items up to date that ask about these thoughts: sunny-tapir, feathery-sparrow, olive-yak and grassy-beaver-calm-newt.
 
 **The band `now`**: a note from playing, and the player named no band (olive-koala 11).

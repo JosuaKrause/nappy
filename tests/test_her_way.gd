@@ -63,7 +63,7 @@ func _test_straight_on_runs_down_the_middle_of_her_sidewalk_for_ten_tiles(t: Tes
 	var map := _street(corner)
 	var her := map.tile_to_world(Vector2i(corner.x, corner.y + 10))
 	var way := HerWay.straight_on(map, her, Vector2.DOWN)
-	var middle := float(corner.x + 1) * Tuning.TILE_SIZE
+	var middle := Lattices.up().start_px(1) + Lattices.up().sidewalk_middle_px(0)
 	_close(t, way.start().x, middle, 0.01, "it runs down the middle of her two lanes, not along her tile")
 	_close(t, way.start().y, her.y, 0.01, "and starts level with her")
 	_close(t, way.length(), float(HerWay.LOOK_TILES * Tuning.TILE_SIZE), 0.01, "ten tiles long")
@@ -117,22 +117,22 @@ func _route_with_a_turn() -> _Route:
 
 func _test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t: TestRunner) -> void:
 	var line := RouteLine.new(_route_with_a_turn(), Lattices.game())
-	var s := float(Tuning.TILE_SIZE)
 	t.check(not line.is_empty(), "a route with ground has a line")
-	var from_the_top := line.from(Vector2(11.0 * s, 0.5 * s), 100000.0)
+	var from_the_top := line.from(Lattices.px_at(Vector2(11.0, 0.5)), 100000.0)
 	t.check(from_the_top.size() > 10, "it runs from the first street")
-	t.check(from_the_top[0].is_equal_approx(Vector2(11.0 * s, 0.5 * s)), "down the middle of the street's two lanes")
-	var corner := Vector2(11.0 * s, 13.0 * s)
+	t.check(from_the_top[0].is_equal_approx(Lattices.px_at(Vector2(11.0, 0.5))),
+			"down the middle of the street's two lanes")
+	var corner := Lattices.px_at(Vector2(11.0, 13.0))
 	t.check(from_the_top.has(corner), "with the corner the line turns at in the box, on the first street's line and level with the second's")
-	t.check(from_the_top[from_the_top.size() - 1].is_equal_approx(Vector2(23.5 * s, 13.0 * s)),
+	t.check(from_the_top[from_the_top.size() - 1].is_equal_approx(Lattices.px_at(Vector2(23.5, 13.0))),
 			"and on to the second street's end")
 	t.check(not RouteLine.new(_Route.new(), Lattices.game()).is_empty() == false, "a route with no ground has no line")
 
 func _test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t: TestRunner) -> void:
 	var line := RouteLine.new(_route_with_a_turn(), Lattices.game())
 	var s := float(Tuning.TILE_SIZE)
-	var ahead := line.from(Vector2(11.0 * s + 20.0, 5.0 * s), 3.0 * s)
-	t.check(ahead.size() >= 2 and ahead[0].is_equal_approx(Vector2(11.0 * s, 5.0 * s)),
+	var ahead := line.from(Lattices.px_at(Vector2(11.0, 5.0)) + Vector2(20.0, 0.0), 3.0 * s)
+	t.check(ahead.size() >= 2 and ahead[0].is_equal_approx(Lattices.px_at(Vector2(11.0, 5.0))),
 			"from the point of the line nearest her")
 	var length := 0.0
 	for i in range(1, ahead.size()):
@@ -174,12 +174,12 @@ func _test_a_way_says_which_axis_its_street_runs_along(t: TestRunner) -> void:
 	var none := HerWay.new(PackedVector2Array([Vector2(5.0, 5.0), Vector2(5.0, 5.0)]))
 	t.check(none.step_along() == Vector2i(0, 1) and none.street_runs() == Vector2i.DOWN, "a way with no direction runs down the screen, as its direction does")
 
-## **She is on the route while she stands within the widest street's width of its line**: 288 px on the widths the player
-## chose, where a street of six tiles of 32 is 192.
+## **She is on the route while she stands within the widest street's width of its line**: 288 px on the game's widths,
+## where a street of six tiles of 32 is 192.
 func _test_she_is_on_the_route_within_the_widest_street_of_its_line(t: TestRunner) -> void:
 	var route := _Route.new()
 	route.lay(Rect2i(0, 0, 2, 10), 0, Vector2i.DOWN, true)
-	for pair: Array in [[Lattices.game(), 192.0], [Lattices.the_players_streets(), 288.0]]:
+	for pair: Array in [[Lattices.square_tiles(), 192.0], [Lattices.game(), 288.0]]:
 		var lattice: StreetLattice = pair[0]
 		var line := RouteLine.new(route, lattice)
 		var off := lattice.up().sidewalk_middle_px(0) + float(pair[1])

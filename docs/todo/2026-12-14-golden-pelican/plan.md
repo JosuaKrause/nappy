@@ -345,7 +345,7 @@ The riot van's and the moving van's footprints are measured when their models ar
 
 ## 8. The order of pull requests
 
-D and E are each tested on the 7-and-6 fixture as well as on the game's lattice. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
+D and E are each tested on the 7-and-6 fixture as well as on the game's lattice.
 **Before the streets get two widths, every pick of a street's direction under `src/` is tried the wrong way round**, in a pull
 request of its own that changes tests only: a script swaps the direction at one pick at a time, and a pick
 no test notices gets a check or goes to the step that rebuilds it (the rethink on #2377). The letters are the signed plan's, whose
@@ -355,7 +355,6 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 |---|---|---|---|---|
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
-| G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96 (the horn, its watch and the amber follow from them by themselves), the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers; placements and the junction boxes measured. Fits the crash's two cars to the road of 128 px too (`_car_accident_parts()`, read off a picture of a 192 px street). Waits for nothing: C and U of the entry curly-marmot's plan are built and its picture A is shown. **What stays for it from the running of the days on the player's widths** (`tools/decisions.sh grassy-penguin`): the boom's drawn arm of 91 px on a road of 96 (`test_checkpoints`), `police_car`'s curb step against the car's strike of 14 px (`test_police_car`) and day 7's stretch recipe (`test_crowd_field`) | the player's streets, longer blocks, a larger map; a 2.9 s horn on the roads running up; today's ground pictures and small vehicles on them | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is in the game (`tools/decisions.sh merry-sparrow`). I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, each parked vehicle in the middle of its sidewalk on both kinds of street, and no sidewalk that looks open and is shut: each parked vehicle's picture reads as fully blocking, judged against the mock-ups, which the filer reads as #2422's and #2231's (section 2); every check and sentence that states the 27 px place moves to the middle with it, sandy-penguin's plan's "where it stands" included | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van, each installed here or after: #2316 and #2318 as they are, since they are made at the scale of the people, and the others as they are remade at that scale |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
@@ -503,53 +502,18 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 
 - The riot van's and the moving van's footprints (at their installs); the backing truck's width is
   its README's figure for its box, not a measure of its tires.
-- What a day places with the larger reaches (G and I).
+- What a day places with the larger reaches (I).
 - The traffic's stopped share at real size, and the noise floor on streets of 7 (after D, and H).
-- Whether a seed's lots are the same after the flip (`tests/probes/no_one_tile_buildings.gd`).
 - Whether a route's tree leans toward the wider edges on a road of three: the growth draws its next step among the pairs of
   touching tiles, so a step over an edge of three tiles is drawn 3 to 2 against one of two. The road between two junctions is out of the growth's
   graph, so that is left up and down the middle of a junction's box and on paved precincts, and by arithmetic it moves the
-  chance of leaving a box by a given arm by half a point in a hundred. G counts it before the streets change.
+  chance of leaving a box by a given arm by half a point in a hundred.
 - **The largest risk** is D: the crowd's code names a lane by a tile offset throughout `LaneMover`
   and `CarStrategy`. It is briefed with `references/lanes-and-junctions.md` and
   `references/turns.md` read whole, and reviewed against the count of overlapping cars the record
   round-plover measures.
 
-## 14. What a run on the wider street showed
-
-Measured while the lattice was built (the pull request #2377). The rows of `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what #2377 touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
-
-| Suite | Why it fails on three tiles | Step |
-|---|---|---|
-| `test_tutorial_route` | a tile written for a street of six: on seven it is the road and not the park-side sidewalk | G |
-| `test_seals` | the one-tree street's tree is at a written tile | G |
-| `test_way_on` | box edges written for a street of six | G |
-| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | G |
-| `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
-| `test_checkpoints` | the boom's arm is 90 px and the road 96; six cases lay a door by hand at the tiles and the hut offsets of a street of six | G |
-| `test_events_catalogue` | one roadblock reach, from the widest street, also on the street of six: it leaves 48 of the far sidewalk's 64 px, and its picture is wider than its tile clears | E |
-| `test_street_lattice`, `test_ruled_roadblock_ground` | hold the game's own numbers of today, written out (a street of 6, a period of 14, a map of 160 tiles, a roadblock's 64 px) | G |
-| `test_main`, `test_crowd_field`, `test_walk_field`, `test_crowd_coverage`, `test_city_map`, `test_recipe_city_builder`, `test_recipe_city_context`, `test_recipe_city_drawing`, `test_resistance_recipe_task`, `test_scene_recipe_draft`, `test_scene_recipe_install`, `test_scene_recipe_runtime` | a checked-in scene recipe names tiles of a city 160 tiles wide, and is refused | G |
-| `test_calm_areas`, `test_event_director`, `test_far_sidewalk`, `test_her_place`, `test_hint_watchers`, `test_one_sidewalk_open_rule`, `test_pursuer_on_foot`, `test_route_line_ground`, `test_route_rules`, `test_ruled_location_ground`, `test_seen_things`, `test_street_invalidation`, `test_way_back` | a tile, column or distance written for a street of six: she, a body or a lane stands in a junction box, or short of the far sidewalk | G |
-| `test_resistance_reach_narrow` | its two alleys are picked to lie far from every mast, and on the wider map a mast falls 389 px from one | G |
-| `test_city_buildings` | the seeds whose roofs and walls it names make other cities | G |
-| `test_event_manager_units` | no unit of three rows far from her door on the one day it draws: the seed makes another city | G |
-| `test_events_scheduler` | the park she used yesterday is spoiled on 7 of 13 days, where the suite asks for 9; why is not traced | not traced |
-| `test_events_placement` | a junction at the end of a street whose route leaves before it: the suite asks every junction the tree names, the game keeps only those a route cell stands in (day 14, the junctions (4, 9) and (1, 6)) | G |
-| `test_route_rig` | the walk of a pinned seed is another walk (G); that "calm" answers the nearest tile, 66 steps against 48, not traced | G |
-| `test_day13_guard` | a roadblock's reach is 16 px longer, so the ring its guard may stand in past the view the case sets is 93 px deep and not 109; why no place in it passes is not traced | not traced |
-| `test_crowd_closures_c` | 2 cars come in by the axis it watches, it wants more than 5 | not traced |
-| `test_sent_rows_keep_to_the_road` | no patrol is seen leaving for over 6 s at its sampled places | not traced |
-| `test_remembered_park` | one of its 12 cities: walking the route past the spoiled park costs 25 points where it should cost none | not traced |
-| `test_resistance_sent_places` | one seed's day 11: the mast the task moved to has no way from home over drawn ground | not traced |
-
-**Numbers of the game that are wrong on the wider street**, found by that run and left to their steps:
-
-- `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
-- The boom's arm, one picture of 90 px, on a road of 96 (G), and the roadblock's one reach for both streets (E).
-- The 96 px bodies of the seals, half a street of six (E), and the crash's, whose two cars stand where they are drawn (G).
-
-**Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.
+## 14. The picks of a street's direction
 
 ### The picks of a street's direction that no check holds
 

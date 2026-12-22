@@ -63,7 +63,7 @@ func run(t: TestRunner) -> void:
 	_test_a_roof_is_worked_out_once_until_it_is_forgotten(t)
 
 func _over(roofs: Array[StandIn]) -> RoofShadows:
-	var shadows := RoofShadows.new(OneShape.new())
+	var shadows := RoofShadows.new(OneShape.new(), TileGrid.even())
 	for roof in roofs:
 		shadows.add(roof.as_roof())
 	return shadows

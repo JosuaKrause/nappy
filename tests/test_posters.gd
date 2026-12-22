@@ -548,6 +548,8 @@ class _Front extends Building:
 	func stand_as_a_wall(west: float, top: float, count: int, burnt_out: bool) -> void:
 		position = Vector2(west + count * Building.TILE * 0.5, top)
 		_drawn_burnt = burnt_out
+		stand_on(Rect2i(), Vector2(count * Building.TILE, Building.TILE), 0,
+				GameEnums.BlockPurpose.RESIDENTIAL, Building.TILE)
 		for i in count:
 			_drawn_cells.append(Rect2(Vector2((i - count * 0.5) * Building.TILE, -Building.TILE),
 					Vector2(Building.TILE, Building.TILE)))
@@ -555,10 +557,6 @@ class _Front extends Building:
 	## Overrides Building.blank_ground_floor_cells.
 	func blank_ground_floor_cells() -> Array[Rect2]:
 		return _drawn_cells
-
-	## Overrides Building.columns.
-	func columns() -> int:
-		return _drawn_cells.size()
 
 	## Overrides Building.is_burnt.
 	func is_burnt() -> bool:

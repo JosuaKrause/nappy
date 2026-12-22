@@ -11,14 +11,14 @@
  "anchors": {
   "car": {
    "world": [
-    2320,
-    2736
+    3142,
+    3414
    ]
   },
   "start": {
    "world": [
-    2560,
-    2736
+    3488,
+    3414
    ]
   }
  },
@@ -40,9 +40,9 @@
   ]
  },
  "playback": {
-  "walk": "10w",
-  "duration": 14,
-  "capture_at": 6,
+  "walk": "13.48w",
+  "duration": 17.48,
+  "capture_at": 8.09,
   "observations": []
  }
 }

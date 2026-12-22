@@ -4,7 +4,7 @@
 
 **What the player gets:** the city at the scale of the people and the vehicles: the shops, doors, buildings and water towers modelled in Blender, with doors as tall as a person and water towers whose shadows fall as they would from the real thing.
 
-**It covers:** the plan built, as a kit of parts modelled in Blender and brought into the game as the people and vehicles already are, and the city's generator placing them; a series of pull requests that each build one mechanism, in the order the plan gives, the entry golden-pelican's steps G to K among them.
+**It covers:** the plan built, as a kit of parts modelled in Blender and brought into the game as the people and vehicles already are, and the city's generator placing them; a series of pull requests that each build one mechanism, in the order the plan gives, the entry golden-pelican's steps H to K among them.
 
 **The player's words it rests on:** "let's redraw everything there to fit -- and by redraw I mean model in blender. that way we can do the shops properly and get the correct water tower shadows etc etc" (inbox #2348 in woolly-elk).
 

@@ -79,7 +79,7 @@ static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 	}
 	for block: Vector2i in rects:
 		var rect: Rect2i = rects[block]
-		calm.set_area(block, map.tile_rect_to_world(rect), used.has(block))
+		calm.set_area(block, map.tile_rect_to_world(rect), used.has(block)).set_tiles(block, rect)
 	return calm
 
 ## The groups the phase stands on `map` for `day` and `seed_value`, she having settled in
