@@ -101,19 +101,39 @@ TileSet and composed sheet, repeats that tile over its cells in world coordinate
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
-The sea wall's face takes the water's white up it: `SeaWallSplash`
-(`src/city/sea_wall_splash.gd`), a child of the region that lays the wall, so it draws over
-the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
-pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
-a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
-that is every wall cell but the bridge's columns, and the splash continues under the grass and
-forest bands at the corners. `assets/shaders/sea_wall_splash.gdshader` reads, for each column, the tile's
-pixel on the first row of water below the foot, in the same world coordinates as the water, and
-whitens the strip up to `whiteness × 4` pixels (full white the whole 4, dimmer values
-proportionally less), in the water's line colour and with no blue base, so the splash is the
-outlines carried up the wall, flickers as they drift and holds still with the water when the city
-clock pauses. Only the strip's few rows run that shader, never the water's pixels, so the water's
-cost above is unchanged. The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
+The whole pattern slides north, toward the sea wall, at five world pixels a second (`SouthWaterTile.INFLOW`).
+
+The water rises against the sea wall as a whole, blue and white together: `SeaWallSplash`
+(`src/city/sea_wall_splash.gd`) lays a strip over the foot of each wall cell that has a `SceneryWater` cell directly
+south of it and draws the water's own tile there in the same world coordinates, so an outline crosses the
+waterline without a seam. Where the water ends on the stone is one picture for all strips, `SeaWallWater`
+(`src/city/sea_wall_water.gd`), a repeat of the tile wide, made by the tile for the wall's foot
+(`SouthWaterTile.risen_from()`) and drawn on its clock.
+
+- **The edge** is the upper outline of the pattern's cells whose centroid sits in the water or at most half a cell above
+  the waterline, wherever in the pattern the wall's foot falls. The cells are taken as they stand without the slide, so the
+  edge keeps its notches in place while the outlines under it move. It is squeezed so that
+  none passes 8 world pixels (`REACH`, a quarter of a ground cell), and two long waves along the wall lift and
+  lower it between a quarter of its height and the whole. It comes down to the waterline here and there. Where a cell
+  leans out over a hollow it falls straight down, and the column of two pixels that holds the fall stands at the mean across it,
+  so that it does not jump as the fall moves past.
+- **The splash** is white over the edge. It begins where an outline lying along the edge comes up to it, as wide as the
+  stretch that arrives, a fifth of a second after; an upright outline makes none. It is gone after 1.6 seconds
+  (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each place, up to 9 pixels over the
+  highest edge there can be and none over an edge under 1.5.
+- **The wet stone** is an afterimage: once the edge has come to a top and sinks, the stone it stood on is dark in the
+  shape it had, and dries within two and a half seconds. The splash, which is spray, leaves none.
+
+The cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (where each centroid sits, how it breathes,
+how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater`
+holds the edge at the last fifteen ticks of a fifth of a second, drawn again on each tick, and the edge and its splash
+now, drawn each frame; all of it is worked out from the clock, so a pause holds it still. A strip reads the
+tile and the picture once a pixel. The boot draws each of the wall's shaders once (`SeaWallSplash.warm_materials()`), so that
+none is compiled as she comes to the shore. The strips are children of the region that lays the wall, so they draw over the
+wall's tile and under the bridge, the guard rail and the lanterns. The wall and the water run the map's full width, so
+every wall cell has a strip but the bridge's columns, the grass and forest bands at the corners included.
+
+The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
 tile in the three-quarter view: the coping at the promenade's level in its rows 0 to 6 and the
 wall's face below, three courses of ashlar darkening to the wet at its foot. It has no transfer,
 so both bakes draw it from the SVG; the transfer that drew the course of stone it replaced is in
@@ -155,7 +175,7 @@ shows the water beside the earlier one, and
 
 | Assets | Runtime binding and behaviour |
 |---|---|
-| `art/illustrated/{mother,father}/{walk,run}_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run from a tenth over it, and walk between. The frame follows the ground covered: eight frames to a cycle of two steps, 54px long walking and 76px running, which is 1.7 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
+| `art/illustrated/{mother,father}/walk_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..31}.png`, `run_{…}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run whenever `Stroller.run_excess_ratio()` says she runs (any speed over a walk), and walk between. The frame follows the ground covered: walking, 32 frames to a cycle of two steps, 47px long for the mother and 48.5 for the father, and running, eight to one of 76px, which is 1.96, 1.90 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Walking, the parent and the stroller are drawn on the ground where the frame shown belongs, up to half a frame's ground (0.7px) from where they are. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
 | `art/rig/{mother,father}_carrying_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` selects the same parent's carrying family when she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. Three distinct poses play A, C, B, C: open contact, feet together, opposite contact, feet together. Movement distance advances the loop; stopping selects C. Five authored views supply eight directions, the west ones mirrored. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus 6px), with no pram sprite. |
 | `art/illustrated/stroller/{east,…,north-east}.png`, `{east,south-east,south-west,west,north-west,north-east}_{1,2}.png` | The stroller, the same for both parents: a picture for each sector, none mirrored, and but for north and south two more with the wheels rolled on, picked by the ground covered (`RollingWheels.picture()`). `PushingFigure.stroller_place()` puts its ground ahead of the parent's by the offset of the view drawn: 27px ahead and 2 up east or west, 19 across and 6 down or 10 up in the diagonals, 10 down south and 13 up north. It is drawn over the parent, and under them going up the screen. Every canvas is 41 high with the ground seven rows over its lower edge: 38 wide from the side, 40 in the diagonals, 24 from the front and behind. The thought bubble's pram on the crosswalk is `east` or `south`. |
 | `art/props/baby_{zzz,fuss,cry}.svg` | `src/player/stroller.gd` chooses sleeping, awake/fussing or crying state above the pram. Their transparent canvases keep each outlined glyph inside its own source bounds: zzz is 32×28, fuss 26×25 and cry 28×35, each with its artwork 2px inside the left, top and right edges and a registration line 2, 3 or 7px above the canvas bottom, below which only the bottom of the lowest stroke falls. `Stroller._indicator_anchor()` puts that line, not the canvas bottom, on the cue's bottom-center anchor (`Stroller.INDICATOR_BOTTOM_PADDING`). |
@@ -241,7 +261,7 @@ rows with only one or two pictures still mirror a plain side view east/west (`mo
 the whole-street seal scenes and the moving-van pair still pick an east-west/vertical pair from the
 street axis without rotating the pixels.
 
-**The vehicles that move roll on wheels of their own.** The police car's are rendered from its model
+**Some vehicles have wheels of their own.** The police car's are rendered from its model
 and turn (`RollingWheels`; "The modelled police car" below). The fire engine, unmarked van,
 riot van, army truck and lorry (`EventPictures.WHEELS_BY_LOOK`) each have a
 `<picture>_wheels.svg` beside every one of their five views — `fire_engine_wheels.svg` beside
@@ -254,8 +274,8 @@ the shadow back down by it, so only the body moves. The wheels go over the body,
 views of the 34×50 fire engine, vans, army truck and lorry (`WHEELS_BEHIND_THE_BODY`), whose tyres
 along both flanks were always under the body's edge — at rest every split view is the same picture
 it was before the split. The screen-edge badge draws `EventPictures.silhouette_of()`'s wheels over
-`icon_for()`'s side body in the same rectangle. The parked delivery and ice-cream vans never move
-and keep their tyres in their one picture.
+`icon_for()`'s side body in the same rectangle. The riot van and the lorry are parked, so their bodies
+never bob. The delivery and ice-cream vans never move either and keep their tyres in their one picture.
 
 | Event look or composite | Live SVG assets and behaviour |
 |---|---|
@@ -278,7 +298,7 @@ and keep their tyres in their one picture.
 | Squirrels | `squirrel_sitting{,_front,_back,_front_diagonal,_back_diagonal}.svg` and `squirrel_running{,_front,_back,_front_diagonal,_back_diagonal}{,_b}.svg` (the unsuffixed view of each is `side`, facing east): each animal holds its own eight-view sector from its own heading, as a pigeon does, sitting while its group waits and is alert and running while it leaves, the stretched bound and its gathered `_b` frame alternated by `gait_is_stepping()` on the distance covered, every other animal on the other foot; each draws its own 3px shadow, since the row casts none. Every view is the same red squirrel in the dogs' idiom, outlined and shaded: russet with a pale belly and muzzle, dark eyes, tufted ears, and a plume of a tail as tall as its body, which is what keeps it from reading as the alley mouse. Sitting it is upright on its haunches, forepaws at the chest and the tail curled up behind, its feet on the canvas bottom (18×18 side and diagonals, 16×18 front and back); running it is stretched long with the tail streaming, its lowest paw on or a pixel off the bottom (27×14 side, 16×16 front and back, 22×18 front diagonals, 22×16 back diagonals). `icon_for()`'s silhouette is `squirrel_sitting.svg`. |
 | Schoolchildren | `schoolchild_a{,_front,_back,_front_diagonal,_back_diagonal}{,_b}.svg` and `schoolchild_b{...}{,_b}.svg` (the unsuffixed view of each is `side`, facing east): one pack of five drawn by `FigureLook._draw_schoolchildren()` at five slots behind the leader, each where the leader stood that much ground ago (`EventTrail`), so the pack runs round a corner as the leader ran it; the two children alternate down the slots, the leader in the view of its heading and each child in the view of the way it runs where it stands, each on its own running frame (the stride and its `_b` opposite, the satchel bounced up) and weaving up to 3px across by the ground covered, each over its own 4px shadow, since the row casts none. Two children on a 14×30 canvas, ground anchor (7,30), against a walker's 18×42, in the walkers' idiom (flat fills, the shared outline): child A has dark hair, a navy coat and a yellow satchel; child B ginger hair in a ponytail, a green coat, grey shorts and a red satchel. Each is mid-run, arms and legs swung, mouth open, the satchel on the back. `icon_for()`'s silhouette is `schoolchild_a.svg`. |
 | Cyclist; charging dog | `cyclist_{view}.svg` and `charging_dog_{view}.svg` (each `side` is the existing `cyclist.svg`/`charging_dog.svg`): one moving picture per look, the view read from the rider's or the dog's own travel. Each also has a `_b.svg` stride frame — the cyclist's own two pedal positions swap (rider and bike are one picture, so one phase swaps both), the charging dog's legs move under the same body — alternated by `gait_is_stepping()`. The charging dog is drawn in the walked dog's idiom as a different animal: a heavier, dark coat with tan points, ears pinned back, hackles raised along the shoulders, the head carried low and level with the back, the tail straight out behind, and an open red jaw with white teeth — the only red on it, still showing past the cheek in the back diagonal. `charging_dog.svg` (40×22) faces east and gallops at full stretch, legs thrown front and back, with `charging_dog_b.svg` the same body gathered; the four other views (30×28 cardinal, 38×28 diagonal) stand their nearest paw on the canvas bottom too. The charging dog's gallop is drawn from its comic transfers (see "The comic dogs" below). The dog that waits for her, on every day past `Tuning.RUN_TAUGHT_DAY`, has a still picture on each side of the gallop, on the gallop's own canvases and bottom-centre anchor and drawn from the SVGs: `charging_dog_resting_{view}.svg` (`side` is `charging_dog_resting.svg`), sitting with its ears soft and its tail on the ground, while it waits; and `charging_dog_alert_{view}.svg` (`side` is `charging_dog_alert.svg`), up on four stiff legs with its hackles raised and its teeth showing behind a shut jaw, turned to her, while it stands for its notice; the gallop is the charge (`FigureLook._charging_dog_pictures()`). The day-3 dog sent down her heading has no wait and gallops throughout. One cyclist in 400 of a run's one shared bag (at most one a run) is drawn instead from `pelican_cyclist_{view}.svg` and its `_b.svg` pedal frame (`side` is `pelican_cyclist.svg`), chosen per rider as its warning goes up (`EventSpawner.rolls_a_pelican()`, one marble from the bag) and kept for its whole ride: a great white pelican on the cyclist's own bike, path for path, on the cyclist's canvases, so wheels, ground contact and registration are shared and only the rider differs — white with black wing tips gripping the bars, a long yellow bill over an orange pouch, which carry the read at game scale, and orange webbed feet on the pedals. The front view tucks the bill down its chest and the back view turns the head to show it in profile. Both diagonal views use a 40×44 canvas with a (20,44) ground anchor: both northeast wing roots are hidden behind the torso, with their reaches emerging toward the bars, the southeast face shows both eyes, and each orange leg bends forward from its hip to a webbed foot through both pedal phases. In the diagonals and east-facing side view (`pelican_cyclist.svg` and `_b.svg`, 40×42, anchor (20,42)), the whole far leg is painted behind both wheels and every frame part, and the near leg in front of all of them. Each northeast leg keeps its hip and depth across A/B as its pedal position changes; the east-facing near shin or raised foot overlaps the vertical pedal bar. Western views mirror these sources. These pictures are SVG only by the player's word *(minty-hedgehog: "converted to PNG during atlas creation but otherwise it will always stay SVG never become a converted PNG")*: both bakes rasterize them, and no illustrated PNG is made of them. The badge keeps the cyclist's silhouette: the roll changes the rider's picture and what the logs call it, never the warning. |
-| Ice-cream van; lorry | `ice_cream_van_{front,back,side,front_diagonal,back_diagonal}.svg` and `lorry_{front,back,side,front_diagonal,back_diagonal}.svg` (each `side` is the existing unsuffixed source), the lorry's with each view's `_wheels.svg`, the tyres the body rides over — see the paragraph above the table: the ice-cream van parked and the lorry backing along its own short route at 26px/s, both drawn through `EventLook._draw_eight_view()` from their own heading with no `side_faces_west` — both `side` pictures are already east-authored. `ice_cream_van` is parked with the lane beside it like `delivery_van` above, so it draws its `side`, its `front` and its `back` view and never a diagonal. `lorry` (`reversing_lorry`, `AGAINST_THE_BUILDING`) faces due east or west only — `RowGround._wants_this_side()` refuses any facing that is not purely horizontal — so its `front_diagonal`/`back_diagonal`/`front`/`back` views are never actually reached; the row keeps drawing exactly the `side` view, mirrored by which way it backs in, that it always did. |
+| Ice-cream van; lorry | `ice_cream_van_{front,back,side,front_diagonal,back_diagonal}.svg` and `lorry_{front,back,side,front_diagonal,back_diagonal}.svg` (each `side` is the existing unsuffixed source), the lorry's with each view's `_wheels.svg`, the tyres the body rides over — see the paragraph above the table: the ice-cream van parked and the lorry standing with its tail in a building's wall, both drawn through `EventLook._draw_eight_view()` from their own heading with no `side_faces_west` — both `side` pictures are already east-authored. `ice_cream_van` is parked with the lane beside it like `delivery_van` above, so it draws its `side`, its `front` and its `back` view and never a diagonal. `lorry` (`reversing_lorry`, `AGAINST_THE_BUILDING`) faces due east or west only — `RowGround._wants_this_side()` refuses any facing that is not purely horizontal — so its `front_diagonal`/`back_diagonal`/`front`/`back` views are never actually reached; the row keeps drawing exactly the `side` view, mirrored by which way it backs in, that it always did. |
 | Chatting mother | `chatting_mother_{walking,talking}_{view}.svg`: switches when conversation begins, the view read from her own pacing travel. The old unsuffixed `chatting_mother_walking.svg` stays live only as the badge silhouette; `chatting_mother_talking.svg` is unused once the named views cover it. The walking posture also has `chatting_mother_walking_{view}_b.svg`, a stride frame alternated by `gait_is_stepping()`; the talking posture stays single, since `is_chatting()` freezes her `_process()` for the whole of a conversation and the gait freezes with it. |
 | Police car | `art/illustrated/event-vehicles/police_car_{east,south-east,south,south-west,west,north-west,north,north-east}.png` and each one's `_wheels.png`, with `_wheels_1.png` and `_wheels_2.png` for the wheels rolled on in the six ways that show the inside of them, and with its long shadow `art/illustrated/long-shadows/police_car_{…}.png`: rendered from a model and drawn by `EventVehicleLook._draw_modelled_vehicle()` in the way `police_patrol` actually heads as it turns along its route, with no picture mirrored. See "The modelled police car" below. |
 | Roadblock (the impassable barrier row) | `roadblock_segment.svg` (22×30) broadside on and `roadblock_segment_vertical.svg` (20×30) end-on, picked by the spread's axis the way the roadworks barrier's two segments are (`EventPictures.roadblock_segment_texture()`), and `roadblock_end.svg` at the ends, repeated and capped by `_draw_spread()` — the same rail-with-caps construction the roadworks barrier uses — so the band reads as one continuous barrier rather than a row of blocks. The broadside segment is a poured-concrete barrier with a cream panel of red diagonal stripes; the end-on one is the same concrete and panel turned on its side for a band stacked down a north-south column: the dark plinth line down both outer edges, the lit cap down the left, the striped panel between bands of body grey. Every plane runs the full height and its stripes repeat every 15px, twice per segment, so the stacked copies meet on the same phase and read as one barrier running away from the camera. `checkpoint_block.svg` (kept from before the row was renamed) is now only the screen-edge badge's own icon. A guard is drawn beside the band from the moment it is placed for every side its look's `guard_sides()` names, never over it: the modelled guard, standing, clear of the barrier's picture as big as he is taken to stand (`EventPictures.GUARD_STANDS_POSTED_AS`), facing out from it (`EventFootprints.guard_post_offset()`). `[-1, 1]` (both sides) is the row's own default and what the catalogue roadblock draws; the region wall overrides it on both of its own shapes — `SealPlanner.place_hard_on()` builds its road body, between its two sidewalk ones, with no sides at all, and `RegionPlanner._alley_mouth_wall_body()` builds each of a crossing alley's two mouth bodies with the one side that faces out of the alley rather than the one that would stand inside it: see `docs/CITY.md`, "Regions and the wall". Once heated past `EventDef.HEAT_HUNTS_LEVEL` the one on her side leaves his post and `RoadblockLook._draw_roadblock()` keeps the barrier and the other guard drawn where they stand while he raises one hand, palm out, standing at his post for his notice, then runs after her, reaches for her within his 38px lunge, and leaves at the jog once the chase is over (`RoadblockLook._chasers_pose()`), each read from the guard's own heading; the guard of the far post leaves at the jog too. See "The modelled guard" below. This is the impassable event row, not the traversable checkpoint kit below. |
@@ -333,6 +353,17 @@ opposite step, `dog_c.png`, has no black line where the lighter hind leg meets t
 darker hind leg keeps its line: a named step of the three-pose recipe the player asked for, and
 the one limb repaint in either family. Residual shading, body/paw drift and tightly spaced near
 paws in SE/SW remain visible in the normal dog.
+
+### Rendering a family again
+
+`tools/render-models.sh` makes the game's pictures of a modelled family again from its model: with no name it lists
+the families and the scripts that make them, with names or `--all` it renders them, installs what differs into
+`art/illustrated/` (the long shadows and their entries of `shadows.json` with them) and bakes the sheets, and with
+`--check` it only says how the render differs from what is installed. The scripts stay in the records under
+`docs/evidence/`; the table of families is `tools/render_models.py`. Blender is found on the `PATH` or by `BLENDER`.
+The street fixtures' pictures are rendered on an NVIDIA graphics card through CUDA, which the tool asks for unless
+`--no-card` says otherwise; the processor's render of them differs by a few levels in some pixels.
+The sections below say what each family is.
 
 ### The modelled car
 
@@ -553,8 +584,14 @@ ponytail, his blue overshirt and short brown hair.
   between two of them, and its shadow, the baby's cue and the debug overlay stand there with it.
 - **Eight directions, none mirrored**: her hair and his are combed to one side, and the light comes from
   one side.
-- **Standing, a walk of eight frames and a run of eight.** The head nods 12 degrees, over a neck that stays
+- **Standing, a walk of 32 frames and a run of eight.** The head nods 12 degrees, over a neck that stays
   upright, and the ponytail hangs still.
+- **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2515), in both parents: the cycle is the
+  ground each model's own legs cover, the frame is picked anew for every drawn picture and not once a tick, and the
+  two are drawn where that frame belongs. Going up and down the screen the frames show a step at 0.42 of its length
+  and the cycle is the same, so there a foot slides about 14px a step, and on a slant about 10px (worked out, not
+  measured). The player allows some sliding up and down the screen ("the planting requirements are less strict",
+  inbox #2515 in olive-hawk), and how much is theirs to judge; `--step-rate` tries other rates.
 - **Her back is upright from the side**, leaning a little into the push, with the hood flat on it and the coat cut
   straight behind (inbox #2363 in silver-rabbit).
 - **The wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): three pictures, each a third of
@@ -566,7 +603,8 @@ ponytail, his blue overshirt and short brown hair.
 - **Going south the stroller has no bar**, which would stand as a black edge over the hood (minty-hedgehog #442). The
   hands show at the hood's upper edge.
 
-The scripts, the settings and the captures are in the
+The walk's 32 frames, how they are rendered and what they cost are in
+[their own record](evidence/leafy-stork-parents-walk-in-32-2026-12-21/README.md). The scripts, the settings and the captures are in the
 [record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md), and the model her
 pictures are rendered from, with her back upright, is in
 [a record of its own](evidence/amber-tapir-her-torso-upright-2026-12-15/README.md).
