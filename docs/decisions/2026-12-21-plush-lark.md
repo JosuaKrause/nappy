@@ -25,6 +25,12 @@ Three days of 40 s, stands of 12 s or more, before pebbly-gecko: at the curb 29 
 
 **She is never struck stepping out**: `tests/test_crosswalk_step_out.gd` steps her off either curb, walking and running, on both streets, in front of a car setting off and one coming at full speed. Without the slow pass she is struck in 9 of its 16 ways, without the patrol's stop at 3 of its moments.
 
+**What that does not say.** The slow pass is made for a strike as it is today: her middle in the box in front of a car, at 20 px/s or more. A car may still roll into her below that, at 18 px/s at most, and touch her body before it has stopped. Measured with her body as a circle of 14 px and a car's as 52 by 28, stepping out from the very curb, 75 moments a way:
+- In front of a car in the lane beside her a moving car touches her in 19 to 27 of the 75, in the far lane in 1 to 7. That counts her walking into the side of one that goes past, at up to 94 px/s in the near lane and 118 in the far one: a car speeds up again as soon as its middle is past her.
+- **Where she stands as it passes:** a car's side goes by 18 px from the curb on a street running up the screen and 10 px on one running across. Standing with her middle at the curb's edge she is clear of it by 4 px on the first and touched by it on the second, while her middle is within 4 px of the edge. Her stroller in front of her reaches 22 px.
+
+For speckled-wombat (touching a moving car's front or side ends the day) the pass has to count her body and not her middle, brake to a stand and not to 18 px/s, and last until the car's tail is past her (`CarStrategy.pass_her_at_a_crosswalk()`).
+
 **Tried and not kept.** The first version of the slow pass, which still had her struck in 4 of the 16 ways.
 
 **The picks are open to the player's overturn:**
@@ -34,6 +40,6 @@ Three days of 40 s, stands of 12 s or more, before pebbly-gecko: at the curb 29 
 
 **Left.**
 - **A steady line on one street still holds up the street that crosses it**, with her nowhere near: in the two cities of the six that were run on `main` as well, the stands are the same to the line. pebbly-gecko took them from 21 to 8 over the three days of 40 s; over six whole days 101 of 12 s or more are left, five of them of 42 to 49 s in one queue. It is the entry fluffy-badger, which has the numbers.
-- A passing car brushes the front of her stroller where it hangs over the curb. No vehicle ever overlapping her is inbox #2575 in frosty-elk; its places are the end of `CarStrategy._give_way()` for a car that sets off and `give_way_on_the_step()` for the overlap.
+- A passing car brushes the front of her stroller where it hangs over the curb. No vehicle ever overlapping her is the entry speckled-wombat; its places are the end of `CarStrategy._give_way()` for a car that sets off and `give_way_on_the_step()` for the overlap.
 
 Evidence: `docs/evidence/plush-lark-past-her-at-the-curb-2026-12-22/`.
