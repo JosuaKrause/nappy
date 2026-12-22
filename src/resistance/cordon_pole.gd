@@ -52,10 +52,14 @@ func _is_falling() -> bool:
 func fastening() -> Vector2:
 	return position + _foot() - Vector2(0.0, HOUSING)
 
-func _process(delta: float) -> void:
-	_fallen += delta
+## Takes its fall `seconds` on: each frame's own step while it is on its way.
+func fall_on(seconds: float) -> void:
+	_fallen += seconds
 	queue_redraw()
 	set_process(_is_falling())
+
+func _process(delta: float) -> void:
+	fall_on(delta)
 
 ## Where its foot is, from its place: along his way at an even pace, and down as anything falls.
 func _foot() -> Vector2:
