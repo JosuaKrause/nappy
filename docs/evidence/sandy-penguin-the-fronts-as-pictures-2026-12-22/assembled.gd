@@ -1,6 +1,7 @@
 extends RefCounted
-## Puts five houses and her front together from what `CityKit` answers alone, as pictures, to see that the parts
-## fit and that the order of laying them holds: run as a suite for one call (the folder's README says how), it
+## Puts six houses and her front together from what `CityKit` answers alone, as pictures, to see that the parts
+## fit and that the order of laying them holds, and under them the first house and her front again with the power
+## out, in the color of the last night: run as a suite for one call (the folder's README says how), it
 ## writes the picture ASSEMBLED names.
 
 const ART := "res://art/illustrated/"
@@ -10,9 +11,11 @@ const BAND := HIGH + 60
 var _canvas: Image
 var _west := 0.0
 var _wide := 0.0
+## Whether the power is out.
+var _dark := false
 
 func run(t: TestRunner) -> void:
-	_canvas = Image.create_empty(1160, 2 * BAND, false, Image.FORMAT_RGBA8)
+	_canvas = Image.create_empty(1160, 3 * BAND, false, Image.FORMAT_RGBA8)
 	_canvas.fill(Color("8f8a80"))
 	_house(Vector2(20, HIGH), false)
 	_house(Vector2(400, HIGH), true)
@@ -26,6 +29,14 @@ func run(t: TestRunner) -> void:
 	var plain := CityKit.WindowLook.BURNT
 	_burnt(Vector2(800, BAND + HIGH), 4.0, [[plain, -1, -1, plain], [plain, -1, -1, plain], [bars, bars, bars, bars]],
 			[null, CityKit.portico(true)])
+	_burnt(Vector2(602, BAND + HIGH), 3.0, [[-1, -1, bars]], [CityKit.portico(true, true)])
+	_dark = true
+	_house(Vector2(20, 2 * BAND + HIGH), false)
+	_hers(Vector2(800, 2 * BAND + HIGH))
+	var night := Palette.LIGHT_DUSK * Palette.act_tint(4)
+	for y in range(2 * BAND, 3 * BAND):
+		for x in _canvas.get_width():
+			_canvas.set_pixel(x, y, Color(_canvas.get_pixel(x, y) * night, 1.0))
 	t.check(_canvas.save_png(OS.get_environment("ASSEMBLED")) == OK, "the picture is written")
 
 func _lay(part: CityKit.Part, at: Vector2, tint := Color.WHITE) -> void:
@@ -90,17 +101,20 @@ func _house(foot: Vector2, late: bool) -> void:
 				look = CityKit.WindowLook.BOARDED if level == 1 else CityKit.WindowLook.BROKEN
 			if not late and bay in [3, 4] and not CityKit.stands_behind_an_escape(look):
 				look = CityKit.WindowLook.DARK_PLANT
+			if _dark and look >= CityKit.WindowLook.LIT_LAMP:
+				look = CityKit.WindowLook.DARK_CAT
 			if level == 2:
 				top.append(CityKit.window(look, false))
 			else:
 				_lay(CityKit.window(look, false), foot + Vector2(bay * CityKit.BAY, -level * CityKit.FLOOR))
 	_ledge(foot, 5.5, 3, false, top)
-	var shop := CityKit.shop(CityKit.Goods.CAFE, CityKit.Trade.SHUT if late else CityKit.Trade.AWNING)
-	var window := CityKit.window(CityKit.WindowLook.BROKEN if late else CityKit.WindowLook.LIT_LAMP, true)
+	var shop := CityKit.shop(CityKit.Goods.CAFE, CityKit.Trade.SHUT if late else CityKit.Trade.AWNING, _dark)
+	var window := CityKit.window(CityKit.WindowLook.BROKEN if late \
+			else CityKit.WindowLook.DARK_PLANT if _dark else CityKit.WindowLook.LIT_LAMP, true)
 	var boarded := CityKit.window(CityKit.WindowLook.BOARDED if late else CityKit.WindowLook.DARK_CAT, true)
 	var x := 0.0
 	var before: CityKit.Part = null
-	for part: CityKit.Part in [shop, window, boarded, CityKit.door(CityKit.Door.BLUE)]:
+	for part: CityKit.Part in [shop, window, boarded, CityKit.door(CityKit.Door.BLUE, _dark)]:
 		var at := foot + Vector2(x, 0)
 		_lay(part, at)
 		if before != null and CityKit.a_sheet_fits_between(before, part):
@@ -151,12 +165,12 @@ func _hers(foot: Vector2) -> void:
 	for x: int in [0, 4]:
 		_lay_bricks(wall + Vector2(x * CityKit.BAY, 0), 1, Color("9a6a55"))
 	for bay: int in [0, 1, 3, 4]:
-		_lay(CityKit.window(CityKit.WindowLook.LIT_BOOKS if bay == 1 else CityKit.WindowLook.DARK_DRAWN, true),
+		_lay(CityKit.window(CityKit.WindowLook.LIT_BOOKS if bay == 1 and not _dark else CityKit.WindowLook.DARK_DRAWN, true),
 				wall + Vector2(bay * CityKit.BAY, 0))
 	_west -= 40.0  # what stands before the house is not cut at its ends
 	_wide += 80.0
 	_lay(CityKit.her_gardens_shadow(), foot, Color(0.12, 0.1, 0.16, 0.35))
-	_lay(CityKit.her_door(false, false), wall + Vector2(2 * CityKit.BAY, 0))
+	_lay(CityKit.her_door(false, false, _dark), wall + Vector2(2 * CityKit.BAY, 0))
 	_lay(CityKit.her_garden(false), foot)
 	_lay(CityKit.her_garden(true), foot + Vector2(3 * CityKit.BAY, 0))
 	_lay(CityKit.her_steps(), foot + Vector2(2 * CityKit.BAY, 0))

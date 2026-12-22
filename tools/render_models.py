@@ -264,8 +264,12 @@ HER_FRONT = (
     *(f"her_garden_{side}" for side in ("west", "east")),
     *(f"her_door_{state}" for state in ("shut", "open", "sealed", "sealed_open")),
 )
+# What has a light in it but the windows, which have dark pictures of their own: each with its lamps off is NAME_dark.
+UNLIT_SHOPS = tuple(name for name in FRONT_SHOPS if not name.endswith(("_shut", "_boarded", "_burnt")))
+UNLIT_DOORS = tuple(f"door_{which}" for which in ("green", "black", "blue", "steel"))
+UNLIT_HERS = tuple(name for name in HER_FRONT if name.startswith("her_door_"))
 FRONT_REST = (
-    *("window_burnt_top_bars", "window_tall_burnt_top", "portico_burnt", "edge"),
+    *("window_burnt_top_bars", "window_tall_burnt_top", "portico_burnt", "portico_burnt_top", "edge"),
     *(f"window_{state}{bars}" for state in ("boarded", "broken") for bars in ("", "_bars")),
     *(f"poster_{sheet}_torn_{tear}" for sheet in SHEETS for tear in "abc"),
     *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
@@ -387,6 +391,15 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
+            Blender(
+                _record(FRONTS_AS_PICTURES, "unlit.py"),
+                (*_out("fronts-unlit-shops"), "--samples", "96", "--only", *UNLIT_SHOPS),
+                card=True,
+            ),
+            Blender(
+                _record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-doors"), "--only", *UNLIT_DOORS), card=True
+            ),
+            Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
             Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
             Python(
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
@@ -399,6 +412,9 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
+            *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
+            *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
+            *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
             # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
             Take("fronts-places/places.json", "house-fronts"),
         ),
