@@ -313,6 +313,13 @@ func pram_shape() -> GroundShape:
 ## `_test_the_pram_is_the_size_the_rules_think_it_is` does for her own body.
 const PRAM_BODY_RADIUS := 8.0
 
+## The ground she stands on now, her stroller's with it unless she carries the baby: what a vehicle must not touch
+## (`VehicleTouch`).
+func ground() -> HerGround:
+	if _carrying:
+		return HerGround.new(global_position)
+	return HerGround.new(global_position, global_position + _facing * Tuning.PLAYER_BODY_RADIUS, PRAM_BODY_RADIUS)
+
 ## The current eight-direction projection, shared by both draw calls so mother and pram cannot
 ## disagree about which way the rig faces. Starts south to match the default `_facing`.
 var _view_direction := 2

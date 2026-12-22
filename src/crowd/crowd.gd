@@ -1349,8 +1349,9 @@ func _meet_the_player() -> void:
 	var here := _player.global_position
 	var her_tile := _map.world_to_tile(here)
 	var on_the_road := Tile.is_road(_map.tile_at(her_tile))
-	# The horn's seconds are those of the road she stands on, so they are read once, from her own tile.
-	var horn_time := Tuning.car_horn_time(_map.road_px_at(her_tile)) if on_the_road else 0.0
+	var her := _player.ground()
+	# The horn's seconds are those of the street she stands in, so they are read once, from her own tile.
+	var horn_time := Tuning.car_horn_time(_map.road_px_at(her_tile))
 	var shove := Vector2.ZERO
 	var closing := false
 
@@ -1384,11 +1385,11 @@ func _meet_the_player() -> void:
 			its_lane.see_a_pedestrian_at(here)
 		else:
 			its_lane.see_no_pedestrian()
-		if not on_the_road:
-			continue
-		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
+		agent.stand_in_her_way(distance <= Tuning.CAR_ZEBRA_SIGHT)
+		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, her):
 			return
 		if distance <= _horn_watch:
+			its_lane.strategy().find_her(her, horn_time, on_the_road)
 			closing = _horn(agent, here, horn_time) or closing
 
 	if shove != Vector2.ZERO:
@@ -1478,15 +1479,12 @@ func _bump(agent: CrowdAgent, here: Vector2) -> Vector2:
 	agent.step_aside(direction, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
 	return -direction * overlap
 
-## A car strike, which ends the day.
-##
-## Two things keep it fair, and both are geometry rather than a warning: the box is the front
-## half of the car the player can see (from its centre forward, so she is safe behind a car that
-## pulls away from her), and it only counts while she is standing on the carriageway. The kerb
-## is the edge she chose to step over — the same shape of contract the alley robbery has,
-## where the alley is the warning. See `tests/test_tuning_fairness.gd`'s traffic check.
-func _strike(agent: CrowdAgent, here: Vector2) -> bool:
-	if _struck or not CarStrike.hits(agent.global_position, agent.heading(), agent.speed(), here):
+## **A car that moves and touches her with its front or its side**, which ends the day, on the sidewalk's edge as on the
+## road; a car that stands, and the back of any car, stop her (`LaneStrategy.runs_into()`, `VehicleTouch`). What keeps
+## it fair is the painted road, which the cars drive far enough inside that nobody whose middle is on the sidewalk is
+## touched (`StreetLane.OFF_THE_CURB`), and the horn: see `tests/test_tuning_fairness.gd`'s traffic check.
+func _strike(agent: CrowdAgent, her: HerGround) -> bool:
+	if _struck or not agent.lane().strategy().runs_into(her):
 		return false
 	_struck = true
 	# Before the hard fail goes out: whoever ends the day reads it in that same call.
@@ -1507,18 +1505,11 @@ func car_that_struck_her() -> CrowdAgent:
 ## below, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
 ## short instead.
 ##
-## **The crowd finds her near the car**, which is a question about the pair of them, and tells the car where she is
-## against its line (`LaneStrategy.find_her_ahead()`), ahead or behind and to either side, since a car that turns
-## goes where its line does not. **Whether it sounds, and when, is the car's own** (`LaneStrategy.sounds_its_horn_at()`):
-## by how far its own way goes before its horn's band (`CarStrategy.HORN_HALF_WIDTH`, twice the strike's width) covers
-## her, counted while it speeds up over the way it covers speeding up to its own speed, and a horn before it drives off
-## from a stand it made for her, which its strike's way decides (`CarStrategy._way_to()`,
-## `CarStrategy._stand_for_her()`).
+## **Whether it sounds, and when, is the car's own** (`LaneStrategy.sounds_its_horn_at()`), which was told where she
+## is just before (`LaneStrategy.find_her()`): by how far its own way goes before its horn's band comes to her, counted
+## while it speeds up over the way it covers speeding up to its own speed.
 func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
-	var forward := agent.heading()
-	var offset := here - agent.global_position
 	var strategy := agent.lane().strategy()
-	strategy.find_her_ahead(offset.dot(forward), offset.dot(Vector2(-forward.y, forward.x)), seconds)
 	if not strategy.sounds_its_horn_at(seconds):
 		return false
 	if _bus and not agent.mood().is_startled():

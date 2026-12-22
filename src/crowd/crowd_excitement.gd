@@ -279,30 +279,10 @@ func _projected_field(its_place: Vector2, her_place: Vector2, velocity: Vector2)
 		return 0.0
 	return _falloff_at(GroundShape.eccentric_distance(_projected_from, velocity, sample))
 
-## Whether this car's strike box reaches her before the horizon is out, on its current course, her
-## position held fixed, over the same rectangle `CarStrike.hits()` tests for the collision (`Crowd._strike()`): the car's
-## front half, from its centre forward. Never for a walker — nothing about a pedestrian ends the day
-## — and never for a car already too slow to strike at all (`CarStrike.hits()`'s own guard).
+## Whether this car touches her with its front or its side before the horizon is out, on its current course, her
+## position held fixed (`LaneStrategy.will_run_into()`, asked of her body). Never for a walker, nothing about
+## whom ends the day, and never for a car that stands.
 ##
 ## Overrides ExcitementSource.will_be_lethal.
 func will_be_lethal(player_position: Vector2) -> bool:
-	var agent := _agent
-	if not _car or agent.speed() < Tuning.CAR_STRIKE_MIN_SPEED:
-		return false
-	var vel := agent.velocity()
-	var forward := agent.heading()
-	var side := Vector2(-forward.y, forward.x)
-	var offset := player_position - agent.global_position
-	if absf(offset.dot(side)) > Tuning.CAR_STRIKE_HALF_WIDTH:
-		return false
-	# The box is the car's front half, 26px long, and a fast car covers more than that between two
-	# samples, so the question is answered on the line rather than by stepping: the car closes on
-	# her at `closing` px/s along its heading, and she is struck when the distance ahead of its
-	# centre falls into [0, CAR_STRIKE_HALF_LENGTH] within the horizon.
-	var ahead := offset.dot(forward)
-	if ahead < 0.0:
-		return false
-	var closing := vel.dot(forward)
-	if closing <= 0.0:
-		return ahead <= Tuning.CAR_STRIKE_HALF_LENGTH
-	return (ahead - Tuning.CAR_STRIKE_HALF_LENGTH) / closing <= Tuning.EXPECTED_IMPACT_HORIZON
+	return _agent.lane().strategy().will_run_into(HerGround.new(player_position), Tuning.EXPECTED_IMPACT_HORIZON)

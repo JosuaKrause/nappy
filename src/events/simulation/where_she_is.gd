@@ -83,6 +83,13 @@ func pram_at() -> Vector2:
 	var word := _told()
 	return word._pram_at
 
+## The ground she stands on, her pram's with it, which a vehicle must not touch (`VehicleTouch`); null for nowhere.
+func ground() -> HerGround:
+	var word := _told()
+	if word._at == Vector2.INF:
+		return null
+	return HerGround.new(word._at, word._pram_at, Stroller.PRAM_BODY_RADIUS)
+
 ## What she can see this tick (`VisibleView`): the camera's view, less the bottom corners the
 ## joystick scheme's controls cover. Null where nothing has looked through a camera.
 func view() -> VisibleView:

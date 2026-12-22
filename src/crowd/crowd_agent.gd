@@ -228,6 +228,30 @@ func _build_rim() -> EntityHalo:
 	add_child(halo)
 	return halo
 
+## Its body where she could walk into it (`stand_in_her_way()`), null until she is first near.
+var _wall: StaticBody2D
+
+## **Its ground is solid to her from now on, or not**, turned along its heading: a car near her is a body she cannot
+## enter, and only she meets it. A car nobody is near has none, since a body moved every tick for nobody is a cost.
+func stand_in_her_way(now: bool) -> void:
+	if not now:
+		if _wall:
+			_wall.collision_layer = 0
+		return
+	if _wall == null:
+		var collision := CollisionShape2D.new()
+		collision.name = "Shape"
+		collision.shape = shape().collision_shape()
+		# A capsule stands upright; its ground lies along its heading.
+		collision.rotation = -PI * 0.5
+		_wall = StaticBody2D.new()
+		_wall.name = "Wall"
+		_wall.collision_mask = 0
+		_wall.add_child(collision)
+		add_child(_wall)
+	_wall.collision_layer = 1
+	_wall.rotation = heading().angle()
+
 ## This car has hit another one in a junction. It stops dead and sounds off, and then pulls away
 ## again on its own — `_cruise` is untouched, so recovery is the ordinary acceleration.
 ##

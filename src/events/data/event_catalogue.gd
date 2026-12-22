@@ -2818,10 +2818,16 @@ func _night_raid() -> EventDef:
 func _military_convoy() -> EventDef:
 	var row := _draft("military_convoy")
 	row.look(LookSpec.of(EventDef.Look.ARMY_TRUCK))
-	row.body(BodySpec.footprint(GroundShape.point(26.0)).walked_round().going_on())
+	# **The body is its drawn ground contact**: 52px long, bumper to bumper, and 26px wide (`army_truck_front.svg`, x 4 to
+	# 30, flank to flank), a capsule laid along its heading like every other vehicle's. It is lethal at its front and
+	# its side while it moves, and solid at its back and wherever it stands (`VehicleTouch`; "new car rule should apply
+	# generally", inbox #2583 in plush-magpie).
+	row.vehicle(VehicleSpec.driving())
+	row.body(BodySpec.footprint(GroundShape.segment(13.0, 13.0)).walked_round().going_on())
 	row.from_day(13)
 	row.ground([GameEnums.TileType.ROAD])
-	row.field(FieldSpec.of(22.0, 76.0, 300.0))
+	# Its field stays a point's, priced from its centre, so what a truck costs her on a pass is what it was.
+	row.field(FieldSpec.of(22.0, 76.0, 300.0).from_its_centre())
 	# As a place the day planned, faster than a walk, so the escape distance is the forward reach:
 	# `outer radius · Field.scale(e)` at 120px/s (e = 0.24) is 395px, 4.29s, plus the row's margin.
 	# Day 13's column is this row warned first (`EventSpawner.as_warned()`): that copy's badge alone
