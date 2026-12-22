@@ -20,9 +20,7 @@ Two notes from the session chat, filed from the inbox: the player's word on a cl
 
    - The clip shows the arrival before a house with the old front; it is to be shown before one with the new front.
    - The fire itself is made again for the new fronts: flames, light and the burnt frame in the new, larger windows, and with them the burning door, the shops and what stands at a ledge, a fire escape and bars. "The burning windows" is read as the pictures of the fire in every opening of a front, not only of the upper windows.
-   - The fire they said yes to ("the fire looks good", inbox #2293 in teal-magpie) keeps its look; its size and places are the new windows'.
-
-   The words the third line quotes, "the fire looks good", are the player's under #2283 in teal-magpie; under #2293, the yes to the fire's clip, their words are "fir looks good. (the animation one)".
+   - The fire they said yes to ("the fire looks good", inbox #2283 in teal-magpie) keeps its look; its size and places are the new windows'.
 
 **What #2611 becomes:** no entry of its own, since it sets an order for work already queued: a paragraph each in the entries sandy-penguin (the city drawn and modelled at people's scale) and golden-pelican (real-size vehicles on footprint-sized streets).
 
@@ -38,6 +36,8 @@ Two notes from the session chat, filed from the inbox: the player's word on a cl
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
-   - The car rule and the bigger city (blocks of 10 by 12, deeper houses) go on as they are.
-   - Beside them, not after them, the approved new graphics go into the game now: the house fronts with their higher floors, the vehicles at real size, and what else is drawn and approved. The switch comes before finer work on rules, so that the player judges the city in its new look.
-   - A mix of old and new pictures on the way is accepted; what is judged is judged in the new look.
+   - The car rule and the bigger city (blocks of 10 by 12, deeper houses) are built.
+   - The switch to the new graphics starts beside them, since the city is hard to judge otherwise. "The new graphics" is everything drawn new and planned, as in inbox #2451 in bouncy-finch ("I want to see everything we planned in game"): the fronts with their higher floors, the ground, the roofs and their things, the trees and furniture, the vehicles at real size.
+   - On the way, old and new pictures stand side by side.
+
+4. **Proposed, not asked for** (the orchestrator's): that the switch comes before finer work on rules.
