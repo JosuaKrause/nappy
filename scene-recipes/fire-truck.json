@@ -7,7 +7,7 @@
     "observations": [{"tick": 1, "subject": "fire", "condition": "off_screen"},
       {"tick": 1, "subject": "fire", "condition": "clear_of_both_views", "half": [160, 480]},
       {"tick": 62, "subject": "fire", "condition": "visible"},
-      {"tick": 74, "subject": "row:fire_truck", "condition": "visible"},
+      {"tick": 100, "subject": "row:fire_truck", "condition": "visible"},
       {"tick": 92, "subject": "row:fire_truck", "condition": "moving"},
       {"tick": 308, "subject": "row:fire_truck", "condition": "visible"},
       {"tick": 428, "subject": "row:fire_truck", "condition": "near", "at": "kerb", "distance": 24}]}

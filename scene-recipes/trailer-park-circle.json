@@ -11,7 +11,7 @@
     "duration": 6.49, "capture_at": 4.08, "camera": {"zoom": 2.4},
     "observations": [{"tick": 39, "subject": "player", "condition": "moving"},
       {"tick": 65, "subject": "player", "condition": "awake"},
-      {"tick": 113, "subject": "player", "condition": "asleep"},
+      {"tick": 150, "subject": "player", "condition": "asleep"},
       {"tick": 186, "subject": "player", "condition": "asleep"},
       {"tick": 186, "subject": "player", "condition": "moving"},
       {"tick": 186, "subject": "player", "condition": "near", "at": [1416, 2465.38], "distance": 10}]}

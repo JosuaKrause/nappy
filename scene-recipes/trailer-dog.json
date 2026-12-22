@@ -35,6 +35,6 @@
       {"tick": 71, "subject": "player", "condition": "asleep"},
       {"tick": 74, "subject": "dog", "condition": "visible"},
       {"tick": 85, "subject": "dog", "condition": "visible"},
-      {"tick": 83, "subject": "player", "condition": "awake"},
+      {"tick": 96, "subject": "player", "condition": "awake"},
       {"tick": 111, "subject": "player", "condition": "off_screen"}]}
 }

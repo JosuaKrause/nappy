@@ -49,7 +49,7 @@
       {"tick":69,"subject":"rider","condition":"near","at":"mark","distance":836},
       {"tick":324,"subject":"task","condition":"done"},
       {"tick":329,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":210,"subject":"player","condition":"crowd","walkers":2,"cars":1}
+      {"tick":207,"subject":"player","condition":"crowd","walkers":2,"cars":1}
     ]
   },
   "stretch": {
