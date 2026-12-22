@@ -1485,7 +1485,8 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		var with_a_car := 0
 		var at_once := 0
 		var rest := shot.camera().get_screen_center_position()
-		var travel := shot.arrives_at() - MorningFadeClock.IN_SECONDS - OpeningShot.REST_SECONDS
+		# The shortest the travel can be, straight to her door: fewer ticks counted would be a pan half read.
+		var travel := rest.distance_to(Boot.city(main).map().stepping_out_position()) / OpeningShot.TRAVEL_SPEED
 		while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
 			var looks_at := shot.camera().get_screen_center_position()
 			if looks_at != rest:

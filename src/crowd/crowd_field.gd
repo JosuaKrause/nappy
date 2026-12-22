@@ -271,6 +271,12 @@ func streets_between(vertical: bool, from: float, to: float) -> Vector2i:
 	var blocks: int = Tuning.CITY_BLOCKS.x if vertical else Tuning.CITY_BLOCKS.y
 	return Vector2i(maxi(first, 0), mini(street.index_at_px(to), CrowdLanes.corridor_count(blocks) - 1))
 
+## The corridors of one axis some of whose width lies in the box, first and last. `corridor_range()` also
+## names the one before a block the box's edge lies in, which is up to a block outside it.
+func corridors_in_the_box(vertical: bool) -> Vector2i:
+	var here: float = _centre.x if vertical else _centre.y
+	return streets_between(vertical, here - radius, here + radius)
+
 ## The corridors of one axis that the box overlaps, as an inclusive index range.
 ##
 ## Clamped to the city rather than to the box: near the map edge the box hangs over the
@@ -283,10 +289,13 @@ func streets_between(vertical: bool, from: float, to: float) -> Vector2i:
 ## true is `_grown_for` — the range still clamps, and the box it clamps is now big enough that
 ## the streets left in it hold the population at the density they hold it at mid-map.
 func corridor_range(vertical: bool) -> Vector2i:
+	# The cross-axis coordinate is what picks a corridor: a vertical corridor is a range of x.
+	return corridor_range_round(vertical, _centre.x if vertical else _centre.y)
+
+## `corridor_range()` as it would be with the box centred on `here`, px across the corridors.
+func corridor_range_round(vertical: bool, here: float) -> Vector2i:
 	var blocks: int = Tuning.CITY_BLOCKS.x if vertical else Tuning.CITY_BLOCKS.y
 	var last := CrowdLanes.corridor_count(blocks) - 1
-	# The cross-axis coordinate is what picks a corridor: a vertical corridor is a range of x.
-	var here: float = _centre.x if vertical else _centre.y
 	var street := _map.lattice().streets(vertical)
 	var lo := street.index_at_px(here - radius)
 	var hi := street.index_at_px(here + radius)

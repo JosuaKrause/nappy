@@ -1719,18 +1719,18 @@ func place_the_walkers_anew() -> void:
 			placed += 1
 	_field.end_seating()
 
-## **Peoples the streets of the opening shot**: every walker is placed round where the box stands now, under
-## the cut, and from here every street the box comes to has as many on it as in play before it can be seen
+## **Peoples the streets of the opening shot**: the streets round where the box stands now get their people at
+## once, under the cut, and from here every street the box comes to has as many on it as in play before it can be seen
 ## (`StreetsComingIn`, rolled on `rng`), until `let_go_of_the_shot_walkers()`. The seats go to walkers the box
 ## has left behind, and to a few more than the day's while none is free, since a busy street may come in
 ## before one goes out.
 func seat_walkers_for_the_shot(rng: RandomNumberGenerator) -> void:
-	place_the_walkers_anew()
 	_day_walkers = 0
 	for agent in _agents:
 		_day_walkers += int(agent.lane().kind() == CrowdAgent.Kind.WALKER)
 	_field.outrun_the_walkers(true)
 	_streets_coming_in = StreetsComingIn.new(_map, _field, _day_walkers, rng)
+	_seat_the_walkers_coming_in(true)
 
 ## Ends `seat_walkers_for_the_shot()`: a walker who leaves the box re-enters at its edge again, and the
 ## walkers over the day's count go, the ones the box has left first and none that anybody can see.
@@ -1756,8 +1756,9 @@ func let_go_of_the_shot_walkers() -> void:
 		agent.get_parent().remove_child(agent)
 		agent.free()
 
-## Seats a walker on each stretch of street the box has come to, so many asked a tick.
-func _seat_the_walkers_coming_in() -> void:
+## Seats a walker on each stretch of street the box has come to: so many asked a tick, all of them at once and
+## in the view too `under_a_cut`.
+func _seat_the_walkers_coming_in(under_a_cut := false) -> void:
 	if _streets_coming_in == null:
 		return
 	_seats_owed.append_array(_streets_coming_in.owed())
@@ -1767,18 +1768,18 @@ func _seat_the_walkers_coming_in() -> void:
 	for agent in _agents:
 		if agent.lane().kind() == CrowdAgent.Kind.WALKER and _field.has_left(agent.position):
 			left.append(agent)
-	for _ask in mini(WALKER_SEATS_PER_TICK, _seats_owed.size()):
+	for _ask in (_seats_owed.size() if under_a_cut else mini(WALKER_SEATS_PER_TICK, _seats_owed.size())):
 		var stretch: StreetsComingIn.Stretch = _seats_owed.pop_front()
 		if left.is_empty():
-			_seat_one_more_walker(stretch)
-		elif left[left.size() - 1].seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along()):
+			_seat_one_more_walker(stretch, under_a_cut)
+		elif left[left.size() - 1].seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
 			left.pop_back()
 
 ## Seats a walker over the day's count on `stretch`, none if it finds no room on it.
-func _seat_one_more_walker(stretch: StreetsComingIn.Stretch) -> void:
+func _seat_one_more_walker(stretch: StreetsComingIn.Stretch, under_a_cut: bool) -> void:
 	var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 	agent.setup(CrowdAgent.Kind.WALKER, _map, _field, _streets_coming_in.roll_a_seed(), 0.0)
-	if not agent.seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along()):
+	if not agent.seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
 		agent.free()
 		return
 	_world.add_entity(agent)

@@ -707,8 +707,9 @@ func place_anew(axis_roll: float) -> void:
 
 ## **Seats this walker on one street**, somewhere between `along`'s two ends, px along it, in a lane and at a
 ## pace of its own, and says whether it could: a walker the crowd's box owes a street it comes to
-## (`StreetsComingIn`), never where anybody can see it come. One it could not seat stands where it stood.
-func seat_on(vertical: bool, corridor: int, along: Vector2) -> bool:
+## (`StreetsComingIn`), never where anybody can see it come unless a cut of the view hides it (`under_a_cut`).
+## One it could not seat stands where it stood.
+func seat_on(vertical: bool, corridor: int, along: Vector2, under_a_cut := false) -> bool:
 	var stood := _placement_taken()
 	for _attempt in SEAT_ROLLS:
 		_face(vertical)
@@ -717,7 +718,7 @@ func seat_on(vertical: bool, corridor: int, along: Vector2) -> bool:
 		_settle_in_the_lane()
 		_set_cross(_lane_centre)
 		if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture() \
-				or not _out_of_view():
+				or not (under_a_cut or _out_of_view()):
 			continue
 		_scan_at = Vector2i(-9999, -9999)
 		_strategy.on_recycled()

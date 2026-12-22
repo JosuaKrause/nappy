@@ -64,8 +64,9 @@ func _test_the_camera_comes_to_her_door_along_its_street_and_turns_without_a_jer
 	var step := 1.0 / float(Engine.physics_ticks_per_second)
 	var places: Array[Vector2] = []
 	var at := OpeningShot.REST_SECONDS
-	while at < shot.arrives_at() - step:
-		places.append(shot.camera_point_at(at))
+	var arrives := _arrives(shot)
+	while at < arrives - step:
+		places.append(shot.camera_point_in(at))
 		at += step
 	var along_no_axis := 0
 	var sharpest := 0.0
@@ -116,6 +117,20 @@ func _door(t: TestRunner) -> FakeDoorOpening:
 	t.add_child(door)
 	return door
 
+## The seconds from now until the camera of `shot`, just begun, stands where its way ends, by the shot's own
+## answer to where it will be (`OpeningShot.camera_point_in()`).
+func _arrives(shot: OpeningShot) -> float:
+	var there := 1000.0
+	var end := shot.camera_point_in(there)
+	var short := 0.0
+	for _halving in 40:
+		var between := (short + there) * 0.5
+		if shot.camera_point_in(between) == end:
+			there = between
+		else:
+			short = between
+	return there
+
 func _ticks(seconds: float) -> int:
 	return int(ceil(seconds * float(Engine.physics_ticks_per_second)))
 
@@ -133,6 +148,7 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
 	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
+	var way_seconds := _arrives(shot) - OpeningShot.REST_SECONDS
 	var view := t.get_viewport().get_camera_2d()
 	t.check(view != hers and view.global_position == line[0],
 			"the view is cut to the park, on a camera of its own")
@@ -145,7 +161,6 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	# Halfway through the way: along the street to level with her view, then down to it.
 	var level := Vector2(her_view.x, line[0].y)
 	var whole := line[0].distance_to(level) + level.distance_to(her_view)
-	var way_seconds := shot.arrives_at() - OpeningShot.REST_SECONDS
 	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.1 + way_seconds * 0.5):
 		await t.get_tree().physics_frame
 	var halfway := view.global_position
@@ -189,10 +204,10 @@ func _test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_lon
 		var shot := _shot(t)
 		var line: Array[Vector2] = [Vector2(from, 0.0)]
 		shot.begin(hers, line, door, fade)
-		t.check(shot.camera_point_at(fade + OpeningShot.REST_SECONDS) == line[0]
-				and shot.camera_point_at(fade + OpeningShot.REST_SECONDS + 0.1) != line[0],
+		t.check(shot.camera_point_in(fade + OpeningShot.REST_SECONDS) == line[0]
+				and shot.camera_point_in(fade + OpeningShot.REST_SECONDS + 0.1) != line[0],
 				"the camera holds still through the fade and the rest after it, then moves")
-		seconds.append(shot.arrives_at() - fade - OpeningShot.REST_SECONDS)
+		seconds.append(_arrives(shot) - fade - OpeningShot.REST_SECONDS)
 		shot.free()
 		hers.make_current()
 	t.check(absf(seconds[1] - 2.0 * seconds[0]) < 0.01,
@@ -227,7 +242,7 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	shot.begin(hers, line, door)
 	var last := Vector2.INF
 	var held_ticks := 0
-	var limit := _ticks(shot.arrives_at() + DoorOpening.OPEN_SECONDS + 1.0)
+	var limit := _ticks(_arrives(shot) + DoorOpening.OPEN_SECONDS + 1.0)
 	while ended.is_empty() and limit > 0:
 		limit -= 1
 		var view := shot.camera()
@@ -265,7 +280,8 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	shot.begin(hers, line, door)
 	shot.keep_cars_off(picture)
 	var first_ticks := patches.size()
-	for _tick in _ticks(shot.arrives_at()) + 2:
+	var arrives := _arrives(shot)
+	for _tick in _ticks(arrives) + 2:
 		await t.get_tree().physics_frame
 	door.say_seconds_left(0.0)
 	await t.get_tree().physics_frame
@@ -279,7 +295,7 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	for i in range(1, reaches.size()):
 		shrinking = shrinking and reaches[i] <= reaches[i - 1]
 	t.check(shrinking, "no patch reaches further than the one before it")
-	var span := shot.arrives_at() + DoorOpening.OPEN_SECONDS
+	var span := arrives + DoorOpening.OPEN_SECONDS
 	t.check(absf(reaches[0] - (Tuning.CAR_SPEED.y * span + OpeningShot.CAR_PATCH_ROOM)) <= 1.0,
 			"the first reaches the fastest car's whole way and the margin from the picture (%.0f px)" % reaches[0])
 	var last := reaches[reaches.size() - 1]
@@ -344,7 +360,7 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
 	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
-	for _tick in _ticks(shot.arrives_at() * 0.6):
+	for _tick in _ticks(_arrives(shot) * 0.6):
 		await t.get_tree().physics_frame
 	var held := _press_key()
 	held.echo = true

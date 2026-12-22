@@ -38,32 +38,31 @@ var _field: CrowdField
 var _walkers: int
 var _rng: RandomNumberGenerator
 ## The corridors and the px along them the box covered when it was last asked about, by axis
-## (`int(vertical)`).
-var _corridors: Array[Vector2i] = [Vector2i.ZERO, Vector2i.ZERO]
+## (`int(vertical)`); no corridor before the first ask.
+var _corridors: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, -1)]
 var _bounds: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 ## How busy each corridor is to walkers, worked out once: `Vector2i(int(vertical), corridor)` to weight.
 var _weights: Dictionary[Vector2i, float] = {}
 ## How many tiles of each corridor are open street before each tile along it, keyed as `_weights`.
 var _open: Dictionary[Vector2i, PackedInt32Array] = {}
 
-## The streets that come into `field`'s box from where it stands now, for a crowd of `walkers`.
+## The streets `field`'s box holds now, all of them owed at the first ask, and the ones that come into it
+## from here, for a crowd of `walkers`.
 func _init(map: CityMap, field: CrowdField, walkers: int, rng: RandomNumberGenerator) -> void:
 	_map = map
 	_field = field
 	_walkers = walkers
 	_rng = rng
-	for vertical: bool in [false, true]:
-		_corridors[int(vertical)] = _field.corridor_range(vertical)
-		_bounds[int(vertical)] = _field.along_bounds(vertical)
 
-## One stretch for each walker owed to the ground the box has come to since the last ask.
+## One stretch for each walker owed to the ground the box has come to since the last ask, to all of its ground
+## at the first.
 func owed() -> Array[Stretch]:
 	var found: Array[Stretch] = []
 	for vertical: bool in [false, true]:
 		var axis := int(vertical)
 		var had := _corridors[axis]
 		var covered := _bounds[axis]
-		var corridors := _field.corridor_range(vertical)
+		var corridors := _field.corridors_in_the_box(vertical)
 		var bounds := _field.along_bounds(vertical)
 		_corridors[axis] = corridors
 		_bounds[axis] = bounds
@@ -96,8 +95,7 @@ func _walkers_a_tile(vertical: bool, corridor: int, around: float) -> float:
 	var open := _open_tiles(vertical, corridor, reach + Vector2.ONE * around)
 	if open <= 0.0:
 		return 0.0
-	var across := reach + Vector2.ONE * _map.lattice().streets(vertical).middle_px(corridor)
-	var streets := _field.streets_between(vertical, across.x, across.y)
+	var streets := _field.corridor_range_round(vertical, _map.lattice().streets(vertical).middle_px(corridor))
 	var busy := 0.0
 	for other in range(streets.x, streets.y + 1):
 		busy += _busyness(vertical, other)
