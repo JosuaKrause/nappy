@@ -723,7 +723,7 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	agent.end_the_frame(0.0)
 	var one_step := RollingWheels.STEP / Tuning.CAR_SPEED.x
 	# Half a step in, so that no check stands on the line between two steps.
-	agent.advance_the_picture(one_step * 0.5)
+	agent.advance_the_picture(agent.velocity() * one_step * 0.5)
 	agent.end_the_frame(0.0)
 	var shown: Array[StringName] = await _wheels_drawn(t, atlas)
 	t.check(shown == ([&"crowd/car_side_wheels"] as Array[StringName]),
@@ -731,7 +731,7 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	var in_order: Array[StringName] = [&"crowd/car_side_wheels", &"crowd/car_side_wheels_1",
 			&"crowd/car_side_wheels_2"]
 	for step in range(1, roundi(RollingWheels.CYCLE / RollingWheels.STEP) + 2):
-		agent.advance_the_picture(one_step)
+		agent.advance_the_picture(agent.velocity() * one_step)
 		agent.end_the_frame(0.0)
 		shown = await _wheels_drawn(t, atlas)
 		var wheels := in_order[step % in_order.size()]
@@ -743,7 +743,7 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	agent.mood().advance(60.0)
 	agent.end_the_frame(0.0)
 	await _wheels_drawn(t, atlas)
-	agent.advance_the_picture(one_step * 3.0)
+	agent.advance_the_picture(agent.velocity() * one_step * 3.0)
 	agent.end_the_frame(0.0)
 	shown = await _wheels_drawn(t, atlas)
 	t.check(shown.is_empty(), "and one that stands draws nothing more (%s)" % [shown])
@@ -775,7 +775,7 @@ func _test_a_moving_car_bobs_and_a_stopped_car_sits_still(t: TestRunner) -> void
 	var ticks := int(ceil(1.5 * WheelBob.WAVELENGTH / (Tuning.CAR_SPEED.x * step)))
 	var top_tick := 0
 	for i in ticks:
-		look.advance(agent.velocity(), step)
+		look.advance(agent.velocity() * step)
 		var bob := look.bob()
 		t.check(bob <= 0.0 and bob >= -WheelBob.HEIGHT - 0.001,
 				"tick %d's bob %.3f stays between the wheels and one height above them" % [i, bob])
@@ -793,9 +793,9 @@ func _test_a_moving_car_bobs_and_a_stopped_car_sits_still(t: TestRunner) -> void
 	# its wheels.
 	var topped := ViewRig.car_look(agent)
 	for i in top_tick + 1:
-		topped.advance(agent.velocity(), step)
+		topped.advance(agent.velocity() * step)
 	var top := topped.bob()
-	topped.advance(Vector2.ZERO, step)
+	topped.advance(Vector2.ZERO)
 	t.check(is_equal_approx(top, lowest) and is_equal_approx(topped.bob(), top),
 			"a tick that covers no ground does not move its phase (%.4f, then %.4f)"
 			% [top, topped.bob()])
@@ -813,8 +813,8 @@ func _test_the_bob_is_driven_by_ground_covered(t: TestRunner) -> void:
 	var slow_look := ViewRig.car_look(slow)
 	var fast_look := ViewRig.car_look(fast)
 	var distance := WheelBob.WAVELENGTH * 0.4
-	slow_look.advance(slow.velocity(), distance / Tuning.CAR_SPEED.x)
-	fast_look.advance(fast.velocity(), distance / Tuning.CAR_SPEED.y)
+	slow_look.advance(slow.velocity() * distance / Tuning.CAR_SPEED.x)
+	fast_look.advance(fast.velocity() * distance / Tuning.CAR_SPEED.y)
 	t.check(is_equal_approx(slow_look.bob(), fast_look.bob()),
 			"two cars that covered %.0fpx ride the same lift (%.3f and %.3f)"
 			% [distance, slow_look.bob(), fast_look.bob()])
@@ -835,16 +835,16 @@ func _test_the_halo_rides_the_bob(t: TestRunner) -> void:
 		return
 	var look := ViewRig.car_look(agent)
 	var up_the_rise := WheelBob.WAVELENGTH * 0.5 / Tuning.CAR_SPEED.x
-	agent.advance_the_picture(up_the_rise)
-	look.advance(agent.velocity(), up_the_rise)
+	agent.advance_the_picture(agent.velocity() * up_the_rise)
+	look.advance(agent.velocity() * up_the_rise)
 	var bob := look.bob()
 	t.check(bob < -0.5 * WheelBob.HEIGHT, "the car is well up its rise (%.3f)" % bob)
 	var atlas := _lit_and_traced(t, agent)
 	_check_the_copies_ride(t, await _next_whole_pass(t, atlas), bob, "up its rise")
 	# The car drives on and the lift it rides moves with it, and the ring with the lift.
 	var on := WheelBob.WAVELENGTH * 0.25 / Tuning.CAR_SPEED.x
-	agent.advance_the_picture(on)
-	look.advance(agent.velocity(), on)
+	agent.advance_the_picture(agent.velocity() * on)
+	look.advance(agent.velocity() * on)
 	t.check(look.bob() != bob, "the bob follows the car as it drives on")
 	_check_the_copies_ride(t, await _next_whole_pass(t, atlas), look.bob(), "once it has driven on")
 	agent.free()
@@ -889,8 +889,8 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 	var keys := {}
 	var ticks := int(ceil(WheelBob.WAVELENGTH / (Tuning.CAR_SPEED.x * step)))
 	for i in ticks:
-		agent.advance_the_picture(step)
-		look.advance(agent.velocity(), step)
+		agent.advance_the_picture(agent.velocity() * step)
+		look.advance(agent.velocity() * step)
 		var key := look.picture(agent.velocity())
 		var asked := agent.end_the_frame(0.0)
 		t.check(look.bob() == risen or key != previous,
@@ -909,8 +909,8 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 	var parked := look.picture(agent.velocity())
 	var asked_while_parked := false
 	for i in 30:
-		agent.advance_the_picture(step)
-		look.advance(agent.velocity(), step)
+		agent.advance_the_picture(agent.velocity() * step)
+		look.advance(agent.velocity() * step)
 		asked_while_parked = agent.end_the_frame(0.0) or asked_while_parked
 	t.check(look.picture(agent.velocity()) == parked and look.bob() == 0.0 and not asked_while_parked,
 			"a stopped car's key stays where it is, its body on its wheels")
@@ -925,7 +925,7 @@ func _test_a_car_that_stops_at_the_top_of_its_bob_is_drawn_settled(t: TestRunner
 		return
 	# Half a step past the top, so that the check does not stand on the line between two steps.
 	var to_the_top := (WheelBob.WAVELENGTH + RollingWheels.STEP) * 0.5 / Tuning.CAR_SPEED.x
-	agent.advance_the_picture(to_the_top)
+	agent.advance_the_picture(agent.velocity() * to_the_top)
 	agent.end_the_frame(0.0)
 	t.check(not agent.end_the_frame(0.0), "a car at the top of its bob is drawn as it stands there")
 	agent.crashed_into()

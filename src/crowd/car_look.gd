@@ -142,8 +142,8 @@ func paint(rolled: Color) -> Color:
 ## ring calls several times a frame.
 ##
 ## Overrides AgentLook.advance.
-func advance(moving: Vector2, delta: float) -> void:
-	_travelled = wrapf(_travelled + moving.length() * delta, 0.0, RollingWheels.CYCLE)
+func advance(covered: Vector2) -> void:
+	_travelled = wrapf(_travelled + covered.length(), 0.0, RollingWheels.CYCLE)
 
 ## The lift this car's body rides right now, the `bob()` `EntityHalo` asks every owner for:
 ## `RollingWheels.lift()` over the ground it has covered, which moves where the wheels take a step, at

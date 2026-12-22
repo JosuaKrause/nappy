@@ -913,8 +913,9 @@ func step(delta: float) -> void:
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
 	_keep_out_of_a_body(stood_on)
+	var stood_at := position
 	position = _move.commit()
-	_strategy.after_the_step(delta)
+	_strategy.after_the_step(position - stood_at)
 	_look_ahead()
 	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
 		_recycle()
@@ -1796,9 +1797,10 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	pass
 
-## Advances the picture's own state by the ground this tick covered — a walker's stride, a car's
-## bob. Asked by the strategies at the point of the frame where their kind advances it.
-func advance_the_picture(_delta: float) -> void:
+## Advances the picture's own state by `covered`, the ground this tick took it over and which way — a
+## walker's stride, a car's bob. Asked by the strategies at the point of the frame where their kind
+## advances it.
+func advance_the_picture(_covered: Vector2) -> void:
 	pass
 
 ## What this mover wears, chosen from its own `_rng` at the end of a placement.
