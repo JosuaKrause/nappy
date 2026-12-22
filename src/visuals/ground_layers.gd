@@ -168,6 +168,9 @@ static func _upload_one_sheet(tile_set: TileSet, pictures: Dictionary, started: 
 		if source == null:
 			continue
 		var picture: Image = pictures[source_id]
+		# Off before the texture is set: padded, each source keeps a texture of its own as big as the sheet's rest, which
+		# only a `TileMapLayer` draws from, and the regions draw the sheet itself (`SceneryRegion`).
+		source.use_texture_padding = false
 		source.texture = shared
 		source.margins = (regions[placement_of[source_id]] as Rect2i).position
 		for cell in picture.get_width() / source.texture_region_size.x:

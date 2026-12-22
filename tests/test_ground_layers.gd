@@ -20,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_the_grass_atlas_scatters_whole_features_over_one_base(t)
 	_test_a_tinted_curb_is_yellow_along_the_road_alone(t)
 	_test_the_recipe_is_read_from_disk_once(t)
+	_test_no_source_keeps_a_copy_of_the_sheet(t)
 
 func _test_sparse_grass_selection_is_stable_and_varied(t: TestRunner) -> void:
 	var tile_set := TileSet.new()
@@ -55,9 +56,16 @@ func _test_the_recipe_is_read_from_disk_once(t: TestRunner) -> void:
 	t.check(is_same(fresh_recipe.manifest(), held),
 			"two ground builds leave the recipe the one read the first ask made, not read again")
 
-## The eight grass cells share one base and differ only where a feature was scattered, and every
-## feature lands whole inside its own cell — the half `tests/test_atlas_ground.gd` cannot state,
-## because the scatter is its own RNG rather than something the manifest says.
+## A padded source keeps a texture of its own as big as what is left of the sheet, and there is a source for each picture.
+func _test_no_source_keeps_a_copy_of_the_sheet(t: TestRunner) -> void:
+	if _page(t) == null:
+		return
+	var composed := GroundLayers.build_tile_set(AUTHORED_GROUND, recipe, atlas)
+	var padded := 0
+	for index in composed.get_source_count():
+		padded += int((composed.get_source(composed.get_source_id(index)) as TileSetAtlasSource).use_texture_padding)
+	t.check(composed.get_source_count() > 0 and padded == 0, "no source of the ground is padded (%d are)" % padded)
+
 ## Every curb has a twin whose pixels differ along the road's side of the stone and nowhere else, each nearer the route's
 ## yellow than the plain one's, with the picture's own alpha.
 func _test_a_tinted_curb_is_yellow_along_the_road_alone(t: TestRunner) -> void:
@@ -87,6 +95,9 @@ func _test_a_tinted_curb_is_yellow_along_the_road_alone(t: TestRunner) -> void:
 		asked += 1
 	t.check(asked > 0, "there were curbs to ask for (%d)" % asked)
 
+## The eight grass cells share one base and differ only where a feature was scattered, and every
+## feature lands whole inside its own cell — the half `tests/test_atlas_ground.gd` cannot state,
+## because the scatter is its own RNG rather than something the manifest says.
 func _test_the_grass_atlas_scatters_whole_features_over_one_base(t: TestRunner) -> void:
 	if _svg_bake():
 		return

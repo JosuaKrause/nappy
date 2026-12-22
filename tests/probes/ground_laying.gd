@@ -81,6 +81,7 @@ func _run() -> void:
 		steady.append(Time.get_ticks_usec() - at)
 		render_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(
 				get_viewport().get_viewport_rid()))
+	var wide := await _wide(center, extent)
 	var walk := await _walk(center, extent)
 	var result := {"engine": Engine.get_version_info().string, "display": DisplayServer.get_name(),
 		"renderer": RenderingServer.get_current_rendering_driver_name(),
@@ -88,7 +89,7 @@ func _run() -> void:
 		"prepare_usec": _distribution(prepares), "pass_laid_usec": _distribution(passes),
 		"first_draw_frame_usec": _distribution(first_frames),
 		"steady_frame_usec": _distribution(steady), "steady_render_cpu_ms": _floats(render_cpu),
-		"walk_frame_usec": walk.frames, "walk_update_usec": walk.updates,
+		"wide": wide, "walk_frame_usec": walk.frames, "walk_update_usec": walk.updates,
 		"walk_prepared": walk.prepared}
 	var output := FileAccess.open(OS.get_environment("GROUND_LAYING_OUTPUT"), FileAccess.WRITE)
 	output.store_string(JSON.stringify(result, "  ") + "\n")
@@ -97,6 +98,33 @@ func _run() -> void:
 	_city.free()
 	_camera.free()
 	get_tree().quit(0)
+
+func _wide(center: Vector2, extent: Vector2) -> Dictionary:
+	var rid := get_viewport().get_viewport_rid()
+	var found := {}
+	for widening: float in [1.0, 2.0]:
+		_camera.zoom = get_viewport().get_visible_rect().size / (extent * widening)
+		_look_at(center)
+		var view := Rect2(center - extent * widening / 2.0, extent * widening)
+		for key in _city.scenery_ground.keys_in(view):
+			_city.scenery_ground.prepare(key)
+		_city.scenery.update(view, true)
+		for _i in 30:
+			await _frame()
+		var frames: Array[int] = []
+		var gpu: Array[float] = []
+		for _i in STEADY_FRAMES:
+			var at := Time.get_ticks_usec()
+			await _frame()
+			frames.append(Time.get_ticks_usec() - at)
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		found["x%d" % int(widening)] = {"frame_usec": _distribution(frames), "gpu_ms": _floats(gpu),
+			"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			"objects": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+			"texture_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, 0.1),
+			"video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1)}
+	_camera.zoom = get_viewport().get_visible_rect().size / extent
+	return found
 
 func _walk(from: Vector2, extent: Vector2) -> Dictionary:
 	var ground := _city.scenery_ground

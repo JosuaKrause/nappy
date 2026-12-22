@@ -9,13 +9,39 @@ model yet and are drawn as before, and so is the grass.
 
 | Picture | What it shows |
 |---|---|
-| `day-1-four-places.webp` | The main road's crossing, a park with its paths round the trees and the sand, an alley in its lighter stones, a square, each at half the size |
-| `day-1-her-street.webp`, `day-1-a-park.webp`, `day-1-an-alley.webp`, `day-13-the-main-road.webp` | The first captures, with the alley's stones as they were first rendered and a park's paths through its trees |
+| `before-and-now.webp` | Eight places, the ground as it was on the left and the new one on the right: her street, the main road, a park, an alley, a square and a precinct on day 1, an alley and the main road on day 13. The people and the clock differ a little from side to side |
+| `what-has-to-read.webp` | The resistance's chalk mark and the danger marks in an alley of day 6, a touched mark, cracks and litter on day 13, dusk on day 3, the blackout, the leaf blower on a precinct, a park of day 12 |
+| `other-sizes.webp` | Streets and tiles of other sizes: `--tile 28x36 --streets-up 64,96 --streets-across 88,128`; `--streets-up 80,208 --streets-across 72,160`; `--tile 40x28 --streets-up 96,176 --streets-across 64,80` at half the zoom; each with `--block 10x12`; and the game's own street at the bridge |
 
-`day-1-four-places.webp` comes from the commit ffb4cbae37cd9f55d26cb34dc96fa0129d19e09d of the branch
-`feature-sandy-penguin-the-ground-is-drawn-from-the-models`, the others from its commit
-ab0cb4f145e542aa669246a237b42bd7f761420a; taken with
-`tools/shot.sh OUT.png 2 --seed 4242 --no-save --no-title --no-telemetry --player-view --day 1 --spawn PLACE`.
+"As it was" is main at 363acaf8e5b49e15d51efa1f9e8b278623f82df6; the new ground is the branch `feature-sandy-penguin-the-ground-is-drawn-from-the-models` at its
+commit ee788dc9d4ded08912eff2c34b6a6a0bab05bc98 and the working tree after it, which differs in the texture padding alone. The bridge, the blackout and the half-zoom
+picture are its commit e5e9f949d9ef07eb4c406a94c5aeb94f8df36c5c, before the line's whole dashes. Taken with
+`tools/shot.sh OUT.png SECONDS --seed 4242 --no-save --no-title --no-telemetry --player-view --day N --spawn PLACE`.
+
+**Not seen in a capture**: day 12's cordon round a park and its officers, a courtyard, a quiet square, chalk in the blackout.
+
+## What it costs
+
+`tests/probes/ground_laying.gd` in a window of 1280x720, vsync off, the two builds alternating, three runs of each at a machine load
+of 11 to 15; each number is the middle one of the three runs' medians. The times move by a third from run to run, so only the first
+row and the time of composing the sheet are a difference; the counts and the memory are exact.
+
+| | Before | Now |
+|---|---|---|
+| Preparing one region of the ground | 0.9 ms | 1.6 ms |
+| A frame, still, at the game's view | 5.1 ms | 3.7 ms |
+| A frame, still, at twice the view each way | 6.4 ms | 4.9 ms |
+| A frame while walking: middle, slowest twentieth | 6.6, 8.4 ms | 6.0, 9.1 ms |
+| Draw calls, at the game's view and at twice it | 20, 41 | 20, 41 |
+| Objects drawn, the same | 1029, 3772 | 865, 3278 |
+| Texture memory | 66.9 MB | 56.5 MB |
+| The baked `ground` page on disk | 63 KB | 226 KB |
+| Composing the ground's sheet, at the start of each day | 17.5 ms | 43.3 ms |
+| Day 1 ready | 2.8 s | 3.0 s |
+
+With the tile set's padding on, as the engine has it by default, the texture memory was 96.2 MB: the engine keeps a copy of the rest of the
+sheet for every source, and the family has a source for each picture. The last two rows are the run log's "ground composed" line and
+the start's own line, three runs of each.
 
 ## How it is made
 
