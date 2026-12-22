@@ -5,16 +5,21 @@ extends RefCounted
 ## player found wrong with the first fire stay away: a light with a hard edge at the end of its bay, and a loop that
 ## does not move.
 ##
-## It reads the folder, the region table and the pictures, and builds no game object. `CityKit` is a table of values and
-## is asked as it is.
+## It reads the family's folder, the region table, the pictures and the kit's own windows where the bars are, and builds
+## no game object. `CityKit` is a table of values and is asked as it is.
 
 const FOLDER := "res://art/illustrated/front-fire"
+const KIT_FOLDER := "res://art/illustrated/house-fronts"
 const GROUP := &"front_fire"
 ## How far a color moves for an eye to see it, and in how many pixels of a loop's smallest opening it has to.
 const SEEN := 24
 const MOVING := 40
 ## The most alpha, of 255, a light may still have where its bay ends.
 const FADED := 6
+## How far, of 255, a pixel of the kit's barred window is from the same one of the window without bars to be a bar's
+## own, and the most red such a pixel of a loop has and still shows the bar and nothing of the fire.
+const A_BAR := 100
+const BAR_DARK := 80
 
 func run(t: TestRunner) -> void:
 	var loops := _every_loop()
@@ -22,6 +27,7 @@ func run(t: TestRunner) -> void:
 	_test_the_table_has_the_scripts_numbers(t, loops)
 	_test_the_fire_fills_its_opening(t)
 	_test_the_bars_stand_between_the_room_and_the_flame(t)
+	_test_a_fire_that_stays_inside_is_behind_its_bars(t)
 	_test_every_loop_moves(t, loops)
 	_test_the_light_is_gone_where_its_bay_ends(t)
 	_test_a_flame_comes_out_of_the_window(t)
@@ -109,8 +115,8 @@ func _test_the_fire_fills_its_opening(t: TestRunner) -> void:
 				"%s covers the opening of %s (%d px bare)" % [loop.picture(0), part.picture(), bare])
 
 ## The player: "You can put one layer behind and one in front" (inbox #2613). A barred window burns as a plain one does
-## but for the bars, which are seen where the fire burns in the room, and over the foot of a flame that comes out and
-## nowhere higher on it.
+## but for the bars: a fire that stays inside is wholly behind them, and of flames that come out the inner layer is
+## behind them and the outer in front, so the bars are seen over a flame's foot and nowhere higher on it.
 func _test_the_bars_stand_between_the_room_and_the_flame(t: TestRunner) -> void:
 	var hole := CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true).openings()[0]
 	for flame: KitFire.Flame in KitFire.Flame.values():
@@ -133,6 +139,50 @@ func _test_the_bars_stand_between_the_room_and_the_flame(t: TestRunner) -> void:
 		t.check(over_the_foot > 0, "the bars are seen before the fire in the room (%d px)" % over_the_foot)
 		if flame != KitFire.Flame.INSIDE:
 			t.check(over_the_flame == 0, "the flame comes out before the bars (%d px of them over it)" % over_the_flame)
+
+func _kit_image(part: CityKit.Part) -> Image:
+	var image := Image.load_from_file("%s/%s.png" % [KIT_FOLDER, String(part.picture()).get_file()])
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+## Where the kit's burnt window of a ground floor has its bars, each place from the part's ground point: where its
+## picture is solid and far from that of the same window without bars.
+func _bar_places() -> Array[Vector2i]:
+	var barred := CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true)
+	var bare := CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false)
+	var with_bars := _kit_image(barred)
+	var without := _kit_image(bare)
+	var hole := barred.openings()[0]
+	var places: Array[Vector2i] = []
+	for y in range(int(hole.position.y), int(hole.end.y)):
+		for x in range(int(hole.position.x), int(hole.end.x)):
+			var bar := with_bars.get_pixelv(Vector2i(Vector2(x, y) + barred.ground_point()))
+			var room := without.get_pixelv(Vector2i(Vector2(x, y) + bare.ground_point()))
+			var apart := maxi(maxi(absi(bar.r8 - room.r8), absi(bar.g8 - room.g8)), absi(bar.b8 - room.b8))
+			if bar.a8 >= 250 and apart > A_BAR:
+				places.append(Vector2i(x, y))
+	return places
+
+## The player: "Keeping the fire behind the bar is fine if the fire stays inside", and of the two layers "Inner later
+## is completely behind" (inbox #2613). A window that burns only in the room shows every bar of the kit's window in
+## every picture of its loop, from the sill to the head, with the fire of a plain window behind them.
+func _test_a_fire_that_stays_inside_is_behind_its_bars(t: TestRunner) -> void:
+	var middle := CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true).openings()[0].get_center().y
+	var plain := KitFire.window(KitFire.Opening.PLAIN, KitFire.Flame.INSIDE)
+	var barred := KitFire.window(KitFire.Opening.BARRED, KitFire.Flame.INSIDE)
+	var places := _bar_places()
+	var over_a_bar := 0
+	var behind_high_up := 0
+	for frame in KitFire.FRAMES:
+		var without := _image(plain, frame)
+		var with_bars := _image(barred, frame)
+		for place in places:
+			var seen := with_bars.get_pixelv(place + Vector2i(barred.ground_point()))
+			over_a_bar += int(seen.a8 < 250 or seen.r8 > BAR_DARK)
+			var fire := without.get_pixelv(place + Vector2i(plain.ground_point()))
+			behind_high_up += int(place.y < middle and _is_flame(fire))
+	t.check(behind_high_up > 0, "there is fire behind the upper part of the bars (%d px)" % behind_high_up)
+	t.check(over_a_bar == 0, "a fire that stays inside is wholly behind its bars (%d px of bar lost to it)" % over_a_bar)
 
 func _is_flame(color: Color) -> bool:
 	return color.a8 > 200 and color.r8 > 180 and color.b8 < 100
