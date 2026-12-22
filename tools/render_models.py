@@ -235,11 +235,22 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 ROOMS = (
-    *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_cooler", "dark_shutters"),
+    *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_shutters"),
     *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
+)
+# The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
+# goes through the wall.
+COOLED = (
+    *(
+        f"window_{light}_cooler{end}"
+        for light in ("dark", "lit")
+        for end in ("", "_box", "_mesh", "_belly", "_top", "_white")
+    ),
+    *("wall_cooler", "wall_cooler_caged"),
 )
 FRONT_SHOPS = (
     *(f"shop_{kind}{how}" for kind in ("bread", "grocer", "cafe", "pharmacy", "signs") for how in ("", "_board")),
@@ -399,6 +410,7 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
+            Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
                 (*_out("fronts-unlit-shops"), "--samples", "96", "--only", *UNLIT_SHOPS),
@@ -421,6 +433,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
+            *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),

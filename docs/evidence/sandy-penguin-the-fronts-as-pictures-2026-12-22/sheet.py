@@ -47,7 +47,7 @@ ROWS = (
     ("doors, each with the power out beside it, portico", ["entrance_door", "entrance_door_industrial", "entrance_door_burnt", "civic_portico"],
      [*and_dark(HOUSE_DOORS), "door_burnt", "portico", "portico_burnt", "portico_burnt_top"]),
     ("windows of upper floors", ["window_dark", "window_lit", "window_shuttered_dark", "window_shuttered_lit"], UPPER),
-    ("the same on a ground floor", [], [f"{name}_bars" for name in UPPER]),
+    ("the same on a ground floor", [], [f"{name}_bars" for name in UPPER if not name.endswith("_cooler")]),
     ("tall, burnt, boarded, broken, sealed",
      ["window_tall_dark", "window_tall_lit", "window_burnt", "window_tall_burnt", "window_boarded_sealed"],
      [f"window_{which}" for which in ("tall_dark", "tall_lit", "burnt", "burnt_bars", "burnt_top",

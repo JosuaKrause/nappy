@@ -164,6 +164,8 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
+	                      house has round them (`CoolingMachines`); no building reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
