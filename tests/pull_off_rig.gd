@@ -100,8 +100,6 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			at["horn"] = now[0])
 	bus.hard_fail_triggered.connect(func(_why: String) -> void: at["strike"] = now[0])
 	var off := Vector2.ZERO
-	var drove: Array[Vector2] = []
-	var pointed: Array[Vector2] = []
 	var each := func(ticks: int) -> bool:
 		now[0] = ticks
 		if ticks == 2:
@@ -123,9 +121,8 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			her.global_position = her.global_position.move_toward(off,
 					Tuning.WALK_SPEED * Engine.time_scale / Engine.physics_ticks_per_second)
 		var offset := her.global_position - car.global_position
-		drove.append(car.global_position)
-		pointed.append(car.heading())
-		if not at.has("out of its path") and absf(offset.dot(heading.orthogonal())) > Tuning.CAR_STRIKE_HALF_WIDTH:
+		if not at.has("out of its path") and absf(offset.dot(heading.orthogonal())) \
+				> car.shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS:
 			at["out of its path"] = ticks
 		if not at.has("moves") and car.speed() > 0.0:
 			at["moves"] = ticks
@@ -137,32 +134,14 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	crowd.use_player(null)
 	crowd.use_focus(null)
 	crowd.use_bus(null)
-	var closest := nearest_the_box_came(drove, pointed, her.global_position)
 	her.free()
 	bus.free()
 	free_crowd(crowd)
-	var met := {"on the road": at.get("on the road", false), "closest": closest}
+	var met := {"on the road": at.get("on the road", false)}
 	for what: String in ["horn", "strike", "moves", "drives", "out of its path"]:
 		met[what] = float(int(at[what]) - int(at["let go"])) / float(Engine.physics_ticks_per_second) \
 				if at.has(what) and at.has("let go") else -1.0
 	return met
-
-## How near the strike box (`CarStrike.hits()`, from the car's centre forward) came to `here` on the way a car drove,
-## its centre at `drove` and pointing along `pointed` on each tick: in px outside the box, the furthest of how far
-## behind its centre, past its length and wide of its half width, asked at four points between each two ticks.
-func nearest_the_box_came(drove: Array[Vector2], pointed: Array[Vector2], here: Vector2) -> float:
-	var closest := INF
-	for i in range(1, drove.size()):
-		for step in 4:
-			var part := step / 4.0
-			var centre := drove[i - 1].lerp(drove[i], part)
-			var heading := pointed[i - 1].lerp(pointed[i], part).normalized()
-			var offset := here - centre
-			var along := offset.dot(heading)
-			var across := absf(offset.dot(Vector2(-heading.y, heading.x)))
-			closest = minf(closest, maxf(0.0, maxf(maxf(-along, along - Tuning.CAR_STRIKE_HALF_LENGTH),
-					across - Tuning.CAR_STRIKE_HALF_WIDTH)))
-	return closest
 
 ## Hands a standing `car` in lane `lane` of the fourth street the turn `way` names (`Way`), the way the game commits a
 ## car to one (`LaneMover.take_the_turn()`), with what is left of the straight run-up to its arc: none for a car

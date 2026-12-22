@@ -156,10 +156,10 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 		player.free()
 		engine.free()
 
-## How far ahead of its nose the truck `def` warns her (`EventCarDriving.PATROL_STRIKE_LEAD` and its horn on the widest
+## How far ahead of its nose the truck `def` warns her (`EventCarDriving.WARNS_EARLY_BY` and its horn on the widest
 ## road, at its speed) from its middle.
 static func _warning_reach(def: EventDef) -> float:
-	return (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
+	return (EventCarDriving.WARNS_EARLY_BY + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
 			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
 
 ## **Created where the game creates it**, just out of sight up its street

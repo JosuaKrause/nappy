@@ -77,7 +77,6 @@ const PARTS := {
 		"_test_the_car_picture_agrees_with_its_strike_box",
 		"_test_a_bump_costs_and_one_of_them_is_survivable",
 		"_test_walking_into_somebody_displaces_and_startles_them",
-		"_test_a_car_strikes_what_is_in_front_of_it_and_nothing_else",
 		"_test_the_car_that_struck_her_is_known_in_the_call_that_ends_the_day",
 		"_test_traffic_gives_way_at_a_crossing",
 	],
@@ -710,7 +709,7 @@ func _test_the_strike_box_never_crosses_the_kerb(t: TestRunner) -> void:
 ## A car's picture is a standing elevation rather than a top-down one, so its own canvas has to be
 ## anchored at the point on it that is the car's actual ground contact — the drawn content's bottom
 ## edge on the strike box's own southernmost point, which is `CarLook.body_anchor()`'s one
-## rule for all five views. This pins the two cardinal cases against `CarStrike`'s box, the
+## rule for all five views. This pins the two cardinal cases against the car's body, the
 ## shadow and the field, all of which are centred on the node and rotated onto the heading;
 ## `tests/test_car_views.gd` pins the same property for every sector, diagonals included, and pins
 ## that it does not jump at a sector boundary. Sampled the same way `Sprites.draw_standing` itself
@@ -908,30 +907,6 @@ func _test_walking_into_somebody_displaces_and_startles_them(t: TestRunner) -> v
 	# touched, was not pushed across and was announced to nobody.
 	t.check(not other.is_touched() and absf(other.global_position.x - other_from.x) < 1.0,
 			"passing somebody wide is free, which is what makes it a choice")
-
-## The lethal half. Checked directly rather than by walking a player into traffic, because the
-## interesting cases are the ones that must *not* fire.
-func _test_a_car_strikes_what_is_in_front_of_it_and_nothing_else(t: TestRunner) -> void:
-	RunCity.crowd(_city).use_focus(null)
-	RunCity.crowd(_city).start_day(1, _rng(1))
-	var car := _first_of(CrowdAgent.Kind.CAR)
-	t.check(car != null, "there is traffic on the roads")
-	if not car:
-		return
-	var forward := car.heading()
-	var across := Vector2(-forward.y, forward.x)
-	var at := car.global_position
-
-	var driving := car.speed()
-	t.check(CarStrike.hits(at, forward, driving, at), "standing where the car is ends the day")
-	t.check(not CarStrike.hits(at, forward, driving, at + forward * (Tuning.CAR_STRIKE_HALF_LENGTH + 4.0)),
-			"standing beyond its bumper does not")
-	t.check(not CarStrike.hits(at, forward, driving, at + across * (Tuning.CAR_STRIKE_HALF_WIDTH + 4.0)),
-			"and neither does standing beside it")
-
-	# A car halted at a zebra is scenery. Walking into one must never end the day, or giving
-	# way would be a trap rather than a courtesy.
-	t.check(not CarStrike.hits(at, forward, 0.0, at), "a car that has stopped cannot run anybody over")
 
 ## The strike ends the day in one synchronous call (`hard_fail_triggered`), and whoever ends the day
 ## asks the crowd which car it was in that call (`Crowd.car_that_struck_her()`), so a car is
