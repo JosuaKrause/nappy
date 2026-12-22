@@ -217,6 +217,28 @@
   "south_ahead": 1,
   "south_alone": 0
  },
+ "pixels of the long shadow that change from the still step": {
+  "east": {
+   "gone": 77,
+   "top": 69
+  },
+  "west": {
+   "gone": 83,
+   "top": 117
+  },
+  "north": {
+   "gone": 0,
+   "top": 3
+  },
+  "south_ahead": {
+   "gone": 99,
+   "top": 110
+  },
+  "south_alone": {
+   "gone": 94,
+   "top": 121
+  }
+ },
  "small pictures": 120,
  "their pixels": 98256,
  "their bytes in memory, four for a pixel": 393024,

@@ -8,35 +8,52 @@ the game changes.
 
 **Claim.** One round has 24 pictures of him, none larger than 29 by 33 pixels. Each holds only the pixels in which he shows, cut by the
 rim of the hole and by the rail, the barrier and the hose before him. Laid on the picture with nobody in the hole they give the whole
-render, but for at most 4 pixels in the see-through line round the site. **Limits.** The clips and `close.png` are put together from the
+render, but for at most 4 pixels in the see-through line round the site. **Limits.** The clips and the pictures of the street are put together from the
 art and are no capture of the game. Daylight only.
 
 The player on the first clip: "correct position -- assuming it passes the sneak test (you get hit by a car if you try to sneak past)
-otherwise looks good" (inbox #2572).
+otherwise looks good", and on two mock-ups with cones: "Cones on the road it is. draw one of them tipped over and it's perfect" (both
+inbox #2572). So a row of cones stands on the road beside the van.
 
 | Picture | What it shows |
 |---|---|
-| `at-the-games-size-2.webp` | A van on a street running across and one on a street running up, as large as on the screen, 17 seconds, one round each. Only the two workers move |
-| `three-times-as-large-2.webp` | The two holes side by side, the same 17 seconds |
-| `close.png` | The van on the street running across with the worker at his highest, three times as large as on the screen |
+| `at-the-games-size-3.webp` | A van on a street running across and one on a street running up, as large as on the screen, 17 seconds, one round each. Only the two workers move |
+| `three-times-as-large-3.webp` | The two holes side by side, the same 17 seconds |
+| `close-with-cones.png` | The van on the street running across with the worker at his highest, three times as large as on the screen |
+| `street.png` | The same two vans and one that faces down the screen, the site in front of its nose |
+| `cones.png` | The row of cones in the eight directions, three pixels for one of the game |
 | `strip-<view>.png` | Every step in one view, five pixels for one of the game |
 
 `empty/` has the picture of van and site with nobody in the hole, `worker/` the worker as `<view>_<step>.png`, and `measures.json` where
-the top left corner of each lies on the picture.
+the top left corner of each lies on the picture. `models/1.00/repair_van_cones/` has the row of cones with its long shadow, in the form
+the van's folder has, and `cones.json` what it covers of the ground.
 
-## Where the vans stand
+## Where the vans stand, and their cones
 
-Not where the pictures of #2316 have them (`quiet-bunny-sewer-repair-van-real-size-2026-12-21/`), in the middle of their sidewalks. The
-player's rule is that somebody who tries to sneak past a parked van on the side of the road is hit by a car. By the note on inbox #2572,
-12 pixels lower than the middle, as the first clip had it, leaves her 1.5 pixels out of a car's way, and so does the middle on a street
-running up, by more. So:
+On a street running across the van stands 12 pixels lower than the middle of the upper sidewalk, and on one running up in the middle.
+The pictures of #2316 (`quiet-bunny-sewer-repair-van-real-size-2026-12-21/`) have it in the middle on both, which the player called "the
+wrong position" on the street running across.
 
-| Street | The van stands | Left between its site and the road |
-|---|---|---|
-| Running across, upper sidewalk | 14 pixels lower than the middle | 2.9 |
-| Running up, right sidewalk | 9 pixels closer to the road than the middle | 1.2 |
+The player's rule is that somebody who tries to sneak past a parked van on the side of the road is hit by a car. By the note on inbox
+#2572 the van alone does not do that there: pressed against it she is 7.5 pixels past the curb on a street running across and 1.2 on one
+running up, and is hit from 9.0 and 8.6 on. Moved to the curb it would, but there it "leaves a gap on the other side vertically and
+horizontally it is parked on the curbstone" (the player, same note). With the cones, by the same reckoning, she is about 19 and 22 past
+it. That is worked out and not played.
 
-Van and site are one picture, so the site goes along. The distances to a car are the note's and are not measured here.
+| The row of cones | |
+|---|---|
+| How many, and how long | 7 on 191.8 pixels, along van and site, which are 196 |
+| How far out into the road | 8.0 pixels of ground, from the curb on; 5.1 of the picture on a street running across |
+| The widest gap between two | 23.0 pixels of ground, 14.8 of the picture on a street running up; she needs 28 |
+| A cone, high | 16.4 pixels, the van's own cone at nine tenths of its size, so that the row is not wider than 8 |
+| The tipped one | The third from the rear, along the curb, its tip the way the cars drive |
+
+A car on a street running up passes 3 pixels beside the row. **A vehicle as wide as the mail truck does not**: its box is 4.8 pixels from
+the curb there, and it would drive over the cones. On a street running across it passes them.
+
+The row is a picture of its own, laid on the edge of the road beside the middle of van and site, so it does not depend on where the van
+stands on its sidewalk. Heading up, the tipped cone's tip points to the rear of the van and not to its nose: seen from its foot, the
+foot hides the rest of it. It covers the same ground either way.
 
 ## What he does
 
@@ -86,17 +103,25 @@ change draws one small picture and never the van.
 
 `worker.py` runs the van's own scripts, so the camera, the light and the lines are theirs, and gives the van's worker another pose and
 depth: his size is unchanged. It renders only the part of the picture round the hole. `steps.py cut` stops when the still step is more
-than one step of 255 off the van's own picture there.
+than one step of 255 off the van's own picture there. `cones.py` stands the cone of the van's site in a row, and stops when the row
+reaches further than 8 pixels into the road.
+
+A second run of `worker.py` was stopped after 84 pictures, all of the three views with the site behind the van among them: 82 were the
+same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
 
 ## What looks weak
 
 - The upper ring of the rail crosses his hat at his highest, and the near bar of the barrier his chest or chin on the way.
 - Heading right or left the wrench is a few pixels of steel and red, and seen from behind he hides it.
 - His shadow does not move.
+- Heading right, on the lower sidewalk of a street running across, the van stands between the viewer and its cones and should hide most
+  of them. No picture has it, since where the van stands there is not decided.
+- On the street running across the last cone of the row stands before a cone of the site.
 
 ## Tried and left
 
-- The vans 12 pixels lower and in the middle: the first clips, at `652b13ea7b6205fb68d8b53129ad7c75a899567e`.
+- The vans without cones, at the same places: the first clips, at `652b13ea7b6205fb68d8b53129ad7c75a899567e`.
+- The vans at the curb, 14 pixels lower and 9 closer to the road, without cones: `842642875280ef79261b85d48c68c936abb1978d`.
 - Laying him on the van's own picture, with him in it: where he goes down the street behind him has to show, which nothing laid on top gives.
 - His highest 1.6 pixels higher: the ring of the rail lay over his eyes.
 - The dark gloves of the van's worker: a hand on the rim was not seen. In every step but `still` they are leather.
@@ -113,8 +138,14 @@ here=docs/evidence/silver-alpaca-the-worker-goes-up-and-down-2026-12-21
 worker() { blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/worker.py -- --out DIR/worker "$@"; }
 worker
 worker --shadow --step still --step gone --step top
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/cones.py -- --out DIR/cones
+row=models/1.00/repair_van_cones
+mkdir -p $here/$row/shadow
+cp DIR/cones/repair_van_cones/shadow/repair_van_cones_*.png $here/$row/shadow/
+cp $(ls DIR/cones/repair_van_cones/*.png | grep -v -e _body -e _wheels) DIR/cones/repair_van_cones/report.json $here/$row/
+cp DIR/cones/cones.json $here/
 uv run python $here/steps.py cut --renders DIR/worker
 uv run python $here/steps.py show --evidence DIR/all/docs/evidence --parts DIR/parts/docs/evidence
 ```
 
-The renders take about half an hour.
+The renders take about an hour while others run on the machine.
