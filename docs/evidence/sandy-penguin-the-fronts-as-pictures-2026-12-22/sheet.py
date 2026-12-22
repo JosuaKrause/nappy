@@ -123,7 +123,7 @@ def main():
     blocks = []
     for title, today, new in ROWS:
         before = laid(today, options.today, "@1x", SPLIT - 2 * GAP)
-        after = laid(new, FAMILY, "", 600 if new[0].startswith("shop_bread") else WIDE - SPLIT - 2 * GAP)
+        after = laid(new, FAMILY, "", 600 if new[0] == "shop_bread" else WIDE - SPLIT - 2 * GAP)
         block = Image.new("RGBA", (WIDE, max(before.height, after.height) + 18 + 2 * GAP), WALL)
         ImageDraw.Draw(block).rectangle((0, 0, WIDE, 16), fill=PAPER)
         ImageDraw.Draw(block).text((GAP, 3), f"{title}: today", fill=INK)
