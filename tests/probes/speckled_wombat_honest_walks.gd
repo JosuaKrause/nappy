@@ -13,7 +13,8 @@ extends RefCounted
 ## in `TRY_SECONDS`), and `through`: the ticks a car stood or drove on her ground with nothing happening. `PROBE_SEEDS`,
 ## `PROBE_DAYS` and `PROBE_WAYS` (comma-separated) choose the cities, days and ways, `PROBE_TRIES` the tries of each. Cars
 ## that stand stop her where the code has them solid, and she walks round them, behind them first. Every strike has a
-## `HONEST_WALK_STRIKE` line with the car and its street, and every stuck try a `HONEST_WALK_STUCK` one.
+## `HONEST_WALK_STRIKE` line with the car and its street, and every stuck try a `HONEST_WALK_STUCK` one. `PROBE_TRACE=1`
+## prints every tick's cars near her.
 ##
 ## Run it with `tools/test.sh probes/speckled_wombat_honest_walks.gd`.
 
@@ -121,11 +122,14 @@ func _try(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: String, tally:
 			going = here.direction_to(goal)
 			her._facing = going if going != Vector2.ZERO else her._facing
 			var next := here + going * minf(Tuning.WALK_SPEED * STEP, here.distance_to(goal))
-			if _solid and _into_a_standing_car(crowd, here, next):
-				next = _round_the_car(crowd, here, line)
+			if _solid and _into_a_standing_car(crowd, here, next, her._facing):
+				next = _round_the_car(crowd, here, line, her._facing)
 			her.global_position = next
 		her.velocity = going * Tuning.WALK_SPEED
+		var before := _the_cars_near(crowd, her) if OS.get_environment("PROBE_TRACE") != "" else ""
 		crowd._physics_process(STEP)
+		if before != "":
+			print("HONEST_WALK_TRACE %d her=%s going=%s | %s" % [tick, her.global_position, going, before])
 		if _strikes > 0:
 			tally["struck"] += 1
 			_print_the_strike(crowd, her, ends, way, tick)
@@ -140,6 +144,18 @@ func _try(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: String, tally:
 	print("HONEST_WALK_STUCK way=%s her=%s from=%s to=%s set_off=%s" % [way, her.global_position.round(), ends[0].round(),
 			ends[1].round(), set_off])
 
+## Every car within 90px of her: where it is, its speed and each part of her from it, ahead and to its side.
+func _the_cars_near(crowd: Crowd, her: Stroller) -> String:
+	var told := ""
+	for agent in crowd.agents():
+		if agent.lane().kind() != CrowdAgent.Kind.CAR or agent.global_position.distance_to(her.global_position) > 90.0:
+			continue
+		told += "%d at %s speed %.1f:" % [agent.get_index(), agent.global_position, agent.speed()]
+		for part: Vector2 in [her.global_position, her.global_position + her._facing * Tuning.PLAYER_BODY_RADIUS]:
+			told += " %s" % (part - agent.global_position).rotated(-agent.heading().angle()).snapped(Vector2(0.1, 0.1))
+		told += "; "
+	return told
+
 ## Whether the light by her crosswalk has just turned green for the arm she walks along.
 func _the_light_turns_for_her() -> bool:
 	var green := _signals.green_for(_junction, false)
@@ -147,7 +163,7 @@ func _the_light_turns_for_her() -> bool:
 	return green and _was_red
 
 ## A step along the side of the car that stands in her way, toward its back where that is free, or none.
-func _round_the_car(crowd: Crowd, here: Vector2, line: Vector2) -> Vector2:
+func _round_the_car(crowd: Crowd, here: Vector2, line: Vector2, faces: Vector2) -> Vector2:
 	var nearest: CrowdAgent = null
 	for agent in crowd.agents():
 		if agent.lane().kind() == CrowdAgent.Kind.CAR and (nearest == null
@@ -156,7 +172,7 @@ func _round_the_car(crowd: Crowd, here: Vector2, line: Vector2) -> Vector2:
 	var aside := line.orthogonal() * (-1.0 if line.orthogonal().dot(nearest.heading()) > 0.0 else 1.0)
 	for way: Vector2 in [aside, -aside]:
 		var next := here + way * Tuning.WALK_SPEED * STEP
-		if not _into_a_standing_car(crowd, here, next):
+		if not _into_a_standing_car(crowd, here, next, faces):
 			return next
 	return here
 
@@ -170,19 +186,29 @@ func _print_the_strike(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: S
 			tick, "across" if absf(ends[0].x - ends[1].x) > 1.0 else "along", GameEnums.StreetKind.keys()[kind], car.speed(),
 			car.is_turning(), her.global_position.round(), ends[0].round(), ends[1].round(), car.global_position.round(), car.heading()])
 
-func _into_a_standing_car(crowd: Crowd, here: Vector2, next: Vector2) -> bool:
-	var gap := _nearest_gap(crowd, next, true)
-	return gap < 0.0 and gap < _nearest_gap(crowd, here, true)
+## Whether that step takes her body, or her stroller pushed the way she `faces`, into a car that stands or the back of one.
+func _into_a_standing_car(crowd: Crowd, here: Vector2, next: Vector2, faces: Vector2) -> bool:
+	var pram := faces * Tuning.PLAYER_BODY_RADIUS
+	for part: Array in [[Vector2.ZERO, Tuning.PLAYER_BODY_RADIUS], [pram, Stroller.PRAM_BODY_RADIUS]]:
+		var off: Vector2 = part[0]
+		var radius: float = part[1]
+		var gap := _nearest_gap(crowd, next + off, true, radius)
+		if gap < 0.0 and gap < _nearest_gap(crowd, here + off, true, radius):
+			return true
+	return false
 
-## How near her body is to the nearest car's ground; only the standing ones where `standing`.
-func _nearest_gap(crowd: Crowd, here: Vector2, standing: bool) -> float:
+## How near ground `radius` round `here`, her body's if not said, is to the nearest car's; where `standing`, only
+## to one that stops her: that stands, or whose back it is.
+func _nearest_gap(crowd: Crowd, here: Vector2, standing: bool, radius := Tuning.PLAYER_BODY_RADIUS) -> float:
 	var least := INF
 	for agent in crowd.agents():
-		if agent.lane().kind() != CrowdAgent.Kind.CAR or (standing and agent.speed() > 1.0):
+		if agent.lane().kind() != CrowdAgent.Kind.CAR:
 			continue
 		var local := (here - agent.global_position).rotated(-agent.heading().angle())
+		if standing and agent.speed() > 1.0 and local.x > -SPINE - ROUND:
+			continue
 		local.x -= clampf(local.x, -SPINE, SPINE)
-		least = minf(least, local.length() - ROUND - Tuning.PLAYER_BODY_RADIUS)
+		least = minf(least, local.length() - ROUND - radius)
 	return least
 
 ## Whether no car would come within a car's length of her way over while she walks it, each driving on as it does.

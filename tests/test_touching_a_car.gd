@@ -36,6 +36,8 @@ func run(t: TestRunner) -> void:
 		await _test_a_car_drives_into_her(t, crowd, map, street, lane)
 		for beside: Vector2 in [Vector2(60.0, 0.0), Vector2(41.0, 0.0), Vector2(0.0, 29.5), Vector2(0.0, -29.5)]:
 			await _test_a_standing_car_does_not_set_off(t, crowd, map, street, lane, beside)
+		for beside: float in [82.0, -82.0]:
+			await _test_a_standing_car_waits_while_she_walks_into_its_side(t, crowd, map, street, lane, beside)
 		await _test_a_car_sets_off_with_her_at_its_back(t, crowd, map, street, lane)
 		await _test_a_car_does_not_turn_round_onto_her(t, crowd, map, street, lane)
 		EventBus.hard_fail_triggered.disconnect(_on_hard_fail)
@@ -44,13 +46,13 @@ func run(t: TestRunner) -> void:
 func _on_hard_fail(reason: String) -> void:
 	_fails.append(reason)
 
-## A car of the run's own on the carriageway of `street`, going down it at `speed`, in a crowd of
+## A car of the run's own on the carriageway of `street`, `tile` tiles into it, going down it at `speed`, in a crowd of
 ## nobody else (a day started and emptied, as the rig's other suites do).
-func _a_car(crowd: Crowd, map: CityMap, street: Vector2i, lane: int, speed: float) -> CrowdAgent:
+func _a_car(crowd: Crowd, map: CityMap, street: Vector2i, lane: int, speed: float, tile := 2) -> CrowdAgent:
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
 	return _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, street.x, lane,
-			float(street.y + 2) * Tuning.TILE_SIZE, 1.0, true, Lattices.up().sidewalk_lanes(), speed)
+			float(street.y + tile) * Tuning.TILE_SIZE, 1.0, true, Lattices.up().sidewalk_lanes(), speed)
 
 func _rng() -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -153,6 +155,22 @@ func _test_a_standing_car_does_not_set_off(t: TestRunner, crowd: Crowd, map: Cit
 	her.global_position += car.heading().orthogonal() * 200.0
 	await _nearest_over(t, car, her, 60, false)
 	t.check(car.speed() > 0.0, "and it sets off once she is out of its way")
+	_done_with(crowd, her)
+
+## A standing car, free to go once she is on her way to its side, does not begin to move as she gets there. In the middle
+## of the block, since near a crosswalk it stands for somebody who walks to the road.
+func _test_a_standing_car_waits_while_she_walks_into_its_side(t: TestRunner, crowd: Crowd, map: CityMap,
+		street: Vector2i, lane: int, beside: float) -> void:
+	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x, 6)
+	car.lane().ease_speed_toward(0.0, 1000.0)
+	var her := _her_beside(t, crowd, car, Vector2(0.0, beside))
+	var stood := car.global_position
+	_steer(Vector2(0.0, -signf(beside)).rotated(car.heading().angle()), false)
+	await _nearest_over(t, car, her, 8, true)
+	var least := await _nearest_over(t, car, her, 40, false)
+	t.check(_fails.is_empty() and car.global_position.distance_to(stood) < 0.5 and least < VehicleTouch.TOUCHES_WITHIN,
+			"a standing car waits for her as she walks into its side, %.0fpx to its side (moved %.1fpx, %.2fpx apart)"
+			% [beside, car.global_position.distance_to(stood), least])
 	_done_with(crowd, her)
 
 func _test_a_car_sets_off_with_her_at_its_back(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i,

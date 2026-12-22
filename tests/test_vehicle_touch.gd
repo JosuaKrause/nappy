@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_every_side_moving_and_standing(t)
 	_test_the_pram_is_her_ground(t)
 	_test_any_motion_moves(t)
+	_test_she_walks_into_its_side_and_not_into_its_back(t)
 	_test_the_way_to_her_is_the_touch_asked_along_it(t)
 	_test_no_way_of_hers_is_quicker_than_the_least_time(t)
 	_test_her_stroller_turned_away_gives_the_car_longer(t)
@@ -67,6 +68,33 @@ func _test_the_pram_is_her_ground(t: TestRunner) -> void:
 func _test_any_motion_moves(t: TestRunner) -> void:
 	t.check(VehicleTouch.moves(Tuning.CAR_STRIKE_MIN_SPEED * 0.5), "a car that creeps moves")
 	t.check(not VehicleTouch.moves(0.0), "a car that stands does not")
+
+## A standing vehicle sees her come as far off as she goes in `VehicleTouch.SEES_HER_COME`: at its side and its nose, and
+## round its rear corner while she touches its back; not where she goes past it, away from it or straight at its back.
+func _test_she_walks_into_its_side_and_not_into_its_back(t: TestRunner) -> void:
+	var touch := VehicleTouch.new(GroundShape.segment(11.0, 15.0))
+	var clear := SIDE + BODY
+	var walks := Tuning.WALK_SPEED * VehicleTouch.SEES_HER_COME
+	# Where she is along its heading and beside it, how she goes, and whether she walks into it.
+	var ways := {
+		"at its side from as far as she walks": [Vector2(0.0, clear + walks - 4.0), Vector2.UP * Tuning.WALK_SPEED, true],
+		"at its side from further off": [Vector2(0.0, clear + walks + 4.0), Vector2.UP * Tuning.WALK_SPEED, false],
+		"at its side from further off, running": [Vector2(0.0, clear + walks + 4.0), Vector2.UP * Tuning.RUN_SPEED, true],
+		"at its nose": [Vector2(HALF + BODY + 20.0, 0.0), Vector2.LEFT * Tuning.WALK_SPEED, true],
+		"away from its side": [Vector2(0.0, clear + 4.0), Vector2.DOWN * Tuning.WALK_SPEED, false],
+		"nowhere, near its side": [Vector2(0.0, clear + 4.0), Vector2.ZERO, false],
+		"along beside it": [Vector2(-40.0, clear + 10.0), Vector2.RIGHT * Tuning.WALK_SPEED, false],
+		"at its back": [Vector2(-HALF - BODY - 2.0, 0.0), Vector2.RIGHT * Tuning.WALK_SPEED, false],
+		"round its rear corner": [Vector2(-HALF - 4.0, SIDE + 11.0), Vector2(0.8, -0.6) * Tuning.WALK_SPEED, true],
+	}
+	for heading in HEADINGS:
+		for what: String in ways:
+			var at: Vector2 = ways[what][0]
+			var going: Vector2 = ways[what][1]
+			var into: bool = ways[what][2]
+			var her := HerGround.new(CENTRE + at.rotated(heading.angle()))
+			t.check(touch.she_walks_into_it(CENTRE, heading, her, going.rotated(heading.angle())) == into,
+					"a vehicle heading %s and somebody who walks %s: %s" % [heading, what, into])
 
 func _test_the_way_to_her_is_the_touch_asked_along_it(t: TestRunner) -> void:
 	const STEP := 0.25

@@ -230,8 +230,8 @@ func _test_a_car_turning_round_back_at_her_does_not_set_off(t: TestRunner) -> vo
 				"a car that would turn round on a road of %.0fpx and come back at her 60px behind it stands (moves %.2fs)"
 				% [street.road_px(), met["moves"]])
 
-## **The cars of the events keep the same contract**, the patrol car, the fire truck and the unmarked van
-## (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's
+## **The cars of the events keep the same contract**, the patrol car, the fire truck, the army truck and the unmarked
+## van (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's
 ## streets and of the player's, each warns her at least as long before its strike as she needs to walk the road.
 ## The van is its row without the man it pulls up to let out and the notice it does so on, so that it drives on.
 func _test_an_events_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
@@ -241,7 +241,8 @@ func _test_an_events_car_driven_at_her_warns_her_in_time(t: TestRunner) -> void:
 		van.hunt(null)
 		van.hunting(null)
 		van.notice(null)
-		for row: EventDef in [Shipped.rows().by_id("police_patrol"), Shipped.rows().by_id("fire_truck"), van.build()]:
+		for row: EventDef in [Shipped.rows().by_id("police_patrol"), Shipped.rows().by_id("fire_truck"),
+				Shipped.rows().by_id("military_convoy"), van.build()]:
 			for vertical: bool in [true, false]:
 				var street := lattice.streets(vertical)
 				var along := lattice.cross_streets(vertical).end_px(3) + lattice.cross_streets(vertical).block() * Tuning.TILE_SIZE * 0.5

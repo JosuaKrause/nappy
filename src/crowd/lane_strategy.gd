@@ -264,7 +264,7 @@ func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 ## **The crowd found her near it** (`Crowd._meet_the_player()`), standing on `_her` ground, where her road's horn is
 ## `_seconds` long, on the road herself or off it: told before it is asked whether it sounds its horn, for a kind that
 ## answers to her by what it does next. Nothing, for a kind that does not.
-func find_her(_her: HerGround, _seconds: float, _on_the_road: bool) -> void:
+func find_her(_her: HerGround, _going: Vector2, _seconds: float, _on_the_road: bool) -> void:
 	pass
 
 ## Whether touching it where `_her` ground is ends the day: never, for a kind that is no vehicle.

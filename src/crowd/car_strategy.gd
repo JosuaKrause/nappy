@@ -496,16 +496,18 @@ func _stand_for_her(wanted: float) -> float:
 ## whether it sounds its horn, which is the touch alone where she is off the road (`on_the_road`). Noted for its next
 ## give-way (`_stand_for_her()`) where its way touches her within that reach, unless it is speeding up already. Where its
 ## way does not, beside its path or past where a turn takes it off its line, she is no reason to stand: it drives past
-## her, or turns away from her. Counted from its middle, the horn's way is half a car more than its nose's.
+## her, or turns away from her. **A car that stands stays standing too while she walks into its side**, `going` as she does
+## (`VehicleTouch.she_walks_into_it()`). Counted from its middle, the horn's way is half a car more than its nose's.
 ##
 ## Overrides LaneStrategy.find_her.
-func find_her(her: HerGround, seconds: float, on_the_road: bool) -> void:
+func find_her(her: HerGround, going: Vector2, seconds: float, on_the_road: bool) -> void:
 	var reach := travel_speeding_up(seconds, _mover.speed(), _lane.cruise_speed())
 	_way_to_her = _way_to(her, reach, VehicleTouch.TOUCHES_WITHIN)
 	_way_to_horn = _way_to(her, reach, HORN_BAND) if on_the_road else _way_to_her
 	_horn_from_its_middle = _way_to_horn + nose
 	var stepped_in := _mover.speed() < Tuning.CAR_STRIKE_MIN_SPEED and _way_to_her <= nose
-	_stands_for_her = _way_to_her <= reach and (not _speeding_up or stepped_in)
+	_stands_for_her = _way_to_her <= reach and (not _speeding_up or stepped_in) \
+			or not VehicleTouch.moves(_mover.speed()) and _touch.she_walks_into_it(_mover.position, _mover.heading(), her, going)
 	_found = her
 
 ## **Whether it ends the day**, with `her` where she is now: it moves, and she touches its front or its side

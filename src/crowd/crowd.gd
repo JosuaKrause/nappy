@@ -1458,7 +1458,7 @@ func _meet_the_player() -> void:
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, her):
 			return
 		if distance <= _horn_watch:
-			its_lane.strategy().find_her(her, horn_time, on_the_road)
+			its_lane.strategy().find_her(her, _player.velocity, horn_time, on_the_road)
 			closing = _horn(agent, here, horn_time) or closing
 
 	if shove != Vector2.ZERO:

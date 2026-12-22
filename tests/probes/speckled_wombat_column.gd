@@ -3,7 +3,7 @@ extends "res://tests/probes/minty_quail_crowd_yields.gd"
 ## (`ResistanceHappenings._send_the_column()`) while she does one of these, level with her doorstep:
 ##
 ## - `beside it, stroller over the curb` and `beside it, along the curb`: she stands with her middle 2px from the edge;
-## - `before it, stays`: she stands in its lane and does not move, which nobody owes her a way out of;
+## - `before it, stays`: she stands in its lane from before its badge and does not move;
 ## - `before it, walks off`: the same, and walks to the nearer curb once a truck warns her;
 ## - `crosses at the badge`: she walks over the road from the moment the column's badge is up;
 ## - `between two, walks` and `between two, runs`: she steps off the curb as the first truck's tail is past her;
@@ -47,7 +47,7 @@ func _the_column(city: City, director: ResistanceDirector, player: Stroller, lab
 			tally.erase("warned")
 		print("COLUMN_JSON " + JSON.stringify({"seed": label["seed"], "way": way}.merged(tally)))
 
-func _a_try(city: City, director: ResistanceDirector, player: Stroller, way: String, turn: int, tally: Dictionary) -> void:
+func _a_try(city: City, director: ResistanceDirector, player: Stroller, way: String, turn: int, tally: Dictionary, lane := INF) -> void:
 	var map := city.map()
 	var spine := map.lattice().up()
 	var corridor := map.main_road_corridor()
@@ -59,6 +59,9 @@ func _a_try(city: City, director: ResistanceDirector, player: Stroller, way: Str
 	var over := Vector2.RIGHT if from_low else Vector2.LEFT
 	var start := Vector2(curb, level)
 	var goal := Vector2(high + 24.0 if from_low else low - 24.0, level)
+	if lane < INF:
+		start = Vector2(lane, level)
+		goal = Vector2(low - 24.0 if lane - low < high - lane else high + 24.0, level)
 	_stand(city, player, start)
 	player._facing = Vector2.DOWN if way == "beside it, along the curb" else over
 	player.velocity = Vector2.ZERO
@@ -80,11 +83,13 @@ func _a_try(city: City, director: ResistanceDirector, player: Stroller, way: Str
 				trucks.append(item as EventInstance)
 		if trucks.size() == Tuning.COLUMN_TRUCKS and not placed:
 			placed = true
-			if way.begins_with("before it"):
-				start = Vector2(trucks[0].global_position.x, level)
-				_stand(city, player, start)
-				goal = Vector2(low - 24.0 if start.x - low < high - start.x else high + 24.0, level)
-				player._facing = Vector2.RIGHT if goal.x > start.x else Vector2.LEFT
+			if way.begins_with("before it") and lane == INF:
+				# Which lane is theirs shows once they are there: once more, with her in it from the start.
+				var theirs := trucks[0].global_position.x
+				_take_out(city, before)
+				tally["tries"] -= 1
+				_a_try(city, director, player, way, turn, tally, theirs)
+				return
 		var passed := 0
 		var struck := false
 		for truck in trucks:

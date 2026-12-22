@@ -61,6 +61,38 @@ func side_touched(at: Vector2, heading: Vector2, her: HerGround) -> Touched:
 func ends_the_day(at: Vector2, heading: Vector2, speed: float, her: HerGround) -> bool:
 	return moves(speed) and side_touched(at, heading, her) == Touched.FRONT_OR_SIDE
 
+## How long before she touches it a vehicle that stands has to see her come, in seconds: long enough for somebody walking
+## into its side to see it move and stop.
+const SEES_HER_COME := 0.6
+
+## **Whether she walks into its front or its side within `SEES_HER_COME`**, standing at `at` along `heading`, with her going
+## on at `going`: it stops her there as a wall does, and she slides along its back round its corner. A vehicle that
+## stands does not set off then, or she would touch the side of one that has only just begun to move.
+func she_walks_into_it(at: Vector2, heading: Vector2, her: HerGround, going: Vector2) -> bool:
+	if not moves(going.length()) or is_out_of_reach(at, her, going.length() * SEES_HER_COME, TOUCHES_WITHIN):
+		return false
+	var walked := her
+	for _step in WALKS_IN_STEPS:
+		walked = _pushed_off(at, heading, walked.moved_to(walked.middle() + going * (SEES_HER_COME / WALKS_IN_STEPS)))
+		if side_touched(at, heading, walked) == Touched.FRONT_OR_SIDE:
+			return true
+	return false
+
+## The steps `she_walks_into_it()` walks her in, each shorter than she is wide.
+const WALKS_IN_STEPS := 10
+
+## The same ground with her moved off the vehicle's, straight out from the part of it she went into.
+func _pushed_off(at: Vector2, heading: Vector2, her: HerGround) -> HerGround:
+	var off := her
+	for i in her.circles().size():
+		var circle := off.circles()[i]
+		var local := _seen_from(at, heading, circle)
+		var into := _gap_to(local, circle.z)
+		if into < 0.0:
+			var out := (local - Vector2(clampf(local.x, -_spine, _spine), 0.0)).normalized()
+			off = off.moved_to(off.middle() - out.rotated(heading.angle()) * into)
+	return off
+
 ## **How far it drives straight on before its front or side comes within `within` px of her**, or `INF` for never:
 ## nothing where it is that near already, never for somebody behind its rear end. At `TOUCHES_WITHIN` it is how far it
 ## goes before it touches her, and further out the band of a horn.

@@ -45,7 +45,7 @@ extends EventBehaviour
 ##   standing behind a car driving away from her into one standing in front of it, struck with none
 ##   of the warning she is owed (minty-hedgehog).
 ## - **A car that has stood drives on only once she is out of its way**: it goes on standing while she
-##   touches it anywhere but at its back or is in its way within its warning, so it never pulls away into her; one that
+##   touches it anywhere but at its back, walks into its side or is in its way within its warning, so it never pulls away into her; one that
 ##   stood for its men goes on standing while she is in its lane within the radius it stopped for
 ##   her at, which can reach past its warning (`stand_for_her()`).
 ## - **It gives way where the crowd's cars do** (`_room_to_its_line()`): short of a zebra she is
@@ -182,7 +182,7 @@ func check(ends_its_route: bool) -> bool:
 	var now := gap_to_her(to, departing)
 	var into_her := now < DRIVEN_CLEARANCE and now < _was - 0.001
 	var in_its_way := _standing and sets_off \
-			and (_ahead_before or _stood_for_her_ahead(at))
+			and (_ahead_before or _stood_for_her_ahead(at) or _she_walks_into_it(at))
 	var turns := not departing.is_equal_approx(_heading_was)
 	var turns_onto_her := sets_off and _known and not _ahead_before and turns \
 			and meets_her(to, departing, _where.at(), _warning)
@@ -206,6 +206,10 @@ func check(ends_its_route: bool) -> bool:
 	_standing = not _drove_into_her
 	_moves = _drove_into_her
 	return false
+
+## Whether she walks into its front or its side where it stands at `at` (`VehicleTouch.she_walks_into_it()`).
+func _she_walks_into_it(at: Vector2) -> bool:
+	return _known and _touch != null and _touch.she_walks_into_it(at, _heading_was, _where.ground(), _where.going())
 
 ## Whether she is in its lane ahead of it at `at`, within the radius it stopped for her at, when it
 ## stood for its men (`stand_for_her()`): asked as the step is checked, since the stop for her can
