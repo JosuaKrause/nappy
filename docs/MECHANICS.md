@@ -1054,10 +1054,12 @@ opens it), with no flag.
   the patch below never parks it before the view has it. A roll is drawn along the stretch of its
   street the rolled car is in the view from at its second (`CrowdField.seat_within()`: the view's own
   length, moved back by what the car drives until then), so a few rolls find a spot however long the
-  blocks are. **Kept coming**: each tick the crowd lets go
-  of one seated car that nobody sees and will not see within two seconds, and seats a fresh one
-  out of sight (`CAR_UNSEEN_ROOM` outside the view) where it will be in view within two seconds
-  (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
+  blocks are. **Kept coming**: each tick the crowd looks
+  for one new place, for one seated car that nobody sees and will not see within two seconds: out of
+  sight (`CAR_UNSEEN_ROOM` outside the view) and where a car will be in view within two seconds. Found,
+  the old car goes and a fresh one is seated there; not found, that was the tick's one look all the
+  same, since a look costs a tick the most when every roll is refused, which is nearly always while
+  the view closes on her home (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
   within three car gaps of another car in its lane is refused, so the next resolve moves nothing a
   player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
   view, and every place a car could drive to it from in the time left, at the fastest a car goes and
