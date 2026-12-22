@@ -333,13 +333,14 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 	view.look_at(_world_shown(Vector2(2000.0, 0.0)))
 	var at := Vector2(0.0, 180.0)
 	var open: Array[Vector2i] = [Vector2i(0, 20)]
-	var windows: Dictionary[Vector2i, Vector2] = {}
+	var windows: Dictionary[Vector2i, Rect2] = {}
+	var a_tile := Vector2(BuildingFacade.TILE, BuildingFacade.TILE)
 	for col in 20:
 		for row: int in [1, 2]:
-			windows[Vector2i(col, row)] = Vector2(col, -row - 1) * BuildingFacade.TILE
+			windows[Vector2i(col, row)] = Rect2(Vector2(col, -row - 1) * BuildingFacade.TILE, a_tile)
 	var fronts := FakeCityFronts.new()
 	fronts.behind = BuildingFacade.new(at + Vector2(-16.0, -16.0), 3, 5, open) \
-			.with_windows(windows, false).with_an_entrance(BuildingFacade.TILE)
+			.with_windows(windows, [] as Array[Vector2i]).with_an_entrance(Rect2(Vector2(1.0, -1.0) * BuildingFacade.TILE, a_tile))
 	# What the front draws, from a fire before the same front drawn on real frames in the window's own
 	# tree: every picture it tells its drawer to paint, fire and smoke, merged, in its own space.
 	var reference := await DrawnEvent.stand(t, def, false, null, null, at, Vector2.RIGHT, null, fronts)

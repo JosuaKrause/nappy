@@ -325,18 +325,19 @@ func _test_soot_under_the_ledge_ends_on_it(t: TestRunner) -> void:
 			"nothing but its stone stands over the ledge of a burnt portico on a house of one floor")
 	t.check(_reach_of(CityKit.portico(true), 1).position.y < bare, "and its soot is for a floor over it")
 
-## How bright a part's picture is where one sees into the house, the mean over its openings.
-func _brightness_inside(part: CityKit.Part) -> float:
+## How bright a part's picture is where one sees into the house, the mean over each of its openings by itself: a
+## shop whose door is dark and whose window is lit is no dark shop.
+func _brightness_inside(part: CityKit.Part) -> Array[float]:
 	var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
-	var sum := 0.0
-	var count := 0
-	for hole in part.openings():
-		var here := Rect2i(Rect2(hole.position + part.ground_point(), hole.size))
-		for y in range(here.position.y, here.end.y):
-			for x in range(here.position.x, here.end.x):
+	var found: Array[float] = []
+	for opening in part.openings():
+		var seen := Rect2i(Rect2(opening.position + part.ground_point(), opening.size))
+		var sum := 0.0
+		for y in range(seen.position.y, seen.end.y):
+			for x in range(seen.position.x, seen.end.x):
 				sum += image.get_pixel(x, y).get_luminance()
-				count += 1
-	return sum / count
+		found.append(sum / seen.get_area())
+	return found
 
 ## With the power out each part that has a lamp is darker inside, stands where it stood and leaves the same
 ## openings, and a part with none stays the picture it is.
@@ -362,7 +363,11 @@ func _test_the_power_out_puts_out_every_light(t: TestRunner) -> void:
 			dark.append(CityKit.her_door(open, sealed, true))
 	for index in lit.size():
 		var name := _name_of(dark[index])
-		t.check(_brightness_inside(dark[index]) < _brightness_inside(lit[index]), "%s has its lamps off" % name)
+		var without := _brightness_inside(dark[index])
+		var with := _brightness_inside(lit[index])
+		for opening in with.size():
+			t.check(without[opening] < with[opening], "%s has its lamps off in opening %d (%.3f, %.3f)"
+					% [name, opening, without[opening], with[opening]])
 		t.check(_drawn(dark[index]) == _drawn(lit[index]) and dark[index].openings() == lit[index].openings()
 				and dark[index].sheet_places() == lit[index].sheet_places(),
 				"%s stands where the lit one does" % name)

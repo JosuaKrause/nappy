@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_a_covered_column_parts_the_fire(t)
 	_test_a_lower_roof_before_the_front_has_no_flame_over_it(t)
 	_test_a_front_of_wide_bays_burns_where_its_windows_are(t)
+	_test_a_tall_window_burns_beside_an_ordinary_one(t)
 	_test_the_loops_run_round_and_out_of_step(t)
 
 ## A front `cols` wide and `wall` high under `roof` rows of roof, with a door in column `door` (none
@@ -45,22 +46,34 @@ static func _front(cols: int, wall: int, roof := 4, door := -1, shops := false, 
 	if runs.is_empty():
 		runs = [Vector2i(0, cols)]
 	var lifted := 2.0 if door >= 0 or shops else 0.0
-	var windows: Dictionary[Vector2i, Vector2] = {}
+	var windows: Dictionary[Vector2i, Rect2] = {}
 	for run in runs:
 		for col in range(run.x, run.y):
 			for row in range(1 if wall > 1 else 0, wall):
-				windows[Vector2i(col, row)] = Vector2(col * TILE,
-						-(row + 1) * TILE - (lifted if row == 1 else 0.0))
-	var front := BuildingFacade.new(Vector2.ZERO, wall, roof, runs).with_windows(windows, tall) \
+				windows[Vector2i(col, row)] = _opening_at(Vector2(col * TILE,
+						-(row + 1) * TILE - (lifted if row == 1 else 0.0)))
+	var none: Array[Vector2i] = []
+	var front := BuildingFacade.new(Vector2.ZERO, wall, roof, runs) \
+			.with_windows(windows, windows.keys() if tall else none) \
 			.with_roof_units(units)
 	if door >= 0:
-		front.with_an_entrance(door * TILE)
+		front.with_an_entrance(Rect2(door * TILE, -TILE, TILE, TILE))
 	if shops:
-		var wests := PackedFloat32Array()
+		var openings: Array[Rect2] = []
 		for col in range(0, cols - 1, 2):
-			wests.append(col * TILE)
-		front.with_shops(wests)
+			openings.append(Rect2(col * TILE, -TILE, 2.0 * TILE, TILE))
+		front.with_shops(openings)
 	return front
+
+## A window's opening as large as the loop that burns in it, so the loop's corner is the opening's.
+static func _opening_at(corner: Vector2) -> Rect2:
+	return Rect2(corner, Vector2(TILE, TILE))
+
+static func _corners(windows: Dictionary[Vector2i, Rect2]) -> Dictionary:
+	var found := {}
+	for cell in windows:
+		found[cell] = windows[cell].position
+	return found
 
 static func _pieces(fire: BuildingFire, named: String) -> Array[BuildingFire.Piece]:
 	return fire.pieces().filter(func(piece: BuildingFire.Piece) -> bool:
@@ -148,7 +161,7 @@ func _test_every_front_burns_in_every_window(t: TestRunner) -> void:
 						if _burns_inside(fire, corner + Vector2(TILE, 0.0)) \
 								or _burns_inside(fire, corner - Vector2(0.0, TILE)):
 							wrong.append("%s of %dx%d has a quiet neighbor" % [cell, cols, wall])
-				if places != front.windows():
+				if places != _corners(front.windows()):
 					wrong.append("%dx%d does not burn in every window" % [cols, wall])
 				if not _pieces(fire, "window").any(func(piece: BuildingFire.Piece) -> bool:
 						return not String(piece.loop()).ends_with("alight")):
@@ -295,12 +308,12 @@ func _test_a_lower_roof_before_the_front_has_no_flame_over_it(t: TestRunner) -> 
 	var over_it := {}
 	var beside := {}
 	for from in range(1, COLS):
-		var windows: Dictionary[Vector2i, Vector2] = {}
+		var windows: Dictionary[Vector2i, Rect2] = {}
 		for level in range(1, ALL):
 			for col in (COLS if level >= 3 else from):
-				windows[Vector2i(col, level)] = Vector2(col, -(level + 1)) * TILE
+				windows[Vector2i(col, level)] = _opening_at(Vector2(col, -(level + 1)) * TILE)
 		var open: Array[Vector2i] = [Vector2i(0, COLS)]
-		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, ALL, 4, open).with_windows(windows, false))
+		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, ALL, 4, open).with_windows(windows, [] as Array[Vector2i]))
 		for piece in _pieces(fire, "window"):
 			var corner := _place(piece)
 			var cell := Vector2i(roundi(corner.x / TILE), roundi(-corner.y / TILE) - 1)
@@ -320,19 +333,20 @@ func _test_a_front_of_wide_bays_burns_where_its_windows_are(t: TestRunner) -> vo
 	for front: Array in [[7, 3], [4, 2]]:
 		var cols: int = front[0]
 		var bays: int = front[1]
-		var windows: Dictionary[Vector2i, Vector2] = {}
+		var windows: Dictionary[Vector2i, Rect2] = {}
 		for bay in bays:
-			windows[Vector2i(bay, 1)] = Vector2(bay * 64.0, -128.0)
+			windows[Vector2i(bay, 1)] = _opening_at(Vector2(bay * 64.0, -128.0))
 		var open: Array[Vector2i] = [Vector2i(0, cols)]
-		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, 4, 4, open).with_windows(windows, false)
-				.with_an_entrance(80.0))
+		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, 4, 4, open).with_windows(windows, [] as Array[Vector2i])
+				.with_an_entrance(Rect2(80.0, -TILE, TILE, TILE)))
 		var places: Array[Vector2] = []
 		for piece in _pieces(fire, "window"):
 			places.append(_place(piece))
 			if _place(piece).x == (bays - 1) * 64.0:
 				t.check(piece.loop() in [&"window_c", &"window_alight"], "the last bay of %d has no big flame" % bays)
 		places.sort()
-		var wanted: Array[Vector2] = windows.values()
+		var wanted: Array[Vector2] = []
+		wanted.assign(_corners(windows).values())
 		wanted.sort()
 		t.check(places == wanted, "every window of %d bays burns where it stands (%s)" % [bays, places])
 		var door := _pieces(fire, "door")
@@ -362,3 +376,14 @@ func _test_the_loops_run_round_and_out_of_step(t: TestRunner) -> void:
 	var part := fire.smoke()[0]
 	t.check(part.picture_at(0) == part.picture_at(1) and part.picture_at(1) != part.picture_at(2),
 			"a picture of the smoke lasts two of the flames'")
+
+## A front may have a tall window beside an ordinary one, and each burns in the loops of its own kind.
+func _test_a_tall_window_burns_beside_an_ordinary_one(t: TestRunner) -> void:
+	var windows: Dictionary[Vector2i, Rect2] = {Vector2i(0, 1): _opening_at(Vector2(0.0, -64.0)),
+			Vector2i(1, 1): _opening_at(Vector2(TILE, -64.0))}
+	var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, 4, 4, [Vector2i(0, 4)] as Array[Vector2i])
+			.with_windows(windows, [Vector2i(1, 1)] as Array[Vector2i]))
+	for piece in _pieces(fire, "window"):
+		t.check(String(piece.loop()).begins_with("window_tall") == (_place(piece).x == TILE),
+				"%s burns in its own kind of window" % piece.loop())
+	t.check(_pieces(fire, "window").size() == 2, "and both burn")

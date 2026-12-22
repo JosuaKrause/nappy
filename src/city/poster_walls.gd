@@ -128,6 +128,8 @@ var trace := RunTrace.new()
 var _walls: Array[Dictionary] = []
 ## Front tile -> `Vector2i(wall index, cell index)`.
 var _by_tile: Dictionary = {}
+## The city's buildings, asked each dawn where a sheet may hang on them.
+var _buildings: Array[Building] = []
 var _day := 0
 ## Whether a day is being played, rather than the escape or nothing at all. Crews and tears only
 ## run inside one.
@@ -196,6 +198,7 @@ func use_player(player: Stroller) -> void:
 ## not (`show_only()`, the escape's city).
 func dress_for(day: int, spec: DaySpec) -> void:
 	_pasted_today.clear()
+	_read_the_places()
 	if spec.pastes_the_posters():
 		_start_day(day, _streets.route_tree())
 	else:
@@ -206,8 +209,8 @@ func dress_for(day: int, spec: DaySpec) -> void:
 	if standing > 0:
 		trace.note("scar", "%d tags of the resistance stand" % standing)
 
-## Reads every building's blank ground-floor cells. Called once by whoever stands the city's
-## simulation (`SimulationBuilder`), the buildings being fixed for the run; `streets` are today's,
+## Hands over the city's buildings and reads where a sheet may hang on each. Called once by whoever stands the
+## city's simulation (`SimulationBuilder`), the buildings being fixed for the run; `streets` are today's,
 ## whose route tree a dawn's pasting reads (`dress_for()`).
 func setup(buildings: Array[Building], map: CityMap, run: RunState,
 		streets: DayStreets) -> void:
@@ -215,15 +218,22 @@ func setup(buildings: Array[Building], map: CityMap, run: RunState,
 	_run = run
 	posters = run.posters()
 	_map = map
+	_buildings = buildings
+	_read_the_places()
+
+## Reads every place a sheet may hang today, each dawn before anything is pasted: a shop that shut or was boarded
+## up overnight has its places before its door and no longer on its glass (`Building.sheet_places()`). A sheet
+## whose place is gone went with it: it is drawn nowhere and cannot be torn.
+func _read_the_places() -> void:
 	_walls.clear()
 	_by_tile.clear()
-	for building in buildings:
+	for building in _buildings:
 		var cols: Array[int] = []
 		var tiles: Array[Vector2i] = []
 		for place in building.sheet_places():
 			var col := place.column()
-			var front := map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
-			if not _is_a_front(map, front):
+			var front := _map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
+			if not _is_a_front(_map, front):
 				continue
 			cols.append(col)
 			tiles.append(front)

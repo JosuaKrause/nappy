@@ -145,6 +145,18 @@ const _DARK_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.DARK_PLANT, C
 const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LAMP, CityKit.WindowLook.LIT_BOOKS,
 		CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.LIT_SHUTTERS,
 		CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_KITCHEN]
+## What kind of room each of them is seen to be once it is lit, at the same place: a living room, a study, a
+## kitchen, or `_NO_TELLING` behind a blind, shutters or a cooling machine.
+const _ROOM_KINDS: Array[int] = [0, 1, _NO_TELLING, 0, _NO_TELLING, _NO_TELLING, 2]
+const _NO_TELLING := -1
+const _COOLER := 5
+## **The homes over each other are laid out alike**, so what belongs to the home goes by the column of windows: the
+## share of columns with cooling machines, how likely each floor of such a column has one, and, more weakly, how
+## likely a window shows its column's kind of room (inbox #2616: "it is very likely acs will be in the same window,
+## too", "To a lesser extent that goes for room type"). What a tenant puts there goes by the window.
+const _COOLER_COLUMNS := 0.25
+const _COOLER_STAYS := 0.75
+const _ROOM_STAYS := 0.5
 ## The share of windows boarded up or broken once the city has fallen as far as it does.
 const _BROKEN_WINDOW_SHARE := 0.12
 ## Of the windows with nobody behind them, the share that is boarded and not broken.
@@ -1041,14 +1053,25 @@ func _build_windows() -> void:
 		_window_wear.append(rng.randf())
 	_deal_the_rooms(rng)
 
-## Deals each window its room, floor by floor from the west: one drawn from those that look unlike the window
-## west of it and the one under it, both dark and lit, and, behind a fire escape's landing, from those that may
-## stand there. So one house shows shutters, flowers, curtains and a cooling machine side by side, as the fronts
-## the player said yes to do (inbox #2608 in dappled-stork).
+## Deals each window its room, floor by floor from the west. A column of windows is rolled first, whether it has
+## cooling machines, never two such columns side by side, and which kind of room lies behind it; then each window
+## draws from the rooms that look unlike the window west of it and the one under it, both dark and lit, and, behind a
+## fire escape's landing, that may stand there. So one house shows shutters, flowers, curtains and a cooling machine
+## side by side, as the fronts the player said yes to do (inbox #2608 in dappled-stork).
 func _deal_the_rooms(rng: RandomNumberGenerator) -> void:
+	var cooled: Array[bool] = []
+	var kinds: Array[int] = []
+	for bay in bays():
+		cooled.append(rng.randf() < _COOLER_COLUMNS and not (bay > 0 and cooled[bay - 1]))
+		kinds.append(rng.randi_range(0, 2))
 	_window_picks.clear()
 	for level in _floors():
 		for bay in bays():
+			var stays := rng.randf()
+			var roll := rng.randi()
+			if cooled[bay] and stays < _COOLER_STAYS and not _is_behind_an_escape(bay, level):
+				_window_picks.append(_COOLER)
+				continue
 			var beside: Array[int] = []
 			if bay > 0:
 				beside.append(_window_picks[-1])
@@ -1056,10 +1079,13 @@ func _deal_the_rooms(rng: RandomNumberGenerator) -> void:
 				beside.append(_window_picks[(level - 1) * bays() + bay])
 			var fitting: Array[int] = []
 			for room in _DARK_LOOKS.size():
-				if _looks_unlike(room, beside) and (CityKit.stands_behind_an_escape(_DARK_LOOKS[room])
-						or not _is_behind_an_escape(bay, level)):
+				if room != _COOLER and _looks_unlike(room, beside) \
+						and (CityKit.stands_behind_an_escape(_DARK_LOOKS[room]) or not _is_behind_an_escape(bay, level)):
 					fitting.append(room)
-			_window_picks.append(fitting[rng.randi_range(0, fitting.size() - 1)])
+			var of_the_kind := fitting.filter(func(room: int) -> bool: return _ROOM_KINDS[room] == kinds[bay])
+			if not of_the_kind.is_empty() and stays < _ROOM_STAYS:
+				fitting = of_the_kind
+			_window_picks.append(fitting[roll % fitting.size()])
 
 static func _looks_unlike(room: int, others: Array[int]) -> bool:
 	for other in others:
