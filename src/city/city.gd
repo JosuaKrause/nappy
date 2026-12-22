@@ -43,16 +43,16 @@ const MAX_HEIGHT_FRACTION := 0.55
 ## Wall rows the door's own home-block building always gets — fixed rather than rolled
 ## (`docs/DECISIONS.md`, M185, a ground floor is blank wall or shops), so the block looks the same
 ## on every seed, and one for each floor of the escape's building from the street up: the lobby,
-## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
-## ground floor is row 0, so four rows reach the third floor, where she lives
+## which is the ground floor, and its two hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
+## ground floor is row 0, so three rows reach the second floor, the top one, where she lives
 ## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_floor()`
 ## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
 ## frame, since she starts just below her door with the view centred on her and the building's
 ## whole front above her (PLAYTEST-134, statement 4 revisited). `_home_building_height()` does not apply
-## `MAX_HEIGHT_FRACTION` to this lot on purpose: four rows of six is more wall than that ratio
-## would allow, and what actually keeps a roof showing is `Building.wall_tiles()`'s own hard clamp
-## to `rows() - 1`, which this still goes through.
-const HOME_BUILDING_WALL_ROWS := 4
+## `MAX_HEIGHT_FRACTION` to this lot on purpose: how high it stands is the escape's to say, and what
+## keeps a roof showing is `Building.wall_tiles()`'s own hard clamp to `rows() - 1`, which this
+## still goes through.
+const HOME_BUILDING_WALL_ROWS := 3
 ## Wall rows every other home-block building (the two lots flanking the door notch) gets, fixed
 ## the same way. Each lot is only `CityGenerator.HOME_SIZE_TILES.y` (2) deep, so `Building.wall_tiles()`'s
 ## own cap (`rows() - 1`) always clamps this down to one row regardless of the value here — the
@@ -1155,7 +1155,7 @@ func _is_door_lot(rect: Rect2i) -> bool:
 ## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
 ## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
 ## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
-## block, six tiles for the door building on every seed tested — comfortably clear of the four
+## block, six tiles for the door building on every seed tested — comfortably clear of the three
 ## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
 ## reported as a fork rather than silently losing the roof, which is why this clamps to
 ## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.

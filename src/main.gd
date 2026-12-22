@@ -1024,7 +1024,7 @@ func _the_run_city() -> CityMap:
 ## `InteriorScene` holds the black at full opacity from the moment she reaches the door, and
 ## `_start()` clears it once she has been put down on the street, so nothing of the city is seen
 ## being assembled. The building's own events stop rather than playing on to an empty map — the
-## vents, the window flashes and the masked man who comes up the shaft every few seconds would
+## vents, the window flashes and the masked man on the stairs would
 ## otherwise run for the rest of the sequence, unseen and in the log.
 ##
 ## The world answers what its walk is won at — on a walk home the map her front door is on, on a walk
@@ -1259,7 +1259,7 @@ func _exit_point(exit_kind: int) -> Vector2:
 	return Vector2(spine.x, row.y)
 
 ## `--start-escape`'s raw word (`config.start_escape_at()`), mapped onto a building part's waypoint to
-## teleport to before the first frame — `"hallway_third"`, her own door, for every word this does
+## teleport to before the first frame — `"hallway_second"`, her own door, for every word this does
 ## not recognise, which covers both "not given" and a typo alike; `InteriorScene.part_world_
 ## position()` falls back the same way for a part name it does not recognise, so the two defaults
 ## agree without one calling the other. Kept here rather than in `DevFlags`, since mapping a word
@@ -1267,7 +1267,7 @@ func _exit_point(exit_kind: int) -> Vector2:
 ##
 ## `"city"` is the one answer that is not a part of the building: it boots section two on its own,
 ## with no building built at all, so a rig or a person can look at the finale's streets without
-## walking down three floors first. `_the_first_day()` is what reads it that way.
+## walking down the building first. `_the_first_day()` is what reads it that way.
 func _escape_start_part() -> String:
 	return _escape_part_for(config.start_escape_at())
 

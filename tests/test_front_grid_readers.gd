@@ -457,7 +457,7 @@ func _test_her_door_takes_the_window_of_the_bay_it_stands_in(t: TestRunner) -> v
 	t.check(below == ([0.0, 64.0, 192.0] as Array[float]), "bay 2 has no window at the sidewalk (%s)" % [below])
 	building.free()
 
-## The neighbor's window is boarded on the third floor in the bay whose middle is nearest her door, and
+## The neighbor's window is boarded on the top floor in the bay whose middle is nearest her door, and
 ## drawn so: with the door's middle 184 px along a front, that is bay 2, whose middle is at 160 px, and
 ## not bay 3, whose first tile's middle is nearer than bay 2's.
 func _test_the_neighbors_window_is_boarded_in_the_nearest_bay(t: TestRunner) -> void:

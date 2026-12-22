@@ -805,7 +805,7 @@ src/
 	interior_map_plan.gd  the whole building's plan and its `WorldMap`: tiles, walls, doors, decals,
 	                      waypoints, and its pure geometry — the flights' bands, the walks down its
 	                      stairwells and basement, where its vents stand, what a door leads to
-	interior_map.gd       lays all seven parts (three hallways, two stairwells, the lobby, the
+	interior_map.gd       lays all six parts (two hallways, two stairwells, the lobby, the
 	                      basement) into one plan, 64 tiles apart, and parses STAIRWELL_ROWS,
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
@@ -1074,7 +1074,7 @@ handed, and the manifest of every flag the shell tools validate against. Its com
 build: `OS.is_debug_build()` is `false` for an exported release template, so none of this
 furniture, nor the snapshot key `DebugReadout` reads directly, is reachable from a public build's
 command line, which a visitor has no way to set regardless. `--start-escape` takes an optional value — `stairwell:left`,
-`stairwell:right`, `lobby`, `basement` or `floor:2`/`floor:1` — that teleports straight to that
+`stairwell:right`, `lobby`, `basement` or `floor:1` — that teleports straight to that
 part of the escape scene's one building-wide map instead of starting at her own door on the third
 floor, or `city`, which is the one value that is not a part of the building: it boots the escape's
 second section on its own, with no building built at all. `main._escape_part_for()` maps the word

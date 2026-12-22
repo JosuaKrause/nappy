@@ -228,7 +228,7 @@ func _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t: 
 	t.check(interior != null and player != null, "the boot stands her in the building")
 	if interior != null and player != null:
 		await Boot.press_continue(t, booted.main)
-		var door := interior.map().door("hallway_third:left")
+		var door := interior.map().door("hallway_second:left")
 		var from := interior.map().tile_to_world(door.tile)
 		var to := interior.map().tile_to_world(interior.map().door(door.target_door).tile)
 		player.reset_at(from)

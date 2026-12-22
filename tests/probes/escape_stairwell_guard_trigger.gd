@@ -5,9 +5,9 @@ extends RefCounted
 ## asserts. Run by name:
 ##
 ##     tools/test.sh probes/escape_stairwell_guard_trigger.gd
-##     SPEED=140 LINE=steered tools/test.sh probes/escape_stairwell_guard_trigger.gd
+##     LINE=steered tools/test.sh probes/escape_stairwell_guard_trigger.gd
 ##
-## The second tries another speed for his row, on one line down alone. Her real carrying body walks with the
+## The second runs one line down alone. Her real carrying body walks with the
 ## real stair steering and collision, and the real man is set off, created and driven by the building's
 ## `EventManager._physics_process()`, stepped at the game's 30Hz: a tick moves her, then the manager. She
 ## steps onto the first floor's right door, stands on it for the door's fade to black
@@ -67,9 +67,6 @@ func _once(t: TestRunner, line: String, how: String, delay: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var events := BuildingEvents.events_in(t, scene, rng, RunState.new())
-	if OS.get_environment("SPEED") != "":
-		events.use_planner(_Planner.new(events.world, float(OS.get_environment("SPEED"))))
-		BuildingEvents.restart(events, scene)
 	var map := scene.map()
 	var origin: Vector2i = f.waypoint("stairwell_right") - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
 	var way_in: Vector2i = f.door("hallway_first:right").tile
@@ -151,31 +148,6 @@ func _once(t: TestRunner, line: String, how: String, delay: float) -> void:
 	player.free()
 	events.free()
 	scene.free()
-
-## The building's planner, the masked man's plan made over with a copy of his row at `speed`.
-class _Planner extends DayPlanner:
-	var _speed := 0.0
-
-	func _init(the_world: EventWorld, speed: float) -> void:
-		super(the_world)
-		_speed = speed
-
-	## Overrides DayPlanner.plan.
-	func plan(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[String]) -> Plan:
-		var planned := super.plan(spec, rng, consumed)
-		var map := world.map() as InteriorMapPlan
-		var placements := planned.placements()
-		for i in placements.size():
-			var placed := placements[i]
-			if placed.row_id() != "masked_pursuer":
-				continue
-			var draft := placed.row().redraft()
-			draft.route(RouteSpec.at(_speed))
-			var man := EventPlan.new(draft.build(), placed.placed_at(), placed.walks())
-			man.come_whenever_she_steps_on(map.tile_rect_to_world(
-					Rect2i(map.door("hallway_first:right").tile, Vector2i.ONE)))
-			placements[i] = man
-		return planned
 
 ## The shortest line down for a stick held at any angle, as `steered` holds it: round the landing's inner
 ## corner onto the flight's centre line, down it, and straight into the lobby's door.

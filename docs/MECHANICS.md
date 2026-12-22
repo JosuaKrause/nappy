@@ -1941,7 +1941,7 @@ is in the dark as well.
 **A full clock per section, `RunConfig.FINALE_LENGTH_SECONDS` (180s), stated on its own rather than
 reused from the ordinary day's length** — the player asked that the escape not be easy, so it does
 not grow when the ordinary day does. Each section starts one as it begins, standing still behind its
-brief the way a day's stands still behind the title, so the time spent walking down three floors is
+brief the way a day's stands still behind the title, so the time spent walking down the building is
 not time the city has lost: the service door is the building's goal, which ends its day, and the
 city's begins with a whole clock. The countdown, the three losing paths, the
 `EventBus.day_time_changed` the HUD draws from, and `--invincible` standing the clock still are all
@@ -2016,7 +2016,7 @@ different than the rest of the game.")* The screen-edge badge, the excitement ha
 view's layers are built with whichever world a boot builds first and pointed at the next one when
 she walks out of the service door. What they read is the world's **events** — the day's own
 `EventManager` in both, the building's handed the building's map and its own placements
-(`BuildingPlan`) — and a crowd only where there is one, so indoors the masked man coming up a stairwell raises the same badge a
+(`BuildingPlan`) — and a crowd only where there is one, so indoors the masked man coming down a stairwell raises the same badge a
 fire engine coming down a street does, and the fire she is standing beside wears the same rim a
 dog on a sidewalk does. The debug view's fields, shadows and bounding boxes (`1`–`3`) trace the
 building's events, walls and her; the readout (`4`) names the section's day and its words beside
@@ -2035,38 +2035,36 @@ floor's hallway between her own door and the right stair door, both rows of it
 (`InteriorMap.TOP_FLOOR_RUBBLE`), so the right stairwell cannot be entered on that floor at all and
 the only flight down is the left one — which is the shaft the fire is in
 (`BuildingPlan.BURNING_SIDE`, fixed rather than rolled, since a fire on the shut side would
-leave her nothing). **The fire always stands on the second floor's level approach, never rolled**
-(`InteriorMapPlan.waypoint()` of the left shaft's second-floor landing, one cell in), so it closes
-the flight from the second floor down and the first half of the walk is the same every attempt:
-left from the third floor to the second, then across that hallway to the other stairwell and down
-to the first. The last leg is not forced: from the first floor the right shaft reaches the lobby
-and the left one stays open too, which is the way off the masked man's shaft when he comes up the
-right one. A fire on the first floor's approach would shut only the last left flight and leave the second
-one open, so she would never need to cross over. Getting past the fire means stepping through the nearest corridor door and walking to the other end of that
+leave her nothing). **The building is the lobby and two hallways above it, hers the top one** *(inbox #2568, the
+player: "two hallways forced left side first which has a fire. second you enter in the middle and the
+man chases from the top floor")*, as many floors as the front of her home shows
+(docs/CITY.md, "The home"). **The fire always stands on the first floor's level approach, never rolled**
+(`InteriorMapPlan.waypoint()` of the left shaft's first-floor landing, one cell in), so it closes
+the flight from there down to the lobby and the walk is the same every attempt: left from her floor to
+the one below, then across that hallway to the other stairwell and down it to the lobby. Getting past the
+fire means stepping through the nearest corridor door and walking to the other end of that
 hallway, which is why the two stair doors are at opposite ends; the right shaft it leads to is
 where the masked man is.
 
-**And he keeps coming.** A masked man runs the right shaft foot to top; once he is out of the top
-of it, another comes up from the foot `EventCatalogue.FINALE_PURSUER_RESPAWN_SECONDS` later, for as long
-as she is in the building. The answer is the one the row is built around — step through the
-nearest corridor door and let him pass. **A place sets him off** *(minty-dolphin #852, the player:
-"The stair guard can become a charger that is triggered by a location if necessary")*: he is not in
-the world until she comes within 426px of the foot of the shaft *(inbox #764 in minty-lemur, inbox
-#782 in minty-lemur)*, and walking into that place puts his badge up and brings him there on the same
-tick, already running, with no warning clock *(inbox #788 in minty-lemur, the player: "No delay, as
-on main")*; inside the place already when he may come, his badge is up alone for a second first.
-Coming down from the second floor, that place begins at the head of the second
-flight: from there a runner gets through to the first floor's door on every line onto the flight, and a
-walker is caught when she takes the flight holding plain left from the row level with its head tread
-or the row below, or down-left from the landing tile between the two flights. A walker who holds
-plain left from that landing tile gets through, and the margins are thin against his 23.5px catch
-*(inbox #865 in minty-dolphin)* (on the tightest runner's line, walking until he runs, then running, and turning plain
-left at row 11's centre, he comes 24.6px from her centre on the tick, 1.1px outside it; the walker
-down-left from the landing tile comes 22.7px, 0.8px inside; she is caught if she starts running 0.3s
-late). In the stairwell the foot of the shaft is off screen,
-and only the screen-edge badge shows him coming, up from his warning until he is in her view *(inbox #788 in minty-lemur: "Let's show that at least")*; the player accepted both *(inbox #782 in minty-lemur)*. So
-the side she switched to is not a side she can settle on, which is the whole point of him: the way
-down is a sequence of crossings rather than one.
+**She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to
+the door")*. She comes out in the middle of the right stairs and a masked man runs down them from the top
+floor after her, past her doorway and on to the lobby's landing. **Her step onto the hallway's door sends
+him** (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`): his badge goes up on the door's side of
+the screen as the door closes behind her, and as she comes out he is on the flight above her, in her view,
+225px away. He is `EventCatalogue.MASKED_PURSUER_SPEED` (140px/s) against her walk of 92 and her run of
+168. **A walker is caught on every line down; a runner gets through on every line, if she is off soon
+enough**: how long she may stand first is what her quickest walk to the lobby's door and her run on
+the line she takes leave between them, a third of a second to a second after the door's picture is there,
+by line, and nothing about him changes it
+(`tests/probes/escape_stairwell_guard_trigger.gd` prints it). Walking down for a second and a half before
+she runs is in time on every line. Half a second up the wrong flight, toward him, before turning is in
+time on all but the slowest.
+
+**There is no waiting him out.** Standing in the doorway is caught 1.6s after she comes out: his line
+passes within his catch (`EventCatalogue.MASKED_PURSUER_CATCH`, 23.5px) of the doorway and of every corner
+of the landing below it (`InteriorMapPlan.run_down_the_stairs()`). Going back into the hallway saves her,
+if she is back at the door before he is, and the next step onto the door sends a fresh one from the top.
+On the lobby's threshold she is out of his reach, and the chase ends there.
 
 **On a stair she walks the stair's own 45 degrees** *(inbox #783 in minty-lemur)*, **and off a stair the way
 she presses** *(inbox #782 in minty-lemur)*. On a flight tile any press with a leftward part walks 45 degrees to

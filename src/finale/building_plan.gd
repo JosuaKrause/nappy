@@ -9,7 +9,7 @@ extends RefCounted
 ## building's map under them (`InteriorMapPlan`).
 ##
 ## *"We can keep the events inside the house relatively minimal"*, so at most one of each: the fire
-## on one stairwell, the masked man coming up the other again and again, the mouse and the steam in
+## on one stairwell, the masked man coming down the other after her, the mouse and the steam in
 ## the basement, and the explosions outside. **Deterministic from the stream handed in**, so a retry
 ## handed the same seed is the same building rather than an easier one.
 
@@ -37,6 +37,14 @@ extends RefCounted
 ## under 3.7s would stop owing it.
 const FINALE_STEAM_PERIODS: Array[float] = [4.0, 4.5, 5.5]
 
+## **How far into their clocks the vents and the explosions outside are as the section begins**, in
+## seconds, so that what they are at when she reaches the basement is what the corridor's cost was found
+## fair at: somebody who runs only from the masked man is there 19s in, passes with a wait at one vent and
+## little on the meter, and has the first explosion go off as she crosses the hallway, where she sees the
+## windows light, rather than in the basement, where the meter does not go down. A way down that takes
+## longer or shorter moves this by as much.
+const FINALE_CLOCKS_AHEAD := 9.2
+
 ## Which stairwell the fire closes, and it is **always the left one** *(2026-09-19: "there should be
 ## a fire on the left like it is right now but the top floor right side should be completely blocked
 ## off with rubble")*. The two have to agree: the rubble shuts the right stairwell off the top floor,
@@ -57,14 +65,11 @@ static func plan(rows: EventCatalogue, map: InteriorMapPlan,
 	_place_the_explosions_outside(rows, plans)
 	return plans
 
-## The fire, on the **inner** cell of the second floor's level approach in the burning shaft (the
-## cell below that floor's landing, one further in than its door), **always that floor, never a
-## roll**: named rather than taken from whichever approach comes first, which would quietly become
-## the first floor's if the second floor's cell stopped being walkable. It closes the flight from the second floor down, so
-## her walk from the top is left, then right: the rubble sends her down the burning shaft from the
-## third floor and the fire makes her cross over at the second. The way on from the first floor is
-## not forced: the right shaft reaches the lobby and the left stays open too, which is where the
-## masked man coming up the right shaft pushes her.
+## The fire, on the **inner** cell of the first floor's level approach in the burning shaft (the
+## cell below that floor's landing, one further in than its door), **always there, never a roll**. It
+## closes the flight from the first floor down to the lobby, so her walk from the top is left, then
+## right, the only way there is: the rubble sends her down the burning shaft from her own floor, and
+## the fire makes her leave it on the floor below and cross that hallway to the other one.
 ##
 ## On the outer cell — the door's own — its body would close the way out of the stairwell as well as
 ## the way down it. One cell in it closes exactly the flight that approach leads onto, and every door
@@ -74,11 +79,11 @@ static func _place_the_fire(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
 	var at := fire_tile(map)
 	if at == InteriorMapPlan.NOWHERE:
-		push_error("the second floor's approach in the %s shaft is not walkable" % BURNING_SIDE)
+		push_error("the first floor's approach in the %s shaft is not walkable" % BURNING_SIDE)
 		return
 	plans.append(EventPlan.new(rows.building_fire(), map.tile_to_world(at)))
 
-## The tile the fire stands on, or `InteriorMapPlan.NOWHERE` where the second floor's approach in the
+## The tile the fire stands on, or `InteriorMapPlan.NOWHERE` where the first floor's approach in the
 ## burning shaft is not walkable. What a walker keeps off to take the way past it.
 static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 	var landing := map.waypoint("stairwell_%s:landing_first" % BURNING_SIDE)
@@ -94,11 +99,11 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 ## **He sets off as she steps onto the first floor's right door**, before the door's fade has carried her
 ## through it, so he is running before she comes out on the stairs and nothing appears in her view.
 ##
-## **His path is the staircase itself, by way of her door** (`InteriorMapPlan.run_down_the_stairs()`):
-## from the top landing, onto the threshold she came out on, down the whole of the landing below it and
-## on to the lobby's landing. So neither the doorway nor a corner of the landing is a place to let him
-## pass; the way is to run down, to the lobby's door, whose threshold he does not come onto. She can also go back through her door before he is at it, and
-## then he comes again from the top the next time she takes it.
+## **His path is the staircase itself, past her door** (`InteriorMapPlan.run_down_the_stairs()`):
+## from the top landing, along the landing she came out on and on to the lobby's landing, within reach of
+## the doorway and of every corner on it. So there is no place to let him pass; the way is to run down,
+## to the lobby's door, whose threshold he does not come onto. She can also go back through her door
+## before he is at it, and then he comes again from the top the next time she takes it.
 static func _place_the_masked_man(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
 	var shaft := "stairwell_%s" % PURSUED_SIDE
@@ -119,7 +124,7 @@ static func _place_the_masked_man(rows: EventCatalogue, map: InteriorMapPlan,
 ## **The vents are not rolled** — *"multiple fixed locations"* — so a lost section is the same puzzle
 ## again: each on its own narrow (`InteriorMapPlan.vent_sites()`), each coming again on its own period
 ## out of `FINALE_STEAM_PERIODS`, and staggered so the three do not open the whole corridor at
-## once on the first pass; after that their own periods do it. Between blows there is no instance at
+## once (`FINALE_CLOCKS_AHEAD` into it as she sets out); after that their own periods do it. Between blows there is no instance at
 ## all, so a vent that is off costs nothing and stops nobody; its grate stays on the floor
 ## (`grates()`).
 static func _place_the_basement(rows: EventCatalogue, map: InteriorMapPlan,
@@ -143,10 +148,12 @@ static func _place_the_basement(rows: EventCatalogue, map: InteriorMapPlan,
 	for i in sites.size():
 		var vent := EventPlan.new(steam, sites[i])
 		vent.come_again_every(periods[i])
-		vent.come_first_in(periods[i] * float(i + 1) / float(sites.size()))
+		vent.come_first_in(fposmod(periods[i] * float(i + 1) / float(sites.size())
+				- FINALE_CLOCKS_AHEAD, periods[i]))
 		plans.append(vent)
 
-## The explosions outside: every `EventCatalogue.FINALE_EXPLOSION_INTERVAL`, the first one interval in, the
+## The explosions outside: every `EventCatalogue.FINALE_EXPLOSION_INTERVAL`, the first one interval in
+## less `FINALE_CLOCKS_AHEAD`, the
 ## row's charge where she is with its notice over (`EventCatalogue.explosion_outside()`), and every
 ## window lit as it comes.
 static func _place_the_explosions_outside(rows: EventCatalogue,
@@ -154,7 +161,7 @@ static func _place_the_explosions_outside(rows: EventCatalogue,
 	var row := rows.explosion_outside()
 	var bang := EventPlan.new(row, Vector2.INF)
 	bang.come_where_she_stands()
-	bang.come_first_in(row.comes_again_every())
+	bang.come_first_in(row.comes_again_every() - FINALE_CLOCKS_AHEAD)
 	bang.arrive_aged(row.telegraphs_for())
 	plans.append(bang)
 

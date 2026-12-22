@@ -539,18 +539,16 @@ nothing about where the home sits or how big its lots are depends on the seed to
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern
 (`City._variant_for()`, a hash of the lot's own position rather than of `map.city_seed()`) and a
-fixed height (`City._home_building_height()`) — `HOME_BUILDING_WALL_ROWS` (4) for the one lot the
+fixed height (`City._home_building_height()`) — `HOME_BUILDING_WALL_ROWS` (3) for the one lot the
 door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two —
-so the block reads the same however a run's own dice landed elsewhere. Her own building's four
-wall rows are more of its lot than a rolled building's own `MAX_HEIGHT_FRACTION` cap would allow,
-which is deliberate: she lives on the third floor (row index 3, ground floor is row 0), where the
+so the block reads the same however a run's own dice landed elsewhere. She lives on the top floor, the
+second above the ground, where the
 escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
 neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
 door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
-revisited). A roof this shallow (two rows on her own building, one on the other two) is
-under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
-of the three ever carries roof furniture — not a rule written for the home block, just what its
-own fixed height already means for that guard. Everything else about a home-block front — the
+revisited). A roof under three rows, as the other two buildings' one row is, is too shallow for
+`Building._build_roof_furniture()` to place anything on; her own is three rows deep and carries what
+its lot's position gives it, the same on every seed. Everything else about a home-block front — the
 ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
 block purpose", below, says; this is only what decides its wall/roof colour, its
 window style and pattern and its
@@ -559,7 +557,7 @@ does not.
 
 **Her own building has the escape's floors, and looks like an ordinary house** (inbox #1955 in the
 player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has as many floors as the escape's
-building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
+building has from the street up: the lobby on the ground and the two hallways above it (three wall rows,
 `HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
 right on its own: a window in every column of every floor, the ground floor included, except the columns
 her street door stands in front of (`Building._bay_under_door()`), so an eight-column front shows
@@ -2900,9 +2898,8 @@ Top-down camera with a fake vertical extrusion:
   approximate: a rolled building's wall takes at most `floor(depth * 0.55)`
   rows and never the last one, so a piece two rows deep (the fewest there is, "Carving is rect
   subtraction", above) shows one row of wall and one of roof. The home
-  block's own fixed heights ("The home", above) do not go through that 55% ratio — her own
-  building's four wall rows are deliberately more of its lot than a rolled building would keep —
-  but still never take the last row, the one hard part of the rule.
+  block's own fixed heights ("The home", above) do not go through that 55% ratio, since the escape's
+  floors are what sets hers, but still never take the last row, the one hard part of the rule.
 - Buildings are assembled from 32px tiles: a wall fill, a roof fill, edge overlays and
   windows. The fills are authored near-white and multiplied by the variant's colour, so the
   six roof colours still cost one asset each rather than six. Edges are overlays drawn on

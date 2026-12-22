@@ -534,6 +534,7 @@ func let_go_of_the_last(plan: EventPlan, her: Vector2) -> void:
 	var live := event_of(plan)
 	if live == null or _could_be_watched(live, her):
 		return
+	live.report_the_charge_outlasted()
 	_done_for_now(plan)
 	world.map().release_obstruction(live.get_instance_id())
 	world.let_go(live)

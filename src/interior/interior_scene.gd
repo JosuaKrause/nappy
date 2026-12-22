@@ -28,7 +28,7 @@ extends WorldContext
 ## are ground cells: the TileMap paints exactly the grammar the collision pass reads instead of
 ## placing a second visual assembly over another walkable map.
 ##
-## **One map, seven parts, no loading.** `InteriorMap.build()` lays all seven parts at once, `64`
+## **One map, six parts, no loading.** `InteriorMap.build()` lays all six parts at once, `64`
 ## tiles apart from each other — comfortably more than the 20×11.25 tiles a 640×360 view at zoom 2
 ## can ever show, so no part is in view from another. A door does not rebuild anything: it fades to
 ## black, says she arrived at the counterpart door's own tile (`arrived_through_a_door`, which whoever
@@ -381,7 +381,7 @@ var _window_flash_left := 0.0
 ## flash alike and no way to light a subset, which is the point: a window lighting while the one
 ## beside it stays dark does not read as a city being shelled, it reads as a broken sprite. That
 ## also makes "which hallway she is standing in" a question this never has to ask — the building is
-## one map with three hallways 64 tiles apart, and the two she is not in are off screen and cost
+## one map with two hallways 128 tiles apart, and the one she is not in is off screen and cost
 ## two texture assignments.
 func _flash_windows() -> void:
 	_window_flash_left = FINALE_WINDOW_FLASH_SECONDS
@@ -589,20 +589,23 @@ func _add_threshold(tile: Vector2i, name: StringName) -> void:
 	sprite.position = Vector2((tile.x + 0.5) * TILE, (tile.y + 1) * TILE)
 	add_entity(sprite, DrawLayer.Layer.DOORS)
 
-## Repeats the shaft wall behind the ten-column grammar. The four eight-row panels cover the
-## complete 26-row stairwell, including the final two-cell lobby approach, but add no floor:
-## collision and walkability still come only from the parsed symbols.
+## The rows of the shaft one panel of its wall picture covers.
+const STAIRWELL_PANEL_ROWS := 8
+
+## Repeats the shaft wall behind the ten-column grammar, in as many panels as cover the whole
+## stairwell (`InteriorMap.STAIRWELL_SIZE`), the final two-cell lobby approach included, but adds no
+## floor: collision and walkability still come only from the parsed symbols.
 func _rebuild_stairwell_backdrops() -> void:
 	var segment_texture := _atlas.region(STAIRWELL_SEGMENT_BACKDROP)
 	var cap_texture := _atlas.region(STAIRWELL_SHAFT_CAP_TOP)
 	for side: String in ["left", "right"]:
 		var top_landing: Vector2i = _map.waypoint("stairwell_%s" % side)
 		var origin := top_landing - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
-		for panel in 4:
+		for panel in ceili(InteriorMap.STAIRWELL_SIZE.y / float(STAIRWELL_PANEL_ROWS)):
 			var backdrop := Sprite2D.new()
 			backdrop.texture = segment_texture
 			backdrop.centered = false
-			backdrop.position = Vector2(origin + Vector2i(0, panel * 8)) * TILE
+			backdrop.position = Vector2(origin + Vector2i(0, panel * STAIRWELL_PANEL_ROWS)) * TILE
 			add_entity(backdrop, DrawLayer.Layer.BACKDROP)
 		var cap := Sprite2D.new()
 		cap.texture = cap_texture
@@ -628,7 +631,7 @@ func part_world_position(part: String) -> Vector2:
 ## Godot resolves by pinning the camera to a fixed point derived from the limits alone rather than
 ## from wherever the tracked node actually is. `_CAMERA_MARGIN` is sized comfortably past half the
 ## zoomed-out footprint on every side; the whole-building footprint is already far bigger than that
-## on its own, seven parts 64 tiles apart, so this margin is a small addition on top rather than
+## on its own, six parts 64 tiles apart, so this margin is a small addition on top rather than
 ## the difference between working and pinned.
 const _CAMERA_MARGIN := 400.0
 func camera_bounds() -> Rect2:

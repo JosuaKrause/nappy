@@ -568,14 +568,9 @@ func _is_seamlessly_covered(col: int) -> bool:
 
 ## The upper-floor column the neighbor's boarded window (`NEIGHBOR_WINDOW_SEALED`) draws over,
 ## from day 11 on, or -1 for every building but the one `CityFronts.board_neighbor_window()` picked: the
-## one lot the door notch stands in front of, on its third floor — row index 3, since the ground
-## floor is row 0 and the first floor the one above it, as the escape counts them — the nearest
+## one lot the door notch stands in front of, on its top floor (`neighbor_window_floor()`), the nearest
 ## column above the door itself. Her own floor, down the hall from her own door (PLAYTEST-131).
-## That lot's height is fixed rather than rolled (`City.HOME_BUILDING_WALL_ROWS`), always at least
-## four wall rows, so the third floor `neighbor_window_floor()` names is always there — off the top
-## of the screen at the normal camera on her doorstep, facing away down the street, but in frame
-## once she turns to face the building. Set once and never rolled itself, so a redraw is all a
-## change needs.
+## Set once and never rolled itself, so a redraw is all a change needs.
 var _neighbor_window_bay := -1
 
 ## The upper-floor bay the neighbor's boarded window draws over, or -1 while none is boarded
@@ -1361,12 +1356,11 @@ func _standing_out_from(west: float) -> Array[BuildingFacade.Overlay]:
 		found.append(BuildingFacade.Overlay.new(CIVIC_PORTICO, Vector2(_portico_x() - west, 0.0)))
 	return found
 
-## The floor `_neighbor_window_bay` draws the boarded overlay on: floor index 3, the third floor
-## up, since the ground floor is floor 0. The one building this is ever set on always has at least
-## four floors (`City.HOME_BUILDING_WALL_ROWS` tiles of wall, four floors at a floor of one tile),
-## fixed rather than rolled, so floor 3 is always there: no fallback is needed.
+## The floor `_neighbor_window_bay` draws the boarded overlay on: the top one, the ground floor being
+## floor 0. The one building this is ever set on is hers, whose floors are the escape's
+## (`City.HOME_BUILDING_WALL_ROWS`): she lives on the top one and the neighbor down the hall from her.
 func neighbor_window_floor() -> int:
-	return 3
+	return _floors() - 1
 
 func _draw() -> void:
 	if not _residence.is_resident():

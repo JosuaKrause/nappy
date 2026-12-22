@@ -1,9 +1,9 @@
 extends RefCounted
 ## The escape's masked man and her body on the stairwell flights, on real physics ticks: the 45-degree
-## walk of every flight, the lines onto the second flight that are caught and the ones that get
-## through, the screen-edge badge from his run, and the next man up the shaft. Split from
-## `test_interior.gd` for its wall time, and from `test_interior_masked_man_badge.gd` the same way:
-## these walk thousands of real ticks, so the shard planner can put the pieces on different shards.
+## walk of every flight, the lines down from the doorway in the middle of his stairs that a walker is
+## caught on and a runner gets through on, the screen-edge badge from his run, and a fresh man each time
+## she takes the door. Split from `test_interior.gd` for its wall time: these walk thousands of real
+## ticks, so the shard planner can put the pieces on different shards.
 ## The one case that is not a walk asks the building's events what the building's own walls do to
 ## the masked man's field and the explosion's (`CityMap.wall_between()`'s geometry is
 ## `test_wall_shield.gd`'s).
@@ -22,9 +22,10 @@ var _meeting := MaskedManMeeting.new(_rig)
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_her_body_walks_every_flight_at_45_degrees(t)
-	await _test_she_has_to_run_to_the_first_floor_door(t)
-	await _test_the_edge_badge_points_at_the_masked_man_from_his_run(t)
-	await _test_another_masked_man_comes_up_the_same_shaft(t)
+	await _test_she_has_to_run_to_the_lobbys_door(t)
+	await _test_standing_in_the_doorway_is_caught(t)
+	await _test_the_edge_badge_points_at_the_masked_man_until_she_sees_him(t)
+	await _test_he_comes_again_from_the_top_each_time_she_takes_the_door(t)
 	await _test_the_building_inside_stops_it_at_its_own_walls(t)
 
 ## **Her body walks the flight's 45 degrees, not only her steering** *(inbox #783 in minty-lemur)*. A real carrying
@@ -49,8 +50,6 @@ const _STAIR_WALKS := [
 	[Vector2i(8, 8), 1, "move_left", false],
 	[Vector2i(8, 10), 1, "move_left", false], [Vector2i(8, 11), 1, "move_left", true],
 	[Vector2i(1, 16), 8, "move_right", false],
-	[Vector2i(1, 18), 8, "move_right", false], [Vector2i(1, 19), 8, "move_right", true],
-	[Vector2i(8, 24), 1, "move_left", false], [Vector2i(8, 25), 1, "move_left", true],
 ]
 
 func _test_her_body_walks_every_flight_at_45_degrees(t: TestRunner) -> void:
@@ -138,173 +137,105 @@ func _test_her_body_walks_every_flight_at_45_degrees(t: TestRunner) -> void:
 	scene.free()
 
 ## **She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to the
-## door"; inbox #782 in minty-lemur, the player: the radius bigger, not him moved)*. He is not in the
-## world until she walks within the masked man's `EventDef.sets_off_within()` of the foot of his
-## shaft, and then comes there on the same tick, running his line (`SetOffWatch`). Stepped at the
-## game's own rhythm: the game's physics
-## ticks at 30Hz (`common/physics_ticks_per_second` in `project.godot`), and on each tick her real
+## door"; inbox #2568: "second you enter in the middle and the man chases from the top floor")*. Her step
+## onto the first floor's door to his stairs sends him down from the top landing; she comes out in the
+## middle of them when the door's fade is black, he on the flight above her, and makes for the lobby's
+## door by each line a player turns onto the flight by. Stepped at the game's own rhythm: the game's
+## physics ticks at 30Hz (`common/physics_ticks_per_second` in `project.godot`), and on each tick her real
 ## carrying body moves with the real stair steering and collision, then the building's
-## `EventManager._physics_process()` tells him where she is, steps him, and checks the catch. She comes in at his shaft's second-floor door and down the
-## landing, and takes the second flight from each line a player turns onto it by. Once he runs she
-## makes for the first floor's door, on along the flight and up the landing into it.
+## `EventManager._physics_process()` tells him where she is, steps him, and checks the catch.
 ##
-## **Which lines catch a walker is what is pinned, and not every line does:** a walker is caught
-## from the rows level with and below the flight's head tread, and from the landing tile between
-## the two flights holding down-left; **a walker who holds plain left from the landing tile between
-## the two flights gets through**. A runner gets through on every line, whether she was running all
-## along or starts running the moment he does, with the keys she already holds. **The margin is
-## thin:** on the tightest runner's line (walking until he runs, then running, turning plain left at
-## row 11's centre) how near he comes to her centre on the tick, the only place he moves and the
-## catch is checked, stays outside his catch (`EventCatalogue.MASKED_PURSUER_CATCH`). A start
-## running a little after he does is not pinned either way.
-func _test_she_has_to_run_to_the_first_floor_door(t: TestRunner) -> void:
-	for walk: Array in MaskedManMeeting.TURNS:
-		for pace: String in ["walk", "run", "walk-run"]:
-			var met := await _meeting.meet(t, walk, pace)
-			var expected := "through" if pace != "walk" or not walk[2] else "caught"
-			t.check(met["ran"], "%s at a %s: he runs" % [walk[3], pace])
-			t.check(met["outcome"] == expected,
-					"%s at a %s: %s (%s, %.0fpx from him at the closest)"
-					% [walk[3], pace, expected, met["outcome"], met["closest"]])
-			if walk[0] == 11 and pace == "walk-run":
-				t.check(met["closest"] > EventCatalogue.MASKED_PURSUER_CATCH,
-						"%s at a %s: he comes %.1fpx from her centre on the tick, outside his %.1fpx catch"
-						% [walk[3], pace, met["closest"], EventCatalogue.MASKED_PURSUER_CATCH])
-			print("The masked man, %s at a %s: %s, %.0fpx from him at the closest"
-					% [walk[3], pace, met["outcome"], met["closest"]])
+## **A walker is caught on every line, though she walks from the moment she is put down.** **A runner who
+## is off a fifth of a second after the door's picture is fully there gets through on every line, and he
+## comes no nearer than his catch and half her body again**; so does one who walks for a second and a half
+## first. How much longer she may wait differs by line and is measured, not pinned
+## (`tests/probes/escape_stairwell_guard_trigger.gd`).
+func _test_she_has_to_run_to_the_lobbys_door(t: TestRunner) -> void:
+	const TO_REACT := 0.2
+	const WALKS_FIRST := 1.5
+	var spare := Tuning.PLAYER_BODY_RADIUS
+	for line: Array in MaskedManMeeting.LINES:
+		var walked := await _meeting.meet(t, line, 0.0, INF)
+		t.check(walked["outcome"] == "caught", "%s at a walk: caught (%s, %.0fpx from him at the closest)"
+				% [line[2], walked["outcome"], walked["closest"]])
+		for case: Array in [[InteriorScene.FADE_SECONDS + TO_REACT, 0.0, "standing until the picture is there and then running"],
+				[0.0, WALKS_FIRST, "walking for %.1fs and then running" % WALKS_FIRST]]:
+			var ran := await _meeting.meet(t, line, case[0], case[1])
+			t.check(ran["outcome"] == "through"
+					and ran["closest"] > EventCatalogue.MASKED_PURSUER_CATCH + spare,
+					"%s, %s: through with room to spare (%s, %.0fpx from him at the closest)"
+					% [line[2], case[2], ran["outcome"], ran["closest"]])
 
-## **The screen-edge badge points at the masked man from the frame he starts running** *(inbox
-## #788 in minty-lemur, the player, told that his only heads-up is the badge once he runs: "Let's show that at
-## least"; minty-dolphin #852: "Anyway a badge shouldn't disappear before the entity is visible")*.
-## His badge is his warning's, put up as she reaches his place, and kept by the man the warning
-## created until she can see him (`BadgeModel`). On every way down onto the second flight and at
-## each pace, with her real camera and a real `DangerEdge` (`_meeting.meet()` with `badge`): on
-## every drawn frame from his run until he comes into her view, or she is through the door or caught,
-## the badge for him is up. The badge is drawn at his own position (`DangerEdge._draw_arrow()`), so
-## up is pointing at him.
-func _test_the_edge_badge_points_at_the_masked_man_from_his_run(t: TestRunner) -> void:
-	for walk: Array in MaskedManMeeting.TURNS:
-		for pace: String in ["walk", "run", "walk-run"]:
-			var met := await _meeting.meet(t, walk, pace, true)
-			t.check(met["ran"] and int(met["unseen_frames"]) > 0,
-					"%s at a %s: he runs while she cannot see him" % [walk[3], pace])
-			t.check(int(met["badge_first"]) == 0 and int(met["badge_dropped"]) == 0,
-					"%s at a %s: the edge badge points at him from the frame he runs, and stays up "
-					% [walk[3], pace] + "until he is in view (first up %d frames in, down on %d of %d)"
-					% [met["badge_first"], met["badge_dropped"], met["unseen_frames"]])
+## Nobody waits him out in the doorway: he runs past it within his catch.
+func _test_standing_in_the_doorway_is_caught(t: TestRunner) -> void:
+	var stood := await _meeting.meet(t, MaskedManMeeting.LINES[0], INF, 0.0)
+	t.check(stood["outcome"] == "caught", "standing in the doorway: caught (%s, %.0fpx at the closest)"
+			% [stood["outcome"], stood["closest"]])
 
-## *"Then the pursuing guy should respawn forcing to switch the side again."*
-##
-## Driven by the building's `EventManager` on real physics ticks, with her standing on the first
-## floor's door of his shaft for the whole run — off his line, clear of his reach, out of sight of
-## the foot of the shaft and inside the masked man's `EventDef.sets_off_within()` of it, so every
-## man that may come is set off with her already inside his place.
-##
-## Three contracts, and the second is what keeps the first fair:
-##
-## - **More than one of him over a section**, or "switch the side again" has nothing behind it.
-## - **Every one of them is warned of before he exists**: with her inside his place already when he
-##   may come, his badge is up alone for his row's warning (`EventDef.warned_for()`,
-##   `Tuning.WARNING_ALONE_MAX`) before he is in the world, and he never comes while his warning
-##   is not up (`SetOffWatch`). Nor does he come at a walk's pace or later in his run: each takes
-##   his first step from the foot of the shaft.
-## - **The gap is the stated one**, measured from him leaving the top of the shaft to the next one's
-##   warning going up, rather than read off the constant.
-func _test_another_masked_man_comes_up_the_same_shaft(t: TestRunner) -> void:
-	const STEP := 1.0 / 30.0
+## **The screen-edge badge points at the masked man from the tick he starts running until she sees him**
+## *(inbox #788 in minty-lemur, the player, told that his only heads-up is the badge once he runs: "Let's
+## show that at least"; minty-dolphin #852: "Anyway a badge shouldn't disappear before the entity is
+## visible")*. His badge is his warning's, put up as she steps onto the door, and kept by the man the
+## warning created until she can see him (`BadgeModel`). With her real camera and a real `DangerEdge`:
+## it is up on every frame of the door's fade to black, on the door's own side of the screen, and he is
+## in her sight as she comes out, so there is no moment with neither.
+func _test_the_edge_badge_points_at_the_masked_man_until_she_sees_him(t: TestRunner) -> void:
+	var met := await _meeting.meet(t, MaskedManMeeting.LINES[0], INF, 0.0, true)
+	t.check(int(met["unseen_ticks"]) > 0 and int(met["badge_down"]) == 0,
+			"his badge is up from his first tick until she sees him (down on %d of %d ticks)"
+			% [met["badge_down"], met["unseen_ticks"]])
+	t.check(met["badge_side"] > 0.0, "and it is on the right of the screen, where the door is")
+	t.check(met["seen_as_she_comes_out"], "and as she comes out on the stairs he is in her sight")
+
+## **Nobody waits him out by going back through the door**: each step onto it sends a fresh one from the
+## top landing, and the one before is gone from the stairs, so he is at the same place each time she
+## comes out. Being carried back onto the hallway's side of it by the door is not a step and sends nobody.
+func _test_he_comes_again_from_the_top_each_time_she_takes_the_door(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
 	t.add_child(scene)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var events := BuildingEvents.events_in(t, scene, rng, _rig.fresh_run())
-	var part := "stairwell_%s" % ("right" if BuildingPlan.BURNING_SIDE == "left" else "left")
-	var plan := InteriorMap.build()
-	var her := scene.map().tile_to_world((plan.door("%s:landing_first" % part) as InteriorMapPlan.Door).tile)
+	var map := scene.map()
+	var way_in := map.door("hallway_first:right")
+	var hallway := map.tile_to_world(way_in.tile)
+	var stairs := map.tile_to_world(map.door(way_in.target_door).tile)
 	# A stand-in for her: the manager is handed where she stands and tells every instance each tick.
 	var player := Node2D.new()
 	player.add_to_group("player")
 	t.add_child(player)
-	player.global_position = her
 	events.use_player(player)
-	var foot := scene.map().tile_to_world(plan.stairwell_walk(part)[0])
-	t.check(foot.distance_to(her) <= Shipped.rows().by_id("masked_pursuer")
-			.sets_off_within(),
-			"the first floor's door is inside his place (%.0fpx from the foot)" % foot.distance_to(her))
-
-	var warned: Array[float] = []
-	var appeared: Array[float] = []
-	var left: Array[float] = []
-	var known := {}
-	var came_unwarned := 0
-	var first_steps_off_the_foot := 0
-	var state := {"warning": false}
-	var was_leaving_by_id := {}
-	var after_the_tick := func(ticks: int) -> bool:
-		var at := (ticks - 1) * STEP
-		var warning_up := false
-		for warning in events.pending_warnings():
-			warning_up = warning_up or warning.row().id() == "masked_pursuer"
-		if warning_up and not state["warning"]:
-			warned.append(at)
-		state["warning"] = warning_up
-		for instance in events.instances():
-			if instance.row_id() != "masked_pursuer":
-				continue
-			var id := instance.get_instance_id()
-			if not known.has(id):
-				known[id] = true
-				appeared.append(at)
-				# The warning that brought him went up on an earlier tick and ran out on this one.
-				if warned.size() < appeared.size():
-					came_unwarned += 1
-				# On the tick he comes he has taken one step of his line from the foot.
-				if instance.global_position.distance_to(foot) > Shipped.rows().by_id(
-						"masked_pursuer").speed() * STEP + 1.0:
-					first_steps_off_the_foot += 1
-			var was_leaving: bool = was_leaving_by_id.get(id, false)
-			if instance.is_on_its_way_out() and not was_leaving:
-				left.append(at)
-		was_leaving_by_id.clear()
-		for instance in events.instances():
-			was_leaving_by_id[instance.get_instance_id()] = instance.is_on_its_way_out()
-		# Ends once the run has shown what the checks below ask for with room to spare (they need
-		# three men and one gap): four men come and three have left the top. The whole section holds
-		# more, and a longer watch only repeats the same men over again.
-		return appeared.size() >= 4 and left.size() >= 3
-	await PhysicsTicks.pass_ticks_faster(t, ceili(RunConfig.FINALE_LENGTH_SECONDS / STEP), 8,
-			after_the_tick)
+	var top := Vector2.INF
+	for plan in events.plans():
+		if plan.row_id() == "masked_pursuer":
+			top = plan.placed_at()
+	var step := Shipped.rows().by_id("masked_pursuer").speed() / Engine.physics_ticks_per_second
+	var before: EventInstance = null
+	for time in 2:
+		player.global_position = hallway + Vector2(-InteriorScene.TILE, 0.0)
+		await PhysicsTicks.pass_ticks(t, 1)
+		player.global_position = hallway
+		await PhysicsTicks.pass_ticks(t, 1)
+		var man := BuildingEvents.live(events, "masked_pursuer")
+		t.check(man != null and man != before and man.global_position.distance_to(top) <= step + 1.0,
+				"time %d: her step onto the door sends a fresh one from the top landing" % time)
+		before = man
+		# Through it, long enough for him to come out of the way, and back by the same door.
+		player.global_position = stairs
+		await PhysicsTicks.pass_ticks(t, 10)
+		player.global_position = hallway
+		await PhysicsTicks.pass_ticks(t, 2)
+		t.check(BuildingEvents.live(events, "masked_pursuer") == before,
+				"time %d: carried back onto the hallway's side, she sends nobody" % time)
 	player.free()
-	t.check(appeared.size() >= 3,
-			"more than one masked man comes up the shaft over a section (%d)" % appeared.size())
-	t.check(came_unwarned == 0 and first_steps_off_the_foot == 0,
-			"and every one is warned of before he exists and comes at the foot of the shaft "
-			+ "(%d unwarned, %d elsewhere)" % [came_unwarned, first_steps_off_the_foot])
-	for i in appeared.size():
-		if i >= warned.size():
-			break
-		var alone: float = appeared[i] - warned[i]
-		t.check(alone >= Tuning.WARNING_ALONE_MAX - STEP,
-				"man %d comes %.2fs after his warning went up, after the second it owes" % [i, alone])
-	var gaps := 0
-	for i in range(1, warned.size()):
-		if i - 1 >= left.size():
-			break
-		gaps += 1
-		var gap: float = warned[i] - left[i - 1]
-		t.check(absf(gap - EventCatalogue.FINALE_PURSUER_RESPAWN_SECONDS) <= STEP * 3.0,
-				"the next man's warning goes up %.2fs after the last one ran out of the top, against %.2fs"
-				% [gap, EventCatalogue.FINALE_PURSUER_RESPAWN_SECONDS])
-	t.check(gaps > 0, "there were gaps between his runs to measure (%d)" % gaps)
-	print("The masked man came %d times before the watch ended; gaps measured: %d"
-			% [appeared.size(), gaps])
 	events.free()
 	scene.free()
 
 ## **Indoors too.** *(plaid-wombat, inbox #554: "Excitement should not go through **any** wall".)*
 ## Every source in the escape's building stands on the building's map (`InteriorMapPlan`), open
 ## where she may stand, and its walls stop a field at the depths a city's buildings do
-## (`WorldMap.wall_between()`). The masked man is stood on every tile
-## of his own shaft's walk and asked at every walkable point of it within his reach: nothing where
+## (`WorldMap.wall_between()`). The masked man is stood on every point
+## of his own line down his stairs and asked at every walkable point of it within his reach: nothing where
 ## the grid walls the line, the field itself everywhere else; the guard counts the points a field
 ## reached and a wall stopped, which is what the solid between two flights does to him. The
 ## explosion is the exception: it stands for a bang outside that has already come through the walls,
@@ -333,9 +264,9 @@ func _test_the_building_inside_stops_it_at_its_own_walls(t: TestRunner) -> void:
 		var reached := 0
 		var stopped := 0
 		var wrong := 0
-		for tile in scene.map().stairwell_walk("stairwell_right"):
+		for point in man.walks():
 			# Moved as the manager moves an event it stands elsewhere (`EventInstance.move_to()`).
-			man.move_to(scene.map().tile_to_world(tile))
+			man.move_to(point)
 			for her in shaft:
 				var field := man.field_at(her, -1.0, Vector2.INF)
 				if field <= 0.0:
@@ -356,8 +287,11 @@ func _test_the_building_inside_stops_it_at_its_own_walls(t: TestRunner) -> void:
 	# Somewhere on the stairs with open stair behind a wall from it, well inside the bang's reach.
 	var stands := Vector2.INF
 	var behind := Vector2.INF
-	for from in scene.map().stairwell_walk("stairwell_right"):
-		for tile in scene.map().stairwell_tiles("stairwell_right"):
+	var steps := scene.map().stairwell_tiles("stairwell_right")
+	for from in steps:
+		if not scene.map().is_walkable(from):
+			continue
+		for tile in steps:
 			var at := scene.map().tile_to_world(tile)
 			if scene.map().is_walkable(tile) and at.distance_to(scene.map().tile_to_world(from)) < 200.0 \
 					and grid.wall_between(scene.map().tile_to_world(from), at):

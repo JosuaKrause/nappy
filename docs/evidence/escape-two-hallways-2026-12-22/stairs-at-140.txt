@@ -1,0 +1,175 @@
+STAIRS left-10 walk 0.00 | CAUGHT at 3.93s | closest 23.3px | he was 225px from her as she came out
+STAIRS left-10 run after 0.00 | through at 3.50s | closest 116.7px | he was 225px from her as she came out
+STAIRS left-10 run after 0.10 | through at 3.60s | closest 103.1px | he was 225px from her as she came out
+STAIRS left-10 run after 0.20 | through at 3.70s | closest 89.5px | he was 225px from her as she came out
+STAIRS left-10 run after 0.30 | through at 3.80s | closest 76.2px | he was 225px from her as she came out
+STAIRS left-10 run after 0.40 | through at 3.90s | closest 63.2px | he was 225px from her as she came out
+STAIRS left-10 run after 0.50 | through at 4.00s | closest 50.6px | he was 225px from her as she came out
+STAIRS left-10 run after 0.60 | through at 4.10s | closest 39.1px | he was 225px from her as she came out
+STAIRS left-10 run after 0.70 | through at 4.20s | closest 29.8px | he was 225px from her as she came out
+STAIRS left-10 run after 0.80 | through at 4.30s | closest 23.7px | he was 225px from her as she came out
+STAIRS left-10 run after 0.90 | CAUGHT at 4.30s | closest 19.2px | he was 225px from her as she came out
+STAIRS left-10 run after 1.00 | CAUGHT at 1.57s | closest 23.4px | he was 225px from her as she came out
+STAIRS left-10 run after 1.10 | CAUGHT at 1.60s | closest 20.4px | he was 225px from her as she came out
+STAIRS left-10 run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS left-10 walk then run 0.00 | through at 3.13s | closest 159.2px | he was 225px from her as she came out
+STAIRS left-10 walk then run 0.50 | through at 3.30s | closest 140.9px | he was 225px from her as she came out
+STAIRS left-10 walk then run 1.00 | through at 3.53s | closest 112.5px | he was 225px from her as she came out
+STAIRS left-10 walk then run 1.50 | through at 3.57s | closest 94.9px | he was 225px from her as she came out
+STAIRS left-10 walk then run 2.00 | through at 3.80s | closest 76.0px | he was 225px from her as she came out
+STAIRS left-10 walk then run 2.50 | through at 4.00s | closest 49.7px | he was 225px from her as she came out
+STAIRS left-10 walk then run 3.00 | through at 4.27s | closest 26.1px | he was 225px from her as she came out
+STAIRS left-10 wrong flight then run 0.00 | through at 4.10s | closest 39.0px | he was 225px from her as she came out
+STAIRS left-10 wrong flight then run 0.10 | through at 4.20s | closest 30.0px | he was 225px from her as she came out
+STAIRS left-10 wrong flight then run 0.20 | through at 4.30s | closest 24.0px | he was 225px from her as she came out
+STAIRS left-11 walk 0.00 | CAUGHT at 3.50s | closest 22.9px | he was 225px from her as she came out
+STAIRS left-11 run after 0.00 | through at 3.67s | closest 94.0px | he was 225px from her as she came out
+STAIRS left-11 run after 0.10 | through at 3.77s | closest 80.6px | he was 225px from her as she came out
+STAIRS left-11 run after 0.20 | through at 3.87s | closest 67.5px | he was 225px from her as she came out
+STAIRS left-11 run after 0.30 | through at 3.97s | closest 54.7px | he was 225px from her as she came out
+STAIRS left-11 run after 0.40 | through at 4.07s | closest 42.8px | he was 225px from her as she came out
+STAIRS left-11 run after 0.50 | through at 4.17s | closest 32.5px | he was 225px from her as she came out
+STAIRS left-11 run after 0.60 | through at 4.27s | closest 26.0px | he was 225px from her as she came out
+STAIRS left-11 run after 0.70 | CAUGHT at 4.27s | closest 22.8px | he was 225px from her as she came out
+STAIRS left-11 run after 0.80 | CAUGHT at 4.30s | closest 22.2px | he was 225px from her as she came out
+STAIRS left-11 run after 0.90 | CAUGHT at 2.33s | closest 22.3px | he was 225px from her as she came out
+STAIRS left-11 run after 1.00 | CAUGHT at 1.57s | closest 23.4px | he was 225px from her as she came out
+STAIRS left-11 run after 1.10 | CAUGHT at 1.60s | closest 20.4px | he was 225px from her as she came out
+STAIRS left-11 run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS left-11 walk then run 0.00 | through at 3.30s | closest 141.2px | he was 225px from her as she came out
+STAIRS left-11 walk then run 0.50 | through at 3.50s | closest 116.7px | he was 225px from her as she came out
+STAIRS left-11 walk then run 1.00 | through at 3.73s | closest 85.1px | he was 225px from her as she came out
+STAIRS left-11 walk then run 1.50 | through at 3.87s | closest 67.3px | he was 225px from her as she came out
+STAIRS left-11 walk then run 2.00 | through at 4.03s | closest 46.2px | he was 225px from her as she came out
+STAIRS left-11 walk then run 2.50 | through at 4.27s | closest 26.3px | he was 225px from her as she came out
+STAIRS left-11 walk then run 3.00 | CAUGHT at 4.30s | closest 23.3px | he was 225px from her as she came out
+STAIRS left-11 wrong flight then run 0.00 | through at 4.30s | closest 24.0px | he was 225px from her as she came out
+STAIRS left-11 wrong flight then run 0.10 | CAUGHT at 4.30s | closest 19.2px | he was 225px from her as she came out
+STAIRS left-11 wrong flight then run 0.20 | CAUGHT at 2.37s | closest 23.2px | he was 225px from her as she came out
+STAIRS down-left-9 walk 0.00 | CAUGHT at 4.17s | closest 21.2px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.00 | through at 3.17s | closest 126.5px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.10 | through at 3.27s | closest 115.8px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.20 | through at 3.37s | closest 105.0px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.30 | through at 3.47s | closest 94.2px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.40 | through at 3.57s | closest 83.7px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.50 | through at 3.67s | closest 74.9px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.60 | through at 3.77s | closest 64.7px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.70 | through at 3.87s | closest 51.5px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.80 | through at 3.97s | closest 39.8px | he was 225px from her as she came out
+STAIRS down-left-9 run after 0.90 | through at 4.07s | closest 28.9px | he was 225px from her as she came out
+STAIRS down-left-9 run after 1.00 | CAUGHT at 1.57s | closest 23.4px | he was 225px from her as she came out
+STAIRS down-left-9 run after 1.10 | CAUGHT at 1.60s | closest 20.4px | he was 225px from her as she came out
+STAIRS down-left-9 run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 0.00 | through at 2.80s | closest 165.9px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 0.50 | through at 2.93s | closest 145.4px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 1.00 | through at 3.10s | closest 118.4px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 1.50 | through at 3.30s | closest 100.0px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 2.00 | through at 3.53s | closest 100.0px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 2.50 | through at 3.80s | closest 74.6px | he was 225px from her as she came out
+STAIRS down-left-9 walk then run 3.00 | through at 4.00s | closest 50.7px | he was 225px from her as she came out
+STAIRS down-left-9 wrong flight then run 0.00 | through at 3.73s | closest 54.9px | he was 225px from her as she came out
+STAIRS down-left-9 wrong flight then run 0.10 | through at 3.83s | closest 41.0px | he was 225px from her as she came out
+STAIRS down-left-9 wrong flight then run 0.20 | through at 3.93s | closest 27.0px | he was 225px from her as she came out
+STAIRS down-left-10 walk 0.00 | CAUGHT at 4.13s | closest 22.4px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.00 | through at 3.47s | closest 120.5px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.10 | through at 3.57s | closest 106.9px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.20 | through at 3.67s | closest 93.4px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.30 | through at 3.77s | closest 80.1px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.40 | through at 3.87s | closest 67.0px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.50 | through at 3.97s | closest 54.4px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.60 | through at 4.07s | closest 42.6px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.70 | through at 4.17s | closest 32.7px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.80 | through at 4.27s | closest 26.3px | he was 225px from her as she came out
+STAIRS down-left-10 run after 0.90 | CAUGHT at 4.27s | closest 22.6px | he was 225px from her as she came out
+STAIRS down-left-10 run after 1.00 | CAUGHT at 1.57s | closest 23.4px | he was 225px from her as she came out
+STAIRS down-left-10 run after 1.10 | CAUGHT at 1.60s | closest 20.4px | he was 225px from her as she came out
+STAIRS down-left-10 run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 0.00 | through at 3.10s | closest 161.7px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 0.50 | through at 3.27s | closest 143.7px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 1.00 | through at 3.50s | closest 116.2px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 1.50 | through at 3.63s | closest 97.3px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 2.00 | through at 3.87s | closest 67.0px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 2.50 | through at 4.10s | closest 39.1px | he was 225px from her as she came out
+STAIRS down-left-10 walk then run 3.00 | CAUGHT at 4.27s | closest 22.7px | he was 225px from her as she came out
+STAIRS down-left-10 wrong flight then run 0.00 | through at 4.07s | closest 42.6px | he was 225px from her as she came out
+STAIRS down-left-10 wrong flight then run 0.10 | through at 4.17s | closest 32.7px | he was 225px from her as she came out
+STAIRS down-left-10 wrong flight then run 0.20 | through at 4.27s | closest 26.4px | he was 225px from her as she came out
+STAIRS up-left-11 walk 0.00 | CAUGHT at 3.13s | closest 23.2px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.00 | through at 3.80s | closest 76.2px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.10 | through at 3.90s | closest 63.2px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.20 | through at 4.00s | closest 50.6px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.30 | through at 4.10s | closest 39.0px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.40 | through at 4.20s | closest 29.7px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.50 | through at 4.30s | closest 23.5px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.60 | CAUGHT at 4.30s | closest 19.1px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.70 | CAUGHT at 2.37s | closest 23.2px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.80 | CAUGHT at 2.33s | closest 21.7px | he was 225px from her as she came out
+STAIRS up-left-11 run after 0.90 | CAUGHT at 2.33s | closest 22.1px | he was 225px from her as she came out
+STAIRS up-left-11 run after 1.00 | CAUGHT at 1.57s | closest 23.4px | he was 225px from her as she came out
+STAIRS up-left-11 run after 1.10 | CAUGHT at 1.60s | closest 20.4px | he was 225px from her as she came out
+STAIRS up-left-11 run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 0.00 | through at 3.43s | closest 125.9px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 0.50 | through at 3.63s | closest 98.6px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 1.00 | through at 3.87s | closest 67.5px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 1.50 | through at 3.87s | closest 66.6px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 2.00 | through at 4.10s | closest 39.1px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 2.50 | through at 4.30s | closest 24.3px | he was 225px from her as she came out
+STAIRS up-left-11 walk then run 3.00 | CAUGHT at 4.33s | closest 22.2px | he was 225px from her as she came out
+STAIRS up-left-11 wrong flight then run 0.00 | CAUGHT at 4.27s | closest 23.4px | he was 225px from her as she came out
+STAIRS up-left-11 wrong flight then run 0.10 | CAUGHT at 2.37s | closest 22.8px | he was 225px from her as she came out
+STAIRS up-left-11 wrong flight then run 0.20 | CAUGHT at 2.33s | closest 22.4px | he was 225px from her as she came out
+STAIRS down-left-8 walk 0.00 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.00 | through at 3.17s | closest 101.2px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.10 | through at 3.27s | closest 90.5px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.20 | through at 3.37s | closest 79.7px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.30 | through at 3.47s | closest 69.2px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.40 | through at 3.57s | closest 61.4px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.50 | through at 3.67s | closest 52.0px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.60 | through at 3.77s | closest 45.5px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.70 | through at 3.87s | closest 37.7px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.80 | through at 3.97s | closest 23.9px | he was 225px from her as she came out
+STAIRS down-left-8 run after 0.90 | CAUGHT at 1.80s | closest 22.9px | he was 225px from her as she came out
+STAIRS down-left-8 run after 1.00 | CAUGHT at 1.57s | closest 23.4px | he was 225px from her as she came out
+STAIRS down-left-8 run after 1.10 | CAUGHT at 1.60s | closest 20.4px | he was 225px from her as she came out
+STAIRS down-left-8 run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 0.00 | through at 2.80s | closest 140.6px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 0.50 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 1.00 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 1.50 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 2.00 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 2.50 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 walk then run 3.00 | CAUGHT at 1.77s | closest 22.1px | he was 225px from her as she came out
+STAIRS down-left-8 wrong flight then run 0.00 | through at 3.73s | closest 50.5px | he was 225px from her as she came out
+STAIRS down-left-8 wrong flight then run 0.10 | through at 3.83s | closest 41.0px | he was 225px from her as she came out
+STAIRS down-left-8 wrong flight then run 0.20 | through at 3.93s | closest 27.0px | he was 225px from her as she came out
+STAIRS steered walk 0.00 | CAUGHT at 4.10s | closest 22.6px | he was 225px from her as she came out
+STAIRS steered run after 0.00 | through at 3.43s | closest 124.4px | he was 225px from her as she came out
+STAIRS steered run after 0.10 | through at 3.53s | closest 110.7px | he was 225px from her as she came out
+STAIRS steered run after 0.20 | through at 3.63s | closest 97.1px | he was 225px from her as she came out
+STAIRS steered run after 0.30 | through at 3.73s | closest 83.6px | he was 225px from her as she came out
+STAIRS steered run after 0.40 | through at 3.83s | closest 70.4px | he was 225px from her as she came out
+STAIRS steered run after 0.50 | through at 3.93s | closest 57.5px | he was 225px from her as she came out
+STAIRS steered run after 0.60 | through at 4.03s | closest 45.2px | he was 225px from her as she came out
+STAIRS steered run after 0.70 | through at 4.13s | closest 34.4px | he was 225px from her as she came out
+STAIRS steered run after 0.80 | through at 4.23s | closest 26.6px | he was 225px from her as she came out
+STAIRS steered run after 0.90 | CAUGHT at 4.27s | closest 21.9px | he was 225px from her as she came out
+STAIRS steered run after 1.00 | CAUGHT at 1.57s | closest 23.1px | he was 225px from her as she came out
+STAIRS steered run after 1.10 | CAUGHT at 1.60s | closest 20.3px | he was 225px from her as she came out
+STAIRS steered run after 1.20 | CAUGHT at 1.63s | closest 19.6px | he was 225px from her as she came out
+STAIRS steered walk then run 0.00 | through at 3.07s | closest 165.9px | he was 225px from her as she came out
+STAIRS steered walk then run 0.50 | through at 3.23s | closest 148.1px | he was 225px from her as she came out
+STAIRS steered walk then run 1.00 | through at 3.47s | closest 119.6px | he was 225px from her as she came out
+STAIRS steered walk then run 1.50 | through at 3.53s | closest 101.4px | he was 225px from her as she came out
+STAIRS steered walk then run 2.00 | through at 3.80s | closest 73.6px | he was 225px from her as she came out
+STAIRS steered walk then run 2.50 | through at 3.97s | closest 53.4px | he was 225px from her as she came out
+STAIRS steered walk then run 3.00 | through at 4.27s | closest 26.0px | he was 225px from her as she came out
+STAIRS steered wrong flight then run 0.00 | CAUGHT at 2.10s | closest 15.6px | he was 225px from her as she came out
+STAIRS steered wrong flight then run 0.10 | CAUGHT at 2.13s | closest 19.4px | he was 225px from her as she came out
+STAIRS steered wrong flight then run 0.20 | CAUGHT at 2.17s | closest 21.1px | he was 225px from her as she came out
+STAIRS left-10 stand 0.00 | CAUGHT at 1.63s | closest 21.3px | he was 225px from her as she came out
+STAIRS left-10 back after 0.30 | back in the doorway at 0.63s | closest 145.0px | he was 225px from her as she came out
+STAIRS left-10 back after 0.40 | back in the doorway at 0.90s | closest 108.4px | he was 225px from her as she came out
+STAIRS left-10 back after 0.50 | back in the doorway at 1.10s | closest 81.3px | he was 225px from her as she came out
+STAIRS left-10 back after 0.60 | back in the doorway at 1.30s | closest 55.3px | he was 225px from her as she came out
+STAIRS left-10 back after 0.70 | back in the doorway at 1.43s | closest 39.4px | he was 225px from her as she came out
+STAIRS left-10 back after 0.80 | CAUGHT at 1.60s | closest 19.9px | he was 225px from her as she came out

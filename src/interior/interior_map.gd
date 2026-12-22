@@ -6,7 +6,7 @@ extends RefCounted
 ## and guarantees: a building with one way through it has no route-redundancy invariant to keep.
 ## See `docs/TODO.md`, "M112 — The escape scene, walkable" for the brief this lays out.
 ##
-## **Seven parts, one shared grid, joined only by doors.** Each part — three hallways, two
+## **Six parts, one shared grid, joined only by doors.** Each part — two hallways, two
 ## stairwells, the lobby, the basement — is laid out at its own `_ORIGIN`, `_SLOT_STRIDE` (64
 ## tiles) apart from its neighbours in the slot order below. `Stroller`'s `Camera2D` at zoom 2 sees
 ## 640×360, 20×11.25 tiles — so a 64-tile stride leaves at least 50 tiles of nothing between any
@@ -14,7 +14,7 @@ extends RefCounted
 ## makes "no part is in view from another" true by construction rather than by measurement.
 ## `tests/test_interior.gd` still checks it, by flood fill.
 ##
-## Three hallways share one layout: a 15-tile east-west hallway, two rows deep, with a stair door
+## Two hallways share one layout: a 15-tile east-west hallway, two rows deep, with a stair door
 ## at each end — opposite ends, not the two the sketch drew both at the right, a player decision
 ## (playtest 55: "that way having a fire on the stairs forces you to enter a floor hallway and walk
 ## to the other end"). **The top floor's right half is shut by a fallen ceiling** — see
@@ -107,7 +107,7 @@ const WINDOW_COLUMNS: Array[int] = [0, 2, 4, 6, 8, 10, 12, 14]
 const LAMP_COLUMNS: Array[int] = [1, 3, 5, 9, 11, 13]
 const LEFT_DOOR_COLUMN := 0
 const RIGHT_DOOR_COLUMN := HALLWAY_LENGTH - 1
-## Her own apartment door, third floor only — implied on the south edge below the view, the same
+## Her own apartment door, top floor only — implied on the south edge below the view, the same
 ## as every other apartment door on every floor.
 const HALLWAY_START_COLUMN := HALLWAY_LENGTH / 2
 ## The sparse south-edge apartment recesses read as individual apartments instead of a repeated
@@ -129,7 +129,7 @@ const LOCKED_APARTMENT_COLUMNS: Array[int] = [2, 5, HALLWAY_START_COLUMN, 10]
 ## could mistake for a way through.
 const TOP_FLOOR_RUBBLE := Rect2i(8, 0, 2, 2)
 
-## `id` is "hallway_third"/"hallway_second"/"hallway_first" — the part name every door and
+## `id` is "hallway_second" (hers, the top one) or "hallway_first" — the part name every door and
 ## waypoint on this hallway is prefixed with, and the name `_build_stairwell()` reads back to wire
 ## up the counterpart on each landing door.
 static func _build_hallway(f: InteriorMapPlan, id: String, origin: Vector2i, is_start: bool) -> void:
@@ -160,9 +160,9 @@ static func _build_hallway(f: InteriorMapPlan, id: String, origin: Vector2i, is_
 
 # ------------------------------------------------------------------------------ stairwell ---
 
-## The player-supplied grammar's first 22 rows are literal. The final four finish the same
-## east-descending landing far enough to place the fourth (`lobby`) door and its two-cell level
-## approach; no unused next flight is appended below it.
+## The player-supplied grammar's rows, literal, as far down as the third (`lobby`) door and its
+## two-cell level approach: two flights, one for each floor above the lobby; no unused next flight is
+## appended below it.
 const STAIRWELL_ROWS: Array[String] = [
 	"..........",
 	".D........",

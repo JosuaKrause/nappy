@@ -51,14 +51,15 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   `sets_off_within()` of where it starts (`SetOffWatch`; minty-dolphin #852), and created there
   rather than where a siting finds a place, only while everything it puts on the screen there is
   out of her sight, what it leaves where it goes off included (`EventFootprints.footprint_of()`,
-  the explosion's crater): with no time alone where she walks into the place and its set-off
-  distance alone is the warning it owes (`EventDef.may_be_set_off_at_once()`,
-  `as_set_off_at_once()`, the masked man), so it comes exactly as near as its set-off distance,
-  which `EventDef.warning_time()` counts from, and with its row's own `warned_for()` where she is
-  inside it already, where the distance is not warning enough, or for a thing that comes all at
-  once (`EventDef.comes_all_at_once()`: the explosion, whose badge is the whole of its notice).
-  **Such a thing's badge goes up only where her running for the whole of it cannot bring the place
-  into her sight**, so it never comes down without its bang (minty-dolphin #852), and the
+  the explosion's crater), with its badge up for its row's own `warned_for()` first. **A plan may be
+  sent by her step onto a piece of ground instead** (`EventPlan.come_whenever_she_steps_on()`, the
+  masked man, whom the door she takes to his stairs sends): with no time alone
+  (`EventDef.as_set_off_at_once()`), its row's `sets_off_within()` then saying how far from its start
+  the step puts her, which `EventDef.warning_time()` counts from and which has to be warning enough,
+  and a fresh one each time she steps there.
+  **The badge of a thing that comes all at once (`EventDef.comes_all_at_once()`: the explosion, whose
+  badge is the whole of its notice) goes up only where her running for the whole of it cannot bring the
+  place into her sight**, so it never comes down without its bang (minty-dolphin #852), and the
   explosion's set-off distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`) is far enough
   out that walking or running into it never makes the badge wait.
 

@@ -1,14 +1,11 @@
 extends RefCounted
 ## M185's fixing half — the home block has fixed visuals: every building on it draws the same on
 ## every seed (window style, which windows are lit, height, front and roof furniture), and her own
-## building — the one lot the door's own world-space span stands in front of — always has a third
-## floor, where she lives and the escape begins (PLAYTEST-131), so it never depends on a height
+## building — the one lot the door's own world-space span stands in front of — always has the escape's
+## floors, the top one hers, where the escape begins (PLAYTEST-131), so it never depends on a height
 ## roll (PLAYTEST-134: "the home building shouldn't depend on the seed. I thought we fixed
 ## that?"). The neighbor's boarded window (`Building.neighbor_window_floor()`) boards that same
-## floor, the top one, down the hall from her own door — off the top of the screen at the normal
-## camera on her doorstep, since she starts facing away down the street and the camera leads the
-## view with her facing, but in frame once she turns to face the building (PLAYTEST-134, statement
-## 4 revisited).
+## floor, the top one, down the hall from her own door.
 ##
 ## The suite also holds what the city does with the resistance's story at her door: the street door
 ## drawn sealed on a boot whose scars carry the seal and drawn ordinary again once a lost day 10
@@ -28,7 +25,7 @@ extends RefCounted
 ## below that count the home block's buildings count its building lots.
 ##
 ## Roof furniture needed no code of its own: `Building._build_roof_furniture()` already refuses to
-## place anything on a roof under three interior rows, so a home-block building whose roof is that
+## place anything on a roof under three rows, so a home-block building whose roof is that
 ## shallow carries none, and the two seeds' furniture is the same wherever it carries any.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -55,8 +52,8 @@ func run(t: TestRunner) -> void:
 	_test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t)
 	await _test_her_building_has_the_escapes_floors_and_windows(t)
 	await _test_every_home_block_building_is_the_same_across_two_seeds(t)
-	_test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_seeds(t)
-	_test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t)
+	_test_the_home_block_lot_is_deep_enough_for_her_wall_rows_on_a_spread_of_seeds(t)
+	_test_her_building_has_her_wall_rows_on_a_spread_of_seeds(t)
 	_test_non_home_buildings_still_roll_the_seed(t)
 	_test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t)
 	_test_the_neighbors_window_boards_once_and_stays_on_one_cell(t)
@@ -148,7 +145,7 @@ static func _escape_windows_by_part() -> Dictionary:
 ## along its wall.
 func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> void:
 	var escape := _escape_windows_by_part()
-	var floors: Array[String] = ["lobby", "hallway_first", "hallway_second", "hallway_third"]
+	var floors: Array[String] = ["lobby", "hallway_first", "hallway_second"]
 	var walked := 0
 	var seen := {}
 	for tile: Vector2i in InteriorMap.build().floor_tiles():
@@ -199,11 +196,11 @@ func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> voi
 
 ## Each hallway's north wall is the player's pattern, window and wall lamp three times, a window, the
 ## lift, a window, wall lamp and window three times (inbox #1971 in merry-swan): fifteen tiles, eight windows, six
-## lamps, the lift in the middle, read off the escape's own plan for each of the three hallways.
+## lamps, the lift in the middle, read off the escape's own plan for each of the two hallways.
 func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
 	var plan := InteriorMap.build()
 	var pattern := "WLWLWLWEWLWLWLW"
-	var parts: Array[String] = ["hallway_first", "hallway_second", "hallway_third"]
+	var parts: Array[String] = ["hallway_first", "hallway_second"]
 	for part: String in parts:
 		var row := {}
 		for tile: Vector2i in plan.wall_tiles():
@@ -283,8 +280,8 @@ func _test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t: 
 # --------------------------------------------------------------- fixed visuals ---
 
 ## Her own building, end to end through `City.build()`, and the two flanking the door notch: the
-## same floor count, colour variant, window style, lit-window pattern and roof furniture (always
-## empty — see the class doc) on two seeds with nothing else in common, including the one
+## same floor count, colour variant, window style, lit-window pattern and roof furniture (see
+## the class doc) on two seeds with nothing else in common, including the one
 ## PLAYTEST-134 found short. The buildings are matched up by lot, since the lots themselves are
 ## already identical across seeds.
 func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner) -> void:
@@ -329,13 +326,13 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 # --------------------------------------------------------------------- height ---
 
 ## `City._home_building_height()` needs the door building's own lot at least
-## `City.HOME_BUILDING_WALL_ROWS + 1` tiles deep for four wall rows to leave a roof at all
+## `City.HOME_BUILDING_WALL_ROWS + 1` tiles deep for her wall rows to leave a roof at all
 ## (`Building.wall_tiles()`'s own hard clamp to `rows() - 1`) — checked directly against
 ## `CityGenerator`'s own output, cheaply, across a wide spread of seeds, rather than building a
 ## full `City` scene sixty times over. Never found short: see
 ## `_test_the_home_block_lot_geometry_is_already_seed_independent` for why not — the door
 ## building's own lot does not move.
-func _test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_seeds(t: TestRunner) -> void:
+func _test_the_home_block_lot_is_deep_enough_for_her_wall_rows_on_a_spread_of_seeds(t: TestRunner) -> void:
 	var checked := 0
 	for i in WIDE_SWEEP_SEEDS:
 		var seed_value := 1000 + i * 8191
@@ -349,7 +346,7 @@ func _test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_s
 
 ## The same guarantee end to end through a real `City` and `Building.wall_tiles()`, on a smaller
 ## spread since this one pays for a full city build each time.
-func _test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t: TestRunner) -> void:
+func _test_her_building_has_her_wall_rows_on_a_spread_of_seeds(t: TestRunner) -> void:
 	var checked := 0
 	for i in CITY_SWEEP_SEEDS:
 		var seed_value := 500_000 + i * 104_729
@@ -361,8 +358,9 @@ func _test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t: Test
 			t.check(building.wall_tiles() >= City.HOME_BUILDING_WALL_ROWS,
 					"seed %d: her own building has at least %d wall rows (%d)"
 					% [seed_value, City.HOME_BUILDING_WALL_ROWS, building.wall_tiles()])
-			t.check(building.neighbor_window_floor() == 3,
-					"seed %d: the neighbor's window row is always the third floor" % seed_value)
+			var level := building.neighbor_window_floor()
+			t.check(building.has_window_at(level, 0) and not building.has_window_at(level + 1, 0),
+					"seed %d: the neighbor's window is on the top floor, hers (floor %d)" % [seed_value, level])
 			checked += 1
 		city.free()
 	t.check(checked == CITY_SWEEP_SEEDS, "the sweep built every seed it asked for (%d)" % checked)
@@ -495,7 +493,7 @@ func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) 
 ## The neighbor's boarded window: absent until the city's fronts are asked to board it
 ## (`CityFronts.board_neighbor_window()`, which the resistance's happenings ask from day 11), then
 ## set on the one home-block building the door notch stands in front of, and the same cell when
-## asked again and on a fresh load of the same seed. Its row, the third floor, is held above.
+## asked again and on a fresh load of the same seed. Its row, the top floor, is held above.
 func _test_the_neighbors_window_boards_once_and_stays_on_one_cell(t: TestRunner) -> void:
 	var city := _city_for(t, SHORT_SEED)
 	var building := HomeDoorReads.building(city)

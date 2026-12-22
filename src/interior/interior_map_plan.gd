@@ -1,7 +1,7 @@
 class_name InteriorMapPlan
 extends WorldMap
 ## The escape scene's whole building as **one** map: a sparse grid of `InteriorTile.Kind` cells
-## holding all seven parts — three hallways, two stairwells, the lobby and the basement — laid out
+## holding all six parts — two hallways, two stairwells, the lobby and the basement — laid out
 ## with wide unwalkable gaps between them, joined only by doors that teleport rather than by a
 ## shared floor. *(2026-09-10, playtest 55: "instead of multiple maps have all parts of the house
 ## on the same map with enough space inbetween and on transition fade to black, teleport, then
@@ -24,7 +24,7 @@ extends WorldMap
 ## `EMERGENCY_EXIT`, to the title screen instead, which is not a `Door` at all; see
 ## `InteriorScene._start_exit()`.
 class Door:
-	var id := ""              ## Globally unique — "hallway_third:left", "stairwell_left:landing_third".
+	var id := ""              ## Globally unique — "hallway_second:left", "stairwell_left:landing_second".
 	var tile := Vector2i.ZERO ## Where this door's threshold stands.
 	var target_door := ""     ## The id of the door this one teleports to.
 
@@ -38,7 +38,7 @@ var _tiles: Dictionary = {}
 ## Not part of `_tiles`: nothing ever stands *on* a wall cell, so a wall needs a position to be
 ## drawn at rather than a floor-grid position.
 var _walls: Dictionary = {}
-## Where a fresh run starts — the third floor's own door, mid-hallway on its south edge.
+## Where a fresh run starts — her own door on the top floor, mid-hallway on its south edge.
 var _start_tile := Vector2i.ZERO
 ## `id -> Door`, every door in the building.
 var _doors: Dictionary = {}
@@ -459,7 +459,7 @@ const NOWHERE := Vector2i(-999999, -999999)
 func waypoint(id: String) -> Vector2i:
 	return _waypoints.get(id, NOWHERE)
 
-## Where a fresh run starts — the third floor's own door, mid-hallway on its south edge.
+## Where a fresh run starts — her own door on the top floor, mid-hallway on its south edge.
 func start_world_position() -> Vector2:
 	return tile_to_world(_start_tile)
 
@@ -514,8 +514,9 @@ func run_down_the_stairs(part_id: String, past_door: String) -> PackedVector2Arr
 			_shortest_walk(_lowest_of_the_landing(past.tile), _lowest_of_the_landing(lobby.tile)))
 	if above.is_empty() or below.is_empty():
 		return PackedVector2Array()
-	var middle := tile_to_world(past.tile).x
-	var inside := middle + signf(above[-1].x - middle) * _LANDING_RUN_INSIDE * Tuning.TILE_SIZE
+	var middle := tile_to_world(past.tile)
+	var toward := Vector2i.LEFT if above[-1].x < middle.x else Vector2i.RIGHT
+	var inside := middle.lerp(tile_to_world(past.tile + toward), _LANDING_RUN_INSIDE).x
 	var line := PackedVector2Array([tile_to_world(top)])
 	line.append_array(above)
 	line.append(Vector2(inside, above[-1].y))
