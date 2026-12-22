@@ -375,9 +375,13 @@ func _composite(sheet: Image, call: Dictionary, origin: Vector2) -> void:
 		return
 	var rect: Rect2 = call["rect"]
 	var source: Rect2 = call["source"]
-	var region := texture.region
-	var cut := Rect2i(region) if not source.has_area() else Rect2i(region.position + source.position, source.size)
-	var piece := page.get_region(cut)
+	# The page holds only the part of the picture that is not empty, so the source is cut out of the
+	# whole canvas: the part laid at the texture's margin on an empty picture of the texture's size.
+	var size := Vector2i(texture.get_size())
+	var whole := Image.create(size.x, size.y, false, page.get_format())
+	whole.blit_rect(page, Rect2i(texture.region), Vector2i(texture.margin.position))
+	var cut := Rect2i(Vector2i.ZERO, size) if not source.has_area() else Rect2i(source)
+	var piece := whole.get_region(cut)
 	var turns := posmod(int(call["turns"]), 4)
 	for i in turns:
 		piece.rotate_90(CLOCKWISE)

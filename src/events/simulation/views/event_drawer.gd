@@ -50,12 +50,22 @@ func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) 
 	canvas.draw_texture_rect_region(texture, band,
 			Rect2((band.position - whole.position) * texels, band.size * texels))
 
+## Whether `paint_faded()` can draw `picture`: it draws by coordinates on the page, so the page has to
+## hold the whole canvas, which the bake does for a picture its group lists under `whole` in
+## `assets/atlases/membership.json` (and for one with no empty canvas to cut).
+func can_paint_faded(picture: String) -> bool:
+	var texture := EventPictures.drawn(_atlas, picture)
+	return texture.region.size == texture.get_size()
+
 ## Lays on `canvas` the part of `picture` inside `outline` when the whole picture fills `whole`, all in
 ## `canvas`'s own space, at `shares` of its own strength at each corner of `outline` and evenly in
 ## between: a picture that fades toward an edge that is not upright. Drawn by coordinates on the page,
-## so `picture` is one the bake keeps whole (`AtlasLibrary.region()`).
+## so a picture the page holds only part of (`can_paint_faded()`) is an error and is not drawn.
 func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: PackedVector2Array,
 		shares: PackedFloat32Array) -> void:
+	if not can_paint_faded(picture):
+		push_error("paint_faded() needs '%s' whole on its page: list it under its group's `whole` in assets/atlases/membership.json" % picture)
+		return
 	var texture := EventPictures.drawn(_atlas, picture)
 	var texels := texture.region.size / whole.size
 	var page := texture.atlas.get_size()
