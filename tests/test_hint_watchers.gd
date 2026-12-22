@@ -384,6 +384,7 @@ func run(t: TestRunner) -> void:
 	_test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_once_it_is_out_of_her_view(t)
+	_test_a_seen_things_thought_comes_back_only_for_what_she_sees_ahead(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
@@ -1278,6 +1279,7 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	t.check(watcher.asks(_frame_at(her, 0.1, south)), "a body on her sidewalk ahead, the far one open, asks")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away from the body, nothing")
+	t.check(not watcher.asks(_frame_at(her + Vector2i(0, 2), 0.1, south)), "nor with the body beside her and not ahead")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT)), "nor across the street")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "once shown it waits for the moment to pass")
@@ -2040,6 +2042,24 @@ func _test_a_seen_things_thought_is_obsolete_once_it_is_out_of_her_view(t: TestR
 	t.check(not watcher.is_obsolete(on), "with the thing in view it is not")
 	seen.events.show_things([] as Array[EventInstance])
 	t.check(watcher.is_obsolete(on), "with the thing out of her view it is")
+	seen.free_all()
+
+## **From under the exclamation mark a thought comes back only for what she sees whole and ahead of her then**, as it had to be
+## to go up at all.
+func _test_a_seen_things_thought_comes_back_only_for_what_she_sees_ahead(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var watcher := _avoid(seen)
+	_asked_after_a_step(watcher, her)
+	watcher.shown()
+	var on := HintFrame.new(her, Vector2.DOWN, 0.1, true)
+	watcher.asks(on)
+	t.check(watcher.comes_back(on), "still ahead of her and in view, it comes back")
+	var away := HintFrame.new(her, Vector2.UP, 0.1, true)
+	watcher.asks(away)
+	t.check(not watcher.is_obsolete(away), "turned round, a cloud that stands would stay")
+	t.check(not watcher.comes_back(away), "but one that waited does not come back")
 	seen.free_all()
 
 ## **A thought to avoid is obsolete once the thing is behind her**.

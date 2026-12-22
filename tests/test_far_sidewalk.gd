@@ -110,9 +110,9 @@ func _test_the_lane_a_careful_pass_walks_is_the_furthest_from_the_thing(t: TestR
 	var map := _street()
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	var thing := _her_line() + Vector2(_across(0.5), 40.0)
-	t.close_to(street.farthest_lane_from(thing).x - _her_line().x, _across(1.5), "a thing in her left lane leaves the right lane to walk")
+	t.close_to(street.farthest_lane_abreast_of(thing).x - _her_line().x, _across(1.5), "a thing in her left lane leaves the right lane to walk")
 	var on_the_right := _her_line() + Vector2(_across(1.5), 40.0)
-	t.close_to(street.farthest_lane_from(on_the_right).x - _her_line().x, _across(0.5), "and the other way round")
+	t.close_to(street.farthest_lane_abreast_of(on_the_right).x - _her_line().x, _across(0.5), "and the other way round")
 
 func _test_room_is_the_widest_gap_beside_a_body(t: TestRunner) -> void:
 	var map := _street()
@@ -130,7 +130,7 @@ func _test_a_point_on_no_sidewalk_has_no_lanes(t: TestRunner) -> void:
 	var street := FarSidewalk.new(map, on_the_road, Vector2.DOWN)
 	t.check(not street.is_on_a_sidewalk(), "the middle of the carriageway is on no sidewalk")
 	t.close_to(street.room_beside(on_the_road, 0.0), 0.0, "and leaves no room beside anything")
-	t.check(street.farthest_lane_from(Vector2.ZERO) == on_the_road, "the point itself stands in for the lane")
+	t.close_to(street.farthest_lane_abreast_of(Vector2.ZERO).x, on_the_road.x, "the point itself stands in for the lane")
 
 func _test_her_stretch_runs_along_the_street(t: TestRunner) -> void:
 	var map := _street()
@@ -262,8 +262,8 @@ func _test_the_lanes_lie_where_the_streets_own_tiles_do(t: TestRunner) -> void:
 		var her := across * float(row[1]) + across.orthogonal().abs() * 900.0
 		var street := FarSidewalk.new(map, her, Vector2.DOWN if up else Vector2.RIGHT)
 		var lane: float = row[2]
-		t.close_to((street.farthest_lane_from(her - across) - her).dot(across), lane, "the lane on one side of her line")
-		t.close_to((street.farthest_lane_from(her + across) - her).dot(across), -lane, "and on the other")
+		t.close_to((street.farthest_lane_abreast_of(her - across) - her).dot(across), lane, "the lane on one side of her line")
+		t.close_to((street.farthest_lane_abreast_of(her + across) - her).dot(across), -lane, "and on the other")
 		t.close_to(street.room_beside(her, 0.0), lane * 2.0, "her sidewalk reaches a tile either side of it")
 		t.close_to((street.farthest_far_lane_from(her) - her).dot(across), row[4], "the far sidewalk's furthest lane")
 		t.close_to((street.farthest_far_lane_from(her + across * 400.0) - her).dot(across), row[3], "and its nearest")

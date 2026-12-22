@@ -7,7 +7,7 @@ extends Node
 ## keeps its shows for a moment it wins, and **a higher hint that comes to apply replaces a lower one
 ## that is up once that one has stood `STAND_SECONDS`, or at once when the higher one pre-empts**
 ## (`HintWatcher.pre_empts()`: turn back, back to route and the crosswalk, which correct what she does now).
-## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**), and one that is obsolete when the mark comes down (she no longer sees its thing, or does what it asks) does not come back. A show is
+## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**), and one that is obsolete when the mark comes down (she no longer sees its thing, or does what it asks) or no longer could go up (`HintWatcher.comes_back()`) does not come back. A show is
 ## counted in the run's `HintLedger` and said in the run log.
 ##
 ## **What the cloud says is reported through one place** (`_raise_the_bubble()` and
@@ -208,6 +208,10 @@ func _physics_process(delta: float) -> void:
 			_stood_when_obsolete = _show_seconds - _left
 			_end_early()
 			return
+		if not _showing.comes_back(frame):
+			_give_back_if_barely_seen("not brought back")
+			_take_down()
+			return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
 		_keep_showing(frame)
 		return
@@ -264,7 +268,7 @@ func _has_shows_left(watcher: HintWatcher) -> bool:
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
-		_give_back_if_replaced_barely_seen()
+		_give_back_if_barely_seen("replaced")
 		_showing.cloud_down()
 	var id := HintKind.id_of(watcher.kind())
 	var counted := watcher.counted_as()
@@ -348,15 +352,16 @@ func _end_early() -> void:
 				_counted, _stood_when_obsolete])
 	_take_down()
 
-## Gives the showing bubble's show back to the ledger if a higher hint replaces it before it has stood
-## `_counted_after` seconds, and says so in the run log.
-func _give_back_if_replaced_barely_seen() -> void:
+## Gives the showing bubble's show back to the ledger, and its thing back to its watcher, if it goes before it has stood
+## `_counted_after` seconds: a higher hint replaces it, or it does not come back from under the exclamation mark. The run
+## log says so and `how` it went.
+func _give_back_if_barely_seen(how: String) -> void:
 	var stood := _show_seconds - _left
 	if stood >= _counted_after:
 		return
 	_ledger.refund_show(_counted)
 	_showing.show_given_back()
-	_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [_counted, stood])
+	_trace.note("cue", "thought bubble: %s %s after %.2f s, its show given back" % [_counted, how, stood])
 
 func _take_down() -> void:
 	if _showing != null:

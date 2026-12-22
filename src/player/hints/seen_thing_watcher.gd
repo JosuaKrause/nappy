@@ -127,6 +127,12 @@ func asks(frame: HintFrame) -> bool:
 func is_obsolete(frame: HintFrame) -> bool:
 	return _standing != null and (not _things.is_in_sight(_standing) or _holds(_standing, frame))
 
+## Whether she still sees the thing ahead of her, as she had to for the thought to go up.
+##
+## Overrides HintWatcher.comes_back.
+func comes_back(frame: HintFrame) -> bool:
+	return not is_obsolete(frame) and _things.is_seen_ahead(_standing)
+
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_standing = _candidate

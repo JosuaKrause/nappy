@@ -95,7 +95,7 @@ func _across_of(point: Vector2) -> float:
 
 ## The middle of the lane of her sidewalk furthest from `point`: the lane a careful pass walks; the point
 ## of her way itself on no sidewalk.
-func farthest_lane_from(point: Vector2) -> Vector2:
+func _farthest_lane_from(point: Vector2) -> Vector2:
 	var far := _on_way
 	var most := -1.0
 	for lane in _her_lanes:
@@ -105,9 +105,9 @@ func farthest_lane_from(point: Vector2) -> Vector2:
 	return far
 
 ## The middle of the lane of her sidewalk furthest from `point`, taken along the street to abreast of `point`: the lane
-## of `farthest_lane_from()` where a thing that has walked on along the street stands now, not where it was sorted.
+## of `_farthest_lane_from()` where a thing that has walked on along the street stands now, not where it was sorted.
 func farthest_lane_abreast_of(point: Vector2) -> Vector2:
-	var lane := farthest_lane_from(point)
+	var lane := _farthest_lane_from(point)
 	return lane + _axis * (along_of(point) - along_of(lane))
 
 ## The middle of the lane of the far sidewalk furthest from `point`; `Vector2.INF` for no far side.

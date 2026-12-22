@@ -104,6 +104,12 @@ func is_over(_frame: HintFrame) -> bool:
 func is_obsolete(_frame: HintFrame) -> bool:
 	return false
 
+## **Whether the bubble that waited under the exclamation mark comes back now that the mark is down**: coming back is going
+## up once more, so a hint about a thing in the street is held to what it had to be to go up. Asked once, of the watcher whose
+## bubble waited (`HintWatch`).
+func comes_back(frame: HintFrame) -> bool:
+	return not is_obsolete(frame)
+
 ## Whether the hint applies this tick. Overrides pass the frame's own answer.
 func asks(_frame: HintFrame) -> bool:
 	return false

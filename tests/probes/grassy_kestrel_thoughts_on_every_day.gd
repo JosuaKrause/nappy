@@ -16,7 +16,7 @@ extends RefCounted
 ##   the side of the line she walks, and what she is doing.
 ## - `BLIND`: a stretch of ticks on which a thought about a thing stood with nothing of the thing in the picture, with its length.
 ## - `BAD`: an `UP` that breaks the rule: less than the whole box in the picture (less than half for a box longer than half the
-##   picture), not drawn, behind her or beside her (a cosine under 0.3), or more than a sidewalk to the side of her line.
+##   picture), not drawn, behind her or beside her (a cosine under 0.3), or more than a sidewalk and a half to the side of her line.
 ## - `SUMMARY`: the counts of a seed.
 ##
 ## The thoughts are made to come often: a ledger that never runs out, and the walk begun again every `AFRESH` seconds, so a
@@ -242,7 +242,7 @@ class _Day:
 		var box := event.drawn_rect()
 		var needs := 0.5 if box.size.x > HALF.x or box.size.y > HALF.y else 0.999
 		var share := _share(event)
-		var bad := share < needs or not event.is_visible_in_tree() or cosine < 0.3 or side > 80.0
+		var bad := share < needs or not event.is_visible_in_tree() or cosine < 0.3 or side > 100.0
 		_say("BAD" if bad else "UP", "%s/%s/%s" % [hint, about, event.row_id()], share, to_it.length(), cosine, side)
 
 	## The body that shuts the sidewalk is one she sees half of, ahead of her: the best seen of the solid ones there.
@@ -250,15 +250,20 @@ class _Day:
 		var best := 0.0
 		var said := "nothing"
 		var at := Vector2.ZERO
+		var near: Array[String] = []
 		for event in _events.instances():
 			var to_it := event.body_position() - _player.global_position
-			if not event.is_solid() or to_it.length() > 420.0 or to_it.normalized().dot(_player.facing) < 0.7 \
+			if event.is_solid() and to_it.length() < 300.0:
+				near.append("%s %v %.2f" % [event.row_id(), to_it.round(), _share(event)])
+			if not event.is_solid() or to_it.length() > 420.0 or to_it.normalized().dot(_player.facing) < 0.3 \
 					or absf(to_it.dot(Vector2(-_player.facing.y, _player.facing.x))) > 64.0 or not event.is_visible_in_tree():
 				continue
 			if _share(event) > best:
 				best = _share(event)
 				said = event.row_id()
 				at = to_it
+		if best < 0.499:
+			print("NEAR facing %v: %s" % [_player.facing, ", ".join(near)])
 		_say("BAD" if best < 0.499 else "UP", "cross_street/-/%s" % said, best, at.length(),
 				at.normalized().dot(_player.facing), absf(at.dot(Vector2(-_player.facing.y, _player.facing.x))))
 

@@ -89,12 +89,16 @@ func look(frame: HintFrame) -> void:
 func nearest() -> SeenThing:
 	var best: SeenThing = null
 	for thing in _found:
-		if _spent.has(thing.id()) or not thing.is_standing() or not _events.sees_plainly(thing.event()) \
-				or not _is_ahead(thing.event(), _last_frame):
+		if _spent.has(thing.id()) or not is_seen_ahead(thing):
 			continue
 		if best == null or thing.distance() < best.distance():
 			best = thing
 	return best
+
+## Whether she sees `thing` whole and ahead of her on this tick, what a thought about it has to be to go up, the first time or
+## from under the exclamation mark (`HintWatcher.comes_back()`).
+func is_seen_ahead(thing: SeenThing) -> bool:
+	return thing.is_standing() and _events.sees_plainly(thing.event()) and is_ahead(thing.event().body_position(), _last_frame)
 
 ## Marks `thing` as spoken for: it is offered no more this walk.
 func spend(thing: SeenThing) -> void:
@@ -130,7 +134,7 @@ func is_still_to_cross_for(thing: SeenThing) -> bool:
 func _look_at_what_is_in_view(frame: HintFrame) -> void:
 	var way := her_way(frame)
 	for event in _events.rows_in_sight():
-		if not event.has_a_thought() or not _events.sees_plainly(event) or not _is_ahead(event, frame) \
+		if not event.has_a_thought() or not _events.sees_plainly(event) or not is_ahead(event.body_position(), frame) \
 				or not way.covers(event.body_position()):
 			continue
 		var thing := _sort(event, way)
@@ -143,10 +147,10 @@ func her_way(frame: HintFrame) -> HerWay:
 	var straight := HerWay.straight_on(_map, frame.position(), frame.heading())
 	return straight if _route == null else straight.as_far_as_on(_route, _map)
 
-## Whether `event` is ahead of her: within `AHEAD_COSINE` of her facing. What is round a corner she has not turned
+## Whether a thing at `at` is ahead of her: within `AHEAD_COSINE` of her facing. What is round a corner she has not turned
 ## is not.
-func _is_ahead(event: EventInstance, frame: HintFrame) -> bool:
-	var to_it := event.body_position() - frame.position()
+static func is_ahead(at: Vector2, frame: HintFrame) -> bool:
+	var to_it := at - frame.position()
 	return to_it.length() < 1.0 or to_it.normalized().dot(frame.heading()) >= AHEAD_COSINE
 
 ## The street of her way where it runs in `direction`, whichever of the two kinds that is.

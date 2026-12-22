@@ -31,6 +31,7 @@ class _Cue extends HintWatcher:
 	var _across := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
+	var _stays_away := false
 	var _counted := &""
 	var _runs := Tuning.HINT_SHOWS_PER_LESSON
 	var _case := &""
@@ -104,6 +105,14 @@ class _Cue extends HintWatcher:
 	## Says the hint's arrow is no longer true, or is true.
 	func end(over := true) -> void:
 		_over = over
+
+	## Says the hint could go up again from under the exclamation mark, or could not.
+	func stay_away() -> void:
+		_stays_away = true
+
+	## Overrides HintWatcher.comes_back.
+	func comes_back(frame: HintFrame) -> bool:
+		return not _stays_away and super(frame)
 
 	## Says she already does what the hint asks, or does not.
 	func be_obsolete(obsolete := true) -> void:
@@ -295,6 +304,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_timed_bubble_goes_after_its_show(t)
 	await _test_the_exclamation_mark_wins_the_column(t)
 	await _test_a_thought_obsolete_under_the_mark_does_not_come_back(t)
+	await _test_a_thought_that_could_not_go_up_again_does_not_come_back(t)
 	await _test_a_walk_starts_afresh(t)
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
 	await _test_the_bubble_keeps_one_offset_from_her_while_she_moves(t)
@@ -510,6 +520,27 @@ func _test_a_thought_obsolete_under_the_mark_does_not_come_back(t: TestRunner) -
 			t.check(not (obsolete and bubble.is_shown_now()), "an obsolete one is not shown again (frame %d)" % i)
 		t.check(bubble.is_shown_now() != obsolete, "and one that still holds comes back (obsolete %s)" % obsolete)
 		_finish(her, watch)
+
+## **Nor does one that could no longer go up** (`HintWatcher.comes_back()`): she faces away from its thing by then. One that had
+## not stood long enough to read gives its show back.
+func _test_a_thought_that_could_not_go_up_again_does_not_come_back(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 3)
+	cue.stay_away()
+	her.stand_down(&"")
+	await _frames(t, 3)
+	t.check(not bubble.is_shown_now(), "it is not shown again")
+	t.check(cue.came_down == 1, "its watcher is told that its cloud is down")
+	t.check("not brought back after" in "\n".join(lines), "and the run log says that its show is given back")
+	_finish(her, watch)
 
 func _test_a_walk_starts_afresh(t: TestRunner) -> void:
 	var lines: Array[String] = []
