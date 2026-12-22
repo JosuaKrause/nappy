@@ -87,39 +87,28 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 		return InteriorMapPlan.NOWHERE
 	return at
 
-## The masked man, at the foot of the shaft the fire did not take, running its whole height, and
-## another of him this long after the last has run out of the top
-## (`masked_pursuer.comes_again_after()`).
+## The masked man, at the top of the shaft the fire did not take, sent down it each time she steps
+## through the door to the middle of it (`EventPlan.come_whenever_she_steps_on()`): *"second you enter
+## in the middle and the man chases from the top floor"* (inbox #2568).
 ##
-## **His path is the staircase itself** (`InteriorMapPlan.stairwell_walk()`): the shaft's own
-## branchless walk, landing to landing, so every step he takes is ground she could be standing on.
-## **Which is also what leaves her the answer the brief gives him**, *"going into a corridor and
-## letting them pass"*: a shaft's walk never stands on a door's cell, so a door is always further
-## from his line than the radius that takes the baby (`tests/test_interior.gd` measures the gap).
+## **He sets off as she steps onto the first floor's right door**, before the door's fade has carried her
+## through it, so he is running before she comes out on the stairs and nothing appears in her view.
+##
+## **His path is the staircase itself, by way of her door** (`InteriorMapPlan.run_down_the_stairs()`):
+## from the top landing, onto the threshold she came out on, down the whole of the landing below it and
+## on to the lobby's landing. So neither the doorway nor a corner of the landing is a place to let him
+## pass; the way is to run down, to the lobby's door, whose threshold he does not come onto. She can also go back through her door before he is at it, and
+## then he comes again from the top the next time she takes it.
 static func _place_the_masked_man(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
-	var walk := map.stairwell_walk("stairwell_%s" % PURSUED_SIDE)
-	if walk.size() < 2:
+	var shaft := "stairwell_%s" % PURSUED_SIDE
+	var path := map.run_down_the_stairs(shaft, "%s:landing_first" % shaft)
+	var way_in := map.door("hallway_first:%s" % PURSUED_SIDE)
+	if path.size() < 2 or way_in == null:
 		return
-	var path := PackedVector2Array()
-	for tile in walk:
-		path.append(map.tile_to_world(tile))
-	plans.append(EventPlan.new(rows.by_id("masked_pursuer"), path[0], path))
-
-## The shaft's ground **below the first floor's landing**, where the masked man starts and runs the
-## whole of it before he reaches the first floor: the cells of his walk from the foot up to, not
-## including, `stairwell_<side>:landing_first`. Above it she can run to the first floor's door in the
-## time he takes to climb here, which is what the notice's distance is measured to allow
-## (`EventCatalogue._masked_pursuer()`); on it she meets him with nowhere to stand but his line. What a
-## walker keeps off to leave the shaft by the first floor's door. Empty where the shaft has no walk.
-static func pursuer_ground_below_the_first_floor(map: InteriorMapPlan) -> Array[Vector2i]:
-	var found: Array[Vector2i] = []
-	var landing := map.waypoint("stairwell_%s:landing_first" % PURSUED_SIDE)
-	for tile in map.stairwell_walk("stairwell_%s" % PURSUED_SIDE):
-		if tile == landing:
-			return found
-		found.append(tile)
-	return []
+	var man := EventPlan.new(rows.by_id("masked_pursuer"), path[0], path)
+	man.come_whenever_she_steps_on(map.tile_rect_to_world(Rect2i(way_in.tile, Vector2i.ONE)))
+	plans.append(man)
 
 ## The mouse a third of the way along the basement's own corridor, and the vents on its narrows.
 ##

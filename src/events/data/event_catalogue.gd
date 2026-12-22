@@ -167,6 +167,8 @@ const MASKED_MAN_REACH := 28.0
 ## runs, then runs, clears him on the tightest line onto the second flight (inbox #865 in
 ## minty-dolphin).
 const MASKED_PURSUER_CATCH := 23.5
+const MASKED_PURSUER_SPEED := 148.0
+const MASKED_PURSUER_STARTS_WITHIN := 275.0
 ## `mast.svg` is thinner than a person: a pole, not a body to edge past. Solid enough that she
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0
@@ -3480,7 +3482,7 @@ func _masked_pursuer() -> EventDef:
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.field(FieldSpec.of(18.0, MASKED_MAN_REACH, 120.0))
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).warned_first())
-	row.route(RouteSpec.at(Tuning.HEAT_HUNTS_SPEED))
+	row.route(RouteSpec.at(MASKED_PURSUER_SPEED))
 	# **He comes the moment she is within this of the foot of his shaft**, rather than running his
 	# line the moment the section begins and being gone before she has come down a floor. She has
 	# to run to the first floor's door (inbox #764 in minty-lemur) rather than walk down to it and
@@ -3501,12 +3503,11 @@ func _masked_pursuer() -> EventDef:
 	# stairwell the foot of his shaft is off screen, since the view reaches 180px from her and the
 	# foot is 426px below; his badge is what shows him coming, from the tick he is set off
 	# (`DangerEdge`). The player accepted both (inbox #782 in minty-lemur).
-	row.set_off_within(426.0)
+	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
 	# **One of him at a time, and there is always another**: a fresh one may come up the shaft this
 	# long after the last has run out of the top of it, set off by the same place as the first
 	# (`EventManager`'s repeats).
-	row.comes_again(0.0, FINALE_PURSUER_RESPAWN_SECONDS)
 	# **Thought**: it chases her and has its own warning (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.none())
 	return row.build()

@@ -465,12 +465,12 @@ func _mark_plan_spent(instance: EventInstance) -> void:
 # ------------------------------------------------------------- what comes again ---
 # A plan that repeats (`EventPlan.repeats()`) is not spent when its instance is done:
 # it waits and comes again, a fresh instance every time, so each comes, warns and runs exactly as
-# the first did. The building's vents blow on their own periods, the masked man comes up the shaft
-# again once the last has run out of the top, and the explosions outside come on theirs.
+# the first did. The building's vents blow on their own periods, the masked man comes down his stairs
+# each time she opens their middle door, and the explosions outside come on theirs.
 
 ## Counts every repeating plan's clock down and brings back each whose time has come: a vent its
-## period after its last blow began (`comes_again_every()`), the masked man his wait after the last one
-## started leaving (`comes_again_after()`), and one sited at her (`comes_where_she_stands()`) where
+## period after its last blow began (`comes_again_every()`), one that waits on its last its wait after
+## that one started leaving (`comes_again_after()`), and one sited at her (`comes_where_she_stands()`) where
 ## she stands now. A row
 ## from outside the walls (`FieldSpec.through_walls()`) is shown by the world as it comes
 ## (`WorldContext.bang_outside()`), whether or not there is anybody for its charge to stand on.
@@ -534,6 +534,20 @@ func set_off(plan: EventPlan) -> bool:
 	if left:
 		world.take_in(left)
 	return true
+
+## **Takes the last one of a plan she sets off by stepping onto its ground out of the world**
+## (`EventPlan.comes_whenever_she_steps_on_it()`), so that a fresh one may come from its start: she
+## has left the stairs the masked man was running down and is opening their door again. Only one she
+## could not be watching goes (`_could_be_watched()`), her standing at `her`; with none in the world
+## there is nothing to do.
+func let_go_of_the_last(plan: EventPlan, her: Vector2) -> void:
+	var live := event_of(plan)
+	if live == null or _could_be_watched(live, her):
+		return
+	_done_for_now(plan)
+	world.map().release_obstruction(live.get_instance_id())
+	world.let_go(live)
+	live.take_out()
 
 ## Finds the plans of the walk just started that come again (`_repeating`) and starts each one's clock
 ## from the seconds its first instance comes in (`EventPlan.first_comes_in()`). A day's own plan has

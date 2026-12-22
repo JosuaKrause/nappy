@@ -1,160 +1,181 @@
 extends RefCounted
-## Measurement probe for the stairwell guard's charge distance (inbox #782 in minty-lemur, inbox #764 in minty-lemur): where in
-## the right shaft she is when his place sets the masked man off (`EventDef.sets_off_within()` of the
-## foot of his shaft, `SetOffWatch`) and he comes, running, by the way she comes down to the first
-## floor, and whether she then gets out through the first floor's door. Not a suite: it prints rather
-## than asserts. Run by name:
+## Measurement probe for the masked man on the escape's right stairs (inbox #2568: "second you enter in the
+## middle and the man chases from the top floor"; inbox #764 in minty-lemur: she has to run to the door):
+## who gets down to the lobby's door ahead of him, and by how much. Not a suite: it prints rather than
+## asserts. Run by name:
 ##
 ##     tools/test.sh probes/escape_stairwell_guard_trigger.gd
-##     CHARGES_WITHIN=420 tools/test.sh probes/escape_stairwell_guard_trigger.gd
+##     SPEED=140 LINE=steered tools/test.sh probes/escape_stairwell_guard_trigger.gd
 ##
-## The second tries another set-off distance for his row on that run alone. Her real carrying body
-## walks with the real stair steering and collision, and the real man is set off, created and driven
-## by the building's `EventManager._physics_process()`, which watches his place, steps him and
-## checks the catch. It is stepped at the game's rhythm: a 30Hz physics tick moves her, then the
-## manager's tick. A line is `TRIGGER seed <s> <route> <pace> charged at (<local tile units>) <d>px
-## from him, <outcome> at <t>s, <a>s after he ran, closest <k>px on a tick (the catch is <r>px)`,
-## where <k> is the nearest he stands to her centre on a physics tick, the only moment he moves and
-## the catch is checked (he is drawn between two ticks' places). The routes all start on the second
-## floor's door of his shaft, the way in from the second floor's hallway:
+## The second tries another speed for his row, on one line down alone. Her real carrying body walks with the
+## real stair steering and collision, and the real man is set off, created and driven by the building's
+## `EventManager._physics_process()`, stepped at the game's 30Hz: a tick moves her, then the manager. She
+## steps onto the first floor's right door, stands on it for the door's fade to black
+## (`InteriorScene.FADE_SECONDS`), and is put down in the doorway on the stairs, where the clock starts.
 ##
-## - `turn-10`, `turn-11`: down the landing, then left onto the second flight from that row of it
-##   (10 is level with the flight's head tread, 11 below it);
-## - `turn-9`: down the landing, then down-left from the landing tile between the two flights;
-## - `turn-9-left`: the same tile, holding plain left;
-## - `door`: in from the first floor's hallway instead, stepping down the landing from its door.
-##
-## Paces: `walk` the whole way, `run` the whole way, and `walk-run`, walking until he runs and
-## running from then on. Once he runs she makes for the first floor's door: on along the flight to
-## the landing, then up into the door.
+## A line is `STAIRS <line> <how> | <outcome> at <t>s | closest <d>px`: the lines are the row of the landing
+## she turns onto the flight at and what she holds there; `walk` walks all the way, `run after D` stands
+## in the doorway for D seconds and then runs all the way, `walk D then run` walks for D seconds first,
+## `stand` never leaves the doorway, and `back after D` walks down for D seconds and then back up to the
+## doorway. The catch is `EventCatalogue.MASKED_PURSUER_CATCH`.
 
 const BuildingEvents := preload("res://tests/building_events.gd")
+const StrollerSteer := preload("res://tests/probes/stroller_velocity_step.gd")
 const TICK := 1.0 / 30.0
-## The seed events are set up with; the building itself is not seeded, so other seeds print the
-## same lines.
-const SEEDS := [4242]
-const ROUTES := {
-	"turn-10": [10, ["move_left"]],
-	"turn-11": [11, ["move_left"]],
-	"turn-9": [9, ["move_left", "move_down"]],
-	"turn-9-left": [9, ["move_left"]],
+const LINES := {
+	"left-10": [10, ["move_left"]],
+	"left-11": [11, ["move_left"]],
+	"down-left-9": [9, ["move_left", "move_down"]],
+	"down-left-10": [10, ["move_left", "move_down"]],
+	"up-left-11": [11, ["move_left", "move_up"]],
+	"down-left-8": [8, ["move_left", "move_down"]],
+	"steered": [99, []],
 }
 
-const StrollerSteer := preload("res://tests/probes/stroller_velocity_step.gd")
-
 func run(t: TestRunner) -> void:
-	for s: int in SEEDS:
-		for route: String in ["turn-10", "turn-11", "turn-9", "turn-9-left", "door"]:
-			for pace: String in ["walk", "run", "walk-run"]:
-				_once(t, s, route, pace)
+	var only := OS.get_environment("LINE")
+	for line: String in LINES:
+		if only != "" and line != only:
+			continue
+		await _case(t, line, "walk", 0.0)
+		for i in 7:
+			await _case(t, line, "run after", 0.2 * i)
+		for i in 7:
+			await _case(t, line, "walk then run", 0.5 * i)
+	await _case(t, "left-10", "stand", 0.0)
+	for i in 6:
+		await _case(t, "left-10", "back after", 0.3 + 0.1 * i)
 
-func _once(t: TestRunner, s: int, route: String, pace: String) -> void:
+## One case, with a frame passed after it: the engine gives a freed building's blockers back at the end
+## of the frame, and it dies of the count of them when every case runs in one.
+func _case(t: TestRunner, line: String, how: String, delay: float) -> void:
+	_once(t, line, how, delay)
+	await t.get_tree().physics_frame
+
+func _once(t: TestRunner, line: String, how: String, delay: float) -> void:
 	var f := InteriorMap.build()
 	var scene := InteriorScene.new()
 	t.add_child(scene)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = s
-	var run := RunState.new()
-	var events := BuildingEvents.events_in(t, scene, rng, run)
-	if OS.get_environment("CHARGES_WITHIN") != "":
-		# The building planned again by a planner that gives the man a copy of his row with the other
-		# notice, the catalogue's own row being shared by every run.
-		events.use_planner(_Planner.new(events.world, float(OS.get_environment("CHARGES_WITHIN"))))
+	rng.seed = 4242
+	var events := BuildingEvents.events_in(t, scene, rng, RunState.new())
+	if OS.get_environment("SPEED") != "":
+		events.use_planner(_Planner.new(events.world, float(OS.get_environment("SPEED"))))
 		BuildingEvents.restart(events, scene)
-	var man: EventInstance = null
+	var map := scene.map()
 	var origin: Vector2i = f.waypoint("stairwell_right") - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
-	var door_tile: Vector2i = (f.door("stairwell_right:landing_first") as InteriorMapPlan.Door).tile
-	var second_door: Vector2i = (f.door("stairwell_right:landing_second") as InteriorMapPlan.Door).tile
+	var way_in: Vector2i = f.door("hallway_first:right").tile
+	var door: Vector2i = f.door("stairwell_right:landing_first").tile
+	var bottom: Vector2i = f.door("stairwell_right:landing_lobby").tile
 	var packed: PackedScene = load("res://scenes/player/stroller.tscn")
 	var player: Stroller = packed.instantiate()
 	player.use_carrying_rig()
-	player.set_map(scene.map())
+	player.set_map(map)
 	scene.add_entity(player)
 	events.use_player(player)
 	player.set_physics_process(false)
-	var start := door_tile if route == "door" else second_door
-	player.global_position = scene.map().tile_to_world(start)
+	player.global_position = map.tile_to_world(way_in + Vector2i.LEFT)
+	events._physics_process(TICK)
+	player.global_position = map.tile_to_world(way_in)
+	for i in ceili(InteriorScene.FADE_SECONDS / TICK):
+		events._physics_process(TICK)
+	player.global_position = map.tile_to_world(door)
 	player.velocity = Vector2.ZERO
-	var running := pace == "run"
-	_hold(["move_down"], running)
-	var turned := route == "door"
-	var charged_at := Vector2.INF
-	var charged_range := 0.0
+	var man := BuildingEvents.live(events, "masked_pursuer")
+	if man == null:
+		print("STAIRS he did not come")
+	var seen := man.global_position.distance_to(player.global_position) if man else INF
+	var turned := false
+	var closest := INF
 	var outcome := "neither"
-	var closest_on_tick := INF
-	var elapsed := 0.0
-	var charged_for := 0.0
-	var left_the_door := false
-	while elapsed < 20.0:
+	var at := 0.0
+	while at < 12.0:
+		var here := player.global_position
+		var tile := map.world_to_tile(here) - origin
+		if not turned and tile.y >= int(LINES[line][0]) and here.y >= map.tile_to_world(tile + origin).y:
+			turned = true
+		var keys: Array = ["move_down"]
+		if turned:
+			keys = ["move_up"] if tile.x <= 1 else LINES[line][1]
+		var running := (how == "run after") or (how == "walk then run" and at >= delay)
+		if (how == "run after" and at < delay) or how == "stand":
+			keys = []
+		elif how == "back after" and at >= delay:
+			keys = ["move_up"]
+			if map.slope_dir_at(here) != 0:
+				keys = ["move_right"]
+		_hold(keys, running)
+		if line == "steered" and not keys.is_empty():
+			_steer(map, here, _next_point(here, map.tile_to_world(origin)))
 		StrollerSteer.velocity_step(player, TICK)
 		_move(player, player.velocity * TICK)
-		var her := player.global_position
-		var tile := scene.map().world_to_tile(her)
 		events._physics_process(TICK)
-		elapsed += TICK
-		if man == null:
-			man = BuildingEvents.live(events, "masked_pursuer")
-		var caught := man != null and man.is_lethal_at(her)
-		var on_tick := man.global_position.distance_to(her) if man != null else INF
-		if not turned and tile.y - origin.y >= int(ROUTES[route][0]) \
-				and her.y >= scene.map().tile_to_world(tile).y:
-			turned = true
-			_hold(ROUTES[route][1], running)
-		if charged_at == Vector2.INF and man != null:
-			charged_at = her
-			charged_range = man.global_position.distance_to(her)
-			if pace == "walk-run":
-				# Runs with the keys she already holds; the turn comes at its row.
-				running = true
-				_hold(["move_up"] if route == "door" else (ROUTES[route][1] if turned else ["move_down"]), true)
-			elif route == "door":
-				_hold(["move_up"], running)
-		if charged_at != Vector2.INF:
-			closest_on_tick = minf(closest_on_tick, on_tick)
-			charged_for += TICK
-		if caught:
-			outcome = "caught"
+		at += TICK
+		here = player.global_position
+		if man != null and is_instance_valid(man):
+			closest = minf(closest, man.global_position.distance_to(here))
+			if man.is_lethal_at(here):
+				outcome = "CAUGHT"
+				break
+		if map.world_to_tile(here) == bottom:
+			outcome = "through"
 			break
-		if tile != door_tile:
-			left_the_door = true
-		elif left_the_door:
-			outcome = "through the door"
+		if how == "back after" and at > delay and map.world_to_tile(here) == door and here.distance_to(map.tile_to_world(door)) < 14.0:
+			outcome = "back in the doorway"
 			break
-		var on_landing := tile.x == origin.x + 1 and tile.y - origin.y >= 16 \
-				and scene.map().slope_dir_at(her) == 0
-		if charged_at != Vector2.INF and on_landing:
-			_hold(["move_up"], running)
 	_hold([], false)
-	var local := charged_at - scene.map().tile_to_world(origin) + Vector2.ONE * InteriorScene.TILE * 0.5
-	var catch := man.row().lethal_reach() if man != null else 0.0
-	print("TRIGGER seed %d %s %s charged at %s %.0fpx from him, %s at %.2fs, %.2fs after he ran, closest %.1fpx on a tick (the catch is %.1fpx)"
-			% [s, route, pace, (local / InteriorScene.TILE).snapped(Vector2(0.01, 0.01)),
-			charged_range, outcome, elapsed, charged_for, closest_on_tick, catch])
+	print("STAIRS %s %s %.1f | %s at %.2fs | closest %.1fpx | he was %.0fpx from her as she came out"
+			% [line, how, delay, outcome, at, closest, seen])
 	player.free()
 	events.free()
 	scene.free()
 
-## The building's planner, the masked man's plan made over with a copy of his row that a place sets
-## off within `within` pixels.
+## The building's planner, the masked man's plan made over with a copy of his row at `speed`.
 class _Planner extends DayPlanner:
-	var _within := 0.0
+	var _speed := 0.0
 
-	func _init(the_world: EventWorld, within: float) -> void:
+	func _init(the_world: EventWorld, speed: float) -> void:
 		super(the_world)
-		_within = within
+		_speed = speed
 
 	## Overrides DayPlanner.plan.
 	func plan(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[String]) -> Plan:
 		var planned := super.plan(spec, rng, consumed)
+		var map := world.map() as InteriorMapPlan
 		var placements := planned.placements()
 		for i in placements.size():
 			var placed := placements[i]
 			if placed.row_id() != "masked_pursuer":
 				continue
 			var draft := placed.row().redraft()
-			draft.set_off_within(_within)
-			placements[i] = EventPlan.new(draft.build(), placed.placed_at(), placed.walks())
+			draft.route(RouteSpec.at(_speed))
+			var man := EventPlan.new(draft.build(), placed.placed_at(), placed.walks())
+			man.come_whenever_she_steps_on(map.tile_rect_to_world(
+					Rect2i(map.door("hallway_first:right").tile, Vector2i.ONE)))
+			placements[i] = man
 		return planned
+
+## The shortest line down for a stick held at any angle, as `steered` holds it: round the landing's inner
+## corner onto the flight's centre line, down it, and straight into the lobby's door.
+func _next_point(here: Vector2, at_origin: Vector2) -> Vector2:
+	var local := (here - at_origin) / InteriorScene.TILE
+	var way: Array[Vector2] = [Vector2(7.95, 9.9), Vector2(6.9, 10.45), Vector2(2.4, 15.1), Vector2(1.0, 15.0)]
+	for point in way:
+		if point.y > local.y + 0.05 and not (point.x > local.x + 0.05):
+			return at_origin + point * InteriorScene.TILE
+	return at_origin + way[-1] * InteriorScene.TILE
+
+func _steer(map: WorldMap, here: Vector2, to: Vector2) -> void:
+	var way := (to - here).normalized()
+	if map.slope_dir_at(here) != 0:
+		way = Vector2.LEFT
+	for pair: Array in [["move_left", -way.x], ["move_right", way.x], ["move_up", -way.y], ["move_down", way.y]]:
+		var action: String = pair[0]
+		var strength: float = pair[1]
+		if strength > 0.0:
+			Input.action_press(action, strength)
+		else:
+			Input.action_release(action)
 
 func _hold(actions: Array, running: bool) -> void:
 	for a: String in ["move_left", "move_right", "move_up", "move_down", "run"]:

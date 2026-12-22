@@ -83,8 +83,6 @@ func start_section(spec: DaySpec) -> void:
 	var fire := BuildingPlan.fire_tile(_map)
 	if fire != InteriorMapPlan.NOWHERE:
 		blocked[fire] = true
-	for tile in BuildingPlan.pursuer_ground_below_the_first_floor(_map):
-		blocked[tile] = true
 	for leg in _map.way_out(_map.world_to_tile(_player.global_position), blocked):
 		var points := PackedVector2Array()
 		for tile: Vector2i in leg:

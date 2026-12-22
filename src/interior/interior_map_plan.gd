@@ -486,20 +486,61 @@ func stairwell_tiles(part_id: String) -> Array[Vector2i]:
 			found.append(tile)
 	return found
 
-## One shaft's own walk, its lobby landing to its top landing, tile by tile. A shaft is a corridor
-## with no branches too — the level `F` columns and the `t/m` and `T/M` diagonals are the only
-## ground in the grammar — so its shortest walk *is* the staircase, and anything that has to travel
-## the shaft travels it over cells she could stand on rather than across the solid `c`/`C`/`b`
-## sides and the background between the flights.
+## **The line somebody running down the whole of a shaft takes, by way of the door `past_door`**: from its
+## top landing, onto that door's threshold, along the whole of the landing below it and down to the
+## lobby's landing, as world points. Each flight is run on its centre line
+## (`_middle_of_the_stair()`) and each landing to the middle of its lowest two cells
+## (`_foot_of_the_landing()`), so there is no edge of a flight and no corner of a landing she passes to
+## stand in where he goes by out of reach. A shaft is a corridor with no branches (the level `F`
+## columns and the `t/m` and `T/M` diagonals are the only ground in the grammar), so its shortest walk
+## *is* the staircase.
 ##
-## The doors are dead ends off it: each `D` cell's only walkable neighbours are the level approach
-## below it, so a shortest walk never stands on one.
-func stairwell_walk(part_id: String) -> Array[Vector2i]:
-	var bottom := waypoint("%s:landing_lobby" % part_id)
+## It ends on the lobby's landing and not in the lobby's door, whose threshold stays more than a tile
+## from it.
+func run_down_the_stairs(part_id: String, past_door: String) -> PackedVector2Array:
 	var top := waypoint(part_id)
-	if bottom == NOWHERE or top == NOWHERE:
-		return []
-	return _shortest_walk(bottom, top)
+	var past := door(past_door)
+	var lobby := door("%s:landing_lobby" % part_id)
+	if top == NOWHERE or past == null or lobby == null:
+		return PackedVector2Array()
+	var line := _down_the_flights(_shortest_walk(top, past.tile))
+	line.insert(0, tile_to_world(top))
+	line.append(tile_to_world(past.tile))
+	line.append(_foot_of_the_landing(past.tile))
+	line.append_array(_down_the_flights(
+			_shortest_walk(_lowest_of_the_landing(past.tile), _lowest_of_the_landing(lobby.tile))))
+	line.append(_foot_of_the_landing(lobby.tile))
+	return line
+
+## The flight cells of `walk` as points on their flights' centre lines, its landings left out.
+func _down_the_flights(walk: Array[Vector2i]) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for tile in walk:
+		if InteriorTile.flight_direction(floor_kind_at(tile)) != 0:
+			points.append(_middle_of_the_stair(tile))
+	return points
+
+## The point of flight cell `tile` on its flight's centre line: half-way between it and the cell of the
+## same flight above or below it, a flight being two cells deep in every column.
+func _middle_of_the_stair(tile: Vector2i) -> Vector2:
+	var slope := InteriorTile.flight_direction(floor_kind_at(tile))
+	for beside: Vector2i in [Vector2i.DOWN, Vector2i.UP]:
+		if InteriorTile.flight_direction(floor_kind_at(tile + beside)) == slope:
+			return (tile_to_world(tile) + tile_to_world(tile + beside)) * 0.5
+	return tile_to_world(tile)
+
+## The middle of the lowest two cells of the landing that runs down from the door at `door_tile`, level
+## with the centre line of the flight that leaves it.
+func _foot_of_the_landing(door_tile: Vector2i) -> Vector2:
+	var lowest := _lowest_of_the_landing(door_tile)
+	return (tile_to_world(lowest) + tile_to_world(lowest + Vector2i.UP)) * 0.5
+
+## The lowest cell of the landing that runs down from the door at `door_tile`.
+func _lowest_of_the_landing(door_tile: Vector2i) -> Vector2i:
+	var lowest := door_tile
+	while floor_kind_at(lowest + Vector2i.DOWN) == InteriorTile.Kind.STAIRWELL_FLOOR:
+		lowest += Vector2i.DOWN
+	return lowest
 
 ## Where the basement corridor is one tile wide on the way out, in the order she meets them —
 ## `_corridor_narrows`, what the layout laid rather than whatever the geometry happens to offer.

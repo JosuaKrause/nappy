@@ -31,14 +31,17 @@ extends RefCounted
 const _SLOT_STRIDE := 64
 const _HALLWAY_SECOND_ORIGIN := Vector2i(0 * _SLOT_STRIDE, 0)
 const _STAIRWELL_LEFT_ORIGIN := Vector2i(1 * _SLOT_STRIDE, 0)
-const _STAIRWELL_RIGHT_ORIGIN := Vector2i(2 * _SLOT_STRIDE, 0)
-const _HALLWAY_FIRST_ORIGIN := Vector2i(3 * _SLOT_STRIDE, 0)
+const _HALLWAY_FIRST_ORIGIN := Vector2i(2 * _SLOT_STRIDE, 0)
+const _STAIRWELL_RIGHT_ORIGIN := Vector2i(3 * _SLOT_STRIDE, 0)
 const _LOBBY_ORIGIN := Vector2i(4 * _SLOT_STRIDE, 0)
 const _BASEMENT_ORIGIN := Vector2i(5 * _SLOT_STRIDE, 0)
 
-## The part each slot holds, in slot order — the same order as the `_ORIGIN`s above.
+## The part each slot holds, in slot order — the same order as the `_ORIGIN`s above, which is the order
+## she walks them in. **The right stairwell lies east of the hallway she comes to it from**, so the
+## screen-edge badge of the masked man, up as she steps through that hallway's right door, is on the
+## door's side of the screen.
 const _SLOT_PARTS: Array[String] = [
-	"hallway_second", "stairwell_left", "stairwell_right", "hallway_first", "lobby", "basement",
+	"hallway_second", "stairwell_left", "hallway_first", "stairwell_right", "lobby", "basement",
 ]
 
 ## Which part `tile` belongs to, or `""` for a tile in no slot. By slot rather than by looking the

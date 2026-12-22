@@ -62,6 +62,9 @@ var _arrives_aged := 0.0
 ## Whether its row is set off by a place (`EventDef.is_set_off_by_a_place()`), read once: the streaming
 ## asks it of every plan of the walk each tick.
 var _set_off_by_a_place := false
+## The ground whose every crossing onto sends a fresh one (`come_whenever_she_steps_on()`), empty for a
+## plan set off by how near she comes to where it starts, or by no place at all.
+var _stepped_on := Rect2()
 ## Whether its row ends the day and does not pursue (`EventDef.ends_the_day()`, `EventDef.pursues()`),
 ## read once: the walk asks `keeps_its_field_clear()` of every plan it holds each time it sends a row
 ## ahead of her, and what is left of the question is the role, which a judge gives later.
@@ -80,9 +83,24 @@ func _init(definition: EventDef, at: Vector2,
 		_lethal_and_standing = definition.ends_the_day() and not definition.pursues()
 
 ## Whether this plan's instance comes again once it is done (`comes_again_every()`,
-## `comes_again_after()`).
+## `comes_again_after()`, or on her next step onto its ground, `comes_whenever_she_steps_on_it()`).
 func repeats() -> bool:
-	return _repeat_every > 0.0 or _repeat_after > 0.0
+	return _repeat_every > 0.0 or _repeat_after > 0.0 or comes_whenever_she_steps_on_it()
+
+## **Makes a plan a place sets off come each time she steps onto `ground`** (world space), from its
+## start, rather than once she is near where it starts: the masked man, whom the door she takes to
+## the middle of his stairs sends down from the top of them. The ground may be anywhere on the map,
+## in another part of the building included.
+func come_whenever_she_steps_on(ground: Rect2) -> void:
+	_stepped_on = ground
+
+## Whether each step of hers onto a piece of ground sends a fresh one (`come_whenever_she_steps_on()`).
+func comes_whenever_she_steps_on_it() -> bool:
+	return _stepped_on.has_area()
+
+## Whether going from `was` to `now` is a step onto the ground that sends it: onto it from off it.
+func is_stepped_onto(was: Vector2, now: Vector2) -> bool:
+	return _stepped_on.has_point(now) and not _stepped_on.has_point(was)
 
 ## Where its live event stands while this plan is streamed in, nowhere otherwise: the handle it was
 ## told when its event entered the world (`enter_the_world()`). A plan is the day's intention and
