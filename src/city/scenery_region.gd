@@ -2,8 +2,8 @@ class_name SceneryRegion
 extends Node2D
 ## **One region of the ground, drawn into the rectangles the grid gives its tiles**: every tile laid here is a
 ## picture of the composed sheet (`GroundSheet`) drawn into its own rectangle, by what the picture is
-## (`GroundPieces`: a floor repeats by its place in the world and is cut at the rectangle, an edge lies flush on
-## its band's line, a road's whole center line lies down the middle, a mark lies on the middle). A region holds the pieces it was laid with and draws them through
+## (`GroundPieces`: a floor repeats by its place in the city and is cut at the rectangle, an edge lies flush on its line, a
+## mark lies on the middle), and on it the parts of whatever lies over that tile (`put()`). A region holds the pieces it was laid with and draws them through
 ## the drawer it was handed, retained until it is laid more.
 ##
 ## It keeps which source and which cell of its picture each tile was laid with (`source_at()`), which the pieces
@@ -26,10 +26,9 @@ func use_sheet(sheet: GroundSheet, drawer: SceneryDrawer) -> void:
 	_sheet = sheet
 	_drawer = drawer
 
-## Lays the picture cell `coords` of source `source` into `rect`, the rectangle `tile` has. A floor's repeats
-## start at `floor_from`, the world's corner but for a floor that repeats from its road's edge
-## (`GroundPieces.repeats_from_its_road()`), whose caller hands that edge. A source `GroundPieces` has no row for
-## is an engine error and leaves the tile bare.
+## Lays the tile `tile` as source `source`, with cell `coords` of its picture, into `rect`, the rectangle it has. The
+## repeats of its floor start at `floor_from`. A source `GroundPieces` has no row for is an engine error and leaves the
+## tile bare.
 func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i, floor_from := Vector2.ZERO) -> void:
 	if not GroundPieces.has_row(source):
 		push_error("the ground source %d has no row in GroundPieces, so tile %s is not laid" % [source, tile])
@@ -38,13 +37,17 @@ func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i, floor_from 
 	_laid[tile] = Vector3i(source, coords.x, coords.y)
 	match GroundPieces.kind_of(source):
 		GroundPieces.Kind.FLOOR:
-			_repeat(rect, _sheet.picture(source, coords), floor_from)
+			_lay_floor_under(rect, source, floor_from)
 		GroundPieces.Kind.EDGE:
-			_lay_edge(rect, source, coords, floor_from)
-		GroundPieces.Kind.MIDDLE:
-			_lay_middle(rect, source, coords)
+			_lay_edge(rect, source, coords)
 		GroundPieces.Kind.MARK:
-			_lay_mark(rect, source, coords, floor_from)
+			_lay_mark(rect, source, coords)
+	queue_redraw()
+
+## Lays picture `picture_source` over what is laid already, repeated into `rect` from `anchor`: a part of a strip or of
+## a thing that lies over the tile `rect` is in.
+func put(picture_source: int, rect: Rect2, anchor: Vector2) -> void:
+	_repeat(rect, _sheet.picture(picture_source, Vector2i.ZERO), anchor)
 	queue_redraw()
 
 ## The source tile `tile` was laid with, or -1 where this region laid none.
@@ -82,14 +85,14 @@ func _repeat(rect: Rect2, picture: Rect2, anchor: Vector2) -> void:
 ## beside in what is left of the rectangle. A rectangle narrower than the picture has the part of it at the
 ## line. Along the line it is laid by its place in the world, as a floor is, so the line runs on over a tile's
 ## joint whatever the tiles along it measure.
-func _lay_edge(rect: Rect2, source: int, coords: Vector2i, floor_from := Vector2.ZERO) -> void:
+func _lay_edge(rect: Rect2, source: int, coords: Vector2i) -> void:
 	var picture := _sheet.picture(source, coords)
 	if not picture.has_area():
 		return
 	var side := GroundPieces.line_side(source)
 	var edge := rect
 	var rest := rect
-	var anchor := floor_from
+	var anchor := Vector2.ZERO
 	if side.x != 0:
 		anchor.x = rect.end.x - picture.size.x if side.x > 0 else rect.position.x
 		if rect.size.x > picture.size.x:
@@ -105,38 +108,17 @@ func _lay_edge(rect: Rect2, source: int, coords: Vector2i, floor_from := Vector2
 			rest.size.y = rect.size.y - picture.size.y
 			rest.position.y = rect.position.y if side.y > 0 else edge.end.y
 	if rest != rect:
-		_lay_floor_under(rest, source, floor_from)
+		_lay_floor_under(rest, source)
 	_repeat(edge, picture, anchor)
 
-## A road's whole center line: each half of it an edge of its half of `rect`, so the two meet on the middle.
-func _lay_middle(rect: Rect2, source: int, coords: Vector2i) -> void:
-	var halves := GroundPieces.halves_of(source)
-	var before := rect
-	var after := rect
-	if GroundPieces.line_side(halves[0]).x != 0:
-		before.size.x = rect.size.x * 0.5
-		after.size.x = before.size.x
-		after.position.x = before.end.x
-	else:
-		before.size.y = rect.size.y * 0.5
-		after.size.y = before.size.y
-		after.position.y = before.end.y
-	_lay_edge(before, halves[0], coords)
-	_lay_edge(after, halves[1], coords)
-
-## A mark: its picture on the middle of `rect`, over its floor wherever that is not the whole rectangle. A crack
-## in paving laid in slabs is a picture of its own slabs, so it stands where they fall in with the paving's,
-## as near the middle as that is, and is cut at the rectangle.
-func _lay_mark(rect: Rect2, source: int, coords: Vector2i, floor_from := Vector2.ZERO) -> void:
+## A mark: its picture on the middle of `rect`, over its floor wherever that is not the whole rectangle.
+func _lay_mark(rect: Rect2, source: int, coords: Vector2i) -> void:
 	var picture := _sheet.picture(source, coords)
 	if not picture.has_area():
 		return
 	if rect.size != picture.size:
-		_lay_floor_under(rect, source, floor_from)
+		_lay_floor_under(rect, source)
 	var at := rect.get_center() - picture.size * 0.5
-	if GroundPieces.is_laid_in_slabs(source):
-		var pattern := Vector2(GroundPieces.slab_width(source), picture.size.y)
-		at = floor_from + ((at - floor_from) / pattern).round() * pattern
 	var shown := Rect2(at, picture.size).intersection(rect)
 	_into.append(shown)
 	_from.append(Rect2(picture.position + shown.position - at, shown.size))

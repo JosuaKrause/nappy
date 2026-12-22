@@ -47,7 +47,7 @@ static func _ground_of(size: Vector2) -> GroundShape:
 	return GroundShape.point(size.x * _REACH_FRACTION)
 
 ## The widest tree picture's width at its own size, in px: what a park tree's spacing is worked out
-## from (`City._min_tree_spacing()`), at the largest scale a park tree is rolled.
+## from (`ParkTrees._min_tree_spacing()`), at the largest scale a park tree is rolled.
 static func widest_canopy() -> float:
 	var widest := 0.0
 	for variant in REGIONS.size():

@@ -31,15 +31,15 @@ const ANCHOR_TOLERANCE := 1.5
 ## the compositor's own arithmetic wrong in a way reading its constant back could not catch.
 const LAYER_CANVAS := Vector2i(32, 32)
 
-## **How many whole ground tiles there are to ask about is the bake's.** An `--svg` bake carries
-## all 57; a default bake carries the eleven whose source the compositor composes nothing for, and
-## the other 46 are composed from layers rather than drawn. This is the smaller of the two, so the
+## **How many whole ground tiles there are to ask about is the bake's.** Both carry the
+## modelled floors and the tiles drawn as SVGs; an `--svg` bake has the grass and the forest whole too, which a default
+## bake composes from layers. This is the smaller of the two, so the
 ## sweep below stays a guard against having found nothing rather than a second copy of the
 ## per-mode membership `tests/test_atlas_ground.gd` already pins exactly.
-const FEWEST_WHOLE_GROUND_TILES := 11
-## And how many layer components there are: 31 in a default bake, none at all in an `--svg` one,
+const FEWEST_WHOLE_GROUND_TILES := 13
+## And how many layer components there are: the grass's four in a default bake, none at all in an `--svg` one,
 ## which composes nothing and carries no layer in return.
-const FEWEST_GROUND_COMPONENTS := 25
+const FEWEST_GROUND_COMPONENTS := 4
 
 ## The props whose placement is a contract their caller relies on, by region name. Each is drawn
 ## by `Prop`, `Litter` or `CityDecals` on a point — a ground decal on its own centre, a standing
@@ -145,7 +145,7 @@ func _test_ground_tiles_cover_their_cell(t: TestRunner) -> void:
 	var holed: Array[String] = []
 	for name: StringName in BakedRegions.names():
 		var text := String(name)
-		if not text.begins_with("tiles/") or text.begins_with("tiles/layers/"):
+		if text.begins_with("tiles/layers/") or not (text.begins_with("tiles/") or name in _family_floors()):
 			continue
 		var image := _region_image(name)
 		if image == null:
@@ -202,7 +202,17 @@ func _test_ground_components_keep_their_canvas(t: TestRunner) -> void:
 		return
 	t.check(checked >= FEWEST_GROUND_COMPONENTS,
 			"there were ground components to ask about (%d)" % checked)
-	t.check(bases >= 4, "and the shared bases were among them (%d)" % bases)
+	t.check(bases >= 1, "and the shared base was among them (%d)" % bases)
+
+## The floors of the modelled ground: the regions of its family that the authored tile set names.
+func _family_floors() -> Array[StringName]:
+	var floors: Array[StringName] = []
+	var authored: TileSet = load("res://assets/ground_tileset.tres")
+	for index in authored.get_source_count():
+		var named := authored.get_source(authored.get_source_id(index)).resource_name
+		if named.begins_with(GroundKit.FOLDER):
+			floors.append(StringName(named))
+	return floors
 
 # ----------------------------------------------------------------- the props ---
 
