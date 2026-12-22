@@ -388,6 +388,13 @@ class Lane:
 		_of._lane = lane
 		_of._lane_centre = _of._lane_centre_here()
 
+	## It keeps to `lane` of its street from here on, whose line is at `line` across it, and steers over to
+	## it: a walker at a precinct's end. The line is handed in, since it is the one the lane has further
+	## on and not where the mover stands.
+	func step_over_to(lane: int, line: float) -> void:
+		_of._lane = lane
+		_of._lane_centre = line
+
 	## **It turns into a corridor**: a walker's corner or a car's landing. It now travels along an axis
 	## that is vertical or not, `direction_along` corridor `corridor`, in lane `lane` (a negative one
 	## is the pavement nearest where it stands once turned), on that lane's centre line, and is inside
@@ -719,7 +726,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	var placed := false
 	for _street in 4:
 		_choose_lane(axis_roll)
-		var bounds := _field.along_bounds(_vertical)
+		var bounds := _field.placement_bounds(_vertical, _direction * _cruise)
 		# **A held segment can swallow most of a corridor's visible stretch** — a region wall or a
 		# hard seal is kept off `held` by the tile, not by a fraction of it, so a field
 		# centred close to one narrows the open ground a random draw can land on far more than a
@@ -913,8 +920,9 @@ func step(delta: float) -> void:
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
 	_keep_out_of_a_body(stood_on)
+	var stood_at := position
 	position = _move.commit()
-	_strategy.after_the_step(delta)
+	_strategy.after_the_step(position - stood_at)
 	_look_ahead()
 	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
 		_recycle()
@@ -1009,10 +1017,10 @@ func speed() -> float:
 ## How fast and which way it is actually travelling, for anything predicting where it will be.
 ##
 ## **A walker held at a checkpoint is travelling at nothing**, which is what makes the stopped pose
-## come out right for free: `WalkerLook.frame_at()` and `WalkerLook.picture()` both read this,
-## so a walker standing in a door's line holds its last facing with both feet down the way every stopped
-## walker in the crowd already does, and its own field stops being stretched forward by
-## `Field.scale()`.
+## come out right for free: they have no velocity and, once they have reached their place across the
+## lane, no steering either, so their heading (`WalkerLook.heading_at()`) is nothing and they stand,
+## holding their last facing with both feet down, and their own field stops being stretched forward
+## by `Field.scale()`. The stride does not read this: it takes the ground covered (`step()`).
 ##
 ## **A body a pocket has caught reads the same way**, through `CarStrategy._pocket_factor()`: it is not going
 ## anywhere either, so its field is a plain falloff rather than one stretched forward, and its
@@ -1048,7 +1056,7 @@ func travelling_vertically() -> bool:
 # see it. **Look before committing.**
 
 ## The junction this agent's **body** is standing in, or `(-1, -1)`. Nose and tail, not the
-## centre: a car is 52px long against a 192px box, so half a length of it is still in the way
+## centre: a car is 52px long against a box 240 or 288px across, so half a length of it is still in the way
 ## after its middle has left.
 ##
 ## The end nearer the lattice's origin is asked first and the other second, each written out
@@ -1796,9 +1804,10 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	pass
 
-## Advances the picture's own state by the ground this tick covered — a walker's stride, a car's
-## bob. Asked by the strategies at the point of the frame where their kind advances it.
-func advance_the_picture(_delta: float) -> void:
+## Advances the picture's own state by `covered`, the ground this tick took it over and which way — a
+## walker's stride, a car's bob. Asked by the strategies at the point of the frame where their kind
+## advances it.
+func advance_the_picture(_covered: Vector2) -> void:
 	pass
 
 ## What this mover wears, chosen from its own `_rng` at the end of a placement.

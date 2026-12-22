@@ -1,8 +1,8 @@
 <!-- The power station's transformer yard: one whole block of its lot, seen the way the city's
      ground is seen, with the upright things on it drawn standing. Gravel inside a chain-link
      fence, three transformers on concrete pads with their insulators, a steel gantry carrying
-     the lines to the hall, and a warning plate on the street fence. The canvas is the block's
-     own lot, eight tiles square; its top-left corner is the lot's north-west corner. -->
+     the lines to the hall, and a warning plate on the street fence. The canvas is 256 px square and
+     stands at the middle of its block's south edge; the building carries the gravel on round it. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
   <rect x="0" y="0" width="256" height="256" fill="#8f8b82" stroke="none"/>
   <g fill="#7d796f" stroke="none">

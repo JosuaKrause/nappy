@@ -319,14 +319,14 @@ func _the_ground_near_an_undrawn_unit() -> PackedByteArray:
 	var size := _city.map().size_in_tiles()
 	var near := PackedByteArray()
 	near.resize(size.x * size.y)
-	var tile_size := float(Tuning.TILE_SIZE)
+	var map := _city.map()
 	for unit in RunCity.events(_city).walk_events().unit_draw().units().undrawn_within(Vector2.ZERO, INF):
 		var bounds := unit.bounds()
-		var low := Vector2i(((bounds.position - Vector2(_clear(), _clear())) / tile_size).floor())
-		var high := Vector2i(((bounds.end + Vector2(_clear(), _clear())) / tile_size).floor())
+		var low := map.world_to_tile(bounds.position - Vector2(_clear(), _clear()))
+		var high := map.world_to_tile(bounds.end + Vector2(_clear(), _clear()))
 		for y in range(maxi(low.y, 0), mini(high.y, size.y - 1) + 1):
 			for x in range(maxi(low.x, 0), mini(high.x, size.x - 1) + 1):
-				var centre := (Vector2(x, y) + Vector2(0.5, 0.5)) * tile_size
+				var centre := map.tile_to_world(Vector2i(x, y))
 				var nearest := Vector2(clampf(centre.x, bounds.position.x, bounds.end.x),
 						clampf(centre.y, bounds.position.y, bounds.end.y))
 				if centre.distance_to(nearest) <= _clear():

@@ -9,8 +9,6 @@ extends RefCounted
 static func _off_the_corridors() -> Vector2i:
 	return Lattices.game().box_size() + Vector2i.ONE * 3
 
-const TILE := float(Tuning.TILE_SIZE)
-
 func run(t: TestRunner) -> void:
 	_test_the_road_across_from_each_sidewalk_tile(t)
 	_test_a_lane_point_goes_to_its_own_kerb(t)
@@ -96,13 +94,13 @@ func _a_road_tile(map: CityMap) -> Vector2i:
 func _test_a_lane_point_goes_to_its_own_kerb(t: TestRunner) -> void:
 	for side in 2:
 		var lane := Lattices.up().road_lanes()[side]
-		var kerb := (Lattices.up().road_start() if side == 0 else Lattices.up().road_end()) * TILE
+		var kerb := Lattices.up().px_of(Lattices.up().road_start() if side == 0 else Lattices.up().road_end())
 		var north_south := _centre(Vector2i(lane, _off_the_corridors().y)) + Vector2(3.0, 5.0)
 		t.check(Lattices.game().curb_beside(north_south).is_equal_approx(Vector2(kerb, north_south.y)),
 				"a point in the lane at %.0fpx across a north-south street goes to the kerb at %.0fpx"
 				% [north_south.x, kerb])
 		lane = Lattices.across().road_lanes()[side]
-		kerb = (Lattices.across().road_start() if side == 0 else Lattices.across().road_end()) * TILE
+		kerb = Lattices.across().px_of(Lattices.across().road_start() if side == 0 else Lattices.across().road_end())
 		var east_west := _centre(Vector2i(_off_the_corridors().x, lane)) + Vector2(-4.0, 2.0)
 		t.check(Lattices.game().curb_beside(east_west).is_equal_approx(Vector2(east_west.x, kerb)),
 				"a point in the lane at %.0fpx across an east-west street goes to the kerb at %.0fpx"
@@ -112,7 +110,7 @@ func _test_a_lane_point_goes_to_its_own_kerb(t: TestRunner) -> void:
 ## stood again (`EventInstance.move_to()`) stays.
 func _test_a_point_on_a_kerb_stays(t: TestRunner) -> void:
 	var along := _centre(_off_the_corridors()).y
-	for kerb: float in [Lattices.up().road_start() * TILE, Lattices.up().road_end() * TILE]:
+	for kerb: float in [Lattices.up().px_of(Lattices.up().road_start()), Lattices.up().px_of(Lattices.up().road_end())]:
 		var on_it := Vector2(kerb, along)
 		t.check(Lattices.game().curb_beside(on_it) == on_it, "a point on the kerb at %.0fpx stays" % kerb)
 		var once := Lattices.game().curb_beside(on_it + Vector2(-9.0, 0.0))
@@ -125,10 +123,10 @@ func _test_a_point_on_a_kerb_stays(t: TestRunner) -> void:
 func _test_a_lane_point_goes_to_the_middle_of_its_street(t: TestRunner) -> void:
 	for side in 2:
 		var north_south := _centre(Vector2i(Lattices.up().road_lanes()[side], _off_the_corridors().y)) + Vector2(3.0, 5.0)
-		t.check(Lattices.game().street_middle_beside(north_south).is_equal_approx(Vector2(Lattices.up().middle() * TILE, north_south.y)),
+		t.check(Lattices.game().street_middle_beside(north_south).is_equal_approx(Vector2(Lattices.up().middle_px(0), north_south.y)),
 				"a point in the lane at %.0fpx across a north-south street goes to its middle" % north_south.x)
 		var east_west := _centre(Vector2i(_off_the_corridors().x, Lattices.across().road_lanes()[side])) + Vector2(-4.0, 2.0)
-		t.check(Lattices.game().street_middle_beside(east_west).is_equal_approx(Vector2(east_west.x, Lattices.across().middle() * TILE)),
+		t.check(Lattices.game().street_middle_beside(east_west).is_equal_approx(Vector2(east_west.x, Lattices.across().middle_px(0))),
 				"a point in the lane at %.0fpx across an east-west street goes to its middle" % east_west.y)
 	var sidewalk := _centre(Vector2i(1, _off_the_corridors().y))
 	t.check(Lattices.game().street_middle_beside(sidewalk) == sidewalk, "a sidewalk point stays")
@@ -149,6 +147,6 @@ func _test_no_kerb_outside_one_corridors_carriageway(t: TestRunner) -> void:
 	var block := _centre(_off_the_corridors())
 	t.check(Lattices.game().curb_beside(block) == block, "a point off the streets stays")
 
-## The centre of `tile` in world space: tiles are `Tuning.TILE_SIZE` square from the origin.
+## The centre of `tile` in world space, on the game's tiles.
 func _centre(tile: Vector2i) -> Vector2:
-	return (Vector2(tile) + Vector2(0.5, 0.5)) * TILE
+	return Lattices.game().grid().middle_of(tile)

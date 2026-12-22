@@ -46,7 +46,7 @@ const CAR_ACCELERATE := 150.0
 ## road in front of it nearer than its horn could warn her (`_stand_for_her()`): it sounds its horn one horn
 ## before it goes. Two gives her a whole horn to walk off in before the horn, more than twice what walking the
 ## road takes, so a car does not sound at somebody only crossing in front of it, and then the horn itself before
-## it moves; a queue waits for her at most two horns (3.2 s on a road of 64 px). Fewer and the car sounds
+## it moves; a queue waits for her at most two horns (4.4 s on a road of 96 px, 5.8 on one of 128). Fewer and the car sounds
 ## sooner, at once at one; more and a queue waits longer for somebody who stays.
 const STANDS_FOR_HER_HORNS := 2.0
 
@@ -238,7 +238,7 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 ##
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
-	_mover.advance_the_picture(delta)
+	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
 	if _mover.is_turning():
 		_follow_the_turn(delta)
@@ -1308,17 +1308,30 @@ func entry_room(south: bool) -> float:
 ##
 ## Overrides LaneStrategy.join_the_back_of_the_queue.
 func join_the_back_of_the_queue() -> void:
-	if not _traffic or has_room_here():
+	if not _traffic or (has_room_here() and is_clear_of_crossing_traffic()):
 		return
 	var last := _traffic.rearmost(_mover.lane_key())
-	if last == INF:
-		return
-	var target := (last - Tuning.CAR_GAP_MIN) * _lane.direction()
+	if last < INF:
+		_go_back_to(last - Tuning.CAR_GAP_MIN)
+	# Behind the last car can be a junction box, and a car put down in one it cannot leave, or that a
+	# crossing car holds, is past the point where the box rule keeps it out. So it comes in where it can
+	# still stop at the box's line.
+	if not _can_leave_the_box_it_holds() or not is_clear_of_crossing_traffic():
+		var held := _mover.box_held()
+		var direction := _lane.direction()
+		var edge := GiveWay.box_near_edge(_lane.crossing_street(), held.y if _lane.is_vertical() else held.x, direction)
+		_go_back_to(GiveWay.stop_line(edge * direction - nose - braking_distance(_mover.speed())))
+
+## Puts this car `at` along its queue (`LaneMover.queue_position()`), unless that is ground it could not
+## have driven onto, and **never ahead of where it was put**: it was rolled at the edge of the field, out of her
+## view, and nothing may appear in it. The last car of a lane stands anywhere along it, on her screen included, so
+## where a junction box is why the roll was refused, the place behind that car can be ahead of the roll.
+func _go_back_to(at: float) -> void:
+	var target := minf(at, _mover.queue_position()) * _lane.direction()
 	var across := _lane.position_across()
 	var probe := Vector2(across, target) if _lane.is_vertical() else Vector2(target, across)
-	if cannot_go_on(_lane.is_vertical(), _map.world_to_tile(probe)):
-		return
-	_lane.be_placed_along(target)
+	if not cannot_go_on(_lane.is_vertical(), _map.world_to_tile(probe)):
+		_lane.be_placed_along(target)
 
 ## Tells the index this car is here, so that another one recycling or turning later in the same
 ## frame does not choose the same piece of road. See `TrafficIndex.claim()`.
@@ -1359,13 +1372,45 @@ func is_clear_of_crossing_traffic() -> bool:
 	var held := _mover.box_held()
 	return held.z == 0 or not _traffic.box_is_held_across(Vector2i(held.x, held.y), held.z & 3)
 
-## Whether this car is standing in a piece of its own lane that no other car is in.
+## Whether this car is standing in a piece of its own lane that no other car is in, and not in a junction
+## box it could not leave: a car put down in a box behind a queue is past the point where the box rule can
+## keep it out (`Crowd._can_clear_the_box()`), and stands there for as long as the queue does.
 ##
 ## Overrides LaneStrategy.has_room_here.
 func has_room_here() -> bool:
 	if not _traffic:
 		return true
-	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), Tuning.CAR_GAP_MIN)
+	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), Tuning.CAR_GAP_MIN) \
+			and _can_leave_the_box_it_holds()
+
+## Whether the car next ahead of where this one is put leaves it room past the box it holds
+## (`LaneMover.box_held()`: it stands in it, or is too close to stop short of it). True where it holds none.
+## The index knows where a car is and not how fast it goes, so no speed is credited.
+func _can_leave_the_box_it_holds() -> bool:
+	var held := _mover.box_held()
+	if held.z == 0:
+		return true
+	var at := _mover.queue_position()
+	var direction := _lane.direction()
+	# A box's far side is the near edge of a car coming the other way.
+	var far_edge := GiveWay.box_near_edge(_lane.crossing_street(), held.y if _lane.is_vertical() else held.x, -direction)
+	return has_room_past_a_box(far_edge * direction - at - nose,
+			_traffic.next_ahead(_mover.lane_key(), at) - at)
+
+## **Whether a car has room to stand clear of a junction box, behind the car in front**: `far_side` is from
+## its nose to the box's far side, `gap` from its middle to the middle of the car in front (`INF` for none),
+## as a queue measures one, and `pace` how fast that one goes. So the road between the two is the gap less a
+## car's length, and clear of the box is a car's length and the least gap past its far side.
+##
+## **A gap is a snapshot**, so the way the car in front still rolls counts as room too, but only once it is
+## past the box itself: counted sooner, a car follows it *into* the box. That way is no further than it goes in
+## one headway, and **no further than it rolls while it eases to a stand** (`CAR_ZEBRA_APPROACH_BRAKE`): one
+## that comes up slowly to the end of a queue stops sooner than a headway of its speed.
+static func has_room_past_a_box(far_side: float, gap: float, pace := 0.0) -> bool:
+	var room := gap - 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH
+	if room >= far_side:
+		room += minf(pace * Tuning.CAR_HEADWAY_TIME, pace * pace / (2.0 * CAR_ZEBRA_APPROACH_BRAKE))
+	return room >= far_side + Tuning.CAR_GAP_MIN
 
 ## Whether this car's own centre may be on a tile: its whole predicate, the same one its
 ## look-ahead and its turns use.

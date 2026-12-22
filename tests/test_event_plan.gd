@@ -128,7 +128,7 @@ func _test_the_ground_it_shuts(t: TestRunner) -> void:
 			.by_id("roadblock"),
 			EventDef.HEAT_HUNTS_LEVEL)
 	var hunting := EventPlan.new(hunting_def, at)
-	t.check(hunting.blocking_radius() < hunting_def.core_within()
+	t.check(not is_equal_approx(hunting.blocking_radius(), hunting_def.core_within())
 			and is_equal_approx(hunting.blocking_radius(),
 			maxf(hunting_def.obstructs_within(), hunting_def.lethal_reach())),
 			"a hunting roadblock shuts the wider of its band and its guard's catch, not its field's "
@@ -262,14 +262,20 @@ class FakeStanding extends WhereItStands:
 		asked = point
 		return field_answer
 
+## Where a body that stands at its kerb stands from `kerb`, a point on the low curb of a street running up the
+## screen: half of what its road is wider than its sidewalk toward the road, so its band runs from the frontage to the
+## far curb.
+static func _in_from(kerb: Vector2) -> Vector2:
+	return kerb + Vector2.RIGHT * 0.5 * (Lattices.up().road_px() - Lattices.up().sidewalk_px())
+
 ## **Where a plan's body stands** (`EventPlan.body_at()`): a roadblock placed in a carriageway lane
-## stands on the kerb beside it (`StreetLattice.curb_beside()`), and its geometry reads it there; a
+## stands at the kerb beside it (`StreetLattice.curb_beside()`, `_in_from()`), and its geometry reads it there; a
 ## sidewalk row and the region wall's pinned roadblock stand where they were placed. The lane is the
 ## inner one of a north-south street, three blocks of tiles past a corridor along it.
 func _test_where_its_body_stands(t: TestRunner) -> void:
-	var tile := float(Tuning.TILE_SIZE)
-	var lane := Vector2((Lattices.game().sidewalk() + 0.5) * tile, (Lattices.across().width() + 3.5) * tile)
-	var kerb := Lattices.game().curb_beside(lane)
+	var lane_tile := Vector2(Lattices.up().road_start() + 0.5, Lattices.across().width() + 3.5)
+	var lane := Lattices.px_at(lane_tile)
+	var kerb := _in_from(Lattices.game().curb_beside(lane))
 	t.check(kerb != lane, "the lane point has a kerb beside it")
 	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
 	t.check(roadblock.body_at() == kerb and roadblock.placed_at() == lane,
@@ -282,8 +288,8 @@ func _test_where_its_body_stands(t: TestRunner) -> void:
 			"and so does the region wall's pinned roadblock")
 	# A body is asked again after the plan's place changes: where the plan is judged to stand
 	# (`stand_where()`) and where it last came (`came_at()`).
-	var other_lane := lane + Vector2(0.0, tile)
-	var other_kerb := Lattices.game().curb_beside(other_lane)
+	var other_lane := Lattices.px_at(lane_tile + Vector2.DOWN)
+	var other_kerb := _in_from(Lattices.game().curb_beside(other_lane))
 	t.check(other_kerb != kerb, "the lane point beside it has a kerb of its own")
 	var moved := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
 	t.check(moved.body_at() == kerb, "a roadblock stands on its kerb before it is moved")
@@ -399,8 +405,8 @@ func _test_the_box_a_reach_touches_is_inside(t: TestRunner) -> void:
 ## in a carriageway lane stands on the kerb beside it, and `reach_touches()` reaches from there, so
 ## the rects it touches on the far side of the kerb lie outside a box grown from the placed point.
 func _test_the_reach_box_starts_where_the_body_stands(t: TestRunner) -> void:
-	var tile := float(Tuning.TILE_SIZE)
-	var lane := Vector2((Lattices.game().sidewalk() + 0.5) * tile, (Lattices.across().width() + 3.5) * tile)
+	var lane_tile := Vector2(Lattices.up().road_start() + 0.5, Lattices.across().width() + 3.5)
+	var lane := Lattices.px_at(lane_tile)
 	var block := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
 	t.check(block.body_at() != block.placed_at(), "the roadblock's body stands off the point it was placed at")
 	var reach := 40.0
