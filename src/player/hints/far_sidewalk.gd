@@ -95,7 +95,7 @@ func _across_of(point: Vector2) -> float:
 
 ## The middle of the lane of her sidewalk furthest from `point`: the lane a careful pass walks; the point
 ## of her way itself on no sidewalk.
-func farthest_lane_from(point: Vector2) -> Vector2:
+func _farthest_lane_from(point: Vector2) -> Vector2:
 	var far := _on_way
 	var most := -1.0
 	for lane in _her_lanes:
@@ -105,9 +105,9 @@ func farthest_lane_from(point: Vector2) -> Vector2:
 	return far
 
 ## The middle of the lane of her sidewalk furthest from `point`, taken along the street to abreast of `point`: the lane
-## of `farthest_lane_from()` where a thing that has walked on along the street stands now, not where it was sorted.
+## of `_farthest_lane_from()` where a thing that has walked on along the street stands now, not where it was sorted.
 func farthest_lane_abreast_of(point: Vector2) -> Vector2:
-	var lane := farthest_lane_from(point)
+	var lane := _farthest_lane_from(point)
 	return lane + _axis * (along_of(point) - along_of(lane))
 
 ## The middle of the lane of the far sidewalk furthest from `point`; `Vector2.INF` for no far side.
@@ -165,7 +165,7 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 ## **Whether walking the far sidewalk's stretch from `from_px` to `to_px` past `thing` would raise her meter**
 ## (`pass_net_beside()` above zero), on the lane of that stretch farthest from it, the lane a careful walk takes. A
 ## cross thought then never sends her onto a sidewalk where a thing she can see would leave her higher than she began,
-## whichever thing it is. **Each thing is judged alone**, not summed: the line between *fine, far* and a noise to avoid is
+## whichever thing it is. **Each thing is judged alone**, not summed: the line of a noise to avoid is
 ## drawn per thing (`SeenThings`), so two things each under it on one lane do not make the lane loud here.
 ## `SeenThings._crossing_answers()` draws the same line for the thing the thought is about.
 func _is_loud_on_the_far_stretch(thing: EventInstance, from_px: float, to_px: float) -> bool:
