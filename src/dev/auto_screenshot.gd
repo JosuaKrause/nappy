@@ -152,6 +152,8 @@ var _script_step_started := 0.0
 ## `_physics_process()` in place of `_advance_script()`.
 var _smooth := false
 var _plan: WalkPlan
+## The ground she covers in this run, which the plan's walk is over (`GroundRule.travel()`).
+var _travel := GroundRule.shipped().travel()
 ## Physics ticks since the smooth script started, the clock `_plan` is read on.
 var _plan_tick := 0
 ## Whether to answer a pursuit by running, and how long to dither before doing it.
@@ -188,6 +190,7 @@ static func from_config(config: RunConfig) -> AutoScreenshot:
 	var args := config.dev_flag_words()
 	var node := AutoScreenshot.new()
 	node._path = config.screenshot_path()
+	node._travel = config.ground_rule().travel()
 	node._recording = config.records_a_movie()
 	var after := config.rig_after()
 	if after != -1.0:
@@ -334,7 +337,7 @@ func use_before_capture(prepare: Callable) -> void:
 
 func _ready() -> void:
 	if _smooth:
-		_plan = WalkPlan.make(_script, Engine.physics_ticks_per_second, true)
+		_plan = WalkPlan.make(_script, Engine.physics_ticks_per_second, true, _travel)
 		# After the stroller's own physics tick, the way a recipe's playback presses, so the input
 		# pressed on tick `n` is the one she reads on tick `n + 1`.
 		process_physics_priority = 100
@@ -364,13 +367,14 @@ func _draw_covered_recording_frame() -> void:
 static func recording_frame_needs_force(recording: bool, window_can_draw: bool) -> bool:
 	return recording and not window_can_draw
 
-## Presses `direction` through the same call the real touch scheme drives —
+## Presses what walks her along `direction` on the screen through the same call the real touch scheme drives —
 ## `TouchControls.set_axis()` on both axes, at `direction`'s own fractional strength, rather than
 ## `Input.action_press()` on a single `move_*` action. A diagonal step needs both axes pressed at
 ## once, which one action name cannot express.
 func _hold_direction(direction: Vector2) -> void:
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	var press := _travel.heading_of_seen(direction)
+	TouchControls.set_axis(&"move_left", &"move_right", press.x)
+	TouchControls.set_axis(&"move_up", &"move_down", press.y)
 	_holding_direction = direction
 
 ## Lets go of whatever `_hold_direction()` last pressed. A no-op when nothing is held, so callers
@@ -437,7 +441,7 @@ func _hold_what_is_held() -> void:
 ## still about-turns at full length from the middle of a blend.
 func _press_plan(tick: int) -> void:
 	var input := _plan.input_at(tick)
-	WalkPlan.press(input)
+	_plan.press(input)
 	var direction: Vector2 = input.direction
 	_holding_direction = direction.normalized()
 

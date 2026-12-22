@@ -505,7 +505,7 @@ func step_back_in() -> void:
 	_tick_place.process_mode = Node.PROCESS_MODE_INHERIT
 
 func _physics_process(delta: float) -> void:
-	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_dir := input_she_moves_by()
 	if _detained_for > 0.0:
 		_detained_for = maxf(0.0, _detained_for - delta)
 		# Ignored rather than read: the run key doing nothing during a capture falls out of this
@@ -519,10 +519,10 @@ func _physics_process(delta: float) -> void:
 	_steering = input_dir
 
 	if input_dir != Vector2.ZERO:
-		velocity = velocity.move_toward(input_dir * top_speed, Tuning.ACCELERATION * delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, input_dir, top_speed, delta)
 		_turn_toward(input_dir.normalized(), delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, Vector2.ZERO, 0.0, delta)
 	_update_view()
 	if _pram_collision:
 		# Unsquashed, unlike `pram_draw_offset()`: the collision body stays in the plain 2D plane
@@ -542,11 +542,11 @@ func _physics_process(delta: float) -> void:
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
 		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
-	# Stride cadence is driven by distance covered, so it stays in step at any speed.
+	# Stride cadence is driven by the ground covered, so it stays in step at any speed and whichever way she goes.
 	if _carrying:
-		_advance_walk_phase(velocity.length() * delta)
+		_advance_walk_phase(current_speed() * delta)
 	else:
-		_pushing.cover(velocity * delta, _runs_at(_pace()))
+		_pushing.cover(velocity * delta, _runs_at(_pace()), _map.ground_rule().travel())
 		_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
@@ -555,6 +555,15 @@ func _physics_process(delta: float) -> void:
 		_alert = Alert.NONE
 	_update_camera(delta)
 	queue_redraw()
+
+## **Her velocity as seen, one tick of `delta` on from `from`**: toward `heading`, her steering, at `speed` px of ground
+## a second, by `Tuning.ACCELERATION`, or toward standing with no heading, by `Tuning.FRICTION`. She goes the way she is
+## steered on the screen, and speeds up, goes and slows over the ground she covers (`travel`, `GroundRule.travel()`), so
+## up the screen she is seen to go slower by the share of speeds and takes as long to get there. What a movement script's
+## plan works her walk out by too (`WalkPlan`).
+static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
+	var rate := Tuning.ACCELERATION if heading != Vector2.ZERO else Tuning.FRICTION
+	return travel.seen(travel.of_seen(from).move_toward(travel.of_seen(travel.step(heading, speed)), rate * delta))
 
 ## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between
 ## two ticks and the picture of her step goes with the ground she is drawn on
@@ -566,9 +575,9 @@ func _process(_delta: float) -> void:
 	_stand_the_shadows()
 	queue_redraw()
 
-## Her speed over her walking speed.
+## Her speed over the ground, over her walking speed.
 func _pace() -> float:
-	return velocity.length() / Tuning.WALK_SPEED
+	return current_speed() / Tuning.WALK_SPEED
 
 ## Whether she runs at `gait`, a share of her walking speed: `run_excess_ratio()`'s answer, which everything
 ## drawn of her asks.
@@ -639,7 +648,7 @@ func is_detained() -> bool:
 func is_led() -> bool:
 	return _led
 
-## **The game walks her on by herself**: she goes `heading` at `speed` whatever is held, through
+## **The game walks her on by herself**: she goes `heading` at `speed` px of ground a second whatever is held, through
 ## anything that would stop her, the map's boundary walls included, since the escape's end walks her
 ## past the map's edge into the tunnel or across the bridge (`EscapeWalkIn`). Her body, her gait,
 ## her view and her camera are the ordinary ones; only the steering and the ground are not hers.
@@ -696,10 +705,18 @@ func _stand_still_after_the_hold() -> void:
 	velocity = Vector2.ZERO
 	let_out_of_the_hold.emit()
 
-## The held input as she moves by it: what `Input.get_vector()` says. Read-only, for the
-## telemetry's blocked watch and the joystick's knob, which must show the heading she walks.
+## The held input as she moves by it, the way she heads on the screen. **What is pressed is a heading on the ground**
+## (`Input.get_vector()`), shown as the ground is by the share of speeds (`GroundRule.travel()`): two arrow keys held
+## together walk her as far across as up on the ground, so on the screen less far up. Whatever steers her toward a point
+## on the screen presses `press_for()` instead. Read-only, for the telemetry's blocked watch and the joystick's knob too,
+## which must show the heading she walks.
 func input_she_moves_by() -> Vector2:
-	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	return _map.ground_rule().travel().heading_seen(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+
+## What to press for her to walk `heading` on the screen: the same way on the ground, as long. For a finger, which she
+## goes exactly where it points (`TouchControls`), and for the rigs that walk her toward a point.
+func press_for(heading: Vector2) -> Vector2:
+	return _map.ground_rule().travel().heading_of_seen(heading)
 
 ## Resets physics interpolation on her own body, but only where the reset can do anything.
 ##
@@ -1153,22 +1170,25 @@ func camera() -> Camera2D:
 # ------------------------------------------------------------------ queries ---
 # Consumed by `Baby` to decide how the meters move.
 
+## How much ground she covers a second, whichever way she goes: `Tuning.WALK_SPEED` at a walk. How fast she is seen to go
+## is `velocity`'s own length, less up and down the screen where the share of speeds is under 1.
 func current_speed() -> float:
-	return velocity.length()
+	return _map.ground_rule().travel().length(velocity)
 
 ## True when the rig is close enough to stationary that sleepiness should drain.
 func is_idle() -> bool:
-	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
+	return current_speed() < Tuning.IDLE_SPEED_THRESHOLD
 
 ## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running, and above 0.0
 ## is what "she runs" means: whoever asks whether she runs asks this, and never compares her speed
 ## with `Tuning.WALK_SPEED` on its own.
 func run_excess_ratio() -> float:
-	return _run_excess_at(velocity.length())
+	return _run_excess_at(current_speed())
 
 ## `run_excess_ratio()` of a body going at `speed`. **A walk is exactly 0.0 in every direction**: a
-## velocity is two rounded numbers, so at a slant the length of a full walk comes out a few millionths
-## of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine calls equal to it is the walk.
+## velocity is two rounded numbers, so at a slant, and at a share of speeds under 1, the ground a full walk
+## covers comes out a few millionths of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine
+## calls equal to it is the walk.
 static func _run_excess_at(speed: float) -> float:
 	if speed <= Tuning.WALK_SPEED or is_equal_approx(speed, Tuning.WALK_SPEED):
 		return 0.0

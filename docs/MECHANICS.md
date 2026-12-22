@@ -387,6 +387,19 @@ This makes the walk home a real second act rather than a victory lap.
 | Friction (deceleration) | `900 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
+**Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting of
+the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
+(`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
+slower up and down the screen than across it, at 0.643 of it 59 px a second beside 92, while she covers as much ground,
+takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
+Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. Nothing
+measures by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`). Both ship at 1, where a px up the screen is a px
+across it.
+
+**What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
+ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 77 px a second). A finger is
+turned to the ground before it presses (`Stroller.press_for()`), so she goes exactly where a tap or the joystick points.
+
 Controls: arrow keys or WASD to walk, hold **Shift** to run, **Esc** to pause. There is no
 interact key — touching a resistance chalk mark or a task's own contact is what completes it. The
 keyboard is a device rather than a scheme and works this way regardless of what a pointer does. A
@@ -714,7 +727,7 @@ so its position and its heading are continuous the whole way round, and it lands
 of the lane it was turning into rather than steering across to it afterwards.
 
 **The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
-up the screen at 0.643 of its length (`UnshortenedGround`), so a turn is drawn as a circle a little
+up the screen at 0.643 of its length (`GroundRule.drawn()`, no setting), so a turn is drawn as a circle a little
 flattened, and a car slows on the screen as it swings up it while its wheels keep their pace. The slowing is not
 gradual at the ends of an arc that meets a street running up the screen: a car is seen at 0.643 of its pace
 heading up the screen in the arc and at its whole pace in the street, so the speed seen steps between the two in

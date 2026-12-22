@@ -165,6 +165,9 @@ func begin_run(run_seed: int, played := true) -> void:
 	_log.header("nappy %s log  %s  version %s"
 			% ["run" if played else "rig", Time.get_datetime_string_from_system(),
 			BuildInfo.source_version()])
+	# A trace walked under another ground rule than the shipped one says which.
+	if _config and not _config.ground_rule().same_as(GroundRule.shipped()):
+		_log.header("up the screen  %s (speeds, distances)" % _config.ground_rule().words())
 	if _log.file_path() != "":
 		print("[Telemetry] %s" % ProjectSettings.globalize_path(_log.file_path()))
 

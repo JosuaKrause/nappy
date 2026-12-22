@@ -133,6 +133,7 @@ func run(t: TestRunner) -> void:
 	_test_every_van_of_the_escape_comes_for_her(t)
 	_test_a_sent_row_with_no_room_lets_the_next_marbles_through(t)
 	_test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t)
+	_test_a_walk_up_the_screen_runs_the_clocks_at_the_least_share_of_speeds(t)
 	_test_a_placed_plan_behind_her_is_asked_again_and_one_that_was_live_never(t)
 	_test_the_next_crew_waits_while_one_is_laid_and_not_yet_real(t)
 	_test_a_place_rigged_just_ahead_is_handed_over_with_its_marble_and_laid_just_ahead(t)
@@ -1293,6 +1294,31 @@ func _test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t: Test
 	t.check((siting.looks[0][1] as Vector2).is_equal_approx(Vector2.UP)
 			and (siting.looks[0][0] as Vector2).is_equal_approx(_her()),
 			"and a look is told where she stands and the way she heads")
+
+## **Up the screen she is going somewhere whatever the share of speeds** (`EventDirector.is_under_way()`): at the least
+## one, where her walk is seen to go slower than `Tuning.AHEAD_MIN_SPEED`, a row owed is handed out and her walk's plans
+## are laid as they are with the share at 1, and slowed to under that speed over the ground she is owed neither.
+func _test_a_walk_up_the_screen_runs_the_clocks_at_the_least_share_of_speeds(t: TestRunner) -> void:
+	for share: float in [1.0, GroundRule.LEAST]:
+		var rule := GroundRule.new(share, 1.0)
+		_InUse.chosen = StreetLattice.new(8, 2, 2, 2, 0, 0, 0, 0, rule)
+		var walk := rule.travel().step(Vector2.UP, Tuning.WALK_SPEED)
+		var slow := rule.travel().step(Vector2.UP, Tuning.AHEAD_MIN_SPEED - 1.0)
+		var no_plans: Array[EventPlan] = []
+		var director := _director(_street(), "dog_walker", no_plans)
+		t.check(director.due(10.0, _her(), slow).is_empty(),
+				"under %s nothing is handed out to her at %.0f px a second as seen" % [rule.words(), -slow.y])
+		t.check(not director.due(10.0, _her(), walk).is_empty(),
+				"and walking, at %.0f as seen, she is sent the dog walker" % -walk.y)
+		var fire := EventPlan.new(Shipped.square_tile_rows().by_id("burning_building"), Vector2.INF)
+		var siting := FakeWalkSiting.new()
+		var sites := _director_with_a_siting([fire] as Array[EventPlan], siting)
+		for _tick in 2:
+			sites.site_what_is_on_her_way(EventDirector.ON_HER_WAY_AFTER, _her(), slow)
+		t.check(siting.asked.is_empty(), "nor is anything laid on her way so slowly")
+		sites.site_what_is_on_her_way(EventDirector.ON_HER_WAY_AFTER, _her(), walk)
+		t.check(siting.asked.has(fire), "and walking, the fire is")
+	_InUse.chosen = null
 
 ## A plan placed and still ahead of her is left alone; one the siting says is no longer ahead, for
 ## `ON_HER_WAY_TURNED_AWAY` seconds of walking, is asked again; one that has been in the world is
