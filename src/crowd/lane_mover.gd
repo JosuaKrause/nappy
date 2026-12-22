@@ -719,7 +719,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	var placed := false
 	for _street in 4:
 		_choose_lane(axis_roll)
-		var bounds := _field.along_bounds(_vertical)
+		var bounds := _field.placement_bounds(_vertical, _direction * _cruise)
 		# **A held segment can swallow most of a corridor's visible stretch** — a region wall or a
 		# hard seal is kept off `held` by the tile, not by a fraction of it, so a field
 		# centred close to one narrows the open ground a random draw can land on far more than a
