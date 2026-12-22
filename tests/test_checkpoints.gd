@@ -1962,12 +1962,13 @@ func _walk_up_to_the_boom(t: TestRunner, stroller: Stroller, from: Vector2, alon
 ## **The lowered arm's shadow is its body's band, and a raised arm casts the oval the disc cast**: a
 ## band across the carriageway under an empty road would be the shadow of nothing. Read through the
 ## shadow the look puts down (`EventInstance.shadow_outlines()`, what the debug layer draws and what is
-## cast), the same ground as the disc of the boom's reach when it is up and a different one when down.
+## cast), the disc of half the road its picture is drawn over, beside its post, when it is up and a different one when down.
 func _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t: TestRunner) -> void:
 	var state := GateState.new(Vector2(5200.0, 5200.0))
 	var rig := _door_rig(t, state)
 	var gate: EventInstance = (rig["doors"] as Array)[1]
-	var disc := _bounds_of(GroundShape.point(gate.solid_reach()).shadow_outline(Vector2.ZERO))
+	var disc := _bounds_of(GroundShape.point(EventPictures.BOOM_DRAWN_OVER_ROAD * 0.5).shadow_outline(Vector2.ZERO))
+	var half_road := gate.solid_reach()
 	for raised: bool in [false, true]:
 		state.set_boom_up(raised)
 		await PhysicsTicks.pass_ticks(t, 1)
@@ -1979,6 +1980,11 @@ func _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t: TestRunner
 		t.check(bounds.size.is_equal_approx(disc.size) == raised,
 				"the arm %s casts %s the disc's ground (%s against %s)"
 				% ["up" if raised else "down", "exactly" if raised else "not", bounds.size, disc.size])
+		if raised:
+			var middle := bounds.get_center()
+			var from_the_curb := half_road - maxf(middle.x, middle.y)
+			t.check(is_equal_approx(from_the_curb, EventPictures.BOOM_DRAWN_OVER_ROAD * 0.5),
+					"and the raised arm's lies beside the curb its post stands at (%.0f px from it)" % from_the_curb)
 	_free_door_rig(rig)
 
 ## The box round an outline's points.

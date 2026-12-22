@@ -122,12 +122,16 @@ func _test_a_lot_laid_over_a_street_is_covered_edge_to_edge(t: TestRunner) -> vo
 			for i in range(1, line.size()):
 				gaps += 1 if line[i] - line[i - 1] > Building.TILE else 0
 		t.check(gaps == 0, "with no gap in it (%d gaps)" % gaps)
+		var told := building.facade().open_wall()
+		t.check(told == ([Vector2(0.0, size.x)] as Array[Vector2]),
+				"and what stands on the front, a fire's smoke, is told that it ends there (%s of %d)" % [told, int(size.x)])
 		building.free()
 
 ## **A column another roof covers in part shows its wall and holds nothing**: no window, no door and no
 ## shop, which that roof would cut through.
 func _test_nothing_stands_in_a_column_another_roof_covers_in_part(t: TestRunner) -> void:
-	var in_part: Array[bool] = [true, false, false, true]
+	# The first column's cover ends 28 px in, the last one's begins 28 px in.
+	var in_part: Dictionary[int, float] = {0: 28.0, 3: -4.0}
 	var none: Array[bool] = [false, false, false, false]
 	var building := FrontReads.new_building()
 	building.stand_on(Rect2i(), Vector2(128.0, 160.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 96.0)
@@ -135,12 +139,12 @@ func _test_nothing_stands_in_a_column_another_roof_covers_in_part(t: TestRunner)
 	t.add_child(building)
 	await UI.frames(t, 2)
 	var front := FrontReads.look(building)
-	for col in in_part.size():
+	for col in none.size():
 		var windows := 0
 		for row in building.wall_tiles():
 			windows += 1 if front.window_at(col, row) != &"" else 0
 		t.check(front.facade_drawn_in(col), "column %d draws its wall" % col)
-		t.check((windows == 0) == in_part[col] and not (in_part[col] and front.door_col() == col),
+		t.check((windows == 0) == in_part.has(col) and not (in_part.has(col) and front.door_col() == col),
 				"column %d holds something exactly where no roof covers part of it (%d windows)" % [col, windows])
 	building.free()
 

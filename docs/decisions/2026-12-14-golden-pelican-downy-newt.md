@@ -34,7 +34,7 @@ The script runs are listed in the pull request's description; every comparison i
 
 ## Known, and left to its step
 
-- **The cyclist is easier to avoid**: his inner radius of 33 px was chosen to reach the far lane of her own sidewalk (PLAYTEST-25 7), which is now 36 or 40 px away. The noise step T3 of sandy-penguin's plan sets it.
+- **The cyclist and the schoolchildren are easier to avoid**: his inner radius of 33 px was chosen to reach the far lane of her own sidewalk (PLAYTEST-25 7), which is now 36 or 40 px away. The pack of schoolchildren reaches her full only in the lane it runs in, and the far lane, 32 px off before, now lies in the weaker part of its noise. The noise step T3 of sandy-penguin's plan sets both.
 - Small cars on wide roads until step H, and the crash's drawn cars inside bodies larger than they are until step K.
 - Two of the same event may stand on one block (`EVENT_SPACING_SAME`, 256 px).
 - Day 2's loud crash stands in its street's mouth in 27 of 30 cities (29 on main).

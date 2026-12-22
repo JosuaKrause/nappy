@@ -78,7 +78,8 @@ func _sheet_of_every_source() -> GroundSheet:
 			GroundTiles.SIDEWALK_KERB_E, GroundTiles.SIDEWALK_KERB_N, GroundTiles.SIDEWALK_KERB_W,
 			GroundTiles.SIDEWALK_KERB_S, GroundTiles.ROAD_LINE_W, GroundTiles.ROAD_LINE_E,
 			GroundTiles.ROAD_LINE_N, GroundTiles.ROAD_LINE_S,
-			GroundTiles.CROSSING_MAIN_S, GroundTiles.CROSSING_MAIN_W, GroundTiles.SIDEWALK_CRACKED_BROKEN_A]:
+			GroundTiles.CROSSING_MAIN_S, GroundTiles.CROSSING_MAIN_W, GroundTiles.SIDEWALK_CRACKED_BROKEN_A,
+			GroundTiles.ROAD_CRACKED_BROKEN_A]:
 		sources.append(source)
 	return _sheet(sources)
 
@@ -253,11 +254,12 @@ func _test_a_whole_center_line_lies_down_the_middle(t: TestRunner) -> void:
 func _test_a_mark_lies_on_the_middle_of_its_tile(t: TestRunner) -> void:
 	var grid := _grid()
 	var drawer := RecordingSceneryDrawer.new()
-	# 44 by 48 px, so the middle is off the corner on both axes.
+	# 44 by 48 px, so the middle is off the corner on both axes. A crack in asphalt, which is laid in no slabs;
+	# where one in a sidewalk's slabs stands is `tests/test_scenery_ground.gd`'s.
 	var tile := Vector2i(2, 2)
-	var region := _region_with(t, {tile: GroundTiles.SIDEWALK_CRACKED_BROKEN_A}, grid, drawer)
+	var region := _region_with(t, {tile: GroundTiles.ROAD_CRACKED_BROKEN_A}, grid, drawer)
 	await t.get_tree().process_frame
-	var marks := _pieces_of(drawer, region, GroundTiles.SIDEWALK_CRACKED_BROKEN_A)
+	var marks := _pieces_of(drawer, region, GroundTiles.ROAD_CRACKED_BROKEN_A)
 	t.check(marks.size() == 1 and marks[0].rect == Rect2(grid.middle_of(tile) - Vector2(16.0, 16.0), Vector2(PICTURE, PICTURE)),
 			"a crack is one whole picture on the middle of its tile")
 	t.check(drawer.shown_on(region)[-1].rect == marks[0].rect, "and lies over the floor it marks")

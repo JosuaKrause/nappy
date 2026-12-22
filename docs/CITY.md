@@ -572,12 +572,11 @@ player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04)
 building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
 `HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
 right on its own: a window in every column of every floor, the ground floor included, except the columns
-her street door stands in front of (`Building._bay_under_door()`), so an eight-column front shows
-eight windows on each upper floor and three each side of the door on the ground floor. The escape's
+her street door stands in front of (`Building._bay_under_door()`), so a front as wide
+as her block (ten columns) shows ten windows on each upper floor and four each side of the door on the ground floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
-a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows,
-the front's eight, though the lobby's windows (`InteriorMap.LOBBY_WINDOW_COLUMNS`) are not counted against
-the front's ground floor, and the match is not tested: the inside
+a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows
+to the front's ten: the inside
 may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
 wall, the windows and the ground floor are the district's own pictures, tinted as any building's; none of
 the escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
@@ -1078,7 +1077,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
-blocks and the street between them, built as a single mass twenty-two tiles long and tall enough to
+blocks and the street between them, built as a single mass twenty-seven tiles long, or twenty-six where one stands above the other, and tall enough to
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
@@ -1913,7 +1912,7 @@ route itself stays as quiet as a soft pair leaves it.
 
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
-stated over `obstructs_within()` — the ground the scene *closes*, unmoved at 96px — rather than over
+stated over `obstructs_within()` — the ground the scene *closes*, half its street either way (120px on a street running across, 144 on one running up) — rather than over
 the bodies it puts down. That is the conservative direction and deliberately so: taking obstruction
 away can only add reachable ground, so a day proved winnable against the whole-street band is still
 winnable with two cars standing in it.

@@ -59,9 +59,10 @@ const PEDESTRIAN_INTENSITY := 4.2
 ## and is the one place the noise floor is pinned to anything.
 ##
 ## **And 104 still reaches across the sidewalk beside the car.** A street is 240 or 288px and a
-## car's field 208px across, so from the nearer lane's centre it covers the whole sidewalk out to
-## the building fronts, 96 or 102px away, and with cars both ways every tile of both footways is
-## inside one. Nowhere on an ordinary street is out of the traffic's earshot, which is most of why
+## car's field 208px across, so from the nearer lane's line it covers the whole sidewalk of a
+## street running across, whose fronts are 96px away, and all but the last 8px along the fronts of one
+## running up, which are 112px away. The middle of the tile there is 92px away, so with cars both ways the
+## middle of every tile of both footways is inside one. Nowhere on an ordinary street is out of the traffic's earshot, which is most of why
 ## the noise floor measures flat across a pavement.
 const CAR_INTENSITY := 5.4
 
