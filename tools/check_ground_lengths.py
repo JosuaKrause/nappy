@@ -98,6 +98,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/crowd/crowd_view.gd", "beyond_every_view"): SCREEN,
     ("src/crowd/walker_door_hold.gd", "in_front_of"): BODY,
     ("src/day/loss_hold.gd", "_zoom_for"): SCREEN,
+    ("src/day/opening_shot.gd", "_rounded"): SCREEN,
     ("src/day/opening_shot.gd", "begin"): SCREEN,
     ("src/day/opening_shot.gd", "suits_a_car"): SCREEN,
     ("src/dev/auto_screenshot.gd", "parse_script"): NO_LENGTH,
