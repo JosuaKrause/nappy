@@ -52,7 +52,8 @@ func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) 
 
 ## Lays on `canvas` the part of `picture` inside `outline` when the whole picture fills `whole`, all in
 ## `canvas`'s own space, at `shares` of its own strength at each corner of `outline` and evenly in
-## between: a picture that fades toward an edge that is not upright.
+## between: a picture that fades toward an edge that is not upright. Drawn by coordinates on the page,
+## so `picture` is one the bake keeps whole (`AtlasLibrary.region()`).
 func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: PackedVector2Array,
 		shares: PackedFloat32Array) -> void:
 	var texture := EventPictures.drawn(_atlas, picture)

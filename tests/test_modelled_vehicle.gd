@@ -8,6 +8,7 @@ extends RefCounted
 ## Each row's event drives along the heading asked about, a real instance stepped by hand over real
 ## frames and drawn through a recording drawer; the pictures' pixels are read off the baked pages.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
@@ -127,8 +128,7 @@ func _test_each_heading_stands_its_own_pictures(t: TestRunner, def: EventDef, at
 			var lowest := -INF
 			for entry in stood:
 				var rect: Rect2 = entry.rect
-				var ink := page.get_region(AtlasTable.baked().region_rect(StringName(str(entry.picture)))) \
-						.get_used_rect()
+				var ink := BakedRegions.picture(page, StringName(str(entry.picture))).get_used_rect()
 				lowest = maxf(lowest, rect.position.y + ink.end.y)
 			var edge := _southern_edge(def, _heading(sector))
 			t.check(absf(lowest - edge) <= 1.0, "%s touches the ground on its body's southern edge (%.1f against %.1f)"

@@ -4,6 +4,8 @@ extends RefCounted
 ## with none answers its fixed picture's layers where the street, or for the crosswalk its own
 ## glyph, takes them from, and a hint with neither answers null.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
+
 ## A watcher's subject when it has no single thing in front of her: no parts.
 var _no_subject := ThoughtPicture.new()
 const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
@@ -161,7 +163,7 @@ func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas:
 				"and lies over the whole region, so the picture cuts its empty border (%s)" % [picture.rect(i)])
 	t.check(picture.size() == shown.size, "the picture is the part shown (%s)" % [picture.size()])
 	var page := atlas.page_image(ContactPoint.ATLAS_GROUP)
-	var drawn := Rect2(page.get_region(AtlasTable.baked().region_rect(ContactPoint.MARK)).get_used_rect())
+	var drawn := Rect2(BakedRegions.picture(page, ContactPoint.MARK).get_used_rect())
 	t.check(drawn.has_area() and shown.encloses(drawn) and drawn.grow(2.0).encloses(shown),
 			"which holds the whole drawing and little more (shown %s, drawn %s)" % [shown, drawn])
 

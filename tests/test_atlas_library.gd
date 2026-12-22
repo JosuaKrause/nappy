@@ -154,15 +154,13 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 			if page == null:
 				page = atlas.page_image(StringName(group))
 			var name := AtlasLibrary.region_name_for(member)
-			var baked := page.get_region(AtlasTable.baked().region_rect(name))
 			asked += 1
 			if diagonal:
 				if from_png:
 					diagonals_from_their_own_png += 1
 				else:
 					diagonals_from_their_own_svg += 1
-			if expected == null or baked.get_size() != expected.get_size() \
-					or baked.get_data() != expected.get_data():
+			if expected == null or not _is_the_picture(page, name, expected):
 				differing.append("%s (from its own %s)" % [member, "png" if from_png else "svg"])
 	t.check(shared.is_empty(), "no two sources share one transfer path (%s)"
 			% ", ".join(shared.slice(0, 5)))
@@ -182,6 +180,19 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 				% diagonals_from_their_own_png)
 	t.check(asked >= FEWEST_CREDIBLE_REGIONS / 4,
 			"there were regions to compare (%d)" % asked)
+
+## Whether region `name` of `page`, laid on its canvas, is `expected`: the canvas is as large, the part
+## the page holds is the same bytes as the same part of `expected`, and what the page leaves out is
+## empty with an empty pixel to spare, so that no filtered sample of the picture misses any of it.
+static func _is_the_picture(page: Image, name: StringName, expected: Image) -> bool:
+	var table := AtlasTable.baked()
+	var rect := table.region_rect(name)
+	var part := Rect2i(table.part_at(name), rect.size)
+	var canvas := Rect2i(Vector2i.ZERO, expected.get_size())
+	var drawn := expected.get_used_rect()
+	return table.native_size(name) == expected.get_size() and canvas.encloses(part) \
+			and page.get_region(rect).get_data() == expected.get_region(part).get_data() \
+			and (not drawn.has_area() or part.encloses(drawn.grow(1).intersection(canvas)))
 
 ## One source rasterised the way `tools/bake_atlases.gd`'s own `_rasterize()` does it — an SVG at
 ## scale 1, a PNG as it is, RGBA8, `fix_alpha_edges()` — so a region and its source compare as
@@ -219,8 +230,9 @@ func _test_regions_do_not_overlap(t: TestRunner) -> void:
 			var rect := AtlasTable.baked().region_rect(name)
 			if not page.encloses(rect.grow(AtlasLibrary.PADDING)):
 				outside.append(String(name))
-			if AtlasTable.baked().native_size(name) != rect.size:
-				outside.append(String(name) + " (size disagrees with its rect)")
+			if not Rect2i(Vector2i.ZERO, AtlasTable.baked().native_size(name)).encloses(
+					Rect2i(AtlasTable.baked().part_at(name), rect.size)):
+				outside.append(String(name) + " (its part is not on its own canvas)")
 			padded.append(rect.grow(AtlasLibrary.PADDING))
 		t.check(outside.is_empty(), "%s: every region and its padding is on the page (%s)"
 				% [group, ", ".join(outside.slice(0, 5))])
@@ -273,8 +285,20 @@ func _test_a_page_arrives_and_leaves_with_its_references(t: TestRunner) -> void:
 		pages.stop()
 		return
 	t.check(region.filter_clip, "a region clips its own filtering")
-	t.check(region.get_size() == Vector2(AtlasTable.baked().native_size(name)),
-			"a region reports the picture's own size, not the page's")
+	var table := AtlasTable.baked()
+	var cut := 0
+	var misreported: Array[String] = []
+	for other in BakedRegions.on(&"ui"):
+		var picture := atlas.region(other)
+		if picture.region.size != picture.get_size():
+			cut += 1
+		if picture.get_size() != Vector2(table.native_size(other)) \
+				or picture.margin.position != Vector2(table.part_at(other)):
+			misreported.append(String(other))
+	t.check(misreported.is_empty(),
+			"a region reports the picture's own size and lies at its place on it, not the page's (%s)"
+			% ", ".join(misreported.slice(0, 5)))
+	t.check(cut > 0, "there were pictures cut to their outline to ask about (%d)" % cut)
 	t.check(atlas.region(name) == region, "a region is handed out once and cached")
 	atlas.acquire(&"ui")
 	t.check(pages.loads(&"ui") == 1, "a second acquire reads nothing more")
@@ -327,7 +351,7 @@ static func _group_shapes() -> Dictionary:
 		if not shapes.has(group):
 			shapes[group] = _GroupShape.new()
 		var shape: _GroupShape = shapes[group]
-		var size := AtlasTable.baked().native_size(name)
+		var size := AtlasTable.baked().region_rect(name).size
 		shape.count += 1
 		var bordered := size + Vector2i.ONE * (2 * AtlasLibrary.PADDING)
 		shape.bordered_area += bordered.x * bordered.y

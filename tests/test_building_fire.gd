@@ -89,8 +89,10 @@ func _test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t: TestRunner)
 			% BuildingFire.FRAMES)
 	for part in BuildingFire.new(_front(8, 3)).smoke():
 		for step in BuildingFire.FRAMES * 2:
-			t.check(EventPictures.native_size(part.picture_at(step)) == part.rect().size,
-					"%s is as large as its loop" % part.picture_at(step))
+			var name := part.picture_at(step)
+			t.check(EventPictures.native_size(name) == part.rect().size, "%s is as large as its loop" % name)
+			t.check(AtlasTable.baked().region_rect(StringName(name)).size == Vector2i(part.rect().size),
+					"%s is on the page whole, since the smoke is drawn by coordinates on the page" % name)
 
 ## The clip the player said yes to (`clip-2.webp`): eight columns, three floors, a door in the fifth. What
 ## burns in each of its windows is written out here from that clip's own script.

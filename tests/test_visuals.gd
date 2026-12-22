@@ -316,7 +316,7 @@ func _region_image(name: StringName) -> Image:
 	var page := _atlas.page_image(AtlasTable.baked().group_of(name))
 	if page == null:
 		return null
-	return page.get_region(AtlasTable.baked().region_rect(name))
+	return BakedRegions.picture(page, name)
 
 func _is_opaque(image: Image) -> bool:
 	for y in image.get_height():

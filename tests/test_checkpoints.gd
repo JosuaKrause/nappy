@@ -34,6 +34,7 @@ extends RefCounted
 ## is a rule of the scheduler and not of a map's shape, so the exact result (none rolled) is the same on
 ## any city and no seed is pinned for it; it is not a sweep of generated cities.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
 const StrollerSpy := preload("res://tests/stroller_interpolation_spy.gd")
@@ -372,8 +373,7 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 	t.check(not drawn.is_empty(), "the gate draws a lowered boom")
 	var span := Vector2.ZERO
 	if not drawn.is_empty():
-		var texture := atlas.region(StringName(drawn["picture"]))
-		var image := texture.atlas.get_image().get_region(Rect2i(texture.region))
+		var image := BakedRegions.picture(atlas.page_image(EventPictures.ATLAS_GROUP), StringName(drawn["picture"]))
 		var across_x: bool = drawn["picture"] == EventPictures.BOOM_GATE_NS_LOWERED
 		var lo := 1 << 30
 		var hi := -1
