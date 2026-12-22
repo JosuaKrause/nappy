@@ -1,10 +1,11 @@
-"""The vehicles with a door shut, half open and open, at the size on screen and twice as large.
+"""The vehicles with a door shut and open, and a sliding one on its way, at the size on screen and twice as large.
 
     uv run python sheet.py --renders DIR --patches DIR --men DIR --out DIR
 
 Run from the root of the repository. Each picture is the shut vehicle with the patch laid over it, as the game would draw it.
-`doors-side.png` has the view from the side, and last whoever gets out beside the open door; `doors-ends.png` has the views
-heading down and up the screen, with the doors of both sides. `--men` is where the arrival's `men.zip` is unpacked.
+`doors-side.png` has the view from the side, and last whoever gets out beside the open door, of the riot van's two men the second
+as the first sets off; `doors-ends.png` has the views heading down and up the screen, with the doors of both sides. In the fire
+truck two men sit in front until one of them stands outside. `--men` is where the arrival's `men.zip` is unpacked.
 """
 
 import argparse
@@ -14,6 +15,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROAD, GAP = (104, 101, 106), 4
+STEPS = {"riot_van": (0, 3, 5), "unmarked_van": (0, 3, 5)}  # the others are shut or open
+SETS_OFF = "sprint_south-west_2", 21.0  # the first of two men as the second is there, and how far he has gone
 # The door shown, how far its man stands along the vehicle and out of its middle, and the rows of ground under that middle.
 VEHICLES = {
     "fire_truck": ("front", 67.1, 38.0, 18.08),
@@ -36,26 +39,33 @@ class Sheet:
         self.men = {"fire_truck": (opened(men / "standing_front_0.png"), x, y)}
         self.other = (opened(Path("art/illustrated/policeman/stand_south.png")), 22, 43)
 
-    def vehicle(self, name: str, way: str, step: int, man: bool = False) -> Image.Image:
+    def vehicle(self, name: str, way: str, step: int, man: bool = False, gone: bool = False) -> Image.Image:
         door, along, out, middle = VEHICLES[name]
         told = json.loads((self.renders / name / "whole.json").read_text(encoding="utf-8"))[way]
         made = opened(self.renders / name / f"{name}_{way}.png")
-        for which, (x, y, _wide, _high) in self.places[name][way].items():
-            if step and which.endswith(door):
-                patch = opened(self.patches / name / f"{name}_{way}_{which}_{step}.png")
+        seated = f"{name}_manned"
+        laid = name if man or seated not in self.places else seated
+        for which, (x, y, _wide, _high) in self.places[laid][way].items():
+            if which == "seated" or (step and which.endswith(door)):
+                number = "" if which == "seated" else f"_{step}"
+                patch = opened(self.patches / laid / f"{name}_{way}_{which}{number}.png")
                 made.alpha_composite(patch, (x + told["off"][0], y))
-        page = Image.new("RGBA", (made.width, made.height + 10), (*ROAD, 255))
+        page = Image.new("RGBA", (made.width, made.height + 18), (*ROAD, 255))
         page.alpha_composite(made)
         if man:
             him, x, y = self.men.get(name, self.other)
             feet = made.width / 2 - along, told["shut"][1] - middle + out * 0.643
             page.alpha_composite(him, (round(feet[0] - x), round(feet[1] - y)))
+            if gone:
+                pose, far = SETS_OFF
+                first, far = opened(Path(f"art/illustrated/policeman/{pose}.png")), far * 0.7071
+                page.alpha_composite(first, (round(feet[0] - far - x), round(feet[1] + far * 0.643 - y)))
         return page
 
     def page(self, ways: tuple[str, ...], man: bool) -> Image.Image:
         rows = [
-            [self.vehicle(name, way, step) for way in ways for step in (0, 3, 5)]
-            + ([self.vehicle(name, ways[0], 5, True)] if man else [])
+            [self.vehicle(name, way, step) for way in ways for step in STEPS.get(name, (0, 1))]
+            + ([self.vehicle(name, ways[0], STEPS.get(name, (0, 1))[-1], True, name == "riot_van")] if man else [])
             for name in VEHICLES
         ]
         wide = max(sum(one.width + GAP for one in row) for row in rows)
@@ -80,12 +90,12 @@ def main() -> None:
         page = sheet.page(ways, man)
         both = Image.new("RGB", (page.width * 4, page.height * 6 + 80), "white")
         pen, y = ImageDraw.Draw(both), 0
-        for times, words in ((2, "The size on screen: shut, half open, open"), (4, "Twice as large")):
+        for times, words in ((2, "The size on screen"), (4, "Twice as large")):
             pen.text((8, y + 6), words, fill="black", font=font)
             large = page.resize((page.width * times, page.height * times), Image.Resampling.NEAREST)
             both.paste(large, (0, y + 40))
             y += large.height + 40
-        both.quantize(255, dither=Image.Dither.NONE).save(options.out / f"{file}.png", optimize=True)
+        both.save(options.out / f"{file}.png", optimize=True)
 
 
 if __name__ == "__main__":

@@ -8,9 +8,10 @@ already; here it goes a part of its way. The fire truck and the police car have 
 cut out of the finished model with all that lies on it and turned about its front edge, with the room one sees behind it.
 
 A vehicle that lets somebody out stands along its street, so it is rendered heading east, west, south and north and not
-aslant. DIR gets `<vehicle>_<heading>.png`, the vehicle shut, and `<vehicle>_<heading>_<side>_<door>_<n>.png`, the same
-with that door on its way: `--steps` pictures, the last of them open. `whole.json` says how each canvas lies on the shut
-vehicle's own. `patches.py` cuts out of them what the game would draw.
+aslant; `--view` also takes the four headings between, where the fire truck shows who sits in it, shut. DIR gets
+`<vehicle>_<heading>.png`, the vehicle shut, and `<vehicle>_<heading>_<side>_<door>_<n>.png`, the same with that
+door on its way: one picture, open, of a door on hinges and five of one that slides, the last of them open. `whole.json`
+says how each canvas lies on the shut vehicle's own. `patches.py` cuts out of them what the game would draw.
 """
 
 import argparse
@@ -30,7 +31,7 @@ SIDES = {"left": LEFT, "right": RIGHT}
 NEAR = {"east": "right", "west": "left"}  # the side toward the viewer
 OPEN = 70.0  # how far a door on hinges opens, in degrees
 SIZE = 1.9  # the police car's, of the size its own script gives it: the size it is planned at beside the people
-ROOM = {"side": (0, 14), "end": (24, 4)}  # what a canvas grows by, for the open door: on both sides, and below
+ROOM = {"side": (0, 14), "end": (24, 4), "aslant": (0, 0)}  # what a canvas grows by: both sides, and below
 LINING, DARK, EDGE = "565b66", "2a2725", "3b2d32"
 
 
@@ -148,16 +149,51 @@ class Hinged:
 
 
 class FireTruck:
-    """Two doors a side on hinges. `seated` says who sits in front."""
+    """Two doors a side on hinges. `seated` says who sits in front: in the coat and the helmet of the one who stands outside."""
 
-    name, doors = "fire_truck", ("front", "crew")
+    name, doors, steps = "fire_truck", ("front", "crew"), 1
+    # The colors of `firefighter.py` (burning-building-firefighters), a little darker, as the cab is.
+    COAT, SLEEVE, TROUSERS, BAND = "3f3e46", "36353d", "34333c", "afc72b"
+    HELMET, SHIELD, SKIN, GLOVE = "2c2b31", "8c342a", "c79a6e", "957a53"
 
     def __init__(self, seated):
         self.its = script("brisk-toad-a-larger-fire-truck-2026-12-21", "fire_truck", "larger_truck")
+        self.its.crew = self.crew
         self.car, self.van, self.seated = self.its.car, self.its.van, seated
-        self.views = {way: self.its.CANVASES[way] for way in WAYS}
+        self.views = {way: self.its.CANVASES[way] for way in WAYS + ASLANT}
         self.car.set_up = self.its.mail.lined(self.car.set_up)
         self.cut_arches = self.its.arches
+
+    def crew(self, root):
+        """The driver and the man beside him, on the seats of the truck's own script and so low that one sees the helmet."""
+        its = self.its
+        floor = its.ROOM[3] - 5.5
+
+        def piece(low, high, code):
+            its.piece("seated", (low[0], low[1], floor + low[2]), (high[0], high[1], floor + high[2]), code, root)
+
+        def round_piece(code, heights, y):
+            rings = [[Vector((67.0 + a, y + b, floor + z)) for a, b in its.mail.round_field(r, 16)] for z, r in heights]
+            self.van.unlined(self.car.loft("seated", rings, its.flat(code), root))
+
+        for y in (17.0, -17.0):
+            piece((63.5, y - 6.0, 10.0), (70.0, y + 6.0, 22.0), self.COAT)
+            piece((63.3, y - 6.2, 15.8), (70.2, y + 6.2, 17.6), self.BAND)
+            for out in (-1.0, 1.0):
+                near, far = sorted((y + out * 1.0, y + out * 5.0))
+                piece((68.0, near, 10.0), (79.0, far, 13.6), self.TROUSERS)
+                piece((76.0, near, 5.6), (79.6, far, 10.0), self.TROUSERS)
+                piece((75.8, near - 0.1, 7.4), (79.8, far + 0.1, 9.0), self.BAND)
+                arm = y + out * 5.4
+                piece((66.0, arm - 1.6, 14.0), (75.0, arm + 1.6, 17.4), self.SLEEVE)
+                piece((71.6, arm - 1.8, 13.8), (73.4, arm + 1.8, 17.6), self.BAND)
+                piece((75.0, arm - 1.4, 14.2), (77.2, arm + 1.4, 17.2), self.GLOVE)
+            round_piece(self.SKIN, ((21.6, 2.6), (24.0, 3.7), (28.6, 3.9)), y)
+            round_piece(self.HELMET, ((27.6, 6.2), (28.6, 6.2), (28.8, 4.7), (31.6, 4.4), (33.4, 2.6)), y)
+            piece((71.2, y - 1.4, 28.9), (72.2, y + 1.4, 32.0), self.SHIELD)
+            for x in (64.4, 68.0):
+                piece((x, y - 4.9, 29.2), (x + 2.2, y + 4.9, 31.0), self.BAND)
+            piece((62.0, y - 2.4, 29.2), (62.7, y + 2.4, 31.0), self.BAND)
 
     def build(self, opened, share):
         its, made = self.its, []
@@ -181,7 +217,7 @@ class FireTruck:
         root = its.build(self.seated != "nobody")
         if self.seated == "driver":  # who sits on the right is out already
             for thing in list(root.children):
-                if thing.name.split(".")[0] in ("coat", "band", "hand", "head") and bounds(thing)[1][1] < 0.0:
+                if thing.name.split(".")[0] == "seated" and bounds(thing)[1][1] < 0.0:
                     bpy.data.objects.remove(thing)
         for leaf in made:
             (x0, x1), z0 = leaf.along, leaf.up[0]
@@ -203,7 +239,7 @@ class FireTruck:
 class SlidingVan:
     """A van whose own script slides the door on either side. It comes out of its opening first and then goes back."""
 
-    doors = ("side",)
+    doors, steps = ("side",), 5
 
     def __init__(self, name, folder):
         self.name, self.its = name, script(folder, name)
@@ -221,7 +257,7 @@ class SlidingVan:
 class PoliceCar:
     """One door a side on hinges, the front one, at the size the car is planned at."""
 
-    name, doors = "police_car", ("front",)
+    name, doors, steps = "police_car", ("front",), 1
     ALONG, UP = (-1.7, 5.6), (4.0, 10.8)  # the door below its window, in the units of the car's own script
 
     def __init__(self):
@@ -305,7 +341,7 @@ class PoliceCar:
         leaf.turn(OPEN * share)
 
 
-WAYS = ("east", "west", "south", "north")
+WAYS, ASLANT = ("east", "west", "south", "north"), ("south-east", "south-west", "north-west", "north-east")
 VEHICLES = {
     "fire_truck": lambda options: FireTruck(options.seated),
     "riot_van": lambda _options: SlidingVan("riot_van", "brisk-toad-riot-van-real-size-2026-12-21"),
@@ -348,8 +384,9 @@ def main():
     )
     parser.add_argument("--vehicle", required=True, choices=tuple(VEHICLES), help="which vehicle")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--view", action="append", choices=WAYS, help="one heading (repeatable; all four)")
-    parser.add_argument("--steps", type=int, default=5, help="how many pictures a door has, the open one included (5)")
+    parser.add_argument(
+        "--view", action="append", choices=WAYS + ASLANT, help="one heading (repeatable; the four along a street)"
+    )
     parser.add_argument("--step", type=int, action="append", help="only this picture (repeatable; 0 is shut)")
     parser.add_argument("--seated", choices=("nobody", "driver", "both"), default="nobody", help="in the fire truck")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size it is rendered at (16)")
@@ -361,9 +398,15 @@ def main():
     car, cut = vehicle.car, vehicle.van.cut
     style = cut.STYLES["street"]
     car.TONES, car.FOLD, car.OUTLINE = style.tones, style.fold, style.outside
+    if not set(ways) <= set(vehicle.views):
+        parser.error(f"{options.vehicle} is not rendered aslant")
+
+    def room(way):
+        return ROOM["side" if way in NEAR else "end" if way in WAYS else "aslant"]
+
     canvases = {}
     for way, (heading, wide, high, empty) in vehicle.views.items():
-        beside, below = ROOM["side" if way in NEAR else "end"]
+        beside, below = room(way)
         canvases[way] = (heading, wide + 2 * beside, high + below, empty + below)
     car.VIEWS = canvases
 
@@ -378,7 +421,7 @@ def main():
         root = vehicle.its_build()
     else:
         root = fresh([], 0.0)
-    for way in WAYS:
+    for way in canvases:
         root.rotation_euler = (0.0, 0.0, math.radians(canvases[way][0]))
         rows[round(canvases[way][0])] = car.lowest_row(root, math.radians(car.PITCH))
     car.lowest_row = lambda thing, _pitch: rows[round(math.degrees(thing.rotation_euler.z))]
@@ -396,15 +439,15 @@ def main():
             cut.save(out / f"{called(way)}.png", colour, alpha)
             print("made", called(way), flush=True)
 
-    wanted = options.step or range(options.steps + 1)
+    wanted = options.step or range(vehicle.steps + 1)
     if 0 in wanted:
-        draw([], 0.0, WAYS, lambda way: f"{vehicle.name}_{way}")
+        draw([], 0.0, tuple(canvases), lambda way: f"{vehicle.name}_{way}")
     for step in wanted:
         for opened, headings in states(vehicle) if step else ():
             sides, doors = ("-".join(dict.fromkeys(names)) for names in zip(*opened, strict=True))
             draw(
                 opened,
-                step / options.steps,
+                step / vehicle.steps,
                 headings,
                 lambda way, s=sides, d=doors, n=step: f"{vehicle.name}_{way}_{s}_{d}_{n}",
             )
@@ -412,9 +455,9 @@ def main():
         way: {
             "shut": list(vehicle.views[way][1:3]),
             "canvas": list(canvases[way][1:3]),
-            "off": [ROOM["side" if way in NEAR else "end"][0], 0],
+            "off": [room(way)[0], 0],
         }
-        for way in WAYS
+        for way in canvases
     }
     (out / "whole.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
 

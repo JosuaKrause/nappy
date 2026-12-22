@@ -3,8 +3,10 @@
     uv run python patches.py --renders DIR --out DIR
 
 `--renders` holds one folder a vehicle, each what `doors.py` wrote there, and `fire_truck_manned` with two men in front.
-A patch is laid over the finished picture of the shut vehicle, wheels and all, and gives the vehicle with its door on its way, so
-the game holds the vehicle once and beside it only the doors. Every door has one canvas for all its pictures.
+A patch is laid over the finished picture of the shut vehicle, wheels and all, and gives the vehicle with its door open or on its
+way, so the game holds the vehicle once and beside it only the doors. Every door has one canvas for all its pictures.
+`fire_truck_manned` gets `fire_truck_<heading>_seated.png`, who sits in front as one sees them through the glass of the shut truck
+that is empty, and the front doors, each laid over that; the crew's doors behind them are the same with anybody or nobody in front.
 
 `doors.json` says for each heading and door where the patch's upper left corner is from that of the shut vehicle's
 picture, and how wide and high it is, and `counted.json` the pictures, their area, and how far a patched vehicle is from the one rendered whole.
@@ -40,9 +42,9 @@ def over(low: np.ndarray, high: np.ndarray) -> np.ndarray:
 
 
 def patch(shut: np.ndarray, on_its_way: np.ndarray) -> tuple[np.ndarray, int]:
-    """What laid over the shut vehicle gives the other picture, and in how many pixels nothing can: those of which less
+    """What laid over the shut vehicle, which is given bare, gives the other picture, and in how many pixels nothing can: those of which less
     is covered than before."""
-    a, b = bare(shut), bare(on_its_way)
+    a, b = shut, bare(on_its_way)
     changed = np.abs(a - b).max(axis=2) > NOTICED
     before, after = a[..., 3] / 255.0, b[..., 3] / 255.0
     share = np.where(before < 1.0, (after - before) / np.maximum(1e-9, 1.0 - before), 1.0)
@@ -82,26 +84,39 @@ def main() -> None:
         told = json.loads((folder / "whole.json").read_text(encoding="utf-8"))
         found: dict[tuple[str, str], dict[int, np.ndarray]] = {}
         lost, worst = 0, 0.0
+        manned = called != vehicle
+        empty = options.renders / vehicle
+        below = {way: bare(opened(empty / f"{vehicle}_{way}.png")) for way in told}
+        if manned:
+            for way, shut in below.items():
+                seated, less = patch(shut, opened(folder / f"{vehicle}_{way}.png"))
+                lost += less
+                found[(way, "seated")] = {0: seated}
+                below[way] = over(shut, bare(seated))
         for path in sorted(folder.glob(f"{vehicle}_*_*_*_[0-9].png")):
             way, sides, doors, step = path.stem.removeprefix(f"{vehicle}_").split("_")
-            shut, on_its_way = opened(folder / f"{vehicle}_{way}.png"), opened(path)
-            made, less = patch(shut, on_its_way)
+            on_its_way = opened(path)
+            made, less = patch(below[way], on_its_way)
             lost += less
-            worst = max(worst, float(np.abs(over(bare(shut), bare(made)) - bare(on_its_way)).max()))
-            for side, door, columns in parts(way, sides.split("-"), doors.split("-"), shut.shape[1]):
+            worst = max(worst, float(np.abs(over(below[way], bare(made)) - bare(on_its_way)).max()))
+            for side, door, columns in parts(way, sides.split("-"), doors.split("-"), made.shape[1]):
+                if manned and door != "front":
+                    continue
                 only = np.zeros_like(made)
                 only[:, columns] = made[:, columns]
                 found.setdefault((way, f"{side}_{door}"), {})[int(step)] = only
         area = held = 0
         (options.out / called).mkdir(parents=True, exist_ok=True)
         for (way, door), pictures in found.items():
+            if max(picture[..., 3].max() for picture in pictures.values()) == 0.0:
+                continue  # nobody is seen in this heading
             any_of = np.max([picture[..., 3] for picture in pictures.values()], axis=0) > 0.0
             rows, columns = np.flatnonzero(any_of.any(axis=1)), np.flatnonzero(any_of.any(axis=0))
             y0, y1, x0, x1 = int(rows[0]), int(rows[-1]) + 1, int(columns[0]), int(columns[-1]) + 1
             placed = [x0 - told[way]["off"][0], y0, x1 - x0, y1 - y0]
             places.setdefault(called, {}).setdefault(way, {})[door] = placed
             for step, picture in pictures.items():
-                name = options.out / called / f"{vehicle}_{way}_{door}_{step}.png"
+                name = options.out / called / f"{vehicle}_{way}_{door}{f'_{step}' if step else ''}.png"
                 Image.fromarray(picture[y0:y1, x0:x1].astype(np.uint8), "RGBA").save(name, optimize=True)
                 area += (x1 - x0 + 2) * (y1 - y0 + 2)
                 held += 1

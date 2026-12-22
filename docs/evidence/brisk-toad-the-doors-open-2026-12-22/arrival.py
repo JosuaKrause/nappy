@@ -6,7 +6,8 @@ Run from the root of the repository. The arrival is `arrival.py` of `crisp-toad-
 there and changed in nothing: the house and its fire, the truck, the men, the hose and their ways are its own, and so are its
 options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens, he sits behind it until the picture in
 which he stands beside it, and it shuts behind him; he stands clear of its leaf, and the man beside him, whom the truck hides,
-leaves with him. No other door opens. The doors' times are those of `src/events/data/vehicle_door.gd`, read from it.
+leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. The doors' times are
+those of `src/events/data/vehicle_door.gd`, read from it.
 
 `--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, and with `--van` that of the
 unmarked van, whose door slides, DIR being its pictures in its own folder. Their street is the same pictures of the running
@@ -83,10 +84,15 @@ class Truck(arrival.Truck):
         self.doors, self.since = doors, 0.0
 
     def laid(self, away, manned):
-        # Who sits in front is in his seat behind the open door too, until the picture he stands outside in.
-        made = super().laid(away, manned)
-        step = door(self.since, OUT - THROUGH, OUT + arrival.LOOKS + SHUTS)
-        called, corner = "fire_truck_manned" if manned else "fire_truck", (made[1].x, made[2].y)
+        # The empty truck, and over it who sits in front, behind the open door too until the picture he stands outside in.
+        made = super().laid(away, False)
+        called = "fire_truck"
+        if manned:
+            called = "fire_truck_manned"
+            x, y, _wide, _high = self.doors.places[called]["west"]["seated"]
+            seated = arrival.opened(self.doors.folder / called / "fire_truck_west_seated.png")
+            made.append(arrival.Laid(arrival.NEAR_SIDE, seated, made[1].x + x, made[1].y + y))
+        step, corner = door(self.since, OUT - THROUGH, OUT + arrival.LOOKS + SHUTS), (made[1].x, made[2].y)
         return made + self.doors.laid(called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
 
 
