@@ -8,6 +8,7 @@ extends "res://tests/probes/m207_warning_lead.gd"
 
 const REACTIONS: Array[float] = [0.3, 0.5, 0.8, 1.0]
 
+## Overrides M207Lead.run.
 func run(t: TestRunner) -> void:
 	print("REACT her walk %.1f, her run %.1f" % [Tuning.WALK_SPEED, Tuning.RUN_SPEED])
 	for encounter in gold_encounters():

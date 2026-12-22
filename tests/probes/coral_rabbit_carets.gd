@@ -5,6 +5,7 @@ extends "res://tests/test_event_carets.gd"
 ## on a bar at half, against the caret's line (`Tuning.EXPECTED_IMPACT_POINTS`). Run on two builds, the two
 ## tables say what a change of her walk does to the carets. `tools/test.sh probes/coral_rabbit_carets.gd`
 
+## Overrides M207Lead.run.
 func run(t: TestRunner) -> void:
 	_atlas.acquire(&"events")
 	print("CARET her walk %.1f, the line %.0f" % [Tuning.WALK_SPEED, Tuning.EXPECTED_IMPACT_POINTS])

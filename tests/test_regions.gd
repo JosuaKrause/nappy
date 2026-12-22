@@ -933,7 +933,7 @@ func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
 ## tile deeper (`SealPlanner.alley_mouth_body_rect()`). Over every wall day:
 ##
 ## - every through-alley's mouth, at the rect that function gives against the day's door plans,
-##   holds a body of `SealPlanner.ALLEY_MOUTH_BODY_REACH` clear of every main-road door body, whether
+##   holds a body of `SealPlanner.alley_mouth_body_reach()` clear of every main-road door body, whether
 ##   or not a wall or a seal lands there today;
 ## - every body the region plan and the day's seals stand overlaps no main-road door body;
 ## - each mouth that stands a tile deeper still has its end row reached from the street it opens on,
@@ -998,7 +998,7 @@ func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> voi
 					var at := map.tile_rect_to_world(stood).get_center()
 					for door in on_the_spine:
 						t.check(at.distance_to(door.placed_at())
-								>= door.obstructs_within() + SealPlanner.ALLEY_MOUTH_BODY_REACH,
+								>= door.obstructs_within() + SealPlanner.alley_mouth_body_reach(map.lattice(), vertical),
 								"seed %d day %d: alley %s's mouth body at %s stands clear of the main-road door's %s at %s"
 								% [map.city_seed(), day, rect, at, door.row_id(), door.placed_at()])
 					var end_row := SealPlanner.alley_mouth_rect(rect, vertical, at_start)

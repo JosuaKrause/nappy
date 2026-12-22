@@ -523,7 +523,7 @@ static func discs_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float)
 static func block_a_disc(map: CityMap, blocked: Dictionary, at: Vector2, radius: float) -> void:
 	if radius <= 0.0:
 		return
-	var reach := ceili(radius / float(Tuning.TILE_SIZE))
+	var reach := map.grid().most_tiles_in(radius)
 	var centre := map.world_to_tile(at)
 	for dy in range(-reach, reach + 1):
 		for dx in range(-reach, reach + 1):

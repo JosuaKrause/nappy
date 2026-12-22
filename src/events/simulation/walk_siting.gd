@@ -353,7 +353,7 @@ func _just_ahead_on_her_path(def: EventDef) -> Dictionary:
 	# Each tile of the row's ground near the branch -> how far down the branch its nearest cell is.
 	var walked_to := {}
 	var found: Array[Vector2i] = []
-	var reach := ceili(_path_half_width / Tuning.TILE_SIZE)
+	var reach := _map.grid().most_tiles_in(_path_half_width)
 	for cell in _cells:
 		var down := float(_walked_to[cell])
 		if down > JUST_AHEAD:

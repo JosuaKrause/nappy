@@ -139,6 +139,7 @@ FILES: dict[str, str] = {
     "src/city/shut_lanes.gd": "data",
     "src/city/street_fixture_plan.gd": "model",
     "src/city/street_lane.gd": "data",
+    "src/city/city_sizes.gd": "data",
     "src/city/street_lattice.gd": "data",
     "src/city/street_section.gd": "data",
     "src/city/street_trees.gd": "model",
