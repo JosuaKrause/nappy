@@ -130,6 +130,25 @@ func reading(rows: EventCatalogue) -> EventSurroundings:
 	_rows = rows
 	return self
 
+## **What a figure stood for show is set up in** (`ShotEvents`): the same ground, pictures, screen box and
+## timing as these, and nobody in it to notice, no run log, no passers-by to come for and nothing a protest
+## points at, so what it does is seen and nothing more.
+func for_show() -> EventSurroundings:
+	var show := EventSurroundings.new()
+	show._map = map()
+	show._city_map = _city_map
+	show._navigator = navigator()
+	show._drawn_in = _drawn_in
+	show._atlas = atlas()
+	show._drawer = drawer()
+	show._drawn_view = _drawn_view
+	show._draws = _draws
+	show._timing = _timing
+	show._lights = _lights
+	show._fronts = fronts()
+	show._rows = _rows
+	return show
+
 # --------------------------------------------------------------------- asked for ---
 
 ## The map it stands in: open ground where none was handed, where every street question answers "no

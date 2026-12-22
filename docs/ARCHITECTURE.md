@@ -596,6 +596,8 @@ src/
 	  set_off_watch.gd      the places that set a row off, the masked man's on the escape's stairs and
 	                         the escape city's explosions: its warning put up as she reaches its
 	                         place, and it brought in there after it, out of her sight
+	  shot_events.gd        the day's events where the opening shot's camera is and she is not: figures
+	                        for show, of plans it only reads
 	  events_ahead.gd       what the director puts in front of her while she walks: sited on her
 	                         way, owed ahead, the men a vehicle lets out, the poster tear's pursuer,
 	                         a task's mast placed after dawn and day 13's roadblock put across a
@@ -1673,7 +1675,8 @@ one figure a slice, a wide scene one
   returning roof animation phases.
 - Buildings: `StaticBody2D` whose collision is the whole lot, plus a `_draw()` that
   assembles that same lot out of 32px tiles — a front wall (the southern `Building.height()` px) and a
-  roof (the remainder). Fitting the mass inside the lot keeps extrusions off the *ground* she
+  roof (the remainder), whose far edge alone is drawn past the lot, a little over a sidewalk behind it
+  (`Building.reach_over_the_sidewalk()`, docs/CITY.md, "Rendering"). Fitting the mass inside the lot keeps extrusions off the *ground* she
   walks on, which is not the same as keeping them off *her* — see the layer note above. A taller building therefore shows more wall and less roof, which is
   what an oblique view of a taller building should look like.
 - Building heights are quantised to whole tiles, because a tiled facade cannot honour a

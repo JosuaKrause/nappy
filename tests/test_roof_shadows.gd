@@ -28,6 +28,8 @@ class StandIn extends RefCounted:
 	var feet: Array[Vector2] = []
 	var extension: Array[int] = []
 	var hall: Vector2i
+	## How far each column's roof is drawn past the lot's north edge.
+	var reach: Array[float] = []
 	var piece_of := -1
 	var asked := 0
 
@@ -45,7 +47,12 @@ class StandIn extends RefCounted:
 		return all
 
 	func as_roof() -> RoofShadows.Roof:
-		return RoofShadows.Roof.new(lot, wall_rows, extension, hall, piece_of, things)
+		return RoofShadows.Roof.new(lot, wall_rows, extension, hall, piece_of, things, reach)
+
+	## Has every column of the roof reach `px` over the sidewalk behind it.
+	func reach_everywhere(px: float) -> void:
+		reach.resize(lot.size.x)
+		reach.fill(px)
 
 const EVERYWHERE := Rect2i(0, 0, 60, 60)
 
@@ -59,6 +66,8 @@ func run(t: TestRunner) -> void:
 	_test_a_shadow_runs_on_over_a_covered_front(t)
 	_test_a_taller_building_shades_one_tile_of_a_lower_roof(t)
 	_test_a_roof_at_the_foot_of_a_taller_front_is_shaded(t)
+	_test_a_taller_roofs_reach_starts_its_shadow_farther_up(t)
+	_test_a_shadow_that_crosses_a_reach_lies_on_it(t)
 	_test_pieces_of_one_roof_have_no_step_between_them(t)
 	_test_a_roof_is_worked_out_once_until_it_is_forgotten(t)
 
@@ -258,6 +267,34 @@ func _test_a_roof_at_the_foot_of_a_taller_front_is_shaded(t: TestRunner) -> void
 	t.check(_over([tall, past_the_end]).on_roof(past_the_end.lot).is_empty(),
 			"a roof in the row at the front's foot but beside its columns is not shaded by it (%s)"
 			% _over([tall, past_the_end]).on_roof(past_the_end.lot).bounds())
+
+const FAR := 12.0
+
+## Side by side along one sidewalk: the shadow keeps a tile's distance from the taller roof's edge, which
+## stands farther up where the roof reaches over the sidewalk.
+func _test_a_taller_roofs_reach_starts_its_shadow_farther_up(t: TestRunner) -> void:
+	var low := StandIn.new(Rect2i(10, 10, 8, 10), 1)
+	var tall := StandIn.new(Rect2i(18, 10, 6, 10), 4)
+	var inside := _over([low, tall]).on_roof(low.lot).bounds()
+	low.reach_everywhere(FAR)
+	tall.reach_everywhere(FAR)
+	var reaching := _over([low, tall]).on_roof(low.lot).bounds()
+	t.check(inside.position == Vector2(17, 11) * TILE and reaching.position == inside.position - Vector2(0.0, FAR)
+			and reaching.end == inside.end,
+			"the shadow starts as much farther up as the taller roof reaches (%s, %s)" % [inside, reaching])
+
+## A building stands across the sidewalk behind the roof's last two columns, which run up over its front; the
+## columns west of them reach over the sidewalk beside it, where what stands on that building throws its shadow.
+func _test_a_shadow_that_crosses_a_reach_lies_on_it(t: TestRunner) -> void:
+	var roof := StandIn.new(Rect2i(10, 10, 8, 10), 1)
+	roof.extension.assign([0, 0, 0, 0, 0, 0, 1, 1])
+	var behind := StandIn.new(Rect2i(16, 4, 2, 6), 1, [Vector2(16 * TILE + 12.0, 9 * TILE - 30.0)])
+	var spot := Vector2(14 * TILE + 20.3, 10 * TILE - FAR * 0.5)
+	t.check(ShadeReads.times_shaded(_over([roof, behind]).on_roof(roof.lot), spot) == 0,
+			"a roof that ends with its lot has no shade past it")
+	roof.reach.assign([FAR, FAR, FAR, FAR, FAR, FAR, 0.0, 0.0])
+	t.check(ShadeReads.times_shaded(_over([roof, behind]).on_roof(roof.lot), spot) == 1,
+			"a shadow that falls across the reach lies on it")
 
 func _test_pieces_of_one_roof_have_no_step_between_them(t: TestRunner) -> void:
 	var west := StandIn.new(Rect2i(4, 10, 6, 10), 1)
