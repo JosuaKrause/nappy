@@ -48,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_tracing_a_day_does_not_change_it(t)
 	_test_tracing_the_arcs_does_not_change_them(t)
 	_test_a_day_header_opens_a_day(t)
+	_test_a_run_on_other_settings_names_them(t)
 	_test_the_escape_opens_a_section_so_its_lines_carry_a_time(t)
 	_test_a_picture_writer_is_joined_when_the_log_leaves_the_tree_and_when_another_is_handed_in(t)
 	_test_a_retried_section_restarts_its_snapshot_schedule(t)
@@ -310,6 +311,18 @@ func _test_tracing_the_arcs_does_not_change_them(t: TestRunner) -> void:
 	var traced := _arc_signature(map, RecordingTrace.new(lines))
 	t.check(lines.size() > 0, "a run's arcs wrote something (%d lines)" % lines.size())
 	t.check(quiet == traced, "the blocks walk their arcs the same way with the log on")
+
+## A trace is of the game it was walked in: a run on other settings than the game's names them in its second line, and one on
+## the game's has no such line (a preamble and nothing more, `_test_a_day_header_opens_a_day()`).
+func _test_a_run_on_other_settings_names_them(t: TestRunner) -> void:
+	_log.configure(RunConfig.parse(PackedStringArray(["--block", "10x13", "--up-the-screen", "0.643", "1"]),
+			"", true))
+	_log.begin_run(0)
+	var lines := _log.current_log().recorded_lines()
+	_log.end_run()
+	_log.configure(null)
+	t.check(lines.size() == 2 and lines[1].contains("block 10x13") and lines[1].contains("up-the-screen 0.643 1"),
+			"the second line names them all (got '%s')" % [lines])
 
 ## A day's entries have to land under that day's header, or a fourteen-day log is one
 ## undifferentiated column and the reader cannot tell day 1 from day 12.

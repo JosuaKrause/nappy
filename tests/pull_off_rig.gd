@@ -67,7 +67,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	# The car stands in the middle of the fourth block along the street, its nose `from_nose` short of her, or 10px
 	# short of where its turn into the side street ahead begins: placed further back still, it drives up to the
 	# figure in front of that place.
-	var along := lattice.cross_streets(vertical).end_px(3) + lattice.block() * Tuning.TILE_SIZE * 0.5 \
+	var along := lattice.cross_streets(vertical).end_px(3) + lattice.cross_streets(vertical).block() * Tuning.TILE_SIZE * 0.5 \
 			- direction * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose)
 	if way == Way.INTO_A_SIDE_STREET:
 		along = _into_the_side_street(lattice, vertical, lane, line, -to_middle, Vector2i(-1, -1)).entry_point_along() \

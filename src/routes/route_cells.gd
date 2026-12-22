@@ -36,7 +36,8 @@ class Axis extends RefCounted:
 	# The cell of its period each offset of a period is in.
 	var _cell_at_offset := PackedInt32Array()
 
-	func _init(street: StreetSection, block: int) -> void:
+	func _init(street: StreetSection) -> void:
+		var block := street.block()
 		_period = street.period()
 		_add_a_cell(street.road_start())
 		_add_a_cell(street.road())
@@ -70,8 +71,8 @@ var _grid: TileGrid
 ## The cells of a map of `map_size` tiles laid out on `lattice`: the whole lattice's size unless a map
 ## drawn smaller says its own.
 func _init(lattice: StreetLattice, map_size: Vector2i = lattice.map_tiles()) -> void:
-	_columns = Axis.new(lattice.up(), lattice.block())
-	_rows = Axis.new(lattice.across(), lattice.block())
+	_columns = Axis.new(lattice.up())
+	_rows = Axis.new(lattice.across())
 	_grid = lattice.grid()
 	_count = cell_of(map_size - Vector2i.ONE) + Vector2i.ONE
 

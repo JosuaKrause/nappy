@@ -1,6 +1,6 @@
 extends RefCounted
 ## **What a courtyard's second archway does to the city**, printed so the number of archways
-## (`CityGenerator.COURTYARD_ARCHWAYS`) can be turned from one to two knowing what it changes. Not a
+## (`Tuning.COURTYARD_ARCHWAYS`) can be turned from one to two knowing what it changes. Not a
 ## suite: it prints rather than asserts. Run by name:
 ##
 ##     COURT_SEEDS=200 COURT_DAYS=14 tools/test.sh probes/court_archways.gd
@@ -36,12 +36,12 @@ func run(t: TestRunner) -> void:
 	var days := _number("COURT_DAYS", 1)
 	var fingerprints_only := OS.get_environment("COURT_FP_ONLY") != ""
 	var configs: Array[Dictionary] = [
-		{"name": "game", "lattice": Lattices.game(), "least": CityGenerator.MIN_BUILDING_ROWS},
+		{"name": "game", "lattice": Lattices.game(), "least": Lattices.game().sizes().house_rows()},
 		{"name": "fixture", "lattice": Lattices.seven_up_six_across(10, 2), "least": 4},
 	]
 	var archway_counts: Array[int] = [1, 2]
 	if fingerprints_only:
-		archway_counts = [CityGenerator.COURTYARD_ARCHWAYS]
+		archway_counts = [Lattices.game().sizes().archways()]
 	for config in configs:
 		for archways in archway_counts:
 			_measure(config, archways, seeds, days, fingerprints_only)
@@ -52,8 +52,9 @@ func _number(name: String, otherwise: int) -> int:
 	return int(text) if text != "" else otherwise
 
 func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerprints_only: bool) -> void:
-	var lattice: StreetLattice = config["lattice"]
 	var least: int = config["least"]
+	var streets: StreetLattice = config["lattice"]
+	var lattice := Lattices.housed(streets, least, archways)
 	var label := "%s least %d archways %d" % [config["name"], least, archways]
 	var made := 0
 	var reasons := {}
@@ -75,7 +76,7 @@ func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerpr
 	var through_courts := 0
 	for i in seeds:
 		var seed_value := BASE_SEED + i * SEED_STEP
-		var map := CityGenerator.generate(seed_value, lattice, least, archways)
+		var map := CityGenerator.generate(seed_value, lattice)
 		var layouts := ""
 		for block: Vector2i in map.blocks_with_layouts():
 			layouts += "%s%s" % [block, (map.layout_of(block) as BlockLayout).capture()]
@@ -83,7 +84,7 @@ func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerpr
 				hash(str(map.building_lots())), hash(layouts)])
 		if fingerprints_only:
 			continue
-		var first := CityGenerator._attempt(seed_value, lattice, {}, least, archways)
+		var first := CityGenerator._attempt(seed_value, lattice)
 		var problem := CityGenerator._validate(first)
 		if problem == "":
 			made += 1

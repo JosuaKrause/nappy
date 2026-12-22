@@ -528,7 +528,7 @@ func _arm_is_shut(day: _Day, origin: Vector2i, step: Vector2i) -> bool:
 	var segment := day.map.street_network().segment_containing(_arm_tile(origin, step, 2, 2))
 	if segment != null and day.shut.has(segment.key()):
 		return true
-	for along in Lattices.game().block():
+	for along in Lattices.across().block():
 		if _row_is_shut(day, origin, step, along):
 			return true
 	return false
@@ -550,7 +550,7 @@ func _row_is_shut(day: _Day, origin: Vector2i, step: Vector2i, along: int) -> bo
 
 ## Whether the arm `step` of the box at `origin` is a street she can walk on at all.
 func _arm_exists(day: _Day, origin: Vector2i, step: Vector2i) -> bool:
-	var last := _arm_tile(origin, step, Lattices.game().block(), 2)
+	var last := _arm_tile(origin, step, Lattices.across().block(), 2)
 	var size := day.map.size_in_tiles()
 	return last.x >= 0 and last.y >= 0 and last.x < size.x and last.y < size.y \
 			and day.map.has_street(day.map.street_network().segment_containing(_arm_tile(origin, step, 2, 2)).key())

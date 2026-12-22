@@ -322,18 +322,18 @@ static func _alley_map() -> CityMap:
 	var map := StreetMap.full()
 	map.lay_home(HOME)
 	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
-	for y in range(origin.y, origin.y + Lattices.game().block()):
-		for x in range(origin.x, origin.x + Lattices.game().block()):
+	for y in range(origin.y, origin.y + Lattices.across().block()):
+		for x in range(origin.x, origin.x + Lattices.up().block()):
 			map.set_tile(Vector2i(x, y), GameEnums.TileType.ALLEY)
 	return map
 
 static func _alley_route() -> _Route:
 	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
 	var tiles: Array[Vector2i] = []
-	for y in range(origin.y, origin.y + Lattices.game().block()):
+	for y in range(origin.y, origin.y + Lattices.across().block()):
 		for x: int in ROUTE_COLUMNS:
 			tiles.append(Vector2i(x, y))
-	for x in range(origin.x, origin.x + Lattices.game().block()):
+	for x in range(origin.x, origin.x + Lattices.up().block()):
 		for y: int in ROUTE_SIDEWALK_ROWS:
 			tiles.append(Vector2i(x, y))
 	return _Route.new(tiles)
@@ -381,7 +381,7 @@ func _test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t: TestR
 	var route := _alley_route()
 	var counting := RouteGroundRule.new(map, route, true, _home_street(map))
 	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
-	var middle := origin.x + Lattices.game().block() / 2
+	var middle := origin.x + Lattices.up().block() / 2
 	var across := Vector2i(middle, ROUTE_SIDEWALK_ROWS[1])
 	var far := Vector2i(middle, FAR_SIDEWALK_ROW)
 	t.check(map.tile_at(across) == GameEnums.TileType.SIDEWALK
@@ -415,7 +415,7 @@ func _test_a_lens_over_a_routes_ground_off_the_streets_is_refused(t: TestRunner)
 			"pacing the alley beside the route, his lens over the route's tiles, he is refused")
 	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
 	var far := _pacing(map, Vector2i(origin.x + 1, FAR_SIDEWALK_ROW),
-			Vector2i(origin.x + Lattices.game().block() - 2, FAR_SIDEWALK_ROW))
+			Vector2i(origin.x + Lattices.up().block() - 2, FAR_SIDEWALK_ROW))
 	t.check(rule.allows(far, Vector2i(origin.x + 1, FAR_SIDEWALK_ROW), NONE, NONE),
 			"pacing the far side of the street north of the block, his lens short of the alley, he stands")
 	var counting := RouteGroundRule.new(map, route, true, _home_street(map))

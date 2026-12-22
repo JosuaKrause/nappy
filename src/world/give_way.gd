@@ -95,7 +95,7 @@ static func zebra_edge_ahead(map: WorldMap, at: Vector2, vertical: bool, directi
 	var here := map.world_to_tile(at)
 	# The first tile of the run of paint being walked, or -1 between runs.
 	var run_start := -1
-	for k in range(0, ceili(Tuning.CAR_ZEBRA_SIGHT / float(Tuning.TILE_SIZE)) + 1):
+	for k in range(0, map.grid().most_tiles_in(Tuning.CAR_ZEBRA_SIGHT) + 1):
 		var at_tile := here + step * k
 		var along_index: int = at_tile.y if vertical else at_tile.x
 		if not map.is_crossing(at_tile):
