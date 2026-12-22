@@ -40,7 +40,8 @@ func run(t: TestRunner) -> void:
 		_test_the_raid_waits_at_her_building_with_the_doorstep_open(t, lattice)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
-	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
+	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRules.plain(), Vector2.RIGHT)
+	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRule.new(GroundRule.LEAST, 1.0), Vector2.DOWN)
 	_test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t)
 	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
@@ -74,9 +75,12 @@ func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
 ## Day 11: **the market is boarded up where the route tree says she is going.** Two blocks wait to
 ## board up, both out of her sight; the tree names a cell of the one further from her, so that is the
 ## one that goes, and the nearer one, which the happenings fall back to when the tree says nothing
-## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is.
-func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner) -> void:
-	var map := _drawn_city()
+## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is. She walks `heading` under `rule`: down the
+## screen at the least share of speeds she is seen to go slower than `Tuning.AHEAD_MIN_SPEED`, and has chosen her way
+## after as long, since she covers her walk.
+func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner, rule: GroundRule,
+		heading: Vector2) -> void:
+	var map := _drawn_city(StreetLattice.of_the_game(rule))
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)
@@ -103,9 +107,9 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 	happenings.setup(Shipped.rows(), map, run_state, events, streets,
 			FakeCityFronts.new(), null, null)
 	happenings.start_day(ResistanceHappenings.MARKET_DAY)
-	happenings.tick(EventDirector.ON_HER_WAY_AFTER, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	happenings.tick(EventDirector.ON_HER_WAY_AFTER, door, rule.travel().step(heading, Tuning.WALK_SPEED))
 	t.check(state.purpose_of(map.plans_by_block(), further) == GameEnums.BlockPurpose.BOARDED_UP,
-			"the block the tree's cells reach is boarded up")
+			"under %s, the block the tree's cells reach is boarded up" % rule.words())
 	t.check(state.purpose_of(map.plans_by_block(), nearer) == GameEnums.BlockPurpose.COMMERCIAL,
 			"and the nearer block, which the happenings fall back to, is not")
 	events.free()

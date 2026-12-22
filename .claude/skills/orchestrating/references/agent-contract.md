@@ -83,7 +83,11 @@ brief that names none leaves the choice to you, by what the pull request will co
 for a review.
 
 Run it as `uv run python tools/agent-identity.py run <role> -- <command>`. If `uv run` is refused in
-the worktree, use `.venv/bin/python tools/agent-identity.py run <role> -- <command>`. Check `uv run
+the worktree, use `.venv/bin/python tools/agent-identity.py run <role> -- <command>`. **A
+command that writes to GitHub has no shell variable in it** (inbox #2590 in tiny-pelican), the path
+of a body file included, and no alias, function or loop (how far it reaches is a reading,
+**committing**): the write guard reads the command's text, so a write it cannot read there is refused
+needlessly or slips past it. Check `uv run
 python tools/agent-identity.py status <role>` first; if the role is not usable, or a hook denies
 the write, stop and report — never fall back to a direct call. Open a ready PR, not a draft.
 

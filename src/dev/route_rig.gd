@@ -405,8 +405,13 @@ func _follow(delta: float) -> void:
 		_follow(delta)
 		return
 	var direction := offset.normalized()
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
+
+## Presses what walks her along `direction`, a heading on the screen (`Stroller.press_for()`).
+func _press(direction: Vector2) -> void:
+	var press := _player.press_for(direction)
+	TouchControls.set_axis(&"move_left", &"move_right", press.x)
+	TouchControls.set_axis(&"move_up", &"move_down", press.y)
 
 ## Whether a door is holding her (`Stroller.is_detained()` — a `checkpoint_hut` or `checkpoint_post`
 ## she walked into, which talks to her for `EventCatalogue.CHECKPOINT_DETAIN_SECONDS` and then sets her down
@@ -717,8 +722,7 @@ func _begin_unstick() -> void:
 ## from where the maneuver began, or every direction has had its turn without one working.
 func _unstick(delta: float) -> void:
 	var direction := _unstick_order[_unstick_index]
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 	if _player.global_position.distance_to(_unstick_anchor) >= _UNSTICK_CLEAR_DISTANCE:
 		_end_unstick(true)
 		return
@@ -801,8 +805,7 @@ func _pace() -> void:
 		_settle_forward = not _settle_forward
 		return
 	var direction := offset.normalized()
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 
 func _advance_target() -> void:
 	_target_index += 1
@@ -902,8 +905,7 @@ func _runs_from_the_raised_hand() -> bool:
 	var here := _player.global_position
 	var direction := _heading_away_from(_flees_from.global_position, here,
 			_map.street_runs_along(_map.world_to_tile(here)))
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 	Input.action_press(&"run")
 	return true
 

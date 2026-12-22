@@ -97,6 +97,7 @@ FILES: dict[str, str] = {
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
     "src/sprites.gd": "world",
+    "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting

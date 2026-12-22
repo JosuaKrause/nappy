@@ -923,10 +923,9 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 		velocity: Vector2) -> Array[EventPlan]:
 	var moved: Array[EventPlan] = []
 	_forget_what_is_real()
-	var speed := velocity.length()
 	# The same clock `due()` runs on and for the same reason: a direction is something she is
 	# travelling in, not something she is facing, and a player standing still has neither.
-	if speed < Tuning.AHEAD_MIN_SPEED:
+	if not is_under_way(_map, velocity):
 		return moved
 	# Counted while nothing waits as well: a place a marble hands over mid-day
 	# (`_place_on_her_route()`) is sited on a walk that has been under way all along.
@@ -942,7 +941,7 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 	_since_the_last_look = 0.0
 	if at.distance_to(_map.home_world_position()) < ON_HER_WAY_BEYOND_HOME:
 		return moved
-	var heading := velocity / speed
+	var heading := velocity / velocity.length()
 	# One look reads one way ahead for every copy it asks about (`WalkSiting.begin_look()`). A
 	# placed plan is asked about without its own body, which every other ask counts, and the siting
 	# does that itself.
@@ -1094,6 +1093,13 @@ func _handed_from_the_route() -> void:
 	if _patrol_bag_left == 0:
 		_rig_the_next_patrol()
 
+## **Whether she is going somewhere on `map`, seen to go at `velocity`**: at `Tuning.AHEAD_MIN_SPEED` or more, which is
+## asked of the ground she covers and not of the screen, since up and down it a walk is seen to go at the share of
+## speeds. What every clock of what is put ahead of her runs on (`due()`, `site_what_is_on_her_way()`, `EventsAhead`,
+## `ResistanceHappenings`).
+static func is_under_way(map: WorldMap, velocity: Vector2) -> bool:
+	return map.ground_rule().travel().length(velocity) >= Tuning.AHEAD_MIN_SPEED
+
 ## Advances the clock and returns the event to place plus the path to place it on, or null when
 ## nothing is due. `heading` is the direction she is actually travelling, not the way she is
 ## facing: something that crosses in front of a player standing still is not in front of
@@ -1116,14 +1122,13 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 		_tutorial_park_reached = true
 	if _owed.is_empty() and _sent_waiting.is_empty():
 		return []
-	var speed := velocity.length()
 	# The clock only runs while she is going somewhere. A player who stops to let the meter
 	# recover is not owed a cat for waiting, and one who spends the day in a park should not
 	# come back to the pavement and be handed four of them at once: nothing is sent but on the
 	# clock's turn, what waited for room included (`_send_what_waited()`).
-	if speed < Tuning.AHEAD_MIN_SPEED:
+	if not is_under_way(_map, velocity):
 		return []
-	var heading := velocity / speed
+	var heading := velocity / velocity.length()
 	if _holds_the_tutorial_route(_map.world_to_tile(at)):
 		return _send_the_lessons_dog_walker(delta, at, heading, view)
 	_next_in -= delta
