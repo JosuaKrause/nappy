@@ -1,5 +1,6 @@
 """Renders the carved stone of the public buildings: what fills the wall over a portico, the notched edge along the
-wall's head, the heads on their piers, the lions on the ledge and the gargoyles under it, each whole and burnt.
+wall's head and round the roof, the heads on their piers, the lions and the crouched eagles on the ledge, each whole
+and burnt.
 
 Run by Blender, with no window and nothing installed beside it, from the root of the repository:
 
@@ -11,10 +12,10 @@ changed in nothing. DIR gets NAME.png at the game's size, and with `--fine FOLDE
 with the wall it was rendered in. With no `--only` it gets `places_carved.json` too: where each part's ground point is
 on its picture and how many bays it takes, in the form of `places.json`.
 
-What is carved is after three photographs of `docs/reference/`: `facade-art-deco-heads-01.jpg` (the two heads, the ox
+What is carved is after four photographs of `docs/reference/`: `facade-art-deco-heads-01.jpg` (the two heads, the ox
 skull between garlands and wheels), `facade-terracotta-cornice-01.jpg` (the lions on the ledge, the wreaths round their
 shields, the row of leaves) and `facade-art-deco-parapet-carvings-01.jpg` with `rooftop-eagle-parapet-01.jpg` (the
-eagle, the upright panels beside it). The notched edge and the gargoyles stand in none of them.
+eagles, the upright panels, and the notched edge, a parapet of blocks with sloped covers and carved panels between).
 """
 
 import argparse
@@ -292,9 +293,9 @@ NOTCH = 16.0  # a tooth of the notched edge and the gap beside it; a bay begins 
 
 
 def tooth(scene, low, high, z, color=STONE):
-    """One tooth of the notched edge, from the corner `low` to the corner `high`, (x, y), on the stone at the height `z`:
-    a block with a groove down its face, a step in from it all round, and a smaller block under a sloped cover, as the
-    piers of the photographed parapet end."""
+    """One tooth of the notched edge, from the corner `low` to the corner `high`, (x, y), on the stone at the height
+    `z`: a block with a groove down its face, a step in from it all round, and a smaller block under a sloped cover,
+    as the piers of the photographed parapet end."""
     (a, c), (b, d) = low, high
     light, middle = blend(color, "ffffff", 0.08), (a + b) / 2
     scene.thing(4, 2)
@@ -338,10 +339,11 @@ def burnt_notched(seed, gone):
 
 # ---------------------------------------------------------------------------------- round the roof ---
 
-# The notched edge along a roof's two sides and its back. The roof lies level at the height 0 here, and its ground point is
-# in px of the screen. A side is seen from above with the front of each tooth, the back from its inside. The stone is lit
-# from the street, as all of a front is; the shade it throws on the roof is another light's, the one every other thing on
-# a roof throws its shade by (`RoofSilhouettes.FALL`): 0.65 px to the west and 0.65 to the south for each px of height.
+# The notched edge along a roof's two sides and its back. The roof lies level at the height 0 here, and its ground
+# point is in px of the screen. A side is seen from above with the front of each tooth, the back from its inside.
+# The stone is lit from the street, as all of a front is; the shade it throws on the roof is another light's, the
+# one every other thing on a roof throws its shade by (`RoofSilhouettes.FALL`): 0.65 px to the west and 0.65 to the
+# south for each px of height.
 FALL = 0.65
 ROOF_SUN = Vector((FALL * drawing.C, FALL * drawing.C / drawing.S, 1.0)).normalized()
 TILE = 32
@@ -372,8 +374,8 @@ def back_edge():
 
 
 def side(scene, east, end=400.0, teeth_from=-6, teeth_to=14, foot=0):
-    """The stone along one side, two teeth to a tile counted from the row `foot`, by itself far past the tile at both its
-    ends."""
+    """The stone along one side, two teeth to a tile counted from the row `foot`, by itself far past the tile at both
+    its ends."""
     x0, x1 = (TILE - 7.4, TILE) if east else (0.0, 7.4)
     scene.thing(4, 2)
     scene.box((x0, -200.0, 0.0), (x1, end, RISES), STONE)
@@ -394,8 +396,8 @@ def back(scene, first=-6, last=8):
 
 
 def corner(scene, east):
-    """The tile where a side and the back meet: both of them, and on their end a larger block with a tooth on it. A side's
-    own tile goes on under it, tooth after tooth."""
+    """The tile where a side and the back meet: both of them, and on their end a larger block with a tooth on it. A
+    side's own tile goes on under it, tooth after tooth."""
     outer = back_edge()
     back(scene, *((-6, 1) if east else (1, 8)))
     side(scene, east, outer, -12, 0, LIP - DOWN)
@@ -642,9 +644,9 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
 
 
 class Carved:
-    """One part's picture: the stone by the light of the fronts and, for what stands on a roof, the shade it throws there
-    by the roof's own. The two renders are of one scene, so what is stone in the one is stone in the other; of a wall or a
-    roof a picture has the shade alone, which is black."""
+    """One part's picture: the stone by the light of the fronts and, for what stands on a roof, the shade it throws
+    there by the roof's own. The two renders are of one scene, so what is stone in the one is stone in the other; of a
+    wall or a roof a picture has the shade alone, which is black."""
 
     def __init__(self, name, folder, samples):
         build, west, foot, size, _line, _along = PARTS[name]

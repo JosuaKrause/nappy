@@ -28,12 +28,11 @@ in the future" (inbox #516 in woolly-walrus). Of that set,
 lion heads are in `docs/reference/facade-terracotta-cornice-01.jpg`, which is not of that set: it is
 one of the player's later photographs (pull request #2398). The fronts the
 ornaments go on are the entry sandy-penguin's (the city drawn and modelled at people's scale): their
-pictures are pull request #2606, and they come to the houses with its plan's step N. The work of
-this entry is being built on the branch
-`art-carved-heads-gargoyles-and-crenellations-on-public-buildings`.
+pictures are in `art/illustrated/house-fronts/`, the carvings beside them, and they come to the
+houses with its plan's step N. What is carved, in three sets, is in the record plaid-toad.
 
 **Items.**
-1. [carvings-for-the-public-buildings.md](carvings-for-the-public-buildings.md).
+1. [the-base-plate-the-player-picks.md](the-base-plate-the-player-picks.md).
 
 **The band `now`** is the filer's proposal; the player named none.
 
