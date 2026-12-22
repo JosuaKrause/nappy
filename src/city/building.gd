@@ -1306,7 +1306,7 @@ func way_in_local_point(near: float) -> Vector2:
 
 ## Whether floor `level` has a window in bay `bay`: every whole bay whose wall shows, but those of the ground
 ## floor with a door, a shop or a portico in them (her street door's among them, which is no part of her
-## building), and on the floor over a portico its two bays, since it rises past that floor's line. The one
+## building) or with bare brick (`_is_bare_brick()`), and on the floor over a portico its two bays, since it rises past that floor's line. The one
 ## answer the drawing and `facade()` both take, so what is drawn and what burns are the same windows. **None where
 ## the wall shows in part**, on a floor another house's roof lies over (`_wall_shows_at()`).
 func _draws_window_at(level: int, bay: int) -> bool:
@@ -1314,11 +1314,33 @@ func _draws_window_at(level: int, bay: int) -> bool:
 		return false
 	if level <= 1 and _portico_is_drawn() and _civic_entrance_bays().has(bay):
 		return false
-	if level > 0:
-		return true
+	return level > 0 or (_ground_floor_has_room_at(bay) and not _is_bare_brick(bay))
+
+## Whether nothing else stands in bay `bay` of the ground floor: no door, hers among them, and no shop.
+func _ground_floor_has_room_at(bay: int) -> bool:
 	if _is_her_building and _bay_under_door(bay):
 		return false
 	return bay != _drawn_door_bay() and not _shop_is_drawn(bay - bay % _grid.shop_bays())
+
+## **Whether bay `bay` of the ground floor is bare brick with no window in it**: every other one of the bays with
+## room for a window, of an odd number the greater half, so that a crew has wall to paste on (`sheet_places()`). *(The player, busy-quail: "the poster
+## density should be higher"; woolly-hedgehog: "all poster positions are fine except on regular windows".)* Told by
+## the house alone, for the run. A house whose one free bay is all the opening it has keeps its window, and the
+## home block, where nobody pastes, all of them.
+func _is_bare_brick(bay: int) -> bool:
+	if _is_home_building:
+		return false
+	var before := 0
+	var free := 0
+	for other in bays():
+		if _wall_shows_at(0, other) and _ground_floor_has_room_at(other) \
+				and not (_portico_is_drawn() and _civic_entrance_bays().has(other)):
+			free += 1
+			if other < bay:
+				before += 1
+	if free == 1:
+		return _drawn_door_bay() >= 0 or _portico_is_drawn() or _has_visible_storefront()
+	return before % 2 == (0 if free % 2 == 1 else absi(hash([_variant, _lot.position, "brick"])) % 2)
 
 ## Whether this front draws a window at floor `level`, bay `bay`: `_draws_window_at()`'s answer, for
 ## the one caller that places something over a window (`CityFronts.board_neighbor_window()`).
@@ -1470,10 +1492,17 @@ func _on_the_wall() -> Array[HouseFront.Laid]:
 		if there.has(col):
 			var tag: GraffitiLook = _graffiti_over[col]
 			_spray(found, tag, there[col], there[col].ground())
-			_spray(found, tag, there[col], CityKit.Ground.PAPER)
+			if _posters.has(col):
+				_spray(found, tag, there[col], CityKit.Ground.PAPER)
 	return found
 
+## Sprays `tag` at `place` as paint on `on`. On an open shop's glass there is no paint, and on the sheet before it
+## only the small sprout, which stays on the paper.
 func _spray(found: Array[HouseFront.Laid], tag: GraffitiLook, place: SheetPlace, on: CityKit.Ground) -> void:
+	if place.ground() == CityKit.Ground.GLASS:
+		if on == CityKit.Ground.PAPER:
+			_pin(found, CityKit.small_sprout(tag.pair()), place.at())
+		return
 	_pin(found, CityKit.sprayed(tag.which_sign(), tag.pair(), on), place.at() + Vector2(tag.shift(), 0.0))
 
 func _paste(found: Array[HouseFront.Laid], cell: Dictionary, at: Vector2) -> void:
@@ -1779,34 +1808,77 @@ func _portico_is_drawn() -> bool:
 			return false
 	return not entrance.is_empty()
 
-## **Where a sheet may hang on this ground floor**, from the west: on the line between two bays whose parts
-## leave it the wall it needs (`CityKit.a_sheet_fits_between()`), at the end of the last whole bay beside the
-## half bay of blank wall, and on a shop, before its window or its shut door. Never on a house's window or its
-## door. Each is named by the tile column it hangs over, since a sheet is pasted and torn from the sidewalk
-## tile before it (`PosterWalls`). None on the power station, which draws its own front, on the home block, which
-## no crew pastes on, and on a front with nobody before it.
+## **Where a sheet may hang on this ground floor**, from the west: beside each other along every stretch of bare
+## brick, from one part's edge to the next's or to the house's end (`_sheets_along()`), and on a shop, where its
+## part has the places. Never on a house's window or its door. Each is named by the tile column it hangs over,
+## no two by one, since a sheet is pasted and torn from the sidewalk tile before it (`PosterWalls`). None on the
+## power station, which draws its own front, on the home block, which no crew pastes on, and before a front nobody
+## can stand at.
 func sheet_places() -> Array[SheetPlace]:
 	var result: Array[SheetPlace] = []
 	if _power_station or _is_home_building:
 		return result
-	var west: CityKit.Part = null
-	for bay in bays():
+	var pipes := _pipe_ends()
+	var bare_from := CityKit.BESIDE_A_PIPE if pipes.has(false) else 0.0
+	var bay := 0
+	while bay < bays():
 		var here := _ground_floor_part(bay)
-		if west != null and here != null and CityKit.a_sheet_fits_between(west, here):
-			result.append(SheetPlace.new(Vector2(_grid.width_of(bay), 0.0), CityKit.Ground.WALL))
-		if here != null and here.bays() == _grid.shop_bays() and _shop_is_drawn(bay):
-			for place in here.sheet_places():
-				result.append(SheetPlace.new(place + Vector2(_grid.width_of(bay), 0.0), _ground_of_shop(bay)))
-		if here != null or not _bay_is_open(bay):
-			west = here
-	var end := _grid.width_of(bays())
-	if west != null and end + CityKit.HALF_BAY <= _footprint.x + _HAIR and _bay_is_open(bays() - 1) \
-			and west.bare_east() >= CityKit.WALL_FOR_A_SHEET * 0.5 and not _is_covered(_grid.tiles_of_bays(bays())):
-		result.append(SheetPlace.new(Vector2(end, 0.0), CityKit.Ground.WALL))
+		var west := _grid.width_of(bay)
+		if here != null:
+			_sheets_along(bare_from, west + here.bare_west(), result)
+			if here.bays() == _grid.shop_bays() and _shop_is_drawn(bay):
+				for place in here.sheet_places():
+					result.append(SheetPlace.new(place + Vector2(west, 0.0), _ground_of_shop(bay), place.x == here.sign_place().x))
+			bay += here.bays()
+			bare_from = _grid.width_of(bay) - here.bare_east()
+			continue
+		bay += 1
+		if not _bay_is_open(bay - 1):
+			_sheets_along(bare_from, west, result)
+			bare_from = _grid.width_of(bay)
+	var end := _footprint.x
+	if _is_covered(columns() - 1) or _is_partly_covered(columns() - 1):
+		end = _grid.width_of(bays())
+	_sheets_along(bare_from, end - (CityKit.BESIDE_A_PIPE if pipes.has(true) else 0.0), result)
 	return result
 
-## What stands on the ground floor in `bay`, as the part that begins there, or null where none does: the rest
-## of a shop or a portico, and a bay behind another house's roof.
+## Puts into `found` the sheets that fit side by side on the bare brick from `from` to `to`, as a crew pastes them:
+## `CityKit.SHEETS_APART` from middle to middle or a little more, so that each hangs over a tile column of its own,
+## and the row of them in the middle of the wall where their columns stay theirs.
+func _sheets_along(from: float, to: float, found: Array[SheetPlace]) -> void:
+	var half := CityKit.WALL_FOR_A_SHEET * 0.5
+	var middles: Array[float] = []
+	for column in range(floori((from + half) / TILE), ceili(to / TILE)):
+		var middle := maxf(from + half, column * TILE)
+		if not middles.is_empty():
+			middle = maxf(middle, middles[-1] + CityKit.SHEETS_APART)
+		if middle < (column + 1) * TILE and middle <= to - half + _HAIR:
+			middles.append(middle)
+	if middles.is_empty():
+		return
+	middles = _evenly_apart(middles)
+	var slack := floorf((to - half - middles[-1]) * 0.5)
+	for middle in middles:
+		slack = minf(slack, (floorf(middle / TILE) + 1.0) * TILE - 1.0 - middle)
+	for middle in middles:
+		var at := middle + slack
+		var room := minf(at - from, to - at)
+		found.append(SheetPlace.new(Vector2(at, 0.0), CityKit.Ground.WALL, room >= CityKit.WALL_FOR_A_SIGN * 0.5))
+
+## `middles` with the same first and last and the ones between them as far from each other as each stays over its own
+## tile column.
+static func _evenly_apart(middles: Array[float]) -> Array[float]:
+	var apart := (middles[-1] - middles[0]) / maxi(1, middles.size() - 1)
+	var even: Array[float] = []
+	for i in middles.size():
+		var at := roundf(middles[0] + i * apart)
+		if floori(at / TILE) != floori(middles[i] / TILE):
+			return middles
+		even.append(at)
+	return even
+
+## What stands on the ground floor in `bay`, as the part that begins there, or null where none does: bare brick,
+## the rest of a shop or a portico, and a bay behind another house's roof.
 func _ground_floor_part(bay: int) -> CityKit.Part:
 	if _draws_window_at(0, bay):
 		return CityKit.window(CityKit.WindowLook.DARK_DRAWN, true)
@@ -1824,23 +1896,30 @@ func _ground_of_shop(first: int) -> CityKit.Ground:
 			return CityKit.Ground.SHUTTER
 		CityKit.Trade.BOARDED:
 			return CityKit.Ground.BOARDS
-	return CityKit.Ground.PAPER
+	return CityKit.Ground.GLASS
 
 ## One place a sheet may hang: its ground point from the front's foot, and what is behind it: the bricks, a
-## shutter, boards, or an open shop's glass, which holds a sign on the paper alone.
+## shutter, boards, or an open shop's glass, which holds a sign on the paper alone; and whether a sign may go there.
 class SheetPlace extends RefCounted:
 	var _at: Vector2
 	var _ground: CityKit.Ground
+	var _has_room_for_a_sign: bool
 
-	func _init(at_px: Vector2, on: CityKit.Ground) -> void:
+	func _init(at_px: Vector2, on: CityKit.Ground, a_sign_fits: bool) -> void:
 		_at = at_px
 		_ground = on
+		_has_room_for_a_sign = a_sign_fits
 
 	func at() -> Vector2:
 		return _at
 
 	func ground() -> CityKit.Ground:
 		return _ground
+
+	## Whether a sign of the resistance may be sprayed there: on a wall where it stays on the bricks, on a shop at
+	## the one place its part has for it.
+	func takes_a_sign() -> bool:
+		return _has_room_for_a_sign
 
 	## The tile column of the front it hangs over, which names it.
 	func column() -> int:

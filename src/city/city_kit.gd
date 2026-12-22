@@ -26,8 +26,15 @@ extends RefCounted
 const BAY := 64.0
 const FLOOR := 64.0
 
-## The wall a sheet needs between two parts: its own 20 px and 5 on each side of it.
-const WALL_FOR_A_SHEET := 30.0
+## The wall a sheet needs: its own 20 px, and what keeps it off a sill on each side.
+const WALL_FOR_A_SHEET := 22.0
+## How far apart the middles of two sheets beside each other are at the least: edge to edge, with the brick showing
+## between them.
+const SHEETS_APART := 24.0
+## The wall a sign needs: its own 30 px and the 2 px it may be shifted to each side (`GraffitiPlaces.MOST_SHIFT`).
+const WALL_FOR_A_SIGN := 34.0
+## The wall at a house's end that the rain pipe down it takes.
+const BESIDE_A_PIPE := 9.0
 ## The wall a house has beside its last whole bay where its width is odd: half a bay, blank. It is the
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
@@ -64,8 +71,9 @@ enum Strip { FOOT, BAND, LEDGE }
 ## The six sheets, in the order the run brings them; the last is the wanted notice with both faces crossed.
 enum Sheet { LEADER, RULES, CURFEW, UNIFORM, WANTED, WANTED_CROSSED }
 ## What a sign is sprayed on: the bricks, a shut shop's shutter, a boarded up one's boards, or a sheet. A sign
-## over a sheet is two pictures, what it lies on beside the sheet and `PAPER` over it.
-enum Ground { WALL, SHUTTER, BOARDS, PAPER }
+## over a sheet is two pictures, what it lies on beside the sheet and `PAPER` over it. No paint holds on `GLASS`, an
+## open shop's window, where a sheet hangs and only the small sprout goes on it (`small_sprout()`).
+enum Ground { WALL, SHUTTER, BOARDS, PAPER, GLASS }
 
 ## The ways a sheet is torn.
 const TEARS := 3
@@ -148,7 +156,7 @@ class Part extends RefCounted:
 	func sheet_places() -> Array[Vector2]:
 		return _sheets
 
-	## Where on it a sign is sprayed with no sheet under it, the ground point of the sign's own picture, or
+	## Where on it a sign is sprayed, one of its places for a sheet: the ground point of the sign's own picture, or
 	## `Vector2.INF` where none is.
 	func sign_place() -> Vector2:
 		return _sign
@@ -235,19 +243,23 @@ static func portico(burnt := false, under_the_ledge := false) -> Part:
 	return Part.new("portico" + end, Vector2(-8.0, 120.0 if sooty else 92.0), 2) \
 			.with_openings([_PORCH]).with_bare_wall(19.0, 19.0)
 
-## A shop, over two bays. A sheet hangs before its window, 6 px lower on an open one's glass, or before a
-## closed one's door, where a sign is sprayed too. The shade at its wall's foot runs 8 px past its bays on
+## A shop, over two bays. Two sheets hang before an open one's window, 6 px lower, on its glass; a
+## closed one takes four, on its door and side by side over its window. A sign goes at the window's western place, over
+## the same tile of sidewalk whether the shop is open or closed. The shade at its wall's foot runs 8 px past its bays on
 ## each side, over the next parts' wall, and is cut at the house's end (`Part.piece_on_a_house()`). An open one
 ## is `dark` with the power out; a closed one has no light.
 static func shop(goods: Goods, trade: Trade, dark := false) -> Part:
 	var end := _DARK if dark and trade in [Trade.AWNING, Trade.BOARD] else ""
 	var made := Part.new("shop_" + _GOODS[goods] + _TRADES[trade] + end, Vector2(8.0, 80.0), 2)
+	var on_the_shut_front: Array[Vector2] = [Vector2(23.0, 0.0), Vector2(62.0, 0.0), Vector2(86.0, 0.0),
+			Vector2(110.0, 0.0)]
 	match trade:
 		Trade.SHUT:
-			return made.with_places([Vector2(23.0, 0.0), Vector2(109.0, 0.0)], Vector2(23.0, 0.0))
+			return made.with_places(on_the_shut_front, on_the_shut_front[1])
 		Trade.BOARDED:
-			return made.with_places([Vector2(23.0, 0.0), Vector2(102.0, 0.0)], Vector2(23.0, 0.0))
-	return made.with_openings([_SHOP_DOOR, _SHOP_WINDOW]).with_places([Vector2(58.0, 6.0), Vector2(110.0, 6.0)])
+			return made.with_places(on_the_shut_front, on_the_shut_front[1])
+	return made.with_openings([_SHOP_DOOR, _SHOP_WINDOW])\
+			.with_places([Vector2(58.0, 6.0), Vector2(110.0, 6.0)], Vector2(58.0, 6.0))
 
 ## A shop after a fire, one picture whatever it sold, with the soot of a floor above it.
 static func burnt_shop() -> Part:
@@ -361,9 +373,3 @@ static func small_sprout(pair: int) -> Part:
 
 static func _pair(pair: int) -> int:
 	return posmod(pair, Palette.GRAFFITI_PAIRS.size())
-
-## Whether a sheet has the wall it needs on the line between two parts side by side on a ground floor, its
-## middle on that line. Beside the half bay of blank wall it hangs with its middle on the bay's end too.
-static func a_sheet_fits_between(west: Part, east: Part) -> bool:
-	var beside := WALL_FOR_A_SHEET * 0.5
-	return west.bare_east() >= beside and east.bare_west() >= beside

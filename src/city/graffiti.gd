@@ -62,6 +62,11 @@ func tag_at(tile: Vector2i) -> GraffitiLook:
 func keeps_bare(tile: Vector2i) -> bool:
 	return _places.is_wall_place(_places.index_of(tile))
 
+## Whether the list has a place in front of `tile`, whether or not its tag stands yet: a sheet hangs there from the
+## first dawn where a shop's glass holds no paint. It tells nothing about the tasks, as `keeps_bare()` does not.
+func has_a_place_at(tile: Vector2i) -> bool:
+	return _places.index_of(tile) >= 0
+
 ## How many tags stand, as last counted.
 func standing() -> int:
 	return _standing
