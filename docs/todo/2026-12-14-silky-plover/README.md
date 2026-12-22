@@ -11,6 +11,8 @@ after: 2026-12-14-sandy-penguin
 - The tutorial's updates come after the city's scale (sandy-penguin).
 (The assistant's reading, not the player's words.)
 
+**Most of this is being built by grassy-kestrel** (the tutorial's thoughts come only for what she sees ahead on her own side), where the player asked for it again after playing: "the obstacle should come on her side so she actually has to take an action" (inbox #2578 in plush-magpie). There every lesson's obstacle, the yeller included, stands on the side the lesson before it sends her to. This entry is read again once that is in, and what is left of it, if anything, is built here.
+
 **Context.** The tutorial's route and where its things stand are read first, and the player's words are the constraint: what teaches a lesson stands where the player is, given where the earlier lesson sent her. Nothing here changes what the tutorial teaches, only where its things are.
 
 **Items.**
