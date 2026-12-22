@@ -31,10 +31,10 @@ var _arm_was := CarriedPoles.HOLDING
 var _stood_at := Vector2.ZERO
 var _stands_at := Vector2.ZERO
 
-## Has him carry the barrier's poles, with the barrier going up at his right (`true`) or his left; once, before
-## he enters the tree.
-func carry_poles(the_line_is_at_his_right: bool) -> void:
-	_carried = CarriedPoles.new(the_line_is_at_his_right)
+## Has him carry the barrier's poles, with the barrier going up at his right (`true`) or his left and his hand
+## where `places` has it; once, before he enters the tree.
+func carry_poles(the_line_is_at_his_right: bool, places: HandPlaces) -> void:
+	_carried = CarriedPoles.new(the_line_is_at_his_right, places)
 	_arm = DroppingArm.new()
 
 func _ready() -> void:

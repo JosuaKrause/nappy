@@ -105,6 +105,11 @@ const TRAPPED := "park_cordon"
 ## How far outside the tape the officers walk round it, off the park's own ground and on the
 ## sidewalk's edge, so they finish outside the cordon they made.
 const OFFICER_OUTSIDE := 16.0
+## How far short of the last gap a taper stops while it is open, in px of his walk: the bundle under his arm reaches
+## on before him, and whoever leaves walks out between the two of them.
+const SHORT_OF_THE_GAP := 10.0
+## How fast a taper who has waited beside the last gap comes up with his round again.
+const COMES_ON_AT := PARK_CLOSING_OFFICER_SPEED * 1.5
 ## How far apart the two tapers walk in, one behind the other, and how far apart in time the
 ## escorts set off, at their own pace.
 const TAPER_SPACING := 18.0
@@ -183,9 +188,12 @@ class Officer extends RefCounted:
 	enum Phase { WAITING, APPROACH, TAPING, ESCORTING, LEAVING, GONE }
 	var job := Job.TAPE
 	var phase := Phase.WAITING
+	## Where his walk has come to. He stands there himself but for a taper at the last gap (`trail`).
 	var at := Vector2.ZERO
 	var heading := Vector2.DOWN
 	var path := PackedVector2Array()
+	## Where he stands, and from the last gap on what of his round he has still to walk (`_stand()`).
+	var trail: CordonTrail = null
 	## The tiles his walks never enter: the park's, for a taper, who works round it from outside;
 	## none for an escort, who goes in for his person.
 	var avoid := Rect2i()
@@ -358,6 +366,7 @@ func _init(rows: EventCatalogue, map: CityMap, navigator: Navigator, events: Eve
 	_line = _area.grow(-inset)
 	if world:
 		_poles = CordonStringer.Poles.new(world, atlas)
+		_hand_places = HandPlaces.new()
 	_cut_the_stretches(_rect)
 
 ## Whether the last gap has been taped.
@@ -1146,7 +1155,7 @@ func _let_go_of_the_person(person: Leaver) -> void:
 ## a person sent off, gone out of her sight — is acted on at a pose the navigator has already let
 ## him take, which nothing after takes back.
 func _move(officer: Officer, delta: float, her: Vector2) -> void:
-	officer.move.propose(officer.at)
+	officer.move.propose(officer.trail.stands_at())
 	match officer.phase:
 		Officer.Phase.WAITING:
 			officer.wait -= delta
@@ -1164,8 +1173,9 @@ func _move(officer: Officer, delta: float, her: Vector2) -> void:
 		Officer.Phase.LEAVING:
 			_walk_path(officer, officer.speed * delta)
 			_maybe_gone(officer)
-	officer.move.step_to(officer.at)
-	officer.at = officer.move.commit()
+	_stand(officer, delta)
+	officer.move.step_to(officer.trail.stands_at())
+	officer.move.commit()
 	_show(officer, delta)
 	_string(officer, her)
 
@@ -1248,6 +1258,78 @@ func _reach_the_edge(officer: Officer) -> void:
 	_plant(officer, _start_of(officer, officer.stretches[0]), true)
 	_begin_stretch(officer)
 
+# ------------------------------------------------------------ beside the last gap ---
+
+## **Where a taper stands while the last gap is open: beside it**, at the pole he put down last, so that whoever
+## leaves walks out between the two of them. His round runs on into the gap by the clock, and what is decided is
+## decided from it: when his last stretch is taped, and so when the gap closes. Once that stretch is taped he comes
+## on to its end, short of it while the other's is still open, and once the gap is closed he goes with his round
+## again, the one behind the other.
+func _stand(officer: Officer, delta: float) -> void:
+	officer.trail.round_is_at(officer.at)
+	if officer.job != Officer.Job.TAPE:
+		return
+	if officer.phase == Officer.Phase.TAPING and not officer.trail.has_stopped() and _is_at_the_gap(officer):
+		officer.trail.stop()
+	if not officer.trail.has_stopped():
+		return
+	var step := COMES_ON_AT * delta
+	if officer.phase == Officer.Phase.LEAVING:
+		officer.trail.come_on(step, _behind(officer))
+	elif officer.taped_upto == officer.stretches.size():
+		officer.trail.come_on(step, SHORT_OF_THE_GAP)
+
+## How far behind his round a taper leaves: the one goes ahead, and the other `TAPER_SPACING` behind him, as they
+## walked in, until the way ends.
+func _behind(officer: Officer) -> float:
+	if officer.forward or officer.path.is_empty():
+		return 0.0
+	for other in _officers:
+		if other.job == Officer.Job.TAPE and other.forward and other.phase != Officer.Phase.GONE:
+			return other.trail.left() + TAPER_SPACING
+	return 0.0
+
+## Whether a taper has come to within `SHORT_OF_THE_GAP` of the end of his walk before the gap: of his last leg but
+## one, or of his last where his last stretch is none of the gap. Not on the park's own ground, where his walk took
+## the edge row round a body.
+func _is_at_the_gap(officer: Officer) -> bool:
+	if officer.stretches.is_empty() or _rect.has_point(_map.world_to_tile(officer.at)):
+		return false
+	var last := officer.stretches.size() - 1
+	var before := last - 1 if gap.has(officer.stretches[last]) else last
+	return officer.next > before or (officer.next == before and _left_to_walk(officer) <= SHORT_OF_THE_GAP)
+
+## Whether `stretch` is a taper's piece of the last gap and he has stopped beside it: the pole at its end is put
+## down once he has come on to it (`_string_at_the_gap()`).
+func _waits_beside(officer: Officer, stretch: Stretch) -> bool:
+	return officer.trail.has_stopped() and stretch == officer.stretches[-1] and gap.has(stretch)
+
+## What is seen of a taper beside the last gap. **While it is open the tape lies on the ground across it**, handed
+## over to the other one's pole, and whoever leaves steps over it; it is taut from the tick the stretch is taped.
+## Then he comes on to the stretch's end and puts down the pole there, where the other one has not.
+func _string_at_the_gap(officer: Officer, stretch: Stretch, her: Vector2) -> void:
+	var end := _end_of(officer, stretch)
+	if stretch.taped:
+		var left := officer.trail.stands_at().distance_to(_outside(end, stretch.outward))
+		officer.stringer.come_toward(end, left, COMES_ON_AT, false)
+		if left <= SHORT_OF_THE_GAP * 0.5:
+			officer.stringer.plant(end, false)
+		officer.stringer.pull(null, null)
+		return
+	var start := _start_of(officer, stretch)
+	if _poles.at(end) != null:
+		officer.stringer.lay_across(start, end)
+		return
+	for other in _officers:
+		if other != officer and other.job == Officer.Job.TAPE and _waits_beside(other, other.stretches[-1]) \
+				and other.taped_upto == other.stretches.size() - 1:
+			if officer.forward:
+				officer.stringer.lay_across(start, _start_of(other, other.stretches[-1]))
+			else:
+				officer.stringer.pull(null, null)
+			return
+	officer.stringer.pull(_reach_of(officer, officer.stretches.size() - 1, her), null)
+
 ## Sets a taper's pace for the rest of his round at the start of each leg (`_reach_the_edge()`'s
 ## rule): the same pace all the way round while nothing holds him, and a quicker one after he has
 ## waited at a stretch, so the wait is made up rather than added to the close — up to his top
@@ -1319,7 +1401,8 @@ func _tape_what_he_can(officer: Officer, her: Vector2) -> bool:
 			if _still_stepped_on(stretch):
 				return true
 			_tape_up(stretch)
-		_plant(officer, _end_of(officer, stretch), officer.taped_upto + 1 < officer.stretches.size())
+		if not _waits_beside(officer, stretch):
+			_plant(officer, _end_of(officer, stretch), officer.taped_upto + 1 < officer.stretches.size())
 		officer.taped_upto += 1
 	return true
 
@@ -1456,6 +1539,8 @@ func _tape_up(stretch: Stretch) -> void:
 ## The poles the tape is strung on, one at every stretch end an officer reaches, never two at one. Null
 ## with no world to draw in.
 var _poles: CordonStringer.Poles = null
+## Where the tapers' hands are in their pictures, one table for both. Null with no world to draw in.
+var _hand_places: HandPlaces = null
 
 ## The pole at `at` stands from now; `another` says whether the officer has one more to put up.
 func _plant(officer: Officer, at: Vector2, another: bool) -> void:
@@ -1473,6 +1558,9 @@ func _string(officer: Officer, her: Vector2) -> void:
 				officer.speed, true)
 		return
 	var k := officer.taped_upto
+	if k >= officer.stretches.size() - 1 and _waits_beside(officer, officer.stretches[-1]):
+		_string_at_the_gap(officer, officer.stretches[-1], her)
+		return
 	# One who walks on owing a stretch, since somebody has still to step on it, has no tape in his hand.
 	var has_it_in_hand := officer.phase == Officer.Phase.TAPING and (k == officer.next or officer.holding)
 	if not has_it_in_hand or k >= officer.stretches.size():
@@ -1572,7 +1660,7 @@ func _leave(officer: Officer) -> void:
 
 ## An officer on his way is gone once none of him could be seen.
 func _maybe_gone(officer: Officer) -> void:
-	if officer.phase == Officer.Phase.GONE or _seen(officer.at):
+	if officer.phase == Officer.Phase.GONE or _seen(officer.at) or _seen(officer.trail.stands_at()):
 		return
 	officer.phase = Officer.Phase.GONE
 	_let_go(officer)
@@ -1584,6 +1672,7 @@ func _maybe_gone(officer: Officer) -> void:
 func _take_on(officer: Officer) -> void:
 	_officers.append(officer)
 	officer.move.use_body_radius(_officer_reach)
+	officer.trail = CordonTrail.new(officer.at)
 	_map.list_move(officer.move, officer.at)
 	_make_figure(officer)
 
@@ -1603,7 +1692,7 @@ func _make_figure(officer: Officer) -> void:
 	figure.position = officer.at
 	var tapes := officer.job == Officer.Job.TAPE
 	if tapes:
-		figure.carry_poles(officer.forward)
+		figure.carry_poles(officer.forward, _hand_places)
 	officer.node = figure
 	_world.add_entity(figure)
 	if tapes:
@@ -1613,9 +1702,10 @@ func _show(officer: Officer, delta: float) -> void:
 	var figure := officer.node
 	if not figure or not is_instance_valid(figure):
 		return
-	var moved := figure.position.distance_to(officer.at)
-	figure.position = officer.at
-	figure.walk(officer.heading, moved, delta)
+	var stands := officer.trail.stands_at()
+	var moved := figure.position.distance_to(stands)
+	figure.position = stands
+	figure.walk(officer.trail.heading(), moved, delta)
 
 func _free_figure(officer: Officer) -> void:
 	if officer.node and is_instance_valid(officer.node):

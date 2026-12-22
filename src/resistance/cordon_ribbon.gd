@@ -14,6 +14,8 @@ extends Node2D
 const _SAG := 1.5
 const _SINKS_FOR := 0.15
 const _RUNS_OUT_FOR := 0.12
+## How long it takes to be handed across the open gap along the ground.
+const _HANDED_ACROSS_FOR := 0.3
 ## How long a piece of it is drawn straight, in px: a whole share of the pictures' 32.
 const _PIECE := 4.0
 const _REPEATS := 32.0
@@ -40,6 +42,8 @@ var _is_across := true
 var _sunk := 0.0
 var _out := 0.0
 var _runs := false
+## Whether it lies across the open gap.
+var _lies := false
 
 ## Hands this the atlas library its pictures are read from, once, before it enters the tree.
 func use_atlas(library: AtlasLibrary) -> void:
@@ -71,7 +75,18 @@ func run_to_pole(pole: CordonPole, other: CordonPole, is_crossed: bool) -> void:
 	_to_hand = null
 	_out = 1.0
 
+## Lies on the ground from `pole` to `other`, across the open gap, once it has been handed over.
+func lie_across(pole: CordonPole, other: CordonPole) -> void:
+	if not _lies:
+		_out = 0.0
+	_run(pole, true)
+	_sunk = 1.0
+	_to_pole = other
+	_to_hand = null
+	_lies = true
+
 func _run(pole: CordonPole, is_crossed: bool) -> void:
+	_lies = false
 	_from = pole
 	_is_crossed = is_crossed
 	_runs = true
@@ -79,6 +94,7 @@ func _run(pole: CordonPole, is_crossed: bool) -> void:
 ## Takes it in: back to its pole where it ran to a hand, and gone at once where `CordonTape` takes its place.
 func take_in() -> void:
 	_runs = false
+	_lies = false
 	if _to_pole:
 		_out = 0.0
 
@@ -91,7 +107,7 @@ func be_like(other: CordonRibbon) -> void:
 	_sunk = other._sunk
 
 func _process(delta: float) -> void:
-	_out = move_toward(_out, 1.0 if _runs else 0.0, delta / _RUNS_OUT_FOR)
+	_out = move_toward(_out, 1.0 if _runs else 0.0, delta / (_HANDED_ACROSS_FOR if _lies else _RUNS_OUT_FOR))
 	_sunk = move_toward(_sunk, 1.0 if _is_crossed else 0.0, delta / _SINKS_FOR)
 	visible = _out > 0.0 and is_instance_valid(_from) and (is_instance_valid(_to_pole) or is_instance_valid(_to_hand))
 	if visible:
@@ -161,5 +177,7 @@ func _draw() -> void:
 func _hangs(along: float, length: float) -> float:
 	var share := along / length
 	var pulled := 4.0 * share * (1.0 - share) * _SAG * (1.0 - _sunk)
-	var down := minf(CordonPole.HOUSING, _STEEP * minf(along, length - along))
+	# An end still on its way across lies on the ground.
+	var from_an_end := along if _lies and _out < 1.0 else minf(along, length - along)
+	var down := minf(CordonPole.HOUSING, _STEEP * from_an_end)
 	return pulled + down * _sunk

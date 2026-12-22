@@ -138,6 +138,11 @@ func pull(now: Reach, next: Reach) -> void:
 	else:
 		_loose.take_in()
 
+## The tape lies on the ground from the pole at `from` across to the one at `to`, handed over, until it is pulled taut.
+func lay_across(from: Vector2, to: Vector2) -> void:
+	_loose.take_in()
+	_pulled.lie_across(_poles.at(from), _poles.at(to))
+
 ## Takes what is loose out of the world.
 func clear() -> void:
 	for ribbon: CordonRibbon in [_loose, _pulled]:

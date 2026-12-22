@@ -63,11 +63,13 @@ Day 12's close in the running game with these pictures, at the game's own speed,
 |---|---|---|
 | `in-game.webp` | 81fc8933f05f7d5696e6a3733d74245970aca8ac | seed 3, she stands: down a side, round the corner and across, both officers |
 | `in-game-large-across.webp`, `in-game-large-up.webp` | the same run | a piece of it three times as large at a quarter of the speed |
-| `in-game-she-leaves.webp` | the commit that adds it | seed 5: she walks out behind an officer, over the tape to his hand, which sinks to the ground for her |
+| `in-game-she-leaves.webp` | 92f787e6f4e50100e0a763c92cdd84198e2b9f0e | seed 5: she walks out behind an officer, over the tape to his hand, which sinks to the ground for her |
 | `in-game-she-leaves-large.webp` | the same run | the crossing, three times as large at a quarter of the speed |
-| `in-game-people-leave.webp` | the same build | seed 5: the park's people walk out at the last gap while the officers wait there with loose tape, then she does |
+| `in-game-people-leave.webp` | the same build | seed 5: the park's people walk out at the last gap, then she does; both officers wait on one spot in the middle of it |
+| `in-game-people-leave-between-them.webp` | the commit that adds it | the same, with an officer at each side of the gap and the tape on the ground across it |
+| `in-game-gap-closes.webp` | the same build | seed 5, nobody leaves: they stop beside the gap, the tape is handed across and pulled taut, the middle pole goes down |
 
-**The last one is staged**: the park's people get up 7 seconds later than they do in play. In play they were out before the
+**The two of the park's people are staged**: the park's people get up 7 seconds later than they do in play. In play they were out before the
 officers came to the gap on each of the thirteen cities tried, so over loose tape one sees her, and somebody an escort fetches
 at most.
 
@@ -88,8 +90,11 @@ godot --path . --resolution 1280x720 --disable-vsync -- --player-view --no-focus
 # in-game*.webp           SEED 3  close_frames.gd    CLOSE_AT=0.3,0.35 FRAMES_FROM=60 FRAMES_COUNT=640
 # in-game-she-leaves*     SEED 5  leave_the_park.gd  CLOSE_AT=0.5,0.7 CLOSE_LATE=0 CLOSE_LEAVE=200 CLOSE_ASIDE=-86 CLOSE_OUT=333 FRAMES_FROM=325 FRAMES_COUNT=130
 # in-game-people-leave    SEED 5  leave_the_park.gd  CLOSE_AT=0.5,0.7 CLOSE_LATE=7 CLOSE_LEAVE=400 CLOSE_ASIDE=-10 CLOSE_OUT=410 FRAMES_FROM=345 FRAMES_COUNT=200
+#   ...-between-them      the same with CLOSE_ASIDE=-6 FRAMES_FROM=335 FRAMES_COUNT=280
+# in-game-gap-closes      SEED 5  leave_the_park.gd  CLOSE_AT=0.5,0.7 CLOSE_LATE=0 CLOSE_LEAVE=5000 CLOSE_ASIDE=0 CLOSE_OUT=5000 FRAMES_FROM=325 FRAMES_COUNT=130
 ```
 
 `game_clip.py` of `leafy-stork-men-walk-in-32-2026-12-21` cuts the clips out of what was kept: `--from 104 --to 320 --box
 820,0,1180,720 --quality 24`, `--from 0 --to 100 --box 420,200,820,500 --quality 45`, `--from 44 --to 84 --box 560,220,780,460
---larger 3 --slower 4 --quality 30` and `--from 6 --to 160 --box 460,240,840,520 --quality 45`.
+--larger 3 --slower 4 --quality 30`, `--from 6 --to 160 --box 460,240,840,520 --quality 45`, `--from 24 --to 210` of the same box
+and `--from 20 --to 129 --box 480,300,860,540 --quality 45`.
