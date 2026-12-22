@@ -1,7 +1,7 @@
 # A line that touches the wall splashes, and the stone stays wet, 2026-12-21
 
 **What this shows.** The south water at the sea wall: a splash starts in the moment a level white line touches the water's edge,
-and the stone is wet wherever water or splash was drawn, and dries (`SeaWallWater`, calm-osprey; inbox #2560 and #2571).
+and the stone is wet wherever water or splash was drawn, and dries (`SeaWallWater`, grassy-marten; inbox #2560, #2569 and #2571).
 
 | File | What it is |
 |---|---|

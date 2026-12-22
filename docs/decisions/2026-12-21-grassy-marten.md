@@ -1,12 +1,17 @@
-# calm-osprey — A line that touches the wall splashes at once, and the stone is wet wherever water was · 2026-12-22
+# grassy-marten — A line that touches the wall splashes at once, and the stone is wet wherever water was · 2026-12-22
 
-The player, direct quotes (inbox #2560): "regarding the bulkhead if the splash goes up the wall that area needs to be wet
+grassy-marten's one item, on the water calm-osprey built. The player, direct quotes (inbox #2560 in fluffy-koala): "regarding the bulkhead if the splash goes up the wall that area needs to be wet
 afterwards. it's a simple rule. wherever there was any water/splash drawn it is wet and fades back to dry", "I would expect the moment
 a white line hits the wall I get the splash -- that doesn't happen right now -- by white line I mean horizontal white line", and "you can
 probably do that by just looking at the pixels one at a time or with a three or so pixel window -- if all three would be white the
 splash starts". Shown clips: "splash is good -- let's limit how dark it can be though -- should be more subtle", "drying of the wall
-should also take longer so it doesn't look like just a replay of the splash itself", and "we can do 0.35 for wet if the drying takes
-like 20s or so?" (inbox #2571).
+should also take longer so it doesn't look like just a replay of the splash itself" (inbox #2569 in fluffy-koala), "we can do 0.35 for
+wet if the drying takes like 20s or so?" and, of the clips as built, "water looks good" (inbox #2571). That answers calm-osprey's review
+item too, whose question was the slide of the water toward the wall and whether the splash reads as water hitting stone; it is closed.
+
+"the wetness is broken -- it doesn't always update" (inbox #2560 in fluffy-koala) was said while clips were being shown, and it is not known of
+which. The encoder of the first two wrote only what changed by enough, so old dark patches stood still in them; the game's frames had none,
+and every later clip is written whole.
 
 **What it overturns** in the record calm-osprey: "The splash leaves none" of the wet stone, the splash that "begins 0.2 s after its
 line lands", and the drying in 2.5 s.
