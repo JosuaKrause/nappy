@@ -44,7 +44,7 @@ const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
 ## **16x for four blocks (14.9s from empty), 22.6x for two (10.5s), 32x for one (7.4s)**.
 ##
 ## **It divides by the side and not by the area, because a lap is a length.** A four-block zone is
-## 27 tiles across and 26 up and has a route through it; a single block is ten tiles across and has a lap
+## 27 tiles across and 30 up and has a route through it; a single block is ten tiles across and twelve up and has a lap
 ## round it. Paying inversely to the *width* of a lot pays each of them about the same for a lap, so
 ## a small area stops being the weaker destination for a reason that has nothing to do with what it
 ## is for, and *which* calm area to head for stays a real question — which is `docs/CITY.md`'s own
@@ -208,7 +208,7 @@ const TILE_SIZE := 32
 
 ## A block's width across the screen and its depth up it, in tiles.
 const BLOCK_TILES_WIDE := 10
-const BLOCK_TILES_DEEP := 10
+const BLOCK_TILES_DEEP := 12
 ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
 ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
 ## needle.
@@ -230,7 +230,7 @@ const COURTYARD_ARCHWAYS := 1
 ## **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one
 ## a row of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is
 ## one floor (two rows of wall) and two rows of roof. An even number of two or more.
-const MIN_BUILDING_ROWS := 2
+const MIN_BUILDING_ROWS := 4
 ## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
 ## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
 ## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
@@ -335,12 +335,12 @@ const MAX_CALM_BLOCKS := 7
 
 # ---------------------------------------------------- multi-block calm zones ---
 # A calm area has to be big enough to have a *route* through it. Progress requires motion —
-# standing still *drains* sleepiness — and a calm block is ten tiles across, which is jointly
+# standing still *drains* sleepiness — and a calm block is ten tiles by twelve, which is jointly
 # sufficient for a **lap**: the player circles inside it until the meter fills. That is not a
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# two blocks and a street, 928px across and 880 up, against a block's 320 — and a stretch
+# two blocks and a street, 928px across and 1008 up, against a block's 320 by 384 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched

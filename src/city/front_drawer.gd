@@ -54,3 +54,12 @@ func hang(canvas: CanvasItem, sheet: Texture2D, at: Vector2) -> void:
 ## mirrors).
 func stand(canvas: CanvasItem, picture: StringName, foot: Vector2, mirrored := false) -> void:
 	Sprites.draw_standing(canvas, _atlas.region(picture), foot, Vector2.ZERO, mirrored)
+
+## Lays one part of a house's front (`HouseFront.laid()`) on `canvas`, the front's foot at `foot` in
+## `canvas`'s own space: the piece of its picture that shows, in its color.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	var region := _atlas.region(laid.part().picture())
+	var piece := laid.piece(region.get_size())
+	if piece.has_area():
+		var corner := foot + laid.at() - laid.part().ground_point() + piece.position
+		canvas.draw_texture_rect_region(region, Rect2(corner, piece.size), piece, laid.color())

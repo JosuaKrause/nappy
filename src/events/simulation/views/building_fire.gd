@@ -123,7 +123,10 @@ class Smoke extends RefCounted:
 
 var _smoke: Array[Smoke] = []
 var _pieces: Array[Piece] = []
-var _standing_out: Array[BuildingFacade.Overlay] = []
+## How wide a window's loop and a door's are; a shop's is twice that.
+const _WINDOW := 32.0
+
+var _standing_out: Array[HouseFront.Laid] = []
 
 func _init(facade: BuildingFacade) -> void:
 	var hole := _hole_in(facade)
@@ -148,7 +151,7 @@ func pieces() -> Array[Piece]:
 
 ## What of the building stands in front of the fire and is drawn again over it: a fire escape,
 ## which hangs before the windows that burn, and a portico.
-func standing_out() -> Array[BuildingFacade.Overlay]:
+func standing_out() -> Array[HouseFront.Laid]:
 	return _standing_out
 
 ## Everything the fire draws, whichever pictures it shows.
@@ -179,7 +182,7 @@ func _light_the_windows(facade: BuildingFacade) -> void:
 	var style := "window_tall" if facade.has_tall_windows() else "window"
 	for cell in cells:
 		var kind := _kind_of(cell, not windows.has(cell + Vector2i.RIGHT), cells.size() >= _QUIET_FROM)
-		_pieces.append(Piece.new(StringName("%s_%s" % [style, kind]), windows[cell],
+		_pieces.append(Piece.new(StringName("%s_%s" % [style, kind]), _in_the_middle_of(windows[cell], Vector2(_WINDOW, _WINDOW)),
 				3 * cell.x + 2 * cell.y))
 
 ## Which of the four window fires burns in the window `cell`, its bay and its floor: two big flames,
@@ -200,11 +203,20 @@ static func _kind_of(cell: Vector2i, last: bool, may_be_quiet: bool) -> String:
 
 func _light_the_ground_floor(facade: BuildingFacade) -> void:
 	var lit := 0
-	for west in facade.shops():
-		_pieces.append(Piece.new(&"shop", Vector2(west, -_GROUND_FLOOR_HEIGHT), 3 * lit))
+	for shop in facade.shops():
+		_pieces.append(Piece.new(&"shop", _on_the_floor_of(shop, 2.0 * _WINDOW), 3 * lit))
 		lit += 1
-	if is_finite(facade.entrance()):
-		_pieces.append(Piece.new(&"door", Vector2(facade.entrance(), -_GROUND_FLOOR_HEIGHT), 3 * lit))
+	if facade.entrance().has_area():
+		_pieces.append(Piece.new(&"door", _on_the_floor_of(facade.entrance(), _WINDOW), 3 * lit))
+
+## Where a loop `width` px wide burns in a door or a shop that is open at `opening`: in its middle, on the
+## ground.
+static func _on_the_floor_of(opening: Rect2, width: float) -> Vector2:
+	return Vector2(opening.get_center().x - width * 0.5, -_GROUND_FLOOR_HEIGHT)
+
+## Where a loop of `size` px burns in a window that is open at `opening`: its flames over the sill.
+static func _in_the_middle_of(opening: Rect2, size: Vector2) -> Vector2:
+	return Vector2(opening.get_center().x - size.x * 0.5, opening.end.y - size.y)
 
 # ---------------------------------------------------------------------- the roof ---
 

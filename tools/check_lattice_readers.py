@@ -144,8 +144,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/check_lattice_readers.py",
         description="Fails one of the sizes the city is laid out by (a block's width and depth, a sidewalk's and a "
-        "road's width in tiles and in px by direction, the rows a building needs, a court's archways) read anywhere "
-        f"under src/, tests/ or tools/ but in {SIZES}, whose sizes everything else asks the street lattice for; and "
+        "road's width in tiles and in px by direction, the rows a building needs, a court's archways, how "
+        f"far a roof reaches) read anywhere under src/, tests/ or tools/ but in {SIZES}, whose sizes everything else "
+        "asks the street lattice for; and "
         f"fails under src/ a StreetLattice made anywhere but in {COMPOSITION_ROOT}, CitySizes.of_the_game() or "
         f"CitySizes.read() asked anywhere but in {RUN_CONFIG}, which hands on the run's own sizes, and CitySizes.new() "
         f"anywhere but in {SIZES}.",

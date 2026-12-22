@@ -16,34 +16,16 @@ extends RefCounted
 
 const TILE := float(Tuning.TILE_SIZE)
 
-## A picture that stands out from the wall in front of its windows (`standing_out()`): a fire
-## escape's balcony, a civic front's portico.
-class Overlay extends RefCounted:
-	var _picture: StringName
-	var _foot: Vector2
-
-	func _init(picture: StringName, foot: Vector2) -> void:
-		_picture = picture
-		_foot = foot
-
-	## The picture it is, a region of the `buildings` atlas group.
-	func shows() -> StringName:
-		return _picture
-
-	## Where the middle of its bottom edge stands, from the front's `foot()`.
-	func foot() -> Vector2:
-		return _foot
-
 var _foot: Vector2
 var _wall_rows: int
 var _roof_rows: int
 var _open: Array[Vector2i] = []
 var _width := INF
-var _windows: Dictionary[Vector2i, Vector2] = {}
+var _windows: Dictionary[Vector2i, Rect2] = {}
 var _tall_windows := false
-var _entrance := INF
-var _shops := PackedFloat32Array()
-var _standing_out: Array[Overlay] = []
+var _entrance := Rect2()
+var _shops: Array[Rect2] = []
+var _standing_out: Array[HouseFront.Laid] = []
 var _roof_units: Array[Vector2i] = []
 
 ## A front whose wall's ground line begins at `foot` in the world, `wall_rows` tiles of wall under
@@ -57,9 +39,9 @@ func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i])
 
 # ------------------------------------------------------------------- built with ---
 
-## The windows, each by its bay and floor with the top-left corner of its picture, and whether
+## The windows, each by its bay and floor with its opening in the wall, and whether
 ## they are the tall ones. The front as it stands: only the windows that are drawn.
-func with_windows(windows: Dictionary[Vector2i, Vector2], tall: bool) -> BuildingFacade:
+func with_windows(windows: Dictionary[Vector2i, Rect2], tall: bool) -> BuildingFacade:
 	_windows = windows
 	_tall_windows = tall
 	return self
@@ -70,19 +52,19 @@ func ending_at(width: float) -> BuildingFacade:
 	_width = width
 	return self
 
-## An entrance door whose picture begins at `west`.
-func with_an_entrance(west: float) -> BuildingFacade:
-	_entrance = west
+## An entrance door whose opening is `doorway`.
+func with_an_entrance(doorway: Rect2) -> BuildingFacade:
+	_entrance = doorway
 	return self
 
-## Its shops, by where each one's picture begins.
-func with_shops(wests: PackedFloat32Array) -> BuildingFacade:
-	_shops = wests
+## Its shops, by what is open of each, its door and its window in one.
+func with_shops(openings: Array[Rect2]) -> BuildingFacade:
+	_shops = openings
 	return self
 
 ## What stands out from the wall, in the order it is drawn.
-func with_standing_out(overlays: Array[Overlay]) -> BuildingFacade:
-	_standing_out = overlays
+func with_standing_out(pieces: Array[HouseFront.Laid]) -> BuildingFacade:
+	_standing_out = pieces
 	return self
 
 ## The roof cells its equipment stands on, by column and by row over the wall's head.
@@ -114,24 +96,24 @@ func open_wall() -> Array[Vector2]:
 		stretches.append(Vector2(_west_of(run.x), minf(run.y * TILE, _width)))
 	return stretches
 
-## Every window drawn on the wall: its bay and floor, and the top-left corner of its picture.
-func windows() -> Dictionary[Vector2i, Vector2]:
+## Every window drawn on the wall: its bay and floor, and its opening.
+func windows() -> Dictionary[Vector2i, Rect2]:
 	return _windows
 
 ## Whether the windows are the tall ones, which reach lower than the others.
 func has_tall_windows() -> bool:
 	return _tall_windows
 
-## Where the picture of the entrance door begins, or `INF` with none.
-func entrance() -> float:
+## The entrance door's opening, or an empty rectangle with none.
+func entrance() -> Rect2:
 	return _entrance
 
-## Where the picture of each shop begins.
-func shops() -> PackedFloat32Array:
+## What is open of each shop.
+func shops() -> Array[Rect2]:
 	return _shops
 
 ## What stands out from the wall in front of its windows, in the order it is drawn.
-func standing_out() -> Array[Overlay]:
+func standing_out() -> Array[HouseFront.Laid]:
 	return _standing_out
 
 ## Whether no roof equipment stands on row `row` of the roof between `west` and `east`.
