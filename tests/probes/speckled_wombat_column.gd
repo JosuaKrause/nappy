@@ -18,6 +18,7 @@ const WAYS: Array[String] = ["beside it, stroller over the curb", "beside it, al
 const TRIES := 6
 const HALF_A_TRUCK := 26.0
 
+## Overrides minty_quail_crowd_yields._the_runs.
 func _the_runs(t: TestRunner) -> void:
 	for seed_value in _listed("PROBE_SEEDS", SEEDS):
 		var run := RunCity.started_run(RUN_SEED)
@@ -35,6 +36,7 @@ func _the_runs(t: TestRunner) -> void:
 		city.free()
 	t.check(_lines > 0, "there were runs to print (%d)" % _lines)
 
+## Overrides minty_quail_crowd_yields._the_column.
 func _the_column(city: City, director: ResistanceDirector, player: Stroller, label: Dictionary) -> void:
 	for way in WAYS:
 		var tally := {"tries": 0, "struck": 0, "over": 0, "warned": INF}

@@ -1118,19 +1118,12 @@ planners' disc, the crowd's per-tile record (which the crowd's walkers and cars 
 built from the plan's stationary bodies) and the director's refusal of a director-sited body know
 nothing of it — it drives down a carriageway she walks round it on, and the crowd's cars stop for it and its walkers go round it, as they did.
 
-**It is lethal only in front of it while it drives.** A strike area ahead of its nose — across no
-wider than the body and her together, the ground the body sweeps, and reaching
-`EventCarDriving.PATROL_STRIKE_LEAD` (0.1s) of its travel past the point it would touch her or her pram —
-ends the day while the car drives its route and she stands on the carriageway
-(`EventInstance.is_lethal_at()`). Nothing behind it, nothing beside it, nothing while it stands — for her or otherwise —
-is leaving, or stands for the man it let out: the heated copy that has noticed her stops on its
-road rather than striking her. The strike reaches past the touch on purpose, because the car never
-moves its body into her: a car driving its nose into her on the carriageway does not stand for her
-but strikes, where a strike stated over the touch alone would be stopped short by the body — the
-switched-off kill the constraint below refuses for a standing thing. **Its contract is
+**Touching its front or its side while it moves ends the day**, on the sidewalk's edge as on the road, by the one rule of every
+vehicle (`VehicleTouch`, "A car is lethal" in `docs/MECHANICS.md`; `EventInstance.is_lethal_at()`). Its back, and any
+side of it while it stands, only stops her. The car never moves its body into her: a step that would is taken back, and where
+it was driving that is the touch. One that stands does not set off while she touches it or is in its way. **Its contract is
 a crowd car's** ("The traffic fairness contract" in `docs/MECHANICS.md`): the painted carriageway
-she chooses to step onto — with her on the sidewalk and her pram poking over the kerb, the car
-stops for her — and the warning of a horn before the strike, in seconds of its own travel and
+she chooses to step onto and the warning of a horn before the touch, in seconds of its own travel and
 as long as the road she stands on asks for (`Tuning.car_horn_time()`; 2.2s on a road of 96px, 2.9s on one of 128),
 the exclamation mark over her head (`EventCarDriving.closes_on()`), which is longer than walking off
 the carriageway with the doubled margin, which `tests/test_tuning_fairness.gd`'s traffic check holds — the
@@ -1144,7 +1137,7 @@ collision at all -- I can walk through it without it being lethal"; asked what t
 do: "Lethal driving, solid parked")*. `fire_truck` carries `VehicleSpec` with a capsule 58px long
 (`fire_engine.svg`, bumper to bumper) and 26px wide (`fire_engine_front.svg`, flank to flank); its
 picture is anchored over that body as the patrol car's is. **While it drives down its street to the
-kerb it is lethal only in front of it**, with a car's warning: the exclamation mark a horn
+kerb it is lethal at its front and its side**, as every vehicle that moves is (inbox #2583 in plush-magpie), with a car's warning: the exclamation mark a horn
 (2.2s of its travel on a road of 96px, 2.9s on one of 128) before the strike, on top of the one-second badge it already has from off screen
 (M226; inbox #598, "fire truck has heavy penalty"), so it is warned of first and again in her lane.
 That holds where it is created too. Just out of sight on any street — up a north-south one the

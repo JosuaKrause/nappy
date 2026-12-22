@@ -13,7 +13,7 @@ extends "res://tests/crowd_street_rig.gd"
 ## through `Crowd.add_recipe_actor()`: a suite of the crowd's rules has to run the rules on cars, and
 ## what a car does with a box or a horn is the crowd's tick over the car's own lane, which is what is
 ## asked about. What each of those collaborators does by itself is its own suite's
-## (`test_traffic_signals.gd`, `test_car_front.gd`, `test_turns.gd`).
+## (`test_traffic_signals.gd`, `test_touching_a_car.gd`, `test_turns.gd`).
 
 const BUS := preload("res://src/autoload/event_bus.gd")
 const STEP := 1.0 / 60.0
@@ -119,9 +119,8 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 	free_crowd(crowd)
 
 ## A driving car sounds its horn at somebody on the carriageway ahead of it and strikes her when it
-## reaches her, but it does neither for somebody on the sidewalk, where the horn's box (twice the
-## strike's width) still reaches: the kerb is the edge she chose to step over. She stands four
-## pixels into the sidewalk, in the horn's width and out of the strike's, as the car drives past.
+## reaches her, but it does neither for somebody on the sidewalk whom it passes without a touch, though its horn's band
+## reaches her there. She stands four pixels into the sidewalk as the car drives past.
 func _test_a_car_warns_and_strikes_only_on_the_carriageway(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)

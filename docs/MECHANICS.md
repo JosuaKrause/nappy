@@ -587,12 +587,16 @@ check (`MoveProposal`).
 
 ### A car is lethal
 
-Stepping into the carriageway in front of a moving car ends the day (`car_strike`). The strike volume is a **box** — 26px along the car, 14px either side of its
-axis — from the car's centre forward, so it is the front half of the car and its sides; behind a
-car that drives away from her she is safe. A box rather than a radius, because a car is two tiles
-long and one wide and a radius that covered its length would kill people standing beside it. It
-only counts while she is standing on a road tile, and a car below `20 px/s` cannot run anybody
-over, so a car halted at a zebra is scenery.
+**Touching a vehicle that moves ends the day, at its front and along its whole side** (`car_strike` for the traffic), whoever
+moved into whom and on the sidewalk's edge as on the road. Her whole ground counts, the stroller included, and
+the vehicle's own, turned the way it points. Touching it is harmless in two cases: it stands, or it is its back
+she touches; there it stops her as a wall does. **A vehicle that stands does not set off while she touches it or stands
+where it would touch her.** It is one rule for every vehicle that drives, the traffic, the police car, the fire engine, the
+unmarked van and the army trucks (`VehicleTouch`; inbox #2575 in frosty-elk, inbox #2583 in plush-magpie). The
+cyclist has his own.
+
+The cars drive 5px further from the curb than the middle of their half of the road (`StreetLane.OFF_THE_CURB`), so one passes
+somebody whose middle is on the sidewalk without touching her. A stroller held out over the curb can be touched.
 
 ### The traffic fairness contract
 
@@ -604,11 +608,11 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
 2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
-   before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
+   before it touches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
    committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
-   sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
-   that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
-   box, 14px either side, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
+   sounds where the horn's band, 14px wider either side than the ground the car drives over, comes to her somewhere on
+   that way, so she hears it before she steps into its path (`CarStrategy._way_to()`). Off the road it sounds only for a car
+   that would touch her. The time comes from the width of the road she stands
    on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
    time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
 
@@ -618,16 +622,14 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    | 128px | 2.78 s | 2.9 s |
 
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
-   toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
+   toward her warns her as long before it touches her as one at its speed does. A car too slow to
    run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
    a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
    up beside her path, a queue car inching into a gap. **And a car nearer her than
-   it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
-   in its way stays standing, sounds its horn once it has stood a horn's length for her and drives off once
-   it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
-   stands there. One whose strike's way does not cover her does not stand for her: a car passing beside
+   it would cover speeding up in a horn does not start toward her**: a car standing with her in its way stays standing,
+   silent, for as long as she is there. One whose way does not touch her does not stand for her: a car passing beside
    her, which may still sound its horn as it passes, or one turning off its line, round or into a side
-   street, short of where she stands on it, which is silent. One whose turn swings its strike over her
+   street, short of where she stands on it, which is silent. One whose turn swings its side over her
    beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
    it, its turn already begun included. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
    of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it

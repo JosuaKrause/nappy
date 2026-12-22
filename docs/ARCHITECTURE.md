@@ -1764,8 +1764,9 @@ field with its value before and after (`tests/shared_state.gd`).
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
-- `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
-  along it.
+- `test_vehicle_touch.gd` — what touching a vehicle does: which side she touches, whether that ends the day, and how far
+  it goes before it touches her.
+- `test_touching_a_car.gd` — she walks, runs and stands against a real crowd car, and it against her.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
   accumulated street closures.
 - `test_masts.gd` — the loudspeaker masts: fixed sites from `Tuning.MAST_FIRST_DAY`, none

@@ -9,15 +9,15 @@ extends RefCounted
 ## - `along the curb`: down the sidewalk with her middle 2px from its edge.
 ##
 ## One `HONEST_WALK_JSON` line a city, day and way: `tries`, `struck`, `over` (got across, or to the end), `stuck` (neither
-## in `TRY_SECONDS`), and `through`: the ticks a car stood or drove on her ground with nothing happening. `PROBE_SEEDS`
-## and `PROBE_DAYS` (comma-separated) choose the cities and days. Cars that stand stop her where the code has them solid.
+## in `TRY_SECONDS`), and `through`: the ticks a car stood or drove on her ground with nothing happening. `PROBE_SEEDS`,
+## `PROBE_DAYS` and `PROBE_WAYS` (comma-separated) choose the cities, days and ways. Cars that stand stop her where the code has them solid.
 ##
 ## Run it with `tools/test.sh probes/speckled_wombat_honest_walks.gd`.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 30.0
 const WARMUP := 240
-const TRIES := 10
+const TRIES := 12
 const TRY_SECONDS := 25.0
 const WAYS: Array[String] = ["looks first", "heeds the horn", "never looks", "at the crosswalk", "along the curb"]
 const RUN_SEED := 2
@@ -48,6 +48,8 @@ func run(t: TestRunner) -> void:
 		RunCity.build(city, RunCity.started_run(RUN_SEED), CityGenerator.generate(city_seed, Lattices.game()))
 		for day in _listed("PROBE_DAYS", [1, 4, 8, 13]):
 			for way in WAYS:
+				if OS.get_environment("PROBE_WAYS") != "" and not OS.get_environment("PROBE_WAYS").split(",").has(way):
+					continue
 				print("HONEST_WALK_JSON " + JSON.stringify(_walks(city, her, city_seed, day, way)))
 		RunCity.crowd(city).use_player(null)
 		RunCity.crowd(city).use_focus(null)

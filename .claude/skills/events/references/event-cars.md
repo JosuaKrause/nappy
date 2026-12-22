@@ -1,4 +1,4 @@
-# A car that drives is a body that moves, and its strike is not the body
+# A car that drives is a body that moves
 
 Read this before touching `VehicleSpec`, `EventCarDriving`, `EventInvestigation`, the patrol
 car (`police_patrol` and every copy of it), the fire engine (`fire_truck`) or the unmarked van
@@ -9,10 +9,10 @@ for by **never moving into her**: every event's step is proposed, checked and th
 (`EventInstance.step()`), and a car's check is its own (`EventCarDriving.check()`): a step or turn
 that would bring the body into her or her pram is taken back, with whatever the step decided on that
 pose (the end of its route reached there), so the car stands for her until she is out of its way.
-Its `obstructs_within()` stays zero — it closes no ground — and its lethality is **a strike area ahead
-of its nose, only while it drives its route, only with her on the carriageway**, reaching
-`EventCarDriving.PATROL_STRIKE_LEAD` past the touch so a car driving its nose into her strikes
-rather than stands.
+Its `obstructs_within()` stays zero — it closes no ground. **What touching it does is `VehicleTouch`'s**, the one rule of every
+vehicle (the **crowd-traffic** skill): its front and its side end the day while it moves, in whatever state it drives and on
+the sidewalk's edge as on the road; its back, and all of it while it stands, only stop her. A step into her is taken
+back and is that touch (`EventCarDriving.strikes()`), so no lead past the body is needed and none is written.
 
 ## It gives way where the crowd's cars do
 
@@ -28,9 +28,8 @@ crosswalk stands where it is on the tick she steps out in front of it**, on the 
 
 ## Seven traps
 
-- **A strike stated over the touch alone never fires**, because the body stops her first — the
-  same switched-off kill as a lethal radius inside a body. The lead past the touch is what keeps it
-  live.
+- **A car that drives into her must say so before its step is taken back** (`EventCarDriving.check()`): the body is
+  held short of her, so a touch asked only of where it stands afterwards could miss the one it made.
 - **A car that has stood must not pull away into her.** It goes on standing while she is in its
   lane within its warning, so every strike comes after a whole horn (`Tuning.car_horn_time()`) of warning or from
   her stepping into a moving car's path — the crowd car's contract, the carriageway and the horn,
@@ -45,7 +44,7 @@ crosswalk stands where it is on the tick she steps out in front of it**, on the 
 - **A car that parks where it arrives must not reach past where it parks.** Its warning, strike,
   doubled caret and standing for her are stated in seconds of its travel, and the fire engine's
   route ends at its kerb, so they end at the touch it would make parked
-  (`EventCarDriving.route_left()`), with no strike lead past it. Left uncut, they warn her past the
+  (`EventCarDriving.route_left()`). Left uncut, they warn her past the
   kerb of a strike the car cannot make, end the day as it parks short of her, and stand it off
   screen for her there.
 - **A heading change that newly brings her inside its warning's reach is refused like a step into
