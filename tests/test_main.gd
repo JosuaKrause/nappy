@@ -132,6 +132,44 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
+## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
+## walked with the movement keys held, her pictures go by twice as fast for the ground she covers as her
+## legs ask. Which way the two numbers count is `tests/test_pushing_figure.gd`'s.
+func _test_a_step_rate_run_hands_her_the_rate(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE,
+			["--day", "3", "--step-rate", "2", "2"], null, false, MapCache.source())
+	await Boot.press_title_button(t, booted.main)
+	var player := Boot.player(booted.main)
+	await Boot.wait_out_her_door(t, booted.main)
+	# The game's own hand on her walks her through anything, so no wall by her door is in the way.
+	player.lead(Vector2.RIGHT, Tuning.WALK_SPEED)
+	for _tick in Engine.physics_ticks_per_second >> 1:
+		await t.get_tree().physics_frame
+	var advanced := 0
+	var covered := 0.0
+	var picture := -1
+	var place := player.global_position
+	var cycle := PushingFigure.MOTHERS_WALK_CYCLE
+	for _tick in Engine.physics_ticks_per_second:
+		await t.get_tree().physics_frame
+		var source := player.pose(1.0).parent_source
+		if source.contains("father"):
+			cycle = PushingFigure.FATHERS_WALK_CYCLE
+		var shown := source.get_slice("_", source.get_slice_count("_") - 1).to_int()
+		if picture >= 0:
+			advanced += posmod(shown - picture, PushingFigure.WALK_PICTURES)
+			covered += player.global_position.distance_to(place)
+		picture = shown
+		place = player.global_position
+	player.release()
+	var rate := advanced / (covered / cycle * PushingFigure.WALK_PICTURES) if covered > 0.0 else 0.0
+	t.check(covered > cycle and rate > 1.7 and rate < 2.3,
+			"on --step-rate 2 2 she steps twice as quickly as her legs ask (%.2f times, over %.0f px)"
+			% [rate, covered])
+	booted.free_all()
+	seat.end()
+
 ## **`main` hands the baby her world at every place it puts her in one** (`Baby.set_world()`): the
 ## escape builds the building first and the city when she walks out of the service door, with the
 ## same stroller rig, and so the same `Baby`, reparented between them, so a baby told her world once
@@ -290,7 +328,7 @@ func _boot_connects_her_release(t: TestRunner, section: int, what: String) -> vo
 		if controls.get_tree().paused:
 			await Boot.press_continue(t, booted.main)
 		Input.action_release(&"move_left")
-		Input.action_release(&"move_right")
+		Input.action_release(&"move_left")
 		Input.action_release(&"move_up")
 		Input.action_release(&"move_down")
 		var tap_at := controls.get_viewport().get_canvas_transform() \
@@ -461,6 +499,7 @@ func run(t: TestRunner) -> void:
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
+	await _test_a_step_rate_run_hands_her_the_rate(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
 	await _test_main_connects_her_release_to_the_controls(t)

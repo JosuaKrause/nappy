@@ -233,7 +233,14 @@ func _test_the_step_rate_is_the_flags_or_once_each_way(t: TestRunner) -> void:
 	for config: RunConfig in [RunConfig.parse(none, "?steprate=0.5,2", false),
 			RunConfig.parse(_words(["--step-rate", "1", "1.5"]), "", false),
 			RunConfig.parse(none, "", true)]:
-		t.check(config.step_rate() == Vector2.ONE, "a run that asked for none it can read steps as the legs ask")
+		t.check(config.step_rate() == Vector2.ONE, "a run that asked for nothing steps as the legs ask")
+	for words: Array in [["--step-rate", "5", "1"], ["--step-rate", "1", "0.1"], ["--step-rate", "x", "1"],
+			["--step-rate", "1", "x"], ["--step-rate", "1"]]:
+		t.check(RunConfig.parse(_words(words), "", true).step_rate() == Vector2.ONE,
+				"%s is refused whole, and the parent steps as the legs ask" % " ".join(words))
+	for query: String in ["?debug=1&steprate=1", "?debug=1&steprate=1,2,3", "?debug=1&steprate=5,1",
+			"?debug=1&steprate=x,1"]:
+		t.check(RunConfig.parse(none, query, false).step_rate() == Vector2.ONE, "%s is refused whole" % query)
 
 ## A day's length is decided in one place and handed on as a number: `--day-length` for every day
 ## and every escape section when given, else each one's own.

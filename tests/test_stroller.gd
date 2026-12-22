@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	await _test_wrap_boundary_holds(t)
 	await _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t)
 	await _test_the_pram_has_its_own_trailing_body(t)
+	await _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t)
 	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
@@ -295,6 +296,112 @@ func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRu
 	t.check(seen.size() >= 6, "and the turns went through %d views" % seen.size())
 	_steer(Vector2.ZERO)
 	rig.free()
+
+## The factor her ticks are slowed by for `_test_walking_every_drawn_frame_is_on_the_pictures_own_ground()`,
+## each still a tick's own length of the game, so that several frames are drawn in one.
+const TICKS_APART := 4
+
+## What each drawn frame shows of her, read after her own `_process()` by running later than she does.
+class DrawnFrames extends Node:
+	var rig: Stroller
+	## Ticks passed, and where she was at the last two.
+	var ticks := 0
+	var previous := Vector2.ZERO
+	var current := Vector2.ZERO
+	## One entry a drawn frame: the tick it is drawn after, how far into the next one, where she is
+	## drawn, how far off her own ground that is, the picture that shows and whether the shadows are there.
+	var drawn_after: Array[int] = []
+	var into: Array[float] = []
+	var places: Array[Vector2] = []
+	var offs: Array[Vector2] = []
+	var pictures: Array[int] = []
+	var shadows_with_her := true
+
+	func _init(of: Stroller) -> void:
+		rig = of
+		current = of.global_position
+		process_priority = 1
+		process_physics_priority = 1
+
+	func _physics_process(_delta: float) -> void:
+		ticks += 1
+		previous = current
+		current = rig.global_position
+
+	func _process(_delta: float) -> void:
+		if ticks < 2:
+			return
+		var fraction := Engine.get_physics_interpolation_fraction()
+		var pose := rig.pose(rig.velocity.length() / Tuning.WALK_SPEED)
+		var off := pose.parent_foot - Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+		drawn_after.append(ticks)
+		into.append(fraction)
+		places.append(previous.lerp(current, fraction) + off)
+		offs.append(off)
+		pictures.append(pose.parent_source.get_slice("_", pose.parent_source.get_slice_count("_") - 1).to_int())
+		for child in rig.get_children():
+			if child is GroundShadow:
+				shadows_with_her = shadows_with_her and (child as GroundShadow).position.is_equal_approx(off)
+
+## **A foot stays put in every frame that is drawn, and not only on the ticks**: the engine draws her
+## between her last two ticks, and more than one picture of the walk goes by in a tick. Walking at her full
+## speed, in every drawn frame the place she is drawn, between those two ticks and as far off it as her
+## pose says, is the same place in the picture that shows: that picture's own ground, a picture's ground
+## on from the one before. Both shadows are where she is.
+func _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t: TestRunner) -> void:
+	var cases: Array[Array] = [[false, Vector2.RIGHT], [false, Vector2.ONE.normalized()],
+			[true, Vector2.LEFT], [true, Vector2.UP]]
+	for case: Array in cases:
+		var father: bool = case[0]
+		var way: Vector2 = case[1]
+		var rig := Stroller.new()
+		rig.draw_as_father(father)
+		rig.use_atlas(_library)
+		var camera := Camera2D.new()
+		camera.name = "Camera2D"
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+		rig.add_child(camera)
+		t.add_child(rig)
+		rig.reset_at(Vector2.ZERO, way)
+		_steer(way)
+		await _frames(t, 12)
+		var rate := Engine.physics_ticks_per_second
+		var scale := Engine.time_scale
+		var steps := Engine.max_physics_steps_per_frame
+		Engine.physics_ticks_per_second = floori(rate / float(TICKS_APART))
+		Engine.time_scale = scale * Engine.physics_ticks_per_second / rate
+		Engine.max_physics_steps_per_frame = 1
+		var frames := DrawnFrames.new(rig)
+		t.add_child(frames)
+		while frames.ticks < 6:
+			await t.get_tree().process_frame
+		Engine.physics_ticks_per_second = rate
+		Engine.time_scale = scale
+		Engine.max_physics_steps_per_frame = steps
+		var who := "%s going %s" % ["the father" if father else "the mother", way]
+		var cycle := PushingFigure.FATHERS_WALK_CYCLE if father else PushingFigure.MOTHERS_WALK_CYCLE
+		var a_picture := cycle / PushingFigure.WALK_PICTURES
+		var astray := 0.0
+		var first := 0.0
+		var within_a_tick := 0.0
+		var earliest: Dictionary[int, float] = {}
+		for i in frames.places.size():
+			var on_the_picture := frames.places[i].dot(way) - frames.pictures[i] * a_picture
+			if i == 0:
+				first = on_the_picture
+			astray = maxf(astray, absf(wrapf(on_the_picture - first, -cycle * 0.5, cycle * 0.5)))
+			astray = maxf(astray, absf(frames.places[i].cross(way) - frames.places[0].cross(way)))
+			var tick := frames.drawn_after[i]
+			earliest[tick] = minf(earliest.get(tick, 1.0), frames.into[i])
+			within_a_tick = maxf(within_a_tick, frames.into[i] - earliest[tick])
+		t.check(within_a_tick > 0.4, "%s: frames are drawn well apart within one tick (%.2f of it)"
+				% [who, within_a_tick])
+		t.check(astray < 0.05, "%s: every one of %d drawn frames is on its picture's own ground (%.3f px off)"
+				% [who, frames.places.size(), astray])
+		t.check(frames.shadows_with_her, "%s: and both shadows are where she is drawn" % who)
+		_steer(Vector2.ZERO)
+		frames.free()
+		rig.free()
 
 ## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the
 ## pram does: she carries the baby in her arms instead.
