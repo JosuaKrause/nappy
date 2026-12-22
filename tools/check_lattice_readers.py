@@ -22,8 +22,8 @@ Comments and string literals are not read. A name `CitySizes` no longer reads fa
 so the list here cannot outlive the numbers it describes.
 
 What it cannot see: one of the numbers written out as a literal, a width worked out from what the
-lattice answers for the wrong street or the wrong side of a block, a number written out against a street of six tiles with no
-word of the lattice, an alias of `Tuning` (`const T := Tuning`, a `preload` of its script),
+lattice answers for the wrong street or the wrong side of a block, a number written out against a
+street of six tiles with no word of the lattice, an alias of `Tuning` (`const T := Tuning`, a `preload` of its script),
 `Tuning.get("BLOCK_TILES_WIDE")`, `(Tuning).BLOCK_TILES_WIDE`, a line break between `Tuning` and the name, and
 the same forms of the two calls. A tile's side, `Tuning.TILE_SIZE`, is `tools/check_tile_arithmetic.py`'s.
 
