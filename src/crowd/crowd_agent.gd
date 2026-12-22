@@ -410,8 +410,8 @@ func _draw() -> void:
 ## proximity gate is marked all the same: a car whose lane she is standing in is projected into
 ## her, on its current course, whether or not it has honked yet.
 ##
-## Doubled and in `MARK_LETHAL` exactly when `mood().will_be_lethal()` says the strike box
-## reaches her, because a car is exactly as lethal as a lethal event and being told apart by
+## Doubled and in `MARK_LETHAL` exactly when `mood().will_be_lethal()` says the car's front
+## or side reaches her, because a car is exactly as lethal as a lethal event and being told apart by
 ## hue is what the doubling exists to avoid. **Breathes with the horn's own decay while one is running** —
 ## the one thing a ring does that a discrete symbol does not get for free — and holds full size
 ## the rest of the time, since a projected approach with no jolt running has no envelope of its

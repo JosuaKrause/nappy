@@ -48,9 +48,9 @@ extends Node2D
 ## game already has rather than inventing a third pair of danger colours.
 const FIELD_COSTLY := Palette.MARK_COSTLY
 ## And the same deep red `Palette.MARK_LETHAL` for the field of an event that ends the day
-## (`EventInstance.ends_the_day()`) and a car's strike
-## box — "lethal != noise ... lethal is when you get hit by a car" (the player, 2026-09-10): a
-## car's ordinary noise field is never this colour, only the box that can end the day.
+## (`EventInstance.ends_the_day()`) and the ground of
+## a car that moves — "lethal != noise ... lethal is when you get hit by a car" (the player, 2026-09-10): a
+## car's ordinary noise field is never this colour, only the ground whose touch can end the day.
 const FIELD_LETHAL := Palette.MARK_LETHAL
 ## Debug-only: neither colour is used anywhere else, so a shadow outline cannot be mistaken for a
 ## danger cue.
@@ -219,7 +219,7 @@ func field_runs(view: Rect2) -> Array:
 		var is_car := agent.is_car()
 		var inner := Tuning.CAR_INNER_RADIUS if is_car else Tuning.PEDESTRIAN_INNER_RADIUS
 		var outer := Tuning.CAR_OUTER_RADIUS if is_car else Tuning.PEDESTRIAN_OUTER_RADIUS
-		# Noise, never lethal — a car's strike box is drawn in the bounding-box layer instead, in
+		# Noise, never lethal — a car's ground is drawn in the bounding-box layer instead, in
 		# the same lethal colour, because being hit is a body question and this is a field one. A
 		# crowd body is always a point in field terms (see `CrowdExcitement`'s own
 		# doc), so it is outlined as a point whatever the agent's own shadow shape says.

@@ -658,8 +658,8 @@ The horn also raises the **exclamation mark over the player**, the load-bearing 
 vocabulary. See docs/EVENTS.md.
 
 **A patrol car keeps the same contract.** `police_patrol` is a car (docs/EVENTS.md, "Solid things
-are solid"): a solid body she walks round in every state, which ends the day only in front of its
-nose while it drives its route and she stands on the carriageway. Its warning is the same
+are solid"): a solid body she walks round in every state, which ends the day at its front and its side
+while it moves. Its warning is the same
 horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
@@ -676,14 +676,9 @@ horn is the one the spine's own width asks for, in seconds of the car's own trav
 above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
-Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the
-kerb. A car sits half a tile off the middle of the carriageway, so its far edge is `16 + 14 = 30 px`
-out and the kerb is at `32`. `tests/crowd_rig.gd` asserts it, because a box that reached the
-pavement would kill people who never stepped off it and would look exactly like a fair death.
-
-**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it cannot
-kill anybody standing there: a strike only counts while she is on a road tile, which is the same
-kerb read from her side. See "How a car turns".
+**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it ends the day of
+somebody it touches there as anywhere: the sidewalk is no exception. It sounds its horn at whoever its arc would touch,
+and a standing car does not begin one that would. See "How a car turns".
 
 ### The zebra is a negotiation
 
@@ -745,8 +740,8 @@ Five rules, and they are separable:
   paint.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
-for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody
-— it is under `CAR_STRIKE_MIN_SPEED` — but it is *unreadable* scenery parked on the one place
+for a telegraph in the traffic fairness contract. A car halted on the zebra hurts nobody
+— it stands — but it is *unreadable* scenery parked on the one place
 the game has told the player is the safe way across.
 
 ### How a car turns
@@ -779,7 +774,7 @@ from it, the tail swings over the pavement of the street it is still leaving, so
 begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
 the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
-**Nothing is committed to before it has been checked.** The car's whole body (52×28px, not just its front-half strike box) swept along the curve is the
+**Nothing is committed to before it has been checked.** The car's whole body (52×28px) swept along the curve is the
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
 edge of the map; the lane the car lands in must have a car's length free, and that place is *held*
 for every frame of the manoeuvre so nothing else turns or recycles into it; and there must be road
@@ -798,7 +793,7 @@ crossing car that stopped in the box behind it would be what the turning car is 
 
 **A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
 `Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than
-that on a street running across, about 49px of the strike box, because the camera shortens the ground up the screen
+that on a street running across, about 49px, because the camera shortens the ground up the screen
 (on a street running up it is about 34, and the gap is enough), so the lane keeps the difference free as well
 (`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
 whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
@@ -944,7 +939,7 @@ is a door, because a hard seal and a gatehouse each already have an answer.
 
 **A body stands on the tiles whose middle it covers, and shuts the car lanes whose line it covers or
 its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
-Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
+Every lane in the city is travelled down its own line — a car's is 5px further from the curb than the middle of its half of the road,
 however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
 lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
 from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the

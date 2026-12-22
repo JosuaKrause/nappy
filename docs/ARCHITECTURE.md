@@ -253,7 +253,7 @@ src/
 	crowd_sources.gd      the crowd as one set of things that charge her (`CrowdSources`): the
 	                      sweep that skips a body out of earshot, and the widest jolt it skips by
 	crowd_excitement.gd   a crowd body as a thing that charges her (`CrowdExcitement`): its field,
-	                      the jolt a contact or a horn leaves, its clock, its reach, a car's strike box
+	                      the jolt a contact or a horn leaves, its clock, its reach, whether a car would touch her
 	lane_mover.gd         the lane movement a walker and a car share — lane state, look-ahead,
 	                      held step, placement and recycling — stepped on the crowd's physics tick
 	                      (`step()`: its step proposed, given way to the event figures through
@@ -319,7 +319,7 @@ src/
 	    on_her_way.gd         where her walk sites a row the day leaves unsited at dawn
 	    sent_ahead.gd         how the director sends a row ahead of her: at once or warned first
 	    aftermath.gd          the rows one brings after it: its scar, what it leaves, what it calls in
-	    vehicle_spec.gd       a car that drives: solid in every state, lethal only in front of it
+	    vehicle_spec.gd       a car that drives: solid in every state, lethal at its front and side while it moves
 	    take_spec.gd          how a man a van lets out takes a passer-by: how far he looks, how fast he runs, his contact, when he gives up
 	    passer_by.gd          a passer-by the crowd gave up to the man who took them: where they stood and their coat
 	    lethal_spec.gd        whether contact ends her day and the reach it is measured from

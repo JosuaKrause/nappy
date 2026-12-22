@@ -875,8 +875,9 @@ func _release() -> void:
 
 # ----------------------------------------------------- running from a raised hand ---
 
-## The man whose raised hand she is running from: the man an unmarked van lets out for her, from
-## the moment his hand goes up until he has given up, gone or left. Null while she walks her plan.
+## The man she is running from: the man an unmarked van lets out for her, from the moment his hand goes up, or
+## a roadblock's guard who has left his post after her (`_comes_for_her()`), until he has given up, gone or left.
+## Null while she walks her plan.
 var _flees_from: EventInstance
 
 ## Whether this tick is spent running from a raised hand rather than walking the plan. **The
@@ -886,6 +887,10 @@ var _flees_from: EventInstance
 ## her at walking pace, and a loss to him measures the walker's missing answer, not the route.
 ## The man who takes a passer-by is no danger to her (`EventInstance.is_after_a_passer_by()`) and
 ## is not run from.
+##
+## **A roadblock's guard she runs from once he comes for her, and not from his hand**: running at the hand takes
+## her out of his reach before he has set off, he stays at his post, and her plan leads past him again. A
+## guard drawn off his post and outrun leaves only his barrier.
 func _runs_from_the_raised_hand() -> bool:
 	if _flees_from != null and not _is_still_after_her(_flees_from):
 		_flees_from = null
@@ -895,10 +900,11 @@ func _runs_from_the_raised_hand() -> bool:
 		return false
 	if _flees_from == null:
 		for instance: EventInstance in _events.instances():
-			if instance.is_warning_by_his_raised_hand_alone() and not instance.is_after_a_passer_by():
+			if _comes_for_her(instance):
 				_flees_from = instance
-				_trace.note("route", "day %d: runs from the raised hand at %s (%.1fs)"
-						% [_day_number, RunTrace.tile(_map.world_to_tile(instance.global_position)), _elapsed()])
+				_trace.note("route", "day %d: runs from the %s at %s (%.1fs)"
+						% [_day_number, "raised hand" if instance.is_warning_by_his_raised_hand_alone() else "guard",
+						RunTrace.tile(_map.world_to_tile(instance.global_position)), _elapsed()])
 				break
 	if _flees_from == null:
 		return false
@@ -909,11 +915,19 @@ func _runs_from_the_raised_hand() -> bool:
 	Input.action_press(&"run")
 	return true
 
+## Whether `man` is one to run from now: the van's man with his hand up, or a guard who has left his post after her
+## (`EventDef.leaves_its_body()`).
+func _comes_for_her(man: EventInstance) -> bool:
+	if man.is_after_a_passer_by():
+		return false
+	return man.is_warning_by_his_raised_hand_alone() \
+			or (man.pursues() and man.row().leaves_its_body() and man.is_past_its_warning() and _is_still_after_her(man))
+
 ## Whether `man` is still a reason to run: alive in the world, not yet given up, not on his way
 ## out and within the reach of a chase.
 func _is_still_after_her(man: EventInstance) -> bool:
 	return is_instance_valid(man) and not man.is_gone() and not man.is_on_its_way_out() \
-			and not man.has_given_up() \
+			and not man.has_given_up() and not man.is_only_its_barrier() \
 			and man.global_position.distance_to(_player.global_position) < _FLIGHT_ENDS_BEYOND
 
 ## How far from the man she runs before he is no longer a chase, in px: past his notice and his

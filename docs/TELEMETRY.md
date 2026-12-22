@@ -1287,8 +1287,8 @@ build has nothing in `project.godot` to reach:
   draws one pair per bird, at its own position and its own velocity, rather than one for the whole
   event. Amber (`Palette.MARK_COSTLY`) for a merely costly field, deep red (`Palette.MARK_LETHAL`)
   for a lethal event's — the same two colours the caret already uses, so this view speaks the
-  vocabulary the game already has. A car's own noise field is always amber; its strike box, which
-  is what actually ends the day, is in the bounding-box layer instead.
+  vocabulary the game already has. A car's own noise field is always amber; its ground, whose
+  front and side end the day while it moves, is in the bounding-box layer instead.
 - **`2` shadows** — the ground extent every `GroundShape` shadow is drawn over: events, crowd
   agents, props, her and the pram. Buildings draw no shadow, so none is drawn for one here either.
   Traced from `GroundShape.shadow_outline()`, the same polygon an object fills where its shadow is
@@ -1299,8 +1299,8 @@ build has nothing in `project.godot` to reach:
   the `CollisionShape2D`/`CollisionPolygon2D` nodes physics itself reads (`DebugLayers.
   collision_nodes_under()`), so the layer cannot omit one: an event's obstruction, a building's
   footprint, her own circle, the pram's own body, and a road closure's or the map boundary's own
-  barrier. A moving car's strike box is drawn here too, in the lethal
-  colour, because it is not a body but is exactly what ends the day on contact. Walkers and cars
+  barrier, and the body of a crowd car near her. A moving car's ground is drawn here too, in the lethal
+  colour, since touching its front or its side ends the day (`VehicleTouch`). Walkers
   have no body of their own, and none is invented for them.
 - **`4` the readout** — the seed, the meter breakdown and what the frame cost, drawn top right by
   `DebugReadout` (`src/dev/debug_readout.gd`) and toggleable like the other three in a debug build: off, the string is not

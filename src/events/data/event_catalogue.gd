@@ -1174,7 +1174,7 @@ func _fire_truck() -> EventDef:
 	# **The body is the drawing's ground contact**: 58px long (`fire_engine.svg`, x 2 to 60, bumper
 	# to bumper) and 26px wide (`fire_engine_front.svg`, x 4 to 30, flank to flank), a capsule laid
 	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
-	# lethal only in front of it while it drives its route, and solid and harmless once it has
+	# lethal at its front and its side while it drives, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
 	row.vehicle(VehicleSpec.driving())
 	# Its field stays a point's, priced from its centre: the body is not a reason for the street
@@ -2030,8 +2030,8 @@ func _charging_dog() -> EventDef:
 ## planning around it.
 ##
 ## **A car, solid and lethal the way a car is** (`EventDef.drives()`; inbox #648 in leafy-puffin):
-## she walks round its body whether it drives or stands, and it ends the day only in front of it,
-## while it drives its route, with her on the carriageway.
+## she walks round its body whether it drives or stands, and its front and its side end the day
+## while it moves.
 ##
 ## **The patrol rung of the resistance's ladder.** Its hunt is `HuntSpec.pressing()`: with
 ## `RunState.resistance().progress()`, more of them and louder, and past

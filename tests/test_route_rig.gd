@@ -1477,7 +1477,7 @@ class _Man extends FakeEvent:
 ## passer-by, which it lets be; then one who is after her, from whom it runs at her run speed along the
 ## street's own axis though he stands more across the street than along it (a run across is a run into
 ## a wall or a lane); and when his chase is over it walks its leg on again, at a walk, and runs from
-## the next man the other way. A rig that never looks for the hand, runs from the passer-by's man,
+## the next man the other way; and a guard is run from once he has left his post for her, not while he stands at it. A rig that never looks for the hand, runs from the passer-by's man,
 ## runs across the street or does not stop fails here.
 func _test_she_runs_from_the_raised_hand_along_the_street_until_he_gives_up(t: TestRunner) -> void:
 	var map := _city.map()
@@ -1525,8 +1525,27 @@ func _test_she_runs_from_the_raised_hand_along_the_street_until_he_gives_up(t: T
 			"and runs from the next man, the other way along the street: wanted %s, pressing %s"
 			% [along, _pressed()])
 	street.live.clear()
+	next.chase_is_over = true
+	await _steps(t, 2)
+	var guard := _Man.new()
+	guard.hand_is_up = false
+	guard.pursuing = true
+	guard.of_row = Shipped.rows().by_id("roadblock")
+	guard.waiting = true
+	guard.position = _stroller.global_position + along * 60.0
+	street.live.append(guard)
+	await _steps(t, 2)
+	t.check(not Input.is_action_pressed(&"run"), "a guard who stands at his post is walked by")
+	guard.waiting = false
+	await _steps(t, 2)
+	t.check(_count("runs from the guard") == 1 and Input.is_action_pressed(&"run") and _pressed().is_equal_approx(-along),
+			"and run from once he comes for her: wanted %s, pressing %s" % [-along, _pressed()])
+	street.live.clear()
+	guard.only_its_barrier = true
+	await _steps(t, 2)
+	t.check(not Input.is_action_pressed(&"run"), "until only his barrier is left")
 	_end_rig(rig, day)
-	for node: Node in [taker, man, next]:
+	for node: Node in [taker, man, next, guard]:
 		node.free()
 	street.free()
 	_stroller.reset_at(_city.map().doorstep_world_position())

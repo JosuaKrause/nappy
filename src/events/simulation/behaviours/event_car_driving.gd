@@ -1,7 +1,7 @@
 class_name EventCarDriving
 extends EventBehaviour
 ## **A car that drives** (`EventDef.drives()`): a body that moves and never into her, standing for
-## her, giving way where the crowd's cars do, and a strike ahead of its nose while it drives. See
+## her, giving way where the crowd's cars do, and a strike at its front and its side while it moves. See
 ## `VehicleSpec` for why the body and the strike are separate things.
 ##
 ## **It is the check on its event's step** (`EventInstance.step()`, which proposes, checks, then
@@ -37,7 +37,7 @@ extends EventBehaviour
 ## The step into her is still taken back, so the body never goes into her, and `strikes()` ends the day. What it
 ## stands for is a turn that would bring its flank or a corner into her.
 ##
-## **No strike without its full warning, unless she steps into a moving car's path.** Three more
+## **No strike without its full warning, unless she steps into a moving car's path.** Three
 ## refusals keep every other way of putting her in front of it out:
 ##
 ## - **A turn that newly puts her in front of it** within its warning's reach is refused, and the car

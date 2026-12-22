@@ -1658,9 +1658,9 @@ func validate() -> bool:
 					% [_id, _route.speed()])
 			return false
 		if obstructs_within() > 0.0 or ends_the_day():
-			push_error("event '%s' drives and is also %s: a car closes no ground and kills only "
+			push_error("event '%s' drives and is also %s: a car closes no ground and ends the day only "
 					% [_id, "an obstruction" if obstructs_within() > 0.0 else "a place that ends the day"]
-					+ "in front of it")
+					+ "where she touches it")
 			return false
 			# Its warning is the crowd car's contract, the horn of the road she is on
 			# (`Tuning.car_horn_time()`) in seconds of its own travel ahead of the strike whatever its

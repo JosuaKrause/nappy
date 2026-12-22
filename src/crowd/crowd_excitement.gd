@@ -5,7 +5,7 @@ extends ExcitementSource
 ## `CrowdAgent` as its private `_excitement` (handed out by `CrowdAgent.mood()`): what is a crowd body's own and nothing else — its field (the same
 ## falloff as an event's, so the crowd and the events are the same kind of quantity to the baby, plus
 ## the jolt a contact or a horn leaves, which it keeps), its own clock, how far it can reach, the
-## walls of the map it walks, whether a car's strike box lies ahead of her, and its caret keyed on
+## walls of the map it walks, whether a car would touch her with its front or its side, and its caret keyed on
 ## its clock.
 ##
 ## **Not cached the way an event's present rate is.** A crowd body's position and jolt are written

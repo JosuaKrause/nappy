@@ -730,8 +730,8 @@ const CAR_JUNCTION_SIGHT := 200.0
 ## a car taking the same corner at its 130px/s cruise is through it in 0.39s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
 ## StreetLattice.tightest_turn()` is 112px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
-## never asked to corner harder than it can brake. It is also well over `CAR_STRIKE_MIN_SPEED`, so a
-## turning car is still a lethal one and a junction is not a safe place to stand.
+## never asked to corner harder than it can brake. A turning car is
+## a lethal one, as any that moves, and a junction is not a safe place to stand.
 ##
 ## **A car does not always reach it.** The approach eases from the moment the car knows it is
 ## turning, at `CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`, and what it knows is bounded by `LaneMover.lookahead()` —
