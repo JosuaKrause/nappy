@@ -1220,9 +1220,9 @@ func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, inde
 ## side of it with it. Measured before this rule: five of forty-six cars parked in a box at any
 ## instant and over half the traffic stationary.
 ##
-## `gap_ahead()` is to the car in front in this car's own lane, so the room it needs is the distance
-## to the box, plus the box, plus a car's length of road beyond it. `distance` is the car's own
-## `distance_to_junction()`, which its caller has already read.
+## The room behind the car in front is `CarStrategy.has_room_past_a_box()`'s answer, the one a car put
+## down in a box is asked too. `distance` is the car's own `distance_to_junction()`, which its caller
+## has already read.
 func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 	var box := _map.lattice().cross_streets(agent.travelling_vertically()).width_px()
 	var far_side := distance + box
@@ -1234,12 +1234,7 @@ func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 	var needed := far_side + Tuning.CAR_GAP_MIN
 	if agent.lane().strategy().road_before_a_figure(needed + agent.nose()) < needed:
 		return false
-	if agent.lane().gap_ahead() == INF:
-		return true
-	var room := agent.lane().gap_ahead()
-	if room >= far_side:
-		room += agent.lane().leader_speed() * Tuning.CAR_HEADWAY_TIME
-	return room >= far_side + Tuning.CAR_GAP_MIN
+	return CarStrategy.has_room_past_a_box(far_side, agent.lane().gap_ahead(), agent.lane().leader_speed())
 
 ## Two cars from crossing arms that have ended up in the same box anyway.
 ##
