@@ -5,12 +5,15 @@ extends RefCounted
 ## - `looks first`: she waits at the curb for a gap long enough to cross in, then walks straight over;
 ## - `heeds the horn`: she steps off without looking, and walks to the nearer curb when a car sounds its horn at her;
 ## - `never looks`: straight over whatever comes, which nobody owes her a crossing for;
-## - `at the crosswalk`: she waits two seconds at the curb of a crosswalk and walks over it;
+## - `at the crosswalk`: she waits two seconds at the curb of a crosswalk of a street that gives way, and walks over it;
+## - `at the light`: at a crosswalk of the main road, whose cars stop for the light alone, she sets off as it turns for her;
 ## - `along the curb`: down the sidewalk with her middle 2px from its edge.
 ##
 ## One `HONEST_WALK_JSON` line a city, day and way: `tries`, `struck`, `over` (got across, or to the end), `stuck` (neither
 ## in `TRY_SECONDS`), and `through`: the ticks a car stood or drove on her ground with nothing happening. `PROBE_SEEDS`,
-## `PROBE_DAYS` and `PROBE_WAYS` (comma-separated) choose the cities, days and ways. Cars that stand stop her where the code has them solid.
+## `PROBE_DAYS` and `PROBE_WAYS` (comma-separated) choose the cities, days and ways, `PROBE_TRIES` the tries of each. Cars
+## that stand stop her where the code has them solid, and she walks round them, behind them first. Every strike has a
+## `HONEST_WALK_STRIKE` line with the car and its street, and every stuck try a `HONEST_WALK_STUCK` one.
 ##
 ## Run it with `tools/test.sh probes/speckled_wombat_honest_walks.gd`.
 
@@ -19,7 +22,7 @@ const STEP := 1.0 / 30.0
 const WARMUP := 240
 const TRIES := 12
 const TRY_SECONDS := 25.0
-const WAYS: Array[String] = ["looks first", "heeds the horn", "never looks", "at the crosswalk", "along the curb"]
+const WAYS: Array[String] = ["looks first", "heeds the horn", "never looks", "at the crosswalk", "at the light", "along the curb"]
 const RUN_SEED := 2
 ## A car's ground: half its spine and the radius round it.
 const SPINE := 11.0
@@ -27,6 +30,11 @@ const ROUND := 15.0
 
 var _horn_at_her := false
 var _strikes := 0
+var _map: CityMap
+var _signals: TrafficSignals
+## The junction whose crosswalk she walks over, and whether its light has been against her since she came.
+var _junction: Vector2i
+var _was_red := false
 var _solid := ResourceLoader.exists("res://src/vehicle_touch.gd")
 
 func run(t: TestRunner) -> void:
@@ -72,8 +80,10 @@ func _walks(city: City, her: Stroller, city_seed: int, day: int, way: String) ->
 	rng.seed = hash("honest-walks:%d:%d:%s" % [city_seed, day, way])
 	var tally := {"seed": city_seed, "day": day, "way": way, "tries": 0, "struck": 0, "over": 0, "stuck": 0, "through": 0}
 	var crowd := RunCity.crowd(city)
-	for i in TRIES:
-		var ends := _ends_of(city.map(), rng, way, i % 2 == 0)
+	_map = city.map()
+	_signals = city.traffic_signals()
+	for i in _listed("PROBE_TRIES", [TRIES])[0]:
+		var ends := _ends_of(city.map(), rng, way, i % 2 == 0 or way == "at the light")
 		var day_rng := RandomNumberGenerator.new()
 		day_rng.seed = rng.randi()
 		crowd.start_day(day, day_rng, ends[0])
@@ -95,11 +105,12 @@ func _try(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: String, tally:
 	_horn_at_her = false
 	var waits := 60 if way == "at the crosswalk" else 0
 	var goal := ends[1]
-	var set_off := way != "looks first"
+	var set_off := way != "looks first" and way != "at the light"
+	_was_red = false
 	for tick in int(TRY_SECONDS / STEP):
 		var here := her.global_position
 		if not set_off:
-			set_off = _has_a_gap(crowd, ends)
+			set_off = _has_a_gap(crowd, ends) if way == "looks first" else _the_light_turns_for_her()
 		var going := Vector2.ZERO
 		if way == "heeds the horn" and _horn_at_her and goal == ends[1]:
 			goal = ends[1] if here.distance_to(ends[1]) < here.distance_to(ends[0]) else ends[0]
@@ -109,12 +120,14 @@ func _try(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: String, tally:
 			going = here.direction_to(goal)
 			her._facing = going if going != Vector2.ZERO else her._facing
 			var next := here + going * minf(Tuning.WALK_SPEED * STEP, here.distance_to(goal))
-			if not (_solid and _into_a_standing_car(crowd, here, next)):
-				her.global_position = next
+			if _solid and _into_a_standing_car(crowd, here, next):
+				next = _round_the_car(crowd, here, line)
+			her.global_position = next
 		her.velocity = going * Tuning.WALK_SPEED
 		crowd._physics_process(STEP)
 		if _strikes > 0:
 			tally["struck"] += 1
+			_print_the_strike(crowd, her, ends, way, tick)
 			crowd._struck = false
 			return
 		if _nearest_gap(crowd, her.global_position, false) < -1.0:
@@ -123,6 +136,38 @@ func _try(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: String, tally:
 			tally["over"] += 1
 			return
 	tally["stuck"] += 1
+	print("HONEST_WALK_STUCK way=%s her=%s from=%s to=%s set_off=%s" % [way, her.global_position.round(), ends[0].round(),
+			ends[1].round(), set_off])
+
+## Whether the light by her crosswalk has just turned green for the arm she walks along.
+func _the_light_turns_for_her() -> bool:
+	var green := _signals.green_for(_junction, false)
+	_was_red = _was_red or not green
+	return green and _was_red
+
+## A step along the side of the car that stands in her way, toward its back where that is free, or none.
+func _round_the_car(crowd: Crowd, here: Vector2, line: Vector2) -> Vector2:
+	var nearest: CrowdAgent = null
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and (nearest == null
+				or agent.global_position.distance_to(here) < nearest.global_position.distance_to(here)):
+			nearest = agent
+	var aside := line.orthogonal() * (-1.0 if line.orthogonal().dot(nearest.heading()) > 0.0 else 1.0)
+	for way: Vector2 in [aside, -aside]:
+		var next := here + way * Tuning.WALK_SPEED * STEP
+		if not _into_a_standing_car(crowd, here, next):
+			return next
+	return here
+
+func _print_the_strike(crowd: Crowd, her: Stroller, ends: Array[Vector2], way: String, tick: int) -> void:
+	var car := crowd.car_that_struck_her()
+	if car == null:
+		return
+	var vertical := car.travelling_vertically()
+	var kind := _map.street_kind_at(vertical, _map.world_to_tile(car.global_position))
+	print("HONEST_WALK_STRIKE way=%s tick=%d crosses=%s car_street=%s speed=%.0f turning=%s her=%s from=%s to=%s car=%s heading=%s" % [way,
+			tick, "across" if absf(ends[0].x - ends[1].x) > 1.0 else "along", GameEnums.StreetKind.keys()[kind], car.speed(),
+			car.is_turning(), her.global_position.round(), ends[0].round(), ends[1].round(), car.global_position.round(), car.heading()])
 
 func _into_a_standing_car(crowd: Crowd, here: Vector2, next: Vector2) -> bool:
 	var gap := _nearest_gap(crowd, next, true)
@@ -161,18 +206,22 @@ func _has_a_gap(crowd: Crowd, ends: Array[Vector2]) -> bool:
 func _ends_of(map: CityMap, rng: RandomNumberGenerator, way: String, vertical: bool) -> Array[Vector2]:
 	var streets := map.lattice().streets(vertical)
 	var others := map.lattice().streets(not vertical)
-	for attempt in 200:
+	for attempt in 2000:
 		var street := rng.randi_range(2, 8)
 		var block := rng.randi_range(2, 7)
 		var from := others.end_px(block)
 		var to := others.start_px(block + 1)
-		var along := lerpf(from, to, 0.5) if way != "at the crosswalk" else _crosswalk(map, vertical, streets, others, street, block)
+		var along := lerpf(from, to, 0.5) if not way.begins_with("at the") else _crosswalk(map, vertical, streets, others, street, block)
 		var low := streets.start_px(street) + streets.sidewalk_px()
 		var high := streets.end_px(street) - streets.sidewalk_px()
 		var middle := map.world_to_tile(_at(vertical, along, streets.middle_px(street)))
 		if along == INF or map.street_kind(vertical, street, middle.y if vertical else middle.x) == GameEnums.StreetKind.PEDESTRIAN \
 				or not (Tile.is_road(map.tile_at(middle)) or map.is_crossing(middle)):
 			continue
+		var on_the_main_road := map.street_kind(vertical, street, middle.y if vertical else middle.x) == GameEnums.StreetKind.MAIN
+		if (way == "at the crosswalk" and on_the_main_road) or (way == "at the light" and not on_the_main_road):
+			continue
+		_junction = Vector2i(street, block) if vertical else Vector2i(block, street)
 		if way == "along the curb":
 			return [_at(vertical, from + 20.0, low - 2.0), _at(vertical, to - 20.0, low - 2.0)]
 		return [_at(vertical, along, low - 24.0), _at(vertical, along, high + 24.0)]
