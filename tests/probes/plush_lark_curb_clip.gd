@@ -5,21 +5,21 @@ extends RefCounted
 ## frames of the clip's first and last and of her step, how many cars stood within `NEAR` px of her and how many
 ## went by her in the traffic's turn, so a crosswalk with traffic can be found headless before one is drawn.
 ##
-## Not a suite: it draws rather than asserts. `CLIP_AT` is which crosswalk, counted from her door (0 the nearest):
+## Not a suite: it draws rather than asserts. `CLIP_AT` is which crosswalk, counted from her door (0 the nearest), and `CLIP_SETTLE`
+## how many seconds the traffic runs before she comes to the curb:
 ##
-##     CLIP_AT=2 godot --path . --resolution 1280x720 --write-movie <folder>/f.png --fixed-fps 60 \
+##     CLIP_AT=2 CLIP_SETTLE=16 godot --path . --resolution 1280x720 --write-movie <folder>/f.png --fixed-fps 30 \
 ##             res://tests/tests.tscn -- probes/plush_lark_curb_clip.gd
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
 const SEED := 4242
-const DAY := 1
+## Not day 1, whose first streets are kept free of cars.
+const DAY := 2
 const NEAR := 220.0
-const TICK := 1.0 / 60.0
-## How long the day's traffic runs with her a block's length behind the curb, before she comes to it.
-const SETTLE := 6.0
+const TICK := 1.0 / 30.0
 ## How long into the second wait she starts to cross.
-const LOOKS := 2.0
+const LOOKS := 3.0
 
 var _main: Node
 var _crowd: Crowd
@@ -28,16 +28,21 @@ var _her: Stroller
 func run(t: TestRunner) -> void:
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
 	var booted: Boot.Booted = await seat.boot(t, "user://plush_lark_curb_clip.json",
-			["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause"])
+			["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"])
 	_main = booted.main
+	await Boot.press_title(t, _main)
+	await Boot.wait_out_her_door(t, _main)
 	var city := Boot.city(_main)
 	_crowd = RunCity.crowd(city)
+	EventBus.hard_fail_triggered.connect(func(why: String) -> void: print("CLIP the day is lost: ", why))
 	_her = Boot.player(_main)
-	var ends := _crosswalks(city.map())[int(OS.get_environment("CLIP_AT"))]
+	var all := _crosswalks(city.map())
+	print("CLIP the nearest crosswalks: ", all.slice(0, 6).map(func(one: PackedVector2Array) -> Vector2: return one[0]))
+	var ends := all[int(OS.get_environment("CLIP_AT"))]
 	var over := (ends[1] - ends[0]).normalized()
 	# Against the wall she is waited for by nobody, so the street has its ordinary traffic when she comes to the curb.
 	_her.reset_at(ends[0] - over * 22.0, over)
-	await _pass(t, SETTLE)
+	await _pass(t, float(OS.get_environment("CLIP_SETTLE")))
 	print("CLIP begins %d at %s" % [Engine.get_frames_drawn(), ends[0]])
 	_her.reset_at(ends[0], over)
 	await _pass(t, CrosswalkWish.HOLDS_SECONDS)
@@ -95,7 +100,7 @@ func _crosswalks(map: CityMap) -> Array[PackedVector2Array]:
 			for vertical: bool in [true, false]:
 				var across := Vector2i.RIGHT if vertical else Vector2i.DOWN
 				if map.street_kind_at(vertical, tile) != GameEnums.StreetKind.ORDINARY or map.is_crossing(tile - across) \
-						or not map.is_driveable_at(vertical, tile) or not map.is_walkable(tile - across):
+						or not map.is_driveable_at(vertical, tile) or map.tile_at(tile - across) != GameEnums.TileType.SIDEWALK:
 					continue
 				var end := tile
 				while map.is_crossing(end):
