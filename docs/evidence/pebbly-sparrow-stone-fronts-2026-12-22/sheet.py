@@ -210,7 +210,8 @@ def main():
     sheet([whole[1:3], whole[3:]], 2, "The same, twice as large").save(options.out / "mixes-large.png")
     walls = {"yellow": YELLOW, "red": RED, "brown": BROWN}
     rows = [[(front(plan, brick=brick, floors=2, bays=4, stone=min(plan.stone, 1), posters=(),
-                    cells={(0, 1): plan.cells.get((0, 1), R), (3, 1): plan.cells.get((3, 1), P)}), f"{words[0]}  {color}")
+                    cells={(0, 1): plan.cells.get((0, 1), R), (3, 1): plan.cells.get((3, 1), P)}),
+              f"{words[0]}  {color}")
              for color, brick in walls.items()] for words, plan in MIXES.items()]  # fmt: skip
     sheet(rows, 1, "On the three bricks, four bays wide").save(options.out / "on-three-bricks.png")
     if options.burnt:

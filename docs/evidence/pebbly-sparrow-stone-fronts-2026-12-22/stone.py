@@ -9,13 +9,14 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
 The wall, the light and the camera are those of `azure-lynx-all-the-fronts-2026-12-19`, run from there and changed in
 nothing. DIR gets NAME.png at the game's size, and with `--fine FOLDER` FOLDER/NAME.png eight times finer with the wall
-it was rendered in. With no `--only` it gets `places_stone.json` too: where each part's ground point is on its picture
+it was rendered in, and `places_stone.json`: where each part's ground point is on its picture
 and how many bays it takes, in the form of `places.json`.
 
 One unit is 4 cm and one pixel across. x runs east from the middle of a part, y into the house, z up.
 """
 
 import argparse
+import itertools
 import json
 import math
 import sys
@@ -32,7 +33,6 @@ import kit  # noqa: E402
 import make  # noqa: E402
 from drawing import C, Picture, Renders, Scene, blend, save, smaller, up  # noqa: E402
 from fronts import BAY, BEYOND, BRASS, BRASS_DARK, IRON, STEP, STONE, STONE_DARK, across, boards, room  # noqa: E402
-from kit import slab  # noqa: E402
 from shut import CHAR, CHAR_DARK, CHAR_LIGHT, RAW  # noqa: E402
 
 TAU = math.tau
@@ -76,7 +76,7 @@ def arched(scene, half, spring, reach, top, y0, y1, color, n=20):
     for side in (-1, 1):
         prism(scene, [(side * half, 0), (side * reach, 0), (side * reach, top), (side * half, top)], y0, y1, color)
     points = arc((0, spring), half, 180, 0, n)
-    for (a, low), (b, next_low) in zip(points, points[1:], strict=False):
+    for (a, low), (b, next_low) in itertools.pairwise(points):
         prism(scene, [(a, low), (b, next_low), (b, top), (a, top)], y0, y1, color)
 
 
@@ -276,7 +276,7 @@ def surround(pointed):
             FIELD,
         )
         cuts = (-19.0, -11.4, -4.0, 4.0, 11.4, 19.0)
-        for k, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False)):
+        for k, (a, b) in enumerate(itertools.pairwise(cuts)):
             scene.thing(3, 2)
             key = k == 2
             z = head + (9.4 if key else 7.4 if k in (1, 3) else 3.4)
@@ -614,7 +614,8 @@ def framed_above(scene, middle, burnt=False):
     prism(scene, [(-25.0, head), (25.0, head), (0, head + 9.0)], -3.4, 0.5, FIELD)
     scene.thing(4, 2)
     for side in (-1, 1):
-        prism(scene, [(side * 28.4, head - 0.4), (0, head + 7.8), (0, head + 10.8), (side * 28.4, head + 2.4)], -6.0, 0.5,
+        slope = [(side * 28.4, head - 0.4), (0, head + 7.8), (0, head + 10.8), (side * 28.4, head + 2.4)]
+        prism(scene, slope, -6.0, 0.5,
               LIGHTER)  # fmt: skip
     scene.thing(1, 1)
     scene.turned_out((0, -3.4, head + 3.4), [(1.7, 0), (1.7, 0.9), (0.8, 1.4)], LIGHTER, 12)
@@ -766,29 +767,40 @@ def several(build, holes, bays=1, rows=240):
 
 
 for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
-    PARTS[f"base{_end}"] = (several(lambda s, b=_of(rounded_foot): b(s, MIDDLE), []), 0, -4, (64, 16), 0, 1)
-    PARTS[f"stone_ledge{_end}"] = (several(lambda s, b=_of(ledge): b(s, MIDDLE), []), 0, 54, (64, 20), 0, 1)
-    PARTS[f"balustrade{_end}"] = (several(lambda s, b=_of(balustrade): b(s, MIDDLE), []), 0, 52, (64, 28), 0, 1)
+    _foot, _ledge, _rail, _horns, _roundel = map(_of, (rounded_foot, ledge, balustrade, horns, roundel))
+    PARTS[f"base{_end}"] = (several(lambda s, b=_foot: b(s, MIDDLE), []), 0, -4, (64, 16), 0, 1)
+    PARTS[f"stone_ledge{_end}"] = (several(lambda s, b=_ledge: b(s, MIDDLE), []), 0, 54, (64, 20), 0, 1)
+    PARTS[f"balustrade{_end}"] = (several(lambda s, b=_rail: b(s, MIDDLE), []), 0, 52, (64, 28), 0, 1)
     for _side, _name in ((-1, "west"), (1, "east")):
         _build = _of(corner(_side))
         PARTS[f"quoins_{_name}{_end}"] = (several(lambda s, b=_build: b(s, 0), []), 0, 64, (16, 64), 64, 0)
     for _name, _build in (("round", surround(False)), ("pointed", surround(True)), ("garland", garlanded)):
-        _made = several(lambda s, b=_of(_build): b(s, MIDDLE), [WINDOW_AT])
+        _blocks = _of(_build)
+        _made = several(lambda s, b=_blocks: b(s, MIDDLE), [WINDOW_AT])
         PARTS[f"surround_{_name}{_end}"] = (_made, 0, 72, (64, 72), 64, 1)
-    PARTS[f"relief_horns{_end}"] = (several(lambda s, b=_of(horns): b(s, MIDDLE), [HORNS_HOLE]), 0, 76, (64, 48), 64, 1)
-    PARTS[f"relief_roundel{_end}"] = (several(lambda s, b=_of(roundel): b(s, MIDDLE), []), 0, 76, (64, 48), 64, 1)
+    PARTS[f"relief_horns{_end}"] = (several(lambda s, b=_horns: b(s, MIDDLE), [HORNS_HOLE]), 0, 76, (64, 48), 64, 1)
+    PARTS[f"relief_roundel{_end}"] = (several(lambda s, b=_roundel: b(s, MIDDLE), []), 0, 76, (64, 48), 64, 1)
     for _name, (_build, _holes, _high) in ENTRANCES.items():
         _made = burnt_entrance(_build) if _end else _build
         _cut = [(a + BAY, b + BAY, c, d) for a, b, c, d in _holes]
         PARTS[f"{_name}{_end}"] = (several(lambda s, b=_made: b(s, BAY), _cut, 2), 8, -12, (112, _high), 0, 2)
 
 
-def ground_point(name):
-    """Where the part's ground point lies on its picture, from the picture's top left corner."""
-    if name.startswith("stone_wall"):
-        return [0, FLOOR]
-    _build, west, foot, size, row, _bays = PARTS[name]
-    return [-west, size[1] + foot - row]
+def places(names):
+    """Where each part stands, from its model: its ground point on its picture, how many bays it takes, and an
+    entrance's door as a hole of the wall. The window over an entrance or in a surround is a part of its own."""
+    rows = []
+    for name in sorted(names):
+        place = {"ground_point": [0, FLOOR], "bays": 4, "openings": []}
+        if name in PARTS:
+            _build, west, foot, size, row, bays = PARTS[name]
+            place = {"ground_point": [-west, size[1] + foot - row], "bays": bays, "openings": []}
+        whole = name.removesuffix("_burnt")
+        if whole in ENTRANCES:
+            a, b, low, high = ENTRANCES[whole][1][0]
+            place["openings"] = [[round(v, 2) for v in (a + BAY, -high * C, b - a, (high - low) * C)]]
+        rows.append(f" {json.dumps(name)}: {json.dumps(place)}")
+    return "{\n" + ",\n".join(rows) + "\n}\n"
 
 
 def main():
@@ -821,13 +833,8 @@ def main():
         if options.fine:
             save(whole, options.fine / f"{name}.png")
         print("made", name, flush=True)
-    if not options.only:
-        rows = (
-            f' "{name}": {json.dumps({"ground_point": ground_point(name), "bays": 4 if name in walls else PARTS[name][5]})}'
-            for name in sorted(names)
-        )
-        (options.out / "places_stone.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")
-        print("made places_stone.json", flush=True)
+    (options.out / "places_stone.json").write_text(places([*walls, *PARTS]))
+    print("made places_stone.json", flush=True)
 
 
 if __name__ == "__main__":

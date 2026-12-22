@@ -6,7 +6,8 @@ extends RefCounted
 ## room for it, and what the parts settle about laying them holds in their pictures.
 ##
 ## **A ground point, a width and an opening are held twice**, so that neither a number nor a picture moves
-## alone: to `places.json`, which the render writes from the models beside the pictures, and to the pixels.
+## alone: to `places.json` and `places_stone.json`, which the render writes from the models beside the
+## pictures, and to the pixels.
 ##
 ## It reads the folder, the region table and the pictures, and builds no game object.
 
@@ -36,6 +37,9 @@ func run(t: TestRunner) -> void:
 	_test_what_is_laid_over_the_ledge(t)
 	_test_a_house_cuts_what_it_lays_at_its_ends(t)
 	_test_what_stands_behind_a_landing_leaves_it_free(t)
+	_test_a_surround_covers_the_windows_own_stone(t)
+	_test_an_entrance_reaches_the_window_over_it(t)
+	_test_smooth_stone_joins_what_is_beside_it(t)
 
 ## Every part there is, by asking the table for each in turn.
 func _every_part() -> Array[CityKit.Part]:
@@ -58,6 +62,7 @@ func _every_part() -> Array[CityKit.Part]:
 			parts.append(CityKit.her_door(burnt, on_the_ground, true))
 		parts.append(CityKit.her_garden(burnt))
 		parts.append_array(_strips(burnt))
+		parts.append_array(_stone(burnt))
 	for which: CityKit.Sheet in CityKit.Sheet.values():
 		parts.append(CityKit.sheet(which))
 		for tear in CityKit.TEARS:
@@ -68,6 +73,25 @@ func _every_part() -> Array[CityKit.Part]:
 			for on: CityKit.Ground in CityKit.Ground.values():
 				parts.append(CityKit.sprayed(which, pair, on))
 	return parts
+
+## The stone of a public building's front.
+func _stone(burnt: bool) -> Array[CityKit.Part]:
+	var stone: Array[CityKit.Part] = [CityKit.smooth_stone(burnt), CityKit.corner_stones(false, burnt),
+			CityKit.corner_stones(true, burnt)]
+	stone.append_array(_stone_strips(burnt))
+	for which: CityKit.Entrance in CityKit.Entrance.values():
+		stone.append(CityKit.entrance(which, burnt))
+	for which: CityKit.Surround in CityKit.Surround.values():
+		stone.append(CityKit.surround(which, burnt))
+	for which: CityKit.BayRelief in CityKit.BayRelief.values():
+		stone.append(CityKit.bay_relief(which, burnt))
+	return stone
+
+func _stone_strips(burnt: bool) -> Array[CityKit.Part]:
+	var strips: Array[CityKit.Part] = []
+	for which: CityKit.StoneStrip in CityKit.StoneStrip.values():
+		strips.append(CityKit.stone_strip(which, burnt))
+	return strips
 
 func _doors() -> Array[CityKit.Part]:
 	var doors: Array[CityKit.Part] = []
@@ -116,10 +140,14 @@ func _test_parts_and_pictures_are_the_same_set(t: TestRunner, parts: Array[CityK
 ## The numbers the render wrote from the models, by part: in px, its ground point on its picture, how many
 ## bays it is modelled in, and its openings from the ground point.
 func _models_places() -> Dictionary:
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(FOLDER + "/places.json")) != OK:
-		return {}
-	return json.data
+	var places := {}
+	for file: String in ["places.json", "places_stone.json"]:
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(FOLDER.path_join(file))) != OK:
+			return {}
+		var written: Dictionary = json.data
+		places.merge(written)
+	return places
 
 func _test_the_table_has_the_models_numbers(t: TestRunner, parts: Array[CityKit.Part]) -> void:
 	var places := _models_places()
@@ -223,6 +251,14 @@ func _body_of(part: CityKit.Part) -> Rect2:
 		"cornice": Rect2(0.0, -6.0, 64.0, 9.0),  # over the wall's head, and 3 px down it
 		"pipe": Rect2(5.0, -64.0, 6.0, 68.0), "pipe_on": Rect2(5.0, -64.0, 6.0, 64.0),
 		"edge": Rect2(0.0, -64.0, 1.0, 64.0),
+		"stone_wall": Rect2(0.0, -64.0, 256.0, 64.0), "base": Rect2(0.0, -8.0, 64.0, 9.0),
+		"stone_ledge": Rect2(0.0, -67.0, 64.0, 10.0), "balustrade": Rect2(0.0, -75.0, 64.0, 19.0),
+		"quoins_west": Rect2(0.0, -64.0, 15.0, 64.0), "quoins_east": Rect2(1.0, -64.0, 15.0, 64.0),
+		"entrance_vase": Rect2(23.0, -89.0, 82.0, 91.0), "entrance_framed": Rect2(20.0, -128.0, 88.0, 130.0),
+		"entrance_face": Rect2(28.0, -84.0, 72.0, 86.0),
+		"surround_round": Rect2(4.0, -64.0, 56.0, 52.0), "surround_pointed": Rect2(5.0, -64.0, 54.0, 52.0),
+		"surround_garland": Rect2(9.0, -68.0, 46.0, 56.0),
+		"relief_horns": Rect2(8.0, -53.0, 48.0, 35.0), "relief_roundel": Rect2(11.0, -56.0, 42.0, 43.0),
 		"her_steps": Rect2(0.0, -63.0, 64.0, 63.0),
 		"her_garden_west": Rect2(0.0, -99.0, 128.0, 99.0), "her_garden_east": Rect2(0.0, -75.0, 128.0, 75.0),
 		"her_gardens_shadow": Rect2(-11.0, -43.0, 331.0, 74.0),
@@ -249,7 +285,7 @@ func _test_what_fills_the_wall_fits_the_grid(t: TestRunner, parts: Array[CityKit
 				"a shop takes the bays the grid gives a shop")
 
 func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
-	var strips := _strips(false) + _strips(true)
+	var strips := _strips(false) + _strips(true) + _stone_strips(false) + _stone_strips(true)
 	for part: CityKit.Part in strips:
 		var drawn := _drawn(part)
 		t.check(drawn.position.x == 0.0 and drawn.size.x == CityKit.BAY,
@@ -290,6 +326,9 @@ func _test_the_bare_wall_is_bare(t: TestRunner) -> void:
 	var parts: Array[CityKit.Part] = _doors() + _ground_floor_windows()
 	parts.append_array([CityKit.portico(), CityKit.portico(true), CityKit.portico(true, true),
 			CityKit.her_door(false, false)])
+	for part in _stone(false) + _stone(true):
+		if part.bare_west() > 0.0:
+			parts.append(part)
 	for part: CityKit.Part in parts:
 		var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
 		var wide := roundi(part.bays() * CityKit.BAY)
@@ -423,3 +462,95 @@ func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
 	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_FLOWERS,
 			CityKit.WindowLook.LIT_FLOWERS]:
 		t.check(not CityKit.stands_behind_an_escape(look), "nothing on a sill stands in the way out to the landing")
+
+## **A surround covers a window's own lintel and sill and nothing else of it**: of a plain window no solid pixel
+## beside the opening is left in sight, and a look that may stand in one is beside its opening the plain window to the
+## pixel. One that may not has something there that the stone would cut: flowers, a machine, planks.
+func _test_a_surround_covers_the_windows_own_stone(t: TestRunner) -> void:
+	for on_the_ground: bool in [false, true]:
+		for burnt: bool in [false, true]:
+			var plain := CityKit.window(CityKit.WindowLook.BURNT if burnt else CityKit.WindowLook.DARK_PLANT, on_the_ground)
+			for which: CityKit.Surround in CityKit.Surround.values():
+				t.check(_left_in_sight(plain, CityKit.surround(which, burnt)) == 0,
+						"%s covers the stone of %s" % [_name_of(CityKit.surround(which, burnt)), _name_of(plain)])
+				t.check(CityKit.surround(which, burnt).goes_over_the_ledge() == plain.goes_over_the_ledge(),
+						"and is laid where its window is, before the ledge or after it")
+		for look: CityKit.WindowLook in CityKit.WindowLook.values():
+			if look >= CityKit.WindowLook.BURNT:
+				continue
+			var beside := _differs_beside(CityKit.window(look, on_the_ground),
+					CityKit.window(CityKit.WindowLook.DARK_PLANT, on_the_ground))
+			if CityKit.stands_in_a_surround(look):
+				t.check(beside == 0, "%s has nothing a surround would cut" % _name_of(CityKit.window(look, on_the_ground)))
+			elif not on_the_ground:
+				t.check(beside > 0, "%s has" % _name_of(CityKit.window(look, false)))
+	for look: CityKit.WindowLook in [CityKit.WindowLook.SEALED, CityKit.WindowLook.TALL_DARK,
+			CityKit.WindowLook.TALL_LIT, CityKit.WindowLook.TALL_BURNT, CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE]:
+		t.check(not CityKit.stands_in_a_surround(look), "no tall window and not the neighbor's in a surround")
+
+## The places of a window's picture beside its opening, from its ground point, where it has its stone at all. The 2 px
+## right round the opening are the joint, where a shutter's hinges are.
+func _beside_the_opening(window: CityKit.Part) -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	var hole := window.openings()[0].grow(2.0)
+	for row in range(roundi(hole.position.y) - 7, roundi(hole.end.y) + 8):
+		for column in roundi(CityKit.BAY):
+			if not hole.has_point(Vector2(column, row)):
+				places.append(Vector2(column, row))
+	return places
+
+## How many solid px of a window beside its opening the stone over it leaves in sight. Soot is no stone.
+func _left_in_sight(window: CityKit.Part, stone: CityKit.Part) -> int:
+	var under := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(window)])
+	var over := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(stone)])
+	var left := 0
+	for place in _beside_the_opening(window):
+		var pixel := under.get_pixelv(Vector2i(place + window.ground_point()))
+		if pixel.a8 >= SURE and pixel.v > 0.2 and over.get_pixelv(Vector2i(place + stone.ground_point())).a8 < SURE:
+			left += 1
+	return left
+
+## How many px of a window beside its opening are another color than the plain window's.
+func _differs_beside(window: CityKit.Part, plain: CityKit.Part) -> int:
+	var one := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(window)])
+	var other := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(plain)])
+	var differ := 0
+	for place in _beside_the_opening(window):
+		var a := one.get_pixelv(Vector2i(place + window.ground_point()))
+		var b := other.get_pixelv(Vector2i(place + plain.ground_point()))
+		if a.a8 >= SURE and maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))) > 0.12:
+			differ += 1
+	return differ
+
+## **No wall is bare between a way in and the window that belongs to it**: the window is on the middle of its two bays,
+## on the floor over it, and the stone goes up to the window's sill at least. The door is as wide as a house's.
+func _test_an_entrance_reaches_the_window_over_it(t: TestRunner) -> void:
+	var sill := CityKit.window(CityKit.WindowLook.DARK_PLANT, false).openings()[0].end.y
+	for burnt: bool in [false, true]:
+		for which: CityKit.Entrance in CityKit.Entrance.values():
+			var entrance := CityKit.entrance(which, burnt)
+			var middle := entrance.bays() * CityKit.BAY * 0.5
+			t.check(entrance.window_place().x + CityKit.BAY * 0.5 == middle
+					and entrance.openings()[0].get_center().x == middle, "%s and its window share a middle" % _name_of(entrance))
+			t.check(_reach_of(entrance, SURE).position.y <= entrance.window_place().y + sill, "with no wall between them")
+			t.check(entrance.openings()[0].size.x >= CityKit.door(CityKit.Door.GREEN).openings()[0].size.x,
+					"and its door is no narrower than a house's")
+	t.check(CityKit.portico().window_place() == Vector2.INF, "a portico has no window of its own")
+
+## The corner's stones leave a plain window's own stone free and are where nothing wider stands, and a line where the
+## brick begins ends under the sill of the windows over it.
+func _test_smooth_stone_joins_what_is_beside_it(t: TestRunner) -> void:
+	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, false)
+	var wide := 5.0 * CityKit.BAY
+	for burnt: bool in [false, true]:
+		var west := _on_a_house(CityKit.corner_stones(false, burnt), CityKit.corner_stones(false, burnt).at_the_end(false, wide), wide)
+		var east := _on_a_house(CityKit.corner_stones(true, burnt), CityKit.corner_stones(true, burnt).at_the_end(true, wide), wide)
+		t.check(west.position.x == 0.0 and east.end.x == wide and west.size.x == east.size.x,
+				"the corner's stones stand on a house's two ends")
+		t.check(_reach_of(CityKit.corner_stones(false, burnt), SURE).end.x <= window.bare_west()
+				and CityKit.stands_beside_corner_stones(window), "and leave a window its place")
+		for which: CityKit.Surround in CityKit.Surround.values():
+			t.check(not CityKit.stands_beside_corner_stones(CityKit.surround(which, burnt)), "but no surround")
+		for which: CityKit.StoneStrip in [CityKit.StoneStrip.CORNICE, CityKit.StoneStrip.BALUSTRADE]:
+			t.check(_reach_of(CityKit.stone_strip(which, burnt), SURE).position.y + CityKit.FLOOR
+					>= _reach_of(window, SURE).end.y - 1.0, "the line where the brick begins ends under the windows")

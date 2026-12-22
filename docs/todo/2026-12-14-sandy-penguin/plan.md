@@ -1224,3 +1224,25 @@ the reasons for the fire escape's, and `assembled.gd` in
   should go out. that actually applies also to the escape sequence" (PLAYTEST-119). The windows are the dark ones, as
   today, and every door, hers and every shop are asked for `dark` (`CityKit.door()`, `shop()`, `her_door()`); what has
   no light answers with its own picture. `Building.switch_power()` is where a house hears of it.
+
+### The stone of a public building
+
+Each of these is one variant among others and never the rule for all; a public building may keep the portico and brick from
+the ground (inbox #2631 in grassy-walrus). `docs/evidence/pebbly-sparrow-stone-fronts-2026-12-22/sheet.py` lays four fronts
+by these rules.
+
+- **Smooth stone** (`CityKit.smooth_stone()`) goes on the bricks of the ground floor, or of the lowest two floors where the
+  building has three. With it go the round foot in the place of the plinth, and at its uppermost floor the cornice or the
+  balustrade in the place of the band. Between two floors of stone runs no band.
+- **Corner stones** stand on the stone's floors at both ends, after the wall and before the windows, and where they stand no
+  rain pipe does. In the bay beside them stands only what `stands_beside_corner_stones()` allows: a plain window, no surround.
+- **An entrance** (`CityKit.entrance()`) takes the portico's place and its two bays, on a building of two floors or more. The
+  window over it is laid at `Part.window_place()`, with the other windows of its floor, and the entrance after the ledge. The
+  one under a face has a heavy surround round that window, laid between the two.
+- **A surround** is laid right after its window, before the ledge on a whole building and after it on a burnt one, round
+  a window `stands_in_a_surround()` allows. The one with a garland is for a floor with smooth stone over it.
+- **A relief in a bay** stands in a window's place.
+- **Posters** hang on smooth stone as on brick, by the same rule (`a_sheet_fits_between()`): on the line between two plain
+  windows, and between an entrance and a plain window. Beside a surround or a relief there is no room for one.
+- **What stands on the sidewalk** is an entrance's step and the round foot, 4 to 5 px out of the wall, as far as the portico's
+  step today. The balcony stands 13 px out, 3.6 m over the ground, and takes no ground.

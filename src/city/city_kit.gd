@@ -64,6 +64,19 @@ enum Sheet { LEADER, RULES, CURFEW, UNIFORM, WANTED, WANTED_CROSSED }
 ## over a sheet is two pictures, what it lies on beside the sheet and `PAPER` over it.
 enum Ground { WALL, SHUTTER, BOARDS, PAPER }
 
+## What runs along a wall of smooth stone, a bay at a time: the round course at its foot, and one of two lines
+## where the brick begins over it, a cornice or a balustrade.
+enum StoneStrip { ROUND_FOOT, CORNICE, BALUSTRADE }
+## The ways into a public building that belong to the window over them: an arched door under a round gable that is
+## broken in its middle, a vase in the gap; a low portico that carries a frame round the window; an arch under a
+## woman's face, with a small balcony before the window.
+enum Entrance { WITH_A_VASE, FRAMING_THE_WINDOW, UNDER_A_FACE }
+## The stone laid round a window: heavy blocks that reach into the wall, under a round or a pointed gable, or a frame
+## under a carved garland, which rises over its floor.
+enum Surround { ROUND, POINTED, GARLAND }
+## What is carved in a bay without a window: two horns of plenty on a sunk panel, a winged figure in a ring.
+enum BayRelief { HORNS_OF_PLENTY, WINGED_FIGURE }
+
 ## The ways a sheet is torn.
 const TEARS := 3
 
@@ -77,6 +90,7 @@ class Part extends RefCounted:
 	var _bare_east := 0.0
 	var _sheets: Array[Vector2] = []
 	var _sign := Vector2.INF
+	var _window := Vector2.INF
 	var _over_the_ledge := true
 	var _from_the_west_end := 0.0
 	var _from_the_east_end := 0.0
@@ -101,6 +115,11 @@ class Part extends RefCounted:
 	func with_places(sheets: Array[Vector2], sign_at := Vector2.INF) -> Part:
 		_sheets = sheets
 		_sign = sign_at
+		return self
+
+	## The part with the place of the window over it that belongs to it.
+	func with_a_window(window_at: Vector2) -> Part:
+		_window = window_at
 		return self
 
 	## The part laid before the roof's ledge, which covers it or throws its shade on it.
@@ -149,6 +168,11 @@ class Part extends RefCounted:
 	## `Vector2.INF` where none is.
 	func sign_place() -> Vector2:
 		return _sign
+
+	## Where the window that belongs to it stands, a part of its own laid before it: that window's ground point,
+	## on the floor over it and half a bay off the grid. `Vector2.INF` where none does.
+	func window_place() -> Vector2:
+		return _window
 
 	## Whether it is laid after the roof's ledge on the floor right under it: what stands out farther than the
 	## ledge, and a fire's soot, which runs out on it. A whole window, a pipe and the wall's stone go before.
@@ -202,6 +226,29 @@ const _SIGNS: Dictionary[GraffitiLook.Sign, String] = {
 }
 const _GROUNDS: Dictionary[Ground, String] = {
 	Ground.WALL: "wall", Ground.SHUTTER: "shutter", Ground.BOARDS: "boards", Ground.PAPER: "paper",
+}
+
+const _STONE_STRIPS: Dictionary[StoneStrip, String] = {
+	StoneStrip.ROUND_FOOT: "base", StoneStrip.CORNICE: "stone_ledge", StoneStrip.BALUSTRADE: "balustrade",
+}
+const _STONE_STRIP_FEET: Dictionary[StoneStrip, float] = {
+	StoneStrip.ROUND_FOOT: 12.0, StoneStrip.CORNICE: 74.0, StoneStrip.BALUSTRADE: 80.0,
+}
+const _ENTRANCES: Dictionary[Entrance, String] = {
+	Entrance.WITH_A_VASE: "vase", Entrance.FRAMING_THE_WINDOW: "framed", Entrance.UNDER_A_FACE: "face",
+}
+const _ENTRANCE_FEET: Dictionary[Entrance, float] = {
+	Entrance.WITH_A_VASE: 104.0, Entrance.FRAMING_THE_WINDOW: 130.0, Entrance.UNDER_A_FACE: 88.0,
+}
+const _ENTRANCE_DOORS: Dictionary[Entrance, Rect2] = {
+	Entrance.WITH_A_VASE: Rect2(48.0, -53.0, 32.0, 53.0), Entrance.FRAMING_THE_WINDOW: Rect2(47.0, -51.0, 34.0, 51.0),
+	Entrance.UNDER_A_FACE: Rect2(46.0, -46.0, 36.0, 46.0),
+}
+const _SURROUNDS: Dictionary[Surround, String] = {
+	Surround.ROUND: "round", Surround.POINTED: "pointed", Surround.GARLAND: "garland",
+}
+const _BAY_RELIEFS: Dictionary[BayRelief, String] = {
+	BayRelief.HORNS_OF_PLENTY: "horns", BayRelief.WINGED_FIGURE: "roundel",
 }
 
 ## The opening of a house's door, hers too, and of a window, a tall one and a shop's door and window.
@@ -315,6 +362,60 @@ static func pipe(on_the_ground_floor: bool, burnt := false) -> Part:
 ## a burnt house. Two houses side by side each have theirs.
 static func edge() -> Part:
 	return Part.new("edge", Vector2(0.0, FLOOR), 0).with_ends(0.0, -1.0).behind_the_ledge()
+
+# ------------------------------------------------------- a public building's stone ---
+
+## A floor of smooth stone in large blocks over four bays, laid on the bricks of the lowest floor, or of the lowest
+## two where there are three. Each floor and every four bays of it meet the next.
+static func smooth_stone(burnt := false) -> Part:
+	return Part.new("stone_wall" + _after_a_fire(burnt), Vector2(0.0, FLOOR), 4).behind_the_ledge()
+
+## A strip of the smooth stone. **The two lines where the brick begins are laid at the stone's uppermost floor**, in
+## the place of the band there: they run over the line of the floor above, and end under its windows' sills.
+static func stone_strip(which: StoneStrip, burnt := false) -> Part:
+	return Part.new(_STONE_STRIPS[which] + _after_a_fire(burnt), Vector2(0.0, _STONE_STRIP_FEET[which])) \
+			.behind_the_ledge()
+
+## The stones of a house's corner, a floor of them at one end of it (`Part.at_the_end()`), over 15 px of the wall. A
+## house has them or a rain pipe at an end, not both.
+static func corner_stones(east: bool, burnt := false) -> Part:
+	return Part.new("quoins_" + ("east" if east else "west") + _after_a_fire(burnt), Vector2(0.0, FLOOR), 0) \
+			.with_ends(0.0, -16.0).behind_the_ledge()
+
+## Whether a part leaves the wall that corner stones take, in a house's first bay or its last whole one.
+static func stands_beside_corner_stones(part: Part) -> bool:
+	return minf(part.bare_west(), part.bare_east()) >= 15.0
+
+## A way into a public building of two floors or more, over the portico's two bays and in its place. **The window over
+## it stands on its middle** (`Part.window_place()`), any that `stands_in_a_surround()`, so the wall over it is not
+## bare. The one under a face wants a `surround()` round that window too, laid between the two. No lamp is in them.
+static func entrance(which: Entrance, burnt := false) -> Part:
+	return Part.new("entrance_" + _ENTRANCES[which] + _after_a_fire(burnt), Vector2(-8.0, _ENTRANCE_FEET[which]), 2) \
+			.with_openings([_ENTRANCE_DOORS[which]]).with_bare_wall(18.0, 18.0).with_a_window(Vector2(HALF_BAY, -FLOOR))
+
+## The stone round a window, laid right after the window, whose own lintel and sill it covers. The heavy blocks stand
+## before brick or stone on any floor; **the garland rises 4 px over its floor's line**, so it is for a floor with
+## smooth stone over it, where no band runs. Beside one there is no wall for a sheet.
+static func surround(which: Surround, burnt := false) -> Part:
+	var bare := 9.0 if which == Surround.GARLAND else 6.0
+	var made := Part.new("surround_" + _SURROUNDS[which] + _after_a_fire(burnt), Vector2(0.0, 80.0)) \
+			.with_bare_wall(bare, bare)
+	return made if burnt else made.behind_the_ledge()
+
+## Whether a window may stand in a surround or over an entrance: nothing of it stands beside its opening or out before
+## its sill, no flowers, machine or planks, and it is no tall one and not the neighbor's. Closed shutters lie in it.
+static func stands_in_a_surround(look: WindowLook) -> bool:
+	return not _is_tall(look) and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS, WindowLook.DARK_COOLER,
+			WindowLook.BOARDED, WindowLook.SEALED]
+
+## A relief in a window's place, on brick or on smooth stone, on any floor.
+static func bay_relief(which: BayRelief, burnt := false) -> Part:
+	var bare := 8.0 if which == BayRelief.HORNS_OF_PLENTY else 10.0
+	return Part.new("relief_" + _BAY_RELIEFS[which] + _after_a_fire(burnt), Vector2(0.0, 60.0)) \
+			.with_bare_wall(bare, bare).behind_the_ledge()
+
+static func _after_a_fire(burnt: bool) -> String:
+	return "_burnt" if burnt else ""
 
 # -------------------------------------------------------------------- her front ---
 
