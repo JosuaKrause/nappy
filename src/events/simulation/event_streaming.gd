@@ -106,8 +106,12 @@ func move_the_body(plan: EventPlan) -> void:
 ## Records `plan`'s body on the map, then tells the listener the tiles it covers, so what the
 ## listener rolls (a recycled car's new place) reads the body as already there.
 func _record_and_tell(plan: EventPlan) -> void:
-	var tiles := _spawner.record_the_body(plan.get_instance_id(), plan.row(), plan.placed_at(),
-			plan.faces())
+	tell_the_ground_taken(_spawner.record_the_body(plan.get_instance_id(), plan.row(),
+			plan.placed_at(), plan.faces()))
+
+## Tells the listener the ground a body recorded on the map now stands on (`use_body_listener()`): a plan's,
+## or a figure's stood for the opening shot (`ShotEvents`).
+func tell_the_ground_taken(tiles: Array[Vector2i]) -> void:
 	if _body_listener.is_valid() and not tiles.is_empty():
 		_body_listener.call(tiles)
 
@@ -225,28 +229,6 @@ func keep_live(id: String, at: Vector2) -> EventInstance:
 		plan.keep_in_the_world()
 		return event_of(plan)
 	return null
-
-## **Puts the planned instance of the row `id` standing inside `area` in the world now and holds it
-## there** wherever she is, as `keep_live()` does for one row at a point, for a scene that shows a
-## place she is not at: day 1's opening shot, on the park its squirrels sit in. Only that row's plan
-## inside `area`, never what else is planned near it. Null when today plans none there. Released by
-## `let_go_of_within()`, after which streaming is by her again.
-func keep_live_within(id: String, area: Rect2) -> EventInstance:
-	for plan in _walk.placed_within(area):
-		if plan.row_id() != id:
-			continue
-		if event_of(plan) == null:
-			stream_in(plan)
-		plan.keep_in_the_world()
-		return event_of(plan)
-	return null
-
-## Releases what `keep_live_within()` held for `id` inside `area`: streaming takes the instance out
-## when she is beyond the stream radius and its hysteresis, as for any other, and not before.
-func let_go_of_within(id: String, area: Rect2) -> void:
-	for plan in _walk.placed_within(area):
-		if plan.row_id() == id:
-			plan.let_go_of_the_world()
 
 func stream_in(plan: EventPlan) -> void:
 	var first_time := not plan.has_been_in_the_world()

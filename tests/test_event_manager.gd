@@ -43,7 +43,6 @@ func run(t: TestRunner) -> void:
 		_test_a_catch_by_the_vans_man_is_lost_to_the_van,
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
-		_test_a_row_held_live_in_an_area_stays_until_it_is_let_go,
 		_test_an_ambient_group_answers_the_ground_it_stands_on,
 		_test_an_event_that_has_run_does_not_run_again,
 		_test_an_ambient_row_that_has_run_stays_spent,
@@ -718,37 +717,6 @@ func _test_an_event_waits_until_she_is_near_it(t: TestRunner) -> void:
 			% [Tuning.EVENT_STREAM_RADIUS, _widest_field()]
 			+ "never already on top of her when it appears")
 
-## **A row held live inside an area is in the world wherever she is, and only that row's plan inside
-## it** (`EventManager.keep_live_within()`, for the opening shot's view of a park she is not at): a
-## row of another kind standing beside it, and the same row elsewhere, stay out until she is near,
-## and once it is let go of (`let_go_of_within()`) streaming is by her again.
-func _test_a_row_held_live_in_an_area_stays_until_it_is_let_go(t: TestRunner) -> void:
-	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
-	var at := CrowdLanes.arterial_pavement(_stage.map())
-	var area := Rect2(at - Vector2(60.0, 60.0), Vector2(400.0, 120.0))
-	var held := EventPlan.new(Shipped.rows().by_id("squirrels"), at)
-	var beside := EventPlan.new(Shipped.rows().by_id("burning_building"), at + Vector2(200.0, 0.0))
-	var elsewhere := EventPlan.new(Shipped.rows().by_id("squirrels"),
-			at + Vector2(0.0, Tuning.EVENT_STREAM_RADIUS * 1.5))
-	var away := at - Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0)
-	_stage.events().start_recipe([beside, held, elsewhere] as Array[EventPlan], DaySpec.for_day(1),
-			1, away)
-	t.check(not held.is_in_the_world() and not beside.is_in_the_world(),
-			"she is far from all three, so none is in the world")
-	var live := _stage.events().keep_live_within("squirrels", area)
-	t.check(live != null and held.is_in_the_world() and _live(held) == live,
-			"holding the row in the area puts its plan there in the world now")
-	t.check(not beside.is_in_the_world() and not elsewhere.is_in_the_world(),
-			"and nothing else: not another row beside it, not the row elsewhere")
-	_stage.events().stream_around(away)
-	t.check(held.is_in_the_world() and _live(held) == live,
-			"it stays while she is far away, the very instance")
-	t.check(_stage.events().keep_live_within("burning_building", Rect2(at + Vector2(900.0, 900.0),
-			Vector2.ONE)) == null, "an area with none of the row in it holds nothing")
-	_stage.events().let_go_of_within("squirrels", area)
-	_stage.events().stream_around(away)
-	t.check(not held.is_in_the_world(), "let go of, it goes out as she is beyond its radius")
-
 ## **The ground the day's ambient animals stand on** in an asked-for area is a rect round each flock of
 ## an ambient row (the squirrels) standing in it and round nothing else: a flock outside the area, a
 ## one-body ambient row (a playground) and a one-shot stand on none, which is what the city keeps the
@@ -950,7 +918,9 @@ func _test_a_day_started_through_the_manager_is_planned_on_its_streets(t: TestRu
 ## hand is deterministic where waiting for the scheduler to place one on some day would not be.
 func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("alley_robbery")
-	var plan := EventPlan.new(def, Vector2(500.0, 500.0))
+	# On the sidewalk at a corner of the second junction's box, open ground she is seen across.
+	var corner := Vector2(Lattices.up().start_of(1) + 1, Lattices.across().start_of(1) + 1)
+	var plan := EventPlan.new(def, Lattices.px_at(corner + Vector2(0.5, 0.5)))
 	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
 	_stage.events().start_recipe([plan] as Array[EventPlan], DaySpec.for_day(1), 1,
 			plan.placed_at())
@@ -1136,7 +1106,7 @@ func _live(plan: EventPlan) -> EventInstance:
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
 ## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
 ##   only with her own walking and never jumps to another piece of ground;
-## - **he is created once his second is up, on a sidewalk, wholly out of sight, with his telegraph
+## - **he is created once his second is up, on a sidewalk, at a place wholly out of her sight, with his telegraph
 ##   spent**, and he comes into sight as soon as he moves — or, where the ground just out of sight is
 ##   a cross street's carriageway and his sidewalk is beyond it, as soon as he has ridden that far —
 ##   which takes the badge down.
@@ -1180,9 +1150,11 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	edge.setup(manager, player)
 	manager.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	var created: Array[EventInstance] = []
+	var placed: Array[Vector2] = []
 	var where := func(at: Vector2) -> Vector2:
 		return PendingWarning.down_her_line(map, def, at, Vector2.UP, VisibleView.around(at, null))
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
+		placed.append(place)
 		var path := PendingWarning.route_down_her_line(map, place, at, Vector2.UP)
 		# Created as the game's own arrival creates him (`EventSpawner.spawn_warned()`), so he is
 		# in the manager's own list and the edge measures him as it does the game's own badge.
@@ -1249,9 +1221,10 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		var view := VisibleView.around(her, null)
 		t.check(ground.has(map.tile_at(map.world_to_tile(bike.global_position))),
 				"on a sidewalk")
+		# Where he is created, before the step of the same frame that starts him onto the screen.
 		t.check(SpawnSiting.is_out_of_sight(view, EventFootprints.footprint_of(def), her,
-				bike.global_position),
-				"wholly out of sight the frame he exists")
+				placed[0]),
+				"at a place wholly out of sight the frame he exists (%s, now %s)" % [placed[0], bike.global_position])
 		t.check(not bike.is_telegraphing(), "with his telegraph already spent, so he can end the day")
 		# He rides on under the manager's own ticks, she standing where she was left.
 		var seen := {"since": 0.0, "into_sight": INF, "gone": INF}

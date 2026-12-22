@@ -70,13 +70,13 @@ func _ready() -> void:
 			return
 	if setup.has("seals"):
 		for plan in RunCity.events(city).plans():
-			if plan.row_id() == "cafe_tables" and not is_equal_approx(plan.placed_at().x, 2576):
+			if plan.row_id() == "cafe_tables" and not is_equal_approx(plan.placed_at().x, 3504):
 				fail("restaurant guests did not move exactly one block east")
 				return
 	if setup.has("barriers"):
 		for plan in RunCity.events(city).plans():
-			if plan.row_id() == "roadblock" and (not is_equal_approx(plan.placed_at().x, 1552)
-					or plan.placed_at().y < 2240 or plan.placed_at().y > 2432):
+			if plan.row_id() == "roadblock" and (not is_equal_approx(plan.placed_at().x, 2128)
+					or plan.placed_at().y < 2800 or plan.placed_at().y > 3040):
 				fail("truck barrier is not a vertical band across the left street")
 				return
 	if setup.has("posters"):
@@ -88,9 +88,12 @@ func _ready() -> void:
 				return
 	if anchors.has("gate"):
 		var found := false
+		# The gate stands on the road's middle, the hut it is read from on the middle of its sidewalk.
+		var across := city.map().lattice().across()
+		var gate_below := (across.sidewalk_px() + across.road_px()) * 0.5
 		for body in city.streets().region_plan().door_plans():
 			if body.row_id() == "checkpoint_gate" and body.placed_at().is_equal_approx(
-					anchors.gate + Vector2(0, 64)):
+					anchors.gate + Vector2(0, gate_below)):
 				found = not EventPictures.gate_runs_north_south(body.faces())
 		if not found:
 			fail("the father's horizontal approach does not meet the standard vertical gate")

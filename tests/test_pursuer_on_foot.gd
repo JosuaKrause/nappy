@@ -74,13 +74,27 @@ func _city_with_her(t: TestRunner, day: int) -> Array:
 	her.global_position = _a_sidewalk(map)
 	return [city, her]
 
-## The centre of a sidewalk tile on an east-west street, well inside the map and off the home block.
+## How far along her street from her the home block is nowhere beside it (`_a_sidewalk()`), in tiles.
+const _AWAY_FROM_HOME := 6
+
+## Whether no tile within `_AWAY_FROM_HOME` along the row of `tile`, nor on the rows either side of it, is on
+## the home block.
+static func _away_from_home(map: CityMap, tile: Vector2i) -> bool:
+	for dx in range(-_AWAY_FROM_HOME, _AWAY_FROM_HOME + 1):
+		for dy in range(-1, 2):
+			if map.is_on_home_block(tile + Vector2i(dx, dy)):
+				return false
+	return true
+
+## The centre of a sidewalk tile on an east-west street, well inside the map and off the home block,
+## with the home block nowhere beside it for `_AWAY_FROM_HOME` tiles along the street either way, so
+## nothing a case stands along from her stands at the home's door.
 func _a_sidewalk(map: CityMap) -> Vector2:
 	var middle := map.size_in_tiles() / 2
 	for radius in range(0, 40):
 		for dx in range(-radius, radius + 1):
 			var tile := middle + Vector2i(dx, radius)
-			if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not map.is_on_home_block(tile) \
+			if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and _away_from_home(map, tile) \
 					and map.pavement_inward(tile).y != 0:
 				return map.tile_to_world(tile)
 	return map.tile_to_world(middle)
@@ -841,7 +855,7 @@ func _the_whole_encounter(t: TestRunner, events: EventManager, her: Node2D, hot:
 ## **It never stops in a junction box** *(sunny-finch: nothing enters a box it cannot leave)*, on
 ## drawn streets (`StreetMap.full()`, the lattice's junction boxes and nothing else) and not a
 ## generated city: the rule is about one stretch of carriageway through junction boxes. A heated patrol
-## is driven down each of `_LANES` at full heat, the lane the director sends it down, her standing on
+## is driven down each of `_lanes()` at full heat, the lane the director sends it down, her standing on
 ## the sidewalk beside the lane at each of `_PLACES`, and the case drives all sixteen pairs, which
 ## the drawn streets make exact: `_OUTCOMES` names what each pair does, and the case asserts every
 ## pair does that and no other. A car that is first inside its notice distance on a clear line with
@@ -860,8 +874,9 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 			Tuning.RESISTANCE_GOAL)
 	var map := StreetMap.full()
 	var in_a_box := 0
-	for lane_index in _LANES.size():
-		var lane: Array = _LANES[lane_index]
+	var lanes := _lanes()
+	for lane_index in lanes.size():
+		var lane: Array = lanes[lane_index]
 		var route := PackedVector2Array([map.tile_to_world(lane[0]), map.tile_to_world(lane[1])])
 		var along := (route[1] - route[0]).normalized()
 		for place_index in _PLACES.size():
@@ -910,22 +925,31 @@ static func _place_along(lane: Array, fraction: float) -> Vector2:
 ## The outcome of each lane's four places, read off the drive of every pair on these streets once.
 const _OUTCOMES: Array[Array] = [
 	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS, Outcome.HELD_AT_THE_LINE],
-	[Outcome.STOPS, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS_AFTER_A_BOX],
-	[Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
-	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK, Outcome.HELD_AT_THE_LINE],
+	[Outcome.HELD_AT_THE_LINE, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS],
+	[Outcome.NO_SIDEWALK, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
+	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX],
 ]
 
 ## The lanes of `_test_an_investigating_car_never_stops_in_a_junction_box()`, each `[from tile, to
 ## tile]` of a carriageway lane, the way the director sends a patrol ahead of her on real cities: a
 ## straight lane a street's span long that crosses a junction box. The first is the first corridor's
-## west lane running south over the box of the next street, the second the east-west street at row
-## 17 running east over two boxes; each is also driven the other way, from a tile outside the box.
-const _LANES: Array[Array] = [
-	[Vector2i(2, 6), Vector2i(2, 20)],
-	[Vector2i(2, 22), Vector2i(2, 6)],
-	[Vector2i(10, 17), Vector2i(32, 17)],
-	[Vector2i(32, 17), Vector2i(10, 17)],
-]
+## west lane running south from the first block over the box of the next street to the block past it,
+## the second the second east-west street's eastbound lane running east from the middle of the first
+## block, over the next box, to the sidewalk's first tile past the road in the box after; each is also
+## driven the other way.
+static func _lanes() -> Array[Array]:
+	var up := Lattices.up()
+	var across := Lattices.across()
+	var west_lane := up.road_start()
+	var east_lane := across.start_of(1) + across.road_end() - 1
+	var past_the_road := up.start_of(2) + up.road_end()
+	var in_the_block := up.end_of(0) + 4
+	return [
+		[Vector2i(west_lane, across.end_of(0)), Vector2i(west_lane, across.end_of(1))],
+		[Vector2i(west_lane, across.end_of(1) + 2), Vector2i(west_lane, across.end_of(0))],
+		[Vector2i(in_the_block, east_lane), Vector2i(past_the_road, east_lane)],
+		[Vector2i(past_the_road, east_lane), Vector2i(in_the_block, east_lane)],
+	]
 
 ## A walkable sidewalk point beside `at` across a route running `along`: the nearest sidewalk tile
 ## to either side within a street's width, or `Vector2.INF`.
@@ -1211,10 +1235,14 @@ class StreetWorld extends WorldContext:
 		return sources
 
 ## Where she stands along the block of the hand-drawn street, as tiles from the map's start: the block
-## between two junction boxes is tiles 34 to 41 (a lattice period is `StreetSection.period()`, the box at the
-## start of each), and she walks toward smaller tiles, so the box ahead of her is the one at 28 to 33.
+## past the junction box of the third street crossing hers (a lattice period is `StreetSection.period()`,
+## the box at the start of each), and she walks toward smaller tiles, so that box is the one ahead of her.
 ## The three places are the block's far end, its middle and its near end, as the box ahead lies.
-const BLOCK_PLACES: Array[int] = [41, 38, 35]
+static func _block_places(vertical: bool) -> Array[int]:
+	var crossing := Lattices.game().streets(not vertical)
+	var first := crossing.end_of(2)
+	var last := first + crossing.period() - crossing.width() - 1
+	return [last, first + (last - first + 1) / 2, first + 1]
 ## How she answers the raised hand: walking toward the van until `reaction` seconds after it, then turning into
 ## a run away from the man (`RUN_AWAY`); running toward the van at `Tuning.RUN_SPEED` through its arrival and
 ## stop, then turning into a run away after the same seconds (`RUN_AT_HIM`, the case the least gap does not
@@ -1240,9 +1268,8 @@ const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
 ## **Reported, not held** (the gap is priced for a walk): her running toward the van when the hand goes up, then
 ## turning away after her reaction, printed only from the stops that are ahead of her. Where the van stops behind
 ## her she runs away from him the whole walk, and the walk is labelled so and is not that case. He gets out at the
-## van's door beside her line, so at the 133px place a runner passes him outside his catch in his raised-hand
-## second, when he cannot catch; at the 216px place her closest approach comes during his charge, 9px outside his
-## 26px catch.
+## van's door beside her line, so a runner passes him in his raised-hand second, when he cannot catch, or during
+## his charge; the report prints how close she comes.
 func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner) -> void:
 	var man_def := Shipped.rows().man_out_of(Shipped.rows().escape_van(), DaySpec.for_day(10))
 	var gap := man_def.gets_out_no_nearer_than()
@@ -1256,7 +1283,7 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 	var held_up: Array[String] = []
 	var report := {}
 	for vertical: bool in [true, false]:
-		for place: int in BLOCK_PLACES:
+		for place: int in _block_places(vertical):
 			var name := "%s street, tile %d" % ["north-south" if vertical else "east-west", place]
 			for reaction: float in [0.0, PursuitSpec.PURSUIT_REACTION]:
 				var ran := await _street_walk(t, vertical, place, Answer.RUN_AWAY, reaction)
@@ -1309,7 +1336,7 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 			"the meter never fills from an empty start (peak %.1f of %.0f)" % [worst_meter, Tuning.METER_MAX])
 	t.check(worst_rise < 30.0, "her running costs under 30 points on the real meter (at most %.1f)" % worst_rise)
 	print("WALKING_TEST least gap seen %.0fpx; %d stops over 2 orientations and %d places; meter peak %.1f, running rise %.1f at most"
-			% [worst_gap, stops, BLOCK_PLACES.size(), worst_meter, worst_rise])
+			% [worst_gap, stops, _block_places(true).size(), worst_meter, worst_rise])
 	for key: String in report:
 		var seen: Dictionary = report[key]
 		var latest: float = seen["escaped"]

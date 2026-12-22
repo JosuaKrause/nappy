@@ -4,8 +4,8 @@ extends RefCounted
 ## A building paints its front through the `FrontDrawer` it is handed (`Building.equip()`), and
 ## `RecordingFrontDrawer` records every picture it is told to paint instead of painting it. This reads
 ## the record by where each picture was put, in the building's own space: a wall cell's top-left
-## corner is `(-columns() * TILE / 2 + col * TILE, -(row + 1) * TILE)`, rows counted north from the
-## ground line, and a picture stood on its foot (a door, a balcony, the portico) is put at the middle
+## corner is `(left_edge() + col * TILE, -(row + 1) * TILE)`, rows counted north from the ground line,
+## with the last column drawn back to the lot's east edge (`Building.columns()`), and a picture stood on its foot (a door, a balcony, the portico) is put at the middle
 ## of its bottom edge. That layout is the front's drawn geometry, so a suite asking where a window or
 ## a door shows asks the picture and not a member of the building that decided it.
 ##
@@ -24,6 +24,9 @@ var drawer: RecordingFrontDrawer
 
 ## What the front shows now, on its own canvas: the entries of `RecordingFrontDrawer.shown()`.
 var _shown: Array[Dictionary] = []
+## The roof's reach over the sidewalk behind the building, the entries drawn on from a top roof cell
+## (`Building.reach_over_the_sidewalk()`): in no cell of the front, so in none of the reads by row.
+var _reaches: Array[Dictionary] = []
 
 ## Where the recording drawer a building was handed here is kept on it (`Object.set_meta()`), for
 ## `look()` to read.
@@ -66,9 +69,14 @@ static func look(building: Building) -> Reads:
 ## Reads the drawer's record again, after the building has been drawn once more.
 func refresh() -> void:
 	_shown.clear()
+	_reaches.clear()
+	var far := {}
+	for entry in drawer.shown():
+		if entry.canvas == building and entry.picture == Building.ROOF and entry.height < INF:
+			far[entry.at] = true
 	for entry in drawer.shown():
 		if entry.canvas == building:
-			_shown.append(entry)
+			(_reaches if far.has(entry.at) else _shown).append(entry)
 
 ## The window pictures a front can show.
 static func window_pictures() -> Array[StringName]:
@@ -95,11 +103,31 @@ static func door_pictures() -> Array[StringName]:
 
 ## The local x of the left edge of column 0.
 func left_edge() -> float:
-	return -building.columns() * TILE * 0.5
+	return building.column_span(0).x - building.global_position.x
 
 ## The column a picture painted with its top-left corner at x `at_x` starts in.
 func column_of_corner(at_x: float) -> int:
+	var last := building.columns() - 1
+	if is_equal_approx(at_x + building.global_position.x, building.column_span(last).x):
+		return last
 	return roundi((at_x - left_edge()) / TILE)
+
+## The column of `entry`, a painted picture. A roof carried on over the building behind is drawn back to that
+## building's end where it ends inside a column (`Building.extend_roof_over()`), so its last cell there lies over
+## part of the cell beside it: it is read as the column it was moved from, by the side that cell is on. A
+## lip painted along part of a cell (`FrontDrawer.paint_across()`) is no whole column's: -1 (`lips_along()`).
+func _column_of(entry: Dictionary) -> int:
+	if entry.has("width"):
+		return -1
+	var at: Vector2 = entry.at
+	var off := fposmod(at.x - left_edge(), TILE)
+	if off < 0.01 or off > TILE - 0.01 or is_equal_approx(
+			at.x + building.global_position.x, building.column_span(building.columns() - 1).x):
+		return column_of_corner(at.x)
+	for other in _shown:
+		if other.picture == Building.ROOF and other.at.y == at.y and other.at.x > at.x and other.at.x < at.x + TILE:
+			return floori((at.x - left_edge()) / TILE)
+	return ceili((at.x - left_edge()) / TILE)
 
 ## The column a picture stood with the middle of its bottom edge at x `foot_x` stands in.
 func column_of_foot(foot_x: float) -> int:
@@ -115,7 +143,7 @@ func painted() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for entry in _shown:
 		if not entry.standing:
-			found.append({"picture": entry.picture, "col": column_of_corner(entry.at.x),
+			found.append({"picture": entry.picture, "col": _column_of(entry),
 					"row": row_of_corner(entry.at.y), "at": entry.at, "colour": entry.colour})
 	return found
 
@@ -284,6 +312,45 @@ func roof_edges_at(col: int, row: int) -> int:
 						or Building.ROOF_EDGE_S_BURNT.has(entry.picture):
 					edges |= Building.ROOF_EDGE_BIT_S
 	return edges if roof_here else 0
+
+## How far the roof over column `col` is drawn past its top cell, over the sidewalk behind the building,
+## in px, or 0 where it ends with the cell.
+func roof_reach_at(col: int) -> float:
+	for entry in _reaches:
+		if entry.picture == Building.ROOF and column_of_corner(entry.at.x) == col:
+			return entry.height
+	return 0.0
+
+## The lips drawn at the end of that reach, as `Building.ROOF_EDGE_BIT_*` flags.
+func reach_edges_at(col: int) -> int:
+	var edges := 0
+	for entry in _reaches:
+		if column_of_corner(entry.at.x) == col:
+			match entry.picture:
+				Building.ROOF_EDGE_N: edges |= Building.ROOF_EDGE_BIT_N
+				Building.ROOF_EDGE_W: edges |= Building.ROOF_EDGE_BIT_W
+				Building.ROOF_EDGE_E: edges |= Building.ROOF_EDGE_BIT_E
+	return edges
+
+## How much of the lip `picture` roof cell (`col`, `row`) is drawn with, in px from the cell's top, or 0
+## where it has none.
+func lip_height_at(col: int, row: int, picture: StringName) -> float:
+	for entry in _shown:
+		if entry.picture == picture and column_of_corner(entry.at.x) == col \
+				and row_of_corner(entry.at.y) == building.wall_tiles() + row:
+			return minf(entry.height, TILE)
+	return 0.0
+
+## Where the lip `picture` is drawn along roof row `row`, a whole cell's or a part's alike: the px from the
+## front's west edge each begins and ends at, west to east.
+func lips_along(row: int, picture: StringName) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for entry in _shown:
+		if entry.picture == picture and row_of_corner(entry.at.y) == building.wall_tiles() + row:
+			var west: float = entry.at.x - left_edge()
+			found.append(Vector2(west, west + (entry.get("width", TILE) as float)))
+	found.sort()
+	return found
 
 ## Whether roof cell (`col`, `row`) is drawn at all.
 func roof_cell_drawn(col: int, row: int) -> bool:

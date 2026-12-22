@@ -15,6 +15,7 @@ extends Node
 ##   leaves behind, the rows summoned on sight and the run's pelican bag;
 ## - `WarningBoard`: the screen-edge badges up for something not in the world yet, and the mark over
 ##   her head;
+## - `ShotEvents`: the day's events where the opening shot's camera is and she is not, for show;
 ## - `SetOffWatch`: the places that set a row off, warned first, the masked man's;
 ## - `EventsAhead`: what the director puts in front of her while she walks;
 ## - `CheckpointController`: the district doors as she meets them, whose holds and releases come
@@ -59,6 +60,8 @@ var _spawner: EventSpawner
 var _warnings: WarningBoard
 ## What the director puts in front of her while she walks.
 var _ahead: EventsAhead
+## What stands of the day where the opening shot's camera is and she is not (`ShotEvents`).
+var _shot_events: ShotEvents
 ## The places that set a row off, the masked man's (`SetOffWatch`).
 var _set_off: SetOffWatch
 ## **The district doors as she meets them** (`CheckpointController`): the holds, the releases, the
@@ -118,6 +121,7 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_streaming = EventStreaming.new(world, _spawner, _walk_events)
 	_ahead = EventsAhead.new(world, _streaming, _spawner, _warnings, _walk_events)
 	_ahead.use_sitings(SitingMaker.new(world, _walk_events))
+	_shot_events = ShotEvents.new(world, _walk_events, _streaming, _spawner, _ahead)
 	_set_off = SetOffWatch.new(world, _streaming, _warnings, _walk_events)
 	_checkpoints = CheckpointController.new(world, _spawner.spawn, world.rows().door_guard(),
 			world.rows().charger_timing().warning())
@@ -413,6 +417,7 @@ func _clear() -> void:
 	# hears nowhere, not where she stood at the end of the last one.
 	world.where_she_is().forget()
 	end_the_charges_still_running()
+	_shot_events.end()
 	_ahead.clear()
 	for instance in world.instances():
 		instance.take_out()
@@ -641,6 +646,7 @@ func _tick_the_events(delta: float) -> void:
 		_set_off.watch(world.player().global_position)
 		_warnings.run(delta, world.player().global_position)
 	step_the_encounters(delta)
+	_shot_events.step(delta)
 	if she_is_here:
 		_warnings.warn_about_the_ground_she_is_on()
 	step_the_doors(delta)
@@ -844,15 +850,14 @@ func draw_round_her_start(at: Vector2) -> void:
 func keep_live(id: String, at: Vector2) -> EventInstance:
 	return _streaming.keep_live(id, at)
 
-## The planned instance of the row `id` inside `area`, put in the world and held there
-## (`EventStreaming.keep_live_within()`).
-func keep_live_within(id: String, area: Rect2) -> EventInstance:
-	return _streaming.keep_live_within(id, area)
+## **Shows the day along `way` to a camera that is not hers** (`ShotEvents.begin()`), `camera_in` answering
+## where it is some seconds from now: day 1's opening shot. For show alone, until `show_no_more()`.
+func show_along(way: Array[Vector2], camera_in: Callable) -> void:
+	_shot_events.begin(way, camera_in)
 
-## Releases the hold `keep_live_within()` put on the row `id` inside `area`
-## (`EventStreaming.let_go_of_within()`).
-func let_go_of_within(id: String, area: Rect2) -> void:
-	_streaming.let_go_of_within(id, area)
+## The shot is over: what `show_along()` stood for it goes (`ShotEvents.end()`).
+func show_no_more() -> void:
+	_shot_events.end()
 
 ## Takes today's plans of the rows `ids` inside `rect` out of the day
 ## (`EventStreaming.take_away_within()`), the units over `rect` drawn first

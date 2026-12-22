@@ -126,6 +126,7 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_a_missing_arm_has_no_crossing_on_it(t)
 	_test_nothing_goes_into_a_precinct(t)
 	_test_a_precincts_end_is_a_t_junction(t)
+	_test_no_precinct_lies_across_the_main_road(t)
 	_test_bollards_stand_where_the_paving_begins(t)
 	_test_an_alley_is_exactly_one_cell_wide(t)
 	_test_a_quiet_square_has_its_monument_at_its_centre(t)
@@ -684,7 +685,7 @@ func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, see
 ##
 ## Playtest 03 watched the traced player walk in a circle inside a courtyard for twenty seconds.
 ## That is what the rules ask for and no balance pass removes it: standing still *drains*
-## sleepiness, so progress requires motion, and a calm block is eight tiles across. The fix has
+## sleepiness, so progress requires motion, and a calm block is ten tiles across. The fix has
 ## to be geometric — the calm has to be big enough that filling the meter is a matter of walking
 ## somewhere rather than of walking round.
 ##
@@ -1134,6 +1135,32 @@ func _test_a_precincts_end_is_a_t_junction(t: TestRunner) -> void:
 							"seed %d: %s at span %s's box is still a real junction"
 							% [_seed(i), tile, span])
 
+## **The main road is never a dead end for cars**: its carriageway is road or crossing over its whole length, the
+## southern shore's end included, so no precinct is paved across it. A precinct may end at it, and the sweep
+## counts the cities where one does, so that the guarantee is not passing on spans that never come near. Every
+## city of the sweep still has its two precincts, each three blocks long.
+func _test_no_precinct_lies_across_the_main_road(t: TestRunner) -> void:
+	var beside := 0
+	for i in _seeds_to_validate:
+		var map := _map(i)
+		var spans := map.precinct_stretches()
+		t.check(spans.size() == 2, "seed %d: a city has two precincts (%d)" % [_seed(i), spans.size()])
+		var spine := map.main_road_corridor()
+		for span in spans:
+			t.check(span.w - span.z + 1 == Tuning.PRECINCT_BLOCKS,
+					"seed %d: precinct %s is %d blocks long" % [_seed(i), span, Tuning.PRECINCT_BLOCKS])
+			if span.x == 0 and (span.z == spine or span.w == spine - 1):
+				beside += 1
+		var street := _lattice.up()
+		var middle := street.start_of(spine) + street.road_start() + street.road() / 2
+		var paved := 0
+		for y: int in map.size_in_tiles().y:
+			var type := map.tile_at(Vector2i(middle, y))
+			if type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING:
+				paved += 1
+		t.check(paved == 0, "seed %d: the main road is paved on %d rows by precincts %s" % [_seed(i), paved, spans])
+	t.check(beside > 0, "some precinct ends at the main road (%d)" % beside)
+
 ## `along`/`across` rather than `x`/`y`, the same swap `_test_nothing_goes_into_a_precinct`'s own
 ## rect does — a vertical span's corridor is the *x* band and its along-coordinate is *y*.
 func _along_across_rect(vertical: bool, along_lo: int, along_size: int,
@@ -1509,11 +1536,11 @@ func _test_a_court_has_the_archways_it_was_handed_each_onto_a_street_of_its_own(
 						"%s has its two archways on opposite sides" % where)
 	t.check(courts > 0, "the sweep had courts to ask (%d)" % courts)
 
-## **The side opposite the first archway has room**, on the two lattices the game has: today's blocks of 8 at
-## a least of 2 rows, and the plan's blocks of 10 at a least of 4. Every court, of one block or of an apartment
+## **The side opposite the first archway has room**, on the game's blocks of 10 at
+## its least of 2 rows, and at the plan's least of 4. Every court, of one block or of an apartment
 ## complex, has both archways, on opposite sides; and a city that is valid with one archway is valid with two,
 ## so that no piece the second archway leaves is left shallow (`CityGenerator._without_shallow_pieces()`).
-const OPPOSITE_PAIRS := [Vector2i(8, 2), Vector2i(10, 4)]
+const OPPOSITE_PAIRS := [Vector2i(10, 2), Vector2i(10, 4)]
 const OPPOSITE_SEEDS := 3
 
 func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
@@ -1523,7 +1550,7 @@ func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
 	for pair: Vector2i in OPPOSITE_PAIRS:
 		var block_size := pair.x
 		var least := pair.y
-		# Today's lattice has streets of six tiles both ways, the plan's seven up the screen and six across it.
+		# The game's own widths, and the same streets of seven tiles up and six across on square tiles.
 		var lattice := Lattices.game() if pair == OPPOSITE_PAIRS[0] \
 				else Lattices.seven_up_six_across(block_size, 2)
 		for seed_value in OPPOSITE_SEEDS:

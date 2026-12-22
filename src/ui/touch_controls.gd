@@ -655,8 +655,7 @@ func _set_direction(target: Vector2, run: bool, from := Vector2.INF) -> void:
 		return
 	_direction = direction
 	_walking = true
-	set_axis(&"move_left", &"move_right", direction.x)
-	set_axis(&"move_up", &"move_down", direction.y)
+	_press_the_direction()
 	_run_active = run
 	if run or _run_held:
 		Input.action_press(&"run")
@@ -665,6 +664,16 @@ func _set_direction(target: Vector2, run: bool, from := Vector2.INF) -> void:
 	# The ring and the Run disc read `_direction` and `run` straight off this node — see
 	# `_draw_focus_circles()` — and `_draw()` only re-runs on request.
 	queue_redraw()
+
+## Presses the actions that walk her along `_direction` on the screen, exactly where the finger points: what is pressed
+## is a heading on the ground, which the rig turns it into (`Stroller.press_for()`). A rig that is no `Stroller` is pressed
+## the direction itself, as `current_heading()` reads one.
+func _press_the_direction() -> void:
+	var press := _direction
+	if _rig != null and _rig.has_method(&"press_for"):
+		press = _rig.call(&"press_for", _direction)
+	set_axis(&"move_left", &"move_right", press.x)
+	set_axis(&"move_up", &"move_down", press.y)
 
 ## Lets go of whatever direction and `run` were held, with nothing pressed in their place — the
 ## door every one of `_on_tap()`'s own stop conditions goes through.
@@ -755,7 +764,7 @@ func _yield_to_the_keyboard(key: InputEventKey) -> void:
 	queue_redraw()
 
 ## Exactly the `move_*` actions this node itself currently holds pressed, derived from `_direction`
-## rather than kept as a second copy of it — `set_axis()` is what `_set_direction()` presses these
+## rather than kept as a second copy of it — `set_axis()` is what `_press_the_direction()` presses these
 ## through, and it presses at most one of each opposing pair, matching `_direction`'s own sign on
 ## each axis. Empty once `_direction` is `Vector2.ZERO`, which `_stop()` and `_release_all()` both
 ## already set.
@@ -894,8 +903,7 @@ func resume_after_pause() -> void:
 		return
 	_direction = _direction_before_pause
 	_walking = true
-	set_axis(&"move_left", &"move_right", _direction.x)
-	set_axis(&"move_up", &"move_down", _direction.y)
+	_press_the_direction()
 	_run_active = _run_before_pause
 	if _run_active:
 		Input.action_press(&"run")
@@ -990,10 +998,9 @@ func _draw_focus_circles() -> void:
 
 ## The heading she is actually walking this instant, whichever of the two doors set it: a press or
 ## drag through `_set_direction()` (`set_axis()` presses these same four actions), or a real key
-## through `_yield_to_the_keyboard()` overriding it. `Input.get_vector()` on `move_left`/
-## `move_right`/`move_up`/`move_down` is the read `Stroller._physics_process()` makes to decide her
-## own velocity, and the rig's `Stroller.input_she_moves_by()` is what this defers to when the rig has it, so this is not a second,
-## independent notion of "what is pressed" that could disagree with it — `.normalized()` on top guarantees a unit vector or exactly
+## through `_yield_to_the_keyboard()` overriding it. The rig's `Stroller.input_she_moves_by()` is the read
+## `Stroller._physics_process()` makes to decide her own velocity, and what this defers to when the rig has it (a rig
+## that has not is read as `Input.get_vector()` on the four), so this is not a second, independent notion of "what is pressed" that could disagree with it — `.normalized()` on top guarantees a unit vector or exactly
 ## `Vector2.ZERO`, matching `_heading_to()`'s own convention, rather than trusting whatever length a
 ## diagonal keyboard press or a partial controller strength happens to produce.
 ##

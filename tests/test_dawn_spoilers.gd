@@ -101,6 +101,23 @@ func _boxes(lot: Rect2i) -> Array[Array]:
 		boxes.append(tiles)
 	return boxes
 
+## Tiles a park is seen from beside each spoiler of the grid, `planned`: two tiles three off the side of the lot
+## nearest that spoiler, level with it, as a route along the street beside the park passes it.
+func _beside_the_grid(lot: Rect2i, planned: Array[Array]) -> Array[Array]:
+	var boxes: Array[Array] = []
+	for stood in planned:
+		var at: Vector2i = stood[1]
+		var to_the_side := {Vector2i.LEFT: at.x - lot.position.x, Vector2i.RIGHT: lot.end.x - 1 - at.x,
+				Vector2i.UP: at.y - lot.position.y, Vector2i.DOWN: lot.end.y - 1 - at.y}
+		var way := Vector2i.LEFT
+		for side: Vector2i in to_the_side:
+			if int(to_the_side[side]) < int(to_the_side[way]):
+				way = side
+		var out := at + way * (int(to_the_side[way]) + 3)
+		var along := Vector2i(absi(way.y), absi(way.x))
+		boxes.append([out, out + along])
+	return boxes
+
 ## Whether a grid spoiler of `planned` stands within the strip of the park's tile nearest `tiles`.
 func _strip_holds_one(map: CityMap, lot: Rect2i, tiles: Array[Vector2i], planned: Array[Array]) -> bool:
 	var nearest := _nearest_distance(map, lot, tiles, {})
@@ -118,15 +135,16 @@ func _strip_holds_one(map: CityMap, lot: Rect2i, tiles: Array[Vector2i], planned
 
 ## **Handed the tiles of a box at a corner of the park, the phase stands one thing more**, on the open
 ## tile of the park nearest those tiles, a row that stands and cannot end the day, unless a spoiler of
-## the grid already stands in the strip beside that tile. Each of the lot's four corners is asked: the
-## thing is added exactly where the grid leaves the strip empty, which is the case on some corner of
-## an 8-tile lot and not on all of them.
+## the grid already stands in the strip beside that tile. Each of the lot's four corners is asked, and
+## the tiles beside each of the grid's spoilers (`_beside_the_grid()`): the thing is added exactly where
+## the grid leaves the strip empty, which on a lot of ten tiles is every corner, and beside a spoiler of
+## the grid it is not.
 func _test_a_park_seen_from_a_box_gets_one_thing_nearest_it_unless_the_strip_has_one(t: TestRunner,
 		map: CityMap, lot: Rect2i, without: Array[Array]) -> void:
 	var added := 0
 	var left_alone := 0
 	var stood_at: Array[Vector2i] = []
-	for tiles in _boxes(lot):
+	for tiles in _boxes(lot) + _beside_the_grid(lot, without):
 		var box: Array[Vector2i] = []
 		box.assign(tiles)
 		var planned := _planned(map, box, {})

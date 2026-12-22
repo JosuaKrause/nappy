@@ -14,6 +14,7 @@ func _errors(result: Dictionary) -> Array[String]:
 func run(t: TestRunner) -> void:
 	_test_a_tree_moves_across_the_road_and_nothing_else(t)
 	_test_a_recipe_city_has_no_tutorial_ground(t)
+	_test_a_precinct_across_the_main_road_is_refused(t)
 	_test_the_titles_capture_stays_in_its_park(t)
 	_test_a_stretch_is_built_as_its_recipe_lists_it(t)
 
@@ -23,15 +24,17 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 	t.check(_errors(built).is_empty(), "opposite-curb tree recipe constructs: %s" % [built.errors])
 	if not _errors(built).is_empty():
 		return
-	var source := Vector2i(50, 74)
-	var destination := Vector2i(50, 71)
+	var move: Dictionary = (recipe.city.tree_moves as Array)[0]
+	var source := Vector2i(int(move.from[0]), int(move.from[1]))
+	var destination := Vector2i(int(move.to[0]), int(move.to[1]))
 	var pits := {}
 	var map: CityMap = built.map
 	for tree in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
 		pits[tree.tile()] = tree
 	t.check(not pits.has(source) and pits.has(destination),
 			"planning moves the original tree pit across the road")
-	for target: Array in [[50, 73], [51, 71]]:
+	# The road beside the pit, and the sidewalk beside where it goes.
+	for target: Array in [[source.x, source.y - 1], [destination.x + 1, destination.y]]:
 		var invalid: Dictionary = recipe.duplicate(true)
 		invalid.city.tree_moves[0].to = target
 		t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(),
@@ -45,6 +48,23 @@ func _test_a_recipe_city_has_no_tutorial_ground(t: TestRunner) -> void:
 	var map: CityMap = built.map
 	t.check(map != null and map.tutorial_ground() == null,
 			"a recipe city carries no tutorial ground")
+
+## **A recipe authors no precinct across the main road**, on the shore or inland, as the generator lays
+## none: each is refused in a line that says why, and the same spans moved to end at the main road are not.
+func _test_a_precinct_across_the_main_road_is_refused(t: TestRunner) -> void:
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
+	# Main road 5 runs between blocks 4 and 5: `[start, end]` 4 to 6 lies across it, 5 to 7 ends at it.
+	for spans: Array in [[[4, 6], [5, 7], 1], [[5, 7], [4, 6], 1], [[4, 6], [4, 6], 2], [[5, 7], [2, 4], 0]]:
+		var authored: Dictionary = recipe.duplicate(true)
+		authored.city["main_road"] = 5
+		authored.city["precincts"] = [[0, Tuning.CITY_BLOCKS.y, spans[0][0], spans[0][1]],
+				[0, 3, spans[1][0], spans[1][1]]]
+		var refused := 0
+		for error in _errors(RecipeCityBuilder.build(Shipped.rows(), authored)):
+			if error.begins_with("precinct.across:") and error.contains("main road"):
+				refused += 1
+		t.check(refused == spans[2], "shore blocks %s and inland blocks %s: %d refused as across the main road (%d)"
+				% [spans[0], spans[1], spans[2], refused])
 
 func _test_the_titles_capture_stays_in_its_park(t: TestRunner) -> void:
 	var title: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-title.json", Lattices.game()).data

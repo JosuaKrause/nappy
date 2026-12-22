@@ -310,6 +310,11 @@ class _View extends VisibleView:
 				return true
 		return false
 
+## The far sidewalk's first tile across a street running up the screen, counted from the street's first: the tile
+## past its road.
+static func _far() -> int:
+	return Lattices.up().road_end()
+
 func run(t: TestRunner) -> void:
 	_test_walking_the_route_toward_the_park_asks_nothing(t)
 	_test_walking_the_route_backwards_asks_after_back_tiles(t)
@@ -1250,7 +1255,7 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "once shown it waits for the moment to pass")
 	var both := _Events.new(Shipped.rows(), EventSurroundings.new())
 	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(_far(), 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
 	t.check(not CrossStreetWatcher.new(map, both, crossings).asks(_frame_at(her, 0.1, south)),
 			"with the far sidewalk closed too, crossing is no answer")
 	var bare := NearestCrossing.new(_Ground.new())
@@ -1324,7 +1329,7 @@ func _test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	var her := Vector2i(x0, y0)
 	var crossings := NearestCrossing.new(map)
-	var on_the_far_stretch := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 3), Vector2i.ONE)).get_center()
+	var on_the_far_stretch := map.tile_rect_to_world(Rect2i(her + Vector2i(_far(), 3), Vector2i.ONE)).get_center()
 	for reach: float in [10.0, 120.0]:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
@@ -1365,8 +1370,8 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 	var cases: Array = [
 		[up, Vector2i(corner.x, corner.y + 8), Vector2i.RIGHT],
 		[up, Vector2i(corner.x + 1, corner.y + 8), Vector2i.RIGHT],
-		[up, Vector2i(corner.x + 4, corner.y + 8), Vector2i.LEFT],
-		[up, Vector2i(corner.x + 5, corner.y + 8), Vector2i.LEFT],
+		[up, Vector2i(corner.x + _far(), corner.y + 8), Vector2i.LEFT],
+		[up, Vector2i(corner.x + _far() + 1, corner.y + 8), Vector2i.LEFT],
 		[across, Vector2i(corner.x + 8, corner.y), Vector2i.DOWN],
 		[across, Vector2i(corner.x + 8, corner.y + 1), Vector2i.DOWN],
 		[across, Vector2i(corner.x + 8, corner.y + 4), Vector2i.UP],
@@ -1402,7 +1407,7 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 	watcher.asks(_frame_at(her + Vector2i(2, 0)))
 	t.check(watcher.way().direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(her)),
 			"on the road or the stripes it stays up too")
-	watcher.asks(_frame_at(her + Vector2i(4, 0)))
+	watcher.asks(_frame_at(her + Vector2i(_far(), 0)))
 	t.check(watcher.way().direction() == Vector2i.LEFT and watcher.is_over(_frame_at(her)),
 			"on the far sidewalk the arrow would point back: it is over")
 	watcher.begin_walk(null)
@@ -1424,7 +1429,7 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 	map.lay(Vector2i(corner.x + 2, corner.y + 4), GameEnums.TileType.CROSSING)
 	var her := Vector2i(corner.x, corner.y + 8)
 	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
-	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center()
+	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(_far(), 2), Vector2i.ONE)).get_center()
 	var south := Vector2.DOWN
 	for boom: bool in [false, true]:
 		var checkpoint := _Events.new(Shipped.rows(), EventSurroundings.new())
@@ -1456,7 +1461,7 @@ func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: Te
 	map.lay(Vector2i(corner.x + 2, corner.y + 4), GameEnums.TileType.CROSSING)
 	var her := Vector2i(corner.x, corner.y + 8)
 	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
-	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center()
+	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(_far(), 2), Vector2i.ONE)).get_center()
 	var south := Vector2.DOWN
 	var open := _Events.new(Shipped.rows(), EventSurroundings.new())
 	open.stand_a_roadblock(ahead)
@@ -1949,7 +1954,7 @@ func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestR
 	t.check(not fine.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)), "nor the harmless one")
 	t.check(here.subject() == loud.thought_picture(), "the thought is shown with the picture of the thing")
 	seen.free_all()
-	var far := _seen_thing(Vector2(_x(Lattices.up().period() + 4.5), _her_at(5).y), 3.0, "cart")
+	var far := _seen_thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her_at(5).y), 3.0, "cart")
 	var across := _seeing(far, her)
 	var harmless := _harmless(across)
 	t.check(_asked_after_a_step(harmless, her), "a loud thing far off, under the walking decay, asks the harmless watcher")
@@ -2287,7 +2292,7 @@ func _test_the_arrow_of_a_thing_to_cross_for_is_over_when_crossing_is_no_longer_
 	watcher = made[0]
 	seen = made[1]
 	watcher.shown()
-	seen.map.close(Vector2i(Lattices.up().period() + 4, Lattices.across().period() + 4 + 12))
+	seen.map.close(Vector2i(Lattices.up().period() + _far(), Lattices.across().period() + 4 + 12))
 	t.check(watcher.is_over(frame), "a tile of the far sidewalk shut abreast of it, the arrow is over")
 	seen.free_all()
 
@@ -2325,7 +2330,7 @@ func _test_the_arrow_of_a_thing_to_cross_for_stays_while_she_follows_it(t: TestR
 	var on_stripes := Vector2(_x(Lattices.up().period() + 2.5), _her_at(6).y)
 	t.check(not watcher.is_over(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
 			"on its stripes, headed across, she follows the arrow")
-	var across := Vector2(_x(Lattices.up().period() + 5), _her_at(8).y)
+	var across := Vector2(_x(Lattices.up().period() + _far() + 1), _her_at(8).y)
 	t.check(not watcher.is_over(HintFrame.new(across, Vector2.DOWN, 0.1, true)), "and across the street, on its far sidewalk")
 	t.check(watcher.is_over(HintFrame.new(_her_at(5), Vector2.DOWN, 0.1, true)),
 			"back on her own side, with the noise fallen, it is over")

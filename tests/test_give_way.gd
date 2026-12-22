@@ -17,14 +17,14 @@ func run(t: TestRunner) -> void:
 	_test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ(t)
 
 func _test_the_box_ahead(t: TestRunner, map: CityMap) -> void:
-	var period := Lattices.up().period()
-	var low := float(2 * period) * TILE
-	# In the block band before box 2, going up the axis: that box. Going down: the one behind.
+	var low := Lattices.up().start_px(2)
+	# In the block band before box 2, going up the axis: that box. Going down: the one behind. A block's
+	# tiles are `TILE` each.
 	var before := low - 3.0 * TILE
 	t.check(GiveWay.box_index(Lattices.up(), before, 1.0) == 2, "up the axis, the block band's box is the next")
 	t.check(GiveWay.box_index(Lattices.up(), before, -1.0) == 1, "down the axis, it is the one behind")
 	t.check(GiveWay.box_near_edge(Lattices.up(), 2, 1.0) == low, "its near edge going up is its low edge")
-	t.check(GiveWay.box_near_edge(Lattices.up(), 2, -1.0) == low + float(Lattices.up().width()) * TILE,
+	t.check(GiveWay.box_near_edge(Lattices.up(), 2, -1.0) == low + Lattices.up().width_px(),
 			"and going down its high edge")
 	t.check(is_equal_approx(GiveWay.distance_to_box(Lattices.up(), before, 1.0, 10.0), 3.0 * TILE - 10.0),
 			"the distance is from the nose, not the centre")
@@ -58,10 +58,11 @@ func _test_the_main_road_does_not_give_way(t: TestRunner, map: CityMap) -> void:
 	t.check(not GiveWay.owes_her_way(map, false, ordinary, Vector2.INF),
 			"to nobody, nothing")
 	t.check(not GiveWay.owes_her_way(map, false, ordinary,
-			ordinary + Vector2(0.0, float(Lattices.across().width()) * TILE)),
+			ordinary + Vector2(0.0, Lattices.across().width_px())),
 			"and not to somebody in the next street over")
 	# The spine runs north-south: a car driving along it is on the main road.
-	var at := map.tile_to_world(Vector2i(map.main_road_corridor() * Lattices.up().period() + 3, 20))
+	var at := map.tile_to_world(Vector2i(map.main_road_corridor() * Lattices.up().period() + 3,
+			Lattices.across().block_middle(1)))
 	t.check(map.street_kind_at(true, map.world_to_tile(at)) == GameEnums.StreetKind.MAIN,
 			"a column of the main road is the main road")
 	t.check(not GiveWay.owes_her_way(map, true, at, at), "the main road does not give way")
@@ -70,10 +71,12 @@ func _test_the_zebra_she_waits_at(t: TestRunner, map: CityMap) -> void:
 	var zebra := StreetMap.a_zebra(map)
 	if zebra == Vector2.INF:
 		return
-	var paint := floorf(zebra.x / TILE) * TILE
+	var columns := map.grid().columns()
+	var paint := columns.start_of(columns.index_at(zebra.x))
 	var from_the_west := zebra - Vector2(160.0, 0.0)
 	var edge := GiveWay.zebra_edge_ahead(map, from_the_west, false, 1.0, zebra)
-	t.check(edge <= paint and edge > paint - 2.0 * TILE and fmod(edge, TILE) == 0.0,
+	var on_an_edge := edge != INF and is_equal_approx(columns.start_of(columns.index_at(edge + 0.5)), edge)
+	t.check(edge <= paint and edge >= columns.start_of(columns.index_at(zebra.x) - 2) and on_an_edge,
 			"going east, the line is the near edge of the run of paint (%.0f, tile at %.0f)"
 			% [edge, paint])
 	t.check(GiveWay.zebra_edge_ahead(map, zebra + Vector2(160.0, 0.0), false, 1.0, zebra) == INF,
@@ -92,7 +95,7 @@ func _test_a_zebra_past_the_box(t: TestRunner, map: CityMap) -> void:
 	if lane_y < 0:
 		return
 	var period := Lattices.up().period()
-	var cross := (float(lane_y) + 0.5) * TILE
+	var cross := map.tile_to_world(Vector2i(0, lane_y)).y
 	var c := -1
 	for candidate in range(1, map.main_road_corridor() + 1):
 		if map.is_crossing(Vector2i(candidate * period + Lattices.up().width() - Lattices.game().sidewalk(), lane_y)):
@@ -102,7 +105,7 @@ func _test_a_zebra_past_the_box(t: TestRunner, map: CityMap) -> void:
 	if c < 0:
 		return
 	var first := c * period + Lattices.up().width() - Lattices.game().sidewalk()
-	var her := Vector2((float(first) + 0.5) * TILE, cross)
+	var her := map.tile_to_world(Vector2i(first, lane_y))
 	t.check(GiveWay.waits_past_the_box(map, c, 1.0, cross, false, her),
 			"waiting on the paint past the box is past it")
 	t.check(not GiveWay.waits_past_the_box(map, c, 1.0, cross, false, her - Vector2(5.0 * TILE, 0.0)),

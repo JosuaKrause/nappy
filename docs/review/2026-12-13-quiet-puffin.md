@@ -1,6 +1,6 @@
 # quiet-puffin — Is the new policeman threat enough, and does his baton changing hands bother you? · 2026-12-14
 
-**What to do.** Run `tools/run.sh --recipe docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/chase.json`. She stands at a wall with four posters on day 5. Walk right along the wall so that she tears them: the second one sends the policeman, who comes from below. Run from him once, and once let him come close.
+**What to do.** Run `tools/run.sh --recipe docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/chase-new-streets.json`. She stands at a wall with four posters on day 8. Walk right along the wall so that she tears them: the second one sends the policeman, who comes from below. Run from him once, and once let him come close.
 
 ![The same chase, today's policeman on the left and the new one on the right](../evidence/quiet-puffin-policeman-in-game-2026-12-14/chase.webp)
 

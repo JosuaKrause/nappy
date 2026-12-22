@@ -216,11 +216,6 @@ func enter_the_world(where: WhereItStands) -> void:
 func keep_in_the_world() -> void:
 	_kept_in_the_world = true
 
-## Lets streaming take this plan's instance out again once she is far enough from it, which
-## `keep_in_the_world()` stopped (`EventStreaming.let_go_of_within()`).
-func let_go_of_the_world() -> void:
-	_kept_in_the_world = false
-
 ## Whether something asked for this plan's instance to stay in the world for the rest of the day
 ## (`keep_in_the_world()`), which streaming asks before it takes the instance away.
 func is_kept_in_the_world() -> bool:
@@ -549,7 +544,7 @@ func reach_touches(rect: Rect2, reach: float) -> bool:
 ## **Two bounded errors.** A beat is sampled every 16 px along each leg, so a leg can pass up to
 ## 8 px nearer the ground than its nearest sample. And `body_at()` is the plan's own reading without
 ## a map (`BodyStance.stands_without_a_map()`): a row that stands on its sidewalk band's middle is
-## built up to half a tile (16 px) across its sidewalk from it. Every other disc reading of a
+## built up to half a tile (18 or 20 px) across its sidewalk from it. Every other disc reading of a
 ## plan reads the same point (`RouteSidewalkRule`, `RouteGroundRule`, `DoorClearanceRule`).
 func is_loud_on(ground: Rect2) -> bool:
 	var reach := _def.loud_within()

@@ -522,6 +522,8 @@ func _test_his_catch_does_not_reach_through_his_own_band(t: TestRunner) -> void:
 	# The catalogue's own row with its arms lengthened for the case, a row of its own.
 	var lengthening := _hot_roadblock().redraft()
 	lengthening.lethal(LethalSpec.within(90.0))
+	# A catch lies inside its field's core (`EventDef.validate()`), so the core goes out with it.
+	lengthening.field(FieldSpec.of(0.0, 91.0, 179.0).as_one_barrier())
 	var def := lengthening.build()
 	var stage := RoadblockRig.Stage.new(t, map)
 	var guard := stage.stand(EventPlan.new(def, Vector2(2128.0, 80.0)))

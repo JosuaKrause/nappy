@@ -683,7 +683,7 @@ func _test_a_body_on_a_lane_takes_the_car_there_away(t: TestRunner) -> void:
 		var offset := lane_tile.x % period
 		var placed := crowd.add_recipe_actor("car-under-a-body", CrowdAgent.Kind.CAR,
 				Vector2(CrowdLanes.lane_centre(Lattices.up(), lane_tile.x / period, offset),
-						float(lane_tile.y * Tuning.TILE_SIZE + 16)),
+						map.tile_to_world(lane_tile).y),
 				Vector2(0.0, CrowdLanes.road_direction(Lattices.up(), offset)), 130.0, 1)
 		if placed["error"] == "":
 			car = placed["actor"]

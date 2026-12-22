@@ -808,8 +808,11 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 			% forced)
 
 ## Day 11: touching the mark sends her, by the red arrow, to the foot of one live mast; reaching it
-## silences that mast now and on every later day, through the scar it leaves — planned through the
-## real day order, since the masts are the day's own plans.
+## silences that mast now and leaves the scar at its foot that keeps it silent on every later day —
+## planned through the real day order, since the masts are the day's own plans. What a later dawn makes
+## of the scar is `tests/test_events_scheduler.gd`'s (a mast of a site) and
+## `tests/test_resistance_reach_relocated.gd`'s (a mast put up for the task, which a day that holds its
+## ground leaves out).
 func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner) -> void:
 	var run := _build_city_in_a_new_run(t, MAST_CITY_SEED)
 	var day := 11
@@ -837,6 +840,7 @@ func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner
 	t.check(director.red_arrow_target() == director.contact_position(),
 			"and the red arrow points at it")
 
+	var silenced_at := RunCity.events(_city).mast_foot(mast_id)
 	director.contact().complete_now()
 	var silenced_today := true
 	for plan in RunCity.events(_city).plans():
@@ -849,24 +853,12 @@ func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner
 			others_live = true
 	t.check(others_live, "and only that mast")
 
-	# The next morning, planned from the run's own scars.
-	var next_state := run.attempt_spend().block_arcs()
-	next_state.reset()
-	next_state.begin_day(_city.map().plans_by_block(), day + 1)
-	_city.start_day(next_state, day + 1, _rng(day + 1, "closures"))
-	RunCity.events(_city).start_day(DaySpec.for_day(day + 1), _rng(day + 1, "events"), [],
-			_city.map().doorstep_world_position())
-	var quiet_tomorrow := false
-	var live_tomorrow := false
-	for plan in RunCity.events(_city).plans():
-		if plan.mast_id() == "":
-			continue
-		if plan.mast_id() == mast_id:
-			quiet_tomorrow = plan.is_silenced()
-		elif not plan.is_silenced():
-			live_tomorrow = true
-	t.check(quiet_tomorrow, "it is still silenced the next day")
-	t.check(live_tomorrow, "while the others speak")
+	var scarred := 0
+	for scar: Dictionary in run.attempt_spend().scars():
+		if String(scar["id"]) == DawnMasts.SILENCED_MAST \
+				and (scar["position"] as Vector2).distance_to(silenced_at) < 1.0:
+			scarred += 1
+	t.check(scarred == 1, "and leaves its scar at that mast's foot, which every later dawn reads (%d)" % scarred)
 	director.free()
 
 ## Day 11's task draws among the masts near where she read the mark, weighted toward the nearer: a

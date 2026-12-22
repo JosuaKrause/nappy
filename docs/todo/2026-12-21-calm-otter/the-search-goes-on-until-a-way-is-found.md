@@ -6,8 +6,6 @@
 
 **Proposed, not asked for:** the search is spread over a few ticks while the neighbor stands, so that no frame pays for it all; the record breezy-hawk (the neighbor walks to work) set that aside because 500 tiles were cheap, which this shows is not enough. The plainer alternative: leave it as it is, since it takes something shutting their way.
 
-**Files:** `src/resistance/station_way.gd` and what asks `way_from()`. **Measured by:** `tests/probes/leafy_osprey_neighbor_gives_up.gd`, which pull request #2543 brings.
+**Files:** `src/resistance/station_way.gd` and what asks `way_from()`. **Measured by:** `tests/probes/leafy_osprey_neighbor_gives_up.gd`.
 
 **Built when:** none gives up with a way open in that probe, no tick is longer than today's longest, and a test on a drawn map holds a way round longer than 500 tiles.
-
-**Waits for:** pull request #2543, for the probe.

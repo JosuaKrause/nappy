@@ -5,7 +5,7 @@ extends RefCounted
 ## (`EventManager.start_day()`, which records every body of the day's plan), and takes up to `PER_DAY` parked bodies
 ## (`EventDef.Pavement.PARKED`) that stand on a sidewalk of a street across, not the first along the map's edge, on ground
 ## the day does not hold, and leave a strip there that holds a lane's line and is narrower than she is, so a lane is shut
-## to the walkers beside it (on today's sidewalk of 64 the lanes' lines are 16px in from each edge, so a strip of 17 to
+## to the walkers beside it (on a sidewalk of 64px the lanes' lines are 16px in from each edge, so a strip of 17 to
 ## 27px; a moving van, whose edge is on the houses' lane's line, is not taken). The strip is read from the body's own
 ## pieces across its middle (`StandingPiece.ground_shape()`, `GroundShape.covers()`), which main has too, so the file
 ## runs on both checkouts. Round each

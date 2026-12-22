@@ -337,7 +337,9 @@ func _test_a_car_that_is_not_driving_strikes_nobody(t: TestRunner) -> void:
 	player.free()
 
 ## Off the carriageway nothing strikes her: a pram poking over the kerb into its lane is a car that
-## stops for her. On the carriageway beside the same kerb, it strikes.
+## stops for her. On the carriageway beside the same kerb, inside the strike of the car in its lane, it
+## strikes: a lane's line lies as far from its curb as half its road's lane is wide, so how far into
+## the road the strike reaches is the car's width against the road's, and the step is taken within it.
 func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
 	var kerb := _a_kerb(map)
@@ -348,7 +350,7 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var outward: Vector2 = kerb[1]
 	var along: Vector2 = kerb[2]
 	var edge := lane + outward * absf(outward.dot(map.grid().size_of(map.world_to_tile(lane)))) * 0.5
-	var route := PackedVector2Array([lane - along * 200.0, lane + along * 200.0])
+	var route := PackedVector2Array([lane - along * _beyond_its_warning(), lane + along * 200.0])
 	# Her centre a few pixels onto the sidewalk, her pram reaching into the lane toward the car.
 	var on_the_sidewalk := edge + outward * 4.0
 	var car_where := WhereSheIs.nowhere()
@@ -382,7 +384,9 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	t.check(car.global_position.distance_to(stood_at) > 30.0,
 			"and it drives on once she is out of its way")
 	car.free()
-	var in_the_road := edge - outward * 4.0
+	var in_the_road := lane + outward * (Tuning.CAR_STRIKE_HALF_WIDTH - 4.0)
+	t.check(map.tile_at(map.world_to_tile(in_the_road)) == GameEnums.TileType.ROAD,
+			"the step is on the carriageway")
 	player.global_position = in_the_road
 	car = _car(t, _patrol(), route, map, car_where)
 	struck = false
@@ -394,6 +398,12 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	t.check(struck, "a step into the road at the same kerb, it strikes her")
 	car.free()
 	player.free()
+
+## How far a patrol drives in a second more than its longest horn, on the game's widest road: a car
+## that far from her, coming at her, has its whole warning to give before it reaches her, so it drives
+## on rather than standing for her.
+func _beyond_its_warning() -> float:
+	return _patrol().route().speed() * (Tuning.car_horn_time(Lattices.widest_road_px()) + 1.0)
 
 ## `[lane centre, outward toward the sidewalk, along the street]` of the first east-west carriageway
 ## lane on `map` with a sidewalk tile on its north side, or empty.
@@ -570,7 +580,8 @@ func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
 	var player := _her(t, Vector2(0.0, 80.0), Vector2.RIGHT)
 	while car.global_position.x < 396.0:
 		_drive(car, car_where, player)
-	player.global_position = Vector2(car.global_position.x - 260.0, 0.0)
+	var behind := _beyond_its_warning()
+	player.global_position = Vector2(car.global_position.x - behind, 0.0)
 	var warned_at := -1.0
 	var struck_at := -1.0
 	for i in int(8.0 / STEP):
@@ -581,8 +592,8 @@ func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
 			struck_at = float(i) * STEP
 			break
 	t.check(struck_at > 0.0 and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px()),
-			"260px behind, it turns, comes back and strikes her only after %.2fs of warning"
-			% (struck_at - warned_at))
+			"%.0fpx behind, it turns, comes back and strikes her only after %.2fs of warning"
+			% [behind, struck_at - warned_at])
 	player.free()
 	car.free()
 

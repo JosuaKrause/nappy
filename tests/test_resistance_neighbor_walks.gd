@@ -3,7 +3,9 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **A real city, for a stated reason**: whether a walk is clear of a body is a question about what
 ## the units of a generated city drew round the doorstep and along the walk, which a drawn map and a
-## fake manager do not hold. **What a drawn map (`DrawnStreetMap`) lacks** is what every case here needs:
+## fake manager do not hold. The one case that needs none of it, a body put across the morning neighbor's
+## way, stands the city on a drawn map with a power station recorded on it (`_map_with_a_station()`).
+## **What a drawn map (`DrawnStreetMap`) lacks** is what every other case here needs:
 ## the power station and its door (`CityMap.power_station_door_tiles()`, which the morning neighbor walks
 ## to), the day the generator plans and the units the day's start draws round her door and along the
 ## walk (`EventManager.draw_round_her_start()`), and the day-9 region plan with its checkpoint doors, so
@@ -146,6 +148,16 @@ func _walk_until_it_is_over(walker: EventInstance) -> Vector2:
 func _is_at_the_station_door(at: Vector2) -> bool:
 	return _city.map().power_station_door_tiles().grow(1).has_point(_city.map().world_to_tile(at))
 
+## Whether a walk that ended at `at` ended as it may: in at the station's door, or, where he left short of it,
+## with no way left from there to the door over the ground as it stands. No way to the station is
+## guaranteed him (`ResistanceHappenings._send_the_neighbor_to_work()`): the units round her door are
+## drawn after his way is laid, and one of them may shut the only street to it. A way that stands and
+## was not found is a fault.
+func _ended_as_it_may(walker: EventInstance, at: Vector2) -> bool:
+	if walker.is_gone():
+		return _is_at_the_station_door(at)
+	return _fewest_road_tiles(at, EventInstance.mover_for(walker.row())) == -1
+
 ## How many carriageway tiles the way `walks` runs over, counting each tile of every straight run.
 func _road_tiles_on(walks: PackedVector2Array) -> int:
 	var map := _city.map()
@@ -202,13 +214,15 @@ func _least_of(from: Vector2, mover: Mover, on_the_road: int, elsewhere: int) ->
 	return least
 
 ## **The neighbor walks to the power station's door and is gone only there**, on every city and
-## morning: he is sent (a way reaches the door), is still in the world on every tick of the walk,
-## and the tick that ends it has him on a tile of the pavement in front of the station's door,
-## going in rather than leaving. The days include day 9's, with its checkpoint doors.
+## morning: he is sent, is still in the world on every tick of the walk, and the tick that ends it has
+## him on a tile of the pavement in front of the station's door, going in rather than leaving. He leaves
+## short of it only where no way to it is left (`_ended_as_it_may()`). The days include day 9's, with
+## its checkpoint doors.
 func _test_the_morning_neighbor_goes_in_at_the_station_door(t: TestRunner) -> void:
 	var without: Array[int] = []
 	var short: Array[int] = []
 	var left: Array[int] = []
+	var went_in := 0
 	for seed_value in range(1, MORNING_CITIES + 1):
 		var day: int = MORNING_DAYS[seed_value % MORNING_DAYS.size()]
 		var walker := _morning_neighbor(t, day, seed_value)
@@ -218,48 +232,80 @@ func _test_the_morning_neighbor_goes_in_at_the_station_door(t: TestRunner) -> vo
 			var gone_at := _walk_until_it_is_over(walker)
 			if gone_at == Vector2.INF:
 				left.append(seed_value)
-			elif not walker.is_gone() or not _is_at_the_station_door(gone_at):
+			elif not _ended_as_it_may(walker, gone_at):
 				short.append(seed_value)
+			elif walker.is_gone():
+				went_in += 1
 		_free_the_directors()
 	t.check(without.is_empty(), "a neighbor is sent to work in every one of the %d cities (not in %s)"
 			% [MORNING_CITIES, without])
 	t.check(left.is_empty(), "and none walks all the way without going in (still walking in %s)" % [left])
-	t.check(short.is_empty(), "and goes in only at the station's door, never leaving or gone short of it (in %s)"
+	t.check(short.is_empty(), "and goes in only at the station's door, never gone short of it nor leaving while a way to it is left (in %s)"
 			% [short])
+	t.check(went_in > 0, "and does go in (in %d of the cities)" % went_in)
+
+## The drawn city of the case below: the main road on corridor 8, her home on block `_SHUT_HOME`, and the
+## power station over the two blocks of `_SHUT_STATION`, its door on the south street of the first.
+const _SHUT_MAIN_ROAD := 8
+const _SHUT_HOME := Vector2i(3, 5)
+const _SHUT_STATION := Rect2i(5, 6, 2, 1)
+
+## The map of the case below: nothing but its streets, her home and the station, which stands as the
+## generator leaves one (`CityMap.record_power_station()`): the street between its two blocks built over and
+## its door's pavement on the first row south of the block the door is in.
+func _map_with_a_station() -> CityMap:
+	var map := DrawnStreetMap.drawn(_SHUT_MAIN_ROAD, [], [], _SHUT_HOME)
+	var between := map.street_network().beside_block(_SHUT_STATION.position, StreetNetwork.Side.EAST)
+	map.mark_street_absent(between.key())
+	map.fill_rect(between.tile_rect(), GameEnums.TileType.BUILDING)
+	var lot := map.lattice().block_rect(_SHUT_STATION.position)
+	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2, lot.end.y,
+			CityMap.POWER_STATION_DOOR_TILES, 1)
+	map.record_power_station(_SHUT_STATION,
+			map.street_network().beside_block(_SHUT_STATION.position, StreetNetwork.Side.SOUTH).key(), door)
+	map.keep_dawn_ground()
+	map.lay_fixtures()
+	return map
 
 ## **A way shut on him is laid again from where he stands**: a body put down across the middle of the
 ## way he was given, on the tile of its longest leg, is walked round, and he still goes in at the door.
+## On a drawn city with no event in its street, so that the one body is the only one on his way: he is given a
+## way again within a bound (`StationWay.REPLAN_EXPANSIONS`) and none past it, so on a generated city
+## whether he is depends on how much ground lies as near the door as his own way does.
 func _test_a_way_shut_on_the_morning_neighbor_is_laid_again(t: TestRunner) -> void:
-	var stood_on_it: Array[int] = []
-	var not_in: Array[int] = []
-	for seed_value in range(1, 5):
-		var walker := _morning_neighbor(t, 5, seed_value)
-		if walker == null:
-			_free_the_directors()
-			continue
-		var walks := walker.walks()
-		var longest := 1
-		for k in range(1, walks.size()):
-			if walks[k - 1].distance_to(walks[k]) > walks[longest - 1].distance_to(walks[longest]):
-				longest = k
-		var middle := _city.map().world_to_tile((walks[longest - 1] + walks[longest]) * 0.5)
-		var shut: Array[Vector2i] = [middle]
-		_city.map().obstruct_tiles(901, shut)
-		var time := 0.0
-		var stood := false
-		while time < LONGEST_WALK and not walker.is_gone() and not walker.is_on_its_way_out():
-			walker.step(0.1)
-			time += 0.1
-			stood = stood or _city.map().world_to_tile(walker.global_position) == middle
-		if stood:
-			stood_on_it.append(seed_value)
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
-			not_in.append(seed_value)
-		_city.map().release_obstruction(901)
+	_build_city_on_a_map_in_a_new_run(t, _map_with_a_station())
+	var map := _city.map()
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), 5)
+	_city.start_day(state, 5, _rng(5, "closures"))
+	var director := _director(t)
+	_directors.append(director)
+	director.start_day(5, _rng(5, "resistance"), 300.0)
+	var walker := _new_one("neighbor", [] as Array[EventInstance])
+	t.check(walker != null, "a neighbor is sent to work on the drawn city")
+	if walker == null:
 		_free_the_directors()
-	t.check(stood_on_it.is_empty(), "a body across his way is walked round, never through (stood on it in %s)"
-			% [stood_on_it])
-	t.check(not_in.is_empty(), "and he goes in at the door all the same (did not in %s)" % [not_in])
+		return
+	var walks := walker.walks()
+	var longest := 1
+	for k in range(1, walks.size()):
+		if walks[k - 1].distance_to(walks[k]) > walks[longest - 1].distance_to(walks[longest]):
+			longest = k
+	var middle := map.world_to_tile((walks[longest - 1] + walks[longest]) * 0.5)
+	map.obstruct_tiles(901, [middle] as Array[Vector2i])
+	var time := 0.0
+	var stood := false
+	while time < LONGEST_WALK and not walker.is_gone() and not walker.is_on_its_way_out():
+		walker.step(0.1)
+		time += 0.1
+		stood = stood or map.world_to_tile(walker.global_position) == middle
+	t.check(not stood, "a body across his way is walked round, never through (stood on it at %s)" % middle)
+	t.check(walker.walks() != walks, "on a way laid again from where it stopped him")
+	t.check(walker.is_gone() and _is_at_the_station_door(walker.global_position),
+			"and he goes in at the door all the same (left standing at %s)"
+			% map.world_to_tile(walker.global_position))
+	map.release_obstruction(901)
+	_free_the_directors()
 
 ## **Where no way reaches the door** — the pavement in front of it is shut — he walks as far as the
 ## way reaches and goes off the ordinary way a route that ran out leaves: leaving, not going in.
@@ -348,7 +394,8 @@ func _test_where_only_the_carriageway_joins_his_way_costs_the_least(t: TestRunne
 ## **A hut in the line of his way holds him as it holds a walker** (`EventDoorQueue`, over the crowd's
 ## own `WalkerDoorHold`): a hut set on the middle of his way, with another body inside it, he
 ## stops short of it, waits until that one is out, is not drawn while he is inside for the walkers'
-## hold, and comes out on the far side and goes in at the station's door. A real day-9 door on the
+## hold, and comes out on the far side and goes in at the station's door where a way to it is left
+## (`_ended_as_it_may()`). A real day-9 door on the
 ## way is held the same: the huts of the day's region plan are handed in as the crowd's are.
 func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner) -> void:
 	var never_waited: Array[int] = []
@@ -377,11 +424,13 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 		var waited := false
 		var hidden := false
 		var passed_it := false
+		var stood_at := walker.global_position
 		var time := 0.0
-		while time < LONGEST_WALK and not walker.is_gone():
+		while time < LONGEST_WALK and not walker.is_gone() and not walker.is_on_its_way_out():
 			var before := walker.global_position
 			walker.step(0.1)
 			time += 0.1
+			stood_at = before if walker.is_on_its_way_out() else walker.global_position
 			hidden = hidden or not walker.visible
 			still_for = still_for + 0.1 if walker.global_position.distance_to(before) < 0.01 \
 					and walker.visible else 0.0
@@ -398,7 +447,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 			went_through.append(seed_value)
 		if not hidden:
 			never_inside.append(seed_value)
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
+		if not _ended_as_it_may(walker, stood_at):
 			not_in.append(seed_value)
 		if ahead != null:
 			ahead.free()
@@ -406,7 +455,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 	t.check(never_waited.is_empty(), "he stands short of a hut with a body inside it (never did in %s)" % [never_waited])
 	t.check(went_through.is_empty(), "and does not pass it while that body is inside (did in %s)" % [went_through])
 	t.check(never_inside.is_empty(), "is let in once it is out, and not drawn while inside (never in %s)" % [never_inside])
-	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door (not in %s)" % [not_in])
+	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door while a way to it is left (not in %s)" % [not_in])
 
 ## **A real day-9 door holds him only where it holds a walker**: the huts of the day's region plan,
 ## made as the crowd makes them (a hut for each door body that detains, an alley door's guards at the
@@ -435,7 +484,8 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				var heading := walker.facing_now()
 				var vertical := absf(heading.y) > absf(heading.x)
 				var across := walker.global_position.x if vertical else walker.global_position.y
-				if Lattices.game().streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
+				var street := Lattices.game().streets(vertical)
+				if street.offset_at(street.coordinate_at(across)) < 0:
 					at_a_mouth.append(seed_value)
 				else:
 					held_at_a_corridor_hut += 1
