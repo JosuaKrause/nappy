@@ -809,8 +809,8 @@ the logo flattened onto opaque white; the rounded slate icon plate remains part 
 
 ## PNG replacements
 
-`art/illustrated/svg-transfer/tiles/` contains native 32×32 replacements for the outdoor
-ground SVG family. `GroundLayers` builds the city's presentation TileSet by composing regions of
+`art/illustrated/svg-transfer/tiles/` contains native 32×32 replacements for the ground that has no model: the grass, the forest,
+the sand, the spoiled ground and the land round the city. `GroundLayers` builds the city's presentation TileSet from regions of
 the baked `ground` page, retaining source IDs and native cell geometry. `CityEdge` draws the mountain from the
 `ground` atlas group's own baked region (`AtlasLibrary.region(&"tiles/mountain")`, acquired and
 released alongside `street_kit`) for its separate repeated drawing. The prepared `alley_draft` has
@@ -888,8 +888,11 @@ and the part of a curb that takes the yellow of her route.
   Nothing is stretched, so a street of any width `CitySizes` allows is laid by the same rules.
 - **Damage** is six transparent stencils for each of three degrees, one pool for road, sidewalk and alley, chosen by city
   seed and tile, over the floor and under everything that lies on it.
-- **A park's paths** meet near the middle of its lawn, in a round place where one fits between the trees (`ParkTrees`) and
-  the sand, else in a plain crossing.
+- **A park's paths** come in from its sides and meet in a round place near the middle of its lawn, the largest of three that
+  fits between the trees (`ParkTrees`), the benches and the sand; one of them leads to the sand. `ParkPaths` finds them once a
+  day, when the ground is painted. A path that something stands in the way of bends round it, and a lawn with no room for the
+  smallest round place (92 by 64 px, with grass round it) and two paths has plain grass. The round places and the bends are
+  rendered by `make_paths.py` in the same folder.
 
 Parks and forests share a soft green base and three clumps under `art/illustrated/svg-transfer/tiles/layers/`, paired with
 SVGs under `art/tiles/layers/`: the engine composes eight sparse tiles of them (`assets/ground_layers.json`) and selects one by

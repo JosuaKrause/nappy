@@ -1404,8 +1404,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## it be different in the last section?")*
 ##
 ## No second layer: `GroundLayers.build_tile_set()` already gave every kerb source
-## (`GroundTiles.ROUTE_KERB_SOURCES`) a tinted twin (`GroundTiles.route_twin_of`), composed with the
-## `curbstone` component (or, where the bake carries whole authored tiles, the stone's own fill) blended toward
+## (`GroundTiles.ROUTE_KERB_SOURCES`) a tinted twin (`GroundTiles.route_twin_of`), and every curb picture
+## one whose three px along the road (`GroundKit.tinted_part()`) are blended toward
 ## `Palette.ROUTE_KERB_TINT` by `GroundLayers.ROUTE_KERB_TINT_ALPHA` — so the paving around the stone is
 ## untouched. This only ever decides *which* cells qualify and re-sets each straight onto `scenery_ground`
 ## at its twin, same atlas coordinates: the two can never disagree about a cell's coordinates,
@@ -1670,10 +1670,10 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	var layout: BlockLayout = _map.layout_of(block)
 	if not layout or not layout.has_open_ground():
 		return
+	var trees := ParkTrees.planted(_map, block, purpose)
 	# What the park's people keep clear of (`people_the_parks()`): only a park has them.
-	var pictures: Array[Rect2] = []
 	if purpose == GameEnums.BlockPurpose.PARK:
-		_park_pictures[block] = pictures
+		_park_pictures[block] = ParkPeople.pictures_round(_map, layout, trees)
 	if layout.has_monument():
 		var monument := Prop.new()
 		monument.dress(_atlas, Prop.Kind.FOUNTAIN
@@ -1681,20 +1681,16 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		monument.position = _map.tile_rect_to_world(layout.monument_rect()).get_center()
 		_add_prop(monument)
 	if purpose == GameEnums.BlockPurpose.PARK and layout.has_playground():
-		var playground := _map.tile_rect_to_world(layout.playground_rect())
 		var frame := Prop.new()
 		frame.dress(_atlas, Prop.Kind.PLAYGROUND_FRAME, block.x * 31 + block.y)
-		frame.position = Vector2(playground.get_center().x, playground.end.y - 8.0)
+		frame.position = ParkPeople.swing_at(_map, layout)
 		_add_prop(frame)
-		pictures.append(Sprites.standing_rect(Vector2(playground.get_center().x, playground.end.y - 8.0),
-				Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
 
-	for planted in ParkTrees.planted(_map, block, purpose):
+	for planted in trees:
 		var tree := Prop.new()
 		tree.dress(_atlas, Prop.Kind.TREE, planted.variant(), planted.scale())
 		tree.position = planted.at()
 		_add_prop(tree)
-		pictures.append(Sprites.standing_rect(planted.at(), TreePictures.drawn_size(planted.variant(), planted.scale())))
 
 # ----------------------------------------------------------- the park's people ---
 
@@ -1814,9 +1810,8 @@ func _spawn_boundary() -> void:
 
 ## Configures the ground from `assets/ground_tileset.tres` and prepares its initial nearby chunks.
 ##
-## Kerbs, centre lines and zebra crossings are authored art, chosen per cell by GroundTiles, so
-## they can be edited in a drawing program instead of by changing arithmetic, and they have one
-## place.
+## Which floor a cell has, whether it is cracked and which curb runs on it is GroundTiles'; the curbs,
+## lines and crossings that lie on the floors are pictures laid by the px of the street (GroundPaving).
 func _paint_ground() -> void:
 	_tinted_route = null
 	scenery_ground.configure(_map, scenery_ground_source, _composed_ground_tile_set())

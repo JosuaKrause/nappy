@@ -12,9 +12,10 @@ SVG's own raster everywhere else. **The choice is made before the game runs and 
 runtime can move it** — see "Baked atlases" below.
 The transferred artwork covers both parents' carrying animation frames, five authored views
 supplying eight directions through explicit east/west mirroring. The garbage
-sack, sack pile and five litter decals also use registered PNGs. The outdoor ground catalogue
-under `art/tiles/` uses registered PNG materials and components. Shared ground bases and transparent damage, markings
-and grass features are composed in the engine through `GroundLayers`.
+sack, sack pile and five litter decals also use registered PNGs. The ground
+of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
+(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the sand, the grass, the forest, the spoiled ground and the
+land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
@@ -172,27 +173,22 @@ names no group for, which is what a group folded into another leaves behind.
 `tools/export-web.sh` runs it with `--fatal` after every export, so either fails the export.
 
 `GroundLayers` builds a presentation TileSet from the authored source resource, which names each
-source's baked region and holds no texture of its own. Every base, overlay, damage stencil, grass
-feature and whole authored tile it draws is a region of `AtlasLibrary.page_image(&"ground")`, read
-once per build, and the composed pictures go to the GPU as one sheet. Its component
-manifest, `assets/ground_layers.json`, assigns a shared base and transparent
-overlays to each supported source ID; it stays under `assets/` because the game reads it at
-runtime, and the Web preset's `include_filter` names it so the export keeps it. Curbstones, street paint, crosswalks and damage blend in
-the engine; pixels outside their alpha remain the base's own pixels. Parks and forests have sparse clump
+source's baked region and holds no texture of its own. Every floor, everything that lies on one and every
+grass feature is a region of `AtlasLibrary.page_image(&"ground")`, read once per build, and the pictures go to the GPU as one
+sheet, on which each picture of the modelled family (`GroundKit`) is a source of its own. Only two things are composed: the
+grass of parks and forests, whose base and clumps `assets/ground_layers.json` names, and the curbs' twins with the yellow of her
+route. That manifest stays under `assets/` because the game reads it at runtime, and the Web preset's `include_filter` names it
+so the export keeps it. Curbs, street paint, crossings and damage are not composed into tiles: they lie on the floors, where
+`GroundPaving` puts them. Parks and forests have sparse clump
 arrangements selected by city seed and tile coordinates. Daily repaints start from the authored
 resource, keeping composition stable.
 
-**A default bake's page carries what it composes from and nothing it composes.** The layers are
-on it, and the eleven whole tiles whose source the recipe composes nothing for — `bulkhead`,
-`courtyard`, `fence`, `mountain`, `plaza`, `precinct`, `quiet_square`, `sand`, `scree`,
-`spoiled`, `stoop` — and no whole picture of the 46 sources it does compose. Each of the eleven
-is its transfer but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in
-both bakes, so that is the one SVG raster of a ground tile that reaches the game. **A composed source's picture is therefore its
-composition or nothing**: a recipe that cannot be carried out — a missing base, component,
-damage pool or grass feature — is a `push_error` naming the source and what was missing, and the
-test gate is red for it. A `tools/bake-atlases.sh --svg` page is the reverse: all 57 whole tiles,
-no layer, and nothing composed but the route-kerb tint, which it finds by matching the
-curbstone's own fill colour. Source IDs and gameplay geometry stay fixed in both.
+**The modelled family and six whole tiles are in both bakes**: `bulkhead`, `fence`, `mountain`, `sand`, `scree` and `spoiled`, each
+its transfer in a default bake but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in both. **Grass and
+forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
+carried out, for a missing base or grass feature, is a `push_error` naming the source and what was missing, and the test gate is
+red for it. A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
+in both.
 
 Each runtime replacement matches the SVG's native dimensions and functional anchors.
 Identity/export variants retain their documented source-derived canvas sizes. Registration preserves
@@ -218,11 +214,11 @@ The [tile generation record](evidence/style-transfer-tiles-2026-09-12/GENERATION
 the terrain sheets, source-pair manifest and native/repeated-neighbor comparisons. Ground tiles
 use fixed cell extraction because every pixel belongs to a filled tile, including its edges.
 The [ground component recipe](evidence/layered-ground-2026-09-12/GENERATION.md) retains the
-background-free damage stencils, curbstones, street paint and grass clumps. It also prepares
-the asphalt and soft grass bases offline by blending four quarter-turn orientations with equal
+grass clumps the game draws, among components it has no use for. It also prepares
+the soft grass base offline by blending four quarter-turn orientations with equal
 contributions.
 The [engine layout recipe](evidence/layered-ground-layout-2026-09-12/GENERATION.md) assembles
-the actual runtime textures in generated streets, junctions and grass patches.
+those components in generated streets, junctions and grass patches; of these the game draws the grass.
 The [forest runtime probe](evidence/grass-runtime-2026-09-12/GENERATION.md) checks the actual
 Main scene's loaded forest and park materials and records the ground cells around a reported location.
 The [quiet-square recipe](evidence/quiet-square-2026-09-12/GENERATION.md) documents its muted

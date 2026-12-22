@@ -392,9 +392,17 @@ FAMILIES: tuple[Family, ...] = (
                 _out("ground-alley"),
                 card=True,
             ),
+            Blender(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_paths.py"),
+                _out("ground-paths"),
+                card=True,
+            ),
             Python(
                 _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
-                ("--pieces", "{work}/ground-pieces", "--alley", "{work}/ground-alley", *_out("ground")),
+                (
+                    *("--pieces", "{work}/ground-pieces", "--alley", "{work}/ground-alley"),
+                    *("--paths", "{work}/ground-paths", *_out("ground")),
+                ),
             ),
         ),
         (Take("ground/*.png", "ground"),),

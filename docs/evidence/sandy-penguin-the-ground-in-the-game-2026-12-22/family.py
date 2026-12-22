@@ -2,7 +2,8 @@
 
     uv run python docs/evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/family.py --pieces DIR --out DIR
 
-`--alley` is what `make_alley.py` here renders and goes before a piece of the same name in `--pieces`, which is what `make.py` and `make_front.py` of `docs/evidence/sandy-penguin-the-ground-2026-12-19/` render, by default the
+`--alley` is what `make_alley.py` here renders and goes before a piece of the same name in `--pieces`, `--paths` is what
+`make_paths.py` here renders (a park's round places and the bends of its paths), and `--pieces` is what `make.py` and `make_front.py` of `docs/evidence/sandy-penguin-the-ground-2026-12-19/` render, by default the
 pieces kept there. Nothing is drawn or colored here: lengths of one strip are laid end to end, so that a strip is one picture that
 repeats, and what is empty round a piece is cut off, so that the game can lay it at any width a street has.
 """
@@ -49,7 +50,11 @@ PARTS = {
     "mouth_s": ("mouth_s", (12, 24, 52, 32)),
     "mouth_w": ("mouth_w", (0, 11, 8, 53)),
     "mouth_e": ("mouth_e", (24, 11, 32, 53)),
-    "path_middle": ("clearing", (76, 75, 116, 117)),  # where two paths cross, with no stone at their sides
+    # A bend, as far as it reaches along each of its two arms.
+    "path_bend_ne": ("path_bend_ne", (28, 24, 72, 69)),
+    "path_bend_nw": ("path_bend_nw", (24, 24, 68, 69)),
+    "path_bend_se": ("path_bend_se", (28, 27, 72, 72)),
+    "path_bend_sw": ("path_bend_sw", (24, 27, 68, 72)),
 }
 WHOLE = (
     *(f"corner_{which}" for which in ("ne", "nw", "se", "sw")),
@@ -71,9 +76,34 @@ WHOLE = (
     "seam_a",
     "seam_b",
     *(f"drain_{side}" for side in "nsew"),
-    "clearing",
     "her_steps",
 )
+# The round places where a park's paths meet: half of each, as `make_paths.py` has them, and how far in an opening reaches.
+ROUND = {"large": (84, 60), "middle": (64, 46), "small": (46, 32)}
+LANE, LEVEL = 20, 21  # half of a path running up, and of one running across
+
+
+def round_places(piece):
+    """Each round place closed, cut to its rim, and the four openings a path makes in it, each cut as wide as the path."""
+    made = {}
+    for name, (wide, high) in ROUND.items():
+        closed, opened = piece(f"round_{name}"), piece(f"round_{name}_open")
+        middle = closed.width // 2
+        # The rim stands up a hair, so a picture has a row more at its foot and its head, and a column each side.
+        half_wide, half_high = wide + 1, high + 1
+        made[f"round_{name}"] = closed.crop(
+            (middle - half_wide, middle - half_high, middle + half_wide, middle + half_high)
+        )
+        up = half_high - int(high * (1 - (LANE / wide) ** 2) ** 0.5) + 4
+        side = half_wide - int(wide * (1 - (LANE / high) ** 2) ** 0.5) + 4
+        for letter, box in {
+            "n": (-LANE, -half_high, LANE, up - half_high),
+            "s": (-LANE, half_high - up, LANE, half_high),
+            "w": (-half_wide, -LEVEL, side - half_wide, LEVEL),
+            "e": (half_wide - side, -LEVEL, half_wide, LEVEL),
+        }.items():
+            made[f"round_{name}_{letter}"] = opened.crop(tuple(middle + edge for edge in box))
+    return made
 
 
 def end_to_end(pictures, across):
@@ -86,12 +116,14 @@ def end_to_end(pictures, across):
     return made
 
 
-def family(pieces, alley):
+def family(pieces, alley, paths):
     """Every picture of the family by its name."""
 
     def piece(name):
-        again = alley / f"{name}.png"
-        return Image.open(again if again.exists() else pieces / f"{name}.png").convert("RGBA")
+        for folder in (alley, paths, pieces):
+            if (folder / f"{name}.png").exists():
+                return Image.open(folder / f"{name}.png").convert("RGBA")
+        sys.exit(f"{name}: in none of the folders of pieces")
 
     made = {name: piece(name) for name in (*FLOORS, *WHOLE)}
     for name, (letters, across) in STRIPS.items():
@@ -101,8 +133,9 @@ def family(pieces, alley):
         made[name] = whole.crop(box)
         left = whole.copy()
         left.paste((0, 0, 0, 0), box)
-        if left.getbbox() and not source.startswith(("crossing_main", "clearing")):
+        if left.getbbox() and not source.startswith(("crossing_main", "path_bend")):
             sys.exit(f"{name}: a part of {source} lies outside {box}")
+    made.update(round_places(piece))
     return made
 
 
@@ -110,10 +143,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pieces", type=Path, default=PIECES, help="the folder of the rendered pieces")
     parser.add_argument("--alley", type=Path, default=HERE / "alley", help="the folder of the alley's pieces")
+    parser.add_argument("--paths", type=Path, default=HERE / "paths", help="the folder of the paths' pieces")
     parser.add_argument("--out", type=Path, required=True, help="the folder the family goes to")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    for name, picture in sorted(family(options.pieces, options.alley).items()):
+    for name, picture in sorted(family(options.pieces, options.alley, options.paths).items()):
         picture.save(options.out / f"{name}.png", optimize=True)
 
 

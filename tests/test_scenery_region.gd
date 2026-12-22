@@ -80,7 +80,7 @@ func _sheet_of_every_source() -> GroundSheet:
 ## Every tile of the grid's first eight columns and seven rows, each a different kind of ground in turn.
 func _a_street_of_every_kind() -> Dictionary:
 	var kinds: Array[int] = [GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_E, GroundTiles.ROAD, GroundTiles.BULKHEAD,
-			GroundTiles.GRASS, GroundTiles.ROAD_MIDDLE_UP, GroundTiles.FENCE]
+			GroundTiles.GRASS, GroundTiles.ROAD_CRACKED_BROKEN_A, GroundTiles.FENCE]
 	var laid := {}
 	for y in ROWS.size():
 		for x in COLUMNS.size():

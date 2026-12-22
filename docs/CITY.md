@@ -2952,8 +2952,8 @@ Top-down camera with a fake vertical extrusion:
   that floor and where: curbs, a road's line, crossings, a block's corners, covers and patches, cracks, an alley's
   gutter, her steps and a park's paths, worked out in px of the street's section for a whole junction, street beside a
   block, alley or park, of which each tile draws the part over it. So the ground is the same on streets of any width.
-  Where the park's trees stand is asked of `ParkTrees`, by the city that stands them and by the paths that go round
-  them. Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
+  Where the park's trees stand is asked of `ParkTrees`, by the city that stands them and by `ParkPaths`, which finds the
+  ways round them at dawn, before any region is prepared. Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
   geometry stay fixed. The pictures are `docs/GRAPHICS.md`'s, "The modelled ground".
 - Scenery residency follows the full camera view plus an offscreen preparation margin. A wider
   retention margin preserves loaded chunks on reversals; absent chunks in that band stay absent.

@@ -9,6 +9,7 @@ model yet and are drawn as before, and so is the grass.
 
 | Picture | What it shows |
 |---|---|
+| `parks.webp` | Whole parks as the generator makes them, on the left as they were and on the right with their paths: one block and four of the game's city, one block and four of a city whose blocks are 10 by 12 tiles (`tests/probes/park_stills.gd`, seed 4242) |
 | `before-and-now.webp` | Eight places, the ground as it was on the left and the new one on the right: her street, the main road, a park, an alley, a square and a precinct on day 1, an alley and the main road on day 13. The people and the clock differ a little from side to side |
 | `what-has-to-read.webp` | The resistance's chalk mark and the danger marks in an alley of day 6, a touched mark, cracks and litter on day 13, dusk on day 3, the blackout, the leaf blower on a precinct, a park of day 12 |
 | `other-sizes.webp` | Streets and tiles of other sizes: `--tile 28x36 --streets-up 64,96 --streets-across 88,128`; `--streets-up 80,208 --streets-across 72,160`; `--tile 40x28 --streets-up 96,176 --streets-across 64,80` at half the zoom; each with `--block 10x12`; and the game's own street at the bridge |
@@ -58,6 +59,7 @@ uv run python docs/evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/tell
 - `make_alley.py` renders the alley again in warmer and lighter stones: in the game the first ones were still too close to the
   road's gray, in the shade of the houses most of all, which is what the player had found of the old alley (inbox #2451 in
   bouncy-finch). `alley/` is what it renders.
+- `make_paths.py` renders a park's round places and the bends of its paths into `paths/`, with the arguments of `make_alley.py`.
 - `family.py` lays the lengths of a strip end to end and cuts off what is empty round a piece. It draws and colors nothing.
 - `tell_apart.py` measures the alley against the road and the sidewalk, in the open and in a house's shade:
 

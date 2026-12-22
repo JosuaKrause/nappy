@@ -98,10 +98,11 @@ func _junction_with_zebras() -> Vector2i:
 	for y in range(3, Tuning.CITY_BLOCKS.y - 2):
 		for x in range(2, Tuning.CITY_BLOCKS.x - 1):
 			var box := _map.lattice().box_rect(Vector2i(x, y))
-			var zebras := {}
+			var crossings := 0
 			for tile in _map.rect_tiles(box):
-				zebras[GroundTiles.source_for(_map, tile, DAY)] = int(zebras.get(GroundTiles.source_for(_map, tile, DAY), 0)) + 1
-			if int(zebras.get(GroundTiles.CROSSING_V, 0)) == 12 and int(zebras.get(GroundTiles.CROSSING_H, 0)) == 8:
+				crossings += int(_map.tile_at(tile) == GameEnums.TileType.CROSSING)
+			if crossings == 20 and _map.street_kind_at(true, box.position) != GameEnums.StreetKind.MAIN \
+					and _map.street_kind_at(false, box.position) != GameEnums.StreetKind.MAIN:
 				return Vector2i(x, y)
 	push_error("no ordinary junction with a zebra across every arm")
 	return Vector2i(2, 3)

@@ -17,7 +17,7 @@ const _PER_BLOCK := {
 	GameEnums.BlockPurpose.COURTYARD: 3,
 }
 ## The smallest and largest scale a tree's `scale_factor()` is rolled at.
-const _SCALES := Vector2(0.75, 1.25)
+const SCALES := Vector2(0.75, 1.25)
 
 ## One tree: where it stands, which picture it is and how large.
 class Planted extends RefCounted:
@@ -92,17 +92,17 @@ static func planted(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpo
 		if at.distance_to(monument_at) < Prop.MONUMENT_FOOTING_RADIUS + spacing:
 			continue
 		var variant := rng.randi()
-		var scaled := rng.randf_range(_SCALES.x, _SCALES.y)
+		var scaled := rng.randf_range(SCALES.x, SCALES.y)
 		found.append(Planted.new(at, variant, scaled))
 	return found
 
 ## The least two trees in one lot may stand apart, centre to centre — read off the pictures rather
 ## than asked for: the widest tree picture at its own size (`TreePictures.widest_canopy()`) times
-## the largest scale `planted()` rolls (`_SCALES`), the widest either canopy is ever
+## the largest scale `planted()` rolls (`SCALES`), the widest either canopy is ever
 ## drawn. Two canopies planted any closer than their own width overlap and read as one shape rather
 ## than as two trees, which is the clump this spacing exists to stop.
 static func _min_tree_spacing() -> float:
-	return TreePictures.widest_canopy() * _SCALES.y
+	return TreePictures.widest_canopy() * SCALES.y
 
 ## Whether `at` lands within `spacing` of a tree this lot already has.
 static func _too_close_to_a_tree(at: Vector2, trees: Array[Planted], spacing: float) -> bool:

@@ -26,11 +26,6 @@ const _MOUTH := 10.0
 const _SLACK := 2.0
 const _PATH := Vector2(40.0, 42.0)
 const _LAWN_STONE := 6.0
-## How far apart the places are where a park's paths are tried, and how many of those from the middle of the lawn at most.
-const _LOOK := 8.0
-const _FAR := 16.0
-## How far a tree's foot reaches round its ground point.
-const _TRUNK := 6.0
 const _SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 ## The step what lies along a street here and there is placed by.
 const _STEP := 32.0
@@ -82,17 +77,31 @@ var _map: CityMap
 var _lattice: StreetLattice
 var _up: StreetSection
 var _across: StreetSection
-## What was worked out, by junction, by the street running up and the street running across beside a block, and by park.
+## What lies in each park of today's city, by the block its lot is anchored at. **Worked out when this is made**, at dawn: a
+## park's paths are searched for, and a region of the ground is prepared in play, within a small part of a frame.
+var _parks: Dictionary = {}
+## What was worked out so far, by junction, and by the street running up and the street running across beside a block.
 var _junctions: Dictionary = {}
 var _streets_up: Dictionary = {}
 var _streets_across: Dictionary = {}
-var _parks: Dictionary = {}
 
 func _init(map: CityMap) -> void:
 	_map = map
 	_lattice = map.lattice()
 	_up = _lattice.up()
 	_across = _lattice.across()
+	for block: Vector2i in _map.blocks_with_plans():
+		var layout := _map.layout_of(block)
+		if layout != null and layout.has_open_ground() and _has_grass(layout.open_ground()):
+			_parks[block] = _park(block, layout)
+
+## Whether any of `tiles` is a park's grass today.
+func _has_grass(tiles: Rect2i) -> bool:
+	for y in range(tiles.position.y, tiles.end.y):
+		for x in range(tiles.position.x, tiles.end.x):
+			if _map.tile_at(Vector2i(x, y)) == GameEnums.TileType.PARK:
+				return true
+	return false
 
 # ------------------------------------------------------------------- what a tile gets ---
 
@@ -134,7 +143,7 @@ func _lying_round(tile: Vector2i, rect: Rect2, paved: int) -> Array[Lying]:
 	var number := Vector2i(_up.index_at(tile.x), _across.index_at(tile.y))
 	match paved:
 		GroundTiles.GRASS:
-			return _kept(_parks, _map.anchor_of(number), _park)
+			return _parks.get(_map.anchor_of(number), [] as Array[Lying])
 		GroundTiles.ALLEY:
 			return _alley(tile)
 	if _map.tile_at(tile) == GameEnums.TileType.HOME:
@@ -473,84 +482,60 @@ func _her_steps() -> Array[Lying]:
 	return [_whole(&"her_steps", Vector2(floorf(ground.get_center().x - size.x * 0.5), ground.end.y - size.y),
 			GroundTiles.SIDEWALK)]
 
-## The park of the lot anchored at block `anchor`: a low stone round the lawn, and paths in from its sides. **The paths go
-## where the park's things leave room**: the place where they meet is looked for near the middle of the lawn, off every tree
-## and off the sand, and is the round place where one fits and a plain crossing of two paths where none does. A path that
-## comes to the sand leads into it and goes on behind it.
-func _park(anchor: Vector2i) -> Array[Lying]:
+## The park of the lot anchored at block `anchor`, carved as `layout`: a low stone round the lawn, and its paths (`ParkPaths`), the round place
+## where they meet drawn last and opened where one leaves it.
+func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 	var found: Array[Lying] = []
-	var layout := _map.layout_of(anchor)
-	if layout == null or not layout.has_open_ground():
-		return found
 	var lawn := _map.tile_rect_to_world(layout.open_ground())
-	var sand := _map.tile_rect_to_world(layout.playground_rect()) if layout.has_playground() else Rect2()
 	for side in _SIDES:
 		found.append(_strip(StringName("lawn_edge_" + _name_of(side)), _along(lawn, side, _LAWN_STONE), GroundTiles.GRASS))
-	var trunks := PackedVector2Array()
-	for tree in ParkTrees.planted(_map, anchor, GameEnums.BlockPurpose.PARK):
-		trunks.append(tree.at())
-	var round_place := GroundKit.size_of(&"clearing")
-	var meets := _where_paths_meet(lawn, sand, trunks, round_place)
-	var middle := &"clearing"
-	if meets == Vector2.INF:
-		meets = _where_paths_meet(lawn, sand, trunks, _PATH)
-		middle = &"path_middle"
-	if meets == Vector2.INF:
+	var paths := ParkPaths.of_park(_map, anchor)
+	if paths.place() == &"":
 		return found
-	var place := Rect2(meets - GroundKit.size_of(middle) * 0.5, GroundKit.size_of(middle))
-	for side in _SIDES:
-		var path := _path_from(lawn, place, side)
-		if path.has_area():
-			found.append(_strip(&"path_up" if side.x == 0 else &"path_across", path, GroundTiles.GRASS))
-			found.append(_strip(StringName("mouth_" + _name_of(side)), _along(path, side, _STRIP), GroundTiles.GRASS))
-	found.append(_whole(middle, place.position, GroundTiles.GRASS))
+	for way in paths.runs():
+		_add_way(found, way)
+	var picture := "round_%s" % paths.place()
+	var at := paths.meets()
+	found.append(_whole(StringName(picture), at - GroundKit.size_of(StringName(picture)) * 0.5, GroundTiles.GRASS))
+	for side in paths.openings():
+		var opening := StringName("%s_%s" % [picture, _name_of(side)])
+		var size := GroundKit.size_of(opening)
+		# As far out as the place's own rim.
+		var out := (GroundKit.size_of(StringName(picture)) - size) * 0.5 * Vector2(side)
+		found.append(_whole(opening, at + out - size * 0.5, GroundTiles.GRASS))
 	return found
 
-## Where the paths of `lawn` meet in a place of `size`, the nearest to its middle where neither the place nor a path has one
-## of `trunks` on it or lies on `sand`, or `Vector2.INF` where there is none. A path may lead into the sand.
-func _where_paths_meet(lawn: Rect2, sand: Rect2, trunks: PackedVector2Array, size: Vector2) -> Vector2:
-	var best := Vector2.INF
-	var best_far := INF
-	var middle := lawn.get_center().floor()
-	var room := ((lawn.size - size) * 0.5 / _LOOK).floor().clamp(Vector2.ZERO, Vector2.ONE * _FAR)
-	for row in range(-int(room.y), int(room.y) + 1):
-		for column in range(-int(room.x), int(room.x) + 1):
-			var at := middle + Vector2(column, row) * _LOOK
-			var far := middle.distance_squared_to(at)
-			if far >= best_far:
-				continue
-			var place := Rect2(at - size * 0.5, size)
-			if place.intersects(sand) or _has_a_trunk(place, trunks):
-				continue
-			var clear := true
-			for side in _SIDES:
-				clear = clear and not _has_a_trunk(_path_from(lawn, place, side), trunks)
-			if clear:
-				best = at
-				best_far = far
-	return best
-
-## The path from the `side` of `lawn` in to `place`. Where the sand lies on its way it goes on beyond it, since a path is laid
-## on the grass alone.
-static func _path_from(lawn: Rect2, place: Rect2, side: Vector2i) -> Rect2:
-	var at := place.get_center()
-	var path := Rect2(at.x - _PATH.x * 0.5, lawn.position.y, _PATH.x, lawn.size.y) if side.x == 0 \
-			else Rect2(lawn.position.x, at.y - _PATH.y * 0.5, lawn.size.x, _PATH.y)
-	match side:
-		Vector2i.UP:
-			path.end.y = place.position.y
-		Vector2i.DOWN:
-			path = path.intersection(Rect2(path.position.x, place.end.y, path.size.x, path.size.y))
-		Vector2i.LEFT:
-			path.end.x = place.position.x
-		_:
-			path = path.intersection(Rect2(place.end.x, path.position.y, path.size.x, path.size.y))
-	return path
-
-## Whether one of `trunks` stands on `ground`, or so near that its foot reaches over the edge.
-static func _has_a_trunk(ground: Rect2, trunks: PackedVector2Array) -> bool:
-	var round_it := ground.grow(_TRUNK)
-	for trunk in trunks:
-		if round_it.has_point(trunk):
-			return true
-	return false
+## The straight lengths of `way` from bend to bend, a bend between two of them, and a row of setts where it comes to the
+## lawn's edge or the sand.
+func _add_way(found: Array[Lying], way: ParkPaths.Way) -> void:
+	var points := way.points()
+	for index in range(1, points.size()):
+		var from := points[index - 1]
+		var to := points[index]
+		var toward := Vector2i((to - from).sign())
+		var run := Rect2(from, Vector2.ZERO).expand(to)
+		# Both ends of a run stop where the picture of a bend begins.
+		for end: Array in [[index > 1, -toward], [index < points.size() - 1, toward]]:
+			if end[0]:
+				var side: Vector2i = end[1]
+				run = run.grow_individual(-ParkPaths.BEND * int(side.x < 0), -ParkPaths.BEND * int(side.y < 0),
+						-ParkPaths.BEND * int(side.x > 0), -ParkPaths.BEND * int(side.y > 0))
+		run = run.grow_individual(_PATH.x * 0.5, 0.0, _PATH.x * 0.5, 0.0) if toward.x == 0 \
+				else run.grow_individual(0.0, _PATH.y * 0.5, 0.0, _PATH.y * 0.5)
+		if run.has_area():
+			found.append(_strip(&"path_up" if toward.x == 0 else &"path_across", run, GroundTiles.GRASS))
+		if index == points.size() - 1:
+			found.append(_strip(StringName("mouth_" + _name_of(toward)), _along(run, toward, _STRIP), GroundTiles.GRASS))
+		else:
+			var beyond := Vector2i((points[index + 1] - to).sign())
+			var arms: Array[Vector2i] = [-toward, beyond]
+			var upright := arms[0] if arms[0].x == 0 else arms[1]
+			var level := arms[1] if arms[0].x == 0 else arms[0]
+			var corner := to - _PATH * 0.5
+			if upright.y < 0:
+				corner.y = to.y - ParkPaths.BEND
+			if level.x < 0:
+				corner.x = to.x - ParkPaths.BEND
+			found.append(_whole(StringName("path_bend_%s%s" % [_name_of(upright), _name_of(level)]), corner, GroundTiles.GRASS))
+		if index == 1 and way.begins_at_the_sand():
+			found.append(_strip(StringName("mouth_" + _name_of(-toward)), _along(run, -toward, _STRIP), GroundTiles.GRASS))

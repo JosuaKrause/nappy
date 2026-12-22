@@ -94,6 +94,21 @@ static func _room_at(pose: Pose, at: Vector2) -> Rect2:
 	var room: Vector2 = ROOM_FOR[pose]
 	return Sprites.standing_rect(at, room)
 
+## The pictures the park carved as `layout` stands before its people come: its swing frame and `trees`, each the ground it is
+## drawn over.
+static func pictures_round(map: CityMap, layout: BlockLayout, trees: Array[ParkTrees.Planted]) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if layout.has_playground():
+		found.append(Sprites.standing_rect(swing_at(map, layout), Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
+	for tree in trees:
+		found.append(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale())))
+	return found
+
+## Where the swing frame of the playground of `layout` stands.
+static func swing_at(map: CityMap, layout: BlockLayout) -> Vector2:
+	var sand := map.tile_rect_to_world(layout.playground_rect())
+	return Vector2(sand.get_center().x, sand.end.y - 8.0)
+
 ## **The people of the park on `block`**, laid out as `layout` carves it on `map`, kept clear of
 ## `standing`, the pictures the park already stands (its trees and its swing frame, each the
 ## ground it is drawn over): the grown-ups first, on the grass, then the children on the

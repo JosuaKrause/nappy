@@ -21,22 +21,7 @@ enum Kind { FLOOR, EDGE, MARK }
 ## Each source's kind and the floor under it, then for an edge the side of its tile the line is on, as the unit step
 ## outward.
 const _ROWS := {
-	GroundTiles.ROAD: [Kind.FLOOR, GroundTiles.ROAD], GroundTiles.ROAD_MAIN: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_LINE_N: [Kind.FLOOR, GroundTiles.ROAD], GroundTiles.ROAD_LINE_S: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_LINE_E: [Kind.FLOOR, GroundTiles.ROAD], GroundTiles.ROAD_LINE_W: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MAIN_LINE_N: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MAIN_LINE_S: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MAIN_LINE_E: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MAIN_LINE_W: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MIDDLE_UP: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MIDDLE_ACROSS: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MAIN_MIDDLE_UP: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.ROAD_MAIN_MIDDLE_ACROSS: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.CROSSING_V: [Kind.FLOOR, GroundTiles.ROAD], GroundTiles.CROSSING_H: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.CROSSING_MAIN_N: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.CROSSING_MAIN_S: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.CROSSING_MAIN_E: [Kind.FLOOR, GroundTiles.ROAD],
-	GroundTiles.CROSSING_MAIN_W: [Kind.FLOOR, GroundTiles.ROAD],
+	GroundTiles.ROAD: [Kind.FLOOR, GroundTiles.ROAD],
 	GroundTiles.ROAD_CRACKED_HAIRLINE_A: [Kind.FLOOR, GroundTiles.ROAD],
 	GroundTiles.ROAD_CRACKED_HAIRLINE_B: [Kind.FLOOR, GroundTiles.ROAD],
 	GroundTiles.ROAD_CRACKED_CRACKED_A: [Kind.FLOOR, GroundTiles.ROAD],

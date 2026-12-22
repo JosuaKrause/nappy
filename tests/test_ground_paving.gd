@@ -3,7 +3,7 @@ extends RefCounted
 ## tiles and on other widths a run may be started on, each crossing is whole bars on the middle of its road, a street's
 ## curbs run its whole length, its line is whole dashes and the bar before a crossing fills its half of the road, a street
 ## that ends has the curb go on over its mouth, a thing shows on its own floor alone, a route's curb is the tinted one,
-## and a park's paths keep off its trees.
+## and a park's paths are laid without a gap.
 ##
 ## The maps are hand-made: a lattice laid with streets by the game's own writer (`StreetLayout.lay()`), with what the case
 ## needs painted on it. The region is a recorder, so what is read is the picture, the rectangle and the place its repeats
@@ -29,8 +29,6 @@ class Recorder extends SceneryRegion:
 	func parts() -> Array[Dictionary]:
 		return _put
 
-const MapCache := preload("res://tests/city_map_cache.gd")
-
 func run(t: TestRunner) -> void:
 	for lattice in _lattices():
 		_test_a_crossing_is_whole_bars_on_the_middle_of_its_road(t, lattice)
@@ -40,7 +38,8 @@ func run(t: TestRunner) -> void:
 	_test_a_routes_curb_is_the_tinted_one(t)
 	_test_nothing_of_a_street_is_on_a_precinct(t)
 	_test_a_sidewalks_slabs_begin_at_the_houses(t)
-	_test_a_parks_paths_keep_off_its_trees_and_reach_its_sides(t)
+	_test_the_main_roads_crossing_is_two_dotted_lines_and_none_at_the_tunnel(t)
+	_test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t)
 
 func _lattices() -> Array[StreetLattice]:
 	return [Lattices.game(), Lattices.nine_up_eight_across(8, 2),
@@ -191,22 +190,49 @@ func _test_a_sidewalks_slabs_begin_at_the_houses(t: TestRunner) -> void:
 			t.check(is_zero_approx(fposmod(street.x - from.x, 32.0)) and is_zero_approx(fposmod(street.y - from.y, 20.0)),
 					"the slabs of street %d start at its edge" % index)
 
-## The first city of the suites that has a park of one block with trees: where the generator lays a lawn and its sand is what
-## the paths have to go round, so the case needs its map.
-func _test_a_parks_paths_keep_off_its_trees_and_reach_its_sides(t: TestRunner) -> void:
-	var map := MapCache.of(1)
-	var parks := 0
-	var with_paths := 0
-	for block: Vector2i in map.blocks_with_plans():
-		var layout := map.layout_of(block)
-		if map.starting_purpose(block) != GameEnums.BlockPurpose.PARK or not layout.has_open_ground():
-			continue
-		parks += 1
-		var region := _laid(map, layout.open_ground())
-		var paths := region.parts_of("path_") + region.parts_of("clearing")
-		with_paths += int(not paths.is_empty())
-		for tree in ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK):
-			t.check(not paths.any(func(part: Dictionary) -> bool: return (part.rect as Rect2).has_point(tree.at())),
-					"no path of park %s runs into the tree at %s" % [block, tree.at()])
+func _test_the_main_roads_crossing_is_two_dotted_lines_and_none_at_the_tunnel(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var map := CityMap.new(lattice)
+	map.lay_main_road(1)
+	StreetLayout.lay(map)
+	var road := Rect2i(lattice.up().start_of(1) + lattice.up().road_start(), 0, lattice.up().road(), lattice.sidewalk())
+	for number: int in [1, 0]:
+		var arm := Rect2i(road.position + Vector2i(0, lattice.across().start_of(number)), road.size)
+		var region := _laid(map, arm)
+		var ground := map.grid().rect_of(arm)
+		if number == 0:
+			t.check(region.parts_of("crossing_").is_empty() and not region.parts_of("line_main").is_empty(),
+					"the main road's last tiles before the tunnel are road, with its line")
+		else:
+			var north := _round(region.parts_of("crossing_main_n"))
+			var south := _round(region.parts_of("crossing_main_s"))
+			t.check(is_equal_approx(north.position.y, ground.position.y) and is_equal_approx(south.end.y, ground.end.y)
+					and region.parts_of("crossing_up").is_empty(), "the main road's crossing is a dotted line at each of its edges")
 		region.free()
-	t.check(parks > 0 and with_paths > 0, "there were parks with paths to ask for (%d of %d)" % [with_paths, parks])
+
+## A block of grass on a hand-made map, with the trees `ParkTrees` plants there. Where the ways run is `tests/test_park_paths.gd`'s;
+## here they are laid: gravel all the way from each side a way comes out on to the round place, with a row of setts at the side.
+func _test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var map := _streets(lattice)
+	var block := Vector2i(2, 2)
+	var tiles := lattice.block_rect(block)
+	map.fill_rect(tiles, GameEnums.TileType.PARK)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(tiles)
+	map.carve_block(block, layout)
+	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
+	var paths := ParkPaths.of_park(map, block)
+	var region := _laid(map, tiles)
+	t.check(paths.runs().size() > 1 and not region.parts_of("round_").is_empty(), "the park has paths that meet")
+	var gravel := region.parts_of("path_") + region.parts_of("round_")
+	for way in paths.runs():
+		var points := way.points()
+		var bare := 0
+		for index in range(1, points.size()):
+			for step in 21:
+				var at := points[index - 1].lerp(points[index], step / 20.0)
+				bare += int(not gravel.any(func(part: Dictionary) -> bool: return (part.rect as Rect2).grow(0.5).has_point(at)))
+		t.check(bare == 0, "a way is gravel from end to end (%d places bare)" % bare)
+	t.check(region.parts_of("mouth_").size() >= paths.runs().size(), "and has its setts where it comes out")
+	region.free()

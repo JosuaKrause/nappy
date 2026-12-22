@@ -214,7 +214,7 @@ func _test_the_same_seed_plans_the_same_arcs(t: TestRunner) -> void:
 	t.check(same, "the same seed plans the same arcs")
 
 ## Two trees planted closer than the wider of their canopies read as one clump. A lot's trees are
-## placed by `_dress_block` with a spacing between them, so this drives the real placement
+## placed by `ParkTrees` with a spacing between them, so this drives the real placement
 ## pipeline (a built `City`, a real `start_day`) across a few seeds and holds every pair of trees
 ## `CityMap.anchor_of` puts in the same lot at least as far apart as the wider of the two is drawn,
 ## each at its own picture and scale.
@@ -264,13 +264,13 @@ func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 ## **A quiet square is dressed with its statue or fountain at its centre** (minty-hedgehog 11): the
 ## real dressing (a built `City`, a real `start_day`) on the first two cities of the sweep that have a
 ## square stands exactly one, of the kind the layout carved, at the middle of its footing, with no tree
-## within a canopy's width of its base; and a square the arc requisitions keeps it standing on the
+## within the widest canopy's width of its base, at the largest a tree is drawn; and a square the arc requisitions keeps it standing on the
 ## churned ground, since its footing is solid all run and the dressing reads the layout, not the day's
 ## purpose.
 func _test_a_quiet_square_is_dressed_with_its_monument(t: TestRunner) -> void:
 	var dressed := 0
 	var requisitioned := 0
-	var clearance := Prop.MONUMENT_FOOTING_RADIUS + TreePictures.widest_canopy()
+	var clearance := Prop.MONUMENT_FOOTING_RADIUS + TreePictures.widest_canopy() * ParkTrees.SCALES.y
 	for map in _maps:
 		var squares: Array[Vector2i] = []
 		for block: Vector2i in map.blocks_with_plans():
