@@ -70,6 +70,11 @@ static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
 		var inland: Vector4i = map.precinct_stretches()[1]
 		if inland.x == 1 and absi(inland.y - map.main_road_corridor()) <= 1:
 			errors.append("precinct.spine: inland precinct cannot occupy the spine or its neighbor")
+		for span in map.precinct_stretches():
+			if CityGenerator.lies_across_the_main_road(span, map.main_road_corridor()):
+				errors.append(("precinct.across: %s lies across the main road (corridor %d), " +
+						"a dead end for its cars; end the span at the main road")
+						% [span, map.main_road_corridor()])
 	for pin: Dictionary in choices.get("layouts", []):
 		var block := Vector2i(int(pin["block"][0]), int(pin["block"][1]))
 		if map.layout_of(block) == null or map.starting_purpose(block) == GameEnums.BlockPurpose.BIG_BUILDING:
