@@ -22,11 +22,13 @@ func run(t: TestRunner) -> void:
 	_test_every_facing_draws_its_own_pictures(t)
 	await _test_she_stands_walks_and_runs_by_her_speed(t)
 	await _test_a_walk_is_no_run_in_any_direction(t)
+	await _test_the_running_pictures_show_exactly_where_running_costs(t)
 	await _test_boundary_hysteresis(t)
 	await _test_reset_settles_direction(t)
 	await _test_wrap_boundary_holds(t)
 	await _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t)
 	await _test_the_pram_has_its_own_trailing_body(t)
+	await _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t)
 	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
@@ -197,7 +199,7 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	var never_ran := true
 	var steps: Dictionary = {}
 	var wheels: Dictionary = {}
-	for _i in 40:
+	for _i in 100:
 		await _frames(t, 1)
 		wheels[rig.pose(1.0).pram_source] = true
 		if _drawn(rig).begins_with("illustrated/mother/walk_"):
@@ -205,7 +207,7 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 		never_ran = never_ran and not _drawn(rig).begins_with("illustrated/mother/run_")
 	t.check(_drawn(rig).begins_with("illustrated/mother/walk_") and never_ran,
 			"at her walking speed she walks, and no tick of it is drawn running (%s)" % _drawn(rig))
-	t.check(steps.size() == PushingFigure.FRAMES,
+	t.check(steps.size() == PushingFigure.WALK_PICTURES,
 			"and the ground takes her through every picture of the walk (%d)" % steps.size())
 	t.check(wheels.size() == RollingWheels.PICTURES,
 			"and rolls the stroller's wheels through all of theirs (%d)" % wheels.size())
@@ -215,7 +217,7 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 		await _frames(t, 1)
 		if _drawn(rig).begins_with("illustrated/mother/run_"):
 			steps[_drawn(rig)] = true
-	t.check(steps.size() == PushingFigure.FRAMES,
+	t.check(steps.size() == PushingFigure.RUN_PICTURES,
 			"and running through every picture of the run (%d)" % steps.size())
 	t.check(_drawn(rig).begins_with("illustrated/mother/run_"), "running, she runs (%s)" % _drawn(rig))
 	Input.action_release(&"run")
@@ -266,6 +268,41 @@ func _test_a_walk_is_no_run_in_any_direction(t: TestRunner) -> void:
 	_steer(Vector2.ZERO)
 	rig.free()
 
+## **The running pictures are drawn on exactly the ticks that running costs**, setting off at a run and slowing
+## from one: a speed only a little over a walk is a run in the meter and in the picture alike, and she is then
+## drawn where she is, since only the walk is drawn on its picture's ground.
+func _test_the_running_pictures_show_exactly_where_running_costs(t: TestRunner) -> void:
+	var rig := _rig(t)
+	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
+	var ran := 0
+	var walked := 0
+	var slowest_run := INF
+	var apart: Array[float] = []
+	_steer(Vector2.RIGHT)
+	for running: bool in [true, false, true, false]:
+		if running:
+			Input.action_press(&"run")
+		else:
+			Input.action_release(&"run")
+		for _i in 10:
+			await PhysicsTicks.pass_ticks_faster(t, 1, PhysicsTicks.FASTER)
+			var costs := rig.run_excess_ratio() > 0.0
+			var pose := rig.pose(rig.current_speed() / Tuning.WALK_SPEED)
+			ran += 1 if costs else 0
+			walked += 0 if costs else 1
+			if costs:
+				slowest_run = minf(slowest_run, rig.current_speed())
+			if pose.parent_source.contains("/run_") != costs or (costs
+					and pose.parent_foot != Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)):
+				apart.append(rig.current_speed())
+	Input.action_release(&"run")
+	_steer(Vector2.ZERO)
+	t.check(ran > 0 and walked > 0 and slowest_run < Tuning.WALK_SPEED * 1.1,
+			"she ran on %d ticks and walked on %d, her slowest run a little over a walk (%.1f px/s)"
+			% [ran, walked, slowest_run])
+	t.check(apart.is_empty(), "and the picture says so on every one of them (not at %s px/s)" % [apart])
+	rig.free()
+
 ## The picture of her that is drawn at the speed she has now.
 func _drawn(rig: Stroller) -> String:
 	return rig.pose(rig.velocity.length() / Tuning.WALK_SPEED).parent_source
@@ -312,12 +349,14 @@ func _test_wrap_boundary_holds(t: TestRunner) -> void:
 ## of the view that is drawn, never at one between two of them, since her hands are on the bar in the
 ## pictures of a view and nowhere else. Its art and its shadow ask the one `pram_draw_offset()`. And
 ## each of the two pictures is put down by the ground in it, the few rows over its lower edge, so that
-## her shoes and its wheels stand on one ground.
+## her shoes and its wheels stand on one ground. Both are drawn as far off her own ground as the other, to
+## where the picture of her step belongs, and both shadows with them.
 func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRunner) -> void:
 	var rig := _rig(t)
 	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
 	var seen: Dictionary = {}
 	var together := true
+	var furthest := 0.0
 	for heading: float in [PI * 0.9, PI * 1.8, PI * 0.7]:
 		_steer(Vector2.from_angle(heading))
 		for _i in 20:
@@ -325,14 +364,141 @@ func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRu
 			var pose := rig.pose(1.0)
 			var place := PushingFigure.stroller_place(pose.view)
 			seen[pose.view] = true
+			var off := pose.parent_foot - Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+			furthest = maxf(furthest, off.length())
 			together = together and rig.pram_draw_offset() == place \
-					and pose.pram_foot == place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND) \
-					and pose.parent_foot == Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
-	t.check(together, "on every tick of a turn she stands on her ground and the stroller at the place "
-			+ "of the view drawn")
+					and pose.pram_foot.is_equal_approx(
+							off + place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND))
+			for shadow in _shadows_of(rig):
+				together = together and shadow.position.is_equal_approx(off)
+	t.check(together, "on every tick of a turn the stroller stands at the place of the view drawn from her, "
+			+ "and both shadows under them")
+	t.check(furthest > 0.0 and furthest <= PushingFigure.MOTHERS_WALK_CYCLE / PushingFigure.WALK_PICTURES * 0.5 + 0.001,
+			"and she no further off her own ground than half a picture's (%.2f px)" % furthest)
 	t.check(seen.size() >= 6, "and the turns went through %d views" % seen.size())
 	_steer(Vector2.ZERO)
 	rig.free()
+
+## The factor her ticks are slowed by for `_test_walking_every_drawn_frame_is_on_the_pictures_own_ground()`,
+## each still a tick's own length of the game, so that several frames are drawn in one.
+const TICKS_APART := 4
+
+## What each drawn frame shows of her, read after her own `_process()` by running later than she does.
+class DrawnFrames extends Node:
+	var rig: Stroller
+	## Ticks passed, and where she was at the last two.
+	var ticks := 0
+	var previous := Vector2.ZERO
+	var current := Vector2.ZERO
+	## One entry a drawn frame: the tick it is drawn after, how far into the next one, where she is
+	## drawn, how far off her own ground that is, the picture that shows and whether the shadows are there.
+	var drawn_after: Array[int] = []
+	var into: Array[float] = []
+	var places: Array[Vector2] = []
+	var offs: Array[Vector2] = []
+	var pictures: Array[int] = []
+	var only_walked := true
+	var shadows_with_her := true
+
+	func _init(of: Stroller) -> void:
+		rig = of
+		current = of.global_position
+		process_priority = 1
+		process_physics_priority = 1
+
+	func _physics_process(_delta: float) -> void:
+		ticks += 1
+		previous = current
+		current = rig.global_position
+
+	func _process(_delta: float) -> void:
+		if ticks < 2:
+			return
+		var fraction := Engine.get_physics_interpolation_fraction()
+		var pose := rig.pose(rig.velocity.length() / Tuning.WALK_SPEED)
+		var off := pose.parent_foot - Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+		drawn_after.append(ticks)
+		into.append(fraction)
+		places.append(previous.lerp(current, fraction) + off)
+		offs.append(off)
+		only_walked = only_walked and pose.parent_source.contains("/walk_")
+		pictures.append(pose.parent_source.get_slice("_", pose.parent_source.get_slice_count("_") - 1).to_int())
+		for child in rig.get_children():
+			if child is GroundShadow:
+				shadows_with_her = shadows_with_her and (child as GroundShadow).position.is_equal_approx(off)
+
+## **A foot stays put in every frame that is drawn, and not only on the ticks**: the engine draws her
+## between her last two ticks, and more than one picture of the walk goes by in a tick. Walking at her full
+## speed, in every drawn frame the place she is drawn, between those two ticks and as far off it as her
+## pose says, is the same place in the picture that shows: that picture's own ground, a picture's ground
+## on from the one before. Both shadows are where she is. **One way is a slant on which the length of her
+## velocity comes out a hair over her walking speed**, which is a walk like the others.
+func _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t: TestRunner) -> void:
+	var hair_over := _a_slant_a_hair_over_a_walk()
+	var cases: Array[Array] = [[false, Vector2.RIGHT], [false, Vector2.ONE.normalized()],
+			[false, hair_over], [true, Vector2.LEFT], [true, Vector2.UP]]
+	for case: Array in cases:
+		var father: bool = case[0]
+		var way: Vector2 = case[1]
+		var rig := Stroller.new()
+		rig.draw_as_father(father)
+		rig.use_atlas(_library)
+		var camera := Camera2D.new()
+		camera.name = "Camera2D"
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+		rig.add_child(camera)
+		t.add_child(rig)
+		rig.reset_at(Vector2.ZERO, way)
+		_steer(way)
+		await _frames(t, 12)
+		var rate := Engine.physics_ticks_per_second
+		var scale := Engine.time_scale
+		var steps := Engine.max_physics_steps_per_frame
+		Engine.physics_ticks_per_second = floori(rate / float(TICKS_APART))
+		Engine.time_scale = scale * Engine.physics_ticks_per_second / rate
+		Engine.max_physics_steps_per_frame = 1
+		var frames := DrawnFrames.new(rig)
+		t.add_child(frames)
+		while frames.ticks < 6:
+			await t.get_tree().process_frame
+		Engine.physics_ticks_per_second = rate
+		Engine.time_scale = scale
+		Engine.max_physics_steps_per_frame = steps
+		var who := "%s going %s" % ["the father" if father else "the mother", way]
+		t.check(way != hair_over or rig.current_speed() > Tuning.WALK_SPEED,
+				"%s: her speed is a hair over a walk" % who)
+		t.check(frames.only_walked, "%s: only the walk's pictures show" % who)
+		var cycle := PushingFigure.FATHERS_WALK_CYCLE if father else PushingFigure.MOTHERS_WALK_CYCLE
+		var a_picture := cycle / PushingFigure.WALK_PICTURES
+		var astray := 0.0
+		var first := 0.0
+		var within_a_tick := 0.0
+		var earliest: Dictionary[int, float] = {}
+		for i in frames.places.size():
+			var on_the_picture := frames.places[i].dot(way) - frames.pictures[i] * a_picture
+			if i == 0:
+				first = on_the_picture
+			astray = maxf(astray, absf(wrapf(on_the_picture - first, -cycle * 0.5, cycle * 0.5)))
+			astray = maxf(astray, absf(frames.places[i].cross(way) - frames.places[0].cross(way)))
+			var tick := frames.drawn_after[i]
+			earliest[tick] = minf(earliest.get(tick, 1.0), frames.into[i])
+			within_a_tick = maxf(within_a_tick, frames.into[i] - earliest[tick])
+		t.check(within_a_tick > 0.4, "%s: frames are drawn well apart within one tick (%.2f of it)"
+				% [who, within_a_tick])
+		t.check(astray < 0.05, "%s: every one of %d drawn frames is on its picture's own ground (%.3f px off)"
+				% [who, frames.places.size(), astray])
+		t.check(frames.shadows_with_her, "%s: and both shadows are where she is drawn" % who)
+		_steer(Vector2.ZERO)
+		frames.free()
+		rig.free()
+
+## The first of `DIRECTIONS` ways a steady walk has a length over `Tuning.WALK_SPEED`, by its rounding.
+func _a_slant_a_hair_over_a_walk() -> Vector2:
+	for i in DIRECTIONS:
+		var way := Vector2.from_angle(TAU / DIRECTIONS * i)
+		if (way * Tuning.WALK_SPEED).length() > Tuning.WALK_SPEED:
+			return way
+	return Vector2.ZERO
 
 ## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the
 ## pram does: she carries the baby in her arms instead.
