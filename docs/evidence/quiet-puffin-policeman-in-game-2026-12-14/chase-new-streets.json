@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "name": "A policeman sent by a torn poster",
+ "seed": 2,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 4242
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    2116,
+    2264
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "north"
+  },
+  "background": {
+   "crowd": true
+  },
+  "posters": [
+   {
+    "at": [
+     2128,
+     2258
+    ],
+    "kind": "leader"
+   },
+   {
+    "at": [
+     2160,
+     2258
+    ],
+    "kind": "leader"
+   },
+   {
+    "at": [
+     2192,
+     2258
+    ],
+    "kind": "leader"
+   },
+   {
+    "at": [
+     2224,
+     2258
+    ],
+    "kind": "leader"
+   }
+  ]
+ },
+ "playback": {
+  "walk": "1.3@45@0.1s2.8w0.9W3p",
+  "duration": 8.0,
+  "capture_at": 1,
+  "observations": []
+ }
+}

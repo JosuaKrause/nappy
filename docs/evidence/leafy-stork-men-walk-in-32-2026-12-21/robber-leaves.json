@@ -1,0 +1,57 @@
+{
+ "version": 1,
+ "name": "Day 8: the robber comes at her slowly, runs, gives up and walks off",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1520,
+    3040
+   ]
+  },
+  "robber": {
+   "tile": [
+    39,
+    94
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "robber",
+    "row": "alley_robbery",
+    "at": "robber"
+   }
+  ]
+ },
+ "playback": {
+  "walk": "0.8p1w1.5p0.6S0.6p4.5n",
+  "duration": 9.0,
+  "capture_at": 1,
+  "observations": [],
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    -200,
+    -110
+   ]
+  }
+ }
+}

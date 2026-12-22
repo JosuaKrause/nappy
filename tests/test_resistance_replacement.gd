@@ -325,13 +325,13 @@ func _test_a_relocated_mark_and_its_guard_are_placed_off_screen(t: TestRunner) -
 func _test_a_robber_who_waits_is_kept_out_of_her_view_with_his_shadow(t: TestRunner) -> void:
 	var figure := ModelledFigure.robber()
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(EventPictures.ATLAS_GROUP)
+	atlas.acquire(ModelledFigure.ATLAS_GROUP)
 	var shadow := RecordingGroundShadow.new(atlas)
 	var outside: Array[String] = []
 	for sector in 8:
 		var region := EventPictures.drawn(atlas, figure.picture(ModelledFigure.Pose.STANDING, sector, 0.0))
 		var body := Rect2(region.atlas.get_image().get_region(Rect2i(region.region)).get_used_rect())
-		body.position += figure.box().position
+		body.position += figure.foot() - Vector2(region.get_width() * 0.5, region.get_height())
 		if figure.is_mirrored(ModelledFigure.Pose.STANDING, sector):
 			body.position.x = -body.end.x
 		if not ResistanceDirector.GUARD_BOX.encloses(body):
@@ -344,7 +344,7 @@ func _test_a_robber_who_waits_is_kept_out_of_her_view_with_his_shadow(t: TestRun
 				outside.append("%s's shadow %s" % [GroundShadow.WAYS[sector], dark])
 	t.check(outside.is_empty(), "all a waiting robber shows is in the box (%s)" % [outside])
 	shadow.free()
-	atlas.release(EventPictures.ATLAS_GROUP)
+	atlas.release(ModelledFigure.ATLAS_GROUP)
 
 ## Whether a box `half` either side of `centre` overlaps the unrotated screen around `her`.
 func _box_on_screen(centre: Vector2, half: Vector2, her: Vector2) -> bool:

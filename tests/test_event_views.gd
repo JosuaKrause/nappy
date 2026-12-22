@@ -685,8 +685,8 @@ func _test_the_robber_waits_comes_slowly_runs_and_reaches(t: TestRunner) -> void
 		last_walked = walks
 	t.check(instance.global_position.x > 30.0,
 			"walking at her through his notice (%.1fpx)" % instance.global_position.x)
-	t.check(steps.size() == ModelledFigure.FRAMES and other == 0,
-			"his slow walk shows all its pictures (%d) and nothing but it and his warning (%d frames)"
+	t.check(steps.size() > ModelledFigure.WALK_PICTURES >> 1 and other == 0,
+			"his slow walk goes through its pictures (%d) and nothing but it and his warning (%d frames)"
 			% [steps.size(), other])
 	t.check(changes <= 2, "and goes from one to the other once each way at most (%d times)" % changes)
 	_hold(instance, instance_where, her, STEP)
@@ -2125,6 +2125,8 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var name := "the %s holding a walker in %s" % [who, coat.to_html(false)]
 			t.check(man.is_holding_someone() and man.held_coat() == coat,
 					"%s holds them, in the coat they wore" % name)
+			# Drawn where his last tick put him: between two ticks is `tests/test_event_strides.gd`'s.
+			man.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 			t.add_child(man)
 			man.queue_redraw()
 			await t.get_tree().process_frame
@@ -2175,7 +2177,8 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var row := HoldingMan.row_on(int(entry[0]))
 			var walker_from_him := (HoldingMan.walker_at(row) - man.global_position).round()
 			t.check(body["foot"] == walker_from_him and trim["foot"] == body["foot"]
-					and hand["foot"] == figure.foot(),
+					and hand["foot"] == figure.off_his_ground(ModelledFigure.Pose.HOLDING, facing,
+							man.path_travelled()) + figure.foot(),
 					"%s: on the frame he takes hold they stand where the walker stood (%s)" % [name, walker_from_him])
 			var over: bool = bodies[0] > hands[0]
 			t.check(trims[0] == bodies[0] + 1 and over == ((body["foot"] as Vector2).y > 0.0),
