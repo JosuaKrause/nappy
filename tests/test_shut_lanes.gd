@@ -4,9 +4,9 @@ extends RefCounted
 ## the screen and six across it on blocks of eight with sidewalks of two, where a road of three has its lanes'
 ## lines off the middles of its tiles; every place is written out.
 ##
-## The second street up starts at tile 15, so its road runs from 544px to 640, its lanes down 568 and 616,
+## The second street up starts at tile 15, so its road runs from 544px to 640, its lanes down 573 and 611,
 ## named by the tiles 17 and 19, its middle tile 18. The second street across starts at tile 14: its road runs
-## from 512 to 576, its lanes along 528 and 560, named by 16 and 17.
+## from 512 to 576, its lanes along 533 and 555, named by 16 and 17.
 
 ## The row of tiles the bodies on the street up stand in, in the block under its second box, and its middle.
 const ROW := 24
@@ -45,11 +45,11 @@ func _test_the_lanes_a_body_shuts_on_a_road_of_three(t: TestRunner) -> void:
 				"%s shuts %s, not %s and %s" % [body[0], expected, shut.up(), shut.across()])
 
 ## **On the widths the player chose a lane is half of its own road** (`Lattices.the_players_streets()`): the second street
-## up has its road from 688 px to 816, its lanes down 720 and 784 named by the tiles 19 and 21, and the second across from
-## 632 to 728, along 656 and 704 named by 18 and 19. On each, a fire truck on a lane's line shuts that lane, a disc of 12
+## up has its road from 688 px to 816, its lanes down 725 and 779 named by the tiles 19 and 21, and the second across from
+## 632 to 728, along 661 and 699 named by 18 and 19. On each, a fire truck on a lane's line shuts that lane, a disc of 12
 ## past the line, still in that lane's half, shuts it too, and a body over both lines both.
 func _test_the_lanes_a_body_shuts_on_the_players_roads(t: TestRunner) -> void:
-	for road: Array in [[true, 688.0, 32.0, 50.0, 96.0, [19, 21]], [false, 632.0, 24.0, 40.0, 72.0, [18, 19]]]:
+	for road: Array in [[true, 688.0, 37.0, 55.0, 91.0, [19, 21]], [false, 632.0, 29.0, 45.0, 67.0, [18, 19]]]:
 		var up: bool = road[0]
 		var names: Array = road[5]
 		var axis := Vector2.RIGHT if up else Vector2.DOWN

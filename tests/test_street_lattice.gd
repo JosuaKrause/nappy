@@ -253,15 +253,15 @@ func _test_a_road_lane_has_its_curb_and_its_middle(t: TestRunner, lattice: Stree
 					"%s: %s, on no one street's road, is kept" % [_name(lattice, street), off])
 
 ## **A lane as a strip across its street**, each written out in px from the street's low edge: on a road two
-## tiles wide a car's lanes are 32 wide, their lines 16 from their curbs, and on one three wide 48 and 24. A
+## tiles wide a car's lanes are 32 wide, their lines 21 from their curbs, and on one three wide 48 and 29. A
 ## sidewalk's lanes are a tile each on both, the inner one the one against the curb, and the middle tile of a
 ## road of three names no lane.
 func _test_a_lane_is_its_line_its_band_and_its_curb(t: TestRunner) -> void:
 	var six := {0: [16.0, Vector2(0, 32), 1.0, false], 1: [48.0, Vector2(32, 64), 1.0, true],
-			2: [80.0, Vector2(64, 96), -1.0, false], 3: [112.0, Vector2(96, 128), 1.0, false],
+			2: [85.0, Vector2(64, 96), -1.0, false], 3: [107.0, Vector2(96, 128), 1.0, false],
 			4: [144.0, Vector2(128, 160), -1.0, true], 5: [176.0, Vector2(160, 192), -1.0, false]}
 	var seven := {0: six[0], 1: six[1],
-			2: [88.0, Vector2(64, 112), -1.0, false], 4: [136.0, Vector2(112, 160), 1.0, false],
+			2: [93.0, Vector2(64, 112), -1.0, false], 4: [131.0, Vector2(112, 160), 1.0, false],
 			5: [176.0, Vector2(160, 192), -1.0, true], 6: [208.0, Vector2(192, 224), -1.0, false]}
 	for pair: Array in [[Lattices.square_tiles().up(), six], [Lattices.square_tiles().across(), six], [_odd().up(), seven],
 			[_odd().across(), six]]:
@@ -290,10 +290,10 @@ func _test_where_a_walker_and_a_car_go_down_a_lane(t: TestRunner) -> void:
 	var up := odd.up()
 	var across := odd.across()
 	# The second street up starts at 15 tiles, 480px; the second across at 14, 448px.
-	t.check(CrowdLanes.lane_centre(up, 1, 2) == 568.0 and CrowdLanes.lane_centre(up, 1, 4) == 616.0,
-			"a car goes 24px from its curb on a road three wide")
-	t.check(CrowdLanes.lane_centre(across, 1, 2) == 528.0 and CrowdLanes.lane_centre(across, 1, 3) == 560.0,
-			"and 16px from it on one two wide")
+	t.check(CrowdLanes.lane_centre(up, 1, 2) == 573.0 and CrowdLanes.lane_centre(up, 1, 4) == 611.0,
+			"a car goes 29px from its curb on a road three wide")
+	t.check(CrowdLanes.lane_centre(across, 1, 2) == 533.0 and CrowdLanes.lane_centre(across, 1, 3) == 555.0,
+			"and 21px from it on one two wide")
 	var walked := {up: {0: 488.0, 1: 536.0, 5: 648.0, 6: 696.0}, across: {0: 456.0, 1: 504.0, 4: 584.0, 5: 632.0}}
 	for street: StreetSection in walked:
 		var lanes: Dictionary = walked[street]
@@ -308,8 +308,8 @@ func _test_where_a_walker_and_a_car_go_down_a_lane(t: TestRunner) -> void:
 
 ## **A street of each direction on the widths the player chose, across it**, every number worked out by hand from the
 ## widths: up the screen 80, 128 and 80 px in tiles of 40 40, 44 40 44 and 40 40, across it 72, 96 and 72 in tiles of
-## 36 36, 48 48 and 36 36. A car's lane is half the road, its line the middle of that half: 32 px from its curb on
-## one and 24 on the other.
+## 36 36, 48 48 and 36 36. A car's lane is half the road, its line 5 px further from the curb than
+## the middle of that half: 37 px from it on one and 29 on the other.
 func _test_the_players_streets_in_px(t: TestRunner) -> void:
 	var lattice := Lattices.the_players_streets()
 	var up := lattice.up()
@@ -333,10 +333,10 @@ func _test_the_players_streets_in_px(t: TestRunner) -> void:
 	t.check(up.sidewalk_middle_px(1) == 40.0 and up.sidewalk_middle_px(5) == 248.0
 			and across.sidewalk_middle_px(1) == 36.0 and across.sidewalk_middle_px(4) == 204.0,
 			"a sidewalk's middle is half of it from its street's edge")
-	var lanes := {up: {0: [20.0, Vector2(0, 40)], 1: [60.0, Vector2(40, 80)], 2: [112.0, Vector2(80, 144)],
-			4: [176.0, Vector2(144, 208)], 5: [228.0, Vector2(208, 248)], 6: [268.0, Vector2(248, 288)]},
-			across: {0: [18.0, Vector2(0, 36)], 1: [54.0, Vector2(36, 72)], 2: [96.0, Vector2(72, 120)],
-			3: [144.0, Vector2(120, 168)], 4: [186.0, Vector2(168, 204)], 5: [222.0, Vector2(204, 240)]}}
+	var lanes := {up: {0: [20.0, Vector2(0, 40)], 1: [60.0, Vector2(40, 80)], 2: [117.0, Vector2(80, 144)],
+			4: [171.0, Vector2(144, 208)], 5: [228.0, Vector2(208, 248)], 6: [268.0, Vector2(248, 288)]},
+			across: {0: [18.0, Vector2(0, 36)], 1: [54.0, Vector2(36, 72)], 2: [101.0, Vector2(72, 120)],
+			3: [139.0, Vector2(120, 168)], 4: [186.0, Vector2(168, 204)], 5: [222.0, Vector2(204, 240)]}}
 	for street: StreetSection in lanes:
 		var expected: Dictionary = lanes[street]
 		for tile in street.width():
@@ -352,7 +352,7 @@ func _test_the_players_streets_in_px(t: TestRunner) -> void:
 ## its lane's line, and a walker 8 px off the middle of a lane 40 or 36 px wide.
 func _test_where_a_walker_and_a_car_go_down_the_players_streets(t: TestRunner) -> void:
 	var lattice := Lattices.the_players_streets()
-	var driven := {lattice.up(): {2: 720.0, 4: 784.0}, lattice.across(): {2: 656.0, 3: 704.0}}
+	var driven := {lattice.up(): {2: 725.0, 4: 779.0}, lattice.across(): {2: 661.0, 3: 699.0}}
 	var walked := {lattice.up(): {0: 620.0, 1: 676.0, 5: 828.0, 6: 884.0}, lattice.across(): {0: 570.0, 1: 622.0, 4: 738.0, 5: 790.0}}
 	for street: StreetSection in driven:
 		var roads: Dictionary = driven[street]

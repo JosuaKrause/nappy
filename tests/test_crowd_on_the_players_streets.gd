@@ -9,8 +9,8 @@ extends "res://tests/crowd_street_rig.gd"
 ## part can answer alone.
 ##
 ## **Every place is written out**, from this. A street up the screen starts every 608px, at 0: its curbs are 80 and
-## 208px in, its cars go down at 112 and up at 176, its walkers go at 12, 68, 220 and 276, and it ends at 288. A street
-## across starts every 560px: curbs at 72 and 168, cars west at 96 and east at 144, walkers at 10, 62, 178 and 230, and
+## 208px in, its cars go down at 117 and up at 171, its walkers go at 12, 68, 220 and 276, and it ends at 288. A street
+## across starts every 560px: curbs at 72 and 168, cars west at 101 and east at 139, walkers at 10, 62, 178 and 230, and
 ## it ends at 240. The ground is the junction of the third street up, 1216 to 1504, and the fourth across, 1680 to 1920,
 ## and the blocks round it. The street up is tiles 34 to 40, which start at 1216, 1256, 1296, 1340, 1380, 1424 and
 ## 1464; the street across is tiles 48 to 53, which start at 1680, 1716, 1752, 1800, 1848 and 1884. The block above the
@@ -18,8 +18,8 @@ extends "res://tests/crowd_street_rig.gd"
 
 const UP_PERIOD := 608.0
 const ACROSS_PERIOD := 560.0
-const UP_CARS: Array[float] = [112.0, 176.0]
-const ACROSS_CARS: Array[float] = [96.0, 144.0]
+const UP_CARS: Array[float] = [117.0, 171.0]
+const ACROSS_CARS: Array[float] = [101.0, 139.0]
 const UP_WALKERS: Array[float] = [12.0, 68.0, 220.0, 276.0]
 const ACROSS_WALKERS: Array[float] = [10.0, 62.0, 178.0, 230.0]
 const STEP := 1.0 / 60.0
@@ -321,8 +321,8 @@ func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 			car.lane().be_recycled()
 			came_in[car.position] = true
 			car.free()
-		t.check(came_in.has(Vector2(1392.0, 1664.0)), "a car comes in at the south end, in the lane up: %s" % [came_in.keys()])
-		t.check(came_in.has(Vector2(1328.0, 1376.0)) == row[1], "and at the north end, in the lane down, %s where she is at %.0f: %s"
+		t.check(came_in.has(Vector2(1387.0, 1664.0)), "a car comes in at the south end, in the lane up: %s" % [came_in.keys()])
+		t.check(came_in.has(Vector2(1333.0, 1376.0)) == row[1], "and at the north end, in the lane down, %s where she is at %.0f: %s"
 				% ["it does" if row[1] else "it does not", row[0], came_in.keys()])
 
 # ---------------------------------------------------------------- held in a place ---
@@ -465,7 +465,7 @@ func _pushed_by_her(t: TestRunner, from: Vector2, her_at: Vector2) -> Array[Vect
 
 ## A car the one in front of it pushes back goes no further than the near edge of a shut row behind it.
 func _test_a_car_pushed_back_stops_at_what_is_behind_it(t: TestRunner) -> void:
-	for row: Array in [[Vector2(1328, 1560), Vector2.DOWN, 42, 1520.0], [Vector2(1392, 1512), Vector2.UP, 43, -1520.0]]:
+	for row: Array in [[Vector2(1333, 1560), Vector2.DOWN, 42, 1520.0], [Vector2(1387, 1512), Vector2.UP, 43, -1520.0]]:
 		var way: Vector2 = row[1]
 		var map := _map()
 		map.obstruct_tiles(1, [Vector2i(36, row[2]), Vector2i(37, row[2]), Vector2i(38, row[2])] as Array[Vector2i])
@@ -484,7 +484,7 @@ func _test_a_car_pushed_back_stops_at_what_is_behind_it(t: TestRunner) -> void:
 ## **A car is in a junction box from its nose's first px in it to its tail's last**: the box is 240px long for a car
 ## driving down and 288 for one driving across.
 func _test_a_car_is_in_a_box_from_its_first_px_to_its_last(t: TestRunner) -> void:
-	for row: Array in [[Vector2.DOWN, Vector2(1328, 1600), 1680.0, 1920.0], [Vector2.RIGHT, Vector2(1140, 1824), 1216.0, 1504.0]]:
+	for row: Array in [[Vector2.DOWN, Vector2(1333, 1600), 1680.0, 1920.0], [Vector2.RIGHT, Vector2(1140, 1819), 1216.0, 1504.0]]:
 		var crowd := a_crowd(t, _map())
 		var car := a_car_at(crowd, row[1], row[0])
 		for place: Array in [[float(row[2]) - 27.0, false], [float(row[2]) - 25.0, true], [float(row[3]) + 25.0, true],
@@ -515,8 +515,8 @@ func _test_a_hut_is_in_front_of_both_lanes_of_its_sidewalk(t: TestRunner) -> voi
 
 ## A closed boom on the middle line of a road holds the car in either lane.
 func _test_a_boom_stops_both_lanes_of_its_road(t: TestRunner) -> void:
-	for row: Array in [[Vector2(1328, 1400), Vector2.DOWN, Vector2(1360, 1500)], [Vector2(1392, 1640), Vector2.UP, Vector2(1360, 1540)],
-			[Vector2(1530, 1824), Vector2.RIGHT, Vector2(1630, 1800)], [Vector2(1780, 1776), Vector2.LEFT, Vector2(1680, 1800)]]:
+	for row: Array in [[Vector2(1333, 1400), Vector2.DOWN, Vector2(1360, 1500)], [Vector2(1387, 1640), Vector2.UP, Vector2(1360, 1540)],
+			[Vector2(1530, 1819), Vector2.RIGHT, Vector2(1630, 1800)], [Vector2(1780, 1781), Vector2.LEFT, Vector2(1680, 1800)]]:
 		var crowd := a_crowd(t, _map())
 		var car := a_car_at(crowd, row[0], row[1])
 		crowd.set_gates([GateState.new(row[2])] as Array[GateState])
@@ -535,10 +535,10 @@ func _test_a_boom_stops_both_lanes_of_its_road(t: TestRunner) -> void:
 ## A car whose road is shut in mid-block drives up to it, turns round in the road it has left and goes back by the other
 ## lane, and no part of it comes onto the shut tiles.
 func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
-	for row: Array in [[Vector2(1328, 1380), Vector2.DOWN, Vector2i(36, 46), Vector2i(1, 0), 1616.0],
-			[Vector2(1392, 1660), Vector2.UP, Vector2i(36, 39), Vector2i(1, 0), -1424.0],
-			[Vector2(1520, 1824), Vector2.RIGHT, Vector2i(49, 50), Vector2i(0, 1), 1760.0],
-			[Vector2(1800, 1776), Vector2.LEFT, Vector2i(42, 50), Vector2i(0, 1), -1568.0]]:
+	for row: Array in [[Vector2(1333, 1380), Vector2.DOWN, Vector2i(36, 46), Vector2i(1, 0), 1616.0],
+			[Vector2(1387, 1660), Vector2.UP, Vector2i(36, 39), Vector2i(1, 0), -1424.0],
+			[Vector2(1520, 1819), Vector2.RIGHT, Vector2i(49, 50), Vector2i(0, 1), 1760.0],
+			[Vector2(1800, 1781), Vector2.LEFT, Vector2i(42, 50), Vector2i(0, 1), -1568.0]]:
 		var way: Vector2 = row[1]
 		var map := _map()
 		var shut: Array[Vector2i] = []
@@ -561,8 +561,8 @@ func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
 			came_back = came_back or (not car.is_turning() and car.heading().is_equal_approx(-way))
 			if came_back:
 				break
-		var back := (Vector2(1392, 0) if way == Vector2.DOWN else Vector2(1328, 0) if way == Vector2.UP
-				else Vector2(0, 1776) if way == Vector2.RIGHT else Vector2(0, 1824))
+		var back := (Vector2(1387, 0) if way == Vector2.DOWN else Vector2(1333, 0) if way == Vector2.UP
+				else Vector2(0, 1781) if way == Vector2.RIGHT else Vector2(0, 1819))
 		var across := Vector2(absf(way.y), absf(way.x))
 		t.check(came_back and absf((car.position - back).dot(across)) < 0.5, "driving %s at a shut road it comes back in the other lane: at %s" % [way, car.position])
 		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - 40.0,
@@ -574,10 +574,10 @@ func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
 ## **The eight quarter turns, driven**: from every way into the junction a car turns into each arm, onto the line of the
 ## lane that drives that way, and with every arm shut it turns round into the lane back.
 func _test_a_car_turns_into_each_arm_and_round(t: TestRunner) -> void:
-	var comes_from: Dictionary[Vector2, Vector2] = {Vector2.DOWN: Vector2(1328, 1552), Vector2.UP: Vector2(1392, 2048),
-			Vector2.RIGHT: Vector2(1088, 1824), Vector2.LEFT: Vector2(1632, 1776)}
-	var lines: Dictionary[Vector2, float] = {Vector2.DOWN: 1328.0, Vector2.UP: 1392.0, Vector2.LEFT: 1776.0,
-			Vector2.RIGHT: 1824.0}
+	var comes_from: Dictionary[Vector2, Vector2] = {Vector2.DOWN: Vector2(1333, 1552), Vector2.UP: Vector2(1387, 2048),
+			Vector2.RIGHT: Vector2(1088, 1819), Vector2.LEFT: Vector2(1632, 1781)}
+	var lines: Dictionary[Vector2, float] = {Vector2.DOWN: 1333.0, Vector2.UP: 1387.0, Vector2.LEFT: 1781.0,
+			Vector2.RIGHT: 1819.0}
 	for way: Vector2 in comes_from:
 		for out: Vector2 in comes_from:
 			if out == way:
@@ -594,21 +594,21 @@ func _test_a_car_turns_into_each_arm_and_round(t: TestRunner) -> void:
 ## A precinct beginning past the junction on one side leaves a car the arm on the other.
 func _test_a_car_turns_away_from_a_precinct_past_the_junction(t: TestRunner) -> void:
 	# The fourth street across is a precinct for the block right of the junction.
-	var stands := turned_out_by(t, _map([Vector4i(0, 3, 2, 2)]), Vector2(1328, 1552), Vector2.DOWN, [Vector2.LEFT] as Array[Vector2])
-	t.check(stands[1].is_equal_approx(Vector2.LEFT) and absf(stands[0].y - 1776.0) < 0.5,
-			"it comes out in the lane west, at 1776: it is at %s, heading %s" % [stands[0], stands[1]])
+	var stands := turned_out_by(t, _map([Vector4i(0, 3, 2, 2)]), Vector2(1333, 1552), Vector2.DOWN, [Vector2.LEFT] as Array[Vector2])
+	t.check(stands[1].is_equal_approx(Vector2.LEFT) and absf(stands[0].y - 1781.0) < 0.5,
+			"it comes out in the lane west, at 1781: it is at %s, heading %s" % [stands[0], stands[1]])
 
 ## **Two cars turning round before a junction a precinct shuts, one from each side, do not hold each other**: each
 ## turns round in the street and comes out heading back, and neither comes to a stand on its arc. The fifth street
 ## across is a precinct for the three blocks from the sixth street up to the ninth, so its junction with the seventh is
 ## shut to cars; one car drives down the seventh street towards it and one up, one of them 170px short of the box and
 ## the other `spacing` further. It is driven on the player's streets, where the box is 2240 to 2480 down and the lanes
-## 3760 and 3824 across, and on today's, where they are 1792 to 1984 and 2768 and 2800 (`Lattices.square_tiles()`,
+## 3765 and 3819 across, and on today's, where they are 1792 to 1984 and 2773 and 2795 (`Lattices.square_tiles()`,
 ## which are today's streets whatever widths the game's have): a car on the arc of a half turn in the street holds no
 ## box, so it is not approaching the one it turned short of.
 func _test_two_cars_turning_round_before_a_shut_junction_do_not_hold_each_other(t: TestRunner) -> void:
-	for row: Array in [["the player's", Lattices.the_players_streets(), 3760.0, 3824.0, 2240.0, 2480.0],
-			["today's", Lattices.square_tiles(), 2768.0, 2800.0, 1792.0, 1984.0]]:
+	for row: Array in [["the player's", Lattices.the_players_streets(), 3765.0, 3819.0, 2240.0, 2480.0],
+			["today's", Lattices.square_tiles(), 2773.0, 2795.0, 1792.0, 1984.0]]:
 		for spacing: float in [0.0, 40.0, 90.0, 130.0, 260.0, -90.0]:
 			var map := StreetMap.full(5, [Vector4i(0, 4, 5, 7)] as Array[Vector4i], row[1])
 			var crowd := a_crowd(t, map)
