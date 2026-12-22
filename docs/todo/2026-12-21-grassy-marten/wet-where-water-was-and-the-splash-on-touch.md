@@ -1,0 +1,13 @@
+# Wet wherever water was, and the splash on touch
+
+**It is being built** on the branch `fix-calm-osprey-wet-wherever-water-was`, which stands on pull request #2558 (the water's shaders are ready sooner at the start).
+
+**What the player gets:**
+- Every spot of the wall that water or splash was drawn on is wet from then on and fades back to dry, the splash's own outline as high as it went. A spot covered again later dries later.
+- The splash starts the moment a white line that lies along the wall touches it.
+
+**The player's words it rests on:** "wherever there was any water/splash drawn it is wet and fades back to dry" and "the moment a white line hits the wall I get the splash" (inbox #2560 in fluffy-koala).
+
+**What stays:** the splash's look, its height by the height of the edge and its 1.6 seconds, and that its shapes come from the water's own pattern.
+
+**What is judged:** by the player, at the wall either side of the bridge (`tools/run.sh --spawn edge:s`): the review item calm-osprey, which the pull request that builds this brings up to date.
