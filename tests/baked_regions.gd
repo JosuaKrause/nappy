@@ -27,6 +27,15 @@ static func names() -> Array[StringName]:
 	found.sort()
 	return found
 
+## The whole picture `name` as it is drawn, read off `page`, its group's page image: its canvas, empty
+## but for the part the page holds.
+static func picture(page: Image, name: StringName) -> Image:
+	var table := AtlasTable.baked()
+	var size := table.native_size(name)
+	var whole := Image.create(size.x, size.y, false, page.get_format())
+	whole.blit_rect(page, table.region_rect(name), table.part_at(name))
+	return whole
+
 ## Every region name on `group`'s page, sorted.
 static func on(group: StringName) -> Array[StringName]:
 	var found: Array[StringName] = []

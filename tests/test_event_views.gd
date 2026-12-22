@@ -27,6 +27,7 @@ extends RefCounted
 ## spanning it.
 
 const STEP := 1.0 / 60.0
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
@@ -1433,7 +1434,7 @@ func _test_vehicle_views_are_grounded_at_the_canvas_bottom(t: TestRunner) -> voi
 		var by_view: Dictionary = FAMILY_DICTS[name]
 		for view: String in ["front", "back", "front_diagonal", "back_diagonal"]:
 			var picture: String = by_view[view]
-			var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+			var image := BakedRegions.picture(page, StringName(picture))
 			var bounds := image.get_used_rect()
 			t.check(bounds.size.y > 0, "%s's %s view has some ink to measure" % [name, view])
 			var ground := bounds.end.y
@@ -1441,7 +1442,7 @@ func _test_vehicle_views_are_grounded_at_the_canvas_bottom(t: TestRunner) -> voi
 			# rides a bob above them, so the wheels picture is the ground contact being measured.
 			var wheels := StringName(picture + "_wheels")
 			if AtlasTable.baked().has_region(wheels):
-				var wheel_image := page.get_region(AtlasTable.baked().region_rect(wheels))
+				var wheel_image := BakedRegions.picture(page, wheels)
 				ground = maxi(ground, wheel_image.get_used_rect().end.y)
 			var gap := image.get_height() - ground
 			t.check(gap <= FOOTPRINT_TOLERANCE_PX,
@@ -1485,7 +1486,7 @@ func _test_the_food_cart_lies_along_its_kerb(t: TestRunner) -> void:
 ## off the baked events `page` as the vehicles' grounding is: where it meets the ground. 0 for a
 ## picture with no ink there.
 func _ground_ink_width(page: Image, picture: String) -> float:
-	var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+	var image := BakedRegions.picture(page, StringName(picture))
 	var used := image.get_used_rect()
 	var scale := float(image.get_width()) / EventPictures.native_size(picture).x
 	var left := image.get_width()
@@ -1531,7 +1532,7 @@ func _test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t: TestRunn
 
 ## How wide `picture`'s whole ink is, in the picture's own units, read off the baked events `page`.
 func _whole_ink_width(page: Image, picture: String) -> float:
-	var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+	var image := BakedRegions.picture(page, StringName(picture))
 	return float(image.get_used_rect().size.x) / (float(image.get_width())
 			/ EventPictures.native_size(picture).x)
 
