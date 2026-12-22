@@ -1,6 +1,6 @@
 # brisk-toad — The doors of the vehicles open for whoever gets out in view · 2026-12-22
 
-The vehicles of the item `the-vehicles-of-the-events.md` that let somebody out: the fire truck, the police car, the riot van and the unmarked van. The doors themselves were filed as the entry pebbly-egret. Nothing is in the game: what is left is each vehicle's install.
+The vehicles of the item `the-vehicles-of-the-events.md` that let somebody out: the fire truck, the police car, the riot van and the unmarked van. The doors themselves were filed as the entry pebbly-egret, whose item keeps what is left: nothing is in the game until each vehicle's install.
 
 **The player's words**, direct quotes.
 - "In general when people exit from the cats do we open the doors or no? I remember we did that for the unmarked van but we don't do it for the fire truck. We should be consistent there"; of the firefighters' first clip, "It was different because all of them were exciting at the back but now one is exciting in the front", corrected by them to "*car *exiting"; and, told the rule below, "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca).

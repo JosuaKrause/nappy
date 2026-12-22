@@ -162,6 +162,8 @@ src/
 	                      the city's fronts answer for the sidewalk before it
 	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
 	                      and hands it to every building, and no other reader of a front needs it
+	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
+	                      bays, openings and places for a sheet or a sign; no building reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -264,7 +266,9 @@ src/
 	                      composed `CrowdExcitement`), its rim and caret and the redraw gate; drawn
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
-	walker_look.gd        a walker's picture: its sector, and the frame of its walk
+	walker_look.gd        a walker's picture: its sector, and the frame of its walk or of its standing
+	standing_motion.gd    what a walker who stands does and when: a breath, the weight on a leg, a turn
+	                      of the head (`StandingMotion`)
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
