@@ -189,8 +189,8 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
 	var picture := Rect2(1000.0, 2000.0, 640.0, 360.0)
-	var patches: Array[Rect2] = []
-	shot.car_patch_changed.connect(func(patch: Rect2) -> void: patches.append(patch))
+	var patches: Array[HeldGround] = []
+	shot.car_patch_changed.connect(func(patch: HeldGround) -> void: patches.append(patch))
 	shot.begin(hers, line, door)
 	shot.keep_cars_off(picture)
 	var first_ticks := patches.size()
@@ -200,21 +200,32 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	await t.get_tree().physics_frame
 	t.check(first_ticks == 1 and patches.size() > 100,
 			"the patch is said as the picture is given and on every tick of the way (%d patches)" % patches.size())
+	# Read along the street running out of the picture's side, as how far out a car is still held.
+	var reaches: Array[float] = []
+	for patch in patches:
+		reaches.append(_held_out_to(patch, picture))
 	var shrinking := true
-	for i in range(1, patches.size()):
-		shrinking = shrinking and patches[i - 1].encloses(patches[i])
-	t.check(shrinking, "each patch encloses the next")
+	for i in range(1, reaches.size()):
+		shrinking = shrinking and reaches[i] <= reaches[i - 1]
+	t.check(shrinking, "no patch reaches further than the one before it")
 	var span := OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS + DoorOpening.OPEN_SECONDS
-	t.check(is_equal_approx(patches[0].size.x, picture.size.x + 2.0 * (Tuning.CAR_SPEED.y * span
-			+ OpeningShot.CAR_PATCH_ROOM)),
-			"the first is the picture grown by the fastest car's whole way and the margin (%s)" % patches[0].size)
-	var last := patches[patches.size() - 1]
-	t.check(last.encloses(picture.grow(OpeningShot.CAR_PATCH_ROOM))
-			and last.size.x < picture.size.x + 2.0 * (OpeningShot.CAR_PATCH_ROOM + Tuning.CAR_SPEED.y * 0.1),
-			"and the last, once the door opening says she steps out, is the picture and its margin (%s)" % last.size)
+	t.check(absf(reaches[0] - (Tuning.CAR_SPEED.y * span + OpeningShot.CAR_PATCH_ROOM)) <= 1.0,
+			"the first reaches the fastest car's whole way and the margin from the picture (%.0f px)" % reaches[0])
+	var last := reaches[reaches.size() - 1]
+	t.check(last >= OpeningShot.CAR_PATCH_ROOM - 1.0
+			and last < OpeningShot.CAR_PATCH_ROOM + Tuning.CAR_SPEED.y * 0.1,
+			"and the last, once the door opening says she steps out, only the margin (%.0f px)" % last)
+	t.check(patches[patches.size() - 1].covers(picture.get_center()), "the picture itself being held to the end")
 	shot.queue_free()
 	door.queue_free()
 	hers.queue_free()
+
+## How far to the side of `picture` a car is still on `patch`, to the px.
+func _held_out_to(patch: HeldGround, picture: Rect2) -> float:
+	var out := 0.0
+	while patch.covers(Vector2(picture.end.x + out, picture.get_center().y)):
+		out += 1.0
+	return out - 1.0
 
 ## On a line running right from the park, at the start of the shot: a car that drives into the view
 ## well ahead of its edge suits, one that is in view now does not when asked for an unseen one, one
