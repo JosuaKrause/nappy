@@ -340,3 +340,28 @@ Which of the two ways of a hinged door is built is not picked yet.
 20. **Read as:** (the assistant's interpretation, not the player's words)
 
     - The first way: these vehicles stop close to her to let somebody out, which is no stopping for her. Nothing changes in when they stop.
+
+21. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, about 18:45 UTC, of "Doors A, firefighters" and "Doors B, firefighters" on #2231 (413ec8a67), in answer to "A or B?". In them the seat is empty from the moment the door opens, and the man stands outside 0.2 seconds later.
+
+22. **The player's words.**
+
+    > In both fire truck clips the driver disappears (from the seat) with a gap before they reappear standing
+
+23. **Read as:** (the assistant's interpretation, not the player's words)
+
+    - Whoever is seen in the vehicle stays in the seat while the door opens and is gone from it in the same picture in which they stand outside: nobody is in neither place, and nobody in both. The same when they get back in.
+    - It is a rule for every vehicle in which one can see who sits there. A or B is not answered by it.
+
+24. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22, about 18:52 UTC, of "Doors A, police car" and "Doors B, police car" on #2231 (413ec8a67), in answer to "A or B?". A is only shut and open, B has one half-open picture between.
+
+25. **The player's words.**
+
+    > Police door a looks better
+
+26. **Read as:** (the assistant's interpretation, not the player's words)
+
+    - A for the police car. For the fire truck nothing is said; A is taken for it too, since they asked for the doors to be consistent ("We should be consistent there"), and they are told so.

@@ -3,7 +3,10 @@
 **What the player gets:** nobody gets out of or into a vehicle through a shut door that is in view.
 The fire truck's man on the side toward the viewer, the police car's policeman, the riot van's two
 men, the unmarked van's man and the passer-by he takes each come through an open door, and the door
-shuts behind them. Where the vehicle hides that side they come out from behind it.
+shuts behind them. Where the vehicle hides that side they come out from behind it. Whoever is seen in
+the vehicle leaves the seat in the same picture in which they stand outside, and takes it again the
+same way ("In both fire truck clips the driver disappears (from the seat) with a gap before they
+reappear standing", inbox #2623 in merry-alpaca, read by the assistant as that rule).
 
 **The player's words it rests on:** "We should be consistent there" and "Yeah the person can simply
 appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca); "Let's try binary

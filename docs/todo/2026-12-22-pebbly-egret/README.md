@@ -29,6 +29,14 @@ _for_ her" ("get" is a typing slip for "her") (inbox #2623 in merry-alpaca). **R
 assistant's reading, not the player's words): a vehicle that stops close to her to let somebody out
 is not stopping for her, and nothing changes in when these vehicles stop.
 
+**Of who is seen inside**, of clips of the fire truck in which the seat is empty from the moment the
+door opens and the man stands outside 0.2 seconds later, asked "A or B?", direct quote: "In both
+fire truck clips the driver disappears (from the seat) with a gap before they reappear standing"
+(inbox #2623 in merry-alpaca). **Read as** (the assistant's reading, not the player's words):
+whoever is seen in a vehicle stays in the seat while the door opens and is gone from it in the same
+picture in which they stand outside, and the same getting back in, in every vehicle in which one can
+see who sits there. A or B is not answered by it.
+
 **Read as:**
 - "cats" is a typing slip for cars.
 - One rule for every vehicle that lets somebody out or takes somebody in, the fire truck, the
