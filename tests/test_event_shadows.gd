@@ -249,10 +249,14 @@ func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> v
 		var door := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
 		var shadow := _shadow_of(door)
 		var feet := door.its_guards_feet() - door.global_position
-		var his := ModelledFigure.guard().shadow_box()
+		var his := RecordingGroundShadow.new(atlas)
+		his.begin_cast()
+		ModelledFigure.guard().cast_on(his, ModelledFigure.Pose.STANDING, 2, 0.0, feet)
+		his.end_cast()
 		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_stand_south"
-				and shadow.pictures() == 1 and shadow.picture_box() == Rect2(his.position + feet, his.size),
+				and shadow.pictures() == 1 and shadow.picture_box() == his.picture_box(),
 				"'%s': the guard's long shadow starts at his feet (%s)" % [id, feet])
+		his.free()
 		t.check(shadow != null and EventFootprints.footprint_of(door.row()).encloses(shadow.picture_box()),
 				"'%s': and all of it is in what the row can put on the screen" % id)
 		t.check(shadow != null and shadow.shown().size() == (1 if id == "checkpoint_hut" else 0),
