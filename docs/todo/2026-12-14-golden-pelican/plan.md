@@ -444,6 +444,7 @@ placement (4.2).
     its back in the wall.
   - **Where it stands:** only on streets running up the screen, today as at real size, since it asks
     for a house wall to its east or west.
+    - The question was asked for a truck of 110 px, and its numbers below are that truck's. The one modelled since (pull request #2546) is 176 by 56 px: with its nose at the curb 96 px of it are behind the wall's line, and she is stopped 14 px before she touches it, where option 1 says 16.
     - **At real size** it is 110 px long, 47 more than a sidewalk of 64 and 30 more than one of 80. On the player's sidewalks it keeps its back in the wall with at most 27 px free at its nose, and from I its nose is at the curb (the entry curly-marmot's plan, section 5).
   - **Option 1, nose at the curb, the rest inside the building's front.** Today's
     stance at real size: it stands where it does today, shuts its sidewalk and touches no lane.
