@@ -1,0 +1,30 @@
+{
+ "a metre": 25.0,
+ "long": 176.0,
+ "wide over its box": 56.0,
+ "wide over its tires": 55.0,
+ "wide, all but its mirrors": 57.2,
+ "wide over its mirrors": 61.6,
+ "high, its box": 82.2,
+ "high, its cab's roof": 70.0,
+ "the box, long": 127.0,
+ "the room in the box, floor to ceiling": 49.4,
+ "the box's floor over the ground": 31.0,
+ "the way in at the rear, wide and high": [
+  48.8,
+  45.6
+ ],
+ "the cab's door, wide and high": [
+  23.4,
+  37.4
+ ],
+ "its two steps and its foot over the ground": [
+  14.2,
+  23.2,
+  28.6
+ ],
+ "the cab inside, high": 37.0,
+ "a wheel, high": 25.0,
+ "from the tail to the back of the rearmost wheel": 33.5,
+ "from the front axle to the middle of the rear ones": 85.3
+}
