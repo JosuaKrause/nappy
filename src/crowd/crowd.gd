@@ -1687,16 +1687,16 @@ func hold_new_cars_in(patch: HeldGround) -> void:
 
 ## **Seats `count` more cars on the streets of the crowd's box**, for day 1's opening shot to drive
 ## on (`OpeningShot.PAN_CARS`): the morning's density leaves the pan with a car in view now and then,
-## and the player asked for some driving, and the view outruns traffic (about three times as fast as the
-## fastest car), so a car is in it for a second or so. Each is placed as the morning places
+## and the player asked for some driving, and the view outruns traffic (it travels faster than the
+## fastest car), so a car is in it for a second or two. Each is placed as the morning places
 ## a car (`LaneMover.setup()`), rolled again until `suits` (`(at: Vector2, velocity: Vector2, lead:
 ## float, unseen: bool) -> bool`, the shot's own `suits_a_car()`) takes it, where `lead` is the seconds from now it
 ## is to be in view, spread over `span` seconds across the `count`, and `aim` (`(lead: float) ->
 ## Vector2`) where the view is then, which the roll is made round; before the shot's first frame
-## draws, so none appears in view. They are the shot's alone, **and kept coming**: a seated car that
-## nobody sees and that will not be in view within two seconds is let go and another seated out of sight
-## where it will (`_reseat_the_shot_cars()`), so the pan has cars to meet all the way along. A hold
-## lets go of any of them it would park (`_park()`), and `let_go_of_the_shot_cars()` lets go of every
+## draws, so none appears in view. They are the shot's alone, **and kept coming**: while too few
+## will be in view in the next two seconds another is seated out of sight where it will be, in place of one
+## that is no use any more or beside the rest up to `count` (`_reseat_the_shot_cars()`), so the pan has cars
+## to meet all the way along. A hold lets go of any of them it would park (`_park()`), and `let_go_of_the_shot_cars()` lets go of every
 ## one left, at the hand-over, which is also the last the seating is asked; the day's crowd keeps its
 ## own count.
 func seat_cars_for_the_shot(count: int, rng: RandomNumberGenerator, suits: Callable,
