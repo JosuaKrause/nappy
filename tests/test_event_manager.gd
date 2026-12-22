@@ -603,7 +603,7 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	rig.free()
 
 ## **What a thought about a thing in sight asks of the events**: the rows with a picture any part of which is in
-## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_the_whole_of()`), the solid bodies whose
+## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_plainly()`), the solid bodies whose
 ## centre stands on a stretch, never one that only reaches it (`bodies_centred_on()`), and of a live row what its field
 ## is at the top of its beat at a point (`loudest_at()`).
 func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it(t: TestRunner) -> void:
@@ -615,7 +615,20 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 	var cyclist := events.spawn_extra(Shipped.rows().by_id("cyclist"), her + Vector2(0.0, 64.0))
 	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	t.check(events.rows_in_sight().has(hut), "a row with a picture in her view is in sight")
-	t.check(events.sees_the_whole_of(hut), "and its box is wholly in it")
+	t.check(events.sees_plainly(hut) and events.sees_half_of(hut), "and its box is wholly in it")
+	var box := hut.drawn_rect()
+	var half := Tuning.VIEW_HALF_EXTENT
+	events.visible_view().look(Rect2(Vector2(box.position.x + 1.0, her.y - half.y), half * 2.0), null)
+	t.check(events.rows_in_sight().has(hut) and not events.sees_plainly(hut) and events.sees_half_of(hut),
+			"one pixel past the picture's edge she does not see it plainly, though most of it is in view")
+	events.visible_view().look(Rect2(Vector2(box.end.x - 2.0, her.y - half.y), half * 2.0), null)
+	t.check(events.rows_in_sight().has(hut) and not events.sees_plainly(hut) and not events.sees_half_of(hut),
+			"and a sliver at the edge is not half of it")
+	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
+	hut.visible = false
+	t.check(not events.sees_plainly(hut) and not events.sees_half_of(hut),
+			"one that is not drawn (inside a checkpoint's hut) is not seen, wherever it stands")
+	hut.visible = true
 	var stretch := Rect2(hut.body_position() - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
 	var centred := events.bodies_centred_on(stretch)
 	t.check(centred.size() == 1 and centred[0] == hut, "the hut's centre is on the stretch it stands on")
@@ -625,7 +638,7 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 	t.check(cyclist.loudest_at(cyclist.body_position()) > 0.0 and cyclist.loudest_at(her + Vector2(5000.0, 0.0)) == 0.0,
 			"a row with a field is loud at its own feet and silent far off")
 	events.visible_view().look(VisibleView.around(her + Vector2(5000.0, 5000.0), null).camera_view(), null)
-	t.check(not events.rows_in_sight().has(hut) and not events.sees_the_whole_of(hut),
+	t.check(not events.rows_in_sight().has(hut) and not events.sees_plainly(hut),
 			"and out of her view it is neither in sight nor wholly seen")
 	events.retire(hut)
 	events.retire(cyclist)
