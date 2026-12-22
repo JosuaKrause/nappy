@@ -183,15 +183,10 @@ func _plan(seed: int, day: int) -> _Built:
 ## (the doorstep is not on the tree, so nothing is drawn before it — see `RouteLines`'s own class
 ## doc); the last is a calm tile's own centre; and every consecutive pair is one step apart — from
 ## the middle of a cell to the middle of one beside it for the interior, since that is the
-## grain `RouteTree` stores it in, and a fixed, provably exact distance for the one calm-side
-## connector this class adds beyond the tree.
+## grain `RouteTree` stores it in, and for the one calm-side connector this class adds beyond the
+## tree, from the last cell's middle to the middle of a tile beside one of its tiles, across the
+## cell's edge.
 func _test_a_planned_day_yields_one_polyline_per_route_from_its_first_cell_to_calm(t: TestRunner) -> void:
-	# The exact distance from a two-tile cell's own centre to the centre of a tile one 4-neighbour
-	# step beyond one of its four corners: (0.5, 0.5) - corner - delta, and only the two deltas
-	# that actually leave the cell (its other two stay inside the same cell and are never a real
-	# neighbour) ever pass the "inside the area" check — both give the same (1.5, 0.5) tile
-	# offset by symmetry, so this is a single fixed number rather than a bound.
-	var calm_step := sqrt(1.5 * 1.5 + 0.5 * 0.5) * Tuning.TILE_SIZE
 	var routes_checked := 0
 	var days_with_routes := 0
 	for i in SEEDS:
@@ -210,15 +205,16 @@ func _test_a_planned_day_yields_one_polyline_per_route_from_its_first_cell_to_ca
 				routes_checked += 1
 				t.check(route.size() >= 2, "seed %d day %d: a drawn route has at least two points"
 						% [built.map.city_seed(), day])
-				t.check(route[0] == route[0].snapped(Vector2.ONE * Tuning.TILE_SIZE),
-						"seed %d day %d: the first point is a cell's own centre (a whole-tile corner "
-						% [built.map.city_seed(), day] + "of a two-tile cell), not the doorstep tile")
+				var cells := built.map.route_cells()
+				var first_cell := cells.cell_of(built.map.world_to_tile(route[0]))
+				t.check(route[0].is_equal_approx(cells.middle_of(first_cell)),
+						"seed %d day %d: the first point is a cell's own centre, not the doorstep tile"
+						% [built.map.city_seed(), day])
 				var last_tile := built.map.world_to_tile(route[route.size() - 1])
 				t.check(Tile.is_calm(built.map.tile_at(last_tile)),
 						"seed %d day %d: the last point sits on a calm tile" % [built.map.city_seed(), day])
 				# Interior cell-to-cell steps from the very first point, and the calm connector (the
 				# last pair, checked on its own fixed distance below).
-				var cells := built.map.route_cells()
 				for i2 in range(0, route.size() - 2):
 					var here := cells.cell_of(built.map.world_to_tile(route[i2]))
 					var next := cells.cell_of(built.map.world_to_tile(route[i2 + 1]))
@@ -228,10 +224,14 @@ func _test_a_planned_day_yields_one_polyline_per_route_from_its_first_cell_to_ca
 							"seed %d day %d: consecutive points are the middles of two cells side by side (%s, %s)"
 							% [built.map.city_seed(), day, here, next])
 				if route.size() >= 3:
-					var last_two_distance := route[route.size() - 2].distance_to(route[route.size() - 1])
-					t.close_to(last_two_distance, calm_step,
-							"seed %d day %d: the calm connector is exactly one cell-to-tile step "
-							% [built.map.city_seed(), day] + "(%.1fpx)" % calm_step, 0.5)
+					var access := cells.cell_of(built.map.world_to_tile(route[route.size() - 2]))
+					var beside := false
+					for tile in built.map.rect_tiles(cells.rect_of(access)):
+						for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+							beside = beside or (tile + step == last_tile and cells.cell_of(last_tile) != access)
+					t.check(beside and route[route.size() - 1].is_equal_approx(built.map.tile_to_world(last_tile)),
+							"seed %d day %d: the calm connector runs from the last cell's middle to the middle "
+							% [built.map.city_seed(), day] + "of a tile beside it, across the cell's edge")
 			built.lines.free()
 	t.check(routes_checked > 0, "the sweep actually built some routes to check")
 	t.check(days_with_routes > 0, "and at least one planned day had a route on it")

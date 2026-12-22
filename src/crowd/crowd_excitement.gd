@@ -36,14 +36,14 @@ extends ExcitementSource
 ## one corridor it prices and this one is not.
 ##
 ## **"Two tiles away" is true of one walker and is only reachable if the lanes are spread.** A
-## footway is two tiles, so lanes on their tile centres are 32px apart — and the midline, the only
-## line with no head-on contact on it, is then 16px from two lane centres and inside the
+## footway is two tiles, so lanes on their tile centres are 36px or 40px apart — and the midline, the only
+## line with no head-on contact on it, is then 18px or 20px from two lane centres and inside the
 ## **full-intensity core** of both — the careful line for contacts and the careless one for noise,
 ## which is why `CrowdLanes.SIDEWALK_LANE_SPREAD` moves the lanes apart instead of narrowing this
-## radius: at 48px apart the midline is **24px from each lane and outside `Tuning.PEDESTRIAN_INNER_RADIUS`**,
-## worth 56 points per forty seconds against 74 unspread. **That is the one change to make if this
+## radius: at 52px or 56px apart the midline is **26px or 28px from each lane and outside `Tuning.PEDESTRIAN_INNER_RADIUS`**
+## (on tiles of 32px, where it is 24px, that was measured as 56 points per forty seconds against 74 unspread). **That is the one change to make if this
 ## stops being true** — the intensity and the radii are pinned by the arterial floor and the shoulder,
-## and the geometry is not. A pass at that 24px still reads as close to full intensity even at the
+## and the geometry is not. A pass at 26px still reads three quarters of the full intensity even at the
 ## shorter outer radius, which is why `WalkerStrategy.CROWD_YIELD_LATERAL` below widens far enough to send a walker
 ## holding that lane out of it rather than leaving the noise floor to the radius alone.
 const PEDESTRIAN_INTENSITY := 4.2
@@ -58,11 +58,12 @@ const PEDESTRIAN_INTENSITY := 4.2
 ## arterial has to stay between the walking decay and three times it, which is `tests/crowd_rig.gd`
 ## and is the one place the noise floor is pinned to anything.
 ##
-## **And 104 is still wider than the street it is on.** A corridor is six tiles — 192px — and a
-## car's field is 208px across, so every tile of both footways is inside it, and the frontage lane,
-## the furthest place from a carriageway there is, sits 64px from the nearer lane centre. Nowhere on
-## an ordinary street is out of the traffic's earshot, which is most of why the noise floor measures
-## flat across a pavement.
+## **And 104 still reaches across the sidewalk beside the car.** A street is 240 or 288px and a
+## car's field 208px across, so from the nearer lane's line it covers the whole sidewalk of a
+## street running across, whose fronts are 96px away, and all but the last 8px along the fronts of one
+## running up, which are 112px away. The middle of the tile there is 92px away, so with cars both ways the
+## middle of every tile of both footways is inside one. Nowhere on an ordinary street is out of the traffic's earshot, which is most of why
+## the noise floor measures flat across a pavement.
 const CAR_INTENSITY := 5.4
 
 var _agent: CrowdAgent

@@ -12,9 +12,9 @@ The win meter. Fills only under the right conditions.
 | Condition | Rate (per second) |
 | --- | --- |
 | Walking, excitement below calm threshold | `+0.42` |
-| Walking, in a **four-block calm zone** | `+0.42 × 21` = `+8.8` |
-| Walking, in a **two-block** calm area | `+0.42 × 29.7` = `+12.5` |
-| Walking, in a **single-block** calm area | `+0.42 × 42` = `+17.6` |
+| Walking, in a **four-block calm zone** | `+0.42 × 16` = `+6.7` |
+| Walking, in a **two-block** calm area | `+0.42 × 22.6` = `+9.5` |
+| Walking, in a **single-block** calm area | `+0.42 × 32` = `+13.4` |
 | Running | `0` (never fills while running) |
 | Idle / near-idle | `-1.0` (drains) |
 | Excitement at or above `CALM_THRESHOLD` | `0` (frozen, never drains) |
@@ -38,8 +38,8 @@ other, and they are what makes the walk the game:
 
 - A whole day of undisturbed street walking reaches about **76** of 100. The street is real
   progress and can never be enough, so circling the starting block cannot win a day.
-- A calm stretch clears the meter in **11.3s** in a four-block zone and **5.7s** in a single
-  block, and the walk out has already contributed. A second in a park is worth twenty-one on the
+- A calm stretch clears the meter in **14.9s** in a four-block zone and **7.4s** in a single
+  block, and the walk out has already contributed. A second in a park is worth sixteen on the
   pavement, because the park has to be *obviously* the answer. **The reward moves whenever the walk
   to it gets harder**: everything between the doorstep and the park — a solid catalogue, a crowd
   that bites, a pacing man, a robber — is spent on the way there, which is where the day is meant
@@ -50,15 +50,15 @@ other, and they are what makes the walk the game:
 
 **And the calm has to be big enough to walk in.** The three rates above are jointly sufficient for
 a *lap*: progress requires motion, so a calm area smaller than a stretch of walking is somewhere you
-circle rather than somewhere you go. A four-block calm zone is 704px square — 10.8s corner to corner
-against the 11.3s a full meter takes — so the calm is a route. A **2×1** zone is the same claim on
-one axis: 704px long, 7.7s end to end against the 8.0s two blocks fill in. Both margins are narrow
+circle rather than somewhere you go. A four-block calm zone is 928×880px — 13.9s corner to corner
+against the 14.9s a full meter takes — so the calm is a route. A **2×1** zone is the same claim on
+one axis: 928px long across or 880px up, 10.1s or 9.6s end to end against the 10.5s two blocks fill in. Both margins are narrow
 and it is the relationship rather than either number that has to survive: **a calm area must be more
 than one lap wide.** See `docs/CITY.md`, "Calm zones".
 
 **The rate is a curve over the lot's size, and it exists to pay for that lap rather than to be
-generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **21x for four
-blocks, 29.7x for two, 42x for one.**
+generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **16x for four
+blocks, 22.6x for two, 32x for one.**
 
 **It divides by the side rather than by the block count**, and that is the trap in it: a 1x1
 against a 2x2 is a factor of two in width and *four* in area, so dividing by blocks makes a single
@@ -603,8 +603,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 1. **The road itself.** The carriageway is painted, permanent and learnable, and the kerb is
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
-2. **The horn.** A car sounds it at anybody standing in or beside its way, `1.6 s` of its own travel
-   before its strike reaches her on a road of 64px. Its way is the way it will drive: straight on, or,
+2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
+   before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
    committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
    sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
    that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
@@ -614,8 +614,7 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 
    | Road | At least, to be fair | The horn |
    | --- | --- | --- |
-   | 64px | `64 × 2 / 92 = 1.39 s` | 1.6 s |
-   | 96px | 2.09 s | 2.2 s |
+   | 96px | `96 × 2 / 92 = 2.09 s` | 2.2 s |
    | 128px | 2.78 s | 2.9 s |
 
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
@@ -725,10 +724,10 @@ stay continuous through the step.
 **The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free
 parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
 at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
-directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 16px on roads two tiles wide. The
-far-side arm is a circle of 22px there, and an about-face is half the ground between the two
+directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 32px, a street running up's. The
+far-side arm is a circle of 54px of ground there, and an about-face is half the ground between the two
 lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
-taken at — 0.42s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.19s —
+taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.39s —
 and the approach eases toward it from the moment the car knows it is turning.
 
 **A car's back swings to the outside of its turn**, which is why the two arms start in different
@@ -904,9 +903,9 @@ is a door, because a hard seal and a gatehouse each already have an answer.
 its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
 Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
 however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
-lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 16px
-from the kerb overhangs the carriageway by six pixels: counting every tile it touches would hand the
-crowd a whole 32px lane of road as taken, and turn every car on that street for something standing on
+lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
+from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the
+crowd a whole lane of road as taken, and turn every car on that street for something standing on
 the pavement.
 
 **A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
@@ -915,17 +914,17 @@ stands on whose line lies in a strip the body leaves free, between it and the si
 28px (`SidewalkStance.HER_WIDTH`), is shut to the crowd's walkers in the rows the body stands in
 (`BodyStance.lanes_beside_it_she_cannot_pass()`), as the tile under the body is, and a walker she
 pushes is not pushed into it. A van parked on a street running across stands with 27px free up the
-screen of it, or what its sidewalk has (20px on a sidewalk of 64), so the lane in that strip is shut: the one
+screen of it, so the lane in that strip is shut: the one
 along the houses on the north sidewalk, the one at the curb on the south. The footway is shut with it,
 and a walker turns round at the van as she must rather than slipping by. The same holds wherever a
-body leaves such a strip: at the nose of the reversing lorry, which leaves 20px toward the curb, and
-on both sides of the man with a leaf blower, 21px each. A strip she can pass leaves its lane open, and
+body leaves such a strip: at the nose of the reversing lorry, which leaves 27px toward the curb, and
+on both sides of the man with a leaf blower on a street running across, 25px each (on one running up he leaves 29). A strip she can pass leaves its lane open, and
 a figure with a body of its own (hers, a pursuer's) is stopped by the strip itself and never by this
 record.
 
 **A walker steps round it and a car turns at the junction, and the difference is that a walker has
 another lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the
-other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px) before it gets there and steers back
+other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px or more) before it gets there and steers back
 once it is past — the same sidestep a bump gives it, aimed at a lane rather than away from a person.
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway
@@ -1041,22 +1040,27 @@ opens it), with no flag.
 - **Cars drive the pan for most of its travel, and none is in the home block's picture from the
   moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
   the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
-  outruns traffic (it moves at about 450px/s, the fastest car at 185), so a car is in it for a second
-  or less: the morning's own density leaves most of the pan with none. So the shot supplies cars.
+  outruns traffic (the whole way in five seconds, about three times as fast as the fastest car), so a
+  car is in it for a second or so: the morning's own density leaves most of the pan with none. So the shot supplies cars.
   **Seated**: before the first frame `OpeningShot.PAN_CARS` cars are placed on the streets of the
   box (`Crowd.seat_cars_for_the_shot()`), each rolled again until `OpeningShot.suits_a_car()` takes
   it: driving straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) at its own second across
   the first `CAR_SEATING_SPAN` seconds, its road does not lead to the picture in the time left, and
-  the patch below never parks it before the view has it. **Kept coming**: each tick the crowd lets go
+  the patch below never parks it before the view has it. A roll is drawn along the stretch of its
+  street the rolled car is in the view from at its second (`CrowdField.seat_within()`: the view's own
+  length, moved back by what the car drives until then), so a few rolls find a spot however long the
+  blocks are. **Kept coming**: each tick the crowd lets go
   of one seated car that nobody sees and will not see within two seconds, and seats a fresh one
   out of sight (`CAR_UNSEEN_ROOM` outside the view) where it will be in view within two seconds
   (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
   within three car gaps of another car in its lane is refused, so the next resolve moves nothing a
   player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
-  view, grown by what the fastest car covers in the time left and `CAR_PATCH_ROOM`
-  (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
+  view, and every place a car could drive to it from in the time left, at the fastest a car goes and
+  with `CAR_PATCH_ROOM` over (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
   (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
-  of sight of the box's own centre, so the box moves first): the patch shrinks to the picture as the
+  of sight of the box's own centre, so the box moves first). That drive is measured by road, across and
+  then along (`HeldGround`), so a street the view travels a block or two aside from her home keeps its
+  cars, which have the corner to go round. The patch shrinks to the picture as the
   hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
   it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
   view is left driving, so nothing appears or vanishes in view.
@@ -1113,7 +1117,7 @@ opens it), with no flag.
   before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`, started by
   `Main._step_her_out_of_the_door()` as the day is planned, which every way into days 1 and 2 passes: the
   title's press, a brief's continue, the opening shot, a summary's continue, a lost day's retry; the walk
-  waits behind whatever screen has the game paused). The walk is 64 px down (about 6 more of
+  waits behind whatever screen has the game paused). The walk is 66 px down (about 6 more of
   overshoot) and she is turned after about a second. The day's clock runs through it and the camera
   follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
   starts her elsewhere and the walk is left out. Every other day she stands where she appeared, facing
@@ -1133,8 +1137,8 @@ opens it), with no flag.
 Nothing is loaded upfront: the crowd and the events exist in the few blocks around the player and
 nowhere else.
 
-**The city is 160×160 tiles and the visible world is 640×360 px — about 20×11 tiles, well under one
-percent of it — the same on every screen.** The window letterboxes to that aspect rather than
+**The city is 6976×6400 px (194×182 tiles) and the visible world is 640×360 px, well under one
+percent of it, the same on every screen.** The window letterboxes to that aspect rather than
 showing more city on a wider monitor, so a measurement stated in world px means the same thing for
 every player. A city-wide population is divided by that before any of it reaches the player,
 which is how a hundred cars read as a street you can ignore. The licence for spending the budget
@@ -1677,8 +1681,8 @@ telegraphs").
 
 Parks, quiet squares, forests and courtyards are `CALM` tiles. Inside them:
 
-- Sleepiness gain ×`21` in a four-block zone, more in a smaller one — a second in a park is worth
-  twenty-one on the street. Only calm ground fills the sleepiness bar at all, which is why that half
+- Sleepiness gain ×`16` in a four-block zone, more in a smaller one — a second in a park is worth
+  sixteen on the street. Only calm ground fills the sleepiness bar at all, which is why that half
   stays a threshold rather than a rate.
 - Excitement decay ×`2.0`, so the park reads on **both** bars — a full meter clears in eight and a
   third seconds of walking under the trees, which is fast enough to be worth the walk and slow
