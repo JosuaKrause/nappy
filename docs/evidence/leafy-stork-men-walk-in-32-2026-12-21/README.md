@@ -78,7 +78,7 @@ baked to the end; by their area they do not fit on the shadows' page.
 ## Making it again
 
 Before: `e8903e993ed08a48ddec99c31add7b9a81830384`, reachable through `refs/pull/2548/head`. After: `e2ebba1cb139e2390301bed3f23f37056519f21c`,
-reachable through this pull request's `refs/pull/N/head`. The city's streets have had other sizes since, so the scenes belong to these two revisions. Blender 5.2.5
+reachable through this pull request's `refs/pull/2596/head`. The city's streets have had other sizes since, so the scenes belong to these two revisions. Blender 5.2.5
 LTS, Godot 4.7.2. The pictures, from the repository root, `$SCRATCH` a fresh folder for each man:
 
 ```sh
