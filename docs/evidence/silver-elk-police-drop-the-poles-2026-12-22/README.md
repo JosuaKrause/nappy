@@ -40,3 +40,17 @@ uv run python clip.py --box 30,15,250,125 --from -0.3 --to 3.75 --quality 50    
 uv run python clip.py --box 30,115,250,245 --from -0.1 --to 4.0 --quality 50                              # down-and-across
 uv run python clip.py --box 30,15,150,110 --from 0.5 --to 2.3 --larger 3 --slower 4 --quality 35          # large
 ```
+
+## The pictures the game draws of the first way
+
+The player chose the bundle under his arm (inbox #2601). `carrying.py` renders that look for the game and `cut.py` cuts it:
+him in the 32 pictures of his walk and standing, without the arm that drops the poles, and that arm on its own at the seven
+moments of its way to the bundle and back, which laid over him gives the whole picture back. Four ways, since he walks along
+the four sides of a park, and the barrier at his right and at his left. `tools/render-models.sh policeman-carrying` runs both
+and installs the pictures; by hand, from this folder:
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python carrying.py -- --out MEN
+uv run python cut.py --men MEN --out PICTURES --walk ROOT/art/illustrated/policeman
+```
+
