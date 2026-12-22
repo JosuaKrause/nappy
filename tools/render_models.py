@@ -36,7 +36,8 @@ EVIDENCE = "docs/evidence"
 
 @dataclass(frozen=True)
 class Blender:
-    """A script of a record, run by Blender with no window. `card` says it takes `--card`."""
+    """A script of a record, run by Blender with no window. `card` says it takes `--card` and that its installed
+    pictures were rendered with it, on the graphics card; the processor's render differs from them."""
 
     script: str
     args: tuple[str, ...] = ()
@@ -326,7 +327,11 @@ FAMILIES: tuple[Family, ...] = (
                 *_out("fire-merged"),
             ),
         ),
-        (Take("fire-merged/*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),)),),
+        # The `glow_` loops it also writes are its parts and not the game's.
+        tuple(
+            Take(f"fire-merged/{loop}_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),))
+            for loop in ("window", "smoke", "roof", "door", "shop")
+        ),
         ("burning-building/*.png",),
     ),
 )
@@ -531,7 +536,11 @@ def parser() -> argparse.ArgumentParser:
     made.add_argument("--all", action="store_true", help="every family")
     made.add_argument("--check", action="store_true", help="compare with what is installed; install and bake nothing")
     made.add_argument("--no-bake", action="store_true", help="install without baking the sheets")
-    made.add_argument("--card", action="store_true", help="render on the graphics card where a script offers it")
+    made.add_argument(
+        "--no-card",
+        action="store_true",
+        help="render the street fixtures on the processor, not the graphics card (CUDA) their pictures were made on",
+    )
     made.add_argument("--scratch", type=Path, metavar="DIR", help="work here and keep it (default: a temporary folder)")
     return made
 
@@ -561,7 +570,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as error:
         options_parser.error(str(error))
     if not families:
-        if options.check or options.no_bake or options.card or options.scratch:
+        if options.check or options.no_bake or options.no_card or options.scratch:
             options_parser.error("a flag needs a family's name or --all")
         print(listing())
         return 0
@@ -582,7 +591,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     work.mkdir(parents=True, exist_ok=True)
     if not headroom(work, len(families)):
         return 1
-    runner = Runner(work, blender, options.card)
+    runner = Runner(work, blender, card=not options.no_card)
     art = ROOT / ART
     failed: list[str] = []
     differing: list[str] = []
