@@ -221,6 +221,47 @@ FIXTURE_KINDS = (
 )
 
 
+FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
+GROUND = "sandy-penguin-the-ground-2026-12-19"
+FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+SIGNS = ("sprout", "two_birds", "closed_eye")
+SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
+ROOMS = (
+    *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_cooler", "dark_shutters"),
+    *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
+)
+FRONT_SHOPS = (
+    *(f"shop_{kind}{how}" for kind in ("bread", "grocer", "cafe", "pharmacy", "signs") for how in ("", "_board")),
+    *(f"shop_{kind}_{how}" for kind in ("bread", "grocer", "cafe", "pharmacy", "signs") for how in ("shut", "boarded")),
+    "shop_burnt",
+)
+FRONT_PARTS = (
+    "bricks",
+    *(f"door_{which}" for which in ("green", "black", "blue", "steel", "burnt")),
+    "portico",
+    *(f"window_{room}{bars}" for room in ROOMS for bars in ("", "_bars")),
+    *(f"window_{which}" for which in ("sealed", "tall_dark", "tall_lit", "tall_burnt")),
+    *(f"window_burnt{end}" for end in ("", "_bars", "_top")),
+    *(f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b", "roof")),
+    *(f"{strip}{end}" for strip in ("plinth", "pipe", "pipe_on") for end in ("", "_burnt")),
+    *(f"{strip}{end}" for strip in ("course", "cornice") for end in ("", "_burnt_a", "_burnt_b")),
+    *(f"poster_{sheet}" for sheet in SHEETS),
+    *(f"sign_{sign}_{pair}_wall" for sign in SIGNS for pair in range(4)),
+)
+HER_FRONT = (
+    "her_steps",
+    *(f"her_garden_{side}" for side in ("west", "east")),
+    *(f"her_door_{state}" for state in ("shut", "open", "sealed", "sealed_open")),
+)
+FRONT_REST = (
+    *(f"window_{state}{bars}" for state in ("boarded", "broken") for bars in ("", "_bars")),
+    *(f"poster_{sheet}_torn_{tear}" for sheet in SHEETS for tear in "abc"),
+    *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
+    *(f"sign_{sign}_{pair}_paper" for sign in (*SIGNS, "small_sprout") for pair in range(4)),
+)
+FRONT_PRINTS = ("--today", "{work}/fronts-today")  # the game's drawings a sheet and a sign are printed with
+
+
 def _named(folder: str, names: Sequence[str], into: str) -> tuple[Take, ...]:
     return tuple(Take(f"{folder}/{name}.png", into) for name in names)
 
@@ -311,6 +352,42 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("street-fixtures/*.png", *(f"long-shadows/{name}.png" for name in FIXTURE_SHADOWS)),
         tuple(Entry("fixture-shadows/shadows_fixtures.json", kind, kind) for kind in FIXTURE_KINDS),
+    ),
+    Family(
+        "house-fronts",
+        "the houses' fronts part by part: doors, windows, shops, stone, fire escapes, her front, sheets and signs",
+        (
+            Shell(
+                "tools/svg-preview.sh",
+                (
+                    *("--scale", "4", "--out", "{work}/fronts-today", "art/events/posters/*.svg"),
+                    *("art/graffiti/*_wall_*.svg", "art/graffiti/sprout_truck_*.svg"),
+                ),
+            ),
+            Blender(
+                _record(FRONTS, "make.py"),
+                (*_out("fronts-shops"), "--samples", "96", "--only", *FRONT_SHOPS),
+                card=True,
+            ),
+            Blender(
+                _record(FRONTS, "make.py"),
+                (*_out("fronts-parts"), *FRONT_PRINTS, "--only", *FRONT_PARTS),
+                card=True,
+            ),
+            Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
+            Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
+            Python(
+                _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
+                ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
+            ),
+        ),
+        (
+            *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
+            *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
+            *_named("fronts-rest", FRONT_REST, "house-fronts"),
+            *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
+        ),
+        ("house-fronts/*.png",),
     ),
     Family(
         "burning-building",
@@ -566,7 +643,8 @@ def parser() -> argparse.ArgumentParser:
     made.add_argument(
         "--no-card",
         action="store_true",
-        help="render the street fixtures on the processor, not the graphics card (CUDA) their pictures were made on",
+        help="render the street fixtures and the house fronts on the processor, not the graphics card (CUDA) they were "
+        "made on",
     )
     made.add_argument(
         "--scratch",
