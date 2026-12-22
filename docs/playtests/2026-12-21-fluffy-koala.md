@@ -14,6 +14,7 @@ own text stands in quotation marks inside a context.
 - `2026-12-13-brisk-toad-dotted-badger`, the truck that backs into a yard (#2553);
 - `2026-12-13-brisk-toad-grassy-koala`, the moving van (#2554);
 - `2026-12-13-brisk-toad-teal-chipmunk`, the unmarked van (#2556);
+- `2026-12-13-brisk-toad-dotted-lynx`, the riot van (#2561);
 - `2026-12-14-busy-marten`, the boxy delivery truck (#2563);
 - `2026-12-14-rosy-kestrel-snowy-tapir`, the seller in the ice cream truck (#2557);
 - `2026-12-20-gray-heron`, the lighter lost day's screen (#2562).
