@@ -3,7 +3,7 @@
 Why: to show that the flags of "The sizes are settings" (`docs/CITY.md`) lay out a city that is drawn whole, and what the
 readout says of it. Each picture is one frame of one seed at the start of day 1. Neither says how a day plays there.
 
-Where: the branch of curly-marmot's settings, `refs/pull/N/head` of the pull request that adds this folder, at commit
+Where: the branch of curly-marmot's settings, `refs/pull/2539/head`, at commit
 c495bcc5c0d22b594cc7a851b8628cce45c79afb with nothing uncommitted under `src/` or `assets/`.
 
 How, both at seed 7:
