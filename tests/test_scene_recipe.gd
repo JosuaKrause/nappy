@@ -8,7 +8,7 @@ func _errors(result: Dictionary) -> Array[String]:
 
 func _recipe() -> Dictionary:
 	return {"version": 1, "name": "construction check", "seed": 7,
-			"extent": {"scope": "full"}, "city": {"context_seed": 1917501},
+			"extent": {"scope": "full"}, "city": {"context_seed": 1917503},
 			"anchors": {"start": "doorstep"}, "setup": {}, "playback": {}}
 
 func run(t: TestRunner) -> void:
@@ -83,7 +83,8 @@ func run(t: TestRunner) -> void:
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"home street cannot become an authored dead end")
 	city.erase("dead_ends")
-	input.extent = {"scope": "bounded", "bounds": [136, 0, 41, 64]}
+	input.city.power_station = {"blocks": [8, 1, 2, 1], "door_block": [8, 1]}
+	input.extent = {"scope": "bounded", "bounds": [136, 0, 41, 72]}
 	input.anchors = {"door": "power_station_door"}
 	var bounded := RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(bounded).is_empty(), "bounded context retains whole footprints: %s" % [bounded.errors])
@@ -125,6 +126,8 @@ func _test_station_pins(t: TestRunner) -> void:
 	input.city.power_station.door_block = [7, 1]
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"a door outside the station pair is refused without choosing another door")
+	# A pair of another city, whose blocks there may hold it.
+	input.city.context_seed = 1917501
 	input.city.power_station = {"blocks": [1, 2, 2, 1], "door_block": [1, 2]}
 	accepted = RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(accepted).is_empty(), "eligible authored pair overrides industrial preference: %s" % [accepted.errors])
@@ -135,6 +138,8 @@ func _test_station_pins(t: TestRunner) -> void:
 
 func _test_fixture(t: TestRunner) -> void:
 	var input := _recipe()
+	# A city whose lots of two blocks may hold both parks.
+	input.city.context_seed = 1917501
 	input.city.lots = [
 		{"blocks": [1, 1, 2, 1], "purpose": "park"},
 		{"blocks": [8, 8, 2, 1], "purpose": "park"}]

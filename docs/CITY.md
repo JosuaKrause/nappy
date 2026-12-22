@@ -607,16 +607,15 @@ only what a seed's own lattice puts around it does. `City` reaches past every pe
 these three buildings as a result: a fixed wall/roof colour and window pattern
 (`City._variant_for()`, a hash of the lot's own position rather than of `map.city_seed()`) and a
 fixed height (`City._home_building_height()`) — `HOME_BUILDING_WALL_ROWS` (4) for the one lot the
-door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two —
+door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two, a yard two rows deep showing one of them —
 so the block reads the same however a run's own dice landed elsewhere. Her own building has four
 wall rows: she lives on the third floor (row index 3, ground floor is row 0), where the
 escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
 neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
 door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
-revisited). A roof this shallow (two rows on her own building, one on the other two) is
-under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
-of the three ever carries roof furniture — not a rule written for the home block, just what its
-own fixed height already means for that guard. Everything else about a home-block front — the
+revisited). Her own building's roof, six rows deep, carries roof furniture as any
+other does, and the one row of each front yard's low building is under the three rows
+`Building._build_roof_furniture()` needs to place anything, so a yard carries none. Everything else about a home-block front — the
 ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
 block purpose", below, says; this is only what decides its wall/roof colour, its
 window style and pattern and its
@@ -2632,6 +2631,10 @@ is loud, and the reason a park is quiet.
   five minutes. About one car in ten (`CarLook.TAXI_ONE_IN`) is a taxi, a yellow car that
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
+- **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
+  or an event's figure by, while something holds their way and in the line at a checkpoint hut, and never for
+  a traffic light, which only the cars obey; standing, they breathe, shift their weight and turn their head
+  by waits of their own (`StandingMotion`), which nothing in play sets off.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the

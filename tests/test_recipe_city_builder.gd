@@ -7,6 +7,8 @@ extends RefCounted
 ## what the city draws of the map is `tests/test_recipe_city_drawing.gd`'s and what the crowd
 ## does on it is `tests/test_crowd_coverage.gd`'s.
 
+const RecipeTreeMoves := preload("res://tests/recipe_tree_moves.gd")
+
 ## The diagnostics a builder's answer carries.
 func _errors(result: Dictionary) -> Array[String]:
 	return result.errors
@@ -19,7 +21,9 @@ func run(t: TestRunner) -> void:
 	_test_a_stretch_is_built_as_its_recipe_lists_it(t)
 
 func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
+	var recipe := RecipeTreeMoves.with_a_tree_moved(
+			SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data as Dictionary)
+	t.check((recipe.city as Dictionary).has("tree_moves"), "the recipe's city has a tree that may be moved")
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	t.check(_errors(built).is_empty(), "opposite-curb tree recipe constructs: %s" % [built.errors])
 	if not _errors(built).is_empty():
@@ -34,7 +38,10 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 	t.check(not pits.has(source) and pits.has(destination),
 			"planning moves the original tree pit across the road")
 	# The road beside the pit, and the sidewalk beside where it goes.
-	for target: Array in [[source.x, source.y - 1], [destination.x + 1, destination.y]]:
+	var over := (destination - source).sign()
+	var on_the_road := source + over
+	var beside := destination + Vector2i(over.y, over.x)
+	for target: Array in [[on_the_road.x, on_the_road.y], [beside.x, beside.y]]:
 		var invalid: Dictionary = recipe.duplicate(true)
 		invalid.city.tree_moves[0].to = target
 		t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(),

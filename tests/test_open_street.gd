@@ -26,7 +26,7 @@ func _street() -> FakeStreetMap:
 ## along the line between her sidewalk's two tiles.
 func _way(place: float) -> HerWay:
 	var from := Lattices.px_at(Vector2(Lattices.up().period() + 1, Lattices.across().period() + 6)) + Vector2(0.0, place)
-	var to := Lattices.px_at(Vector2(Lattices.up().period() + 1, Lattices.across().period() + 16)) + Vector2(0.0, place)
+	var to := Lattices.px_at(Vector2(Lattices.up().period() + 1, Lattices.across().period() * 2)) + Vector2(0.0, place)
 	return HerWay.new(PackedVector2Array([from, to]))
 
 ## How many px her tile, the row her way starts on, is down the screen: a row of a block's.
@@ -96,12 +96,12 @@ func _test_a_body_on_another_street_is_not_this_streets(t: TestRunner) -> void:
 	var p := Lattices.up().period()
 	var row := Lattices.across().period()
 	var map := _street()
-	map.seal(Vector2i(p + 3, row + 16))
+	map.seal(Vector2i(p + 3, row * 2))
 	var grid := Lattices.game().grid()
-	var beyond := grid.middle_of(Vector2i(p, row + 22))
+	var beyond := grid.middle_of(Vector2i(p, row * 2 + 6))
 	var way := HerWay.new(PackedVector2Array([Lattices.px_at(Vector2(p + 1, row + 6)),
-			Lattices.px_at(Vector2(p + 1, row + 16))]))
-	var own := grid.rect_of(Rect2i(Vector2i(p, row + 22), Vector2i.ONE))
+			Lattices.px_at(Vector2(p + 1, row * 2))]))
+	var own := grid.rect_of(Rect2i(Vector2i(p, row * 2 + 6), Vector2i.ONE))
 	t.check(OpenStreet.new(map, _ShutsEverything.new(map)).is_open_through(way, beyond, own),
 			"a body in the junction box between her and the thing does not shut the street")
 

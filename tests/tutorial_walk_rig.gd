@@ -34,6 +34,8 @@ const STEP := 0.1
 ## Where she was when a dog walker came nearest: on lesson (3)'s street on her way to the park,
 ## elsewhere on that way, or on her walk home.
 const OUT_ON_THREE := "out, on lesson (3)'s street"
+## In the junction box she turns onto that street in, where the crosswalk over it is.
+const OUT_AT_THE_CROSSWALK := "out, in the box lesson (3)'s street begins at"
 const OUT_ELSEWHERE := "out, elsewhere"
 const HOME := "home"
 ## `walk()`'s camera as it is in play (`FollowCamera`), rather than a fixed distance ahead of her.
@@ -41,6 +43,19 @@ const AS_IN_PLAY := -1.0
 ## Where no walk was had: the city has no tutorial route or no branch to its park, or she never
 ## stood in the park.
 const NEVER_IN_THE_PARK := "never stood in the park"
+
+## Which part of her way out `tile` is on: lesson (3)'s street, the junction box it begins at, or elsewhere.
+static func _where_on_the_way_out(map: CityMap, route: TutorialRoute, tile: Vector2i) -> String:
+	const LESSON := TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM
+	if route.is_on_lesson(LESSON, tile):
+		return OUT_ON_THREE
+	var junction := map.lattice().junction_at(tile)
+	if junction == Vector2i(-1, -1) or not route.is_coming_to_lesson(LESSON, tile):
+		return OUT_ELSEWHERE
+	for beside in map.rect_tiles(map.lattice().box_rect(junction).grow(1)):
+		if route.is_on_lesson(LESSON, beside):
+			return OUT_AT_THE_CROSSWALK
+	return OUT_ELSEWHERE
 
 ## The seeds of the city suites.
 static func seeds() -> Array[int]:
@@ -148,9 +163,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 				if entry["phase"] == phase[0] and gap < float(entry["nearest"]):
 					var where: String = phase[0]
 					if where == "out":
-						where = OUT_ON_THREE if route.is_on_lesson(
-								TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
-								city.map().world_to_tile(her)) else OUT_ELSEWHERE
+						where = _where_on_the_way_out(city.map(), route, city.map().world_to_tile(her))
 					entry["where"] = where
 					entry["nearest"] = gap
 		var watch := Callable()

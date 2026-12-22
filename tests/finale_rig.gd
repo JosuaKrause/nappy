@@ -30,7 +30,7 @@ const _SCRATCH_SAVE := "user://test_finale_scratch.json"
 ## The seed the player played the escape on and could not win (inbox #771 in minty-lemur), from the building, and
 ## the tile on the tunnel chain's street where the second band's guard caught her.
 const PLAYERS_SEED := 4216201080
-const WHERE_THE_PLAYER_WAS_CAUGHT := Vector2i(74, 22)
+const WHERE_THE_PLAYER_WAS_CAUGHT := Vector2i(74, 24)
 
 ## Four cities rather than one. A chain is a search over a generated lattice and the thing most
 ## likely to go wrong about it — a park the walk cannot reach, an exit behind a wall — is a

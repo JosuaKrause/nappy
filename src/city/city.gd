@@ -41,8 +41,8 @@ const _FLOORS := {
 }
 ## **The fewest rows of roof a building keeps**, whatever height its district rolls: a house is as deep as its
 ## roof, and three rows are 5.5 m, a room and a hallway behind the front *(inbox #2506: "the block sizes need
-## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor
-## (`ONE_FLOOR_ROWS`), so a lot of four rows keeps two of each.
+## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
+## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
 ## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
 ## the lobby and the hallways over it, the top one hers and the neighbor's
@@ -1280,9 +1280,9 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 ## `LEAST_ROOF_ROWS` of roof and never less than one, whose lot keeps what is left of it for a roof. A lot no floor
 ## and roof fit on (a front yard beside her door) stands one row high.
 func _wall_of(floors: int, rows: int) -> float:
-	var fitting := maxi(1, _front_grid.floors_in(rows - LEAST_ROOF_ROWS))
-	var wall := _front_grid.tiles_of_floors(mini(floors, fitting))
-	return mini(wall, maxi(1, rows - 1)) * float(Tuning.TILE_SIZE)
+	if rows <= _front_grid.tiles_of_floors(1):
+		return Building.TILE
+	return mini(floors, maxi(1, _front_grid.floors_in(rows - LEAST_ROOF_ROWS))) * _front_grid.floor_height()
 
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
 ## her building: the one place the city works that out, read by the height and handed to the
