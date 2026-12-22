@@ -1374,8 +1374,9 @@ static func alley_mouth_body_reach(lattice: StreetLattice, vertical: bool) -> fl
 ## where a body of `alley_mouth_body_reach()` at the end row would overlap one of `doors`' bodies.
 ##
 ## **A main-road door is what moves it.** Its gatehouses stand `RegionPlanner.MAIN_ROAD_DOOR_INSET`
-## (2) tiles in from the junction, at the middle of the sidewalk, and a through-alley opens on tiles
-## 2-3, 4-5 or 6-7 of the street beside it (`CityGenerator._alley_rect()`), so an alley's end row can lie
+## (2) tiles in from the junction, at the middle of the sidewalk, and a through-alley opens as many tiles from
+## the junction as a house has rows at the least (`CityGenerator._alley_rect()`): four on the game's sizes, clear of
+## it, and two in a run started on houses of two rows, where an alley's end row can lie
 ## 58px from a gatehouse, inside the two bodies' 64px. One tile deeper it is 89px away. A door off
 ## the main road stands on its mouth row, where no alley opens, and never moves one. The rule is the
 ## bodies' distance rather than the main road's name, so any door standing beside an alley's mouth

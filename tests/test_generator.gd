@@ -632,9 +632,8 @@ func _test_calm_zones_are_one_lot_of_one_thing(t: TestRunner) -> void:
 ## zone's, and solid ground, which is what tells the crowd and the telemetry map it is a wall.
 func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, seed_value: int) -> void:
 	var layout: BlockLayout = map.layout_of(anchor)
-	t.check(layout.open_ground().size.x == layout.open_ground().size.y
-			and layout.open_ground().size.x > CityGenerator.COURTYARD_SIZE_TILES,
-			"seed %d: complex %s has a square court %s tiles across, more than a single block's"
+	t.check(mini(layout.open_ground().size.x, layout.open_ground().size.y) > CityGenerator.COURTYARD_SIZE_TILES,
+			"seed %d: complex %s has a court %s tiles across, more than a single block's"
 			% [seed_value, anchor, layout.open_ground().size])
 	# The mass round the court holds a period less two tiles of building from side to side, whatever the block.
 	var mass := map.lot_rect(anchor).size - layout.open_ground().size

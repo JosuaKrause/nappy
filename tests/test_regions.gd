@@ -941,25 +941,28 @@ func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
 ##
 ## **Two planners in one check, for a guarantee between them**: the region plan stands the doors and
 ## the alleys' walls, and the seal planner the alleys' seals, handed the doors' plans as the day
-## hands them. **Seeds with an alley opening beside a gatehouse**: `RULE_SEEDS` maps and generated
-## cities of 44595, 68352, 107947, 115866 and 147542, each found by scanning seeds for an alley end
-## row within the 64px two bodies of that size overlap at. A guard checks that some mouth stood
+## hands them. **Cities with an alley opening beside a gatehouse**: a house of four rows keeps every alley four rows
+## from the junction, so on the game's own sizes none opens there, and beside `RULE_SEEDS` of its maps stand the
+## cities of 44595, 68352, 107947, 115866 and 147542 on blocks ten deep with houses of two rows, a size a run can be
+## started on, each found by scanning seeds for an alley end row within the 64px two bodies of that size overlap at. A guard checks that some mouth stood
 ## deeper.
 func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> void:
 	var maps: Array[CityMap] = []
 	maps.assign(_maps.slice(0, RULE_SEEDS))
 	for seed_value: int in [44595, 68352, 107947, 115866, 147542]:
-		maps.append(MapCache.of(seed_value))
+		maps.append(CityGenerator.generate(seed_value, Lattices.asked_for({"block": "10x10", "house-rows": "2"})))
 	var mouths := 0
 	var deeper := 0
 	for map in maps:
+		var rows := Shipped.rows() if map.lattice() == Lattices.game() \
+				else EventCatalogue.new(EventCatalogue.shipped_charger_timing(), map.lattice())
 		for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
 			_repaint_for(map, day)
 			var tree := RouteTree.for_day(map, day, null)
-			var plan := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree)
+			var plan := RegionPlanner.plan_day(rows, map, DaySpec.for_day(day), tree)
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
-			var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
+			var seals := SealPlanner.plan_day(rows, map, DaySpec.for_day(day), tree,
 					seal_rng, _boundary_keys(plan), null, null, plan.door_plans())
 			var spine_points: Array[Vector2] = []
 			for segment in plan.door_segments():
