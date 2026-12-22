@@ -243,6 +243,21 @@ city ground) is fine, but anything animated must call `queue_redraw()` itself.
 Y-sorting against a thing whose mass extends away from its origin, and the sixteen canvas items
 that can carry a readable `instance uniform`, are `references/rare-traps.md`, "Drawing".
 
+## Cameras
+
+**A camera the engine makes current after another is freed does not process.** Freeing the current
+`Camera2D` only points the viewport at another enabled one. Under physics interpolation that one
+stopped processing when it lost the view and is not started again, so its picture moves only while
+something else redraws it (an `offset` still changing, a `reset_smoothing()`) and then stands still,
+with no error. **Retire a camera that may hold the view with `CameraHandover.retire()`**
+(`src/world/camera_handover.gd`), never a bare `free()`: it makes the engine's pick current, which
+starts it.
+
+Two things hide it. A headless run's camera is the steady one (no interpolation), which processes
+whether or not it is current, so a test of it boots a windowed configuration
+(`RunConfig.is_headless()` false). And `reset_physics_interpolation()` on the camera, or a hide and
+show of its parent, starts it again, so a path that does either looks sound.
+
 ## Code style
 
 ### Comments are written in the present tense

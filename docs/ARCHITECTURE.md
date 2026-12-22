@@ -799,6 +799,9 @@ src/
 	                      (`DrawnView`); the covered corners count, unlike `VisibleView`
 	camera_view.gd        the world rect a camera shows, turned and clamped as it is, worked out in one
 	                      place for whoever prepares the scenery a view is about to draw
+	camera_handover.gd    how a camera that holds the view goes: freed, and the camera the engine hands
+	                      the view to set processing again (`make_current()`), which the engine's own
+	                      pick leaves off; asked by the boot, day 1's opening shot and the loss beat
 	screen_cover.gd       the corners the on-screen controls cover, as rectangles the UI hands in
 	spawn_siting.gd       where something sent at her may start (`SpawnSiting`): the rules a start
 	                      is held to, each by name (legal ground, open to the thing, out of sight,

@@ -598,8 +598,8 @@ func _ready() -> void:
 		# pass.
 		_apply_orientation()
 	# `_player.reset_at()` above has just put her own camera exactly where the boot camera was
-	# standing in for it, so freeing it now hands the viewport's current camera straight to hers —
-	# see `_new_boot_camera()`'s own doc for why freeing is what does that.
+	# standing in for it, so retiring it now hands the viewport's current camera straight to hers —
+	# see `_new_boot_camera()`'s own doc.
 	_retire_the_boot_camera()
 
 	if config.asks_for_the_overview() and _city:
@@ -917,7 +917,7 @@ func _make_player() -> Stroller:
 	player.draw_as_father(_run.header().parent_is_father())
 	player.step_at(config.step_rate())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
-	player.use_a_steady_camera(config.forces_steady_camera() or DisplayServer.get_name() == "headless")
+	player.use_a_steady_camera(config.forces_steady_camera() or config.is_headless())
 	var baby := player.get_node("Baby") as Baby
 	baby.use_bus(EventBus)
 	baby.use_frame_timing(_sitting.kept_frame_timing())
@@ -1930,12 +1930,11 @@ func _world_now() -> Node2D:
 ## included, until the title is drawn. On a first boot the window still has the project's
 ## 1280x720 box, which the same call swaps before the first frame.
 ##
-## **Freeing it is what hands the viewport's current camera to the player's own.** A `Camera2D`
-## that exits the tree while it is the viewport's current one looks for another enabled camera on
-## the same canvas and makes that one current in its place, and the stroller's own `Camera2D`
-## (`scenes/player/stroller.tscn`) — sitting dormant since it entered the tree while this one was
-## already current — is the only other camera the boot ever has in the tree by then.
-## `_retire_the_boot_camera()` is that free, and forgets it for `_apply_orientation()` too.
+## **Retiring it is what hands the viewport's current camera to the player's own**
+## (`CameraHandover.retire()`): the stroller's own `Camera2D` (`scenes/player/stroller.tscn`),
+## sitting dormant since it entered the tree while this one was already current, is the only other
+## camera the boot ever has in the tree by then. `_retire_the_boot_camera()` is that hand-over, and
+## forgets this one for `_apply_orientation()` too.
 func _new_boot_camera(ground: Vector2) -> Camera2D:
 	var camera := Camera2D.new()
 	camera.name = "BootCamera"
@@ -1955,11 +1954,11 @@ func _new_boot_camera(ground: Vector2) -> Camera2D:
 	camera.make_current()
 	return camera
 
-## Frees the boot camera once her own stands where it stood — see `_new_boot_camera()` for why
-## freeing is what hands the view over — and forgets it, so `_apply_orientation()` stops turning a
-## camera that is gone.
+## Retires the boot camera once her own stands where it stood, handing her camera the view
+## (`CameraHandover`, and `_new_boot_camera()` for why hers is the one), and forgets it, so
+## `_apply_orientation()` stops turning a camera that is gone.
 func _retire_the_boot_camera() -> void:
-	_boot_camera.free()
+	CameraHandover.retire(_boot_camera)
 	_boot_camera = null
 	if _player:
 		var camera: Camera2D = _player.get_node("Camera2D")

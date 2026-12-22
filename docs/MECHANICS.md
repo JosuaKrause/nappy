@@ -1045,7 +1045,7 @@ ends in it.
   a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. The door's own beats, `DoorOpening.OPEN_SECONDS` (0.5 s on her
   open door before she steps out) and `DoorOpening.CLOSE_SECONDS` (0.6 s from her stepping out to the
   door shutting, which play runs through), are held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
-  freed as she steps out, which hands the view back to hers.
+  retired as she steps out (`CameraHandover`), which hands the view back to hers.
 - **The shot ends on the frame her own camera starts from, to the pixel, centred on where she
   appears** (inbox #2078 in dappled-otter, inbox #2099 in tiny-swan). She is put down at her door
   facing south with her camera on her and no look-ahead (`Stroller.reset_at()`), and the line ends on

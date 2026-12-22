@@ -24,6 +24,11 @@ extends RefCounted
 ## (`tests/test_generator.gd` sweeps it), so the fixed seed is no pick for what it lays, and a failure on
 ## it is investigated, never answered with another seed. It is `main`'s composition, which
 ## `tests/test_main.gd` also holds.
+##
+## **The same boot hands her camera the view** as it retires the boot camera, and one with no title
+## in front of it has nothing else that starts her camera processing again, so this is the boot the
+## follow is checked on, under a windowed configuration: a headless one has the steady camera, which
+## processes whatever happens to it.
 
 const Boot := preload("res://tests/booted_main.gd")
 const MapCache := preload("res://tests/city_map_cache.gd")
@@ -39,6 +44,7 @@ const _SEED := 4242
 func run(t: TestRunner) -> void:
 	await _test_a_boot_camera_stands_where_she_appears_before_she_exists(t)
 	await _test_a_boot_camera_is_turned_for_a_portrait_phone_before_the_first_frame(t)
+	await _test_her_camera_follows_her_once_the_boot_has_handed_it_the_view(t)
 
 ## The real `main.tscn` handed a scratch save, `config` and a run of its own (parked in a home the
 ## test frees), put in the tree and left at the boot's first suspension: the frame the boot camera
@@ -196,3 +202,34 @@ func _test_a_boot_camera_is_turned_for_a_portrait_phone_before_the_first_frame(t
 	_end_the_boot(boot)
 	window.size = saved_size
 	window.content_scale_size = saved_box
+
+## Booted as a windowed run with no title, then walked straight along the sidewalk from her door.
+func _test_her_camera_follows_her_once_the_boot_has_handed_it_the_view(t: TestRunner) -> void:
+	var words := PackedStringArray(["--no-save", "--no-telemetry", "--no-title", "--invincible",
+			"--seed", str(_SEED)])
+	var home := Boot.home_playing(t, RunState.new())
+	var booted: Boot.Booted = await Boot.boot(t, _SCRATCH_SAVE,
+			RunConfig.parse(words, "", true, false, {}, false),
+			func(main: MainScript) -> void: main.use_sitting_home(home), false, MapCache.source())
+	var her := Boot.player(booted.main)
+	var camera := her.camera()
+	t.check(camera.is_current() and camera.is_physics_processing_internal(),
+			"after the boot her camera holds the view and processes (%s, %s)"
+			% [camera.is_current(), camera.is_physics_processing_internal()])
+	var from := her.global_position
+	Input.action_press("move_right")
+	for _tick in Engine.physics_ticks_per_second * 3:
+		await t.get_tree().physics_frame
+	Input.action_release("move_right")
+	var walked := from.distance_to(her.global_position)
+	# The picture, read off the viewport's canvas: a camera that has stopped processing still works
+	# its screen centre out as she moves, without drawing it.
+	var viewport := booted.main.get_viewport()
+	var pictured := viewport.canvas_transform.affine_inverse() * (viewport.get_visible_rect().size * 0.5)
+	var off := her.global_position.distance_to(pictured)
+	t.check(walked > Stroller.CAMERA_LOOK_AHEAD * 3.0, "she walked on (%.0f px)" % walked)
+	# Her look-ahead, plus less than as much again for the smoothing's trail.
+	t.check(off < Stroller.CAMERA_LOOK_AHEAD * 2.0,
+			"and her picture followed her (%.0f px off her)" % off)
+	booted.free_all()
+	home.free()

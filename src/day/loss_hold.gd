@@ -25,7 +25,7 @@ extends Node
 ## All of this goes back when the beat ends; the grey behind the screen that follows is `Main`'s,
 ## a `LossDrain` of its own.
 ## Its camera is a plain `Camera2D` of its own, made current over hers (hers is paused with the
-## world), and freed at the end, which hands the view back to hers. **The camera never zooms out**:
+## world), and retired at the end (`CameraHandover`), which hands the view back to hers. **The camera never zooms out**:
 ## a cause off her screen is framed at her own zoom or closer, leaning toward it as far as she stays
 ## inside the margin.
 ##
@@ -262,8 +262,7 @@ func _finish() -> void:
 	_running = false
 	set_physics_process(false)
 	if _camera:
-		# Freeing the current camera hands the view back to hers.
-		_camera.free()
+		CameraHandover.retire(_camera)
 		_camera = null
 	if _drain:
 		_drain.free()

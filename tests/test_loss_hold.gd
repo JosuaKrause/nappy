@@ -211,6 +211,7 @@ func _test_the_beat_eases_holds_and_gives_the_view_back(t: TestRunner) -> void:
 	t.check(ends[0] == 1 and absi(frames - wanted) <= 4,
 			"it ends once, a hold after the ease (%d frames after, wanted about %d)" % [frames, wanted])
 	t.check(t.get_viewport().get_camera_2d() == her, "and the view goes back to hers")
+	t.check(her.is_physics_processing_internal(), "which processes again, so it follows her")
 	t.check(hold.find_child("LossDrain", false, false) == null, "and the colour comes back with it")
 	for _frame in 5:
 		await t.get_tree().physics_frame
