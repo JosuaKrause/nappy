@@ -1,6 +1,6 @@
 # The new streets and what stands on them: everything goes in as shown
 
-A settled section of the page of new models, pull request #2231, moved here whole to make room there.
+A settled section of the page of new models, pull request #2231, moved here whole to make room there. The branch was at ff0f8c81bb8462f7fb788667322b00eb2ff71af2 when it moved; each picture's link names the commit it is from.
 
 **Everything here goes in as shown.** The mail truck is both parked and in the traffic, the lights for people on foot stand at the main road only, and the fire box, the telephone, the parking meter and the street sign are out. Where each thing stands is planned before any of it goes into the game.
 

@@ -1,0 +1,33 @@
+--- /home/krause/.claude/jobs/360ee7f5/tmp/vanpos/sheets_o.py	2026-12-22 00:31:46.376113465 -0500
++++ /home/krause/.claude/jobs/360ee7f5/tmp/vanpos/s14/sheets.py	2026-12-22 00:31:56.982309378 -0500
+@@ -57,7 +57,7 @@
+         )
+         if free >= self.chosen.HER_ROOM or left < self.chosen.HER_ROOM:
+             raise SystemExit("she could pass, or too little is left at the corner")
+-        spot = (low + high) / 2
++        spot = (low + high) / 2 + {'west': 14, 'east': 6, 'south': 9, 'north': -9}[way]
+         street.vehicle(self.vehicle(NEW), (spot, at) if ends_up else (at, spot), way)
+ 
+     def crossing(self, vehicles, walkers, her):
+@@ -73,7 +73,7 @@
+             street.walks(at, way, frame, *([self.sheet.places.OTHER_COAT] if coat else []))
+         scene = street.drawn()
+         for x in (0, self.up.ends):
+-            self.kit.stand(scene, chosen.fronts.roof(320), (x, self.across.ends), (0, 0))
++            self.kit.stand(scene, chosen.fronts.roof(320), (x, self.across.ends - 16), (0, 0))
+         return scene.convert("RGB")
+ 
+ 
+@@ -93,10 +93,10 @@
+         (NEW, "east", 5, True),
+         (NEW, "south", 3, True),
+         (NEW, "north", 3, True),
+-        (MAIL, "west", 654, False),
++        ("car", "west", 400, False, police.GREY),
+         ("car", "south", 110, False, police.BROWN),
+     ]
+-    streets.kit.keep(streets.crossing(vehicles, people, (170, across.road + 34)), out / "street.png")
++    streets.kit.keep(streets.crossing(vehicles, people, (250, across.road + 9.5)), out / "street.png")
+ 
+ 
+ def person(streets, scene, name, at):
