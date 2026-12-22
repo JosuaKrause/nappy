@@ -102,8 +102,11 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, way: Vector2,
 			up.erase(warning)
 			if warning.was_withdrawn():
 				counts["withdrawn"] += 1
-				print("MO WITHDRAWN at %.2fs walking %s, her at %s (tile %s)" % [tick * STEP, way,
-						her.global_position, events.world.map().world_to_tile(her.global_position)])
+				var place := PendingWarning.down_her_line(events.world.city_map(), warning.row(),
+						her.global_position, way, events.visible_view())
+				print("MO WITHDRAWN at %.2fs walking %s, her at tile %s: %s" % [tick * STEP, way,
+						events.world.map().world_to_tile(her.global_position), "no place" if place == Vector2.INF
+						else "a place at tile %s refused" % events.world.map().world_to_tile(place)])
 			else:
 				counts["came"] += 1
 		for instance in events.instances():

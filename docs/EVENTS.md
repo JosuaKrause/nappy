@@ -796,7 +796,8 @@ from that frame, pointing at the place the thing will come from.
   of where she is (her running the badge's time and the camera's lead swinging either side of her),
   along her line and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the
   map's edge, a cross street or a street barred across he waits for room, as a sent row with none
-  does, before any badge goes up (minty-dolphin #852). The region doors and a placed plan's room are not asked.
+  does, before any badge goes up (minty-dolphin #852). The region doors' clear ground is asked for each
+  of those spots too, since the arrival asks it; what is placed near his route is not.
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
   to the size of the field or the speed.")*; the fairness contract holds the whole warning, from the

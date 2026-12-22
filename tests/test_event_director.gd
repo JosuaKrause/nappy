@@ -114,6 +114,7 @@ func run(t: TestRunner) -> void:
 	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
 	_test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t)
 	_test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t)
+	_test_a_cyclist_is_not_sited_where_she_walks_him_into_a_doors_ground(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
 	_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
@@ -592,6 +593,38 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 					never_came += 1
 	t.check(sited > 0 and asked > 0, "he is sited with the body ahead (%d tiles, %d places asked)" % [sited, asked])
 	t.check(never_came == 0, "and comes into her view from every one of them (%d without)" % never_came)
+
+## **A cyclist is not sited where her walking on under his badge brings his route into a region door's clear
+## ground**, which the arrival refuses as the siting does (`EventDirector.clear_to_send()`): a door stands across
+## her street to the north and she walks toward it. From every tile where he is sited, each half tile she walks
+## on under his badge leaves his route clear of the door; and there are tiles where he is refused although his
+## route from her own spot is clear.
+func _test_a_cyclist_is_not_sited_where_she_walks_him_into_a_doors_ground(t: TestRunner) -> void:
+	var map := _street()
+	var door := EventPlan.new(Shipped.square_tile_rows().by_id("checkpoint_hut"), _turned(_on_her_sidewalk(8), true))
+	door.stand_as_a_door()
+	var plans: Array[EventPlan] = [door]
+	var cyclist := Shipped.square_tile_rows().by_id("cyclist")
+	var route_from := func(her: Vector2) -> PackedVector2Array:
+		return PendingWarning.route_down_her_line(map,
+				PendingWarning.down_her_line(map, cyclist, her, Vector2.UP), her, Vector2.UP)
+	var sited := 0
+	var refused_ahead_of_it := 0
+	var refused_on_arrival := 0
+	for row in range(16, 50):
+		var her := _turned(_on_her_sidewalk(row), true)
+		var director := _director(map, "cyclist", plans)
+		if _due_at(director, her).size() < 2:
+			refused_ahead_of_it += int(director.clear_to_send(route_from.call(her), cyclist))
+			continue
+		sited += 1
+		for on in range(0, int(Tuning.WALK_SPEED * cyclist.warned_for()), TILE / 2):
+			refused_on_arrival += int(not director.clear_to_send(
+					route_from.call(her + Vector2.UP * float(on)), cyclist))
+	t.check(sited > 0 and refused_ahead_of_it > 0,
+			"he is sited on tiles far from the door (%d) and refused on tiles she would walk from into its ground (%d)"
+			% [sited, refused_ahead_of_it])
+	t.check(refused_on_arrival == 0, "where he is sited no door refuses him as he comes (%d)" % refused_on_arrival)
 
 ## `director`'s day started over on the same stream, as the next day's start does it for the one
 ## director the game keeps: the cyclist owed again, and the spot that refused last kept, since the
