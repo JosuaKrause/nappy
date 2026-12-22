@@ -3,8 +3,14 @@
   "name": "A wrong path, a turn, and the other sidewalk",
   "seed": 11,
   "extent": {"scope":"full"},
-  "city": {"context_seed":1917501},
-  "anchors": {"start":{"world":[2667.5,2682]},"blower":{"tile":[80,75]}},
+  "city": {
+    "context_seed": 1917501,
+    "dead_ends": [
+      {"segment":[5,9,0],"end":"b"},{"segment":[3,4,0],"end":"a"},{"segment":[5,9,1],"end":"a"},{"segment":[0,6,0],"end":"b"},
+      {"segment":[0,5,1],"end":"b"},{"segment":[5,7,1],"end":"b"},{"segment":[11,1,1],"end":"b"},{"segment":[9,9,0],"end":"a"}
+    ]
+  },
+  "anchors": {"start":{"world":[2667.5,2682]},"blower":{"tile":[80,76]}},
   "setup": {
     "tutorial_complete": true,
     "day": 1,

@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
+	_test_a_beat_is_as_long_as_the_side_of_the_block_its_street_runs_along(t)
 
 ## **A parked vehicle heads the way the traffic beside it goes** (inbox #2332 in
 ## pebbly-otter), on each of the four sidewalks a street has:
@@ -122,3 +123,25 @@ func _test_a_route_cut_short_near_the_wall_behind_it_is_refused(t: TestRunner) -
 		var sited := builder.build(def, tile, rng, room)
 		t.check(sited != null and map.world_to_tile(sited.walks()[1]).x >= 15,
 				"%s with room to x = 24 is sited, ending 15 or more tiles from the wall" % def.id())
+
+## **A pacing row's beat is as long as the side of the block it walks along**, so it runs from any tile of a street
+## into the junction at its end whichever way the street goes: the shouting man and the chatting mother, each built
+## at the middle of a street running up and of one running across, in the middle of a map of blocks deeper than they
+## are wide.
+func _test_a_beat_is_as_long_as_the_side_of_the_block_its_street_runs_along(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	t.check(lattice.block_size().x != lattice.block_size().y, "a block's two sides differ (%s)" % lattice.block_size())
+	for running_up: bool in [true, false]:
+		var street := map.street_network().by_key(Vector3i(5, 5, 1 if running_up else 0)).tile_rect()
+		var tile := Vector2i(street.position.x, street.get_center().y) if running_up \
+				else Vector2i(street.get_center().x, street.position.y)
+		var side := lattice.block_size().y if running_up else lattice.block_size().x
+		for id: String in ["homeless_yeller", "chatting_mother"]:
+			var walks := builder.build(Shipped.rows().by_id(id), tile, rng).walks()
+			var walked := (map.world_to_tile(walks[1]) - map.world_to_tile(walks[0])).abs()
+			t.check(walked == (Vector2i(0, side) if running_up else Vector2i(side, 0)),
+					"%s paces %d tiles on a street running %s (%s)" % [id, side, "up" if running_up else "across", walked])

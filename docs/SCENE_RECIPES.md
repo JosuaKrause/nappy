@@ -284,11 +284,11 @@ One scene per day whose task names a target, days 6 to 14, puts that target at t
 the task allows from where she reads the mark, which also tests that it is put out of her view
 *(the player, inbox #502: "in the scene we can use the minimum distance which in turn also serves
 as test whether it will be properly off screen")*. Days 6, 7, 8 and 11 leave the placement to
-the director, which puts the target where a path from her first reaches the 768px circle round her
+the director, which puts the target where a path from her first reaches the 784px circle round her
 (`MarkReach.near()`), on the stretch, out of her view. A scene plans no day of its
 own, so day 13's scene authors the roadblock its task finds, on a street beside her route; day 13's roadblock is the
 nearest the scene placed that her paths reach within that circle or up to a block and a street further
-out (1,376px). A scene's walk has no day's locations, so its task never swaps one across a section, as
+out (1,408px). A scene's walk has no day's locations, so its task never swaps one across a section, as
 a played day 13's does; nothing is added in the walk, so where none is, the task has no roadblock. Day 8's burnt building stands
 there for a run with no day-3 fire, its door a tile or two behind the shell. The targets whose
 place is fixed — day 9's district door, day 12's swing and day 14's station door — have no such
