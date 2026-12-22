@@ -1,11 +1,10 @@
 # crisp-beaver — Walk past the works fence on a pedestrian street · 2026-11-29
 
 **What to do.** Play seed 67's day 1 with nothing to end it, `tools/run.sh --seed 67 --day 1
---invincible`, and walk to the pedestrian street along the southern shore, at its western end, and
-to the one inland near the north edge: on that day both carry the works fence, a mesh fence with an
-orange banner and a round no-entry sign standing across the street, and the burst water main stands
-on other precinct streets the same day. Days 2 and 3 of the same seed carry both pictures on
-precincts too. `--spawn event:works_fence` stands her beside the first one of the day.
+--invincible --spawn event:works_fence`: she starts on a pedestrian street beside the works fence, a mesh
+fence with an orange banner and a round no-entry sign standing across the street. Then walk that street and the
+city's other pedestrian street, where the burst water main may stand in its place; days 2 and 3 of the same
+seed can be started the same way.
 
 **Where to look.** The fence across a precinct, on both axes if a walk passes one each way: whether
 it reads as the city closing a street for works, whether it reads as solid from wall to wall (it is:

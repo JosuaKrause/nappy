@@ -2,9 +2,10 @@
 
 You took blocks 10 wide and 12 deep from the pictures ("I think E is makes sense? 8.5m -- we would apply the 12 tiles uniformly for vertical block size across the city, right?", inbox #2523 in golden-lemur). You then played them with the old graphics and said: "I cannot really judge the city block size in this state" (inbox #2531). So this waits until the new fronts, vehicles and her walk are in the game you play; the branch `trial-sizes-and-speed` holds them together until then.
 
-The sizes are given when the game starts. Nothing changes without them.
+Blocks 10 wide and 12 deep are the game's own now, with no house under four rows deep, which is our pick with it. Other sizes are given when the game starts.
 
-- `tools/run.sh --block 10x12 --house-rows 4`: the block you took. That no house is under four rows deep is our pick with it.
+- `tools/run.sh`: the block you took.
+- `tools/run.sh --block 10x10 --house-rows 2`: the block before it, to compare.
 - `tools/run.sh --block 10x13 --house-rows 4`: one row deeper, to compare.
 - `tools/run.sh --block 12x12 --house-rows 4`: wider too.
 

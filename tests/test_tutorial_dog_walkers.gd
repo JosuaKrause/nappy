@@ -1,8 +1,8 @@
 extends RefCounted
 ## **Day 1's dog-walker decision is made twice before her door, on the tutorial route, whether she walks or runs it**
 ## *(PLAYTEST-05 6: the dog-walker decision has to be made at least twice on day one)*: she walks
-## the route to the tutorial park and back, on the sidewalk she comes onto lesson (3)'s street by, and meets lesson (3)'s dog walker on its street, or at
-## the crosswalk over it in the junction box it begins at, on her way out, and the rig's second on her walk home, each close enough to pass (`within_its_reach()`),
+## the route to the tutorial park and back, on the sidewalk she comes onto lesson (3)'s street by, and meets lesson (3)'s dog walker on its street on her
+## way out, and the rig's second on her walk home, each close enough to pass (`within_its_reach()`),
 ## with her camera leading her as it does in play, since what is out of her sight is judged against
 ## it. The director sends both (`EventDirector._send_the_lessons_dog_walker()`) and the events create
 ## each on the path it sent (`EventsAhead._send_down_her_line()`); only a dog walker the director
@@ -44,13 +44,13 @@ func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) ->
 			if not bool(seen.get("sent", false)):
 				continue
 			var nearest := float(seen["nearest"])
-			if seen["where"] == Rig.OUT_ON_THREE or seen["where"] == Rig.OUT_AT_THE_CROSSWALK:
+			if seen["where"] == Rig.OUT_ON_THREE:
 				out_on_three = minf(out_on_three, nearest)
 				short_of_his_street = short_of_his_street and bool(seen["short_of_his_street"])
 			elif seen["where"] == Rig.HOME:
 				home = minf(home, nearest)
 		t.check(out_on_three <= reach,
-				"seed %d, she %s: she meets lesson (3)'s dog walker, sent, on its street or at the crosswalk over it on her way to the park (%s)"
+				"seed %d, she %s: she meets lesson (3)'s dog walker, sent, on its street on her way to the park (%s)"
 				% [seed_value, pace, met])
 		t.check(short_of_his_street or speed > Tuning.WALK_SPEED,
 				"seed %d, she %s: lesson (3)'s dog walker comes into her view before she is on its street (%s)"
