@@ -212,8 +212,7 @@ func _ready() -> void:
 ## frame would cost the per-frame work the crowd's step on the tick gave up.
 func _process(_delta: float) -> void:
 	if _drawn_every_frame:
-		_look.show_between_ticks(Engine.get_physics_interpolation_fraction()
-				if is_physics_interpolated_and_enabled() else 1.0)
+		_look.show_between_ticks(DrawnStep.into_the_tick(self))
 		queue_redraw()
 		_cast_shadow()
 		return

@@ -23,7 +23,7 @@ var _touch := VehicleTouch.new(GroundShape.segment(11.0, 15.0))
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
-	var street: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
+	var street: Vector2i = _rig.a_straight_run(map, Lattices.across().block())
 	t.check(street.x >= 0, "this map has a straight stretch of ordinary street for a car")
 	if street.x >= 0:
 		EventBus.hard_fail_triggered.connect(_on_hard_fail)

@@ -53,7 +53,7 @@ static func _seven_up_six_across(boxes := 3) -> CityMap:
 ## Three by three junction boxes of streets six tiles wide both ways, whatever the game's are, for places written
 ## out for a street of six.
 static func _six_each_way() -> CityMap:
-	return _laid(StreetLattice.new(8, 2, 2, 2), 3)
+	return _laid(Lattices.of(8, 2, 2, 2), 3)
 
 ## `boxes` by `boxes` junction boxes of `lattice`, its streets laid as the game's are.
 static func _laid(lattice: StreetLattice, boxes: int) -> CityMap:

@@ -197,17 +197,18 @@ const HEAT_HUNTS_SPEED := 130.0
 # --------------------------------------------------------------------- city ---
 
 const TILE_SIZE := 32
-# **The numbers the city's streets are laid out by**: four counts of tiles and four widths in px.
-# `StreetLattice` is the one reader of them (`StreetLattice.of_the_game()`,
-# `tools/check_lattice_readers.py`): everything else asks the lattice it is handed, so a street's
-# width is asked of the street.
+# **The sizes a city is laid out by**, as the game is played: `CitySizes` is the one reader of them
+# (`CitySizes.of_the_game()`, `tools/check_lattice_readers.py`), and `TILE_SIZE` is a tile's side inside a
+# block there. A run may be given others by flag (`RunConfig.city_sizes()`), so everything else asks the
+# lattice it is handed, and a street's width is asked of the street.
 #
-# **A sidewalk's and a road's width is theirs, and its tiles share it out** (`StreetSection`), so
-# only a street's tiles are ever another size than `TILE_SIZE`, and only across the street. A width
-# whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
+# **A sidewalk's and a road's width is theirs, and its tiles share it out** (`StreetSection`): a street's
+# tiles are another size than a block's, only across the street. A width whose tiles would be under
+# `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
 
-## A block's side, in tiles.
-const BLOCK_SIZE := 10
+## A block's width across the screen and its depth up it, in tiles.
+const BLOCK_TILES_WIDE := 10
+const BLOCK_TILES_DEEP := 10
 ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
 ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
 ## needle.
@@ -222,11 +223,18 @@ const SIDEWALK_PX_ACROSS := 72
 const ROAD_PX_ACROSS := 96
 const SIDEWALK_PX_UP := 80
 const ROAD_PX_UP := 128
+## How many archways each courtyard is cut with, one tile wide each and onto a street of its own, one or
+## two. With one, a court is a pocket with one door; with two it is a way through the block, in by one
+## street and out by the one across it (`CityGenerator`).
+const COURTYARD_ARCHWAYS := 1
+## **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one
+## a row of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is
+## one floor (two rows of wall) and two rows of roof. An even number of two or more.
+const MIN_BUILDING_ROWS := 2
 ## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
 ## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
 ## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
-## whatever can hurt her or warn her at that edge stays recognizable beside the roof. `City` is its one
-## reader and hands it to every building.
+## whatever can hurt her or warn her at that edge stays recognizable beside the roof.
 const ROOF_REACH_PX := 16
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.

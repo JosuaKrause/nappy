@@ -3951,7 +3951,7 @@ prints it beside the row. The declarations:
 | the street musician, the ice cream van | to avoid, crossed for, fine from across |
 | the pigeons | to avoid, fine from across |
 | the loose dog, the schoolchildren, the street chase | to avoid (they come at her faster than she walks) |
-| the night raid, the loudspeaker mast, the basement steam, the military convoy, the protest, the car accident (day 2's crash seal) | to avoid |
+| the night raid, the loudspeaker mast, the basement steam, the protest, the car accident (day 2's crash seal) | to avoid |
 | the food cart | harmless with room |
 | the delivery van, the repair van, construction, the skip, scaffolding, the moving van, the burnt-out car | harmless and quiet |
 | every other row: the neighbor, the chatting mother, the poster crews, the cat, the alley mouse, the squirrels, the playground, the burning building and its scar, every seal, roadblock and crater, the escape's explosion, an announcement with nothing drawn, and every row that pursues her, drives, ends the day, inspects her or is a boom (each has a warning or a thought of its own) | none |

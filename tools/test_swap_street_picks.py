@@ -78,10 +78,10 @@ LATTICES = """class_name Lattices
 extends RefCounted
 
 static func game() -> StreetLattice:
-	return StreetLattice.of_the_game()
+	return StreetLattice.new(CitySizes.of_the_game())
 
 static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
-	return StreetLattice.new(block, sidewalk, 6 - 2 * sidewalk, 7 - 2 * sidewalk)
+	return of(block, sidewalk, 6 - 2 * sidewalk, 7 - 2 * sidewalk)
 """
 
 

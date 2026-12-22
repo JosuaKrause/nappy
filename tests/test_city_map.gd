@@ -138,8 +138,8 @@ func _test_a_restored_map_captures_what_it_was_restored_from(t: TestRunner, orig
 ## capture hold both, so that a line dropping either one fails here and not in a later step that reads them.
 func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(
 		t: TestRunner) -> void:
-	var lattice := Lattices.seven_up_six_across(10, 2)
-	var original := CityGenerator.generate(SEEDS[0], lattice, 4)
+	var lattice := Lattices.housed(Lattices.seven_up_six_across(10, 2), 4)
+	var original := CityGenerator.generate(SEEDS[0], lattice)
 	t.check(original.front_yard_lots().size() == 2 and original.least_building_rows() == 4,
 			"the fixture's city has the two front yards and the least rows 4 it was laid by")
 	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
@@ -154,8 +154,8 @@ func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_
 ## order, on every court.
 func _test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(
 		t: TestRunner) -> void:
-	var lattice := Lattices.seven_up_six_across(10, 2)
-	var original := CityGenerator.generate(SEEDS[0], lattice, 4, 2)
+	var lattice := Lattices.housed(Lattices.seven_up_six_across(10, 2), 4, 2)
+	var original := CityGenerator.generate(SEEDS[0], lattice)
 	var two := 0
 	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
 		for block: Vector2i in original.blocks_with_layouts():

@@ -109,7 +109,9 @@ src/
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
-	street_lattice.gd     where every block, sidewalk and road lies, built from the city's counts of tiles and widths in px;
+	city_sizes.gd         the sizes a city is laid out by, the game's or the run's own: a block, a tile, the
+	                      streets' widths, what a building needs, and why a choice is refused (CitySizes)
+	street_lattice.gd     where every block, sidewalk and road lies, built from the city's sizes;
 	                      everything that asks is handed it (StreetLattice)
 	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
 	                      where each one starts (StreetSection)
@@ -532,7 +534,8 @@ src/
 	                         boundary's structures as their strongest
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
-	                         every picture (each a region of the baked `events` page) and the
+	                         every picture (each a region of the baked `events` page, the men drawn
+	                         from a model on the `men` page beside it) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
@@ -731,7 +734,8 @@ src/
 	ground_shadow.gd      one object's shadow, its ovals or the long shadow rendered from its model,
 	                      drawn from the shadow page on the shadow layer, a child of the object
 	modelled_figure.gd    somebody drawn from a model (`ModelledFigure`): which picture of him his pose,
-	                      his way and the ground he covered come to, and the long shadow of it
+	                      his way and the ground he covered come to, how far from where he is it
+	                      belongs, and the long shadow of it
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
 	                      (the ground, the posts, the day's closures, soft seals, bodies and the lanes
@@ -895,6 +899,9 @@ src/
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
 	                       covered, the bob on the same steps, and the redraw key of both; the
 	                       crowd's cars, the police car and the stroller take theirs from it
+	drawn_step.gd         how far somebody drawn from a model has walked in the frame that is drawn,
+	                       between their last two ticks: the parents, the crowd's walkers, the park's
+	                       leavers, the cordon's officers and the men who come after her step by it
 	stride.gd             one gait of a figure drawn from a model, as pictures: how many, the ground its
 	                       two steps cover, which picture shows, and how far off it belongs; the
 	                       parents, the crowd's walkers and the modelled men each hand their own
@@ -1095,10 +1102,19 @@ onto a building part's name, with the command line taken out of it; the real `ma
 flags": "on the published site behind debug=1 we'd want some of the debug flags (like day,
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
-`?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?up-the-screen=`, `?steprate=`,
-`?daylength=`,
-`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1` and `?dpr=<x>` each read it; the frame record is the one of them that hands
+`?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`, `?daylength=`,
+`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, the settings a run is
+started on (the city's sizes, `?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=` and `?roof-reach=`, and
+`?up-the-screen=`) and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
+
+**A setting a run is started on is read, refused, shown and kept from the save in one way, whatever it sets.** The object it
+belongs to names it (`CitySizes.SETTINGS`, `GroundRule.SETTINGS`), `DevFlags._settings()` is the one list of them, which the
+command line and the page are read by and the save is kept from alike, and `RunConfig` hands out what was made of
+them: one that is refused, or any but the game's own under a scene recipe, leaves every one of them the game's
+(`settings_refusal()`), and `main` ends the game on it before anything is built. The readout and the run log name the ones
+that are not the game's (`settings_in_words()`). `DevFlags`' `DEV_FLAG_VALUES` has a line for each, which
+the shell tools refuse a value by and print in `--help`.
 `--seed` past a positive integer, `--spawn`, `--follow`, `--overview`, `--zoom` and anything that
 drives input, takes a picture or writes a file — the frame record's download aside — stay behind
 the debug build alone, with no release-page door at all. `GameSave._uses_save()` refuses the
@@ -1473,9 +1489,10 @@ to the builder as it hands the city's), and what is drawn in the world is the wo
 is walked in is the run flow's choice (`main`), which hands that world's map down.
 
 **How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
-from `Tuning`'s counts of tiles (a block, a sidewalk, the road of each direction) and four widths in px (the sidewalk
-and the road of each direction), which the tiles of a street share out. `main` makes
-the game's (`StreetLattice.of_the_game()`) and hands it to the generator, which builds the map on it,
+from the city's sizes, `CitySizes` (`src/city/city_sizes.gd`): a block's width and depth, a tile's size inside it, the
+sidewalk's and the road's width of each direction, which the tiles of a street share out, what a building needs, and how far its roof is drawn over the sidewalk.
+Their defaults are `Tuning`'s; a run's own are its configuration's (`RunConfig.city_sizes()`, `docs/CITY.md`, "The sizes
+are settings"). `main` makes the run's lattice of them and hands it to the generator, which builds the map on it,
 and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks
 `WorldMap.lattice()`, null on a map with no streets; a helper with no map is handed the lattice, or the one
 `StreetSection` it needs. Nothing else reads those numbers (`tools/check_lattice_readers.py`), so

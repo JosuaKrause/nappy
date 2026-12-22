@@ -53,7 +53,7 @@ func _test_the_home_block_is_its_whole_block_and_nothing_beside_it(t: TestRunner
 			"the next block is not")
 
 func _test_the_border_is_a_block_deep(t: TestRunner) -> void:
-	t.check(CityMap.new(Lattices.game()).outside_depth() == Lattices.game().block(),
+	t.check(CityMap.new(Lattices.game()).outside_depth() == Lattices.across().block(),
 			"the border outside the game's map is a block deep (%d tiles)" % CityMap.new(Lattices.game()).outside_depth())
 	for block: int in [8, 12]:
 		t.check(CityMap.new(Lattices.seven_up_six_across(block, 2)).outside_depth() == block,

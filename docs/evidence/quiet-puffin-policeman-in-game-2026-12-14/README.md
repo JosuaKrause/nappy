@@ -30,6 +30,8 @@ run logs of the first four scenes are the same on both. Each stays reachable as 
   north-west, north, north-east); standing, palm raised and lunge, then eight of the walk, of the run, and of
   the walk with a hand on somebody.
 - `chase.json`, `caught.json`, `van.json`, `park.json`, `thief.json`: the scenes, for `--recipe`.
+- `chase-new-streets.json`: the chase at a wall of the streets as they are now, on day 8, which the review item
+  quiet-puffin runs; `chase.json` is refused on them.
 - `render.py` renders the pictures and the shadows, and `pictures.json` is what it wrote about them.
 
 ## Who is drawn with him

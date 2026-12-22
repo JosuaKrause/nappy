@@ -247,11 +247,11 @@ var _activation_announced := false
 ## One gait phase per instance, advanced by the distance actually covered this frame at `GAIT_RATE`.
 ## Reset in `setup()` and `restore()` so a stride never starts mid-cycle — see `_advance_gait()`.
 var _gait_phase := 0.0
-## Whether this instance actually covered ground on its most recent step (`step()`) — the gate that
+## The ground this instance actually covered on its most recent step (`step()`), in px. None is the gate that
 ## makes a stopped figure (a queue, a give-way, a waiting robber, a chatting mother, a stationary
 ## yeller, the dog walker's own stop) hold frame a rather than whatever `_gait_phase` last landed
 ## on. See `_advance_gait()` and `EventLook.gait_is_stepping()`.
-var _gait_moving := false
+var _covered_last := 0.0
 ## A deterministic 0..1 drawn once, in `setup()`, from this instance's own siting position — the
 ## same position-hash approach `EventFlock._roll()` uses, since the day's own RNG is not reachable
 ## from here and streaming an instance out and back in must not draw twice from it. Offsets the café
@@ -372,7 +372,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_move.be_parked(_body.has_parked_from_the_start())
 	# A stride never starts mid-cycle — the mother's own `reset_at()` precedent.
 	_gait_phase = 0.0
-	_gait_moving = false
+	_covered_last = 0.0
 	_idle_phase_offset = _position_roll(101)
 	_picture_variant = definition.look().variant_at(_map.world_to_tile(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
@@ -808,7 +808,7 @@ func _tick(delta: float) -> void:
 		# are locked by `Stroller.detain()`, and here only the hold's clock runs.
 		_composed.hold().step(delta)
 		# Frozen, so no distance is covered — `_advance_gait(0.0)` marks the frame stopped rather
-		# than leaving `_gait_moving` at whatever it read the tick before the conversation started.
+		# than leaving `_covered_last` at whatever it read the tick before the conversation started.
 		_advance_gait(0.0)
 		return
 
@@ -1256,7 +1256,7 @@ func _restore_the_moment(saved: EventSave) -> void:
 	# a fresh object, so this is normally already true, but the rule is stated at both entry points
 	# rather than left to rely on that.
 	_gait_phase = 0.0
-	_gait_moving = false
+	_covered_last = 0.0
 	if _def.moves() and _path.size() > 1:
 		_composed.route().advance(0.0)
 	# Put back where it was, not slid there from wherever it was made.
@@ -1872,13 +1872,13 @@ func is_telegraphing_still() -> bool:
 const GAIT_RATE := 0.09
 
 ## Advances `_gait_phase` by `moved` (px covered this tick, positive or exactly zero — `_tick()`
-## passes `_path_travelled`'s own delta, which is never negative) and records whether anything moved
-## at all, which is the "stopped" gate `EventLook.gait_is_stepping()` reads. Called once per tick, at
+## passes `_path_travelled`'s own delta, which is never negative) and records it: whether anything moved
+## at all is the "stopped" gate `EventLook.gait_is_stepping()` reads. Called once per tick, at
 ## every exit from `_tick()`, the same "add the distance once, however the caller reached this
 ## point" shape `WalkerLook.advance()` has — asking `EventLook.draw_body()` to do it would double
 ## the addition once per halo ring, exactly the trap that function's own doc names.
 func _advance_gait(moved: float) -> void:
-	_gait_moving = moved > 0.0
+	_covered_last = moved
 	_gait_phase = wrapf(_gait_phase + moved * GAIT_RATE, 0.0, TAU)
 
 ## A deterministic 0..1 from this instance's own siting position, an index and a salt — the same
@@ -2070,7 +2070,12 @@ func gait_phase() -> float:
 
 ## Whether the last tick covered any ground.
 func gait_is_moving() -> bool:
-	return _gait_moving
+	return _covered_last > 0.0
+
+## The part of `path_travelled()` that the last tick covered, which a drawn frame between two ticks has only
+## a share of (`DrawnStep`).
+func covered_in_the_last_tick() -> float:
+	return _covered_last
 
 ## Seconds this instance has been stepped, the idle animations' clock.
 func clock() -> float:
@@ -2376,7 +2381,7 @@ class Figure:
 		_of._heading = heading
 		_of._path_travelled = travelled
 		_of._gait_phase = gait_phase
-		_of._gait_moving = false
+		_of._covered_last = 0.0
 
 	## It is drawn from where it now stands at once, not slid there between two ticks.
 	func appear_where_it_stands() -> void:

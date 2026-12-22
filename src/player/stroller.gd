@@ -578,8 +578,7 @@ static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, sp
 func _process(_delta: float) -> void:
 	if _carrying or not PushingFigure.walks(_pace(), _runs_at(_pace())):
 		return
-	_pushing.show_between_ticks(Engine.get_physics_interpolation_fraction()
-			if is_physics_interpolated_and_enabled() else 1.0)
+	_pushing.show_between_ticks(DrawnStep.into_the_tick(self))
 	_stand_the_shadows()
 	queue_redraw()
 

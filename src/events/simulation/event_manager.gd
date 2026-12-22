@@ -133,19 +133,23 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_checkpoints.holds_her.connect(_hold_her)
 	_checkpoints.lets_her_out.connect(_let_her_out)
 
-## Takes the one reference on the baked page every `EventInstance` draws from — the whole catalogue,
-## the checkpoint kit and the crater on one page (`EventPictures.ATLAS_GROUP`), for the manager's
-## own life rather than one per family per instant: a page that came and went with the last instance
+## Takes the one reference on each of the two baked pages every `EventInstance` draws from — the whole
+## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), and the men drawn from a
+## model (`ModelledFigure.ATLAS_GROUP`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
-## (PLAYTEST-109). In a booted game the count is on a page `main.RESIDENT_GROUPS` already holds; the
-## pair is what proves the page is there while a day's events draw from it.
+## (PLAYTEST-109). In a booted game the count is on pages `main.RESIDENT_GROUPS` already holds; the
+## pair is what proves they are there while a day's events draw from them.
 ## `_enter_tree()`/`_exit_tree()` rather than `_ready()`, so a manager that leaves the tree and
 ## comes back keeps the count right.
 func _enter_tree() -> void:
-	world.surroundings().atlas().acquire(EventPictures.ATLAS_GROUP)
+	var atlas := world.surroundings().atlas()
+	atlas.acquire(EventPictures.ATLAS_GROUP)
+	atlas.acquire(ModelledFigure.ATLAS_GROUP)
 
 func _exit_tree() -> void:
-	world.surroundings().atlas().release(EventPictures.ATLAS_GROUP)
+	var atlas := world.surroundings().atlas()
+	atlas.release(ModelledFigure.ATLAS_GROUP)
+	atlas.release(EventPictures.ATLAS_GROUP)
 
 ## **Lets go of the warnings when the manager goes**, so the parts go with it. A warning still up
 ## holds the callbacks that put its row in the world or owe it again (`PendingWarning.arrive`,

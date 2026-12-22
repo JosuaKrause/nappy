@@ -35,11 +35,11 @@ func _a_street_with_room(map: CityMap) -> Vector2i:
 	var run := a_straight_run(map, length)
 	if run.x < 0:
 		return Vector2i(-1, -1)
-	for along in range(run.y + 1, run.y + length - Lattices.game().block()):
+	for along in range(run.y + 1, run.y + length - Lattices.across().block()):
 		if Lattices.across().offset_at(along - 1) < 0:
 			continue
 		var clear := true
-		for tile in range(along, along + Lattices.game().block()):
+		for tile in range(along, along + Lattices.across().block()):
 			clear = clear and Lattices.across().offset_at(tile) < 0
 		if clear:
 			return Vector2i(run.x, along)

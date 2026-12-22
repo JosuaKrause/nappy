@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 		for situation in _everybodys + (_robbers if id == "alley_robbery" else []):
 			await _test_he_is_drawn_in_the_pose_of(t, id, ModelledFigure.robber(), situation)
 	_test_he_is_drawn_again_when_his_picture_changes_and_only_then(t)
+	_test_he_is_drawn_in_every_frame_while_he_walks_and_once_he_stops(t)
 	_test_he_never_bobs(t)
 
 func _row(id := "policeman_giving_chase") -> EventDef:
@@ -83,7 +84,7 @@ func _test_he_is_drawn_in_the_pose_of(t: TestRunner, id: String, figure: Modelle
 		var his: Array[Dictionary] = drawer.shown_on(canvas).filter(func(drawn: Dictionary) -> bool:
 				return all_of_him.has(drawn["picture"]))
 		if his.size() != 1 or his[0]["picture"] != figure.picture(pose, sector, event.travelled) \
-				or his[0]["mirrored"] != figure.is_mirrored(pose, sector) or his[0]["foot"] != figure.foot():
+				or his[0]["mirrored"] != figure.is_mirrored(pose, sector) or his[0]["foot"] != figure.off_his_ground(pose, sector, event.travelled) + figure.foot():
 			wrong.append("%s: %s" % [GroundShadow.WAYS[sector], his])
 		canvas.free()
 		event.free()
@@ -112,12 +113,33 @@ func _test_he_is_drawn_again_when_his_picture_changes_and_only_then(t: TestRunne
 		missed += 1 if now != before and not asked else 0
 		idle += 1 if now == before and asked else 0
 		before = now
-	t.check(changes > ModelledFigure.FRAMES and missed == 0,
+	t.check(changes > ModelledFigure.RUN_PICTURES and missed == 0,
 			"every new picture of his run is drawn (%d of %d missed)" % [missed, changes])
 	t.check(idle == 0, "and nothing between two of them (%d)" % idle)
 	event.at_her = true
 	t.check(look.redraw_if_the_picture_changed(), "and so is his lunge, with no ground covered")
 	event.free()
+
+## A walk has more pictures than there are ticks to show them, so it is drawn in every frame, holding somebody
+## as well, and once more when he stops, where he stands; and never again until something changes.
+func _test_he_is_drawn_in_every_frame_while_he_walks_and_once_he_stops(t: TestRunner) -> void:
+	for holding: bool in [false, true]:
+		var event := FakeEvent.new()
+		event.striding = true
+		event.on_its_way_out = true
+		event.holding = holding
+		var look := event.look_for(_row())
+		event.tick(1.0 / 60.0, 1.3)
+		var asked := 0
+		for frame in 10:
+			asked += 1 if look.redraw_if_the_picture_changed() else 0
+		t.check(asked == 10, "%s, he is drawn in every frame between two ticks (%d of 10)"
+				% ["holding somebody" if holding else "walking off", asked])
+		event.striding = false
+		event.tick(1.0 / 60.0, 0.0)
+		t.check(look.redraw_if_the_picture_changed() and not look.redraw_if_the_picture_changed(),
+				"and once when he stops")
+		event.free()
 
 ## The charging dog, who is drawn by hand, is asked the same over the same ground, and is lifted.
 func _test_he_never_bobs(t: TestRunner) -> void:
