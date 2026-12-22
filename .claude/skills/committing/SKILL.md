@@ -66,14 +66,14 @@ its reviews `codex-reviewer`'s.
 usable; every command that **writes** to GitHub for that piece of work — a commit, a push, a `gh`
 post — then runs as `uv run python tools/agent-identity.py run <role> -- <command>`, so the commit,
 the push and the pull request all show as `<role>[bot]` and not as the player talking to themself.
-An issue write is the one exception: it runs through `tools/inbox.py`, which takes the role from
-`--role` or `NAPPY_AGENT_ROLE` and wraps each of its own writes itself. A read (`git status`, `gh pr
+An issue write is the one exception: it runs through `tools/inbox.py`, to which an agent passes
+`--role` and which wraps each of its own writes itself. A read (`git status`, `gh pr
 view`, ...) runs unwrapped; minting a token for one is wasted work.
-**In a command that writes to GitHub, what the guard has to read is written out in full every time,
-never held in a shell variable, an alias, a function or a loop** (the wrapper, the role, the words
-of the write itself, a review's event), since the guard reads the command's text and refuses a write
-whose identity it cannot see there; any other command may use them (inbox #2590 in tiny-pelican, as
-read under "Proposed, not asked for"). **Inside an agent worktree,
+**A command that writes to GitHub has no shell variable in it** (inbox #2590 in tiny-pelican), the
+path of a body file included, and no alias, function or loop: the guard reads the command's text, so
+a write it cannot read there is refused needlessly or slips past it, and one that slips past with no
+wrapper goes out as the player. How far the rule reaches is a reading ("Proposed, not asked for").
+**Inside an agent worktree,
 Claude Code's permission check can refuse the `uv run` form; the same wrapper run by the worktree's
 own interpreter, `.venv/bin/python tools/agent-identity.py run <role> -- <command>`, is the
 fallback** (round-moose 3): the same script, token and identity, which the guard accepts as
@@ -532,8 +532,10 @@ to the player's correction:
 - **How far the rule on shell variables reaches** ("Who a commit and a pull request are from"). The
   player proposed telling agents that they cannot use them (inbox #2590 in tiny-pelican) and named no
   kind of command. Read as: only a command that writes to GitHub, since the guard refused one of
-  those, and there an alias, a function and a loop too, which hide the same words. The plainer
-  alternative is no shell variable in any command.
+  those, and there no variable anywhere. That an alias, a function and a loop stay out too is the
+  filer's proposal: the first two hide the write's words as a variable does, and a loop needs a
+  variable for whatever changes from one pass to the next. The plainer alternative is no shell
+  variable in any command.
 - **Moving the root counts as publishing and waits for the player's go-ahead** ("Releasing"), the
   builder's proposal (sunny-hawk): a change to `tools/root-release.txt` changes what every visitor
   plays, and the player chose the root's release themself (inbox #1811 in speckled-elk). The

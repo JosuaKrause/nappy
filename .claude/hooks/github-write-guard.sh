@@ -2182,24 +2182,26 @@ the endpoint. See committing and pr-review."
 elif [ "$approval" = "true" ]; then
 	reason="This command approves a pull request ($flagged) outside a reviewer identity. Only a \
 reviewer approves: a review's APPROVE runs through 'uv run python tools/agent-identity.py run \
-claude-reviewer -- <command>' (Codex: codex-reviewer), written out in full with no shell variable \
-in it, under pr-review, and never as claude-coder, \
+claude-reviewer -- <command>' (Codex: codex-reviewer), under pr-review, and never as claude-coder, \
 claude-orchestrator or codex-coder, since GitHub stops only a pull request's own author and that \
 approval would count toward the one main requires. Any identity may post a COMMENT or \
 REQUEST_CHANGES review. A review whose event or flags the guard cannot read (a body from --input, \
 event=@file, a variable or a \$(...) among gh pr review's words) counts as an approval: name the \
 event inline (-f event=COMMENT, gh pr review --comment) and send the body from a file (-F \
-body=@file, --body-file file). See committing and pr-review."
+body=@file, --body-file file). A command that writes to GitHub has no shell variable in it, a body \
+file's path included. See committing and pr-review."
 else
 	reason="This command writes to GitHub ($flagged) outside any agent identity. A write is a git \
 push; a commit-making git verb (commit, cherry-pick/revert/am, merge/rebase past --abort, pull \
 past --ff-only); any gh noun's write verb (every noun, not only pr/issue/release), gh api with a \
 non-GET method or a field outside -X GET, or a GraphQL call whose query is a mutation or is not \
 written inline (a file, a variable, --input); or a pushing/posting tools/ script in command \
-position. It runs through 'uv run python tools/agent-identity.py run <role> -- <command>' instead, \
-written out in full with no shell variable in it -- in Claude Code claude-coder for a pull request that changes code, claude-orchestrator for an \
+position. It runs through 'uv run python tools/agent-identity.py run <role> -- <command>' instead \
+-- in Claude Code claude-coder for a pull request that changes code, claude-orchestrator for an \
 issue or a pull request with no code changes, claude-reviewer for a review; in Codex codex-coder, \
-or codex-reviewer for a review -- never directly. Check first with 'uv run python tools/agent-identity.py status <role>'; if it reports \
+or codex-reviewer for a review -- never directly. A command that writes to GitHub has no shell \
+variable in it, a body file's path included. Check first with 'uv run \
+python tools/agent-identity.py status <role>'; if it reports \
 the role not usable, stop and tell the player rather than running this directly. An admin action \
 no bot identity can make (a repository ruleset, a GitHub App's own permissions) is the player's to \
 do directly in GitHub's own settings, never something to wrap and retry. See committing and \
