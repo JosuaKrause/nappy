@@ -241,6 +241,23 @@ class CompareTests(unittest.TestCase):
             (self.art / models.SHADOWS_JSON).read_text(), '{\n "length": 0.5,\n "one": {\n  "a": 2\n }\n}\n'
         )
 
+    def test_a_table_goes_to_its_own_path_where_it_differs(self) -> None:
+        repository = self.made.parent / "repository"
+        art, kept = repository / models.ART, repository / "assets/hands.json"
+        for folder in (art, kept.parent, self.made.parent / "work"):
+            folder.mkdir(parents=True)
+        kept.write_text("[1]")
+        family = models.Family("one", "", (), (), (), tables=(models.Table("hands.json", "assets/hands.json"),))
+        work = self.made.parent / "work"
+        self.assertEqual(models.gather(family, work)[2], ["assets/hands.json, from hands.json"])
+        for written, differs in (("[1]", []), ("[2]", ["assets/hands.json"])):
+            (work / "hands.json").write_text(written)
+            made, entries, missing = models.gather(family, work)
+            found = models.compare(family, made, entries, art)
+            self.assertEqual((missing, found.tables, found.same()), ([], differs, not differs))
+        self.assertEqual(models.install(found, made, entries, art), 1)
+        self.assertEqual(kept.read_text(), "[2]")
+
     def test_a_renderers_noise_is_named_and_left_alone_and_a_step_more_is_a_difference(self) -> None:
         pixels, levels = models.NOISE_PIXELS, models.NOISE_LEVELS
         for name, count, by in (

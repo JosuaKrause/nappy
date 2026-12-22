@@ -89,6 +89,15 @@ class Entry:
 
 
 @dataclass(frozen=True)
+class Table:
+    """A file of numbers a step wrote beside its pictures (where a hand is in each of them) that the game reads, and
+    its path in the repository, which is no picture's: `art/` is in no build."""
+
+    source: str
+    path: str
+
+
+@dataclass(frozen=True)
 class Family:
     """One modelled family: what makes it, and `owns`, the globs under `art/illustrated/` of the files it holds."""
 
@@ -98,6 +107,7 @@ class Family:
     takes: tuple[Take, ...]
     owns: tuple[str, ...]
     entries: tuple[Entry, ...] = ()
+    tables: tuple[Table, ...] = ()
 
 
 def _record(folder: str, script: str) -> str:
@@ -156,6 +166,8 @@ def _figure(name: str, holds: str, folder: str) -> Family:
 WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
 # The wheels' first step is installed under the plain name.
 FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
+
+POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
@@ -327,6 +339,17 @@ FAMILIES: tuple[Family, ...] = (
         ("park-people/*", "long-shadows/park_*.png"),
     ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    Family(
+        "policeman-carrying",
+        "the policeman carrying the barrier's poles, and the arm that drops them",
+        (
+            Blender(_record(POLES, "carrying.py"), _out("carrying")),
+            Python(_record(POLES, "cut.py"), ("--men", "{work}/carrying", *_out("carrying-cut"))),
+        ),
+        (Take("carrying-cut/*.png", "policeman-carrying"),),
+        ("policeman-carrying/*.png",),
+        tables=(Table("carrying-cut/hands.json", "assets/cordon_hands.json"),),
+    ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
     _parent("mother", "the mother pushing the stroller"),
@@ -568,11 +591,17 @@ class Runner:
             raise Failed(self.done[step])
 
 
+def _tables(made: Path) -> Path:
+    """The folder beside a family's gathered pictures with its tables, laid out as the repository is."""
+    return made.with_name(f"{made.name}.tables")
+
+
 def gather(family: Family, work: Path) -> tuple[Path, dict[str, object], list[str]]:
     """The family's pictures, copied under their game names into a folder laid out as `art/illustrated/`, its entries
     of `shadows.json`, and what of either the steps did not write whole."""
     made = work / "made" / family.name
     shutil.rmtree(made, ignore_errors=True)
+    shutil.rmtree(_tables(made), ignore_errors=True)
     made.mkdir(parents=True)
     missing: list[str] = []
     for take in family.takes:
@@ -594,6 +623,12 @@ def gather(family: Family, work: Path) -> tuple[Path, dict[str, object], list[st
             entries[entry.as_key] = json.loads((work / entry.source).read_text(encoding="utf-8"))[entry.key]
         except OSError, ValueError, KeyError:
             missing.append(f"{SHADOWS_JSON}: the entry {entry.as_key}, from {entry.source}")
+    for table in family.tables:
+        if not (work / table.source).is_file():
+            missing.append(f"{table.path}, from {table.source}")
+            continue
+        (_tables(made) / table.path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(work / table.source, _tables(made) / table.path)
     return made, entries, missing
 
 
@@ -640,10 +675,11 @@ class Comparison:
     new: list[str]
     not_made: list[str]
     entries: list[str]
+    tables: list[str]
     noise: list[tuple[str, str]]
 
     def same(self) -> bool:
-        return not (self.other_bytes or self.changed or self.new or self.not_made or self.entries)
+        return not (self.other_bytes or self.changed or self.new or self.not_made or self.entries or self.tables)
 
 
 def installed(family: Family, art: Path) -> set[str]:
@@ -657,7 +693,7 @@ def installed(family: Family, art: Path) -> set[str]:
 
 def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -> Comparison:
     names = sorted(path.relative_to(made).as_posix() for path in made.rglob("*") if path.is_file())
-    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [], [])
+    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [], [], [])
     for name in names:
         if not (art / name).is_file():
             result.new.append(name)
@@ -672,6 +708,10 @@ def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -
     if entries:
         kept = json.loads((art / SHADOWS_JSON).read_text(encoding="utf-8"))
         result.entries = [key for key, value in entries.items() if kept.get(key) != value]
+    for table in family.tables:
+        here = art.parent.parent / table.path
+        if not here.is_file() or not filecmp.cmp(_tables(made) / table.path, here, shallow=False):
+            result.tables.append(table.path)
     return result
 
 
@@ -686,6 +726,7 @@ def report(comparison: Comparison) -> None:
         ("rendered and not installed", comparison.new),
         ("installed and not rendered", comparison.not_made),
         (f"entries of {SHADOWS_JSON} that differ", comparison.entries),
+        ("tables that differ", comparison.tables),
     ):
         if names:
             print(f"  {len(names)} {words}:")
@@ -706,7 +747,9 @@ def install(comparison: Comparison, made: Path, entries: dict[str, object], art:
         kept = json.loads((art / SHADOWS_JSON).read_text(encoding="utf-8"))
         kept.update({key: entries[key] for key in comparison.entries})
         (art / SHADOWS_JSON).write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
-    return len(names) + len(comparison.entries)
+    for table in comparison.tables:
+        shutil.copyfile(_tables(made) / table, art.parent.parent / table)
+    return len(names) + len(comparison.entries) + len(comparison.tables)
 
 
 def listing() -> str:
