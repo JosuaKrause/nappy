@@ -193,7 +193,7 @@ func _is_on_her_sidewalk(at: Vector2, way: HerWay) -> bool:
 ## sidewalk is open), *keep away* otherwise. A row that does not declare the answer is never told by it: a thing that comes at her faster than she walks is never *cross*. How the noise beats is no
 ## part of the answer: bursts do not matter to the player's thought (inbox #2080 in dappled-otter).
 func _case_of(event: EventInstance, street: FarSidewalk) -> SeenCase.Kind:
-	if event.loudest_at(street.farthest_lane_from(event.body_position())) <= Tuning.EXCITEMENT_DECAY_WALKING:
+	if event.loudest_at(street.farthest_lane_abreast_of(event.body_position())) <= Tuning.EXCITEMENT_DECAY_WALKING:
 		return SeenCase.Kind.NONE
 	if event.thought().may_be_crossed_for() and _crossing_answers(event, street):
 		return SeenCase.Kind.CROSS

@@ -475,7 +475,6 @@ func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:
 func _test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
-	var answered: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
 	for with_a_stall: bool in [false, true]:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		var dog := _thing(_on_her_lane(7), 10.0, 100.0)
@@ -484,7 +483,7 @@ func _test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(
 		if with_a_stall:
 			stall = _thing(Vector2(_x(Lattices.up().period() + _far() + 1), _her(8).y), 14.0, 64.0)
 			_everywhere(stall, events)
-		var found := _walking(map, events, _her(2)).nearest(answered)
+		var found := _walking(map, events, _her(2)).nearest()
 		var expected := SeenCase.Kind.KEEP_AWAY if with_a_stall else SeenCase.Kind.CROSS
 		t.check(found != null and found.case() == expected,
 				"the dog walker with %s across the street is %s" % [

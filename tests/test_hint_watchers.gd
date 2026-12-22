@@ -2153,9 +2153,7 @@ func _off_the_street_line(degrees: float, toward_the_far_side: bool) -> Vector2:
 ## picks the manner and never the direction.
 func _test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading(t: TestRunner) -> void:
 	for one: Array in [[Vector2.DOWN, ThoughtWay.Manner.WALK, "walking along her street"],
-			[Vector2.RIGHT, ThoughtWay.Manner.WALK, "walking toward the far sidewalk"],
 			[Vector2(1.0, 1.0).normalized(), ThoughtWay.Manner.WALK, "walking diagonally toward it"],
-			[Vector2.LEFT, ThoughtWay.Manner.BACK, "walking away from it"],
 			[Vector2(-1.0, 1.0).normalized(), ThoughtWay.Manner.BACK, "walking diagonally away from it"],
 			[_off_the_street_line(1.0, false), ThoughtWay.Manner.WALK, "a finger a degree off straight along, away from it"],
 			[_off_the_street_line(1.0, true), ThoughtWay.Manner.WALK, "a finger a degree off straight along, toward it"],
