@@ -198,7 +198,6 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/resistance/contact_point.gd", "would_complete_at"): BODY,
     ("src/resistance/happenings.gd", "_distance_to_rect"): SCREEN,
     ("src/resistance/happenings.gd", "_maybe_raid"): SCREEN,
-    ("src/resistance/happenings.gd", "_send_the_neighbor_to_work"): ORDER,
     ("src/resistance/neighbor_starts.gd", "_is_clear_of"): FAR,
     ("src/routes/seal_planner.gd", "_reaches_a_tile"): DAWN,
     ("src/routes/seal_planner.gd", "alley_mouth_body_rect"): DAWN,
