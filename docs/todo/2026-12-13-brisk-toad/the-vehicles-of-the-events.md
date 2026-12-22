@@ -28,6 +28,8 @@
 
 **What stays:** each vehicle's colors (its size follows the mail truck's scale beside her, inbox #2512 in olive-hawk), writing and lights, so that it is known at a glance as the one it is; wheels of their own where the game draws them apart from the body; and its danger marks.
 
+**The moving van is modelled at the scale of the people** (the record brisk-toad-silky-pelican), the yellow one with its ramp down that stands on each sidewalk from day 1, 6.72 m long and 8.80 m with the ramp. It waits on the player's yes. What is left is to put it into the game: its four headings with a picture of its own for east and west, its long shadow, and its body 220 by 54.4 px on the ground in place of the band of 56.
+
 **How it is judged:** on the master pull request, each vehicle by itself.
 
 **The fire truck is modelled again at the scale of the people** (the record brisk-toad-freckled-hare), 7.40 m long, since the player found it smaller than the mail truck (inbox #2512 in olive-hawk). They said of it: "firetruck looks good" (inbox #2525 in golden-lemur). What is left is to put it into the game: its eight directions, its wheels in three steps, its long shadow, its footprint of 185 by 56 pixels, and the arrival at the fire with the hose and the firefighters' places laid out for that length (the entry crisp-toad).
