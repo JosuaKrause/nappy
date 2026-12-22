@@ -8,4 +8,4 @@
 
 **Files:** `src/crowd/car_strategy.gd`, `src/crowd/walker_strategy.gd`, `src/crowd/crowd.gd` and the suites of the crowd's junctions; **crowd-traffic** governs them.
 
-**Built when:** the measure in [README.md](README.md), repeated on the same three cities, finds no whole body through another, and the stands that pull request #2597 takes away have not come back, by its own counts.
+**Built when:** the probe of [README.md](README.md), run on the same three cities with her standing at the curb, finds no walker's middle inside a driving car's strike box, and the stands that pull request #2597 takes away have not come back, by its own counts.
