@@ -18,8 +18,9 @@ const CROP := Vector2i(900, 700)
 const GAP := 1.5
 const FRAMES := 10
 const SETTLE := 2.0
-## How many tiles before the junction the first walker of each lane is put down, and how many behind him the second.
-const FIRST: Array[int] = [1, 4, 2, 5, 3, 6, 1]
+## How many tiles before the junction the first walker of each lane is put down, and how many behind him the second. On a
+## middle lane it is three or more: nobody is put down there nearer the end on the way out.
+const FIRST: Array[int] = [1, 4, 3, 5, 7, 2, 6]
 const BEHIND := 5
 const TICKS_PER_SECOND := 60
 

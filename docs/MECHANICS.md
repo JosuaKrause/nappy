@@ -934,7 +934,8 @@ lanes is stepped round, and whatever leaves no way past, one body across all of 
 neighbouring rows that no lane runs through, is a wall the walker turns round in front of. **A walker
 leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
 before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to
-it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`).
+it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`), and nobody is put down on a middle lane there on
+the way out.
 A car has
 one lane per direction and the oncoming one is not an option, so a body on its own lane tile shuts
 that direction to it and it turns at the last junction; a car already past the last junction stops

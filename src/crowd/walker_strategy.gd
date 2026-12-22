@@ -189,17 +189,18 @@ func lane_offsets_at(along_tile: int) -> Array[int]:
 func speed_range() -> Vector2:
 	return Tuning.PEDESTRIAN_SPEED
 
-## A walker is never placed in a carriageway, nor on a lane its street does not have there. It matters
-## because a precinct's lanes run the whole width of the corridor, and a lane is chosen before the
-## along position that decides whether this stretch is a precinct at all — so the re-roll is what keeps
-## the two in step rather than an ordering assumption that would be wrong once in ten. **The lane is
-## asked and not only the ground**: a crosswalk past the precinct is no carriageway, and a lane down
-## the middle of the street leads off it into one.
+## A walker is never placed in a carriageway, nor on a lane he cannot go on down (`_lanes_that_go_on()`).
+## It matters because a precinct's lanes run the whole width of the corridor, and a lane is chosen
+## before the along position that decides whether this stretch is a precinct at all — so the re-roll is
+## what keeps the two in step rather than an ordering assumption that would be wrong once in ten. **The
+## lane is asked and not only the ground**: a crosswalk past the precinct is no carriageway, and a lane
+## down the middle of the street leads off it into one, and so does a middle lane of the precinct's last
+## rows to somebody on the way out, who has no room left to step over.
 ##
 ## Overrides LaneStrategy.may_be_placed_on.
 func may_be_placed_on(tile: Vector2i) -> bool:
 	return _map.tile_at(tile) != GameEnums.TileType.ROAD \
-			and lane_offsets_at(tile.y if _lane.is_vertical() else tile.x).has(_lane.lane_index())
+			and _lanes_that_go_on(tile.y if _lane.is_vertical() else tile.x).has(_lane.lane_index())
 
 ## **The door's carve-out is per walker**, which is the one thing about a held segment that is not a
 ## fact about the day: a walker whose own answer is `TURNS_BACK` gets no carve-out at all, so a door
@@ -837,8 +838,9 @@ func _lanes_that_go_on(along_tile: int) -> Array[int]:
 ##
 ## It goes to the sidewalk lane nearest where it is heading across the street
 ## (`_sidewalk_to_leave_by()`): going round a body that has taken it over to the other side, it stays
-## there, since the way back would lead over the road. One already on a sidewalk's lane keeps it and takes the line that lane has past the
-## end (`CrowdLanes.SIDEWALK_LANE_SPREAD`), and a step aside it is making is held to the sidewalk too.
+## there, since the way back would lead over the road. One already on a sidewalk's lane keeps it and
+## takes the line that lane has past the end (`CrowdLanes.SIDEWALK_LANE_SPREAD`), and a step aside it is
+## making is held to the sidewalk too.
 func _leave_the_precinct_by_a_sidewalk(here: Vector2i) -> void:
 	var along_tile := here.y if _lane.is_vertical() else here.x
 	var street := _lane.street()
@@ -858,8 +860,9 @@ func _leave_the_precinct_by_a_sidewalk(here: Vector2i) -> void:
 		_lane.detour_to_within(aims, _band_to_step_aside_in())
 
 ## The sidewalk lane nearest `aims` across the street that is clear further ahead than a sidestep
-## begins at (`_step_around_a_body()`'s own measure), so that nobody steps over to a lane only to have to leave
-## it again beside the body; the nearest of all where each has a body on it.
+## begins at (`_step_around_a_body()`'s own measure); the nearest of all where each has a body on it.
+## **A lane with a body on it is passed over**: the way round a body at the precinct's very end leads
+## down a middle lane, and that lane goes on over the road, with no paving left to step back on.
 func _sidewalk_to_leave_by(along_tile: int, aims: float) -> int:
 	var street := _lane.street()
 	var corridor := _lane.corridor_index()
@@ -1130,17 +1133,15 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 
 ## How many tiles of one lane are open to a walker from `from_along` forward, counting the walker's
 ## own along position as the first — `0` when it is standing on a body, `_body_scan_tiles() + 1` when
-## the lane is clear as far as this looks. **A lane ends where the road begins**: a precinct's middle
-## lanes stop at its end, so one is a way round a body there and no way on past it. Capped rather than
-## run to the end of the street: the answer is only ever compared with another lane's and with the
-## distance a sidestep begins at.
+## the lane is clear as far as this looks. Capped rather than run to the end of the street: the
+## answer is only ever compared with another lane's and with the distance a sidestep begins at.
 func _open_tiles_ahead(cross_tile: int, from_along: int, vertical: bool, direction: float) -> int:
 	var step := signi(int(direction))
 	var scanned := _body_scan_tiles()
 	for i in range(0, scanned + 1):
 		var at_along := from_along + step * i
 		var tile := Vector2i(cross_tile, at_along) if vertical else Vector2i(at_along, cross_tile)
-		if not _walker_lane_is_open(tile) or _map.tile_at(tile) == GameEnums.TileType.ROAD:
+		if not _walker_lane_is_open(tile):
 			return i
 	return scanned + 1
 

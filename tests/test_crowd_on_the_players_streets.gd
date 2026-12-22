@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_an_agent_is_placed_in_the_lane_it_stands_in(t)
 	_test_a_morning_of_even_walkers_stands_on_its_lanes(t)
 	_test_a_precincts_walkers_go_down_the_middle_of_its_tiles(t)
+	_test_a_walker_comes_back_in_on_a_lane_that_goes_on(t)
 	_test_a_walker_leaves_a_precinct_by_a_sidewalk(t)
 	_test_a_step_aside_at_a_precincts_end_keeps_off_the_road(t)
 	_test_a_walker_goes_round_a_body_at_a_precincts_end(t)
@@ -86,11 +87,29 @@ func _test_an_agent_is_placed_in_the_lane_it_stands_in(t: TestRunner) -> void:
 					var lane: LaneMover.Lane = (placed["actor"] as CrowdAgent).lane()
 					t.check(lane.corridor_index() == (2 if vertical else 3), "and is in the street that is there")
 	free_crowd(crowd)
-	# The fourth street up is a precinct for the two blocks from 1360 to 2240px down, its middle 1968px across: somebody
-	# may stand on the last of its rows, and going back up it goes straight on.
+	# The fourth street up is a precinct for the two blocks from 1360 to 2240px down and over to the road of the street
+	# across at 2312, its middle 1968px across: two rows and the sidewalk of that street short of the road, at 2192,
+	# there is no room left to step over from the middle, so nobody going out is put down there, and a row further
+	# back, at 2160, somebody is.
 	crowd = a_crowd(t, _map([Vector4i(1, 3, 2, 3)]))
-	var placed := crowd.add_recipe_actor("precinct", CrowdAgent.Kind.WALKER, Vector2(1968.0, 2180.0), Vector2.UP, 60.0, 1)
-	t.check(placed["error"] == "", "somebody is placed in the middle of a precinct: %s" % placed["error"])
+	var placed := crowd.add_recipe_actor("too late", CrowdAgent.Kind.WALKER, Vector2(1968.0, 2192.0), Vector2.DOWN, 60.0, 1)
+	t.check(placed["error"] != "", "nobody is put down in the middle of a precinct's last rows on the way out")
+	placed = crowd.add_recipe_actor("out", CrowdAgent.Kind.WALKER, Vector2(1968.0, 2160.0), Vector2.DOWN, 60.0, 1)
+	t.check(placed["error"] == "", "somebody is put down with room to step over: %s" % placed["error"])
+	if placed["error"] == "":
+		var walker: CrowdAgent = placed["actor"]
+		crowd.use_focus(FakeCrowdFocus.new(walker.position))
+		for frame in roundi(4.0 / STEP):
+			crowd.step(STEP)
+			if walker.position.y >= 2312.0 or walker.heading() != Vector2.DOWN:
+				break
+		t.check(walker.position.y >= 2312.0 and _on_one_of(UP_WALKERS, _into_its_street(walker.position, true)),
+				"and walks out of it by a sidewalk's lane: at %s" % walker.position)
+	free_crowd(crowd)
+	# Going in, the last of its rows is as good as any: he goes straight on.
+	crowd = a_crowd(t, _map([Vector4i(1, 3, 2, 3)]))
+	placed = crowd.add_recipe_actor("in", CrowdAgent.Kind.WALKER, Vector2(1968.0, 2192.0), Vector2.UP, 60.0, 1)
+	t.check(placed["error"] == "", "somebody is put down in the middle of its last rows on the way in: %s" % placed["error"])
 	if placed["error"] == "":
 		var walker: CrowdAgent = placed["actor"]
 		crowd.use_focus(FakeCrowdFocus.new(walker.position))
@@ -102,6 +121,34 @@ func _test_an_agent_is_placed_in_the_lane_it_stands_in(t: TestRunner) -> void:
 		var furthest := _furthest(crowd, walker, Vector2.RIGHT, 0.5)
 		t.check(absf(furthest - 2000.0) < 1.0, "and steps aside to 2000: to %.1f" % furthest)
 	free_crowd(crowd)
+
+## **A walker put back into the crowd over a precinct's end, on the way out, has a lane that goes on.** The third street
+## up is a precinct down to the road at 1752. The field ends there, so whoever leaves it up the precinct comes back in
+## on the 420px above it: in the four rows from 1616 on in the sidewalks' lanes alone, and further up in the middle ones
+## too.
+func _test_a_walker_comes_back_in_on_a_lane_that_goes_on(t: TestRunner) -> void:
+	var map := _map([Vector4i(1, 2, 1, 2)])
+	var field := CrowdField.new(map, Vector2(1360.0, 1752.0 + Tuning.CROWD_FIELD_RADIUS))
+	var by_the_end := 0
+	var further_up := 0
+	var astray: Array[Vector2] = []
+	for seed_value in 400:
+		var walker := CrowdAgent.new()
+		walker.setup(CrowdAgent.Kind.WALKER, map, field, seed_value, 0.0)
+		walker.lane().be_placed_at(Vector2(1360.0, 1740.0))
+		walker.lane().be_recycled()
+		if walker.heading() == Vector2.DOWN and walker.lane().corridor_index() == 2 and walker.position.y < 1752.0:
+			var in_the_middle := walker.position.x > 1296.0 and walker.position.x < 1424.0
+			if walker.position.y < 1616.0:
+				further_up += int(in_the_middle)
+			else:
+				by_the_end += 1
+				if in_the_middle:
+					astray.append(walker.position)
+		walker.free()
+	t.check(by_the_end > 0 and further_up > 0, "fixture: walkers come back in by the end (%d) and in the middle further up (%d)"
+			% [by_the_end, further_up])
+	t.check(astray.is_empty(), "nobody comes back in in the middle of the last rows on the way out: %s" % [astray])
 
 ## Walkers spread evenly stand in every lane of both sidewalks of both directions, in the middle of a block's tiles.
 func _test_a_morning_of_even_walkers_stands_on_its_lanes(t: TestRunner) -> void:
@@ -219,30 +266,36 @@ func _test_a_step_aside_at_a_precincts_end_keeps_off_the_road(t: TestRunner) -> 
 				% [short, furthest])
 		free_crowd(crowd)
 
-## A body over both lanes of the sidewalk at a precinct's end, on the last row of its last block, leaves its middle open:
-## a walker of the lane along the curb goes round it, is never on the road and is on a sidewalk's lane past the end.
+## A body over both lanes of the sidewalk at a precinct's end leaves its middle open: a walker of the lane along the curb
+## goes round it, is never on the road and is on a sidewalk's lane past the end. It stands on the last row of the
+## precinct's last block, or on the last two rows of all, 1680 to 1752, with the road right behind it: there the middle is
+## no way round, since it has no paving left to step back on, and he goes over to the other sidewalk.
 func _test_a_walker_goes_round_a_body_at_a_precincts_end(t: TestRunner) -> void:
-	var went_on := 0
-	for seed_value in 4:
-		var map := _map([Vector4i(1, 2, 1, 2)])
-		map.obstruct_tiles(1, [Vector2i(34, 47), Vector2i(35, 47)] as Array[Vector2i])
-		var crowd := a_crowd(t, map)
-		var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(1276.0, 1500.0), Vector2.DOWN, 60.0, seed_value)
-		crowd.use_focus(FakeCrowdFocus.new(walker.position))
-		var on_the_road := 0
-		for frame in roundi(7.0 / STEP):
-			crowd.step(STEP)
-			on_the_road += int(map.tile_type_at_world(walker.position) == GameEnums.TileType.ROAD)
+	for rows: Array in [[47], [48, 49]]:
+		var bodies: Array[Vector2i] = []
+		for row: int in rows:
+			bodies.append_array([Vector2i(34, row), Vector2i(35, row)])
+		var went_on := 0
+		for seed_value in 4:
+			var map := _map([Vector4i(1, 2, 1, 2)])
+			map.obstruct_tiles(1, bodies)
+			var crowd := a_crowd(t, map)
+			var walker := an_actor(crowd, CrowdAgent.Kind.WALKER, Vector2(1276.0, 1500.0), Vector2.DOWN, 60.0, seed_value)
+			crowd.use_focus(FakeCrowdFocus.new(walker.position))
+			var on_the_road := 0
+			for frame in roundi(7.0 / STEP):
+				crowd.step(STEP)
+				on_the_road += int(map.tile_type_at_world(walker.position) == GameEnums.TileType.ROAD)
+				if walker.heading() != Vector2.DOWN:
+					break
+			t.check(on_the_road == 0, "going round a body on the rows %s he keeps off the road: on it %d frames" % [rows, on_the_road])
 			if walker.heading() != Vector2.DOWN:
-				break
-		t.check(on_the_road == 0, "going round a body at the precinct's end he keeps off the road: on it %d frames" % on_the_road)
-		if walker.heading() != Vector2.DOWN:
-			t.check(walker.travelling_vertically() == false, "he goes on or turns the corner, and not back: %s" % walker.heading())
-		else:
-			went_on += 1
-			t.check(walker.position.y > 1752.0 and _on_one_of(UP_WALKERS, _into_its_street(walker.position, true)), "he goes on in a sidewalk's lane: at %s" % walker.position)
-		free_crowd(crowd)
-	t.check(went_on >= 1, "fixture: some go on past the end (%d)" % went_on)
+				t.check(walker.travelling_vertically() == false, "he goes on or turns the corner, and not back: %s" % walker.heading())
+			else:
+				went_on += 1
+				t.check(walker.position.y > 1752.0 and _on_one_of(UP_WALKERS, _into_its_street(walker.position, true)), "he goes on in a sidewalk's lane: at %s" % walker.position)
+			free_crowd(crowd)
+		t.check(went_on >= 1, "fixture: some go on past a body on the rows %s (%d)" % [rows, went_on])
 
 ## On a map that shows the block of the third street up and nothing else, a car comes in at its two ends, in the middle
 ## of the last row of each and in the lane that leads in, but not at one she can see: 420px or less from where she is.
