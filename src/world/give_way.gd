@@ -136,3 +136,11 @@ static func waits_past_the_box(map: WorldMap, index: int, direction: float, cros
 				and absf(her_along - crossing.px_of(first + k)) <= CAR_ZEBRA_WAIT_RADIUS:
 			return true
 	return false
+
+## **Whether a car owes her the crosswalk it goes over as it leaves junction `box`**, which it does at `at` along
+## `heading`: straight on, or on the street its turn lands in. The one question, whichever arm it leaves by: it is asked
+## of the street it goes on along and never of the one it leaves.
+static func owes_her_the_crosswalk_past(map: WorldMap, box: Vector2i, at: Vector2, heading: Vector2, her: Vector2) -> bool:
+	var vertical := absf(heading.y) > absf(heading.x)
+	return owes_her_way(map, vertical, at, her) and waits_past_the_box(map, box.y if vertical else box.x,
+			signf(heading.y if vertical else heading.x), at.x if vertical else at.y, vertical, her)

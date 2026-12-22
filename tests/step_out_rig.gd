@@ -3,13 +3,18 @@ extends "res://tests/crowd_street_rig.gd"
 ## car on a map of nothing but streets (`tests/fixtures/street_map.gd`), her standing at the curb until the seconds she
 ## is waited for are over (`CrosswalkWish`), then stepping out a given number of ticks later, straight across or at an
 ## angle, starting and turning as she does in the game. The car either stood at its line for her and sets off, or comes
-## at the fastest a car drives. Whether she is let across is the wish's, whether the car stops the car's
+## at the fastest a car drives; and it comes to her crosswalk straight on, before a junction or past one, or out of a turn
+## into her street (`Goes`). Whether she is let across is the wish's, whether the car stops the car's
 ## (`CarStrategy`) and what strikes her the crowd's, and the fairness contract is the three together, which is why the
 ## suite that asks it (`tests/test_crosswalk_step_out.gd`) and the probe that sweeps every tick
 ## (`tests/probes/plush_lark_step_out.gd`) combine them.
 
 const BUS := preload("res://src/autoload/event_bus.gd")
 const TICK := 1.0 / 30.0
+
+## Which crosswalk of a junction she is at, by how the car comes to it: the one before the junction, straight on; the one
+## past it, straight on; or the one it turns onto, toward the low end of the street it joins or toward the high one.
+enum Goes { BEFORE, PAST, TURNS_LOW, TURNS_HIGH }
 
 ## How she stands and steps out.
 class Step extends RefCounted:
@@ -42,6 +47,18 @@ func ways() -> Array[Array]:
 					all.append([vertical, lane, curb, comes_fast])
 	return all
 
+## The same for a car that comes over the junction first: whether its street runs up the screen, its lane, which curb of the
+## crosswalk she stands at, whether the traffic has its turn by then or she is still waited for as it comes, and how it
+## goes (`Goes`).
+func ways_over_a_junction() -> Array[Array]:
+	var all: Array[Array] = []
+	for vertical: bool in [true, false]:
+		for goes: Goes in [Goes.PAST, Goes.TURNS_LOW, Goes.TURNS_HIGH]:
+			for curb: int in [-1, 1]:
+				for their_turn: bool in [false, true]:
+					all.append([vertical, CrowdLanes.road_lane(Lattices.game().streets(vertical), 1.0), curb, their_turn, goes])
+	return all
+
 ## The degrees her way is turned that the suite and the probe's grid ask.
 const ANGLES: Array[float] = [0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0]
 
@@ -51,6 +68,11 @@ func is_beside_her(way: Array) -> bool:
 	return way[1] == (lanes.min() if way[2] < 0 else lanes.max())
 
 func in_words(way: Array) -> String:
+	if way.size() > 4:
+		return "a street %s, a car that %s, her at the %s curb, %s" % ["up" if way[0] else "across",
+				{Goes.PAST: "goes straight over the junction", Goes.TURNS_LOW: "turns toward the low end of her street",
+				Goes.TURNS_HIGH: "turns toward the high end of her street"}[way[4]], "low" if way[2] < 0 else "high",
+				"in the traffic's turn" if way[3] else "still waited for"]
 	return "a street %s, lane %d, her at the %s curb, a car that %s" % ["up" if way[0] else "across", way[1],
 			"low" if way[2] < 0 else "high", "comes fast" if way[3] else "sets off"]
 
@@ -66,11 +88,22 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 	var lane: int = way[1]
 	var curb: int = way[2]
 	var comes_fast: bool = way[3]
+	var goes: Goes = way[4] if way.size() > 4 else Goes.BEFORE
+	# The street the car drives along, and the one her crosswalk is over, which it joins where it turns.
+	var drives := Lattices.game().streets(vertical)
+	var drives_along := CrowdLanes.road_direction(drives, lane)
+	var turning := -1.0 if goes == Goes.TURNS_LOW else 1.0 if goes == Goes.TURNS_HIGH else 0.0
+	var box := Lattices.game().cross_streets(vertical)
+	# The place on its own street the car comes to first of the junction's.
+	var box_near := box.start_px(2) if drives_along > 0.0 else box.end_px(2)
+	vertical = vertical if turning == 0.0 else not vertical
 	var street := Lattices.game().streets(vertical)
 	var crossing := Lattices.game().cross_streets(vertical)
-	var direction := CrowdLanes.road_direction(street, lane)
-	# The crosswalk the car comes to first: the side a car that passes it is longest beside her.
+	var direction := drives_along if turning == 0.0 else turning
+	# Where the car comes onto her crosswalk: before the junction the side of it the car comes to first, else out of it.
 	var near := crossing.start_px(2) if direction > 0.0 else crossing.end_px(2)
+	if goes != Goes.BEFORE:
+		near += direction * (crossing.width_px() - crossing.sidewalk_px())
 	var along := near + direction * crossing.sidewalk_px() * step.along
 	var road_low := street.start_px(2) + street.sidewalk_px()
 	var road_high := road_low + street.road_px()
@@ -94,15 +127,20 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 	crowd.use_player(her)
 	crowd.use_focus(StrollerFocus.new(her))
 	var met := {"struck": false, "ahead": 0.0, "speed": 0.0, "slowest": INF, "crossed": false, "touched": 0.0,
-			"at_its_side": false, "waiting": false}
+			"at_its_side": false, "waiting": false, "light": "none"}
 	bus.hard_fail_triggered.connect(func(_why: String) -> void: met["struck"] = true)
-	# The car that sets off is given a second and a half to come to its line while she is waited for.
-	var stands_for := 0 if comes_fast else 45
+	# The car that sets off is given a second and a half to come to its line while she is waited for. One that comes over
+	# the junction comes as fast as a car drives either way.
+	var stands_for := 0 if comes_fast or goes != Goes.BEFORE else 45
 	var wish := crowd.crosswalk_wish()
-	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane, near - direction * (230.0 if comes_fast else 90.0),
-			direction, vertical, [], Tuning.CAR_SPEED.y)
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
+			box_near - drives_along * (230.0 if comes_fast and goes == Goes.BEFORE else 90.0 if goes == Goes.BEFORE else 110.0),
+			drives_along, way[0], [], Tuning.CAR_SPEED.y)
+	if turning != 0.0:
+		_have_it_turn(car, way[0], drives_along, turning)
+	_touch = VehicleTouch.new(car.shape())
 	var out_at := stands_for + after
-	if stands_for == 0:
+	if stands_for == 0 and comes_fast:
 		wish.follow(CrosswalkWish.HOLDS_SECONDS, from, Vector2.ZERO)
 	var going := Vector2.ZERO
 	var have_met := false
@@ -117,6 +155,8 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 		if ran == out_at:
 			met["ahead"] = (from - car.position).dot(forward)
 			met["speed"] = car.speed()
+			if _lights.is_signalled(Vector2i(2, 2)):
+				met["light"] = "green" if _lights.green_for(Vector2i(2, 2), way[0]) else "red"
 		if ran >= out_at:
 			going = Stroller.eased(map.ground_rule().travel(), going, heading, step.pace, TICK)
 			var left := faces.angle_to(heading)
@@ -129,7 +169,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 			if into < 0.0 or into > 1.0:
 				break
 		crowd._physics_process(TICK)
-		if not have_met and _touches(car, her.ground()):
+		if not have_met and _touch.side_touched(car.position, car.heading(), her.ground()) == VehicleTouch.Touched.FRONT_OR_SIDE:
 			have_met = true
 			if car.speed() >= 1.0:
 				met["touched"] = car.speed()
@@ -149,21 +189,30 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 		give_up_the_crowd()
 	return met
 
-## Whether some of `her` ground is within a px of `car`'s, and not behind its rear end.
-func _touches(car: CrowdAgent, her: HerGround) -> bool:
-	var shape := car.shape()
-	for circle in her.circles():
-		var local := (Vector2(circle.x, circle.y) - car.position).rotated(-car.heading().angle())
-		if local.x >= -shape.reach() and shape.distance_to_spine(local) - shape.rounding_radius() - circle.z <= 1.0:
-			return true
-	return false
+## Hands `car`, on the third street of its direction, the turn into the junction's arm that `turning` points to, as the game
+## commits one (`LaneMover.take_the_turn()`).
+func _have_it_turn(car: CrowdAgent, vertical: bool, direction: float, turning: float) -> void:
+	var lattice := Lattices.game()
+	var cross := car.position.x if vertical else car.position.y
+	var here := car.position.y if vertical else car.position.x
+	var turn := CarTurn.into_an_arm(lattice, vertical, direction, 2, cross, 2,
+			CrowdLanes.road_lane(lattice.cross_streets(vertical), turning), turning, Vector2i(2, 2))
+	car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - here) * direction))
+
+
+## The lights of the crowd's junctions, which go on from case to case.
+var _lights: TrafficSignals = null
+
+## A crowd car's ground.
+var _touch: VehicleTouch = null
 
 ## The one crowd the cases share, emptied after each: building one costs more than a case. Freed by `give_up_the_crowd()`.
 var _crowd: Crowd = null
 
 func _the_crowd(t: TestRunner, map: CityMap) -> Crowd:
 	if _crowd == null:
-		_crowd = a_crowd(t, map)
+		_lights = TrafficSignals.new(map)
+		_crowd = a_crowd(t, map, null, _lights)
 		_crowd.set_physics_process(false)
 	return _crowd
 
