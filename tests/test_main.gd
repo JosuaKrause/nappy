@@ -328,7 +328,7 @@ func _boot_connects_her_release(t: TestRunner, section: int, what: String) -> vo
 		if controls.get_tree().paused:
 			await Boot.press_continue(t, booted.main)
 		Input.action_release(&"move_left")
-		Input.action_release(&"move_left")
+		Input.action_release(&"move_right")
 		Input.action_release(&"move_up")
 		Input.action_release(&"move_down")
 		var tap_at := controls.get_viewport().get_canvas_transform() \
