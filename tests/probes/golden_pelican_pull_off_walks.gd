@@ -19,7 +19,7 @@ extends RefCounted
 ##   `stands`, each such stand as `[seconds, how it ended, on a crosswalk, first tick, car]`: `pulled off` with her
 ##   still there, `she left`, or `walk ended` (a stand the window ends prints only its first three);
 ## - `standing`: car-seconds every car of the crowd stood, and `in_a_box`: car-seconds a car too slow to strike stood
-##   in a junction box (the entry pebbly-gecko's question), and `boxes`, each such stand that ended in the window as
+##   in a junction box (the record pebbly-gecko), and `boxes`, each such stand that ended in the window as
 ##   `[first tick, seconds, car, whether she stood in its path within its reach from a stand at any tick of it,
 ##   whether the car ahead of it did so with her, the box and whether the car went up or down the screen]`.
 ##
