@@ -2,8 +2,8 @@
 
 2026-12-21.
 
-Fourteen notes from the session chat, filed from the inbox, said late in the evening while the player
-went through the page of new models, pull request #2231, and, the last, after a run of the trial branch
+Fifteen notes from the session chat, filed from the inbox, said late in the evening while the player
+went through the page of new models, pull request #2231, and, #2566, after a run of the trial branch
 `trial-sizes-and-speed`, which is played and never merged; the notes carry the date 2026-12-22, which is
 the day in UTC. All that is quoted is a note's `>` lines; the rest is the assistant's, and the page's
 own text stands in quotation marks inside a context.
@@ -420,3 +420,17 @@ decided things and are not taken off the page.
 5. **Read as:** (the assistant's interpretation, not the player's words)
 
    She was in sight of the crossing and not at it. A car gives way to her only where she plainly wants to cross: at the curb by the crosswalk, or on her way to it, and not wherever she is near. Whether the cars stood for her all the same (by the code for as long as she is within 56 px of the crossing along the street and within half a street's width across) or for something else is being measured.
+
+## #2569
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22 about the wet stone in the clips "Splash and wet stone ..., second try" of pull request #2231, after "splash is good -- let's limit how dark it can be though -- should be more subtle" (inbox #2560, filed): wet through for 0.8 s and dry 2.5 s after the water left, beside a splash of 1.6 s. It reached #2560 as that note was being closed, so it is a note of its own. Belongs to the entry grassy-marten.
+
+2. **The note.**
+
+   > drying of the wall should also take longer so it doesn't look like just a replay of the splash itself
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The wet stone dries much slower than a splash lasts, so that marks of several splashes lie over one another and the stone tells where the water was a while ago. The assistant's pick is about 8 s until dry in place of 2.5, open to the player's overturn.

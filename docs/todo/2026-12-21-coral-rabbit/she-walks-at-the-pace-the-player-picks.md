@@ -11,6 +11,6 @@
 - **The chases**, where walking must lose and running must win by a margin of 20 px a second on each side.
 - **The day's clock**, and a whole walk out and home.
 - **Her step rate**, which follows her speed so that the standing foot stays put (leafy-stork, the walk in 32 pictures).
-- **Her run**, which the trial the player liked multiplied with her walk.
+- **Her run**, which the trial the player liked multiplied with her walk. They have said nothing of the run, so whether it does in the game is stated.
 
 **What is judged:** by the player, in the game: whether the pace suits the bigger city, and whether a warning or a chase has become too tight or too loose.

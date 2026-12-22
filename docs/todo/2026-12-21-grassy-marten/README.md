@@ -6,9 +6,9 @@ priority: now
 
 **Read as** (the assistant's reading, not the player's words): both are corrections of the water as it is in the game (the record calm-osprey, the water rises against the sea wall as a whole). There the splash leaves no wet stone, only the water's edge does, and a splash begins 0.2 s after its line lands. The last quote is a way the player offers to find the moment, not a demand for that way.
 
-**Their word on the clips of the build** (pull request #2231), direct quotes: "the splashes now make sense but the wetness is broken -- it doesn't always update etc. how did you implement it?" and, asked whether the wet stone looks right in the second clips, "splash is good -- let's limit how dark it can be though -- should be more subtle" (inbox #2560 in fluffy-koala).
+**Their word on the clips of the build** (pull request #2231), direct quotes: "the splashes now make sense but the wetness is broken -- it doesn't always update etc. how did you implement it?" and, asked whether the wet stone looks right in the second clips, "splash is good -- let's limit how dark it can be though -- should be more subtle" (inbox #2560 in fluffy-koala). Then, direct quote: "drying of the wall should also take longer so it doesn't look like just a replay of the splash itself" (inbox #2569 in fluffy-koala).
 
-**Read as** (the assistant's reading, not the player's words): the splash is a yes, as it is in the second clips. "It" is the wet stone, which has to be less dark at its darkest. Which clips the word "broken" was said of is not known: the first had an encoding that left old dark patches standing.
+**Read as** (the assistant's reading, not the player's words): the splash is a yes, as it is in the second clips. "It" is the wet stone, which has to be less dark at its darkest and dry much more slowly than a splash lasts, so that the marks of several splashes lie over one another. Which clips the word "broken" was said of is not known: the first had an encoding that left old dark patches standing.
 
 **Items.**
 1. [wet-where-water-was-and-the-splash-on-touch.md](wet-where-water-was-and-the-splash-on-touch.md)
