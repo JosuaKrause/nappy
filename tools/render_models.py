@@ -397,7 +397,9 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(
-                _record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-doors"), "--only", *UNLIT_DOORS), card=True
+                _record(FRONTS_AS_PICTURES, "unlit.py"),
+                (*_out("fronts-unlit-doors"), "--only", *UNLIT_DOORS),
+                card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
             Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
