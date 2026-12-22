@@ -129,12 +129,15 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## with that point — the carriageway of a cross street is ahead — further down her line, within
 ## `_further_tiles()`, never nearer. `Vector2.INF` where there is none.
 ##
-## **It crosses the road only where her own side has no ground for it**: once a place on her sidewalk is passed over
-## because it is taken or its way to her is shut, the places over the road from her
-## (`StreetSection.is_across_the_road()`) are out, and there is none where her side has no other. "Also biker should be
-## on the same side of the road not the other side" (PLAYTEST-34 4). **Her side is the one she was on when the badge
-## went up**, `warned_at` (where she stands, unless one is given): having crossed to a sidewalk that is shut, she still
-## sees him come down the one she left, where the badge said he would.
+## **It crosses the road only where her own side has no ground for it**: an open place over the road from her
+## (`StreetSection.is_across_the_road()`) is kept aside while the search goes on down her own side, and is the place
+## only where her side had none at all, as far as the search reaches; so where a side street opens on her side alone he
+## comes down her sidewalk past it. Once a place on her side is passed over because it is taken or its way to her is
+## shut, none over the road is one. "Also biker should be on the same side of the road not the other side"
+## (PLAYTEST-34 4). **Over the road means from the side she was on when the badge went up**, `warned_at` (where she
+## stands, unless one is given), **and from the one she stands on**: having crossed, she sees him come down the sidewalk
+## she crossed to, and where that one is shut, down the one she left, where the badge said he would. On the carriageway
+## or off the street she stands on no side, and hers is the one she was on.
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
 ## that said *from there* keeps saying it: she answers it by crossing the street or turning, and a
@@ -174,26 +177,21 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	var grid := map.grid()
 	var across := Vector2(-direction.y, direction.x)
 	var street := map.lattice().streets(absf(direction.y) > absf(direction.x))
-	var hers := _across_the_streets(street, warned_at)
-	# The lines down her street with no ground of the row's level with `ahead`, by how far to her side each is, the
-	# nearest first: looked at again further down. A line whose way to her is shut is dropped: a place further down
-	# it comes back along the same shut way.
-	var lines := PackedFloat64Array()
-	var her_side_is_shut := false
-	for step in _lateral_tiles(map) + 1:
+	var warned := _across_the_streets(street, warned_at)
+	var standing := _across_the_streets(street, her)
+	var offset := street.offset_at(standing)
+	if offset < 0 or street.is_road(offset):
+		standing = warned
+	# The lines down her street, by how far to her side each is, the nearest first: looked at level with `ahead`, then
+	# each further down for as long as it has shown no ground of the row's. A line whose ground is not taken is
+	# dropped: a place further down it comes back along the same way.
+	var lines := PackedFloat64Array([0.0])
+	for step in range(1, _lateral_tiles(map) + 1):
 		for side: float in [1.0, -1.0]:
-			var beside := side * _tiles_on(grid, ahead, across * side, step)
-			var at := ahead + across * beside
-			if not _is_a_place(siting, asked, map, row, at):
-				lines.append(beside)
-			else:
-				var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
-				if not (over_the_road and her_side_is_shut) and _comes_from(siting, asked, at, direction):
-					return at
-				her_side_is_shut = her_side_is_shut or not over_the_road
-			if step == 0:
-				break
-	for further in range(1, _further_tiles(map) + 1):
+			lines.append(side * _tiles_on(grid, ahead, across * side, step))
+	var over := Vector2.INF
+	var her_side_is_shut := false
+	for further in _further_tiles(map) + 1:
 		var level := ahead + direction * _tiles_on(grid, ahead, direction, further)
 		var i := 0
 		while i < lines.size():
@@ -201,14 +199,17 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 			if not _is_a_place(siting, asked, map, row, at):
 				i += 1
 				continue
-			var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
-			if not (over_the_road and her_side_is_shut) and _comes_from(siting, asked, at, direction):
-				return at
-			her_side_is_shut = her_side_is_shut or not over_the_road
+			var column := _across_the_streets(street, at)
+			if not (street.is_across_the_road(warned, column) and street.is_across_the_road(standing, column)):
+				if _comes_from(siting, asked, at, direction):
+					return at
+				her_side_is_shut = true
+			elif over == Vector2.INF and not her_side_is_shut and _comes_from(siting, asked, at, direction):
+				over = at
 			lines.remove_at(i)
 		if lines.is_empty():
 			break
-	return Vector2.INF
+	return Vector2.INF if her_side_is_shut else over
 
 ## The coordinate across the streets `street` is a section of that the place `at` lies in.
 static func _across_the_streets(street: StreetSection, at: Vector2) -> int:

@@ -9,6 +9,7 @@ func run(t: TestRunner) -> void:
 	_test_it_is_not_just_behind_a_body(t)
 	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
 	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
+	_test_it_passes_a_side_street_on_her_side(t)
 	_test_it_comes_down_the_sidewalk_she_left_where_the_other_is_shut(t)
 	_test_it_is_not_on_a_line_beside_her_view(t)
 	_test_the_route_runs_past_her_at_the_side_of_the_map(t)
@@ -118,9 +119,39 @@ func _test_it_crosses_the_road_only_where_her_side_has_no_ground(t: TestRunner) 
 			t.check(street.is_across_the_road(here.x if vertical else here.y, over.x if vertical else over.y),
 					"with no sidewalk ahead on her side he comes down the one over the road (%s)" % over)
 
+## **A side street on her side alone does not put him over the road**: her sidewalk is road for two tiles at the place,
+## and the one over the road is open level with them, but he comes down hers past them; with a body in each of its lanes
+## there, he waits.
+func _test_it_passes_a_side_street_on_her_side(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var row := Shipped.rows().by_id("cyclist")
+	for vertical: bool in [true, false]:
+		var street := lattice.streets(vertical)
+		var way := Vector2.DOWN if vertical else Vector2.RIGHT
+		for lanes: Array in [[0, 1], [street.width() - 1, street.width() - 2]]:
+			var map := CityMap.new(lattice, lattice.box_rect(Vector2i(2, 2)).end)
+			map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+			Lattices.lay_a_street(map, Vector2i(street.start_of(1), 0) if vertical else Vector2i(0, street.start_of(1)),
+					map.size_in_tiles().y if vertical else map.size_in_tiles().x, vertical)
+			var on := func(lane: int, along: int) -> Vector2i:
+				return Vector2i(street.start_of(1) + lane, along) if vertical else Vector2i(along, street.start_of(1) + lane)
+			var her := map.tile_to_world(on.call(lanes[0], 3))
+			var plain := map.world_to_tile(PendingWarning.down_her_line(map, row, her, way))
+			var along := plain.y if vertical else plain.x
+			for lane: int in lanes:
+				for tile in range(along, along + 2):
+					map.set_tile(on.call(lane, tile), GameEnums.TileType.ROAD)
+			var past := map.world_to_tile(PendingWarning.down_her_line(map, row, her, way))
+			t.check(past == on.call(lanes[0], along + 2),
+					"past a side street on her side alone he comes down her own lane (%s, not %s)" % [past, on.call(lanes[0], along + 2)])
+			map.obstruct_tiles(1, [on.call(lanes[0], along + 2), on.call(lanes[1], along + 2)])
+			t.check(PendingWarning.down_her_line(map, row, her, way) == Vector2.INF,
+					"and with her sidewalk shut past it he does not come down the other one")
+
 ## **Her side is the one she was on when the badge went up**: having crossed the road under it, she sees him come down
 ## the sidewalk she crossed to where that is open, and where it is shut down the one she left; with the one she left
-## shut too, there is no place. Asked at once and spot by spot alike.
+## shut too, there is no place; still on the carriageway, he comes down the one she left. Asked at once and spot by spot
+## alike.
 func _test_it_comes_down_the_sidewalk_she_left_where_the_other_is_shut(t: TestRunner) -> void:
 	var lattice := Lattices.game()
 	var row := Shipped.rows().by_id("cyclist")
@@ -137,6 +168,10 @@ func _test_it_comes_down_the_sidewalk_she_left_where_the_other_is_shut(t: TestRu
 		t.check(place == again, "the check's place is the arrival's (%s, %s)" % [place, again])
 		return place
 	t.check((where.call() as Vector2).x == over.x, "the sidewalk she crossed to is open and he comes down it")
+	var in_the_road := map.tile_to_world(Vector2i(street.start_of(1) + street.road_end() - 1, 3))
+	var from_the_road := PendingWarning.down_her_line(map, row, in_the_road, Vector2.DOWN, null, left)
+	t.check(from_the_road.x < in_the_road.x and from_the_road != Vector2.INF,
+			"still on the carriageway she is on the side she left, and he comes down it (%s)" % from_the_road)
 	map.obstruct_tiles(1, [Vector2i(street.end_of(1) - 1, 6), Vector2i(street.end_of(1) - 2, 6)])
 	var place: Vector2 = where.call()
 	t.check(place != Vector2.INF and street.is_across_the_road(map.world_to_tile(over).x, map.world_to_tile(place).x),
