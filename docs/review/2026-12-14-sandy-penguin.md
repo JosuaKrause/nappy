@@ -7,10 +7,14 @@ The city's ground is the new, modelled one: sidewalks, curbs, roads, crossings, 
 You found its first pictures good ("Everything else looks good", inbox #2613 in merry-alpaca; that it covers the ground is our reading). Since then three things in it changed, the ones we had named as flaws:
 
 - **The alley** is paved in stones that are warmer and clearly lighter than the road, in the shade too. You had found the old one almost the color of the street (inbox #2451 in bouncy-finch).
-- **A park's paths** go round the trees.
-- **The round place** where they meet lies clear of the sand, and where no room is left for it the paths just cross.
+- **A park's paths** bend round the trees and the benches. No trunk stands on one, though a crown may hang over it.
+- **The round place** where they meet lies clear of the sand and comes in three sizes, the largest that fits. Your first picture had only the largest. One path leads to the playground's sand where there is room for one.
 
-**Is the alley too light or too brown now, and does anything on the ground look wrong while you walk?** One word about one thing is enough.
+![Four whole parks, on the left as they were, on the right with their paths: one block and four blocks of the game's city, then of a city with blocks of 10 by 12 tiles](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/parks.webp)
+
+This is how the parks look now; the park in the first picture above still has the straight paths of an earlier version. Of 140 parks in 40 cities 138 have paths, and all 140 with blocks of 10 by 12. The two without are plain grass, since the smallest round place, about 3 by 2 tiles, finds no room between their trees and the sand.
+
+**Do the paths' bends and the small round places look right? Is the alley too light or too brown now? And does anything on the ground look wrong while you walk?** One word about one thing is enough.
 
 ![The chalk mark, the danger marks, cracks and litter, dusk and the blackout on the new ground](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/what-has-to-read.webp)
 
@@ -19,7 +23,7 @@ You found its first pictures good ("Everything else looks good", inbox #2613 in 
 - the lowered curbs at every corner, with a pale pad of small bumps, and the white bar on the road where a car waits before a crossing;
 - large slabs on the sidewalk in place of small bricks, and rounded corners;
 - her steps in reddish brownstone, where the old ones were yellow; the landing, the side walls and a front garden on each side come with the new fronts;
-- gravel paths in the parks, one in from each side to a round place near the middle where the trees and the sand leave room for one, with dark stones where a path meets the sidewalk. They are 40 pixels wide, which is our pick;
+- gravel paths in the parks, in from the sides to a round place near the middle, with dark stones where a path meets the sidewalk or the sand. They are 40 pixels wide, which is our pick;
 - covers, drains, patches and tar seams in the road;
 - longer yellow dashes, half as many, and two yellow lines down the main road in place of three.
 
