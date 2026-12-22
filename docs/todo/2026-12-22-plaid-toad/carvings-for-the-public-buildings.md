@@ -10,6 +10,10 @@ credelations from the references?" and "You could use ornaments above the portic
 ornaments need a base plate?", "If there were crenellations then they should go around the whole
 roof" and "Let's look at a version without base plates" (inbox #2624 in silver-goose).
 
+**All three sets are approved:** A (the giant heads and the ox skull with garlands and wheels), B
+(the notched edge, the gargoyles and the eagle) and C (the lion heads and the wreaths with shields),
+by "Love all three new porticos plus buildings" (inbox #2624 in silver-goose).
+
 **Open, the player's to pick:** the ornaments over the portico on their base plate, the flat framed
 stone panel behind them, or straight on the brick. They are shown both ways.
 
@@ -18,8 +22,9 @@ stone panel behind them, or straight on the brick. They are shown both ways.
   game's size and twice as large.
 - The faces on the piers or corners, lion heads or gargoyles along the band under the ledge, the
   notched edge, and over the portico a carved relief such as the ox skull between garlands and
-  wheels, shown with and without its base plate. That the notched edge goes round the whole roof is
-  the player's word, not part of the proposal.
+  wheels, shown with and without its base plate. That the notched edge goes round the whole roof,
+  and that a version without the base plate is looked at, are the player's words, not part of the
+  proposal.
 - The second picture of that wall that the player was told of, a large arched window with ornaments
   round it, shown beside the carved one; if it is not drawn, they are told so.
 - Each part's burnt look. With the power out the stone sheds no light.

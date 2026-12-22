@@ -54,7 +54,7 @@ this entry is in pull request #2626, which is open.
 
 **The band `now`** is the filer's proposal; the player named none.
 
-**Proposed, not asked for:** an entry of its own; several sets of ornaments, three of which have
-their yes, so that public buildings differ from each other, not everything on every building; stone
-color and soft contrast; that the pictures are made and shown first and the game draws them once the
+**Proposed, not asked for:** an entry of its own; three sets of ornaments, all of which have their
+yes, so that public buildings differ from each other, not everything on every building; stone color
+and soft contrast; that the pictures are made and shown first and the game draws them once the
 houses wear the new fronts. The plainer alternative is one set, the same on every public building.
