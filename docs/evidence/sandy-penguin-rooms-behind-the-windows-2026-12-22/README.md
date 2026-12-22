@@ -47,6 +47,29 @@ blender --background --factory-startup --threads 8 --python-exit-code 1 --python
 uv run python $here/proper_sheet.py --rooms /tmp/rooms --out /tmp/sheet.png
 ```
 
+### The same rooms with a flatter look in
+
+`third-flatter-look.png` has the same four models, nothing in them moved, once as the game's camera sees them, 40 degrees down, and once with a
+flatter look into the room: 20 degrees down, the pick, and 10. Wall, frame, sill, bars and what the glass mirrors are under the game's
+camera everywhere; each point of a pane shows what lies behind it for the flatter eye. Under them is a front of three floors both
+ways, put together by `flatter_sheet.py` and no capture of a run; the curtains over its door are the family's.
+
+- **40 degrees** shows the floor and what stands on it, never a wall behind it.
+- **20 degrees** shows the back wall over the furniture that stands before it: the television's light lies on the wall over the rug, the bed
+  stands under its wall, the kitchen has its doorway and a strip of floor. The kitchen's sink is nearly out of sight.
+- **10 degrees** shows mostly the back wall alone, so the bedroom and the kitchen are a plain lit field.
+- 10 degrees up, as from the sidewalk to a higher floor, was rendered once and is not on the sheet: wall, and over it a strip of ceiling.
+
+A flatter look than the camera's is not what the camera would see: it is a choice of the drawing. No lamp and no television's screen is seen at
+20 or 10 degrees either. Made from e256c9ba2699299df9f0326fc6d38cd4e9638657 (`refs/pull/2629/head`), whose windows at 40 degrees are the
+same bytes as those of the sheet before.
+
+```bash
+here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
+blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/flatter.py -- --out /tmp/flatter --down 20 10 --card
+uv run python $here/flatter_sheet.py --rooms /tmp/flatter --out /tmp/sheet.png
+```
+
 ## The looks
 
 | Kind | Looks | Which are new |
