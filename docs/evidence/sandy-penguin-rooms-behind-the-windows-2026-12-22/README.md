@@ -19,12 +19,57 @@ costs, below, is worked out and not measured.
 | `second-front.png`, `second-front-twice.png` | A front of three floors, every lamp off, the house door's too, and under it with half its windows lit. The second column from the west is kitchens and the third bathrooms on every floor; the others change more |
 | `front-moving.gif` | The half lit front for 12 seconds, twice as large: a television, curtains in a draft, a light that goes on, a cat's tail |
 
-## Four rooms modelled whole
+## Four rooms modelled whole, and how one looks into them
+
+Three sheets, one after the other: `third-four-whole-rooms.png`, `third-flatter-look.png` and, the current one,
+`fourth-back-walls.png`. **None of the four rooms is installed.**
+
+### The back walls
+
+The player took the look of 20 degrees and asked whether one would not see the back wall too (inbox #2645). `fourth-back-walls.png` has the four rooms
+with their front walls taken away, each one's window lit and dark before and after, four times as large and at the game's size, the
+second window of the two wide rooms, and a front of three floors before and after. The front is put together from the pictures and is no capture of a run.
+
+At 20 degrees a window shows the back wall from the floor to between 1.1 and 1.6 m, by how deep the room is. What makes it read as a wall:
+
+- **Light.** A room has finer steps of light than a front, with darker ones below, and weaker lamps, so that a wall is brighter near the lamp and
+  falls off into its corners. Before, every wall in lamplight stood on the highest step.
+- **Hallways nobody has lit**, darker than the room, so that a doorway has its frame.
+- **Lines** where wall meets wall, where the skirting meets wall and floor, and a skirting 16 cm high in a color of its own; the shut door's panels are darker.
+- **What a real room has on that wall**, all at true size. No photo found in `docs/reference/` shows the inside of an apartment, so these are what is usual in one:
+
+| Room | What was added or moved, and why it is there | Seen through the window |
+|---|---|---|
+| Kitchen | boarding a meter high in the cupboards' paint; a low cupboard between door and refrigerator with three tins on it; a calendar and a clock over it. The door stands further west, where one walks in beside the table | the dark doorway and its frame, cupboard, tins, the calendar's lower edge; not the clock |
+| Bathroom | the white tiles go round the back wall too, under a dark band; two towels on a rail a step from the sink, where one rail stood behind the tub. The door stands further west, past the tub's end | the door, the towels, tiles and band, over the frosted sash |
+| Living room | a wide picture between the lamp in the corner and the shelves, and a small one by the door; the shelves stand 16 cm further west | the television's light on the wall, the skirting, the shelves; neither picture, they hang over what one sees |
+| Bedroom | a low case of books behind the bed with a picture over it; the chest of drawers and its mirror stand nearer to the door | picture, books, bed; from the other window the doorway, the chest and an edge of the mirror's frame |
+
+**One look for every floor.** `fourth-upper-floor.png` has the front once with 20 degrees everywhere and once with 10 on its upper floor, as from
+further below. Side by side the 10 degrees lose the floor and the bed and look like another kind of house, so 20 stays for all.
+
+**What looks weak:** with the lamps off the back walls are told by their furniture more than by themselves, least in the living room, and behind a ground
+floor's bars little of any room is left.
+
+`PartWithRoom` in `kit.py` of `azure-lynx-all-the-fronts-2026-12-19` renders a window this way for whichever room it is given. Three installed pictures rendered
+again with that `kit.py` are the same bytes, and so are eight of the new windows rendered twice. Made from eae628f420f9befb88684d95395648045ac8a0bd (`refs/pull/2629/head`), and "before" from
+b4d78857e96ebb2a89e7b605a79b7e2e76b25a0b by its `flatter.py`, its pictures renamed without their `_20`:
+
+```bash
+here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
+blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/proper_rooms.py -- --out /tmp/rooms --bars --card
+blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/proper_rooms.py -- --out /tmp/ten --down 10 --windows --bars --samples 24 --card
+uv run python $here/back_wall_sheet.py --before /tmp/before --rooms /tmp/rooms --out /tmp/sheet.png
+uv run python $here/back_wall_sheet.py --before /tmp/before --rooms /tmp/rooms --higher /tmp/ten --out /tmp/upper.png
+```
+
+### The four rooms, first
 
 The player turned down the rooms and the movements below, since things stood behind the glass to be seen, and asked for a proper room to be
 modelled first (inbox #2633). `third-four-whole-rooms.png` shows four such rooms, for them to judge before more are made:
 each room with its front wall, its curtains and its ceiling taken away, and beside it its window lit and dark, four times as large
-and at the game's size. **None of the four is installed**: the pictures in `art/illustrated/house-fronts/` are those of `rooms.py`.
+and at the game's size. The pictures in `art/illustrated/house-fronts/` are those of `rooms.py`. What this
+part and the next say of the rooms is how they stood on those two sheets, before their back walls were worked on.
 
 | Room | Size | Where things stand | What the window shows |
 |---|---|---|---|
@@ -39,7 +84,7 @@ glass mirrors the street and no sky. The frosted pane has one color with the lam
 renderer gives a thing one color. The rooms seen whole are finer than anything the game draws.
 
 Made with Blender 5.2.5 LTS from 379fa1b5fb5734cc06e3533c2da8598b99616e2b (`refs/pull/2629/head`); rendered twice, the eight windows were the
-same bytes.
+same bytes. The scripts are those of that commit.
 
 ```bash
 here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
@@ -62,7 +107,8 @@ ways, put together by `flatter_sheet.py` and no capture of a run; the curtains o
 
 A flatter look than the camera's is not what the camera would see: it is a choice of the drawing. No lamp and no television's screen is seen at
 20 or 10 degrees either. Made from e256c9ba2699299df9f0326fc6d38cd4e9638657 (`refs/pull/2629/head`), whose windows at 40 degrees are the
-same bytes as those of the sheet before.
+same bytes as those of the sheet before; `flatter.py` and `flatter_sheet.py` are in
+that branch at b4d78857e96ebb2a89e7b605a79b7e2e76b25a0b and no longer here.
 
 ```bash
 here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
