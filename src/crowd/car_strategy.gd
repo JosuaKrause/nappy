@@ -1323,9 +1323,11 @@ func join_the_back_of_the_queue() -> void:
 		_go_back_to(GiveWay.stop_line(edge * direction - nose - braking_distance(_mover.speed())))
 
 ## Puts this car `at` along its queue (`LaneMover.queue_position()`), unless that is ground it could not
-## have driven onto.
+## have driven onto, and **never ahead of where it was put**: it was rolled at the edge of the field, out of her
+## view, and nothing may appear in it. The last car of a lane stands anywhere along it, on her screen included, so
+## where a junction box is why the roll was refused, the place behind that car can be ahead of the roll.
 func _go_back_to(at: float) -> void:
-	var target := at * _lane.direction()
+	var target := minf(at, _mover.queue_position()) * _lane.direction()
 	var across := _lane.position_across()
 	var probe := Vector2(across, target) if _lane.is_vertical() else Vector2(target, across)
 	if not cannot_go_on(_lane.is_vertical(), _map.world_to_tile(probe)):

@@ -1,6 +1,6 @@
 extends RefCounted
 ## The lane mover's recycle (`LaneMover`, which every crowd body is), for a walker, and for the car's
-## record of the junction box it lands in and its keeping out of one it could not leave. A recycle is the
+## record of the junction box it lands in and its keeping out of one it could not leave, and for the field's edge a car comes in at. A recycle is the
 ## mover asking the walker's strategy it is composed of (`WalkerStrategy`) for a lane and placing the
 ## body by the answer, so the two are the part under test together: the heading is the strategy's
 ## roll, and where it comes in is the mover's.
@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
 	_test_a_recycled_car_records_the_box_it_holds(t)
 	_test_a_recycled_car_is_not_put_into_a_box_behind_a_queue(t)
+	_test_a_recycled_car_never_comes_in_ahead_of_the_fields_edge(t)
 
 ## **A recycled walker is a fresh person walking in from the edge of the field**: each recycle rolls
 ## its lane again, so over the recycles of one seeded walker it comes in along both axes and both
@@ -150,4 +151,42 @@ func _test_a_recycled_car_is_not_put_into_a_box_behind_a_queue(t: TestRunner) ->
 		in_a_box += int(car.box_held().z != 0)
 	t.check(in_a_box == 0, "over %d recycles behind queues none comes in holding a box (%d did)"
 			% [CAR_RECYCLES, in_a_box])
+	car.free()
+
+## **A recycled car never comes in ahead of the edge of the field**, which is out of her view: with one car in the
+## middle of every lane, far ahead of that edge, and every box held by a crossing car, the roll can be refused while
+## the place behind that car is on her screen. Each recycle comes in at the edge or behind it.
+func _test_a_recycled_car_never_comes_in_ahead_of_the_fields_edge(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var middle := map.world_size() * 0.5
+	var one_each := {}
+	var held := {}
+	for vertical: bool in [true, false]:
+		for corridor in 9:
+			for box in 9:
+				held[Vector2i(corridor, box)] = LaneMover.HOLDS_NORTH_SOUTH | LaneMover.HOLDS_EAST_WEST
+			for direction: float in [1.0, -1.0]:
+				var lane := CrowdLanes.road_lane(Lattices.game().streets(vertical), direction)
+				one_each[LaneMover.make_lane_key(vertical, corridor, lane, direction)] = \
+						PackedFloat32Array([(middle.y if vertical else middle.x) * direction])
+	var index := TrafficIndex.new()
+	var field := CrowdField.new(map, middle)
+	var car := CrowdAgent.new()
+	car.setup(CrowdAgent.Kind.CAR, map, field, 7, 0.0)
+	car.use_crowd_parts(index, null, null, null)
+	var ahead := 0
+	var furthest := -INF
+	for i in CAR_RECYCLES:
+		index.rebuild(one_each.duplicate(true))
+		index.rebuild_boxes(held)
+		car.lane().be_recycled()
+		var bounds := field.along_bounds(car.lane().is_vertical())
+		var edge := bounds.x if car.lane().direction() > 0.0 else -bounds.y
+		var past := car.queue_position() - edge
+		ahead += int(past > 0.5)
+		furthest = maxf(furthest, past)
+	t.check(ahead == 0, "over %d recycles none comes in ahead of the field's edge (%d did, the furthest by %.0f px)"
+			% [CAR_RECYCLES, ahead, furthest])
 	car.free()

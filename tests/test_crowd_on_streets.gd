@@ -5,7 +5,7 @@ extends "res://tests/crowd_street_rig.gd"
 ## not depend on which): the day's start putting the lights back to the top of their cycle, a
 ## junction's right of way going to the nearest car, a car striking and sounding its horn only for
 ## somebody on the carriageway and sounding nothing as it rolls to a stand, a car crediting its leader's speed when it asks whether it may enter a
-## box, the last car of a queue stopping short of a box, a car let into one being counted in it, a car's caret reaching the whole impact horizon, and a turning car's landing being booked in
+## box, the last car of a queue stopping short of a box and letting the crossing street by, a car let into one being counted in it, a car's caret reaching the whole impact horizon, and a turning car's landing being booked in
 ## the index for the cars that step before it.
 ##
 ## The crowd is a real `Crowd` on that map in a bare world (`crowd_street_rig.gd`'s way of building
@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t)
 	_test_a_car_may_follow_a_moving_leader_into_a_box(t)
 	_test_the_last_car_of_a_queue_stops_before_the_box(t)
+	_test_a_car_with_no_room_beyond_the_box_keeps_nobody_waiting(t)
 	_test_a_car_let_into_a_box_is_counted_for_whoever_is_put_down(t)
 	_test_a_car_foresees_her_anywhere_within_the_horizon(t)
 	_test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t)
@@ -307,6 +308,39 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 	var along := last.position.dot(way)
 	free_crowd(crowd)
 	return Vector2(along + Tuning.CAR_STRIKE_HALF_LENGTH - near, along - Tuning.CAR_STRIKE_HALF_LENGTH - far)
+
+## **A car held at an empty box by a queue beyond it takes no right of way**: one car stands for a figure past a box no
+## light decides, the next one waits at the box's line behind it, and a car that comes up later on the crossing street,
+## further off all the way to its own line, drives through.
+func _test_a_car_with_no_room_beyond_the_box_keeps_nobody_waiting(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := a_crowd(t, map)
+	var up := Lattices.up()
+	var across := Lattices.across()
+	var box := _box_of(3, 3)
+	var line := CrowdLanes.lane_centre(up, 3, CrowdLanes.road_lane(up, 1.0))
+	var figure := MoveProposal.new()
+	figure.use_body_radius(12.0)
+	figure.be_walked_round(true)
+	var past := 50.0
+	var stands := Vector2(line, box.end.y + past + Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK + 12.0)
+	map.list_move(figure, stands + Vector2.DOWN * 6.0)
+	a_car_at(crowd, Vector2(line, box.end.y + past), Vector2.DOWN)
+	var held := a_car_at(crowd, Vector2(line, box.position.y - 90.0), Vector2.DOWN)
+	var lane := CrowdLanes.lane_centre(across, 3, CrowdLanes.road_lane(across, -1.0))
+	var crossing := a_car_at(crowd, Vector2(box.end.x + 400.0, lane), Vector2.LEFT)
+	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
+	var furthest_in := -INF
+	for frame in 900:
+		crowd.step(STEP)
+		if frame == 1:
+			figure.place(stands)
+		furthest_in = maxf(furthest_in, held.position.y + Tuning.CAR_STRIKE_HALF_LENGTH - box.position.y)
+	t.check(furthest_in <= 0.0, "the car with no room beyond the box waits at its line (nose %.0f px in)" % furthest_in)
+	t.check(crossing.position.x + Tuning.CAR_STRIKE_HALF_LENGTH < box.position.x,
+			"and the car on the crossing street has driven through (its tail %.0f px past the box)"
+			% (box.position.x - crossing.position.x - Tuning.CAR_STRIKE_HALF_LENGTH))
+	free_crowd(crowd)
 
 ## **A car that is let into a box is counted in it for whoever is put down that frame**: with two cars coming to one
 ## box and neither in it yet, the index a placement reads refuses the box across the nearer one's way, which drives
