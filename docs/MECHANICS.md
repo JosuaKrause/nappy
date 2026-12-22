@@ -383,8 +383,8 @@ This makes the walk home a real second act rather than a victory lap.
 | --- | --- |
 | Walk speed | `124.2 px/s` |
 | Run speed | `226.8 px/s` |
-| Acceleration | `1276 px/s²` |
-| Friction (deceleration) | `1640 px/s²` |
+| Acceleration | `945 px/s²` |
+| Friction (letting go, or steering back the way she came) | `1640 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
 **The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it
@@ -1482,7 +1482,7 @@ Two rules answer it, and they are the same rule twice: the contract restated as 
 **A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where
 he may be put down**: `PursuitSpec.least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what
 she walks in her `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him
-(`WALK_SPEED² / (2 × ACCELERATION)`), 139px for the robber's 38px lunge. The vehicle that lets him out
+(`WALK_SPEED² / (2 × FRICTION)`), 138px for the robber's 38px lunge. The vehicle that lets him out
 does not stop while a place he may get out is nearer her (`EventInvestigation`), and
 `Tuning.validate_pursuit()` refuses a copy that keeps less or whose notice ends before she can be running
 away. It is priced for her walking at him; her running at him is the case it does not price, as
@@ -1528,7 +1528,7 @@ against 59 — rather than a discount.
 **The open question is the window at the lunge**, which the table puts between 0.2s and 0.25s. She is
 walking *into* the thing at that instant, so the gap closes at its chase speed plus `WALK_SPEED` and the
 stand-off is worth about a third of the `PURSUIT_REACTION` it was bought with; reversing a walk into
-a run costs another 0.28s on top. A player answers during the **telegraph**, where the dog is
+a run costs another 0.32s on top. A player answers during the **telegraph**, where the dog is
 visible and closing for two and a half seconds, so the lunge is the worst case rather than the
 expected one — but the worst case is what a contract is for. Widening it means widening the
 stand-off, and a stand-off much past 180px is a dog that visibly reverses away from her through its

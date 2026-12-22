@@ -138,7 +138,7 @@ func _test_a_departure_and_a_finish_are_phases(t: TestRunner) -> void:
 	instance.free()
 
 ## **A telegraph is a promise about the clock, not the phase.** The day-3 lesson dog spends its
-## 4.5s telegraph closing on her; once it is 1.5s in (`Tuning.PURSUIT_MIN_NOTICE`), running for
+## 4.5s telegraph closing on her; once it is 1.25s in (`EventPursuit.HOLDS_ON_FOR`), running for
 ## `Tuning.PURSUIT_SHAKEN_OFF` shakes it off and it trots away while its telegraph is still running.
 ## It goes on answering `is_telegraphing()` until its clock runs out, as everything that reads it —
 ## the alert over her head, `event_activated`, its pictures — has always seen it.

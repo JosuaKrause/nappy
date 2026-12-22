@@ -5,7 +5,7 @@ extends EventBehaviour
 ## notice along a clear line, its body is clear of every junction box, **it and the men it lets
 ## out would stand whole in her view** (`Figure.would_stand_in_her_view()`), **no place they may
 ## get out is nearer her than their least gap**, where their row keeps one
-## (`Figure.would_let_its_men_out_clear_of_her()`: the unmarked van's, 139px), **and, for a van whose man takes
+## (`Figure.would_let_its_men_out_clear_of_her()`: the unmarked van's, 138px), **and, for a van whose man takes
 ## a passer-by, one is in reach of where he gets out** (`Figure.has_someone_to_take()`); and it owes those men.
 ## A vehicle held by the gap stops on the first frame she is further than the gap from every one of those
 ## places, ahead of it or past it; a van that takes a passer-by drives on by while nobody is in reach and

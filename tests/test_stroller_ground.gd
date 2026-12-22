@@ -39,7 +39,7 @@ func _hold(keys: Array) -> void:
 			Input.action_release(key)
 
 ## **The same walk on both**: hers under a rule of 1 and 1, and the walk in plain px, her velocity moved toward the
-## pressed way at `Tuning.ACCELERATION` and to a stand at `Tuning.FRICTION` with no ground asked. The same place, the same velocity and
+## pressed way and to a stand as quickly as `Tuning.quickness()` says, with no ground asked. The same place, the same velocity and
 ## the same speed, to the bit, on every tick of a walk with turns, diagonals, a run and stands in it.
 func _test_with_both_shares_at_one_she_walks_in_plain_px(t: TestRunner) -> void:
 	var rig := _rig(t, GroundRules.plain())
@@ -53,8 +53,7 @@ func _test_with_both_shares_at_one_she_walks_in_plain_px(t: TestRunner) -> void:
 		var speed := Tuning.RUN_SPEED if &"run" in leg else Tuning.WALK_SPEED
 		var after_a_tick := func(_ran: int) -> void:
 			var velocity: Vector2 = plain.velocity
-			velocity = velocity.move_toward(pressed * speed, Tuning.ACCELERATION * tick) if pressed != Vector2.ZERO \
-					else velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * tick)
+			velocity = velocity.move_toward(pressed * speed, Tuning.quickness(velocity.dot(pressed), pressed.length()) * tick)
 			plain.velocity = velocity
 			plain.at += velocity * tick
 			plain.ticks += 1

@@ -11,7 +11,7 @@ extends RefCounted
 ## **What a walk is.** The real escape van, whose man comes for her, is sent down the lane toward her from
 ## out of her view; she walks toward it at `Tuning.WALK_SPEED` (or runs at `Tuning.RUN_SPEED` for the
 ## running-at-him answer) through its arrival and stop and his raised-hand second; when the hand goes up she
-## reacts after `reaction` seconds and turns into a run away from him under `Tuning.ACCELERATION`, a real
+## reacts after `reaction` seconds and turns into a run away from him under `Tuning.quickness()`, a real
 ## `Baby` on a real `Stroller` stepped on real physics ticks and charged by the van's and the man's own fields.
 ## The badge's second is not played: the van starts in its lane with her at her place.
 ##
@@ -178,7 +178,7 @@ func _street_walk(t: TestRunner, vertical: bool, along: float, answer: Answer, r
 				and not man.is_on_its_way_out():
 			var away := 1.0 if (her - man.global_position).dot(axis) >= 0.0 else -1.0
 			wanted = away * Tuning.RUN_SPEED
-		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.ACCELERATION * dt)
+		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.quickness(float(state["speed"]), wanted) * dt)
 		her += axis * float(state["speed"]) * dt
 		state["her"] = her
 		rig.global_position = her

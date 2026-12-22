@@ -13,14 +13,22 @@ const WALK_SPEED := 124.2
 ## How fast she runs: 1.83 times her walk. *(PLAYTEST-27: "there should only ever be one speed (plus a second via
 ## running)".)*
 const RUN_SPEED := 226.8
-## How quickly she gets up to speed and comes to a stand, in px a second each second: a walk from standing in
-## 0.10 s, and round from a walk into a run the other way in 0.28 s, which every chase's answer is counted with.
-## **What counts is the ground a change of pace takes**, 6 px up to a walk or down from one and 20 up to a run: what
-## comes at her closes at a multiple of her speeds, so a turn that takes more ground is a late answer that is caught.
-const ACCELERATION := 1276.0
+## How quickly she gets up to speed, in px a second each second: a walk from standing in 0.13 s. In proportion to her
+## speeds, so a tap of a key moves her as many of the city's tiles as its length says and no more.
+const ACCELERATION := 945.0
+## How quickly she slows, in px a second each second, whether she lets go or is steered back the way she came
+## (`quickness()`): down from a walk in 0.08 s, and round from a walk into a run the other way in 0.32 s, which every
+## chase's answer is counted with. **What counts here is the ground it takes**, 5 px from a walk: what comes at her
+## closes at a multiple of her speeds, so a turn that takes more ground is a late answer that is caught.
 const FRICTION := 1640.0
 ## Below this speed the player counts as idle (sleepiness drains).
 const IDLE_SPEED_THRESHOLD := 12.0
+
+## How quickly her speed changes, in px a second each second, while she goes at `going` along the way she is steered
+## and is steered at `wanted` along it: she slows by `FRICTION` with nothing pressed or going against her steering, and
+## speeds up by `ACCELERATION`.
+func quickness(going: float, wanted: float) -> float:
+	return FRICTION if is_zero_approx(wanted) or going * wanted < 0.0 else ACCELERATION
 
 # ------------------------------------------------------------- sleepiness ---
 
@@ -959,7 +967,7 @@ const PURSUIT_MIN_NOTICE := 1.5
 ## **Stated over the player, not over the gap**, and the two are not the same rule in a real street.
 ## The same idea as geometry — *the gap has been opening for this long* — is unusable: a run opens
 ## the gap at 51px/s against the day-3 dog, less than a pixel a frame, so anything that momentarily
-## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.28s the
+## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.32s the
 ## about-turn itself takes. The dog then goes on chasing somebody who is visibly sprinting, which is
 ## the one outcome that makes the mechanic unteachable.
 ##

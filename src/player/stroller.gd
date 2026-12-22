@@ -564,13 +564,15 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 ## **Her velocity as seen, one tick of `delta` on from `from`**: toward `heading`, her steering, at `speed` px of ground
-## a second, by `Tuning.ACCELERATION`, or toward standing with no heading, by `Tuning.FRICTION`. She goes the way she is
+## a second, or toward standing with no heading, as quickly as `Tuning.quickness()` says. She goes the way she is
 ## steered on the screen, and speeds up, goes and slows over the ground she covers (`travel`, `GroundRule.travel()`), so
 ## up the screen she is seen to go slower by the share of speeds and takes as long to get there. What a movement script's
 ## plan works her walk out by too (`WalkPlan`).
 static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
-	var rate := Tuning.ACCELERATION if heading != Vector2.ZERO else Tuning.FRICTION
-	return travel.seen(travel.of_seen(from).move_toward(travel.of_seen(travel.step(heading, speed)), rate * delta))
+	var going := travel.of_seen(from)
+	var wanted := travel.of_seen(travel.step(heading, speed))
+	var rate := Tuning.quickness(going.dot(wanted), speed)
+	return travel.seen(going.move_toward(wanted, rate * delta))
 
 ## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between
 ## two ticks and the picture of her step goes with the ground she is drawn on

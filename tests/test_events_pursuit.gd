@@ -132,15 +132,14 @@ func _answer_rig(def: EventDef, reaction: float) -> Dictionary:
 	var speed := -Tuning.WALK_SPEED
 	var elapsed := 0.0
 	var since_the_lunge := INF
-	var result := {"caught": false, "closest": INF, "running": 0.0, "lunged_at": INF}
+	var result := {"caught": false, "closest": INF, "running": 0.0}
 	while elapsed < 14.0 and not instance.is_on_its_way_out() and not result["caught"]:
 		if not instance.is_telegraphing() and not instance.is_waiting() and since_the_lunge == INF:
 			since_the_lunge = 0.0
-			result["lunged_at"] = elapsed
 		var wanted := -Tuning.WALK_SPEED
 		if since_the_lunge != INF and since_the_lunge >= reaction:
 			wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
 		if speed > Tuning.WALK_SPEED:
 			result["running"] = float(result["running"]) + STEP
 		her.x += speed * STEP
@@ -355,7 +354,7 @@ func _test_a_pursuer_leaves_room_to_answer(t: TestRunner) -> void:
 ## The three walks above hold a constant speed from the first frame, and all three passed while a
 ## player was reporting the encounter as unplayable — because nobody can turn round in nought
 ## seconds and nothing said she had to. Reversing a walk into a run takes
-## `(WALK_SPEED + RUN_SPEED) / ACCELERATION` = 0.28s, and the thing keeps coming through all of it.
+## `WALK_SPEED / FRICTION + RUN_SPEED / ACCELERATION` = 0.32s, and the thing keeps coming through all of it.
 ##
 ## What is asserted is the shape rather than any one number: **it can be answered, answering sooner
 ## costs strictly less, and doing nothing still loses.** The cost is bounded by
@@ -388,12 +387,10 @@ func _test_the_answer_is_priced_by_how_soon_it_is_given(t: TestRunner) -> void:
 				"and answering it clears the %.0fpx that ends the day by %.0fpx"
 				% [def.core_within(), at_once["closest"] - def.core_within()])
 
-		# The price is the about-turn plus being visibly outrun, or what is left of the notice it gives up no
-		# sooner than (`Tuning.PURSUIT_MIN_NOTICE` from when it is made) where that is longer, and nothing else. A
-		# chase that ran its clock however well it was played would cost `PURSUIT_TIME` here instead.
-		var turn := (Tuning.WALK_SPEED + Tuning.RUN_SPEED) / Tuning.ACCELERATION
-		t.check(at_once["running"] < maxf(Tuning.PURSUIT_SHAKEN_OFF + turn,
-				Tuning.PURSUIT_MIN_NOTICE - at_once["lunged_at"]),
+		# The price is the about-turn plus being visibly outrun, and nothing else. A chase that ran
+		# its clock however well it was played would cost `PURSUIT_TIME` here instead.
+		var turn := Tuning.WALK_SPEED / Tuning.FRICTION + Tuning.RUN_SPEED / Tuning.ACCELERATION
+		t.check(at_once["running"] < Tuning.PURSUIT_SHAKEN_OFF + turn + 0.5,
 				"and it costs %.1fs of running rather than the %.1fs chase"
 				% [at_once["running"], def.lasts_for()])
 		t.check(at_once["running"] * Baby.EXCITEMENT_FROM_RUNNING < Tuning.METER_MAX * 0.3,
@@ -938,9 +935,9 @@ func _run_inside_the_warning_rig(t: TestRunner, def: EventDef) -> Dictionary:
 	var elapsed := 0.0
 	while elapsed < 10.0 and not instance.is_gone() and not result["caught"]:
 		if noticed_for >= 0.0 and noticed_for < 0.5:
-			speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.ACCELERATION * STEP)
+			speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(speed, Tuning.RUN_SPEED) * STEP)
 		else:
-			speed = move_toward(speed, 0.0, Tuning.ACCELERATION * STEP)
+			speed = move_toward(speed, 0.0, Tuning.quickness(speed, 0.0) * STEP)
 		her.x += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		if instance_where.is_running():
@@ -1022,7 +1019,7 @@ func _standing_rig(t: TestRunner, def: EventDef, player_speed: float, reaction :
 	while elapsed < seconds and not instance.is_gone() and not instance.is_on_its_way_out() \
 			and not result["caught"]:
 		if since_the_lunge != INF and since_the_lunge >= reaction:
-			speed = move_toward(speed, then_speed, Tuning.ACCELERATION * STEP)
+			speed = move_toward(speed, then_speed, Tuning.quickness(speed, then_speed) * STEP)
 		if stop_at >= 0.0 and speed < 0.0 \
 				and instance.global_position.distance_to(her) + speed * STEP <= stop_at:
 			speed = 0.0
@@ -1327,7 +1324,7 @@ func _test_a_late_notice_is_answered_by_his_warning(t: TestRunner) -> void:
 			var caught := false
 			while elapsed < 8.0 and not caught and not instance.is_gone():
 				if answer == "run" and elapsed >= 0.3:
-					speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.ACCELERATION * STEP)
+					speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(speed, Tuning.RUN_SPEED) * STEP)
 				her += Navigator.new(map).step(her, d1 * speed * STEP, Mover.lattice())
 				instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 				instance.step(STEP)
@@ -1486,7 +1483,7 @@ func _sampled_line_is_walkable(map: CityMap, from: Vector2, to: Vector2, per_px 
 ## from 38px and whose catch is 26px, is priced from his lunge as every distance rule he has is, so
 ## a gap priced from his catch is too small for him. His notice lasts until she can be running away
 ## from a walk toward him. And the contract is walked, not asserted: she walks straight at him, reacts
-## `PURSUIT_REACTION` after his hand goes up, and has to brake and turn under `Tuning.ACCELERATION`;
+## `PURSUIT_REACTION` after his hand goes up, and has to brake and turn under `Tuning.quickness()`;
 ## from his least gap he never comes within his lunge of her and never catches her, while from a third
 ## of it the same answer is caught.
 func _test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t: TestRunner) -> void:
@@ -1531,7 +1528,7 @@ func _answer_a_man_put_down(man: EventDef, gap: float, reaction: float) -> Dicti
 	var result := {"caught": false, "closest": INF}
 	while elapsed < 8.0 and not instance.is_gone() and not result["caught"]:
 		var wanted := Tuning.RUN_SPEED if elapsed >= reaction else -Tuning.WALK_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
 		her.x += speed * STEP
 		man_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)

@@ -621,7 +621,7 @@ sets what the warning is:
    **Baiting is the answer the warning offers**: she steps in, waits for the hand to go up, and
    steps back out, or stands until it charges and runs. Walked on the real instance at 60Hz
    (`tests/probes/charger_warning.gd`, her reaction 0.3s, her speed changing at
-   `Tuning.ACCELERATION`), with the warning and radii the game ships (`EventCatalogue.CHARGER_WARNING`,
+   `Tuning.quickness()`), with the warning and radii the game ships (`EventCatalogue.CHARGER_WARNING`,
    1.75s, shorter than the 2s the player found too long, and every charger's radius a quarter
    wider than it is written, `EventCatalogue.CHARGER_REACH`, past the 180px the player found way
    too small, curly-moose #803). "Seen late" is a walker he first sees just outside his

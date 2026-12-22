@@ -1258,7 +1258,7 @@ const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
 ## escape van (whose man comes for her) is sent down the lane toward her from out of her view at each of three
 ## places she can be along the block, and she walks toward it at `WALK_SPEED` through its arrival, its stop
 ## and the raised-hand second; when his hand goes up she reacts after 0 s and after
-## `PursuitSpec.PURSUIT_REACTION`, turning into a run under `Tuning.ACCELERATION`, with a real `Baby` on her
+## `PursuitSpec.PURSUIT_REACTION`, turning into a run under `Tuning.quickness()`, with a real `Baby` on her
 ## real `Stroller` stepped on real physics ticks and charged by the van's and the man's fields. The badge's
 ## second is not played: the van starts in its lane with her at her place.
 ##
@@ -1408,7 +1408,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 				and not man.is_on_its_way_out():
 			var away := 1.0 if (her - man.global_position).dot(axis) >= 0.0 else -1.0
 			wanted = away * Tuning.RUN_SPEED
-		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.ACCELERATION * dt)
+		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.quickness(float(state["speed"]), wanted) * dt)
 		her += axis * float(state["speed"]) * dt
 		state["her"] = her
 		rig.global_position = her
