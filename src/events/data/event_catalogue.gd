@@ -156,6 +156,12 @@ const MASKED_MAN_REACH := 28.0
 ## in minty-dolphin), and wider than she can get from the middle of a flight, 11.5px of play either side
 ## of it, so nobody stands aside on the stairs and lets him by.
 const MASKED_PURSUER_CATCH := 23.5
+## How fast the masked man on the escape's stairs runs down them, in px/s: a walker is caught on every
+## line she can take from the doorway to the lobby's door, on the quickest of them a tenth of a second
+## before she is there, and a run (`Tuning.RUN_SPEED`) is a fifth faster than he is. A faster man gives
+## her no more time to react, since how long she may stand and still get down in a run is the difference
+## between the quickest walk and her run (`tests/probes/escape_stairwell_guard_trigger.gd`).
+const MASKED_PURSUER_SPEED := 140.0
 ## How far from where the masked man starts, the top landing, she is in the doorway in the middle of
 ## his stairs, in px: the straight line, measured on the building (`tests/test_building_plan.gd`
 ## compares the two). What his warning is counted from (`EventDef.warning_time()`).
@@ -3445,7 +3451,7 @@ func _impact_crater() -> EventDef:
 ## A masked man running down the stairs after her: *"second you enter in the middle and the man chases
 ## from the top floor"* (inbox #2568).
 ##
-## **Mobile, not a pursuer (`EventDef.pursues()`)**: he runs a line, from the top landing by way of the
+## **Mobile, not a pursuer (`EventDef.pursues()`)**: he runs a line, from the top landing past the
 ## doorway she came out of to the lobby's landing (`InteriorMapPlan.run_down_the_stairs()`), and a flight
 ## leaves no room beside it. So the answer is speed, down to the lobby's door: she has to run to the
 ## door (inbox #764 in minty-lemur). A pursuer would be shaken off by the third of a second of running
@@ -3465,9 +3471,7 @@ func _masked_pursuer() -> EventDef:
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.field(FieldSpec.of(18.0, MASKED_MAN_REACH, 120.0))
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).warned_first())
-	# **The fastest anything on foot may come and still lose to a run**, since her walk from the doorway
-	# to the lobby's door takes 4.3s and he has two flights to come down in it.
-	row.route(RouteSpec.at(Tuning.pursuit_speed_ceiling()))
+	row.route(RouteSpec.at(MASKED_PURSUER_SPEED))
 	# How she and he fare on the escape as built is measured, not derived
 	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
 	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds

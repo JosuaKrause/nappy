@@ -13,15 +13,21 @@ extends RefCounted
 ## steps onto the first floor's right door, stands on it for the door's fade to black
 ## (`InteriorScene.FADE_SECONDS`), and is put down in the doorway on the stairs, where the clock starts.
 ##
-## A line is `STAIRS <line> <how> | <outcome> at <t>s | closest <d>px`: the lines are the row of the landing
-## she turns onto the flight at and what she holds there; `walk` walks all the way, `run after D` stands
-## in the doorway for D seconds and then runs all the way, `walk D then run` walks for D seconds first,
-## `stand` never leaves the doorway, and `back after D` walks down for D seconds and then back up to the
-## doorway. The catch is `EventCatalogue.MASKED_PURSUER_CATCH`.
+## A line is `STAIRS <line> <how> D | <outcome> at <t>s | closest <d>px`, `t` from the moment she is put
+## down: the lines are the row of the landing she turns onto the flight at and what she holds there;
+## `walk` walks all the way, `run after D` stands in the doorway for D seconds from the moment the door's
+## picture is fully there (`InteriorScene.FADE_SECONDS` after she is put down) and then runs all the way,
+## `walk then run D` walks for D seconds first, `wrong flight then run D` stands the same D seconds, walks
+## half a second up the flight he comes down and then turns and runs, `stand` never leaves the doorway,
+## and `back after D` walks down for D seconds and then back up to the doorway. The catch is
+## `EventCatalogue.MASKED_PURSUER_CATCH`. She holds on to her line's keys through the lobby door's fade to
+## black, during which she still stands on the stairs, and `closest` counts it.
 
 const BuildingEvents := preload("res://tests/building_events.gd")
 const StrollerSteer := preload("res://tests/probes/stroller_velocity_step.gd")
 const TICK := 1.0 / 30.0
+## How long `wrong flight then run` walks up the flight he comes down, in seconds.
+const WRONG_FOR := 0.5
 const LINES := {
 	"left-10": [10, ["move_left"]],
 	"left-11": [11, ["move_left"]],
@@ -38,10 +44,12 @@ func run(t: TestRunner) -> void:
 		if only != "" and line != only:
 			continue
 		await _case(t, line, "walk", 0.0)
-		for i in 7:
-			await _case(t, line, "run after", 0.2 * i)
+		for i in 13:
+			await _case(t, line, "run after", 0.1 * i)
 		for i in 7:
 			await _case(t, line, "walk then run", 0.5 * i)
+		for i in 3:
+			await _case(t, line, "wrong flight then run", 0.1 * i)
 	await _case(t, "left-10", "stand", 0.0)
 	for i in 6:
 		await _case(t, "left-10", "back after", 0.3 + 0.1 * i)
@@ -89,6 +97,8 @@ func _once(t: TestRunner, line: String, how: String, delay: float) -> void:
 	var closest := INF
 	var outcome := "neither"
 	var at := 0.0
+	var arrived := -1.0
+	var before_the_door := INF
 	while at < 12.0:
 		var here := player.global_position
 		var tile := map.world_to_tile(here) - origin
@@ -96,16 +106,23 @@ func _once(t: TestRunner, line: String, how: String, delay: float) -> void:
 			turned = true
 		var keys: Array = ["move_down"]
 		if turned:
-			keys = ["move_up"] if tile.x <= 1 else LINES[line][1]
-		var running := (how == "run after") or (how == "walk then run" and at >= delay)
-		if (how == "run after" and at < delay) or how == "stand":
+			keys = ["move_up"] if tile.x <= 1 and arrived < 0.0 else LINES[line][1]
+		var until := delay + InteriorScene.FADE_SECONDS
+		var wrong := how == "wrong flight then run" and at < until + WRONG_FOR
+		var running := how == "run after" or (how == "walk then run" and at >= delay) \
+				or (how == "wrong flight then run" and not wrong)
+		if how == "stand" or (at < until and (how == "run after" or wrong)):
 			keys = []
+		elif wrong:
+			keys = ["move_left", "move_down"]
+		elif how == "wrong flight then run" and tile.y <= 8 and map.slope_dir_at(here) != 0:
+			keys = ["move_right"]
 		elif how == "back after" and at >= delay:
 			keys = ["move_up"]
 			if map.slope_dir_at(here) != 0:
 				keys = ["move_right"]
 		_hold(keys, running)
-		if line == "steered" and not keys.is_empty():
+		if line == "steered" and not keys.is_empty() and not wrong and keys != ["move_right"]:
 			_steer(map, here, _next_point(here, map.tile_to_world(origin)))
 		StrollerSteer.velocity_step(player, TICK)
 		_move(player, player.velocity * TICK)
@@ -115,17 +132,22 @@ func _once(t: TestRunner, line: String, how: String, delay: float) -> void:
 		if man != null and is_instance_valid(man):
 			closest = minf(closest, man.global_position.distance_to(here))
 			if man.is_lethal_at(here):
-				outcome = "CAUGHT"
+				outcome = "CAUGHT" if arrived < 0.0 else "CAUGHT in the door's fade"
 				break
-		if map.world_to_tile(here) == bottom:
+		if arrived >= 0.0:
+			if at - arrived >= InteriorScene.FADE_SECONDS:
+				break
+		elif map.world_to_tile(here) == bottom:
+			# The door's fade to black runs from here, and until it is black she is still on the stairs.
 			outcome = "through"
-			break
+			arrived = at
+			before_the_door = closest
 		if how == "back after" and at > delay and map.world_to_tile(here) == door and here.distance_to(map.tile_to_world(door)) < 14.0:
 			outcome = "back in the doorway"
 			break
 	_hold([], false)
-	print("STAIRS %s %s %.1f | %s at %.2fs | closest %.1fpx | he was %.0fpx from her as she came out"
-			% [line, how, delay, outcome, at, closest, seen])
+	print("STAIRS %s %s %.2f | %s at %.2fs | closest %.1fpx, %.1fpx before the door | he was %.0fpx from her as she came out"
+			% [line, how, delay, outcome, at if arrived < 0.0 else arrived, closest, minf(before_the_door, closest) if arrived < 0.0 else before_the_door, seen])
 	player.free()
 	events.free()
 	scene.free()
