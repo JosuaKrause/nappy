@@ -89,5 +89,9 @@ func touches(touch: VehicleTouch, her: HerGround, road: float) -> bool:
 			return true
 	return false
 
+## How long all of it is, in px.
+func length() -> float:
+	return _length
+
 func pieces() -> Array[Piece]:
 	return _pieces

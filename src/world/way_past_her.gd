@@ -48,6 +48,27 @@ class Brakes extends RefCounted:
 	func comes_down_to(speed: float, road: float) -> float:
 		return sqrt(speed * speed + 2.0 * _gently * road)
 
+## A vehicle that stands from its one speed on the tick it needs to, or drives on at it: it needs `drives_on` px to notice
+## her, and no more. Its pace is all or nothing.
+class StandsAtOnce extends Brakes:
+	var _drives_on: float
+
+	func _init(drives_on: float) -> void:
+		super(0.0, 0.0, 0.0)
+		_drives_on = drives_on
+
+	## Overrides WayPastHer.Brakes.stands_in.
+	func stands_in(seconds: float) -> float:
+		return INF if seconds > NOTICES_WITHIN else 0.0
+
+	## Overrides WayPastHer.Brakes.stands_within.
+	func stands_within(road: float) -> float:
+		return INF if road > _drives_on else 0.0
+
+	## Overrides WayPastHer.Brakes.comes_down_to.
+	func comes_down_to(speed: float, road: float) -> float:
+		return maxf(speed, stands_within(road))
+
 ## How often the place of a straight piece that holds its pace down most is looked for by halves: to less than 2 px of a
 ## crosswalk's depth.
 const HALVINGS := 6

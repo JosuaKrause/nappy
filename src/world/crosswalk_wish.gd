@@ -95,26 +95,6 @@ func forget() -> void:
 	_up = AtAStreet.new()
 	_across = AtAStreet.new()
 
-## Where she stands, if she wants to cross the street that runs up the screen (`vertical`) or across it, and
-## `Vector2.INF` if not.
-func over(vertical: bool) -> Vector2:
-	return _at if (_up if vertical else _across).wants else Vector2.INF
-
-## Whether she is on that street's road at a crosswalk or walks toward it, as against standing at its curb: then a car
-## stops wherever it still can, on the paint too.
-func is_stepping_out(vertical: bool) -> bool:
-	return (_up if vertical else _across).steps_out
-
-## Where she stands if she is level with a crosswalk over that street, on its road or on either sidewalk, whether she
-## wants to cross or not, and `Vector2.INF` if not.
-func beside(vertical: bool) -> Vector2:
-	return _at if (_up if vertical else _across).beside else Vector2.INF
-
-## Where she stands if she wants to cross that street or is level with a crosswalk over it, and `Vector2.INF` if neither.
-func beside_or_over(vertical: bool) -> Vector2:
-	var side := _up if vertical else _across
-	return _at if side.wants or side.beside else Vector2.INF
-
 func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> void:
 	side.wants = false
 	side.steps_out = false

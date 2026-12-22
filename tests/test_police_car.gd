@@ -82,15 +82,20 @@ func _her(t: TestRunner, at: Vector2, facing: Vector2) -> Stroller:
 	return player
 
 ## What `EventManager` tells the one object every instance hears once a frame: where she is and
-## where her pram is.
-func _tell(where: WhereSheIs, player: Stroller) -> void:
+## where her pram is; and what she wants at a crosswalk (`wish`), going at `going`, where the case is about one, with no
+## time passing for it, so that she goes on wanting to cross for as long as she stands at a curb.
+func _tell(where: WhereSheIs, player: Stroller, wish: CrosswalkWish = null, going := Vector2.ZERO) -> void:
+	if wish != null:
+		wish.follow(0.0, player.global_position, going)
 	where.tell(player.global_position,
-			player.global_position + player.facing_direction() * Tuning.PLAYER_BODY_RADIUS)
+			player.global_position + player.facing_direction() * Tuning.PLAYER_BODY_RADIUS, null, false, true, false,
+			wish, going)
 
 ## One frame of the car, its body's transform (the car and everything under it) pushed to the physics
 ## server at once rather than at the tree's next flush, which a synchronous sweep never reaches.
-func _drive(car: EventInstance, where: WhereSheIs, player: Stroller) -> void:
-	_tell(where, player)
+func _drive(car: EventInstance, where: WhereSheIs, player: Stroller, wish: CrosswalkWish = null,
+		going := Vector2.ZERO) -> void:
+	_tell(where, player, wish, going)
 	car.step(STEP)
 	car.propagate_call("force_update_transform", [], true)
 
@@ -105,9 +110,9 @@ func _walk(player: Stroller, heading: Vector2, distance: float) -> float:
 
 ## Whether the car holds still for one more step with her where she is: it is held when the step it
 ## takes leaves it where it was, which is all a car standing for her shows.
-func _stands(car: EventInstance, where: WhereSheIs, player: Stroller) -> bool:
+func _stands(car: EventInstance, where: WhereSheIs, player: Stroller, wish: CrosswalkWish = null) -> bool:
 	var was_at := car.global_position
-	_drive(car, where, player)
+	_drive(car, where, player, wish)
 	return car.global_position.is_equal_approx(was_at)
 
 # ------------------------------------------------------------- the reproduction ---
@@ -738,23 +743,24 @@ func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 		return
 	var route := PackedVector2Array([zebra - Vector2(160.0, 0.0), zebra + Vector2(400.0, 0.0)])
 	var car_where := WhereSheIs.nowhere()
+	var wish := CrosswalkWish.new(map)
 	var car := _car(t, _patrol(), route, map, car_where)
 	var player := _her(t, zebra, Vector2.UP)
 	var struck := false
 	var warned := false
 	for i in int(5.0 / STEP):
-		_drive(car, car_where, player)
+		_drive(car, car_where, player, wish)
 		struck = struck or car.is_lethal_at(player.global_position)
 		warned = warned or car.closes_on(player.global_position)
 	var nose := car.global_position.x + car.ground_shape().reach()
 	var paint := map.grid().start_of(map.world_to_tile(zebra)).x
 	t.check(not struck and not warned, "on the zebra she is never warned or struck")
-	t.check(_stands(car, car_where, player) and nose <= paint,
+	t.check(_stands(car, car_where, player, wish) and nose <= paint,
 			"it stands short of the paint (nose %.0f, paint %.0f)" % [nose, paint])
 	player.global_position = zebra + Vector2(0.0, -float(Tuning.TILE_SIZE) * 5.0)
 	var stood_at := car.global_position
 	for i in int(2.0 / STEP):
-		_drive(car, car_where, player)
+		_drive(car, car_where, player, wish)
 	t.check(car.global_position.x > stood_at.x + 60.0, "and drives over once she has crossed")
 	player.free()
 	car.free()
@@ -815,7 +821,7 @@ func _test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t: TestRunner) -
 							player.reset_at(player.global_position + going * STEP, player.facing_direction().rotated(
 									clampf(player.facing_direction().angle_to(way), -HerGround.TURNS_AT * STEP, HerGround.TURNS_AT * STEP)))
 						wish.follow(STEP, player.global_position, going)
-						if wish.beside(false) == Vector2.INF:
+						if not WishAt.is_level(wish, false, player.global_position):
 							# Off the end of the crosswalk.
 							break
 						where.tell(player.global_position,
@@ -860,7 +866,7 @@ func _test_it_does_not_stand_for_her_on_a_crosswalk_far_off(t: TestRunner) -> vo
 				wish.follow(STEP, at, Vector2(0.0, Tuning.WALK_SPEED) if walks_to_it else Vector2.ZERO)
 				where.tell(at, Vector2.INF, null, false, true, false, wish)
 				car.step(STEP)
-			t.check(wish.is_stepping_out(false) and car.global_position.x > from + 20.0, "%.0f px off, it drives on while she %s (%.0f px)"
+			t.check(WishAt.steps_out(wish, false) and car.global_position.x > from + 20.0, "%.0f px off, it drives on while she %s (%.0f px)"
 					% [her.x - from, "walks to the road" if walks_to_it else "is on it", car.global_position.x - from])
 			car.free()
 
@@ -905,8 +911,8 @@ func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 ## the car holds at the box's entry line rather than standing inside the box short of that zebra —
 ## at an ordinary junction, and at the main road on the side street's green, where the main road's
 ## traffic would otherwise be held up behind it; driving east and driving west; with her on either tile
-## of that zebra, in its lane or out beside it on the sidewalk (0, 64 and 96px out), which is
-## further than the zebra's own 200px sight circle reaches from the box's entry line.
+## of that zebra, in its lane or at the curb (40px out). Back by the wall (64px out) she wants nothing, nor at the curb of
+## the main road's junction, where the light tells her when: there the car drives on.
 func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
 	var lane_y := StreetMap.lane_to_the_main_road(map)
@@ -950,21 +956,27 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 			var start: Vector2 = Vector2(near - direction * 220.0, lane)
 			var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
 			for k in Lattices.game().sidewalk():
-				for out: float in [0.0, 64.0, 96.0]:
+				for out: float in [0.0, 40.0, 64.0]:
 					var her: Vector2 = Vector2(columns.middle_of(first + k), lane - out)
 					var car_where := WhereSheIs.nowhere()
+					var wish := CrosswalkWish.new(map, signals)
 					var car := _car(t, _patrol(), route, map, car_where, signals)
 					var player := _her(t, her, Vector2.UP)
 					var furthest := -INF
 					for i in int(6.0 / STEP):
-						_drive(car, car_where, player)
+						_drive(car, car_where, player, wish)
 						var nose: float = (car.global_position.x - near) * direction \
 								+ car.ground_shape().reach()
 						furthest = maxf(furthest, nose)
 					cases += 1
 					worst = maxf(worst, furthest)
+					if out == 64.0 or out == 40.0 and c == map.main_road_corridor():
+						t.check(furthest > 0.0, "at %s, her on the sidewalk %.0fpx out: it drives on" % [what, out])
+						player.free()
+						car.free()
+						continue
 					t.check(furthest <= -Tuning.CAR_STOP_LINE_SETBACK + 0.5
-							and _stands(car, car_where, player),
+							and _stands(car, car_where, player, wish),
 							("at %s, driving %s, her at the far zebra's tile %d, %.0fpx out: it holds "
 							% [what, "east" if direction > 0.0 else "west", k + 1, out])
 							+ "at the box's entry line (nose %.1fpx from the box)" % furthest)
@@ -1020,13 +1032,14 @@ func _test_the_box_it_holds_at_is_the_crossing_streets(t: TestRunner) -> void:
 			paint -= way
 		t.check(map.tile_at(paint) == GameEnums.TileType.CROSSING, "driving %s, the box's far row is a zebra" % way)
 		var car_where := WhereSheIs.nowhere()
+		var wish := CrosswalkWish.new(map)
 		var car := _car(t, _patrol(), PackedVector2Array([line - heading * 220.0, line + heading * 600.0]), map,
 				car_where)
 		var player := _her(t, map.tile_to_world(paint), heading.orthogonal())
 		for i in int(6.0 / STEP):
-			_drive(car, car_where, player)
+			_drive(car, car_where, player, wish)
 		var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
-		t.check(_stands(car, car_where, player) and absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+		t.check(_stands(car, car_where, player, wish) and absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
 				"driving %s it stands at the entry line of the crossing street's box (nose %.1fpx from the box)" % [way, nose])
 		player.free()
 		car.free()
@@ -1083,6 +1096,7 @@ func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra
 				- Vector2(direction * _patrol().ground_shape().reach(), 0.0)
 		var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
 		var car_where := WhereSheIs.nowhere()
+		var wish := CrosswalkWish.new(map)
 		var car := _car(t, _patrol(), route, map, car_where)
 		_already_driving(car)
 		var zebra_x := Lattices.game().grid().columns().middle_of(_far_zebra_tile(direction))
@@ -1091,8 +1105,9 @@ func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra
 		var warned_at := -1.0
 		var struck_at := -1.0
 		for i in int(6.0 / STEP):
-			_drive(car, car_where, player)
-			if player.global_position.y < lane_y:
+			var walks := player.global_position.y < lane_y
+			_drive(car, car_where, player, wish, Vector2.DOWN * Tuning.WALK_SPEED if walks else Vector2.ZERO)
+			if walks:
 				player.move_and_collide(Vector2.DOWN * Tuning.WALK_SPEED * STEP)
 			var now := float(i) * STEP
 			if warned_at < 0.0 and car.closes_on(player.global_position):

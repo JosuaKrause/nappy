@@ -84,24 +84,13 @@ func at() -> Vector2:
 	var word := _told()
 	return word._at
 
-## Where she stands if she wants to cross the street that runs up the screen (`vertical`) or across it at a crosswalk
-## (`CrosswalkWish.over()`), and `Vector2.INF` if not. Where nobody was told what she wants (a rig, a world with no
-## crowd), wherever she is counts.
-func wants_to_cross_at(vertical: bool) -> Vector2:
+## The crosswalks near her as ground she may go over (`CrosswalkWish.crossings()`): none where nobody was told what she
+## wants (a rig, a world with no crowd).
+func crossings() -> Array[HerCrossing]:
 	var word := _told()
-	return word._wish.over(vertical) if word._wish else word._at
-
-## Whether, wanting to cross that street, she is on its road or walks to it, as against standing at the curb
-## (`CrosswalkWish.is_stepping_out()`). Taken for granted where nobody was told what she wants.
-func steps_out(vertical: bool) -> bool:
-	var word := _told()
-	return word._wish == null or word._wish.is_stepping_out(vertical)
-
-## Whether she is level with a crosswalk over that street, on its road or a sidewalk (`CrosswalkWish.beside()`), and
-## false where nobody was told what she wants.
-func is_beside_a_crosswalk(vertical: bool) -> bool:
-	var word := _told()
-	return word._wish != null and word._wish.beside(vertical) != Vector2.INF
+	if word._wish != null:
+		return word._wish.crossings()
+	return []
 
 ## Where her pram's own body is (`Stroller.PRAM_BODY_RADIUS`, on her circumference along her
 ## facing), or `Vector2.INF` with no pram: nowhere, or the escape's carrying.

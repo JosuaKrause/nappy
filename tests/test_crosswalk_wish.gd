@@ -29,9 +29,10 @@ func run(t: TestRunner) -> void:
 	_test_on_the_road_she_is_waited_for_as_long_as_she_is_there(t, map)
 	_test_having_crossed_she_is_waited_for_no_more(t, map)
 	_test_at_the_curb_of_the_main_road_her_light_tells_her(t, map)
+	_test_the_right_to_the_main_road_comes_with_her_green_and_stays_to_the_curb(t, map)
 
 func _wishes(wish: CrosswalkWish) -> bool:
-	return wish.over(false) != Vector2.INF
+	return WishAt.wants(wish, false)
 
 ## For how many of `seconds` she is waited for from now, standing or walking.
 func _held(wish: CrosswalkWish, at: Vector2, seconds: float, velocity := Vector2.ZERO) -> float:
@@ -47,7 +48,6 @@ func _test_standing_at_the_curb_holds_the_traffic_and_lets_it_go_by_turns(t: Tes
 		var at := Vector2(_middle, y)
 		t.check(is_equal_approx(_held(wish, at, CrosswalkWish.HOLDS_SECONDS - 0.5), CrosswalkWish.HOLDS_SECONDS - 0.5),
 				"at the curb she is waited for from the first tick")
-		t.check(wish.over(false) == at, "where she stands")
 		_held(wish, at, 1.0)
 		t.check(_held(wish, at, CrosswalkWish.GOES_SECONDS - 1.5) == 0.0, "then the traffic goes on past her")
 		_held(wish, at, 1.5)
@@ -110,6 +110,49 @@ func _test_at_the_curb_of_the_main_road_her_light_tells_her(t: TestRunner, map: 
 	for case: Array in [[curb - 10.0, 0.0, false], [curb - 10.0, WALK, true], [curb + 10.0, 0.0, true]]:
 		var at := Vector2(case[0], beside)
 		wish.follow(STEP, at, Vector2(case[1], 0.0))
-		t.check((wish.over(true) == at) == case[2] and wish.beside(true) == at,
+		t.check(WishAt.wants(wish, true) == case[2] and WishAt.is_level(wish, true, at),
 				"%.0f px from the main road's curb, walking at %.0f px/s, she %s waited for" % [case[0] - curb, case[1],
 				"is" if case[2] else "is not"])
+
+## The seconds until the crosswalk over the main road is hers against a car that drives along it.
+func _hers_in(wish: CrosswalkWish) -> float:
+	for one in wish.crossings():
+		if one.runs_up():
+			return one.seconds_until_hers(false)
+	return -1.0
+
+## Over the main road she has the right from her green, keeps it through the red until she is at a curb, and has none
+## against the traffic along it with the power out; over an ordinary street always.
+func _test_the_right_to_the_main_road_comes_with_her_green_and_stays_to_the_curb(t: TestRunner, map: CityMap) -> void:
+	var up := Lattices.up()
+	var curb := up.start_px(map.main_road_corridor()) + up.sidewalk_px()
+	var beside := Lattices.across().start_px(2) + Lattices.across().sidewalk_px() * 0.5
+	var box := Vector2i(map.main_road_corridor(), 2)
+	var signals := TrafficSignals.new(map)
+	var wish := CrosswalkWish.new(map, signals)
+	var at_the_curb := Vector2(curb - 10.0, beside)
+	var on_the_road := Vector2(curb + 20.0, beside)
+	while not signals.green_for(box, true):
+		signals.advance(STEP)
+	wish.follow(STEP, at_the_curb, Vector2.ZERO)
+	var waits := _hers_in(wish)
+	t.check(waits > 0.0 and is_equal_approx(waits, signals.seconds_until_green(box, false)), "on red it is hers in %.1f s" % waits)
+	wish.follow(STEP, on_the_road, Vector2.ZERO)
+	t.check(_hers_in(wish) > 0.0, "stepping out on red does not make it hers")
+	wish.follow(STEP, at_the_curb, Vector2.ZERO)
+	while not signals.green_for(box, false):
+		signals.advance(STEP)
+	wish.follow(STEP, on_the_road, Vector2.ZERO)
+	t.check(_hers_in(wish) == 0.0, "on her green it is hers")
+	while not signals.green_for(box, true):
+		signals.advance(STEP)
+	wish.follow(STEP, on_the_road, Vector2.ZERO)
+	t.check(_hers_in(wish) == 0.0, "and still when it has turned red with her half way")
+	wish.follow(STEP, at_the_curb, Vector2.ZERO)
+	t.check(_hers_in(wish) > 0.0, "but no longer once she is at a curb")
+	signals.use_power(false)
+	wish.follow(STEP, on_the_road, Vector2.ZERO)
+	t.check(_hers_in(wish) == INF, "with the power out it is never hers against what drives along it")
+	wish.follow(STEP, Vector2(_middle, _low_curb + 20.0), Vector2.ZERO)
+	t.check(wish.crossings().any(func(one: HerCrossing) -> bool: return not one.runs_up() and one.seconds_until_hers(false) == 0.0),
+			"and an ordinary street's always is")

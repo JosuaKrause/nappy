@@ -241,62 +241,41 @@ func save() -> Dictionary:
 func restore(state: Dictionary) -> void:
 	_stood_for = float(state.get("stood_for", 0.0))
 
-## A straight piece of a route: where it begins and which way it goes.
-class Piece extends RefCounted:
-	var _from: Vector2
-	var _heading: Vector2
-
-	func _init(from: Vector2, heading: Vector2) -> void:
-		_from = from
-		_heading = heading
-
-	func begins_at() -> Vector2:
-		return _from
-
-	func goes_along() -> Vector2:
-		return _heading
-
-	## Whether it goes along a street that runs up the screen.
-	func runs_up() -> bool:
-		return absf(_heading.y) > absf(_heading.x)
-
-## **The street this route turns into next**, as the first piece along a street's own axis that goes another way than the
-## one before it along such an axis, further on than the piece it is on, or null where no turn of it is known: a car that
-## turns a corner drives it in a few pieces, and the one after them is the street it lands in. Round a hole it goes on the
-## way it went, which is no turn; a beat has none.
-func next_street() -> Piece:
-	return _corner(true)
-
-## **The street it is on where it came onto it round a corner**, from that corner on, and null on one its route begins on
-## and on the corner itself.
-func street_it_turned_onto() -> Piece:
-	return _corner(false)
-
-## The street after the next corner of its route (`ahead`), or the one after the last it has come round.
-func _corner(ahead: bool) -> Piece:
-	if _course.paces_a_beat():
-		return null
-	var path := _figure.walks()
+## **The way it will drive from `at`, where it is**, for whoever asks what is on it (`DrivenWay`): what is left of its route,
+## its corners with it, up to `sees` px in all, and straight on past the end of a route it does not stop at. A beat turns
+## round at its end and goes back over it.
+##
+## It turns onto a street where the route comes along one that crosses the last it went along, from there on until it has
+## gone `leaves_after` px down it: so long it is still coming out of the junction it turned in.
+func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
+	var way := DrivenWay.new()
+	var points := _figure.walks().duplicate()
 	var left := _figure.travelled()
+	if _course.paces_a_beat():
+		left = fmod(left, maxf(1.0, length() * 2.0))
+		for i in range(points.size() - 2, -1, -1):
+			points.append(points[i])
 	var was := Vector2.ZERO
-	var came_onto: Piece = null
-	var is_further_on := false
-	for i in range(1, path.size()):
-		var way := path[i] - path[i - 1]
-		var heading := way.normalized()
-		var along_a_street := maxf(absf(heading.x), absf(heading.y)) > 0.99
-		if along_a_street:
-			if was != Vector2.ZERO and heading.dot(was) < 0.5:
-				came_onto = Piece.new(path[i - 1], heading)
-				if is_further_on and ahead:
-					return came_onto
-			was = heading
-		if not is_further_on and left <= way.length():
-			if not ahead:
-				return came_onto if along_a_street else null
-			is_further_on = true
-		left -= way.length()
-	return null
+	var from := at
+	var heading := _figure.heading()
+	for i in range(1, points.size()):
+		var leg := points[i - 1].distance_to(points[i])
+		if leg <= 0.0:
+			continue
+		var along := points[i - 1].direction_to(points[i])
+		if maxf(absf(along.x), absf(along.y)) > 0.99:
+			if was != Vector2.ZERO and absf(along.dot(was)) < 0.5 and left <= leaves_after:
+				way.turns_onto(absf(along.y) > absf(along.x))
+			was = along
+		if left < leg:
+			heading = along
+			way.goes_straight(from, heading, leg - maxf(left, 0.0))
+			from = points[i]
+			if way.length() >= sees:
+				return way
+		left -= leg
+	way.goes_straight(from, heading, 0.0 if _course.parks_where_it_arrives() else sees - way.length())
+	return way
 
 ## The length of the whole route, in px.
 func length() -> float:

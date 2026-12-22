@@ -104,7 +104,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 			at += going * STEP
 			faces = faces.rotated(clampf(faces.angle_to(steps), -HerGround.TURNS_AT * STEP, HerGround.TURNS_AT * STEP))
 		wish.follow(STEP, at, going)
-		if wish.beside(over_up) == Vector2.INF:
+		if not WishAt.is_level(wish, over_up, at):
 			break
 		where.tell(at, at + faces * Tuning.PLAYER_BODY_RADIUS, null, after >= 0, case % 3 != 0, false, wish, going)
 		var was := car.global_position
