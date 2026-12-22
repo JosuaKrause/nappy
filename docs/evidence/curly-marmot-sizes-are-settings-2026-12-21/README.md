@@ -11,7 +11,10 @@ How, both at seed 7:
 - `block-10x12-house-rows-4.png`: `tools/shot.sh <file> 6 --block 10x12 --house-rows 4 --seed 7 --no-title --debug --walk down --invincible`
 - `block-10x13-tile-48x40-house-rows-4.png`: `tools/shot.sh <file> 6 --block 10x13 --tile 48x40 --house-rows 4 --seed 7 --no-title --debug --walk down --invincible`
 
-`attempts.txt` is what `tests/probes/city_sizes.gd` printed for the corners of the ranges, twenty seeds each, with days 1, 9 and
-14 planned on every city:
-`CITY_DAYS=1,9,14 CITY_SEEDS=20 CITY_SIZES="<the sizes each line names>" tools/test.sh probes/city_sizes.gd`. It was
-taken at 45f1ddbcb96eb5c51187c3f39e958ff8e80a91cd, before the roofs and the paving of #2511 moved; those change no ground.
+`attempts.txt` is what `tests/probes/city_sizes.gd` printed for eight sizes, twenty seeds each, with days 1, 9 and 14 planned
+on every city, 480 days in all: blocks of 10 by 12 and of 12 by 12 with four house rows, and six more, most
+of them at the ends of the ranges. It says that a city comes out and that a day keeps the calm areas it owes, and nothing of how the day plays. Taken at
+184849a891112fc90a0000609d855d90b4219297:
+
+`CITY_DAYS=1,9,14 CITY_SEEDS=20 CITY_SIZES="<the sizes each line names>" tools/test.sh probes/city_sizes.gd`, the comma inside
+one setting written as a plus sign.
