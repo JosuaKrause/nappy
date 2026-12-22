@@ -172,6 +172,11 @@ var _pause: PauseScreen
 var _loss_hold: LossHold
 ## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
 var _loss_reason: LossReason
+## The grey the world stays in behind a loss's screen, or null while no such screen is up
+## (`_keep_the_world_grey_behind_a_loss()`).
+var _loss_screen_grey: LossDrain
+## Whether the screen-edge badges were up when the loss's screen took them down.
+var _edge_was_up_before_the_loss := false
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
@@ -1361,6 +1366,7 @@ func _finale_start_position() -> Vector2:
 func _connect_summary_and_pause_signals() -> void:
 	_summary.continued.connect(_on_summary_continued)
 	_summary.restart_requested.connect(_restart_run)
+	_summary.screen_changed.connect(_keep_the_world_grey_behind_a_loss)
 	_pause.quit_requested.connect(_quit)
 	_pause.restart_requested.connect(_restart_run)
 
@@ -2437,6 +2443,32 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 		_loss_reason = null
 		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
+
+## **The world is grey for as long as a loss's screen is up** (`DaySummary.shows_a_loss()`: a lost
+## day, a lost section of the escape, `GAME OVER`), with a `LossDrain` of its own that goes up as the
+## screen does, in the same call the beat ends in, so no frame in colour comes between them. It
+## follows the screen rather than the beat, so every way to another screen or to the walk gives the
+## colour back, the ending that follows a last nerve keeps it, and a `GAME OVER` reached with no beat
+## has it too. A scene reload (the restart, a normal run back at its checkpoint) frees it with this
+## node. The screen's panel and the HUD are on layers above it and keep their colour; the cause's own
+## picture and the corners' vignette are the beat's and end with it. The screen-edge badges, which are
+## a layer above the grey and are down through the beat, stay down as long as it does.
+func _keep_the_world_grey_behind_a_loss() -> void:
+	var wanted := _summary.shows_a_loss()
+	if wanted == (_loss_screen_grey != null):
+		return
+	if wanted:
+		_loss_screen_grey = LossDrain.new()
+		_loss_screen_grey.drain_to(1.0)
+		add_child(_loss_screen_grey)
+		if _edge_layer:
+			_edge_was_up_before_the_loss = _edge_layer.visible
+			_edge_layer.visible = false
+	else:
+		_loss_screen_grey.free()
+		_loss_screen_grey = null
+		if _edge_layer:
+			_edge_layer.visible = _edge_was_up_before_the_loss
 
 ## What the beat on a lost day marks and takes away: every source in the world, and the one behind
 ## `end`'s cause among them (none when no one thing caused it).
