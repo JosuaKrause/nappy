@@ -146,7 +146,7 @@ func _is_seen_ahead(thing: SeenThing) -> bool:
 
 ## **Whether her heading leads her away from `event`**, a thing ahead on the street she goes down in the direction `along`: followed as
 ## far as abreast of it, her heading takes her off her sidewalk over the curb or onto open ground, or, where she is off it already,
-## further to the side the thing is not on. Walls hold her on her sidewalk, so slanting into the houses leads nowhere; nor does
+## to the side of the line down the street that the thing is not on. Walls hold her on her sidewalk, so slanting into the houses leads nowhere; nor does
 ## it lead away from a body that lies where she would come to (day 2's crash, from one frontage to the other).
 func is_left_behind(event: EventInstance, along: Vector2, frame: HintFrame) -> bool:
 	var here := frame.position()
@@ -160,7 +160,7 @@ func is_left_behind(event: EventInstance, along: Vector2, frame: HintFrame) -> b
 	var carried := ahead * aside.length() / forward
 	aside = aside.normalized()
 	var is_off := not _is_a_sidewalk_down(here, along)
-	if is_off and (_nearest_of_the_body(event, here + along * ahead) - here).dot(aside) >= 0.0:
+	if is_off and (_nearest_of_the_body(event, here + along * ahead) - here).dot(aside) > TOUCHING:
 		return false
 	var walked := 0.0
 	while walked < carried:

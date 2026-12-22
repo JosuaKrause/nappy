@@ -529,6 +529,10 @@ func _test_what_she_walks_away_from_at_a_slant_is_not_named(t: TestRunner) -> vo
 			square.lay(Vector2i(first - x, Lattices.across().period() + 4 + y), GameEnums.TileType.SQUARE)
 	t.check(not _is_named(_thing(_her(8), 10.0, 1000.0), square, _her(2), into_the_houses),
 			"with a square there in place of the houses she walks out onto it and away from the thing")
+	var over_her_line := _thing(Vector2(_x(first + 1.5), _her(8).y), 10.0, 1000.0)
+	over_her_line.shape = GroundShape.point(on_the_road.x - over_her_line.body_at.x)
+	over_her_line.solid = true
+	t.check(not _is_named(over_her_line, _street(), on_the_road, out), "nor on the road is a body that just reaches the line she slants off")
 	var crash := _thing(Vector2((_x(first) + _x(first + Lattices.up().width())) * 0.5, _her(8).y), 10.0, 1000.0)
 	crash.shape = GroundShape.band(Lattices.up().width_px() * 0.5)
 	crash.solid_direction = Vector2.RIGHT

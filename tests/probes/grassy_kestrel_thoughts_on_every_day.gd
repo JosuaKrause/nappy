@@ -325,12 +325,11 @@ class _Day:
 			return left < 40.0
 		if Rule.leaves_the_side_of(event, here, facing, along, _map):
 			return false
-		var on_the_road := _map.is_carriageway(_map.world_to_tile(here)) \
-				and _map.junction_box_at(_map.world_to_tile(here)) == SeenThings.NO_BOX
+		var on_the_road := _map.is_carriageway(_map.world_to_tile(here))
 		var abreast := here + along * to_it.dot(along)
 		if _map.junction_box_at(_map.world_to_tile(abreast)) != SeenThings.NO_BOX and not on_the_road:
 			return left < _to_the_curb(across * signf(offset)) + HALF_A_LANE
-		if on_the_road:
+		if on_the_road and (left < BESIDE_THE_ROAD or _map.junction_box_at(_map.world_to_tile(here)) == SeenThings.NO_BOX):
 			return left < BESIDE_THE_ROAD
 		var px := 0.0
 		while px < left - 4.0:

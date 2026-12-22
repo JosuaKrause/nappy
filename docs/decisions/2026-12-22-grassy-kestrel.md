@@ -18,6 +18,7 @@ Day 1 on the 24 city seeds, three walks each (the route's line, her door's side 
 - **A thing is on her side by what of it is there, not by its middle alone.** Its middle on her sidewalk counts, and so does a solid body that reaches over it from the road: day 2's crash lies across its whole street, its middle on the road, and by its middle alone it was never named. A thing on open ground right beside her sidewalk, with no road and no wall between, counts too: the street musician stands only on squares and in parks, and was never named without it. That last one is a pick.
 - **She sees it on the tick the thought goes up** (`EventManager.sees_plainly()`): drawn, not leaving, the whole of its drawn box in the picture, ahead in her facing. The body that shuts her sidewalk needs half its box in the picture.
 - **A thought never stands for what she cannot see**: once nothing of its thing is in the picture it is obsolete and fades within its second; one that became obsolete under the exclamation mark does not come back, nor one whose thing is by then across the street from her. This holds for the thoughts about a thing or a door alone; the turn-back thought and the others about where she is come back as before.
+- **A thing she is already walking away from brings no thought** (`SeenThings.is_left_behind()`): a player who steps off the curb at a slant still has the stall ahead of her, and "I'd better keep away" told her to do what she was doing. Where her heading, followed to abreast of the thing, takes her off its sidewalk, the thing is left out; slanting into the houses, which hold her, does not. All thoughts about a thing ask it, the blocked sidewalk's and the hut's too. That a lean of about 9 degrees is the least that counts is a pick.
 - **A look is made afresh when she turns to another street line**, more than 60 degrees off the one she last looked along, since what was found was sorted against the way she faced. A diagonal is no turn: what was found stays.
 - **The thoughts at the guards' doors keep to the same rule** (`SeenThings.is_a_door_on_her_way()`): the whole door in the picture, ahead, a hut on her sidewalk, an alley's guard with her in the alley's line. Before, only the hut's foot point had to be in the picture.
 - **The military convoy has no thought.** It keeps to the road and is on her within about a second of being seen, so there is nothing left to do about it; it has a warning of its own.
@@ -47,7 +48,21 @@ Golden-pelican's streets, 24 seeds a walk. *Keeps on* holds her sidewalk and obe
 | 0.8 s | on 24, 6.2 to 14.7 points | up to 12.4 points on 5, calmer on 17 |
 | 1.2 s | on 24, 16.4 to 18.9 points | up to 18.7 points on 19, calmer on 3 |
 
-**A thought whose thing is not in the picture**: none. `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` starts every day of a run as the game does and walks each for three minutes turning round, turning off, standing, running and walking back at random, with the exclamation mark up now and then; at every thought it measures for itself how much of the thing is in the picture and where it stands. Run seeds 1 to 8, all 14 days: 1313 thoughts, the guards' doors among them, every one with the whole of its thing in the picture (half of it or more for a body that shuts the sidewalk), ahead of her and on her side. In a junction the man who shouts counts up to half a lane past the line of her curb, since he paces across it and back. A thought stood with its thing out of the picture for 1.1 s at the longest, its second of fading after she turned away.
+**A thought whose thing is not in the picture**: none. `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` starts every day of a run as the game does and walks each for three minutes turning round, turning off, crossing at a slant, standing, running and walking back at random, with the exclamation mark up now and then; at every thought it measures for itself how much of the thing is in the picture and where it stands. Run seeds 1 to 8, all 14 days: 1260 thoughts, the guards' doors among them, every one with the whole of its thing in the picture (half of it or more for a body that shuts the sidewalk) and ahead of her, and all but one on her side. The one is the man who shouts on seed 5, day 10: she runs over the street at the end of a T-junction, at the sidewalk he stands on, and he is 56 px to her side. In a junction he counts up to half a lane past the line of her curb, since he paces across it and back. On the road a thing counts as on her side up to 60 px beside her as she goes straight along, and never on the side her heading leads away from. A thought stood with its thing out of the picture for 1.1 s at the longest, its second of fading after she turned away.
+
+**Nobody is told to leave what she is leaving.** `tests/probes/grassy_kestrel_walks_at_an_angle.gd` starts her out of sight of the loud things of day 1 on a street and walks her at them seven ways. Run seed 61, before the rule and now:
+
+| she walks | walks | told before | told now |
+|---|---|---|---|
+| straight on | 56 | 56 | 56 |
+| slanting into the houses at 31 degrees | 56 | 56 | 56 |
+| slanting into the houses at 45 degrees | 56 | 41 | 41 |
+| over the street, straight | 54 | 0 | 0 |
+| over the street at 45 degrees | 53 | 12 | 0 |
+| over the street at 20 degrees | 51 | 51 | 0 |
+| from the road back at 45 degrees | 51 | 51 | 51 |
+
+On run seeds 1 and 62 nobody who left was told either.
 
 **A thing that has a thought gets it.** `tests/probes/grassy_kestrel_walks_at_every_kind.gd` walks her straight at every kind of thing that has one, on all 14 days of run seeds 1 to 8, up to 40 walks a kind and seed:
 
@@ -89,6 +104,7 @@ Where it does not come, another thought is nearly always standing (a nearer nois
 - **Placing him by the picture with the camera's look-ahead**: whole in view half a second later at the same distance.
 - **A longer look at him.** It is not to be had from where he stands or when he is sent. It would take the crosswalk nearer the corner she turns at, which is not built.
 - **A thought at a third or a half of him in view**: sooner, and the fault the player met.
+- **A thing left out by how far her heading leans alone** (0.6 across the street, the reviewer's trial): it leaves the walk at 20 degrees, which was told on all 51.
 
 ## Left open
 
