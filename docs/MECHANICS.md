@@ -929,9 +929,14 @@ once it is past — the same sidestep a bump gives it, aimed at a lane rather th
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway
 and the carriageway still open, which is the whole difference between a body and a seal.
-A precinct is one footway six lanes wide: a body in some of its lanes is stepped round, and whatever
-leaves no way past, one body across all six lanes or several in neighbouring rows that no lane runs
-through, is a wall the walker turns round in front of. A car has
+A precinct is one footway as wide as its street, a lane to every tile across it: a body in some of its
+lanes is stepped round, and whatever leaves no way past, one body across all of them or several in
+neighbouring rows that no lane runs through, is a wall the walker turns round in front of. **A walker
+leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
+before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to
+it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`), and nobody is put down on a middle lane there on
+the way out.
+A car has
 one lane per direction and the oncoming one is not an option, so a body on its own lane tile shuts
 that direction to it and it turns at the last junction; a car already past the last junction stops
 behind the body the way it stops behind a queue, and the oncoming lane keeps flowing.

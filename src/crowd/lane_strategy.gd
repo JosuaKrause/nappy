@@ -191,8 +191,9 @@ func paced(speed: float) -> float:
 func paced_velocity(moving: Vector2) -> Vector2:
 	return moving
 
-## This kind's own part of a frame after the lane step and before the look-ahead.
-func after_the_step(_delta: float) -> void:
+## This kind's own part of a frame after the lane step and before the look-ahead. `covered` is the ground the
+## step took the body over, as it was committed: nothing for one held where it stands.
+func after_the_step(_covered: Vector2) -> void:
 	pass
 
 ## Told when the look-ahead starts a fresh scan from `here`.

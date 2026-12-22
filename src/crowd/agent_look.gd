@@ -50,9 +50,19 @@ func paint(rolled: Color) -> Color:
 func restart() -> void:
 	pass
 
-## Advances what the picture keeps by the ground this tick covered at `moving`, the agent's
-## `velocity()`. Called once per tick by the mover's strategy, never from the drawing.
-func advance(_moving: Vector2, _delta: float) -> void:
+## Advances what the picture keeps by `covered`, the ground this tick took the agent over. Called once per
+## tick by the mover's strategy, never from the drawing.
+func advance(_covered: Vector2) -> void:
+	pass
+
+## Whether what `picture()` last answered changes from one drawn frame to the next and not only with a tick,
+## so that it is drawn anew in every frame while it is on the screen.
+func changes_between_ticks() -> bool:
+	return false
+
+## Shows the picture as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is
+## where the engine draws the agent. Asked only of a look that `changes_between_ticks()`.
+func show_between_ticks(_into_the_tick: float) -> void:
 	pass
 
 ## Whether the picture is mirrored for the sector drawn.

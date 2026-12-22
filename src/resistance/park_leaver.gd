@@ -2,7 +2,7 @@ class_name ParkLeaver
 extends Node2D
 ## **One of a park's people walking out of day 12's park ahead of the cordon's tape**
 ## (`ParkCordon`): somebody at rest there (`ParkFigure`) got up and on its way. A grown-up is drawn as the
-## crowd's walkers are (`WalkerFigure`: five views, a walk of eight frames) in their own coat, so
+## crowd's walkers are (`WalkerFigure`, stepping between two ticks as they do) in their own coat, so
 ## whoever sat on the bench walks away as one of the city's ordinary people; a child is the child who
 ## played (`ParkPersonLook`), up on their feet and walking by the ground they cover.
 ##
@@ -63,8 +63,23 @@ func walk(heading: Vector2, moved: float) -> void:
 	var sector := EightDirection.update(_sector, _heading)
 	if _moving or was_moving or sector != _sector:
 		_sector = sector
-		queue_redraw()
-		_cast_shadow()
+		# A grown-up on the way is left to `_process()`, or each tick would be drawn twice.
+		if not _steps_between_ticks():
+			queue_redraw()
+			_cast_shadow()
+
+## **A grown-up who walks is drawn anew in every drawn frame**, in the picture of the step that belongs
+## where the engine draws them now, as the crowd's walkers are (`CrowdAgent._process()`).
+func _process(_delta: float) -> void:
+	if not _steps_between_ticks():
+		return
+	_figure.show_between_ticks(Engine.get_physics_interpolation_fraction()
+			if is_physics_interpolated_and_enabled() else 1.0)
+	queue_redraw()
+	_cast_shadow()
+
+func _steps_between_ticks() -> bool:
+	return _moving and not _is_a_child()
 
 ## The long shadow of whoever is drawn, in the same step.
 func _cast_shadow() -> void:

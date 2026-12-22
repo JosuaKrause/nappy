@@ -18,7 +18,7 @@ priority: now
 
 **The assistant's picks, open to the player's overturn:** no model is rendered again from another camera; 32 pictures in every direction, each figure drawn where its picture belongs (row E of pull request #2504); one step rate in every direction, 1.96 cycles a second for her at 92 px a second; the rate up and down the screen a setting.
 
-**What it replaces, if it is built.** Eight pictures a cycle, for her (the record golden-magpie) and for the pedestrians (teal-osprey); the pedestrians' one cycle for every 54 px of ground (`CYCLE` in `src/crowd/walker_figure.gd`), which teal-osprey built as a proposal following the mother's rate; and, as far as her model's stride asks a rate other than the one the player picked ("1.7 (b) looks good", inbox #2214 in woolly-lemur), that pick.
+**What it replaces, if it is built.** Eight pictures a cycle for the policeman, the guard and the robber (quiet-puffin), and the ground a cycle of theirs covers. The parents and the pedestrians have their 32 and the ground their own legs cover (the records leafy-stork and leafy-stork-freckled-newt, which say what each replaced).
 
 **Waits:** nothing. Up and down the screen the foot may slide. The entry polite-raven (her and the stroller drawn in sixteen ways) doubles her pictures; whichever lands second takes the other's counts.
 
