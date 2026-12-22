@@ -643,7 +643,9 @@ const BUMP_STEP_ASIDE_TIME := 2.5
 ## honest three ways: they only move a lane, they cannot move into the carriageway
 ## (`WalkerStrategy._pavement_band`), and at `RUN_SPEED` she covers the notice distance in 0.57s against
 ## the 0.36s they need to clear a lane, so **running still hits people**.
-const CROWD_YIELD_DISTANCE := 96.0
+##
+## So the distance is seconds of her walking, a little over one.
+const CROWD_YIELD_DISTANCE := 1.044 * WALK_SPEED
 
 ## The car's body, as a box rather than a circle: a car is two tiles long and one wide, and a
 ## radius that covered its length would kill people standing beside it. The body is symmetric about

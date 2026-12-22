@@ -91,14 +91,15 @@ const FINALE_EXPLOSION_SECONDS := 1.2
 ## **How near she comes to an escape city's explosion before its place sets it off**, in px
 ## (`_finale_explosion()`, `SetOffWatch`): its field's reach and as far again as she runs while
 ## its badge is up (`Tuning.WARNING_ALONE_MAX`) and its bang lasts (`FINALE_EXPLOSION_SECONDS`),
-## about 890px. **Heading straight at one, at a walk or a run, she hears none of its bang**, and so
-## a runner is still out of its sight when its badge runs out (the view reaches about 400px ahead
-## of her), and the badge never comes down without its bang. Its bang reaches her only where she
-## comes at it from the side or turns toward it while it bangs.
-const FINALE_EXPLOSION_SET_OFF_WITHIN := FINALE_EXPLOSION_HEARD_WITHIN \
-		+ (Tuning.WARNING_ALONE_MAX + FINALE_EXPLOSION_SECONDS) * Tuning.RUN_SPEED
+## and never further than the world is put round her (`Tuning.EVENT_STREAM_RADIUS`, 900px), which is
+## what it comes to: an explosion further off than that is one of a street she is not near.
+## **Heading straight at one at a walk she hears none of its bang.** Running straight at one she comes into the
+## outer edge of its field for the last half second of it. A runner is still out of its sight when its badge runs
+## out (the view reaches about 400px ahead of her), and the badge never comes down without its bang.
+const FINALE_EXPLOSION_SET_OFF_WITHIN := minf(Tuning.EVENT_STREAM_RADIUS, FINALE_EXPLOSION_HEARD_WITHIN \
+		+ (Tuning.WARNING_ALONE_MAX + FINALE_EXPLOSION_SECONDS) * Tuning.RUN_SPEED)
 ## **How far the escape city's explosion is felt as a shake of her view**, in px: half as far again as
-## it is set off (`FINALE_EXPLOSION_SET_OFF_WITHIN`, about 1335px), so that one going off out of her
+## it is set off (`FINALE_EXPLOSION_SET_OFF_WITHIN`: 1350px), so that one going off out of her
 ## sight shakes the view, a third of the full shake where it goes off furthest, without its noise
 ## reaching her (`FINALE_EXPLOSION_HEARD_WITHIN`). Open to the player (minty-lemur #785).
 const FINALE_EXPLOSION_FELT_WITHIN := FINALE_EXPLOSION_SET_OFF_WITHIN * 1.5
