@@ -715,8 +715,8 @@ def parser() -> argparse.ArgumentParser:
     made.add_argument(
         "--no-card",
         action="store_true",
-        help="render the street fixtures and the house fronts on the processor, not the graphics card (CUDA) they were "
-        "made on",
+        help="render the street fixtures, the house fronts and the fronts behind their fire on the processor, not the "
+        "graphics card (CUDA) they were made on",
     )
     made.add_argument(
         "--scratch",

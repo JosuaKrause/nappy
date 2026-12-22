@@ -29,8 +29,8 @@ is today's. Daylight only. The cost is counted from the pictures and not measure
 
 ## Making it again
 
-The game and its art are at `adb454b3b147197d18fa49bf9f5260c04018c633`, the scripts at the head of the pull request that adds this folder.
-Blender 5.2.5, Godot 4.7.2. The loops, from the root of the repository with `docs/evidence/` in the checkout:
+The game and its art are at `adb454b3b147197d18fa49bf9f5260c04018c633` (on `refs/pull/2620/head`), the scripts at the head of the pull
+request that adds this folder (`refs/pull/2620/head` too). Blender 5.2.5, Godot 4.7.2. The loops, from the root of the repository with `docs/evidence/` in the checkout:
 
 ```bash
 tools/render-models.sh front-fire           # simulates, renders, installs and bakes; --check compares and changes nothing
