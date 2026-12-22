@@ -140,7 +140,8 @@ meet the car as well as over it; all of her ground, the stroller turned to the r
 middle; the car's side until its tail is past her, and not its middle; and the pace of the tick before her step, since the
 pace it may have shrinks as she comes. Where that leaves a car no pace at all, her stroller in its way the moment she
 turns, it waits for her for as long as she stands there: the one case that holds a car for good for somebody on the
-sidewalk. `tests/test_crosswalk_step_out.gd` holds the pass, at a walk and a run, straight across and turned up to 45
+sidewalk. **The pass is only for a crosswalk the car goes over** (`Crowd._turns_off_before()`): asked of its line straight on,
+a car about to turn off in a junction stands in it for somebody on the crosswalk past it. `tests/test_crosswalk_step_out.gd` holds the pass, at a walk and a run, straight across and turned up to 45
 degrees either way, beside each lane; `tests/probes/plush_lark_step_out.gd` asks thousands of steps more, up to 75 degrees.
 
 **The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic on the
