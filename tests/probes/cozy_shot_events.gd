@@ -45,6 +45,11 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 	var planned: Dictionary[String, String] = {}
 	var shown: Dictionary[String, bool] = {}
 	var before: Dictionary[int, bool] = {}
+	# Row and place -> the ticks any of its picture is in the shot's, for what stands or walks on her way and
+	# for what stands beside it.
+	var on_her_way: Dictionary[String, int] = {}
+	var beside: Dictionary[String, int] = {}
+	var route := Boot.city(main).streets().tutorial_route()
 	var appeared := 0
 	var vanished := 0
 	var frames: Array[float] = []
@@ -62,6 +67,14 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 				continue
 			standing.append(figure)
 			now[figure.get_instance_id()] = figure.drawn_rect()
+			if view.intersects(figure.drawn_rect()):
+				var place := Boot.city(main).map().world_to_tile(figure.global_position)
+				var name := "%s#%d" % [figure.row_id(), figure.get_instance_id() % 100000]
+				if route.runs_over(place) or on_her_way.has(name):
+					on_her_way[name] = int(on_her_way.get(name, 0)) + int(beside.get(name, 0)) + 1
+					beside.erase(name)
+				else:
+					beside[name] = int(beside.get(name, 0)) + 1
 		for plan in _the_plans(events):
 			if plan.streaming_distance_from(view.get_center()) == INF or not view.has_point(plan.placed_at()):
 				continue
@@ -97,6 +110,7 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 	for figure: Node in entities.get_children():
 		if OS.has_environment("SHOT_LIST") and figure is EventInstance:
 			print("STANDS %s %s %s" % [(figure as EventInstance).row_id(), (figure as EventInstance).global_position, (figure as EventInstance).is_queued_for_deletion()])
+	print("WAY %d on her way: %s | beside: %s" % [seed_value, _seconds(on_her_way), _seconds(beside)])
 	print("SHOT %d %d %d %d %d %.1f@%d %.1f %s | %s" % [seed_value, planned.size(), shown.size(), appeared, vanished,
 			worst, frames.find(worst), sorted[sorted.size() / 2] if not sorted.is_empty() else 0.0,
 			_count(planned.values()), ", ".join(missing)])
@@ -141,3 +155,11 @@ func _write_the_day(path: String, seed_value: int, events: EventManager) -> void
 	lines.append("%d undrawn %d bodies %d" % [seed_value, undrawn,
 			Boot.city(events.get_tree().root.find_children("*", "City", true, false)[0].get_parent()).map().obstructed_tiles().size()])
 	file.store_string("\n".join(lines) + "\n")
+
+## `row seconds` of each, the longest first, and how many there are.
+func _seconds(ticks: Dictionary[String, int]) -> String:
+	var parts: Array[String] = []
+	for name in ticks:
+		parts.append("%s %.1f" % [name.get_slice("#", 0), float(ticks[name]) / float(Engine.physics_ticks_per_second)])
+	parts.sort()
+	return "%d (%s)" % [ticks.size(), ", ".join(parts)]

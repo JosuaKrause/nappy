@@ -6,6 +6,10 @@ extends RefCounted
 ## correct obstacles on the way" · "if there's a dog walker the dog walker can just spawn new at the
 ## original position when the player comes by")*.
 ##
+## **What her walk will be sent on the way is shown too**: the lesson's dog walker, whom no plan of the day
+## holds, walks his street as the camera passes (`EventDirector.what_the_route_will_send()`), and is sent her
+## as he would have been.
+##
 ## **What it stands is for show, and the day is not touched by it.** A figure is made of a plan's row, place,
 ## way and heading, and the plan is only read: it is not told that anything of it entered the world, so she
 ## meets it new, at its place and its beginning. A figure is in no list of the day's events
@@ -62,6 +66,8 @@ func begin(way: Array[Vector2], camera_in: Callable) -> void:
 	_camera_in = camera_in
 	_surroundings = _world.surroundings().for_show()
 	_plans.assign(_walk.placed_and_unspent())
+	if _ahead.has_director():
+		_plans.append_array(_ahead.director().what_the_route_will_send())
 	_units = _undrawn_along(way)
 	_meet(_camera_at(0.0))
 	while not _met.is_empty():

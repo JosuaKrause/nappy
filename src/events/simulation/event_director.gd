@@ -1303,9 +1303,8 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 			if view and view.camera_view().has_area() else at
 	if start.distance_to(centre) > _lesson_walker_reach(homeward):
 		return PackedVector2Array()
-	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
-			EventInstance.mover_for(def))
-	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+	var path := _his_path_from(def, start, way)
+	if path.is_empty():
 		return PackedVector2Array()
 	# **Going to the park his one place and one moment, the last point of his sidewalk out of her sight at
 	# the seven-tile mark, are not ones the siting can move**, so a placed plan standing within
@@ -1319,6 +1318,35 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 	if not (clear_to_go_on(path, def) if not homeward else clear_to_send(path, def)):
 		return PackedVector2Array()
 	return path
+
+## The path of lesson (3)'s dog walker, `def`, from `start` along `way`, the way he comes down his street: to
+## its end and as far again past it, cut to the ground he walks; empty where he has no room to walk.
+func _his_path_from(def: EventDef, start: Vector2, way: PackedVector2Array) -> PackedVector2Array:
+	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
+			EventInstance.mover_for(def))
+	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+		return PackedVector2Array()
+	return path
+
+## **What this will send her on the tutorial route on her way to the park, as it stands before she sets
+## off**, each as a plan of its own that is in no walk: lesson (3)'s dog walker, coming down his street from
+## its far end, the one handout there while the route is held (`_holds_the_tutorial_route()`). Read by the
+## opening shot, which shows him where he will come from (`ShotEvents`); nothing is drawn, spent or sent by
+## asking. Where along the street he is created is her walk's to decide (`_down_the_lessons_street()`), so
+## it is not known here, nor is anything her bag hands out once she leaves the route or walks home. Empty on
+## a day with no such lesson, and once he has been sent.
+func what_the_route_will_send() -> Array[EventPlan]:
+	var sent: Array[EventPlan] = []
+	var def: EventDef = _route_rows.get(DAY_ONE_DOG_WALKER)
+	if _tutorial == null or _day != 1 or _lessons_dog_walker_sent or def == null:
+		return sent
+	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+	if way.size() < 2:
+		return sent
+	var path := _his_path_from(def, way[0], way)
+	if not path.is_empty():
+		sent.append(EventPlan.new(def, path[0], path))
+	return sent
 
 ## **How far from the centre of her view the far end of lesson (3)'s street may be when its dog
 ## walker sets off from there**, in world px: the camera's half diagonal and two tiles, the nearest a
