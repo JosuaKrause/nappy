@@ -96,6 +96,11 @@ each gives a city with three kinds of street and no hierarchy among them: a spin
 itself is two spines, and a precinct you meet on every third street is what a street is. There is
 one main road because there is nowhere else it could be,
 and a precinct is three blocks with an end you can see — one along the southern shore, one inland.
+**Neither lies across the main road**: paved over one of its junctions from side to side, the main
+road is a dead end for cars there, and they turn round on the spot into a full lane and stand on one
+another. A precinct may end at the main road, since the junction keeps the main road's carriageway.
+An inland span across it is rolled again; a shore span rolled across it moves along the shore, to the
+nearer side, until it ends at it (the orchestrating session's pick, open to the player's overturn).
 A span covers its blocks and the junctions between them, and its paving reaches the road edge of
 the crossroads at either end: the box's own carriageway still crosses a real street, so a car
 reaching the precinct has an ordinary T to turn at, but the box's precinct-side sidewalk band is
@@ -182,8 +187,8 @@ Tile types:
 
 1. **Seed** a `RandomNumberGenerator` with `run_seed`.
 2. **Lay the street grid** — a regular lattice of blocks and streets, the main road first, then
-   **the tutorial's ground** (below), then the two precincts, the inland one refusing any span whose
-   paving touches the tutorial's streets.
+   **the tutorial's ground** (below), then the two precincts, neither across the main road, the
+   inland one also refusing any span whose paving touches the tutorial's streets.
 3. **Assign districts** — the home's block and the tutorial's blocks are claimed first (below);
    each other block gets a district tag that biases its contents:
    - `RESIDENTIAL` (most common) — plain buildings
@@ -356,6 +361,9 @@ street:
   rule of full tiles and corner triangles, the two low roofs beside the home's steps among them, which
   stand at the foot of the home's front. The pieces of a courtyard are one roof and cast none on each
   other.
+- **A roof's reach over the sidewalk is roof like the rest of it**: a shadow that crosses it lies on it, and the
+  tile a taller building casts on a lower roof beside it starts as much farther up the screen as the taller
+  roof's edge does. The buildings' shadows on the ground know nothing of the reach.
 - **No spot is darker than one shadow makes it**: every patch of shade is made of polygons that never
   overlap (`ShadeArea`), and the street's is drawn only where no building's own shadow lies already.
   **So what falls from an ordinary roof is mostly not seen**: equipment stands a column in from the
@@ -2902,13 +2910,30 @@ Top-down camera with a fake vertical extrusion:
   collisions, frontage facts, the complete map and offscreen gameplay remain live; window and
   roof preparation returns from fixed seeds and current day, poster and blackout state. Camera
   relocation prepares the destination synchronously before it is revealed.
-- Buildings fill exactly their lot: the front wall takes the southern `height` px and the
+- Buildings fill their lot: the front wall takes the southern `height` px and the
   roof takes the rest. Fitting the mass inside the lot is what keeps extrusions off the
-  street. A taller building therefore shows more wall and less roof, which is what an oblique
+  street; the one thing drawn past it is the roof's far edge, over a sidewalk (the next bullet). A taller building therefore shows more wall and less roof, which is what an oblique
   view of a taller building should look like. **The collision body follows the lot with one
   exception**: its own north edge — the top of the wall in this projection — sits
   `Building.NORTH_EDGE_INSET` (6px) south of the lot's own north edge, so she can step a little
   way into it rather than stop a tile short. The south edge is untouched.
+- **A roof reaches a little over the sidewalk behind its building**, `Tuning.ROOF_REACH_PX` (16 px), so
+  whoever walks at that sidewalk's south edge is partly behind it *(inbox #2507 in olive-hawk: "can we also have
+  the roof of buildings go over the sidewalk a bit so someone walking at the south end is partially behind the
+  roof"; the 16 px are the player's, inbox #2520)*. **Only the picture reaches**: where she can
+  walk, where anything stands and the shadows on the ground are what they are without it. `City` reads the
+  number, in one place, and hands each building how far each column of its roof reaches
+  (`City._roof_reach_over()`, `Building.reach_over_the_sidewalk()`):
+  - **Over a sidewalk**, a precinct's paving included, wherever one lies behind the whole of a column. Side by
+    side roofs along one street so end in one line, a wall that shuts a street's near end among them.
+  - **Over nothing else.** Over an alley, a courtyard, a square, a park, another building and the map's edge the
+    roof ends with its lot, closed by its side lip where a column beside it reaches. An alley is the narrow
+    ground the chalk marks and the mice are on, and is seen whole.
+  - **A wall that shuts a street with the road behind it reaches nowhere**, the two sidewalks beside that
+    road included, so its roof ends in one straight line across the street.
+  - **The parapet goes with the edge**: the north lip is drawn at the end of the reach. What stands on the roof
+    stays on its cell, since equipment moved up with the edge would rise farther over the sidewalk and hide more
+    of who walks there. The shade goes with the edge as "What stands on a roof casts its shadow there too" says.
 - **Building heights are whole tiles**, because a tiled facade cannot honour a continuous height
   without stretching a tile. Quantising also makes the "a roof always shows" rule exact instead of
   approximate: a rolled building's wall takes at most `floor(depth * 0.55)`
@@ -3209,8 +3234,14 @@ Top-down camera with a fake vertical extrusion:
     shadows are a layer of their own under every entity). A person (18px wide) at a tile's centre,
     16px from the lot's edge, does not reach it. A lorry (60px) reaches 14px over it, and her pram,
     drawn 24px out in front of her, does when she pushes it at the wall.
-  - **Behind** the building nothing of hers is covered: her feet stay outside the lot, and a picture
-    rises north from its feet, away from the roof.
+  - **Behind** the building the roof's reach over the sidewalk (16 px, "A roof reaches a little over the sidewalk"
+    above) covers the lowest part of whoever stands near the lot. With her body against the building her feet are
+    8px from the lot, so her shoes, her shins and the pram's wheels are behind the roof, and her face, the hood
+    and every mark over her are not. The crowd's pedestrians on the lane along the buildings walk 10px from the
+    lot, so their shoes and shins are behind it too. The middle of that tile is 18px from the lot, so whoever
+    stands or walks there, an event placed on that lane or a precinct's walker, is whole but for what is drawn
+    below the feet. Where the roof does not reach, over an alley or a court, nothing is covered: a picture rises
+    north from its feet, away from the lot.
   - **In front** of the wall, with the feet south of the south edge, whoever is drawn is over the
     wall and the roof, so a figure taller than the wall keeps its head, down to the lowest
     building there is (one row of wall, 32px).

@@ -1,0 +1,104 @@
+city CityEdge                            nothing
+city ClosureMarker cause                 nothing
+city ClosureMarker fence                 nothing
+city ClosureMarker sign                  nothing
+city ClosureMarker tower                 nothing
+city FixtureSprite                       nothing
+city Node2D                              nothing
+city ParkFigure                          nothing
+city QuayLantern                         nothing
+city QuayRail                            nothing
+city TrafficLight                        nothing
+city her street door                     nothing
+city prop bollard                        nothing
+city prop fountain                       nothing
+city prop playground_frame               nothing
+city prop sack                           at most 28x6 px of (28.0, 34.0) (18%) at (944.0, 230.0); feet inside a lot, 10.0px north of its south edge, at (944.0, 230.0)  [s555d12]
+city prop sack_pile                      at most 42x6 px of (42.0, 34.0) (18%) at (336.0, 230.0); feet inside a lot, 10.0px north of its south edge, at (336.0, 230.0)  [s555d12]
+city prop street_tree                    nothing
+city prop tree                           nothing
+crowd car                                nothing
+crowd walker                             at most 18x15 px of (18.0, 38.0) (42%) at (3991.227, 239.7811); feet inside a lot, 10.0px north of its south edge, at (1802.178, 230.0)  [s77d3]
+event alley_mouse                        nothing
+event alley_mouse waiting                nothing
+event alley_robbery                      nothing
+event alley_robbery waiting              nothing
+event barricade                          at most 24x16 px of (24.0, 124.0) (13%) at (4720.0, 738.0)  [s555d12]
+event barricade, one slice of it         at most 48x16 px of (48.0, 124.0) (13%) at (4720.0, 700.8)  [s555d12]
+event burnt_out_car                      nothing
+event burst_water_main                   at most 200x16 px of (200.0, 240.0) (7%) at (6544.0, 2920.0)  [s901d12]
+event burst_water_main, one slice        of it not measured: it drew nothing while it was near
+event busker                             nothing
+event cafe_tables                        at most 24x4 px of (24.0, 50.0) (8%) at (2384.0, 3004.0)  [s555d12]
+event cafe_tables, one slice of it       nothing
+event car_accident                       at most 200x16 px of (200.0, 240.0) (7%) at (464.0, 680.0)  [s555d12]
+event car_accident, one slice of it      not measured: it drew nothing while it was near
+event charging_dog                       nothing
+event charging_dog waiting               nothing
+event chatting_mother                    at most 7x12 px of (54.0, 46.0) (4%) at (2452.0, 3596.6)  [s77d6]
+event checkpoint_gate                    nothing
+event checkpoint_hut                     nothing
+event checkpoint_post                    nothing
+event closing_roadblock                  at most 22x16 px of (22.0, 240.0) (7%) at (6448.0, 4040.0)  [s555d12]
+event closing_roadblock, one slice of it at most 48x16 px of (48.0, 267.0) (6%) at (6448.0, 3950.0)  [s555d12]
+event collapsed_frontage                 at most 24x16 px of (24.0, 240.0) (7%) at (464.0, 1240.0)  [s555d12]
+event collapsed_frontage, one slice of it at most 48x16 px of (48.0, 240.0) (7%) at (464.0, 1150.0)  [s555d12]
+event construction                       at most 22x16 px of (22.0, 72.0) (22%) at (1680.0, 764.0)  [s555d12]
+event construction, one slice of it      at most 48x16 px of (48.0, 95.0) (17%) at (1680.0, 752.0)  [s555d12]
+event curfew_announce                    not measured: it drew nothing while it was near
+event delivery_van                       nothing
+event fallen_tree                        at most 200x16 px of (200.0, 240.0) (7%) at (4080.0, 680.0)  [s901d2]
+event fallen_tree, one slice of it       at most 50x16 px of (50.0, 240.0) (7%) at (4080.0, 590.0)  [s901d2]
+event firefight                          nothing
+event firefight, one slice of it         nothing
+event food_cart                          nothing
+event homeless_yeller                    nothing
+event ice_cream_van                      nothing
+event leaf_blower                        nothing
+event loudspeaker                        nothing
+event market_stall                       at most 26x8 px of (26.0, 64.0) (13%) at (3504.0, 764.0)  [s555d12]
+event market_stall, one slice of it      at most 26x8 px of (26.0, 28.0) (29%) at (3504.0, 792.0); feet inside a lot, 8.0px north of its south edge, at (3504.0, 792.0)  [s555d12]
+event moving_van                         nothing
+event neighbor                           nothing
+event night_raid                         nothing
+event pigeon_flock                       at most 142x16 px of (142.0, 138.0) (12%) at (6480.0, 222.0)  [s555d12]
+event pigeon_flock waiting               at most 142x16 px of (142.0, 138.0) (12%) at (6480.0, 222.0)  [s555d12]
+event playground                         not measured: it drew nothing while it was near
+event police_patrol                      nothing
+event poster_crew_square                 nothing
+event protest                            nothing
+event protest, one slice of it           nothing
+event repair_van                         nothing
+event reversing_lorry                    nothing
+event roadblock                          at most 22x12 px of (22.0, 64.0) (19%) at (1808.0, 204.0)  [s555d12]
+event roadblock, one slice of it         at most 20x12 px of (20.0, 33.0) (36%) at (1808.0, 236.0); feet inside a lot, 4.0px north of its south edge, at (1808.0, 236.0)  [s555d12]
+event scaffolding                        at most 22x16 px of (22.0, 72.0) (22%) at (6544.0, 1324.0)  [s555d12]
+event scaffolding, one slice of it       at most 48x16 px of (48.0, 72.0) (22%) at (6544.0, 1324.0)  [s555d12]
+event skip                               nothing
+event squirrels                          nothing
+event squirrels waiting                  nothing
+event works_fence                        at most 200x16 px of (200.0, 240.0) (7%) at (6544.0, 4600.0)  [s77d3]
+event works_fence, one slice of it       nothing
+city prop statue                         never met
+event abduction                          never met
+event basement_steam                     never met
+event burning_building                   never met
+event burnt_shell                        never met
+event cat_dash                           never met
+event cyclist                            never met
+event dog_walker                         never met
+event door_guard                         never met
+event finale_explosion                   never met
+event fire_truck                         never met
+event guardsman_giving_chase             never met
+event impact_crater                      never met
+event lane_crater                        never met
+event loose_dog                          never met
+event masked_pursuer                     never met
+event military_convoy                    never met
+event policeman_giving_chase             never met
+event poster_crew                        never met
+event robber_giving_chase                never met
+event schoolchildren                     never met
+event street_chase                       never met
+event van_guard_giving_chase             never met
