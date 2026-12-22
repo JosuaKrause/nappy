@@ -17,6 +17,8 @@ const SEED := 4242
 ## Not day 1, whose first streets are kept free of cars.
 const DAY := 2
 const NEAR := 220.0
+## How much further back than the tile against the road she stands, in px.
+const PRAM := 16.0
 const TICK := 1.0 / 30.0
 ## How long into the second wait she starts to cross.
 const LOOKS := 3.0
@@ -40,8 +42,10 @@ func run(t: TestRunner) -> void:
 	print("CLIP the nearest crosswalks: ", all.slice(0, 6).map(func(one: PackedVector2Array) -> Vector2: return one[0]))
 	var ends := all[int(OS.get_environment("CLIP_AT"))]
 	var over := (ends[1] - ends[0]).normalized()
+	# Her pram reaches a head in front of her, so she stands that much further back and it stays off the road.
+	ends[0] -= over * PRAM
 	# Against the wall she is waited for by nobody, so the street has its ordinary traffic when she comes to the curb.
-	_her.reset_at(ends[0] - over * 22.0, over)
+	_her.reset_at(ends[0] - over * 16.0, over)
 	await _pass(t, float(OS.get_environment("CLIP_SETTLE")))
 	print("CLIP begins %d at %s" % [Engine.get_frames_drawn(), ends[0]])
 	_her.reset_at(ends[0], over)
