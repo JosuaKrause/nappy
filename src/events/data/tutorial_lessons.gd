@@ -11,6 +11,10 @@ extends RefCounted
 ## streets (2) a noise she can pass wide is street 0's, (3) the dog walker's is street 1's, (4)
 ## crossing with no cars is street 2's and (6) timing the yeller street 3's, the last before the
 ## park. (5), crossing with cars, is the junction at the far end of (4)'s street, not a street.
+## **Each of the four stands on the sidewalk she comes onto its street by, and the route's line crosses
+## there** (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps to her sidewalk meets every lesson on it,
+## and one who does what the thoughts ask walks the line (inbox #2578: the obstacle stands on her side, so
+## that she has to act).
 ## **Day 2's layout** is on the same four lesson streets and teaches more *(minty-dolphin #834,
 ## the player: "we can teach multiple things in a day if we make things progressively harder")*: a
 ## pinch on her own sidewalk (street 1), the crossing with cars (street 2), the loud car accident in
@@ -29,8 +33,15 @@ enum Lesson { NOISE_PASSED_WIDE = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_NO_
 		CROSSING_WITH_CARS = 5, TIMING_THE_YELLER = 6, A_PINCH_ON_HER_SIDEWALK = 7,
 		CROSSING_IN_TRAFFIC = 8 }
 
+## The lessons whose obstacle takes the sidewalk she comes onto the street by, so that the line crosses that
+## street where she comes onto it (`TutorialRoute`): a noise, the dog walker, the van, the man who shouts, and
+## day 2's repair crew. Day 2's pinch is squeezed past and moves nobody.
+const TAKES_THE_SIDEWALK_SHE_COMES_BY: Array[Lesson] = [Lesson.NOISE_PASSED_WIDE,
+		Lesson.NOISE_WITH_LESS_ROOM, Lesson.CROSSING_WITH_NO_CARS, Lesson.TIMING_THE_YELLER,
+		Lesson.CROSSING_IN_TRAFFIC]
+
 ## Which sidewalk of a lesson street a row stands on: the one the line walks, or the one across the
-## carriageway from it.
+## carriageway from it, which is the one she comes by where the line crosses (above).
 enum Sidewalk { LINE, FAR }
 
 ## Where along its sidewalk a row's offers start, nearest first: at the middle, or at the junction
@@ -47,13 +58,13 @@ const SHUTS_HER_SIDEWALK_IN_TRAFFIC := "repair_van"
 ## things light on day 1. move it to day 2")*.
 const THE_LOUD_CRASH := "car_accident_seal"
 
-## The row that teaches (2), a noise source she can pass wide, on the far sidewalk: free on the
-## line and a loud wall on its own sidewalk. A row whose cost reaches across the carriageway (the
+## The row that teaches (2), a noise source she can pass wide, on the sidewalk she comes by: free on the
+## line, across the street, and a loud wall on its own sidewalk. A row whose cost reaches across the carriageway (the
 ## leaf blower's, 165px) would take her line, which the day's rules refuse on a route
 ## (`RouteLineRule`); the stall's reaches 58px. *Proposed, not asked for* (gentle-owl #1253, the
 ## orchestrator's sketch).
 const NOISE_PASSED_WIDE := "market_stall"
-## The row that shuts the line's sidewalk for (4), so she crosses with no cars about.
+## The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about.
 const SHUTS_HER_SIDEWALK := "delivery_van"
 ## The row whose beat she times for (6).
 const PACES_HER_SIDEWALK := "homeless_yeller"
@@ -130,6 +141,14 @@ class Layout extends RefCounted:
 	func street_of(lesson: TutorialLessons.Lesson) -> int:
 		return int(_streets.get(lesson, -1))
 
+	## Whether the lesson on street `street` takes the sidewalk she comes onto it by, so that the line crosses
+	## there (`TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY`).
+	func is_crossed_onto(street: int) -> bool:
+		for lesson in TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY:
+			if street_of(lesson) == street:
+				return true
+		return false
+
 	## The rows the dawn stands on the route, in the order it stands them.
 	func slots() -> Array[TutorialLessons.Slot]:
 		return _slots.duplicate()
@@ -150,7 +169,7 @@ static func layout_for(walk: DaySpec.TutorialWalk) -> Layout:
 	var slots: Array[Slot] = [
 		Slot.new(NOISE_PASSED_WIDE, 0, Sidewalk.FAR, From.MIDDLE),
 		Slot.new(SHUTS_HER_SIDEWALK, 2, Sidewalk.FAR, From.ARRIVAL_BOX),
-		Slot.new(PACES_HER_SIDEWALK, 3, Sidewalk.LINE, From.ARRIVAL_BOX),
+		Slot.new(PACES_HER_SIDEWALK, 3, Sidewalk.FAR, From.ARRIVAL_BOX),
 	]
 	return Layout.new(streets, slots)
 

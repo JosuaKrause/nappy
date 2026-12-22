@@ -1,0 +1,47 @@
+{
+ "fire_truck": {
+  "pictures": 6,
+  "pixels with a border of one": 7168,
+  "KiB in memory": 28.0,
+  "KiB on disk": 8.9,
+  "pixels no patch can give": 0,
+  "pixels left out as strays": 15,
+  "furthest from the whole render, of 255": 50.0
+ },
+ "fire_truck_manned": {
+  "pictures": 9,
+  "pixels with a border of one": 15506,
+  "KiB in memory": 60.6,
+  "KiB on disk": 9.1,
+  "pixels no patch can give": 0,
+  "pixels left out as strays": 15,
+  "furthest from the whole render, of 255": 50.0
+ },
+ "police_car": {
+  "pictures": 6,
+  "pixels with a border of one": 5551,
+  "KiB in memory": 21.7,
+  "KiB on disk": 7.4,
+  "pixels no patch can give": 29,
+  "pixels left out as strays": 52,
+  "furthest from the whole render, of 255": 116.0
+ },
+ "riot_van": {
+  "pictures": 7,
+  "pixels with a border of one": 18116,
+  "KiB in memory": 70.8,
+  "KiB on disk": 9.5,
+  "pixels no patch can give": 36,
+  "pixels left out as strays": 0,
+  "furthest from the whole render, of 255": 16.0
+ },
+ "unmarked_van": {
+  "pictures": 7,
+  "pixels with a border of one": 15516,
+  "KiB in memory": 60.6,
+  "KiB on disk": 7.6,
+  "pixels no patch can give": 0,
+  "pixels left out as strays": 12,
+  "furthest from the whole render, of 255": 9.0
+ }
+}

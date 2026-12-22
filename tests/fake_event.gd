@@ -90,7 +90,7 @@ var row_name := ""
 ## The thought its row declares about a thing seen (`thought()`): a thing to avoid with every answer
 ## declared, unless a test says otherwise, and the pictures its badge (`silhouette()`) and a thought about it
 ## (`thought_picture()`, `thought_drawn`) show.
-var thought_spec := ThoughtSpec.to_avoid().crossed_for().fine_across()
+var thought_spec := ThoughtSpec.to_avoid().crossed_for()
 var badge_names: Array[StringName] = []
 var thought_drawn := ThoughtPicture.new()
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.

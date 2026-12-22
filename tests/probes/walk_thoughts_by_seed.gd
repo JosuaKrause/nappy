@@ -2,7 +2,7 @@ class_name WalkThoughtsBySeed
 extends RefCounted
 ## What a walk's thought bubbles say, by game seed, day 1 or day 2 (`WALK_DAY`): the per-seed thought walk, the instrument every
 ## change to how things are sorted into thought cases is measured by (the gates of the entries olive-yak and feathery-sparrow).
-## What it prints is the thoughts' lines (`SHOWS`, `PICTURES`, `NOTTHATWAY`, `TEXT`, `SAID`, `BLOCKED`, `FIRSTASK`, `DOGSENT`, `REACH`) and each thing's
+## What it prints is the thoughts' lines (`SHOWS`, `PICTURES`, `TEXT`, `SAID`, `BLOCKED`, `FIRSTASK`, `DOGSENT`, `REACH`) and each thing's
 ## rim as the halo's own selection draws it (`RIM`).
 ##
 ## It is built on the game's own seeding: the city of the run seed
@@ -15,6 +15,11 @@ extends RefCounted
 ## - `LINE`: the route's line all the way, which walks at the dog walker (the man whose thought says to cross).
 ## - `CROSSING`: she crosses at the crosswalk when the dog walker's thought goes up, walks the far sidewalk of his
 ##   street and rejoins the line.
+## - `HOLD`, `FAR` and `OBEY` (only when named): she keeps her door's side and at each turn the sidewalk that asks the fewest
+##   carriageways (`HOLD`), the sidewalk across from the line's (`FAR`), or starts as `HOLD` and crosses the street she is on
+##   or turning onto at each thought that tells her to, `WALK_REACT` seconds after it (standing until then with `WALK_STAND=1`),
+##   and stays there until told again (`OBEY`). `ACT` prints, per thought about a thing, how far it is, the seconds until its
+##   noise on her passes the walking decay, its loudest on her from the thought on, and the points its field nets her from then on. `WALK_PACE=<x>` walks x times as fast.
 ## - `HIS` (only when named): she crosses likewise and walks the far side of the street he is on, not hers (the `HISCROSS` lines say where).
 ##
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, where the runner never discovers
@@ -36,19 +41,17 @@ extends RefCounted
 ##   `HintWatcher.subject()` gave `HintPictures.of()` when it went up).
 ## - `RIM`: each thing's rim, the first and last second it is drawn and its seconds in all.
 ## - `TEXT`: the longest unbroken stretch of text and the frames that held two texts.
-## - `NOTTHATWAY`: each thing sorted *not that way*, keyed by the thing (`SeenThing.id()`, never by its row), its row and
-##   whether its thought was said; whether another thing of that row was later sorted *cross* or *keep away*
-##   and whether that one's thought was said. A walk is `lost` when a *not that way* thought was said and another thing
-##   of its row was passed with no thought.
 ##
 ## `WALK_ASIDE=<px>` puts her place across her sidewalk on lesson (2)'s street that many px from its middle toward lesson (3)'s
 ## street (never a screen direction; negative is away from it; 18 either way is the room she has), as
-## `tests/tutorial_walk_rig.gd`'s `placed_aside()` moves it. `DOGSENT` ends with the second of the send's mark, the seconds
-## he was sent after it, how many px past the far end of his street he was created and her place aside; `DOGSENTSUMMARY`
-## names every walk sent more than 0.3 s after the mark.
+## `tests/tutorial_walk_rig.gd`'s `placed_aside()` moves it. `DOGSENT` ends with how many px past the
+## far end of his street he was created and her place aside; `DOGSENTSUMMARY` names every walk he was never sent on.
 ##
 ## `WALK_TOUCH=1` hands the events the joystick scheme's covered corners as the game does (`EventManager.use_controls()`), so
 ## what a thing's share in view and its thought are judged on leaves the corners the controls cover out.
+##
+## `WALK_ROWTRACK=<row>` prints a `ROWTRACK` line every tick a thing of that row is within 420 px of her: her stretch, tile
+## and heading, the thing's stretch, how far it is, how much of it is in view, and its noise on her at the top of its beat.
 ##
 ## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
 ## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
@@ -92,7 +95,7 @@ const STEP := 0.1
 const MORE_SEEDS: Array[int] = [4400, 1023, 1120, 1173, 1176, 1242, 1264, 1266, 1273, 1279, 1280]
 ## How the walk of day 1 goes: the route's line all the way; crossing at the dog walker's crosswalk and rejoining the
 ## line.
-enum Mode { LINE, CROSSING, HIS }
+enum Mode { LINE, CROSSING, HIS, HOLD, FAR, OBEY }
 
 ## Her as the game's bubble watch asks her: where she is, the way she walks, and nothing alerting her.
 class _Walker extends Stroller:
@@ -194,25 +197,14 @@ func run(t: TestRunner) -> void:
 		_say_the_dog_sent(day, crowd, mode, kept)
 	t.check(true, "a probe asserts nothing")
 
-## `DOGSENTSUMMARY`: the walks lesson (3)'s dog walker was sent more than 0.3 s after the mark (`EventDirector.LESSON_WALKER_SEND_TILES`
-## tiles short of the end of lesson (2)'s street), each seed with its seconds late, and the walks he was never sent on.
+## `DOGSENTSUMMARY`: how many walks lesson (3)'s dog walker was sent on, and the seeds of those he never was.
 static func _say_the_dog_sent(day: int, crowd: bool, mode: Mode, results: Array) -> void:
-	var late: Array[String] = []
 	var never: Array[String] = []
-	var sent := 0
 	for entry: Dictionary in results:
-		if entry.is_empty():
-			continue
-		var told: Dictionary = entry.get("dog_sent", {})
-		if told.is_empty():
+		if not entry.is_empty() and (entry.get("dog_sent", {}) as Dictionary).is_empty():
 			never.append(str(int(entry["seed"])))
-			continue
-		sent += 1
-		if float(told["late"]) > 0.3:
-			late.append("%d (%.1f s)" % [int(entry["seed"]), float(told["late"])])
-	print("DOGSENTSUMMARY day %d [%s] %s, %d walks: sent on %d; sent more than 0.3 s after the mark on %d: %s; never sent: %s" % [
-			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), sent, late.size(),
-			", ".join(late) if not late.is_empty() else "none", " ".join(never) if not never.is_empty() else "none"])
+	print("DOGSENTSUMMARY day %d [%s] %s, %d walks; never sent: %s" % [day, "crowd" if crowd else "bare",
+			Mode.keys()[mode], results.size(), " ".join(never) if not never.is_empty() else "none"])
 
 ## What the walks of one kind held, tallied from the lines each said and did not have refunded.
 static func _say_what_held(day: int, crowd: bool, mode: Mode, results: Array) -> void:
@@ -412,14 +404,13 @@ class Walk:
 	var _thought_at := 0.0
 	var _react_at := -1.0
 	var _react := float(OS.get_environment("WALK_REACT")) if OS.get_environment("WALK_REACT") != "" else 0.0
+	## How many times her walking speed she walks (`WALK_PACE`).
+	var _pace := float(OS.get_environment("WALK_PACE")) if OS.get_environment("WALK_PACE") != "" else 1.0
 	## EXPERIMENT: the reading walker stands where his thought found her (`WALK_STAND=1`) rather than walking on.
 	var _stands_to_read := OS.get_environment("WALK_STAND") != ""
 	## Her place across her sidewalk on lesson (2)'s street, in px from its middle toward lesson (3)'s street (`WALK_ASIDE`;
 	## negative is away from it).
 	var _aside := float(OS.get_environment("WALK_ASIDE")) if OS.get_environment("WALK_ASIDE") != "" else 0.0
-	## The second she first stood within `EventDirector.LESSON_WALKER_SEND_TILES` of the end of lesson (2)'s street, the
-	## send's mark; -1 before it.
-	var _mark := -1.0
 	var _dog_sent := {}
 	var _peak := 0.0
 	## His loudest noise on her at any tick from the second his *cross* thought goes up to the end of the walk, for `WHOLEPEAK`.
@@ -532,6 +523,8 @@ class Walk:
 		_line = _path.duplicate()
 		if _day == 1:
 			_path = WalkThoughtsBySeed.Rig.placed_aside(_path, route, city.map(), _aside)
+		if _mode in [WalkThoughtsBySeed.Mode.HOLD, WalkThoughtsBySeed.Mode.FAR, WalkThoughtsBySeed.Mode.OBEY]:
+			_path = _along_the_sides(route, _path)
 		if _path.size() < 2:
 			print("BUBBLES %s: no path" % _tag())
 			city.free()
@@ -570,8 +563,7 @@ class Walk:
 		watch.begin_walk(asked_route)
 		_cross = CrossStreetWatcher.new(city.map(), _events, NearestCrossing.new(city.map()))
 		_cross.begin_walk(asked_route)
-		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()),
-				OpenStreet.new(city.map(), WayBack.new(city.map())))
+		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()))
 		_sights.begin_walk(asked_route)
 		var up := _on_up
 		var down := _on_down
@@ -598,6 +590,17 @@ class Walk:
 				print("CAMTRACK seed %d %.1f her %.1f %.1f cam %.1f %.1f dog %.1f %.1f" % [_seed, _clock,
 						_player.global_position.x, _player.global_position.y, looked_from.x, looked_from.y,
 						dogat.x, dogat.y])
+			var tracked := OS.get_environment("WALK_ROWTRACK")
+			if tracked != "":
+				for other in _events.instances():
+					var away := other.body_position() - _player.global_position
+					if other.row_id() == tracked and away.length() < 420.0:
+						print("ROWTRACK %s %.1f she %s %s head %s it %s %.0f px (%.0f %.0f) %s top %.1f" % [_tag(), _clock,
+								_stretch_of(city.map().world_to_tile(_player.global_position)),
+								city.map().world_to_tile(_player.global_position), _player.facing_direction().snapped(Vector2(0.1, 0.1)),
+								_stretch_of(city.map().world_to_tile(other.body_position())), away.length(), away.x, away.y,
+								"whole" if _events.sees_plainly(other) else ("part" if _events.rows_in_sight().has(other) else "out"),
+								other.loudest_at(_player.global_position)])
 			# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
 			# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
 			_events.step_the_repeats(WalkThoughtsBySeed.STEP)
@@ -615,7 +618,7 @@ class Walk:
 			_note_the_sights()
 			_note_the_first_ask()
 			_step_the_reach()
-			_note_the_mark()
+			_step_the_acts()
 			_note_the_dog_walker_sent()
 			_judge_the_park_arrow()
 			_check_the_park_arrow()
@@ -633,6 +636,8 @@ class Walk:
 			for line in _lines:
 				print("  %s" % line)
 		print("WHOLEPEAK %s: his loudest on her at any tick from his thought to the end of the walk %.1f a second (the walking decay is %.1f)" % [_tag(), _whole_peak, Tuning.EXCITEMENT_DECAY_WALKING])
+		for act in _acts:
+			print("ACT %s: %s at %.1f gap %.0f noise after %.2f loudest %.1f net %.1f" % [_tag(), act[1], act[2], act[3], act[4], act[5], act[6]])
 		print("SHOWS %s: %s" % [_tag(), " | ".join(_shows)])
 		print("PICTURES %s: %s" % [_tag(), " | ".join(_pictures)])
 		var result := _report()
@@ -640,6 +645,156 @@ class Walk:
 		_player.free()
 		city.free()
 		return result
+
+	## The way of a walker who keeps to the sidewalks a player does (`HOLD`: her door's side, and at each junction the sidewalk
+	## that asks the fewest carriageways, so she never changes sides unless the turn makes her; `FAR`: the sidewalk across from
+	## the route's line on every lesson street), corner to corner through each junction box, ending as `line` does.
+	func _along_the_sides(route: TutorialRoute, line: Array[Vector2]) -> Array[Vector2]:
+		var home := route.doorstep_street()
+		var points: Array[Vector2] = []
+		var side := route._side_of_the_door()
+		var door := _map.doorstep_world_position()
+		var corner := TutorialRoute._corner(home, side, route.junctions()[0])
+		var at := _corner_middle(route.junctions()[0], corner)
+		points.append(Vector2(door.x, at.y) if home.horizontal else Vector2(at.x, door.y))
+		points.append(at)
+		var said: Array[String] = ["door %d" % side]
+		said.append_array(_on_from(route, points, 0, corner, line[-1]))
+		print("SIDES %s: %s" % [_tag(), " ".join(said)])
+		return points
+
+	## Adds the way from `corner` of junction `from`'s box to `end` to `points`, by the rule of the mode, and says the sides.
+	func _on_from(route: TutorialRoute, points: Array[Vector2], from: int, corner: Vector2i, end: Vector2) -> Array[String]:
+		var junctions := route.junctions()
+		var streets := route.lesson_streets()
+		var said: Array[String] = []
+		for i in range(from, streets.size()):
+			var line_side := route._line()[i]
+			var best := line_side
+			if _mode == WalkThoughtsBySeed.Mode.FAR:
+				best = 1 - line_side
+			else:
+				var least := 99
+				for one: int in [0, 1]:
+					var n := route._crossings(junctions[i], corner, TutorialRoute._corner(streets[i], one, junctions[i]))
+					if n < least:
+						least = n
+						best = one
+			said.append("%d:%s" % [i, "line" if best == line_side else "far"])
+			var leaving := TutorialRoute._corner(streets[i], best, junctions[i])
+			_round_the_box(route, points, junctions[i], corner, leaving)
+			corner = TutorialRoute._corner(streets[i], best, junctions[i + 1])
+			points.append(_corner_middle(junctions[i + 1], corner))
+		var last := route._end_corner()
+		if last.x >= 0:
+			_round_the_box(route, points, junctions[-1], corner, last)
+		points.append(end)
+		return said
+
+	## `OBEY`: from here straight across the lesson street she is on, or in its near junction box turning onto, and on along
+	## that sidewalk.
+	func _obey() -> void:
+		var tile := _map.world_to_tile(_player.global_position)
+		var streets := _route.lesson_streets()
+		var junctions := _route.junctions()
+		var here := -1
+		for i in streets.size():
+			if streets[i].tile_rect().has_point(tile) or _map.lattice().box_rect(junctions[i]).has_point(tile):
+				here = i
+		if here < 0:
+			return
+		var street := streets[here]
+		var bands := _map.lattice().sidewalk_bands(street.tile_rect(), street.horizontal)
+		var at := _player.global_position
+		var middles: Array[Vector2] = []
+		for band in bands:
+			var centre := _map.tile_rect_to_world(band).get_center()
+			middles.append(Vector2(at.x, centre.y) if street.horizontal else Vector2(centre.x, at.y))
+		var side := 1 if at.distance_to(middles[0]) < at.distance_to(middles[1]) else 0
+		var points: Array[Vector2] = [middles[side]]
+		var corner := TutorialRoute._corner(street, side, junctions[here + 1])
+		points.append(_corner_middle(junctions[here + 1], corner))
+		_on_from(_route, points, here + 1, corner, _path[-1])
+		_path = points
+		_index = 0
+
+	## What each thought about a thing left her: `[thing's id, what, second, gap, seconds to its noise or -1, loudest on her]`.
+	var _acts: Array[Array] = []
+	var _obey_at := -1.0
+	func _step_the_acts() -> void:
+		if _obey_at >= 0.0 and _clock >= _obey_at:
+			_obey_at = -1.0
+			_obey()
+		for act in _acts:
+			var thing := instance_from_id(int(act[0])) as EventInstance
+			if thing == null:
+				continue
+			var loud := thing.loudest_at(_player.global_position)
+			act[5] = maxf(float(act[5]), loud)
+			if loud > 0.0:
+				act[6] = float(act[6]) + (loud * thing.mean_over_its_beat() - Tuning.EXCITEMENT_DECAY_WALKING) * WalkThoughtsBySeed.STEP
+			if loud > Tuning.EXCITEMENT_DECAY_WALKING and float(act[4]) < 0.0:
+				act[4] = _clock - float(act[2])
+
+	func _corner_middle(junction: Vector2i, corner: Vector2i) -> Vector2:
+		return _map.tile_rect_to_world(_map.lattice().corner_rect(junction, corner)).get_center()
+
+	## Adds the corners from `from` to `to` of `junction`'s box, the way round with the fewer carriageways.
+	func _round_the_box(route: TutorialRoute, points: Array[Vector2], junction: Vector2i, from: Vector2i, to: Vector2i) -> void:
+		if from == to:
+			return
+		if from.x != to.x and from.y != to.y:
+			var by_row := Vector2i(to.x, from.y)
+			var by_column := Vector2i(from.x, to.y)
+			var through := by_row if route._crossings(junction, from, by_row) + route._crossings(junction, by_row, to) \
+					<= route._crossings(junction, from, by_column) + route._crossings(junction, by_column, to) else by_column
+			points.append(_corner_middle(junction, through))
+		points.append(_corner_middle(junction, to))
+
+	## `WHERE`: where the thing of a thought that has just gone up stands against her (its stretch of the route and the
+	## sidewalk, hers), whether it is in the picture (`WHOLE`, `PART`, `OUT`) and how near her way from here passes it.
+	func _note_where(hint: StringName, about: StringName, instance: EventInstance) -> void:
+		var things: Array[EventInstance] = []
+		if instance != null:
+			things.append(instance)
+		elif hint == &"cross_street":
+			for body in _events.instances():
+				if body.is_solid() and _events.sees(body.global_position) and gap_to(body.body_position()) < 400.0 \
+						and body.row_id() in ["market_stall", "delivery_van", "scaffolding", "skip", "repair_van", "cafe_tables"]:
+					things.append(body)
+		var hers := _stretch_of(_map.world_to_tile(_player.global_position))
+		if things.is_empty():
+			print("WHERE %s: %.1f %s/%s/- she %s" % [_tag(), _clock, hint, about, hers])
+		for thing in things:
+			var at := thing.body_position()
+			var theirs := _stretch_of(_map.world_to_tile(at))
+			var nearest := INF
+			var before := _player.global_position
+			for j in range(_index, _path.size()):
+				nearest = minf(nearest, at.distance_to(Geometry2D.get_closest_point_to_segment(at, before, _path[j])))
+				before = _path[j]
+			var how := "OUT"
+			if _events.sees_plainly(thing):
+				how = "WHOLE"
+			elif _events.rows_in_sight().has(thing):
+				how = "PART"
+			var to_it := (at - _player.global_position).normalized()
+			print("WHERE %s: %.1f %s/%s/%s she %s it %s %s gap %.0f facing %.2f way passes at %.0f" % [_tag(), _clock, hint, about,
+					thing.row_id(), hers, theirs, how, gap_to(at), to_it.dot(_player.velocity.normalized()), nearest])
+
+	## The stretch of the route a tile is on: `D` the doorstep's street, `S0`.. a lesson street with `L` the line's sidewalk, `F`
+	## the far one or `R` the road, `J0`.. a junction box, `-` off the route.
+	func _stretch_of(tile: Vector2i) -> String:
+		var streets := _route.lesson_streets()
+		for i in streets.size():
+			if streets[i].tile_rect().has_point(tile):
+				return "S%d%s" % [i, "L" if _route.line_sidewalk(streets[i]).has_point(tile)
+						else ("F" if _route.far_sidewalk(streets[i]).has_point(tile) else "R")]
+		var junctions := _route.junctions()
+		for i in junctions.size():
+			if _map.lattice().box_rect(junctions[i]).has_point(tile):
+				return "J%d" % i
+		return "D" if _route.doorstep_street().tile_rect().has_point(tile) else "-"
 
 	## Walks the waypoints of `_path`, which a rerouting (`_cross_the_street()`) replaces in the middle of a step.
 	func _march(tick: Callable, carry: Callable) -> void:
@@ -653,10 +808,10 @@ class Walk:
 				_index += 1
 				continue
 			var toward := point - _player.global_position
-			var stride := minf(toward.length(), Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP)
-			_player.velocity = toward.normalized() * Tuning.WALK_SPEED
+			var stride := minf(toward.length(), Tuning.WALK_SPEED * _pace * WalkThoughtsBySeed.STEP)
+			_player.velocity = toward.normalized() * Tuning.WALK_SPEED * _pace
 			tick.call()
-			if _stands_to_read and _react_at >= 0.0:
+			if _stands_to_read and (_react_at >= 0.0 or _obey_at >= 0.0):
 				continue
 			carry.call(_player, toward.normalized(), stride, WalkThoughtsBySeed.STEP)
 		_walk_on_past_the_end(tick, carry)
@@ -925,7 +1080,6 @@ class Walk:
 	func _report() -> Dictionary:
 		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask,
 				"dog_sent": _dog_sent}
-		result.merge(_not_that_way_report())
 		for id: int in _rim_first:
 			var row: String = _rows.get(id, "?")
 			if row == "crowd":
@@ -957,46 +1111,10 @@ class Walk:
 				return float(line["at"])
 		return -1.0
 
-	## `NOTTHATWAY`: per thing sorted *not that way* (keyed by the thing), its row and whether its thought was said, and
-	## whether another thing of that row was sorted *cross* or *keep away* after it, and whether that one's
-	## thought was said. `ntw_said` holds when some such thought was said, `ntw_lost` when a thing of its row was passed
-	## with no thought after it.
-	func _not_that_way_report() -> Dictionary:
-		var passing: Array[StringName] = [&"cross", &"keep_away"]
-		var ntw: Array[StringName] = [&"not_that_way"]
-		var any_said := false
-		var lost := false
-		var parts: Array[String] = []
-		for first in _sorts:
-			if int(first["case"]) != SeenCase.Kind.NOT_THAT_WAY:
-				continue
-			var said_at := _said_about(int(first["id"]), ntw)
-			any_said = any_said or said_at >= 0.0
-			var part := "thing %d %s sorted at %.1f, thought %s" % [int(first["id"]), first["row"], float(first["at"]),
-					"said at %.1f" % said_at if said_at >= 0.0 else "not said"]
-			for other in _sorts:
-				if int(other["id"]) == int(first["id"]) or String(other["row"]) != String(first["row"]) \
-						or float(other["at"]) < float(first["at"]) \
-						or not SeenCase.to_avoid().has(other["case"]) or int(other["case"]) == SeenCase.Kind.NOT_THAT_WAY:
-					continue
-				var other_said := _said_about(int(other["id"]), passing)
-				part += "; later thing %d %s at %.1f, thought %s" % [int(other["id"]), SeenCase.id_of(other["case"]),
-						float(other["at"]), "said at %.1f" % other_said if other_said >= 0.0 else "not said"]
-				lost = lost or (said_at >= 0.0 and other_said < 0.0)
-			parts.append(part)
-		if not parts.is_empty():
-			print("NOTTHATWAY %s: %s | %s" % [_tag(), " | ".join(parts), "LOST" if lost else "kept"])
-		return {"ntw_said": any_said, "ntw_lost": lost}
-
-	## Notes each thing at its first sight, as a look of the probe's own sorts it: the walk's second, its row, its
-	## case and how far it stands from her. The thought's own second is the `UP` line.
 	func _note_the_sights() -> void:
-		var cases: Array[SeenCase.Kind] = []
-		cases.append_array(SeenCase.to_avoid())
-		cases.append_array(SeenCase.harmless())
 		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true))
 		while true:
-			var thing := _sights.nearest(cases)
+			var thing := _sights.nearest()
 			if thing == null:
 				break
 			_sights.spend(thing)
@@ -1044,6 +1162,12 @@ class Walk:
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
 				_map.world_to_tile(_player.global_position)])
 		_note_the_arrow(hint, direction, about, thing, row)
+		if hint != _thought_hint or about != _thought_case or thing != _thought_thing:
+			_note_where(hint, about, instance)
+			if instance != null:
+				_acts.append([thing, _standing, _clock, gap, -1.0, 0.0, 0.0])
+			if _mode == WalkThoughtsBySeed.Mode.OBEY and (hint == &"cross_street" or about == &"cross"):
+				_obey_at = _clock + _react
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
 		_hud.the_thought_stands(hint, direction, about, thing, called)
 		if not same:
@@ -1077,7 +1201,7 @@ class Walk:
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and _dog_id == 0:
 			_dog_id = thing
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
-				and _mode != WalkThoughtsBySeed.Mode.LINE:
+				and _mode in [WalkThoughtsBySeed.Mode.CROSSING, WalkThoughtsBySeed.Mode.HIS]:
 			_crossed_at_the_dog_walker = true
 			_dog_id = thing
 			_thought_at = _clock
@@ -1248,7 +1372,7 @@ class Walk:
 		var street := seen.place().street()
 		if street.stands_across(at):
 			return "GONE_OVER"
-		if seen.stood_on_her_side() and not street.is_on_her_side(at):
+		if not street.is_on_her_side(at):
 			return "LEFT_THE_STREET"
 		if seen.event().loudest_at(street.farthest_lane_abreast_of(at)) <= Tuning.EXCITEMENT_DECAY_WALKING:
 			return "QUIET"
@@ -1272,16 +1396,6 @@ class Walk:
 	## EXPERIMENT: prints `DOGSENT` once, the tick lesson (3)'s dog walker exists: where he is, where she is, and the
 	## lesson streets' tile rects.
 	var _dog_sent_told := false
-	## The second of the mark: the first tick she is within `EventDirector.LESSON_WALKER_SEND_TILES` steps of the end of
-	## lesson (2)'s street (`TutorialRoute.steps_short_of()`), day 1.
-	func _note_the_mark() -> void:
-		if _mark >= 0.0 or _day != 1:
-			return
-		var steps := _route.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE,
-				_map.world_to_tile(_player.global_position))
-		if steps >= 1 and steps <= EventDirector.LESSON_WALKER_SEND_TILES:
-			_mark = _clock
-
 	func _note_the_dog_walker_sent() -> void:
 		if _dog_sent_told:
 			return
@@ -1293,15 +1407,14 @@ class Walk:
 			for street in _route.lesson_streets():
 				streets.append(str(street.tile_rect()))
 			# How far along his way past its far end he is created, in px (negative: short of it), and how late after the mark.
-			var his_way := _route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+			var his_way := _route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, _player.global_position)
 			var past := 0.0
 			if his_way.size() >= 2:
 				past = (other.body_position() - his_way[0]).dot(his_way[1].direction_to(his_way[0]))
-			var late := _clock - _mark if _mark >= 0.0 else -1.0
-			_dog_sent = {"at": _clock, "mark": _mark, "late": late, "past": past}
-			print("DOGSENT %s: at %.1f he is created at tile %s, she is at tile %s, %.0f px away; lesson streets %s | mark %.1f late %.1f past %.0f aside %.0f" % [
+			_dog_sent = {"at": _clock, "past": past}
+			print("DOGSENT %s: at %.1f he is created at tile %s, she is at tile %s, %.0f px away; lesson streets %s | past %.0f aside %.0f" % [
 					_tag(), _clock, _map.world_to_tile(other.body_position()), _map.world_to_tile(_player.global_position),
-					gap_to(other.body_position()), ", ".join(streets), _mark, late, past, _aside])
+					gap_to(other.body_position()), ", ".join(streets), past, _aside])
 			return
 
 	func gap_to(point: Vector2) -> float:
@@ -1365,9 +1478,9 @@ class Walk:
 		if not street.is_on_a_sidewalk():
 			return askers
 		for body in _events.bodies_centred_on(street.her_stretch(way.length())):
-			if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
+			if body.inspects_her() or body.is_a_boom() or not _events.sees_half_of(body):
 				continue
-			if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
+			if street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
 				askers.append({"row": String(body.row_id()), "tile": _map.world_to_tile(body.body_position()),
 						"gap": frame.position().distance_to(body.body_position())})
 		return askers

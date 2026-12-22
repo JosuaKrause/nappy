@@ -96,15 +96,14 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
-	  seen_thing_watcher.gd (three instances: to avoid on her sidewalk, to avoid elsewhere, harmless),
+	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
 	  seen_things.gd        what she has seen ahead and the case each thing is to her way (the one place a
-	                        thing's case is decided), with seen_case.gd (the cases), her_way.gd and
-	                        route_line.gd (the sidewalk she walks for the next ten tiles, the route's line
+	                        thing's case is decided), with seen_case.gd (the cases), her_way.gd
+	                        (the sidewalk she walks for the next ten tiles, as far as the route runs
 	                        on a tutorial day), far_sidewalk.gd (the street across it: lanes, room, the way
-	                        across), open_street.gd (whether the street straight on is open to her, tile by
-	                        tile, up to a thing: what `not that way` asks), her_place.gd (where she stands
+	                        across), her_place.gd (where she stands
 	                        relative to a thing's street, derived once a frame) and seen_thing.gd (one sorted
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
@@ -164,6 +163,8 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
+	                      it; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -314,6 +315,9 @@ src/
 	                        park or a square, and which tile types each holds for a row to stand on
 	  sidewalk_stance.gd    where a body stands across a sidewalk of any width and what it leaves free
 	                        on either side: the one function the stance, the role and the row's check ask
+	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
+	                        shows, when he is outside and where he stands; the vehicles' installs ask
+	                        it, and the game not yet
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -332,7 +336,7 @@ src/
 	    lethal_spec.gd        whether contact ends her day and the reach it is measured from
 	    hold_spec.gd          whether a row holds her when she comes to it: its seconds, its reach, whether it holds again
 	    warning_spec.gd       what a row does before it acts: its telegraph, whether it holds still, whether its coming is announced, whether it is warned first
-	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid with the answers true of it, harmless with room or quiet, or none; every row declares one
+	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid, with crossing the street an answer to it or not, or none; every row declares one
 	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives, whether it stops to look at her
 	    flock_spec.gd         how many creatures a row is and how far they spread
 	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, whether its hold hides it, the pelican, its guards' sides
@@ -963,6 +967,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
   illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
   illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
+  illustrated/front-fire/  the same fire for the openings of the modelled fronts; nothing draws it yet
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
