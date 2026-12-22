@@ -1,6 +1,6 @@
 # The seller in the ice cream truck's window does something
 
-For the queue entry rosy-kestrel. The player, of the truck they had just said yes to ("bigger ice cream truck looks good"): "have the
+For the queue entries rosy-kestrel and tall-quail (the seller in the window does something). The player, of the truck they had just said yes to ("bigger ice cream truck looks good"): "have the
 person in the ice cream truck do something -- via overlay maybe?" and "so the whole thing isn't animated in full" (inbox #2529). So the
 seller sells ice cream in nine steps, and only a small picture of the window is laid over the truck's one picture. Nothing in the game
 changes.

@@ -1,6 +1,6 @@
 # rosy-kestrel — The seller in the ice cream truck's window does something, as small pictures over the truck's one · 2026-12-21
 
-The seller of the ice cream truck, of the entry rosy-kestrel, pull request #2538. Nothing is in the game.
+The seller of the ice cream truck, of the entry rosy-kestrel, pull request #2538: the pictures of the entry tall-quail (the seller in the ice cream truck's window does something), whose drawing in the game is still open. Nothing is in the game.
 
 **The player's words**, direct quotes, of the truck they had just said yes to: "have the person in the ice cream truck do something -- via overlay maybe?" and "so the whole thing isn't animated in full" (inbox #2529).
 
