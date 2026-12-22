@@ -3899,7 +3899,7 @@ does about it; none says a timing or a pattern (bursts, intervals, when it stops
 | Cross the street (`cross_street`): a solid body centred on her sidewalk leaves less than her width, the far sidewalk is open, no thing in her sight would leave her meter higher for a walk past it on the far sidewalk (the pass's net, below), and a crossing lies within ten tiles; it looks only as far as her way goes on along her street, a stretch that ends where the route turns off it, so a van on the next street does not shut this one; on a junction's corner square it looks along the sidewalk past the box she faces, so it speaks while the crosswalk is still beside her | the crosswalk's stripes between their curbs | the slim blue arrow laid on the stripes, from her sidewalk to the far one | "The sidewalk is blocked. I should cross the street." | a blocked sidewalk is answered on the other one; the picture is the answer and not the body |
 | The way to the park (`way_to_park`): day 1 after eight seconds on the doorstep and when the park first comes into view, day 2 when the second park does | the park tree | day 1: the slim blue arrow beside the tree, pointing the route's next step (`TutorialRoute.way_to_park()`: the route's way on, and in its last junction box, where the park comes into view, tile by tile the step the route's line takes: out to the end cell where her tile lies in the cell's span, across toward that span where it does not, and from the end cell into the park; none where the park's way in lies across the last street), the standing cloud taking each tick's step and the tree alone where there is none; day 2: none, the tree alone (inbox #2417 in golden-raven: the first day helps, the second no longer does) | "I should take her to a park. She'll sleep there." | the goal is a park, and that one is it |
 | The chalk mark (`chalk_mark`): today's mark first in view | the mark, a paper boat, in ink | the question mark | "Hmm, what is that chalk mark?" | go and look (minty-dolphin #868) |
-| Walk through the hut (`walk_through_hut`): a door she may walk through first in view | the door's body as the street draws it: the hut where the door has one, the guard standing alone at an alley's post; with a hut and a post both in sight the hut, and no post while a hut is in sight, so the guard is never the picture of a door that has a hut; a post seen while a hut is in sight counts as met, so its thought does not go up later for a door she has passed, and a door that has held her raises none | none | "I can walk through the guard hut." at a hut, "The guard will let me through." at an alley's post (`WalkThroughHutWatcher` says which it is: what she calls the door) | you may pass this door (curly-moose #819) |
+| Walk through the hut (`walk_through_hut`): a door she may walk through, the first time she sees the whole of it ahead of her on her way: a hut on her own sidewalk of the street she walks, an alley's guard while she is in the alley's line and faces along it (`SeenThings.is_a_door_on_her_way()`) | the door's body as the street draws it: the hut where the door has one, the guard standing alone at an alley's post; with a hut and a post both in sight the hut, and no post while a hut is in sight, so the guard is never the picture of a door that has a hut; a post seen while a hut is in sight counts as met, so its thought does not go up later for a door she has passed, and a door that has held her raises none | none | "I can walk through the guard hut." at a hut, "The guard will let me through." at an alley's post (`WalkThroughHutWatcher` says which it is: what she calls the door) | you may pass this door (curly-moose #819) |
 
 **The two cases of a thing seen** (`SeenCase`, sorted by `SeenThings`, the one place a thing's case is
 decided): a thing to avoid is the hint `walk_wide`, its picture beside three amber sound lines (a thing to cross for, beside the slim arrow across its street instead), *this is
@@ -3920,16 +3920,21 @@ table is furniture that makes a noise.
 she can see the thing and it is in the direction she wants to take). Her way is her sidewalk straight on as she faces,
 for ten tiles and through junction boxes, as far as the tutorial route runs on a day that has one (`SeenThings.her_way()`).
 What stands across the street, on a street she has not turned into or past where the route turns off asks nothing of her
-and brings no thought, on every day; day 2's loud crash, in the mouth of the street straight on, is named (*keep away*) only to
-a player who walks on into it. A man pacing across a junction's box in line with her sidewalk is on her way too.
-*Proposed, not asked for:* that this holds on every day is the orchestrator's pick.
+and brings no thought, on every day. **A thing is on her side by what of it is there** (`SeenThings`): its middle stands on
+her sidewalk; or its solid body reaches over her sidewalk from the road, as day 2's loud crash does across its whole street, so it is
+named (*keep away*) to a player who walks on toward it, on either sidewalk; or its middle stands on open ground right beside
+her sidewalk with no road and no wall between, as the street musician's does on a square and the protest's. A man pacing across a junction's box in line with her sidewalk is on her way too.
+*Proposed, not asked for:* that this holds on every day, and that a thing on open ground beside her sidewalk counts as on
+her side, are the orchestrator's and the builder's picks. The rule is about a thing or a door she meets in the street; the thoughts about where
+she is or goes (turn back, wrong way, use the crosswalk, the way to the park, the chalk mark) have triggers of their own.
 
 **She sees the thing when its thought goes up** (inbox #2578): it is drawn, not leaving, ahead of her in her facing, and the
 whole of its drawn box is in the picture on that very tick (`EventManager.sees_plainly()`; a box longer than half the
 picture, the car accident's, is seen with half of it there). A part of it at the edge brings none however long it stands
 there, nor does having seen it before. The body that shuts her sidewalk needs half of its box in the picture, and to be ahead
-of her and not beside her. A thought that waited under the exclamation mark is held to the same when the mark comes down
-(`HintWatcher.comes_back()`).
+of her and not beside her. A thought about a thing or a door that waited under the exclamation mark is held to the same when the
+mark comes down (`HintWatcher.comes_back()`), and does not come back once she has crossed to the other side; every other thought
+comes back as it was.
 `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` walks every day of a run turning, standing, running and walking
 back at random, and measures at each thought how much of its thing is in the picture. **A late thought is better than a
 confusing or a wrong one** (inbox #2593 in tiny-pelican): where the two pull apart, a thought waits until it is true.
@@ -3959,8 +3964,9 @@ prints it beside the row. The declarations:
 | the street musician, the ice cream van | to avoid, crossed for |
 | the pigeons | to avoid |
 | the loose dog, the schoolchildren, the street chase | to avoid (they come at her faster than she walks) |
-| the night raid, the loudspeaker mast, the basement steam, the military convoy, the protest, the car accident (day 2's crash seal) | to avoid |
+| the night raid, the loudspeaker mast, the basement steam (it stands only in the escape's building, where no thought goes up), the protest, the car accident (day 2's crash seal) | to avoid |
 | the food cart (its field is under the walking decay and it leaves her a lane), and the delivery van, the repair van, construction, the skip, scaffolding, the moving van and the burnt-out car (silent bodies; one that leaves her no lane is what cross the street answers) | none: no thought says that a thing is harmless |
+| the military convoy | none: it keeps to the road and is on her within about a second of being seen, so there is nothing left to do about it (inbox #2578 in plush-magpie), and it has a warning of its own |
 | every other row: the neighbor, the chatting mother, the poster crews, the cat, the alley mouse, the squirrels, the playground, the burning building and its scar, every seal, roadblock and crater, the escape's explosion, an announcement with nothing drawn, and every row that pursues her, drives, ends the day, inspects her or is a boom (each has a warning or a thought of its own) | none |
 
 A row that pursues her, drives, ends the day, inspects

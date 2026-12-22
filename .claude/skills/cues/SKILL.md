@@ -206,9 +206,10 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 *The orchestrator's readings of those words, open to the player's overturn:* a bubble teaches nothing or a wrong lesson when its lesson is false for that thing; when its picture shows a part that is not the lesson (the picture is the part of the thing that is the lesson, the source of the noise, never a figure who only stands beside it: the dog and not the walker who holds its lead); when she cannot act on it in the time it gives; or when the thought that follows undoes it. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. **A row declares which thought it may raise, or none** (`ThoughtSpec`, written in the catalogue under a `# **Thought**:` comment with its reason), and a thing is named only by the cases its row declares: no thought comes from a rule that sorts every row alike (**events**, "Adding a row").
 
-**A thought comes only for what she sees, ahead of her on her own side of the street she walks, and has to act on**
+**A thought about a thing in the street, or a guard's door, comes only for what she sees, ahead of her on her own side of the street she walks, and has to act on**
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
-corner she has not turned, at the picture's edge in part or seen before and gone. **No thought says that a thing is
+corner she has not turned, at the picture's edge in part or seen before and gone. The thoughts about where she is or goes
+(turn back, wrong way, the crosswalk, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
 `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.
