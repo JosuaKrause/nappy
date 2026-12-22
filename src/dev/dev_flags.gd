@@ -115,7 +115,7 @@ extends RefCounted
 ## by (`GroundRule.takes()`), which `tests/test_run_config.gd` holds these lines to.
 ##
 ## DEV_FLAG_RANGES
-##   --up-the-screen 0.4 1
+##   --up-the-screen 0.4 1.3
 ##   --her-speed 0.8 2
 ## END_DEV_FLAG_RANGES
 ##
@@ -540,8 +540,8 @@ static func _parse_ground_rule(speeds: String, distances: String) -> GroundRule:
 	if speeds.is_valid_float() and distances.is_valid_float() \
 			and GroundRule.takes(float(speeds)) and GroundRule.takes(float(distances)):
 		return GroundRule.new(float(speeds), float(distances))
-	push_warning("--up-the-screen: '%s %s' is not two numbers from %.1f to 1, ignoring the flag"
-			% [speeds, distances, GroundRule.LEAST])
+	push_warning("--up-the-screen: '%s %s' is not two numbers from %.1f to %.1f, ignoring the flag"
+			% [speeds, distances, GroundRule.LEAST, GroundRule.MOST])
 	return null
 
 ## `--step-rate <sideways> <up-and-down>` (or `?steprate=sideways,up-and-down` in the open bundle): how many

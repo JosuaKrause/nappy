@@ -10,7 +10,7 @@ extends RefCounted
 ## - **The pictures' share** (`drawn()`, `Tuning.PICTURES_UP_THE_SCREEN`): what the camera the cars are rendered from
 ##   shows, which a shape that has to match a picture is seen through. It is no setting.
 ##
-## The first two are settings of the run, each from `LEAST` to 1 (`--up-the-screen <speeds> <distances>`). At 1 a px up
+## The first two are settings of the run, each from `LEAST` to `MOST` (`--up-the-screen <speeds> <distances>`). At 1 a px up
 ## the screen counts as a px across it.
 ##
 ## Never changes once made. Numbers only: no map and nothing that moves.
@@ -18,6 +18,8 @@ extends RefCounted
 ## The least either setting may be: a little under the 0.423 of its length a stride up the screen shows at in the
 ## parents' pictures, which are rendered from 25 degrees where the cars' are from 40.
 const LEAST := 0.4
+## The most: a little over what makes the side of a block 12 tiles deep take as long as one 10 wide.
+const MOST := 1.3
 
 var _speeds: float
 var _distances: float
@@ -38,7 +40,7 @@ static func shipped() -> GroundRule:
 
 ## Whether a setting may be `share`.
 static func takes(share: float) -> bool:
-	return share >= LEAST and share <= 1.0
+	return share >= LEAST and share <= MOST
 
 ## The ground a mover covers: for a step, and for a length held against a mover's speed and a time.
 func travel() -> UnshortenedGround:
