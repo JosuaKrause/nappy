@@ -4,6 +4,8 @@ priority: now
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-22-frosty-elk.md`, inbox #2568 in frosty-elk), of the escape's building beside the front of her home on the city at people's scale, where a floor is twice as high. Direct quotes, in their order: "I noticed home doesn't have the right amount of floors anymore -- maybe we need to change escape?"; "I think one to three floors are okay. four might be too much"; and, offered three ways (A, two hallways with the rubble and no run from the masked man; B, two hallways with the run and no rubble; C, three hallways as today), a way of their own: "two hallways forced left side first which has a fire. second you enter in the middle and the man chases from the top floor".
 
+**The player's yes** to the clip of this way (the playtest file is `docs/playtests/2026-12-22-plush-magpie.md`), direct quote: "Escape with two hallways -- looks fine" (inbox #2580 in plush-magpie). Told beside it, and still being worked on: how long she has to react once the picture is fully there, and a basement as hard as before.
+
 **Read as** (the assistant's reading, not the player's words):
 - The front of her home shows three floors, the ground floor and two above it, and the escape has as many: two hallways above the lobby in place of three. The basement and the way out stay.
 - Her floor is the top one. Its right side stays shut by the rubble, so she has to take the left stairs. They have the fire below the next floor, so she leaves them there and crosses that hallway.
