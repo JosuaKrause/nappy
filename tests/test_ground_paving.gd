@@ -1,8 +1,9 @@
 extends RefCounted
 ## `GroundPaving`, where the things that lie on the ground's floors are: on the game's streets, on roads of four and five
-## tiles and on other widths a run may be started on, each crossing is whole bars on the middle of its road, every street's
-## curbs and line run its whole length at their places in px, a street that ends has the curb go on over its mouth, a thing
-## shows on its own floor alone, a route's curb is the tinted one, and a park's paths keep off its trees.
+## tiles and on other widths a run may be started on, each crossing is whole bars on the middle of its road, a street's
+## curbs run its whole length, its line is whole dashes and the bar before a crossing fills its half of the road, a street
+## that ends has the curb go on over its mouth, a thing shows on its own floor alone, a route's curb is the tinted one,
+## and a park's paths keep off its trees.
 ##
 ## The maps are hand-made: a lattice laid with streets by the game's own writer (`StreetLayout.lay()`), with what the case
 ## needs painted on it. The region is a recorder, so what is read is the picture, the rectangle and the place its repeats
@@ -102,8 +103,7 @@ func _test_a_street_has_its_curbs_and_its_line_all_along(t: TestRunner, lattice:
 		var ground := map.grid().rect_of(tiles)
 		var region := _laid(map, tiles)
 		var low := (ground.position.x if runs_up else ground.position.y) + street.sidewalk_px()
-		var places := {"curb_e" if runs_up else "curb_s": low - 8.0, "curb_w" if runs_up else "curb_n": low + street.road_px(),
-				"line_up" if runs_up else "line_across": low + street.road_px() * 0.5 - 6.0}
+		var places := {"curb_e" if runs_up else "curb_s": low - 8.0, "curb_w" if runs_up else "curb_n": low + street.road_px()}
 		for picture: String in places:
 			var parts := region.parts_of(picture)
 			var strip := _round(parts)
@@ -111,6 +111,20 @@ func _test_a_street_has_its_curbs_and_its_line_all_along(t: TestRunner, lattice:
 					"%s lies at its place across the street (%s)" % [picture, strip])
 			t.check(is_equal_approx(strip.size.y if runs_up else strip.size.x, ground.size.y if runs_up else ground.size.x)
 					and is_equal_approx(_area(parts), strip.get_area()), "and runs the whole block with no gap, once")
+		var line := _round(region.parts_of("line_up" if runs_up else "line_across"))
+		var from := line.position.x if runs_up else line.position.y
+		var long := line.size.y if runs_up else line.size.x
+		var room := ground.size.y if runs_up else ground.size.x
+		var off := line.get_center() - ground.get_center()
+		t.check(is_equal_approx(from, low + street.road_px() * 0.5 - 6.0) and is_zero_approx(fposmod(long, 64.0))
+				and long > room - 64.0 and absf(off.y if runs_up else off.x) <= 0.5,
+				"the line is as many whole dashes as the block has room for, on its middle (%s in %d px)" % [line, room])
+		# The bar of the cars that go to the lower or the right end, on their half of the road.
+		var bar := region.parts_of("stop_south" if runs_up else "stop_east")
+		var whole := _round(bar)
+		var wide := whole.size.x if runs_up else whole.size.y
+		t.check(_area(bar) >= whole.get_area() and wide > street.road_px() * 0.5 - 14.0 and wide < street.road_px() * 0.5,
+				"the bar before the crossing fills its half of the road (%d of %d px)" % [wide, street.road_px() * 0.5])
 		region.free()
 
 func _test_everything_stays_on_the_tile_it_is_laid_for(t: TestRunner, lattice: StreetLattice) -> void:

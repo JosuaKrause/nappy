@@ -22,6 +22,8 @@ const _DOTS := 16.0
 const _STRIP := 8.0
 const _LINE := 12.0
 const _MOUTH := 10.0
+## How much shorter than its place a bar before a crossing may be, in px, before a second picture is laid.
+const _SLACK := 2.0
 const _PATH := Vector2(40.0, 42.0)
 const _LAWN_STONE := 6.0
 ## How far apart the places are where a park's paths are tried, and how many of those from the middle of the lawn at most.
@@ -343,16 +345,22 @@ func _street(number: Vector2i, runs_up: bool) -> Array[Lying]:
 		_add_curb(found, walk, -side, main)
 		found.append(_strip(StringName("gutter_" + _name_of(side)), _along(road, side, _STRIP), GroundTiles.ROAD))
 	_add_here_and_there(found, number, street, ground, road, runs_up)
-	var middle := road
-	if runs_up:
-		middle.position.x = floorf(road.get_center().x - _LINE * 0.5)
-		middle.size.x = _LINE
-	else:
-		middle.position.y = floorf(road.get_center().y - _LINE * 0.5)
-		middle.size.y = _LINE
-	found.append(_strip(&"line_main" if main else (&"line_up" if runs_up else &"line_across"), middle, GroundTiles.ROAD))
+	_add_line(found, road, runs_up, main)
 	_add_stops(found, number, road, runs_up)
 	return found
+
+## The line on the middle of `road`: the main road's double one all along it, and on every other as many whole dashes as the
+## block has room for, so none is cut short before a crossing.
+static func _add_line(found: Array[Lying], road: Rect2, runs_up: bool, main: bool) -> void:
+	var picture := &"line_main" if main else (&"line_up" if runs_up else &"line_across")
+	var along := Vector2.DOWN if runs_up else Vector2.RIGHT
+	var over := Vector2.ONE - along
+	var long := road.size.dot(along)
+	var dash := GroundKit.size_of(picture).dot(along)
+	var shown := long if main else floorf(long / dash) * dash
+	var at := road.position + along * floorf((long - shown) * 0.5) \
+			+ over * floorf((road.size.dot(over) - _LINE) * 0.5)
+	found.append(_strip(picture, Rect2(at, along * shown + over * _LINE), GroundTiles.ROAD))
 
 ## The bar before each crossing the street's cars come to, on the half of the road they come on: they keep to the right.
 func _add_stops(found: Array[Lying], number: Vector2i, road: Rect2, runs_up: bool) -> void:
@@ -377,7 +385,13 @@ static func _add_stop(found: Array[Lying], half: Rect2, side: Vector2i, picture:
 	# The bar as long as its picture at the game's roads, and as far from the curb and the line on every other.
 	var clear := Vector2(5.0, 0.0) if side.x == 0 else Vector2(0.0, 3.0)
 	bar = bar.grow_individual(-clear.x, -clear.y, -clear.x, -clear.y)
-	found.append(_strip(picture, bar, GroundTiles.ROAD))
+	# On a wider road several pictures lie over each other's ends, so the paint has no gap where one ends.
+	var along := Vector2.RIGHT if side.x == 0 else Vector2.DOWN
+	var room := bar.size.dot(along) - GroundKit.size_of(picture).dot(along)
+	var more := ceili(room / GroundKit.size_of(picture).dot(along)) if room > _SLACK else 0
+	for piece in more + 1:
+		var at := bar.position + along * (floorf(room * piece / more) if more > 0 else 0.0)
+		found.append(_whole(picture, at, GroundTiles.ROAD) if room > 0.0 else _strip(picture, bar, GroundTiles.ROAD))
 
 ## Covers, patches, seams, drains and a steel plate: one thing or two to a block, each in a place of its own along it, by lot.
 func _add_here_and_there(found: Array[Lying], number: Vector2i, street: StreetSection, ground: Rect2, road: Rect2,

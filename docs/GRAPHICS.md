@@ -872,7 +872,8 @@ and the part of a curb that takes the yellow of her route.
   picture of 128 to 320 px a side laid by its place in the city, so it has no seam at a tile's line and no thing in it that
   the eye finds again. The sidewalk's slabs start at the houses' walls in every street.
 - **What lies on a floor** is transparent round itself and laid by px of the street's section (`GroundPaving`): curbs, the dirt
-  along them and a road's line are strips that repeat; a crossing is as many whole bars as its road has room for; a block's
+  along them and the main road's double line are strips that repeat; every other line is whole dashes on the middle of its
+  block, a crossing is as many whole bars as its road has room for, and the bar before it fills its half of the road; a block's
   corner is one picture at the road's corner; covers, patches, seams, drains and plates are few, at places drawn by lot.
   Nothing is stretched, so a street of any width `CitySizes` allows is laid by the same rules.
 - **Damage** is six transparent stencils for each of three degrees, one pool for road, sidewalk and alley, chosen by city
