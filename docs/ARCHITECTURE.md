@@ -66,7 +66,8 @@ src/
   player/
 	stroller.gd           movement, input, speed state
 	pushing_figure.gd     the run's parent pushing the stroller as drawn: which picture of each the ground
-	                      covered comes to, and where the stroller stands before the parent
+	                      covered comes to, where the stroller stands before the parent, and how far off
+	                      their ground the two are drawn so that a foot stays where it is put down
 	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
 	                      once a tick by a child of hers that runs after the camera
 	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
@@ -885,6 +886,9 @@ src/
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
 	                       covered, the bob on the same steps, and the redraw key of both; the
 	                       crowd's cars, the police car and the stroller take theirs from it
+	stride.gd             one gait of a figure drawn from a model, as pictures: how many, the ground its
+	                       two steps cover, which picture shows, and how far off it belongs; the
+	                       parents, the crowd's walkers and the modelled men each hand their own
   dev/
 	auto_screenshot.gd    render N frames, save a PNG, quit
 	still_watch.gd        --quit-when-still: once she has moved, quits and saves a picture the
@@ -1079,7 +1083,8 @@ onto a building part's name, with the command line taken out of it; the real `ma
 flags": "on the published site behind debug=1 we'd want some of the debug flags (like day,
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
-`?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?daylength=`,
+`?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`,
+`?daylength=`,
 `?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1` and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
 `--seed` past a positive integer, `--spawn`, `--follow`, `--overview`, `--zoom` and anything that

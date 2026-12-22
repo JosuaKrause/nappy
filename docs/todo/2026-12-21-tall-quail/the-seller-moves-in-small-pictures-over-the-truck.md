@@ -4,8 +4,8 @@
 
 **The player's words it rests on:** "do something -- via overlay maybe?" and "so the whole thing isn't animated in full" (inbox #2529 in golden-lemur).
 
-**What it takes:** the seller posed in a few steps from the truck's own model, at its camera and light; for each step only the window and what leans out of it drawn, with the place where it is laid on the truck's picture; the times of the steps; two trucks not moving in step. The still step laid on the truck gives the truck's picture as it is, so that nothing jumps at the small picture's edge. Then the drawing in the game, which goes in with the truck (golden-pelican's step I, the parked vehicles). Heading straight up or down the screen the truck shows no window, so there is nothing to draw there.
+**The pictures are made** (`tools/decisions.sh rosy-kestrel-minty-koala`, `docs/evidence/rosy-kestrel-the-seller-does-something-2026-12-21/`): eight small ones beside the still one for each of the six headings that show the window, and heading up or down the street one alone, the arm with the cone held out, for either side of the truck; with where each is laid and the times of the steps. They wait on the player's word on the clip (the review item rosy-kestrel-snowy-tapir), and so does the arm with the cone that comes out past the truck's side heading up or down the street, where no window is seen: an addition nobody asked for.
 
-**Proposed, not asked for** (the assistant's, open to the player's overturn): what the seller does, a scoop into the tub, a cone filled and held out, with long still pauses between. The plainer alternative is a blink or a turn of the head, which is hardly seen at the size on the screen, where the head is about 7 px wide.
+**What is left:** the drawing in the game, which goes in with the truck (golden-pelican's step I, the parked vehicles): a layer under the event as the busker's arm has (`EventScenery`, which knows two pictures and needs eight, or none for the still one), each truck's pauses from its own seed, stopped off screen.
 
-**What is judged:** by the player, from a clip at the game's size: that the seller is seen to do something, and that it does not draw the eye like a danger.
+**What is judged:** by the player, in the game: that the seller is seen to do something, and that it does not draw the eye like a danger.
