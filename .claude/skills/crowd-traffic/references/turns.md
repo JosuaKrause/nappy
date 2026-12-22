@@ -16,8 +16,8 @@ constant**: no sooner than the near edge of the road the car comes to, and no fu
 of the road it leaves on the side it turns toward. The radius is the lesser of the two lengths of
 ground that gives, and what is left over of the other is driven straight. So the near-side arm takes
 the tightest circle its streets have, `StreetLattice.tightest_turn()`: the nearer of the two
-directions' lanes to its own curb, 24px on the game's streets (a quarter of the 96px road running across; it
-is 32 on the 128px road running up). An about-face is half the ground between the two lanes, with no choice in it at all. **If you
+directions' lanes to its own curb, measured on the ground: 32px on the game's streets, on the 128px road
+running up (the 24px drawn on the 96px road running across are 37px of ground, since the camera shortens it). An about-face is half the ground between the two lanes, with no choice in it at all. **If you
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
