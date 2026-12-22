@@ -1799,7 +1799,7 @@ func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner
 			"day 1 has cars out of sight in the patch and cars outside it to tell apart (%d in, %d out)"
 			% [inside, outside])
 	var in_view := _cars_in_view_of(at)
-	crowd.hold_new_cars_in(patch)
+	crowd.hold_new_cars_in(HeldGround.new(patch))
 	t.check(_cars_out_of_sight_in(patch) == 0 and _cars_on_the_road() == outside,
 			"holding the patch parks the cars out of sight inside it and no others (%d left, %d expected)"
 			% [_cars_on_the_road(), outside])
