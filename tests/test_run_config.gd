@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_resolved_config_cannot_change(t)
 	_test_a_recipe_stands_in_for_the_run_flags(t)
 	_test_the_charger_timing_is_the_flags_or_the_shipped_one(t)
+	_test_the_step_rate_is_the_flags_or_once_each_way(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
 	_test_the_title_is_skipped_by_a_rig_or_a_recipe(t)
@@ -218,6 +219,28 @@ func _test_the_charger_timing_is_the_flags_or_the_shipped_one(t: TestRunner) -> 
 			RunConfig.parse(none, "", true)]:
 		t.check(config.charger_timing().same_as(shipped),
 				"a run that asked for no timing it can read plays the shipped one")
+
+## **How quickly the parent steps** (`RunConfig.step_rate()`): a debug build's `--step-rate`, or a release
+## page's `?steprate=` once it asked `?debug=1`, which then counts as having used the bundle; anywhere else,
+## once for both ways.
+func _test_the_step_rate_is_the_flags_or_once_each_way(t: TestRunner) -> void:
+	var none := PackedStringArray()
+	t.check(RunConfig.parse(_words(["--step-rate", "1", "1.5"]), "", true).step_rate() == Vector2(1.0, 1.5),
+			"--step-rate 1 1.5 steps half as quickly again up and down the screen")
+	var page := RunConfig.parse(none, "?debug=1&steprate=0.5,2", false)
+	t.check(page.step_rate() == Vector2(0.5, 2.0) and page.used_a_web_debug_flag(),
+			"a release page that asked ?debug=1 reads ?steprate= and counts as having used the bundle")
+	for config: RunConfig in [RunConfig.parse(none, "?steprate=0.5,2", false),
+			RunConfig.parse(_words(["--step-rate", "1", "1.5"]), "", false),
+			RunConfig.parse(none, "", true)]:
+		t.check(config.step_rate() == Vector2.ONE, "a run that asked for nothing steps as the legs ask")
+	for words: Array in [["--step-rate", "5", "1"], ["--step-rate", "1", "0.1"], ["--step-rate", "x", "1"],
+			["--step-rate", "1", "x"], ["--step-rate", "1"]]:
+		t.check(RunConfig.parse(_words(words), "", true).step_rate() == Vector2.ONE,
+				"%s is refused whole, and the parent steps as the legs ask" % " ".join(words))
+	for query: String in ["?debug=1&steprate=1", "?debug=1&steprate=1,2,3", "?debug=1&steprate=5,1",
+			"?debug=1&steprate=x,1"]:
+		t.check(RunConfig.parse(none, query, false).step_rate() == Vector2.ONE, "%s is refused whole" % query)
 
 ## A day's length is decided in one place and handed on as a number: `--day-length` for every day
 ## and every escape section when given, else each one's own.

@@ -101,19 +101,39 @@ TileSet and composed sheet, repeats that tile over its cells in world coordinate
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
-The sea wall's face takes the water's white up it: `SeaWallSplash`
-(`src/city/sea_wall_splash.gd`), a child of the region that lays the wall, so it draws over
-the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
-pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
-a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
-that is every wall cell but the bridge's columns, and the splash continues under the grass and
-forest bands at the corners. `assets/shaders/sea_wall_splash.gdshader` reads, for each column, the tile's
-pixel on the first row of water below the foot, in the same world coordinates as the water, and
-whitens the strip up to `whiteness × 4` pixels (full white the whole 4, dimmer values
-proportionally less), in the water's line colour and with no blue base, so the splash is the
-outlines carried up the wall, flickers as they drift and holds still with the water when the city
-clock pauses. Only the strip's few rows run that shader, never the water's pixels, so the water's
-cost above is unchanged. The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
+The whole pattern slides north, toward the sea wall, at five world pixels a second (`SouthWaterTile.INFLOW`).
+
+The water rises against the sea wall as a whole, blue and white together: `SeaWallSplash`
+(`src/city/sea_wall_splash.gd`) lays a strip over the foot of each wall cell that has a `SceneryWater` cell directly
+south of it and draws the water's own tile there in the same world coordinates, so an outline crosses the
+waterline without a seam. Where the water ends on the stone is one picture for all strips, `SeaWallWater`
+(`src/city/sea_wall_water.gd`), a repeat of the tile wide, made by the tile for the wall's foot
+(`SouthWaterTile.risen_from()`) and drawn on its clock.
+
+- **The edge** is the upper outline of the pattern's cells whose centroid sits in the water or at most half a cell above
+  the waterline, wherever in the pattern the wall's foot falls. The cells are taken as they stand without the slide, so the
+  edge keeps its notches in place while the outlines under it move. It is squeezed so that
+  none passes 8 world pixels (`REACH`, a quarter of a ground cell), and two long waves along the wall lift and
+  lower it between a quarter of its height and the whole. It comes down to the waterline here and there. Where a cell
+  leans out over a hollow it falls straight down, and the column of two pixels that holds the fall stands at the mean across it,
+  so that it does not jump as the fall moves past.
+- **The splash** is white over the edge. It begins where an outline lying along the edge comes up to it, as wide as the
+  stretch that arrives, a fifth of a second after; an upright outline makes none. It is gone after 1.6 seconds
+  (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each place, up to 9 pixels over the
+  highest edge there can be and none over an edge under 1.5.
+- **The wet stone** is an afterimage: once the edge has come to a top and sinks, the stone it stood on is dark in the
+  shape it had, and dries within two and a half seconds. The splash, which is spray, leaves none.
+
+The cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (where each centroid sits, how it breathes,
+how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater`
+holds the edge at the last fifteen ticks of a fifth of a second, drawn again on each tick, and the edge and its splash
+now, drawn each frame; all of it is worked out from the clock, so a pause holds it still. A strip reads the
+tile and the picture once a pixel. The boot draws each of the wall's shaders once (`SeaWallSplash.warm_materials()`), so that
+none is compiled as she comes to the shore. The strips are children of the region that lays the wall, so they draw over the
+wall's tile and under the bridge, the guard rail and the lanterns. The wall and the water run the map's full width, so
+every wall cell has a strip but the bridge's columns, the grass and forest bands at the corners included.
+
+The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
 tile in the three-quarter view: the coping at the promenade's level in its rows 0 to 6 and the
 wall's face below, three courses of ashlar darkening to the wet at its foot. It has no transfer,
 so both bakes draw it from the SVG; the transfer that drew the course of stone it replaced is in
@@ -155,7 +175,7 @@ shows the water beside the earlier one, and
 
 | Assets | Runtime binding and behaviour |
 |---|---|
-| `art/illustrated/{mother,father}/{walk,run}_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run whenever `Stroller.run_excess_ratio()` says she runs (any speed over a walk), and walk between. The frame follows the ground covered: eight frames to a cycle of two steps, 54px long walking and 76px running, which is 1.7 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
+| `art/illustrated/{mother,father}/walk_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..31}.png`, `run_{…}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run whenever `Stroller.run_excess_ratio()` says she runs (any speed over a walk), and walk between. The frame follows the ground covered: walking, 32 frames to a cycle of two steps, 47px long for the mother and 48.5 for the father, and running, eight to one of 76px, which is 1.96, 1.90 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Walking, the parent and the stroller are drawn on the ground where the frame shown belongs, up to half a frame's ground (0.7px) from where they are. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
 | `art/rig/{mother,father}_carrying_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` selects the same parent's carrying family when she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. Three distinct poses play A, C, B, C: open contact, feet together, opposite contact, feet together. Movement distance advances the loop; stopping selects C. Five authored views supply eight directions, the west ones mirrored. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus 6px), with no pram sprite. |
 | `art/illustrated/stroller/{east,…,north-east}.png`, `{east,south-east,south-west,west,north-west,north-east}_{1,2}.png` | The stroller, the same for both parents: a picture for each sector, none mirrored, and but for north and south two more with the wheels rolled on, picked by the ground covered (`RollingWheels.picture()`). `PushingFigure.stroller_place()` puts its ground ahead of the parent's by the offset of the view drawn: 27px ahead and 2 up east or west, 19 across and 6 down or 10 up in the diagonals, 10 down south and 13 up north. It is drawn over the parent, and under them going up the screen. Every canvas is 41 high with the ground seven rows over its lower edge: 38 wide from the side, 40 in the diagonals, 24 from the front and behind. The thought bubble's pram on the crosswalk is `east` or `south`. |
 | `art/props/baby_{zzz,fuss,cry}.svg` | `src/player/stroller.gd` chooses sleeping, awake/fussing or crying state above the pram. Their transparent canvases keep each outlined glyph inside its own source bounds: zzz is 32×28, fuss 26×25 and cry 28×35, each with its artwork 2px inside the left, top and right edges and a registration line 2, 3 or 7px above the canvas bottom, below which only the bottom of the lowest stroke falls. `Stroller._indicator_anchor()` puts that line, not the canvas bottom, on the cue's bottom-center anchor (`Stroller.INDICATOR_BOTTOM_PADDING`). |
@@ -553,8 +573,14 @@ ponytail, his blue overshirt and short brown hair.
   between two of them, and its shadow, the baby's cue and the debug overlay stand there with it.
 - **Eight directions, none mirrored**: her hair and his are combed to one side, and the light comes from
   one side.
-- **Standing, a walk of eight frames and a run of eight.** The head nods 12 degrees, over a neck that stays
+- **Standing, a walk of 32 frames and a run of eight.** The head nods 12 degrees, over a neck that stays
   upright, and the ponytail hangs still.
+- **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2515), in both parents: the cycle is the
+  ground each model's own legs cover, the frame is picked anew for every drawn picture and not once a tick, and the
+  two are drawn where that frame belongs. Going up and down the screen the frames show a step at 0.42 of its length
+  and the cycle is the same, so there a foot slides about 14px a step, and on a slant about 10px (worked out, not
+  measured). The player allows some sliding up and down the screen ("the planting requirements are less strict",
+  inbox #2515 in olive-hawk), and how much is theirs to judge; `--step-rate` tries other rates.
 - **Her back is upright from the side**, leaning a little into the push, with the hood flat on it and the coat cut
   straight behind (inbox #2363 in silver-rabbit).
 - **The wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): three pictures, each a third of
@@ -566,7 +592,8 @@ ponytail, his blue overshirt and short brown hair.
 - **Going south the stroller has no bar**, which would stand as a black edge over the hood (minty-hedgehog #442). The
   hands show at the hood's upper edge.
 
-The scripts, the settings and the captures are in the
+The walk's 32 frames, how they are rendered and what they cost are in
+[their own record](evidence/leafy-stork-parents-walk-in-32-2026-12-21/README.md). The scripts, the settings and the captures are in the
 [record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md), and the model her
 pictures are rendered from, with her back upright, is in
 [a record of its own](evidence/amber-tapir-her-torso-upright-2026-12-15/README.md).

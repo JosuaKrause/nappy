@@ -89,8 +89,8 @@ func _put_walkers(crowd: Crowd, map: CityMap) -> void:
 
 ## Whether a place is on the road and not on the px of its curb, where a walker who steps aside stops.
 static func _is_on_the_road(map: CityMap, at: Vector2) -> bool:
-	return [Vector2.ZERO, Vector2.ONE, -Vector2.ONE].all(func(off: Vector2) -> bool:
-		return map.tile_type_at_world(at + off) == GameEnums.TileType.ROAD)
+	return map.tile_type_at_world(at - Vector2.ONE) == GameEnums.TileType.ROAD \
+			and map.tile_type_at_world(at + Vector2.ONE) == GameEnums.TileType.ROAD
 
 ## A walker put down as a `STILL` line says him: his lane, and `on` while he walks on the way he was put down to go.
 func _said(walker: CrowdAgent) -> String:
