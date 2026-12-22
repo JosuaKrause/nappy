@@ -367,6 +367,7 @@ func _take_down() -> void:
 	if _showing != null:
 		_showing.cloud_down()
 	_showing = null
+	_waits_under_the_mark = false
 	_obsolete_for = -1.0
 	_shown_picture = null
 	_shown_sign = null

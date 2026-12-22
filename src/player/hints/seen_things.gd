@@ -101,7 +101,7 @@ func look(frame: HintFrame) -> void:
 func nearest() -> SeenThing:
 	var best: SeenThing = null
 	for thing in _found:
-		if _spent.has(thing.id()) or not is_seen_ahead(thing):
+		if _spent.has(thing.id()) or not _is_seen_ahead(thing):
 			continue
 		if best == null or thing.distance() < best.distance():
 			best = thing
@@ -112,7 +112,7 @@ func nearest() -> SeenThing:
 func is_still_named(thing: SeenThing) -> bool:
 	for found in _found:
 		if found.id() == thing.id():
-			return found.case() == thing.case() and is_seen_ahead(thing)
+			return found.case() == thing.case() and _is_seen_ahead(thing)
 	return false
 
 ## **Whether a district door she may walk through (`EventInstance.inspects_her()`) is one she is walking to**: she sees the
@@ -134,7 +134,7 @@ func is_a_door_on_her_way(door: EventInstance, frame: HintFrame) -> bool:
 	return absf(heading.x) > absf(heading.y) and here.y >= ground.position.y and here.y <= ground.end.y
 
 ## Whether she sees `thing` whole and ahead of her on this tick, what a thought about it has to be to go up.
-func is_seen_ahead(thing: SeenThing) -> bool:
+func _is_seen_ahead(thing: SeenThing) -> bool:
 	return thing.is_standing() and _events.sees_plainly(thing.event()) and is_ahead(thing.event().body_position(), _last_frame)
 
 ## Marks `thing` as spoken for: it is offered no more this walk.

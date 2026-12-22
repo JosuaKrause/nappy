@@ -303,6 +303,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_lesson_hint_stops_at_its_limit(t)
 	await _test_a_timed_bubble_goes_after_its_show(t)
 	await _test_the_exclamation_mark_wins_the_column(t)
+	await _test_a_walk_begun_under_the_mark_brings_nothing_back(t)
 	await _test_only_an_obsolete_thought_about_a_thing_stays_away_after_the_mark(t)
 	await _test_a_thought_that_could_not_go_up_again_does_not_come_back(t)
 	await _test_a_walk_starts_afresh(t)
@@ -524,6 +525,28 @@ func _test_only_an_obsolete_thought_about_a_thing_stays_away_after_the_mark(t: T
 		t.check(bubble.is_shown_now() != about_a_thing, "and one about her or the way comes back (about a thing %s)" % about_a_thing)
 		t.check(("its show given back" in "\n".join(lines)) == about_a_thing, "the one that stays away gives its show back")
 		_finish(her, watch)
+
+## **A walk that begins while a thought waits under the exclamation mark takes it down for good**: the mark going brings nothing back,
+## and the next thought goes up as any does.
+func _test_a_walk_begun_under_the_mark_brings_nothing_back(t: TestRunner) -> void:
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [] as Array[String], bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "fixture: the bubble is up")
+	cue.stop()
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 3)
+	watch.begin_walk(null)
+	her.stand_down(&"")
+	await _frames(t, 3)
+	t.check(not bubble.is_shown_now(), "nothing comes back on the new walk")
+	cue.start()
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "and a thought asked on it goes up")
+	_finish(her, watch)
 
 ## **Nor does one that could no longer go up** (`HintWatcher.comes_back()`): she faces away from its thing by then. One that had
 ## not stood long enough to read gives its show back.

@@ -17,7 +17,7 @@ extends RefCounted
 ## - `BLIND`: a stretch of ticks on which a thought about a thing stood with nothing of the thing in the picture, with its length.
 ## - `BAD`: an `UP` that breaks the rule: less than the whole box in the picture (less than half for a box longer than half the
 ##   picture), not drawn, behind her or beside her (a cosine under 0.3), or off her side of the street: with a carriageway between
-##   her line and the nearest of its body, or, for a guard at an alley, with her outside the alley's line.
+##   her line and the nearest of its body (in a junction's box, more than half a lane past the line of her sidewalk's curb), or, for a guard at an alley, with her outside the alley's line.
 ## - `SUMMARY`: the counts of a seed.
 ##
 ## The thoughts are made to come often: a ledger that never runs out, and the walk begun again every `AFRESH` seconds, so a
@@ -29,6 +29,9 @@ const AFRESH := 15.0
 ## The picture's half size, and how far the drawn camera can stand off the tick's place at a run, in px: what a share is
 ## allowed to miss the whole by.
 const HALF := Vector2(320.0, 180.0)
+## The widest sidewalk, and half of its wider lane, in px.
+const A_SIDEWALK := 80.0
+const HALF_A_LANE := 20.0
 
 ## Her as the game's bubble watch asks her, steered and alerted by the probe.
 class _Walker extends Stroller:
@@ -255,8 +258,9 @@ class _Day:
 		_say("BAD" if bad else "UP", "%s/%s/%s" % [hint, about, event.row_id()], share, to_it.length(), cosine, side)
 
 	## Whether no carriageway of the street she walks lies between her line and the nearest of the event's body; for a guard at an
-	## alley, whether she is in line with it. In a junction's box, whose ground is all carriageway or corner, and walking down a
-	## carriageway, it is how far across.
+	## alley, whether she is in line with it. In a junction's box, whose ground is all carriageway or corner (a man paces
+	## across it, over the line of her sidewalk and back), it is whether he stands within the line of her sidewalk or half a lane past
+	## its curb; with her in a box or on a carriageway, how far across.
 	func _is_on_her_side(event: EventInstance) -> bool:
 		var along := _player.facing
 		var across := Vector2(-along.y, along.x)
@@ -268,13 +272,23 @@ class _Day:
 			return left < 40.0
 		var abreast := _player.global_position + along * to_it.dot(along)
 		if _map.junction_box_at(_map.world_to_tile(abreast)) != SeenThings.NO_BOX or _map.is_carriageway(_map.world_to_tile(abreast)):
-			return left < 60.0
+			return left < _to_the_curb(across * signf(offset)) + HALF_A_LANE
 		var px := 0.0
 		while px < left - 4.0:
 			if _map.is_carriageway(_map.world_to_tile(abreast + across * signf(offset) * px)):
 				return false
 			px += 8.0
 		return true
+
+	## How far it is from her to the edge of her sidewalk going `toward`, in px; a sidewalk's width where she stands on none.
+	func _to_the_curb(toward: Vector2) -> float:
+		var px := 0.0
+		while px < A_SIDEWALK:
+			var tile := _map.world_to_tile(_player.global_position + toward * px)
+			if _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
+				return px if px > 0.0 else A_SIDEWALK
+			px += 2.0
+		return A_SIDEWALK
 
 	## The body that shuts the sidewalk is one she sees half of, ahead of her: the best seen of the solid ones there.
 	func _judge_a_shut_sidewalk() -> void:

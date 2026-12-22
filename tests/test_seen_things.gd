@@ -407,8 +407,10 @@ func _test_a_thought_is_still_named_only_while_a_look_names_it_the_same(t: TestR
 	var found := things.nearest()
 	things.spend(found)
 	t.check(things.is_still_named(found), "a thing spoken for, ahead on her sidewalk, is still named")
-	things.look(_frame(Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y)))
-	t.check(things.is_seen_ahead(found) and not things.is_still_named(found), "from across the street it is seen ahead and not named")
+	var across := _frame(Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y))
+	things.look(across)
+	t.check(SeenThings.is_ahead(thing.body_position(), across), "fixture: from across the street it is still ahead")
+	t.check(not things.is_still_named(found), "and not named")
 	things.look(_frame(_her(2)))
 	t.check(things.is_still_named(found), "back on her side it is")
 	thing.loudest_rate = 0.0
