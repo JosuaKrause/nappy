@@ -89,6 +89,17 @@ static func footprint_of(row: EventDef) -> Rect2:
 	var its := _own_footprint_of(left)
 	return its if not box.has_area() else box.merge(its)
 
+## `footprint_of()` with room all round for the step a thing takes on the tick it is made, before it is first
+## drawn (`EventManager`'s own step): what a place it comes to out of her sight is worked out with, so that a
+## fast one is not in her view on its first frame. The step is a tick's seconds, `Engine.time_scale` over the
+## ticks a second, at its fastest.
+static func arriving_footprint_of(row: EventDef) -> Rect2:
+	var box := footprint_of(row)
+	if not box.has_area():
+		return box
+	return box.grow(maxf(row.speed(), row.chase_speed()) * Engine.time_scale
+			/ float(Engine.physics_ticks_per_second))
+
 ## `footprint_of()` without what the row leaves behind: everything its own look can put on the
 ## screen.
 static func _own_footprint_of(row: EventDef) -> Rect2:
@@ -120,10 +131,10 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	for figure in figures:
 		box = box.merge(wherever_he_stands(row, figure.shadow_box()).grow(trail))
 	# Room for the bob and the rim of the picture, and for the step it takes on the tick it is made, before
-	# it is first drawn (`EventManager`'s own step), all three at once. The danger caret's rectangle gets the
-	# same room all round, since the step brings it nearer her as it does the rest.
-	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN \
-			+ maxf(row.speed(), row.chase_speed()) / float(Engine.physics_ticks_per_second)
+	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
+	# long shadow needs of it. The danger caret's rectangle gets the same room all round, since the step
+	# brings it nearer her as it does the rest.
+	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
 	box = box.grow(room)
 	if row.has_a_field() or row.ends_the_day():
 		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(room)))

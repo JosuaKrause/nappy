@@ -37,22 +37,22 @@
     }
   },
   "playback": {
-    "walk": "2.33e0.47n0.47s1.43w4.33s1.78e1.76s4.83e11.78n1.25e",
-    "duration": 31.2,
-    "capture_at": 29.6,
+    "walk": "1.73e0.35n0.35s1.06w3.21s1.32e1.3s3.58e8.73n0.93e",
+    "duration": 23.33,
+    "capture_at": 21.94,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
       {"tick":1,"subject":"mark","condition":"unarrowed"},
       {"tick":1,"subject":"player","condition":"beyond","at":"mark","distance":150},
-      {"tick":94,"subject":"mark","condition":"done"},
-      {"tick":94,"subject":"task","condition":"offered"},
-      {"tick":94,"subject":"task","condition":"arrowed"},
-      {"tick":94,"subject":"task","condition":"off_screen"},
-      {"tick":94,"subject":"task","condition":"beyond","at":"mark","distance":540},
-      {"tick":94,"subject":"task","condition":"near","at":"mark","distance":836},
-      {"tick":912,"subject":"task","condition":"done"},
-      {"tick":926,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":375,"subject":"player","condition":"crowd","walkers":2,"cars":1}
+      {"tick":70,"subject":"mark","condition":"done"},
+      {"tick":70,"subject":"task","condition":"offered"},
+      {"tick":70,"subject":"task","condition":"arrowed"},
+      {"tick":70,"subject":"task","condition":"off_screen"},
+      {"tick":70,"subject":"task","condition":"beyond","at":"mark","distance":540},
+      {"tick":70,"subject":"task","condition":"near","at":"mark","distance":836},
+      {"tick":676,"subject":"task","condition":"done"},
+      {"tick":690,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":238,"subject":"player","condition":"crowd","walkers":2,"cars":1}
     ]
   },
   "stretch": {

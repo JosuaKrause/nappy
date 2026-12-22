@@ -4,13 +4,13 @@
   "anchors": {"start": "doorstep"},
   "setup": {"tutorial_complete": true, "day": 1, "parent": "mother", "player": {"at": "start", "facing": "south"},
     "background": {"crowd": true, "crowd_scope": "city"}},
-  "playback": {"settled_camera": true, "walk": "0.34s13.18e", "smooth": true, "duration": 13.52, "capture_at": 8.08,
+  "playback": {"settled_camera": true, "walk": "0.25s9.76e", "smooth": true, "duration": 10.01, "capture_at": 5.98,
     "camera": {"zoom_out": 4, "zoom_delay": 1.5, "landscape_margin": 512},
-    "observations": [{"tick": 18, "subject": "player", "condition": "moving"},
-      {"tick": 39, "subject": "player", "condition": "moving"},
-      {"tick": 59, "subject": "player", "condition": "moving"},
-      {"tick": 120, "subject": "player", "condition": "moving"},
-      {"tick": 243, "subject": "player", "condition": "visible"},
-      {"tick": 304, "subject": "player", "condition": "moving"},
-      {"tick": 320, "subject": "player", "condition": "near", "at": [4436, 3429.75], "distance": 60}]}
+    "observations": [{"tick": 13, "subject": "player", "condition": "moving"},
+      {"tick": 29, "subject": "player", "condition": "moving"},
+      {"tick": 44, "subject": "player", "condition": "moving"},
+      {"tick": 89, "subject": "player", "condition": "moving"},
+      {"tick": 180, "subject": "player", "condition": "visible"},
+      {"tick": 225, "subject": "player", "condition": "moving"},
+      {"tick": 237, "subject": "player", "condition": "near", "at": [4436, 3429.75], "distance": 60}]}
 }

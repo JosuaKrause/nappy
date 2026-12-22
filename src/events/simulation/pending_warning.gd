@@ -135,7 +135,7 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## the timing rather than the city.
 static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
-	return _down_her_line(SpawnSiting.over(map, in_view), map, row, EventFootprints.footprint_of(row),
+	return _down_her_line(SpawnSiting.over(map, in_view), map, row, EventFootprints.arriving_footprint_of(row),
 			EventInstance.mover_for(row), her, direction)
 
 ## `down_her_line()` for her standing at a spot of its asker's choosing, no camera's view given: a
@@ -145,7 +145,7 @@ static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: 
 ## rather than at every spot.
 static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction: Vector2) -> Callable:
 	var siting := SpawnSiting.over(map, null)
-	var footprint := EventFootprints.footprint_of(row)
+	var footprint := EventFootprints.arriving_footprint_of(row)
 	var mover := EventInstance.mover_for(row)
 	return func(her: Vector2) -> Vector2:
 		return _down_her_line(siting, map, row, footprint, mover, her, direction)
@@ -190,7 +190,7 @@ static func _tiles_on(grid: TileGrid, from: Vector2, way: Vector2, tiles: int) -
 static func furthest_out_of_sight_along(map: CityMap, row: EventDef, her: Vector2, from: Vector2,
 		to: Vector2, in_view: VisibleView = null, step := Tuning.TILE_SIZE * 0.5) -> Vector2:
 	var siting := SpawnSiting.over(map, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
+	var asked := siting.ask_in_sight(EventFootprints.arriving_footprint_of(row),
 			EventInstance.mover_for(row), her)
 	if not _may_stand(siting, asked, map, row, from):
 		return Vector2.INF
@@ -238,7 +238,7 @@ static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
 	var siting := SpawnSiting.over(map, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
+	var asked := siting.ask_in_sight(EventFootprints.arriving_footprint_of(row),
 			EventInstance.mover_for(row), her)
 	var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, her, direction)
 	if not map:
@@ -268,7 +268,7 @@ static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, directi
 static func on_its_route(row: EventDef, her: Vector2, stop: Vector2, travel: Vector2,
 		reach: float, in_view: VisibleView = null) -> Vector2:
 	var siting := SpawnSiting.over(null, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row), null, her)
+	var asked := siting.ask_in_sight(EventFootprints.arriving_footprint_of(row), null, her)
 	var up := maxf(float(Tuning.TILE_SIZE), (stop - her).dot(travel))
 	while up <= reach:
 		var at := stop - travel * up
@@ -296,7 +296,7 @@ const ROUTE_STEP := Tuning.TILE_SIZE * 0.25
 static func in_its_lane(row: EventDef, her: Vector2, lane: Vector2, going: Vector2, low: float,
 		high: float, in_view: VisibleView = null) -> Vector2:
 	var siting := SpawnSiting.over(null, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row), null, her)
+	var asked := siting.ask_in_sight(EventFootprints.arriving_footprint_of(row), null, her)
 	var vertical := absf(going.y) > absf(going.x)
 	var toward_her := Vector2(0.0, -signf(going.y)) if vertical else Vector2(-signf(going.x), 0.0)
 	var level := Vector2(lane.x, her.y) if vertical else Vector2(her.x, lane.y)

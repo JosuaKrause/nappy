@@ -7,12 +7,12 @@
   "setup": {"tutorial_complete": true, "day": 1, "parent": "mother",
     "player": {"at": "start", "facing": "east", "sleep": 73}},
   "playback": {"settled_camera": true,
-    "walk": "1.74e0.78@90@0.64@134@0.95@180@0.62@228@0.78@270@0.95@296@0.95@0@0.96@63@0.41e", "smooth": true,
-    "duration": 8.78, "capture_at": 5.51, "camera": {"zoom": 2.4},
-    "observations": [{"tick": 52, "subject": "player", "condition": "moving"},
-      {"tick": 88, "subject": "player", "condition": "awake"},
-      {"tick": 152, "subject": "player", "condition": "asleep"},
-      {"tick": 251, "subject": "player", "condition": "asleep"},
-      {"tick": 251, "subject": "player", "condition": "moving"},
-      {"tick": 251, "subject": "player", "condition": "near", "at": [1416, 2465.38], "distance": 10}]}
+    "walk": "1.29e0.58@90@0.47@134@0.7@180@0.46@228@0.58@270@0.7@296@0.7@0@0.71@63@0.3e", "smooth": true,
+    "duration": 6.49, "capture_at": 4.08, "camera": {"zoom": 2.4},
+    "observations": [{"tick": 39, "subject": "player", "condition": "moving"},
+      {"tick": 65, "subject": "player", "condition": "awake"},
+      {"tick": 113, "subject": "player", "condition": "asleep"},
+      {"tick": 186, "subject": "player", "condition": "asleep"},
+      {"tick": 186, "subject": "player", "condition": "moving"},
+      {"tick": 186, "subject": "player", "condition": "near", "at": [1416, 2465.38], "distance": 10}]}
 }

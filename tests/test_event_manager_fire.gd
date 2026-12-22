@@ -220,11 +220,8 @@ func _test_the_engine_waits_on_its_road_to_the_fire(t: TestRunner) -> void:
 			wrong.append("between her and the fire")
 		if not Tile.is_road(_stage.map().tile_type_at_world(at)):
 			wrong.append("off the carriageway")
-		# Its drawing without the room for its first tick's step, which is eight times shorter while the walk's ticks
-		# are passed faster (`PhysicsTicks.pass_ticks_faster()`) than it is when asked here.
-		var drawing := EventFootprints.footprint_of(engine.row()).grow(
-				-engine.row().speed() / float(Engine.physics_ticks_per_second))
-		if not SpawnSiting.is_out_of_sight(VisibleView.around(her_at[0], null), drawing, her_at[0], at):
+		if not SpawnSiting.is_out_of_sight(VisibleView.around(her_at[0], null),
+				EventFootprints.footprint_of(engine.row()), her_at[0], at):
 			wrong.append("in sight")
 		t.check(wrong.is_empty(), "created at %v with her at %v: on its road, on its way to the fire, "
 				% [at, her_at[0]] + "just out of sight%s" % ("" if wrong.is_empty() else " — " + ", ".join(wrong)))
