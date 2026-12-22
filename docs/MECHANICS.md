@@ -574,7 +574,7 @@ empty street.
   its centre, so one that walks into its side or tail is overlapped. **A car in the middle of a turn
   stands for nobody**: it drives its arc through a figure crossing the junction. **And a car that can still stop does not drive into a junction box it would
   have to stand in**: a figure in its lane beyond the box, moving or standing, holds it at the line,
-  as a stopped car beyond the box does. Two cars are not held: one already within its braking distance
+  as a car standing beyond the box does where it leaves no room for the whole of the next one. Two cars are not held: one already within its braking distance
   of the box, which counts as in it, and one already inside the box when a figure comes into its lane,
   which stands there for as long as the figure stands. A car that stands for a figure is a stopped car to the strike,
   the horn and the queue behind it. No figure waits on the crowd (the one thing an event asks of it, a walker
@@ -1185,7 +1185,8 @@ The radius has one floor and it is the screen: half the viewport diagonal is the
 anything visible can be from the camera, so an agent recycled outside that is always off-camera
 when it appears, whichever way she is facing.
 
-**And a recycle never lands a car somewhere with no way out.** A junction with every arm shut is a
+**And a recycle never lands a car somewhere with no way out.** It is not put into a junction box behind a
+queue that leaves it no room past the box (docs/CITY.md, "Junctions"). A junction with every arm shut is a
 *pocket* — carriageway with no street out of it — and both the morning's placement and every
 recycle refuse a car a spot inside one, because a car cannot turn round against a barrier and one
 stopped nose-on holds the queue behind it. A car a seal goes up around while it is already standing

@@ -322,7 +322,8 @@ func is_held_at_a_door() -> bool:
 func enter_at_an_end(_along_tile: int) -> bool:
 	return false
 
-## Moves a fresh entry behind whatever already stands in its lane, for a kind that queues.
+## Moves a fresh entry that has no room where it was put behind whatever already stands in its lane, short of a
+## junction box it could not leave, for a kind that queues.
 func join_the_back_of_the_queue() -> void:
 	pass
 
@@ -339,6 +340,7 @@ func hold_the_box_here() -> void:
 func is_clear_of_crossing_traffic() -> bool:
 	return true
 
-## Whether this agent stands in a piece of its own lane nobody else is in.
+## Whether this agent stands in a piece of its own lane nobody else is in, and could leave the junction box it
+## stands in.
 func has_room_here() -> bool:
 	return true

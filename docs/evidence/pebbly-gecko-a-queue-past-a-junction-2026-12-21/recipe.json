@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Day 1: four cars stand at a red light on the main road, a fifth comes up behind them through the green junction before it, and two wait on the side street",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501,
+  "main_road": 5
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    3300,
+    3072
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 1,
+  "parent": "mother",
+  "signal_time": 11.85,
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "actors": [
+   {"name": "first", "kind": "car", "at": [3152, 3300], "direction": "south", "speed": 130},
+   {"name": "second", "kind": "car", "at": [3152, 3234], "direction": "south", "speed": 130},
+   {"name": "third", "kind": "car", "at": [3152, 3168], "direction": "south", "speed": 130},
+   {"name": "fourth", "kind": "car", "at": [3152, 3102], "direction": "south", "speed": 130},
+   {"name": "fifth", "kind": "car", "at": [3152, 2520], "direction": "south", "speed": 150},
+   {"name": "east", "kind": "car", "at": [2980, 2944], "direction": "east", "speed": 130},
+   {"name": "west", "kind": "car", "at": [3388, 2896], "direction": "west", "speed": 130}
+  ]
+ },
+ "playback": {
+  "walk": "12p",
+  "duration": 12,
+  "capture_at": 7,
+  "camera": {
+   "zoom": 0.75,
+   "fixed": true,
+   "fixed_offset": [
+    -116,
+    -132
+   ]
+  }
+ }
+}

@@ -920,10 +920,12 @@ func _keep_room_for_the_turning(lanes: Dictionary) -> void:
 ##   asked to brake, so nobody else is waved in on top of a car that is committed. This is the
 ##   zebra's commit rule (`CarStrategy._distance_to_stop_line`) applied to a box, and for the same reason:
 ##   braking too late means stopping *in* the thing.
-## - **Nearest first, and right before left when they arrive together.** Distance alone leaves a
-##   symmetric arrival undecided, and right-before-left alone deadlocks four cars in a ring. Taken
-##   in that order there is exactly one winner per box per frame, so nothing can gridlock: the
-##   loser is holding for a car that is by construction going.
+## - **Of the cars that can clear the box, nearest first, and right before left when they arrive
+##   together.** Distance alone leaves a symmetric arrival undecided, and right-before-left alone
+##   deadlocks four cars in a ring. Taken in that order there is at most one winner per box per frame,
+##   so nothing can gridlock: the loser is holding for a car that is by construction going. **A car
+##   held at its line because the road beyond is full is no winner**, however near it is, or the
+##   crossing street waits at an empty box for a car that waits for a queue.
 func _give_way_at_junctions() -> void:
 	# junction -> which axes are in the box: 1 for the north-south arm, 2 for the east-west one.
 	var occupied := {}
@@ -958,13 +960,14 @@ func _give_way_at_junctions() -> void:
 					inside_the_box[held_box] = in_this_box
 				in_this_box.append(agent)
 			continue
-		# **A car on the arc of a half turn in the street is approaching nothing.** It holds no box
-		# (`box_held()`: a turn in the street has none), and its distance is read down the lane it
-		# is leaving, so counted here it would be told to hold at a line it is already past: two
-		# cars turning round before a box neither can enter, one from each side, would each be the
-		# other's car in front (`_can_clear_the_box()`) and stand mid-arc for good; one alone could
-		# stand there too, held at a line 0 px ahead of it, across both lanes of its street.
-		if agent.lane().is_in_the_arc():
+		# **A car that turns round in the street is approaching nothing**, from when it commits to the
+		# turn: it holds no box (`box_held()`: a turn in the street has none) and does not go as far as
+		# the one ahead, so whether it could clear that one is not asked. Asked it, two cars turning
+		# round before a box neither can enter, one from each side, would each take the other's booked
+		# landing for the car in front and stand for good, at their lines or, on the arc, across both
+		# lanes of the street.
+		var turn := agent.lane().turn()
+		if turn != null and turn.junction_box().x < 0:
 			continue
 		var distance := agent.distance_to_junction()
 		if distance > Tuning.CAR_JUNCTION_SIGHT:
@@ -997,23 +1000,30 @@ func _give_way_at_junctions() -> void:
 		var distance_of: Array[float] = distances[junction]
 		var busy := int(occupied.get(junction, 0))
 		var signalled := _signals != null and _signals.is_signalled(junction)
+		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, her at
+		# the crosswalk beyond, no room beyond.
+		var can_go: Array[bool] = []
+		for i in queue.size():
+			var vertical := queue[i].travelling_vertically()
+			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
+			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
+					and not _waits_for_her_past_the_box(queue[i], junction) and _can_clear_the_box(queue[i], distance_of[i]))
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
 		if busy == 0 and not signalled:
-			winner = _first_through(queue, distance_of, junction)
-		var winner_vertical := winner != null and winner.travelling_vertically()
+			winner = _first_through(queue, distance_of, can_go)
 		for i in queue.size():
 			var agent := queue[i]
 			var vertical := agent.travelling_vertically()
-			var axis := 1 if vertical else 2
-			var crossing_is_in_the_box := (busy & (3 - axis)) != 0
-			var outranked := winner != null and winner_vertical != vertical
-			var red := GiveWay.is_red(_signals, junction, vertical)
-			if crossing_is_in_the_box or outranked or red or _waits_for_her_past_the_box(agent, junction) \
-					or not _can_clear_the_box(agent, distance_of[i]):
+			var outranked := winner != null and winner.travelling_vertically() != vertical
+			if outranked or not can_go[i]:
 				agent.lane().find_a_junction_to_hold_at(
 						maxf(0.0, GiveWay.stop_line(distance_of[i])))
+			else:
+				# The box is this car's to drive into, so a car put down this frame keeps out of its way
+				# as if it held it already: it can be past stopping before the next tally.
+				_traffic.hold_box(junction, 1 if vertical else 2)
 
 ## Cars stop at a checkpoint gate exactly the way they stop at a red light: a hold found here, told
 ## to the car (`LaneMover.Lane.find_a_gate_to_hold_at()`) and consumed by `CarStrategy._give_way()`
@@ -1233,9 +1243,13 @@ func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, inde
 ## side of it with it. Measured before this rule: five of forty-six cars parked in a box at any
 ## instant and over half the traffic stationary.
 ##
-## `gap_ahead()` is to the car in front in this car's own lane, so the room it needs is the distance
-## to the box, plus the box, plus a car's length of road beyond it. `distance` is the car's own
-## `distance_to_junction()`, which its caller has already read.
+## The room behind the car in front is `CarStrategy.has_room_past_a_box()`'s answer, the one a car put
+## down in a box is asked too. `distance` is the car's own `distance_to_junction()`, which its caller
+## has already read.
+##
+## **It is the lane the car is in that is asked**, and a car that turns in the box leaves it by another, of which
+## only the place its arc ends at is asked (`CarStrategy._has_room_to_land()`): one that turns into a full street
+## stands in the box until the queue there moves.
 func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 	var box := _map.lattice().cross_streets(agent.travelling_vertically()).width_px()
 	var far_side := distance + box
@@ -1247,12 +1261,7 @@ func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 	var needed := far_side + Tuning.CAR_GAP_MIN
 	if agent.lane().strategy().road_before_a_figure(needed + agent.nose()) < needed:
 		return false
-	if agent.lane().gap_ahead() == INF:
-		return true
-	var room := agent.lane().gap_ahead()
-	if room >= far_side:
-		room += agent.lane().leader_speed() * Tuning.CAR_HEADWAY_TIME
-	return room >= far_side + Tuning.CAR_GAP_MIN
+	return CarStrategy.has_room_past_a_box(far_side, agent.lane().gap_ahead(), agent.lane().leader_speed())
 
 ## **Whether `agent` holds before `junction` for her at the crosswalk on its far side**, where an event car holds too
 ## (`GiveWay.waits_past_the_box()`): stopped short of that paint it would stand inside the box, and every street that
@@ -1309,19 +1318,16 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 			one.crashed_into()
 			two.crashed_into()
 
-## The one car that may take the box this frame. Stable given a stable agent order, which is
-## what makes a day's traffic reproducible from its seed. `distance_of` is each car's
-## `distance_to_junction()`, in the queue's order. **A car that waits for her past the box is not in the running**
-## (`_waits_for_her_past_the_box()`): the box would stand empty for it while the other street's cars wait. Null where
-## nobody is left.
-func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], junction: Vector2i) -> CrowdAgent:
+## The one car that may take the box this frame, of those that nothing else keeps out of it (`can_go`), or
+## null when there is none. Stable given a stable agent order, which is what makes a day's traffic
+## reproducible from its seed. `distance_of` is each car's `distance_to_junction()`; both are in the
+## queue's order.
+func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], can_go: Array[bool]) -> CrowdAgent:
 	var best := -1
 	for i in queue.size():
-		if _waits_for_her_past_the_box(queue[i], junction):
-			continue
-		if best < 0 or _goes_first(queue[i], distance_of[i], queue[best], distance_of[best]):
+		if can_go[i] and (best < 0 or _goes_first(queue[i], distance_of[i], queue[best], distance_of[best])):
 			best = i
-	return null if best < 0 else queue[best]
+	return queue[best] if best >= 0 else null
 
 ## Whether `a` has right of way over `b`: nearest first, and right before left when the two of
 ## them are arriving together. `CAR_JUNCTION_TIE` is what "together" means. Each distance is that
