@@ -10,7 +10,8 @@ picture's top left corner, the west end of its first bay on the line of its floo
 was modelled in, 0 for a sheet and a sign, and left out for her steps and gardens, whose script does not say it; and
 `openings`, the holes of the wall it fills as (x, y, width, height) from the ground point, y down the screen. A sheet's
 and a sign's ground point is under its middle. A shop's openings are its door and its window, and a portico's is what
-one sees between its columns, since its own hole in the wall lies behind the beam and the steps.
+one sees between its columns, since its own hole in the wall lies behind the beam and the steps. A window with a room behind it has
+its `room` too: the model it is rendered from, whatever its light, so the two pictures of one room have the same.
 """
 
 import argparse
@@ -38,6 +39,8 @@ from fronts import BAY, HouseDoor  # noqa: E402
 FLOOR = 64
 # The folder of the first fronts has two gardens and her door in another light; the ground's are taken.
 NOT_TAKEN = ("yard_", "her_door_")
+# What a window with a room behind it is called, which the boarded up, the broken and the burnt ones are not.
+ROOMS = ("window_lit_", "window_dark_", "window_tall_lit", "window_tall_dark")
 
 
 class Told(Exception):
@@ -58,6 +61,23 @@ def measured(build):
     finally:
         kit.standing = kept
     raise SystemExit("a part that is built in no wall")
+
+
+def room_behind(build):
+    """The model of the room a window is rendered from: what its script stands behind the window and before it. The
+    window is not built; asking for it is enough."""
+
+    def told(window, _scene, _middle, _floor, within, before=None, _barred=False, **_more):
+        raise Told(", ".join(filter(None, (getattr(window, "which", within), before))))
+
+    kept, houses.Window.__init__ = houses.Window.__init__, told
+    try:
+        build()
+    except Told as answer:
+        return answer.args[0]
+    finally:
+        houses.Window.__init__ = kept
+    raise SystemExit("a window with no room")
 
 
 def seen(west, east, low, high, floor=0):
@@ -97,7 +117,8 @@ def of_part(name, build, west, foot, size):
         openings = portico_opening()
     else:
         openings = [seen(*hole, floor=line) for hole in holes]
-    return place | {"bays": bays, "openings": openings}
+    place |= {"bays": bays, "openings": openings}
+    return place | {"room": room_behind(build)} if name.startswith(ROOMS) else place
 
 
 def main():

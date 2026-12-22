@@ -87,7 +87,8 @@ FLOORS = 3
 
 
 def front(pictures, lit, moved=None):
-    """The front, the windows of `lit` alone with their lamps on. `moved` gives a window another picture."""
+    """The front, the windows of `lit` alone with their lamps on, and with none the house door's lamp off too. `moved` gives
+    a window another picture."""
     wide, high, over = len(FRONT) * BAY, FLOORS * BAY, 14
     made = Image.new("RGBA", (wide, high + over + 16), (150, 141, 128, 255))
     made.paste(bricks(pictures, wide, high), (0, over))
@@ -106,7 +107,7 @@ def front(pictures, lit, moved=None):
                 lay("course", bay, floor - 1, (0, 68))
             what = FRONT[bay][floor]
             if what is None:
-                lay("door_black", bay, floor, (0, 84))
+                lay("door_black" if lit else "door_black_dark", bay, floor, (0, 84))
                 continue
             name = f"{'lit' if (bay, floor) in lit else 'dark'}_{what}"
             picture = (moved or {}).get((bay, floor)) or f"window_{name}{'' if floor else '_bars'}"
@@ -198,12 +199,12 @@ def main():
     parser.add_argument("--out", type=Path, default=HERE, help="the folder the sheets go to")
     options = parser.parse_args()
     pictures = Pictures(options.rooms)
-    for barred, name in ((False, "looks"), (True, "looks-behind-bars")):
+    for barred, name in ((False, "second-looks"), (True, "second-looks-behind-bars")):
         for times, end in ((1, ""), (2, "-twice")):
             looks(pictures, barred, times).convert("RGB").save(options.out / f"{name}{end}.png", optimize=True)
     both = beside(front(pictures, set()), front(pictures, LIT))
-    both.convert("RGB").save(options.out / "front.png", optimize=True)
-    enlarged(both, 2).convert("RGB").save(options.out / "front-twice.png", optimize=True)
+    both.convert("RGB").save(options.out / "second-front.png", optimize=True)
+    enlarged(both, 2).convert("RGB").save(options.out / "second-front-twice.png", optimize=True)
     if options.moving:
         clip(pictures, Pictures(options.moving), options.out / "front-moving.gif")
 

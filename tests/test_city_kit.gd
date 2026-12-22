@@ -114,7 +114,8 @@ func _test_parts_and_pictures_are_the_same_set(t: TestRunner, parts: Array[CityK
 	t.check(nobodys.is_empty(), "every picture of the family is a part's (%s)" % ", ".join(nobodys.slice(0, 5)))
 
 ## The numbers the render wrote from the models, by part: in px, its ground point on its picture, how many
-## bays it is modelled in, and its openings from the ground point.
+## bays it is modelled in, and its openings from the ground point. (A window has its `room` there too, which
+## `tests/test_window_rooms.gd` reads.)
 func _models_places() -> Dictionary:
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(FOLDER + "/places.json")) != OK:

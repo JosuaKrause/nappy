@@ -4,8 +4,9 @@ extends RefCounted
 ## stands in its column of windows. A look is two pictures of `CityKit`'s, the same room with its lamp on and with it
 ## off, so a window keeps its room as the light goes, with the power out too.
 ##
-## **Data, with no choice in it**: a house deals its own windows from here (`Building`), since the deal reads the
-## house's rolls, what stands beside a window and what its fire escape lets stand there.
+## **Data, with no choice in it, and no house reads it yet**: which window gets which room will be the house's to deal,
+## since the deal reads the house's rolls, what stands beside a window and what its fire escape lets stand there. The
+## step that builds it is docs/todo/2026-12-22-silky-badger/the-houses-deal-their-windows-from-the-rooms.md.
 
 ## What kind of room a window shows. `COVERED` is a window whose room does not tell, behind a blind, curtains or
 ## shutters, and `COOLED` one with a cooling machine in it.

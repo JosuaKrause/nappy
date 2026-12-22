@@ -239,10 +239,11 @@ WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 ROOMS = (
-    *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_cooler", "dark_shutters"),
+    *("dark_plant", "dark_cat", "dark_flowers"),
     *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
 )
-# The rooms that came after those: twelve, each lit and dark, and the other light of what `ROOMS` has in one alone.
+# The rooms that came after those: twelve, each lit and dark, the other light of what `ROOMS` has in one alone, and the
+# shutters, the drawn curtains and the cooling machine in the dark, as the same model as their lit pictures.
 MORE_ROOMS = (
     *(
         f"{light}_{room}"
@@ -253,6 +254,7 @@ MORE_ROOMS = (
         )
     ),
     *("dark_lamp", "dark_kitchen", "dark_books", "dark_blind", "dark_flowers_lamp"),
+    *("dark_shutters", "dark_drawn", "dark_cooler"),
     *("lit_plant", "lit_cat", "lit_drawn", "lit_flowers_cat", "lit_cooler"),
 )
 MORE_WINDOWS = (

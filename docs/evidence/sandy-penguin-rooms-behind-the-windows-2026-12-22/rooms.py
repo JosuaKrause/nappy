@@ -7,9 +7,9 @@ Run by Blender, with no window and nothing installed beside it, from the root of
         --python rooms.py -- --out DIR [--only NAME ...] [--samples N] [--card] [--moving] [--list]
 
 The window, its stone, its sashes, its bars and the rooms the family had are those of
-`azure-lynx-all-the-fronts-2026-12-19`, run from there and changed in nothing. A dark picture is the lit one's model with
-its lamps taken out, and where only a dark room was modelled its lit picture is that model with a lamp
-at the ceiling, over what the window shows. DIR gets NAME.png at the game's size, on the canvas and with the ground point
+`azure-lynx-all-the-fronts-2026-12-19`, run from there and changed in nothing but the cloth of its drawn curtains. A dark
+picture is the lit one's model with its lamps taken out, and where only a dark room was modelled its lit picture is that
+model with a lamp at the ceiling, over what the window shows. DIR gets NAME.png at the game's size, on the canvas and with the ground point
 of every other window. `--moving` renders the frames of the windows that move instead, for the clip alone.
 """
 
@@ -579,16 +579,24 @@ LOOKS = {
     "study_map": DESK,
     "office_blind": DESK,
 }
-# The pictures the family had in one light only, and what gives each its other: its name, what stands behind and before
-# the window (`make.WINDOWS`), and the lamp at the ceiling a dark room gets, none where the lit one's lamp goes off.
+# The other light of each room the family had in one alone, and both or the dark one of those whose two were not one
+# model: its name, what stands behind and before the window (`make.WINDOWS`), and the lamp at the ceiling a dark room
+# gets, none where the lamps are off.
 CEILING, BEHIND_THE_CLOTH = 24.0, 38.0  # drawn curtains hide the lamp, which hangs lower there
-DRAWN, SHONE_THROUGH = "8a7a78", "cdb3a2"  # drawn curtains by day, and with a lamp behind them
+# The drawn curtains of `houses.py`, and the lighter linen they are here, lit and dark: the renderer keeps a cloth's own
+# color, and with a lamp behind them the darker ones looked like brown wood.
+DRAWN, LINEN = "8a7a78", "cdb3a2"
 TWINS = {
     "dark_lamp": ("lit lamp", None, 0.0),
     "dark_kitchen": ("lit kitchen", None, 0.0),
     "dark_books": ("lit books", None, 0.0),
     "dark_blind": ("lit blind", None, 0.0),
     "dark_flowers_lamp": ("lit lamp", "flowers", 0.0),
+    # The slats of the shutters stand level where the room behind is a lit one's, and so they do with its lamp off:
+    # nobody closes them at the moment the light goes.
+    "dark_shutters": ("lit books", "shutters", 0.0),
+    "dark_drawn": ("dark drawn", None, 0.0),
+    "dark_cooler": ("dark drawn", "cooler", 0.0),
     "lit_plant": ("dark plant", None, CEILING),
     "lit_cat": ("dark blind", None, CEILING),
     "lit_drawn": ("dark drawn", None, BEHIND_THE_CLOTH),
@@ -614,10 +622,10 @@ def without_light(scene):
 def twin(kind, how, ceiling, barred):
     def build(scene):
         made = kind(scene, make.MIDDLE, 1, *how, barred=barred)
+        kit.recolored(scene, lambda color, cloth: (LINEN if color == DRAWN else color, cloth), ("cloth",))
         if ceiling:
             hangs = 66.0 if ceiling == CEILING else 42.0
             scene.lamp((make.MIDDLE, 22.0, made.level + hangs), ceiling, 2.0)
-            kit.recolored(scene, lambda color, kind: (SHONE_THROUGH if color == DRAWN else color, kind), ("cloth",))
         else:
             without_light(scene)
 
