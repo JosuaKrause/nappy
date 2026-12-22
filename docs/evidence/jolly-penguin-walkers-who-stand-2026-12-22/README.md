@@ -5,7 +5,7 @@ their head, each by waits of their own.
 
 **Why.** Every person who stands in one place is to have some motion, "even if it's just a blink or something" (inbox #2418 in
 speckled-marmot). Shown the two clips below, the player answered, direct quote: "New: people who stand still move a little - yes"
-(inbox #2601).
+(inbox #2601 in misty-hare).
 
 **Claim.** In the running game a standing walker's picture changes while they stand, two who stand side by side do not move in step, nobody
 walks elsewhere than before, and on a desktop computer no time that can be told from the runs without it is spent. **Limits.** Few seeds,
@@ -100,7 +100,7 @@ lasted under a tenth of a second and the longest 2.1 s. In other runs, with a th
 for as long as she stood, up to a minute on day 1, and people stood up to 30 s at the day-4 crossing above.
 
 **Found and left.** Somebody who lets a figure by for long steps on for one tick when their wait of 2.5 s runs out, and is stopped again,
-still drawn standing: a creep of about 2 px, the same before and now. It is the crowd's movement and not this change.
+still drawn standing: a creep of about 2 px, the same before and now. It is the crowd's movement and not this change; the queue entry pebbly-goose holds it.
 
 ## Nobody moved
 

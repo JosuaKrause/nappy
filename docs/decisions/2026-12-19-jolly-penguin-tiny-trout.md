@@ -8,7 +8,7 @@ place are its item.
 "a note on prop NPCs (eg kids in the park, guy sitting on a bench, etc.) all of them should have some motion or animation. even if it's just
 a blink or something. it looks weird if there is no motion at all" (inbox #2418 in speckled-marmot). Shown two clips of the standing walkers
 in the game, before and now, and asked whether the people who stand still look right: "New: people who stand still move a little - yes"
-(inbox #2601). The look is approved. No phone has run it.
+(inbox #2601 in misty-hare). The look is approved. No phone has run it.
 
 ## What was built
 
@@ -51,6 +51,6 @@ hashes of the crowd's probe are equal. No phone was measured.
 ## Found and left
 
 Somebody who lets a figure by for long steps on for one tick when the 2.5 s run out and is stopped again, still drawn standing: a creep of
-about 2 px, the same before this change. It is the crowd's movement.
+about 2 px, the same before this change. It is the crowd's movement, and the entry pebbly-goose holds it.
 
 The pictures, the clips, the scripts and the commands are in `docs/evidence/jolly-penguin-walkers-who-stand-2026-12-22/`.

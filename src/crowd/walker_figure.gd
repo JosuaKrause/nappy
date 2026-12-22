@@ -12,7 +12,7 @@ extends RefCounted
 ## sideways stays where it was put down until it lifts: *"with the speed of people walking and the player
 ## walking I don't think we need to have any sliding at all"* (inbox #2499). The engine draws them between
 ## two ticks, and more than one picture goes by in a tick, so whoever draws them picks the picture for the
-## moment that is drawn (`show_between_ticks()`). Up and down the screen the camera shortens a step and the
+## moment that is drawn (`show_between_ticks()`, `DrawnStep`). Up and down the screen the camera shortens a step and the
 ## foot slides a little (*"with vertical movement the planting requirements are less strict"*, inbox #2515).
 
 ## The two walks there are pictures of, by the word their files carry: one posed by hand and one
@@ -62,12 +62,8 @@ const GROUND_POINT_ON_THE_SHADOW := Vector2(26.0, 7.0)
 ## The two walks as pictures, the same for both.
 var _stride := Stride.new(FRAMES, CYCLE)
 var _walk := 0
-## The ground covered since the walk began, wrapped to one `CYCLE`, and the last tick's share of it.
-var _ground := 0.0
-var _covered := 0.0
-## The ground covered in the frame that is drawn, wrapped the same: at the last tick, or between it and the
-## one before.
-var _shown := 0.0
+## The ground covered since the walk began, in px.
+var _step := DrawnStep.new()
 
 ## Has this person walk one of the two walks, picked by `roll`, any whole number: evenly split
 ## between them, and the same walk for the same number.
@@ -76,25 +72,21 @@ func take_walk(roll: int) -> void:
 
 ## Puts the person at the start of their walk.
 func restart() -> void:
-	_ground = 0.0
-	_covered = 0.0
-	_shown = 0.0
+	_step.restart()
 
 ## Walks the person on by `ground` px, the way they face, in one tick; under nothing, they step back by it.
 func cover(ground: float) -> void:
-	_covered = ground
-	_ground = fposmod(_ground + ground, CYCLE)
-	_shown = _ground
+	_step.take(ground)
 
 ## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.
 func show_between_ticks(into_the_tick: float) -> void:
-	_shown = fposmod(_ground - _covered * (1.0 - into_the_tick), CYCLE)
+	_step.show_between_ticks(into_the_tick)
 
 ## The frame of the walk the ground covered has come to, 0 to `FRAMES - 1`. Each shows from half a
 ## frame before its own place in the cycle to half a frame after it.
 func walking_frame() -> int:
-	return _stride.picture_after(_shown)
+	return _stride.picture_after(_step.shown())
 
 ## The frame of somebody standing still with their weight and their head so, and the breath let out or not.
 static func standing_frame(weight: StandingMotion.Weight, breathes_out: bool,
@@ -107,7 +99,7 @@ static func standing_frame(weight: StandingMotion.Weight, breathes_out: bool,
 func off_their_ground(sector: int, frame: int) -> Vector2:
 	if frame >= STANDING:
 		return Vector2.ZERO
-	return EightDirection.way(sector) * _stride.to_its_picture(_shown / CYCLE) * CYCLE
+	return EightDirection.way(sector) * _stride.to_its_picture(_step.shown() / CYCLE) * CYCLE
 
 ## Draws the person onto `canvas` with their ground point `off_their_ground()` from its origin, facing
 ## `sector` at `frame`, a `walking_frame()` or a `standing_frame()`: the body, authored in white and gray, tinted in
