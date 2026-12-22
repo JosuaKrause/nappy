@@ -16,6 +16,8 @@ after: 2026-12-14-pebbly-newt
 
 **Waits:** after sandy-penguin (the city at people's scale), since that change of scale changes every route's length in pixels and so the speed the measurement picks; and after pebbly-newt, which changes the same shot's rest and is built first so the two do not edit one file at once. A builder may build both in one pull request.
 
+**Beside it** stands the entry round-llama (people on the streets all the way of the opening shot), which the player found missing "during the camera move" (inbox #2566 in fluffy-koala). How fast the camera travels decides how long the crowd has to keep up with it, so whoever builds the second of the two looks at both again.
+
 **The band `now`**: a note from playing, and the player named no band (olive-koala 11). Its place follows its waits, behind sandy-penguin and pebbly-newt.
 
 **Items.**
