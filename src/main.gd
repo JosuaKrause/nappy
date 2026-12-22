@@ -2244,8 +2244,9 @@ func _apply_orientation() -> void:
 		return
 	_rotated = rotate
 	ScreenOrientation.apply_to_camera(_player.camera(), rotate)
-	if _loss_hold and _loss_hold.is_running():
-		# The beat's own camera draws the world meanwhile: turned and framed for the new shape.
+	if _loss_hold:
+		# The beat's own camera draws the world, through the beat and behind the screen after it:
+		# turned and framed for the new shape.
 		_loss_hold.turn(_player.camera(), Vector2(ScreenOrientation.content_scale_size(rotate)))
 	_touch_controls.use_rotated(rotate)
 	# `_edge` (the screen-edge badge) is built with the first world the boot builds — see
@@ -2286,6 +2287,8 @@ func _pauses_with_the_game(node: Node) -> void:
 ## passes through. **The clock runs from here**: every screen that can stand in front of the walk
 ## pauses the tree, and the day's clock pauses with it. Whatever screen comes next is the caller's.
 func _start(spec: DaySpec, restarted := false) -> bool:
+	# Before she is put down, so it is her camera that the start sets on her.
+	_hand_back_the_loss_view()
 	_facts.set_escape_section(spec.section_kind())
 	var errors := _flow.start(_new_director(), spec, restarted)
 	_first_day = false
@@ -2437,6 +2440,7 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 	# Worked out once: the beat's sentence and the screen are the same model's.
 	var model := SummaryModel.day_over(_run, end, section_title)
+	_hand_back_the_loss_view()
 	if end.shows_its_cause() and is_inside_tree() and _player:
 		var hold := LossHold.new()
 		hold.name = "LossHold"
@@ -2454,10 +2458,17 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
 					focus, reason, reason.bottom())
 		await hold.finished
-		_loss_hold = null
 		_loss_reason = null
-		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
+
+## **A lost day's framing stays behind its screen** (`LossHold`'s camera holds the view), and goes
+## here, when the next walk starts on this boot: her camera takes the view back and follows her. A
+## screen that ends in a scene reload needs none of this, the beat being freed with this node.
+func _hand_back_the_loss_view() -> void:
+	if _loss_hold:
+		_loss_hold.hand_the_view_back()
+		_loss_hold.queue_free()
+		_loss_hold = null
 
 ## **The world is grey for as long as a loss's screen is up** (`DaySummary.shows_a_loss()`: a lost
 ## day, a lost section of the escape, `GAME OVER`), with a `LossDrain` of its own that goes up as the

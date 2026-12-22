@@ -22,14 +22,16 @@ extends Node
 ## player's words are that the entity is the only coloured thing, and the meters are the screen's, not
 ## the world's, a pick of the orchestrator's open to the player's overturn. The thought bubble over
 ## her and the baby's sign stay up, in grey.
-## All of this goes back when the beat ends; the grey behind the screen that follows is `Main`'s,
-## a `LossDrain` of its own.
+## All of this but the framing goes back when the beat ends; the grey behind the screen that follows
+## is `Main`'s, a `LossDrain` of its own.
 ## Its camera is a plain `Camera2D` of its own, made current over hers (hers is paused with the
-## world), and retired at the end (`CameraHandover`), which hands the view back to hers. **The camera never zooms out**:
+## world). **It keeps the view, framing and all, behind the screen that follows**, until whoever
+## plays the day or the section again asks for the view back (`hand_the_view_back()`, which retires
+## it, `CameraHandover`). **The camera never zooms out**:
 ## a cause off her screen is framed at her own zoom or closer, leaning toward it as far as she stays
 ## inside the margin.
 ##
-## A screen turned while it runs turns it too (`turn()`).
+## A screen turned while it holds the view turns it too (`turn()`).
 ##
 ## Lives under `Main`, so it keeps running while the tree is paused.
 
@@ -179,12 +181,13 @@ func _aim(view_size: Vector2, turned: float) -> void:
 		# Design-box down is world down: the world is turned to stand upright in that box.
 		_to_centre += Vector2(0.0, -_drop_for(_words_end, view_size, _to_zoom, turned) / _to_zoom)
 
-## **The screen turned while the beat runs** (a phone turned from landscape to portrait or back):
+## **The screen turned while the beat's camera holds the view** (a phone turned from landscape to
+## portrait or back, during the beat or behind the screen after it):
 ## the beat's camera takes the rotation `drawing`, her camera, has been given, and the framing is
 ## worked out again for the new screen shape `view_size`. The ease carries on from where the view had
 ## got to, so nothing jumps and the beat's clock is untouched.
 func turn(drawing: Camera2D, view_size: Vector2) -> void:
-	if not _running or _camera == null:
+	if _camera == null:
 		return
 	var share := _ease_share_at(_elapsed)
 	var centre_now := _camera.global_position
@@ -202,6 +205,14 @@ func turn(drawing: Camera2D, view_size: Vector2) -> void:
 	var zoom := lerpf(_from_zoom, _to_zoom, share)
 	_camera.zoom = Vector2(zoom, zoom)
 	_camera.reset_physics_interpolation()
+
+## **Hands the view back to her camera**, which processes again and follows her: the beat's camera,
+## which holds its framing until this is asked, is retired. Nothing to do on a beat that holds no
+## view.
+func hand_the_view_back() -> void:
+	if _camera:
+		CameraHandover.retire(_camera)
+		_camera = null
 
 ## Whether the beat is running: begun and not yet run out. While it is, the window losing
 ## focus opens no pause over it (`Main._pause_on_focus_lost()`).
@@ -261,9 +272,6 @@ func _finish() -> void:
 		return
 	_running = false
 	set_physics_process(false)
-	if _camera:
-		CameraHandover.retire(_camera)
-		_camera = null
 	if _drain:
 		_drain.free()
 		_drain = null

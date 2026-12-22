@@ -21,6 +21,11 @@ func run(t: TestRunner) -> void:
 	await _test_the_reason_is_up_after_the_flash_through_the_hold(t)
 	await _test_a_loss_no_one_thing_caused_stands_her_below_the_words(t)
 
+## The world point the middle of the picture shows, read off the viewport's canvas.
+func _pictured(t: TestRunner) -> Vector2:
+	var viewport := t.get_viewport()
+	return viewport.canvas_transform.affine_inverse() * (viewport.get_visible_rect().size * 0.5)
+
 ## Where `world` falls on a screen centred on `centre` at `zoom`, turned by `turned`, in screen
 ## px from its middle.
 func _on_screen(world: Vector2, centre: Vector2, zoom: float, turned: float) -> Vector2:
@@ -141,7 +146,10 @@ func _test_a_loss_no_one_thing_caused_closes_in_on_her(t: TestRunner) -> void:
 	var frames := eased + await _until(t, ends, 600)
 	t.check(ends[0] == 1 and absi(frames - total) <= 6,
 			"it runs the whole beat and ends once (%d frames, wanted about %d)" % [frames, total])
-	t.check(t.get_viewport().get_camera_2d() == her, "and the view goes back to hers")
+	var holds := t.get_viewport().get_camera_2d()
+	t.check(holds != her and holds.zoom.x > ZOOM, "and stays closed in on her after it has run out")
+	hold.hand_the_view_back()
+	t.check(t.get_viewport().get_camera_2d() == her, "until the view is asked back, and goes to hers")
 	t.get_tree().paused = false
 	hold.free()
 	her.free()
@@ -210,11 +218,21 @@ func _test_the_beat_eases_holds_and_gives_the_view_back(t: TestRunner) -> void:
 	var wanted := int(ceil(LossHold.HOLD_SECONDS * ticks))
 	t.check(ends[0] == 1 and absi(frames - wanted) <= 4,
 			"it ends once, a hold after the ease (%d frames after, wanted about %d)" % [frames, wanted])
-	t.check(t.get_viewport().get_camera_2d() == her, "and the view goes back to hers")
-	t.check(her.is_physics_processing_internal(), "which processes again, so it follows her")
+	t.check(t.get_viewport().get_camera_2d() == camera and camera.global_position.distance_to(middle) < 1.0
+			and _pictured(t).distance_to(middle) < 1.0,
+			"and the framing stays on the screen after it has run out (%s)" % _pictured(t))
 	t.check(hold.find_child("LossDrain", false, false) == null, "and the colour comes back with it")
+	hold.hand_the_view_back()
+	t.check(t.get_viewport().get_camera_2d() == her, "the view goes back to hers when it is asked for")
+	# The world plays again before the view is asked back in the game, and a paused camera moves
+	# nothing.
+	t.get_tree().paused = false
+	her.global_position += Vector2(200.0, 0.0)
 	for _frame in 5:
 		await t.get_tree().physics_frame
+	t.check(her.is_physics_processing_internal() and _pictured(t).distance_to(her.global_position) < 1.0,
+			"and her camera processes again, the picture following where she has gone (%s, at %s)"
+			% [_pictured(t), her.global_position])
 	t.check(ends[0] == 1, "a finished beat says nothing more")
 	t.get_tree().paused = false
 	hold.free()
