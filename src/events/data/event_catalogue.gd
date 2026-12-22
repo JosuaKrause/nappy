@@ -1736,7 +1736,10 @@ func _cyclist() -> EventDef:
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
 	row.sited(EventDef.SpawnMode.TOWARD_PLAYER)
-	row.field(FieldSpec.of(18.0, 33.0, 90.0))
+	# **His peak is what makes a full pass of his field cost 16.0 points at her walk** (PLAYTEST-144 16: he must
+	# not become cheaper to pass; `tests/test_events_costs.gd` pins it), so it follows her pace: walked
+	# through sooner, he has to be louder for the same price.
+	row.field(FieldSpec.of(21.6, 33.0, 90.0))
 	# His warning, run before he exists: the screen-edge badge goes up alone, with nothing in the
 	# world, for `Tuning.WARNING_ALONE_MAX` (a second; inbox #569 in busy-quail), and he is created
 	# just out of sight when it is over (`PendingWarning`). What the contract holds is the
