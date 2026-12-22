@@ -298,6 +298,18 @@ decided things and are not taken off the page.
 
    > the splashes now make sense but the wetness is broken -- it doesn't always update etc. how did you implement it?
 
+7. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, about the clips "Splash and wet stone ..., second try" at the top of pull request #2231 (commit d46253168), after the assistant had explained the wet stone and asked: "Does the wet stone look right to you in the clips with second try?" The wet stone is 55 percent dark in them for 0.8 s and dry after 2.5 s.
+
+8. **The player's words.**
+
+   > splash is good -- let's limit how dark it can be though -- should be more subtle
+
+9. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The splash is a yes, at 1.6 s as shown. "It" is the wet stone: its most is less dark. The assistant's pick is about half, 0.28 for 0.55, open to the player's overturn.
+
 ## #2561
 
 1. **Context** (the assistant's):
