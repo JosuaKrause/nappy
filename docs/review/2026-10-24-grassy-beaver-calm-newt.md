@@ -4,8 +4,8 @@ Play day 1 from the doorstep to the tutorial park and back along the street she 
 what stands on the way. Five choices the build made are not the player's words and wait on this run
 (the record grassy-beaver-golden-puffin has the reasons and the counts).
 
-The second lesson, a noise source she can pass wide, is the market stall on the sidewalk across
-the street from the one she walks, where the design had the leaf blower: the day's rule that keeps
+The second lesson, a noise source she can pass wide, is the market stall on her own front door's
+sidewalk, so that she crosses for it (the record grassy-kestrel), where the design had the leaf blower: the day's rule that keeps
 her own sidewalk free of cost refuses the leaf blower everywhere, since his noise reaches across the
 carriageway. The yeller, the sixth lesson, paces her sidewalk on the street before the park's
 rather than the park's own street, since nothing may make noise onto a park she has not used yet.
@@ -30,8 +30,9 @@ used to be dropped, more of them on day 11 (the record has the counts), which a 
 can watch for. A choice that does not read is overturned to the plainer alternative the record
 names, and that goes to the board as its own decision.
 
-The yeller, the man shouting who paces her sidewalk on the street before the park, is not placed on 29 of
-450 game seeds (1 to 150 and 1000 to 1299): the rule that nothing makes noise onto a park she has not used
+The yeller, the man shouting who paces her sidewalk on the street before the park, is not placed on 12 of
+144 game seeds (the city suites' 24 and 1 to 120, on the sidewalk he paces now; the record grassy-kestrel). Counted on
+the sidewalk across, on 29 of 450 (1 to 150 and 1000 to 1299): the rule that nothing makes noise onto a park she has not used
 refuses all his tiles on 22 of them, and on the other 7 the rule that keeps her line free at the junction
 refuses most or half of his tiles and the park rule the rest. On those days the walk to the park has no timing
 lesson. The measured alternatives stay those of the record
