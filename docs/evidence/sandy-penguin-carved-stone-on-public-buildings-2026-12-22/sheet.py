@@ -31,22 +31,17 @@ SETS = {
 WINDOWS = ("dark_plant", "dark_drawn", "lit_lamp", "dark_cat", "dark_plant", "lit_books", "dark_drawn")
 
 
-def ground_points():
-    """The carved parts' ground points on their pictures, as `carved.py` has them (its `PARTS`)."""
-    points = {name: place["ground_point"] for name, place in PLACES.items()}
-    for end in ("", "_burnt"):
-        points |= {f"over_portico_{name}{end}": [-8, 62] for name in ("ox", "wreaths", "eagle")}
-        points |= {f"head_{name}{end}": [16, 40] for name in ("visor", "ribbed")}
-        points |= {f"pier{end}": [16, 64], f"pier_foot{end}": [16, 64], f"lion{end}": [12, 18], f"gargoyle{end}": [16, 16]}
-    points |= {name: [0, 24] for name in ("notched", "notched_burnt_a", "notched_burnt_b")}
-    return points
+def ground_points(carved):
+    """The ground point of every part on its picture: the fronts' own, and the carved parts' beside their pictures."""
+    places = PLACES | json.loads((carved / "places_carved.json").read_text())
+    return {name: place["ground_point"] for name, place in places.items()}
 
 
 class Front:
     """One public building, laid from its west end on the sidewalk's line."""
 
-    def __init__(self, carved, bays, floors, brick, which=None, burnt=False, posters=False):
-        self.carved, self.points = carved, ground_points()
+    def __init__(self, carved, bays, floors, brick, which=None, burnt=False, posters=False, plate=False):
+        self.carved, self.points = carved, ground_points(carved)
         self.size = (bays * BAY, floors * FLOOR + OVER_THE_HEAD + 16)
         self.foot = floors * FLOOR + OVER_THE_HEAD
         self.image = Image.new("RGBA", self.size)
@@ -58,7 +53,7 @@ class Front:
         top = floors - 1
         self.windows([(b, f) for f in range(floors) for b in range(bays) if self.shows(b, f, door)], top, False)
         if how["filling"] and floors > 1:
-            self.lay(f"over_portico_{how['filling']}{self.end}", door, 1)
+            self.lay(f"over_portico_{how['filling']}{'_plate' if plate else ''}{self.end}", door, 1)
         for bay in range(bays):
             turn = ("_burnt_a", "_burnt_b")[bay % 2] if burnt else ""
             self.lay(how["edge"] + turn, bay, floors)
@@ -72,8 +67,10 @@ class Front:
                     self.lay(("pier_foot" if floor == 1 else "pier") + self.end, line, floor)
                 self.lay(("head_visor", "head_ribbed")[n] + self.end, line, floors)
         elif how["on_the_lines"]:
-            # Where the filling is on the top floor, nothing hangs over it.
-            for line in (line for line in lines if floors != 2 or line != door + 1):
+            # Where the filling is on the top floor, nothing hangs over it; and a gargoyle stands on every second line,
+            # the two beside the portico first.
+            every = 2 if how["on_the_lines"] == "gargoyle" else 1
+            for line in (n for n in lines if (floors != 2 or n != door + 1) and (n - door) % every == 0):
                 self.lay(how["on_the_lines"] + self.end, line, floors)
         if posters:
             for n, line in enumerate(line for line in range(1, bays) if line not in (door, door + 1, door + 2)):
@@ -91,8 +88,9 @@ class Front:
     def lay(self, name, bay, floor, tint=None):
         made = self.picture(name)
         if tint:
-            made = Image.merge("RGBA", (*ImageChops.multiply(made.convert("RGB"), Image.new("RGB", made.size, tint)).split(),
-                                        made.getchannel("A")))  # fmt: skip
+            tinted = ImageChops.multiply(made.convert("RGB"), Image.new("RGB", made.size, tint)).convert("RGBA")
+            tinted.putalpha(made.getchannel("A"))
+            made = tinted
         x, y = self.points[name]
         whole = Image.new("RGBA", self.size)
         whole.paste(made, (bay * BAY - x, self.foot - floor * FLOOR - y))
@@ -151,7 +149,9 @@ def label(draw, at, words, size=15):
 def sheet(rows, scale=1, head=""):
     """Rows of (picture, words) one under the other, each picture enlarged in hard pixels."""
     gap, line = 18, 24
-    grown = [[(p.resize((p.width * scale, p.height * scale), Image.Resampling.NEAREST), w) for p, w in row] for row in rows]
+    grown = [
+        [(p.resize((p.width * scale, p.height * scale), Image.Resampling.NEAREST), w) for p, w in row] for row in rows
+    ]
     width = max(sum(p.width + gap for p, _w in row) + gap for row in grown)
     height = 34 + sum(max(p.height for p, _w in row) + line + gap for row in grown)
     made = Image.new("RGB", (width, height), (62, 58, 60))
@@ -191,19 +191,33 @@ def main():
     rows = [[(front(which, 5, n, posters=n == 3), NAMES[which] if n == 1 else f"{n} floors") for n in (1, 2, 3)]
             for which in SETS]  # fmt: skip
     sheet(today + rows, 1, "Public buildings of one, two and three floors, at the game's size").save(
-        options.out / "public-buildings.png")
+        options.out / "public-buildings.png"
+    )
     for which in SETS:
         pair = [[(front(which, 4, 2), "two floors"), (front(which, 4, 3), "three floors")]]
         sheet(pair, 2, NAMES[which] + ", twice as large").save(options.out / f"public-buildings-{which}-large.png")
     three = [[(front(None, 4, 3), "today"), *((front(which, 4, 3), NAMES[which][:1]) for which in SETS)]]
     sheet(three, 1, "The wall over the portico").save(options.out / "side-by-side.png")
+    both = []
+    for which in SETS:
+        plated, bare = front(which, 4, 2, plate=True), front(which, 4, 2)
+        double = [p.resize((p.width * 2, p.height * 2), Image.Resampling.NEAREST) for p in (plated, bare)]
+        both.append([(plated, NAMES[which][:1] + "  on a plate"), (bare, "on the brick"), (double[0], "on a plate, x2"),
+                     (double[1], "on the brick, x2")])  # fmt: skip
+    sheet(both, 1, "Over the portico: on a framed plate, or straight on the brick").save(
+        options.out / "plate-or-brick.png"
+    )
+    walls = {"yellow": YELLOW, "red": RED, "brown": BROWN}
+    rows = [[(Front(options.carved, 4, 2, brick, which).on_the_street(), f"{NAMES[which][:1]}  {color}")
+             for color, brick in walls.items()] for which in SETS]  # fmt: skip
+    sheet(rows, 1, "Straight on the brick, in the three colors").save(options.out / "on-three-bricks.png")
     if options.burnt:
         rows = [[(front(which, 4, n, burnt=True), NAMES[which] if n == 1 else f"{n} floors") for n in (1, 2, 3)]
                 for which in SETS]  # fmt: skip
         sheet(rows, 1, "The same after a fire").save(options.out / "burnt.png")
-    for which in (None, *SETS):
-        print(which or "today", "pictures on a front of 9 bays and 3 floors:",
-              Front(options.carved, 9, 3, BROWN, which).drawn)  # fmt: skip
+    for bays in (5, 7):  # the widest front of a block of 10 tiles, the game's, and of 14, the widest it can be given
+        for which in (None, *SETS):
+            print(f"{bays} bays, 3 floors,", which or "today:", Front(options.carved, bays, 3, BROWN, which).drawn)
 
 
 if __name__ == "__main__":
