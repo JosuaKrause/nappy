@@ -2211,7 +2211,9 @@ func _ground_of(city: City) -> SceneryGround:
 ## The player's camera has no limits, so at each map corner the view is centered on her, the
 ## look-ahead is added toward the corner, and the ground has to be painted under all of it through
 ## the view-driven residency. Fails if residency were clipped back to the border band, since the
-## view then reaches past the band on the east and west sides (the view is wider than the band).
+## view then reaches past the band on the east and west sides. The city is one of blocks ten deep, a size a run can
+## be started on, whose band (a block's longer side) is narrower than the view and its look-ahead; the game's own
+## band, twelve tiles, holds all of both.
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
@@ -2221,7 +2223,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var run := RunCity.started_run(SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, MapCache.of(SEED))
+	RunCity.build(city, run, CityGenerator.generate(SEED, Lattices.asked_for({"block": "10x10", "house-rows": "2"})))
 	var ground := _ground_of(city)
 
 	var half := Tuning.VIEW_HALF_EXTENT
