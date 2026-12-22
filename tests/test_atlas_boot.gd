@@ -2,7 +2,8 @@ extends RefCounted
 ## What a booted game holds of the atlas, and never reloads (PLAYTEST-109: *"don't unload anything
 ## that might be needed in one day and in the next"*): a boot holds the run's own parent page and
 ## never the other, two consecutive days draw the very same page objects, everything a boot builds
-## draws from the one library its sitting holds, and no boot, held restart or hand-over to the
+## draws from the one library its sitting holds, a page only one day draws is taken for that day and
+## given back after it on days played on, and no boot, held restart or hand-over to the
 ## escape loads a page on a library of a node's own. The rule about when a page may be read, and
 ## which page each picture is on, is `tests/test_atlas_loading.gd`'s.
 ##
@@ -46,6 +47,7 @@ func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_a_boot_holds_one_parent_and_never_the_other(t)
 	await _test_two_days_never_reload_a_page(t)
+	await _test_a_played_on_day_takes_its_pages_and_gives_them_back(t)
 	await _test_a_boot_hands_its_one_library_to_everything_it_draws(t)
 	await _test_no_boot_loads_a_page_on_a_library_of_its_own(t)
 
@@ -136,6 +138,39 @@ func _test_two_days_never_reload_a_page(t: TestRunner) -> void:
 	tomorrow.free()
 	pages.stop()
 	seat.end()
+
+## **A page only one day draws is there before that day is walked, on days played on too**: the continue at
+## the end of the day before reads it, in the day brief's moment, and the continue at the end of the day itself
+## drops it, since neither a boot nor a brief stands between two days played on. The page asked about is the
+## park's day's, the policemen who carry the barrier's poles.
+func _test_a_played_on_day_takes_its_pages_and_gives_them_back(t: TestRunner) -> void:
+	var day := ResistanceSteps.swing_day()
+	var group := CarriedPoles.ATLAS_GROUP
+	var seat := Seat.new(t)
+	var pages := PageLog.new(seat.sitting.atlas())
+	var booted := await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED), "--day", str(day - 1),
+			"--no-title"], pages.boot_log(), false, MapCache.source())
+	var main := booted.main
+	t.check(not pages.held(group), "the day before holds nothing of '%s'" % group)
+	await _win_the_day(t, main)
+	t.check(seat.run.header().day() == day, "the continue has started day %d" % day)
+	t.check(pages.held(group) and pages.last_moment(group) == AtlasLibrary.MOMENT_DAY_BRIEF,
+			"and day %d has '%s', read in the day brief's moment (held %s, read in '%s')"
+			% [day, group, pages.held(group), pages.last_moment(group)])
+	await _win_the_day(t, main)
+	t.check(seat.run.header().day() == day + 1, "the next continue has started day %d" % (day + 1))
+	t.check(not pages.held(group), "which has let '%s' go" % group)
+	booted.free_all()
+	pages.stop()
+	seat.end()
+
+## Ends the day under way as won and presses its summary's continue, the next day under way when this returns.
+func _win_the_day(t: TestRunner, main: Node) -> void:
+	Boot.day(main).day_finished.emit(GameEnums.DayResult.WON)
+	await t.get_tree().physics_frame
+	await Boot.press_continue(t, main)
+	# A page dropped as the old day's officers leave the tree has its line by the next frame.
+	await t.get_tree().process_frame
 
 ## **One library per sitting, and everything a boot builds draws from it.** The pages a boot holds
 ## for the process are held on the library its `Sitting` holds, and a node that acquired or drew on

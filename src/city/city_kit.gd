@@ -31,10 +31,14 @@ const WALL_FOR_A_SHEET := 30.0
 ## The wall a house has beside its last whole bay where its width is odd: half a bay, blank. It is the
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
+## What the teeth at the back of a notched edge stand over the roof's last row. **A roof with that edge ends so much
+## earlier than another's**, so that its teeth end where the other roof would: 16 px over a sidewalk behind it, which is
+## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
+const NOTCHES_OVER_THE_ROOF := 8.0
 
 ## Where the small horns of plenty stand over a window with no stone round it, from the window's own ground point: on its
 ## middle, half a floor up, between its lintel and the sill of the window over it. For a floor with smooth stone over
-## it, since a band runs there on brick.
+## it, since a band runs there on brick, and with no `wall_machine()` there.
 const RELIEF_OVER_A_WINDOW := Vector2(HALF_BAY, -FLOOR * 0.5)
 
 const _FOLDER := "illustrated/house-fronts/"
@@ -54,15 +58,30 @@ enum Trade { AWNING, BOARD, SHUT, BOARDED }
 enum WindowLook {
 	DARK_PLANT, DARK_CAT, DARK_DRAWN, DARK_FLOWERS, DARK_COOLER, DARK_SHUTTERS,
 	LIT_LAMP, LIT_KITCHEN, LIT_BOOKS, LIT_BLIND, LIT_FLOWERS, LIT_SHUTTERS,
-	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
+	LIT_COOLER, BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
 }
+## The cage a ground floor's bars are round a cooling machine: a box of bars at the window's foot under flat ones, a
+## screen of mesh with a box of it at the foot in the west, bars that belly out at the foot, a box at the window's
+## head over flat bars, and the same in white paint. Which a house has is `CoolingMachines`'.
+enum Cage { BOX, MESH, BELLY, TOP, WHITE }
 ## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
 ## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.
 enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT, TO_THE_ROOF }
 ## What runs along a wall, a bay at a time: the stone at its foot, the band at a floor's line, the ledge at
-## its head. A burnt house's band and ledge are two pictures laid in turn.
-enum Strip { FOOT, BAND, LEDGE }
+## its head, and the notched edge, a ledge with teeth on it that a public building has in the ledge's place. A
+## burnt house's band, ledge and notched edge are two pictures each, laid in turn.
+enum Strip { FOOT, BAND, LEDGE, NOTCHED }
+## What is carved in the wall over a public building's portico: an ox's skull between garlands and wheels, an
+## eagle, a lion's head between two wreaths.
+enum Relief { OX, EAGLE, WREATHS }
+## What of carved stone stands at a public building's ledge, over the line between two bays, and looks at the
+## street: a giant's head in a helmet, with its visor up or ribbed, which a pier goes up to; a lion's head. The
+## crouched eagle, which looks to a side, is `gargoyle()`.
+enum Ornament { HEAD_WITH_A_VISOR, HEAD_IN_RIBS, LION }
+## The notched edge along the rest of a roof: a tile of each side, a tile of the back, and the two tiles where a
+## side and the back meet.
+enum RoofEdge { WEST, EAST, BACK, CORNER_WEST, CORNER_EAST }
 ## The six sheets, in the order the run brings them; the last is the wanted notice with both faces crossed.
 enum Sheet { LEADER, RULES, CURFEW, UNIFORM, WANTED, WANTED_CROSSED }
 ## What a sign is sprayed on: the bricks, a shut shop's shutter, a boarded up one's boards, or a sheet. A sign
@@ -213,13 +232,37 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.DARK_FLOWERS: "dark_flowers", WindowLook.DARK_COOLER: "dark_cooler",
 	WindowLook.DARK_SHUTTERS: "dark_shutters", WindowLook.LIT_LAMP: "lit_lamp", WindowLook.LIT_KITCHEN: "lit_kitchen",
 	WindowLook.LIT_BOOKS: "lit_books", WindowLook.LIT_BLIND: "lit_blind", WindowLook.LIT_FLOWERS: "lit_flowers",
-	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
+	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.LIT_COOLER: "lit_cooler", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
 	WindowLook.BURNT: "burnt", WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
 	WindowLook.TALL_DARK: "tall_dark", WindowLook.TALL_LIT: "tall_lit", WindowLook.TALL_BURNT: "tall_burnt",
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
 }
+const _CAGES: Dictionary[Cage, String] = {
+	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly", Cage.TOP: "top", Cage.WHITE: "white",
+}
 const _STRIPS: Dictionary[Strip, String] = {
-	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice",
+	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice", Strip.NOTCHED: "notched",
+}
+const _STRIP_FEET: Dictionary[Strip, float] = {
+	Strip.FOOT: 12.0, Strip.BAND: 68.0, Strip.LEDGE: 12.0, Strip.NOTCHED: 24.0,
+}
+const _RELIEFS: Dictionary[Relief, String] = {
+	Relief.OX: "ox", Relief.EAGLE: "eagle", Relief.WREATHS: "wreaths",
+}
+const _ORNAMENTS: Dictionary[Ornament, String] = {
+	Ornament.HEAD_WITH_A_VISOR: "head_visor", Ornament.HEAD_IN_RIBS: "head_ribbed", Ornament.LION: "lion",
+}
+const _ROOF_EDGES: Dictionary[RoofEdge, String] = {
+	RoofEdge.WEST: "side_west", RoofEdge.EAST: "side_east", RoofEdge.BACK: "back",
+	RoofEdge.CORNER_WEST: "corner_west", RoofEdge.CORNER_EAST: "corner_east",
+}
+const _ROOF_EDGE_FEET: Dictionary[RoofEdge, Vector2] = {
+	RoofEdge.WEST: Vector2(0.0, 32.0), RoofEdge.EAST: Vector2(0.0, 32.0), RoofEdge.BACK: Vector2(0.0, 8.0),
+	RoofEdge.CORNER_WEST: Vector2(0.0, 8.0), RoofEdge.CORNER_EAST: Vector2(0.0, 8.0),
+}
+const _ORNAMENT_FEET: Dictionary[Ornament, Vector2] = {
+	Ornament.HEAD_WITH_A_VISOR: Vector2(16.0, 40.0), Ornament.HEAD_IN_RIBS: Vector2(16.0, 40.0),
+	Ornament.LION: Vector2(12.0, 18.0),
 }
 const _SHEETS: Dictionary[Sheet, String] = {
 	Sheet.LEADER: "leader", Sheet.RULES: "rules", Sheet.CURFEW: "curfew", Sheet.UNIFORM: "uniform",
@@ -302,10 +345,12 @@ static func shop(goods: Goods, trade: Trade, dark := false) -> Part:
 static func burnt_shop() -> Part:
 	return Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
 
-## A window, on a ground floor behind its bars (`has_bars()`), on any other without.
-static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:
+## A window, on a ground floor behind its bars (`has_bars()`), on any other without. One with a cooling machine has
+## its house's `cage` for bars there, and every other look is the same for each cage.
+static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX) -> Part:
 	assert(not on_the_ground_floor or has_bars(look), "a ground floor's window is behind bars")
-	var name := "window_" + _WINDOWS[look] + ("_bars" if on_the_ground_floor else "")
+	var bars := "_" + _CAGES[cage] if has_a_machine(look) else "_bars"
+	var name := "window_" + _WINDOWS[look] + (bars if on_the_ground_floor else "")
 	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT,
 			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 	var made := Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
@@ -316,12 +361,16 @@ static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:
 static func has_bars(look: WindowLook) -> bool:
 	return look <= WindowLook.BURNT_UNDER_THE_LEDGE
 
+## Whether a cooling machine stands in a window.
+static func has_a_machine(look: WindowLook) -> bool:
+	return look in [WindowLook.DARK_COOLER, WindowLook.LIT_COOLER]
+
 ## Whether a window may stand in the two bays of a fire escape, on a floor with a landing. The landing hangs
 ## right under the sill, so nothing stands out over it in the way of who steps out: no cooling machine and no
 ## flowers; and no tall window, whose sill is 9 px lower.
 static func stands_behind_an_escape(look: WindowLook) -> bool:
-	return not _is_tall(look) \
-			and look not in [WindowLook.DARK_COOLER, WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
+	return not _is_tall(look) and not has_a_machine(look) \
+			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
 
 static func _is_tall(look: WindowLook) -> bool:
 	return look in [WindowLook.TALL_DARK, WindowLook.TALL_LIT, WindowLook.TALL_BURNT,
@@ -343,6 +392,17 @@ static func escape(which: Escape) -> Part:
 			return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
 	return Part.new("escape_roof", Vector2(-40.0, 96.0), 2)
 
+## A cooling machine that goes through the wall right under the window `window_over`, its ground point the window's,
+## or null where none does: **none under a tall window**, whose balcony and sill come down to where it would stand. It
+## stands on an upper floor alone, since on the ground floor the stone at the wall's foot is there, and in no bay of a
+## fire escape, whose landing is there. On the first floor over the ground one, `within_reach` of the street, it has a
+## grille. On a house that burns or is burnt it is the `burnt` one, blackened, its grille rusty.
+static func wall_machine(window_over: WindowLook, within_reach: bool, burnt := false) -> Part:
+	if _is_tall(window_over):
+		return null
+	var end := ("_caged" if within_reach else "") + _burnt(burnt)
+	return Part.new("wall_cooler" + end, Vector2(-16.0, 16.0)).behind_the_ledge()
+
 ## The bricks of a wall, near white, to be multiplied by a house's color: a pattern of four bays by three
 ## floors that meets itself on every side.
 static func bricks() -> Part:
@@ -353,8 +413,7 @@ static func strip(which: Strip, burnt := false, bay := 0) -> Part:
 	var end := ""
 	if burnt:
 		end = "_burnt" if which == Strip.FOOT else ("_burnt_a" if posmod(bay, 2) == 0 else "_burnt_b")
-	var foot := Vector2(0.0, 68.0 if which == Strip.BAND else 12.0)
-	return Part.new(_STRIPS[which] + end, foot).behind_the_ledge()
+	return Part.new(_STRIPS[which] + end, Vector2(0.0, _STRIP_FEET[which])).behind_the_ledge()
 
 ## A floor's length of the rain pipe down a house's side: the one that ends on the sidewalk, or one of an
 ## upper floor. Its middle is 8 px east of its ground point, and 4 px inside the house at either end
@@ -373,18 +432,18 @@ static func edge() -> Part:
 ## A floor of smooth stone in large blocks over four bays, laid on the bricks of the lowest floor, or of the lowest
 ## two where there are three. Each floor and every four bays of it meet the next.
 static func smooth_stone(burnt := false) -> Part:
-	return Part.new("stone_wall" + _after_a_fire(burnt), Vector2(0.0, FLOOR), 4).behind_the_ledge()
+	return Part.new("stone_wall" + _burnt(burnt), Vector2(0.0, FLOOR), 4).behind_the_ledge()
 
 ## A strip of the smooth stone. **The two lines where the brick begins are laid at the stone's uppermost floor**, in
 ## the place of the band there: they run over the line of the floor above, and end under its windows' sills.
 static func stone_strip(which: StoneStrip, burnt := false) -> Part:
-	return Part.new(_STONE_STRIPS[which] + _after_a_fire(burnt), Vector2(0.0, _STONE_STRIP_FEET[which])) \
+	return Part.new(_STONE_STRIPS[which] + _burnt(burnt), Vector2(0.0, _STONE_STRIP_FEET[which])) \
 			.behind_the_ledge()
 
 ## The stones of a house's corner, a floor of them at one end of it (`Part.at_the_end()`), over 15 px of the wall. A
 ## house has them or a rain pipe at an end, not both.
 static func corner_stones(east: bool, burnt := false) -> Part:
-	return Part.new("quoins_" + ("east" if east else "west") + _after_a_fire(burnt), Vector2(0.0, FLOOR), 0) \
+	return Part.new("quoins_" + ("east" if east else "west") + _burnt(burnt), Vector2(0.0, FLOOR), 0) \
 			.with_ends(0.0, -16.0).behind_the_ledge()
 
 ## Whether a part leaves the wall that corner stones take, in a house's first bay or its last whole one.
@@ -395,7 +454,7 @@ static func stands_beside_corner_stones(part: Part) -> bool:
 ## it stands on its middle** (`Part.window_place()`), any that `stands_in_a_surround()`, so the wall over it is not
 ## bare. The one under a face wants a `surround()` round that window too, laid between the two. No lamp is in them.
 static func entrance(which: Entrance, burnt := false) -> Part:
-	return Part.new("entrance_" + _ENTRANCES[which] + _after_a_fire(burnt), Vector2(-8.0, _ENTRANCE_FEET[which]), 2) \
+	return Part.new("entrance_" + _ENTRANCES[which] + _burnt(burnt), Vector2(-8.0, _ENTRANCE_FEET[which]), 2) \
 			.with_openings([_ENTRANCE_DOORS[which]]).with_bare_wall(18.0, 18.0).with_a_window(Vector2(HALF_BAY, -FLOOR))
 
 ## The stone round a window, laid right after the window, whose own lintel and sill it covers. The heavy blocks stand
@@ -403,33 +462,69 @@ static func entrance(which: Entrance, burnt := false) -> Part:
 ## smooth stone over it, where no band runs. Beside one there is no wall for a sheet.
 static func surround(which: Surround, burnt := false) -> Part:
 	var bare := 9.0 if which == Surround.GARLAND else 6.0
-	var made := Part.new("surround_" + _SURROUNDS[which] + _after_a_fire(burnt), Vector2(0.0, 80.0)) \
+	var made := Part.new("surround_" + _SURROUNDS[which] + _burnt(burnt), Vector2(0.0, 80.0)) \
 			.with_bare_wall(bare, bare)
 	return made if burnt else made.behind_the_ledge()
 
 ## Whether a window may stand in a surround or over an entrance: nothing of it stands beside its opening or out before
 ## its sill, no flowers, machine or planks, and it is no tall one and not the neighbor's. Closed shutters lie in it.
 static func stands_in_a_surround(look: WindowLook) -> bool:
-	return not _is_tall(look) and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS, WindowLook.DARK_COOLER,
-			WindowLook.BOARDED, WindowLook.SEALED]
+	return not _is_tall(look) and not has_a_machine(look) \
+			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS, WindowLook.BOARDED, WindowLook.SEALED]
 
 ## A relief in a window's place, on brick or on smooth stone, on any floor.
 static func bay_relief(which: BayRelief, burnt := false) -> Part:
 	var bare := 8.0 if which == BayRelief.HORNS_OF_PLENTY else 10.0
-	return Part.new("relief_" + _BAY_RELIEFS[which] + _after_a_fire(burnt), Vector2(0.0, 60.0)) \
+	return Part.new("relief_" + _BAY_RELIEFS[which] + _burnt(burnt), Vector2(0.0, 60.0)) \
 			.with_bare_wall(bare, bare).behind_the_ledge()
 
 ## The same relief at the size it has on a real house, 22 px wide, for the wall beside or over an opening: its ground
 ## point is under its middle, as a sheet's is, and it is as high up as a window. **It stands on the line between two
 ## parts where `a_sheet_fits_between()`, in the place of a sheet**, on brick or smooth stone and on any floor; over a
-## portico, on the middle of its two bays a floor up; and the horns of plenty over a window (`RELIEF_OVER_A_WINDOW`).
-## A house has small ones or a big one, not both.
+## portico with no carved stone over it (`over_the_portico()`), on the middle of its two bays a floor up; and the horns
+## of plenty over a window (`RELIEF_OVER_A_WINDOW`). None stands on a line with a `pier()`. A house has small ones or a
+## big one, not both.
 static func small_relief(which: BayRelief, burnt := false) -> Part:
 	var foot := 50.0 if which == BayRelief.HORNS_OF_PLENTY else 54.0
-	return Part.new("relief_" + _BAY_RELIEFS[which] + "_small" + _after_a_fire(burnt), Vector2(16.0, foot), 0) \
+	return Part.new("relief_" + _BAY_RELIEFS[which] + "_small" + _burnt(burnt), Vector2(16.0, foot), 0) \
 			.behind_the_ledge()
 
-static func _after_a_fire(burnt: bool) -> String:
+# ------------------------------------------------------- a public building's carved stone ---
+
+## The relief that fills the wall over a portico, on the first floor over it and in its two bays, where no window
+## stands, straight on the bricks. It is laid before the portico, whose gable covers the middle of its foot.
+static func over_the_portico(which: Relief, burnt := false) -> Part:
+	return Part.new("over_portico_" + _RELIEFS[which] + _burnt(burnt), Vector2(-8.0, 62.0), 2).behind_the_ledge()
+
+## What stands at the ledge. **Its ground point is on the wall's head, on the line between two bays**, and it stands
+## out over the ledge and up before the roof. On a house of one floor it ends over the height a sheet hangs at.
+static func on_the_ledge(which: Ornament, burnt := false) -> Part:
+	return Part.new(_ORNAMENTS[which] + _burnt(burnt), _ORNAMENT_FEET[which], 0)
+
+## The eagle crouched on its base at the ledge, `along` px from the west end of a building `building_width` px wide,
+## its ground point as `on_the_ledge()` has it. **It looks outward, away from the building's middle**: to the west on
+## the west half, to the east on the east half (inbox #2631: "consistently facing outward"), one that stands alone
+## too. Only right on the middle there is no outward, and it looks to the west, as the eagle over the portico does.
+static func gargoyle(along: float, building_width: float, burnt := false) -> Part:
+	var way := "east" if along > building_width * 0.5 else "west"
+	return Part.new("gargoyle_" + way + _burnt(burnt), Vector2(20.0, 42.0), 0)
+
+## A floor's length of the pier under a head, on the line between two bays: the lowest, which ends on a bracket over
+## the ground floor, so that a sheet has its wall there, or one of a floor over it. A house of one floor has none.
+static func pier(is_the_lowest: bool, burnt := false) -> Part:
+	var name := "pier_foot" if is_the_lowest else "pier"
+	return Part.new(name + _burnt(burnt), Vector2(16.0, FLOOR), 0).behind_the_ledge()
+
+## The notched edge round a roof whose front has `Strip.NOTCHED`, a tile at a time, laid before the front. **A side's
+## ground point is the south-west corner of its tile, that of the back and of a corner is on the roof's last row** at
+## the west end of its tile. The back's teeth stand `NOTCHES_OVER_THE_ROOF` over that row, and between them one sees what
+## is behind the house. A corner lies in the place of the back's first and last tile and of a side's end: it reaches 24 px
+## under the roof's last row, and a side is laid from the wall's head up to there. The teeth stand every half tile, so
+## half a side's tile, its south one, ends on a whole tooth. The shade each throws on the roof falls to the south-west.
+static func round_the_roof(which: RoofEdge, burnt := false) -> Part:
+	return Part.new("notched_" + _ROOF_EDGES[which] + _burnt(burnt), _ROOF_EDGE_FEET[which], 0)
+
+static func _burnt(burnt: bool) -> String:
 	return "_burnt" if burnt else ""
 
 # -------------------------------------------------------------------- her front ---
