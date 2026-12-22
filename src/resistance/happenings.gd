@@ -652,9 +652,9 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	instance.go_in_at(station_way, _events.door_holds())
 	var walk := 0.0
 	for k in way.size() - 1:
-		walk += way[k].distance_to(way[k + 1])
+		walk += _map.ground_rule().travel().length(way[k + 1] - way[k])
 	trace.note("contact", "the neighbor leaves for work, %d tiles of walk %s" % [
-			roundi(walk / _map.lattice().sizes().mean_tile_px()),
+			roundi(walk / _map.mean_tile_of_walk()),
 			"to the station door" if station_way.reaches_the_door() \
 			else "ending short of the station door"])
 	return instance

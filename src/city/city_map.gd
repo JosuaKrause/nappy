@@ -996,6 +996,16 @@ func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
 	return street_kind(vertical, index, tile.y if vertical else tile.x)
 
+## A tile of walk as long as it is on average over a block and the street beside it, both ways, in the px a mover covers
+## (`GroundRule.travel()`): what a walk through the city is counted in tiles by. A street's tiles are longer than a
+## block's, so a block's own tile would count a walk shorter than it is.
+func mean_tile_of_walk() -> float:
+	var up := _lattice.up()
+	var across := _lattice.across()
+	var ground := ground_rule().travel()
+	return (ground.length(Vector2(up.period_px(), 0.0)) + ground.length(Vector2(0.0, across.period_px()))) \
+			/ (up.period() + across.period())
+
 ## How deep the framed border band outside the finite map is, in tiles: a block's longer side, on every side. The
 ## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
 ## the view asks for them, the player's camera included.

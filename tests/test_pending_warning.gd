@@ -23,8 +23,8 @@ func _test_it_is_moved_to_the_far_lane_of_the_widest_street(t: TestRunner) -> vo
 
 ## **The place is moved down her line tile by tile too, however deep each of them is**: on the game's streets,
 ## with one tile of sidewalk to stand on, the first row of road of the second street across, a place just out of her sight
-## in the middle of the last row of the block before it (528 to 560 px) is moved three rows on to the middle of that
-## one, 656 px, over two rows of 36 and into one of 48.
+## in the middle of the last row of the block before it (592 to 624 px) is moved three rows on to the middle of that
+## one, 720 px, over two rows of 36 and into one of 48.
 func _test_it_is_moved_down_her_line_tile_by_tile(t: TestRunner) -> void:
 	var lattice := Lattices.game()
 	var row := Shipped.rows().by_id("cyclist")
@@ -34,7 +34,7 @@ func _test_it_is_moved_down_her_line_tile_by_tile(t: TestRunner) -> void:
 	her.y += 544.0 - PendingWarning.down_her_line(lone, row, her, Vector2.DOWN).y
 	var place := PendingWarning.down_her_line(_map_with(lattice, Rect2i(column, lattice.across().start_of(1) + 2, 1, 1)),
 			row, her, Vector2.DOWN)
-	t.check(place == Vector2(628.0, 656.0), "the cyclist is created in the middle of that tile, at 628, 656 (%s)" % place)
+	t.check(place == Vector2(628.0, 720.0), "the cyclist is created in the middle of that tile, at 628, 720 (%s)" % place)
 
 ## A map of `lattice` whose one ground is the sidewalk `ground`.
 static func _map_with(lattice: StreetLattice, ground: Rect2i) -> CityMap:

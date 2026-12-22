@@ -199,11 +199,6 @@ func block() -> Vector2i:
 func tile() -> Vector2i:
 	return _tile
 
-## A tile inside a block as long as it is on average over both ways, in px: what a walk that goes both ways is counted
-## in tiles by.
-func mean_tile_px() -> float:
-	return (_tile.x + _tile.y) * 0.5
-
 ## The streets running up the screen where `runs_up`, and across it where not.
 func streets(runs_up: bool) -> Street:
 	return _up if runs_up else _across

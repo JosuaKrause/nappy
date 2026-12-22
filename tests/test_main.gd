@@ -2210,9 +2210,9 @@ func _ground_of(city: City) -> SceneryGround:
 
 ## The player's camera has no limits, so at each map corner the view is centered on her, the
 ## look-ahead is added toward the corner, and the ground has to be painted under all of it through
-## the view-driven residency. It reaches 366 px past the map there, which the border band, as deep as a block is
-## on its longer side (`CityMap.outside_depth()`), covers; what lies beyond the band is the overview's
-## (`_test_the_overview_is_landscape_to_every_edge()`).
+## the view-driven residency. Every corner's view reaches past the map (a check says so), so it is the ground outside
+## it that is asked for. The band round the map is as deep as a block's longer side, 384 px, and holds the whole
+## view, which reaches 366 px past the map with its look-ahead.
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
@@ -2232,7 +2232,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 		"nw": Vector2(0.0, 0.0), "ne": Vector2(size.x, 0.0),
 		"sw": Vector2(0.0, size.y), "se": Vector2(size.x, size.y),
 	}
-	var beyond_the_map := 0
+	var past_the_map := 0
 	for name: String in corners:
 		var toward: Vector2 = corners[name]
 		var glance := Vector2(
@@ -2240,7 +2240,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				lead if toward.y > size.y * 0.5 else -lead)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		if not Rect2(Vector2.ZERO, size).encloses(window):
-			beyond_the_map += 1
+			past_the_map += 1
 		city.prepare_scenery_in(window)
 		var lo := city.map().world_to_tile(window.position)
 		var hi := city.map().world_to_tile(window.end - Vector2.ONE)
@@ -2254,7 +2254,8 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				"corner %s: every cell the window can show is painted (%d unpainted of %d)"
 				% [name, unpainted, (hi.x - lo.x + 1) * (hi.y - lo.y + 1)])
 
-	t.check(beyond_the_map == corners.size(), "every corner's view reaches past the map, so the check is not vacuous")
+	t.check(past_the_map == corners.size(),
+			"every corner's view reaches past the map, so the check is not vacuous (%d of %d)" % [past_the_map, corners.size()])
 	city.free()
 
 ## The trailer overview grows the finite city by one authored landscape margin. Its added east and

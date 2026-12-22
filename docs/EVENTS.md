@@ -3292,7 +3292,7 @@ reach.
 ### The contract is per event, and the player experiences the sum
 
 `validate_event()` checks each row in isolation. At one event per block the outer radii routinely
-overlap — `firefight` alone reaches 374px against a block period of 560px or 608px — so **walking out of one
+overlap — `firefight` alone reaches 374px against a block period of 624px up the screen and 608px across it — so **walking out of one
 field can mean walking into another**, and nothing in the catalogue can see that. This is how the
 density breaks quietly, and which half of it is a problem is worth being exact about:
 

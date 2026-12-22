@@ -903,9 +903,10 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 ## ask) is not worked out where no way is kept, and is where a way to a reached tile beside one of its
 ## rows is kept; and the day drawn after, whole, is the day drawn whole without it, the kept draws
 ## used only where their units read the same. The unit is not picked by where the day happens to lay
-## it: it is the first of the day's far units that the day with no way kept leaves unworked, which
-## says the work ahead stops short of the far units of the day at all (a check says that some far unit
-## is left).
+## it: it is the first of the day's far units that the day with no way kept leaves neither drawn nor
+## worked out, which says the work ahead stops short of the far units of the day at all (a check says
+## that some far unit is left). One drawn there is none to pick: a draw near her door first draws every
+## touching unit of lower rank, and such a chain can run to the map's far corner.
 func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: TestRunner) -> void:
 	var well_beyond := Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()) * 2.0 + 1000.0
 	var far_tiles := {}
@@ -920,13 +921,13 @@ func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: Tes
 	if far_units.is_empty():
 		return
 	var without := await _work_ahead_with_a_way_kept_to(t, Vector2i(-1, -1), far_units)
-	var worked_without: Dictionary = without["worked"]
+	var left_without: Dictionary = without["left"]
 	var far_unit := ""
 	for name in far_units:
-		if not bool(worked_without[name]):
+		if bool(left_without[name]):
 			far_unit = name
 			break
-	t.check(far_unit != "", "with no way kept, some unit far from her door is not worked out (%d far units)"
+	t.check(far_unit != "", "with no way kept, some unit far from her door is neither drawn nor worked out (%d far units)"
 			% far_units.size())
 	if far_unit == "":
 		return
@@ -942,7 +943,7 @@ func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: Tes
 ## The day started at her door under a clock that never spends the budget and walked for 120 ticks,
 ## with a way kept ahead to the reached tile nearest `toward` (a tile, `Vector2i(-1, -1)` for none).
 ## Answers `"worked"`, whether each of the units named `names` has its draw worked out and is not
-## drawn; `"place"`, the tile the way is kept to; and `"day"`, what every unit drew once the rest of
+## drawn; `"left"`, whether each has neither; `"place"`, the tile the way is kept to; and `"day"`, what every unit drew once the rest of
 ## the day is drawn.
 func _work_ahead_with_a_way_kept_to(t: TestRunner, toward: Vector2i, names: Array[String]) -> Dictionary:
 	var events := _stage.events()
@@ -967,12 +968,14 @@ func _work_ahead_with_a_way_kept_to(t: TestRunner, toward: Vector2i, names: Arra
 		ticks[0] = n
 	await PhysicsTicks.pass_ticks(t, 120, each)
 	var worked := {}
+	var left := {}
 	for unit in kept:
 		if names.has(unit.name()):
+			left[unit.name()] = not unit.is_drawn() and not draw.is_worked_out(unit)
 			worked[unit.name()] = not unit.is_drawn() and draw.is_worked_out(unit)
 	events.draw_the_ground_round(Vector2.ZERO, INF)
 	var day := Rig.what_the_units_drew(_stage.map(), kept)
 	events.use_player(null)
 	rig.free()
 	events.use_clock(Callable(), Callable())
-	return {"worked": worked, "place": place, "day": day}
+	return {"worked": worked, "left": left, "place": place, "day": day}
