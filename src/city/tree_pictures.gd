@@ -13,6 +13,9 @@ extends RefCounted
 ## Region names of the trees, in the order a prop's variant picks them (`region()`).
 const REGIONS: Array[StringName] = [&"props/tree_a", &"props/tree_b"]
 
+## The bare trunk of each picture of `REGIONS`: its width, and how far up from the ground it shows below the crown, in px of
+## the picture.
+const _TRUNKS: Array[Vector2] = [Vector2(4.0, 11.0), Vector2(4.0, 18.0)]
 ## The fraction of a tree picture's own width its ground shape reaches from the trunk: the point
 ## the shadow is drawn from and the footprint an event is kept out of.
 const _REACH_FRACTION := 0.28
@@ -35,6 +38,11 @@ static func drawn_size(variant: int, scaled: float) -> Vector2:
 ## which `Prop` draws `Kind.STREET_TREE` at and `street_tree_shape()` grounds it by.
 static func street_tree_size(variant: int) -> Vector2:
 	return drawn_size(variant, 1.0)
+
+## The size the bare trunk of a tree of `variant` is drawn at when it is `scaled` times its picture's own size, up from its
+## ground point.
+static func trunk_size(variant: int, scaled: float) -> Vector2:
+	return _TRUNKS[absi(variant) % REGIONS.size()] * scaled
 
 ## A street tree's ground shape, at `street_tree_size()`, which `Prop` takes for
 ## `Kind.STREET_TREE` and `widest_reach()` keeps clear.

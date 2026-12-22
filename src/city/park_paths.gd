@@ -5,8 +5,8 @@ extends RefCounted
 ## sand of the playground, whose far side the path of that side of the park then starts from.
 ##
 ## It is handed the lawn, its sand and the ground its things take, which `of_park()` reads off a map. It works the ways out once, when it is
-## made, and moves nothing: paths are a drawing, and she walks on the grass as on the gravel. **A lawn with no place for the
-## smallest round place, or for two ways out of it, has no paths.**
+## made, and moves nothing: paths are a drawing, and she walks on the grass as on the gravel. **A lawn with no room for the
+## smallest round place and two ways out of it has no paths.**
 ##
 ## Ways run along the screen's axes on a grid of `_CELL` px round the lawn's middle. A way is found by its bends: first
 ## straight, then with two, then with four, and among those with as many the one that comes out nearest the middle of its side.
@@ -31,13 +31,18 @@ const _LAST_RUN := 4
 ## How far a path goes aside in one go, and how far from the lawn's middle the round place may be, in cells.
 const _ASIDE := 20
 const _FAR := 20
-## How many places of a size are tried, and how far apart, in cells.
-const _TRIED := 3
-const _APART := 5
+## How many places of a size are tried, and how far apart, in cells; and how many of the smallest, closer together, on a lawn
+## where none of those has two ways out.
+const _TRIED := 6
+const _APART := 4
+const _TRIED_LAST := 40
+const _APART_LAST := 2
 const _MOST_BENDS := 4
-## How far a tree's foot reaches round its ground point, and the ground a bench takes up from its own.
-const _TRUNK := 6.0
-const _BENCH := Vector2(32.0, 22.0)
+## The grass between a trunk and a path. A trunk that is drawn over a path stands in it to the eye, wherever its foot is, so
+## the whole of what shows of it is kept clear; its crown may hang over a path.
+const _ROUND_A_TRUNK := 2.0
+## How much of a crown over its trunk a path that starts at the sand keeps out from under.
+const _CROWN := 30.0
 ## What a cell of the grid holds: something a path keeps off, or the sand it may end at.
 const _SHUT := 1
 const _SAND := 2
@@ -101,17 +106,17 @@ func openings() -> Array[Vector2i]:
 func runs() -> Array[Way]:
 	return _ways
 
-## The paths of the park of the lot anchored at block `anchor` of `map`, which has open ground: off its trees and the
-## benches of its people, as they stand on a day that keeps no ground of the park for anything else.
+## The paths of the park of the lot anchored at block `anchor` of `map`, which has open ground: off the trunks of its trees and
+## the benches of its people, as they stand on a day that keeps no ground of the park for anything else.
 static func of_park(map: CityMap, anchor: Vector2i) -> ParkPaths:
 	var layout := map.layout_of(anchor)
 	var trees := ParkTrees.planted(map, anchor, GameEnums.BlockPurpose.PARK)
 	var things: Array[Rect2] = []
 	for tree in trees:
-		things.append(Rect2(tree.at(), Vector2.ZERO).grow(_TRUNK))
+		things.append(Sprites.standing_rect(tree.at(), TreePictures.trunk_size(tree.variant(), tree.scale())).grow(_ROUND_A_TRUNK))
 	for somebody in ParkPeople.placed(map, anchor, layout, ParkPeople.pictures_round(map, layout, trees)):
 		if somebody.pose() == ParkPeople.Pose.SITTING:
-			things.append(Rect2(somebody.at() - Vector2(_BENCH.x * 0.5, _BENCH.y), _BENCH))
+			things.append(Sprites.standing_rect(somebody.at(), ParkPeople.ROOM_FOR[ParkPeople.Pose.SITTING] as Vector2))
 	return ParkPaths.new(map.tile_rect_to_world(layout.open_ground()),
 			map.tile_rect_to_world(layout.playground_rect()) if layout.has_playground() else Rect2(), things)
 
@@ -145,23 +150,31 @@ func _at(cell: Vector2i) -> Vector2:
 func _find() -> void:
 	var bare := _held.duplicate()
 	var most := 1
-	for named: StringName in PLACES:
-		for cell in _fitting(PLACES[named] as Vector2):
+	var tried: Array[StringName] = []
+	tried.assign(PLACES.keys())
+	tried.append(tried[-1])
+	for turn in tried.size():
+		var named := tried[turn]
+		var last := turn == tried.size() - 1
+		if last and most > 1:
+			return
+		for cell in _fitting(PLACES[named] as Vector2, _TRIED_LAST if last else _TRIED, _APART_LAST if last else _APART):
 			_held = bare.duplicate()
 			var openings: Array[Vector2i] = []
 			var ways := _ways_from(cell, PLACES[named] as Vector2, openings)
 			var joined := ways.filter(func(way: Way) -> bool: return not way.ends_at_the_sand()).size()
-			if joined > most and not openings.is_empty():
+			if joined > most and openings.size() > 1:
 				most = joined
 				_place = named
 				_meets = _at(cell)
 				_openings = openings
 				_ways = ways
-			if most == SIDES.size():
+			if most == SIDES.size() or last and most > 1:
 				return
 
-## Up to `_TRIED` cells where a round place of `half` lies off everything, the nearest to the lawn's middle first.
-func _fitting(half: Vector2) -> Array[Vector2i]:
+## Up to `most` cells, `apart` from each other, where a round place of `half` lies off everything, the nearest to the lawn's
+## middle first.
+func _fitting(half: Vector2, most: int, apart: int) -> Array[Vector2i]:
 	var room := Rect2(_lawn.position + half, _lawn.size - half * 2.0).grow(-_FROM_THE_EDGE)
 	var found: Array[Vector2i] = []
 	if room.size.x < 0.0 or room.size.y < 0.0:
@@ -189,9 +202,9 @@ func _fitting(half: Vector2) -> Array[Vector2i]:
 		var far := (a - middle).length_squared() - (b - middle).length_squared()
 		return far < 0 if far != 0 else a < b)
 	for cell in fits:
-		if found.all(func(other: Vector2i) -> bool: return maxi(absi(cell.x - other.x), absi(cell.y - other.y)) >= _APART):
+		if found.all(func(other: Vector2i) -> bool: return maxi(absi(cell.x - other.x), absi(cell.y - other.y)) >= apart):
 			found.append(cell)
-			if found.size() == _TRIED:
+			if found.size() == most:
 				break
 	return found
 
@@ -211,11 +224,18 @@ func _ways_from(cell: Vector2i, half: Vector2, openings: Array[Vector2i]) -> Arr
 		_add(ways, openings, side, half, _way(cell, side, half, false, false))
 	if _sand.has_area():
 		_hold(Rect2(at - half, half * 2.0).grow(_BETWEEN_PATHS), _SHUT)
+		# Between the sand and the lawn's edge a path can be so short that one crown would cover it.
+		for thing in _things:
+			_hold(thing.grow(HALF).grow_side(SIDE_TOP, _CROWN), _SHUT)
 		for side in SIDES:
 			if _is_joined(ways, side):
 				continue
 			var from := Vector2i(((_sand.get_center() + _sand.size * 0.5 * Vector2(side) - _first) / _CELL).round())
-			_add(ways, [], side, Vector2.ZERO, _way(from, side, Vector2.ZERO, false, true))
+			for aside: int in [0, -_FIRST_RUN, _FIRST_RUN]:
+				var way := _way(from + Vector2i(side.y, side.x) * aside, side, Vector2.ZERO, false, true)
+				if way != null:
+					_add(ways, [], side, Vector2.ZERO, way)
+					break
 	return ways
 
 func _add(ways: Array[Way], openings: Array[Vector2i], side: Vector2i, half: Vector2, way: Way) -> void:
