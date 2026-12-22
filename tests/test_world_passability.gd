@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_a_step_keeps_the_body_clear(t)
 	_test_a_mover_on_blocked_ground_may_walk_off_it(t)
 	_test_a_route_is_cut_where_a_solid_stands(t)
-	_test_a_way_is_open_exactly_where_trim_keeps_it_whole(t)
+	_test_a_way_is_open_as_far_as_its_end_and_no_further(t)
 	_test_a_route_is_kept_whole_exactly_where_trim_keeps_it_whole(t)
 	_test_a_walk_goes_round_what_was_put_down(t)
 	_test_a_car_sees_her_off_street_ground(t)
@@ -389,11 +389,11 @@ func _test_a_route_is_cut_where_a_solid_stands(t: TestRunner) -> void:
 	map.set_tile(Vector2i(1, 5), GameEnums.TileType.BUILDING)
 	t.check(navigator.trim(route, cat).is_empty(), "a route starting inside a building is refused")
 
-## **`is_open_way()` answers what `trim()` keeping the whole leg does**, whatever the ground: a way open to its
-## end, one a solid cuts, one a solid stands against from its first pixel and a start inside a building. The
-## start stood at each half pixel from a wall, down ways of many lengths, so a body's reach left out at either
-## end answers differently from `trim()` somewhere.
-func _test_a_way_is_open_exactly_where_trim_keeps_it_whole(t: TestRunner) -> void:
+## **`is_open_way()` answers whether every point of the way may be stood on**, whatever the ground: a way open to
+## its end, one a wall cuts, one that ends just short of the wall, which is open, and a start inside a building, which
+## is not. The start stood at each half pixel from the wall, down ways of many lengths. Where one is open, `trim()`
+## keeps a route down it that goes on past its end at least as far as that end less the body's reach.
+func _test_a_way_is_open_as_far_as_its_end_and_no_further(t: TestRunner) -> void:
 	var cat := Mover.on_foot(7.0)
 	var map := _yard()
 	map.fill_rect(Rect2i(6, 0, 6, 12), GameEnums.TileType.BUILDING)
@@ -401,17 +401,22 @@ func _test_a_way_is_open_exactly_where_trim_keeps_it_whole(t: TestRunner) -> voi
 	var open := 0
 	var shut := 0
 	var differing := 0
+	var cut_short := 0
 	for length: float in [0.5, 1.0, 1.5, 3.0, 9.0, 33.0, 100.0, 190.0]:
 		for gap in range(0, 41):
 			var start := Vector2(6.0 * TILE - 0.5 * float(gap + 1), _centre(Vector2i(2, 5)).y)
-			var end := start + Vector2.RIGHT * length
-			var route := PackedVector2Array([start, end])
-			var whole := navigator.trim(route, cat) == route
-			open += int(whole)
-			shut += int(not whole)
-			differing += int(navigator.is_open_way(start, end, cat) != whole)
+			for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+				var end := start + way * length
+				var walkable := end.x < 6.0 * TILE and end.x > 0.0
+				open += int(walkable)
+				shut += int(not walkable)
+				differing += int(navigator.is_open_way(start, end, cat) != walkable)
+				if walkable and length > 8.0:
+					var kept := navigator.trim(PackedVector2Array([start, start + way * length * 2.0]), cat)
+					cut_short += int(kept.size() < 2 or kept[1].distance_to(start) < length - 8.0)
 	t.check(open > 0 and shut > 0, "the sweep has ways open (%d) and shut (%d)" % [open, shut])
-	t.check(differing == 0, "a way is open exactly where trim() keeps it whole (%d differ)" % differing)
+	t.check(differing == 0, "a way is open exactly where every point of it is (%d differ)" % differing)
+	t.check(cut_short == 0, "and a route down an open one goes to its end less the body (%d do not)" % cut_short)
 	t.check(not navigator.is_open_way(_centre(Vector2i(6, 5)), _centre(Vector2i(2, 5)), cat),
 			"a way that starts inside a building is not open")
 	t.check(Navigator.new().is_open_way(Vector2.ZERO, Vector2.ONE * 500.0, cat), "over open ground every way is")

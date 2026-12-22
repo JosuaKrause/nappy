@@ -267,7 +267,7 @@ func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
 	return _map.is_clear_today(tile, asked.mover)
 
 ## **Whether a thing created at `at` and going `way` (unit) comes to her**: its way crosses her view, and is open to
-## it, its body's reach included, until it is level with her. What closes the way behind her is not asked, and one
+## it until it is level with her. What closes the way behind her is not asked, and one
 ## that passes her view by never comes. *("He's only placed where his way to her is open, with nothing beyond a closed
 ## street considered. -- yes please", inbox #2481 in cozy-puffin.)* It holds what a warning promises too: a thing
 ## stopped before her view is a badge with nothing after it (minty-dolphin #852).

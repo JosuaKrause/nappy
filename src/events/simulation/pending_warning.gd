@@ -268,8 +268,8 @@ static func _may_stand(siting: SpawnSiting, asked: SpawnSiting.Ask, map: CityMap
 ## The route a row that came down her line is created on: from its place along `direction` back
 ## toward her and on past her by the same distance, so it is still going somewhere when it reaches
 ## her — `EventInstance` reads the end of a path as *arrived* and leaves from there. Shortened to
-## stay on the map where the far end would leave it: along the line, never for a line that itself runs
-## within half a tile of the map's side, down which the far end is as near the edge as the place is.
+## stay on the map where the far end would leave it, never to short of her: along the line, never for a line that itself
+## runs within half a tile of the map's side, down which the far end is as near the edge as the place is.
 static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 		direction: Vector2) -> PackedVector2Array:
 	var ahead := maxf((place - her).dot(direction), 0.0)
@@ -280,6 +280,8 @@ static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 				.expand(place).grow(0.01)
 		while not bounds.has_point(behind) and behind.distance_to(place) > Tuning.TILE_SIZE:
 			behind += direction * Tuning.TILE_SIZE
+		if (behind - her).dot(direction) > 0.0:
+			behind = place - direction * ahead
 	return PackedVector2Array([place, behind])
 
 # ---------------------------------------------------------- along her heading ---

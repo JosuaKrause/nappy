@@ -363,12 +363,11 @@ func _first_shut_leg(route: PackedVector2Array, mover: Mover) -> int:
 			return i
 	return route.size()
 
-## **Whether `mover` may go straight from `from` to `to`**: it may stand at `from` and the swept step to `to`
-## is open, its body's reach past `to` included. `trim()` then keeps a route down that line at least as far as
-## `to`, to within the pixel its search ends at. One sweep whatever the answer, for a caller asking many ways.
+## **Whether the way straight from `from` to `to` is open to `mover`**: it may stand at `from` and on every tile
+## of the line, the last one's included. What stands past `to` is not asked, so `trim()` keeps a route down that
+## line and on to `to` less the body's reach at the least. One sweep whatever the answer, for a caller asking many ways.
 func is_open_way(from: Vector2, to: Vector2, mover: Mover) -> bool:
-	return not _map.has_ground() \
-			or passable_at(from, mover) and _sweep_is_clear(from, to - from, mover)
+	return not _map.has_ground() or passable_at(from, mover) and _map.step_is_clear(from, to, mover)
 
 ## **Whether `trim()` keeps `route` whole**: every leg open (`_first_shut_leg()`), or only the last
 ## shut and cut by `_farthest_along()` within the tolerance of `Vector2.is_equal_approx()` of its end.

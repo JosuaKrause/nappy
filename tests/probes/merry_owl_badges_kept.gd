@@ -30,6 +30,9 @@ const STEP := 1.0 / 20.0
 const SECONDS := 40.0
 const ASKS := 100
 const ARRIVALS := 100
+## How far short of her a route may end that something right behind her cuts: his body's reach (12 px) and the pixel
+## `Navigator.trim()` cuts it to.
+const TRIMMED := 13.0
 
 func run(t: TestRunner) -> void:
 	var from := int(OS.get_environment("MERRY_OWL_FROM"))
@@ -177,7 +180,7 @@ func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 		counts["sited"] += 1
 		var path: PackedVector2Array = due[1]
 		var direction := (path[0] - path[1]).normalized()
-		counts["sited short of her"] += int((path[1] - her).dot(direction) > 0.0)
+		counts["sited short of her"] += int((path[1] - her).dot(direction) > TRIMMED)
 		counts["sited over the road"] += int(_the_road_is_between(map, her, path[0], direction))
 		var hole := false
 		var tried := 0
@@ -194,6 +197,9 @@ func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 			var led := there + Vector2.from_angle(later.randf_range(0.0, TAU)) * later.randf() \
 					* Stroller.CAMERA_LOOK_AHEAD
 			var wrong := _comes(map, navigator, cyclist, there, direction, VisibleView.around(led, null))
+			if wrong != "" and prints:
+				print("MO WRONG %s: her %s led %s down %s place %s of map %s" % [wrong, there, led, direction,
+						PendingWarning.down_her_line(map, cyclist, there, direction, VisibleView.around(led, null)), map.world_size()])
 			if wrong != "":
 				counts[wrong] += 1
 				hole = true
@@ -224,7 +230,7 @@ static func _comes(map: CityMap, navigator: Navigator, def: EventDef, her: Vecto
 	while ridden <= length:
 		var at := route[0].move_toward(route[1], ridden)
 		if view.intersects(Rect2(at + box.position, box.size)):
-			return "cut before her" if (route[1] - her).dot(direction) > 0.0 else ""
+			return "cut before her" if (route[1] - her).dot(direction) > TRIMMED else ""
 		ridden += 2.0
 	return "cut before her view"
 

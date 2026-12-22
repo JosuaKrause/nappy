@@ -446,3 +446,6 @@ func _test_a_thing_comes_to_her_only_down_an_open_way(t: TestRunner) -> void:
 		map.release_obstruction(1)
 	map.obstruct_tiles(1, [HER_TILE + Vector2i.DOWN])
 	t.check(siting.comes_to_her(asked, above, Vector2.DOWN), "one behind her does not")
+	var close := her + Vector2.DOWN * (TILE * 0.5 - 1.0)
+	t.check(siting.comes_to_her(siting.ask_in_sight(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), close), above,
+			Vector2.DOWN), "nor with her back right against it")

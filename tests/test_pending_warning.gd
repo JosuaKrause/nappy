@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
 	_test_it_is_not_on_a_line_beside_her_view(t)
 	_test_the_route_runs_past_her_at_the_side_of_the_map(t)
+	_test_the_route_reaches_her_at_the_end_of_the_map(t)
 
 ## **The place is moved sideways tile by tile, as far as the widest street is wide**, so from the lane against the
 ## buildings on one side it reaches the one on the other: with that column alone to stand on, the second street up of
@@ -138,6 +139,17 @@ func _test_the_route_runs_past_her_at_the_side_of_the_map(t: TestRunner) -> void
 		var route := PendingWarning.route_down_her_line(map, her + Vector2.DOWN * 200.0, her, Vector2.DOWN)
 		t.check(route[1].is_equal_approx(her + Vector2.UP * 200.0),
 				"from the side of the map at %.0f px it ends as far past her (%s)" % [x, route[1]])
+
+## **Nor does it end short of her with her back to the end of the map**, however near it she stands.
+func _test_the_route_reaches_her_at_the_end_of_the_map(t: TestRunner) -> void:
+	var map := _map_with(Lattices.game(), Rect2i(0, 0, 1, 1))
+	for off in range(int(Tuning.PLAYER_BODY_RADIUS), 80, 3):
+		var her := Vector2(300.0, map.world_size().y - float(off))
+		var route := PendingWarning.route_down_her_line(map, her + Vector2.UP * 200.0, her, Vector2.UP)
+		if route[1].y < her.y or route[1].y > map.world_size().y:
+			t.check(false, "%d px from the end of the map it ends at %s, her at %s" % [off, route[1], her])
+			return
+	t.check(true, "it reaches her and stays on the map")
 
 ## A map of `lattice` whose one ground is the sidewalk `ground`.
 static func _map_with(lattice: StreetLattice, ground: Rect2i) -> CityMap:
