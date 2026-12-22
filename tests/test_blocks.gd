@@ -270,8 +270,7 @@ func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 func _test_a_quiet_square_is_dressed_with_its_monument(t: TestRunner) -> void:
 	var dressed := 0
 	var requisitioned := 0
-	var clearance := Prop.MONUMENT_FOOTING_RADIUS \
-			+ TreePictures.widest_canopy() * City.PARK_TREE_SCALES.y
+	var clearance := Prop.MONUMENT_FOOTING_RADIUS + TreePictures.widest_canopy()
 	for map in _maps:
 		var squares: Array[Vector2i] = []
 		for block: Vector2i in map.blocks_with_plans():

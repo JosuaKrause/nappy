@@ -23,7 +23,7 @@ extends RefCounted
 ## Alpha zero turns the cast off.
 const ROUTE_KERB_TINT_ALPHA := 0.45
 ## The region prefix the manifest's component filenames sit under: a manifest naming
-## `curbstone.png` means the region `tiles/layers/curbstone`.
+## `grass_base.png` means the region `tiles/layers/grass_base`.
 const LAYER_REGION_ROOT := "tiles/layers/"
 ## The baked page every ground picture is a region of. Held from startup by `main.gd`, so reading
 ## it here never touches the disk in a played frame.
@@ -54,7 +54,7 @@ static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: Atlas
 	if manifest.is_empty() and AtlasTable.baked().bake_mode() != "svg":
 		# The recipe said what a default bake's page holds, so without it nothing can be composed
 		# and nothing whole is on the page to draw instead. Stopping here says that once;
-		# continuing would say it again for each of the 46 sources and bury the reason.
+		# continuing would say it again for each source and bury the reason.
 		push_error("The ground composition recipe %s did not load; a default bake's page carries "
 				% GroundRecipe.PATH + "no whole tile to draw instead, so the ground cannot be composed")
 		return null
@@ -280,8 +280,8 @@ static func _component_image(name: String, manifest: Dictionary, page: Image) ->
 	var components: Dictionary = manifest.get("components", {})
 	return _layer_image(str(components.get(name, "")), page)
 
-## A manifest filename (`curbstone.png`) is the leaf of the SVG it was drawn from
-## (`art/tiles/layers/curbstone.svg`), and the region is that path's own name. A component the
+## A manifest filename (`grass_base.png`) is the leaf of the SVG it was drawn from
+## (`art/tiles/layers/grass_base.svg`), and the region is that path's own name. A component the
 ## bake does not carry, or one that is not a whole tile, answers null, and its caller names it in
 ## the error that source fails with.
 static func _layer_image(filename: String, page: Image) -> Image:

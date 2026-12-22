@@ -1,0 +1,198 @@
+extends RefCounted
+## `GroundPaving`, where the things that lie on the ground's floors are: on the game's streets, on roads of four and five
+## tiles and on other widths a run may be started on, each crossing is whole bars on the middle of its road, every street's
+## curbs and line run its whole length at their places in px, a street that ends has the curb go on over its mouth, a thing
+## shows on its own floor alone, a route's curb is the tinted one, and a park's paths keep off its trees.
+##
+## The maps are hand-made: a lattice laid with streets by the game's own writer (`StreetLayout.lay()`), with what the case
+## needs painted on it. The region is a recorder, so what is read is the picture, the rectangle and the place its repeats
+## start that the paving asks for; how a region draws them is `tests/test_scenery_region.gd`'s.
+
+## A region that writes down what is laid over its tiles.
+class Recorder extends SceneryRegion:
+	var _put: Array[Dictionary] = []
+
+	## Overrides SceneryRegion.put.
+	func put(picture_source: int, rect: Rect2, anchor: Vector2) -> void:
+		_put.append({"source": picture_source, "rect": rect, "anchor": anchor})
+
+	## Every part laid of the pictures whose name begins with `named`.
+	func parts_of(named: String) -> Array[Dictionary]:
+		var sources: Array[int] = []
+		for picture in GroundKit.names():
+			if String(picture).begins_with(named):
+				sources.append(GroundKit.source_of(picture))
+		return _put.filter(func(part: Dictionary) -> bool: return part.source in sources)
+
+	## Every part laid.
+	func parts() -> Array[Dictionary]:
+		return _put
+
+const MapCache := preload("res://tests/city_map_cache.gd")
+
+func run(t: TestRunner) -> void:
+	for lattice in _lattices():
+		_test_a_crossing_is_whole_bars_on_the_middle_of_its_road(t, lattice)
+		_test_a_street_has_its_curbs_and_its_line_all_along(t, lattice)
+		_test_everything_stays_on_the_tile_it_is_laid_for(t, lattice)
+	_test_a_street_that_ends_has_a_curb_over_its_mouth(t)
+	_test_a_routes_curb_is_the_tinted_one(t)
+	_test_nothing_of_a_street_is_on_a_precinct(t)
+	_test_a_sidewalks_slabs_begin_at_the_houses(t)
+	_test_a_parks_paths_keep_off_its_trees_and_reach_its_sides(t)
+
+func _lattices() -> Array[StreetLattice]:
+	return [Lattices.game(), Lattices.nine_up_eight_across(8, 2),
+			StreetLattice.new(CitySizes.read({"block": "11x12", "tile": "40x28", "streets-up": "96,176", "streets-across": "64,80"}))]
+
+func _streets(lattice: StreetLattice) -> CityMap:
+	var map := CityMap.new(lattice)
+	StreetLayout.lay(map)
+	return map
+
+## What is laid over the tiles of `tiles` on the first day.
+func _laid(map: CityMap, tiles: Rect2i, source := -1) -> Recorder:
+	var region := Recorder.new()
+	var paving := GroundPaving.new(map)
+	for y in range(tiles.position.y, tiles.end.y):
+		for x in range(tiles.position.x, tiles.end.x):
+			var tile := Vector2i(x, y)
+			var of_tile := GroundTiles.source_for(map, tile, 1) if source < 0 else source
+			if of_tile >= 0:
+				paving.lay_on(region, tile, map.grid().rect_of(Rect2i(tile, Vector2i.ONE)), of_tile)
+	return region
+
+## The least rectangle round `parts`, and how many px they cover together.
+func _round(parts: Array[Dictionary]) -> Rect2:
+	var whole: Rect2 = parts[0].rect if not parts.is_empty() else Rect2()
+	for part in parts:
+		whole = whole.merge(part.rect as Rect2)
+	return whole
+
+func _area(parts: Array[Dictionary]) -> float:
+	var area := 0.0
+	for part in parts:
+		area += (part.rect as Rect2).get_area()
+	return area
+
+func _test_a_crossing_is_whole_bars_on_the_middle_of_its_road(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _streets(lattice)
+	var region := _laid(map, lattice.box_rect(Vector2i.ONE))
+	var road := Vector2(lattice.up().middle_px(1), lattice.across().middle_px(1))
+	for way: String in ["up", "across"]:
+		var street := lattice.up() if way == "up" else lattice.across()
+		var bars := _round(region.parts_of("crossing_" + way))
+		var wide := bars.size.x if way == "up" else bars.size.y
+		var middle := bars.get_center().x if way == "up" else bars.get_center().y
+		var every := 24.0 if way == "up" else 16.0
+		t.check(wide > street.road_px() - every and wide <= street.road_px() and is_zero_approx(fposmod(wide, every)),
+				"a crossing over a road of %d px is as many whole bars as fit (%d px)" % [street.road_px(), wide])
+		t.check(absf(middle - (road.x if way == "up" else road.y)) <= 0.5, "and lies on the road's middle")
+	t.check(region.parts_of("corner_").size() > 0, "the box has its corners")
+	region.free()
+
+func _test_a_street_has_its_curbs_and_its_line_all_along(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _streets(lattice)
+	var block := lattice.block_rect(Vector2i.ONE)
+	var up := Rect2i(lattice.up().start_of(1), block.position.y, lattice.up().width(), block.size.y)
+	var across := Rect2i(block.position.x, lattice.across().start_of(1), block.size.x, lattice.across().width())
+	for runs_up: bool in [true, false]:
+		var tiles := up if runs_up else across
+		var street := lattice.streets(runs_up)
+		var ground := map.grid().rect_of(tiles)
+		var region := _laid(map, tiles)
+		var low := (ground.position.x if runs_up else ground.position.y) + street.sidewalk_px()
+		var places := {"curb_e" if runs_up else "curb_s": low - 8.0, "curb_w" if runs_up else "curb_n": low + street.road_px(),
+				"line_up" if runs_up else "line_across": low + street.road_px() * 0.5 - 6.0}
+		for picture: String in places:
+			var parts := region.parts_of(picture)
+			var strip := _round(parts)
+			t.check(is_equal_approx(strip.position.x if runs_up else strip.position.y, places[picture] as float),
+					"%s lies at its place across the street (%s)" % [picture, strip])
+			t.check(is_equal_approx(strip.size.y if runs_up else strip.size.x, ground.size.y if runs_up else ground.size.x)
+					and is_equal_approx(_area(parts), strip.get_area()), "and runs the whole block with no gap, once")
+		region.free()
+
+func _test_everything_stays_on_the_tile_it_is_laid_for(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _streets(lattice)
+	var tiles := lattice.with_the_streets_round(lattice.block_rect(Vector2i.ONE))
+	var strays := 0
+	var asked := 0
+	for y in range(tiles.position.y, tiles.end.y):
+		for x in range(tiles.position.x, tiles.end.x):
+			var one := Rect2i(x, y, 1, 1)
+			var region := _laid(map, one)
+			for part in region.parts():
+				asked += 1
+				strays += int(not map.grid().rect_of(one).encloses(part.rect as Rect2))
+			region.free()
+	t.check(asked > 0 and strays == 0, "a tile draws only what is over it (%d of %d stray)" % [strays, asked])
+
+## The street running up ends at the one running across: its arm's mouth is sidewalk on the map.
+func _test_a_street_that_ends_has_a_curb_over_its_mouth(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var map := _streets(lattice)
+	var box := lattice.box_rect(Vector2i.ONE)
+	var mouth := Rect2i(box.position.x + lattice.up().road_start(), box.position.y, lattice.up().road(), lattice.sidewalk())
+	map.fill_rect(mouth, GameEnums.TileType.SIDEWALK)
+	var region := _laid(map, mouth)
+	var curb := _round(region.parts_of("curb_s"))
+	var ground := map.grid().rect_of(mouth)
+	t.check(is_equal_approx(curb.size.x, ground.size.x) and is_equal_approx(curb.end.y, ground.end.y),
+			"the curb goes on over the mouth, along the road (%s in %s)" % [curb, ground])
+	t.check(region.parts_of("crossing").is_empty(), "and no crossing leads into it")
+	region.free()
+	var corners := _laid(map, box)
+	t.check(corners.parts_of("ramp_").size() > 0, "a corner with one crossing has one lowered curb")
+	corners.free()
+
+func _test_a_routes_curb_is_the_tinted_one(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var map := _streets(lattice)
+	var block := lattice.block_rect(Vector2i.ONE)
+	var curb := Rect2i(lattice.up().start_of(1) + lattice.up().curb_lanes()[0], block.position.y + 1, 1, 1)
+	var region := _laid(map, curb, GroundTiles.route_twin_of(GroundTiles.SIDEWALK_KERB_E))
+	t.check(region.parts().any(func(part: Dictionary) -> bool:
+			return part.source == GroundKit.tinted_source_of(&"curb_e")) and region.parts_of("curb_e").is_empty(),
+			"a curb on her route is the yellow one")
+	region.free()
+
+func _test_nothing_of_a_street_is_on_a_precinct(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var block := lattice.block_rect(Vector2i.ONE)
+	var region := _laid(_streets(lattice), Rect2i(lattice.up().start_of(1), block.position.y, lattice.up().width(), block.size.y),
+			GroundTiles.PRECINCT)
+	t.check(region.parts().is_empty(), "a precinct has no curb, line or cover (%d)" % region.parts().size())
+	region.free()
+
+## In every street, whatever a block measures, a course of slabs begins at the low edge of the street, which is the wall of the
+## houses there.
+func _test_a_sidewalks_slabs_begin_at_the_houses(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var paving := GroundPaving.new(_streets(lattice))
+		for index in 3:
+			var tile := Vector2i(lattice.up().start_of(index), lattice.across().start_of(index))
+			var from := paving.floor_from(tile, GroundTiles.SIDEWALK)
+			var street := Vector2(lattice.up().start_px(index), lattice.across().start_px(index))
+			t.check(is_zero_approx(fposmod(street.x - from.x, 32.0)) and is_zero_approx(fposmod(street.y - from.y, 20.0)),
+					"the slabs of street %d start at its edge" % index)
+
+## The first city of the suites that has a park of one block with trees: where the generator lays a lawn and its sand is what
+## the paths have to go round, so the case needs its map.
+func _test_a_parks_paths_keep_off_its_trees_and_reach_its_sides(t: TestRunner) -> void:
+	var map := MapCache.of(1)
+	var parks := 0
+	var with_paths := 0
+	for block: Vector2i in map.blocks_with_plans():
+		var layout := map.layout_of(block)
+		if map.starting_purpose(block) != GameEnums.BlockPurpose.PARK or not layout.has_open_ground():
+			continue
+		parks += 1
+		var region := _laid(map, layout.open_ground())
+		var paths := region.parts_of("path_") + region.parts_of("clearing")
+		with_paths += int(not paths.is_empty())
+		for tree in ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK):
+			t.check(not paths.any(func(part: Dictionary) -> bool: return (part.rect as Rect2).has_point(tree.at())),
+					"no path of park %s runs into the tree at %s" % [block, tree.at()])
+		region.free()
+	t.check(parks > 0 and with_paths > 0, "there were parks with paths to ask for (%d of %d)" % [with_paths, parks])

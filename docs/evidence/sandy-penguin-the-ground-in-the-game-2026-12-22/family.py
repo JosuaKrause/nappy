@@ -2,7 +2,7 @@
 
     uv run python docs/evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/family.py --pieces DIR --out DIR
 
-`--pieces` is what `make.py` and `make_front.py` of `docs/evidence/sandy-penguin-the-ground-2026-12-19/` render, by default the
+`--alley` is what `make_alley.py` here renders and goes before a piece of the same name in `--pieces`, which is what `make.py` and `make_front.py` of `docs/evidence/sandy-penguin-the-ground-2026-12-19/` render, by default the
 pieces kept there. Nothing is drawn or colored here: lengths of one strip are laid end to end, so that a strip is one picture that
 repeats, and what is empty round a piece is cut off, so that the game can lay it at any width a street has.
 """
@@ -13,7 +13,8 @@ from pathlib import Path
 
 from PIL import Image
 
-PIECES = Path(__file__).resolve().parent.parent / "sandy-penguin-the-ground-2026-12-19/renders"
+HERE = Path(__file__).resolve().parent
+PIECES = HERE.parent / "sandy-penguin-the-ground-2026-12-19/renders"
 FLOORS = ("asphalt", "sidewalk", "alley", "square", "quiet_square", "courtyard", "precinct")
 # A strip lies along a street: its lengths, and whether they go on to the east or to the south.
 STRIPS = {
@@ -48,6 +49,7 @@ PARTS = {
     "mouth_s": ("mouth_s", (12, 24, 52, 32)),
     "mouth_w": ("mouth_w", (0, 11, 8, 53)),
     "mouth_e": ("mouth_e", (24, 11, 32, 53)),
+    "path_middle": ("clearing", (76, 75, 116, 117)),  # where two paths cross, with no stone at their sides
 }
 WHOLE = (
     *(f"corner_{which}" for which in ("ne", "nw", "se", "sw")),
@@ -84,11 +86,12 @@ def end_to_end(pictures, across):
     return made
 
 
-def family(pieces):
+def family(pieces, alley):
     """Every picture of the family by its name."""
 
     def piece(name):
-        return Image.open(pieces / f"{name}.png").convert("RGBA")
+        again = alley / f"{name}.png"
+        return Image.open(again if again.exists() else pieces / f"{name}.png").convert("RGBA")
 
     made = {name: piece(name) for name in (*FLOORS, *WHOLE)}
     for name, (letters, across) in STRIPS.items():
@@ -98,7 +101,7 @@ def family(pieces):
         made[name] = whole.crop(box)
         left = whole.copy()
         left.paste((0, 0, 0, 0), box)
-        if left.getbbox() and not source.startswith("crossing_main"):
+        if left.getbbox() and not source.startswith(("crossing_main", "clearing")):
             sys.exit(f"{name}: a part of {source} lies outside {box}")
     return made
 
@@ -106,10 +109,11 @@ def family(pieces):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pieces", type=Path, default=PIECES, help="the folder of the rendered pieces")
+    parser.add_argument("--alley", type=Path, default=HERE / "alley", help="the folder of the alley's pieces")
     parser.add_argument("--out", type=Path, required=True, help="the folder the family goes to")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    for name, picture in sorted(family(options.pieces).items()):
+    for name, picture in sorted(family(options.pieces, options.alley).items()):
         picture.save(options.out / f"{name}.png", optimize=True)
 
 

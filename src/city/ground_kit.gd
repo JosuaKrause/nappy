@@ -89,6 +89,7 @@ const _SIZES := {
 	&"patch_b": Vector2i(96, 32),
 	&"patch_c": Vector2i(32, 64),
 	&"path_across": Vector2i(128, 42),
+	&"path_middle": Vector2i(40, 42),
 	&"path_up": Vector2i(40, 128),
 	&"plate": Vector2i(32, 32),
 	&"ramp_e": Vector2i(80, 72),
@@ -125,12 +126,6 @@ static func source_of(picture: StringName) -> int:
 ## How big picture `picture` is, in px.
 static func size_of(picture: StringName) -> Vector2:
 	return Vector2(_SIZES[picture] as Vector2i)
-
-## The curbs that have a tinted twin.
-static func tinted_curbs() -> Array[StringName]:
-	var found: Array[StringName] = []
-	found.assign(_TINTED.keys())
-	return found
 
 ## The part of curb `picture` that takes the route's yellow.
 static func tinted_part(picture: StringName) -> Rect2i:
