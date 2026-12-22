@@ -993,7 +993,8 @@ func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 ## left, where she then is, and the next at its own time as if the first had not waited.
 func _test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it(t: TestRunner) -> void:
 	const FIRST := 0.2
-	const EVERY := 3.0
+	# Longer than one lasts with its wait, so the next is never held up by the one before it.
+	const EVERY := 6.0
 	const AFTER := 0.5
 	const ON_IT := 1.0
 	var here := CrowdLanes.arterial_pavement(_stage.map())
@@ -1009,11 +1010,13 @@ func _test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it(t: TestRun
 	var step := 1.0 / Engine.physics_ticks_per_second
 	var came: Array[float] = []
 	var at: Array[Vector2] = []
+	var seen := {"last": 0}
 	var watch := func(ticks: int) -> bool:
 		if is_equal_approx(ticks * step, ON_IT):
 			her.global_position = here + Vector2(0.0, 200.0)
 		var live := _stage.events().event_of(bang)
-		if live != null and (came.is_empty() or ticks * step - came[-1] > 1.0):
+		if live != null and live.get_instance_id() != seen["last"]:
+			seen["last"] = live.get_instance_id()
 			came.append(ticks * step)
 			at.append(live.global_position)
 		return false
