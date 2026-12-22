@@ -4,18 +4,19 @@
 
 Run from the root of the repository. The arrival is `arrival.py` of `crisp-toad-the-fire-in-the-new-fronts-2026-12-22`, run from
 there and changed in nothing: the house and its fire, the truck, the men, the hose and their ways are its own, and so are its
-options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens as the truck stands, he is there as it is
-open, and it shuts behind him; he stands clear of its leaf, and the man beside him, whom the truck hides, leaves with him, so
-that nobody is out and still in his seat. No other door opens. `--a` and `--b` are the two ways a door on
-hinges may open: shut or open with nothing between, and with one half open picture between.
+options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens, he sits behind it until the picture in
+which he stands beside it, and it shuts behind him; he stands clear of its leaf, and the man beside him, whom the truck hides,
+leaves with him. No other door opens. The doors' times are those of `src/events/data/vehicle_door.gd`, read from it.
 
-`--police DIR` writes the clip of the police car instead, and with `--van` that of the unmarked van, whose door slides: DIR holds the police car heading west as `police.py` rendered it. Its street
-is the same pictures of the running game, with the front the game draws.
+`--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, and with `--van` that of the
+unmarked van, whose door slides, DIR being its pictures in its own folder. Their street is the same pictures of the running
+game, with the front the game draws.
 """
 
 import importlib.util
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -28,29 +29,37 @@ sys.modules["fronts"] = fronts
 spec.loader.exec_module(fronts)
 arrival = fronts.arrival
 
-# Two ways a door on hinges may open: `a` shut or open with nothing between, `b` one half open picture between.
-WAY = "b" if "--b" in sys.argv else "a"
 VAN = "--van" in sys.argv
-sys.argv = [word for word in sys.argv if word not in ("--a", "--b", "--van")]
-PICTURES = 5 if VAN else 2  # the last one is open
-SWING = 0.3 if VAN else 0.15 if WAY == "b" else 0.0  # how long it is on its way
-THERE_AFTER = SWING if VAN else 0.2  # he is there so long after it starts to open
-SHUT_AFTER = 0.4  # and it starts to shut so long after he left
-OUT = 0.8  # when the driver is there, in seconds after the truck stands
-OPENS, SHUTS = OUT - THERE_AFTER, OUT + arrival.LOOKS + SHUT_AFTER
+sys.argv = [word for word in sys.argv if word != "--van"]
+RULE = Path("src/events/data/vehicle_door.gd").read_text(encoding="utf-8")
+
+
+def told(name):
+    """A number of the rule every vehicle's doors go by."""
+    return float(re.search(rf"^const {name} := ([\d.]+)$", RULE, re.MULTILINE)[1])
+
+
+PICTURES = round(told("SLIDE_PICTURES")) if VAN else 1  # the last one is open
+TRAVELS = told("SLIDE_TAKES") if VAN else 0.0  # how long it is on its way
+THROUGH = told("SLIDE_TAKES") if VAN else told("THROUGH_AFTER")  # he is through it so long after it starts to open
+SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he has gone from it
+OUT = 0.8  # when the driver is there, in seconds after the truck stands: as long as his arrival has him wait
 STANDS = -67.0  # where along the truck he stands, clear of the open leaf
 arrival.LAYOUT["arrival"]["second"]["after"] = arrival.LAYOUT["arrival"]["lead"]["after"] = OUT
 arrival.LAYOUT["arrival"]["second"]["way"][0][0] = STANDS
 
 
+def opening(seconds):
+    """Which picture of a door shows so long after it began to open: `VehicleDoor.opening()`."""
+    seconds += 1e-6
+    if seconds < 0.0 or seconds >= TRAVELS:
+        return 0 if seconds < 0.0 else PICTURES
+    return 1 + math.floor(seconds / TRAVELS * (PICTURES - 1))
+
+
 def door(t, opens, shuts):
-    """Which picture of a door shows that starts to open and to shut then: 0 is shut. The ones on its way share the time."""
-    t += 1e-6
-    if opens <= t < opens + SWING:
-        return 1 + math.floor((t - opens) / SWING * (PICTURES - 1))
-    if shuts <= t < shuts + SWING:
-        return PICTURES - 1 - math.floor((t - shuts) / SWING * (PICTURES - 1))
-    return PICTURES if opens <= t < shuts else 0
+    """Which picture of a door shows that starts to open and to shut then: 0 is shut."""
+    return opening(t - opens) if t < shuts - 1e-6 else PICTURES - opening(t - shuts)
 
 
 class Doors:
@@ -64,7 +73,7 @@ class Doors:
         if step == 0:
             return []
         x, y, _wide, _high = self.places[vehicle][way][which]
-        picture = arrival.opened(self.folder / vehicle / f"{vehicle}_{way}_{which}_{step}.png")
+        picture = arrival.opened(self.folder / vehicle / f"{vehicle.removesuffix('_manned')}_{way}_{which}_{step}.png")
         return [arrival.Laid(down, picture, corner[0] + x, corner[1] + y)]
 
 
@@ -74,10 +83,11 @@ class Truck(arrival.Truck):
         self.doors, self.since = doors, 0.0
 
     def laid(self, away, manned):
-        # The front seats are empty from the frame the door starts to open: who sat there is on his way out.
-        made = super().laid(away, manned and self.since < OPENS - 1e-6)
-        step, corner = door(self.since, OPENS, SHUTS), (made[1].x, made[2].y)
-        return made + self.doors.laid("fire_truck", "west", "left_front", step, corner, arrival.NEAR_SIDE)
+        # Who sits in front is in his seat behind the open door too, until the picture he stands outside in.
+        made = super().laid(away, manned)
+        step = door(self.since, OUT - THROUGH, OUT + arrival.LOOKS + SHUTS)
+        called, corner = "fire_truck_manned" if manned else "fire_truck", (made[1].x, made[2].y)
+        return made + self.doors.laid(called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
 
 
 class Scene(arrival.Scene):
@@ -97,7 +107,7 @@ class Scene(arrival.Scene):
 MAN = Path("art/illustrated/policeman")
 FEET = (22, 43)  # the point his picture stands on
 CAR = {"stops": 1.6, "opens": 1.8, "back": 5.6, "leaves": 6.8, "ends": 8.4}
-SETS_OFF = CAR["opens"] + THERE_AFTER + 1.0  # his second with his hand up
+SETS_OFF = CAR["opens"] + THROUGH + 1.0  # his second with his hand up
 # How far from its middle he stands, along it and out of it: behind the leaf of the car's door, before the van's opening.
 BY, OFF = (-4.0, 36.0) if VAN else (-4.0, 30.9)
 PACE = 130.0 if VAN else 74.0
@@ -137,8 +147,8 @@ class Car:
 
 def man(t):
     """The policeman: at the door, his hand up for his second, his run down the street, and the way back."""
-    out, sets_off, back = CAR["opens"] + THERE_AFTER, SETS_OFF, CAR["back"]
-    if t < out - 1e-6 or t >= back + THERE_AFTER - 1e-6:
+    out, sets_off, back = CAR["opens"] + THROUGH, SETS_OFF, CAR["back"]
+    if t < out - 1e-6 or t >= back + THROUGH - 1e-6:
         return []
     turns = (sets_off + back) / 2
     if t < sets_off:
@@ -173,9 +183,9 @@ def police(options, doors):
 
     def drawn(t):
         if t < CAR["back"] - 1e-6:
-            step = door(t, CAR["opens"], SETS_OFF + SHUT_AFTER)
+            step = door(t, CAR["opens"], SETS_OFF + SHUTS)
         else:
-            step = door(t, CAR["back"], CAR["back"] + THERE_AFTER + SHUT_AFTER)
+            step = door(t, CAR["back"], CAR["back"] + THROUGH + SHUTS)
         him = man(t)
         scene.truck = type("Car", (), {"laid": staticmethod(lambda _a, _b: car.laid(away(t), step) + him)})
         scene.arrival = type("Nobody", (), {"things": staticmethod(lambda _since: [])})
@@ -186,7 +196,7 @@ def police(options, doors):
     if options["--still"]:
         return
     frames = [arrival.cut(drawn(n / arrival.FPS), VIEW) for n in range(round(CAR["ends"] * arrival.FPS))]
-    arrival.keep(frames, options["--out"] / ("unmarked-van.webp" if VAN else f"police-car-{WAY}.webp"), 128, [])
+    arrival.keep(frames, options["--out"] / ("unmarked-van.webp" if VAN else "police-car.webp"), 128, [])
 
 
 def taken(name):
@@ -211,7 +221,6 @@ def main():
         police({**given, "--police": folder, "--still": stills}, doors)
         return
     Scene.doors = doors
-    arrival.CLIPS = {f"{name}-{WAY}": told for name, told in arrival.CLIPS.items()}
     arrival.Scene = Scene
     fronts.main()
 
