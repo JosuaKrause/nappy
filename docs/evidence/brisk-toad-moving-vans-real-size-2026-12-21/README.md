@@ -112,7 +112,7 @@ From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folde
 1db409f4cc3edf56da40a0dffda35c1aef188d69. The van before is that of a390b1ac7896592647c84bc721f20b345a2616d9 (`refs/pull/2327/head`), the
 streets are those of f791aec5326abc44aa3e4f9abe6b5d76da8044bf (`refs/pull/2422/head`), the ground of
 b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b (`refs/pull/2410/head`) and the fronts of f736e398283ff062cd9269e3dacbe797432fa666
-(`refs/pull/2424/head`), as in the mail truck's README. The scripts here are at `refs/pull/NUMBER/head`.
+(`refs/pull/2424/head`), as in the mail truck's README. The scripts here are at `refs/pull/2545/head`.
 
 ```bash
 here=docs/evidence/brisk-toad-moving-vans-real-size-2026-12-21 before=docs/evidence/brisk-toad-blender-moving-vans-2026-12-14
