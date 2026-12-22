@@ -9,6 +9,9 @@ const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move
 ## there at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second).
 const LOOK_AHEAD_TICKS := 40
 const LOOK_AHEAD_SCALE := 8.0
+## Directions of a whole turn she is steered in, one after the other: a tap can name any of them, and
+## which of them come out a hair over a walk is the rounding's.
+const DIRECTIONS := 72
 
 ## The library her pages are acquired on, handed to every rig through `Stroller.use_atlas()`.
 var _library := AtlasLibrary.new()
@@ -18,6 +21,7 @@ func run(t: TestRunner) -> void:
 	await _test_all_eight_facings(t)
 	_test_every_facing_draws_its_own_pictures(t)
 	await _test_she_stands_walks_and_runs_by_her_speed(t)
+	await _test_a_walk_is_no_run_in_any_direction(t)
 	await _test_boundary_hysteresis(t)
 	await _test_reset_settles_direction(t)
 	await _test_wrap_boundary_holds(t)
@@ -218,6 +222,48 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	_steer(Vector2.ZERO)
 	await _frames(t, 40)
 	t.check(_drawn(rig).begins_with("illustrated/mother/stand_"), "stopped, she stands (%s)" % _drawn(rig))
+	rig.free()
+
+## **A walk reads as exactly no run whichever way she goes, and a run as one from its first tick.** At a
+## slant her velocity's length is a rounded number that lands to either side of her walking speed, so
+## she is steered all the way round, as a tap steers her, and asked in every direction, walking at
+## her full walking speed and then running. What the baby makes of the answer is
+## `tests/test_meters.gd`'s.
+func _test_a_walk_is_no_run_in_any_direction(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var turn := TAU / DIRECTIONS
+	_steer(Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks_faster(t, 10, PhysicsTicks.FASTER)
+	var slow: Array[int] = []
+	var read_as_runs: Array[int] = []
+	var drawn_running: Array[int] = []
+	for i in DIRECTIONS:
+		_steer(Vector2.from_angle(turn * i))
+		await PhysicsTicks.pass_ticks_faster(t, 2, PhysicsTicks.FASTER)
+		if not is_equal_approx(rig.current_speed(), Tuning.WALK_SPEED):
+			slow.append(i)
+		if rig.run_excess_ratio() != 0.0:
+			read_as_runs.append(i)
+		if not _drawn(rig).begins_with("illustrated/mother/walk_"):
+			drawn_running.append(i)
+	t.check(slow.is_empty(), "she walks at her full walking speed in every direction (not in %s)" % [slow])
+	t.check(read_as_runs.is_empty(),
+			"and in none of %d directions does the walk read as a run (it does in %s)"
+			% [DIRECTIONS, read_as_runs])
+	t.check(drawn_running.is_empty(), "nor is drawn as anything but a walk (%s)" % [drawn_running])
+	Input.action_press(&"run")
+	await PhysicsTicks.pass_ticks_faster(t, 1, PhysicsTicks.FASTER)
+	t.check(rig.run_excess_ratio() > 0.0, "the first tick of a run reads as one")
+	var no_runs: Array[int] = []
+	for i in DIRECTIONS:
+		_steer(Vector2.from_angle(turn * i))
+		await PhysicsTicks.pass_ticks_faster(t, 2, PhysicsTicks.FASTER)
+		if rig.run_excess_ratio() <= 0.0 or not _drawn(rig).begins_with("illustrated/mother/run_"):
+			no_runs.append(i)
+	t.check(no_runs.is_empty(), "and running reads and is drawn as a run in every direction (not in %s)"
+			% [no_runs])
+	Input.action_release(&"run")
+	_steer(Vector2.ZERO)
 	rig.free()
 
 ## The picture of her that is drawn at the speed she has now.
