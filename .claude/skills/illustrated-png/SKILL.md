@@ -74,7 +74,8 @@ the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's c
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
 and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), the ground of the streets, alleys,
 squares, courtyards and parks' paths, `art/illustrated/ground/`, and the houses' fronts,
-`art/illustrated/house-fronts/`, part by part, which no house is drawn from yet (inbox #2439 in bouncy-llama).
+`art/illustrated/house-fronts/`, part by part, which no house is drawn from yet (inbox #2439 in bouncy-llama), with the fire in their openings,
+`art/illustrated/front-fire/`, which nothing draws yet either.
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.
