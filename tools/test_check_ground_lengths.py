@@ -21,13 +21,13 @@ def hits(
     seen: dict[tuple[str, str], str] | None = None,
     folders: dict[str, str] | None = None,
     still_to_do: dict[str, str] | None = None,
-    rule: bool = True,
+    ground_files: tuple[str, ...] = check_ground_lengths.GROUND_FILES,
 ) -> list[str]:
-    """The check's findings on a tree of the two ground files and `files`, with the tables given (empty by default)."""
+    """The check's findings on a tree of `ground_files` and `files`, with the tables given (empty by default)."""
     with tempfile.TemporaryDirectory() as raw:
         root = Path(raw)
         ground = "class_name Ground\n\nfunc length(way: Vector2) -> float:\n\treturn way.length()\n"
-        tree = dict.fromkeys(check_ground_lengths.GROUND_FILES, ground) if rule else {}
+        tree = dict.fromkeys(ground_files, ground)
         for name, text in {**tree, **files}.items():
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,8 +104,22 @@ class CheckGroundLengthsTests(unittest.TestCase):
         lost = [name for name in check_ground_lengths.STILL_TO_DO if not any(f.startswith(f"{name}:") for f in found)]
         self.assertEqual(lost, [])
 
-    def test_a_tree_with_no_ground_rule_has_none_to_ask(self) -> None:
-        self.assertEqual(hits({"src/a.gd": reader("way.length()")}, rule=False), [])
+    def test_a_ground_file_renamed_or_gone_fails_even_with_nothing_left_to_do(self) -> None:
+        rule, shares = check_ground_lengths.GROUND_FILES
+        for missing, there in ((rule, shares), (shares, rule)):
+            for files in ({}, {"src/a.gd": reader("pass")}, {"src/model/renamed.gd": reader("pass")}):
+                with self.subTest(missing=missing, files=sorted(files)):
+                    found = hits(files, ground_files=(there,))
+                    self.assertEqual(len(found), 1)
+                    self.assertTrue(found[0].startswith(f"{missing}: not there"))
+
+    def test_with_the_ground_files_gone_the_lengths_are_still_read(self) -> None:
+        found = hits({"src/a.gd": reader("way.length()")}, ground_files=())
+        self.assertEqual(len(found), 3)
+        self.assertTrue(found[2].startswith("src/a.gd:4: "))
+
+    def test_a_checkout_with_no_script_has_no_length_to_ask_about(self) -> None:
+        self.assertEqual(hits({"README.md": "# Fixture\n"}, ground_files=()), [])
 
     def test_the_run_prints_each_failure_and_exits_by_it(self) -> None:
         out, err = io.StringIO(), io.StringIO()

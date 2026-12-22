@@ -21,7 +21,9 @@ A line passes where one of three tables holds it:
 So a file taken off `STILL_TO_DO` with a line left in it always fails, until each of its lines asks the rule or its
 function stands in `SEEN` with a reason. The step that converts a file sorts what stays.
 
-The two classes the shares live in are not read, nor are comments and string literals.
+The two classes the shares live in are not read, nor are comments and string literals. **Either of them missing beside
+a script under `src/` fails**, since the check would otherwise have no rule to send a reader to: one that is renamed or
+moved is renamed here (`GROUND_FILES`).
 
 What it cannot see:
 - a length along a lane written as a difference of two coordinates, and a product of a speed and a time: the suites
@@ -274,15 +276,20 @@ STILL_TO_DO: dict[str, str] = {
 
 def scan(root: Path) -> list[str]:
     """Every failure, as `path:line: message`, for the tree at `root`."""
-    source = root / "src"
-    if not (root / GROUND_FILES[0]).is_file():
-        # A checkout with no ground rule (a fixture of the doc lint) has none to ask.
+    scripts = sorted((root / "src").rglob("*.gd"))
+    if not scripts:
+        # A checkout with no game in it (a fixture of the doc lint) has no length to ask about.
         return []
-    failures: list[str] = []
+    failures = [
+        f"{name}: not there; a renamed or moved class of the shares is renamed in GROUND_FILES "
+        "in tools/check_ground_lengths.py"
+        for name in GROUND_FILES
+        if not (root / name).is_file()
+    ]
     seen_sites: set[tuple[str, str]] = set()
     seen_folders: set[str] = set()
     seen_todo: set[str] = set()
-    for path in sorted(source.rglob("*.gd")):
+    for path in scripts:
         rel = path.relative_to(root).as_posix()
         if rel in GROUND_FILES:
             continue

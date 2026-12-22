@@ -6,16 +6,14 @@ Step 1 of the signed plan (`docs/todo/2026-12-21-snowy-ferret/plan.md`), pull re
 
 - **`GroundRule`** holds the two settings and the pictures' own share (0.643, no setting), each an `UnshortenedGround`. The run's configuration makes it from `--up-the-screen <speeds> <distances>` (0.4 to 1 each), the street lattice holds it and the map hands it out. The game ships 1 and 1.
 - **She walks by the share of speeds**: her velocity is eased over the ground she covers and shown as seen, 59 px a second up or down at 0.643 where it is 92 across. What the baby asks of her and what her figure steps by is the ground covered. Two arrow keys held are a heading on the ground; a tap and the joystick go where they point.
-- **A walk is exactly no run, at every share in every direction.** The ground a walk covers is worked back out of a velocity of two rounded numbers, and came out a hair over the walk at 63 of the 601 shares from 0.4 to 1 by thousandths, for a walk straight down. The fix has the shape of the one for main, where slants have the same fault (#2536).
+- **A walk is exactly no run, at every share in every direction.** The ground a walk covers is worked back out of a velocity of two rounded numbers, and came out a hair over the walk at 63 of the 601 shares from 0.4 to 1 by thousandths, for a walk straight down. The fix is the one `docs/decisions/2026-12-21-tawny-owl.md` records for slants (#2536), asked of the ground she covers.
 - **What is sent ahead of her asks whether she is going somewhere over the ground** (`EventDirector.is_under_way()`): under a share of 0.435 her walk up or down is seen slower than the 40 px a second that question asks for, and those clocks stood still.
 - **A pair outside the range is refused before anything is built, and so is a scene recipe with any but the shipped pair**: all 26 walk her by seconds.
-- **`tools/check_ground_lengths.py`** lists every file under `src/` that still measures by the screen's px, with the step of the plan that converts it (2 to 5), and every length that stays so, with its reason. A file taken off the first list with a line left in it fails.
+- **`tools/check_ground_lengths.py`** lists every file under `src/` that still measures by the screen's px, with the step of the plan that converts it (2 to 5), and every length that stays so, with its reason. A file taken off the first list with a line left in it fails, and so does the check itself where the class the shares live in is renamed or gone.
 
 ## Measured
 
-`tests/probes/snowy_ferret_same_days.gd` plays days 4 and 9 of two cities for 900 ticks each, and day 4 again without `--invincible` until the baby cries at tick 761, and digests her place and speed, both meters and every mover on every tick. Two runs on this branch and two on #2511's head (6acfac118) print the same digests. With the cost of a run halved the third play differs from its first run on, and the two with `--invincible`, which freezes the excitement meter, do not.
-
-**The picture of her step differs** from #2511's in the first run on: she is drawn running at any speed over a walk, and not from a tenth over it, as in that fix.
+`tests/probes/snowy_ferret_same_days.gd` plays days 4 and 9 of two cities for 900 ticks each, and day 4 again without `--invincible` until the baby cries at tick 761, and digests her place and speed, both meters and every mover on every tick. Two runs on this branch and two on #2511's head (5b5e6f784, with #2536 in it) print the same digests, that of her step's picture among them. With the cost of a run halved the third play differs from its first run on, and the two with `--invincible`, which freezes the excitement meter, do not.
 
 ## Tried and rejected
 
