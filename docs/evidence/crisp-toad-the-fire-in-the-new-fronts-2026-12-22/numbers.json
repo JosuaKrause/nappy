@@ -1,0 +1,147 @@
+{
+ "fronts": {
+  "three tiles of two": {
+   "new, as high in pixels": {
+    "pictures": 4,
+    "screens": 0.16
+   },
+   "today": {
+    "pictures": 6,
+    "screens": 0.12
+   },
+   "new": {
+    "pictures": 4,
+    "screens": 0.16
+   }
+  },
+  "eight tiles of three": {
+   "new, as high in pixels": {
+    "pictures": 5,
+    "screens": 0.29
+   },
+   "today": {
+    "pictures": 19,
+    "screens": 0.25
+   },
+   "new": {
+    "pictures": 13,
+    "screens": 0.53
+   }
+  },
+  "ten tiles of three": {
+   "new, as high in pixels": {
+    "pictures": 7,
+    "screens": 0.36
+   },
+   "today": {
+    "pictures": 24,
+    "screens": 0.32
+   },
+   "new": {
+    "pictures": 17,
+    "screens": 0.64
+   }
+  },
+  "22 tiles of four": {
+   "new, as high in pixels": {
+    "pictures": 26,
+    "screens": 1.2
+   },
+   "today": {
+    "pictures": 72,
+    "screens": 0.91
+   },
+   "new": {
+    "pictures": 48,
+    "screens": 1.92
+   }
+  }
+ },
+ "memory in KiB": {
+  "today": {
+   "all": 1699,
+   "window_a": 87,
+   "window_b": 87,
+   "window_c": 51,
+   "window_alight": 36,
+   "window_tall_a": 82,
+   "window_tall_b": 82,
+   "window_tall_c": 46,
+   "window_tall_alight": 33,
+   "smoke": 655,
+   "roof": 237,
+   "door": 115,
+   "shop": 188
+  },
+  "new": {
+   "all": 4760,
+   "window_a": 407,
+   "window_b": 407,
+   "window_c": 208,
+   "window_alight": 134,
+   "window_tall_a": 396,
+   "window_tall_b": 396,
+   "window_tall_c": 200,
+   "window_tall_alight": 143,
+   "window_barred_a": 407,
+   "window_barred_b": 407,
+   "window_barred_c": 208,
+   "window_barred_alight": 134,
+   "door": 375,
+   "shop": 607,
+   "porch": 52,
+   "roof": 279
+  }
+ },
+ "least pixels that change": {
+  "window_a": 2119,
+  "window_b": 2410,
+  "window_c": 1060,
+  "window_alight": 117,
+  "window_tall_a": 2105,
+  "window_tall_b": 2400,
+  "window_tall_c": 1056,
+  "window_tall_alight": 172,
+  "window_barred_a": 2133,
+  "window_barred_b": 2426,
+  "window_barred_c": 1069,
+  "window_barred_alight": 84,
+  "door": 1114,
+  "shop": 1663,
+  "porch": 108,
+  "roof": 1323
+ },
+ "a window shows beside the fire": {
+  "window_boarded": 208,
+  "window_broken": 0,
+  "window_dark_cat": 0,
+  "window_dark_cooler": 4,
+  "window_dark_drawn": 0,
+  "window_dark_flowers": 0,
+  "window_dark_plant": 0,
+  "window_dark_shutters": 7,
+  "window_lit_blind": 0,
+  "window_lit_books": 0,
+  "window_lit_flowers": 0,
+  "window_lit_kitchen": 0,
+  "window_lit_lamp": 0,
+  "window_lit_shutters": 7,
+  "window_sealed": 196,
+  "window_tall_dark": 9,
+  "window_tall_lit": 9,
+  "window_boarded_bars": 7,
+  "window_broken_bars": 7,
+  "window_dark_cat_bars": 7,
+  "window_dark_cooler_bars": 136,
+  "window_dark_drawn_bars": 7,
+  "window_dark_flowers_bars": 7,
+  "window_dark_plant_bars": 7,
+  "window_dark_shutters_bars": 16,
+  "window_lit_blind_bars": 7,
+  "window_lit_books_bars": 7,
+  "window_lit_flowers_bars": 7,
+  "window_lit_kitchen_bars": 7,
+  "window_lit_lamp_bars": 7,
+  "window_lit_shutters_bars": 16
+ }
+}
