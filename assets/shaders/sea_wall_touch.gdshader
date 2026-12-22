@@ -41,7 +41,7 @@ uniform sampler2D clear_record : filter_nearest, hint_default_transparent;
 
 // How white the three pixels are when a line has come, and when it is gone: one that flickers between the two is one line.
 const float COME = 0.6;
-const float GONE = 0.3;
+const float GONE = 0.5;
 
 void fragment() {
 	float x = UV.x * float(textureSize(water, 0).x);

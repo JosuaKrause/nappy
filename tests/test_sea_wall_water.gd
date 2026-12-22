@@ -91,7 +91,7 @@ func _test_the_stone_is_told_when_water_was_drawn(t: TestRunner) -> void:
 	tile.set_clock(60.0)
 	tile.keep_drawing(true)
 	tile.set_clock(61.0)
-	t.check(float(mark.get_shader_parameter("drawn_at")) < 2.0, "after a stop, that of the last frame drawn")
+	t.check(is_equal_approx(float(mark.get_shader_parameter("drawn_at")), 1.0), "after a stop, that of the last frame drawn")
 	tile.set_clock(61.25)
 	t.check(is_equal_approx(float(mark.get_shader_parameter("drawn_at")), 61.0), "till another is")
 	tile.free()

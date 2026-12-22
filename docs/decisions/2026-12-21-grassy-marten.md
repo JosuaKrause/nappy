@@ -21,8 +21,11 @@ line lands", and the drying in 2.5 s.
 level line under a sloping edge was dropped; and over a low edge the splash was a pixel high or nothing.
 
 **Built** (`SeaWallWater` and its shaders):
-- **The splash starts from the water's own pixels**: three side by side, right under the edge, all white. Now 225 of the 235 rise within 2
-  frames and 230 within 6, and none of 34 splashes that stand apart began without a line.
+- **The splash starts from the water's own pixels**: three side by side, right under the edge, all white. Now 224 of the 235 rise within 2
+  frames and 230 within 6, and none of 31 splashes that stand apart began without a line (2 of 35 at another height of the wall).
+- **A line counts as gone once the three pixels are less white than 0.5** (`GONE`), and as come at 0.6. A splash's time runs from the last moment
+  without a line, so at 0.3, the first build, it ran some frames before the touch: over 50 s 3 of 61 splashes began over half up, and now 1 of
+  59, with no splash more without a line. The player's yes to the clips was to 0.3; nothing they show looks different.
 - **The wet stone is a record of when each pixel of the wall's picture last had water or splash on it**, taken from that picture, so
   there is no second shape beside the one that is drawn. Checked against a plain record of what was drawn: nothing missing and nothing extra.
 - **The record of the edge at the last ticks is gone**, and the two shader files with it: only the splash's start and the wet stone read it.
@@ -40,7 +43,7 @@ the stone starts dry when the water is first drawn, before the shore is in sight
   stone stood over half the most, and marks ran together.
 
 **What comes of 20 s:** along the water, in the lowest 8 px, 95% of the bare stone is visibly wet at any moment, one damp band. Above it,
-to 17 px, 28% is, and single marks can be told apart.
+to 17 px, 29% is, and single marks can be told apart.
 
 **Tried and set aside:** 0.55, 0.28 and 0.2 dark; drying in 2.5 s; the two records of the lines as two shaders (the start took 394 ms
 against 358 before, so they are one shader told which it draws).

@@ -1,7 +1,7 @@
 """Reads what `wall_rig.gd` wrote: `measure.py <folder> [frames]`, run with numpy and scipy.
 
-Lines: a white line touches where three neighboring pixels of the water, a line's width under the edge, are all white, by the
-two thresholds of `sea_wall_touch.gdshader`. How soon does the splash over it rise, and did one begin with no line?
+Lines: a white line touches where three neighboring pixels of the water, a line's width under the edge, are all white by
+0.6, as in `sea_wall_touch.gdshader`, and lies there until they are under 0.3. How soon does the splash over it rise, and did one begin with no line?
 Wet stone: a plain record of when each pixel was last half covered or more, against the wall's picture.
 """
 
