@@ -6,6 +6,7 @@ priority: now
 
 **Read as** (the assistant's reading, not the player's words):
 - A thought about a thing comes only when she can see it, it is ahead of her on the street she walks and on her side of it, and she has to do something about it. The far sidewalk, a street she has not turned into and what is outside the picture bring none.
+- Whether a thought that only calls a thing harmless may still come is open, below.
 - The lesson's obstacle stands on the side she comes by, so that she has to act.
 - The dog walker's thought comes once she has turned into his street and sees him coming her way, with time left to act.
 - The lessons and their order stay the player's (gentle-owl #1253).
@@ -20,10 +21,19 @@ priority: now
 2. [a-thought-names-only-what-is-ahead-on-her-side.md](a-thought-names-only-what-is-ahead-on-her-side.md)
 3. [the-dog-walker-is-seen-before-his-thought.md](the-dog-walker-is-seen-before-his-thought.md)
 
+**Open, asked of the player: do the thoughts that call a thing harmless go too?** They are *fine, quiet* and *fine, with room* (the food cart's), and they ask nothing of her. Two of the player's statements overlap here:
+- the later one, "the thought should only come if she has to take an action" (inbox #2578 in plush-magpie);
+- the earlier one, "the tutorial should teach which obstacles to avoid and which ones are harmless" (inbox #2045 in teal-gecko).
+
+The assistant's pick is that they go, after the later words. The cost: no thought tells her any more that a thing is harmless. The alternative is that they stay, for a thing ahead on her own side of the street she walks and nowhere else. Neither is built before the answer; the rest is.
+
 **What it replaces:**
 - The record sunny-tapir: "The day-1 dog walker comes into view from the junction, where the crosswalk is", in view while she is still short of the box before his street. He is seen once she has turned.
 - The "ahead" rule of the record feathery-sparrow: "A thing on the sidewalk the route's line leads along, more than a tile on, counts as ahead of her before she has turned to face it".
-- The record fluffy-wombat, where a *not that way* thought has a count of its own: the thoughts *not that way* ("I'm not going that way.") and *fine, far* ("but not on my side") go, on every day. Both were the planners' picks, not the player's words.
+- The thoughts *not that way* ("I'm not going that way.") and *fine, far* ("but not on my side"), which go, on every day. Neither is in the player's words: the planners designed them. Three records rest on them:
+  - olive-yak-tawny-walrus, "Not that way only where that way is open", which shaped the first after the player's "if it doesn't or teaches a wrong lesson, the thought bubble should not appear or it should be altered to make sense" (inbox #2066 in velvet-kestrel);
+  - fluffy-wombat, which gave it a count of its own;
+  - dappled-ferret, which says "The tutorial already teaches two harmless things, the market stall (*fine, far*) and the food cart (*fine, with room*)" and closed the wish for a quiet thing on day 2 on that. The stall's harmless lesson goes with its thought and its place across the street; whether the food cart's stays is the open question above.
 - The stall across the street as the first noise lesson, "noise passed wide". The assistant proposed it, and the player built on that list: "what was your initial #2?", "we should do that before we teach crossing" and "I liked both progressions" (gentle-owl #1253). The lesson and its place in the order stay; the stall comes to her side, so she passes it wide by crossing.
 
 **Open to the player's overturn, the order:** "yes, tutorial updates come after city scale" (inbox #2356 in woolly-elk) puts the tutorial's updates behind sandy-penguin (the city at people's scale). This is built before it, on the new streets of golden-pelican, since the player found the fault by playing now; that is the assistant's pick. The distances are measured again when the scale changes.

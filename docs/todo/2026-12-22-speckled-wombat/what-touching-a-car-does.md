@@ -6,7 +6,7 @@
 
 **What is there** (read on the branch of pull request #2511, the new streets): a crowd car strikes from its middle forward, 14 px either side of its line, above 20 px a second, and only where her middle is (`CarStrike`), so it can drive through up to 14 px of her with nothing happening. A crowd car has no body, so she walks through a standing one. The police car has a body and strikes only past its nose.
 
-**Which cars:** every vehicle that drives, the traffic's and the events': the fire truck, the police car, the convoy's army trucks, the unmarked van and any other. "Car" below means each of them.
+**Which cars** (the assistant's reading of the last quote): every vehicle that drives, the traffic's and the events': the fire truck, the police car, the convoy's army trucks, the unmarked van and any other, but not the cyclist. "Car" below means each of them.
 
 **What it takes:**
 - Every car has a body as large as it stands on the ground, turning with it, that she and the stroller cannot enter. Only the ground counts: standing behind a car, hidden by its picture as by a house, she does not touch it.
