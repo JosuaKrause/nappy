@@ -2,7 +2,7 @@ class_name ParkPaths
 extends RefCounted
 ## **Where the paths of one park lie**: a round place near the middle of its lawn, ways out of it to the sides of the lawn that
 ## can be reached and to the sand of its playground, and a short way from the sand to a side the round place does not reach.
-## All of it is off everything that stands there. Usually two sides or three reach the round place itself.
+## All of it is off everything that stands there. Usually two of the four sides reach the round place itself.
 ##
 ## It is handed the lawn, its sand and the ground its things take, which `of_park()` reads off a map. It works the ways out
 ## once, when it is made, and moves nothing: paths are a drawing, and she walks on the grass as on the gravel. **A lawn with no
