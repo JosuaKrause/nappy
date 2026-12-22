@@ -7,14 +7,14 @@ extends RefCounted
 ## The park's block, and the junctions at its four corners.
 const BLOCK := Vector2i(3, 3)
 
-## How many sidewalk cells run along one side of a block: one for each band of
+## How many sidewalk cells run along the side of a block between two of `streets`: one for each band of
 ## `RouteCells.ACROSS_A_BLOCK` tiles of its length.
-static func _cells_a_side() -> int:
-	return Lattices.game().block() / RouteCells.ACROSS_A_BLOCK
+static func _cells_a_side(streets: StreetSection) -> int:
+	return streets.block() / RouteCells.ACROSS_A_BLOCK
 
 ## How many cells the edge of a one-block park holds: those along its four sides.
 static func _edge_cells() -> int:
-	return 4 * _cells_a_side()
+	return 2 * (_cells_a_side(Lattices.up()) + _cells_a_side(Lattices.across()))
 
 static func _corners() -> Array[Vector2i]:
 	return [BLOCK, BLOCK + Vector2i.RIGHT, BLOCK + Vector2i.DOWN, BLOCK + Vector2i.ONE]
@@ -115,6 +115,6 @@ func _test_ground_nobody_can_walk_is_no_edge(t: TestRunner) -> void:
 	var cell_tiles := Rect2i(Vector2i(rect.position.x - 2, rect.position.y + 2), Vector2i(2, 2))
 	map.fill_rect(cell_tiles, GameEnums.TileType.BUILDING)
 	var edge := CalmEdge.of(map, rect)
-	var touching := 4 * Lattices.game().block() * 2 - cell_tiles.get_area()
+	var touching := 2 * (Lattices.up().block() + Lattices.across().block()) * 2 - cell_tiles.get_area()
 	t.check(not edge.touches(cell_tiles.position) and _touching_tiles(map, edge).size() == touching,
 			"a cell with no walkable tile beside the grass is not in the edge")

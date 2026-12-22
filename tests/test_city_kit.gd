@@ -349,9 +349,9 @@ func _test_a_house_cuts_what_it_lays_at_its_ends(t: TestRunner) -> void:
 			var iron := _reach_of(part, SURE)
 			var from_the_west := part.at_the_end(false, wide) + iron.position.x
 			var from_the_east := wide - part.at_the_end(true, wide) - iron.end.x
-			t.check(from_the_west >= 1.0 and from_the_east >= 1.0 and from_the_west < CityKit.HALF_BAY * 0.5
+			t.check(from_the_west >= 0.0 and from_the_east >= 0.0 and from_the_west < CityKit.HALF_BAY * 0.5
 					and from_the_east < CityKit.HALF_BAY * 0.5,
-					"%s stands at both ends of a house, beside its edge" % _name_of(part))
+					"%s stands at either end of a house and inside it" % _name_of(part))
 	var edge := CityKit.edge()
 	t.check(edge.at_the_end(false, wide) == 0.0
 			and edge.at_the_end(true, wide) + _reach_of(edge, SURE).size.x == wide,

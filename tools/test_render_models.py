@@ -241,7 +241,6 @@ class CompareTests(unittest.TestCase):
             (self.art / models.SHADOWS_JSON).read_text(), '{\n "length": 0.5,\n "one": {\n  "a": 2\n }\n}\n'
         )
 
-
     def test_a_renderers_noise_is_named_and_left_alone_and_a_step_more_is_a_difference(self) -> None:
         pixels, levels = models.NOISE_PIXELS, models.NOISE_LEVELS
         for name, count, by in (

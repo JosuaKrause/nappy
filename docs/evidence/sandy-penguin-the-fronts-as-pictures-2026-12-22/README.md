@@ -6,7 +6,8 @@ For the record `docs/decisions/2026-12-14-sandy-penguin-sunny-otter.md`: the mod
 **Claim.** Every part a front of the game draws today has a modelled part of the bigger city's size, but for those the list
 below names, and `CityKit` (`src/city/city_kit.gd`) puts a house together from them.
 
-**Limits.** No house of the game is drawn from the family yet. The pictures here are put together from its files and are no
+**Limits.** No house of the game is drawn from the family yet, and the three burnt pictures and the side line made after the rest have been looked at by the
+builder alone. The pictures here are put together from its files and are no
 captures of a run.
 
 | Picture | What it shows |
@@ -54,7 +55,8 @@ shops, which are other steps of the plan (`docs/todo/2026-12-14-sandy-penguin/pl
 
 ## Make them again
 
-Made from main at 645ce428f89b71dca3258171f2aad130b3a9a0d6 with Blender 5.2.5 LTS. From the root of the repository, with
+Made from main at 645ce428f89b71dca3258171f2aad130b3a9a0d6, and what is burnt under the ledge, the burnt portico, the side line and
+`places.json` on the branch at 07210119463630ceaad3d5f7c9eb837f8d0fa708 (`refs/pull/2606/head`), with Blender 5.2.5 LTS. From the root of the repository, with
 `docs/evidence/` in the checkout:
 
 ```bash
@@ -70,4 +72,6 @@ rm tests/test_zz_assembled.gd*
 
 The family's row in `tools/render_models.py` names its scripts: `make.py` of `azure-lynx-all-the-fronts-2026-12-19` (the shops with
 96 rays to a point, the rest with 24), `missing.py`, `gardens_shadow.py` and `places.py` of this folder, and `make_front.py` of
-`sandy-penguin-the-ground-2026-12-19` for her front. All but `places.py`, which renders nothing, and `make_front.py` run on the graphics card; `--no-card` renders them on the processor. @NOISE@
+`sandy-penguin-the-ground-2026-12-19` for her front. All but `places.py`, which renders nothing, and `make_front.py` run on the graphics card; `--no-card` renders them on the processor. Rendered again, 161 of
+the first 164 pictures are the same bytes and three shops differ in one pixel by 1 of 255, other shops from one run to the next: the card
+leaves that, and the tool counts it as noise and exits 0.

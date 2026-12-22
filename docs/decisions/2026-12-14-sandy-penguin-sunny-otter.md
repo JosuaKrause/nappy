@@ -20,6 +20,8 @@ The fronts of the bigger city were models and pictures in an evidence folder (th
 - **Which house gets which part is not in the table**: that choice reads the district, the day and the house's rolls, which are the building's.
 - **The ground point is told for each kind of part**, and a part is asked for by an enum. The trial branch `trial-new-house-fronts` looked the point up by the beginning of the picture's name, where a new name silently takes another part's.
 
-**What the page takes.** 698 by 1220 px, 3.2 MB as the graphics card holds it and 0.5 MB as a file, against 390 by 608, 0.9 MB and 0.1 MB, of the `buildings` page, which also has the roofs and the power station. Nothing loads it until N; the download carries it from this change on. The pictures of signs and sheets are 76 of the 164 and small; the bricks are the largest one.
+**The player has said yes to the looks** of the first 164 pictures, shown at 98e170ec7: "All yes, I might add some comments later but they can go in as is for now" (inbox #2608). The four made after that sheet (the two burnt windows, the burnt portico and the line at a house's side) were not on it.
+
+**What the page takes.** 798 by 1092 px, 3.3 MB as the graphics card holds it and 0.5 MB as a file, against 390 by 608, 0.9 MB and 0.1 MB, of the `buildings` page, which also has the roofs and the power station. Nothing loads it until N; the download carries it from this change on. The pictures of signs and sheets are 76 of the 168 and small; the bricks are the largest one.
 
 **Rejected:** tinting the signs and tearing the sheets while the game runs, as today: a sign's paint lies in the joints of what it is sprayed on and a torn sheet has its own shade, so each is a render; and putting the family on the `buildings` page, which is held from the start, for pictures nobody draws yet.

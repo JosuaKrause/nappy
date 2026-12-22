@@ -73,8 +73,8 @@ var _by_fit: Array[EventDef] = []
 func run(t: TestRunner) -> void:
 	_map = StreetMap.full()
 	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
-	for y in range(origin.y, origin.y + Lattices.game().block()):
-		for x in range(origin.x, origin.x + Lattices.game().block()):
+	for y in range(origin.y, origin.y + Lattices.across().block()):
+		for x in range(origin.x, origin.x + Lattices.up().block()):
 			_map.set_tile(Vector2i(x, y), GameEnums.TileType.ALLEY)
 	_test_an_answer_is_kept(t)
 	_test_no_role_and_no_routes_offer_every_tile_once(t)

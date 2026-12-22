@@ -656,8 +656,10 @@ def parser() -> argparse.ArgumentParser:
         description="Renders modelled families again from their models, installs the pictures into art/illustrated/ "
         "and bakes the sheets. With no name it lists the families.",
         epilog="Blender is BLENDER from the environment, else `blender` on the PATH. --check exits 1 where anything "
-        f"differs.\nA picture that differs in at most {NOISE_PIXELS} pixels, each by at most {NOISE_LEVELS} of 255, is a "
-        "renderer's noise in every family: it is\nnamed, counts as the same and stays as installed.\nexample: tools/render-models.sh --check policeman street-fixtures",
+        "differs.\n"
+        f"A picture that differs in at most {NOISE_PIXELS} pixels, each by at most {NOISE_LEVELS} of 255, is a "
+        "renderer's noise in every family: it is\nnamed, counts as the same and stays as installed.\n"
+        "example: tools/render-models.sh --check policeman street-fixtures",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
     )
