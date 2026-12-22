@@ -1375,10 +1375,9 @@ static func _home_rect(block: Vector2i, lattice: StreetLattice) -> Rect2i:
 ## **The two pieces beside her doorstep are buildings where each can hold a floor and a roof, and
 ## front yards where it cannot**: a piece of the block's cut, in the doorstep's own rows and against it
 ## to the west or the east, that is shallower than the block's least rows (`_least_rows_in()`) is a lot of
-## its own kind (`CityMap.front_yard_lots()`) and no building. Its tiles stay unwalkable on the map, but
-## the map does not stop her: the body that does is the `Building` `City` stands over a lot, and a yard
-## has none until the step that draws it stands one (on today's lattice no piece is a yard, so the
-## body stands). It is kept out of the block's pieces, so the join pass does not recut it into the
+## its own kind (`CityMap.front_yard_lots()`). Its tiles stay unwalkable on the map, but the map does not
+## stop her: the body that does is the `Building` that `City` stands over a yard as over a building lot
+## (`City._lots_with_a_building()`). It is kept out of the block's pieces, so the join pass does not recut it into the
 ## band above. On the game's lattice, where the pieces are two rows and the
 ## least is two, every one of them stays the building it is.
 static func _carve_home(map: CityMap, block_rects: Dictionary, block: Vector2i,
@@ -1984,8 +1983,8 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 			if not all_problems:
 				return problems
 
-	# A front yard is solid ground no building stands over: a walkable tile in one is a hole in a wall, and
-	# a building over one is a building where a floor and a roof do not fit.
+	# A front yard is solid ground in no building lot: a walkable tile in one is a hole in a wall, and a lot
+	# over one is a house where a floor and a roof do not fit, and two bodies on one ground.
 	for yard in map.front_yard_lots():
 		var walkable := false
 		for tile in map.rect_tiles(yard):

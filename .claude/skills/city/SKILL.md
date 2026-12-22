@@ -93,10 +93,11 @@ reading of the rule, not the player's, and open to overturn** (a one-wide, four-
   rows of building a court's block leaves north and south of it (never more than the least), and
   `_without_shallow_pieces()` joins any other shallow piece to its neighbor above or below, the same
   tiles in recut pieces. The one exception to joining is the pair beside her doorstep: where one cannot
-  hold the least rows it is a front yard (`CityMap.front_yard_lots()`), marked on the map as unwalkable
-  ground that no building stands over, so with no body (her body against a wall is the `Building` over a
-  lot): there is none on today's blocks, and where a lattice makes one the step that draws the yard stands
-  its body; a reader that must put something over every solid tile asks `front_yard_lots()` as well.
+  hold the least rows it is a front yard (`CityMap.front_yard_lots()`), unwalkable on the map and in no
+  `building_lots()` entry. There is none at the game's own sizes and two with four or six house rows. **What
+  stops her is the `Building` over a lot, never the map's tile**, so `City` stands a low one on each yard too
+  (`City._lots_with_a_building()`); a reader that must put something over every solid tile asks
+  `front_yard_lots()` as well.
 - **A new source of holes or lots needs no rule of its own** when its pieces reach `CityMap.building_lots()`
   through a block's carved rects; `_without_shallow_pieces()` runs over every block's pieces. A lot
   added any other way (a dead end's plug, a recipe's authored lot) is held to the same depth by hand.

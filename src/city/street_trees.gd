@@ -225,16 +225,16 @@ static func _too_close_to_a_run_on_the_same_line(lattice: StreetLattice, run: Ru
 			return true
 	return false
 
-## The fewest empty blocks that have to separate two runs on the same kerb line for
-## `_pit_spacing()` to hold between the closest pits either could plant — the
-## last candidate tile of one run's last block (a block less `_MOUTH_MARGIN_TILES` and one cells in)
-## against the first candidate tile of the other's first block (`_MOUTH_MARGIN_TILES` cells in).
+## The fewest blocks on from one run's last block the next run on the same kerb line may start, for
+## `_pit_spacing()` to hold between the closest pits either could plant: the last candidate tile of the
+## one's last block (`_MOUTH_MARGIN_TILES` in from its end) and the first of the other's first block (as
+## many in from its start). Worked out in px, since a block's tiles are not 32 px at every size.
 static func _min_run_gap_blocks(lattice: StreetLattice, horizontal: bool) -> int:
-	var period := lattice.cross_streets(not horizontal).period()
-	var tiles_needed := _pit_spacing(lattice, horizontal) / float(Tuning.TILE_SIZE)
-	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + lattice.cross_streets(not horizontal).block() - 1) \
-			/ float(period))
-	return maxi(gap, 1)
+	var crossing := lattice.cross_streets(not horizontal)
+	var first := crossing.end_of(0) + _MOUTH_MARGIN_TILES
+	var last := crossing.end_of(0) + crossing.block() - 1 - _MOUTH_MARGIN_TILES
+	var over_a_block := crossing.px_of(last) - crossing.px_of(first)
+	return maxi(ceili((_pit_spacing(lattice, horizontal) + over_a_block) / crossing.period_px()), 1)
 
 static func _street_kind_of(map: CityMap, segment: StreetNetwork.Segment) -> GameEnums.StreetKind:
 	var vertical := not segment.horizontal

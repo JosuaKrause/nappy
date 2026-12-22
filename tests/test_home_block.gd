@@ -24,7 +24,7 @@ extends RefCounted
 ## home-block rect to a fixed choice (a hash of the rect's own position alone, or one of two fixed
 ## wall-row counts) and otherwise runs exactly the code it always has, so a non-home building's own roll
 ## is untouched. The two pieces beside her doorstep are buildings where each holds the least rows and
-## front yards, which no building stands over, where it does not (`CityMap.front_yard_lots()`); the cases
+## front yards, in no building lot, where it does not (`CityMap.front_yard_lots()`); the cases
 ## below that count the home block's buildings count its building lots.
 ##
 ## Roof furniture needed no code of its own: `Building._build_roof_furniture()` already refuses to

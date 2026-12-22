@@ -14,9 +14,11 @@ of line:
   line that declares it;
 - a call of `StreetLattice.new()` under `src/` anywhere but in the composition root
   (`src/main.gd`), which makes the run's lattice once and hands it down (`docs/ARCHITECTURE.md`);
-- a call of `CitySizes.of_the_game()` under `src/` anywhere but in the run's configuration
-  (`src/run_config.gd`), whose `city_sizes()` are the run's own, the game's or others.
-  A suite and a tool may make both, since they are their own roots.
+- a call of `CitySizes.of_the_game()` or `CitySizes.read()`, which answers the game's sizes for whatever it is not
+  asked, under `src/` anywhere but in the run's configuration (`src/run_config.gd`), whose `city_sizes()` are the
+  run's own, the game's or others; and a call of `CitySizes.new()`, which makes any, under `src/` anywhere but in
+  `CitySizes`' own file.
+  A suite and a tool may make all of them, since they are their own roots.
 
 Comments and string literals are not read. A name `CitySizes` no longer reads fails too,
 so the list here cannot outlive the numbers it describes.
@@ -25,7 +27,7 @@ What it cannot see: one of the numbers written out as a literal, a width worked 
 lattice answers for the wrong street or the wrong side of a block, a number written out against a
 street of six tiles with no word of the lattice, an alias of `Tuning` (`const T := Tuning`, a `preload` of its script),
 `Tuning.get("BLOCK_TILES_WIDE")`, `(Tuning).BLOCK_TILES_WIDE`, a line break between `Tuning` and the name, and
-the same forms of the two calls. A tile's side, `Tuning.TILE_SIZE`, is `tools/check_tile_arithmetic.py`'s.
+the same forms of the four calls. A tile's side, `Tuning.TILE_SIZE`, is `tools/check_tile_arithmetic.py`'s.
 
 This runs under the host's own `python3` (tools/lint.sh calls it), so it stays 3.9-compatible.
 
@@ -83,6 +85,18 @@ MADE_ONCE = (
         RUN_CONFIG,
         "ask the sizes of the lattice this is handed",
     ),
+    (
+        re.compile(r"\bCitySizes[ \t]*\.[ \t]*read[ \t]*\("),
+        "CitySizes.read()",
+        RUN_CONFIG,
+        "ask the sizes of the lattice this is handed",
+    ),
+    (
+        re.compile(r"\bCitySizes[ \t]*\.[ \t]*new[ \t]*\("),
+        "CitySizes.new()",
+        SIZES,
+        "ask the sizes of the lattice this is handed",
+    ),
 )
 
 
@@ -131,8 +145,9 @@ def main(argv: list[str] | None = None) -> int:
         description="Fails one of the sizes the city is laid out by (a block's width and depth, a sidewalk's and a "
         "road's width in tiles and in px by direction, the rows a building needs, a court's archways) read anywhere "
         f"under src/, tests/ or tools/ but in {SIZES}, whose sizes everything else asks the street lattice for; and "
-        f"fails under src/ a StreetLattice made anywhere but in {COMPOSITION_ROOT} and CitySizes.of_the_game() asked "
-        f"anywhere but in {RUN_CONFIG}, which hands on the run's own sizes.",
+        f"fails under src/ a StreetLattice made anywhere but in {COMPOSITION_ROOT}, CitySizes.of_the_game() or "
+        f"CitySizes.read() asked anywhere but in {RUN_CONFIG}, which hands on the run's own sizes, and CitySizes.new() "
+        f"anywhere but in {SIZES}.",
         epilog="example: uv run python tools/check_lattice_readers.py",
         allow_abbrev=False,
     )

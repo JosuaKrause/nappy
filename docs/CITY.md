@@ -103,7 +103,8 @@ tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 One object holds them, **`CitySizes`** (`src/city/city_sizes.gd`): `RunConfig.city_sizes()` answers the run's own, `main`
 makes the run's one `StreetLattice` of them and hands it on, and a reader asks the lattice or, for what is no street's,
 its `sizes()`. A new size of the city is one more part of it: its default in `Tuning`, its name in
-`CitySizes.SETTINGS`, its range in `refusal()` and its line in `DevFlags`' table.
+`CitySizes.SETTINGS`, its range in `refusal()` and its lines in `DevFlags`' two tables. `SETTINGS` is the one list of the
+names: the command line and the page are read by it, and a page that names any of them is kept from the player's save by it.
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
@@ -580,13 +581,12 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
-is a **front yard** (`CityMap.front_yard_lots()`): its tiles are `BUILDING` on the map, not walkable, and no
-`Building` stands over it. A body, which is what stops her (she moves by `move_and_slide()` against
-physics bodies, and the only body over a lot is the `Building` `City` stands on each `building_lots()`
-entry), stands on today's lattice, where no flanking piece is a yard; on a lattice where one is, the
-map marks the yard and the step that draws it stands its body, so that she does not walk through the
-tiles beside her door. The notch is centred on the south edge of a fixed-size lot
-(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block()`) never rolls, so
+is a **front yard** (`CityMap.front_yard_lots()`), which the game's own sizes have none of and buildings of four or six
+rows make two of. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
+her is a body (she moves by `move_and_slide()` against physics bodies), and the only body over a lot is a `Building`, so
+`City` stands one on each yard as on each building lot, a low one, until a yard has a picture of its own
+(`City._lots_with_a_building()`): she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
+(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block_size()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern

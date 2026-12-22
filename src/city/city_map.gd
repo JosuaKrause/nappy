@@ -224,8 +224,8 @@ var _tutorial_ground: TutorialGround
 ## a road that stops a pavement's width later. That is where the bollards stand.
 var _precinct_spans: Array[Vector4i] = []
 var _building_rects: Array[Rect2i] = []
-## The pieces beside her doorstep that are too shallow to hold a floor and a roof: solid ground that no
-## building stands on, a front yard (`front_yard_lots()`).
+## The pieces beside her doorstep that are too shallow to hold a floor and a roof: solid ground in no building lot, a
+## front yard (`front_yard_lots()`).
 var _front_yard_rects: Array[Rect2i] = []
 ## Blocks that are calm ground *right now*. Recomputed by `repaint()`, because which ground
 ## is calm is the thing that changes over a run.
@@ -516,8 +516,9 @@ func building_lots() -> Array[Rect2i]:
 	return _building_rects
 
 ## The tile rect of each front yard: a piece of the home block beside her doorstep that cannot hold a
-## floor and a roof, so it is a lot of its own kind and no building (`_front_yard_rects`). Its
-## tiles are solid, as the building's would be, and no `building_lots()` entry holds them.
+## floor and a roof, so it is a lot of its own kind (`_front_yard_rects`). Its tiles are solid, as a building's are, and
+## no `building_lots()` entry holds them, so whoever puts a body or a picture over every solid tile asks for these too, as
+## the city does when it stands its buildings (`City._lots_with_a_building()`).
 func front_yard_lots() -> Array[Rect2i]:
 	return _front_yard_rects
 
@@ -1123,7 +1124,7 @@ func copy() -> CityMap:
 ## - the ground, `tiles` (`PackedByteArray`, one byte per tile);
 ## - the lots, `building_rects`, `big_buildings`, `alley_rects`, `square_rects`,
 ##   `courtyard_rects` and `front_yard_rects`, and the multi-block lots, `zones`, each the rect of
-##   blocks it spans (each an `Array[Rect2i]`), and `least_building_rows` (`int`);
+##   blocks it spans (each an `Array[Rect2i]`);
 ## - each anchor block's arc, `_block_plans` (block -> `BlockPlan`), and its carves,
 ##   `block_layouts` (block -> `BlockLayout.capture()`);
 ## - the precincts, `precincts` (`Array[Vector4i]`);
@@ -1134,7 +1135,8 @@ func copy() -> CityMap:
 ## - the street trees where they stand, `trees` (`Array[Vector2i]`, the tiles of the trees among the
 ##   map's `fixtures()`).
 ##
-## Nothing in it is shared with this map. Today's records, the calm a repaint left and an authored
+## Nothing in it is shared with this map. The sizes the city is laid out on are not in it: `restored()` is handed the
+## lattice, which has them. Today's records, the calm a repaint left and an authored
 ## scene's own stretch are not in it: they are a day's or a scene's, laid on the restored map by
 ## whatever plays it.
 func capture() -> Dictionary:

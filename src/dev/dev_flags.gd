@@ -224,15 +224,21 @@ func live_debug_requested() -> bool:
 static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 	return is_debug or readout
 
-## The query parameter names `live_debug_requested()`'s bundle answers to. `GameSave._uses_save()`
-## reads `web_debug_flag_used()` against this list, so a release page's visitor who typed one of
+## The query parameter names `live_debug_requested()`'s bundle answers to, but for the city's sizes, whose
+## names are `CitySizes.SETTINGS`' alone (`_is_a_live_debug_name()`). `GameSave._uses_save()`
+## reads `web_debug_flag_used()` against both, so a release page's visitor who typed one of
 ## these never touches the save a real player's page shares, as against `?debug=1` alone, which
 ## opens the bundle without using any of it.
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
-	"polygonshadows", "block", "tile", "streets-up", "streets-across", "house-rows", "archways",
+	"polygonshadows",
 ]
+
+## Whether `name` is a parameter of the bundle. The sizes are asked of the list `city_sizes_asked()` reads the page by,
+## so no size can be read off a page that still plays the player's save.
+static func _is_a_live_debug_name(name: String) -> bool:
+	return name in _LIVE_DEBUG_QUERY_KEYS or name in CitySizes.SETTINGS
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
 ## open, as against merely being allowed to. `false` on a release page nobody asked `?debug=1` of,
@@ -245,7 +251,7 @@ func web_debug_flag_used() -> bool:
 static func _web_debug_flag_used_in_query(query: String) -> bool:
 	for parameter in query.trim_prefix("?").split("&"):
 		var pair := parameter.split("=", true, 1)
-		if pair.size() >= 1 and pair[0] in _LIVE_DEBUG_QUERY_KEYS:
+		if pair.size() >= 1 and _is_a_live_debug_name(pair[0]):
 			return true
 	return false
 

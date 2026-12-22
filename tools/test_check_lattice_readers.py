@@ -50,7 +50,12 @@ class CheckLatticeReadersTests(unittest.TestCase):
                 self.assertIn(name, found[0])
 
     def test_a_lattice_or_the_games_sizes_made_under_src_by_anybody_else_fail(self) -> None:
-        for call in ("StreetLattice.new(sizes)", "CitySizes.of_the_game()"):
+        for call in (
+            "StreetLattice.new(sizes)",
+            "CitySizes.of_the_game()",
+            "CitySizes.read({})",
+            "CitySizes.new(block, tile, up, across, 2, 1)",
+        ):
             with self.subTest(call=call):
                 found = hits({"src/crowd/crowd.gd": reader(f"var made := {call}")})
                 self.assertEqual(len(found), 1, found)
@@ -59,11 +64,12 @@ class CheckLatticeReadersTests(unittest.TestCase):
 
     def test_their_makers_a_suite_and_a_tool_may_make_them(self) -> None:
         lattice = reader("var lattice := StreetLattice.new(sizes)")
-        sizes = reader("var sizes := CitySizes.of_the_game()")
+        sizes = reader("var sizes := CitySizes.read({}) if asked else CitySizes.of_the_game()")
         files = {
             check_lattice_readers.COMPOSITION_ROOT: lattice,
             check_lattice_readers.RUN_CONFIG: sizes,
             "tests/lattices.gd": lattice,
+            "tests/sizes.gd": reader("var sizes := CitySizes.new(block, tile, up, across, 2, 1)"),
             "tools/table.gd": sizes,
         }
         self.assertEqual(hits(files), [])

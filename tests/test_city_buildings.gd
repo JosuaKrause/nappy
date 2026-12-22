@@ -12,7 +12,8 @@ extends RefCounted
 ## of `tests/city_map_cache.gd`. Each check also reads what its building drew (`tests/front_reads.gd`)
 ## and what its roof stood (`tests/roof_reads.gd`), the real `Building` over the real wiring.
 ##
-## The lamps at the crossings are asked of such a city too: one stands for each the map's fixtures hold.
+## The lamps at the crossings are asked of such a city too: one stands for each the map's fixtures hold; and so are
+## the pieces beside her doorstep, of cities on other sizes, generated here since the cache holds the game's only.
 ##
 ## The fire's own flames are asked of the same buildings: they burn along the whole facade of the one
 ## a street fire stands before, and the dawn after it shows that building burnt.
@@ -47,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
 	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
 	_test_the_city_stands_one_lamp_for_each_the_map_holds(t)
+	_test_she_walks_through_no_solid_tile_beside_her_door(t)
 	await _test_the_scarred_building_shows_burnt(t)
 
 ## A dawn re-dresses the city's ground and closures and rebuilds no building: every building the
@@ -103,6 +105,44 @@ func _test_every_building_stands_among_the_entities_at_its_south_edge(t: TestRun
 			and DrawnOrder.is_over(door, behind),
 			"her street door stands on the edge of the building behind it and is drawn over its wall")
 	city.free()
+
+## **Every solid tile of her block has a building's body over it**, on the game's sizes and on blocks deep enough for
+## houses of four and of six rows, where the two pieces beside her doorstep are too shallow for a house and the map
+## calls them front yards (`CityMap.front_yard_lots()`). The map's tile stops nobody: she moves against bodies, so a
+## solid tile with none is a wall she walks through beside her own door.
+func _test_she_walks_through_no_solid_tile_beside_her_door(t: TestRunner) -> void:
+	for asked: Dictionary in [{}, {"block": "10x12", "house-rows": "4"}, {"block": "10x14", "house-rows": "6"}]:
+		var lattice := Lattices.asked_for(asked)
+		var map := CityGenerator.generate(4242, lattice)
+		var city: City = RunCity.new_city(CITY_SCENE)
+		t.add_child(city)
+		RunCity.build(city, RunCity.started_run(RUN_SEED), map)
+		var bodies: Array[Rect2] = []
+		for building: Building in city.buildings():
+			if building.is_on_home_block():
+				bodies.append(_body_of(building))
+		var solid := 0
+		var open: Array[Vector2i] = []
+		for tile in map.rect_tiles(lattice.block_rect(map.home_block_coordinate())):
+			if map.is_walkable(tile) or map.home_tile_rect().has_point(tile):
+				continue
+			solid += 1
+			var middle := map.tile_to_world(tile)
+			if not bodies.any(func(body: Rect2) -> bool: return body.has_point(middle)):
+				open.append(tile)
+		var yards := map.front_yard_lots().size()
+		t.check(solid > 0 and open.is_empty(), "%s: a body stands on each of the %d solid tiles round her door, none on %s"
+				% [asked, solid, open])
+		t.check(yards == (0 if asked.is_empty() else 2), "%s: %d of the pieces beside it are front yards" % [asked, yards])
+		city.free()
+
+## The ground `building`'s body covers.
+func _body_of(building: Building) -> Rect2:
+	for child in building.get_children():
+		if child is CollisionShape2D:
+			var held := child as CollisionShape2D
+			return held.global_transform * held.shape.get_rect()
+	return Rect2()
 
 ## One `FixtureSprite` among the y-sorted entities for each lamp the map's owner holds, at its place, and no
 ## other.

@@ -73,7 +73,7 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 
 The lattice is one object in the game; the record golden-pelican-busy-rabbit says how it was built.
 
-- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four counts in `Tuning` (`BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2, and 3 and a block of 10 after pull request G) and four widths in px (the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
+- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from the city's sizes (`CitySizes`, whose defaults are `Tuning`'s: a block of 8 tiles, sidewalks and roads of 2, and a road of 3 up the screen and a block of 10 after pull request G; and four widths in px, the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
   bands, its road band, the lanes, the curbs.
 - It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
