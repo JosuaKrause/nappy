@@ -546,7 +546,7 @@ const CHANDELIER_OFFSET := Vector2i(-1, -1)
 ## A chandelier beside each hallway midpoint. The lobby's entrance has the same central column, so its
 ## chandelier would overlap the barricade that needs to read as the closed main way out.
 func _add_chandeliers() -> void:
-	for id: String in ["hallway_third", "hallway_second", "hallway_first"]:
+	for id: String in ["hallway_second", "hallway_first"]:
 		if not _map.has_waypoint(id):
 			continue
 		var chandelier := Sprite2D.new()

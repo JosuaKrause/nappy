@@ -29,18 +29,16 @@ extends RefCounted
 ## stair and the exit at the top.
 
 const _SLOT_STRIDE := 64
-const _HALLWAY_THIRD_ORIGIN := Vector2i(0 * _SLOT_STRIDE, 0)
+const _HALLWAY_SECOND_ORIGIN := Vector2i(0 * _SLOT_STRIDE, 0)
 const _STAIRWELL_LEFT_ORIGIN := Vector2i(1 * _SLOT_STRIDE, 0)
 const _STAIRWELL_RIGHT_ORIGIN := Vector2i(2 * _SLOT_STRIDE, 0)
-const _HALLWAY_SECOND_ORIGIN := Vector2i(3 * _SLOT_STRIDE, 0)
-const _HALLWAY_FIRST_ORIGIN := Vector2i(4 * _SLOT_STRIDE, 0)
-const _LOBBY_ORIGIN := Vector2i(5 * _SLOT_STRIDE, 0)
-const _BASEMENT_ORIGIN := Vector2i(6 * _SLOT_STRIDE, 0)
+const _HALLWAY_FIRST_ORIGIN := Vector2i(3 * _SLOT_STRIDE, 0)
+const _LOBBY_ORIGIN := Vector2i(4 * _SLOT_STRIDE, 0)
+const _BASEMENT_ORIGIN := Vector2i(5 * _SLOT_STRIDE, 0)
 
 ## The part each slot holds, in slot order — the same order as the `_ORIGIN`s above.
 const _SLOT_PARTS: Array[String] = [
-	"hallway_third", "stairwell_left", "stairwell_right", "hallway_second", "hallway_first",
-	"lobby", "basement",
+	"hallway_second", "stairwell_left", "stairwell_right", "hallway_first", "lobby", "basement",
 ]
 
 ## Which part `tile` belongs to, or `""` for a tile in no slot. By slot rather than by looking the
@@ -55,14 +53,13 @@ static func part_at(tile: Vector2i) -> String:
 
 static func build() -> InteriorMapPlan:
 	var f := InteriorMapPlan.new()
-	_build_hallway(f, "hallway_third", _HALLWAY_THIRD_ORIGIN, true)
-	_build_hallway(f, "hallway_second", _HALLWAY_SECOND_ORIGIN, false)
+	_build_hallway(f, "hallway_second", _HALLWAY_SECOND_ORIGIN, true)
 	_build_hallway(f, "hallway_first", _HALLWAY_FIRST_ORIGIN, false)
 	_build_stairwell(f, "left", _STAIRWELL_LEFT_ORIGIN)
 	_build_stairwell(f, "right", _STAIRWELL_RIGHT_ORIGIN)
 	_build_lobby(f, _LOBBY_ORIGIN)
 	_build_basement(f, _BASEMENT_ORIGIN)
-	f.start_on(f.waypoint("hallway_third"))
+	f.start_on(f.waypoint("hallway_second"))
 	_mark_diagonal_clearances(f)
 	f.finish()
 	return f
@@ -182,23 +179,15 @@ const STAIRWELL_ROWS: Array[String] = [
 	".DTMC.....",
 	".FMC......",
 	".FC.......",
-	".Ft.......",
-	".Fmt......",
-	".bcmt.....",
-	"...cmt....",
-	"....cmt...",
-	".....cmtD.",
-	"......cmF.",
-	".......cF.",
 ]
-const STAIRWELL_SIZE := Vector2i(10, 26)
+const STAIRWELL_SIZE := Vector2i(10, 18)
 ## Every named landing waypoint is the first level `F` below its door, local to the grammar.
 const STAIRWELL_TOP_LANDING_LOCAL := Vector2i(1, 2)
 
 ## Top to bottom. The last has no flights of its own — it is the shaft's own floor, and its door
 ## leads to the lobby rather than to a hallway.
-const _STAIRWELL_LANDINGS: Array[String] = ["landing_third", "landing_second", "landing_first", "landing_lobby"]
-const _STAIRWELL_HALLWAYS: Array[String] = ["hallway_third", "hallway_second", "hallway_first"]
+const _STAIRWELL_LANDINGS: Array[String] = ["landing_second", "landing_first", "landing_lobby"]
+const _STAIRWELL_HALLWAYS: Array[String] = ["hallway_second", "hallway_first"]
 
 static func _build_stairwell(f: InteriorMapPlan, side: String, origin: Vector2i) -> void:
 	var part_id := "stairwell_%s" % side

@@ -1284,12 +1284,10 @@ static func _escape_part_for(raw: String) -> String:
 			return "lobby"
 		"basement":
 			return "basement"
-		"floor:2":
-			return "hallway_second"
 		"floor:1":
 			return "hallway_first"
 		_:
-			return "hallway_third"
+			return "hallway_second"
 
 ## `--route`'s walker (`RouteRig`, `src/dev/route_rig.gd`) on the city as it stands, started afresh
 ## by every `day_planned` from here on. `resistance` is null in the escape, which has no subquest.

@@ -81,7 +81,7 @@ static func _place_the_fire(rows: EventCatalogue, map: InteriorMapPlan,
 ## The tile the fire stands on, or `InteriorMapPlan.NOWHERE` where the second floor's approach in the
 ## burning shaft is not walkable. What a walker keeps off to take the way past it.
 static func fire_tile(map: InteriorMapPlan) -> Vector2i:
-	var landing := map.waypoint("stairwell_%s:landing_second" % BURNING_SIDE)
+	var landing := map.waypoint("stairwell_%s:landing_first" % BURNING_SIDE)
 	var at := landing + Vector2i.DOWN
 	if landing == InteriorMapPlan.NOWHERE or not map.is_walkable(at):
 		return InteriorMapPlan.NOWHERE
