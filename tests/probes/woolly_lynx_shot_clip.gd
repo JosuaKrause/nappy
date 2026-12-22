@@ -5,7 +5,7 @@ extends RefCounted
 ## stepped out:
 ##
 ##     CLIP_SEED=7 godot --path . --resolution 1280x720 --write-movie <folder>/f.png --fixed-fps 60 \
-##             res://tests/tests.tscn -- probes/shot_clip.gd
+##             res://tests/tests.tscn -- probes/woolly_lynx_shot_clip.gd
 
 const Boot := preload("res://tests/booted_main.gd")
 const Seat := preload("res://tests/seat.gd")

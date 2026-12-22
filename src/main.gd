@@ -1559,11 +1559,10 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
 ## when the view comes back and none stands in it from when it comes into view
 ## (`Crowd.hold_new_cars_in()`); the whole city's hold takes over at the hand-over
-## (`_on_opening_shot_finished()`, then the car-free start's own). The day's events on the
-## way are shown for the shot's length and taken nothing from (`EventManager.show_along()`). A fresh run's shot is put up
-## under the morning fade (`_fade_from_the_title_to_the_park()`). The walking
-## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
-## is paused.
+## (`_on_opening_shot_finished()`, then the car-free start's own). What the day has on the way stands in the
+## picture as the camera passes, for show, and the day is not touched by it (`EventManager.show_along()`). A
+## fresh run's shot is put up under the morning fade (`_fade_from_the_title_to_the_park()`). The walking line
+## said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree is paused.
 ## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
 ## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
 ## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
