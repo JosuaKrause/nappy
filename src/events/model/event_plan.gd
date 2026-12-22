@@ -873,6 +873,28 @@ func come_where_she_stands() -> void:
 func comes_where_she_stands() -> bool:
 	return _at_her
 
+## The ground none of its instances comes on while she is on it, and how long after she has left it one
+## that fell due there comes (`stay_off()`).
+var _stays_off := Rect2()
+var _comes_after_it := 0.0
+
+## Keeps it off `area` while she is on it: an instance that comes where she stands and falls due there
+## waits, and comes `seconds` after she has left (`stays_off()`, `comes_after_it()`), the next one at its
+## own time as ever. The explosion outside, which leaves her alone on the stairs the masked man chases
+## her down.
+func stay_off(area: Rect2, seconds: float) -> void:
+	_stays_off = area
+	_comes_after_it = seconds
+
+## Whether it does not come with her standing at `at` (`stay_off()`).
+func stays_off(at: Vector2) -> bool:
+	return _stays_off.has_point(at)
+
+## Seconds after she has left the ground it stays off until an instance that fell due there comes
+## (`stay_off()`).
+func comes_after_it() -> float:
+	return _comes_after_it
+
 ## Makes each of its instances arrive `seconds` into its life (`arrives_aged()`), its first
 ## included: the explosion outside, whose notice is already over when it comes.
 func arrive_aged(seconds: float) -> void:

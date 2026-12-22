@@ -62,7 +62,7 @@ static func plan(rows: EventCatalogue, map: InteriorMapPlan,
 	_place_the_fire(rows, map, plans)
 	_place_the_masked_man(rows, map, plans)
 	_place_the_basement(rows, map, rng, plans)
-	_place_the_explosions_outside(rows, plans)
+	_place_the_explosions_outside(rows, map, plans)
 	return plans
 
 ## The fire, on the **inner** cell of the first floor's level approach in the burning shaft (the
@@ -152,17 +152,27 @@ static func _place_the_basement(rows: EventCatalogue, map: InteriorMapPlan,
 				- FINALE_CLOCKS_AHEAD, periods[i]))
 		plans.append(vent)
 
+## How long after she is off the masked man's stairs an explosion that fell due on them comes, in seconds:
+## the door's fade is over and she can see the lobby's windows light.
+const EXPLOSION_AFTER_THE_STAIRS := 1.0
+
 ## The explosions outside: every `EventCatalogue.FINALE_EXPLOSION_INTERVAL`, the first one interval in
-## less `FINALE_CLOCKS_AHEAD`, the
-## row's charge where she is with its notice over (`EventCatalogue.explosion_outside()`), and every
-## window lit as it comes.
-static func _place_the_explosions_outside(rows: EventCatalogue,
+## less `FINALE_CLOCKS_AHEAD`, the row's charge where she is with its notice over
+## (`EventCatalogue.explosion_outside()`), and every window lit as it comes. **None comes while she is on
+## the masked man's stairs**: she comes out on them to somebody running at her and has him alone to see
+## and run from, and there is no window there to say what the noise is. One that falls due then comes
+## `EXPLOSION_AFTER_THE_STAIRS` after she has left them.
+static func _place_the_explosions_outside(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
 	var row := rows.explosion_outside()
 	var bang := EventPlan.new(row, Vector2.INF)
 	bang.come_where_she_stands()
 	bang.come_first_in(row.comes_again_every() - FINALE_CLOCKS_AHEAD)
 	bang.arrive_aged(row.telegraphs_for())
+	var top := map.waypoint("stairwell_%s" % PURSUED_SIDE)
+	if top != InteriorMapPlan.NOWHERE:
+		bang.stay_off(map.tile_rect_to_world(Rect2i(top - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL,
+				InteriorMap.STAIRWELL_SIZE)), EXPLOSION_AFTER_THE_STAIRS)
 	plans.append(bang)
 
 ## **Where each vent's floor grate lies, for the whole escape**: on each vent's own point

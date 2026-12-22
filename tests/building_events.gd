@@ -24,6 +24,7 @@ static func events_in(parent: Node, scene: InteriorScene,
 	events.setup(run)
 	var sets: Array[ExcitementSources] = [events.excitement_sources()]
 	scene.use_excitement_sources(sets)
+	scene.let_her_turn_back_while(events.is_chased)
 	events.set_meta(&"building_seed", rng.randi())
 	restart(events, scene)
 	return events

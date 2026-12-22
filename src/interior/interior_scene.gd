@@ -41,7 +41,9 @@ extends WorldContext
 ## checkpoint hut and the crowd's own door hold use — and no door fires while it holds. Standing on
 ## the tile she arrived on, or stepping off it and straight back within the latch's radius, costs
 ## her nothing; leaving that radius clears it and every door, including the one she came through,
-## can take her again.
+## can take her again. **With somebody after her the door takes her back at once**
+## (`let_her_turn_back_while()`): a player who comes out, sees him and turns round is not caught at a door
+## that ignores her.
 
 ## **The meter does not fall in the escape's basement** *(inbox #765 in minty-lemur: "let's not replenish the meter
 ## in the basement it's a tense situation")*: walking there earns no decay, awake or asleep, so a
@@ -160,10 +162,12 @@ var _entities: Node2D
 var _collision: Node2D
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
-## True from the first fade-to-black frame to the last fade-from-black frame of a transition, so
-## `process_player()` cannot fire a second one out from under the first while the teleport in the
-## middle of it is still in flight.
+## True from the first fade-to-black frame of a transition until she is put down, so
+## `process_player()` cannot fire a second one out from under the first while the teleport is still in
+## flight. While the black lifts again she walks, and the latch below is what keeps the door shut.
 var _transitioning := false
+## The fade running now or last, stopped where the next one starts from (`_fade_to_black()`).
+var _fade: Tween = null
 ## Armed on every arrival through a door, centred on that door's own tile — see this class's own
 ## doc for why that is what lets the arrival tile and the trigger tile be the same tile. Updated
 ## every `process_player()` call; no door fires while it holds.
@@ -173,6 +177,13 @@ var _door_release_latch := ReleaseLatch.new()
 ## (`Tuning.PLAYER_BODY_RADIUS`, 14px), so a step that only grazes the tile's edge still counts as
 ## staying rather than as leaving and re-entering.
 const _DOOR_RELEASE_RADIUS := TILE * 1.5
+## Whether somebody is after her (`let_her_turn_back_while()`); invalid for nobody ever.
+var _is_chased := Callable()
+## Whether she has been off the tile of the door she last came through since it put her down.
+var _has_left_the_doorway := false
+## How far off its tile's middle, toward its opening, she stands to be going back in at a door she has not
+## left yet, in px: pressed against the wall behind it she is 2px off.
+const _GOING_BACK_IN := 1.0
 
 ## The building's map (`InteriorMapPlan`), built by `build()`; null before the scene is first
 ## built.
@@ -673,31 +684,56 @@ func decay_multiplier(world_position: Vector2) -> float:
 func process_player(player: Node2D, _delta: float) -> void:
 	modulate = _lighting_at(_map.world_to_tile(player.global_position))
 	_door_release_latch.update(player.global_position)
-	if _transitioning or _door_release_latch.holds():
-		return
 	var tile := _map.world_to_tile(player.global_position)
 	var result := _map.transition_at(tile)
 	if result.is_empty():
+		_has_left_the_doorway = true
+		return
+	if _transitioning:
+		return
+	if _door_release_latch.holds() \
+			and not (result["kind"] == "door" and _turns_back_in(result["door"], player.global_position)):
 		return
 	if result["kind"] == "door":
 		_start_door_transition(result["door"])
 	else:
 		_start_exit()
 
+## **Hands in whether somebody is after her** (`EventManager.is_chased()`), a `func() -> bool`: while he is,
+## the door she has just come out of takes her back as soon as she turns to it, rather than once she has been
+## `_DOOR_RELEASE_RADIUS` away. `main` hands it with the building's events.
+func let_her_turn_back_while(is_chased: Callable) -> void:
+	_is_chased = is_chased
+
+## Whether she, at `at` on `door`'s tile before the latch has let go, is going back in with somebody after
+## her: she has stepped off it and back on, or has not left it and presses into its opening, behind her as
+## she comes out. Standing where she was put down is neither.
+func _turns_back_in(door: InteriorMapPlan.Door, at: Vector2) -> bool:
+	if not _is_chased.is_valid() or not _is_chased.call():
+		return false
+	var opening := Vector2.DOWN if _is_edge_threshold(door.id) else Vector2.UP
+	return _has_left_the_doorway or (at - _map.tile_to_world(door.tile)).dot(opening) > _GOING_BACK_IN
+
 func _start_door_transition(door: InteriorMapPlan.Door) -> void:
 	_transitioning = true
 	var target_door: String = door.target_door
-	var tween := create_tween()
-	tween.tween_property(_fade_rect, "modulate:a", 1.0, FADE_SECONDS)
-	tween.tween_callback(func() -> void: _teleport_to_door(target_door))
-	tween.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
-	tween.tween_callback(func() -> void: _transitioning = false)
+	_fade_to_black()
+	_fade.tween_callback(func() -> void:
+			_teleport_to_door(target_door)
+			_transitioning = false)
+	_fade.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
 
 func _start_exit() -> void:
 	_transitioning = true
-	var tween := create_tween()
-	tween.tween_property(_fade_rect, "modulate:a", 1.0, FADE_SECONDS)
-	tween.tween_callback(func() -> void: exit_requested.emit())
+	_fade_to_black()
+	_fade.tween_callback(func() -> void: exit_requested.emit())
+
+## Starts a new fade (`_fade`) with the way to black, from however dark the last one had left the screen.
+func _fade_to_black() -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_fade_rect, "modulate:a", 1.0, FADE_SECONDS)
 
 ## Lifts the black the service exit left over the screen, once whoever listened to
 ## `exit_requested` has finished building whatever is behind it. **The exit's own tween stops at
@@ -707,13 +743,16 @@ func _start_exit() -> void:
 ##
 ## Also the way back in after a lost section: she is put at the hallway's own start, and a fade
 ## rect left opaque from a transition that was interrupted would leave the retry playing behind a
-## black screen.
+## black screen. A door's fade still running goes with it, so that a door she was caught in does not
+## carry her off after the retry has put her at the start.
 func clear_fade() -> void:
 	_transitioning = false
+	if _fade != null:
+		_fade.kill()
 	if _fade_rect.modulate.a <= 0.0:
 		return
-	var tween := create_tween()
-	tween.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
+	_fade = create_tween()
+	_fade.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
 
 ## Takes the building's wall blockers out of the physics space for good, once she has walked out
 ## into the city. **The building shares the city's space and its coordinates:** both are laid out
@@ -757,6 +796,7 @@ func _teleport_to_door(door_id: String) -> void:
 	var door := _map.door(door_id)
 	var at := _map.tile_to_world(door.tile)
 	_door_release_latch.arm(at, _DOOR_RELEASE_RADIUS)
+	_has_left_the_doorway = false
 	# Under the black, so the part she arrives in is never seen in the light of the one she left.
 	modulate = _lighting_at(door.tile)
 	arrived_through_a_door.emit(at, Vector2.UP)

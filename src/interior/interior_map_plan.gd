@@ -83,6 +83,9 @@ var _grid := PackedByteArray()
 ## (`blocker_outline()`), as the part of it that stays solid, in world space: what a line through the
 ## cell meets (`_ground_stops()`). Built by `finish()`.
 var _cut_cells := {}
+## The wedge between the flight that comes down to a landing and the flight that leaves it, by its solid
+## tile, as the slope of the flight down (`slope_dir_at()`). Built by `finish()`.
+var _wedges: Dictionary[Vector2i, int] = {}
 
 ## Whether a walker may stand here. **The rubble is asked first**, since its cells carry ordinary
 ## walkable floor and are closed by the collapse rather than by the kind painted under it.
@@ -226,11 +229,15 @@ func finish() -> void:
 		if in_bounds(tile) and is_walkable(tile):
 			_grid[tile.y * _size.x + tile.x] = 1
 	_cut_cells.clear()
+	_wedges.clear()
 	var bands := flight_bands()
 	for band: Dictionary in bands:
 		for tile: Vector2i in band["cells"]:
 			if _cut_cells.has(tile):
 				continue
+			var down := _flight_down_beside(tile, bands)
+			if down != 0:
+				_wedges[tile] = down
 			var outline := blocker_outline(tile, bands)
 			if outline.is_empty():
 				continue
@@ -322,19 +329,26 @@ func _one_wide(tile: Vector2i, across: Vector2i) -> bool:
 ## slope (`InteriorTile.flight_direction()`). Off a flight, a landing tile included, she walks the
 ## way she presses (inbox #782 in minty-lemur).
 ##
+## **Past the landing's edge, between the flight up and the flight down, she is on the flight down**
+## (`_wedges`): the point of the wedge between them is cut off (`blocker_outline()`), and her centre is
+## over the wedge's tile only there. So a press to that side takes her down the stairs she is at,
+## whatever its angle, and never holds her against the wedge.
+##
 ## Overrides WorldMap.slope_dir_at.
 func slope_dir_at(world_position: Vector2) -> int:
-	return InteriorTile.flight_direction(_tiles.get(world_to_tile(world_position),
-			InteriorTile.Kind.NONE))
+	var tile := world_to_tile(world_position)
+	if _wedges.has(tile):
+		return _wedges[tile]
+	return InteriorTile.flight_direction(floor_kind_at(tile))
 
-## **Two degrees, so that only a press straight into a wall stops her.** A landing is one tile wide
-## between a flight up and a flight down, and she comes to it with somebody after her: a stick held
-## almost down on its lowest row, or almost level at the wedge between the flights
-## (`blocker_outline()`), takes her along onto the flight it leans to.
+## **Five degrees, for the engine's fifteen: only a press all but straight into a wall stops her.** She
+## runs down a landing with somebody after her, and a stick a little off straight down at its foot takes
+## her along onto the flight it leans to. A press straight into a wall holds her still, a thumb's tremble
+## included.
 ##
 ## Overrides WorldMap.goes_along_a_wall_from.
 func goes_along_a_wall_from() -> float:
-	return deg_to_rad(2.0)
+	return deg_to_rad(5.0)
 
 # ------------------------------------------------------------------ the footprint ---
 
@@ -381,10 +395,10 @@ func footprint() -> Rect2i:
 ## descending-west flight is the mirror, `-x - y`. One unit is 22.6px across the slope.
 const FLIGHT_HALF_WIDTH := 1.125
 
-## How far the face of the wedge between two flights leans from upright, in radians (20 degrees): its
-## top nearest the landing, so a level press against it slides her down to the flight down
-## (`blocker_outline()`).
-const WEDGE_FACE_LEAN := 0.35
+## How far short of the landing the point of the wedge between two flights is cut off, in tiles
+## (`blocker_outline()`): her body's radius and a pixel and a half more, so that wherever she comes against
+## the wedge her centre is past the landing's edge, where the flight down has her (`slope_dir_at()`).
+const _WEDGE_SHORT_OF_THE_LANDING := (Tuning.PLAYER_BODY_RADIUS + 1.5) / Tuning.TILE_SIZE
 
 ## Every flight in the building as `{normal, centre, cells}`: `normal` is `(slope, -1)`, `centre`
 ## the mean of `normal · cell centre` over the flight's cells, and `cells` the solid cells beside it
@@ -426,21 +440,16 @@ func flight_bands() -> Array[Dictionary]:
 ## flight's band, keeping the side of the band its own centre is on.
 ##
 ## **The wedge between two flights that meet at a landing has no point.** Its two faces are square to
-## the two diagonals a player holds on that landing, so with a point at the landing's edge a press down
-## and left from the row above the flight down would run straight into the upper face, and she would stand
-## still against it beside the stairs she is pressing toward. Off a stair she goes the way she presses
-## (inbox #782 in minty-lemur), so it is the wall that gives and not the press: the point is cut off by a
-## face that starts at the wedge's top, her body's radius short of the landing, and leans away below it
-## (`WEDGE_FACE_LEAN`). Any press toward it from the landing's rows beside it slides her down it, onto the
-## flight down; from the row above it she is on the flight up before she is at it. Her centre goes past
-## the landing's edge by a quarter of a tile at most.
+## the two diagonals a player holds on that landing, so against a point at the landing's edge a press down
+## and left from the row above the flight down would stand still beside the stairs it is for. Off a stair
+## she goes the way she presses (inbox #782 in minty-lemur), so it is the wall that gives and not the
+## press: the point is cut off upright, `_WEDGE_SHORT_OF_THE_LANDING`, and with her centre just past the
+## landing's edge she is walking down (`slope_dir_at()`).
 func blocker_outline(tile: Vector2i, bands: Array[Dictionary]) -> PackedVector2Array:
 	var corners := PackedVector2Array([Vector2(tile), Vector2(tile) + Vector2(1, 0),
 			Vector2(tile) + Vector2(1, 1), Vector2(tile) + Vector2(0, 1)])
 	var outline := corners
 	var cut := false
-	# The ways out of the blocker through the faces its flights cut, added up.
-	var faces := Vector2.ZERO
 	for band: Dictionary in bands:
 		if not (band["cells"] as Dictionary).has(tile):
 			continue
@@ -449,21 +458,37 @@ func blocker_outline(tile: Vector2i, bands: Array[Dictionary]) -> PackedVector2A
 		var side := signf(normal.dot(Vector2(tile) + Vector2(0.5, 0.5)) - centre)
 		# Kept: `side * (normal · p) >= side * centre + FLIGHT_HALF_WIDTH`.
 		outline = clip_to_half_plane(outline, normal * side, side * centre + FLIGHT_HALF_WIDTH)
-		faces -= normal * side
 		cut = true
-	# A wedge between two flights: the two faces' ways out add up to a level one, toward the landing.
-	if faces.x != 0.0 and is_zero_approx(faces.y):
-		var way := signf(faces.x)
-		var landing := tile.x + (1.0 if way > 0.0 else 0.0)
-		var head := Vector2(landing - way * Tuning.PLAYER_BODY_RADIUS / Tuning.TILE_SIZE, tile.y)
-		var inward := Vector2(-way, 0.0).rotated(way * WEDGE_FACE_LEAN)
-		outline = clip_to_half_plane(outline, inward, inward.dot(head))
+	if _flight_down_beside(tile, bands) != 0:
+		var way := 1.0 if floor_kind_at(tile + Vector2i.RIGHT) == InteriorTile.Kind.STAIRWELL_FLOOR else -1.0
+		var face := tile.x + 0.5 + way * (0.5 - _WEDGE_SHORT_OF_THE_LANDING)
+		outline = clip_to_half_plane(outline, Vector2(-way, 0.0), -way * face)
 	if not cut or outline == corners:
 		return PackedVector2Array()
 	var local := PackedVector2Array()
 	for point in outline:
 		local.append((point - Vector2(tile) - Vector2(0.5, 0.5)) * Tuning.TILE_SIZE)
 	return local
+
+## The slope of the flight down where solid `tile` is the wedge between it and the flight that comes down
+## to the same landing, or 0 for every other tile: beside the landing, with a flight above it and one below.
+func _flight_down_beside(tile: Vector2i, bands: Array[Dictionary]) -> int:
+	if floor_kind_at(tile + Vector2i.RIGHT) != InteriorTile.Kind.STAIRWELL_FLOOR \
+			and floor_kind_at(tile + Vector2i.LEFT) != InteriorTile.Kind.STAIRWELL_FLOOR:
+		return 0
+	var above := 0
+	var below := 0
+	for band: Dictionary in bands:
+		if not (band["cells"] as Dictionary).has(tile):
+			continue
+		var normal: Vector2 = band["normal"]
+		var centre: float = band["centre"]
+		# `normal` points up the screen, so a tile past the band's centre line lies above the flight.
+		if normal.dot(Vector2(tile) + Vector2(0.5, 0.5)) > centre:
+			below = int(normal.x)
+		else:
+			above = int(normal.x)
+	return below if above != 0 else 0
 
 ## The part of convex `polygon` where `normal · p >= limit` (Sutherland–Hodgman against one line).
 static func clip_to_half_plane(polygon: PackedVector2Array, normal: Vector2, limit: float

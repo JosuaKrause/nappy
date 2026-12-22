@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_basement_entry_is_a_straight_level_stair(t)
 	await _test_a_rig_walks_both_stairwells_from_her_door_to_the_exit(t)
 	await _test_a_door_release_latch_keeps_a_door_from_retaking_her(t)
+	await _test_a_door_takes_her_back_at_once_while_she_is_chased(t)
 	_test_the_rubble_shuts_the_top_floor_off_its_right_stairwell(t)
 	_test_the_fire_closes_one_stairwell_and_leaves_the_other(t)
 	_test_the_fire_stands_on_the_first_floor_and_the_walk_is_left_then_right(t)
@@ -961,6 +962,52 @@ func _test_a_door_release_latch_keeps_a_door_from_retaking_her(t: TestRunner) ->
 	t.check(await _fires_a_transition(t, scene),
 			"49px out clears the latch: returning to the door after leaving the latch's radius fires it again")
 
+	player.free()
+	scene.free()
+
+## **With somebody after her the door she came out of takes her back at once**
+## (`InteriorScene.let_her_turn_back_while()`): pressed into its opening, or stepped off and back on, and
+## under the fade as well as after it. Standing where it put her down starts nothing, and with nobody
+## after her the same turn is the latch's to hold. `player` is a stand-in, as in the latch's own test.
+func _test_a_door_takes_her_back_at_once_while_she_is_chased(t: TestRunner) -> void:
+	var scene := InteriorScene.new()
+	t.add_child(scene)
+	var map := scene.map()
+	var player := Node2D.new()
+	t.add_child(player)
+	var arrived := {"at": Vector2.INF}
+	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2) -> void:
+		player.global_position = at
+		arrived["at"] = at)
+	var chased := {"now": false}
+	scene.let_her_turn_back_while(func() -> bool: return chased["now"])
+	var hallway := map.tile_to_world(map.door("hallway_first:right").tile)
+	var stairs := map.tile_to_world(map.door("stairwell_right:landing_first").tile)
+	var into_the_opening := stairs + Vector2(0.0, -2.0)
+	for case: Array in [
+			[true, [into_the_opening] as Array[Vector2], true, "chased and pressed into the opening"],
+			[true, [stairs + Vector2(0.0, InteriorScene.TILE), stairs] as Array[Vector2], true,
+					"chased, a tile off and back on"],
+			[true, [stairs] as Array[Vector2], false, "chased and standing where she was put down"],
+			[false, [into_the_opening] as Array[Vector2], false, "pressed into the opening with nobody after her"]]:
+		chased["now"] = false
+		arrived["at"] = Vector2.INF
+		player.global_position = hallway + Vector2(-InteriorScene.TILE * 2.0, 0.0)
+		scene.process_player(player, 0.0)
+		player.global_position = hallway
+		scene.process_player(player, 0.0)
+		# Put down on the stairs, and the black still over the screen.
+		while arrived["at"] != stairs:
+			await t.get_tree().process_frame
+		arrived["at"] = Vector2.INF
+		chased["now"] = case[0]
+		for at: Vector2 in case[1]:
+			player.global_position = at
+			scene.process_player(player, 0.0)
+		await _let_the_fade_run(t)
+		t.check((arrived["at"] == hallway) == case[2],
+				"%s: %s" % [case[3], "back in the hallway" if case[2] else "the door stays shut"])
+		await _let_the_fade_run(t)
 	player.free()
 	scene.free()
 

@@ -1,13 +1,13 @@
 extends RefCounted
 ## `BuildingPlan`, what the escape's building places and where: the mouse on the basement's walk,
-## early on it, the three steam vents each coming first before their own period is out, and the masked
-## man, how far from her door his start is.
+## early on it, the three steam vents each coming first before their own period is out, the masked man, how
+## far from her door his start is, and the explosions outside, which stay off his stairs.
 ##
 ## The map is a stand-in for `InteriorMapPlan` (`Map`) that answers the questions the plan asks of
 ## it, with the basement's walk and vent sites as the case sets them: the placement is what is checked,
-## not the building's geometry (`tests/test_interior.gd`). **The masked man's case reads the real
-## building** (`InteriorMap.build()`, a plan with no scene), since what it holds is that a distance the
-## catalogue states is the one the layout has. The catalogue is the game's own rows, which are data.
+## not the building's geometry (`tests/test_interior.gd`). **The masked man's case and the
+## explosions' read the real building** (`InteriorMap.build()`, a plan with no scene), since what they hold
+## is that a distance the catalogue states is the one the layout has, and which ground is his stairs. The catalogue is the game's own rows, which are data.
 
 ## The basement's walk, a straight line of nine tiles.
 const WALK_LENGTH := 9
@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 	_test_the_mouse_stands_on_the_basement_walk_short_of_its_middle(t)
 	_test_the_vents_come_first_before_their_own_periods_are_out(t)
 	_test_the_masked_mans_warning_is_counted_from_where_he_starts(t)
+	_test_no_explosion_comes_on_the_masked_mans_stairs(t)
 
 func _map() -> Map:
 	var map := Map.new()
@@ -121,3 +122,25 @@ func _test_the_masked_mans_warning_is_counted_from_where_he_starts(t: TestRunner
 	t.check(absf(far - men[0].sets_off_within()) < 1.0,
 			"he starts %.0fpx from where she comes out, as his row says (%.0fpx)"
 			% [far, men[0].sets_off_within()])
+
+## No explosion comes while she is on the stairs the masked man chases her down (`EventPlan.stays_off()`):
+## anywhere she may stand on them, and nowhere else in the building.
+func _test_no_explosion_comes_on_the_masked_mans_stairs(t: TestRunner) -> void:
+	var map := InteriorMap.build()
+	var bang: EventPlan = null
+	for plan in _plans(map):
+		if plan.comes_where_she_stands():
+			bang = plan
+	t.check(bang != null, "the building plans the explosions outside")
+	if bang == null:
+		return
+	var his := "stairwell_%s" % BuildingPlan.PURSUED_SIDE
+	var wrong := 0
+	var asked := 0
+	for tile: Vector2i in map.floor_tiles():
+		if not map.is_walkable(tile):
+			continue
+		asked += 1
+		if bang.stays_off(map.tile_to_world(tile)) != (InteriorMap.part_at(tile) == his):
+			wrong += 1
+	t.check(asked > 0 and wrong == 0, "it stays off his stairs and nothing else (%d of %d tiles wrong)" % [wrong, asked])

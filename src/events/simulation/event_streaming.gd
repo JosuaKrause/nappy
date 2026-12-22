@@ -39,6 +39,9 @@ class StreamedPlan:
 	## Seconds until the plan's instance next comes; nothing streams it in before then. 0 for a
 	## plan whose instance may be in the world now, which is every plan that does not come again.
 	var comes_in := 0.0
+	## Seconds one that fell due on ground its plan stays off (`EventPlan.stay_off()`) still waits, set
+	## for as long as she is on that ground and run down once she has left it. 0 for none waiting.
+	var waits_off_it := 0.0
 
 ## What streaming keeps of each plan it has streamed in or that comes again. A plan without an entry
 ## is not in the world and waits for nothing.
@@ -485,6 +488,14 @@ func bring_back_what_repeats(delta: float) -> void:
 			continue
 		entry.comes_in -= delta
 		if entry.live != null or entry.comes_in > 0.0:
+			continue
+		# Its own clock runs on while it waits, so the one after it comes when it would have.
+		if plan.comes_where_she_stands() and world.has_player() \
+				and plan.stays_off(world.player().global_position):
+			entry.waits_off_it = plan.comes_after_it()
+			continue
+		if entry.waits_off_it > 0.0:
+			entry.waits_off_it -= delta
 			continue
 		entry.comes_in += plan.comes_again_every()
 		if plan.comes_where_she_stands():

@@ -49,6 +49,9 @@ func run(t: TestRunner) -> void:
 		_test_an_ambient_row_that_has_run_stays_spent,
 		_test_a_running_event_comes_back_where_it_got_to,
 		_test_a_streamed_pursuer_resumes_the_chase,
+		_test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it,
+		_test_she_is_chased_while_one_sent_at_her_is_near,
+		_test_one_let_go_of_for_a_fresh_one_ends_its_charge_once,
 		_test_a_walk_starts_with_nobody_told_where_she_is,
 		_test_a_row_warned_down_her_line_arrives_at_its_own_intensity,
 		_test_the_first_dog_of_the_run_day_is_the_lesson,
@@ -984,6 +987,112 @@ func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 				"streamed back in through EventManager it is still chasing, not waiting")
 		t.close_to(_live(plan).save().noticed_at(), noticed_at_before,
 				"and the notice kept the start it was carried with rather than restarting at it", 0.05)
+
+## **An explosion outside that falls due on ground it stays off waits for her to leave it**
+## (`EventPlan.stay_off()`): none while she is on it, however long, one its stated wait after she has
+## left, where she then is, and the next at its own time as if the first had not waited.
+func _test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it(t: TestRunner) -> void:
+	const FIRST := 0.2
+	const EVERY := 3.0
+	const AFTER := 0.5
+	const ON_IT := 1.0
+	var here := CrowdLanes.arterial_pavement(_stage.map())
+	var her := _her_at(t, here)
+	var row := Shipped.rows().explosion_outside()
+	var bang := EventPlan.new(row, Vector2.INF)
+	bang.come_where_she_stands()
+	bang.come_first_in(FIRST)
+	bang.come_again_every(EVERY)
+	bang.arrive_aged(row.telegraphs_for())
+	bang.stay_off(Rect2(here, Vector2.ZERO).grow(50.0), AFTER)
+	_stage.events().start_recipe([bang] as Array[EventPlan], DaySpec.for_day(1), 1, here)
+	var step := 1.0 / Engine.physics_ticks_per_second
+	var came: Array[float] = []
+	var at: Array[Vector2] = []
+	var watch := func(ticks: int) -> bool:
+		if is_equal_approx(ticks * step, ON_IT):
+			her.global_position = here + Vector2(0.0, 200.0)
+		var live := _stage.events().event_of(bang)
+		if live != null and (came.is_empty() or ticks * step - came[-1] > 1.0):
+			came.append(ticks * step)
+			at.append(live.global_position)
+		return false
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(FIRST + EVERY + 0.5), PhysicsTicks.FASTER, watch)
+	t.check(came.size() == 2, "two come in the time, the one that waited and the next (%s)" % [came])
+	if came.size() == 2:
+		t.check(came[0] >= ON_IT + AFTER and came[0] < ON_IT + AFTER + 0.2 and at[0] == her.global_position,
+				"the first %.1fs after she has left the ground, where she is by then (at %.2fs)" % [AFTER, came[0]])
+		t.close_to(came[1], FIRST + EVERY, "and the next at its own time", 0.1)
+	_stage.events().use_player(null)
+	her.free()
+
+## **She is chased while one sent at her from out of her sight is near enough to be watched**
+## (`EventManager.is_chased()`): the masked man running at her, and nobody once she is far from him, as
+## through a door, or once he is gone.
+func _test_she_is_chased_while_one_sent_at_her_is_near(t: TestRunner) -> void:
+	var here := CrowdLanes.arterial_pavement(_stage.map())
+	var her := _her_at(t, here)
+	_stage.events().start_recipe([] as Array[EventPlan], DaySpec.for_day(1), 1, here)
+	t.check(not _stage.events().is_chased(), "with nobody in the world she is not chased")
+	var row := Shipped.rows().by_id("masked_pursuer")
+	var man := _stage.events().spawn_warned(row,
+			PackedVector2Array([here + Vector2(0.0, 200.0), here + Vector2(0.0, -200.0)]))
+	t.check(_stage.events().is_chased(), "the masked man running at her is after her")
+	her.global_position = here + Vector2(0.0, 200.0 + man.out_of_sight_beyond() + 10.0)
+	t.check(not _stage.events().is_chased(), "out of reach of being watched, he is not")
+	her.global_position = here
+	_stage.events().retire(man)
+	t.check(not _stage.events().is_chased(), "nor once he is over")
+	_stage.events().use_player(null)
+	her.free()
+
+## **One let go of so that a fresh one may come ends its charge once** (`EventStreaming.let_go_of_the_last()`):
+## her second step onto the ground that sends the masked man takes the first out of the world, his charge
+## counted outlasted and never again, and the second's is still running, cut short as the walk ends.
+func _test_one_let_go_of_for_a_fresh_one_ends_its_charge_once(t: TestRunner) -> void:
+	var here := CrowdLanes.arterial_pavement(_stage.map())
+	var beside := here + Vector2(0.0, Tuning.TILE_SIZE)
+	var row := Shipped.rows().by_id("masked_pursuer")
+	var start := here + Vector2(0.0, row.out_of_sight_beyond() + 400.0)
+	var plan := EventPlan.new(row, start, PackedVector2Array([start, start + Vector2(0.0, 300.0)]))
+	plan.come_whenever_she_steps_on(Rect2(here, Vector2.ZERO).grow(Tuning.TILE_SIZE * 0.5))
+	var counted: Array[String] = []
+	var began := func(_id: String) -> void: counted.append("chased")
+	var ended := func(_id: String, _shaken_off: bool) -> void: counted.append("outlasted")
+	var cut_short := func(_id: String) -> void: counted.append("cut short")
+	EventBus.pursuit_began.connect(began)
+	EventBus.pursuit_ended.connect(ended)
+	EventBus.pursuit_cut_short.connect(cut_short)
+	var her := _her_at(t, beside)
+	_stage.events().start_recipe([plan] as Array[EventPlan], DaySpec.for_day(1), 1, here)
+	await PhysicsTicks.pass_ticks(t, 1)
+	var men: Array[EventInstance] = []
+	for _time in 2:
+		her.global_position = here
+		await PhysicsTicks.pass_ticks(t, 2)
+		men.append(_stage.events().event_of(plan))
+		her.global_position = beside
+		await PhysicsTicks.pass_ticks(t, 2)
+	t.check(men[1] != null and men[1] != men[0], "her second step sends a fresh one")
+	t.check(counted == (["chased", "outlasted", "chased"] as Array[String]),
+			"the first's charge has ended once, outlasted (%s)" % [counted])
+	_stage.events().stand_down()
+	t.check(counted == (["chased", "outlasted", "chased", "cut short"] as Array[String]),
+			"and the walk's end cuts short only the second's (%s)" % [counted])
+	EventBus.pursuit_began.disconnect(began)
+	EventBus.pursuit_ended.disconnect(ended)
+	EventBus.pursuit_cut_short.disconnect(cut_short)
+	_stage.events().use_player(null)
+	her.free()
+
+## A stand-in for her at `at`, handed to the stage's manager: it asks only where she is.
+func _her_at(t: TestRunner, at: Vector2) -> Node2D:
+	var her := Node2D.new()
+	her.add_to_group("player")
+	t.add_child(her)
+	her.global_position = at
+	_stage.events().use_player(her)
+	return her
 
 ## **A row warned of down her line is created with its telegraph spent, at its own intensity from
 ## its first frame.** *(2026-09-20: "unleashed dog still has too little influence -- needs to be more

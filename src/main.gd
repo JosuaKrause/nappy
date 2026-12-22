@@ -1176,6 +1176,7 @@ func _build_the_escape_building() -> void:
 	_building_simulation = _simulation_builder().in_the_building(_interior, _interior.map(),
 			_interior.navigator(), _run)
 	_building_simulation.events().use_player(_player)
+	_interior.let_her_turn_back_while(_building_simulation.events().is_chased)
 	_building_simulation.events().use_view_focus(StrollerViewFocus.new(_player))
 	_hand_the_controls_cover_to_the_events()
 	_building_seed = _run.calendar().day_rng(_run.header().day(), "finale-interior").randi()

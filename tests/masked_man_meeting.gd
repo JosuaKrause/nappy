@@ -28,6 +28,9 @@ class Way:
 	var wrong_for := 0.0
 	## Seconds after she sets off at which she turns back to the door she came out of.
 	var back_after := INF
+	## The stick to hold from where she stands, in tiles of the grammar, in place of `row` and `stick`: a
+	## `func(local: Vector2) -> Vector2`. Invalid for a line that holds one stick.
+	var steers := Callable()
 
 	func _init(named: String, turns_at: int, holds: Vector2) -> void:
 		label = named
@@ -37,6 +40,7 @@ class Way:
 	## The same line, stood for and walked for before she runs.
 	func after(standing: float, walking: float) -> Way:
 		var way := Way.new(label, row, stick)
+		way.steers = steers
 		way.stands = standing
 		way.walks = walking
 		return way
@@ -71,10 +75,14 @@ static func lines() -> Array[Way]:
 		Way.new("up-left from row 11 (the slowest way)", 11, _UP_LEFT),
 	]
 
+## A stick held `degrees` below straight left.
+static func stick_at(degrees: float) -> Vector2:
+	return Vector2.LEFT.rotated(-deg_to_rad(degrees))
+
 ## The line she holds with a stick `degrees` below straight left from the row `from`.
 static func held_at(degrees: float, from: int) -> Way:
 	return Way.new("a stick %.0f degrees below left from row %d" % [degrees, from], from,
-			Vector2.LEFT.rotated(-deg_to_rad(degrees)))
+			stick_at(degrees))
 
 ## One meeting: her real body steps onto the hallway's door, the building's door carries her through its
 ## fade (`InteriorScene.process_player()`) and puts her down in the doorway on the stairs, and from there
@@ -104,7 +112,7 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 	player.set_map(map)
 	scene.add_entity(player)
 	events.use_player(player)
-	_hold(Vector2.ZERO, false)
+	hold(Vector2.ZERO, false)
 	player.reset_at(map.tile_to_world(way_in.tile + Vector2i.LEFT))
 	var met := {"outcome": "neither", "closest": INF, "at": 0.0, "seen_at": INF, "stuck": 0.0,
 			"badge_down": 0, "unseen_ticks": 0, "badge_side": 0.0, "seen_as_she_comes_out": false}
@@ -141,7 +149,7 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 	await PhysicsTicks.pass_ticks(t, MAX_TICKS, through_the_door)
 	put_down["part"] = ""
 	var state := {"turned": false, "stood": player.global_position, "still": 0.0}
-	var hold := func(at: float) -> void:
+	var steer_her := func(at: float) -> void:
 		var here := player.global_position
 		var tile := map.world_to_tile(here)
 		var local := tile - origin
@@ -160,10 +168,12 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 			stick = Vector2.RIGHT
 		elif local.x <= 1:
 			stick = Vector2.UP
+		elif way.steers.is_valid():
+			stick = way.steers.call(here / InteriorScene.TILE - Vector2(origin))
 		elif state["turned"]:
 			stick = way.stick
 		state["held"] = stick != Vector2.ZERO and local.x > 1 and at < way.stands + way.back_after
-		_hold(stick, set_off >= way.wrong_for + way.walks)
+		hold(stick, set_off >= way.wrong_for + way.walks)
 	# After each tick her step and the building's manager, which steps him and checks the catch, have run,
 	# in the tree's order.
 	var after_the_tick := func(ticks: int) -> bool:
@@ -183,19 +193,19 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 		if put_down["part"] != "":
 			met["outcome"] = "through" if put_down["part"] == "lobby" else "back"
 			return true
-		hold.call(ticks * step)
+		steer_her.call(ticks * step)
 		return false
 	var coming := BuildingEvents.live(events, "masked_pursuer")
 	if coming != null:
 		met["seen_at"] = coming.global_position.distance_to(player.global_position)
-	hold.call(0.0)
+	steer_her.call(0.0)
 	if edge:
 		await PhysicsTicks.pass_ticks(t, 1)
 		var man := BuildingEvents.live(events, "masked_pursuer")
 		met["seen_as_she_comes_out"] = man != null and _in_sight(events, man)
 	else:
 		await PhysicsTicks.pass_ticks_faster(t, MAX_TICKS, WALK_PACE, after_the_tick)
-	_hold(Vector2.ZERO, false)
+	hold(Vector2.ZERO, false)
 	if edge:
 		edge.free()
 		atlas.release(&"events")
@@ -230,7 +240,7 @@ func _watch_the_badge(edge: DangerEdge, events: EventManager, met: Dictionary) -
 		met["badge_down"] = int(met["badge_down"]) + 1
 
 ## Holds the stick at `stick`, as the joystick does (`TouchControls.set_axis()`), and the run key.
-func _hold(stick: Vector2, running: bool) -> void:
+func hold(stick: Vector2, running: bool) -> void:
 	TouchControls.set_axis(&"move_left", &"move_right", stick.x)
 	TouchControls.set_axis(&"move_up", &"move_down", stick.y)
 	if running:
