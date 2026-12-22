@@ -85,6 +85,13 @@ func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
 			return false
 	return true
 
+## The least seconds before some of her ground is where its side goes past, with her going at `going` now, whatever she
+## does (`HerGround.seconds_to_reach()`): nothing where some of it is there already. What a car that passes her at a
+## crosswalk slows down by.
+func seconds_until_beside(at: Vector2, heading: Vector2, her: HerGround, going := Vector2.ZERO) -> float:
+	var across := (at - her.middle()).dot(heading.orthogonal())
+	return her.seconds_to_reach(absf(across) - _rounding - TOUCHES_WITHIN, heading.orthogonal() * signf(across), going)
+
 ## The px between its side's way and her ground, whichever way she turns her stroller (`HerGround.reach()`): nothing
 ## where some turn of hers would touch what it drives over.
 func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:

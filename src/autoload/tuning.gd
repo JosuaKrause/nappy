@@ -222,6 +222,12 @@ const SIDEWALK_PX_ACROSS := 72
 const ROAD_PX_ACROSS := 96
 const SIDEWALK_PX_UP := 80
 const ROAD_PX_UP := 128
+## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
+## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
+## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
+## whatever can hurt her or warn her at that edge stays recognizable beside the roof. `City` is its one
+## reader and hands it to every building.
+const ROOF_REACH_PX := 16
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
@@ -239,6 +245,20 @@ const ROAD_PX_UP := 128
 ## population per corridor, the arterial index — so a change here is a change to the whole density
 ## table. **Re-measure rather than convert.**
 const CITY_BLOCKS := Vector2i(11, 11)
+
+
+# ------------------------------------------------------------- up the screen ---
+# **How a length running up the screen counts beside one running across it**: `GroundRule` is the one reader, and
+# everything else asks the rule its map hands out. A run may be given the first two by flag
+# (`RunConfig.ground_rule()`, `--up-the-screen`).
+
+## How fast whatever moves by the rule goes up and down the screen beside sideways. At 1 it goes as fast.
+const SPEEDS_UP_THE_SCREEN := 1.0
+## How far a reach goes up and down the screen beside sideways. At 1 it goes as far.
+const DISTANCES_UP_THE_SCREEN := 1.0
+## How much of its length ground running up the screen shows in the cars' pictures: the sine of the 40 degrees their
+## camera looks down. It is what the pictures are rendered from and no dial.
+const PICTURES_UP_THE_SCREEN := 0.643
 
 
 # ------------------------------------------------------------- street trees ---

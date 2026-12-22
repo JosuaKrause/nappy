@@ -136,13 +136,19 @@ code loads.
 **A car gives way at a crosswalk to somebody who plainly wants to cross there, never to somebody near it**
 (inbox #2566 in fluffy-koala): on its road, walking toward it, or standing at the curb for the first seconds
 of every turn. `CrosswalkWish` is the one answer, followed by the crowd once a tick and read by the crowd's
-cars and the events'. **It never holds a car for good for somebody who stands on the sidewalk, and it always
-holds one for somebody on the paint.** And a car that waits at the crosswalk past a junction waits before the
+cars and the events'. **It holds no car for good for somebody who stands on the sidewalk, and always one
+for somebody on the paint.** And a car that waits at the crosswalk past a junction waits before the
 box (`Crowd._waits_for_her_past_the_box()`): one car standing in a box for her locks the streets for blocks
-round it. **While the traffic has its turn, a car passes her no faster than it can stop from before she could run
-into its lane** (`CarStrategy.pass_her_at_a_crosswalk()`), and if she steps out in front of it, it stops where it is, on the
-paint too: a turn for the traffic without that pass is a hit with no fair warning.
-`tests/test_crosswalk_step_out.gd` holds it, walking and running, and `tests/probes/plush_lark_step_out.gd` asks every tick.
+round it. **While the traffic has its turn, a car passes her no faster than it can come to a stand from before she could
+touch it** (`CarStrategy.pass_her_at_a_crosswalk()`), and if she steps out in front of it, it stops where it is, on the
+paint too: a turn for the traffic without that pass is a hit with no fair warning. **Four things that pass has to count,
+each a way she was met by a moving car without it**: every angle she can step off at, since she runs along the road to
+meet the car as well as over it; all of her ground, the stroller turned to the road included (`HerGround`), and not her
+middle; the car's side until its tail is past her, and not its middle; and the pace of the tick before her step, since the
+pace it may have shrinks as she comes. Where that leaves a car no pace at all, her stroller in its way the moment she
+turns, it waits for her for as long as she stands there: the one case that holds a car for good for somebody on the
+sidewalk. `tests/test_crosswalk_step_out.gd` holds the pass, at a walk and a run, straight across and turned up to 45
+degrees either way, beside each lane; `tests/probes/plush_lark_step_out.gd` asks thousands of steps more, up to 75 degrees.
 
 **The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic on the
 spine does not give way at a zebra — what stops it is the light — so the thing standing between her

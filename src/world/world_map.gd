@@ -37,6 +37,8 @@ var _world_size := Vector2.ZERO
 var _sized_for := Vector2i.ZERO
 ## Where this map's tiles lie, asked once of its lattice (`grid()`).
 var _tile_grid: TileGrid = null
+## How a length up the screen counts beside one across it on this map (`ground_rule()`), null until asked or handed.
+var _ground_rule: GroundRule = null
 ## The size of every tile of `_tile_grid` where they are all one, zero where they differ, and negative until asked.
 var _even_side := Vector2(-1.0, -1.0)
 ## The lines between the tiles of `_tile_grid`, held by `_held_lines()`.
@@ -113,6 +115,19 @@ func grid() -> TileGrid:
 		var streets := lattice()
 		_tile_grid = streets.grid() if streets != null else TileGrid.even()
 	return _tile_grid
+
+## **How a length up the screen counts beside one across it on this map** (`GroundRule`), for whoever moves on it: its
+## lattice's on a map with streets, and on a map with none the one it was handed (`use_ground_rule()`), or the shipped
+## one.
+func ground_rule() -> GroundRule:
+	if _ground_rule == null:
+		var streets := lattice()
+		_ground_rule = streets.ground_rule() if streets != null else GroundRule.shipped()
+	return _ground_rule
+
+## Hands a map with no streets the run's ground rule, before anything moves on it: the building's, by `main`.
+func use_ground_rule(rule: GroundRule) -> void:
+	_ground_rule = rule
 
 ## The tile a world point is on.
 func world_to_tile(world_position: Vector2) -> Vector2i:

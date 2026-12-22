@@ -14,8 +14,8 @@ extends RefCounted
 ## - **walking toward a crosswalk** near it (`GiveWay.CAR_ZEBRA_WAIT_RADIUS` along the street and its own width across),
 ##   whatever the two halves say, so a car that can still stop does as soon as she turns to the road.
 ##
-## **A car that goes on past her is told she is there** (`beside()`), and passes no faster than it can stop from before she
-## could be in its way; and the moment she steps out (`is_stepping_out()`) every car that can stop does.
+## **A car that goes on past her is told she is there** (`beside()`), and passes no faster than it can stand from before she
+## could touch it; and the moment she steps out (`is_stepping_out()`) every car that can stop does.
 ##
 ## Being near is not wanting: nobody waits for her standing by a wall, a few steps along the block or going past behind.
 ## It is asked on both streets at a corner, each for itself.
@@ -112,7 +112,7 @@ func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> 
 	var to_the_road := low - into if nearer < 0 else high - into
 	var way := Vector2(to_the_road, to_the_paint)
 	var pace := velocity if vertical else Vector2(velocity.y, velocity.x)
-	var walks := pace.length() > Tuning.IDLE_SPEED_THRESHOLD
+	var walks := _map.ground_rule().travel().length(velocity) > Tuning.IDLE_SPEED_THRESHOLD
 	var heading := pace.normalized()
 	side.steps_out = walks and heading.dot(way.normalized()) >= TOWARD
 	side.wants = side.steps_out

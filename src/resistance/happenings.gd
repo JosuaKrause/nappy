@@ -96,7 +96,7 @@ var _raid_beat := PackedVector2Array()
 
 ## How long today has run, and how much of it she has spent walking rather than standing — a
 ## happening sited on her way waits for her to have chosen a way, as day 3's fire does, on the same
-## clock (`EventDirector.site_what_is_on_her_way()`: seconds at `Tuning.AHEAD_MIN_SPEED` or more).
+## clock (`EventDirector.site_what_is_on_her_way()`: seconds of going somewhere, `EventDirector.is_under_way()`).
 var _elapsed := 0.0
 var _walked := 0.0
 ## The way she is going, read off her own velocity while she moves.
@@ -211,7 +211,7 @@ func start_day(day: int, with_its_events := true) -> void:
 ## position, `Vector2.INF` with no player, and `velocity` hers.
 func tick(delta: float, her: Vector2, velocity: Vector2) -> void:
 	_elapsed += delta
-	if her != Vector2.INF and velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+	if her != Vector2.INF and EventDirector.is_under_way(_map, velocity):
 		_heading = velocity.normalized()
 		_walked += delta
 	if not _raid_vans.is_empty() and _raid.is_empty():

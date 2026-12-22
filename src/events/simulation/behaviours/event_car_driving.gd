@@ -275,9 +275,8 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 		if GiveWay.is_red(_lights, GiveWay.junction_at(index, corridor, vertical), vertical):
 			room = minf(room, box_line)
 	var her := _where.wants_to_cross_at(vertical)
-	# Somebody at the curb whose stroller, turned to the road, would reach into its way is waited for as well: it could
-	# not go past her without touching her.
-	if her == Vector2.INF and _where.is_beside_a_crosswalk(vertical) and _cannot_pass_her(at, heading):
+	# Somebody at the curb with her stroller in its way is waited for as well: it could not go past her.
+	if her == Vector2.INF and _where.is_beside_a_crosswalk(vertical) and _cannot_pass_her(at, heading, Vector2.ZERO):
 		her = _where.at()
 	var gives_way := GiveWay.owes_her_way(_map, vertical, at, her)
 	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
@@ -307,20 +306,27 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 			elif to_the_paint - nose >= 0.0 and (to_the_box >= 0.0 or _where.steps_out(vertical)):
 				room = minf(room, GiveWay.stop_line(to_the_paint))
 	# **She steps out in front of it or beside it as it goes past her**: it stands where it is, on the paint too, on the
-	# tick she walks to the road, until its tail is past her, so no step off the curb of a crosswalk is into a car that
-	# drives on. Where it could not go past her without touching her it stands short of her.
-	if room == INF and _where.is_beside_a_crosswalk(vertical) and not _touch.is_past(at, heading, _where.ground()) \
-			and GiveWay.owes_her_way(_map, vertical, at, _where.at()):
-		if _where.steps_out(vertical):
-			room = 0.0
-		elif _cannot_pass_her(at, heading):
-			room = _touch.road_until_beside(at, heading, _where.ground())
+	# tick she walks to the road or could be in its way within the next, until its tail is past her, so no step off the
+	# curb of a crosswalk is into a car that drives on. One still coming to its line stands short of it where she comes
+	# along the road to meet it.
+	if _passes_her_at_her_crosswalk(at, heading, vertical) \
+			and (_where.steps_out(vertical) or _cannot_pass_her(at, heading, _where.going())):
+		var short_of_her := _touch.road_until_beside(at, heading, _where.ground()) - Tuning.RUN_SPEED * CarStrategy.NOTICES_WITHIN
+		room = 0.0 if room == INF else minf(room, maxf(0.0, short_of_her))
 	return room
 
-## Whether some turn of hers where she stands would bring her stroller into the way of a car at `at` along `heading`
-## (`VehicleTouch.clear_beside()`).
-func _cannot_pass_her(at: Vector2, heading: Vector2) -> bool:
-	return _touch.clear_beside(at, heading, _where.ground()) <= 0.0
+## **Whether the crosswalk she is at is the one this car goes over now**: from when its nose is within that crosswalk's
+## depth of her ground, on a street that gives way, until its tail is past her. It stands on the tick it needs to, so it
+## has no reason to look further: a crosswalk further on is the stop line's to answer.
+func _passes_her_at_her_crosswalk(at: Vector2, heading: Vector2, vertical: bool) -> bool:
+	return _where.is_beside_a_crosswalk(vertical) and GiveWay.owes_her_way(_map, vertical, at, _where.at()) \
+			and not _touch.is_past(at, heading, _where.ground()) \
+			and _touch.road_until_beside(at, heading, _where.ground()) <= _map.lattice().cross_streets(vertical).sidewalk_px()
+
+## Whether her ground could be in the way of a car at `at` along `heading` before it has stood, with her going at `going`
+## now (`VehicleTouch.seconds_until_beside()`).
+func _cannot_pass_her(at: Vector2, heading: Vector2, going: Vector2) -> bool:
+	return _touch.seconds_until_beside(at, heading, _where.ground(), going) <= CarStrategy.NOTICES_WITHIN
 
 ## `seconds` of the car's travel past the touch, cut to what it can cover before the line it gives
 ## way at (`_room_to_its_line()`) and before the end of a route it stops at (`route_left()`): a

@@ -286,7 +286,6 @@ src/
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
-	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
 	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
@@ -595,6 +594,8 @@ src/
 	  set_off_watch.gd      the places that set a row off, the masked man's on the escape's stairs and
 	                         the escape city's explosions: its warning put up as she reaches its
 	                         place, and it brought in there after it, out of her sight
+	  shot_events.gd        the day's events where the opening shot's camera is and she is not: figures
+	                        for show, of plans it only reads
 	  events_ahead.gd       what the director puts in front of her while she walks: sited on her
 	                         way, owed ahead, the men a vehicle lets out, the poster tear's pursuer,
 	                         a task's mast placed after dawn and day 13's roadblock put across a
@@ -924,7 +925,10 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
-  unshortened_ground.gd   the ground before the camera shortens it up the screen, where a car's turn is a circle
+  ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
+  unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
+  her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
+  vehicle_touch.gd        what touching a vehicle does, one rule for all of them, and how far it goes before it touches her or how soon she could it
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1091,7 +1095,7 @@ onto a building part's name, with the command line taken out of it; the real `ma
 flags": "on the published site behind debug=1 we'd want some of the debug flags (like day,
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
-`?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`,
+`?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?up-the-screen=`, `?steprate=`,
 `?daylength=`,
 `?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1` and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
@@ -1486,6 +1490,15 @@ the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()`
 divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
 closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
 
+**How a length up the screen counts beside one across it is one object's, `GroundRule`** (`src/ground_rule.gd`, data
+layer): made once from the run's configuration (`RunConfig.ground_rule()`, `--up-the-screen`), held by the
+`StreetLattice` the composition root builds and handed out by the map (`WorldMap.ground_rule()`; the building's map,
+which has no streets, is handed it by `main`). A reader names what its length is of, `travel()` for what a mover
+covers, `reach()` for how far a reach goes and `drawn()` for a shape that matches a picture, and asks the `UnshortenedGround`
+it gets. `Stroller`, `WalkPlan` and `EventDirector.is_under_way()` ask the first and `CarTurn` the third; every other length under `src/` is a vector's own, and
+`tools/check_ground_lengths.py` lists each file that still has to ask, with its step, and each length that stays the
+screen's, with its reason.
+
 **The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
 (`src/city/fixture.gd`, data layer) for each, the street trees and the crossings' lamps (a precinct's posts are in the map's own record
 and the main road's traffic lights are the city's). The map lays it once when
@@ -1663,7 +1676,8 @@ one figure a slice, a wide scene one
   returning roof animation phases.
 - Buildings: `StaticBody2D` whose collision is the whole lot, plus a `_draw()` that
   assembles that same lot out of 32px tiles — a front wall (the southern `Building.height()` px) and a
-  roof (the remainder). Fitting the mass inside the lot keeps extrusions off the *ground* she
+  roof (the remainder), whose far edge alone is drawn past the lot, a little over a sidewalk behind it
+  (`Building.reach_over_the_sidewalk()`, docs/CITY.md, "Rendering"). Fitting the mass inside the lot keeps extrusions off the *ground* she
   walks on, which is not the same as keeping them off *her* — see the layer note above. A taller building therefore shows more wall and less roof, which is
   what an oblique view of a taller building should look like.
 - Building heights are quantised to whole tiles, because a tiled facade cannot honour a
@@ -1764,8 +1778,8 @@ field with its value before and after (`tests/shared_state.gd`).
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
-- `test_vehicle_touch.gd` — what touching a vehicle does: which side she touches, whether that ends the day, and how far
-  it goes before it touches her.
+- `test_vehicle_touch.gd` — what touching a vehicle does: which side she touches, whether that ends the day, how far
+  it goes before it touches her, and how soon she could be where it goes past, held against her walking there.
 - `test_touching_a_car.gd` — she walks, runs and stands against a real crowd car, and it against her.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
   accumulated street closures.

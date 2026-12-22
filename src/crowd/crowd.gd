@@ -1281,8 +1281,8 @@ func _waits_for_her_past_the_box(agent: CrowdAgent, junction: Vector2i) -> bool:
 			agent.lane().lane_centre(), vertical, her)
 
 ## **Where she stands if `agent` waits for her at a crosswalk over the street it drives along**, `Vector2.INF` if not:
-## while she wants to cross there (`CrosswalkWish.over()`), and for as long as she stands at its curb so near that the
-## car could not go past her without touching her stroller if she turned it to the road (`LaneStrategy.can_pass()`).
+## while she wants to cross there (`CrosswalkWish.over()`), and for as long as she stands at its curb with her stroller so
+## near its way that it could not go past her (`LaneStrategy.can_pass()`).
 func _waited_for_at(agent: CrowdAgent, vertical: bool) -> Vector2:
 	var wants := _wish.over(vertical)
 	if wants != Vector2.INF or _player == null:

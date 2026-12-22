@@ -281,7 +281,7 @@ func will_run_into(_her: HerGround, _seconds: float) -> bool:
 func pass_her_at_a_crosswalk(_her: HerGround, _going: Vector2, _steps_out: bool) -> void:
 	pass
 
-## Whether it can go past `_her` where she stands however she turns: always, for a kind that is no danger to her.
+## Whether it can go past `_her` where she stands: always, for a kind that is no danger to her.
 func can_pass(_her: HerGround) -> bool:
 	return true
 

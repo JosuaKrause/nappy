@@ -24,7 +24,10 @@ reaches the box**, from the box's own sight and wherever she waits along that ze
 looks for the far zebra through the zebra's own sight circle (`Tuning.CAR_ZEBRA_SIGHT`) sees her
 standing out on its second tile only once its nose is in the box, counts itself committed, and
 stands there. One already in the box drives on past somebody who only stands at the curb, and **a car going past her at a
-crosswalk stands where it is on the tick she steps out in front of it**, on the paint too.
+crosswalk stands where it is on the tick she steps out in front of it**, on the paint too, or could be against its side
+within the next (`VehicleTouch.seconds_until_beside()`). **That stop is for the crosswalk it goes over alone**
+(`EventCarDriving._passes_her_at_her_crosswalk()`): asked without a reach, it stands a car wherever it is on her street,
+blocks away and inside junctions, for as long as she is on any crosswalk of it.
 
 ## Seven traps
 

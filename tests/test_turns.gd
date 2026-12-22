@@ -251,9 +251,9 @@ func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 			var side := Vector2(-nose.y, nose.x)
 			for corner: Vector2 in [Vector2(26, 14), Vector2(26, -14), Vector2(-26, 14), Vector2(-26, -14)]:
 				furthest = maxf(furthest, (arc.point_at(at) + nose * corner.x + side * corner.y - starts).dot(way))
-		t.check(absf(furthest - CarTurn.about_face_reach(street)) < 0.1,
+		t.check(absf(furthest - CarTurn.about_face_reach(street, Lattices.game().ground_rule().drawn())) < 0.1,
 				"%s: takes %.1fpx of road in front of it, not %.1f"
-				% [what, furthest, CarTurn.about_face_reach(street)])
+				% [what, furthest, CarTurn.about_face_reach(street, Lattices.game().ground_rule().drawn())])
 		# A car held `CAR_GAP_MIN` behind the landing has its nose `CAR_GAP_MIN - 26` from it: the lane keeps the rest of what the
 		# body sweeps free as well, and nothing more where the gap is enough.
 		var nose_gap := Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH
@@ -383,7 +383,7 @@ func _test_a_car_waits_for_the_lane_its_half_turn_lands_in(t: TestRunner) -> voi
 	# entry on the other lane. See `CarTurn.about_face()` — the semicircle moves the car across the
 	# carriageway and not along it.
 	var barrier := Lattices.across().start_px(_junction.y)
-	var rests_at := barrier - Tuning.CAR_STRIKE_HALF_LENGTH - CarTurn.about_face_reach(Lattices.up()) \
+	var rests_at := barrier - Tuning.CAR_STRIKE_HALF_LENGTH - CarTurn.about_face_reach(Lattices.up(), Lattices.game().ground_rule().drawn()) \
 			- CarStrategy.TURN_ROOM_MARGIN
 	# A car stood on the landing, in the oncoming lane, held there by a figure standing just ahead of
 	# it: what stops a car in the game. The figure keeps its place until it is asked to go.

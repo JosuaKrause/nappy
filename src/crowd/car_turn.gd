@@ -10,7 +10,7 @@ extends RefCounted
 ## heading are continuous by construction and the exit lane is landed on exactly rather than
 ## steered toward afterwards.
 ##
-## **It is a circle on the ground and its image on the screen** (`UnshortenedGround`): the camera shortens ground
+## **It is a circle on the ground and its image on the screen** (`GroundRule.drawn()`): the camera shortens ground
 ## running up the screen, so an arc that a wheel would draw is seen a little flat. The centre, the radius, the
 ## angle and how far the car has come are all on the ground; `point_at()` and `heading_at()` are as seen, where
 ## everything that reads a car's place and heading lives. So the car slows on the screen as it swings up it,
@@ -71,6 +71,11 @@ var _travelled := 0.0
 var _tightest := 0.0
 ## The streets it ends on, which `tighten_to()` finds its exit lane by.
 var _exit_street: StreetSection
+## The ground the arc is a circle on, as the cars' pictures show it (`GroundRule.drawn()`), its streets' own.
+var _ground: UnshortenedGround
+
+func _init(ground: UnshortenedGround) -> void:
+	_ground = ground
 
 ## The quarter turn out of one corridor into an arm of the junction ahead.
 ##
@@ -79,7 +84,7 @@ var _exit_street: StreetSection
 ## its lane still ends exactly on the lane it is joining.
 static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float, corridor: int, cross: float,
 		band: int, lane: int, turning: float, box: Vector2i) -> CarTurn:
-	var turn := CarTurn.new()
+	var turn := CarTurn.new(lattice.ground_rule().drawn())
 	var street := lattice.streets(vertical)
 	turn._exit_street = lattice.cross_streets(vertical)
 	# The lane the car is joining runs across the corridor it is in, so its centre is a coordinate
@@ -101,14 +106,14 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 	if turning == -_kerb_side(street, CrowdLanes.road_lane(street, direction)):
 		entry += direction * Tuning.CAR_STRIKE_HALF_LENGTH
 		leaves_at -= turning * Tuning.CAR_STRIKE_HALF_LENGTH
-	turn._radius = minf(UnshortenedGround.length_of_seen(vertical, absf(lane_along - entry)),
-			UnshortenedGround.length_of_seen(not vertical, absf(leaves_at - own_line)))
+	turn._radius = minf(turn._ground.length_of_seen(vertical, absf(lane_along - entry)),
+			turn._ground.length_of_seen(not vertical, absf(leaves_at - own_line)))
 	turn._tightest = lattice.tightest_turn()
 	turn.sweep = PI * 0.5
 	turn.entry_vertical = vertical
 	turn.entry_direction = direction
 	turn.entry_corridor = corridor
-	turn.entry_along = lane_along - direction * UnshortenedGround.seen_length(vertical, turn._radius)
+	turn.entry_along = lane_along - direction * turn._ground.seen_length(vertical, turn._radius)
 	turn.cross_sign = turning
 	turn.exit_vertical = not vertical
 	turn.exit_corridor = band
@@ -127,13 +132,13 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 ## where the arc goes.
 static func about_face(lattice: StreetLattice, vertical: bool, direction: float, corridor: int, from_lane: int,
 		cross: float, at_along: float, lane: int, box: Vector2i) -> CarTurn:
-	var turn := CarTurn.new()
+	var turn := CarTurn.new(lattice.ground_rule().drawn())
 	turn._exit_street = lattice.streets(vertical)
 	# Between the two lane *centres* rather than from wherever the car is sitting: the radius is
 	# what decides where the arc ends, and it has to end on the lane rather than one drift off it.
 	var across := CrowdLanes.lane_centre(turn._exit_street, corridor, lane) \
 			- CrowdLanes.lane_centre(turn._exit_street, corridor, from_lane)
-	turn._radius = UnshortenedGround.length_of_seen(not vertical, absf(across)) * 0.5
+	turn._radius = turn._ground.length_of_seen(not vertical, absf(across)) * 0.5
 	turn.sweep = PI
 	turn.entry_vertical = vertical
 	turn.entry_direction = direction
@@ -153,7 +158,7 @@ static func about_face(lattice: StreetLattice, vertical: bool, direction: float,
 ## exit lane is a coordinate on the along axis, so it is landed on exactly however far off its own
 ## lane centre the car began.
 func begin_at(cross: float) -> void:
-	var start := UnshortenedGround.of_seen(world(entry_vertical, entry_along, cross))
+	var start := _ground.of_seen(world(entry_vertical, entry_along, cross))
 	_centre = start + world(entry_vertical, 0.0, cross_sign * _radius)
 	_start_angle = (start - _centre).angle()
 	var forward := world(entry_vertical, entry_direction, 0.0)
@@ -206,7 +211,7 @@ func is_about_face() -> bool:
 ## Where the car is seen `distance` px along the arc.
 func point_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
-	return UnshortenedGround.seen(_centre + Vector2(cos(angle), sin(angle)) * _radius)
+	return _ground.seen(_centre + Vector2(cos(angle), sin(angle)) * _radius)
 
 ## Which way it is seen pointing there: the tangent, which is what makes the heading continuous through
 ## the whole manoeuvre and is the datum everything downstream of a heading reads.
@@ -214,13 +219,13 @@ func heading_at(distance: float) -> Vector2:
 	return _tangent_seen_at(distance).normalized()
 
 ## How far the car is seen to go for each px its wheels roll there: 1 heading across the screen,
-## `UnshortenedGround.UP_THE_SCREEN` heading up it.
+## the pictures' share heading up it.
 func seen_pace_at(distance: float) -> float:
 	return _tangent_seen_at(distance).length()
 
 func _tangent_seen_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
-	return UnshortenedGround.seen(Vector2(-sin(angle), cos(angle)) * _spin)
+	return _ground.seen(Vector2(-sin(angle), cos(angle)) * _spin)
 
 ## **How far a car on this turn goes, from where it has got to on the arc, before the front or side of its ground
 ## (`touch`) comes within `within` px of `her`**, or `INF` for not in `way` px: round the rest of the arc, asked at each
@@ -258,7 +263,7 @@ func tighten_to(along: float, cross: float) -> bool:
 	if is_about_face():
 		return false
 	var lane_along := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
-	var tighter := UnshortenedGround.length_of_seen(entry_vertical, absf(lane_along - along))
+	var tighter := _ground.length_of_seen(entry_vertical, absf(lane_along - along))
 	if tighter < _tightest:
 		return false
 	_radius = tighter
@@ -267,19 +272,19 @@ func tighten_to(along: float, cross: float) -> bool:
 	return true
 
 ## How much road an about-face between the two lanes of `street` swallows in front of where it starts, in px as
-## seen.
+## seen, on the `ground` the cars' pictures show (`GroundRule.drawn()`).
 ##
 ## The furthest a corner of the swept body gets from the entry point over the whole half turn, the body
 ## being the car's body as it is seen at every heading: about a car's own length, longer on a street running
 ## across the screen, where the half circle is seen at its full depth. **A car has to stop this far short of a
 ## barrier to have anywhere to turn round in**, which is why the brake aims at that point rather than at the
 ## barrier.
-static func about_face_reach(street: StreetSection) -> float:
+static func about_face_reach(street: StreetSection, ground: UnshortenedGround) -> float:
 	var vertical := street.runs_up()
 	var lanes := street.road_lanes()
 	var between := street.lane(lanes[1]).line() - street.lane(lanes[0]).line()
-	var radius := UnshortenedGround.length_of_seen(not vertical, between) * 0.5
-	var deep := UnshortenedGround.seen_length(vertical, radius)
+	var radius := ground.length_of_seen(not vertical, between) * 0.5
+	var deep := ground.seen_length(vertical, radius)
 	var reach := 0.0
 	# The first quarter is the whole of it: past broadside the body is on its way back.
 	for step in REACH_ASKS + 1:
@@ -296,7 +301,7 @@ static func about_face_reach(street: StreetSection) -> float:
 func room_behind_landing() -> float:
 	if not is_about_face():
 		return 0.0
-	return maxf(0.0, about_face_reach(_exit_street) - (Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH))
+	return maxf(0.0, about_face_reach(_exit_street, _ground) - (Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH))
 
 ## How many places of a quarter turn `about_face_reach()` asks the body's corner at: the corner's furthest is
 ## flat, so this many find it to a small part of a pixel.

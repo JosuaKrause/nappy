@@ -4,7 +4,7 @@
 
 **What the player gets:** with the second number of the flag under 1, a noise reaches less far up and down the screen than sideways, the drawn outline with it, and what ends the day inside a noise ends it there too. A solid thing that ends the day keeps its reach as seen. A warning is lengthened where walking out of its field takes longer.
 
-**Waits on:** step 1 ([she-walks-by-the-share-of-speeds.md](she-walks-by-the-share-of-speeds.md)). Not on the vehicles' step I.
+**Waits on:** nothing. Not on the vehicles' step I.
 
 **In the plan:** [plan.md](plan.md), section 3, "Step 2", with sections 2.2 and 2.3.
 
