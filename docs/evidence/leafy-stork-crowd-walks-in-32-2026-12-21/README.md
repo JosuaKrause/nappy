@@ -60,10 +60,25 @@ a walker asked for, which is another wherever a figure or a barrier holds a step
 | City 4242, 80 seconds from the start | Day 4, first | Day 4, now | Day 9, first | Day 9, now |
 |---|---|---|---|---|
 | Ticks of walkers looked at | 359,256 | 359,256 | 98,811 | 98,811 |
-| Stepped more than 0.6 px other than covered | 1,368 | 1 | 4,915 | 1 |
+| Stepped more than 0.6 px other than covered, along the way faced | 1,368 | 1 | 4,915 | 1 |
 | Ran on the spot | 0 | 0 | 4,711 | 0 |
 | A picture goes on by more than the covered ground asks, of 32, at most | 5.9 | 1.7 | 5.3 | 1.9 |
 | Stepped backward, pushed back by a figure | 0 | 217 | 0 | 2 |
+
+**What that row measures** is the steps against the ground covered along the way the walker faces (or against its length, whichever
+is nearer), which is what the legs are handed. So it is near nothing by construction, and it cannot see a foot that slides across the
+way they face. Against the whole step (the ground covered less the ground stepped along the way faced), a foot of somebody drawn
+walking slips more than 0.6 px in these ticks (counted in the pull request's review; `steps.py` does not print it):
+
+| | Ticks | Of walking ticks | Stretches of 10 ticks and more |
+|---|---|---|---|
+| Day 4 | 2,984 | 356,856 | 86 |
+| Day 9 | 425 | 93,563 | 3 |
+| City 90210, day 9 | 1,163 | 98,830 | 33 |
+
+It is mostly people stepping aside: somebody at 46 px a second covers (-3, 1.5) px a tick, a way 27 degrees off level, and is drawn
+walking at 45. The foot slips about 1 px a tick, some 5 px in one standing (worked out), beside the 4 px a slant has anyway. The rest
+is people a figure pushes.
 
 **No picture jumps.** One picture goes on by at most 5 in a tick, somebody hurrying. The ticks in which somebody is brought back in elsewhere
 are left out.
