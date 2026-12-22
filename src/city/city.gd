@@ -1011,16 +1011,19 @@ func _tiles_under(building: Building, col: int) -> Array[int]:
 ## `Building.extend_roof_over()` and the courtyard seams (`Building.mark_courtyard_seams()`) for every
 ## building in `buildings` (parallel to `_lots_with_a_building()`): wherever a building's own
 ## `covered_ground_cols()` marks a column covered, the tile directly south of it belongs to some
-## other lot's rect — the one whose roof now has to reach up to meet the covered building's own
-## roof — found by a tile lookup over every rect rather than a spatial search, since the whole set
-## is small and built once per run. The extension at that column is exactly the covered
-## building's own `wall_tiles()`: precisely enough rows to reach the world row its roof already
-## starts at, edge to edge. A power
+## other lot's rect — the one whose roof now has to reach up the covered building's wall — found by a
+## tile lookup over every rect rather than a spatial search, since the whole set
+## is small and built once per run. **How far up is the front house's own height**, a floor for each floor
+## (`Building.rows_up_the_wall_of()`): to the world row the covered building's roof starts at, edge to
+## edge, where that one is no higher, and to a floor line of a higher one, whose upper floors show above
+## it. Each covered column is told how far up its own wall that is, so a front behind houses of several
+## heights is right column by column. A power
 ## station's yard columns (`hall_cols()`, read after `_dress_the_power_station()` above has made
-## it the station, `is_power_station()`) are skipped since no roof stands there to extend — the yard is fenced ground,
-## not a building mass.
+## it the station, `is_power_station()`) are skipped on both sides, since the yard is fenced ground and
+## not a building mass: no roof stands there to extend, and no wall for the roof of a house south of it to
+## run up, so that one ends with its own lot, in its raised edge.
 ##
-## **A front column draws no facade only where a roof actually covers it.** Once every extension
+## **A front column loses its ground floor only where a roof actually covers it.** Once every extension
 ## is placed, each building's `covered_ground_cols()` is narrowed to the columns an extension
 ## reached; a column nothing covers — a yard's, a tile past the map's edge, any south tile no lot
 ## owns — keeps its facade, since a column with neither a facade nor a roof over it shows the dark
@@ -1031,12 +1034,11 @@ func _tiles_under(building: Building, col: int) -> Array[int]:
 ## apartment-complex courtyard is cut into up to four rectangles around its hole
 ## (`CityGenerator._build_block()`'s own `COURTYARD` branch, `_subtract_all()`), each its own
 ## `Building` — so a covered seam between two of them is two pieces of one physical building, not
-## a front covering a genuinely separate one behind it, and the extension that fills it reads as
-## the *same* roof continuing rather than stopping in a parapet. `courtyard_of` maps each building
+## a front covering a genuinely separate one behind it, and the extension that fills it covers all of the
+## wall and reads as the *same* roof continuing, with no lip between the two. `courtyard_of` maps each building
 ## index to whichever courtyard's own `map.lot_rect(block)` encloses it, or -1
-## (`_courtyard_lot_of()`). Both sides of a seamless seam are marked — the covering piece's column
-## as its extension's seam, the covered piece's as its covered column's
-## (`Building.mark_courtyard_seams()`) — and `Building._roof_cell_edges()` withholds both lips there.
+## (`_courtyard_lot_of()`). The covered piece's column is marked (`Building.mark_courtyard_seams()`), and
+## `Building._roof_cell_edges()` withholds its front lip there; an extension has none of its own anywhere.
 func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var tile_to_index := {}
 	# Per building, the cells of its front over each column of the map's tiles.
@@ -1049,7 +1051,6 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 			for y in rect.size.y:
 				tile_to_index[Vector2i(rect.position.x + x, rect.position.y + y)] = i
 	var extensions: Array[Array] = []
-	var seamless: Array[Array] = []
 	var seamless_below: Array[Array] = []
 	for building in buildings:
 		var zeros: Array[int] = []
@@ -1059,11 +1060,12 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		var falses: Array[bool] = []
 		falses.resize(building.columns())
 		falses.fill(false)
-		seamless.append(falses)
-		seamless_below.append(falses.duplicate())
+		seamless_below.append(falses)
 	var covered: Array[Array] = []
 	var reached: Array[Array] = []
 	var in_part: Array[Dictionary] = []
+	# Per building and column of its front, how far up it the roofs in front go (`Building.mark_covered_ground_cols()`).
+	var rows_up: Array[Array] = []
 	# Per building, the columns of the map's tiles its roof runs on north over.
 	var roofed_over: Array[Dictionary] = []
 	for building in buildings:
@@ -1074,6 +1076,10 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		none.fill(false)
 		reached.append(none)
 		in_part.append({})
+		var no_rows: Array[Vector2i] = []
+		no_rows.resize(cols.size())
+		no_rows.fill(Vector2i.ZERO)
+		rows_up.append(no_rows)
 		roofed_over.append({})
 	for i in buildings.size():
 		var back := buildings[i]
@@ -1081,12 +1087,15 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		if back_covered.is_empty():
 			continue
 		var rect := lots[i]
-		for col in back_covered.size():
+		var walled := back.hall_cols()
+		for col in range(walled.x, mini(walled.y, back_covered.size())):
 			if not back_covered[col]:
 				continue
 			var met: Array[int] = []
 			var under := _tiles_under(back, col)
 			var seam := courtyard_of[i] >= 0
+			var least := back.wall_tiles()
+			var most := 0
 			for x in under:
 				var front_index: int = tile_to_index.get(Vector2i(x, rect.end.y), -1)
 				var over := Vector2i.ZERO
@@ -1098,13 +1107,16 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 				roofed_over[front_index][x] = true
 				var one_roof := courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]
 				seam = seam and one_roof
+				var up := buildings[front_index].rows_up_the_wall_of(back, one_roof)
+				least = mini(least, up)
+				most = maxi(most, up)
 				var front_extension: Array[int] = extensions[front_index]
-				var front_seamless: Array[bool] = seamless[front_index]
 				for cell in range(over.x, over.y):
-					front_extension[cell] = maxi(front_extension[cell], back.wall_tiles())
-					front_seamless[cell] = one_roof
+					front_extension[cell] = maxi(front_extension[cell], up)
 			var back_reached: Array[bool] = reached[i]
 			back_reached[col] = met.size() == under.size()
+			var back_rows: Array[Vector2i] = rows_up[i]
+			back_rows[col] = Vector2i(least if back_reached[col] else 0, most)
 			if not met.is_empty() and met.size() < under.size():
 				in_part[i][col] = _back_from(back.column_span(col), met)
 			var back_seamless: Array[bool] = seamless_below[i]
@@ -1119,12 +1131,13 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 			if not bare.is_empty() and extensions[i][col] > 0:
 				shifts[col] = _back_from(buildings[i].column_span(col), bare)
 		buildings[i].extend_roof_over(extensions[i], shifts)
-		buildings[i].mark_courtyard_seams(seamless[i], seamless_below[i])
+		buildings[i].mark_courtyard_seams(seamless_below[i])
 		var narrowed: Array[bool] = reached[i]
 		var partly: Dictionary[int, float] = {}
 		partly.assign(in_part[i])
-		if covered[i] != narrowed:
-			buildings[i].mark_covered_ground_cols(narrowed, partly)
+		if not narrowed.is_empty():
+			var up: Array[Vector2i] = rows_up[i]
+			buildings[i].mark_covered_ground_cols(narrowed, partly, up)
 
 ## How far, in px, a cell that lies over `span` is moved along its front to stand clear of the columns of the
 ## map's tiles in `taken`, which lie under one end of it.
