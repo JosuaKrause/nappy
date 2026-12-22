@@ -39,8 +39,9 @@ class StreamedPlan:
 	## Seconds until the plan's instance next comes; nothing streams it in before then. 0 for a
 	## plan whose instance may be in the world now, which is every plan that does not come again.
 	var comes_in := 0.0
-	## Seconds one that fell due on ground its plan stays off (`EventPlan.stay_off()`) still waits, set
-	## for as long as she is on that ground and run down once she has left it. 0 for none waiting.
+	## Seconds the first one, fallen due on ground its plan stays off (`EventPlan.stay_off()`), still
+	## waits: set for as long as she is on that ground and run down once she has left it. 0 for none
+	## waiting.
 	var waits_off_it := 0.0
 
 ## What streaming keeps of each plan it has streamed in or that comes again. A plan without an entry
@@ -466,7 +467,8 @@ func _mark_plan_spent(instance: EventInstance) -> void:
 # A plan that repeats (`EventPlan.repeats()`) is not spent when its instance is done:
 # it waits and comes again, a fresh instance every time, so each comes, warns and runs exactly as
 # the first did. The building's vents blow on their own periods, the masked man comes down his stairs
-# each time she opens their middle door, and the explosions outside come on theirs.
+# each time she opens their middle door, and the explosions outside come on theirs, but not while she is
+# on ground their plan stays off (`EventPlan.stay_off()`).
 
 ## Counts every repeating plan's clock down and brings back each whose time has come: a vent its
 ## period after its last blow began (`comes_again_every()`), and one sited at her (`comes_where_she_stands()`) where
@@ -489,10 +491,14 @@ func bring_back_what_repeats(delta: float) -> void:
 		entry.comes_in -= delta
 		if entry.live != null or entry.comes_in > 0.0:
 			continue
-		# Its own clock runs on while it waits, so the one after it comes when it would have.
+		# The first one waits, its own clock running on, so the one after it comes when it would have; a
+		# later one is left out.
 		if plan.comes_where_she_stands() and world.has_player() \
 				and plan.stays_off(world.player().global_position):
-			entry.waits_off_it = plan.comes_after_it()
+			if plan.has_been_in_the_world():
+				entry.comes_in += plan.comes_again_every()
+			else:
+				entry.waits_off_it = plan.comes_after_it()
 			continue
 		if entry.waits_off_it > 0.0:
 			entry.waits_off_it -= delta

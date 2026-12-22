@@ -49,7 +49,7 @@ func run(t: TestRunner) -> void:
 		_test_an_ambient_row_that_has_run_stays_spent,
 		_test_a_running_event_comes_back_where_it_got_to,
 		_test_a_streamed_pursuer_resumes_the_chase,
-		_test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it,
+		_test_none_comes_on_ground_it_stays_off,
 		_test_she_is_chased_while_one_sent_at_her_is_near,
 		_test_one_let_go_of_for_a_fresh_one_ends_its_charge_once,
 		_test_a_walk_starts_with_nobody_told_where_she_is,
@@ -988,15 +988,17 @@ func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 		t.close_to(_live(plan).save().noticed_at(), noticed_at_before,
 				"and the notice kept the start it was carried with rather than restarting at it", 0.05)
 
-## **An explosion outside that falls due on ground it stays off waits for her to leave it**
-## (`EventPlan.stay_off()`): none while she is on it, however long, one its stated wait after she has
-## left, where she then is, and the next at its own time as if the first had not waited.
-func _test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it(t: TestRunner) -> void:
+## **An explosion outside does not come on ground it stays off** (`EventPlan.stay_off()`): the first,
+## falling due there, comes its stated wait after she has left it, where she then is; a later one is left
+## out, also with the place the last one came at near her; and the next is at its own time.
+func _test_none_comes_on_ground_it_stays_off(t: TestRunner) -> void:
 	const FIRST := 0.2
 	# Longer than one lasts with its wait, so the next is never held up by the one before it.
 	const EVERY := 6.0
 	const AFTER := 0.5
 	const ON_IT := 1.0
+	const BACK_ON_IT := 5.0
+	const OFF_AGAIN := 7.0
 	var here := CrowdLanes.arterial_pavement(_stage.map())
 	var her := _her_at(t, here)
 	var row := Shipped.rows().explosion_outside()
@@ -1012,20 +1014,22 @@ func _test_one_due_on_ground_it_stays_off_comes_after_she_has_left_it(t: TestRun
 	var at: Array[Vector2] = []
 	var seen := {"last": 0}
 	var watch := func(ticks: int) -> bool:
-		if is_equal_approx(ticks * step, ON_IT):
+		if is_equal_approx(ticks * step, ON_IT) or is_equal_approx(ticks * step, OFF_AGAIN):
 			her.global_position = here + Vector2(0.0, 200.0)
+		elif is_equal_approx(ticks * step, BACK_ON_IT):
+			her.global_position = here
 		var live := _stage.events().event_of(bang)
 		if live != null and live.get_instance_id() != seen["last"]:
 			seen["last"] = live.get_instance_id()
 			came.append(ticks * step)
 			at.append(live.global_position)
 		return false
-	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(FIRST + EVERY + 0.5), PhysicsTicks.FASTER, watch)
-	t.check(came.size() == 2, "two come in the time, the one that waited and the next (%s)" % [came])
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(FIRST + 2.0 * EVERY + 0.5), PhysicsTicks.FASTER, watch)
+	t.check(came.size() == 2, "two come in the time, the first and the third (%s)" % [came])
 	if came.size() == 2:
 		t.check(came[0] >= ON_IT + AFTER and came[0] < ON_IT + AFTER + 0.2 and at[0] == her.global_position,
 				"the first %.1fs after she has left the ground, where she is by then (at %.2fs)" % [AFTER, came[0]])
-		t.close_to(came[1], FIRST + EVERY, "and the next at its own time", 0.1)
+		t.close_to(came[1], FIRST + 2.0 * EVERY, "and the third at its own time", 0.1)
 	_stage.events().use_player(null)
 	her.free()
 

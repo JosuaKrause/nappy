@@ -440,9 +440,11 @@ func distance_from(at: Vector2) -> float:
 ## because streaming puts the question to every plan of the walk on every physics tick: it is the one
 ## question the loop puts to a plan (`EventStreaming.stream_around()`). Infinite for a plan a place
 ## sets off (`is_set_off_by_a_place()`), which her coming near it never streams in or out: it comes
-## when she reaches its place (`SetOffWatch`) and stays until it is done.
+## when she reaches its place (`SetOffWatch`) and stays until it is done. Infinite too for one that comes
+## where she stands (`comes_where_she_stands()`): it comes on its clock alone, and where the last one
+## came is no place of the next, which may be waiting for her to leave ground it stays off (`stay_off()`).
 func streaming_distance_from(at: Vector2) -> float:
-	if _spent or _position == Vector2.INF or _set_off_by_a_place:
+	if _spent or _position == Vector2.INF or _set_off_by_a_place or _at_her:
 		return INF
 	return _position.distance_to(at) if _path.size() < 2 else distance_from(at)
 
@@ -873,15 +875,15 @@ func come_where_she_stands() -> void:
 func comes_where_she_stands() -> bool:
 	return _at_her
 
-## The ground none of its instances comes on while she is on it, and how long after she has left it one
-## that fell due there comes (`stay_off()`).
+## The ground none of its instances comes on while she is on it, and how long after she has left it a
+## first one that fell due there comes (`stay_off()`).
 var _stays_off := Rect2()
 var _comes_after_it := 0.0
 
-## Keeps it off `area` while she is on it: an instance that comes where she stands and falls due there
-## waits, and comes `seconds` after she has left (`stays_off()`, `comes_after_it()`), the next one at its
-## own time as ever. The explosion outside, which leaves her alone on the stairs the masked man chases
-## her down.
+## Keeps it off `area` while she is on it (`stays_off()`). Its first instance, falling due there, waits
+## and comes `seconds` after she has left (`comes_after_it()`), so every walk has one; a later one is left
+## out. The next comes at its own time either way. The explosion outside, which leaves her alone on the
+## stairs the masked man chases her down.
 func stay_off(area: Rect2, seconds: float) -> void:
 	_stays_off = area
 	_comes_after_it = seconds
@@ -890,7 +892,7 @@ func stay_off(area: Rect2, seconds: float) -> void:
 func stays_off(at: Vector2) -> bool:
 	return _stays_off.has_point(at)
 
-## Seconds after she has left the ground it stays off until an instance that fell due there comes
+## Seconds after she has left the ground it stays off until a first instance that fell due there comes
 ## (`stay_off()`).
 func comes_after_it() -> float:
 	return _comes_after_it

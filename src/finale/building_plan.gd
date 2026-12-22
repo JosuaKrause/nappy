@@ -39,10 +39,10 @@ const FINALE_STEAM_PERIODS: Array[float] = [4.0, 4.5, 5.5]
 
 ## **How far into their clocks the vents and the explosions outside are as the section begins**, in
 ## seconds, so that what they are at when she reaches the basement is what the corridor's cost was found
-## fair at: somebody who runs only from the masked man is there 19s in, passes with a wait at one vent and
-## little on the meter, and has the first explosion go off as she crosses the hallway, where she sees the
-## windows light, rather than in the basement, where the meter does not go down. A way down that takes
-## longer or shorter moves this by as much.
+## fair at: somebody who runs only from the masked man is there 19s in and passes with a wait at one vent and
+## little on the meter. The first explosion comes before the basement, where the meter does not go down:
+## in the hallway she crosses if she is still there, else in the lobby (`_place_the_explosions_outside()`),
+## both with windows to light. A way down that takes longer or shorter moves this by as much.
 const FINALE_CLOCKS_AHEAD := 9.2
 
 ## Which stairwell the fire closes, and it is **always the left one** *(2026-09-19: "there should be
@@ -152,7 +152,7 @@ static func _place_the_basement(rows: EventCatalogue, map: InteriorMapPlan,
 				- FINALE_CLOCKS_AHEAD, periods[i]))
 		plans.append(vent)
 
-## How long after she is off the masked man's stairs an explosion that fell due on them comes, in seconds:
+## How long after she is off the masked man's stairs a first explosion that fell due on them comes, in seconds:
 ## the door's fade is over and she can see the lobby's windows light.
 const EXPLOSION_AFTER_THE_STAIRS := 1.0
 
@@ -160,8 +160,10 @@ const EXPLOSION_AFTER_THE_STAIRS := 1.0
 ## less `FINALE_CLOCKS_AHEAD`, the row's charge where she is with its notice over
 ## (`EventCatalogue.explosion_outside()`), and every window lit as it comes. **None comes while she is on
 ## the masked man's stairs**: she comes out on them to somebody running at her and has him alone to see
-## and run from, and there is no window there to say what the noise is. One that falls due then comes
-## `EXPLOSION_AFTER_THE_STAIRS` after she has left them.
+## and run from, and there is no window there to say what the noise is. The first one, due then for
+## somebody who walks down without stopping, comes `EXPLOSION_AFTER_THE_STAIRS` after she has left them, so
+## nobody leaves the building without one; a later one is left out, since coming late it would still be
+## on her meter as the steam is.
 static func _place_the_explosions_outside(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
 	var row := rows.explosion_outside()
