@@ -1205,13 +1205,9 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 ## room; going to the park the row handed out stops to look at the pram (`EventDef.as_stopping_to_look()`,
 ## `LESSON_WALKER_STOP_SECONDS`), walking home it does not; answered as `due()` answers, and created on the path answered
 ## (`EventsAhead._send_down_her_line()`), so it is counted as sent only on a path it is created on.
-## On the street it is sent down her line as any is (`_sited()`). Where that has no room, and from
-## the route's start to the street, it comes down the line's sidewalk of lesson (3)'s street from its
-## far end or the edge of her view, going to the park searched from the corner past the far end
-## (`_down_the_lessons_street()`), created at the first point out of her sight searched every
-## `LESSON_WALKER_SEARCH_STEP` from there: in her view before she is on his street when she walks, a
-## runner exempt (the seven-tile send is a count of tiles, which a runner covers in little more than half
-## the time). A street a block long is shorter than the view is wide, so down her line from the street is
+## Going to the park it comes down the sidewalk on her side of lesson (3)'s street, standing at the edge of the picture
+## as she turns into it (`_down_the_lessons_street()`), and down her line as any is (`_sited()`) only where that has
+## no room and she is on the street already. Walking home the two are asked in the other order. A street a block long is shorter than the view is wide, so down her line from the street is
 ## often past its far end, where a T or a calm zone has no sidewalk.
 ## With the camera leading her as it does in play, the record grassy-beaver-golden-puffin counts
 ## lesson (3)'s met on its street on all but a few of its seeds and the second before her door on
@@ -1291,8 +1287,9 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		if start.distance_to(centre) > _lesson_walker_reach():
 			return PackedVector2Array()
 	else:
-		start = PendingWarning.furthest_out_of_sight_along(_map, def, way[1], way[0], start,
-				_view_from_the_corner(way, at, view), LESSON_WALKER_SEARCH_STEP)
+		var corner := _corner_onto(way, at)
+		start = PendingWarning.furthest_out_of_sight_along(_map, def, corner, way[0], start,
+				_view_from_the_corner(corner, view), LESSON_WALKER_SEARCH_STEP)
 		if start == Vector2.INF:
 			return PackedVector2Array()
 	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
@@ -1311,10 +1308,10 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		return PackedVector2Array()
 	return path
 
-## **The picture she has at the corner she turns onto `way` at** (`_corner_onto()`), in the controls' cover of
+## **The picture she has at `corner`, where she turns onto his street** (`_corner_onto()`), in the controls' cover of
 ## `view`. The camera's look-ahead up the street is left out, since it comes only once she has turned.
-func _view_from_the_corner(way: PackedVector2Array, at: Vector2, view: VisibleView) -> VisibleView:
-	return VisibleView.around(_corner_onto(way, at), view.screen_cover() if view else null)
+func _view_from_the_corner(corner: Vector2, view: VisibleView) -> VisibleView:
+	return VisibleView.around(corner, view.screen_cover() if view else null)
 
 ## **Where she first faces down `way`, coming from `at`**, on the junction's corner square, where the crosswalk over its
 ## street begins: its middle where she turns there, and its near edge where she comes straight on over the street before.

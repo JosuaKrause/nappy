@@ -1821,34 +1821,40 @@ static func _first_sent_from_the_far_end(lead: float, placed: Array[EventPlan] =
 			return [row, due]
 	return [-1, []]
 
-## **Going to the park he is created just outside the picture she has as she steps onto the corner square his street begins at, and not before
-## she is `EventDirector.LESSON_WALKER_SEND_SECONDS` of walking from it** (inbox #2578: he is on the street she walks when
-## his thought comes, and she can see him): out of sight from the corner, and within a search step and his own
-## drawing of its edge.
+## **Going to the park he is created just outside the picture she has where she first faces his street, and not before
+## she is `EventDirector.LESSON_WALKER_SEND_SECONDS` of walking from there** (inbox #2578: he is on the street she walks
+## when his thought comes, and she can see him), on the junction's corner square: its near edge where she comes straight
+## on over the street before, and its middle where she comes along that street and turns. Out of sight from there, and
+## within a few search steps of the edge of that picture.
 func _test_going_to_the_park_he_waits_for_her_at_the_edge_of_the_corners_picture(t: TestRunner) -> void:
-	var route := FakeTutorialRoute.new()
-	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
 	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
-	route.way = PackedVector2Array([far, near])
+	var sidewalk := Lattices.game().streets(false).sidewalk_px()
+	var corner_square := near + Vector2.DOWN * (Tuning.TILE_SIZE * 0.5 + sidewalk * 0.5)
+	_he_waits_at_the_edge_of_the_picture_at(t, corner_square + Vector2.DOWN * sidewalk * 0.5, Vector2.UP, "straight on")
+	_he_waits_at_the_edge_of_the_picture_at(t, corner_square, Vector2.LEFT, "turning")
+
+func _he_waits_at_the_edge_of_the_picture_at(t: TestRunner, corner: Vector2, heading: Vector2, how: String) -> void:
+	var route := FakeTutorialRoute.new()
+	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
+			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
 	var director := _day_one(_street(), route)
 	var reach := EventDirector.LESSON_WALKER_SEND_SECONDS * Tuning.WALK_SPEED
-	var corner := near + Vector2.DOWN * (Tuning.TILE_SIZE * 0.5 + Lattices.game().streets(false).sidewalk_px())
-	var early := corner + Vector2.DOWN * (reach + 8.0)
-	t.check(director.due(30.0, early, Vector2.UP * Tuning.WALK_SPEED, VisibleView.around(early, null)).is_empty(),
-			"farther from the corner than that he is not sent")
-	var her := corner + Vector2.DOWN * (reach - 8.0)
-	var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED, VisibleView.around(her, null))
-	t.check(due.size() >= 2, "within it he is")
+	var early := corner - heading * (reach + 8.0)
+	t.check(director.due(30.0, early, heading * Tuning.WALK_SPEED, VisibleView.around(early, null)).is_empty(),
+			"%s: farther from the corner than that he is not sent" % how)
+	var her := corner - heading * (reach - 8.0)
+	var due := director.due(30.0, her, heading * Tuning.WALK_SPEED, VisibleView.around(her, null))
+	t.check(due.size() >= 2, "%s: within it he is" % how)
 	if due.size() < 2:
 		return
 	var path: PackedVector2Array = due[1]
 	var drawing := _his_drawing()
 	var picture := VisibleView.around(corner, null).placement_view()
 	t.check(not picture.intersects(Rect2(path[0] + drawing.position, drawing.size)),
-			"he is created outside the picture she has at the corner (%v)" % path[0])
+			"%s: he is created outside the picture she has at the corner (%v)" % [how, path[0]])
 	t.check(picture.intersects(Rect2(path[0] + drawing.position + Vector2.DOWN * 3.0 * EventDirector.LESSON_WALKER_SEARCH_STEP,
-			drawing.size)), "at its edge")
-	t.check(path[1].y > path[0].y, "and walks toward her")
+			drawing.size)), "%s: at its edge (%v)" % [how, path[0]])
+	t.check(path[1].y > path[0].y, "%s: and walks toward her" % how)
 
 ## **Going to the park, a plan beside the place he is created at does not hold lesson (3)'s dog walker back.** A
 ## café that keeps no field clear stands closer than `EventScheduler.EVENT_SPACING_ANY` to where he is created
