@@ -19,7 +19,7 @@ extends RefCounted
 ## picture a house shows (`Part.piece_on_a_house()`), and which windows stand behind a fire escape's landing
 ## (`stands_behind_an_escape()`). **So is what shows a light**: with the power out a door and a shop are asked for
 ## `dark`, and get the picture with their lamps off, or their own where there is no lamp in it; a window has looks of
-## its own for that. In what order a house lays them, and what it puts where, is the house's: the
+## its own for that (`WindowRooms`). In what order a house lays them, and what it puts where, is the house's: the
 ## step that builds one has it in docs/todo/2026-12-14-sandy-penguin/plan.md (section 13).
 
 ## The bay and the floor the parts are modelled for, in px.
@@ -42,14 +42,22 @@ enum Door { GREEN, BLACK, BLUE, STEEL, BURNT }
 enum Goods { BREAD, GROCER, CAFE, PHARMACY, SIGNS }
 ## How a shop stands: open under its awning or under a board with lamps, shut behind its shutters, boarded up.
 enum Trade { AWNING, BOARD, SHUT, BOARDED }
-## What a window shows. The ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a
+## What a window shows. **Which two are one room with its lamp on and off, and what kind of room it is, is
+## `WindowRooms`'.** The ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a
 ## ground floor; the neighbor's sealed one and the tall ones stand on upper floors alone. The two under the
 ## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is
 ## so low that it ends on the ledge, where the others' would stand on the roof behind it.
 enum WindowLook {
 	DARK_PLANT, DARK_CAT, DARK_DRAWN, DARK_FLOWERS, DARK_COOLER, DARK_SHUTTERS,
 	LIT_LAMP, LIT_KITCHEN, LIT_BOOKS, LIT_BLIND, LIT_FLOWERS, LIT_SHUTTERS,
-	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
+	LIT_KITCHEN_TILES, LIT_KITCHEN_CAFE, LIT_BATH_BOTTLES, LIT_BATH_TOWEL, LIT_BATH_RIBBED, LIT_LIVING_SOFA,
+	LIT_LIVING_TV, LIT_BEDROOM_LAMP, LIT_BEDROOM_SHEER, LIT_BEDROOM_CHILD, LIT_STUDY_MAP, LIT_OFFICE_BLIND,
+	DARK_KITCHEN_TILES, DARK_KITCHEN_CAFE, DARK_BATH_BOTTLES, DARK_BATH_TOWEL, DARK_BATH_RIBBED, DARK_LIVING_SOFA,
+	DARK_LIVING_TV, DARK_BEDROOM_LAMP, DARK_BEDROOM_SHEER, DARK_BEDROOM_CHILD, DARK_STUDY_MAP, DARK_OFFICE_BLIND,
+	DARK_LAMP, DARK_KITCHEN, DARK_BOOKS, DARK_BLIND, DARK_FLOWERS_LAMP, LIT_PLANT, LIT_CAT, LIT_DRAWN,
+	LIT_FLOWERS_CAT, LIT_COOLER,
+	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT,
+	TALL_DARK_LAMP, TALL_LIT_PLANT, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
 }
 ## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
@@ -184,7 +192,26 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.DARK_FLOWERS: "dark_flowers", WindowLook.DARK_COOLER: "dark_cooler",
 	WindowLook.DARK_SHUTTERS: "dark_shutters", WindowLook.LIT_LAMP: "lit_lamp", WindowLook.LIT_KITCHEN: "lit_kitchen",
 	WindowLook.LIT_BOOKS: "lit_books", WindowLook.LIT_BLIND: "lit_blind", WindowLook.LIT_FLOWERS: "lit_flowers",
-	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
+	WindowLook.LIT_SHUTTERS: "lit_shutters",
+	WindowLook.LIT_KITCHEN_TILES: "lit_kitchen_tiles", WindowLook.LIT_KITCHEN_CAFE: "lit_kitchen_cafe",
+	WindowLook.LIT_BATH_BOTTLES: "lit_bath_bottles", WindowLook.LIT_BATH_TOWEL: "lit_bath_towel",
+	WindowLook.LIT_BATH_RIBBED: "lit_bath_ribbed", WindowLook.LIT_LIVING_SOFA: "lit_living_sofa",
+	WindowLook.LIT_LIVING_TV: "lit_living_tv", WindowLook.LIT_BEDROOM_LAMP: "lit_bedroom_lamp",
+	WindowLook.LIT_BEDROOM_SHEER: "lit_bedroom_sheer", WindowLook.LIT_BEDROOM_CHILD: "lit_bedroom_child",
+	WindowLook.LIT_STUDY_MAP: "lit_study_map", WindowLook.LIT_OFFICE_BLIND: "lit_office_blind",
+	WindowLook.DARK_KITCHEN_TILES: "dark_kitchen_tiles", WindowLook.DARK_KITCHEN_CAFE: "dark_kitchen_cafe",
+	WindowLook.DARK_BATH_BOTTLES: "dark_bath_bottles", WindowLook.DARK_BATH_TOWEL: "dark_bath_towel",
+	WindowLook.DARK_BATH_RIBBED: "dark_bath_ribbed", WindowLook.DARK_LIVING_SOFA: "dark_living_sofa",
+	WindowLook.DARK_LIVING_TV: "dark_living_tv", WindowLook.DARK_BEDROOM_LAMP: "dark_bedroom_lamp",
+	WindowLook.DARK_BEDROOM_SHEER: "dark_bedroom_sheer", WindowLook.DARK_BEDROOM_CHILD: "dark_bedroom_child",
+	WindowLook.DARK_STUDY_MAP: "dark_study_map", WindowLook.DARK_OFFICE_BLIND: "dark_office_blind",
+	WindowLook.DARK_LAMP: "dark_lamp", WindowLook.DARK_KITCHEN: "dark_kitchen",
+	WindowLook.DARK_BOOKS: "dark_books", WindowLook.DARK_BLIND: "dark_blind",
+	WindowLook.DARK_FLOWERS_LAMP: "dark_flowers_lamp", WindowLook.LIT_PLANT: "lit_plant",
+	WindowLook.LIT_CAT: "lit_cat", WindowLook.LIT_DRAWN: "lit_drawn",
+	WindowLook.LIT_FLOWERS_CAT: "lit_flowers_cat", WindowLook.LIT_COOLER: "lit_cooler",
+	WindowLook.TALL_DARK_LAMP: "tall_dark_lamp", WindowLook.TALL_LIT_PLANT: "tall_lit_plant",
+	WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
 	WindowLook.BURNT: "burnt", WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
 	WindowLook.TALL_DARK: "tall_dark", WindowLook.TALL_LIT: "tall_lit", WindowLook.TALL_BURNT: "tall_burnt",
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
@@ -269,11 +296,12 @@ static func has_bars(look: WindowLook) -> bool:
 ## flowers; and no tall window, whose sill is 9 px lower.
 static func stands_behind_an_escape(look: WindowLook) -> bool:
 	return not _is_tall(look) \
-			and look not in [WindowLook.DARK_COOLER, WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
+			and look not in [WindowLook.DARK_COOLER, WindowLook.LIT_COOLER, WindowLook.DARK_FLOWERS,
+			WindowLook.LIT_FLOWERS, WindowLook.DARK_FLOWERS_LAMP, WindowLook.LIT_FLOWERS_CAT]
 
 static func _is_tall(look: WindowLook) -> bool:
-	return look in [WindowLook.TALL_DARK, WindowLook.TALL_LIT, WindowLook.TALL_BURNT,
-			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
+	return look in [WindowLook.TALL_DARK, WindowLook.TALL_LIT, WindowLook.TALL_DARK_LAMP,
+			WindowLook.TALL_LIT_PLANT, WindowLook.TALL_BURNT, WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 
 # ------------------------------------------------------------------ on the wall ---
 
