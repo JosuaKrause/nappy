@@ -657,11 +657,13 @@ rectangle. **Anything written as `2 · CALM_ZONE_BLOCKS · (CALM_ZONE_BLOCKS −
 answer to the first of those**, and it agrees with the general one only while every zone is a
 square.
 
-| | one block | 2×1 zone | 2×2 zone |
-| --- | --- | --- | --- |
-| ground | 10×12 tiles | 27×12 tiles | 27×30 tiles |
-| a full meter of calm | 7.4 s | 10.5 s | 14.9 s |
-| traverses of itself to fill it | 1.5 | 1.05 | 1.05 |
+| | one block | 2×1 zone | 1×2 zone | 2×2 zone |
+| --- | --- | --- | --- | --- |
+| ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
+| in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
+| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
+| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -677,8 +679,8 @@ sufficient for a lap. A shorter day changes how many laps there are and cannot r
 no balance pass will.
 
 The numbers are the table above, and `tests/test_generator.gd` asserts them as relationships
-rather than as values: a traverse is worth a real share of a full meter and **not** the whole of
-it — if arriving filled the meter, arriving would be the whole game — and the three sizes are
+rather than as values, on the px of the streets she walks: a traverse is worth a real share of a full meter and **not** the whole of
+it — if arriving filled the meter, arriving would be the whole game — and the four shapes are
 within half of each other in traverses-per-meter.
 
 **The rate is a curve over the lot's width, which is what keeps the small ones worth going to**: a
@@ -1132,7 +1134,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
-blocks and the street between them, built as a single mass twenty-seven tiles long, or twenty-six where one stands above the other, and tall enough to
+blocks and the street between them, built as a single mass twenty-seven tiles long, or thirty where one stands above the other, and tall enough to
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
@@ -2992,12 +2994,11 @@ Top-down camera with a fake vertical extrusion:
     of who walks there. The shade goes with the edge as "What stands on a roof casts its shadow there too" says.
 - **Building heights are whole tiles**, because a tiled facade cannot honour a continuous height
   without stretching a tile. Quantising also makes the "a roof always shows" rule exact instead of
-  approximate: a rolled building's wall takes at most `floor(depth * 0.55)`
-  rows and never the last one, so a piece two rows deep (the fewest there is, "Carving is rect
-  subtraction", above) shows one row of wall and one of roof. The home
-  block's own fixed heights ("The home", above) do not go through that 55% ratio — her own
-  building's four wall rows are deliberately more of its lot than a rolled building would keep —
-  but still never take the last row, the one hard part of the rule.
+  approximate: a rolled building's wall gives way until its roof has three rows
+  (`City.LEAST_ROOF_ROWS`), or two on a house of four rows, the fewest there are, which keeps its one
+  floor of two ("Carving is rect subtraction", above; `City._most_wall_rows()`). The home
+  block's own fixed heights ("The home", above) keep the same rule: her building's four wall rows
+  leave six of roof.
 - Buildings are assembled from 32px tiles: a wall fill, a roof fill, edge overlays and
   windows. The fills are authored near-white and multiplied by the variant's colour, so the
   six roof colours still cost one asset each rather than six. Edges are overlays drawn on
