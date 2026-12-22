@@ -170,7 +170,7 @@ func _test_steps_along_never_falls_and_is_flat_across_a_street_and_in_a_box(t: T
 	t.check(asked > 100, "there were tiles of the route to ask (%d)" % asked)
 	t.check(flat, "every tile across a street's width, and every tile of a box, has one steps value")
 	t.check(rising, "the steps value starts at nought and rises by one a tile along a street and one a box")
-	var end_cell := _box(FAR).position + Vector2i(4, 6)
+	var end_cell := _box(FAR).position + Vector2i(Lattices.up().road_end(), Lattices.across().width())
 	t.check(route.steps_along(end_cell) == expected,
 			"the end cell is no step behind the last box")
 
@@ -504,7 +504,7 @@ static func _side(segment: StreetNetwork.Segment, band: Rect2i) -> int:
 func _test_the_route_ends_where_it_touches_the_park(t: TestRunner, map: CityMap,
 		route: TutorialRoute) -> void:
 	var box := _box(FAR)
-	var end := box.position + Vector2i(4, 6)
+	var end := box.position + Vector2i(Lattices.up().road_end(), Lattices.across().width())
 	var next := end + Vector2i(0, 2)
 	for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 		var tile: Vector2i = end + offset
@@ -646,7 +646,10 @@ func _test_his_way_is_searched_from_the_corner_two_tiles_past_the_far_end(t: Tes
 	var way := route.way_toward_her_along(lesson)
 	var corner := route.the_ground_his_way_may_be_searched_from(lesson)
 	var outward := way[1].direction_to(way[0])
-	t.check(corner != Vector2.INF and corner.is_equal_approx(way[0] + outward * float(Tuning.TILE_SIZE * 2)),
+	# Two tiles on, whatever their sizes: on the tile two on from the far end's, level with the far end.
+	var step := Vector2i(roundi(outward.x), roundi(outward.y))
+	t.check(corner != Vector2.INF and map.world_to_tile(corner) == map.world_to_tile(way[0]) + step * 2
+			and is_zero_approx((corner - way[0]).dot(Vector2(-outward.y, outward.x))),
 			"it is two tiles on from the far end of his way, away from her (%v, the far end %v)" % [corner, way[0]])
 	t.check(corner != Vector2.INF and map.tile_at(map.world_to_tile(corner)) == GameEnums.TileType.SIDEWALK
 			and absf((corner - way[0]).dot(Vector2(outward.y, -outward.x))) < 0.01,

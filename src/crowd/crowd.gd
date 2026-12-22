@@ -77,7 +77,7 @@ const BUMP_PLAYER_SHARE := 0.3
 ## How far to either side of a checkpoint gate's own line a car may sit and still count as *in its
 ## lane*, so `Crowd._stop_for_gates()` can tell a car on the gate's own street from one on a
 ## different, unrelated corridor. A gate stands on the middle line of its road and a car drives a quarter of the
-## road off it (`StreetLane.line()`): 16px on a road of 64px and 32px on one of 128px, the widest, and a few px
+## road off it (`StreetLane.line()`): 24px on a road of 96px and 32px on one of 128px, the widest, and a few px
 ## more for a car still steering onto its line.
 const GATE_LANE_TOLERANCE := 40.0
 
@@ -171,9 +171,10 @@ var _shot_cars: Array[CrowdAgent] = []
 var _shot_suits := Callable()
 var _shot_aim := Callable()
 var _shot_rng: RandomNumberGenerator = null
-## How many spots one seated car is rolled for before the last is kept. Along each street the spots
-## are drawn only from the stretch a car can drive to the view from (`CrowdField.seat_within()`), so a
-## few rolls find one; the seating is made before the shot's first frame, which the player waits through.
+## How many spots one seated car is rolled for before it is left out. Along each street the spots
+## are drawn only from the stretch the rolled car drives into the view from at the second it is wanted
+## there (`CrowdField.seat_within()`), so a few rolls find one; the seating is made before the shot's
+## first frame, which the player waits through.
 const SHOT_CAR_TRIES := 60
 ## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
 ## (`Tuning.CAR_GAP_MIN`).
@@ -1644,21 +1645,21 @@ func hold_new_cars() -> void:
 		if agent.lane().kind() == CrowdAgent.Kind.CAR and agent.is_out_of_sight():
 			_park(agent)
 
-## **Holds the cars of one patch** of the city, a rectangle in world pixels, and no others: every car
+## **Holds the cars of one patch** of the city (`HeldGround`), and no others: every car
 ## inside it that nobody can see is parked at once and at every tick after, so none stands there
 ## when the patch comes into view and none re-enters there; a car in view is left driving (nothing
 ## vanishes in view), and every car outside the patch drives and re-enters as in play. A parked car
 ## re-enters through the ordinary recycle, at the box's edge out of sight, and is parked again at
 ## once if it lands in the patch, so the crowd keeps its count outside it. `hold_new_cars()` covers
 ## the patch and replaces it; `let_cars_in()` ends it.
-func hold_new_cars_in(patch: Rect2) -> void:
+func hold_new_cars_in(patch: HeldGround) -> void:
 	_entry_hold.hold_in(patch)
 	_park_the_cars_in_the_patch()
 
 ## **Seats `count` more cars on the streets of the crowd's box**, for day 1's opening shot to drive
 ## on (`OpeningShot.PAN_CARS`): the morning's density leaves the pan with a car in view now and then,
-## and the player asked for some driving, and the view outruns traffic (it moves at about 450px/s, the
-## fastest car at 185), so a car is in it for a second or less. Each is placed as the morning places
+## and the player asked for some driving, and the view outruns traffic (about three times as fast as the
+## fastest car), so a car is in it for a second or so. Each is placed as the morning places
 ## a car (`LaneMover.setup()`), rolled again until `suits` (`(at: Vector2, velocity: Vector2, lead:
 ## float, unseen: bool) -> bool`, the shot's own `suits_a_car()`) takes it, where `lead` is the seconds from now it
 ## is to be in view, spread over `span` seconds across the `count`, and `aim` (`(lead: float) ->
@@ -1699,8 +1700,7 @@ func _seat_a_shot_car(lead: float, unseen: bool, tries := SHOT_CAR_TRIES) -> Cro
 	var looking := _field.looking_at()
 	var aim: Vector2 = _shot_aim.call(lead)
 	_field.centre_on(aim)
-	_field.seat_within(Rect2(aim - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0),
-			Tuning.CAR_SPEED.y * lead)
+	_field.seat_within(Rect2(aim - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), lead)
 	for _try in tries:
 		agent.setup(CrowdAgent.Kind.CAR, _map, _field, _shot_rng.randi(), _shot_rng.randf())
 		if _shot_suits.call(agent.position, agent.velocity(), lead, unseen) \

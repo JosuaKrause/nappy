@@ -789,8 +789,8 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 			_task_guard_moves = RandomNumberGenerator.new()
 			_task_guard_moves.seed = hash("%d:%d:task-guard-moves" % [_rng.seed, _day])
 
-## How far from a body's own centre a touch of it counts (`ContactPoint.body_reach()`): 110px for a
-## roadblock (60 + 14 + 36), 72px for the van (22 + 14 + 36).
+## How far from a body's own centre a touch of it counts (`ContactPoint.body_reach()`): 134px for a
+## roadblock on a street running across (84 + 14 + 36) and 154px on one running up (104 + 14 + 36), 72px for the van (22 + 14 + 36).
 static func _body_touch_reach(instance: EventInstance) -> float:
 	return ContactPoint.body_reach(instance)
 
@@ -1435,7 +1435,7 @@ const FAR_END_REACH_IN := 96.0
 
 ## The mark's own through-alley, as `[nearer edge, farther edge]` along its long axis in the mark's
 ## own column or row — the outer edges of its two end tiles, so the span is the alley's whole length
-## (a block's side, 8 tiles, 256px, for a one-block lot) — or `[]` when `at` is in no
+## (a block's side, 10 tiles, 320px, for a one-block lot) — or `[]` when `at` is in no
 ## through-alley (`CityMap.alley_lots()`): a courtyard's passage, or not an alley at all.
 func _through_alley_span(at: Vector2) -> Array[Vector2]:
 	var span: Array[Vector2] = []
@@ -1878,8 +1878,8 @@ var _circle_edge := {}
 var _circle_inside := {}
 
 ## Half the box a task's rider is kept out of her view by when it is placed, around the tile it
-## stands on: three tiles either side and four up and down — more than a roadblock's 64px band and
-## its guards, a van, or the burnt building the day-8 fallback burns behind its front, whose wall
+## stands on: three tiles either side and four up and down — more than a van, a mast,
+## or the burnt building the day-8 fallback burns behind its front, whose wall
 ## rises above the tile. She reads the mark standing on it, so a task placed near it could
 ## otherwise be put in the world, or a building burnt, in front of her. `docs/EVENTS.md`'s rule,
 ## "Nothing may be seen to appear", and the player's own choice for a task placed near its mark:

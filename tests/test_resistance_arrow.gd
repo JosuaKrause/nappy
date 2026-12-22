@@ -563,8 +563,9 @@ func _the_item_of(director: ResistanceDirector, step: ResistanceSteps.Step) -> V
 			var layout: BlockLayout = _city.map().layout_of(CityGenerator.swing_park(_city.map()))
 			return _city.map().swing_position(layout.playground_rect()) if layout else Vector2.INF
 		ResistanceSteps.TargetKind.STATION_DOOR:
+			# The door's point on its facade, over the frontage tile in front of it (`Building.door_over_frontage()`).
 			var door := _city.map().power_station_door_position()
-			return Vector2(door.x, door.y - Tuning.TILE_SIZE)
+			return Vector2(door.x, door.y - Building.door_over_frontage(_city.map().lattice()))
 	return Vector2.INF
 
 ## **The contact asks the library its director is handed** for its picture's page, not a library of

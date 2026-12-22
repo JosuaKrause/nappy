@@ -135,15 +135,16 @@ func _collision_shape_of(building: Building) -> Shape2D:
 ## is the interior in row-major order, the order the shuffle has always permuted, so an extension
 ## elsewhere in the city moves no other roof's furniture. Every unextended roof of the sweep
 ## stands its units only on its interior, and two roofs of seed 61400 are pinned to the layout
-## the roof's rolls give them (cell, then the unit's picture; the first is the layout `main` rolled
-## before the tutorial's ground was laid, the second recorded from the city laid round it), which a
-## pool built in any other order breaks.
+## the roof's rolls give them (cell, then the unit's picture, recorded from the city the generator lays
+## on the game's streets, and read again whenever it lays another), which a pool built in any other
+## order breaks.
 func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: TestRunner) -> void:
 	var main_layouts := {
-		Vector2i(6, 6): [[Vector2i(5, 2), Building.WATER_TANK], [Vector2i(2, 2), Building.SERVICE_BULKHEAD],
-				[Vector2i(2, 1), Building.SERVICE_BULKHEAD]],
-		Vector2i(48, 6): [[Vector2i(5, 4), Building.PIPE_MANIFOLD], [Vector2i(2, 3), Building.WATER_TANK],
-				[Vector2i(2, 2), Building.EXHAUST_FAN], [Vector2i(1, 1), Building.WATER_TANK]],
+		Vector2i(7, 6): [[Vector2i(2, 4), Building.WATER_TANK], [Vector2i(4, 4), Building.WATER_TANK],
+				[Vector2i(4, 2), Building.EXHAUST_FAN], [Vector2i(3, 1), Building.PIPE_MANIFOLD],
+				[Vector2i(7, 1), Building.WATER_TANK], [Vector2i(2, 1), Building.EXHAUST_FAN]],
+		Vector2i(28, 6): [[Vector2i(2, 5), Building.WATER_TANK], [Vector2i(1, 3), Building.WATER_TANK],
+				[Vector2i(1, 1), Building.WATER_TANK]],
 	}
 	var pinned := 0
 	var ordered := 0
@@ -209,6 +210,16 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 		RunCity.build(city, run, map, null, false, library)
 		var fronts := await _watch_the_fronts(t, city, library)
 		var buildings := city.buildings()
+		var hanging := 0
+		for building: Building in buildings:
+			for entry in _front_of(fronts, building).painted():
+				if entry.picture != Building.ROOF or building.is_power_station():
+					continue
+				var corner: Vector2 = building.global_position + entry.at
+				for x: float in [1.0, Building.TILE - 1.0]:
+					hanging += int(map.is_walkable(map.world_to_tile(corner + Vector2(x, Building.TILE * 0.5))))
+		t.check(hanging == 0, "seed %d: no roof hangs over ground beside the building it covers (%d cells' ends do)"
+				% [map.city_seed(), hanging])
 		for building: Building in buildings:
 			if building.covered_ground_cols().is_empty():
 				continue
@@ -220,8 +231,7 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 			for col in building.covered_ground_cols().size():
 				if not building.covered_ground_cols()[col]:
 					continue
-				var south := Vector2i(building.lot_rect().position.x + col,
-						building.lot_rect().position.y + building.lot_rect().size.y)
+				var south := _tile_south_of(map, building, col)
 				t.check(map.in_bounds(south),
 						"seed %d: a covered column's south tile is on the map" % map.city_seed())
 				if not map.in_bounds(south):
@@ -236,7 +246,7 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 						% map.city_seed())
 				if front == null:
 					continue
-				var local_col := south.x - front.lot_rect().position.x
+				var local_col := _column_at(front, _middle_of(building, col))
 				var extension: int = _front_of(fronts, front).roof_rows_at(local_col) - front.roof_tiles()
 				t.check(extension == building.wall_tiles(),
 						"seed %d: no column is left with neither a facade nor a covering roof (%d rows expected, got %d)"
@@ -246,16 +256,34 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 	t.check(checked > 0, "the sweep met at least one real covered column to check the extension's own wiring on (%d)" % checked)
 	t.check(edge_fronts > 0, "the sweep met a front facing the map's edge (%d)" % edge_fronts)
 
+## The middle of front column `col` of `building`, in the world.
+static func _middle_of(building: Building, col: int) -> float:
+	var span := building.column_span(col)
+	return (span.x + span.y) * 0.5
+
+## The tile directly south of the middle of front column `col` of `building`: a front's columns are
+## 32 px each, and the tiles of a street under its lot are wider.
+static func _tile_south_of(map: CityMap, building: Building, col: int) -> Vector2i:
+	return map.world_to_tile(Vector2(_middle_of(building, col), building.position.y + 1.0))
+
+## The front column of `building` over world `x`, or -1 where it stands on none.
+static func _column_at(building: Building, x: float) -> int:
+	for col in building.columns():
+		var span := building.column_span(col)
+		if x >= span.x and x < span.y:
+			return col
+	return -1
+
 ## A cul-de-sac wall (`CityGenerator._wall_off_one_end()`, a 2-tile lot) can stand directly north
 ## of the power station. Over the station's yard no roof stands to extend, so the wall keeps its
 ## facade and the station draws no roof there; over its hall the wall is covered and the hall's roof
-## is drawn as many rows taller as the wall is high. Seeds 32 (a wall over the yard) and 52
+## is drawn as many rows taller as the wall is high. Seeds 17 (a wall over the yard) and 36
 ## (a wall over the hall) are cities that have each; a seed holds the case only by the city it lays,
 ## so each is read again whenever the generator changes what a city is.
 func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: TestRunner) -> void:
 	var over_yard := 0
 	var over_hall := 0
-	for seed_value: int in [32, 52]:
+	for seed_value: int in [17, 36]:
 		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
@@ -276,8 +304,8 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 			if wall.is_power_station() or wall.lot_rect().end.y != station.lot_rect().position.y:
 				continue
 			for col in wall.columns():
-				var local := wall.lot_rect().position.x + col - station.lot_rect().position.x
-				if local < 0 or local >= station.columns():
+				var local := _column_at(station, _middle_of(wall, col))
+				if local < 0:
 					continue
 				var covered: bool = col < wall.covered_ground_cols().size() and wall.covered_ground_cols()[col]
 				var station_rows: int = _front_of(fronts, station).roof_rows_at(local)
@@ -335,8 +363,7 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 			for col in building.covered_ground_cols().size():
 				if not building.covered_ground_cols()[col]:
 					continue
-				var south := Vector2i(building.lot_rect().position.x + col,
-						building.lot_rect().position.y + building.lot_rect().size.y)
+				var south := _tile_south_of(map, building, col)
 				if not map.in_bounds(south):
 					continue
 				var front: Building = null
@@ -355,7 +382,7 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 						front_lot = lot_index
 				var same_courtyard := back_lot >= 0 and back_lot == front_lot
 				var expect_seamless := same_courtyard
-				var local_col := south.x - front.lot_rect().position.x
+				var local_col := _column_at(front, _middle_of(building, col))
 				if same_courtyard:
 					var compared := _compare_courtyard_colours(tint_seen, back_lot,
 							[_front_of(fronts, front), _front_of(fronts, building)])
@@ -629,7 +656,7 @@ func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, see
 	t.check(standing_out.size() == facade.standing_out().size(), "%s nothing else standing out" % said)
 	var drawn: Array[int] = []
 	for stretch in facade.open_wall():
-		drawn.append_array(range(roundi(stretch.x / Building.TILE), roundi(stretch.y / Building.TILE)))
+		drawn.append_array(range(ceili(stretch.x / Building.TILE), ceili(stretch.y / Building.TILE)))
 	for col in building.columns():
 		t.check(drawn.has(col) == front.facade_drawn_in(col), "%s column %d as it is drawn" % [said, col])
 	for unit in RoofReads.units_of(building, front.roof_extension()):

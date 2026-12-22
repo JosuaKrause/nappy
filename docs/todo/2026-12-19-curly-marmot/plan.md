@@ -206,21 +206,18 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 | | Mechanism | Files | She sees | Waits on |
 |---|---|---|---|---|
 | **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | nothing |
-| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | no step of this plan: C and U are built (`tools/decisions.sh woolly-panda`, `grassy-penguin`) |
 | **H, T2, I, J, K, T4, T1, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only. T1 and T3 also wait for the build of the speed rule of the entry snowy-ferret, not only its design, since both measure what it changes, so no release is cut until that rule is built; T1 stands after T4 for it, so that the vehicles' steps H to K and T4 do not wait (the orchestrator's pick, written by the assistant, open to the player's overturn) |
-| **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
+| **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | what is left of sandy-penguin's M2 |
 
 - **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. The steps of section 8 wait for what their rows name.
 - **C** waits for nothing. The four widths are in the game, 64 px each (`tools/decisions.sh golden-lark`).
-- **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script.
-- **No release is cut from G until K, T4, T1 and T3 are in**, as signed.
+- **No release is cut until K, T4, T1 and T3 are in**, as signed.
 
 **The checks of each step**
 
 | Step | Holds |
 |---|---|
 | C | on both fixtures no walker stands in a strip under 28 px beside a body; the crowd's floor and contacts (`tests/crowd_rig.gd`) beside main's |
-| G | the generator's seeds; the three closure suites; the lights at a wave of two and three; what a day places, by the four counts of **balance**, beside main's |
 | T3 | the cost table, both passes of every row beside today's; no role changes; the far pass no dearer than today; all six masts placed |
 
 ## 9. Weighed and set aside

@@ -289,6 +289,7 @@ src/
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
+	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
 	car_free_start.gd     day 1's car-free start: holds the cars, lets them in past lesson (4)'s zebra
   events/
 	data/                 what a row is written in: the catalogue, the row, the draft, the declared density
