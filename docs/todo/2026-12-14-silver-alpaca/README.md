@@ -5,7 +5,7 @@ after: 2026-12-14-golden-pelican
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-14-pebbly-otter.md`). Of the section "The repair van and its work site" on the page of the new models (pull request #2231), which shows the new repair van with the worker in the open manhole, direct quote: "the manhole man size is wrong" (inbox #2330 in pebbly-otter). Later, of the same worker among the broken cars and the scenes with people, direct quote: "broken cars look good. people in those scenes should do things, though. the manhole man should go up and down and the people from the car crash should look like they're arguing" (inbox #2333 in pebbly-otter).
 
-**Asked for again** (the playtest file is `docs/playtests/2026-12-21-fluffy-koala.md`), while going through the page of new models, where the worker stands still in the hole, direct quote: "can you show the animation for the sewer worker?" (inbox #2559 in fluffy-koala). Read as: they want to see him go up and down on the page now. His pictures are being made for it and do not wait for golden-pelican; going into the game does.
+**Asked for again** (the playtest file is `docs/playtests/2026-12-21-fluffy-koala.md`), while going through the page of new models, where the worker stands still in the hole, direct quote: "can you show the animation for the sewer worker?" (inbox #2559 in fluffy-koala). Read as: they want to see him go up and down on the page now. His pictures are made and did not wait for golden-pelican; going into the game does.
 
 **The player's yes** to the worker as he moves in the clips (the playtest file is `docs/playtests/2026-12-22-frosty-elk.md`), direct quote: "Sewer worker, game size -- correct position -- assuming it passes the sneak test (you get hit by a car if you try to sneak past) otherwise looks good" (inbox #2572 in frosty-elk). Where his van stands, and the row of cones on the road beside it, one tipped over ("Cones on the road it is. draw one of them tipped over and it's perfect", the same note), are the entry sunny-hare's.
 
@@ -18,7 +18,7 @@ after: 2026-12-14-golden-pelican
 - "people in those scenes should do things" is read as covering the standing scenes the player had just looked at, the crash and the manhole; the others are in the Proposed paragraph below.
 (The assistant's reading, not the player's words.)
 
-**Context.** The sewer crew of the repair van is the entry quiet-bunny's item "the sewer repair van and its work site". The worker's size is tied to the size of every vehicle beside people (true size, the entry golden-pelican): the worker is made in one go with the van, at that size, and so is his going up and down, which is why this entry waits on golden-pelican.
+**Context.** The sewer crew of the repair van is the entry quiet-bunny's item "the sewer repair van and its work site". The worker's size is tied to the size of every vehicle beside people (true size, the entry golden-pelican): the worker is modelled with the van, at that size, and his going up and down is modelled too (`tools/decisions.sh silver-alpaca`). Both go into the game with golden-pelican's steps, which is why this entry waits on it.
 
 **Items.**
 1. [the-worker-is-the-right-size-and-goes-up-and-down.md](the-worker-is-the-right-size-and-goes-up-and-down.md).
