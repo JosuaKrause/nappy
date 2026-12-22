@@ -23,8 +23,7 @@ func run(t: TestRunner) -> void:
 ## Whether the hint's line is said about something she calls by a name (a thing seen, a door), so it has no line
 ## without one.
 func _says_by_name(kind: HintKind.Kind) -> bool:
-	return kind == HintKind.Kind.WALK_PAST or kind == HintKind.Kind.WALK_WIDE \
-			or kind == HintKind.Kind.WALK_THROUGH_HUT
+	return kind == HintKind.Kind.WALK_WIDE or kind == HintKind.Kind.WALK_THROUGH_HUT
 
 ## **A door she may walk through says what is true of it**: a checkpoint's hut has a hut to walk through, and an alley's
 ## post is a guard alone, who lets her pass, so each place has its own line, both are listed, and a door she has no name
@@ -100,19 +99,16 @@ func _test_every_line_is_listed_once_and_is_one_a_hint_says(t: TestRunner) -> vo
 			t.check(listed.has(words.line_for(id, direction)),
 					"hint %s's line for %s is listed" % [id, direction])
 
-## **A thought about a thing she has seen says the words of its case, naming the thing**: a thing to avoid and
-## a harmless one each have a line for every case they carry, no two cases say the same of one thing, every line
-## is listed, and a thing she has no name for, or a case that is none, says nothing.
+## **A thought about a thing she has seen says the words of its case, naming the thing**: each case has a line, no two
+## cases say the same of one thing, every line is listed, and a thing she has no name for, or a case that is none, says nothing.
 func _test_a_thought_about_a_thing_says_its_cases_words(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
-	var harmless := HintKind.id_of(HintKind.Kind.WALK_PAST)
 	var listed := words.every_line()
 	var said: Array[String] = []
-	for kind in SeenCase.to_avoid() + SeenCase.harmless():
+	for kind: SeenCase.Kind in [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]:
 		var id := SeenCase.id_of(kind)
-		var hint := avoid if SeenCase.to_avoid().has(kind) else harmless
-		var line := words.line_for(hint, Vector2i.ZERO, id, &"dog" if kind != SeenCase.Kind.FINE_QUIET else &"moving_van")
+		var line := words.line_for(avoid, Vector2i.ZERO, id, &"dog")
 		t.check(line != "", "case %s has a line" % id)
 		t.check(not said.has(line), "case %s says words no other case says" % id)
 		t.check(listed.has(line), "and it is listed")
@@ -123,34 +119,21 @@ func _test_a_thought_about_a_thing_says_its_cases_words(t: TestRunner) -> void:
 	t.check(words.line_for(avoid, Vector2i.ZERO, &"", &"dog") == "", "a name with no case says nothing")
 	t.check(words.line_for(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), &"no_such_thing") == "",
 			"a name she does not have says nothing")
-	t.check(words.line_for(harmless, Vector2i.ZERO) == "", "a harmless thought with no case says nothing")
-	t.check(words.line_for(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), &"moving_van") == "",
-			"a quiet thing, which makes no sound, says nothing of a noise")
 
-## **Every line of a thing names the thing, and a loud thing's lines say what it does**: for every name she has and
-## every case it can be sorted into, the line holds her name for the thing, a loud thing's the sound it makes too,
+## **Every line of a thing names the thing and says what it does**: for every name she has and
+## every case it can be sorted into, the line holds her name for the thing and the sound it makes,
 ## so that no line says a case alone ("That's loud.") and two things never say one line.
 func _test_every_line_about_a_thing_names_it(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
-	var harmless := HintKind.id_of(HintKind.Kind.WALK_PAST)
 	var by_case := {}
 	for called: StringName in Texts.THING_NAMES.keys():
 		var thing_name: String = Texts.THING_NAMES[called]
-		var loud := Texts.THING_SOUNDS.has(called)
-		var cases: Array[SeenCase.Kind] = []
-		if loud:
-			cases.append_array(SeenCase.to_avoid())
-			cases.append_array([SeenCase.Kind.FINE_FAR, SeenCase.Kind.FINE_ROOM])
-		else:
-			cases.append(SeenCase.Kind.FINE_QUIET)
-		for kind in cases:
+		for kind: SeenCase.Kind in [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]:
 			var id := SeenCase.id_of(kind)
-			var line := words.line_for(avoid if SeenCase.to_avoid().has(kind) else harmless, Vector2i.ZERO, id, called)
+			var line := words.line_for(avoid, Vector2i.ZERO, id, called)
 			t.check(line.to_lower().contains(thing_name), "the %s line of %s names it (%s)" % [id, called, line])
-			if loud:
-				t.check(line.to_lower().contains(String(Texts.THING_SOUNDS[called])),
-						"and says what it does (%s)" % line)
+			t.check(line.to_lower().contains(String(Texts.THING_SOUNDS[called])), "and says what it does (%s)" % line)
 			t.check(not by_case.has(line) , "no other thing says '%s'" % line)
 			by_case[line] = true
 	t.check(by_case.size() > 0, "there were things to ask (%d lines)" % by_case.size())
