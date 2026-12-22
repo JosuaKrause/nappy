@@ -564,7 +564,7 @@ func reach_touches(rect: Rect2, reach: float) -> bool:
 ## **Two bounded errors.** A beat is sampled every 16 px along each leg, so a leg can pass up to
 ## 8 px nearer the ground than its nearest sample. And `body_at()` is the plan's own reading without
 ## a map (`BodyStance.stands_without_a_map()`): a row that stands on its sidewalk band's middle is
-## built up to half a tile (16 px) across its sidewalk from it. Every other disc reading of a
+## built up to half a tile (18 or 20 px) across its sidewalk from it. Every other disc reading of a
 ## plan reads the same point (`RouteSidewalkRule`, `RouteGroundRule`, `DoorClearanceRule`).
 func is_loud_on(ground: Rect2) -> bool:
 	var reach := _def.loud_within()

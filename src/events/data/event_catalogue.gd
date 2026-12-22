@@ -25,21 +25,23 @@ const CAR_ACCIDENT_GAPS_ARE_LETHAL := false
 ##
 ## **Set by the walk, not derived.** `tests/probes/m118_crash_gap.gd` walks the sidewalk gap and the
 ## gap beside the cars at `Tuning.WALK_SPEED` across several seeds and reports the **cheapest**
-## line through them, since a guarantee about a price is a guarantee about the price she can get. At
-## this number that line costs a little over 54 of the hundred-point meter, against the
-## `Tuning.METER_MAX / 2` line `tests/crowd_rig.gd` draws between *expensive* and *fatal*,
-## deliberately on the fatal side, so a meter that is not fresh cannot carry it.
-## `tests/test_seals.gd` asserts that walk rather than this number.
+## line through them, since a guarantee about a price is a guarantee about the price she can get. The
+## price asked is over the `Tuning.METER_MAX / 2` line `tests/crowd_rig.gd` draws between *expensive*
+## and *fatal*, deliberately on the fatal side, so a meter that is not fresh cannot carry it: at this
+## number the line costs a little under 64 of the hundred points, from where the crash is first heard
+## to where it is last heard. **It costs the same on every street**, since she walks across the band
+## and the field reaches as far along a wide street as along a narrow one. `tests/test_seals.gd`
+## asserts that walk rather than this number.
 ##
 ## **What it buys is the meter, not the day**: the pram's nearly-crying cue is the turn-back signal,
 ## and a fresh meter can still force the pass at the price of the rest of the day.
 ## `CAR_ACCIDENT_GAPS_ARE_LETHAL` is the other reading, left switchable.
 const CAR_ACCIDENT_INTENSITY := 50.0
 ## The radius that would end the day under `CAR_ACCIDENT_GAPS_ARE_LETHAL`, measured from the scene's
-## own centre. Above the cars' own 36.1px reach plus her 14px body, so she can reach the thing that
-## kills (`EventDef.validate()` refuses a lethal row whose body holds her outside its own inner
-## radius), and inside the 96px band so the gaps either side of the cars are what it covers.
-const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 56.0
+## own centre. Above the cars' own reach on the widest road (56px on one of 128) plus her 14px body, so
+## she can reach the thing that kills (`EventDef.validate()` refuses a lethal row whose body holds her
+## outside its own inner radius), and inside the 96px the crash is heard within.
+const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 76.0
 ## **How long a charger that waits for her warns before he charges**, in seconds, while she stays
 ## inside his one radius (`PursuitSpec.warns_for()`, `EventInstance.warns_by_radius()`; inbox #788 in
 ## minty-lemur), and how long a door's guard warns once she has crossed its line
@@ -243,7 +245,7 @@ func _draft(id: String) -> EventDraft:
 ## The widest a `SpreadLook._draw_spread`-style body (`SpreadLook._draw_spread`,
 ## `RankLook._draw_cafe`) may be on a `SIDEWALK` tile before it draws past the sidewalk it stands on.
 ##
-## A sidewalk is one piece of walkable ground, 64px across on the narrower of the two kinds of street
+## A sidewalk is one piece of walkable ground, 72px across on the narrower of the two kinds of street
 ## (`StreetLattice.narrowest_sidewalk_px()`, since a row may stand on either), not two lanes a body has to fit inside one of. `BodyStance` centres a
 ## stationary, unpinned (`pavement_side == ANY`) body on that whole band, so the ground a row may
 ## fill is the full band and this is half of it. `tests/test_events_catalogue.gd`,
@@ -610,7 +612,7 @@ func neighbor_heading_home() -> EventDef:
 ## `map.playground_rects()`' own prop (`City._dress_blocks`), not this row.
 ##
 ## **Free because a one-block park otherwise has nowhere left to settle her.** outer radius
-## (150) reaches past half of a 256px park block, so a playground with any real cost denied
+## (150) reaches all but 10px of the way from the middle of a 320px park block to its edge, so a playground with any real cost denied
 ## nearly the whole lot rather than merely contesting its middle. `EventKind.AMBIENT` is exempt
 ## from spoiling a park (`EventPlan.spoils()` passes over every playground), so a park
 ## is still contested on the days the scheduler spoils it, just never by its own swings.
@@ -719,7 +721,7 @@ func _cat_dash() -> EventDef:
 	row.field(FieldSpec.of(17.0, 30.0, 120.0))
 	# Long enough to carry it the whole way across the street it starts at the edge of: the widest
 	# street either side of her at 240px/s, and 0.2s to spare, so it does not expire mid-road
-	# (1.8s on streets of six tiles).
+	# (2.6s on the widest, 288px).
 	row.lasts(2.0 * _lattice.widest_street_px() / 240.0 + 0.2)
 	# Faster than a walk, so the escape distance is the forward reach, not the plain radius:
 	# `outer radius · Field.scale(e)` at the cat's own speed (240px/s, e = 0.48, just under the
@@ -869,8 +871,8 @@ func _alley_mouse() -> EventDef:
 ## passes that she can **leave** by. A junction box is one (she takes the crosswalk while he is at
 ## the far end of his loop) and a side route off the sidewalk's own side is the other, so he is
 ## friction and stays on the route. A beat that passes neither leaves her nothing but walking
-## through him, and that placement is a wall. His beat of eight tiles against a block of
-## eight tiles is why the first is the ordinary case: a beat runs into a junction unless
+## through him, and that placement is a wall. His beat of ten tiles against a block of
+## ten tiles is why the first is the ordinary case: a beat runs into a junction unless
 ## a closure, a calm zone's absorbed corridor or the map's own margin cuts it short.
 ## `StreetInvalidation._a_pacing_beat_walls_a_sidewalk` decides it, per placement.
 func _homeless_yeller() -> EventDef:
@@ -882,9 +884,9 @@ func _homeless_yeller() -> EventDef:
 	row.warning(WarningSpec.lasting(2.6))
 	# A third of a walking pace: something that shuffles reads as somebody who lives on this
 	# sidewalk rather than somebody crossing it.
-	# Eight tiles of footway, walked in about eight seconds each way: long enough that where he is
-	# now is worth looking at, short enough that it is still *a place he is*.
-	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(8).pacing())
+	# A block's footway, ten tiles on the game's streets, walked in about eleven seconds each way: long
+	# enough that where he is now is worth looking at, short enough that it is still *a place he is*.
+	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_lattice.block()).pacing())
 	# His pacing route never reaches the end of its path and he carries no `duration`, so he leaves
 	# only when the resistance hands him a note (`EventInstance.leave_for_a_completed_task()`); this
 	# is that departure's speed, not his pacing shuffle. Faster than the shuffle, so the note
@@ -961,7 +963,7 @@ func _dog_walker() -> EventDef:
 ##
 ## **The first event available on day one that cannot be walked through**, and a **wall** for
 ## exactly that reason rather than for what it costs: the body is 24px and the field bills anybody
-## within 56px of it, so no lane of the 64px sidewalk it stands on is left free and
+## within 56px of it, so no lane of the sidewalk it stands on (72 or 80px) is left free and
 ## `EventScheduler.role_for` answers `WALL` on 6.1 points of walk-through cost. `construction`
 ## does the same job from day 2 and is the loud version; this one is pleasant, which is worse:
 ## nothing about it looks like a hazard and it still costs the street. Stationary, so it can never
@@ -1005,8 +1007,9 @@ func _cafe_tables() -> EventDef:
 ## brake short of an event figure in their lane and turn round at one that has parked
 ## (`CarStrategy._distance_to_a_figure()`), so a van in the carriageway would close a lane to traffic
 ## and leave the sidewalk she walks untouched. `PARKED` (`SidewalkStance`) it is on the sidewalk she is actually using
-## and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across a 64px footway leaves 10px either side of it on a
-## street running up and 20px behind it on one running across, and the answer is the other side of the street.
+## and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across an 80px footway leaves 18px either side of it on a
+## street running up, and across a 72px one running across 27px behind it and 1px in front (`SidewalkStance`), and
+## the answer is the other side of the street.
 ##
 ## **Silent**: static blockages should not raise excitement. Its whole job is standing in the way,
 ## and the body's reach (`obstructs_within()`) already prices that as a route cost. It is one of `SealPlanner`'s
@@ -1039,7 +1042,7 @@ func _delivery_van() -> EventDef:
 ## **The question is not "does the meter come down" but "can a whole day's worth of dipping below
 ## `EXCITEMENT_CALM_THRESHOLD` add up to a full sleep meter".** `Baby._update_sleepiness()` only
 ## fills while excitement is under the threshold, at the rate the calm ground's own lot size sets
-## (`Tuning.sleepiness_calm_multiplier()`, 42x for a one-block park), and is otherwise frozen while
+## (`Tuning.sleepiness_calm_multiplier()`, 32x for a one-block park), and is otherwise frozen while
 ## awake, never given back. A dip lasting a few tenths of a second, repeated every seven-second
 ## beat, is worth far more over a whole day than a beat that merely "averages flat" suggests; the
 ## floor is a net sleep gain slow enough to never reach 100% in the allotted time.
@@ -1345,9 +1348,11 @@ func _loose_dog() -> EventDef:
 ## frequent member of that family, and gone with act III, when the streets keep a fifth of their
 ## people.
 ##
-## **The field reaches past the lanes and stops short of where it is made**: the inner 34px is more
-## than the 32px between a sidewalk's two lanes, so the far lane of her own sidewalk does not dodge
-## it (the cyclist's reasoning, PLAYTEST-25 7), and the outer 120px is under the 180px at which a row
+## **The field reaches past the lanes and stops short of where it is made**: the inner 34px was
+## chosen to reach the far lane of her own sidewalk, so that it does not dodge the pack (the cyclist's
+## reasoning, PLAYTEST-25 7). The two lanes are 36px apart on a street running across and 40 on one
+## running up (`StreetSection.far_lane_px()`), so on these streets the far lane is outside the inner
+## radius and inside the outer one, as it is for the cyclist. The outer 120px is under the 180px at which a row
 ## sent down her line is created (`Offscreen.min_boundary()`), which `validate()` requires. One
 ## pass with her standing on its line nets this row's line in `docs/COSTS.md`, between the
 ## cyclist's and the dog's, and running past costs more than walking past
@@ -1445,7 +1450,7 @@ func _street_chase() -> EventDef:
 ## a market is a crowd.
 ##
 ## **The row the passability reading of a wall was written from**: 28px of body denying 58px of a
-## 64px sidewalk leaves no lane a stroller fits along, on 8.5 points of walk-through cost. See
+## 72 or 80px sidewalk leaves no lane a stroller fits along, on 8.5 points of walk-through cost. See
 ## `EventScheduler._takes_a_whole_sidewalk`.
 ##
 ## **Keeps a field, derived from the body as `cafe_tables`' is** (see there for the full
@@ -1484,7 +1489,7 @@ func _market_stall() -> EventDef:
 ## carries the wall.
 ##
 ## **The core is the sidewalk it stands on.** core reach is a sidewalk's own
-## width, the wider of the two kinds of street's (`StreetLattice.widest_sidewalk_px()`, 64px): the smallest radius that holds the whole
+## width, the wider of the two kinds of street's (`StreetLattice.widest_sidewalk_px()`, 80px): the smallest radius that holds the whole
 ## footway from anywhere on it, and from the kerb-side tile (the worst one) it stops short of the
 ## far kerb, so the thing closes one side of a street and never the street. A line past the core at
 ## core reach costs what the same line past a busker costs.
@@ -1681,12 +1686,12 @@ func _pigeon_flock() -> EventDef:
 ## he is created closest, `Offscreen.min_boundary()` (180px, the view's short axis); 90 sits far
 ## under it.
 ##
-## **inner radius is 33px, not the 26 a bike's own width would suggest** (PLAYTEST-25 7). 26px sits
-## *under* the 32px spacing between the two lanes of a two-tile sidewalk (`Tuning.TILE_SIZE`, a lane
-## on its own tile centre), the same gap that let `chatting_mother`'s hold reach (`HoldSpec.past_its_edge()`) be walked past
-## on the far lane (see that row). Both are "it catches you" rows that caught nobody, and both are
-## 33px or more: past the lane spacing and under outer radius, so the far lane of her own sidewalk
-## does not answer a bike coming down it for free.
+## **inner radius is 33px, not the 26 a bike's own width would suggest** (PLAYTEST-25 7): a reach
+## under the spacing between the two lanes of a sidewalk lets the far lane answer a bike coming down
+## it for free, the same gap that let `chatting_mother`'s hold reach (`HoldSpec.past_its_edge()`) be
+## walked past on the far lane (see that row). The two lanes of a sidewalk are 36px apart on a street
+## running across and 40 on one running up (`StreetSection.far_lane_px()`), so 33px is under both:
+## on these streets the far lane of her own sidewalk is outside his inner radius, inside his outer one.
 ##
 ## Day 2 rather than day 1 on purpose: day 1 may be easy as long as the difficulty then climbs, and
 ## day 2 is the day the streets acquire something that can take the day off you.
@@ -1768,18 +1773,18 @@ func _ice_cream_van() -> EventDef:
 ## with act III's emptied streets.
 ##
 ## **Three numbers keep it friction, and `tests/test_events_catalogue.gd` reads each off the row**:
-## - **by fit**: `AT_THE_KERB`, on the middle of the tile against the kerb, 16px in from its edge, its 14px body
-##   leaves 64 - (16 + 14) = 34px to the frontage, over the 28px she needs (`SidewalkStance.HER_WIDTH`);
-##   a body over 20px would leave less, and `EventDef.validate()` refuses it;
+## - **by fit**: `AT_THE_KERB`, on the middle of the tile against the kerb, 18px in from its edge on a
+##   street running across and 20 on one running up, its 14px body leaves 72 - (18 + 14) = 40px to the
+##   frontage, or 80 - (20 + 14) = 46, over the 28px she needs (`SidewalkStance.HER_WIDTH`); a body over 26px would leave less, and `EventDef.validate()` refuses it;
 ## - **by what it charges for**: it out-emits the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`)
-##   to `EventDef.line_reach()`, about 30px, short of the far lane's 32px; a peak of about 12.7 at
+##   to `EventDef.line_reach()`, about 30px, short of the far lane's 36px; a peak of about 34.6 at
 ##   these radii would reach it, so the peak and the radii move together or not at all;
 ## - **by cost**: walking through its middle has to cost more than walking round it, which "nothing
 ##   is cheaper to walk through than around" asks, and stay under
 ##   `EventScheduler.WALL_WORTH_OF_COST`; what it costs is its line in `docs/COSTS.md`.
 ##
 ## **The vendor and the grill are heard at the cart and not across the street**: at the middle of the
-## open lane, 32px from its centre, it charges under the walking decay, so a careful pass nets
+## open lane, 36px from its centre or more, it charges under the walking decay, so a careful pass nets
 ## recovery. Constant: a grill does not come and go.
 func _food_cart() -> EventDef:
 	var row := _draft("food_cart")
@@ -1864,12 +1869,12 @@ func _reversing_lorry() -> EventDef:
 ## (`Stroller.detain()`), and the meter cost during that lock is priced entirely by
 ## `EventInstance.current_intensity()` reading the baby's state, never by anything authored here.
 ##
-## **Its hold's reach (`HoldSpec.past_its_edge()`) is 48px, three quarters of the 64px sidewalk band** (PLAYTEST-25 4). The whole
-## content of this row is that she catches you, so a radius the far lane clears by construction is
-## a row with a free answer: 26px sat under the **32px** spacing between the two lanes of a
-## sidewalk (`Tuning.TILE_SIZE`), and 33px, just past it, was still too small. 48px reaches from
-## either lane of her own sidewalk to the frontage, so no line on her sidewalk walks past her, while
-## the far sidewalk, 96px away centre to centre, still does. **inner radius is 56** because
+## **Its hold's reach (`HoldSpec.past_its_edge()`) is 48px, more than half the widest sidewalk band (80px on a
+## street running up, 72 on one across)** (PLAYTEST-25 4). The whole content of this row is that she catches
+## you, so a radius the far lane clears by construction is a row with a free answer: a reach under the
+## spacing between the two lanes of a sidewalk (36px across, 40 up, `StreetSection.far_lane_px()`) is one.
+## 48px reaches from either lane of her own sidewalk to the frontage, so no line on her sidewalk walks
+## past her, while the far sidewalk, 168px away centre to centre across and 208 up, still does. **inner radius is 56** because
 ## `EventDef.validate()` requires the capture to sit strictly inside the inner radius (the chat's
 ## flat rate assumes she is inside it), so widening the capture widens the full-cost core with it,
 ## by a lane's width, which is small next to what the conversation costs. outer radius is 70.
@@ -1886,8 +1891,9 @@ func _chatting_mother() -> EventDef:
 	# (70-56)/92 = 0.15s required; it does not end the day, so no doubled margin. Generous rather than tight,
 	# since the ambient field is nearly nothing next to what the conversation costs.
 	row.warning(WarningSpec.lasting(1.0))
-	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32.
-	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(8).pacing())
+	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32, pacing a
+	# block's footway.
+	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_lattice.block()).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
 	# **Thought**: none: neither harmless line is true of her (her hold reaches 48px and
@@ -2066,11 +2072,9 @@ func _police_patrol() -> EventDef:
 ##
 ## **`AGAINST_THE_BUILDING`, the way `reversing_lorry` stands.** A crew pastes posters at the wall
 ## it works on rather than in the middle of the sidewalk, and the placement answers the width rule
-## as well as the picture: centred (the `ANY` default) an 11px body leaves under 28px on each side
-## of the 64px band and is a wall by physical fit (`EventDef.shuts_its_sidewalk()`); on the
-## middle of the tile along the houses, 16px from the wall, it spans 5-27px of the band and leaves
-## 37px to the kerb, over the 28px she needs (`EventDef.leaves_a_lane()`), so it stays
-## friction. `RowGround._wants_this_side()` narrows its `SIDEWALK` ground to north-south streets with a real
+## as well as the picture: on the middle of the tile along the houses, 20px from the wall, it spans
+## 9-31px of the 80px band of a street running up and leaves 49px to the kerb, over the 28px she
+## needs (`EventDef.leaves_a_lane()`), so it stays friction. `RowGround._wants_this_side()` narrows its `SIDEWALK` ground to north-south streets with a real
 ## building on the far side, as `reversing_lorry` does.
 ##
 ## **It is a sidewalk row only.** A square answers no `pavement_inward`, so there is no frontage
@@ -2208,9 +2212,9 @@ func _curfew_announce() -> EventDef:
 ## use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox
 ## #1465 in spry-plover). It is placed on a carriageway lane and its body stands on the kerb beside
 ## that lane (`EventDef.stands_at_its_kerb()`, `StreetLattice.curb_beside()`), moved toward the road by
-## half of what the road is wider than a sidewalk (nothing on the game's streets, 16px on a road of
-## 96px: `BodyStance.stands_without_a_map()`), from where its band reaches half the street less a
-## sidewalk's (64px of a 192px street) either way across it: to the frontage on its own side and to
+## half of what the road is wider than a sidewalk (12px on a street running across, 24 on one running
+## up: `BodyStance.stands_without_a_map()`), from where its band reaches half the street less a
+## sidewalk's (84px on a street of 240px across, 104 on one of 288 up) either way across it: to the frontage on its own side and to
 ## the far kerb, and no further. So a roadblock on one of her routes' streets leaves her the far sidewalk to
 ## pass on (`OneSidewalkOpenRule`), baiting the guard away if he hunts.
 ##
@@ -2277,7 +2281,7 @@ func _roadblock() -> EventDef:
 
 ## **The closing roadblock, beside the open one**: the same barrier and guards (`_roadblock()`),
 ## standing on the middle of its street with a band that reaches half the street either
-## way (`BodySpec.Span.WHOLE_STREET`), so it covers all 192px of the street and shuts both sidewalks ("there are two kinds of
+## way (`BodySpec.Span.WHOLE_STREET`), so it covers the whole street, 240 or 288px, and shuts both sidewalks ("there are two kinds of
 ## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur;
 ## "close the street fully", PLAYTEST-135 7). It has a picture and a badge of its own
 ## (`EventDef.Look.CLOSING_ROADBLOCK`): a lower barrier with a coil of razor wire along its top,
@@ -2949,7 +2953,7 @@ func _firefight() -> EventDef:
 # geometry (inner 40, outer 120, telegraph 0.9) rather than inventing one nothing reads.
 
 ## A hard seal: a tree down kerb to kerb, root plate at one end and crown at the other.
-## `obstructs_within()` is half its street (`BodySpec.Span.WHOLE_STREET`: 96 of a street of 192px), so
+## `obstructs_within()` is half its street (`BodySpec.Span.WHOLE_STREET`: 120 of a street of 240px), so
 ## `SealPlanner._hard_positions` places a single copy spanning it edge to edge on a street of any width,
 ## and `fallen_tree.svg` is authored wider than that so `SpreadLook._draw_spread` draws that one copy
 ## rather than repeating a tree across the street.
@@ -2974,7 +2978,8 @@ func _fallen_tree() -> EventDef:
 ##
 ## **The one seal that is solid only in parts, and the one that emits** (PLAYTEST-63). Its shape is
 ## the whole-street band (`BodySpec.Span.WHOLE_STREET`, so one scene on a street of any width, its two
-## cars stay where they were drawn until the crash is made of cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
+## cars read off the picture and fitted to the road of the street it stands on until the crash is made of
+## cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
 ## every planner clears the street by. `BodySpec.in_pieces()` puts a body under each car and leaves the debris
 ## and the two sidewalks open. The price of walking through one of those gaps is the field, not a
 ## wall: see `CAR_ACCIDENT_INTENSITY`, which overturns *a closure is silent* for this row alone
@@ -3010,9 +3015,9 @@ func _car_accident() -> EventDef:
 	row.thought(ThoughtSpec.to_avoid().called(&"crash"))
 	return row.build()
 
-## Where the two cars stand, read off the two authored pictures at the scale
-## `SpreadLook._draw_wide_scene` fits each to the street: 192px of street over a 200px picture, so a
-## pixel of art is 0.96px of ground and the picture's centre is the scene's centre.
+## Where the two cars stand, read off the two authored pictures at the scale they were drawn for, a
+## street of 192px over a 200px picture, so a pixel of art is 0.96px of ground and the picture's centre
+## is the scene's centre.
 ##
 ## `car_accident.svg` (north-south street): the cars are drawn at x 63–91 and 92–120, and
 ## `car_accident_shadow.svg` puts their ground contacts at 77 and 106, which agree (an end-on car is
@@ -3025,11 +3030,32 @@ func _car_accident() -> EventDef:
 ## 14px of radius apiece: a car is drawn 28px wide, 26.9px of ground at this scale, and the round
 ## number makes the two bodies meet rather than leaving a one-pixel slot between them on the
 ## north-south picture. Debris and onlookers carry no body: they are what the gaps are.
+##
+## **The pair stands on the middle of the road, fitted to the road of the street it stands on**
+## (`BodyPiece.read_over_a_road_of()`): the crash shuts the road, one car on each lane. The pair is
+## read as the art spaces the two cars, about the middle between them (`CAR_ACCIDENT_PAIR_MIDDLE`,
+## where the art draws them a little off the road's middle), over a road of 64px; on a road of 128px
+## the two stand twice as far from its middle and are twice as large, so they cover both lanes and
+## the tile between, and leave a strip of the road beside each curb under the 28px she needs, as they
+## do on 64. The sidewalks keep the lane a walker passes on. The picture is fitted to the whole
+## street rather than its road (`SpreadLook._draw_wide_scene()`), so on a street of 240 or 288px the
+## drawn cars stand inside the bodies rather than on them, until the crash is made of cars of its own
+## (step K of the plan).
 func _car_accident_parts() -> Array[BodyPiece]:
+	var middle := CAR_ACCIDENT_PAIR_MIDDLE
 	return [
-		BodyPiece.at(-22.1, -11.5, GroundShape.point(14.0)),
-		BodyPiece.at(5.8, 9.6, GroundShape.point(14.0)),
+		BodyPiece.at(-22.1 - middle.x, -11.5 - middle.y, GroundShape.point(14.0))
+				.read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
+		BodyPiece.at(5.8 - middle.x, 9.6 - middle.y, GroundShape.point(14.0))
+				.read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
 	] as Array[BodyPiece]
+
+## The middle between the art's two cars, from the picture's centre, in px: `x` on the north-south picture and `y`
+## on the east-west one (`_car_accident_parts()`).
+const CAR_ACCIDENT_PAIR_MIDDLE := Vector2((-22.1 + 5.8) * 0.5, (-11.5 + 9.6) * 0.5)
+
+## The road the crash's two pictures are drawn over, in px: a street of 192px, its sidewalks and road a third each.
+const CAR_ACCIDENT_READ_OVER_ROAD := 64.0
 
 ## Half of a soft seal: a skip on its sidewalk, facing `scaffolding` on the other. It stands as a parked
 ## vehicle does (`EventDef.Pavement.PARKED`), like `delivery_van`.
@@ -3047,7 +3073,7 @@ func _skip() -> EventDef:
 	return row.build()
 
 ## The other half of the same soft seal: boards over the far footway. `pavement_side` stays `ANY`
-## so the auto-centring `construction` uses fills the whole 64px band.
+## so the auto-centring `construction` uses fills the whole band of the narrower sidewalk.
 func _scaffolding() -> EventDef:
 	var row := _draft("scaffolding")
 	row.scripted_on(0, 1)
@@ -3129,7 +3155,7 @@ func _moving_van() -> EventDef:
 
 ## A hard seal, acts II-IV: a car burnt to the shell, `BURNT_SHELL`'s charred palette moved onto a
 ## vehicle body. Vehicle-scale `obstructs_within()`, so `SealPlanner._hard_positions` spaces four
-## across a street's 192px as it spaces two `barricade` copies: a pile-up rather than one wide
+## across a street as it spaces two `barricade` copies: a pile-up rather than one wide
 ## scene.
 func _burnt_out_car() -> EventDef:
 	var row := _draft("burnt_out_car")
@@ -3219,16 +3245,17 @@ func _checkpoint_hut() -> EventDef:
 
 ## The lowered boom's body is the arm: a capsule laid across the street (`BodySpec.across_its_street()`),
 ## its spine reaching from either side of the gate's ground point to the rounding's start and rounded by 12px,
-## so it reaches half the road either way (`BodySpec.Span.ROAD`): 32px on a road of 64px, with a spine 20px
-## either side. **Flat along the arm**: her centre stands at most 18px off the street's middle between
-## the two huts' bodies (each stands 64px off and reaches 32, and her body is 14px), so every point she
+## so it reaches half the road either way (`BodySpec.Span.ROAD`): 48px on a road of 96px, with a spine 36px
+## either side (64 and 52 on a road of 128). **Flat along the arm**: her centre stands at most 38px off the
+## street's middle between the two huts' bodies on a street running across (each stands 84px off and reaches 32,
+## and her body is 14px; 58px on a street running up, its huts 104px off), so every point she
 ## can press the arm at lies on its straight side, where a 32px disc slid her round its edge toward the hut
 ## beside it. **Its reach is half the road, the disc's**: the arm's ends are tangent to the huts' bodies as
 ## the disc was, on whichever street the door stands, every reach read off the row (the planners'
 ## clearances, the rig's ground under the boom, how near the arm may be to her before it stays up)
 ## is unchanged on the road it was written for, and the lane tiles the disc covered, whose centres lie on
-## the spine, stay covered. The drawn arm, post to post, is one picture about 79px long, whatever the
-## road.
+## the spine, stay covered. The drawn arm is one picture, drawn over a road of
+## `EventPictures.BOOM_DRAWN_OVER_ROAD` and stretched along the arm to the road it bars (`CheckpointLook`).
 const CHECKPOINT_BOOM_RADIUS := 12.0
 
 ## The boom over the roadway between a door's two huts. **It never inspects her**: a lowered boom is

@@ -39,9 +39,9 @@ const PASSES := 8
 ## Every how many tiles of the way the units round it are drawn: every tile of the way is then
 ## within half this of one drawn round.
 const STEP := 8
-## **How far from a way that stands the nearest undrawn unit lies, at least**: 320px. A unit a
-## pass leaves undrawn is more than `UnitDraw.draw_ahead()` (448px) from every `STEP`th tile of
-## the way, each tile of which is within half a `STEP`, 128px, of one of those; and her own paths
+## **How far from a way that stands the nearest undrawn unit lies, at least**: 440px. A unit a
+## pass leaves undrawn is more than `UnitDraw.draw_ahead()` (608px) from every `STEP`th tile of
+## the way, each tile of which is within half a `STEP`, four tiles and at most 168px, of one of those; and her own paths
 ## are walked only this far short of the nearest undrawn unit. Beyond the widest reach a placement
 ## rule asks (a lethal field of 270px).
 static func _clear_by(lattice: StreetLattice) -> float:

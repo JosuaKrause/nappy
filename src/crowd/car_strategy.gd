@@ -46,7 +46,7 @@ const CAR_ACCELERATE := 150.0
 ## road in front of it nearer than its horn could warn her (`_stand_for_her()`): it sounds its horn one horn
 ## before it goes. Two gives her a whole horn to walk off in before the horn, more than twice what walking the
 ## road takes, so a car does not sound at somebody only crossing in front of it, and then the horn itself before
-## it moves; a queue waits for her at most two horns (3.2 s on a road of 64 px). Fewer and the car sounds
+## it moves; a queue waits for her at most two horns (4.4 s on a road of 96 px, 5.8 on one of 128). Fewer and the car sounds
 ## sooner, at once at one; more and a queue waits longer for somebody who stays.
 const STANDS_FOR_HER_HORNS := 2.0
 
@@ -238,7 +238,7 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 ##
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
-	_mover.advance_the_picture(delta)
+	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
 	if _mover.is_turning():
 		_follow_the_turn(delta)

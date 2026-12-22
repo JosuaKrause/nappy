@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_a_reach_is_held_to_the_street_of_the_players_that_binds(t)
 	_test_one_barrier_costs_less_than_the_hold_it_stands_at(t)
 	_test_catalogue_is_fair(t)
+	_test_every_row_is_fair_on_both_kinds_of_street(t)
 	_test_every_charger_is_built_from_the_runs_charger_timing(t)
 	_test_every_timing_the_flag_accepts_keeps_every_row_fair(t)
 	_test_a_second_ask_at_the_same_timing_keeps_the_runs_catalogue(t)
@@ -621,7 +622,7 @@ func _test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t: TestRunner) -> voi
 ## `skip`, `scaffolding`, `burst_water_main`, `works_fence`, `moving_van`, `burnt_out_car`,
 ## `collapsed_frontage`) — none lists a `ground_kinds()` either, since `SealPlanner` sites them
 ## directly from the street lattice rather than through `EventScheduler`'s tile pool. Their
-## clearance is checked in `tests/test_seals.gd` instead, against the street's own 192px width
+## clearance is checked in `tests/test_seals.gd` instead, against the street's own width
 ## rather than a single tile's, which is the ground they actually stand on.
 func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 	var checked := 0
@@ -727,7 +728,7 @@ func _test_a_roadblock_covers_its_own_sidewalk_and_the_road(t: TestRunner) -> vo
 				t.check(open >= sidewalk,
 						"%s leaves the far sidewalk whole: %.0f of its %.0fpx open" % [name, open, sidewalk])
 
-## **The closing roadblock covers all 192px of its street.** On a hand-drawn street of each axis,
+## **The closing roadblock covers all of its street.** On a hand-drawn street of each axis,
 ## a closing roadblock put on either carriageway lane stands on the street's middle and is solid
 ## from the frontage on one side to the frontage on the other, both sidewalks included.
 func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
@@ -804,6 +805,26 @@ func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is
 				var junction := EventPlan.new(row, lattice.grid().middle_of(lattice.box_rect(Vector2i.ONE).get_center()))
 				t.check(is_equal_approx(junction.obstructs_within(), row.obstructs_within()),
 						"%s: a plan in a junction box keeps the row as it is" % id)
+
+## **Every row keeps its contract on both kinds of street**, cold and at the rungs its heat turns it into a hunter:
+## the row a plan holds there (`EventDef.on_the_street_at()`) is as long as the street makes it, which moves how
+## near she comes to it and so what its catch, its core and its telegraph are held against.
+func _test_every_row_is_fair_on_both_kinds_of_street(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var refitted := 0
+	for def in CatalogueRows.every():
+		for level: int in [0, EventDef.HEAT_HUNTS_LEVEL, Tuning.RESISTANCE_GOAL]:
+			var row := def.at_heat(level, EventCatalogue.shipped_charger_timing())
+			for vertical: bool in [true, false]:
+				var street := lattice.streets(vertical)
+				var road_tile := street.start_of(1) + street.road_start()
+				var block_tile := lattice.streets(not vertical).end_of(1) + 2
+				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
+				var standing := row.on_the_street_at(lattice.grid().middle_of(tile))
+				refitted += int(standing != row)
+				t.check(standing.validate(), "event '%s' at heat %d is fair on a street running %s"
+						% [def.id(), level, "up" if vertical else "across"])
+	t.check(refitted > 0, "some rows are another length on one of them (%d)" % refitted)
 
 ## How far `id`, a row that spans its street, reaches either way on `street`: the roadblock half the street less a
 ## sidewalk's from its kerb, the closing one half the street from its middle and the boom half the road from its own.

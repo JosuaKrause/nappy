@@ -263,7 +263,7 @@ src/
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
 	walker_look.gd        a walker's picture: its sector, and the frame of its walk
-	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
+	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
 	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll,
@@ -278,7 +278,7 @@ src/
 	crowd_timing.gd       the sink the crowd charges its time and draws to; the null sink here,
 	                      `FrameRecordTiming` feeds the record
 	lane_strategy.gd      the questions the mover asks its kind, with the neutral answers
-	walker_strategy.gd    a walker's rules: footways, sidesteps, corners, checkpoint huts
+	walker_strategy.gd    a walker's rules: footways, sidesteps, corners, a precinct's end, checkpoint huts
 	car_strategy.gd       a car's rules: give-way, planned turns, the spine's tunnel and bridge
 	crowd_lanes.gd        the lane geometry of the street grid
 	crowd_field.gd        the box around the player the crowd is simulated in
@@ -289,6 +289,7 @@ src/
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
+	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
 	car_free_start.gd     day 1's car-free start: holds the cars, lets them in past lesson (4)'s zebra
   events/
 	data/                 what a row is written in: the catalogue, the row, the draft, the declared density

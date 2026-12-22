@@ -5,10 +5,12 @@ extends RefCounted
 ## `tests/test_park_cordon.gd`'s.
 
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
+const DrawnWalk := preload("res://tests/drawn_walk.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_each_casts_the_long_shadow_of_who_they_are(t)
 	await _test_a_child_gets_up_and_steps(t)
+	await _test_a_grown_ups_foot_stays_put_between_ticks(t)
 
 func _walker(t: TestRunner, atlas: AtlasLibrary, kind: ParkPeople.Pose, who: StringName) -> ParkLeaver:
 	var walker := ParkLeaver.new()
@@ -67,3 +69,21 @@ func _test_a_child_gets_up_and_steps(t: TestRunner) -> void:
 			t.check(atlas.pictures_asked().any(func(name: StringName) -> bool:
 					return String(name).ends_with("child_%s_stands_coat" % way)), "stopped, both feet are down")
 			walker.free()
+
+## A grown-up on the way out is drawn as the crowd's walkers are: in every frame, between two ticks as well, on
+## the ground of the picture that shows.
+func _test_a_grown_ups_foot_stays_put_between_ticks(t: TestRunner) -> void:
+	for way: Vector2 in [Vector2.LEFT, Vector2.DOWN]:
+		var atlas := RecordingAtlas.new()
+		var walker := _walker(t, atlas, ParkPeople.Pose.SITTING, ParkPersonLook.GROWN_UPS[0])
+		var walk := DrawnWalk.new(walker, atlas, func(delta: float) -> void:
+			var moved := Tuning.PEDESTRIAN_SPEED.y * delta
+			walker.position += way * moved
+			walker.walk(way, moved))
+		await walk.watch(t, 6)
+		t.check(walk.apart_within_a_tick() > 0.4, "going %s, frames are drawn well apart within one tick (%.2f of it)"
+				% [way, walk.apart_within_a_tick()])
+		t.check(walk.astray(way) < 0.05, "going %s, every one of %d drawn frames is on its picture's own ground (%.3f px off)"
+				% [way, walk.frames(), walk.astray(way)])
+		walk.free()
+		walker.free()

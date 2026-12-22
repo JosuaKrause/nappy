@@ -856,8 +856,8 @@ func _check_chunk(t: TestRunner, scene: Scene, key: Vector2i) -> void:
 							"completed region preserves seeded atlas selection")
 
 func _check_coverage(t: TestRunner, scene: Scene, view: Rect2) -> void:
-	var lo := Vector2i((view.position / Tuning.TILE_SIZE).floor())
-	var hi := Vector2i((view.end / Tuning.TILE_SIZE).ceil())
+	var lo := scene.map.grid().tile_at(view.position)
+	var hi := scene.map.grid().tile_at(view.end) + Vector2i.ONE
 	var wrong := 0
 	var checked := 0
 	for y in range(lo.y, hi.y):

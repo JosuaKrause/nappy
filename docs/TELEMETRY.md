@@ -1450,7 +1450,7 @@ than the first attempt reading differently from the rest.
   describing — the commonest way a debug overlay lies is by covering the thing that was going to
   answer the question. Three things are filled and each is bounded rather than argued: the home,
   because it is a point rather than an area; a hard blocker, because there the ground *is* the mark;
-  and a lethal event, at nine tiles of a six-tile street on the handful of rows a day that end it.
+  and a lethal event, at nine tiles of a street six or seven tiles wide on the handful of rows a day that end it.
   A crosshair reaching a
   block either way was built and taken back out: it is the only red in a picture with no other red
   in it, so it was already the first thing the eye lands on, and the reach was covering two streets

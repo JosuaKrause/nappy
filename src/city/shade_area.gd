@@ -9,7 +9,6 @@ extends RefCounted
 ## yet. No piece has a hole, since a filled polygon cannot show one: a cut that would leave one is
 ## made in two halves, each with a notch.
 
-const TILE := float(Tuning.TILE_SIZE)
 ## The smallest piece kept, in px². A thinner sliver is what rounding leaves between two pieces that
 ## share an edge, shows nothing and cannot always be cut into triangles.
 const LEAST_PIECE := 0.25
@@ -26,17 +25,19 @@ static func corners(rect: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
 			Vector2(rect.position.x, rect.end.y)])
 
-## The whole of `tile`, as a polygon in world coordinates.
-static func full_tile(tile: Vector2i) -> PackedVector2Array:
-	return corners(Rect2(Vector2(tile) * TILE, Vector2.ONE * TILE))
+## The whole of `tile`, as a polygon in world coordinates, where the map's grid (`grid`) lays it.
+static func full_tile(tile: Vector2i, grid: TileGrid) -> PackedVector2Array:
+	return corners(grid.rect_of(Rect2i(tile, Vector2i.ONE)))
 
-## The shaded half of a corner `tile`, as a polygon in world coordinates.
-static func corner_of_tile(tile: Vector2i) -> PackedVector2Array:
-	var origin := Vector2(tile) * TILE
+## The shaded half of a corner `tile`, as a polygon in world coordinates, where the map's grid
+## (`grid`) lays it.
+static func corner_of_tile(tile: Vector2i, grid: TileGrid) -> PackedVector2Array:
+	var origin := grid.start_of(tile)
+	var size := grid.size_of(tile)
 	# North-west, north-east, south-west: the half of the tile on the building's own side of
 	# the north-east-to-south-west cut, which is why the whole top edge — the edge shared with
 	# the building to the north — is one side of this triangle rather than split by it.
-	return PackedVector2Array([origin, origin + Vector2(TILE, 0.0), origin + Vector2(0.0, TILE)])
+	return PackedVector2Array([origin, origin + Vector2(size.x, 0.0), origin + Vector2(0.0, size.y)])
 
 func is_empty() -> bool:
 	return _pieces.is_empty()

@@ -100,8 +100,8 @@ const HALLWAY_LENGTH := 15
 const LIFT_COLUMN := HALLWAY_LENGTH / 2
 ## The north wall of a hallway is, from the west, window and wall lamp three times over, a window, the
 ## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan):
-## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps. The eight windows are the
-## eight of her building's front on each floor; the stair doors stand at the two ends of the south row,
+## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps, to the ten windows her
+## building's front has on each floor; the stair doors stand at the two ends of the south row,
 ## under a window each. Column 8, which `TOP_FLOOR_RUBBLE` sits under, is a window.
 const WINDOW_COLUMNS: Array[int] = [0, 2, 4, 6, 8, 10, 12, 14]
 const LAMP_COLUMNS: Array[int] = [1, 3, 5, 9, 11, 13]

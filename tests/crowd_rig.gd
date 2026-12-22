@@ -92,6 +92,7 @@ const PARTS := {
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
 		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
+		"_test_a_tick_of_the_shot_asks_for_one_place_found_or_not",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1461,9 +1462,11 @@ func _test_the_crowd_stays_in_the_field(t: TestRunner) -> void:
 	# is that way does.
 	# The furthest anybody may legitimately be: the far edge of the field (the half extent a field
 	# over this map has here, `CrowdField.half_extent()`), plus the depth of the band agents enter
-	# through, plus the tile of slack the boundary test allows.
+	# through, plus a junction box: a car on its turn across a box follows its arc and is asked
+	# whether it has left the field only once off it (`CarStrategy.begin_frame()`), so it may be a
+	# box's length further behind.
 	var reach := CrowdField.new(_city.map(), start).half_extent() + CrowdAgent.ENTRY_SPREAD \
-			+ Tuning.TILE_SIZE
+			+ _city.map().lattice().widest_street_px()
 	var stragglers := 0
 	var worst := 0.0
 	var ahead := 0
@@ -1785,14 +1788,19 @@ func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner
 	crowd.use_focus(FakeCrowdFocus.new(at))
 	crowd.let_cars_in()
 	crowd.start_day(1, _rng(1), at)
-	var patch := Rect2(at + Vector2(-2000.0, -2000.0), Vector2(2000.0, 4000.0))
+	# West of her, up to the near side of the street up the screen west of her, so the box's cars
+	# outside it drive on two streets up the screen and more: a car that leaves the box across the
+	# screen comes back in at its other edge, inside the patch, and only those up and down stay out.
+	var up := _city.map().lattice().up()
+	var edge := up.start_px(up.index_at_px(at.x))
+	var patch := Rect2(at + Vector2(-2000.0, -2000.0), Vector2(edge - at.x + 2000.0, 4000.0))
 	var inside := _cars_out_of_sight_in(patch)
 	var outside := _cars_on_the_road() - inside
 	t.check(inside >= 2 and outside >= 2,
 			"day 1 has cars out of sight in the patch and cars outside it to tell apart (%d in, %d out)"
 			% [inside, outside])
 	var in_view := _cars_in_view_of(at)
-	crowd.hold_new_cars_in(patch)
+	crowd.hold_new_cars_in(HeldGround.new(patch))
 	t.check(_cars_out_of_sight_in(patch) == 0 and _cars_on_the_road() == outside,
 			"holding the patch parks the cars out of sight inside it and no others (%d left, %d expected)"
 			% [_cars_on_the_road(), outside])
@@ -1900,6 +1908,41 @@ func _test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_mor
 	t.check(asked == questions, "and nothing is asked of the shot after it (%s, then %s)" % [questions, asked])
 	crowd.hold_new_cars()
 
+## **A tick of the shot asks for one new place at most, found or not**: while the view closes on her
+## home the shot refuses nearly every place, and a tick that went on to the next car after a refusal
+## would roll places for every seated car nobody sees, more than a tick has time for. The shot's
+## question takes cars until they are seated and refuses everything from then on; where the view is
+## going (`aim`) is asked once for each place looked for.
+func _test_a_tick_of_the_shot_asks_for_one_place_found_or_not(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var refuses: Array[bool] = [false]
+	var places: Array[int] = [0]
+	var suits := func(position: Vector2, _velocity: Vector2, _lead: float, _unseen: bool) -> bool:
+		return not refuses[0] and position.distance_to(at) > Tuning.OUT_OF_SIGHT
+	var aim := func(_lead: float) -> Vector2:
+		places[0] += 1
+		return at
+	var cars := _cars_on_the_road()
+	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
+	var seated := _cars_on_the_road() - cars
+	refuses[0] = true
+	var most := 0
+	var asked := 0
+	for _tick in 30:
+		places[0] = 0
+		crowd.step(STEP)
+		most = maxi(most, places[0])
+		asked += places[0]
+	t.check(seated >= 4 and asked > 0,
+			"cars out of sight are seated and new places asked for them (%d seated, %d asked)" % [seated, asked])
+	t.check(most <= 1, "a tick asks for one place at most while the shot refuses every one (%d)" % most)
+	crowd.let_go_of_the_shot_cars()
+	crowd.hold_new_cars()
+
 func _cars_out_of_sight_in(patch: Rect2) -> int:
 	var count := 0
 	for agent in RunCity.crowd(_city).agents():
@@ -1956,7 +1999,7 @@ func _test_the_morning_is_indexed_before_the_first_frame(t: TestRunner) -> void:
 
 ## The checkpoint passes look only at the buckets a body's line covers (`Crowd._near_a_line()`), and
 ## a hut or gate within the lane tolerance can stand in the next bucket over: 128px buckets put an
-## edge 64px into an odd corridor's street, between its lanes. Dropping either neighbour, or the
+## edge between the lanes of some streets. Dropping either neighbour, or the
 ## hut tie going to the later hut, moves no hash the cost probe walks, so they are checked here.
 func _test_a_body_finds_what_stands_across_a_bucket_edge(t: TestRunner) -> void:
 	var crowd := RunCity.crowd(_city)

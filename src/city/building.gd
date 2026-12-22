@@ -39,6 +39,8 @@ extends StaticBody2D
 ## front of it. See each property's own doc.
 
 const TILE := float(Tuning.TILE_SIZE)
+## What rounding may leave of a cell in a lot that is a whole number of them.
+const _HAIR := 0.001
 
 ## How far the collision body's own north edge sits south of the lot's own north edge — the top
 ## of the wall in this projection, which is ground she may step a little way into rather than a
@@ -453,11 +455,25 @@ var _covered_ground_cols: Array[bool] = []
 func covered_ground_cols() -> Array[bool]:
 	return _covered_ground_cols.duplicate()
 
+## Per-column: true where another building's roof covers part of the column and walkable ground or
+## another front the rest, as at the end of a lot laid over a street, whose tiles are wider than a
+## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`). Column ->
+## how far, in px, the column would move to stand clear of the cover: its front lip is drawn along the
+## part it would still lie over (`_part_still_under()`), so the lip ends where the cover begins.
+var _partly_covered_cols: Dictionary[int, float] = {}
+
 ## Hands this front which of its ground-floor columns are covered, one entry per column (see
-## `_covered_ground_cols`), and rebuilds it, since the door's column depends on it.
-func mark_covered_ground_cols(cols: Array[bool]) -> void:
+## `_covered_ground_cols`), and which are in part (`_partly_covered_cols`), and rebuilds it, since the
+## door's column depends on both.
+func mark_covered_ground_cols(cols: Array[bool], in_part: Dictionary[int, float] = {}) -> void:
 	_covered_ground_cols = cols
+	_partly_covered_cols = in_part
 	_rebuild()
+
+## Whether another roof covers part of ground-floor column `col` and not the rest
+## (`_partly_covered_cols`).
+func _is_partly_covered(col: int) -> bool:
+	return _partly_covered_cols.has(col)
 
 ## Whether ground-floor column `col` is covered (`_covered_ground_cols`), defaulting to false for an
 ## index the array does not reach.
@@ -472,7 +488,7 @@ func _bay_is_open(bay: int) -> bool:
 	if bay < 0 or bay >= bays():
 		return false
 	for column in range(_grid.tiles_of_bays(bay), _grid.tiles_of_bays(bay + 1)):
-		if _is_covered(column):
+		if _is_covered(column) or _is_partly_covered(column):
 			return false
 	return true
 
@@ -499,10 +515,18 @@ func _open_bays() -> Array[int]:
 ## only redrawing — before `add_child()`, where `City` already hands it over, that is a no-op.
 var _roof_extension_rows: Array[int] = []
 
+## Column -> how far from the column's own place, in px, its extension is drawn: a column over the end of
+## the building it covers, which over a street is no whole number of columns from this one's own edge, is
+## drawn back to that end, so no roof hangs over the ground beside it. The column's own top row, which is not
+## moved, keeps its north lip along the part of it that ground lies behind (`_part_beside()`).
+var _roof_extension_shifts: Dictionary[int, float] = {}
+
 ## Hands the front the rows its roof runs on north over the covered building, one entry per
-## column (`_roof_extension_rows`), and rebuilds it (`City.assign_roof_extensions()`'s call).
-func extend_roof_over(rows: Array[int]) -> void:
+## column (`_roof_extension_rows`), and how far from their own place the columns at its ends stand
+## (`_roof_extension_shifts`), and rebuilds it (`City.assign_roof_extensions()`'s call).
+func extend_roof_over(rows: Array[int], shifts: Dictionary[int, float] = {}) -> void:
 	_roof_extension_rows = rows
+	_roof_extension_shifts = shifts
 	_rebuild()
 
 ## Per-column: whether this front's own extension at that column reaches into another rectangle
@@ -975,13 +999,28 @@ func _prepare_scenery() -> void:
 
 # ------------------------------------------------------------------- layout ---
 
-## Lot width in whole tiles.
+## **How many cells of `TILE` px cover the lot's width**, the last one there for what is left. A lot
+## laid over a street is not a whole number of cells wide, since the street's tiles are not `TILE` px
+## (`StreetLattice.grid()`): its last cell is drawn back to the lot's own edge, over part of the one
+## before it (`_cell()`).
 func columns() -> int:
-	return maxi(1, roundi(_footprint.x / TILE))
+	return maxi(1, ceili(_footprint.x / TILE - _HAIR))
 
-## Lot depth in whole tiles.
+## How many of the front's cells stand clear of each other, from its west edge: all of them but a last
+## one drawn back over its neighbor. A bay, a shop and a sheet are counted in these.
+func _whole_columns() -> int:
+	return maxi(1, floori(_footprint.x / TILE + _HAIR))
+
+## How many cells of `TILE` px cover the lot's depth, the last one there for what is left (`columns()`).
 func rows() -> int:
-	return maxi(1, roundi(_footprint.y / TILE))
+	return maxi(1, ceili(_footprint.y / TILE - _HAIR))
+
+## Where front cell `col` lies along the ground line, west edge and east, in the world: what the city
+## finds the lot's tiles under it by (`City._tiles_under()`).
+func column_span(col: int) -> Vector2:
+	var west := global_position.x if is_inside_tree() else position.x
+	west += _cell(col, 0).x
+	return Vector2(west, west + TILE)
 
 ## Rows of front wall: at least one, and never the lot's last row, so a lot two rows deep (the
 ## fewest the city stands, `CityGenerator.MIN_BUILDING_ROWS`) shows one row of wall and one of roof.
@@ -995,7 +1034,7 @@ func roof_tiles() -> int:
 
 ## How many whole bays the front has: one window's width of it each (`FrontGrid`).
 func bays() -> int:
-	return _grid.bays_in(columns())
+	return _grid.bays_in(_whole_columns())
 
 ## How many whole floors the wall has (`FrontGrid`).
 func _floors() -> int:
@@ -1339,7 +1378,8 @@ func facade() -> BuildingFacade:
 	for unit in _roof_layout():
 		units.append_array(unit["cells"] as Array[Vector2i])
 	var shown := BuildingFacade.new(global_position + Vector2(west, 0.0), wall_tiles(), roof_tiles(),
-			open).with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
+			open).ending_at(_footprint.x) \
+			.with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
 			.with_shops(shops).with_standing_out(_standing_out_from(west)).with_roof_units(units)
 	var door := _entrance_door_bay()
 	return shown if door < 0 \
@@ -1413,7 +1453,8 @@ func _draw() -> void:
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
 	# `roof_rows` there, continuing this same fill and colour north to meet the covered front's own
 	# roof, so the row bound is read per column rather than once for the whole building. Which lips
-	# each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided.
+	# each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge
+	# along part of its width only has no such lip there, and the part is drawn beside it.
 	var max_rows := roof_rows
 	for col in range(hall.x, hall.y):
 		max_rows = maxi(max_rows, roof_rows + _extension_rows(col))
@@ -1422,12 +1463,19 @@ func _draw() -> void:
 			if row >= roof_rows + _extension_rows(col):
 				continue
 			var at := _cell(col, wall_rows + row)
+			if row >= roof_rows:
+				at.x += _roof_extension_shifts.get(col, 0.0)
 			_front_drawer.paint(self, ROOF, at, roof_colour)
 			var edges := _roof_cell_edges(col, row)
 			if edges & ROOF_EDGE_BIT_S:
 				_front_drawer.paint(self, _front_parapet_texture(col), at)
+			elif row == 0 and _is_partly_covered(col):
+				_front_drawer.paint_across(self, _front_parapet_texture(col), at,
+						_part_still_under(_partly_covered_cols[col]))
 			if edges & ROOF_EDGE_BIT_N:
 				_front_drawer.paint(self, ROOF_EDGE_N, at)
+			elif row == roof_rows - 1 and _roof_extension_shifts.has(col):
+				_front_drawer.paint_across(self, ROOF_EDGE_N, at, _part_beside(_roof_extension_shifts[col]))
 			if edges & ROOF_EDGE_BIT_W:
 				_front_drawer.paint(self, ROOF_EDGE_W, at)
 			if edges & ROOF_EDGE_BIT_E:
@@ -1440,6 +1488,15 @@ func _draw() -> void:
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()
+
+## The part of a cell's width, from px to px, that a cell moved `shift` px along the front no longer lies
+## over: its east end where it moved west, its west end where it moved east.
+static func _part_beside(shift: float) -> Vector2:
+	return Vector2(TILE + shift, TILE) if shift < 0.0 else Vector2(0.0, shift)
+
+## The rest of that cell's width, which the moved cell still lies over.
+static func _part_still_under(shift: float) -> Vector2:
+	return Vector2(maxf(shift, 0.0), TILE + minf(shift, 0.0))
 
 ## The windows of floor `level`, one in each bay `_draws_window_at()` gives one, and the neighbor's
 ## boards over hers.
@@ -1491,7 +1548,7 @@ func _front_parapet_texture(col: int) -> StringName:
 ## industrial rather than a block of flats: steel cladding, a hazard-striped ground course, and a
 ## clerestory band of tall, narrow windows filling the top two wall rows, lit or unlit by
 ## `_clerestory_texture()`. Its own colours, never the variant's tint. The parapet turns at either
-## end are the ordinary edge overlays. A station's lot is always eight tiles deep, so its wall is
+## end are the ordinary edge overlays. A station's lot is always a block deep, so its wall is
 ## always tall enough for the base and a two-row clerestory; a shorter one would simply lose the
 ## band.
 func _draw_station_facade(wall_rows: int, hall: Vector2i) -> void:
@@ -1534,10 +1591,14 @@ func hall_cols() -> Vector2i:
 ## (`_build_roof_layers()`): it is ground, so it hides nobody. The yard picture's
 ## lines run off its west edge towards the hall, so a yard west of the hall is drawn mirrored —
 ## through `Sprites.draw_standing`, the one place that mirrors, anchored at the yard's own bottom
-## centre on the lot's south edge. The stacks are pictures of their own (`stand_on_roof()`).
+## centre on the lot's south edge. The picture is smaller than its block, so the yard's gravel runs on
+## round it to the block's edges. The stacks are pictures of their own (`stand_on_roof()`).
 func _draw_station_yard(hall: Vector2i, canvas: CanvasItem = self) -> void:
 	if _station_yard_cols.y <= 0:
 		return
+	for row in rows():
+		for col in range(_station_yard_cols.x, _station_yard_cols.x + _station_yard_cols.y):
+			_front_drawer.paint(canvas, ROOF, _cell(col, row), Palette.STATION_YARD_GRAVEL)
 	var left := _cell(_station_yard_cols.x, 0).x
 	var foot := Vector2(left + _station_yard_cols.y * TILE * 0.5, 0.0)
 	var mirrored := _station_yard_cols.x < hall.x
@@ -1561,13 +1622,21 @@ func stack_feet() -> Array[Vector2]:
 		feet.append(_cell(col, wall_rows + row) + Vector2(TILE * 0.5, TILE))
 	return feet
 
-## Top-left corner of a cell, counting rows northward from the ground line.
+## Top-left corner of a cell, counting rows northward from the ground line. The lot's last column ends
+## on its east edge and its last row on its north edge, whatever the lot measures (`columns()`), and a
+## row past the last, of a roof drawn on over the building behind it, is counted from that north edge.
 func _cell(col: int, row: int) -> Vector2:
-	return Vector2(-columns() * TILE * 0.5 + col * TILE, -(row + 1) * TILE)
+	var past := row + 1 - rows()
+	var up := (row + 1) * TILE if past < 0 else _footprint.y + past * TILE
+	return Vector2(minf(_west() + col * TILE, -_west() - TILE), -up)
+
+## The lot's west edge along the ground line, in local space.
+func _west() -> float:
+	return -_footprint.x * 0.5
 
 ## Where bay `bay` begins along the ground line, in local space.
 func _bay_west_x(bay: int) -> float:
-	return -columns() * TILE * 0.5 + _grid.width_of(bay)
+	return _west() + _grid.width_of(bay)
 
 ## The middle of bay `bay` along the ground line, in local space.
 func _bay_middle_x(bay: int) -> float:
@@ -1686,7 +1755,7 @@ func blank_ground_floor_cells() -> Array[Rect2]:
 	taken.append(_entrance_door_bay())
 	if _portico_is_drawn():
 		taken.append_array(_civic_entrance_bays())
-	for col in columns():
+	for col in _whole_columns():
 		if _ground_floor_texture(col) == WALL_BASE and not taken.has(_grid.bay_of_tile(col)):
 			result.append(Rect2(_cell(col, 0), Vector2(TILE, TILE)))
 	return result
@@ -1694,7 +1763,7 @@ func blank_ground_floor_cells() -> Array[Rect2]:
 ## The tile column a cell `blank_ground_floor_cells()` handed out stands in, which is what its sheet
 ## and its tag are handed over by (`hand_over_posters()`, `hand_over_graffiti()`).
 func column_of_cell(cell: Rect2) -> int:
-	return roundi(cell.position.x / TILE + columns() * 0.5)
+	return roundi((cell.position.x - _west()) / TILE)
 
 ## The sheets on the blank ground-floor cells (`_posters`), after the plinth and before the door and
 ## fire escapes, so a fire escape's platform, whose brackets reach eight pixels into the columns
@@ -1986,11 +2055,11 @@ func author_roof_furniture(entries: Array) -> Array[String]:
 ## The cells a roof unit may stand on, in the fixed order `_roof_layout()` shuffles:
 ## row by row from row 1, each row west to east over the interior columns, keeping a cell only
 ## below its own column's top (extension included) and leaving out any extension cell
-## `_roof_cell_edges()` gives a lip. Empty for a roof under three columns wide or whose tallest
+## `_roof_cell_edges()` gives a lip and the cell whose north lip runs along part of it (`_roof_extension_shifts`). Empty for a roof under three columns wide or whose tallest
 ## column is under three rows deep, which has no interior cell at all. **The order is
 ## load-bearing:** the shuffle permutes positions, so a building with nothing to cover lands its
 ## units where an unextended roof always has only because its pool is the same cells in the same
-## row-major order. The rows below `roof_tiles()` take no lip check, since no step or seam lip
+## row-major order. The other cells below `roof_tiles()` take no lip check, since no step or seam lip
 ## reaches them.
 func _roof_interior_cells() -> Array[Vector2i]:
 	var interior: Array[Vector2i] = []
@@ -2006,6 +2075,8 @@ func _roof_interior_cells() -> Array[Vector2i]:
 			if row >= roof_rows + _extension_rows(col) - 1:
 				continue
 			if row >= roof_rows and _roof_cell_edges(col, row) != 0:
+				continue
+			if row == roof_rows - 1 and _roof_extension_shifts.has(col):
 				continue
 			interior.append(Vector2i(col, row))
 	return interior
