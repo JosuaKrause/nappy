@@ -3449,7 +3449,7 @@ func _impact_crater() -> EventDef:
 	return row.build()
 
 ## A masked man running down the stairs after her: *"second you enter in the middle and the man chases
-## from the top floor"* (inbox #2568).
+## from the top floor"* (inbox #2568 in frosty-elk).
 ##
 ## **Mobile, not a pursuer (`EventDef.pursues()`)**: he runs a line, from the top landing past the
 ## doorway she came out of to the lobby's landing (`InteriorMapPlan.run_down_the_stairs()`), and a flight

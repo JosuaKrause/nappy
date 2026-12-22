@@ -2035,7 +2035,7 @@ floor's hallway between her own door and the right stair door, both rows of it
 (`InteriorMap.TOP_FLOOR_RUBBLE`), so the right stairwell cannot be entered on that floor at all and
 the only flight down is the left one — which is the shaft the fire is in
 (`BuildingPlan.BURNING_SIDE`, fixed rather than rolled, since a fire on the shut side would
-leave her nothing). **The building is the lobby and two hallways above it, hers the top one** *(inbox #2568, the
+leave her nothing). **The building is the lobby and two hallways above it, hers the top one** *(inbox #2568 in frosty-elk, the
 player: "two hallways forced left side first which has a fire. second you enter in the middle and the
 man chases from the top floor")*, as many floors as the front of her home shows
 (docs/CITY.md, "The home"). **The fire always stands on the first floor's level approach, never rolled**

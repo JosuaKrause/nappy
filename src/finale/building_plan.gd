@@ -94,7 +94,7 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 
 ## The masked man, at the top of the shaft the fire did not take, sent down it each time she steps
 ## through the door to the middle of it (`EventPlan.come_whenever_she_steps_on()`): *"second you enter
-## in the middle and the man chases from the top floor"* (inbox #2568).
+## in the middle and the man chases from the top floor"* (inbox #2568 in frosty-elk).
 ##
 ## **He sets off as she steps onto the first floor's right door**, before the door's fade has carried her
 ## through it, so he is running before she comes out on the stairs and nothing appears in her view.

@@ -1120,7 +1120,7 @@ func _test_the_fire_closes_one_stairwell_and_leaves_the_other(t: TestRunner) -> 
 	scene.free()
 
 ## *"Two hallways forced left side first which has a fire. second you enter in the middle"* (inbox
-## #2568). **The fire stands on the inner cell of the first floor's approach in the left shaft whatever
+## #2568 in frosty-elk). **The fire stands on the inner cell of the first floor's approach in the left shaft whatever
 ## the seed**, because it is not rolled: the cell below that floor's landing, one further in than its
 ## door. The flights are asked one by one over the plan with the fire's blocking reach taken out of the
 ## floor: left from her floor to the one below is open, left from there to the lobby is shut, and right

@@ -1,5 +1,5 @@
 extends RefCounted
-## Measurement probe for the masked man on the escape's right stairs (inbox #2568: "second you enter in the
+## Measurement probe for the masked man on the escape's right stairs (inbox #2568 in frosty-elk: "second you enter in the
 ## middle and the man chases from the top floor"; inbox #764 in minty-lemur: she has to run to the door):
 ## who gets down to the lobby's door ahead of him, and by how much. Not a suite: it prints rather than
 ## asserts. Run by name:

@@ -137,7 +137,7 @@ func _test_her_body_walks_every_flight_at_45_degrees(t: TestRunner) -> void:
 	scene.free()
 
 ## **She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to the
-## door"; inbox #2568: "second you enter in the middle and the man chases from the top floor")*. Her step
+## door"; inbox #2568 in frosty-elk: "second you enter in the middle and the man chases from the top floor")*. Her step
 ## onto the first floor's door to his stairs sends him down from the top landing; she comes out in the
 ## middle of them when the door's fade is black, he on the flight above her, and makes for the lobby's
 ## door by each line a player turns onto the flight by. Stepped at the game's own rhythm: the game's
