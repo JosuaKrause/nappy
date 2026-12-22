@@ -810,8 +810,8 @@ PLUMES = ((-0.42, 0.62, 0.8), (0.12, 0.7, 1.0), (0.66, 0.45, 0.7))  # each: its 
 
 def smoked(fine, west, foot, openings):
     """Blackens a burnt part over its openings, on the stone and on the wall beside it, in three ragged steps like the
-    soot over the family's burnt windows. Each opening is (its middle, half its width, how high its head begins, how much
-    an arch lifts it there, how high the smoke went), in px on the picture."""
+    soot over the family's burnt windows. Each opening is (its middle, half its width, how high its head begins, how
+    much an arch lifts it there, how high the smoke went), in px on the picture."""
     rows, cols = fine.shape[:2]
     x = west + (np.arange(cols) + 0.5) / FINE
     high = (foot + (rows - np.arange(rows) - 0.5) / FINE)[:, None]

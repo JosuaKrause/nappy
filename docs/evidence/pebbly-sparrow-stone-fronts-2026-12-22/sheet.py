@@ -327,9 +327,8 @@ def main():
     if options.faces:
         faces(options.faces).save(options.out / "faces.png")
     if options.burning:
-        fronts = [
-            (Front(options.stone, replace(MIXES[w], burnt=True, posters=(), over=72)), w) for w in list(MIXES)[:3]
-        ]
+        plans = {words: replace(plan, burnt=True, posters=(), over=72) for words, plan in list(MIXES.items())[:3]}
+        fronts = [(Front(options.stone, plan), words) for words, plan in plans.items()]
         frames = [
             sheet([[(front.burning(options.loops, step), words) for front, words in fronts]], 1, "While they burn")
             for step in range(FRAMES)
