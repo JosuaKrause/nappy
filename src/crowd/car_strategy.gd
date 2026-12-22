@@ -592,7 +592,15 @@ func can_pass(her: HerGround) -> bool:
 ## **The same on a turn, asked of the way it really drives** (`CarTurn.place_further_on()`): the run-up, the arc and the
 ## lane it lands in, over whichever crosswalks they go. Its ground swings round her there, so no line answers for it: at
 ## every place on its way it is at a stand by the time she could touch it there, or it has not come so far.
+##
+## **Behind it she is no reason to slow, but where she walks into its flank as it swings round**: it stands before she is
+## there (`_meets_her_on_its_turn()`), and she walks into a car that stands.
 func _pass_her_on_its_turn(her: HerGround, going: Vector2, steps_out: bool) -> void:
+	if steps_out and _meets_her_on_its_turn(her, going):
+		_past_her = 0.0
+		_road_to_her = 0.0
+		_stops_for_her_step = true
+		return
 	var nearest := _nearest_on_its_turn(her, going)
 	if nearest.seconds == INF:
 		return
@@ -600,6 +608,36 @@ func _pass_her_on_its_turn(her: HerGround, going: Vector2, steps_out: bool) -> v
 	_road_to_her = nearest.on
 	_stops_for_her_step = steps_out and going.dot(nearest.toward) >= 0.0 \
 			and (_stopped_for_her_step or _mover.speed() <= maxf(_past_her, _went_past_her_at) + 1.0)
+
+## Whether she touches its front or its side within `VehicleTouch.SEES_HER_COME`, it going round its turn at the speed it
+## has and she on at `going`, and late enough for it to stand by then. One that has begun to stop for her goes on to, and
+## stands, for as long as she still comes at any of it: let go as she reaches its back, it would move with her going round
+## its corner.
+func _meets_her_on_its_turn(her: HerGround, going: Vector2) -> bool:
+	if not VehicleTouch.moves(going.length()):
+		return false
+	var stands_in := NOTICES_WITHIN + maxf(0.0, _mover.speed() - CRAWLS_AT) / Tuning.CAR_BRAKE
+	for i in range(1, MEETS_IN_STEPS + 1):
+		var seconds := VehicleTouch.SEES_HER_COME * float(i) / MEETS_IN_STEPS
+		var on := _mover.speed() * seconds
+		var touched := _touch.side_touched(_place_on_its_turn(on), _heading_on_its_turn(on), her.moved_to(her.middle() + going * seconds))
+		if _stopped_for_her_step and touched != VehicleTouch.Touched.NONE:
+			return true
+		if touched == VehicleTouch.Touched.FRONT_OR_SIDE:
+			return seconds > stands_in
+	return false
+
+## The moments `_meets_her_on_its_turn()` asks: in one of them the two come no more than half her width nearer.
+const MEETS_IN_STEPS := 12
+
+## Where it is, and which way it points, `on` px further along its run-up and its arc.
+func _place_on_its_turn(on: float) -> Vector2:
+	var run_up := 0.0 if _lane.is_in_the_arc() else _lane.turn_run_up()
+	return _mover.position + _mover.heading() * on if on < run_up else _lane.turn().place_further_on(on - run_up)
+
+func _heading_on_its_turn(on: float) -> Vector2:
+	var run_up := 0.0 if _lane.is_in_the_arc() else _lane.turn_run_up()
+	return _mover.heading() if on < run_up else _lane.turn().heading_further_on(on - run_up)
 
 ## Where on its way she could touch it soonest: in how many `seconds` at the least, how far `on` that is, which way it lies
 ## from her; and the fastest it may go now with every place on its way in mind.
@@ -621,8 +659,8 @@ func _nearest_on_its_turn(her: HerGround, going: Vector2) -> NearestToHer:
 	var last := run_up + turn.length() - turn.distance_travelled() + Tuning.CAR_ZEBRA_SIGHT
 	var on := 0.0
 	while on <= last:
-		var at := _mover.position + _mover.heading() * on if on < run_up else turn.place_further_on(on - run_up)
-		var heading := _mover.heading() if on < run_up else turn.heading_further_on(on - run_up)
+		var at := _place_on_its_turn(on)
+		var heading := _heading_on_its_turn(on)
 		var seconds := INF
 		# Too far to matter is nearly every place of it, and at its back she is harmless.
 		if at.distance_to(her.middle()) < WITHIN_REACH and not _touch.is_past(at, heading, her) \

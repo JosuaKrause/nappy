@@ -13,8 +13,9 @@ const BUS := preload("res://src/autoload/event_bus.gd")
 const TICK := 1.0 / 30.0
 
 ## Which crosswalk of a junction she is at, by how the car comes to it: the one before the junction, straight on; the one
-## past it, straight on; or the one it turns onto, toward the low end of the street it joins or toward the high one.
-enum Goes { BEFORE, PAST, TURNS_LOW, TURNS_HIGH }
+## past it, straight on; the one it turns onto, toward the low end of the street it joins or toward the high one; or the one
+## before the junction it turns off in, toward the low end or the high.
+enum Goes { BEFORE, PAST, TURNS_LOW, TURNS_HIGH, OFF_LOW, OFF_HIGH }
 
 ## How she stands and steps out.
 class Step extends RefCounted:
@@ -71,7 +72,8 @@ func in_words(way: Array) -> String:
 	if way.size() > 4:
 		return "a street %s, a car that %s, her at the %s curb, %s" % ["up" if way[0] else "across",
 				{Goes.PAST: "goes straight over the junction", Goes.TURNS_LOW: "turns toward the low end of her street",
-				Goes.TURNS_HIGH: "turns toward the high end of her street"}[way[4]], "low" if way[2] < 0 else "high",
+				Goes.TURNS_HIGH: "turns toward the high end of her street", Goes.OFF_LOW: "turns off past her toward the low end",
+				Goes.OFF_HIGH: "turns off past her toward the high end"}[way[4]], "low" if way[2] < 0 else "high",
 				"in the traffic's turn" if way[3] else "still waited for"]
 	return "a street %s, lane %d, her at the %s curb, a car that %s" % ["up" if way[0] else "across", way[1],
 			"low" if way[2] < 0 else "high", "comes fast" if way[3] else "sets off"]
@@ -94,6 +96,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 	var drives_along := CrowdLanes.road_direction(drives, lane)
 	var turning := -1.0 if goes == Goes.TURNS_LOW else 1.0 if goes == Goes.TURNS_HIGH else 0.0
 	var box := Lattices.game().cross_streets(vertical)
+	var turns_off := -1.0 if goes == Goes.OFF_LOW else 1.0 if goes == Goes.OFF_HIGH else 0.0
 	# The place on its own street the car comes to first of the junction's.
 	var box_near := box.start_px(2) if drives_along > 0.0 else box.end_px(2)
 	vertical = vertical if turning == 0.0 else not vertical
@@ -102,7 +105,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 	var direction := drives_along if turning == 0.0 else turning
 	# Where the car comes onto her crosswalk: before the junction the side of it the car comes to first, else out of it.
 	var near := crossing.start_px(2) if direction > 0.0 else crossing.end_px(2)
-	if goes != Goes.BEFORE:
+	if goes != Goes.BEFORE and turns_off == 0.0:
 		near += direction * (crossing.width_px() - crossing.sidewalk_px())
 	var along := near + direction * crossing.sidewalk_px() * step.along
 	var road_low := street.start_px(2) + street.sidewalk_px()
@@ -134,10 +137,10 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 	var stands_for := 0 if comes_fast or goes != Goes.BEFORE else 45
 	var wish := crowd.crosswalk_wish()
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
-			box_near - drives_along * (230.0 if comes_fast and goes == Goes.BEFORE else 90.0 if goes == Goes.BEFORE else 110.0),
+			box_near - drives_along * (230.0 if comes_fast and goes == Goes.BEFORE else 90.0 if goes == Goes.BEFORE else 110.0 if turns_off == 0.0 else 150.0),
 			drives_along, way[0], [], Tuning.CAR_SPEED.y)
-	if turning != 0.0:
-		_have_it_turn(car, way[0], drives_along, turning)
+	if turning + turns_off != 0.0:
+		_have_it_turn(car, way[0], drives_along, turning + turns_off)
 	_touch = VehicleTouch.new(car.shape())
 	var out_at := stands_for + after
 	if stands_for == 0 and comes_fast:
@@ -162,6 +165,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 			var left := faces.angle_to(heading)
 			faces = faces.rotated(clampf(left, -HerGround.TURNS_AT * TICK, HerGround.TURNS_AT * TICK))
 			her.reset_at(her.global_position + going * TICK, faces)
+			her.reset_at(her.global_position + _out_of(car, her.ground()), faces)
 			her.velocity = going
 			met["slowest"] = minf(met["slowest"], car.speed())
 			# Off the end of the crosswalk she is no more on it.
@@ -188,6 +192,15 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 		# A crowd strikes her once a day.
 		give_up_the_crowd()
 	return met
+
+## The way out of `car` for `her` where she has walked into it, since nothing of the engine's stops her here: straight out from
+## the middle of it, as its body does.
+func _out_of(car: CrowdAgent, her: HerGround) -> Vector2:
+	var into := _touch.gap(car.position, car.heading(), her)
+	if into >= 0.0:
+		return Vector2.ZERO
+	var along := clampf((her.middle() - car.position).dot(car.heading()), -car.shape().spine_half_length(), car.shape().spine_half_length())
+	return (her.middle() - car.position - car.heading() * along).normalized() * -into
 
 ## Hands `car`, on the third street of its direction, the turn into the junction's arm that `turning` points to, as the game
 ## commits one (`LaneMover.take_the_turn()`).

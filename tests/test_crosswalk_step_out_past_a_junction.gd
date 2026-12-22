@@ -10,6 +10,7 @@ const MOMENTS := 1
 
 func run(t: TestRunner) -> void:
 	_test_a_car_that_comes_over_the_junction(t, StreetMap.full())
+	_test_a_car_that_turns_off_past_her(t, StreetMap.full())
 	give_up_the_crowd()
 	_test_a_car_that_turns_onto_the_main_road(t, StreetMap.full(2))
 	give_up_the_crowd()
@@ -40,6 +41,26 @@ func _test_a_car_that_comes_over_the_junction(t: TestRunner, map: CityMap) -> vo
 								"struck" if met["struck"] else "touched at %.0f" % met["touched"]])
 		t.check(met_a_car.is_empty(), "%s meets her on no step off the curb: %s" % [in_words(way), "; ".join(met_a_car)])
 	t.check(close >= 100, "she stepped out with it driving (%d of %d times)" % [close, case])
+
+## **Nor does she walk into the side of one that has gone by and turns off in the junction**, slow as it is round the corner: it
+## stands before she is there, and goes on standing while she comes on. She steps off as it leaves her crosswalk, the way it
+## turns and faster than it goes.
+func _test_a_car_that_turns_off_past_her(t: TestRunner, map: CityMap) -> void:
+	for way: Array in [[true, Goes.OFF_LOW, 1], [false, Goes.OFF_HIGH, -1]]:
+		var it: Array = [way[0], CrowdLanes.road_lane(Lattices.game().streets(way[0]), 1.0), way[2], true, way[1]]
+		var met_a_car: Array[String] = []
+		for pace: float in [Tuning.WALK_SPEED, Tuning.RUN_SPEED]:
+			for turned: float in [-30.0, -45.0]:
+				for along: float in [0.15, 0.4, 0.6]:
+					for after: int in [46, 55, 64]:
+						var step := Step.new()
+						step.pace = pace
+						step.turned = turned
+						step.along = along
+						step.faces_the_road = true
+						if stepped_out(t, map, it, after, step)["struck"]:
+							met_a_car.append("%d ticks in %s" % [after, step.in_words()])
+		t.check(met_a_car.is_empty(), "%s: she walks into the side of none (%d: %s)" % [in_words(it), met_a_car.size(), "; ".join(met_a_car)])
 
 ## **The green of a side street is the green she crosses the main road on**, so a car that turns onto the main road on it
 ## meets her on no step off the curb either.

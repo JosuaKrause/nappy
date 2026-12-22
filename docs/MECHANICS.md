@@ -733,6 +733,10 @@ Five rules, and they are separable:
   nobody, and the cars beside her still slow down a little. **If she steps out in front of it, it stops
   where it is, on the paint too**, and goes on once she is behind it or walks off beside it. A car that stands on the
   paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **A car that has gone by and turns off in the junction stands for her too where she walks into its side** as it swings
+  round (`CarStrategy._meets_her_on_its_turn()`): it looks 0.6 s along her way and its own, stops if it still can, and
+  stands while she comes on. It takes the corner at 60 px/s, slower than she walks, so somebody who steps off behind it is
+  at its side before it is gone.
 - **Where her stroller, turned to the road or a step from it, would be in a car's way, that lane waits for as long as she
   stands there** (`Crowd._waited_for_at()`): facing the road, within 4 px of the curb's edge on a street running up the
   screen and 12 px on one running across. She looks like somebody about to cross.
