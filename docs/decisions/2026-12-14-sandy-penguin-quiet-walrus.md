@@ -1,6 +1,6 @@
 # sandy-penguin — The ground is drawn from the models · 2026-12-22
 
-What was left of M2 for the streets, squares and parks, and step O, of the plan for the city at people's scale (`docs/todo/2026-12-14-sandy-penguin/plan.md`, section 5), on the player's words that the planned graphics go into the game now, since the city is hard to judge otherwise (inbox #2451 in bouncy-finch, inbox #2611 in quiet-quail).
+What was left of M2 for the streets, squares and parks, and step O, of the plan for the city at people's scale (`docs/todo/2026-12-14-sandy-penguin/plan.md`, section 5), on the player's words that the planned graphics go into the game now, since the city is hard to judge otherwise (inbox #2451 in bouncy-finch, inbox #2611 in quiet-quail). They found the first pictures of it good (inbox #2613 in merry-alpaca, read as covering the ground); the three flaws named beside those pictures, the alley, the trees in a path and the sand over the round place, are mended.
 
 **Built.** Sidewalks, curbs, roads with their lines and crossings, alleys, the squares, the courtyard, the precinct, her steps and a park's paths are the family `art/illustrated/ground/`, cut from the renders of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`. 134 old tiles are gone.
 

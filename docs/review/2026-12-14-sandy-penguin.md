@@ -4,37 +4,21 @@ The city's ground is the new, modelled one: sidewalks, curbs, roads, crossings, 
 
 ![Eight places of the city, on the left with the ground as it was, on the right with the new ground](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/before-and-now.webp)
 
-**What the wide streets do to the view.** This is one whole screen, put together from the models with the new fronts, while she walks on the lower sidewalk of a street. The outer part of the upper sidewalk is off the top, and so are all the houses over there:
+You found its first pictures good ("Everything else looks good", inbox #2613 in merry-alpaca; that it covers the ground is our reading). Since then three things in it changed, the ones we had named as flaws:
 
-![One screen with her on the lower sidewalk, the fronts over the street out of view](../evidence/sandy-penguin-the-ground-2026-12-19/screen-lower.png)
+- **The alley** is paved in stones that are warmer and clearly lighter than the road, in the shade too. You had found the old one almost the color of the street (inbox #2451 in bouncy-finch).
+- **A park's paths** go round the trees.
+- **The round place** where they meet lies clear of the sand, and where no room is left for it the paths just cross.
 
-The same street with her on the upper sidewalk. The van ahead fills it, so she has to cross, turn back or take the alley beside her:
+**Is the alley too light or too brown now, and does anything on the ground look wrong while you walk?** One word about one thing is enough.
 
-![One screen with her on the upper sidewalk, a parked van ahead of her](../evidence/sandy-penguin-the-ground-2026-12-19/screen-upper.png)
+![The chalk mark, the danger marks, cracks and litter, dusk and the blackout on the new ground](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/what-has-to-read.webp)
 
-![Her door with its steps and a front garden on each side, beside the old one](../evidence/sandy-penguin-the-ground-2026-12-19/home.png)
+**New, and not asked for.** Any of them can go:
 
-![A park with gravel paths, also at dusk, and the old park of grass alone](../evidence/sandy-penguin-the-ground-2026-12-19/park.png)
-
-**Does anything look wrong, or is anything too loud or too plain?** One word about one thing is enough.
-
-Two things on the streets are new to the city, and either can go:
-
-- **the lowered curbs** at every corner, with a pale pad of small bumps;
-- **the white bar** on the road where a car waits before a crossing.
-
-What we find weak ourselves:
-
-- **The lowered curbs on a corner's left and right** read by their pale pad, hardly by their slope.
-- **The curb** shows that it is a step only on the upper sidewalk of a street; on the other sides it is a pale band.
-- **The six-sided stones** of a quiet square look a little like scales.
-- **From the lower sidewalk** one sees mostly roofs below and no house over the street.
-- **The alley**, which you found almost the color of the street (inbox #2451 in bouncy-finch), is paved in uneven flat stones, warmer and clearly lighter than the road, in the shade too. Is it too light or too brown now?
-
-**New, and not asked for.** Any of them can go too:
-
+- the lowered curbs at every corner, with a pale pad of small bumps, and the white bar on the road where a car waits before a crossing;
 - large slabs on the sidewalk in place of small bricks, and rounded corners;
-- her steps in reddish brownstone, where the old ones were yellow; the landing, the side walls and the front garden on each side in the picture above come with the new fronts;
+- her steps in reddish brownstone, where the old ones were yellow; the landing, the side walls and a front garden on each side come with the new fronts;
 - gravel paths in the parks, one in from each side to a round place near the middle where the trees and the sand leave room for one, with dark stones where a path meets the sidewalk. They are 40 pixels wide, which is our pick;
 - covers, drains, patches and tar seams in the road;
 - longer yellow dashes, half as many, and two yellow lines down the main road in place of three.
