@@ -223,6 +223,11 @@ static func rect_about(entry: Dictionary, instance: EventInstance) -> Rect2:
 		rect.position += canvas.global_position - instance.global_position
 	return rect
 
+## The outline a faded picture is cut to, in `instance`'s own space (`rect_about()`).
+static func outline_about(entry: Dictionary, instance: EventInstance) -> PackedVector2Array:
+	var from: Vector2 = rect_about(entry, instance).position - (entry.rect as Rect2).position
+	return Transform2D(0.0, from) * (entry.outline as PackedVector2Array)
+
 ## `entry`'s foot in `instance`'s own space (`rect_about()`).
 static func foot_about(entry: Dictionary, instance: EventInstance) -> Vector2:
 	var foot: Vector2 = entry.foot

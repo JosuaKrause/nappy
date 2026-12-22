@@ -348,7 +348,10 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 	for entry in DrawnEvent.shown(reference):
 		var rect := RecordingEventDrawer.rect_about(entry, reference)
 		if entry.kind == &"faded":
-			rect = entry.band
+			var outline := RecordingEventDrawer.outline_about(entry, reference)
+			rect = Rect2(outline[0], Vector2.ZERO)
+			for corner in outline:
+				rect = rect.expand(corner)
 		drawn = rect if not any else drawn.merge(rect)
 		any = true
 	# The fire the gate is asked about is a fake standing where the reference does, answering what

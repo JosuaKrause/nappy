@@ -228,7 +228,7 @@ static func burnt(colour: Color) -> Color:
 	return colour.lerp(Color("2e2a2c"), 0.72)
 
 ## A burnt building's front wall: drained to ash rather than blackened outright, so the soot over
-## its burnt-out windows and door (`Building.WINDOW_BURNT`, `ENTRANCE_DOOR_BURNT`) is black against
+## its burnt-out windows and door (`CityKit.WindowLook.BURNT`, `CityKit.Door.BURNT`) is black against
 ## it. A wall as dark as the soot hides the one mark that says the building burned, and reads as a
 ## building merely left dark. The roof above it keeps `burnt()`.
 static func burnt_wall(colour: Color) -> Color:

@@ -60,8 +60,10 @@ func _print_the_cost(t: TestRunner, city: City, seed_value: int, tile: Vector2i)
 		var shape := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
 				Vector2(rect.position.x, rect.end.y)])
 		if entry.kind == &"faded":
-			shape = entry.outline
-			rect = entry.band
+			shape = RecordingEventDrawer.outline_about(entry, fire)
+			rect = Rect2(shape[0], Vector2.ZERO)
+			for corner in shape:
+				rect = rect.expand(corner)
 		shapes.append(shape)
 		of_smoke.append(entry.kind == &"faded")
 		bounds = rect if not bounds.has_area() else bounds.merge(rect)
