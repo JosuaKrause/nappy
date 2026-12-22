@@ -637,7 +637,8 @@ src/
 	                      her and the one thing that caused the loss; nothing skips it; `main` runs
 	                      it between the save and the outcome screen
 	loss_flash.gd         the one white flash that opens the beat, over the HUD
-	loss_drain.gd         the grey and the dark corners of the beat, one shader over the world
+	loss_drain.gd         the grey and the dark corners of the beat, one shader over the world;
+	                      `main` keeps the grey up behind the loss's screen
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey

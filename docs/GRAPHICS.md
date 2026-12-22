@@ -558,7 +558,9 @@ ponytail, his blue overshirt and short brown hair.
 - **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2515), in both parents: the cycle is the
   ground each model's own legs cover, the frame is picked anew for every drawn picture and not once a tick, and the
   two are drawn where that frame belongs. Going up and down the screen the frames show a step at 0.42 of its length
-  and the cycle is the same, so there a foot slides, which the player finds good enough; `--step-rate` tries other rates.
+  and the cycle is the same, so there a foot slides about 14px a step, and on a slant about 10px (worked out, not
+  measured). The player allows some sliding up and down the screen ("the planting requirements are less strict",
+  inbox #2515 in olive-hawk), and how much is theirs to judge; `--step-rate` tries other rates.
 - **Her back is upright from the side**, leaning a little into the push, with the hood flat on it and the coat cut
   straight behind (inbox #2363 in silver-rabbit).
 - **The wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): three pictures, each a third of

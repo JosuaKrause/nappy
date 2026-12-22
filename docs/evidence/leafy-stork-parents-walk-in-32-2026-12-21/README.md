@@ -45,7 +45,7 @@ she covers 3.1 px, two of the 32 pictures, and it draws her in between: 150 draw
 | Mother, north, before | 23.6, 23.6, 21.6 | 4.0 |
 | Mother, north, after | 3.5 (cut short), 13.6, 14.1, 14.1 | 1.4 |
 
-What the foot no longer does, the two of them do: they are drawn up to half a picture's ground, 0.73 px, off the even place, the
+What the foot no longer does, the two of them do: they are drawn up to half a picture's ground, 0.73 px for her and 0.757 for him, off the even place, the
 parent, the stroller and both shadows together, so in her view, which follows evenly, they move to and fro by at most 3
 pixels of the screen.
 

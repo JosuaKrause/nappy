@@ -7,7 +7,7 @@ The first part of leafy-stork, pull request #2535: the mother and the father pus
 **Built.**
 - 32 pictures to a cycle of two steps, in all eight directions, seen from the 25 degrees they had. Every fourth is the picture from before, pixel for pixel. The run, standing, carrying and the stroller's own pictures are as they were.
 - One step rate in every direction, each model's own stride: 1.96 cycles a second for her at 92 px a second, 1.90 for him, whose stride is longer. It takes the place of the 1.7 the player had picked ("1.7 (b) looks good", inbox #2214 in woolly-lemur), since at that rate her standing foot slides.
-- The parent, the stroller and both shadows are drawn together where the picture belongs, at most 0.73 px from where she stands, and the picture is chosen for every drawn frame. The game ticks 30 times a second and she covers two pictures in a tick, so a picture chosen by the tick would still drag the foot by up to 3 px.
+- The parent, the stroller and both shadows are drawn together where the picture belongs, at most 0.76 px from where they stand (0.73 for her, 0.757 for him, whose stride is longer), and the picture is chosen for every drawn frame. The game ticks 30 times a second and she covers two pictures in a tick, so a picture chosen by the tick would still drag the foot by up to 3 px.
 - `Stride` (`src/visuals/stride.gd`) holds how many pictures a figure's walk has; the crowd and the other walkers ask it too, still with eight.
 - `--step-rate <sideways> <up and down>` tries other rates; 1 and 1 ships.
 
