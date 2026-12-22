@@ -18,7 +18,7 @@ after: 2026-12-14-golden-pelican
 
 **Waits:** the `after:` lines name curly-marmot, whose steps come before the new streets, and golden-pelican, whose step G switches them on. This is the orchestrator's reading of "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog), that nothing else is built until they are on; golden-pelican's entry holds more than G, so the line holds the queue's print longer than the wait. If the player wants it started now, the lines go.
 
-**Beside it** stands the entry leafy-ferret (the bake cuts every picture to its outline and keeps its offset), which changes the bake too; neither needs the other, and whichever lands second merges the first.
+**The bake cuts every picture to its outline** (the record leafy-ferret), the shadows among them: the page is 1074 by 1919 px with it, 8.2 MB in memory as RGBA and about 2.1 MB as one channel. `AtlasLibrary.region()` hands a shadow out as its whole canvas, which the shader keeps.
 
 **The band `next`** is the filer's proposal, since the player named none and the note is not from playing.
 

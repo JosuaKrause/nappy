@@ -9,7 +9,7 @@ after: 2026-12-21-leafy-stork
 
 **Who is left:** the people who walk and are still drawn by hand: the neighbor, the dog walker, the two schoolchildren, the chatting mother, the passer-by a van's man drags off, and the parents carrying the baby in the escape. Each needs a model first.
 
-**What it costs**, the assistant's estimate from the sheets of pull requests #2535 and #2548: about 17 MB in memory and 2 MB of download for all of them. The entry feathery-walrus (the shadow sheet in one channel) and the entry leafy-ferret (every picture cut to its outline) each take a good part of that away.
+**What it costs**, the assistant's estimate from the sheets of pull requests #2535 and #2548: about 17 MB in memory and 2 MB of download for all of them. Both sheets held whole canvases then. Every picture is now cut to its outline (the record leafy-ferret), which takes a good part of the memory away and none of the download, and the entry feathery-walrus (the shadow sheet in one channel) takes a further part.
 
 **Items.**
 1. [each-of-them-gets-a-model-and-the-walk.md](each-of-them-gets-a-model-and-the-walk.md)
