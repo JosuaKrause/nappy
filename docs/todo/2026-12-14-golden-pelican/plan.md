@@ -78,8 +78,8 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 - It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
 - `CityMap` is built with one and answers `lattice()`. What has no map is handed it. The composition root makes the
-  game's from `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
-- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the four numbers outside the lattice's file.
+  game's from the run's `CitySizes`, which reads `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
+- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the numbers the city is laid out by (its `NAMES`) outside `CitySizes`.
 - **Readers with no street** take one of three rules:
   - asked of a known street, it takes that street's width;
   - a fairness promise takes the street that binds: the wider for a lead or a look-ahead

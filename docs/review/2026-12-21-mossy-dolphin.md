@@ -4,7 +4,7 @@ You took blocks 10 wide and 12 deep from the pictures ("I think E is makes sense
 
 The sizes are given when the game starts. Nothing changes without them.
 
-- `tools/run.sh --block 10x12 --house-rows 4`: the size you took, no house under four rows.
+- `tools/run.sh --block 10x12 --house-rows 4`: the block you took. That no house is under four rows deep is our pick with it.
 - `tools/run.sh --block 10x13 --house-rows 4`: one row deeper, to compare.
 - `tools/run.sh --block 12x12 --house-rows 4`: wider too.
 

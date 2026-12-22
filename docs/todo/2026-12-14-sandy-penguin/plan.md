@@ -907,7 +907,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
-- nothing but the lattice reads the four numbers of the layout (`tools/check_lattice_readers.py`,
+- nothing but `CitySizes` reads the numbers of the layout (`tools/check_lattice_readers.py`,
   which cannot see a width written out as a number: those are found by the suites on the fixture);
 - on the lower sidewalk of a street running across, her sidewalk is above the thumbs' tips while
   she walks along it: not this plan's check; the entry quiet-beaver writes it, with the bounds of
