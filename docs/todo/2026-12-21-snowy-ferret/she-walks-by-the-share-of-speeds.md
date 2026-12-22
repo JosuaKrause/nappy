@@ -6,4 +6,4 @@
 
 **In the plan:** [plan.md](plan.md), section 3, "Step 1", with sections 2.1, 2.2 and 2.6. It holds the mechanism, the files, what the suites hold, the command to try it with and what a trial does not follow yet.
 
-**What a person judges:** her walk at a few shares of speeds, the first number of the flag, with `--invincible`: how it looks and how much the foot slides.
+**It goes in at 1 and 1** (pull request #2533): "it should go in if we ever want to change it again" (inbox #2565 in fluffy-koala). Nothing is left for a person to judge, since at 1 the game is the same.

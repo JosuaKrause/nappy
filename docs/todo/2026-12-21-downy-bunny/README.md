@@ -21,7 +21,7 @@ after: 2026-12-21-mossy-dolphin
 - A house is at least 4 rows of tiles deep. With 2, one house in fifteen has no room for a floor and a roof.
 - A roof keeps at least 3 rows, where sandy-penguin's plan asks for 2, except on a house of 4 rows, which keeps its one floor (2 rows) and 2 rows of roof. So the rule takes floors off a house, never the last one; a house of 6 rows loses its second floor to it. With both picks four houses in five are 5.5 m deep or more. The fifth is the house of 4 rows, beside an alley, a square or a courtyard or as the wall that shuts a dead end: 3.5 m deep, or 4.5 with its roof over a sidewalk.
 
-**Asked, not answered by the player:** does a house as deep as its block, with a large and rather bare roof, bother them? The deepest is 16.5 m, with two floors and its roof over the sidewalk; with three floors it is 12.5 m, and each is a meter less where no sidewalk lies behind. The orchestrator's pick is another floor on such a house, which takes rows from its roof. It is built on the pick and judged by playing.
+**A house as deep as its block keeps its large and rather bare roof.** Asked whether it bothers them, the player said, direct quote: "two floor buildings are okay (the bare roof one)" (inbox #2568 in frosty-elk, `docs/playtests/2026-12-22-frosty-elk.md`). So no floor is added to such a house. The deepest is 16.5 m, with two floors and its roof over the sidewalk; with three floors it is 12.5 m, and each is a meter less where no sidewalk lies behind. How many floors a house has at most is the entry silky-koala.
 
 **Items.**
 1. [the-blocks-grow-with-the-houses-on-them.md](the-blocks-grow-with-the-houses-on-them.md)

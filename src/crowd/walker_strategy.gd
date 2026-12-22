@@ -242,9 +242,10 @@ func paced(speed: float) -> float:
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
 
 ## **A walker held at a checkpoint is travelling at nothing**, which is what makes the stopped pose
-## come out right for free: the stride and the facing both read `velocity()`, so a walker standing
-## in a door's line holds its last facing with both feet down the way every stopped walker in the
-## crowd already does, and its own field stops being stretched forward by `Field.scale()`.
+## come out right for free: they have no `velocity()` and, once they have reached their place across
+## the lane, no steering either, so their heading (`WalkerLook.heading_at()`) is nothing and they stand,
+## holding their last facing with both feet down, and their own field stops being stretched forward
+## by `Field.scale()`. The stride reads neither: it takes the ground covered (`after_the_step()`).
 ##
 ## Overrides LaneStrategy.paced_velocity.
 func paced_velocity(moving: Vector2) -> Vector2:
