@@ -79,8 +79,9 @@ static func _give_the_water(drawing: ShaderMaterial) -> void:
 func risen_from(foot: float) -> SeaWallWater:
 	var place := fposmod(foot, side())
 	if not _risen.has(place):
-		var drawings: Array[ShaderMaterial] = [ShaderMaterial.new(), ShaderMaterial.new(), ShaderMaterial.new()]
-		var risen := SeaWallWater.new(place, drawings[0], drawings[1], drawings[2])
+		var drawings: Array[ShaderMaterial] = [
+			ShaderMaterial.new(), ShaderMaterial.new(), ShaderMaterial.new(), ShaderMaterial.new()]
+		var risen := SeaWallWater.new(place, get_texture(), drawings[0], drawings[1], drawings[2], drawings[3])
 		for drawing in drawings:
 			_give_the_water(drawing)
 			drawing.set_shader_parameter("elapsed", _clock)

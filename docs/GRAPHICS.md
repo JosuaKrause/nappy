@@ -117,20 +117,25 @@ waterline without a seam. Where the water ends on the stone is one picture for a
   lower it between a quarter of its height and the whole. It comes down to the waterline here and there. Where a cell
   leans out over a hollow it falls straight down, and the column of two pixels that holds the fall stands at the mean across it,
   so that it does not jump as the fall moves past.
-- **The splash** is white over the edge. It begins where an outline lying along the edge comes up to it, as wide as the
-  stretch that arrives, a fifth of a second after; an upright outline makes none. It is gone after 1.6 seconds
-  (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each place, up to 9 pixels over the
-  highest edge there can be and none over an edge under 1.5.
-- **The wet stone** is an afterimage: once the edge has come to a top and sinks, the stone it stood on is dark in the
-  shape it had, and dries within two and a half seconds. The splash, which is spray, leaves none.
+- **The splash** is white over the edge. It begins in the moment a white line of the water touches the edge from below, a frame or two
+  after at most: where three neighboring pixels of the water's own drawing, side by side right under the edge, are all white. So
+  a level line makes one, as wide as the stretch that touches, and an upright line makes none, and a line that lies at the edge for
+  many frames makes one. It is gone after 1.6 seconds (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each
+  place, from 2.5 pixels where the edge is at the waterline (`SPLASH_LEAST`) to 9 over the highest edge there can be.
+- **The wet stone** is wherever water or splash was: each pixel of the wall is dark from the moment one was last drawn on it, and
+  dries in twenty seconds (`WET_SECONDS`), slower the drier it is, so that only a fresh mark is near the most, 0.35 of black
+  (`WET_DARKNESS`). Marks that lie over one another are no darker than one. Along the water, where lines come often, the stone is wet
+  nearly all the time; higher up single splashes leave single marks.
 
 The cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (where each centroid sits, how it breathes,
-how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater`
-holds the edge at the last fifteen ticks of a fifth of a second, drawn again on each tick, and the edge and its splash
-now, drawn each frame; all of it is worked out from the clock, so a pause holds it still. A strip reads the
-tile and the picture once a pixel. The boot draws each of the wall's shaders once (`SeaWallSplash.warm_materials()`), so that
-none is compiled as she comes to the shore. The driver writes a function out again at every place that calls it, and the
-boot waits while it compiles that, so each search in the edge's shaders is one loop with one call in it. The strips are
+how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater` keeps four
+small records beside its picture, all drawn each frame: the edge and its splash now; when no line lay at the edge last and when the
+last one came, read from the tile; and when each pixel of the picture last had water or splash on it, read from the picture. The last
+three are never cleared, so a pixel nothing is written to keeps its moment, which is the water's clock's, so a pause holds it
+still. A strip reads the tile and the picture once a pixel. The boot draws each of the wall's shaders once
+(`SeaWallSplash.warm_materials()`), so that none is compiled as she comes to the shore. The driver writes a function out again at
+every place that calls it, and the boot waits while it compiles that, so the search for the edge is one loop with one call in it, and
+one shader draws both records of the lines. The strips are
 children of the region that lays the wall, so they draw over the wall's tile and under the bridge, the guard rail and
 the lanterns. The wall and the water run the map's full width, so every wall cell has a strip but the bridge's columns,
 the grass and forest bands at the corners included.
