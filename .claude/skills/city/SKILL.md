@@ -17,6 +17,11 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **Which tile a place is in, and where a tile lies in px, are asked of the map's grid** (`WorldMap.grid()`, `TileGrid`):
   no reader divides a place by a tile's size or multiplies a tile's number by it. `tools/check_tile_arithmetic.py` holds
   it, with a table of the lengths and the files still to convert.
+- **How long a way is, for a mover that covers it or a reach that is held over it, is asked of the map's ground rule**
+  (`WorldMap.ground_rule()`, `GroundRule`: `travel()` and `reach()`), since a px up the screen need not count as one across it: a run is
+  given the two shares by `--up-the-screen`. A vector's own length is right only at the shipped shares, so nothing shows a
+  reader left on it. `tools/check_ground_lengths.py` holds it, with a table of what stays the screen's px (a body, the
+  view, a picture) and the files still to convert.
 - **The street trees and the crossings' lamps are asked of the map's fixtures** (`WorldMap.fixtures()`, `CityFixtures`; a precinct's posts are in
   `CityMap.index_posts()`'s record and the main road's traffic lights are the city's): which there are, the tiles the day is refused for them, the streets that have one, the nearest to a
   place. A lamp stands in a junction's box and is on no street (`Fixture.is_on_a_street()`). Only that object asks a placer (`StreetTrees.planted()`,

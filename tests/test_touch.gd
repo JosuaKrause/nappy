@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_mouse_click_on_the_pause_button_is_not_also_a_direction(t)
 	await _test_the_corner_is_an_ordinary_direction_press_where_the_button_is_not_drawn(t)
 	await _test_no_input_path_presses_a_vector_shorter_than_one(t)
+	await _test_a_finger_presses_what_walks_her_where_it_points(t)
 	await _test_a_keyboard_press_resets_a_clicked_heading(t)
 	await _test_the_steering_half_reaches_two_thirds_toward_run(t)
 	await _test_the_dead_zone_is_tighter_than_the_ring_and_only_on_steering(t)
@@ -752,6 +753,42 @@ func _test_no_input_path_presses_a_vector_shorter_than_one(t: TestRunner) -> voi
 				"a press at %d degrees still presses a full unit vector (got length %.4f)"
 						% [degrees, pressed.length()])
 
+	controls.free()
+	rig.free()
+	_release_actions()
+
+## A rig on ground that counts more up the screen than across it, as `Stroller` answers there: a press is a heading on
+## the ground, and she says what to press for a heading on the screen.
+class ShortenedRig extends Node2D:
+	var _ground := UnshortenedGround.new(0.643)
+
+	func press_for(heading: Vector2) -> Vector2:
+		return _ground.heading_of_seen(heading)
+
+	func input_she_moves_by() -> Vector2:
+		return _ground.heading_seen(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
+
+## A finger walks her exactly where it points whatever the ground's shares are: every press goes through what she says to
+## press for that heading, a press resumed after a pause too, and the knob shows where the finger pointed.
+func _test_a_finger_presses_what_walks_her_where_it_points(t: TestRunner) -> void:
+	var rig := ShortenedRig.new()
+	rig.add_to_group("player")
+	t.add_child(rig)
+	var controls := await _controls(t)
+	for degrees in range(0, 360, 30):
+		var pointed := Vector2.RIGHT.rotated(deg_to_rad(float(degrees)))
+		_click_once(controls, _screen(controls, pointed * 200.0))
+		t.check(_pressed().distance_to(rig.press_for(pointed)) < 0.001
+				and TouchControls.current_heading(rig).distance_to(pointed) < 0.001,
+				"a press at %d degrees presses the heading on the ground that walks her there (%s)" % [degrees, _pressed()])
+	var held := _pressed()
+	controls.remember_before_pause()
+	t.get_tree().paused = true
+	await UIScreens.frames(t)
+	t.get_tree().paused = false
+	await UIScreens.frames(t)
+	controls.resume_after_pause()
+	t.check(held != Vector2.ZERO and _pressed().distance_to(held) < 0.001, "and so does the heading taken up again after a pause")
 	controls.free()
 	rig.free()
 	_release_actions()

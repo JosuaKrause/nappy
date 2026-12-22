@@ -78,6 +78,14 @@ const _ALLOWED_LITERALS := {
 		"%d px cannot be shared out among %d tiles alike on both sides of the middle":
 				"the same error, for a width that does not divide alike",
 	},
+	"res://src/ground_rule.gd": {
+		"'%s' is not two numbers from %.1f to 1, the speeds and the distances":
+				"the refusal of `--up-the-screen`'s words, printed by main and shown in the debug readout",
+	},
+	"res://src/run_config.gd": {
+		"a scene recipe's walk is written in seconds for the shipped %s, not for %s":
+				"the refusal of `--up-the-screen` beside a scene recipe, printed by main and shown in the debug readout",
+	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",
 		"crying - day lost": "the debug HUD's state line",
