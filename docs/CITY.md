@@ -348,7 +348,7 @@ included**
 (the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
 roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
 narrow building. **A roof keeps at least three rows** (`City.LEAST_ROOF_ROWS`), 5.5 m, whatever height a district rolls, so that a room and a
-hallway fit behind the front, and the wall gives way to it but never its one floor (`City.ONE_FLOOR_ROWS`), so a house of
+hallway fit behind the front, and the wall gives way to it but never its one floor (`City._wall_of()`), so a house of
 four rows has two of each (the player: "the block sizes need to be bigger to fit some reasonable house size", inbox
 #2506 in olive-hawk; the three rows are a proposal). **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
 tiles with no building node over them — invisible walls the player walks straight through — so a cut
@@ -656,11 +656,13 @@ rectangle. **Anything written as `2 · CALM_ZONE_BLOCKS · (CALM_ZONE_BLOCKS −
 answer to the first of those**, and it agrees with the general one only while every zone is a
 square.
 
-| | one block | 2×1 zone | 2×2 zone |
-| --- | --- | --- | --- |
-| ground | 10×12 tiles | 27×12 tiles | 27×30 tiles |
-| a full meter of calm | 7.4 s | 10.5 s | 14.9 s |
-| traverses of itself to fill it | 1.5 | 1.05 | 1.05 |
+| | one block | 2×1 zone | 1×2 zone | 2×2 zone |
+| --- | --- | --- | --- | --- |
+| ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
+| in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
+| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
+| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -676,8 +678,8 @@ sufficient for a lap. A shorter day changes how many laps there are and cannot r
 no balance pass will.
 
 The numbers are the table above, and `tests/test_generator.gd` asserts them as relationships
-rather than as values: a traverse is worth a real share of a full meter and **not** the whole of
-it — if arriving filled the meter, arriving would be the whole game — and the three sizes are
+rather than as values, on the px of the streets she walks: a traverse is worth a real share of a full meter and **not** the whole of
+it — if arriving filled the meter, arriving would be the whole game — and the four shapes are
 within half of each other in traverses-per-meter.
 
 **The rate is a curve over the lot's width, which is what keeps the small ones worth going to**: a
@@ -1131,7 +1133,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
-blocks and the street between them, built as a single mass twenty-seven tiles long, or twenty-six where one stands above the other, and tall enough to
+blocks and the street between them, built as a single mass twenty-seven tiles long, or thirty where one stands above the other, and tall enough to
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
@@ -2992,7 +2994,8 @@ Top-down camera with a fake vertical extrusion:
   (`City._FLOORS`): one to three for every house and public building *(inbox #2568 in frosty-elk: "I think one to three
   floors are okay. four might be too much")*, five or six for the big building, which is what a player navigates by. The
   lot's depth takes floors from it: at least three rows are left for the roof (`City.LEAST_ROOF_ROWS`), and never less
-  than one floor stands, so a lot of four rows has two of each. The home block's own heights ("The home", above) are
+  than one floor stands, so a lot of four rows, the fewest
+  there are ("Carving is rect subtraction", above), has two of each. The home block's own heights ("The home", above) are
   fixed, not rolled.
 - Roofs are assembled from 32px tiles, a fill and edge overlays, and so is the power station's wall; the wall of every
   other house is its front ("A front is put together from parts", below). The fills are authored near-white and multiplied by the variant's colour, so the

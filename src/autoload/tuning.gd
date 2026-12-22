@@ -26,7 +26,7 @@ const METER_MAX := 100.0
 ## so a change to the length of a day cannot quietly make the street sufficient again.
 const SLEEPINESS_GAIN_WALKING := 0.42
 ## How much faster calm ground fills the meter than an ordinary street. A four-block zone is
-## **14.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
+## **15.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
 ##
 ## Deliberately generous once the park is reached, because **the day is meant to be lost on the
 ## way there and not in it.** That makes this the constant that decides whether a day is winnable
@@ -36,12 +36,16 @@ const SLEEPINESS_GAIN_WALKING := 0.42
 ##
 ## It also has to be visibly faster than the pavement, not merely faster. A small multiple of a
 ## rate nobody can see does not read as a reward at all.
-const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
+##
+## **Its other end is the walk across the park**: one walk from corner to corner of a four-block zone, 14.9s at her
+## walk, may not fill the meter by itself, or arriving is the whole game. So a zone that grows, or a slower walk,
+## asks a lower number here (`tests/test_generator.gd` holds it, for every shape of zone).
+const SLEEPINESS_CALM_ZONE_MULTIPLIER := 15.0
 
 ## How much faster again a **small** calm area fills it, as a curve over the lot's size.
 ##
 ## The rate goes as `1 / sqrt(blocks)`, normalised so a `CALM_ZONE_BLOCKS`-square zone is the base:
-## **16x for four blocks (14.9s from empty), 22.6x for two (10.5s), 32x for one (7.4s)**.
+## **15x for four blocks (15.9s from empty), 21.2x for two (11.2s), 30x for one (7.9s)**.
 ##
 ## **It divides by the side and not by the area, because a lap is a length.** A four-block zone is
 ## 27 tiles across and 30 up and has a route through it; a single block is ten tiles across and twelve up and has a lap
@@ -359,11 +363,11 @@ const CALM_ZONE_BLOCKS := 2
 ## rectangle — so a 2x1 is a lot of two blocks with the single street between them painted over.
 ##
 ## Both orientations are here on purpose. A city whose rectangles all run the same way is a rule
-## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x10
+## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x12
 ## strip is a length with two ends, and which end you come in at is a route decision.
 ##
 ## The rate curve covers them without a case: `sleepiness_calm_multiplier` is `1 / sqrt` of the
-## block count, so two blocks fill in 10.5s against the square's 14.9s and a 2x1 pays for about one
+## block count, so two blocks fill in 11.2s against the square's 15.9s and a 2x1 pays for about one
 ## traverse of its long side, exactly as a square pays for one diagonal.
 const CALM_ZONE_SHAPES: Array[Vector2i] = [
 	Vector2i(CALM_ZONE_BLOCKS, CALM_ZONE_BLOCKS),

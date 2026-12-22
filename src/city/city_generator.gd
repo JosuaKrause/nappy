@@ -145,9 +145,9 @@ const MIN_CALM_BLOCKS := 5
 ##
 ## The court is a block's side and two tiles (`_apartment_court_tiles()`) rather than the four a
 ## single-block courtyard gets, because a hole four tiles wide in a mass that wide is a light
-## well rather than somewhere to stand. On blocks of 10 that is twelve tiles, which leaves fifteen tiles of
-## building across the mass and fourteen down it, the court's place among them rolled (`_court_rect()`). A walk
-## straight across it is a little over 4s and the meter fills in 7.4s there, so she fills it in under two traverses.
+## well rather than somewhere to stand. On blocks of 10 by 12 that is twelve tiles by fourteen, which leaves fifteen tiles
+## of building across the mass and sixteen down it, the court's place among them rolled (`_court_rect()`). A walk
+## straight across it is 4.2s, or 4.9s up it, and the meter fills in 7.9s there, so she fills it in under two traverses.
 ##
 ## One per city at most. It is a landmark and a secret, and two of them in a city is neither.
 ##
@@ -162,7 +162,7 @@ static func _apartment_court_tiles(lattice: StreetLattice) -> Vector2i:
 const CUL_DE_SAC_WALL_TILES := 2
 
 ## Big buildings: two neighbouring blocks plus the one street between them, built as a single mass
-## twenty-seven tiles long, or twenty-six where one stands above the other. Every other street around the pair stays — it takes one road out of the
+## twenty-seven tiles long, or thirty where one stands above the other. Every other street around the pair stays — it takes one road out of the
 ## lattice, not the ring. One or two per city, because this is a **landmark** — a thing a player
 ## says "past the big grey one" about — and a city with five of them has landmarks the way a forest
 ## has notable trees. **The count includes the power station**, which every city has and which is
@@ -1545,7 +1545,7 @@ static func _runs_beside_calm(segment: StreetNetwork.Segment, calm: Dictionary) 
 ##
 ## **The bigger of the two hard blockers, and the one that is a landmark.** A dead end takes a
 ## street out of the lattice and walls one end of it; this takes one out and builds over the whole
-## of it, joining the blocks either side into a mass twenty-six or twenty-seven tiles long that a player navigates
+## of it, joining the blocks either side into a mass twenty-seven or thirty tiles long that a player navigates
 ## by and walks round. Everything else about the grid there is untouched: the four streets round
 ## each block, and every junction, still exist and still turn.
 ##

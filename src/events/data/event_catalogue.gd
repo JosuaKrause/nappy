@@ -872,8 +872,8 @@ func _alley_mouse() -> EventDef:
 ## passes that she can **leave** by. A junction box is one (she takes the crosswalk while he is at
 ## the far end of his loop) and a side route off the sidewalk's own side is the other, so he is
 ## friction and stays on the route. A beat that passes neither leaves her nothing but walking
-## through him, and that placement is a wall. His beat of ten tiles against a block of
-## ten tiles is why the first is the ordinary case: a beat runs into a junction unless
+## through him, and that placement is a wall. His beat is as long as the side of the block he
+## walks along, which is why the first is the ordinary case: a beat runs into a junction unless
 ## a closure, a calm zone's absorbed corridor or the map's own margin cuts it short.
 ## `StreetInvalidation._a_pacing_beat_walls_a_sidewalk` decides it, per placement.
 func _homeless_yeller() -> EventDef:
@@ -1044,7 +1044,7 @@ func _delivery_van() -> EventDef:
 ## **The question is not "does the meter come down" but "can a whole day's worth of dipping below
 ## `EXCITEMENT_CALM_THRESHOLD` add up to a full sleep meter".** `Baby._update_sleepiness()` only
 ## fills while excitement is under the threshold, at the rate the calm ground's own lot size sets
-## (`Tuning.sleepiness_calm_multiplier()`, 32x for a one-block park), and is otherwise frozen while
+## (`Tuning.sleepiness_calm_multiplier()`, 30x for a one-block park), and is otherwise frozen while
 ## awake, never given back. A dip lasting a few tenths of a second, repeated every seven-second
 ## beat, is worth far more over a whole day than a beat that merely "averages flat" suggests; the
 ## floor is a net sleep gain slow enough to never reach 100% in the allotted time.
