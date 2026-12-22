@@ -701,8 +701,8 @@ func _ask_the_crowd(city: City, map: CityMap, day: int, city_seed: int) -> void:
 				_count("CROWD walker-in-a-wall on %s" % on)
 				_at("walker-in-a-wall", city_seed, day, tile, "on %s" % on)
 			elif map.tile_at(tile) == GameEnums.TileType.ROAD:
-				# A walker who leaves a precinct along its lane walks on the road of the box beyond it, on main too
-				# (the entry tiny-tapir): counted apart, so a rise of either kind shows.
+				# One on the road of the box past a precinct is counted apart from one elsewhere, so a rise of either
+				# kind shows: walkers leave a precinct by its sidewalks and neither is there.
 				var leaving := map.street_kind_at(true, tile) == GameEnums.StreetKind.PEDESTRIAN \
 						or map.street_kind_at(false, tile) == GameEnums.StreetKind.PEDESTRIAN
 				_count("CROWD walker-on-the-road")

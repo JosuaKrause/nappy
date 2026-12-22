@@ -238,7 +238,7 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 ##
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
-	_mover.advance_the_picture(delta)
+	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
 	if _mover.is_turning():
 		_follow_the_turn(delta)

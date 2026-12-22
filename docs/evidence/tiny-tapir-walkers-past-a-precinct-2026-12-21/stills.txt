@@ -1,0 +1,15 @@
+before
+STILL frame-0 at 2.0s: 0 walkers on the road; the ones put down go 0 on, 0 on, 1 on, 1 on, 2 on, 2 on, 3 on, 3 on, 4 on, 4 on, 5 on
+STILL frame-1 at 3.5s: 0 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 2 on, 3 on, 3 on, 4 on, 4 on, 5 on
+STILL frame-2 at 5.0s: 2 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 2 on, 3 on, 3 on, 4 on, 0 off, 5 on
+STILL frame-3 at 6.5s: 1 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 2 on, 3 on, 3 on, 4 on, 0 off, 5 on
+STILL frame-4 at 8.0s: 0 walkers on the road; the ones put down go 0 off, 0 on, 1 on, 1 on, 0 off, 2 on, 3 on, 3 on, 4 on, 0 off, 5 on
+STILL frame-5 at 9.5s: 1 walkers on the road; the ones put down go 0 on, 0 on, 1 on, 1 on, 0 on, 2 on, 3 on, 3 on, 4 on, 0 off, 5 on
+
+after
+STILL frame-0 at 2.0s: 0 walkers on the road; the ones put down go 0 on, 0 on, 1 on, 1 on, 1 on, 2 on, 3 on, 3 on, 4 on, 4 on, 5 on
+STILL frame-1 at 3.5s: 0 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 1 on, 4 on, 3 on, 4 on, 4 on, 5 on
+STILL frame-2 at 5.0s: 0 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 1 on, 4 on, 4 on, 4 on, 0 off, 5 on
+STILL frame-3 at 6.5s: 0 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 1 on, 4 on, 4 on, 4 on, 0 off, 5 on
+STILL frame-4 at 8.0s: 0 walkers on the road; the ones put down go 0 off, 0 off, 1 on, 1 on, 0 off, 1 on, 4 on, 4 on, 4 on, 0 off, 5 on
+STILL frame-5 at 9.5s: 0 walkers on the road; the ones put down go 0 on, 0 on, 1 on, 1 on, 0 on, 1 on, 4 on, 4 on, 4 on, 0 off, 5 on
