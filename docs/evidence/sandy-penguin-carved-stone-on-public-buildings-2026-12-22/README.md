@@ -1,6 +1,6 @@
 # Carved stone on the public buildings
 
-For the record `docs/decisions/2026-12-22-plaid-toad.md` (inbox #2616 in merry-alpaca, inbox #2624, inbox #2631): what fills the wall over a public building's
+For the record `docs/decisions/2026-12-22-plaid-toad.md` (inbox #2616 in merry-alpaca, inbox #2624 in silver-goose, inbox #2631, inbox #2636): what fills the wall over a public building's
 portico, and the heads, the lions, the crouched eagles and the notched edge at its ledge, as 33 pictures of the fronts' family,
 `art/illustrated/house-fronts/`.
 

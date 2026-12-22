@@ -277,11 +277,7 @@ FRONT_REST = (
     *(f"sign_{sign}_{pair}_paper" for sign in (*SIGNS, "small_sprout") for pair in range(4)),
 )
 CARVED = (  # what is carved on the public buildings, each whole and burnt
-    *(
-        f"over_portico_{which}{end}"
-        for which in ("ox", "eagle", "wreaths")
-        for end in ("", "_burnt")
-    ),
+    *(f"over_portico_{which}{end}" for which in ("ox", "eagle", "wreaths") for end in ("", "_burnt")),
     *(
         f"notched_{piece}{end}"
         for piece in ("side_west", "side_east", "back", "corner_west", "corner_east")
