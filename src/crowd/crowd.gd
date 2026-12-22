@@ -1278,7 +1278,8 @@ func _waits_for_her_past_the_box(agent: CrowdAgent, junction: Vector2i) -> bool:
 	var heading := turn.landing_heading() if turn != null else agent.heading()
 	var vertical := absf(heading.y) > absf(heading.x)
 	# Which crosswalk first, and only then whether it could pass her there, which a turning car asks all along its arc.
-	return GiveWay.owes_her_the_crosswalk_past(_map, junction, at, heading, _wish.beside_or_over(vertical)) \
+	return GiveWay.owes_her_the_crosswalk_past(_map, junction, at, heading, _wish.beside_or_over(vertical),
+			turn != null and not turn.is_about_face()) \
 			and _waited_for_at(agent, vertical) != Vector2.INF
 
 ## **Where she stands if `agent` waits for her at a crosswalk over the street that runs up the screen (`vertical`) or
@@ -1312,17 +1313,20 @@ func _let_it_pass_her(agent: CrowdAgent, her: HerGround) -> void:
 ## stand in the junction for somebody it never meets.
 func _goes_over_the_crosswalk(agent: CrowdAgent, vertical: bool, her: Vector2) -> bool:
 	var turn := agent.lane().turn()
+	var turned_onto_it := agent.lane().has_just_turned_in()
 	if turn == null:
 		return vertical == agent.travelling_vertically() \
-				and GiveWay.owes_her_way(_map, vertical, agent.global_position, her)
+				and GiveWay.owes_her_way(_map, vertical, agent.global_position, her, turned_onto_it)
 	var box := turn.junction_box()
-	if vertical == agent.lane().is_vertical() and GiveWay.owes_her_way(_map, vertical, agent.global_position, her) \
+	if vertical == agent.lane().is_vertical() \
+			and GiveWay.owes_her_way(_map, vertical, agent.global_position, her, turned_onto_it) \
 			and (box.x < 0 or not GiveWay.waits_past_the_box(_map, box.y if vertical else box.x, agent.lane().direction(),
 					agent.lane().lane_centre(), vertical, her)):
 		return true
 	return vertical == turn.exits_vertically() \
 			and (GiveWay.owes_her_way(_map, vertical, turn.lands_at(), her) if box.x < 0
-			else GiveWay.owes_her_the_crosswalk_past(_map, box, turn.lands_at(), turn.landing_heading(), her))
+			else GiveWay.owes_her_the_crosswalk_past(_map, box, turn.lands_at(), turn.landing_heading(), her,
+					not turn.is_about_face()))
 
 ## Two cars from crossing arms that have ended up in the same box anyway.
 ##

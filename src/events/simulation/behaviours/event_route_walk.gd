@@ -261,29 +261,41 @@ class Piece extends RefCounted:
 		return absf(_heading.y) > absf(_heading.x)
 
 ## **The street this route turns into next**, as the first piece along a street's own axis that goes another way than the
-## one it was last along such an axis, or null where no turn of it is known: a car that turns a corner drives it in a few
-## pieces, and the one after them is the street it lands in. Round a hole it goes on the way it went, which is no turn;
-## a beat has none.
+## one before it along such an axis, further on than the piece it is on, or null where no turn of it is known: a car that
+## turns a corner drives it in a few pieces, and the one after them is the street it lands in. Round a hole it goes on the
+## way it went, which is no turn; a beat has none.
 func next_street() -> Piece:
+	return _corner(true)
+
+## **The street it is on where it came onto it round a corner**, from that corner on, and null on one its route begins on
+## and on the corner itself.
+func street_it_turned_onto() -> Piece:
+	return _corner(false)
+
+## The street after the next corner of its route (`ahead`), or the one after the last it has come round.
+func _corner(ahead: bool) -> Piece:
 	if _course.paces_a_beat():
 		return null
 	var path := _figure.walks()
 	var left := _figure.travelled()
 	var was := Vector2.ZERO
+	var came_onto: Piece = null
+	var is_further_on := false
 	for i in range(1, path.size()):
 		var way := path[i] - path[i - 1]
 		var heading := way.normalized()
 		var along_a_street := maxf(absf(heading.x), absf(heading.y)) > 0.99
-		if left > way.length():
-			left -= way.length()
-			was = heading if along_a_street else was
-			continue
-		left = 0.0
-		if not along_a_street:
-			continue
-		if was != Vector2.ZERO and heading.dot(was) < 0.5:
-			return Piece.new(path[i - 1], heading)
-		was = heading
+		if along_a_street:
+			if was != Vector2.ZERO and heading.dot(was) < 0.5:
+				came_onto = Piece.new(path[i - 1], heading)
+				if is_further_on and ahead:
+					return came_onto
+			was = heading
+		if not is_further_on and left <= way.length():
+			if not ahead:
+				return came_onto if along_a_street else null
+			is_further_on = true
+		left -= way.length()
 	return null
 
 ## The length of the whole route, in px.

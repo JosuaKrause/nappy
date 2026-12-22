@@ -869,7 +869,7 @@ func _crossing_ahead_somebody_is_waiting_at() -> float:
 	if _lane.is_in_the_arc():
 		return INF
 	if not GiveWay.owes_her_way(_map, _lane.is_vertical(), _mover.global_position,
-			_lane.pedestrian_ahead()):
+			_lane.pedestrian_ahead(), _lane.has_just_turned_in()):
 		return INF
 	var edge := GiveWay.zebra_edge_ahead(_map, _mover.global_position, _lane.is_vertical(),
 			_lane.direction(), _lane.pedestrian_ahead())
@@ -1211,6 +1211,8 @@ func _land_the_turn() -> void:
 	_mover.place_its_move()
 	_lane.turn_into(turn.exits_vertically(), turn.exit_corridor_index(), turn.exit_heading(),
 			turn.exit_lane_index(), turn.entry_corridor_index())
+	if not turn.is_about_face():
+		_lane.come_round_a_corner_in(turn.junction_box())
 	_mover.drop_the_turn()
 	_lane.look_ahead_afresh()
 	claim_the_road_here()

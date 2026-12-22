@@ -17,6 +17,10 @@ extends RefCounted
 ## **A car that goes on past her is told she is there** (`beside()`), and passes no faster than it can stand from before she
 ## could touch it; and the moment she steps out (`is_stepping_out()`) every car that can stop does.
 ##
+## **At the curb of a main road her light tells her when to walk**, so standing there is no wish, whatever the seconds: only
+## walking to the road and being on it are. What is asked it there is a car that turns onto that road on her green
+## (`GiveWay.owes_her_way()`).
+##
 ## Being near is not wanting: nobody waits for her standing by a wall, a few steps along the block or going past behind.
 ## It is asked on both streets at a corner, each for itself.
 
@@ -132,7 +136,8 @@ func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> 
 		side.on_the_road = false
 	side.curb = nearer
 	var leaves := walks and heading.x * signf(to_the_road) <= -TOWARD
-	side.wants = side.wants or (side.stood < HOLDS_SECONDS and not leaves)
+	var a_light_tells_her := _map.street_kind_at(vertical, _map.world_to_tile(_at)) == GameEnums.StreetKind.MAIN
+	side.wants = side.wants or (side.stood < HOLDS_SECONDS and not leaves and not a_light_tells_her)
 	side.stood = fposmod(side.stood + delta, HOLDS_SECONDS + GOES_SECONDS)
 
 ## The low and the high end, along the street, of the nearest crosswalk over street `index` within
