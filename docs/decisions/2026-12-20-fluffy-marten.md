@@ -12,4 +12,4 @@ fluffy-marten's one item, pull request #2541.
 
 **Picks, open to the player's overturn.** The plainer build above. The street fixtures are rendered on the graphics card, as their pictures were made; `--no-card` uses the processor, where 50 of the 102 differ.
 
-**Known.** All families take tens of minutes. The vans and trucks and the crashed cars, among others, have models and no picture in the game yet, so they are no family until each is installed; whoever installs one adds its row. A family that fails or comes out in part is not installed, and nothing is baked in that call.
+**Known.** All families take tens of minutes, the mother, the father and the stroller together about 27: their walk of 32 pictures is rendered after their other pictures and put over the walk of 8 which the older script makes. The vans and trucks and the crashed cars, among others, have models and no picture in the game yet, so they are no family until each is installed; whoever installs one adds its row. A family that fails or comes out in part is not installed, and nothing is baked in that call.

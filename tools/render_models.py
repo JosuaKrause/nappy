@@ -107,7 +107,9 @@ def _out(name: str) -> tuple[str, str]:
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
 # The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
-# families runs all of these.
+# families runs all of these. That script makes a walk of 8 pictures; the last three steps render the game's, of 32,
+# and put it over them: the only pictures of the parents that the later record replaces.
+WALK_IN_32 = ("--gait", "walk", "--frames", "32")
 PARENTS_STEPS: tuple[Step, ...] = (
     Blender(_record("amber-tapir-her-torso-upright-2026-12-15", "upright.py"), _out("her")),
     Blender(_record(HEADS, "his.py"), _out("him")),
@@ -115,6 +117,12 @@ PARENTS_STEPS: tuple[Step, ...] = (
     Python(
         _record(PARENTS_GAME, "pictures.py"),
         ("--her", "{work}/her", "--him", "{work}/him", "--strollers", "{work}/strollers", *_out("parents")),
+    ),
+    Blender(_record("amber-tapir-her-torso-upright-2026-12-15", "upright.py"), (*_out("her-walk"), *WALK_IN_32)),
+    Blender(_record(HEADS, "his.py"), (*_out("him-walk"), *WALK_IN_32)),
+    Python(
+        _record("leafy-stork-parents-walk-in-32-2026-12-21", "walk_pictures.py"),
+        ("--her", "{work}/her-walk", "--him", "{work}/him-walk", *_out("parents")),
     ),
 )
 
