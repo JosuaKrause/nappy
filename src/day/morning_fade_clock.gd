@@ -18,8 +18,8 @@ enum Phase { OUT, IN, DONE }
 
 ## Seconds the title takes to go to black.
 const OUT_SECONDS := 0.4
-## Seconds the park takes to come up from black to its normal colours: the pan begins as they run
-## (`OpeningShot.REST_SECONDS` is shorter).
+## Seconds the park takes to come up from black to its normal colours: the opening shot's rest is counted from
+## their end (`OpeningShot.begin()`).
 const IN_SECONDS := 1.2
 ## The cover's colour at black.
 const BLACK := Color(0.0, 0.0, 0.0)
