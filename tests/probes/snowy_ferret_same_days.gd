@@ -22,6 +22,9 @@ const Boot := preload("res://tests/booted_main.gd")
 const SCRATCH_SAVE := "user://snowy_ferret_same_days_scratch.json"
 ## Each day's seed and number.
 const DAYS: Array[Vector2i] = [Vector2i(4242, 4), Vector2i(166299, 9)]
+## The pace the picture of her step is asked at: the run's goes with the ticks alone, and the walk's is picked anew in
+## every drawn frame, which is no part of the day.
+const RUNNING := Tuning.RUN_SPEED / Tuning.WALK_SPEED
 const LEG_TICKS := 90
 const PRINT_EVERY := 90
 const LEGS: Array[Array] = [[&"move_down"], [&"move_right"], [&"move_right", &"move_down"], [&"move_down", &"run"], [],
@@ -49,7 +52,7 @@ func _play(t: TestRunner, played: Vector2i, how: String, flags: Array) -> void:
 		await PhysicsTicks.pass_ticks(t, LEG_TICKS, func(_ran: int) -> bool:
 			ticks[0] += 1
 			digest[0] = hash([digest[0], _state_of(booted.main)])
-			step[0] = hash([step[0], Boot.player(booted.main).gait_frame(1.0)])
+			step[0] = hash([step[0], Boot.player(booted.main).gait_frame(RUNNING)])
 			var over := not day.is_running()
 			if over or ticks[0] % PRINT_EVERY == 0:
 				print("%s %s: %d digest %d step %d at %s, excitement %.4f" % ["ENDED" if over else "TICK", said, ticks[0],

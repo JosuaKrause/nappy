@@ -7,6 +7,8 @@ extends RefCounted
 ## actions on real physics ticks.
 
 const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+## The pace whose picture goes with the ticks alone, whatever she does: the walk's is picked anew in every drawn frame.
+const RUNNING := Tuning.RUN_SPEED / Tuning.WALK_SPEED
 
 var _library := AtlasLibrary.new()
 
@@ -77,7 +79,7 @@ func _test_a_walk_down_the_screen_is_the_walk_across_it_seen_shorter(t: TestRunn
 					if ran == 40:
 						_hold([])
 					walk.append({"at": rig.global_position, "speed": rig.current_speed(), "idle": rig.is_idle(),
-							"excess": rig.run_excess_ratio(), "picture": rig.gait_frame(1.0)})
+							"excess": rig.run_excess_ratio(), "picture": rig.gait_frame(RUNNING)})
 				await PhysicsTicks.pass_ticks(t, 55, after_a_tick)
 				walks.append(walk)
 				rig.free()
