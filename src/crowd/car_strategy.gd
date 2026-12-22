@@ -466,7 +466,10 @@ func way_past(her: HerGround, going: Vector2, crossings: Array[HerCrossing], sec
 	var speed := _mover.speed()
 	var answer := WayPastHer.of(way, _touch, _brakes, her, going, crossings)
 	if not _speeding_up or speed < Tuning.CAR_STRIKE_MIN_SPEED:
-		answer.ask_to_set_off(way, _touch, her, going, travel_speeding_up(seconds, speed, _lane.cruise_speed()))
+		# One that has only begun to move began with her out of this reach, and is asked as from its stand: asked of the reach
+		# its first ticks add, it would stand again at once for somebody it may drive off to.
+		var from := 0.0 if _speeding_up else speed
+		answer.ask_to_set_off(way, _touch, her, going, travel_speeding_up(seconds, from, _lane.cruise_speed()))
 	return answer
 
 ## **The way it will drive from here**: straight on over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT`, or its

@@ -93,13 +93,15 @@ func _test_a_car_driven_into_a_box_warns_for_the_wider_road(t: TestRunner) -> vo
 
 ## Seconds from the horn to the strike of one car of the crowd that drives at `speed` at her, who stands
 ## `along` its street in its lane: the fourth street of that direction on a map of nothing but `lattice`'s
-## streets, off the main road, so that no light holds it. It goes down the lane by the far curb, the lower or
+## streets, with the lights out, so that none holds it. It goes down the lane by the far curb, the lower or
 ## the righthand one, whose line lies in its own tile on every one of these roads. The main road runs up corridor
 ## `main_road`, another street but where the case is about it. -1 where it never sounded or never struck.
 func _the_warning_of_a_car(t: TestRunner, lattice: StreetLattice, vertical: bool, along: float,
 		speed: float, main_road := StreetMap.MAIN_ROAD) -> float:
 	var map := StreetMap.full(main_road, [], lattice)
-	var crowd := a_crowd(t, map)
+	var lights := TrafficSignals.new(map)
+	lights.use_power(false)
+	var crowd := a_crowd(t, map, null, lights)
 	crowd.leave_out(true, false)
 	var street := lattice.streets(vertical)
 	var far_lane := street.road_lanes()[1]
