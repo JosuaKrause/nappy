@@ -174,14 +174,19 @@ func _test_every_picture_is_baked_and_drawn_whole(t: TestRunner) -> void:
 	var together := true
 	var one_walk := true
 	var standing := {}
+	var stops_in := {}
 	for drawn: Dictionary in await WalkerPictures.of(t, people):
 		for key: Vector2i in drawn:
 			var names: Array[StringName] = []
 			names.assign(drawn[key])
+			# The head is on the trim, so a turned one is a word more there and none on the coat.
+			var turned := String(names[1]).get_slice("_looks_", 0)
 			together = together and names.size() == 2 and String(names[0]).contains("_body_") \
-					and String(names[0]).replace("_body_", "_trim_") == String(names[1])
-			if key.y == WalkerFigure.STANDING:
-				standing[names[0]] = true
+					and String(names[0]).replace("_body_", "_trim_") == turned
+			if key.y >= WalkerFigure.STANDING:
+				standing[names[1]] = true
+				if key.y == WalkerFigure.STANDING:
+					stops_in[names[1]] = true
 			else:
 				one_walk = one_walk and String(names[0]).contains(_walk_of(drawn))
 			for name in names:
@@ -191,10 +196,14 @@ func _test_every_picture_is_baked_and_drawn_whole(t: TestRunner) -> void:
 					canvases[table.native_size(name)] = true
 	t.check(together, "the coat first and the rest over it, of one view, walk and frame")
 	t.check(one_walk, "and a person's every view is of their one walk")
-	t.check(standing.size() == 5, "both walks stand in the same five pictures (%d)" % standing.size())
+	t.check(stops_in.size() == 5, "both walks stop in the same five pictures (%d)" % stops_in.size())
+	# Three ways the head looks and the breath in and out, each with the weight on both legs, the left and the
+	# right, which does not show from the side.
+	var motions := 3 * 2 * (4 * 3 + 1)
+	t.check(standing.size() == motions, "and stand in every picture of standing still (%d)" % standing.size())
 	t.check(canvases.size() == 1, "every picture has the same canvas (%s)" % [canvases.keys()])
-	# Five views of two layers: every frame of each walk and one standing.
-	t.check(all.size() == 5 * 2 * (WalkerFigure.FRAMES * 2 + 1), "every picture of the family is drawn (%d)" % all.size())
+	# Five views of two layers: every frame of each walk. Of somebody standing the one coat serves every look.
+	t.check(all.size() == 5 * 2 * WalkerFigure.FRAMES * 2 + motions + motions / 3, "every picture of the family is drawn (%d)" % all.size())
 
 ## The shadow names the walk and the frame the body is drawn in, and a way of its own for every sector,
 ## where the body shares a view between east and west: a shared one would be a mirrored shadow.
@@ -204,14 +213,15 @@ func _test_the_shadow_is_of_the_pose_drawn(t: TestRunner) -> void:
 	var drawn: Array[Dictionary] = await WalkerPictures.of(t, people)
 	for person in people.size():
 		var out_of_step: Array[StringName] = []
-		for frame in WalkerFigure.FRAMES + 1:
+		for frame in WalkerFigure.ALL_FRAMES:
 			var ways := {}
 			for sector in 8:
 				people[person].cast_on(shadow, sector, frame)
 				ways[shadow.picture()] = true
 				var names: Array[StringName] = []
 				names.assign(drawn[person][Vector2i(sector, frame)])
-				var pose := String(names[0]).get_slice("_body_", 1)
+				# Somebody standing casts one shadow, whatever small motion they are in.
+				var pose := String(names[0]).get_slice("_body_", 1) if frame < WalkerFigure.STANDING else "stand"
 				if not String(shadow.picture()).ends_with("_" + pose):
 					out_of_step.append(shadow.picture())
 			t.check(ways.size() == 8, "frame %d has a shadow of its own for every way (%d)"
