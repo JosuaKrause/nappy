@@ -235,11 +235,29 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 ROOMS = (
     *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_cooler", "dark_shutters"),
     *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
+)
+# The rooms that came after those: twelve, each lit and dark, and the other light of what `ROOMS` has in one alone.
+MORE_ROOMS = (
+    *(
+        f"{light}_{room}"
+        for light in ("lit", "dark")
+        for room in (
+            *("kitchen_tiles", "kitchen_cafe", "bath_bottles", "bath_towel", "bath_ribbed", "living_sofa"),
+            *("living_tv", "bedroom_lamp", "bedroom_sheer", "bedroom_child", "study_map", "office_blind"),
+        )
+    ),
+    *("dark_lamp", "dark_kitchen", "dark_books", "dark_blind", "dark_flowers_lamp"),
+    *("lit_plant", "lit_cat", "lit_drawn", "lit_flowers_cat", "lit_cooler"),
+)
+MORE_WINDOWS = (
+    *(f"window_{room}{bars}" for room in MORE_ROOMS for bars in ("", "_bars")),
+    *("window_tall_dark_lamp", "window_tall_lit_plant"),
 )
 FRONT_SHOPS = (
     *(f"shop_{kind}{how}" for kind in ("bread", "grocer", "cafe", "pharmacy", "signs") for how in ("", "_board")),
@@ -391,6 +409,7 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
+            Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
                 (*_out("fronts-unlit-shops"), "--samples", "96", "--only", *UNLIT_SHOPS),
@@ -413,6 +432,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
+            *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),

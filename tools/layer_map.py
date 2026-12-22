@@ -119,6 +119,7 @@ FILES: dict[str, str] = {
     "src/city/city_generator.gd": "model",
     # which picture each part of a front is and where it stands on the wall: names and sizes alone
     "src/city/city_kit.gd": "data",
+    "src/city/window_rooms.gd": "data",  # the kinds of room behind a window, each look two of the kit's pictures
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
     "src/city/fixture.gd": "data",

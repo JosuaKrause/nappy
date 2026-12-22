@@ -31,6 +31,7 @@ KINDS = {
     "Tall": [("tall_lit", "tall_dark_lamp"), ("tall_lit_plant", "tall_dark")],
 }  # fmt: skip
 
+
 class Pictures:
     def __init__(self, rooms):
         self.rooms, self.kept = rooms, {}
@@ -128,7 +129,44 @@ def beside(top, under, gap=10):
 def clip(pictures, moving, out):
     """Twelve seconds of the half lit front: a television, a curtain in the draft, a cat's tail, and a light that goes on."""
     frames = []
-    television = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2]
+    television = [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+    ]
     for n in range(96):  # eight a second
         lit = set(LIT) - {(5, 1)}
         if n >= 40:

@@ -66,13 +66,19 @@ func _test_water_holds_a_column_strongest(t: TestRunner) -> void:
 func _name_of(look: CityKit.WindowLook) -> String:
 	return String(CityKit.WindowLook.find_key(look)).to_lower()
 
-## The mean brightness of what one sees through a window.
+## How bright the brightest tenth of what one sees through a window is: the light itself. The mean would not do, since
+## lit shutters hold their slats open and are darker between the glints.
 func _brightness(part: CityKit.Part) -> float:
 	var image := Image.load_from_file("%s/%s.png" % [FOLDER, String(part.picture()).get_file()])
 	var hole := part.openings()[0]
 	var here := Rect2i(Rect2(hole.position + part.ground_point(), hole.size))
-	var sum := 0.0
+	var seen: Array[float] = []
 	for y in range(here.position.y, here.end.y):
 		for x in range(here.position.x, here.end.x):
-			sum += image.get_pixel(x, y).get_luminance()
-	return sum / here.get_area()
+			seen.append(image.get_pixel(x, y).get_luminance())
+	seen.sort()
+	var brightest := seen.slice(seen.size() * 9 / 10)
+	var sum := 0.0
+	for light: float in brightest:
+		sum += light
+	return sum / brightest.size()

@@ -19,7 +19,8 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "sandy-penguin-rooms-behind-the-windows-2026-12-22")]
 
 import missing  # noqa: E402  (it adds the folders of the models)
 
@@ -28,6 +29,7 @@ import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
 import posters  # noqa: E402
+import rooms  # noqa: E402
 import shops  # noqa: E402
 import unlit  # noqa: E402
 from drawing import C, S  # noqa: E402
@@ -105,6 +107,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder places.json goes to")
     options = parser.parse_args(argv)
     parts = make.PARTS | missing.windows() | missing.burnt_under_the_ledge() | missing.portico()
+    parts |= {name: part for name, (part, _light) in rooms.parts().items()}
     sheets = {f"poster_{kind}": (None, 16, 18, (32, 36)) for kind in posters.KINDS} | missing.torn_sheets(None)
     places = {name: of_part(name, *part) for name, part in (parts | sheets).items() if not name.startswith(NOT_TAKEN)}
     signs = {name: how for name, how in make.SIGNS.items() if how[0] == "wall"} | missing.signs()

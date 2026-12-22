@@ -52,6 +52,7 @@ from fronts import (  # noqa: E402
 # What a room's lamp does to the colors it lights alone, where that is not the warm bulb of `drawing.WARM`: the white
 # light of a bathroom, a desk's, and a television's.
 WHITE, DESK, SCREEN = (1.03, 1.02, 0.93), (1.05, 0.99, 0.86), (0.80, 0.97, 1.20)
+GREEN_SHADE = "3f8f68"  # the glass of the desk's lamp
 OFF_SCREEN = "2f363b"  # a television that is off
 MILK = "8d8a80"  # a lampshade or a globe with no light in it, as the doors and shops with the power out have it
 SCREEN_COLORS = ("8fb6d8", "c8dff0", "6489b4", "a9d0d8")
@@ -73,7 +74,9 @@ class Room(houses.Window):
         """The room itself, `back` deep. The nearer its back wall, the more of that wall the window shows."""
         scene, level = self.scene, self.level
         x0, x1, top = -26.0, 26.0, level + FLOOR - 4.0
-        room(scene, x0, x1, 5.5, back, level, top, walls, low or walls, split, floor or boards(x0, x1, 5.5, back, level))
+        room(
+            scene, x0, x1, 5.5, back, level, top, walls, low or walls, split, floor or boards(x0, x1, 5.5, back, level)
+        )
         if stripes:
             for k in range(12):
                 x = x0 + 2 + 4.4 * k
@@ -99,7 +102,12 @@ class Room(houses.Window):
             scene.thing(2, 1)
             z = rod - 0.4 + (low - rod) * tie
             a, b = outer, outer - side * wide * 0.42
-            scene.tube([(a, 6.9, z + 0.6), ((a + b) / 2, 6.3, z - 0.3), (b, 7.0, z + 0.2)], 0.55, blend(color, "000000", 0.25), 8)
+            scene.tube(
+                [(a, 6.9, z + 0.6), ((a + b) / 2, 6.3, z - 0.3), (b, 7.0, z + 0.2)],
+                0.55,
+                blend(color, "000000", 0.25),
+                8,
+            )
 
     def rod(self):
         self.scene.thing(2, 1)
@@ -159,7 +167,9 @@ class Room(houses.Window):
         scene.box((-15, 22.6, level + 35), (15, 27, level + 36.4), WOOD_LIGHT, 0.2)
         for k in range(4):
             scene.thing(2, 2)
-            scene.ball((-9.4 + 6.2 * k, 25.4, level + 39.6), (2.9, 0.6, 3.2), ("f1ece0", "7fa3b8")[k % 2], around=22, down=12)
+            scene.ball(
+                (-9.4 + 6.2 * k, 25.4, level + 39.6), (2.9, 0.6, 3.2), ("f1ece0", "7fa3b8")[k % 2], around=22, down=12
+            )
         self.enamel_lamp(5.0, 15.0, 49.0, "e2dfd2")
 
     def enamel_lamp(self, x, y, z, color):
@@ -179,11 +189,22 @@ class Room(houses.Window):
         scene.tube([(-20, 21, level + 47), (20, 21, level + 47)], 0.5, IRON, 8)
         for x, wide, high in ((-8.2, 3.9, 5.0), (-0.4, 3.1, 4.2), (7.0, 4.4, 5.6)):
             scene.thing(3, 2)
-            scene.turned_out((x, 21.6, level + 46 - high - wide), [(wide, 0), (wide, 1.4), (wide - 0.8, 1.8), (0.2, 1.4)], "94705a", 24)
+            scene.turned_out(
+                (x, 21.6, level + 46 - high - wide),
+                [(wide, 0), (wide, 1.4), (wide - 0.8, 1.8), (0.2, 1.4)],
+                "94705a",
+                24,
+            )
             scene.tube([(x, 21, level + 46 - high), (x, 21, level + 47)], 0.5, "5a4a42", 7)
         for k in range(8):  # a bunch of herbs
             scene.thing(1, 1)
-            scene.ball((12.4 + 1.0 * math.sin(k * 2.1), 20.6, level + 44 - 1.1 * k), (1.3, 0.8, 1.0), ("6d8a55", "557048")[k % 2], around=10, down=6)
+            scene.ball(
+                (12.4 + 1.0 * math.sin(k * 2.1), 20.6, level + 44 - 1.1 * k),
+                (1.3, 0.8, 1.0),
+                ("6d8a55", "557048")[k % 2],
+                around=10,
+                down=6,
+            )
         self.half_curtain(("6888ab", "e3e3dc"), 15.0)
         scene.lamp((0, 15, level + 62), 20.0, 2.0)
 
@@ -198,14 +219,22 @@ class Room(houses.Window):
 
         scene.thing(3, 2)
         scene.sheet(120, 14, cloth, blend(*colors, 0.5), "shade")
+
+        def before(left, wide, top, tall, out):
+            """A piece of that curtain, `out` in front of it: a thread's band of the checks."""
+
+            def shape(u, v):
+                x, y, height = cloth(left + wide * u, top + tall * v)
+                return (x, y - out, height)
+
+            return shape
+
         for k in range(6):  # the checks, woven in: threads across and threads down
-            low = 0.09 + 0.155 * k
             scene.thing(0, 0)
-            scene.sheet(120, 2, lambda u, v, low=low: (lambda p: (p[0], p[1] - 0.25, p[2]))(cloth(u, low + 0.075 * v)), colors[0], "shade")
+            scene.sheet(120, 2, before(0.0, 1.0, 0.09 + 0.155 * k, 0.075, 0.25), colors[0], "shade")
         for k in range(8):
-            left = 0.03 + 0.125 * k
             scene.thing(0, 0)
-            scene.sheet(8, 14, lambda u, v, left=left: (lambda p: (p[0], p[1] - 0.5, p[2]))(cloth(left + 0.055 * u, v)), blend(*colors, 0.92), "shade")
+            scene.sheet(8, 14, before(0.03 + 0.125 * k, 0.055, 0.0, 1.0, 0.5), blend(*colors, 0.92), "shade")
 
     # ------------------------------------------------ living rooms ---
 
@@ -228,7 +257,12 @@ class Room(houses.Window):
         for x, color in ((-9.0, "c3b48c"), (2.4, "e4ddca")):
             scene.thing(2, 2)
             scene.box((x - 3.2, 22.0, level + 13.0), (x + 3.2, 24.8, level + 19.6), color, 1.2)
-        land = [(0, 0.0, 1, 1, "9db7bd"), (0, 0, 1, 0.45, "6f8a5a"), (0.55, 0.3, 1, 0.62, "56734f"), (0, 0, 0.5, 0.2, "b9a66a")]
+        land = [
+            (0, 0.0, 1, 1, "9db7bd"),
+            (0, 0, 1, 0.45, "6f8a5a"),
+            (0.55, 0.3, 1, 0.62, "56734f"),
+            (0, 0, 0.5, 0.2, "b9a66a"),
+        ]
         self.framed(-12.4, 28.0, 17.5, 11.0, land)
         scene.thing(3, 2)
         scene.tube([(10.6, 25, level), (10.6, 25, level + 36)], 0.5, BRASS_DARK, 8)
@@ -251,7 +285,12 @@ class Room(houses.Window):
         scene.thing(0, 0)
         patches = self.pictured(self.step)
         for n, (a, b, c, d, color) in enumerate(patches):
-            scene.box((-8.0 + 16 * a, 21.0 - 0.04 * n, level + 16.2 + 13 * b), (-8.0 + 16 * c, 21.3, level + 16.2 + 13 * d), color, kind="glow")
+            scene.box(
+                (-8.0 + 16 * a, 21.0 - 0.04 * n, level + 16.2 + 13 * b),
+                (-8.0 + 16 * c, 21.3, level + 16.2 + 13 * d),
+                color,
+                kind="glow",
+            )
         for x in (-4.6, 4.6):
             scene.thing(1, 1)
             scene.tube([(0, 25, level + 31), (x, 25.4, level + 39)], 0.28, "8f8d90", 6)
@@ -278,7 +317,10 @@ class Room(houses.Window):
         scene, level, middle = self.scene, self.level, (x0 + x1) / 2
         half = (x1 - x0) / 2
         scene.thing(3, 2)
-        arch = [(middle + half * 1.06 * math.cos(a), level + head - 6 + 6 * math.sin(a)) for a in [math.pi * k / 16 for k in range(17)]]
+        arch = [
+            (middle + half * 1.06 * math.cos(a), level + head - 6 + 6 * math.sin(a))
+            for a in [math.pi * k / 16 for k in range(17)]
+        ]
         rim = [(middle - half * 1.06, level), (middle + half * 1.06, level), *arch]
         n = len(rim)
         points = [(x, back - 2.0, z) for x, z in rim] + [(x, back - 0.6, z) for x, z in rim]
@@ -287,7 +329,12 @@ class Room(houses.Window):
         scene.box((x0, 9, level + 3), (x1, back - 2, level + 13), "e2dccf", 1.2)
         for side in (-1, 1):
             scene.thing(2, 2)
-            scene.box((middle + side * half * 0.5 - half * 0.43, back - 9.4, level + 13.4), (middle + side * half * 0.5 + half * 0.43, back - 3.6, level + 16.4), "f3efe6", 1.4)
+            scene.box(
+                (middle + side * half * 0.5 - half * 0.43, back - 9.4, level + 13.4),
+                (middle + side * half * 0.5 + half * 0.43, back - 3.6, level + 16.4),
+                "f3efe6",
+                1.4,
+            )
         scene.thing(3, 2)
         scene.box((x0 - 0.6, 8.4, level + 3), (x1 + 0.6, back - 12.0, level + 14.2), blanket, 1.6)
         scene.thing(2, 2)
@@ -328,7 +375,11 @@ class Room(houses.Window):
         for k in range(6):
             x, _y, z = line[1 + 2 * k]
             scene.thing(1, 1)
-            scene.add([(x - 1.9, 27.0, z), (x + 1.9, 27.0, z), (x, 27.0, z - 5.0)], [(0, 1, 2)], ("5f8a62", "f0e6c4", "4c6f9c")[k % 3])
+            scene.add(
+                [(x - 1.9, 27.0, z), (x + 1.9, 27.0, z), (x, 27.0, z - 5.0)],
+                [(0, 1, 2)],
+                ("5f8a62", "f0e6c4", "4c6f9c")[k % 3],
+            )
         scene.thing(3, 2)
         scene.box((-14, 17, level), (6, 27, level + 17), "e8dfca", 0.5)
         for z in (3, 10):
@@ -336,11 +387,19 @@ class Room(houses.Window):
             scene.box((-12.6, 16.8, level + z), (4.6, 17.0, level + z + 5.6), "cfc3a7", 0.3)
         scene.thing(2, 2)  # the boat
         hull = [(-9.4, 21, level + 19.8), (1.4, 21, level + 19.8), (-0.8, 21, level + 17.0), (-7.4, 21, level + 17.0)]
-        scene.add(hull + [(x, y + 3.0, z) for x, y, z in hull], [(0, 1, 2, 3), (0, 4, 5, 1), (4, 7, 6, 5), (1, 5, 6, 2), (3, 7, 4, 0)], "4c6f9c")
+        scene.add(
+            hull + [(x, y + 3.0, z) for x, y, z in hull],
+            [(0, 1, 2, 3), (0, 4, 5, 1), (4, 7, 6, 5), (1, 5, 6, 2), (3, 7, 4, 0)],
+            "4c6f9c",
+        )
         scene.tube([(-4.0, 22.4, level + 19), (-4.0, 22.4, level + 30.6)], 0.35, WOOD_DARK, 6)
         scene.thing(2, 2)
-        scene.add([(-3.4, 22.2, level + 20.6), (1.8, 22.2, level + 20.6), (-3.4, 22.2, level + 30.0)], [(0, 1, 2)], "f3ecdb")
-        scene.add([(-4.6, 22.2, level + 20.6), (-7.8, 22.2, level + 20.6), (-4.6, 22.2, level + 28.0)], [(0, 2, 1)], "f3ecdb")
+        scene.add(
+            [(-3.4, 22.2, level + 20.6), (1.8, 22.2, level + 20.6), (-3.4, 22.2, level + 30.0)], [(0, 1, 2)], "f3ecdb"
+        )
+        scene.add(
+            [(-4.6, 22.2, level + 20.6), (-7.8, 22.2, level + 20.6), (-4.6, 22.2, level + 28.0)], [(0, 2, 1)], "f3ecdb"
+        )
         hanging_lamp(scene, (7.4, 17.0, level + 45.0), level + FLOOR - 4, 15.0, 5.2)
 
     # ------------------------------------------------ studies and offices ---
@@ -359,13 +418,20 @@ class Room(houses.Window):
             scene.box((x - 3.0, y - 2.2, level + 19), (x + 3.0, y + 2.6, level + 19.5), color)
         for k, color in enumerate(("46586b", "7f8f5c", "b08d4c")):
             scene.thing(1, 1)
-            scene.box((-12.4 + 0.4 * k, 16, level + 19 + 1.7 * k), (-6.0 - 0.3 * k, 20, level + 20.6 + 1.7 * k), color, 0.1)
+            scene.box(
+                (-12.4 + 0.4 * k, 16, level + 19 + 1.7 * k), (-6.0 - 0.3 * k, 20, level + 20.6 + 1.7 * k), color, 0.1
+            )
         scene.thing(3, 2)
         scene.turned((6.0, 17.6, level + 19), [(2.6, 0), (2.4, 0.7), (0.6, 1.3), (0.6, 7.4)], BRASS, 18)
         scene.thing(3, 2)
         half = [(math.cos(a), math.sin(a)) for a in [math.pi * k / 10 for k in range(11)]]
         points = [(x, 17.0 + 2.4 * c, level + 25.4 + 3.6 * s) for x in (0.8, 11.2) for c, s in half]
-        scene.add(points, [(k, k + 1, 12 + k, 11 + k) for k in range(10)] + [tuple(range(11)), tuple(range(21, 10, -1))], "3f8f68", kind="glow")
+        scene.add(
+            points,
+            [(k, k + 1, 12 + k, 11 + k) for k in range(10)] + [tuple(range(11)), tuple(range(21, 10, -1))],
+            GREEN_SHADE,
+            kind="glow",
+        )
         scene.thing(0, 0)
         scene.box((1.0, 14.7, level + 25.0), (11.0, 19.2, level + 25.6), "ffeebc", kind="glow")
         scene.lamp((6.0, 15.0, level + 23.8), 6.0, 1.6)
@@ -398,7 +464,12 @@ class Room(houses.Window):
         while z > foot:
             scene.thing(1, 1)
             x = half - 1.0
-            scene.add([(-x, 6.4, z), (x, 6.4, z), (x, 8.0, z + 1.1), (-x, 8.0, z + 1.1)], [(0, 1, 2, 3)], "e9e6da", kind="shade")
+            scene.add(
+                [(-x, 6.4, z), (x, 6.4, z), (x, 8.0, z + 1.1), (-x, 8.0, z + 1.1)],
+                [(0, 1, 2, 3)],
+                "e9e6da",
+                kind="shade",
+            )
             z -= 2.62
         for x in (-7, 7):
             scene.thing(0, 0)
@@ -423,13 +494,12 @@ class Room(houses.Window):
             for k in range(-3, 9):
                 for lean in (-1, 1):
                     at = low + 7.6 * k
-                    run = [(-half, y - 0.25, at if lean > 0 else at + 26), (half, y - 0.25, at + 26 if lean > 0 else at)]
+                    run = [
+                        (-half, y - 0.25, at if lean > 0 else at + 26),
+                        (half, y - 0.25, at + 26 if lean > 0 else at),
+                    ]
                     scene.tube(run, 0.42, lattice, 4, kind="shade")
         scene.lamp((0, 21, self.z0 + 24), 34.0, 1.0)
-
-    def shadow(self, shape):
-        """What stands behind the frosted glass and is seen as a shade on it, softest where it is far from the glass."""
-        shape(self.scene)
 
     def bath_bottles(self):
         """Plain white glass, and at its foot the shades of two bottles and a cup."""
@@ -447,7 +517,9 @@ class Room(houses.Window):
         scene.thing(0, 0)
         scene.box((x - wide, 5.8, z), (x + wide, 5.95, z + high * 0.66), "a7afb3", kind="shade")
         if high > 5:
-            scene.box((x - wide * 0.45, 5.8, z + high * 0.66), (x + wide * 0.45, 5.95, z + high), "a7afb3", kind="shade")
+            scene.box(
+                (x - wide * 0.45, 5.8, z + high * 0.66), (x + wide * 0.45, 5.95, z + high), "a7afb3", kind="shade"
+            )
 
     def bath_towel(self):
         """Sea-green glass cut in lozenges, and the shade of a towel on its rail."""
@@ -464,7 +536,11 @@ class Room(houses.Window):
         scene, half = self.scene, self.WIDE / 2
 
         def valance(u, v):
-            return (-half + 2 * half * u, 5.4 + 0.5 * math.sin(TAU * u * 7), self.z1 + 1 - (13 + 1.3 * math.cos(TAU * u * 7)) * v)
+            return (
+                -half + 2 * half * u,
+                5.4 + 0.5 * math.sin(TAU * u * 7),
+                self.z1 + 1 - (13 + 1.3 * math.cos(TAU * u * 7)) * v,
+            )
 
         scene.thing(3, 2)
         scene.sheet(90, 10, valance, "eef0ee", "shade")
@@ -524,7 +600,13 @@ TALL_TWINS = {"tall_dark_lamp": ("lit lamp", 0.0), "tall_lit_plant": ("dark plan
 
 def without_light(scene):
     """The scene with its lamps off. A television's glass goes dark, and all other glowing glass as milk glass."""
-    kit.recolored(scene, lambda color, _kind: (OFF_SCREEN if color in SCREEN_COLORS else "35694f" if color == "3f8f68" else MILK, "solid"), ("glow",))
+
+    def unlit(color, _kind):
+        if color in SCREEN_COLORS:
+            return (OFF_SCREEN, "solid")
+        return ("35694f" if color == GREEN_SHADE else MILK, "solid")
+
+    kit.recolored(scene, unlit, ("glow",))
     del scene.lamps[:]
     return scene
 
@@ -559,7 +641,10 @@ def parts():
     for name, (within, before, ceiling) in TWINS.items():
         for barred in (False, True):
             build = twin(houses.Window, (within, before), ceiling, barred)
-            made[f"window_{name}{'_bars' if barred else ''}"] = ((make.bay(build, make.WINDOW_HOLE), *make.WINDOW), None)
+            made[f"window_{name}{'_bars' if barred else ''}"] = (
+                (make.bay(build, make.WINDOW_HOLE), *make.WINDOW),
+                None,
+            )
     for name, (within, ceiling) in TALL_TWINS.items():
         build = twin(houses.TallWindow, (within, "balustrade"), ceiling, False)
         made[f"window_{name}"] = ((make.bay(build, make.TALL_HOLE), *make.WINDOW), None)
