@@ -148,7 +148,7 @@ func run(t: TestRunner) -> void:
 	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
-	_test_going_to_the_park_he_waits_for_her_at_the_edge_of_the_corners_picture(t)
+	_test_going_to_the_park_he_waits_for_her_in_the_corners_picture(t)
 	_test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_hold_him_back(t)
 	_test_walking_home_the_same_plan_still_holds_him_back(t)
 	_test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him(t)
@@ -1821,19 +1821,19 @@ static func _first_sent_from_the_far_end(lead: float, placed: Array[EventPlan] =
 			return [row, due]
 	return [-1, []]
 
-## **Going to the park he is created just outside the picture she has where she first faces his street, and not before
+## **Going to the park he is created out of the picture she has where she first faces his street, and not before
 ## she is `EventDirector.LESSON_WALKER_SEND_SECONDS` of walking from there** (inbox #2578: he is on the street she walks
 ## when his thought comes, and she can see him), on the junction's corner square: its near edge where she comes straight
-## on over the street before, and its middle where she comes along that street and turns. Out of sight from there, and
-## within a few search steps of the edge of that picture.
-func _test_going_to_the_park_he_waits_for_her_at_the_edge_of_the_corners_picture(t: TestRunner) -> void:
+## on over the street before, and its middle where she comes along that street and turns. He has walked into
+## that picture by the time she is there; the look-ahead up his street, which the camera takes as she turns, shows the rest.
+func _test_going_to_the_park_he_waits_for_her_in_the_corners_picture(t: TestRunner) -> void:
 	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
 	var sidewalk := Lattices.game().streets(false).sidewalk_px()
 	var corner_square := near + Vector2.DOWN * (Tuning.TILE_SIZE * 0.5 + sidewalk * 0.5)
-	_he_waits_at_the_edge_of_the_picture_at(t, corner_square + Vector2.DOWN * sidewalk * 0.5, Vector2.UP, "straight on")
-	_he_waits_at_the_edge_of_the_picture_at(t, corner_square, Vector2.LEFT, "turning")
+	_he_waits_in_the_picture_at(t, corner_square + Vector2.DOWN * sidewalk * 0.5, Vector2.UP, "straight on")
+	_he_waits_in_the_picture_at(t, corner_square, Vector2.LEFT, "turning")
 
-func _he_waits_at_the_edge_of_the_picture_at(t: TestRunner, corner: Vector2, heading: Vector2, how: String) -> void:
+func _he_waits_in_the_picture_at(t: TestRunner, corner: Vector2, heading: Vector2, how: String) -> void:
 	var route := FakeTutorialRoute.new()
 	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
 			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
@@ -1847,13 +1847,15 @@ func _he_waits_at_the_edge_of_the_picture_at(t: TestRunner, corner: Vector2, hea
 	t.check(due.size() >= 2, "%s: within it he is" % how)
 	if due.size() < 2:
 		return
+	var row: EventDef = due[0]
 	var path: PackedVector2Array = due[1]
 	var drawing := _his_drawing()
 	var picture := VisibleView.around(corner, null).placement_view()
+	var there := path[0] + path[0].direction_to(path[1]) * row.speed() * EventDirector.LESSON_WALKER_SEND_SECONDS
 	t.check(not picture.intersects(Rect2(path[0] + drawing.position, drawing.size)),
 			"%s: he is created outside the picture she has at the corner (%v)" % [how, path[0]])
-	t.check(picture.intersects(Rect2(path[0] + drawing.position + Vector2.DOWN * 3.0 * EventDirector.LESSON_WALKER_SEARCH_STEP,
-			drawing.size)), "%s: at its edge (%v)" % [how, path[0]])
+	t.check(picture.intersects(Rect2(there + drawing.position, drawing.size)),
+			"%s: and has walked into it by the time she is there (%v)" % [how, there])
 	t.check(path[1].y > path[0].y, "%s: and walks toward her" % how)
 
 ## **Going to the park, a plan beside the place he is created at does not hold lesson (3)'s dog walker back.** A

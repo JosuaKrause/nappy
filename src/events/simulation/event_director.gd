@@ -1261,10 +1261,11 @@ func _is_far_from_the_dog_walkers_corner(at: Vector2) -> bool:
 
 ## **Lesson (3)'s dog walker coming down its street toward her**, along the sidewalk on her side of it
 ## (`TutorialRoute.way_toward_her_along()`) to the end she comes onto it at and on past it as far again, cut to the
-## ground it walks. **Going to the park he is created just outside the picture she has at the corner** she
-## turns at (`_view_from_the_corner()`), and outside the one she has now, so that he walks into it and, as she
-## turns, is on the street she walks, on her sidewalk, at the far edge of the picture, standing to look at the
-## pram *(inbox #2578: "the warning should appear when the player can actually see the dog walker and it is in the
+## ground it walks. **Going to the park he is created out of the picture she has now and half a picture's height
+## (`Offscreen.min_boundary()`) or more up his street from its near end**, which is out of the picture she has at the corner
+## she turns at too, so that he walks into it and, as she turns, is on the street she walks, on her sidewalk, at the far edge
+## of the picture, standing to look at the pram. Created right at that picture's edge he stands there sooner, and she reads
+## his thought sooner and nearer his noise (the record grassy-kestrel has the numbers) *(inbox #2578: "the warning should appear when the player can actually see the dog walker and it is in the
 ## direction the player wants to take")*. The point is looked for from the street's far end every
 ## `LESSON_WALKER_SEARCH_STEP`. **Walking home** he is created at the far end, no further from the view's centre than
 ## `_lesson_walker_reach()`, so he is still on the street when she meets him. Empty where the far end is
@@ -1287,11 +1288,9 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		if start.distance_to(centre) > _lesson_walker_reach():
 			return PackedVector2Array()
 	else:
-		var corner := _corner_onto(way, at)
-		start = PendingWarning.furthest_out_of_sight_along(_map, def, corner, way[0], start,
-				_view_from_the_corner(corner, view), LESSON_WALKER_SEARCH_STEP)
-		if start == Vector2.INF:
-			return PackedVector2Array()
+		var up_his_street := way[1].direction_to(way[0])
+		start = way[1] + up_his_street * minf(way[1].distance_to(way[0]),
+				maxf(way[1].distance_to(start), Offscreen.min_boundary()))
 	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
 			EventInstance.mover_for(def))
 	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
@@ -1307,11 +1306,6 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 	if not (clear_to_go_on(path, def) if not homeward else clear_to_send(path, def)):
 		return PackedVector2Array()
 	return path
-
-## **The picture she has at `corner`, where she turns onto his street** (`_corner_onto()`), in the controls' cover of
-## `view`. The camera's look-ahead up the street is left out, since it comes only once she has turned.
-func _view_from_the_corner(corner: Vector2, view: VisibleView) -> VisibleView:
-	return VisibleView.around(corner, view.screen_cover() if view else null)
 
 ## **Where she first faces down `way`, coming from `at`**, on the junction's corner square, where the crosswalk over its
 ## street begins: its middle where she turns there, and its near edge where she comes straight on over the street before.

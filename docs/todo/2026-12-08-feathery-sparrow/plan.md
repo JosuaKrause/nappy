@@ -56,10 +56,6 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
 | 11 | the same, a guard at an alley's post | "The guard will let me through." | none | No, the same | none |
 | 12 | a thing to keep away from (*keep away*) | "That loose dog is barking. I'd better keep away." | sound lines | No: away is every way but one | unchanged |
-| 13 | a thing not on her way (*not that way*) | "That leaf blower is roaring. I'm not going that way." | sound lines | No: it names a way only to refuse it | unchanged |
-| 14 | fine, far (`walk_past`) | "That dog is barking, but not on my side." | none | No | none |
-| 15 | fine, with room | "That food cart is sizzling, but I can get by." | none | No | none |
-| 16 | fine, quiet | "I can get past that moving van on this side." | none | No: the way she already walks | none |
 
 **One rule states the table**: a thought shows an arrow where its words say she goes one way that the
 world defines as a single screen step, and nowhere else; the slim arrow for a way she walks on, the U-turn
@@ -145,7 +141,7 @@ the player named as how the connection is learned (inbox #2086 in merry-bison); 
 still beside every thing to keep away from or not on her way.
 
 **Where that is not enough.** A player who obeys every *cross* on day 1 sees no sound lines and no rim
-(the stall is *fine, far*, the dog walker *cross*, the man shouting *cross* on about half the walks), so
+(the stall and the dog walker are *cross*, the man shouting *cross* on about half the walks), so
 "this is noise" rests on her words and the dog in the street. What this plan adds is in the street:
 while he stands, his dog visibly barks (5.3), at the moment the cloud is up. The general answer is sound
 lines drawn off the source itself, the queue entry spry-osprey (sound lines come off a thing on its
@@ -540,6 +536,6 @@ the chalk mark's question mark and no arrow (inbox #1771 in spry-wombat was a qu
    read as looking at the pram, and no picture of it exists yet.
 5. **The dog's bark as a drawing beside a painted walk** (5.3), in the one scene judged on looks.
 6. **The 294 seeds, the crowd and touch on the full set are step D's** (6.2).
-7. **Rows 7, 10 and 13 are readings** (the crosswalk, the hut, *not that way*): "names a way" is where the
+7. **Rows 7 and 10 are readings** (the crosswalk, the hut): "names a way" is where the
    rule can be read wider, and the plan picks the narrow reading; row 7's sign, no arrow, is the player's
    (inbox #2492 in mossy-lark).
