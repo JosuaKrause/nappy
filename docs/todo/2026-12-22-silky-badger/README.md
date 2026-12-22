@@ -16,6 +16,8 @@ would be variation for each type as well (and maybe some animation sometimes, to
 - The room behind a window tends to be of the same kind floor over floor in one column of windows:
   kitchens and bathrooms strongly, since the water pipes run up the line; bedrooms, living rooms and
   offices more weakly.
+- The kinds of room are the ones they name: kitchens, bathrooms, bedrooms, living rooms and
+  offices.
 - Each kind of room has several looks, so that three kitchens over each other are not the same
   picture.
 - "maybe some animation sometimes": now and then something moves behind a window. It is a question
@@ -32,8 +34,8 @@ houses. The work of this entry is being built on the branch
 
 **The band `now`** is the filer's proposal; the player named none.
 
-**Proposed, not asked for:** an entry of its own; a bathroom behind frosted glass and a bedroom of
-its own; two or three looks of each kind; a window keeping its room when its light goes, with the
+**Proposed, not asked for:** an entry of its own; the bathroom's glass frosted; how a bedroom is
+drawn; two or three looks of each kind; a window keeping its room when its light goes, with the
 power out too; how strongly a kind stands in a column written as data the houses' laying reads,
-kitchens and bathrooms about 0.8 and the others 0.5 or less. The plainer alternative is several
-looks of the three rooms there are and no bedroom.
+kitchens and bathrooms about 0.8 and the others 0.5 or less. The plainer alternative is every kind
+they named with two looks each, in clear glass, and no strength written as data.

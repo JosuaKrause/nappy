@@ -35,7 +35,14 @@ fire truck clips the driver disappears (from the seat) with a gap before they re
 (inbox #2623 in merry-alpaca). **Read as** (the assistant's reading, not the player's words):
 whoever is seen in a vehicle stays in the seat while the door opens and is gone from it in the same
 picture in which they stand outside, and the same getting back in, in every vehicle in which one can
-see who sits there. A or B is not answered by it.
+see who sits there.
+
+**Of the two ways for a hinged door**, shown the police car's in both (A only shut and open, B with
+one half-open picture between) and asked "A or B?", direct quote: "Police door a looks better"
+(inbox #2623 in merry-alpaca). **Read as** (the assistant's reading, not the player's words): A for
+the police car, and A for the fire truck too, of which these words say nothing, since they asked for
+the doors to be consistent ("We should be consistent there"); they are told so, and it is open to
+their overturn.
 
 **Read as:**
 - "cats" is a typing slip for cars.
@@ -44,8 +51,8 @@ see who sits there. A or B is not answered by it.
 - Where the side they use is in view, the door opens first, the person is there at full size from
   one picture to the next, with no growing and no fading, and the door shuts behind them. Getting
   back in works the same way.
-- A hinged door (the fire truck, the police car) is compared in two ways: A, only shut and open; B,
-  with one picture between. The player picks; the pick is open.
+- A hinged door (the fire truck, the police car) is only shut and open, with no picture between:
+  for the police car by their words, for the fire truck as said above.
 - A sliding door (the riot van, the unmarked van) keeps its slide, and is faster. How fast is not
   said.
 - Where the vehicle hides that side, no door is needed, and they walk out from behind it.
@@ -75,7 +82,7 @@ branch `art-the-vehicles-doors-open-when-somebody-gets-out` (pull request #2622)
 
 **Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people; a
 sliding door at 0.3 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
-after the door starts and, under B, the whole swing in about 0.15 seconds; one rule kept as data for
+after the door opens; one rule kept as data for
 every vehicle (which door, its pictures, how long it takes, where the person stands), which each
 vehicle's install into the game asks; that the game changes with those installs and not before; and
 that she never gets less notice than today, and may get more where a door takes time. The plainer

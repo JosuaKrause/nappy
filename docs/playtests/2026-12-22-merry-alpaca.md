@@ -254,7 +254,8 @@ silky-badger.
     - "maybe some animation sometimes": now and then something moves behind a window. It is a question and a wish to see, not a fixed ask: it is shown as a clip before it goes in everywhere.
 
 **What #2623 becomes:** no entry of its own: it is about the doors of pebbly-egret, which holds it.
-Which of the two ways of a hinged door is built is not picked yet.
+Of the two ways for a hinged door, only shut and open (A) is picked: for the police car by their
+words (statement 25), and for the fire truck as the assistant's reading of them (statement 26).
 
 ## #2623
 
