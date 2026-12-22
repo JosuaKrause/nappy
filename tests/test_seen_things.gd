@@ -458,7 +458,8 @@ func _test_what_stands_beside_the_wall_she_faces_is_not_named(t: TestRunner) -> 
 	t.check(_case_from(_thing(at, 10.0, 1000.0), map, _her(0)) == SeenCase.Kind.KEEP_AWAY, "fixture: down her street it is named")
 	t.check(_case_from(_thing(at, 10.0, 1000.0), map, beside) == SeenCase.Kind.NONE, "from beside the mouth, facing the wall, it is not")
 
-## **A look is made afresh as she turns**, however lately she last looked: what it found was sorted against the way she faced.
+## **A look is made afresh as she turns to another street line**, however lately she last looked: what it found was sorted against
+## the way she faced. A diagonal is no turn yet, and what was found stays found on that tick.
 func _test_turning_makes_her_look_afresh(t: TestRunner) -> void:
 	var map := _street()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
@@ -466,8 +467,11 @@ func _test_turning_makes_her_look_afresh(t: TestRunner) -> void:
 	_everywhere(thing, events)
 	var things := _walking(map, events, _her(2))
 	t.check(things.nearest() != null, "fixture: ahead on her sidewalk it is named")
-	var aslant := Vector2(-1.0, 0.9).normalized()
-	things.look(_frame(_her(2), 0.01, true, aslant))
+	things.look(_frame(_her(2), 0.01, true, Vector2(-1.0, 1.0).normalized()))
+	t.check(things.nearest() != null, "at a diagonal, between two looks, it still is")
+	var across := Vector2.DOWN.rotated(deg_to_rad(65.0))
+	t.check(SeenThings.is_ahead(_on_her_lane(3), _frame(_her(2), 0.01, true, across)), "fixture: 65 degrees off it is still ahead")
+	things.look(_frame(_her(2), 0.01, true, across))
 	t.check(things.nearest() == null, "turned to face across the street's line it is not, on that very tick")
 	things.look(_frame(_her(2), 0.01))
 	t.check(things.nearest() != null, "and turned back it is")

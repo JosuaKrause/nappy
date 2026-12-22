@@ -39,8 +39,9 @@ extends RefCounted
 
 ## How often it looks, in seconds.
 const LOOK_EVERY_SECONDS := 0.1
-## How closely she still faces the way she last looked, for that look to hold: the cosine of about 18 degrees.
-const STILL_FACING_COSINE := 0.95
+## How closely her heading lies along the street line she last looked along, for that look to hold: the cosine of 60 degrees.
+## A diagonal, 45 degrees off either line, is no turn yet, so what was found before it stays found until the next look is due.
+const STILL_FACING_COSINE := 0.5
 ## How closely a thing lies along her facing to be ahead: the cosine of the angle between the two.
 const AHEAD_COSINE := 0.3
 ## How far over the edge of her sidewalk a body in the road only touches it, in px, and does not reach over it.
@@ -55,8 +56,8 @@ var _route: TutorialRoute = null
 var _walked := false
 var _last_frame: HintFrame = null
 var _since_look := LOOK_EVERY_SECONDS
-## Her heading as she last looked.
-var _looked_facing := Vector2.ZERO
+## The street line she faced along as she last looked (`HerWay.axis_of()`).
+var _looked_along := Vector2.ZERO
 var _spent := {}
 var _found: Array[SeenThing] = []
 
@@ -77,8 +78,8 @@ func begin_walk(route: TutorialRoute) -> void:
 	_spent = {}
 	_found.clear()
 
-## Looks at what is in her view, if `LOOK_EVERY_SECONDS` have passed or she has turned since: what the last look found was sorted
-## against the way she faced then. The watchers each hand it the same
+## Looks at what is in her view, if `LOOK_EVERY_SECONDS` have passed or she has turned to another street line since: what the last
+## look found was sorted against the way she faced then. The watchers each hand it the same
 ## frame in a tick, and the look is made once.
 func look(frame: HintFrame) -> void:
 	if frame == _last_frame:
@@ -87,10 +88,10 @@ func look(frame: HintFrame) -> void:
 	if frame.is_walking():
 		_walked = true
 	_since_look += frame.delta()
-	if _since_look < LOOK_EVERY_SECONDS and frame.heading().dot(_looked_facing) >= STILL_FACING_COSINE:
+	if _since_look < LOOK_EVERY_SECONDS and frame.heading().dot(_looked_along) >= STILL_FACING_COSINE:
 		return
 	_since_look = 0.0
-	_looked_facing = frame.heading()
+	_looked_along = HerWay.axis_of(frame.heading())
 	_found.clear()
 	if _walked:
 		_look_at_what_is_in_view(frame)

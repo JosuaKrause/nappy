@@ -31,11 +31,8 @@ func _init(line: PackedVector2Array) -> void:
 ## open street. In a junction box, where no sidewalk runs her way, the middle is that of the sidewalk
 ## she comes to next, so a way that starts on a corner square lies where the sidewalk beyond it does.
 static func straight_on(map: CityMap, at: Vector2, heading: Vector2) -> HerWay:
-	var along_x := absf(heading.x) >= absf(heading.y)
-	var axis := Vector2(signf(heading.x), 0.0) if along_x else Vector2(0.0, signf(heading.y))
-	if axis == Vector2.ZERO:
-		axis = Vector2.DOWN
-		along_x = false
+	var axis := axis_of(heading)
+	var along_x := axis.x != 0.0
 	var start := at
 	var middle := _middle_ahead(map, at, axis, along_x)
 	if middle != INF:
@@ -48,6 +45,13 @@ static func straight_on(map: CityMap, at: Vector2, heading: Vector2) -> HerWay:
 			break
 		walked = next
 	return HerWay.new(PackedVector2Array([start, start + axis * walked]))
+
+## The street line she faces along with `heading`: the larger of its two parts, as one of the four screen directions, and down for
+## no heading at all.
+static func axis_of(heading: Vector2) -> Vector2:
+	if heading == Vector2.ZERO:
+		return Vector2.DOWN
+	return Vector2(signf(heading.x), 0.0) if absf(heading.x) >= absf(heading.y) else Vector2(0.0, signf(heading.y))
 
 ## `_middle_of_her_sidewalk()` at `at`, or, in a junction box, at the first tile past the box along `axis`.
 static func _middle_ahead(map: CityMap, at: Vector2, axis: Vector2, along_x: bool) -> float:
