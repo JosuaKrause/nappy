@@ -64,6 +64,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_fully_covered_front_has_no_door(t)
 	await _test_a_lot_laid_over_a_street_is_covered_edge_to_edge(t)
 	await _test_nothing_stands_in_a_column_another_roof_covers_in_part(t)
+	await _test_a_courts_edge_has_its_lip_along_all_of_it(t)
 	await _test_a_covered_fire_escape_column_is_dropped_but_the_roll_is_unchanged(t)
 	await _test_a_covered_portico_column_drops_the_portico_and_the_front_gets_a_door_instead(t)
 
@@ -147,6 +148,60 @@ func _test_nothing_stands_in_a_column_another_roof_covers_in_part(t: TestRunner)
 		t.check((windows == 0) == in_part.has(col) and not (in_part.has(col) and front.door_col() == col),
 				"column %d holds something exactly where no roof covers part of it (%d windows)" % [col, windows])
 	building.free()
+
+## **The roof's lip runs along the whole of a court's edge, once.** A court laid over a street ends inside a
+## column of the front south of it and of the one north of it, 4 to 28 px in. South of the court the roof runs on
+## north over the wings from its two ends, each run drawn back to its wing; north of it the wings' roofs cover the
+## ends of the front. Either way the lip reaches from wing to wing with no gap, lies over neither wing and is
+## nowhere drawn twice, and no roof unit stands on it.
+func _test_a_courts_edge_has_its_lip_along_all_of_it(t: TestRunner) -> void:
+	const COLS := 8
+	const ROWS := 6
+	for into: Vector2 in [Vector2(4.0, 28.0), Vector2(28.0, 4.0), Vector2(16.0, 16.0)]:
+		# The west wing ends `into.x` px inside column 2, and the east one begins `into.y` px inside column 5.
+		var court := Vector2(2 * Building.TILE + into.x, 5 * Building.TILE + into.y)
+		var south := FrontReads.new_building()
+		south.stand_on(Rect2i(), Vector2(COLS, ROWS) * Building.TILE, 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
+		var shifts: Dictionary[int, float] = {2: into.x - Building.TILE, 5: into.y}
+		south.extend_roof_over([2, 2, 2, 0, 0, 2, 2, 2], shifts)
+		var seams: Array[bool] = [true, true, true, false, false, true, true, true]
+		var no_seams: Array[bool] = []
+		south.mark_courtyard_seams(seams, no_seams)
+		t.add_child(south)
+		var north := FrontReads.new_building()
+		north.stand_on(Rect2i(), Vector2(COLS, ROWS) * Building.TILE, 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
+		var covered: Array[bool] = [true, true, false, false, false, false, true, true]
+		var in_part: Dictionary[int, float] = {2: into.x, 5: into.y - Building.TILE}
+		north.mark_covered_ground_cols(covered, in_part)
+		north.mark_courtyard_seams(no_seams, seams)
+		t.add_child(north)
+		await UI.frames(t, 2)
+		_check_one_line(t, FrontReads.look(south).lips_along(south.roof_tiles() - 1, Building.ROOF_EDGE_N), court,
+				"the lip south of a court")
+		_check_one_line(t, FrontReads.look(north).lips_along(0, Building.ROOF_EDGE_S), court,
+				"the lip north of a court")
+		var on_the_lip := 0
+		var stood := 0
+		for variant in 60:
+			south.draw_as(south.district(), variant, south.height())
+			for unit: Dictionary in RoofReads.units_of(south, [2, 2, 2, 0, 0, 2, 2, 2]):
+				for cell: Vector2i in unit["cells"]:
+					stood += 1
+					on_the_lip += int(cell.y == south.roof_tiles() - 1 and shifts.has(cell.x))
+		t.check(stood > 0 and on_the_lip == 0, "no roof unit stands on it (%d of %d cells)" % [on_the_lip, stood])
+		south.free()
+		north.free()
+
+## Checks that `lips`, from the west, make one line from `line.x` to `line.y`, each beginning where the one
+## before it ends.
+static func _check_one_line(t: TestRunner, lips: Array[Vector2], line: Vector2, said: String) -> void:
+	var at := line.x
+	var broken := 0
+	for lip in lips:
+		broken += 0 if is_equal_approx(lip.x, at) else 1
+		at = lip.y
+	t.check(broken == 0 and is_equal_approx(at, line.y), "%s runs from %d to %d with no gap and none of it twice (%s)"
+			% [said, int(line.x), int(line.y), lips])
 
 # ------------------------------------------------------------------- the rule ---
 

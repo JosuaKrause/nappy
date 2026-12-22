@@ -3045,7 +3045,9 @@ Top-down camera with a fake vertical extrusion:
   piece its side (`Building.mark_courtyard_seams()`): the covering piece's column draws no
   `ROOF_EDGE_N` at its extension's top, and the covered piece's column draws no `ROOF_EDGE_S` on
   its first roof row, so the two roofs run into each other with no lip on either side.
-  `Building._roof_cell_edges()` is the one place a roof cell's lips are decided. A covered piece
+  `Building._roof_cell_edges()` is the one place a whole cell's lips are decided. A court laid over a street
+  ends inside a cell, and that cell has its lip along the part that lies on the court (`FrontDrawer.paint_across()`),
+  so the lip runs along the whole of a court's edge, once. A covered piece
   with no roof rows of its own is the one courtyard seam that still caps, since nothing of its own
   carries on above the extension. Every piece of the lot takes one tint (`Building.share_tint()`,
   wall and roof alike), since four tints read as four buildings. An ordinary city takes its first
