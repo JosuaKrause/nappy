@@ -237,6 +237,7 @@ FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
+CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 ROOMS = (
@@ -286,6 +287,18 @@ FRONT_REST = (
     *(f"poster_{sheet}_torn_{tear}" for sheet in SHEETS for tear in "abc"),
     *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
     *(f"sign_{sign}_{pair}_paper" for sign in (*SIGNS, "small_sprout") for pair in range(4)),
+)
+CARVED = (  # what is carved on the public buildings, each whole and burnt
+    *(f"over_portico_{which}{end}" for which in ("ox", "eagle", "wreaths") for end in ("", "_burnt")),
+    *(
+        f"notched_{piece}{end}"
+        for piece in ("side_west", "side_east", "back", "corner_west", "corner_east")
+        for end in ("", "_burnt")
+    ),
+    *("notched", "notched_burnt_a", "notched_burnt_b"),
+    *(f"{which}{end}" for which in ("head_visor", "head_ribbed", "lion") for end in ("", "_burnt")),
+    *(f"gargoyle_{way}{end}" for way in ("west", "east") for end in ("", "_burnt")),
+    *(f"{which}{end}" for which in ("pier", "pier_foot") for end in ("", "_burnt")),
 )
 FRONT_PRINTS = ("--today", "{work}/fronts-today")  # the game's drawings a sheet and a sign are printed with
 
@@ -391,7 +404,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "house-fronts",
-        "the houses' fronts part by part: doors, windows, shops, stone, fire escapes, her front, sheets and signs",
+        "the houses' fronts part by part: doors, windows, shops, stone, escapes, her front, sheets, signs, carving",
         (
             Shell(
                 "tools/svg-preview.sh",
@@ -429,6 +442,7 @@ FAMILIES: tuple[Family, ...] = (
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
             ),
             Blender(_record(FRONTS_AS_PICTURES, "places.py"), ("--hers", "{work}/fronts-hers", *_out("fronts-places"))),
+            Blender(_record(CARVED_STONE, "carved.py"), _out("fronts-carved"), card=True),
         ),
         (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
@@ -439,6 +453,8 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-carved", CARVED, "house-fronts"),
+            Take("fronts-carved/places_carved.json", "house-fronts"),
             # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
             Take("fronts-places/places.json", "house-fronts"),
         ),

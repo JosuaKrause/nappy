@@ -1,0 +1,216 @@
+{
+ "fire_truck": {
+  "east": {
+   "right_front": [
+    158,
+    42,
+    22,
+    54
+   ]
+  },
+  "north": {
+   "left_front": [
+    -13,
+    19,
+    19,
+    47
+   ],
+   "right_front": [
+    60,
+    19,
+    19,
+    47
+   ]
+  },
+  "south": {
+   "left_front": [
+    58,
+    120,
+    21,
+    47
+   ],
+   "right_front": [
+    -13,
+    120,
+    21,
+    47
+   ]
+  },
+  "west": {
+   "left_front": [
+    8,
+    42,
+    25,
+    54
+   ]
+  }
+ },
+ "fire_truck_manned": {
+  "east": {
+   "seated": [
+    161,
+    46,
+    10,
+    16
+   ],
+   "right_front": [
+    158,
+    42,
+    22,
+    54
+   ]
+  },
+  "west": {
+   "seated": [
+    17,
+    46,
+    10,
+    16
+   ],
+   "left_front": [
+    8,
+    42,
+    25,
+    54
+   ]
+  },
+  "south": {
+   "seated": [
+    8,
+    128,
+    50,
+    28
+   ]
+  },
+  "south-east": {
+   "seated": [
+    90,
+    66,
+    68,
+    63
+   ]
+  },
+  "south-west": {
+   "seated": [
+    17,
+    79,
+    46,
+    51
+   ]
+  },
+  "north-west": {
+   "seated": [
+    16,
+    37,
+    52,
+    26
+   ]
+  },
+  "north-east": {
+   "seated": [
+    106,
+    27,
+    52,
+    36
+   ]
+  }
+ },
+ "police_car": {
+  "east": {
+   "right_front": [
+    34,
+    27,
+    27,
+    33
+   ]
+  },
+  "north": {
+   "left_front": [
+    -6,
+    28,
+    22,
+    42
+   ],
+   "right_front": [
+    45,
+    28,
+    19,
+    42
+   ]
+  },
+  "south": {
+   "left_front": [
+    45,
+    37,
+    19,
+    31
+   ],
+   "right_front": [
+    -6,
+    28,
+    19,
+    37
+   ]
+  },
+  "west": {
+   "left_front": [
+    27,
+    26,
+    27,
+    34
+   ]
+  }
+ },
+ "riot_van": {
+  "east": {
+   "right_side": [
+    38,
+    42,
+    52,
+    43
+   ]
+  },
+  "north": {
+   "both_back": [
+    0,
+    110,
+    66,
+    50
+   ]
+  },
+  "west": {
+   "left_side": [
+    62,
+    42,
+    52,
+    43
+   ]
+  }
+ },
+ "unmarked_van": {
+  "east": {
+   "right_side": [
+    27,
+    42,
+    56,
+    35
+   ]
+  },
+  "north": {
+   "both_back": [
+    4,
+    106,
+    58,
+    42
+   ]
+  },
+  "west": {
+   "left_side": [
+    61,
+    42,
+    56,
+    35
+   ]
+  }
+ }
+}
