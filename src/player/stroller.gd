@@ -533,7 +533,7 @@ func _physics_process(delta: float) -> void:
 	if _carrying:
 		_advance_walk_phase(velocity.length() * delta)
 	else:
-		_pushing.cover(velocity.length() * delta, velocity.length() / Tuning.WALK_SPEED)
+		_pushing.cover(velocity.length() * delta, run_excess_ratio() > 0.0)
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
 	_alert_left = maxf(0.0, _alert_left - delta)
@@ -1117,12 +1117,19 @@ func current_speed() -> float:
 func is_idle() -> bool:
 	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
 
-## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running.
+## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running, and above 0.0
+## is what "she runs" means: whoever asks whether she runs asks this, and never compares her speed
+## with `Tuning.WALK_SPEED` on its own.
 func run_excess_ratio() -> float:
-	var excess := velocity.length() - Tuning.WALK_SPEED
-	if excess <= 0.0:
+	return _run_excess_at(velocity.length())
+
+## `run_excess_ratio()` of a body going at `speed`. **A walk is exactly 0.0 in every direction**: a
+## velocity is two rounded numbers, so at a slant the length of a full walk comes out a few millionths
+## of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine calls equal to it is the walk.
+static func _run_excess_at(speed: float) -> float:
+	if speed <= Tuning.WALK_SPEED or is_equal_approx(speed, Tuning.WALK_SPEED):
 		return 0.0
-	return clampf(excess / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 0.0, 1.0)
+	return minf((speed - Tuning.WALK_SPEED) / (Tuning.RUN_SPEED - Tuning.WALK_SPEED), 1.0)
 
 ## Where the visible pram, its shadow, baby cue and debug field sit relative to the parent's feet:
 ## the place the view that is drawn has for it, and not one that turns on smoothly with `_facing`,
@@ -1206,7 +1213,8 @@ func pose(gait: float) -> Pose:
 		drawn.mirrored = EightDirection.is_mirrored(_view_direction)
 		drawn.parent_source = _carrying_source(_carrying_frame(gait))
 		return drawn
-	drawn.parent_source = _pushing.parent_picture(_view_direction, gait)
+	drawn.parent_source = _pushing.parent_picture(_view_direction, gait,
+			_run_excess_at(gait * Tuning.WALK_SPEED) > 0.0)
 	drawn.parent_foot = Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
 	drawn.pram_source = _pushing.stroller_picture(_view_direction)
 	drawn.pram_foot = pram_draw_offset() + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)

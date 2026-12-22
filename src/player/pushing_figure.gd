@@ -18,9 +18,6 @@ extends RefCounted
 
 ## The share of her walking speed up to which a parent is drawn standing.
 const STANDS_UP_TO := 0.05
-## The share of her walking speed from which a parent is drawn running: just over a walk, so that the
-## running pictures show wherever running costs (`Stroller.run_excess_ratio()`) and a walk never does.
-const RUNS_FROM := 1.1
 ## The pictures of one gait, evenly spaced over its two steps.
 const FRAMES := 8
 ## The ground one cycle of two steps covers, in px: walking 1.7 cycles a second, the player's pick of
@@ -60,9 +57,11 @@ func restart() -> void:
 	_step = 0.0
 	_rolled = 0.0
 
-## Moves the two on by `ground` px, at `speed` as a share of her walking speed.
-func cover(ground: float, speed: float) -> void:
-	_step = fposmod(_step + ground / (RUN_CYCLE if speed >= RUNS_FROM else WALK_CYCLE), 1.0)
+## Moves the two on by `ground` px, at a run when `runs`. Whether they run is `Stroller`'s answer
+## (`Stroller.run_excess_ratio()`), here and in `parent_picture()`, so the running pictures show
+## wherever running costs and never at a walk.
+func cover(ground: float, runs: bool) -> void:
+	_step = fposmod(_step + ground / (RUN_CYCLE if runs else WALK_CYCLE), 1.0)
 	_rolled = fposmod(_rolled + ground, RollingWheels.CYCLE)
 
 ## The picture of the gait the ground covered has come to, 0 to `FRAMES - 1`, each shown from half a
@@ -70,12 +69,13 @@ func cover(ground: float, speed: float) -> void:
 func frame() -> int:
 	return int(_step * FRAMES + 0.5) % FRAMES
 
-## The region of the parent facing `sector` at `speed`, a share of her walking speed.
-func parent_picture(sector: int, speed: float) -> String:
+## The region of the parent facing `sector` at `speed`, a share of her walking speed, running when
+## `runs` (`cover()`).
+func parent_picture(sector: int, speed: float, runs: bool) -> String:
 	var way := GroundShadow.WAYS[sector]
 	if speed <= STANDS_UP_TO:
 		return "illustrated/%s/stand_%s" % [_parent, way]
-	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if speed >= RUNS_FROM else "walk", way, frame()]
+	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if runs else "walk", way, frame()]
 
 ## The region of the stroller facing `sector`, its wheels rolled on by the ground covered as the
 ## crowd's cars' are (`RollingWheels`): by a third of the way from one spoke to the next in
