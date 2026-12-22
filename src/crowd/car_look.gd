@@ -69,7 +69,7 @@ const TAXI_ONE_IN := 10
 ## The same hold as `WalkerLook.IDLE_SPEED`. `velocity()` is `heading()` — unit length, cardinal in a
 ## lane or the tangent of an arc mid-turn — times the actual speed, so a car braked to a stop reads
 ## as a zero heading rather than whatever axis it last pointed along. Well under
-## `Tuning.CAR_STRIKE_MIN_SPEED` (20px/s, the floor below which a car cannot strike anybody) and far
+## `Tuning.CAR_STRIKE_MIN_SPEED` (20px/s, under which a car that is not speeding up is rolling to a stand) and far
 ## under `Tuning.CAR_SPEED.x` (130px/s), so only a car actually stopped (a light, a gate, a
 ## give-way) reads as idle.
 const IDLE_SPEED := 5.0

@@ -9,14 +9,14 @@ extends "res://tests/crowd_street_rig.gd"
 ## no part can answer alone.
 ##
 ## **Every place is written out**, from this: a street up the screen starts every 480px, at 0, with its curbs 64
-## and 160px in, its cars going down at 88 and up at 136, and its walkers at 8, 56, 168 and 216. A street across
-## starts every 448px, with its curbs 64 and 128px in, its cars going west at 80 and east at 112, and its walkers
+## and 160px in, its cars going down at 93 and up at 131, and its walkers at 8, 56, 168 and 216. A street across
+## starts every 448px, with its curbs 64 and 128px in, its cars going west at 85 and east at 107, and its walkers
 ## at 8, 56, 136 and 184.
 
 const UP_PERIOD := 480.0
 const ACROSS_PERIOD := 448.0
-const UP_CARS: Array[float] = [88.0, 136.0]
-const ACROSS_CARS: Array[float] = [80.0, 112.0]
+const UP_CARS: Array[float] = [93.0, 131.0]
+const ACROSS_CARS: Array[float] = [85.0, 107.0]
 const UP_WALKERS: Array[float] = [8.0, 56.0, 168.0, 216.0]
 const ACROSS_WALKERS: Array[float] = [8.0, 56.0, 136.0, 184.0]
 const STEP := 1.0 / 60.0
@@ -139,9 +139,9 @@ func _test_a_car_comes_in_at_a_stretchs_ends_out_of_view(t: TestRunner) -> void:
 		car.lane().be_recycled()
 		came_in[car.position] = true
 		car.free()
-	t.check(came_in.has(Vector2(1048.0, 60.5 * 32.0)), "a car comes in at the north end, in the lane down: %s"
+	t.check(came_in.has(Vector2(1053.0, 60.5 * 32.0)), "a car comes in at the north end, in the lane down: %s"
 			% [came_in.keys()])
-	t.check(came_in.has(Vector2(1096.0, 89.5 * 32.0)), "and at the south end, in the lane up")
+	t.check(came_in.has(Vector2(1091.0, 89.5 * 32.0)), "and at the south end, in the lane up")
 
 # ---------------------------------------------------------------- placing ---
 
@@ -163,7 +163,7 @@ func _test_a_drawn_car_is_in_a_lane_of_its_street(t: TestRunner) -> void:
 	t.check(astray.is_empty(), "every car is on a lane's line: %s" % [astray])
 	var ways: Array = seen.keys()
 	ways.sort()
-	t.check(ways == ["across 112 (1.0, 0.0)", "across 80 (-1.0, 0.0)", "up 136 (0.0, -1.0)", "up 88 (0.0, 1.0)"],
+	t.check(ways == ["across 107 (1.0, 0.0)", "across 85 (-1.0, 0.0)", "up 131 (0.0, -1.0)", "up 93 (0.0, 1.0)"],
 			"and the four lanes are driven the way of each: %s" % [ways])
 
 ## Walkers spread evenly (`uniform_walkers`) stand in every lane of both sidewalks of both directions, in mid-block.
@@ -192,7 +192,7 @@ func _test_a_morning_of_even_walkers_fills_every_sidewalk_lane(t: TestRunner) ->
 func _test_an_agent_knows_its_street_and_the_one_it_crosses(t: TestRunner) -> void:
 	var map := _map()
 	var crowd := a_crowd(t, map)
-	for row: Array in [[Vector2(1048, 1250), Vector2.DOWN, 7, 6], [Vector2(1240, 1008), Vector2.RIGHT, 6, 7]]:
+	for row: Array in [[Vector2(1053, 1250), Vector2.DOWN, 7, 6], [Vector2(1240, 1003), Vector2.RIGHT, 6, 7]]:
 		var car := a_car_at(crowd, row[0], row[1])
 		t.check(car.lane().street().width() == row[2] and car.lane().crossing_street().width() == row[3],
 				"a car driving %s is on a street %d wide and comes to one %d wide" % [row[1], row[2], row[3]])
@@ -267,7 +267,7 @@ func _test_a_precinct_is_shut_by_bodies_all_the_way_across(t: TestRunner) -> voi
 ## A fire truck stopped in the near lane of a road three wide (its 53px centred on that lane's line) stops the cars
 ## driving down, and the ones driving up go past it; in the far lane, the other way round.
 func _test_a_shut_lane_stops_its_own_cars_alone(t: TestRunner) -> void:
-	for stands: float in [1048.0, 1096.0]:
+	for stands: float in [1053.0, 1091.0]:
 		var map := _map()
 		var crowd := a_crowd(t, map)
 		var truck := GroundShape.rect(Vector2(55.0, 26.6))
@@ -275,10 +275,10 @@ func _test_a_shut_lane_stops_its_own_cars_alone(t: TestRunner) -> void:
 		var shut := ShutLanes.new(map.lattice())
 		shut.shut_by(truck, at, Vector2.DOWN)
 		map.obstruct_body(1, truck.tiles_under(TileGrid.even(), at, Vector2.DOWN), shut)
-		var down := a_car_at(crowd, Vector2(1048, 1580), Vector2.DOWN)
-		var up := a_car_at(crowd, Vector2(1096, 1780), Vector2.UP)
-		t.check(down.lane().strategy().cannot_go_on(true, Vector2i(32, 52)) == (stands == 1048.0)
-				and up.lane().strategy().cannot_go_on(true, Vector2i(34, 52)) == (stands == 1096.0),
+		var down := a_car_at(crowd, Vector2(1053, 1580), Vector2.DOWN)
+		var up := a_car_at(crowd, Vector2(1091, 1780), Vector2.UP)
+		t.check(down.lane().strategy().cannot_go_on(true, Vector2i(32, 52)) == (stands == 1053.0)
+				and up.lane().strategy().cannot_go_on(true, Vector2i(34, 52)) == (stands == 1091.0),
 				"a truck standing at %.0f shuts its own lane and leaves the other" % stands)
 		free_crowd(crowd)
 
@@ -332,7 +332,7 @@ func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 ## 224 deep leaves 50 before the same figure, and the car stays out.
 func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
 	# Down the third street up to the box that starts at 1344, and east along the third street across to the one at 1440.
-	for row: Array in [[Vector2(1048, 1230), Vector2.DOWN, 1344.0, true], [Vector2(1320, 1008), Vector2.RIGHT, 1440.0, false]]:
+	for row: Array in [[Vector2(1053, 1230), Vector2.DOWN, 1344.0, true], [Vector2(1320, 1003), Vector2.RIGHT, 1440.0, false]]:
 		var start: Vector2 = row[0]
 		var way: Vector2 = row[1]
 		var edge: float = row[2]
@@ -358,15 +358,15 @@ func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
 
 ## Where a car comes to the junction of the third street up and the fourth across from, by the way it drives: four tiles
 ## short of the box, in its lane.
-const COMES_FROM: Dictionary[Vector2, Vector2] = {Vector2.DOWN: Vector2(1048, 1216), Vector2.UP: Vector2(1096, 1664),
-		Vector2.RIGHT: Vector2(832, 1456), Vector2.LEFT: Vector2(1312, 1424)}
+const COMES_FROM: Dictionary[Vector2, Vector2] = {Vector2.DOWN: Vector2(1053, 1216), Vector2.UP: Vector2(1091, 1664),
+		Vector2.RIGHT: Vector2(832, 1451), Vector2.LEFT: Vector2(1312, 1429)}
 
 ## **From every way into a junction a car turns into each arm, onto the lane that drives that way**, the far one over a
 ## road three tiles wide included.
 func _test_a_car_turns_into_each_arm(t: TestRunner) -> void:
-	# Where each lane out of the junction runs: down 1048, up 1096, west 1424, east 1456.
-	var lines: Dictionary[Vector2, float] = {Vector2.DOWN: 1048.0, Vector2.UP: 1096.0, Vector2.LEFT: 1424.0,
-			Vector2.RIGHT: 1456.0}
+	# Where each lane out of the junction runs: down 1053, up 1091, west 1429, east 1451.
+	var lines: Dictionary[Vector2, float] = {Vector2.DOWN: 1053.0, Vector2.UP: 1091.0, Vector2.LEFT: 1429.0,
+			Vector2.RIGHT: 1451.0}
 	for way: Vector2 in ARMS:
 		for out: Vector2 in ARMS:
 			if out == way or out == -way:
@@ -379,8 +379,8 @@ func _test_a_car_turns_into_each_arm(t: TestRunner) -> void:
 
 ## With every arm shut a car turns round in the box, into the lane back.
 func _test_a_car_turns_round_in_the_box(t: TestRunner) -> void:
-	var back: Dictionary[Vector2, float] = {Vector2.DOWN: 1096.0, Vector2.UP: 1048.0, Vector2.RIGHT: 1424.0,
-			Vector2.LEFT: 1456.0}
+	var back: Dictionary[Vector2, float] = {Vector2.DOWN: 1091.0, Vector2.UP: 1053.0, Vector2.RIGHT: 1429.0,
+			Vector2.LEFT: 1451.0}
 	for way: Vector2 in ARMS:
 		var stands := turned_out_by(t, _map(), COMES_FROM[way], way, [])
 		var across := stands[0].x if way.x == 0.0 else stands[0].y
@@ -397,9 +397,9 @@ func _test_a_car_in_the_box_drives_on_past_a_booked_landing(t: TestRunner) -> vo
 	map.hold_segment(ARMS[Vector2.DOWN], HeldStreets.Why.SEAL)
 	map.obstruct_tiles(1, [Vector2i(39, 45)] as Array[Vector2i])
 	var crowd := a_crowd(t, map)
-	var turner := a_car_at(crowd, Vector2(1048, 1216), Vector2.DOWN)
+	var turner := a_car_at(crowd, Vector2(1053, 1216), Vector2.DOWN)
 	# Going west in the lane the turn joins, in the box when the turn is booked and short of the spot, 1024.
-	var crossing := a_car_at(crowd, Vector2(1240, 1424), Vector2.LEFT)
+	var crossing := a_car_at(crowd, Vector2(1240, 1429), Vector2.LEFT)
 	var booked_at := INF
 	var turned := false
 	for frame in 480:

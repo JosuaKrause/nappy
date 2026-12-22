@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## **A turn is a path, not a swap.** Changing the axis and the lane in one frame carries a car
 ## sideways across a carriageway and points it somewhere it has never travelled, so everything that
-## reads the heading on that frame — the strike box, the horn, the shadow, the picture — reads
+## reads the heading on that frame — its ground, the horn, the shadow, the picture — reads
 ## something untrue. One circular arc is the whole of the alternative: tangent to the lane the car
 ## is in where it starts and tangent to the lane it is joining where it ends, so position and
 ## heading are continuous by construction and the exit lane is landed on exactly rather than
@@ -227,24 +227,23 @@ func _tangent_seen_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
 	return _ground.seen(Vector2(-sin(angle), cos(angle)) * _spin)
 
-## **How far a car on this turn goes, from where it has got to on the arc, before its box `half_width` either side of
-## its line (`CarStrike.covers()`) first covers somebody standing at `here`**, or `INF` for not within `within` px:
-## round the rest of the arc, the box asked at each px of it, and then straight on down the line of the lane it lands
-## in, which it steers onto from wherever its arc ends (`CarStrike.straight_on_until()`). Measured as the car's wheels
-## roll it, which is what its speed covers. What a car committed to a turn stands for her by, at the strike's width,
-## and sounds its horn by, at its horn's band (`CarStrategy._way_to()`): the arc carries its box sideways off its old
-## line, over somebody beside it on the side it swings to and off somebody on it further on.
-func covered_after(here: Vector2, within: float, half_width: float) -> float:
+## **How far a car on this turn goes, from where it has got to on the arc, before the front or side of its ground
+## (`touch`) comes within `within` px of `her`**, or `INF` for not in `way` px: round the rest of the arc, asked at each
+## px of it, and then straight on down the line of the lane it lands in, which it steers onto from wherever its arc ends
+## (`VehicleTouch.straight_on_until()`). Measured as the car's wheels roll it, which is what its speed covers. What a car
+## committed to a turn stands for her by, and sounds its horn by (`CarStrategy._way_to()`): the arc carries its side
+## over somebody beside its old line and off somebody further on along it.
+func touches_after(touch: VehicleTouch, her: HerGround, way: float, within: float) -> float:
 	var at := _travelled
-	while at < length() and at - _travelled <= within:
-		if CarStrike.covers(point_at(at), heading_at(at), here, half_width):
+	while at < length() and at - _travelled <= way:
+		if touch.straight_on_until(point_at(at), heading_at(at), her, within) <= 0.0:
 			return at - _travelled
 		at += 1.0
-	var heading := heading_at(length())
 	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
-	var on := CarStrike.straight_on_until((here - point_at(length())).dot(heading),
-			(here.x if exit_vertical else here.y) - line, half_width)
-	return length() - _travelled + on if length() - _travelled + on <= within else INF
+	var lands := point_at(length())
+	lands = Vector2(line, lands.y) if exit_vertical else Vector2(lands.x, line)
+	var whole := length() - _travelled + touch.straight_on_until(lands, heading_at(length()), her, within)
+	return whole if whole <= way else INF
 
 ## Where the car ends up along the corridor it is joining, as that lane's own queue position — what
 ## a turn has to reserve, since a turn is a placement into somebody else's queue.
@@ -276,7 +275,7 @@ func tighten_to(along: float, cross: float) -> bool:
 ## seen, on the `ground` the cars' pictures show (`GroundRule.drawn()`).
 ##
 ## The furthest a corner of the swept body gets from the entry point over the whole half turn, the body
-## being the strike box as it is seen at every heading: about a car's own length, longer on a street running
+## being the car's body as it is seen at every heading: about a car's own length, longer on a street running
 ## across the screen, where the half circle is seen at its full depth. **A car has to stop this far short of a
 ## barrier to have anywhere to turn round in**, which is why the brake aims at that point rather than at the
 ## barrier.

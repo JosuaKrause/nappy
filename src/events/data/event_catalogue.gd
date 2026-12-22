@@ -1200,7 +1200,7 @@ func _fire_truck() -> EventDef:
 	# **The body is the drawing's ground contact**: 58px long (`fire_engine.svg`, x 2 to 60, bumper
 	# to bumper) and 26px wide (`fire_engine_front.svg`, x 4 to 30, flank to flank), a capsule laid
 	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
-	# lethal only in front of it while it drives its route, and solid and harmless once it has
+	# lethal at its front and its side while it drives, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
 	row.vehicle(VehicleSpec.driving())
 	# Its field stays a point's, priced from its centre: the body is not a reason for the street
@@ -2059,8 +2059,8 @@ func _charging_dog() -> EventDef:
 ## planning around it.
 ##
 ## **A car, solid and lethal the way a car is** (`EventDef.drives()`; inbox #648 in leafy-puffin):
-## she walks round its body whether it drives or stands, and it ends the day only in front of it,
-## while it drives its route, with her on the carriageway.
+## she walks round its body whether it drives or stands, and its front and its side end the day
+## while it moves.
 ##
 ## **The patrol rung of the resistance's ladder.** Its hunt is `HuntSpec.pressing()`: with
 ## `RunState.resistance().progress()`, more of them and louder, and past
@@ -2852,10 +2852,16 @@ func _night_raid() -> EventDef:
 func _military_convoy() -> EventDef:
 	var row := _draft("military_convoy")
 	row.look(LookSpec.of(EventDef.Look.ARMY_TRUCK))
-	row.body(BodySpec.footprint(GroundShape.point(26.0)).walked_round().going_on())
+	# **The body is its drawn ground contact**: 52px long, bumper to bumper, and 26px wide (`army_truck_front.svg`, x 4 to
+	# 30, flank to flank), a capsule laid along its heading like every other vehicle's. It is lethal at its front and
+	# its side while it moves, and solid at its back and wherever it stands (`VehicleTouch`; "new car rule should apply
+	# generally", inbox #2583 in plush-magpie).
+	row.vehicle(VehicleSpec.driving())
+	row.body(BodySpec.footprint(GroundShape.segment(13.0, 13.0)).walked_round().going_on())
 	row.from_day(13)
 	row.ground([GameEnums.TileType.ROAD])
-	row.field(FieldSpec.of(22.0, 76.0, 300.0))
+	# Its field stays a point's, priced from its centre, so what a truck costs her on a pass is what it was.
+	row.field(FieldSpec.of(22.0, 76.0, 300.0).from_its_centre())
 	# As a place the day planned, faster than a walk, so the escape distance is the forward reach:
 	# `outer radius · Field.scale(e)` at 120px/s (e = 0.24) is 395px, 4.29s, plus the row's margin.
 	# Day 13's column is this row warned first (`EventSpawner.as_warned()`): that copy's badge alone
@@ -2870,8 +2876,8 @@ func _military_convoy() -> EventDef:
 	# are this row too, handed to the director by its plan (`DaySpec.hands_the_director()`).
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 1)
-	# **Thought**: keep away only: never timed and never crossed for (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().called(&"convoy"))
+	# **Thought**: none: it drives, and its horn and the mark over her warn of it, as every vehicle's do.
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## The widest hard seal: placed every morning from act IV on across a street off the day's route

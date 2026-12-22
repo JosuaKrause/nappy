@@ -227,6 +227,33 @@ func _build_rim() -> EntityHalo:
 	add_child(halo)
 	return halo
 
+## Its body where she could walk into it (`stand_in_her_way()`), null until she is first near.
+var _wall: StaticBody2D
+
+## **Its ground is solid to her from now on, or not**, turned along its heading: a car near her is a body she cannot
+## enter, and only she meets it. A car nobody is near has none, since a body moved every tick for nobody is a cost.
+func stand_in_her_way(now: bool) -> void:
+	if not now:
+		if _wall:
+			_wall.collision_layer = 0
+		return
+	if _wall == null:
+		var collision := CollisionShape2D.new()
+		collision.name = "Shape"
+		collision.shape = shape().collision_shape()
+		# A capsule stands upright; its ground lies along its heading.
+		collision.rotation = -PI * 0.5
+		_wall = StaticBody2D.new()
+		_wall.name = "Wall"
+		_wall.collision_mask = 0
+		_wall.add_child(collision)
+		# Turned before it is in the world: the engine takes a turn over only at the tick's end, and a body put in
+		# across the street would push her off for that tick.
+		_wall.rotation = heading().angle()
+		add_child(_wall)
+	_wall.collision_layer = 1
+	_wall.rotation = heading().angle()
+
 ## This car has hit another one in a junction. It stops dead and sounds off, and then pulls away
 ## again on its own — `_cruise` is untouched, so recovery is the ordinary acceleration.
 ##
@@ -383,8 +410,8 @@ func _draw() -> void:
 ## proximity gate is marked all the same: a car whose lane she is standing in is projected into
 ## her, on its current course, whether or not it has honked yet.
 ##
-## Doubled and in `MARK_LETHAL` exactly when `mood().will_be_lethal()` says the strike box
-## reaches her, because a car is exactly as lethal as a lethal event and being told apart by
+## Doubled and in `MARK_LETHAL` exactly when `mood().will_be_lethal()` says the car's front
+## or side reaches her, because a car is exactly as lethal as a lethal event and being told apart by
 ## hue is what the doubling exists to avoid. **Breathes with the horn's own decay while one is running** —
 ## the one thing a ring does that a discrete symbol does not get for free — and holds full size
 ## the rest of the time, since a projected approach with no jolt running has no envelope of its

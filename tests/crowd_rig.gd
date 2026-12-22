@@ -73,11 +73,10 @@ const PARTS := {
 		"_test_a_car_can_always_stop_for_a_zebra_it_can_see",
 		"_test_the_horn_watches_further_than_the_strike_does",
 		"_test_every_car_drives_on_its_own_right",
-		"_test_the_strike_box_never_crosses_the_kerb",
+		"_test_a_car_in_its_lane_touches_nobody_on_the_sidewalk",
 		"_test_the_car_picture_agrees_with_its_strike_box",
 		"_test_a_bump_costs_and_one_of_them_is_survivable",
 		"_test_walking_into_somebody_displaces_and_startles_them",
-		"_test_a_car_strikes_what_is_in_front_of_it_and_nothing_else",
 		"_test_the_car_that_struck_her_is_known_in_the_call_that_ends_the_day",
 		"_test_traffic_gives_way_at_a_crossing",
 	],
@@ -699,20 +698,26 @@ func _test_every_car_drives_on_its_own_right(t: TestRunner) -> void:
 				% agent.global_position)
 	t.check(checked > 0, "and the day actually had cars on it")
 
-## The one geometric mistake that would make the lethal car unfair: a box wide enough to
-## reach over the kerb kills people who never stepped off it, and from the outside that is
-## indistinguishable from a bug in the pavement.
-func _test_the_strike_box_never_crosses_the_kerb(t: TestRunner) -> void:
-	# The far edge of a car in its own lane, measured from the middle of the carriageway.
-	var reach := Tuning.TILE_SIZE * 0.5 + Tuning.CAR_STRIKE_HALF_WIDTH
-	t.check(reach < Lattices.widest_road_px() * 0.5,
-			"a car's strike box stops %.0fpx short of the kerb"
-			% [Lattices.widest_road_px() * 0.5 - reach])
+## **A car in its lane passes the curb further off than her body reaches past her middle**, on each street: one that
+## did not would end the day of somebody whose middle is on the sidewalk, since the rule has no exception for it
+## (`VehicleTouch`).
+func _test_a_car_in_its_lane_touches_nobody_on_the_sidewalk(t: TestRunner) -> void:
+	var car := CrowdAgent.new(CrowdAgent.Kind.CAR)
+	var car_reaches := car.lane().strategy().ground_shape().rounding_radius()
+	car.free()
+	for vertical: bool in [true, false]:
+		var section := Lattices.game().streets(vertical)
+		for offset in section.road_lanes():
+			var lane := section.lane(offset)
+			var curb := section.sidewalk_px() if lane.curb_side() < 0.0 else section.sidewalk_px() + section.road_px()
+			t.check(absf(lane.line() - curb) - car_reaches >= Tuning.PLAYER_BODY_RADIUS - 0.001,
+					"a car on a street running %s passes the curb %.1fpx off, her body reaches %.0f"
+					% ["up" if vertical else "across", absf(lane.line() - curb) - car_reaches, Tuning.PLAYER_BODY_RADIUS])
 
 ## A car's picture is a standing elevation rather than a top-down one, so its own canvas has to be
 ## anchored at the point on it that is the car's actual ground contact — the drawn content's bottom
 ## edge on the strike box's own southernmost point, which is `CarLook.body_anchor()`'s one
-## rule for all five views. This pins the two cardinal cases against `CarStrike`'s box, the
+## rule for all five views. This pins the two cardinal cases against the car's body, the
 ## shadow and the field, all of which are centred on the node and rotated onto the heading;
 ## `tests/test_car_views.gd` pins the same property for every sector, diagonals included, and pins
 ## that it does not jump at a sector boundary. Sampled the same way `Sprites.draw_standing` itself
@@ -910,30 +915,6 @@ func _test_walking_into_somebody_displaces_and_startles_them(t: TestRunner) -> v
 	# touched, was not pushed across and was announced to nobody.
 	t.check(not other.is_touched() and absf(other.global_position.x - other_from.x) < 1.0,
 			"passing somebody wide is free, which is what makes it a choice")
-
-## The lethal half. Checked directly rather than by walking a player into traffic, because the
-## interesting cases are the ones that must *not* fire.
-func _test_a_car_strikes_what_is_in_front_of_it_and_nothing_else(t: TestRunner) -> void:
-	RunCity.crowd(_city).use_focus(null)
-	RunCity.crowd(_city).start_day(1, _rng(1))
-	var car := _first_of(CrowdAgent.Kind.CAR)
-	t.check(car != null, "there is traffic on the roads")
-	if not car:
-		return
-	var forward := car.heading()
-	var across := Vector2(-forward.y, forward.x)
-	var at := car.global_position
-
-	var driving := car.speed()
-	t.check(CarStrike.hits(at, forward, driving, at), "standing where the car is ends the day")
-	t.check(not CarStrike.hits(at, forward, driving, at + forward * (Tuning.CAR_STRIKE_HALF_LENGTH + 4.0)),
-			"standing beyond its bumper does not")
-	t.check(not CarStrike.hits(at, forward, driving, at + across * (Tuning.CAR_STRIKE_HALF_WIDTH + 4.0)),
-			"and neither does standing beside it")
-
-	# A car halted at a zebra is scenery. Walking into one must never end the day, or giving
-	# way would be a trap rather than a courtesy.
-	t.check(not CarStrike.hits(at, forward, 0.0, at), "a car that has stopped cannot run anybody over")
 
 ## The strike ends the day in one synchronous call (`hard_fail_triggered`), and whoever ends the day
 ## asks the crowd which car it was in that call (`Crowd.car_that_struck_her()`), so a car is

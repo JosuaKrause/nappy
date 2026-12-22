@@ -29,7 +29,7 @@ func _told() -> WhereSheIs:
 func _test_a_handle_answers_the_whole_word_told_so_far(t: TestRunner) -> void:
 	var handle := _told().handle_for_an_event()
 	t.check(handle.at() == HER, "a handle made after the tick's word knows where she stands")
-	t.check(handle.pram_at() == PRAM, "and where her pram is")
+	t.check(handle.ground().circles()[1] == Vector3(PRAM.x, PRAM.y, Stroller.PRAM_BODY_RADIUS), "and where her pram is")
 	t.check(handle.view() == _seen, "and what she can see")
 	t.check(handle.is_running(), "and that she runs")
 	t.check(not handle.baby_is_awake(), "and that the baby sleeps")
@@ -44,7 +44,7 @@ func _test_a_handle_follows_the_words_after(t: TestRunner) -> void:
 
 func _test_a_handle_answers_nowhere_before_any_word(t: TestRunner) -> void:
 	var handle := WhereSheIs.nowhere().handle_for_an_event()
-	t.check(handle.at() == Vector2.INF and handle.pram_at() == Vector2.INF
+	t.check(handle.at() == Vector2.INF and handle.ground() == null
 			and handle.view() == null and not handle.is_running()
 			and handle.baby_is_awake() and not handle.is_held_at_a_door(),
 			"a handle before any word is told answers nowhere on all six facts")
@@ -55,7 +55,7 @@ func _test_a_forgotten_word_is_nowhere_for_every_handle(t: TestRunner) -> void:
 	word.forget()
 	var after := word.handle_for_an_event()
 	for handle: WhereSheIs in [before, after]:
-		t.check(handle.at() == Vector2.INF and handle.pram_at() == Vector2.INF
+		t.check(handle.at() == Vector2.INF and handle.ground() == null
 				and handle.view() == null and not handle.is_running()
 				and handle.baby_is_awake() and not handle.is_held_at_a_door(),
 				"after the walk's word is forgotten a handle answers nowhere on all six facts")

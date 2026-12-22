@@ -75,9 +75,8 @@ var _strategy: LaneStrategy
 ## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
 ## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
 ## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
-## shape. There is no body for either. It is the ground a car takes up, not what it hits:
-## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
+## shape. A car near her also has a body of it (`CrowdAgent.stand_in_her_way()`), and touching that ground is what
+## stops her or ends the day (`VehicleTouch`).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
@@ -122,6 +121,8 @@ var _held_back := false
 ## physics frame by `Crowd` for the cars near the player and read here: an agent has no
 ## business knowing who the player is, but it does have to decide whether to stop.
 var pedestrian_ahead := Vector2.INF
+## Whether that somebody is on the road or walks to it, as against standing at the curb.
+var pedestrian_steps_out := false
 
 ## Clear road to the back of the car in front, in px, or INF when there is nobody ahead.
 ## Written once per physics frame by `Crowd`, for the same reason `pedestrian_ahead` is: the
@@ -318,6 +319,9 @@ class Lane:
 
 	func pedestrian_ahead() -> Vector2:
 		return _of.pedestrian_ahead
+
+	func pedestrian_steps_out() -> bool:
+		return _of.pedestrian_steps_out
 
 	func junction_hold() -> float:
 		return _of.junction_hold
@@ -522,12 +526,14 @@ class Lane:
 	func find_no_gate_to_hold_at() -> void:
 		_of.gate_hold = INF
 
-	## The crowd found somebody standing at `at`, near enough to its road to watch
+	## The crowd found somebody at `at` who wants to cross its road (`CrosswalkWish`), near enough to watch
 	## (`Crowd._meet_the_player()`).
-	func see_a_pedestrian_at(at: Vector2) -> void:
+	## `steps_out` is whether she is on the road or walks to it, as against standing at the curb.
+	func see_a_pedestrian_at(at: Vector2, steps_out := true) -> void:
 		_of.pedestrian_ahead = at
+		_of.pedestrian_steps_out = steps_out
 
-	## The crowd found nobody near enough to its road to watch.
+	## The crowd found nobody near enough who wants to cross its road.
 	func see_no_pedestrian() -> void:
 		_of.pedestrian_ahead = Vector2.INF
 
@@ -1125,7 +1131,7 @@ func distance_to_junction() -> float:
 ## Cardinal while an agent is following a lane, and the tangent of its own arc while a car is in a
 ## turn — so it sweeps through the diagonals over the length of the manoeuvre rather than switching
 ## from one axis to the other between two frames. Everything that asks which way a car is pointing
-## goes through this one answer: the lethal strike box and the horn (`Crowd._strike`, `Crowd._horn`),
+## goes through this one answer: what touching the car does and the horn (`Crowd._strike`, `Crowd._horn`),
 ## right of way at a box, the gate's own along/across projection, the shadow and the picture. A turn
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.

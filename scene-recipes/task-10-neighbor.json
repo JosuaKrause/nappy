@@ -20,7 +20,7 @@
       {"at":[3024,6258],"kind":"uniform"}
     ],
     "actors": [
-      {"name":"car_1","kind":"car","at":[2608,5055.84],"direction":"north","speed":180.4859},
+      {"name":"car_1","kind":"car","at":[2603,5055.84],"direction":"north","speed":180.4859},
       {"name":"walker_1","kind":"walker","at":[2500,5043.83],"direction":"north","speed":52.3623},
       {"name":"walker_2","kind":"walker","at":[2500,5094.99],"direction":"south","speed":72.5562},
       {"name":"walker_3","kind":"walker","at":[2500,5770.95],"direction":"south","speed":62.1091},

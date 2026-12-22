@@ -266,15 +266,37 @@ func blocked_by_a_figure() -> bool:
 func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 	pass
 
-## **The crowd found her on the road** (`Crowd._horn()`), `_ahead` px ahead of its centre and `_across` px to the side
-## of its line (toward `Vector2(-heading.y, heading.x)`, and less than nothing the other way), where her road's horn
-## is `_seconds` long: told before it is asked whether it sounds its horn, for a kind that answers to her by what it
-## does next. Nothing, for a kind that does not.
-func find_her_ahead(_ahead: float, _across: float, _seconds: float) -> void:
+## **The crowd found her near it** (`Crowd._meet_the_player()`), standing on `_her` ground, where her road's horn is
+## `_seconds` long, on the road herself or off it: told before it is asked whether it sounds its horn, for a kind that
+## answers to her by what it does next. Nothing, for a kind that does not.
+func find_her(_her: HerGround, _seconds: float, _on_the_road: bool) -> void:
 	pass
 
+## Whether touching it where `_her` ground is ends the day: never, for a kind that is no vehicle.
+func runs_into(_her: HerGround) -> bool:
+	return false
+
+## Whether it ends the day within `_seconds` on its course now, `_her` ground staying where it is: never, for a kind
+## that is no vehicle.
+func will_run_into(_her: HerGround, _seconds: float) -> bool:
+	return false
+
+## The crowd found her level with a crosswalk over this agent's street, on `_her` ground and going at `_going`;
+## `_steps_out` is whether she is on the road or walks to it. Nothing, for a kind that is no danger to her.
+func pass_her_at_a_crosswalk(_her: HerGround, _going: Vector2, _steps_out: bool) -> void:
+	pass
+
+## Whether it can go past `_her` where she stands: always, for a kind that is no danger to her.
+func can_pass(_her: HerGround) -> bool:
+	return true
+
+## Whether it stops for her at a crosswalk no further along than `_ahead` px in front of its nose: never, for a kind that
+## gives nobody way there.
+func stands_for_her_within(_ahead: float) -> bool:
+	return false
+
 ## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
-## (`find_her_ahead()`): never, for a kind with no horn.
+## (`find_her()`): never, for a kind with no horn.
 func sounds_its_horn_at(_seconds: float) -> bool:
 	return false
 

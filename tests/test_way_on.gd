@@ -237,8 +237,8 @@ func _test_the_days_rule_asks_a_live_leg_and_not_a_leaving_one(t: TestRunner) ->
 			"and a leaving one goes straight on, the day not asked (%s)" % leaving)
 
 ## A car may drive a stretch of plain carriageway, and not over a precinct's paving, over a street a
-## calm zone absorbed (park ground, which the convoy's mover, a figure's, would cross, so only
-## `is_carriageway()` refuses it), into a closure, off the map or past a body.
+## calm zone absorbed (park ground from curb to curb, so no lane goes round it), into a closure, off the map or past a
+## body.
 func _test_what_a_car_may_drive(t: TestRunner) -> void:
 	var south := _lane(0, Vector2i.DOWN)
 	var leg := PackedVector2Array([Vector2(south, 7.5 * TILE), Vector2(south, 12.5 * TILE)])
@@ -248,10 +248,10 @@ func _test_what_a_car_may_drive(t: TestRunner) -> void:
 	StreetLayout.lay(paved)
 	t.check(_way_on(paved).driven(_patrol, leg).is_empty(), "a precinct's paving is not")
 	var park := _lattice()
-	park.fill_rect(Rect2i(Vector2i(int(south / TILE), 10), Vector2i.ONE), GameEnums.TileType.PARK)
+	park.fill_rect(Rect2i(0, 10, 6, 1), GameEnums.TileType.PARK)
 	var convoy := Shipped.rows().by_id("military_convoy").as_sent_ahead()
-	t.check(_way_on(_lattice()).driven(convoy, leg) == leg
-			and _way_on(park).driven(convoy, leg).is_empty(), "nor a street a park took")
+	t.check(_way_on(_lattice()).driven(convoy, leg) == leg, "and an army truck's")
+	t.check(_way_on(park).driven(convoy, leg).is_empty(), "and a street a park took is neither's")
 	var closed := _lattice()
 	closed.close_streets([FakeClosure.over_set({Vector2i(int(south / TILE), 10): true,
 			Vector2i(int(_lane(0, Vector2i.UP) / TILE), 10): true})] as Array[RoadClosure])
@@ -294,13 +294,13 @@ func _test_a_car_drives_round_a_body_in_its_lane(t: TestRunner) -> void:
 	t.check(way_on.driven(_patrol, leg).is_empty(), "and none with the other lane taken beside it")
 
 ## **On a road three tiles wide the way round is the other lane and not the tile beside**: down the first street up,
-## whose lanes run along 88 and 136 from tile 2 and tile 4, round a body on tile 2, and round one that stands on the
+## whose lanes run along 93 and 131 from tile 2 and tile 4, round a body on tile 2, and round one that stands on the
 ## middle tile alone with its own middle in the lane (a disc of 12 at 102). With tile 4 taken too, or with the two
 ## lanes closed and the middle tile open, there is none: the middle tile is nobody's lane.
 func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
-	var leg := PackedVector2Array([Vector2(88, 7.5 * TILE), Vector2(88, 12.5 * TILE)])
-	var round := PackedVector2Array([leg[0], Vector2(88, 9.0 * TILE), Vector2(136, 10.0 * TILE),
-			Vector2(136, 11.0 * TILE), Vector2(88, 12.0 * TILE), leg[1]])
+	var leg := PackedVector2Array([Vector2(93, 7.5 * TILE), Vector2(93, 12.5 * TILE)])
+	var round := PackedVector2Array([leg[0], Vector2(93, 9.0 * TILE), Vector2(131, 10.0 * TILE),
+			Vector2(131, 11.0 * TILE), Vector2(93, 12.0 * TILE), leg[1]])
 	var map := _seven_up_six_across()
 	t.check(_way_on(map).driven(_patrol, leg) == leg, "fixture: the lane is open")
 	map.obstruct_tiles(1, [Vector2i(2, 10)] as Array[Vector2i])
@@ -329,11 +329,11 @@ func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
 ## far lane.
 func _test_a_corner_is_the_turn_the_crowds_cars_take(t: TestRunner) -> void:
 	for row: Array in [
-			[_six_each_way(), Vector2.DOWN, Vector2.LEFT, Vector2(528, 517.712), Vector2(512, 528)],
-			[_six_each_way(), Vector2.DOWN, Vector2.RIGHT, Vector2(528, 545.854), Vector2(550, 560)],
-			[_six_each_way(), Vector2.RIGHT, Vector2.UP, Vector2(538, 560), Vector2(560, 545.854)],
-			[_seven_up_six_across(), Vector2.DOWN, Vector2.LEFT, Vector2(568, 512.568), Vector2(544, 528)],
-			[_seven_up_six_across(), Vector2.RIGHT, Vector2.UP, Vector2(581.785, 560), Vector2(616, 538)]]:
+			[_six_each_way(), Vector2.DOWN, Vector2.LEFT, Vector2(533, 519.497), Vector2(512, 533)],
+			[_six_each_way(), Vector2.DOWN, Vector2.RIGHT, Vector2(533, 544.069), Vector2(550, 555)],
+			[_six_each_way(), Vector2.RIGHT, Vector2.UP, Vector2(538, 555), Vector2(555, 544.069)],
+			[_seven_up_six_across(), Vector2.DOWN, Vector2.LEFT, Vector2(573, 514.353), Vector2(544, 533)],
+			[_seven_up_six_across(), Vector2.RIGHT, Vector2.UP, Vector2(584.561, 555), Vector2(611, 538)]]:
 		var leg := _round_the_second_box(row[0], row[1], row[2])
 		t.check(leg.size() > 4 and leg[1].distance_to(row[3]) < 0.01 and leg[leg.size() - 2].distance_to(row[4]) < 0.01,
 				"driving %s and turning %s it leaves its lane at %s and has the other at %s: %s"

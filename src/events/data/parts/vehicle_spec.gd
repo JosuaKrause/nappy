@@ -1,10 +1,8 @@
 class_name VehicleSpec
 extends RefCounted
-## **A car: solid at its own `shape` in every state, and lethal only in front of it while it
-## drives.** *(azure-koala, inbox #601: "police cars don't have a hitbox"; leafy-puffin, inbox
-## #648, offered "solid in every state, lethal only in front while driving": "yes to the police car
-## hitbox".)* `police_patrol` and every copy of it carry one, and so does `fire_truck`
-## *(calm-kestrel, inbox #558: "Lethal driving, solid parked")*.
+## **A car: solid at its own `shape` in every state, and touching its front or its side while it moves ends the
+## day** *(inbox #2583 in plush-magpie: "new car rule should apply generally")*: the one rule of every vehicle
+## (`VehicleTouch`), the traffic's cars included. At its back, and while it stands, it stops her as a wall does.
 ##
 ## **These are the only bodies that move, and the spec answers the reason a moving thing is
 ## otherwise exempt from being solid** — a moving wall pins her. `EventInstance` never moves the
@@ -18,17 +16,15 @@ extends RefCounted
 ## of a director-sited body know nothing about it, and the body is `shape` itself, laid along the
 ## car's heading (`EventInstance.solid_axis()`).
 ##
-## **What kills is not the body**: a strike area ahead of the nose, only while it drives its route,
-## and only with her on the carriageway (`EventInstance.is_lethal_at()`) — a crowd car's own
-## contract, the painted carriageway she chooses to step onto and the warning of a horn
-## (`Tuning.car_horn_time()` of the road she stands on, in seconds of its travel) ahead of the strike
-## (`EventCarDriving.closes_on()`), which `tests/test_tuning_fairness.gd`'s traffic check holds against the time it takes to walk off the carriageway. It never ends the day: every rule
-## it drives — a route wall, a field kept clear, the doubled telegraph margin — is about a place
-## that ends the day, and this is a car on a road.
-
+## **It warns anybody standing in its way**, wherever it is created: a horn (`Tuning.car_horn_time()` of the road
+## she stands on, in seconds of its travel) before it would touch her (`EventCarDriving.closes_on()`), which
+## `tests/test_tuning_fairness.gd`'s traffic check holds against the time it takes to walk off the carriageway. Its row
+## does not end the day (`EventDef.ends_the_day()`): every rule that drives — a route wall, a field kept clear, the
+## doubled telegraph margin — is about a place that ends the day, and this is a car on a road.
+##
 ## **It holds no setting of its own**: its presence on a row is the car that drives. Whether its field is
 ## priced from its centre rather than from its body is the field's (`FieldSpec.from_its_centre()`,
-## `fire_truck` alone).
+## the fire truck and the army truck).
 
 ## A car that drives.
 static func driving() -> VehicleSpec:

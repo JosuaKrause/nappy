@@ -482,14 +482,14 @@ func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> vo
 						want, shut])
 
 ## **A body that stands in a lane of the road stands on the lane's line** (`StreetLane.line()`): on the player's street
-## running up, 32px from its curb, where the tile it is put on has its middle 22px from it; on one running across, on the
-## tile's own middle, 24px; and on the middle tile of a road three wide, which names no lane, where it is put.
+## running up, 37px from its curb, where the tile it is put on has its middle 22px from it; on one running across, 29px,
+## where the tile's middle is 24px from it; and on the middle tile of a road three wide, which names no lane, where it is put.
 func _test_a_body_in_the_road_stands_on_its_lanes_line(t: TestRunner) -> void:
 	var lattice := Lattices.the_players_streets()
 	var row := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id("lane_crater")
 	var map := SpanningStreets.map_of(lattice)
 	# Whether the street runs across, the tile across it, and the px from the street's low edge.
-	for case: Array in [[false, 2, 112.0], [false, 3, 144.0], [false, 4, 176.0], [true, 2, 96.0], [true, 3, 144.0]]:
+	for case: Array in [[false, 2, 117.0], [false, 3, 144.0], [false, 4, 171.0], [true, 2, 101.0], [true, 3, 139.0]]:
 		var horizontal: bool = case[0]
 		var offset: int = case[1]
 		var want: float = case[2]

@@ -1804,12 +1804,9 @@ func _bird_distance(bird: EventFlock.Bird, world_position: Vector2) -> float:
 ## them. Every other lethal row keeps the straight-line distance.
 ##
 ## **Cars that drive are the only rows lethal whose row does not end the day** (`ends_the_day()`
-## is false; `EventDef.drives()`): one strikes her in front of its nose while it drives its
-## route and she is on the carriageway, and nowhere else — not behind it, not beside it, not
-## while it stands (`EventCarDriving._is_driving()`). A body touching her is not enough, and not
-## needed: the strike reaches `EventCarDriving.PATROL_STRIKE_LEAD` of its travel past the touch,
-## so a car driving its nose into her strikes her rather than standing for her
-## (`EventCarDriving`). Its telegraph is not asked: its warning is a car's,
+## is false; `EventDef.drives()`): one ends the day where it touches her with its front or its
+## side while it moves, and nowhere else — not at its back and not while it stands
+## (`EventCarDriving.strikes()`, `VehicleTouch`). Its telegraph is not asked: its warning is a car's,
 ## `EventCarDriving.closes_on()`, not a field coming up to strength.
 func is_lethal_at(world_position: Vector2) -> bool:
 	if _composed.car():

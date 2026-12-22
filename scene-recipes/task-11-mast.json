@@ -13,8 +13,8 @@
     "task": {"mark":"mark"},
     "posters": [{"at":[4560,2514],"kind":"curfew"}],
     "actors": [
-      {"name":"car_1","kind":"car","at":[4368,2764.99],"direction":"south","speed":172.6716},
-      {"name":"car_2","kind":"car","at":[3911.81,3888],"direction":"east","speed":134.9993},
+      {"name":"car_1","kind":"car","at":[4373,2764.99],"direction":"south","speed":172.6716},
+      {"name":"car_2","kind":"car","at":[3911.81,3883],"direction":"east","speed":134.9993},
       {"name":"walker_1","kind":"walker","at":[4673.61,2506],"direction":"east","speed":71.8092},
       {"name":"walker_2","kind":"walker","at":[5084,2542.79],"direction":"north","speed":69.1051},
       {"name":"walker_3","kind":"walker","at":[4476,2964.81],"direction":"north","speed":48.7341},

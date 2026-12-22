@@ -75,7 +75,9 @@ re-rolls its position and finds bollards every time, so `LaneMover.setup()` pick
   leaves a symmetric arrival undecided and right-before-left alone deadlocks four cars in a ring; in
   that order there is at most one winner per box per frame. A light overrides the whole negotiation
   where there is one. **Right of way given to a car that is then held for room beyond the box holds
-  the crossing street at an empty box**, for as long as the queue beyond stands.
+  the crossing street at an empty box**, for as long as the queue beyond stands; so does right of way given to a
+  car that waits for her at a crosswalk, on either side of the box (`Crowd._waits_for_her_past_the_box()`,
+  `CarStrategy.stands_for_her_within()`).
 - **A car turning in a box holds the whole of it, on both axes, until it is out.** Its path crosses
   both arms and its tail is still in the way after its nose has left. It claims it from the moment
   the arc begins and not from the moment it commits: holding it for the length of an approach
@@ -179,7 +181,8 @@ known only by its tiles (`obstruct_tiles()`) shuts no walker lane, since it has 
 strip from.
 
 **A car's lane is half the road, whatever the road's width, so its line need not be a tile's
-middle** (`StreetLane`): on a road of 128px, three tiles, each lane is 64px and its line 32 from its curb.
+middle** (`StreetLane`): on a road of 128px, three tiles, each lane is 64px and its line 37 from its curb, 5 further than
+the lane's middle (`StreetLane.OFF_THE_CURB`), so that a car passes somebody at the curb's edge without touching them.
 So a body also writes down the lanes it shuts (`ShutLanes`): the ones **whose line it covers, and the
 one its own middle stands in**. A car asks one lookup, its own lane's tile on the layer of its
 street's direction (`Mover.in_a_lane()`), and a body may reach some way into a lane without shutting

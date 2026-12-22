@@ -1,4 +1,4 @@
-# A car that drives is a body that moves, and its strike is not the body
+# A car that drives is a body that moves
 
 Read this before touching `VehicleSpec`, `EventCarDriving`, `EventInvestigation`, the patrol
 car (`police_patrol` and every copy of it), the fire engine (`fire_truck`) or the unmarked van
@@ -9,27 +9,30 @@ for by **never moving into her**: every event's step is proposed, checked and th
 (`EventInstance.step()`), and a car's check is its own (`EventCarDriving.check()`): a step or turn
 that would bring the body into her or her pram is taken back, with whatever the step decided on that
 pose (the end of its route reached there), so the car stands for her until she is out of its way.
-Its `obstructs_within()` stays zero — it closes no ground — and its lethality is **a strike area ahead
-of its nose, only while it drives its route, only with her on the carriageway**, reaching
-`EventCarDriving.PATROL_STRIKE_LEAD` past the touch so a car driving its nose into her strikes
-rather than stands.
+Its `obstructs_within()` stays zero — it closes no ground. **What touching it does is `VehicleTouch`'s**, the one rule of every
+vehicle (the **crowd-traffic** skill): its front and its side end the day while it moves, in whatever state it drives and on
+the sidewalk's edge as on the road; its back, and all of it while it stands, only stop her. A step into her is taken
+back and is that touch (`EventCarDriving.strikes()`), so no lead past the body is needed and none is written.
 
 ## It gives way where the crowd's cars do
 
 This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car
-gives way short of a zebra she is waiting at off the main road, and at a red light, so the zebra
+gives way short of a zebra she wants to cross at (`WhereSheIs.wants_to_cross_at()`, the crowd's own answer, `CrosswalkWish`) off the main road, and at a red light, so the zebra
 stays the safe way over, and **never inside a junction box**: for a zebra beyond the box it holds at
 the box's entry line, since a car standing there holds up the crossing street: the crowd's cars stop short of a standing event car in their lane (`CarStrategy.road_before_a_figure()`). **Decide that before the nose
 reaches the box**, from the box's own sight and wherever she waits along that zebra: a car that
 looks for the far zebra through the zebra's own sight circle (`Tuning.CAR_ZEBRA_SIGHT`) sees her
 standing out on its second tile only once its nose is in the box, counts itself committed, and
-stands there.
+stands there. One already in the box drives on past somebody who only stands at the curb, and **a car going past her at a
+crosswalk stands where it is on the tick she steps out in front of it**, on the paint too, or could be against its side
+within the next (`VehicleTouch.seconds_until_beside()`). **That stop is for the crosswalk it goes over alone**
+(`EventCarDriving._passes_her_at_her_crosswalk()`): asked without a reach, it stands a car wherever it is on her street,
+blocks away and inside junctions, for as long as she is on any crosswalk of it.
 
 ## Seven traps
 
-- **A strike stated over the touch alone never fires**, because the body stops her first — the
-  same switched-off kill as a lethal radius inside a body. The lead past the touch is what keeps it
-  live.
+- **A car that drives into her must say so before its step is taken back** (`EventCarDriving.check()`): the body is
+  held short of her, so a touch asked only of where it stands afterwards could miss the one it made.
 - **A car that has stood must not pull away into her.** It goes on standing while she is in its
   lane within its warning, so every strike comes after a whole horn (`Tuning.car_horn_time()`) of warning or from
   her stepping into a moving car's path — the crowd car's contract, the carriageway and the horn,
@@ -44,7 +47,7 @@ stands there.
 - **A car that parks where it arrives must not reach past where it parks.** Its warning, strike,
   doubled caret and standing for her are stated in seconds of its travel, and the fire engine's
   route ends at its kerb, so they end at the touch it would make parked
-  (`EventCarDriving.route_left()`), with no strike lead past it. Left uncut, they warn her past the
+  (`EventCarDriving.route_left()`). Left uncut, they warn her past the
   kerb of a strike the car cannot make, end the day as it parks short of her, and stand it off
   screen for her there.
 - **A heading change that newly brings her inside its warning's reach is refused like a step into

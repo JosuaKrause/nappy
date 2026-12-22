@@ -13,7 +13,7 @@
     "task": {"mark":"mark"},
     "posters": [],
     "actors": [
-      {"name":"car_1","kind":"car","at":[3679.11,2016],"direction":"east","speed":174.7845},
+      {"name":"car_1","kind":"car","at":[3679.11,2011],"direction":"east","speed":174.7845},
       {"name":"walker_1","kind":"walker","at":[3715.23,1882],"direction":"west","speed":65.4764},
       {"name":"walker_2","kind":"walker","at":[3821.46,2050],"direction":"east","speed":71.7361},
       {"name":"walker_3","kind":"walker","at":[3924,2120.44],"direction":"north","speed":60.555},

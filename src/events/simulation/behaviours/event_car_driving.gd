@@ -1,7 +1,7 @@
 class_name EventCarDriving
 extends EventBehaviour
 ## **A car that drives** (`EventDef.drives()`): a body that moves and never into her, standing for
-## her, giving way where the crowd's cars do, and a strike ahead of its nose while it drives. See
+## her, giving way where the crowd's cars do, and a strike at its front and its side while it moves. See
 ## `VehicleSpec` for why the body and the strike are separate things.
 ##
 ## **It is the check on its event's step** (`EventInstance.step()`, which proposes, checks, then
@@ -32,22 +32,20 @@ extends EventBehaviour
 ## `DRIVEN_CLEARANCE` and nearer than it already was is refused — the same "an agent already
 ## standing where it may not be is left alone" the crowd's own guard keeps.
 ##
-## **Driving its nose into her on the carriageway is the strike, not a stop.** The step is still
-## taken back — the body never goes into her — but a car that was driving its route does not stand
-## for her then: it is still driving, and with her inside the strike area (`_in_front()`, which
-## reaches `PATROL_STRIKE_LEAD` past the touch for exactly this) `strikes()` ends the day.
-## What it stands for is the rest — a flank or a corner turned into her, a pram poking over the
-## kerb, a car leaving.
+## **Driving into her is the strike, not a stop**, and so is her touching its front or its side while it moves, in
+## whatever state it drives and on the sidewalk's edge as on the road (`VehicleTouch`, the one rule of every vehicle).
+## The step into her is still taken back, so the body never goes into her, and `strikes()` ends the day. What it
+## stands for is a turn that would bring its flank or a corner into her.
 ##
-## **No strike without its full warning, unless she steps into a moving car's path.** Three more
+## **No strike without its full warning, unless she steps into a moving car's path.** Three
 ## refusals keep every other way of putting her in front of it out:
 ##
 ## - **A turn that newly puts her in front of it** within its warning's reach is refused, and the car
 ##   stands instead: a pacing car reversing at the end of its beat would otherwise turn a woman
 ##   standing behind a car driving away from her into one standing in front of it, struck with none
 ##   of the warning she is owed (minty-hedgehog).
-## - **A car that has stood drives on only once she is out of its way**: on its route it goes on
-##   standing while she is in its lane within its warning, so it never pulls away into her; one that
+## - **A car that has stood drives on only once she is out of its way**: it goes on standing while she
+##   touches it anywhere but at its back or is in its way within its warning, so it never pulls away into her; one that
 ##   stood for its men goes on standing while she is in its lane within the radius it stopped for
 ##   her at, which can reach past its warning (`stand_for_her()`).
 ## - **It gives way where the crowd's cars do** (`_room_to_its_line()`): short of a zebra she is
@@ -62,14 +60,9 @@ extends EventBehaviour
 ## **It saves nothing across a stream-out**: whether it stands is decided again every step, and a
 ## car comes into the world standing, streamed back in as when it is first made.
 
-## How far past the touch a patrol car's strike reaches ahead of its nose, in seconds of its own
-## travel (`EventDef.drives()`): a tenth of a second, 7px at the patrol's 74px/s. The strike has to
-## reach past the point where the car's body would first touch her, because the car never moves its
-## body into her — a step that would is refused — and a strike stated over the touch alone could
-## then never fire: a lethal reach a body stops her short of, which `EventDef.validate()` refuses for
-## a standing thing for the same reason. Seconds rather than pixels so a frame's step at any speed
-## the car drives at, down to ten frames a second, lands inside it.
-const PATROL_STRIKE_LEAD := 0.1
+## How much longer than the horn of her road a car's warning is, in seconds of its travel: a tick's step at any speed
+## it drives at, down to ten ticks a second, so that the horn is whole before the touch.
+const WARNS_EARLY_BY := 0.1
 
 ## How near the car's body may be moved to her and her pram, in px. Above zero so the car stops a
 ## hair short of the contact her own collision already rests at rather than on it.
@@ -94,6 +87,11 @@ var _line := INF
 var _left := INF
 var _warning := 0.0
 var _known := false
+## Whether its last step moved it, and whether that step was taken back because it drove into her.
+var _moves := false
+var _drove_into_her := false
+## What touching it does (`VehicleTouch`), of its row's ground; null for a row with none.
+var _touch: VehicleTouch
 var _ahead_before := false
 var _was_leaving := false
 ## How far past the touch, in px, a car that stood for its men goes on standing while she is in its
@@ -136,6 +134,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	_investigation = investigation
 	_move = move
 	_lights = lights
+	_touch = VehicleTouch.new(row.ground_shape()) if row.ground_shape() != null else null
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
 ## men (`EventInvestigation`), which pulls away only once she is out of its way. `within` is the
@@ -170,24 +169,28 @@ func note_the_pose() -> void:
 ## its route on the proposed pose. Answers whether the pose is kept; one taken back takes that end
 ## with it, and the event drops it. A finished event is not checked, and stands no longer.
 func check(ends_its_route: bool) -> bool:
+	_drove_into_her = false
 	if _figure.is_gone():
 		_standing = false
+		_moves = false
 		return true
 	var at := _move.stands_at()
 	var to := _move.steps_to()
 	var departing := _figure.heading()
 	var on_its_route := drives_its_route() and not ends_its_route
+	var sets_off := not ends_its_route and not to.is_equal_approx(at)
 	var now := gap_to_her(to, departing)
 	var into_her := now < DRIVEN_CLEARANCE and now < _was - 0.001
-	var in_its_way := _standing and on_its_route \
+	var in_its_way := _standing and sets_off \
 			and (_ahead_before or _stood_for_her_ahead(at))
-	var turns_onto_her := on_its_route and _known and not _ahead_before \
-			and not departing.is_equal_approx(_heading_was) \
+	var turns := not departing.is_equal_approx(_heading_was)
+	var turns_onto_her := sets_off and _known and not _ahead_before and turns \
 			and meets_her(to, departing, _where.at(), _warning)
 	var past_its_line := on_its_route and _line < INF \
 			and (to - at).dot(_heading_was) > maxf(_line, 0.0) + 0.001
 	if not (into_her or in_its_way or turns_onto_her or past_its_line):
 		_standing = false
+		_moves = not to.is_equal_approx(at)
 		_stands_for_her_within = 0.0
 		return true
 	_move.step_to(at)
@@ -199,10 +202,9 @@ func check(ends_its_route: bool) -> bool:
 			and gap_to_her(at, departing) >= minf(_was, DRIVEN_CLEARANCE) - 0.001:
 		facing = departing
 	_figure.take_back_its_step(facing, _travelled, _gait_phase)
-	var strikes_her := into_her and on_its_route and not _standing and not turns_onto_her \
-			and not past_its_line and meets_her(at, _heading_was, _where.at(),
-					short_of_its_stop(PATROL_STRIKE_LEAD, _left))
-	_standing = not strikes_her
+	_drove_into_her = into_her and not _standing and not turns and not past_its_line
+	_standing = not _drove_into_her
+	_moves = _drove_into_her
 	return false
 
 ## Whether she is in its lane ahead of it at `at`, within the radius it stopped for her at, when it
@@ -214,36 +216,20 @@ func _stood_for_her_ahead(at: Vector2) -> bool:
 	return meets_her(at, _heading_was, _where.at(),
 			short_of_its_stop(_stands_for_her_within / _course.speed(), _left))
 
-## **Whether it strikes her at `her` now**: driving, with her in front of its nose on the carriageway
-## within `PATROL_STRIKE_LEAD` of its travel past the touch, short of the end of a route it
-## stops at. What `EventInstance.is_lethal_at()` answers for a car.
+## **Whether it ends the day with her at `her` now**: it drove into her, or it moves and she touches its front or its
+## side (`VehicleTouch.ends_the_day()`). What `EventInstance.is_lethal_at()` answers for a car.
 func strikes(her: Vector2) -> bool:
-	return _is_driving() and meets_her(_figure.place(), _figure.heading(), her,
-			short_of_its_stop(PATROL_STRIKE_LEAD, route_left(_figure.travelled())))
+	if _drove_into_her:
+		return true
+	return _is_driving() and _touch.side_touched(_figure.place(), _figure.heading(), _ground_at(her)) \
+			== VehicleTouch.Touched.FRONT_OR_SIDE
 
-## **Whether it will strike her if she stays where she is**: driving now, and her in front of its
-## nose on the carriageway from some point of its next `Tuning.EXPECTED_IMPACT_HORIZON` straight
-## ahead, only as far as the line it gives way at and the end of a route it stops at. What
-## `EventExcitement.will_be_lethal()` answers for a car.
+## **Whether it will strike her if she stays where she is**: it moves, and she comes to its front or side within its
+## next `Tuning.EXPECTED_IMPACT_HORIZON` straight ahead, only as far as the line it gives way at and the end of a route
+## it stops at. What `EventExcitement.will_be_lethal()` answers for a car.
 func will_strike(her: Vector2) -> bool:
-	if not _is_driving():
-		return false
-	var speed: float = _course.speed()
-	var at := _figure.place()
-	var heading := _figure.heading()
-	var horizon := speed * Tuning.EXPECTED_IMPACT_HORIZON
-	var line := _room_to_its_line(at, heading)
-	if line < INF:
-		horizon = minf(horizon, maxf(line, 0.0))
-	var left := route_left(_figure.travelled())
-	horizon = minf(horizon, left)
-	var steps := ceili(horizon / (speed * 0.25))
-	for i in steps + 1:
-		var ahead := minf(float(i) * speed * 0.25, horizon)
-		if meets_her(at + heading * ahead, heading, her,
-				short_of_its_stop(PATROL_STRIKE_LEAD, left - ahead)):
-			return true
-	return false
+	return _is_driving() and meets_her(_figure.place(), _figure.heading(), her,
+			short_of_its_line(Tuning.EXPECTED_IMPACT_HORIZON))
 
 ## **How far the car's centre may still go before the line it gives way at**, the crowd car's own
 ## two lines: `INF` when there is none ahead, or once its nose is past it (the crowd's commit rule —
@@ -253,7 +239,7 @@ func will_strike(her: Vector2) -> bool:
 ##   (`TrafficSignals.green_for()`; amber is not green, as it is not for a crowd car): the nose stops
 ##   `Tuning.CAR_STOP_LINE_SETBACK` short of the junction box, where `Crowd._give_way_at_junctions()`
 ##   holds the crowd's cars.
-## - **A zebra she is waiting at**, on a street whose traffic gives way (not the main road, whose
+## - **A zebra she wants to cross at** (`WhereSheIs.wants_to_cross_at()`), on a street whose traffic gives way (not the main road, whose
 ##   crossings the light keeps), within `Tuning.CAR_ZEBRA_SIGHT` ahead, her within half a street of
 ##   the car's line and `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of the paint: the centre stops
 ##   `CAR_STOP_LINE_SETBACK` short of the paint's near edge (`GiveWay.stop_line()`, the crowd car's
@@ -288,7 +274,11 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 		var corridor := _map.lattice().streets(vertical).index_at_px(cross)
 		if GiveWay.is_red(_lights, GiveWay.junction_at(index, corridor, vertical), vertical):
 			room = minf(room, box_line)
-	var gives_way := GiveWay.owes_her_way(_map, vertical, at, _where.at())
+	var her := _where.wants_to_cross_at(vertical)
+	# Somebody at the curb with her stroller in its way is waited for as well: it could not go past her.
+	if her == Vector2.INF and _where.is_beside_a_crosswalk(vertical) and _cannot_pass_her(at, heading, Vector2.ZERO):
+		her = _where.at()
+	var gives_way := GiveWay.owes_her_way(_map, vertical, at, her)
 	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
 	# she is along it rather than within a sight circle: decided any later, the nose is already in
 	# the box and the car would stand there, short of that zebra — and nothing enters a box it
@@ -297,12 +287,11 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	# So from `CAR_JUNCTION_SIGHT` out, with her waiting at either tile of that zebra, it holds at the
 	# box's entry line, where a red light stops it.
 	if gives_way and within_sight_of_the_box \
-			and GiveWay.waits_past_the_box(_map, index, direction, cross, vertical,
-					_where.at()):
+			and GiveWay.waits_past_the_box(_map, index, direction, cross, vertical, her):
 		room = minf(room, box_line)
 	# The zebra she is waiting at.
-	if gives_way and at.distance_to(_where.at()) <= Tuning.CAR_ZEBRA_SIGHT:
-		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, _where.at())
+	if gives_way and at.distance_to(her) <= Tuning.CAR_ZEBRA_SIGHT:
+		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, her)
 		if edge < INF:
 			var to_the_paint := (edge - along) * direction
 			# A zebra on the far side of the box ahead would stand the car inside the box, where the
@@ -313,9 +302,31 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 			# waits at, which is a strike if she walks out in front of it (`strikes()`).
 			if to_the_box >= 0.0 and GiveWay.lies_past_the_box(edge, near, direction):
 				room = minf(room, box_line)
-			elif to_the_paint - nose >= 0.0:
+			# For somebody who only stands at the curb one already in the box drives on.
+			elif to_the_paint - nose >= 0.0 and (to_the_box >= 0.0 or _where.steps_out(vertical)):
 				room = minf(room, GiveWay.stop_line(to_the_paint))
+	# **She steps out in front of it or beside it as it goes past her**: it stands where it is, on the paint too, on the
+	# tick she walks to the road or could be in its way within the next, until its tail is past her, so no step off the
+	# curb of a crosswalk is into a car that drives on. One still coming to its line stands short of it where she comes
+	# along the road to meet it.
+	if _passes_her_at_her_crosswalk(at, heading, vertical) \
+			and (_where.steps_out(vertical) or _cannot_pass_her(at, heading, _where.going())):
+		var short_of_her := _touch.road_until_beside(at, heading, _where.ground()) - Tuning.RUN_SPEED * CarStrategy.NOTICES_WITHIN
+		room = 0.0 if room == INF else minf(room, maxf(0.0, short_of_her))
 	return room
+
+## **Whether the crosswalk she is at is the one this car goes over now**: from when its nose is within that crosswalk's
+## depth of her ground, on a street that gives way, until its tail is past her. It stands on the tick it needs to, so it
+## has no reason to look further: a crosswalk further on is the stop line's to answer.
+func _passes_her_at_her_crosswalk(at: Vector2, heading: Vector2, vertical: bool) -> bool:
+	return _where.is_beside_a_crosswalk(vertical) and GiveWay.owes_her_way(_map, vertical, at, _where.at()) \
+			and not _touch.is_past(at, heading, _where.ground()) \
+			and _touch.road_until_beside(at, heading, _where.ground()) <= _map.lattice().cross_streets(vertical).sidewalk_px()
+
+## Whether her ground could be in the way of a car at `at` along `heading` before it has stood, with her going at `going`
+## now (`VehicleTouch.seconds_until_beside()`).
+func _cannot_pass_her(at: Vector2, heading: Vector2, going: Vector2) -> bool:
+	return _touch.seconds_until_beside(at, heading, _where.ground(), going) <= CarStrategy.NOTICES_WITHIN
 
 ## `seconds` of the car's travel past the touch, cut to what it can cover before the line it gives
 ## way at (`_room_to_its_line()`) and before the end of a route it stops at (`route_left()`): a
@@ -326,14 +337,13 @@ func short_of_its_line(seconds: float) -> float:
 	var line := _room_to_its_line(_figure.place(), _figure.heading())
 	if line == INF or _course.speed() <= 0.0:
 		return cut
-	return minf(cut, PATROL_STRIKE_LEAD + maxf(line, 0.0) / _course.speed())
+	return minf(cut, maxf(line, 0.0) / _course.speed())
 
 ## **How far a car that stops where it arrives (`RouteSpec.parks_where_it_arrives()`, the fire
 ## engine at its kerb) has still to go along its route** once it has `travelled`, in px; `INF` for
 ## every other row, which drives on past the end of its route as it leaves. The kerb is a place it
 ## stops, like a line it gives way at, but with nothing past it: where it parks it is not driving,
-## so its warning, its strike and its standing for her end at the touch it would make there, without
-## `PATROL_STRIKE_LEAD` past it. Uncut, an engine parking 7-17px short of her ended the day, and one
+## so its warning and its standing for her end at the touch it would make there. Uncut, an engine parking 7-17px short of her ended the day, and one
 ## created with her past its kerb stood off screen for as long as she stayed there.
 func route_left(travelled: float) -> float:
 	if not _course.parks_where_it_arrives() or _course.paces_a_beat() or _figure.walks().size() < 2:
@@ -358,22 +368,13 @@ func turn_the_body() -> void:
 ## `heading`: the smaller gap, negative where they would overlap, `INF` for anything that does not
 ## drive or with nobody told where she is.
 func gap_to_her(at: Vector2, heading: Vector2) -> float:
-	if _row.ground_shape() == null or _where.at() == Vector2.INF:
-		return INF
-	var gap := _gap_to(at, heading, _where.at(), Tuning.PLAYER_BODY_RADIUS)
-	if _where.pram_at() != Vector2.INF:
-		gap = minf(gap, _gap_to(at, heading, _where.pram_at(), Stroller.PRAM_BODY_RADIUS))
-	return gap
+	var her := _where.ground()
+	return _touch.gap(at, heading, her) if _touch != null and her != null else INF
 
-func _gap_to(at: Vector2, heading: Vector2, centre: Vector2, radius: float) -> float:
-	var local := (centre - at).rotated(-heading.angle())
-	var shape := _row.ground_shape()
-	return shape.distance_to_spine(local) - shape.rounding_radius() - radius
-
-## Whether this car is driving right now: the one state its warning and its strike are live in. On
-## its route (`drives_its_route()`) and not standing (`_standing`).
+## Whether this car moves: its last step was a step, or drove into her. The one state its warning and its strike are
+## live in, whether it is on its route, comes over to her or leaves.
 func _is_driving() -> bool:
-	return drives_its_route() and not _standing
+	return _moves and not _standing and not _figure.is_gone() and not _figure.has_parked()
 
 ## Whether the car is on its route rather than in any other state: not standing still through a
 ## telegraph or parked, not leaving — it is over, and nothing that is over ends the day — and **not
@@ -391,43 +392,19 @@ func drives_its_route() -> bool:
 		return false
 	return _course.speed() >= Tuning.CAR_STRIKE_MIN_SPEED
 
-## Whether a circle of `radius` at `centre` is in front of a car at `at` facing `heading`, within
-## `seconds` of its travel past the point its body would touch it: past the nose (`shape`'s spine
-## ends its half-length ahead of its centre), across no wider than the body and the circle
-## together — the ground the body sweeps — and no further ahead than the touch plus that travel.
-## **Nothing behind it and nothing beside it**: a circle level with the body's flank is outside,
-## whatever the car is doing. *(leafy-puffin, inbox #648: "lethal only in front while
-## driving".)*
-func _in_front(at: Vector2, heading: Vector2, centre: Vector2, radius: float,
-		seconds: float) -> bool:
-	var local := (centre - at).rotated(-heading.angle())
-	var nose := _row.ground_shape().spine_half_length()
-	var rounding := _row.ground_shape().rounding_radius()
-	if local.x <= nose or absf(local.y) > rounding + radius:
-		return false
-	return local.x <= nose + rounding + radius + _course.speed() * seconds
-
-## Whether her body or her pram, with her at `her`, is in front of a car at `at` facing `heading`
-## within `seconds` of its travel past the touch, **with her on the carriageway** — the crowd car's
-## own condition (`Crowd._strike()`): the kerb is the edge she chose to step over, so a pram poking
-## over it from the sidewalk is a car stopping for her, not a strike.
+## Whether her body or her pram, with her at `her`, comes to the front or the side of a car at `at` facing `heading`
+## within `seconds` of its travel straight on, touching it already included (`VehicleTouch.straight_on_until()`).
+## Nothing behind it, and nothing beside it that it passes.
 func meets_her(at: Vector2, heading: Vector2, her: Vector2, seconds: float) -> bool:
-	if not _on_the_carriageway(her):
-		return false
-	if _in_front(at, heading, her, Tuning.PLAYER_BODY_RADIUS, seconds):
-		return true
-	if _where.pram_at() == Vector2.INF or _where.at() == Vector2.INF:
-		return false
-	return _in_front(at, heading, her + (_where.pram_at() - _where.at()),
-			Stroller.PRAM_BODY_RADIUS, seconds)
+	return _touch != null and _touch.straight_on_until(at, heading, _ground_at(her)) <= _course.speed() * seconds
 
-## Whether `at` is on the carriageway: a road or a crossing tile (`WorldMap.is_carriageway()`),
-## anywhere on open ground, as `clear_line_to()` is.
-func _on_the_carriageway(at: Vector2) -> bool:
-	return _map.is_carriageway(_map.world_to_tile(at))
+## The ground she stands on with her at `her`, facing as she does now.
+func _ground_at(her: Vector2) -> HerGround:
+	var ground := _where.ground()
+	return ground.moved_to(her) if ground != null else HerGround.new(her)
 
 ## **The car's warning, a horn said with the mark over her head**: true while it drives at her where
-## she stands on the carriageway, the horn of the road she is on (`Tuning.car_horn_time()`) or less from
+## she stands, the horn of the road she is on (`Tuning.car_horn_time()`) or less from
 ## the strike, in seconds of its travel — so the warning comes that long before the strike whatever the
 ## car's speed, the crowd car's contract (`tests/test_tuning_fairness.gd`'s traffic check, which holds it
 ## against walking off the carriageway with the doubled margin). `WarningBoard.warn_about_the_ground_she_is_on()` raises the mark from it. Not
@@ -438,6 +415,6 @@ func closes_on(her: Vector2) -> bool:
 			short_of_its_line(_warns_for(her)))
 
 ## How long before the touch it warns somebody at `her`, in seconds of its travel: the horn of the road
-## she stands on, and the lead its strike has over the touch, so that the horn is whole before the strike.
+## she stands on and `WARNS_EARLY_BY`, so that the horn is whole before the touch.
 func _warns_for(her: Vector2) -> float:
-	return PATROL_STRIKE_LEAD + Tuning.car_horn_time(_map.road_px_at(_map.world_to_tile(her)))
+	return WARNS_EARLY_BY + Tuning.car_horn_time(_map.road_px_at(_map.world_to_tile(her)))

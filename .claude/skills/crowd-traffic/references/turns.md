@@ -61,7 +61,7 @@ road, which is the same *nothing enters a junction it cannot leave* rule read on
 
 `LaneMover.heading()` is a unit vector along the car's actual line of travel — cardinal in a lane,
 the **tangent of its own arc** mid-turn — and `LaneMover.velocity()` is that times the speed it is really
-doing. Everything downstream reads it: the lethal strike box and the horn, right of way at a box,
+doing. Everything downstream reads it: the touch that ends the day (`VehicleTouch`) and the horn, right of way at a box,
 the checkpoint gate's along/across projection, the shadow, and the picture. **A turn that changes
 the axis without changing this points every one of them at a car that is not there.**
 

@@ -606,12 +606,16 @@ check (`MoveProposal`).
 
 ### A car is lethal
 
-Stepping into the carriageway in front of a moving car ends the day (`car_strike`). The strike volume is a **box** — 26px along the car, 14px either side of its
-axis — from the car's centre forward, so it is the front half of the car and its sides; behind a
-car that drives away from her she is safe. A box rather than a radius, because a car is two tiles
-long and one wide and a radius that covered its length would kill people standing beside it. It
-only counts while she is standing on a road tile, and a car below `20 px/s` cannot run anybody
-over, so a car halted at a zebra is scenery.
+**Touching a vehicle that moves ends the day, at its front and along its whole side** (`car_strike` for the traffic), whoever
+moved into whom and on the sidewalk's edge as on the road. Her whole ground counts, the stroller included, and
+the vehicle's own, turned the way it points. Touching it is harmless in two cases: it stands, or it is its back
+she touches; there it stops her as a wall does. **A vehicle that stands does not set off while she touches it or stands
+where it would touch her.** It is one rule for every vehicle that drives, the traffic, the police car, the fire engine, the
+unmarked van and the army trucks (`VehicleTouch`; inbox #2575 in frosty-elk, inbox #2583 in plush-magpie). The
+cyclist has his own.
+
+The cars drive 5px further from the curb than the middle of their half of the road (`StreetLane.OFF_THE_CURB`), so one passes
+somebody whose middle is on the sidewalk without touching her. A stroller held out over the curb can be touched.
 
 ### The traffic fairness contract
 
@@ -623,11 +627,11 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
 2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
-   before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
+   before it touches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
    committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
-   sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
-   that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
-   box, 14px either side, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
+   sounds where the horn's band, 14px wider either side than the ground the car drives over, comes to her somewhere on
+   that way, so she hears it before she steps into its path (`CarStrategy._way_to()`). Off the road it sounds only for a car
+   that would touch her. The time comes from the width of the road she stands
    on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
    time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
 
@@ -637,16 +641,14 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    | 128px | 2.06 s | 2.9 s |
 
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
-   toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
+   toward her warns her as long before it touches her as one at its speed does. A car too slow to
    run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
    a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
    up beside her path, a queue car inching into a gap. **And a car nearer her than
-   it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
-   in its way stays standing, sounds its horn once it has stood a horn's length for her and drives off once
-   it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
-   stands there. One whose strike's way does not cover her does not stand for her: a car passing beside
+   it would cover speeding up in a horn does not start toward her**: a car standing with her in its way stays standing,
+   silent, for as long as she is there. One whose way does not touch her does not stand for her: a car passing beside
    her, which may still sound its horn as it passes, or one turning off its line, round or into a side
-   street, short of where she stands on it, which is silent. One whose turn swings its strike over her
+   street, short of where she stands on it, which is silent. One whose turn swings its side over her
    beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
    it, its turn already begun included. Every horn is 2.7 walks across the road (`Tuning.CAR_HORN_CROSSINGS`), more than the two it has to be, with 0.11 s
    over them (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth of a second: the rest is time to notice and to choose, which
@@ -663,12 +665,12 @@ The horn also raises the **exclamation mark over the player**, the load-bearing 
 vocabulary. See docs/EVENTS.md.
 
 **A patrol car keeps the same contract.** `police_patrol` is a car (docs/EVENTS.md, "Solid things
-are solid"): a solid body she walks round in every state, which ends the day only in front of its
-nose while it drives its route and she stands on the carriageway. Its warning is the same
+are solid"): a solid body she walks round in every state, which ends the day at its front and its side
+while it moves. Its warning is the same
 horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
-gives way where the crowd's cars do**: it stops short of a zebra she is waiting at on any street
+gives way where the crowd's cars do**: it stops short of a zebra she wants to cross at on any street
 but the main road, and at a red light, and drives on only once she is out of its lane or beyond its
 warning — so the zebra below stays the safe way over with a patrol on the street too.
 
@@ -681,22 +683,25 @@ horn is the one the spine's own width asks for, in seconds of the car's own trav
 above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
-Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the
-kerb. A car sits half a tile off the middle of the carriageway, so its far edge is `16 + 14 = 30 px`
-out and the kerb is at `32`. `tests/crowd_rig.gd` asserts it, because a box that reached the
-pavement would kill people who never stepped off it and would look exactly like a fair death.
-
-**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it cannot
-kill anybody standing there: a strike only counts while she is on a road tile, which is the same
-kerb read from her side. See "How a car turns".
+**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it ends the day of
+somebody it touches there as anywhere: the sidewalk is no exception. It sounds its horn at whoever its arc would touch,
+and a standing car does not begin one that would. See "How a car turns".
 
 ### The zebra is a negotiation
 
-Traffic **gives way** at a crossing somebody is waiting at: a car looks `CAR_ZEBRA_SIGHT`
+Traffic **gives way** at a crossing to somebody who plainly wants to cross there: a car looks `CAR_ZEBRA_SIGHT`
 (200 px) ahead, which is nearly four times the 53 px it needs to stop from top speed. The
 margin is the point — the slowing has to be *visible from the kerb*, because a player deciding
 whether to step off needs to see the car slowing rather than discover afterwards that it would
 have.
+
+**Being near is not wanting to cross** (`CrosswalkWish`). She is waited for while she is on the road at
+the crosswalk, for as long as she is there; while she walks toward it from beside it; and standing at
+the curb at its end, on the half of the sidewalk against the road, for `HOLDS_SECONDS` (5 s). After that the
+traffic goes on past her for `GOES_SECONDS` (6 s) and then waits again, so somebody who only stands there
+holds no car for good, and she is let across a few seconds later without stepping out in front of
+one. Having crossed, she is not waited for at the far curb. Standing against the wall, a few steps along
+the block or walking away, she holds nobody.
 
 So the crossing is the safe way over and jaywalking is the fast way over, which is the choice the
 zebra exists to offer.
@@ -706,7 +711,7 @@ car stopped wherever the curve ran out — with four times the room it needs, mo
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
 somewhere to stop.
 
-Three rules, and they are separable:
+Five rules, and they are separable:
 
 - **The target is the stop line**, `CAR_STOP_LINE_SETBACK` before the near edge of the zebra.
   Measured to the car's centre, so its nose ends up a few pixels clear of the paint.
@@ -720,10 +725,30 @@ Three rules, and they are separable:
   braking distance, this only ever fires for somebody who stepped up after the car had
   committed, never for a player already waiting — and there the horn is the contract rather
   than the brake.
+- **For a crosswalk on the far side of a junction it waits before the junction**
+  (`Crowd._waits_for_her_past_the_box()`), as an event car does. Its line there lies inside the box, and
+  one car standing in the box stops every street that meets in it, and then the junctions their queues
+  reach back to. One already in the box goes on past
+  her while she only stands at the curb, and stops short of the paint when she steps out.
+- **In the traffic's turn a car passes her slowly enough to stand before she could touch it**
+  (`CarStrategy.pass_her_at_a_crosswalk()`): while she is level with the crosswalk, no car goes by faster than
+  it can brake from in the least time she needs to its side at a run, at whatever angle, her body and her stroller
+  counted (`HerGround`, `VehicleTouch`), until its tail is past her; and short of her it counts the way she may come
+  along the road toward it as well. It goes by at a crawl (`CarStrategy.CRAWLS_AT`, 30 px/s) or not at all. So the lane
+  beside her passes the slower the nearer she stands to the road, and the far one faster. Against the wall she holds
+  nobody, and the cars beside her still slow down a little. **If she steps out in front of it, it stops
+  where it is, on the paint too**, and goes on once she is behind it or walks off beside it. A car that stands on the
+  paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **Where her stroller, turned to the road or a step from it, would be in a car's way, that lane waits for as long as she
+  stands there** (`Crowd._waited_for_at()`): facing the road, within 4 px of the curb's edge on a street running up the
+  screen and 12 px on one running across. She looks like somebody about to cross.
+- **An event car stands at once, so it only stops**: for her step off the curb at the crosswalk it is going over, and for
+  no other. **And a car that turns off in a junction is not held there by her at the crosswalk past it**: it never comes to that
+  paint.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
-for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody
-— it is under `CAR_STRIKE_MIN_SPEED` — but it is *unreadable* scenery parked on the one place
+for a telegraph in the traffic fairness contract. A car halted on the zebra hurts nobody
+— it stands — but it is *unreadable* scenery parked on the one place
 the game has told the player is the safe way across.
 
 ### How a car turns
@@ -756,7 +781,7 @@ from it, the tail swings over the pavement of the street it is still leaving, so
 begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
 the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
-**Nothing is committed to before it has been checked.** The car's whole body (52×28px, not just its front-half strike box) swept along the curve is the
+**Nothing is committed to before it has been checked.** The car's whole body (52×28px) swept along the curve is the
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
 edge of the map; the lane the car lands in must have a car's length free, and that place is *held*
 for every frame of the manoeuvre so nothing else turns or recycles into it; and there must be road
@@ -775,7 +800,7 @@ crossing car that stopped in the box behind it would be what the turning car is 
 
 **A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
 `Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than
-that on a street running across, about 49px of the strike box, because the camera shortens the ground up the screen
+that on a street running across, about 49px, because the camera shortens the ground up the screen
 (on a street running up it is about 34, and the gap is enough), so the lane keeps the difference free as well
 (`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
 whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
@@ -921,7 +946,7 @@ is a door, because a hard seal and a gatehouse each already have an answer.
 
 **A body stands on the tiles whose middle it covers, and shuts the car lanes whose line it covers or
 its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
-Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
+Every lane in the city is travelled down its own line — a car's is 5px further from the curb than the middle of its half of the road,
 however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
 lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
 from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the

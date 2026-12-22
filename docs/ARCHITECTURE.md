@@ -255,7 +255,7 @@ src/
 	crowd_sources.gd      the crowd as one set of things that charge her (`CrowdSources`): the
 	                      sweep that skips a body out of earshot, and the widest jolt it skips by
 	crowd_excitement.gd   a crowd body as a thing that charges her (`CrowdExcitement`): its field,
-	                      the jolt a contact or a horn leaves, its clock, its reach, a car's strike box
+	                      the jolt a contact or a horn leaves, its clock, its reach, whether a car would touch her
 	lane_mover.gd         the lane movement a walker and a car share — lane state, look-ahead,
 	                      held step, placement and recycling — stepped on the crowd's physics tick
 	                      (`step()`: its step proposed, given way to the event figures through
@@ -294,7 +294,6 @@ src/
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
-	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
 	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
@@ -326,7 +325,7 @@ src/
 	    on_her_way.gd         where her walk sites a row the day leaves unsited at dawn
 	    sent_ahead.gd         how the director sends a row ahead of her: at once or warned first
 	    aftermath.gd          the rows one brings after it: its scar, what it leaves, what it calls in
-	    vehicle_spec.gd       a car that drives: solid in every state, lethal only in front of it
+	    vehicle_spec.gd       a car that drives: solid in every state, lethal at its front and side while it moves
 	    take_spec.gd          how a man a van lets out takes a passer-by: how far he looks, how fast he runs, his contact, when he gives up
 	    passer_by.gd          a passer-by the crowd gave up to the man who took them: where they stood and their coat
 	    lethal_spec.gd        whether contact ends her day and the reach it is measured from
@@ -804,6 +803,11 @@ src/
 	                      street at a front door, and the sight geometry; built by the city and
 	                      handed to the events and the resistance, which place every contact,
 	                      guard, mast, neighbor and raid by the same rules
+	crosswalk_wish.gd     whether she plainly wants to cross a street at its crosswalk
+	                      (`CrosswalkWish`): on its road, at the curb for a few seconds out of every
+	                      few more, or walking toward it; followed once a tick by the crowd and
+	                      handed by the simulation's builder to the events, so the crowd's cars and
+	                      the events' wait for one answer
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
 	                      box ahead, the red light, the zebra she waits at, the main road's
 	                      exemption, whether a zebra lies past the box; asked by the crowd's cars
@@ -936,6 +940,8 @@ src/
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
   ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
+  her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
+  vehicle_touch.gd        what touching a vehicle does, one rule for all of them, and how far it goes before it touches her or how soon she could it
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1797,8 +1803,9 @@ field with its value before and after (`tests/shared_state.gd`).
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
-- `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
-  along it.
+- `test_vehicle_touch.gd` — what touching a vehicle does: which side she touches, whether that ends the day, how far
+  it goes before it touches her, and how soon she could be where it goes past, held against her walking there.
+- `test_touching_a_car.gd` — she walks, runs and stands against a real crowd car, and it against her.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
   accumulated street closures.
 - `test_masts.gd` — the loudspeaker masts: fixed sites from `Tuning.MAST_FIRST_DAY`, none

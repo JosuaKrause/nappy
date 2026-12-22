@@ -280,7 +280,7 @@ func _tick(city: City) -> void:
 	events._tell_them_where_she_is()
 	if _running:
 		var where := events.world.where_she_is()
-		where.tell(where.at(), where.pram_at(), where.view(), true, where.baby_is_awake(),
+		where.tell(where.at(), Vector2(where.ground().circles()[1].x, where.ground().circles()[1].y), where.view(), true, where.baby_is_awake(),
 				where.is_held_at_a_door())
 	events._step_them(STEP)
 	events._ahead.let_the_officers_out()

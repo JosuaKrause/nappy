@@ -586,8 +586,7 @@ func has_street_lattice() -> bool:
 func is_street(_tile: Vector2i) -> bool:
 	return false
 
-## Whether a car on `tile` is on the carriageway, where a car that drives at her strikes her
-## (`EventCarDriving._on_the_carriageway()`). Open ground is open to a car everywhere.
+## Whether a car on `tile` is on the carriageway. Open ground is open to a car everywhere.
 func is_carriageway(_tile: Vector2i) -> bool:
 	return true
 

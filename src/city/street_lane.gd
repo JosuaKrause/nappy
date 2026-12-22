@@ -34,9 +34,16 @@ func _init(tile_offset: int, low: float, high: float, road: bool, curb: float, i
 func tile() -> int:
 	return _tile
 
-## Where its line runs: the middle of its band, which is where a car drives.
+## How far from the middle of its half of the road a car drives, away from the curb, in px: the widest car of the
+## traffic then passes the curb further off than her body reaches past her middle, so nobody whose middle is on the
+## sidewalk is touched by one (`VehicleTouch`).
+const OFF_THE_CURB := 5.0
+
+## Where its line runs, which is where a car drives and where a sidewalk lane's walkers are laid out from: the middle of
+## its band, for a lane of the road `OFF_THE_CURB` further from its curb.
 func line() -> float:
-	return (_low + _high) * 0.5
+	var middle := (_low + _high) * 0.5
+	return middle - _curb_side * OFF_THE_CURB if _road else middle
 
 ## The low and the high edge of its band.
 func band() -> Vector2:

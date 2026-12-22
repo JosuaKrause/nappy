@@ -96,11 +96,11 @@ func run(t: TestRunner) -> void:
 
 ## The speed of a turn and the tightest circle its streets have, stated as the relationships that make them right
 ## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on streets of six both ways, of seven and six and of the
-## widths the player chose: the circle is the streets' own, 16 on roads two tiles wide, 24 where the road up the screen
-## is three and 32 where that road is 128 px, the nearer of the two lanes to its curb.
+## widths the player chose: the circle is the streets' own, 21 on roads two tiles wide, 29 where the road up the screen
+## is three and 37 where that road is 128 px, the nearer of the two lanes to its curb.
 func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
-	for pair: Array in [[_six_each_way(), 16.0], [Lattices.seven_up_six_across(8, 2), 24.0],
-			[Lattices.the_players_streets(), 32.0]]:
+	for pair: Array in [[_six_each_way(), 21.0], [Lattices.seven_up_six_across(8, 2), 29.0],
+			[Lattices.the_players_streets(), 37.0]]:
 		var lattice: StreetLattice = pair[0]
 		var tightest := lattice.tightest_turn()
 		t.check(is_equal_approx(tightest, pair[1]),
@@ -133,43 +133,44 @@ const SEEN_UP := 0.643
 ## the car's own curb takes the tightest circle its streets have; the other starts half a car (26px) into the box
 ## and ends half a car short of its far side, so that neither its tail nor its nose swings over a curb.
 ##
-## Six each way: both roads run from 512 to 576, their lanes down 528 and 560. Seven up, six across: the road up runs from
-## 544 to 640, its lanes down 568 (south) and 616 (north), and the road across is the same, west along 528 and
-## east along 560.
-## The widths the player chose: the road up runs from 688 to 816, its lanes down 720 and up 784, and the road across from
-## 632 to 728, west along 656 and east along 704.
+## Six each way: both roads run from 512 to 576, their lanes down 533 and 555, each 5px nearer the other than the
+## middle of its half (`StreetLane.OFF_THE_CURB`). Seven up, six across: the road up runs from
+## 544 to 640, its lanes down 573 (south) and 611 (north), and the road across is the same, west along 533 and
+## east along 555.
+## The widths the player chose: the road up runs from 688 to 816, its lanes down 725 and up 779, and the road across from
+## 632 to 728, west along 661 and east along 699.
 func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> void:
 	var down := Vector2.DOWN
 	var up := Vector2.UP
 	var left := Vector2.LEFT
 	var right := Vector2.RIGHT
 	var six := [
-		[down, left, Vector2(528, 517.712), Vector2(512, 528), 16.0],
-		[down, right, Vector2(528, 545.854), Vector2(550, 560), 22.0],
-		[up, right, Vector2(560, 570.288), Vector2(576, 560), 16.0],
-		[up, left, Vector2(560, 542.146), Vector2(538, 528), 22.0],
-		[right, down, Vector2(512, 560), Vector2(528, 570.288), 16.0],
-		[right, up, Vector2(538, 560), Vector2(560, 545.854), 22.0],
-		[left, up, Vector2(576, 528), Vector2(560, 517.712), 16.0],
-		[left, down, Vector2(550, 528), Vector2(528, 542.146), 22.0]]
+		[down, left, Vector2(533, 519.497), Vector2(512, 533), 21.0],
+		[down, right, Vector2(533, 544.069), Vector2(550, 555), 17.0],
+		[up, right, Vector2(555, 568.503), Vector2(576, 555), 21.0],
+		[up, left, Vector2(555, 543.931), Vector2(538, 533), 17.0],
+		[right, down, Vector2(512, 555), Vector2(533, 568.503), 21.0],
+		[right, up, Vector2(538, 555), Vector2(555, 544.069), 17.0],
+		[left, up, Vector2(576, 533), Vector2(555, 519.497), 21.0],
+		[left, down, Vector2(550, 533), Vector2(533, 543.931), 17.0]]
 	var seven := [
-		[down, left, Vector2(568, 512.568), Vector2(544, 528), 24.0],
-		[down, right, Vector2(568, 538), Vector2(602.215, 560), 34.215],
-		[up, right, Vector2(616, 575.432), Vector2(640, 560), 24.0],
-		[up, left, Vector2(616, 550), Vector2(581.785, 528), 34.215],
-		[right, down, Vector2(544, 560), Vector2(568, 575.432), 24.0],
-		[right, up, Vector2(581.785, 560), Vector2(616, 538), 34.215],
-		[left, up, Vector2(640, 528), Vector2(616, 512.568), 24.0],
-		[left, down, Vector2(602.215, 528), Vector2(568, 550), 34.215]]
+		[down, left, Vector2(573, 514.353), Vector2(544, 533), 29.0],
+		[down, right, Vector2(573, 538), Vector2(599.439, 555), 26.439],
+		[up, right, Vector2(611, 573.647), Vector2(640, 555), 29.0],
+		[up, left, Vector2(611, 550), Vector2(584.561, 533), 26.439],
+		[right, down, Vector2(544, 555), Vector2(573, 573.647), 29.0],
+		[right, up, Vector2(584.561, 555), Vector2(611, 538), 26.439],
+		[left, up, Vector2(640, 533), Vector2(611, 514.353), 29.0],
+		[left, down, Vector2(599.439, 533), Vector2(573, 550), 26.439]]
 	var players := [
-		[down, left, Vector2(720, 635.424), Vector2(688, 656), 32.0],
-		[down, right, Vector2(720, 658.99), Vector2(790, 704), 70.0],
-		[up, right, Vector2(784, 724.576), Vector2(816, 704), 32.0],
-		[up, left, Vector2(784, 701.01), Vector2(714, 656), 70.0],
-		[right, down, Vector2(688, 704), Vector2(720, 724.576), 32.0],
-		[right, up, Vector2(714, 704), Vector2(784, 658.99), 70.0],
-		[left, up, Vector2(816, 656), Vector2(784, 635.424), 32.0],
-		[left, down, Vector2(790, 656), Vector2(720, 701.01), 70.0]]
+		[down, left, Vector2(725, 637.209), Vector2(688, 661), 37.0],
+		[down, right, Vector2(725, 658), Vector2(788.764, 699), 63.764],
+		[up, right, Vector2(779, 722.791), Vector2(816, 699), 37.0],
+		[up, left, Vector2(779, 702), Vector2(715.236, 661), 63.764],
+		[right, down, Vector2(688, 699), Vector2(725, 722.791), 37.0],
+		[right, up, Vector2(715.236, 699), Vector2(779, 658), 63.764],
+		[left, up, Vector2(816, 661), Vector2(779, 637.209), 37.0],
+		[left, down, Vector2(788.764, 661), Vector2(725, 702), 63.764]]
 	for pair: Array in [[_six_each_way(), six], [Lattices.seven_up_six_across(8, 2), seven],
 			[Lattices.the_players_streets(), players]]:
 		var lattice: StreetLattice = pair[0]
@@ -218,21 +219,21 @@ func _check_the_circle(t: TestRunner, arc: CarTurn, starts: Vector2, ends: Vecto
 			"%s: and the car points the way it is seen to go, at the pace it is seen to (%.4f rad, %.4f)"
 			% [what, skewed, slipped])
 
-## **A half turn joins the two lanes by the one circle there is**, half the ground between them: 16px on a road up
-## the screen two tiles wide and 24 on one of three, and 24.9 on a road across it, whose 32px between the lanes are
-## 49.8 of ground. On the widths the player chose it is 32 up the screen, between the lanes at 720 and 784 of the second
-## street, and 37.3 across it, whose lanes at 656 and 704 are 74.7 of ground apart. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the
+## **A half turn joins the two lanes by the one circle there is**, half the ground between them: 11px on a road up
+## the screen two tiles wide and 19 on one of three, and 17.1 on a road across it, whose 22px between the lanes are
+## 34.2 of ground. On the widths the player chose it is 27 up the screen, between the lanes at 725 and 779 of the second
+## street, and 29.5 across it, whose lanes at 661 and 699 are 59.1 of ground apart. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the
 ## furthest a corner of the car gets from there.
 func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 	var six := _six_each_way()
 	var seven := Lattices.seven_up_six_across(8, 2)
 	var players := Lattices.the_players_streets()
-	for row: Array in [[players, Vector2.DOWN, Vector2(720, 300), Vector2(784, 300), 32.0],
-			[players, Vector2.RIGHT, Vector2(300, 704), Vector2(300, 656), 37.325],
-			[six, Vector2.DOWN, Vector2(528, 300), Vector2(560, 300), 16.0],
-			[six, Vector2.RIGHT, Vector2(300, 560), Vector2(300, 528), 24.883],
-			[seven, Vector2.UP, Vector2(616, 300), Vector2(568, 300), 24.0],
-			[seven, Vector2.LEFT, Vector2(300, 528), Vector2(300, 560), 24.883]]:
+	for row: Array in [[players, Vector2.DOWN, Vector2(725, 300), Vector2(779, 300), 27.0],
+			[players, Vector2.RIGHT, Vector2(300, 699), Vector2(300, 661), 29.549],
+			[six, Vector2.DOWN, Vector2(533, 300), Vector2(555, 300), 11.0],
+			[six, Vector2.RIGHT, Vector2(300, 555), Vector2(300, 533), 17.107],
+			[seven, Vector2.UP, Vector2(611, 300), Vector2(573, 300), 19.0],
+			[seven, Vector2.LEFT, Vector2(300, 533), Vector2(300, 555), 17.107]]:
 		var lattice: StreetLattice = row[0]
 		var way: Vector2 = row[1]
 		var starts: Vector2 = row[2]
@@ -265,8 +266,8 @@ func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 ## own**: southbound, turning east along the lane there, a px of ground wider than the tightest and a px
 ## tighter.
 func _test_a_turn_begun_late_is_tightened_to_the_streets_tightest(t: TestRunner) -> void:
-	for pair: Array in [[_six_each_way(), 528.0, 16.0, 560.0], [Lattices.seven_up_six_across(8, 2), 568.0, 24.0, 560.0],
-			[Lattices.the_players_streets(), 720.0, 32.0, 704.0]]:
+	for pair: Array in [[_six_each_way(), 533.0, 21.0, 555.0], [Lattices.seven_up_six_across(8, 2), 573.0, 29.0, 555.0],
+			[Lattices.the_players_streets(), 725.0, 37.0, 699.0]]:
 		var lattice: StreetLattice = pair[0]
 		var tightest: float = pair[2]
 		var lane_east: float = pair[3]

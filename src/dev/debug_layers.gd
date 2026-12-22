@@ -48,9 +48,9 @@ extends Node2D
 ## game already has rather than inventing a third pair of danger colours.
 const FIELD_COSTLY := Palette.MARK_COSTLY
 ## And the same deep red `Palette.MARK_LETHAL` for the field of an event that ends the day
-## (`EventInstance.ends_the_day()`) and a car's strike
-## box — "lethal != noise ... lethal is when you get hit by a car" (the player, 2026-09-10): a
-## car's ordinary noise field is never this colour, only the box that can end the day.
+## (`EventInstance.ends_the_day()`) and the ground of
+## a car that moves — "lethal != noise ... lethal is when you get hit by a car" (the player, 2026-09-10): a
+## car's ordinary noise field is never this colour, only the ground whose touch can end the day.
 const FIELD_LETHAL := Palette.MARK_LETHAL
 ## Debug-only: neither colour is used anywhere else, so a shadow outline cannot be mistaken for a
 ## danger cue.
@@ -219,7 +219,7 @@ func field_runs(view: Rect2) -> Array:
 		var is_car := agent.is_car()
 		var inner := Tuning.CAR_INNER_RADIUS if is_car else Tuning.PEDESTRIAN_INNER_RADIUS
 		var outer := Tuning.CAR_OUTER_RADIUS if is_car else Tuning.PEDESTRIAN_OUTER_RADIUS
-		# Noise, never lethal — a car's strike box is drawn in the bounding-box layer instead, in
+		# Noise, never lethal — a car's ground is drawn in the bounding-box layer instead, in
 		# the same lethal colour, because being hit is a body question and this is a field one. A
 		# crowd body is always a point in field terms (see `CrowdExcitement`'s own
 		# doc), so it is outlined as a point whatever the agent's own shadow shape says.
@@ -445,27 +445,23 @@ func _pram_position() -> Vector2:
 ## Every enabled collision shape a body in the tree could touch, traced from the actual
 ## `CollisionShape2D`/`CollisionPolygon2D` nodes physics reads via `collision_nodes_under()` —
 ## hers, the pram's, every building, a road closure's and the map
-## boundary's own barrier bodies, and every solid event's obstruction — plus a moving car's strike
-## box, drawn in the field layer's own lethal colour because it is not a body
-## (`CarStrategy._shadow_shape()`'s own doc: "no body for a car") but is exactly what
-## `will_be_lethal()` tests against. **Walkers and cars have no body; nothing is invented for
-## them.**
+## boundary's own barrier bodies, and every solid event's obstruction — plus a moving car's
+## ground in the field layer's own lethal colour, since touching its front or side ends the day (`VehicleTouch`). A car
+## has a body only near her (`CrowdAgent.stand_in_her_way()`), and a walker has none; nothing is invented for them.
 func _draw_bodies() -> void:
 	for node in collision_nodes_under(_world):
 		_draw_collision_node(node)
 	for node in collision_nodes_under(_player):
 		_draw_collision_node(node)
-	for agent in _strike_box_agents():
-		# The front half only: from the car's centre forward, the same box `Crowd._strike()` tests.
-		var forward := agent.heading()
-		var half := Tuning.CAR_STRIKE_HALF_LENGTH * 0.5
-		_draw_closed_polyline(_rect_corners(agent.global_position + forward * half, forward,
-				Vector2(half, Tuning.CAR_STRIKE_HALF_WIDTH)), FIELD_LETHAL)
+	for agent in _moving_cars():
+		var ground := agent.shape()
+		_draw_closed_polyline(ground.field_outline(agent.global_position, agent.heading(), Vector2.ZERO,
+				ground.rounding_radius()), FIELD_LETHAL)
 
-func _strike_box_agents() -> Array[CrowdAgent]:
+func _moving_cars() -> Array[CrowdAgent]:
 	var found: Array[CrowdAgent] = []
 	for agent in _agents():
-		if agent.is_car() and agent.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
+		if agent.is_car() and VehicleTouch.moves(agent.speed()):
 			found.append(agent)
 	return found
 

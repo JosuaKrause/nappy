@@ -14,6 +14,10 @@ extends "res://tests/pull_off_rig.gd"
 ## numbers, the crowd's watch, the road under her feet and the car's own nose each have a say in that
 ## warning, which is why this suite combines them.
 
+## How far past the reach of its horn she stands, from a car's nose to her middle, for the car not to stand for her, in
+## px: her body and her stroller in front of it, and a little.
+const JUST_OUT_OF_REACH := Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS + 4.0
+
 func run(t: TestRunner) -> void:
 	_test_the_horn_is_long_enough_to_cross_the_carriageway(t)
 	await _test_a_car_driven_at_her_warns_her_in_time(t)
@@ -21,7 +25,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_car_that_pulls_off_at_her_warns_her_in_time(t)
 	await _test_a_car_that_would_pull_off_at_her_waits_while_she_walks_off(t)
 	await _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t)
-	await _test_a_car_turning_round_back_at_her_warns_her_in_time(t)
+	await _test_a_car_turning_round_back_at_her_does_not_set_off(t)
 	_test_an_events_car_driven_at_her_warns_her_in_time(t)
 	_test_a_door_holds_some_walkers(t)
 	_test_a_walker_can_get_round_a_body(t)
@@ -154,7 +158,11 @@ func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
 		for lane: int in street.road_lanes():
 			for speed: float in [Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y]:
 				var reach := covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed)
-				for from_nose: float in [40.0, reach + 2.0]:
+				var near := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, 40.0, false)
+				t.check(near["moves"] < 0.0 and near["strike"] < 0.0,
+						"a car of %.0fpx/s standing 40px from her in lane %d of a road of %.0fpx does not set off while she stands there"
+						% [speed, lane, street.road_px()])
+				for from_nose: float in [reach + JUST_OUT_OF_REACH]:
 					var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
 					var what := "a car of %.0fpx/s standing %.0fpx from her in lane %d of a road of %.0fpx" \
 							% [speed, from_nose, lane, street.road_px()]
@@ -195,7 +203,7 @@ func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner)
 		var street := lattice.streets(vertical)
 		var lane: int = street.road_lanes()[1]
 		var speed := Tuning.CAR_SPEED.x
-		var from_nose := covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed) + 2.0
+		var from_nose := covered_from_a_stand(Tuning.car_horn_time(street.road_px()), speed) + JUST_OUT_OF_REACH
 		var turning := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false, 0.0,
 				Way.ROUND_SOON)
 		var straight := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
@@ -203,11 +211,11 @@ func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner)
 				"a car let go %.0fpx from her on a road of %.0fpx, to turn round 10px on, drives off (%.2fs after) with no horn (%.2fs) and no strike (%.2fs), where with no turn it sounds its horn (%.2fs)"
 				% [from_nose, street.road_px(), turning["drives"], turning["horn"], turning["strike"], straight["horn"]])
 
-## **A car that turns round and comes back at her warns her in time**: let go with a turn round whose arc begins 10px
-## in front of its centre, with her 60px behind its centre on the line of the lane its turn lands it in, it stands for
-## her, sounds its horn and strikes her at least the time to walk the road after it, on all three roads. Its way to
-## her is round its arc and back down the other lane, which its line, ahead of it, never meets.
-func _test_a_car_turning_round_back_at_her_warns_her_in_time(t: TestRunner) -> void:
+## **A car that would turn round and come back at her does not set off**: with a turn round whose arc begins 10px in
+## front of its centre, and her 60px behind its centre on the line of the lane its turn lands it in, it stands for as
+## long as she is there, on all three roads. Its way to her is round its arc and back down the other lane, which its
+## line, ahead of it, never meets.
+func _test_a_car_turning_round_back_at_her_does_not_set_off(t: TestRunner) -> void:
 	for road: Array in roads_pulled_off_on():
 		var lattice: StreetLattice = road[0]
 		var vertical: bool = road[1]
@@ -216,12 +224,11 @@ func _test_a_car_turning_round_back_at_her_warns_her_in_time(t: TestRunner) -> v
 		var line := CrowdLanes.lane_centre(street, 3, lane)
 		var lands := CrowdLanes.road_lane(street, -CrowdLanes.road_direction(street, lane))
 		var beside := absf(CrowdLanes.lane_centre(street, 3, lands) - line)
-		var needs := Tuning.required_horn_time(street.road_px())
 		var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x,
 				-Tuning.CAR_STRIKE_HALF_LENGTH - 60.0, false, beside, Way.ROUND_SOON)
-		t.check(met["strike"] >= 0.0 and met["horn"] >= 0.0 and met["strike"] - met["horn"] >= needs,
-				"a car turning round on a road of %.0fpx comes back at her 60px behind it and warns her %s before it strikes (strike %.2fs), at least the %.2fs to walk the road"
-				% [street.road_px(), warning(met), met["strike"], needs])
+		t.check(met["strike"] < 0.0 and met["moves"] < 0.0,
+				"a car that would turn round on a road of %.0fpx and come back at her 60px behind it stands (moves %.2fs)"
+				% [street.road_px(), met["moves"]])
 
 ## **The cars of the events keep the same contract**, the patrol car, the fire truck and the unmarked van
 ## (`VehicleSpec`): driven at her where she stands in their lane, on both directions' roads of today's
@@ -250,7 +257,7 @@ func _the_warning_of_an_event(t: TestRunner, map: CityMap, def: EventDef, vertic
 	var lane := CrowdLanes.lane_centre(street, 3, CrowdLanes.road_lane(street, 1.0))
 	var her := Vector2(lane, along) if vertical else Vector2(along, lane)
 	var heading := Vector2.DOWN if vertical else Vector2.RIGHT
-	var warns := EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(map.lattice().widest_road_px())
+	var warns := EventCarDriving.WARNS_EARLY_BY + Tuning.car_horn_time(map.lattice().widest_road_px())
 	var from := her - heading * (def.speed() * warns + 100.0)
 	var where := WhereSheIs.nowhere()
 	var car := EventInstance.new()
