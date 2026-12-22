@@ -1,0 +1,425 @@
+extends RefCounted
+## `CityKit`, the table of the parts a house's front is put together from, against the pictures it names: what
+## the step that builds a front from it rests on. Every part has its picture on the family's page and every
+## picture is some part's, each lies where its ground point says, what fills a hole of the wall fits its bays
+## and its floor, what runs along a wall is a bay wide, a sheet goes only where the wall or the shop has
+## room for it, and what the parts settle about laying them holds in their pictures.
+##
+## **A ground point, a width and an opening are held twice**, so that neither a number nor a picture moves
+## alone: to `places.json`, which the render writes from the models beside the pictures, and to the pixels.
+##
+## It reads the folder, the region table and the pictures, and builds no game object.
+
+const FOLDER := "res://art/illustrated/house-fronts"
+const GROUP := &"house_fronts"
+## The rows a sheet covers over the sidewalk, and half its width.
+const SHEET_ROWS := Vector2i(25, 47)
+const SHEET_HALF := 10.0
+## The alpha from which a pixel is a thing and not the shade it throws on the wall.
+const SOLID := 0.75
+## The same for how far a thing reaches, clear of the soot on a wall, which is darker than any shade.
+const SURE := 230
+## How many px over a floor's line the ledge at its head reaches: the most the soot under it may.
+const OVER_THE_HEAD := 7.0
+
+func run(t: TestRunner) -> void:
+	var parts := _every_part()
+	_test_parts_and_pictures_are_the_same_set(t, parts)
+	_test_the_table_has_the_models_numbers(t, parts)
+	_test_each_picture_stands_where_its_ground_point_says(t, parts)
+	_test_what_fills_the_wall_fits_the_grid(t, parts)
+	_test_strips_and_bricks_meet_themselves(t)
+	_test_a_sheet_hangs_where_there_is_room(t)
+	_test_the_bare_wall_is_bare(t)
+	_test_soot_under_the_ledge_ends_on_it(t)
+	_test_the_power_out_puts_out_every_light(t)
+	_test_what_is_laid_over_the_ledge(t)
+	_test_a_house_cuts_what_it_lays_at_its_ends(t)
+	_test_what_stands_behind_a_landing_leaves_it_free(t)
+
+## Every part there is, by asking the table for each in turn.
+func _every_part() -> Array[CityKit.Part]:
+	var parts: Array[CityKit.Part] = _doors()
+	parts.append_array([CityKit.portico(), CityKit.portico(true), CityKit.portico(true, true),
+			CityKit.burnt_shop(), CityKit.bricks(), CityKit.edge(), CityKit.her_steps(), CityKit.her_gardens_shadow()])
+	for goods: CityKit.Goods in CityKit.Goods.values():
+		for trade: CityKit.Trade in CityKit.Trade.values():
+			parts.append(CityKit.shop(goods, trade))
+			parts.append(CityKit.shop(goods, trade, true))
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		parts.append(CityKit.window(look, false))
+	parts.append_array(_ground_floor_windows())
+	for which: CityKit.Escape in CityKit.Escape.values():
+		parts.append(CityKit.escape(which))
+	for burnt: bool in [false, true]:
+		for on_the_ground: bool in [false, true]:
+			parts.append(CityKit.pipe(on_the_ground, burnt))
+			parts.append(CityKit.her_door(burnt, on_the_ground))
+			parts.append(CityKit.her_door(burnt, on_the_ground, true))
+		parts.append(CityKit.her_garden(burnt))
+		parts.append_array(_strips(burnt))
+	for which: CityKit.Sheet in CityKit.Sheet.values():
+		parts.append(CityKit.sheet(which))
+		for tear in CityKit.TEARS:
+			parts.append(CityKit.torn_sheet(which, tear))
+	for pair in Palette.GRAFFITI_PAIRS.size():
+		parts.append(CityKit.small_sprout(pair))
+		for which: GraffitiLook.Sign in GraffitiLook.Sign.values():
+			for on: CityKit.Ground in CityKit.Ground.values():
+				parts.append(CityKit.sprayed(which, pair, on))
+	return parts
+
+func _doors() -> Array[CityKit.Part]:
+	var doors: Array[CityKit.Part] = []
+	for which: CityKit.Door in CityKit.Door.values():
+		doors.append(CityKit.door(which))
+		doors.append(CityKit.door(which, true))
+	return doors
+
+func _ground_floor_windows() -> Array[CityKit.Part]:
+	var windows: Array[CityKit.Part] = []
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		if CityKit.has_bars(look):
+			windows.append(CityKit.window(look, true))
+	return windows
+
+func _strips(burnt: bool) -> Array[CityKit.Part]:
+	var strips: Array[CityKit.Part] = []
+	for which: CityKit.Strip in CityKit.Strip.values():
+		for bay in 2:
+			strips.append(CityKit.strip(which, burnt, bay))
+	return strips
+
+func _name_of(part: CityKit.Part) -> String:
+	return String(part.picture()).get_file()
+
+## Where a part's picture lies from its ground point.
+func _drawn(part: CityKit.Part) -> Rect2:
+	return Rect2(-part.ground_point(), Vector2(AtlasTable.baked().native_size(part.picture())))
+
+func _test_parts_and_pictures_are_the_same_set(t: TestRunner, parts: Array[CityKit.Part]) -> void:
+	var named: Dictionary[String, bool] = {}
+	var unbaked: Array[String] = []
+	for part in parts:
+		named[_name_of(part)] = true
+		if not AtlasTable.baked().has_region(part.picture()) \
+				or AtlasTable.baked().group_of(part.picture()) != GROUP:
+			unbaked.append(_name_of(part))
+	t.check(unbaked.is_empty(), "every part's picture is baked on the family's page (%s)"
+			% ", ".join(unbaked.slice(0, 5)))
+	var nobodys: Array[String] = []
+	for file in DirAccess.get_files_at(FOLDER):
+		if file.get_extension() == "png" and not named.has(file.get_basename()):
+			nobodys.append(file)
+	t.check(nobodys.is_empty(), "every picture of the family is a part's (%s)" % ", ".join(nobodys.slice(0, 5)))
+
+## The numbers the render wrote from the models, by part: in px, its ground point on its picture, how many
+## bays it is modelled in, and its openings from the ground point.
+func _models_places() -> Dictionary:
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(FOLDER + "/places.json")) != OK:
+		return {}
+	return json.data
+
+func _test_the_table_has_the_models_numbers(t: TestRunner, parts: Array[CityKit.Part]) -> void:
+	var places := _models_places()
+	var wrong: Array[String] = []
+	var openings := 0
+	var named: Dictionary[String, bool] = {}
+	for part in parts:
+		var name := _name_of(part)
+		named[name] = true
+		if not places.has(name):
+			wrong.append("%s has no place" % name)
+			continue
+		var place: Dictionary = places[name]
+		var foot: Array = place["ground_point"]
+		if part.ground_point() != Vector2(float(foot[0]), float(foot[1])):
+			wrong.append("%s stands at %s" % [name, foot])
+		if place.has("bays") and part.bays() != int(place["bays"]):
+			wrong.append("%s is %s bays wide" % [name, place["bays"]])
+		var holes: Array = place.get("openings", [])
+		if part.openings().size() != holes.size():
+			wrong.append("%s has %d openings" % [name, holes.size()])
+			continue
+		for index in holes.size():
+			var hole: Array = holes[index]
+			var modelled := Rect2(float(hole[0]), float(hole[1]), float(hole[2]), float(hole[3]))
+			openings += 1
+			if not _is_that_to_a_pixel(part.openings()[index], modelled):
+				wrong.append("%s opens at %s" % [name, modelled])
+	for name: String in places:
+		if not named.has(name):
+			wrong.append("%s is no part" % name)
+	t.check(openings > 0 and wrong.is_empty(),
+			"the table has each part's ground point, width and openings as its model does (%d are not: %s)"
+			% [wrong.size(), ", ".join(wrong.slice(0, 5))])
+
+## Whether two rectangles are the same but for what is left of a pixel at each end.
+func _is_that_to_a_pixel(a: Rect2, b: Rect2) -> bool:
+	var start := (a.position - b.position).abs()
+	var end := (a.end - b.end).abs()
+	return maxf(maxf(start.x, start.y), maxf(end.x, end.y)) < 1.0
+
+## The rectangle round the pixels of a part's picture that are `at_least` so opaque (of 255), from its ground
+## point.
+func _reach_of(part: CityKit.Part, at_least: int) -> Rect2:
+	var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
+	image.convert(Image.FORMAT_RGBA8)
+	var bytes := image.get_data()
+	var wide := image.get_width()
+	var low := Vector2i(wide, image.get_height())
+	var high := Vector2i.ZERO
+	for row in image.get_height():
+		for column in wide:
+			if bytes[(row * wide + column) * 4 + 3] >= at_least:
+				low = Vector2i(mini(low.x, column), mini(low.y, row))
+				high = Vector2i(maxi(high.x, column + 1), maxi(high.y, row + 1))
+	return Rect2(Vector2(low) - part.ground_point(), Vector2(high - low))
+
+## **Where a thing's solid pixels stand from its ground point**, and that they reach no more than 2 px past
+## that. A window's stone lies round its opening, a shop fills its bays and its floor, and every other kind
+## has its rectangle here as its picture shows it. Nearly every picture that moves on its canvas by a pixel
+## fails; less closely held are a sheet and a sign, which may move 1 to 2 px up or down, and a burnt pipe and a
+## boarded up window, 1 px to a side.
+func _test_each_picture_stands_where_its_ground_point_says(t: TestRunner, parts: Array[CityKit.Part]) -> void:
+	var astray: Array[String] = []
+	for part in parts:
+		var name := _name_of(part)
+		var reach := _reach_of(part, SURE)
+		if name.begins_with("sign_") and not name.ends_with("_paper") or name.begins_with("sign_small"):
+			# Paint of any shape: on the middle of its place, at a sheet's height.
+			if reach.position.x != -reach.end.x or absf(reach.get_center().y + 38.0) > 2.0:
+				astray.append("%s %s" % [name, reach])
+			continue
+		var body := _body_of(part)
+		if not reach.encloses(body) or not body.grow(2.0).encloses(reach):
+			astray.append("%s %s, not %s" % [name, reach, body])
+	t.check(astray.is_empty(), "every picture stands where its ground point says (%d do not: %s)"
+			% [astray.size(), ", ".join(astray.slice(0, 5))])
+
+func _body_of(part: CityKit.Part) -> Rect2:
+	var name := _name_of(part)
+	if name.begins_with("window_"):  # its stone: a jamb of 3 px, a head of 6, a sill of 7
+		return part.openings()[0].grow_individual(3.0, 6.0, 3.0, 7.0)
+	if name.begins_with("shop_"):  # its sill lies 2 px out on the sidewalk
+		return Rect2(0.0, -CityKit.FLOOR, part.bays() * CityKit.BAY, CityKit.FLOOR + 2.0)
+	if name.begins_with("door_steel"):
+		return Rect2(9.0, -60.0, 52.0, 63.0)
+	if name.begins_with("door_") or name.begins_with("her_door_"):  # with its bells and its lamp
+		return Rect2(1.0, -64.0, 60.0, 68.0)
+	if name.begins_with("poster_") or name.begins_with("sign_"):  # a sheet, or paint cut to one
+		return Rect2(-SHEET_HALF, -46.0, SHEET_HALF * 2.0, 20.0)
+	var bodies: Dictionary[String, Rect2] = {
+		"portico": Rect2(19.0, -79.0, 89.0, 81.0), "portico_burnt": Rect2(19.0, -79.0, 89.0, 81.0),
+		"portico_burnt_top": Rect2(19.0, -79.0, 89.0, 81.0),
+		# The balcony is 92 px long, before the middle of its two bays; the lowest has its ladder west of it.
+		"escape_a": Rect2(18.0, -39.0, 92.0, 96.0), "escape_b": Rect2(18.0, -39.0, 92.0, 96.0),
+		"escape_landing_a": Rect2(6.0, -60.0, 104.0, 63.0), "escape_landing_b": Rect2(6.0, -60.0, 104.0, 63.0),
+		"escape_roof": Rect2(47.0, -90.0, 16.0, 80.0),
+		"bricks": Rect2(0.0, -192.0, 256.0, 192.0),
+		"plinth": Rect2(0.0, -9.0, 64.0, 10.0),
+		"course": Rect2(0.0, -63.0, 64.0, 4.0),  # right under the line of the floor over it
+		"cornice": Rect2(0.0, -6.0, 64.0, 9.0),  # over the wall's head, and 3 px down it
+		"pipe": Rect2(5.0, -64.0, 6.0, 68.0), "pipe_on": Rect2(5.0, -64.0, 6.0, 64.0),
+		"edge": Rect2(0.0, -64.0, 1.0, 64.0),
+		"her_steps": Rect2(0.0, -63.0, 64.0, 63.0),
+		"her_garden_west": Rect2(0.0, -99.0, 128.0, 99.0), "her_garden_east": Rect2(0.0, -75.0, 128.0, 75.0),
+		"her_gardens_shadow": Rect2(-11.0, -43.0, 331.0, 74.0),
+	}
+	var whole := name.trim_suffix("_a").trim_suffix("_b").trim_suffix("_burnt")
+	return bodies[name] if bodies.has(name) else bodies[whole]
+
+func _test_what_fills_the_wall_fits_the_grid(t: TestRunner, parts: Array[CityKit.Part]) -> void:
+	var grid := FrontGrid.new(2, 2)
+	t.check(grid.bay_width() == CityKit.BAY and grid.floor_height() == CityKit.FLOOR,
+			"the kit is modelled for a bay and a floor of two tiles")
+	var outside: Array[String] = []
+	var open := 0
+	for part in parts:
+		for hole in part.openings():
+			open += 1
+			var cell := Rect2(0.0, -CityKit.FLOOR, grid.width_of(part.bays()), CityKit.FLOOR)
+			if not cell.encloses(hole) or not _drawn(part).encloses(hole):
+				outside.append(_name_of(part))
+	t.check(open > 0 and outside.is_empty(),
+			"every opening is in its part's bays, floor and picture (%s)" % ", ".join(outside.slice(0, 5)))
+	for goods: CityKit.Goods in CityKit.Goods.values():
+		t.check(CityKit.shop(goods, CityKit.Trade.AWNING).bays() == grid.shop_bays(),
+				"a shop takes the bays the grid gives a shop")
+
+func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
+	var strips := _strips(false) + _strips(true)
+	for part: CityKit.Part in strips:
+		var drawn := _drawn(part)
+		t.check(drawn.position.x == 0.0 and drawn.size.x == CityKit.BAY,
+				"%s is a bay wide, from the bay's west end" % _name_of(part))
+	t.check(CityKit.BAY - CityKit.HALF_BAY == Tuning.TILE_SIZE and CityKit.HALF_BAY == Tuning.TILE_SIZE,
+			"the half bay covers the one tile a front of odd width has over")
+	var bricks := _drawn(CityKit.bricks())
+	t.check(bricks.end.y == 0.0 and fposmod(bricks.size.x, CityKit.BAY) == 0.0
+			and fposmod(bricks.size.y, CityKit.FLOOR) == 0.0,
+			"the bricks are whole bays by whole floors, standing on the line")
+
+func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
+	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, true)
+	t.check(CityKit.a_sheet_fits_between(window, window), "a sheet hangs between two windows")
+	t.check(CityKit.a_sheet_fits_between(window, CityKit.portico()), "and between a window and a portico")
+	for door in _doors():
+		t.check(not CityKit.a_sheet_fits_between(door, window) and not CityKit.a_sheet_fits_between(window, door),
+				"none hangs beside %s" % _name_of(door))
+		t.check(door.sheet_places().is_empty(), "nor on it")
+	for goods: CityKit.Goods in CityKit.Goods.values():
+		for trade: CityKit.Trade in CityKit.Trade.values():
+			var shop := CityKit.shop(goods, trade)
+			t.check(not CityKit.a_sheet_fits_between(shop, window), "nor beside %s" % _name_of(shop))
+			var places := shop.sheet_places()
+			t.check(places.size() == 2 and places[1].x - places[0].x >= SHEET_HALF * 2.0,
+					"two sheets hang on %s side by side" % _name_of(shop))
+			for place in places:
+				t.check(place.x >= SHEET_HALF and place.x <= shop.bays() * CityKit.BAY - SHEET_HALF,
+						"a whole sheet is on %s" % _name_of(shop))
+			var closed := trade in [CityKit.Trade.SHUT, CityKit.Trade.BOARDED]
+			t.check((shop.sign_place() != Vector2.INF) == closed,
+					"%s takes a sign on its bare face only where it is closed" % _name_of(shop))
+	for window_part in _ground_floor_windows():
+		t.check(window_part.sheet_places().is_empty(), "no sheet hangs on %s" % _name_of(window_part))
+
+## What the table calls bare wall holds nothing of the part at a sheet's height but the shade it throws.
+func _test_the_bare_wall_is_bare(t: TestRunner) -> void:
+	var parts: Array[CityKit.Part] = _doors() + _ground_floor_windows()
+	parts.append_array([CityKit.portico(), CityKit.portico(true), CityKit.portico(true, true),
+			CityKit.her_door(false, false)])
+	for part: CityKit.Part in parts:
+		var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
+		var wide := roundi(part.bays() * CityKit.BAY)
+		var met := 0
+		for column in wide:
+			if column >= part.bare_west() and column < wide - part.bare_east():
+				continue
+			for row in range(SHEET_ROWS.x, SHEET_ROWS.y):
+				var at := Vector2i(part.ground_point()) + Vector2i(column, -row - 1)
+				if Rect2i(Vector2i.ZERO, image.get_size()).has_point(at) and image.get_pixelv(at).a > SOLID:
+					met += 1
+		t.check(met == 0, "the wall beside %s is bare where the table says so (%d px are not)"
+				% [_name_of(part), met])
+
+## The soot over a burnt window ends on the ledge where the window is one for the floor right under it, and
+## would stand on the roof behind it where it is another floor's: what the two kinds are for.
+func _test_soot_under_the_ledge_ends_on_it(t: TestRunner) -> void:
+	var under: Array[CityKit.Part] = [CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false),
+			CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true),
+			CityKit.window(CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE, false)]
+	var over: Array[CityKit.Part] = [CityKit.window(CityKit.WindowLook.BURNT, false),
+			CityKit.window(CityKit.WindowLook.BURNT, true), CityKit.window(CityKit.WindowLook.TALL_BURNT, false)]
+	var ledge := _reach_of(CityKit.strip(CityKit.Strip.LEDGE), 1)
+	t.check(ledge.position.y == -OVER_THE_HEAD, "the ledge reaches so far over the wall's head")
+	for part in under:
+		t.check(_reach_of(part, 1).position.y >= -CityKit.FLOOR - OVER_THE_HEAD,
+				"the soot of %s ends on the ledge" % _name_of(part))
+	for part in over:
+		t.check(_reach_of(part, 1).position.y < -CityKit.FLOOR - OVER_THE_HEAD,
+				"%s is for a floor with another over it" % _name_of(part))
+	var bare := _reach_of(CityKit.portico(), 1).position.y
+	t.check(_reach_of(CityKit.portico(true, true), 1).position.y == bare,
+			"nothing but its stone stands over the ledge of a burnt portico on a house of one floor")
+	t.check(_reach_of(CityKit.portico(true), 1).position.y < bare, "and its soot is for a floor over it")
+
+## How bright a part's picture is where one sees into the house, the mean over its openings.
+func _brightness_inside(part: CityKit.Part) -> float:
+	var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
+	var sum := 0.0
+	var count := 0
+	for hole in part.openings():
+		var here := Rect2i(Rect2(hole.position + part.ground_point(), hole.size))
+		for y in range(here.position.y, here.end.y):
+			for x in range(here.position.x, here.end.x):
+				sum += image.get_pixel(x, y).get_luminance()
+				count += 1
+	return sum / count
+
+## With the power out each part that has a lamp is darker inside, stands where it stood and leaves the same
+## openings, and a part with none stays the picture it is.
+func _test_the_power_out_puts_out_every_light(t: TestRunner) -> void:
+	var lit: Array[CityKit.Part] = []
+	var dark: Array[CityKit.Part] = []
+	for which: CityKit.Door in CityKit.Door.values():
+		if which == CityKit.Door.BURNT:
+			t.check(CityKit.door(which, true).picture() == CityKit.door(which).picture(), "a burnt door has no light")
+			continue
+		lit.append(CityKit.door(which))
+		dark.append(CityKit.door(which, true))
+	for goods: CityKit.Goods in CityKit.Goods.values():
+		for trade: CityKit.Trade in [CityKit.Trade.AWNING, CityKit.Trade.BOARD]:
+			lit.append(CityKit.shop(goods, trade))
+			dark.append(CityKit.shop(goods, trade, true))
+		for trade: CityKit.Trade in [CityKit.Trade.SHUT, CityKit.Trade.BOARDED]:
+			t.check(CityKit.shop(goods, trade, true).picture() == CityKit.shop(goods, trade).picture(),
+					"%s has no light" % _name_of(CityKit.shop(goods, trade)))
+	for open: bool in [false, true]:
+		for sealed: bool in [false, true]:
+			lit.append(CityKit.her_door(open, sealed))
+			dark.append(CityKit.her_door(open, sealed, true))
+	for index in lit.size():
+		var name := _name_of(dark[index])
+		t.check(_brightness_inside(dark[index]) < _brightness_inside(lit[index]), "%s has its lamps off" % name)
+		t.check(_drawn(dark[index]) == _drawn(lit[index]) and dark[index].openings() == lit[index].openings()
+				and dark[index].sheet_places() == lit[index].sheet_places(),
+				"%s stands where the lit one does" % name)
+
+func _test_what_is_laid_over_the_ledge(t: TestRunner) -> void:
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		var window := CityKit.window(look, false)
+		var sooty := _reach_of(window, 1).position.y < -CityKit.FLOOR
+		t.check(window.goes_over_the_ledge() == sooty,
+				"%s goes over the ledge if its soot does, and else into its shade" % _name_of(window))
+	for part: CityKit.Part in _strips(false) + _strips(true) + [CityKit.pipe(true), CityKit.pipe(false),
+			CityKit.edge(), CityKit.bricks()]:
+		t.check(not part.goes_over_the_ledge(), "the ledge covers %s" % _name_of(part))
+	for part: CityKit.Part in _doors() + [CityKit.portico(), CityKit.burnt_shop(),
+			CityKit.escape(CityKit.Escape.TO_THE_ROOF)]:
+		t.check(part.goes_over_the_ledge(), "%s stands out over the ledge" % _name_of(part))
+
+## What shows on a house so wide of a part with its ground point `west` px from the house's west end: its solid
+## pixels, from that end.
+func _on_a_house(part: CityKit.Part, west: float, house_width: float) -> Rect2:
+	var piece := part.piece_on_a_house(_drawn(part).size, west, house_width)
+	return Rect2(west - part.ground_point().x + piece.position.x, 0.0, piece.size.x, 1.0)
+
+func _test_a_house_cuts_what_it_lays_at_its_ends(t: TestRunner) -> void:
+	var wide := 2.0 * CityKit.BAY + CityKit.HALF_BAY
+	var shop := CityKit.shop(CityKit.Goods.CAFE, CityKit.Trade.AWNING)
+	var laid := _on_a_house(shop, 0.0, wide)
+	t.check(_drawn(shop).position.x < 0.0 and laid.position.x == 0.0,
+			"the line at a shop's foot is cut at the house's west end")
+	t.check(laid.end.x == _drawn(shop).end.x and laid.end.x > shop.bays() * CityKit.BAY,
+			"and runs on over the wall beside the shop")
+	laid = _on_a_house(shop, 0.0, shop.bays() * CityKit.BAY)
+	t.check(laid.end.x == shop.bays() * CityKit.BAY, "and is cut at the east end")
+	laid = _on_a_house(CityKit.strip(CityKit.Strip.BAND), 2.0 * CityKit.BAY, wide)
+	t.check(laid.end.x == wide and laid.size.x == CityKit.HALF_BAY, "the half bay is half a strip")
+	for burnt: bool in [false, true]:
+		for part: CityKit.Part in [CityKit.pipe(true, burnt), CityKit.pipe(false, burnt)]:
+			var iron := _reach_of(part, SURE)
+			var from_the_west := part.at_the_end(false, wide) + iron.position.x
+			var from_the_east := wide - part.at_the_end(true, wide) - iron.end.x
+			t.check(from_the_west >= 0.0 and from_the_east >= 0.0 and from_the_west < CityKit.HALF_BAY * 0.5
+					and from_the_east < CityKit.HALF_BAY * 0.5,
+					"%s stands at either end of a house and inside it" % _name_of(part))
+	var edge := CityKit.edge()
+	t.check(edge.at_the_end(false, wide) == 0.0
+			and edge.at_the_end(true, wide) + _reach_of(edge, SURE).size.x == wide,
+			"the edge is the first and the last pixel of a house")
+
+func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
+	var plain := _reach_of(CityKit.window(CityKit.WindowLook.DARK_PLANT, false), SURE).end.y
+	var some := 0
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		if CityKit.stands_behind_an_escape(look):
+			some += 1
+			t.check(_reach_of(CityKit.window(look, false), SURE).end.y <= plain,
+					"the sill of %s is over the landing" % _name_of(CityKit.window(look, false)))
+	t.check(some > 0, "some windows stand behind a fire escape")
+	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_FLOWERS,
+			CityKit.WindowLook.LIT_FLOWERS]:
+		t.check(not CityKit.stands_behind_an_escape(look), "nothing on a sill stands in the way out to the landing")
