@@ -2789,10 +2789,15 @@ throughout, because each car's own lane was legal.
   room only as far as it goes in one headway or while it eases to a stand, whichever is less. Without
   this one rule a single backed-up queue takes the streets either side of it with it. **A car that
   re-enters the crowd is asked the same**: it is not put into a box behind a queue, nor across a car
-  the box has just been given to, but comes in where it can still stop at the line.
-- **Nearest first, then right before left.** Distance alone leaves a symmetric arrival undecided;
-  right-before-left alone deadlocks four cars in a ring. In that order there is exactly one winner
-  per box per frame, and a light overrides the whole negotiation where there is one.
+  the box has just been given to, but comes in where it can still stop at the line, and never
+  further on than where it was first put, out of her view at the edge of the crowd's field. **A car
+  that turns in the box is not**: it is asked for room where its turn ends, inside the box, so one that
+  turns into a full street stands in the box until the queue there moves.
+- **Of the cars that can go, nearest first, then right before left.** Distance alone leaves a
+  symmetric arrival undecided; right-before-left alone deadlocks four cars in a ring. In that order
+  there is at most one winner per box per frame, and a light overrides the whole negotiation where
+  there is one. A car waiting at its line for room beyond the box is no winner, so the crossing
+  street does not wait for it.
 
 A collision stays possible because the commit rule is deliberate, and when it happens it
 **startles the cars it happened to** — loud where it happened, composing by addition like every

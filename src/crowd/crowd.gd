@@ -1233,6 +1233,10 @@ func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, inde
 ## The room behind the car in front is `CarStrategy.has_room_past_a_box()`'s answer, the one a car put
 ## down in a box is asked too. `distance` is the car's own `distance_to_junction()`, which its caller
 ## has already read.
+##
+## **It is the lane the car is in that is asked**, and a car that turns in the box leaves it by another, of which
+## only the place its arc ends at is asked (`CarStrategy._has_room_to_land()`): one that turns into a full street
+## stands in the box until the queue there moves.
 func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 	var box := _map.lattice().cross_streets(agent.travelling_vertically()).width_px()
 	var far_side := distance + box
@@ -1275,8 +1279,9 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 			two.crashed_into()
 
 ## The one car that may take the box this frame, of those that nothing else keeps out of it (`can_go`), or
-## null when there is none. Stable given a stable agent order, which is what makes a day's traffic reproducible from its seed.
-## `distance_of` is each car's `distance_to_junction()`; both are in the queue's order.
+## null when there is none. Stable given a stable agent order, which is what makes a day's traffic
+## reproducible from its seed. `distance_of` is each car's `distance_to_junction()`; both are in the
+## queue's order.
 func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], can_go: Array[bool]) -> CrowdAgent:
 	var best := -1
 	for i in queue.size():

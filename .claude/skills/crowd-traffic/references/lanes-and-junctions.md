@@ -32,6 +32,8 @@ choosing an arm of a junction has to look before it commits:
 - **A place in a box is asked for room past it too** (`CarStrategy.has_room_here()`): a car put into a box
   behind a queue stands there as long as one that drove in, and no brake can help it. It is the box rule's own
   sum, `CarStrategy.has_room_past_a_box()`, never a second one.
+- **A recycle is only ever moved back from its roll** (`CarStrategy._go_back_to()`). It is rolled at
+  the field's edge, out of her view, and the last car of the lane can be ahead of that, on her screen.
 - **A retry is not a guarantee.** Re-rolls into a busy lane still all miss now and then.
   `CarStrategy.join_the_back_of_the_queue()` is the fallback, because behind the last car is the one
   place in a lane that is free by construction.
@@ -64,10 +66,16 @@ re-rolls its position and finds bollards every time, so `LaneMover.setup()` pick
 - **A car that cannot stop is counted as already in the box**, not asked to brake — the zebra's
   commit rule, because braking too late means stopping *in* the thing.
 - **Nothing enters a box it cannot leave.** Without this one clause a single backed-up queue takes
-  the streets either side of it with it.
-- **Nearest first, then right before left.** Distance alone leaves a symmetric arrival undecided and
-  right-before-left alone deadlocks four cars in a ring; in that order there is exactly one winner
-  per box per frame. A light overrides the whole negotiation where there is one.
+  the streets either side of it with it. **A car that turns in the box is asked of the lane it leaves
+  only**, so one that turns into a full street stands in the box. Asking it of the lane it joins empties
+  the box and starves the turn: right before left gives every place that comes free there to the
+  traffic going straight on, and the turning car holds its own street at the line meanwhile (the record
+  pebbly-gecko has the measurement).
+- **Of the cars nothing else keeps out, nearest first, then right before left.** Distance alone
+  leaves a symmetric arrival undecided and right-before-left alone deadlocks four cars in a ring; in
+  that order there is at most one winner per box per frame. A light overrides the whole negotiation
+  where there is one. **Right of way given to a car that is then held for room beyond the box holds
+  the crossing street at an empty box**, for as long as the queue beyond stands.
 - **A car turning in a box holds the whole of it, on both axes, until it is out.** Its path crosses
   both arms and its tail is still in the way after its nose has left. It claims it from the moment
   the arc begins and not from the moment it commits: holding it for the length of an approach
