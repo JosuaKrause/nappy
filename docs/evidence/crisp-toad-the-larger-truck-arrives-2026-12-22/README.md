@@ -7,7 +7,14 @@ The truck is the one they said looks good (inbox #2525 in golden-lemur), 185 by 
 of them lays the hose, and the water reaches a burning window. The street, the house, its fire, the two passers-by and she on the far
 sidewalk are pictures the running game drew. **Limits.** The truck, the four men, the hose, the water and their shadows are laid
 over those pictures by a script and are not in a run. The game's own fire truck and its screen furniture were switched off, and
-nobody of the crowd is on the near sidewalk, where they would walk through the men. Daylight only.
+nobody of the crowd is on the near sidewalk, where they would walk through the men. Daylight only. The layout is for one case, a truck
+heading west across from the seventh tile of a ten-tile front; the game's truck comes from either end by chance, and the fire can be on any
+tile.
+
+**The house is the old one.** The player, of this clip (inbox #2610), direct quote: "The firetruck mock up used the old facade. The
+burning windows need to be redone as well". The clip's house wears the old front and the old fire. Their yes (inbox #2608 in
+dappled-stork) stands for the arrival: the truck, the men, the hose and the water. A new clip before a house with the new front, with a
+fire made for its windows, is being made on the branch `art-the-fire-in-the-new-fronts-windows`.
 
 | File | What it shows |
 |---|---|
@@ -50,7 +57,11 @@ Seconds after the truck stands. It comes at the 190 pixels a second of the game'
 
 ## The scene, for the build
 
-- `layout.json` has every place and way in pixels from the truck's middle.
+- `layout.json` has every place and way in pixels from the truck's middle, for a truck heading west at this place on a front of ten
+  tiles. The game's truck comes from either end by chance, and the fire can be on any tile: neither is laid out here. The smaller truck's
+  scene proposes answers (`burning-building-firefighters-2026-12-14/README.md`, "Which fronts it fits").
+- The truck's own pictures are those of `brisk-toad-a-larger-fire-truck-2026-12-21`: `models-driven/`, with two men in front, until the
+  driver is out, and `models/` then.
 - The truck's middle is across from the seventh of the front's ten tiles, so all of it stands before the house and clear of both crosswalks.
   The water reaches the first tile's upper window, six tiles from the truck's middle.
 - From the first man to the end of the fourth man's walk it is 305 pixels of sidewalk. Between the third man's feet and
@@ -71,6 +82,8 @@ Seconds after the truck stands. It comes at the 190 pixels a second of the game'
 ## What looks weak
 
 - The truck's doors do not open.
+- From 0.5 to 0.8 s the first man is out of the truck and still in his front seat: the picture with two men in front stays until the driver
+  is out. A build empties his seat when he gets out.
 - A man's shadow inside the truck's is darker than either, as two shadows are in the game; the first man's shows for a fifth of a second before
   he does.
 - The clips have 112 and 128 colors. The most used ones of the street, the men, the truck, the water and the fire are kept as they are; the
