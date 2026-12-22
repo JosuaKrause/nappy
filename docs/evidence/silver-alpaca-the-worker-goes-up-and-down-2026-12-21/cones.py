@@ -8,7 +8,8 @@ Run by Blender, with nothing installed beside it. The cone, the camera, the ligh
 picture of its own beside the van's, `DIR/repair_van_cones/`, with its long shadow. The spot it stands on is on the
 edge of the road, beside the middle of van and site: the van heads toward +x, and the road is on its left, at positive
 y. The tipped cone lies along the row where the van heads right or left. In the other six directions it lies across the
-row, its tip toward the curb and the van. What the cones cover of the ground goes to `DIR/cones.json`.
+row, its tip toward the curb and the van. It is the third from the rear, and heading down the screen the fourth. What
+the cones cover of the ground goes to `DIR/cones.json`.
 """
 
 import argparse
@@ -47,7 +48,9 @@ ENDS = 92.0  # where along van and site, which reach 98 either way, the first an
 COUNT = 7
 OUT = 8.0  # how far into the road the row may reach at most
 TIPPED = 2  # counted from the rear, beside the rear of the van
-ALONG, ACROSS = "ahead", "curb"  # the two ways it lies: its tip toward the van's nose, or toward the curb and the van
+TIPPED_DOWN = 3  # heading down the screen, where the tip of the other would meet the van's mirror in the picture
+UP = "up"  # how a cone stands
+ALONG, ACROSS = "ahead", "curb"  # the two ways one lies: its tip toward the van's nose, or toward the curb and the van
 # Degrees its tip is turned from the way the van heads. A quarter turn apart, so that it looks the same on both streets:
 # heading up it is the cone of the view heading right, and heading down the one of the view heading left.
 TURNED = {ALONG: 4.0, ACROSS: 4.0 - 90.0}
@@ -61,7 +64,24 @@ def spots():
     return [-ENDS + 2.0 * ENDS * n / (COUNT - 1) for n in range(COUNT)]
 
 
-def tipped(root, along, way):
+def kept(root, before, n, way):
+    """Marks what has been added since as cone `n` in this way, and draws the line round it."""
+    for part in set(root.children) - before:
+        part.name = f"{way}{n}_{part.name.split('.')[0]}"
+    site.rimmed(root, {f"{way}{n}_{name}" for name in site.STANDING})
+    for part in set(root.children) - before:
+        part["cone"], part["way"] = n, way
+
+
+def upright(root, n):
+    before = set(root.children)
+    place = site.Place(root)
+    place.to = Matrix.Translation((spots()[n], AT, 0.0)) @ Matrix.Scale(SIZE, 4)
+    site.cone(place, (0.0, 0.0))
+    kept(root, before, n, UP)
+
+
+def tipped(root, n, way):
     """The cone that lies on its side, one of the two ways."""
     before = set(root.children)
     lying = Matrix.Rotation(math.radians(90.0 + LEAN), 4, "Y")
@@ -76,35 +96,38 @@ def tipped(root, along, way):
     out = 0.05 - min(point.y for point in points) if way == ALONG else AT + FOOT - max(point.y for point in points)
     low = min(point.z for point in points)
     for part in parts:
-        part.data.transform(Matrix.Translation((along - middle, out, -low)))
-        part.name = f"{way}_{part.name.split('.')[0]}"
-    site.rimmed(root, {f"{way}_{name}" for name in site.STANDING})
-    for part in set(root.children) - before:
-        part["lies"] = way
+        part.data.transform(Matrix.Translation((spots()[n] - middle, out, -low)))
+    kept(root, before, n, way)
 
 
 def build():
-    """The row, with the tipped cone in it twice, once each way it lies; `settled()` hides one of the two."""
+    """Every cone of the row upright, and the ones that lie in some view. `settled()` hides what a view has not got."""
     bpy.data.collections.new(car.UNLINED)
     root = bpy.data.objects.new("cones", None)
     bpy.context.collection.objects.link(root)
-    for n, along in enumerate(spots()):
-        if n != TIPPED:
-            place = site.Place(root)
-            place.to = Matrix.Translation((along, AT, 0.0)) @ Matrix.Scale(SIZE, 4)
-            site.cone(place, (0.0, 0.0))
-    site.rimmed(root, site.STANDING)
-    for way in TURNED:
-        tipped(root, spots()[TIPPED], way)
+    for n in range(COUNT):
+        upright(root, n)
+    for n, way in ((TIPPED, ALONG), (TIPPED, ACROSS), (TIPPED_DOWN, ACROSS)):
+        tipped(root, n, way)
     return root
 
 
+def lies(turned):
+    """Which cone lies in the view with this heading, in radians, and which way. Along a row that runs up the screen it
+    would be seen end on, and look like a cone that stands on its head."""
+    if abs(math.sin(turned)) < 0.1:
+        return TIPPED, ALONG
+    return TIPPED_DOWN if math.sin(turned) < -0.9 else TIPPED, ACROSS
+
+
+def there(part, lying):
+    """Whether this part is in the picture when that cone lies that way."""
+    return part["way"] == (lying[1] if part["cone"] == lying[0] else UP)
+
+
 def settled(root):
-    """Shows the tipped cone along the row in the two views from the side, and across the row in the others. Along a row
-    that runs up the screen it would be seen end on, and look like a cone that stands on its head."""
-    lies = ACROSS if abs(math.sin(root.rotation_euler.z)) > 0.1 else ALONG
     for part in root.children:
-        if "lies" in part and part["lies"] != lies:
+        if not there(part, lies(root.rotation_euler.z)):
             part.hide_render = True
 
 
@@ -117,8 +140,8 @@ def shown(root, parts):
 
 
 def lowest_row(root, pitch):
-    """What the shadow's script asks for once a direction is set, so here one of the tipped cones is hidden for it. The
-    hidden one counts for nothing: with its tip over the curb it reaches lower than the row."""
+    """What the shadow's script asks for once a direction is set, so what that direction has not got is hidden, and
+    counts for nothing: a tip that lies over the curb reaches lower than the row."""
     for part in root.children:
         part.hide_render = False
     settled(root)
@@ -127,27 +150,29 @@ def lowest_row(root, pitch):
 
 def footprint():
     """What each cone covers of the ground, seen from above: from where to where along the row, and from the edge of the
-    road out, less than nothing being the sidewalk. Once for each way the tipped one lies."""
+    road out, less than nothing being the sidewalk. Once for each row there is."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     parts = [part for part in build().children if part.type == "MESH" and part.name.split(".")[0] != "rim_line"]
-    made = {"the tipped one, counted from 0": TIPPED}
-    views = {ALONG: "the van heading right or left", ACROSS: "the van heading any other way"}
-    for way, view in views.items():
-        points = [vertex.co for part in parts if part.get("lies", way) == way for vertex in part.data.vertices]
-        boxes = []
-        for along in spots():
-            near = [point for point in points if abs(point.x - along) < ENDS / (COUNT - 1)]
-            boxes.append([round(edge(point[axis] for point in near), 1) for axis in (0, 1) for edge in (min, max)])
+    made = {}
+    views = {"the van heading right or left": 0.0, "heading down": -90.0, "heading any other way": 90.0}
+    for view, heading in views.items():
+        lying = lies(math.radians(heading))
+        boxes, high = [], 0.0
+        for n in range(COUNT):
+            points = [v.co for part in parts if part["cone"] == n and there(part, lying) for v in part.data.vertices]
+            boxes.append([round(edge(point[axis] for point in points), 1) for axis in (0, 1) for edge in (min, max)])
+            high = max(high, *(point.z for point in points))
         if max(box[3] for box in boxes) > OUT:
             raise SystemExit(f"the row reaches {max(box[3] for box in boxes)} into the road")
         gaps = [round(after[0] - before[1], 1) for before, after in itertools.pairwise(boxes)]
         made[view] = {
+            "the tipped one, counted from 0 at the rear": lying[0],
             "each cone from the rear: from and to along the row, from and to out from the edge of the road": boxes,
             "the widest gap between two, on the ground": max(gaps),
             "the row, long": round(boxes[-1][1] - boxes[0][0], 1),
             "the row, out into the road": max(box[3] for box in boxes),
             "the row, back over the curb": max(0.0, -min(box[2] for box in boxes)),
-            "a cone, high": round(max(point.z for point in points), 1),
+            "a cone, high": round(high, 1),
         }
     return made
 

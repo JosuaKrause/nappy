@@ -60,7 +60,7 @@ touch. That is worked out and not played.
 | The widest gap between two | 23.0 pixels of ground, 14.8 of the picture on a street running up; she needs 28 |
 | A cone, high | 16.4 pixels, the van's own cone at nine tenths of its size, so that the row is not wider than 8 |
 | The tipped one, heading right or left | The third from the rear, along the row, its tip toward the van's nose |
-| The tipped one, heading any other way | The same one, across the row: its foot on edge on the road, its tip toward the van, 9.4 pixels over the curb |
+| The tipped one, heading any other way | The third from the rear, heading down the fourth, across the row: its foot on edge on the road, its tip toward the van, 9.4 pixels over the curb |
 
 **On a street running up a car of the crowd passes the row by 0.8 pixels of ground**: it is 46.7 wide, half the road is 64, and so its
 side is 8.6 from the curb. A car that is not exactly on its line brushes the cones. **Whatever is wider than 48.4 pixels and drives in the
@@ -71,7 +71,8 @@ The row is a picture of its own, laid on the edge of the road beside the middle 
 stands on its sidewalk. **The tipped cone looks the same on both streets**: heading up it is turned as in the view heading right, and
 heading down as in the one heading left, so its tip points to the van in both. Only where it lies and its shadow are of that street. The
 four slanted views, in which no van is parked, have it across the row too. Its tip lies on the sidewalk between the curb and the van,
-whose box is 12.8 pixels from the curb there. `cones.json` has what the row covers for both ways it lies.
+whose box is 12.8 pixels from the curb there. Heading down it is the fourth cone and not the third, whose tip would meet the van's mirror
+in the picture. `cones.json` has what the row covers in each of the three rows this makes.
 
 ## What he does
 
@@ -122,7 +123,8 @@ change draws one small picture and never the van.
 `worker.py` runs the van's own scripts, so the camera, the light and the lines are theirs, and gives the van's worker another pose and
 depth: his size is unchanged. It renders only the part of the picture round the hole. `steps.py cut` stops when the still step is more
 than one step of 255 off the van's own picture there. `cones.py` stands the cone of the van's site in a row, and stops when the row
-reaches further than 8 pixels into the road. The model has the tipped cone in it twice, once each way it lies, and each view shows one.
+reaches further than 8 pixels into the road. The model has every cone upright and the three that lie in some view, and each view shows one
+of those.
 
 A second run of `worker.py` was stopped after 84 pictures, all of the three views with the site behind the van among them: 82 were the
 same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
@@ -133,9 +135,7 @@ same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
 - Heading right or left the wrench is a few pixels of steel and red, and seen from behind he hides it.
 - His shadow does not move.
 - Heading right, on the lower sidewalk of a street running across, the van stands between the viewer and its cones and should hide most
-  of them. No picture has it, since where the van stands there is not decided.
-- Heading down, the tip of the tipped cone meets the van's mirror on the screen. The mirror is above it, and on the ground 3.4 pixels are
-  left to the van's box.
+  of them. No picture has it.
 - In the two views that head left at a slant the tipped cone shows the underside of its foot. No van is parked that way.
 - On the street running across the last cone of the row stands before a cone of the site.
 
@@ -144,6 +144,7 @@ same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
 - The vans without cones, at the same places: the first clips, at `652b13ea7b6205fb68d8b53129ad7c75a899567e`.
 - The tipped cone along the row on the street running up, its tip down the screen: at the game's size it looks like a cone on its head
   (`c4854aeccdc07c0b0a7ccfa8e96436d980b25df6`). With its tip up the screen its foot hides the rest of it.
+- Heading down, the third cone tipped over: its tip met the van's mirror on the screen (`f3a194e6c3746b12cbf3b1416171e2b28d2c63b7`).
 - The vans at the curb, 14 pixels lower and 9 closer to the road, without cones: `842642875280ef79261b85d48c68c936abb1978d`.
 - Laying him on the van's own picture, with him in it: where he goes down the street behind him has to show, which nothing laid on top gives.
 - His highest 1.6 pixels higher: the ring of the rail lay over his eyes.
@@ -154,7 +155,8 @@ same byte for byte, and two had 2 and 3 pixels that were 1 of 255 off.
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made on
 f1d68b9656c14a69facd6c2af76029452dca21ac (`refs/pull/2316/head`), which has the van's folder. The folders `all` and `parts` are made as in
-the README of that folder. The scripts here are at the head of the pull request that adds this folder.
+the README of that folder. The scripts here are at the head of the pull request that adds this folder. The people walking by are drawn from `art/illustrated/` as it
+is at that commit, so `steps.py show` runs in a tree with that `art/`.
 
 ```bash
 here=docs/evidence/silver-alpaca-the-worker-goes-up-and-down-2026-12-21
