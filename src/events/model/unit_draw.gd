@@ -238,6 +238,15 @@ func is_worked_out(unit: PlacementUnit) -> bool:
 	var job: MarbleDrawJob = _kept.get(unit.name())
 	return job != null and job.is_done()
 
+## **The rows `unit`'s turn would place as its draw is worked out now** (`MarbleDrawJob.placed()`), to be
+## looked at and never changed: they are the very plans its turn records. None where it is not worked out.
+func rows_worked_out(unit: PlacementUnit) -> Array[EventPlan]:
+	var rows: Array[EventPlan] = []
+	if is_worked_out(unit):
+		var kept: MarbleDrawJob = _kept[unit.name()]
+		rows = kept.placed()
+	return rows
+
 ## What `unit`'s turn would find of its draw.
 enum Readiness { READY, NOT_BEGUN, UNDER_WAY, STALE }
 

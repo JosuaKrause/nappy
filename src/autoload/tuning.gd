@@ -231,6 +231,12 @@ const SIDEWALK_PX_ACROSS := 72
 const ROAD_PX_ACROSS := 96
 const SIDEWALK_PX_UP := 80
 const ROAD_PX_UP := 128
+## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
+## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
+## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
+## whatever can hurt her or warn her at that edge stays recognizable beside the roof. `City` is its one
+## reader and hands it to every building.
+const ROOF_REACH_PX := 16
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##

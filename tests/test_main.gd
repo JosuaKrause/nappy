@@ -1361,8 +1361,8 @@ func _room_of(figure: ParkFigure) -> Rect2:
 ## the hand-over no car stands in both, no car appears or vanishes in view on the way (that cars are in view
 ## for most of it is the case below), and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
-## the world and drawn on the first frame, through the shot, and out of it a few frames after the
-## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
+## the world and drawn on the first frame and as long as the park is in view, for show (`ShotEvents`), and out of
+## it a few frames after the hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
 ## before the hand-over, so no cover is over her first picture.
 func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner) -> void:
 	var seat := Seat.new(t)
@@ -1377,10 +1377,14 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var tutorial := city.streets().tutorial_route()
 	var park := city.map().tile_rect_to_world(
 			ClosurePlanner.calm_area_rect(city.map(), tutorial.park_block()))
-	var squirrels := _squirrels_in(events, park)
+	var squirrels := _squirrels_in(city, park)
 	t.check(squirrels.size() == 1 and squirrels[0].is_inside_tree(),
 			"the shot's first frame has the park's group of squirrels in the world (%d)"
 			% squirrels.size())
+	t.check(not events.instances().any(func(instance: EventInstance) -> bool: return instance.row_id() == "squirrels"),
+			"and it is shown for the shot: the day's own group waits for her")
+	# Read now: the group goes once the camera has left the park behind.
+	var squirrels_at := squirrels[0].position if squirrels.size() == 1 else Vector2.INF
 	var home := Rect2(Boot.player(main).camera().get_screen_center_position()
 			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 	var fade := main.get_node_or_null("MorningFade") as MorningFade
@@ -1403,7 +1407,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			break
 		var view := Rect2(shot.camera().get_screen_center_position() - Tuning.VIEW_HALF_EXTENT,
 				Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
-		squirrels_every_frame = squirrels_every_frame and _squirrels_in(events, park).size() == 1
+		squirrels_every_frame = squirrels_every_frame \
+				and (_squirrels_in(city, park).size() == 1 or not view.intersects(park))
 		var now: Dictionary = {}
 		for agent in crowd.agents():
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
@@ -1433,10 +1438,10 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	t.check(appeared == 0 and vanished == 0,
 			"no car appears or vanishes in view on the pan (%d appeared, %d vanished)"
 			% [appeared, vanished])
-	t.check(squirrels_every_frame, "the squirrels sit in the park through the whole shot")
+	t.check(squirrels_every_frame, "the squirrels sit in the park on every frame of the shot that shows it")
 	var overlaps := 0
-	if squirrels.size() == 1:
-		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
+	if squirrels_at != Vector2.INF:
+		var group := Rect2(squirrels_at, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
 		for figure in city.park_people_within(park):
 			if _room_of(figure).intersects(group):
 				overlaps += 1
@@ -1458,7 +1463,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			% [last_in_view.size(), moved])
 	for _frame in 8:
 		await t.get_tree().physics_frame
-	t.check(_squirrels_in(events, park).is_empty(),
+	t.check(_squirrels_in(city, park).is_empty(),
 			"a few frames after the hand-over the group is out of the world, as streaming has it by her")
 	# Play on past the door's shutting and a few seconds more, her first picture watched every frame:
 	# the car-free start holds from the hand-over on, so no car, the pan's own least of all, drives into it.
@@ -1542,11 +1547,13 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		booted.free_all()
 		seat.end()
 
-## The squirrels of `events` standing in `park`.
-func _squirrels_in(events: EventManager, park: Rect2) -> Array[EventInstance]:
+## The squirrels standing in `park` in `city`'s world, the day's own or shown for the shot alone.
+func _squirrels_in(city: City, park: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
-	for instance in events.instances():
-		if instance.row_id() == "squirrels" and park.has_point(instance.position):
+	for node: Node in city.get_node("Entities").get_children():
+		var instance := node as EventInstance
+		if instance != null and not instance.is_queued_for_deletion() and instance.row_id() == "squirrels" \
+				and park.has_point(instance.position):
 			found.append(instance)
 	return found
 
