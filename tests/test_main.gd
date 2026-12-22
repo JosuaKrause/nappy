@@ -1485,6 +1485,7 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		var with_a_car := 0
 		var at_once := 0
 		var rest := shot.camera().get_screen_center_position()
+		var travel := shot.arrives_at() - MorningFadeClock.IN_SECONDS - OpeningShot.REST_SECONDS
 		while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
 			var looks_at := shot.camera().get_screen_center_position()
 			if looks_at != rest:
@@ -1500,7 +1501,7 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		Engine.physics_ticks_per_second = ticks
 		Engine.time_scale = clock
 		var share := float(with_a_car) / float(maxi(pan_ticks, 1))
-		t.check(pan_ticks >= roundi(OpeningShot.TRAVEL_SECONDS * float(ticks)) - 2 and share >= 0.5,
+		t.check(pan_ticks >= roundi(travel * float(ticks)) - 2 and share >= 0.5,
 				"a car is in view for most of the pan after %.1f s of title (%.2f of its %d ticks, up to %d at once)"
 				% [wait, share, pan_ticks, at_once])
 		booted.free_all()
