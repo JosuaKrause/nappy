@@ -4,14 +4,14 @@
   "seed": 11,
   "extent": {"scope":"full"},
   "city": {"context_seed":1917501},
-  "anchors": {"start":{"world":[4274,3156]},"gate":{"world":[4560,3156]}},
+  "anchors": {"start":{"world":[4274,3780]},"gate":{"world":[4560,3780]}},
   "setup": {
     "tutorial_complete": true,
     "day": 13,
     "parent": "father",
     "player": {"at":"start","facing":"east"},
     "background": {"crowd":true},
-    "gates": [{"segment":[7,5,0]}]
+    "gates": [{"segment":[7,6,0]}]
   },
   "playback": {
     "settled_camera": true,

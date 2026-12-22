@@ -4,7 +4,7 @@
   "seed": 11,
   "extent": {"scope":"full"},
   "city": {"context_seed":1917501},
-  "anchors": {"start":{"world":[2667.5,2682]},"blower":{"tile":[80,76]}},
+  "anchors": {"start":{"world":[2667.5,2682]},"blower":{"tile":[80,75]}},
   "setup": {
     "tutorial_complete": true,
     "day": 1,

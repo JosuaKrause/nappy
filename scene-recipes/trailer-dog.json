@@ -3,7 +3,7 @@
   "name": "The charging dog's warning and the run away",
   "seed": 11,
   "extent": {"scope":"full"},
-  "city": {"context_seed":1917501,"tree_moves":[{"from":[65,94],"to":[65,91]}]},
+  "city": {"context_seed":1917501},
   "anchors": {"start":{"world":[2112,3306]},"dog":{"world":[2543,3306]}},
   "setup": {
     "tutorial_complete": true,

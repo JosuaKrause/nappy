@@ -20,7 +20,7 @@
       {"at":[2832,3138],"kind":"uniform"},
       {"at":[2864,3138],"kind":"rules"}
     ],
-    "column": {"at":[2608,2884],"direction":"north"}
+    "column": {"at":[2608,3124],"direction":"north"}
   },
   "playback": {
     "settled_camera": true,

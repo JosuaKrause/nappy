@@ -4,7 +4,7 @@
   "seed": 11,
   "extent": {"scope":"stretch"},
   "city": {"context_seed":1917501},
-  "anchors": {"mark":{"tile":[80,187]},"neighbor":{"tile":[74,175]},"start":{"tile":[86,185]}},
+  "anchors": {"mark":{"tile":[80,187]},"neighbor":{"world":[2700,5968]},"start":{"tile":[86,185]}},
   "setup": {
     "tutorial_complete": true,
     "day": 10,
@@ -14,7 +14,6 @@
     "posters": [
       {"at":[2736,6258],"kind":"uniform"},
       {"at":[2768,6258],"kind":"uniform"},
-      {"at":[2864,6258],"kind":"uniform"},
       {"at":[2896,6258],"kind":"uniform"},
       {"at":[2928,6258],"kind":"uniform"},
       {"at":[2992,6258],"kind":"uniform"},
@@ -56,8 +55,8 @@
     }
   },
   "playback": {
-    "walk": "2.22w0.57s0.57n0.3p2.13w3.85n13.39n",
-    "duration": 17.2,
+    "walk": "2.22w0.57s0.57n0.3p2.13w3.85n16.69n",
+    "duration": 20.5,
     "capture_at": 15.07,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
@@ -68,10 +67,10 @@
       {"tick":95,"subject":"task","condition":"arrowed"},
       {"tick":95,"subject":"task","condition":"off_screen"},
       {"tick":95,"subject":"task","condition":"beyond","at":"mark","distance":364},
-      {"tick":95,"subject":"task","condition":"near","at":"mark","distance":520},
+      {"tick":95,"subject":"task","condition":"near","at":"mark","distance":640},
       {"tick":452,"subject":"task","condition":"offered"},
-      {"tick":500,"subject":"task","condition":"done"},
-      {"tick":505,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":599,"subject":"task","condition":"done"},
+      {"tick":604,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":400,"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
   },

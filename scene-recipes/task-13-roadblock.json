@@ -16,9 +16,7 @@
       {"at":[3344,3138],"kind":"leader"},
       {"at":[3408,3138],"kind":"leader"},
       {"at":[3440,3138],"kind":"leader"},
-      {"at":[3472,3138],"kind":"leader"},
       {"at":[3504,3138],"kind":"leader"},
-      {"at":[3600,3138],"kind":"leader"},
       {"at":[3632,3138],"kind":"leader"}
     ],
     "actors": [
@@ -52,8 +50,8 @@
     }
   },
   "playback": {
-    "walk": "2.49@86@0.46n0.45s8.44w1.15n",
-    "duration": 13.53,
+    "walk": "2.49@86@0.46n0.45s8.44w1.85n",
+    "duration": 14.23,
     "capture_at": 9.87,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
@@ -65,8 +63,8 @@
       {"tick":93,"subject":"task","condition":"off_screen"},
       {"tick":93,"subject":"task","condition":"beyond","at":"mark","distance":540},
       {"tick":93,"subject":"task","condition":"near","at":"mark","distance":868},
-      {"tick":394,"subject":"task","condition":"done"},
-      {"tick":399,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":415,"subject":"task","condition":"done"},
+      {"tick":420,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":231,"subject":"player","condition":"crowd","walkers":2}
     ]
   },
