@@ -96,6 +96,11 @@ each gives a city with three kinds of street and no hierarchy among them: a spin
 itself is two spines, and a precinct you meet on every third street is what a street is. There is
 one main road because there is nowhere else it could be,
 and a precinct is three blocks with an end you can see — one along the southern shore, one inland.
+**Neither lies across the main road**: paved over one of its junctions from side to side, the main
+road is a dead end for cars there, and they turn round on the spot into a full lane and stand on one
+another. A precinct may end at the main road, since the junction keeps the main road's carriageway.
+An inland span across it is rolled again; a shore span rolled across it moves along the shore, to the
+nearer side, until it ends at it (the orchestrating session's pick, open to the player's overturn).
 A span covers its blocks and the junctions between them, and its paving reaches the road edge of
 the crossroads at either end: the box's own carriageway still crosses a real street, so a car
 reaching the precinct has an ordinary T to turn at, but the box's precinct-side sidewalk band is
@@ -182,8 +187,8 @@ Tile types:
 
 1. **Seed** a `RandomNumberGenerator` with `run_seed`.
 2. **Lay the street grid** — a regular lattice of blocks and streets, the main road first, then
-   **the tutorial's ground** (below), then the two precincts, the inland one refusing any span whose
-   paving touches the tutorial's streets.
+   **the tutorial's ground** (below), then the two precincts, neither across the main road, the
+   inland one also refusing any span whose paving touches the tutorial's streets.
 3. **Assign districts** — the home's block and the tutorial's blocks are claimed first (below);
    each other block gets a district tag that biases its contents:
    - `RESIDENTIAL` (most common) — plain buildings

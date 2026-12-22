@@ -126,6 +126,7 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_a_missing_arm_has_no_crossing_on_it(t)
 	_test_nothing_goes_into_a_precinct(t)
 	_test_a_precincts_end_is_a_t_junction(t)
+	_test_no_precinct_lies_across_the_main_road(t)
 	_test_bollards_stand_where_the_paving_begins(t)
 	_test_an_alley_is_exactly_one_cell_wide(t)
 	_test_a_quiet_square_has_its_monument_at_its_centre(t)
@@ -1133,6 +1134,32 @@ func _test_a_precincts_end_is_a_t_junction(t: TestRunner) -> void:
 					t.check(map.tile_at(tile) == GameEnums.TileType.ROAD,
 							"seed %d: %s at span %s's box is still a real junction"
 							% [_seed(i), tile, span])
+
+## **The main road is never a dead end for cars**: its carriageway is road or crossing over its whole length, the
+## southern shore's end included, so no precinct is paved across it. A precinct may end at it, and the sweep
+## counts the cities where one does, so that the guarantee is not passing on spans that never come near. Every
+## city of the sweep still has its two precincts, each three blocks long.
+func _test_no_precinct_lies_across_the_main_road(t: TestRunner) -> void:
+	var beside := 0
+	for i in _seeds_to_validate:
+		var map := _map(i)
+		var spans := map.precinct_stretches()
+		t.check(spans.size() == 2, "seed %d: a city has two precincts (%d)" % [_seed(i), spans.size()])
+		var spine := map.main_road_corridor()
+		for span in spans:
+			t.check(span.w - span.z + 1 == Tuning.PRECINCT_BLOCKS,
+					"seed %d: precinct %s is %d blocks long" % [_seed(i), span, Tuning.PRECINCT_BLOCKS])
+			if span.x == 0 and (span.z == spine or span.w == spine - 1):
+				beside += 1
+		var street := _lattice.up()
+		var middle := street.start_of(spine) + street.road_start() + street.road() / 2
+		var paved := 0
+		for y: int in map.size_in_tiles().y:
+			var type := map.tile_at(Vector2i(middle, y))
+			if type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING:
+				paved += 1
+		t.check(paved == 0, "seed %d: the main road is paved on %d rows by precincts %s" % [_seed(i), paved, spans])
+	t.check(beside > 0, "some precinct ends at the main road (%d)" % beside)
 
 ## `along`/`across` rather than `x`/`y`, the same swap `_test_nothing_goes_into_a_precinct`'s own
 ## rect does — a vertical span's corridor is the *x* band and its along-coordinate is *y*.
