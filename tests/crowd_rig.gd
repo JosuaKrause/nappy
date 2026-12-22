@@ -94,6 +94,7 @@ const PARTS := {
 		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
 		"_test_a_tick_of_the_shot_asks_for_one_place_found_or_not",
 		"_test_the_cars_of_the_shot_a_hold_takes_are_replaced",
+		"_test_the_shots_walkers_are_on_the_way_and_the_day_keeps_its_count",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1981,6 +1982,69 @@ func _cars_out_of_sight_in(patch: Rect2) -> int:
 				and agent.is_out_of_sight():
 			count += 1
 	return count
+
+## **A box that outruns its walkers has its streets peopled as it comes to them** (inbox #2566 in
+## fluffy-koala): the focus is carried across the city many times faster than anybody walks. Somebody is in
+## view on every tick of the way, and nobody appears, vanishes or jumps there. Ending the seating takes the
+## walkers over the day's count and none in view; a cut to another part of the city, as a skip makes,
+## has every walker placed in the box round it.
+func _test_the_shots_walkers_are_on_the_way_and_the_day_keeps_its_count(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var size := _city.map().world_size()
+	var from := Vector2(size.x * 0.25, size.y * 0.5)
+	var focus := FakeCrowdFocus.new(from)
+	crowd.use_focus(focus)
+	crowd.start_day(1, _rng(1), from)
+	var days_count := crowd.agent_count()
+	crowd.seat_walkers_for_the_shot(_rng(2))
+	var tick := 1.0 / 30.0
+	var nobody_ticks := 0
+	var jumped := 0
+	var before := _walkers_at()
+	var at := from
+	for i in 180:
+		at = from + Vector2.RIGHT * OpeningShot.TRAVEL_SPEED * tick * float(i + 1)
+		focus.move_to(at)
+		crowd.step(tick)
+		var now := _walkers_at()
+		var view := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var somebody := false
+		for id: int in now:
+			if view.has_point(now[id]):
+				somebody = true
+				jumped += int(not before.has(id) or before[id].distance_to(now[id]) > 60.0)
+		for id: int in before:
+			jumped += int(view.has_point(before[id]) and not now.has(id))
+		nobody_ticks += int(not somebody)
+		before = now
+	t.check(nobody_ticks == 0, "somebody is in view on every tick of the way (%d with nobody)" % nobody_ticks)
+	t.check(jumped == 0, "and nobody appears, vanishes or jumps there (%d)" % jumped)
+	var seen := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+	var in_view := before.keys().filter(func(id: int) -> bool: return seen.has_point(before[id]))
+	crowd.let_go_of_the_shot_walkers()
+	var after := _walkers_at()
+	t.check(crowd.agent_count() == days_count, "ending the seating leaves the day's count (%d of %d)"
+			% [crowd.agent_count(), days_count])
+	t.check(in_view.all(func(id: int) -> bool: return after.has(id)),
+			"and takes nobody who is in view (%d in view)" % in_view.size())
+	var far := Vector2(size.x * 0.75, size.y * 0.25)
+	crowd.use_focus(FakeCrowdFocus.new(far))
+	crowd.place_the_walkers_anew()
+	var placed := _walkers_at()
+	var reach := Tuning.CROWD_FIELD_RADIUS + _city.map().lattice().widest_street_px()
+	var outside := placed.values().filter(func(spot: Vector2) -> bool:
+			return maxf(absf(spot.x - far.x), absf(spot.y - far.y)) > reach).size()
+	t.check(not placed.is_empty() and outside == 0,
+			"after a cut every walker is placed in the box round the new place (%d of %d outside)"
+			% [outside, placed.size()])
+
+## Where each walker of the crowd stands, by its instance.
+func _walkers_at() -> Dictionary[int, Vector2]:
+	var at: Dictionary[int, Vector2] = {}
+	for agent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
+			at[agent.get_instance_id()] = agent.position
+	return at
 
 ## **A morning started held has its cars parked**, none standing near her door, and the next
 ## morning, started after the cars are let in, is full again.
