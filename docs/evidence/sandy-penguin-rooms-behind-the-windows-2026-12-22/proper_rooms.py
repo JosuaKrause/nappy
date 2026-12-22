@@ -56,23 +56,26 @@ class Room(houses.Window):
     OTHER = 0  # how far off the room's other window is
     LIGHT = None
 
-    def __init__(self, scene, lit):
-        self.on, self.unseen = lit, set()
-        super().__init__(scene, make.MIDDLE, 1, "lit room")
+    def __init__(self, scene, lit, barred=False):
+        self.on, self.unseen, self.within_it = lit, set(), set()
+        super().__init__(scene, make.MIDDLE, 1, "lit room", None, barred)
         if self.OTHER:
             first = scene.now + 1
-            Bare(scene, make.MIDDLE + self.OTHER, 1, "lit room")
-            scene.dx = make.MIDDLE + self.OTHER
+            Bare(scene, make.MIDDLE + self.OTHER, 1, "lit room", None, barred)
+            scene.dx, hung = make.MIDDLE + self.OTHER, scene.now + 1
             self.at_the_window()
             scene.dx = 0.0
             self.unseen.update(range(first, scene.now + 1))
+            self.within_it.update(range(hung, scene.now + 1))
 
     def room(self):
         self.unseen.update(range(1, self.scene.now + 1))  # the stone and the sashes
+        begun = self.scene.now + 1
         self.furnish()
         first = self.scene.now + 1
         self.at_the_window()
         self.unseen.update(range(first, self.scene.now + 1))
+        self.within_it.update(range(begun, self.scene.now + 1))
 
     def at_the_window(self):
         """What hangs at each window of the room."""
@@ -529,12 +532,12 @@ class Bedroom(Room):
 ROOMS = {"kitchen": Kitchen, "bathroom": Bathroom, "living": LivingRoom, "bedroom": Bedroom}
 
 
-def built(kind, lit, kept):
-    """The scene of a room; `kept` gets the room itself."""
+def built(kind, lit, kept, barred=False):
+    """The scene of a room, its windows `barred` on a ground floor; `kept` gets the room itself."""
     holes = [Room.hole(make.MIDDLE + off, 1) for off in {0, kind.OTHER}]
 
     def build(scene):
-        kept.append(kind(scene, lit))
+        kept.append(kind(scene, lit, barred))
 
     return kit.standing(build, BAY, 240, holes)
 
