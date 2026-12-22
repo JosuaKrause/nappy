@@ -578,11 +578,21 @@ func rows_in_sight() -> Array[EventInstance]:
 			seen.append(instance)
 	return seen
 
-## Whether the whole of `instance`'s drawn box is in her view this frame (`VisibleView.sees_all()`, the
-## test a charger's warning is held to).
-func sees_the_whole_of(instance: EventInstance) -> bool:
+## **Whether she can see what `instance` is this frame**, what a thought about it is held to: it is drawn, not over and
+## not leaving, and the whole of its drawn box is in her view (`VisibleView.sees_all()`, the test a charger's warning is
+## held to). A box longer than half the view (`Tuning.VIEW_HALF_EXTENT`, the car accident's across the screen) may never
+## fit it, and is seen with half of it in view (`sees_half_of()`).
+func sees_plainly(instance: EventInstance) -> bool:
+	if not sees_half_of(instance) or instance.is_gone() or instance.is_on_its_way_out():
+		return false
 	var box := instance.drawn_rect()
-	return box.has_area() and world.visible_view().sees_all(box)
+	return world.visible_view().sees_all(box) or box.size.x > Tuning.VIEW_HALF_EXTENT.x \
+			or box.size.y > Tuning.VIEW_HALF_EXTENT.y
+
+## Whether `instance` is drawn (one inside a checkpoint's hut is not) and at least half of its drawn box is in her view
+## this frame.
+func sees_half_of(instance: EventInstance) -> bool:
+	return instance.visible and world.visible_view().share_of(instance.drawn_rect()) >= 0.5
 
 ## **Every solid body whose centre stands on `stretch`**: `bodies_on()` without the reach, so a body
 ## beside the stretch, in an alley or at the curb, is not on it. What the cross-the-street thought asks
