@@ -2,7 +2,7 @@
 
 **What the player gets:** she turns the corner, sees the man with the dog coming toward her on her side, and then has the thought, with time to cross.
 
-**The player's words it rests on:** "the warning should appear when the player can actually see the dog walker *and* it is in the direction the player wants to take" (inbox #2578 in plush-magpie).
+**The player's words it rests on:** "the warning should appear when the player can actually see the dog walker *and* it is in the direction the player wants to take" (inbox #2578 in plush-magpie); "I got the dog thought again without having the walker visible" (inbox #2587 in tiny-pelican).
 
 **What makes it hard** (the assistant's, from the code and by arithmetic): his street always runs up or down the screen, so he is in the picture at most 155 to 200 px ahead, and his noise reaches 105. That is about a second of walking.
 
