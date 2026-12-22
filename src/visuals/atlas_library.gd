@@ -376,39 +376,47 @@ static func _aspect_ceiling(sizes: Array[Vector2i]) -> float:
 
 ## Removes `placed` from the free space `plan()` can still offer: every free rectangle `placed`
 ## overlaps is replaced by the up-to-four slabs of itself `placed` does not cover (left, right,
-## top, bottom, in that order), and a slab another slab already wholly encloses is dropped, since
-## a placement can only ever search it and find the larger one first. Exact duplicates are
-## collapsed before the containment check, or two equal rectangles would each call the other
-## redundant and both would be dropped.
+## top, bottom, in that order), and a slab another free rectangle already wholly encloses is dropped,
+## since a placement can only ever search it and find the larger one first. Of slabs that are equal
+## the first is kept, or each would call the other redundant and both would be dropped.
+##
+## **Only the slabs are asked whether they are redundant.** No free rectangle encloses another when this
+## starts (this function leaves none that does, and a page grows downward into room none of them reaches),
+## and a slab is a part of a rectangle that was there, so it can enclose none that is left. Asking every
+## rectangle of every other gives the same answer and takes most of a bake on a page of a thousand
+## pictures.
 static func _split_free_rects(free_rects: Array[Rect2i], placed: Rect2i) -> void:
 	var kept: Array[Rect2i] = []
+	# Where in `kept` each slab is.
+	var slabs: Array[int] = []
 	for free in free_rects:
 		if not free.intersects(placed):
 			kept.append(free)
 			continue
 		if placed.position.x > free.position.x:
+			slabs.append(kept.size())
 			kept.append(Rect2i(free.position, Vector2i(placed.position.x - free.position.x, free.size.y)))
 		if placed.end.x < free.end.x:
+			slabs.append(kept.size())
 			kept.append(Rect2i(Vector2i(placed.end.x, free.position.y),
 					Vector2i(free.end.x - placed.end.x, free.size.y)))
 		if placed.position.y > free.position.y:
+			slabs.append(kept.size())
 			kept.append(Rect2i(free.position, Vector2i(free.size.x, placed.position.y - free.position.y)))
 		if placed.end.y < free.end.y:
+			slabs.append(kept.size())
 			kept.append(Rect2i(Vector2i(free.position.x, placed.end.y),
 					Vector2i(free.size.x, free.end.y - placed.end.y)))
-	var deduped: Array[Rect2i] = []
-	for rect in kept:
-		if not deduped.has(rect):
-			deduped.append(rect)
-	free_rects.clear()
-	for i in deduped.size():
-		var redundant := false
-		for j in deduped.size():
-			if i != j and deduped[j] != deduped[i] and deduped[j].encloses(deduped[i]):
-				redundant = true
+	var redundant: Dictionary[int, bool] = {}
+	for i in slabs:
+		for j in kept.size():
+			if j != i and kept[j].encloses(kept[i]) and (kept[j] != kept[i] or j < i):
+				redundant[i] = true
 				break
-		if not redundant:
-			free_rects.append(deduped[i])
+	free_rects.clear()
+	for i in kept.size():
+		if not redundant.has(i):
+			free_rects.append(kept[i])
 
 
 # ----------------------------------------------------------- the two moments ---
