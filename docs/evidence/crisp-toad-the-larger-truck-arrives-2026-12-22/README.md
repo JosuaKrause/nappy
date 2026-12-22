@@ -1,6 +1,6 @@
 # The firefighters arrive with the larger fire truck
 
-The player, in the inbox note #2602: "can you create a version of the firefighters approaching the house with the new fire truck?"
+The player (inbox #2602 in misty-hare): "can you create a version of the firefighters approaching the house with the new fire truck?"
 The truck is the one they said looks good (inbox #2525 in golden-lemur), 185 by 56 pixels on the ground. Nothing here is in the game.
 
 **Claim.** The arrival at real speed and at the size on screen: the truck drives up and stops, the men get out and go to the house, one

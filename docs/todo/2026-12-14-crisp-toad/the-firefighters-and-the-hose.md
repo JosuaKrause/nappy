@@ -4,4 +4,6 @@
 
 **What stays:** the truck's look, as the record teal-yak has it and the larger truck of brisk-toad-freckled-hare keeps it, and the people's size and style as the crowd's modelled pedestrians have them (the record teal-osprey), so that a firefighter is a person of the same city.
 
+**What it is drawn as:** `docs/evidence/crisp-toad-the-larger-truck-arrives-2026-12-22/` has the men with the ax, the hose and the water round the larger truck, in motion: the men walk in 32 pictures, and the driver, who is there in full size before his door on the side toward the viewer, is the one who lays the hose. That he is the driver is the builder's pick, open to the player's overturn.
+
 **What is judged:** that the ax reads as an ax at the size on screen, that the scene reads as firefighters fighting a fire, and that the hose runs from the truck to the building without being taken for a thing she can trip on or a danger. Nothing is in the game before the pictures are drawn with the ax.
