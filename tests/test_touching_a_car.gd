@@ -69,7 +69,7 @@ func _her_beside(t: TestRunner, crowd: Crowd, car: CrowdAgent, offset: Vector2) 
 	return her
 
 func _done_with(crowd: Crowd, her: Stroller) -> void:
-	for action in ["move_left", "move_right", "move_up", "move_down", "run"]:
+	for action: String in ["move_left", "move_right", "move_up", "move_down", "run"]:
 		Input.action_release(action)
 	crowd.use_player(null)
 	crowd.use_focus(null)

@@ -349,7 +349,7 @@ func gap_to_her(at: Vector2, heading: Vector2) -> float:
 ## Whether this car moves: its last step was a step, or drove into her. The one state its warning and its strike are
 ## live in, whether it is on its route, comes over to her or leaves.
 func _is_driving() -> bool:
-	return _moves and not _standing and not _figure.is_gone()
+	return _moves and not _standing and not _figure.is_gone() and not _figure.has_parked()
 
 ## Whether the car is on its route rather than in any other state: not standing still through a
 ## telegraph or parked, not leaving — it is over, and nothing that is over ends the day — and **not

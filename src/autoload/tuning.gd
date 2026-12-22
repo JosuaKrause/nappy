@@ -1118,7 +1118,8 @@ func required_horn_time(road_width: float) -> float:
 ## the horn is timed from the nose and the distance is to the car's middle. Any nearer and the watch,
 ## not the car's speed, would say when she is warned.
 func car_horn_watch(widest_road: float) -> float:
-	return CAR_SPEED.y * car_horn_time(widest_road) + CAR_STRIKE_HALF_LENGTH
+	# Half the car, and her own ground in front of her middle: her body and the stroller on its edge.
+	return CAR_SPEED.y * car_horn_time(widest_road) + CAR_STRIKE_HALF_LENGTH + 2.0 * PLAYER_BODY_RADIUS
 
 ## `shortest`, the fewest seconds that are fair, with `FAIR_TIME_SPARE` over it and rounded up to a tenth.
 func _fair_with_a_spare(shortest: float) -> float:

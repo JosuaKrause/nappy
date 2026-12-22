@@ -52,7 +52,8 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 					else:
 						went += 1
 						t.check(met["drives"] >= 0.0 and met["drives"] <= 0.3, "%s sets off at once (%.2fs after)" % [what, met["drives"]])
-					if way == Way.STRAIGHT:
+					# Between the two her stroller is touched on one side of her and not on the other.
+					if way == Way.STRAIGHT and (absf(beside) < 30.0 or absf(beside) >= 40.0):
 						t.check((met["moves"] < 0.0) == (absf(beside) < 30.0), "%s stands only where its way touches her" % what)
 			t.check(stood > 0 and went > 0,
 					"%s in lane %d of a road of %.0fpx stands for her in some cases (%d) and drives past her in others (%d)"
