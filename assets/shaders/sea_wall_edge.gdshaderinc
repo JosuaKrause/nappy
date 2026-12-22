@@ -52,31 +52,27 @@ vec2 cell_over(float x, float up, float seconds) {
 	return own;
 }
 
-// How high the edge stands on the wall over the place `x` at `seconds`.
+// How high the edge stands on the wall over the place `x` at `seconds`. One loop steps down the pattern to the first
+// place that is water and then halves the step it lies in: the driver writes the cells' whole walk out again at every
+// place in the source that asks for it, so two loops take it longer to compile.
 float height_over(float x, float seconds) {
 	float above = HIGHEST;
 	float below = 0.0;
 	float past = 0.0;
 	float within = 0.0;
-	for (int i = STEPS; i >= 0; i--) {
-		float up = HIGHEST * float(i) / float(STEPS);
+	int halvings = HALVINGS;
+	for (int i = STEPS; i >= -HALVINGS; i--) {
+		bool halving = within > 0.0;
+		if (halving ? halvings-- == 0 : i < 0) {
+			break;
+		}
+		float up = halving ? (above + below) * 0.5 : HIGHEST * float(i) / float(STEPS);
 		float nearer = nearer_water(x, up, seconds);
 		if (nearer > 0.0) {
 			below = up;
 			within = nearer;
-			break;
-		}
-		above = up;
-		past = nearer;
-	}
-	for (int i = 0; i < HALVINGS && within > 0.0; i++) {
-		float middle = (above + below) * 0.5;
-		float nearer = nearer_water(x, middle, seconds);
-		if (nearer > 0.0) {
-			below = middle;
-			within = nearer;
 		} else {
-			above = middle;
+			above = up;
 			past = nearer;
 		}
 	}
@@ -88,27 +84,28 @@ float height_over(float x, float seconds) {
 // The edge over the column `x` at `seconds` as a record keeps it: its height, and how far under it the next outline is.
 vec4 edge_over(float x, float seconds) {
 	float height = height_over(x, seconds);
-	// Down from there, the next outline of the cells that come in, which the wall does not squeeze.
-	float deep = DEEPEST;
-	vec2 top = cell_over(x, height, seconds);
+	// Down from there, the next outline of the cells that come in, which the wall does not squeeze: the cell at the edge
+	// itself first, then steps down to another one, then halves of that step, in one loop as in `height_over()`.
+	vec2 top = vec2(0.0);
 	float inside = 0.0;
-	for (int i = 1; i <= UNDER_STEPS; i++) {
-		float tried = DEEPEST * float(i) / float(UNDER_STEPS);
-		if (cell_over(x, height - tried, seconds) != top) {
-			float outside = tried;
-			for (int j = 0; j < HALVINGS; j++) {
-				float middle = (inside + outside) * 0.5;
-				if (cell_over(x, height - middle, seconds) == top) {
-					inside = middle;
-				} else {
-					outside = middle;
-				}
-			}
-			deep = (inside + outside) * 0.5;
+	float outside = 0.0;
+	int halvings = HALVINGS;
+	for (int i = 0; i <= UNDER_STEPS + HALVINGS; i++) {
+		bool halving = outside > 0.0;
+		if (halving ? halvings-- == 0 : i > UNDER_STEPS) {
 			break;
 		}
-		inside = tried;
+		float tried = halving ? (inside + outside) * 0.5 : DEEPEST * float(i) / float(UNDER_STEPS);
+		vec2 own = cell_over(x, height - tried, seconds);
+		if (i == 0) {
+			top = own;
+		} else if (own == top) {
+			inside = tried;
+		} else {
+			outside = tried;
+		}
 	}
+	float deep = outside > 0.0 ? (inside + outside) * 0.5 : DEEPEST;
 	vec4 kept = packed(height, ceiling);
 	kept.b = clamp(deep / DEEPEST, 0.0, 1.0);
 	return kept;

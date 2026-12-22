@@ -129,9 +129,11 @@ how wide an outline is, how the pattern slides), and the tile's shader and the e
 holds the edge at the last fifteen ticks of a fifth of a second, drawn again on each tick, and the edge and its splash
 now, drawn each frame; all of it is worked out from the clock, so a pause holds it still. A strip reads the
 tile and the picture once a pixel. The boot draws each of the wall's shaders once (`SeaWallSplash.warm_materials()`), so that
-none is compiled as she comes to the shore. The strips are children of the region that lays the wall, so they draw over the
-wall's tile and under the bridge, the guard rail and the lanterns. The wall and the water run the map's full width, so
-every wall cell has a strip but the bridge's columns, the grass and forest bands at the corners included.
+none is compiled as she comes to the shore. The driver writes a function out again at every place that calls it, and the
+boot waits while it compiles that, so each search in the edge's shaders is one loop with one call in it. The strips are
+children of the region that lays the wall, so they draw over the wall's tile and under the bridge, the guard rail and
+the lanterns. The wall and the water run the map's full width, so every wall cell has a strip but the bridge's columns,
+the grass and forest bands at the corners included.
 
 The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
 tile in the three-quarter view: the coping at the promenade's level in its rows 0 to 6 and the
