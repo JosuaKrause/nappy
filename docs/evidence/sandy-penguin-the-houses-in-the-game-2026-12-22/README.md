@@ -37,3 +37,10 @@ The fire is sited from her walk in play; here a line that was never committed st
 them, seed 4242, taken the same way at `--zoom 0.5` to `0.7`: the fire on day 3 stood at dawn before three more fronts by
 the line named above; dusk is day 2 with `--day-length 12`, a second and four before its end; the blackout is day 14
 with `--blackout`.
+
+`measures/` holds what the new fronts cost beside `main` at 63ff4db96f841a72479081566f5d3d9ac0da4c07, here at
+a3b28142112785c1663e99dc3e2fd85ffff24dd2: `fire-*.txt`, the lines of `tools/test.sh probes/crisp_toad_fire_cost.gd`;
+`frames.txt`, `tools/run.sh --seed 4242 --day <1, 6, 14> --player-view --invincible --walk 2s30e --frame-trace --after 20`,
+three times each in turn; `day-starts.txt`, the line a headless boot prints when its day starts, with the blocks' branch
+(0844fb829d323de8bed2f3985a63f156da22c708) between the two. Other programs ran beside all of them, so the times say
+little and the counts are what to read.

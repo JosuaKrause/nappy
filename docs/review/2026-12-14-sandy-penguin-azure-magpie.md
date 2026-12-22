@@ -16,4 +16,4 @@ Play day 1 as it comes, day 3 for the fire and day 6 or later for the posters, w
 
 ![Day 3's fire on shops, on a public building and behind fire escapes](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/fire-shop-portico-escape.png)
 
-Still to come on these fronts: rooms of more kinds behind the windows, cages round the cooling machines, carvings on the public buildings and stone below with brick above. The escape on the last night still has the hallways of a taller building.
+Still to come on these fronts: rooms of more kinds behind the windows, cages round the cooling machines, carved stone on the public buildings and stone below with brick above. The escape on the last night still has the hallways of a taller building.

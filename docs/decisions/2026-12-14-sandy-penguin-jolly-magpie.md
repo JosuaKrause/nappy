@@ -14,7 +14,11 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 **Two defects it showed.** The fire was drawn from the row's own feet, half a tile out on the sidewalk, so whoever walked along the wall passed behind the burning shop and was cut in half; it is drawn at the wall now (`FireLook.OnTheFront`), and that was so with the old fire at its doors. And a city that draws no building printed errors for her door's picture, so the city holds the fronts' page itself.
 
 **Measured**, seed 4242, `main` at 63ff4db96 beside this:
-MEASURES
+- **Draw calls a frame**, walking for fifteen seconds, the mean of three runs: day 1 45 for 46, day 6 56 for 44, day 14 66 for 65. The most in one frame is 74 for 72.
+- **The fire** (`docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/measures/`): on a front of ten tiles and three floors it blends 0.52 of a screen for 0.34, with 23 pictures for 30; on one of two floors 0.36 for 0.28, on one floor 0.18 for 0.27. On the widest front of the city, 29 tiles, it is 1.28 for 0.58, one screen drawn over once and a quarter. It is left as it is.
+- **The start of a day**, headless, the least of three or four boots taken in turn on a busy machine: day 1 2.45 s for 2.33, day 6 2.60 for 2.57.
+- **Pages in memory**: 13 held from the start for 11, 7.6 MiB more (the fronts 4.1 and the fire 5.1, the old page of buildings and the events' page 1.6 less).
+- **Not measured:** a frame's time, since other work ran on the machine, and anything on a phone.
 
 **Checks that went, and what holds each behavior now.** The replays of a front's random streams and of the old rolls (`tests/test_ground_floor.gd`) were a copy of the code: a house built again on its lot is the same house, and the rules the rolls serve are asked of the front drawn (escapes apart, none on her block, everything in the open, no two windows alike). The recorded roofs of two houses (`tests/test_city_buildings.gd`) were output kept: the rule beside them stays, that a roof's things stand on its interior. The torn sheets' composing and the four counts of `FrontGrid` nothing in the game asked went with their code. The fire of `clip-2.webp` window by window (`tests/test_building_fire.gd`) was a front of tile-wide bays; its rules are held one by one. Day 8's arrow may stand on the front behind the shell where no ground at the door can be reached, and the run log says so: the way in lies there, and one tested city meets it.
 
@@ -27,4 +31,4 @@ MEASURES
 
 **Tried and rejected.** One window style for a house, as the old fronts had: the player's words above. The dark of a power cut as a tint over the lit pictures: a lit room stays lit under a tint. The fire's smaller pictures stretched to the new windows.
 
-**Left to entries of their own:** more kinds of rooms (silky-badger), cages (plaid-lynx), carvings (plaid-toad), stone below brick (pebbly-sparrow), and the escape's hallways, which still belong to a taller house (azure-bison).
+**Left to entries of their own:** more kinds of rooms (silky-badger), cages (plaid-lynx), stone below brick (pebbly-sparrow), and the escape's hallways, which still belong to a taller house (azure-bison). **Open in the plan's step N:** the carved stone on the public buildings.
