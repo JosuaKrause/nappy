@@ -183,9 +183,6 @@ var _opening_shot: OpeningShot
 ## The morning fade from the title to the park (`MorningFade`) while the title is going to black;
 ## null before and after, when the fade only draws.
 var _morning_fade: MorningFade
-## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
-## world (`EventManager.keep_live_within()`); empty otherwise.
-var _opening_shot_park := Rect2()
 ## Whether the window lost focus while the title went to black, the opening shot ran or her door held
 ## the start of the day, so the pause opens when play begins.
 var _focus_lost_in_the_shot := false
@@ -1563,11 +1560,10 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
 ## when the view comes back and none stands in it from when it comes into view
 ## (`Crowd.hold_new_cars_in()`); the whole city's hold takes over at the hand-over
-## (`_on_opening_shot_finished()`, then the car-free start's own). The park's squirrels are held in
-## the world for the shot's length (`EventManager.keep_live_within()`). A fresh run's shot is put up
-## under the morning fade (`_fade_from_the_title_to_the_park()`). The walking
-## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
-## is paused.
+## (`_on_opening_shot_finished()`, then the car-free start's own). What the day has on the way stands in the
+## picture as the camera passes, for show, and the day is not touched by it (`EventManager.show_along()`). A
+## fresh run's shot is put up under the morning fade (`_fade_from_the_title_to_the_park()`). The walking line
+## said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree is paused.
 ## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
 ## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
 ## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
@@ -1595,6 +1591,12 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
+	# What the day has on the way stands there as the camera passes, the park's squirrels from the first
+	# frame, until the hand-over (`_on_opening_shot_finished()`): her own distance leaves it out of the world.
+	# Before the crowd's people and cars are put down, so that none is put on the ground it takes.
+	var events := _event_source()
+	if events:
+		events.show_along(line, shot.camera_point_in)
 	if crowd:
 		# The box is on the park first, so the cars left at her door are out of sight, and the hold of
 		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
@@ -1617,14 +1619,6 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
-	# The park's squirrels sit in it from the shot's first frame, held in the world until the
-	# hand-over (`_on_opening_shot_finished()`): the park is in view only during the shot, and her own
-	# distance would leave them out of the world while it shows.
-	var events := _event_source()
-	if events:
-		_opening_shot_park = _city.map().tile_rect_to_world(
-				ClosurePlanner.calm_area_rect(_city.map(), route.park_block()))
-		events.keep_live_within("squirrels", _opening_shot_park)
 
 ## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
 ## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
@@ -1636,11 +1630,10 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	if _opening_shot == shot:
 		_opening_shot = null
 	var events := _event_source()
-	if events and _opening_shot_park.has_area():
-		# Streaming is by her again: the group goes out of the world once she is beyond its radius,
-		# out of her view.
-		events.let_go_of_within("squirrels", _opening_shot_park)
-	_opening_shot_park = Rect2()
+	if events:
+		# What stood for the shot alone goes, all of it out of the view that is hers again; what stands
+		# round her door is the day's own and stays.
+		events.show_no_more()
 	_player.camera().reset_smoothing()
 	# The whole city's hold takes over the patch's before play begins: the cars out of sight are
 	# parked, the ones in view drive on and leave, and none comes in, as the car-free start holds

@@ -145,6 +145,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_lets_the_share_of_the_wait_it_names_pass_between_handouts(t)
 	_test_a_walk_that_sends_nothing_has_nothing_to_hand_out(t)
 	_test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t)
+	_test_what_the_route_will_send_is_said_before_and_changes_nothing_of_it(t)
 	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
@@ -1753,6 +1754,30 @@ func _test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t: TestRunn
 	for _i in 5:
 		after += _handed_at(director, _on_her_sidewalk(20))
 	t.check(after == "", "and nothing else on the route before the park (%s)" % after)
+
+## **What the director will send on her way to the park is said before she walks it** (the opening shot shows
+## him, `what_the_route_will_send()`): lesson (3)'s dog walker from his street's far end toward her, on a plan in
+## no walk. A director asked and one not asked send him alike, and once he is sent there is none left to say,
+## nor on a day with no tutorial route.
+func _test_what_the_route_will_send_is_said_before_and_changes_nothing_of_it(t: TestRunner) -> void:
+	var route := FakeTutorialRoute.new()
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	route.way = PackedVector2Array([far, _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
+	var asked := _day_one(_street(), route)
+	var said := asked.what_the_route_will_send()
+	t.check(said.size() == 1 and said[0].row_id() == "dog_walker" and said[0].placed_at().distance_to(far) < TILE
+			and said[0].walks()[said[0].walks().size() - 1].y > far.y,
+			"it says the dog walker, coming from the far end of his street")
+	asked.what_the_route_will_send()
+	var unasked := _day_one(_street(), route)
+	var here := _turned(_on_her_sidewalk(HER_ROW), true)
+	var one := asked.due(0.1, here, Vector2.UP * Tuning.WALK_SPEED)
+	var other := unasked.due(0.1, here, Vector2.UP * Tuning.WALK_SPEED)
+	t.check(one.size() >= 2 and other.size() >= 2 and (one[0] as EventDef).id() == (other[0] as EventDef).id()
+			and one[1] == other[1] and asked.owed() == unasked.owed(),
+			"he is sent as by a director that was not asked")
+	t.check(asked.what_the_route_will_send().is_empty(), "and once sent he is not said again")
+	t.check(_day_one(_street(), null).what_the_route_will_send().is_empty(), "nor on a day with no such route")
 
 ## **The hold reaches the ground that touches the park**, where the route no longer runs: her last
 ## steps to the grass get no cat and no loose dog while she has not stood in the park, and once she
