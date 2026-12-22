@@ -1,0 +1,163 @@
+class_name VehicleDoor
+extends RefCounted
+## **The door somebody comes out of a vehicle through, and goes back in by**: which one, which picture of it shows, when
+## whoever comes through it is outside, and where they stand then. One rule for every vehicle that lets somebody out
+## (`of()`), so that none opens a door in its own way *(inbox #2614 in merry-alpaca: "We should be consistent there")*:
+##
+## - **On a side in view the door opens first, and whoever comes through is there in full size** from one picture to the
+##   next, with no growing and no fading. It shuts behind them. Back in the same way.
+## - **Nobody is in neither place and nobody in both** (`is_outside()`): whoever is seen in the vehicle sits there behind the
+##   open door too, and the picture in which they stand outside is the first with the seat empty. Back in, the other way round
+##   *(inbox #2623 in merry-alpaca)*.
+## - **A door that turns on hinges is shut or open**, with nothing between; one that slides is seen on its way
+##   *(inbox #2623 in merry-alpaca)*.
+## - **Where the vehicle hides that wall no door is seen** (`is_in_view()`): they come out from behind it, as long after as
+##   through a door in view.
+## - **Of two the first is out of the other's way at once** (`steps_aside_to()`), and the second is there `NEXT_AFTER` later
+##   at the same place. Whatever each does then begins for both as the second is there.
+##
+## **A van heading up or down the screen lets them out at its back.** Its sliding door is seen edge on there, where no opening
+## can show; its two back doors show whole heading up, and heading down the van hides them.
+##
+## Every time is counted from the moment the door begins to open or to shut. An open door is a drawing and nothing solid.
+##
+## A place is in px from the vehicle's middle in its own frame: x along it toward its nose, y out of the side the door is
+## on. The numbers are the models' at the scale of the people, 25 px to a metre
+## (`docs/evidence/brisk-toad-the-doors-open-2026-12-22/`, which holds the pictures and `doors.json`, where each is laid).
+
+## Whether it turns on hinges or slides back along the side.
+enum Way { TURNS, SLIDES }
+
+## Which wall of the vehicle it is in: the side somebody gets out on, or its back.
+enum Wall { SIDE, BACK }
+
+## Which way somebody goes through it.
+enum Goes { OUT, IN }
+
+## How long a door that slides is on its way, in seconds, and how many pictures it has, the last of them open.
+const SLIDE_TAKES := 0.15
+const SLIDE_PICTURES := 3
+## How long a door that turns stands open before somebody is through it, in seconds. One that slides lets them through as
+## soon as it stands open.
+const THROUGH_AFTER := 0.2
+## How long after the one before the next is through it, in seconds: time to step aside at an easy walk.
+const NEXT_AFTER := 0.4
+## How long it stays open once the last of them has gone from the place beside it, or is back in, in seconds.
+const SHUTS_AFTER := 0.4
+## How far a door in a side that turns stands open, in radians.
+const OPEN_ANGLE := deg_to_rad(70.0)
+## What stays free between a man and the vehicle, an open door's edge, or the man before him.
+const CLEAR := 1.0
+
+var _way: Way
+var _wall: Wall
+var _from: float
+var _to: float
+var _off: float
+var _proud: float
+
+## A door in the `wall` of a vehicle that covers `body`, long and wide. Its opening reaches from `from` to `to`: along a side
+## counted toward the nose, across the back from the middle. `proud` is what stands out from the wall under it beyond the
+## body, a step or a board, which whoever gets out stands clear of.
+func _init(way: Way, wall: Wall, body: Vector2, from: float, to: float, proud: float = 0.0) -> void:
+	_way = way
+	_wall = wall
+	_from = from
+	_to = to
+	_off = (body.y if wall == Wall.SIDE else body.x) * 0.5
+	_proud = proud
+
+## What the vehicle a row is drawn as covers, long and wide: the size its install gives the row's body. None for one that
+## lets nobody out.
+static func footprint(look: EventDef.Look) -> Vector2:
+	match look:
+		EventDef.Look.FIRE_ENGINE:
+			return Vector2(185.0, 56.0)
+		EventDef.Look.POLICE_CAR:
+			return Vector2(85.5, 41.8)
+		EventDef.Look.RIOT_VAN:
+			return Vector2(148.0, 54.4)
+		EventDef.Look.UNMARKED_VAN:
+			return Vector2(138.0, 52.0)
+	return Vector2.ZERO
+
+## The door of the vehicle a row is drawn as that somebody comes through while it stands heading `heading`, the one in the
+## side they get out on or the one in its back; null where it lets nobody out.
+static func of(look: EventDef.Look, heading: Vector2) -> VehicleDoor:
+	var body := footprint(look)
+	var side_is_edge_on := absf(heading.y) > absf(heading.x)
+	match look:
+		EventDef.Look.FIRE_ENGINE:
+			return VehicleDoor.new(Way.TURNS, Wall.SIDE, body, 65.0, 83.4)
+		EventDef.Look.POLICE_CAR:
+			return VehicleDoor.new(Way.TURNS, Wall.SIDE, body, -3.2, 10.6)
+		EventDef.Look.RIOT_VAN:
+			if side_is_edge_on:
+				return VehicleDoor.new(Way.TURNS, Wall.BACK, body, -22.4, 22.4)
+			return VehicleDoor.new(Way.SLIDES, Wall.SIDE, body, -12.0, 12.0, 3.0)
+		EventDef.Look.UNMARKED_VAN:
+			if side_is_edge_on:
+				return VehicleDoor.new(Way.TURNS, Wall.BACK, body, -20.4, 20.4)
+			return VehicleDoor.new(Way.SLIDES, Wall.SIDE, body, -17.0, 9.0)
+	return null
+
+## Whether it is seen on a vehicle heading `heading` that lets somebody out on the side `out`: always but where its wall is
+## turned away from the viewer. The leaves of a door on hinges show in a side seen edge on too.
+func is_in_view(heading: Vector2, out: Vector2) -> bool:
+	var faces := out if _wall == Wall.SIDE else -heading
+	return faces.y > -0.01
+
+## How many pictures it has beside the shut vehicle's own, the last of them open.
+func pictures() -> int:
+	return SLIDE_PICTURES if _way == Way.SLIDES else 1
+
+## Which picture shows `seconds` after it began to open: 0 is shut, `pictures()` is open.
+func opening(seconds: float) -> int:
+	if seconds < 0.0:
+		return 0
+	if _way == Way.TURNS or seconds >= SLIDE_TAKES:
+		return pictures()
+	return 1 + floori(seconds / SLIDE_TAKES * float(pictures() - 1))
+
+## Which picture shows `seconds` after it began to shut.
+func shutting(seconds: float) -> int:
+	return pictures() - opening(seconds)
+
+## How long after it began to open somebody is through it, in seconds, `before` others having gone first.
+func through_after(before: int = 0) -> float:
+	return (SLIDE_TAKES if _way == Way.SLIDES else THROUGH_AFTER) + NEXT_AFTER * float(before)
+
+## **Whether whoever goes through it stands outside** `seconds` after it began to open, on their way out or in, `before`
+## others having gone first. Where one sees who sits in the vehicle, they are in their seat exactly while this is false.
+func is_outside(goes: Goes, seconds: float, before: int = 0) -> bool:
+	return (seconds >= through_after(before)) == (goes == Goes.OUT)
+
+## Where whoever comes through it stands, reaching `reach` round their feet: before the opening, and clear of the leaf of a
+## door in a side that turns, which stands out at its front edge.
+func stands_at(reach: float) -> Vector2:
+	var out := _off + _proud + reach + CLEAR
+	if _wall == Wall.BACK:
+		return Vector2(-out, 0.0)
+	var along := (_from + _to) * 0.5
+	if _way == Way.TURNS:
+		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR)
+	return Vector2(along, out)
+
+## Where the first of two is once the second is through it, both reaching `reach`: along the side away from the open door, or
+## from the back aslant, past the leaf that stands out there and toward the side they get out on.
+func steps_aside_to(reach: float) -> Vector2:
+	var goes := Vector2.LEFT if _way == Way.TURNS else Vector2.RIGHT
+	if _wall == Wall.BACK:
+		goes = Vector2(-1.0, 1.0).normalized()
+	return stands_at(reach) + goes * (2.0 * reach + CLEAR)
+
+## Whether it lies in its wall of a body `long` by `wide` px, its whole opening within that wall: what an install holds
+## between a door here and the size its row's body has in the game.
+func is_in_the_wall_of(long: float, wide: float) -> bool:
+	var reaches := (long if _wall == Wall.SIDE else wide) * 0.5
+	var stands_off := (wide if _wall == Wall.SIDE else long) * 0.5
+	return _from > -reaches and _to < reaches and _from < _to and absf(_off - stands_off) < CLEAR
+
+## How far back along the side the leaf of an open door that turns still reaches.
+func _leaf_reaches_back_to() -> float:
+	return _to - (_to - _from) * cos(OPEN_ANGLE)
