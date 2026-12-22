@@ -8,11 +8,11 @@ The moving van that stands at the curb from day 1, one on each sidewalk (about o
 
 **Built.** A box truck of a moving company, 6.72 m long with its ramp in (168 px) and 8.80 m with it down (220), 54.4 px wide at the box and 61.6 over its mirrors, 3.06 m high, a little higher than the mail truck. A sofa, cartons and a mover go in upright. Kept from the smaller model: today's yellow, sage and gray, nothing written on it, the short hood, the rear doors folded back, the ramp, the furniture, the dark inside. Eight headings with long shadows. Evidence: `docs/evidence/brisk-toad-moving-vans-real-size-2026-12-21/`.
 
-**What it showed.**
+**What it showed.** These numbers are for the city with streets and blocks at their real size, pull request #2511, which is not on main yet: blocks ten tiles wide and deep, sidewalks 80 px on a street running up and 72 above and below one running across, that road 96 px. On main a block is 8 tiles, and sidewalks and roads are 64 px.
 - The game shows it in four headings, each van the way the lane beside it goes. Heading down the screen neither load nor ramp is seen. Today's east picture is the west one mirrored, which its two different sides no longer allow.
 - The load is seen from behind only, so each side has a door that stands open.
 - On its sidewalk the box leaves 12.8 px on each side on a street running up and 18.5 on one running across, where she needs 28: a pair shuts both sidewalks and leaves her the road, as today.
-- By the rule that keeps a junction's corner open (golden-pelican's plan, 4.2) it may stand on tiles 3 to 8 of a block's ten on a street running across. On one running up it is 2 to 9 of today's ten, and 2 to 11 of the twelve the player took: "we would apply the 12 tiles uniformly for vertical block size across the city, right?" (inbox #2523 in golden-lemur, the entry downy-bunny).
+- By the rule that keeps a junction's corner open (golden-pelican's plan, 4.2) it may stand on tiles 3 to 8 of a block's ten on a street running across. On one running up it is 2 to 9 of that city's ten, and 2 to 11 of the twelve the player took: "we would apply the 12 tiles uniformly for vertical block size across the city, right?" (inbox #2523 in golden-lemur, the entry downy-bunny).
 - On the nearest of those tiles it reaches 30 px past the end of its block on a street running across, 23 on one running up. The crosswalk over the street that crosses is then 50 and 49 px away. It stands abreast of the one over its own street, of the first 27 of its 73 px and the first 20 of its 66.
 - The near van hides the lowest 41 of the road's 96 px, where the mail truck would hide 35.
 

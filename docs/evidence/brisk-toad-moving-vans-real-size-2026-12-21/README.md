@@ -95,10 +95,12 @@ so its sidewalk says which picture it is. West's is mirrored for east today.
 - **Where on a block it may stand.** By the rule of golden-pelican's plan (4.2) at least 28 pixels of the sidewalk that crosses at a
   corner stay free. The middle of van and ramp may then stand on these tiles:
 
-  | Street | Block today | On a block 12 tiles deep |
+  | Street | Block with #2511 | On a block 12 tiles deep |
   |---|---|---|
   | Running across | third to eighth of ten | the same: a block stays 10 tiles wide |
   | Running up | second to ninth of ten | second to eleventh of twelve |
+
+  These numbers are for the city with streets and blocks at their real size, pull request #2511, which is not on main yet: blocks ten tiles wide and deep, sidewalks 80 px on a street running up and 72 above and below one running across, that road 96 px. On main a block is 8 tiles, and sidewalks and roads are 64 px.
 
   The player took the block 12 tiles deep: "we would apply the 12 tiles uniformly for vertical block size across the city, right?" (inbox
   #2523 in golden-lemur; the entry downy-bunny builds it).
