@@ -87,7 +87,7 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
     bound a reach stays under (`EventDef.is_heard_at_the_far_column()`); a distance said in blocks and streets follows
     the lattice too (where a task is put from its mark, `MarkReach`; a leg of a walk-on; the trees' pits);
   - a number about how something feels is asked of the lattice and is listed for the noise pass
-    (`SeenThings.ON_HER_STREET_PX` and `RouteLine.OFF_THE_LINE_PX` ask the lattice: from her sidewalk's middle to her street's far edge, 204 px on a street running across and 248 on one running up, and the widest street, 288 px).
+    (how far across her sidewalk a thing counts as on it, `SeenThings`: half the sidewalk and half its wider lane).
 
 ### 3.2 An odd street: the route search and the generator
 

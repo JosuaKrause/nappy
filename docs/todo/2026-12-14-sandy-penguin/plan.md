@@ -712,8 +712,8 @@ No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 li
 | The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 21.3 s from 17.1 | her longest wait to cross the main road about 14 s from 10.1. At a wave of two blocks the cycle is 13.0 s and the main road's green 31% of it, from 47%. Measured at both at the flip |
 | A noise's reach (the 42 rows that make one; what chases her and the explosion of the last day keep theirs) | 1.25 | the radii of a row's noise times 1.25 (`Tuning.NOISE_REACH_SCALE`) | 4.4; the plan of azure-elk has the rule, the peaks row by row and the steps |
 | What reads the lattice by formula: where a task is put from its mark (`MarkReach`), a leg of a walk-on (`WayOn`), the draw band (`UnitDraw.draw_ahead()`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each asks `StreetLattice` |
-| How wide a street the hints ask about (`OpenStreet`), how many tiles make a junction's box on the route's line (`RouteLine`) | follows | 6 or 7; the box's own count | nothing is written; both ask `StreetLattice` |
-| The lesson's dog walker, sent seven tiles short of the street's end (`LESSON_WALKER_SEND_TILES`) | re-measured | | its record's own measurement, taken on the new street at the flip; the tutorial's other updates come after this entry (inbox #2356 in woolly-elk) |
+| How far across her sidewalk a thing still counts as on it for a thought (`SeenThings`), which tiles are a junction's box on her way (`HerWay`) | follows | half a sidewalk and half a lane; the box's own count | nothing is written; both ask the map's `StreetLattice` |
+| The lesson's dog walker, sent 3.5 s of her walking short of the corner of his street (`EventDirector.LESSON_WALKER_SEND_SECONDS`), half a picture's height up it | re-measured | | no tiles are written: her pace and the picture set both, and the record grassy-kestrel has what it measures on these streets |
 
 **What the bar's fall is held against.** The fall is not a free number: four lines in the code and
 two in its tests read it, and a value of T3 is checked against each (`r3_checks.out.txt`,

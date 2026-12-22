@@ -325,7 +325,8 @@ class _Day:
 			return left < 40.0
 		if Rule.leaves_the_side_of(event, here, facing, along, _map):
 			return false
-		var on_the_road := _map.is_carriageway(_map.world_to_tile(here))
+		var on_the_road := _map.is_carriageway(_map.world_to_tile(here)) \
+				and _map.junction_box_at(_map.world_to_tile(here)) == SeenThings.NO_BOX
 		var abreast := here + along * to_it.dot(along)
 		if _map.junction_box_at(_map.world_to_tile(abreast)) != SeenThings.NO_BOX and not on_the_road:
 			return left < _to_the_curb(across * signf(offset)) + HALF_A_LANE
@@ -373,7 +374,7 @@ class _Day:
 			if event.is_solid() and to_it.length() < 300.0:
 				near.append("%s %v %.2f" % [event.row_id(), to_it.round(), _share(event)])
 			if not event.is_solid() or to_it.length() > 420.0 or to_it.normalized().dot(_player.facing) < 0.3 \
-					or absf(to_it.dot(Vector2(-_player.facing.y, _player.facing.x))) > 64.0 or not event.is_visible_in_tree():
+					or not event.is_visible_in_tree() or not _is_straight_on(event):
 				continue
 			if _share(event) > best:
 				best = _share(event)
@@ -383,6 +384,16 @@ class _Day:
 			print("NEAR facing %v: %s" % [_player.facing, ", ".join(near)])
 		_say("BAD" if best < 0.499 else "UP", "cross_street/-/%s" % said, best, at.length(),
 				at.normalized().dot(_player.facing), absf(at.dot(Vector2(-_player.facing.y, _player.facing.x))))
+
+	## Whether `event` stands within a sidewalk's width of the line down her street from where she stands, and her heading does not lead
+	## her away from it.
+	func _is_straight_on(event: EventInstance) -> bool:
+		var here := _player.global_position
+		for along in _down_her_street():
+			if absf((event.body_position() - here).dot(along.orthogonal())) <= 64.0 \
+					and not Rule.leaves_the_side_of(event, here, _player.facing, along, _map):
+				return true
+		return false
 
 	func _say(verdict: String, what: String, share: float, gap: float, cosine: float, side: float) -> void:
 		_tally.up += 1

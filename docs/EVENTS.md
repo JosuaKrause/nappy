@@ -3924,6 +3924,10 @@ and brings no thought, on every day. **A thing is on her side by what of it is t
 her sidewalk; or its solid body reaches over her sidewalk from the road, as day 2's loud crash does across its whole street, so it is
 named (*keep away*) to a player who walks on toward it, on either sidewalk; or its middle stands on open ground right beside
 her sidewalk with no road and no wall between, as the street musician's does on a square and the protest's. A man pacing across a junction's box in line with her sidewalk is on her way too.
+**Nor does a thing she is already walking away from bring one** (`SeenThings.is_left_behind()`): where her heading, followed to abreast
+of the thing, takes her off her sidewalk, over the curb or out onto a square, or on the road further from the thing's side, she
+is doing what the thought would ask, though the thing is still ahead of her. Slanting into the houses is no such way, and going straight on
+again she is told. The blocked sidewalk and the huts are held to the same.
 *Proposed, not asked for:* that this holds on every day, and that a thing on open ground beside her sidewalk counts as on
 her side, are the orchestrator's and the builder's picks. The rule is about a thing or a door she meets in the street; the thoughts about where
 she is or goes (turn back, wrong way, use the crosswalk, the way to the park, the chalk mark) have triggers of their own.
@@ -3935,8 +3939,9 @@ there, nor does having seen it before. The body that shuts her sidewalk needs ha
 of her and not beside her. A thought about a thing or a door that waited under the exclamation mark is held to the same when the
 mark comes down (`HintWatcher.comes_back()`), and does not come back once she has crossed to the other side; every other thought
 comes back as it was.
-`tests/probes/grassy_kestrel_thoughts_on_every_day.gd` walks every day of a run turning, standing, running and walking
-back at random, and measures at each thought how much of its thing is in the picture. **A late thought is better than a
+`tests/probes/grassy_kestrel_thoughts_on_every_day.gd` walks every day of a run turning, standing, running, crossing at a slant and walking
+back at random, and measures at each thought how much of its thing is in the picture and on which side of her it stands;
+`grassy_kestrel_walks_at_an_angle.gd` beside it walks her at a thing straight, slanting into the houses and slanting away. **A late thought is better than a
 confusing or a wrong one** (inbox #2593 in tiny-pelican): where the two pull apart, a thought waits until it is true.
 
 A thing is offered a thought once, never at the amber caret (inbox #2045 in teal-gecko). A thing is named only by the cases its row declares, and a row that pursues her, drives, ends the day, inspects her (a checkpoint's hut or post)

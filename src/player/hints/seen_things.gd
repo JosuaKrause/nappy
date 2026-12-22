@@ -170,7 +170,7 @@ func is_left_behind(event: EventInstance, along: Vector2, frame: HintFrame) -> b
 		walked = next
 		is_off = is_off or not _is_a_sidewalk_down(here + aside * walked, along)
 	var abreast := here + aside * walked + along * ahead
-	return is_off and _nearest_of_the_body(event, abreast).distance_to(abreast) >= FarSidewalk.ROOM
+	return is_off and _nearest_of_the_body(event, abreast).distance_to(abreast) >= Tuning.PLAYER_BODY_RADIUS
 
 ## Whether `at` is on a sidewalk she can follow in the direction `along`: a street's that runs that way, or a junction's corner square.
 func _is_a_sidewalk_down(at: Vector2, along: Vector2) -> bool:

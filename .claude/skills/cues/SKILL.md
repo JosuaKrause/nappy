@@ -208,7 +208,8 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 **A thought about a thing in the street, or a guard's door, comes only for what she sees, ahead of her on her own side of the street she walks, and has to act on**
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
-corner she has not turned, at the picture's edge in part or seen before and gone. The thoughts about where she is or goes
+corner she has not turned, at the picture's edge in part or seen before and gone, nor one she is already walking away from
+(crossing the street at a slant, she has it ahead of her still). The thoughts about where she is or goes
 (turn back, wrong way, the crosswalk, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
