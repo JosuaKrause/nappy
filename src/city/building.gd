@@ -1500,8 +1500,8 @@ func _draw() -> void:
 	_draw_front_overlay()
 
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
-	# `roof_rows` there, continuing this same fill and colour north up the covered front's wall, so the row bound is read per column rather than once for the whole building. Which lips
-	# each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge
+	# `roof_rows` there, continuing this same fill and colour north up the covered front's wall, so the row
+	# bound is read per column rather than once for the whole building. Which lips each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge
 	# along part of its width only has no such lip there, and the part is drawn beside it.
 	var max_rows := roof_rows
 	for col in range(hall.x, hall.y):
@@ -1792,7 +1792,7 @@ func _has_visible_storefront() -> bool:
 	return false
 
 ## Whether this `CIVIC` front's portico actually draws: every bay of `_civic_entrance_bays()`
-## reachable, since one picture cannot show a door on one bay and no facade at all on its
+## reachable, since one picture cannot show a door on one bay and another house's roof on its
 ## covered neighbour, and none on a front too narrow for a bay. `_entrance_door_bay()` reads this the
 ## same way it reads `_has_visible_storefront()`.
 func _portico_is_drawn() -> bool:
