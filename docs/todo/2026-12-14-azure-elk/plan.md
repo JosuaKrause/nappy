@@ -4,7 +4,7 @@ For the queue entry azure-elk, "the timings and the noise scale with the city", 
 
 **Where the numbers come from.** Arithmetic on the figures of the cost table (`docs/COSTS.md`) and on the probes of the entry curly-marmot (`docs/evidence/curly-marmot-tiles-plans-2026-12-19/opus/noise_tiles.out.txt`). All peaks are start values: T3 sets each from the real cost table (**balance**: a number is measured, never derived).
 
-**Words.** A **row** is one entry of the event catalogue. A **noise** is a row's field of excitement, what raises the baby's bar near it. A **junction box** is the rectangle where two streets cross, its four sidewalk corners included. A **period** is one block and one box along a street: 608 px along a street running across the screen, 560 px along one running up. A **pass** is what walking past a thing costs, in points of the bar's 100: **near** at 20 px on her own sidewalk, **far** from the middle of the far sidewalk. The **fall** is what walking takes off the bar each second (6.0 today, 5.1 from T3). **T3** is the pull request for noise of the plan of sandy-penguin (`docs/todo/2026-12-14-sandy-penguin/plan.md`), **G** its flip to blocks of 10. The **wall line** is 48: a row whose cost through its middle reaches it is a wall and is taken off every route (`EventScheduler.WALL_WORTH_OF_COST`).
+**Words.** A **row** is one entry of the event catalogue. A **noise** is a row's field of excitement, what raises the baby's bar near it. A **junction box** is the rectangle where two streets cross, its four sidewalk corners included. A **period** is one block and one box along a street: 608 px along a street running across the screen, 560 px along one running up. A **pass** is what walking past a thing costs, in points of the bar's 100: **near** at 20 px on her own sidewalk, **far** from the middle of the far sidewalk. The **fall** is what walking takes off the bar each second (6.0 today, 5.1 from T3). **T3** is the pull request for noise of the plan of sandy-penguin (`docs/todo/2026-12-14-sandy-penguin/plan.md`), **G** its flip to blocks of 10. The **wall line** is 36: a row whose cost through its middle reaches it is a wall and is taken off every route (`EventScheduler.WALL_WORTH_OF_COST`).
 
 ## 1. The rule
 
@@ -29,14 +29,14 @@ None changes: each reads a row's reach in px, and the row holds the scaled radii
 
 ## 4. The numbers
 
-**The figures come from `docs/COSTS.md`, and T3 takes every peak from it and from nowhere else.** The cost table gives the curfew's announcement 54.6 near and 23.3 far, the loudspeaker 14.4 and 1.2, the man who shouts 11.0 and 1.0, the man walking his dog 15.3 and 0, and the protest 26.0 and 13.7, the far figure being the column of the middle of the far sidewalk. Two rows change in loudness as they last (`FieldSpec.swelling_by()`): the curfew's announcement fades to a fifth of itself over its 26 s, and the protest grows to 1.9 times itself over its 150 s (the pigeon flock fades to 0.4).
+**The figures come from `docs/COSTS.md`, and T3 takes every peak from it and from nowhere else.** **The passes named in this plan are of a walk of 92 px/s**; at her 124 the table gives less for each, and T3 reads them again. At 92 the cost table gave the curfew's announcement 54.6 near and 23.3 far, the loudspeaker 14.4 and 1.2, the man who shouts 11.0 and 1.0, the man walking his dog 15.3 and 0, and the protest 26.0 and 13.7, the far figure being the column of the middle of the far sidewalk. Two rows change in loudness as they last (`FieldSpec.swelling_by()`): the curfew's announcement fades to a fifth of itself over its 26 s, and the protest grows to 1.9 times itself over its 150 s (the pigeon flock fades to 0.4).
 
 **What the table measures.** `M174Pass._pass_net()` steps the row through its telegraph, 0.05 s
-and a phase of the pulse, then walks her in from `LEAD` (500 px) at 92 px/s, so she is closest
-about 5.4 s after that: the figure is read some seconds into the row's life, not at its start.
-For the curfew that is about 8 s of its 26, a factor of about 0.75 of its peak (the swell is
-`lerpf(1.0, swell, age / lasts)`), and for the protest 5 to 10 s of its 150, a factor of about
-1.03 to 1.06. **For a row that changes in loudness T3 sets the peak, the value at age 0, so that
+and a phase of the pulse, then walks her in from `LEAD` (500 px) at her 124 px/s, so she is closest
+about 4.0 s after that: the figure is read some seconds into the row's life, not at its start.
+For the curfew that is about 6.6 s of its 26, a factor of about 0.80 of its peak (the swell is
+`lerpf(1.0, swell, age / lasts)`), and for the protest 4 to 9 s of its 150, a factor of about
+1.02 to 1.05. **For a row that changes in loudness T3 sets the peak, the value at age 0, so that
 the pass read as the table reads it is the figure above**: it runs `M174Pass` itself with the new
 peak and never divides by a factor by hand, and its description says for each such row the age
 of the closest approach and the factor there. T3 measures each factor against the cost table's figures.
@@ -44,7 +44,7 @@ of the closest approach and the factor there. T3 measures each factor against th
 **A row's peak** is set by T3 from the cost table with the fall of 5.1, about 0.81 to 0.88 of today's, so that its pass from its own sidewalk costs about what it does today although its reach is a quarter further.
 
 - **The protest** is read at its start: `EventDef.walk_through_cost()` integrates the field at its start, before the swell, and the protest ends 1.9 times as loud. T3 says in the row's description what a pass costs at the start and at the end of the 150 s, and pins the role (a row friction at its start that is a wall at its end) by name in `tests/test_events_catalogue.gd`, so that a later peak is not set by the start alone.
-- **The man walking his dog** is the dearest line under the wall line. **T3 pins his role by name**, as `tests/test_events_catalogue.gd` pins the protest's; if the measured table puts him at 48 or over, his peak comes down until he is 1.0 under, and his pass is told.
+- **The man walking his dog** is the dearest line under the wall line. **T3 pins his role by name**, as `tests/test_events_catalogue.gd` pins the protest's; if the measured table puts him at 36 or over, his peak comes down until he is 1.0 under, and his pass is told.
 - **Telegraphs**: a row whose reach grows owes a longer telegraph; T3 measures each, and the truck backing in owes what its plain core asks.
 - **Loud reaches** stay inside their limits: the far lane (36 and 40 px) and the way across (150 and 188 px). **The food cart's way out**: T3 sets its peak under 36 px of loud reach and a check holds it; if the cost table gives no peak that keeps both its pass and the 36 px, the food cart keeps its own radii, unscaled, and its loud reach is then 31.4 px at today's peak.
 - **The cyclist**: a suite pins his full pass at 16.0.

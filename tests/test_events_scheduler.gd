@@ -1886,7 +1886,7 @@ func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
 ## the siting and over the live row:
 ##
 ## - **Nothing sites it near her, on any day of the run.** A director-sited row is created at
-##   `Tuning.AHEAD_LEAD_DISTANCE` (184px) in front of her, which is inside the 320px half-view on
+##   `Tuning.AHEAD_LEAD_DISTANCE` (248px) in front of her, which is inside the 320px half-view on
 ##   every sideways heading — right for a cat, whose whole content is the three seconds it is there,
 ##   and the pop-in itself for eleven birds that are meant to be a patch of pavement. Checked over
 ##   `spawn_mode_on(day)`, the one query every placement asks, rather than over `spawn_mode` alone.

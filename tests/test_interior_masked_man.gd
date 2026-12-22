@@ -124,10 +124,12 @@ func _test_her_body_walks_every_flight_at_45_degrees(t: TestRunner) -> void:
 			var sampled: int = walk_state["sampled"]
 			var worst: float = walk_state["worst"]
 			var flight_contacts: int = walk_state["flight_contacts"]
+			var pressed := Input.get_action_strength(action)
 			Input.action_release(action)
 			t.check(scene.map().world_to_tile(player.global_position).x == column,
-					"%s: she reaches the next landing (%d steps, ended on %s)"
-					% [label, steps, scene.map().world_to_tile(player.global_position) - origin])
+					"%s: she reaches the next landing (%d steps, ended on %s, going %s with %.1f pressed and the tree %s)"
+					% [label, steps, scene.map().world_to_tile(player.global_position) - origin,
+						player.velocity, pressed, "paused" if t.get_tree().paused else "running"])
 			t.check(sampled >= 10, "%s: the walk had samples on the flight to read (%d)" % [label, sampled])
 			t.check(worst <= _STAIR_HEADING_TOLERANCE,
 					"%s: her body heads within %.0f degrees of 45 on the flight (worst %.1f)"

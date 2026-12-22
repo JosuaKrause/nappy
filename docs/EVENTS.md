@@ -133,7 +133,7 @@ answer, the way `EventCatalogue.heated()` hands a placement a copy carrying a he
 
 **And a flock is a place for the same reason, with the same wait.** *(2026-09-13, PLAYTEST-69:
 "pigeons pop in on screen — they should exist before they are visible.")* `AHEAD_LEAD_DISTANCE`
-(184px) is inside the 320px half-view sideways, which a cat can afford — its whole content is the
+(248px) is inside the 320px half-view sideways, which a cat can afford — its whole content is the
 three seconds it is there — and eleven birds cannot: a flock is a *patch of pavement*, and a patch
 of pavement that was not there a second ago is not one anybody can plan around. `pigeon_flock` is
 `MAP`-placed on sidewalk, square and park, so the birds are pecking about from the moment the day
@@ -3729,7 +3729,7 @@ Three rules underneath the table, in the order they matter:
      reach her at all. `Stroller.stand_down()` lets the raiser take *its own* mark down without
      handing anybody a setter for everyone else's.
    - **Measure the thing, not the gap.** A cue that tests how fast the *distance* is shrinking is
-     measuring her 92px/s plus its speed, so walking towards anything lethal raises it. The red
+     measuring her 124px/s plus its speed, so walking towards anything lethal raises it. The red
      caret projects the source's own course with her held still (`ExcitementSource.will_be_lethal()`),
      and the badge measures nothing at all: it is a warning put up before its danger exists, and
      carried on to the thing until she can see it, so her own walking neither raises one nor makes
