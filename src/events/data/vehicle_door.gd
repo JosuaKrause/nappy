@@ -1,14 +1,21 @@
 class_name VehicleDoor
 extends RefCounted
-## **The door somebody comes out of a vehicle through, and goes back in by**: which one, how long it takes, which
-## picture of it shows, and where whoever got out stands beside it. One rule for every vehicle that lets somebody out
-## (`of()`), so that none opens a door in its own way *(inbox #2614: "We should be consistent there")*:
+## **The door somebody comes out of a vehicle through, and goes back in by**: which one, which picture of it shows, when
+## whoever comes through it is outside, and where they stand then. One rule for every vehicle that lets somebody out
+## (`of()`), so that none opens a door in its own way *(inbox #2614 in merry-alpaca: "We should be consistent there")*:
 ##
-## - **On a side in view the door opens first**, whoever comes through is there in full size as it stands open, and it
-##   shuts behind him. Back in the same way: it opens, he is gone as it stands open, it shuts.
-## - **Where the vehicle hides that side no door is seen** (`is_in_view()`): he comes out from behind it.
-## - **Nobody grows or shrinks**, and he is out `TAKES` after the vehicle stands on either side, so she has the same
-##   time on both. His own notice, the raised hand, starts only then: she never gets less notice than without a door.
+## - **On a side in view the door opens first, and whoever comes through is there in full size** from one picture to the
+##   next, with no growing and no fading. It shuts behind them. Back in the same way.
+## - **Nobody is in neither place and nobody in both** (`is_outside()`): whoever is seen in the vehicle sits there behind the
+##   open door too, and the picture in which they stand outside is the first with the seat empty. Back in, the other way round
+##   *(inbox #2623 in merry-alpaca)*.
+## - **A door that turns on hinges is shut or open**, with nothing between; one that slides is seen on its way
+##   *(inbox #2623 in merry-alpaca)*.
+## - **Where the vehicle hides that side no door is seen** (`is_in_view()`): they come out from behind it, as long after as
+##   on the other side.
+## - **Two come through one after the other**, each at the same place (`is_clear_after()`), and the door stays open between them.
+##
+## Every time is counted from the moment the door begins to open or to shut. An open door is a drawing and nothing solid.
 ##
 ## A place is in px from the vehicle's middle in its own frame: x along it toward its nose, y out of the side the door is
 ## on. The numbers are the models' at the scale of the people, 25 px to a metre
@@ -17,23 +24,28 @@ extends RefCounted
 ## Whether it turns on its front edge or slides back along the side.
 enum Way { TURNS, SLIDES }
 
-## How long it takes to open, and to shut, in seconds.
-const TAKES := 0.6
-## How many pictures it has on its way, the last of them open. Shut, the vehicle's own picture shows.
-const PICTURES := 5
+## Which way somebody goes through it.
+enum Goes { OUT, IN }
+
+## How long a door that slides is on its way, in seconds, and how many pictures it has, the last of them open.
+const SLIDE_TAKES := 0.3
+const SLIDE_PICTURES := 5
+## How long a door that turns stands open before somebody is through it, in seconds. One that slides lets them through as
+## soon as it stands open.
+const THROUGH_AFTER := 0.2
+## How long it stays open once the last of them has gone from the place beside it, or is back in, in seconds.
+const SHUTS_AFTER := 0.4
 ## How far a door that turns stands open, in radians.
 const OPEN_ANGLE := deg_to_rad(70.0)
-## What stays free between a man and the vehicle's side, or an open door's edge.
+## What stays free between a man and the vehicle's side, an open door's edge, or the man before him.
 const CLEAR := 1.0
 
-var _named: StringName
 var _way: Way
 var _rear: float
 var _front: float
 var _side: float
 
-func _init(named: StringName, way: Way, rear: float, front: float, side: float) -> void:
-	_named = named
+func _init(way: Way, rear: float, front: float, side: float) -> void:
 	_way = way
 	_rear = rear
 	_front = front
@@ -43,40 +55,61 @@ func _init(named: StringName, way: Way, rear: float, front: float, side: float) 
 static func of(look: EventDef.Look) -> Array[VehicleDoor]:
 	match look:
 		EventDef.Look.FIRE_ENGINE:
-			return [VehicleDoor.new(&"front", Way.TURNS, 65.0, 83.4, 28.0),
-					VehicleDoor.new(&"crew", Way.TURNS, 15.6, 35.6, 28.0)]
+			return [VehicleDoor.new(Way.TURNS, 65.0, 83.4, 28.0), VehicleDoor.new(Way.TURNS, 15.6, 35.6, 28.0)]
 		EventDef.Look.POLICE_CAR:
-			return [VehicleDoor.new(&"front", Way.TURNS, -3.2, 10.6, 20.9)]
+			return [VehicleDoor.new(Way.TURNS, -3.2, 10.6, 20.9)]
 		EventDef.Look.RIOT_VAN:
-			return [VehicleDoor.new(&"side", Way.SLIDES, -12.0, 12.0, 30.2)]
+			return [VehicleDoor.new(Way.SLIDES, -12.0, 12.0, 30.2)]
 		EventDef.Look.UNMARKED_VAN:
-			return [VehicleDoor.new(&"side", Way.SLIDES, -17.0, 9.0, 26.0)]
+			return [VehicleDoor.new(Way.SLIDES, -17.0, 9.0, 26.0)]
 	return []
-
-## Its name in the pictures' names.
-func called() -> StringName:
-	return _named
 
 ## Whether a door on the side `out` of a vehicle heading `heading` is seen: always but where the vehicle, standing
 ## along a street that runs across, has that side turned away from the viewer.
 static func is_in_view(heading: Vector2, out: Vector2) -> bool:
 	return absf(heading.y) > absf(heading.x) or out.y > 0.0
 
-## Which picture shows `seconds` after it began to open: 0 is shut, `PICTURES` is open.
-static func opening(seconds: float) -> int:
-	return clampi(floori(seconds / TAKES * PICTURES + 0.0001), 0, PICTURES)
+## How many pictures it has beside the shut vehicle's own, the last of them open.
+func pictures() -> int:
+	return SLIDE_PICTURES if _way == Way.SLIDES else 1
+
+## Which picture shows `seconds` after it began to open: 0 is shut, `pictures()` is open.
+func opening(seconds: float) -> int:
+	if seconds < 0.0:
+		return 0
+	if _way == Way.TURNS or seconds >= SLIDE_TAKES:
+		return pictures()
+	return 1 + floori(seconds / SLIDE_TAKES * float(pictures() - 1))
 
 ## Which picture shows `seconds` after it began to shut.
-static func shutting(seconds: float) -> int:
-	return PICTURES - opening(seconds)
+func shutting(seconds: float) -> int:
+	return pictures() - opening(seconds)
 
-## Where the `i`th of `count` men stands who come through it, `apart` px from one another, each reaching `reach` round
-## his feet: before the opening, and clear of the leaf of a door that turns, which stands out at its front edge.
-func stands_at(reach: float, i: int = 0, count: int = 1, apart: float = 0.0) -> Vector2:
+## How long after it began to open somebody is through it, in seconds.
+func through_after() -> float:
+	return SLIDE_TAKES if _way == Way.SLIDES else THROUGH_AFTER
+
+## **Whether whoever goes through it stands outside** `seconds` after it began to open, on their way out or in. Where one
+## sees who sits in the vehicle, they are in their seat exactly while this is false.
+func is_outside(goes: Goes, seconds: float) -> bool:
+	return (seconds >= through_after()) == (goes == Goes.OUT)
+
+## Where whoever comes through it stands, reaching `reach` round their feet: before the opening, and clear of the leaf of a
+## door that turns, which stands out at its front edge.
+func stands_at(reach: float) -> Vector2:
 	var along := (_rear + _front) * 0.5
 	if _way == Way.TURNS:
-		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR - float(count - 1) * 0.5 * apart)
-	return Vector2(along + (float(i) - float(count - 1) * 0.5) * apart, _side + reach + CLEAR)
+		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR)
+	return Vector2(along, _side + reach + CLEAR)
+
+## Whether the next may come through once the one before, both reaching `reach`, has gone `gone` px from the place beside it.
+static func is_clear_after(gone: float, reach: float) -> bool:
+	return gone >= 2.0 * reach + CLEAR
+
+## Whether it lies in the side of a body `long` by `wide` px, its whole opening within its length: what an install holds
+## between a door here and the size its vehicle has in the game.
+func is_in_the_side_of(long: float, wide: float) -> bool:
+	return _rear > -long * 0.5 and _front < long * 0.5 and _rear < _front and absf(_side - wide * 0.5) < CLEAR
 
 ## How far back along the side the leaf of an open door that turns still reaches.
 func _leaf_reaches_back_to() -> float:
