@@ -1012,8 +1012,12 @@ func _test_day_ten_sends_her_to_the_neighbor_walking_home(t: TestRunner) -> void
 		for i in range(1, neighbor.walks().size()):
 			length += neighbor.walks()[i - 1].distance_to(neighbor.walks()[i])
 		var seconds := length / neighbor.row().speed()
+		# The band is counted in tiles of walk, and a tile along a street's own width is longer than one of a block.
+		var lattice := _city.map().lattice()
+		var longest_tile := maxf(lattice.up().width_px() / lattice.up().width(),
+				lattice.across().width_px() / lattice.across().width())
 		t.check(absf(seconds - ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS)
-				<= (ResistanceDirector.NEIGHBOR_WALK_BAND_TILES + 2) * Tuning.TILE_SIZE
+				<= (ResistanceDirector.NEIGHBOR_WALK_BAND_TILES + 2) * longest_tile
 				/ neighbor.row().speed(),
 				"a walk of about %.0fs (%.0fs)" % [ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS, seconds])
 		t.check(director.red_arrow_target() == director.contact_position(),

@@ -58,7 +58,7 @@ const ONE_FLOOR_ROWS := 2
 const HOME_BUILDING_WALL_ROWS := 4
 ## Wall rows every other home-block building (the two lots flanking the door notch) gets, fixed
 ## the same way. Each lot is only `CityGenerator.HOME_SIZE_TILES.y` (2) deep, so `Building.wall_tiles()`'s
-## own cap (`rows() - 1`) always clamps this down to one row regardless of the value here — the
+## own cap (`Building.wall_tiles()`) always clamps this down to one row regardless of the value here — the
 ## constant only has to be something that cap can act on.
 const HOME_FLANKING_WALL_ROWS := 2
 const BOUNDARY_THICKNESS := 64.0

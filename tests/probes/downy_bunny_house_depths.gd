@@ -23,7 +23,8 @@ func run(t: TestRunner) -> void:
 				continue
 			houses += 1
 			by_roof[building.roof_tiles()] = int(by_roof.get(building.roof_tiles(), 0)) + 1
-			by_lot[building.rows()] = int(by_lot.get(building.rows(), 0)) + 1
+			var rows := building.roof_tiles() + building.wall_tiles()
+			by_lot[rows] = int(by_lot.get(rows, 0)) + 1
 		city.free()
 	by_roof.sort()
 	by_lot.sort()

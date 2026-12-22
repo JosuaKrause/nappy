@@ -943,13 +943,13 @@ func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
 ## the alleys' walls, and the seal planner the alleys' seals, handed the doors' plans as the day
 ## hands them. **Cities with an alley opening beside a gatehouse**: a house of four rows keeps every alley four rows
 ## from the junction, so on the game's own sizes none opens there, and beside `RULE_SEEDS` of its maps stand the
-## cities of 44595, 68352, 107947, 115866 and 147542 on blocks ten deep with houses of two rows, a size a run can be
-## started on, each found by scanning seeds for an alley end row within the 64px two bodies of that size overlap at. A guard checks that some mouth stood
+## cities of 6 and 12 on blocks ten deep with houses of two rows, a size a run can be
+## started on, each found by scanning seeds from 1 for a day whose door stands an alley's mouth body a tile deeper. A guard checks that some mouth stood
 ## deeper.
 func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> void:
 	var maps: Array[CityMap] = []
 	maps.assign(_maps.slice(0, RULE_SEEDS))
-	for seed_value: int in [44595, 68352, 107947, 115866, 147542]:
+	for seed_value: int in [6, 12]:
 		maps.append(CityGenerator.generate(seed_value, Lattices.asked_for({"block": "10x10", "house-rows": "2"})))
 	var mouths := 0
 	var deeper := 0
