@@ -1,0 +1,162 @@
+{
+ "window_a": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_b": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_c": {
+  "canvas": [
+   68,
+   98
+  ],
+  "ground_point": [
+   -1,
+   99
+  ]
+ },
+ "window_alight": {
+  "canvas": [
+   62,
+   69
+  ],
+  "ground_point": [
+   -1,
+   71
+  ]
+ },
+ "window_tall_a": {
+  "canvas": [
+   88,
+   144
+  ],
+  "ground_point": [
+   -1,
+   140
+  ]
+ },
+ "window_tall_b": {
+  "canvas": [
+   88,
+   144
+  ],
+  "ground_point": [
+   -1,
+   140
+  ]
+ },
+ "window_tall_c": {
+  "canvas": [
+   68,
+   94
+  ],
+  "ground_point": [
+   -1,
+   90
+  ]
+ },
+ "window_tall_alight": {
+  "canvas": [
+   62,
+   74
+  ],
+  "ground_point": [
+   -1,
+   70
+  ]
+ },
+ "window_barred_a": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_barred_b": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_barred_c": {
+  "canvas": [
+   68,
+   98
+  ],
+  "ground_point": [
+   -1,
+   99
+  ]
+ },
+ "window_barred_alight": {
+  "canvas": [
+   62,
+   69
+  ],
+  "ground_point": [
+   -1,
+   71
+  ]
+ },
+ "door": {
+  "canvas": [
+   81,
+   148
+  ],
+  "ground_point": [
+   0,
+   143
+  ]
+ },
+ "shop": {
+  "canvas": [
+   133,
+   146
+  ],
+  "ground_point": [
+   0,
+   143
+  ]
+ },
+ "porch": {
+  "canvas": [
+   48,
+   35
+  ],
+  "ground_point": [
+   -40,
+   55
+  ]
+ },
+ "roof": {
+  "canvas": [
+   85,
+   105
+  ],
+  "ground_point": [
+   33,
+   91
+  ]
+ }
+}

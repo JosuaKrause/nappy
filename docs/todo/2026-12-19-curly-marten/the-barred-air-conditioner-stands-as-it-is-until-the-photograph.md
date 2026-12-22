@@ -12,6 +12,6 @@
 
 **Constraints.** Posters and the resistance's signs keep their places beside a machine's box of bars (a sign has 2 pixels to spare there, the record azure-lynx); the second part changes the picture and not its size, or the count of places a day needs is measured again (the entry polite-moose).
 
-**Waits on:** step N of sandy-penguin's plan for the first part; the player's photograph for the second.
+**Waits on:** step N of sandy-penguin's plan for the first part. The player's photographs for the second have come (`docs/playtests/2026-12-22-grassy-walrus.md`), and they show several kinds of cage; the second part is built with those kinds, in the entry plaid-lynx.
 
 **What is judged:** by the player, in the game, whether the machine and its cage read as one that somebody bolted into a window; the second part by the photograph beside the model.

@@ -6,6 +6,7 @@
 
 **What has to be decided at the build:**
 - Which side the game puts the man on today, and where the van's body hides him: the game tries the place beside the door on her side first, then the one on the other side, then the van's own place (`EventInstance.where_its_officer_may_get_out()`), and the place has to be chosen before the door opens, with the door the one beside it.
+- The two vans on a street running up: heading down the screen they let their men out at the back, which the van hides (`VehicleDoor`, the record brisk-toad-leafy-hedgehog), so there too the man comes out from behind. The place the rule gives him is 84 px behind the riot van's middle and 79 behind the unmarked van's; whether the roof hides him there depends on how the picture lies on the body.
 - Whether the man behind the van is drawn over the van or under it while he walks out, so that the van hides him until he clears it: the drawing order is the entry plaid-puffin's question (what is in front is decided by height).
 - How long he takes to come out and to go back, and that it is not longer than the time he takes on the near side, at the open door (the entry pebbly-egret), since the time she has before he runs is the same on both sides.
 - That the man looks at the one he is after from the moment he is out, on this side too.
