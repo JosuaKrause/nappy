@@ -62,7 +62,7 @@ the city.
 
 ## Make them again
 
-Made on the branch at 50b024cd19c4e29d69e033b791890866078282d4 (`refs/pull/N/head`) with Blender 5.2.5 LTS. From the root of the repository, with
+Made on the branch at 50b024cd19c4e29d69e033b791890866078282d4 (`refs/pull/2629/head`) with Blender 5.2.5 LTS. From the root of the repository, with
 `docs/evidence/` in the checkout:
 
 ```bash
