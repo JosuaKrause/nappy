@@ -1,0 +1,31 @@
+{
+ "a metre": 25.0,
+ "footprint, long and wide, over the bumpers and the tires": [
+  145.0,
+  53.6
+ ],
+ "long": 145.0,
+ "wide over its box": 54.4,
+ "wide over its counters": 60.8,
+ "wide over its mirrors": 61.2,
+ "high, to the roof": 71.5,
+ "high, over what is on the roof but the cone": 79.9,
+ "high, with the cone": 98.3,
+ "the sales window, wide and high": [
+  33.5,
+  27.5
+ ],
+ "the counter's top over the ground and over the floor": [
+  36.0,
+  20.0
+ ],
+ "the cab's door, wide and high": [
+  20.5,
+  51.0
+ ],
+ "the rear doors, wide and high": [
+  40.0,
+  46.0
+ ],
+ "the room inside, high": 47.0
+}
