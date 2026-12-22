@@ -29,6 +29,7 @@ import kit  # noqa: E402
 import make  # noqa: E402
 import posters  # noqa: E402
 import shops  # noqa: E402
+import unlit  # noqa: E402
 from drawing import C, S  # noqa: E402
 from fronts import BAY, HouseDoor  # noqa: E402
 
@@ -121,6 +122,8 @@ def main():
                 places[name] |= {"bays": 1, "openings": [seen(*HouseDoor.hole(make.MIDDLE))]}
     for name, foot in json.loads((options.hers / "shadow.json").read_text()).items():
         places[name] = {"ground_point": foot}
+    for name in (*unlit.HOUSE_DOORS, *unlit.OPEN_SHOPS, *unlit.HERS):  # the same model on the same canvas
+        places[f"{name}_dark"] = places[name]
     options.out.mkdir(parents=True, exist_ok=True)
     rows = (f" {json.dumps(name)}: {json.dumps(places[name])}" for name in sorted(places))
     (options.out / "places.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")

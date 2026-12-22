@@ -1,6 +1,7 @@
 """Renders the parts of a front that the fronts' first folder has not: torn sheets, the resistance's signs on shutters,
 on boards and on paper, a house window boarded up and one with its panes broken, the burnt windows of a floor right
-under the roof's ledge behind bars and tall, a public building's portico after a fire, and the line down a house's side.
+under the roof's ledge behind bars and tall, a public building's portico after a fire, with a floor above it and with
+the ledge, and the line down a house's side.
 
 Run by Blender, with no window and nothing installed beside it, from the root of the repository:
 
@@ -110,13 +111,14 @@ def burnt_under_the_ledge():
 
 class BurntPortico(houses.Portico):
     """The portico after a fire: its stone black, one leaf of its doors gone and one charred, the hall burnt out behind
-    them, and soot on the wall over its pediment, where the smoke came out of the porch."""
+    them, and where a `wall` goes on over its pediment soot on it, where the smoke came out of the porch."""
 
-    def __init__(self, scene, middle):
+    def __init__(self, scene, middle, wall=True):
         super().__init__(scene, middle)
         houses.burnt_colors(scene, {*RAW, "8fa0a3", CHAR, CHAR_LIGHT, CHAR_DARK}, 0.5)
         scene.dx = middle
-        flames_left(scene, -40, 40, up(66), 46.0, ((-22, 17, 0.72), (3, 22, 1.0), (25, 15, 0.8)))
+        if wall:
+            flames_left(scene, -40, 40, up(66), 46.0, ((-22, 17, 0.72), (3, 22, 1.0), (25, 15, 0.8)))
         scene.dx = 0.0
 
     def doors(self):
@@ -143,8 +145,13 @@ class BurntPortico(houses.Portico):
 
 
 def portico():
-    burnt = make.bay(lambda s: BurntPortico(s, BAY), BurntPortico.hole(BAY), 2 * BAY)
-    return {"portico_burnt": (burnt, 8, -12, (112, 132))}
+    """The burnt portico, and the one of a house of one floor, which has the ledge and the roof behind its pediment
+    and so no soot over it."""
+    made = {}
+    for name, wall, high in (("portico_burnt", True, 132), ("portico_burnt_top", False, 104)):
+        burnt = make.bay(lambda s, w=wall: BurntPortico(s, BAY, w), BurntPortico.hole(BAY), 2 * BAY)
+        made[name] = (burnt, 8, -12, (112, high))
+    return made
 
 
 EDGE = (51, 45, 51)  # the line `sheets.py` of the first folder draws down each side of a house
