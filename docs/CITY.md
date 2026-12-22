@@ -607,16 +607,15 @@ only what a seed's own lattice puts around it does. `City` reaches past every pe
 these three buildings as a result: a fixed wall/roof colour and window pattern
 (`City._variant_for()`, a hash of the lot's own position rather than of `map.city_seed()`) and a
 fixed height (`City._home_building_height()`) — `HOME_BUILDING_WALL_ROWS` (4) for the one lot the
-door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two —
+door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two, a yard two rows deep showing one of them —
 so the block reads the same however a run's own dice landed elsewhere. Her own building has four
 wall rows: she lives on the third floor (row index 3, ground floor is row 0), where the
 escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
 neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
 door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
-revisited). A roof this shallow (two rows on her own building, one on the other two) is
-under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
-of the three ever carries roof furniture — not a rule written for the home block, just what its
-own fixed height already means for that guard. Everything else about a home-block front — the
+revisited). Her own building's roof, six rows deep, carries roof furniture as any
+other does, and the one row of each front yard's low building is under the three rows
+`Building._build_roof_furniture()` needs to place anything, so a yard carries none. Everything else about a home-block front — the
 ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
 block purpose", below, says; this is only what decides its wall/roof colour, its
 window style and pattern and its
