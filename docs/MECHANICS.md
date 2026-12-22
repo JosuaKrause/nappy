@@ -1084,6 +1084,11 @@ opens it), with no flag.
   #2088 in freckled-owl), and the rest is met by a front that runs 1.5 seconds before the camera on the same
   way and is stood while still out of its sight, one a tick, so nothing comes into view or goes in it. A
   figure is taken down once the camera has left it as far behind as she leaves a streamed event.
+  **What her walk will be sent on the way is there too**: the lesson's dog walker, whom the director sends
+  and no plan of the day holds, comes down his street from its far end
+  (`EventDirector.what_the_route_will_send()`, which draws and spends nothing), and she is sent him as she
+  would have been. Where along the street he is when she meets him is her walk's to decide, and so is
+  everything her bag hands out off the route and on her walk home: none of that is in the shot.
   **The day is not touched by it.** A plan is only read, and a unit of the day's locations that has not drawn
   is worked out and not recorded; a figure charges nothing, notices nobody, is not in the day's live events
   and says nothing to the run log or the counter. So she meets each new, at its place and its beginning, a
