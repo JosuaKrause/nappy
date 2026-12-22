@@ -184,6 +184,8 @@ src/
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
+	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
+	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
 	tile.gd               TileType enum + per-tile metadata
 	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends

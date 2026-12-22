@@ -101,19 +101,35 @@ TileSet and composed sheet, repeats that tile over its cells in world coordinate
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
-The sea wall's face takes the water's white up it: `SeaWallSplash`
-(`src/city/sea_wall_splash.gd`), a child of the region that lays the wall, so it draws over
-the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
-pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
-a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
-that is every wall cell but the bridge's columns, and the splash continues under the grass and
-forest bands at the corners. `assets/shaders/sea_wall_splash.gdshader` reads, for each column, the tile's
-pixel on the first row of water below the foot, in the same world coordinates as the water, and
-whitens the strip up to `whiteness × 4` pixels (full white the whole 4, dimmer values
-proportionally less), in the water's line colour and with no blue base, so the splash is the
-outlines carried up the wall, flickers as they drift and holds still with the water when the city
-clock pauses. Only the strip's few rows run that shader, never the water's pixels, so the water's
-cost above is unchanged. The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
+The whole pattern slides north, toward the sea wall, at five world pixels a second (`SouthWaterTile.INFLOW`).
+
+The water rises against the sea wall as a whole, blue and white together: `SeaWallSplash`
+(`src/city/sea_wall_splash.gd`) lays a strip over the foot of each wall cell that has a `SceneryWater` cell directly
+south of it and draws the water's own tile there in the same world coordinates, so an outline crosses the
+waterline without a seam. Where the water ends on the stone is one picture for all strips, `SeaWallWater`
+(`src/city/sea_wall_water.gd`), a repeat of the tile wide, made by the tile for the wall's foot
+(`SouthWaterTile.risen_from()`) and drawn on its clock.
+
+- **The edge** is the upper outline of the pattern's cells whose centroid sits in the water or at most half a cell above
+  the waterline, wherever in the pattern the wall's foot falls, as they stand without the slide. It is squeezed so that
+  none passes 8 world pixels (`REACH`, a quarter of a ground cell), and two long waves along the wall lift and
+  lower it between a quarter of its height and the whole. It comes down to the waterline here and there.
+- **The splash** is white over the edge. It begins where an outline lying along the edge comes up to it, as wide as the
+  stretch that arrives, a fifth of a second after; an upright outline makes none. It is gone after 1.6 seconds
+  (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each place, up to 9 pixels over the
+  highest edge there can be and none over an edge under 1.5.
+- **The wet stone** is an afterimage: once the edge has come to a top and sinks, the stone it stood on is dark in the
+  shape it had, and dries within two and a half seconds. The splash, which is spray, leaves none.
+
+The cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (where each centroid sits, how it breathes,
+how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater`
+holds the edge at the last fifteen ticks of a fifth of a second, drawn again on each tick, and the edge and its splash
+now, drawn each frame; all of it is worked out from the clock, so a pause holds it still. A strip reads the
+tile and the picture once a pixel. The strips are children of the region that lays the wall, so they draw over the
+wall's tile and under the bridge, the guard rail and the lanterns. The wall and the water run the map's full width, so
+every wall cell has a strip but the bridge's columns, the grass and forest bands at the corners included.
+
+The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
 tile in the three-quarter view: the coping at the promenade's level in its rows 0 to 6 and the
 wall's face below, three courses of ashlar darkening to the wet at its foot. It has no transfer,
 so both bakes draw it from the SVG; the transfer that drew the course of stone it replaced is in
