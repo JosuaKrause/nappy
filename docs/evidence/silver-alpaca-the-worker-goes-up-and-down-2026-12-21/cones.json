@@ -1,0 +1,51 @@
+{
+ "each cone from the rear: from and to along the row, from and to out from the edge of the road": [
+  [
+   -95.9,
+   -88.1,
+   0.0,
+   7.8
+  ],
+  [
+   -65.2,
+   -57.5,
+   0.0,
+   7.8
+  ],
+  [
+   -39.2,
+   -22.1,
+   0.0,
+   8.0
+  ],
+  [
+   -3.9,
+   3.9,
+   0.0,
+   7.8
+  ],
+  [
+   26.8,
+   34.5,
+   0.0,
+   7.8
+  ],
+  [
+   57.5,
+   65.2,
+   0.0,
+   7.8
+  ],
+  [
+   88.1,
+   95.9,
+   0.0,
+   7.8
+  ]
+ ],
+ "the tipped one, counted from 0": 2,
+ "the widest gap between two, on the ground": 23.0,
+ "the row, long": 191.8,
+ "the row, out into the road": 8.0,
+ "a cone, high": 16.4
+}

@@ -235,9 +235,8 @@ def worn(view, step):
     return made
 
 
-# How much closer to the road than the middle of its sidewalk a van stands: lower on the upper sidewalk of a street
-# running across, and to the left on the right sidewalk of one running up.
-CLOSER = {"west": (0, 14), "north": (-9, 0)}
+LOWER = 12  # how much lower than the middle of the upper sidewalk a van stands on a street running across
+CONES = "repair_van_cones"  # the row on the road beside the van, a picture of its own
 SECONDS = 17.0  # the length of a clip, one whole round
 
 
@@ -250,27 +249,32 @@ def show(options):
 
     class Streets(sheets.Streets):
         def vehicle(self, name, parked=True):
+            if name == CONES:
+                return self.base.Vehicle(FOLDER / "models", "1.00", name)
             one = super().vehicle(name, parked)
-            if name == sheets.NEW:
-                one.picture = lambda way, paint=None: worn(way, now_at[way])
+            if name in (sheets.NEW, sheets.AHEAD):
+                one.picture = lambda way, paint=None: worn("south_ahead" if way == "south" else way, now_at[way])
             return one
 
         def stand(self, street, name, way, at, parked, paint=None):
-            """Stands the van where `sheets.py` does, in the middle of its sidewalk, and from there `CLOSER` to the
-            road. Van and site are one picture, so the site goes with it."""
-            if name != sheets.NEW:
+            """Stands the van where `sheets.py` does, in the middle of its sidewalk, and from there `LOWER` on a street
+            running across, and its row of cones on the edge of the road beside it."""
+            if name not in (sheets.NEW, sheets.AHEAD):
                 return super().stand(street, name, way, at, parked, paint)
-            (right, down), put = CLOSER[way], street.vehicle
-            street.vehicle = lambda one, spot, way: put(one, (spot[0] + right, spot[1] + down), way)
+            put, stood = street.vehicle, []
+            street.vehicle = lambda one, spot, way: stood.append((one, spot))
             super().stand(street, name, way, at, parked, paint)
             del street.vehicle
+            ((one, spot),) = stood
             if way == "west":
-                left = (self.across.road - self.across.begins - sheets.SITE * self.base.DOWN) / 2 - down
+                spot, edge = (spot[0], spot[1] + LOWER), (at, self.across.road)
             else:
-                left = (self.up.ends - self.up.far_walk - sheets.SITE) / 2 + right
-            print(f"heading {way}, {left:.1f} are left between the site and the road")
-            if left < 0:
-                raise SystemExit("the site is in the road")
+                edge = (self.up.road if way == "south" else self.up.far_walk, at)
+            put(one, spot, way)
+            row = self.vehicle(CONES)
+            # In front of the van, whose shadow falls on the road and would lie over them.
+            front = max(edge[1] + row.near(way), spot[1] + one.near(way) + 0.01)
+            street.things.append((front, lambda scene: row.draw(scene, edge, way)))
 
     streets = Streets(options.evidence.resolve(), options.parts.resolve())
     up, across = streets.up, streets.across
@@ -289,10 +293,13 @@ def show(options):
     clocks = {"west": clip_round(4, 0.0, SECONDS), "north": clip_round(9, 8.5, SECONDS)}
     turns = {round(edge % SECONDS, 2) for spans in clocks.values() for span in spans for edge in span[:2]}
     turns = sorted(({0.0} | turns) - {round(SECONDS, 2)})
-    now_at.update({"west": TOP, "north": TOP})
+    now_at.update({"west": TOP, "north": TOP, "south": TOP})
+    directions(streets, options.out)
+    down = [(sheets.AHEAD, "south", 126, True)]
+    streets.kit.keep(streets.crossing(vehicles + down, people[:1]), options.out / "street.png")
     piece = streets.crossing(vehicles, people).crop(CLOSE)
     piece = piece.resize((piece.width * 3, piece.height * 3), Image.Resampling.NEAREST)
-    piece.save(options.out / "close.png", optimize=True)
+    piece.save(options.out / "close-with-cones.png", optimize=True)
     scenes, frames, lasts = {}, [], []
     for now, then in zip(turns, [*turns[1:], SECONDS], strict=True):
         steps = {way: step_at(spans, now + 0.006, SECONDS) for way, spans in clocks.items()}
@@ -306,14 +313,27 @@ def show(options):
             frames.append(scenes[key])
             lasts.append(then - now)
     lasts = [max(10, round(seconds * 1000)) for seconds in lasts]
-    clip(options.out / "at-the-games-size-2.webp", [frame.crop(WHOLE) for frame in frames], lasts)
-    clip(options.out / "three-times-as-large-2.webp", [close(frame) for frame in frames], lasts)
+    clip(options.out / "at-the-games-size-3.webp", [frame.crop(WHOLE) for frame in frames], lasts)
+    clip(options.out / "three-times-as-large-3.webp", [close(frame) for frame in frames], lasts)
 
 
 # What of the crossing is shown: the two vans, the one on the street running across, and the two holes.
 WHOLE = (110, 60, 1240, 640)
-CLOSE = (110, 360, 660, 620)
-HOLES = ((490, 434, 650, 614), (1042, 270, 1202, 450))
+CLOSE = (110, 350, 660, 620)
+HOLES = ((490, 430, 650, 610), (1050, 270, 1210, 450))
+
+
+def directions(streets, out):
+    """The row of cones in the eight directions with its shadow, three times as large as the game's. The van would stand
+    on the left of the row heading up, and on the right heading down."""
+    scene = Image.new("RGBA", (1100, 570), "#4a4950")  # two pixels for one of the game
+    row = streets.vehicle(CONES)
+    middles = {"east": (110, 20), "west": (330, 20), "south-east": (90, 85), "south-west": (250, 85)}
+    middles |= {"north-west": (90, 220), "north-east": (250, 220), "north": (420, 200), "south": (520, 200)}
+    for way, at in middles.items():
+        row.draw(scene, at, way)
+    large = scene.resize((scene.width * 3 // 2, scene.height * 3 // 2), Image.Resampling.NEAREST)
+    large.convert("RGB").save(out / "cones.png", optimize=True)
 
 
 def close(frame):
