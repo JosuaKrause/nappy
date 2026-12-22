@@ -20,7 +20,7 @@ after: 2026-12-22-speckled-wombat
 - A street running across: C on the upper sidewalk and B on the lower one, for every vehicle parked there and not the moving van alone.
 - A street running up: the middle of the sidewalk.
 - What makes sneaking past deadly is what a car does when it touches her, and not a place closer to the street: the entry speckled-wombat (no car ever overlaps her, and touching a moving one is lethal but at its back).
-- The repair van alone has cones. They stand on the road beside the curb along its street side, one of them lying on its side, and they are in her way like the van.
+- The repair van alone has cones. They stand on the road beside the curb along its street side, one of them lying on its side, and they are in her way like the van. The tipped one lies with its tip toward the curb on a street running up: "vertical the cone should fall towards the curb" (inbox #2582 in plush-magpie).
 
 **What it replaces**, with the player's agreement in the words above: "make sure the van is in the _middle_ of the sidewalk otherwise it looks odd" (inbox #2369 in spotted-lark) and "center" (inbox #2497 in plush-beaver), on a street running across. On a street running up both hold. What the second goes on to ask, that a parked vehicle "needs to read as fully blocked", holds and is the reason for this one. The rule that a vehicle's place is measured by its footprint and not by its picture holds too.
 

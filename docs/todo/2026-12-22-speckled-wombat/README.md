@@ -5,22 +5,25 @@ after: 2026-12-14-golden-pelican
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-22-frosty-elk.md`). Of parked vans moved closer to the street so that a car hits whoever sneaks past them, direct quote: "or actually can we move it back but just extend the car hitbox to the side a bit? getting clipped by a car is not great" (inbox #2572 in frosty-elk). Then, answering the assistant's reading, which had kept everybody on the sidewalk safe "even right at the curb", direct quote: "yeah no a car should not be allowed to overlap her at all. the only time it is okay for her to touch a car is 1) the car is not moving 2) she touches the back. everything else should be lethal immediately"; and right after: "a car also shouldn't start moving if she would touch it" (inbox #2575 in frosty-elk).
 
+**It holds for every vehicle that drives.** Asked whether the fire truck, the police car and the army trucks should be deadly at the front and side too as soon as they move, direct quote: "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie, `docs/playtests/2026-12-22-plush-magpie.md`).
+
 **Read as** (the assistant's reading, not the player's words):
 - No car ever stands or drives on the ground she stands on. Overlap is of the ground, not of the pictures: she may be hidden behind a car's picture, as behind a house, and that is no touch.
 - Touching a car is harmless in two cases: the car does not move, or it is its back she touches. There it stops her as a wall does.
 - Touching a moving car anywhere else, its front or its side, ends the day at once, whoever moved into whom, and on the sidewalk's edge as on the road.
 - A standing car does not set off while she touches it or stands where it would touch her.
-- "A car" is a car of the traffic. Whether it is more than that is open, below.
-
-**Open, asked of the player: which vehicles the rule holds for.** The player's words are of cars, and the cars of the traffic are certain. Whether it holds too for the fire truck and the police car, for which they decided otherwise before, and for the army trucks of the military convoy, which do not end a day today, is theirs to say. The assistant's pick is yes for all three: a truck at 120 px a second that drives into her and only stops her is what the player's words speak against. What it does to day 13 and to the escape, where the convoy drives, is measured before it is kept. **Nothing of those three is built before the answer; the traffic's cars are.** The plainer alternative is the traffic's cars alone.
+- "A car" is every vehicle that drives: the cars of the traffic, the fire truck, the police car, the army trucks of the convoy, the unmarked van and any other.
 
 **What it replaces:** the record grassy-alpaca, "A crowd car is lethal only in front of it while it drives", from the player's "cars should only be lethal in front of them while they're driving. if they're standing still they are good. except for noise" (inbox #433 in minty-hedgehog). A moving car's side is lethal now along its whole length. That a standing car and a car driving away from her are harmless stays, and so does the noise.
 
-**What it would replace, if the player says yes to them**, two more decisions:
+**What it replaces of the events' vehicles**, by the player's "the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie):
 - The police car: the record sunny-finch, "The police car is solid in every state and lethal only in front while it drives", which the player took with "yes to the police car hitbox" (inbox #648 in leafy-puffin). It says that nothing strikes "beside it".
 - The fire truck: the record jolly-hare, "The fire truck is lethal in front while it drives and solid parked": "While it drives its route it is lethal only in front of it, after a car's 1.6s warning, and never beside or behind; its flank stops her." It rests on the player's "the fire truck has no collision at all -- I can walk through it without it being lethal" (inbox #558 in calm-kestrel) and their choice of "Lethal driving, solid parked".
+- The army trucks, which cost her on a pass and never end a day, and the unmarked van, which strikes in front only: while they move, their front and their sides end the day.
 
-Both stay solid either way; with a yes their sides are lethal too while they move.
+Standing, every one of them is solid and harmless to touch.
+
+**The assistant's care:** what the rule does to day 13 and to the escape, where the convoy drives, is measured before it is kept.
 
 **Items.**
 1. [what-touching-a-car-does.md](what-touching-a-car-does.md)

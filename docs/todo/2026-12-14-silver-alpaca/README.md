@@ -9,6 +9,8 @@ after: 2026-12-14-golden-pelican
 
 **The player's yes** to the worker as he moves in the clips (the playtest file is `docs/playtests/2026-12-22-frosty-elk.md`), direct quote: "Sewer worker, game size -- correct position -- assuming it passes the sneak test (you get hit by a car if you try to sneak past) otherwise looks good" (inbox #2572 in frosty-elk). Where his van stands, and the row of cones on the road beside it, one tipped over ("Cones on the road it is. draw one of them tipped over and it's perfect", the same note), are the entry sunny-hare's.
 
+**The tipped cone of his van** (the playtest file is `docs/playtests/2026-12-22-plush-magpie.md`), of the pictures of the van with its row of cones, direct quotes: "Van with cones -- horizontal looks fine. vertical the cone should fall towards the curb"; "otherwise it just looks like an upside down floating cone"; "you can just use the horizontal tipped cone, no?" (inbox #2582 in plush-magpie). Read as: on a street running up the tipped cone lies across the row, its tip toward the curb, with the picture it has on a street running across. It is drawn so in pull request #2574.
+
 **Read as:**
 - He is too big: in the picture he stands waist-deep in the hole, as big as the people walking by, about twice today's worker, with a yellow hat wider than their heads, so beside the van he looks like a giant with a large round head on a short body. The player does not say which way it is wrong; that is the assistant's reading of the picture.
 - The worker is made smaller and stands deeper in the hole, and the site stays as tight as it is and does not spread along the curb, since the player does not answer the other choice the section offered.
