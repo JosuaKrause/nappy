@@ -389,7 +389,7 @@ middle of two tiles, not the center of 10 tiles in the block" (inbox #2369 in sp
   87 to 95 px long ends inside the block's corner, by 4 px or less. At today's block of 8 the east
   one would reach about 30 px into the junction's corner at real size. I reads it again against
   the riot van's measured footprint.
-- **The truck backing into a building** is not parked along its street: it stands across the sidewalk, its back in the wall and at most 27 px free at its nose until I, when its nose is at the curb, and leaves nothing on either side. A footprint 110.6 px long has no middle on a sidewalk of 80 that keeps it off the road: centered, 15 px of it would stand in the near lane. The rule does not move it. Its stance
+- **The truck backing into a building** is not parked along its street: it stands across the sidewalk, its back in the wall and at most 27 px free at its nose until I, when its nose is at the curb, and leaves nothing on either side. A footprint 176 px long (pull request #2546) has no middle on a sidewalk of 80 that keeps it off the road: centered, 48 px of it would stand in the near lane. The rule does not move it. Its stance
   is settled: across the sidewalk (inbox #2395 in jolly-otter), as option 1 of the signed plan's
   `backing-truck-across`.
 - **The dawn's readers and the suite** read the footprint where it stands, as signed; nothing
