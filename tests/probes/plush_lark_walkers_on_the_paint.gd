@@ -19,6 +19,7 @@ class Meeting extends RefCounted:
 	var hers := false
 	var near := false
 
+## Overrides plush_lark_cars_at_crosswalks.run.
 func run(t: TestRunner) -> void:
 	var window := float(OS.get_environment("CARS_SECONDS")) if OS.has_environment("CARS_SECONDS") else 60.0
 	var place := OS.get_environment("CARS_ONLY") if OS.has_environment("CARS_ONLY") else "curb"
