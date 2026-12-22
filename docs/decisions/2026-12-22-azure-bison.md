@@ -4,7 +4,7 @@ The player, seeing the city at people's scale, where a floor is twice as high: "
 amount of floors anymore -- maybe we need to change escape?" and "I think one to three floors are okay. four might be too
 much"; and, offered three ways, one of their own: "two hallways forced left side first which has a fire. second you enter
 in the middle and the man chases from the top floor" (inbox #2568 in frosty-elk). Of the clip of it: "Escape with two
-hallways -- looks fine" (inbox #2580).
+hallways -- looks fine" (inbox #2580 in plush-magpie).
 
 **Built.** One hallway goes. Her floor is the top one, its right side shut by the rubble, so she takes the left stairs.
 The fire stands below the next floor, so she crosses that hallway and comes out in the middle of the right stairs. Her

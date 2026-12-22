@@ -15,6 +15,6 @@ priority: now
 **Items.**
 1. [one-to-three-floors.md](one-to-three-floors.md)
 
-**Beside it** stands azure-bison (the escape has two hallways above the lobby), for her own home, which has three floors.
+**Her own home** has three floors too, and the escape as many: the record azure-bison (the escape has two hallways above the lobby).
 
 **The band `now` is the filer's proposal**; the player named no band.
