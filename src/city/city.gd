@@ -1057,7 +1057,9 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		seamless_below.append(falses.duplicate())
 	var covered: Array[Array] = []
 	var reached: Array[Array] = []
-	var in_part: Array[Array] = []
+	var in_part: Array[Dictionary] = []
+	# Per building, the columns of the map's tiles its roof runs on north over.
+	var roofed_over: Array[Dictionary] = []
 	for building in buildings:
 		var cols := building.covered_ground_cols()
 		covered.append(cols)
@@ -1065,7 +1067,8 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		none.resize(cols.size())
 		none.fill(false)
 		reached.append(none)
-		in_part.append(none.duplicate())
+		in_part.append({})
+		roofed_over.append({})
 	for i in buildings.size():
 		var back := buildings[i]
 		var back_covered: Array[bool] = covered[i]
@@ -1075,7 +1078,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		for col in back_covered.size():
 			if not back_covered[col]:
 				continue
-			var met := 0
+			var met: Array[int] = []
 			var under := _tiles_under(back, col)
 			var seam := courtyard_of[i] >= 0
 			for x in under:
@@ -1085,7 +1088,8 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 					over = _roofed_cells(buildings[front_index], cells_over[front_index], x)
 				if over.x >= over.y:
 					continue
-				met += 1
+				met.append(x)
+				roofed_over[front_index][x] = true
 				var one_roof := courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]
 				seam = seam and one_roof
 				var front_extension: Array[int] = extensions[front_index]
@@ -1094,18 +1098,35 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 					front_extension[cell] = maxi(front_extension[cell], back.wall_tiles())
 					front_seamless[cell] = one_roof
 			var back_reached: Array[bool] = reached[i]
-			back_reached[col] = met == under.size()
-			var back_in_part: Array[bool] = in_part[i]
-			back_in_part[col] = met > 0 and met < under.size()
+			back_reached[col] = met.size() == under.size()
+			if not met.is_empty() and met.size() < under.size():
+				in_part[i][col] = _back_from(back.column_span(col), met)
 			var back_seamless: Array[bool] = seamless_below[i]
-			back_seamless[col] = met > 0 and seam
+			back_seamless[col] = not met.is_empty() and seam
 	for i in buildings.size():
-		buildings[i].extend_roof_over(extensions[i])
+		var shifts: Dictionary[int, float] = {}
+		for col in buildings[i].columns():
+			var bare: Array[int] = []
+			for x in _tiles_under(buildings[i], col):
+				if not roofed_over[i].has(x):
+					bare.append(x)
+			if not bare.is_empty() and extensions[i][col] > 0:
+				shifts[col] = _back_from(buildings[i].column_span(col), bare)
+		buildings[i].extend_roof_over(extensions[i], shifts)
 		buildings[i].mark_courtyard_seams(seamless[i], seamless_below[i])
 		var narrowed: Array[bool] = reached[i]
-		var partly: Array[bool] = in_part[i]
+		var partly: Dictionary[int, float] = {}
+		partly.assign(in_part[i])
 		if covered[i] != narrowed:
 			buildings[i].mark_covered_ground_cols(narrowed, partly)
+
+## How far, in px, a cell that lies over `span` is moved along its front to stand clear of the columns of the
+## map's tiles in `taken`, which lie under one end of it.
+func _back_from(span: Vector2, taken: Array[int]) -> float:
+	var columns := _map.grid().columns()
+	var west := columns.start_of(taken[0])
+	var east := columns.start_of(taken[-1] + 1)
+	return east - span.x if west <= span.x else west - span.y
 
 ## The cells of `building`'s front over each column of the map's tiles it stands on, `[first, end)` by
 ## the tile's x: `_tiles_under()` read the other way.
