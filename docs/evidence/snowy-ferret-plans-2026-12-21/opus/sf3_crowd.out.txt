@@ -1,0 +1,9 @@
+SF3 today         main road, up         floor 5.02, over the fall 28% | cars up 16.7 across 17.3 | ground pace up 70 across 52 | standing up 34% across 50% | passing her place a minute 24.7 | walkers up 91 across 109
+SF3 today         quiet street, up      floor 0.32, over the fall  0% | cars up 16.5 across 17.5 | ground pace up 74 across 83 | standing up 24% across 24% | passing her place a minute 3.3 | walkers up 97 across 103
+SF3 today         quiet street, across  floor 0.67, over the fall  1% | cars up 18.1 across 15.9 | ground pace up 109 across 98 | standing up 11% across 15% | passing her place a minute 6.7 | walkers up 103 across 97
+SF3 speeds alone  main road, up         floor 5.95, over the fall 40% | cars up 21.1 across 12.9 | ground pace up 86 across 53 | standing up 26% across 52% | passing her place a minute 20.7 | walkers up 115 across 85
+SF3 speeds alone  quiet street, up      floor 0.49, over the fall  0% | cars up 17.7 across 16.3 | ground pace up 107 across 61 | standing up 12% across 39% | passing her place a minute 6.0 | walkers up 120 across 80
+SF3 speeds alone  quiet street, across  floor 0.48, over the fall  0% | cars up 22.9 across 11.1 | ground pace up 127 across 84 | standing up  7% across 27% | passing her place a minute 4.0 | walkers up 125 across 75
+SF3 one rule      main road, up         floor 3.90, over the fall 22% | cars up 21.1 across 12.9 | ground pace up 86 across 53 | standing up 26% across 52% | passing her place a minute 20.7 | walkers up 115 across 85
+SF3 one rule      quiet street, up      floor 0.32, over the fall  0% | cars up 17.7 across 16.3 | ground pace up 107 across 61 | standing up 12% across 39% | passing her place a minute 6.0 | walkers up 120 across 80
+SF3 one rule      quiet street, across  floor 0.03, over the fall  0% | cars up 22.9 across 11.1 | ground pace up 127 across 84 | standing up  7% across 27% | passing her place a minute 4.0 | walkers up 125 across 75
