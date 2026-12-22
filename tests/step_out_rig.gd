@@ -216,6 +216,12 @@ func _the_crowd(t: TestRunner, map: CityMap) -> Crowd:
 		_crowd.set_physics_process(false)
 	return _crowd
 
+## Puts the lights at the first moment of the green of the streets across the main road, which is the green she crosses it on.
+func start_the_side_green() -> void:
+	_lights.restart_cycle()
+	while not _lights.green_for(Vector2i(2, 2), false):
+		_lights.advance(TICK)
+
 func give_up_the_crowd() -> void:
 	if _crowd != null:
 		free_crowd(_crowd)

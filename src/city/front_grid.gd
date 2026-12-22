@@ -74,6 +74,10 @@ func floors_in(rows: int) -> int:
 func tiles_of_bays(bays: int) -> int:
 	return bays * _bay_tiles
 
+## How many tiles `floors` floors stand on each other.
+func tiles_of_floors(floors: int) -> int:
+	return floors * _floor_tiles
+
 ## The fewest whole bays that are `width` pixels or more: how many bays apart two things stand that
 ## keep a distance given in pixels, which is a size of their pictures and not of a bay.
 func bays_covering(width: float) -> int:

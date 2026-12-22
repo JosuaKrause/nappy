@@ -27,6 +27,8 @@ func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t)
 	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
 	_test_a_recycled_car_records_the_box_it_holds(t)
+	_test_a_seated_walker_stands_on_its_stretch_out_of_view_and_off_the_bodies(t)
+	_test_a_walker_a_faster_box_leaves_stands_where_it_is(t)
 	_test_a_recycled_car_is_not_put_into_a_box_behind_a_queue(t)
 	_test_a_recycled_car_never_comes_in_ahead_of_the_fields_edge(t)
 
@@ -120,6 +122,60 @@ func _test_a_recycled_car_records_the_box_it_holds(t: TestRunner) -> void:
 			"each of them records the box the car holds for the next placement (%d of %d did not)"
 			% [unrecorded, in_a_box])
 	car.free()
+
+## **A walker seated on a stretch of street stands on it, where nobody can see it and off every body**, and
+## one whose stretch holds no such spot stands where it stood (`LaneMover.seat_on()`).
+func _test_a_seated_walker_stands_on_its_stretch_out_of_view_and_off_the_bodies(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var centre := field.centre_point()
+	var walker := CrowdAgent.new()
+	walker.setup(CrowdAgent.Kind.WALKER, map, field, 7, 0.0)
+	var corridor := field.corridor_range(true).x + 1
+	var across := map.lattice().up().middle_px(corridor)
+	var shut := map.world_to_tile(Vector2(across, centre.y + 700.0))
+	var covered: Array[Vector2i] = []
+	for x in range(-6, 7):
+		covered.append(shut + Vector2i(x, 0))
+	map.obstruct_tiles(1, covered)
+	var wrong := 0
+	var seated := 0
+	for _seat in 200:
+		if not walker.seat_on(true, corridor, Vector2(centre.y + 500.0, centre.y + 790.0)):
+			continue
+		seated += 1
+		wrong += int(walker.position.y < centre.y + 500.0 or walker.position.y > centre.y + 790.0
+				or absf(walker.position.x - across) > map.lattice().widest_street_px() * 0.5
+				or not walker.is_out_of_sight() or map.world_to_tile(walker.position).y == shut.y)
+	t.check(seated > 150 and wrong == 0,
+			"a walker is seated on its stretch, out of view and off the body there (%d of %d not)" % [wrong, seated])
+	var here := map.lattice().up().index_at_px(centre.x)
+	var stood := walker.position
+	t.check(not walker.seat_on(true, here, Vector2(centre.y - 20.0, centre.y + 20.0))
+			and walker.position == stood, "and one with no spot out of view stands where it stood")
+	walker.free()
+
+## **A box that outruns its walkers re-enters none of them at its edge**: one it has left waits where it is
+## for a street the box comes to, and re-enters again once the box is hers.
+func _test_a_walker_a_faster_box_leaves_stands_where_it_is(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var field := CrowdField.new(map, map.world_size() * 0.5 - Vector2(900.0, 0.0))
+	var walker := CrowdAgent.new()
+	walker.setup(CrowdAgent.Kind.WALKER, map, field, 7, 0.0)
+	field.outrun_the_walkers(true)
+	field.centre_on(map.world_size() * 0.5 + Vector2(1200.0, 0.0))
+	var stood := walker.position
+	walker.step(1.0 / 30.0)
+	t.check(walker.position.distance_to(stood) < 5.0, "a walker the box has left walks on where it is")
+	field.outrun_the_walkers(false)
+	walker.step(1.0 / 30.0)
+	t.check(walker.position.distance_to(stood) > 100.0 and walker.is_out_of_sight(),
+			"and comes in at the box's edge once it no longer outruns them")
+	walker.free()
 
 ## **A recycled car is not put down in a box it could not leave**: with a car standing 50 px past the far side of every
 ## box in every lane, too near for another to stand clear of the box behind it, each recycle comes in outside the boxes

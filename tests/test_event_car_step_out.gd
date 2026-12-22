@@ -14,26 +14,32 @@ const FROM := 150.0
 const BOX := Vector2i(2, 2)
 
 func run(t: TestRunner) -> void:
-	var map: CityMap = StreetMap.full()
 	for id in ROWS:
-		var row := Shipped.rows().by_id(id)
-		var met: Array[String] = []
-		var case := 0
-		var close := 0
-		for vertical: bool in [true, false]:
-			for turning: float in [0.0, -1.0, 1.0]:
-				for curb: float in [-1.0, 1.0]:
-					for still_waited_for: bool in [false, true]:
-						for turned in ANGLES:
-							case += 1
-							var found := _she_steps_out(t, map, row, vertical, turning, curb, still_waited_for, turned, case)
-							close += int(found[1])
-							if found[0] != "":
-								met.append("%s, a street %s, turning %.0f, curb %.0f, turned %.0f, %s" % [found[0],
-										"up" if vertical else "across", turning, curb, turned, "waited for" if still_waited_for else "their turn"])
-		t.check(met.is_empty(), "%s meets her on no step off the curb (%d: %s)" % [id, met.size(), "; ".join(met.slice(0, 6))])
-		# The van stops for its man as it sees her (`EventInvestigation`), so it is seldom near her driving.
-		t.check(close >= 15 or row.investigates(), "she stepped out close to %s driving (%d of %d times)" % [id, close, case])
+		_test_no_step_off_the_curb_meets_it(t, id, StreetMap.full(), false)
+		# The street that runs up is the main road here, which only a car that turns onto it gives way on.
+		_test_no_step_off_the_curb_meets_it(t, id, StreetMap.full(BOX.x), true)
+
+func _test_no_step_off_the_curb_meets_it(t: TestRunner, id: String, map: CityMap, onto_the_main_road: bool) -> void:
+	var row := Shipped.rows().by_id(id)
+	var met: Array[String] = []
+	var case := 0
+	var close := 0
+	for vertical: bool in [false] if onto_the_main_road else [true, false]:
+		for turning: float in [-1.0, 1.0] if onto_the_main_road else [0.0, -1.0, 1.0]:
+			for curb: float in [-1.0, 1.0]:
+				for still_waited_for: bool in [false, true]:
+					for turned in ANGLES:
+						case += 1
+						var found := _she_steps_out(t, map, row, vertical, turning, curb, still_waited_for, turned, case)
+						close += int(found[1])
+						if found[0] != "":
+							met.append("%s, a street %s, turning %.0f, curb %.0f, turned %.0f, %s" % [found[0],
+									"up" if vertical else "across", turning, curb, turned, "waited for" if still_waited_for else "their turn"])
+	t.check(met.is_empty(), "%s meets her on no step off the curb%s (%d: %s)" % [id, " of the main road" if onto_the_main_road else "",
+			met.size(), "; ".join(met.slice(0, 6))])
+	# The van stops for its man as it sees her (`EventInvestigation`), so it is seldom near her driving.
+	t.check(close >= (5 if onto_the_main_road else 15) or row.investigates(),
+			"she stepped out close to %s driving (%d of %d times)" % [id, close, case])
 
 ## The car's way: down its street to the junction, over it or round its corner, and on.
 func _route(vertical: bool, turning: float) -> PackedVector2Array:

@@ -36,11 +36,13 @@ extends StaticBody2D
 ## windows are overlays drawn at full colour on top. That is why a corner cell needs no
 ## dedicated corner tile: it simply takes two edge overlays and the parapet turns.
 ##
-## **A column with no walkable ground directly south of it draws no facade at all** —
+## **A column with no walkable ground directly south of it has no ground floor** —
 ## `_covered_ground_cols` — and whichever building stands there instead draws its own roof further
-## north to meet it, `_roof_extension_rows` deep past its own lot's own north edge, so the two
-## roofs read as one continuous surface rather than a floating wall with nobody able to stand in
-## front of it. See each property's own doc.
+## north over it, `_roof_extension_rows` deep past its own lot's own north edge and as far as its own
+## house is high (`rows_up_the_wall_of()`): to the roof line of a house as high as itself or lower, and
+## to a floor line of a higher one, whose upper floors go on above it. So the two read as built against
+## each other rather than as a floating wall with nobody able to stand in front of it. See each
+## property's own doc.
 
 const TILE := float(Tuning.TILE_SIZE)
 ## What rounding may leave of a cell in a lot that is a whole number of them.
@@ -437,8 +439,9 @@ func is_her_building() -> bool:
 
 ## Per-column: true where the tile directly south of this front's own ground row is another
 ## building rather than walkable ground, so nobody can ever stand in front of that column, and that
-## building's roof reaches up to cover it (`docs/CITY.md`, "A front is district and block
-## purpose"); a column nothing covers stays false and keeps its facade. Set by `City`,
+## building's roof reaches up its wall (`docs/CITY.md`, "A front is district and block
+## purpose"), over how many rows of it `_covered_rows` says; a column nothing covers stays false and
+## keeps its facade. Set by `City`,
 ## read off `CityMap.is_walkable()` — the fixed lattice fact, never `is_open()`'s per-day closures,
 ## since "no purpose change may move a walkable tile" (the **city** skill) — so a covered column
 ## stays covered for the whole run and never for her own building, which `_spawn_buildings()` never
@@ -449,7 +452,7 @@ func is_her_building() -> bool:
 ## tier), so `mark_covered_ground_cols()` rebuilds rather than only redrawing — before
 ## `add_child()`, where `City` already hands it over, that is a no-op, as `_rebuild()` is for any
 ## building outside the tree. `_draw()`
-## skips a covered column's whole facade, wall and window alike — see `_roof_extension_rows` for
+## skips what is covered of the column, wall and window alike — see `_roof_extension_rows` for
 ## what stands in its place.
 var _covered_ground_cols: Array[bool] = []
 
@@ -461,18 +464,49 @@ func covered_ground_cols() -> Array[bool]:
 
 ## Per-column: true where another building's roof covers part of the column and walkable ground or
 ## another front the rest, as at the end of a lot laid over a street, whose tiles are wider than a
-## column. Its facade is drawn, since part of it shows, and nothing stands in it (`_bay_is_open()`). Column ->
-## how far, in px, the column would move to stand clear of the cover: its front lip is drawn along the
-## part it would still lie over (`_part_still_under()`), so the lip ends where the cover begins.
+## column. Its facade is drawn, since part of it shows, with windows only on the floors over that roof
+## (`_wall_shows_at()`) and nothing else standing in it (`_bay_is_open()`). Column -> how far, in px, the
+## column would move to stand clear of the cover: its front lip is drawn along the part it would still lie over (`_part_still_under()`), so the lip ends where the cover begins.
 var _partly_covered_cols: Dictionary[int, float] = {}
 
+## Per column that is covered, whole or in part: how many rows of its wall, from the ground, the roofs in
+## front lie over, `x` across all of the column and `y` somewhere in it. The two differ where a column stands
+## behind houses of two heights, or behind one and open ground beside it. The wall is drawn from row `x`
+## up and a window stands only from row `y` up. Empty, or short of a column, for one covered up to its head.
+var _covered_rows: Array[Vector2i] = []
+
 ## Hands this front which of its ground-floor columns are covered, one entry per column (see
-## `_covered_ground_cols`), and which are in part (`_partly_covered_cols`), and rebuilds it, since the
-## door's column depends on both.
-func mark_covered_ground_cols(cols: Array[bool], in_part: Dictionary[int, float] = {}) -> void:
+## `_covered_ground_cols`), which are in part (`_partly_covered_cols`), and how far up each is
+## (`_covered_rows`), and rebuilds it, since the door's column depends on the first two.
+func mark_covered_ground_cols(cols: Array[bool], in_part: Dictionary[int, float] = {},
+		rows_up: Array[Vector2i] = []) -> void:
 	_covered_ground_cols = cols
 	_partly_covered_cols = in_part
+	_covered_rows = rows_up
 	_rebuild()
+
+## How many rows of column `col`'s wall, from the ground, another roof covers across all of it
+## (`_covered_rows`): none in a column that is open or covered only in part.
+func _rows_under_a_roof(col: int) -> int:
+	if not _is_covered(col):
+		return 0
+	return mini(_covered_rows[col].x, wall_tiles()) if col < _covered_rows.size() else wall_tiles()
+
+## The first row of column `col`'s wall that shows whole, none of it under another roof
+## (`_covered_rows`).
+func _first_whole_row(col: int) -> int:
+	if not _is_covered(col) and not _is_partly_covered(col):
+		return 0
+	return mini(_covered_rows[col].y, wall_tiles()) if col < _covered_rows.size() else wall_tiles()
+
+## **How many rows of the wall of `behind`, the house right behind this one, this roof runs up**: a floor
+## for each floor of this house. All of a wall with no more floors than this one has, so the two roofs meet,
+## and the floors past this house's own stay in view. Always the ground floor, since nobody can stand at it.
+## `one_roof` says the two are pieces of one building, whose roof runs on over all of the wall.
+func rows_up_the_wall_of(behind: Building, one_roof: bool) -> int:
+	if one_roof or behind._floors() <= maxi(1, _floors()):
+		return behind.wall_tiles()
+	return _grid.tiles_of_floors(maxi(1, _floors()))
 
 ## Whether another roof covers part of ground-floor column `col` and not the rest
 ## (`_partly_covered_cols`).
@@ -485,9 +519,10 @@ func _is_covered(col: int) -> bool:
 	return _covered_ground_cols[col] if col >= 0 and col < _covered_ground_cols.size() else false
 
 ## **Whether `bay` is a bay something can stand in**: one of the front's whole ones (`bays()`) with no
-## tile of it covered (`_covered_ground_cols`). A window, a door, a shop, a fire escape and a portico
-## each ask it, so none stands in part of a bay: where a front leaves part of one, at its east end or
-## beside a covered tile, the tiles that are left are blank wall.
+## tile of it covered (`_covered_ground_cols`). A door, a shop, a fire escape and a portico
+## each ask it, so none stands in part of a bay, nor on a wall whose foot is another house's roof: where a
+## front leaves part of a bay, at its east end or beside a covered tile, the tiles that are left are
+## blank wall. A window asks how far up its own bay is covered (`_wall_shows_at()`).
 func _bay_is_open(bay: int) -> bool:
 	if bay < 0 or bay >= bays():
 		return false
@@ -504,15 +539,24 @@ func _open_bays() -> Array[int]:
 			open.append(bay)
 	return open
 
+## **Whether floor `level` of `bay` shows whole**: a whole bay and floor with none of its tiles under
+## another house's roof (`_first_whole_row()`).
+func _wall_shows_at(level: int, bay: int) -> bool:
+	if bay < 0 or bay >= bays() or level < 0 or level >= _floors():
+		return false
+	for column in range(_grid.tiles_of_bays(bay), _grid.tiles_of_bays(bay + 1)):
+		if _grid.tiles_of_floors(level) < _first_whole_row(column):
+			return false
+	return true
+
 ## Per-column: how many extra roof rows this front draws north of its own lot, continuing its own
-## roof tiles and colour up to the roof line of whichever building stands north of it and covers
-## one of its columns — so a covered front's hidden facade reads as one roof meeting another,
-## never a patch. Set by `City.assign_roof_extensions()` for every building, hers included (a
+## roof tiles and colour up the wall of whichever building stands north of it, so the hidden part of
+## that front reads as one house built against another, never a patch. Set by `City.assign_roof_extensions()` for every building, hers included (a
 ## building providing the cover is a fact about what stands north of it, not about whose front it
 ## covers — the exemption in `_covered_ground_cols` is the other side of this relationship). The
-## count at column `col` is exactly the covered building's own `wall_tiles()`: enough rows of roof
-## to reach the exact world row that building's own roof already starts at, so the two textures
-## meet edge to edge with no gap and no overlap. Sized to `columns()`, or empty for a front covering
+## count at column `col` is `rows_up_the_wall_of()`'s: up to the exact world row that building's own
+## roof starts at, so the two textures meet edge to edge with no gap and no overlap, or to the floor
+## line where a higher one's wall goes on. Sized to `columns()`, or empty for a front covering
 ## nothing; `_extension_rows()` reads an index past the end as 0, the same convention
 ## `_is_covered()` already uses. A geometry fact, not a roll, but the roof furniture's own pool
 ## reaches onto the extension (`_roof_layout()`), so `extend_roof_over()` rebuilds rather than
@@ -550,34 +594,19 @@ func _reach(col: int) -> float:
 	var hall := hall_cols()
 	return _roof_reach[col] if col >= hall.x and col < hall.y and col < _roof_reach.size() else 0.0
 
-## Per-column: whether this front's own extension at that column reaches into another rectangle
-## of the *same* courtyard lot rather than a genuinely separate building. A single-block or
-## apartment-complex courtyard is cut into up to four rectangles around its hole
-## (`City.assign_roof_extensions()`'s own doc), each its own `Building`, but physically it is one
-## building with one roof that turns its corners — so where one piece's extension meets another
-## piece's roof, neither draws a lip: this piece withholds `ROOF_EDGE_N` at the extension's top,
-## and the covered piece withholds `ROOF_EDGE_S` at that column (`_seamless_cover_cols`). Between
-## two separate buildings the extension still caps, since that lip is the real, visible step
-## between two roofs. Sized to `columns()`, or empty when nothing needs the distinction;
-## `_extension_is_seamless()` reads an index past the end as false, the same convention
-## `_roof_extension_rows` and `_covered_ground_cols` already use. Drawing only, so a redraw is all a
-## change needs. Handed over with `_seamless_cover_cols` by `mark_courtyard_seams()`.
-var _roof_extension_seamless: Array[bool] = []
-
 ## Per-column: true where this front's covered column is covered by another piece of the same
-## courtyard lot (the covered side of `_roof_extension_seamless`), so the roof in front carries on
-## into this one and this column's first roof row draws no `ROOF_EDGE_S` lip. Set by
+## courtyard lot. A single-block or apartment-complex courtyard is cut into up to four rectangles around
+## its hole (`City.assign_roof_extensions()`'s own doc), each its own `Building`, but physically it is one
+## building with one roof that turns its corners, so the roof in front carries on
+## into this one and this column's first roof row draws no `ROOF_EDGE_S` lip. Between two separate houses
+## that lip is the one line between their roofs. Set by
 ## `City.assign_roof_extensions()`; empty for everything else, read as false past the end
 ## (`_is_seamlessly_covered()`). Drawing only, so a redraw is all a change needs.
 var _seamless_cover_cols: Array[bool] = []
 
-## Hands this front where its roof runs on into another piece of its own courtyard lot rather than
-## stepping to a separate building, one entry per column (empty where none does), and redraws it:
-## `extension` at the top of its own roof extension (see `_roof_extension_seamless`), `covered` at
-## the first roof row over a covered column (see `_seamless_cover_cols`).
-## `City.assign_roof_extensions()` finds both sides of every such seam.
-func mark_courtyard_seams(extension: Array[bool], covered: Array[bool]) -> void:
-	_roof_extension_seamless = extension
+## Hands this front its columns whose first roof row another piece of its own courtyard lot carries its roof
+## on into, one entry per column (`_seamless_cover_cols`), and redraws it.
+func mark_courtyard_seams(covered: Array[bool]) -> void:
 	_seamless_cover_cols = covered
 	queue_redraw()
 
@@ -599,12 +628,6 @@ func share_tint(variant: int) -> void:
 ## index the array does not reach.
 func _extension_rows(col: int) -> int:
 	return _roof_extension_rows[col] if col >= 0 and col < _roof_extension_rows.size() else 0
-
-## Whether column `col`'s own extension is seamless (`_roof_extension_seamless`), defaulting to
-## false for an index the array does not reach.
-func _extension_is_seamless(col: int) -> bool:
-	return _roof_extension_seamless[col] if col >= 0 and col < _roof_extension_seamless.size() \
-			else false
 
 ## Whether column `col` is covered by another piece of its own courtyard lot
 ## (`_seamless_cover_cols`), defaulting to false for an index the array does not reach.
@@ -1350,10 +1373,10 @@ func _entrance_door_texture() -> StringName:
 ## Reads no RNG of its own —
 ## `_build_windows()` still rolls exactly the same `_windows` array and `_window_style` it always
 ## has, so which upper windows are lit and the window style are unaffected by this rule. **None in a
-## bay that is not whole and open (`_bay_is_open()`), nor over the wall's last whole floor**: the one
-## answer `_draw()` and `facade()` both take, so what is drawn and what burns are the same windows.
+## bay that is not whole, on a floor another house's roof lies over (`_wall_shows_at()`), nor over the wall's
+## last whole floor**: the one answer `_draw()` and `facade()` both take, so what is drawn and what burns are the same windows.
 func _draws_window_at(level: int, bay: int) -> bool:
-	if level < 0 or level >= _floors() or not _bay_is_open(bay):
+	if not _wall_shows_at(level, bay):
 		return false
 	if _is_her_building and _floors() >= 2:
 		return level > 0 or not _bay_under_door(bay)
@@ -1386,7 +1409,7 @@ func facade() -> BuildingFacade:
 	var west := _bay_west_x(0)
 	var open: Array[Vector2i] = []
 	for col in columns():
-		if _is_covered(col):
+		if _rows_under_a_roof(col) >= wall_tiles():
 			continue
 		if not open.is_empty() and open[-1].y == col:
 			open[-1].y = col + 1
@@ -1447,19 +1470,18 @@ func _draw() -> void:
 		_draw_station_facade(wall_rows, hall)
 	for row in (0 if _power_station else wall_rows):
 		for col in range(hall.x, hall.y):
-			# A covered column's whole facade is skipped — wall, window and every edge — since nobody
-			# can ever stand in front of it; the roof loop below draws the front that covers it up to
-			# that front's own roof line instead.
-			if not _is_covered(col):
+			# What another house's roof lies over is skipped — wall, window and every edge — since that
+			# house draws its roof there instead (the roof loop below, of its own `_draw()`).
+			if row >= _rows_under_a_roof(col):
 				_front_drawer.paint(self, WALL, _cell(col, row), wall_colour)
 		# A floor's windows go up with its last row of wall, so none of its own tiles is painted over
 		# one, however many a bay and a floor are, and the next floor's wall still is: it cuts the two
 		# pixels `_window_corner()` lifts a window by.
 		if _grid.ends_a_floor(row):
 			_draw_windows(_grid.floor_of_tile(row))
-		if not _is_covered(hall.x):
+		if row >= _rows_under_a_roof(hall.x):
 			_front_drawer.paint(self, WALL_EDGE_W, _cell(hall.x, row))
-		if not _is_covered(hall.y - 1):
+		if row >= _rows_under_a_roof(hall.y - 1):
 			_front_drawer.paint(self, WALL_EDGE_E, _cell(hall.y - 1, row))
 
 	# Ground-floor substitutions are drawn after every wall cell, so a 64px storefront cannot be
@@ -1478,10 +1500,10 @@ func _draw() -> void:
 	_draw_front_overlay()
 
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
-	# `roof_rows` there, continuing this same fill and colour north to meet the covered front's own
-	# roof, so the row bound is read per column rather than once for the whole building. Which lips
-	# each cell draws is `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge
-	# along part of its width only has no such lip there, and the part is drawn beside it.
+	# `roof_rows` there, continuing this same fill and colour north up the covered front's wall, so the row
+	# bound is read per column rather than once for the whole building. Which lips each cell draws is
+	# `_roof_cell_edges()`'s answer, the one place it is decided; a cell that is an edge along part of its
+	# width only has no such lip there, and the part is drawn beside it.
 	var max_rows := roof_rows
 	for col in range(hall.x, hall.y):
 		max_rows = maxi(max_rows, roof_rows + _extension_rows(col))
@@ -1566,8 +1588,9 @@ func _draw_windows(level: int) -> void:
 ## column's roof runs `roof_tiles()` rows plus its own extension. `_draw()` draws exactly this.
 ## - **S** on row 0, except where another piece of the same courtyard lot carries its roof on into
 ##   this one (`_is_seamlessly_covered()`).
-## - **N** on a column's top row, except where that top is a seamless extension, which the covered
-##   piece's own roof carries on above.
+## - **N** on a column's top row, except where the roof runs on north over another house: what lies behind
+##   it there is that house's wall or its roof, and a raised edge before either reads as an alley between
+##   the two *(inbox #2570: "otherwise it looks like there is an alley between the buildings")*.
 ## - **W**/**E** on the building's own ends, and on a taller column's face wherever the
 ##   neighbouring column's roof has already stopped: the step between an extended column and a
 ##   shorter one, the same picture the building's true end uses, so a partly covered front reads
@@ -1585,7 +1608,7 @@ func _roof_cell_edges(col: int, row: int) -> int:
 	var edges := 0
 	if row == 0 and not _is_seamlessly_covered(col):
 		edges |= ROOF_EDGE_BIT_S
-	if row == col_rows - 1 and not (_extension_rows(col) > 0 and _extension_is_seamless(col)):
+	if row == col_rows - 1 and _extension_rows(col) == 0:
 		edges |= ROOF_EDGE_BIT_N
 	if col == hall.x or row >= roof_rows + _extension_rows(col - 1):
 		edges |= ROOF_EDGE_BIT_W
@@ -1770,7 +1793,7 @@ func _has_visible_storefront() -> bool:
 	return false
 
 ## Whether this `CIVIC` front's portico actually draws: every bay of `_civic_entrance_bays()`
-## reachable, since one picture cannot show a door on one bay and no facade at all on its
+## reachable, since one picture cannot show a door on one bay and another house's roof on its
 ## covered neighbour, and none on a front too narrow for a bay. `_entrance_door_bay()` reads this the
 ## same way it reads `_has_visible_storefront()`.
 func _portico_is_drawn() -> bool:

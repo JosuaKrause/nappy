@@ -14,9 +14,11 @@ extends RefCounted
 ## which is where the boxes lie along it.
 ## **A line is a distance from the car's centre along its travel**, `INF` where there is none.
 ##
-## **A main road does not give way** (`owes_her_way()`): its crossings are the light's to keep, so
-## the paint there is a signal's business and not a courtesy, and taking the exemption away makes a
-## signal decoration on top of a courtesy that was already enough (the **crowd-traffic** skill).
+## **What drives along a main road does not give way** (`owes_her_way()`): its crossings are the light's to
+## keep, so the paint there is a signal's business and not a courtesy, and taking the exemption away makes a
+## signal decoration on top of a courtesy that was already enough (the **crowd-traffic** skill). **What turns
+## onto it out of a side street does**: it has the side street's green, which is the green she crosses the main
+## road on, so no light keeps the two apart.
 
 ## How far along the street from the paint somebody may be and still be crossing at it. Whether she wants to is
 ## `CrosswalkWish`'s answer, and every `her` asked about here is the place it gives, `INF` where she does not.
@@ -63,13 +65,14 @@ static func stop_line(distance: float) -> float:
 	return distance - Tuning.CAR_STOP_LINE_SETBACK
 
 ## **Whether a car at `at` owes her way**: she is somewhere (`her` is not `INF`), the street it
-## drives along gives way (not the main road, whose crossings the light keeps), and she is within
-## half a street of the car's line, so somebody in the next street over is not this street's
-## problem. Not about distance: how near she must be to be seen is the caller's.
-static func owes_her_way(map: WorldMap, vertical: bool, at: Vector2, her: Vector2) -> bool:
+## drives along gives way (not the main road, whose crossings the light keeps, unless it `turns_onto_it` here
+## out of the street that crosses it), and she is within half a street of the car's line, so somebody in the
+## next street over is not this street's problem. Not about distance: how near she must be to be seen is the
+## caller's.
+static func owes_her_way(map: WorldMap, vertical: bool, at: Vector2, her: Vector2, turns_onto_it := false) -> bool:
 	if her == Vector2.INF:
 		return false
-	if map.street_kind_at(vertical, map.world_to_tile(at)) == GameEnums.StreetKind.MAIN:
+	if not turns_onto_it and map.street_kind_at(vertical, map.world_to_tile(at)) == GameEnums.StreetKind.MAIN:
 		return false
 	var cross := at.x if vertical else at.y
 	var hers := her.x if vertical else her.y
@@ -139,8 +142,9 @@ static func waits_past_the_box(map: WorldMap, index: int, direction: float, cros
 
 ## **Whether a car owes her the crosswalk it goes over as it leaves junction `box`**, which it does at `at` along
 ## `heading`: straight on, or on the street its turn lands in. The one question, whichever arm it leaves by: it is asked
-## of the street it goes on along and never of the one it leaves.
-static func owes_her_the_crosswalk_past(map: WorldMap, box: Vector2i, at: Vector2, heading: Vector2, her: Vector2) -> bool:
+## of the street it goes on along and never of the one it leaves, and whether it `turns_onto_it` there.
+static func owes_her_the_crosswalk_past(map: WorldMap, box: Vector2i, at: Vector2, heading: Vector2, her: Vector2,
+		turns_onto_it: bool) -> bool:
 	var vertical := absf(heading.y) > absf(heading.x)
-	return owes_her_way(map, vertical, at, her) and waits_past_the_box(map, box.y if vertical else box.x,
+	return owes_her_way(map, vertical, at, her, turns_onto_it) and waits_past_the_box(map, box.y if vertical else box.x,
 			signf(heading.y if vertical else heading.x), at.x if vertical else at.y, vertical, her)

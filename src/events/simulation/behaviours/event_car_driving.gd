@@ -281,7 +281,8 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	var out: EventRouteWalk.Piece = _route.next_street() if _route != null else null
 	var turns_off := out != null and out.runs_up() != vertical and crossing.index_at_px(out.begins_at().y if vertical else out.begins_at().x) == index
 	var her := _waited_for_at(at, heading)
-	var gives_way := GiveWay.owes_her_way(_map, vertical, at, her)
+	var turned_onto_it := _has_just_turned_onto(crossing, along - direction * nose, vertical)
+	var gives_way := GiveWay.owes_her_way(_map, vertical, at, her, turned_onto_it)
 	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
 	# she is along it rather than within a sight circle: decided any later, the nose is already in
 	# the box and the car would stand there, short of that zebra — and nothing enters a box it
@@ -293,7 +294,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	if within_sight_of_the_box:
 		var leaves_at := out.begins_at() if turns_off else at
 		var leaves_along := out.goes_along() if turns_off else heading
-		if GiveWay.owes_her_the_crosswalk_past(_map, box, leaves_at, leaves_along, _waited_for_at(leaves_at, leaves_along)):
+		if GiveWay.owes_her_the_crosswalk_past(_map, box, leaves_at, leaves_along, _waited_for_at(leaves_at, leaves_along), turns_off):
 			room = minf(room, box_line)
 	# The zebra she is waiting at.
 	if gives_way and at.distance_to(her) <= Tuning.CAR_ZEBRA_SIGHT:
@@ -315,7 +316,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	# tick she walks to the road or could be in its way within the next, until its tail is past her, so no step off the
 	# curb of a crosswalk is into a car that drives on. One still coming to its line stands short of it where she comes
 	# along the road to meet it.
-	if _passes_her_at_her_crosswalk(at, heading, vertical) \
+	if _passes_her_at_her_crosswalk(at, heading, vertical, turned_onto_it) \
 			and (_where.steps_out(vertical) or _cannot_pass_her(at, heading, _where.going())):
 		var short_of_her := _touch.road_until_beside(at, heading, _where.ground()) - Tuning.RUN_SPEED * CarStrategy.NOTICES_WITHIN
 		room = 0.0 if room == INF else minf(room, maxf(0.0, short_of_her))
@@ -347,16 +348,25 @@ func _room_on_a_corner(at: Vector2, heading: Vector2) -> float:
 			return 0.0
 	var out: EventRouteWalk.Piece = _route.next_street() if _route != null else null
 	if out == null or not (up if out.runs_up() else across) or not _where.steps_out(out.runs_up()) \
-			or not GiveWay.owes_her_way(_map, out.runs_up(), out.begins_at(), _where.at()):
+			or not GiveWay.owes_her_way(_map, out.runs_up(), out.begins_at(), _where.at(), true):
 		return INF
 	var depth := _map.lattice().cross_streets(out.runs_up()).sidewalk_px()
 	return 0.0 if _touch.gap(at, heading, _where.ground()) <= depth else INF
 
+## Whether it came round a corner onto the street it is on, which runs up the screen (`vertical`) or across it, in a junction
+## that the back of it, `tail` along, has not left: a box of the streets that `cross` it.
+func _has_just_turned_onto(cross: StreetSection, tail: float, vertical: bool) -> bool:
+	var onto: EventRouteWalk.Piece = _route.street_it_turned_onto() if _route != null else null
+	if onto == null:
+		return false
+	var turned_at := onto.begins_at().y if vertical else onto.begins_at().x
+	return cross.index_at_px(tail) == cross.index_at_px(turned_at) and cross.into_px(tail) <= cross.width_px()
+
 ## **Whether the crosswalk she is at is the one this car goes over now**: from when its nose is within that crosswalk's
-## depth of her ground, on a street that gives way, until its tail is past her. It stands on the tick it needs to, so it
+## depth of her ground, on a street that gives way or that it `turned_onto` in the junction it is in, until its tail is past her. It stands on the tick it needs to, so it
 ## has no reason to look further: a crosswalk further on is the stop line's to answer.
-func _passes_her_at_her_crosswalk(at: Vector2, heading: Vector2, vertical: bool) -> bool:
-	return _where.is_beside_a_crosswalk(vertical) and GiveWay.owes_her_way(_map, vertical, at, _where.at()) \
+func _passes_her_at_her_crosswalk(at: Vector2, heading: Vector2, vertical: bool, turned_onto: bool) -> bool:
+	return _where.is_beside_a_crosswalk(vertical) and GiveWay.owes_her_way(_map, vertical, at, _where.at(), turned_onto) \
 			and not _touch.is_past(at, heading, _where.ground()) \
 			and _touch.road_until_beside(at, heading, _where.ground()) <= _map.lattice().cross_streets(vertical).sidewalk_px()
 

@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_walking_toward_the_crosswalk_is(t, map)
 	_test_on_the_road_she_is_waited_for_as_long_as_she_is_there(t, map)
 	_test_having_crossed_she_is_waited_for_no_more(t, map)
+	_test_at_the_curb_of_the_main_road_her_light_tells_her(t, map)
 
 func _wishes(wish: CrosswalkWish) -> bool:
 	return wish.over(false) != Vector2.INF
@@ -97,3 +98,18 @@ func _test_having_crossed_she_is_waited_for_no_more(t: TestRunner, map: CityMap)
 				else "having crossed, she is not waited for at the far curb")
 		_held(wish, off, CrosswalkWish.GOES_SECONDS - 1.5)
 		t.check(_wishes(wish) != back, "until she has stood there a while" if not back else "for as long as at any curb")
+
+## At the main road's curb she stands because her light is red, so standing there is no wish; walking to the road and being
+## on it are.
+func _test_at_the_curb_of_the_main_road_her_light_tells_her(t: TestRunner, map: CityMap) -> void:
+	var up := Lattices.up()
+	var curb := up.start_px(map.main_road_corridor()) + up.sidewalk_px()
+	var beside := Lattices.across().start_px(2) + Lattices.across().sidewalk_px() * 0.5
+	t.check(map.is_crossing(map.world_to_tile(Vector2(curb + 10.0, beside))), "she is at a crosswalk over the main road")
+	var wish := CrosswalkWish.new(map)
+	for case: Array in [[curb - 10.0, 0.0, false], [curb - 10.0, WALK, true], [curb + 10.0, 0.0, true]]:
+		var at := Vector2(case[0], beside)
+		wish.follow(STEP, at, Vector2(case[1], 0.0))
+		t.check((wish.over(true) == at) == case[2] and wish.beside(true) == at,
+				"%.0f px from the main road's curb, walking at %.0f px/s, she %s waited for" % [case[0] - curb, case[1],
+				"is" if case[2] else "is not"])

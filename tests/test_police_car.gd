@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_it_does_not_stand_for_her_on_a_crosswalk_far_off(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
+	_test_the_crosswalk_of_its_second_corner_holds_it_out_of_the_box(t)
 	_test_the_box_it_holds_at_is_the_crossing_streets(t)
 	_test_the_light_it_obeys_is_its_own_streets(t)
 	_test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t)
@@ -961,6 +962,32 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 					car.free()
 	t.check(cases == 24, "every case ran (%d of 24; the furthest nose %.1fpx from the box)"
 			% [cases, worst])
+
+## **Every corner of its route is known to it before the junction, not the first alone**: once round one, it waits before
+## the box it turns off in next while she is on the crosswalk it turns onto there.
+func _test_the_crosswalk_of_its_second_corner_holds_it_out_of_the_box(t: TestRunner) -> void:
+	var map: CityMap = StreetMap.full()
+	var up := Lattices.up()
+	var across := Lattices.across()
+	var down := CrowdLanes.lane_centre(up, 2, CrowdLanes.road_lane(up, 1.0))
+	var into := CrowdLanes.lane_centre(across, 1, CrowdLanes.road_lane(across, 1.0))
+	var out := CrowdLanes.lane_centre(across, 2, CrowdLanes.road_lane(across, 1.0))
+	var her := Vector2(up.end_px(2) - up.sidewalk_px() * 0.5, out)
+	t.check(map.is_crossing(map.world_to_tile(her)), "she stands on the crosswalk past the second corner")
+	var wish := CrosswalkWish.new(map)
+	var where := WhereSheIs.nowhere()
+	var car := _car(t, _patrol(), PackedVector2Array([Vector2(down - 200.0, into), Vector2(down, into), Vector2(down, out),
+			Vector2(down + 400.0, out)]), map, where)
+	var nose := _patrol().ground_shape().reach()
+	for i in int(12.0 / STEP):
+		wish.follow(STEP, her, Vector2.ZERO)
+		where.tell(her, Vector2.INF, null, false, true, false, wish)
+		car.step(STEP)
+	var short := across.start_px(2) - car.global_position.y - nose
+	t.check(is_equal_approx(car.global_position.x, down) and short >= 0.0 and short < 40.0,
+			"it waits before the junction it turns off in (%.0f px short of it)" % short)
+	car.free()
+
 
 ## **The box it holds at is that of the street that crosses its own**: on streets seven tiles wide up the screen and
 ## six across it, with her at the far zebra of the third box along, it stands with its nose at that box's entry line,

@@ -171,6 +171,8 @@ var _shot_cars: Array[CrowdAgent] = []
 var _shot_suits := Callable()
 var _shot_aim := Callable()
 var _shot_rng: RandomNumberGenerator = null
+## How many cars the shot has seated at most at a time (`seat_cars_for_the_shot()`).
+var _shot_cars_wanted := 0
 ## How many spots one seated car is rolled for before it is left out. Along each street the spots
 ## are drawn only from the stretch the rolled car drives into the view from at the second it is wanted
 ## there (`CrowdField.seat_within()`), so a few rolls find one; the seating is made before the shot's
@@ -189,6 +191,17 @@ const SHOT_CAR_RESEATS_PER_TICK := 1
 const SHOT_CAR_RESEAT_TRIES := 30
 ## The seconds ahead a seated car is looked for in view at.
 const SHOT_CAR_LEADS: Array[float] = [0.4, 0.8, 1.2, 1.6, 2.0]
+## How many seated cars each of those seconds is to have in view: a second with fewer is asked another.
+const SHOT_CARS_IN_VIEW := 2
+## What the streets the box comes to are owed while the opening shot's camera carries it
+## (`seat_walkers_for_the_shot()`), and the day's own count of walkers; null while the box is hers.
+var _streets_coming_in: StreetsComingIn = null
+## The stretches still owed a walker, the first come first (`_seat_the_walkers_coming_in()`).
+var _seats_owed: Array[StreetsComingIn.Stretch] = []
+var _day_walkers := 0
+## How many stretches of street are asked for a seat in one tick, whether or not one is found: a street that
+## comes into the box owes a few dozen walkers at once, a second before it can be seen.
+const WALKER_SEATS_PER_TICK := 6
 ## Seconds until the next parked car re-enters, and the gap between two of them.
 var _let_in_clock := 0.0
 var _let_in_gap := 0.0
@@ -511,6 +524,7 @@ func _resolve_and_settle() -> void:
 func _follow_the_focus() -> void:
 	if _focus and _field:
 		_field.centre_on(_focus.where())
+	_seat_the_walkers_coming_in()
 
 ## A new agent with everything the crowd hands every one it makes: the flags it runs under, the
 ## day's traffic, doors, home segments and pockets, what the screen shows and what it charges its
@@ -597,6 +611,10 @@ func clear() -> void:
 	_shot_suits = Callable()
 	_shot_aim = Callable()
 	_shot_rng = null
+	_streets_coming_in = null
+	_seats_owed.clear()
+	if _field:
+		_field.outrun_the_walkers(false)
 	# Nobody is standing at a checkpoint any more, and a hut that is still holding a freed walker
 	# never lets anybody in again — see `WalkerDoorHold.empty()`.
 	for hold in _door_holds:
@@ -1278,7 +1296,8 @@ func _waits_for_her_past_the_box(agent: CrowdAgent, junction: Vector2i) -> bool:
 	var heading := turn.landing_heading() if turn != null else agent.heading()
 	var vertical := absf(heading.y) > absf(heading.x)
 	# Which crosswalk first, and only then whether it could pass her there, which a turning car asks all along its arc.
-	return GiveWay.owes_her_the_crosswalk_past(_map, junction, at, heading, _wish.beside_or_over(vertical)) \
+	return GiveWay.owes_her_the_crosswalk_past(_map, junction, at, heading, _wish.beside_or_over(vertical),
+			turn != null and not turn.is_about_face()) \
 			and _waited_for_at(agent, vertical) != Vector2.INF
 
 ## **Where she stands if `agent` waits for her at a crosswalk over the street that runs up the screen (`vertical`) or
@@ -1312,17 +1331,20 @@ func _let_it_pass_her(agent: CrowdAgent, her: HerGround) -> void:
 ## stand in the junction for somebody it never meets.
 func _goes_over_the_crosswalk(agent: CrowdAgent, vertical: bool, her: Vector2) -> bool:
 	var turn := agent.lane().turn()
+	var turned_onto_it := agent.lane().has_just_turned_in()
 	if turn == null:
 		return vertical == agent.travelling_vertically() \
-				and GiveWay.owes_her_way(_map, vertical, agent.global_position, her)
+				and GiveWay.owes_her_way(_map, vertical, agent.global_position, her, turned_onto_it)
 	var box := turn.junction_box()
-	if vertical == agent.lane().is_vertical() and GiveWay.owes_her_way(_map, vertical, agent.global_position, her) \
+	if vertical == agent.lane().is_vertical() \
+			and GiveWay.owes_her_way(_map, vertical, agent.global_position, her, turned_onto_it) \
 			and (box.x < 0 or not GiveWay.waits_past_the_box(_map, box.y if vertical else box.x, agent.lane().direction(),
 					agent.lane().lane_centre(), vertical, her)):
 		return true
 	return vertical == turn.exits_vertically() \
 			and (GiveWay.owes_her_way(_map, vertical, turn.lands_at(), her) if box.x < 0
-			else GiveWay.owes_her_the_crosswalk_past(_map, box, turn.lands_at(), turn.landing_heading(), her))
+			else GiveWay.owes_her_the_crosswalk_past(_map, box, turn.lands_at(), turn.landing_heading(), her,
+					not turn.is_about_face()))
 
 ## Two cars from crossing arms that have ended up in the same box anyway.
 ##
@@ -1740,16 +1762,16 @@ func hold_new_cars_in(patch: HeldGround) -> void:
 
 ## **Seats `count` more cars on the streets of the crowd's box**, for day 1's opening shot to drive
 ## on (`OpeningShot.PAN_CARS`): the morning's density leaves the pan with a car in view now and then,
-## and the player asked for some driving, and the view outruns traffic (about three times as fast as the
-## fastest car), so a car is in it for a second or so. Each is placed as the morning places
+## and the player asked for some driving, and the view outruns traffic (it travels faster than the
+## fastest car), so a car is in it for a second or two. Each is placed as the morning places
 ## a car (`LaneMover.setup()`), rolled again until `suits` (`(at: Vector2, velocity: Vector2, lead:
 ## float, unseen: bool) -> bool`, the shot's own `suits_a_car()`) takes it, where `lead` is the seconds from now it
 ## is to be in view, spread over `span` seconds across the `count`, and `aim` (`(lead: float) ->
 ## Vector2`) where the view is then, which the roll is made round; before the shot's first frame
-## draws, so none appears in view. They are the shot's alone, **and kept coming**: a seated car that
-## nobody sees and that will not be in view within two seconds is let go and another seated out of sight
-## where it will (`_reseat_the_shot_cars()`), so the pan has cars to meet all the way along. A hold
-## lets go of any of them it would park (`_park()`), and `let_go_of_the_shot_cars()` lets go of every
+## draws, so none appears in view. They are the shot's alone, **and kept coming**: while too few
+## will be in view in the next two seconds another is seated out of sight where it will be, in place of one
+## that is no use any more or beside the rest up to `count` (`_reseat_the_shot_cars()`), so the pan has cars
+## to meet all the way along. A hold lets go of any of them it would park (`_park()`), and `let_go_of_the_shot_cars()` lets go of every
 ## one left, at the hand-over, which is also the last the seating is asked; the day's crowd keeps its
 ## own count.
 func seat_cars_for_the_shot(count: int, rng: RandomNumberGenerator, suits: Callable,
@@ -1757,6 +1779,7 @@ func seat_cars_for_the_shot(count: int, rng: RandomNumberGenerator, suits: Calla
 	_shot_suits = suits
 	_shot_aim = aim
 	_shot_rng = rng
+	_shot_cars_wanted = count
 	for i in count:
 		var lead := (float(i) + 0.5) / float(count) * span
 		_seat_a_shot_car(lead, false)
@@ -1772,6 +1795,82 @@ func let_go_of_the_shot_cars() -> void:
 	_shot_rng = null
 	for agent: CrowdAgent in _shot_cars.duplicate():
 		_park(agent)
+
+## **Puts every walker somewhere in the box as a morning does**, wherever it stands: for a cut of the view,
+## which hides it (a skip of the opening shot). The box has moved further than anybody
+## walks, and the streets of the new picture would stand empty.
+func place_the_walkers_anew() -> void:
+	var placed := 0
+	for agent in _agents:
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
+			agent.place_anew(0.0 if placed % 2 == 0 else 1.0)
+			placed += 1
+
+## **Peoples the streets of the opening shot**: the streets round where the box stands now get their people at
+## once, under the cut, and from here every street the box comes to has as many on it as in play before it can be seen
+## (`StreetsComingIn`, rolled on `rng`), until `let_go_of_the_shot_walkers()`. The seats go to walkers the box
+## has left behind, and to a few more than the day's while none is free, since a busy street may come in
+## before one goes out.
+func seat_walkers_for_the_shot(rng: RandomNumberGenerator) -> void:
+	_day_walkers = 0
+	for agent in _agents:
+		_day_walkers += int(agent.lane().kind() == CrowdAgent.Kind.WALKER)
+	_field.outrun_the_walkers(true)
+	_streets_coming_in = StreetsComingIn.new(_map, _field, _day_walkers, rng)
+	_seat_the_walkers_coming_in(true)
+
+## Ends `seat_walkers_for_the_shot()`: a walker who leaves the box re-enters at its edge again, and the
+## walkers over the day's count go, the ones the box has left first and none that anybody can see.
+func let_go_of_the_shot_walkers() -> void:
+	if _streets_coming_in == null:
+		return
+	_streets_coming_in = null
+	_seats_owed.clear()
+	_field.outrun_the_walkers(false)
+	var unseen: Array[CrowdAgent] = []
+	var over := -_day_walkers
+	for agent in _agents:
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
+			over += 1
+			if agent.is_out_of_sight():
+				unseen.append(agent)
+	unseen.sort_custom(func(a: CrowdAgent, b: CrowdAgent) -> bool:
+		return a.position.distance_squared_to(_field.centre_point()) \
+				> b.position.distance_squared_to(_field.centre_point()))
+	for agent: CrowdAgent in unseen.slice(0, maxi(over, 0)):
+		_agents.erase(agent)
+		_walkers.erase(agent)
+		agent.get_parent().remove_child(agent)
+		agent.free()
+
+## Seats a walker on each stretch of street the box has come to: so many asked a tick, all of them at once and
+## in the view too `under_a_cut`.
+func _seat_the_walkers_coming_in(under_a_cut := false) -> void:
+	if _streets_coming_in == null:
+		return
+	_seats_owed.append_array(_streets_coming_in.owed())
+	if _seats_owed.is_empty():
+		return
+	var left: Array[CrowdAgent] = []
+	for agent in _agents:
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER and _field.has_left(agent.position):
+			left.append(agent)
+	for _ask in (_seats_owed.size() if under_a_cut else mini(WALKER_SEATS_PER_TICK, _seats_owed.size())):
+		var stretch: StreetsComingIn.Stretch = _seats_owed.pop_front()
+		if left.is_empty():
+			_seat_one_more_walker(stretch, under_a_cut)
+		elif left[left.size() - 1].seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
+			left.pop_back()
+
+## Seats a walker over the day's count on `stretch`, none if it finds no room on it.
+func _seat_one_more_walker(stretch: StreetsComingIn.Stretch, under_a_cut: bool) -> void:
+	var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
+	agent.setup(CrowdAgent.Kind.WALKER, _map, _field, _streets_coming_in.roll_a_seed(), 0.0)
+	if not agent.seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
+		agent.free()
+		return
+	_world.add_entity(agent)
+	_agents.append(agent)
 
 ## One car seated to be in view `lead` seconds from now: placed, rolled again while `_shot_suits`
 ## refuses the spot (and, with `unseen`, while it is on the screen). Null for none seated.
@@ -1810,41 +1909,68 @@ func _has_room_in_its_lane(agent: CrowdAgent) -> bool:
 			return false
 	return true
 
-## Lets go of the seated cars that nobody sees and that will not be in view in the next two seconds, and
-## seats others in their place out of sight, where they will be: `SHOT_CAR_RESEATS_PER_TICK` asked for a
-## tick, found or not.
+## Keeps seated cars coming into view: while one of the next two seconds has fewer than `SHOT_CARS_IN_VIEW` of
+## them in view, it seats another out of sight where it will be then, `SHOT_CAR_RESEATS_PER_TICK` asked for a
+## tick, found or not. It takes the place of one that nobody sees and that will not be in view, and where there is
+## none it is one more, up to the shot's count: **a hold lets go of the seated cars it would park (`_park()`), so
+## a count that only replaced them would run out, and the rest of the pan with it.**
 func _reseat_the_shot_cars() -> void:
-	if _shot_cars.is_empty() or not _shot_suits.is_valid() or not _shot_aim.is_valid():
+	if not _shot_suits.is_valid() or not _shot_aim.is_valid():
 		return
-	var asked := 0
+	var in_view: Array[int] = []
+	in_view.resize(SHOT_CAR_LEADS.size())
+	var idle: Array[CrowdAgent] = []
+	_look_at_the_shot_cars(in_view, idle)
 	var seated := false
-	for agent: CrowdAgent in _shot_cars.duplicate():
-		if asked >= SHOT_CAR_RESEATS_PER_TICK:
+	for _ask in SHOT_CAR_RESEATS_PER_TICK:
+		if in_view.min() >= SHOT_CARS_IN_VIEW or (idle.is_empty() and _shot_cars.size() >= _shot_cars_wanted):
 			break
-		if not agent.is_out_of_sight() or _is_coming_into_view(agent):
-			continue
-		asked += 1
-		var fresh := _seat_a_shot_car(_shot_rng.randf_range(0.6, 2.0), true, SHOT_CAR_RESEAT_TRIES)
+		var fresh := _seat_a_shot_car(_emptiest_lead(in_view), true, SHOT_CAR_RESEAT_TRIES)
 		if fresh == null:
 			continue
 		seated = true
 		fresh.reset_physics_interpolation()
-		_agents.erase(agent)
-		_cars.erase(agent)
-		_shot_cars.erase(agent)
-		agent.get_parent().remove_child(agent)
-		agent.free()
+		if not idle.is_empty():
+			_let_go_of_a_shot_car(idle.pop_back())
 	# The new cars are spaced from the ones they stand among now, out of sight, and not by the next
 	# tick's resolve, which moves a car by as much as an overlap asks.
 	if seated:
 		_resolve_and_settle()
 
-## Whether `_shot_suits` takes `agent` as it drives now for one of the next two seconds.
-func _is_coming_into_view(agent: CrowdAgent) -> bool:
+## One of `SHOT_CAR_LEADS` with the fewest seated cars in view, rolled among equals: the nearest second has
+## hardly a spot that is not on the screen already, so asked for alone it would find none for as long as all
+## are empty.
+func _emptiest_lead(in_view: Array[int]) -> float:
+	var fewest: int = in_view.min()
+	var emptiest: Array[float] = []
+	for i in in_view.size():
+		if in_view[i] == fewest:
+			emptiest.append(SHOT_CAR_LEADS[i])
+	return emptiest[_shot_rng.randi_range(0, emptiest.size() - 1)]
+
+## Takes a car seated for the shot out of the crowd for good.
+func _let_go_of_a_shot_car(agent: CrowdAgent) -> void:
+	_agents.erase(agent)
+	_cars.erase(agent)
+	_shot_cars.erase(agent)
+	agent.get_parent().remove_child(agent)
+	agent.free()
+
+## Counts the seated cars that, driving on as they do, are in view at each of `SHOT_CAR_LEADS` into `in_view`,
+## and puts the ones out of sight that are in view at none of them into `idle`.
+func _look_at_the_shot_cars(in_view: Array[int], idle: Array[CrowdAgent]) -> void:
+	var views: Array[Rect2] = []
 	for lead: float in SHOT_CAR_LEADS:
-		if _shot_suits.call(agent.position, agent.velocity(), lead, false):
-			return true
-	return false
+		var aim: Vector2 = _shot_aim.call(lead)
+		views.append(Rect2(aim - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0))
+	for agent in _shot_cars:
+		var comes := false
+		for i in views.size():
+			if views[i].has_point(agent.position + agent.velocity() * SHOT_CAR_LEADS[i]):
+				in_view[i] += 1
+				comes = true
+		if not comes and agent.is_out_of_sight():
+			idle.append(agent)
 
 ## **Takes every car standing in `area` out of the world, in sight or not**: for a cut of the view, which
 ## hides what it takes (day 1's shot skipped to her door, `Main`). A car seated for the shot is let go,
@@ -1883,16 +2009,15 @@ func _park_the_held_cars() -> void:
 ## holds (its lane's place in `TrafficIndex`, its box, its gate) is rebuilt each tick from the cars
 ## that are in `_agents`, so a parked car holds none.
 func _park(agent: CrowdAgent) -> void:
+	# A car seated for the shot is not the day's: it is let go rather than parked, so it never
+	# re-enters when the cars are let in.
+	if _shot_cars.has(agent):
+		_let_go_of_a_shot_car(agent)
+		return
 	_agents.erase(agent)
 	_cars.erase(agent)
 	if agent.get_parent() != null:
 		agent.get_parent().remove_child(agent)
-	# A car seated for the shot is not the day's: it is let go rather than parked, so it never
-	# re-enters when the cars are let in.
-	if _shot_cars.has(agent):
-		_shot_cars.erase(agent)
-		agent.free()
-		return
 	_parked.append(agent)
 
 func _let_the_parked_in(delta: float) -> void:

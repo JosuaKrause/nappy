@@ -1557,9 +1557,10 @@ func _the_opening_shot_route() -> TutorialRoute:
 		return null
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
-## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
+## **Day 1's opening shot** (`OpeningShot`): the
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
-## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, cars
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
+## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
 ## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,
@@ -1570,9 +1571,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## picture as the camera passes, for show, and the day is not touched by it (`EventManager.show_along()`). A
 ## fresh run's shot is put up under the morning fade (`_fade_from_the_title_to_the_park()`). The walking line
 ## said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree is paused.
-## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
-## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
-## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
+## The door's sequence is not the shot's own (`DoorOpening`, `City.home_door()`, the swing and its pictures):
 ## every day's door is opened through it, and the shot only ends in it.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
@@ -1591,15 +1590,31 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	shot.closed.connect(shot.queue_free)
 	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
 	# door's foot, centred on where she appears, and her view does not slide once she is shown.
-	shot.begin(_player.camera(), line, _the_door_opening())
+	# The rest is counted from the picture's being whole, so a shot put up under the fade's black waits for it.
+	shot.begin(_player.camera(), line, _the_door_opening(),
+			MorningFadeClock.IN_SECONDS if is_instance_valid(_morning_fade) else 0.0)
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
+	# What the day has on the way stands there as the camera passes, the park's squirrels from the first
+	# frame, until the hand-over (`_on_opening_shot_finished()`): her own distance leaves it out of the world.
+	# Before the crowd's people and cars are put down, so that none is put on the ground it takes.
+	var events := _event_source()
+	if events:
+		events.show_along(line, shot.camera_point_in)
 	if crowd:
 		# The box is on the park first, so the cars left at her door are out of sight, and the hold of
 		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
 		# that has left them. Every other car drives the pan.
 		crowd.use_focus(shot.focus())
+		# Nobody walks where she comes out: the crowd goes round the sidewalk below her door until the door
+		# has shut behind her.
+		var door_way := shot.get_instance_id()
+		_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
+		shot.closed.connect(_city.map().release_obstruction.bind(door_way))
+		var walkers := RandomNumberGenerator.new()
+		walkers.seed = hash("opening_shot_walkers:%d" % _city.map().city_seed())
+		crowd.seat_walkers_for_the_shot(walkers)
 		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
 		var pan_cars := RandomNumberGenerator.new()
 		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
@@ -1609,11 +1624,6 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
-	# What the day has on the way stands there as the camera passes, the park's squirrels from the first
-	# frame, until the hand-over (`_on_opening_shot_finished()`): her own distance leaves it out of the world.
-	var events := _event_source()
-	if events:
-		events.show_along(line, shot.camera_point_in)
 
 ## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
 ## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
@@ -1642,6 +1652,12 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		# crowd's radius reaches past the screen) they would drive into her first picture.
 		crowd.let_go_of_the_shot_cars()
 		crowd.hold_new_cars()
+		crowd.let_go_of_the_shot_walkers()
+		if not shot.has_arrived():
+			# Cut to her door from somewhere on the way: the box goes there with the view, and the street
+			# in her first picture has its people.
+			crowd.use_focus(StrollerFocus.new(_player))
+			crowd.place_the_walkers_anew()
 	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
 	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
 	# travel has left the scenery round her door to the view it moved through, which a frame drawn
@@ -2992,8 +3008,8 @@ func _pause_on_focus_lost() -> void:
 	if _loss_hold and _loss_hold.is_running():
 		return
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
-	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **An
-	# experiment's choice, open to the player's overturn.**
+	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
+	# beyond what was asked, open to the player's overturn.**
 	if _opening_shot and _opening_shot.is_running():
 		_focus_lost_in_the_shot = true
 		return

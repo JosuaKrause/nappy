@@ -92,6 +92,8 @@ const PARTS := {
 		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
 		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
 		"_test_a_tick_of_the_shot_asks_for_one_place_found_or_not",
+		"_test_the_cars_of_the_shot_a_hold_takes_are_replaced",
+		"_test_the_shots_walkers_are_on_the_way_and_the_day_keeps_its_count",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1892,8 +1894,8 @@ func _test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_mor
 ## **A tick of the shot asks for one new place at most, found or not**: while the view closes on her
 ## home the shot refuses nearly every place, and a tick that went on to the next car after a refusal
 ## would roll places for every seated car nobody sees, more than a tick has time for. The shot's
-## question takes cars until they are seated and refuses everything from then on; where the view is
-## going (`aim`) is asked once for each place looked for.
+## question takes cars until they are seated and refuses everything from then on; a place looked for rolls
+## `Crowd.SHOT_CAR_RESEAT_TRIES` spots and asks it of each, so the asks of a tick say how many were.
 func _test_a_tick_of_the_shot_asks_for_one_place_found_or_not(t: TestRunner) -> void:
 	var crowd := RunCity.crowd(_city)
 	var at := _city.map().world_size() * 0.5
@@ -1901,12 +1903,11 @@ func _test_a_tick_of_the_shot_asks_for_one_place_found_or_not(t: TestRunner) -> 
 	crowd.let_cars_in()
 	crowd.start_day(1, _rng(1), at)
 	var refuses: Array[bool] = [false]
-	var places: Array[int] = [0]
+	var spots: Array[int] = [0]
 	var suits := func(position: Vector2, _velocity: Vector2, _lead: float, _unseen: bool) -> bool:
+		spots[0] += 1
 		return not refuses[0] and position.distance_to(at) > Tuning.OUT_OF_SIGHT
-	var aim := func(_lead: float) -> Vector2:
-		places[0] += 1
-		return at
+	var aim := func(_lead: float) -> Vector2: return at
 	var cars := _cars_on_the_road()
 	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
 	var seated := _cars_on_the_road() - cars
@@ -1914,13 +1915,44 @@ func _test_a_tick_of_the_shot_asks_for_one_place_found_or_not(t: TestRunner) -> 
 	var most := 0
 	var asked := 0
 	for _tick in 30:
-		places[0] = 0
+		spots[0] = 0
 		crowd.step(STEP)
-		most = maxi(most, places[0])
-		asked += places[0]
+		most = maxi(most, spots[0])
+		asked += spots[0]
 	t.check(seated >= 4 and asked > 0,
-			"cars out of sight are seated and new places asked for them (%d seated, %d asked)" % [seated, asked])
-	t.check(most <= 1, "a tick asks for one place at most while the shot refuses every one (%d)" % most)
+			"cars out of sight are seated and new places asked for them (%d seated, %d spots rolled)" % [seated, asked])
+	t.check(most <= Crowd.SHOT_CAR_RESEAT_TRIES,
+			"a tick rolls the spots of one place at most while the shot refuses every one (%d)" % most)
+	crowd.let_go_of_the_shot_cars()
+	crowd.hold_new_cars()
+
+## **Cars seated for the shot that a hold took are replaced**: the hold lets go of every one of them it would
+## park, and the shot still has streets ahead to drive on. All of them are taken at once by a patch over the
+## whole city, and once the patch is off the city the shot has cars again.
+func _test_the_cars_of_the_shot_a_hold_takes_are_replaced(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var suits := func(position: Vector2, _velocity: Vector2, _lead: float, _unseen: bool) -> bool:
+		return position.distance_to(at) > Tuning.OUT_OF_SIGHT
+	var aim := func(_lead: float) -> Vector2: return at
+	var days_own := crowd.agents().duplicate()
+	var shots_cars := func() -> int:
+		var count := 0
+		for agent in crowd.agents():
+			count += int(agent.lane().kind() == CrowdAgent.Kind.CAR and not days_own.has(agent))
+		return count
+	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
+	var seated: int = shots_cars.call()
+	crowd.hold_new_cars_in(HeldGround.new(Rect2(Vector2.ZERO, _city.map().world_size())))
+	var left: int = shots_cars.call()
+	crowd.hold_new_cars_in(HeldGround.new(Rect2(-10000.0, -10000.0, 1.0, 1.0)))
+	_advance(3.0)
+	var again: int = shots_cars.call()
+	t.check(seated >= 4 and left == 0, "the hold takes every car of the shot (%d seated, %d left)" % [seated, left])
+	t.check(again >= 2, "and others are seated for them (%d)" % again)
 	crowd.let_go_of_the_shot_cars()
 	crowd.hold_new_cars()
 
@@ -1931,6 +1963,69 @@ func _cars_out_of_sight_in(patch: Rect2) -> int:
 				and agent.is_out_of_sight():
 			count += 1
 	return count
+
+## **A box that outruns its walkers has its streets peopled as it comes to them** (inbox #2566 in
+## fluffy-koala): the focus is carried across the city many times faster than anybody walks. Somebody is in
+## view on every tick of the way, and nobody appears, vanishes or jumps there. Ending the seating takes the
+## walkers over the day's count and none in view; a cut to another part of the city, as a skip makes,
+## has every walker placed in the box round it.
+func _test_the_shots_walkers_are_on_the_way_and_the_day_keeps_its_count(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var size := _city.map().world_size()
+	var from := Vector2(size.x * 0.25, size.y * 0.5)
+	var focus := FakeCrowdFocus.new(from)
+	crowd.use_focus(focus)
+	crowd.start_day(1, _rng(1), from)
+	var days_count := crowd.agent_count()
+	crowd.seat_walkers_for_the_shot(_rng(2))
+	var tick := 1.0 / 30.0
+	var nobody_ticks := 0
+	var jumped := 0
+	var before := _walkers_at()
+	var at := from
+	for i in 180:
+		at = from + Vector2.RIGHT * OpeningShot.TRAVEL_SPEED * tick * float(i + 1)
+		focus.move_to(at)
+		crowd.step(tick)
+		var now := _walkers_at()
+		var view := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var somebody := false
+		for id: int in now:
+			if view.has_point(now[id]):
+				somebody = true
+				jumped += int(not before.has(id) or before[id].distance_to(now[id]) > 60.0)
+		for id: int in before:
+			jumped += int(view.has_point(before[id]) and not now.has(id))
+		nobody_ticks += int(not somebody)
+		before = now
+	t.check(nobody_ticks == 0, "somebody is in view on every tick of the way (%d with nobody)" % nobody_ticks)
+	t.check(jumped == 0, "and nobody appears, vanishes or jumps there (%d)" % jumped)
+	var seen := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+	var in_view := before.keys().filter(func(id: int) -> bool: return seen.has_point(before[id]))
+	crowd.let_go_of_the_shot_walkers()
+	var after := _walkers_at()
+	t.check(crowd.agent_count() == days_count, "ending the seating leaves the day's count (%d of %d)"
+			% [crowd.agent_count(), days_count])
+	t.check(in_view.all(func(id: int) -> bool: return after.has(id)),
+			"and takes nobody who is in view (%d in view)" % in_view.size())
+	var far := Vector2(size.x * 0.75, size.y * 0.25)
+	crowd.use_focus(FakeCrowdFocus.new(far))
+	crowd.place_the_walkers_anew()
+	var placed := _walkers_at()
+	var reach := Tuning.CROWD_FIELD_RADIUS + _city.map().lattice().widest_street_px()
+	var outside := placed.values().filter(func(spot: Vector2) -> bool:
+			return maxf(absf(spot.x - far.x), absf(spot.y - far.y)) > reach).size()
+	t.check(not placed.is_empty() and outside == 0,
+			"after a cut every walker is placed in the box round the new place (%d of %d outside)"
+			% [outside, placed.size()])
+
+## Where each walker of the crowd stands, by its instance.
+func _walkers_at() -> Dictionary[int, Vector2]:
+	var at: Dictionary[int, Vector2] = {}
+	for agent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
+			at[agent.get_instance_id()] = agent.position
+	return at
 
 ## **A morning started held has its cars parked**, none standing near her door, and the next
 ## morning, started after the cars are let in, is full again.

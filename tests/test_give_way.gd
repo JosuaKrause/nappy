@@ -66,6 +66,15 @@ func _test_the_main_road_does_not_give_way(t: TestRunner, map: CityMap) -> void:
 	t.check(map.street_kind_at(true, map.world_to_tile(at)) == GameEnums.StreetKind.MAIN,
 			"a column of the main road is the main road")
 	t.check(not GiveWay.owes_her_way(map, true, at, at), "the main road does not give way")
+	t.check(GiveWay.owes_her_way(map, true, at, at, true), "but to a car that turns onto it she is owed the way")
+	var up := Lattices.up()
+	var across := Lattices.across()
+	var box := Vector2i(map.main_road_corridor(), 2)
+	var over := Vector2(up.start_px(box.x) + up.width_px() * 0.5, across.end_px(box.y) - across.sidewalk_px() * 0.5)
+	var lane := Vector2(CrowdLanes.lane_centre(up, box.x, CrowdLanes.road_lane(up, 1.0)), across.middle_px(box.y))
+	t.check(GiveWay.owes_her_the_crosswalk_past(map, box, lane, Vector2.DOWN, over, true)
+			and not GiveWay.owes_her_the_crosswalk_past(map, box, lane, Vector2.DOWN, over, false),
+			"at the crosswalk past a junction of it a car that turns there owes her the way, and one that goes straight on does not")
 
 func _test_the_zebra_she_waits_at(t: TestRunner, map: CityMap) -> void:
 	var zebra := StreetMap.a_zebra(map)

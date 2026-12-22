@@ -1032,9 +1032,8 @@ built from `shape.collision_shape()` on `GroundShape.rect(footprint * 0.5)` — 
 — the one caller of `GroundShape`'s rectangle kind, since nothing else has a footprint that is not
 already a point or a band; and the crowd's walkers and cars each carry a ground shape of their own
 (`CrowdAgent.shape()`) read for the room they take beside others, and not for the long shadow rendered from
-their models (docs/GRAPHICS.md, "The long shadows"), though neither has a body — a car's lethality stays the
-separate `CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH` rectangle `will_be_lethal()` reads, on the
-player's own *"lethal != noise"*.
+their models (docs/GRAPHICS.md, "The long shadows"). A walker has no body; a car near her has one of that shape
+(`CrowdAgent.stand_in_her_way()`), and what touching it does is asked of the same shape (`VehicleTouch`).
 
 **Four exemptions, each for its own reason.**
 

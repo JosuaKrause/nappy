@@ -11,8 +11,8 @@ extends RefCounted
 ## wall's drawn height onto the street, by the difference of the two walls onto a lower roof. It
 ## falls straight down: it goes no further along the light for falling further, as a building's
 ## shadow is one tile whatever its height. A higher building standing in its way stops it. Where the
-## next roof south covers this building's front, no wall is drawn between the two, so the shadow runs
-## on across it where it is.
+## next roof south covers this building's front up to its head, no wall is drawn between the two, so the
+## shadow runs on across it where it is; where upper floors show above a lower roof, it falls by them.
 ##
 ## **A roof that reaches over the sidewalk behind it** (`Building.reach_over_the_sidewalk()`) is lit and
 ## shaded to the end of its reach, and a taller building's shadow on a lower roof starts as much
@@ -339,14 +339,15 @@ static func _unstopped(past: ShadeArea, higher: Array[Rect2]) -> ShadeArea:
 	return past if stopped.is_empty() else past.without(stopped)
 
 ## Lays the part of `past` that runs over `roof`'s front where one of the `lower` roofs, the next one
-## south, covers it (no wall is drawn there, so nothing shows a height to fall), and answers the rest.
+## south, covers it up to its head (no wall is drawn there, so nothing shows a height to fall), and answers
+## the rest.
 func _over_the_front(past: ShadeArea, roof: Roof, lower: Array[Roof], fall: Fall) -> ShadeArea:
 	var front := Rect2i(roof.lot().position.x, roof.lot().end.y - roof.wall_rows(),
 			roof.lot().size.x, roof.wall_rows())
 	for other in lower:
 		for run in other.tiles():
 			var covered := run.intersection(front)
-			if not covered.has_area():
+			if not covered.has_area() or run.position.y > front.position.y:
 				continue
 			var strip: Array[Rect2] = [_in_px(Rect2i(covered.position.x, run.position.y,
 					covered.size.x, run.size.y))]

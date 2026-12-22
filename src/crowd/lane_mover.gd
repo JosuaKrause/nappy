@@ -203,6 +203,8 @@ var _turn: CarTurn = null
 ## How much straight lane is left before the arc begins, in px. The car drives its own lane for
 ## this much and then curves, so the approach is ordinary travel with every ordinary rule on it.
 var _turn_run_up := 0.0
+## The junction box it turned in off another street, for as long as some of it is still inside; `(-1, -1)` for none.
+var _turned_in := Vector2i(-1, -1)
 
 ## The speed this agent wants to be doing. A car brakes toward 0 for a crossing somebody is
 ## waiting at and accelerates back to `_cruise` afterwards; walkers never use it.
@@ -266,6 +268,10 @@ class Lane:
 
 	func turn_run_up() -> float:
 		return _of._turn_run_up
+
+	## Whether it turned into its street in the junction it is still coming out of.
+	func has_just_turned_in() -> bool:
+		return _of._turned_in.x >= 0
 
 	func cruise_speed() -> float:
 		return _of._cruise
@@ -415,6 +421,10 @@ class Lane:
 		_of._lane_centre = _of._lane_centre_here()
 		_of._forget_the_detour()
 		_of._junction = from_corridor
+
+	## It has turned into its street in the junction `box`.
+	func come_round_a_corner_in(box: Vector2i) -> void:
+		_of._turned_in = box
 
 	## It is inside the junction of corridor `corridor`.
 	func be_in_junction(corridor: int) -> void:
@@ -706,6 +716,44 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	# `_walk_phase` for a new day.
 	restart_the_picture()
 	_strategy.draw_the_door_answer()
+	_roll_a_place(axis_roll)
+	_dress()
+
+## **Puts this agent somewhere in the crowd's box as a morning places it**, wherever it stood: for a cut of
+## the view, which hides the jump (`Crowd.place_the_walkers_anew()`). It keeps its coat.
+func place_anew(axis_roll: float) -> void:
+	_scan_at = Vector2i(-9999, -9999)
+	_strategy.on_recycled()
+	_roll_a_place(axis_roll)
+	_gap_ahead = INF
+	reset_physics_interpolation()
+
+## **Seats this walker on one street**, somewhere between `along`'s two ends, px along it, in a lane and at a
+## pace of its own, and says whether it could: a walker the crowd's box owes a street it comes to
+## (`StreetsComingIn`), never where anybody can see it come unless a cut of the view hides it (`under_a_cut`).
+## One it could not seat stands where it stood.
+func seat_on(vertical: bool, corridor: int, along: Vector2, under_a_cut := false) -> bool:
+	var stood := _placement_taken()
+	for _attempt in SEAT_ROLLS:
+		_face(vertical)
+		_set_along(_rng.randf_range(along.x, along.y))
+		_strategy.choose_lane_of(vertical, corridor)
+		_settle_in_the_lane()
+		_set_cross(_lane_centre)
+		if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture() \
+				or not (under_a_cut or _out_of_view()):
+			continue
+		_scan_at = Vector2i(-9999, -9999)
+		_strategy.on_recycled()
+		_settle_junction()
+		reset_physics_interpolation()
+		return true
+	_take_the_placement(stood)
+	_settle_junction()
+	return false
+
+## Rolls this agent a street in the crowd's box, a lane of it and a spot along it, and puts it there.
+func _roll_a_place(axis_roll: float) -> void:
 	# Start somewhere along the field rather than at its edge, or the whole crowd arrives from
 	# one side in a wave on the first morning. Re-rolled if it lands somewhere it could not have
 	# walked to: behind a barrier, which reads as the barrier being fake, or in the middle of a
@@ -774,7 +822,6 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 		_take_the_placement(pocketed)
 	_settle_junction()
 	_strategy.hold_the_box_here()
-	_dress()
 
 ## Marks the junction this agent is standing in, if it is standing in one, so that it does not
 ## roll a turn on its very first frame.
@@ -929,6 +976,8 @@ func step(delta: float) -> void:
 	var stood_at := position
 	position = _move.commit()
 	_strategy.after_the_step(position - stood_at)
+	if _turned_in.x >= 0 and junction_occupied() != _turned_in:
+		_turned_in = Vector2i(-1, -1)
 	_look_ahead()
 	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
 		_recycle()
@@ -1241,12 +1290,17 @@ func _set_cross(value: float) -> void:
 ## falling to a third of what the numbers say.
 func _choose_lane(roll: float) -> void:
 	_strategy.choose_lane(roll)
+	_settle_in_the_lane()
+
+## What follows from the lane just chosen: its line, its pace, and nothing left of the one before it.
+func _settle_in_the_lane() -> void:
 	_cruise = _speed
 	_lane_centre = _lane_centre_here()
 	_junction = -1
 	# A planned turn is about a junction on a corridor this agent is no longer on, and so is the
 	# stride an about-face there was still owed.
 	drop_the_turn()
+	_turned_in = Vector2i(-1, -1)
 	_turn_back_hold = 0.0
 	_forget_the_detour()
 
@@ -1540,6 +1594,10 @@ const ENTRY_ROLLS := 6
 ## the fallback after the loop.
 const ENTRY_ROLLS_AT_MOST := 24
 
+## How many spots on a stretch of street a walker is rolled before it is left out of it (`seat_on()`): a
+## stretch may be a park's, or under a body.
+const SEAT_ROLLS := 6
+
 ## Out of the field at one edge and back in at the other. The population is fixed for the day,
 ## so the streets around the player never quietly empty out over five minutes.
 ##
@@ -1573,6 +1631,10 @@ const ENTRY_ROLLS_AT_MOST := 24
 ## whole of *"or never spawn in the first place"*; `is_in_a_pocket()` is the question and
 ## `CrowdPockets` is what answers it without a search per roll.
 func _recycle() -> void:
+	# A box that outruns its walkers seats them on the streets it comes to: one it has left waits for
+	# that where it is, out of everybody's view.
+	if _kind == Kind.WALKER and _field.outruns_its_walkers() and _has_left_the_field():
+		return
 	# While the crowd holds new cars a car does not come back in: it stays where it left the box
 	# until the crowd parks it, which is out of everybody's view (the box's edge).
 	if _kind == Kind.CAR and _entry_hold != null and _entry_hold.holds() \
@@ -1699,6 +1761,7 @@ func _enter_at_a_stretch_end() -> void:
 		_set_cross(_lane_centre)
 		_junction = -1
 		drop_the_turn()
+		_turned_in = Vector2i(-1, -1)
 		_turn_back_hold = 0.0
 		_forget_the_detour()
 		if not _stands_on_a_street() or _strategy.is_in_a_pocket() or not _strategy.has_room_here():

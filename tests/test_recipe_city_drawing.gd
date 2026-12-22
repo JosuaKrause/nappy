@@ -215,15 +215,15 @@ func _test_the_days_preparation_keeps_the_manual_ground(t: TestRunner,
 	city.free()
 
 ## Authored values are construction inputs, not a visual override applied after construction.
-## The day-7 rear lot touches the three-column front lot: making its wall four rows high makes the
-## live front roof extend four rows to meet it.
+## The day-7 rear lot touches the three-column front lot: with both walls made four rows high the
+## live front roof extends four rows to meet the rear one's.
 func _test_authored_building_values_drive_live_joins(t: TestRunner,
 		day_seven: Dictionary) -> void:
 	var edited := day_seven.duplicate(true)
 	var back_lot := Rect2i(109, 64, 3, 6)
 	var front_lot := Rect2i(109, 70, 3, 10)
 	for spec: Dictionary in edited.stretch.buildings:
-		if SceneRecipe.rect(spec.lot) == back_lot:
+		if SceneRecipe.rect(spec.lot) in [back_lot, front_lot]:
 			spec.height = 4
 	var built := RecipeCityBuilder.build(Shipped.rows(), edited)
 	t.check(_errors(built).is_empty(), "the adjacent-height edit builds: %s" % [built.errors])
@@ -248,7 +248,7 @@ func _test_authored_building_values_drive_live_joins(t: TestRunner,
 			var drawn_extension := FrontReads.look(front).roof_extension()
 			var expected_extension: Array[int] = [4, 4, 4]
 			t.check(back.wall_tiles() == 4 and drawn_extension == expected_extension,
-					"the front roof reaches the edited rear wall: %s" % [drawn_extension])
+					"the front roof reaches the head of the edited rear wall: %s" % [drawn_extension])
 		city.free()
 
 ## A stretch keeps the complete courtyard as hidden context but draws only its authored members.

@@ -1360,11 +1360,14 @@ func _room_of(figure: ParkFigure) -> Rect2:
 	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
 	return Sprites.standing_rect(figure.position, room)
 
-## **Day 1's opening shot drives cars on the pan and keeps them out of the home block's picture, sits
-## the park's squirrels from its first frame, and fades into play** (inbox #2088 in freckled-owl).
+## **Day 1's opening shot has people on its way, drives cars on the pan and keeps them out of the home
+## block's picture, sits the park's squirrels from its first frame, and fades into play** (inbox #2088 in
+## freckled-owl; inbox #2566 in fluffy-koala for the people).
 ## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
 ## on real physics frames: every frame the cars of the crowd are read against the picture the shot
-## ends on and the one the shot's camera shows. From the frame the home picture comes into view to
+## ends on and the one the shot's camera shows. Somebody walks in view on nearly every tick the camera
+## travels: the crowd's box outruns its walkers, so the streets have their people only where the shot has
+## asked the crowd to put them there. From the frame the home picture comes into view to
 ## the hand-over no car stands in both, no car appears or vanishes in view on the way (that cars are in view
 ## for most of it is the case below), and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
@@ -1406,7 +1409,11 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var vanished := 0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
-	var limit := 30 * 12
+	var way_ticks := 0
+	var nobody_ticks := 0
+	var looked_at := shot.camera().get_screen_center_position()
+	# Twice the seconds the shot takes, so that a shot that never ends fails here and not at the runner.
+	var limit := 30 * 30
 	while is_instance_valid(shot) and shot.is_running() and limit > 0:
 		limit -= 1
 		await t.get_tree().physics_frame
@@ -1416,6 +1423,11 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 				Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
 		squirrels_every_frame = squirrels_every_frame \
 				and (_squirrels_in(city, park).size() == 1 or not view.intersects(park))
+		if shot.camera().get_screen_center_position() != looked_at:
+			looked_at = shot.camera().get_screen_center_position()
+			way_ticks += 1
+			nobody_ticks += int(not crowd.agents().any(func(agent: CrowdAgent) -> bool:
+					return agent.lane().kind() == CrowdAgent.Kind.WALKER and view.has_point(agent.position)))
 		var now: Dictionary = {}
 		for agent in crowd.agents():
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
@@ -1439,6 +1451,9 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 		if is_instance_valid(fade):
 			fade_cover = (fade.get_node("Cover") as ColorRect).color.a
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
+	t.check(way_ticks > 0 and nobody_ticks * 20 < way_ticks,
+			"people are on the way: somebody walks in view on nearly every tick the camera travels (%d of %d with nobody)"
+			% [nobody_ticks, way_ticks])
 	t.check(in_home_picture == 0,
 			"no car stands in the home block's picture from when it comes into view to the hand-over (%d car-frames)"
 			% in_home_picture)
@@ -1533,6 +1548,8 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		var with_a_car := 0
 		var at_once := 0
 		var rest := shot.camera().get_screen_center_position()
+		# The shortest the travel can be, straight to her door: fewer ticks counted would be a pan half read.
+		var travel := rest.distance_to(Boot.city(main).map().stepping_out_position()) / OpeningShot.TRAVEL_SPEED
 		while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
 			var looks_at := shot.camera().get_screen_center_position()
 			if looks_at != rest:
@@ -1548,7 +1565,7 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		Engine.physics_ticks_per_second = ticks
 		Engine.time_scale = clock
 		var share := float(with_a_car) / float(maxi(pan_ticks, 1))
-		t.check(pan_ticks >= roundi(OpeningShot.TRAVEL_SECONDS * float(ticks)) - 2 and share >= 0.5,
+		t.check(pan_ticks >= roundi(travel * float(ticks)) - 2 and share >= 0.5,
 				"a car is in view for most of the pan after %.1f s of title (%.2f of its %d ticks, up to %d at once)"
 				% [wait, share, pan_ticks, at_once])
 		booted.free_all()
