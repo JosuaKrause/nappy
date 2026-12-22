@@ -3,12 +3,12 @@ on boards and on paper, and a house window boarded up and one with its panes bro
 
 Run by Blender, with no window and nothing installed beside it, from the root of the repository:
 
-    blender --background --factory-startup --threads 8 --python-exit-code 1 --python missing.py -- \
-        --out DIR --today DIR [--only NAME ...] [--card]
+    blender --background --factory-startup --threads 8 --python-exit-code 1 \
+        --python missing.py -- --out DIR --today DIR [--only NAME ...] [--card]
 
-The walls, the sheets, the signs, the shops and the windows are those of `azure-lynx-all-the-fronts-2026-12-19`, run from
-there and changed in nothing; `make.py` of that folder says where each part's ground point is. DIR gets NAME.png at the
-game's size and `missing.json`, the ground point of each on its picture.
+The walls, the sheets, the signs, the shops and the windows are those of `azure-lynx-all-the-fronts-2026-12-19`, run
+from there and changed in nothing; `make.py` of that folder says where each part's ground point is. DIR gets NAME.png
+at the game's size and `missing.json`, the ground point of each on its picture.
 """
 
 import argparse
@@ -103,8 +103,8 @@ def torn_sheets(today):
 
 
 def signs():
-    """The signs on a shut shop's shutter, on a boarded up one's boards and on paper, in every pair of colors. The paper is
-    one sheet, the first; `make.py` calls it by its name."""
+    """The signs on a shut shop's shutter, on a boarded up one's boards and on paper, in every pair of colors.
+    The paper is one sheet, the first; `make.py` calls it by its name."""
     on = {f"sign_{sign}_{pair}_{what}": (what, sign, pair)
           for what in ("shutter", "boards") for sign in graffiti.SIGNS for pair in PAIRS}  # fmt: skip
     paper = {f"sign_{sign}_{pair}_paper": ("leader", sign, pair)

@@ -202,10 +202,6 @@ static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:
 static func has_bars(look: WindowLook) -> bool:
 	return look <= WindowLook.BURNT
 
-## Whether a lamp is on behind a window.
-static func is_lit(look: WindowLook) -> bool:
-	return (look >= WindowLook.LIT_LAMP and look <= WindowLook.LIT_SHUTTERS) or look == WindowLook.TALL_LIT
-
 # ------------------------------------------------------------------ on the wall ---
 
 ## A fire escape's piece. A flight is drawn after the landing it goes down to, and the ladder to the roof

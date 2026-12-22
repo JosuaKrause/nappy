@@ -133,6 +133,8 @@ func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
 		var drawn := _drawn(part)
 		t.check(drawn.position.x == 0.0 and drawn.size.x == CityKit.BAY,
 				"%s is a bay wide, from the bay's west end" % _name_of(part))
+	t.check(CityKit.BAY - CityKit.HALF_BAY == Tuning.TILE_SIZE and CityKit.HALF_BAY == Tuning.TILE_SIZE,
+			"the half bay covers the one tile a front of odd width has over")
 	var bricks := _drawn(CityKit.bricks())
 	t.check(bricks.end.y == 0.0 and fposmod(bricks.size.x, CityKit.BAY) == 0.0
 			and fposmod(bricks.size.y, CityKit.FLOOR) == 0.0,
