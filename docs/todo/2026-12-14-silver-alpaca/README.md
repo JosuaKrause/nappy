@@ -12,7 +12,7 @@ after: 2026-12-14-golden-pelican
 - "people in those scenes should do things" is read as covering the standing scenes the player had just looked at, the crash and the manhole; the others are in the Proposed paragraph below.
 (The assistant's reading, not the player's words.)
 
-**Context.** The sewer crew of the repair van is the entry quiet-bunny's item "the sewer repair van and its work site". The worker's size is tied to the size of every vehicle beside people (true size, the entry golden-pelican): the worker is made in one go with the van, at that size, and so is his going up and down, which is why this entry waits on golden-pelican.
+**Context.** The sewer crew of the repair van is the entry quiet-bunny's item "the sewer repair van and its work site". The worker's size is tied to the size of every vehicle beside people (true size, the entry golden-pelican): the worker is modelled with the van, at that size, and his going up and down is modelled too (`tools/decisions.sh silver-alpaca`). Both go into the game with golden-pelican's steps, which is why this entry waits on it.
 
 **Items.**
 1. [the-worker-is-the-right-size-and-goes-up-and-down.md](the-worker-is-the-right-size-and-goes-up-and-down.md).

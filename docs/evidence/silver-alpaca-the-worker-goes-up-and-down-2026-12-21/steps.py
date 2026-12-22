@@ -3,10 +3,11 @@
     uv run python steps.py cut --renders DIR
     uv run python steps.py show --evidence DIR --parts DIR [--out DIR]
 
-Run from the repository root; the README makes the folders. `cut` writes the van's and the site's picture with nobody in
-the hole to `empty/`, and the worker of every step to `worker/`: only the pixels in which he shows, cut by the rim of the
-hole and by whatever stands before him. It stops when the still step is not the van's own picture, or when the worker
-laid on the empty hole does not give the whole render. `show` writes the strips, the two clips and one of the vans up close.
+Run from the repository root; the README makes the folders. `cut` writes the van's and the site's picture with nobody
+in the hole to `empty/`, and the worker of every step to `worker/`: only the pixels in which he shows, cut by the rim
+of the hole and by whatever stands before him. It stops when the still step is not the van's own picture, or when the
+worker laid on the empty hole is off the whole render by more than 32 of 255. `show` writes the strips, the two clips
+and the picture of the van up close.
 """
 
 import argparse
@@ -21,8 +22,8 @@ sys.dont_write_bytecode = True
 FOLDER = Path(__file__).resolve().parent
 VAN = FOLDER.parent / "quiet-bunny-sewer-repair-van-real-size-2026-12-21"
 
-# The view of the hole: the model it is rendered in, the way that heads, and the part of the picture `worker.py` renders,
-# without the two pixels at its edge.
+# The view of the hole: the model it is rendered in, the way that heads, and the part of the picture that `worker.py`
+# renders, without the two pixels at its edge.
 VIEWS = {
     "east": ("repair_van", "east", (8, 46, 48, 94)),
     "west": ("repair_van", "west", (152, 58, 192, 102)),
@@ -234,8 +235,8 @@ def worn(view, step):
     return made
 
 
-# How much closer to the road than the middle of its sidewalk a van stands: lower on the upper sidewalk of a street running
-# across, and to the left on the right sidewalk of one running up.
+# How much closer to the road than the middle of its sidewalk a van stands: lower on the upper sidewalk of a street
+# running across, and to the left on the right sidewalk of one running up.
 CLOSER = {"west": (0, 14), "north": (-9, 0)}
 SECONDS = 17.0  # the length of a clip, one whole round
 
@@ -255,8 +256,8 @@ def show(options):
             return one
 
         def stand(self, street, name, way, at, parked, paint=None):
-            """Stands the van where `sheets.py` does, in the middle of its sidewalk, and from there `CLOSER` to the road.
-            Van and site are one picture, so the site goes with it."""
+            """Stands the van where `sheets.py` does, in the middle of its sidewalk, and from there `CLOSER` to the
+            road. Van and site are one picture, so the site goes with it."""
             if name != sheets.NEW:
                 return super().stand(street, name, way, at, parked, paint)
             (right, down), put = CLOSER[way], street.vehicle

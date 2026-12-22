@@ -2,12 +2,12 @@
 
     blender --background --factory-startup --threads 4 --python worker.py -- --out DIR
 
-Run by Blender, with nothing installed beside it. The van, the site, the hole, the worker's body and clothes, the camera
-and the light are those of `repair_van.py` and `work_site.py` (quiet-bunny-sewer-repair-van-real-size), run from their
-own folder; only his bones are posed anew and a wrench is put in his hand. `STEPS` is the whole climb, from out of sight
-to the waist and a look to either side. Every step is a whole picture, `DIR/<model>/<step>/<model>_<direction>.png`;
-`steps.py` beside this file cuts the small pictures out. With `--shadow` it writes the long shadow of van and site instead,
-into `DIR/<model>/<step>/shadow/`.
+Run by Blender, with nothing installed beside it. The van, the site, the hole, the worker's body and clothes, the
+camera and the light are those of `repair_van.py` and `work_site.py` (quiet-bunny-sewer-repair-van-real-size), run
+from their own folder; only his bones are posed anew and a wrench is put in his hand. `STEPS` is the whole climb, from
+out of sight to the waist and a look to either side. Every step is a whole picture,
+`DIR/<model>/<step>/<model>_<direction>.png`; `steps.py` beside this file cuts the small pictures out. With `--shadow`
+it writes the long shadow of van and site instead, into `DIR/<model>/<step>/shadow/`.
 """
 
 import argparse
