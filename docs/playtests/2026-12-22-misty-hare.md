@@ -1,10 +1,11 @@
-# Playtest misty-hare — Yes to six sections of the page, barrier A among them
+# Playtest misty-hare — Yes to six sections of the page, and the firefighters with the new fire truck
 
 2026-12-22.
 
-One note from the session chat and what was appended to it, filed from the inbox: the answers to six
-sections of the page of pictures, pull request #2231, each a question about work under way. All that
-is quoted is a note's `>` lines; the rest is the assistant's.
+Two notes from the session chat, filed from the inbox. The first, with what was appended to it, is
+the answers to six sections of the page of pictures, pull request #2231, each a question about work
+under way. The second asks for a clip. All that is quoted is a note's `>` lines; the rest is the
+assistant's.
 
 ## #2601
 
@@ -61,3 +62,19 @@ own files are left to that work, except silver-elk's, whose answer is written in
   the door), pull request #2600, which also closes the intro's entry pebbly-newt.
 - "a low house's roof": tawny-rabbit (a roof runs up the wall behind it only as far as its own house
   is high), on the branch `feature-tawny-rabbit-a-roof-ends-at-its-own-height`.
+
+## #2602
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, unprompted, after the answers to the page's sections (#2601). On the page of pictures (pull request #2231) stands "Fire truck arrives", a clip of the fire truck's arrival at the burning building (`docs/evidence/art-real-size-moving-vehicles-2026-12-15/fire-truck-arrives-2.webp`, #2358): its four firefighters lay the hose round the nose and the water climbs to a window. The truck in it is the one from before the larger model (the record brisk-toad-freckled-hare, 7.40 m long, #2524), of which the player said "firetruck looks good" (inbox #2525 in golden-lemur). The firefighters' arrival itself was a yes ("I like the firefighter animation! can you render it as gif", round-penguin). Open work on it is the entry crisp-toad.
+
+2. **The note.**
+
+   > can you create a version of the firefighters approaching the house with the new fire truck?
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   A new clip of the arrival at the burning building with the larger fire truck that was approved: the truck drives up and stops, the firefighters get out and walk to the house, the hose is laid and the water reaches a window. The places of the men and the hose are laid out again for the longer truck. A clip to look at first; the scene in the game stays the entry crisp-toad's.
+
+The entry for it is dotted-swan (the firefighters approach the house with the new fire truck).
