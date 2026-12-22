@@ -6,7 +6,7 @@
 Run from the repository root; the README makes the folders. `cut` writes the van's and the site's picture with nobody in
 the hole to `empty/`, and the worker of every step to `worker/`: only the pixels in which he shows, cut by the rim of the
 hole and by whatever stands before him. It stops when the still step is not the van's own picture, or when the worker
-laid on the empty hole does not give the whole render. `show` writes the strip and the two clips.
+laid on the empty hole does not give the whole render. `show` writes the strips, the two clips and one of the vans up close.
 """
 
 import argparse
@@ -116,6 +116,20 @@ def his(whole, empty):
     return made
 
 
+def shadow_changes(folder, view):
+    """How many pixels of the long shadow are others than in the still step, with nobody in the hole and at the top."""
+    model, way, _window = VIEWS[view]
+    alphas = {
+        step: Image.open(folder / model / step / "shadow" / f"{model}_{way}.png").convert("RGBA").getchannel("A")
+        for step in (STILL, GONE, TOP)
+    }
+    counts = {}
+    for step in (GONE, TOP):
+        off = ImageChops.difference(alphas[STILL], alphas[step]).get_flattened_data()
+        counts[step] = sum(value > 8 for value in off)
+    return counts
+
+
 def cut(options):
     for name in ("empty", "worker"):
         (FOLDER / name).mkdir(exist_ok=True)
@@ -160,6 +174,9 @@ def cut(options):
         "pixels in which he shows": seen,
         "off the whole render in the box, in the worst step: pixels, and steps of 255": off,
         "the most the line tool draws otherwise outside the box, in steps of 255": stray,
+        "pixels of the long shadow that change from the still step": {
+            view: shadow_changes(options.renders, view) for view in places
+        },
         "small pictures": len(files),
         "their pixels": pixels,
         "their bytes in memory, four for a pixel": pixels * 4,
@@ -217,7 +234,9 @@ def worn(view, step):
     return made
 
 
-LOWER = 12  # how much lower than the middle of its sidewalk a van stands on a street running across
+# How much closer to the road than the middle of its sidewalk a van stands: lower on the upper sidewalk of a street running
+# across, and to the left on the right sidewalk of one running up.
+CLOSER = {"west": (0, 14), "north": (-9, 0)}
 SECONDS = 17.0  # the length of a clip, one whole round
 
 
@@ -236,13 +255,21 @@ def show(options):
             return one
 
         def stand(self, street, name, way, at, parked, paint=None):
-            if name == sheets.NEW and way in ("east", "west"):
-                put = street.vehicle
-                street.vehicle = lambda one, spot, way: put(one, (spot[0], spot[1] + LOWER), way)
-                super().stand(street, name, way, at, parked, paint)
-                del street.vehicle
+            """Stands the van where `sheets.py` does, in the middle of its sidewalk, and from there `CLOSER` to the road.
+            Van and site are one picture, so the site goes with it."""
+            if name != sheets.NEW:
+                return super().stand(street, name, way, at, parked, paint)
+            (right, down), put = CLOSER[way], street.vehicle
+            street.vehicle = lambda one, spot, way: put(one, (spot[0] + right, spot[1] + down), way)
+            super().stand(street, name, way, at, parked, paint)
+            del street.vehicle
+            if way == "west":
+                left = (self.across.road - self.across.begins - sheets.SITE * self.base.DOWN) / 2 - down
             else:
-                super().stand(street, name, way, at, parked, paint)
+                left = (self.up.ends - self.up.far_walk - sheets.SITE) / 2 + right
+            print(f"heading {way}, {left:.1f} are left between the site and the road")
+            if left < 0:
+                raise SystemExit("the site is in the road")
 
     streets = Streets(options.evidence.resolve(), options.parts.resolve())
     up, across = streets.up, streets.across
@@ -261,6 +288,10 @@ def show(options):
     clocks = {"west": clip_round(4, 0.0, SECONDS), "north": clip_round(9, 8.5, SECONDS)}
     turns = {round(edge % SECONDS, 2) for spans in clocks.values() for span in spans for edge in span[:2]}
     turns = sorted(({0.0} | turns) - {round(SECONDS, 2)})
+    now_at.update({"west": TOP, "north": TOP})
+    piece = streets.crossing(vehicles, people).crop(CLOSE)
+    piece = piece.resize((piece.width * 3, piece.height * 3), Image.Resampling.NEAREST)
+    piece.save(options.out / "close.png", optimize=True)
     scenes, frames, lasts = {}, [], []
     for now, then in zip(turns, [*turns[1:], SECONDS], strict=True):
         steps = {way: step_at(spans, now + 0.006, SECONDS) for way, spans in clocks.items()}
@@ -274,13 +305,14 @@ def show(options):
             frames.append(scenes[key])
             lasts.append(then - now)
     lasts = [max(10, round(seconds * 1000)) for seconds in lasts]
-    clip(options.out / "at-the-games-size.webp", [frame.crop(WHOLE) for frame in frames], lasts)
-    clip(options.out / "three-times-as-large.webp", [close(frame) for frame in frames], lasts)
+    clip(options.out / "at-the-games-size-2.webp", [frame.crop(WHOLE) for frame in frames], lasts)
+    clip(options.out / "three-times-as-large-2.webp", [close(frame) for frame in frames], lasts)
 
 
-# What of the crossing a clip shows: the two vans, and the two holes.
+# What of the crossing is shown: the two vans, the one on the street running across, and the two holes.
 WHOLE = (110, 60, 1240, 640)
-HOLES = ((490, 430, 650, 610), (1060, 270, 1220, 450))
+CLOSE = (110, 360, 660, 620)
+HOLES = ((490, 434, 650, 614), (1042, 270, 1202, 450))
 
 
 def close(frame):
@@ -331,7 +363,7 @@ def main():
     one.add_argument("--renders", type=Path, required=True, help="the folder `worker.py` wrote")
     one.add_argument("--view", action="append", choices=tuple(VIEWS), help="one view (repeatable; all)")
     one.set_defaults(run=cut)
-    one = kinds.add_parser("show", help="write the strips and the clips")
+    one = kinds.add_parser("show", help="write the strips, the picture and the clips")
     one.add_argument("--evidence", type=Path, required=True, help="the copy of docs/evidence")
     one.add_argument("--parts", type=Path, required=True, help="the folder of the ground and the fronts")
     one.add_argument("--out", type=Path, default=FOLDER, help="the folder the pictures go to")

@@ -6,7 +6,8 @@ Run by Blender, with nothing installed beside it. The van, the site, the hole, t
 and the light are those of `repair_van.py` and `work_site.py` (quiet-bunny-sewer-repair-van-real-size), run from their
 own folder; only his bones are posed anew and a wrench is put in his hand. `STEPS` is the whole climb, from out of sight
 to the waist and a look to either side. Every step is a whole picture, `DIR/<model>/<step>/<model>_<direction>.png`;
-`steps.py` beside this file cuts the small pictures out.
+`steps.py` beside this file cuts the small pictures out. With `--shadow` it writes the long shadow of van and site instead,
+into `DIR/<model>/<step>/shadow/`.
 """
 
 import argparse
@@ -200,11 +201,28 @@ def shown(far, root, parts):
         part.hide_render = True
 
 
+def held(step):
+    """Has the van's own scripts put the worker into the hole as this step has him."""
+    site.pose, site.between = AS_IT_IS["pose"], AS_IT_IS["between"]
+    site.worker = AS_IT_IS["worker"] if STEPS[step] is None else functools.partial(worker, STEPS[step])
+
+
+def shadowed(press, model, step, ways, out):
+    """The long shadow of a step, pressed as `repair_van.py` has it."""
+    held(step)
+    style, folder = van.cut.STYLES["street"], out / model / step / "shadow"
+    car.TONES, car.FOLD, car.OUTLINE, car.VIEWS = style.tones, style.fold, style.outside, ways
+    folder.mkdir(parents=True, exist_ok=True)
+    build = functools.partial(repair.pressed_build, repair.MODELS[model])
+    press.shadows(van.police, build, {way: (way, False) for way in ways}, folder)
+    for way in ways:
+        (folder / f"police_car_{way}.png").replace(folder / f"{model}_{way}.png")
+
+
 def rendered(model, step, ways, out, scale):
     """The whole picture of a step in each of these directions, as `van.render()` makes it, without the rest of what
     that writes."""
-    site.pose, site.between = AS_IT_IS["pose"], AS_IT_IS["between"]
-    site.worker = AS_IT_IS["worker"] if STEPS[step] is None else functools.partial(worker, STEPS[step])
+    held(step)
     scratch = out / "passes"
     scratch.mkdir(parents=True, exist_ok=True)
     (out / model / step).mkdir(parents=True, exist_ok=True)
@@ -257,8 +275,9 @@ def main():
     parser.add_argument("--view", action="append", choices=repair.PARKED, help="one direction (repeatable; all)")
     parser.add_argument("--step", action="append", choices=tuple(STEPS), help="one step (repeatable; all)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size it is rendered at (16)")
+    parser.add_argument("--shadow", action="store_true", help="write the long shadows instead of the pictures")
     options = parser.parse_args(given)
-    mail.sized()
+    press = mail.sized()
     car.set_up = mail.lined(car.set_up)
     car.lowest_row = site.lowest_row
     for step in filter(None, STEPS.values()):
@@ -267,9 +286,11 @@ def main():
         canvases = repair.MODELS[model].canvases
         ways = {way: canvases[way] for way in VIEWS[model] if way in (options.view or VIEWS[model])}
         for step in options.step or STEPS:
-            if ways:
+            if ways and options.shadow:
+                shadowed(press, model, step, ways, options.out.resolve())
+            elif ways:
                 rendered(model, step, ways, options.out.resolve(), options.scale)
-                print(f"{model} {step}: done", flush=True)
+            print(f"{model} {step}: done", flush=True)
 
 
 main()
