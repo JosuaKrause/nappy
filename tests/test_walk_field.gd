@@ -92,9 +92,10 @@ func _test_the_arrow_stays_on_the_stretch(t: TestRunner, map: CityMap) -> void:
 ## **A target is reached from the tiles within a tile of it**: the sweep's first tiles are those whose centre is
 ## within the target's touch reach plus one tile, so a target with no reach standing on a sidewalk is
 ## already reached (a distance of 0) from the sidewalk tiles either side of it, and one more tile
-## away is a step. Run on a map of nothing but streets, the case's own map, not the scene's.
+## away is a step. Run on a map of nothing but streets of square tiles (`Lattices.square_tiles()`), so a tile beside
+## is one tile of 32px away, the case's own map, not the scene's.
 func _test_a_target_is_reached_from_a_tile_beside_it(t: TestRunner) -> void:
-	var map := StreetMap.full()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var at := Vector2i(-1, -1)
 	for y in map.size_in_tiles().y:
 		for x in range(2, map.size_in_tiles().x - 2):

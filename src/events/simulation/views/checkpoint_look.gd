@@ -33,23 +33,36 @@ func _draw_its_guard(canvas: CanvasItem, at: Vector2, radius := 0.0) -> void:
 ## **A raised arm casts the 32px oval it has always cast, not the band its lowered body casts.** The
 ## lowered arm's shadow is its body's own capsule laid along the arm, across the carriageway; raised, the
 ## arm stands up beside its post and a band across the road under the empty carriageway would be a
-## shadow of nothing. The oval is the disc the boom's body was, at the body's reach, so the pole's
-## ground reads as before and the debug shadow layer (`shadow_outlines()`) agrees with what is drawn.
+## shadow of nothing. The oval is half the road its picture is drawn over
+## (`EventPictures.BOOM_DRAWN_OVER_ROAD`) in radius on every road, and lies on the road beside the post the
+## arm stands up at (`_ground_of_the_raised_arm()`); the debug shadow layer (`shadow_outlines()`) agrees
+## with what is drawn.
 func _is_a_raised_boom() -> bool:
 	return _look.picture() == EventDef.Look.CHECKPOINT_GATE and event.is_raised()
+
+## The ground a raised arm's shadow covers, round its own middle.
+func _raised_arm_shape() -> GroundShape:
+	return GroundShape.point(EventPictures.BOOM_DRAWN_OVER_ROAD * 0.5)
+
+## Where the middle of a raised arm's shadow lies from the gate's own point, which is the road's middle: at the
+## curb by the post the arm turns on, the pictures' near one.
+func _ground_of_the_raised_arm() -> Vector2:
+	var out := _body.obstructs_within() - EventPictures.BOOM_DRAWN_OVER_ROAD * 0.5
+	return Vector2(out, 0.0) if EventPictures.gate_runs_north_south(event.facing_now()) else Vector2(0.0, out)
 
 ## Overrides EventLook.shadow_outlines.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 	if not _is_a_raised_boom() or not _look.casts_a_shadow():
 		return super(origin)
-	var outlines: Array[PackedVector2Array] = [GroundShape.point(event.solid_reach()).shadow_outline(origin)]
+	var outlines: Array[PackedVector2Array] = [_raised_arm_shape().shadow_outline(
+			origin + _ground_of_the_raised_arm())]
 	return outlines
 
 ## Overrides EventLook.shadow_ovals.
 func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
 	if not _is_a_raised_boom() or not _look.casts_a_shadow():
 		return super(origin)
-	return GroundShape.point(event.solid_reach()).shadow_ovals(origin)
+	return _raised_arm_shape().shadow_ovals(origin + _ground_of_the_raised_arm())
 
 ## Overrides EventLook.shadow_polygons.
 func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
@@ -91,6 +104,11 @@ func _draw_checkpoint_hut(canvas: CanvasItem) -> void:
 ## it, the safe default), over whichever axis of road `facing_now()` says this door's street
 ## runs — `EventInstance.facing_now()` is the street's own along-axis here, not a direction this
 ## stationary body ever turns to face, see `facing_now()`'s own doc.
+##
+## **Fitted to its road**: the picture is drawn over a road of `EventPictures.BOOM_DRAWN_OVER_ROAD`,
+## and on a road of another width it is as much longer or shorter along its arm, its own size the
+## other way, so its posts land just outside the curbs and the arm crosses every lane of any road.
+## The road is the one its body spans (`BodySpec.Span.ROAD`: half the road either way).
 func _draw_checkpoint_gate(canvas: CanvasItem) -> void:
 	var raised := event.is_raised()
 	var runs_north_south := EventPictures.gate_runs_north_south(event.facing_now())
@@ -105,4 +123,6 @@ func _draw_checkpoint_gate(canvas: CanvasItem) -> void:
 				else EventPictures.BOOM_GATE_EW_LOWERED
 		anchor = EventPictures.BOOM_EW_ANCHOR
 	_draw_body_shadow(canvas)
-	_draw_at_anchor(canvas, picture, anchor)
+	var stretch := 2.0 * _body.obstructs_within() / EventPictures.BOOM_DRAWN_OVER_ROAD
+	var scale := Vector2(stretch, 1.0) if runs_north_south else Vector2(1.0, stretch)
+	_drawer.paint(canvas, picture, Rect2(-anchor * scale, EventPictures.native_size(picture) * scale))

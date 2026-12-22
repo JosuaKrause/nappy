@@ -43,8 +43,8 @@ func _test_the_props_stand_a_relocated_tree(t: TestRunner) -> void:
 	if not _errors(built).is_empty():
 		t.check(false, "opposite-curb tree recipe constructs: %s" % [built.errors])
 		return
-	var source := Vector2i(50, 74)
-	var destination := Vector2i(50, 71)
+	var source := Vector2i(65, 84)
+	var destination := Vector2i(65, 81)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -103,7 +103,9 @@ func _test_a_street_tree_with_an_emptied_pit_is_hidden(t: TestRunner) -> void:
 
 func _test_the_bounded_context(t: TestRunner) -> void:
 	var input := _recipe()
-	input.extent = {"scope": "bounded", "bounds": [112, 0, 34, 56]}
+	input.extent = {"scope": "bounded", "bounds": [136, 0, 41, 64]}
+	# The dead end the hall's example pins, so a building adjoins the hall in this city too.
+	input.city.dead_ends = [{"segment": [8, 1, 0], "end": "a"}]
 	var bounded := RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(bounded).is_empty(), "bounded context retains whole footprints: %s" % [bounded.errors])
 	if not _errors(bounded).is_empty():
@@ -143,7 +145,7 @@ func _test_the_examples(t: TestRunner) -> void:
 		city.schedule_scenery(SceneryGround.Mode.ONE, true)
 		t.add_child(city)
 		RunCity.build(city, run, map)
-		var wall_tile := Vector2i(118 if side == "hall" else 132, 14)
+		var wall_tile := Vector2i(143 if side == "hall" else 160, 16)
 		var found := false
 		for building in city.buildings():
 			if building.lot_rect().position != wall_tile:
@@ -213,13 +215,13 @@ func _test_the_days_preparation_keeps_the_manual_ground(t: TestRunner,
 	city.free()
 
 ## Authored values are construction inputs, not a visual override applied after construction.
-## The day-7 rear lot touches the two-column front lot: making its wall four rows high makes the
+## The day-7 rear lot touches the three-column front lot: making its wall four rows high makes the
 ## live front roof extend four rows to meet it.
 func _test_authored_building_values_drive_live_joins(t: TestRunner,
 		day_seven: Dictionary) -> void:
 	var edited := day_seven.duplicate(true)
-	var back_lot := Rect2i(90, 56, 2, 6)
-	var front_lot := Rect2i(90, 62, 2, 8)
+	var back_lot := Rect2i(109, 64, 3, 6)
+	var front_lot := Rect2i(109, 70, 3, 10)
 	for spec: Dictionary in edited.stretch.buildings:
 		if SceneRecipe.rect(spec.lot) == back_lot:
 			spec.height = 4
@@ -244,7 +246,7 @@ func _test_authored_building_values_drive_live_joins(t: TestRunner,
 			FrontReads.watch(front, library)
 			await UI.frames(t, 2)
 			var drawn_extension := FrontReads.look(front).roof_extension()
-			var expected_extension: Array[int] = [4, 4]
+			var expected_extension: Array[int] = [4, 4, 4]
 			t.check(back.wall_tiles() == 4 and drawn_extension == expected_extension,
 					"the front roof reaches the edited rear wall: %s" % [drawn_extension])
 		city.free()
@@ -256,8 +258,8 @@ func _test_authored_building_values_drive_live_joins(t: TestRunner,
 func _test_authored_partial_courtyard_controls_live_tint(t: TestRunner) -> void:
 	var courtyard_data: Dictionary = SceneRecipe.load_file(PARTIAL_COURTYARD_SCENE, Lattices.game()).data
 	var edited := courtyard_data.duplicate(true)
-	var tint_source_lot := Rect2i(118, 34, 13, 4)
-	var visible_sibling_lot := Rect2i(132, 34, 8, 4)
+	var tint_source_lot := Rect2i(143, 38, 16, 5)
+	var visible_sibling_lot := Rect2i(160, 38, 10, 5)
 	var authored_variant := 123456789
 	var sibling_variant := -1
 	for spec: Dictionary in edited.stretch.buildings:

@@ -598,7 +598,7 @@ func _test_the_clock_is_handed_the_route_of_a_day_that_walks_one(t: TestRunner) 
 	for day: int in [1, 2, 3]:
 		var spec := DaySpec.for_day(day, 210.0)
 		# The tile of (100, 200), where the rig's day puts her down.
-		var route := _InAPlaceOffTheDoorstep.new(Vector2i(3, 6))
+		var route := _InAPlaceOffTheDoorstep.new(Lattices.game().grid().tile_at(Vector2(100.0, 200.0)))
 		var rig := _start_rig(t, spec, false, null, route)
 		_start(rig["director"], spec)
 		var clock: DayController = rig["clock"]

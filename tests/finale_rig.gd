@@ -185,12 +185,12 @@ const STOP_CROSSED_SEED := 4243
 ## and does not leave the case passing on a city that no longer asks anything.
 ## - a leg to the exit crossing a stop the chain has already left: `4243`;
 ## - a leg crossing a park of the other chain (`339462`) or one that is a stop of neither (`352171`);
-## - a leg crossing a stop of its own chain it has not reached yet (`338610`).
+## - a leg crossing a stop of its own chain it has not reached yet (`338799`).
 const _SITUATIONS := {
 	STOP_CROSSED_SEED: "left",
 	339462: "other",
 	352171: "neither",
-	338610: "ahead",
+	338799: "ahead",
 }
 
 ## *"A route shouldn't go through it in the first place"* (inbox #2390 in jolly-otter), the escape's
@@ -1516,7 +1516,7 @@ const ESCAPE_ROWS := ["military_convoy", "abduction", "roadblock", "finale_explo
 
 ## **An alley's mouth wall fits the mouth**, on a day and in the escape: the widest row whose body
 ## is no wider than the alley (`SealPlanner.plan_day()` picks it). A day's soft rows always
-## fitted; the escape's own list is street seals sized for a 192px street, and the widest of them
+## fitted; the escape's own list is seals sized for a whole street, and the widest of them
 ## stood across a 64px alley and two tiles into the buildings either side, over their roofs.
 ## *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for example")* Asked of every alley-mouth wall
 ## the escape's plans stand, by its body: nothing of it reaches a building tile.

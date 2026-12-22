@@ -83,7 +83,7 @@ func run(t: TestRunner) -> void:
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"home street cannot become an authored dead end")
 	city.erase("dead_ends")
-	input.extent = {"scope": "bounded", "bounds": [112, 0, 34, 56]}
+	input.extent = {"scope": "bounded", "bounds": [136, 0, 41, 64]}
 	input.anchors = {"door": "power_station_door"}
 	var bounded := RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(bounded).is_empty(), "bounded context retains whole footprints: %s" % [bounded.errors])
@@ -125,12 +125,12 @@ func _test_station_pins(t: TestRunner) -> void:
 	input.city.power_station.door_block = [7, 1]
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"a door outside the station pair is refused without choosing another door")
-	input.city.power_station = {"blocks": [2, 1, 2, 1], "door_block": [2, 1]}
+	input.city.power_station = {"blocks": [1, 2, 2, 1], "door_block": [1, 2]}
 	accepted = RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(accepted).is_empty(), "eligible authored pair overrides industrial preference: %s" % [accepted.errors])
 	if _errors(accepted).is_empty():
 		var map: CityMap = accepted.map
-		t.check(map.power_station_blocks() == Rect2i(2, 1, 2, 1),
+		t.check(map.power_station_blocks() == Rect2i(1, 2, 2, 1),
 				"explicit station footprint survives candidate ranking")
 
 func _test_fixture(t: TestRunner) -> void:
