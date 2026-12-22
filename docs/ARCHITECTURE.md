@@ -535,7 +535,8 @@ src/
 	                         boundary's structures as their strongest
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
-	                         every picture (each a region of the baked `events` page) and the
+	                         every picture (each a region of the baked `events` page, the men drawn
+	                         from a model on the `men` page beside it) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
@@ -734,7 +735,8 @@ src/
 	ground_shadow.gd      one object's shadow, its ovals or the long shadow rendered from its model,
 	                      drawn from the shadow page on the shadow layer, a child of the object
 	modelled_figure.gd    somebody drawn from a model (`ModelledFigure`): which picture of him his pose,
-	                      his way and the ground he covered come to, and the long shadow of it
+	                      his way and the ground he covered come to, how far from where he is it
+	                      belongs, and the long shadow of it
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
 	                      (the ground, the posts, the day's closures, soft seals, bodies and the lanes
@@ -893,6 +895,9 @@ src/
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
 	                       covered, the bob on the same steps, and the redraw key of both; the
 	                       crowd's cars, the police car and the stroller take theirs from it
+	drawn_step.gd         how far somebody drawn from a model has walked in the frame that is drawn,
+	                       between their last two ticks: the parents, the crowd's walkers, the park's
+	                       leavers, the cordon's officers and the men who come after her step by it
 	stride.gd             one gait of a figure drawn from a model, as pictures: how many, the ground its
 	                       two steps cover, which picture shows, and how far off it belongs; the
 	                       parents, the crowd's walkers and the modelled men each hand their own
