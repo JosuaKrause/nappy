@@ -13,7 +13,7 @@ and the stone is wet wherever water or splash was drawn, and dries (`SeaWallWate
 
 **Source revision.** The 20 s clips and the measurements: 534f83af98af0ce06121b544a5be118b057ac40f. The left half of the comparison: 610f8c10f6a505e4b957140788528cd54af5a018
 (`refs/pull/2558/head`), the right half: c322b6e31aa779ff35b5f952c9e94109028119be. The darknesses: 5d91c9f4182aa36fa9b6649aeb025db6b4ad7c0a with `WET_DARKNESS` changed. All but the left half are
-on the branch `fix-calm-osprey-wet-wherever-water-was`, under `refs/pull/N/head` of its pull request. Godot 4.7.2.
+on the branch `fix-calm-osprey-wet-wherever-water-was`, under `refs/pull/2576/head`. Godot 4.7.2.
 
 **Command.** The game, through Godot's movie writer, so that every version shows the same moments:
 `godot --path . --resolution 1280x720 --write-movie <folder>/f.png --fixed-fps 60 -- --player-view --no-save --seed 4242
