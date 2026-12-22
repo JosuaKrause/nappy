@@ -2847,8 +2847,10 @@ func _military_convoy() -> EventDef:
 	# are this row too, handed to the director by its plan (`DaySpec.hands_the_director()`).
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 1)
-	# **Thought**: none: it drives, and its horn and the mark over her warn of it, as every vehicle's do.
-	row.thought(ThoughtSpec.none())
+	# **Thought**: keep away only: never timed and never crossed for (inbox #2066 in velvet-kestrel). The one row that
+	# drives and raises one: its horn and the mark over her speak to whoever stands in the road, and the column's rumble
+	# reaches her on the sidewalk, where walking off from it is all she can do.
+	row.thought(ThoughtSpec.to_avoid().called(&"convoy"))
 	return row.build()
 
 ## The widest hard seal: placed every morning from act IV on across a street off the day's route

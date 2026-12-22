@@ -461,8 +461,12 @@ func _give_way(delta: float) -> void:
 		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `Tuning.CAR_BRAKE` does instead.
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
 	wanted = minf(wanted, _following_speed())
-	# A stop line short of her still stops it there; one further on than she is does not.
-	var line_before := minf(to_line, _lane.junction_hold())
+	# A stop line short of her still stops it there; one further on than she is does not, nor one past the place its turn
+	# takes it off its line, which it never comes to.
+	var turns_off_in := INF
+	if _mover.is_turning():
+		turns_off_in = 0.0 if _lane.is_in_the_arc() else _lane.turn_run_up()
+	var line_before := minf(to_line if to_line <= turns_off_in else INF, _lane.junction_hold())
 	var past_her := 0.0 if _stops_for_her_step and line_before >= _road_to_her else _past_her
 	var stands_at_once := past_her == 0.0 and _mover.speed() <= CRAWLS_AT + 1.0
 	wanted = minf(wanted, past_her)

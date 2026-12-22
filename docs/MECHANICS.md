@@ -604,7 +604,8 @@ check (`MoveProposal`).
 moved into whom and on the sidewalk's edge as on the road. Her whole ground counts, the stroller included, and
 the vehicle's own, turned the way it points. Touching it is harmless in two cases: it stands, or it is its back
 she touches; there it stops her as a wall does. **A vehicle that stands does not set off while she touches it or stands
-where it would touch her.** It is one rule for every vehicle that drives, the traffic, the police car, the fire engine, the
+where it would touch her**, nor while she is walking into its front or its side within the next 0.6 s
+(`VehicleTouch.SEES_HER_COME`), so she never walks into a car that has only just begun to move. It is one rule for every vehicle that drives, the traffic, the police car, the fire engine, the
 unmarked van and the army trucks (`VehicleTouch`; inbox #2575 in frosty-elk, inbox #2583 in plush-magpie). The
 cyclist has his own.
 

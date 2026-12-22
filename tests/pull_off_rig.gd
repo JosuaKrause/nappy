@@ -116,8 +116,10 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			at["on the road"] = Tile.is_road(map.tile_type_at_world(her.global_position))
 			var wish := CrosswalkWish.new(map)
 			wish.follow(0.0, her.global_position, Vector2.ZERO)
+			# The side street has a crosswalk on either side of this road, and the turn goes over the one at the car's own kerb.
+			var across := her.global_position.x if vertical else her.global_position.y
 			at["on the crosswalk it turns onto"] = way == Way.INTO_A_SIDE_STREET and wish.is_stepping_out(not vertical) \
-					and wish.beside(not vertical) != Vector2.INF
+					and wish.beside(not vertical) != Vector2.INF and (across - street.middle_px(3)) * to_middle < 0.0
 			_let_go(car, lattice, vertical, lane, way, -to_middle)
 			crowd.use_player(her)
 			return false

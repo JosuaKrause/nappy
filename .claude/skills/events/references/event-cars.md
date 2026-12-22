@@ -37,7 +37,8 @@ blocks away and inside junctions, for as long as she is on any crosswalk of it.
   lane within its warning, so every strike comes after a whole horn (`Tuning.car_horn_time()`) of warning or from
   her stepping into a moving car's path — the crowd car's contract, the carriageway and the horn,
   which is the one it keeps instead of a telegraph (**crowd-traffic**, "The traffic fairness
-  contract").
+  contract"). **It stands too while she walks into its front or its side** within the next 0.6 s
+  (`EventCarDriving._she_walks_into_it()`, `VehicleTouch.SEES_HER_COME`), wherever its own way goes.
 - **A car created in her lane must not drive off at her.** Just out of sight on any street is
   nearer her than a fast car's warning reaches her — the fire engine's warning, in seconds of
   its travel past a touch that counts its body and hers, reaches further than the view's half

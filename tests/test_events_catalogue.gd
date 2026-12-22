@@ -1255,9 +1255,16 @@ func _test_a_harmless_row_has_a_solid_body(t: TestRunner) -> void:
 ## **A row that pursues her, drives, ends the day, inspects her or is a boom declares none**: each has a warning or a
 ## thought of its own, and a thought of the thing seen about it would be a second one. `SeenThings` asks no
 ## such question: the declaration is the whole answer.
+##
+## **But for the army truck**, which drives and is a thing to avoid: its horn warns whoever stands in the road, and what
+## she sees and has to act on is the column's rumble, which reaches her on the sidewalk.
 func _test_a_row_with_a_warning_of_its_own_declares_no_thought(t: TestRunner) -> void:
 	var checked := 0
 	for def in _every_row_and_copy():
+		if def.id() == "military_convoy":
+			t.check(def.drives() and def.thought().is_to_avoid() and not def.thought().may_be_crossed_for(),
+					"the army truck drives and is a thing to avoid, never crossed for")
+			continue
 		if def.pursues() or def.drives() or def.ends_the_day() or def.detains_again() or def.is_a_boom():
 			checked += 1
 			t.check(not def.thought().raises(), "'%s' has a warning of its own and raises no thought" % def.id())

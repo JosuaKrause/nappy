@@ -20,7 +20,9 @@ extends RefCounted
 ##   her a lane, *fine, quiet*.
 ## - **None** (`none()`): the row is offered in no case, whatever its field and its place: a figure who
 ##   makes no noise and is no obstacle is neither to avoid nor to point at, a thing that has a thought
-##   of its own (a chase, a boom, a hut) needs no other, and a thing that is no lesson raises none.
+##   of its own (a chase, a boom, a hut) needs no other, and a thing that is no lesson raises none. **Nor does a car that
+##   drives**, whose horn is its warning, but for the army truck: the horn speaks to somebody in the road, and the
+##   column is loud enough to keep off on the sidewalk.
 ##
 ## **A row declares one** (`EventDef.validate()` refuses a row that does not), and `undeclared()` is
 ## only what a draft holds until its row says: it raises nothing.

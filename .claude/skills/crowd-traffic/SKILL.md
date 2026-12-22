@@ -66,7 +66,9 @@ size:
 - **The back is the rear end alone**, a part of her whose middle is behind it: there, and on a vehicle that stands, she is
   stopped and nothing else happens.
 - **A vehicle that stands does not set off while she touches it or stands where it would touch her**, for as long as she
-  is there (`CarStrategy._stand_for_her()`, `EventCarDriving.check()`); nor does a car turn round on the spot where it
+  is there (`CarStrategy._stand_for_her()`, `EventCarDriving.check()`), **nor while she walks into its front or its side
+  within the next 0.6 s** (`VehicleTouch.she_walks_into_it()`, `SEES_HER_COME`): asked only of where she is, it is free to
+  go with her a step away and she touches the side of a car that has just begun to move; nor does a car turn round on the spot where it
   would slide onto her (`_would_slide_over_her()`).
 
 **So never write a second box, half width or speed floor for a strike**, and never an exception for the sidewalk: the
