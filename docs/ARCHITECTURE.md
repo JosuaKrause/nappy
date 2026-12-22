@@ -1077,7 +1077,7 @@ build: `OS.is_debug_build()` is `false` for an exported release template, so non
 furniture, nor the snapshot key `DebugReadout` reads directly, is reachable from a public build's
 command line, which a visitor has no way to set regardless. `--start-escape` takes an optional value — `stairwell:left`,
 `stairwell:right`, `lobby`, `basement` or `floor:1` — that teleports straight to that
-part of the escape scene's one building-wide map instead of starting at her own door on the third
+part of the escape scene's one building-wide map instead of starting at her own door on the top
 floor, or `city`, which is the one value that is not a part of the building: it boots the escape's
 second section on its own, with no building built at all. `main._escape_part_for()` maps the word
 onto a building part's name, with the command line taken out of it; the real `main` booted on each word is what shows she lands on ground she can stand on.

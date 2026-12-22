@@ -3502,8 +3502,8 @@ func _masked_pursuer() -> EventDef:
 	# How she and he fare on the escape as built is measured, not derived
 	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
 	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds
-	# the ends of it: a walker is caught on every line down, a runner who is off within 0.6s of coming
-	# out clears him on every one by more than 40px, and standing in the doorway is caught.
+	# the ends of it: a walker is caught on every line down, a runner who is off 0.2s after
+	# the door's picture is there gets through on every one, and standing in the doorway is caught.
 	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
 	# **Thought**: it chases her and has its own warning (inbox #2066 in velvet-kestrel).

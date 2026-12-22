@@ -8,13 +8,15 @@ s=s.replace('''func _physics_process(_delta: float) -> void:
 ''','''var _t := 0.0
 var _waited := 0.0
 var _peak := 0.0
+var _level := 0.0
 var _lines := ""
 func _physics_process(_delta: float) -> void:
 	if _done or not _day or not _day.is_running():
 		return
 	_t += _delta
 	var baby: Baby = _player.get_node("Baby")
-	_peak = maxf(_peak, baby.excitement_level())
+	_level = baby.excitement_level()
+	_peak = maxf(_peak, _level)
 	var here := _player.global_position
 	var wait_leg := int(OS.get_environment("WAIT_LEG")) if OS.get_environment("WAIT_LEG") != "" else 99
 	if _leg == wait_leg and _point >= 3 and _waited < float(OS.get_environment("WAIT")):
@@ -33,7 +35,7 @@ s=s.replace('''	_done = true
 	_release()
 ''','''	_done = true
 	_release()
-	print("BASE style=%s wait=%s@%s | %s at %.1f meter %.1f peak %.1f |%s" % [OS.get_environment("STYLE"), OS.get_environment("WAIT"), OS.get_environment("WAIT_LEG"), GameEnums.DayResult.keys()[result], _t, (_player.get_node("Baby") as Baby).excitement_level(), _peak, _lines])
+	print("BASE style=%s wait=%s@%s | %s at %.1f meter %.1f peak %.1f |%s" % [OS.get_environment("STYLE"), OS.get_environment("WAIT"), OS.get_environment("WAIT_LEG"), GameEnums.DayResult.keys()[result], _t, _level, _peak, _lines])
 	get_tree().quit()
 ''',1)
 open(p,'w').write(s)
