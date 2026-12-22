@@ -50,6 +50,11 @@ const _SCRATCH_SAVE := "user://test_main_scratch.json"
 const _SCALE := 4.0
 ## The factor day 1's opening shot is played at when a check waits for its end.
 const _SHOT_SCALE := 2.0
+## How long the title waits before its press, in seconds, in the check that reads the pan's cars: the
+## traffic of dawn itself, of a press at once, and of a player who reads the title first.
+const _TITLE_WAITS: Array[float] = [0.0, 0.4, 3.0, 20.0]
+## The factor that check plays the pan at.
+const _PAN_SCALE := 4.0
 var _save := GameSave.new(_SCRATCH_SAVE)
 
 ## A map source that records what it is asked and hands back the cache's city of that seed, the
@@ -563,6 +568,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t)
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
 	await _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t)
+	await _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t)
 	await _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t)
 	await _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t)
 	await _test_a_session_on_one_booted_game(t)
@@ -1352,7 +1358,8 @@ func _room_of(figure: ParkFigure) -> Rect2:
 ## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
 ## on real physics frames: every frame the cars of the crowd are read against the picture the shot
 ## ends on and the one the shot's camera shows. From the frame the home picture comes into view to
-## the hand-over no car stands in both, no car appears or vanishes in view on the way, and the
+## the hand-over no car stands in both, no car appears or vanishes in view on the way (that cars are in view
+## for most of it is the case below), and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
 ## the world and drawn on the first frame, through the shot, and out of it a few frames after the
 ## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
@@ -1386,12 +1393,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var home_in_view := false
 	var appeared := 0
 	var vanished := 0
-	var most_in_view := 0
-	var frames := 0
-	var frames_with_a_car := 0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
-	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
 	var limit := 30 * 12
 	while is_instance_valid(shot) and shot.is_running() and limit > 0:
 		limit -= 1
@@ -1421,16 +1424,9 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 				last_in_view[id] = now[id]
 				if home_in_view and home.grow(20.0).has_point(now[id] as Vector2):
 					in_home_picture += 1
-		most_in_view = maxi(most_in_view, last_in_view.size())
-		frames += 1
-		if frames > rest_frames and not last_in_view.is_empty():
-			frames_with_a_car += 1
 		if is_instance_valid(fade):
 			fade_cover = (fade.get_node("Cover") as ColorRect).color.a
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
-	var share := float(frames_with_a_car) / float(maxi(frames - rest_frames, 1))
-	t.check(share >= 0.5, "a car is in view for most of the pan (%.2f of its frames, up to %d at once)"
-			% [share, most_in_view])
 	t.check(in_home_picture == 0,
 			"no car stands in the home block's picture from when it comes into view to the hand-over (%d car-frames)"
 			% in_home_picture)
@@ -1479,6 +1475,72 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			% in_her_picture)
 	booted.free_all()
 	seat.end()
+
+## **A car is in view for most of the opening shot's pan, however long the title waited before its
+## press**: where the day's own cars are when the shot begins decides which spots the pan's cars find
+## free, so the share is read after each of `_TITLE_WAITS`.
+##
+## **The wait is the game's clock and not the machine's.** A boot and a title's fade take as many
+## physics ticks as the wall clock gives them, so a crowd left running under them has driven a
+## different way on every run: the crowd takes no tick from its making until the shot is put up, nor
+## the city from the end of its boot, which is held still (`Boot.until_booted()`), and the wait is the
+## crowd's own tick (`Crowd.step()`), asked for as many times as the wait has ticks. The crowd's box
+## follows what the shot's camera shows (`CameraFocus`), which the engine draws between two ticks, so
+## that camera is drawn on its ticks here. Every run then counts the same cars, whatever else the
+## machine does. The engine gives the ticks faster than real time, a tick's length unchanged.
+func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: TestRunner) -> void:
+	var ticks := Engine.physics_ticks_per_second
+	var clock := Engine.time_scale
+	var stands := func(node: Node) -> void:
+		if node is Crowd:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	for wait in _TITLE_WAITS:
+		var seat := Seat.new(t)
+		t.get_tree().node_added.connect(stands)
+		var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, true,
+				MapCache.source())
+		var main := booted.main
+		t.get_tree().node_added.disconnect(stands)
+		var city := Boot.city(main)
+		var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
+		var runs := city.process_mode
+		city.process_mode = Node.PROCESS_MODE_DISABLED
+		for _tick in roundi(wait * float(ticks)):
+			crowd.step(1.0 / float(ticks))
+		main.child_entered_tree.connect(func(child: Node) -> void:
+				if child is OpeningShot:
+					city.process_mode = runs
+					crowd.process_mode = Node.PROCESS_MODE_INHERIT)
+		Engine.physics_ticks_per_second = roundi(float(ticks) * _PAN_SCALE)
+		Engine.time_scale = clock * _PAN_SCALE
+		await Boot.press_title(t, main, "Tap", true)
+		var shot := main.find_children("*", "OpeningShot", false, false)[0] as OpeningShot
+		# Set while the camera still rests on the park, so before anything has read it moving.
+		shot.camera().physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		var pan_ticks := 0
+		var with_a_car := 0
+		var at_once := 0
+		var rest := shot.camera().get_screen_center_position()
+		while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
+			var looks_at := shot.camera().get_screen_center_position()
+			if looks_at != rest:
+				var view := Rect2(looks_at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
+				var in_view := 0
+				for agent in crowd.agents():
+					if agent.lane().kind() == CrowdAgent.Kind.CAR and view.has_point(agent.position):
+						in_view += 1
+				pan_ticks += 1
+				with_a_car += int(in_view > 0)
+				at_once = maxi(at_once, in_view)
+			await t.get_tree().physics_frame
+		Engine.physics_ticks_per_second = ticks
+		Engine.time_scale = clock
+		var share := float(with_a_car) / float(maxi(pan_ticks, 1))
+		t.check(pan_ticks >= roundi(OpeningShot.TRAVEL_SECONDS * float(ticks)) - 2 and share >= 0.5,
+				"a car is in view for most of the pan after %.1f s of title (%.2f of its %d ticks, up to %d at once)"
+				% [wait, share, pan_ticks, at_once])
+		booted.free_all()
+		seat.end()
 
 ## The squirrels of `events` standing in `park`.
 func _squirrels_in(events: EventManager, park: Rect2) -> Array[EventInstance]:

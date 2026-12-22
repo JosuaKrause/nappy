@@ -1,6 +1,6 @@
 # snowy-ferret — The two shares are settings, and she walks by the share of speeds · 2026-12-21
 
-Step 1 of the signed plan (`docs/todo/2026-12-21-snowy-ferret/plan.md`), pull request #2533, on the new streets of #2511. The player's words are the plan's: speeds with their vertical axis shrunk as one general transformation (inbox #2502 in spry-lynx), and settings to try by playing (inbox #2514 in olive-hawk).
+Step 1 of the signed plan (`docs/todo/2026-12-21-snowy-ferret/plan.md`), pull request #2533, on the new streets of #2511. The player's words are the plan's: speeds with their vertical axis shrunk as one general transformation (inbox #2502 in spry-lynx), and settings to try by playing (inbox #2514 in olive-hawk). **It ships at 1 and 1**: the player played it, wants a block to take as long up the screen as across it, and wants the setting in to change it by (inbox #2565 and #2566 in fluffy-koala).
 
 ## What was built
 
@@ -13,7 +13,7 @@ Step 1 of the signed plan (`docs/todo/2026-12-21-snowy-ferret/plan.md`), pull re
 
 ## Measured
 
-`tests/probes/snowy_ferret_same_days.gd` plays days 4 and 9 of two cities for 900 ticks each, and day 4 again without `--invincible` until the baby cries at tick 761, and digests her place and speed, both meters and every mover on every tick. Two runs on this branch and two on #2511's head (5b5e6f784, with #2536 in it) print the same digests, that of her step's picture among them, and so they do again with the walk in 32 pictures (#2535) on both: #2511's head with #2536's (7696f0a94) merged into it. With the cost of a run halved the third play differs from its first run on, and the two with `--invincible`, which freezes the excitement meter, do not.
+`tests/probes/snowy_ferret_same_days.gd` plays days 4 and 9 of two cities for 900 ticks each, and day 4 again without `--invincible` until the baby cries at tick 761, and digests her place and speed, both meters and every mover on every tick. With `main` at b16e71b8c merged in, this branch and that `main` print the same 29 lines, the digest of her step's picture among them; both have the parents' walk in 32 pictures. Before those pictures came in, two runs on this branch and two on #2511's head (5b5e6f784) agreed the same way; the digests of her step from then are not those of today, since the pictures are others. With the cost of a run halved the third play differs from its first run on, and the two with `--invincible`, which freezes the excitement meter, do not.
 
 ## Tried and rejected
 

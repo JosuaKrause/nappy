@@ -942,9 +942,14 @@ once it is past — the same sidestep a bump gives it, aimed at a lane rather th
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway
 and the carriageway still open, which is the whole difference between a body and a seal.
-A precinct is one footway six lanes wide: a body in some of its lanes is stepped round, and whatever
-leaves no way past, one body across all six lanes or several in neighbouring rows that no lane runs
-through, is a wall the walker turns round in front of. A car has
+A precinct is one footway as wide as its street, a lane to every tile across it: a body in some of its
+lanes is stepped round, and whatever leaves no way past, one body across all of them or several in
+neighbouring rows that no lane runs through, is a wall the walker turns round in front of. **A walker
+leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
+before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to
+it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`), and nobody is put down on a middle lane there on
+the way out.
+A car has
 one lane per direction and the oncoming one is not an option, so a body on its own lane tile shuts
 that direction to it and it turns at the last junction; a car already past the last junction stops
 behind the body the way it stops behind a queue, and the oncoming lane keeps flowing.
@@ -1053,22 +1058,29 @@ opens it), with no flag.
 - **Cars drive the pan for most of its travel, and none is in the home block's picture from the
   moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
   the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
-  outruns traffic (it moves at about 450px/s, the fastest car at 185), so a car is in it for a second
-  or less: the morning's own density leaves most of the pan with none. So the shot supplies cars.
+  outruns traffic (the whole way in five seconds, about three times as fast as the fastest car), so a
+  car is in it for a second or so: the morning's own density leaves most of the pan with none. So the shot supplies cars.
   **Seated**: before the first frame `OpeningShot.PAN_CARS` cars are placed on the streets of the
   box (`Crowd.seat_cars_for_the_shot()`), each rolled again until `OpeningShot.suits_a_car()` takes
   it: driving straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) at its own second across
   the first `CAR_SEATING_SPAN` seconds, its road does not lead to the picture in the time left, and
-  the patch below never parks it before the view has it. **Kept coming**: each tick the crowd lets go
-  of one seated car that nobody sees and will not see within two seconds, and seats a fresh one
-  out of sight (`CAR_UNSEEN_ROOM` outside the view) where it will be in view within two seconds
-  (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
+  the patch below never parks it before the view has it. A roll is drawn along the stretch of its
+  street the rolled car is in the view from at its second (`CrowdField.seat_within()`: the view's own
+  length, moved back by what the car drives until then), so a few rolls find a spot however long the
+  blocks are. **Kept coming**: each tick the crowd looks
+  for one new place, for one seated car that nobody sees and will not see within two seconds: out of
+  sight (`CAR_UNSEEN_ROOM` outside the view) and where a car will be in view within two seconds. Found,
+  the old car goes and a fresh one is seated there; not found, that was the tick's one look all the
+  same, since a look costs a tick the most when every roll is refused, which is nearly always while
+  the view closes on her home (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
   within three car gaps of another car in its lane is refused, so the next resolve moves nothing a
   player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
-  view, grown by what the fastest car covers in the time left and `CAR_PATCH_ROOM`
-  (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
+  view, and every place a car could drive to it from in the time left, at the fastest a car goes and
+  with `CAR_PATCH_ROOM` over (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
   (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
-  of sight of the box's own centre, so the box moves first): the patch shrinks to the picture as the
+  of sight of the box's own centre, so the box moves first). That drive is measured by road, across and
+  then along (`HeldGround`), so a street the view travels a block or two aside from her home keeps its
+  cars, which have the corner to go round. The patch shrinks to the picture as the
   hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
   it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
   view is left driving, so nothing appears or vanishes in view.
