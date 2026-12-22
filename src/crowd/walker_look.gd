@@ -17,6 +17,8 @@ const IDLE_SPEED := 5.0
 
 ## The person drawn: the walk they keep and how far into it they are.
 var _figure := WalkerFigure.new()
+## Whether they are drawn walking or standing, as `picture()` last answered, which every tick asks.
+var _walking := false
 
 ## Overrides AgentLook.dress.
 func dress(roll: int) -> void:
@@ -36,27 +38,23 @@ func restart() -> void:
 ##
 ## Overrides AgentLook.advance.
 func advance(moving: Vector2, delta: float) -> void:
-	_figure.cover(heading_at(moving) * delta)
+	_figure.cover(_agent.steering_added_to(moving) * delta)
 
 ## A walker walks in more pictures than there are ticks to show them (`WalkerFigure.FRAMES`).
 ##
 ## Overrides AgentLook.changes_between_ticks.
 func changes_between_ticks(moving: Vector2) -> bool:
-	return _walks(moving)
+	return moving.length() > IDLE_SPEED
 
 ## Overrides AgentLook.show_between_ticks.
 func show_between_ticks(into_the_tick: float) -> void:
 	_figure.show_between_ticks(into_the_tick)
 
-## Whether somebody going at `along` is walking, rather than held where they are.
-func _walks(along: Vector2) -> bool:
-	return along.length() > IDLE_SPEED
-
 ## The frame to draw at `along`, a `velocity()` the caller already holds: the walk's own while it
 ## moves, and both feet down once it has stopped *(PLAYTEST-65: "when stopping movement the animation
 ## should always go to the together frame")*.
 func frame_at(along: Vector2) -> int:
-	return _figure.walking_frame() if _walks(along) else WalkerFigure.STANDING
+	return WalkerFigure.STANDING if along.length() <= IDLE_SPEED else _figure.walking_frame()
 
 ## The walker's heading this frame, for `along`, a `velocity()` the caller already holds: its
 ## along-lane velocity plus whatever its steering is doing across the lane right now, which swings a
@@ -71,13 +69,15 @@ func heading_at(along: Vector2) -> Vector2:
 ## What the walker draws at `moving`, its `velocity()`: the sector, advanced from the heading and
 ## held through the boundary and the idle speed, the mirror, and the frame of the walk. One
 ## `velocity()` serves the frame and the sector, since nothing between them moves it, and
-## `draw_body()` draws exactly what this answers. A placement leaves no cross-lane steering running, so the heading is
+## `draw_body()` and `cast_on()` draw what this last answered, the walk brought on to where it is shown
+## (`show_between_ticks()`). A placement leaves no cross-lane steering running, so the heading is
 ## exactly along the new lane axis, a sector centre 45 degrees clear of its neighbours and twice the
 ## hold's reach, and the ordinary update replaces the sector drawn before with no reset.
 ##
 ## Overrides AgentLook.picture.
 func picture(moving: Vector2) -> Vector3i:
 	var third := frame_at(moving)
+	_walking = third != WalkerFigure.STANDING
 	view = EightDirection.update(view, heading_at(moving), IDLE_SPEED)
 	return Vector3i(view, 1 if flipped() else 0, third)
 
@@ -95,10 +95,11 @@ func palette() -> Array:
 
 ## Overrides AgentLook.draw_body.
 func draw_body(canvas: CanvasItem) -> void:
-	var drawn := picture(_agent.velocity())
-	_figure.draw_on(canvas, _agent.picture_region, drawn.x, drawn.z, _agent.clothing_colour())
+	_figure.draw_on(canvas, _agent.picture_region, view, _frame(), _agent.clothing_colour())
 
 ## Overrides AgentLook.cast_on.
 func cast_on(shadow: GroundShadow) -> void:
-	var drawn := picture(_agent.velocity())
-	_figure.cast_on(shadow, drawn.x, drawn.z)
+	_figure.cast_on(shadow, view, _frame())
+
+func _frame() -> int:
+	return _figure.walking_frame() if _walking else WalkerFigure.STANDING

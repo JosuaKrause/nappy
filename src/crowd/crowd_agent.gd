@@ -89,7 +89,7 @@ var _was_marked := false
 ## True while what this agent shows is not being kept current because none of it can be on the
 ## screen (`CrowdView.drawn_box()`), so the first frame it is back in the box redraws it whatever the key says.
 var _picture_is_stale := false
-## Whether what this agent shows changes between two ticks and some of it can be on the screen, so that
+## Whether what this agent shows changes between two ticks and some of it may be seen, so that
 ## `_process()` draws it anew in every drawn frame (`AgentLook.changes_between_ticks()`).
 var _drawn_every_frame := false
 
@@ -160,15 +160,18 @@ func end_the_frame(delta: float) -> bool:
 	# (`CrowdView.drawn_box()`) redraws it from what it is now, caret included, which is before the
 	# margin has let any of it onto the screen. An agent with no view, or out of the tree, is always
 	# drawn: a hand-built rig has no screen to be off.
-	if _view != null and is_inside_tree() \
-			and not _view.drawn_box().intersects(
-					Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)):
+	var has_a_screen := _view != null and is_inside_tree()
+	var covers := Rect2()
+	if has_a_screen:
+		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
+	if has_a_screen and not _view.drawn_box().intersects(covers):
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
 	changed = changed or _picture_is_stale
 	_picture_is_stale = false
-	_drawn_every_frame = _look.changes_between_ticks(moving)
+	_drawn_every_frame = _look.changes_between_ticks(moving) \
+			and (not has_a_screen or _view.shown_box().intersects(covers))
 	if _drawn_every_frame:
 		# Left to `_process()`, which runs after the tick and before anything is drawn: a redraw asked for
 		# here would be drawn at the end of the tick, and drawn over by that one.
@@ -198,6 +201,8 @@ func _ready() -> void:
 	if _shadow != null:
 		# `--skip crowd` measures a frame with the crowd's drawing gone, its shadows included.
 		_shadow.visible = not _skip_draw
+		if _shape != null:
+			_look.picture(velocity())
 		_cast_shadow()
 
 ## Draws anew, at the screen's rate, what changes between two ticks: somebody walking on the screen, in the
@@ -353,12 +358,15 @@ func _draw() -> void:
 	if _atlas != null and _atlas.draws_shadows_as_polygons() and shape().casts_a_shadow():
 		_draw_shadow_polygons()
 	var bob := _look.bob()
-	var lift := Transform2D(0.0, Vector2(0.0, bob))
-	Sprites.set_base_transform(self, lift)
-	draw_set_transform_matrix(lift)
-	_look.draw_body(self)
-	Sprites.set_base_transform(self, Transform2D.IDENTITY)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if bob == 0.0:
+		_look.draw_body(self)
+	else:
+		var lift := Transform2D(0.0, Vector2(0.0, bob))
+		Sprites.set_base_transform(self, lift)
+		draw_set_transform_matrix(lift)
+		_look.draw_body(self)
+		Sprites.set_base_transform(self, Transform2D.IDENTITY)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _carets:
 		_draw_mark()
 

@@ -261,7 +261,7 @@ src/
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
 	walker_look.gd        a walker's picture: its sector, and the frame of its walk
-	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
+	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
 	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll,

@@ -400,8 +400,8 @@ class MovedScreen extends CrowdView:
 	func drawn_box() -> Rect2:
 		return shown
 
-## A walker the screen cannot show is drawn in no frame, walking or not, and one it shows in every frame
-## while it walks.
+## A walker the screen shows is drawn in every frame while it walks, one that only the margin of the box
+## holds is not drawn between two ticks, and one outside the box is drawn in no frame.
 func _test_a_walker_off_the_screen_is_not_drawn(t: TestRunner) -> void:
 	var agent := _walker(t, Vector2.RIGHT)
 	if agent == null:
@@ -412,8 +412,14 @@ func _test_a_walker_off_the_screen_is_not_drawn(t: TestRunner) -> void:
 	var drawn: Array[int] = [0]
 	agent.draw.connect(func() -> void: drawn[0] += 1)
 	var here := Rect2(agent.position, Vector2.ZERO).grow(200.0)
-	for shows: bool in [true, false, true]:
-		screen.shown = here if shows else Rect2(here.position - Vector2(5000.0, 5000.0), here.size)
+	# The box begins inside the walker's reach by less than the margin.
+	var beside := Rect2(agent.position + Vector2(CrowdAgent.DRAWN_REACH.end.x - DrawnView.MARGIN * 0.5, -200.0),
+			here.size)
+	var far := Rect2(here.position - Vector2(5000.0, 5000.0), here.size)
+	var cases: Dictionary[String, Rect2] = {"on the screen": here, "in its margin": beside,
+			"on it again": here, "off it": far}
+	for where in cases:
+		screen.shown = cases[where]
 		agent.end_the_frame(0.0)
 		# The frame in which what was asked for before is drawn.
 		await t.get_tree().process_frame
@@ -421,8 +427,8 @@ func _test_a_walker_off_the_screen_is_not_drawn(t: TestRunner) -> void:
 		drawn[0] = 0
 		for frame in 8:
 			await t.get_tree().process_frame
-		t.check(drawn[0] >= 7 if shows else drawn[0] == 0, "%s the screen a walking walker is drawn %d times in 8 frames"
-				% ["on" if shows else "off", drawn[0]])
+		t.check(drawn[0] >= 7 if cases[where] == here else drawn[0] == 0,
+				"%s, a walking walker is drawn %d times in 8 frames with no tick" % [where, drawn[0]])
 	agent.free()
 
 ## The pose of the walker's long shadow among `pictures`, or `otherwise` when none is there: what

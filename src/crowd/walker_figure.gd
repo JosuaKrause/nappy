@@ -54,8 +54,8 @@ var _walk := 0
 ## the way it went.
 var _ground := 0.0
 var _moved := Vector2.ZERO
-## How far into the cycle, 0 to 1, the walk is in the frame that is drawn: at the last tick, or between
-## it and the one before.
+## The ground covered in the frame that is drawn, wrapped the same: at the last tick, or between it and the
+## one before.
 var _shown := 0.0
 
 ## Has this person walk one of the two walks, picked by `roll`, any whole number: evenly split
@@ -73,17 +73,17 @@ func restart() -> void:
 func cover(moved: Vector2) -> void:
 	_moved = moved
 	_ground = fposmod(_ground + moved.length(), CYCLE)
-	_shown = _ground / CYCLE
+	_shown = _ground
 
 ## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.
 func show_between_ticks(into_the_tick: float) -> void:
-	_shown = fposmod(_ground - _moved.length() * (1.0 - into_the_tick), CYCLE) / CYCLE
+	_shown = fposmod(_ground - _moved.length() * (1.0 - into_the_tick), CYCLE)
 
 ## The frame of the walk the ground covered has come to, 0 to `FRAMES - 1`. Each shows from half a
 ## frame before its own place in the cycle to half a frame after it.
 func walking_frame() -> int:
-	return _stride.picture_at(_shown)
+	return _stride.picture_after(_shown)
 
 ## How far from where they are the person is drawn at `frame`, in px: walking, to the ground the frame
 ## shown belongs on, along the way they go and never further than half a frame's ground, and standing
@@ -91,19 +91,20 @@ func walking_frame() -> int:
 func off_their_ground(frame: int) -> Vector2:
 	if frame == STANDING:
 		return Vector2.ZERO
-	return _moved.normalized() * _stride.to_its_picture(_shown) * CYCLE
+	return _moved.normalized() * _stride.to_its_picture(_shown / CYCLE) * CYCLE
 
 ## Draws the person onto `canvas` with their ground point `off_their_ground()` from its origin, facing
 ## `sector` at `frame`, a `walking_frame()` or `STANDING`: the body, authored in white and gray, tinted in
-## their `coat`, and over it the trim (the head, the hands, the legs and the shoes) in colors of its own. `picture_of`
-## answers a region name with its picture (`AtlasLibrary.region()`). One view, one walk and one frame
-## name both, so the coat and the legs are never of two instants.
+## their `coat`, and over it the trim (the head, the hands, the legs and the shoes) in colors of its own.
+## `picture_of` answers a region name with its picture (`AtlasLibrary.region()`). One view, one walk and
+## one frame name both, so the coat and the legs are never of two instants.
 func draw_on(canvas: CanvasItem, picture_of: Callable, sector: int, frame: int,
 		coat: Color) -> void:
 	var at := off_their_ground(frame) + Vector2(0.0, BELOW_THE_GROUND_POINT)
 	var flip := EightDirection.is_mirrored(sector)
-	var body: AtlasTexture = picture_of.call(_region("body", sector, frame))
-	var trim: AtlasTexture = picture_of.call(_region("trim", sector, frame))
+	var pose := _pose(sector, frame)
+	var body: AtlasTexture = picture_of.call(_bodies[pose])
+	var trim: AtlasTexture = picture_of.call(_trims[pose])
 	Sprites.draw_standing(canvas, body, at, Vector2.ZERO, flip, coat)
 	Sprites.draw_standing(canvas, trim, at, Vector2.ZERO, flip)
 
@@ -111,23 +112,29 @@ func draw_on(canvas: CanvasItem, picture_of: Callable, sector: int, frame: int,
 ## rendered from the same model in the same pose, starting at their feet. Unlike the person, a west
 ## view's is no mirrored east view (`GroundShadow`).
 func cast_on(shadow: GroundShadow, sector: int, frame: int) -> void:
-	shadow.cast_picture(StringName("illustrated/long-shadows/walker_%s_%s"
-			% [GroundShadow.WAYS[sector], _pose(sector, frame)]),
+	shadow.cast_picture(_shadows[_pose(sector, frame)],
 			off_their_ground(frame) - GROUND_POINT_ON_THE_SHADOW)
 
-## The region name of this person's `layer`, "body" or "trim".
-func _region(layer: String, sector: int, frame: int) -> StringName:
-	return StringName("illustrated/crowd-walkers/walker_%s_%s_%s"
-			% [VIEW_BY_SECTOR[sector], layer, _pose(sector, frame)])
+## Where in the tables of names the pose facing `sector` at `frame` of this person's walk is.
+func _pose(sector: int, frame: int) -> int:
+	return (sector * WALKS.size() + _walk) * (FRAMES + 1) + frame
 
-## The word of the pose at `frame` in the name of every picture of it: this person's walk and the
-## frame, or the standing one, which both walks share. **A mirrored view is the walk a step on**: the
-## mirror swaps the legs, so half a cycle later it has the same leg forward that the person has, and
-## somebody who turns toward the west keeps their step.
-func _pose(sector: int, frame: int) -> String:
-	if frame == STANDING:
-		return "stand"
-	var drawn := frame
-	if EightDirection.is_mirrored(sector):
-		drawn = (frame + _stride.pictures_of_a_step()) % FRAMES
-	return "%s_%d" % [WALKS[_walk], drawn]
+## The region names of every pose's body, trim and shadow, by `_pose()`. Worked out once, since each is
+## asked for in every drawn frame of everybody who walks on the screen.
+static var _bodies := _names("illustrated/crowd-walkers/walker_%s_body_%s", VIEW_BY_SECTOR)
+static var _trims := _names("illustrated/crowd-walkers/walker_%s_trim_%s", VIEW_BY_SECTOR)
+static var _shadows := _names("illustrated/long-shadows/walker_%s_%s", GroundShadow.WAYS)
+
+## The names `path` makes of the word in `ways` of each sector and the word of each pose: a walk and the
+## frame, or the standing one, which both walks share. **A mirrored view is the walk a step on**: the mirror
+## swaps the legs, so half a cycle later it has the same leg forward that the person has, and somebody who
+## turns toward the west keeps their step.
+static func _names(path: String, ways: Array[String]) -> Array[StringName]:
+	var made: Array[StringName] = []
+	for sector in ways.size():
+		var a_step_on := FRAMES >> 1 if EightDirection.is_mirrored(sector) else 0
+		for walk in WALKS:
+			for frame in FRAMES:
+				made.append(StringName(path % [ways[sector], "%s_%d" % [walk, (frame + a_step_on) % FRAMES]]))
+			made.append(StringName(path % [ways[sector], "stand"]))
+	return made

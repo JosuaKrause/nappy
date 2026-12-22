@@ -29,6 +29,12 @@ extends RefCounted
 func drawn_box() -> Rect2:
 	return Rect2()
 
+## The world the current camera shows and no more: `drawn_box()` without its margin. What is drawn anew in
+## every frame, and not only with a tick, is what may be seen, and an agent's reach
+## (`CrowdAgent.DRAWN_REACH`) is wider than anybody's picture by far more than a tick moves the two.
+func shown_box() -> Rect2:
+	return drawn_box().grow(-DrawnView.MARGIN)
+
 ## The square centred where the camera looks, as wide and as tall as the larger side of the design
 ## box at the camera's zoom (640x640 world pixels at zoom 2). That is stricter than the real view:
 ## both presentations show the same 640x360 world, a portrait touch screen turning it a quarter, so

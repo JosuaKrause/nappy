@@ -1,0 +1,73 @@
+{
+ "going west, posed by hand, before": {
+  "walk": "by_hand",
+  "went, px": 79.0,
+  "the foot strays over, px": [
+   16.05
+  ],
+  "the foot moves in one frame, px, at most": 4.36,
+  "pictures shown": 8,
+  "worst likeness, of 255": 2.1
+ },
+ "going west, posed by hand, after": {
+  "walk": "by_hand",
+  "went, px": 85.5,
+  "the foot strays over, px": [
+   0.45,
+   0.45,
+   0.45,
+   0.45
+  ],
+  "the foot moves in one frame, px, at most": 0.41,
+  "pictures shown": 32,
+  "worst likeness, of 255": 2.2
+ },
+ "going east, from the library, before": {
+  "walk": "library",
+  "went, px": 56.5,
+  "the foot strays over, px": [
+   15.55
+  ],
+  "the foot moves in one frame, px, at most": 3.86,
+  "pictures shown": 8,
+  "worst likeness, of 255": 11.8
+ },
+ "going east, from the library, after": {
+  "walk": "library",
+  "went, px": 61.0,
+  "the foot strays over, px": [
+   0.45,
+   0.46,
+   0.45
+  ],
+  "the foot moves in one frame, px, at most": 0.41,
+  "pictures shown": 32,
+  "worst likeness, of 255": 16.0
+ },
+ "going north, before": {
+  "walk": "library",
+  "went, px": 57.5,
+  "the foot strays over, px": [
+   21.78
+  ],
+  "the foot moves in one frame, px, at most": 2.3,
+  "pictures shown": 8,
+  "worst likeness, of 255": 2.5
+ },
+ "going north, after": {
+  "walk": "library",
+  "went, px": 62.0,
+  "the foot strays over, px": [
+   0.8,
+   4.59,
+   0.3,
+   4.59,
+   2.1,
+   6.28,
+   2.6
+  ],
+  "the foot moves in one frame, px, at most": 2.6,
+  "pictures shown": 30,
+  "worst likeness, of 255": 2.5
+ }
+}
