@@ -134,7 +134,9 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			at["moves"] = ticks
 		if not at.has("drives") and car.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
 			at["drives"] = ticks
-		return at.has("strike") or (at.has("moves") and not car.is_turning() and offset.dot(car.heading()) < 0.0)
+		if at.has("moves") and not car.is_turning() and offset.dot(car.heading()) < 0.0:
+			at["past her"] = ticks
+		return at.has("strike") or at.has("past her")
 	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(RUN_UP_TO), faster, each)
 	map.unlist_move(figure)
 	crowd.use_player(null)
@@ -145,7 +147,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	free_crowd(crowd)
 	var met := {"on the road": at.get("on the road", false),
 			"on the crosswalk it turns onto": at.get("on the crosswalk it turns onto", false)}
-	for what: String in ["horn", "strike", "moves", "drives", "out of its path"]:
+	for what: String in ["horn", "strike", "moves", "drives", "past her", "out of its path"]:
 		met[what] = float(int(at[what]) - int(at["let go"])) / float(Engine.physics_ticks_per_second) \
 				if at.has(what) and at.has("let go") else -1.0
 	return met

@@ -2,8 +2,7 @@ class_name VehicleTouch
 extends RefCounted
 ## **Whether a vehicle touches her, and where, and when it could**, for every vehicle that drives, the traffic's cars and
 ## the events' alike: which part of it she is against now, how soon she could be against it where it stands or where it goes
-## past her, and when it is past. What a car that passes her at a crosswalk
-## slows down by (`CarStrategy.pass_her_at_a_crosswalk()`, `EventCarDriving`).
+## past her, and when it is past. What a vehicle's way past her is asked by (`WayPastHer`).
 ##
 ## It is made of the vehicle's own ground (`GroundShape`, laid along its heading) and holds nothing else: no vehicle is
 ## named here, and no size is. Only the ground counts, hers whole (`HerGround`), so somebody a vehicle's picture hides,
@@ -112,12 +111,6 @@ func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
 			return false
 	return true
 
-## The least seconds before some of her ground is where its side goes past, with her going at `going` now, whatever she
-## does (`HerGround.seconds_to_reach()`): nothing where some of it is there already.
-func seconds_until_beside(at: Vector2, heading: Vector2, her: HerGround, going := Vector2.ZERO) -> float:
-	var across := (at - her.middle()).dot(heading.orthogonal())
-	return her.seconds_to_reach(absf(across) - _rounding - TOUCHES_WITHIN, heading.orthogonal() * signf(across), going)
-
 ## The least seconds before some of her ground touches it standing at `at` along `heading`, with her going at `going` now,
 ## whatever she does (`HerGround.seconds_to_reach()`): nothing where some of it does already. All of its ground lies beyond
 ## the line through its nearest place to her, so she is over that line before she touches any of it.
@@ -131,11 +124,6 @@ func seconds_until_touched(at: Vector2, heading: Vector2, her: HerGround, going 
 func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
 	var across := absf((her.middle() - at).dot(heading.orthogonal()))
 	return maxf(0.0, across - _rounding - her.reach() - TOUCHES_WITHIN)
-
-## The px it drives before its nose is level with the nearest of her ground, whichever way she turns, or nothing where
-## it is.
-func road_until_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
-	return maxf(0.0, (her.middle() - at).dot(heading) - _half_length - her.reach() - TOUCHES_WITHIN)
 
 ## Whether she is so far from it that no way of `way` px brings it within `within` px of her, whichever way it turns.
 func is_out_of_reach(at: Vector2, her: HerGround, way: float, within: float) -> bool:

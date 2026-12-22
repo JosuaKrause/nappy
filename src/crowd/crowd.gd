@@ -708,7 +708,7 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 # density is not an occasional glitch, it is what the road looks like.
 #
 # The decision is one pass over the crowd here rather than a probe per car, for the same reason
-# the crowd finds who stands ahead of a car here (`LaneMover.Lane.see_a_pedestrian_at()`): the
+# the crowd finds who stands ahead of a car here (`LaneStrategy.be_told_of_her()`): the
 # agents are already being walked once a frame, and a per-car search would be the same work done
 # fifty times over.
 

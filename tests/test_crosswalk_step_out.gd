@@ -1,7 +1,7 @@
 extends "res://tests/step_out_rig.gd"
 ## **No step off the curb of a crosswalk is into a car that drives**, while the traffic goes on past her: beside a car
 ## setting off, and in front of one that came at full speed. The traffic has its turn only because a car passes her there no
-## faster than it can come to a stand from before she could touch it (`CarStrategy.pass_her_at_a_crosswalk()`), and this
+## faster than it can come to a stand from before she could touch it (`WayPastHer`), and this
 ## holds it to that: at a walk and a run, straight across and turned up to 45 degrees toward the car and along with it, from
 ## the curb's edge back to the wall, anywhere along the crosswalk, her stroller over the curb or along it. No part of her
 ## is met by a front or a side that moves. The rig's header says why it runs the crowd, the car and the wish together;

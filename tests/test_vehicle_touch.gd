@@ -54,10 +54,10 @@ func _she_gets_there_in(way: float, facing: Vector2, going: Vector2, heading: Ve
 
 func _test_her_stroller_turned_away_gives_the_car_longer(t: TestRunner) -> void:
 	var touch := VehicleTouch.new(_a_car())
-	# It drives up the screen, its side 26 px from her middle.
-	var at := HER + Vector2(26.0 + SIDE, 60.0)
-	t.check(touch.seconds_until_beside(at, Vector2.UP, _facing(Vector2.UP))
-			> touch.seconds_until_beside(at, Vector2.UP, _facing(Vector2.RIGHT)),
+	# It points up the screen, its side 26 px from her middle.
+	var at := HER + Vector2(26.0 + SIDE, 0.0)
+	t.check(touch.seconds_until_touched(at, Vector2.UP, _facing(Vector2.UP))
+			> touch.seconds_until_touched(at, Vector2.UP, _facing(Vector2.RIGHT)),
 			"standing along the road she needs longer to its side than standing turned to it")
 
 func _test_it_is_past_her_with_its_tail(t: TestRunner) -> void:
@@ -68,6 +68,3 @@ func _test_it_is_past_her_with_its_tail(t: TestRunner) -> void:
 	t.check(not touch.is_past(beside + Vector2.UP * (HALF + 1.0), Vector2.UP, _facing(Vector2.UP)),
 			"nor with its tail past her middle and her stroller still beside it")
 	t.check(touch.is_past(beside + Vector2.UP * (HALF + 1.0), Vector2.UP, along), "with its tail past all of her it is")
-	t.check(touch.road_until_beside(beside, Vector2.UP, along) == 0.0
-			and touch.road_until_beside(beside + Vector2.DOWN * 200.0, Vector2.UP, along) > 0.0,
-			"the road to her runs out as its nose is level with her")

@@ -198,13 +198,14 @@ func _why(car: CrowdAgent) -> String:
 	var rules := lane.strategy() as CarStrategy
 	if rules.is_in_a_pocket():
 		return "sealed in"
-	var to_her := rules._distance_to_stop_line()
+	var past_her := rules._past_her
+	var to_her := 0.0 if past_her.pace() <= 0.0 else past_her.room()
 	var to_figure := rules._distance_to_a_figure()
 	var room := rules._room_to_stop_in()
 	var queue := lane.gap_ahead() - Tuning.CAR_GAP_MIN
 	var least := minf(minf(minf(to_her, to_figure), minf(room, queue)), minf(lane.junction_hold(), lane.gate_hold()))
 	if least > 12.0:
-		return "stands for her on the road" if rules._stood_for_her > 0.0 else "pulling off"
+		return "stands for her on the road" if not past_her.may_set_off() else "pulling off"
 	if to_her == least:
 		return "her at the crosswalk"
 	if to_figure == least:

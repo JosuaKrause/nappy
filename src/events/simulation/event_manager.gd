@@ -759,7 +759,7 @@ func _step_them(delta: float) -> void:
 ## every instance was handed when it was made and hears from then on.
 ##
 ## Here rather than in the instance for the same reason `Crowd` finds who stands ahead of a car
-## (`LaneMover.Lane.see_a_pedestrian_at()`) rather than letting each car look: the player is found
+## (`LaneStrategy.be_told_of_her()`) rather than letting each car look: the player is found
 ## once a frame in one place, and an `EventInstance` has never had to know she exists. It is handed
 ## a point, and everything it does with the point is a distance.
 ##

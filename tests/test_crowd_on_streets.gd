@@ -181,7 +181,8 @@ func _watch_her_at(t: TestRunner, map: CityMap, lane: int, her_at: Vector2, from
 ## **A car that rolls to a stand beside her does not sound its horn at her**: one comes up to the main road's
 ## red light on a side street, and from the moment it is down to half the speed it could run anybody over
 ## at (`Tuning.CAR_STRIKE_MIN_SPEED`) she is beside its nose, nearer than half a car to its middle and
-## further than it drives in a horn at that speed. It stands there, and it has sounded nothing.
+## further than it drives in a horn at that speed. That near she touches its nose (`WayPastHer.may_set_off()`), so it stands
+## there at once, and it has sounded nothing.
 func _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var signals := TrafficSignals.new(map)
@@ -220,7 +221,7 @@ func _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t: TestRunner) -> vo
 		rolled[0] += 1 if car.speed() > 0.0 else 0
 		return car.speed() <= 0.0
 	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(8.0), PhysicsTicks.FASTER, each)
-	t.check(rolled[0] > 1 and car.speed() <= 0.0 and Tile.is_road(map.tile_type_at_world(her.global_position)),
+	t.check(rolled[0] > 0 and car.speed() <= 0.0 and Tile.is_road(map.tile_type_at_world(her.global_position)),
 			"the car rolled to a stand beside her on the road (%d ticks, now %.0fpx/s)" % [rolled[0], car.speed()])
 	t.check(horns[0] == 0, "and sounded nothing at her (%d horns)" % horns[0])
 	crowd.use_player(null)

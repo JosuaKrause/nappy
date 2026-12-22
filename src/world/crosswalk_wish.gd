@@ -2,7 +2,7 @@ class_name CrosswalkWish
 extends RefCounted
 ## **Whether somebody on foot plainly wants to cross a street at its crosswalk**, worked out once a tick from where she
 ## stands and how she walks (`follow()`) and asked by everything that gives way there, the crowd's cars and the events'
-## alike, for the street it drives along (`over()`). `GiveWay` says which crosswalk and where a car stops for it.
+## alike, as ground she may go over (`crossings()`). What it means to a car is `WayPastHer`'s, asked of the car's own way.
 ##
 ## She wants to cross a street:
 ##
@@ -14,12 +14,9 @@ extends RefCounted
 ## - **walking toward a crosswalk** near it (`GiveWay.CAR_ZEBRA_WAIT_RADIUS` along the street and its own width across),
 ##   whatever the two halves say, so a car that can still stop does as soon as she turns to the road.
 ##
-## **A car that goes on past her is told she is there** (`beside()`), and passes no faster than it can stand from before she
-## could touch it; and the moment she steps out (`is_stepping_out()`) every car that can stop does.
-##
 ## **At the curb of a main road her light tells her when to walk**, so standing there is no wish, whatever the seconds: only
-## walking to the road and being on it are. What is asked it there is a car that turns onto that road on her green
-## (`GiveWay.owes_her_way()`).
+## walking to the road and being on it are. The right to that crosswalk is
+## hers from her green, and at once against a car that turns onto it (`HerCrossing.seconds_until_hers()`).
 ##
 ## Being near is not wanting: nobody waits for her standing by a wall, a few steps along the block or going past behind.
 ## It is asked on both streets at a corner, each for itself.
