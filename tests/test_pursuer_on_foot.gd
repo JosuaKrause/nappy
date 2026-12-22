@@ -1383,6 +1383,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	var where := WhereSheIs.nowhere()
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(ModelledFigure.ATLAS_GROUP)
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where).on(map) \
 			.drawn_from(atlas).drawing_through(EventDrawer.new(atlas))
 	var van := EventInstance.new()
@@ -1455,6 +1456,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	van.free()
 	world.free()
 	atlas.release(&"events")
+	atlas.release(ModelledFigure.ATLAS_GROUP)
 	return result
 
 ## One street a lattice period wide running north-south, or turned to run east-west: its sidewalk, its

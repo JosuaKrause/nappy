@@ -1258,17 +1258,19 @@ static func largest_mark_rect() -> Rect2:
 	var bottom := -(MARK_HEIGHT + 10.0) + MARK_WIDTH * 0.5 + 1.0
 	return Rect2(-MARK_WIDTH - 1.0, top, (MARK_WIDTH + 1.0) * 2.0, bottom - top)
 
-# **One page for the whole catalogue, held from boot** (PLAYTEST-108 9). Every picture in this
-# file, the checkpoint kit and the finale's crater included, is a region of `ATLAS_GROUP`, and
-# `EventManager` holds a reference on it while a day's events exist; `main.RESIDENT_GROUPS` keeps
-# it there for the life of the process, so no event ever costs a read from disk in a played frame.
+# **One page for every picture in this file, held from boot** (PLAYTEST-108 9), the checkpoint kit and the
+# finale's crater included: each is a region of `ATLAS_GROUP`. The men drawn from a model (`modelled()`) are on a
+# page of their own beside it (`ModelledFigure.ATLAS_GROUP`), since the 32 pictures of each of their walks
+# do not fit on one page with the rest. `EventManager` holds a reference on both while a day's events exist, and
+# `main.RESIDENT_GROUPS` keeps them there for the life of the process, so no event ever costs a read from disk
+# in a played frame.
 # A picture two looks both draw is one region, and nothing here decides when a family arrives: a
 # baked page is there the moment it is acquired.
 
 ## The one baked page everything in this file draws from.
 const ATLAS_GROUP := &"events"
 
-## The picture to draw: a region of the `events` page on `atlas`, the library the event was handed
+## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
 ## (`EventSurroundings.drawn_from()`), whose own `get_size()` is the source picture's size, so every offset,
 ## extent, anchor and mirror below reads exactly the number it read from a preloaded texture.
 ##

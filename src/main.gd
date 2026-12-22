@@ -39,12 +39,12 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## taken beside it in `_hold_every_page_a_day_draws()`. **Nor is `interior`**, which no ordinary
 ## day enters a building to draw; the escape's own boot takes that one.
 ##
-## **`events` is the biggest page and is held like every other one.** It carries the whole
-## catalogue, the checkpoint kit and the finale's crater, and a day can stream any row in it into
-## reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+## **`events` and `men` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
+## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
+## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
-	&"shadows",
+	&"men", &"shadows",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -228,9 +228,9 @@ var _frame_records_dir := FRAME_RECORDS_DIR
 ## suite hands another.
 var _city_maps: Callable = CityGenerator.generate
 
-## **How this game's streets are laid out**, made once by `configure()` under the run's ground rule
-## (`RunConfig.ground_rule()`) and handed to everything that asks: the maps this boot's cities are built on and the
-## rows of the catalogue.
+## **How this game's streets and blocks are laid out**, made once by `configure()` of the run's own sizes
+## (`RunConfig.city_sizes()`) under its ground rule (`RunConfig.ground_rule()`) and handed to everything that asks: the
+## maps this boot's cities are built on and the rows of the catalogue.
 var _lattice: StreetLattice = null
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
@@ -313,8 +313,9 @@ class Worlds extends DayWorldSource:
 ## recipe's boot hands it the same run with the recipe on top.
 func configure(run_config: RunConfig) -> void:
 	config = run_config
-	if _lattice == null or not _lattice.ground_rule().same_as(config.ground_rule()):
-		_lattice = StreetLattice.of_the_game(config.ground_rule())
+	if _lattice == null or _lattice.sizes().words() != config.city_sizes().words() \
+			or not _lattice.ground_rule().same_as(config.ground_rule()):
+		_lattice = StreetLattice.new(config.city_sizes(), config.ground_rule())
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
@@ -371,7 +372,7 @@ func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
 func _ready() -> void:
-	if config.ground_rule_refusal() != "" and _refuse_the_ground_rule():
+	if config.settings_refusal() != "" and _refuse_the_settings():
 		return
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
@@ -3042,11 +3043,11 @@ func _end_with(code: int) -> void:
 		return
 	get_tree().quit(code)
 
-## Says in one line why the run is not played on the ground rule asked for, before anything is built, and ends the game,
-## which it answers. Where the game cannot end itself (a page) it says so and goes on with the shipped rule, which the
+## Says in one line why the run is not started on the settings asked for, before anything is built, and ends the game,
+## which it answers. Where the game cannot end itself (a page) it says so and goes on with the game's own, which the
 ## readout names as such.
-func _refuse_the_ground_rule() -> bool:
-	print("[Main] --up-the-screen refused: %s" % config.ground_rule_refusal())
+func _refuse_the_settings() -> bool:
+	print("[Main] settings refused: %s" % config.settings_refusal())
 	if not QuitOption.available(config):
 		return false
 	_end_with(1)

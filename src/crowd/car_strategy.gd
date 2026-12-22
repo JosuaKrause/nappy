@@ -990,7 +990,7 @@ func _no_road_the_other_way() -> bool:
 	var centre := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), lane)
 	var from := _map.world_to_tile(CarTurn.world(_lane.is_vertical(), _lane.position_along(), centre))
 	var step := (Vector2i.DOWN if _lane.is_vertical() else Vector2i.RIGHT) * -int(signf(_lane.direction()))
-	var needed := ceili((_half_turn_reach(_lane.is_vertical()) + nose) / float(Tuning.TILE_SIZE))
+	var needed := _map.grid().most_tiles_in((_half_turn_reach(_lane.is_vertical()) + nose))
 	for i in range(1, needed + 1):
 		if cannot_go_on(_lane.is_vertical(), from + step * i):
 			return true
@@ -1224,7 +1224,7 @@ func _the_exit_has_room_to_leave(turn: CarTurn) -> bool:
 	var end := turn.point_at(turn.length())
 	var forward := turn.heading_at(turn.length())
 	var step := Vector2i(roundi(forward.x), roundi(forward.y))
-	var needed := ceili((_half_turn_reach(turn.exits_vertically()) + nose) / float(Tuning.TILE_SIZE))
+	var needed := _map.grid().most_tiles_in((_half_turn_reach(turn.exits_vertically()) + nose))
 	var here := _map.world_to_tile(end)
 	for i in range(1, needed + 1):
 		var tile := here + step * i

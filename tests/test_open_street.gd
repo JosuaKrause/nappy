@@ -110,7 +110,7 @@ func _test_a_body_on_another_street_is_not_this_streets(t: TestRunner) -> void:
 ## across it, on the lattice of two widths and on one whose streets up the screen are three tiles wider than those
 ## across it, more than the tile a street asks past its own edge.
 func _test_the_whole_width_of_the_street_she_walks_is_asked(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 2, 5)]:
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 2, 5)]:
 		for down: bool in [true, false]:
 			var street := lattice.streets(down)
 			var along := Vector2i.DOWN if down else Vector2i.RIGHT
@@ -120,7 +120,7 @@ func _test_the_whole_width_of_the_street_she_walks_is_asked(t: TestRunner) -> vo
 				var far := street.width() - 1
 				var hers := first + across * (0 if near else far)
 				var map := FakeStreetMap.new(lattice)
-				map.lay_a_street(first, lattice.block(), down)
+				map.lay_a_street(first, lattice.cross_streets(down).block(), down)
 				var way := HerWay.new(PackedVector2Array([map.tile_to_world(hers),
 						map.tile_to_world(hers + along * 6)]))
 				var thing := map.tile_to_world(hers + along * 5)
