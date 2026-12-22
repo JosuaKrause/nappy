@@ -3,7 +3,7 @@
     uv run --with numpy python foot.py --frames DIR --art DIR --feet FILE --man guard --pose hold --way east --pictures 32 \\
       --near 600,380 --out FILE
 
-`--frames` holds what `street_frames.gd` of the crowd's walk kept of a street whose view stands still, `--art` the pictures
+`--frames` holds what `game_frames.gd` beside this kept of a street whose view stands still, `--art` the pictures
 that build draws (`art/illustrated`), with `--pictures` to a walk, and `--feet` what `render.py` beside this wrote for him.
 `--near` is where on the screen the ground he stands on is in the first picture, within 12 pixels. It finds him as the
 crowd's `drift.py` finds a pedestrian, by the legs of the picture that differs least from what is shown, and the model
@@ -63,7 +63,7 @@ def shapes(folder, pose, way, count, zoom):
 
 def main():
     parser = argparse.ArgumentParser(prog="foot.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--frames", type=Path, required=True, help="the folder street_frames.gd wrote")
+    parser.add_argument("--frames", type=Path, required=True, help="the folder game_frames.gd wrote")
     parser.add_argument("--art", type=Path, required=True, help="that build's art/illustrated")
     parser.add_argument("--feet", type=Path, required=True, help="the feet_<man>.json render.py wrote")
     parser.add_argument("--man", choices=list(ANCHOR), required=True, help="which of the three he is")
