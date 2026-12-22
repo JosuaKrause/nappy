@@ -142,6 +142,9 @@ const ROUTE_KERB_TINT := Color("f2e07a")
 ## two vocabularies genuinely mean the same thing.
 const TITLE_TEXT := Color("d2765a")
 const GAME_OVER := Color("b2434a")
+## `GAME_OVER` as a loss's screen draws it, a step lighter, inside a black outline: 4.5 to 1 or
+## better against that outline.
+const GAME_OVER_ON_GREY := Color("db6a6e")
 
 ## The touched mark's own text colour elsewhere on the HUD (`save_indicator.gd`,
 ## `day_summary.gd`) — the mark itself now turns `chalk_mark_touched.svg` rather than this

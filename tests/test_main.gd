@@ -1799,6 +1799,7 @@ func _check_a_lost_day_holds_its_beat_before_the_summary(t: TestRunner, main: Bo
 	day.day_finished.emit(GameEnums.DayResult.WON)
 	t.check(summary.is_showing() and _running_beat(main) == null,
 			"a won day raises its summary at once, with no beat")
+	t.check(_grey_behind(main) == null, "and the world behind a won day's screen keeps its colour")
 	UI.push(main, _esc())
 	t.check(pause.is_open(), "and Esc over a won day's screen opens the pause")
 	UI.dismiss(pause)
@@ -1865,6 +1866,11 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 			and absf(shown.size.x - echoed.size.x) <= 1.5,
 			"%s: and it stood where the screen puts it, so the words do not move (beat %s, screen %s)"
 			% [what, echoed, shown])
+	var grey := _grey_behind(main)
+	var edge := main.get_node(^"DangerEdge") as CanvasLayer
+	t.check(grey != null and _drained_share(grey) == 1.0 and _vignette_share(grey) == 0.0,
+			"%s: the world stays grey behind the screen, without the beat's vignette" % what)
+	t.check(not edge.visible, "%s: with the screen-edge badges still down" % what)
 	t.check(sentence != "" and title.text == sentence,
 			"%s: the reason the beat showed is the screen's own words ('%s')" % [what, sentence])
 	UI.push(main, _esc())
@@ -1873,6 +1879,21 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 	if pause.is_open():
 		UI.dismiss(pause)
 	await _continue_the_summary(t, main)
+	t.check(_grey_behind(main) == null and edge.visible,
+			"%s: its continue gives the colour and the badges back" % what)
+
+## The grey `main` keeps behind a loss's screen, or null: its own child, the beat's being its hold's.
+static func _grey_behind(main: Node) -> LossDrain:
+	return main.get_node_or_null(^"LossDrain") as LossDrain
+
+static func _drained_share(grey: LossDrain) -> float:
+	var material := (grey.get_node(^"Cover") as ColorRect).material as ShaderMaterial
+	return float(material.get_shader_parameter(LossDrain.DRAINED))
+
+static func _vignette_share(grey: LossDrain) -> float:
+	var material := (grey.get_node(^"Cover") as ColorRect).material as ShaderMaterial
+	var share: Variant = material.get_shader_parameter(LossDrain.VIGNETTE)
+	return 0.0 if share == null else float(share)
 
 ## The Esc key going down, as the `pause` action is bound to it (by its physical key).
 func _esc() -> InputEventKey:
@@ -1960,9 +1981,29 @@ func _check_the_summary_and_pause_restart_signals_are_both_connected(t: TestRunn
 	UI.push(summary, UI.touch_at(UI.centre(UI.button(summary, "Continue")), true))
 	await UI.frames(t)
 	t.check(summary.is_showing(), "and its continue shows the ending")
+	t.check(_grey_behind(main) == null, "a won run's ending stands over colour")
 	UI.push(main, _esc())
 	t.check(pause.is_open(), "Esc over a won run's ending opens the pause")
 	UI.dismiss(pause)
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
+	var grey := _grey_behind(main)
+	t.check(grey != null and _drained_share(grey) == 1.0, "GAME OVER stands over a grey world")
+	var dim := summary.get_node(^"Root/Dim") as ColorRect
+	var over_a_loss := dim.color.a
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.NEUTRAL), RunFlow.Mode.ENDING)
+	var over_a_won_ending := dim.color.a
+	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.WON)),
+			RunFlow.Mode.DAY_OVER)
+	var over_a_won_day := dim.color.a
+	summary.show_summary(SummaryModel.day_over(run, UI.ended(GameEnums.DayResult.LOST_TIMEOUT)),
+			RunFlow.Mode.DAY_OVER)
+	t.check(dim.color.a < over_a_won_day and over_a_loss < over_a_won_ending,
+			"a loss's screen lets more of the world through than a won one")
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
+	t.check(main.get_children().filter(func(node: Node) -> bool: return node is LossDrain).size() == 1,
+			"and a second loss's screen over the first adds no second grey")
+	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.NEUTRAL), RunFlow.Mode.ENDING)
+	t.check(_grey_behind(main) == null, "a screen that tells of no loss put over it gives the colour back")
 	summary.show_summary(SummaryModel.ending(run, GameEnums.Ending.BAD), RunFlow.Mode.ENDING)
 	UI.push(main, _esc())
 	t.check(t.get_viewport().is_input_handled() and not pause.is_open() and summary.is_showing(),
