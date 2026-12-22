@@ -50,8 +50,8 @@ static func _fronts_of_every_size(t: TestRunner, turns: int) -> Array[Building]:
 					found.append(_stand(t, purpose, cols, floors, AT + Vector2(found.size() * 416.0, 0.0), turn))
 	return found
 
-## Every whole bay of the ground floor holds one thing, a window, a door, or a part of a shop or a portico, and
-## every one over it a window, but the two over a portico; nothing stands in part of a bay; a front of more than
+## Every whole bay of the ground floor holds one thing, a window, a door, or a part of a shop or a portico, or is bare
+## brick, no two beside each other and never all of them, and every one over it a window, but the two over a portico; nothing stands in part of a bay; a front of more than
 ## one floor and a bay has a way in; a fire escape hangs in two whole bays; and the facade answers the windows, the
 ## shops and the door that are drawn.
 func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
@@ -59,6 +59,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 	await UI.frames(t, 2)
 	var wrong: Array[String] = []
 	var escapes := 0
+	var bare := 0
 	for building in fronts:
 		var front := FrontReads.look(building)
 		var bays := building.columns() / FrontGrid.BAY_TILES
@@ -73,8 +74,12 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 				taken.append(cell.x)
 		taken.sort()
 		var said := "%d tiles, %d floors, district %d" % [building.columns(), floors, building.district()]
-		if taken != Array(range(bays), TYPE_INT, &"", null):
-			wrong.append("%s: the ground floor's bays hold %s" % [said, taken])
+		for bay in bays:
+			if taken.count(bay) > 1 or not taken.has(bay) and bay > 0 and not taken.has(bay - 1):
+				wrong.append("%s: the ground floor's bays hold %s" % [said, taken])
+		if bays > 0 and taken.is_empty():
+			wrong.append("%s: the ground floor has no opening" % said)
+		bare += bays - taken.size()
 		for level in range(1, floors):
 			for bay in bays:
 				var over_a_portico := level == 1 and front.porticos().keys().any(
@@ -97,6 +102,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 			wrong.append("%s: the facade answers another front" % said)
 		building.free()
 	t.check(escapes > 0, "some of the fronts carry an escape (%d)" % escapes)
+	t.check(bare > 0, "and some bays are bare brick (%d)" % bare)
 	t.check(wrong.is_empty(), "every front stands in its whole bays (%d faults, first %s)"
 			% [wrong.size(), wrong.slice(0, 3)])
 
@@ -221,7 +227,8 @@ func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
 			wrong.append("sheets at %s, not %s" % [hung, wanted])
 		for part in front.parts_named(["sign_"]):
 			sprayed += 1
-			if not wanted.has((part.at as Vector2) - Vector2(2.0, 0.0)):
+			var shift := 0.0 if String(part.name).begins_with("sign_small") else 2.0
+			if not wanted.has((part.at as Vector2) - Vector2(shift, 0.0)):
 				wrong.append("a tag at %s" % part.at)
 		building.free()
 	t.check(places > 50 and sprayed >= places, "the fronts have places, and each its tag (%d, %d)" % [places, sprayed])

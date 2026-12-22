@@ -195,6 +195,25 @@ func escapes() -> Dictionary[int, Array]:
 		found[bay].append(part.name)
 	return found
 
+## Where the ledge at the wall's head is laid, the px from the front's west edge each run of it begins and ends at,
+## west to east: what the roof ends on down the screen.
+func ledge() -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for entry in _shown:
+		if entry.has("laid") and String(entry.picture).get_file().begins_with("cornice"):
+			var laid: HouseFront.Laid = entry.laid
+			var piece := laid.piece(Vector2(CityKit.BAY, CityKit.FLOOR))
+			var west: float = laid.at().x + piece.position.x
+			if not found.is_empty() and west <= found[-1].y:
+				found[-1].y = west + piece.size.x
+			else:
+				found.append(Vector2(west, west + piece.size.x))
+	return found
+
+## Whether the ledge runs over all of tile column `col`.
+func has_a_ledge_over(col: int) -> bool:
+	return ledge().any(func(run: Vector2) -> bool: return run.x <= col * TILE and run.y >= (col + 1) * TILE)
+
 # ------------------------------------------------------------------------------ the roof ---
 
 ## The roof rows drawn over column `col`, counted north from the front lip: how many `ROOF` cells
@@ -225,7 +244,7 @@ func colour_of(picture: StringName) -> Color:
 	return Color.TRANSPARENT
 
 ## The lips drawn on roof cell (`col`, `row`), as `Building.ROOF_EDGE_BIT_*` flags, or 0 for a cell
-## that is no roof or has none. Row 0 is the front lip, directly above the wall.
+## that is no roof or has none. Row 0 is directly above the wall, whose ledge (`ledge()`) is a house's front lip.
 func roof_edges_at(col: int, row: int) -> int:
 	var wall_row := building.wall_tiles() + row
 	var roof_here := false

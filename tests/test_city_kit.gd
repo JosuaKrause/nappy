@@ -65,7 +65,7 @@ func _every_part() -> Array[CityKit.Part]:
 	for pair in Palette.GRAFFITI_PAIRS.size():
 		parts.append(CityKit.small_sprout(pair))
 		for which: GraffitiLook.Sign in GraffitiLook.Sign.values():
-			for on: CityKit.Ground in CityKit.Ground.values():
+			for on: CityKit.Ground in [CityKit.Ground.WALL, CityKit.Ground.SHUTTER, CityKit.Ground.BOARDS, CityKit.Ground.PAPER]:
 				parts.append(CityKit.sprayed(which, pair, on))
 	return parts
 
@@ -263,25 +263,23 @@ func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
 
 func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
 	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, true)
-	t.check(CityKit.a_sheet_fits_between(window, window), "a sheet hangs between two windows")
-	t.check(CityKit.a_sheet_fits_between(window, CityKit.portico()), "and between a window and a portico")
+	t.check(window.bare_east() + window.bare_west() >= CityKit.WALL_FOR_A_SHEET, "a sheet hangs between two windows")
+	t.check(CityKit.WALL_FOR_A_SHEET >= SHEET_HALF * 2.0 and CityKit.SHEETS_APART >= SHEET_HALF * 2.0,
+			"a sheet has the wall it covers, and two beside each other do not touch")
 	for door in _doors():
-		t.check(not CityKit.a_sheet_fits_between(door, window) and not CityKit.a_sheet_fits_between(window, door),
-				"none hangs beside %s" % _name_of(door))
-		t.check(door.sheet_places().is_empty(), "nor on it")
+		t.check(door.sheet_places().is_empty(), "no sheet hangs on %s" % _name_of(door))
 	for goods: CityKit.Goods in CityKit.Goods.values():
 		for trade: CityKit.Trade in CityKit.Trade.values():
 			var shop := CityKit.shop(goods, trade)
-			t.check(not CityKit.a_sheet_fits_between(shop, window), "nor beside %s" % _name_of(shop))
 			var places := shop.sheet_places()
-			t.check(places.size() == 2 and places[1].x - places[0].x >= SHEET_HALF * 2.0,
-					"two sheets hang on %s side by side" % _name_of(shop))
-			for place in places:
-				t.check(place.x >= SHEET_HALF and place.x <= shop.bays() * CityKit.BAY - SHEET_HALF,
-						"a whole sheet is on %s" % _name_of(shop))
-			var closed := trade in [CityKit.Trade.SHUT, CityKit.Trade.BOARDED]
-			t.check((shop.sign_place() != Vector2.INF) == closed,
-					"%s takes a sign on its bare face only where it is closed" % _name_of(shop))
+			for i in places.size():
+				t.check(places[i].x >= SHEET_HALF and places[i].x <= shop.bays() * CityKit.BAY - SHEET_HALF
+						and (i == 0 or places[i].x - places[i - 1].x >= SHEET_HALF * 2.0),
+						"sheet %d is whole on %s and beside the others" % [i, _name_of(shop)])
+			t.check(places.has(shop.sign_place()), "a sign goes on %s where a sheet may hang" % _name_of(shop))
+			var open := CityKit.shop(goods, CityKit.Trade.AWNING)
+			t.check(floori(shop.sign_place().x / Tuning.TILE_SIZE) == floori(open.sign_place().x / Tuning.TILE_SIZE),
+					"and over the same tile of sidewalk on %s as on the open shop" % _name_of(shop))
 	for window_part in _ground_floor_windows():
 		t.check(window_part.sheet_places().is_empty(), "no sheet hangs on %s" % _name_of(window_part))
 

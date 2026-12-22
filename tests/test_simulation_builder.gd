@@ -55,14 +55,16 @@ func run(t: TestRunner) -> void:
 ## free it with `_free()`.
 func _city(t: TestRunner, builder: SimulationBuilder = null, bus: _BUS = null,
 		dark_from_the_start := false, buildings: Array[Building] = [],
-		map: CityMap = null, run_seed := RUN_SEED, world := CityDressing.new()) -> Dictionary:
+		map: CityMap = null, run_seed := RUN_SEED, world: CityDressing = null) -> Dictionary:
 	if map == null:
 		map = StreetMap.full()
+	var run := RunState.new()
+	run.start_run(run_seed)
+	if world == null:
+		world = FrontedDressing.new(CityFronts.over(buildings, null, Vector2.ZERO, map, run, RunTrace.new()))
 	t.add_child(world)
 	for building in buildings:
 		world.add_child(building)
-	var run := RunState.new()
-	run.start_run(run_seed)
 	var streets := DayStreets.new()
 	var signals := TrafficSignals.new(map)
 	if builder == null:
@@ -366,13 +368,16 @@ func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> 
 			% [wall_places, elsewhere, on_wall_places])
 	_free(made)
 
-## How many tags `buildings` drew when last drawn: two paints each.
+## How many tags `buildings` drew when last drawn, each once, whether on a wall or on a wall and the sheet over it.
 static func _tags_drawn(buildings: Array[Building]) -> int:
-	var paints := 0
+	var tags := 0
 	for building in buildings:
+		var places := {}
 		for entry in SheetsInTheRecord.drawn(building):
-			paints += 1 if SheetsInTheRecord.is_a_tag(entry.picture) else 0
-	return paints / 2
+			if SheetsInTheRecord.is_a_tag(entry.picture):
+				places[entry.at] = true
+		tags += places.size()
+	return tags
 
 ## The west ends of up to `count` runs of `length` front tiles on `map` (the sidewalk in front of
 ## a block's south face), in the order they are read, west to east and north to south: on each row,

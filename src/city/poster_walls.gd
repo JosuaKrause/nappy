@@ -71,8 +71,8 @@ const KIND_WEIGHTS := [
 ## merry_elk_poster_density.gd`), a sheet is in view along at least 45% of the way, pooled over
 ## the routes, on the first poster day (one route can pass as few as one sheet); the probe prints
 ## that figure for every city it reads, and no test holds it. Taste, open to overturn.
-const DAWN_SHARE_ON_ROUTES := [0.0, 0.55, 0.65, 0.80]
-const DAWN_SHARE_OFF_ROUTES := [0.0, 0.30, 0.35, 0.40]
+const DAWN_SHARE_ON_ROUTES := [0.0, 0.65, 0.90, 0.95]
+const DAWN_SHARE_OFF_ROUTES := [0.0, 0.40, 0.65, 0.70]
 ## Extra share of the walls the first morning of each act beyond the first works, on top of the
 ## above: day 4 is the city's first posters ("some are already up that first morning"), day 8 the
 ## uniform sheets going up edge to edge, day 12 the wanted notice. On the routes and off them alike.
@@ -236,7 +236,8 @@ func _read_the_places() -> void:
 		for place in building.sheet_places():
 			var col := place.column()
 			var front := _map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
-			if not _is_a_front(_map, front):
+			# Over a street a park took in, a tile is wider than a column, and two places can lie before one tile.
+			if not _is_a_front(_map, front) or tiles.has(front):
 				continue
 			cols.append(col)
 			tiles.append(front)

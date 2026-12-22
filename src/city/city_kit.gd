@@ -28,9 +28,9 @@ const FLOOR := 64.0
 
 ## The wall a sheet needs: its own 20 px, and what keeps it off a sill on each side.
 const WALL_FOR_A_SHEET := 22.0
-## How far apart the middles of two sheets beside each other are at the least: edge to edge, with the brick showing
-## between them.
-const SHEETS_APART := 24.0
+## How far apart the middles of two sheets beside each other are at the least: edge to edge, as a crew
+## pastes them.
+const SHEETS_APART := 22.0
 ## The wall a sign needs: its own 30 px and the 2 px it may be shifted to each side (`GraffitiPlaces.MOST_SHIFT`).
 const WALL_FOR_A_SIGN := 34.0
 ## The wall at a house's end that the rain pipe down it takes.
@@ -365,6 +365,7 @@ static func torn_sheet(which: Sheet, tear: int) -> Part:
 
 ## A sign of the resistance in one of the pairs of `Palette.GRAFFITI_PAIRS`, as paint on what it is sprayed on.
 static func sprayed(which: GraffitiLook.Sign, pair: int, on: Ground) -> Part:
+	assert(on != Ground.GLASS, "no paint holds on glass")
 	return Part.new("sign_%s_%d_%s" % [_SIGNS[which], _pair(pair), _GROUNDS[on]], Vector2(16.0, 54.0), 0)
 
 ## The small sprout, which stays on the sheet: the one sign over a sheet on an open shop's glass.
