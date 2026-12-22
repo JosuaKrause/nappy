@@ -35,7 +35,7 @@ Golden-pelican's streets, 24 seeds a walk. *Keeps on* holds her sidewalk and obe
 |---|---|---|
 | the stall's thought, keeps on | across the street on 13, "not that way" on 2, on her side on 9 | on her side on 24, 328 to 332 px ahead |
 | the dog walker's thought, keeps on | 24 from the stall's street, partly in the picture | 24 on his street, on her sidewalk, whole in the picture |
-| seconds until his noise if she walks on | 1.9 to 2.4 | 0.5 to 1.0 (0.2 to 0.7 at 1.35 times her speed) |
+| seconds until his noise if she walks on | 1.9 to 2.4 | 0.4 to 1.0 (0.2 to 0.7 at 1.35 times her speed) |
 | the van's thought, obeys | 2 of 24 | 24 of 24, from the junction's corner square with the crosswalk beside her: the van about 210 px ahead on the 11 streets that run down the screen, 82 px on the 13 that run up, where the near corner cannot see it yet |
 | the man who shouts, obeys | 22 of 24, from 25 px | 22 of 24, from 148 px |
 
@@ -47,9 +47,33 @@ Golden-pelican's streets, 24 seeds a walk. *Keeps on* holds her sidewalk and obe
 | 0.8 s | on 24, 6.2 to 14.7 points | up to 12.4 points on 5, calmer on 17 |
 | 1.2 s | on 24, 16.4 to 18.9 points | up to 18.7 points on 19, calmer on 3 |
 
-**A thought whose thing is not in the picture**: none. `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` starts every day of a run as the game does and walks each for three minutes turning round, turning off, standing, running and walking back at random, with the exclamation mark up now and then; at every thought it measures for itself how much of the thing is in the picture and where it stands. Run seeds 1 to 8, all 14 days: 1174 thoughts, every one with the whole of its thing in the picture (half of it or more for a body that shuts the sidewalk) and ahead of her. A thought stood with its thing out of the picture for 1.1 s at the longest, its second of fading after she turned away.
+**A thought whose thing is not in the picture**: none. `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` starts every day of a run as the game does and walks each for three minutes turning round, turning off, standing, running and walking back at random, with the exclamation mark up now and then; at every thought it measures for itself how much of the thing is in the picture and where it stands. Run seeds 1 to 8, all 14 days: 1313 thoughts, the guards' doors among them, every one with the whole of its thing in the picture (half of it or more for a body that shuts the sidewalk), ahead of her and on her side. In a junction the man who shouts counts up to half a lane past the line of her curb, since he paces across it and back. A thought stood with its thing out of the picture for 1.1 s at the longest, its second of fading after she turned away.
 
-**What that probe found, mended here:** a thought that had waited under the exclamation mark came back though she had turned her back on its thing meanwhile (now `HintWatcher.comes_back()`), and "The sidewalk is blocked" could go up for a body standing beside her and not ahead.
+**A thing that has a thought gets it.** `tests/probes/grassy_kestrel_walks_at_every_kind.gd` walks her straight at every kind of thing that has one, on all 14 days of run seeds 1 to 8, up to 40 walks a kind and seed:
+
+| kind | walks | its thought |
+|---|---|---|
+| hut | 320 | 320 |
+| cafe tables | 320 | 311 |
+| man who shouts | 320 | 308 |
+| market stall | 320 | 307 |
+| dog walker | 320 | 304 |
+| loudspeaker | 320 | 295 |
+| loose dog | 320 | 292 |
+| schoolchildren | 320 | 286 |
+| ice cream van | 320 | 246 |
+| leaf blower | 320 | 236 |
+| day 2's crash | 320 | 235 (it was 0) |
+| pigeons | 320 | 218 |
+| street musician | 320 | 156 (it was 0) |
+| protest | 240 | 119 |
+| street chase | 60 | 47 |
+| alley's guard | 32 | 20 |
+| night raid | 16 | 15 |
+
+Where it does not come, another thought is nearly always standing (a nearer noise on the same street, the blocked sidewalk, the crosswalk), or the thing was never whole in the picture or too quiet where she walked. Two kinds have a reason of their own. A protest in the middle of a junction, 86 of its walks, stands on the road and not on her side. A musician about 150 px into his square is too quiet on her sidewalk to need one.
+
+**What the every-day probe found, mended here:** a thought that had waited under the exclamation mark came back though she had turned her back on its thing meanwhile (now `HintWatcher.comes_back()`), and "The sidewalk is blocked" could go up for a body standing beside her and not ahead. A walk that began while a thought waited under the mark was a script error on the tick the mark went.
 
 ## Replaced
 
