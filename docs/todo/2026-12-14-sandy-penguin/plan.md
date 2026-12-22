@@ -1222,11 +1222,11 @@ the reasons for the fire escape's, and `assembled.gd` in
   the ground floor (`pier()`, the lowest on its bracket) and a head (`on_the_ledge()`), the one with the visor to the
   west. B: the eagle, `Strip.NOTCHED` in place of `Strip.LEDGE`, and a crouched eagle on those two lines and on every
   second line on from them, asked for with its place and the building's width (`gargoyle()`), by which it looks outward,
-  away from the building's middle. The portico takes the middle two bays (of an odd number the two west of the last), so
-  an eagle never stands on the very middle. C: the wreaths, and a lion on every line between two bays. What stands at
-  the ledge is laid after it and only on a line with a bay of the house on both sides and the ledge on both; over a
-  relief that is on the top floor nothing hangs. **The notches of B go round the whole roof**: where the roof has its
-  west, east and north edge overlays today (`Building`'s `ROOF_EDGE_BIT_*`), and by the same flags, it lays
+  away from the building's middle. The portico takes the middle two bays (of an odd number the middle one and the one
+  west of it), so an eagle never stands on the very middle. C: the wreaths, and a lion on every line between two bays.
+  What stands at the ledge is laid after it and only on a line with a bay of the house on both sides and the ledge on
+  both; over a relief that is on the top floor nothing hangs. **The notches of B go round the whole roof**: where the
+  roof has its west, east and north edge overlays today (`Building`'s `ROOF_EDGE_BIT_*`), and by the same flags, it lays
   `CityKit.round_the_roof()` in their place, before the front. **They end where the roof of any other building ends**:
   16 px over a sidewalk behind it (`Tuning.ROOF_REACH_PX`, the player's choice, by which a dog there stays
   recognizable), and at the lot's end over an alley, a courtyard, a square, a park or another roof. The teeth at the
