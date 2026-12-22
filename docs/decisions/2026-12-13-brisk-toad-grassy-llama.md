@@ -13,5 +13,6 @@ The army truck of the entry brisk-toad made again at the scale of the people, pu
 - Day 13's three drive 128 px apart, which leaves 1.1 m between trucks of this length, and heading down the screen each hides the lamps of the one behind. 160 px is proposed.
 - A truck this long turns on about 103 px and both halves of the road, if its wheels turn 45 degrees, which is a guess. On the circle the cars turn on, 32 px at the tightest, it mostly spins on the spot.
 - A blocking circle of 26 px leaves 60 px of it sticking out at each end.
+- The footprint table of golden-pelican's plan (section 4.1) has the first model's 106.4 by 49.4 and takes 172 by 55 when the truck goes in.
 
 **Picks, open to the player's overturn.** Its length and height; the step, the holds and the boot holes at the tailgate; the fuel cans and the round tank; dark windows, so that nobody sees who drives.

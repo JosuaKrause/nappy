@@ -105,9 +105,10 @@ spot heading east, where today's takes 0.47. Today's caret, thought and warning 
 
 ## What looks weak
 
-- Its mirrors are 1.6 pixels from the curb and from the middle line when it drives up or down.
-- From behind at the size on the screen the tires are a few dark rows under the lamps. With the body risen a pixel in its bob no road shows through
-  it: at most 10 percent of any pixel that is solid at rest.
+- Its mirrors are 1.6 pixels from the curb and from the middle of the road when it drives up or down, so an outline covers the
+  edge of the painted line.
+- From behind at the size on the screen the tires are a few dark rows under the lamps. With the body risen a pixel in its bob, at most 10 percent of
+  road shows through any pixel that is solid at rest, but along its lower edge, where the road shows whole.
 - The canvas from the side is large and plain, as on the truck before; the straps and the lashings are all it has.
 - The guards are drawn from a lower camera than the vehicles, so the one in `behind.png` looks a little too large for the tailgate.
 - **The west is not the east mirrored**: 1,770 of 12,038 pixels differ heading west, 2,072 south-west and 1,800 north-west, by the spare wheel,
