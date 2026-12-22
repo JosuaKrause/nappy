@@ -113,6 +113,7 @@ func run(t: TestRunner) -> void:
 	_test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(t)
 	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
 	_test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t)
+	_test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
 	_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
@@ -552,6 +553,45 @@ func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: 
 	t.check(disagreed == 0,
 			"asked again, he is answered as at a first ask on every tile and heading (%d differ)"
 			% disagreed)
+
+## **A cyclist who is sited comes, wherever in its tile she stands once his badge has been up**
+## (`EventDirector._has_a_route_while_its_badge_is_up()` asks the middles of the tiles): a body the size of the man
+## with a leaf blower stands on her sidewalk ahead, so that from the middle of every tile he would be created with
+## room before it, and from some places between the middles just behind it. Walking north on `_street()`, from her
+## tile and the ones on: where he is sited, from every second pixel she may walk to straight on, back and to the
+## road under his badge, the arrival's own calls give a route that brings him into her view.
+func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) -> void:
+	var map := _street()
+	var body := _on_her_sidewalk(HER_ROW - 10)
+	map.obstruct_tiles(1, [body])
+	var navigator := Navigator.new(map)
+	var sited := 0
+	var asked := 0
+	var never_came := 0
+	for row in range(HER_ROW - 6, HER_ROW + 3):
+		var her := _turned(_on_her_sidewalk(row), true)
+		var due := _due_at(_director(map, "cyclist", _no_plans()), her)
+		if due.size() < 2:
+			continue
+		sited += 1
+		var def := due[0] as EventDef
+		var box := EventFootprints.footprint_of(def)
+		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT]:
+			for on in range(0, int(Tuning.WALK_SPEED * def.warned_for()), 2):
+				var later := her + way * float(on)
+				if not navigator.is_open_way(her, later, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)):
+					break
+				asked += 1
+				var place := PendingWarning.down_her_line(map, def, later, Vector2.UP)
+				var path := PackedVector2Array()
+				if place != Vector2.INF:
+					path = navigator.trim(PendingWarning.route_down_her_line(map, place, later, Vector2.UP),
+							EventInstance.mover_for(def))
+				if path.size() < 2 or path[0].distance_to(path[1]) \
+						<= VisibleView.around(later, null).comes_into_view_after(path[0], Vector2.DOWN, box):
+					never_came += 1
+	t.check(sited > 0 and asked > 0, "he is sited with the body ahead (%d tiles, %d places asked)" % [sited, asked])
+	t.check(never_came == 0, "and comes into her view from every one of them (%d without)" % never_came)
 
 ## `director`'s day started over on the same stream, as the next day's start does it for the one
 ## director the game keeps: the cyclist owed again, and the spot that refused last kept, since the

@@ -266,6 +266,20 @@ func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
 		return allows(Rule.OPEN_TO_IT, asked, _map.tile_to_world(tile))
 	return _map.is_clear_today(tile, asked.mover)
 
+## **Whether a thing created at `at` and going `way` (unit) comes into her view before anything solid stops
+## it**: the way is open to it, its body's reach included, until any of what it draws is in the view of
+## `asked`, and `INTO_VIEW` further. False where its way passes the view by. What a warning promises: a
+## thing created behind a solid, or on a line that never meets her view, is a badge with nothing after it.
+func comes_into_view(asked: Ask, at: Vector2, way: Vector2) -> bool:
+	var after := asked.view.comes_into_view_after(at, way, asked.box)
+	if after == INF:
+		return false
+	return _navigator.is_open_way(at, at + way * (after + INTO_VIEW), asked.mover)
+
+## How far into her view a thing has to have open ground to come (`comes_into_view()`), in px: a tile, so
+## that some of it is seen and not only its first pixel.
+const INTO_VIEW := float(Tuning.TILE_SIZE)
+
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
 	for rule in rules:

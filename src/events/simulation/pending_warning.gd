@@ -122,10 +122,13 @@ static func _lateral_tiles(map: CityMap) -> int:
 
 ## Where a row that comes down her own line (`cyclist`, `loose_dog`) is created: just out of sight in
 ## `direction` from her (`SpawnSiting.just_out_of_sight()`), on the nearest ground
-## `def.ground_kinds()` names — a sidewalk or a square — and still out of sight there. Moved
-## sideways first, within `_lateral_tiles()`, and where there is none level with that point — the
-## carriageway of a cross street is ahead — further down her line, within `_further_tiles()`, never
-## nearer. `Vector2.INF` where there is none.
+## `def.ground_kinds()` names — a sidewalk or a square — still out of sight there, **and from which its
+## way back toward her is open until it is in her view** (`SpawnSiting.comes_into_view()`): a place just
+## behind a body standing on the sidewalk is passed over for the next one, since a badge pointing at it
+## would come down with nothing after it ("a badge shouldn't disappear before the entity is visible",
+## minty-dolphin #852). Moved sideways first, within `_lateral_tiles()`, and where there is none level
+## with that point — the carriageway of a cross street is ahead — further down her line, within
+## `_further_tiles()`, never nearer. `Vector2.INF` where there is none.
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
 ## that said *from there* keeps saying it: she answers it by crossing the street or turning, and a
@@ -135,7 +138,7 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## the timing rather than the city.
 static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
-	return _down_her_line(SpawnSiting.over(map, in_view), map, row, EventFootprints.footprint_of(row),
+	return _down_her_line(_siting_down_her_line(map, in_view), map, row, EventFootprints.footprint_of(row),
 			EventInstance.mover_for(row), her, direction)
 
 ## `down_her_line()` for her standing at a spot of its asker's choosing, no camera's view given: a
@@ -144,11 +147,16 @@ static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: 
 ## stopped at the first that refuses, the row's footprint and mover and the siting made once
 ## rather than at every spot.
 static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction: Vector2) -> Callable:
-	var siting := SpawnSiting.over(map, null)
+	var siting := _siting_down_her_line(map, null)
 	var footprint := EventFootprints.footprint_of(row)
 	var mover := EventInstance.mover_for(row)
 	return func(her: Vector2) -> Vector2:
 		return _down_her_line(siting, map, row, footprint, mover, her, direction)
+
+## The siting a place down her line is asked of: over `map` against `in_view`, with a navigator of that map, which
+## the way from the place into her view is asked of (`SpawnSiting.comes_into_view()`).
+static func _siting_down_her_line(map: CityMap, in_view: VisibleView) -> SpawnSiting:
+	return SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return in_view)
 
 static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, footprint: Rect2,
 		mover: Mover, her: Vector2, direction: Vector2) -> Vector2:
@@ -158,16 +166,31 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 		return ahead
 	var grid := map.grid()
 	var across := Vector2(-direction.y, direction.x)
-	var lateral := _lateral_tiles(map)
-	for further in _further_tiles(map) + 1:
+	# The lines down her street with no place level with `ahead`, by how far to her side each is, the nearest
+	# first: looked at again further down. A line whose way into her view is shut is dropped: a place further
+	# down it comes back along the same shut way.
+	var lines := PackedFloat64Array()
+	for step in _lateral_tiles(map) + 1:
+		for side: float in [1.0, -1.0]:
+			var beside := side * _tiles_on(grid, ahead, across * side, step)
+			var at := ahead + across * beside
+			if not _may_stand(siting, asked, map, row, at):
+				lines.append(beside)
+			elif siting.comes_into_view(asked, at, -direction):
+				return at
+			if step == 0:
+				break
+	for further in range(1, _further_tiles(map) + 1):
 		var level := ahead + direction * _tiles_on(grid, ahead, direction, further)
-		for step in lateral + 1:
-			for side: float in [1.0, -1.0]:
-				var at := level + across * side * _tiles_on(grid, level, across * side, step)
-				if _may_stand(siting, asked, map, row, at):
-					return at
-				if step == 0:
-					break
+		var i := 0
+		while i < lines.size():
+			var at := level + across * lines[i]
+			if not _may_stand(siting, asked, map, row, at):
+				i += 1
+			elif siting.comes_into_view(asked, at, -direction):
+				return at
+			else:
+				lines.remove_at(i)
 	return Vector2.INF
 
 ## **How far from `from` the same part of the tile `tiles` on is, the way `way` goes**, in px: tiles across a street
@@ -216,13 +239,16 @@ static func _may_stand(siting: SpawnSiting, asked: SpawnSiting.Ask, map: CityMap
 ## The route a row that came down her line is created on: from its place along `direction` back
 ## toward her and on past her by the same distance, so it is still going somewhere when it reaches
 ## her — `EventInstance` reads the end of a path as *arrived* and leaves from there. Shortened to
-## stay on the map where the far end would leave it.
+## stay on the map where the far end would leave it: along the line, never for a line that itself runs
+## within half a tile of the map's side, down which the far end is as near the edge as the place is.
 static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 		direction: Vector2) -> PackedVector2Array:
 	var ahead := maxf((place - her).dot(direction), 0.0)
 	var behind := place - direction * ahead * 2.0
 	if map:
-		var bounds := Rect2(Vector2.ZERO, map.world_size()).grow(-Tuning.TILE_SIZE * 0.5)
+		# Grown a hair past the place, since a rect holds no point of its own far edges.
+		var bounds := Rect2(Vector2.ZERO, map.world_size()).grow(-Tuning.TILE_SIZE * 0.5) \
+				.expand(place).grow(0.01)
 		while not bounds.has_point(behind) and behind.distance_to(place) > Tuning.TILE_SIZE:
 			behind += direction * Tuning.TILE_SIZE
 	return PackedVector2Array([place, behind])

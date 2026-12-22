@@ -791,12 +791,12 @@ from that frame, pointing at the place the thing will come from.
 - **Where its ground has no place for it when the second is up, the warning is withdrawn**: the badge
   goes down, nothing comes, and the run log says so. A fire engine withdrawn this way is summoned
   again while the fire is in sight. **A cyclist the director sends is not given a badge that would be
-  withdrawn for want of a place**: he is sited only where a route down her line to be created on holds
-  for her standing on the ground within `PendingWarning.reach_during_the_badge()` of where she is
-  (her running the badge's time and the camera's lead swinging either side of her), along her line
-  and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the map's edge or a
-  cross street he waits for room, as a sent row with none does, before any badge goes up
-  (minty-dolphin #852). The region doors and a placed plan's room are not asked.
+  withdrawn for want of a place**: he is sited only where there is a place down her line he can ride
+  into her view from for her standing on the ground within `PendingWarning.reach_during_the_badge()`
+  of where she is (her running the badge's time and the camera's lead swinging either side of her),
+  along her line and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the
+  map's edge, a cross street or a street barred across he waits for room, as a sent row with none
+  does, before any badge goes up (minty-dolphin #852). The region doors and a placed plan's room are not asked.
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
   to the size of the field or the speed.")*; the fairness contract holds the whole warning, from the
@@ -831,7 +831,10 @@ on the sidewalk".)* Each kind of row has its own ground:
   just off screen that way, moved sideways onto the nearest tile of the row's own `placement` within
   a street's width — and where there is none level with it, the carriageway of a cross street being
   ahead, further down her line, never nearer, so there it comes into sight once it has crossed that
-  street; it is created on a route back down that line and on past her by the same distance, so a
+  street. **It is one it can come into her view from** (`SpawnSiting.comes_into_view()`): its way back
+  down that line is open until a tile inside her view, so it is never just behind a man with a leaf
+  blower or a barrier, nor on a line that passes her view by, and takes the next such place where the
+  nearest is not. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
