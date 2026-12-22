@@ -916,9 +916,9 @@ is a door, because a hard seal and a gatehouse each already have an answer.
 its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
 Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
 however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
-lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 16px
-from the kerb overhangs the carriageway by six pixels: counting every tile it touches would hand the
-crowd a whole 32px lane of road as taken, and turn every car on that street for something standing on
+lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
+from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the
+crowd a whole lane of road as taken, and turn every car on that street for something standing on
 the pavement.
 
 **A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
@@ -937,7 +937,7 @@ record.
 
 **A walker steps round it and a car turns at the junction, and the difference is that a walker has
 another lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the
-other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px) before it gets there and steers back
+other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px or more) before it gets there and steers back
 once it is past — the same sidestep a bump gives it, aimed at a lane rather than away from a person.
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway

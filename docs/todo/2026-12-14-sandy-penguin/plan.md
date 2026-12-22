@@ -1141,9 +1141,9 @@ signed plan's own text carries that correction.**
 | Section 5.3, "A footprint up to 36 deep as seen on a street running across ... is centered there; a wider one stands at the curb" | every footprint takes the stance of 3.4; the installs measure the two footprints and the suite prints what each leaves |
 | Section 5.4, the suite | two checks added: "where it stands" (3.4), the stance of every vehicle, the same for a picture of any size; and "a corner stays open" (section 6) |
 | Section 8, row B | stands |
-| Section 8, row G | stands, and carries the block of 10, the least rows of 4, the calm multiplier and the beats (section 5) |
+| Section 8, row G | stands, and carries the block of 10, the calm multiplier and the beats; the least rows of 4 are a step of their own after it (section 5) |
 | Section 8, row I, "the curb-or-middle rule" | the stance of 3.4, which is in the game (`tools/decisions.sh merry-sparrow`); "#2316 needs its render with the hole behind" stands, and that render serves both kinds of street |
-| Section 9, "No building one tile high" | no lot under four rows deep from G on, three beside a court inside a block (3.3, section 6) |
+| Section 9, "No building one tile high" | no lot under four rows deep from the step that sets the least rows on, three beside a court inside a block (3.3, section 6) |
 | Section 13, "Whether a seed's lots are the same after the flip" | they are not, since the blocks change; until the flip they are, and the fingerprints of `tests/probes/no_one_tile_buildings.gd` hold it |
 | Section 10, "Nothing." | one rule, measured to the thumbs, and three facts (3.9, section 5) |
 | Section 11, the told list, "a van that stands in the middle of its sidewalk makes its noise from there (I)" | stands, and holds for every parked vehicle on both kinds of street, from where its stance puts it (S) |
