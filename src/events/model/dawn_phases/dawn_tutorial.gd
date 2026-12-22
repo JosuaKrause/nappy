@@ -2,10 +2,10 @@ class_name DawnTutorial
 extends DawnPhase
 ## **The lessons, stood on the tutorial route at dawn** (`TutorialRoute`, handed in on the day
 ## whose spec walks one, `DawnContext.tutorial_route()`), the rows its walk's table names
-## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the market stall on the sidewalk across
-## from the line for (2), a noise she can pass wide; the delivery van shutting the line's sidewalk just
-## past the box where the line crosses for (4); the yeller pacing the line's sidewalk for (6), the
-## last street before the park. (3)'s dog walker is sent toward her by the director, never placed
+## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the market stall for (2), a noise she passes
+## wide by crossing; the delivery van shutting the sidewalk just past the box for (4); the yeller pacing for (6), on the last street
+## before the park. **Each stands on the sidewalk she comes onto its street by**, across the street from the route's line, which
+## crosses there (`TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY`). (3)'s dog walker is sent toward her by the director, never placed
 ## (`EventDirector`), and (5) is the crossing where the cars start, the far end of (4)'s street,
 ## where the line crosses a carriageway again (`TutorialRoute`). The second walk's table is empty:
 ## nothing is placed on its route, and every one of its locations is drawn empty all the same.
