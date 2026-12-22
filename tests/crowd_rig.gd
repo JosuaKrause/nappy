@@ -92,6 +92,7 @@ const PARTS := {
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
 		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
+		"_test_a_tick_of_the_shot_asks_for_one_place_found_or_not",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1905,6 +1906,41 @@ func _test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_mor
 	_advance(10.0)
 	t.check(left == 0, "ending it lets go of every car seated for the shot (%d left)" % left)
 	t.check(asked == questions, "and nothing is asked of the shot after it (%s, then %s)" % [questions, asked])
+	crowd.hold_new_cars()
+
+## **A tick of the shot asks for one new place at most, found or not**: while the view closes on her
+## home the shot refuses nearly every place, and a tick that went on to the next car after a refusal
+## would roll places for every seated car nobody sees, more than a tick has time for. The shot's
+## question takes cars until they are seated and refuses everything from then on; where the view is
+## going (`aim`) is asked once for each place looked for.
+func _test_a_tick_of_the_shot_asks_for_one_place_found_or_not(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var refuses: Array[bool] = [false]
+	var places: Array[int] = [0]
+	var suits := func(position: Vector2, _velocity: Vector2, _lead: float, _unseen: bool) -> bool:
+		return not refuses[0] and position.distance_to(at) > Tuning.OUT_OF_SIGHT
+	var aim := func(_lead: float) -> Vector2:
+		places[0] += 1
+		return at
+	var cars := _cars_on_the_road()
+	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
+	var seated := _cars_on_the_road() - cars
+	refuses[0] = true
+	var most := 0
+	var asked := 0
+	for _tick in 30:
+		places[0] = 0
+		crowd.step(STEP)
+		most = maxi(most, places[0])
+		asked += places[0]
+	t.check(seated >= 4 and asked > 0,
+			"cars out of sight are seated and new places asked for them (%d seated, %d asked)" % [seated, asked])
+	t.check(most <= 1, "a tick asks for one place at most while the shot refuses every one (%d)" % most)
+	crowd.let_go_of_the_shot_cars()
 	crowd.hold_new_cars()
 
 func _cars_out_of_sight_in(patch: Rect2) -> int:
