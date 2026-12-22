@@ -1,0 +1,40 @@
+diff --git a/src/events/simulation/event_spawner.gd b/src/events/simulation/event_spawner.gd
+index 97e136e22..16f7bd92b 100644
+--- a/src/events/simulation/event_spawner.gd
++++ b/src/events/simulation/event_spawner.gd
+@@ -398,6 +398,8 @@ func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
+ ## sight is summoned again (`PendingWarning.when_withdrawn()`).
+ func _summon_the_sighted_row(source: EventDef, at: Vector2,
+ 		sighted_by: EventPlan = null) -> bool:
++	if OS.has_environment("RIG_STREET"):
++		return true
+ 	var summoned := world.rows().by_id(source.calls_in())
+ 	if not summoned:
+ 		push_error("event '%s' summons unknown '%s' on sight" % [source.id(), source.calls_in()])
+diff --git a/src/events/simulation/views/fire_look.gd b/src/events/simulation/views/fire_look.gd
+index be365be50..b85722c0e 100644
+--- a/src/events/simulation/views/fire_look.gd
++++ b/src/events/simulation/views/fire_look.gd
+@@ -23,7 +23,7 @@ var _looked_for_a_front := false
+ 
+ ## Overrides EventLook._draw_figure.
+ func _draw_figure(canvas: CanvasItem) -> void:
+-	if _look.picture() != EventDef.Look.BURNING_BUILDING:
++	if _look.picture() != EventDef.Look.BURNING_BUILDING or OS.has_environment("RIG_STREET"):
+ 		return
+ 	var fire := _fire_on_a_front()
+ 	if fire == null:
+diff --git a/src/main.gd b/src/main.gd
+index fe44e77c1..8803762fd 100644
+--- a/src/main.gd
++++ b/src/main.gd
+@@ -2869,6 +2869,9 @@ func _process(delta: float) -> void:
+ 		drawn.process_player(_player, delta)
+ 	if _city and _flow.spec().runs_the_daylight_down():
+ 		_city.set_daylight(_day.fraction_remaining())
++	if OS.has_environment("RIG_STREET"):
++		_city.set_daylight(1.0)
++		_hud.visible = false
+ 	_hud.set_home_guidance(_flow.spec().goal_kind() == DaySpec.Goal.HOME
+ 			and _day.phase() == GameEnums.DayPhase.RETURNING,
+ 			_city.map().home_world_position() if _city else Vector2.ZERO)

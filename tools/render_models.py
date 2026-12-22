@@ -158,6 +158,7 @@ WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
 FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 
 FIRE = "burning-building-fire-2026-12-14"
+FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 
 
 def _burn(scene: str) -> Blender:
@@ -403,6 +404,32 @@ FAMILIES: tuple[Family, ...] = (
             Take("fronts-places/places.json", "house-fronts"),
         ),
         ("house-fronts/*",),
+    ),
+    Family(
+        "front-fire",
+        "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
+        (
+            *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
+            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            Shell(
+                "tools/svg-preview.sh",
+                ("--scale", "7", "--out", "{work}/fire-patch", "{work}/fire-drawn-svg/roof_patch.svg"),
+            ),
+            Blender(_record(FRONT_FIRE, "openings.py"), _out("front-fire-openings"), card=True),
+            Python(
+                _record(FRONT_FIRE, "loops.py"),
+                (
+                    *("--seen", "{work}/fire-seen"),
+                    *("--openings", "{work}/front-fire-openings"),
+                    *("--patch", "{work}/fire-patch/roof_patch@7x.png"),
+                    *_out("front-fire"),
+                ),
+                ("numpy==2.3.5",),
+            ),
+        ),
+        # Where each loop lies on what burns: what `tests/test_kit_fire.gd` holds the game's table to.
+        (Take("front-fire/*.png", "front-fire"), Take("front-fire/places.json", "front-fire")),
+        ("front-fire/*",),
     ),
     Family(
         "burning-building",
