@@ -26,6 +26,9 @@ const _ALONG_IS := Vector2(0.0, 6.0)
 const _ALONG_MIDDLE := 3.0
 ## How far before or behind what stands at the same height on the screen it is drawn, in px of the sort.
 const _A_HAIR := 0.05
+## How much farther back it is drawn on the ground: the pram's front wheels are over the line while she herself has
+## still to come to it, and it lies under them too.
+const _UNDER_THE_WHEELS := ParkCordon.HER_REACH
 
 var _atlas: AtlasLibrary = null
 var _from: CordonPole = null
@@ -104,7 +107,7 @@ static func _runs_across(way: Vector2) -> bool:
 
 ## Where it sorts. Up in the air it is drawn over what stands on the far side of its line and under what stands
 ## on the near side, as a closed stretch is; what is carried behind an officer's back is drawn under him. On the
-## ground it is under everybody's feet.
+## ground it is under everybody's feet and under the pram's wheels.
 func _sort() -> void:
 	var from := _from.fastening()
 	var end := _end()
@@ -116,7 +119,7 @@ func _sort() -> void:
 		if _to_hand.hides_his_hand():
 			ends_on = _to_hand.drawn_at().y - 2.0 * _A_HAIR
 	if _sunk >= 0.5:
-		ends_on = minf(ground, end.y + CordonPole.HOUSING)
+		ends_on = minf(ground, end.y + CordonPole.HOUSING) - _UNDER_THE_WHEELS
 	position = Vector2(from.x, ends_on - _A_HAIR)
 
 func _draw() -> void:

@@ -54,3 +54,42 @@ blender --background --factory-startup --python-exit-code 1 --python carrying.py
 uv run python cut.py --men MEN --out PICTURES --walk ROOT/art/illustrated/policeman
 ```
 
+
+## The running game
+
+Day 12's close in the running game with these pictures, at the game's own speed, 30 pictures a second:
+
+| Clip | Build | What it shows |
+|---|---|---|
+| `in-game.webp` | 81fc8933f05f7d5696e6a3733d74245970aca8ac | seed 3, she stands: down a side, round the corner and across, both officers |
+| `in-game-large-across.webp`, `in-game-large-up.webp` | the same run | a piece of it three times as large at a quarter of the speed |
+| `in-game-she-leaves.webp` | the commit that adds it | seed 5: she walks out behind an officer, over the tape to his hand, which sinks to the ground for her |
+| `in-game-she-leaves-large.webp` | the same run | the crossing, three times as large at a quarter of the speed |
+| `in-game-people-leave.webp` | the same build | seed 5: the park's people walk out at the last gap while the officers wait there with loose tape, then she does |
+
+**The last one is staged**: the park's people get up 7 seconds later than they do in play. In play they were out before the
+officers came to the gap on each of the thirteen cities tried, so over loose tape one sees her, and somebody an escort fetches
+at most.
+
+`close_frames.gd` closes the park and keeps the pictures, `leave_the_park.gd` has her and the people leave as well. Both go into
+the git-ignored `build/`, and the worktree's git-ignored `override.cfg` names the one that runs:
+
+```ini
+[autoload]
+
+GameFrames="*res://build/leave_the_park.gd"
+```
+
+Then, with `FRAMES_OUT` an empty folder and in every run `FRAMES_RATE=60 FRAMES_TICKS=5 CLOSE_FROM=5 FRAMES_BOX=0,0,1280,720`:
+
+```sh
+godot --path . --resolution 1280x720 --disable-vsync -- --player-view --no-focus-pause --no-save --no-telemetry \
+  --invincible --no-title --day 12 --seed SEED
+# in-game*.webp           SEED 3  close_frames.gd    CLOSE_AT=0.3,0.35 FRAMES_FROM=60 FRAMES_COUNT=640
+# in-game-she-leaves*     SEED 5  leave_the_park.gd  CLOSE_AT=0.5,0.7 CLOSE_LATE=0 CLOSE_LEAVE=200 CLOSE_ASIDE=-86 CLOSE_OUT=333 FRAMES_FROM=325 FRAMES_COUNT=130
+# in-game-people-leave    SEED 5  leave_the_park.gd  CLOSE_AT=0.5,0.7 CLOSE_LATE=7 CLOSE_LEAVE=400 CLOSE_ASIDE=-10 CLOSE_OUT=410 FRAMES_FROM=345 FRAMES_COUNT=200
+```
+
+`game_clip.py` of `leafy-stork-men-walk-in-32-2026-12-21` cuts the clips out of what was kept: `--from 104 --to 320 --box
+820,0,1180,720 --quality 24`, `--from 0 --to 100 --box 420,200,820,500 --quality 45`, `--from 44 --to 84 --box 560,220,780,460
+--larger 3 --slower 4 --quality 30` and `--from 6 --to 160 --box 460,240,840,520 --quality 45`.
