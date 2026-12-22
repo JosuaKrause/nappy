@@ -14,6 +14,7 @@ coral-rabbit's one item.
 | Horn before a car | 2.2 and 2.9 s | the same | 2.7 of her walks across the road; the contract asks for 2 |
 | Cat ahead of her; how near people clear her lane | 184; 96 px | 248; 130 | the same seconds of her walk |
 | The cyclist's peak | 18 | 21.6 | his full pass costs 16.0 again; the player said he may not become cheaper (PLAYTEST-144 16). His speed stays 165 |
+| The car crash's noise | 50 | 64 | squeezing past it costs 63 of 100 points again, where her pace alone made it 47; it closes the street by costing more than half (the record M118) |
 | What counts as a wall (`EventScheduler.WALL_WORTH_OF_COST`) | 0.48 of the meter | 0.36 | a pass is shorter in time, so it costs less; no row changes sides at any heat |
 | Day 13's guard chases for | 30 s | 3900 px, 22 s | as much ground as before |
 | The masked man on the stairs sets off within | 426 px | 420 | measured: from 418 to 421 all twelve ways past him come out as before |

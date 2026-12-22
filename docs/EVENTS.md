@@ -3436,7 +3436,7 @@ the shorter exposure — which means walking wins on every field whose mean emis
 sits under about 30/s, and that is every row but `car_accident`. The crash is the one asked to cost
 more than half the meter to squeeze past, and no field short enough to be *felt walking up to it*
 rather than from down the street can charge that without clearing the threshold. So sprinting past
-a crash saves about seven points of a hundred, and the answer to it is still the route rather than
+a crash saves about eleven points of a hundred, and the answer to it is still the route rather than
 the run. Making running *necessary* remains a mechanic to build rather than a number to tune: it
 needs something running escapes, which is a pursuer.
 

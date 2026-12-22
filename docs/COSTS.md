@@ -71,7 +71,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | protest              |  friction |      19.5 |              — |           — |         39.0 |        269.0 |          8.0 |          4.9 |         — |              34.4 |
 | firefight            |      wall |      30.0 |              — |           — |         84.0 |        374.0 |          2.5 |          7.5 |         — |              97.8 |
 | fallen_tree          |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
-| car_accident         |      wall |      50.0 |              — |           — |         24.0 |         96.0 |            — |            — |         — |              48.7 |
+| car_accident         |      wall |      64.0 |              — |           — |         24.0 |         96.0 |            — |            — |         — |              64.9 |
 | skip                 |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | scaffolding          |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | burst_water_main     |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
@@ -139,7 +139,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | protest              |       6.2 |       6.2 |       6.2 |       5.9 |       5.3 |       3.3 |       0.2 |      -6.0 |      -6.0 |      -6.0 |
 | firefight            |      12.8 |      12.8 |      12.8 |      12.8 |      12.7 |      11.8 |       9.8 |       2.3 |      -6.0 |      -6.0 |
 | fallen_tree          |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
-| car_accident         |      44.0 |      44.0 |      37.5 |      18.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| car_accident         |      58.0 |      58.0 |      49.7 |      25.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | skip                 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | scaffolding          |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burst_water_main     |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -207,7 +207,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | protest              |       0.7 |       0.7 |       0.7 |       0.5 |       0.2 |      -0.9 |      -2.6 |      -6.0 |      -6.0 |      -6.0 |
 | firefight            |       4.3 |       4.3 |       4.3 |       4.3 |       4.3 |       3.8 |       2.7 |      -1.4 |      -6.0 |      -6.0 |
 | fallen_tree          |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
-| car_accident         |      21.5 |      21.5 |      17.9 |       7.7 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| car_accident         |      29.2 |      29.2 |      24.6 |      11.5 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | skip                 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | scaffolding          |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burst_water_main     |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -275,7 +275,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | protest              |         — |      18.9 |      18.5 |      15.9 |      11.2 |          3.4 |
 | firefight            |         — |      49.3 |      48.6 |      46.3 |      41.8 |         33.3 |
 | fallen_tree          |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
-| car_accident         |         — |      66.0 |      58.1 |      11.9 |       0.0 |          0.0 |
+| car_accident         |         — |      87.0 |      76.8 |      16.7 |       0.0 |          0.0 |
 | skip                 |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
 | scaffolding          |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
 | burst_water_main     |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
@@ -343,7 +343,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | protest              |         — |      -1.3 |      -1.4 |      -2.4 |      -4.3 |         -7.3 |
 | firefight            |         — |      10.9 |      10.5 |       9.6 |       7.6 |          3.8 |
 | fallen_tree          |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
-| car_accident         |         — |      32.3 |      28.2 |       4.2 |       0.0 |          0.0 |
+| car_accident         |         — |      43.8 |      38.4 |       6.9 |       0.0 |          0.0 |
 | skip                 |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
 | scaffolding          |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
 | burst_water_main     |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |

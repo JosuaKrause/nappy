@@ -36,7 +36,7 @@ const CAR_ACCIDENT_GAPS_ARE_LETHAL := false
 ## **What it buys is the meter, not the day**: the pram's nearly-crying cue is the turn-back signal,
 ## and a fresh meter can still force the pass at the price of the rest of the day.
 ## `CAR_ACCIDENT_GAPS_ARE_LETHAL` is the other reading, left switchable.
-const CAR_ACCIDENT_INTENSITY := 50.0
+const CAR_ACCIDENT_INTENSITY := 64.0
 ## The radius that would end the day under `CAR_ACCIDENT_GAPS_ARE_LETHAL`, measured from the scene's
 ## own centre. Above the cars' own reach on the widest road (56px on one of 128) plus her 14px body, so
 ## she can reach the thing that kills (`EventDef.validate()` refuses a lethal row whose body holds her
