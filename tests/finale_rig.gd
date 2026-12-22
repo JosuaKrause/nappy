@@ -2527,14 +2527,12 @@ func _test_the_escape_pauses_the_same_way_a_day_does(t: TestRunner) -> void:
 			"--no-focus-pause suppresses that during the escape too")
 	_free_the_escape(t, unpaused)
 
-## A section's brief and the epilogue are the one exception to an ordinary day's own "Esc opens over
-## the summary too": each stands between her and a walk not yet begun, so a second screen stacked
-## over it would answer a question nobody asked, the same reason focus loss never opens over any
-## `_summary` at all. A lost section's outcome screen is the day's own screen, and Esc opens over it
-## as over a lost day's *(minty-lemur #785: "nothing should be different")*; focus loss does not,
-## as on a day. **Booted for real** on the city section and walked through each screen the way the
-## game reaches it — the brief, the outcome screen of a loss, the retry's brief, the epilogue —
-## with every `Esc` pushed through the viewport and every continue pressed there.
+## Esc opens no pause over a section's brief or the epilogue, each of which stands between her and
+## a walk not yet begun or done, nor over a lost section's outcome screen, which is a lost day's
+## screen (tall-goose #2484); focus loss opens over none of them. **Booted for real** on the
+## city section and walked through each screen the way the game reaches it — the brief, the
+## outcome screen of a loss, the retry's brief, the epilogue — with every `Esc` pushed through
+## the viewport and every continue pressed there.
 func _test_pause_does_not_open_over_a_section_brief_or_the_epilogue(t: TestRunner) -> void:
 	var escape := await _boot_the_escape(t, DaySpec.Section.CITY)
 	var main := escape.main
@@ -2557,10 +2555,12 @@ func _test_pause_does_not_open_over_a_section_brief_or_the_epilogue(t: TestRunne
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	t.check(not pause.is_open(), "losing focus does not open the pause over it")
 	t.get_viewport().push_input(_action("pause"))
-	t.check(pause.is_open(), "Esc does, as over a lost day's outcome screen")
-	UI.dismiss(pause)
+	t.check(t.get_viewport().is_input_handled() and not pause.is_open(),
+			"Esc is taken over it and opens no pause, as over a lost day's outcome screen")
+	if pause.is_open():
+		UI.dismiss(pause)
 	t.check(t.get_tree().paused and summary.is_showing(),
-			"and closing it leaves the outcome screen up and the tree paused")
+			"and the outcome screen stays up with the tree paused")
 
 	await Boot.press_continue(t, main)
 	t.check(summary.is_showing() and title.text == words, "the retry's brief is up")

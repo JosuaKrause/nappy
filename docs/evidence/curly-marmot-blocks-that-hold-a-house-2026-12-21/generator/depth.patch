@@ -1,0 +1,147 @@
+--- a/src/city/city.gd
++++ b/src/city/city.gd
+@@ -1644,7 +1644,7 @@
+ 	# follows the area actually being dressed. Clamped at one block from below rather than
+ 	# scaled down: a courtyard is a quarter of a block and its three trees are what makes it
+ 	# read as a court rather than as a yard, which is a tuned number and not an area.
+-	var block_area := float(_map.lattice().block() * _map.lattice().block())
++	var block_area := float(_map.lattice().block() * _map.lattice().deep())
+ 	var open := layout.open_ground()
+ 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
+ 	var wanted := roundi(per_block * lots)
+--- a/src/city/city_generator.gd
++++ b/src/city/city_generator.gd
+@@ -618,7 +618,7 @@
+ ## about.
+ static func _too_near_the_home(footprint: Rect2i, lattice: StreetLattice) -> bool:
+ 	var home := home_block()
+-	var tiles := float(_min_home_to_park_tiles(lattice) + lattice.block())
++	var tiles := float(_min_home_to_park_tiles(lattice) + maxi(lattice.block(), lattice.deep()))
+ 	var clearance := Vector2i(ceili(tiles / float(lattice.up().period())),
+ 			ceili(tiles / float(lattice.across().period())))
+ 	for block in _blocks_in(footprint):
+--- a/src/city/city_map.gd
++++ b/src/city/city_map.gd
+@@ -1006,7 +1006,7 @@
+ ## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
+ ## the view asks for them, the player's camera included.
+ func outside_depth() -> int:
+-	return _lattice.block()
++	return maxi(_lattice.block(), _lattice.deep())
+ 
+ ## Whether there is a carriageway here. The one question a car asks about a street that a walker
+ ## never does: a precinct is paved from frontage to frontage, so it is perfectly walkable ground
+--- a/src/city/park_people.gd
++++ b/src/city/park_people.gd
+@@ -110,7 +110,7 @@
+ 	rng.seed = hash("park_people:%d:%d:%d" % [map.city_seed(), block.x, block.y])
+ 	var taken: Array[Rect2] = standing.duplicate()
+ 	var open := layout.open_ground()
+-	var block_area := float(map.lattice().block() * map.lattice().block())
++	var block_area := float(map.lattice().block() * map.lattice().deep())
+ 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
+ 	var park := map.tile_rect_to_world(open)
+ 	# A grown-up's picture stays off the playground, which is the children's, as well as off what
+--- a/src/city/street_lattice.gd
++++ b/src/city/street_lattice.gd
+@@ -28,6 +28,7 @@
+ ## ask about streets of another width (`tests/lattices.gd`).
+ 
+ var _block: int
++var _deep: int
+ var _sidewalk: int
+ var _up: StreetSection
+ var _across: StreetSection
+@@ -60,8 +61,9 @@
+ ## one running up, each left out (`0`) where its tiles are `Tuning.TILE_SIZE` wide. A width whose
+ ## tiles are refused (`StreetSection.refusal_of()`) is an engine error.
+ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int,
+-		sidewalk_px_across := 0, road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0) -> void:
++		sidewalk_px_across := 0, road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0, deep_tiles := 0) -> void:
+ 	_block = block_tiles
++	_deep = deep_tiles if deep_tiles > 0 else block_tiles
+ 	_sidewalk = sidewalk_tiles
+ 	_up = _section_of(true, road_up, sidewalk_px_up, road_px_up)
+ 	_across = _section_of(false, road_across, sidewalk_px_across, road_px_across)
+@@ -86,7 +88,7 @@
+ 	for refused: String in [StreetSection.refusal_of(sidewalk_wide, _sidewalk), StreetSection.refusal_of(road_wide, road)]:
+ 		if not refused.is_empty():
+ 			push_error("a street running %s: %s" % ["up" if runs_up else "across", refused])
+-	return StreetSection.new(runs_up, _block, _sidewalk, road, sidewalk_wide, road_wide)
++	return StreetSection.new(runs_up, _block if runs_up else _deep, _sidewalk, road, sidewalk_wide, road_wide)
+ 
+ ## **Where every tile of a map on these streets lies, in px**: the streets running up lay the columns out and the
+ ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
+@@ -118,6 +120,10 @@
+ func block() -> int:
+ 	return _block
+ 
++## A block from north to south, in tiles.
++func deep() -> int:
++	return _deep
++
+ ## One sidewalk's width, in tiles: the same on every street.
+ func sidewalk() -> int:
+ 	return _sidewalk
+@@ -165,7 +171,7 @@
+ ## The tiles of one block, without the streets round it.
+ func block_rect(which: Vector2i) -> Rect2i:
+ 	return Rect2i(which.x * _up_period + _up_width, which.y * _across_period + _across_width,
+-			_block, _block)
++			_block, _deep)
+ 
+ ## The tiles a rect of blocks spans, **the streets between them included**.
+ ##
+@@ -271,7 +277,7 @@
+ 	var origin := box_origin(junction)
+ 	if horizontal:
+ 		return Rect2i(origin.x + _up_width, origin.y, _block, _across_width)
+-	return Rect2i(origin.x, origin.y + _across_width, _up_width, _block)
++	return Rect2i(origin.x, origin.y + _across_width, _up_width, _deep)
+ 
+ ## The two sidewalks along `rect`, a stretch of street as wide as the street is and running across
+ ## the screen where `horizontal`: the low one first.
+--- a/src/city/street_trees.gd
++++ b/src/city/street_trees.gd
+@@ -232,7 +232,7 @@
+ static func _min_run_gap_blocks(lattice: StreetLattice, horizontal: bool) -> int:
+ 	var period := lattice.cross_streets(not horizontal).period()
+ 	var tiles_needed := _pit_spacing(lattice, horizontal) / float(Tuning.TILE_SIZE)
+-	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + lattice.block() - 1) \
++	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + (lattice.block() if horizontal else lattice.deep()) - 1) \
+ 			/ float(period))
+ 	return maxi(gap, 1)
+ 
+@@ -283,7 +283,7 @@
+ 		var segment_key := Vector3i(block, run.index, 0) if run.horizontal \
+ 				else Vector3i(run.index, block, 1)
+ 		var base := crossing.end_of(block)
+-		for k in range(_MOUTH_MARGIN_TILES, lattice.block() - _MOUTH_MARGIN_TILES):
++		for k in range(_MOUTH_MARGIN_TILES, (lattice.block() if run.horizontal else lattice.deep()) - _MOUTH_MARGIN_TILES):
+ 			var along_tile := base + k
+ 			var tile := Vector2i(along_tile, cross_tile) if run.horizontal \
+ 					else Vector2i(cross_tile, along_tile)
+--- a/src/routes/road_closure.gd
++++ b/src/routes/road_closure.gd
+@@ -113,8 +113,8 @@
+ 	var middle := rect.position.x + rect.size.x * 0.5
+ 	var from := floori(middle - CRANE_REACH_TILES * 0.5)
+ 	var to := ceili(middle + CRANE_REACH_TILES * 0.5)
+-	return Rect2i(Vector2i(from, rect.position.y - lattice.block()),
+-			Vector2i(to - from, lattice.block()))
++	return Rect2i(Vector2i(from, rect.position.y - lattice.deep()),
++			Vector2i(to - from, lattice.deep()))
+ 
+ ## The kinds that can close a **street** on a given day. `Array[int]` rather than `Array[Kind]`
+ ## because an enum is not a legal array element type — the values are `Kind` all the same. `PARK`
+--- a/src/routes/route_cells.gd
++++ b/src/routes/route_cells.gd
+@@ -71,7 +71,7 @@
+ ## drawn smaller says its own.
+ func _init(lattice: StreetLattice, map_size: Vector2i = lattice.map_tiles()) -> void:
+ 	_columns = Axis.new(lattice.up(), lattice.block())
+-	_rows = Axis.new(lattice.across(), lattice.block())
++	_rows = Axis.new(lattice.across(), lattice.deep())
+ 	_grid = lattice.grid()
+ 	_count = cell_of(map_size - Vector2i.ONE) + Vector2i.ONE
+ 
