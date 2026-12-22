@@ -28,3 +28,7 @@ another such line, since a run started on a late day has done no task for the re
 
 `sheets-two-high.png` is the commit that adds it, the same way and the same mornings: from day 10 on the fronts begin to
 be pasted two sheets high, and on day 14 all of them are. Its B2 is the same uncommitted line that keeps every window.
+
+`fire-two-houses.png` is the game at commit 49cfe2a09ea07127aa3c5cdd8e1cc94a69d1bba6: day 3's fire on a house of
+three floors and on one of one floor, seed 4242, her standing before each, at the size the game draws at `--zoom 0.5`.
+The fire is sited from her walk in play; here a line that was never committed stood it before the house at dawn.
