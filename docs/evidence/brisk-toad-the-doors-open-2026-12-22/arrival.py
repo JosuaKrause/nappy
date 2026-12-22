@@ -190,15 +190,16 @@ def two(t):
         if t < out - 1e-6:
             continue
         x, y = SPOT[0] - aside, SPOT[1]
-        pose = "alert_south-west"
+        pose = shade = "alert_south-west"
         if t < both - 1e-6:
             x = SPOT[0] - aside * (t - out) / NEXT
-            pose = f"walk_west_{math.floor((t - out) * aside / NEXT / 36.0 * 32) % 32}"
+            frame = math.floor((t - out) * aside / NEXT / 36.0 * 32) % 32
+            pose, shade = f"walk_west_{frame}", f"walk_west_{frame // 2}"  # a shadow for every other one
         elif t >= SETS_OFF:
             gone = (t - SETS_OFF) * RUN
-            pose = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
+            pose = shade = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
             x, y = x - gone * 0.7071, y + gone * 0.7071 * 0.643
-        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{pose}.png")
+        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{shade}.png")
         made += [
             arrival.Laid(y - 0.5, cast, x - 35, y - 6, True),
             arrival.Laid(y, arrival.opened(MAN / f"{pose}.png"), x - FEET[0], y - FEET[1]),

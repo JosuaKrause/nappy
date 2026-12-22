@@ -11,7 +11,7 @@ finished model with all that lies on them and turned about their front edges, wi
 A vehicle that lets somebody out stands along its street, so it is rendered heading east, west, south and north and not
 aslant; `--view` also takes the four headings between, where the fire truck shows who sits in it, shut. DIR gets
 `<vehicle>_<heading>.png`, the vehicle shut, and `<vehicle>_<heading>_<side>_<door>_<n>.png`, the same with that
-door on its way: one picture, open, of a door on hinges and five of one that slides, the last of them open. `whole.json`
+door on its way: one picture, open, of a door on hinges and three of one that slides, the last of them open. `whole.json`
 says how each canvas lies on the shut vehicle's own. `patches.py` cuts out of them what the game would draw.
 """
 
@@ -31,6 +31,7 @@ LEFT, RIGHT = 1.0, -1.0
 SIDES = {"left": LEFT, "right": RIGHT}
 NEAR = {"east": "right", "west": "left"}  # the side toward the viewer
 OPEN = 70.0  # how far a door on hinges opens, in degrees
+SLIDING = 3  # the pictures of a sliding door, as `VehicleDoor.SLIDE_PICTURES`
 SIZE = 1.9  # the police car's, of the size its own script gives it: the size it is planned at beside the people
 ROOM = {"side": (0, 14), "end": (24, 12), "aslant": (0, 0)}  # what a canvas grows by: both sides, and below
 LINING, DARK, EDGE = "565b66", "2a2725", "3b2d32"
@@ -433,7 +434,9 @@ def states(vehicle):
     """What is open in one build, the headings it is rendered in, and how many pictures that has, the last of them open. In
     the views from the side the door on the far side stays shut: opened, a leaf would stand over the roof."""
     if isinstance(vehicle, Van):
-        return [([(side, "side")], (way,), 5) for way, side in NEAR.items()] + [([("both", "back")], ("north",), 1)]
+        return [([(side, "side")], (way,), SLIDING) for way, side in NEAR.items()] + [
+            ([("both", "back")], ("north",), 1)
+        ]
     across = [([(side, "front")], (way,), 1) for way, side in NEAR.items()]
     return [*across, ([(side, "front") for side in SIDES], ("south", "north"), 1)]
 

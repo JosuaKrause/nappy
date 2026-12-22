@@ -27,19 +27,19 @@
   "furthest from the whole render, of 255": 116.0
  },
  "riot_van": {
-  "pictures": 11,
-  "pixels with a border of one": 27836,
-  "KiB in memory": 108.7,
-  "KiB on disk": 15.2,
-  "pixels no patch can give": 60,
+  "pictures": 7,
+  "pixels with a border of one": 18116,
+  "KiB in memory": 70.8,
+  "KiB on disk": 9.5,
+  "pixels no patch can give": 36,
   "pixels left out as strays": 0,
   "furthest from the whole render, of 255": 16.0
  },
  "unmarked_van": {
-  "pictures": 11,
-  "pixels with a border of one": 24100,
-  "KiB in memory": 94.1,
-  "KiB on disk": 11.6,
+  "pictures": 7,
+  "pixels with a border of one": 15516,
+  "KiB in memory": 60.6,
+  "KiB on disk": 7.6,
   "pixels no patch can give": 0,
   "pixels left out as strays": 12,
   "furthest from the whole render, of 255": 9.0

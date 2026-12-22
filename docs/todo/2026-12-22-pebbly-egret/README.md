@@ -20,7 +20,8 @@ quote: "Doors don't need as many animation frames or they can be much faster"; o
 door, which is only shut or open, "For the front door it's birthday right now, too, no?" ("birthday"
 read as "binary"); then "Let's try binary and with a single intermediate frame"; and of the two
 vans' sliding doors, "That doesn't apply to sliding doors" and "They need to be faster too though"
-(inbox #2623 in merry-alpaca).
+(inbox #2623 in merry-alpaca). Of a sliding door that took 0.3 seconds, in the clip of the riot van,
+direct quote: "the sliding door needs to move faster" (inbox #2635).
 
 **Of where such a vehicle stops**, told that while a door opens she could walk a bit closer than one
 would want, so that the vehicles have to stop with that in mind, direct quote: "Vehicles with doors
@@ -79,7 +80,7 @@ their overturn.
 (the record brisk-toad-leafy-hedgehog); what is left goes with each vehicle's install.
 
 **Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people; a
-sliding door at 0.3 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
+sliding door at 0.15 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
 after the door opens; the vans' back doors in place of the sliding one on a street running up,
 where the side is seen edge on; the second of the riot van's two men 0.4 seconds behind the first; one rule kept as data for
 every vehicle (which door, its pictures, how long it takes, where the person stands), which each

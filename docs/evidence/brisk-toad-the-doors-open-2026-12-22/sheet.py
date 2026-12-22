@@ -76,7 +76,7 @@ class Sheet:
             if any(which != "seated" for which in self.places[name].get(way, {})):
                 pictures = len(list((self.patches / name).glob(f"{name}_{way}_*_[0-9].png")))
                 pictures //= len(self.places[name][way])
-            made += [self.vehicle(name, way, step) for step in ((0, 3, 5) if pictures == 5 else range(pictures + 1))]
+            made += [self.vehicle(name, way, step) for step in range(pictures + 1)]
             if way == "west" or (way == "north" and len(VEHICLES[name]) > 3):
                 made.append(self.vehicle(name, way, pictures, True))
         return made

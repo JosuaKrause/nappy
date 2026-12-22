@@ -35,8 +35,8 @@ enum Wall { SIDE, BACK }
 enum Goes { OUT, IN }
 
 ## How long a door that slides is on its way, in seconds, and how many pictures it has, the last of them open.
-const SLIDE_TAKES := 0.3
-const SLIDE_PICTURES := 5
+const SLIDE_TAKES := 0.15
+const SLIDE_PICTURES := 3
 ## How long a door that turns stands open before somebody is through it, in seconds. One that slides lets them through as
 ## soon as it stands open.
 const THROUGH_AFTER := 0.2

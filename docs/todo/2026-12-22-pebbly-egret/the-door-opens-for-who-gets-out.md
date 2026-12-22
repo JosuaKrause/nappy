@@ -13,7 +13,7 @@ reappear standing", inbox #2623 in merry-alpaca, read by the assistant as that r
 **The player's words it rests on:** "We should be consistent there" and "Yeah the person can simply
 appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca); "That doesn't apply
 to sliding doors", "They need to be faster too though" and "Police door a looks better" (inbox #2623
-in merry-alpaca).
+in merry-alpaca); and, of a sliding door, "the sliding door needs to move faster" (inbox #2635).
 
 **What there is:** the one rule as data (`VehicleDoor`, held by `tests/test_vehicle_door.gd`), and every
 door's pictures, with those of the men seen in the fire truck, in

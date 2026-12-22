@@ -5,7 +5,8 @@ people exit from the cats do we open the doors or no? I remember we did that for
 should be consistent there"; of the firefighters' first clip, "It was different because all of them were exciting at the back but now one is
 exciting in the front", corrected by them to "*car *exiting"; and "Yeah the person can simply appear (no growing or fading) if the door is
 open" (inbox #2614 in merry-alpaca). Of two ways a door on hinges may open, "Police door a looks better", the one with nothing between shut
-and open; of the vans' sliding doors, "They need to be faster too though"; and "In both fire truck clips the driver disappears (from the seat)
+and open; of the vans' sliding doors, "They need to be faster too though"; of one that took 0.3 seconds, "the sliding door needs to move faster"
+(inbox #2635); and "In both fire truck clips the driver disappears (from the seat)
 with a gap before they reappear standing" (inbox #2623 in merry-alpaca).
 
 **Claim.** The fire truck, the police car, the riot van and the unmarked van each open the door somebody comes out through, at the size of
@@ -32,8 +33,8 @@ Daylight only. Nothing measures how it plays.
 |---|---|---|---|---|
 | Fire truck | the front one on either side | turns on its front edge | open | painted on |
 | Police car | the front one on either side | turns on its front edge | open | not there at all |
-| Riot van, heading across | one a side | slides back in 0.3 seconds | five, the last open | open on the right, heading east |
-| Unmarked van, heading across | one a side | slides back in 0.3 seconds | five, the last open | open on both sides, in every heading |
+| Riot van, heading across | one a side | slides back in 0.15 seconds | three, the last open | open on the right, heading east |
+| Unmarked van, heading across | one a side | slides back in 0.15 seconds | three, the last open | open on both sides, in every heading |
 | Both vans, heading up | the two at the back | turn on their outer edges | open, both together | shut |
 | Both vans, heading down | the same, hidden by the van | | none | |
 
@@ -49,10 +50,10 @@ Daylight only. Nothing measures how it plays.
 - **Why the vans open at the back on a street running up**: their sides are seen edge on there. The sliding door open was a strip a few
   pixels wide, nearly the same as shut; drawn 9 px out from the side it read as a rod beside the van. The room behind the back doors is
   the one their models have, lit from the open doors in the unmarked van and evenly in the riot van.
-- **The cost**: 43 patches take 0.31 MiB of a page in memory and 0.05 MB on disk, the two vans' twenty-two 0.20 MiB of it: a door that
-  slides has five pictures, and each is as large as the opening and the door beside it together. A few pixels that changed apart from a door,
+- **The cost**: 35 patches take 0.24 MiB of a page in memory and 0.04 MB on disk, the two vans' fourteen 0.13 MiB of it: a door that
+  slides has three pictures, and each is as large as the opening and the door beside it together. A few pixels that changed apart from a door,
   the noise of two renders, are left out of its patch, or they would stretch it to twice its size (`counted.json` has how many).
-- **A patch cannot take away what the shut vehicle covers**: in up to 60 pixels over all of a vehicle's pictures, at its outline, the shut
+- **A patch cannot take away what the shut vehicle covers**: in up to 36 pixels over all of a vehicle's pictures, at its outline, the shut
   one shows through (`counted.json`).
 
 ## What looks weak
@@ -64,8 +65,8 @@ Daylight only. Nothing measures how it plays.
 - Of the seated men one sees little: a helmet, a chin and a coat, cut by the window's edge and by the glare on the glass.
 - The long shadow stays the shut vehicle's: a leaf that stands out casts none of its own.
 - In `police-car.webp`, `unmarked-van.webp` and `riot-van.webp` the men's run and way back are laid by the script and not the game's.
-- `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp`, `police-car.webp` and `unmarked-van.webp` were made with patches that differ from
-  those kept here in up to 8 pixels at a door's edge.
+- `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp` and `police-car.webp` were made with patches that differ from those kept here in
+  up to 8 pixels at a door's edge.
 
 ## Make it again
 
