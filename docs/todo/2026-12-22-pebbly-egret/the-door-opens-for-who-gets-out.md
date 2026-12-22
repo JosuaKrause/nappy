@@ -4,7 +4,8 @@
 The fire truck's man on the side toward the viewer, the police car's policeman, the riot van's two
 men, the unmarked van's man and the passer-by he takes each come through an open door, and the door
 shuts behind them. A hinged door (the fire truck, the police car) is only shut and open; a sliding one
-slides. Where the vehicle hides that side they come out from behind it. Whoever is seen in
+slides. On a street running up, where a van's side is seen edge on, the two vans use the doors at
+their back. Where the vehicle hides the door they come out from behind it. Whoever is seen in
 the vehicle leaves the seat in the same picture in which they stand outside, and takes it again the
 same way ("In both fire truck clips the driver disappears (from the seat) with a gap before they
 reappear standing", inbox #2623 in merry-alpaca, read by the assistant as that rule).

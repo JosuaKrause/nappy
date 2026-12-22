@@ -1,42 +1,47 @@
 {
  "fire_truck": {
-  "pictures": 12,
-  "pixels with a border of one": 18683,
-  "KiB in memory": 73.0,
-  "KiB on disk": 18.3,
-  "pixels no patch can give": 26,
-  "furthest from the whole render, of 255": 47.0
+  "pictures": 6,
+  "pixels with a border of one": 7168,
+  "KiB in memory": 28.0,
+  "KiB on disk": 8.9,
+  "pixels no patch can give": 0,
+  "pixels left out as strays": 15,
+  "furthest from the whole render, of 255": 50.0
  },
  "fire_truck_manned": {
-  "pictures": 13,
-  "pixels with a border of one": 21439,
-  "KiB in memory": 83.7,
-  "KiB on disk": 15.0,
-  "pixels no patch can give": 26,
-  "furthest from the whole render, of 255": 47.0
+  "pictures": 9,
+  "pixels with a border of one": 15506,
+  "KiB in memory": 60.6,
+  "KiB on disk": 9.1,
+  "pixels no patch can give": 0,
+  "pixels left out as strays": 15,
+  "furthest from the whole render, of 255": 50.0
  },
  "police_car": {
   "pictures": 6,
-  "pixels with a border of one": 9761,
-  "KiB in memory": 38.1,
-  "KiB on disk": 7.9,
+  "pixels with a border of one": 5551,
+  "KiB in memory": 21.7,
+  "KiB on disk": 7.4,
   "pixels no patch can give": 29,
+  "pixels left out as strays": 52,
   "furthest from the whole render, of 255": 116.0
  },
  "riot_van": {
-  "pictures": 30,
-  "pixels with a border of one": 83920,
-  "KiB in memory": 327.8,
-  "KiB on disk": 32.7,
-  "pixels no patch can give": 124,
-  "furthest from the whole render, of 255": 112.0
+  "pictures": 11,
+  "pixels with a border of one": 27836,
+  "KiB in memory": 108.7,
+  "KiB on disk": 15.2,
+  "pixels no patch can give": 60,
+  "pixels left out as strays": 0,
+  "furthest from the whole render, of 255": 16.0
  },
  "unmarked_van": {
-  "pictures": 30,
-  "pixels with a border of one": 82915,
-  "KiB in memory": 323.9,
-  "KiB on disk": 20.6,
-  "pixels no patch can give": 112,
-  "furthest from the whole render, of 255": 112.0
+  "pictures": 11,
+  "pixels with a border of one": 24100,
+  "KiB in memory": 94.1,
+  "KiB on disk": 11.6,
+  "pixels no patch can give": 0,
+  "pixels left out as strays": 12,
+  "furthest from the whole render, of 255": 9.0
  }
 }

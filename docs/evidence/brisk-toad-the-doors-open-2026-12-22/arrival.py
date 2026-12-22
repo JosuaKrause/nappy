@@ -1,4 +1,4 @@
-"""The firefighters' arrival with the door of the man who gets out on the viewer's side, and the police car letting its man out.
+"""The firefighters' arrival with the door of the man who gets out on the viewer's side, and the others letting their men out.
 
     uv run python arrival.py --doors DIR --loops DIR --street DIR --men DIR --out DIR [--clip NAME]... [--still SECONDS]...
 
@@ -9,9 +9,10 @@ which he stands beside it, and it shuts behind him; he stands clear of its leaf,
 leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. The doors' times are
 those of `src/events/data/vehicle_door.gd`, read from it.
 
-`--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, and with `--van` that of the
-unmarked van, whose door slides, DIR being its pictures in its own folder. Their street is the same pictures of the running
-game, with the front the game draws.
+`--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, with `--van` that of the
+unmarked van, whose door slides, and with `--riot` that of the riot van, which stands and lets two men out one after the
+other, DIR being its pictures in its own folder. Their street is the same pictures of the running game, with the front the
+game draws.
 """
 
 import importlib.util
@@ -30,8 +31,9 @@ sys.modules["fronts"] = fronts
 spec.loader.exec_module(fronts)
 arrival = fronts.arrival
 
-VAN = "--van" in sys.argv
-sys.argv = [word for word in sys.argv if word != "--van"]
+RIOT = "--riot" in sys.argv
+VAN = "--van" in sys.argv or RIOT  # its door slides
+sys.argv = [word for word in sys.argv if word not in ("--van", "--riot")]
 RULE = Path("src/events/data/vehicle_door.gd").read_text(encoding="utf-8")
 
 
@@ -43,6 +45,7 @@ def told(name):
 PICTURES = round(told("SLIDE_PICTURES")) if VAN else 1  # the last one is open
 TRAVELS = told("SLIDE_TAKES") if VAN else 0.0  # how long it is on its way
 THROUGH = told("SLIDE_TAKES") if VAN else told("THROUGH_AFTER")  # he is through it so long after it starts to open
+NEXT = told("NEXT_AFTER")  # of two the second is there so long after the first, who has stepped aside by then
 SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he has gone from it
 OUT = 0.8  # when the driver is there, in seconds after the truck stands: as long as his arrival has him wait
 STANDS = -67.0  # where along the truck he stands, clear of the open leaf
@@ -113,9 +116,12 @@ class Scene(arrival.Scene):
 MAN = Path("art/illustrated/policeman")
 FEET = (22, 43)  # the point his picture stands on
 CAR = {"stops": 1.6, "opens": 1.8, "back": 5.6, "leaves": 6.8, "ends": 8.4}
-SETS_OFF = CAR["opens"] + THROUGH + 1.0  # his second with his hand up
-# How far from its middle he stands, along it and out of it: behind the leaf of the car's door, before the van's opening.
-BY, OFF = (-4.0, 36.0) if VAN else (-4.0, 30.9)
+if RIOT:  # it stands there from the start and nobody goes back in
+    CAR = {"stops": 0.0, "opens": 0.6, "back": 9.0, "leaves": 9.0, "ends": 4.4}
+SETS_OFF = CAR["opens"] + THROUGH + (NEXT if RIOT else 0.0) + 1.0  # after his second with his hand up
+# How far from its middle he stands, along it and out of it: behind the leaf of the car's door, before a van's opening.
+BY, OFF = (0.0, 40.2) if RIOT else (-4.0, 36.0) if VAN else (-4.0, 30.9)
+ASIDE = 19.0  # how far the first of two steps toward the nose, out of the way of the second
 PACE = 130.0 if VAN else 74.0
 RUN, STRIDE = 105.0, 56.0
 SPOT = (-BY, OFF * 0.643)
@@ -123,12 +129,15 @@ VIEW = (175, 95, 465, 335)
 
 
 class Car:
-    """The police car or, from its own folder, the unmarked van, heading west."""
+    """The police car or, from its own folder, one of the vans, heading west."""
 
     def __init__(self, folder, doors):
         self.doors, self.name, self.which = doors, "police_car", "left_front"
         self.roll, self.down = math.tau * 9.1 / 15, 13.0
-        if VAN:
+        if RIOT:
+            self.name, self.which, self.down = "riot_van", "left_side", 17.0
+            self.wheels = [arrival.opened(folder / "riot_van_west.png")] * 3
+        elif VAN:
             self.name, self.which, self.roll, self.down = "unmarked_van", "left_side", math.tau * 9.6 / 15, 16.5
             self.wheels = []
             for step in ("", "_1", "_2"):
@@ -173,6 +182,30 @@ def man(t):
     ]
 
 
+def two(t):
+    """The riot van's men: the first is there and steps aside, the second comes after him, both hands go up, and both run."""
+    made = []
+    for before, aside in ((0, ASIDE), (1, 0.0)):
+        out, both = CAR["opens"] + THROUGH + NEXT * before, CAR["opens"] + THROUGH + NEXT
+        if t < out - 1e-6:
+            continue
+        x, y = SPOT[0] - aside, SPOT[1]
+        pose = "alert_south-west"
+        if t < both - 1e-6:
+            x = SPOT[0] - aside * (t - out) / NEXT
+            pose = f"walk_west_{math.floor((t - out) * aside / NEXT / 36.0 * 32) % 32}"
+        elif t >= SETS_OFF:
+            gone = (t - SETS_OFF) * RUN
+            pose = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
+            x, y = x - gone * 0.7071, y + gone * 0.7071 * 0.643
+        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{pose}.png")
+        made += [
+            arrival.Laid(y - 0.5, cast, x - 35, y - 6, True),
+            arrival.Laid(y, arrival.opened(MAN / f"{pose}.png"), x - FEET[0], y - FEET[1]),
+        ]
+    return made
+
+
 def police(options, doors):
     """The clip of the police car: it drives up, its door opens, he is there, he runs, and all of it back."""
     street, car = arrival.Street(options["--street"]), Car(options["--police"], doors)
@@ -192,7 +225,7 @@ def police(options, doors):
             step = door(t, CAR["opens"], SETS_OFF + SHUTS)
         else:
             step = door(t, CAR["back"], CAR["back"] + THROUGH + SHUTS)
-        him = man(t)
+        him = two(t) if RIOT else man(t)
         scene.truck = type("Car", (), {"laid": staticmethod(lambda _a, _b: car.laid(away(t), step) + him)})
         scene.arrival = type("Nobody", (), {"things": staticmethod(lambda _since: [])})
         return arrival.Scene.drawn(scene, t)
@@ -202,7 +235,8 @@ def police(options, doors):
     if options["--still"]:
         return
     frames = [arrival.cut(drawn(n / arrival.FPS), VIEW) for n in range(round(CAR["ends"] * arrival.FPS))]
-    arrival.keep(frames, options["--out"] / ("unmarked-van.webp" if VAN else "police-car.webp"), 128, [])
+    called = "riot-van" if RIOT else "unmarked-van" if VAN else "police-car"
+    arrival.keep(frames, options["--out"] / f"{called}.webp", 128, [])
 
 
 def taken(name):

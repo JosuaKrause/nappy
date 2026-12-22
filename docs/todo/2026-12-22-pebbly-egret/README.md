@@ -80,7 +80,8 @@ their overturn.
 
 **Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people; a
 sliding door at 0.3 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
-after the door opens; one rule kept as data for
+after the door opens; the vans' back doors in place of the sliding one on a street running up,
+where the side is seen edge on; the second of the riot van's two men 0.4 seconds behind the first; one rule kept as data for
 every vehicle (which door, its pictures, how long it takes, where the person stands), which each
 vehicle's install into the game asks; that the game changes with those installs and not before; and
 that she never gets less notice than today, and may get more where a door takes time. The plainer

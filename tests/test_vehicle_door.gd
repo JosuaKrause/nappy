@@ -1,14 +1,16 @@
 extends RefCounted
 ## The rule of the doors (`VehicleDoor`): what holds for every vehicle that lets somebody out, whatever its numbers.
 ##
-## The bodies its doors are held to (`_bodies()`) are the measures of the models the pictures are made from, written here
-## since the game has no vehicle of that size yet. An install that brings one into the game holds its doors to the row's own
-## body with the same question (`VehicleDoor.is_in_the_side_of()`), and that vehicle's line here goes.
+## A door is held to what its vehicle covers (`VehicleDoor.footprint()`), the one place the game keeps that until an install
+## gives the vehicle's row a body of that size and asks the same question of it (`VehicleDoor.is_in_the_wall_of()`).
 
 ## A man's reach round his feet.
 const REACH := 9.0
 ## A frame of the game, in seconds.
 const FRAME := 1.0 / 60.0
+## A body long and wide, for the doors made up here.
+const BODY := Vector2(180.0, 60.0)
+const HEADINGS: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 
 func run(t: TestRunner) -> void:
 	_every_row_that_lets_men_out_has_a_door(t)
@@ -17,16 +19,7 @@ func run(t: TestRunner) -> void:
 	_nobody_is_in_neither_place(t)
 	_which_side_shows(t)
 	_he_stands_clear(t)
-
-## How long and how wide each vehicle is that lets somebody out, in px, over whatever a man beside it has to stand clear of:
-## the riot van's running boards stand out from its box.
-func _bodies() -> Dictionary[EventDef.Look, Vector2]:
-	return {
-		EventDef.Look.FIRE_ENGINE: Vector2(185.1, 56.0),
-		EventDef.Look.POLICE_CAR: Vector2(85.5, 41.8),
-		EventDef.Look.RIOT_VAN: Vector2(148.0, 60.4),
-		EventDef.Look.UNMARKED_VAN: Vector2(138.0, 52.0),
-	}
+	_two_come_through_it(t)
 
 ## Every row whose hunt lets men out of a vehicle, the escape's own van among them, is drawn as one that has a door, so no
 ## install can miss one.
@@ -42,31 +35,41 @@ func _every_row_that_lets_men_out_has_a_door(t: TestRunner) -> void:
 			if row.lets_out() <= 0:
 				continue
 			asked += 1
-			t.check(not VehicleDoor.of(row.look().picture()).is_empty(),
-					"%s at heat %d lets men out and has a door for them" % [row.id(), level])
+			for heading in HEADINGS:
+				t.check(VehicleDoor.of(row.look().picture(), heading) != null,
+						"%s at heat %d lets men out and has a door for them heading %s" % [row.id(), level, heading])
 	t.check(asked > 0, "there were rows that let men out (%d)" % asked)
 
-## Every door lies in the side of its own vehicle, and two of one side lie apart, from the nose back.
+## Every door lies in its wall of what its own vehicle covers, and whoever comes through it stands outside that.
 func _it_lies_in_its_vehicle(t: TestRunner) -> void:
-	var bodies := _bodies()
-	for look: EventDef.Look in bodies:
-		var body := bodies[look]
-		var nose := INF
-		for door in VehicleDoor.of(look):
-			t.check(door.is_in_the_side_of(body.x, body.y), "look %d: the door lies in the vehicle's side" % look)
-			var spot := door.stands_at(REACH)
-			t.check(spot.x + REACH < nose, "look %d: its doors come from the nose back, each with room beside it" % look)
-			nose = spot.x - REACH
-	var beyond := VehicleDoor.new(VehicleDoor.Way.TURNS, 90.0, 110.0, 28.0)
-	t.check(not beyond.is_in_the_side_of(185.1, 56.0), "a door that reaches past the nose is not in the side")
-	var behind := VehicleDoor.new(VehicleDoor.Way.SLIDES, -110.0, -90.0, 28.0)
-	t.check(not behind.is_in_the_side_of(185.1, 56.0), "nor one that reaches past the tail")
-	var inside := VehicleDoor.new(VehicleDoor.Way.TURNS, 65.0, 83.4, 8.5)
-	t.check(not inside.is_in_the_side_of(185.1, 56.0), "nor one that lies nearer the middle than the side does")
+	for look: EventDef.Look in [EventDef.Look.FIRE_ENGINE, EventDef.Look.POLICE_CAR, EventDef.Look.RIOT_VAN,
+			EventDef.Look.UNMARKED_VAN]:
+		var body := VehicleDoor.footprint(look)
+		for heading in HEADINGS:
+			var door := VehicleDoor.of(look, heading)
+			t.check(door.is_in_the_wall_of(body.x, body.y), "look %d: the door lies in the vehicle's wall" % look)
+			var spot := door.stands_at(REACH).abs() - body * 0.5
+			t.check(maxf(spot.x, spot.y) > REACH, "look %d: he stands beside the vehicle and not in it" % look)
+	for wall: VehicleDoor.Wall in [VehicleDoor.Wall.SIDE, VehicleDoor.Wall.BACK]:
+		var reaches := (BODY.x if wall == VehicleDoor.Wall.SIDE else BODY.y) * 0.5
+		var made := func(from: float, to: float) -> VehicleDoor:
+			return VehicleDoor.new(VehicleDoor.Way.TURNS, wall, BODY, from, to)
+		var inside: VehicleDoor = made.call(-10.0, 10.0)
+		t.check(inside.is_in_the_wall_of(BODY.x, BODY.y), "a door in the middle of a wall is in it")
+		t.check(not inside.is_in_the_wall_of(BODY.x - 8.0, BODY.y - 8.0), "and not in that of a smaller vehicle")
+		t.check(not inside.is_in_the_wall_of(BODY.x + 8.0, BODY.y + 8.0), "nor in that of a larger one")
+		var beyond: VehicleDoor = made.call(reaches - 10.0, reaches + 10.0)
+		t.check(not beyond.is_in_the_wall_of(BODY.x, BODY.y), "nor is one in it that reaches past its end")
+		var behind: VehicleDoor = made.call(-reaches - 10.0, -reaches + 10.0)
+		t.check(not behind.is_in_the_wall_of(BODY.x, BODY.y), "nor one that reaches past the other")
+	var proud := VehicleDoor.new(VehicleDoor.Way.SLIDES, VehicleDoor.Wall.SIDE, BODY, -10.0, 10.0, 3.0)
+	var plain := VehicleDoor.new(VehicleDoor.Way.SLIDES, VehicleDoor.Wall.SIDE, BODY, -10.0, 10.0)
+	t.check(proud.is_in_the_wall_of(BODY.x, BODY.y), "a board under the door does not take it out of its wall")
+	t.close_to(proud.stands_at(REACH).y - plain.stands_at(REACH).y, 3.0, "and he stands clear of it")
 
 func _both_ways() -> Array[VehicleDoor]:
-	return [VehicleDoor.new(VehicleDoor.Way.TURNS, 0.0, 20.0, 30.0),
-			VehicleDoor.new(VehicleDoor.Way.SLIDES, 0.0, 20.0, 30.0)]
+	return [VehicleDoor.new(VehicleDoor.Way.TURNS, VehicleDoor.Wall.SIDE, BODY, 0.0, 20.0),
+			VehicleDoor.new(VehicleDoor.Way.SLIDES, VehicleDoor.Wall.SIDE, BODY, 0.0, 20.0)]
 
 func _it_opens_and_shuts(t: TestRunner) -> void:
 	for door in _both_ways():
@@ -106,19 +109,36 @@ func _nobody_is_in_neither_place(t: TestRunner) -> void:
 			t.check(changes == 1 and was != starts_outside, "he goes through it once")
 
 func _which_side_shows(t: TestRunner) -> void:
+	var side := _both_ways()[0]
+	var back := VehicleDoor.new(VehicleDoor.Way.TURNS, VehicleDoor.Wall.BACK, BODY, -20.0, 20.0)
 	for heading: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
-		t.check(VehicleDoor.is_in_view(heading, Vector2.DOWN), "the side toward the viewer shows its door")
-		t.check(not VehicleDoor.is_in_view(heading, Vector2.UP), "the vehicle hides the door on its far side")
+		t.check(side.is_in_view(heading, Vector2.DOWN), "the side toward the viewer shows its door")
+		t.check(not side.is_in_view(heading, Vector2.UP), "the vehicle hides the door on its far side")
 	for heading: Vector2 in [Vector2.UP, Vector2.DOWN]:
-		t.check(VehicleDoor.is_in_view(heading, Vector2.LEFT) and VehicleDoor.is_in_view(heading, Vector2.RIGHT),
-				"heading up or down the screen both sides show")
+		t.check(side.is_in_view(heading, Vector2.LEFT) and side.is_in_view(heading, Vector2.RIGHT),
+				"heading up or down the screen the leaves of both sides show")
+	t.check(back.is_in_view(Vector2.UP, Vector2.LEFT), "heading up the screen the back shows")
+	t.check(not back.is_in_view(Vector2.DOWN, Vector2.LEFT), "heading down it the vehicle hides its back")
 
-## A man stands off the side, clear of an open leaf, and the next one clear of him.
+## A man stands off the side, clear of an open leaf.
 func _he_stands_clear(t: TestRunner) -> void:
 	for door in _both_ways():
-		t.check(door.stands_at(REACH).y - REACH > 30.0, "he stands beside the vehicle and not in it")
+		t.check(door.stands_at(REACH).y - REACH > BODY.y * 0.5, "he stands beside the vehicle and not in it")
 	var leaf := 20.0 - 20.0 * cos(VehicleDoor.OPEN_ANGLE)
 	t.check(_both_ways()[0].stands_at(REACH).x + REACH < leaf, "he is clear of the leaf of a door that turns")
 	t.close_to(_both_ways()[1].stands_at(REACH).x, 10.0, "a door that slides leaves him the middle of its opening")
-	t.check(not VehicleDoor.is_clear_after(REACH, REACH), "the next does not come out into the back of the one before")
-	t.check(VehicleDoor.is_clear_after(3.0 * REACH, REACH), "and comes once he has gone on")
+
+## The second is there while the first stands aside of him, still beside the vehicle, and got there no faster than she walks.
+func _two_come_through_it(t: TestRunner) -> void:
+	var doors := _both_ways()
+	doors.append(VehicleDoor.new(VehicleDoor.Way.TURNS, VehicleDoor.Wall.BACK, BODY, -20.0, 20.0))
+	for door in doors:
+		var second := door.through_after(1)
+		t.check(second > door.through_after(), "the second comes after the first")
+		t.check(not door.is_outside(VehicleDoor.Goes.OUT, second - FRAME, 1)
+				and door.is_outside(VehicleDoor.Goes.OUT, second, 1), "he is outside from his own moment on")
+		var stepped := door.stands_at(REACH).distance_to(door.steps_aside_to(REACH))
+		t.check(stepped > 2.0 * REACH, "the first is out of the way of the second")
+		t.check(stepped <= Tuning.WALK_SPEED * (second - door.through_after()), "at no more than a walk")
+		var clear := door.steps_aside_to(REACH).abs() - BODY * 0.5
+		t.check(maxf(clear.x, clear.y) > REACH, "and beside the vehicle, not in it")

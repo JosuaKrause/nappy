@@ -4,8 +4,9 @@
 
 Run by Blender, with nothing installed beside it. The fire truck, the riot van, the unmarked van and the police car are
 built by their own scripts, run from their own folders, and nothing of them is copied. The two vans can slide a door
-already; here it goes a part of its way. The fire truck and the police car have doors that are painted on, so here each is
-cut out of the finished model with all that lies on it and turned about its front edge, with the room one sees behind it.
+already; here it goes a part of its way, and heading up the picture the two doors at their back turn on their outer edges
+instead. The fire truck and the police car have doors that are painted on, so here the front ones are cut out of the
+finished model with all that lies on them and turned about their front edges, with the room one sees behind.
 
 A vehicle that lets somebody out stands along its street, so it is rendered heading east, west, south and north and not
 aslant; `--view` also takes the four headings between, where the fire truck shows who sits in it, shut. DIR gets
@@ -31,7 +32,7 @@ SIDES = {"left": LEFT, "right": RIGHT}
 NEAR = {"east": "right", "west": "left"}  # the side toward the viewer
 OPEN = 70.0  # how far a door on hinges opens, in degrees
 SIZE = 1.9  # the police car's, of the size its own script gives it: the size it is planned at beside the people
-ROOM = {"side": (0, 14), "end": (24, 4), "aslant": (0, 0)}  # what a canvas grows by: both sides, and below
+ROOM = {"side": (0, 14), "end": (24, 12), "aslant": (0, 0)}  # what a canvas grows by: both sides, and below
 LINING, DARK, EDGE = "565b66", "2a2725", "3b2d32"
 
 
@@ -149,9 +150,10 @@ class Hinged:
 
 
 class FireTruck:
-    """Two doors a side on hinges. `seated` says who sits in front: in the coat and the helmet of the one who stands outside."""
+    """The front door on either side, on hinges. With `seated` two men sit in front, in the coat and the helmet of those who
+    stand outside. The crew's doors behind stay as they are painted: whoever sits there gets out behind the truck."""
 
-    name, doors, steps = "fire_truck", ("front", "crew"), 1
+    name = "fire_truck"
     # The colors of `firefighter.py` (burning-building-firefighters), a little darker, as the cab is.
     COAT, SLEEVE, TROUSERS, BAND = "3f3e46", "36353d", "34333c", "afc72b"
     HELMET, SHIELD, SKIN, GLOVE = "2c2b31", "8c342a", "c79a6e", "957a53"
@@ -200,9 +202,8 @@ class FireTruck:
 
         def arches(root, skins):
             self.cut_arches(root, skins)
-            for side, door in opened:
-                along = its.FRONT_DOOR if door == "front" else its.CREW_DOOR
-                leaf = Hinged(self.car, root, SIDES[side], along, its.DOOR_UP, its.HALF, 1.6)
+            for side, _door in opened:
+                leaf = Hinged(self.car, root, SIDES[side], its.FRONT_DOOR, its.DOOR_UP, its.HALF, 1.6)
                 leaf.take(skins[:2])
                 made.append(leaf)
             for leaf in made:
@@ -214,11 +215,7 @@ class FireTruck:
                     leaf.cut(skin, well)
 
         its.arches = arches
-        root = its.build(self.seated != "nobody")
-        if self.seated == "driver":  # who sits on the right is out already
-            for thing in list(root.children):
-                if thing.name.split(".")[0] == "seated" and bounds(thing)[1][1] < 0.0:
-                    bpy.data.objects.remove(thing)
+        root = its.build(self.seated)
         for leaf in made:
             (x0, x1), z0 = leaf.along, leaf.up[0]
             leaf.gather(("stripe",), its.HALF - 1.6)
@@ -236,10 +233,12 @@ class FireTruck:
         return root
 
 
-class SlidingVan:
-    """A van whose own script slides the door on either side. It comes out of its opening first and then goes back."""
+class Van:
+    """A van whose own script slides the door on either side: it comes out of its opening first and then goes back. Heading up
+    or down the picture that side is seen edge on and no opening shows, so there its two doors at the back open, on hinges:
+    heading up one looks in at them, and heading down the van hides them."""
 
-    doors, steps = ("side",), 5
+    BACK = 112.0  # how far each of the two at the back opens, in degrees
 
     def __init__(self, name, folder):
         self.name, self.its = name, script(folder, name)
@@ -249,15 +248,78 @@ class SlidingVan:
         self.slide, self.out = self.its.SLIDE, self.its.OUT
 
     def build(self, opened, share):
+        if opened and opened[0][1] == "back":
+            return self.build_behind()
         self.its.SLIDE, self.its.OUT = self.slide * share, self.out * min(1.0, share / 0.2)
         assert len(opened) < 2
         return self.its.build(SIDES[opened[0][0]] if opened else None)
+
+    def build_behind(self):
+        """The van with both doors at the back open on the room its own script gives it, the daylight falling in there."""
+        its, car = self.its, self.car
+        # Neither side's door is open, and still it builds the room.
+        root = its.build(1e-9)
+        rear, (wide, low, top) = its.REAR, its.REAR_DOOR
+        for stuff in bpy.data.materials:
+            by = {node.type: node for node in stuff.node_tree.nodes} if stuff.node_tree else {}
+            if {"MAP_RANGE", "SEPXYZ"} <= set(by):  # one that darkens with the way in from a side door
+                far = by["MAP_RANGE"].inputs
+                stuff.node_tree.links.new(by["SEPXYZ"].outputs["X"], far["Value"])
+                far["From Min"].default_value, far["From Max"].default_value = rear, rear + 2 * its.HALF
+        leaves = {}
+        for side in (LEFT, RIGHT):
+            leaf = leaves[side] = Hinged(car, root, side, (rear, rear), (low, top), wide, 1.4)
+            for thing in list(root.children):
+                stem = thing.name.split(".")[0]
+                (_x0, x1), (y0, y1), (z0, z1) = bounds(thing)
+                if stem in ("step", "sill_plate") and x1 > 0.0:
+                    bpy.data.objects.remove(thing)  # of a side door
+                elif (
+                    not stem.startswith(("arch", "body", "exhaust", "bumper"))
+                    and x1 < rear + 1.5
+                    and side * (y0 + y1) > 0.0
+                    and max(abs(y0), abs(y1)) < wide + 2.0
+                    and z0 > low - 0.1
+                    and z1 < top + 0.1
+                ):
+                    leaf.settle(thing)
+                    leaf.leaf.append(thing)
+        body = next(thing for thing in root.children if thing.name == "body")
+        any_leaf = leaves[LEFT]
+        way = car.box(
+            "arch_way", (rear - 3.0, -wide, low), (its.ROOM_END + 0.5, wide, top), any_leaf.flat(DARK), root, False
+        )
+        any_leaf.cut(body, way)
+        car.box(
+            "threshold", (rear, -wide, low), (its.ROOM_END + 0.6, wide, low + 0.8), any_leaf.flat("8d8f94"), root, False
+        )
+        for side, leaf in leaves.items():
+            near, far = sorted((side * 1.6, side * (wide - 2.0)))
+            inner = rear + 1.4, rear + 2.0
+            for y0, y1 in ((side * 0.4, side * 1.0), (side * (wide - 1.4), side * (wide - 0.8))):
+                y0, y1 = sorted((y0, y1))
+                leaf.leaf.append(
+                    car.box(
+                        "edge", (rear - 0.2, y0, low + 0.8), (rear + 1.5, y1, top - 0.8), leaf.flat(EDGE), root, False
+                    )
+                )
+            leaf.leaf.append(
+                car.box(
+                    "lining", (inner[0], near, low + 2.4), (inner[1], far, top - 2.4), leaf.flat(LINING), root, False
+                )
+            )
+            hinge = Vector((rear, side * wide, 0.0))
+            turned = Matrix.Rotation(math.radians(self.BACK) * -side, 4, "Z")
+            for piece in leaf.leaf:
+                piece.name = f"leaf_{piece.name}"
+                piece.data.transform(Matrix.Translation(hinge) @ turned @ Matrix.Translation(-hinge))
+        return root
 
 
 class PoliceCar:
     """One door a side on hinges, the front one, at the size the car is planned at."""
 
-    name, doors, steps = "police_car", ("front",), 1
+    name = "police_car"
     ALONG, UP = (-1.7, 5.6), (4.0, 10.8)  # the door below its window, in the units of the car's own script
 
     def __init__(self):
@@ -344,8 +406,8 @@ class PoliceCar:
 WAYS, ASLANT = ("east", "west", "south", "north"), ("south-east", "south-west", "north-west", "north-east")
 VEHICLES = {
     "fire_truck": lambda options: FireTruck(options.seated),
-    "riot_van": lambda _options: SlidingVan("riot_van", "brisk-toad-riot-van-real-size-2026-12-21"),
-    "unmarked_van": lambda _options: SlidingVan("unmarked_van", "brisk-toad-unmarked-van-real-size-2026-12-21"),
+    "riot_van": lambda _options: Van("riot_van", "brisk-toad-riot-van-real-size-2026-12-21"),
+    "unmarked_van": lambda _options: Van("unmarked_van", "brisk-toad-unmarked-van-real-size-2026-12-21"),
     "police_car": lambda _options: PoliceCar(),
 }
 
@@ -368,13 +430,12 @@ def whole(cut, car, scene, root, folder, scale):
 
 
 def states(vehicle):
-    """What is open in one build, and the headings it is rendered in. In the views from the side the door on the far side
-    stays shut: opened, a leaf would stand over the roof."""
-    if isinstance(vehicle, SlidingVan):
-        return [([(side, "side")], (way, "south", "north")) for way, side in NEAR.items()]
-    # Heading across, two doors of a side stand apart in the picture; heading up or down they do not, and the sides do.
-    across = [([(side, door) for door in vehicle.doors], (way,)) for way, side in NEAR.items()]
-    return across + [([(side, door) for side in SIDES], ("south", "north")) for door in vehicle.doors]
+    """What is open in one build, the headings it is rendered in, and how many pictures that has, the last of them open. In
+    the views from the side the door on the far side stays shut: opened, a leaf would stand over the roof."""
+    if isinstance(vehicle, Van):
+        return [([(side, "side")], (way,), 5) for way, side in NEAR.items()] + [([("both", "back")], ("north",), 1)]
+    across = [([(side, "front")], (way,), 1) for way, side in NEAR.items()]
+    return [*across, ([(side, "front") for side in SIDES], ("south", "north"), 1)]
 
 
 def main():
@@ -388,7 +449,7 @@ def main():
         "--view", action="append", choices=WAYS + ASLANT, help="one heading (repeatable; the four along a street)"
     )
     parser.add_argument("--step", type=int, action="append", help="only this picture (repeatable; 0 is shut)")
-    parser.add_argument("--seated", choices=("nobody", "driver", "both"), default="nobody", help="in the fire truck")
+    parser.add_argument("--seated", action="store_true", help="two men sit in front of the fire truck")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size it is rendered at (16)")
     options = parser.parse_args(given)
     out, ways = options.out.resolve(), options.view or WAYS
@@ -439,15 +500,17 @@ def main():
             cut.save(out / f"{called(way)}.png", colour, alpha)
             print("made", called(way), flush=True)
 
-    wanted = options.step or range(vehicle.steps + 1)
-    if 0 in wanted:
+    def wanted(step):
+        return not options.step or step in options.step
+
+    if wanted(0):
         draw([], 0.0, tuple(canvases), lambda way: f"{vehicle.name}_{way}")
-    for step in wanted:
-        for opened, headings in states(vehicle) if step else ():
-            sides, doors = ("-".join(dict.fromkeys(names)) for names in zip(*opened, strict=True))
+    for opened, headings, steps in states(vehicle):
+        sides, doors = ("-".join(dict.fromkeys(names)) for names in zip(*opened, strict=True))
+        for step in filter(wanted, range(1, steps + 1)):
             draw(
                 opened,
-                step / vehicle.steps,
+                step / steps,
                 headings,
                 lambda way, s=sides, d=doors, n=step: f"{vehicle.name}_{way}_{s}_{d}_{n}",
             )

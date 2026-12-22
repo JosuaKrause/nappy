@@ -20,8 +20,9 @@ Daylight only. Nothing measures how it plays.
 | `arrives-1.webp`, `arrives-2.webp` | The whole arrival, 11.3 seconds in two files, at the size on screen |
 | `police-car.webp` | The police car stops, lets its man out, he runs to her and back, gets in, and it drives on; the size on screen |
 | `unmarked-van.webp` | The same with the unmarked van and its sliding door, the police car's man standing in for its own |
-| `doors-side.png` | Each vehicle from the side, shut and open, the sliding doors on their way too, and whoever gets out beside the open door; of the riot van's two men the second as the first sets off; the size on screen and twice as large |
-| `doors-ends.png` | The same heading down and up the screen, with the doors of both sides |
+| `riot-van.webp` | The riot van slides its door open, its two men get out one right behind the other, raise their hands and run; the size on screen |
+| `doors-side.png` | Each vehicle from the side, shut and open, the sliding doors on their way too, and whoever gets out beside the open door, the riot van's two men both; the size on screen and twice as large |
+| `doors-ends.png` | The same heading down and then up the screen: the fire truck and the police car with the doors of both sides, the vans with the doors at their back |
 | `patches.zip`, `doors.json` | The doors as the game would take them, and where each is laid |
 | `counted.json` | What they cost, by folder of `patches.zip` |
 
@@ -29,32 +30,42 @@ Daylight only. Nothing measures how it plays.
 
 | Vehicle | Doors | How | Pictures of one | Modelled before |
 |---|---|---|---|---|
-| Fire truck | two a side, front and crew's | turn on their front edges | open | painted on |
+| Fire truck | the front one on either side | turns on its front edge | open | painted on |
 | Police car | the front one on either side | turns on its front edge | open | not there at all |
-| Riot van | one a side | slides back in 0.3 seconds | five, the last open | open on the right, heading east |
-| Unmarked van | one a side | slides back in 0.3 seconds | five, the last open | open on both sides, in every heading |
+| Riot van, heading across | one a side | slides back in 0.3 seconds | five, the last open | open on the right, heading east |
+| Unmarked van, heading across | one a side | slides back in 0.3 seconds | five, the last open | open on both sides, in every heading |
+| Both vans, heading up | the two at the back | turn on their outer edges | open, both together | shut |
+| Both vans, heading down | the same, hidden by the van | | none | |
 
 - **A door is a patch over the shut vehicle**, wheels and all: `<vehicle>_<heading>_<side>_<door>_<n>.png`. `doors.json` has each patch's
-  corner, counted from the corner of the shut vehicle's picture, and its size.
+  corner, counted from the corner of the shut vehicle's picture, and its size. The two doors at a van's back are one patch, `both_back`.
 - **Who sits in the fire truck is a patch too**: `fire_truck_manned/fire_truck_<heading>_seated.png`, laid over the empty truck, in all
-  eight headings but north, where nobody is seen. The front doors there are laid over that. The two men wear the helmet and the coat of
+  eight headings but north, where nobody is seen. The front doors there are laid over that; a door that is not in that folder is the same
+  with two men in front as with nobody and is in `fire_truck/`. The two men wear the helmet and the coat of
   those who stand outside and sit 5.5 pixels lower than in the truck's approved pictures (`models-driven/` of
   `brisk-toad-a-larger-fire-truck-2026-12-21`), whose red caps and brown coats made the driver look like somebody else. Nothing but what one
   sees through the glass and the open door differs. In the other three vehicles one sees nobody.
 - **Four headings** for a door, along the streets; from the side only the near one.
-- **The cost**: 91 patches take 0.83 MiB of a page in memory and 0.09 MB on disk, the two vans' sixty 0.64 MiB of it, since a leaf that
-  slides changes the most.
-- **A patch cannot take away what the shut vehicle covers**: in up to 124 pixels over all of a vehicle's pictures, at its outline, the shut
+- **Why the vans open at the back on a street running up**: their sides are seen edge on there. The sliding door open was a strip a few
+  pixels wide, nearly the same as shut; drawn 9 px out from the side it read as a rod beside the van. The room behind the back doors is
+  the one their models have, lit from the open doors in the unmarked van and evenly in the riot van.
+- **The cost**: 43 patches take 0.31 MiB of a page in memory and 0.05 MB on disk, the two vans' twenty-two 0.20 MiB of it: a door that
+  slides has five pictures, and each is as large as the opening and the door beside it together. A few pixels that changed apart from a door,
+  the noise of two renders, are left out of its patch, or they would stretch it to twice its size (`counted.json` has how many).
+- **A patch cannot take away what the shut vehicle covers**: in up to 60 pixels over all of a vehicle's pictures, at its outline, the shut
   one shows through (`counted.json`).
 
 ## What looks weak
 
-- Heading up or down the screen the vans' sliding doors are a strip a few pixels wide: they hardly tell that the van is open.
+- Heading down the screen nothing tells that a van is open: its men come out from behind it, which no picture here shows.
+- Heading up the screen a man in front of the open back doors hides about half of the opening.
 - The police car's door is 14 pixels wide and its man 18: beside the car, which stays 3.3 m long, he is large for it.
 - A man in front of an open door hides most of it.
 - Of the seated men one sees little: a helmet, a chin and a coat, cut by the window's edge and by the glare on the glass.
 - The long shadow stays the shut vehicle's: a leaf that stands out casts none of its own.
-- In `police-car.webp` and `unmarked-van.webp` the man's run and way back are laid by the script and not the game's.
+- In `police-car.webp`, `unmarked-van.webp` and `riot-van.webp` the men's run and way back are laid by the script and not the game's.
+- `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp`, `police-car.webp` and `unmarked-van.webp` were made with patches that differ from
+  those kept here in up to 8 pixels at a door's edge.
 
 ## Make it again
 
@@ -67,18 +78,20 @@ made as that folder's README says:
 ```bash
 here=docs/evidence/brisk-toad-the-doors-open-2026-12-22
 van=docs/evidence/brisk-toad-unmarked-van-real-size-2026-12-21/models/1.00/unmarked_van
+riot=docs/evidence/brisk-toad-riot-van-real-size-2026-12-21/models/1.00/riot_van
 aslant="--view south-east --view south-west --view north-west --view north-east"
 blend() { blender --background --factory-startup --python-exit-code 1 --python "$@"; }
 for v in fire_truck police_car riot_van unmarked_van; do blend $here/doors.py -- --vehicle $v --out RUN/$v; done
 blend $here/doors.py -- --vehicle fire_truck --out RUN/fire_truck --step 0 $aslant
-blend $here/doors.py -- --vehicle fire_truck --seated both --out RUN/fire_truck_manned
-blend $here/doors.py -- --vehicle fire_truck --seated both --out RUN/fire_truck_manned --step 0 $aslant
+blend $here/doors.py -- --vehicle fire_truck --seated --out RUN/fire_truck_manned
+blend $here/doors.py -- --vehicle fire_truck --seated --out RUN/fire_truck_manned --step 0 $aslant
 blend $here/police.py -- --out CAR
 uv run --with numpy==2.3.5 python $here/patches.py --renders RUN --out PATCHES
 uv run python $here/sheet.py --renders RUN --patches PATCHES --men MEN --out OUT
 uv run python $here/arrival.py --doors PATCHES --loops art/illustrated/front-fire --street STREET --men MEN --out OUT
 uv run python $here/arrival.py --doors PATCHES --police CAR --street STREET --out OUT
 uv run python $here/arrival.py --doors PATCHES --police $van --van --street STREET --out OUT
+uv run python $here/arrival.py --doors PATCHES --police $riot --riot --street STREET --out OUT
 ```
 
 The renders take about ten seconds a picture.
