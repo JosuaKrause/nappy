@@ -248,6 +248,9 @@ func stand_in_her_way(now: bool) -> void:
 		_wall.name = "Wall"
 		_wall.collision_mask = 0
 		_wall.add_child(collision)
+		# Turned before it is in the world: the engine takes a turn over only at the tick's end, and a body put in
+		# across the street would push her off for that tick.
+		_wall.rotation = heading().angle()
 		add_child(_wall)
 	_wall.collision_layer = 1
 	_wall.rotation = heading().angle()

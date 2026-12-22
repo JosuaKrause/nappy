@@ -1,12 +1,11 @@
 extends RefCounted
-## The fire truck is a solid body, lethal only in front of it while it drives and harmless once it
-## has parked at the fire.
+## The fire truck is a solid body: touching its front or its side while it drives ends the day, its back never does, and
+## once it has parked at the fire it is harmless all round (`VehicleTouch`).
 ##
 ## The player's words *(2026-10-04, calm-kestrel, inbox #558: "the fire truck has no collision at
 ## all -- I can walk through it without it being lethal"; asked what touching it should do: "Lethal
-## driving, solid parked")*. The truck is built the way the patrol car is (sunny-finch,
-## `EventDef.drives()`): lethal only in front of it, with a car's warning, while it drives its
-## route. Her real `CharacterBody2D` rig is swept against a real `fire_truck` instance's body
+## driving, solid parked"; its side by "new car rule should apply generally", inbox #2583 in plush-magpie)*. The truck
+## is built the way the patrol car is (`EventDef.drives()`), with a car's warning. Her real `CharacterBody2D` rig is swept against a real `fire_truck` instance's body
 ## with the synchronous `move_and_collide()` sweep `tests/test_police_car.gd` uses, and the
 ## truck is stepped by hand, a frame at a time, told where she and her pram are the way
 ## `EventManager` tells it.
@@ -19,7 +18,7 @@ const WALK := 2.0
 
 func run(t: TestRunner) -> void:
 	_test_the_row_is_a_car_with_the_engines_body(t)
-	_test_the_body_is_solid_while_it_drives_and_lethal_only_ahead(t)
+	_test_its_flank_is_solid_and_lethal_while_it_drives(t)
 	_test_in_front_of_it_the_warning_comes_first(t)
 	_test_where_it_is_created_she_is_warned_in_full(t)
 	_test_nothing_reaches_past_its_kerb(t)
@@ -95,7 +94,7 @@ func _what_stops(player: Stroller, heading: Vector2) -> Object:
 
 func _test_the_row_is_a_car_with_the_engines_body(t: TestRunner) -> void:
 	var def := _truck()
-	t.check(def.drives(), "fire_truck drives: solid in every state, lethal in front while driving")
+	t.check(def.drives(), "fire_truck drives: solid in every state, lethal at its front and side while it moves")
 	t.check(def.ground_shape() != null and def.ground_shape().is_segment(),
 			"its body is a capsule laid along its heading")
 	t.check(def.ground_shape().reach() < def.core_within(),
@@ -103,24 +102,26 @@ func _test_the_row_is_a_car_with_the_engines_body(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------ driving ---
 
-## Walked at side-on, a parked or driving truck stops her at its flank; lethal only ahead.
-func _test_the_body_is_solid_while_it_drives_and_lethal_only_ahead(t: TestRunner) -> void:
+## Walked at side-on, a driving truck stops her at its flank, and the touch ends the day; standing beside it does not.
+func _test_its_flank_is_solid_and_lethal_while_it_drives(t: TestRunner) -> void:
 	var engine_where := WhereSheIs.nowhere()
 	var engine := _engine(t, PackedVector2Array([Vector2(-300.0, 0.0), Vector2(900.0, 0.0)]),
 			engine_where)
 	var player := _her(t, Vector2(0.0, 70.0), Vector2.UP)
 	var struck := false
+	var struck_before_the_touch := false
 	var pressed := false
 	var stopped := false
 	for i in int(5.0 / STEP):
 		_step(engine, engine_where, player)
 		struck = struck or engine.is_lethal_at(player.global_position)
+		struck_before_the_touch = struck_before_the_touch or (struck and not pressed)
 		if not pressed and absf(engine.global_position.x) < 6.0:
 			pressed = true
 			stopped = _walk(player, Vector2.UP, 70.0) < 70.0 \
 					and _what_stops(player, Vector2.UP) == _body_of(engine)
 	t.check(pressed and stopped, "walking into a driving truck's flank, its body stops her")
-	t.check(not struck, "and it never strikes her beside it")
+	t.check(struck and not struck_before_the_touch, "and that ends the day, where standing beside it did not")
 	player.free()
 	engine.free()
 
@@ -142,10 +143,10 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 			var now := float(i) * STEP
 			if warned_at < 0.0 and engine.closes_on(player.global_position):
 				warned_at = now
-			held = held or engine.global_position.is_equal_approx(was_at)
 			if engine.is_lethal_at(player.global_position):
 				struck_at = now
 				break
+			held = held or engine.global_position.is_equal_approx(was_at)
 		t.check(struck_at > 0.0, "facing %s in its lane, the driving truck strikes her" % facing)
 		var warning := struck_at - warned_at
 		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(Lattices.widest_road_px()),

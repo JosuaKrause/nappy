@@ -107,6 +107,11 @@ var _way_to_her := INF
 var _way_to_horn := INF
 var _horn_from_its_middle := INF
 
+## Where the crowd last found her (`find_her()`), null while she has not been near it, and whether its last step slid it
+## over to its lane's line: a car that turned round where it stands moves sideways, however slow it drives.
+var _her: HerGround = null
+var _slides := false
+
 ## What touching it does (`VehicleTouch`), of the ground it stands on.
 var _touch := VehicleTouch.new(_shadow_shape())
 
@@ -222,6 +227,7 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 ##
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
+	_slides = false
 	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
 	if _mover.is_turning():
@@ -233,6 +239,13 @@ func begin_frame(delta: float) -> bool:
 	if _lane.is_out_of_view():
 		_lane.be_recycled()
 	return true
+
+## Overrides LaneStrategy.after_the_step.
+func after_the_step(covered: Vector2) -> void:
+	_slides = absf(covered.dot(_mover.heading().orthogonal())) > SLIDES_FROM
+
+## The px of a tick's step across its line from which a car slides, more than a turn's landing is off its line by.
+const SLIDES_FROM := 0.5
 
 ## **A body a pocket has caught is travelling at nothing**, through `_pocket_factor()`: its field is
 ## a plain falloff rather than one stretched forward, and its projected impact and expected approach
@@ -270,6 +283,8 @@ func on_recycled() -> void:
 	_way_to_her = INF
 	_way_to_horn = INF
 	_horn_from_its_middle = INF
+	_her = null
+	_slides = false
 
 ## A car has no gait, and its stride is its own length, the same 52px the body is measured over.
 ##
@@ -429,7 +444,8 @@ func _give_way(delta: float) -> void:
 ## would have (`find_her()` noted her there this tick), so a standing car does not set off while she touches it or
 ## stands where it would touch her, for as long as she is there (inbox #2575 in frosty-elk): the speed `wanted` cut to
 ## the speed it has, and to a stand when that is under `Tuning.CAR_STRIKE_MIN_SPEED`, where a car creeping on would close
-## on her under its horn. One already speeding up goes on: it began with her out of that reach, so its horn
+## on her under its horn. One that has only begun to speed up stands again the same way. One speeding up past that goes
+## on: it began with her out of that reach, so its horn
 ## (`sounds_its_horn_at()`) comes a whole horn before it touches her.
 func _stand_for_her(wanted: float) -> float:
 	var speed := _mover.speed()
@@ -451,14 +467,31 @@ func find_her(her: HerGround, seconds: float, on_the_road: bool) -> void:
 	_way_to_her = _way_to(her, reach, VehicleTouch.TOUCHES_WITHIN)
 	_way_to_horn = _way_to(her, reach, HORN_BAND) if on_the_road else _way_to_her
 	_horn_from_its_middle = _way_to_horn + nose
-	_stands_for_her = _way_to_her <= reach and not _speeding_up
+	_stands_for_her = _way_to_her <= reach and (not _speeding_up or _mover.speed() < Tuning.CAR_STRIKE_MIN_SPEED)
+	_her = her
 
 ## **Whether it ends the day**, with `her` where she is now: it moves, and she touches its front or its side
 ## (`VehicleTouch.ends_the_day()`).
 ##
 ## Overrides LaneStrategy.runs_into.
 func runs_into(her: HerGround) -> bool:
-	return _touch.ends_the_day(_mover.position, _mover.heading(), _mover.velocity().length(), her)
+	var speed := maxf(_mover.velocity().length(), LaneMover.STEER_SPEED if _slides else 0.0)
+	return _touch.ends_the_day(_mover.position, _mover.heading(), speed, her)
+
+## Whether turning round where it stands would bring it onto her: it slides from where it is to the line of the other
+## lane, all of its length, so it stands while she is on that ground or touches it.
+func _would_slide_over_her() -> bool:
+	if _her == null:
+		return false
+	var line := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(),
+			CrowdLanes.road_lane(_lane.street(), -_lane.direction()))
+	var over := (Vector2.RIGHT if _lane.is_vertical() else Vector2.DOWN) * (line - _lane.position_across())
+	var steps := maxi(1, ceili(over.length() / TURN_SWEEP_STEP))
+	for i in steps + 1:
+		if _touch.gap(_mover.position + over * (float(i) / float(steps)), _mover.heading(), _her) \
+				<= VehicleTouch.TOUCHES_WITHIN:
+			return true
+	return false
 
 ## Whether it touches `her` with its front or its side within `seconds`, straight on at the speed it has: never while it
 ## stands.
@@ -745,6 +778,8 @@ func _plan_a_turn(delta: float) -> void:
 	# is no legal space to sweep and nothing to be gained by waiting for some, so the about-face on
 	# the spot stays exactly what it was: the way out of a state that is already illegal.
 	if not _lane.stands_on_a_street():
+		if _would_slide_over_her():
+			return
 		_turn_round_cause = TurnRoundCause.OFF_THE_STREET
 		_lane.turn_round_where_it_stands()
 		return
@@ -811,6 +846,8 @@ func _plan_a_turn(delta: float) -> void:
 	# can see it go. See `nowhere_to_turn`.
 	if _no_road_the_other_way():
 		nowhere_to_turn = true
+		return
+	if _would_slide_over_her():
 		return
 	_turn_round_cause = TurnRoundCause.STOPPED_NO_ROOM
 	_lane.turn_round_where_it_stands()

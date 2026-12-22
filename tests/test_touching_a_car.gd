@@ -109,7 +109,7 @@ func _test_she_moves_into_a_driving_cars_side(t: TestRunner, crowd: Crowd, map: 
 		lane: int, running: bool) -> void:
 	for beside: float in [48.0, -48.0]:
 		var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x)
-		var her := _her_beside(t, crowd, car, Vector2(-5.0 if running else 12.0, beside))
+		var her := _her_beside(t, crowd, car, Vector2(12.0, beside))
 		_steer(Vector2(0.0, -signf(beside)).rotated(car.heading().angle()), running)
 		await _nearest_over(t, car, her, 45, false)
 		t.check(_fails.has("car_strike"), "%s into a driving car's side, %.0fpx to its side, ends the day"
@@ -118,10 +118,11 @@ func _test_she_moves_into_a_driving_cars_side(t: TestRunner, crowd: Crowd, map: 
 
 func _test_a_driving_cars_back_stops_her(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i,
 		lane: int) -> void:
-	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x)
+	# Slower than her run, or she never comes up to it.
+	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x * 0.5)
 	var her := _her_beside(t, crowd, car, Vector2(-75.0, 0.0))
 	_steer(car.heading(), true)
-	var least := await _nearest_over(t, car, her, 45, false)
+	var least := await _nearest_over(t, car, her, 90, false)
 	t.check(_fails.is_empty(), "running into the back of a car that drives ends no day")
 	t.check(least > -PRESSED and least < VehicleTouch.TOUCHES_WITHIN, "it stops her there (%.2fpx apart)" % least)
 	_done_with(crowd, her)
