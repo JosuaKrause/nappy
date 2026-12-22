@@ -95,10 +95,10 @@ def find_feet(his, name, walks):
 def thin_shadows(folder, name, walks, kept):
     """Keeps `kept` of a walk's shadows, evenly spaced, and numbers them from 0."""
     step = PICTURES // kept
-    for path in sorted(folder.glob(f"{name}_*_*.png"), key=lambda path: int(path.stem.rsplit("_", 1)[1])):
+    # The folder may hold what his own script made besides: his other gaits, and poses with no number.
+    shadows = [path for walk in walks for path in folder.glob(f"{name}_{walk}_*_*.png")]
+    for path in sorted(shadows, key=lambda path: int(path.stem.rsplit("_", 1)[1])):
         base, number = path.stem.rsplit("_", 1)
-        if base.split("_")[1] not in walks:
-            continue
         if int(number) % step:
             path.unlink()
         else:
