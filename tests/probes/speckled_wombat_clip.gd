@@ -35,13 +35,51 @@ func run(t: TestRunner) -> void:
 	await Boot.wait_out_her_door(t, booted.main)
 	var city := Boot.city(booted.main)
 	_crowd = RunCity.crowd(city)
-	EventBus.hard_fail_triggered.connect(func(why: String) -> void: print("CLIP the day is lost: ", why))
+	EventBus.hard_fail_triggered.connect(_say_what_was_lost)
 	_her = Boot.player(booted.main)
-	await _in_front(city.map())
-	await _behind(city.map())
+	t.get_tree().physics_frame.connect(_note_the_cars)
+	if OS.get_environment("CLIP_TAKE") != "behind":
+		await _in_front(city.map())
+	if OS.get_environment("CLIP_TAKE") != "front":
+		await _behind(city.map())
+	t.get_tree().physics_frame.disconnect(_note_the_cars)
+	EventBus.hard_fail_triggered.disconnect(_say_what_was_lost)
 	booted.free_all()
 	seat.end()
 	t.check(true, "ran")
+
+## Which car ended the day, and every car near her as she was touched: each in its own frame, her body and her stroller
+## as (ahead, to its right, radius) from its middle.
+func _say_what_was_lost(why: String) -> void:
+	print("CLIP the day is lost at frame %d: %s, she at %s" % [Engine.get_frames_drawn(), why, _her.global_position])
+	var striker := _crowd.car_that_struck_her()
+	for agent in _crowd.agents():
+		if agent.lane().kind() != CrowdAgent.Kind.CAR or agent.position.distance_to(_her.global_position) > 150.0:
+			continue
+		var parts := ""
+		for circle in _her.ground().circles():
+			var local := (Vector2(circle.x, circle.y) - agent.position).rotated(-agent.heading().angle())
+			parts += " (%.1f, %.1f, %.0f)" % [local.x, local.y, circle.z]
+		print("CLIP   %s at %s heading %s speed %.1f turning %s%s%s" % [agent.get_instance_id(), agent.position, agent.heading(),
+				agent.speed(), agent.is_turning(), parts, "  <- struck" if agent == striker else ""])
+
+	for line: String in _way_here.get(striker.get_instance_id(), []):
+		print("CLIP   the striker before: ", line)
+
+## What each car near her did, a line a tick, by the car: read when one strikes her.
+var _way_here: Dictionary[int, Array] = {}
+
+func _note_the_cars() -> void:
+	if _her == null or not is_instance_valid(_her):
+		return
+	for agent in _crowd.agents():
+		if agent.lane().kind() != CrowdAgent.Kind.CAR or agent.position.distance_to(_her.global_position) > 500.0:
+			continue
+		var lines: Array = _way_here.get_or_add(agent.get_instance_id(), [])
+		lines.append("%s speed %.1f gap %.1f horn %s her %s v %s" % [agent.position, agent.speed(), _apart(agent), agent.mood().is_startled(),
+				_her.global_position, _her.velocity])
+		if lines.size() > 75:
+			lines.pop_front()
 
 func _in_front(map: CityMap) -> void:
 	var ends: PackedVector2Array = CURBS.new()._crosswalks(map)[int(OS.get_environment("CLIP_AT"))]
