@@ -92,7 +92,7 @@ const STEP := 0.1
 const MORE_SEEDS: Array[int] = [4400, 1023, 1120, 1173, 1176, 1242, 1264, 1266, 1273, 1279, 1280]
 ## How the walk of day 1 goes: the route's line all the way; crossing at the dog walker's crosswalk and rejoining the
 ## line.
-enum Mode { LINE, CROSSING, HIS }
+enum Mode { LINE, CROSSING, HIS, HOLD, FAR }
 
 ## Her as the game's bubble watch asks her: where she is, the way she walks, and nothing alerting her.
 class _Walker extends Stroller:
@@ -532,6 +532,8 @@ class Walk:
 		_line = _path.duplicate()
 		if _day == 1:
 			_path = WalkThoughtsBySeed.Rig.placed_aside(_path, route, city.map(), _aside)
+		if _mode == WalkThoughtsBySeed.Mode.HOLD or _mode == WalkThoughtsBySeed.Mode.FAR:
+			_path = _along_the_sides(route, _path)
 		if _path.size() < 2:
 			print("BUBBLES %s: no path" % _tag())
 			city.free()
@@ -640,6 +642,105 @@ class Walk:
 		_player.free()
 		city.free()
 		return result
+
+	## The way of a walker who keeps to the sidewalks a player does (`HOLD`: her door's side, and at each junction the sidewalk
+	## that asks the fewest carriageways, so she never changes sides unless the turn makes her; `FAR`: the sidewalk across from
+	## the route's line on every lesson street), corner to corner through each junction box, ending as `line` does.
+	func _along_the_sides(route: TutorialRoute, line: Array[Vector2]) -> Array[Vector2]:
+		var junctions := route.junctions()
+		var streets := route.lesson_streets()
+		var home := route.doorstep_street()
+		var points: Array[Vector2] = []
+		var side := route._side_of_the_door()
+		var door := _map.doorstep_world_position()
+		var corner := TutorialRoute._corner(home, side, junctions[0])
+		var at := _corner_middle(junctions[0], corner)
+		points.append(Vector2(door.x, at.y) if home.horizontal else Vector2(at.x, door.y))
+		points.append(at)
+		var said: Array[String] = ["door %d" % side]
+		for i in streets.size():
+			var line_side := route._line()[i]
+			var best := line_side
+			if _mode == WalkThoughtsBySeed.Mode.FAR:
+				best = 1 - line_side
+			else:
+				var least := 99
+				for one: int in [0, 1]:
+					var n := route._crossings(junctions[i], corner, TutorialRoute._corner(streets[i], one, junctions[i]))
+					if n < least:
+						least = n
+						best = one
+			said.append("%d:%s" % [i, "line" if best == line_side else "far"])
+			var leaving := TutorialRoute._corner(streets[i], best, junctions[i])
+			_round_the_box(route, points, junctions[i], corner, leaving)
+			corner = TutorialRoute._corner(streets[i], best, junctions[i + 1])
+			points.append(_corner_middle(junctions[i + 1], corner))
+		var end := route._end_corner()
+		if end.x >= 0:
+			_round_the_box(route, points, junctions[-1], corner, end)
+		points.append(line[-1])
+		print("SIDES %s: %s" % [_tag(), " ".join(said)])
+		return points
+
+	func _corner_middle(junction: Vector2i, corner: Vector2i) -> Vector2:
+		return _map.tile_rect_to_world(_map.lattice().corner_rect(junction, corner)).get_center()
+
+	## Adds the corners from `from` to `to` of `junction`'s box, the way round with the fewer carriageways.
+	func _round_the_box(route: TutorialRoute, points: Array[Vector2], junction: Vector2i, from: Vector2i, to: Vector2i) -> void:
+		if from == to:
+			return
+		if from.x != to.x and from.y != to.y:
+			var by_row := Vector2i(to.x, from.y)
+			var by_column := Vector2i(from.x, to.y)
+			var through := by_row if route._crossings(junction, from, by_row) + route._crossings(junction, by_row, to) \
+					<= route._crossings(junction, from, by_column) + route._crossings(junction, by_column, to) else by_column
+			points.append(_corner_middle(junction, through))
+		points.append(_corner_middle(junction, to))
+
+	## `WHERE`: where the thing of a thought that has just gone up stands against her (its stretch of the route and the
+	## sidewalk, hers), whether it is in the picture (`WHOLE`, `PART`, `OUT`) and how near her way from here passes it.
+	func _note_where(hint: StringName, about: StringName, instance: EventInstance) -> void:
+		var things: Array[EventInstance] = []
+		if instance != null:
+			things.append(instance)
+		elif hint == &"cross_street":
+			for body in _events.instances():
+				if body.is_solid() and _events.sees(body.global_position) and gap_to(body.body_position()) < 400.0 \
+						and body.row_id() in ["market_stall", "delivery_van", "scaffolding", "skip", "repair_van", "cafe_tables"]:
+					things.append(body)
+		var hers := _stretch_of(_map.world_to_tile(_player.global_position))
+		if things.is_empty():
+			print("WHERE %s: %.1f %s/%s/- she %s" % [_tag(), _clock, hint, about, hers])
+		for thing in things:
+			var at := thing.body_position()
+			var theirs := _stretch_of(_map.world_to_tile(at))
+			var nearest := INF
+			var before := _player.global_position
+			for j in range(_index, _path.size()):
+				nearest = minf(nearest, at.distance_to(Geometry2D.get_closest_point_to_segment(at, before, _path[j])))
+				before = _path[j]
+			var how := "OUT"
+			if _events.sees_the_whole_of(thing):
+				how = "WHOLE"
+			elif _events.rows_in_sight().has(thing):
+				how = "PART"
+			var to_it := (at - _player.global_position).normalized()
+			print("WHERE %s: %.1f %s/%s/%s she %s it %s %s gap %.0f facing %.2f way passes at %.0f" % [_tag(), _clock, hint, about,
+					thing.row_id(), hers, theirs, how, gap_to(at), to_it.dot(_player.velocity.normalized()), nearest])
+
+	## The stretch of the route a tile is on: `D` the doorstep's street, `S0`.. a lesson street with `L` the line's sidewalk, `F`
+	## the far one or `R` the road, `J0`.. a junction box, `-` off the route.
+	func _stretch_of(tile: Vector2i) -> String:
+		var streets := _route.lesson_streets()
+		for i in streets.size():
+			if streets[i].tile_rect().has_point(tile):
+				return "S%d%s" % [i, "L" if _route.line_sidewalk(streets[i]).has_point(tile)
+						else ("F" if _route.far_sidewalk(streets[i]).has_point(tile) else "R")]
+		var junctions := _route.junctions()
+		for i in junctions.size():
+			if _map.lattice().box_rect(junctions[i]).has_point(tile):
+				return "J%d" % i
+		return "D" if _route.doorstep_street().tile_rect().has_point(tile) else "-"
 
 	## Walks the waypoints of `_path`, which a rerouting (`_cross_the_street()`) replaces in the middle of a step.
 	func _march(tick: Callable, carry: Callable) -> void:
@@ -1044,6 +1145,8 @@ class Walk:
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
 				_map.world_to_tile(_player.global_position)])
 		_note_the_arrow(hint, direction, about, thing, row)
+		if hint != _thought_hint or about != _thought_case or thing != _thought_thing:
+			_note_where(hint, about, instance)
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
 		_hud.the_thought_stands(hint, direction, about, thing, called)
 		if not same:
