@@ -169,6 +169,21 @@ const MASKED_MAN_REACH := 28.0
 ## runs, then runs, clears him on the tightest line onto the second flight (inbox #865 in
 ## minty-dolphin).
 const MASKED_PURSUER_CATCH := 23.5
+## How near the foot of his shaft she comes before the masked man on the escape's stairs sets off, in px. Coming
+## down from the second floor's door she reaches it at the head of the second flight, and making for the first
+## floor's door from there a runner gets through on every line onto the flight, while a walker is caught holding
+## plain left from the row level with the flight's head tread or the row below it, or down-left from the landing
+## tile between the two flights; **a walker holding plain left from that landing tile gets through**.
+##
+## **Measured on the building and not worked out**: who gets through is decided by the shaft's geometry and by how
+## fast he is beside her walk and her run (`Tuning.PURSUER_SPEED`, halfway between them), so it does not grow with
+## her speed; what her speed changes is how far the two of them come in one physics tick, the only moment the
+## place, his step and the catch are looked at. From 418 to 421px every line comes out as above
+## (`tests/test_interior_masked_man.gd` walks them all on her real body): nearer than that the walker down-left
+## gets away, and further off a runner turning plain left on the row below the head tread, having walked until
+## he ran, is caught. At 420 that runner clears him by 7.7px. **A change of any of the three speeds, of the tick or of
+## the stairs measures it again.**
+const MASKED_PURSUER_SET_OFF_WITHIN := 420.0
 ## `mast.svg` is thinner than a person: a pole, not a body to edge past. Solid enough that she
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0
@@ -3526,23 +3541,11 @@ func _masked_pursuer() -> EventDef:
 	# line the moment the section begins and being gone before she has come down a floor. She has
 	# to run to the first floor's door (inbox #764 in minty-lemur) rather than walk down to it and
 	# out to the other shaft without meeting him (inbox #782 in minty-lemur: a bigger radius, and
-	# him not moved). 426px is measured on the escape as built
-	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics
-	# tick that moves her, then steps him and checks the catch): coming down from the second floor's
-	# door she reaches it at the head of the second flight, and making for the first floor's door
-	# from there a runner gets through on every line onto the flight, while a walker is caught
-	# holding plain left from the row level with the flight's head tread or the row below it, or
-	# down-left from the landing tile between the two flights. **A walker holding plain left from
-	# that landing tile gets through**, and the margins are thin against his 23.5px catch
-	# (`MASKED_PURSUER_CATCH`): a runner who walks until he runs, then runs, turning plain left at
-	# row 11's centre, comes within 24.6px of him on the tick and clears it by 1.1px in the
-	# hand-stepped probe, and clears it on the real body, which slides along walls, in
-	# `tests/test_interior_masked_man.gd`; the walker down-left from the landing tile comes within
-	# 22.7px, 0.8px inside; a runner who runs the whole way is 33px from him at the closest. In the
+	# him not moved). `MASKED_PURSUER_SET_OFF_WITHIN` says how far that is and why. In the
 	# stairwell the foot of his shaft is off screen, since the view reaches 180px from her and the
-	# foot is 426px below; his badge is what shows him coming, from the tick he is set off
+	# foot is further below; his badge is what shows him coming, from the tick he is set off
 	# (`DangerEdge`). The player accepted both (inbox #782 in minty-lemur).
-	row.set_off_within(426.0)
+	row.set_off_within(MASKED_PURSUER_SET_OFF_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
 	# **One of him at a time, and there is always another**: a fresh one may come up the shaft this
 	# long after the last has run out of the top of it, set off by the same place as the first

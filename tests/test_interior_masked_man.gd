@@ -36,7 +36,8 @@ func run(t: TestRunner) -> void:
 ##
 ## Sampled every tenth of a second, her displacement while she is on flight tiles heads within
 ## `_STAIR_HEADING_TOLERANCE` of the flight's own 45 degrees. A landing leaves her press as it is,
-## so her first step is level until she stands on the flight. From a landing tile level with the
+## so her first step is level until she stands on the flight, and she comes round onto its line over
+## three ticks: the samples are read from a tile along. From a landing tile level with the
 ## flight's end tread that step puts her on the flight's line, and she never touches a wall on it.
 ## From the row below the flight's end tread (`second_row`) she is a tile under the flight's line,
 ## and slides along the stair side onto it, so there the samples are pinned once she is two tiles
@@ -110,7 +111,7 @@ func _test_her_body_walks_every_flight_at_45_degrees(t: TestRunner) -> void:
 				var moved := player.global_position - last
 				var along := absf(last.x - scene.map().tile_to_world(start).x)
 				if scene.map().slope_dir_at(last) != 0 and scene.map().slope_dir_at(player.global_position) != 0 \
-						and moved.length() > 1.0 and (not second_row or along >= InteriorScene.TILE * 2.0):
+						and moved.length() > 1.0 and along >= InteriorScene.TILE * (2.0 if second_row else 1.0):
 					walk_state["sampled"] += 1
 					# 45 degrees off the vertical, whichever of the four diagonals.
 					var off_vertical := absf(absf(rad_to_deg(moved.angle())) - 90.0)
