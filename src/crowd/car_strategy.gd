@@ -1308,14 +1308,15 @@ func entry_room(south: bool) -> float:
 ##
 ## Overrides LaneStrategy.join_the_back_of_the_queue.
 func join_the_back_of_the_queue() -> void:
-	if not _traffic or has_room_here():
+	if not _traffic or (has_room_here() and is_clear_of_crossing_traffic()):
 		return
 	var last := _traffic.rearmost(_mover.lane_key())
-	if last == INF:
-		return
-	_go_back_to(last - Tuning.CAR_GAP_MIN)
-	# Behind the last car can be inside a box, and a car put there stands in it as one that drove in would.
-	if not _can_leave_the_box_it_holds():
+	if last < INF:
+		_go_back_to(last - Tuning.CAR_GAP_MIN)
+	# Behind the last car can be a junction box, and a car put down in one it cannot leave, or that a
+	# crossing car holds, is past the point where the box rule keeps it out. So it comes in where it can
+	# still stop at the box's line.
+	if not _can_leave_the_box_it_holds() or not is_clear_of_crossing_traffic():
 		var held := _mover.box_held()
 		var direction := _lane.direction()
 		var edge := GiveWay.box_near_edge(_lane.crossing_street(), held.y if _lane.is_vertical() else held.x, direction)
@@ -1399,12 +1400,14 @@ func _can_leave_the_box_it_holds() -> bool:
 ## as a queue measures one, and `pace` how fast that one goes. So the road between the two is the gap less a
 ## car's length, and clear of the box is a car's length and the least gap past its far side.
 ##
-## **A gap is a snapshot**, so the way the car in front rolls on in one headway counts as room too, but only
-## once it is past the box itself: counted sooner, a car follows it *into* the box.
+## **A gap is a snapshot**, so the way the car in front still rolls counts as room too, but only once it is
+## past the box itself: counted sooner, a car follows it *into* the box. That way is no further than it goes in
+## one headway, and **no further than it rolls while it eases to a stand** (`CAR_ZEBRA_APPROACH_BRAKE`): one
+## that comes up slowly to the end of a queue stops sooner than a headway of its speed.
 static func has_room_past_a_box(far_side: float, gap: float, pace := 0.0) -> bool:
 	var room := gap - 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH
 	if room >= far_side:
-		room += pace * Tuning.CAR_HEADWAY_TIME
+		room += minf(pace * Tuning.CAR_HEADWAY_TIME, pace * pace / (2.0 * CAR_ZEBRA_APPROACH_BRAKE))
 	return room >= far_side + Tuning.CAR_GAP_MIN
 
 ## Whether this car's own centre may be on a tile: its whole predicate, the same one its

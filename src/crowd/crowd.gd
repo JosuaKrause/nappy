@@ -1001,6 +1001,10 @@ func _give_way_at_junctions() -> void:
 					or not _can_clear_the_box(agent, distance_of[i]):
 				agent.lane().find_a_junction_to_hold_at(
 						maxf(0.0, GiveWay.stop_line(distance_of[i])))
+			else:
+				# The box is this car's to drive into, so a car put down this frame keeps out of its way
+				# as if it held it already: it can be past stopping before the next tally.
+				_traffic.hold_box(junction, axis)
 
 ## Cars stop at a checkpoint gate exactly the way they stop at a red light: a hold found here, told
 ## to the car (`LaneMover.Lane.find_a_gate_to_hold_at()`) and consumed by `CarStrategy._give_way()`
