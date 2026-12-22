@@ -162,7 +162,7 @@ block. Three is a size the city makes nowhere else.**
   one row of roof, since four, a court of four and four are 12. That is within the player's rule,
   which asks for one wall and one roof (inbox #1957 in minty-gecko); that a roof has two rows is
   this plan's own rule, and the game draws roofs of one row today, on its 891 lots of two rows.
-- **Why the generator and not the constant alone**: with `CityGenerator.MIN_BUILDING_ROWS` (2
+- **Why the generator and not the constant alone**: with `Tuning.MIN_BUILDING_ROWS` (2
   today) at 3 and nothing else changed, a block of 12 makes no city at all
   (`c_block12_rows3_calm14`: 54 seed searches fail, 50 of them on lots of 6 by 2). Main's
   generator at a block of 12 leaves 512 of 6,312 lots two rows deep
@@ -173,8 +173,8 @@ block. Three is a size the city makes nowhere else.**
   - an alley across a block is cut on an even row, four or more from the lot's north and south
     edges;
   - **a court inside one block keeps its size, 4 by 4 tiles, and leaves the same rows of building
-    north and south of it**: `(BLOCK_SIZE - COURTYARD_SIZE_TILES) / 2`, at most
-    `MIN_BUILDING_ROWS`. That is two on today's block, three on a block of 10 and four on one of
+    north and south of it**: half of what the block's depth is over `COURTYARD_SIZE_TILES`, at most
+    `Tuning.MIN_BUILDING_ROWS`. That is two on today's block, three on a block of 10 and four on one of
     12. So the flip still changes one number, and at today's the court is where it is now. On a
     block of 10 its two cuts fall on the block's third and seventh rows, the only cuts on an odd
     row; a piece of three rows is one whole floor and one row of roof, so no floor is cut through.
@@ -210,7 +210,7 @@ block. Three is a size the city makes nowhere else.**
   `t6_court_and_thumbs.out.txt` section 1): 16 tiles, 7 of them in the shade as today; the
   escape's planner counts 67 of 67; no way out of the city passes fewer than its three parks; 4.6
   walks from corner to corner fill the sleep meter, where it is 3.7 today and 5.2 at a block of 12.
-- **The rule is written over one number, the least rows of a piece** (`MIN_BUILDING_ROWS`): a cut
+- **The rule is written over one number, the least rows of a piece** (`Tuning.MIN_BUILDING_ROWS`, asked through the city's sizes, `CitySizes.house_rows()`): a cut
   falls on a multiple of half of it, at least that many rows from a lot's north and south edges,
   and beside a court inside a block the least is what the block leaves, never more than that
   number. At 2 that is today's rule, so every seed's city on today's lattice is what it was before the
@@ -244,7 +244,7 @@ block. Three is a size the city makes nowhere else.**
   yard** is this plan's; a part of the kit). Each is a picture of 132 by 120 px, cut out of one
   model with the six steps of her stoop and the foot of her house, so that the steps and both
   gardens stand in one scene under one light. They are unwalkable on the
-  map as today, and G stands each a body of its whole lot, 128 by 64 px (item 1 of the four
+  map as today, and each keeps a body of its whole lot, 128 by 64 px (item 1 of the five
   things below), so that nothing about where she walks at her door changes. Her building behind them is 10 by 8: three
   floors and two rows of roof. Her front is five bays wide and her door is its middle bay, so
   every bay is whole.
@@ -254,15 +254,14 @@ block. Three is a size the city makes nowhere else.**
   (inbox #1957 in minty-gecko: one wall and one roof at the least) as kept, since a garden
   is no building; it is a reading, told with the first sheet, which shows her doorstep.** From G
   to N they are drawn as today's two side pieces are. A garden that is a lot of 4 by 2 tiles has the body of the lot
-  and no more of the picture: the lots of today's lattice are buildings of 96 by 64 px, and a yard
-  has no body there (`CityGenerator._carve_home()`). **Five things are the step's that sets the least rows, which a brief
-  written from this plan carries**: (1) `City` stands each front
-  yard (`CityMap.front_yard_lots()`) with a body of its whole lot, 128 by 64 px, that she cannot walk through, as it stands a
-  `Building` on each `building_lots()` entry; a yard is in no such entry, so with the map alone she walks through the two tiles beside her door (0 bodies on the fixture where each
-  flanking piece of today's lattice has 1); (2) `RecipeCityContext` carries the yards: its
+  and no more of the picture: the lots of today's lattice are buildings of 96 by 64 px. **A yard has its body in the game
+  already**: `City` stands a low `Building` on each `CityMap.front_yard_lots()` entry as on each `building_lots()` entry
+  (`City._lots_with_a_building()`), so what is left of a yard is its picture in place of that building's. **Five things are
+  the step's that sets the least rows, which a brief written from this plan carries**: (1) a yard keeps its body, of its
+  whole lot, 128 by 64 px, when its picture replaces the building; (2) `RecipeCityContext` carries the yards: its
   `RECT_LISTS` gains `front_yard_rects`, since `capture()` drops them and `validate()` refuses a
   field it does not know; (3) `recipe_city_builder.gd` (the check at line 186 that refuses an
-  authored lot shallower than `MIN_BUILDING_ROWS`) asks the lot's own least, since at 4 it refuses
+  authored lot shallower than `Tuning.MIN_BUILDING_ROWS`) asks the lot's own least, since at 4 it refuses
   the three-row houses the generator itself makes beside a court; (4) `tests/test_meters.gd` (line
   210) takes its leg from the walk the generator asks of the lattice, 36 tiles on G's lattice, and
   not from `MIN_HOME_TO_PARK_TILES`, which stays 30; (5) `tests/test_reachability_grid.gd` (line 25)
@@ -816,7 +815,7 @@ data layer.
 | **0** | the sheet of section 10; it is made, and the player's decision came from it | its evidence folder | nothing | nothing in play |
 | **B to F** | as signed | as signed | as signed | as signed |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
-| **the least rows** | **no building under four rows deep** (`CityGenerator.MIN_BUILDING_ROWS` 2 to 4), and what is too shallow beside her door is a front yard with a body of its whole lot (section 3.3's list). The streets, the blocks of 10, the calm multiplier and the beats are in the game without it (`tools/decisions.sh golden-pelican`) | `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body of its whole lot, 128 by 64 px, for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least), `tests/test_reachability_grid.gd` (the least rows on blocks of 8), `docs/CITY.md` | nothing | every house a floor and two rows of roof; a front yard on each side of her door |
+| **the least rows** | **no building under four rows deep** (`Tuning.MIN_BUILDING_ROWS` 2 to 4; a run is played on it with `--house-rows 4`), and what is too shallow beside her door is a front yard, whose body stands (section 3.3's list). The streets, the blocks of 10, the calm multiplier and the beats are in the game without it (`tools/decisions.sh golden-pelican`) | `src/autoload/tuning.gd` (the one number), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least), `tests/test_reachability_grid.gd` (the least rows on blocks of 8), `docs/CITY.md` | nothing | every house a floor and two rows of roof; a front yard on each side of her door |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G, T4 | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
@@ -902,7 +901,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
-- nothing but the lattice reads the four numbers of the layout (`tools/check_lattice_readers.py`,
+- nothing but `CitySizes` reads the numbers of the layout (`tools/check_lattice_readers.py`,
   which cannot see a width written out as a number: those are found by the suites on the fixture);
 - on the lower sidewalk of a street running across, her sidewalk is above the thumbs' tips while
   she walks along it: not this plan's check; the entry quiet-beaver writes it, with the bounds of
@@ -997,7 +996,7 @@ in six with one floor.
 **And the one question only they could answer**, `noise-on-longer-blocks`, above, with their answer; the plan of azure-elk tells what follows from it.
 
 **A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's. It is built
-(`CityGenerator.COURTYARD_ARCHWAYS`, 1), and that entry's own step switches it on.
+(`Tuning.COURTYARD_ARCHWAYS`, 1; a run is played on two with `--archways 2`), and that entry's own step switches it on.
 
 ## 8. The probes of this plan
 
@@ -1120,7 +1119,7 @@ signed plan's own text carries that correction.**
 | Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | sidewalks of 80 px on a street running up and 72 on one running across, the player's (inbox #2427 in speckled-marmot; inbox #2434 in bouncy-llama), in the entry curly-marmot's plan |
 | Section 2's row "the van should be placed in the middle ... unless curbside van is large enough", built as "At the curb where that shuts the sidewalk, else centered" | in the middle of the sidewalk on a street running up, and 27 px behind it on one running across (3.4); the player's later words replace the exception (inbox #2369 in spotted-lark; inbox #2428 in bouncy-llama) |
 | Section 2's row "Placement and blocked paths stay", "every row is offered and chooses the tiles it does today", and section 11's told item on a parked vehicle beside a junction, "so that every placement stays as it is" | stand for every row but the repair van, which with its site is offered no tile beside a junction at either end of a block (3.4), and a vehicle over 136 px long, which is not offered the first tile after a junction on a street running across (the entry curly-marmot's plan, section 5) |
-| Section 3.1, "`BLOCK_SIZE` 8" and "the period per axis (15 tiles across the map, 14 down it)" | 10 from G on; 17 and 16 |
+| Section 3.1, "a block of 8 tiles" and "the period per axis (15 tiles across the map, 14 down it)" | 10 from G on; 17 and 16 |
 | Section 3.3, "The lights' cycle is built along the main road (a block and a street running across, 448 px) and does not move" | the stretch is 560 px, so the cycle follows to 21.3 s from 17.1; G measures it at a wave of two blocks and of three (4.2) |
 | Section 3.5, "4.7 for a block and its street on a street running across (6.8 today), 6.3 on one running up" | a period is longer, so a lane holds 5.9 and 7.9 real-size cars of 3.5 m (the entry curly-marmot's plan); "the car count is not changed" stands, and H measures |
 | Section 4.2, "The field keeps its shape (a point) and its radii" | the shape (a point), the place and the radii stand; how a reach is measured along a block is 4.4's |

@@ -662,7 +662,7 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	for k in way.size() - 1:
 		walk += way[k].distance_to(way[k + 1])
 	trace.note("contact", "the neighbor leaves for work, %d tiles of walk %s" % [
-			roundi(walk / float(Tuning.TILE_SIZE)),
+			roundi(walk / _map.lattice().sizes().mean_tile_px()),
 			"to the station door" if station_way.reaches_the_door() \
 			else "ending short of the station door"])
 	return instance

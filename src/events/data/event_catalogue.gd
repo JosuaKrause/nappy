@@ -239,6 +239,11 @@ func charger_timing() -> ChargerTiming:
 func lattice() -> StreetLattice:
 	return _lattice
 
+## How long a beat along one block is, in tiles: the shorter of a block's two sides, since a row is written before it
+## has a street and its beat may not run on past the block whichever it is on.
+func _a_blocks_footway() -> int:
+	return mini(_lattice.block_size().x, _lattice.block_size().y)
+
 ## A draft of the row called `id`, on these streets.
 func _draft(id: String) -> EventDraft:
 	return EventDraft.new(id, _lattice)
@@ -887,7 +892,7 @@ func _homeless_yeller() -> EventDef:
 	# sidewalk rather than somebody crossing it.
 	# A block's footway, ten tiles on the game's streets, walked in about eleven seconds each way: long
 	# enough that where he is now is worth looking at, short enough that it is still *a place he is*.
-	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_lattice.block()).pacing())
+	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_a_blocks_footway()).pacing())
 	# His pacing route never reaches the end of its path and he carries no `duration`, so he leaves
 	# only when the resistance hands him a note (`EventInstance.leave_for_a_completed_task()`); this
 	# is that departure's speed, not his pacing shuffle. Faster than the shuffle, so the note
@@ -1894,7 +1899,7 @@ func _chatting_mother() -> EventDef:
 	row.warning(WarningSpec.lasting(1.0))
 	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32, pacing a
 	# block's footway.
-	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_lattice.block()).pacing())
+	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_a_blocks_footway()).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
 	# **Thought**: none: neither harmless line is true of her (her hold reaches 48px and

@@ -35,8 +35,9 @@ const RUN_SEED := 2
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
+	_test_the_pages_of_a_day_are_held_on_that_day_alone(t)
 	_test_the_raid_seals_her_street_door(t)
-	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 2)]:
 		_test_the_raid_waits_at_her_building_with_the_doorstep_open(t, lattice)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
@@ -46,6 +47,15 @@ func run(t: TestRunner) -> void:
 	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
+
+## The men carrying the barrier's poles are drawn on the day of the park and no other, so their page is held on that
+## day alone (`ResistanceHappenings.pages_of()`).
+func _test_the_pages_of_a_day_are_held_on_that_day_alone(t: TestRunner) -> void:
+	var days: Array[int] = []
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if CarriedPoles.ATLAS_GROUP in ResistanceHappenings.pages_of(day):
+			days.append(day)
+	t.check(days == [ResistanceSteps.swing_day()], "the page is held on the park's day alone (%s)" % [days])
 
 ## Her street door: ordinary at day 10's start, sealed the moment the raid actually arrives, out
 ## of her sight (PLAYTEST-131), and the scar it leaves is what every later day and a reloaded save
@@ -80,7 +90,7 @@ func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
 ## after as long, since she covers her walk.
 func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner, rule: GroundRule,
 		heading: Vector2) -> void:
-	var map := _drawn_city(StreetLattice.of_the_game(rule))
+	var map := _drawn_city(Lattices.under(rule))
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)

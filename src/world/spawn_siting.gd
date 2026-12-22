@@ -397,7 +397,7 @@ func start_out_of_sight(asked: Ask, bearings: Array[Vector2]) -> Start:
 func across_the_street(asked: Ask) -> Vector2:
 	var her := asked.her
 	var furthest := asked.beside
-	var reach := ceili(furthest / Tuning.TILE_SIZE) + 1
+	var reach := _map.grid().most_tiles_in(furthest) + 1
 	var at := _map.world_to_tile(her)
 	var candidates: Array[Vector2] = []
 	for dy in range(1, reach + 1):

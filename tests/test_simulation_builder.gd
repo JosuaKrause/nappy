@@ -196,7 +196,7 @@ func _test_the_building_stands_its_events_alone(t: TestRunner) -> void:
 			Vector2.ZERO)
 	t.check(simulation.events().event_of(far_plan) != null,
 			"its events stream the whole plan, since the building is walked through doors")
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.across().block())
 	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var yeller := simulation.events().spawn_extra(Shipped.rows()
 			.by_id("homeless_yeller"), at)
@@ -223,7 +223,7 @@ func _test_the_world_answers_her_from_the_events_then_the_crowd(t: TestRunner) -
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.across().block())
 	var walker: CrowdAgent = street_rig.place_on(crowd, map, CrowdAgent.Kind.WALKER, stretch.x, 1,
 			float(stretch.y + 2) * Tuning.TILE_SIZE, 1.0)
 	var at := walker.global_position
@@ -267,7 +267,7 @@ func _test_both_worlds_events_report_on_the_bus_it_was_handed(t: TestRunner) -> 
 	builder.use_bus(bus)
 	var made := _city(t, builder)
 	var map: CityMap = made["map"]
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.across().block())
 	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var before := bus.times("event_telegraphed")
 	_simulation(made).events().spawn_extra(Shipped.rows().by_id("homeless_yeller"),
@@ -584,7 +584,7 @@ func _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t: TestRunne
 	var rng := RandomNumberGenerator.new()
 	rng.seed = RUN_SEED
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.across().block())
 	var on_it := Vector2(float(stretch.x), float(stretch.y + 2)) * Tuning.TILE_SIZE
 	var far := Vector2.ZERO if on_it.distance_to(Vector2.ZERO) > on_it.distance_to(map.world_size()) \
 			else map.world_size()

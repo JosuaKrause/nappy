@@ -18,7 +18,7 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 
 The city is a grid of **blocks** separated by **streets**.
 
-- `BLOCK_SIZE` = 10 × 10 tiles of block interior, every tile of a block 32 × 32 px
+- A block is 10 tiles wide and 10 deep (`BLOCK_TILES_WIDE`, `BLOCK_TILES_DEEP`), every tile of it 32 × 32 px
 - A street has a sidewalk of 2 tiles (`SIDEWALK_WIDTH`) on each side of its road. The road's width is a
   number per direction, `ROAD_TILES_ACROSS` (2) for a street running across the screen and
   `ROAD_TILES_UP` (3) for one running up it, so a street running across is 6 tiles and one running up 7
@@ -34,21 +34,26 @@ The city is a grid of **blocks** separated by **streets**.
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
 
-**One object owns that arithmetic**: `StreetLattice` is built from those four counts and four widths, and everything
+**These are the sizes the game is played on, and a run can be started on others** ("The sizes are settings", below).
+The numbers in this document are the game's.
+
+**One object owns that arithmetic**: `StreetLattice` is built from the city's sizes (`CitySizes`), and everything
 that asks where a street starts, how wide it is, what a tile is across it or where a block or a
 junction's box lies asks the lattice it is handed (`CityMap.lattice()` for whoever has a map). It
 hands out a `StreetSection` for each direction, the cut across one street, so a reader names the
 street it means: `up()` for the streets running up the screen, `across()` for the ones running across
 it, `cross_streets()` for the ones that cross a street. A number that has to hold on any street takes
 the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
-stays under. `tools/check_lattice_readers.py` fails one of the numbers read anywhere else.
+stays under. A block's width is asked of the streets running up and its depth of the ones running across
+(`StreetSection.block()`), or both at once (`block_size()`). `tools/check_lattice_readers.py` fails one of the numbers
+read anywhere but in `CitySizes`, and a lattice made anywhere but in `main`.
 
 **A width, a middle, a curb and a lane's line across a street are the section's answers in px**, since the tiles of a
 sidewalk or a road share its width out: alike on both sides of its middle, each a multiple of 4 px and what that leaves
 over on the two outer ones (`StreetSection`), so half a street's tile is not 16 px wherever the widths are not 32 a tile.
 **A width is refused with an engine error where one of its tiles would be under 32 px**, which a search that steps 32 px
 passes over, **or 56 px and over**, where she fits beside a body in one tile and "this tile is shut" no longer says there
-is no way past (`StreetSection.refusal_of()`). A tile along a street, and every tile of a block, is 32 px.
+is no way past (`StreetSection.refusal_of()`). A tile along a street is as long as the blocks' tiles beside it.
 
 **Where a tile lies in px is one object's too, `TileGrid`**: two `TileAxis`, the columns along x and the rows along y,
 each a repeating pattern of integer tile sizes, which the lattice joins from its two sections' (`StreetLattice.grid()`)
@@ -56,6 +61,52 @@ and a map hands out (`WorldMap.grid()`). A street's tiles need not be as wide as
 place by `Tuning.TILE_SIZE` or multiplies a tile's number by it: it asks the grid (`world_to_tile()`, `tile_to_world()`,
 `tile_rect_to_world()`, `tile_at()`, `span_from()`, `size_beyond()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
 grid, with a table of the sites that stay (a length counted in tiles inside a block) and of those a later step converts.
+
+### The sizes are settings
+
+**The sizes that give the city its proportions are given when the game starts, so that they can be tried by
+playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same words in the page's address behind `?debug=1`
+(`?debug=1&block=10x13&streets-up=80,128`). They combine freely, and one left out is the game's own.
+
+| Flag | What it sets | The game's | What it takes |
+|---|---|---|---|
+| `--block 10x13` | a block, wide x deep, in tiles | `10x10` | 10 to 14 each way |
+| `--tile 32x40` | a tile inside a block, wide x high, in px | `32x32` | an even number each way, 28 to 48 |
+| `--streets-up 80,128` | a sidewalk and the road of a street running up the screen, in px | `80,128` | a sidewalk of 64 to 96, a road of 64 to 208 |
+| `--streets-across 72,96` | the same of a street running across | `72,96` | the same |
+| `--house-rows 4` | the fewest rows of tiles a building is deep | `2` | 2, 4 or 6 |
+| `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
+| `--roof-reach 24` | how far a roof is drawn over the sidewalk behind its building, in px | `16` | 0 to 32 |
+
+Three to try, on one seed so that only the sizes differ (`tools/run.sh --seed 7` is that city on the game's):
+
+```sh
+tools/run.sh --seed 7 --block 10x12 --house-rows 4     # 10 wide and 12 deep, no house under 4 rows
+tools/run.sh --seed 7 --block 12x12                    # square blocks, 12 by 12
+tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
+```
+
+- **A choice no city can be laid out on is refused in one line**, before a city is made (`CitySizes.refusal()`): a
+  number outside its range (which `tools/run.sh` refuses before the game starts), a sidewalk so wide
+  that a parked van no longer shuts it, a road whose px its tiles cannot share out alike, buildings too deep for the
+  block. The game then ends; a page, which cannot end itself, says so in the readout and plays the game's sizes.
+- **What is set is shown** in the developer readout, a line each, and in the second line of the run log, where it is not the game's own. A run with any
+  of them neither reads nor writes the player's save.
+- **A scene recipe is written for the game's sizes** and is refused with others.
+- **A road's tiles follow its width**: as many as the game's where they can share the px out, else the fewest that can.
+  A sidewalk has two at any width.
+- **An archway is one tile wide, and two where a tile is under 32 px that way**, since her body is 28 px across.
+- **Buildings four or six rows deep leave her doorstep's two neighbors too shallow to be one** (a front yard, below),
+  so a low building stands on them, as on the game's sizes, until a yard has a picture of its own.
+- A picture keeps its size whatever the tile's: a building is drawn in 32 px cells to its lot's edges, and the ground's
+  floors go on repeating at their own size.
+
+One object holds them, **`CitySizes`** (`src/city/city_sizes.gd`): `RunConfig.city_sizes()` answers the run's own, `main`
+makes the run's one `StreetLattice` of them and hands it on, and a reader asks the lattice or, for what is no street's,
+its `sizes()`. A new size of the city is one more part of it: its default in `Tuning`, its name in
+`CitySizes.SETTINGS`, its range in `refusal()` and its lines in `DevFlags`' two tables. The command line and the page are read by
+those names, and a page that names any of them is kept from the player's save by them, together with the one setting that is no
+size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on").
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
@@ -290,8 +341,8 @@ the same `_subtract(outer, hole)` operation, which returns the up-to-four rects 
 Holes compose without special cases, and the building rects are exact by construction.
 
 **No building is one tile high: every piece is at least its lot's least rows deep, which is the one
-number `CityGenerator.MIN_BUILDING_ROWS` (2: one row of wall and one of roof) unless the generator is
-handed another (4: one floor of two rows and two rows of roof), courtyards and every other cut
+number `Tuning.MIN_BUILDING_ROWS` (2: one row of wall and one of roof) unless the city's sizes say
+another (`CitySizes.house_rows()`, 4: one floor of two rows and two rows of roof), courtyards and every other cut
 included**
 (the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
 roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
@@ -310,7 +361,7 @@ that would leave a shallow piece is laid differently:
   a block of 10 it keeps its four by four and sits with three and three, and the pieces beside it, as
   deep as the block leaves, are the least rows of that lot (`CityGenerator._least_rows_in()`). The court of
   an apartment complex keeps the least rows north and south of it, on a multiple of half of them.
-- **A courtyard's archways, `CityGenerator.COURTYARD_ARCHWAYS` of them (one in the game's cities).**
+- **A courtyard's archways, `CitySizes.archways()` of them (one in the game's cities).**
   Each is one tile wide, from the court to the nearest point on one of the lot's four edges. The first
   is on the side the block's roll gives; a second is on the side opposite it, so each opens onto a street
   of its own and a court with two is walked in by one street and out by the one across it. The opposite
@@ -318,8 +369,7 @@ that would leave a shallow piece is laid differently:
   the least rows north and south of it, and the strips west and east of it are as deep as the court, so an
   archway through one can leave a piece shallower than the lot's least, which the next bullet joins to
   its neighbor as it does beside any archway.
-  The number is handed to `CityGenerator.generate()` with the least rows and down to the carve of each
-  block; a court's own ways in are its layout's (`BlockLayout.passage_rects()`), a list in the order
+  The number is asked of the lattice the city is laid out on, with the least rows; a court's own ways in are its layout's (`BlockLayout.passage_rects()`), a list in the order
   they were cut.
 - **A shallow piece beside an archway, or any other hole.** After a block's cuts, every piece shallower
   than its lot's least is joined to its neighbor above or below (`CityGenerator._without_shallow_pieces()`): a
@@ -354,8 +404,9 @@ street:
 - **Past the edge it falls straight down**, by the wall's drawn height onto the street and by the
   difference of the two walls onto a lower roof, and no further along the light, as a building's own
   shadow is one tile whatever its height. A taller building standing in its way stops it, and one
-  behind the thing, to its east or north, does not. Where the next roof south covers this building's
-  front no wall is drawn between the two, so the shadow runs on across that roof where it is.
+  behind the thing, to its east or north, does not. Where the next roof south covers all of this
+  building's front no wall is drawn between the two, so the shadow runs on across that roof where it is; where
+  upper floors show over a lower roof, it falls by them.
 - **A taller building casts on a lower roof beside it the one tile it casts on the street**, by the same
   rule of full tiles and corner triangles, the two low roofs beside the home's steps among them, which
   stand at the foot of the home's front. The pieces of a courtyard are one roof and cast none on each
@@ -541,13 +592,12 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
-is a **front yard** (`CityMap.front_yard_lots()`): its tiles are `BUILDING` on the map, not walkable, and no
-`Building` stands over it. A body, which is what stops her (she moves by `move_and_slide()` against
-physics bodies, and the only body over a lot is the `Building` `City` stands on each `building_lots()`
-entry), stands on today's lattice, where no flanking piece is a yard; on a lattice where one is, the
-map marks the yard and the step that draws it stands its body, so that she does not walk through the
-tiles beside her door. The notch is centred on the south edge of a fixed-size lot
-(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block()`) never rolls, so
+is a **front yard** (`CityMap.front_yard_lots()`), which the game's own sizes have none of and buildings of four or six
+rows make two of. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
+her is a body (she moves by `move_and_slide()` against physics bodies), and the only body over a lot is a `Building`, so
+`City` stands one on each yard as on each building lot, a low one, until a yard has a picture of its own
+(`City._lots_with_a_building()`): she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
+(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block_size()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern
@@ -2916,12 +2966,13 @@ Top-down camera with a fake vertical extrusion:
   exception**: its own north edge — the top of the wall in this projection — sits
   `Building.NORTH_EDGE_INSET` (6px) south of the lot's own north edge, so she can step a little
   way into it rather than stop a tile short. The south edge is untouched.
-- **A roof reaches a little over the sidewalk behind its building**, `Tuning.ROOF_REACH_PX` (16 px), so
+- **A roof reaches a little over the sidewalk behind its building**, by 16 px unless the city's sizes say another
+  (`CitySizes.roof_reach()`), so
   whoever walks at that sidewalk's south edge is partly behind it *(inbox #2507 in olive-hawk: "can we also have
   the roof of buildings go over the sidewalk a bit so someone walking at the south end is partially behind the
   roof"; the 16 px are the player's, inbox #2520)*. **Only the picture reaches**: where she can
-  walk, where anything stands and the shadows on the ground are what they are without it. `City` reads the
-  number, in one place, and hands each building how far each column of its roof reaches
+  walk, where anything stands and the shadows on the ground are what they are without it. `City` asks the
+  lattice for it, in one place, and hands each building how far each column of its roof reaches
   (`City._roof_reach_over()`, `Building.reach_over_the_sidewalk()`):
   - **Over a sidewalk**, a precinct's paving included, wherever one lies behind the whole of a column. Side by
     side roofs along one street so end in one line, a wall that shuts a street's near end among them.
@@ -2948,8 +2999,8 @@ Top-down camera with a fake vertical extrusion:
   and the parapet turns. A lot laid over a street (the power station's, an apartment complex's, a
   cul-de-sac's wall) is no whole number of 32 px, since a street's tiles are wider: its last column and
   its last row are drawn back to the lot's own edge, over part of the one before
-  (`Building.columns()`), and a column another building's roof covers only in part shows its wall and
-  holds nothing.
+  (`Building.columns()`), and a column another building's roof covers only in part shows its wall, with
+  windows only on the floors over that roof.
 - **A roof carries furniture, seeded per building from its block's own starting purpose**
   (`Building.district()`) — vents, installed HVAC and connected mounted duct networks on `INDUSTRIAL`,
   skylights and service bulkheads on `CIVIC`, mostly water tanks with vents and bulkheads on
@@ -3015,8 +3066,9 @@ Top-down camera with a fake vertical extrusion:
   wall's own footprint rather than reaching over the pavement's walkable band.
 - **A front's columns and floors are one object's answer, and only whole ones count.** The city
   makes one `FrontGrid` and hands it to every building (`Building._init()`): a bay, the width of one
-  window, and a floor are one tile each. A window, a door, a storefront, a portico and a fire
-  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), and
+  window, and a floor are one tile each. A door, a storefront, a portico and a fire
+  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), a window in a
+  whole bay on a floor no other house's roof lies over (`Building._wall_shows_at()`), and
   what a front leaves beside its whole bays is blank wall. The wall, the plinth, the roof and a
   poster's cell stay in tiles whatever a bay is, and the distances between a front's pictures stay
   in pixels.
@@ -3035,15 +3087,26 @@ Top-down camera with a fake vertical extrusion:
   36px tall and rises four pixels into the row above, so every window on that row sits two
   pixels higher to keep its sill clear. The door's cell and a fire escape's are not blank wall:
   `Building.blank_ground_floor_cells()`, the cells a poster can go on, leaves them all out.
-- **A column with another building directly south of it draws no facade at all** — no shop, blank
-  wall, window, door, portico or fire escape — since every rule above only ever describes ground
-  she can actually stand on. The building standing there instead draws its own roof deeper to meet
-  it: extended north by exactly the covered building's own `wall_tiles()` (`Building.
-  extend_roof_over()`), enough to reach the world row the covered building's roof already starts
-  at, edge to edge, in its own colour, with a parapet cap (`ROOF_EDGE_N`) where the two meet —
-  except between two pieces of one courtyard, below — and a step cap (`ROOF_EDGE_W`/`ROOF_EDGE_E`)
-  wherever the extended roof sits beside a shorter column, covered or not — roof meets roof, and
-  nothing is drawn where the covered front's wall would have been.
+- **A column with another building directly south of it has no ground floor** — no shop, blank
+  wall, door, portico or fire escape — since every rule above only ever describes ground
+  she can actually stand on. The building standing there instead draws its own roof up that wall, in its
+  own colour, **as far as its own house is high, a floor for each floor** (`Building.rows_up_the_wall_of()`,
+  handed over by `Building.extend_roof_over()`) *(inbox #2570 in frosty-elk: "the green store roof should connect to the
+  building behind", "otherwise it looks like there is an alley between the buildings", and "here it would need one
+  floor to get to the same level as the other roof")*:
+  - **Before a house as high as itself or lower** it covers all of the wall and the two roofs meet, edge to edge.
+  - **Before a higher one** it ends at a floor line, and the floors above it show with their windows. A house lower
+    than one floor still covers the ground floor.
+  - **It has no raised edge there** (`ROOF_EDGE_N`), before a wall or a roof: a raised edge is what reads as an
+    alley. Between two roofs the front lip of the one behind is the one line. A roof has its raised edge
+    where no house stands right behind it, the power station's fenced yard included, and in one place where
+    one does: the low houses beside her steps keep theirs before her building, whose front stays whole as the
+    one she knows as home (a pick, open to the player's overturn). It has a step cap (`ROOF_EDGE_W`/`ROOF_EDGE_E`)
+    wherever the extended roof sits beside a shorter column, covered or not.
+
+  A front behind houses of several heights is right column by column: each is told how far up it the roofs
+  before it go, all across it and anywhere in it (`Building.mark_covered_ground_cols()`), and draws its wall over the
+  first and its windows over the second. The fire of a burning building burns in the windows that show.
   Decided per column, from `CityMap.is_walkable()` on the tile directly south of the front's own
   ground row (`Building.covered_ground_cols()`, set once by `City._spawn_buildings()`), never from
   anything drawn and never from a day's own closures — a covered column stays covered for the whole
@@ -3060,7 +3123,7 @@ Top-down camera with a fake vertical extrusion:
   same "the roll still runs, only the result is dropped" way her own building already drops one
   (below) — no picture exists for a platform or brackets reaching a column nobody can stand in
   front of. Her own building is never asked: `City._spawn_buildings()` computes this only for a
-  front that is not hers. **A column draws no facade only where a roof actually covers it**
+  front that is not hers. **A column loses its ground floor only where a roof actually covers it**
   (following the player's "Keep its facade"): `City.assign_roof_extensions()` keeps a column
   covered only where an extension reached it, so a column nothing covers — one facing the map's
   own edge (`CityMap.tile_at()` reads a tile past it as `BUILDING`), a power station's yard, or
@@ -3073,22 +3136,19 @@ Top-down camera with a fake vertical extrusion:
   `_subtract_all()`), each its own `Building` — so where one piece's front is covered by another,
   that is the same wall-meets-roof relationship the bullet above already extends a roof to fill,
   but the two pieces are physically one building's roof rather than a front covering a genuinely
-  separate one behind it. `City.assign_roof_extensions()` marks both sides of such a seam wherever
-  both rectangles were cut from the same courtyard lot (`map.lot_rect(block)`), handing each
-  piece its side (`Building.mark_courtyard_seams()`): the covering piece's column draws no
-  `ROOF_EDGE_N` at its extension's top, and the covered piece's column draws no `ROOF_EDGE_S` on
-  its first roof row, so the two roofs run into each other with no lip on either side.
+  separate one behind it. So wherever both rectangles were cut from the same courtyard lot
+  (`map.lot_rect(block)`), the covering piece's roof runs up all of the wall, whatever the two heights are, and
+  `City.assign_roof_extensions()` tells the covered piece (`Building.mark_courtyard_seams()`), whose column then
+  draws no `ROOF_EDGE_S` on its first roof row: the two roofs run into each other with no lip between them.
   `Building._roof_cell_edges()` is the one place a whole cell's lips are decided. A court laid over a street
   ends inside a cell, and that cell has its lip along the part that lies on the court (`FrontDrawer.paint_across()`),
-  so the lip runs along the whole of a court's edge, once. A covered piece
-  with no roof rows of its own is the one courtyard seam that still caps, since nothing of its own
-  carries on above the extension. Every piece of the lot takes one tint (`Building.share_tint()`,
+  so the lip runs along the whole of a court's edge, once. Every piece of the lot takes one tint (`Building.share_tint()`,
   wall and roof alike), since four tints read as four buildings. An ordinary city takes its first
   piece's tint; an authored stretch that shows only part of the courtyard takes the first authored
   piece in the same rectangle order, so hidden context cannot choose the visible colour. The tint
   is a field of its own rather than a shared variant (`Building.look_variant()`), which seeds every other roll a building
-  makes. The ordinary front-and-back case (two genuinely separate buildings) keeps both lips and
-  its own colour, since that step is the real, visible one.
+  makes. The ordinary front-and-back case (two genuinely separate buildings) keeps the one line between the two
+  and each its own colour.
 - **Posters go on that blank wall and nowhere else, one row to a front** (`PosterWalls`). A cell
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
   street — the front is a lot's south face, the one face the city draws — so a lot facing an

@@ -33,10 +33,13 @@ const REACH_LIMIT := Tuning.TILE_SIZE * 0.5 - 1.0
 const SEARCH_LIMIT := 4096
 
 var _map: WorldMap
+## `REACH_LIMIT`, or as much under half of this map's smallest tile where that is smaller.
+var _reach_limit := REACH_LIMIT
 
 ## A navigator over `map`, or over open ground where none is named.
 func _init(map: WorldMap = null) -> void:
 	_map = map if map else WorldMap.open_ground()
+	_reach_limit = minf(REACH_LIMIT, _map.grid().least_tile() * 0.5 - 1.0)
 
 ## The map this navigator walks.
 func map() -> WorldMap:
@@ -99,7 +102,7 @@ func _sweep_is_clear(from: Vector2, delta: Vector2, mover: Mover) -> bool:
 		if not _map.passable(start, built):
 			return true
 		asked = built
-	var reach := minf(mover.body_reach(), REACH_LIMIT)
+	var reach := minf(mover.body_reach(), _reach_limit)
 	var to := from + delta
 	if reach > 0.0:
 		to += delta.normalized() * reach
@@ -193,11 +196,11 @@ func path(from: Vector2, to: Vector2, mover: Mover, avoid := Rect2i(),
 ## or `path()`'s own way, which a caller that cares tells by its length. A caller that wants the way
 ## only while it is shorter than another (`ParkCordon._lay()`) is answered without the search going
 ## on past the tiles such a way could reach: a way of `n` tiles is at least `n - 2` tile steps long,
-## so no tile more than `longest / TILE_SIZE + 3` steps from `from` is gone on from (the last step
+## so no tile more than `longest / TileGrid.least_tile() + 3` steps from `from` is gone on from (the last step
 ## is room for the rounding of the lengths).
 func _path_within(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i,
 		longest: float) -> PackedVector2Array:
-	return _path_to(from, to, mover, avoid, 0.0, floori(longest / Tuning.TILE_SIZE) + 3)
+	return _path_to(from, to, mover, avoid, 0.0, floori(longest / _map.grid().least_tile()) + 3)
 
 ## **The way from `from` to `to` outside `avoid`, or along `inner`** (`avoid` less its outer ring, so
 ## the ring is ground the second way may use) where that is shorter by more than `slack` px or the

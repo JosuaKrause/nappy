@@ -17,7 +17,7 @@ var _rig: RIG = RIG.new()
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
-	var street: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
+	var street: Vector2i = _rig.a_straight_run(map, Lattices.across().block())
 	t.check(street.x >= 0, "this city has a straight stretch of street to put a body on")
 	if street.x >= 0:
 		_test_the_contribution_matches_the_unfiltered_kernel(t, crowd, map, street)
