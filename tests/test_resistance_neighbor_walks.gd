@@ -3,7 +3,9 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **A real city, for a stated reason**: whether a walk is clear of a body is a question about what
 ## the units of a generated city drew round the doorstep and along the walk, which a drawn map and a
-## fake manager do not hold. **What a drawn map (`DrawnStreetMap`) lacks** is what every case here needs:
+## fake manager do not hold. The one case that needs none of it, a body put across the morning neighbor's
+## way, stands the city on a drawn map with a power station recorded on it (`_map_with_a_station()`).
+## **What a drawn map (`DrawnStreetMap`) lacks** is what every other case here needs:
 ## the power station and its door (`CityMap.power_station_door_tiles()`, which the morning neighbor walks
 ## to), the day the generator plans and the units the day's start draws round her door and along the
 ## walk (`EventManager.draw_round_her_start()`), and the day-9 region plan with its checkpoint doors, so
@@ -242,39 +244,68 @@ func _test_the_morning_neighbor_goes_in_at_the_station_door(t: TestRunner) -> vo
 			% [short])
 	t.check(went_in > 0, "and does go in (in %d of the cities)" % went_in)
 
+## The drawn city of the case below: the main road on corridor 8, her home on block `_SHUT_HOME`, and the
+## power station over the two blocks of `_SHUT_STATION`, its door on the south street of the first.
+const _SHUT_MAIN_ROAD := 8
+const _SHUT_HOME := Vector2i(3, 5)
+const _SHUT_STATION := Rect2i(5, 6, 2, 1)
+
+## The map of the case below: nothing but its streets, her home and the station, which stands as the
+## generator leaves one (`CityMap.record_power_station()`): the street between its two blocks built over and
+## its door's pavement on the first row south of the block the door is in.
+func _map_with_a_station() -> CityMap:
+	var map := DrawnStreetMap.drawn(_SHUT_MAIN_ROAD, [], [], _SHUT_HOME)
+	var between := map.street_network().beside_block(_SHUT_STATION.position, StreetNetwork.Side.EAST)
+	map.mark_street_absent(between.key())
+	map.fill_rect(between.tile_rect(), GameEnums.TileType.BUILDING)
+	var lot := map.lattice().block_rect(_SHUT_STATION.position)
+	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2, lot.end.y,
+			CityMap.POWER_STATION_DOOR_TILES, 1)
+	map.record_power_station(_SHUT_STATION,
+			map.street_network().beside_block(_SHUT_STATION.position, StreetNetwork.Side.SOUTH).key(), door)
+	map.keep_dawn_ground()
+	map.lay_fixtures()
+	return map
+
 ## **A way shut on him is laid again from where he stands**: a body put down across the middle of the
 ## way he was given, on the tile of its longest leg, is walked round, and he still goes in at the door.
+## On a drawn city with no event in its street, so that the one body is the only one on his way: he is given a
+## way again within a bound (`StationWay.REPLAN_EXPANSIONS`) and none past it, so on a generated city
+## whether he is depends on how much ground lies as near the door as his own way does.
 func _test_a_way_shut_on_the_morning_neighbor_is_laid_again(t: TestRunner) -> void:
-	var stood_on_it: Array[int] = []
-	var not_in: Array[int] = []
-	for seed_value in range(1, 5):
-		var walker := _morning_neighbor(t, 5, seed_value)
-		if walker == null:
-			_free_the_directors()
-			continue
-		var walks := walker.walks()
-		var longest := 1
-		for k in range(1, walks.size()):
-			if walks[k - 1].distance_to(walks[k]) > walks[longest - 1].distance_to(walks[longest]):
-				longest = k
-		var middle := _city.map().world_to_tile((walks[longest - 1] + walks[longest]) * 0.5)
-		var shut: Array[Vector2i] = [middle]
-		_city.map().obstruct_tiles(901, shut)
-		var time := 0.0
-		var stood := false
-		while time < LONGEST_WALK and not walker.is_gone() and not walker.is_on_its_way_out():
-			walker.step(0.1)
-			time += 0.1
-			stood = stood or _city.map().world_to_tile(walker.global_position) == middle
-		if stood:
-			stood_on_it.append(seed_value)
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
-			not_in.append(seed_value)
-		_city.map().release_obstruction(901)
+	_build_city_on_a_map_in_a_new_run(t, _map_with_a_station())
+	var map := _city.map()
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), 5)
+	_city.start_day(state, 5, _rng(5, "closures"))
+	var director := _director(t)
+	_directors.append(director)
+	director.start_day(5, _rng(5, "resistance"), 300.0)
+	var walker := _new_one("neighbor", [] as Array[EventInstance])
+	t.check(walker != null, "a neighbor is sent to work on the drawn city")
+	if walker == null:
 		_free_the_directors()
-	t.check(stood_on_it.is_empty(), "a body across his way is walked round, never through (stood on it in %s)"
-			% [stood_on_it])
-	t.check(not_in.is_empty(), "and he goes in at the door all the same (did not in %s)" % [not_in])
+		return
+	var walks := walker.walks()
+	var longest := 1
+	for k in range(1, walks.size()):
+		if walks[k - 1].distance_to(walks[k]) > walks[longest - 1].distance_to(walks[longest]):
+			longest = k
+	var middle := map.world_to_tile((walks[longest - 1] + walks[longest]) * 0.5)
+	map.obstruct_tiles(901, [middle] as Array[Vector2i])
+	var time := 0.0
+	var stood := false
+	while time < LONGEST_WALK and not walker.is_gone() and not walker.is_on_its_way_out():
+		walker.step(0.1)
+		time += 0.1
+		stood = stood or map.world_to_tile(walker.global_position) == middle
+	t.check(not stood, "a body across his way is walked round, never through (stood on it at %s)" % middle)
+	t.check(walker.walks() != walks, "on a way laid again from where it stopped him")
+	t.check(walker.is_gone() and _is_at_the_station_door(walker.global_position),
+			"and he goes in at the door all the same (left standing at %s)"
+			% map.world_to_tile(walker.global_position))
+	map.release_obstruction(901)
+	_free_the_directors()
 
 ## **Where no way reaches the door** — the pavement in front of it is shut — he walks as far as the
 ## way reaches and goes off the ordinary way a route that ran out leaves: leaving, not going in.

@@ -27,6 +27,9 @@ const DOOR_DAY_SEED := 4246
 ## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
 ## matter of the city, and about half the cities (4242's among them) have none there.
 const POCKET_CITY_SEED := 8
+## The block her home is recorded on in the home pockets case: an inner one, off the main road of
+## `StreetMap.full()`, so each of its four corners is a whole four-armed junction.
+const POCKET_HOME := Vector2i(7, 5)
 ## The city the contended-turns scenario stands in: a seal at one junction forces turns that end in
 ## front of the camera, which a city only does when its sealed junction has traffic through it. A
 ## seed holds each of this rig's cases by the city it lays (4244's has none of these turns on screen),
@@ -160,13 +163,14 @@ func _still_open(car: CrowdAgent, vertical: bool, tiles: Array[Vector2i]) -> int
 
 ## A pocket is walled by a street round the home block that a closure, a wall or a hard seal also
 ## holds, and not by one held for the home block alone: a junction at the home block with every arm
-## held, the home block's own arms held for the home block as well. On a whole lattice of streets with
-## the home block the generator takes (`StreetMap`), since what a generated city's calm ground leaves
-## standing round that block is a matter of its seed.
+## held, the home block's own arms held for the home block as well. On a whole lattice of streets
+## (`StreetMap`) with her home recorded on the inner block `POCKET_HOME`, since what a generated city's
+## calm ground leaves standing round the home block is a matter of its seed.
 func run_home_pockets(t: TestRunner) -> void:
 	var map := StreetMap.full()
+	map.record_home_block(POCKET_HOME)
 	var home := {}
-	for segment in map.street_network().around_blocks(Rect2i(CityGenerator.home_block(), Vector2i.ONE)):
+	for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
 		home[segment.key()] = true
 	var found := _a_junction_at_home(map, home)
 	t.check(not found.is_empty(), "there is a plain four-armed junction at the home block")

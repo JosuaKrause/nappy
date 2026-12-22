@@ -356,7 +356,7 @@ static func _assign_street_kinds(map: CityMap, choices: Dictionary = {}) -> void
 ## whole corridor of it is a kind of street, and a kind of street you meet every third block is
 ## simply what a street is — which is the version this replaced.
 ##
-## **Neither lies across the main road** (`_lies_across_the_main_road()`): paved over one of its
+## **Neither lies across the main road** (`lies_across_the_main_road()`): paved over one of its
 ## junctions, the main road is a dead end for cars there, and they turn on the spot into a full lane
 ## and stand on one another. One that ends at the main road is fine, since the junction keeps the
 ## main road's carriageway.
@@ -370,7 +370,7 @@ static func _place_precincts(map: CityMap, rng: RandomNumberGenerator) -> void:
 	# nearer side, rather than being rolled again: it takes no number from `rng`, so the inland
 	# roll of every city is what the seed says.
 	var spine := map.main_road_corridor()
-	if _lies_across_the_main_road(Vector4i(0, shore, along, along + length - 1), spine):
+	if lies_across_the_main_road(Vector4i(0, shore, along, along + length - 1), spine):
 		along = spine - length if along - (spine - length) < spine - along else spine
 	map.add_precinct(Vector4i(0, shore, along, along + length - 1))
 
@@ -386,7 +386,7 @@ static func _place_precincts(map: CityMap, rng: RandomNumberGenerator) -> void:
 			continue
 		var start := rng.randi_range(0, across - length)
 		var span := Vector4i(1 if vertical else 0, corridor, start, start + length - 1)
-		if _lies_across_the_main_road(span, spine) or _paves_the_tutorial(map, span):
+		if lies_across_the_main_road(span, spine) or _paves_the_tutorial(map, span):
 			continue
 		map.add_precinct(span)
 		return
@@ -641,8 +641,9 @@ static func _too_near_the_home(footprint: Rect2i, lattice: StreetLattice) -> boo
 ## Whether a precinct span paves one of the main road's junctions from side to side: a span
 ## across the city (axis 0) with blocks on both sides of the main road's corridor `spine`, which
 ## runs between blocks `spine - 1` and `spine`. A span up the screen is kept off the main road by
-## its corridor.
-static func _lies_across_the_main_road(span: Vector4i, spine: int) -> bool:
+## its corridor. Asked of each span the generator rolls and of each one a recipe authors
+## (`RecipeCityBuilder`).
+static func lies_across_the_main_road(span: Vector4i, spine: int) -> bool:
 	return span.x == 0 and span.z < spine and spine <= span.w
 
 ## Whether a precinct span's paving, its reach into the crossroads at each end included, touches
