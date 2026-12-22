@@ -10,6 +10,13 @@ extends RefCounted
 ## **A picture is the ground covered, never the time**, as it is for the crowd's walkers
 ## (`WalkerFigure`): a parent who is slowed steps slower, and one who is stopped stands.
 ##
+## **Walking, the two are drawn where the picture that shows belongs** (`off_their_ground()`), so that a
+## foot going sideways stays where it was put down until it lifts: *"only the 32 images going westward
+## [...] actually have her feet properly planted"* (inbox #2515). The engine draws them between two ticks,
+## and more than one picture goes by in a tick, so the picture is picked for the moment that is drawn
+## (`show_between_ticks()`). Up and down the screen the camera shortens a step and the foot slides a little
+## (the same note: *"with vertical movement the planting requirements are less strict"*).
+##
 ## The stroller in these pictures is one solid thing that turns with the parent, both hands where its
 ## bar is in every one of them: going south the bar is left out and they rest on the hood. The hands
 ## and the bar meet only where the two pictures show the same way and the stroller stands at that way's
@@ -18,11 +25,15 @@ extends RefCounted
 
 ## The share of her walking speed up to which a parent is drawn standing.
 const STANDS_UP_TO := 0.05
-## The pictures of one gait, evenly spaced over its two steps.
-const FRAMES := 8
-## The ground one cycle of two steps covers, in px: walking 1.7 cycles a second, the player's pick of
-## three ("1.7 (b) looks good", inbox #2214 in woolly-lemur), and running the 2.2 the run is posed for.
-const WALK_CYCLE := Tuning.WALK_SPEED / 1.7
+## The pictures of the walk and of the run, each evenly spaced over the gait's two steps (`Stride`).
+const WALK_PICTURES := 32
+const RUN_PICTURES := 8
+## The ground one cycle of two steps covers, in px. Walking, it is what each model's own legs cover, as the
+## pictures show it from the side, so that the foot on the ground can stay there: 1.96 cycles a second for
+## her and 1.90 for him, whose legs are longer, at `Tuning.WALK_SPEED`, whichever way they go. Running, it
+## is the 2.2 a second the run is posed for.
+const MOTHERS_WALK_CYCLE := 47.022
+const FATHERS_WALK_CYCLE := 48.45
 const RUN_CYCLE := Tuning.RUN_SPEED / 2.2
 
 ## How far below the ground point each figure's pictures end, in px. The ground is in the middle of
@@ -42,40 +53,78 @@ const STROLLER_PLACES: Array[Vector2] = [
 
 ## The folder of the parent's pictures, "mother" or "father".
 var _parent := ""
+var _walk: Stride
+var _run := Stride.new(RUN_PICTURES, RUN_CYCLE)
+## How much quicker they step than the models' own legs ask, going sideways (x) and up and down the screen
+## (y), walking.
+var _step_rate := Vector2.ONE
 ## How far into the cycle of two steps the parent is, 0 to 1. The walk and the run begin on the same
 ## foot, so going from one to the other keeps the step.
 var _step := 0.0
+## The share of a cycle the last tick took them on by, and the ground a whole one covers the way they went.
+var _stepped := 0.0
+var _cycle_ahead := Vector2.ZERO
+## How far into the cycle the walk is in the frame that is drawn: `_step`, or between the last tick's and it.
+var _shown := 0.0
 ## The ground the stroller has rolled over, in px, wrapped where its wheels start over
 ## (`RollingWheels.CYCLE`).
 var _rolled := 0.0
 
 func _init(father: bool) -> void:
 	_parent = "father" if father else "mother"
+	_walk = Stride.new(WALK_PICTURES, FATHERS_WALK_CYCLE if father else MOTHERS_WALK_CYCLE)
+
+## Has them step `rate` times as quickly when they walk, sideways (x) and up and down the screen (y), as
+## `--step-rate` asks: 1 is the rate their own legs ask, and on a diagonal both count.
+func step_at(rate: Vector2) -> void:
+	_step_rate = rate
 
 ## Puts the parent at the start of a step, and the wheels with them.
 func restart() -> void:
 	_step = 0.0
+	_stepped = 0.0
+	_shown = 0.0
 	_rolled = 0.0
 
-## Moves the two on by `ground` px, at a run when `runs`. Whether they run is `Stroller`'s answer
-## (`Stroller.run_excess_ratio()`), here and in `parent_picture()`, so the running pictures show
-## wherever running costs and never at a walk.
-func cover(ground: float, runs: bool) -> void:
-	_step = fposmod(_step + ground / (RUN_CYCLE if runs else WALK_CYCLE), 1.0)
-	_rolled = fposmod(_rolled + ground, RollingWheels.CYCLE)
+## Moves the two on by `moved` px of ground in one tick, at a run when `runs`. **Whether they run is
+## `Stroller`'s answer** (`Stroller.run_excess_ratio()`), here and wherever a method takes `runs`, and never
+## worked out here from a speed: so the running pictures show wherever running costs, and a walk, at a
+## slant too, always shows the walk's, each on its own ground.
+func cover(moved: Vector2, runs: bool) -> void:
+	var paced := moved if runs else moved * _step_rate
+	_stepped = paced.length() / (_run if runs else _walk).ground()
+	if _stepped > 0.0:
+		_cycle_ahead = moved / _stepped
+	_step = fposmod(_step + _stepped, 1.0)
+	_shown = _step
+	_rolled = fposmod(_rolled + moved.length(), RollingWheels.CYCLE)
 
-## The picture of the gait the ground covered has come to, 0 to `FRAMES - 1`, each shown from half a
-## picture before its own place in the cycle to half a picture after it.
-func frame() -> int:
-	return int(_step * FRAMES + 0.5) % FRAMES
+## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
+## the engine draws a body it interpolates.
+func show_between_ticks(into_the_tick: float) -> void:
+	_shown = fposmod(_step - _stepped * (1.0 - into_the_tick), 1.0)
 
-## The region of the parent facing `sector` at `speed`, a share of her walking speed, running when
-## `runs` (`cover()`).
+## Whether a parent at `speed`, a share of her walking speed, walks, so that what is drawn of them changes
+## from one drawn frame to the next and not only with a tick.
+static func walks(speed: float, runs: bool) -> bool:
+	return speed > STANDS_UP_TO and not runs
+
+## The picture of the run or of the walk that the ground covered has come to.
+func frame(runs: bool) -> int:
+	return _run.picture_at(_step) if runs else _walk.picture_at(_shown)
+
+## How far from where they are the parent at `speed` and the stroller are both drawn, in px: walking, to
+## the ground the picture shown belongs on, along the way they go and never further than half a picture's
+## ground, and otherwise nothing.
+func off_their_ground(speed: float, runs: bool) -> Vector2:
+	return _cycle_ahead * _walk.to_its_picture(_shown) if walks(speed, runs) else Vector2.ZERO
+
+## The region of the parent facing `sector` at `speed`, a share of her walking speed.
 func parent_picture(sector: int, speed: float, runs: bool) -> String:
 	var way := GroundShadow.WAYS[sector]
 	if speed <= STANDS_UP_TO:
 		return "illustrated/%s/stand_%s" % [_parent, way]
-	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if runs else "walk", way, frame()]
+	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if runs else "walk", way, frame(runs)]
 
 ## The region of the stroller facing `sector`, its wheels rolled on by the ground covered as the
 ## crowd's cars' are (`RollingWheels`): by a third of the way from one spoke to the next in

@@ -63,6 +63,7 @@ func run(t: TestRunner) -> void:
 		_test_a_still_pose_is_one_picture_whatever_ground_he_covered(t, man)
 		_test_he_passes_twice_a_cycle(t, man)
 		_test_his_shadow_is_of_the_step_drawn_and_falls_south_west(t, man)
+	_test_a_gait_has_as_many_pictures_as_it_is_handed(t)
 
 ## What he is shown in is on the page, and what the page holds of him is shown: a picture nothing draws is
 ## memory held for the life of the process.
@@ -156,6 +157,31 @@ func _test_a_gait_goes_by_the_ground_covered(t: TestRunner, man: Man) -> void:
 				steps_agree = steps_agree and (figure.step(pose, ground) == figure.step(pose, ground + 1.0)) \
 						== (figure.picture(pose, sector, ground) == figure.picture(pose, sector, ground + 1.0))
 			t.check(steps_agree, "%s: his step changes exactly when his picture does" % name)
+
+## **A gait rendered in more pictures needs its own number and nothing else**: a man handed 32 for his walk
+## goes through 32, is half of them on where he is mirrored, passes one leg by the other twice, and his
+## step tells every one of them from every picture of his other gaits.
+func _test_a_gait_has_as_many_pictures_as_it_is_handed(t: TestRunner) -> void:
+	var walking := ModelledFigure.Pose.WALKING
+	var running := ModelledFigure.Pose.RUNNING
+	var both: Array[ModelledFigure.Pose] = [walking]
+	var man := ModelledFigure.new("policeman", 7.0, Vector2.ZERO,
+			{walking: Stride.new(32, 64.0), running: Stride.new(8, 64.0)}, both)
+	var shown := {}
+	var steps := {}
+	var turns := 0
+	var half_on := true
+	for tick in 64:
+		var ground := float(tick)
+		shown[man.picture(walking, 0, ground)] = true
+		steps[man.step(walking, ground)] = true
+		steps[man.step(running, ground)] = true
+		turns += 1 if man.is_passing(walking, ground) != man.is_passing(walking, ground + 1.0) else 0
+		half_on = half_on and posmod(_step_of(man.picture(walking, 4, ground))
+				- _step_of(man.picture(walking, 0, ground)), 32) == 16
+	t.check(shown.size() == 32 and half_on, "32 pictures of a walk, a mirrored one 16 on (%d)" % shown.size())
+	t.check(turns == 4, "one leg passes the other twice (%d turns)" % turns)
+	t.check(steps.size() == 40, "every picture of both gaits is a step of its own (%d)" % steps.size())
 
 func _test_a_still_pose_is_one_picture_whatever_ground_he_covered(t: TestRunner, man: Man) -> void:
 	var steps := {}
