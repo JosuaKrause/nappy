@@ -394,7 +394,7 @@ func charger_timing() -> ChargerTiming:
 # word in the page's address. Refused in one place: where any of them is, all of them are the game's.
 
 ## **The sizes this run's city is laid out by** (`--block`, `--tile`, `--streets-up`, `--streets-across`,
-## `--house-rows`, `--archways`), each one not given the game's own. `main` builds the run's lattice of them, which
+## `--house-rows`, `--archways`, `--roof-reach`), each one not given the game's own. `main` builds the run's lattice of them, which
 ## everything else is handed.
 func city_sizes() -> CitySizes:
 	return _city_sizes

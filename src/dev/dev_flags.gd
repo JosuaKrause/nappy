@@ -41,6 +41,7 @@ extends RefCounted
 ##   --streets-across 1
 ##   --house-rows    1
 ##   --archways      1
+##   --roof-reach    1
 ##   --up-the-screen 2
 ##   --step-rate     2
 ##   --spawn         1
@@ -109,6 +110,7 @@ extends RefCounted
 ##   --streets-across 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running across the screen, in px: 72,96
 ##   --house-rows 2..6 the fewest rows of tiles a building is deep: 2, 4 or 6
 ##   --archways 1..2 the ways into a courtyard: 1 or 2
+##   --roof-reach 0..32 how far a roof is drawn over the sidewalk behind its building, in px, 0 to 32: 16
 ##   --up-the-screen 0.4..1 how fast she goes and how far reaches go up and down the screen beside sideways, each from 0.4 to 1: 0.643 1
 ## END_DEV_FLAG_VALUES
 ##

@@ -52,7 +52,7 @@ func _list_the_rows() -> void:
 
 ## How much of the height of the picture `box`, drawn round feet `up` px north of a lot, its roof covers.
 func _covered(box: Rect2, up: float) -> String:
-	var covered := clampf(box.end.y - up + Tuning.ROOF_REACH_PX, 0.0, box.size.y)
+	var covered := clampf(box.end.y - up + Lattices.game().sizes().roof_reach(), 0.0, box.size.y)
 	return "%d px (%d%%)" % [int(covered), roundi(covered / box.size.y * 100.0)]
 
 # ---------------------------------------------------------------- pictures ---

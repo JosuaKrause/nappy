@@ -17,17 +17,17 @@ func _test_a_setting_changes_its_own_size_and_no_other(t: TestRunner) -> void:
 	t.check(deep.block() == Vector2i(10, 13), "a block of 10x13 is 10 wide and 13 deep")
 	t.check(deep.words() == game.words().replace("block 10x10", "block 10x13"), "and the block is all it changes")
 	var both := CitySizes.read({"tile": "28x48", "streets-up": "64,160", "streets-across": "96,128",
-			"house-rows": "4", "archways": "2"})
+			"house-rows": "4", "archways": "2", "roof-reach": "8"})
 	t.check(both.refusal() == "" and both.block() == game.block() and both.tile() == Vector2i(28, 48),
 			"settings combine, and the one left out is the game's: %s" % both.words())
 	t.check(both.streets(true).sidewalk_px() == 64 and both.streets(true).road_px() == 160
 			and both.streets(false).sidewalk_px() == 96 and both.streets(false).road_px() == 128,
 			"each direction has the sidewalk and the road it was given")
-	t.check(both.house_rows() == 4 and both.archways() == 2, "and what a building needs is what it was given")
+	t.check(both.house_rows() == 4 and both.archways() == 2 and both.roof_reach() == 8, "and what a building needs is what it was given")
 
 func _test_words_that_are_no_size_are_refused_by_name(t: TestRunner) -> void:
 	for case: Array in [["block", "13"], ["block", "10x"], ["block", "10,13"], ["block", ""], ["tile", "ax32"],
-			["streets-up", "80"], ["streets-across", "72x96"], ["house-rows", "many"], ["archways", "1x2"]]:
+			["streets-up", "80"], ["streets-across", "72x96"], ["house-rows", "many"], ["archways", "1x2"], ["roof-reach", "far"]]:
 		var setting: String = case[0]
 		var said: String = case[1]
 		var why := CitySizes.read({setting: said}).refusal()
@@ -38,7 +38,8 @@ func _test_a_choice_no_city_stands_on_is_refused(t: TestRunner) -> void:
 	for asked: Dictionary in [{"block": "9x13"}, {"block": "10x15"}, {"block": "-10x10"}, {"tile": "26x32"},
 			{"tile": "32x50"}, {"tile": "33x32"}, {"streets-up": "60,128"}, {"streets-up": "80,210"},
 			{"streets-across": "72,97"}, {"streets-across": "98,96"}, {"house-rows": "3"}, {"house-rows": "0"},
-			{"house-rows": "6"}, {"archways": "3"}, {"archways": "0"}]:
+			{"house-rows": "6"}, {"archways": "3"}, {"archways": "0"},
+			{"roof-reach": "33"}, {"roof-reach": "-1"}]:
 		t.check(CitySizes.read(asked).refusal() != "", "%s is refused" % [asked])
 	t.check(CitySizes.read({"house-rows": "6", "block": "10x14"}).refusal() == "",
 			"buildings of six rows are taken where the block is deep enough for two and an alley")

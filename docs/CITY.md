@@ -76,6 +76,7 @@ playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same wor
 | `--streets-across 72,96` | the same of a street running across | `72,96` | the same |
 | `--house-rows 4` | the fewest rows of tiles a building is deep | `2` | 2, 4 or 6 |
 | `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
+| `--roof-reach 24` | how far a roof is drawn over the sidewalk behind its building, in px | `16` | 0 to 32 |
 
 Three to try, on one seed so that only the sizes differ (`tools/run.sh --seed 7` is that city on the game's):
 
@@ -2964,12 +2965,13 @@ Top-down camera with a fake vertical extrusion:
   exception**: its own north edge — the top of the wall in this projection — sits
   `Building.NORTH_EDGE_INSET` (6px) south of the lot's own north edge, so she can step a little
   way into it rather than stop a tile short. The south edge is untouched.
-- **A roof reaches a little over the sidewalk behind its building**, `Tuning.ROOF_REACH_PX` (16 px), so
+- **A roof reaches a little over the sidewalk behind its building**, by 16 px unless the city's sizes say another
+  (`CitySizes.roof_reach()`), so
   whoever walks at that sidewalk's south edge is partly behind it *(inbox #2507 in olive-hawk: "can we also have
   the roof of buildings go over the sidewalk a bit so someone walking at the south end is partially behind the
   roof"; the 16 px are the player's, inbox #2520)*. **Only the picture reaches**: where she can
-  walk, where anything stands and the shadows on the ground are what they are without it. `City` reads the
-  number, in one place, and hands each building how far each column of its roof reaches
+  walk, where anything stands and the shadows on the ground are what they are without it. `City` asks the
+  lattice for it, in one place, and hands each building how far each column of its roof reaches
   (`City._roof_reach_over()`, `Building.reach_over_the_sidewalk()`):
   - **Over a sidewalk**, a precinct's paving included, wherever one lies behind the whole of a column. Side by
     side roofs along one street so end in one line, a wall that shuts a street's near end among them.

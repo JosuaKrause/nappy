@@ -1093,7 +1093,7 @@ invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_d
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
 `?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`, `?daylength=`,
 `?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, the settings a run is
-started on (the city's sizes, `?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=` and `?archways=`, and
+started on (the city's sizes, `?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=` and `?roof-reach=`, and
 `?up-the-screen=`) and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
 
@@ -1479,7 +1479,7 @@ is walked in is the run flow's choice (`main`), which hands that world's map dow
 
 **How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
 from the city's sizes, `CitySizes` (`src/city/city_sizes.gd`): a block's width and depth, a tile's size inside it, the
-sidewalk's and the road's width of each direction, which the tiles of a street share out, and what a building needs.
+sidewalk's and the road's width of each direction, which the tiles of a street share out, what a building needs, and how far its roof is drawn over the sidewalk.
 Their defaults are `Tuning`'s; a run's own are its configuration's (`RunConfig.city_sizes()`, `docs/CITY.md`, "The sizes
 are settings"). `main` makes the run's lattice of them and hands it to the generator, which builds the map on it,
 and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks

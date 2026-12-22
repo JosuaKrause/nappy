@@ -54,7 +54,7 @@ class CheckLatticeReadersTests(unittest.TestCase):
             "StreetLattice.new(sizes)",
             "CitySizes.of_the_game()",
             "CitySizes.read({})",
-            "CitySizes.new(block, tile, up, across, 2, 1)",
+            "CitySizes.new(block, tile, up, across, 2, 1, 16)",
         ):
             with self.subTest(call=call):
                 found = hits({"src/crowd/crowd.gd": reader(f"var made := {call}")})
@@ -69,7 +69,7 @@ class CheckLatticeReadersTests(unittest.TestCase):
             check_lattice_readers.COMPOSITION_ROOT: lattice,
             check_lattice_readers.RUN_CONFIG: sizes,
             "tests/lattices.gd": lattice,
-            "tests/sizes.gd": reader("var sizes := CitySizes.new(block, tile, up, across, 2, 1)"),
+            "tests/sizes.gd": reader("var sizes := CitySizes.new(block, tile, up, across, 2, 1, 16)"),
             "tools/table.gd": sizes,
         }
         self.assertEqual(hits(files), [])

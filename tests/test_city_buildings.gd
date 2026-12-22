@@ -370,9 +370,13 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 ## `City`'s own wiring of a roof's reach (`Building.reach_over_the_sidewalk()`): asked in px of the ground
 ## each column's roof ends at, a roof reaches over a sidewalk, the same way everywhere, and over nothing
 ## else that lies behind a building. A wall across a street with the road behind it reaches nowhere, its
-## sidewalks included, so its roof ends in one line. The city has a building in front of each kind of ground.
+## sidewalks included, so its roof ends in one line. The city has a building in front of each kind of ground. How far is
+## the city's own size (`CitySizes.roof_reach()`), the game's or the one a run was started on.
 func _test_a_roof_reaches_over_a_sidewalk_and_over_nothing_else(t: TestRunner) -> void:
-	var map := MapCache.of(BASE_SEED)
+	await _check_the_roofs_reach(t, MapCache.of(BASE_SEED))
+	await _check_the_roofs_reach(t, CityGenerator.generate(BASE_SEED, Lattices.asked_for({"roof-reach": "8"})))
+
+func _check_the_roofs_reach(t: TestRunner, map: CityMap) -> void:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	var library := AtlasLibrary.new()
@@ -404,7 +408,8 @@ func _test_a_roof_reaches_over_a_sidewalk_and_over_nothing_else(t: TestRunner) -
 			if (reach > 0.0) != over_sidewalk:
 				wrong.append("%s column %d reaches %.0f over %s" % [building.lot_rect(), col, reach, behind.keys()])
 	t.check(wrong.is_empty(), "a roof reaches over a sidewalk and over nothing else (%s)" % ", ".join(wrong))
-	t.check(reaches.size() == 1, "by the same everywhere (%s)" % [reaches.keys()])
+	t.check(reaches.keys() == [float(map.lattice().sizes().roof_reach())],
+			"by the city's own %d px everywhere (%s)" % [map.lattice().sizes().roof_reach(), reaches.keys()])
 	for kind: String in ["ALLEY", "COURTYARD", "SQUARE", "BUILDING", "ROAD", "SIDEWALK", "the map's edge"]:
 		t.check(ended_over.has(kind), "the city has a roof that ends with its lot at: %s" % kind)
 	city.free()

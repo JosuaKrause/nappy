@@ -25,7 +25,7 @@ static func of(block: int, sidewalk: int, road_across: int, road_up: int, sidewa
 	return StreetLattice.new(CitySizes.new(Vector2i.ONE * block, Vector2i.ONE * 32,
 			_street(sidewalk, road_up, sidewalk_px_up, road_px_up),
 			_street(sidewalk, road_across, sidewalk_px_across, road_px_across),
-			game_sizes.house_rows(), game_sizes.archways()))
+			game_sizes.house_rows(), game_sizes.archways(), game_sizes.roof_reach()))
 
 ## **The streets and blocks of a run started on other sizes**: `asked` in the words of the flags, each setting left out
 ## the game's (`CitySizes.read()`).
@@ -40,7 +40,7 @@ static func _street(sidewalk: int, road: int, sidewalk_px: int, road_px: int) ->
 static func housed(lattice: StreetLattice, rows: int, archways := 1) -> StreetLattice:
 	var sizes := lattice.sizes()
 	return StreetLattice.new(CitySizes.new(sizes.block(), sizes.tile(), sizes.streets(true), sizes.streets(false), rows,
-			archways))
+			archways, sizes.roof_reach()))
 
 ## The game's streets running up the screen.
 static func up() -> StreetSection:

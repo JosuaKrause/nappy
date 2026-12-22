@@ -2,7 +2,7 @@
 """Fails a read of the city's sizes past `CitySizes`, and the game's lattice or its sizes made elsewhere.
 
 The sizes a city is laid out by (a block's width and depth, a sidewalk and the road of each
-direction in tiles and in px, the rows a building needs, a court's archways) are the constants of
+direction in tiles and in px, the rows a building needs, a court's archways, a roof's reach) are the constants of
 `Tuning` in `NAMES`, and `CitySizes` (`src/city/city_sizes.gd`) is the one object that reads them:
 everything else asks the lattice it is handed (`StreetLattice`, `StreetLattice.sizes()`), which answers
 for the axis or the street that is meant, so a run on other sizes meets no reader that still holds the
@@ -63,6 +63,7 @@ NAMES = (
     "ROAD_PX_UP",
     "MIN_BUILDING_ROWS",
     "COURTYARD_ARCHWAYS",
+    "ROOF_REACH_PX",
 )
 
 _ANY = "|".join(NAMES)

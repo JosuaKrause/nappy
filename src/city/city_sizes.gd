@@ -1,8 +1,8 @@
 class_name CitySizes
 extends RefCounted
 ## **The sizes a city is laid out by**: a block's width and depth, a tile's width and height inside a block, how wide
-## the sidewalks and the road of a street of each direction are, and what a building needs. One object, made once by
-## the composition root from the run's settings and handed to the lattice (`StreetLattice`), which every reader of the
+## the sidewalks and the road of a street of each direction are, what a building needs, and how far its roof is drawn over
+## the sidewalk behind it. One object, made once from the run's settings and handed to the lattice (`StreetLattice`), which every reader of the
 ## city's layout is handed in turn and which hands it on (`StreetLattice.sizes()`). Nobody reads a size from anywhere
 ## else, so a run played on other sizes is the same code with another object.
 ##
@@ -10,7 +10,7 @@ extends RefCounted
 ## (`tools/check_lattice_readers.py`). `read()` answers them with the run's settings in place of its own.
 ##
 ## **It never changes, and it holds any numbers it is given**: `refusal()` says in one line why a city cannot be laid
-## out on them, and is asked before one is (`RunConfig.city_sizes_refusal()`).
+## out on them, and is asked before one is (`RunConfig.settings_refusal()`).
 ##
 ## Numbers only: no map, no street's arithmetic (`StreetSection`) and nothing that stands on the ground.
 
@@ -30,6 +30,9 @@ const ROAD_TILES := Vector2i(2, 4)
 ## The least rows of a building that may be asked for, fewest and most, an even number of them: a floor is two rows.
 const HOUSE_ROWS := Vector2i(2, 6)
 const ARCHWAYS := Vector2i(1, 2)
+## The least and the most px a roof may be drawn over the sidewalk behind its building: none, and a whole cell of a front
+## (`Building.reach_over_the_sidewalk()`).
+const ROOF_REACH_PX := Vector2i(0, 32)
 
 ## **How wide the streets of one direction are**: one sidewalk and the road, each in px and in the tiles that share the
 ## px out (`StreetSection`).
@@ -76,19 +79,22 @@ var _up: Street
 var _across: Street
 var _house_rows: int
 var _archways: int
+var _roof_reach: int
 ## What a setting said that no size could be read from (`read()`), which refuses the sizes, or `""`.
 var _unread := ""
 
 ## A block in tiles and a tile inside it in px, each its width and its depth; the streets running up the screen and the
-## ones running across it; the fewest rows deep a building is, and the archways a courtyard is cut with.
+## ones running across it; the fewest rows deep a building is, the archways a courtyard is cut with, and how many px a
+## roof is drawn over the sidewalk behind its building.
 func _init(block_tiles: Vector2i, tile_px: Vector2i, streets_up: Street, streets_across: Street, house_rows: int,
-		archways: int) -> void:
+		archways: int, roof_reach: int) -> void:
 	_block = block_tiles
 	_tile = tile_px
 	_up = streets_up
 	_across = streets_across
 	_house_rows = house_rows
 	_archways = archways
+	_roof_reach = roof_reach
 
 ## The sizes the game is played on, as `Tuning` has them.
 static func of_the_game() -> CitySizes:
@@ -97,7 +103,7 @@ static func of_the_game() -> CitySizes:
 			Street.new(Tuning.SIDEWALK_PX_UP, Tuning.ROAD_PX_UP, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_UP),
 			Street.new(Tuning.SIDEWALK_PX_ACROSS, Tuning.ROAD_PX_ACROSS, Tuning.SIDEWALK_WIDTH,
 					Tuning.ROAD_TILES_ACROSS),
-			Tuning.MIN_BUILDING_ROWS, Tuning.COURTYARD_ARCHWAYS)
+			Tuning.MIN_BUILDING_ROWS, Tuning.COURTYARD_ARCHWAYS, Tuning.ROOF_REACH_PX)
 
 # --------------------------------------------------------------------- as they are asked for ---
 
@@ -110,6 +116,7 @@ const SETTINGS := {
 	"streets-across": "two whole numbers of px, a sidewalk and the road, as 72,96",
 	"house-rows": "a whole number, as 4",
 	"archways": "a whole number, as 2",
+	"roof-reach": "a whole number of px, as 16",
 }
 
 ## **The game's sizes with every setting of `asked` in place of its own**: `asked` maps a name of `SETTINGS` to the
@@ -122,7 +129,7 @@ static func read(asked: Dictionary) -> CitySizes:
 			continue
 		var said: String = asked[setting]
 		var numbers := _numbers_in(said, "," if setting.begins_with("streets") else "x")
-		if numbers.size() != (1 if setting in ["house-rows", "archways"] else 2):
+		if numbers.size() != (1 if setting in ["house-rows", "archways", "roof-reach"] else 2):
 			unread = "%s '%s' is not %s" % [setting, said, SETTINGS[setting]]
 			break
 		match setting:
@@ -132,6 +139,7 @@ static func read(asked: Dictionary) -> CitySizes:
 			"streets-across": sizes = sizes._with_streets(false, numbers[0], numbers[1])
 			"house-rows": sizes = sizes._with_house_rows(numbers[0])
 			"archways": sizes = sizes._with_archways(numbers[0])
+			"roof-reach": sizes = sizes._with_roof_reach(numbers[0])
 	sizes._unread = unread
 	return sizes
 
@@ -147,26 +155,31 @@ static func _numbers_in(said: String, between: String) -> Array[int]:
 
 ## These sizes on blocks of `tiles`, wide and deep.
 func _with_block(tiles: Vector2i) -> CitySizes:
-	return CitySizes.new(tiles, _tile, _up, _across, _house_rows, _archways)
+	return CitySizes.new(tiles, _tile, _up, _across, _house_rows, _archways, _roof_reach)
 
 ## These sizes with a tile inside a block of `px`, wide and high.
 func _with_tile(px: Vector2i) -> CitySizes:
-	return CitySizes.new(_block, px, _up, _across, _house_rows, _archways)
+	return CitySizes.new(_block, px, _up, _across, _house_rows, _archways, _roof_reach)
 
 ## These sizes with the streets running up the screen (`runs_up`) or across it given a sidewalk and a road of that many
 ## px. The road's tiles are as many as before where they can share the new width out, and else the fewest that can.
 func _with_streets(runs_up: bool, sidewalk_px: int, road_px: int) -> CitySizes:
 	var was := _up if runs_up else _across
 	var now := Street.new(sidewalk_px, road_px, was.sidewalk_tiles(), _road_tiles_for(road_px, was.road_tiles()))
-	return CitySizes.new(_block, _tile, now if runs_up else _up, _across if runs_up else now, _house_rows, _archways)
+	return CitySizes.new(_block, _tile, now if runs_up else _up, _across if runs_up else now, _house_rows, _archways,
+			_roof_reach)
 
 ## These sizes with buildings at least `rows` rows deep.
 func _with_house_rows(rows: int) -> CitySizes:
-	return CitySizes.new(_block, _tile, _up, _across, rows, _archways)
+	return CitySizes.new(_block, _tile, _up, _across, rows, _archways, _roof_reach)
 
 ## These sizes with `count` archways to a courtyard.
 func _with_archways(count: int) -> CitySizes:
-	return CitySizes.new(_block, _tile, _up, _across, _house_rows, count)
+	return CitySizes.new(_block, _tile, _up, _across, _house_rows, count, _roof_reach)
+
+## These sizes with a roof drawn `px` over the sidewalk behind its building.
+func _with_roof_reach(px: int) -> CitySizes:
+	return CitySizes.new(_block, _tile, _up, _across, _house_rows, _archways, px)
 
 static func _road_tiles_for(px: int, before: int) -> int:
 	if StreetSection.refusal_of(px, before) == "":
@@ -203,10 +216,15 @@ func house_rows() -> int:
 func archways() -> int:
 	return _archways
 
+## How many px a roof is drawn over the sidewalk behind its building.
+func roof_reach() -> int:
+	return _roof_reach
+
 ## The sizes in one line, in the words the flags take (`DevFlags`), for the readout and the run log.
 func words() -> String:
-	return "block %dx%d  tile %dx%d  streets-up %s  streets-across %s  house-rows %d  archways %d" % [
-			_block.x, _block.y, _tile.x, _tile.y, _up.words(), _across.words(), _house_rows, _archways]
+	return "block %dx%d  tile %dx%d  streets-up %s  streets-across %s  house-rows %d  archways %d  roof-reach %d" % [
+			_block.x, _block.y, _tile.x, _tile.y, _up.words(), _across.words(), _house_rows, _archways,
+			_roof_reach]
 
 ## **Why no city is laid out on these sizes**, in one line, or `""` where one is.
 func refusal() -> String:
@@ -229,6 +247,8 @@ func refusal() -> String:
 		return "buildings of %d rows: the least is an even number, %d to %d" % [_house_rows, HOUSE_ROWS.x, HOUSE_ROWS.y]
 	if _archways < ARCHWAYS.x or _archways > ARCHWAYS.y:
 		return "%d archways to a courtyard: it has %d or %d" % [_archways, ARCHWAYS.x, ARCHWAYS.y]
+	if _roof_reach < ROOF_REACH_PX.x or _roof_reach > ROOF_REACH_PX.y:
+		return "a roof %d px over the sidewalk behind it: it is %d to %d" % [_roof_reach, ROOF_REACH_PX.x, ROOF_REACH_PX.y]
 	if _block.y < 2 * _house_rows + Tuning.ALLEY_WIDTH_TILES:
 		return "a block %d tiles deep holds no two buildings of %d rows with an alley between them, %d tiles do" \
 				% [_block.y, _house_rows, 2 * _house_rows + Tuning.ALLEY_WIDTH_TILES]

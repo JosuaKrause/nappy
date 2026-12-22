@@ -271,6 +271,7 @@ func _test_the_flag_table_says_what_each_setting_takes(t: TestRunner) -> void:
 	var forms := {
 		"block": "x".join([block, block]), "tile": "x".join([tile, tile]), "streets-up": street, "streets-across": street,
 		"house-rows": _ends(CitySizes.HOUSE_ROWS), "archways": _ends(CitySizes.ARCHWAYS),
+		"roof-reach": _ends(CitySizes.ROOF_REACH_PX),
 		"up-the-screen": "%s..1" % GroundRule.LEAST,
 	}
 	var source := FileAccess.get_file_as_string("res://src/dev/dev_flags.gd")
