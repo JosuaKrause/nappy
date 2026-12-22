@@ -27,6 +27,7 @@ const _ALLOWED_FILES := {
 	"res://src/autoload/telemetry.gd": "the run log's own lines",
 	"res://src/autoload/game_save.gd": "the save's own log and error lines",
 	"res://src/run/run_calendar.gd": "log notes about nerves and resistance work",
+	"res://src/city/city_sizes.gd": "the sizes' own words and why they are refused, for the run log, the readout and main's print",
 	"res://src/city/building.gd": "map validation errors and recipe checks, reported to a developer",
 	"res://src/city/city_generator.gd": "map validation errors and recipe checks, reported to a developer",
 	"res://src/city/recipe_city_builder.gd": "map validation errors and recipe checks, reported to a developer",
@@ -79,12 +80,14 @@ const _ALLOWED_LITERALS := {
 				"the same error, for a width that does not divide alike",
 	},
 	"res://src/ground_rule.gd": {
-		"'%s' is not two numbers from %.1f to 1, the speeds and the distances":
-				"the refusal of `--up-the-screen`'s words, printed by main and shown in the debug readout",
+		"two numbers from %.1f to 1, the speeds and the distances, as 0.643,1":
+				"how `--up-the-screen` is written, in its refusal",
+		"%s '%s' is not %s": "the refusal of `--up-the-screen`'s words, printed by main and shown in the debug readout",
 	},
 	"res://src/run_config.gd": {
-		"a scene recipe's walk is written in seconds for the shipped %s, not for %s":
-				"the refusal of `--up-the-screen` beside a scene recipe, printed by main and shown in the debug readout",
+		"up-the-screen %s": "the setting as the run log and the debug readout name it",
+		"a scene recipe is written for the game's own settings, not for %s":
+				"the refusal of a setting beside a scene recipe, printed by main and shown in the debug readout",
 	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",

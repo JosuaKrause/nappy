@@ -480,7 +480,7 @@ func _hazard_tiles() -> Dictionary:
 			continue
 		var reach := instance.catch_shuts_within() + _HAZARD_MARGIN
 		var centre := _map.world_to_tile(instance.global_position)
-		var radius_tiles := ceili(reach / Tuning.TILE_SIZE) + 1
+		var radius_tiles := _map.grid().most_tiles_in(reach) + 1
 		for dy in range(-radius_tiles, radius_tiles + 1):
 			for dx in range(-radius_tiles, radius_tiles + 1):
 				var tile := centre + Vector2i(dx, dy)
@@ -734,7 +734,7 @@ func _gate_ground() -> Dictionary:
 		var at := BodyStance.of_plan(_map, gate).center()
 		var reach := gate.solid_reach() + Tuning.PLAYER_BODY_RADIUS + ARRIVE_RADIUS
 		var centre_tile := _map.world_to_tile(at)
-		var span := ceili(reach / Tuning.TILE_SIZE) + 1
+		var span := _map.grid().most_tiles_in(reach) + 1
 		for dy in range(-span, span + 1):
 			for dx in range(-span, span + 1):
 				var tile := centre_tile + Vector2i(dx, dy)
@@ -761,7 +761,7 @@ func _add_door_reach(door: Vector2, facing: Vector2, reach: float, near: Diction
 		lines: Dictionary) -> void:
 	var axis := facing.normalized()
 	var centre_tile := _map.world_to_tile(door)
-	var span := ceili(reach / Tuning.TILE_SIZE) + 1
+	var span := _map.grid().most_tiles_in(reach) + 1
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre_tile + Vector2i(dx, dy)
@@ -815,7 +815,7 @@ func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictiona
 		var shape := piece.ground_shape()
 		var angle := _angle_of(piece)
 		var centre_tile := _map.world_to_tile(piece.center())
-		var span := ceili((shape.reach() + margin) / Tuning.TILE_SIZE) + 1
+		var span := _map.grid().most_tiles_in(shape.reach() + margin) + 1
 		for dy in range(-span, span + 1):
 			for dx in range(-span, span + 1):
 				var tile := centre_tile + Vector2i(dx, dy)
@@ -828,7 +828,7 @@ func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictiona
 func _tiles_near_point(point: Vector2, margin: float) -> Dictionary:
 	var near := {}
 	var centre_tile := _map.world_to_tile(point)
-	var span := ceili(margin / Tuning.TILE_SIZE) + 1
+	var span := _map.grid().most_tiles_in(margin) + 1
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre_tile + Vector2i(dx, dy)

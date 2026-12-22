@@ -17,6 +17,8 @@ var _rows: TileAxis
 ## The size of every tile where the columns are all one size and so are the rows (`TileAxis.uniform_size()`),
 ## and zero where they are not: the even grid's answers are worked out here, without a call to an axis.
 var _side := Vector2.ZERO
+## The smaller side of the smallest tile, in px.
+var _least: float
 
 static var _even := TileGrid.new(TileAxis.new([Tuning.TILE_SIZE] as Array[int]),
 		TileAxis.new([Tuning.TILE_SIZE] as Array[int]))
@@ -31,6 +33,7 @@ static func even() -> TileGrid:
 func _init(columns: TileAxis, rows: TileAxis) -> void:
 	_columns = columns
 	_rows = rows
+	_least = minf(columns.least_size(), rows.least_size())
 	if columns.uniform_size() > 0.0 and rows.uniform_size() > 0.0:
 		_side = Vector2(columns.uniform_size(), rows.uniform_size())
 
@@ -49,6 +52,15 @@ func axis(along_y: bool) -> TileAxis:
 ## The size of every tile where the columns are all one size and so are the rows, and zero where they are not.
 func even_side() -> Vector2:
 	return _side
+
+## The least a tile measures either way, in px: what a gap one tile wide is at its narrowest.
+func least_tile() -> float:
+	return _least
+
+## **The most tiles `length` px reach out over from the middle of one**, either way: how many tiles round a place a
+## search looks at so that none within `length` of it is left out, however small the tiles there are.
+func most_tiles_in(length: float) -> int:
+	return ceili(length / _least)
 
 ## The tile a place is in.
 func tile_at(place: Vector2) -> Vector2i:

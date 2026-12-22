@@ -67,7 +67,7 @@ func _test_the_mask_table(t: TestRunner) -> void:
 ## split the same way whether the day or a query splits it.
 func _test_a_cell_of_any_size_falls_into_the_pieces_a_walk_finds(t: TestRunner) -> void:
 	# A road of three tiles up the screen, crossed by one of two, then by one of three.
-	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 3)]:
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 3)]:
 		var cell := Rect2i(Vector2i(lattice.up().road_start(), lattice.across().road_start()),
 				Vector2i(lattice.up().road(), lattice.across().road()))
 		var tiles: Array[Vector2i] = []
@@ -109,7 +109,7 @@ func _test_a_cell_of_any_size_falls_into_the_pieces_a_walk_finds(t: TestRunner) 
 ## of three tiles has a third tile beside the two a cell of the game's lattice has, and a pair of
 ## cells with one open tile of it joined is the only case that holds that tile's edge.
 func _test_every_tile_of_a_boundary_three_tiles_wide_joins_its_cells(t: TestRunner) -> void:
-	var lattice := StreetLattice.new(8, 2, 3, 3)
+	var lattice := Lattices.of(8, 2, 3, 3)
 	var probe := _map_of(lattice.map_tiles(), GameEnums.TileType.BUILDING, lattice)
 	var cells := probe.route_cells()
 	var column := cells.cell_of(Vector2i(lattice.up().road_start(), 0)).x

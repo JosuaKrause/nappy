@@ -122,7 +122,7 @@ func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
 
 ## Streets six tiles wide both ways, on blocks of eight with sidewalks of two.
 static func _six_each_way() -> StreetLattice:
-	return StreetLattice.new(8, 2, 2, 2)
+	return Lattices.of(8, 2, 2, 2)
 
 ## What of its length ground running up the screen is seen at, as the plan of the streets has it
 ## (golden-pelican): written here rather than read from the game.

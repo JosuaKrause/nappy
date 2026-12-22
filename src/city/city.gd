@@ -16,7 +16,7 @@ extends CityDressing
 ## beside it is what is wide: a lorry's picture (60px, against the 16px from a tile's centre to the
 ## edge), her pram drawn 24px out in front of her, a shadow cast to the west. A person's picture
 ## (18px) from a tile's centre does not. **Behind the building it is the roof that reaches over the
-## ground**, `Tuning.ROOF_REACH_PX` over the sidewalk there (`_roof_reach_over()`), and hides the feet of
+## ground**, `CitySizes.roof_reach()` px over the sidewalk there (`_roof_reach_over()`), and hides the feet of
 ## whoever walks along it.
 ##
 ## **What warns is drawn over the buildings**: her own marks and the thought over her are on
@@ -169,9 +169,6 @@ var _streets := DayStreets.new()
 ## How every building's front is divided into bays and floors: the city's one grid, handed to each
 ## building as it is made (`Building._init()`).
 var _front_grid := FrontGrid.new()
-## How far every roof reaches over the sidewalk behind its building, in px: read here alone and handed to
-## each building with the columns it holds for (`_roof_reach_over()`).
-var _roof_reach := float(Tuning.ROOF_REACH_PX)
 ## The run's laid tutorial walks, worked out once for the run's city in the composition root and handed
 ## in before `build()` (`use_tutorial_walks()`), or null for a city handed none.
 var _tutorial_walks: TutorialWalks = null
@@ -443,7 +440,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# Footprints are fixed for the run (`docs/DECISIONS.md`, M61); streamed shadow chunks derive
 	# their geometry from this source as they become resident.
 	var shown_rects: Array[Rect2i] = []
-	for footprint in _map.building_lots():
+	for footprint in _lots_with_a_building():
 		if _recipe_shows_building(footprint):
 			shown_rects.append(footprint)
 	if _map.has_stretch():
@@ -878,6 +875,12 @@ func _spawn_signal_heads() -> void:
 				add_entity(light)
 				scenery.register(light.residence())
 
+## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
+## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
+## ground nobody walks on is solid and drawn. No city of the game's sizes has a yard.
+func _lots_with_a_building() -> Array[Rect2i]:
+	return _map.building_lots() + _map.front_yard_lots()
+
 func _spawn_buildings() -> void:
 	# A stretch's buildings are measured against the city they were cut from — which of their
 	# columns a neighbouring roof covers, how far a roof reaches over an alley — rather than
@@ -891,7 +894,8 @@ func _spawn_buildings() -> void:
 	if not _skip_shadows:
 		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE), _map.grid())
 	var buildings: Array[Building] = []
-	for rect in _map.building_lots():
+	var lots := _lots_with_a_building()
+	for rect in lots:
 		var world := _map.tile_rect_to_world(rect)
 		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
@@ -899,7 +903,7 @@ func _spawn_buildings() -> void:
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)
 		building.stand_on(rect, world.size, _variant_for(rect), _map.starting_purpose(_block_of(rect)),
-				_height_for(rect, rect.size.y))
+				_height_for(rect, _rows_of_wall_and_roof(rect)))
 		# A stretch's authored values are the inputs to its geometry, not a repaint after it: the
 		# height decides the roof extension a touching lot needs, and the variant decides the tint
 		# shared by pieces of one courtyard. Ordinary generated cities have no listed values, so
@@ -927,8 +931,8 @@ func _spawn_buildings() -> void:
 	for i in buildings.size():
 		if not buildings[i].is_on_home_block():
 			buildings[i].mark_covered_ground_cols(
-					_covered_ground_cols(buildings[i], _map.building_lots()[i]))
-	var courtyard_of := _courtyard_lot_of(_map.building_lots())
+					_covered_ground_cols(buildings[i], lots[i]))
+	var courtyard_of := _courtyard_lot_of(lots)
 	assign_roof_extensions(buildings, courtyard_of)
 	_share_courtyard_tint(buildings, courtyard_of)
 	for building in buildings:
@@ -973,13 +977,14 @@ func _covered_ground_cols(building: Building, rect: Rect2i) -> Array[bool]:
 	return result
 
 ## **How far `building`'s roof reaches over what lies right behind it**, in px for each column of its front
-## (`Building.reach_over_the_sidewalk()`): `_roof_reach` where a sidewalk lies behind all of the column, and
+## (`Building.reach_over_the_sidewalk()`): the city's own reach (`CitySizes.roof_reach()`) where a sidewalk lies behind all of the column, and
 ## nothing over an alley, a courtyard, a square, a park, another building or the map's edge. **A lot with a
 ## road anywhere behind it**, the wall that shuts a street at its far end, has no reach at all, so its roof
 ## ends in one straight line across the street and its sidewalks.
 func _roof_reach_over(building: Building) -> Array[float]:
 	var lot := building.lot_rect()
 	var behind := lot.position.y - 1
+	var past := float(_map.lattice().sizes().roof_reach())
 	var road := false
 	for x in range(lot.position.x, lot.end.x):
 		road = road or _map.is_carriageway(Vector2i(x, behind))
@@ -988,7 +993,7 @@ func _roof_reach_over(building: Building) -> Array[float]:
 		var sidewalk := not road
 		for x in _tiles_under(building, col):
 			sidewalk = sidewalk and _map.tile_at(Vector2i(x, behind)) == GameEnums.TileType.SIDEWALK
-		reach.append(_roof_reach if sidewalk else 0.0)
+		reach.append(past if sidewalk else 0.0)
 	return reach
 
 ## The columns of the map's tiles that front cell `col` of `building` stands over, any part of them: one
@@ -1004,7 +1009,7 @@ func _tiles_under(building: Building, col: int) -> Array[int]:
 	return tiles
 
 ## `Building.extend_roof_over()` and the courtyard seams (`Building.mark_courtyard_seams()`) for every
-## building in `buildings` (parallel to `map.building_lots()`): wherever a building's own
+## building in `buildings` (parallel to `_lots_with_a_building()`): wherever a building's own
 ## `covered_ground_cols()` marks a column covered, the tile directly south of it belongs to some
 ## other lot's rect — the one whose roof now has to reach up to meet the covered building's own
 ## roof — found by a tile lookup over every rect rather than a spatial search, since the whole set
@@ -1036,8 +1041,9 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 	var tile_to_index := {}
 	# Per building, the cells of its front over each column of the map's tiles.
 	var cells_over: Array[Dictionary] = []
-	for i in _map.building_lots().size():
-		var rect: Rect2i = _map.building_lots()[i]
+	var lots := _lots_with_a_building()
+	for i in lots.size():
+		var rect := lots[i]
 		cells_over.append(_cells_over_tiles(buildings[i]))
 		for x in rect.size.x:
 			for y in rect.size.y:
@@ -1074,7 +1080,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		var back_covered: Array[bool] = covered[i]
 		if back_covered.is_empty():
 			continue
-		var rect: Rect2i = _map.building_lots()[i]
+		var rect := lots[i]
 		for col in back_covered.size():
 			if not back_covered[col]:
 				continue
@@ -1154,7 +1160,7 @@ func _roofed_cells(front: Building, over: Dictionary, x: int) -> Vector2i:
 ## supplies the tint instead; a hidden witness piece must not choose the visible colour. A tint
 ## rather than a shared variant (`Building.look_variant()`), which would erase the other authored
 ## rolls the buildings keep.
-## `courtyard_of` is `_courtyard_lot_of()`'s answer for `map.building_lots()`.
+## `courtyard_of` is `_courtyard_lot_of()`'s answer for `_lots_with_a_building()`.
 func _share_courtyard_tint(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var first_variant := {}
 	if _map.has_stretch():
@@ -1199,12 +1205,13 @@ func _dress_the_power_station(building: Building, rect: Rect2i) -> void:
 	if not _map.has_power_station() or rect != _map.lattice().blocks_rect(_map.power_station_blocks()):
 		return
 	var door := _map.power_station_door_tiles().position.x
-	var block := _map.lattice().block()
+	var block := _map.lattice().block_size().x
 	var yard := rect.position.x if door - rect.position.x >= block else rect.end.x - block
 	var over := _cells_over_tiles(building)
 	var door_cells: Vector2i = over[door]
 	var yard_cells: Vector2i = over[yard]
-	building.dress_as_power_station(door_cells.x, Vector2i(yard_cells.x, block))
+	var last_yard_cells: Vector2i = over[yard + block - 1]
+	building.dress_as_power_station(door_cells.x, Vector2i(yard_cells.x, last_yard_cells.y - yard_cells.x))
 
 ## The block a lot belongs to — the city's own lots and the fronts' (`CityFronts`).
 func _block_of(rect: Rect2i) -> Vector2i:
@@ -1220,6 +1227,11 @@ func _variant_for(rect: Rect2i) -> int:
 		return absi(hash("home:%d:%d" % [rect.position.x, rect.position.y]))
 	return absi(hash("%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y]))
 
+## How many rows of 32 px, the size of a wall's and a roof's picture, the depth of the lot `rect` is: its own rows of
+## tiles where a tile is 32 px high, and never fewer than one of wall and one of roof.
+func _rows_of_wall_and_roof(rect: Rect2i) -> int:
+	return maxi(mini(rect.size.y, 2), roundi(rect.size.y * _map.lattice().sizes().tile().y / float(Tuning.TILE_SIZE)))
+
 func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	if _block_of(rect) == _map.home_block_coordinate():
 		return _home_building_height(rect, lot_depth_tiles)
@@ -1229,7 +1241,7 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
 	# Shallow lots left beside an alley or a plaza are capped to a low wall rather than letting
 	# the extrusion swallow the whole roof. No lot the generator makes is one row deep
-	# (`CityGenerator.MIN_BUILDING_ROWS`), so the cap always leaves a roof row.
+	# (`CityMap.least_building_rows()`), so the cap always leaves a roof row.
 	var cap := mini(lot_depth_tiles - 1, floori(lot_depth_tiles * MAX_HEIGHT_FRACTION))
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
 
@@ -1691,7 +1703,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	# follows the area actually being dressed. Clamped at one block from below rather than
 	# scaled down: a courtyard is a quarter of a block and its three trees are what makes it
 	# read as a court rather than as a yard, which is a tuned number and not an area.
-	var block_area := float(_map.lattice().block() * _map.lattice().block())
+	var block_area := float(_map.lattice().block_size().x * _map.lattice().block_size().y)
 	var open := layout.open_ground()
 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
 	var wanted := roundi(per_block * lots)
@@ -2059,7 +2071,9 @@ func _border_source(x: int, y: int) -> int:
 
 	if _leaves_by_the_spine(x):
 		var on_to_the_bridge := south > 0
-		var into_the_tunnel := north > 0 and north <= CityEdge.TUNNEL_DEPTH_TILES
+		# The rows that lie under the portal's opening, whose depth is the picture's and not a count of the city's rows.
+		var into_the_tunnel := north > 0 and _map.grid().rows().start_of(y + 1) \
+				> -CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE
 		if on_to_the_bridge or into_the_tunnel:
 			return GroundTiles.source_for(_map, Vector2i(x, clampi(y, 0, _map.size_in_tiles().y - 1)), _day)
 	if north > 0:
