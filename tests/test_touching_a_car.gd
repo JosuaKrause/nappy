@@ -29,7 +29,7 @@ func run(t: TestRunner) -> void:
 		EventBus.hard_fail_triggered.connect(_on_hard_fail)
 		var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 		for running: bool in [false, true]:
-			for from: Vector2 in [Vector2(90.0, 0.0), Vector2(-90.0, 0.0), Vector2(0.0, 70.0), Vector2(0.0, -70.0)]:
+			for from: Vector2 in [Vector2(60.0, 0.0), Vector2(-60.0, 0.0), Vector2(0.0, 48.0), Vector2(0.0, -48.0)]:
 				await _test_a_standing_car_stops_her(t, crowd, map, street, lane, from, running)
 			await _test_she_moves_into_a_driving_cars_side(t, crowd, map, street, lane, running)
 		await _test_a_driving_cars_back_stops_her(t, crowd, map, street, lane)
@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 		for beside: Vector2 in [Vector2(60.0, 0.0), Vector2(41.0, 0.0), Vector2(0.0, 29.5), Vector2(0.0, -29.5)]:
 			await _test_a_standing_car_does_not_set_off(t, crowd, map, street, lane, beside)
 		await _test_a_car_sets_off_with_her_at_its_back(t, crowd, map, street, lane)
+		await _test_a_car_does_not_turn_round_onto_her(t, crowd, map, street, lane)
 		EventBus.hard_fail_triggered.disconnect(_on_hard_fail)
 	_rig.free_crowd(crowd)
 
@@ -99,7 +100,7 @@ func _test_a_standing_car_stops_her(t: TestRunner, crowd: Crowd, map: CityMap, s
 	car.lane().ease_speed_toward(0.0, 1000.0)
 	var her := _her_beside(t, crowd, car, from)
 	_steer(-from.normalized().rotated(car.heading().angle()), running)
-	var least := await _nearest_over(t, car, her, 60, true)
+	var least := await _nearest_over(t, car, her, 35, true)
 	var told := "%s into a standing car from %s of its middle" % ["running" if running else "walking", from]
 	t.check(_fails.is_empty(), "%s ends no day" % told)
 	t.check(least > -PRESSED and least < VehicleTouch.TOUCHES_WITHIN, "%s, it stops her there (%.2fpx apart)" % [told, least])
@@ -142,8 +143,11 @@ func _test_a_standing_car_does_not_set_off(t: TestRunner, crowd: Crowd, map: Cit
 	car.lane().ease_speed_toward(0.0, 1000.0)
 	var her := _her_beside(t, crowd, car, beside)
 	var stood := car.global_position
-	# Longer than two of the widest road's horns.
-	await _nearest_over(t, car, her, 240, false)
+	# Together longer than two of the widest road's horns. The engine's own ticks part the two bodies, and the rest
+	# need no waiting for.
+	await _nearest_over(t, car, her, 40, false)
+	for tick in 200:
+		crowd._physics_process(1.0 / Engine.physics_ticks_per_second)
 	t.check(_fails.is_empty() and car.global_position.distance_to(stood) < 0.5,
 			"with her %s of its middle a standing car stays (moved %.1fpx)" % [beside, car.global_position.distance_to(stood)])
 	her.global_position += car.heading().orthogonal() * 200.0
@@ -158,4 +162,28 @@ func _test_a_car_sets_off_with_her_at_its_back(t: TestRunner, crowd: Crowd, map:
 	var her := _her_beside(t, crowd, car, Vector2(-41.0, 0.0))
 	await _nearest_over(t, car, her, 60, false)
 	t.check(car.speed() > 0.0 and _fails.is_empty(), "a car sets off with her at its back, and ends no day")
+	_done_with(crowd, her)
+
+## A body put down over a car's own lane has it turn round where it stands, which slides it over to the other lane. With
+## her between the two lanes, clear of it where it stands, it stays, and it turns round once she has gone.
+func _test_a_car_does_not_turn_round_onto_her(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i,
+		lane: int) -> void:
+	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x)
+	car.lane().ease_speed_toward(0.0, 1000.0)
+	var her := _her_beside(t, crowd, car, Vector2(0.0, -46.0))
+	var stood := car.global_position
+	var heading := car.heading()
+	var tile := map.world_to_tile(stood)
+	var shut: Array[Vector2i] = []
+	for along in range(-1, 4):
+		shut.append(tile + Vector2i(0, along))
+	map.obstruct_tiles(1, shut)
+	await _nearest_over(t, car, her, 40, false)
+	t.check(_fails.is_empty() and car.global_position.distance_to(stood) < 0.5 and car.heading().is_equal_approx(heading),
+			"a car with no road does not turn round onto her (moved %.1fpx)" % car.global_position.distance_to(stood))
+	her.global_position += heading * 400.0
+	await _nearest_over(t, car, her, 40, false)
+	t.check(car.heading().dot(heading) < 0.0 and car.global_position.distance_to(stood) > 20.0,
+			"and it turns round to the other lane once she has gone")
+	map.clear_day_obstructions()
 	_done_with(crowd, her)

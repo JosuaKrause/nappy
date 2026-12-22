@@ -121,8 +121,10 @@ var _way_to_her := INF
 var _way_to_horn := INF
 var _horn_from_its_middle := INF
 
-## Where the crowd last found her (`find_her()`), null while she has not been near it, and whether its last step slid it
+## Where the crowd found her this tick (`find_her()`), null while she is not near it, held in `_found` until the car's
+## own step takes it up (`begin_frame()`), so it never steers by a place she has left; and whether its last step slid it
 ## over to its lane's line: a car that turned round where it stands moves sideways, however slow it drives.
+var _found: HerGround = null
 var _her: HerGround = null
 var _slides := false
 
@@ -242,6 +244,8 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
 	_slides = false
+	_her = _found
+	_found = null
 	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
 	if _mover.is_turning():
@@ -301,6 +305,7 @@ func on_recycled() -> void:
 	_way_to_her = INF
 	_way_to_horn = INF
 	_horn_from_its_middle = INF
+	_found = null
 	_her = null
 	_slides = false
 
@@ -493,7 +498,7 @@ func find_her(her: HerGround, seconds: float, on_the_road: bool) -> void:
 	_horn_from_its_middle = _way_to_horn + nose
 	var stepped_in := _mover.speed() < Tuning.CAR_STRIKE_MIN_SPEED and _way_to_her <= nose
 	_stands_for_her = _way_to_her <= reach and (not _speeding_up or stepped_in)
-	_her = her
+	_found = her
 
 ## **Whether it ends the day**, with `her` where she is now: it moves, and she touches its front or its side
 ## (`VehicleTouch.ends_the_day()`).
