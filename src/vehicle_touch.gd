@@ -18,6 +18,9 @@ enum Touched { NONE, BACK, FRONT_OR_SIDE }
 ## `EventCarDriving.DRIVEN_CLEARANCE`), so a touch asked at nothing would never be one.
 const TOUCHES_WITHIN := 1.0
 
+## The speed, in px/s, from which a vehicle moves: any motion there is, less what a brake's last tick rounds to.
+const MOVES_FROM := 1.0
+
 var _shape: GroundShape
 ## Half its spine, the radius round it, and the two together: its middle to its bumper.
 var _spine: float
@@ -29,6 +32,10 @@ func _init(shape: GroundShape) -> void:
 	_spine = shape.spine_half_length()
 	_rounding = shape.rounding_radius()
 	_half_length = _spine + _rounding
+
+## Whether a vehicle at `speed` moves.
+static func moves(speed: float) -> bool:
+	return speed >= MOVES_FROM
 
 ## How far apart its ground and hers are with it at `at` along `heading`, less than nothing where they overlap.
 func gap(at: Vector2, heading: Vector2, her: HerGround) -> float:
@@ -48,6 +55,38 @@ func side_touched(at: Vector2, heading: Vector2, her: HerGround) -> Touched:
 			return Touched.FRONT_OR_SIDE
 		found = Touched.BACK
 	return found
+
+## How long before she touches it a vehicle that stands has to see her come, in seconds: long enough for somebody walking
+## into its side to see it move and stop.
+const SEES_HER_COME := 0.6
+
+## **Where she walks to within `SEES_HER_COME`**, going on at `going`, past a vehicle that stands at `at` along `heading`,
+## place by place: it stops her there as a wall does, and she slides along its back round its corner. Nothing for somebody
+## who stands.
+func where_she_walks(at: Vector2, heading: Vector2, her: HerGround, going: Vector2) -> Array[HerGround]:
+	var walked: Array[HerGround] = []
+	if not moves(going.length()):
+		return walked
+	var last := her
+	for _step in WALKS_IN_STEPS:
+		last = _pushed_off(at, heading, last.moved_to(last.middle() + going * (SEES_HER_COME / WALKS_IN_STEPS)))
+		walked.append(last)
+	return walked
+
+## The steps `where_she_walks()` walks her in, each shorter than she is wide.
+const WALKS_IN_STEPS := 10
+
+## The same ground with her moved off the vehicle's, straight out from the part of it she went into.
+func _pushed_off(at: Vector2, heading: Vector2, her: HerGround) -> HerGround:
+	var off := her
+	for i in her.circles().size():
+		var circle := off.circles()[i]
+		var local := _seen_from(at, heading, circle)
+		var into := _gap_to(local, circle.z)
+		if into < 0.0:
+			var out := (local - Vector2(clampf(local.x, -_spine, _spine), 0.0)).normalized()
+			off = off.moved_to(off.middle() - out.rotated(heading.angle()) * into)
+	return off
 
 ## **How far it drives straight on before its front or side comes within `within` px of her**, or `INF` for never:
 ## nothing where it is that near already, never for somebody behind its rear end. At `TOUCHES_WITHIN` it is how far it
@@ -97,6 +136,13 @@ func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
 ## it is.
 func road_until_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
 	return maxf(0.0, (her.middle() - at).dot(heading) - _half_length - her.reach() - TOUCHES_WITHIN)
+
+## Whether she is so far from it that no way of `way` px brings it within `within` px of her, whichever way it turns.
+func is_out_of_reach(at: Vector2, her: HerGround, way: float, within: float) -> bool:
+	for circle in her.circles():
+		if at.distance_to(Vector2(circle.x, circle.y)) <= way + _half_length + circle.z + within:
+			return false
+	return true
 
 ## How long its ground is from its middle to its bumper, and how wide from its line to its side.
 func half_extents() -> Vector2:

@@ -78,5 +78,16 @@ func turns_onto(runs_up: bool) -> void:
 func is_turning_onto(runs_up: bool) -> bool:
 	return _turns_onto_up if runs_up else _turns_onto_across
 
+## Whether a vehicle whose ground is `touch`'s touches `her` with its front or its side within its first `road` px, with
+## her where she is.
+func touches(touch: VehicleTouch, her: HerGround, road: float) -> bool:
+	for piece in _pieces:
+		var left := minf(piece.length(), road - piece.begins_after())
+		if left < 0.0:
+			return false
+		if touch.straight_on_until(piece.place(0.0), piece.heading(), her) <= left:
+			return true
+	return false
+
 func pieces() -> Array[Piece]:
 	return _pieces

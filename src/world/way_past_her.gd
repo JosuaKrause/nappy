@@ -9,7 +9,13 @@ extends RefCounted
 ## counts whichever way the vehicle came. For each of her grounds, a place is reached no sooner than she can touch the
 ## vehicle there, no sooner than she can be on that ground, and no sooner than she has the right to it.
 ##
-## **The pace alone keeps her from being struck.** The hold is the courtesy: a wrong one costs time.
+## **The pace alone keeps her from being struck by a vehicle that drives.** The hold is the courtesy: a wrong one costs
+## time.
+##
+## **One that stands asks another question: does its way touch her where she is, or where she walks to next?** Then it
+## does not set off (`may_set_off()`), and no right and no light is in that: a vehicle that stood for her on the paint
+## must not start into her because her light has changed (inbox #2575 in frosty-elk). It asks where she is and goes, never
+## where she could be, so somebody at the curb holds no green.
 
 ## How long a vehicle takes to notice that she has stepped off the curb, in seconds: the physics tick between her step and
 ## its brake, and one more that the ticks round the two ways up by.
@@ -51,6 +57,7 @@ const STANDS_SHORT := 6.0
 var _pace := INF
 var _holds := false
 var _room := INF
+var _may_set_off := true
 
 ## The fastest it may go now, in px/s, `INF` for as fast as it likes.
 func pace() -> float:
@@ -64,6 +71,32 @@ func holds_before_the_junction() -> bool:
 ## How far it may go for somebody on the road in front of it or walking to it, in px, `INF` for nobody.
 func room() -> float:
 	return _room
+
+## Whether it may begin to move, or to go faster where it goes slowly: not while its way touches her, for as long as she is
+## there (`ask_to_set_off()`).
+func may_set_off() -> bool:
+	return _may_set_off
+
+## Asks for a vehicle that stands, or has only begun to move, at the beginning of `way`: whether within its first `road` px
+## it touches `her` where she is, or where she is within `VehicleTouch.SEES_HER_COME`, `going` as she does.
+func ask_to_set_off(way: DrivenWay, touch: VehicleTouch, her: HerGround, going: Vector2, road: float) -> void:
+	var here := way.pieces()[0]
+	if touch.is_out_of_reach(here.place(0.0), her, road + going.length() * VehicleTouch.SEES_HER_COME, VehicleTouch.TOUCHES_WITHIN):
+		return
+	if way.touches(touch, her, road):
+		_may_set_off = false
+		return
+	var walked := touch.where_she_walks(here.place(0.0), here.heading(), her, going)
+	for i in walked.size():
+		# She walks into it where it stands within any of the steps; its way is wider than several of them.
+		if touch.side_touched(here.place(0.0), here.heading(), walked[i]) == VehicleTouch.Touched.FRONT_OR_SIDE \
+				or (i % WALKS_PAST_ITS_WAY == WALKS_PAST_ITS_WAY - 1 or i == walked.size() - 1) and way.touches(touch, walked[i], road):
+			_may_set_off = false
+			return
+
+## How many of the steps she walks (`VehicleTouch.where_she_walks()`) its way is asked about once: at a run she covers less
+## in them than a vehicle and she are wide.
+const WALKS_PAST_ITS_WAY := 3
 
 ## The answer for a vehicle that drives `way`, whose ground is `touch`'s and which comes down by `brakes`, with `her` on the
 ## ground she is on, `going` as she does, and the `crossings` near her.
