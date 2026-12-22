@@ -28,7 +28,7 @@ answered.
    - No yes for the rooms or the movements as they are. All of them are made again.
    - The way: each room is modelled first as a real room, with its walls, its depth and its furniture where it would stand in life; then the window is what one happens to see of it from the street. Nothing is put behind a window so that it can be seen.
    - Curtains move only where a window stands open. A television is seen as the light it throws on wall and ceiling, not as a screen.
-   - A bathroom that is not told as one may be told by less than things on display.
+   - They could not tell what the third column is (they guess a bathroom): it too is modelled first as a real room, as the kitchen is, and nothing is put there just so that it can be seen.
 
 **What #2635 becomes:** no entry of its own. It is about the sliding doors of pebbly-egret (a
 vehicle's door opens when somebody gets out or in where it is seen), and pull request #2622, which

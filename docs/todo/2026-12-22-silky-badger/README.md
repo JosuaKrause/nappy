@@ -45,7 +45,8 @@ again with the model a proper room first approach" (inbox #2633 in sunny-walrus)
   put behind a window so that it can be seen.
 - Curtains move only where a window stands open. A television is seen as the light it throws on wall
   and ceiling, not as a screen.
-- A bathroom that is not told as one may be told by less than things on display.
+- They could not tell what the third column is (they guess a bathroom): it too is modelled first as a
+  real room, as the kitchen is, and nothing is put there just so that it can be seen.
 (The assistant's reading, not the player's words.)
 
 **Context.** The rooms belong to the new house fronts, the entry sandy-penguin's (the city drawn and
