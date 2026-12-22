@@ -348,6 +348,7 @@ TILE = 32
 ACROSS = drawing.S  # the px on the screen of one unit of a level thing's depth
 RISES = 9.2  # how far the ledge at the wall's head stands over the roof
 LIP = 2 * TILE  # the row of the roof's end that the back is rendered at
+DOWN = 24  # the rows of the roof under its end that a tile of the back and its shade take
 
 
 def on_a_roof(build):
@@ -365,36 +366,46 @@ def on_a_roof(build):
     return built
 
 
-def side(scene, east):
-    """The stone along one side, far past the tile at both its ends, two teeth to a tile."""
-    x0, x1 = (TILE - 7.4, TILE) if east else (0.0, 7.4)
-    scene.thing(4, 2)
-    scene.box((x0, -200.0, 0.0), (x1, 400.0, RISES), STONE)
-    for k in range(-6, 14):
-        middle = (k + 0.5) * NOTCH / ACROSS
-        tooth(scene, (x0 + 0.4, middle - 4.4), (x1 - 0.4, middle + 4.4), RISES)
-
-
 def back_edge():
-    """Where the back's outer face stands, so that its ledge ends on the roof's last row."""
+    """Where the back's outer face stands, so that its stone ends on the roof's last row."""
     return (LIP - RISES * drawing.C) / ACROSS
 
 
-def back(scene):
-    """The stone along the back, its teeth over those of the front. They end 8 px over the roof's last row."""
-    outer = back_edge()
+def side(scene, east, end=400.0, teeth_from=-6, teeth_to=14, foot=0):
+    """The stone along one side, two teeth to a tile counted from the row `foot`, by itself far past the tile at both its
+    ends."""
+    x0, x1 = (TILE - 7.4, TILE) if east else (0.0, 7.4)
     scene.thing(4, 2)
-    scene.box((-kit.BEYOND, outer - 7.4, 0.0), (TILE + kit.BEYOND, outer, RISES), STONE)
-    for k in range(-6, 8):
+    scene.box((x0, -200.0, 0.0), (x1, end, RISES), STONE)
+    for k in range(teeth_from, teeth_to):
+        middle = (foot + (k + 0.5) * NOTCH) / ACROSS
+        tooth(scene, (x0 + 0.4, middle - 4.4), (x1 - 0.4, middle + 4.4), RISES)
+
+
+def back(scene, first=-6, last=8):
+    """The stone along the back, its teeth over those of the front, from the tooth `first` to before the tooth `last`.
+    They end 8 px over the roof's last row."""
+    outer = back_edge()
+    west, east = max(first * NOTCH, -kit.BEYOND), min(last * NOTCH, TILE + kit.BEYOND)
+    scene.thing(4, 2)
+    scene.box((west, outer - 7.4, 0.0), (east, outer, RISES), STONE)
+    for k in range(first, last):
         tooth(scene, (k * NOTCH + 3.4, outer - 7.0), ((k + 1) * NOTCH - 3.4, outer - 0.2), RISES)
 
 
 def corner(scene, east):
-    """The block where a side and the back meet, on both of them, in the place of the back's last tooth."""
+    """The tile where a side and the back meet: both of them, and on their end a larger block with a tooth on it. A side's
+    own tile goes on under it, tooth after tooth."""
     outer = back_edge()
+    back(scene, *((-6, 1) if east else (1, 8)))
+    side(scene, east, outer, -12, 0, LIP - DOWN)
     x0, x1 = (TILE - 12.6, TILE) if east else (0.0, 12.6)
     scene.thing(4, 2)
-    scene.box((x0 if east else 0.0, outer - 12.6, 0.0), (x1, outer, RISES), STONE)
+    scene.box((x0, outer - 12.6, 0.0), (x1, outer, RISES), STONE)
+    if east:  # the back's stone between its last tooth and the block
+        scene.box((NOTCH, outer - 7.4, 0.0), (x0, outer, RISES), STONE)
+    else:
+        scene.box((x1, outer - 7.4, 0.0), (NOTCH, outer, RISES), STONE)
     tooth(scene, (x0 + 0.2, outer - 12.0), (x1 - 0.2, outer - 0.2), RISES)
 
 
@@ -540,7 +551,10 @@ def gargoyle(scene, x):
         for k in range(4):
             share = k / 3
             scene.thing(4, 3)
-            top, low = at(-1.6 - 2.0 * share, v, 27.0 - 1.0 * share), at(-1.0 - 11.5 * share, v * 0.9, 6.5 - 6.0 * share)
+            top, low = (
+                at(-1.6 - 2.0 * share, v, 27.0 - 1.0 * share),
+                at(-1.0 - 11.5 * share, v * 0.9, 6.5 - 6.0 * share),
+            )
             out = at(-0.8 - 8.6 * share, v * 1.3, 16.5)
             scene.tube([top, out, low], [2.8, 3.1, 0.9], FIELD if k % 2 else LIGHTER, 10)
         scene.thing(5, 3)  # the wing's shoulder, drawn up
@@ -615,17 +629,16 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
     PARTS[f"lion{_end}"] = (at_the_head(_of(lambda s: ledge_lion(s, MIDDLE))), 20, HEAD - 14, (24, 32), HEAD, MIDDLE)
     PARTS[f"gargoyle{_end}"] = (at_the_head(_of(lambda s: gargoyle(s, MIDDLE))), 12, HEAD - 26, (40, 68), HEAD, MIDDLE)
     # Round the roof: a tile of a side, a tile of the back and its two ends. A side's ground point is the south-west
-    # corner of its tile, that of the back and of a corner is on the roof's last row,
-    # at the west end of its tile.
-    for _name, _build, _west, _foot, _size, _along in (
-        ("notched_side_west", lambda s: side(s, False), 0, 0, (16, TILE), 0),
-        ("notched_side_east", lambda s: side(s, True), 0, 0, (TILE, TILE), 0),
-        ("notched_back", back, 0, LIP - 20, (TILE, 32), 0),
-        ("notched_corner_west", lambda s: corner(s, False), 0, LIP - 20, (16, 32), 0),
-        ("notched_corner_east", lambda s: corner(s, True), 16, LIP - 20, (16, 32), 0),
+    # corner of its tile, that of the back and of a corner is on the roof's last row, at the west end of its tile.
+    for _name, _build, _foot, _wide in (
+        ("notched_side_west", lambda s: side(s, False), 0, 16),
+        ("notched_side_east", lambda s: side(s, True), 0, TILE),
+        ("notched_back", back, LIP - DOWN, TILE),
+        ("notched_corner_west", lambda s: corner(s, False), LIP - DOWN, TILE),
+        ("notched_corner_east", lambda s: corner(s, True), LIP - DOWN, TILE),
     ):
         _line = LIP if _foot else 0
-        PARTS[f"{_name}{_end}"] = (on_a_roof(_of(_build)), _west, _foot, _size, _line, _along)
+        PARTS[f"{_name}{_end}"] = (on_a_roof(_of(_build)), 0, _foot, (_wide, TILE), _line, 0)
 
 
 class Carved:

@@ -246,12 +246,12 @@ func _body_of(part: CityKit.Part) -> Rect2:
 		"over_portico_ox_plate": Rect2(9.0, -57.0, 109.0, 53.0),
 		"over_portico_eagle_plate": Rect2(9.0, -57.0, 109.0, 53.0),
 		"over_portico_wreaths_plate": Rect2(9.0, -57.0, 109.0, 53.0),
-		"notched_side_west": Rect2(0.0, -32.0, 7.0, 32.0), "notched_side_east": Rect2(24.0, -32.0, 8.0, 32.0),
-		"notched_back": Rect2(0.0, -8.0, 32.0, 19.0),
-		"notched_corner_west": Rect2(0.0, -8.0, 13.0, 23.0), "notched_corner_east": Rect2(19.0, -8.0, 13.0, 23.0),
-		"notched": Rect2(0.0, -16.0, 64.0, 19.0),
+		"notched_side_west": Rect2(0.0, -32.0, 7.0, 32.0), "notched_side_east": Rect2(25.0, -32.0, 7.0, 32.0),
+		"notched_back": Rect2(0.0, -7.0, 32.0, 18.0),
+		"notched_corner_west": Rect2(0.0, -7.0, 32.0, 31.0), "notched_corner_east": Rect2(0.0, -7.0, 32.0, 31.0),
+		"notched": Rect2(0.0, -13.0, 64.0, 16.0),
 		"head_visor": Rect2(-10.0, -18.0, 20.0, 33.0), "head_ribbed": Rect2(-10.0, -18.0, 20.0, 33.0),
-		"lion": Rect2(-9.0, -3.0, 18.0, 13.0), "gargoyle": Rect2(-14.0, -22.0, 25.0, 36.0),
+		"lion": Rect2(-9.0, -3.0, 18.0, 13.0), "gargoyle": Rect2(-13.0, -31.0, 27.0, 37.0),
 		"pier": Rect2(-9.0, -64.0, 18.0, 64.0), "pier_foot": Rect2(-10.0, -64.0, 19.0, 60.0),
 		"pipe": Rect2(5.0, -64.0, 6.0, 68.0), "pipe_on": Rect2(5.0, -64.0, 6.0, 64.0),
 		"edge": Rect2(0.0, -64.0, 1.0, 64.0),
@@ -469,8 +469,9 @@ func _test_carved_stone_leaves_room(t: TestRunner) -> void:
 			t.check(_reach_of(ornament, SURE).end.y <= CityKit.FLOOR - SHEET_ROWS.y,
 					"and ends over a sheet on a house of one floor")
 
-## The notched edge closes round a roof: its pieces are a tile, each repeats without a seam, and a corner covers
-## the end of the back's row as far as the first gap.
+## The notched edge closes round a roof: its pieces are a tile, each repeats without a seam, and a corner is a side
+## and the back in one. **Nothing of the back stands farther over what is behind the house than the roof is shortened
+## by**, down to the faintest pixel, and between two teeth one sees that ground.
 func _test_the_notched_edge_goes_round_a_roof(t: TestRunner) -> void:
 	for burnt: bool in [false, true]:
 		for which: CityKit.RoofEdge in [CityKit.RoofEdge.WEST, CityKit.RoofEdge.EAST]:
@@ -480,14 +481,16 @@ func _test_the_notched_edge_goes_round_a_roof(t: TestRunner) -> void:
 		var east := _reach_of(CityKit.round_the_roof(CityKit.RoofEdge.EAST, burnt), SURE)
 		t.check(west.position.x == 0.0 and east.end.x == Tuning.TILE_SIZE, "each on the house's own edge")
 		var back := _reach_of(CityKit.round_the_roof(CityKit.RoofEdge.BACK, burnt), SURE)
-		t.check(back.position.x == 0.0 and back.size.x == Tuning.TILE_SIZE, "the back fills its tile's width")
-		t.check(back.position.y < 0.0 and back.end.y > 0.0, "and stands over the roof's last row")
-		var corner := _reach_of(CityKit.round_the_roof(CityKit.RoofEdge.CORNER_WEST, burnt), SURE)
-		t.check(corner.position.x == 0.0 and corner.end.x >= west.end.x and corner.end.y >= back.end.y,
-				"the west corner covers where the side and the back meet")
-		corner = _reach_of(CityKit.round_the_roof(CityKit.RoofEdge.CORNER_EAST, burnt), SURE)
-		t.check(corner.end.x == Tuning.TILE_SIZE and corner.position.x <= east.position.x
-				and corner.end.y >= back.end.y, "and so does the east one")
+		for which: CityKit.RoofEdge in [CityKit.RoofEdge.BACK, CityKit.RoofEdge.CORNER_WEST,
+				CityKit.RoofEdge.CORNER_EAST]:
+			var piece := CityKit.round_the_roof(which, burnt)
+			var stone := _reach_of(piece, SURE)
+			t.check(stone.position.x == 0.0 and stone.size.x == Tuning.TILE_SIZE, "%s fills its tile" % _name_of(piece))
+			t.check(stone.position.y < 0.0 and _reach_of(piece, 1).position.y >= -CityKit.NOTCHES_OVER_THE_ROOF,
+					"and ends where a roof with no notches does")
+			if which != CityKit.RoofEdge.BACK:
+				t.check(stone.end.y > back.end.y and int(stone.end.y + CityKit.NOTCHES_OVER_THE_ROOF) == Tuning.TILE_SIZE,
+						"and goes down to where the side's own tiles end")
 
 func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
 	var plain := _reach_of(CityKit.window(CityKit.WindowLook.DARK_PLANT, false), SURE).end.y

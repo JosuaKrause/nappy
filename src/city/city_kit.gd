@@ -31,6 +31,10 @@ const WALL_FOR_A_SHEET := 30.0
 ## The wall a house has beside its last whole bay where its width is odd: half a bay, blank. It is the
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
+## What the teeth at the back of a notched edge stand over the roof's last row. **A roof with that edge ends so much
+## earlier than another's**, so that its teeth end where the other roof would: 16 px over a sidewalk behind it, which is
+## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
+const NOTCHES_OVER_THE_ROOF := 8.0
 
 const _FOLDER := "illustrated/house-fronts/"
 ## What the name of a picture with its lamps off ends with.
@@ -63,9 +67,9 @@ enum Strip { FOOT, BAND, LEDGE, NOTCHED }
 ## eagle, a lion's head between two wreaths.
 enum Relief { OX, EAGLE, WREATHS }
 ## What of carved stone stands at a public building's ledge, over the line between two bays: a giant's head in
-## a helmet, with its visor up or ribbed, which a pier goes up to; a lion's head; a crouched beast.
+## a helmet, with its visor up or ribbed, which a pier goes up to; a lion's head; an eagle crouched on a base.
 enum Ornament { HEAD_WITH_A_VISOR, HEAD_IN_RIBS, LION, GARGOYLE }
-## The notched edge along the rest of a roof: a tile of each side, a tile of the back, and the two blocks where a
+## The notched edge along the rest of a roof: a tile of each side, a tile of the back, and the two tiles where a
 ## side and the back meet.
 enum RoofEdge { WEST, EAST, BACK, CORNER_WEST, CORNER_EAST }
 ## The six sheets, in the order the run brings them; the last is the wanted notice with both faces crossed.
@@ -217,12 +221,12 @@ const _ROOF_EDGES: Dictionary[RoofEdge, String] = {
 	RoofEdge.CORNER_WEST: "corner_west", RoofEdge.CORNER_EAST: "corner_east",
 }
 const _ROOF_EDGE_FEET: Dictionary[RoofEdge, Vector2] = {
-	RoofEdge.WEST: Vector2(0.0, 32.0), RoofEdge.EAST: Vector2(0.0, 32.0), RoofEdge.BACK: Vector2(0.0, 12.0),
-	RoofEdge.CORNER_WEST: Vector2(0.0, 12.0), RoofEdge.CORNER_EAST: Vector2(-16.0, 12.0),
+	RoofEdge.WEST: Vector2(0.0, 32.0), RoofEdge.EAST: Vector2(0.0, 32.0), RoofEdge.BACK: Vector2(0.0, 8.0),
+	RoofEdge.CORNER_WEST: Vector2(0.0, 8.0), RoofEdge.CORNER_EAST: Vector2(0.0, 8.0),
 }
 const _ORNAMENT_FEET: Dictionary[Ornament, Vector2] = {
 	Ornament.HEAD_WITH_A_VISOR: Vector2(16.0, 40.0), Ornament.HEAD_IN_RIBS: Vector2(16.0, 40.0),
-	Ornament.LION: Vector2(12.0, 18.0), Ornament.GARGOYLE: Vector2(20.0, 34.0),
+	Ornament.LION: Vector2(12.0, 18.0), Ornament.GARGOYLE: Vector2(20.0, 42.0),
 }
 const _SHEETS: Dictionary[Sheet, String] = {
 	Sheet.LEADER: "leader", Sheet.RULES: "rules", Sheet.CURFEW: "curfew", Sheet.UNIFORM: "uniform",
@@ -369,8 +373,10 @@ static func pier(is_the_lowest: bool, burnt := false) -> Part:
 
 ## The notched edge round a roof whose front has `Strip.NOTCHED`, a tile at a time, laid before the front. **A side's
 ## ground point is the south-west corner of its tile, that of the back and of a corner is on the roof's last row** at
-## the west end of its tile. The teeth stand every half tile, so half a side's tile, its south one, ends on a whole
-## tooth; the back's stand over the roof's last row, and whoever walks behind passes behind them.
+## the west end of its tile. The back's teeth stand `NOTCHES_OVER_THE_ROOF` over that row, and between them one sees what
+## is behind the house. A corner lies in the place of the back's first and last tile and of a side's end: it reaches 24 px
+## under the roof's last row, and a side is laid from the wall's head up to there. The teeth stand every half tile, so
+## half a side's tile, its south one, ends on a whole tooth. The shade each throws on the roof falls to the south-west.
 static func round_the_roof(which: RoofEdge, burnt := false) -> Part:
 	return Part.new("notched_" + _ROOF_EDGES[which] + _burnt(burnt), _ROOF_EDGE_FEET[which], 0)
 
