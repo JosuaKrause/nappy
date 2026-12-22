@@ -1,11 +1,13 @@
-# mossy-dolphin — Which sizes of the city play best? · 2026-12-21
+# mossy-dolphin — Do blocks 12 deep still look right when you walk through them? · 2026-12-21
 
-The size of a block, of its tiles and of the streets can be given when the game starts, so they are tried by playing and not from pictures. Nothing changes without them.
+You took blocks 10 wide and 12 deep from the pictures ("I think E is makes sense? 8.5m -- we would apply the 12 tiles uniformly for vertical block size across the city, right?", inbox #2523 in golden-lemur). You then played them with the old graphics and said: "I cannot really judge the city block size in this state" (inbox #2531). So this waits until the new fronts, vehicles and her walk are in the game you play; the branch `trial-sizes-and-speed` holds them together until then.
 
-- `tools/run.sh --block 10x12 --house-rows 4`: blocks 10 wide and 12 deep, no house under four rows, the sizes you leaned to.
-- `tools/run.sh --block 10x13 --house-rows 4`: one row deeper.
+The sizes are given when the game starts. Nothing changes without them.
+
+- `tools/run.sh --block 10x12 --house-rows 4`: the size you took, no house under four rows.
+- `tools/run.sh --block 10x13 --house-rows 4`: one row deeper, to compare.
 - `tools/run.sh --block 12x12 --house-rows 4`: wider too.
 
 `--streets-up 80,128` and `--streets-across 72,96` are the sidewalk and the road of a street, up the screen and across; `--tile 32x40` is a tile's width and height. The noise and the length of a day are those of the game's own sizes, so judge the look and the walking, not how hard a day is.
 
-**Which sizes do you want the game to have?**
+**Do blocks 10 wide and 12 deep stay, now that you have walked through them?**
