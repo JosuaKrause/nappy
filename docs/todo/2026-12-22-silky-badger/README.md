@@ -24,14 +24,41 @@ would be variation for each type as well (and maybe some animation sometimes, to
   and a wish to see, not a fixed ask: it is shown as a clip before it goes in everywhere.
 (The assistant's reading, not the player's words.)
 
+**The newest word** (the playtest file is `docs/playtests/2026-12-22-sunny-walrus.md`). Of a clip of
+a house front of three floors and six windows a floor, in which four things move, asked "Do the four
+little movements stay?" (a television, curtains, a light that goes on, a cat's tail); its top row
+from the left was a bedroom whose curtains sway in a closed window, a kitchen with pans hung behind
+the glass over half curtains and a bathroom with ribbed or patterned glass, and its second row began
+with a living room whose lit television screen faces the street; direct quote: "Rooms, moving -- from
+top left horizontal row by row: 1) the window is closed? why are the curtains moving in the wind?
+2) is that a kitchen supply store? why are the pans on display? model the kitchen properly inside.
+what we see we see what we don't we don't. 3) not sure what this column is? bath? same as with
+kitchen -- model first. don't put things just so they can be seen. second row 1) tv is in front of
+the window? who can see the screen? what we would see is more the indirect light of the tv... try all
+again with the model a proper room first approach" (inbox #2633 in sunny-walrus).
+
+**Read as:**
+- No yes for the rooms or the movements as they are: all of them are made again. The light that goes
+  on and the cat's tail are not named, and "try all again" takes them with the rest.
+- Each room is modelled first as a real room, with its walls, its depth and its furniture where it
+  would stand in life, and the window is what one happens to see of it from the street. Nothing is
+  put behind a window so that it can be seen.
+- Curtains move only where a window stands open. A television is seen as the light it throws on wall
+  and ceiling, not as a screen.
+- They could not tell what the third column is (they guess a bathroom): it too is modelled first as a
+  real room, as the kitchen is, and nothing is put there just so that it can be seen.
+(The assistant's reading, not the player's words.)
+
 **Context.** The rooms are pictures of the new house fronts, and `WindowRooms` (`src/city/window_rooms.gd`) is the
 table of the kinds, their looks and how strongly each keeps to its column of windows (the record:
 `tools/decisions.sh silky-badger`). No house of the game reads it, and nothing moves in a window. The houses are the
 entry sandy-penguin's (the city drawn and modelled at people's scale), whose step N puts the new fronts on them.
+The work of this entry is in pull request #2629, which is open.
 
 **Items.**
-1. [the-houses-deal-their-windows-from-the-rooms.md](the-houses-deal-their-windows-from-the-rooms.md).
-2. [now-and-then-something-moves-behind-a-window.md](now-and-then-something-moves-behind-a-window.md), which waits on
+1. [the-rooms-vary-and-stand-in-lines.md](the-rooms-vary-and-stand-in-lines.md).
+2. [the-houses-deal-their-windows-from-the-rooms.md](the-houses-deal-their-windows-from-the-rooms.md).
+3. [now-and-then-something-moves-behind-a-window.md](now-and-then-something-moves-behind-a-window.md), which waits on
    the player's pick (`docs/review/2026-12-22-silky-badger.md`).
 
 **The band `now`** is the filer's proposal; the player named none.

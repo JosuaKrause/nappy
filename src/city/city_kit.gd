@@ -31,6 +31,10 @@ const WALL_FOR_A_SHEET := 30.0
 ## The wall a house has beside its last whole bay where its width is odd: half a bay, blank. It is the
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
+## What the teeth at the back of a notched edge stand over the roof's last row. **A roof with that edge ends so much
+## earlier than another's**, so that its teeth end where the other roof would: 16 px over a sidewalk behind it, which is
+## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
+const NOTCHES_OVER_THE_ROOF := 8.0
 
 const _FOLDER := "illustrated/house-fronts/"
 ## What the name of a picture with its lamps off ends with.
@@ -64,8 +68,19 @@ enum WindowLook {
 ## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.
 enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT, TO_THE_ROOF }
 ## What runs along a wall, a bay at a time: the stone at its foot, the band at a floor's line, the ledge at
-## its head. A burnt house's band and ledge are two pictures laid in turn.
-enum Strip { FOOT, BAND, LEDGE }
+## its head, and the notched edge, a ledge with teeth on it that a public building has in the ledge's place. A
+## burnt house's band, ledge and notched edge are two pictures each, laid in turn.
+enum Strip { FOOT, BAND, LEDGE, NOTCHED }
+## What is carved in the wall over a public building's portico: an ox's skull between garlands and wheels, an
+## eagle, a lion's head between two wreaths.
+enum Relief { OX, EAGLE, WREATHS }
+## What of carved stone stands at a public building's ledge, over the line between two bays, and looks at the
+## street: a giant's head in a helmet, with its visor up or ribbed, which a pier goes up to; a lion's head. The
+## crouched eagle, which looks to a side, is `gargoyle()`.
+enum Ornament { HEAD_WITH_A_VISOR, HEAD_IN_RIBS, LION }
+## The notched edge along the rest of a roof: a tile of each side, a tile of the back, and the two tiles where a
+## side and the back meet.
+enum RoofEdge { WEST, EAST, BACK, CORNER_WEST, CORNER_EAST }
 ## The six sheets, in the order the run brings them; the last is the wanted notice with both faces crossed.
 enum Sheet { LEADER, RULES, CURFEW, UNIFORM, WANTED, WANTED_CROSSED }
 ## What a sign is sprayed on: the bricks, a shut shop's shutter, a boarded up one's boards, or a sheet. A sign
@@ -217,7 +232,28 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
 }
 const _STRIPS: Dictionary[Strip, String] = {
-	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice",
+	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice", Strip.NOTCHED: "notched",
+}
+const _STRIP_FEET: Dictionary[Strip, float] = {
+	Strip.FOOT: 12.0, Strip.BAND: 68.0, Strip.LEDGE: 12.0, Strip.NOTCHED: 24.0,
+}
+const _RELIEFS: Dictionary[Relief, String] = {
+	Relief.OX: "ox", Relief.EAGLE: "eagle", Relief.WREATHS: "wreaths",
+}
+const _ORNAMENTS: Dictionary[Ornament, String] = {
+	Ornament.HEAD_WITH_A_VISOR: "head_visor", Ornament.HEAD_IN_RIBS: "head_ribbed", Ornament.LION: "lion",
+}
+const _ROOF_EDGES: Dictionary[RoofEdge, String] = {
+	RoofEdge.WEST: "side_west", RoofEdge.EAST: "side_east", RoofEdge.BACK: "back",
+	RoofEdge.CORNER_WEST: "corner_west", RoofEdge.CORNER_EAST: "corner_east",
+}
+const _ROOF_EDGE_FEET: Dictionary[RoofEdge, Vector2] = {
+	RoofEdge.WEST: Vector2(0.0, 32.0), RoofEdge.EAST: Vector2(0.0, 32.0), RoofEdge.BACK: Vector2(0.0, 8.0),
+	RoofEdge.CORNER_WEST: Vector2(0.0, 8.0), RoofEdge.CORNER_EAST: Vector2(0.0, 8.0),
+}
+const _ORNAMENT_FEET: Dictionary[Ornament, Vector2] = {
+	Ornament.HEAD_WITH_A_VISOR: Vector2(16.0, 40.0), Ornament.HEAD_IN_RIBS: Vector2(16.0, 40.0),
+	Ornament.LION: Vector2(12.0, 18.0),
 }
 const _SHEETS: Dictionary[Sheet, String] = {
 	Sheet.LEADER: "leader", Sheet.RULES: "rules", Sheet.CURFEW: "curfew", Sheet.UNIFORM: "uniform",
@@ -329,8 +365,7 @@ static func strip(which: Strip, burnt := false, bay := 0) -> Part:
 	var end := ""
 	if burnt:
 		end = "_burnt" if which == Strip.FOOT else ("_burnt_a" if posmod(bay, 2) == 0 else "_burnt_b")
-	var foot := Vector2(0.0, 68.0 if which == Strip.BAND else 12.0)
-	return Part.new(_STRIPS[which] + end, foot).behind_the_ledge()
+	return Part.new(_STRIPS[which] + end, Vector2(0.0, _STRIP_FEET[which])).behind_the_ledge()
 
 ## A floor's length of the rain pipe down a house's side: the one that ends on the sidewalk, or one of an
 ## upper floor. Its middle is 8 px east of its ground point, and 4 px inside the house at either end
@@ -343,6 +378,44 @@ static func pipe(on_the_ground_floor: bool, burnt := false) -> Part:
 ## a burnt house. Two houses side by side each have theirs.
 static func edge() -> Part:
 	return Part.new("edge", Vector2(0.0, FLOOR), 0).with_ends(0.0, -1.0).behind_the_ledge()
+
+# ------------------------------------------------------- a public building's carved stone ---
+
+## The relief that fills the wall over a portico, on the first floor over it and in its two bays, where no window
+## stands, straight on the bricks. It is laid before the portico, whose gable covers the middle of its foot.
+static func over_the_portico(which: Relief, burnt := false) -> Part:
+	return Part.new("over_portico_" + _RELIEFS[which] + _burnt(burnt), Vector2(-8.0, 62.0), 2).behind_the_ledge()
+
+## What stands at the ledge. **Its ground point is on the wall's head, on the line between two bays**, and it stands
+## out over the ledge and up before the roof. On a house of one floor it ends over the height a sheet hangs at.
+static func on_the_ledge(which: Ornament, burnt := false) -> Part:
+	return Part.new(_ORNAMENTS[which] + _burnt(burnt), _ORNAMENT_FEET[which], 0)
+
+## The eagle crouched on its base at the ledge, `along` px from the west end of a building `building_width` px wide,
+## its ground point as `on_the_ledge()` has it. **It looks outward, away from the building's middle**: to the west on
+## the west half, to the east on the east half (inbox #2631: "consistently facing outward"), one that stands alone
+## too. Only right on the middle there is no outward, and it looks to the west, as the eagle over the portico does.
+static func gargoyle(along: float, building_width: float, burnt := false) -> Part:
+	var way := "east" if along > building_width * 0.5 else "west"
+	return Part.new("gargoyle_" + way + _burnt(burnt), Vector2(20.0, 42.0), 0)
+
+## A floor's length of the pier under a head, on the line between two bays: the lowest, which ends on a bracket over
+## the ground floor, so that a sheet has its wall there, or one of a floor over it. A house of one floor has none.
+static func pier(is_the_lowest: bool, burnt := false) -> Part:
+	var name := "pier_foot" if is_the_lowest else "pier"
+	return Part.new(name + _burnt(burnt), Vector2(16.0, FLOOR), 0).behind_the_ledge()
+
+## The notched edge round a roof whose front has `Strip.NOTCHED`, a tile at a time, laid before the front. **A side's
+## ground point is the south-west corner of its tile, that of the back and of a corner is on the roof's last row** at
+## the west end of its tile. The back's teeth stand `NOTCHES_OVER_THE_ROOF` over that row, and between them one sees what
+## is behind the house. A corner lies in the place of the back's first and last tile and of a side's end: it reaches 24 px
+## under the roof's last row, and a side is laid from the wall's head up to there. The teeth stand every half tile, so
+## half a side's tile, its south one, ends on a whole tooth. The shade each throws on the roof falls to the south-west.
+static func round_the_roof(which: RoofEdge, burnt := false) -> Part:
+	return Part.new("notched_" + _ROOF_EDGES[which] + _burnt(burnt), _ROOF_EDGE_FEET[which], 0)
+
+static func _burnt(burnt: bool) -> String:
+	return "_burnt" if burnt else ""
 
 # -------------------------------------------------------------------- her front ---
 

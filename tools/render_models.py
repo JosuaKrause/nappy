@@ -89,6 +89,15 @@ class Entry:
 
 
 @dataclass(frozen=True)
+class Table:
+    """A file of numbers a step wrote beside its pictures (where a hand is in each of them) that the game reads, and
+    its path in the repository, which is no picture's: `art/` is in no build."""
+
+    source: str
+    path: str
+
+
+@dataclass(frozen=True)
 class Family:
     """One modelled family: what makes it, and `owns`, the globs under `art/illustrated/` of the files it holds."""
 
@@ -98,6 +107,7 @@ class Family:
     takes: tuple[Take, ...]
     owns: tuple[str, ...]
     entries: tuple[Entry, ...] = ()
+    tables: tuple[Table, ...] = ()
 
 
 def _record(folder: str, script: str) -> str:
@@ -157,7 +167,10 @@ WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
 # The wheels' first step is installed under the plain name.
 FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 
+POLES = "silver-elk-police-drop-the-poles-2026-12-22"
+
 FIRE = "burning-building-fire-2026-12-14"
+FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 
 
 def _burn(scene: str) -> Blender:
@@ -236,6 +249,7 @@ FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
 WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
+CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 ROOMS = (
@@ -295,6 +309,18 @@ FRONT_REST = (
     *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
     *(f"sign_{sign}_{pair}_paper" for sign in (*SIGNS, "small_sprout") for pair in range(4)),
 )
+CARVED = (  # what is carved on the public buildings, each whole and burnt
+    *(f"over_portico_{which}{end}" for which in ("ox", "eagle", "wreaths") for end in ("", "_burnt")),
+    *(
+        f"notched_{piece}{end}"
+        for piece in ("side_west", "side_east", "back", "corner_west", "corner_east")
+        for end in ("", "_burnt")
+    ),
+    *("notched", "notched_burnt_a", "notched_burnt_b"),
+    *(f"{which}{end}" for which in ("head_visor", "head_ribbed", "lion") for end in ("", "_burnt")),
+    *(f"gargoyle_{way}{end}" for way in ("west", "east") for end in ("", "_burnt")),
+    *(f"{which}{end}" for which in ("pier", "pier_foot") for end in ("", "_burnt")),
+)
 FRONT_PRINTS = ("--today", "{work}/fronts-today")  # the game's drawings a sheet and a sign are printed with
 
 
@@ -333,6 +359,17 @@ FAMILIES: tuple[Family, ...] = (
         ("park-people/*", "long-shadows/park_*.png"),
     ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    Family(
+        "policeman-carrying",
+        "the policeman carrying the barrier's poles, and the arm that drops them",
+        (
+            Blender(_record(POLES, "carrying.py"), _out("carrying")),
+            Python(_record(POLES, "cut.py"), ("--men", "{work}/carrying", *_out("carrying-cut"))),
+        ),
+        (Take("carrying-cut/*.png", "policeman-carrying"),),
+        ("policeman-carrying/*.png",),
+        tables=(Table("carrying-cut/hands.json", "assets/cordon_hands.json"),),
+    ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
     _parent("mother", "the mother pushing the stroller"),
@@ -399,7 +436,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "house-fronts",
-        "the houses' fronts part by part: doors, windows, shops, stone, fire escapes, her front, sheets and signs",
+        "the houses' fronts part by part: doors, windows, shops, stone, escapes, her front, sheets, signs, carving",
         (
             Shell(
                 "tools/svg-preview.sh",
@@ -437,6 +474,7 @@ FAMILIES: tuple[Family, ...] = (
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
             ),
             Blender(_record(FRONTS_AS_PICTURES, "places.py"), ("--hers", "{work}/fronts-hers", *_out("fronts-places"))),
+            Blender(_record(CARVED_STONE, "carved.py"), _out("fronts-carved"), card=True),
         ),
         (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
@@ -447,10 +485,38 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-carved", CARVED, "house-fronts"),
+            Take("fronts-carved/places_carved.json", "house-fronts"),
             # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
             Take("fronts-places/places.json", "house-fronts"),
         ),
         ("house-fronts/*",),
+    ),
+    Family(
+        "front-fire",
+        "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
+        (
+            *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
+            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            Shell(
+                "tools/svg-preview.sh",
+                ("--scale", "7", "--out", "{work}/fire-patch", "{work}/fire-drawn-svg/roof_patch.svg"),
+            ),
+            Blender(_record(FRONT_FIRE, "openings.py"), _out("front-fire-openings"), card=True),
+            Python(
+                _record(FRONT_FIRE, "loops.py"),
+                (
+                    *("--seen", "{work}/fire-seen"),
+                    *("--openings", "{work}/front-fire-openings"),
+                    *("--patch", "{work}/fire-patch/roof_patch@7x.png"),
+                    *_out("front-fire"),
+                ),
+                ("numpy==2.3.5",),
+            ),
+        ),
+        # Where each loop lies on what burns: what `tests/test_kit_fire.gd` holds the game's table to.
+        (Take("front-fire/*.png", "front-fire"), Take("front-fire/places.json", "front-fire")),
+        ("front-fire/*",),
     ),
     Family(
         "burning-building",
@@ -547,11 +613,17 @@ class Runner:
             raise Failed(self.done[step])
 
 
+def _tables(made: Path) -> Path:
+    """The folder beside a family's gathered pictures with its tables, laid out as the repository is."""
+    return made.with_name(f"{made.name}.tables")
+
+
 def gather(family: Family, work: Path) -> tuple[Path, dict[str, object], list[str]]:
     """The family's pictures, copied under their game names into a folder laid out as `art/illustrated/`, its entries
     of `shadows.json`, and what of either the steps did not write whole."""
     made = work / "made" / family.name
     shutil.rmtree(made, ignore_errors=True)
+    shutil.rmtree(_tables(made), ignore_errors=True)
     made.mkdir(parents=True)
     missing: list[str] = []
     for take in family.takes:
@@ -573,6 +645,12 @@ def gather(family: Family, work: Path) -> tuple[Path, dict[str, object], list[st
             entries[entry.as_key] = json.loads((work / entry.source).read_text(encoding="utf-8"))[entry.key]
         except OSError, ValueError, KeyError:
             missing.append(f"{SHADOWS_JSON}: the entry {entry.as_key}, from {entry.source}")
+    for table in family.tables:
+        if not (work / table.source).is_file():
+            missing.append(f"{table.path}, from {table.source}")
+            continue
+        (_tables(made) / table.path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(work / table.source, _tables(made) / table.path)
     return made, entries, missing
 
 
@@ -619,10 +697,11 @@ class Comparison:
     new: list[str]
     not_made: list[str]
     entries: list[str]
+    tables: list[str]
     noise: list[tuple[str, str]]
 
     def same(self) -> bool:
-        return not (self.other_bytes or self.changed or self.new or self.not_made or self.entries)
+        return not (self.other_bytes or self.changed or self.new or self.not_made or self.entries or self.tables)
 
 
 def installed(family: Family, art: Path) -> set[str]:
@@ -636,7 +715,7 @@ def installed(family: Family, art: Path) -> set[str]:
 
 def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -> Comparison:
     names = sorted(path.relative_to(made).as_posix() for path in made.rglob("*") if path.is_file())
-    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [], [])
+    result = Comparison(len(names), [], [], [], sorted(installed(family, art) - set(names)), [], [], [])
     for name in names:
         if not (art / name).is_file():
             result.new.append(name)
@@ -651,6 +730,10 @@ def compare(family: Family, made: Path, entries: dict[str, object], art: Path) -
     if entries:
         kept = json.loads((art / SHADOWS_JSON).read_text(encoding="utf-8"))
         result.entries = [key for key, value in entries.items() if kept.get(key) != value]
+    for table in family.tables:
+        here = art.parent.parent / table.path
+        if not here.is_file() or not filecmp.cmp(_tables(made) / table.path, here, shallow=False):
+            result.tables.append(table.path)
     return result
 
 
@@ -665,6 +748,7 @@ def report(comparison: Comparison) -> None:
         ("rendered and not installed", comparison.new),
         ("installed and not rendered", comparison.not_made),
         (f"entries of {SHADOWS_JSON} that differ", comparison.entries),
+        ("tables that differ", comparison.tables),
     ):
         if names:
             print(f"  {len(names)} {words}:")
@@ -685,7 +769,9 @@ def install(comparison: Comparison, made: Path, entries: dict[str, object], art:
         kept = json.loads((art / SHADOWS_JSON).read_text(encoding="utf-8"))
         kept.update({key: entries[key] for key in comparison.entries})
         (art / SHADOWS_JSON).write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
-    return len(names) + len(comparison.entries)
+    for table in comparison.tables:
+        shutil.copyfile(_tables(made) / table, art.parent.parent / table)
+    return len(names) + len(comparison.entries) + len(comparison.tables)
 
 
 def listing() -> str:
@@ -718,8 +804,8 @@ def parser() -> argparse.ArgumentParser:
     made.add_argument(
         "--no-card",
         action="store_true",
-        help="render the street fixtures and the house fronts on the processor, not the graphics card (CUDA) they were "
-        "made on",
+        help="render the street fixtures, the house fronts and the fronts behind their fire on the processor, not the "
+        "graphics card (CUDA) they were made on",
     )
     made.add_argument(
         "--scratch",
