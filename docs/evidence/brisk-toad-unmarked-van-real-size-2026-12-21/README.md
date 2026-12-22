@@ -6,7 +6,7 @@ look too small"; "we don't have to match real world size exactly every time" (in
 smaller van: "the unmarked van looks fine" (inbox #2313 in bouncy-beaver). So it is modelled again at the size of the people, 25
 pixels a metre. Nothing in the game changes.
 
-**Claim.** It is 5.52 m long and 2.32 m high, lower than the mail truck and the riot van; a man gets in and out of its side door with
+**Claim.** It is 5.52 m long and 2.32 m high, lower than the mail truck; a man gets in and out of its side door with
 his head bent; with its mirrors it stays inside its half of the road. What the yes was given to is kept: a body of its own with a
 hood before the windshield, its dark paint, no window behind the cab, no writing, its door shut while it drives. **Limits.** The
 pictures are put together from the art and not captured from a run. Daylight only. Its scene is not made again here.
@@ -46,7 +46,7 @@ Read off the model into `measures.json`, 25 pixels to a metre.
 | The hood, long, and its front edge over the ground | 24 and 31.4 | 0.96 and 1.26 | |
 | A wheel, high | 19.2 | 0.77 | |
 
-Heading east its picture is 140 by 76 pixels with its line. The riot van is 69 pixels high and the mail truck's box 70. **The length and
+Heading east its picture is 140 by 76 pixels with its line. The mail truck's box is 70 pixels high, and the larger riot van of pull request #2532 is 69. **The length and
 the height are the assistant's picks**, open to the player's overturn; a real van of this kind is 5.50 by 2.15 m. It is a little
 higher than that, so that somebody of 1.75 m needs to bend by only about 0.25 m at the door.
 
