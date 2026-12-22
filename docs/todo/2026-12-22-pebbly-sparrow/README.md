@@ -18,7 +18,8 @@ grassy-walrus). "The portico problem" is the bare wall over a public building's 
   show: in one the window stands in the gap of a broken round pediment over the door; in the other a
   stone frame with columns and a pointed pediment stands on the portico round the window.
 - The carved woman's head over the arched entrance is liked and is wanted over an entrance.
-- Windows on a brick wall get surrounds of cut stone that stand out before the brick.
+- Some windows on a brick wall have surrounds of cut stone that stand out before the brick; which
+  windows is read off the photos.
 - The other carvings and wall features of the photos (reliefs set in the wall, a balustrade between
   stone and brick) are wanted on the fronts too.
 
