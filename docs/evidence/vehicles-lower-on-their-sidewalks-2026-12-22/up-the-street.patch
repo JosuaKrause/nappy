@@ -1,0 +1,66 @@
+@@ -57,7 +57,7 @@
+         )
+         if free >= self.chosen.HER_ROOM or left < self.chosen.HER_ROOM:
+             raise SystemExit("she could pass, or too little is left at the corner")
+-        spot = (low + high) / 2
++        spot = (low + high) / 2 + (0 if not ends_up else 9 if way == 'south' else -9)
+         street.vehicle(self.vehicle(NEW), (spot, at) if ends_up else (at, spot), way)
+ 
+     def crossing(self, vehicles, walkers, her):
+@@ -68,7 +68,7 @@
+         street = self.base.Street(scene, None)
+         for one in vehicles:
+             self.stand(street, *one)
+-        chosen.fronts.parent(street, her, 2)
++        going_up(chosen.fronts, street, her, 2)
+         for at, way, frame, coat in walkers:
+             street.walks(at, way, frame, *([self.sheet.places.OTHER_COAT] if coat else []))
+         scene = street.drawn()
+@@ -77,26 +77,30 @@
+         return scene.convert("RGB")
+ 
+ 
++def going_up(fronts, street, at, frame):
++    """Her with the stroller going up the screen, pressed against the van."""
++    from PIL import Image
++
++    kit, sheet = fronts.kit, fronts.sheet
++
++    def draw(scene):
++        her = Image.open(sheet.ART / f"mother/walk_north_{frame}.png").convert("RGBA")
++        pram = Image.open(sheet.ART / "stroller/north.png").convert("RGBA")
++        kit.oval(scene, at, kit.HIS_SHADOW)
++        kit.stand(scene, pram, (at[0], at[1] - 13 + 7), (pram.width / 2, pram.height))
++        kit.stand(scene, her, (at[0], at[1] + 6), (her.width / 2, her.height))
++
++    street.things.append((at[1], draw))
++
++
+ def street(streets, out):
+-    """A pair on each kind of street, as the game shuts the two sidewalks: each van heads the way its lane goes.
+-    They stand along the block, clear of the corner, and she walks in the road between two of them."""
+     up, across = streets.up, streets.across
+-    people = [
+-        ((18, across.begins + 40), "east", 5, True),
+-        ((up.far_walk + 18, across.begins + 32), "south", 1, True),
+-        ((up.begins + 52, across.begins + 34), "north", 2, False),
+-        ((640, across.far_walk + 34), "east", 3, False),
+-    ]
+     police = streets.chosen.police
+-    vehicles = [
+-        (NEW, "west", 4, True),
+-        (NEW, "east", 5, True),
+-        (NEW, "south", 3, True),
+-        (NEW, "north", 3, True),
+-        (MAIL, "west", 654, False),
+-        ("car", "south", 110, False, police.BROWN),
+-    ]
+-    streets.kit.keep(streets.crossing(vehicles, people, (170, across.road + 34)), out / "street.png")
++    spot = (up.far_walk + up.ends) / 2 - 9
++    her = (spot - 27.2 - 14, across.begins - 2.5 * TILE + 6)
++    print("her middle is", up.far_walk - her[0], "px past the curb")
++    vehicles = [(NEW, "north", 3, True), (NEW, "south", 3, True), ("car", "north", across.begins - 2.5 * TILE + 78, False, police.BROWN)]
++    streets.kit.keep(streets.crossing(vehicles, [], her), out / "street.png")
+ 
+ 
+ def person(streets, scene, name, at):
