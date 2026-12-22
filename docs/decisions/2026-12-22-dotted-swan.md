@@ -9,7 +9,7 @@ The truck drives up at the row's 190 px a second, its wheels rolling, slows over
 
 **The player's verdict** (inbox #2608 in dappled-stork), of this clip and three other things under way, direct quote: "All yes, I might add some comments later but they can go in as is for now". The look of the arrival is approved: the truck, the men, the hose and the water.
 
-**The house and its fire are not part of that yes.** The player, of this clip (inbox #2610), direct quote: "The firetruck mock up used the old facade. The burning windows need to be redone as well". The clip's house wears the old front and the old fire. A new clip before a house with the new front, with a fire made for its windows, is being made on the branch `art-the-fire-in-the-new-fronts-windows`.
+**The house and its fire are not part of that yes.** The player, of this clip (inbox #2610 in quiet-quail), direct quote: "The firetruck mock up used the old facade. The burning windows need to be redone as well". The clip's house wears the old front and the old fire. The same arrival before a house with the new front, with a fire made for its windows, is in `docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/` (the record sunny-beaver).
 
 **Read as** (the assistant's reading, not the player's words): the arrival is built into day 3 as the clip shows it, once the larger truck is in the game. The truck therefore drives up on screen, which answers the player's earlier question whether there is a transition or it is done off screen (inbox #2287 in teal-magpie). Comments that follow are changes to what is in, and nothing waits for them. The build is the entry crisp-toad's item "the firefighters in the game".
 

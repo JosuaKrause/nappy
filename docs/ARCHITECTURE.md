@@ -163,6 +163,8 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
+	                      it; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -313,6 +315,9 @@ src/
 	                        park or a square, and which tile types each holds for a row to stand on
 	  sidewalk_stance.gd    where a body stands across a sidewalk of any width and what it leaves free
 	                        on either side: the one function the stance, the role and the row's check ask
+	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
+	                        shows, when he is outside and where he stands; the vehicles' installs ask
+	                        it, and the game not yet
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -970,6 +975,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
   illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
   illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
+  illustrated/front-fire/  the same fire for the openings of the modelled fronts; nothing draws it yet
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
