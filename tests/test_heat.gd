@@ -133,7 +133,7 @@ func _cold_raid() -> EventDef:
 ## appear.
 ##
 ## The pursuit numbers `EventCatalogue.heated()` writes in are not restated here: a
-## check that read `HEAT_HUNTS_SPEED` back off the row it was just assigned to could only ever
+## check that read `PURSUER_SPEED` back off the row it was just assigned to could only ever
 ## say somebody changed that constant. What the hot row has to *satisfy* is checked instead —
 ## `validate()` here, and the stand-off/trigger/field ordering in the generic `HUNTS` loop
 ## above.

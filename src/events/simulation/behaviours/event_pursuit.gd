@@ -23,6 +23,11 @@ extends EventBehaviour
 ## a walk and slower than a run by construction, so sustained running for
 ## `Tuning.PURSUIT_SHAKEN_OFF` seconds ends a chase and walking away never does.
 
+## How near its stand-off counts as at it, in px: it closes to exactly the stand-off, and a place is two rounded
+## numbers, so the gap it comes to rest at is a few millionths to either side. Without this a pursuer that has
+## come to somebody standing still holds there for its whole telegraph instead of lunging.
+const _AT_THE_STAND_OFF := 0.01
+
 ## **True once a wall has held its lunge back**: she came inside its stand-off with no clear line
 ## between them, or it first noticed her already inside it, which only a wall between them can do.
 ## **The lunge needs a clear line** (mossy-beaver #650), and a lunge merely deferred until the
@@ -256,11 +261,11 @@ func _close_through_the_telegraph(delta: float, step: float, range_to_her: float
 	var clear: bool = _figure.clear_line_to(_where.at())
 	if beside_her or _lunge_held:
 		step = clampf(range_to_her - standoff, 0.0, step)
-		if _lunge_held and clear and range_to_her >= standoff:
+		if _lunge_held and clear and range_to_her >= standoff - _AT_THE_STAND_OFF:
 			_figure.begin(EventInstance.Phase.ACTIVE)
 	elif _figure.warns_by_radius():
 		step = clampf(range_to_her - standoff, 0.0, step)
-	elif range_to_her <= standoff:
+	elif range_to_her <= standoff + _AT_THE_STAND_OFF:
 		if clear:
 			_figure.begin(EventInstance.Phase.ACTIVE)
 		else:

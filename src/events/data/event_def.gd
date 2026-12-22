@@ -15,7 +15,7 @@ const HEAT_HUNTS_LEVEL := Tuning.RESISTANCE_GOAL - 1
 ## guard's one radius, and the hunting vans' before they let their men out. Drawn at the run's
 ## `ChargerTiming.notice()` of this, 225px as shipped, since the player found 180px way too small
 ## for a charger to notice her within (curly-moose #803). Over
-## `PursuitSpec.standoff(Tuning.HEAT_HUNTS_SPEED, 54)` (132px, against the van's own inner radius),
+## `PursuitSpec.standoff(Tuning.PURSUER_SPEED, 54)` (132px, against the van's own inner radius),
 ## since under the stand-off the whole notice is spent standing still; a van never notices her past
 ## its 250px field (`at_heat()`), where it would decide about her before she can feel it.
 const HEAT_HUNTS_WITHIN := 180.0
@@ -1303,7 +1303,7 @@ func at_heat(level: int, chargers: ChargerTiming) -> EventDef:
 	hot.notice(NoticeSpec.at(notices_within))
 	if _hunts.pursuit() != null:
 		# He hunts as the row says, at the ladder's own speed.
-		hot.pursuit(_hunts.pursuit().at_speed(Tuning.HEAT_HUNTS_SPEED))
+		hot.pursuit(_hunts.pursuit().at_speed(Tuning.PURSUER_SPEED))
 		# The shared trigger is authored once, against the widest cold field in the catalogue
 		# (`abduction`'s 250px); a row whose own field reaches less far would notice her from
 		# outside its own field, which `Tuning.validate_pursuit()` refuses. Widening only the hunting

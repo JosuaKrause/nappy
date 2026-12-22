@@ -34,7 +34,7 @@ const RUN_PICTURES := 8
 ## is the 2.2 a second the run is posed for.
 const MOTHERS_WALK_CYCLE := 47.022
 const FATHERS_WALK_CYCLE := 48.45
-const RUN_CYCLE := Tuning.RUN_SPEED / 2.2
+const RUN_CYCLE := 76.364
 
 ## How far below the ground point each figure's pictures end, in px. The ground is in the middle of
 ## every picture across.

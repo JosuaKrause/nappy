@@ -106,7 +106,7 @@ const FINALE_EXPLOSION_FELT_WITHIN := FINALE_EXPLOSION_SET_OFF_WITHIN * 1.5
 ## in seconds: he respawns, forcing her to switch sides again.
 ##
 ## **Stated against what one run costs her.** A shaft is three floors of eight tiles (768px) and he
-## runs it at `Tuning.HEAT_HUNTS_SPEED` (130px/s), so a run is about six seconds, and the next is not
+## runs it at `Tuning.PURSUER_SPEED` (130px/s), so a run is about six seconds, and the next is not
 ## in the world until she is within the masked man's `EventDef.sets_off_within()` of the foot of
 ## the shaft again. Six seconds of nothing between runs is long enough that
 ## stepping out of a door and straight back in is a real answer, short enough that waiting one
@@ -593,6 +593,13 @@ func _neighbor() -> EventDef:
 ## somebody she can catch.
 const NEIGHBOR_WALK_SPEED := 46.0
 
+## How long before a walk would reach their middle the squirrels sit up, in seconds of her walking.
+const SQUIRRELS_NOTICE_SECONDS := 1.3
+
+## How much ground she walks while the alley mouse holds still, in px: it notices her at 150, so it dashes across
+## some 20 in front of her.
+const MOUSE_HOLDS_FOR_GROUND := 129.0
+
 ## How fast the neighbor goes once warned: a run, not a walk.
 const NEIGHBOR_RUN_SPEED := 150.0
 
@@ -678,10 +685,10 @@ func _squirrels() -> EventDef:
 	row.body(BodySpec.footprint(GroundShape.point(3.0)).walked_through().going_on())
 	row.field(FieldSpec.of(0.0, 12.0, 60.0))
 	row.flock(FlockSpec.of(3, 36.0).on_the_ground())
-	row.notice(NoticeSpec.at(120.0).quietly())
+	row.notice(NoticeSpec.at(SQUIRRELS_NOTICE_SECONDS * Tuning.WALK_SPEED).quietly())
 	row.warning(WarningSpec.lasting(0.45).unannounced())
 	row.lasts(0.2)
-	row.leaves_at(170.0)
+	row.leaves_at(Tuning.RUN_SPEED + 2.0)
 	# **Thought**: ambient scenery: nothing to avoid and nothing to point at (inbox #2066 in
 	# velvet-kestrel).
 	row.thought(ThoughtSpec.none())
@@ -793,7 +800,7 @@ func _alley_mouse() -> EventDef:
 	# It does not telegraph its coming (`WarningSpec.unannounced()`): 200px/s, but it dashes across its
 	# alley rather than at her, and costs about an eighth of the meter to walk through; no badge,
 	# outside the telegraph contract.
-	row.warning(WarningSpec.lasting(1.4).holding_still().unannounced())
+	row.warning(WarningSpec.lasting(MOUSE_HOLDS_FOR_GROUND / Tuning.WALK_SPEED).holding_still().unannounced())
 	row.look(LookSpec.of(EventDef.Look.MOUSE))
 	row.body(BodySpec.footprint(GroundShape.point(4.0)).walked_through().going_on())
 	row.ground([GameEnums.TileType.ALLEY])
@@ -1327,7 +1334,7 @@ func _loose_dog() -> EventDef:
 	row.field(FieldSpec.of(39.0, 30.0, 140.0).pulsing_every(2.2))
 	# Spent before it is ever met (see above); it decides only where its beat starts.
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).unannounced())
-	row.route(RouteSpec.at(132.0))
+	row.route(RouteSpec.at(Tuning.WALK_SPEED + 40.0))
 	# The other half of day 1's wall pool; see `leaf_blower` for the measurement both numbers came
 	# out of. Between them they are what "leaving the path should be lethal or very expensive" can
 	# be built from on the one day the game has nothing lethal in it at all.
@@ -1383,7 +1390,7 @@ func _schoolchildren() -> EventDef:
 	row.field(FieldSpec.of(24.0, 34.0, 120.0))
 	# Spent before it is ever met, as the loose dog's; it decides only where its run starts.
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).unannounced())
-	row.route(RouteSpec.at(120.0))
+	row.route(RouteSpec.at(Tuning.WALK_SPEED + 28.0))
 	# Half the loose dog's weight in her route's bag, so about one handout in eight on days 2 to 7.
 	# The cap bounds a moment: `max_per_day` still binds what the director hands out.
 	row.drawn(1.5, 6)
@@ -1436,7 +1443,7 @@ func _street_chase() -> EventDef:
 	row.field(FieldSpec.of(20.0, 26.0, 110.0))
 	# Spent before it is ever met, as the loose dog's; it decides only where its run starts.
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).unannounced())
-	row.route(RouteSpec.at(150.0))
+	row.route(RouteSpec.at(Tuning.WALK_SPEED + 58.0))
 	# One marble of day 3's route bag, at most one a day; the director's rig is what ensures it.
 	row.drawn(0.5, 1)
 	# **Thought**: it comes at her faster than she walks, so a crossing may be farther than she has
@@ -1646,7 +1653,7 @@ func _pigeon_flock() -> EventDef:
 	# notices her (`EventDef.notice_within()`). The backstop for a flock she passed without
 	# reaching; the flush at the birds ends it for one she walked into. Faster than she can run,
 	# and up: they are gone in a second and a half and they are gone *somewhere*.
-	row.leaves_at(190.0)
+	row.leaves_at(Tuning.RUN_SPEED + 22.0)
 	row.drawn(1.5, 5)
 	# **A flock is scenery, not a block** (PLAYTEST-71). Left unset, a 42-over-168px field crosses
 	# `EventScheduler.WALL_WORTH_OF_COST` and `EventScheduler.role_for()` would call this a `WALL`, pulling it off
@@ -1993,7 +2000,7 @@ func _charging_dog() -> EventDef:
 	# From day 4, once it notices her, it warns on the clock every charger that waits for her keeps
 	# and stands in its alert pose rather than closing (woolly-penguin #748); the day-3 dog has no
 	# wait, so its approach is still its telegraph (`EventInstance.is_standing_for_its_notice()`).
-	row.pursuit(PursuitSpec.at(130.0).warning_for(_chargers.warning()).standing())
+	row.pursuit(PursuitSpec.at(Tuning.PURSUER_SPEED).warning_for(_chargers.warning()).standing())
 	# Its badge alone, sent at her down her heading, before it is placed just out of sight
 	# (`EventDef.warned_for()`): half a second, the gold timing's off-screen part, and the reason it is
 	# half a second is on `WarningSpec`'s badge notice (`_badge_notice`).
@@ -2472,7 +2479,7 @@ func _alley_robbery() -> EventDef:
 	row.lasts(Tuning.PURSUIT_TIME)
 	# The same speed as the charging dog, deliberately: a player who learned on day 3 what a thing
 	# that comes after you moves like should not have to learn it again in act III.
-	row.pursuit(PursuitSpec.at(130.0).lunging_from(38.0)
+	row.pursuit(PursuitSpec.at(Tuning.PURSUER_SPEED).lunging_from(38.0)
 			# **He walks at her slowly through his notice**, a man getting up off a wall rather than
 			# a man already running: his chase is 130px/s, and closing at that from his trigger would
 			# be over in a tenth of a second. At 40px/s, a little over the dog walker's 32px/s
@@ -2583,7 +2590,7 @@ func _robber_giving_chase() -> EventDef:
 ##
 ## **The door guard, read off his row rather than copied**: his shape, his field (18 over a
 ## 28–120px band: `MASKED_MAN_REACH` inside `door_guard`'s own 120px), his catch that ends the day, and
-## `Tuning.HEAT_HUNTS_SPEED` (130px/s), the figure `_alley_robbery()` hardcodes as the robber's own
+## `Tuning.PURSUER_SPEED` (130px/s), the figure `_alley_robbery()` hardcodes as the robber's own
 ## `PursuitSpec.speed()`, so nothing about the chase differs from the robber row. What differs from
 ## `robber_giving_chase` is the picture, `EventDef.Look.VAN_GUARD_GIVING_CHASE`, the same
 ## modelled guard as `door_guard` and `masked_pursuer` but badged by the
@@ -2828,7 +2835,7 @@ func _military_convoy() -> EventDef:
 	# is cut to `Tuning.WARNING_ALONE_MAX`, and it is held to the flat
 	# `Tuning.OFFSCREEN_WARNING_MIN`.
 	row.warning(WarningSpec.lasting(4.43))
-	row.route(RouteSpec.at(120.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(50))
+	row.route(RouteSpec.at(Tuning.WALK_SPEED + 28.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(50))
 	# **Sent ahead of her on an ordinary day** (`EventDraft.sent_ahead()`; inbox #1460 in
 	# silky-lemur, "the same for [...] the convoy"; "just spawn in the car just ahead of the
 	# player"): warned of first, its badge alone for a second, then created in the lane beside
@@ -3320,7 +3327,7 @@ func _checkpoint_post() -> EventDef:
 ## huts stay at their posts, so the door stays manned.
 ##
 ## **The roadblock's hunting guard is the pursuer copied**, and so is the man: the same modelled
-## guard, `Tuning.HEAT_HUNTS_SPEED` (130px/s, between her
+## guard, `Tuning.PURSUER_SPEED` (130px/s, between her
 ## walk and her run by the pursuit contract's own margin), no notice of his own, a chase of
 ## `Tuning.PURSUIT_TIME`, and `MASKED_MAN_REACH` (28px) as the catch, the core of his own field here
 ## since the field is the man. **Ending the day in its own right, not through its hunt**: a
@@ -3347,7 +3354,7 @@ func _door_guard() -> EventDef:
 	# (`PursuitSpec.Start.CHARGES_AT_ONCE`).
 	row.warning(WarningSpec.lasting(0.0))
 	row.lasts(Tuning.PURSUIT_TIME)
-	row.pursuit(PursuitSpec.at(Tuning.HEAT_HUNTS_SPEED).starting_by(PursuitSpec.Start.CHARGES_AT_ONCE))
+	row.pursuit(PursuitSpec.at(Tuning.PURSUER_SPEED).starting_by(PursuitSpec.Start.CHARGES_AT_ONCE))
 	row.lethal(LethalSpec.at_its_core())
 	# **Thought**: it chases her and has its own warning (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.none())
@@ -3507,7 +3514,7 @@ func _masked_pursuer() -> EventDef:
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.field(FieldSpec.of(18.0, MASKED_MAN_REACH, 120.0))
 	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).warned_first())
-	row.route(RouteSpec.at(Tuning.HEAT_HUNTS_SPEED))
+	row.route(RouteSpec.at(Tuning.PURSUER_SPEED))
 	# **He comes the moment she is within this of the foot of his shaft**, rather than running his
 	# line the moment the section begins and being gone before she has come down a floor. She has
 	# to run to the first floor's door (inbox #764 in minty-lemur) rather than walk down to it and
