@@ -33,15 +33,19 @@ const _HEIGHT_TILES := {
 	GameEnums.BlockPurpose.INDUSTRIAL: Vector2i(1, 2),
 	GameEnums.BlockPurpose.CIVIC: Vector2i(3, 4),
 	# The tallest thing in the city, and it is meant to be: a big building is what a player
-	# navigates by. Both ends are above the depth cap on its own lot, so it always renders at
-	# the cap — which is the point, rather than an accident to tidy up.
+	# navigates by, so its lowest is higher than any other district's highest.
 	GameEnums.BlockPurpose.BIG_BUILDING: Vector2i(5, 6),
 	GameEnums.BlockPurpose.PARK: Vector2i(1, 1),
 	GameEnums.BlockPurpose.FOREST: Vector2i(1, 1),
 	GameEnums.BlockPurpose.QUIET_SQUARE: Vector2i(1, 1),
 }
-## A building never takes more than this share of its lot depth, so a roof remains.
-const MAX_HEIGHT_FRACTION := 0.55
+## **The fewest rows of roof a building keeps**, whatever height its district rolls: a house is as deep as its
+## roof, and three rows are 5.5 m, a room and a hallway behind the front *(inbox #2506: "the block sizes need
+## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor
+## (`ONE_FLOOR_ROWS`), so a lot of four rows keeps two of each.
+const LEAST_ROOF_ROWS := 3
+## How many rows of wall one floor is at people's scale: the wall the roof's rule never takes.
+const ONE_FLOOR_ROWS := 2
 ## Wall rows the door's own home-block building always gets — fixed rather than rolled
 ## (`docs/DECISIONS.md`, M185, a ground floor is blank wall or shops), so the block looks the same
 ## on every seed, and one for each floor of the escape's building from the street up: the lobby,
@@ -50,10 +54,7 @@ const MAX_HEIGHT_FRACTION := 0.55
 ## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_floor()`
 ## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
 ## frame, since she starts just below her door with the view centred on her and the building's
-## whole front above her (PLAYTEST-134, statement 4 revisited). `_home_building_height()` does not apply
-## `MAX_HEIGHT_FRACTION` to this lot on purpose: four rows of six is more wall than that ratio
-## would allow, and what actually keeps a roof showing is `Building.wall_tiles()`'s own hard clamp
-## to `rows() - 1`, which this still goes through.
+## whole front above her (PLAYTEST-134, statement 4 revisited).
 const HOME_BUILDING_WALL_ROWS := 4
 ## Wall rows every other home-block building (the two lots flanking the door notch) gets, fixed
 ## the same way. Each lot is only `CityGenerator.HOME_SIZE_TILES.y` (2) deep, so `Building.wall_tiles()`'s
@@ -877,7 +878,7 @@ func _spawn_signal_heads() -> void:
 
 ## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
 ## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
-## ground nobody walks on is solid and drawn. No city of the game's sizes has a yard.
+## ground nobody walks on is solid and drawn.
 func _lots_with_a_building() -> Array[Rect2i]:
 	return _map.building_lots() + _map.front_yard_lots()
 
@@ -1239,11 +1240,12 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("h:%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y])
 	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
-	# Shallow lots left beside an alley or a plaza are capped to a low wall rather than letting
-	# the extrusion swallow the whole roof. No lot the generator makes is one row deep
-	# (`CityMap.least_building_rows()`), so the cap always leaves a roof row.
-	var cap := mini(lot_depth_tiles - 1, floori(lot_depth_tiles * MAX_HEIGHT_FRACTION))
-	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
+	return mini(tiles, _most_wall_rows(lot_depth_tiles)) * float(Tuning.TILE_SIZE)
+
+## The most rows of wall a building on a lot of `rows` rows shows: what leaves `LEAST_ROOF_ROWS` of roof, never
+## under one floor, and always a row of roof.
+static func _most_wall_rows(rows: int) -> int:
+	return clampi(rows - LEAST_ROOF_ROWS, mini(ONE_FLOOR_ROWS, rows - 1), maxi(1, rows - 1))
 
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
 ## her building: the one place the city works that out, read by the height and handed to the
@@ -1257,16 +1259,12 @@ func _is_door_lot(rect: Rect2i) -> bool:
 
 ## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
 ## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
-## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
-## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
-## block, eight tiles for the door building on every seed tested — comfortably clear of the four
-## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
-## reported as a fork rather than silently losing the roof, which is why this clamps to
-## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.
+## `_height_for()`'s home branch moves no RNG stream at all. The roof's rule holds here too
+## (`_most_wall_rows()`): her building's lot is a block deep less the doorstep's two rows, eight on the least
+## block a city can have, so its four wall rows are always there.
 func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var tiles := HOME_BUILDING_WALL_ROWS if _is_door_lot(rect) else HOME_FLANKING_WALL_ROWS
-	var cap := maxi(1, lot_depth_tiles - 1)
-	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
+	return mini(tiles, _most_wall_rows(lot_depth_tiles)) * float(Tuning.TILE_SIZE)
 
 ## The city today. Repaints the ground from the block purposes `state` currently holds,
 ## then re-dresses it: the props a block has and the condition its buildings are in both

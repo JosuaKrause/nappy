@@ -414,9 +414,9 @@ func _test_non_home_buildings_still_roll_the_seed(t: TestRunner) -> void:
 
 ## What the game hands out for a non-home building is a pure function of the seed and the lot, and
 ## still a roll: built twice on one seed every non-home building has the same colour variant and
-## height; the height is a whole number of tiles, at least one and no more than the lot leaves a roof
-## for (`City.MAX_HEIGHT_FRACTION` of its depth, and always at least a tile of roof unless the lot is
-## one tile deep); and the heights of a city are not all one value, so the roll is not a constant.
+## height; the height is a whole number of tiles, at least one, and leaves a roof of three rows, or of two on
+## a lot of four, which keeps its one floor, so a house is as deep as a room and a hallway; and the heights
+## of a city are not all one value, so the roll is not a constant.
 ## Which stream the roll comes from is the game's own business, so it is not copied here.
 func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) -> void:
 	for seed_value: int in [SHORT_SEED, OTHER_SEED]:
@@ -438,7 +438,7 @@ func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) 
 			t.check(partner != null and is_equal_approx(partner.height(), building.height()),
 					"seed %d, lot %s: and so is its height" % [seed_value, rect])
 			var tiles := building.height() / float(Tuning.TILE_SIZE)
-			var cap := maxi(1, mini(rect.size.y - 1, floori(rect.size.y * City.MAX_HEIGHT_FRACTION)))
+			var cap := rect.size.y - (3 if rect.size.y > 4 else 2)
 			t.check(is_equal_approx(tiles, roundf(tiles)) and tiles >= 1.0 and tiles <= cap,
 					"seed %d, lot %s: its height (%.2f tiles) is whole, at least one and at most %d"
 					% [seed_value, rect, tiles, cap])
