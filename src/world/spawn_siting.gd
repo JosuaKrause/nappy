@@ -276,9 +276,9 @@ func comes_into_view(asked: Ask, at: Vector2, way: Vector2) -> bool:
 		return false
 	return _navigator.is_open_way(at, at + way * (after + INTO_VIEW), asked.mover)
 
-## How far into her view a thing has to have open ground to come (`comes_into_view()`), in px: a tile, so
-## that some of it is seen and not only its first pixel.
-const INTO_VIEW := float(Tuning.TILE_SIZE)
+## How far into her view a thing has to have open ground to come (`comes_into_view()`), in px: about a figure's
+## width, so that some of it is seen and not only its first pixel.
+const INTO_VIEW := 32.0
 
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:

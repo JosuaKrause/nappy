@@ -833,7 +833,7 @@ on the sidewalk".)* Each kind of row has its own ground:
   a street's width — and where there is none level with it, the carriageway of a cross street being
   ahead, further down her line, never nearer, so there it comes into sight once it has crossed that
   street. **It is one it can come into her view from** (`SpawnSiting.comes_into_view()`): its way back
-  down that line is open until a tile inside her view, so it is never just behind a man with a leaf
+  down that line is open until it is 32 px inside her view, so it is never just behind a man with a leaf
   blower or a barrier, nor on a line that passes her view by, and takes the next such place where the
   nearest is not. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
