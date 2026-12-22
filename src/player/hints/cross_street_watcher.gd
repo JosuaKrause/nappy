@@ -46,6 +46,9 @@ var _map: CityMap
 var _events: EventManager
 var _crossings: NearestCrossing
 var _armed := true
+## Whether this watcher's own cloud stands (`shown()`, `cloud_down()`): it is about the street it went up on, so no other
+## street is read as hers while it does, whichever way she turns to obey it.
+var _stands := false
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
 ## Where she stands relative to her own street, the street last looked along; null before one was.
@@ -68,6 +71,7 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
+	_stands = false
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
 	_place = null
@@ -113,7 +117,12 @@ func asks(frame: HintFrame) -> bool:
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false
+	_stands = true
 	_shown_direction = _direction
+
+## Overrides HintWatcher.cloud_down.
+func cloud_down() -> void:
+	_stands = false
 
 ## Whether she already crosses her own street, read from her own street's `HerPlace` and nothing else: between its two
 ## sidewalks (its carriageway or its stripes, whatever her heading: she gets there only by leaving her sidewalk toward
@@ -152,7 +161,7 @@ func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
 	var length := way.length() - from.distance_to(way.start())
 	if not _is_shut_by_a_body(street, length) or not street.is_a_way_across(_events, _crossings, 0.0, length):
 		return false
-	if _armed and _map.pavement_inward(tile) == Vector2i.ZERO:
+	if not _stands and _map.pavement_inward(tile) == Vector2i.ZERO:
 		_direction = street.way_across()
 	return true
 
@@ -164,7 +173,7 @@ func _her_way(frame: HintFrame) -> HerWay:
 ## of this kind stands: one that stands is about the street it went up on.
 func _look_along(frame: HintFrame) -> void:
 	var tile := _map.world_to_tile(frame.position())
-	if not _armed or _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
+	if _stands or _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
 		return
 	var way := HerWay.straight_on(_map, frame.position(), frame.heading())
 	var from := way.first_sidewalk(_map)

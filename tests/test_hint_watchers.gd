@@ -344,6 +344,7 @@ func run(t: TestRunner) -> void:
 	_test_the_zebra_neither_asks_nor_stays_while_she_uses_the_crosswalk(t)
 	_test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t)
 	_test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is_obsolete_crossing_from_it(t)
+	_test_cross_the_street_keeps_the_street_it_went_up_on_while_she_crosses_it_from_the_corner(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_the_way_to_the_park_points_the_routes_next_step_on_day_one_only(t)
@@ -751,6 +752,31 @@ func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is
 	t.check(not watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2.LEFT)), "and not headed back away from the street")
 	t.check(watcher.is_obsolete(_frame_at(Vector2i(x0 + 2, second_row + 2), 0.1, Vector2.DOWN)),
 			"on her own street's carriageway or stripes it is obsolete whatever her heading")
+	events.free()
+
+## **The thought that went up on a corner square is about the street ahead of her there, and stays about it**: crossing it as
+## the arrow says turns her along the side street's sidewalk, which is no longer the street the thought is about, and she
+## is crossing on every tick of it, asked again or not.
+func _test_cross_the_street_keeps_the_street_it_went_up_on_while_she_crosses_it_from_the_corner(t: TestRunner) -> void:
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var map := _Ground.new()
+	var box := Lattices.game().box_size()
+	_lay_a_street(map, corner, false)
+	_lay_a_street(map, corner + Vector2i(0, box.y), true)
+	var her := corner + Vector2i(0, Lattices.across().road_end())
+	map.lay(her + Vector2i(Lattices.up().road_end() - 1, 0), GameEnums.TileType.CROSSING)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(corner + Vector2i(1, box.y + 1), Vector2i.ONE)).get_center(), _shutting_a_sidewalk())
+	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
+	t.check(map.pavement_inward(her) == Vector2i.ZERO, "she stands on the corner square")
+	t.check(watcher.asks(_frame_at(her, 0.1, Vector2.DOWN)), "facing the street a body shuts, on the corner before it, it asks")
+	watcher.shown()
+	for tick in 3:
+		watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT))
+		t.check(watcher.is_obsolete(_frame_at(her, 0.1, Vector2.RIGHT)), "crossing it as the arrow says, she does what it asks (tick %d)" % tick)
+	watcher.cloud_down()
+	watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT))
+	t.check(not watcher.is_obsolete(_frame_at(her, 0.1, Vector2.RIGHT)), "with no cloud up, the street she faces is hers again")
 	events.free()
 
 ## **Going the wrong way is answered with the turn-around and never with the crosswalk**
