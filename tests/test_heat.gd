@@ -644,7 +644,7 @@ func _test_a_taking_van_stops_only_where_a_passer_by_is_in_reach(t: TestRunner) 
 	# The same van, nobody in reach until it is well past where it stopped: still within its notice, in
 	# her view and clear of her, it stops on the frame the crowd first has somebody.
 	var late := _drive_a_van_past_her(t, van, man, in_reach, 40.0, stop_x + 30.0)
-	t.check(late >= stop_x + 30.0 and late < stop_x + 30.0 + 1.0,
+	t.check(late >= stop_x + 30.0 and late < stop_x + 30.0 + van.speed() * STEP,
 			"it stops on the first frame somebody is in reach once the rest holds (%.1f, asked at %.1f)"
 			% [late, stop_x + 30.0])
 	var hunting := Shipped.rows().heated(van, Tuning.RESISTANCE_GOAL)

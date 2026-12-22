@@ -1514,20 +1514,21 @@ nought seconds:
 
 | she | outcome | cost |
 | --- | --- | ---: |
-| turns and runs at the lunge | it gives up once she has gained for 0.35s, 81px at the closest | 1.1s of running, **15 points** |
-| dithers 0.1s, then runs | it gives up, 46px at the closest | 1.0s, 14 points |
-| dithers 0.2s or more | caught | the day |
+| turns and runs at the lunge | it gives up, 94px at the closest | 1.15s of running, **16 points** |
+| dithers 0.1s, then runs | it gives up, 59px at the closest | 1.0s, 14 points |
+| dithers 0.2s, then runs | it gives up, 29px at the closest | 0.9s, 13 points |
+| dithers 0.25s or more | caught | the day |
 | walks away | caught | the day |
 | stands still | caught | the day |
 
 **The price of the answer is flat, and that is the design**: running from a thing that follows costs
-about a seventh of the meter, and hesitating costs the day. What reacting sooner buys is margin — 81px
-against 46 — rather than a discount.
+about a seventh of the meter, and hesitating costs the day. What reacting sooner buys is margin — 94px
+against 59 — rather than a discount.
 
-**The open question is the window at the lunge**, which the table puts between 0.15s and 0.2s. She is
+**The open question is the window at the lunge**, which the table puts between 0.2s and 0.25s. She is
 walking *into* the thing at that instant, so the gap closes at its chase speed plus `WALK_SPEED` and the
 stand-off is worth about a third of the `PURSUIT_REACTION` it was bought with; reversing a walk into
-a run costs another 0.37s on top. A player answers during the **telegraph**, where the dog is
+a run costs another 0.28s on top. A player answers during the **telegraph**, where the dog is
 visible and closing for two and a half seconds, so the lunge is the worst case rather than the
 expected one — but the worst case is what a contract is for. Widening it means widening the
 stand-off, and a stand-off much past 180px is a dog that visibly reverses away from her through its
@@ -2112,7 +2113,7 @@ of it, another comes up from the foot `EventCatalogue.FINALE_PURSUER_RESPAWN_SEC
 as she is in the building. The answer is the one the row is built around — step through the
 nearest corridor door and let him pass. **A place sets him off** *(minty-dolphin #852, the player:
 "The stair guard can become a charger that is triggered by a location if necessary")*: he is not in
-the world until she comes within 420px of the foot of the shaft *(inbox #764 in minty-lemur, inbox
+the world until she comes within 426px of the foot of the shaft *(inbox #764 in minty-lemur, inbox
 #782 in minty-lemur)*, and walking into that place puts his badge up and brings him there on the same
 tick, already running, with no warning clock *(inbox #788 in minty-lemur, the player: "No delay, as
 on main")*; inside the place already when he may come, his badge is up alone for a second first.

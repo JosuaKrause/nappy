@@ -576,7 +576,7 @@ func sets_off_within() -> float:
 
 ## **Whether walking into its place may set it off at once** (`as_set_off_at_once()`): a thing
 ## that comes at her from there, where its set-off distance alone, with no badge up first, keeps it
-## as far from her as its warning owes (`minimum_telegraph()`), as the masked man's 420px does
+## as far from her as its warning owes (`minimum_telegraph()`), as the masked man's 426px does
 ## against his catch — the same reckoning `warning_time()` holds the copy to. **A thing that stands
 ## where it comes is warned for its own `warned_for()` whichever way she came in** (the escape
 ## city's explosion): it comes all at once, with no approach for her to watch, so the badge before

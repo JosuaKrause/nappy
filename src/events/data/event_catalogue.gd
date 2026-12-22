@@ -179,12 +179,12 @@ const MASKED_PURSUER_CATCH := 23.5
 ## **Measured on the building and not worked out**: who gets through is decided by the shaft's geometry and by how
 ## fast he is beside her walk and her run (`Tuning.PURSUER_SPEED`, halfway between them), so it does not grow with
 ## her speed; what her speed changes is how far the two of them come in one physics tick, the only moment the
-## place, his step and the catch are looked at. From 418 to 421px every line comes out as above
+## place, his step and the catch are looked at. From 425 to 432px every line comes out as above
 ## (`tests/test_interior_masked_man.gd` walks them all on her real body): nearer than that the walker down-left
-## gets away, and further off a runner turning plain left on the row below the head tread, having walked until
-## he ran, is caught. At 420 that runner clears him by 7.7px. **A change of any of the three speeds, of the tick or of
-## the stairs measures it again.**
-const MASKED_PURSUER_SET_OFF_WITHIN := 420.0
+## gets away, and further off the walker plain left from the same tile is caught. At 426 the tightest runner clears
+## him by 13.6px. **A change of any of the three speeds, of how quickly she gets up to them, of the tick or of the
+## stairs measures it again.**
+const MASKED_PURSUER_SET_OFF_WITHIN := 426.0
 ## `mast.svg` is thinner than a person: a pole, not a body to edge past. Solid enough that she
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0

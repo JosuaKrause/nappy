@@ -132,10 +132,11 @@ func _answer_rig(def: EventDef, reaction: float) -> Dictionary:
 	var speed := -Tuning.WALK_SPEED
 	var elapsed := 0.0
 	var since_the_lunge := INF
-	var result := {"caught": false, "closest": INF, "running": 0.0}
+	var result := {"caught": false, "closest": INF, "running": 0.0, "lunged_at": INF}
 	while elapsed < 14.0 and not instance.is_on_its_way_out() and not result["caught"]:
 		if not instance.is_telegraphing() and not instance.is_waiting() and since_the_lunge == INF:
 			since_the_lunge = 0.0
+			result["lunged_at"] = elapsed
 		var wanted := -Tuning.WALK_SPEED
 		if since_the_lunge != INF and since_the_lunge >= reaction:
 			wanted = Tuning.RUN_SPEED
@@ -387,10 +388,12 @@ func _test_the_answer_is_priced_by_how_soon_it_is_given(t: TestRunner) -> void:
 				"and answering it clears the %.0fpx that ends the day by %.0fpx"
 				% [def.core_within(), at_once["closest"] - def.core_within()])
 
-		# The price is the about-turn plus being visibly outrun, and nothing else. A chase that ran
-		# its clock however well it was played would cost `PURSUIT_TIME` here instead.
+		# The price is the about-turn plus being visibly outrun, or what is left of the notice it gives up no
+		# sooner than (`Tuning.PURSUIT_MIN_NOTICE` from when it is made) where that is longer, and nothing else. A
+		# chase that ran its clock however well it was played would cost `PURSUIT_TIME` here instead.
 		var turn := (Tuning.WALK_SPEED + Tuning.RUN_SPEED) / Tuning.ACCELERATION
-		t.check(at_once["running"] < Tuning.PURSUIT_SHAKEN_OFF + turn + 0.5,
+		t.check(at_once["running"] < maxf(Tuning.PURSUIT_SHAKEN_OFF + turn,
+				Tuning.PURSUIT_MIN_NOTICE - at_once["lunged_at"]),
 				"and it costs %.1fs of running rather than the %.1fs chase"
 				% [at_once["running"], def.lasts_for()])
 		t.check(at_once["running"] * Baby.EXCITEMENT_FROM_RUNNING < Tuning.METER_MAX * 0.3,
