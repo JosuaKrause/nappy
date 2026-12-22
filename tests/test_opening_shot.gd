@@ -12,7 +12,9 @@ const FakeDoorOpening := preload("res://tests/fake_door_opening.gd")
 
 func run(t: TestRunner) -> void:
 	_test_the_line_runs_from_the_park_back_along_the_route(t)
+	_test_the_camera_comes_to_her_door_along_its_street_and_turns_without_a_jerk(t)
 	await _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t)
+	_test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
 	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
@@ -33,12 +35,57 @@ func _centre(junction: Vector2i) -> Vector2:
 
 func _test_the_line_runs_from_the_park_back_along_the_route(t: TestRunner) -> void:
 	var line := OpeningShot.line_for(_route(), Lattices.game())
-	t.check(line.size() == 4, "the park and three junctions, short of her view (%d)" % line.size())
+	t.check(line.size() == 5, "the park, the street beside it and three junctions, short of her view (%d)" % line.size())
 	var park := Lattices.game().grid().rect_of(Lattices.game().block_rect(Vector2i(3, 3))).get_center()
 	t.check(line[0] == park, "it starts on the park's block")
-	t.check(line[1] == _centre(Vector2i(3, 3)) and line[2] == _centre(Vector2i(2, 3))
-			and line[3] == _centre(Vector2i(2, 2)),
+	t.check(line[2] == _centre(Vector2i(3, 3)) and line[3] == _centre(Vector2i(2, 3))
+			and line[4] == _centre(Vector2i(2, 2)),
 			"then the junctions from the route's far end back to where it leaves the doorstep's street")
+	t.check(_diagonal_legs(line) == 0 and line[1].distance_to(line[2]) > 0.0,
+			"and every leg of it runs along one axis, the one out of the park too (%s)" % [line])
+
+func _diagonal_legs(line: Array[Vector2]) -> int:
+	var found := 0
+	for i in range(1, line.size()):
+		var leg := (line[i] - line[i - 1]).abs()
+		found += int(minf(leg.x, leg.y) > 0.01)
+	return found
+
+## **The camera goes along her street until it is level with her door, then straight to it** (inbox #2579),
+## and takes each corner as a turn: read off where the shot says its camera is on every tick of its way, it
+## moves along one axis but for the corners, never turns by more than a few degrees between two ticks, and
+## keeps its pace through them.
+func _test_the_camera_comes_to_her_door_along_its_street_and_turns_without_a_jerk(t: TestRunner) -> void:
+	var hers := _her_camera(t, Vector2(1500.0, 700.0), Vector2.ZERO)
+	var shot := _shot(t)
+	var door := _door(t)
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.0, 900.0)]
+	shot.begin(hers, line, door)
+	var step := 1.0 / float(Engine.physics_ticks_per_second)
+	var places: Array[Vector2] = []
+	var at := OpeningShot.REST_SECONDS
+	while at < shot.arrives_at() - step:
+		places.append(shot.camera_point_at(at))
+		at += step
+	var along_no_axis := 0
+	var sharpest := 0.0
+	var slowest := INF
+	for i in range(1, places.size()):
+		var moved := places[i] - places[i - 1]
+		slowest = minf(slowest, moved.length())
+		along_no_axis += int(minf(absf(moved.x), absf(moved.y)) > 0.01)
+		if i > 1:
+			sharpest = maxf(sharpest, absf(moved.angle_to(places[i - 1] - places[i - 2])))
+	var in_a_corner := PI * 0.5 * OpeningShot.CORNER_RADIUS / OpeningShot.TRAVEL_SPEED / step
+	t.check(along_no_axis > 0 and float(along_no_axis) <= 2.0 * (in_a_corner + 2.0),
+			"it moves along one axis but in its two corners (%d of %d ticks)" % [along_no_axis, places.size()])
+	t.check(rad_to_deg(sharpest) < 20.0, "no two ticks turn it sharply (%.0f degrees)" % rad_to_deg(sharpest))
+	t.check(slowest > OpeningShot.TRAVEL_SPEED * step * 0.98, "and it keeps its pace through them (%.1f px a tick)" % slowest)
+	t.check(absf(places[places.size() - 1].x - 1500.0) < 0.01,
+			"it comes to her door straight up or down, level with it (%s)" % places[places.size() - 1])
+	shot.free()
+	door.free()
+	hers.free()
 
 ## A camera standing for hers, in the tree and current, standing at `at` and looking `lead` ahead
 ## of it, as hers looks ahead of her once she has walked on, its screen centre worked out. With the look-ahead, where it stands and what it shows are two
@@ -95,19 +142,21 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.9):
 		await t.get_tree().physics_frame
 	t.check(view.global_position == line[0], "it rests on the park before it moves")
-	# Halfway through the way: half of the line from the park through (600, 0) to her view.
-	var whole := line[0].distance_to(line[1]) + line[1].distance_to(her_view)
-	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.1 + OpeningShot.TRAVEL_SECONDS * 0.5):
+	# Halfway through the way: along the street to level with her view, then down to it.
+	var level := Vector2(her_view.x, line[0].y)
+	var whole := line[0].distance_to(level) + level.distance_to(her_view)
+	var way_seconds := shot.arrives_at() - OpeningShot.REST_SECONDS
+	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.1 + way_seconds * 0.5):
 		await t.get_tree().physics_frame
 	var halfway := view.global_position
-	var expected := line[0].lerp(line[1], whole * 0.5 / line[0].distance_to(line[1])) \
-			if whole * 0.5 <= line[0].distance_to(line[1]) \
-			else line[1].move_toward(her_view, whole * 0.5 - line[0].distance_to(line[1]))
-	t.check(halfway.distance_to(expected) < 30.0,
+	var expected := line[0].move_toward(level, whole * 0.5) if whole * 0.5 <= line[0].distance_to(level) \
+			else level.move_toward(her_view, whole * 0.5 - line[0].distance_to(level))
+	# The corner is cut by its arc, so it is a little further on than the line says.
+	t.check(halfway.distance_to(expected) < 60.0,
 			"halfway through the way it is halfway along the line (%s, not %s)" % [halfway, expected])
 	t.check(ended.is_empty() and shot.is_running() and door.times_begun() == 0,
 			"and the shot is still running, the door untouched")
-	for _tick in _ticks(OpeningShot.TRAVEL_SECONDS * 0.5 + 0.05):
+	for _tick in _ticks(way_seconds * 0.5 + 0.05):
 		await t.get_tree().physics_frame
 	t.check(door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
 			"at the end of the way the door's opening begins, once, and the view holds on it, she not yet out")
@@ -125,6 +174,29 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	door.say_it_has_shut()
 	t.check(closed.size() == 1, "it says it is done once the door has shut, once")
 	shot.free()
+	door.free()
+	hers.free()
+
+## **The rest begins when the picture is whole, and the way back has one speed** (inbox #2355 in woolly-elk,
+## inbox #2493 in mossy-lark): a shot put up under a fade holds still for the fade and the whole rest after
+## it, and of two ways the one twice as long takes twice as long.
+func _test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t: TestRunner) -> void:
+	var fade := 1.2
+	var hers := _her_camera(t, Vector2(4000.0, 0.0), Vector2.ZERO)
+	var door := _door(t)
+	var seconds: Array[float] = []
+	for from: float in [2000.0, 0.0]:
+		var shot := _shot(t)
+		var line: Array[Vector2] = [Vector2(from, 0.0)]
+		shot.begin(hers, line, door, fade)
+		t.check(shot.camera_point_at(fade + OpeningShot.REST_SECONDS) == line[0]
+				and shot.camera_point_at(fade + OpeningShot.REST_SECONDS + 0.1) != line[0],
+				"the camera holds still through the fade and the rest after it, then moves")
+		seconds.append(shot.arrives_at() - fade - OpeningShot.REST_SECONDS)
+		shot.free()
+		hers.make_current()
+	t.check(absf(seconds[1] - 2.0 * seconds[0]) < 0.01,
+			"a way twice as long takes twice as long (%.2f s and %.2f s)" % [seconds[0], seconds[1]])
 	door.free()
 	hers.free()
 
@@ -155,8 +227,7 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	shot.begin(hers, line, door)
 	var last := Vector2.INF
 	var held_ticks := 0
-	var limit := _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
-			+ DoorOpening.OPEN_SECONDS + 1.0)
+	var limit := _ticks(shot.arrives_at() + DoorOpening.OPEN_SECONDS + 1.0)
 	while ended.is_empty() and limit > 0:
 		limit -= 1
 		var view := shot.camera()
@@ -194,7 +265,7 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	shot.begin(hers, line, door)
 	shot.keep_cars_off(picture)
 	var first_ticks := patches.size()
-	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS) + 2:
+	for _tick in _ticks(shot.arrives_at()) + 2:
 		await t.get_tree().physics_frame
 	door.say_seconds_left(0.0)
 	await t.get_tree().physics_frame
@@ -208,7 +279,7 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	for i in range(1, reaches.size()):
 		shrinking = shrinking and reaches[i] <= reaches[i - 1]
 	t.check(shrinking, "no patch reaches further than the one before it")
-	var span := OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS + DoorOpening.OPEN_SECONDS
+	var span := shot.arrives_at() + DoorOpening.OPEN_SECONDS
 	t.check(absf(reaches[0] - (Tuning.CAR_SPEED.y * span + OpeningShot.CAR_PATCH_ROOM)) <= 1.0,
 			"the first reaches the fastest car's whole way and the margin from the picture (%.0f px)" % reaches[0])
 	var last := reaches[reaches.size() - 1]
@@ -273,15 +344,15 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
 	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
-	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS * 0.3):
+	for _tick in _ticks(shot.arrives_at() * 0.6):
 		await t.get_tree().physics_frame
 	var held := _press_key()
 	held.echo = true
 	t.get_viewport().push_input(held)
 	t.check(ended.is_empty() and door.times_begun() == 0, "a held key's echo is not a skip")
 	t.get_viewport().push_input(_press_key())
-	t.check(ended == [true] and not shot.is_running(),
-			"a press mid-way opens her door and ends it at once, her door begun as she steps out")
+	t.check(ended == [true] and not shot.is_running() and not shot.has_arrived(),
+			"a press mid-way opens her door and ends it at once, short of its way, her door begun as she steps out")
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")

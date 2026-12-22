@@ -28,8 +28,8 @@ func run(t: TestRunner) -> void:
 
 ## **A seating's rolls are drawn along the stretch of each street the rolled car is in the view from at
 ## the second it is seated for** (`CrowdField.seat_within()`), not along the whole box: every place in
-## the stretch, driven on for that long, is in the view, whichever way the car drives. The box is whole
-## again once the seating ends; the streets the roll draws from are the box's own throughout.
+## the stretch, driven on for that long, is in the view, whichever way the car drives; and the street is
+## one that crosses the view (`placement_corridors()`). The box is whole again once the seating ends.
 func _test_a_seating_narrows_the_roll_to_what_reaches_the_view(t: TestRunner, map: CityMap) -> void:
 	var centre := map.world_size() * 0.5
 	var field := CrowdField.new(map, centre)
@@ -45,9 +45,19 @@ func _test_a_seating_narrows_the_roll_to_what_reaches_the_view(t: TestRunner, ma
 				"a car seated at either end of its stretch, driving %.0f px/s, is at the view's edge %.0f s on (%s)"
 				% [velocity, lead, along])
 	t.check(field.along_bounds(true) == box_along, "a recycle's bounds are the box's all the while")
-	t.check(field.corridor_range(true) == box_across,
-			"the streets a seating draws from are the box's own (%s)" % field.corridor_range(true))
+	t.check(field.corridor_range(true) == box_across, "and so are its streets (%s)" % field.corridor_range(true))
+	for vertical: bool in [true, false]:
+		var drawn := field.placement_corridors(vertical)
+		var street := map.lattice().streets(vertical)
+		var from := view.position.x if vertical else view.position.y
+		var to := view.end.x if vertical else view.end.y
+		var outside := 0
+		for corridor in range(drawn.x, drawn.y + 1):
+			outside += int(street.end_px(corridor) <= from or street.start_px(corridor) > to)
+		t.check(outside == 0 or drawn == field.corridor_range(vertical),
+				"a seating draws from the streets that cross the view (%s)" % drawn)
 	field.end_seating()
+	t.check(field.placement_corridors(true) == box_across, "the box's streets are a placement's again too")
 	t.check(field.placement_bounds(true, speed) == box_along,
 			"the whole box is a placement's again once the seating ends")
 

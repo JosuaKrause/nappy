@@ -1588,7 +1588,9 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	shot.closed.connect(shot.queue_free)
 	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
 	# door's foot, centred on where she appears, and her view does not slide once she is shown.
-	shot.begin(_player.camera(), line, _the_door_opening())
+	# The rest is counted from the picture's being whole, so a shot put up under the fade's black waits for it.
+	shot.begin(_player.camera(), line, _the_door_opening(),
+			MorningFadeClock.IN_SECONDS if is_instance_valid(_morning_fade) else 0.0)
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
@@ -1597,6 +1599,14 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
 		# that has left them. Every other car drives the pan.
 		crowd.use_focus(shot.focus())
+		# Nobody walks where she comes out: the crowd goes round the sidewalk below her door until the door
+		# has shut behind her.
+		var door_way := shot.get_instance_id()
+		_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
+		shot.closed.connect(_city.map().release_obstruction.bind(door_way))
+		var walkers := RandomNumberGenerator.new()
+		walkers.seed = hash("opening_shot_walkers:%d" % _city.map().city_seed())
+		crowd.seat_walkers_for_the_shot(walkers)
 		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
 		var pan_cars := RandomNumberGenerator.new()
 		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
@@ -1643,6 +1653,12 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		# crowd's radius reaches past the screen) they would drive into her first picture.
 		crowd.let_go_of_the_shot_cars()
 		crowd.hold_new_cars()
+		crowd.let_go_of_the_shot_walkers()
+		if not shot.has_arrived():
+			# Cut to her door from somewhere on the way: the box goes there with the view, and the street
+			# in her first picture has its people.
+			crowd.use_focus(StrollerFocus.new(_player))
+			crowd.place_the_walkers_anew()
 	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
 	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
 	# travel has left the scenery round her door to the view it moved through, which a frame drawn
