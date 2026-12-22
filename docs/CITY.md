@@ -3221,9 +3221,11 @@ Top-down camera with a fake vertical extrusion:
   - **Behind** the building the roof's reach over the sidewalk (16 px, "A roof reaches a little over the sidewalk"
     above) covers the lowest part of whoever stands near the lot. With her body against the building her feet are
     8px from the lot, so her shoes, her shins and the pram's wheels are behind the roof, and her face, the hood
-    and every mark over her are not. The middle of the lane along the buildings is 18px from the lot, so whoever
-    walks on it is whole but for what is drawn below the feet. Where the roof does not reach, over an alley or a
-    court, nothing is covered: a picture rises north from its feet, away from the lot.
+    and every mark over her are not. The crowd's pedestrians on the lane along the buildings walk 10px from the
+    lot, so their shoes and shins are behind it too. The middle of that tile is 18px from the lot, so whoever
+    stands or walks there, an event placed on that lane or a precinct's walker, is whole but for what is drawn
+    below the feet. Where the roof does not reach, over an alley or a court, nothing is covered: a picture rises
+    north from its feet, away from the lot.
   - **In front** of the wall, with the feet south of the south edge, whoever is drawn is over the
     wall and the roof, so a figure taller than the wall keeps its head, down to the lowest
     building there is (one row of wall, 32px).

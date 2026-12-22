@@ -30,6 +30,12 @@ reach's in both. The night's light is set to dusk by the rig. The census is fift
   along the buildings and, for one that moves, as near as its body comes. A row that never stands on that lane does
   not reach its line: a car, a crater, a scene that closes a whole street.
 
+**Two of the counts are low.** "At the edge" in `rows.txt` takes a mover to come no nearer the lot than its own
+body's reach, which nothing in the game holds it to: running along the building at her, the charging dog comes
+within 8.8 px of the lot and loses about 7 of its 22 px, not 3 (measured by the review of pull request #2537), and
+other rows that come at her can lose a few px more than their line says. And a walker's box ends at the feet, so
+the shares of the crowd's people leave out the striding shoe, up to 7 px more.
+
 ## Commands
 
 Source revision `b16dd7fc7c101bc0e5fe8e961af7a9863df47111`, which stands on pull request #2511
