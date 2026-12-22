@@ -100,12 +100,6 @@ func is_beside_a_crosswalk(vertical: bool) -> bool:
 	var word := _told()
 	return word._wish != null and word._wish.beside(vertical) != Vector2.INF
 
-## Where her pram's own body is (`Stroller.PRAM_BODY_RADIUS`, on her circumference along her
-## facing), or `Vector2.INF` with no pram: nowhere, or the escape's carrying.
-func pram_at() -> Vector2:
-	var word := _told()
-	return word._pram_at
-
 ## The ground she stands on, her pram's with it, which a vehicle must not touch (`VehicleTouch`); null for nowhere.
 func ground() -> HerGround:
 	var word := _told()

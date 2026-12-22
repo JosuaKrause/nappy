@@ -767,7 +767,7 @@ func _tell_them_where_she_is() -> void:
 	# (`WhereSheIs.is_held_at_a_door()`).
 	var held := door_holding_her_at(world.player().global_position) != null
 	# Her pram's own body, on her circumference along her facing — what a car that drives keeps clear
-	# of as well as her (`WhereSheIs.pram_at()`). None while she carries the baby.
+	# of as well as her (`WhereSheIs.ground()`). None while she carries the baby.
 	var pram := Vector2.INF
 	if stroller != null and not stroller.is_carrying():
 		pram = stroller.global_position + stroller.facing_direction() * Tuning.PLAYER_BODY_RADIUS
