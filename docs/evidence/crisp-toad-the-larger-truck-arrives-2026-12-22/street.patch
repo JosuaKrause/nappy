@@ -1,0 +1,27 @@
+diff --git a/src/events/simulation/event_spawner.gd b/src/events/simulation/event_spawner.gd
+index 97e136e22..16f7bd92b 100644
+--- a/src/events/simulation/event_spawner.gd
++++ b/src/events/simulation/event_spawner.gd
+@@ -398,6 +398,8 @@ func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
+ ## sight is summoned again (`PendingWarning.when_withdrawn()`).
+ func _summon_the_sighted_row(source: EventDef, at: Vector2,
+ 		sighted_by: EventPlan = null) -> bool:
++	if OS.has_environment("RIG_STREET"):
++		return true
+ 	var summoned := world.rows().by_id(source.calls_in())
+ 	if not summoned:
+ 		push_error("event '%s' summons unknown '%s' on sight" % [source.id(), source.calls_in()])
+diff --git a/src/main.gd b/src/main.gd
+index 3468e64e4..ee7d0609d 100644
+--- a/src/main.gd
++++ b/src/main.gd
+@@ -2852,6 +2852,9 @@ func _process(delta: float) -> void:
+ 		drawn.process_player(_player, delta)
+ 	if _city and _flow.spec().runs_the_daylight_down():
+ 		_city.set_daylight(_day.fraction_remaining())
++	if OS.has_environment("RIG_STREET"):
++		_city.set_daylight(1.0)
++		_hud.visible = false
+ 	_hud.set_home_guidance(_flow.spec().goal_kind() == DaySpec.Goal.HOME
+ 			and _day.phase() == GameEnums.DayPhase.RETURNING,
+ 			_city.map().home_world_position() if _city else Vector2.ZERO)
