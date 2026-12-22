@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_leaving_turns_away_and_never_vanishes_beside_her(t)
 	_test_it_gives_way_at_a_zebra_she_waits_at(t)
 	_test_it_goes_on_past_somebody_who_does_not_want_to_cross(t)
+	_test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
 	_test_the_box_it_holds_at_is_the_crossing_streets(t)
@@ -776,6 +777,38 @@ func _test_it_goes_on_past_somebody_who_does_not_want_to_cross(t: TestRunner) ->
 				"it waits for her walking to the road" if wanting else "and drives on past her standing at the wall")
 		car.free()
 
+## **While it drives on past her at the curb of a crosswalk, a step off it is never into its strike**: whenever she runs
+## out, from the car a street off to the car beside her, it stands where it is.
+func _test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t: TestRunner) -> void:
+	var map: CityMap = StreetMap.full()
+	var zebra := StreetMap.a_zebra(map)
+	var across := Lattices.across()
+	var curb := Vector2(zebra.x, across.start_px(across.index_at_px(zebra.y)) + across.sidewalk_px() - 2.0)
+	var close := 0
+	var struck: Array[int] = []
+	for after in range(0, 132, 6):
+		var wish := CrosswalkWish.new(map)
+		wish.follow(CrosswalkWish.HOLDS_SECONDS, curb, Vector2.ZERO)
+		var where := WhereSheIs.nowhere()
+		var car := _car(t, _patrol(), PackedVector2Array([zebra - Vector2(160.0, 0.0), zebra + Vector2(400.0, 0.0)]),
+				map, where)
+		var her := curb
+		for i in after + ceili(across.road_px() / Tuning.RUN_SPEED / STEP):
+			var out := i >= after
+			if i == after:
+				var ahead := her.x - car.global_position.x
+				close += int(ahead > 0.0 and ahead < 90.0)
+			if out:
+				her.y += Tuning.RUN_SPEED * STEP
+			wish.follow(STEP, her, Vector2(0.0, Tuning.RUN_SPEED) if out else Vector2.ZERO)
+			where.tell(her, Vector2.INF, null, out, true, false, wish)
+			car.step(STEP)
+			if car.is_lethal_at(her):
+				struck.append(after)
+				break
+		car.free()
+	t.check(struck.is_empty(), "it strikes her on no step off the curb (ticks %s)" % [struck])
+	t.check(close >= 3, "she stepped out close in front of it (%d times)" % close)
 
 ## Driving east at the main road, it stops short of the junction on a red light and goes on green.
 func _test_it_stops_at_a_red_light(t: TestRunner) -> void:

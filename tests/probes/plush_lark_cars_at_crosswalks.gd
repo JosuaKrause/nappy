@@ -11,7 +11,8 @@ extends RefCounted
 ## red light. A `STAND` line for each stand of `LONG` seconds or more that a red light does not explain.
 ##
 ## Run it with `tools/test.sh probes/plush_lark_cars_at_crosswalks.gd`; `CARS_ONLY=<place>` runs one place,
-## `CARS_SECONDS=<n>` another length and `CARS_DAYS=<n>` the first so many of the days.
+## `CARS_SECONDS=<n>` another length, `CARS_DAYS=<n>` the first so many of the days and `CARS_DAY=<n>` the one at that
+## place in the list, from 0.
 
 const WARMUP := 15.0
 const WINDOW := 180.0
@@ -20,7 +21,8 @@ const MOVED := 12.0
 const AT_PAINT := 110.0
 const STEP := 1.0 / 30.0
 ## A run's seed and the day.
-const DAYS: Array[Vector2i] = [Vector2i(4242, 1), Vector2i(90210, 5), Vector2i(31337, 1), Vector2i(1701, 9)]
+const DAYS: Array[Vector2i] = [Vector2i(4242, 1), Vector2i(90210, 5), Vector2i(31337, 1), Vector2i(1701, 9),
+		Vector2i(777, 3), Vector2i(5150, 7)]
 ## Where she is. `curb` is on the sidewalk tile at the end of a crosswalk and `back` the tile behind it; `s1` to `s5` that
 ## many tiles from the crosswalk along the same sidewalk, toward the middle of the block; `away` walks from the curb to
 ## five tiles off, again and again.
@@ -47,7 +49,10 @@ func run(t: TestRunner) -> void:
 	var window := float(OS.get_environment("CARS_SECONDS")) if OS.has_environment("CARS_SECONDS") else WINDOW
 	await PhysicsTicks.settle(t)
 	var days := int(OS.get_environment("CARS_DAYS")) if OS.has_environment("CARS_DAYS") else DAYS.size()
-	for which: Vector2i in DAYS.slice(0, days):
+	var all := DAYS.slice(0, days)
+	if OS.has_environment("CARS_DAY"):
+		all = [DAYS[int(OS.get_environment("CARS_DAY"))]]
+	for which: Vector2i in all:
 		for place in PLACES:
 			if only == "" or place in only.split(","):
 				await _watch(t, which, place, window)

@@ -694,7 +694,7 @@ car stopped wherever the curve ran out — with four times the room it needs, mo
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
 somewhere to stop.
 
-Four rules, and they are separable:
+Five rules, and they are separable:
 
 - **The target is the stop line**, `CAR_STOP_LINE_SETBACK` before the near edge of the zebra.
   Measured to the car's centre, so its nose ends up a few pixels clear of the paint.
@@ -708,12 +708,18 @@ Four rules, and they are separable:
   braking distance, this only ever fires for somebody who stepped up after the car had
   committed, never for a player already waiting — and there the horn is the contract rather
   than the brake.
-
 - **For a crosswalk on the far side of a junction it waits before the junction**
   (`Crowd._waits_for_her_past_the_box()`), as an event car does. Its line there lies inside the box, and
   one car standing in the box stops every street that meets in it, and then the junctions their queues
-  reach back to. Only one already in the box when she comes to cross stands there, for as long as she is
-  waited for.
+  reach back to. One already in the box goes on past
+  her while she only stands at the curb, and stops short of the paint when she steps out.
+- **In the traffic's turn a car passes her slowly enough to stop for her**
+  (`CarStrategy.pass_her_at_a_crosswalk()`): while she stands level with the crosswalk, no car goes by faster than
+  it can brake from before she could run into its lane. The lane beside her passes at a crawl of
+  about 28 px/s, the far one faster, and somebody against the wall slows nobody. **If she steps out in front of it, it stops where it is, on the paint too**,
+  and goes on once she is behind its middle or walks off beside it. A car that stands on the paint for a moment
+  is the lesser fault: the other way is a car that reaches her with no warning she could use. An event car
+  stops the same way for her step.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody
