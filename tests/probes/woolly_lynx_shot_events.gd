@@ -14,6 +14,10 @@ extends RefCounted
 ## A `WAY` line says what stands or walks on her way to the park (the doorstep's street and the route's streets,
 ## both sidewalks, and the boxes between them) and what beside it, each with its seconds in the picture.
 ##
+## **What appears or goes is counted through the hand-over**, the tick the figures all go and her own camera has
+## the view, a skip's too. A `HAND` line says how many figures went on it and how far the nearest one's picture
+## was outside hers, in px (below 0 it was in it), and the same of the dog walker.
+##
 ## `SHOT_SEEDS` is a comma list of seeds and ranges; `SHOT_DAY=<file>` writes the days there; `SHOT_OLD=1`
 ## takes the figures away as the shot begins, the picture without them. `SHOT_WAIT` is the physics ticks played
 ## before the title's press.
@@ -58,9 +62,12 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 	var last := Time.get_ticks_usec()
 	var tick := 0
 	var known: Dictionary[int, Rect2] = {}
-	while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
-		var view := Rect2(shot.camera().get_screen_center_position() - Tuning.VIEW_HALF_EXTENT,
-				Tuning.VIEW_HALF_EXTENT * 2.0)
+	var names: Dictionary[int, String] = {}
+	var her_camera := (main.find_children("*", "Stroller", true, false)[0] as Stroller).camera()
+	while true:
+		var handed_over := not is_instance_valid(shot) or not shot.is_running() or shot.camera() == null
+		var looks := her_camera if handed_over else shot.camera()
+		var view := Rect2(looks.get_screen_center_position() - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 		var now: Dictionary[int, Rect2] = {}
 		var standing: Array[EventInstance] = []
 		for child in entities.get_children():
@@ -69,6 +76,9 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 				continue
 			standing.append(figure)
 			now[figure.get_instance_id()] = figure.drawn_rect()
+			if handed_over:
+				continue
+			names[figure.get_instance_id()] = figure.row_id()
 			if view.intersects(figure.drawn_rect()):
 				var place := Boot.city(main).map().world_to_tile(figure.global_position)
 				var name := "%s#%d" % [figure.row_id(), figure.get_instance_id() % 100000]
@@ -78,7 +88,7 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 				else:
 					beside[name] = int(beside.get(name, 0)) + 1
 		for plan in _the_plans(events):
-			if plan.streaming_distance_from(view.get_center()) == INF or not view.has_point(plan.placed_at()):
+			if handed_over or plan.streaming_distance_from(view.get_center()) == INF or not view.has_point(plan.placed_at()):
 				continue
 			var key := "%s@%s%s" % [plan.row_id(), plan.placed_at(), " world" if plan.is_in_the_world() else ""]
 			planned[key] = plan.row_id()
@@ -90,11 +100,14 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 				appeared += int(not known.has(id) and view.intersects(now[id]) and now[id].has_area())
 			for id in known:
 				vanished += int(not now.has(id) and view.intersects(known[id]) and known[id].has_area())
+		if handed_over:
+			_tell_what_went(seed_value, view, known, now, names)
+			break
 		known = now
 		tick += 1
 		if OS.has_environment("SHOT_SKIP") and tick == int(OS.get_environment("SHOT_SKIP")):
 			await Boot.skip_the_opening_shot(main)
-			break
+			continue
 		await t.get_tree().physics_frame
 		var at := Time.get_ticks_usec()
 		frames.append(float(at - last) / 1000.0)
@@ -116,6 +129,28 @@ func _measure(t: TestRunner, seed_value: int) -> void:
 		_write_the_day(OS.get_environment("SHOT_DAY"), seed_value, events)
 	booted.free_all()
 	seat.end()
+
+## The `HAND` line: of the figures in `known` that are not in `now`, how many, and how far outside `view` the
+## picture of the nearest was, and the dog walker's.
+func _tell_what_went(seed_value: int, view: Rect2, known: Dictionary[int, Rect2], now: Dictionary[int, Rect2],
+		names: Dictionary[int, String]) -> void:
+	var went := 0
+	var nearest := INF
+	var nearest_row := "none"
+	var dog_walker := INF
+	for id in known:
+		if now.has(id):
+			continue
+		went += 1
+		var picture := known[id]
+		var outside := maxf(maxf(picture.position.x - view.end.x, view.position.x - picture.end.x),
+				maxf(picture.position.y - view.end.y, view.position.y - picture.end.y))
+		if outside < nearest:
+			nearest = outside
+			nearest_row = names[id]
+		if names[id] == "dog_walker":
+			dog_walker = minf(dog_walker, outside)
+	print("HAND %d went %d nearest %s %.0f dog_walker %.0f" % [seed_value, went, nearest_row, nearest, dog_walker])
 
 ## The day's plans, and the rows of the units worked out and not drawn.
 func _the_plans(events: EventManager) -> Array[EventPlan]:
