@@ -1,0 +1,123 @@
+"""Cuts out of the pictures of `doors.py` what a door on its way changes, and counts what that costs.
+
+    uv run python patches.py --renders DIR --out DIR
+
+`--renders` holds one folder a vehicle, each what `doors.py` wrote there, and `fire_truck_manned` with two men in front.
+A patch is laid over the finished picture of the shut vehicle, wheels and all, and gives the vehicle with its door on its way, so
+the game holds the vehicle once and beside it only the doors. Every door has one canvas for all its pictures.
+
+`doors.json` says for each heading and door where the patch's upper left corner is from that of the shut vehicle's
+picture, and how wide and high it is, and `counted.json` the pictures, their area, and how far a patched vehicle is from the one rendered whole.
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+NEAR = {"east": "right", "west": "left"}
+# Heading across, where along the picture one door of a side ends and the next starts, from the vehicle's middle.
+BETWEEN = 48
+NOTICED = 1.5  # in 255ths: less is the rounding of two renders
+
+
+def opened(path: Path) -> np.ndarray:
+    with Image.open(path) as picture:
+        return np.asarray(picture.convert("RGBA"), dtype=np.float64)
+
+
+def bare(picture: np.ndarray) -> np.ndarray:
+    """The picture as light and cover, which is what can be compared where a pixel is half empty."""
+    alpha = picture[..., 3:] / 255.0
+    return np.dstack([picture[..., :3] * alpha, picture[..., 3:]])
+
+
+def over(low: np.ndarray, high: np.ndarray) -> np.ndarray:
+    """One picture laid over another, both bare."""
+    return high + low * (1.0 - high[..., 3:] / 255.0)
+
+
+def patch(shut: np.ndarray, on_its_way: np.ndarray) -> tuple[np.ndarray, int]:
+    """What laid over the shut vehicle gives the other picture, and in how many pixels nothing can: those of which less
+    is covered than before."""
+    a, b = bare(shut), bare(on_its_way)
+    changed = np.abs(a - b).max(axis=2) > NOTICED
+    before, after = a[..., 3] / 255.0, b[..., 3] / 255.0
+    share = np.where(before < 1.0, (after - before) / np.maximum(1e-9, 1.0 - before), 1.0)
+    share = np.where(after > 0.999, 1.0, np.clip(share, 0.0, 1.0)) * changed
+    light = b[..., :3] - a[..., :3] * (1.0 - share[..., None])
+    color = np.where(share[..., None] > 0.0, light / np.maximum(1e-9, share[..., None]), 0.0)
+    made = np.dstack([np.clip(color, 0, 255), share * 255.0]).round()
+    return made, int((changed & (after < before - 0.01)).sum())
+
+
+def parts(way: str, sides: list[str], doors: list[str], width: int) -> list[tuple[str, str, slice]]:
+    """Which door each part of a picture shows, when two were open in one render."""
+    middle = width // 2
+    if way in NEAR:
+        if len(doors) == 1:
+            return [(sides[0], doors[0], slice(0, width))]
+        split = middle + (BETWEEN if way == "east" else -BETWEEN)
+        halves = slice(split, width), slice(0, split)
+        return [(sides[0], doors[0], halves[way == "west"]), (sides[0], doors[1], halves[way == "east"])]
+    if len(sides) == 1:
+        return [(sides[0], doors[0], slice(0, width))]
+    # Heading down the picture its left side is on the right.
+    right = "left" if way == "south" else "right"
+    return [(side, doors[0], slice(middle, width) if side == right else slice(0, middle)) for side in sides]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--renders", type=Path, required=True, help="the folder of the folders doors.py wrote")
+    parser.add_argument("--out", type=Path, required=True, help="the folder the patches go to")
+    options = parser.parse_args()
+    places: dict[str, dict[str, dict[str, list[int]]]] = {}
+    counted: dict[str, dict[str, float]] = {}
+    for folder in sorted(path for path in options.renders.iterdir() if (path / "whole.json").exists()):
+        called = folder.name
+        vehicle = called.removesuffix("_manned")
+        told = json.loads((folder / "whole.json").read_text(encoding="utf-8"))
+        found: dict[tuple[str, str], dict[int, np.ndarray]] = {}
+        lost, worst = 0, 0.0
+        for path in sorted(folder.glob(f"{vehicle}_*_*_*_[0-9].png")):
+            way, sides, doors, step = path.stem.removeprefix(f"{vehicle}_").split("_")
+            shut, on_its_way = opened(folder / f"{vehicle}_{way}.png"), opened(path)
+            made, less = patch(shut, on_its_way)
+            lost += less
+            worst = max(worst, float(np.abs(over(bare(shut), bare(made)) - bare(on_its_way)).max()))
+            for side, door, columns in parts(way, sides.split("-"), doors.split("-"), shut.shape[1]):
+                only = np.zeros_like(made)
+                only[:, columns] = made[:, columns]
+                found.setdefault((way, f"{side}_{door}"), {})[int(step)] = only
+        area = held = 0
+        (options.out / called).mkdir(parents=True, exist_ok=True)
+        for (way, door), pictures in found.items():
+            any_of = np.max([picture[..., 3] for picture in pictures.values()], axis=0) > 0.0
+            rows, columns = np.flatnonzero(any_of.any(axis=1)), np.flatnonzero(any_of.any(axis=0))
+            y0, y1, x0, x1 = int(rows[0]), int(rows[-1]) + 1, int(columns[0]), int(columns[-1]) + 1
+            placed = [x0 - told[way]["off"][0], y0, x1 - x0, y1 - y0]
+            places.setdefault(called, {}).setdefault(way, {})[door] = placed
+            for step, picture in pictures.items():
+                name = options.out / called / f"{vehicle}_{way}_{door}_{step}.png"
+                Image.fromarray(picture[y0:y1, x0:x1].astype(np.uint8), "RGBA").save(name, optimize=True)
+                area += (x1 - x0 + 2) * (y1 - y0 + 2)
+                held += 1
+        bytes_ = sum(path.stat().st_size for path in (options.out / called).glob("*.png"))
+        counted[called] = {
+            "pictures": held,
+            "pixels with a border of one": area,
+            "KiB in memory": round(area * 4 / 1024, 1),
+            "KiB on disk": round(bytes_ / 1024, 1),
+            "pixels no patch can give": lost,
+            "furthest from the whole render, of 255": round(worst, 1),
+        }
+        print(called, counted[called])
+    for name, data in (("doors.json", places), ("counted.json", counted)):
+        (options.out / name).write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

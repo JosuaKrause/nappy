@@ -1,0 +1,194 @@
+"""The firefighters' arrival with the door of the man who gets out on the viewer's side, and the police car letting its man out.
+
+    uv run python arrival.py --doors DIR --loops DIR --street DIR --men DIR --out DIR [--clip NAME]... [--still SECONDS]...
+
+Run from the root of the repository. The arrival is `arrival.py` of `crisp-toad-the-fire-in-the-new-fronts-2026-12-22`, run from
+there and changed in nothing: the house and its fire, the truck, the men, the hose and their ways are its own, and so are its
+options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens as the truck stands, he is there as it is
+open, and it shuts behind him; he stands clear of its leaf, and the man beside him, whom the truck hides, leaves with him, so
+that nobody is out and still in his seat. No other door opens.
+
+`--police DIR` writes `police-car.webp` instead: DIR holds the police car heading west as `police.py` rendered it. Its street
+is the same pictures of the running game, with the front the game draws.
+"""
+
+import importlib.util
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+FRONTS = HERE.parent / "crisp-toad-the-fire-in-the-new-fronts-2026-12-22" / "arrival.py"
+spec = importlib.util.spec_from_file_location("fronts", FRONTS)
+fronts = importlib.util.module_from_spec(spec)
+sys.modules["fronts"] = fronts
+spec.loader.exec_module(fronts)
+arrival = fronts.arrival
+
+# The rule (`VehicleDoor`): how long a door takes either way, and in how many pictures.
+TAKES, PICTURES = 0.6, 5
+OPENS, SHUTS = 0.2, 1.2  # the driver's door, in seconds after the truck stands
+OUT = OPENS + TAKES
+STANDS = -67.0  # where along the truck he stands, clear of the open leaf
+arrival.LAYOUT["arrival"]["second"]["after"] = arrival.LAYOUT["arrival"]["lead"]["after"] = OUT
+arrival.LAYOUT["arrival"]["second"]["way"][0][0] = STANDS
+
+
+def door(t, opens, shuts):
+    """Which picture of a door shows: 0 is shut, the last is open."""
+    if t < shuts:
+        return max(0, min(PICTURES, math.floor((t - opens) / TAKES * PICTURES + 1e-6)))
+    return max(0, PICTURES - math.floor((t - shuts) / TAKES * PICTURES + 1e-6) - 1)
+
+
+class Doors:
+    """The patches, each a piece laid over the shut vehicle."""
+
+    def __init__(self, folder):
+        self.folder = folder
+        self.places = json.loads((folder / "doors.json").read_text(encoding="utf-8"))
+
+    def laid(self, vehicle, called, way, which, step, corner, down):
+        if step == 0:
+            return []
+        x, y, _wide, _high = self.places[called][way][which]
+        picture = arrival.opened(self.folder / called / f"{vehicle}_{way}_{which}_{step}.png")
+        return [arrival.Laid(down, picture, corner[0] + x, corner[1] + y)]
+
+
+class Truck(arrival.Truck):
+    def __init__(self, doors):
+        super().__init__()
+        self.doors, self.since = doors, 0.0
+
+    def laid(self, away, manned):
+        made = super().laid(away, manned)
+        body, step = made[1], door(self.since, OPENS, SHUTS)
+        called = "fire_truck_manned" if manned else "fire_truck"
+        corner = body.x, made[2].y
+        return made + self.doors.laid("fire_truck", called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
+
+
+class Scene(arrival.Scene):
+    doors = None
+
+    def __init__(self, street, men):
+        super().__init__(street, men)
+        self.truck = Truck(self.doors)
+
+    def drawn(self, t):
+        self.truck.since = t - arrival.STOPS
+        return super().drawn(t)
+
+
+# ------------------------------------------------------------------------------ the police car ---
+
+MAN = Path("art/illustrated/policeman")
+FEET = (22, 43)  # the point his picture stands on
+CAR = {"stops": 1.6, "opens": 1.8, "shuts": 4.0, "back": 6.6, "in": 7.4, "leaves": 8.4, "ends": 10.0}
+FLANK, BY = 21.0, -4.0  # the car's side, and where along it he stands: behind the leaf's edge, from the car's middle
+RUN, STRIDE = 105.0, 56.0
+SPOT = (-BY, (FLANK + 9.0 + 1.0) * 0.643)
+VIEW = (175, 95, 465, 335)
+
+
+class PoliceCar:
+    def __init__(self, folder, doors):
+        self.doors = doors
+        self.wheels = [arrival.opened(folder / f"police_car_west_{n}.png") for n in range(3)]
+        self.shadow = arrival.opened(folder / "shadow/police_car_west.png")
+        report = json.loads((folder / "report.json").read_text(encoding="utf-8"))["shadow"]
+        self.middle, self.anchor = report["middle"]["west"], report["anchor"]
+
+    def laid(self, away, step):
+        shown = self.wheels[math.floor(-away / (math.tau * 9.1 / 15) + 1e-9) % 3]
+        corner = away - shown.width / 2, self.middle - shown.height
+        down = 13.0
+        return [
+            arrival.Laid(down - 1.0, self.shadow, away - self.anchor[0], self.middle - self.anchor[1], True),
+            arrival.Laid(down, shown, *corner),
+            *self.doors.laid("police_car", "police_car", "west", "left_front", step, corner, down),
+        ]
+
+
+def man(t):
+    """The policeman: at the door, his hand up for his second, his run down the street, and the way back."""
+    out, sets_off, back = CAR["opens"] + TAKES, CAR["opens"] + TAKES + 1.0, CAR["back"]
+    if t < out or t >= CAR["in"]:
+        return []
+    turns = (sets_off + back) / 2
+    if t < sets_off:
+        pose, (x, y) = ("stand_south" if t < out + 0.15 else "alert_south-west"), SPOT
+    elif t < back:
+        gone = (t - sets_off if t < turns else back - t) * RUN * 0.7071
+        x, y = SPOT[0] - gone, SPOT[1] + gone * 0.643
+        frame = math.floor((t - sets_off) * RUN / STRIDE * 8) % 8
+        pose = f"sprint_{'south-west' if t < turns else 'north-east'}_{frame}"
+    else:
+        pose, (x, y) = "stand_north", SPOT
+    cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{pose}.png")
+    return [
+        arrival.Laid(y - 0.5, cast, x - 35, y - 6, True),
+        arrival.Laid(y, arrival.opened(MAN / f"{pose}.png"), x - FEET[0], y - FEET[1]),
+    ]
+
+
+def police(options, doors):
+    """The clip of the police car: it drives up, its door opens, he is there, he runs, and all of it back."""
+    street, car = arrival.Street(options["--street"]), PoliceCar(options["--police"], doors)
+
+    def away(t):
+        if t < CAR["stops"]:
+            left = CAR["stops"] - t
+            return 74.0 * 0.4 + 74.0 * (left - 0.8) if left > 0.8 else 74.0 / 0.8 * left * left / 2
+        gone = max(0.0, t - CAR["leaves"])
+        return -(74.0 / 0.8 * gone * gone / 2 if gone < 0.8 else 74.0 * 0.4 + 74.0 * (gone - 0.8))
+
+    scene = object.__new__(arrival.Scene)
+    scene.street = street
+
+    def drawn(t):
+        step = door(t, CAR["opens"], CAR["shuts"]) if t < 5.5 else door(t, CAR["back"] - TAKES, CAR["in"] + 0.1)
+        him = man(t)
+        scene.truck = type("Car", (), {"laid": staticmethod(lambda _a, _b: car.laid(away(t), step) + him)})
+        scene.arrival = type("Nobody", (), {"things": staticmethod(lambda _since: [])})
+        return arrival.Scene.drawn(scene, t)
+
+    for t in options["--still"]:
+        arrival.ruled(drawn(t), VIEW, 3).save(options["--out"] / f"police-{t:05.2f}.png")
+    if options["--still"]:
+        return
+    frames = [arrival.cut(drawn(n / arrival.FPS), VIEW) for n in range(round(CAR["ends"] * arrival.FPS))]
+    arrival.keep(frames, options["--out"] / "police-car.webp", 128, [])
+
+
+def taken(name):
+    """Takes one of this script's own options out of the arguments."""
+    if name not in sys.argv:
+        return None
+    at = sys.argv.index(name)
+    value = Path(sys.argv[at + 1])
+    del sys.argv[at : at + 2]
+    return value
+
+
+def main():
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(__doc__)
+        return
+    doors, folder = Doors(taken("--doors")), taken("--police")
+    if folder:
+        stills = [float(sys.argv[n + 1]) for n, word in enumerate(sys.argv) if word == "--still"]
+        given = {name: Path(sys.argv[sys.argv.index(name) + 1]) for name in ("--street", "--out")}
+        given["--out"].mkdir(parents=True, exist_ok=True)
+        police({**given, "--police": folder, "--still": stills}, doors)
+        return
+    Scene.doors = doors
+    arrival.Scene = Scene
+    fronts.main()
+
+
+if __name__ == "__main__":
+    main()
