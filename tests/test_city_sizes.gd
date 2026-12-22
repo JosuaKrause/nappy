@@ -1,6 +1,6 @@
 extends RefCounted
 ## **The sizes a city is laid out by** (`CitySizes`): what the settings' words are read as, which choices are refused and
-## in what words, and what one setting leaves alone. Numbers only: no city is generated here (`tests/test_generator.gd`
+## in what words, and what one setting leaves alone. Numbers only: no city is generated here (`tests/test_generator_sizes.gd`
 ## lays cities on other sizes).
 
 func run(t: TestRunner) -> void:
@@ -15,7 +15,7 @@ func _test_a_setting_changes_its_own_size_and_no_other(t: TestRunner) -> void:
 	t.check(CitySizes.read({}).words() == game.words() and game.refusal() == "", "no setting is the game's sizes, which are no refusal")
 	var deep := CitySizes.read({"block": "10x13"})
 	t.check(deep.block() == Vector2i(10, 13), "a block of 10x13 is 10 wide and 13 deep")
-	t.check(deep.words() == game.words().replace("block 10x10", "block 10x13"), "and the block is all it changes")
+	t.check(deep.words() == game.words().replace("block %dx%d" % [game.block().x, game.block().y], "block 10x13"), "and the block is all it changes")
 	var both := CitySizes.read({"tile": "28x48", "streets-up": "64,160", "streets-across": "96,128",
 			"house-rows": "4", "archways": "2", "roof-reach": "8"})
 	t.check(both.refusal() == "" and both.block() == game.block() and both.tile() == Vector2i(28, 48),

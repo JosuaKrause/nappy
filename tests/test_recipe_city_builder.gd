@@ -100,7 +100,7 @@ func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 	t.check("\n".join(_errors(twice)).contains("listed twice"),
 			"a tile listed twice is refused")
 	var strip := RecipeCityBuilder.build(Shipped.rows(), _with_a_one_row_lot(data))
-	t.check("\n".join(_errors(strip)).contains("one row deep"),
+	t.check("\n".join(_errors(strip)).contains("1 rows deep"),
 			"a building one row deep is refused")
 
 ## The live map against the recipe's own lists, never against a generated city *(mossy-marmot,

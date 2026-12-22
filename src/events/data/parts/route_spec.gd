@@ -36,10 +36,13 @@ var _kind := Kind.NONE
 ## Route length for `ALONG_STREET`, in tiles, at most: a route a unit draws is also bounded by its
 ## location's run (`Location.run()`, inbox #1460 in silky-lemur: such as the far side of the
 ## junction box at its street's end, the box itself for a row drawn in a box, or a square's lot), so
-## a long row always stops sooner there. A short beat (the shouting man, the chatting mother, 8
-## tiles) keeps its length only where the run's edge is that far off: one drawn in a junction box is
-## at most 5 tiles, and one on the last two tiles of a street before the box it heads for is 6 or 7.
+## a long row always stops sooner there. A short beat (the shouting man, the chatting mother, a block's side)
+## keeps its length only where the run's edge is that far off: one drawn in a junction box is
+## at most 5 tiles, and one on the last tiles of a street before the box it heads for is cut at the box's far side.
 var _tiles := DEFAULT_TILES
+
+## The same on a street running up the screen, whose blocks may be deeper than they are wide.
+var _tiles_up := DEFAULT_TILES
 
 ## **Walks its route and turns round at the ends, for ever.**
 ##
@@ -89,10 +92,16 @@ static func at(speed: float, kind := Kind.NONE) -> RouteSpec:
 	spec._kind = kind
 	return spec
 
-## The same route at most `tiles` tiles long (`ALONG_STREET`).
+## The same route at most `count` tiles long (`ALONG_STREET`), whichever way its street runs.
 func up_to_tiles(count: int) -> RouteSpec:
+	return up_to_a_side_of(Vector2i(count, count))
+
+## The same route at most as long as the side of `block` its street runs along: its width on a street running
+## across the screen, its depth on one running up.
+func up_to_a_side_of(block: Vector2i) -> RouteSpec:
 	var spec := _copy()
-	spec._tiles = count
+	spec._tiles = block.x
+	spec._tiles_up = block.y
 	return spec
 
 ## The same route walked as a beat: to and fro, for ever.
@@ -133,9 +142,9 @@ func speed() -> float:
 func kind() -> Kind:
 	return _kind
 
-## The most tiles a route along its street runs.
-func tiles() -> int:
-	return _tiles
+## The most tiles a route runs along its street, one running up the screen or one across it.
+func tiles(running_up: bool) -> int:
+	return _tiles_up if running_up else _tiles
 
 ## Whether it walks its route to and fro rather than once.
 func paces_a_beat() -> bool:
@@ -160,6 +169,7 @@ func _copy() -> RouteSpec:
 	spec._speed = _speed
 	spec._kind = _kind
 	spec._tiles = _tiles
+	spec._tiles_up = _tiles_up
 	spec._paces = _paces
 	spec._parks = _parks
 	spec._looks_for = _looks_for

@@ -19,7 +19,7 @@ func _test_a_stop_is_a_copy_that_leaves_the_route_as_it_was(t: TestRunner) -> vo
 	t.check(walk.looks_for() == 0.0 and walk.looks_from_share() == 0.0,
 			"the route it was asked of never stops")
 	t.check(stopping != walk and stopping.speed() == walk.speed() and stopping.kind() == walk.kind()
-			and stopping.tiles() == walk.tiles(),
+			and stopping.tiles(false) == walk.tiles(false) and stopping.tiles(true) == walk.tiles(true),
 			"the copy walks as the route did")
 
 ## **A route refined after its stop keeps the stop.** Mutation: `_copy()` not carrying it.

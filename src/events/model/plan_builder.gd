@@ -130,15 +130,16 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	var forward := Vector2i.DOWN if vertical_corridor else Vector2i.RIGHT
 	var backward := -forward
 
+	var most := def.route().tiles(vertical_corridor)
 	var forward_room := room_along(tile, forward)
 	var backward_room := room_along(tile, backward)
 	var along := forward
 	var room := forward_room
 	# Prefer whichever way fits the whole route; if both do, or neither, flip a coin.
-	if backward_room > forward_room and backward_room >= def.route().tiles():
+	if backward_room > forward_room and backward_room >= most:
 		along = backward
 		room = backward_room
-	elif forward_room >= def.route().tiles() and backward_room >= def.route().tiles():
+	elif forward_room >= most and backward_room >= most:
 		if rng.randf() < 0.5:
 			along = backward
 			room = backward_room
@@ -146,7 +147,7 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 		along = backward
 		room = backward_room
 
-	var length := mini(def.route().tiles(), room)
+	var length := mini(most, room)
 	# Stop short of anything that stops the row (`CityMap.passable()`, as it moves: a closure's
 	# barrier, a seal, a body standing today) rather than walking or driving through it — and short
 	# of a calm zone's absorbed corridor as well. A corridor that ends in a park is not a corridor a

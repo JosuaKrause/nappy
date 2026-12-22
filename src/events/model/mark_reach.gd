@@ -11,7 +11,7 @@ extends RefCounted
 ## whichever way her path goes. Model: no node.
 
 ## The radius of the circle round her a task is placed on the edge of: one block and the street beside
-## it plus half a block, 768px on the game's lattice: the mark's own block or the next one.
+## it plus half a block, 784px on the game's lattice: the mark's own block or the next one.
 ## *(The player: "576px and larger".)*
 static func near(lattice: StreetLattice) -> float:
 	return lattice.longest_period_px() + _half_a_block(lattice)
@@ -23,7 +23,7 @@ static func rings(lattice: StreetLattice) -> Array[float]:
 	return [near(lattice), near(lattice) + _half_a_block(lattice) + lattice.widest_street_px(),
 			widest(lattice)]
 
-## The widest a task's row is searched for: a whole block and a street past the `near()` circle, 1,376px
+## The widest a task's row is searched for: a whole block and a street past the `near()` circle, 1,408px
 ## on the game's lattice. That is the next block out, still nearer than the far side of a district, and what
 ## the roadblock phase aims to stand day 13's roadblocks within of every stretch of her routes
 ## (`DawnRoadblocks`).
