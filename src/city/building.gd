@@ -135,19 +135,24 @@ const FIRE_ESCAPE_BAYS := 2
 const FIRE_ESCAPE_POT_SHARE := 1.0 / 3.0
 ## How many bays apart the first bays of two escapes on one front stand at least: their own two and one between.
 const FIRE_ESCAPES_APART := FIRE_ESCAPE_BAYS + 1
+## How many variants in a row share a door's color: no divisor of the wall colors' count, or every yellow house
+## would have the same door.
+const DOOR_TURNS_AFTER := 7
 ## The doors a house that is no workshop has, by its variant.
 const _STREET_DOORS: Array[CityKit.Door] = [CityKit.Door.GREEN, CityKit.Door.BLACK, CityKit.Door.BLUE]
-## What a plain window shows, dark and lit.
+## The rooms behind a house's windows, each its dark look and, at the same place, its lit one, so a window keeps
+## its kind as its light goes on or off. The kit has no dark picture of the kitchen, the books or the blind, which
+## take the nearest dark window; the one with a cooling machine has no lit picture and never lights.
 const _DARK_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.DARK_PLANT, CityKit.WindowLook.DARK_CAT,
-		CityKit.WindowLook.DARK_DRAWN, CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.DARK_COOLER]
-const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LAMP, CityKit.WindowLook.LIT_KITCHEN,
-		CityKit.WindowLook.LIT_BOOKS, CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS]
+		CityKit.WindowLook.DARK_DRAWN, CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.DARK_PLANT,
+		CityKit.WindowLook.DARK_COOLER]
+const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LAMP, CityKit.WindowLook.LIT_BOOKS,
+		CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.LIT_KITCHEN,
+		CityKit.WindowLook.DARK_COOLER]
 ## The share of windows boarded up or broken once the city has fallen as far as it does.
 const _BROKEN_WINDOW_SHARE := 0.12
 ## Of the windows with nobody behind them, the share that is boarded and not broken.
 const _BOARDED_OF_BROKEN := 0.7
-## What a door and a shop with a light in them are multiplied by once the power is out.
-const _WITHOUT_LIGHT := Color(0.46, 0.5, 0.6)
 ## How far up its door the point of a way in is (`way_in_local_point()`), in pixels over the ground
 ## line: half a tile. **Not half a floor**: it is where a touch made from the sidewalk is measured to
 ## (`door_reach()`, worked out from it), so it stays as near the sidewalk as it is
@@ -762,7 +767,7 @@ func show_day(day: int) -> void:
 	_day = day
 	queue_redraw()
 
-## Whether the city has power. With it off every window is dark whatever `_condition` and the
+## Whether the city has power. With it off every window, door and shop is dark whatever `_condition` and the
 ## build-time roll say, and the power station's hall is dark too — the blackout's whole effect on a
 ## building, set on every one of them in the same frame by `Blackout`. Only a redraw: which windows
 ## *would* be lit is still `_windows`, untouched, so the power coming back (a retried day) puts
@@ -1043,7 +1048,7 @@ func _build_windows() -> void:
 		_windows.append(rng.randf())
 	_window_style = _style_rolled(rng.randf())
 	for i in bays() * _floors():
-		_window_picks.append(rng.randi_range(0, _DARK_LOOKS.size() * _LIT_LOOKS.size() - 1))
+		_window_picks.append(rng.randi_range(0, _DARK_LOOKS.size() - 1))
 		_window_wear.append(rng.randf())
 
 ## The windows' own stream, at its start: one roll for each window's light, then one for the style
@@ -1245,8 +1250,8 @@ func _door() -> CityKit.Part:
 	if _condition == Condition.BURNT:
 		return CityKit.door(CityKit.Door.BURNT)
 	if _district == GameEnums.BlockPurpose.INDUSTRIAL:
-		return CityKit.door(CityKit.Door.STEEL)
-	return CityKit.door(_STREET_DOORS[posmod(_variant, _STREET_DOORS.size())])
+		return CityKit.door(CityKit.Door.STEEL, not _powered)
+	return CityKit.door(_STREET_DOORS[posmod(_variant / DOOR_TURNS_AFTER, _STREET_DOORS.size())], not _powered)
 
 ## Where this front's way in stands, as a local x on its ground line: the entrance door's column
 ## (`_entrance_door_bay()`), else the civic portico (`_portico_x()`),
@@ -1360,13 +1365,13 @@ func _opening_of(part: CityKit.Part, bay: int, level: int) -> Rect2:
 
 ## This house's front with nothing on it but its wall.
 func _bare_front() -> HouseFront:
-	var color := Palette.building_wall(_variant if _tint_variant < 0 else _tint_variant)
+	var tinted_as := _variant if _tint_variant < 0 else _tint_variant
+	var color := Palette.her_wall(tinted_as) if _is_her_building else Palette.building_wall(tinted_as)
 	return HouseFront.new(_grid, _footprint.x, _floors(),
 			Palette.burnt_wall(color) if _condition == Condition.BURNT else color)
 
 ## **This house's front as it stands now**, part by part in the order it is laid (`HouseFront`): the wall, what
-## each bay of it has, what is pasted on it, and its fire escapes. A door and an open shop show their light in
-## the picture, so with the power out they are darkened.
+## each bay of it has, what is pasted on it, and its fire escapes.
 func front() -> HouseFront:
 	var windows: Dictionary[Vector2i, CityKit.Part] = {}
 	for level in _floors():
@@ -1374,7 +1379,6 @@ func front() -> HouseFront:
 			if _draws_window_at(level, bay):
 				windows[Vector2i(bay, level)] = CityKit.window(window_look(bay, level), level == 0)
 	var below: Dictionary[int, CityKit.Part] = {}
-	var shades: Dictionary[int, Color] = {}
 	for first in range(0, bays(), _grid.shop_bays()):
 		if _shop_is_drawn(first):
 			below[first] = _shop_at(first)
@@ -1382,12 +1386,8 @@ func front() -> HouseFront:
 		below[_drawn_door_bay()] = _door()
 	if _portico_is_drawn():
 		below[_civic_entrance_bays()[0]] = CityKit.portico(_condition == Condition.BURNT)
-	if not _powered and _condition != Condition.BURNT:
-		for bay in below:
-			if not below[bay].openings().is_empty():
-				shades[bay] = _WITHOUT_LIGHT
 	var shown := _bare_front().seen_from_floor(_first_floor_in_sight()).with_a_ledge_along(_ledge_stretches()) \
-			.with_pipes(_pipe_ends()).with_windows(windows).with_a_ground_floor(below, shades) \
+			.with_pipes(_pipe_ends()).with_windows(windows).with_a_ground_floor(below) \
 			.with_on_the_wall(_on_the_wall()).with_escapes(_fire_escape_parts())
 	return shown.after_a_fire() if _condition == Condition.BURNT else shown
 
@@ -1723,7 +1723,8 @@ func _bays_are_open(first: int, count: int) -> bool:
 func _shop_at(first: int) -> CityKit.Part:
 	if _condition == Condition.BURNT:
 		return CityKit.burnt_shop()
-	return CityKit.shop(_storefront_variant[first / _grid.shop_bays()] as CityKit.Goods, _trade_at(first))
+	return CityKit.shop(_storefront_variant[first / _grid.shop_bays()] as CityKit.Goods, _trade_at(first),
+			not _powered)
 
 func _trade_at(first: int) -> CityKit.Trade:
 	var store := first / _grid.shop_bays()
@@ -1854,7 +1855,7 @@ func window_look(bay: int, level: int) -> CityKit.WindowLook:
 	if _window_style == _WindowStyle.SHUTTERED:
 		return CityKit.WindowLook.LIT_SHUTTERS if lit else CityKit.WindowLook.DARK_SHUTTERS
 	var pick := _window_picks[index]
-	var look := _LIT_LOOKS[pick / _DARK_LOOKS.size()] if lit else _DARK_LOOKS[pick % _DARK_LOOKS.size()]
+	var look := _LIT_LOOKS[pick] if lit else _DARK_LOOKS[pick]
 	if behind and not CityKit.stands_behind_an_escape(look):
 		return CityKit.WindowLook.LIT_LAMP if lit else CityKit.WindowLook.DARK_PLANT
 	return look

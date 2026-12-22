@@ -63,7 +63,6 @@ var _ledge: Array[Vector2] = []
 var _pipes: Array[bool] = []
 var _windows: Dictionary[Vector2i, CityKit.Part] = {}
 var _ground_floor: Dictionary[int, CityKit.Part] = {}
-var _shades: Dictionary[int, Color] = {}
 var _on_the_wall: Array[Laid] = []
 var _escapes: Dictionary[int, Array] = {}
 
@@ -102,11 +101,9 @@ func with_windows(windows: Dictionary[Vector2i, CityKit.Part]) -> HouseFront:
 	_windows = windows
 	return self
 
-## What the ground floor has besides windows, each by its first bay, and the colors of those that do not show
-## as they are drawn.
-func with_a_ground_floor(parts: Dictionary[int, CityKit.Part], shades: Dictionary[int, Color] = {}) -> HouseFront:
+## What the ground floor has besides windows, each by its first bay.
+func with_a_ground_floor(parts: Dictionary[int, CityKit.Part]) -> HouseFront:
 	_ground_floor = parts
-	_shades = shades
 	return self
 
 ## What is pasted and sprayed on the ground floor, in the order it is laid.
@@ -133,7 +130,7 @@ func laid() -> Array[Laid]:
 				found.append(Laid.new(CityKit.strip(CityKit.Strip.LEDGE, _burnt, bay), _on_floor(bay, _floors), stretch))
 	_lay_the_windows(found, true)
 	for bay in _ground_floor:
-		found.append(_one(_ground_floor[bay], _on_floor(bay, 0), _shades.get(bay, Color.WHITE) as Color))
+		found.append(_one(_ground_floor[bay], _on_floor(bay, 0)))
 	found.append_array(_on_the_wall)
 	found.append_array(standing_out())
 	return found
@@ -186,8 +183,8 @@ func _lay_the_windows(found: Array[Laid], over_the_ledge: bool) -> void:
 		if _windows[cell].goes_over_the_ledge() == over_the_ledge:
 			found.append(_one(_windows[cell], _on_floor(cell.x, cell.y)))
 
-func _one(part: CityKit.Part, at: Vector2, color := Color.WHITE) -> Laid:
-	return Laid.new(part, at, _ends(), color)
+func _one(part: CityKit.Part, at: Vector2) -> Laid:
+	return Laid.new(part, at, _ends())
 
 func _ends() -> Vector2:
 	return Vector2(0.0, _width)

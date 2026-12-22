@@ -288,10 +288,13 @@ class HomeDoor extends Sprite2D:
 	var atlas: AtlasLibrary
 	## Its standing with the scenery residency, which the city registers it with (`residence()`).
 	var _residence := SceneryResidence.new(self, _scenery_bounds, _apply_residence)
+	## Which of its four states it stands in, named by that state's lit picture; with the power out it shows the
+	## same state's dark one (`switch_power()`).
 	var picture: StringName:
 		set(value):
 			picture = value
-			texture = atlas.region(picture) if _residence.is_resident() else null
+			_apply_residence(_residence.is_resident())
+	var _powered := true
 
 	## What the scenery residency asks of the door: whether its picture is resident, the ground it
 	## covers, and the switch between the two.
@@ -301,10 +304,19 @@ class HomeDoor extends Sprite2D:
 	## Takes the door's picture back from the atlas when it turns resident, and drops it when it
 	## stops being.
 	func _apply_residence(resident: bool) -> void:
-		texture = atlas.region(picture) if resident else null
+		texture = atlas.region(_shown()) if resident else null
 
 	func _scenery_bounds() -> Rect2:
 		return Rect2(global_position + offset, Vector2(AtlasTable.baked().native_size(picture)))
+
+	## Puts the lamps behind its panes out, or back on.
+	func switch_power(on: bool) -> void:
+		_powered = on
+		_apply_residence(_residence.is_resident())
+
+	func _shown() -> StringName:
+		return CityKit.her_door(picture in [OPEN_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE],
+				picture in [SEALED_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE], not _powered).picture()
 
 	## Shows the door standing open for her to step out of: the ordinary door as `OPEN_DOOR_TEXTURE`,
 	## the sealed one as `SEALED_OPEN_DOOR_TEXTURE`, so the raid's seal is never lost to a swing.

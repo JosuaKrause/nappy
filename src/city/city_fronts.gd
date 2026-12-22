@@ -161,3 +161,11 @@ func _home_door_building() -> Building:
 func seal_home_door() -> void:
 	if _home_door:
 		_home_door.picture = City.SEALED_DOOR_TEXTURE
+
+## Puts every light in the city's houses out, or back on: the windows, doors and shops of each building and her
+## own street door, which is a sprite of its own.
+func switch_power(on: bool) -> void:
+	for building in _buildings:
+		building.switch_power(on)
+	if _home_door:
+		_home_door.switch_power(on)

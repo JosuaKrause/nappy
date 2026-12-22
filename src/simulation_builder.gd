@@ -167,7 +167,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	blackout.name = "Blackout"
 	blackout.use_bus(_bus)
 	simulation.add_child(blackout)
-	blackout.setup(map, buildings, signals, events, run.resistance(), _blackout_forced,
+	blackout.setup(map, world.fronts(), signals, events, run.resistance(), _blackout_forced,
 			dark_from_the_start)
 
 	var hints := HintWatch.new()

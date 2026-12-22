@@ -8,3 +8,6 @@ Taken on the pull request's branch at commit 0f67fe2d2031c292b7e81c79ffe605144d0
 `tools/shot.sh <file> 3 --seed 4242 --day 2 --player-view --invincible --no-title --zoom <0.45 to 0.75>` and
 her stood before each house by a start tile that is no flag of the game. The colors are cut to 256 per picture.
 What they do not show: how fast it draws, and any day but the second.
+
+The four `bricks-*.png` are the commit after, the one that adds them: the same places and more with the houses in
+the yellow and the red bricks of the approved fronts, brown between, and her own house brown.
