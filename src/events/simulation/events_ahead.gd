@@ -715,7 +715,7 @@ func place_what_is_owed_ahead(delta: float) -> void:
 	var body := world.player() as CharacterBody2D
 	if not body:
 		return
-	if _pursuer_owed and body.velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+	if _pursuer_owed and EventDirector.is_under_way(world.map(), body.velocity):
 		_pursuer_retry_in -= delta
 		if _pursuer_retry_in <= 0.0:
 			var owed := _pursuer_owed

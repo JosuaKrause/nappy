@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_with_both_shares_at_one_she_walks_in_plain_px(t)
 	await _test_a_walk_down_the_screen_is_the_walk_across_it_seen_shorter(t)
+	_test_a_walk_is_no_run_at_any_share_whichever_way_she_goes(t)
 	await _test_led_down_the_screen_she_covers_as_much_as_across_it(t)
 	await _test_two_keys_head_her_evenly_on_the_ground_and_a_finger_where_it_points(t)
 
@@ -86,7 +87,8 @@ func _test_a_walk_down_the_screen_is_the_walk_across_it_seen_shorter(t: TestRunn
 				var down: Dictionary = walks[1][tick]
 				if absf(rule.travel().length(down.at) - (across.at as Vector2).x) < 0.01 \
 						and absf(down.speed - across.speed) < 0.01 and down.idle == across.idle \
-						and absf(down.excess - across.excess) < 0.001 and down.picture == across.picture:
+						and is_equal_approx(down.excess, across.excess) \
+						and (down.excess > 0.0) == (across.excess > 0.0) and down.picture == across.picture:
 					alike += 1
 			t.check(alike == walks[0].size(), "under %s a %s down the screen covers, costs and shows what one across it does (%d of %d ticks)"
 					% [rule.words(), "run" if running else "walk", alike, walks[0].size()])
@@ -97,6 +99,44 @@ func _test_a_walk_down_the_screen_is_the_walk_across_it_seen_shorter(t: TestRunn
 	_hold([])
 	t.check(absf(rig.velocity.y - Tuning.WALK_SPEED * 0.643) < 0.01, "and is seen at the share of her speed (%.2f px a second)" % rig.velocity.y)
 	rig.free()
+
+## **A walk is exactly no run at every share of speeds in every direction, and a run the whole of one.** Her velocity as
+## seen is two rounded numbers, and the ground it covers is worked back out of it, so at one share in ten a walk straight
+## down comes out a hair over her walking speed; the baby asks whether there is any excess at all. Every share from the
+## least to 1 by thousandths, with a finger every five degrees and the eight headings of the keys, her velocity as the
+## tick that reaches her full speed leaves it (`Stroller.eased()`).
+func _test_a_walk_is_no_run_at_any_share_whichever_way_she_goes(t: TestRunner) -> void:
+	var map := GroundRules.open_ground(GroundRules.plain())
+	var rig := _rig(t, GroundRules.plain())
+	rig.set_map(map)
+	var asked := 0
+	var slow := 0
+	var read_as_runs: Array[String] = []
+	var short_runs: Array[String] = []
+	for thousandths in range(roundi(GroundRule.LEAST * 1000.0), 1001):
+		var rule := GroundRule.new(thousandths / 1000.0, 1.0)
+		map.use_ground_rule(rule)
+		for way in 80:
+			var fingers := way < 72
+			var toward := Vector2.from_angle(TAU * way / 72.0 if fingers else TAU * way / 8.0)
+			var press := rig.press_for(toward) if fingers else toward
+			TouchControls.set_axis(&"move_left", &"move_right", press.x)
+			TouchControls.set_axis(&"move_up", &"move_down", press.y)
+			var heading := rig.input_she_moves_by()
+			var said := "%.3f %s" % [thousandths / 1000.0, heading]
+			asked += 1
+			rig.velocity = Stroller.eased(rule.travel(), Vector2.ZERO, heading, Tuning.WALK_SPEED, 1.0)
+			slow += int(rig.current_speed() < Tuning.WALK_SPEED - 0.01)
+			if rig.run_excess_ratio() != 0.0:
+				read_as_runs.append(said)
+			rig.velocity = Stroller.eased(rule.travel(), Vector2.ZERO, heading, Tuning.RUN_SPEED, 1.0)
+			if not is_equal_approx(rig.run_excess_ratio(), 1.0):
+				short_runs.append(said)
+	_hold([])
+	rig.free()
+	t.check(asked > 0 and slow == 0, "each of %d walks is at her full walking speed (%d slower)" % [asked, slow])
+	t.check(read_as_runs.is_empty(), "and none reads as a run (%d do: %s)" % [read_as_runs.size(), read_as_runs.slice(0, 5)])
+	t.check(short_runs.is_empty(), "and each run is the whole of one (%d are not: %s)" % [short_runs.size(), short_runs.slice(0, 5)])
 
 ## **What is pressed is a heading on the ground.** Two arrow keys held together walk her as far down as across on the
 ## ground, so at a share of 0.643 she heads 32.7 degrees down the screen at 77 px a second of it. A finger that points 45

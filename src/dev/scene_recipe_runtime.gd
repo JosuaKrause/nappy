@@ -1494,7 +1494,7 @@ func _observe() -> void:
 					passed = _last_positions.has(check.subject) and actor.global_position.distance_to(
 							_last_positions[check.subject]) > 0.01
 				"running":
-					passed = actor is Stroller and (actor as Stroller).current_speed() > Tuning.WALK_SPEED
+					passed = actor is Stroller and (actor as Stroller).run_excess_ratio() > 0.0
 				"carrying":
 					passed = actor is Stroller and (actor as Stroller).is_carrying()
 				"asleep", "awake":
