@@ -1243,7 +1243,7 @@ func loss_named_as() -> String:
 var _aftermath: Aftermath
 
 ## **Which thought about a thing she has seen the row may raise** (`ThoughtSpec`): to avoid, with the
-## answers true of it, harmless with room, harmless and quiet, or none. Every row declares one
+## answer true of it, or none. Every row declares one
 ## (`validate()` refuses a row that does not), and `SeenThings` names only the cases a row declares.
 ## Written by the draft (`EventDraft.thought()`).
 var _thought: ThoughtSpec
@@ -1336,7 +1336,7 @@ func validate() -> bool:
 	# does not is sorted by no one, and a new row owes the line in docs/EVENTS.md, "What each thought
 	# teaches" (inbox #2066 in velvet-kestrel).
 	if not _thought.is_declared():
-		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): a to-avoid, a harmless one or none" % _id)
+		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): to avoid or none" % _id)
 		return false
 	# **A row that comes down a sidewalk toward her on foot, slower than she walks, is heard from no
 	# line of hers at the far column** (`_way_across_reach_bound()`): `WayAcrossRule` names the place she

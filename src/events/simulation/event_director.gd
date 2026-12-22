@@ -1253,14 +1253,14 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 		handed = handed.as_stopping_to_look(LESSON_WALKER_STOP_SECONDS, LESSON_WALKER_STOP_SHARE)
 	return [handed, sited[0], sited[1], sited[2]]
 
-## **Whether she is more than `LESSON_WALKER_SEND_SECONDS` of walking short of the corner lesson (3)'s street begins
-## at**: going to the park, its dog walker is not sent until she is that near, along the streets, to the end of his
-## sidewalk she comes onto it at. False where the route names no way along it, so there is no corner to be far from.
+## **Whether she is more than `LESSON_WALKER_SEND_SECONDS` of walking short of the corner she turns onto lesson (3)'s
+## street at** (`_corner_onto()`): going to the park, its dog walker is not sent until she is that near, along the
+## streets. False where the route names no way along it, so there is no corner to be far from.
 func _is_far_from_the_dog_walkers_corner(at: Vector2) -> bool:
 	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, at)
 	if way.size() < 2:
 		return false
-	var to_it := (way[1] - at).abs()
+	var to_it := (_corner_onto(way, at) - at).abs()
 	return to_it.x + to_it.y > LESSON_WALKER_SEND_SECONDS * Tuning.WALK_SPEED
 
 ## **Lesson (3)'s dog walker coming down its street toward her**, along the sidewalk on her side of it
@@ -1292,7 +1292,7 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 			return PackedVector2Array()
 	else:
 		start = PendingWarning.furthest_out_of_sight_along(_map, def, way[1], way[0], start,
-				_view_from_the_corner(way, view), LESSON_WALKER_SEARCH_STEP)
+				_view_from_the_corner(way, at, view), LESSON_WALKER_SEARCH_STEP)
 		if start == Vector2.INF:
 			return PackedVector2Array()
 	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
@@ -1311,10 +1311,18 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		return PackedVector2Array()
 	return path
 
-## **The picture she has at the corner she turns onto `way` at**, standing at its near end, in the controls' cover of
+## **The picture she has at the corner she turns onto `way` at** (`_corner_onto()`), in the controls' cover of
 ## `view`. The camera's look-ahead up the street is left out, since it comes only once she has turned.
-func _view_from_the_corner(way: PackedVector2Array, view: VisibleView) -> VisibleView:
-	return VisibleView.around(way[1], view.screen_cover() if view else null)
+func _view_from_the_corner(way: PackedVector2Array, at: Vector2, view: VisibleView) -> VisibleView:
+	return VisibleView.around(_corner_onto(way, at), view.screen_cover() if view else null)
+
+## **Where she first faces down `way`, coming from `at`**, on the junction's corner square, where the crosswalk over its
+## street begins: its middle where she turns there, and its near edge where she comes straight on over the street before.
+func _corner_onto(way: PackedVector2Array, at: Vector2) -> Vector2:
+	var back := way[0].direction_to(way[1])
+	var half := _map.lattice().streets(absf(back.x) > absf(back.y)).sidewalk_px() * 0.5
+	var middle := way[1] + back * (Tuning.TILE_SIZE * 0.5 + half)
+	return middle + back * clampf((at - middle).dot(back), 0.0, half)
 
 ## **How far from the centre of her view the far end of lesson (3)'s street may be when its dog walker sets off from
 ## there on her walk home**, in world px: the camera's half diagonal and two tiles, the nearest a point round the corner
@@ -1325,7 +1333,7 @@ static func _lesson_walker_reach() -> float:
 ## **How many seconds of her walking short of his street's corner lesson (3)'s dog walker is sent**, going to the
 ## park: the time he takes to walk wholly into the picture she has at the corner, and most of a second more, so that he
 ## already stands there as she turns and his thought comes while the crosswalk over his street is beside her.
-const LESSON_WALKER_SEND_SECONDS := 2.25
+const LESSON_WALKER_SEND_SECONDS := 3.5
 
 ## **How long lesson (3)'s dog walker stands to look at the pram**, going to the park, in seconds: long
 ## enough that a reader who stands two seconds where she first sees him is across his street before his noise

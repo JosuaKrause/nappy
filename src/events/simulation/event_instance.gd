@@ -171,7 +171,7 @@ var _drawn_box_known := false
 
 ## **The box `drawn_box()` is, in the world**: where this instance stands plus the box, with no area where
 ## the row draws nothing. The one reading of it that what is seen of a thing in her view is judged on
-## (`EventManager.rows_in_sight()`, `sees_the_whole_of()`, `_would_let_its_men_out_in()`,
+## (`EventManager.rows_in_sight()`, `sees_plainly()`, `_would_let_its_men_out_in()`,
 ## `SeenThings`, and `_share_in_her_view()`).
 func drawn_rect() -> Rect2:
 	var box := drawn_box()

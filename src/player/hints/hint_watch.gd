@@ -7,7 +7,7 @@ extends Node
 ## keeps its shows for a moment it wins, and **a higher hint that comes to apply replaces a lower one
 ## that is up once that one has stood `STAND_SECONDS`, or at once when the higher one pre-empts**
 ## (`HintWatcher.pre_empts()`: turn back, back to route and the crosswalk, which correct what she does now).
-## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**). A show is
+## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**), and one that is obsolete when the mark comes down (she no longer sees its thing, or does what it asks) does not come back. A show is
 ## counted in the run's `HintLedger` and said in the run log.
 ##
 ## **What the cloud says is reported through one place** (`_raise_the_bubble()` and
@@ -54,9 +54,6 @@ const COUNTED_AFTER_SECONDS := 1.0
 const OBSOLETE_SECONDS := 1.0
 ## How long, in seconds, the end of every bubble's time is a fade.
 const FADE_SECONDS := 0.4
-## How long, in seconds, a thought that asks no move waits after another thought comes down
-## (`HintWatcher.rests_after_another()`): a harmless thing does not follow hard on a lesson.
-const REST_SECONDS := 2.0
 
 var _ledger: HintLedger
 var _pictures: HintPictures
@@ -74,6 +71,8 @@ var _winning_way := ThoughtWay.none()
 var _standing_asks_again: ThoughtWay = null
 var _shown_picture: HintPicture = null
 var _shown_sign: HintSign = null
+## Whether the showing bubble is lowered under the exclamation mark.
+var _waits_under_the_mark := false
 ## The way the showing watcher stated as the cloud went up, or the one it stated when it asked again
 ## under its own cloud, and the direction its arrow points now: the way's while the watcher says it is
 ## true, zero once it has stopped being.
@@ -104,8 +103,6 @@ var _reported_thing := 0
 var _reported_called := &""
 ## The id the showing bubble's show is counted under in the ledger (`HintWatcher.counted_as()`).
 var _counted := &""
-## How long, in seconds, a thought that rests has still to wait (`REST_SECONDS`).
-var _rest_left := 0.0
 
 ## Hands the watch the bus it reports what the cloud says on.
 func use_bus(bus: _BUS) -> void:
@@ -141,7 +138,6 @@ func begin_walk(route: TutorialRoute) -> void:
 	for watcher in _watchers:
 		watcher.begin_walk(route)
 	_take_down()
-	_rest_left = 0.0
 	_trace.note("plan", "hint shows left: %s" % _shows_left_summary())
 
 ## What each watcher's hint has left to show, in the watchers' order: a number of shows for a hint the
@@ -198,14 +194,20 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	if _player == null or _bubble == null:
 		return
-	_rest_left = maxf(0.0, _rest_left - delta)
 	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta,
 			_player.steering_direction() != Vector2.ZERO, _player.is_led())
 	var winner := _asked_in_order(frame)
 	_follow_its_own_new_ask()
 	if _player.alert_level() != Stroller.Alert.NONE:
 		_lower_the_bubble()
+		_waits_under_the_mark = _showing != null
 		return
+	if _waits_under_the_mark:
+		_waits_under_the_mark = false
+		if _showing.is_obsolete(frame):
+			_stood_when_obsolete = _show_seconds - _left
+			_end_early()
+			return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
 		_keep_showing(frame)
 		return
@@ -241,7 +243,7 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 		var applies := watcher.asks(frame)
 		if applies and watcher == _showing:
 			_standing_asks_again = watcher.way()
-		if applies and winner == null and _has_shows_left(watcher) and not _must_rest(watcher):
+		if applies and winner == null and _has_shows_left(watcher):
 			var picture := _pictures.of(watcher.kind(), watcher.subject(), watcher.across_the_street())
 			if picture != null:
 				winner = watcher
@@ -259,10 +261,6 @@ func _rank(watcher: HintWatcher) -> int:
 
 func _has_shows_left(watcher: HintWatcher) -> bool:
 	return watcher.every_time() or _ledger.has_shows_left(watcher.counted_as(), watcher.shows_a_run())
-
-## Whether `watcher` is a thought that waits and another has only just come down.
-func _must_rest(watcher: HintWatcher) -> bool:
-	return watcher.rests_after_another() and _rest_left > 0.0
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
@@ -363,7 +361,6 @@ func _give_back_if_replaced_barely_seen() -> void:
 func _take_down() -> void:
 	if _showing != null:
 		_showing.cloud_down()
-		_rest_left = REST_SECONDS
 	_showing = null
 	_obsolete_for = -1.0
 	_shown_picture = null

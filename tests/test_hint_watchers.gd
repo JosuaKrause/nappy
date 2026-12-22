@@ -265,8 +265,12 @@ class _Events extends EventManager:
 	func rows_in_sight() -> Array[EventInstance]:
 		return _in_sight
 
-	## Overrides EventManager.sees_the_whole_of.
-	func sees_the_whole_of(_instance: EventInstance) -> bool:
+	## Overrides EventManager.sees_plainly.
+	func sees_plainly(_instance: EventInstance) -> bool:
+		return true
+
+	## Overrides EventManager.sees_half_of.
+	func sees_half_of(_instance: EventInstance) -> bool:
 		return true
 
 	## Overrides EventManager.bodies_centred_on.
@@ -378,6 +382,7 @@ func run(t: TestRunner) -> void:
 	_test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t)
 	_test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
+	_test_a_seen_things_thought_is_obsolete_once_it_is_out_of_her_view(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
@@ -1894,8 +1899,6 @@ func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
 	thing.loudest_rate = rate
 	thing.loudest_reach = 1000.0
 	thing.row_name = row
-	if row == "scaffold":
-		thing.thought_spec = ThoughtSpec.harmless_quiet()
 	return thing
 
 ## A watcher over a walk she has begun at `her`, with the thing in sight.
@@ -1919,14 +1922,7 @@ func _seeing(thing: _Door, her: Vector2) -> _Seen:
 	return seen
 
 func _avoid(seen: _Seen) -> SeenThingWatcher:
-	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
-	var watcher := SeenThingWatcher.new(seen.things, HintKind.Kind.WALK_WIDE, cases)
-	watcher.begin_walk(null)
-	return watcher
-
-func _harmless(seen: _Seen) -> SeenThingWatcher:
-	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.FINE_ROOM, SeenCase.Kind.FINE_QUIET]
-	var watcher := SeenThingWatcher.new(seen.things, HintKind.Kind.WALK_PAST, cases)
+	var watcher := SeenThingWatcher.new(seen.things)
 	watcher.begin_walk(null)
 	return watcher
 
@@ -1935,30 +1931,26 @@ func _asked_after_a_step(watcher: SeenThingWatcher, her: Vector2) -> bool:
 	watcher.asks(HintFrame.new(her, Vector2.DOWN, 0.1, true))
 	return watcher.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true))
 
-## **The two watchers ask for what is in their cases**: a thing to avoid on her sidewalk is the first one's and a
-## harmless one the second's, and a thing across the street is neither's (inbox #2578).
+## **Only a thing to avoid on her sidewalk is asked for**: one across the street asks nothing of her (inbox #2578), and no
+## thought says that a thing is harmless.
 func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestRunner) -> void:
 	var her := _her_at(2)
-	var on := HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)
 	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
 	var seen := _seeing(loud, her)
 	var here := _avoid(seen)
-	t.check(_asked_after_a_step(here, her), "a thing to avoid on her sidewalk asks the watcher for things to avoid")
-	t.check(not _harmless(seen).asks(on), "and not the harmless one")
+	t.check(_asked_after_a_step(here, her), "a thing to avoid on her sidewalk is asked for")
 	t.check(here.subject() == loud.thought_picture(), "the thought is shown with the picture of the thing")
 	seen.free_all()
-	var far := _seen_thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her_at(5).y), 3.0, "cart")
+	var far := _seen_thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her_at(5).y), 10.0, "dog_walker")
 	var across := _seeing(far, her)
-	t.check(not _asked_after_a_step(_harmless(across), her) and not _avoid(across).asks(on),
-			"a loud thing across the street asks neither")
+	t.check(not _asked_after_a_step(_avoid(across), her), "a loud thing across the street is not")
 	across.free_all()
 	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
 	var plain := _seeing(quiet, her)
-	t.check(_asked_after_a_step(_harmless(plain), her), "a quiet thing on her sidewalk asks the harmless watcher")
+	t.check(not _asked_after_a_step(_avoid(plain), her), "nor is a quiet one on her sidewalk")
 	plain.free_all()
 
-## **A thought is counted under the hint and the thing's row, once a run, and a quiet one under its
-## case, three a run; the shown thought names its case and its thing and is not asked again; given back
+## **A thought is counted under the hint and the thing's row, once a run; the shown thought names its case and its thing and is not asked again; given back
 ## it is offered again**.
 func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> void:
 	var her := _her_at(2)
@@ -1967,7 +1959,7 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	var watcher := _avoid(seen)
 	t.check(_asked_after_a_step(watcher, her), "the thing is asked for")
 	t.check(watcher.counted_as() == &"walk_wide/dog_walker", "and counted under the hint and its row")
-	t.check(watcher.shows_a_run() == 1 and not watcher.rests_after_another(), "once a run, with no rest")
+	t.check(watcher.shows_a_run() == 1, "once a run")
 	watcher.shown()
 	t.check(watcher.about() == &"keep_away" and watcher.thing() == loud.get_instance_id(),
 			"the shown thought names its case and the thing it is about")
@@ -1978,14 +1970,6 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	watcher.begin_walk(null)
 	t.check(watcher.about() == &"" and watcher.thing() == 0, "a walk afresh forgets what it was about")
 	seen.free_all()
-	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
-	var plain := _seeing(quiet, her)
-	var fine := _harmless(plain)
-	t.check(_asked_after_a_step(fine, her), "a quiet thing is asked for")
-	t.check(fine.counted_as() == &"walk_past/fine_quiet" and fine.shows_a_run() == Tuning.HINT_SHOWS_PER_LESSON,
-			"and counted under its case, a few times a run, since a scaffold and a skip are one lesson")
-	t.check(fine.rests_after_another(), "a harmless thought rests after another")
-	plain.free_all()
 
 ## A route that runs down her street and turns off it at the fourth row (rows p+7 and p+8 are in no junction box, so the corner's one
 ## tile is what the box test reads), out of reach of a thing 40 px loud eight rows down, the way `test_seen_things.gd` lays one.
@@ -2018,7 +2002,21 @@ func _test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t
 	t.check(watcher.about() == &"keep_away", "giving its thought back reads no freed object")
 	seen.events.free()
 
-## **A thought to avoid is obsolete once the thing is behind her, and a harmless one never is**.
+## **A thought about a thing is obsolete once she sees nothing of it**, so it never stands for what is not in the picture.
+func _test_a_seen_things_thought_is_obsolete_once_it_is_out_of_her_view(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var watcher := _avoid(seen)
+	_asked_after_a_step(watcher, her)
+	watcher.shown()
+	var on := HintFrame.new(her, Vector2.DOWN, 0.1, true)
+	t.check(not watcher.is_obsolete(on), "with the thing in view it is not")
+	seen.events.show_things([] as Array[EventInstance])
+	t.check(watcher.is_obsolete(on), "with the thing out of her view it is")
+	seen.free_all()
+
+## **A thought to avoid is obsolete once the thing is behind her**.
 func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t: TestRunner) -> void:
 	var her := _her_at(2)
 	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
@@ -2031,14 +2029,6 @@ func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behi
 			"nor when she turns to face another way: behind her is read from her way, not her heading")
 	t.check(watcher.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1, true)), "with the thing behind her it is")
 	seen.free_all()
-	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
-	var plain := _seeing(quiet, her)
-	var fine := _harmless(plain)
-	_asked_after_a_step(fine, her)
-	fine.shown()
-	t.check(not fine.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1, true)),
-			"a harmless thought asks no move, so it stands its time whatever she does")
-	plain.free_all()
 
 ## **Cross the street is for a body that leaves her no room, on her sidewalk**: one she can pass (it leaves her
 ## her own width beside it) asks nothing, and nor does one in the alley beside the sidewalk, whatever its
@@ -2182,8 +2172,8 @@ func _test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading
 		var seen: _Seen = made[1]
 		seen.free_all()
 
-## **No other case names a way**: a thing to keep away from, a thing not that way and the harmless ones keep the sound
-## lines or the picture alone, and the watcher with nothing to name states none.
+## **No other case names a way**: a thing to keep away from keeps the sound lines, and the watcher with nothing to name
+## states none.
 func _test_no_other_case_of_a_thing_seen_names_a_way(t: TestRunner) -> void:
 	var her := _her_at(2)
 	var loud := _seen_thing(_on_her_lane(7), 10.0, "dog_walker")
@@ -2192,13 +2182,9 @@ func _test_no_other_case_of_a_thing_seen_names_a_way(t: TestRunner) -> void:
 	t.check(keep_away.way().is_none(), "with nothing asked yet it names no way")
 	t.check(_asked_after_a_step(keep_away, her) and keep_away.way().is_none(),
 			"a thing to keep away from names none (no crosswalk to cross by)")
+	keep_away.shown()
+	t.check(not keep_away.is_over(HintFrame.new(her, Vector2.DOWN, 0.1, true)), "and its arrow is never over")
 	seen.free_all()
-	var quiet := _seen_thing(_on_her_lane(7), 0.0, "scaffold")
-	var plain := _seeing(quiet, her)
-	var fine := _harmless(plain)
-	t.check(_asked_after_a_step(fine, her) and fine.way().is_none(), "a harmless thing names none")
-	t.check(not fine.is_over(HintFrame.new(her, Vector2.DOWN, 0.1, true)), "and its arrow is never over")
-	plain.free_all()
 
 ## **The arrow is over where crossing is no longer the answer**: the thing's noise has fallen under the walking decay
 ## on her sidewalk, or the far sidewalk has been shut abreast of it, or it has gone over to the far sidewalk. The thing that

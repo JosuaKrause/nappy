@@ -892,10 +892,6 @@ func _test_her_thought_says_the_words_of_the_case_it_reports(t: TestRunner) -> v
 	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, keep_away, &"steam")
 			and thought.get_parsed_text() != words.line_for(avoid, Vector2i.ZERO, keep_away, &"yeller"),
 			"another thing in the same case says its own name")
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_PAST), Vector2i.ZERO,
-			SeenCase.id_of(SeenCase.Kind.FINE_QUIET), 8, &"moving_van")
-	t.check(thought.get_parsed_text() == words.line_for(HintKind.id_of(HintKind.Kind.WALK_PAST), Vector2i.ZERO,
-			SeenCase.id_of(SeenCase.Kind.FINE_QUIET), &"moving_van"), "a harmless thing says it is fine")
 	hud.free()
 	await t.get_tree().process_frame
 

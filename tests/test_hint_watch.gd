@@ -33,7 +33,6 @@ class _Cue extends HintWatcher:
 	var _obsolete := false
 	var _counted := &""
 	var _runs := Tuning.HINT_SHOWS_PER_LESSON
-	var _rests := false
 	var _case := &""
 	var _thing := 0
 	var _called := &""
@@ -43,10 +42,6 @@ class _Cue extends HintWatcher:
 	var _moves_its_way := false
 	var _per_thing := false
 	var _urgent := false
-	var _asks_no_move := false
-	var _rests_after_cross := false
-	var _is_cross := false
-	var _waits_for_the_standing := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -66,14 +61,6 @@ class _Cue extends HintWatcher:
 
 	func stop() -> void:
 		_applies = false
-
-	## Makes the thought standing one that asks no move of her, as *not that way* does.
-	func ask_no_move() -> void:
-		_asks_no_move = true
-
-	## Makes the thought one that asks her to cross.
-	func ask_to_cross() -> void:
-		_is_cross = true
 
 	## Makes the hint one that pre-empts a standing thought at once.
 	func be_urgent() -> void:
@@ -133,11 +120,10 @@ class _Cue extends HintWatcher:
 	func every_time() -> bool:
 		return _every_time
 
-	## Counts the hint's shows under `id`, `runs` a run, and has it rest after another thought when `rests`.
-	func count_as(id: StringName, runs := Tuning.HINT_SHOWS_PER_LESSON, rests := false) -> void:
+	## Counts the hint's shows under `id`, `runs` a run.
+	func count_as(id: StringName, runs := Tuning.HINT_SHOWS_PER_LESSON) -> void:
 		_counted = id
 		_runs = runs
-		_rests = rests
 
 	## Says the case, the thing and what she calls it, for the standing thought.
 	func be_about_a(case_id: StringName, thing: int, called := &"") -> void:
@@ -152,10 +138,6 @@ class _Cue extends HintWatcher:
 	## Overrides HintWatcher.shows_a_run.
 	func shows_a_run() -> int:
 		return _runs
-
-	## Overrides HintWatcher.rests_after_another.
-	func rests_after_another() -> bool:
-		return _rests
 
 	## Overrides HintWatcher.about.
 	func about() -> StringName:
@@ -312,6 +294,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_lesson_hint_stops_at_its_limit(t)
 	await _test_a_timed_bubble_goes_after_its_show(t)
 	await _test_the_exclamation_mark_wins_the_column(t)
+	await _test_a_thought_obsolete_under_the_mark_does_not_come_back(t)
 	await _test_a_walk_starts_afresh(t)
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
 	await _test_the_bubble_keeps_one_offset_from_her_while_she_moves(t)
@@ -340,7 +323,6 @@ func run(t: TestRunner) -> void:
 	await _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t)
 	await _test_a_thought_counted_under_an_id_of_its_own_and_one_under_its_row_both_go_up(t)
 	await _test_a_thought_of_its_own_id_replaced_in_its_first_second_gives_its_own_id_back(t)
-	await _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t)
 	await _test_the_report_carries_the_case_and_the_thing(t)
 	await _test_a_given_back_show_is_told_to_its_watcher(t)
 	await _test_a_watcher_is_told_each_way_its_cloud_comes_down(t)
@@ -504,6 +486,30 @@ func _test_the_exclamation_mark_wins_the_column(t: TestRunner) -> void:
 	await _frames(t, 3)
 	t.check(lines.size() == 1 and bubble.is_shown_now(), "once the mark is down the bubble that waited goes up")
 	_finish(her, watch)
+
+## **A thought that came to nothing under the exclamation mark does not come back**: she no longer sees its thing, or did
+## what it asks, while the mark had the column.
+func _test_a_thought_obsolete_under_the_mark_does_not_come_back(t: TestRunner) -> void:
+	for obsolete: bool in [true, false]:
+		var lines: Array[String] = []
+		var bubble := _Bubble.new()
+		var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
+		var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+		var her := _her(t)
+		watch.use_player(her)
+		await _frames(t, 3)
+		cue.stop()
+		t.check(bubble.is_shown_now(), "the bubble is up")
+		her.warn(Stroller.Alert.SOON, 5.0)
+		await _frames(t, 3)
+		t.check(not bubble.is_shown_now(), "the mark takes the column")
+		cue.be_obsolete(obsolete)
+		her.stand_down(&"")
+		for i in 3:
+			await _frames(t, 1)
+			t.check(not (obsolete and bubble.is_shown_now()), "an obsolete one is not shown again (frame %d)" % i)
+		t.check(bubble.is_shown_now() != obsolete, "and one that still holds comes back (obsolete %s)" % obsolete)
+		_finish(her, watch)
 
 func _test_a_walk_starts_afresh(t: TestRunner) -> void:
 	var lines: Array[String] = []
@@ -1002,8 +1008,8 @@ func _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t: TestR
 	t.check(ledger.has_shows_left(&"cross_street", 1), "not under the hint's own id")
 	_finish(her, watch)
 	var quiet_lines: Array[String] = []
-	var quiet := _Cue.new(HintKind.Kind.WALK_PAST, false, false)
-	quiet.count_as(&"walk_past/fine_quiet")
+	var quiet := _Cue.new(HintKind.Kind.CHALK_MARK, false, false)
+	quiet.count_as(&"chalk_mark/x")
 	var again := _watch(t, [quiet] as Array[HintWatcher], quiet_lines, _Bubble.new(), QUICK_SHOW_SECONDS)
 	var her_again := _her(t)
 	again.use_player(her_again)
@@ -1012,18 +1018,18 @@ func _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t: TestR
 			"a hint that asks for the lesson's shows gets them and no more (%s)" % [quiet_lines])
 	_finish(her_again, again)
 
-## **Two ids of one row are two counts**: a thought counted under `walk_past/x` and one under
+## **Two ids of one row are two counts**: a thought counted under `chalk_mark/x` and one under
 ## `walk_wide/x` both go up in one run, each is spent once, and the plan line lists the two apart.
 func _test_a_thought_counted_under_an_id_of_its_own_and_one_under_its_row_both_go_up(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var ledger := HintLedger.new()
 	var off_her_way := _Cue.new(HintKind.Kind.CROSS_STREET, false, false)
-	off_her_way.count_as(&"walk_past/x", 1)
+	off_her_way.count_as(&"chalk_mark/x", 1)
 	var passing := _Cue.new(HintKind.Kind.USE_ZEBRA, false, false)
 	passing.count_as(&"walk_wide/x", 1)
 	var per_thing := _Cue.new(HintKind.Kind.WALK_WIDE, false)
 	per_thing.count_per_thing()
-	var past := _Cue.new(HintKind.Kind.WALK_PAST, false)
+	var past := _Cue.new(HintKind.Kind.CHALK_MARK, false)
 	past.count_per_thing()
 	var watch := _watch(t, [off_her_way, passing, per_thing, past] as Array[HintWatcher], lines, _Bubble.new(),
 			QUICK_SHOW_SECONDS, HintWatch.COUNTED_AFTER_SECONDS, ledger)
@@ -1032,13 +1038,13 @@ func _test_a_thought_counted_under_an_id_of_its_own_and_one_under_its_row_both_g
 	await _shown_in_turn(t, off_her_way, 2)
 	await _shown_in_turn(t, passing, 2)
 	var said := lines.filter(func(line: String) -> bool: return "thought bubble" in line)
-	t.check(said.size() == 2 and "walk_past/x" in said[0] and "walk_wide/x (" in said[1],
+	t.check(said.size() == 2 and "chalk_mark/x" in said[0] and "walk_wide/x (" in said[1],
 			"each is said once, however often it is asked (%s)" % [lines])
-	t.check(not ledger.has_shows_left(&"walk_past/x", 1) and not ledger.has_shows_left(&"walk_wide/x", 1),
+	t.check(not ledger.has_shows_left(&"chalk_mark/x", 1) and not ledger.has_shows_left(&"walk_wide/x", 1),
 			"and each is spent under its own id")
 	lines.clear()
 	watch.begin_walk(null)
-	t.check(lines.size() == 1 and lines[0].contains("walk_past spent x 1") and lines[0].contains("walk_wide spent x 1"),
+	t.check(lines.size() == 1 and lines[0].contains("chalk_mark spent x 1") and lines[0].contains("walk_wide spent x 1"),
 			"the next walk's plan line lists the two apart (%s)" % [lines])
 	_finish(her, watch)
 
@@ -1050,7 +1056,7 @@ func _test_a_thought_of_its_own_id_replaced_in_its_first_second_gives_its_own_id
 	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
 	higher.be_urgent()
 	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
-	lower.count_as(&"walk_past/x", 1)
+	lower.count_as(&"chalk_mark/x", 1)
 	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, _Bubble.new(), HintWatch.SHOW_SECONDS,
 			HintWatch.COUNTED_AFTER_SECONDS, ledger)
 	var her := _her(t)
@@ -1058,26 +1064,8 @@ func _test_a_thought_of_its_own_id_replaced_in_its_first_second_gives_its_own_id
 	await _frames(t, 2)
 	higher.start()
 	await _frames(t, 3)
-	t.check(lower.given_back == 1 and ledger.has_shows_left(&"walk_past/x", 1),
+	t.check(lower.given_back == 1 and ledger.has_shows_left(&"chalk_mark/x", 1),
 			"the replaced thought's own id is given back (%s)" % [lines])
-	_finish(her, watch)
-
-func _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t: TestRunner) -> void:
-	var lines: Array[String] = []
-	var advice := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
-	var fine := _Cue.new(HintKind.Kind.WALK_PAST, false, true)
-	fine.count_as(&"walk_past/fine_quiet", 3, true)
-	var watch := _watch(t, [advice, fine] as Array[HintWatcher], lines, _Bubble.new(), QUICK_SHOW_SECONDS)
-	var her := _her(t)
-	watch.use_player(her)
-	await _shown_in_turn(t, advice, 1)
-	fine.start()
-	await _frames(t, 30)
-	t.check(not lines.any(func(line: String) -> bool: return "walk_past" in line),
-			"a harmless thought waits while another has only just come down (%s)" % [lines])
-	await _frames(t, int(HintWatch.REST_SECONDS * 60.0))
-	t.check(lines.any(func(line: String) -> bool: return "walk_past" in line),
-			"and goes up once the rest is over (%s)" % [lines])
 	_finish(her, watch)
 
 func _test_the_report_carries_the_case_and_the_thing(t: TestRunner) -> void:

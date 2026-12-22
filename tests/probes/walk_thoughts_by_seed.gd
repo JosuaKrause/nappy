@@ -19,7 +19,7 @@ extends RefCounted
 ##   carriageways (`HOLD`), the sidewalk across from the line's (`FAR`), or starts as `HOLD` and crosses the street she is on
 ##   or turning onto at each thought that tells her to, `WALK_REACT` seconds after it (standing until then with `WALK_STAND=1`),
 ##   and stays there until told again (`OBEY`). `ACT` prints, per thought about a thing, how far it is, the seconds until its
-##   noise on her passes the walking decay and its loudest on her from the thought on. `WALK_PACE=<x>` walks x times as fast.
+##   noise on her passes the walking decay, its loudest on her from the thought on, and the points its field nets her from then on. `WALK_PACE=<x>` walks x times as fast.
 ## - `HIS` (only when named): she crosses likewise and walks the far side of the street he is on, not hers (the `HISCROSS` lines say where).
 ##
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, where the runner never discovers
@@ -49,6 +49,9 @@ extends RefCounted
 ##
 ## `WALK_TOUCH=1` hands the events the joystick scheme's covered corners as the game does (`EventManager.use_controls()`), so
 ## what a thing's share in view and its thought are judged on leaves the corners the controls cover out.
+##
+## `WALK_ROWTRACK=<row>` prints a `ROWTRACK` line every tick a thing of that row is within 420 px of her: her stretch, tile
+## and heading, the thing's stretch, how far it is, how much of it is in view, and its noise on her at the top of its beat.
 ##
 ## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
 ## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
@@ -587,6 +590,17 @@ class Walk:
 				print("CAMTRACK seed %d %.1f her %.1f %.1f cam %.1f %.1f dog %.1f %.1f" % [_seed, _clock,
 						_player.global_position.x, _player.global_position.y, looked_from.x, looked_from.y,
 						dogat.x, dogat.y])
+			var tracked := OS.get_environment("WALK_ROWTRACK")
+			if tracked != "":
+				for other in _events.instances():
+					var away := other.body_position() - _player.global_position
+					if other.row_id() == tracked and away.length() < 420.0:
+						print("ROWTRACK %s %.1f she %s %s head %s it %s %.0f px (%.0f %.0f) %s top %.1f" % [_tag(), _clock,
+								_stretch_of(city.map().world_to_tile(_player.global_position)),
+								city.map().world_to_tile(_player.global_position), _player.facing_direction().snapped(Vector2(0.1, 0.1)),
+								_stretch_of(city.map().world_to_tile(other.body_position())), away.length(), away.x, away.y,
+								"whole" if _events.sees_plainly(other) else ("part" if _events.rows_in_sight().has(other) else "out"),
+								other.loudest_at(_player.global_position)])
 			# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
 			# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
 			_events.step_the_repeats(WalkThoughtsBySeed.STEP)
@@ -623,7 +637,7 @@ class Walk:
 				print("  %s" % line)
 		print("WHOLEPEAK %s: his loudest on her at any tick from his thought to the end of the walk %.1f a second (the walking decay is %.1f)" % [_tag(), _whole_peak, Tuning.EXCITEMENT_DECAY_WALKING])
 		for act in _acts:
-			print("ACT %s: %s at %.1f gap %.0f noise after %.2f loudest %.1f" % [_tag(), act[1], act[2], act[3], act[4], act[5]])
+			print("ACT %s: %s at %.1f gap %.0f noise after %.2f loudest %.1f net %.1f" % [_tag(), act[1], act[2], act[3], act[4], act[5], act[6]])
 		print("SHOWS %s: %s" % [_tag(), " | ".join(_shows)])
 		print("PICTURES %s: %s" % [_tag(), " | ".join(_pictures)])
 		var result := _report()
@@ -717,6 +731,8 @@ class Walk:
 				continue
 			var loud := thing.loudest_at(_player.global_position)
 			act[5] = maxf(float(act[5]), loud)
+			if loud > 0.0:
+				act[6] = float(act[6]) + (loud * thing.mean_over_its_beat() - Tuning.EXCITEMENT_DECAY_WALKING) * WalkThoughtsBySeed.STEP
 			if loud > Tuning.EXCITEMENT_DECAY_WALKING and float(act[4]) < 0.0:
 				act[4] = _clock - float(act[2])
 
@@ -758,7 +774,7 @@ class Walk:
 				nearest = minf(nearest, at.distance_to(Geometry2D.get_closest_point_to_segment(at, before, _path[j])))
 				before = _path[j]
 			var how := "OUT"
-			if _events.sees_the_whole_of(thing):
+			if _events.sees_plainly(thing):
 				how = "WHOLE"
 			elif _events.rows_in_sight().has(thing):
 				how = "PART"
@@ -1096,12 +1112,9 @@ class Walk:
 		return -1.0
 
 	func _note_the_sights() -> void:
-		var cases: Array[SeenCase.Kind] = []
-		cases.append_array(SeenCase.to_avoid())
-		cases.append_array(SeenCase.harmless())
 		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true))
 		while true:
-			var thing := _sights.nearest(cases)
+			var thing := _sights.nearest()
 			if thing == null:
 				break
 			_sights.spend(thing)
@@ -1152,7 +1165,7 @@ class Walk:
 		if hint != _thought_hint or about != _thought_case or thing != _thought_thing:
 			_note_where(hint, about, instance)
 			if instance != null:
-				_acts.append([thing, _standing, _clock, gap, -1.0, 0.0])
+				_acts.append([thing, _standing, _clock, gap, -1.0, 0.0, 0.0])
 			if _mode == WalkThoughtsBySeed.Mode.OBEY and (hint == &"cross_street" or about == &"cross"):
 				_obey_at = _clock + _react
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
@@ -1467,7 +1480,7 @@ class Walk:
 		for body in _events.bodies_centred_on(street.her_stretch(way.length())):
 			if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
 				continue
-			if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
+			if street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
 				askers.append({"row": String(body.row_id()), "tile": _map.world_to_tile(body.body_position()),
 						"gap": frame.position().distance_to(body.body_position())})
 		return askers

@@ -135,10 +135,9 @@ const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
 const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
 const THOUGHT_GUARD_POST := "The guard will let me through."
 
-## **What she calls each thing she can see, and the sound it makes**, by the key its row declares
-## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and for a thing that is
-## loud the sound as a verb phrase that agrees with the name ("is barking", "are shouting"). A quiet thing has
-## no sound. `HintWords` builds a thing's line from its case's sentence below and these two.
+## **What she calls each thing to avoid, and the sound it makes**, by the key its row declares
+## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and the sound as a verb phrase that
+## agrees with the name ("is barking", "are shouting"). `HintWords` builds a thing's line from its case's sentence below and these two.
 const THING_NAMES := {
 	&"yeller": "that guy",
 	&"dog": "that dog",
@@ -151,20 +150,12 @@ const THING_NAMES := {
 	&"leaf_blower": "that leaf blower",
 	&"pigeons": "those pigeons",
 	&"ice_cream_van": "that ice cream van",
-	&"food_cart": "that food cart",
 	&"loudspeaker": "that loudspeaker",
 	&"raid_van": "that police van",
 	&"convoy": "that army convoy",
 	&"protest": "that crowd",
 	&"crash": "those cars",
 	&"steam": "that steam pipe",
-	&"delivery_van": "that delivery van",
-	&"roadworks": "those roadworks",
-	&"repair_van": "that repair van",
-	&"dumpster": "that dumpster",
-	&"scaffolding": "that scaffolding",
-	&"moving_van": "that moving van",
-	&"burnt_car": "that burnt-out car",
 }
 const THING_SOUNDS := {
 	&"yeller": "is yelling",
@@ -178,7 +169,6 @@ const THING_SOUNDS := {
 	&"leaf_blower": "is roaring",
 	&"pigeons": "are flapping",
 	&"ice_cream_van": "is jingling",
-	&"food_cart": "is sizzling",
 	&"loudspeaker": "is blaring",
 	&"raid_van": "is wailing",
 	&"convoy": "is rumbling",
@@ -192,10 +182,6 @@ const THING_SOUNDS := {
 ## (keep away). Each fits the HUD's one line.
 const THOUGHT_CROSS := "%s %s. I'll cross the street."
 const THOUGHT_KEEP_AWAY := "%s %s. I'd better keep away."
-## A harmless thing on her side of the street, by its case: loud and in the way of nothing, and quiet
-## (whose one `%s` is the name alone).
-const THOUGHT_FINE_ROOM := "%s %s, but I can get by."
-const THOUGHT_FINE_QUIET := "I can get past %s on this side."
 
 # ------------------------------------------------------------------------ HUD ---
 # The two meter bars' labels and the task line.

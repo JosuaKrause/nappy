@@ -47,11 +47,6 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
-## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
-## up: a thought that asks no move, which must not follow hard on one that did.
-func rests_after_another() -> bool:
-	return false
-
 ## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are
 ## chosen by; empty for a hint about no thing seen. Read every tick the bubble is up, after `shown()`.
 func about() -> StringName:

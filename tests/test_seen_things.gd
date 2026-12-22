@@ -14,8 +14,8 @@ class _Events extends EventManager:
 	func rows_in_sight() -> Array[EventInstance]:
 		return shown
 
-	## Overrides EventManager.sees_the_whole_of.
-	func sees_the_whole_of(instance: EventInstance) -> bool:
+	## Overrides EventManager.sees_plainly.
+	func sees_plainly(instance: EventInstance) -> bool:
 		return whole.has(instance)
 
 	## Overrides EventManager.bodies_centred_on.
@@ -37,7 +37,9 @@ static func _far() -> int:
 func run(t: TestRunner) -> void:
 	_test_nothing_is_offered_before_her_first_step(t)
 	_test_each_case_is_read_off_the_field_the_body_and_the_beat(t)
-	_test_first_sight_is_the_whole_box_or_half_a_second_of_it(t)
+	_test_a_thing_partly_in_view_is_never_named(t)
+	_test_a_thing_she_no_longer_sees_is_not_offered(t)
+	_test_a_man_in_a_junctions_box_on_her_way_is_named(t)
 	_test_only_what_is_ahead_is_seen(t)
 	_test_a_thing_carries_what_its_row_calls_it(t)
 	_test_a_thing_named_by_no_case_is_never_offered(t)
@@ -49,7 +51,6 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_that_goes_away_is_still_given_back(t)
 	_test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t)
 	_test_a_thing_is_named_only_by_the_cases_its_row_declares(t)
-	_test_a_harmless_row_is_never_told_as_noise(t)
 	_test_a_row_is_told_only_by_the_answers_it_declares(t)
 	_test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t)
 	_test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t)
@@ -120,13 +121,14 @@ func _route_that_turns_off() -> FakeLineRoute:
 	route.lay(Rect2i(p.x + 4, p.y + 12, 10, 2), 7, Vector2i.RIGHT, true)
 	return route
 
-func _all() -> Array[SeenCase.Kind]:
-	return [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY, SeenCase.Kind.FINE_ROOM, SeenCase.Kind.FINE_QUIET]
-
 func _case_of(thing: FakeEvent, map: FakeStreetMap) -> SeenCase.Kind:
+	return _case_from(thing, map, _her(2))
+
+## The case of `thing`, all of it in view, as she walks down her sidewalk at `her`; none where it is not named.
+func _case_from(thing: FakeEvent, map: FakeStreetMap, her: Vector2) -> SeenCase.Kind:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	_everywhere(thing, events)
-	var found := _walking(map, events, _her(2)).nearest(_all())
+	var found := _walking(map, events, her).nearest()
 	events.free()
 	thing.free()
 	return found.case() if found != null else SeenCase.Kind.NONE
@@ -139,7 +141,7 @@ func _test_a_thing_carries_what_its_row_calls_it(t: TestRunner) -> void:
 	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
 	thing.thought_spec = ThoughtSpec.to_avoid().called(&"leaf_blower")
 	_everywhere(thing, events)
-	var found := _walking(map, events, _her(2)).nearest(_all())
+	var found := _walking(map, events, _her(2)).nearest()
 	t.check(found != null and found.called() == &"leaf_blower", "the thing is called what its row says")
 	events.free()
 	thing.free()
@@ -153,25 +155,20 @@ func _test_nothing_is_offered_before_her_first_step(t: TestRunner) -> void:
 	things.begin_walk(null)
 	things.look(_frame(_her(2), 0.1, false))
 	things.look(_frame(_her(2), 0.1, false))
-	t.check(things.nearest(_all()) == null, "standing where the walk began, nothing is offered, whatever is in view")
+	t.check(things.nearest() == null, "standing where the walk began, nothing is offered, whatever is in view")
 	things.look(_frame(_her(2) + Vector2(0.0, 8.0), 0.1, false))
-	t.check(things.nearest(_all()) == null,
+	t.check(things.nearest() == null,
 			"a push that moves her is not her first step: nothing is offered while she does not walk herself")
 	things.look(_frame(_her(2) + Vector2(0.0, 8.0), 0.1, true))
-	t.check(things.nearest(_all()) != null, "after her own first step, the thing already in view is first seen")
+	t.check(things.nearest() != null, "after her own first step, the thing already in view is first seen")
 	events.free()
 	thing.free()
 
 func _test_each_case_is_read_off_the_field_the_body_and_the_beat(t: TestRunner) -> void:
 	var map := _street()
 	var on_her_lane := _on_her_lane(7)
-	var quiet := _thing(on_her_lane, 0.0, 0.0)
-	quiet.thought_spec = ThoughtSpec.harmless_quiet()
-	t.check(_case_of(quiet, map) == SeenCase.Kind.FINE_QUIET, "a quiet thing on her sidewalk is fine, quiet")
-	var roomy := _thing(on_her_lane, 3.0, 1000.0)
-	roomy.thought_spec = ThoughtSpec.harmless_with_room()
-	t.check(_case_of(roomy, map) == SeenCase.Kind.FINE_ROOM,
-			"a loud one whose field is under the walking decay at her furthest lane is fine, with room")
+	t.check(_case_of(_thing(on_her_lane, 3.0, 1000.0), map) == SeenCase.Kind.NONE,
+			"a thing whose field is under the walking decay at her furthest lane is named by no case: it is harmless there")
 	t.check(_case_of(_thing(on_her_lane, 10.0, 1000.0), map) == SeenCase.Kind.KEEP_AWAY,
 			"one that reaches her way with no crosswalk near is keep away")
 	var far := _thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her(7).y), 3.0, 1000.0)
@@ -181,31 +178,77 @@ func _test_each_case_is_read_off_the_field_the_body_and_the_beat(t: TestRunner) 
 	t.check(_case_of(across, map) == SeenCase.Kind.CROSS,
 			"one whose field stops short of the far sidewalk, with a crosswalk near and the far side open, is cross")
 
-func _test_first_sight_is_the_whole_box_or_half_a_second_of_it(t: TestRunner) -> void:
+## **A thing partly in view is never named, however long it stands there**: a sliver of a man at the picture's edge is no
+## man she sees (the player got the dog walker's thought with no walker visible).
+func _test_a_thing_partly_in_view_is_never_named(t: TestRunner) -> void:
 	var map := _street()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
 	events.shown.append(thing)
 	var her := _her(2)
 	var things := _walking(map, events, her)
-	t.check(things.nearest(_all()) == null, "a thing only partly in view is not yet seen")
-	things.look(_frame(her + Vector2(0.0, 5.0)))
-	t.check(things.nearest(_all()) == null, "nor after four tenths of a second")
-	for i in range(2):
-		things.look(_frame(her + Vector2(0.0, 8.0 + i)))
-	t.check(things.nearest(_all()) != null, "but after half a second of it in view, it is")
+	for i in range(30):
+		things.look(_frame(her + Vector2(0.0, 5.0 + i)))
+		t.check(things.nearest() == null, "a thing only partly in view is not named (look %d)" % i)
 	events.whole[thing] = true
-	var again := _walking(map, events, her)
-	t.check(again.nearest(_all()) != null, "and the whole box in view is seen at once")
+	things.look(_frame(her + Vector2(0.0, 40.0)))
+	t.check(things.nearest() != null, "and is at the first look with all of it in view")
 	events.free()
 	thing.free()
+
+## **A thing she no longer sees is not offered**, whatever the last look found, since a look is a tenth of a second old at
+## most and a thought that waited for another is asked on every tick: one that has since left the picture, one she has
+## turned her back on, one seen whole before and only partly in view now, and one that is gone.
+func _test_a_thing_she_no_longer_sees_is_not_offered(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
+	_everywhere(thing, events)
+	var her := _her(2)
+	var things := _walking(map, events, her)
+	t.check(things.nearest() != null, "the thing she sees is offered")
+	events.whole.erase(thing)
+	t.check(things.nearest() == null, "and not once a part of it has left the picture, before the next look")
+	things.look(_frame(her + Vector2(0.0, 8.0)))
+	t.check(things.nearest() == null, "nor at the next look, though she saw the whole of it before")
+	events.whole[thing] = true
+	things.look(_frame(her + Vector2(0.0, 12.0)))
+	t.check(things.nearest() != null, "seen again it is offered again")
+	things.look(_frame(her + Vector2(0.0, 12.0), 0.01, true, Vector2.UP))
+	t.check(things.nearest() == null, "and not on the tick she turns her back on it, standing or walking back")
+	things.look(_frame(her + Vector2(0.0, 12.0), 0.1, false, Vector2.UP))
+	t.check(things.nearest() == null, "nor while she stands turned away")
+	things.look(_frame(her + Vector2(0.0, 12.0), 0.1, false))
+	var found := things.nearest()
+	t.check(found != null and things.is_in_sight(found), "standing still and facing it she sees it")
+	events.shown.clear()
+	t.check(not things.is_in_sight(found), "and out of her view a thing found before is not in sight")
+	events.free()
+	thing.free()
+
+## **A man who paces over a junction toward her is on her way**: he stands on the stripes of a junction's box in line with
+## her sidewalk, and is judged against the street of the sidewalk she walks.
+func _test_a_man_in_a_junctions_box_on_her_way_is_named(t: TestRunner) -> void:
+	var map := _street()
+	var rows := _next_box() - 4 + 2
+	var tile := Vector2i(Lattices.up().period(), Lattices.across().period() + 4 + rows)
+	t.check(map.junction_box_at(tile) != SeenThings.NO_BOX, "the fixture's man stands in a junction's box")
+	map.lay(tile, GameEnums.TileType.CROSSING)
+	var man := _thing(_on_her_lane(rows), 10.0, 1000.0)
+	t.check(_case_from(man, map, _her(rows - 6)) == SeenCase.Kind.KEEP_AWAY, "in line with her sidewalk he is named")
+	var beside := _thing(_on_her_lane(rows) + Vector2(4.0 * Tuning.TILE_SIZE, 0.0), 10.0, 1000.0)
+	t.check(_case_from(beside, map, _her(rows - 6)) == SeenCase.Kind.NONE, "and not beside it, in the road she does not walk")
+	map.lay(tile - Vector2i(0, 4), GameEnums.TileType.CROSSING)
+	var in_the_street := _thing(_on_her_lane(rows - 4), 10.0, 1000.0)
+	t.check(_case_from(in_the_street, map, _her(rows - 8)) == SeenCase.Kind.NONE,
+			"nor on stripes of her street that are in no junction's box")
 
 func _test_only_what_is_ahead_is_seen(t: TestRunner) -> void:
 	var map := _street()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var behind := _thing(_on_her_lane(0), 10.0, 1000.0)
 	_everywhere(behind, events)
-	t.check(_walking(map, events, _her(5)).nearest(_all()) == null, "a thing behind her is not seen")
+	t.check(_walking(map, events, _her(5)).nearest() == null, "a thing behind her is not seen")
 	events.free()
 	behind.free()
 
@@ -238,12 +281,12 @@ func _test_a_spent_thing_is_not_offered_until_given_back(t: TestRunner) -> void:
 	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
 	_everywhere(thing, events)
 	var things := _walking(map, events, _her(2))
-	var found := things.nearest(_all())
+	var found := things.nearest()
 	t.check(found != null and found.event() == thing, "the thing is offered")
 	things.spend(found)
-	t.check(things.nearest(_all()) == null, "once spent it is offered no more")
+	t.check(things.nearest() == null, "once spent it is offered no more")
 	things.give_back(found)
-	t.check(things.nearest(_all()) != null, "and again once its thought is given back")
+	t.check(things.nearest() != null, "and again once its thought is given back")
 	events.free()
 	thing.free()
 
@@ -263,7 +306,7 @@ func _test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t: TestRun
 		body.solid_extent = width[0]
 		events.bodies.append(body)
 		_everywhere(dog, events)
-		var found := _walking(map, events, _her(2)).nearest(_all())
+		var found := _walking(map, events, _her(2)).nearest()
 		t.check(found != null and found.case() == width[1],
 				"a body %d px each side of its middle across the street makes the dog walker %s" % [
 				int(width[0]), SeenCase.id_of(width[1])])
@@ -287,7 +330,7 @@ func _test_a_body_far_past_the_noise_does_not_shut_crossing(t: TestRunner) -> vo
 	before.solid_extent = 40.0
 	events.bodies.append(before)
 	_everywhere(dog, events)
-	var found := _walking(map, events, _her(2)).nearest(_all())
+	var found := _walking(map, events, _her(2)).nearest()
 	t.check(found != null and found.case() == SeenCase.Kind.CROSS,
 			"a wide body on the far sidewalk before the noise is heard and one ten tiles past it leave crossing the answer")
 	events.free()
@@ -309,44 +352,22 @@ func _test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t: TestRun
 	thing.badge_names = [&"events/person"]
 	thing.thought_drawn = ThoughtPicture.overlaid([&"events/dog"] as Array[StringName], Vector2(26.0, 20.0))
 	_everywhere(thing, events)
-	var found := _walking(map, events, _her(2)).nearest(_all())
+	var found := _walking(map, events, _her(2)).nearest()
 	t.check(found != null and found.picture() == thing.thought_picture(), "a thing seen carries its thought picture")
 	t.check(found != null and found.picture().names() != thing.silhouette(), "and not its badge's")
 	events.free()
 	thing.free()
 
-## **A thing is named only by the cases its row declares** (`ThoughtSpec`): on her sidewalk quiet, with a weak
-## field, and across the street, each is a case for a thing whose row declares that harmless thought (or the
-## answer, across the street) and none for a thing whose row declares none or another kind (the fixture is
-## proven live first).
+## **A row that declares no thought is named by no case, whatever its field** (`ThoughtSpec.none()`), where the same
+## thing with a declaration is.
 func _test_a_thing_is_named_only_by_the_cases_its_row_declares(t: TestRunner) -> void:
 	var map := _street()
-	var on_her_lane := _on_her_lane(7)
-	var cases := {"quiet": [on_her_lane, 0.0, 0.0, SeenCase.Kind.FINE_QUIET, ThoughtSpec.harmless_quiet()],
-			"with room": [on_her_lane, 3.0, 1000.0, SeenCase.Kind.FINE_ROOM, ThoughtSpec.harmless_with_room()]}
-	for name: String in cases.keys():
-		var c: Array = cases[name]
-		var at: Vector2 = c[0]
-		var declared: ThoughtSpec = c[4]
-		var live := _thing(at, float(c[1]), float(c[2]))
-		live.thought_spec = declared
-		t.check(_case_of(live, map) == c[3], "fine, %s is a case for a thing whose row declares it" % name)
-		var mute := _thing(at, float(c[1]), float(c[2]))
-		mute.thought_spec = ThoughtSpec.none()
-		t.check(_case_of(mute, map) == SeenCase.Kind.NONE, "and none for one whose row declares none (%s)" % name)
-		var other := _thing(at, float(c[1]), float(c[2]))
-		other.thought_spec = ThoughtSpec.to_avoid() if declared != null and not declared.is_to_avoid() \
-				else ThoughtSpec.harmless_quiet()
-		t.check(_case_of(other, map) == SeenCase.Kind.NONE, "or for one whose row declares the other kind (%s)" % name)
-
-## **A harmless row is named by no case where its field reaches her way**: a thing that costs her is a thing to
-## avoid, or none.
-func _test_a_harmless_row_is_never_told_as_noise(t: TestRunner) -> void:
-	var map := _street()
-	var on_her_lane := _on_her_lane(7)
-	var cart := _thing(on_her_lane, 10.0, 1000.0)
-	cart.thought_spec = ThoughtSpec.harmless_with_room()
-	t.check(_case_of(cart, map) == SeenCase.Kind.NONE, "a harmless row whose field reaches her way is named by no case")
+	var mute := _thing(_on_her_lane(7), 10.0, 1000.0)
+	mute.thought_spec = ThoughtSpec.none()
+	t.check(_case_of(mute, map) == SeenCase.Kind.NONE, "a loud thing in her way whose row declares none is named by no case")
+	var live := _thing(_on_her_lane(7), 10.0, 1000.0)
+	live.thought_spec = ThoughtSpec.to_avoid()
+	t.check(_case_of(live, map) == SeenCase.Kind.KEEP_AWAY, "and the same thing is, where its row declares one to avoid")
 
 ## **The answers a row declares are the only ones it is told by**, one test a fallback, each through the real row:
 ## a thing that comes at her faster than she walks is *keep away* and never *cross*, the night raid, the man shouting where the far sidewalk is in his noise, the loudspeaker mast and the
@@ -436,7 +457,7 @@ func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:
 	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
 	_everywhere(thing, events)
 	var things := _walking(map, events, _her(2))
-	var found := things.nearest(_all())
+	var found := things.nearest()
 	things.spend(found)
 	var id := found.id()
 	t.check(id == thing.get_instance_id() and found.row() == "events/thing", "it kept its id and its row")
@@ -445,7 +466,7 @@ func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:
 	t.check(not found.is_standing(), "it is no longer standing")
 	things.give_back(found)
 	things.look(_frame(_her(2) + Vector2(0.0, 12.0)))
-	t.check(things.nearest(_all()) == null, "giving it back reads no freed event, and a gone thing is not offered")
+	t.check(things.nearest() == null, "giving it back reads no freed event, and a gone thing is not offered")
 	events.free()
 
 ## **A loud thing is never answered with a crossing onto a sidewalk another thing is loud on**: the dog walker whose
@@ -484,7 +505,7 @@ func _cross_thing(map: FakeStreetMap, tweak: Callable, at := Vector2.INF) -> boo
 	thing.thought_spec = Shipped.rows().by_id("homeless_yeller").thought()
 	_everywhere(thing, events)
 	var things := _walking(map, events, _her(2))
-	var found := things.nearest(_all())
+	var found := things.nearest()
 	var sorted_cross := found != null and found.case() == SeenCase.Kind.CROSS
 	tweak.call(thing, map)
 	var still := sorted_cross and things.is_still_to_cross_for(found)
@@ -587,7 +608,7 @@ func _test_nothing_past_where_the_route_turns_off_is_named(t: TestRunner) -> voi
 		things.begin_walk(_route_that_turns_off())
 		things.look(_frame(_her(5)))
 		things.look(_frame(_her(5) + Vector2(0.0, 4.0)))
-		t.check((things.nearest(_all()) != null) == is_named, "a thing %s is %s" % [what, "named" if is_named else "not named"])
+		t.check((things.nearest() != null) == is_named, "a thing %s is %s" % [what, "named" if is_named else "not named"])
 		events.free()
 		thing.free()
 	t.check(_case_of(_thing(_on_her_lane(11), 10.0, 1000.0), _street()) == SeenCase.Kind.KEEP_AWAY,

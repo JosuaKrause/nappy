@@ -212,9 +212,9 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 
 ## **The thought-bubble watchers of a city, in the order they win in**: turn back; back to day 1's
 ## tutorial route; use the zebra crossing; a thing to avoid; cross the street;
-## a harmless thing; the way to the park; the chalk mark; walk through the hut
-## (the plan's order of what is shown at once). The three about a thing she has seen share one look
-## at what is in her view (`SeenThings`). Turn back goes first because at a day-1 mouth
+## the way to the park; the chalk mark; walk through the hut
+## (the plan's order of what is shown at once). The thing to avoid and cross the street share one answer to her way
+## (`SeenThings`). Turn back goes first because at a day-1 mouth
 ## she is against the seal and off the route's ground within the same second, and a higher bubble
 ## replaces a lower one: the barrier she is against must stay up its full length. Back to the
 ## route is next because going the wrong way is answered with the turn-around and never with the
@@ -228,9 +228,8 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var things := SeenThings.new(events, map, crossings)
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
 			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
-			SeenThingWatcher.new(things, HintKind.Kind.WALK_WIDE, SeenCase.to_avoid()),
+			SeenThingWatcher.new(things),
 			CrossStreetWatcher.new(map, events, crossings, things),
-			SeenThingWatcher.new(things, HintKind.Kind.WALK_PAST, SeenCase.harmless()),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
 			WalkThroughHutWatcher.new(events)]

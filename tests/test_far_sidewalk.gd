@@ -120,8 +120,8 @@ func _test_room_is_the_widest_gap_beside_a_body(t: TestRunner) -> void:
 	var lane := _her_line() + Vector2(_across(0.5), 0.0)
 	var leaves_24 := _across(_curb) - _across(0.5) - 24.0
 	t.close_to(street.room_beside(lane, leaves_24), 24.0, "a body as wide either side of the middle of a lane as leaves 24 px: less than her own width")
-	t.check(street.room_beside(lane, leaves_24) < SeenThings.ROOM, "so it shuts her sidewalk")
-	t.check(street.room_beside(lane, 8.0) >= SeenThings.ROOM, "a narrower body leaves her room")
+	t.check(street.room_beside(lane, leaves_24) < FarSidewalk.ROOM, "so it shuts her sidewalk")
+	t.check(street.room_beside(lane, 8.0) >= FarSidewalk.ROOM, "a narrower body leaves her room")
 	t.close_to(street.room_beside(_her_line(), 0.0), _across(_curb), "a point in the middle leaves a lane each side")
 
 func _test_a_point_on_no_sidewalk_has_no_lanes(t: TestRunner) -> void:

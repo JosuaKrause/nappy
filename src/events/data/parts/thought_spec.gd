@@ -1,7 +1,7 @@
 class_name ThoughtSpec
 extends RefCounted
-## **Which thought a row may raise about a thing she has seen**, as one value: to avoid (and which of
-## the answers to it are true of the row), harmless with room, harmless and quiet, or none. A row's
+## **Which thought a row may raise about a thing she has seen**, as one value: to avoid (and whether
+## crossing the street is an answer to it), or none. A row's
 ## draft holds one (`EventDraft.thought()` writes it), `EventDef.thought()` hands it on and nothing
 ## changes it once it exists (a refinement returns a new value, as `WarningSpec`'s do). `SeenThings`
 ## asks it before each case and names a case only where the row declares it, so a thought comes from
@@ -12,11 +12,8 @@ extends RefCounted
 ## - **To avoid** (`to_avoid()`): the row is noise to keep off. *Keep away* is open to every such row, and
 ##   `crossed_for()` says the far sidewalk is an answer to it too: it does not come at her faster than she
 ##   walks.
-## - **Harmless with room** (`harmless_with_room()`): a thing on her own sidewalk whose field is under
-##   what walking recovers and which leaves her a lane, *fine, with room*.
-## - **Harmless and quiet** (`harmless_quiet()`): a silent solid thing on her own sidewalk that leaves
-##   her a lane, *fine, quiet*.
-## - **None** (`none()`): the row is offered in no case, whatever its field and its place: a figure who
+## - **None** (`none()`): the row is offered in no case, whatever its field and its place: a harmless
+##   thing (no thought says that a thing is harmless, `SeenCase`), a figure who
 ##   makes no noise and is no obstacle is neither to avoid nor to point at, a thing that has a thought
 ##   of its own (a chase, a boom, a hut) needs no other, and a thing that is no lesson raises none.
 ##
@@ -28,7 +25,7 @@ extends RefCounted
 ## `THING_SOUNDS`), which `HintWords` builds a line from. The row holds only the key, so the events layer
 ## holds no words.
 
-enum Kind { UNDECLARED, NONE, TO_AVOID, HARMLESS_WITH_ROOM, HARMLESS_QUIET }
+enum Kind { UNDECLARED, NONE, TO_AVOID }
 
 var _kind := Kind.UNDECLARED
 ## Whether crossing to the far sidewalk may be the answer to a thing to avoid.
@@ -47,14 +44,6 @@ static func none() -> ThoughtSpec:
 ## A thing to avoid, with no further answer: *keep away* only.
 static func to_avoid() -> ThoughtSpec:
 	return _of(Kind.TO_AVOID)
-
-## A thing on her own sidewalk that costs her less than walking recovers and leaves her a lane.
-static func harmless_with_room() -> ThoughtSpec:
-	return _of(Kind.HARMLESS_WITH_ROOM)
-
-## A silent solid thing on her own sidewalk that leaves her a lane.
-static func harmless_quiet() -> ThoughtSpec:
-	return _of(Kind.HARMLESS_QUIET)
 
 static func _of(kind: Kind) -> ThoughtSpec:
 	var spec := ThoughtSpec.new()
@@ -88,25 +77,13 @@ func _copy() -> ThoughtSpec:
 func is_declared() -> bool:
 	return _kind != Kind.UNDECLARED
 
-## Whether the row may be the subject of a thought about a thing seen at all.
+## Whether the row may be the subject of a thought about a thing seen at all: a thing to avoid.
 func raises() -> bool:
-	return _kind != Kind.UNDECLARED and _kind != Kind.NONE
+	return _kind == Kind.TO_AVOID
 
 ## The key of what she calls the thing, empty where the row has not said (`called()`).
 func called_as() -> StringName:
 	return _called
-
-## Whether it is a thing to avoid.
-func is_to_avoid() -> bool:
-	return _kind == Kind.TO_AVOID
-
-## Whether it is harmless with room beside it.
-func is_harmless_with_room() -> bool:
-	return _kind == Kind.HARMLESS_WITH_ROOM
-
-## Whether it is harmless and quiet.
-func is_harmless_quiet() -> bool:
-	return _kind == Kind.HARMLESS_QUIET
 
 ## Whether crossing the street may be the answer to it: a thing to avoid declared `crossed_for()`.
 func may_be_crossed_for() -> bool:

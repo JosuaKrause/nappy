@@ -3,16 +3,16 @@ extends RefCounted
 ## **What she can see ahead and what each thing is to her way**: looks every `LOOK_EVERY_SECONDS` at
 ## the day's events in her view (`EventManager.rows_in_sight()`), keeps the ones that have come into
 ## view ahead of her, sorts each into its case (`SeenCase`) against her way (`HerWay`) and the street
-## across it (`FarSidewalk`), and answers the nearest thing ahead in some cases that no thought has
-## spoken for yet. **The one place a thing's case is decided**; the three watchers that name a thing
-## (`SeenThingWatcher`) only ask it.
+## across it (`FarSidewalk`), and answers the nearest thing ahead that a case names and no thought has
+## spoken for yet. **The one place a thing's case is decided**; the watcher that names a thing
+## (`SeenThingWatcher`) only asks it.
 ##
-## **First sight** (the plan's section 3.1, inbox #2045 in teal-gecko: the thought and the routing
-## decision come "when seeing an obstacle", never at the amber caret): the whole of a thing's drawn box
-## in view (`EventManager.sees_the_whole_of()`, the test a warning is already held to), or any of it for
-## `FALLBACK_SECONDS` where it is never wholly in view, ahead of her within `AHEAD_COSINE` of her facing.
+## **A thing is named only while she sees it** (inbox #2578; inbox #2045 in teal-gecko: the thought and the routing
+## decision come "when seeing an obstacle", never at the amber caret): the whole of its drawn box in view
+## (`EventManager.sees_plainly()`), never a part of it however long, ahead of her within `AHEAD_COSINE` of her facing,
+## both true on the tick it is asked for (`nearest()`) and not only when it was last looked at.
 ## **Nothing is offered before her first step of the walk**, her own (she steers herself; a passer-by's push
-## is no step), and a thing already in view then is first seen at that step: until she has walked, the walking line is the one thing she needs to read.
+## is no step), and a thing already in view then is offered at that step: until she has walked, the walking line is the one thing she needs to read.
 ##
 ## **Only a thing on her own sidewalk ahead, on the street she walks, is named at all** (inbox #2578: the thought comes
 ## when she can see the thing and it is in the direction she wants to take). Her way is her sidewalk straight on as
@@ -22,13 +22,13 @@ extends RefCounted
 ## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
 ## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
 ## above the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`). Under the decay, walking past nets
-## recovery, which is the catalogue's own reason a food cart is no wall.
+## recovery, which is the catalogue's own reason a food cart is no wall, and such a thing is named by no case: no
+## thought says that a thing is harmless (`SeenCase`).
 ##
 ## **A row says which cases may name it** (`EventInstance.thought()`, a `ThoughtSpec`): *keep away* is
-## open to every row declared to avoid, *cross* only to a row that declares that answer,
-## *fine, with room* and *fine, quiet* only to a row declared harmless that way, and a row that declares none is named by no
-## case. A row that ends the day, chases her, drives, inspects her or is a boom declares none, since each has a warning or
-## a thought of its own, and nothing here asks what it is.
+## open to every row declared to avoid, *cross* only to a row that declares that answer, and a row that declares none is
+## named by no case. A row that ends the day, chases her, drives, inspects her or is a boom declares none, since each has
+## a warning or a thought of its own, and so does a harmless one; nothing here asks what it is.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: every case and rule above are the planners'
 ## picks (the plan's section 12), and so is that a row declares its thought instead of a rule deriving it from solid
@@ -38,10 +38,6 @@ extends RefCounted
 const LOOK_EVERY_SECONDS := 0.1
 ## How closely a thing lies along her facing to be ahead: the cosine of the angle between the two.
 const AHEAD_COSINE := 0.3
-## How long a row partly in view and never wholly so counts as seen, in seconds.
-const FALLBACK_SECONDS := 0.5
-## Her own width: the room a sidewalk must leave beside a solid body.
-const ROOM := FarSidewalk.ROOM
 ## Where a tile is in no junction box (`WorldMap.junction_box_at()`).
 const NO_BOX := Vector2i(-1, -1)
 
@@ -52,8 +48,6 @@ var _route: TutorialRoute = null
 var _walked := false
 var _last_frame: HintFrame = null
 var _since_look := LOOK_EVERY_SECONDS
-var _partly := {}
-var _seen := {}
 var _spent := {}
 var _found: Array[SeenThing] = []
 
@@ -71,8 +65,6 @@ func begin_walk(route: TutorialRoute) -> void:
 	_walked = false
 	_last_frame = null
 	_since_look = LOOK_EVERY_SECONDS
-	_partly = {}
-	_seen = {}
 	_spent = {}
 	_found.clear()
 
@@ -87,18 +79,18 @@ func look(frame: HintFrame) -> void:
 	_since_look += frame.delta()
 	if _since_look < LOOK_EVERY_SECONDS:
 		return
-	var seconds := _since_look
 	_since_look = 0.0
 	_found.clear()
 	if _walked:
-		_look_at_what_is_in_view(frame, seconds)
+		_look_at_what_is_in_view(frame)
 
-## The nearest thing, by its distance from her when it was sorted, that is in one of `cases` and has not
-## been spent; null for none.
-func nearest(cases: Array[SeenCase.Kind]) -> SeenThing:
+## The nearest thing a case names, by its distance from her when it was sorted, that has not been spent and that she still
+## sees ahead of her on this tick; null for none.
+func nearest() -> SeenThing:
 	var best: SeenThing = null
 	for thing in _found:
-		if _spent.has(thing.id()) or not cases.has(thing.case()):
+		if _spent.has(thing.id()) or not thing.is_standing() or not _events.sees_plainly(thing.event()) \
+				or not _is_ahead(thing.event(), _last_frame):
 			continue
 		if best == null or thing.distance() < best.distance():
 			best = thing
@@ -111,6 +103,10 @@ func spend(thing: SeenThing) -> void:
 ## Gives `thing` back, as its thought was taken down before she could see it.
 func give_back(thing: SeenThing) -> void:
 	_spent.erase(thing.id())
+
+## Whether any of `thing` is still in her view: what a thought about it that stands is held to.
+func is_in_sight(thing: SeenThing) -> bool:
+	return thing.is_standing() and thing.event().visible and _events.rows_in_sight().has(thing.event())
 
 ## **Whether crossing is still the answer to `thing`, a thing sorted *cross***, as the arrow of its thought needs to know
 ## whether it is still true: the three facts that made it *cross*, asked again of the street it was sorted on, abreast of
@@ -131,35 +127,15 @@ func is_still_to_cross_for(thing: SeenThing) -> bool:
 		return false
 	return _crossing_answers(event, street)
 
-func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
+func _look_at_what_is_in_view(frame: HintFrame) -> void:
 	var way := her_way(frame)
-	var present := {}
 	for event in _events.rows_in_sight():
-		if not event.has_a_thought():
-			continue
-		var id := event.get_instance_id()
-		present[id] = true
-		if not _is_ahead(event, frame):
-			_partly.erase(id)
-			continue
-		if not _seen.has(id) and not _has_come_into_view(event, id, seconds):
-			continue
-		_seen[id] = true
-		if not way.covers(event.body_position()):
+		if not event.has_a_thought() or not _events.sees_plainly(event) or not _is_ahead(event, frame) \
+				or not way.covers(event.body_position()):
 			continue
 		var thing := _sort(event, way)
 		if thing.case() != SeenCase.Kind.NONE:
 			_found.append(thing)
-	for id: Variant in _partly.keys():
-		if not present.has(id):
-			_partly.erase(id)
-
-## Whether the whole of the event's drawn box is in view, or some of it has been for `FALLBACK_SECONDS`.
-func _has_come_into_view(event: EventInstance, id: int, seconds: float) -> bool:
-	if _events.sees_the_whole_of(event):
-		return true
-	_partly[id] = float(_partly.get(id, 0.0)) + seconds
-	return float(_partly[id]) >= FALLBACK_SECONDS
 
 ## **Her way**: her own sidewalk straight on as she faces, as far as the tutorial route runs on a walk that has one
 ## (`HerWay.as_far_as_on()`). The one answer to it, which the cross-the-street thought (`CrossStreetWatcher`) asks too.
@@ -186,47 +162,40 @@ func _on_her_sidewalk_px(direction: Vector2) -> float:
 ## The case of `event` against `way`.
 func _sort(event: EventInstance, way: HerWay) -> SeenThing:
 	var at := event.body_position()
-	var on := way.nearest_to(at)
 	var direction := way.direction_at(at)
-	var place := HerPlace.new(FarSidewalk.new(_map, on, direction), _map)
+	var place := HerPlace.new(FarSidewalk.new(_map, _on_a_sidewalk_by(at, way), direction), _map)
 	var distance := event.global_position.distance_to(way.start())
 	var kind := _case_of(event, place.street()) if _is_on_her_sidewalk(at, way) else SeenCase.Kind.NONE
 	return SeenThing.new(event, kind, distance, direction, place)
 
-## Whether `at` stands on her own sidewalk of the street `way` runs along: on a sidewalk tile no further across than her
-## sidewalk is, and not on one of a street that runs the other way.
+## The point of `way` whose street a thing at `at` is judged against: the nearest one, or, for a thing in a junction's
+## box, where no sidewalk runs, the first on a sidewalk: the one she walks, or past the box she stands in.
+func _on_a_sidewalk_by(at: Vector2, way: HerWay) -> Vector2:
+	var first := way.first_sidewalk(_map)
+	if first == Vector2.INF or _map.junction_box_at(_map.world_to_tile(at)) == NO_BOX:
+		return way.nearest_to(at)
+	return first
+
+## Whether `at` stands on her own sidewalk of the street `way` runs along: no further across than her sidewalk is, on a
+## sidewalk tile of a street that does not run the other way, or on any tile of a junction's box, whose stripes she walks
+## to go on (a man pacing across a junction toward her is on her way).
 func _is_on_her_sidewalk(at: Vector2, way: HerWay) -> bool:
 	var tile := _map.world_to_tile(at)
-	if _map.tile_at(tile) != GameEnums.TileType.SIDEWALK \
+	if (_map.tile_at(tile) != GameEnums.TileType.SIDEWALK and _map.junction_box_at(tile) == NO_BOX) \
 			or way.distance_to(at) > _on_her_sidewalk_px(way.direction_at(at)):
 		return false
 	var runs := _map.street_runs_along(tile)
 	return runs == Vector2i.ZERO or runs == way.street_runs()
 
-## The case of `event`, a thing on her own sidewalk of `street`.
-func _case_of(event: EventInstance, street: FarSidewalk) -> SeenCase.Kind:
-	var at := event.body_position()
-	var thought := event.thought()
-	var loud := event.peak() > 0.0
-	if loud and event.loudest_at(street.farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
-		# A thing whose noise reaches her way is a thing to avoid, or it is named by no case.
-		if not thought.is_to_avoid():
-			return SeenCase.Kind.NONE
-		return _answer_to_noise_that_reaches_her(event, thought, street)
-	if event.is_solid() and street.room_beside(at, event.solid_reach()) < ROOM:
-		return SeenCase.Kind.NONE
-	if loud:
-		return SeenCase.Kind.FINE_ROOM if thought.is_harmless_with_room() else SeenCase.Kind.NONE
-	return SeenCase.Kind.FINE_QUIET if thought.is_harmless_quiet() else SeenCase.Kind.NONE
-
-## **What a thing to avoid whose noise reaches her way is to her**: *cross* where its row says crossing the street is an
-## answer to it and the crossing answers (`_crossing_answers()`: a walk past it on the far sidewalk leaves her meter no higher than it
-## began, and that sidewalk is open), *keep away* otherwise. A row that does not declare an
-## answer is never told by it: a thing that comes at her faster than she walks is never *cross*. How the noise beats is no
+## The case of `event`, a thing on her own sidewalk of `street` whose row raises a thought: none where its noise does not
+## reach her way, *cross* where its row says crossing the street is an answer to it and the crossing answers
+## (`_crossing_answers()`: a walk past it on the far sidewalk leaves her meter no higher than it began, and that
+## sidewalk is open), *keep away* otherwise. A row that does not declare the answer is never told by it: a thing that comes at her faster than she walks is never *cross*. How the noise beats is no
 ## part of the answer: bursts do not matter to the player's thought (inbox #2080 in dappled-otter).
-func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpec,
-		street: FarSidewalk) -> SeenCase.Kind:
-	if thought.may_be_crossed_for() and _crossing_answers(event, street):
+func _case_of(event: EventInstance, street: FarSidewalk) -> SeenCase.Kind:
+	if event.loudest_at(street.farthest_lane_from(event.body_position())) <= Tuning.EXCITEMENT_DECAY_WALKING:
+		return SeenCase.Kind.NONE
+	if event.thought().may_be_crossed_for() and _crossing_answers(event, street):
 		return SeenCase.Kind.CROSS
 	return SeenCase.Kind.KEEP_AWAY
 
