@@ -32,7 +32,7 @@ func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
 	_atlas.acquire(&"street_kit")
-	set_process(is_falling())
+	set_process(_is_falling())
 
 func _exit_tree() -> void:
 	_atlas.release(&"street_kit")
@@ -45,7 +45,7 @@ func fall_from(hand: Vector2, seconds: float) -> void:
 	set_process(true)
 
 ## Whether it is still on its way to its place, the bounce at the end of it included.
-func is_falling() -> bool:
+func _is_falling() -> bool:
 	return _fallen < _falls_for + _BOUNCES_FOR
 
 ## Where the tape is fastened to it in this frame, in the world.
@@ -55,11 +55,11 @@ func fastening() -> Vector2:
 func _process(delta: float) -> void:
 	_fallen += delta
 	queue_redraw()
-	set_process(is_falling())
+	set_process(_is_falling())
 
 ## Where its foot is, from its place: along his way at an even pace, and down as anything falls.
 func _foot() -> Vector2:
-	if not is_falling():
+	if not _is_falling():
 		return Vector2.ZERO
 	if _fallen >= _falls_for:
 		return Vector2(0.0, -_BOUNCE * sin(PI * (_fallen - _falls_for) / _BOUNCES_FOR))

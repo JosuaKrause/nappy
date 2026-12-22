@@ -127,7 +127,8 @@ pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater
 policeman, the guard and the robber, whose walks of 32 pictures do not fit beside the rest), and
 `EventManager` holds one reference on each for its own life, which the screen-edge badge's
 silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
-the same pixels. The ground
+the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
+`cordon_men`: `main` holds it from the day's brief or its boot and lets it go with the next day's. The ground
 composes its tiles from regions of the `ground` page's image on every repaint.
 
 ## When a page loads

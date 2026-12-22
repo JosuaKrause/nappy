@@ -77,6 +77,7 @@ func run(t: TestRunner) -> void:
 	_test_the_officers_come_from_out_of_her_sight_and_walk_into_it(t)
 	_test_the_officers_are_placed_by_the_siting_they_are_handed(t)
 	_test_the_cordons_figures_ask_the_library_it_is_handed(t)
+	_test_at_the_last_gap_an_officer_stands_at_each_side(t)
 	_test_a_taper_with_only_the_edge_row_to_walk_is_walked_on_to_ground_off_the_park(t)
 	_test_the_open_edge_shrinks_to_one_gap_nearest_her(t)
 	_test_the_last_gap_is_on_ground_that_reaches_home_under_the_days_obstruction(t)
@@ -393,6 +394,49 @@ func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> vo
 			% [recording.acquired_from("res://src/resistance/cordon_tape.gd"), tapes])
 	t.check(recording.acquired_from("res://src/resistance/cordon_pole.gd") >= planted,
 			"and every pole (%d of %d)" % [recording.acquired_from("res://src/resistance/cordon_pole.gd"), planted])
+	cordon.clear()
+	world.free()
+
+## **While the last gap is open an officer stands at each side of it and the way out between them is free**: she
+## stands in it, so it cannot close, and both are farther from its middle than her whole shape reaches. It closes on
+## the tick she is out of the way, since their rounds have run on by the clock, and then its middle pole goes down
+## and they leave one behind the other. In a bare world with no events, so the two tapers are all there are.
+func _test_at_the_last_gap_an_officer_stands_at_each_side(t: TestRunner) -> void:
+	var map := _a_swing_park()
+	var world := WorldContext.new()
+	t.add_child(world)
+	var park := CityGenerator.swing_park(map)
+	var swing := CordonInTheWorld.park_ground(map, park).get_center()
+	var navigator := Navigator.new(map)
+	var view := VisibleView.new()
+	var siting := SpawnSiting.new(map, navigator, func() -> VisibleView: return view)
+	var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world, AtlasLibrary.new(), park, siting)
+	view.look(Rect2(swing - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+	cordon.tick(STEP, swing)
+	var clock := STEP
+	while clock < ParkCordon.PARK_CLOSING_SECONDS + 4.0:
+		cordon.tick(STEP, cordon.last_gap)
+		clock += STEP
+	var out := Vector2(cordon.gap[0].outward)
+	var sides: Array[float] = []
+	for officer in CordonInTheWorld.officers(world):
+		sides.append((officer.position - cordon.last_gap).dot(out.orthogonal()))
+	t.check(not cordon.is_closed() and sides.size() == 2, "with her in the gap it stays open and the two wait (%d)"
+			% sides.size())
+	t.check(sides.size() == 2 and sides.min() < -ParkCordon.HER_REACH and sides.max() > ParkCordon.HER_REACH,
+			"one at each side, clear of her way out (%s)" % [sides])
+	cordon.tick(STEP, swing)
+	t.check(cordon.is_closed(), "it closes on the tick she is out of the way")
+	for _tick in 40:
+		cordon.tick(STEP, swing)
+	var at_the_middle := CordonInTheWorld.posts(world).filter(func(pole: CordonPole) -> bool:
+		return pole.position.distance_to(cordon.last_gap) < 1.0)
+	t.check(at_the_middle.size() == 1, "and its middle pole is put down (%d)" % at_the_middle.size())
+	for _tick in 40:
+		cordon.tick(STEP, swing)
+	var leaving := CordonInTheWorld.officers(world)
+	t.check(leaving.size() == 2 and leaving[0].position.distance_to(leaving[1].position) > ParkCordon.TAPER_SPACING * 0.6,
+			"they leave one behind the other")
 	cordon.clear()
 	world.free()
 

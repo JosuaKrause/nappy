@@ -47,7 +47,7 @@ The player chose the bundle under his arm (inbox #2601). `carrying.py` renders t
 him in the 32 pictures of his walk and standing, without the arm that drops the poles, and that arm on its own at the seven
 moments of its way to the bundle and back, which laid over him gives the whole picture back. Four ways, since he walks along
 the four sides of a park, and the barrier at his right and at his left. `tools/render-models.sh policeman-carrying` runs both
-and installs the pictures; by hand, from this folder:
+and installs the pictures and the table of the hands (`assets/cordon_hands.json`); by hand, from this folder:
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python carrying.py -- --out MEN
@@ -66,7 +66,7 @@ Day 12's close in the running game with these pictures, at the game's own speed,
 | `in-game-she-leaves.webp` | 92f787e6f4e50100e0a763c92cdd84198e2b9f0e | seed 5: she walks out behind an officer, over the tape to his hand, which sinks to the ground for her |
 | `in-game-she-leaves-large.webp` | the same run | the crossing, three times as large at a quarter of the speed |
 | `in-game-people-leave.webp` | the same build | seed 5: the park's people walk out at the last gap, then she does; both officers wait on one spot in the middle of it |
-| `in-game-people-leave-between-them.webp` | the commit that adds it | the same, with an officer at each side of the gap and the tape on the ground across it |
+| `in-game-people-leave-between-them.webp` | 7970e849deed879f13334fd89289eb37483efd09 | the same, with an officer at each side of the gap and the tape on the ground across it |
 | `in-game-gap-closes.webp` | the same build | seed 5, nobody leaves: they stop beside the gap, the tape is handed across and pulled taut, the middle pole goes down |
 
 **The two of the park's people are staged**: the park's people get up 7 seconds later than they do in play. In play they were out before the
