@@ -25,7 +25,8 @@ const PAUSE_SCREEN := preload("res://scenes/ui/pause_screen.tscn")
 const TITLE_SCREEN := preload("res://scenes/ui/title_screen.tscn")
 const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 
-## Every baked atlas page any day can draw, taken at boot and held for the life of the process.
+## Every baked atlas page an ordinary day can draw, taken at boot and held for the life of the process. A
+## page only one day draws is held for that day alone (`_hold_the_days_own_pages()`).
 ##
 ## *(PLAYTEST-109: "we probably could preload everything. or at least load everything needed for a
 ## day during the day brief. and everything that might always be needed at startup" · "don't
@@ -133,6 +134,9 @@ var _step_out: DoorStepOut
 ## needed, once the city's door stands (`_the_door_opening()`); null before.
 var _door_opening: DoorOpening
 var _resistance: ResistanceDirector
+## Where the hands of the officers who put up day 12's barrier are in their pictures, read with their page
+## (`_hold_the_days_own_pages()`); null before the first day that needs it.
+var _hand_places: HandPlaces = null
 ## The run log's owner for this boot — see `RunSession`. Built first in `_ready()`; null for a
 ## script-only `main` a test drives with no boot behind it.
 var _session: RunSession
@@ -530,6 +534,7 @@ func _ready() -> void:
 		_pauses_with_the_game(_resistance)
 		_resistance.use_trace(_the_trace())
 		_resistance.use_atlas(_sitting.atlas())
+		_resistance.use_hand_places(_hand_places)
 		_resistance.use_bus(EventBus)
 		_resistance.use_frame_timing(_sitting.kept_frame_timing())
 		var events := _city_simulation.events()
@@ -1693,11 +1698,10 @@ func _show_the_resume_gate() -> void:
 		return
 	_flow.open_brief()
 	# The second of the two moments a page may load in, open for as long as the brief is up and
-	# shut again by the continue that dismisses it (`_on_summary_continued()`). **Nothing loads
-	# here today** — the boot above already holds every group a day draws — and it is opened
-	# anyway because this is the screen a page the boot could not have known about belongs behind:
-	# a group whose membership depends on the day would be acquired between these two lines.
+	# shut again by the continue that dismisses it (`_on_summary_continued()`): the boot holds every
+	# group an ordinary day draws, and a page only this day draws loads behind this screen.
 	_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_DAY_BRIEF)
+	_hold_the_days_own_pages()
 	_summary.show_summary(SummaryModel.brief_for(_run, _resume_gate_note(), _flow.spec().title()),
 			_flow.mode())
 
@@ -1968,6 +1972,23 @@ func _retire_the_boot_camera() -> void:
 		camera.reset_smoothing()
 		camera.force_update_scroll()
 
+## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
+## another day, inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
+## end of the day before. The table of the officers' hands is read with their page and handed to the resistance,
+## so the touch that sends for them reads nothing.
+func _hold_the_days_own_pages() -> void:
+	var atlas := _sitting.atlas()
+	var today := ResistanceHappenings.pages_of(_run.header().day())
+	for group in ResistanceHappenings.pages_of(ResistanceSteps.swing_day()):
+		if group in today:
+			atlas.hold_for_the_process(group)
+		else:
+			atlas.stop_holding(group)
+	if CarriedPoles.ATLAS_GROUP in today and _hand_places == null:
+		_hand_places = HandPlaces.new()
+	if _resistance:
+		_resistance.use_hand_places(_hand_places)
+
 ## Takes every baked page this boot will ever need, inside a named loading window, and holds it
 ## for the life of the process. *(PLAYTEST-109: "we cannot start loading something in the frame we
 ## need it. UI elements should always be there.")*
@@ -1995,11 +2016,15 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -
 		atlas.hold_for_the_process(group)
 	atlas.stop_holding(Stroller.parent_atlas(not _run.header().parent_is_father()))
 	atlas.hold_for_the_process(Stroller.parent_atlas(_run.header().parent_is_father()))
+	_hold_the_days_own_pages()
 	atlas.close_loading_window()
 	# Beside "city generated in N ms" for the same reason that one is printed: a reader working
 	# out where a boot went belongs next to the other numbers.
+	# The resident pages, what this boot takes on top, the run's parent and the day's own.
+	var pages := RESIDENT_GROUPS.size() + also.size() + 1 \
+			+ ResistanceHappenings.pages_of(_run.header().day()).size()
 	print("[Main] %d atlas pages held from %s in %d ms"
-			% [RESIDENT_GROUPS.size() + also.size() + 1, moment, Time.get_ticks_msec() - elapsed])
+			% [pages, moment, Time.get_ticks_msec() - elapsed])
 
 ## Hands the loading moments back, so a scene reload — the held restart — boots into a fresh
 ## claim rather than into this instance's closed window. The residency itself is deliberately not
@@ -2638,6 +2663,12 @@ func _on_summary_continued(raised_in: int) -> void:
 			_start(_flow.spec(), true)
 			_show_the_section_brief()
 		RunFlow.Step.NEXT_DAY:
+			# The end of a day is a loading moment too, its screen still up: what the next day alone draws is
+			# read here and the last day's let go, since no brief stands between the two.
+			var atlas := _sitting.atlas()
+			atlas.open_loading_window(AtlasLibrary.MOMENT_DAY_BRIEF)
+			_hold_the_days_own_pages()
+			atlas.close_loading_window()
 			_summary.dismiss()
 			_start(_day_spec(config, _run.header().day()))
 			# No gate stands between one day's own end-of-day message and the next day's dawn, so
