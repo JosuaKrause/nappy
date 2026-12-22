@@ -184,14 +184,13 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 		for side: float in [1.0, -1.0]:
 			var beside := side * _tiles_on(grid, ahead, across * side, step)
 			var at := ahead + across * beside
-			var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
-			if not (over_the_road and her_side_is_shut):
-				if not _is_a_place(siting, asked, map, row, at):
-					lines.append(beside)
-				elif _comes_from(siting, asked, at, direction):
+			if not _is_a_place(siting, asked, map, row, at):
+				lines.append(beside)
+			else:
+				var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
+				if not (over_the_road and her_side_is_shut) and _comes_from(siting, asked, at, direction):
 					return at
-				elif not over_the_road:
-					her_side_is_shut = true
+				her_side_is_shut = her_side_is_shut or not over_the_road
 			if step == 0:
 				break
 	for further in range(1, _further_tiles(map) + 1):
@@ -199,16 +198,14 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 		var i := 0
 		while i < lines.size():
 			var at := level + across * lines[i]
-			var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
-			if over_the_road and her_side_is_shut:
-				lines.remove_at(i)
-			elif not _is_a_place(siting, asked, map, row, at):
+			if not _is_a_place(siting, asked, map, row, at):
 				i += 1
-			elif _comes_from(siting, asked, at, direction):
+				continue
+			var over_the_road := street.is_across_the_road(hers, _across_the_streets(street, at))
+			if not (over_the_road and her_side_is_shut) and _comes_from(siting, asked, at, direction):
 				return at
-			else:
-				her_side_is_shut = her_side_is_shut or not over_the_road
-				lines.remove_at(i)
+			her_side_is_shut = her_side_is_shut or not over_the_road
+			lines.remove_at(i)
 		if lines.is_empty():
 			break
 	return Vector2.INF
