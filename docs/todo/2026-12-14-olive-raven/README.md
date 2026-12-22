@@ -11,6 +11,11 @@ priority: next
 - The new unmarked van and its scene are a yes but for the two changes, and go into the game with them.
 (The assistant's reading, not the player's words.)
 
+**On the side toward the viewer** the player's later word is a door that opens: "Yeah the person can
+simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca, the entry
+pebbly-egret). Read as (the assistant's reading): there the door is the transition, and the person
+has none of his own.
+
 **Context.** The side toward the viewer, the pop in and out and the man's look for the unmarked van and the police car are built apart from this entry. What this entry holds is the work left after them: the far side. On the far side the van hides its open door and not him, so he stands on its roof line for a moment; the firefighters at the burning building (the entry crisp-toad) walk out from behind the fire truck, and the player names that as the way that works. The van and its man are in the game today as the old drawings, so the far side waits for no new model. It follows the branch feature-men-pop-out-of-vehicles, which changes the same files.
 
 **Items.**
