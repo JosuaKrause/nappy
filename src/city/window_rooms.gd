@@ -75,7 +75,7 @@ const _TALL_LOOKS: Array[Array] = [
 
 ## How likely a window shows its column's kind of room, by that kind. **The homes over each other are laid out
 ## alike**, and the water pipes hold a kitchen and a bathroom over the one below; a living room, a bedroom and a
-## study go by the tenant (inbox #2619). What a tenant hangs before a window goes by the window alone.
+## study go by the tenant (inbox #2619 in merry-alpaca). What a tenant hangs before a window goes by the window alone.
 const _STAYS: Dictionary[Kind, float] = {
 	Kind.KITCHEN: 0.8, Kind.BATHROOM: 0.8, Kind.LIVING_ROOM: 0.5, Kind.BEDROOM: 0.5, Kind.STUDY: 0.4,
 	Kind.COVERED: 0.0, Kind.COOLED: 0.75,

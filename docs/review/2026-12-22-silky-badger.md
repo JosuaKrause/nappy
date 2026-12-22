@@ -1,6 +1,6 @@
-# sandy-penguin — Do the rooms behind the windows look right, and which windows move? · 2026-12-22
+# silky-badger — Do the rooms behind the windows look right, and which windows move? · 2026-12-22
 
-You asked for more variation in the windows, for each kind of room, and maybe some animation sometimes (inbox #2616, #2619). There are now 23 rooms, each with its lamp on and off: kitchens, bathrooms behind frosted glass, living rooms, bedrooms, studies, and windows behind a blind, curtains or shutters. No house in the game shows them yet, and nothing moves in the game.
+You asked for more variation in the windows, for each kind of room, and maybe some animation sometimes (inbox #2616 in merry-alpaca, inbox #2619 in merry-alpaca). There are now 23 rooms, each with its lamp on and off: kitchens, bathrooms behind frosted glass, living rooms, bedrooms, studies, and windows behind a blind, curtains or shutters. No house in the game shows them yet, and nothing moves in the game.
 
 The pictures are in `docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22/`: `looks-twice.png` has every room, `front-twice.png` a house with kitchens over kitchens and bathrooms over bathrooms, `front-moving.gif` that house with four things that move.
 

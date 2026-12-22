@@ -1,8 +1,8 @@
 # The rooms behind the houses' windows
 
-For the record `docs/decisions/2026-12-14-sandy-penguin-lilac-osprey.md`: more kinds of rooms, several looks of each, every one with its
+For the record `docs/decisions/2026-12-22-silky-badger.md`: more kinds of rooms, several looks of each, every one with its
 lamp on and off, and what a window that moves would look like. The player asked for "variation for each type as well (and maybe some
-animation sometimes, too?)" (inbox #2619).
+animation sometimes, too?)" (inbox #2619 in merry-alpaca).
 
 **Claim.** Every window somebody lives behind is one room of 23, or one of two tall ones, with a picture for its lamp on and one for it off, so a window
 keeps its room when the light goes; each but the tall ones also stands behind the bars of a ground floor. The pictures are in
