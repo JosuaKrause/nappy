@@ -438,16 +438,23 @@ func door_guard() -> EventDef:
 ## (`ResistanceDirector._maybe_set_a_trap()`), moved with her target (`EventManager.move_extra()`)
 ## and set on her when the roadblock's task is done. Every number and the picture are the alley
 ## robber's; the id, `task_guard`, is his own, so GoatCounter's seen, lost-day and charge counts
-## tell him apart from the robber in an alley. A derived copy, built once, as the catalogue's rows
+## tell him apart from the robber in an alley. **How long he chases is his own, stated as ground**
+## (`TASK_GUARD_CHASES_FOR_GROUND`), since he alone is set on her from streets away and what he can reach
+## decides which roadblocks he comes from. A derived copy, built once, as the catalogue's rows
 ## are never placed by the day's roll.
 func task_guard() -> EventDef:
 	if _task_guard == null:
 		var draft := _alley_robbery().redraft()
 		draft.known_as("task_guard")
+		draft.lasts(TASK_GUARD_CHASES_FOR_GROUND / Tuning.PURSUER_SPEED)
 		_task_guard = draft.build()
 	return _task_guard
 
 var _task_guard: EventDef = null
+
+## How far day 13's guard comes after her before he gives up, in px of the streets he walks: about seven blocks
+## with their streets, 22 seconds at his pace. Walking away loses to him over it from anywhere he can see her.
+const TASK_GUARD_CHASES_FOR_GROUND := 3900.0
 
 ## Every def that may appear on this day, in catalogue order, in the shape `heat` puts them in.
 func available_on(day: int, heat: int = 0) -> Array[EventDef]:

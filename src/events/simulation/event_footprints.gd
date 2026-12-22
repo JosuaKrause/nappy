@@ -120,10 +120,10 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	for figure in figures:
 		box = box.merge(wherever_he_stands(row, figure.shadow_box()).grow(trail))
 	# Room for the bob and the rim of the picture, and for the step it takes on the tick it is made, before
-	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
-	# long shadow needs of it. The danger caret's rectangle gets the same room all round, since the step
-	# brings it nearer her as it does the rest.
-	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
+	# it is first drawn (`EventManager`'s own step), all three at once. The danger caret's rectangle gets the
+	# same room all round, since the step brings it nearer her as it does the rest.
+	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN \
+			+ maxf(row.speed(), row.chase_speed()) / float(Engine.physics_ticks_per_second)
 	box = box.grow(room)
 	if row.has_a_field() or row.ends_the_day():
 		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(room)))
