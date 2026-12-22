@@ -466,9 +466,25 @@ FAMILIES: tuple[Family, ...] = (
                 ),
                 ("numpy==2.3.5",),
             ),
+            # The same fire in a public building's stone: windows with no frame of their own, and three doorways.
+            Blender(_record(STONE_FRONTS, "doorways.py"), _out("front-fire-doorways"), card=True),
+            Python(
+                _record(STONE_FRONTS, "fire.py"),
+                (
+                    *("--seen", "{work}/fire-seen"),
+                    *("--openings", "{work}/front-fire-openings"),
+                    *("--doorways", "{work}/front-fire-doorways"),
+                    *_out("front-fire-stone"),
+                ),
+                ("numpy==2.3.5",),
+            ),
         ),
         # Where each loop lies on what burns: what `tests/test_kit_fire.gd` holds the game's table to.
-        (Take("front-fire/*.png", "front-fire"), Take("front-fire/places.json", "front-fire")),
+        (
+            *(Take(f"{made}/*.png", "front-fire") for made in ("front-fire", "front-fire-stone")),
+            Take("front-fire/places.json", "front-fire"),
+            Take("front-fire-stone/places_stone.json", "front-fire"),
+        ),
         ("front-fire/*",),
     ),
     Family(

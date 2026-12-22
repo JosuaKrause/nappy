@@ -1,22 +1,30 @@
 """Puts public buildings together from the fronts' pictures and the stone of this folder, and writes the sheets.
 
-    uv run python sheet.py --out DIR [--stone DIR] [--burnt]
+    uv run python sheet.py --out DIR [--stone DIR] [--burnt] [--burning] [--loops DIR]
 
 `--stone` is the folder with the parts of `stone.py`, which is `art/illustrated/house-fronts/` once they are installed.
-The parts are laid in the order of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 13. `--beside` also writes
-`beside-the-photos.webp`, cut-outs of the photos in `docs/reference/` next to the fronts' own pixels, enlarged. Pillow
-and nothing else.
+The parts are laid in the order of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 13. `--burning` lays the fire
+of `art/illustrated/front-fire/` over the burnt fronts by the same section, as one picture and as a clip of one round.
+`--beside` also writes `beside-the-photos.webp`, cut-outs of the photos in `docs/reference/` next to the fronts' own
+pixels, enlarged. Pillow and nothing else.
 """
 
 import argparse
 import json
+import sys
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"))
+
+from house import FRAMES, kind_of  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[3]
 FRONTS = ROOT / "art/illustrated/house-fronts"
+FIRES = ROOT / "art/illustrated/front-fire"
 BAY = FLOOR = 64
 BROWN, RED, YELLOW = (134, 108, 82), (150, 92, 74), (176, 150, 110)
 GROUND, ROOF, LINE = (150, 136, 116), (201, 160, 108), (51, 45, 51)
@@ -41,19 +49,21 @@ class Plan:
     corners: bool = True
     posters: tuple = ()
     burnt: bool = False
+    over: int = OVER
 
 
 class Front:
     def __init__(self, stone, plan):
         self.stone, self.plan = stone, plan
         places = json.loads((FRONTS / "places.json").read_text())
-        beside = stone / "places_stone.json"
+        beside = (stone if (stone / "places_stone.json").exists() else FRONTS) / "places_stone.json"
         self.points = {
             name: place["ground_point"]
             for name, place in (places | (json.loads(beside.read_text()) if beside.exists() else {})).items()
         }
         self.end = "_burnt" if plan.burnt else ""
-        self.foot, self.size = plan.floors * FLOOR + OVER, (plan.bays * BAY, plan.floors * FLOOR + OVER + 16)
+        self.foot = plan.floors * FLOOR + plan.over
+        self.size = (plan.bays * BAY, self.foot + 16)
         self.image = Image.new("RGBA", self.size)
         self.wall()
         if not plan.burnt:
@@ -93,13 +103,16 @@ class Front:
             for bay in range(0, plan.bays, 4):
                 self.lay("stone_wall" + self.end, bay, floor)
         for bay in range(plan.bays):
-            self.lay(("base" if plan.stone else "plinth") + self.end, bay, 0)
+            if not plan.stone:
+                self.lay("plinth" + self.end, bay, 0)
             for floor in range(1, plan.floors):  # no band between two floors of stone
                 if floor > plan.stone:
                     self.lay("course" + self.turn(bay + floor), bay, floor - 1)
         for floor in range(plan.stone if plan.corners else 0):
             self.lay("quoins_west" + self.end, 0, floor)
             self.lay("quoins_east" + self.end, plan.bays - 16 / BAY, floor)
+        for bay in range(plan.bays if plan.stone else 0):  # the round foot stands farther out than the corner stones
+            self.lay("base" + self.end, bay, 0)
         for bay in range(plan.bays if plan.stone and plan.stone < plan.floors else 0):
             self.lay(plan.line + self.end, bay, plan.stone - 1)
 
@@ -136,11 +149,39 @@ class Front:
             self.lay(("poster_leader", "poster_curfew")[line % 2], line, 0)
         self.lay(plan.entrance + self.end, door, 0)
 
+    def pieces(self):
+        """What burns, in the order it is drawn: the loop, its bay and floor, and the picture it starts at."""
+        plan, door = self.plan, self.door()
+        yield "porch" if plan.entrance == "portico" else plan.entrance, door, 0, 3
+        for floor in reversed(range(plan.floors)):
+            at = [bay for bay in range(plan.bays) if bay not in (door, door + 1) or floor > 1]
+            at = [bay for bay in at if not plan.cells.get((bay, floor), "").startswith("relief")]
+            if floor == 1 and plan.entrance != "portico":
+                at.append(door + 0.5)
+            for bay in sorted(at, reverse=True):
+                kind = kind_of(int(bay), floor, bay == max(at), True)
+                framed = plan.cells.get((bay, floor), "").startswith("surround") or bay != int(bay)
+                name = f"window_{'open_' if framed else ''}{'' if floor else 'barred_'}{kind}"
+                yield name, bay, floor, 3 * int(bay) + 2 * floor
+
+    def burning(self, loops, step):
+        """The same front with picture number `step` of its fire, from the folder `loops`."""
+        points = json.loads((loops / "places.json").read_text()) | json.loads((loops / "places_stone.json").read_text())
+        kept = self.image
+        for name, bay, floor, ahead in self.pieces():
+            made = Image.open(loops / f"{name}_{(step + ahead) % FRAMES}.png").convert("RGBA")
+            x, y = points[name]["ground_point"]
+            whole = Image.new("RGBA", self.size)
+            whole.paste(made, (round(bay * BAY - x), self.foot - floor * FLOOR - y))
+            self.image = Image.alpha_composite(self.image, whole)
+        made, self.image = self.on_the_street(), kept
+        return made
+
     def on_the_street(self):
         """The front with its roof behind it and the sidewalk before it."""
         width, height = self.size
         made = Image.new("RGBA", (width + 24, height + 30), (*GROUND, 255))
-        draw, head = ImageDraw.Draw(made), OVER
+        draw, head = ImageDraw.Draw(made), self.plan.over
         draw.rectangle((12, 0, 11 + width, head), fill=ROOF)
         draw.rectangle((0, self.foot, width + 24, height + 30), fill=tuple(int(c * 0.86) for c in GROUND))
         made.alpha_composite(self.image, (12, 0))
@@ -234,12 +275,31 @@ def beside_the_photos(stone):
     return rows
 
 
+def faces(folders):
+    """The entrance under the face from each of the `folders` on the third front: at the game's size, twice as large,
+    and her head four times as large."""
+    words = ("1  as it was", "2  her hair in the stone's own tone", "3  her hair darker: the one installed")
+    plan, rows = MIXES["C  the face, a balcony, heavy windows"], [[], [], []]
+    for folder, said in zip(folders, words, strict=True):
+        made = Front(folder, plan)
+        door = made.door() * BAY + 12
+        whole = made.on_the_street().crop((door - 40, made.foot - 150, door + 168, made.foot + 12))
+        rows[0].append((whole, said))
+        rows[1].append((whole.resize((whole.width * 2, whole.height * 2), Image.Resampling.NEAREST), said))
+        head = whole.crop((66, 72, 142, 124))
+        rows[2].append((head.resize((head.width * 4, head.height * 4), Image.Resampling.NEAREST), said))
+    return sheet(rows, 1, "The face over the entrance: at the game's size, twice and four times as large")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the sheets go to")
     parser.add_argument("--stone", type=Path, default=FRONTS, help="the folder with the stone's parts")
     parser.add_argument("--burnt", action="store_true", help="the burnt buildings too, once their parts are there")
     parser.add_argument("--beside", action="store_true", help="the sheet beside the photos of docs/reference too")
+    parser.add_argument("--burning", action="store_true", help="A, B and C while they burn")
+    parser.add_argument("--faces", type=Path, nargs=3, help="three folders with an entrance_face.png, for faces.png")
+    parser.add_argument("--loops", type=Path, default=FIRES, help="the folder with the fire's loops")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
 
@@ -264,6 +324,20 @@ def main():
     if options.burnt:
         rows = [[(front(plan, burnt=True, posters=()), words)] for words, plan in MIXES.items()]
         sheet([rows[0] + rows[1], rows[2] + rows[3]], 1, "The same after a fire").save(options.out / "burnt.png")
+    if options.faces:
+        faces(options.faces).save(options.out / "faces.png")
+    if options.burning:
+        fronts = [
+            (Front(options.stone, replace(MIXES[w], burnt=True, posters=(), over=72)), w) for w in list(MIXES)[:3]
+        ]
+        frames = [
+            sheet([[(front.burning(options.loops, step), words) for front, words in fronts]], 1, "While they burn")
+            for step in range(FRAMES)
+        ]
+        still = [[(front.burning(options.loops, 0), words)] for front, words in fronts]
+        sheet([still[0] + still[1], still[2]], 2, "While they burn, twice as large").save(options.out / "burning.png")
+        frames[0].save(options.out / "burning.webp", save_all=True, append_images=frames[1:], duration=100, loop=0,
+                       quality=80, method=6)  # fmt: skip
 
 
 if __name__ == "__main__":

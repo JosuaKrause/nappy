@@ -31,7 +31,8 @@ sys.path[:0] = [
 import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
-from drawing import C, Picture, Renders, Scene, blend, save, smaller, up  # noqa: E402
+import numpy as np  # noqa: E402
+from drawing import FINE, C, Picture, Renders, Scene, blend, save, smaller, up  # noqa: E402
 from fronts import BAY, BEYOND, BRASS, BRASS_DARK, IRON, STEP, STONE, STONE_DARK, across, boards, room  # noqa: E402
 from shut import CHAR, CHAR_DARK, CHAR_LIGHT, RAW  # noqa: E402
 
@@ -632,45 +633,53 @@ def framed_above(scene, middle, burnt=False):
 
 
 def face(scene, y, z):
-    """The woman's head on its scrolled bracket, `z` where her chin is, about 14 px wide."""
-    since = len(scene.lines)
-    scene.thing(4, 2)  # the bracket behind her, wider to its head, and the leaf under her
-    shape = [(-1.0, z - 6), (-4.0, z - 5), (-4.6, z + 2), (-4.0, z + 12), (-5.4, z + 16), (1, z + 16), (1, z - 6)]
-    scene.molding(-8.0, 8.0, shape, STONE)
+    """The woman's head on its scroll, `z` where her chin is: a wreath on her parted hair and a veil that falls beside
+    her cheeks, the bracket darker behind her. Under the camera her face is 11 px wide and 13 high, so her hair is a
+    tone of its own, and her eyes, nose and mouth are darker places in the stone with no line round them."""
+    since, bracket, hair = len(scene.lines), blend(STONE_DARK, "2c2422", 0.34), blend(STONE_DARK, "2c2422", 0.58)
+    pale, dim = blend(STONE, "ffffff", 0.34), blend(STONE, HOLLOW, 1.0)
+    scene.thing(4, 2)
+    scene.box((-10.6, -2.6, z - 5), (10.6, 1.0, z + 17.0), bracket, 0.5)
     scene.thing(3, 1)
-    scene.box((-10.0, -7.0, z + 15.6), (10.0, 1.0, z + 18.0), LIGHTER, 0.4)
+    scene.box((-12.0, -6.0, z + 16.8), (12.0, 1.0, z + 18.4), LIGHTER, 0.4)
+    scene.thing(3, 1)  # the scroll under her, with a volute at each end
+    scene.tube([(-6.4, y - 0.6, z - 4.0), (6.4, y - 0.6, z - 4.0)], 1.7, STONE, 12)
     for side in (-1, 1):
-        scene.thing(3, 1)
-        scene.tube(line(spiral(side * 5.4, z - 4.0, 3.2, 1.4, 2.0, side), y + 1.0), 1.2, LIGHTER, 8)
-        scene.thing(2, 1)  # her veil, which falls beside the cheeks
-        fall = [(side * 6.0, z + 14.0), (side * 8.0, z + 9.0), (side * 8.2, z + 3.0), (side * 7.0, z - 1.0)]
-        scene.tube(line(fall, y - 0.6), [2.0, 2.4, 2.2, 1.2], STONE, 9)
-    for k in range(-2, 3):
-        scene.thing(1, 1)
-        scene.ball((k * 2.0, y - 1.0, z - 3.6 + abs(k) * 0.5), (1.3, 1.6, 2.4), STONE_DARK, around=8, down=6)
-    scene.thing(2, 1)
-    scene.tube([(0, y, z - 2.0), (0, y - 1.0, z + 5.0)], 2.6, LIGHTER, 12)
-    scene.thing(3, 1)
-    pale = blend(STONE, "ffffff", 0.3)
-    scene.ball((0, y - 2.4, z + 9.4), (6.0, 4.6, 7.0), pale, around=22, down=16)
-    scene.thing(1, 0)
-    prism(scene, [(-0.9, z + 7.0), (0.9, z + 7.0), (0.55, z + 11.4), (-0.55, z + 11.4)], y - 7.8, y - 5.0, pale)
+        scene.thing(2, 1)
+        scene.turned_out((side * 7.0, y - 1.8, z - 3.8), [(2.0, 0), (2.0, 0.8), (1.0, 1.1), (1.0, 1.6)], STONE, 14)
+    scene.thing(0, 0)
+    scene.tube([(0, y, z - 3.4), (0, y - 1.0, z + 4.0)], 3.0, dim, 12)
+    for side in (-1, 1):  # the veil in two folds, wider to her shoulders
+        for out, tone in ((0.0, STONE), (1.9, LIGHTER)):
+            scene.thing(2, 1)
+            fall = [(side * (5.4 + out * 0.6), z + 14.0), (side * (7.2 + out * 0.8), z + 9.0),
+                    (side * (7.4 + out), z + 3.0), (side * (6.6 + out * 1.5), z - 2.4)]  # fmt: skip
+            scene.tube(line(fall, y + 0.6 - out * 0.4), [1.4, 1.5, 1.6, 1.9], tone, 9)
+    scene.thing(2, 0)
+    scene.ball((0, y - 1.0, z + 9.4), (6.9, 3.6, 6.4), hair, around=24, down=14)
+    for side in (-1, 1):  # her hair, down to the jaw
+        lock = [(side * 0.1, z + 13.4, y - 5.8), (side * 2.9, z + 12.5, y - 6.2), (side * 5.5, z + 9.8, y - 5.6),
+                (side * 6.5, z + 5.6, y - 4.6), (side * 5.8, z + 1.6, y - 4.0)]  # fmt: skip
+        scene.tube([(x, d, h) for x, h, d in lock], [1.0, 1.4, 1.3, 1.1, 0.6], hair, 9)
+    scene.thing(0, 0)
+    for (x, h), (wide, tall), out, tone in (
+        ((0, 7.8), (6.1, 6.4), 2.8, STONE), ((0, 3.0), (4.2, 4.4), 3.0, STONE),
+        ((0.8, 8.0), (5.2, 6.0), 3.7, pale), ((0.5, 3.0), (3.4, 4.0), 4.0, pale),
+    ):  # fmt: skip
+        scene.ball((x, y - out, z + h), (wide, 3.6, tall), tone, around=26, down=18)
     for side in (-1, 1):
-        scene.thing(0, 0)
-        scene.ball((side * 2.6, y - 6.0, z + 10.8), (1.3, 0.8, 0.5), blend(HOLLOW, STONE, 0.2), around=10, down=6)
-    scene.ball((0, y - 6.1, z + 5.2), (1.5, 0.7, 0.6), blend(HOLLOW, STONE, 0.35), around=10, down=6)
-    scene.thing(2, 1)  # her hair under its band
-    for k in range(9):
-        a = math.radians(180 - 22.5 * k)
-        scene.ball(
-            (6.0 * math.cos(a), y - 2.8, z + 11.6 + 5.0 * math.sin(a)),
-            (2.0, 2.8, 2.0),
-            blend(STONE_DARK, "2c2422", 0.08),
-            around=9,
-            down=7,
-        )
+        scene.ball((side * 2.7 + 0.2, y - 7.2, z + 8.4), (1.35, 0.7, 0.8), dim, around=12, down=8)
+    scene.ball((-0.7, y - 7.4, z + 6.6), (0.6, 0.6, 1.4), blend(pale, dim, 0.6), around=10, down=8)
+    scene.ball((0.4, y - 7.6, z + 7.0), (0.7, 0.9, 1.8), blend(pale, "ffffff", 0.35), around=10, down=8)
+    scene.ball((0.3, y - 7.8, z + 3.9), (1.6, 0.7, 0.55), dim, around=10, down=6)
+    for side in (-1, 1):  # the wreath: leaves that lie over each other from her ears to a flower over the brow
+        for k in range(5):
+            a = math.radians(6 + 18.0 * k)
+            at = (side * 7.4 * math.cos(a), y - 6.2 - 0.12 * k, z + 12.0 + 4.0 * math.sin(a))
+            scene.thing(1, 1)
+            scene.ball(at, (1.1, 1.2, 1.9), (LIGHTER, STONE)[k % 2], turn=side * (0.9 - a), around=9, down=7)
     scene.thing(1, 1)
-    scene.tube(line(arc((0, z + 9.4), 5.8, 152, 28, 12), y - 4.9), 0.8, LIGHTER, 7)
+    scene.ball((0, y - 7.2, z + 16.0), (1.7, 1.2, 1.4), LIGHTER, around=10, down=7)
     taller(scene, since, z)
 
 
@@ -786,6 +795,43 @@ for _end, _of in (("", lambda b: b), ("_burnt", burnt)):
         PARTS[f"{_name}{_end}"] = (several(lambda s, b=_made: b(s, BAY), _cut, 2), 8, -12, (112, _high), 0, 2)
 
 
+# Where a fire's smoke went up a burnt part's stone, over each of its openings (`smoked`).
+WINDOW_HEAD = FLOOR + 53.0
+SOOT = {
+    "surround_round": ((MIDDLE, 13.0, WINDOW_HEAD, 0.0, 19.0),),
+    "surround_pointed": ((MIDDLE, 13.0, WINDOW_HEAD, 0.0, 19.0),),
+    "surround_garland": ((MIDDLE, 13.0, WINDOW_HEAD, 0.0, 19.0),),
+    "entrance_vase": ((BAY, 16.0, 38.0, 12.0, 24.0),),
+    "entrance_framed": ((BAY, 17.0, 34.0, 13.0, 22.0), (BAY, 13.0, WINDOW_HEAD, 0.0, 17.0)),
+    "entrance_face": ((BAY, 17.0, 29.0, 13.0, 15.0),),
+}
+PLUMES = ((-0.42, 0.62, 0.8), (0.12, 0.7, 1.0), (0.66, 0.45, 0.7))  # each: its middle, half its width and its height
+
+
+def smoked(fine, west, foot, openings):
+    """Blackens a burnt part over its openings, on the stone and on the wall beside it, in three ragged steps like the
+    soot over the family's burnt windows. Each opening is (its middle, half its width, how high its head begins, how much
+    an arch lifts it there, how high the smoke went), in px on the picture."""
+    rows, cols = fine.shape[:2]
+    x = west + (np.arange(cols) + 0.5) / FINE
+    high = (foot + (rows - np.arange(rows) - 0.5) / FINE)[:, None]
+    for middle, half, head, arch, tall in openings:
+        u = (x - middle) / half
+        base = head + arch * np.sqrt(np.clip(1.0 - u**2, 0.0, 1.0))
+        for level, (reach, share) in enumerate(((1.0, 0.8), (0.7, 0.68), (0.4, 0.6))):
+            lift = np.zeros(cols)
+            for at, wide, up_to in PLUMES:
+                away = np.abs(u - at - 0.1 * np.sin(x * 0.4 + at * half)) / (wide * (1.0 - 0.1 * level))
+                ragged = 0.9 + 0.1 * np.sin(x * 1.3 + at * half + level)
+                lift = np.maximum(lift, up_to * (1.0 - np.minimum(away, 1.0) ** 1.4) * ragged)
+            lift *= ((1.2 - np.abs(u)) / 0.35).clip(0.0, 1.0)
+            sooty = (high >= base) & (high < base + tall * reach * lift)
+            stone, wall = sooty & (fine[..., 3] >= 1.0), sooty & (fine[..., 3] < 1.0)
+            fine[stone, :3] *= share
+            fine[wall, 3] = 1.0 - (1.0 - fine[wall, 3]) * share
+    return fine
+
+
 def places(names):
     """Where each part stands, from its model: its ground point on its picture, how many bays it takes, and an
     entrance's door as a hole of the wall. The window over an entrance or in a surround is a part of its own."""
@@ -829,7 +875,9 @@ def main():
             build, west, foot, size, _row, _bays = PARTS[name]
             part = kit.Part(build(), west, foot, size, options.out, options.samples)
             whole = part.whole
-            save(part.small, options.out / f"{name}.png")
+            if name.endswith("_burnt"):
+                smoked(part.fine, west, foot, SOOT.get(name.removesuffix("_burnt"), ()))
+            save(smaller(part.fine), options.out / f"{name}.png")
         if options.fine:
             save(whole, options.fine / f"{name}.png")
         print("made", name, flush=True)
