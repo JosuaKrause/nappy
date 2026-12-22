@@ -408,3 +408,15 @@ decided things and are not taken off the page.
 2. **The note.**
 
    > the up down in the second one is noticably faster I think it made vertical blocks shorter time wise. I do like the overall horizontal speed though. a few things I noticed. in the intro things don't spawn in during the camera move (it goes from park crowd to nothing to too many people in front of home). the park fade in is still too short -- you are measuring the 2s from after the fade finished? cars indefinitely stay at crosswalks because there are always people.
+
+3. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, in answer to: "Stuck cars at crosswalks: were you standing near the crosswalk yourself when it happened, or did it also happen further away? That tells us whether they are waiting for her or for the others."
+
+4. **The player's words.**
+
+   > I was standing far enough away that anyone reasonably would not expect me to cross
+
+5. **Read as:** (the assistant's interpretation, not the player's words)
+
+   She was in sight of the crossing and not at it. A car gives way to her only where she plainly wants to cross: at the curb by the crosswalk, or on her way to it, and not wherever she is near. Whether the cars stood for her all the same (by the code for as long as she is within 56 px of the crossing along the street and within half a street's width across) or for something else is being measured.
