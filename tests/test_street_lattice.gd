@@ -1,7 +1,9 @@
 extends RefCounted
 ## `StreetLattice` and the `StreetSection` it hands out for each direction: where every street, block
-## and junction box lies, held on the game's own lattice and on one whose two directions differ, since
-## an answer taken from the wrong direction is right on the first and wrong on the second.
+## and junction box lies, held on a lattice of square tiles six to a street both ways
+## (`Lattices.square_tiles()`) and on one whose two directions differ, since an answer taken from the
+## wrong direction is right on the first and wrong on the second; the game's own streets, whose tiles
+## are not square, are the cases on the player's streets (`Lattices.the_players_streets()`).
 
 const PX := Tuning.TILE_SIZE
 ## The odd lattice's numbers (`_odd()`): a street seven tiles wide up the screen and six across it, on
@@ -10,10 +12,9 @@ const BLOCK := 8
 const SIDEWALK := 2
 
 func run(t: TestRunner) -> void:
-	_test_the_games_streets_are_six_tiles_both_ways(t)
 	_test_each_direction_has_its_own_width(t)
 	_test_streets_and_cross_streets_name_the_direction(t)
-	for lattice: StreetLattice in [Lattices.game(), _odd()]:
+	for lattice: StreetLattice in [Lattices.square_tiles(), _odd()]:
 		_test_every_coordinate_is_in_one_street_or_one_block(t, lattice)
 		_test_a_street_is_sidewalk_road_sidewalk(t, lattice)
 		_test_the_lanes_are_the_tiles_they_name(t, lattice)
@@ -47,13 +48,6 @@ static func _name(lattice: StreetLattice, section: StreetSection) -> String:
 	return "a street of %d %s, beside one of %d" % [section.width(),
 			"up" if section.runs_up() else "across",
 			lattice.streets(not section.runs_up()).width()]
-
-func _test_the_games_streets_are_six_tiles_both_ways(t: TestRunner) -> void:
-	var game := Lattices.game()
-	for section in _sections(game):
-		t.check(section.width() == 6 and section.road() == 2 and section.period() == 14,
-				"the game has %s: road %d, period %d" % [_name(game, section), section.road(), section.period()])
-	t.check(game.map_tiles() == Vector2i(160, 160), "the game's map is 160 tiles square: %s" % game.map_tiles())
 
 ## Every answer that has two directions takes each from its own.
 func _test_each_direction_has_its_own_width(t: TestRunner) -> void:
@@ -143,7 +137,7 @@ func _test_px_agree_with_tiles(t: TestRunner, lattice: StreetLattice) -> void:
 				and section.period_px() == float(section.period() * PX),
 				"%s: its width, its road and its period in px" % _name(lattice, section))
 		t.check(section.start_px(2) == float(section.start_of(2) * PX) and section.end_px(2) == float(section.end_of(2) * PX)
-				and section.middle_px(2) == (section.start_of(2) + section.middle()) * PX,
+				and section.middle_px(2) == section.start_px(2) + section.width_px() * 0.5,
 				"%s: where one starts, ends and has its middle in px" % _name(lattice, section))
 		t.check(section.index_at_px(section.start_px(2)) == 2 and section.index_at_px(section.start_px(2) - 1.0) == 1,
 				"%s: a place in px is in the street its tile is in" % _name(lattice, section))
@@ -269,7 +263,7 @@ func _test_a_lane_is_its_line_its_band_and_its_curb(t: TestRunner) -> void:
 	var seven := {0: six[0], 1: six[1],
 			2: [88.0, Vector2(64, 112), -1.0, false], 4: [136.0, Vector2(112, 160), 1.0, false],
 			5: [176.0, Vector2(160, 192), -1.0, true], 6: [208.0, Vector2(192, 224), -1.0, false]}
-	for pair: Array in [[Lattices.game().up(), six], [Lattices.game().across(), six], [_odd().up(), seven],
+	for pair: Array in [[Lattices.square_tiles().up(), six], [Lattices.square_tiles().across(), six], [_odd().up(), seven],
 			[_odd().across(), six]]:
 		var street: StreetSection = pair[0]
 		var lanes: Dictionary = pair[1]

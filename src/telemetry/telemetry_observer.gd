@@ -50,7 +50,7 @@ const TURN_FOLLOW_RATE := 1.5
 ## velocity and the clock of the tick that has just been stepped, however the tree is ordered.
 const PHYSICS_PRIORITY := 100
 
-## How close to a barrier counts as having seen it. A street is six tiles wide, so this is
+## How close to a barrier counts as having seen it. A street is 240 or 288px wide, so this is
 ## roughly "standing at the junction it is visible from", which is where a closure is meant
 ## to become a decision.
 const CLOSURE_SIGHT := 200.0
@@ -86,8 +86,8 @@ const TRAIL_SAMPLE_DISTANCE := float(Tuning.TILE_SIZE)
 
 ## How long on the road stops being a crossing and starts being a walk down it.
 ##
-## The carriageway is two tiles of a six-tile corridor, so crossing one costs about 0.7s at
-## walking pace and a whole junction about two. Anything past this was not on its way to the
+## The carriageway is 96px of a street running across and 128px of one running up, so crossing one costs
+## 1.0s or 1.4s at walking pace and a whole junction about two. Anything past this was not on its way to the
 ## other side — which means **the presence of a `road` entry is itself the finding**, and the
 ## reader does not have to judge a duration to see it.
 const ROAD_LINGER := 2.5
@@ -175,7 +175,7 @@ var _corridor: Corridor
 ## `on` the corridor, `off` it, or `away` from ground the grid cannot reach today. Held across a
 ## junction rather than answered there: `_corridor.depth` still answers for one, but the state is
 ## carried through so the transition line lands on the street either side of it rather than on the
-## four tiles of the crossing itself.
+## tiles of the crossing itself.
 var _path_state := ""
 ## When the current state began, for the transition line, and when it was last totalled, for the
 ## share. They are different numbers: one spans a stretch and the other spans a frame.

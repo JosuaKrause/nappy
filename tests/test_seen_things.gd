@@ -29,6 +29,11 @@ class _Events extends EventManager:
 const ROW_SIZE := 32.0
 
 
+## The far sidewalk's first tile across a street running up the screen, counted from the street's first: the tile
+## past its road.
+static func _far() -> int:
+	return Lattices.up().road_end()
+
 func run(t: TestRunner) -> void:
 	_test_nothing_is_offered_before_her_first_step(t)
 	_test_each_case_is_read_off_the_field_the_body_and_the_beat(t)
@@ -90,7 +95,7 @@ static func _x(tile: float) -> float:
 ## street of 64 px sidewalks and road). A field that falls off (`1 - (d / reach)^2`) is then 0.36 of its rate where the far
 ## lane comes nearest and 0.24 on average over the stretch of the lane inside its reach, on every street.
 static func _reaching_the_far_lane() -> float:
-	return 1.25 * (_x(Lattices.up().period() + 5.5) - _x(Lattices.up().period() + 0.5))
+	return 1.25 * (_x(Lattices.up().period() + _far() + 1.5) - _x(Lattices.up().period() + 0.5))
 
 func _frame(at: Vector2, delta := 0.1, walking := true, heading := Vector2.DOWN) -> HintFrame:
 	return HintFrame.new(at, heading, delta, walking)
@@ -203,7 +208,7 @@ func _test_each_case_is_read_off_the_field_the_body_and_the_beat(t: TestRunner) 
 			"a loud one whose field is under the walking decay at her furthest lane is fine, with room")
 	t.check(_case_of(_thing(on_her_lane, 10.0, 1000.0), map) == SeenCase.Kind.KEEP_AWAY,
 			"one that reaches her way with no crosswalk near is keep away")
-	var far := _thing(Vector2(_x(Lattices.up().period() + 4.5), _her(7).y), 3.0, 1000.0)
+	var far := _thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her(7).y), 3.0, 1000.0)
 	t.check(_case_of(far, map) == SeenCase.Kind.FINE_FAR, "a loud one on the far sidewalk, short of her way, is fine, far")
 	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var across := _thing(on_her_lane, 10.0, 100.0)
@@ -341,7 +346,7 @@ func _test_the_where_asked_picks_her_sidewalk_or_elsewhere(t: TestRunner) -> voi
 	# Seven tiles down her sidewalk, and three down the far one: nearer her across the street, however wide its carriageway.
 	var near := _thing(_on_her_lane(9), 0.0, 0.0)
 	near.thought_spec = ThoughtSpec.harmless_quiet()
-	var far := _thing(Vector2(_x(Lattices.up().period() + 4.5), _her(5).y), 3.0, 1000.0)
+	var far := _thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her(5).y), 3.0, 1000.0)
 	_everywhere(near, events)
 	_everywhere(far, events)
 	var things := _walking(map, events, _her(2))
@@ -360,12 +365,12 @@ func _test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t: TestRun
 	var map := _street()
 	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var on_her_lane := _on_her_lane(7)
-	var far_edge := Vector2(_x(Lattices.up().period() + 6) - 8.0, _her(7).y)
+	var far_edge := Vector2(_x(Lattices.up().period() + _far() + 2) - 8.0, _her(7).y)
 	var cases: Array[Array] = [[8.0, SeenCase.Kind.CROSS], [40.0, SeenCase.Kind.KEEP_AWAY]]
 	for width in cases:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		var dog := _thing(on_her_lane, 10.0, 100.0)
-		var body := _thing(far_edge if width[0] == 8.0 else Vector2(_x(Lattices.up().period() + 5), _her(7).y), 0.0, 0.0)
+		var body := _thing(far_edge if width[0] == 8.0 else Vector2(_x(Lattices.up().period() + _far() + 1), _her(7).y), 0.0, 0.0)
 		body.solid = true
 		body.solid_extent = width[0]
 		events.bodies.append(body)
@@ -385,11 +390,11 @@ func _test_a_body_far_past_the_noise_does_not_shut_crossing(t: TestRunner) -> vo
 	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var dog := _thing(_on_her_lane(7), 10.0, 100.0)
-	var stall := _thing(Vector2(_x(Lattices.up().period() + 5), _her(17).y), 0.0, 0.0)
+	var stall := _thing(Vector2(_x(Lattices.up().period() + _far() + 1), _her(17).y), 0.0, 0.0)
 	stall.solid = true
 	stall.solid_extent = 40.0
 	events.bodies.append(stall)
-	var before := _thing(Vector2(_x(Lattices.up().period() + 5), _her(2).y), 0.0, 0.0)
+	var before := _thing(Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y), 0.0, 0.0)
 	before.solid = true
 	before.solid_extent = 40.0
 	events.bodies.append(before)
@@ -454,22 +459,28 @@ func _test_not_that_way_is_open_to_every_row_that_declares_a_thing_to_avoid(t: T
 	t.check(_not_that_way_case(thing_row, open, ThoughtSpec.none()) == SeenCase.Kind.NONE,
 			"and a row declared none is named by no case")
 
-## A route that runs down her street and turns off it inside the junction box at rows 14 to 19 below the street's first
-## block (the box the corner's tile stands in), so that what stands on the street past the box is straight on from her.
+## A route that runs down her street and turns off it inside the next junction box down (`_next_box()`, the box the
+## corner's tile stands in), so that what stands on the street past the box is straight on from her.
 func _route_that_turns_off_in_a_box() -> FakeLineRoute:
 	var p := Lattices.game().box_origin(Vector2i.ONE)
+	var box := _next_box()
 	var route := FakeLineRoute.new()
-	route.lay(Rect2i(p.x, p.y + 4, 2, 11), 0, Vector2i.DOWN, true)
-	route.lay(Rect2i(p.x, p.y + 15, 12, 2), 11, Vector2i.RIGHT, true)
+	route.lay(Rect2i(p.x, p.y + 4, 2, box - 3), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p.x, p.y + box + 1, 12, 2), box - 3, Vector2i.RIGHT, true)
 	return route
 
-## What the route that turns off in a box is walked with: the loud thing on the street straight on past the box, 18 tiles
-## down the street from its first row and `reach` pixels loud at its beat's top, and her up the street from it by as far as
-## her way looks ahead (`HerWay.LOOK_PX`, ten tiles of 32 px: eight tiles down the street on a box of 192 px).
+## How many rows below the first box's first row (`Lattices.game().box_origin(Vector2i.ONE)`) the next junction box down
+## her street begins: a period of the streets across.
+static func _next_box() -> int:
+	return Lattices.across().period()
+
+## What the route that turns off in a box is walked with: the loud thing on the street straight on past the box, on the
+## third row of the block past it, and `reach` pixels loud at its beat's top, and her up the street from it by as far as
+## her way looks ahead (`HerWay.LOOK_PX`).
 func _case_past_the_box(reach: float) -> SeenCase.Kind:
 	var map := _street()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var at := _on_her_lane(18)
+	var at := _on_her_lane(_next_box() + 4)
 	var thing := _thing(at, 10.0, reach)
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
@@ -521,7 +532,7 @@ func _test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_
 	var route := FakeLineRoute.new()
 	route.lay(Rect2i(p.x, p.y + 4, 2, 6), 0, Vector2i.DOWN, true)
 	route.lay(Rect2i(p.x + 4, p.y + 4 + 12, 2, 8), 6, Vector2i.DOWN, true)
-	var places: Array[Vector2] = [_her(2), Vector2(_x(Lattices.up().period() + 5), _her(2).y)]
+	var places: Array[Vector2] = [_her(2), Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y)]
 	var expected: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.FINE_FAR]
 	var wording: Array[String] = ["on its own sidewalk, where the line leaves it, the thing is cross",
 			"across the street, where the line goes on, it is fine, far"]
@@ -544,7 +555,7 @@ func _test_loud_but_across_the_street_is_for_a_thing_across_the_street(t: TestRu
 	var map := _street()
 	var alley := _thing(Vector2(_x(Lattices.up().period() - 0.5), _her(7).y), 3.0, 1000.0)
 	t.check(_case_of(alley, map) == SeenCase.Kind.NONE, "a loud thing in an alley beside her side is named by no case")
-	var across := _thing(Vector2(_x(Lattices.up().period() + 4.5), _her(7).y), 3.0, 1000.0)
+	var across := _thing(Vector2(_x(Lattices.up().period() + _far() + 0.5), _her(7).y), 3.0, 1000.0)
 	t.check(_case_of(across, map) == SeenCase.Kind.FINE_FAR, "one on the far sidewalk is fine, far")
 
 ## **A thing seen carries the picture of a thought about it**, not its badge's: a dog walker's badge draws the
@@ -569,7 +580,7 @@ func _test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t: TestRun
 func _test_a_thing_is_named_only_by_the_cases_its_row_declares(t: TestRunner) -> void:
 	var map := _street()
 	var on_her_lane := _on_her_lane(7)
-	var across_at := Vector2(_x(Lattices.up().period() + 4.5), _her(7).y)
+	var across_at := Vector2(_x(Lattices.up().period() + _far() + 0.5), _her(7).y)
 	var cases := {"quiet": [on_her_lane, 0.0, 0.0, SeenCase.Kind.FINE_QUIET, ThoughtSpec.harmless_quiet()],
 			"with room": [on_her_lane, 3.0, 1000.0, SeenCase.Kind.FINE_ROOM, ThoughtSpec.harmless_with_room()],
 			"far": [across_at, 3.0, 1000.0, SeenCase.Kind.FINE_FAR, ThoughtSpec.to_avoid().fine_across()]}
@@ -604,7 +615,7 @@ func _test_a_row_is_told_only_by_the_answers_it_declares(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var on_her_lane := _on_her_lane(7)
-	var across_at := Vector2(_x(Lattices.up().period() + 4.5), _her(7).y)
+	var across_at := Vector2(_x(Lattices.up().period() + _far() + 0.5), _her(7).y)
 	var near_crossing := _thing(on_her_lane, 10.0, 100.0)
 	near_crossing.thought_spec = Shipped.rows().by_id("dog_walker").thought()
 	t.check(_case_of(near_crossing, map) == SeenCase.Kind.CROSS,
@@ -720,7 +731,7 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 	route.lay(Rect2i(p.x, p.y + 6, 2, 18), 14, Vector2i.DOWN, true)
 	var her := Lattices.px_at(Vector2(p.x - 3, p.y + 5))
 	var bodies_at: Array[Vector2] = [Lattices.px_at(Vector2(p.x + 0.5, p.y + 9)),
-			Vector2(_x(p.x + 5), _her(5).y)]
+			Vector2(_x(p.x + _far() + 1), _her(5).y)]
 	var expected: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
 	var wording: Array[String] = ["a body that shuts the far sidewalk of the street she is on before the turn leaves crossing the answer",
 			"a body that shuts the far sidewalk of the street the thing stands on does not"]
@@ -746,7 +757,7 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 		body.free()
 	t.check(street != null and not street.stands_across(her),
 			"she is not across the street from it on the street before the turn, however far she is offset from it")
-	t.check(street != null and street.stands_across(Vector2(_x(p.x + 5), _her(5).y)),
+	t.check(street != null and street.stands_across(Vector2(_x(p.x + _far() + 1), _her(5).y)),
 			"she is across from it on its far sidewalk")
 
 ## **A loud thing is never answered with a crossing onto a sidewalk another thing is loud on**: the dog walker whose
@@ -762,7 +773,7 @@ func _test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(
 		_everywhere(dog, events)
 		var stall: FakeEvent = null
 		if with_a_stall:
-			stall = _thing(Vector2(_x(Lattices.up().period() + 5), _her(8).y), 14.0, 64.0)
+			stall = _thing(Vector2(_x(Lattices.up().period() + _far() + 1), _her(8).y), 14.0, 64.0)
 			_everywhere(stall, events)
 		var found := _walking(map, events, _her(2)).nearest(answered)
 		var expected := SeenCase.Kind.KEEP_AWAY if with_a_stall else SeenCase.Kind.CROSS
@@ -874,10 +885,11 @@ func _test_the_street_straight_on_is_as_wide_as_its_own_tiles_make_it(t: TestRun
 func _sorted_standing_on(her_tile: Vector2i, map: FakeStreetMap, thing_tile := Vector2i.ZERO, reach := 100.0) -> SeenCase.Kind:
 	var p := Lattices.game().box_origin(Vector2i.ONE)
 	var route := FakeLineRoute.new()
-	route.lay(Rect2i(p.x, p.y + 4, 2, 10), 0, Vector2i.DOWN, true)
-	route.lay(Rect2i(p.x + 4, p.y + 22, 2, 6), 10, Vector2i.DOWN, true)
+	var box := _next_box()
+	route.lay(Rect2i(p.x, p.y + 4, 2, box - 4), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p.x + _far(), p.y + box + 8, 2, 6), box - 4, Vector2i.DOWN, true)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var in_box := thing_tile if thing_tile != Vector2i.ZERO else Vector2i(p.x + 3, p.y + 16)
+	var in_box := thing_tile if thing_tile != Vector2i.ZERO else Vector2i(p.x + 3, p.y + box + 2)
 	var thing := _thing(map.tile_to_world(in_box), 10.0, reach)
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
@@ -898,10 +910,10 @@ func _sorted_standing_on(her_tile: Vector2i, map: FakeStreetMap, thing_tile := V
 func _test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t: TestRunner) -> void:
 	var p := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _street()
-	var corner := Vector2i(p.x + 1, p.y + 14)
+	var corner := Vector2i(p.x + 1, p.y + _next_box())
 	t.check(map.tile_at(corner) == GameEnums.TileType.SIDEWALK and map.street_runs_along(corner) == Vector2i.ZERO,
 			"the corner is a sidewalk tile no street runs along")
-	var in_box := Vector2i(p.x + 3, p.y + 15)
+	var in_box := Vector2i(p.x + 3, p.y + _next_box() + 1)
 	t.check(map.tile_at(in_box) == GameEnums.TileType.ROAD and map.street_runs_along(in_box) == Vector2i.ZERO,
 			"the box tile is a road tile no street runs along")
 	var road := Vector2i(p.x + 3, p.y + 11)
@@ -914,7 +926,7 @@ func _test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t: 
 	# A field reaching half as far as the carriageway she stands on lies from the thing, across the street: the line through
 	# the box passes nearer it than that, the carriageway straight on twice as far.
 	var half_way_to_her := 0.5 * (_x(p.x + 3.5) - _x(p.x + 0.5))
-	t.check(_sorted_standing_on(road, map, Vector2i(p.x, p.y + 16), half_way_to_her) == SeenCase.Kind.KEEP_AWAY,
+	t.check(_sorted_standing_on(road, map, Vector2i(p.x, p.y + _next_box() + 2), half_way_to_her) == SeenCase.Kind.KEEP_AWAY,
 			"and on the carriageway of the street too, a thing the line reaches and the carriageway straight on does not")
 
 ## A thing to cross for on a street with a crosswalk, sorted *cross*: the real `SeenThings` over the stand-in map and
@@ -942,13 +954,13 @@ func _test_a_thing_to_cross_for_is_still_to_cross_for_until_one_of_the_three_fac
 	var as_sorted := func(_thing: FakeEvent, _map: FakeStreetMap) -> void: pass
 	t.check(_cross_thing(_street(), as_sorted), "a thing sorted cross, as it was sorted, is still to cross for")
 	var gone_over := func(thing: FakeEvent, _map: FakeStreetMap) -> void:
-		thing.body_at = Vector2(_x(Lattices.up().period() + 5.5), _her(7).y)
+		thing.body_at = Vector2(_x(Lattices.up().period() + _far() + 1.5), _her(7).y)
 	t.check(not _cross_thing(_street(), gone_over), "gone over to the far sidewalk, it is not")
 	var quiet := func(thing: FakeEvent, _map: FakeStreetMap) -> void:
 		thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
 	t.check(not _cross_thing(_street(), quiet), "its noise fallen to the walking decay at her sidewalk, it is not")
 	var shut := func(_thing: FakeEvent, map: FakeStreetMap) -> void:
-		map.close(Vector2i(Lattices.up().period() + 4, Lattices.across().period() + 4 + 7))
+		map.close(Vector2i(Lattices.up().period() + _far(), Lattices.across().period() + 4 + 7))
 	t.check(not _cross_thing(_street(), shut), "with the far sidewalk shut abreast of it, crossing no longer answers")
 	var loud_on_the_far_side := func(thing: FakeEvent, _map: FakeStreetMap) -> void:
 		thing.loudest_rate = 60.0
@@ -982,7 +994,7 @@ func _test_a_thing_that_has_gone_over_or_left_the_street_is_no_longer_to_cross_f
 		thing.pulse_length = 5.0
 	var gone_over := func(thing: FakeEvent, map: FakeStreetMap) -> void:
 		pulsing_and_loud_far.call(thing, map)
-		thing.body_at = Vector2(_x(Lattices.up().period() + 5.5), _her(7).y)
+		thing.body_at = Vector2(_x(Lattices.up().period() + _far() + 1.5), _her(7).y)
 		thing.position = thing.body_at
 	var left_the_street := func(thing: FakeEvent, map: FakeStreetMap) -> void:
 		pulsing_and_loud_far.call(thing, map)

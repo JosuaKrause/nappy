@@ -216,10 +216,9 @@ func _test_a_used_area_is_taken_off_the_tree_and_stays_open(t: TestRunner) -> vo
 			var shut_tiles := _shut_rect_tiles(map)
 			var through := 0
 			for cell in tree.cells():
-				for dy in 2:
-					for dx in 2:
-						if shut_tiles.has(cell * 2 + Vector2i(dx, dy)):
-							through += 1
+				for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+					if shut_tiles.has(tile):
+						through += 1
 			t.check(through == 0, "seed %d day %d: no route of the day runs through a used area "
 					% [map.city_seed(), day] + "taken off the tree (%d tiles)" % through)
 			for branch in tree.branches():

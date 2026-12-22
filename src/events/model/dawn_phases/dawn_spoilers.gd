@@ -44,7 +44,7 @@ extends DawnPhase
 ##
 ## What denies calm ground is holding the meter above `EXCITEMENT_CALM_THRESHOLD` against
 ## `CALM_ZONE_DENIAL_RATE`, 7.7/s — so a busker at intensity 19.3 has a *useful* radius of
-## 157px whatever his 190px reach says, in a lot 704px across. That is a small share of one, and a
+## 157px whatever his 190px reach says, in a lot 928px by 880. That is a small share of one, and a
 ## day that rolls one spoiler for the block she used is still a day she settles in that same block.
 ## **The rate is fixed and the intensity is not**, so raising a row's intensity is the one thing
 ## that widens this: the busker's own reach grew by half when it was raised to clear the ground it
@@ -97,7 +97,7 @@ const CALM_ZONE_DENIAL_RATE := 7.7
 ## a body is the reading to avoid**: once every stationary row is solid, a person is 18px across and
 ## that rule empties the pool, so nothing can be put in a park at all.
 ##
-## So it is stated as what it means. A body you can walk around does not close a 704px lot; one you
+## So it is stated as what it means. A body you can walk around does not close a lot 928px by 880; one you
 ## have to route around does. Sized to sit above a person and well under `construction`, which is
 ## exactly the thing it is there to keep out.
 const OBSTRUCTION_A_PARK_CAN_HOLD := 16.0
@@ -359,7 +359,7 @@ static func _nearest_of(tiles: Array[Vector2i], to: Vector2i) -> Vector2i:
 ## away rather than made noisy, which is the thing this rule promises not to do.
 ##
 ## **The body test is a width, not `obstructs_within() > 0`.** Once everything that stands still has a
-## body the two stop meaning the same thing: a busker is 18px across in a lot 704px wide, so he is
+## body the two stop meaning the same thing: a busker is 18px across in a lot 928px wide, so he is
 ## loud and he is walked around, which is the whole job. `OBSTRUCTION_A_PARK_CAN_HOLD` is where that
 ## stops being true.
 ##

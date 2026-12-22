@@ -195,7 +195,9 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 		var map := SidewalkStreets.new(north_south)
 		var across := Vector2.RIGHT if north_south else Vector2.DOWN
 		for lane in Lattices.game().streets(north_south).width():
-			var tile := Vector2i(lane + 14, 20) if north_south else Vector2i(20, lane + 14)
+			var first := Lattices.game().streets(north_south).start_of(1)
+			var tile := Vector2i(first + lane, Lattices.across().block_middle(1)) if north_south \
+					else Vector2i(Lattices.up().block_middle(1), first + lane)
 			for from_the_middle: float in [0.0, 5.0, -9.0]:
 				var built := map.tile_to_world(tile) + across * from_the_middle
 				for row in rows:
@@ -231,7 +233,9 @@ func _test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t: TestRu
 	for north_south: bool in [false, true]:
 		var map := SidewalkStreets.new(north_south)
 		for lane in Lattices.game().streets(north_south).width():
-			var tile := Vector2i(lane + 14, 20) if north_south else Vector2i(20, lane + 14)
+			var first := Lattices.game().streets(north_south).start_of(1)
+			var tile := Vector2i(first + lane, Lattices.across().block_middle(1)) if north_south \
+					else Vector2i(Lattices.up().block_middle(1), first + lane)
 			var built := map.tile_to_world(tile)
 			for row in _rows_on_the_band_middle():
 				var from_build := BodyStance.of(map, row, built, Vector2.RIGHT).pieces()
@@ -248,7 +252,7 @@ func _test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t: TestRu
 
 func _test_a_planned_body_stands_where_its_plan_was_placed(t: TestRunner) -> void:
 	var map := SidewalkStreets.new(false)
-	var at := map.tile_to_world(Vector2i(20, 14))
+	var at := map.tile_to_world(Vector2i(Lattices.up().block_middle(1), Lattices.across().start_of(1)))
 	for id: String in ["market_stall", "roadblock", "car_accident"]:
 		var row := Shipped.rows().by_id(id)
 		var plan := EventPlan.new(row, at)
@@ -332,7 +336,7 @@ func _test_only_a_car_that_drives_lies_along_its_heading(t: TestRunner) -> void:
 ## pinned one or one with no body where it is put.
 func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 	var map := SidewalkStreets.new(false)
-	var lane := Vector2i(20, 14)
+	var lane := Vector2i(Lattices.up().block_middle(1), Lattices.across().start_of(1))
 	t.check(map.pavement_inward(lane) != Vector2i.ZERO, "the street has a pavement lane to stand a body on")
 	var at := map.tile_to_world(lane)
 	var solid_unpinned := 0

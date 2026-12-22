@@ -18,14 +18,19 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 
 The city is a grid of **blocks** separated by **streets**.
 
-- `BLOCK_SIZE` = 8 × 8 tiles of block interior
-- A street is 6 tiles: sidewalk (2, `SIDEWALK_WIDTH`) | road (2) | sidewalk (2). The road's width is a
-  number per direction, `ROAD_TILES_ACROSS` for a street running across the screen and
-  `ROAD_TILES_UP` for one running up it
-- How wide a sidewalk and a road are in px is a number per direction too (`SIDEWALK_PX_ACROSS`, `ROAD_PX_ACROSS`,
-  `SIDEWALK_PX_UP`, `ROAD_PX_UP`, 64 each), and each shares it out among its tiles
+- `BLOCK_SIZE` = 10 × 10 tiles of block interior, every tile of a block 32 × 32 px
+- A street has a sidewalk of 2 tiles (`SIDEWALK_WIDTH`) on each side of its road. The road's width is a
+  number per direction, `ROAD_TILES_ACROSS` (2) for a street running across the screen and
+  `ROAD_TILES_UP` (3) for one running up it, so a street running across is 6 tiles and one running up 7
+- How wide a sidewalk and a road are in px is a number per direction too: a street running across has
+  sidewalks of 72 px and a road of 96 (`SIDEWALK_PX_ACROSS`, `ROAD_PX_ACROSS`), 240 px in all, one running up
+  sidewalks of 80 px and a road of 128 (`SIDEWALK_PX_UP`, `ROAD_PX_UP`), 288 px. Each band shares its px out
+  among its tiles (36 36 | 48 48 | 36 36 across, 40 40 | 44 40 44 | 40 40 up), and every tile is 32 px long
+  along its street: the road is two cars' footprints and the yellow line between them, and the sidewalk a
+  van stands in the middle of with no way past it (the player's widths, inbox #2427 in speckled-marmot and
+  inbox #2434 in bouncy-llama)
 - `CITY_BLOCKS` = 11 × 11 blocks
-- Total: 160 × 160 tiles, or 5120 px square at a 32 px tile
+- Total: 194 × 182 tiles, or 6976 × 6400 px; a junction's box is 7 × 6 tiles, 288 × 240 px
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
 
@@ -66,8 +71,8 @@ in it — see "The home" below. Everything downstream is stated over `CITY_BLOCK
 literal (the event locations per street, the crowd population per corridor, the arterial index), so a
 resize moves the city and nothing else. It is still a density change: re-measure rather than assume.
 
-**A 1-tile sidewalk does not work**: the rig's collision circle is 28 px across, so a 32 px
-sidewalk leaves 2 px of clearance and walking a street is threading a needle. Two tiles of sidewalk
+**A 1-tile sidewalk does not work**: the rig's collision circle is 28 px across, so a sidewalk of one
+36 or 40 px tile leaves 4 or 6 px of clearance a side and walking a street is threading a needle. Two tiles of sidewalk
 is the number the whole layout is sized around.
 
 ### Three kinds of street
@@ -103,8 +108,8 @@ or her. **Each post is a body** (a circle of the post's shadow radius,
 4.8px, so the body is the drawn ground contact), and the posts stand `CityMap.BOLLARD_SPACING` (14px)
 apart. Her collision shape is her 28px-wide body plus the pram's 8px circle, 14px out along her
 facing, so a gap has to be narrower than her body to shut; 14px less two posts' radii leaves a
-4.4px slit, and the row of five (4px in from either edge of the 64px band) is a wall to her at
-every facing. *(2026-10-10, the player: "it will make the middle of the road impassable when going
+4.4px slit, and the row (seven posts 6px in from either edge of a 96px road, ten 1px in from a 128px
+one) is a wall to her at every facing. *(2026-10-10, the player: "it will make the middle of the road impassable when going
 from street to pedestrian road. that's okay. this is intended".)* The way from the street into the
 precinct is the pavement either side, so the row is a detour inside the junction box, never a cut. Every
 reader that asks where she or a pursuer can stand or step, and every flood that guarantees the
@@ -562,12 +567,11 @@ player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04)
 building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
 `HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
 right on its own: a window in every column of every floor, the ground floor included, except the columns
-her street door stands in front of (`Building._bay_under_door()`), so an eight-column front shows
-eight windows on each upper floor and three each side of the door on the ground floor. The escape's
+her street door stands in front of (`Building._bay_under_door()`), so a front as wide
+as her block (ten columns) shows ten windows on each upper floor and four each side of the door on the ground floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
-a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows,
-the front's eight, though the lobby's windows (`InteriorMap.LOBBY_WINDOW_COLUMNS`) are not counted against
-the front's ground floor, and the match is not tested: the inside
+a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows
+to the front's ten: the inside
 may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
 wall, the windows and the ground floor are the district's own pictures, tinted as any building's; none of
 the escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
@@ -595,9 +599,9 @@ square.
 
 | | one block | 2×1 zone | 2×2 zone |
 | --- | --- | --- | --- |
-| ground | 8×8 tiles | 22×8 tiles | 22×22 tiles |
-| a full meter of calm | 5.7 s | 8.0 s | 11.3 s |
-| traverses of itself to fill it | 1.4 | 1.05 | 1.05 |
+| ground | 10×10 tiles | 27×10 tiles | 27×26 tiles |
+| a full meter of calm | 7.4 s | 10.5 s | 14.9 s |
+| traverses of itself to fill it | 1.5 | 1.05 | 1.05 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -608,7 +612,7 @@ at is a route decision the square does not offer.
 **The reason zones exist at all is the lap.** A player who reaches a single calm block spends the
 sleep phase walking in a circle inside it, and that is not a bug and not a balance problem — it is
 exactly what the rules ask for. Standing still *drains* sleepiness, so progress requires motion; a
-calm block is eight tiles across; and progress-requires-motion plus small-calm-area is jointly
+calm block is ten tiles across; and progress-requires-motion plus small-calm-area is jointly
 sufficient for a lap. A shorter day changes how many laps there are and cannot remove the lap, and
 no balance pass will.
 
@@ -1068,7 +1072,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
-blocks and the street between them, built as a single mass twenty-two tiles long and tall enough to
+blocks and the street between them, built as a single mass twenty-seven tiles long, or twenty-six where one stands above the other, and tall enough to
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
@@ -1528,8 +1532,8 @@ tint (which marks the whole street, not the one sidewalk) still reads as open. T
 staying open is not an answer to that; it is the ground she would have to have been sent down
 instead.
 
-**The numbers make this shape rather than an unlucky roll.** An ordinary street is 192px kerb to
-kerb and a sidewalk 64px of it, and the loudest rows deny more than either from wherever they
+**The numbers make this shape rather than an unlucky roll.** A street is 240px or 288px from one
+row of fronts to the other and a sidewalk 72px or 80px of it, and the loudest rows deny more than either from wherever they
 stand. So a counted row is accepted only if a four-connected walk survives from one of the street's
 junctions to the other **along each sidewalk the tree runs down**, over that band's own tiles, with
 everything the morning has already put down standing too. A row that cannot is refused that ground
@@ -1612,7 +1616,7 @@ the day placed none close by, is not judged by the day's rules, so neither loses
 
 **The closing roadblock is refused on her routes' streets by the same rule.** `closing_roadblock`
 stands on the middle of its street (`EventDef.stands_mid_street()`,
-`StreetLattice.street_middle_beside()`) with a band reaching 96px either way, all 192px of the street
+`StreetLattice.street_middle_beside()`) with a band reaching half the street either way, all 240px or 288px of it
 ("close the street fully", PLAYTEST-135 7), so read at its middle (`BodyStance.of_plan()`) it closes
 both sidewalks and the rule refuses it on any street of her routes where a sidewalk could be kept;
 the route rules refuse it where it would cut a route. So the bags of her routes' streets hold no
@@ -1903,7 +1907,7 @@ route itself stays as quiet as a soft pair leaves it.
 
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
-stated over `obstructs_within()` — the ground the scene *closes*, unmoved at 96px — rather than over
+stated over `obstructs_within()` — the ground the scene *closes*, half its street either way (120px on a street running across, 144 on one running up) — rather than over
 the bodies it puts down. That is the conservative direction and deliberately so: taking obstruction
 away can only add reachable ground, so a day proved winnable against the whole-street band is still
 winnable with two cars standing in it.
@@ -2109,7 +2113,8 @@ junction box that keeps its bodies, and hers beside them, out of the box, past a
 walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
 the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
 `car_accident_seal` on the first tile in from the junction box whose centre is past its field along the
-street (the fourth, 112px in), so the field reaches no tile of the box and her line is free, no body with
+street and past its reach there (the fifth, 144px in, on a street running across; on one running up the
+sixth would be past the mouth's half of the block, so there the mouth takes the soft pair), so the field reaches no tile of the box and her line is free, no body with
 hers beside it covers a cell the tree carries, and it stands on the mouth half's last tile, the route's kept
 ground, where no branch runs. It is checked when it is placed, never assumed: where a street tree stands
 across that tile or a body would cover a cell of the walk, the mouth takes a rolled soft pair like every
@@ -2289,7 +2294,7 @@ every other closure in the game. **A crossing alley's own two wall bodies carry 
 override again, to their own mouth rather than a neighbour's**: the row's shape becomes a point of
 half the alley's own width (`RegionPlanner._alley_mouth_wall_body()`), so the barrier draws and
 collides at exactly the alley's own `ALLEY_WIDTH_TILES × Tuning.TILE_SIZE` (64px) instead of the
-row's own 120px reach, which used to lie over the roof edges of the lots either side of the mouth
+row's own band (84px either way on a street of 240px, 104 on one of 288), which would lie over the roof edges of the lots either side of the mouth
 (`docs/playtests/PLAYTEST-57.md`, "Roofs"). The whole of a boundary segment's ground therefore belongs to the
 region at its **far** end, away from the wall — which end carries it is nudged at generation so that
 matching an alley's other, real bordering street's ground keeps as many alleys as possible from
@@ -2593,7 +2598,7 @@ is loud, and the reason a park is quiet.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
-  grown-ups for each block's worth (64 tiles) of its open ground, 3 in a one-block park and 23 in a
+  grown-ups for each block's worth (100 tiles) of its open ground, 3 in a one-block park and 21 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
@@ -2731,7 +2736,7 @@ which must not say *"at a zebra"* on a street that has none.
 - **The wave runs one way, and it cannot run two.** A car going with it holds its phase at
   every junction; a car going against it advances two travel times per junction and meets a green
   at chance. Measured on the wave alone: **93% green with it, 51% against**. It is not fixable —
-  a two-way wave needs a 5.7s cycle and the side green plus its two ambers of 2 s is 9.0s — and the
+  a two-way wave needs a 7.1s cycle and the side green plus its two ambers of 2.4 s is 9.8s — and the
   asymmetric offset beats every symmetric one on average. `Tuning.SIGNAL_PROGRESSION_BLOCKS`
   carries the derivation; `tests/crowd_rig.gd` walks a car down the platoon rather than
   restating the arithmetic.
@@ -2742,7 +2747,7 @@ which must not say *"at a zebra"* on a street that has none.
   car too close to stop is counted as already in the box. So it is worked out from the box
   (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
   stop in, the box along the main road and the front half of its own body, the half that kills. That
-  is 2 s on a box of 192px and 2.4 s on one of 240.
+  is 2.4 s on a box of 240px and 2.8 s on one of 288.
 - **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its
@@ -2907,7 +2912,11 @@ Top-down camera with a fake vertical extrusion:
   windows. The fills are authored near-white and multiplied by the variant's colour, so the
   six roof colours still cost one asset each rather than six. Edges are overlays drawn on
   top, which is why a corner needs no dedicated corner tile — it takes two edge overlays
-  and the parapet turns.
+  and the parapet turns. A lot laid over a street (the power station's, an apartment complex's, a
+  cul-de-sac's wall) is no whole number of 32 px, since a street's tiles are wider: its last column and
+  its last row are drawn back to the lot's own edge, over part of the one before
+  (`Building.columns()`), and a column another building's roof covers only in part shows its wall and
+  holds nothing.
 - **A roof carries furniture, seeded per building from its block's own starting purpose**
   (`Building.district()`) — vents, installed HVAC and connected mounted duct networks on `INDUSTRIAL`,
   skylights and service bulkheads on `CIVIC`, mostly water tanks with vents and bulkheads on
@@ -3036,7 +3045,9 @@ Top-down camera with a fake vertical extrusion:
   piece its side (`Building.mark_courtyard_seams()`): the covering piece's column draws no
   `ROOF_EDGE_N` at its extension's top, and the covered piece's column draws no `ROOF_EDGE_S` on
   its first roof row, so the two roofs run into each other with no lip on either side.
-  `Building._roof_cell_edges()` is the one place a roof cell's lips are decided. A covered piece
+  `Building._roof_cell_edges()` is the one place a whole cell's lips are decided. A court laid over a street
+  ends inside a cell, and that cell has its lip along the part that lies on the court (`FrontDrawer.paint_across()`),
+  so the lip runs along the whole of a court's edge, once. A covered piece
   with no roof rows of its own is the one courtyard seam that still caps, since nothing of its own
   carries on above the extension. Every piece of the lot takes one tint (`Building.share_tint()`,
   wall and roof alike), since four tints read as four buildings. An ordinary city takes its first

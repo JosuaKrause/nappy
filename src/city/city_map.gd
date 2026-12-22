@@ -16,8 +16,8 @@ extends WorldMap
 ## road impassable when going from street to pedestrian road. that's okay. this is intended")*, so
 ## every gap has to be narrower than her body alone: her circle is 28px across (14px radius) at
 ## whatever facing, so a gap of 28px or more lets her through sideways-on, and the pram circle
-## only makes that harder. 14px less two posts' 4.8px radii leaves a 4.4px slit, and puts five
-## posts on the 64px band, 4px in from either edge. The pavements either side of the band stay
+## only makes that harder. 14px less two posts' 4.8px radii leaves a 4.4px slit, and puts seven
+## posts on a 96px band, 6px in from either edge, and ten on one of 128, 1px in. The pavements either side of the band stay
 ## open. Open to overturn; `tests/test_bollards.gd` holds the walks.
 const BOLLARD_SPACING := 14.0
 
@@ -1555,8 +1555,8 @@ func lot_blocks(block: Vector2i) -> Rect2i:
 ## function of.
 ##
 ## It is the lot for open calm and **one** for a courtyard, however big the lot is, because what a
-## courtyard offers is its court: a four-block apartment complex is twenty-two tiles of building
-## with ten tiles of ground in the middle of it, and paying it the rate of a four-block park would
+## courtyard offers is its court: a four-block apartment complex is 27 tiles by 26 of building
+## with twelve tiles of ground a side in the middle of it, and paying it the rate of a four-block park would
 ## make the smallest calm area in the city the slowest one in it.
 ##
 ## The answer is unchanged for every lot that existed before apartment complexes did — a

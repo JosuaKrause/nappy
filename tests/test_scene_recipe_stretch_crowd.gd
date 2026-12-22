@@ -137,7 +137,7 @@ func _walk_every_end_off(crowd: Crowd, map: CityMap, camera: Camera2D, view: Cro
 		var street := map.lattice().streets(end.vertical)
 		var outward := -float(end.direction)
 		var heading := Vector2(0.0, outward) if end.vertical else Vector2(outward, 0.0)
-		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
+		var along := map.grid().axis(end.vertical).middle_of(end.along)
 		var lanes := [["car", CrowdAgent.Kind.CAR, [CrowdLanes.road_lane(street, outward)],
 				Tuning.CAR_SPEED.x], ["walker", CrowdAgent.Kind.WALKER,
 				street.sidewalk_lanes(), Tuning.PEDESTRIAN_SPEED.x]]
@@ -211,7 +211,7 @@ const HER_ZOOM := 2.0
 ## The middle of a stretch end's street, at the end's own tile along it: where
 ## `CrowdAgent._enter_at_a_stretch_end()` asks whether the end is in view.
 func _middle_of(end: Dictionary) -> Vector2:
-	var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
+	var along := Lattices.game().grid().axis(end.vertical).middle_of(end.along)
 	var across := Lattices.game().streets(end.vertical).middle_px(end.corridor)
 	return Vector2(across, along) if end.vertical else Vector2(along, across)
 

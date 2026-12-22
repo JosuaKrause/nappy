@@ -621,12 +621,12 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## placement, a tile deeper where a street door's body in `doors` stands beside the mouth
 ## (`SealPlanner.alley_mouth_body_rect()`), with its def's shape then overridden to a point of half
 ## the alley's own width (`SealPlanner.ALLEY_MOUTH_BODY_REACH`, 32px) rather than left at the
-## catalogue row's own 64px reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
+## catalogue row's own reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
 ## this touches nothing the catalogue or another instance shares.
 ##
 ## **The same reach `place_hard_on` already overrides, at the alley's own mouth this time.** The
-## catalogue `roadblock` row's band (half its street less a sidewalk's either way) draws and collides at 128px
-## across — double an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
+## catalogue `roadblock` row's band (half its street less a sidewalk's either way) draws and collides at 168px
+## across on a street running across and 208 on one running up — more than twice an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
 ## would lie across the roof edges of the lots either side of the mouth
 ## (`docs/playtests/PLAYTEST-57.md`, "Roofs": *"the barrier looks on top of the roof in those
 ## pictures"*). A point of 32px draws and collides at exactly 64px, edge to edge with the mouth's
@@ -690,8 +690,8 @@ static func stand_door(rows: EventCatalogue, map: CityMap, segment: StreetNetwor
 ## (`EventDef.detain_distance()`, 80px from a hut's centre) reaches the main road's sidewalk
 ## walking past the door and none of the junction's own sidewalk, where her route crosses the main
 ## road without meeting the door. At the segment's mouth tile the take-in covers 8 to 12 of the
-## junction box's 16 sidewalk tiles. Two tiles in puts the nearest box tile 96px from a hut's
-## centre. Doors off the main road stand on the mouth tile. The inset row is where a through-alley
+## junction box's 16 sidewalk tiles. Two tiles in puts the nearest box tile's centre 100px or more from
+## a hut's centre. Doors off the main road stand on the mouth tile. The inset row is where a through-alley
 ## opens on the street beside it, so an alley's mouth body there stands a tile deeper
 ## (`SealPlanner.alley_mouth_body_rect()`).
 const MAIN_ROAD_DOOR_INSET := 2

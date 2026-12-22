@@ -41,10 +41,8 @@ func _test_a_boom_stays_up_for_her_by_the_arm_of_its_own_street(t: TestRunner, c
 		var segment := SpanningStreets.street_of(lattice, horizontal)
 		var section := segment.section()
 		var rect := map.tile_rect_to_world(segment.tile_rect())
-		var middle := rect.get_center()
 		var across := Vector2.DOWN if horizontal else Vector2.RIGHT
-		var at := middle + across * (section.middle() * Tuning.TILE_SIZE - (
-				rect.size.y if horizontal else rect.size.x) * 0.5)
+		var at := rect.get_center()
 		var arm := section.road_px() * 0.5
 		var name := "a gate over a road of %.0fpx running %s" % [section.road_px(),
 				"across the screen" if horizontal else "up it"]
