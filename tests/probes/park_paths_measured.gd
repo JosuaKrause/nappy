@@ -11,8 +11,8 @@ const HUNDRED := [1, 100]
 
 func run(_t: TestRunner) -> void:
 	_measure(FORTY, {})
-	#T
-	#H
+	_measure(FORTY, {"block": "10x12"})
+	_measure(HUNDRED, {})
 
 func _measure(seeds: Array, sizes: Dictionary) -> void:
 	var counts := {}
@@ -46,6 +46,7 @@ func _measure(seeds: Array, sizes: Dictionary) -> void:
 				beside_the_sand += int(way.begins_at_the_sand())
 				to_the_sand += int(way.ends_at_the_sand())
 				_count(counts, "curves of a way=%d" % way.curves())
+			_count(counts, "a larger place would have had room=%s" % _has_room_for_a_larger(map, block, paths.place()))
 			_count(counts, "sides the round place reaches=%d" % reached)
 			_count(counts, "sides joined to the sand alone=%d" % beside_the_sand)
 			_count(counts, "sides joined in all=%d" % (reached + beside_the_sand))
@@ -73,9 +74,8 @@ func _count_benches(counts: Dictionary, map: CityMap, block: Vector2i, paths: Pa
 			_count(counts, "benches round the squirrels")
 			_count(counts, "benches round the squirrels, on a path", int(_covers(paths, ParkPeople.bench_at(somebody.at()))))
 
-## How many of the park's trunks, benches and statues are drawn over the gravel, read off where they stand and how high the
-## pictures show them.
-func _on_a_path(map: CityMap, block: Vector2i, paths: ParkPaths) -> int:
+## The ground the park's trunks, benches and statue are drawn over, read off where they stand and how high the pictures show them.
+func _things_of(map: CityMap, block: Vector2i) -> Array[Rect2]:
 	var layout := map.layout_of(block)
 	var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
 	var things: Array[Rect2] = []
@@ -86,7 +86,32 @@ func _on_a_path(map: CityMap, block: Vector2i, paths: ParkPaths) -> int:
 			things.append(ParkPeople.bench_at(somebody.at()))
 	if layout.has_monument():
 		things.append(map.tile_rect_to_world(layout.monument_rect()))
-	return things.filter(func(thing: Rect2) -> bool: return _covers(paths, thing)).size()
+	return things
+
+## How many of the park's things are drawn over the gravel.
+func _on_a_path(map: CityMap, block: Vector2i, paths: ParkPaths) -> int:
+	return _things_of(map, block).filter(func(thing: Rect2) -> bool: return _covers(paths, thing)).size()
+
+## Whether a round place larger than `place` would lie clear of everything somewhere in the middle half of the lawn, however few
+## sides it reached from there. Looked for every 8 px, with 20 px of grass at the lawn's edge and 8 at the sand.
+func _has_room_for_a_larger(map: CityMap, block: Vector2i, place: StringName) -> bool:
+	var layout := map.layout_of(block)
+	var lawn := map.tile_rect_to_world(layout.open_ground())
+	var things := _things_of(map, block)
+	for named: StringName in ParkPaths.PLACES:
+		if named == place:
+			return false
+		var half: Vector2 = ParkPaths.PLACES[named]
+		for y in range(int(-lawn.size.y * 0.25), int(lawn.size.y * 0.25), 8):
+			for x in range(int(-lawn.size.x * 0.25), int(lawn.size.x * 0.25), 8):
+				var at := lawn.get_center() + Vector2(x, y)
+				var whole := Rect2(at - half, half * 2.0)
+				if not lawn.grow(-20.0).encloses(whole) or layout.has_playground() \
+						and whole.grow(8.0).intersects(map.tile_rect_to_world(layout.playground_rect())):
+					continue
+				if things.all(func(thing: Rect2) -> bool: return ((at.clamp(thing.position, thing.end) - at) / half).length() >= 1.0):
+					return true
+	return false
 
 func _covers(paths: ParkPaths, thing: Rect2) -> bool:
 	if paths.place() == &"":

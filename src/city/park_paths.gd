@@ -249,28 +249,32 @@ func _fitting(half: Vector2, most: int, apart: int) -> Array[Vector2i]:
 		return found
 	var middle := (_cells - Vector2i.ONE) / 2
 	var far := (middle / 2).maxi(_FAR)
-	var taken := {}
+	# The cells looked at, the last ones included.
+	var reach := Rect2i((middle - far).maxi(0), Vector2i.ZERO).expand((middle + far).min(_cells - Vector2i.ONE))
+	var taken := PackedByteArray()
+	taken.resize(_held.size())
 	for thing in _things:
 		var low := Vector2i(((thing.position - half - _first) / _CELL).ceil())
 		var high := Vector2i(((thing.end + half - _first) / _CELL).floor())
-		for y in range(maxi(low.y, middle.y - far.y), mini(high.y, middle.y + far.y) + 1):
-			for x in range(maxi(low.x, middle.x - far.x), mini(high.x, middle.x + far.x) + 1):
+		for y in range(maxi(low.y, reach.position.y), mini(high.y, reach.end.y) + 1):
+			for x in range(maxi(low.x, reach.position.x), mini(high.x, reach.end.x) + 1):
 				var at := _first + Vector2(x, y) * _CELL
 				if ((at.clamp(thing.position, thing.end) - at) / half).length_squared() < 1.0:
-					taken[Vector2i(x, y)] = true
-	var fits: Array[Vector2i] = []
-	for y in range(maxi(middle.y - far.y, 0), mini(middle.y + far.y, _cells.y - 1) + 1):
-		for x in range(maxi(middle.x - far.x, 0), mini(middle.x + far.x, _cells.x - 1) + 1):
-			var cell := Vector2i(x, y)
-			var at := _at(cell)
-			if taken.has(cell) or at != at.clamp(room.position, room.end):
+					taken[y * _cells.x + x] = 1
+	# How far from the middle, squared, and then the cell, in one number, so that they sort by it.
+	var fits := PackedInt64Array()
+	for y in range(reach.position.y, reach.end.y + 1):
+		for x in range(reach.position.x, reach.end.x + 1):
+			if taken[y * _cells.x + x] != 0:
 				continue
-			if not (_sand.has_area() and Rect2(at - half, half * 2.0).grow(_GRASS - 1.0).intersects(_sand)):
-				fits.append(cell)
-	fits.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var farther := (a - middle).length_squared() - (b - middle).length_squared()
-		return farther < 0 if farther != 0 else a < b)
-	for cell in fits:
+			var at := _first + Vector2(x, y) * _CELL
+			if at == at.clamp(room.position, room.end) \
+					and not (_sand.has_area() and Rect2(at - half, half * 2.0).grow(_GRASS - 1.0).intersects(_sand)):
+				var away := (x - middle.x) * (x - middle.x) + (y - middle.y) * (y - middle.y)
+				fits.append((away * _cells.x + x) * _cells.y + y)
+	fits.sort()
+	for fit in fits:
+		var cell := Vector2i(int(fit / _cells.y) % _cells.x, fit % _cells.y)
 		if found.all(func(other: Vector2i) -> bool: return maxi(absi(cell.x - other.x), absi(cell.y - other.y)) >= apart):
 			found.append(cell)
 			if found.size() == most:
@@ -335,8 +339,12 @@ func _way(from: Vector2i, side: Vector2i, half: Vector2, to_sand: bool, from_san
 	var before := PackedInt32Array([-1])
 	var aside := PackedInt32Array([0])
 	var starts: Array[int] = [0]
+	# How far aside the best curve so far is that comes out at a cell, 0 where none does.
+	var landed := PackedInt32Array()
+	landed.resize(_held.size())
 	for curve in _MOST_CURVES + 1:
 		var next: Array[int] = []
+		var turns: Array[Vector3i] = []
 		var best := -1
 		var least := INF
 		for start in starts:
@@ -362,22 +370,32 @@ func _way(from: Vector2i, side: Vector2i, half: Vector2, to_sand: bool, from_san
 					break
 				seen[number] = 1
 				var straight := run - (skipped + _FIRST_RUN if curve == 0 else _RUN)
-				if curve == _MOST_CURVES or straight < 0 or not _may_turn(cell):
-					continue
-				for far: int in CURVES:
-					for hand: int in [-1, 1]:
-						var end := _end_of(cell, side, left * hand, far)
-						if end.x < 0 or seen[end.y * _cells.x + end.x] != 0:
-							continue
-						cells.append(cell)
-						before.append(start)
-						aside.append(aside[start])
-						cells.append(end)
-						before.append(cells.size() - 2)
-						aside.append(aside[start] + int(far / _CELL))
-						next.append(cells.size() - 1)
+				if curve < _MOST_CURVES and straight >= 0:
+					turns.append(Vector3i(cell.x, cell.y, start))
 		if best >= 0:
 			return _through(cells, before, best, side, to_sand, from_sand)
+		# None came out straight from here, so a curve is tried at every place they passed.
+		for turn in turns:
+			var cell := Vector2i(turn.x, turn.y)
+			if not _may_turn(cell):
+				continue
+			for far: int in CURVES:
+				for hand: int in [-1, 1]:
+					var end := _end_of(cell, side, left * hand, far)
+					if end.x < 0:
+						continue
+					var number := end.y * _cells.x + end.x
+					var gone := aside[turn.z] + int(far / _CELL)
+					if seen[number] != 0 or landed[number] > 0 and landed[number] <= gone:
+						continue
+					landed[number] = gone
+					cells.append(cell)
+					before.append(turn.z)
+					aside.append(aside[turn.z])
+					cells.append(end)
+					before.append(cells.size() - 2)
+					aside.append(gone)
+					next.append(cells.size() - 1)
 		# The least far aside first, so that where two ways meet the straighter one goes on.
 		next.sort_custom(func(a: int, b: int) -> bool: return aside[a] < aside[b] if aside[a] != aside[b] else a < b)
 		starts = next

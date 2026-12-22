@@ -44,7 +44,7 @@ class Edge:
     """How far an edge wanders at each px along it, to and fro in long waves and ragged in short ones, the same again after
     `long` px."""
 
-    def __init__(self, chance, long, slow=1.0, ragged=0.5):
+    def __init__(self, chance, long, slow=1.1, ragged=0.28):
         self.long = long
         # Whole waves, from 26 px long to 8 px, so the edge has no teeth at the game's size.
         short = [k for k in range(max(int(long / 26), 3), int(long / 8))]
@@ -94,7 +94,7 @@ def lane(upright, aside, hand):
         scene, chance = ground.Ground(), random.Random(f"path {upright} {aside} {hand}")
         pieces.clear(scene, *size)
         edges = [Edge(chance, long) for _ in range(2)]
-        thins = [Edge(chance, long, 0.5, 0.75) for _ in range(2)]
+        thins = [Edge(chance, long, 0.5, 0.45) for _ in range(2)]
         steps = [k * 1.0 for k in range(-20, long + 21)]
 
         def ring(less):
@@ -123,7 +123,7 @@ def lane(upright, aside, hand):
 def place(size, opened):
     wide, high, long = SIZES[size]
     chance = random.Random(f"place {size}")
-    wander, thin = Edge(chance, math.tau * (wide + high) / 2, 1.3), Edge(chance, math.tau * (wide + high) / 2, 0.5, 0.75)
+    wander, thin = Edge(chance, math.tau * (wide + high) / 2, 1.3), Edge(chance, math.tau * (wide + high) / 2, 0.5, 0.45)
 
     def outside(x, r):
         """How far a point lies outside the place, below 0 inside; a path and the place run into each other softly."""
