@@ -1924,9 +1924,7 @@ func scenery_ground_source(tile: Vector2i) -> int:
 		return _paint_outside_the_map(tile)
 	var source := GroundTiles.source_for(_map, tile, _day)
 	if source in GroundTiles.ROUTE_KERB_SOURCES and _is_on_the_tinted_route(tile):
-		var twin := GroundTiles.route_twin_of(source)
-		if twin >= 0 and scenery_ground.tile_set().has_source(twin):
-			return twin
+		return GroundTiles.route_twin_of(source)
 	return source
 
 func _recipe_contains(at: Vector2) -> bool:
