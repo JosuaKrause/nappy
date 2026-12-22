@@ -8,6 +8,8 @@ van is modelled again as a work van one stands in, with a work site a person has
 it stays inside its half of the road. Its site stands wholly on the sidewalk with it, and van and site together are 7.84 m
 long. **Limits.** The pictures are put together from the art and not captured from a run. Daylight only. The worker stands still.
 The cable crew's and the power crew's vans are not made.
+The pictures do not show the place the player wants: there the van stands 12 px lower than the middle of the upper sidewalk of a
+street running across and in the middle on a street running up, with cones on the road (inbox #2572).
 
 | Picture | What it shows |
 |---|---|
