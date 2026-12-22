@@ -388,6 +388,13 @@ class Lane:
 		_of._lane = lane
 		_of._lane_centre = _of._lane_centre_here()
 
+	## It keeps to `lane` of its street from here on, whose line is at `line` across it, and steers over to
+	## it: a walker at a precinct's end. The line is handed in, since it is the one the lane has further
+	## on and not where the mover stands.
+	func step_over_to(lane: int, line: float) -> void:
+		_of._lane = lane
+		_of._lane_centre = line
+
 	## **It turns into a corridor**: a walker's corner or a car's landing. It now travels along an axis
 	## that is vertical or not, `direction_along` corridor `corridor`, in lane `lane` (a negative one
 	## is the pavement nearest where it stands once turned), on that lane's centre line, and is inside
