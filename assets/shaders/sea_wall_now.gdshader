@@ -61,17 +61,34 @@ float splashing(int texel) {
 	return most;
 }
 
-// How high the edge stands now over the column whose middle is `x`.
+// How high the edge stands now over the column whose middle is `x`: at its middle, or the mean across it where a fall
+// lies between its two ends. One loop asks at the middle (-3), at either end (-2 and -1) and then across, because the
+// driver writes the whole of `height_over()` out again at every place in the source that calls it, and the boot waits
+// while it compiles that.
 float height_in(float x) {
-	float middle = height_over(x, elapsed);
-	float west = height_over(x - column * 0.45, elapsed);
-	float east = height_over(x + column * 0.45, elapsed);
-	if (max(middle, max(west, east)) - min(middle, min(west, east)) < FALL) {
-		return middle;
-	}
+	float middle = 0.0;
+	float lowest = 0.0;
+	float highest = 0.0;
 	float all = 0.0;
-	for (int i = 0; i < ACROSS; i++) {
-		all += height_over(x + column * ((float(i) + 0.5) / float(ACROSS) - 0.5), elapsed);
+	for (int i = -3; i < ACROSS; i++) {
+		if (i == 0 && highest - lowest < FALL) {
+			return middle;
+		}
+		float share = (float(i) + 0.5) / float(ACROSS) - 0.5;
+		if (i < 0) {
+			share = i == -3 ? 0.0 : (i == -2 ? -0.45 : 0.45);
+		}
+		float height = height_over(x + column * share, elapsed);
+		if (i == -3) {
+			middle = height;
+			lowest = height;
+			highest = height;
+		} else if (i < 0) {
+			lowest = min(lowest, height);
+			highest = max(highest, height);
+		} else {
+			all += height;
+		}
 	}
 	return all / float(ACROSS);
 }
