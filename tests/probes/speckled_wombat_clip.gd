@@ -83,8 +83,8 @@ func _behind(map: CityMap) -> void:
 	for tick in 1800:
 		await _t.get_tree().physics_frame
 		car = _a_car_that_stands(func(one: CrowdAgent) -> bool:
-			return one.position.distance_to(_her.global_position) < 130.0 and one.heading().is_equal_approx(Vector2.DOWN)
-					and _has_nobody_behind(one))
+			return one.position.distance_to(_her.global_position) < 130.0 \
+					and one.heading().is_equal_approx(Vector2.DOWN) and _has_nobody_behind(one))
 		if car != null:
 			break
 	if car == null:

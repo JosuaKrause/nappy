@@ -35,7 +35,8 @@ var _signals: TrafficSignals
 ## The junction whose crosswalk she walks over, and whether its light has been against her since she came.
 var _junction: Vector2i
 var _was_red := false
-var _solid := ResourceLoader.exists("res://src/vehicle_touch.gd")
+## Whether this tree's cars have a body for her, which came with the strike box going.
+var _solid := not ResourceLoader.exists("res://src/crowd/car_strike.gd")
 
 func run(t: TestRunner) -> void:
 	var on_horn := func(_at: Vector2) -> void: _horn_at_her = true
