@@ -710,8 +710,8 @@ on the same tick, already running, from the foot of the shaft. **No delay where 
 *(inbox #788 in minty-lemur, the player, asked whether he should warn for a second before he runs or
 run as on main: "No delay, as on main")*: his warning is off screen in the stairwell, so a delay is
 no heads-up she can see, and with `tests/probes/escape_stairwell_guard_trigger.gd` over her five ways
-down onto the flight any delay lets a walker reach the first floor's door on more of them (caught on
-three of the five with none, on one at 0.5s and 1.0s, on none from 1.5s). With her already inside
+down onto the flight a walker is caught on three of the five with none, and any delay lets her reach
+the first floor's door on more of them. With her already inside
 the place when he may come — the next of him, or her coming in through the first floor's door — his
 badge is up alone for `Tuning.WARNING_ALONE_MAX` first. The fairness contract counts the copy set
 off at once from its 420px set-off distance, and the row's own from just out of sight with its
