@@ -322,6 +322,11 @@ func _test_with_nobody_looking_he_never_stands(t: TestRunner) -> void:
 	t.check(walked, "told no view, he never stands")
 	instance.free()
 
+## The stop the committed walks were played with, seconds and the share of him in view: the walk's own, since where she
+## goes in it answers that stop, and not the one the director hands out.
+const REPLAYED_STOP_SECONDS := 2.5
+const REPLAYED_STOP_SHARE := 1.0 / 3.0
+
 ## Replays a committed walk of day 1's lesson (3): he is created at `start` and walks `way`, she and the camera's view
 ## follow the track; how close he comes to her over the replay and the second he first stands.
 static func _replay(stops: bool, start: Vector2, way: Vector2, her_track: PackedVector2Array,
@@ -330,8 +335,7 @@ static func _replay(stops: bool, start: Vector2, way: Vector2, her_track: Packed
 	var base := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 	var def := base
 	if stops:
-		def = base.as_stopping_to_look(EventDirector.LESSON_WALKER_STOP_SECONDS,
-				EventDirector.LESSON_WALKER_STOP_SHARE)
+		def = base.as_stopping_to_look(REPLAYED_STOP_SECONDS, REPLAYED_STOP_SHARE)
 	var path := PackedVector2Array([start, start + way * 1200.0])
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where)
 	var instance := EventInstance.new()

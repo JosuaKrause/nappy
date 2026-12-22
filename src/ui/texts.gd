@@ -188,14 +188,12 @@ const THING_SOUNDS := {
 }
 
 ## What she thinks of a thing, by the case it is sorted into (`SeenCase`); the first `%s` is its name and
-## the second the sound it makes. Loud, with the far sidewalk free of it (cross); loud and none of that (keep
-## away); and loud on the street her way turns off before (not that way). Each fits the HUD's one line.
+## the second the sound it makes. Loud, with the far sidewalk free of it (cross), and loud and none of that
+## (keep away). Each fits the HUD's one line.
 const THOUGHT_CROSS := "%s %s. I'll cross the street."
 const THOUGHT_KEEP_AWAY := "%s %s. I'd better keep away."
-const THOUGHT_NOT_THAT_WAY := "%s %s. I'm not going that way."
-## A harmless thing, by its case: loud but not on her side of the street, loud and in the way of nothing, and quiet
+## A harmless thing on her side of the street, by its case: loud and in the way of nothing, and quiet
 ## (whose one `%s` is the name alone).
-const THOUGHT_FINE_FAR := "%s %s, but not on my side."
 const THOUGHT_FINE_ROOM := "%s %s, but I can get by."
 const THOUGHT_FINE_QUIET := "I can get past %s on this side."
 

@@ -956,7 +956,7 @@ func _dog_walker() -> EventDef:
 	row.drawn(4.5, 26)
 	# **Thought**: his dog barks: a noise to cross away from, and fine from across the street; its
 	# bursts travel with him, so there is no beat to time a pass by (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"dog"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"dog"))
 	return row.build()
 
 ## The sidewalk, taken. A cafe spilling out of its frontage: chairs, tables, conversation, and no
@@ -997,7 +997,7 @@ func _cafe_tables() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: chairs and voices: a noise to cross away from and fine from across the street; no
 	# pass to time (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"cafe"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"cafe"))
 	return row.build()
 
 ## Parked beside the road, hazards going, half unloaded. Constant and stationary: the plain obstacle the
@@ -1075,7 +1075,7 @@ func _busker() -> EventDef:
 	row.drawn(2.0, 10)
 	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"musician"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"musician"))
 	return row.build()
 
 ## The widest body in Act I. It fills the sidewalk band it stands on, which makes it a **wall**
@@ -1475,7 +1475,7 @@ func _market_stall() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.00098)
 	# **Thought**: a noise to cross away from and fine from across the street (lesson 2's stall);
 	# timing a pass is the man shouting's lesson, not its (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"market_stall"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"market_stall"))
 	return row.build()
 
 ## The loudest thing in act I, and it is a man tidying a park.
@@ -1541,7 +1541,7 @@ func _leaf_blower() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.3)
 	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"leaf_blower"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"leaf_blower"))
 	return row.build()
 
 ## Pigeons off the sidewalk all at once: standing on the ground long before she is near, then up as
@@ -1660,7 +1660,7 @@ func _pigeon_flock() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0038)
 	# **Thought**: a flock that bursts up and settles: fine from across the street, no sidewalk to
 	# cross to for it and no beat to time (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().fine_across().called(&"pigeons"))
+	row.thought(ThoughtSpec.to_avoid().called(&"pigeons"))
 	return row.build()
 
 ## **The first thing in the game that can end your day, and it arrives on day 2.**
@@ -1761,7 +1761,7 @@ func _ice_cream_van() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"ice_cream_van"))
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"ice_cream_van"))
 	return row.build()
 
 ## **A food cart at the kerb, the vendor at the grill under a striped umbrella** *(minty-hedgehog 13:
@@ -3011,8 +3011,8 @@ func _car_accident() -> EventDef:
 		row.lethal(LethalSpec.at_its_core())
 		row.field(gaps.holding_to(CAR_ACCIDENT_LETHAL_INNER_RADIUS))
 		row.warning(WarningSpec.lasting(1.2))
-	# **Thought**: day 2's loud crash in the route's mouth: keep away, and *not that way* where it is
-	# what shuts the street; never timed and never crossed for (inbox #2066 in velvet-kestrel).
+	# **Thought**: day 2's loud crash in the route's mouth: keep away, where her
+	# way leads into it; never timed and never crossed for (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().called(&"crash"))
 	return row.build()
 

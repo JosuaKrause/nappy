@@ -106,9 +106,6 @@ var _reported_called := &""
 var _counted := &""
 ## How long, in seconds, a thought that rests has still to wait (`REST_SECONDS`).
 var _rest_left := 0.0
-## Whether the thought that came down last asked her to cross (`HintWatcher.is_a_cross_thought()`), which the rest of a
-## thought that rests only after a cross thought follows.
-var _rest_follows_a_cross := false
 
 ## Hands the watch the bus it reports what the cloud says on.
 func use_bus(bus: _BUS) -> void:
@@ -253,13 +250,8 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 				_winning_sign = _signs.of(watcher.kind(), _winning_way)
 	return winner
 
-## Whether the standing bubble has stood less than `STAND_SECONDS` and `winner` does not pre-empt it, and is not a thought
-## that asks a move taking the place of one that asks none (`HintWatcher.stands_asking_no_move()`): a winner that itself
-## rests after another thought (`HintWatcher.rests_after_another()`) asks no move either and waits its second.
+## Whether the standing bubble has stood less than `STAND_SECONDS` and `winner` does not pre-empt it.
 func _must_wait_for_the_standing(winner: HintWatcher) -> bool:
-	if _showing.stands_asking_no_move() and winner.replaces_one_that_asks_no_move_at_once() \
-			and not winner.rests_after_another():
-		return false
 	return not winner.pre_empts() and _show_seconds - _left < STAND_SECONDS
 
 func _rank(watcher: HintWatcher) -> int:
@@ -270,9 +262,7 @@ func _has_shows_left(watcher: HintWatcher) -> bool:
 
 ## Whether `watcher` is a thought that waits and another has only just come down.
 func _must_rest(watcher: HintWatcher) -> bool:
-	if not watcher.rests_after_another() or _rest_left <= 0.0:
-		return false
-	return _rest_follows_a_cross or not watcher.rests_only_after_a_cross()
+	return watcher.rests_after_another() and _rest_left > 0.0
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
@@ -374,7 +364,6 @@ func _take_down() -> void:
 	if _showing != null:
 		_showing.cloud_down()
 		_rest_left = REST_SECONDS
-		_rest_follows_a_cross = _showing.is_a_cross_thought()
 	_showing = null
 	_obsolete_for = -1.0
 	_shown_picture = null

@@ -1182,7 +1182,7 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 			nameless_doors.append(def.id())
 	t.check(nameless_doors.is_empty(), "every door she may walk through says which it is, as `validate()` requires (not: %s)"
 			% ", ".join(nameless_doors))
-	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().fine_across().called_as() == &"dog",
+	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().called_as() == &"dog",
 			"a refinement of a named thought keeps the name")
 	var bare := EventDraft.new("bare_row", Lattices.game()).build()
 	t.check(not bare.thought().is_declared() and not bare.thought().raises(),
@@ -1205,13 +1205,13 @@ func _every_row_and_copy() -> Array[EventDef]:
 	return found
 
 ## **A row that is none of a thing to avoid raises no noise thought, and the rows a lesson is taught on declare what
-## the lesson needs**: the dog walker is crossed for, the market stall is fine from across the street, the man
+## the lesson needs**: the dog walker is crossed for, the market stall is crossed for, the man
 ## shouting is crossed for, the food cart is the pinch, the crash seal is a thing to avoid and nothing more.
 func _test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	t.check(rows.by_id("dog_walker").thought().may_be_crossed_for(), "the dog walker may be crossed for")
-	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_called_fine_across(),
-			"the market stall may be called fine from across the street")
+	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_crossed_for(),
+			"the market stall may be crossed for: it stands on the sidewalk she comes by (inbox #2578)")
 	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_crossed_for(),
 			"the man shouting may be crossed for: his own thought is to cross (inbox #2080 in dappled-otter)")
 	t.check(rows.by_id(TutorialLessons.A_PINCH).thought().is_harmless_with_room(), "the food cart is harmless with room")

@@ -141,7 +141,7 @@ func _test_every_line_about_a_thing_names_it(t: TestRunner) -> void:
 		var cases: Array[SeenCase.Kind] = []
 		if loud:
 			cases.append_array(SeenCase.to_avoid())
-			cases.append_array([SeenCase.Kind.FINE_FAR, SeenCase.Kind.FINE_ROOM])
+			cases.append_array([SeenCase.Kind.FINE_ROOM])
 		else:
 			cases.append(SeenCase.Kind.FINE_QUIET)
 		for kind in cases:

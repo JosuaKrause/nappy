@@ -47,8 +47,6 @@ const BAND := Color("b2ab99")
 const CASE_LESSONS := {
 	&"cross": "cross the street at the crosswalk, away from the noise",
 	&"keep_away": "keep clear of it",
-	&"not_that_way": "her way leaves that street before its noise, so she is not going that way anyway",
-	&"fine_far": "a noise across the street does not cost her",
 	&"fine_room": "pass it on its own sidewalk",
 	&"fine_quiet": "pass it on its own sidewalk",
 }
@@ -256,9 +254,6 @@ func _cases_of(spec: ThoughtSpec) -> Array[SeenCase.Kind]:
 		if spec.may_be_crossed_for():
 			found.append(SeenCase.Kind.CROSS)
 		found.append(SeenCase.Kind.KEEP_AWAY)
-		found.append(SeenCase.Kind.NOT_THAT_WAY)
-		if spec.may_be_called_fine_across():
-			found.append(SeenCase.Kind.FINE_FAR)
 	elif spec.is_harmless_with_room():
 		found.append(SeenCase.Kind.FINE_ROOM)
 	elif spec.is_harmless_quiet():

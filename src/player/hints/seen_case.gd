@@ -1,9 +1,9 @@
 class_name SeenCase
 extends RefCounted
-## **The cases a thing in sight is sorted into**, as `HintKind` is the list of hints: three to avoid
-## (a thing whose noise reaches her way) and three harmless (a thing that does not), and `NONE` for a
-## thing that is named by no case (a quiet thing off her sidewalk, a body that leaves her no room, which
-## cross the street answers). `SeenThings` is the one place that decides a thing's case; `HintWords`
+## **The cases a thing in sight is sorted into**, as `HintKind` is the list of hints: two to avoid
+## (a thing whose noise reaches her way) and two harmless (a thing that does not), and `NONE` for a
+## thing that is named by no case (**whatever stands off her own sidewalk**, which asks nothing of her, inbox #2578,
+## and a body that leaves her no room, which cross the street answers). `SeenThings` is the one place that decides a thing's case; `HintWords`
 ## says what each case says, and `HintWatch` reports a case by its id (`EventBus.thought_put_up`).
 ##
 ## *Proposed, not asked for*, open to the player's overturn: every case and its words are the
@@ -16,10 +16,6 @@ enum Kind {
 	CROSS,
 	## Loud, reaches her way, and none of the above.
 	KEEP_AWAY,
-	## Loud, stands on the street straight ahead, and her way turns off before its noise reaches her.
-	NOT_THAT_WAY,
-	## Loud, stands on the street she walks, and does not reach her way.
-	FINE_FAR,
 	## Loud, stands on her own sidewalk, leaves her room, and does not reach her way.
 	FINE_ROOM,
 	## No field, stands on her own sidewalk and leaves her room.
@@ -35,10 +31,6 @@ static func id_of(kind: Kind) -> StringName:
 			return &"cross"
 		Kind.KEEP_AWAY:
 			return &"keep_away"
-		Kind.NOT_THAT_WAY:
-			return &"not_that_way"
-		Kind.FINE_FAR:
-			return &"fine_far"
 		Kind.FINE_ROOM:
 			return &"fine_room"
 		Kind.FINE_QUIET:
@@ -47,13 +39,13 @@ static func id_of(kind: Kind) -> StringName:
 
 ## The cases whose thing is one to avoid: its thought carries the sound lines, or for *cross* the arrow across the street.
 static func to_avoid() -> Array[Kind]:
-	return [Kind.CROSS, Kind.KEEP_AWAY, Kind.NOT_THAT_WAY]
+	return [Kind.CROSS, Kind.KEEP_AWAY]
 
 ## The cases whose thing is harmless: its thought is the picture alone.
 static func harmless() -> Array[Kind]:
-	return [Kind.FINE_FAR, Kind.FINE_ROOM, Kind.FINE_QUIET]
+	return [Kind.FINE_ROOM, Kind.FINE_QUIET]
 
-## Whether the thought comes down early once the thing is behind her: the two whose thing is
-## passed on her way. *Not that way* and the harmless ones stand their time.
+## Whether the thought comes down early once the thing is behind her: the two to avoid. The harmless ones stand
+## their time.
 static func ends_behind_her(kind: Kind) -> bool:
 	return kind == Kind.CROSS or kind == Kind.KEEP_AWAY

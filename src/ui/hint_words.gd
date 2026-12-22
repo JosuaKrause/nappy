@@ -32,8 +32,6 @@ func _init() -> void:
 	_doors[WalkThroughHutWatcher.POST] = Texts.THOUGHT_GUARD_POST
 	_by_case[SeenCase.id_of(SeenCase.Kind.CROSS)] = Texts.THOUGHT_CROSS
 	_by_case[SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)] = Texts.THOUGHT_KEEP_AWAY
-	_by_case[SeenCase.id_of(SeenCase.Kind.NOT_THAT_WAY)] = Texts.THOUGHT_NOT_THAT_WAY
-	_by_case[SeenCase.id_of(SeenCase.Kind.FINE_FAR)] = Texts.THOUGHT_FINE_FAR
 	_by_case[SeenCase.id_of(SeenCase.Kind.FINE_ROOM)] = Texts.THOUGHT_FINE_ROOM
 	_by_case[SeenCase.id_of(SeenCase.Kind.FINE_QUIET)] = Texts.THOUGHT_FINE_QUIET
 

@@ -8,10 +8,8 @@ extends HintWatcher
 ## about a noise used to wait for (inbox #2045 in teal-gecko: "triggering a bubble at orange is way too
 ## late. the bubble / the routing decision should happen when seeing an obstacle").
 ##
-## **Counted in the ledger three ways**, so a lost attempt gives it back and a retried day teaches again: a
-## thing she passes under the hint and the thing's row (`walk_wide/dog_walker`), once a run; a thing *not that
-## way* under its own id (`walk_wide/not_that_way/dog_walker`), once a run apart from the row's passing thought, so
-## a second thing of the row, to cross for or keep away from, still gets its thought; and *fine, quiet* under its
+## **Counted in the ledger two ways**, so a lost attempt gives it back and a retried day teaches again: a
+## thing she passes under the hint and the thing's row (`walk_wide/dog_walker`), once a run; and *fine, quiet* under its
 ## case, three a run (`Tuning.HINT_SHOWS_PER_LESSON`), since a scaffold, a skip and a van are one lesson
 ## (the plan's section 3.4). One thing still gets one thought: `SeenThings` offers a thing no more once it is spoken for.
 ##
@@ -19,7 +17,7 @@ extends HintWatcher
 ## cross for is no longer asked once she is crossing its street or is across it (`HerPlace`: on the carriageway or
 ## the stripes of its street headed across, or on its far sidewalk; not while she is on the street before the turn
 ## into it, nor while she walks along her own street through a junction's stripes), and its thought is obsolete then; the cross and keep-away thoughts are obsolete once the thing is behind her.
-## *Not that way* and the harmless thoughts stand their time: they ask no move.
+## The harmless thoughts stand their time: they ask no move.
 ##
 ## **A thing to cross for names its way** (inbox #2393 in jolly-otter): the street it stands on, across to its far sidewalk
 ## (`FarSidewalk.way_across()`), the slim arrow beside its picture in place of the sound lines, or the U-turn arrow where
@@ -36,7 +34,6 @@ const ONCE_A_RUN := 1
 var _things: SeenThings
 var _hint := HintKind.Kind.WALK_WIDE
 var _cases: Array[SeenCase.Kind] = []
-var _where := SeenThings.Where.ANYWHERE
 var _candidate: SeenThing = null
 var _standing: SeenThing = null
 ## Her heading on the tick `asks()` was last called: it picks the arrow's drawing for a thing to cross for.
@@ -44,13 +41,11 @@ var _heading := Vector2.DOWN
 ## Whether the standing thing's arrow has come off as untrue: it stays off until the next `shown()`.
 var _came_off := false
 
-## A watcher for `hint` about the things of `cases` standing `where`.
-func _init(things: SeenThings, hint: HintKind.Kind, cases: Array[SeenCase.Kind],
-		where: SeenThings.Where) -> void:
+## A watcher for `hint` about the things of `cases`.
+func _init(things: SeenThings, hint: HintKind.Kind, cases: Array[SeenCase.Kind]) -> void:
 	_things = things
 	_hint = hint
 	_cases = cases
-	_where = where
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -82,8 +77,7 @@ func thing() -> int:
 func called() -> StringName:
 	return _standing.called() if _standing != null else &""
 
-## The hint and the thing's row; the hint, the case and the row for a thing *not that way*; the hint and the
-## case for *fine, quiet*.
+## The hint and the thing's row; the hint and the case for *fine, quiet*.
 ##
 ## Overrides HintWatcher.counted_as.
 func counted_as() -> StringName:
@@ -92,8 +86,6 @@ func counted_as() -> StringName:
 		return hint
 	if _candidate.case() == SeenCase.Kind.FINE_QUIET:
 		return StringName("%s/%s" % [hint, SeenCase.id_of(_candidate.case())])
-	if _candidate.case() == SeenCase.Kind.NOT_THAT_WAY:
-		return StringName("%s/%s/%s" % [hint, SeenCase.id_of(_candidate.case()), _candidate.row()])
 	return StringName("%s/%s" % [hint, _candidate.row()])
 
 ## Overrides HintWatcher.shows_a_run.
@@ -106,32 +98,12 @@ func shows_a_run() -> int:
 func counts_per_thing() -> bool:
 	return true
 
-## A harmless thought and a *not that way* one wait for the quiet after another: neither asks a move, and neither is
-## put up hard on the heels of a lesson.
+## A harmless thought waits for the quiet after another: it asks no move, and is not put up hard on the heels of a
+## lesson.
 ##
 ## Overrides HintWatcher.rests_after_another.
 func rests_after_another() -> bool:
-	return _hint == HintKind.Kind.WALK_PAST \
-			or (_candidate != null and _candidate.case() == SeenCase.Kind.NOT_THAT_WAY)
-
-## A *not that way* thought rests only after a thought that asks her to cross: the crowding is the cross thought's, and
-## after another thought its moment is short.
-##
-## Overrides HintWatcher.rests_only_after_a_cross.
-func rests_only_after_a_cross() -> bool:
-	return _candidate != null and _candidate.case() == SeenCase.Kind.NOT_THAT_WAY
-
-## Whether the thought standing is a thing to cross for.
-##
-## Overrides HintWatcher.is_a_cross_thought.
-func is_a_cross_thought() -> bool:
-	return _standing != null and _standing.case() == SeenCase.Kind.CROSS
-
-## Whether the thought standing is *not that way*, which asks no move.
-##
-## Overrides HintWatcher.stands_asking_no_move.
-func stands_asking_no_move() -> bool:
-	return _standing != null and _standing.case() == SeenCase.Kind.NOT_THAT_WAY
+	return _hint == HintKind.Kind.WALK_PAST
 
 ## For a thing to cross for, the street's way across: a way she walks, or a way back where the far sidewalk lies
 ## behind the way she walks. None for every other case.
@@ -165,7 +137,7 @@ func is_over(frame: HintFrame) -> bool:
 func asks(frame: HintFrame) -> bool:
 	_heading = frame.heading()
 	_things.look(frame)
-	_candidate = _things.nearest(_cases, _where)
+	_candidate = _things.nearest(_cases)
 	return _candidate != null and not _holds(_candidate, frame)
 
 ## Whether she is already done with the standing thought's thing.

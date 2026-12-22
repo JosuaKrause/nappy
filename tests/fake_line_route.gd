@@ -1,6 +1,6 @@
 class_name FakeLineRoute
 extends TutorialRoute
-## A stand-in for a tutorial route, handed to what reads the route's line (`SeenThings`, `RouteLine`): the
+## A stand-in for a tutorial route, handed to what asks how far her way runs on the route (`SeenThings`, `HerWay`): the
 ## ground of the line laid in rectangles, each with the way it runs and the step count it starts at, so a
 ## suite lays a route that turns off a street, or into one, in three calls and builds no city. A helper, not a
 ## suite: the runner loads only `test_*.gd`.

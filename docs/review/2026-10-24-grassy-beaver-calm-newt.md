@@ -4,8 +4,8 @@ Play day 1 from the doorstep to the tutorial park and back along the street she 
 what stands on the way. Five choices the build made are not the player's words and wait on this run
 (the record grassy-beaver-golden-puffin has the reasons and the counts).
 
-The second lesson, a noise source she can pass wide, is the market stall on the sidewalk across
-the street from the one she walks, where the design had the leaf blower: the day's rule that keeps
+The second lesson, a noise source she can pass wide, is the market stall on her own front door's
+sidewalk, so that she crosses for it (the record grassy-kestrel), where the design had the leaf blower: the day's rule that keeps
 her own sidewalk free of cost refuses the leaf blower everywhere, since his noise reaches across the
 carriageway. The yeller, the sixth lesson, paces her sidewalk on the street before the park's
 rather than the park's own street, since nothing may make noise onto a park she has not used yet.
