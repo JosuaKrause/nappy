@@ -8,4 +8,6 @@ least 4 rows deep, a roof of at least 3 rows, or 2 on a house of 4.
 - `recipes.py`: the script that carried the scene recipes over from blocks ten deep. It is run once on a recipe and never
   twice, since it moves every place in it; some recipes were then edited by hand.
 
+Both stills came in with commit `d0cce08bb49fcfbb34514528ed41946c02450dbb`, on the branch of the pull request that makes the size the game's own.
+
 What they do not show: whether a day plays well at this size, which is the player's to judge by playing.
