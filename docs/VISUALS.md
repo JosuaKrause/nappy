@@ -128,12 +128,14 @@ policeman, the guard and the robber, whose walks of 32 pictures do not fit besid
 `EventManager` holds one reference on each for its own life, which the screen-edge badge's
 silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
 the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
-`cordon_men`: `main` holds it from the day's brief or its boot and lets it go with the next day's. The ground
-composes its tiles from regions of the `ground` page's image on every repaint.
+`cordon_men` ("When a page loads"). The ground composes its tiles from regions of the `ground` page's
+image on every repaint.
 
 ## When a page loads
 
-**A page is read from disk at startup or during a day brief and at no other moment.**
+**A page is read from disk at startup or between two days and at no other moment.** Between two days
+is a resumed day's brief and the continue that ends a day, its screen still up; both open the
+`day brief` window.
 `acquire()` is a blocking `load()` in whatever frame calls it, so a page that arrives on the
 frame it is first drawn in is a stutter the player sees. `AtlasLibrary` is told which moment is
 open — `startup`, `day brief`, or `escape` for the `--start-escape` boot, which is that mode's
@@ -149,18 +151,22 @@ holds it for the life of the process and `main._new_city()` hands it to each cit
 (`City.use_ground_recipe()`), which passes it to `GroundLayers.build_tile_set()`. So a day's repaint
 composes from the held page and the held recipe and reads nothing from disk.
 
-**`main`'s boot holds every group a day can draw for the life of the process** —
+**`main`'s boot holds every group an ordinary day can draw for the life of the process** —
 `main.RESIDENT_GROUPS`, plus the run's own parent — so nothing is ever unloaded between one day
 and the next, and a consumer's own `acquire()`/`release()` pair is only ever a count on a page
 that is already there. The residency is what makes that true by construction: a consumer's
 release can drop the count to the residency underneath it and no further, so a city torn down
 between two runs or a node re-entering the tree costs no reload.
 
-**Two groups are not in that list.** The **other parent's** page — the choice is fixed for a
+**Three groups are not in that list.** The **other parent's** page — the choice is fixed for a
 run, so the run that draws the mother never loads the father's views, and a held restart
 that rerolls the choice gives the previous one back. And the **interior**, which only the escape
 sequence draws; it is held from the `--start-escape` boot, and moves to that sequence's own
-brief when M102, the finale, has one.
+brief when M102, the finale, has one. And **`cordon_men`**, which only the park's day, day 12, draws
+(`ResistanceHappenings.pages_of()`): it is taken at that day's boot, at its brief where it is resumed,
+or at the continue that ends the day before, and let go as the next day starts. The table of the
+officers' hands in its pictures, `assets/cordon_hands.json`, is read with it, so the touch that sends
+for them reads nothing.
 
 The run log carries one `texture` line per page actually read, with the moment, the milliseconds
 the read took and the page's size, and one per page actually dropped, with how long it was

@@ -360,11 +360,22 @@ class SitingBarredBesideThePark extends SpawnSiting:
 				return false
 		return super(rule, asked, at)
 
+## The table of the officers' hands, counting how often a hand's place is asked of it.
+class AskedHands extends HandPlaces:
+	var asked := 0
+
+	## Overrides HandPlaces.hand.
+	func hand(arm: String, number: int) -> Vector2:
+		asked += 1
+		return super(arm, number)
+
 ## **The cordon's officers, tape and posts ask the library the cordon is handed** for their pages, not
 ## a library of their own: a cordon handed a recording library (`tests/recording_atlas.gd`) and ticked
 ## until it has put out its officers, tape and posts has had each kind ask it, as many times as there
-## are of them standing. The park is drawn on streets (`DrawnStreetMap`) in a bare world.
+## are of them standing. **And the officers' hands are read off the table it is handed** (`use_hands()`), so the
+## touch that sends for them reads none. The park is drawn on streets (`DrawnStreetMap`) in a bare world.
 func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> void:
+	var hands := AskedHands.new()
 	var map := _a_swing_park()
 	var world := WorldContext.new()
 	t.add_child(world)
@@ -376,6 +387,7 @@ func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> vo
 	var recording := RecordingAtlas.new()
 	var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world,
 			recording, park, siting)
+	cordon.use_hands(hands)
 	var waited := 0.0
 	while waited < PATIENCE and (CordonInTheWorld.tapes(world).is_empty() or CordonInTheWorld.posts(world).is_empty()):
 		view.look(Rect2(swing - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
@@ -394,6 +406,7 @@ func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> vo
 			% [recording.acquired_from("res://src/resistance/cordon_tape.gd"), tapes])
 	t.check(recording.acquired_from("res://src/resistance/cordon_pole.gd") >= planted,
 			"and every pole (%d of %d)" % [recording.acquired_from("res://src/resistance/cordon_pole.gd"), planted])
+	t.check(hands.asked > 0, "the officers read their hands off the table handed (%d asks)" % hands.asked)
 	cordon.clear()
 	world.free()
 

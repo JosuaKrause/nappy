@@ -2,7 +2,8 @@ class_name HandPlaces
 extends RefCounted
 ## Where the arm of an officer who puts up day 12's barrier is drawn and where its hand is, for each picture of it
 ## (`CarriedPoles`), in px from the ground he stands on. **The render writes them beside the pictures** (`TABLE`),
-## so nothing types a place. `ParkCordon` reads them once and hands them to its officers.
+## so nothing types a place. `main` reads them once, with the officers' page, and they are handed down to
+## `ParkCordon`, which hands them to its officers.
 
 ## Per state of the arm the corner its pictures are laid at (`at`), and for each picture of the walk, the
 ## standing one last, the middle of the hand (`hands`).

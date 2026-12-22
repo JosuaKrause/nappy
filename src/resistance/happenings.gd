@@ -105,8 +105,12 @@ var _heading := Vector2.ZERO
 var _look_in := 0.0
 ## Whether today still owes the market.
 var _market_owed := false
+## Where the hands of the officers who put up the park's barrier are in their pictures, read by whoever holds
+## their page and handed on to the cordon; null until handed.
+var _hand_places: HandPlaces = null
 ## The atlas pages `day` draws and no other: the policemen carrying the barrier's poles, on the day of the
-## park. `main` holds them from that day's brief or its boot to the next day's, so none is read while she walks.
+## park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
+## before, and lets them go at the end of that day, so none is read while she walks.
 static func pages_of(day: int) -> Array[StringName]:
 	var pages: Array[StringName] = []
 	if day == ResistanceSteps.swing_day():
@@ -172,6 +176,10 @@ func setup(rows: EventCatalogue, map: CityMap, run: RunState, events: EventManag
 	_spawn_siting = spawn_siting
 	if not _park_ground and map:
 		_park_ground = ParkCordonGround.new(map)
+
+## Hands the happenings the table of the officers' hands, read before the day begins, for the park's cordon.
+func use_hand_places(places: HandPlaces) -> void:
+	_hand_places = places
 
 ## Hands the happenings the ground outside day 12's park to work out ahead and hand the cordon,
 ## where they would make their own (`setup()`).
@@ -491,6 +499,7 @@ func take_the_park(blocked: Dictionary = {}) -> bool:
 	cordon.use_trace(trace)
 	cordon.use_bus(_bus)
 	cordon.use_ground(_park_ground)
+	cordon.use_hands(_hand_places)
 	_park_ahead = Vector2i(-1, -1)
 	trace.note("contact", "the park at block %s is being taken: the police are sent to cordon it"
 			% park)

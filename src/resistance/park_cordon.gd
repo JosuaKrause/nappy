@@ -337,6 +337,11 @@ var _ground: ParkCordonGround
 func use_ground(ground: ParkCordonGround) -> void:
 	_ground = ground
 
+## Hands the cordon where its tapers' hands are in their pictures, read before the day begins; one handed none,
+## a rig's, reads the table itself as its first taper is drawn.
+func use_hands(places: HandPlaces) -> void:
+	_hand_places = places
+
 ## Starts closing `block`'s park: the line, its stretches and which of them need tape. Nothing is
 ## placed until the first `tick()`, which knows where she is and what the camera sees. `blocked` is
 ## the day's obstruction the last gap is checked under (`DayReach.shut()`, as the director hands it).
@@ -366,7 +371,6 @@ func _init(rows: EventCatalogue, map: CityMap, navigator: Navigator, events: Eve
 	_line = _area.grow(-inset)
 	if world:
 		_poles = CordonStringer.Poles.new(world, atlas)
-		_hand_places = HandPlaces.new()
 	_cut_the_stretches(_rect)
 
 ## Whether the last gap has been taped.
@@ -1539,8 +1543,14 @@ func _tape_up(stretch: Stretch) -> void:
 ## The poles the tape is strung on, one at every stretch end an officer reaches, never two at one. Null
 ## with no world to draw in.
 var _poles: CordonStringer.Poles = null
-## Where the tapers' hands are in their pictures, one table for both. Null with no world to draw in.
+## Where the tapers' hands are in their pictures, one table for both; null until handed or first asked.
 var _hand_places: HandPlaces = null
+
+## The table the tapers are drawn by.
+func _hands() -> HandPlaces:
+	if _hand_places == null:
+		_hand_places = HandPlaces.new()
+	return _hand_places
 
 ## The pole at `at` stands from now; `another` says whether the officer has one more to put up.
 func _plant(officer: Officer, at: Vector2, another: bool) -> void:
@@ -1692,7 +1702,7 @@ func _make_figure(officer: Officer) -> void:
 	figure.position = officer.at
 	var tapes := officer.job == Officer.Job.TAPE
 	if tapes:
-		figure.carry_poles(officer.forward, _hand_places)
+		figure.carry_poles(officer.forward, _hands())
 	officer.node = figure
 	_world.add_entity(figure)
 	if tapes:
