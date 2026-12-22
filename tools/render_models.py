@@ -382,7 +382,11 @@ FAMILIES: tuple[Family, ...] = (
         "the ground: streets, alleys, squares, her steps and a park's paths",
         (
             Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
-            Blender(_record(GROUND, "make_front.py"), _out("ground-pieces")),
+            # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
+            Blender(
+                _record(GROUND, "make_front.py"),
+                (*_out("ground-pieces"), "--only", "stone-fence", "--doors", "shut"),
+            ),
             Blender(
                 _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_alley.py"),
                 _out("ground-alley"),
