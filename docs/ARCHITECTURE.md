@@ -593,7 +593,8 @@ src/
 	                         mark over her head
 	  set_off_watch.gd      the places that set a row off, the masked man's on the escape's stairs and
 	                         the escape city's explosions: its warning put up as she reaches its
-	                         place, and it brought in there after it, out of her sight
+	                         place or steps onto the ground that sends it, and it brought in there
+	                         after it, out of her sight
 	  events_ahead.gd       what the director puts in front of her while she walks: sited on her
 	                         way, owed ahead, the men a vehicle lets out, the poster tear's pursuer,
 	                         a task's mast placed after dawn and day 13's roadblock put across a
