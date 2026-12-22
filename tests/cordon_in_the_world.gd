@@ -52,17 +52,17 @@ static func tapes(world: WorldContext) -> Array[CordonTape]:
 			found.append(piece)
 	return found
 
-## The posts standing in `world` now: the cordon's pieces the officers plant at the stretches'
-## ends, each standing in the world with no body, since the tape strung between them is what stops
-## her.
-static func posts(world: WorldContext) -> Array[CordonTape]:
-	var found: Array[CordonTape] = []
-	for piece in _pieces(world):
-		if not body_rect(piece).has_area():
-			found.append(piece)
+## The poles in `world` now: the ones the officers let go at the stretches' ends, standing or falling, each
+## with no body, since the tape strung between them is what stops her.
+static func posts(world: WorldContext) -> Array[CordonPole]:
+	var found: Array[CordonPole] = []
+	for node in world.layers().node(DrawLayer.Layer.ENTITIES).get_children():
+		var pole := node as CordonPole
+		if pole != null and not pole.is_queued_for_deletion():
+			found.append(pole)
 	return found
 
-## Every piece of the cordon standing on `world`'s entity layer, tape and post alike.
+## Every stretch of tape standing on `world`'s entity layer.
 static func _pieces(world: WorldContext) -> Array[CordonTape]:
 	var found: Array[CordonTape] = []
 	for node in world.layers().node(DrawLayer.Layer.ENTITIES).get_children():

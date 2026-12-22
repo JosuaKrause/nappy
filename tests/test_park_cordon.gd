@@ -388,9 +388,11 @@ func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> vo
 	t.check(recording.acquired_from("res://src/resistance/cordon_officer.gd") >= officers,
 			"every officer asked the cordon's library for his page (%d of %d)"
 			% [recording.acquired_from("res://src/resistance/cordon_officer.gd"), officers])
-	t.check(recording.acquired_from("res://src/resistance/cordon_tape.gd") >= tapes + planted,
-			"every piece of tape and every post asked it for theirs (%d of %d)"
-			% [recording.acquired_from("res://src/resistance/cordon_tape.gd"), tapes + planted])
+	t.check(recording.acquired_from("res://src/resistance/cordon_tape.gd") >= tapes,
+			"every piece of tape asked it for its own (%d of %d)"
+			% [recording.acquired_from("res://src/resistance/cordon_tape.gd"), tapes])
+	t.check(recording.acquired_from("res://src/resistance/cordon_pole.gd") >= planted,
+			"and every pole (%d of %d)" % [recording.acquired_from("res://src/resistance/cordon_pole.gd"), planted])
 	cordon.clear()
 	world.free()
 
