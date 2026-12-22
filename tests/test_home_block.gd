@@ -83,8 +83,8 @@ static func _window_pictures(building: Building) -> Array[StringName]:
 ## Every home-block building rect, sorted so two independently-collected lists compare directly.
 static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
-	for rect in map.building_lots():
-		if Lattices.game().block_of(rect.position) == map.home_block_coordinate():
+	for rect in map.building_lots() + map.front_yard_lots():
+		if map.is_on_home_block(rect.position):
 			rects.append(rect)
 	rects.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
 	return rects
@@ -94,7 +94,7 @@ static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 static func _deepest_home_block_rect(map: CityMap) -> Rect2i:
 	var deepest := Rect2i()
 	for rect in map.building_lots():
-		if Lattices.game().block_of(rect.position) == map.home_block_coordinate() and rect.size.y > deepest.size.y:
+		if map.is_on_home_block(rect.position) and rect.size.y > deepest.size.y:
 			deepest = rect
 	return deepest
 
@@ -302,7 +302,7 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 	var short_lots := _home_block_rects(CityGenerator.generate(SHORT_SEED, Lattices.game())).size()
 	var other_lots := _home_block_rects(CityGenerator.generate(OTHER_SEED, Lattices.game())).size()
 	t.check(short_by_lot.size() == short_lots and other_by_lot.size() == other_lots and short_lots > 0,
-			"both seeds build a home-block building on each of the block's building lots (%d of %d vs %d of %d)"
+			"both seeds build a home-block building on each of the block's lots, the front yards too (%d of %d vs %d of %d)"
 			% [short_by_lot.size(), short_lots, other_by_lot.size(), other_lots])
 	for lot: Rect2i in short_by_lot:
 		t.check(other_by_lot.has(lot), "lot %s exists on both seeds" % lot)

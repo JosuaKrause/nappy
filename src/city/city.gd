@@ -911,8 +911,9 @@ func _spawn_buildings() -> void:
 		# this changes nothing for them.
 		_draw_as_the_recipe_says(building)
 		# Every lot on the home block is hers — the door's own notch carves no `Building` of its
-		# own, so this is every wall standing around it.
-		building.stand_on_home_block(_block_of(rect) == _map.home_block_coordinate())
+		# own, so this is every wall standing around it. The wall across a dead end beside her block stands
+		# in the street and is not.
+		building.stand_on_home_block(_map.is_on_home_block(rect.position))
 		if building.is_on_home_block():
 			# Only the one lot the door notch's own footprint overlaps is hers — every other
 			# home-block lot's world x sits entirely outside the door's span, since
@@ -1237,7 +1238,7 @@ func _block_of(rect: Rect2i) -> Vector2i:
 ## since `CityMap.home_block_coordinate()` and every constant the lattice is built from are the same on every
 ## seed) no longer depend on the seed either. A non-home building keeps the per-seed roll.
 func _variant_for(rect: Rect2i) -> int:
-	if _block_of(rect) == _map.home_block_coordinate():
+	if _map.is_on_home_block(rect.position):
 		return absi(hash("home:%d:%d" % [rect.position.x, rect.position.y]))
 	return absi(hash("%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y]))
 
@@ -1247,7 +1248,7 @@ func _rows_of_wall_and_roof(rect: Rect2i) -> int:
 	return maxi(mini(rect.size.y, 2), roundi(rect.size.y * _map.lattice().sizes().tile().y / float(Tuning.TILE_SIZE)))
 
 func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
-	if _block_of(rect) == _map.home_block_coordinate():
+	if _map.is_on_home_block(rect.position):
 		return _home_building_height(rect, lot_depth_tiles)
 	var range_tiles: Vector2i = _HEIGHT_TILES[_map.starting_purpose(_block_of(rect))]
 	var rng := RandomNumberGenerator.new()
