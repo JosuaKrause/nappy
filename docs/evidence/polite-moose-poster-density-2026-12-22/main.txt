@@ -1,0 +1,42 @@
+MERRY_ELK_SEED seed   4242 day  4  view  37.8%  fewest   4  sheets  156  with one beneath   0.0%
+MERRY_ELK_SEED seed   4242 day 14  view  53.8%  fewest  31  sheets  743  with one beneath  16.7%
+MERRY_ELK_SEED seed  90210 day  4  view  45.4%  fewest   6  sheets  178  with one beneath   0.0%
+MERRY_ELK_SEED seed  90210 day 14  view  51.9%  fewest  23  sheets  724  with one beneath  14.4%
+MERRY_ELK_SEED seed      7 day  4  view  26.3%  fewest   2  sheets  129  with one beneath   0.0%
+MERRY_ELK_SEED seed      7 day 14  view  50.7%  fewest  56  sheets  694  with one beneath  15.7%
+MERRY_ELK_SEED seed  31337 day  4  view  36.3%  fewest   4  sheets  166  with one beneath   0.0%
+MERRY_ELK_SEED seed  31337 day 14  view  41.8%  fewest  15  sheets  733  with one beneath  17.6%
+MERRY_ELK_SEED seed    555 day  4  view  27.1%  fewest   2  sheets  153  with one beneath   0.0%
+MERRY_ELK_SEED seed    555 day 14  view  46.3%  fewest  10  sheets  713  with one beneath  15.7%
+MERRY_ELK_SEED seed   1234 day  4  view  42.6%  fewest   6  sheets  154  with one beneath   0.0%
+MERRY_ELK_SEED seed   1234 day 14  view  53.8%  fewest  18  sheets  679  with one beneath  13.3%
+MERRY_ELK_SEED seed  98765 day  4  view  27.8%  fewest   3  sheets  175  with one beneath   0.0%
+MERRY_ELK_SEED seed  98765 day 14  view  45.1%  fewest   9  sheets  735  with one beneath  15.6%
+MERRY_ELK_SEED seed   2024 day  4  view  39.3%  fewest   6  sheets  185  with one beneath   0.0%
+MERRY_ELK_SEED seed   2024 day 14  view  45.1%  fewest  25  sheets  690  with one beneath  19.6%
+MERRY_ELK_SEED seed   4248 day  4  view  32.4%  fewest   2  sheets  186  with one beneath   0.0%
+MERRY_ELK_SEED seed   4248 day 14  view  53.8%  fewest  10  sheets  725  with one beneath  15.3%
+MERRY_ELK_SEED seed  90215 day  4  view  41.1%  fewest   4  sheets  166  with one beneath   0.0%
+MERRY_ELK_SEED seed  90215 day 14  view  56.2%  fewest  18  sheets  721  with one beneath  17.1%
+MERRY_ELK_TEARS day  4  underfoot per route   6.0  tears/walk 0.60  pursuits/walk 0.060
+MERRY_ELK day  4  city  164.8  view  0.96  empty  65.4%  route  15.6  worst   2  bare   1.9%  minute  10.7
+MERRY_ELK_TEARS day  5  underfoot per route   7.8  tears/walk 0.78  pursuits/walk 0.078
+MERRY_ELK day  5  city  228.5  view  1.38  empty  58.8%  route  21.4  worst   0  bare   2.6%  minute  15.5
+MERRY_ELK_TEARS day  6  underfoot per route   7.2  tears/walk 0.72  pursuits/walk 0.072
+MERRY_ELK day  6  city  288.5  view  1.65  empty  55.1%  route  24.2  worst   0  bare   0.6%  minute  19.9
+MERRY_ELK_TEARS day  7  underfoot per route   9.8  tears/walk 0.98  pursuits/walk 0.098
+MERRY_ELK day  7  city  345.3  view  2.08  empty  50.8%  route  30.2  worst   0  bare   1.3%  minute  24.0
+MERRY_ELK_TEARS day  8  underfoot per route  15.2  tears/walk 1.52  pursuits/walk 0.152
+MERRY_ELK day  8  city  510.4  view  2.86  empty  48.9%  route  43.5  worst   0  bare   1.3%  minute  33.1
+MERRY_ELK_TEARS day  9  underfoot per route  15.8  tears/walk 1.58  pursuits/walk 0.158
+MERRY_ELK day  9  city  573.3  view  3.11  empty  48.7%  route  47.8  worst   0  bare   0.7%  minute  36.3
+MERRY_ELK_TEARS day 10  underfoot per route  11.4  tears/walk 1.14  pursuits/walk 0.114
+MERRY_ELK day 10  city  616.2  view  3.29  empty  48.8%  route  42.3  worst   0  bare   0.7%  minute  40.6
+MERRY_ELK_TEARS day 11  underfoot per route  15.0  tears/walk 1.50  pursuits/walk 0.150
+MERRY_ELK day 11  city  647.6  view  3.40  empty  49.5%  route  54.2  worst   6  bare   0.0%  minute  42.2
+MERRY_ELK_TEARS day 12  underfoot per route  18.8  tears/walk 1.88  pursuits/walk 0.188
+MERRY_ELK day 12  city  692.9  view  3.64  empty  48.1%  route  60.2  worst   0  bare   1.5%  minute  42.7
+MERRY_ELK_TEARS day 13  underfoot per route  19.5  tears/walk 1.95  pursuits/walk 0.195
+MERRY_ELK day 13  city  706.0  view  3.83  empty  47.2%  route  58.0  worst   0  bare   1.1%  minute  44.2
+MERRY_ELK_TEARS day 14  underfoot per route  18.7  tears/walk 1.87  pursuits/walk 0.187
+MERRY_ELK day 14  city  715.7  view  3.52  empty  50.7%  route  69.9  worst   9  bare   0.0%  minute  42.5

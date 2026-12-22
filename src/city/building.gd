@@ -338,18 +338,14 @@ func dress_as_power_station(door_col: int, yard_cols: Vector2i) -> void:
 	_rebuild()
 	queue_redraw()
 
-## Whether this building is her own — the one exception to the ground floor's blank-wall-or-shops
-## rule (`_draws_window_at()`) and to a `RESIDENTIAL` front's fire escape (`_build_front()`): every
-## other multi-story building's ground floor never shows a window, and a `RESIDENTIAL` front rolls
-## one fire escape in `FIRE_ESCAPE_SHARE` of the time; her own building carries neither, since she
-## has a stair inside instead (the player, PLAYTEST-128.md: "the home building shouldn't have a fire
-## escape (it has a double staircase inside)"). Set through `stand_on_home_block()` by
-## `City._spawn_buildings()` from the building's own lot and `CityMap.home_block_coordinate()`, so every Building on the home block counts as hers, not only
-## whichever lot the door notch happens to touch. The fire-escape roll itself still runs on every
-## front regardless of this flag — only whether the column is kept depends on it — so flipping this
-## never moves any other roll on `_build_front()`'s own stream. Flipping it after the front is
-## already built rebuilds the front (`_rebuild()`), so a fire escape rolled before the flag was set
-## does not survive it. Her own building (`_is_her_building`) draws a window in every column of every floor.
+## Whether this building stands on her own block, where no fire escape hangs and nobody pastes: her building has a
+## stair inside instead of an escape (the player, PLAYTEST-128.md: "the home building shouldn't have a fire escape (it
+## has a double staircase inside)"), and every window of a ground floor there keeps its place (`_is_bare_brick()`). Set
+## through `stand_on_home_block()` by `City._spawn_buildings()` from the building's own lot and
+## `CityMap.home_block_coordinate()`, so every building on the home block counts, not only the one her door stands in
+## (`_is_her_building`). The fire escape's roll still runs on every front regardless of this flag, and only whether it
+## is kept depends on it, so flipping this never moves any other roll on `_build_front()`'s own stream. Flipping it
+## after the front is built rebuilds the front (`_rebuild()`), so an escape rolled before does not survive it.
 var _is_home_building := false
 ## Whether this lot is a front yard beside her steps, and on which side of them (`show_as_a_front_yard()`).
 var _is_a_yard := false
@@ -371,9 +367,8 @@ func is_a_front_yard() -> bool:
 var _is_her_building := false
 
 ## The world-space x-span, `[min, max)`, of her street door when this is her building, else
-## `Vector2.ZERO`. The door is a separate sprite in front of the wall, 26px wide against a 32px
-## column, so it may straddle two columns; those draw plain wall on the ground floor rather than a
-## window showing around the door (PLAYTEST-124, statement 11).
+## `Vector2.ZERO`. The door is the city's own picture, laid before the wall, and may straddle two bays; those
+## have plain wall on the ground floor rather than a window showing around the door (PLAYTEST-124, statement 11).
 var _door_span := Vector2.ZERO
 
 ## Tells the building whether it is her own (see `_is_her_building`) and, when it is, where her
@@ -1153,8 +1148,8 @@ func _build_front() -> void:
 ## the second escape's own gap check always has a first column to measure against.
 ##
 ## A second escape's own bay can land on a covered one (`_bay_is_open()`) even where the
-## first did not, since the two are independent columns; dropped afterward, the same "roll still
-## runs, only the result is dropped" way `_build_front()` already drops a covered first column,
+## first did not, since the two are independent bays; dropped afterward, the same "roll still
+## runs, only the result is dropped" way `_build_front()` already drops a covered first bay,
 ## rather than reaching into `_roll_fire_escape_extras()`'s own candidate list to keep that pure
 ## function's stream untouched by anything but its own arguments.
 func _build_fire_escape_extras(bay_count: int) -> void:
@@ -1176,7 +1171,7 @@ static func _second_escape_min_bays(gap: int) -> int:
 	return gap + FIRE_ESCAPE_BAYS
 
 ## The pure roll behind `_build_fire_escape_extras()`, split out as a function of its inputs the way
-## `_door_bay_from()` already is. `gap` is `_escape_gap_bays()`, and `first_bay` is the bay `_build_front()`'s
+## `_door_bay_from()` already is. `gap` is `FIRE_ESCAPES_APART`, and `first_bay` is the bay `_build_front()`'s
 ## own `front:` stream already fixed; `landing_floors` is `_fire_escape_landings()`'s own floor list,
 ## the same for every escape on one front since it comes from `_floors()` alone. Returns
 ## `{"bays": Array[int], "pots": Dictionary}` — `bays` holds `first_bay` alone, or both, if the
@@ -1233,12 +1228,12 @@ static func _door_bay_from(bay_count: int, open_bays: Array[int], rng: RandomNum
 ## The ground-floor bay this front's entrance door stands in, or -1 for a front that has none:
 ## a multi-story front is a way in, and a front that already has one gets no second. A storefront
 ## is a commercial front's way in and the portico is a civic front's; her own building has her
-## street door already cut into her block; a one-row facade keeps its
+## street door already cut into her block; a front of one floor keeps its
 ## windows and has no door; the power station draws its own. A commercial front too narrow for a
-## single complete storefront — one column — is the one commercial front that gets a door. Reading
+## single whole shop, one bay wide, is the one commercial front that gets a door. Reading
 ## whether the storefront or portico actually *draws* (`_has_visible_storefront()`,
 ## `_portico_is_drawn()`) rather than only whether one was rolled matters: a front whose only way
-## in rolled entirely onto covered columns still needs its own door, on whatever reachable column
+## in rolled entirely onto covered bays still needs its own door, in whatever open bay
 ## `_door_bay` already is.
 func _entrance_door_bay() -> int:
 	if _power_station or _is_home_building or _floors() < 2:

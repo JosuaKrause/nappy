@@ -21,6 +21,7 @@ const FrontReads := preload("res://tests/front_reads.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_a_fire_escape_hangs_on_houses_and_never_on_her_block(t)
+	await _test_a_house_is_the_same_every_time_it_is_built(t)
 	await _test_a_front_behind_houses_of_several_heights_shows_what_each_leaves(t)
 	await _test_what_a_front_has_stands_only_in_the_open(t)
 	await _test_a_fully_covered_front_has_nothing_on_it(t)
@@ -92,6 +93,23 @@ func _test_a_fire_escape_hangs_on_houses_and_never_on_her_block(t: TestRunner) -
 	t.check(with_one > 20 and with_two > 0 and mixed > 0,
 			"the sweep met escapes, pairs of them and pots that differ (%d, %d, %d)" % [with_one, with_two, mixed])
 	t.check(wrong.is_empty(), "escapes hang apart, and none on her block (%s)" % [wrong.slice(0, 3)])
+
+## **A house is what its place in the city makes it**: built again on the same lot, as every morning's load of a kept
+## run does, it has the same windows, door, shops and escapes, and houses on other lots differ from it.
+func _test_a_house_is_the_same_every_time_it_is_built(t: TestRunner) -> void:
+	var looks := {}
+	for i in 12:
+		var twice: Array[Array] = []
+		for again in 2:
+			var district := GameEnums.BlockPurpose.COMMERCIAL if i % 3 == 0 else GameEnums.BlockPurpose.RESIDENTIAL
+			var building := _new_building(t, district, Vector2(10, 8) * Building.TILE, 6 * Building.TILE, false,
+					Vector2(i * 71.0, i * 97.0))
+			var front: FrontReads = await _see(t, building)
+			twice.append([front.windows(), front.doors(), front.shops(), front.escapes()])
+			building.free()
+		t.check(twice[0] == twice[1], "the house on lot %d is built again as it was" % i)
+		looks[str(twice[0])] = true
+	t.check(looks.size() > 8, "and houses on other lots differ from it (%d of 12)" % looks.size())
 
 # ------------------------------------------------------------------------ covered columns ---
 

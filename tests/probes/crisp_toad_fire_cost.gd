@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/crisp_toad_fire_cost.gd
 ##
-## `FIRE_COST` is one front of a generated city, drawn as the game draws it: how many pictures, and the
+## `FIRE_COST` is one front of each size in a generated city, drawn as the game draws it: how many pictures, and the
 ## area they blend in screens, 1 being all the camera shows, with as much of the fire in view as fits.
 ## A picture counts its rectangle and a part of the smoke its outline, which is what the engine fills;
 ## the box round an outline that leans is larger. `FIRE_REACH` is every front of the cities of
@@ -18,12 +18,8 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 ## What the camera shows, in the game's own pixels.
 const VIEW := Vector2(640.0, 360.0)
 
-## The fronts counted, by the city's seed: a tile of the sidewalk before each.
-const COSTS: Dictionary[int, Array] = {
-	1917501: [Vector2i(22, 112), Vector2i(107, 14), Vector2i(79, 14), Vector2i(69, 154),
-			Vector2i(51, 140), Vector2i(26, 28)],
-	4242: [Vector2i(40, 154)],
-}
+## The city whose fronts are counted: one of each width and height the fire may be sited at.
+const COST_SEED := 4242
 const REACH_SEEDS: Array[int] = [1917501, 4242, 101, 104, 107, 108, 113, 123, 1, 2, 3, 4, 5, 6, 7, 8]
 
 ## The least of a pixel's strength that counts as seen, of 1.
@@ -32,11 +28,18 @@ const SEEN := 0.03
 var _ends := {}
 
 func run(t: TestRunner) -> void:
-	for seed_value in COSTS:
-		var city := _city(t, seed_value)
-		for tile: Vector2i in COSTS[seed_value]:
-			await _print_the_cost(t, city, seed_value, tile)
-		city.free()
+	var city := _city(t, COST_SEED)
+	var sizes := {}
+	for tile in EventScheduler.row_ground(city.map()).tiles_for(Shipped.rows().by_id("burning_building")):
+		var front := city.fronts().facade_behind(city.map().tile_to_world(tile))
+		if front == null:
+			continue
+		var size := Vector2i(roundi(front.open_wall()[-1].y / BuildingFacade.TILE), roundi(-front.head() / BuildingFacade.TILE))
+		if not sizes.has(size):
+			sizes[size] = tile
+	for size: Vector2i in sizes:
+		await _print_the_cost(t, city, COST_SEED, sizes[size])
+	city.free()
 	_print_the_reach(t)
 	t.check(true, "the probe ran")
 

@@ -38,7 +38,7 @@ sunk panel) and `ornament-roundel-relief-01` (a winged figure in a circle).
 - polite-moose (windows on the ground floor, and posters between them): a stone ground floor has its
   barred windows and its posters' places as a brick one does.
 - sandy-penguin (the city drawn and modelled at people's scale): these are parts of its house
-  fronts, which come to the houses with its plan's step N.
+  fronts, which every house of the game wears.
 - silky-koala (houses have one to three floors): two floors of stone leave a floor of brick only on
   a building of three.
 

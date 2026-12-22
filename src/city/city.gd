@@ -616,7 +616,7 @@ func _spawn_home() -> void:
 	# offset stay correct whichever one is showing, today or after a live swap.
 	_home_door.offset = -CityKit.her_door(false, false).ground_point() - Vector2(CityKit.BAY * 0.5, 0.0)
 	# Same centre-x `_door_world_x_range()` hands the building behind it, so the sprite and the
-	# blanked window column can never disagree about where the door actually is.
+	# bays without a window can never disagree about where the door actually is.
 	var x_range := _door_world_x_range()
 	_home_door.position = Vector2((x_range.x + x_range.y) * 0.5, stoop.position.y)
 	add_entity(_home_door)
@@ -659,12 +659,11 @@ func _sync_home_door() -> void:
 	if _home_door:
 		_home_door.picture = _door_texture_for_today()
 
-## The door's own world-space x-span, `[min, max)` — `DOOR_TEXTURE`'s native width, centred on
-## `map.home_tile_rect()` the way `_spawn_home()`'s own sprite is. Read before the door itself
-## exists (`_spawn_buildings()` runs first — see `build()`), so it stands on
-## `map.home_tile_rect()` and `AtlasTable` rather than on the door node, and handed to every
-## home-block `Building` so it can blank the ground-floor column(s) standing behind the door
-## instead of drawing a window there.
+## The door's own world-space x-span, `[min, max)`: the width of the opening in its picture (`CityKit.her_door()`),
+## centred on `map.home_tile_rect()` the way `_spawn_home()`'s own sprite is. Read before the door itself
+## exists (`_spawn_buildings()` runs first, see `build()`), so it stands on the map and the kit's table rather
+## than on the door node, and handed to every home-block `Building` so it can leave the window out of the
+## ground-floor bays standing behind the door.
 func _door_world_x_range() -> Vector2:
 	var centre_x := _map.tile_rect_to_world(_map.home_tile_rect()).get_center().x
 	var half_width := CityKit.her_door(false, false).openings()[0].size.x * 0.5

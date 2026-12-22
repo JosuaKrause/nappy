@@ -31,7 +31,7 @@ reference photos, direct quote: "multiple AC cages (I like the last two ones the
   the one box of bars in the game as modelled, to be modelled again from the player's photograph.
   These are the photographs, and this entry adds that there are several kinds.
 - sandy-penguin (the city drawn and modelled at people's scale): the cages are windows of its house
-  fronts, which come to the houses with its plan's step N, and every house window of a ground floor
+  fronts, which every house of the game wears, and every house window of a ground floor
   has bars, a cage round a machine that sticks out (inbox #2412 and #2426 in woolly-hedgehog).
 - polite-moose (windows on the ground floor, and posters between them) and sunny-beaver (the fire
   made for the new house fronts): a sheet keeps its place beside a cage, and a barred window burns.
