@@ -1,0 +1,24 @@
+# plaid-lynx — Cages of five kinds round the cooling machines · 2026-12-22
+
+**What the player asked** (inbox #2631 in grassy-walrus, of new reference photos), direct quote: "multiple AC cages (I like the last two ones the most though)". Read as: the houses get several kinds of cage round a window's cooling machine; the two liked are the last two by the time in the photos' names, `ac-cage-box-at-the-bottom-01` (flat black bars, a box of bars round the machine at the foot) and `ac-cage-mesh-screen-01` (black mesh over the window, a mesh box round the machine). The assistant's reading, told to the player, who has not said otherwise.
+
+**What was built.** Fourteen pictures in `art/illustrated/house-fronts/`, their rows in `CityKit`, the shares in `CoolingMachines` (`src/city/cooling_machines.gd`), and the model (`cages.py` in `docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/`, with the sheets). Nothing in the game draws them: no house is built from the modelled fronts until step N of sandy-penguin's plan, whose section 13 says how a house deals the machines.
+
+- `window_{dark,lit}_cooler`: a window with a machine on an upper floor, with no cage.
+- The same behind five cages, each after a photograph: `_box` (the box at the foot under flat bars), `_mesh` (the mesh screen with its box), `_belly` (bars that belly out at the foot), `_top` (the machine at the head in a box, flat bars under it), `_white` (the same in white paint, fewer bars). They take the place of the one box of bars there was, `window_dark_cooler_bars`.
+- `wall_cooler` and `wall_cooler_caged`: a machine through the wall under a window, seen over the window of the mesh photograph, with a grille where the street can reach it.
+- `CityKit.window(look, ground, cage)`, `has_a_machine()`, `wall_machine(within_reach)` and the look `LIT_COOLER`.
+
+**The shares** (`CoolingMachines`): a quarter of a house's columns of windows have machines, on three quarters of such a column's floors, the orchestrator's pick for the houses' step, open to the player's overturn, and resting on their word that a machine very likely stands in the same column of windows as the one below it (inbox #2619 in merry-alpaca); one kind of machine a column, one kind of cage a house, cages on the ground floor alone. The builder's picks, open to the player's overturn: the box and the mesh 0.35 of the houses each, the bellied bars 0.12, the box at the head 0.10, the white 0.08; 0.85 of the cooled columns in the windows and 0.15 through the wall.
+
+**What the game's size asked for**, seen in the pictures: six bars to a window where life has more, each a pixel wide and five apart, so that strips of the machine show between them; four on the white cage, since white bars hide a white machine; the machine with a pale rim round a gray grille, since slats behind bars made a pattern; a mesh with diamonds of six pixels, since with four (nearer the photograph) the machine was gone; the mesh screen ending where its box begins, since two meshes over each other hid the machine too; hearts five pixels to a side, since as small as in the photographs they were spots.
+
+**A sheet keeps its place beside a cage.** Each cooled window's solid part is as wide as every other window's (pixels 15 to 49 of its 64 px bay, alpha over 100 of 255), and only its shade reaches farther west (to 4 px, the old box of bars to 2), so the bare wall a sheet needs between two windows is as before.
+
+**The fire** (#2620, sunny-beaver): a house that burns lays its burnt window under the fire where a caged machine was, or has none, so no cage has a burnt picture or layers of its own. The entry's item had listed them as a proposal.
+
+**Left open to the player**, asked for on the pictures: which two cages "the last two ones" meant; the shares by cage; black cages beside the gray bars of the same house's other windows; the machine through the wall and its share; the hearts, which are faint on dark glass.
+
+**Not done:** the drip and the fan's turn were not asked for, and the machine is a still picture. The photograph's house numbers and makers' names are in no model.
+
+**Verified.** `cages.py`, run with the arguments its row in `tools/render_models.py` gives, made the fourteen installed pictures in 95 seconds, thirteen byte for byte and one with a single pixel off by 1 of 255; `places.py` made the installed `places.json`, byte for byte, with her front's `front.json` and `shadow.json` put together from that file. `tools/render-models.sh --check house-fronts` was not run to its end: it was stopped as too long for the loaded machine. The suites `test_city_kit`, `test_cooling_machines` and `test_kit_fire`, `tools/check.sh`, `tools/pycheck.sh`, the layer check and the lint passed. No capture of the game was made, since no house draws these pictures.

@@ -4,8 +4,9 @@
 
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
 where it has them; `before/` beside this file has the two pictures there were. It writes `cages.png`, each kind at the
-game's size and four times as large, by day and with its lamp on, and `fronts.png` with `fronts-large.png`, five houses at
-the game's size and twice as large. Nothing here is a capture of the game.
+game's size and four times as large, by day and with its lamp on; `beside.png`, each cage beside a cut-out of the
+photograph it is after, from `docs/reference/`; and `fronts.png` with `fronts-large.png`, six houses at the game's size
+and twice as large. Nothing here is a capture of the game.
 """
 
 import argparse
@@ -15,6 +16,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 FAMILY = HERE.parents[2] / "art/illustrated/house-fronts"
+PHOTOGRAPHS = HERE.parents[2] / "docs/reference"
 BAY = FLOOR = 64
 YELLOW, RED, BROWN = "c2a06a", "a45c48", "8d6b55"
 PAPER, INK, WALK = (238, 234, 226), (40, 36, 40), (164, 152, 136)
@@ -136,6 +138,41 @@ def cages(parts):
     return titled(pages, 4)
 
 
+# Each cage, the photograph it is after and what of it is cut out, in the pixels of the committed file, and the brick
+# its picture stands on here.
+AFTER = (
+    ("box at the foot", "box-at-the-bottom", (104, 150, 320, 590), "window_dark_cooler_box", RED),
+    ("mesh", "mesh-screen", (84, 192, 356, 522), "window_dark_cooler_mesh", RED),
+    ("bellied bars", "bellied-bars", (28, 96, 392, 660), "window_dark_cooler_belly", YELLOW),
+    ("box at the head", "box-at-the-top", (40, 96, 320, 600), "window_dark_cooler_top", YELLOW),
+    ("white", "white-top", (20, 72, 396, 662), "window_dark_cooler_white", BROWN),
+    ("through the wall", "mesh-screen", (84, 14, 240, 122), "wall_cooler_caged", RED),
+)
+TALL = 70 * 5  # a window's piece of wall, five times as large
+
+
+def beside(parts):
+    """Each picture five times as large and at the game's size, beside what it is modelled after."""
+    cells = []
+    for title, photograph, box, name, color in AFTER:
+        cut = Image.open(PHOTOGRAPHS / f"ac-cage-{photograph}-01.jpg").convert("RGB").crop(box)
+        picture = parts.picture(name)
+        if name.startswith("wall"):
+            # The machine through the wall is half a bay wide and hangs under a window.
+            whole = Image.new("RGBA", (BAY, 70))
+            whole.alpha_composite(picture, (16, 25))
+            picture = whole
+        high = TALL if cut.height >= cut.width else TALL // 2
+        cut = cut.resize((round(cut.width * high / cut.height), high), Image.Resampling.LANCZOS)
+        large, small = on_a_wall(parts, picture, color, 5), on_a_wall(parts, picture, color, 1)
+        cell = Image.new("RGB", (cut.width + large.width + small.width + 20, TALL), PAPER)
+        cell.paste(cut, (0, 0))
+        cell.paste(large.convert("RGB"), (cut.width + 10, 0))
+        cell.paste(small.convert("RGB"), (cut.width + large.width + 20, 0))
+        cells.append((title, cell))
+    return titled(cells, 2)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--parts", type=Path, help="a folder of rendered parts, read before the installed ones")
@@ -144,6 +181,7 @@ def main():
     parts = Parts(options.parts)
     options.out.mkdir(parents=True, exist_ok=True)
     cages(parts).save(options.out / "cages.png", optimize=True)
+    beside(parts).save(options.out / "beside.png", optimize=True)
     houses = fronts(parts)
     titled(houses, 3).save(options.out / "fronts.png", optimize=True)
     titled(houses, 2, 2).save(options.out / "fronts-large.png", optimize=True)

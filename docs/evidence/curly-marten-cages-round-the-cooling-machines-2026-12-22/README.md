@@ -10,6 +10,7 @@ and with the lamp on; and each kind of cage is told from the others.
 
 | Picture | What it shows |
 |---|---|
+| `beside.png` | Each cage, and the machine through the wall, beside a cut-out of the photograph it is after, five times as large and at the game's size. The cut-outs are of the committed files in `docs/reference/`, with their covers |
 | `cages.png` | Each kind four times as large and at the game's size, beside the two pictures they take the place of (`before/`): on red and yellow brick by day, on brown with the lamp on |
 | `fronts.png`, `fronts-large.png` | Six houses, one for each cage and one with machines through its wall, at the game's size and twice as large |
 
@@ -49,6 +50,12 @@ Blender 5.2.5 LTS. From the root of the repository, with `docs/evidence/` in the
 tools/render-models.sh house-fronts      # the whole family; its row in tools/render_models.py names cages.py
 uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/sheet.py
 ```
+
+Run again after the merge of main at 3a6659b908796d4b5b8ec94e99c3ee707e021bd4: `cages.py` with the row's arguments gave the
+installed pictures, byte for byte but for one pixel of `window_lit_cooler_top` that differs by 1 of 255, and `places.py` the
+installed `places.json`, byte for byte, with her front's two files put together from that same `places.json`. The whole
+family's run was stopped before its end, and `make_front.py` alone, which renders on the processor, did not finish in nine
+minutes on the loaded machine.
 
 `cages.py` alone, with `--card --out DIR`, renders these fourteen pictures. `places.py` of
 `docs/evidence/sandy-penguin-the-fronts-as-pictures-2026-12-22/` writes where they stand.
