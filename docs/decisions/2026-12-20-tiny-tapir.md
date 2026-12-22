@@ -27,7 +27,6 @@ The first item of tiny-tapir. Somebody who came out of a street paved for people
 **Tried and not kept.**
 - **Either lane of the sidewalk, drawn at random**, so that the middle's walkers would not all come out along the curb. The share on the curb lanes was 0.38 against 0.40, so it bought nothing.
 - **Only the sidewalk's own two lanes as the way round a body near the end.** A body over both would have stopped people there for good, with the middle of the paving open beside it.
-
 - **Counting the road as the end of a lane when he looks for a way round a body.** It did nothing beside the rule that a lane with a body on it is passed over: with a body one to seven lanes wide and one or two rows deep at every place in the last nine rows (9,758 walks), nobody was on the road and nobody stood still without it. The other way about, the road counted and the body's lane not passed over, two walkers stood for good; with neither, walkers were on the road.
 
 **The picks are open to the player's overturn:** the four tiles, the nearest lane, and that he steps over rather than being made to turn the corner.

@@ -12,7 +12,10 @@ precinct of one city (seed 7132, day 2). The counts are of crowds on hand-drawn 
 **Where:** the pictures before at 5b5e6f7844608599d639a74a65c2a4d42cdb2862, the head of pull request #2511 this one stands
 on, with the probe copied in; after at 6d2bf92d1fe16d3b3c0f0714ac80236331b906f1. The counts before with the crowd of
 13fe3ad27961f435c87116e17323a7d3c6030b0b, after with that of 7640d316118b1bce5acc0f2aa305e9fdd66b6746. The commits of this
-branch are kept at `refs/pull/N/head`, N its pull request.
+branch are kept at `refs/pull/N/head`, N its pull request. The probe gives the same counts after at
+1b146df97813ead40298f82186fd8ba0681405c3, where a walker is no longer put down on a middle lane of the last rows on the
+way out. The pictures are from before that and have one put down there, on lane 2 two tiles before the junction; the
+probe in the tree puts him, and the others, a little further back.
 
 Footprint: 5 files.
 
