@@ -12,10 +12,10 @@ cream is the player's to say.
 
 | Picture | What it shows |
 |---|---|
-| `at-the-games-size-2.gif` | Two trucks parked on their sidewalks, as large as on the screen, 12 seconds, one whole round each |
-| `three-times-as-large-2.gif` | The window of the one on the street running across, the same 12 seconds |
+| `at-the-games-size-3.gif` | Two trucks parked on their sidewalks, as large as on the screen, 12 seconds, one whole round each |
+| `three-times-as-large-3.gif` | The window of the one on the street running across, the same 12 seconds |
 | `strip.png` | Every step in four headings, six pixels for one of the game |
-| `end-on.png` | Heading north and south, at rest and with the cone held out on the left of the picture, three pixels for one of the game |
+| `end-on-2.png` | Heading north and south, at rest and with the cone held out on the side of the houses, three pixels for one of the game |
 
 `seller/` has the small pictures, `seller_<heading>_<step>.png`, and `measures.json` where the top left corner of each lies on the
 truck's picture (`models/1.00/ice_cream_truck/` of the folder rosy-kestrel-ice-cream-truck-real-size-2026-12-21).
@@ -49,7 +49,10 @@ A parked truck heads along its street (`PlanBuilder.parked_heading()`): east, we
   turned; the game parks none so.
 - **North and south** show no window. So that this truck is not the one without motion, the arm with the cone comes out past its side in
   `holds_out`, and all other steps are the truck's own picture. There is a small picture for either side, `left` and `right` in
-  the picture; the clip uses the side of the houses. This is an addition the player did not ask for.
+  the picture. The game parks a truck beside the lane that goes its way (`CrowdLanes.way_beside()`) and cars drive on the right, so the
+  houses are on the right of the picture heading north and on the left heading south, and the clip and `end-on-2.png` have the cone
+  there. `street.png` in the truck's own folder has the truck heading north on the other sidewalk, where the game parks none so.
+  The arm is an addition the player did not ask for.
 
 | Heading | Its top left corner on the truck's picture | Wide and high | Small pictures |
 |---|---|---|---|
@@ -69,7 +72,7 @@ Without it all of them are 31,452 pixels, a square of 177, and the four headings
 
 - **Which class.** `EventVehicleLook` draws a modelled vehicle on the event's own canvas. What is laid over it is a node of its own
   under the event, as the busker's strumming arm is today: `FigureLook` stands an `EventScenery` whose `SceneryLayer` is drawn again
-  alone when its frame changes. Those know two frames; here a layer has to show one of nine, or nothing for `still`.
+  alone when its frame changes. Those know two frames; here a layer has to show one of eight, or nothing for `still`.
 - **The clock** is one like `ParkPersonClock`: pure, seeded from the place the truck stands in, with the moment of its next change.
 - **What a redraw costs.** 1.4 changes a second for a truck, each one drawing one small picture and never the truck. The parks' people
   measured 40 redraws a second against 5 in one view with no difference larger than between two runs (`tools/decisions.sh

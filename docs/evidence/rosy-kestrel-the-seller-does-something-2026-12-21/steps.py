@@ -29,8 +29,7 @@ WINDOWED = ("east", "west", "south-east", "south-west", "north-east", "north-wes
 END_ON = ("north", "south")  # no window is seen; only what is held out past the side is
 ASIDE = 12  # what `seller.py` adds to either side of an end-on canvas
 SELLER = 64  # a spot that changes by more steps of 255 is the seller's; what the line tool does elsewhere is below 50
-ROUNDING = 2  # steps of 255 a see-through pixel of the line round the truck may be off end on
-HOUSE_SIDE = "left"  # of the picture, where the truck parked heading north in the clip has the houses
+HOUSE_SIDE = {"north": "right", "south": "left"}  # of the picture: a truck parks beside the lane that goes its way
 
 # How long each step is held, in seconds, between two ends. A truck draws every wait anew from a seed of its own.
 BETWEEN_LOOKS = (1.0, 2.2)
@@ -184,7 +183,7 @@ def cut(options):
             )
             stray[way] = {"pixels": max(stray[way]["pixels"], wrong), "by": max(stray[way]["by"], by)}
             print(f"{way} {step}: {seen[way][step]} pixels change, off by {most}; elsewhere {wrong} by {by}")
-            if most > (ROUNDING if way in END_ON else 0) or by > SELLER:
+            if most or by > SELLER:
                 raise SystemExit("the small picture does not give the whole one")
     shadows = {}
     for way in WINDOWED + END_ON:
@@ -257,7 +256,7 @@ def show(options):
 
     def worn(way, step):
         """The truck with the step's small picture laid on it, and as it is where a step has none."""
-        name = way if way in WINDOWED else f"{way}_{HOUSE_SIDE}"
+        name = way if way in WINDOWED else f"{way}_{HOUSE_SIDE[way]}"
         if step == STILL or (way in END_ON and step != "holds_out"):
             return truck_picture(way)
         x, y = places[name]["at"]
@@ -273,12 +272,21 @@ def show(options):
                 one.picture = lambda way, paint=None: worn(way, now_at[way])
             return one
 
+        def stand(self, street, name, way, at, parked, paint=None):
+            """Parks the truck heading north beside the lane that drives north, where `sheets.py` has it beside the
+            other: in the middle of the sidewalk on the right of the picture."""
+            if (name, way) != (sheets.NEW, "north"):
+                return super().stand(street, name, way, at, parked, paint)
+            low, high = self.up.far_walk, self.up.ends
+            print(f"parked heading north: {(high - low - sheets.BOX) / 2:.1f} free on each side of its box")
+            street.vehicle(self.vehicle(name), ((low + high) / 2, at), way)
+
     streets = Streets(options.evidence.resolve(), options.parts.resolve())
     up, across = streets.up, streets.across
     people = [
         ((50, across.begins + 12), "west", 5, True),
         ((up.begins + 38, across.begins - 6), "north", 2, False),
-        ((up.far_walk + 44, 118), "south", 1, True),
+        ((up.begins + 52, 92), "south", 1, True),
         ((262, across.far_walk + 34), "east", 3, False),
     ]
     police = streets.chosen.police
@@ -305,10 +313,10 @@ def show(options):
             lasts.append(then - now)
         print(f"{now:5.2f} to {then:5.2f}: {steps}")
     lasts = [max(20, round(seconds * 100) * 10) for seconds in lasts]
-    clip(options.out / "at-the-games-size-2.gif", [frame.crop((240, 20, 800, 580)) for frame in frames], lasts)
+    clip(options.out / "at-the-games-size-3.gif", [frame.crop((276, 20, 1246, 580)) for frame in frames], lasts)
     close = [frame.crop((400, 376, 590, 546)) for frame in frames]
     close = [frame.resize((frame.width * 3, frame.height * 3), Image.Resampling.NEAREST) for frame in close]
-    clip(options.out / "three-times-as-large-2.gif", close, lasts)
+    clip(options.out / "three-times-as-large-3.gif", close, lasts)
 
 
 def clip(path, frames, lasts):
@@ -354,7 +362,7 @@ def strip(out, places, worn):
     for n, (way, step) in enumerate((w, s) for w in END_ON for s in (STILL, "holds_out")):
         ends.alpha_composite(worn(way, step), (n * 100 + 5, 2))
     ends = ends.resize((ends.width * 3, ends.height * 3), Image.Resampling.NEAREST)
-    ends.convert("RGB").save(out / "end-on.png", optimize=True)
+    ends.convert("RGB").save(out / "end-on-2.png", optimize=True)
 
 
 def main():

@@ -8,6 +8,6 @@ The seller of the ice cream truck, of the entry rosy-kestrel, pull request #2538
 
 **What it showed.** Heading up or down the street no window is seen, so there only the arm with the cone comes out past the truck's side: an addition the player did not ask for. The blink is 8 pixels and the tub is below the counter, so the arms and the cone carry it.
 
-**For the install** (golden-pelican's step I): a layer under the event as the busker's arm has (`EventScenery`, which knows two pictures today and needs nine), about 1.4 small redraws a second, stopped off screen.
+**For the install** (golden-pelican's step I): a layer under the event as the busker's arm has (`EventScenery`, which knows two pictures today and needs eight, or none for the still one), about 1.4 small redraws a second, stopped off screen.
 
 **Picks, open to the player's overturn.** What the seller does and how long; the arm heading up or down the street.
