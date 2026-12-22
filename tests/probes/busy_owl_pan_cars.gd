@@ -5,8 +5,9 @@ extends RefCounted
 ## frame, under the morning fade's black): per seed and wait, the share of the pan's ticks (after its rest) with a
 ## car in the shot camera's view, the longest frame in milliseconds, what the shot promises never happens (the
 ## cars that appear or vanish in view, and the car-ticks in the picture it ends on, from when that comes into
-## view to the hand-over and for the first seconds of play after it), and the pan tick by tick as the number of
-## cars in view. The booted day-1 shot of `tests/test_main.gd` played on real physics frames.
+## view to the hand-over and for the first seconds of play after it), what a tick of the game costs over the
+## shot's last `LAST_TICKS`, while the view closes on her home (the mean and the worst, in milliseconds, to be
+## read with the machine's load), and the pan tick by tick as the number of cars in view. The booted day-1 shot of `tests/test_main.gd` played on real physics frames.
 ##
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, and runs only by name, one
 ## Godot at a time:
@@ -23,6 +24,8 @@ const Boot := preload("res://tests/booted_main.gd")
 const Seat := preload("res://tests/seat.gd")
 ## How long her first picture is watched after the hand-over, in seconds.
 const FIRST_SECONDS := 4.0
+## How many of the shot's ticks, the last before the hand-over, are timed.
+const LAST_TICKS := 45
 const _SCRATCH_SAVE := "user://busy_owl_pan_cars.json"
 
 ## The longest gap between two rendered frames, in milliseconds.
@@ -38,9 +41,35 @@ class LongestFrame extends RefCounted:
 	func longest_ms() -> float:
 		return _longest
 
+## How long each physics tick of every node in the tree takes, in milliseconds: a node that ticks before all the
+## others, and a child that ticks after them.
+class TickTimes extends Node:
+	var _begun := 0
+	var _times: Array[float] = []
+
+	class Last extends Node:
+		signal ticked
+		func _physics_process(_delta: float) -> void:
+			ticked.emit()
+
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		process_physics_priority = -1000000
+		var last := Last.new()
+		last.process_physics_priority = 1000000
+		last.ticked.connect(func() -> void: _times.append(float(Time.get_ticks_usec() - _begun) / 1000.0))
+		add_child(last)
+
+	func _physics_process(_delta: float) -> void:
+		_begun = Time.get_ticks_usec()
+
+	## The last `count` ticks' times.
+	func last_ones(count: int) -> Array[float]:
+		return _times.slice(maxi(_times.size() - count, 0))
+
 func run(t: TestRunner) -> void:
 	var waits := _numbers(OS.get_environment("PAN_WAITS"), 0)
-	print("PAN seed wait share longest_frame_ms popped in_home_picture in_her_first_picture cars_in_view_by_tick")
+	print("PAN seed wait share longest_frame_ms popped in_home_picture in_her_first_picture last_ticks_mean_ms last_ticks_worst_ms cars_in_view_by_tick")
 	for seed_value in _numbers(OS.get_environment("PAN_SEEDS"), 4242):
 		for wait in waits:
 			await _measure(t, seed_value, wait)
@@ -61,11 +90,13 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 	var main := booted.main
 	var timing := LongestFrame.new()
 	t.get_tree().process_frame.connect(timing.tick)
+	var ticks := TickTimes.new()
+	t.add_child(ticks)
 	# Frames are timed from the press until the shot has run to its end.
 	var shot: OpeningShot = null
 	var frames := 0
 	var with_a_car := 0
-	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
+	var rest_frames := ceili((MorningFadeClock.IN_SECONDS + OpeningShot.REST_SECONDS) * float(Engine.physics_ticks_per_second))
 	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
 	var limit := 30 * 14
 	var by_tick := ""
@@ -108,6 +139,8 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 		if frames > rest_frames:
 			by_tick += str(mini(in_view, 9))
 			with_a_car += int(in_view > 0)
+	var last_ticks := ticks.last_ones(LAST_TICKS)
+	ticks.free()
 	var in_her_picture := 0
 	for _tick in ceili(FIRST_SECONDS * float(Engine.physics_ticks_per_second)):
 		await t.get_tree().physics_frame
@@ -116,8 +149,10 @@ func _measure(t: TestRunner, seed_value: int, wait: int) -> void:
 			in_her_picture += int(home.has_point(driving[id]))
 	var share := float(with_a_car) / float(maxi(frames - rest_frames, 1))
 	t.get_tree().process_frame.disconnect(timing.tick)
-	print("PAN %d %d %.3f %.0f %d %d %d %s" % [seed_value, wait, share, timing.longest_ms(), popped, in_home,
-			in_her_picture, by_tick])
+	print("PAN %d %d %.3f %.0f %d %d %d %.1f %.1f %s" % [seed_value, wait, share, timing.longest_ms(), popped,
+			in_home, in_her_picture,
+			last_ticks.reduce(func(sum: float, ms: float) -> float: return sum + ms, 0.0) / float(LAST_TICKS),
+			last_ticks.max(), by_tick])
 	booted.free_all()
 	seat.end()
 

@@ -180,7 +180,9 @@ const SHOT_CAR_TRIES := 60
 ## (`Tuning.CAR_GAP_MIN`).
 const SHOT_CAR_ROOM := 3.0 * Tuning.CAR_GAP_MIN
 
-## How many seated cars are looked at, and let go of if no use, in one tick.
+## How many new places are asked for in one tick, each for a seated car that is no use where it is. **A
+## place asked for and not found counts**: it costs the most, every roll of `SHOT_CAR_RESEAT_TRIES`, and
+## while the view closes on her home nearly every one is refused.
 const SHOT_CAR_RESEATS_PER_TICK := 1
 ## How many spots a car seated while the shot runs is rolled for before the tick moves on (each costs a
 ## placement, so a tick keeps to a few).
@@ -1824,12 +1826,12 @@ func _has_room_in_its_lane(agent: CrowdAgent) -> bool:
 
 ## Lets go of the seated cars that nobody sees and that will not be in view in the next two seconds, and
 ## seats others in their place out of sight, where they will be at the second the fewest seated cars are in
-## view: so many asked a tick, whether or not a place is found.
+## view: `SHOT_CAR_RESEATS_PER_TICK` asked for a tick, found or not.
 func _reseat_the_shot_cars() -> void:
 	if _shot_cars.is_empty() or not _shot_suits.is_valid() or not _shot_aim.is_valid():
 		return
-	var reseated := 0
 	var asked := 0
+	var seated := false
 	var in_view: Array[int] = []
 	in_view.resize(SHOT_CAR_LEADS.size())
 	var idle: Array[CrowdAgent] = []
@@ -1842,7 +1844,7 @@ func _reseat_the_shot_cars() -> void:
 		var fresh := _seat_a_shot_car(SHOT_CAR_LEADS[emptiest], true, SHOT_CAR_RESEAT_TRIES)
 		if fresh == null:
 			continue
-		reseated += 1
+		seated = true
 		fresh.reset_physics_interpolation()
 		_agents.erase(agent)
 		_cars.erase(agent)
@@ -1851,7 +1853,7 @@ func _reseat_the_shot_cars() -> void:
 		agent.free()
 	# The new cars are spaced from the ones they stand among now, out of sight, and not by the next
 	# tick's resolve, which moves a car by as much as an overlap asks.
-	if reseated > 0:
+	if seated:
 		_resolve_and_settle()
 
 ## Counts the seated cars that, driving on as they do, are in view at each of `SHOT_CAR_LEADS` into `in_view`,
