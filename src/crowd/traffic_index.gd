@@ -125,3 +125,12 @@ func rearmost(key: int) -> float:
 	for at in queue:
 		lowest = minf(lowest, at)
 	return lowest
+
+## The queue position of the nearest car ahead of `at` in a lane, or `INF` for none.
+func next_ahead(key: int, at: float) -> float:
+	var queue: PackedFloat32Array = _lanes.get(key, PackedFloat32Array())
+	var nearest := INF
+	for other in queue:
+		if other > at:
+			nearest = minf(nearest, other)
+	return nearest

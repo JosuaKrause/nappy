@@ -40,7 +40,9 @@ func run(t: TestRunner) -> void:
 	_test_a_resolved_config_cannot_change(t)
 	_test_a_recipe_stands_in_for_the_run_flags(t)
 	_test_the_charger_timing_is_the_flags_or_the_shipped_one(t)
-	_test_the_city_sizes_are_the_flags_or_the_games(t)
+	_test_the_settings_are_the_flags_or_the_games(t)
+	_test_a_refused_setting_leaves_the_games(t)
+	_test_the_flag_table_says_what_each_setting_takes(t)
 	_test_the_step_rate_is_the_flags_or_once_each_way(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
@@ -221,27 +223,71 @@ func _test_the_charger_timing_is_the_flags_or_the_shipped_one(t: TestRunner) -> 
 		t.check(config.charger_timing().same_as(shipped),
 				"a run that asked for no timing it can read plays the shipped one")
 
-## **The sizes a run's city is laid out by** (`RunConfig.city_sizes()`): a debug build's flags, or a release page's words
-## once it asked `?debug=1`, the game's own for every one not given; and the game's altogether, with the reason, where
-## what was asked for lays out no city or a scene recipe is played, which is written for the game's.
-func _test_the_city_sizes_are_the_flags_or_the_games(t: TestRunner) -> void:
+## **The settings a run is started on** (`RunConfig.city_sizes()`, `RunConfig.ground_rule()`): a debug build's flags, or a
+## release page's words once it asked `?debug=1`, which then counts as having used the bundle, so the page's save is
+## neither read nor written; the game's own for every one not given.
+func _test_the_settings_are_the_flags_or_the_games(t: TestRunner) -> void:
 	var none := PackedStringArray()
-	var flagged := RunConfig.parse(_words(["--block", "10x13", "--archways", "2"]), "", true)
+	var asked := ["--block", "10x13", "--up-the-screen", "0.643", "0.8", "--archways", "2"]
+	var flagged := RunConfig.parse(_words(asked), "", true)
 	t.check(flagged.city_sizes().block() == Vector2i(10, 13) and flagged.city_sizes().archways() == 2
-			and flagged.city_sizes_refusal() == "", "--block 10x13 --archways 2 are the run's: %s" % flagged.city_sizes().words())
-	var page := RunConfig.parse(none, "?debug=1&block=12x12&streets-up=96%2C160", false)
+			and flagged.ground_rule().same_as(GroundRule.new(0.643, 0.8)) and flagged.settings_refusal() == "",
+			"%s are the run's" % " ".join(_words(asked)))
+	t.check(flagged.settings_in_words() == (["block 10x13", "archways 2", "up-the-screen 0.643 0.800"] as Array[String]),
+			"and the ones that are not the game's own are what it names: %s" % [flagged.settings_in_words()])
+	var page := RunConfig.parse(none, "?debug=1&block=12x12&streets-up=96%2C160&up-the-screen=0.643,0.8", false)
 	t.check(page.city_sizes().block() == Vector2i(12, 12) and page.city_sizes().streets(true).road_px() == 160
-			and page.used_a_web_debug_flag(), "a page that asked ?debug=1 reads the same words, and leaves the save alone")
-	for config: RunConfig in [RunConfig.parse(none, "?block=12x12", false), RunConfig.parse(none, "", true),
-			RunConfig.parse(_words(["--block", "12x12"]), "", false)]:
-		t.check(config.city_sizes().are_the_games() and config.city_sizes_refusal() == "",
-				"a run that asked for none it can read is on the game's")
-	for words: Array in [["--block", "9x13"], ["--tile", "wide"], ["--block", "12x12", "--recipe", "res://a.json"]]:
+			and page.ground_rule().same_as(GroundRule.new(0.643, 0.8)), "a page that asked ?debug=1 reads the same words")
+	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys():
+		t.check(RunConfig.parse(none, "?debug=1&%s=" % setting, false).used_a_web_debug_flag(),
+				"a page that names %s leaves the save alone" % setting)
+	for config: RunConfig in [RunConfig.parse(none, "?block=12x12&up-the-screen=0.643,0.8", false),
+			RunConfig.parse(_words(asked), "", false), RunConfig.parse(none, "", true)]:
+		t.check(config.settings_in_words().is_empty() and config.settings_refusal() == "",
+				"a run that may ask for none, or asks for none, is on the game's own")
+
+## A value that cannot be read or played on, and any setting but the game's own under a scene recipe, is refused by name,
+## and then every setting is the game's, one that was no refusal beside it included.
+func _test_a_refused_setting_leaves_the_games(t: TestRunner) -> void:
+	for words: Array in [["--block", "9x13"], ["--tile", "wide"], ["--house-rows"], ["--up-the-screen", "0.39", "1"],
+			["--up-the-screen", "1", "1.01"], ["--up-the-screen", "fast", "1"], ["--up-the-screen", "0.8"],
+			["--block", "9x13", "--up-the-screen", "0.643", "1"], ["--up-the-screen", "0.2", "1", "--block", "12x12"],
+			["--block", "12x12", "--recipe", "res://a.json"], ["--up-the-screen", "0.643", "1", "--recipe", "res://a.json"]]:
 		var refused := RunConfig.parse(_words(words), "", true)
-		t.check(refused.city_sizes().are_the_games() and refused.city_sizes_refusal() != "",
-				"%s is refused, and nothing is laid out on it: %s" % [words, refused.city_sizes_refusal()])
-	t.check(RunConfig.parse(_words(["--recipe", "res://a.json"]), "", true).city_sizes_refusal() == "",
-			"a recipe on the game's sizes is no refusal")
+		t.check(refused.settings_refusal() != "" and refused.settings_in_words().is_empty(),
+				"%s is refused, and the run is on the game's own: %s" % [words, refused.settings_refusal()])
+	t.check(RunConfig.parse(PackedStringArray(), "?debug=1&up-the-screen=0.8", false).settings_refusal() != "",
+			"and so is a page's one number where there are two")
+	var shipped := Array(GroundRule.shipped().words().split(" "))
+	t.check(RunConfig.parse(_words(["--recipe", "res://a.json", "--up-the-screen"] + shipped), "", true).settings_refusal() == "",
+			"a recipe on the game's own settings is no refusal, asked for or not")
+
+## The shell tools refuse a value before Godot starts by the form the flag table gives it, and print in `--help` what it
+## is: the numbers of both are the ones the game refuses by.
+func _test_the_flag_table_says_what_each_setting_takes(t: TestRunner) -> void:
+	var block := _ends(CitySizes.BLOCK_TILES)
+	var tile := _ends(CitySizes.TILE_PX)
+	var street := ",".join([_ends(CitySizes.SIDEWALK_PX), _ends(CitySizes.ROAD_PX)])
+	var forms := {
+		"block": "x".join([block, block]), "tile": "x".join([tile, tile]), "streets-up": street, "streets-across": street,
+		"house-rows": _ends(CitySizes.HOUSE_ROWS), "archways": _ends(CitySizes.ARCHWAYS),
+		"up-the-screen": "%s..1" % GroundRule.LEAST,
+	}
+	var source := FileAccess.get_file_as_string("res://src/dev/dev_flags.gd")
+	var table := source.get_slice("## DEV_FLAG_VALUES\n", 1).get_slice("## END_DEV_FLAG_VALUES", 0)
+	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys():
+		var form: String = forms[setting]
+		var line := ""
+		for candidate in table.split("\n"):
+			if candidate.contains("--%s " % setting):
+				line = candidate.get_slice("--%s " % setting, 1)
+		t.check(line.get_slice(" ", 0) == form, "the table's form of --%s is %s: '%s'" % [setting, form, line])
+		var said := line.trim_prefix(form)
+		for number in form.replace("x", "..").replace(",", "..").split(".."):
+			t.check(said.contains(number), "and its words name %s: '%s'" % [number, said])
+
+func _ends(least_and_most: Vector2i) -> String:
+	return "%d..%d" % [least_and_most.x, least_and_most.y]
 
 ## **How quickly the parent steps** (`RunConfig.step_rate()`): a debug build's `--step-rate`, or a release
 ## page's `?steprate=` once it asked `?debug=1`, which then counts as having used the bundle; anywhere else,

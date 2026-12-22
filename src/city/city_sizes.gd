@@ -203,10 +203,6 @@ func house_rows() -> int:
 func archways() -> int:
 	return _archways
 
-## Whether these are the sizes the game is played on, which its recipes and its recorded walks are written for.
-func are_the_games() -> bool:
-	return words() == of_the_game().words()
-
 ## The sizes in one line, in the words the flags take (`DevFlags`), for the readout and the run log.
 func words() -> String:
 	return "block %dx%d  tile %dx%d  streets-up %s  streets-across %s  house-rows %d  archways %d" % [

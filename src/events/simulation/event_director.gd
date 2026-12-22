@@ -923,10 +923,9 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 		velocity: Vector2) -> Array[EventPlan]:
 	var moved: Array[EventPlan] = []
 	_forget_what_is_real()
-	var speed := velocity.length()
 	# The same clock `due()` runs on and for the same reason: a direction is something she is
 	# travelling in, not something she is facing, and a player standing still has neither.
-	if speed < Tuning.AHEAD_MIN_SPEED:
+	if not is_under_way(_map, velocity):
 		return moved
 	# Counted while nothing waits as well: a place a marble hands over mid-day
 	# (`_place_on_her_route()`) is sited on a walk that has been under way all along.
@@ -942,7 +941,7 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 	_since_the_last_look = 0.0
 	if at.distance_to(_map.home_world_position()) < ON_HER_WAY_BEYOND_HOME:
 		return moved
-	var heading := velocity / speed
+	var heading := velocity / velocity.length()
 	# One look reads one way ahead for every copy it asks about (`WalkSiting.begin_look()`). A
 	# placed plan is asked about without its own body, which every other ask counts, and the siting
 	# does that itself.
@@ -1094,6 +1093,13 @@ func _handed_from_the_route() -> void:
 	if _patrol_bag_left == 0:
 		_rig_the_next_patrol()
 
+## **Whether she is going somewhere on `map`, seen to go at `velocity`**: at `Tuning.AHEAD_MIN_SPEED` or more, which is
+## asked of the ground she covers and not of the screen, since up and down it a walk is seen to go at the share of
+## speeds. What every clock of what is put ahead of her runs on (`due()`, `site_what_is_on_her_way()`, `EventsAhead`,
+## `ResistanceHappenings`).
+static func is_under_way(map: WorldMap, velocity: Vector2) -> bool:
+	return map.ground_rule().travel().length(velocity) >= Tuning.AHEAD_MIN_SPEED
+
 ## Advances the clock and returns the event to place plus the path to place it on, or null when
 ## nothing is due. `heading` is the direction she is actually travelling, not the way she is
 ## facing: something that crosses in front of a player standing still is not in front of
@@ -1116,14 +1122,13 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 		_tutorial_park_reached = true
 	if _owed.is_empty() and _sent_waiting.is_empty():
 		return []
-	var speed := velocity.length()
 	# The clock only runs while she is going somewhere. A player who stops to let the meter
 	# recover is not owed a cat for waiting, and one who spends the day in a park should not
 	# come back to the pavement and be handed four of them at once: nothing is sent but on the
 	# clock's turn, what waited for room included (`_send_what_waited()`).
-	if speed < Tuning.AHEAD_MIN_SPEED:
+	if not is_under_way(_map, velocity):
 		return []
-	var heading := velocity / speed
+	var heading := velocity / velocity.length()
 	if _holds_the_tutorial_route(_map.world_to_tile(at)):
 		return _send_the_lessons_dog_walker(delta, at, heading, view)
 	_next_in -= delta
@@ -1303,9 +1308,8 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 			if view and view.camera_view().has_area() else at
 	if start.distance_to(centre) > _lesson_walker_reach(homeward):
 		return PackedVector2Array()
-	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
-			EventInstance.mover_for(def))
-	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+	var path := _his_path_from(def, start, way)
+	if path.is_empty():
 		return PackedVector2Array()
 	# **Going to the park his one place and one moment, the last point of his sidewalk out of her sight at
 	# the seven-tile mark, are not ones the siting can move**, so a placed plan standing within
@@ -1319,6 +1323,35 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 	if not (clear_to_go_on(path, def) if not homeward else clear_to_send(path, def)):
 		return PackedVector2Array()
 	return path
+
+## The path of lesson (3)'s dog walker, `def`, from `start` along `way`, the way he comes down his street: to
+## its end and as far again past it, cut to the ground he walks; empty where he has no room to walk.
+func _his_path_from(def: EventDef, start: Vector2, way: PackedVector2Array) -> PackedVector2Array:
+	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
+			EventInstance.mover_for(def))
+	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+		return PackedVector2Array()
+	return path
+
+## **What this will send her on the tutorial route on her way to the park, as it stands before she sets
+## off**, each as a plan of its own that is in no walk: lesson (3)'s dog walker, coming down his street from
+## its far end, the one handout there while the route is held (`_holds_the_tutorial_route()`). Read by the
+## opening shot, which shows him where he will come from (`ShotEvents`); nothing is drawn, spent or sent by
+## asking. Where along the street he is created is her walk's to decide (`_down_the_lessons_street()`), so
+## it is not known here, nor is anything her bag hands out once she leaves the route or walks home. Empty on
+## a day with no such lesson, and once he has been sent.
+func what_the_route_will_send() -> Array[EventPlan]:
+	var sent: Array[EventPlan] = []
+	var def: EventDef = _route_rows.get(DAY_ONE_DOG_WALKER)
+	if _tutorial == null or _day != 1 or _lessons_dog_walker_sent or def == null:
+		return sent
+	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+	if way.size() < 2:
+		return sent
+	var path := _his_path_from(def, way[0], way)
+	if not path.is_empty():
+		sent.append(EventPlan.new(def, path[0], path))
+	return sent
 
 ## **How far from the centre of her view the far end of lesson (3)'s street may be when its dog
 ## walker sets off from there**, in world px: the camera's half diagonal and two tiles, the nearest a

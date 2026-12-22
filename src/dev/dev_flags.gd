@@ -41,6 +41,7 @@ extends RefCounted
 ##   --streets-across 1
 ##   --house-rows    1
 ##   --archways      1
+##   --up-the-screen 2
 ##   --step-rate     2
 ##   --spawn         1
 ##   --follow        1
@@ -96,17 +97,19 @@ extends RefCounted
 ##   --recipe-draft  1
 ## END_DEV_FLAG_TABLE
 ##
-## What a flag's value may be, printed after its shape by `tools/run.sh --help`, for the flags whose
-## range is worth reading there. The numbers are `CitySizes`' own, which `tests/test_city_sizes.gd` holds
-## these lines to.
+## **What the value of a setting may be** (`_settings()`): after the flag the form of each value, its numbers' least and
+## most with the letter or comma that parts them, and then what it is, in words. `tools/lib_dev_flags.sh` refuses a
+## value of another form before Godot starts and prints the words in `--help`. The numbers are the ones the game
+## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`), which `tests/test_run_config.gd` holds these lines to.
 ##
 ## DEV_FLAG_VALUES
-##   --block a block in tiles, wide x deep: 10x13, each way 10 to 14
-##   --tile a tile inside a block in px, wide x high: 32x32, each way an even number, 28 to 48
-##   --streets-up a sidewalk (64 to 96) and the road (64 to 208) of a street running up the screen, in px: 80,128
-##   --streets-across the same of a street running across the screen: 72,96
-##   --house-rows the fewest rows of tiles a building is deep: 2, 4 or 6
-##   --archways the ways into a courtyard: 1 or 2
+##   --block 10..14x10..14 a block in tiles, wide x deep, each way 10 to 14: 10x13
+##   --tile 28..48x28..48 a tile inside a block in px, wide x high, each way an even number, 28 to 48: 32x32
+##   --streets-up 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running up the screen, in px: 80,128
+##   --streets-across 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running across the screen, in px: 72,96
+##   --house-rows 2..6 the fewest rows of tiles a building is deep: 2, 4 or 6
+##   --archways 1..2 the ways into a courtyard: 1 or 2
+##   --up-the-screen 0.4..1 how fast she goes and how far reaches go up and down the screen beside sideways, each from 0.4 to 1: 0.643 1
 ## END_DEV_FLAG_VALUES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
@@ -210,9 +213,9 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `step_rate()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `settings_asked()`, `step_rate()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
-## `frame_record_requested()`, `polygon_shadows_requested()`, `city_sizes_asked()`, and `WebDisplay`'s `?dpr=`)
+## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
 ## leaves only through the browser's download when the player taps its page button. Open on a debug
 ## build whatever the page says, and on a release page once `readout_requested()` holds, so a
@@ -225,8 +228,8 @@ func live_debug_requested() -> bool:
 static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 	return is_debug or readout
 
-## The query parameter names `live_debug_requested()`'s bundle answers to, but for the city's sizes, whose
-## names are `CitySizes.SETTINGS`' alone (`_is_a_live_debug_name()`). `GameSave._uses_save()`
+## The query parameter names `live_debug_requested()`'s bundle answers to, but for the settings a run is started on,
+## whose names are `_settings()`' alone (`_is_a_live_debug_name()`). `GameSave._uses_save()`
 ## reads `web_debug_flag_used()` against both, so a release page's visitor who typed one of
 ## these never touches the save a real player's page shares, as against `?debug=1` alone, which
 ## opens the bundle without using any of it.
@@ -236,10 +239,16 @@ const _LIVE_DEBUG_QUERY_KEYS := [
 	"polygonshadows", "steprate",
 ]
 
-## Whether `name` is a parameter of the bundle. The sizes are asked of the list `city_sizes_asked()` reads the page by,
-## so no size can be read off a page that still plays the player's save.
+## **The settings a run may be started on in place of the game's own**, by name: the flag's own without its dashes and the
+## page's parameter. The one list of them, put together from the objects that hold them: the command line and the page
+## are read by it (`settings_asked()`), and the player's save is kept from a page that names one by it.
+static func _settings() -> Array:
+	return CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys()
+
+## Whether `name` is a parameter of the bundle. A setting is asked of the list the page is read by, so none can be read
+## off a page that still plays the player's save.
 static func _is_a_live_debug_name(name: String) -> bool:
-	return name in _LIVE_DEBUG_QUERY_KEYS or name in CitySizes.SETTINGS
+	return name in _LIVE_DEBUG_QUERY_KEYS or name in _settings()
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
 ## open, as against merely being allowed to. `false` on a release page nobody asked `?debug=1` of,
@@ -487,15 +496,22 @@ static func _parse_charger_timing(warning: String, reach: String) -> Vector2:
 			% [ChargerTiming.LEAST_REACH, ChargerTiming.MOST_REACH])
 	return Vector2(-1.0, -1.0)
 
-## **The sizes of the city that were asked for**, each setting's name (`CitySizes.SETTINGS`: `block`, `tile` and
-## the others) to the words it was given, from `--block 10x13` or, in the open bundle, from `?block=10x13`. What the
-## words mean and whether a city can be laid out on them are `CitySizes.read()`'s.
-func city_sizes_asked() -> Dictionary:
+## **The settings the run was asked to start on** (`_settings()`), each one's name to the words it was given, from
+## `--block 10x13` or, in the open bundle, from `?block=10x13`; two words (`--up-the-screen 0.643 1`) are joined by a
+## comma, as the page writes them. What the words mean and whether they are refused are for the object that holds the
+## setting (`CitySizes.read()`, `GroundRule.read()`).
+func settings_asked() -> Dictionary:
 	var asked := {}
-	for setting: String in CitySizes.SETTINGS:
-		var word := _word_after("--" + setting)
-		if "--" + setting in active_args():
-			asked[setting] = word
+	var args := active_args()
+	for setting: String in _settings():
+		var at := args.find("--" + setting)
+		if at != -1:
+			var given := PackedStringArray()
+			for word in args.slice(at + 1):
+				if word.begins_with("--"):
+					break
+				given.append(word)
+			asked[setting] = ",".join(given)
 		elif live_debug_requested():
 			for parameter in _query.trim_prefix("?").split("&"):
 				var pair := parameter.split("=", true, 1)

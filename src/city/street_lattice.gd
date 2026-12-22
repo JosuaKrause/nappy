@@ -50,10 +50,14 @@ var _widest_road_px: float
 var _longest_period_px: float
 ## Where every tile of a map laid out on these streets lies, in px.
 var _grid: TileGrid
+## How a length up these streets counts beside one across them (`ground_rule()`).
+var _rule: GroundRule
 
-## The streets and blocks of a city of `sizes`. Both directions' sidewalks have as many tiles. A street whose
-## tiles are refused (`CitySizes.Street.refusal()`) is an engine error.
-func _init(sizes: CitySizes) -> void:
+## The streets and blocks of a city of `sizes`, which is played by the ground rule `rule`, the shipped one where none is
+## named. Both directions' sidewalks have as many tiles. A street whose tiles are refused
+## (`CitySizes.Street.refusal()`) is an engine error.
+func _init(sizes: CitySizes, rule: GroundRule = null) -> void:
+	_rule = rule if rule != null else GroundRule.shipped()
 	_sizes = sizes
 	_block = sizes.block()
 	_sidewalk = sizes.streets(true).sidewalk_tiles()
@@ -89,6 +93,11 @@ func sizes() -> CitySizes:
 ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
 func grid() -> TileGrid:
 	return _grid
+
+## **How a length up the screen counts beside one across it on these streets**, which a map on them hands out as its own
+## (`WorldMap.ground_rule()`).
+func ground_rule() -> GroundRule:
+	return _rule
 
 # ----------------------------------------------------------------- the two directions ---
 
@@ -284,14 +293,14 @@ func with_the_streets_round(rect: Rect2i) -> Rect2i:
 	return rect.grow_individual(_up_width, _across_width, _up_width, _across_width)
 
 ## **The radius of the tightest circle a car turns on anywhere on these streets**, on the ground before the camera
-## shortens it (`UnshortenedGround`): the nearer of the two directions' lanes to its own curb, which is the circle
+## shortens it (`GroundRule.drawn()`): the nearer of the two directions' lanes to its own curb, which is the circle
 ## that fits the corner of a junction box between the lane a car leaves and the one it joins.
 func tightest_turn() -> float:
 	return minf(_lane_from_its_curb(_up), _lane_from_its_curb(_across))
 
-static func _lane_from_its_curb(street: StreetSection) -> float:
+func _lane_from_its_curb(street: StreetSection) -> float:
 	var lane := street.lane(street.road_start())
-	return UnshortenedGround.length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
+	return _rule.drawn().length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
 
 # ------------------------------------------------------------ a point across its street ---
 

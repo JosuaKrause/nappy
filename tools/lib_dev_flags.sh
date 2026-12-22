@@ -18,11 +18,38 @@ _dev_flag_table() {
         | awk 'NF==2'
 }
 
-# Prints "flag what its value may be", one per line, from dev_flags.gd's DEV_FLAG_VALUES: the flags
-# whose range `--help` prints beside their shape.
+# Prints "flag form what it is", one per line, from dev_flags.gd's DEV_FLAG_VALUES: the settings, whose
+# values have a form (`10..14x10..14`) and a line in `--help`.
 _dev_flag_values() {
     sed -n '/^## DEV_FLAG_VALUES$/,/^## END_DEV_FLAG_VALUES$/p' "$PROJECT_DIR/src/dev/dev_flags.gd" \
         | sed -e '1d' -e '$d' -e 's/^##[[:space:]]*//'
+}
+
+# Prints the form a value of $1 has to have, and nothing for a flag that is no setting.
+_dev_flag_form() {
+    _dev_flag_values | awk -v flag="$1" '$1 == flag { print $2 }'
+}
+
+# Prints what a value of $1 is, in words, and nothing for a flag that is no setting.
+_dev_flag_note() {
+    _dev_flag_values | awk -v flag="$1" '$1 == flag { $1 = ""; $2 = ""; sub(/^ +/, ""); print }'
+}
+
+# Whether the value $1 has the form $2: as many numbers, parted by the same x or comma, each from its own
+# least to its own most, and whole where both of those are. What else a value owes (an even number, a
+# block that holds its houses) is the game's to refuse.
+_has_the_form() {
+    awk -v value="$1" -v form="$2" 'BEGIN {
+        between = (form ~ /x/) ? "x" : ","
+        count = split(form, ranges, between)
+        if (split(value, numbers, between) != count) exit 1
+        for (i = 1; i <= count; i++) {
+            split(ranges[i], ends, /[.][.]/)
+            written = ((ends[1] ends[2]) ~ /[.]/) ? "^[0-9]*[.]?[0-9]+$" : "^[0-9]+$"
+            if (numbers[i] !~ written) exit 1
+            if (numbers[i] + 0 < ends[1] + 0 || numbers[i] + 0 > ends[2] + 0) exit 1
+        }
+    }'
 }
 
 # Loud failure if the table cannot be found at all -- a renamed marker must not silently make
@@ -62,7 +89,7 @@ dev_flag_usage_lines() {
         case "$suffix" in
             *\**) args+=" (repeatable)" ;;
         esac
-        note="$(_dev_flag_values | awk -v flag="$name" '$1 == flag { $1 = ""; print }')"
+        note="$(_dev_flag_note "$name")"
         printf '  %s%s%s\n' "$name" "$args" "${note:+   $note}"
     done < <(_dev_flag_table)
 }
@@ -108,10 +135,15 @@ validate_dev_flags() {
         i=$(( i + 1 ))
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
-        local consumed=0
+        local consumed=0 form
+        form="$(_dev_flag_form "$tok")"
         while (( consumed < required )); do
             if (( i >= n )); then
                 echo "$tok is missing its value" >&2
+                return 1
+            fi
+            if [[ -n "$form" ]] && ! _has_the_form "${args[$i]}" "$form"; then
+                echo "$tok ${args[$i]} is refused. It takes $(_dev_flag_note "$tok")" >&2
                 return 1
             fi
             i=$(( i + 1 ))

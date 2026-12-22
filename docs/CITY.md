@@ -86,10 +86,10 @@ tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 ```
 
 - **A choice no city can be laid out on is refused in one line**, before a city is made (`CitySizes.refusal()`): a
-  number outside its range, a sidewalk so wide
+  number outside its range (which `tools/run.sh` refuses before the game starts), a sidewalk so wide
   that a parked van no longer shuts it, a road whose px its tiles cannot share out alike, buildings too deep for the
   block. The game then ends; a page, which cannot end itself, says so in the readout and plays the game's sizes.
-- **What is set is shown** in the developer readout, a line each, and in the second line of the run log. A run with any
+- **What is set is shown** in the developer readout, a line each, and in the second line of the run log, where it is not the game's own. A run with any
   of them neither reads nor writes the player's save.
 - **A scene recipe is written for the game's sizes** and is refused with others.
 - **A road's tiles follow its width**: as many as the game's where they can share the px out, else the fewest that can.
@@ -103,8 +103,9 @@ tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 One object holds them, **`CitySizes`** (`src/city/city_sizes.gd`): `RunConfig.city_sizes()` answers the run's own, `main`
 makes the run's one `StreetLattice` of them and hands it on, and a reader asks the lattice or, for what is no street's,
 its `sizes()`. A new size of the city is one more part of it: its default in `Tuning`, its name in
-`CitySizes.SETTINGS`, its range in `refusal()` and its lines in `DevFlags`' two tables. `SETTINGS` is the one list of the
-names: the command line and the page are read by it, and a page that names any of them is kept from the player's save by it.
+`CitySizes.SETTINGS`, its range in `refusal()` and its lines in `DevFlags`' two tables. The command line and the page are read by
+those names, and a page that names any of them is kept from the player's save by them, together with the one setting that is no
+size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on").
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
@@ -2832,11 +2833,19 @@ throughout, because each car's own lane was legal.
 - **A car that cannot stop is counted as already in the box** rather than asked to brake, so nobody
   is waved in on top of it. That is the zebra's commit rule applied to a box.
 - **Nothing enters a box it cannot leave.** A car whose own queue has no room beyond the junction
-  waits short of it. Without this one rule a single backed-up queue takes the streets either side
-  of it with it.
-- **Nearest first, then right before left.** Distance alone leaves a symmetric arrival undecided;
-  right-before-left alone deadlocks four cars in a ring. In that order there is exactly one winner
-  per box per frame, and a light overrides the whole negotiation where there is one.
+  for the whole of it, its tail included, waits short of it. A car ahead that still rolls counts as
+  room only as far as it goes in one headway or while it eases to a stand, whichever is less. Without
+  this one rule a single backed-up queue takes the streets either side of it with it. **A car that
+  re-enters the crowd is asked the same**: it is not put into a box behind a queue, nor across a car
+  the box has just been given to, but comes in where it can still stop at the line, and never
+  further on than where it was first put, out of her view at the edge of the crowd's field. **A car
+  that turns in the box is not**: it is asked for room where its turn ends, inside the box, so one that
+  turns into a full street stands in the box until the queue there moves.
+- **Of the cars that can go, nearest first, then right before left.** Distance alone leaves a
+  symmetric arrival undecided; right-before-left alone deadlocks four cars in a ring. In that order
+  there is at most one winner per box per frame, and a light overrides the whole negotiation where
+  there is one. A car waiting at its line for room beyond the box is no winner, so the crossing
+  street does not wait for it.
 
 A collision stays possible because the commit rule is deliberate, and when it happens it
 **startles the cars it happened to** — loud where it happened, composing by addition like every

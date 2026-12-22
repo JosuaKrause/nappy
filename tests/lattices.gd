@@ -11,6 +11,10 @@ static func game() -> StreetLattice:
 		_game = StreetLattice.new(CitySizes.of_the_game())
 	return _game
 
+## The streets and blocks of `lattice`, the game's where none is named, played by the ground rule `rule`.
+static func under(rule: GroundRule, lattice: StreetLattice = null) -> StreetLattice:
+	return StreetLattice.new((lattice if lattice != null else game()).sizes(), rule)
+
 ## **A lattice of square blocks and streets counted in tiles**: a block's side, one sidewalk, the road of a street
 ## running across the screen and of one running up it, and then in px the sidewalk and the road of one running across
 ## and of one running up, each left out (`0`) where its tiles are 32 px. A building's rows and a court's archways are the

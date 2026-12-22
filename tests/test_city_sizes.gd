@@ -9,13 +9,12 @@ func run(t: TestRunner) -> void:
 	_test_a_choice_no_city_stands_on_is_refused(t)
 	_test_every_width_of_the_range_has_tiles_that_share_it(t)
 	_test_the_words_say_the_sizes_back(t)
-	_test_the_help_says_the_ranges(t)
 
 func _test_a_setting_changes_its_own_size_and_no_other(t: TestRunner) -> void:
 	var game := CitySizes.of_the_game()
-	t.check(CitySizes.read({}).are_the_games() and game.refusal() == "", "no setting is the game's sizes, which are no refusal")
+	t.check(CitySizes.read({}).words() == game.words() and game.refusal() == "", "no setting is the game's sizes, which are no refusal")
 	var deep := CitySizes.read({"block": "10x13"})
-	t.check(deep.block() == Vector2i(10, 13) and not deep.are_the_games(), "a block of 10x13 is 10 wide and 13 deep")
+	t.check(deep.block() == Vector2i(10, 13), "a block of 10x13 is 10 wide and 13 deep")
 	t.check(deep.words() == game.words().replace("block 10x10", "block 10x13"), "and the block is all it changes")
 	var both := CitySizes.read({"tile": "28x48", "streets-up": "64,160", "streets-across": "96,128",
 			"house-rows": "4", "archways": "2"})
@@ -66,24 +65,3 @@ func _test_the_words_say_the_sizes_back(t: TestRunner) -> void:
 		asked[part.get_slice(" ", 0)] = part.get_slice(" ", 1)
 	t.check(CitySizes.read(asked).words() == sizes.words() and asked.size() == CitySizes.SETTINGS.size(),
 			"the line the log and the readout show can be given back as flags: %s" % sizes.words())
-
-## `tools/run.sh --help` prints a line for each setting out of `DevFlags`' own comment, whose numbers are these ranges.
-func _test_the_help_says_the_ranges(t: TestRunner) -> void:
-	var source := FileAccess.get_file_as_string("res://src/dev/dev_flags.gd")
-	var help := source.get_slice("## DEV_FLAG_VALUES\n", 1).get_slice("## END_DEV_FLAG_VALUES", 0)
-	var says := {
-		"block": ["%d to %d" % [CitySizes.BLOCK_TILES.x, CitySizes.BLOCK_TILES.y]],
-		"tile": ["%d to %d" % [CitySizes.TILE_PX.x, CitySizes.TILE_PX.y]],
-		"streets-up": ["%d to %d" % [CitySizes.SIDEWALK_PX.x, CitySizes.SIDEWALK_PX.y],
-				"%d to %d" % [CitySizes.ROAD_PX.x, CitySizes.ROAD_PX.y]],
-		"streets-across": [], "house-rows": [str(CitySizes.HOUSE_ROWS.x), str(CitySizes.HOUSE_ROWS.y)],
-		"archways": [str(CitySizes.ARCHWAYS.x), str(CitySizes.ARCHWAYS.y)],
-	}
-	for setting: String in CitySizes.SETTINGS:
-		var line := ""
-		for candidate in help.split("\n"):
-			if candidate.contains("--%s " % setting):
-				line = candidate
-		var numbers: Array = says[setting]
-		t.check(line != "" and numbers.all(func(number: String) -> bool: return line.contains(number)),
-				"--help says what --%s takes: '%s'" % [setting, line])

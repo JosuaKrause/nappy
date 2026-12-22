@@ -250,6 +250,20 @@ const MIN_BUILDING_ROWS := 2
 const CITY_BLOCKS := Vector2i(11, 11)
 
 
+# ------------------------------------------------------------- up the screen ---
+# **How a length running up the screen counts beside one running across it**: `GroundRule` is the one reader, and
+# everything else asks the rule its map hands out. A run may be given the first two by flag
+# (`RunConfig.ground_rule()`, `--up-the-screen`).
+
+## How fast whatever moves by the rule goes up and down the screen beside sideways. At 1 it goes as fast.
+const SPEEDS_UP_THE_SCREEN := 1.0
+## How far a reach goes up and down the screen beside sideways. At 1 it goes as far.
+const DISTANCES_UP_THE_SCREEN := 1.0
+## How much of its length ground running up the screen shows in the cars' pictures: the sine of the 40 degrees their
+## camera looks down. It is what the pictures are rendered from and no dial.
+const PICTURES_UP_THE_SCREEN := 0.643
+
+
 # ------------------------------------------------------------- street trees ---
 # How rare a street tree is, in four numbers. **Trees read like obstacles** — *(2026-09-12, the
 # player: "trees read like obstacles (they add noise) so it makes detecting actual obstacles

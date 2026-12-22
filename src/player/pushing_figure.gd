@@ -61,7 +61,7 @@ var _step_rate := Vector2.ONE
 ## How far into the cycle of two steps the parent is, 0 to 1. The walk and the run begin on the same
 ## foot, so going from one to the other keeps the step.
 var _step := 0.0
-## The share of a cycle the last tick took them on by, and the ground a whole one covers the way they went.
+## The share of a cycle the last tick took them on by, and how far, as seen, a whole one takes them the way they went.
 var _stepped := 0.0
 var _cycle_ahead := Vector2.ZERO
 ## How far into the cycle the walk is in the frame that is drawn: `_step`, or between the last tick's and it.
@@ -86,18 +86,20 @@ func restart() -> void:
 	_shown = 0.0
 	_rolled = 0.0
 
-## Moves the two on by `moved` px of ground in one tick, at a run when `runs`. **Whether they run is
+## Moves the two on by `moved`, the way they are seen to go in one tick, at a run when `runs`. They step and roll
+## by the ground that covers (`travel`, `GroundRule.travel()`), as quickly up the screen as across it, and are drawn off
+## their own place by px as seen (`off_their_ground()`). **Whether they run is
 ## `Stroller`'s answer** (`Stroller.run_excess_ratio()`), here and wherever a method takes `runs`, and never
 ## worked out here from a speed: so the running pictures show wherever running costs, and a walk, at a
 ## slant too, always shows the walk's, each on its own ground.
-func cover(moved: Vector2, runs: bool) -> void:
+func cover(moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:
 	var paced := moved if runs else moved * _step_rate
-	_stepped = paced.length() / (_run if runs else _walk).ground()
+	_stepped = travel.length(paced) / (_run if runs else _walk).ground()
 	if _stepped > 0.0:
 		_cycle_ahead = moved / _stepped
 	_step = fposmod(_step + _stepped, 1.0)
 	_shown = _step
-	_rolled = fposmod(_rolled + moved.length(), RollingWheels.CYCLE)
+	_rolled = fposmod(_rolled + travel.length(moved), RollingWheels.CYCLE)
 
 ## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.

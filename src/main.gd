@@ -183,9 +183,6 @@ var _opening_shot: OpeningShot
 ## The morning fade from the title to the park (`MorningFade`) while the title is going to black;
 ## null before and after, when the fade only draws.
 var _morning_fade: MorningFade
-## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
-## world (`EventManager.keep_live_within()`); empty otherwise.
-var _opening_shot_park := Rect2()
 ## Whether the window lost focus while the title went to black, the opening shot ran or her door held
 ## the start of the day, so the pause opens when play begins.
 var _focus_lost_in_the_shot := false
@@ -232,8 +229,8 @@ var _frame_records_dir := FRAME_RECORDS_DIR
 var _city_maps: Callable = CityGenerator.generate
 
 ## **How this game's streets and blocks are laid out**, made once by `configure()` of the run's own sizes
-## (`RunConfig.city_sizes()`) and handed to everything that asks: the maps this boot's cities are built on and the
-## rows of the catalogue.
+## (`RunConfig.city_sizes()`) under its ground rule (`RunConfig.ground_rule()`) and handed to everything that asks: the
+## maps this boot's cities are built on and the rows of the catalogue.
 var _lattice: StreetLattice = null
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
@@ -316,8 +313,9 @@ class Worlds extends DayWorldSource:
 ## recipe's boot hands it the same run with the recipe on top.
 func configure(run_config: RunConfig) -> void:
 	config = run_config
-	if _lattice == null or _lattice.sizes().words() != config.city_sizes().words():
-		_lattice = StreetLattice.new(config.city_sizes())
+	if _lattice == null or _lattice.sizes().words() != config.city_sizes().words() \
+			or not _lattice.ground_rule().same_as(config.ground_rule()):
+		_lattice = StreetLattice.new(config.city_sizes(), config.ground_rule())
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
@@ -374,7 +372,7 @@ func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
 func _ready() -> void:
-	if config.city_sizes_refusal() != "" and _refuse_the_city_sizes():
+	if config.settings_refusal() != "" and _refuse_the_settings():
 		return
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
@@ -1166,6 +1164,7 @@ func _build_the_escape_building() -> void:
 	add_child(_interior)
 	_pauses_with_the_game(_interior)
 	_interior.build()
+	_interior.map().use_ground_rule(config.ground_rule())
 	_interior.exit_requested.connect(_day.reach_the_exit)
 
 	_player = _make_player()
@@ -1567,11 +1566,10 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
 ## when the view comes back and none stands in it from when it comes into view
 ## (`Crowd.hold_new_cars_in()`); the whole city's hold takes over at the hand-over
-## (`_on_opening_shot_finished()`, then the car-free start's own). The park's squirrels are held in
-## the world for the shot's length (`EventManager.keep_live_within()`). A fresh run's shot is put up
-## under the morning fade (`_fade_from_the_title_to_the_park()`). The walking
-## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
-## is paused.
+## (`_on_opening_shot_finished()`, then the car-free start's own). What the day has on the way stands in the
+## picture as the camera passes, for show, and the day is not touched by it (`EventManager.show_along()`). A
+## fresh run's shot is put up under the morning fade (`_fade_from_the_title_to_the_park()`). The walking line
+## said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree is paused.
 ## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
 ## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
 ## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
@@ -1611,14 +1609,11 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
-	# The park's squirrels sit in it from the shot's first frame, held in the world until the
-	# hand-over (`_on_opening_shot_finished()`): the park is in view only during the shot, and her own
-	# distance would leave them out of the world while it shows.
+	# What the day has on the way stands there as the camera passes, the park's squirrels from the first
+	# frame, until the hand-over (`_on_opening_shot_finished()`): her own distance leaves it out of the world.
 	var events := _event_source()
 	if events:
-		_opening_shot_park = _city.map().tile_rect_to_world(
-				ClosurePlanner.calm_area_rect(_city.map(), route.park_block()))
-		events.keep_live_within("squirrels", _opening_shot_park)
+		events.show_along(line, shot.camera_point_in)
 
 ## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
 ## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
@@ -1630,11 +1625,10 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	if _opening_shot == shot:
 		_opening_shot = null
 	var events := _event_source()
-	if events and _opening_shot_park.has_area():
-		# Streaming is by her again: the group goes out of the world once she is beyond its radius,
-		# out of her view.
-		events.let_go_of_within("squirrels", _opening_shot_park)
-	_opening_shot_park = Rect2()
+	if events:
+		# What stood for the shot alone goes, all of it out of the view that is hers again; what stands
+		# round her door is the day's own and stays.
+		events.show_no_more()
 	_player.camera().reset_smoothing()
 	# The whole city's hold takes over the patch's before play begins: the cars out of sight are
 	# parked, the ones in view drive on and leave, and none comes in, as the car-free start holds
@@ -3049,11 +3043,11 @@ func _end_with(code: int) -> void:
 		return
 	get_tree().quit(code)
 
-## Says in one line why the sizes asked for lay out no city, before one is made, and ends the game, which it answers.
-## Where the game cannot end itself (a page) it says so and goes on with the game's own sizes, which the readout
-## names as such.
-func _refuse_the_city_sizes() -> bool:
-	print("[Main] no city on these sizes: %s" % config.city_sizes_refusal())
+## Says in one line why the run is not started on the settings asked for, before anything is built, and ends the game,
+## which it answers. Where the game cannot end itself (a page) it says so and goes on with the game's own, which the
+## readout names as such.
+func _refuse_the_settings() -> bool:
+	print("[Main] settings refused: %s" % config.settings_refusal())
 	if not QuitOption.available(config):
 		return false
 	_end_with(1)

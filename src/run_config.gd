@@ -97,9 +97,11 @@ var _spawn_target := ""
 var _meters_override := Vector2(-1.0, -1.0)
 ## `--chargers`' warning and radius factor, or `(-1, -1)`; see `charger_timing()`.
 var _charger_timing_override := Vector2(-1.0, -1.0)
-## The sizes the run's city is laid out by, and why the ones asked for were refused (`""` where they were not).
+## The sizes the run's city is laid out by and how a length up the screen counts beside one across it, and why the ones
+## asked for are not the run's (`""` where they are, or none were).
 var _city_sizes: CitySizes = null
-var _city_sizes_refusal := ""
+var _ground_rule: GroundRule = null
+var _settings_refusal := ""
 var _forced_row := ""
 var _forced_interval := 0.0
 var _pelican := false
@@ -213,7 +215,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._spawn_target = flags.spawn_target()
 	config._meters_override = flags.meters_override()
 	config._charger_timing_override = flags.charger_timing_override()
-	config._take_the_city_sizes(CitySizes.read(flags.city_sizes_asked()), flags.recipe_path())
+	config._take_the_settings(flags.settings_asked(), flags.recipe_path())
 	config._forced_row = flags.forced_row()
 	config._forced_interval = flags.forced_interval()
 	config._pelican = flags.pelican()
@@ -388,22 +390,48 @@ func charger_timing() -> ChargerTiming:
 		return EventCatalogue.shipped_charger_timing()
 	return ChargerTiming.of(_charger_timing_override.x, _charger_timing_override.y)
 
+# The settings a run may be started on in place of the game's own (`DevFlags.settings_asked()`), each a flag or the same
+# word in the page's address. Refused in one place: where any of them is, all of them are the game's.
+
 ## **The sizes this run's city is laid out by** (`--block`, `--tile`, `--streets-up`, `--streets-across`,
-## `--house-rows`, `--archways`, or the same words in the page's address), each one not given the game's own. The
-## game's altogether where what was asked for is refused (`city_sizes_refusal()`). `main` builds the run's lattice of
-## them, which everything else is handed.
+## `--house-rows`, `--archways`), each one not given the game's own. `main` builds the run's lattice of them, which
+## everything else is handed.
 func city_sizes() -> CitySizes:
 	return _city_sizes
 
-## Why the sizes asked for are not the run's, in one line, or `""` where they are.
-func city_sizes_refusal() -> String:
-	return _city_sizes_refusal
+## **How a length up the screen counts beside one across it in this run** (`--up-the-screen`), or the shipped rule. `main`
+## builds the run's lattice with it and hands it to the building's map, and whoever moves asks the map it is on.
+func ground_rule() -> GroundRule:
+	return _ground_rule
 
-func _take_the_city_sizes(asked: CitySizes, recipe: String) -> void:
-	_city_sizes_refusal = asked.refusal()
-	if _city_sizes_refusal == "" and recipe != "" and not asked.are_the_games():
-		_city_sizes_refusal = "a scene recipe is written for the game's own sizes, not for %s" % asked.words()
-	_city_sizes = asked if _city_sizes_refusal == "" else CitySizes.of_the_game()
+## Why the settings asked for are not the run's, in one line, or `""` where they are.
+func settings_refusal() -> String:
+	return _settings_refusal
+
+## Each setting the run is not on the game's own of, in the words its flag takes, for the readout and the run log: none
+## where it is on the game's own altogether.
+func settings_in_words() -> Array[String]:
+	var games := CitySizes.of_the_game().words().split("  ")
+	var words: Array[String] = []
+	for size in _city_sizes.words().split("  "):
+		if size not in games:
+			words.append(size)
+	if not _ground_rule.same_as(GroundRule.shipped()):
+		words.append("up-the-screen %s" % _ground_rule.words())
+	return words
+
+## A scene recipe is played on the game's own settings alone: its places are written for the game's sizes and its walk in
+## seconds and headings (`WalkPlan`), which end elsewhere where she goes up the screen at another speed.
+func _take_the_settings(asked: Dictionary, recipe: String) -> void:
+	_city_sizes = CitySizes.read(asked)
+	_ground_rule = GroundRule.read(asked)
+	_settings_refusal = _city_sizes.refusal() if _city_sizes.refusal() != "" else _ground_rule.refusal()
+	if _settings_refusal == "" and recipe != "" and not settings_in_words().is_empty():
+		_settings_refusal = "a scene recipe is written for the game's own settings, not for %s" \
+				% "  ".join(settings_in_words())
+	if _settings_refusal != "":
+		_city_sizes = CitySizes.of_the_game()
+		_ground_rule = GroundRule.shipped()
 
 ## The row `--force` sends, or `""`.
 func forced_row() -> String:

@@ -599,6 +599,15 @@ assert_exit "shot.sh ... --overview -- (late separator)" nonzero ./tools/shot.sh
 # once each here since lib_dev_flags.sh's own arity handling already has a focused smoke test in
 # its validate_dev_flags() cases; this only proves the two callers actually wired it in.
 assert_exit "run.sh --seed (missing value)"  nonzero ./tools/run.sh --seed
+# A setting's value (dev_flags.gd's DEV_FLAG_VALUES) is refused before Godot starts where it has another form.
+assert_exit "run.sh --up-the-screen (missing value)"   nonzero ./tools/run.sh --up-the-screen 0.643
+assert_exit "run.sh --up-the-screen (under its range)" nonzero ./tools/run.sh --up-the-screen 0.39 1
+assert_exit "run.sh --up-the-screen (over its range)"  nonzero ./tools/run.sh --up-the-screen 1 1.01
+assert_exit "run.sh --up-the-screen (no number)"       nonzero ./tools/run.sh --up-the-screen 1 fast
+assert_exit "run.sh --block (under its range)"         nonzero ./tools/run.sh --block 9x13
+assert_exit "run.sh --block (one number)"              nonzero ./tools/run.sh --block 13
+assert_exit "run.sh --block (no whole number)"         nonzero ./tools/run.sh --block 10x12.5
+assert_exit "run.sh --streets-up (over its range)"     nonzero ./tools/run.sh --streets-up 80,210
 assert_exit "shot.sh --meters (missing values)" nonzero ./tools/shot.sh "$work_dir/shot-out2.png" 1 --meters 3
 
 # -------------------------------------------- --route + --screenshot: refused, not raced ---
@@ -1194,7 +1203,7 @@ check_that "new-name.sh offline says so and draws from its own tree" \
 cp "$root/tools/lint.sh" "$root/tools/check_citations.py" "$root/tools/check_test_paths.py" "$root/tools/check_doc_paths.py" \
     "$root/tools/check_queue_layout.py" "$root/tools/check_evidence_folders.py" "$root/tools/check_local_paths.py" \
     "$root/tools/check_closure_writers.py" "$root/tools/check_lattice_readers.py" \
-    "$root/tools/check_tile_arithmetic.py" "$names_repo/tools/"
+    "$root/tools/check_tile_arithmetic.py" "$root/tools/check_ground_lengths.py" "$names_repo/tools/"
 lint_in_names_repo() {
     (cd "$names_repo" && ./tools/lint.sh "$@" >/dev/null 2>&1)
 }

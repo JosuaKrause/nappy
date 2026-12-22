@@ -58,7 +58,7 @@ func run(t: TestRunner) -> void:
 
 	await _test_focus_loss_never_charges_a_nerve_and_writes_nothing(t)
 	await _test_a_fresh_boot_writes_nothing_until_the_title_is_dismissed(t)
-	await _test_a_page_that_names_a_size_of_the_city_leaves_the_save_alone(t)
+	await _test_a_page_that_names_a_setting_leaves_the_save_alone(t)
 	await _test_a_restart_clears_the_save_in_the_log_it_abandons(t)
 	await _test_the_save_outlives_a_reload_under_the_sitting(t)
 	await _test_a_game_closed_between_days_writes_nothing_at_opening(t)
@@ -282,12 +282,12 @@ func _test_a_fresh_boot_writes_nothing_until_the_title_is_dismissed(t: TestRunne
 	_shut(t, main)
 	_save.clear()
 
-## **A release page opened on any one of the city's sizes neither resumes the player's save nor writes over it**
-## (`CitySizes.SETTINGS`, each by itself, so one the page reads and the save does not know of fails here): the save is
+## **A release page opened on any one of the settings a run is started on neither resumes the player's save nor writes over
+## it** (`DevFlags.settings_asked()`, each by itself, so one the page reads and the save does not know of fails here): the save is
 ## there, a day 5, and the page's run begins on day 1 beside it and engages its day with the file as it was. Each is
-## asked for at the game's own size, since naming it is what counts; the page that names none is the last case, which
+## asked for as the game has it, since naming it is what counts; the page that names none is the last case, which
 ## resumes the same file, so the check can fail.
-func _test_a_page_that_names_a_size_of_the_city_leaves_the_save_alone(t: TestRunner) -> void:
+func _test_a_page_that_names_a_setting_leaves_the_save_alone(t: TestRunner) -> void:
 	_begin()
 	var closed := RunState.new()
 	closed.start_run(_SEED)
@@ -297,7 +297,8 @@ func _test_a_page_that_names_a_size_of_the_city_leaves_the_save_alone(t: TestRun
 	var own := {}
 	for part in CitySizes.of_the_game().words().split("  "):
 		own[part.get_slice(" ", 0)] = part.get_slice(" ", 1)
-	for setting: String in CitySizes.SETTINGS.keys() + [""]:
+	own[GroundRule.SETTINGS.keys()[0]] = GroundRule.shipped().words().replace(" ", ",")
+	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys() + [""]:
 		var named := "&%s=%s" % [setting, own.get(setting)] if setting != "" else ""
 		var query := "?debug=1&seed=%d%s" % [_SEED, named]
 		var run := RunState.new()

@@ -97,6 +97,7 @@ FILES: dict[str, str] = {
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
     "src/sprites.gd": "world",
+    "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
@@ -214,6 +215,9 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerStrategy._walker_today": "a constant mover",
     "WalkerStrategy._soft_sealed_today": "a constant mover",
     "WalkerStrategy._bodies_today": "a constant mover",
+    "WalkerFigure._bodies": "picture names made from constants, never written",
+    "WalkerFigure._trims": "picture names made from constants, never written",
+    "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",

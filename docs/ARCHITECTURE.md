@@ -265,7 +265,7 @@ src/
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
 	walker_look.gd        a walker's picture: its sector, and the frame of its walk
-	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
+	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
 	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll,
@@ -280,7 +280,7 @@ src/
 	crowd_timing.gd       the sink the crowd charges its time and draws to; the null sink here,
 	                      `FrameRecordTiming` feeds the record
 	lane_strategy.gd      the questions the mover asks its kind, with the neutral answers
-	walker_strategy.gd    a walker's rules: footways, sidesteps, corners, checkpoint huts
+	walker_strategy.gd    a walker's rules: footways, sidesteps, corners, a precinct's end, checkpoint huts
 	car_strategy.gd       a car's rules: give-way, planned turns, the spine's tunnel and bridge
 	crowd_lanes.gd        the lane geometry of the street grid
 	crowd_field.gd        the box around the player the crowd is simulated in
@@ -597,6 +597,8 @@ src/
 	  set_off_watch.gd      the places that set a row off, the masked man's on the escape's stairs and
 	                         the escape city's explosions: its warning put up as she reaches its
 	                         place, and it brought in there after it, out of her sight
+	  shot_events.gd        the day's events where the opening shot's camera is and she is not: figures
+	                        for show, of plans it only reads
 	  events_ahead.gd       what the director puts in front of her while she walks: sited on her
 	                         way, owed ahead, the men a vehicle lets out, the poster tear's pursuer,
 	                         a task's mast placed after dawn and day 13's roadblock put across a
@@ -921,7 +923,8 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
-  unshortened_ground.gd   the ground before the camera shortens it up the screen, where a car's turn is a circle
+  ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
+  unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1089,10 +1092,18 @@ flags": "on the published site behind debug=1 we'd want some of the debug flags 
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
 `?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`, `?daylength=`,
-`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, the city's sizes (`?block=`, `?tile=`, `?streets-up=`,
-`?streets-across=`, `?house-rows=`, `?archways=`) and `?dpr=<x>` each read it; the frame record is the one of them that hands
-over a file, through the browser's download when its page button is tapped. The sizes' names are `CitySizes.SETTINGS`,
-which the page is read by and the save is kept from alike, so a new one is in both.
+`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, the settings a run is
+started on (the city's sizes, `?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=` and `?archways=`, and
+`?up-the-screen=`) and `?dpr=<x>` each read it; the frame record is the one of them that hands
+over a file, through the browser's download when its page button is tapped.
+
+**A setting a run is started on is read, refused, shown and kept from the save in one way, whatever it sets.** The object it
+belongs to names it (`CitySizes.SETTINGS`, `GroundRule.SETTINGS`), `DevFlags._settings()` is the one list of them, which the
+command line and the page are read by and the save is kept from alike, and `RunConfig` hands out what was made of
+them: one that is refused, or any but the game's own under a scene recipe, leaves every one of them the game's
+(`settings_refusal()`), and `main` ends the game on it before anything is built. The readout and the run log name the ones
+that are not the game's (`settings_in_words()`). `DevFlags`' `DEV_FLAG_VALUES` has a line for each, which
+the shell tools refuse a value by and print in `--help`.
 `--seed` past a positive integer, `--spawn`, `--follow`, `--overview`, `--zoom` and anything that
 drives input, takes a picture or writes a file — the frame record's download aside — stay behind
 the debug build alone, with no release-page door at all. `GameSave._uses_save()` refuses the
@@ -1484,6 +1495,15 @@ the `StreetLattice` joins the two (`StreetLattice.grid()`) and `WorldMap.grid()`
 `Tuning.TILE_SIZE` px on a map with no streets. A reader asks `world_to_tile()`, `tile_to_world()` or the grid, and none
 divides a place by the tile's size or multiplies a tile's number by it (`tools/check_tile_arithmetic.py`); what a body
 closes (`GroundShape.tiles_under()`) is asked of the grid it is handed.
+
+**How a length up the screen counts beside one across it is one object's, `GroundRule`** (`src/ground_rule.gd`, data
+layer): made once from the run's configuration (`RunConfig.ground_rule()`, `--up-the-screen`), held by the
+`StreetLattice` the composition root builds and handed out by the map (`WorldMap.ground_rule()`; the building's map,
+which has no streets, is handed it by `main`). A reader names what its length is of, `travel()` for what a mover
+covers, `reach()` for how far a reach goes and `drawn()` for a shape that matches a picture, and asks the `UnshortenedGround`
+it gets. `Stroller`, `WalkPlan` and `EventDirector.is_under_way()` ask the first and `CarTurn` the third; every other length under `src/` is a vector's own, and
+`tools/check_ground_lengths.py` lists each file that still has to ask, with its step, and each length that stays the
+screen's, with its reason.
 
 **The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
 (`src/city/fixture.gd`, data layer) for each, the street trees and the crossings' lamps (a precinct's posts are in the map's own record

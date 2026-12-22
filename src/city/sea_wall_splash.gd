@@ -35,7 +35,8 @@ func _init() -> void:
 ## to draw once (`Main`): they are first needed as she walks toward the shore, where compiling them stops the game.
 static func warm_materials() -> Array[ShaderMaterial]:
 	var warm: Array[ShaderMaterial] = []
-	for shader: Shader in [SPLASH_SHADER, SeaWallWater.RISEN_SHADER, SeaWallWater.EDGE_SHADER, SeaWallWater.NOW_SHADER]:
+	for shader: Shader in [SPLASH_SHADER, SeaWallWater.RISEN_SHADER, SeaWallWater.NOW_SHADER,
+			SeaWallWater.TOUCH_SHADER, SeaWallWater.MARK_SHADER]:
 		var drawing := ShaderMaterial.new()
 		drawing.shader = shader
 		warm.append(drawing)

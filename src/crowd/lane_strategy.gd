@@ -191,8 +191,9 @@ func paced(speed: float) -> float:
 func paced_velocity(moving: Vector2) -> Vector2:
 	return moving
 
-## This kind's own part of a frame after the lane step and before the look-ahead.
-func after_the_step(_delta: float) -> void:
+## This kind's own part of a frame after the lane step and before the look-ahead. `covered` is the ground the
+## step took the body over, as it was committed: nothing for one held where it stands.
+func after_the_step(_covered: Vector2) -> void:
 	pass
 
 ## Told when the look-ahead starts a fresh scan from `here`.
@@ -315,7 +316,8 @@ func is_held_at_a_door() -> bool:
 func enter_at_an_end(_along_tile: int) -> bool:
 	return false
 
-## Moves a fresh entry behind whatever already stands in its lane, for a kind that queues.
+## Moves a fresh entry that has no room where it was put behind whatever already stands in its lane, short of a
+## junction box it could not leave, for a kind that queues.
 func join_the_back_of_the_queue() -> void:
 	pass
 
@@ -332,6 +334,7 @@ func hold_the_box_here() -> void:
 func is_clear_of_crossing_traffic() -> bool:
 	return true
 
-## Whether this agent stands in a piece of its own lane nobody else is in.
+## Whether this agent stands in a piece of its own lane nobody else is in, and could leave the junction box it
+## stands in.
 func has_room_here() -> bool:
 	return true

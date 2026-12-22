@@ -387,6 +387,19 @@ This makes the walk home a real second act rather than a victory lap.
 | Friction (deceleration) | `900 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
+**Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting of
+the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
+(`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
+slower up and down the screen than across it, at 0.643 of it 59 px a second beside 92, while she covers as much ground,
+takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
+Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. Nothing
+measures by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`). Both ship at 1, where a px up the screen is a px
+across it.
+
+**What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
+ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 77 px a second). A finger is
+turned to the ground before it presses (`Stroller.press_for()`), so she goes exactly where a tap or the joystick points.
+
 Controls: arrow keys or WASD to walk, hold **Shift** to run, **Esc** to pause. There is no
 interact key — touching a resistance chalk mark or a task's own contact is what completes it. The
 keyboard is a device rather than a scheme and works this way regardless of what a pointer does. A
@@ -574,7 +587,7 @@ empty street.
   its centre, so one that walks into its side or tail is overlapped. **A car in the middle of a turn
   stands for nobody**: it drives its arc through a figure crossing the junction. **And a car that can still stop does not drive into a junction box it would
   have to stand in**: a figure in its lane beyond the box, moving or standing, holds it at the line,
-  as a stopped car beyond the box does. Two cars are not held: one already within its braking distance
+  as a car standing beyond the box does where it leaves no room for the whole of the next one. Two cars are not held: one already within its braking distance
   of the box, which counts as in it, and one already inside the box when a figure comes into its lane,
   which stands there for as long as the figure stands. A car that stands for a figure is a stopped car to the strike,
   the horn and the queue behind it. No figure waits on the crowd (the one thing an event asks of it, a walker
@@ -714,7 +727,7 @@ so its position and its heading are continuous the whole way round, and it lands
 of the lane it was turning into rather than steering across to it afterwards.
 
 **The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
-up the screen at 0.643 of its length (`UnshortenedGround`), so a turn is drawn as a circle a little
+up the screen at 0.643 of its length (`GroundRule.drawn()`, no setting), so a turn is drawn as a circle a little
 flattened, and a car slows on the screen as it swings up it while its wheels keep their pace. The slowing is not
 gradual at the ends of an arc that meets a street running up the screen: a car is seen at 0.643 of its pace
 heading up the screen in the arc and at its whole pace in the street, so the speed seen steps between the two in
@@ -929,9 +942,14 @@ once it is past — the same sidestep a bump gives it, aimed at a lane rather th
 Only a body that takes **every** lane of one footway at the same point along the street shuts that
 footway, and then the walker walks up to it and about-faces in front of it — with the other footway
 and the carriageway still open, which is the whole difference between a body and a seal.
-A precinct is one footway six lanes wide: a body in some of its lanes is stepped round, and whatever
-leaves no way past, one body across all six lanes or several in neighbouring rows that no lane runs
-through, is a wall the walker turns round in front of. A car has
+A precinct is one footway as wide as its street, a lane to every tile across it: a body in some of its
+lanes is stepped round, and whatever leaves no way past, one body across all of them or several in
+neighbouring rows that no lane runs through, is a wall the walker turns round in front of. **A walker
+leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
+before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to
+it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`), and nobody is put down on a middle lane there on
+the way out.
+A car has
 one lane per direction and the oncoming one is not an option, so a body on its own lane tile shuts
 that direction to it and it turns at the last junction; a car already past the last junction stops
 behind the body the way it stops behind a queue, and the oncoming lane keeps flowing.
@@ -1078,15 +1096,25 @@ opens it), with no flag.
   replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
   goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
   play's start (`WorldSimulation.meet_her()`).
-- **The park's squirrels sit in it from the first frame** (inbox #2088 in freckled-owl). The group
-  the `squirrels` row plans on the tutorial park's lawn (`docs/EVENTS.md`, "Ambient rows") is in the
-  world and drawn on the shot's first frame, held there for the shot's length
-  (`EventManager.keep_live_within()`, one narrow call and not a streaming focus on the shot's camera, which would
-  bring in every planned event within the stream radius of the pan), and let go of at the hand-over
-  (`let_go_of_within()`), when streaming is by her again and the group leaves the world, out of her
-  view, since the park is out of it. The events manager steps while the shot runs (the city and
-  what is under it run while the tree is paused until play begins), so the animals live as they do in
-  play: they sit and forage, and bolt if she comes within their notice, which she does not. The tutorial park has its group on every
+- **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked
+  vehicles, works, closures, stalls and people of the day's events, the lesson's own first, each at its
+  place and past its warning, as she meets it that morning. Her streaming leaves them out of the world, since
+  she is at her door, so `ShotEvents` (`EventManager.show_along()`) stands a figure of each for the shot
+  alone: what the first picture holds stands before its first frame, the park's squirrels among it (inbox
+  #2088 in freckled-owl), and the rest is met by a front that runs 1.5 seconds before the camera on the same
+  way and is stood while still out of its sight, one a tick, so nothing comes into view or goes in it. A
+  figure is taken down once the camera has left it as far behind as she leaves a streamed event.
+  **What her walk will be sent on the way is there too**: the lesson's dog walker, whom the director sends
+  and no plan of the day holds, comes down his street from its far end
+  (`EventDirector.what_the_route_will_send()`, which draws and spends nothing), and she is sent him as she
+  would have been. Where along the street he is when she meets him is her walk's to decide, and so is
+  everything her bag hands out off the route and on her walk home: none of that is in the shot.
+  **The day is not touched by it.** A plan is only read, and a unit of the day's locations that has not drawn
+  is worked out and not recorded; a figure charges nothing, notices nobody, is not in the day's live events
+  and says nothing to the run log or the counter. So she meets each new, at its place and its beginning, a
+  dog walker too. At the shot's end or a skip every figure goes, all of them out of her first picture; what
+  stands round her door is the day's own and stays, and has run since the title as the rest of the street
+  there has. The tutorial park has its group on every
   city: where it has no open grass tile three tiles in, `DawnAmbient` stands the group two tiles in
   (`SQUIRRELS_LEAST_INSET_TILES`, the nearest that still leaves the group's own ground inside the
   calm ground), which every tutorial park has, on the days the shot plays (`DaySpec.opens_on_a_shot()`)
@@ -1160,7 +1188,8 @@ The radius has one floor and it is the screen: half the viewport diagonal is the
 anything visible can be from the camera, so an agent recycled outside that is always off-camera
 when it appears, whichever way she is facing.
 
-**And a recycle never lands a car somewhere with no way out.** A junction with every arm shut is a
+**And a recycle never lands a car somewhere with no way out.** It is not put into a junction box behind a
+queue that leaves it no room past the box (docs/CITY.md, "Junctions"). A junction with every arm shut is a
 *pocket* — carriageway with no street out of it — and both the morning's placement and every
 recycle refuse a car a spot inside one, because a car cannot turn round against a barrier and one
 stopped nose-on holds the queue behind it. A car a seal goes up around while it is already standing
