@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 		_test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t, map, street)
 
 ## The corridor and the first along tile of a block of a straight run of ordinary street with a junction box
-## behind it, which the van drives out of: the van stops, her view holding it whole and her his least gap (`PursuitSpec.least_gap_beside_her()`, 141px) or more from
+## behind it, which the van drives out of: the van stops, her view holding it whole and her his least gap (`PursuitSpec.least_gap_beside_her()`, 139px) or more from
 ## where its man gets out, in the block's first tiles. `Vector2i(-1, -1)` for none.
 func _a_street_with_room(map: CityMap) -> Vector2i:
 	var length := 24

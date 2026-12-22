@@ -155,8 +155,8 @@ func _ticks_in_a_second() -> int:
 
 # ------------------------------------------------------------------ the rows ---
 
-## Every number of each is the task robber's (`robber_giving_chase`): his field, his 130px/s, his
-## 26px catch and 116px lunge, the dog's half-second badge, no telegraph, the 30s cap — and his
+## Every number of each is the task robber's (`robber_giving_chase`): his field, his 175.5px/s, his
+## 26px catch and 143px lunge, the dog's half-second badge, no telegraph, the 30s cap — and his
 ## catch that ends the day. Only the picture and the id are their own.
 func _test_the_two_rows_are_the_task_robbers_chase_in_a_uniform(t: TestRunner) -> void:
 	var robber := Shipped.rows().by_id("robber_giving_chase")

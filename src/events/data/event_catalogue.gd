@@ -761,7 +761,7 @@ func _cat_dash() -> EventDef:
 	row.lasts(2.0 * _lattice.widest_street_px() / 240.0 + 0.2)
 	# Faster than a walk, so the escape distance is the forward reach, not the plain radius:
 	# `outer radius · Field.scale(e)` at the cat's own speed (240px/s, e = 0.48, just under the
-	# eccentricity cap): 120 * 1.92 / 92 = 2.51s, plus the row's margin.
+	# eccentricity cap): 120 * 1.92 / 124.2 = 1.86s, plus the row's margin.
 	row.route(RouteSpec.at(240.0))
 	# Shared with the other things that happen *to* her rather than being the whole of the moments
 	# she is owed: the director also has the cyclist and, from day 3, the dog.
@@ -844,7 +844,7 @@ func _alley_mouse() -> EventDef:
 	# The cost table in `docs/EVENTS.md` nets every row against the *same* walking decay, so this
 	# row reads cheaper there than the cat does; the note under that table says why.
 	row.field(FieldSpec.of(21.0, 15.0, 60.0))
-	# `Tuning.required_telegraph_time(15, 60, false, 200)` is ~1.09s (outer radius · Field.scale(e)
+	# `Tuning.required_telegraph_time(15, 60, false, 200)` is ~0.81s (outer radius · Field.scale(e)
 	# at e = min(0.5, 200/500) = 0.4, scale 1.667, over WALK_SPEED); this carries a margin of the
 	# cat's shape.
 	# Comfortably past the ~0.32s the physical crossing takes at this speed over the alley's 64px
@@ -1243,7 +1243,7 @@ func _fire_truck() -> EventDef:
 ## is put down at the ground point. inner radius/outer radius (60/260) and the 2.2s telegraph
 ## keep the row's geometry inside the fairness contract (`Tuning.validate_event()`), which checks
 ## every row the same way whether or not the field emits (`(outer radius - inner radius) /
-## WALK_SPEED` = 2.17s). The `burnt_shell` scar it leaves is the
+## WALK_SPEED` = 1.61s). The `burnt_shell` scar it leaves is the
 ## building it burned, drawn burnt from the next morning on. **The finale's own fire, inside the
 ## building on the last night, is a copy of this row with a field and a body**
 ## (`building_fire()`), because in there the fire is the hazard and there is no truck to call.
@@ -1836,7 +1836,7 @@ func _food_cart() -> EventDef:
 	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
 	row.leaves_a_lane()
 	row.field(FieldSpec.of(10.0, 16.0, 38.0))
-	# Stationary and not lethal: (38 - 16) / 92 = 0.24s, and a second is generous.
+	# Stationary and not lethal: (38 - 16) / 124.2 = 0.18s, and a second is generous.
 	row.warning(WarningSpec.lasting(1.0))
 	# Under the parked van's 2.0 and the café's 4.0: a cart is a sight on a street, not its
 	# furniture.
@@ -1875,7 +1875,7 @@ func _reversing_lorry() -> EventDef:
 	row.in_the_lane(EventDef.Pavement.AGAINST_THE_BUILDING)
 	# The beeper. Steady enough to locate, slow enough to be a countdown rather than a wall.
 	row.field(FieldSpec.of(16.0, 46.0, 175.0).pulsing_every(1.6))
-	# Ends the day, stationary: (175-46)/92 * 2 = 2.80s.
+	# Ends the day, stationary: (175-46)/124.2 * 2 = 2.08s.
 	row.warning(WarningSpec.lasting(3.0))
 	# `lorry.svg` is 62px across, and 28 + her own 14 is inside the 46 that ends the day, so the
 	# metal is solid and touching it is still fatal (`EventDef.validate()` makes that arithmetic a
@@ -1927,7 +1927,7 @@ func _chatting_mother() -> EventDef:
 	row.from_day(1)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(4.5, 56.0, 70.0))
-	# (70-56)/92 = 0.15s required; it does not end the day, so no doubled margin. Generous rather than tight,
+	# (70-56)/124.2 = 0.11s required; it does not end the day, so no doubled margin. Generous rather than tight,
 	# since the ambient field is nearly nothing next to what the conversation costs.
 	row.warning(WarningSpec.lasting(1.0))
 	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32, pacing a
@@ -2387,7 +2387,7 @@ func _roadblock_draft(id: String, span: BodySpec.Span, picture: EventDef.Look) -
 ## grabbing the person and taking them in and then the van driving off?"). It is no longer a place
 ## the dawn stands on the map: the director sends it ahead of her, warned of first by its badge in the
 ## lane that drives toward her and created out of her view (`SentAhead.warned_first()`, as the
-## military convoy is), and it drives at `Tuning.CAR_SPEED`'s slowest pace, a car among the crowd's
+## military convoy is), and it drives at `Tuning.PURSUER_SPEED`, a car among the crowd's
 ## cars: solid at its own shape, lethal only as a car is, ahead of its nose to her on the carriageway,
 ## warned by the horn, giving way at zebras and red lights, never in a junction box. **It has no
 ## lethal core**: what takes her is its man's catch, and a car that drives may not end the day by being
@@ -2420,8 +2420,10 @@ func _abduction() -> EventDef:
 	row.from_day(8)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
 	row.field(FieldSpec.of(VAN_PEAK, 54.0, 250.0))
-	# At the slowest pace of the crowd's own cars, so it reads as traffic.
-	row.route(RouteSpec.at(Tuning.CAR_SPEED.x, RouteSpec.Kind.ALONG_STREET).up_to_tiles(50))
+	# As fast as whatever comes after her, so that it comes up with somebody who turned round and walks away from it,
+	# and stops for her: at a car's slowest pace it is left behind at the first light. It is among the paces of the
+	# crowd's own cars (`Tuning.CAR_SPEED`), so it reads as traffic.
+	row.route(RouteSpec.at(Tuning.PURSUER_SPEED, RouteSpec.Kind.ALONG_STREET).up_to_tiles(50))
 	row.warning(WarningSpec.lasting(VAN_TELEGRAPH))
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 2)
@@ -2448,8 +2450,8 @@ const VAN_BODY_HALF_LENGTH := 10.0
 ## no more than twice a patrol car's pass where that pass nets above zero (`docs/COSTS.md` prices the
 ## pass net of the walking decay). Measured (`tests/probes/brisk_marmot_van_cost.gd`).
 const VAN_PEAK := 9.5
-## The van's telegraph: the least `EventDef.validate()` and `Tuning.validate_event()` accept for the
-## row at this speed and field.
+## The van's telegraph, over the 3.1s `Tuning.validate_event()` asks of a row at this speed and field. The van that is
+## sent is warned of by its badge instead (`SentAhead.warned_first()`).
 const VAN_TELEGRAPH := 4.4
 
 ## **A man in an alley who is worth crossing the road for, and who comes after you if you do not.**
@@ -2568,8 +2570,8 @@ func _alley_robbery() -> EventDef:
 ## him off, including while he is still offscreen.
 ##
 ## What that leaves her, from just off screen above her (`tests/probes/m207_warning_lead.gd`'s gold
-## timing, counted from the badge): standing still he catches her at about 1.8s, walking into him at
-## about 1.3s, walking straight away at about 5.0s (about 8.9s from beside her, where the view is
+## timing, counted from the badge): standing still he catches her at about 1.6s, walking into him at
+## about 1.2s, walking straight away at about 4.2s (about 7.1s from beside her, where the view is
 ## wide); running away the moment she is warned, he gives up within a second. After the note, the man
 ## she just left also keeps shouting, and charging her, for
 ## `ResistanceDirector.NOTE_HANDOVER_LINGER_SECONDS` (2.5s) after the handover, so his field is
@@ -2860,7 +2862,7 @@ func _military_convoy() -> EventDef:
 	row.ground([GameEnums.TileType.ROAD])
 	row.field(FieldSpec.of(22.0, 76.0, 300.0))
 	# As a place the day planned, faster than a walk, so the escape distance is the forward reach:
-	# `outer radius · Field.scale(e)` at 120px/s (e = 0.24) is 395px, 4.29s, plus the row's margin.
+	# `outer radius · Field.scale(e)` at 152px/s (e = 0.304) is 431px, 3.47s, plus the row's margin.
 	# Day 13's column is this row warned first (`EventSpawner.as_warned()`): that copy's badge alone
 	# is cut to `Tuning.WARNING_ALONE_MAX`, and it is held to the flat
 	# `Tuning.OFFSCREEN_WARNING_MIN`.
@@ -2971,7 +2973,7 @@ func _firefight() -> EventDef:
 			.along_its_street())
 	row.ground([GameEnums.TileType.CROSSING, GameEnums.TileType.SQUARE])
 	row.field(FieldSpec.of(30.0, 84.0, 374.0).pulsing_every(2.5))
-	# Ends the day: (374-84)/92 * 2 = 6.3s.
+	# Ends the day: (374-84)/124.2 * 2 = 4.67s.
 	row.warning(WarningSpec.lasting(6.5))
 	# The 30px band the two gunmen are drawn across (`RankLook._draw_firefight()` stands
 	# them at 0.62 of it either side), and far inside the 84 that ends the day.

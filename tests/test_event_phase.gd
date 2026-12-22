@@ -548,7 +548,7 @@ func _test_the_rows_she_walks_up_to_pass_positively_awake(t: TestRunner) -> void
 
 ## **The loose dog stays above the dog walker**, which is the relation the player asked to be kept.
 ## *(2026-09-20: "unleashed dog still has too little influence -- needs to be more intense"; "but
-## keep things in relation to each other".)* A dog running loose at 132px/s costs more to be passed
+## keep things in relation to each other".)* A dog running loose at 164px/s costs more to be passed
 ## by than a leashed one costs to walk past. Both figures come off `M174Pass`, the same simulation
 ## `docs/COSTS.md` prints, so the two can never disagree about what a pass is.
 ##

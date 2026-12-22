@@ -6,17 +6,19 @@ extends Node
 # ---------------------------------------------------------------- movement ---
 
 ## How fast she walks, in px of ground a second, whichever way she goes: a block and the street beside it in 4.9 s
-## across the screen and 5.0 up it. *(inbox #2566 in fluffy-koala, the player, after playing it: "I do like the
-## overall horizontal speed though"; and "the horizontal and vertical block walking time should be the same",
-## inbox #2565.)* What is timed to her walk is worked out from it, or says beside itself why it is not.
+## across the screen and 4.5 up it, where the two are less deep than they are wide. *(inbox #2566 in fluffy-koala,
+## the player, after playing it: "I do like the overall horizontal speed though"; and "the horizontal and vertical
+## block walking time should be the same", inbox #2565.)* What is timed to her walk is worked out from it, or says beside itself why it is not.
 const WALK_SPEED := 124.2
 ## How fast she runs: 1.83 times her walk. *(PLAYTEST-27: "there should only ever be one speed (plus a second via
 ## running)".)*
 const RUN_SPEED := 226.8
 ## How quickly she gets up to speed and comes to a stand, in px a second each second: a walk from standing in
-## 0.13 s, and round from a walk into a run the other way in 0.37 s, which every chase's answer is counted with.
-const ACCELERATION := 945.0
-const FRICTION := 1215.0
+## 0.10 s, and round from a walk into a run the other way in 0.28 s, which every chase's answer is counted with.
+## **What counts is the ground a change of pace takes**, 6 px up to a walk or down from one and 20 up to a run: what
+## comes at her closes at a multiple of her speeds, so a turn that takes more ground is a late answer that is caught.
+const ACCELERATION := 1276.0
+const FRICTION := 1640.0
 ## Below this speed the player counts as idle (sleepiness drains).
 const IDLE_SPEED_THRESHOLD := 12.0
 
@@ -957,7 +959,7 @@ const PURSUIT_MIN_NOTICE := 1.5
 ## **Stated over the player, not over the gap**, and the two are not the same rule in a real street.
 ## The same idea as geometry — *the gap has been opening for this long* — is unusable: a run opens
 ## the gap at 51px/s against the day-3 dog, less than a pixel a frame, so anything that momentarily
-## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.37s the
+## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.28s the
 ## about-turn itself takes. The dog then goes on chasing somebody who is visibly sprinting, which is
 ## the one outcome that makes the mechanic unteachable.
 ##

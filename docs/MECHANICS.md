@@ -383,12 +383,12 @@ This makes the walk home a real second act rather than a victory lap.
 | --- | --- |
 | Walk speed | `124.2 px/s` |
 | Run speed | `226.8 px/s` |
-| Acceleration | `945 px/s²` |
-| Friction (deceleration) | `1215 px/s²` |
+| Acceleration | `1276 px/s²` |
+| Friction (deceleration) | `1640 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
 **The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it
-take her 4.9 s across the screen and 5.0 s up it. What is timed to her pace is worked out from it: every pursuer goes
+take her 4.9 s across the screen and 4.5 s up it, where the two are less deep than they are wide. What is timed to her pace is worked out from it: every pursuer goes
 halfway between her walk and her run (`Tuning.PURSUER_SPEED`), a horn sounds for so many of her crossings of the road, and
 the things that run down her sidewalk keep a lead over her walk. The crowd, the cars, the cyclist and the
 seconds of a day are not.
@@ -1482,7 +1482,7 @@ Two rules answer it, and they are the same rule twice: the contract restated as 
 **A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where
 he may be put down**: `PursuitSpec.least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what
 she walks in her `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him
-(`WALK_SPEED² / (2 × ACCELERATION)`), 141px for the robber's 38px lunge. The vehicle that lets him out
+(`WALK_SPEED² / (2 × ACCELERATION)`), 139px for the robber's 38px lunge. The vehicle that lets him out
 does not stop while a place he may get out is nearer her (`EventInvestigation`), and
 `Tuning.validate_pursuit()` refuses a copy that keeps less or whose notice ends before she can be running
 away. It is priced for her walking at him; her running at him is the case it does not price, as

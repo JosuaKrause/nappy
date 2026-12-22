@@ -1109,7 +1109,7 @@ func _test_luring_its_guard_off_is_the_way_past_a_roadblock(t: TestRunner) -> vo
 ## that shows the lure walk beside it is not walking past nothing, and the player's rule is that
 ## luring the guard off is the way past (inbox #771 in minty-lemur). The warning runs its clock
 ## while she walks on, so the charge starts with her about level with the band, and it closes the
-## gap at 38px/s more than her walk: on every street the rig walks her along the sidewalk to where
+## gap at 51px/s more than her walk: on every street the rig walks her along the sidewalk to where
 ## the ground ends, and a charge that has begun is followed on (`RoadblockRig.TAIL`) until it has
 ## caught her, **round the corner where her street ends sooner**, since he follows her round
 ## buildings (`ChaseWay`) and turning the next corner is no way past him (inbox #1534 in

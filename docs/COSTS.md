@@ -63,7 +63,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | checkpoint_gate      |  friction |       0.0 |              — |           — |         84.0 |        120.0 |            — |            — |         — |             -11.6 |
 | checkpoint_post      |  friction |       4.0 |              — |           — |         84.0 |         98.0 |            — |            — |         — |              -3.5 |
 | door_guard           |      wall |      18.0 |              — |           — |         28.0 |        120.0 |            — |            — |     175.5 |              14.3 |
-| abduction            |  friction |       9.5 |              — |           — |         54.0 |        250.0 |            — |            — |     130.0 |               4.1 |
+| abduction            |  friction |       9.5 |              — |           — |         54.0 |        250.0 |            — |            — |     175.5 |               4.1 |
 | alley_robbery        |      wall |      16.0 |              — |           — |         26.0 |        245.0 |            — |            — |     175.5 |              20.6 |
 | night_raid           |      wall |      24.0 |              — |           — |         70.0 |        330.0 |          6.0 |          6.0 |         — |              62.2 |
 | military_convoy      |      wall |      22.0 |              — |           — |         76.0 |        300.0 |            — |            — |     152.2 |              50.8 |

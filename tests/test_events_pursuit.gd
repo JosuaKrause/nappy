@@ -219,8 +219,8 @@ func _a_building_corner(map: CityMap) -> Dictionary:
 	return {}
 
 ## The alley robber's catch is smaller than his lunge's reach (tall-osprey, 2026-10-04): he catches
-## at 26px and lunges from 116px (`PursuitSpec.lunge_reach()` 38), so the room between lunge and
-## catch is 90px, and no pursuer but the robber and the ones read off him moves its lunge off
+## at 26px and lunges from 143px (`PursuitSpec.lunge_reach()` 38), so the room between lunge and
+## catch is 117px, and no pursuer but the robber and the ones read off him moves its lunge off
 ## its own catch.
 func _test_the_robbers_lunge_is_further_out_than_his_catch(t: TestRunner) -> void:
 	# The robber, and the pursuer on foot a torn poster sends, who is the task robber's chase in a
@@ -233,8 +233,8 @@ func _test_the_robbers_lunge_is_further_out_than_his_catch(t: TestRunner) -> voi
 			t.check(is_equal_approx(def.standoff_reach(), def.lethal_reach()),
 					"'%s' lunges from its own catch" % def.id())
 	# A `PursuitSpec.lunge_reach()` inside the catch would stand the pursuer off closer than
-	# `PURSUIT_REACTION` of its own approach from taking her: 10px on a 26px catch is an 88px
-	# stand-off, 62px of room, 0.48s at 130px/s. `validate()` refuses it on load (asked here
+	# `PURSUIT_REACTION` of its own approach from taking her: 10px on a 26px catch is a 115px
+	# stand-off, 89px of room, 0.51s at 175.5px/s. `validate()` refuses it on load (asked here
 	# through the predicate, since the refusal is a `push_error`, which fails the whole run); a
 	# lunge exactly at the catch is allowed.
 	var robbery := Shipped.rows().by_id("alley_robbery")
@@ -354,7 +354,7 @@ func _test_a_pursuer_leaves_room_to_answer(t: TestRunner) -> void:
 ## The three walks above hold a constant speed from the first frame, and all three passed while a
 ## player was reporting the encounter as unplayable — because nobody can turn round in nought
 ## seconds and nothing said she had to. Reversing a walk into a run takes
-## `(WALK_SPEED + RUN_SPEED) / ACCELERATION` = 0.37s, and the thing keeps coming through all of it.
+## `(WALK_SPEED + RUN_SPEED) / ACCELERATION` = 0.28s, and the thing keeps coming through all of it.
 ##
 ## What is asserted is the shape rather than any one number: **it can be answered, answering sooner
 ## costs strictly less, and doing nothing still loses.** The cost is bounded by
@@ -519,7 +519,7 @@ static func _warned_down_her_line(def: EventDef, her: Vector2, direction: Vector
 ## the time from the first warning she can see (the badge) to the dog first visible (anything it
 ## draws in view), and the **chase** is from its lunge to the catch. Its numbers stay as built — a
 ## half-second badge alone (`warned_for()`), a 4.5s approach (`telegraphs_for()`) and a chase at
-## 130px/s that does not give up on a walker (`Tuning.PURSUIT_TIME`, a long cap; amendment 8: "pursuers
+## 175.5px/s that does not give up on a walker (`Tuning.PURSUIT_TIME`, a long cap; amendment 8: "pursuers
 ## should never (or a long time) stop pursuing if she walks") — and so does what she meets: walked as
 ## she meets it (`M207Lead.gold()`, the probe's own walk, straight down her line), the warning is the
 ## half-second badge in all three answers and the chase is the lesson's own, 0.35s walking into it,

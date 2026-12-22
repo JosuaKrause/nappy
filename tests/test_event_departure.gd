@@ -60,7 +60,7 @@ func run(t: TestRunner) -> void:
 	_test_a_completed_tasks_rider_does_not_vanish_while_she_is_watching(t)
 	_test_an_ordinary_departure_still_gives_up_at_six_seconds(t)
 
-## The convoy the director sends (120px/s, faster than her walk), on a two-tile route east, live past
+## The convoy the director sends (152px/s, faster than her walk), on a two-tile route east, live past
 ## its telegraph.
 static func _convoy(where: WhereSheIs, way_on: WayOn) -> EventInstance:
 	var def := Shipped.rows().by_id("military_convoy").as_sent_ahead()
