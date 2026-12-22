@@ -14,7 +14,7 @@ extends SubViewport
 ## four small records, each a picture of its own:
 ## - **Now**: how high the edge stands and how far the splash over it has come (`sea_wall_now.gdshader`).
 ## - **Clear** and **Touch**: when no line lay at the edge last, and so when the last one came to it, read from the
-##   tile's own pixels (`sea_wall_clear.gdshader`, `sea_wall_touch.gdshader`).
+##   tile's own pixels (`sea_wall_touch.gdshader`).
 ## - **Mark**: when each pixel of this picture last had water or splash on it, read from this picture
 ##   (`sea_wall_mark.gdshader`), so what is wet follows from what was drawn.
 ##
@@ -26,7 +26,6 @@ extends SubViewport
 
 const RISEN_SHADER: Shader = preload("res://assets/shaders/sea_wall_water.gdshader")
 const NOW_SHADER: Shader = preload("res://assets/shaders/sea_wall_now.gdshader")
-const CLEAR_SHADER: Shader = preload("res://assets/shaders/sea_wall_clear.gdshader")
 const TOUCH_SHADER: Shader = preload("res://assets/shaders/sea_wall_touch.gdshader")
 const MARK_SHADER: Shader = preload("res://assets/shaders/sea_wall_mark.gdshader")
 ## World pixels above the waterline that the highest edge reaches, its outline included: a quarter of a
@@ -67,8 +66,8 @@ var _touch := SubViewport.new()
 var _mark := SubViewport.new()
 ## What the mark is drawn with.
 var _marking := ShaderMaterial.new()
-## The water's clock as it was last told.
-var _clock := 0.0
+## The water's clock as it was last told while the picture is drawn, and below nothing while it is not.
+var _clock := -1.0
 
 ## Draws the picture for a waterline at `foot`, a world height, of the water in `tile`: with `risen`, and its records with
 ## `now`, `clear` and `touch`, materials that already hold the water's cells and colors (`SouthWaterTile`).
@@ -78,7 +77,7 @@ func _init(foot: float, tile: ViewportTexture, risen: ShaderMaterial, now: Shade
 	size = Vector2i(SouthWaterTile.side(), ceili(REACH + SPLASH_MOST) + 2 * MARGIN)
 	_draw_into(self, RISEN_SHADER, risen)
 	_add_record(_now, "Now", Vector2i(SouthWaterTile.side() / COLUMN, 1), NOW_SHADER, now)
-	_add_record(_clear, "Clear", Vector2i(SouthWaterTile.side(), 1), CLEAR_SHADER, clear)
+	_add_record(_clear, "Clear", Vector2i(SouthWaterTile.side(), 1), TOUCH_SHADER, clear)
 	_add_record(_touch, "Touch", Vector2i(SouthWaterTile.side(), 1), TOUCH_SHADER, touch)
 	_add_record(_mark, "Mark", size, MARK_SHADER, _marking)
 	# Cleared before their first drawing and never again.
@@ -99,9 +98,10 @@ func _init(foot: float, tile: ViewportTexture, risen: ShaderMaterial, now: Shade
 	for reading: ShaderMaterial in [clear, touch]:
 		reading.set_shader_parameter("water", tile)
 		reading.set_shader_parameter("now_record", _now.get_texture())
+		reading.set_shader_parameter("coming", reading == touch)
 	touch.set_shader_parameter("clear_record", _clear.get_texture())
 	_marking.set_shader_parameter("wall_water", get_texture())
-	_marking.set_shader_parameter("drawn_at", _clock)
+	_marking.set_shader_parameter("drawn_at", 0.0)
 	risen.set_shader_parameter("foot_row", foot_row())
 	risen.set_shader_parameter("now_record", _now.get_texture())
 	risen.set_shader_parameter("wet_record", _mark.get_texture())
@@ -137,10 +137,13 @@ func keep_drawing(on: bool) -> void:
 
 ## Tells it the water's clock says `seconds`, which its drawings are handed by `SouthWaterTile`. The engine draws a
 ## picture's children before the picture, so the mark is taken from the picture of the frame before, and is told when that was.
+## Once the water has stood undrawn that picture is an old one and keeps its old moment, or stone would be wet where water
+## was long ago.
 func set_clock(seconds: float) -> void:
-	if render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+	var drawn := render_target_update_mode == SubViewport.UPDATE_ALWAYS
+	if drawn and _clock >= 0.0:
 		_marking.set_shader_parameter("drawn_at", _clock)
-	_clock = seconds
+	_clock = seconds if drawn else -1.0
 
 ## The row of the picture the waterline lies at, in its pixels from the top.
 static func foot_row() -> float:

@@ -36,7 +36,7 @@ func _init() -> void:
 static func warm_materials() -> Array[ShaderMaterial]:
 	var warm: Array[ShaderMaterial] = []
 	for shader: Shader in [SPLASH_SHADER, SeaWallWater.RISEN_SHADER, SeaWallWater.NOW_SHADER,
-			SeaWallWater.CLEAR_SHADER, SeaWallWater.TOUCH_SHADER, SeaWallWater.MARK_SHADER]:
+			SeaWallWater.TOUCH_SHADER, SeaWallWater.MARK_SHADER]:
 		var drawing := ShaderMaterial.new()
 		drawing.shader = shader
 		warm.append(drawing)

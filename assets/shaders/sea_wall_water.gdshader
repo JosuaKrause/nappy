@@ -48,18 +48,21 @@ float splashed_at(float x) {
 }
 
 // How wet the stone is under the pixel `at`, from 0 to 1: wet through when water or splash was last drawn on it, and drying
-// evenly since.
+// evenly since. It is taken together with the four pixels beside it, since each is wet or not as a whole and the mark would have
+// steps for an outline.
 float wet_at(ivec2 at) {
 	ivec2 size = textureSize(wet_record, 0);
-	vec4 kept = texelFetch(wet_record, ivec2((at.x + size.x) % size.x, clamp(at.y, 0, size.y - 1)), 0);
-	float dried = clamp((elapsed - moment_kept(kept) - wet_hold) / (wet_seconds - wet_hold), 0.0, 1.0);
-	return kept.a > 0.0 ? 1.0 - dried : 0.0;
-}
-
-// The same with the pixels beside it, since each is wet or not as a whole and the mark would have steps for an outline.
-float wet_around(ivec2 at) {
-	return (2.0 * wet_at(at) + wet_at(at + ivec2(1, 0)) + wet_at(at - ivec2(1, 0)) + wet_at(at + ivec2(0, 1))
-			+ wet_at(at - ivec2(0, 1))) / 6.0;
+	float wet = 0.0;
+	for (int i = 0; i < 5; i++) {
+		// The pixel itself, then those west, east, north and south of it.
+		ivec2 here = at + ivec2(int(i == 2) - int(i == 1), int(i == 4) - int(i == 3));
+		vec4 kept = texelFetch(wet_record, ivec2((here.x + size.x) % size.x, clamp(here.y, 0, size.y - 1)), 0);
+		if (kept.a > 0.0) {
+			float dried = clamp((elapsed - moment_kept(kept) - wet_hold) / (wet_seconds - wet_hold), 0.0, 1.0);
+			wet += (1.0 - dried) * (i == 0 ? 2.0 : 1.0);
+		}
+	}
+	return wet / 6.0;
 }
 
 // How far the pixel at `height` is under a line along the wall, straight across the line, that stands `here` over it,
@@ -87,6 +90,6 @@ void fragment() {
 	white = max(white, over * (1.0 - covered));
 	float drawn = max(covered, over);
 
-	float dark = wet_darkness * wet_around(ivec2(picture)) * (1.0 - drawn);
+	float dark = wet_darkness * wet_at(ivec2(picture)) * (1.0 - drawn);
 	COLOR = vec4(white, covered, drawn, dark);
 }
