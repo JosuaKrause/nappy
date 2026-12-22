@@ -1557,7 +1557,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 		return null
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
-## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
+## **Day 1's opening shot** (`OpeningShot`): the
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
 ## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
 ## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
@@ -1571,9 +1571,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## picture as the camera passes, for show, and the day is not touched by it (`EventManager.show_along()`). A
 ## fresh run's shot is put up under the morning fade (`_fade_from_the_title_to_the_park()`). The walking line
 ## said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree is paused.
-## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
-## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
-## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
+## The door's sequence is not the shot's own (`DoorOpening`, `City.home_door()`, the swing and its pictures):
 ## every day's door is opened through it, and the shot only ends in it.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
@@ -3010,8 +3008,8 @@ func _pause_on_focus_lost() -> void:
 	if _loss_hold and _loss_hold.is_running():
 		return
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
-	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **An
-	# experiment's choice, open to the player's overturn.**
+	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
+	# beyond what was asked, open to the player's overturn.**
 	if _opening_shot and _opening_shot.is_running():
 		_focus_lost_in_the_shot = true
 		return

@@ -1,6 +1,6 @@
 class_name OpeningShot
 extends Node
-## Day 1's opening shot, an experiment the player tries before it is kept (`docs/MECHANICS.md`,
+## Day 1's opening shot (`docs/MECHANICS.md`,
 ## "The opening shot"): the camera cuts to the tutorial park, rests there once the picture is whole, follows the
 ## tutorial route back at one speed to her door, along the streets with the corners at its junctions rounded, her door opens, she steps out, and the door shuts behind her
 ## as she walks on *(inbox #2081 in dappled-otter: "the door should open, then the player should

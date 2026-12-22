@@ -1024,10 +1024,10 @@ along a street or straight across to one, never diagonally** (inbox #2579 in plu
 the street beside it, along that to the junction on the park's near corner where the route ends, home by the lesson
 streets, along her own street until it is level with her door, then straight up or down to the door. Its corners at the junctions are
 quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk; the last one, from her street to her
-door, is square, along and then up. A tap or a key skips to her stepping out. It is an **experiment**:
-the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
-class, `CameraFocus`, `Main._play_the_opening_shot()`; the door's sequence stays, since every day
-opens it), with no flag.
+door, is square, along and then up. A tap or a key skips to her stepping out. It is part of day 1, with
+no flag (inbox #2588 in tiny-pelican; inbox #2601 in misty-hare): `OpeningShot`, its crowd focus
+`CameraFocus` and `Main._play_the_opening_shot()`; the door's sequence is every day's, and the shot
+ends in it.
 
 - **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
