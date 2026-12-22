@@ -36,7 +36,7 @@ const BASE_SEED := 61_400
 const FIRE_SEED := 4242
 ## The seed of a city with a building in front of each kind of ground, the wall across a street running up among
 ## them.
-const REACH_SEED := 14
+const REACH_SEED := 2
 ## How far past the wall's end the smoke of the last window may reach, in pixels: its flame stays
 ## inside.
 const WINDOW_SMOKE_LEANS := 5.0

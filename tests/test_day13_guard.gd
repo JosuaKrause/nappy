@@ -185,7 +185,7 @@ func _test_the_guard_follows_her_to_the_roadblock_she_approaches(t: TestRunner) 
 	# director's own ticks, one `ARROW_RETARGET_SECONDS` choice at a time.
 	var robbery := Shipped.rows().by_id("alley_robbery")
 	var band_edge := robbery.notice_within() + ContactPoint.body_reach(other)
-	var band_seen := Vector2.ONE * (band_edge + 48.0)
+	var band_seen := Vector2.ONE * band_edge
 	_view = Rect2(around - band_seen, band_seen * 2.0)
 	t.check(not _guard_in_view(where), "he stands out of the band's view himself")
 	_choose_again(director)
@@ -1333,15 +1333,19 @@ static func _on_one_street_line(map: CityMap, a: Vector2, b: Vector2) -> bool:
 ## stand on past its band, out to `ResistanceDirector.task_guard_farthest()`, with a clear line back
 ## to it: a far side with room for him on the ring a move takes while the band is in her view. Asked
 ## of the city's siting (`SpawnSiting.CONTACT_GROUND`), the ground a guard's spot is asked of, and
-## of the line his notice takes (`CityMap.clear_line()`, which anything standing between hides).
+## of the line his notice takes (`CityMap.clear_line()`, which anything standing between hides). And ground in the
+## band itself on that side, where he stands once nothing is in her view: a street held for the day right behind
+## the roadblock has none, and he stands on the ring there.
 func _a_street_beyond(map: CityMap, centre: Vector2i, direction: Vector2i) -> bool:
 	var siting: SpawnSiting = RunCity.spawn_siting(_city)
 	var ground := siting.ask_of_ground(ResistanceDirector.GUARD_BOX)
 	var body := map.tile_to_world(centre)
 	var across := Vector2i(direction.y, direction.x)
-	# Past the view a move's band test sets (the band's edge and 48px) and the guard's own half-width.
+	# Past the view a move's band test sets (the band's edge) and the guard's own half-width.
 	var reach := ContactPoint.REACH + 110.0
-	var nearest := Shipped.rows().by_id("alley_robbery").notice_within() + reach + 48.0 + 14.0
+	var robbery := Shipped.rows().by_id("alley_robbery")
+	var nearest := robbery.notice_within() + reach + 14.0
+	var in_the_band := false
 	var reaches := ResistanceDirector.task_guard_farthest(Shipped.rows(), reach)
 	var k := 1
 	while map.in_bounds(centre + direction * k) \
@@ -1351,7 +1355,11 @@ func _a_street_beyond(map: CityMap, centre: Vector2i, direction: Vector2i) -> bo
 		var near_edge := map.tile_to_world(centre + direction * k).distance_to(body) \
 				- absf(Vector2(direction).dot(out_tile.size)) * 0.5
 		k += 1
-		if near_edge < nearest:
+		var off := map.tile_to_world(centre + direction * (k - 1)).distance_to(body)
+		if off >= robbery.core_within() + reach and off <= robbery.notice_within():
+			in_the_band = in_the_band or siting.allows_every(SpawnSiting.CONTACT_GROUND, ground,
+					map.tile_to_world(centre + direction * (k - 1)))
+		if near_edge < nearest or not in_the_band:
 			continue
 		for side in range(-3, 4):
 			var tile := centre + direction * (k - 1) + across * side
