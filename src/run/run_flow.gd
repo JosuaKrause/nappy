@@ -178,8 +178,8 @@ func world() -> DayWorld:
 func in_the_title() -> bool:
 	return _mode == Mode.TITLE
 
-## Whether the escape's brief or its last screen is up — the two screens Esc does not open over,
-## since each stands in front of something that has not begun.
+## Whether the escape's brief or its epilogue is up. Esc opens no pause over either, since each
+## stands in front of something that has not begun.
 func escape_screen_waits() -> bool:
 	return _spec.section_kind() != DaySpec.Section.NONE \
 			and (_mode == Mode.BRIEF or _mode == Mode.EPILOGUE)

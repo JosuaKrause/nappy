@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The screen the game opens on, and the screen a finished run goes back to.
 ##
 ## It answers the same problem from both ends. Without somewhere for a finished run to go, the only
-## way out is to close the window — the ending offers `Esc`, `Esc` opens the pause, and the pause
+## way out is to close the window: over a won run's ending `Esc` opens the pause, and the pause
 ## offers `Esc` and `Q`. And without it the game begins mid-stride, on the doorstep, with the day
 ## already running and no moment to read the two lines that say what the controls are.
 ##

@@ -1,0 +1,535 @@
+src/city/blackout.gd:114:	return nearest.distance_to(at)
+src/city/building.gd:327:	return Vector2(TILE * 0.5, door_over_frontage(lattice) + lattice.across().frontage_tile_px() * 0.5).length()
+src/city/city.gd:1636:		if at.distance_to(monument_at) < Prop.MONUMENT_FOOTING_RADIUS + spacing:
+src/city/city.gd:1661:		if at.distance_to(other) < spacing:
+src/city/city_fixtures.gd:108:		return a.place().distance_to(to) < b.place().distance_to(to))
+src/city/city_map.gd:1687:		var distance := centre.distance_squared_to(world_position)
+src/city/city_map.gd:966:			if tile_to_world(tile).distance_to(at) <= radius \
+src/city/park_people.gd:215:						away = minf(away, spots[somebody].distance_squared_to(spots[other]))
+src/city/park_people.gd:227:		if other != somebody and (nearest < 0 or spots[somebody].distance_squared_to(spots[other])
+src/city/park_people.gd:228:				< spots[somebody].distance_squared_to(spots[nearest])):
+src/city/recipe_city_builder.gd:382:			if map.tile_to_world(tile).distance_to(map.tile_to_world(other_tile)) < TreePictures.widest_reach() * 2:
+src/city/scenery_residency.gd:124:			or _view.get_center().distance_to(next_view.get_center()) > GUARD_MARGIN
+src/city/scenery_residency.gd:151:			pending.append({"distance": bounds.get_center().distance_squared_to(_view.get_center()),
+src/city/scenery_residency.gd:170:			var job := {"distance": bounds.get_center().distance_squared_to(_view.get_center()),
+src/city/scenery_residency.gd:186:			var job := {"distance": bounds.get_center().distance_squared_to(_view.get_center()),
+src/city/scenery_residency.gd:96:				or next.get_center().distance_to(_view.get_center()) >= 16.0:
+src/city/shade_area.gd:149:		if kept.is_empty() or kept[-1].distance_to(at) > ONE_CORNER:
+src/city/shade_area.gd:151:	while kept.size() > 1 and kept[0].distance_to(kept[-1]) <= ONE_CORNER:
+src/crowd/car_look.gd:146:	_travelled = wrapf(_travelled + moving.length() * delta, 0.0, RollingWheels.CYCLE)
+src/crowd/car_look.gd:158:	return RollingWheels.lift(_travelled, _agent.velocity().length() / BOB_FULL_SPEED)
+src/crowd/car_look.gd:179:	var third := RollingWheels.drawing(_travelled, moving.length() / BOB_FULL_SPEED)
+src/crowd/car_strategy.gd:1028:	_mover.position = turn.point_at(turn.length())
+src/crowd/car_strategy.gd:1054:	var length := turn.length()
+src/crowd/car_strategy.gd:1108:	var end := turn.point_at(turn.length())
+src/crowd/car_strategy.gd:1109:	var forward := turn.heading_at(turn.length())
+src/crowd/car_strategy.gd:444:	_lane.ease_speed_toward(wanted, rate * delta)
+src/crowd/car_strategy.gd:507:	if Vector2(ahead, across).length() > within + Vector2(nose, half_width).length():
+src/crowd/car_strategy.gd:976:	var travel := _mover.speed() * delta
+src/crowd/car_strategy.gd:987:	if turn.distance_travelled() < turn.length():
+src/crowd/car_strategy.gd:991:	var overshoot := turn.distance_travelled() - turn.length()
+src/crowd/car_turn.gd:219:	return _tangent_seen_at(distance).length()
+src/crowd/crowd.gd:1059:			var across := (offset - forward * along).length()
+src/crowd/crowd.gd:1266:			if one.global_position.distance_to(two.global_position) \
+src/crowd/crowd.gd:1348:	if going.length() <= Tuning.IDLE_SPEED_THRESHOLD:
+src/crowd/crowd.gd:1358:			if (agent.global_position - here).length_squared() > _BEYOND_CONTACT_SQUARED:
+src/crowd/crowd.gd:1370:		var distance := agent.global_position.distance_to(here)
+src/crowd/crowd.gd:1432:	var distance := away.length()
+src/crowd/crowd.gd:1613:		var distance := agent.position.distance_to(to)
+src/crowd/crowd.gd:349:			and _player.global_position.distance_to(gate.ground_point()) <= _under_the_boom_within(gate)
+src/crowd/crowd.gd:527:				and at.distance_to(other.position) \
+src/crowd/crowd_excitement.gd:207:	if origin.distance_squared_to(at) > silent_squared:
+src/crowd/crowd_excitement.gd:277:	if _projected_from.distance_squared_to(sample) > _projected_silent_squared:
+src/crowd/crowd_sources.gd:41:		if agent.global_position.distance_squared_to(at) > reach_squared:
+src/crowd/crowd_view.gd:45:		return at.distance_to(otherwise) > Tuning.OUT_OF_SIGHT
+src/crowd/lane_mover.gd:418:		_of._speed = move_toward(_of._speed, wanted, step)
+src/crowd/lane_mover.gd:433:		_of._set_cross(move_toward(_of._cross(), _of._lane_centre, STEER_SPEED * delta))
+src/crowd/lane_mover.gd:830:	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+src/crowd/lane_mover.gd:842:		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+src/crowd/lane_mover.gd:952:			+ _strategy.paced(_speed) * _direction * delta
+src/crowd/lane_mover.gd:953:	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
+src/crowd/lane_mover.gd:954:			STEER_SPEED * delta)
+src/crowd/walker_door_hold.gd:75:	if (offset - forward * along).length() > LANE_TOLERANCE:
+src/crowd/walker_look.gd:38:	_figure.cover(moving.length() * delta)
+src/crowd/walker_look.gd:44:	return WalkerFigure.STANDING if along.length() <= IDLE_SPEED else _figure.walking_frame()
+src/crowd/walker_strategy.gd:394:			if not _door_hold or _mover.global_position.distance_to(_door_hold.stands_at()) \
+src/crowd/walker_strategy.gd:594:	if offset.dot(going) <= 0.0 or offset.length() > Tuning.CROWD_YIELD_DISTANCE:
+src/crowd/walker_strategy.gd:604:	var speed_squared := relative.length_squared()
+src/crowd/walker_strategy.gd:608:	if (offset + relative * closest).length() > CROWD_YIELD_LATERAL:
+src/crowd/walker_strategy.gd:657:		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:
+src/day/loss_hold.gd:104:	var inside_clear := 1.0 / Vector2(half.x / clear.x, half.y / clear.y).length()
+src/day/opening_shot.gd:117:		_reached.append(_reached[i - 1] + _line[i - 1].distance_to(_line[i]))
+src/day/opening_shot.gd:206:		if then.distance_to(camera_point_at(t)) > Tuning.OUT_OF_SIGHT \
+src/dev/auto_screenshot.gd:271:	while i < word.length():
+src/dev/auto_screenshot.gd:274:		while i < word.length() and (word[i].is_valid_int() or word[i] == "."):
+src/dev/auto_screenshot.gd:278:		if i == digits_start or i >= word.length() or points > 1:
+src/dev/auto_screenshot.gd:291:			while i < word.length() and word[i].is_valid_int():
+src/dev/auto_screenshot.gd:293:			if i == degrees_start or i >= word.length() or word[i] != "@":
+src/dev/building_walker.gd:103:	if _last_position != Vector2.INF and here.distance_to(_last_position) > _JUMP_DISTANCE:
+src/dev/building_walker.gd:114:	if direction.length() <= 1.0:
+src/dev/building_walker.gd:144:	if here.distance_to(point) <= _ARRIVE_RADIUS:
+src/dev/building_walker.gd:146:	if here.distance_to(point) < Tuning.TILE_SIZE \
+src/dev/debug_layers.gd:362:		var parts := maxi(1, ceili(from.distance_to(to) / CUT_PIECE))
+src/dev/debug_readout.gd:371:		var distance := instance.global_position.distance_to(_player.global_position)
+src/dev/dev_rig.gd:358:				and other.placed_at().distance_to(plan.placed_at()) <= Tuning.TILE_SIZE * 3.0:
+src/dev/dev_rig.gd:394:						and map.tile_to_world(tile).distance_to(outside_of) <= beyond:
+src/dev/route_rig.gd:305:	_teleported = _last_position != Vector2.INF and here.distance_to(_last_position) > _TELEPORT_DISTANCE
+src/dev/route_rig.gd:403:	if offset.length() <= RouteRigPlanner.ARRIVE_RADIUS:
+src/dev/route_rig.gd:460:		var distance := here.distance_to(instance.global_position)
+src/dev/route_rig.gd:485:			and here.distance_to(_stuck_reference) < _STUCK_DISTANCE
+src/dev/route_rig.gd:559:	if now == Vector2.INF or now.distance_to(_current_target_world) <= _RETARGET_DISTANCE:
+src/dev/route_rig.gd:722:	if _player.global_position.distance_to(_unstick_anchor) >= _UNSTICK_CLEAR_DISTANCE:
+src/dev/route_rig.gd:749:	var distance := _leg_start_position.distance_to(_player.global_position)
+src/dev/route_rig.gd:800:	if offset.length() <= _SETTLE_ARRIVE_RADIUS:
+src/dev/route_rig.gd:915:			and man.global_position.distance_to(_player.global_position) < _FLIGHT_ENDS_BEYOND
+src/dev/route_rig_planner.gd:1102:	if offset.length() < 0.001:
+src/dev/route_rig_planner.gd:1105:	var steps := maxi(1, ceili(offset.length() / _LINE_OF_SIGHT_STEP))
+src/dev/route_rig_planner.gd:1139:				var distance := _map.tile_to_world(near).distance_to(here)
+src/dev/route_rig_planner.gd:1221:		if BodyStance.of_plan(_map, planned).center().distance_to(point) > bound:
+src/dev/route_rig_planner.gd:1229:		if piece.center().distance_to(point) - piece.ground_shape().reach() <= radius:
+src/dev/route_rig_planner.gd:1274:		if point.distance_to(_door_now(planned)) <= planned.detain_distance():
+src/dev/route_rig_planner.gd:188:			var distance := _player.global_position.distance_squared_to(instance.global_position)
+src/dev/route_rig_planner.gd:256:		var length := offset.length_squared()
+src/dev/route_rig_planner.gd:467:		if point.distance_to(centre) <= reach:
+src/dev/route_rig_planner.gd:497:	return point.distance_to(point.clamp(ground.position, ground.end))
+src/dev/route_rig_planner.gd:662:		var distance := here.distance_to(door)
+src/dev/route_rig_planner.gd:691:		if here.distance_to(_door_now(plan)) <= plan.detain_distance():
+src/dev/route_rig_planner.gd:742:				var distance := point.distance_to(at)
+src/dev/route_rig_planner.gd:748:					if other != gate and point.distance_to(other_at) < distance:
+src/dev/route_rig_planner.gd:769:			if offset.length() > reach:
+src/dev/route_rig_planner.gd:835:			if _map.tile_to_world(tile).distance_to(point) < margin:
+src/dev/route_rig_planner.gd:909:				var distance := Vector2(dx, dy).length()
+src/dev/scene_recipe_draft.gd:351:	return JSON.stringify(value, "", false).length() <= 120
+src/dev/scene_recipe_runtime.gd:1493:					passed = _last_positions.has(check.subject) and actor.global_position.distance_to(
+src/dev/scene_recipe_runtime.gd:1508:					passed = is_instance_valid(_player) and actor.global_position.distance_to(
+src/dev/scene_recipe_runtime.gd:1513:					var distance := actor.global_position.distance_to(target)
+src/dev/scene_recipe_runtime.gd:1691:			if was.distance_to(at) > 2.0 * Tuning.TILE_SIZE \
+src/dev/scene_recipe_runtime.gd:831:			"target": [target.x, target.y], "distance": snappedf(_task_from.distance_to(target), 0.01),
+src/dev/still_watch.gd:195:	if position.distance_to(_anchor) > STILL_RADIUS:
+src/dev/still_watch.gd:267:			var distance := position.distance_to(box.get_center())
+src/dev/still_watch.gd:311:			var distance: float = instance.global_position.distance_to(_player.global_position)
+src/dev/still_watch.gd:319:			var distance: float = agent.global_position.distance_to(_player.global_position)
+src/dev/walk_plan.gd:118:	var length := wanted.length()
+src/dev/walk_plan.gd:168:			shortfall += 1.0 - (velocity[j] - a * speed).dot(change) / change.length_squared()
+src/dev/walk_plan.gd:175:		var fastest := ceili(change.length() / (Tuning.ACCELERATION * dt) * (1.0 + 1e-6))
+src/dev/walk_plan.gd:212:			velocity = velocity.move_toward(direction * speed, Tuning.ACCELERATION * dt)
+src/dev/walk_plan.gd:214:			velocity = velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * dt)
+src/dev/walk_plan.gd:220:	return velocity.distance_to(target) < 0.001
+src/events/data/event_def.gd:1977:		return emission_at_distance(at.length())
+src/events/data/event_def.gd:1984:		total += bird_emission_at(bird.distance_to(at), share, outer)
+src/events/model/dawn_phases/dawn_masts.gd:131:				and (scar["position"] as Vector2).distance_to(foot) < Tuning.TILE_SIZE:
+src/events/model/dawn_phases/dawn_masts.gd:87:			if site.foot().distance_to(foot) < Tuning.TILE_SIZE:
+src/events/model/dawn_phases/dawn_spoilers.gd:213:			nearest = minf(nearest, Vector2(tile - from).length_squared())
+src/events/model/dawn_phases/dawn_spoilers.gd:222:		if Vector2(tile - edge).length() <= SIGHT_STRIP:
+src/events/model/dawn_phases/dawn_spoilers.gd:249:		var to_a := (a - centre).length_squared()
+src/events/model/dawn_phases/dawn_spoilers.gd:250:		var to_b := (b - centre).length_squared()
+src/events/model/dawn_phases/dawn_spoilers.gd:265:	var own := at.distance_squared_to(cell)
+src/events/model/dawn_phases/dawn_spoilers.gd:267:		if at.distance_squared_to(other) < own:
+src/events/model/dawn_phases/dawn_spoilers.gd:348:		var distance := Vector2(tile - to).length_squared()
+src/events/model/dawn_phases/dawn_tutorial.gd:105:		var da := (Vector2(a) - from).length_squared()
+src/events/model/dawn_phases/dawn_tutorial.gd:106:		var db := (Vector2(b) - from).length_squared()
+src/events/model/dawn_phases/ruled_roadblock_ground.gd:107:	return _start != Vector2.INF and _map.tile_to_world(tile).distance_to(_start) \
+src/events/model/dawn_phases/ruled_roadblock_ground.gd:148:			if map.in_bounds(tile) and map.tile_to_world(tile).distance_to(body) <= reach:
+src/events/model/dawn_phases/ruled_roadblock_ground.gd:91:		var da := (a - middle).length_squared()
+src/events/model/dawn_phases/ruled_roadblock_ground.gd:92:		var db := (b - middle).length_squared()
+src/events/model/day_reach.gd:370:				or map.tile_to_world(seed).distance_to(centre) >= radius:
+src/events/model/day_reach.gd:385:					or map.tile_to_world(next).distance_to(centre) >= radius:
+src/events/model/day_reach.gd:412:		var distance := map.tile_to_world(tile).distance_to(centre)
+src/events/model/day_reach.gd:425:			var distance := map.tile_to_world(next).distance_to(centre)
+src/events/model/day_units.gd:199:	return Vector2(dx, dy).length()
+src/events/model/event_plan.gd:412:		return body_at().distance_to(at)
+src/events/model/event_plan.gd:415:		best = minf(best, at.distance_to(
+src/events/model/event_plan.gd:432:	return _position.distance_to(at) if _path.size() < 2 else distance_from(at)
+src/events/model/event_plan.gd:518:			if at.distance_to(point) > reach:
+src/events/model/event_plan.gd:521:	return at.distance_to(body_at()) <= reach
+src/events/model/event_plan.gd:561:		var steps := int(ceilf(_path[leg].distance_to(_path[leg + 1]) / _BEAT_SAMPLE_STEP))
+src/events/model/event_plan.gd:575:	return point.distance_to(nearest) <= reach
+src/events/model/event_scheduler.gd:216:					or (tile - middle).length_squared() < (best - middle).length_squared():
+src/events/model/event_scheduler.gd:261:			if map.tile_to_world(tile).distance_to(standing_at) <= clear_of_her:
+src/events/model/event_scheduler.gd:549:			if map.tile_to_world(tile).distance_to(at) <= radius:
+src/events/model/location_fit.gd:50:			if _start != Vector2.INF and _map.tile_to_world(tile).distance_to(_start) <= clear_of_her:
+src/events/model/mast_sites.gd:216:	return at.distance_to(map.doorstep_world_position()) < margin \
+src/events/model/mast_sites.gd:217:			or at.distance_to(map.home_world_position()) < margin
+src/events/model/mast_sites.gd:257:		if at.distance_to(position) < limit:
+src/events/model/mast_sites.gd:276:	return at.distance_to(closest) <= radius
+src/events/model/mast_sites.gd:65:		var d := candidates[i].distance_to(doorstep)
+src/events/model/mast_sites.gd:77:				nearest = minf(nearest, candidates[i].distance_to(site))
+src/events/model/placement_unit.gd:68:	return at.distance_to(nearest)
+src/events/model/roadblock_phase.gd:140:				nearest = minf(nearest, section.centre().distance_to(plan.placed_at()))
+src/events/model/roadblock_phase.gd:89:			if section.centre().distance_to(plan.placed_at()) <= radius:
+src/events/model/street_rules/door_clearance_rule.gd:54:		return door.distance_to(at)
+src/events/model/street_rules/door_clearance_rule.gd:57:		best = minf(best, door.distance_to(
+src/events/model/street_rules/one_notice_rule.gd:52:		if at.distance_to(builder.body_stands_at(plan)) < reach + plan.notice_within():
+src/events/model/street_rules/route_sidewalk_rule.gd:234:		if body.z > 0.0 and at.distance_to(Vector2(body.x, body.y)) <= body.z + Tuning.PLAYER_BODY_RADIUS:
+src/events/model/walk_events.gd:166:		if point.distance_to(plan.where_it_stands_now()) < reach:
+src/events/model/walk_ground.gd:76:		if offset.length_squared() >= _held_within_squared:
+src/events/model/walk_ground.gd:94:			var grown := Vector2(shape.rounding_radius(), pitch * 0.5).length()
+src/events/model/way_confirmation.gd:90:	if _map.tile_to_world(tile).distance_to(her) >= drawn - clear:
+src/events/simulation/behaviours/event_car_driving.gd:304:	if gives_way and at.distance_to(_where.at()) <= Tuning.CAR_ZEBRA_SIGHT:
+src/events/simulation/behaviours/event_car_driving.gd:341:	return maxf(_route.length() - travelled, 0.0)
+src/events/simulation/behaviours/event_departure.gd:188:	var step := speed() * delta
+src/events/simulation/behaviours/event_departure.gd:205:			_figure.walk_on(step if moved == wanted else moved.length())
+src/events/simulation/behaviours/event_departure.gd:207:			and _figure.place().distance_to(her) > _row.out_of_sight_beyond()
+src/events/simulation/behaviours/event_departure.gd:281:					and (_figure.place() + along_it).distance_to(her) \
+src/events/simulation/behaviours/event_departure.gd:282:					> (_figure.place() + moved).distance_to(her):
+src/events/simulation/behaviours/event_departure.gd:288:	_figure.walk_on(moved.length())
+src/events/simulation/behaviours/event_door_queue.gd:98:	if _hut == null or _figure.place().distance_to(_hut.stands_at()) \
+src/events/simulation/behaviours/event_flock.gd:163:		bird.flap_to(bird.phase() + bird.beat * TAU * delta)
+src/events/simulation/behaviours/event_flock.gd:169:			bird.face(bird.heading().rotated(bird.turn * 0.5 * delta))
+src/events/simulation/behaviours/event_flock.gd:175:			bird.speed = move_toward(bird.speed, FLIGHT_SPEED * DEPARTURE_GAIN,
+src/events/simulation/behaviours/event_flock.gd:176:					260.0 * delta)
+src/events/simulation/behaviours/event_flock.gd:177:			bird.rise_to(bird.lift() + bird.climb * delta)
+src/events/simulation/behaviours/event_flock.gd:179:			bird.face(bird.heading().rotated(bird.turn * delta))
+src/events/simulation/behaviours/event_flock.gd:180:			bird.speed = move_toward(bird.speed, FLIGHT_SPEED, 320.0 * delta)
+src/events/simulation/behaviours/event_flock.gd:181:			bird.rise_to(move_toward(bird.lift(), bird.ceiling, bird.climb * delta))
+src/events/simulation/behaviours/event_flock.gd:191:			if bird.at().length() > _flock.spread() * 0.5:
+src/events/simulation/behaviours/event_flock.gd:193:		bird.place(bird.at() + bird.heading() * bird.speed * Vector2(1.0, GROUND_SQUASH) * delta)
+src/events/simulation/behaviours/event_flock.gd:194:		if not _figure.is_on_its_way_out() and bird.at().length() > _flock.spread():
+src/events/simulation/behaviours/event_flock.gd:221:			animal.place(animal.at().move_toward(_slot(i), FILE_CLOSING_SPEED * delta))
+src/events/simulation/behaviours/event_flock.gd:224:			animal.face(animal.heading().rotated(animal.turn * 0.5 * delta))
+src/events/simulation/behaviours/event_flock.gd:226:					+ animal.heading() * animal.speed * Vector2(1.0, GROUND_SQUASH) * delta)
+src/events/simulation/behaviours/event_flock.gd:229:		if animal.at().length() > _flock.spread():
+src/events/simulation/behaviours/event_flock.gd:263:	return heading.rotated(clampf(difference, -rate * delta, rate * delta))
+src/events/simulation/behaviours/event_grab.gd:123:	if _figure.place().distance_to(quarry) <= _take.contact():
+src/events/simulation/behaviours/event_grab.gd:135:	if found == Vector2.INF or _figure.place().distance_to(found) > _take.grabs_within():
+src/events/simulation/behaviours/event_grab.gd:146:	var step := minf(_take.runs_at() * delta, toward.length())
+src/events/simulation/behaviours/event_grab.gd:150:	_figure.walk_on(moved.length())
+src/events/simulation/behaviours/event_grab.gd:174:	return _figure.place().distance_to(her) if her != Vector2.INF else 0.0
+src/events/simulation/behaviours/event_investigation.gd:123:	return her != Vector2.INF and _figure.place().distance_to(her) <= _row.notice_within() \
+src/events/simulation/behaviours/event_investigation.gd:129:	return _where.at() == Vector2.INF or _figure.place().distance_to(_where.at()) \
+src/events/simulation/behaviours/event_notice_run.gd:48:	if toward.length() > _spec.within():
+src/events/simulation/behaviours/event_notice_run.gd:64:	if _figure.place().distance_to(her) > _flock.spread() + Tuning.PLAYER_BODY_RADIUS:
+src/events/simulation/behaviours/event_officer.gd:101:	if _figure.place().distance_to(_trail[_trail.size() - 1]) >= TRAIL_STEP:
+src/events/simulation/behaviours/event_officer.gd:92:	if _figure.place().distance_to(her) > _row.lethal_reach() or not _figure.clear_line_to(her):
+src/events/simulation/behaviours/event_pursuit.gd:108:			and _figure.body_place().distance_to(her) > _row.notice_within():
+src/events/simulation/behaviours/event_pursuit.gd:128:	var step := minf(_pursuit.speed() * delta, range_to_her)
+src/events/simulation/behaviours/event_pursuit.gd:152:	_figure.walk_on(moved.length())
+src/events/simulation/behaviours/event_pursuit.gd:172:	var range_to_her := toward.length()
+src/events/simulation/behaviours/event_pursuit.gd:189:	_lunge_held = (her - _figure.place()).length() <= _figure.charge_radius()
+src/events/simulation/behaviours/event_pursuit.gd:202:	if _figure.place().distance_to(her) < _figure.charge_radius():
+src/events/simulation/behaviours/event_pursuit.gd:213:			and _figure.place().distance_to(her) <= _row.standoff_reach()
+src/events/simulation/behaviours/event_pursuit.gd:255:		step = minf(_pursuit.walk_speed() * delta, range_to_her)
+src/events/simulation/behaviours/event_pursuit.gd:96:	var range_to_her := toward.length()
+src/events/simulation/behaviours/event_route_walk.gd:133:	if her != Vector2.INF and _figure.place().distance_to(her) <= _row.heard_within():
+src/events/simulation/behaviours/event_route_walk.gd:185:	var step := _course.speed() * delta
+src/events/simulation/behaviours/event_route_walk.gd:189:	var next := here.move_toward(_into_the_doorway, step)
+src/events/simulation/behaviours/event_route_walk.gd:220:	if her == Vector2.INF or _figure.place().distance_to(her) > Tuning.OUT_OF_SIGHT:
+src/events/simulation/behaviours/event_route_walk.gd:249:		total += path[i].distance_to(path[i - 1])
+src/events/simulation/behaviours/event_route_walk.gd:72:	_figure.walk_on(_course.speed() * delta)
+src/events/simulation/behaviours/event_route_walk.gd:89:		var segment_length := segment.length()
+src/events/simulation/behaviours/event_trail.gd:100:		_length += _places[i - 1].distance_to(_places[i])
+src/events/simulation/behaviours/event_trail.gd:58:		var span := _places[i].distance_to(_places[i - 1])
+src/events/simulation/behaviours/event_trail.gd:65:		behind = _places[1].direction_to(_places[0])
+src/events/simulation/behaviours/event_trail.gd:73:	if not _places.is_empty() and here.distance_to(_places[_places.size() - 1]) > _keeps:
+src/events/simulation/behaviours/event_trail.gd:80:	var step_length := here.distance_to(_places[_places.size() - 1])
+src/events/simulation/behaviours/event_trail.gd:86:	while _places.size() > 2 and _length - _places[0].distance_to(_places[1]) >= _keeps:
+src/events/simulation/behaviours/event_trail.gd:87:		_length -= _places[0].distance_to(_places[1])
+src/events/simulation/behaviours/event_unreachable.gd:37:	var gap: float = _figure.place().distance_to(_where.at())
+src/events/simulation/behaviours/roadblock_far_guard.gd:102:	var step: float = _row.chase_speed() * delta
+src/events/simulation/behaviours/roadblock_far_guard.gd:125:	var out_of_sight := her != Vector2.INF and _at.distance_to(her) > Tuning.OUT_OF_SIGHT
+src/events/simulation/checkpoint_controller.gd:159:		if instance.global_position.distance_to(world_position) <= instance.detain_distance():
+src/events/simulation/checkpoint_controller.gd:256:		var range_to := instance.global_position.distance_to(at)
+src/events/simulation/checkpoint_controller.gd:284:		if (offset - axis * offset.dot(axis)).length() <= instance.solid_reach():
+src/events/simulation/checkpoint_controller.gd:353:		if instance.global_position.distance_to(at) > reach:
+src/events/simulation/checkpoint_controller.gd:484:				and door.global_position.distance_to(at) <= door.row().lattice().widest_street_px():
+src/events/simulation/checkpoint_controller.gd:591:		if instance.global_position.distance_to(door.global_position) \
+src/events/simulation/checkpoint_controller.gd:594:		var range_to := instance.global_position.distance_to(here)
+src/events/simulation/checkpoint_controller.gd:659:	if (offset - axis * offset.dot(axis)).length() > reach:
+src/events/simulation/event_body.gd:188:	if at.distance_to(_where.at()) <= _body.solid_reach() + Tuning.PLAYER_BODY_RADIUS:
+src/events/simulation/event_director.gd:1004:	var still_ahead := toward.length_squared() < 1.0 \
+src/events/simulation/event_director.gd:1119:	var speed := velocity.length()
+src/events/simulation/event_director.gd:1304:	if start.distance_to(centre) > _lesson_walker_reach(homeward):
+src/events/simulation/event_director.gd:1308:	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+src/events/simulation/event_director.gd:1329:	var reach := Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
+src/events/simulation/event_director.gd:1614:	var behind := centre.distance_to(back[back.size() - 1])
+src/events/simulation/event_director.gd:1615:	var ahead := centre.distance_to(on[on.size() - 1])
+src/events/simulation/event_director.gd:1626:	if def and not def.holds_still() and start < across.length() - 0.01:
+src/events/simulation/event_director.gd:1670:	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+src/events/simulation/event_director.gd:1713:			if spot.distance_to(at) <= reach:
+src/events/simulation/event_director.gd:2042:	var far := _past_her_by(level, going, place.distance_to(level), ends)
+src/events/simulation/event_director.gd:926:	var speed := velocity.length()
+src/events/simulation/event_director.gd:943:	if at.distance_to(_map.home_world_position()) < ON_HER_WAY_BEYOND_HOME:
+src/events/simulation/event_excitement.gd:190:		return at.distance_to(player_position) <= reach
+src/events/simulation/event_excitement.gd:195:		if future_at.distance_to(player_position) <= reach:
+src/events/simulation/event_excitement.gd:230:	var gap := to_her.length() - _row.lethal_reach()
+src/events/simulation/event_excitement.gd:86:		if _event.global_position.distance_squared_to(at) > reach * reach:
+src/events/simulation/event_instance.gd:1108:	if toward.length() >= 1.0:
+src/events/simulation/event_instance.gd:1348:		_path_travelled = _composed.route().length()
+src/events/simulation/event_instance.gd:1820:	if global_position.distance_to(world_position) > _def.lethal_reach():
+src/events/simulation/event_instance.gd:1840:	if toward.length_squared() <= 0.0001 or not _clear_line_to(her):
+src/events/simulation/event_instance.gd:2510:	return from_him.limit_length(_def.pursuit().take().contact())
+src/events/simulation/event_instance.gd:2660:	return global_position.distance_to(point) <= _def.core_within()
+src/events/simulation/event_instance.gd:528:			if feet.distance_to(her) < gap:
+src/events/simulation/event_instance.gd:721:	var step := _composed.departure().speed() * delta
+src/events/simulation/event_manager.gd:877:	_ahead.draw_the_ground_round(rect.get_center(), rect.size.length() * 0.5)
+src/events/simulation/event_streaming.gd:221:		if plan.row_id() != id or plan.placed_at().distance_to(at) >= Tuning.TILE_SIZE:
+src/events/simulation/event_streaming.gd:308:			and instance.global_position.distance_to(at) <= instance.out_of_sight_beyond()
+src/events/simulation/events_ahead.gd:1009:			plan.row_id(), plan.placed_at().distance_to(body.global_position),
+src/events/simulation/events_ahead.gd:1059:				plan.placed_at().distance_to(at)] + "finished the day, " + _what_her_walk_waited_on())
+src/events/simulation/events_ahead.gd:288:				standing.distance_to(place), "a clear run at her" if start.clear
+src/events/simulation/events_ahead.gd:352:				vehicle.global_position.distance_to(world.player().global_position), who])
+src/events/simulation/events_ahead.gd:718:	if _pursuer_owed and body.velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+src/events/simulation/events_ahead.gd:758:	var lead := (due[3] as Vector2 if crosses else path[0]).distance_to(body.global_position)
+src/events/simulation/events_ahead.gd:779:			% [plan.row_id(), plan.placed_at().distance_to(body.global_position),
+src/events/simulation/events_ahead.gd:863:				% [instance.logged_name(), place.distance_to(at),
+src/events/simulation/events_ahead.gd:897:				% [def.id(), path[0].distance_to(at), RunTrace.tile(world.map().world_to_tile(at))])
+src/events/simulation/events_ahead.gd:934:			% [def.id(), path[0].distance_to(her), RunTrace.tile(world.map().world_to_tile(her))])
+src/events/simulation/events_ahead.gd:952:				% [def.id(), place.distance_to(at), RunTrace.tile(world.map().world_to_tile(at))])
+src/events/simulation/pending_warning.gd:197:	var length := from.distance_to(to)
+src/events/simulation/pending_warning.gd:198:	var direction := from.direction_to(to)
+src/events/simulation/pending_warning.gd:226:		while not bounds.has_point(behind) and behind.distance_to(place) > Tuning.TILE_SIZE:
+src/events/simulation/set_off_watch.gd:68:		if here.distance_to(start) > within:
+src/events/simulation/set_off_watch.gd:77:	return _was != Vector2.INF and _was.distance_to(start) > within \
+src/events/simulation/set_off_watch.gd:78:			and _was.distance_to(here) <= Tuning.TILE_SIZE
+src/events/simulation/views/event_pictures.gd:1583:	if toward.length_squared() < 0.0001:
+src/events/simulation/views/figure_look.gd:193:		if i > 0 and ways[i].length() >= 1.0:
+src/events/simulation/views/figure_look.gd:269:	var sector := EightDirection.nearest(way) if way.length() >= 1.0 else _view_sector
+src/events/simulation/views/held_passer_by_look.gd:62:		_at = _at.move_toward(EventPictures.held_feet(view, mirrored),
+src/events/simulation/views/held_passer_by_look.gd:63:				man.distance_to(_man_was) * EASE_PER_PX)
+src/events/simulation/views/spread_look.gd:107:	var half := run[0].distance_to(run[1]) * 0.5
+src/events/simulation/views/spread_look.gd:132:	return maxi(1, ceili(run[0].distance_to(run[1]) / along_natural))
+src/events/simulation/views/spread_look.gd:297:	return maxi(1, ceili(run[0].distance_to(run[1]) / Tuning.TILE_SIZE))
+src/events/simulation/walk_siting.gd:248:		if _map.tile_to_world(tile).distance_to(away_from) < DUSK_CLEAR_OF_HER:
+src/events/simulation/walk_siting.gd:317:				if _map.tile_to_world(tile).distance_to(_at) < NOT_YET_REAL:
+src/events/simulation/walk_siting.gd:369:				if feet.distance_to(centre) > _path_half_width \
+src/events/simulation/walk_siting.gd:370:						or feet.distance_to(_at) > JUST_AHEAD or not _ground.takes(def, tile):
+src/events/simulation/warning_board.gd:194:		var gap := instance.global_position.distance_to(here) - instance.core_within()
+src/events/simulation/warning_board.gd:207:		if to_her.length_squared() < 1.0:
+src/events/simulation/way_on.gd:164:		var asks := maxi(1, ceili(piece.length() / ASKED_EVERY))
+src/events/simulation/way_on.gd:428:	var length := from.distance_to(to)
+src/events/simulation/way_on.gd:508:		leg.append(turn.point_at(turn.length() * float(i) / float(TURN_PIECES)))
+src/events/simulation/way_on.gd:509:	var ends := turn.point_at(turn.length())
+src/events/simulation/way_on.gd:541:	if leg.size() < 2 or leg[0].distance_to(leg[1]) < absf(grid.span_from(at, along_y, forward * LEAST_TILES)):
+src/ground_shape.gd:123:		return _half_extents.length()
+src/ground_shape.gd:182:		if between[0].distance_to(between[1]) < _radius:
+src/ground_shape.gd:213:			return Vector2(dx, dy).length()
+src/ground_shape.gd:216:			return local.distance_to(Vector2(clamped_x, 0.0))
+src/ground_shape.gd:218:			return local.length()
+src/ground_shape.gd:253:		return from.distance_to(point)
+src/ground_shape.gd:255:	var r := to_point.length()
+src/ground_shape.gd:258:	var e := Field.eccentricity(velocity.length())
+src/ground_shape.gd:318:	var e := Field.eccentricity(velocity.length())
+src/ground_shape.gd:556:					if at.distance_squared_to(centre) <= radius_squared:
+src/interior/interior_map.gd:208:		for x in row.length():
+src/main.gd:1787:			and _player.global_position.distance_to(_city.map().stepping_out_position()) <= 1.0
+src/player/baby.gd:315:		source.accumulate_landed(contribution * sensitivity * delta)
+src/player/baby.gd:316:	_record_self_landed(self_incoming * sensitivity * delta)
+src/player/baby.gd:324:	_record_decay(_decay_taken(_excitement, incoming * delta, decay * delta))
+src/player/baby.gd:330:	_excitement = clampf(before + net * delta, 0.0, Tuning.METER_MAX)
+src/player/baby.gd:336:		_record_overflow(net * delta)
+src/player/baby.gd:536:		_sleepiness -= SLEEPINESS_DRAIN_IDLE * delta
+src/player/baby.gd:544:		_sleepiness += Tuning.SLEEPINESS_GAIN_WALKING * calm_gain * delta
+src/player/camera_tick_place.gd:42:	var travel := _place.distance_to(place) if _held else 0.0
+src/player/hints/cross_street_watcher.gd:156:	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, goes_on.length()) \
+src/player/hints/cross_street_watcher.gd:157:			and street.is_a_way_across(_events, _crossings, 0.0, goes_on.length())
+src/player/hints/far_sidewalk.gd:102:		if point.distance_to(lane) > most:
+src/player/hints/far_sidewalk.gd:103:			most = point.distance_to(lane)
+src/player/hints/far_sidewalk.gd:117:		if far == Vector2.INF or point.distance_to(lane) > point.distance_to(far):
+src/player/hints/her_way.gd:107:		if piece.length() >= 1.0 and absf(piece.normalized().dot(axis)) < along_cosine:
+src/player/hints/her_way.gd:129:func distance_to(point: Vector2) -> float:
+src/player/hints/her_way.gd:130:	return nearest_to(point).distance_to(point)
+src/player/hints/her_way.gd:138:	return along.normalized() if along.length() > 0.0 else Vector2.DOWN
+src/player/hints/her_way.gd:144:	return found.z < _length - 1.0 or Vector2(found.x, found.y).distance_to(point) <= Tuning.TILE_SIZE
+src/player/hints/her_way.gd:153:		var d := point.distance_to(closest)
+src/player/hints/her_way.gd:156:			found = Vector4(closest.x, closest.y, walked + _line[i].distance_to(closest), float(i))
+src/player/hints/her_way.gd:157:		walked += _line[i].distance_to(_line[i + 1])
+src/player/hints/her_way.gd:29:		_length += line[i - 1].distance_to(line[i])
+src/player/hints/route_line.gd:34:		if at.distance_to(closest) < best:
+src/player/hints/route_line.gd:35:			best = at.distance_to(closest)
+src/player/hints/route_line.gd:44:		var piece := last.distance_to(_points[i])
+src/player/hints/seen_things.gd:251:	if to_it.length() < 1.0 or to_it.normalized().dot(frame.heading()) >= AHEAD_COSINE:
+src/player/hints/seen_things.gd:253:	return way.is_the_routes() and way.distance_to(at) <= _on_her_sidewalk_px(way.direction_at(at)) \
+src/player/hints/seen_things.gd:254:			and way.nearest_to(at).distance_to(frame.position()) > float(Tuning.TILE_SIZE)
+src/player/hints/seen_things.gd:279:	var lateral := on.distance_to(at)
+src/player/hints/seen_things.gd:282:	var distance := event.global_position.distance_to(way.start())
+src/player/hints/seen_things.gd:303:	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= _on_her_street_px(straight.direction_at(at)) \
+src/player/hints/turn_back_watcher.gd:151:	return _has_press and not _held and frame.position().distance_to(_press_at) >= WALKED_AWAY_PIXELS
+src/player/hints/turn_back_watcher.gd:251:	if heading.length() < 0.5:
+src/player/hints/use_zebra_watcher.gd:94:	if heading.length() < 0.5:
+src/player/hints/way_to_park_watcher.gd:145:	return _doorstep != Vector2.INF and at.distance_to(_doorstep) > Tuning.TILE_SIZE
+src/player/stroller.gd:1010:	var follow := (_camera.offset - _shaken_by).lerp(_lead(), clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0))
+src/player/stroller.gd:1114:	return velocity.length()
+src/player/stroller.gd:1118:	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
+src/player/stroller.gd:1122:	var excess := velocity.length() - Tuning.WALK_SPEED
+src/player/stroller.gd:1149:	var gait := clampf(velocity.length() / Tuning.WALK_SPEED, 0.0, 1.6)
+src/player/stroller.gd:509:		velocity = velocity.move_toward(input_dir * top_speed, Tuning.ACCELERATION * delta)
+src/player/stroller.gd:512:		velocity = velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+src/player/stroller.gd:530:		move_and_collide(_shove * delta)
+src/player/stroller.gd:531:		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+src/player/stroller.gd:534:		_advance_walk_phase(velocity.length() * delta)
+src/player/stroller.gd:536:		_pushing.cover(velocity.length() * delta, velocity.length() / Tuning.WALK_SPEED)
+src/player/stroller.gd:573:	return Vector2(slope, 1.0).normalized() * sign_matches * raw.length()
+src/player/stroller.gd:837:	if impulse.length() > _shove.length():
+src/player/stroller.gd:974:	var step := FACING_TURN_SPEED * delta
+src/resistance/contact_point.gd:167:	return global_position.distance_to(her) <= reach
+src/resistance/contact_point.gd:186:		if local.distance_to(Vector2(cos(angle) * semi.x, sin(angle) * semi.y)) \
+src/resistance/contact_point.gd:217:	return at.distance_to(instance.body_position()) <= body_reach(instance, within)
+src/resistance/happenings.gd:214:	if her != Vector2.INF and velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+src/resistance/happenings.gd:314:	if her.distance_to(door) < Tuning.OUT_OF_SIGHT:
+src/resistance/happenings.gd:453:	return point.distance_to(nearest)
+src/resistance/happenings.gd:655:		walk += way[k].distance_to(way[k + 1])
+src/resistance/neighbor_starts.gd:86:	return her == Vector2.INF or _map.tile_to_world(tile).distance_to(her) >= _clear_of_her
+src/resistance/park_cordon.gd:1069:		return a.position.distance_squared_to(gap_at) < b.position.distance_squared_to(gap_at))
+src/resistance/park_cordon.gd:1101:	var step := PARK_CLOSING_LEAVE_SPEED * delta
+src/resistance/park_cordon.gd:1104:		var left := person.at.distance_to(next)
+src/resistance/park_cordon.gd:1115:	person.node.walk(person.heading, from.distance_to(person.at))
+src/resistance/park_cordon.gd:1155:			elif _walk_path(officer, officer.speed * delta):
+src/resistance/park_cordon.gd:1162:			_walk_path(officer, officer.speed * delta)
+src/resistance/park_cordon.gd:1211:		var gap_left := officer.at.distance_to(to)
+src/resistance/park_cordon.gd:1289:	var left := officer.tape_speed * delta
+src/resistance/park_cordon.gd:1328:	return on.distance_to(at) < reach
+src/resistance/park_cordon.gd:1380:		var steps := maxi(1, ceili(at.distance_to(point) / (Tuning.TILE_SIZE * 0.25)))
+src/resistance/park_cordon.gd:1440:	tape.set_out(CordonTape.Piece.TAPE, stretch.across(), stretch.length())
+src/resistance/park_cordon.gd:1453:		if point.distance_to(at) < 1.0:
+src/resistance/park_cordon.gd:1478:		if officer.aim != Vector2.INF and officer.aim.distance_to(there) > REAIM:
+src/resistance/park_cordon.gd:1481:		var left := _walk_path_for(officer, officer.speed * delta)
+src/resistance/park_cordon.gd:1489:	if already or beside or officer.at.distance_to(person.global_position) <= ESCORT_REACH:
+src/resistance/park_cordon.gd:1511:		_walk_path(officer, minf(officer.speed * delta, room))
+src/resistance/park_cordon.gd:1575:	var moved := figure.position.distance_to(officer.at)
+src/resistance/park_cordon.gd:175:		return a.distance_to(b)
+src/resistance/park_cordon.gd:410:		var pieces := maxi(1, roundi(from.distance_to(to) / Tuning.TILE_SIZE))
+src/resistance/park_cordon.gd:423:	var steps := maxi(1, ceili(stretch.length() / (Tuning.TILE_SIZE * 0.5)))
+src/resistance/park_cordon.gd:465:		var distance := on.distance_to(point)
+src/resistance/park_cordon.gd:468:			best = walked + stretch.a.distance_to(on)
+src/resistance/park_cordon.gd:469:		walked += stretch.length()
+src/resistance/park_cordon.gd:483:		walked += _stretches[i].length()
+src/resistance/park_cordon.gd:489:		total += stretch.length()
+src/resistance/park_cordon.gd:519:		var distance := her.distance_to(_gap_point(k))
+src/resistance/park_cordon.gd:551:			away[k] = her.distance_to(_gap_point(k))
+src/resistance/park_cordon.gd:725:	var walk_to_the_gap := her.distance_to(last_gap) / Tuning.WALK_SPEED if her != Vector2.INF \
+src/resistance/park_cordon.gd:761:		var length := from.distance_to(points[i])
+src/resistance/park_cordon.gd:775:		total += points[i - 1].distance_to(points[i])
+src/resistance/park_cordon.gd:803:		if beside.distance_to(start) > 1.0:
+src/resistance/park_cordon.gd:876:			if centre.distance_to(point) < nearest and _stands(near, avoid):
+src/resistance/park_cordon.gd:877:				nearest = centre.distance_to(point)
+src/resistance/park_cordon.gd:897:	if straight.size() > 1 and straight[1].distance_to(to) <= BESIDE:
+src/resistance/park_cordon.gd:953:		var far := her == Vector2.INF or centre.distance_to(her) >= Tuning.OUT_OF_SIGHT
+src/resistance/park_cordon.gd:987:		if _exit[i].distance_to(from) < nearest:
+src/resistance/park_cordon.gd:988:			nearest = _exit[i].distance_to(from)
+src/resistance/resistance_director.gd:1046:			% [kind, placement, at.distance_to(guard_at)])
+src/resistance/resistance_director.gd:1141:			var distance := spot.distance_to(body)
+src/resistance/resistance_director.gd:1146:			if her != Vector2.INF and spot.distance_to(her) <= robbery.notice_within():
+src/resistance/resistance_director.gd:1180:			+ "he stands on her side, %.0fpx from it" % ordered[0].distance_to(body))
+src/resistance/resistance_director.gd:1220:	var distance := feet.distance_to(roadblock.body_position())
+src/resistance/resistance_director.gd:1327:			% [who, RunTrace.tile(_map.world_to_tile(at)), her.distance_to(at), run])
+src/resistance/resistance_director.gd:1495:	var highest := near.distance_to(far) - Tuning.TILE_SIZE * 0.5
+src/resistance/resistance_director.gd:1496:	var two_thirds := near.distance_to(far) * THROUGH_THE_ALLEY + _depth_of_the_mark(at, near, axis)
+src/resistance/resistance_director.gd:1510:		if her != Vector2.INF and candidate.distance_to(her) <= her_refuse_within:
+src/resistance/resistance_director.gd:1512:		if start != Vector2.INF and candidate.distance_to(start) <= start_refuse_within:
+src/resistance/resistance_director.gd:1532:	var along := maxf(span[0].distance_to(span[1]) * THROUGH_THE_ALLEY
+src/resistance/resistance_director.gd:1558:	var span := at.distance_to(far)
+src/resistance/resistance_director.gd:1569:		if her != Vector2.INF and candidate.distance_to(her) <= her_refuse_within:
+src/resistance/resistance_director.gd:1571:		if start != Vector2.INF and candidate.distance_to(start) <= start_refuse_within:
+src/resistance/resistance_director.gd:1640:		if at.distance_to(a) <= at.distance_to(b):
+src/resistance/resistance_director.gd:1695:				var distance := at.distance_to(world)
+src/resistance/resistance_director.gd:1869:			if _map.tile_to_world(next).distance_to(centre) >= radius:
+src/resistance/resistance_director.gd:1917:			else "%.0fpx away" % nearest.distance_to(mark)])
+src/resistance/resistance_director.gd:1955:			var distance := world.distance_to(mark)
+src/resistance/resistance_director.gd:2029:						found.placed_at().distance_to(her)])
+src/resistance/resistance_director.gd:2038:					swapped.body_position().distance_to(her)])
+src/resistance/resistance_director.gd:2109:				Tuning.CITY_BLOCKS.y * lattice.across().period_px()).length()
+src/resistance/resistance_director.gd:2284:			or at.distance_to(_door_at) > street.width_px() * 0.5:
+src/resistance/resistance_director.gd:2392:					else "%.0fpx from the mark" % offered[stand_in].placed_at().distance_to(mark)])
+src/resistance/resistance_director.gd:2426:			var distance := _map.tile_to_world(beside[i]).distance_to(mark)
+src/resistance/resistance_director.gd:2502:			% [RunTrace.tile(foot), plan.placed_at().distance_to(mark)])
+src/resistance/resistance_director.gd:2565:		var d := maxf(from.distance_to(_map.tile_to_world(tile)), float(Tuning.TILE_SIZE))
+src/resistance/resistance_director.gd:2745:		while along < walk[k].distance_to(walk[k + 1]):
+src/resistance/resistance_director.gd:2746:			drew = _events.draw_the_ground_round(walk[k].move_toward(walk[k + 1], along),
+src/resistance/resistance_director.gd:3013:		var distance: float = (tile - from).length_squared()
+src/resistance/resistance_director.gd:3233:		var distance := here.distance_to(instance.global_position)
+src/resistance/resistance_director.gd:3317:					% _task_guard.global_position.distance_to(target.body_position()))
+src/resistance/resistance_director.gd:3347:			+ "%.0fpx from it%s" % [at.distance_to(target.body_position()),
+src/resistance/resistance_director.gd:3366:			+ "her, %.0fpx off" % her.distance_to(roadblock.body_position()))
+src/resistance/resistance_director.gd:3439:				+ "comes after her from %.0fpx away" % _task_guard.global_position.distance_to(her))
+src/resistance/resistance_director.gd:3446:					% _task_guard.global_position.distance_to(her))
+src/resistance/resistance_director.gd:3450:	var away := _task_guard.global_position.distance_to(her)
+src/resistance/resistance_director.gd:3488:			and _player.global_position.distance_to(at) <= SEEN_DISTANCE \
+src/resistance/resistance_director.gd:3519:	if here.distance_to(at) <= NOTICE_RADIUS:
+src/resistance/resistance_director.gd:3585:		var distance := here.distance_to(world)
+src/resistance/resistance_director.gd:3598:				or guard_at.distance_to(here) <= notice:
+src/resistance/resistance_director.gd:4145:	if _contact.global_position.distance_to(here) <= reach:
+src/resistance/resistance_director.gd:4149:		if plan.mast_id() == _mast_id or plan.placed_at().distance_to(here) > reach:
+src/resistance/resistance_director.gd:744:			_step.index, mark.distance_to(target)])
+src/resistance/resistance_director.gd:937:		if door.distance_to(_map.tile_to_world(tile)) <= reach \
+src/routes/route_tree.gd:1603:				travelled += from.distance_to(centre)
+src/routes/route_tree.gd:1669:		if toward.length_squared() < 1.0:
+src/routes/seal_planner.gd:1383:				and at.distance_to(door.placed_at()) < door.obstructs_within() + ALLEY_MOUTH_BODY_REACH:
+src/routes/seal_planner.gd:858:				if bool(counts.call(tile)) and map.tile_to_world(tile).distance_to(centre) <= reach:
+src/routes/tutorial_route.gd:400:	var near := one if one.distance_squared_to(from_home) < other.distance_squared_to(from_home) \
+src/routes/tutorial_route.gd:417:	var outward := way[1].direction_to(way[0])
+src/run/attempt_spend_state.gd:58:		if scar["id"] == id and (scar["position"] as Vector2).distance_to(position) < 1.0:
+src/run_trace.gd:44:	if direction.length_squared() < 0.0001:
+src/sprites.gd:128:	var across_a := b.distance_to(c)
+src/sprites.gd:129:	var across_b := a.distance_to(c)
+src/sprites.gd:130:	var across_c := a.distance_to(b)
+src/telemetry/frame_watch.gd:73:			_spike_delta * 1000.0, _spike_mean * 1000.0, _spike_what])
+src/telemetry/telemetry_observer.gd:1026:				instance.global_position.distance_to(here))
+src/telemetry/telemetry_observer.gd:1049:			if mouth.distance_to(here) > CLOSURE_SIGHT:
+src/telemetry/telemetry_observer.gd:1065:	if at == Vector2.INF or at.distance_to(here) > CONTACT_SIGHT:
+src/telemetry/telemetry_observer.gd:1069:			% [at.distance_to(here), RunTrace.tile(_map.world_to_tile(at))])
+src/telemetry/telemetry_observer.gd:1087:	if not _trail.is_empty() and here.distance_to(_trail_last) < TRAIL_SAMPLE_DISTANCE:
+src/telemetry/telemetry_observer.gd:1153:			pelican.global_position.distance_to(_player.global_position), _meters()])
+src/telemetry/telemetry_observer.gd:1164:			pelican.global_position.distance_to(_player.global_position), _meters()])
+src/telemetry/telemetry_observer.gd:1223:		var distance := instance.global_position.distance_to(_player.global_position)
+src/telemetry/telemetry_observer.gd:706:			best = minf(best, instance.global_position.distance_to(_player.global_position))
+src/telemetry/telemetry_observer.gd:725:						instance.global_position.distance_to(here)]
+src/telemetry/telemetry_observer.gd:731:					instance.global_position.distance_to(here)]
+src/telemetry/telemetry_observer.gd:824:	if _blocked_since < 0.0 or here.distance_to(_blocked_from) > BLOCKED_DRIFT:
+src/telemetry/telemetry_observer.gd:870:		_committed = _committed.lerp(heading, clampf(delta * TURN_FOLLOW_RATE, 0.0, 1.0))
+src/telemetry/telemetry_observer.gd:903:		var distance := instance.global_position.distance_to(here)
+src/telemetry/telemetry_observer.gd:965:				instance.global_position.distance_to(here))
+src/ui/badge_model.gd:108:	_coming.append(Drawn.new(subject.logged_name, subject.position.distance_to(here),
+src/ui/badge_model.gd:120:	var distance := subject.position.distance_to(here)
+src/ui/blast_light.gd:43:		var distance := _player.global_position.distance_to(instance.global_position)
+src/ui/button_geometry.gd:25:	return point.distance_squared_to(center) <= pow(margin_radius(visual_radius), 2.0)
+src/ui/danger_edge.gd:228:	if offset.length() < 1.0:
+src/ui/entity_halo.gd:276:		_alpha = move_toward(_alpha, _target_alpha, MAX_ALPHA * channel_step)
+src/ui/entity_halo.gd:277:		_colour.r = move_toward(_colour.r, _target_colour.r, channel_step)
+src/ui/entity_halo.gd:278:		_colour.g = move_toward(_colour.g, _target_colour.g, channel_step)
+src/ui/entity_halo.gd:279:		_colour.b = move_toward(_colour.b, _target_colour.b, channel_step)
+src/ui/frame_graph.gd:138:	var ms := delta * 1000.0
+src/ui/frame_graph.gd:162:		var height := clampf(delta * 1000.0 / _LETHAL_MS, 0.0, 1.0) * _BOX_HEIGHT
+src/ui/help_text.gd:86:			best = Vector2i(i, token.length())
+src/ui/home_arrow.gd:131:	return player.global_position.distance_to(target) / Tuning.TILE_SIZE * 1.5
+src/ui/home_arrow.gd:87:	if offset.length() < 1.0:
+src/ui/sentence_lines.gd:47:	var length := text.length()
+src/ui/touch_controls.gd:453:				and design.distance_to(PAUSE_CENTRE) <= PAUSE_CATCH_RADIUS:
+src/ui/touch_controls.gd:558:			screen_position.distance_to(_last_tap_screen_position))
+src/ui/touch_controls.gd:597:	return world.distance_to(centre) <= TAP_STOP_RADIUS
+src/ui/touch_controls.gd:777:	return offset.normalized() if offset.length() > 0.001 else Vector2.ZERO
+src/ui/touch_controls.gd:802:	return design_position.distance_to(steering) <= DEAD_ZONE_RADIUS
+src/ui/touch_controls.gd:913:	return at.distance_to(PAUSE_CENTRE) <= PAUSE_CATCH_RADIUS
+src/visuals/atlas_library.gd:151:		path = path.left(path.length() - extension.length() - 1)
+src/visuals/eight_direction.gd:43:	if heading.length() <= idle_threshold:
+src/world/chase_way.gd:141:	return to_aim.normalized() if to_aim.length() >= 1.0 else straight
+src/world/excitement_source.gd:310:	var reach := closing.length() * Tuning.EXPECTED_IMPACT_HORIZON + _projection_reach()
+src/world/excitement_source.gd:311:	if _body.global_position.distance_to(player_position) > reach:
+src/world/excitement_source.gd:451:	var closing_squared := closing.length_squared()
+src/world/excitement_source.gd:455:	return (offset + closing * at).length_squared() > silent_squared * 1.01 + 1.0
+src/world/navigator.gd:140:		var length := toward.length()
+src/world/navigator.gd:173:	walked.travelled += taken.length()
+src/world/navigator.gd:224:		total += points[i - 1].distance_to(points[i])
+src/world/navigator.gd:236:					or (near > 0.0 and _map.tile_to_world(tile).distance_to(to) <= near),
+src/world/navigator.gd:253:			func(tile: Vector2i) -> bool: return _map.tile_to_world(tile).distance_to(her) > far)
+src/world/navigator.gd:322:		if toward.length() <= REACH_STEP:
+src/world/navigator.gd:325:		if moved.length() < REACH_STEP * 0.25 \
+src/world/navigator.gd:329:		walked += moved.length()
+src/world/navigator.gd:380:	var length := leg.length()
+src/world/navigator.gd:421:	var length := leg.length()
+src/world/release_latch.gd:47:	if position.distance_to(_center) > _radius:
+src/world/separation_pass.gd:160:		if offset.length_squared() < reach * reach:
+src/world/separation_pass.gd:175:		var distance_squared := offset.length_squared()
+src/world/separation_pass.gd:192:		if offset.length_squared() >= reach * reach:
+src/world/separation_pass.gd:196:		var needed := sqrt(maxf(0.0, reach * reach - across.length_squared()))
+src/world/separation_pass.gd:208:		if move.steps_to().distance_squared_to(keeper.at) < reach * reach:
+src/world/separation_pass.gd:306:		if step.length() > PLACEMENT_STEP:
+src/world/spawn_siting.gd:192:			if today.centres[i].distance_to(her) <= asked.beside + today.radii[i]:
+src/world/spawn_siting.gd:360:		if nearest.distance_to(centres[i]) <= radii[i]:
+src/world/spawn_siting.gd:407:			if offset.y <= 0.0 or offset.length() > furthest:
+src/world/spawn_siting.gd:413:		var da := a.distance_squared_to(her)
+src/world/spawn_siting.gd:414:		var db := b.distance_squared_to(her)
+src/world/spawn_siting.gd:462:	if at.distance_to(her) + 0.5 < Offscreen.min_boundary():
+src/world/spawn_siting.gd:472:	var right := just_out_of_sight(view, box, her, Vector2.RIGHT).distance_to(her)
+src/world/spawn_siting.gd:473:	var left := just_out_of_sight(view, box, her, Vector2.LEFT).distance_to(her)
+src/world/walk_field.gd:106:			var steps := maxi(1, ceili(from.distance_to(beat[i]) / Tuning.TILE_SIZE))
+src/world/walk_field.gd:120:			if not map.in_bounds(tile) or map.tile_to_world(tile).distance_to(at) > within:

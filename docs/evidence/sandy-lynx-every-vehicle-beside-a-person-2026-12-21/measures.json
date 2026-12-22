@@ -1,0 +1,186 @@
+{
+ "crowd car": {
+  "long": 88.5,
+  "wide": 46.4,
+  "wide_mirrors": 46.7,
+  "high": 34.6,
+  "high_all": 34.6
+ },
+ "taxi": {
+  "long": 89.1,
+  "wide": 46.4,
+  "wide_mirrors": 47.5,
+  "high": 42.3,
+  "high_all": 42.3
+ },
+ "police car": {
+  "long": 82.8,
+  "wide": 46.4,
+  "wide_mirrors": 46.7,
+  "high": 39.9,
+  "high_all": 39.9
+ },
+ "delivery van (planned)": {
+  "long": 85.9,
+  "wide": 49.8,
+  "wide_mirrors": 54.0,
+  "high": 45.8,
+  "high_all": 45.8
+ },
+ "delivery van (real size)": {
+  "long": 142.3,
+  "wide": 54.7,
+  "wide_mirrors": 58.9,
+  "high": 62.7,
+  "high_all": 62.7
+ },
+ "boxy delivery truck": {
+  "long": 85.9,
+  "wide": 49.8,
+  "wide_mirrors": 54.0,
+  "high": 68.4,
+  "high_all": 68.4,
+  "floor": 20.6,
+  "ceiling": 55.9,
+  "room": 35.3,
+  "doors": {
+   "rear opening": [
+    20.6,
+    52.1
+   ]
+  }
+ },
+ "ice cream truck": {
+  "long": 85.1,
+  "wide": 47.7,
+  "wide_mirrors": 56.2,
+  "high": 62.9,
+  "high_all": 88.3,
+  "floor": 19.9,
+  "ceiling": 50.2,
+  "room": 30.3,
+  "doors": {
+   "rear door": [
+    11.8,
+    46.7
+   ]
+  }
+ },
+ "repair van": {
+  "long": 70.9,
+  "wide": 42.0,
+  "wide_mirrors": 44.1,
+  "high": 53.5,
+  "high_all": 53.5,
+  "floor": 14.2,
+  "ceiling": 40.7,
+  "room": 26.5
+ },
+ "fire truck": {
+  "long": 111.3,
+  "wide": 52.8,
+  "wide_mirrors": 58.1,
+  "high": 65.5,
+  "high_all": 65.5,
+  "doors": {
+   "crew cab door": [
+    9.1,
+    46.7
+   ]
+  }
+ },
+ "unmarked van": {
+  "long": 85.9,
+  "wide": 48.5,
+  "wide_mirrors": 55.1,
+  "high": 38.9,
+  "high_all": 38.9,
+  "floor": 12.5,
+  "ceiling": 33.8,
+  "room": 21.3,
+  "doors": {
+   "side door": [
+    12.5,
+    33.2
+   ]
+  }
+ },
+ "army truck": {
+  "long": 107.0,
+  "wide": 49.4,
+  "wide_mirrors": 51.7,
+  "high": 52.5,
+  "high_all": 52.5,
+  "floor": 23.6,
+  "ceiling": 50.3,
+  "room": 26.7
+ },
+ "riot van": {
+  "long": 94.4,
+  "wide": 50.2,
+  "wide_mirrors": 58.9,
+  "high": 50.5,
+  "high_all": 50.5,
+  "floor": 13.1,
+  "ceiling": 42.9,
+  "room": 29.8,
+  "doors": {
+   "side door": [
+    12.5,
+    42.6
+   ]
+  }
+ },
+ "moving van": {
+  "long": 103.5,
+  "wide": 49.0,
+  "wide_mirrors": 56.2,
+  "high": 58.9,
+  "high_all": 58.9,
+  "floor": 19.6,
+  "ceiling": 54.0,
+  "room": 34.4,
+  "doors": {
+   "rear door": [
+    19.4,
+    54.0
+   ],
+   "side door": [
+    19.8,
+    52.4
+   ]
+  }
+ },
+ "backing truck": {
+  "long": 108.4,
+  "wide": 48.3,
+  "wide_mirrors": 56.6,
+  "high": 65.9,
+  "high_all": 65.9,
+  "floor": 23.6,
+  "ceiling": 63.8,
+  "room": 40.2,
+  "doors": {
+   "cab door": [
+    16.3,
+    47.1
+   ]
+  }
+ },
+ "mail truck": {
+  "long": 158.0,
+  "wide": 53.4,
+  "wide_mirrors": 61.2,
+  "high": 73.0,
+  "high_all": 73.0,
+  "floor": 14.0,
+  "ceiling": 61.5,
+  "room": 47.5,
+  "doors": {
+   "cab door": [
+    12.0,
+    62.5
+   ]
+  }
+ }
+}

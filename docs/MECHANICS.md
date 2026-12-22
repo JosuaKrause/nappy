@@ -471,10 +471,10 @@ event and would hear nothing from `Input.action_press()` alone. It fires on rele
 press, and only when the release is still over the button, so a thumb that lands wrong can slide off
 without stopping the day. **Esc** pauses too, on every device, silently. Losing the window's focus
 opens the same screen, unless `--no-focus-pause` says otherwise. Neither ever opens over a
-section's brief or the escape's epilogue, the same reason Esc opens over an ordinary day's own
-end-of-day message and focus loss does not: each stands between her and a walk that has not begun
-yet, not between her and a day already decided. A lost section's outcome screen is the day's own,
-and Esc opens over it as over a lost day's.
+section's brief or the escape's epilogue, each of which stands between her and a walk not yet begun
+or already done. Over a lost day's screen, a lost section's and `GAME OVER` included, Esc does
+nothing and no pause opens: the restart is on that screen. Esc does open over a won day's summary
+and over a won run's ending, where focus loss does not.
 
 The stroller faces the movement direction and lags slightly behind the mother, so the
 player can read direction at a glance.
