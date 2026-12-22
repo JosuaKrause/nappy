@@ -1,5 +1,4 @@
 priority: now
-after: 2026-12-21-mossy-dolphin
 
 # fluffy-otter — A roof reaches a little over the sidewalk behind it · filed 2026-12-21
 
@@ -9,7 +8,7 @@ after: 2026-12-21-mossy-dolphin
 
 **What it replaces:** `docs/CITY.md` says that behind a building nothing of hers is covered, since the whole building is drawn inside its lot. This changes that sentence.
 
-**Open, for the player:** how far the roof reaches. A trial at 8, 16 and 24 px was drawn, its pictures on the page of pull request #2231; the assistant's pick is 16, which hides feet and wheels at the very edge and leaves heads, faces and warnings over a head to be seen. It becomes a setting beside the city's sizes (mossy-dolphin), so the player tries it by playing.
+**How far: 16 px.** Shown a trial at 8, 16 and 24 px on the page of pull request #2231, the player said, direct quote: "let's do 16px -- that keeps the dog still visible / recognizable" (inbox #2520 in golden-lemur, `docs/playtests/2026-12-21-golden-lemur.md`). Read as: their reason is the measure for everything else at that edge, so whatever can hurt or warn her stays visible and recognizable beside the roof. It does not wait for the city's sizes to be settings (mossy-dolphin); the reach stands in one place, so that it can become one of them.
 
 **Items.**
 1. [the-roof-reaches-over-the-sidewalk.md](the-roof-reaches-over-the-sidewalk.md)
