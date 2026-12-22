@@ -1,8 +1,8 @@
 class_name OpeningShot
 extends Node
-## Day 1's opening shot, an experiment the player tries before it is kept (`docs/MECHANICS.md`,
-## "The opening shot"): the camera cuts to the tutorial park, rests there, follows the tutorial route
-## back at a steady pace to her door, her door opens, she steps out, and the door shuts behind her
+## Day 1's opening shot (`docs/MECHANICS.md`,
+## "The opening shot"): the camera cuts to the tutorial park, rests there once the picture is whole, follows the
+## tutorial route back at one speed to her door, along the streets with the corners at its junctions rounded, her door opens, she steps out, and the door shuts behind her
 ## as she walks on *(inbox #2081 in dappled-otter: "the door should open, then the player should
 ## spawn, and the door should close again")*; a tap or a key skips to her stepping out.
 ## `finished` says when play may begin, `closed` when the door has shut and the shot has nothing
@@ -51,21 +51,28 @@ signal closed
 ## (`_car_patch()`); emitted each tick of the way back, after `keep_cars_off()`.
 signal car_patch_changed(patch: HeldGround)
 
-## Seconds the camera rests on the park before it starts back.
-const REST_SECONDS := 1.0
-## Seconds the camera takes along the whole way back, at one pace, whatever the route's length.
-const TRAVEL_SECONDS := 5.0
+## Seconds the camera rests on the park once its picture is whole, before it starts back: the fade in runs
+## first and is not counted (`begin()`) *(inbox #2355 in woolly-elk: "after the fade in take a brief pause
+## before moving the camera")*.
+const REST_SECONDS := 2.0
+## How fast the camera travels back, in px a second along the way, so a longer route takes longer *(inbox
+## #2493 in mossy-lark: "the travel time shouldn't be fixed -- the speed should be")*. A little over three times
+## her walk, the player's pick from two speeds: what stands on the way is in the picture for about a second and a half.
+const TRAVEL_SPEED := 300.0
+## How wide the camera takes a corner at a junction, in px, and in how many straight pieces.
+const CORNER_RADIUS := 120.0
+const CORNER_STEPS := 12
 ## The room kept beyond the ground a car can cover before the hand-over, in world pixels
 ## (`_car_patch()`), for its length and the tick it takes to be seen to.
 const CAR_PATCH_ROOM := 64.0
 
 ## How many cars are seated on the streets of the pan's box, besides the day's own, before the shot's
 ## first frame (`Crowd.seat_cars_for_the_shot()`), so the pan has cars driving in view for most of
-## its travel and not only now and then.
+## its travel and not only now and then; and the most it has seated at a time while others are kept coming.
 const PAN_CARS := 24
 
-## The span of the shot, from its first frame, the seated cars are placed to be in view across
-## (`suits_a_car()`): the pan, whose last second the view is on the picture itself.
+## The span of the shot, from its first frame, the cars seated before it are placed to be in view across
+## (`suits_a_car()`): the fade, the rest and the way's beginning, from where the crowd seats others as they are needed.
 const CAR_SEATING_SPAN := 5.0
 
 ## How far outside the view a car seated while the shot runs stands, so none of its picture is in it
@@ -86,6 +93,8 @@ var _line: Array[Vector2] = []
 ## The distance along `_line` at each of its points, the first 0.
 var _reached: Array[float] = []
 var _elapsed := 0.0
+## Seconds from the shot's first frame to the camera's first move: the fade in, then the rest.
+var _still_seconds := REST_SECONDS
 var _stage := Stage.OVER
 ## The picture the shot ends on, whose cars are kept out (`keep_cars_off()`).
 var _picture := Rect2()
@@ -95,24 +104,55 @@ func _ready() -> void:
 	set_process_unhandled_input(false)
 
 ## The shot's way back for `route`, in world pixels, short of its end: the park, then the junctions
-## the route passes from its far end back to the one it leaves the doorstep's street at. A straight
-## line between two points, so it runs down the middle of each street. `begin()` ends it on her view.
+## the route passes from its far end back to the one it leaves the doorstep's street at. Every leg runs along
+## one axis, down the middle of its street *(inbox #2579: "it shouldn't go diagonal")*: out of the park it
+## goes straight across to the street the route comes in by, and on along that. `begin()` ends it on her view.
 static func line_for(route: TutorialRoute, lattice: StreetLattice) -> Array[Vector2]:
 	var junctions := route.junctions()
 	var grid := lattice.grid()
 	var line: Array[Vector2] = [grid.rect_of(lattice.block_rect(route.park_block())).get_center()]
 	for i in range(junctions.size() - 1, -1, -1):
 		line.append(grid.rect_of(lattice.box_rect(junctions[i])).get_center())
+	var runs_up := line.size() < 3 or is_equal_approx(line[1].x, line[2].x)
+	line.insert(1, Vector2(line[1].x, line[0].y) if runs_up else Vector2(line[0].x, line[1].y))
 	return line
+
+## `line`, whose legs run along the axes, with each corner at a junction a quarter of a circle of
+## `CORNER_RADIUS`, or as wide as half its shorter leg allows, so the camera turns and does not jerk. **The last
+## corner, from her street to her door, stays square** *(the player, of the camera's way: "don't smooth out the
+## turn in the end. go first horizontally to the door -- then vertically")*.
+static func _rounded(line: Array[Vector2]) -> Array[Vector2]:
+	var rounded: Array[Vector2] = [line[0]]
+	for i in range(1, line.size() - 1):
+		var corner := line[i]
+		var back := corner.direction_to(line[i - 1])
+		var on := corner.direction_to(line[i + 1])
+		var radius := minf(CORNER_RADIUS, 0.5 * minf(corner.distance_to(line[i - 1]), corner.distance_to(line[i + 1])))
+		if i == line.size() - 2 or absf(back.dot(on)) > 0.5 or radius <= 0.0:
+			rounded.append(corner)
+			continue
+		var middle := corner + (back + on) * radius
+		for step in CORNER_STEPS + 1:
+			var turned := PI * 0.5 * float(step) / float(CORNER_STEPS)
+			rounded.append(middle - on * radius * cos(turned) - back * radius * sin(turned))
+	rounded.append(line[line.size() - 1])
+	return rounded
 
 ## Cuts the view from `drawing`, the current camera showing her now, to the first point of `line`
 ## and starts the shot, whose way ends on `drawing`'s own screen centre and whose last part is
 ## `door_opening`, which opens and shuts her door and lets her step out (`DoorOpening.stepped_out`
-## is the hand-back).
-func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening) -> void:
-	_line.clear()
-	_line.append_array(line)
-	_line.append(drawing.get_screen_center_position())
+## is the hand-back). `whole_in` is the seconds until the shot's picture is whole, the fade in's; the rest
+## is counted from there.
+func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, whole_in := 0.0) -> void:
+	# Along her own street to her door, then straight to it *(inbox #2579: "it should go up to the position
+	# of the door horizontally and then move vertically from there to get to the door")*.
+	var her_view := drawing.get_screen_center_position()
+	var way := line.duplicate()
+	# A way that is level with her door already has no corner to make.
+	if not is_equal_approx(line[line.size() - 1].x, her_view.x):
+		way.append(Vector2(her_view.x, line[line.size() - 1].y))
+	way.append(her_view)
+	_line = _rounded(way)
 	_reached = [0.0]
 	for i in range(1, _line.size()):
 		_reached.append(_reached[i - 1] + _line[i - 1].distance_to(_line[i]))
@@ -136,6 +176,7 @@ func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening) -
 	_camera.reset_physics_interpolation()
 	_focus = CameraFocus.new(_camera)
 	_elapsed = 0.0
+	_still_seconds = whole_in + REST_SECONDS
 	_stage = Stage.TRAVEL
 	set_physics_process(true)
 	set_process_unhandled_input(true)
@@ -154,12 +195,21 @@ func focus() -> CameraFocus:
 func is_running() -> bool:
 	return _stage == Stage.TRAVEL or _stage == Stage.DOOR_OPEN
 
+## Seconds from the shot's first frame until the camera has arrived at her door: the stillness, then the
+## way at its speed.
+func _arrives_at() -> float:
+	return _still_seconds + _reached[_reached.size() - 1] / TRAVEL_SPEED
+
+## Whether the camera stands at her door: a shot skipped before that is cut there from wherever it was.
+func has_arrived() -> bool:
+	return _elapsed >= _arrives_at()
+
 ## Seconds left until the hand-back: the rest of the way and the door's open beat while the shot
 ## runs, 0 once her camera has the view. What the cars' patch shrinks on (`_car_patch()`).
 func _seconds_until_the_hand_over() -> float:
 	match _stage:
 		Stage.TRAVEL:
-			return maxf(REST_SECONDS + TRAVEL_SECONDS - _elapsed, 0.0) + DoorOpening.OPEN_SECONDS
+			return maxf(_arrives_at() - _elapsed, 0.0) + DoorOpening.OPEN_SECONDS
 		Stage.DOOR_OPEN:
 			return _door_opening.seconds_until_she_steps_out()
 		_:
@@ -171,15 +221,13 @@ func _physics_process(delta: float) -> void:
 	match _stage:
 		Stage.TRAVEL:
 			_elapsed += delta
-			var along := clampf((_elapsed - REST_SECONDS) / TRAVEL_SECONDS, 0.0, 1.0)
-			_camera.global_position = _point_at(along * _reached[_reached.size() - 1])
-			if _elapsed >= REST_SECONDS + TRAVEL_SECONDS:
+			_camera.global_position = _camera_point_at(_elapsed)
+			if has_arrived():
 				_open_the_door()
 
 ## Where the shot's camera is `seconds` into the shot: still for the rest, then along its line.
-func camera_point_at(seconds: float) -> Vector2:
-	var along := clampf((seconds - REST_SECONDS) / TRAVEL_SECONDS, 0.0, 1.0)
-	return _point_at(along * _reached[_reached.size() - 1])
+func _camera_point_at(seconds: float) -> Vector2:
+	return _point_at(maxf(seconds - _still_seconds, 0.0) * TRAVEL_SPEED)
 
 ## **Whether a car at `at` driving `velocity` is one to seat on the pan** (`Crowd.seat_cars_for_the_shot()`):
 ## going straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) `lead` seconds from now (and, with
@@ -194,7 +242,7 @@ func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, un
 		return false
 	if not _view_at(seconds).grow(-CAR_VIEW_ROOM).has_point(at + velocity * lead):
 		return false
-	var end := REST_SECONDS + TRAVEL_SECONDS + DoorOpening.OPEN_SECONDS
+	var end := _arrives_at() + DoorOpening.OPEN_SECONDS
 	# Its road does not lead to the picture within the time left, whatever it waits at on the way: the
 	# ground it can cover at the fastest a car goes (`Tuning.CAR_SPEED`) does not meet the picture.
 	var ahead := velocity.normalized() * Tuning.CAR_SPEED.y * (end - now)
@@ -204,7 +252,7 @@ func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, un
 	var t := now
 	while t <= seconds:
 		var then := at + velocity * (t - now)
-		if then.distance_to(camera_point_at(t)) > Tuning.OUT_OF_SIGHT \
+		if then.distance_to(_camera_point_at(t)) > Tuning.OUT_OF_SIGHT \
 				and _car_patch(picture, end - t).covers(then):
 			return false
 		t += 0.25
@@ -212,10 +260,10 @@ func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, un
 
 ## Where the shot's camera is `lead` seconds from now.
 func camera_point_in(lead: float) -> Vector2:
-	return camera_point_at(_elapsed + lead)
+	return _camera_point_at(_elapsed + lead)
 
 func _view_at(seconds: float) -> Rect2:
-	return Rect2(camera_point_at(seconds) - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+	return Rect2(_camera_point_at(seconds) - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 
 ## Keeps the cars that could still reach `picture`, the view the shot ends on, out of it: from here each
 ## tick of the way back says the patch to hold (`car_patch_changed`).

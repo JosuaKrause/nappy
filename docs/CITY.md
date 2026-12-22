@@ -279,7 +279,8 @@ nothing in play is handed it, and day 2 plays as an ordinary act-I day.
   all, the last on the park's near corner (the park junction). **A route ends where it touches a park**: the street that
   goes on from that junction along the park (the park street, `park_street_key()` of the walk) is
   laid, marked and kept plain like the rest of the ground, but it is no lesson street and no part of
-  the route, so the opening shot never travels it and the way along the park is open and empty. The
+  the route, so the way along the park is open and empty; the opening shot runs along half of it, from beside the
+  park's middle to the park junction. The
   route's end is the first sidewalk cell of the park street beside the last junction's box, the end
   cell, where she steps off toward the grass. The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
   street from her door and the long run after it teaches the lessons in turn. The first run
@@ -2631,6 +2632,10 @@ is loud, and the reason a park is quiet.
   five minutes. About one car in ten (`CarLook.TAXI_ONE_IN`) is a taxi, a yellow car that
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
+- **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
+  or an event's figure by, while something holds their way and in the line at a checkpoint hut, and never for
+  a traffic light, which only the cars obey; standing, they breathe, shift their weight and turn their head
+  by waits of their own (`StandingMotion`), which nothing in play sets off.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the
