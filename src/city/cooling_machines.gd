@@ -21,8 +21,7 @@ const FLOORS := 0.75
 # The shares of the houses by cage, and of the cooled columns by kind; each table adds up to 1. The box of bars and the
 # mesh are the two the player likes most (inbox #2631 in grassy-walrus).
 const _CAGES: Dictionary[CityKit.Cage, float] = {
-	CityKit.Cage.BOX: 0.35, CityKit.Cage.MESH: 0.35, CityKit.Cage.BELLY: 0.12, CityKit.Cage.TOP: 0.1,
-	CityKit.Cage.WHITE: 0.08,
+	CityKit.Cage.BOX: 0.43, CityKit.Cage.MESH: 0.43, CityKit.Cage.BELLY: 0.14,
 }
 const _KINDS: Dictionary[Kind, float] = {Kind.IN_THE_WINDOW: 0.85, Kind.THROUGH_THE_WALL: 0.15}
 
