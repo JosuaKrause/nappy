@@ -31,9 +31,12 @@ with `--blackout`.
 `RESOLUTION=2560x1440 tools/shot.sh <file> <seconds> --no-save --no-focus-pause --player-view --no-title --invincible`. Each color is
 rounded to a step of 5 in 255, for the file's size.
 
-- `street-of-seed-4242-on-day-2-on-the-new-ground.png` and `street-of-seed-4242-on-day-13-on-the-new-ground.png`: seven seconds, `--zoom 0.28`,
+- `street-of-seed-4242-on-day-2-with-a-plain-wall-at-the-alley.png` and `street-of-seed-4242-on-day-13-with-a-plain-wall-at-the-alley.png`: seven seconds, `--zoom 0.28`,
   her stood by a start tile (169, 60) that is no flag of the game, cut to six blocks: houses of one, two and three floors, shops and a
   public building. On day 13 two house windows of the ground floor are boarded up, one with a poster over its boards.
+- `wall-at-an-alley-before-and-now.png`: a piece of the day 2 picture, three times enlarged in hard pixels, at commit
+  718c738105bda1704d20734a9bcdd863d7270439 and at the one that adds the picture. `windows-over-an-alley.png`: the same seed and day at
+  the player's own zoom, 1280 by 720, her stood by such a start tile (49, 125).
 - `boarded-window-with-its-poster-before-and-now.png`: `--seed 909 --day 13 --spawn corner:sw --zoom 0.25`, three seconds, one house four
   times enlarged in hard pixels, at commit b4e3dfbd08784b52b3bdd8b0119c951f5012b44b and at the one that adds the picture.
 - `street-of-seed-1234-on-day-1.png`: `--spawn arterial --zoom 0.25`, the whole screen at commit 5b190fd80cede5011213e96a456b7b1dbde3d823, on
