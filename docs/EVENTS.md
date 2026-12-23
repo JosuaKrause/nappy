@@ -791,12 +791,16 @@ from that frame, pointing at the place the thing will come from.
 - **Where its ground has no place for it when the second is up, the warning is withdrawn**: the badge
   goes down, nothing comes, and the run log says so. A fire engine withdrawn this way is summoned
   again while the fire is in sight. **A cyclist the director sends is not given a badge that would be
-  withdrawn for want of a place**: he is sited only where a route down her line to be created on holds
-  for her standing on the ground within `PendingWarning.reach_during_the_badge()` of where she is
-  (her running the badge's time and the camera's lead swinging either side of her), along her line
-  and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the map's edge or a
-  cross street he waits for room, as a sent row with none does, before any badge goes up
-  (minty-dolphin #852). The region doors and a placed plan's room are not asked.
+  withdrawn for want of a place**: he is sited only where there is a place down her line that he can ride
+  to her from for her standing on the ground within `PendingWarning.reach_during_the_badge()`
+  of where she is (her running the badge's time and the camera's lead swinging either side of her),
+  along her line and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the
+  map's edge, a cross street or a sidewalk barred across he waits for room, as a sent row with none
+  does, before any badge goes up (minty-dolphin #852). The region doors' clear ground is asked for each
+  of those spots too, since the arrival asks it, so a stretch of street near a door can be without a
+  cyclist for as long as she walks it; what is placed near his route is not asked. The spots are the
+  middles of every other tile, so seldom, from a point between them, there is no place after all, and
+  then his badge comes down with nothing after it as any other does.
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
   to the size of the field or the speed.")*; the fairness contract holds the whole warning, from the
@@ -831,7 +835,21 @@ on the sidewalk".)* Each kind of row has its own ground:
   just off screen that way, moved sideways onto the nearest tile of the row's own `placement` within
   a street's width — and where there is none level with it, the carriageway of a cross street being
   ahead, further down her line, never nearer, so there it comes into sight once it has crossed that
-  street; it is created on a route back down that line and on past her by the same distance, so a
+  street. **It is one its way to her is open from** (`SpawnSiting.comes_to_her()`; *"when placing
+  something ahead of the player it should take possible paths into account"*, inbox #2481 in cozy-puffin):
+  nothing solid stands on the line back until it is level with her, so it is never behind a barrier, a
+  closed street or a man with a leaf blower, nor on a line that passes her view by, and takes the next such
+  place where the nearest is not one; what closes the way behind her is not asked. **And it is on her side of
+  the road**: only a place on her side is taken as soon as it is met, on the sidewalk she was on when the badge went
+  up or on the one she stands on (`StreetSection.is_on_the_sidewalk_of()`), or in her street's road where his way down
+  to her is paved, a square laid over the street being no carriageway. Every other place, the carriageway and the far
+  sidewalk alike, is kept aside while the search goes on down her side, past a side street that opens on her side
+  alone, and is the place only where her side has no ground for it at all as far as the search reaches (two streets'
+  widths further on). Once her side has ground that is taken or that it cannot ride to her from, there is no place.
+  If she has crossed under the badge, it comes down the sidewalk she crossed to where that is open, and the one she
+  left where it is not. On the carriageway her
+  side is still the one she was on when the badge went up. Only where she was on no street's sidewalk then and is on
+  none now (a road, a square, a park, open ground) are there no sides, and nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
