@@ -1,4 +1,4 @@
-# misty-koala — Nobody is sent at her from behind something shut, and a badge once up brings him · 2026-12-23
+# misty-koala — Nobody is sent at her from behind something shut, and a badge keeps its place while it is a place · 2026-12-23
 
 The player's words, three times: "the biker shouldn't get placed that way to begin with. when placing something ahead of the player it should take possible paths into account. (the areas behind) blocked off streets should not be considered for placement" (inbox #2481 in cozy-puffin); "I saw a dog stuck behind a barrier trying to run to me" (inbox #2666 in fluffy-panda); "this is a spawning issue not a dog pathing issue" and "you saved that bug report before" (inbox #2709). This is the open-way half of misty-koala for everything that is not a row down her sidewalk (the record merry-owl) or the charging dog (the record golden-bunny).
 
@@ -60,7 +60,30 @@ The one left shut is a body on her own tile, which a chaser's run ends at and so
 
 **The cyclist** (`MISTY_KOALA_MODE=bikes`, 20 cities, sent as the director sends him, she running toward him, away, across and round a corner): 402 badges, 0 down with nobody, 0 with his way shut.
 
-**The men out of a vehicle** (`MISTY_KOALA_MODE=men`, day 10, 10 cities, she standing): 56 out of patrol cars, 5 with no straight way and all five reached her. 113 out of raids' vans parked on her sidewalk, 82 with no straight way since the van stands between; 4 of them, out of two vans, gave up. The review counted 18 of 224 over 20 other cities, nine vans with both men each, and 26 out of vehicles with the first door he may stand on. Mostly the van's own body blocks them, with a way round wholly in her view and just over what golden-bunny counts as short (13 to 15 tiles against a straight 3 to 7). **With the longer way round** (20 cities on the blocks of 10 by 12, the same men before and after): with 212 men out of raids' vans and 124 out of patrol cars, 18 gave up before and 2 after.
+**The men out of a vehicle** (`MISTY_KOALA_MODE=men`, day 10, 10 cities, she standing): 56 out of patrol cars, 5 with no straight way and all five reached her. 113 out of raids' vans parked on her sidewalk, 82 with no straight way since the van stands between; 4 of them, out of two vans, gave up. The review counted 18 of 224 over 20 other cities, nine vans with both men each, and 26 out of vehicles with the first door he may stand on. Mostly the van's own body blocks them, with a way round wholly in her view and just over what golden-bunny counts as short (13 to 15 tiles against a straight 3 to 7).
+
+**What the longer way round does** (`MISTY_KOALA_MODE=leaves`, days 10 and 12, 8 cities each, on the blocks of 10 by 12, the same men with the short way alone and with twice it). Men out of raids' vans who gave up:
+
+| she | men | the short way | twice it |
+|---|---|---|---|
+| stands | 259 | 27 | 13 |
+| turns corners | 272 | 34 | 30 |
+| walks across | 258 | 26 | 26 |
+| walks off | 277 | 20 | 20 |
+
+So it halves them where she stands, which is what it is for, and does next to nothing once she walks. Of 185 men out of patrol cars 3 gave up either way. It makes nobody leave her view who did not before: the counts below are the same with both.
+
+**A chaser who leaves her view and comes back** (the same runs, each chase followed for 16 s, the camera's lead swinging as hers does; in view is any of his drawing):
+
+| | chases | left her view | came back | from another side |
+|---|---|---|---|---|
+| men out of raids' vans | 1066 | 164 | 144 | 0 |
+| men out of patrol cars | 185 | 34 | 33 | 0 |
+| a torn poster's pursuer | 305 | 0 | 0 | 0 |
+| the dog sent down her heading | 230 | 0 | 0 | 0 |
+| the dog that waits | 302 | 26 | 0 | 0 |
+
+All who came back did so within 14 degrees of where she last saw them, after half a second out of view in the middle case and 2.1 s at the longest; 56 of the 177 were gone for a second or more. In 4 of the cities on day 10, 41 of 49 left with a hand still up: she walks away from a man who stands out his notice, he goes under the picture's edge, and he comes when it is over. Two of the 177 were on a way round. An earlier run of the same mode, over other places, had one of 1770 chases come back from another side, a raid's man after 1.25 s. **Nothing forced** (`corners`, 36 days walked from home): 21 chases by dogs and checkpoint guards, one dog left her view and came back where it had gone.
 
 **Whole days** (`MISTY_KOALA_MODE=days`, nothing forced, her walking the main road), how often each kind started, main -> here: loose dog 34 -> 34, dog walker sent ahead 46 -> 45, patrol car 24 -> 25, cyclist 14 -> 14, charging dog 13 -> 12 (and its lesson 2 -> 2), schoolchildren 4 -> 4, street chase 2 -> 2. Started with something shut on the way: 1 -> 0 (a charging dog, golden-bunny's). That walker tears no poster and does no task, which the two probes above and below cover.
 
@@ -74,10 +97,14 @@ The one left shut is a body on her own tile, which a chaser's run ends at and so
 
 ## Picks, open to the player's overturn
 
-- **A man a vehicle let out takes twice the short way**, a patrol car's man too, and whatever blocks him. The plainer alternative is the short way alone, with which a raid's two men more often stare at her over their own van and leave.
+- **A man a vehicle let out takes twice the short way**, a patrol car's man too, and whatever blocks him. The plainer alternative is the short way alone, with which twice as many of a raid's men stare at a standing walker over their own van and leave.
 - **He starts where the badge said, even where she has since run round a corner**, so his straight run at her is not clear as he is created: 26 of 393 forced sends with her running all through the badge. With her then standing, 22 reached her and 4 gave up, as a chaser does who has no short way round in her view.
 - **A fire may burn without its engine** where every road to it is shut as far up as she could bring her view: without asking the road beyond the place, 17 of 291 forced engines were created behind something shut.
 - **A badge may be up for a second time its own length** where it has nobody to bring yet, two seconds at the most, before it comes down.
 - **The checkpoint's guard is left as he is.** 2 of 158 forced crossings (she running on and turning under his warning) created him with no straight line to her, and both times he reached her standing.
+
+## Open
+
+**A man out of a vehicle whom she walks away from, mostly while his hand is still up, can come back into her view with no badge**: 177 of 1251, all from the side he was last seen on. Both ways to mend it go against the player's words, so neither is built. That he counts as gone once out of view would let a walk end his chase: "pursuers should never (or a long time) stop pursuing if she walks" (inbox #598 in olive-hedgehog). That his badge comes up again would badge a charger who is already in the world: "on-screen don't show a badge but give a warning when the player comes too close" (inbox #1774 in bouncy-owl). His raised hand, which she saw, is that warning.
 
 **What is left of misty-koala is half (b) for the cyclist alone**: his street and sidewalk chosen at the badge and kept when she turns.
