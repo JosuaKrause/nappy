@@ -37,6 +37,10 @@ rounded to a step of 5 in 255, for the file's size.
 - `one-house-and-its-rooms-by-day-and-at-dusk.png`: a house of the day 2 picture, four times enlarged in hard pixels, and the same at
   dusk, without `--invincible`, which stops the clock, and with `--day-length 13 --walk 1s`, after thirteen seconds. `three-cages.png`: three windows
   of the same seed and day, eight times enlarged, the box from a start tile (108, 163).
+- `ground-floor-bars-before-and-now.png`: two windows of the day 2 street, six times enlarged in hard pixels, at commit
+  636ac052e4f8c5b2394010cd53aa96e31ef4e057 and at the one that adds the picture. The two streets and the one house show
+  the plain bars of a ground floor flat; the other pictures here with such bars are from commits where they belly out,
+  and their shadow is bent in them.
 - `wall-at-an-alley-before-and-now.png`: a piece of an earlier day 2 picture, before the rooms, three times enlarged in hard pixels, at commit
   718c738105bda1704d20734a9bcdd863d7270439 and at the one that adds the picture. `windows-over-an-alley.png`: the same seed and day at
   the player's own zoom, 1280 by 720, her stood by such a start tile (49, 125).
