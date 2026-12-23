@@ -1,0 +1,21 @@
+# busy-goose — A clip of six things that move behind the windows, made in the rooms as they are modelled · 2026-12-22
+
+The player, of the pictures of the rooms behind the windows: "rooms look good now -- what kind of animations are you thinking? I'm thinking tv flickering, pot boiling on the stove, silhouette on the shower curtain" (inbox #2679). Of a first clip they had said "the window is closed? why are the curtains moving in the wind?", "what we would see is more the indirect light of the tv" and "don't put things just so they can be seen" (inbox #2633 in sunny-walrus).
+
+**Built: a clip, and nothing in the game.** The player's three, and three the assistant proposed: a cat that turns its head and lifts its tail, a light that goes on or off, curtains in the draft of an open window. All are rendered from the rooms' own models with one thing in them moved, so light, steam and shadow are where the room has them. `docs/evidence/busy-goose-something-moves-in-the-rooms-2026-12-22/` has the clips, the frames, the scripts, how each is made and what it costs. No picture is installed and no code reads one.
+
+**The player accepts all six.** Of the clip of each alone, asked which should stay, they said "A B C D E F all look good. the light one is a bit borderline since who would turn on/off their light constantly" (inbox #2687 in azure-sparrow): A the television, B the pot, C the shadow on the shower curtain, D the cat, E the light, F the curtains. The assistant then proposed that every window changes at most once a day, and they said "no, I'm not saying the loop should only play once. we can let it loop. the light flip we can randomly let it happen", and, told that everything loops and that a window's light changes after a random wait, "all the other ones can just keep looping" (inbox #2687 in azure-sparrow). So the television, the pot, the shadow, the cat and the curtains loop without a break, and a room's light goes on or off at random moments. Drawing them in play is what the entry busy-goose holds (`docs/todo/2026-12-22-busy-goose/`).
+
+**Decided here, open to overturning:**
+- **The television's light changes by cuts of uneven length**, among five moments of a film, in strength and a little in color. No screen is in sight and no red is among them, which beside the blue would look like a police car.
+- **The pot's lid lifts by up to 7 cm**, more than in life, since 2 cm would not show at the game's size.
+- **Where somebody showers, three things in that window differ from the bathroom at rest**: a lamp burns on the wall over the tub and the mirror's is off, the curtain is drawn along the whole tub, and it is of plain cream. The bathroom at rest keeps its striped curtain.
+- **The shadow is one clear tone**, cast through a plain figure by rays to the lamp: head, raised arms and shoulders over the frosted sash, and nothing below.
+- **With the power out the pot stops too**, though a gas stove could go on: gray steam in a dark window would look like the smoke of a fire. The television, the lamps and the shadow are off with the power (PLAYTEST-119 16, PLAYTEST-119 17). The cat and the curtains need no light; that they stop too in play is proposed in the entry.
+- **In the clip one or two movers move at a time**, the television's two windows counting as one, and the others stand still.
+
+**What it costs:** 2 to 44 kB on the graphics card for a window's frames, where the fronts' page takes 7.5 MB, and about 5 µs of a frame for each moving window as a node of its own, measured in an empty project and not in the game.
+
+**The shadow and nobody at a window.** The record of the rooms says that no face or figure is at a window in their pictures (silky-badger). The player asks for a shadow. It stays on the curtain, 1.8 m behind the glass, and has no face; the neighbor who watches her stays the only one at a window.
+
+**Rejected:** the shadow as the renderer throws it, with the light the white tub gives back filled in: at the game's size nothing of it could be made out. The striped curtain behind it: its broad stripes break the head up. Arms close to the head and a wide body, which looked like a potted plant. A cat that moves its eyes and ears alone, which is less than a pixel. A light that changes at most once a day, the assistant's proposal, which the player turned down.

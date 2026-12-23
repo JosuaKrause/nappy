@@ -4,10 +4,10 @@ extends SubViewport
 ## *(2026-12-21: "the shapes should come from the voronoi")*. Its edge is the outline of the tile's own cells that
 ## reach over the waterline, squeezed into the wall's foot and lifted and lowered by a slow swell; which cells
 ## those are follows from where the waterline crosses the pattern, so it holds for a wall at any place. Under the
-## edge the wall shows the water's own drawing, which slides in toward it (`SouthWaterTile.INFLOW`). Where a level white
-## line of that drawing comes to touch the edge, white splashes over it *(2026-12-22: "the moment a white line hits the
-## wall I get the splash")*, and the stone stays dark for a while wherever there was water or splash *(2026-12-22:
-## "wherever there was any water/splash drawn it is wet and fades back to dry")*.
+## edge the wall shows the water's own drawing, which pushes in toward it and eases off (`SouthWaterTile.SURGE`). Where a
+## level white line of that drawing comes to touch the edge, white splashes over it *(2026-12-22: "the moment a white
+## line hits the wall I get the splash")*, tall in the water's push and low in its ease, and the stone stays dark for a while wherever there was water or splash
+## *(2026-12-22: "wherever there was any water/splash drawn it is wet and fades back to dry")*.
 ##
 ## The picture holds how much of each there is, and every wall cell's strip (`SeaWallSplash`) turns that into colors,
 ## so all of this is worked out once a frame for a few rows, whatever the length of wall on screen. It draws from
@@ -45,10 +45,19 @@ const SWELL_SHARE := 0.8
 const SWELL_LOW := 0.25
 ## The white splash over the edge *(2026-12-21: "it should go highest at the highest points and then become smaller as
 ## the points are lower")*: the most world pixels it would stand over an edge at `REACH`, the most over one that lies at the
-## waterline, where a line that touches it still has to be seen to splash, and the seconds from its first white to its last.
-const SPLASH_MOST := 9.0
+## waterline, where a line that touches it still has to be seen to splash, and the seconds from its first white to its last
+## where the water slides evenly.
+const SPLASH_MOST := 10.5
 const SPLASH_LEAST := 2.5
 const SPLASH_SECONDS := 1.6
+## The splashes come in surges with the water's slide *(inbox #2696: "yes on the water", to water that pushes in and eases
+## off with the splashes at the wall in surges)*. A splash started at the fastest of the push stands `SPLASH_MOST` high
+## at most; one started where the slide is slowest stands this share of that, though never under `SPLASH_LEAST`.
+const SPLASH_EASE_SIZE := 0.35
+## How long those two stand, each as a share of `SPLASH_SECONDS`, so the tall ones of a push stand together and the low
+## ones of the ease are soon gone.
+const SPLASH_EASE_STAY := 0.6
+const SPLASH_PUSH_STAY := 1.25
 ## How long the stone stays wet, in seconds after water or splash was last drawn on it *(2026-12-22: "so it doesn't look like
 ## just a replay of the splash itself")*, how many of them pass before it starts to dry, and how dark it is till then: subtle, and
 ## no darker where marks lie over one another. It dries slower the drier it is, so for most of the time a mark is faint.
@@ -94,8 +103,13 @@ func _init(foot: float, tile: ViewportTexture, risen: ShaderMaterial, now: Shade
 		drawing.set_shader_parameter("swell_share", SWELL_SHARE)
 		drawing.set_shader_parameter("swell_low", SWELL_LOW)
 		drawing.set_shader_parameter("column", float(COLUMN))
+		drawing.set_shader_parameter("splash_most", SPLASH_MOST)
+		drawing.set_shader_parameter("splash_least", SPLASH_LEAST)
 	now.set_shader_parameter("touch_record", _touch.get_texture())
 	now.set_shader_parameter("splash_seconds", SPLASH_SECONDS)
+	now.set_shader_parameter("ease_size", SPLASH_EASE_SIZE)
+	now.set_shader_parameter("ease_stay", SPLASH_EASE_STAY)
+	now.set_shader_parameter("push_stay", SPLASH_PUSH_STAY)
 	for reading: ShaderMaterial in [clear, touch]:
 		reading.set_shader_parameter("water", tile)
 		reading.set_shader_parameter("now_record", _now.get_texture())
@@ -106,8 +120,6 @@ func _init(foot: float, tile: ViewportTexture, risen: ShaderMaterial, now: Shade
 	risen.set_shader_parameter("foot_row", foot_row())
 	risen.set_shader_parameter("now_record", _now.get_texture())
 	risen.set_shader_parameter("wet_record", _mark.get_texture())
-	risen.set_shader_parameter("splash_most", SPLASH_MOST)
-	risen.set_shader_parameter("splash_least", SPLASH_LEAST)
 	risen.set_shader_parameter("wet_seconds", WET_SECONDS)
 	risen.set_shader_parameter("wet_hold", WET_HOLD)
 	risen.set_shader_parameter("wet_darkness", WET_DARKNESS)

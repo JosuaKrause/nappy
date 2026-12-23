@@ -29,7 +29,7 @@ more the indirect light of the tv..." and "try all again with the model a proper
 - All six movements of the clip go into the game, the shadow on the shower curtain as the clip shows
   it.
 - The television, the pot, the shower's shadow, the cat and the curtains loop without a break.
-- Only the light waits: a window's light goes on or off at random moments, and not constantly.
+- Only the light waits: a room's light goes on or off at random moments, and not constantly.
 - "At most once a day", the assistant's proposal, is turned down.
 - The silhouette is a soft shadow on the curtain, not a figure to be seen at the glass.
 (The assistant's reading, not the player's words.)
@@ -40,15 +40,16 @@ has to find.
 
 **Context.** The houses of the game wear the rooms behind the windows: `WindowDeal`
 (`src/city/window_deal.gd`) deals each window of a house its room from `WindowRooms`
-(`tools/decisions.sh silky-badger`). The clip is pull request #2685's, which is open.
+(`tools/decisions.sh silky-badger`). The clip, its frames and how each is made are in
+`docs/evidence/busy-goose-something-moves-in-the-rooms-2026-12-22/`, and `tools/decisions.sh busy-goose`
+has the record. Nothing moves in a window of the game.
 
 **Items.**
-1. [a-clip-of-what-moves.md](a-clip-of-what-moves.md), in pull request #2685 and answered.
-2. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
+1. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
    in the houses, which show the rooms.
 
 **The band `now`** is the filer's proposal; the player named none.
 
-**Proposed, not asked for:** how many windows on a screen move, one or two; no face at a window; a
-node of its own for each moving window. The plainer alternative is that every window whose room has
-something that moves runs it for as long as it is in view.
+**Proposed, not asked for:** a few rooms on a screen have something that moves; no face at a
+window; a node of its own for each moving window. The plainer alternative is that every window whose
+room has something that moves runs it for as long as it is in view.
