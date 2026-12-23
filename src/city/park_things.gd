@@ -79,6 +79,23 @@ const _TREES_DRAWN: Dictionary[StringName, Rect2] = {
 	&"wood_beech": Rect2(-32.0, -106.0, 63.0, 113.0), &"bush": Rect2(-21.0, -20.0, 42.0, 24.0),
 }
 
+# Each tree's outline from the top of that box down: how far its picture reaches to the left and to the right of its ground
+# point in every strip `_STRIP` px high.
+const _STRIP := 8.0
+const _OUTLINES: Dictionary[StringName, Array] = {
+	&"park_oak": [Vector2(-14.0, 18.0), Vector2(-32.0, 31.0), Vector2(-41.0, 41.0), Vector2(-43.0, 42.0), Vector2(-42.0, 43.0), Vector2(-40.0, 41.0), Vector2(-34.0, 34.0),
+		Vector2(-15.0, 13.0), Vector2(-5.0, 5.0), Vector2(-6.0, 6.0), Vector2(-6.0, 6.0), Vector2(-7.0, 7.0), Vector2(-10.0, 10.0), Vector2(-4.0, 5.0)],
+	&"park_maple": [Vector2(-12.0, 16.0), Vector2(-18.0, 19.0), Vector2(-26.0, 27.0), Vector2(-26.0, 24.0), Vector2(-27.0, 26.0), Vector2(-25.0, 17.0), Vector2(-8.0, 6.0),
+		Vector2(-4.0, 4.0), Vector2(-5.0, 5.0), Vector2(-5.0, 5.0), Vector2(-7.0, 7.0), Vector2(-6.0, 6.0)],
+	&"park_birch": [Vector2(-6.0, 8.0), Vector2(-15.0, 16.0), Vector2(-24.0, 22.0), Vector2(-25.0, 24.0), Vector2(-26.0, 26.0), Vector2(-24.0, 18.0), Vector2(-14.0, 14.0),
+		Vector2(-6.0, 5.0), Vector2(-4.0, 4.0), Vector2(-3.0, 3.0), Vector2(-4.0, 4.0), Vector2(-3.0, 4.0)],
+	&"wood_pine": [Vector2(-3.0, 3.0), Vector2(-7.0, 7.0), Vector2(-10.0, 9.0), Vector2(-12.0, 11.0), Vector2(-14.0, 15.0), Vector2(-16.0, 17.0), Vector2(-21.0, 20.0),
+		Vector2(-24.0, 21.0), Vector2(-24.0, 24.0), Vector2(-25.0, 25.0), Vector2(-26.0, 27.0), Vector2(-24.0, 23.0), Vector2(-6.0, 20.0)],
+	&"wood_beech": [Vector2(-13.0, 9.0), Vector2(-18.0, 24.0), Vector2(-24.0, 24.0), Vector2(-28.0, 26.0), Vector2(-30.0, 30.0), Vector2(-22.0, 18.0), Vector2(-12.0, 12.0),
+		Vector2(-6.0, 3.0), Vector2(-5.0, 3.0), Vector2(-5.0, 4.0), Vector2(-5.0, 4.0), Vector2(-5.0, 5.0), Vector2(-7.0, 7.0), Vector2(-7.0, 8.0)],
+	&"bush": [Vector2(-11.0, 17.0), Vector2(-20.0, 19.0), Vector2(-12.0, 12.0)],
+}
+
 ## The same for the shadows.
 const SHADOW_GROUND: Dictionary[StringName, Vector2] = {
 	&"tree": Vector2(91.0, 12.0), &"fountain": Vector2(39.0, 21.0), &"fountain_large": Vector2(68.0, 39.0),
@@ -147,6 +164,15 @@ static func reeds(clump: StringName) -> StringName:
 ## What the tree `kind` of `TREES` is drawn over, from its ground point.
 static func tree_drawn(kind: StringName) -> Rect2:
 	return _TREES_DRAWN[kind]
+
+## Whether the picture of the tree `kind` lies over the point `at` from its ground point, crown and trunk alike.
+static func tree_covers(kind: StringName, at: Vector2) -> bool:
+	var outline: Array = _OUTLINES[kind]
+	var strip := floori((at.y - _TREES_DRAWN[kind].position.y) / _STRIP)
+	if strip < 0 or strip >= outline.size():
+		return false
+	var sides: Vector2 = outline[strip]
+	return at.x >= sides.x and at.x < sides.y
 
 static func shadow(thing: StringName) -> StringName:
 	return StringName(_SHADOWS % thing)

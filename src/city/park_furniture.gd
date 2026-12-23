@@ -41,6 +41,8 @@ const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 const _PAST_A_BENCH := 10.0
 const _BESIDE_A_BENCH := 8.0
 const _WAYS_ROUND := 4
+## How far apart the points are at which a figure is looked for behind the trees.
+const _LOOKED_AT := 4.0
 ## The grass between what is drawn of a bench and what is drawn of anything else.
 const ROOM := 4.0
 
@@ -165,6 +167,23 @@ func is_free(ground: Rect2) -> bool:
 func leaves_her_way(at: Vector2, reach: float) -> bool:
 	return _benches.all(func(bench: Bench) -> bool:
 		return not bench.foot().grow(reach + _HER_WAY if reach > 0.0 else _PAST_A_BENCH).has_point(at))
+
+## **How much of a figure the trees hide**, from 0 to 1: the share of `figure`, how wide and how high somebody is drawn, standing
+## with their feet at `at`, that lies behind the trees nearer the viewer. Read at a point every `_LOOKED_AT` px.
+func hidden_behind_the_trees(at: Vector2, figure: Vector2) -> float:
+	var seen := Rect2(at - figure * Vector2(0.5, 1.0), figure)
+	var before: Array[Planted] = []
+	before.assign(_trees.filter(func(tree: Planted) -> bool: return tree.at().y > at.y and tree.drawn().intersects(seen)))
+	if before.is_empty():
+		return 0.0
+	var points := (figure / _LOOKED_AT).ceil()
+	var hidden := 0
+	for row in int(points.y):
+		for column in int(points.x):
+			var point := seen.position + (Vector2(column, row) + Vector2.ONE * 0.5) * figure / points
+			if before.any(func(tree: Planted) -> bool: return ParkThings.tree_covers(tree.kind(), point - tree.at())):
+				hidden += 1
+	return hidden / (points.x * points.y)
 
 ## **The walk from `from` to `to` led round the benches**: the points to go by, `to` the last of them. Who sits gets up to the
 ## front of their own bench first, so nobody walks through a back rest. Asked for people the navigator does not know a bench of,
