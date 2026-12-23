@@ -27,8 +27,9 @@ extends RefCounted
 ## - `CLEAR_OF_THE_BOUNDARY`: the straight line from there to her passes through no body of the
 ##   day's region wall or of a district door (`runs_through()`) — a man walking through the
 ##   checkpoint she was inspected at is no run at her;
-## - `CLEAR_RUN`: the straight line from there to her crosses only ground the thing may enter
-##   (`Navigator.clear_line()`), since a pursuer chases in a straight line;
+## - `CLEAR_RUN`: it stands on ground open to it and its way straight from there to her is open, since a pursuer
+##   chases in a straight line. What `comes_to_her()` asks of a thing that passes her, for one whose run ends at her:
+##   a solid on her own tile, the van she stands against, is not in his way (`Navigator.clear_line()`);
 ## - `REACHES_HER`: the chase the thing takes from there reaches her within the ground a start
 ##   beside her would take, never through the boundary (`Navigator.reaches()`).
 ##
@@ -52,9 +53,8 @@ enum Rule {
 	REACHES_HER,
 }
 
-## The rules a start a pursuer is sent from passes to be one at all, in the order they are asked:
-## a start that passes them and has a clear run at her decides a search, and the first that passes
-## them without one stands in where none has (`start_out_of_sight()`).
+## The rules a start a pursuer is sent from passes before his way to her is asked, in the order they are asked
+## (`start_out_of_sight()`).
 const STANDS: Array[Rule] = [Rule.LEGAL_GROUND, Rule.OFF_THE_VIEW, Rule.CLEAR_OF_THE_BOUNDARY]
 
 ## The rules a contact, a guard, a mast's foot or a neighbor's start passes to stand where it does:
@@ -246,7 +246,7 @@ func allows(rule: Rule, asked: Ask, at: Vector2) -> bool:
 		Rule.CLEAR_OF_THE_BOUNDARY:
 			return not runs_through(at, asked.her, asked.centres, asked.radii)
 		Rule.CLEAR_RUN:
-			return _navigator.clear_line(at, asked.her, asked.mover)
+			return allows(Rule.OPEN_TO_IT, asked, at) and _navigator.clear_line(at, asked.her, asked.mover)
 		Rule.REACHES_HER:
 			return _navigator.reaches(at, asked.her, asked.mover, asked.beside,
 					func(from: Vector2, to: Vector2) -> bool:
@@ -382,23 +382,29 @@ static func runs_through(from: Vector2, to: Vector2, centres: PackedVector2Array
 
 ## **A start just out of sight of her, tried along `bearings` in order**: the first whose start
 ## (`just_out_of_sight()` along it) passes `STANDS` and has a clear run at her (`CLEAR_RUN`), since
-## a pursuer chases in a straight line, sliding along whatever wall is in the way, and a start
-## behind a building is a man stuck against its back wall while the badge says he is coming; where
-## none has one, the first that passes `STANDS` stands in, and he cannot come straight at her: held,
-## he gives up after about a second unless a short way round is in her view (`EventPursuit`). `beside` is
-## set for a clear start along a bearing straight along her street. The bearings are the caller's —
+## a pursuer chases in a straight line and a start behind a building or a barrier is a man stuck against it
+## while the badge says he is coming. **Where none has one there is no start** and the caller asks again as she walks
+## on (`WarningBoard.send_from_out_of_sight()`): "(the areas behind) blocked off streets should not be considered for
+## placement" (inbox #2481 in cozy-puffin). `may_walk_round` takes a start below her too whose own chase, sliding along
+## the walls, reaches her (`REACHES_HER`), as one across the street at a front door does (`across_the_street()`).
+## `beside` is set for a start along a bearing straight along her street. The bearings are the caller's —
 ## drawn from its own stream, or a hash — so nothing here draws.
-func start_out_of_sight(asked: Ask, bearings: Array[Vector2]) -> Start:
-	var fallback := Vector2.INF
+func start_out_of_sight(asked: Ask, bearings: Array[Vector2], may_walk_round := false) -> Start:
 	for bearing in bearings:
 		var candidate := just_out_of_sight(asked.view, asked.box, asked.her, bearing)
 		if not allows_every(STANDS, asked, candidate):
 			continue
 		if allows(Rule.CLEAR_RUN, asked, candidate):
 			return Start.new(candidate, true, is_zero_approx(bearing.y))
-		if fallback == Vector2.INF:
-			fallback = candidate
-	return Start.new(fallback)
+		if may_walk_round and candidate.y > asked.her.y and allows(Rule.REACHES_HER, asked, candidate):
+			return Start.new(candidate, false, false, true)
+	return Start.new()
+
+## **Whether a start chosen a moment ago is still one for her where `asked` has her now**: out of her sight, and every
+## rule of `STANDS`, the one its search asked of it. His way to her is not asked again: what has shut since, or her having
+## gone round a corner, his chase takes its own short way round (`EventPursuit`).
+func still_stands(asked: Ask, at: Vector2) -> bool:
+	return allows(Rule.OUT_OF_SIGHT, asked, at) and allows_every(STANDS, asked, at)
 
 ## **Across the street at a front door**: on the far side of her street, below her, out of view,
 ## with a walk at her — he comes out of the block opposite and crosses at her. The nearest tile
