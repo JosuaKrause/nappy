@@ -16,20 +16,18 @@ The loose dog runs a route cut where it is shut, so it turns away there and does
   to her is open (`SpawnSiting.comes_to_her()`, the cyclist's question of the same navigator). With none it is owed and
   asked again as she walks on.
 - **The chase** (`EventPursuit`), for everyone who chases: no ground made for half a second and it looks for a way round
-  (`ChaseWay`, swept a slice a frame) and takes it. No way, and after about a second it stops, faces her for 1.2 s and
-  turns away; it emits nothing from then on. She has not outrun it, so the count is `-outlasted`.
-- **A held lunge** (within its stand-off, a wall between them) keeps its own rule while a way round is open, and ends where
-  there is none.
+  (`ChaseWay`, swept a slice a frame). It takes one that is short (at most twice the straight way and at most six tiles
+  longer) and that she sees the whole of from where she stands. With no such way, after about a second it stops, faces her
+  for 1.2 s and turns away; it emits nothing and carries no caret from then on. She has not outrun it, so the count is
+  `-outlasted`.
+- **Two keep their own rule** and come however far it is: the roadblock's posted guard, who follows her round the corner
+  (inbox #1534 in velvet-alpaca), and day 13's task guard once set on her, who may start a city away (curly-gecko).
+- **A held lunge** (within its stand-off, a wall between them) waits on while such a way is open, and ends where none is.
 
 ## Measured
 
-Main and this change, `tests/probes/misty_koala_chases_held.gd`. Held is a chaser that keeps less than a quarter of its step.
-
-| Whole days, nothing forced, 40 city-days | main | now |
-|---|---|---|
-| chases by a dog | 21 | 22 |
-| held longer than 1.2 s | 8 | 0 |
-| longest held | 27.3 s | 0.65 s |
+Main (af67463d0) and this change, `tests/probes/misty_koala_chases_held.gd`. Held is a chaser that keeps less than a quarter
+of its step.
 
 | Dog sent at 400 places on sidewalks, 20 cities, 10 s each | main | now |
 |---|---|---|
@@ -37,20 +35,40 @@ Main and this change, `tests/probes/misty_koala_chases_held.gd`. Held is a chase
 | of those, its way to her shut | 175 | 0 |
 | held longer than 1.2 s | 118 | 0 |
 
-A single ask is refused more often, and is asked again as she walks, so the days hold as many chases. The tick on whole days:
-median 1.2 to 1.6 ms on main and 1.2 to 2.0 ms now, p95 2.6 to 3.0 and 2.3 to 4.0, on a machine whose load moved as much. No
-cap on asks in one tick was needed: a sent dog asks one way, and a sweep is 500 tiles a frame.
+| Whole days, nothing forced, 40 city-days | main | now |
+|---|---|---|
+| chases by a dog | 24 | 22 |
+| held longer than 1.2 s before it had caught the walker | 0 | 0 |
+| held longer than 1.2 s after it had | 9 | 0 |
+| longest held after it had | 27.3 s | 0.7 s |
+| a way round taken, before and after | - | 0 and 18 |
+| given up, before and after | - | 0 and 0 |
+
+**The whole days do not show the player's dog.** The probe's walker keeps one line and walks on past a catch, where a played
+day is over, and every long hold on main came after one. What shows the fault is the first table. The 18 ways taken were 4 to
+6 tiles where the straight way was 2 to 4, all in her view. The first table's figures for this change are the first build's;
+ten of its cities run again gave 123 places of 200 and none held.
+
+A single ask is refused more often, and is asked again as she walks. The tick on whole days: median 1.3 to 1.6 ms on main and
+1.6 to 1.7 ms now, p95 2.5 to 3.0 and 3.2 to 3.8, run one after the other on a machine whose load moved, so a small cost
+cannot be ruled out. No cap on asks in one tick was needed: a sent dog asks one way, and a sweep is 500 tiles a frame.
 
 ## Decided without the player
 
-- **A way round is taken however long it is.** The entry says both that a chaser goes round and that "a way that is open but
-  long is no reason to stop"; the brief said a short way. A limit would let a walker shake a dog off at any long wall, against
-  "No pursuer gives up on a walker". The cost: a dog may leave her view and come back from another side with no new warning, as
-  the roadblock's guard does. In a city nearly every place has a way round, so the staring is seldom seen.
-- **The barking** is the dog's alert pose; no sound and no bark drawn.
+- **A way round only where it is short and in her view.** Why: a dog that leaves the picture and comes back from another side
+  comes with no warning, which the fairness contract does not allow. The cost: a walker can lose a dog at a long wall, against
+  the letter of "No pursuer gives up on a walker"; that rule was made so that walking away is not the answer, and a sent dog's
+  way is open when it is sent.
+- **Once on its way it keeps going while the way is still short, though she has walked its tiles out of her view.** Letting go
+  at the first tile out of view was tried: a dog four tiles behind her stopped for one tile below the picture's edge, where a
+  dog with nothing in its way comes on.
+- **The stare** is the dog's alert pose, the one a waiting dog has before it charges; no sound and no bark drawn. What says it
+  is over is the double red caret and the rim gone, and that it stands still. The pose alone says "about to charge", so the
+  review item asks.
 
 ## Rejected
 
+- **A way round however long**, the first build: the dog came back from another side unannounced.
 - **Giving up at every barrier**: a walker would lose a dog at each corner.
 - **`Navigator.path()` for the way**: one search of up to 4096 tiles in a single tick, where `ChaseWay` spreads it.
 
