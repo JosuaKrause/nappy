@@ -166,6 +166,19 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var door := map.power_station_door_position()
 		return _nearest_walkable(map,
 				door + Vector2.RIGHT * CityMap.POWER_STATION_DOOR_TILES * Tuning.TILE_SIZE)
+	# The way in of a public building, stood on the sidewalk a little west of its door; `public:<n>` picks which, in
+	# the order of the map's lots, since each of a city's wears another front (`PublicFront`).
+	if target.begins_with("public"):
+		var ways_in: Array[Vector2] = []
+		for lot in map.building_lots():
+			if map.starting_purpose(map.lattice().block_of(lot.position)) == GameEnums.BlockPurpose.CIVIC:
+				var ground := map.tile_rect_to_world(lot)
+				ways_in.append(Vector2(ground.get_center().x, ground.end.y))
+		if ways_in.is_empty():
+			push_warning("this city has no public building")
+			return map.home_world_position()
+		var which := clampi(int(target.get_slice(":", 1)), 0, ways_in.size() - 1)
+		return _nearest_walkable(map, ways_in[which] + Vector2(-4.5, 1.0) * Tuning.TILE_SIZE)
 	# A signalled junction on the spine, stood a little back down the side street, so that the
 	# main road, its lights and one of its zebras are all in the same frame. The lights
 	# are the only cue in the game whose whole content is *when*, so they cannot be judged from a

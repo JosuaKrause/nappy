@@ -1400,8 +1400,8 @@ func _turn_round() -> void:
 ##
 ## **A stride is a distance, and each kind already has one.** A walker's is
 ## `WalkerStrategy.STRIDE`, about 35px, and at `Tuning.PEDESTRIAN_SPEED` (46–74px/s) that is half a
-## second or so. A car has no gait and its stride is its own length, the same 52px the body is
-## measured over, which at `Tuning.CAR_SPEED` (130–185px/s) is about a third of a second.
+## second or so. A car has no gait and its stride is its own length as seen, 88.5px across the
+## screen and 57 up it (`VehicleFootprint`), which at `Tuning.CAR_SPEED` (130–185px/s) is a third to two thirds of a second.
 ##
 ## Stated in seconds rather than as a distance travelled, because the agent this exists for is
 ## usually **stopped** — nose to a seal, or braked behind one — and a hold measured in pixels covered

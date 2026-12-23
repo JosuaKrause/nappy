@@ -690,11 +690,15 @@ func _test_every_car_drives_on_its_own_right(t: TestRunner) -> void:
 ## reach over the kerb kills people who never stepped off it, and from the outside that is
 ## indistinguishable from a bug in the pavement.
 func _test_the_strike_box_never_crosses_the_kerb(t: TestRunner) -> void:
-	# The far edge of a car in its own lane, measured from the middle of the carriageway.
-	var reach := Tuning.TILE_SIZE * 0.5 + TheCar.half_width(Vector2.DOWN)
-	t.check(reach < Lattices.widest_road_px() * 0.5,
-			"a car's strike box stops %.0fpx short of the kerb"
-			% [Lattices.widest_road_px() * 0.5 - reach])
+	for vertical: bool in [true, false]:
+		var street := Lattices.game().streets(vertical)
+		var road_from := street.start_px(1) + street.px_of(street.road_start())
+		for faces: float in [-1.0, 1.0]:
+			var heading := Vector2(0.0, faces) if vertical else Vector2(faces, 0.0)
+			var line := CrowdLanes.lane_centre(street, 1, CrowdLanes.road_lane(street, faces))
+			var spare := minf(line - road_from, road_from + street.road_px() - line) - TheCar.half_width(heading)
+			t.check(spare > 0.0, "on its lane's line, heading %s, a car's strike box stops %.1fpx short of the kerb"
+					% [heading, spare])
 
 ## Finding 2: bumping into somebody has to cost something, and it has to be *avoidable*, or it
 ## is a toll rather than a decision. The second check is the one that keeps a crowded pavement

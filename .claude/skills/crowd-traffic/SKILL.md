@@ -44,8 +44,8 @@ crowd body's proposed step is cleared of, or held short of, the event figures, e
 cordon officers at its own step, before its check (`LaneStrategy.give_way_on_the_step()`, through
 the map's `SeparationPass`), and an event reaches the crowd only through the seams the composition root wires (`SimulationBuilder`), three, the crowd choosing and moving in each and the event only asking: `PassersBy` (the nearest walker on a sidewalk or a crossing, whole in her view, that a van's stop and the man it lets out may choose, `Crowd.walker_near()`; the walker he already runs at, in her view or out of it and over a road tile on its way across the street, `Crowd.walker_still_near()`; and the one walker the crowd gives up when he reaches them, `Crowd.give_up_the_walker_at()`, which re-enters that walker at the field's edge in a new coat, so the crowd's count is the day's); `DoorHolds` (today's checkpoint huts as the crowd holds them, where the morning neighbor queues in the walkers' line); and the body listener (`Crowd.recycle_cars_on()`, which has the crowd recycle a car standing on the ground a body is placed on after dawn). **A move's body radius
 (`MoveProposal.body_radius()`) is the circle round the whole body**, which for a vehicle is its
-length: a car's lane test counts at most `CarStrategy.FIGURE_WIDEST` of it across the lane, or an
-event car in the next lane stops the traffic in this one.
+length: a car's lane test counts at most its own half width of it across the lane (`CarStrategy.road_before_a_figure()`), or a
+long event car in the next lane stops the traffic in this one.
 
 ## The traffic fairness contract
 
@@ -66,8 +66,10 @@ on the same box, and do not widen it back to the body.
 shortens it: 88.5 by 46.4 for the crowd's car and the taxi. The strike, the caret, the horn's band, the gap in a queue,
 the stop line, the room past a junction, the ground a turn sweeps and how far off screen a car may appear are asked of it by
 heading, since the same car is seen longer across the screen than up it. **Never write a car's length or width, or a half of
-either, anywhere else**, and count a distance to a line from its nose. An event's vehicle answers the same questions from
-the shape its row declares, at the size it is drawn, until its real size is installed.
+either, anywhere else**, tests included (`tests/the_car.gd`), and count a distance to a line from its nose. An event's
+vehicle answers the same questions from the shape its row declares, at the size it is drawn, until its real size is installed.
+**What the crowd's cars and the events' share is handed the vehicle and never asks for the crowd's car by name**: a turn is
+laid for the vehicle that takes it (`CarTurn`).
 
 **The horn can only be as early as the car is watching her, so it gets its own watch.** The crowd's
 tick hands the strike only the cars within `Tuning.CAR_ZEBRA_SIGHT` of her — it is about a car that has already
@@ -161,7 +163,10 @@ standing ones in turns**, `Crowd.MOST_ASKED` in all: an ask is dear, and a car t
 `tests/test_way_past_her.gd` holds the question; `tests/test_crosswalk_step_out.gd`,
 `tests/test_crosswalk_step_out_past_a_junction.gd` and `tests/test_event_car_step_out.gd` a part of the steps off a curb.
 **Before a merge that touches any of these files, run `tests/probes/plush_lark_table.gd` on it and on `main`** (its header says
-how, in parts): every arm, way, light and crosswalk of a junction, and no cell may have more strikes than `main`.
+how, in parts): every arm, way, light and crosswalk of a junction. **Where she has the right no car strikes her, ever, in any
+cell.** Elsewhere, where the cars have the light or the power is out, a cell may have more strikes than `main` only once every
+case struck only on the branch has been played through tick by tick, and in each she walked in front of a car she could see
+in time not to (the review of the crowd's real cars took it so, the record golden-pelican-tiny-llama).
 
 **The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic along the
 spine does not give way at a zebra but on her green, which is its red, so the thing standing between her

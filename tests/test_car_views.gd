@@ -114,7 +114,7 @@ func _test_cardinal_headings_select_the_expected_view(t: TestRunner) -> void:
 func _arc_turned(degrees: float, direction := 1.0, turning := 1.0) -> CarTurn:
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
-			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO, TheCar.footprint())
 	turn.travel_on(turn.length() * atan(tan(deg_to_rad(degrees)) / 0.643) / (PI * 0.5))
 	return turn
 
@@ -203,7 +203,7 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 
 ## The pin the M110 footprint test made for the old two-view end/side family, generalised to all
 ## five authored views through every one of `EightDirection`'s eight sectors: the strike box
-## (`Tuning.CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH`, centred on the node and rotated onto
+## (the front half of its ground, `VehicleFootprint`, centred on the node and rotated onto
 ## the heading) and the drawn picture's own footprint agree at every sector, not only the two the
 ## old family drew. Sampled the way `Sprites.draw_standing` itself builds the rect, rather than by
 ## rasterising a frame.
@@ -211,7 +211,7 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 ## **One rule for all five views**, stated over the heading: the drawn content's bottom edge is the
 ## car's nearest ground contact and lands on the strike box's own southernmost point. The side view
 ## is in it on the same terms as the rest — an east-facing car's box reaches
-## `CAR_STRIKE_HALF_WIDTH` south of the node and its picture's wheels belong there, not on the node. Each is asked at the
+## its own half width south of the node and its picture's wheels belong there, not on the node. Each is asked at the
 ## heading it is rendered at: every 45 degrees on the ground, which the camera shows flatter.
 func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> void:
 	for sector in range(8):

@@ -410,7 +410,7 @@ static func _bucket(value: float) -> String:
 		return "0"
 	if value < TheCar.half_length(Vector2.DOWN):
 		return "<nose"
-	if value < CarTurn.about_face_reach(Lattices.up(), Lattices.game().ground_rule().drawn()):
+	if value < CarTurn.about_face_reach(Lattices.up(), Lattices.game().ground_rule().drawn(), TheCar.footprint()):
 		return "<reach"
 	if value < TheCar.least_gap(Vector2.DOWN):
 		return "<gap"

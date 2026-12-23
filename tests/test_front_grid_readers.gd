@@ -50,7 +50,11 @@ static func _fronts_of_every_size(t: TestRunner, turns: int) -> Array[Building]:
 		for cols in range(1, 12):
 			for floors in range(1, 4):
 				for turn in turns:
-					found.append(_stand(t, purpose, cols, floors, AT + Vector2(found.size() * 416.0, 0.0), turn))
+					var building := _stand(t, purpose, cols, floors, AT + Vector2(found.size() * 416.0, 0.0), turn)
+					# A portico alone, under each relief in turn.
+					building.wear([PublicFront.Look.PORTICO_OX, PublicFront.Look.PORTICO_EAGLE,
+							PublicFront.Look.PORTICO_LION][found.size() % 3] as PublicFront.Look)
+					found.append(building)
 	return found
 
 ## **No wall over a portico is bare** (inbox #2674): on a front of two floors or more a relief is carved right over it, on the

@@ -126,11 +126,11 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WID
 ## A car's third term is the step of its wheels with its body's bob instead, which moves once in eight
 ## pixels of road while nothing else about a car in a lane does.
 ## **A car's drawing also reads its live heading, twice**:
-## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
-## node, and `CarLook.cast_on()` lays the long shadow on that same line. Both are continuous through an arc
-## while the sector is not, so `CarLook.heading_key()` carries the live heading too. A key made only
-## of the quantised half leaves a car that has turned wearing the anchor it last
-## had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
+## `CarLook.body_anchor()` registers the picture on its nearest tire's ground line, 13.9 px south of the
+## node heading across the screen and 22.5 heading up it, and `CarLook.cast_on()` lays the long shadow on
+## that same line. Both are continuous through an arc while the sector is not, so `CarLook.heading_key()`
+## carries the live heading too. A key made only of the quantised half leaves a car that has turned wearing the
+## anchor it last had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
 ## picture about nine pixels south of its own body for the rest of its run in that lane — while
 ## `EntityHalo`, which re-traces the body every frame it is drawn, stands where the car belongs.
 ##

@@ -52,7 +52,8 @@ func _route(vertical: bool, turning: float) -> PackedVector2Array:
 	if turning == 0.0:
 		path.append(CarTurn.world(vertical, crossing.end_px(2) + 300.0, line))
 		return path
-	var turn := CarTurn.into_an_arm(lattice, vertical, 1.0, 2, line, 2, CrowdLanes.road_lane(crossing, turning), turning, BOX)
+	var turn := CarTurn.into_an_arm(lattice, vertical, 1.0, 2, line, 2, CrowdLanes.road_lane(crossing, turning), turning, BOX,
+			VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING))
 	path.append(CarTurn.world(vertical, turn.entry_point_along(), line))
 	for i in range(1, WayOn.TURN_PIECES + 1):
 		path.append(turn.point_at(turn.length() * i / float(WayOn.TURN_PIECES)))

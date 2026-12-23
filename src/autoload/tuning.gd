@@ -713,7 +713,7 @@ const CAR_JUNCTION_SIGHT := 200.0
 ## **The radius is the city's geometry rather than a dial.** A turn is a circle on the ground between two lanes
 ## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
 ## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over the
-## car's own half width on the ground (23.35px, `VehicleFootprint`), under which an arc sweeps the body's inner flank backwards
+## car's own half width on the ground (23.2px, `VehicleFootprint`), under which an arc sweeps the body's inner flank backwards
 ## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
 ## radius or wider is refused, not squeezed.
 ##

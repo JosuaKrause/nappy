@@ -672,14 +672,16 @@ func as_sent_ahead() -> EventDef:
 	variant.validate()
 	return variant
 
-## **The copy of a row whose route stops to look at her** (`RouteSpec.stopping_to_look()`), made as
-## `as_sent_ahead()` makes its copy: the row's id, picture, field, body and thought kept, built and
-## validated again. The stop is a setting of a route and the catalogue's row has none, so what reads
-## the row (the day's placements and densities, `walk_through_cost()`, `docs/COSTS.md`) is never moved
-## by it; the one sender that asks for it is the director, for the dog walker of lesson (3).
-func as_stopping_to_look(seconds: float, share: float) -> EventDef:
+## **The copy of a row that comes quietly at first** (`WarningSpec.from_the_moment_she_sees_it()`), made as
+## `as_sent_ahead()` makes its copy: the row's id, picture, field, body and route kept, built and validated again. Its
+## noise begins `seconds` after she sees the whole of it, or once it is within `near` px of her, and what she calls it
+## is `called`, since a thing not yet loud is thought of in other words. The catalogue's row has no such warning, so what
+## reads the row (the day's placements and densities, `walk_through_cost()`, `docs/COSTS.md`) is never moved by it; the
+## one sender that asks for it is the director, for the dog walker of lesson (3).
+func as_coming_quietly(seconds: float, near: float, called: StringName) -> EventDef:
 	var draft := redraft()
-	draft.route(route().stopping_to_look(seconds, share))
+	draft.warning(_warning.from_the_moment_she_sees_it(seconds, near))
+	draft.thought(thought().called(called))
 	var variant := draft.build()
 	variant.validate()
 	return variant

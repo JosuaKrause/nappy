@@ -200,7 +200,7 @@ func _have_it_turn(car: CrowdAgent, vertical: bool, direction: float, turning: f
 	var cross := car.position.x if vertical else car.position.y
 	var here := car.position.y if vertical else car.position.x
 	var turn := CarTurn.into_an_arm(lattice, vertical, direction, 2, cross, 2,
-			CrowdLanes.road_lane(lattice.cross_streets(vertical), turning), turning, Vector2i(2, 2))
+			CrowdLanes.road_lane(lattice.cross_streets(vertical), turning), turning, Vector2i(2, 2), TheCar.footprint())
 	car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - here) * direction))
 
 

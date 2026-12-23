@@ -21,8 +21,10 @@ running up (the 24px drawn on the 96px road running across are 37px of ground, s
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
-**An event car that turns a corner takes the same arc** (`WayOn`, through `CarTurn.into_an_arm()`),
-driven as a few straight pieces. It points along the piece it is on, so fewer pieces swing its nose
+**An event car that turns a corner takes an arc of the same kind** (`WayOn`, through `CarTurn.into_an_arm()`),
+driven as a few straight pieces. **The arc is laid for the vehicle it is handed**, since the turn over the far lane waits until
+its tail is off the curb: a crowd car hands its own ground, an event's the size all of them turn at until each has its real
+one (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. It points along the piece it is on, so fewer pieces swing its nose
 further out than the arc does, over the far curb.
 
 **An arc may begin and end off its lanes' lines**, by what the car keeps over toward the middle for her at the curb

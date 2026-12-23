@@ -21,6 +21,12 @@ const CROWD_CAR := &"crowd_car"
 ## How long that car is, on the ground.
 const CROWD_CAR_LONG := 88.5
 
+## **What every event's vehicle is taken to stand on at a corner of its way** (`WayOn.through()`), whichever row drives it:
+## `_AT_A_CORNER`, 52 px long and 28 wide at every heading. It is not the row's own shape, since the rows are drawn from
+## 42 px long to 58 and their corners are one circle; each takes its own when its real size is installed.
+const EVENTS_VEHICLE_TURNING := &"events_vehicle_turning"
+const _AT_A_CORNER := Vector2(12.0, 14.0)
+
 ## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name: its model's own
 ## measures of what stands on the ground or right over its tires, its body, and never of what only hangs out over it, a
 ## mirror or an open door; the height without a taxi's sign.
@@ -79,6 +85,7 @@ static func _make_all() -> Dictionary[StringName, VehicleFootprint]:
 		var size := _SIZES[vehicle]
 		made[vehicle] = VehicleFootprint.new(Vector2(size.x, size.y) * 0.5, 0.0, size.z,
 				UnshortenedGround.new(Tuning.PICTURES_UP_THE_SCREEN))
+	made[EVENTS_VEHICLE_TURNING] = drawn_at(GroundShape.segment(_AT_A_CORNER.x, _AT_A_CORNER.y))
 	return made
 
 ## The footprint of a vehicle that is still drawn at a size of its own, `shape` at every heading.

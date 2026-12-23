@@ -179,7 +179,7 @@ func _let_go(car: CrowdAgent, lattice: StreetLattice, vertical: bool, lane: int,
 	else:
 		var run_up: float = {Way.ROUND_SOON: 10.0, Way.ROUND_LATER: 70.0, Way.IN_ITS_ARC: 0.0}[way]
 		turn = CarTurn.about_face(lattice, vertical, direction, 3, lane, cross, from + direction * run_up,
-				CrowdLanes.road_lane(street, -direction), Vector2i(-1, -1))
+				CrowdLanes.road_lane(street, -direction), Vector2i(-1, -1), TheCar.footprint())
 	car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - from) * direction))
 
 ## The turn from lane `lane` of the fourth street, `cross` across it, into the side street at the end of the fourth
@@ -190,4 +190,4 @@ func _into_the_side_street(lattice: StreetLattice, vertical: bool, lane: int, cr
 	var crossing := lattice.cross_streets(vertical)
 	var direction := CrowdLanes.road_direction(street, lane)
 	return CarTurn.into_an_arm(lattice, vertical, direction, 3, cross, 4 if direction > 0.0 else 3,
-			CrowdLanes.road_lane(crossing, kerb), kerb, box)
+			CrowdLanes.road_lane(crossing, kerb), kerb, box, TheCar.footprint())
