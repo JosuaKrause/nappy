@@ -1185,8 +1185,9 @@ func capture() -> Dictionary:
 
 ## **The map `facts` describes**, `facts` being what `capture()` answers or the same facts read
 ## back from a saved scene. Its zones' members (`anchor_of()`) and its precincts' posts
-## (`index_posts()`) and its fixtures (`lay_fixtures()`) are worked out from the facts as generation
-## works them out; the trees become the scene's own list (`recipe_tree_tiles()`), which the fixtures
+## (`index_posts()`), its fixtures (`lay_fixtures()`) and the edges of its calm areas
+## (`lay_calm_edges()`) are worked out from the facts as generation works them out; the trees
+## become the scene's own list (`recipe_tree_tiles()`), which the fixtures
 ## are laid from once the scene keeps its dawn ground. Nothing in it is shared with `facts`.
 ## `street_lattice` is the layout the facts' streets were captured on.
 static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMap:
@@ -1312,9 +1313,10 @@ func index_posts() -> void:
 ## replacing whatever was laid before. Whatever finishes the map calls it once, last: the generator and
 ## `restored()`, when the streets, the blocks and the home are final, and the scene recipes' city
 ## builder again when it has changed which trees stand (`set_recipe_tree_moves()`, or
-## `set_recipe_trees()` with `keep_dawn_ground()`).
-func lay_fixtures() -> void:
-	_fixtures = CityFixtures.laid_for(self)
+## `set_recipe_trees()` with `keep_dawn_ground()`). `kinds` are the ones the game lays (`FixtureKinds.laid()`), and a
+## suite or a probe that asks what a kind does before the game shows it hands in its own.
+func lay_fixtures(kinds: Array[Fixture.Kind] = FixtureKinds.laid()) -> void:
+	_fixtures = CityFixtures.laid_for(self, kinds)
 
 ## Lays the edge of every block's open ground (`calm_edge()`). Whatever finishes the map calls it once
 ## the streets and the blocks are final: from there no tile's walkability changes, so an edge serves
