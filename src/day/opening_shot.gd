@@ -3,10 +3,9 @@ extends Node
 ## Day 1's opening shot (`docs/MECHANICS.md`,
 ## "The opening shot"): the camera cuts to the tutorial park, rests there once the picture is whole, follows the
 ## tutorial route back at one speed to her door, along the streets with the corners at its junctions rounded, her door opens, she steps out, and the door shuts behind her
-## as she walks on *(inbox #2081 in dappled-otter: "the door should open, then the player should
-## spawn, and the door should close again")*; a tap or a key skips to her stepping out.
-## `finished` says when play may begin, `closed` when the door has shut and the shot has nothing
-## left to do. Flow layer: it moves a camera, stands a focus for the crowd and swings her door, and
+## *(inbox #2081 in dappled-otter: "the door should open, then the player should spawn, and the door
+## should close again")*; a tap or a key skips to her stepping out.
+## `finished` says when play may begin and the shot has nothing left to do. Flow layer: it moves a camera, stands a focus for the crowd and swings her door, and
 ## knows nothing of who runs it.
 ##
 ## **Her own camera is not moved, and the shot ends on what it shows.** The shot's camera is a plain
@@ -23,10 +22,10 @@ extends Node
 ## **The door is the shot's last part, and it is `DoorOpening`'s, the sequence every day's door
 ## shares.** When the camera arrives, the door opens (`DoorOpening.begin()`) and the view holds on it,
 ## she still hidden, for `DoorOpening.OPEN_SECONDS`; then the view is handed back and `finished` lets
-## her step out, and `DoorOpening.CLOSE_SECONDS` later the door shuts while she is already walking,
-## so the door delays no play beyond its open beat. A skip opens the door and hands the view back in
-## the same frame, her camera taking it as it stands, and the door still shuts behind her: she has to
-## come out of somewhere. **The hand-back is one moment, `_hand_back()`**, so anything that is to
+## her step out, and the door opening shuts the door with the picture after her first, so the door delays
+## no play beyond its open beat. A skip opens the door and hands the view back at once, her camera taking
+## it as it stands, and the door shuts behind her the same way: she has to come out of somewhere.
+## **The hand-back is one moment, `_hand_back()`**, so anything that is to
 ## wrap it, a fade for one, wraps that call and nothing else.
 ##
 ## **The crowd's box goes with the camera** (`focus()`, a `CameraFocus`): for the shot's length the
@@ -42,10 +41,9 @@ extends Node
 ## Lives under `Main` and keeps running while the tree is paused, as the title does. The day's clock
 ## does not run until `finished`: she is handed to the day as she steps out.
 
-## The view is hers again and she steps out of the open door: play begins.
+## The view is hers again and she steps out of her door: play begins, and the shot has nothing left
+## to do.
 signal finished
-## The door has shut behind her: the shot has nothing left to do.
-signal closed
 
 ## The patch of the city the cars are kept out of has changed, as the hand-over came nearer
 ## (`_car_patch()`); emitted each tick of the way back, after `keep_cars_off()`.
@@ -82,9 +80,8 @@ const CAR_UNSEEN_ROOM := 80.0
 ## How far inside the view's edge a seated car is to be at the time it is placed for.
 const CAR_VIEW_ROOM := 60.0
 
-## Where the shot is: on its way back, at the open door before she steps out, at the door after
-## she has stepped out, or done.
-enum Stage { OVER, TRAVEL, DOOR_OPEN, DOOR_CLOSING }
+## Where the shot is: on its way back, at the open door before she steps out, or done.
+enum Stage { OVER, TRAVEL, DOOR_OPEN }
 
 var _camera: Camera2D = null
 var _focus: CameraFocus = null
@@ -159,7 +156,6 @@ func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, w
 	_door_opening = door_opening
 	# Once each: the door opening outlives the shot and runs again at every later day's start.
 	_door_opening.stepped_out.connect(_hand_back, CONNECT_ONE_SHOT)
-	_door_opening.closed.connect(_on_the_door_has_shut, CONNECT_ONE_SHOT)
 	_camera = Camera2D.new()
 	_camera.name = "ShotCamera"
 	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -308,19 +304,14 @@ func _open_the_door() -> void:
 	_stage = Stage.DOOR_OPEN
 	_door_opening.begin()
 
-## The door has shut behind her: the shot has nothing left to do.
-func _on_the_door_has_shut() -> void:
-	_stage = Stage.OVER
-	set_physics_process(false)
-	closed.emit()
-
 ## **The hand-back**: the view goes back to her camera and she steps out of the open door (the door
-## opening says so, `DoorOpening.stepped_out`), and the door's last stage runs on in the door opening.
+## opening says so, `DoorOpening.stepped_out`), which the door opening shuts after her.
 func _hand_back() -> void:
 	set_process_unhandled_input(false)
 	# The focus reads the camera once more, so it keeps where the view ended.
 	_focus.where()
 	CameraHandover.retire(_camera)
 	_camera = null
-	_stage = Stage.DOOR_CLOSING
+	_stage = Stage.OVER
+	set_physics_process(false)
 	finished.emit()

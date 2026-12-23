@@ -27,6 +27,7 @@ func run(t: TestRunner) -> void:
 	_test_a_drawing_is_off_the_view_as_a_whole(t)
 	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
 	_test_a_siting_over_a_fixed_view(t)
+	_test_a_thing_comes_to_her_only_down_an_open_way(t)
 
 ## A yard of sidewalk `size` tiles, on square tiles (`Lattices.square_tiles()`), so a tile's middle is `_centre()`.
 static func _yard(size := Vector2i(60, 40)) -> CityMap:
@@ -421,3 +422,30 @@ func _test_a_siting_over_a_fixed_view(t: TestRunner) -> void:
 	t.check(is_equal_approx(SpawnSiting.lead_up_a_lane(BOX),
 			Offscreen.min_boundary() + BOX.size.y),
 			"a column's lead up a lane is the view's half height and its drawing's height")
+
+## **A thing comes to her only down a way open until it is level with her** (`comes_to_her()`): from just out
+## of sight above her down open ground it does; with a body on the tile below it, on one halfway to her or on the last
+## before hers, it does not; one on the tile behind her changes nothing; and down a line that runs beside her
+## view it does not however open the ground.
+func _test_a_thing_comes_to_her_only_down_an_open_way(t: TestRunner) -> void:
+	var her := _centre(HER_TILE)
+	var map := _yard()
+	var siting := _siting(map, _view_about(her))
+	var asked := siting.ask_in_sight(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
+	var above := SpawnSiting.just_out_of_sight(asked.view, BOX, her, Vector2.UP)
+	var further := above + Vector2.UP * TILE * 2.0
+	t.check(siting.comes_to_her(asked, above, Vector2.DOWN)
+			and siting.comes_to_her(asked, further, Vector2.DOWN), "open ground lets it come")
+	var beside := further + Vector2.RIGHT * (Tuning.VIEW_HALF_EXTENT.x + TILE)
+	t.check(not siting.comes_to_her(asked, beside, Vector2.DOWN), "a line beside her view never does")
+	var below := map.world_to_tile(above) + Vector2i.DOWN
+	for body: Vector2i in [below, below + Vector2i.DOWN * 2, HER_TILE + Vector2i.UP]:
+		map.obstruct_tiles(1, [body])
+		t.check(not siting.comes_to_her(asked, above, Vector2.DOWN)
+				and not siting.comes_to_her(asked, further, Vector2.DOWN), "a body at %s stops it short of her" % body)
+		map.release_obstruction(1)
+	map.obstruct_tiles(1, [HER_TILE + Vector2i.DOWN])
+	t.check(siting.comes_to_her(asked, above, Vector2.DOWN), "one behind her does not")
+	var close := her + Vector2.DOWN * (TILE * 0.5 - 1.0)
+	t.check(siting.comes_to_her(siting.ask_in_sight(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), close), above,
+			Vector2.DOWN), "nor with her back right against it")

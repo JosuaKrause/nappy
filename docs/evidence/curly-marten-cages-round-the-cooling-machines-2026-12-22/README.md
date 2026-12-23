@@ -8,7 +8,7 @@ bars of the house's other windows (inbox #2658 in silky-bison), and the machine 
 for the picture. At the game's size the box at the foot and the bellied bars show a pale machine behind the same gray bars the
 house's other ground floor windows have, and the mesh is a dark cage, black in wire and frame; machine and cage stand out of
 the wall; and no cage shows beside its window's opening. Not all of a model is seen there (below). The player of these
-pictures: "AC cages, in the game -- looks good", and of the mesh in other colors, "I like the darker mesh" (inbox #2702).
+pictures: "AC cages, in the game -- looks good", and of the mesh in other colors, "I like the darker mesh" (inbox #2702 in spry-marten).
 
 **Limits.** Put together from the family's pictures; nothing here is a capture of the game, and no house is drawn from them yet.
 
@@ -39,7 +39,7 @@ slats `2f2b26`. The black of C and D is the mesh's wire, `302e35`.
 
 By that reading D, the assistant's pick, reads best for the box at the foot and the bellied bars, and the mesh reads best in A,
 where its gray frame outlines it. The player's verdict, of the pictures in A: "AC cages, in the game -- looks good"; then, of
-this sheet: "the ac bars. I like the darker mesh." (inbox #2702). So the box and the belly stay as in A, and the mesh is black
+this sheet: "the ac bars. I like the darker mesh." (inbox #2702 in spry-marten). So the box and the belly stay as in A, and the mesh is black
 in wire and frame, as in C and D.
 
 ## The set with more bars
@@ -56,7 +56,7 @@ compare many and few.
 | `flat/` | The second, in the house's bars, the machine 4.4 and the cage 5.8 out of the wall | The machines look flat (inbox #2676) |
 | `third/` | The third, as far out as the fourth, with thin level bars at the box's edges, none over the belly between its foot and where it is flat, and diamonds stretched on the mesh's top; the models from the side (`turned_*`) are of these | The level bars are missing or bent, so the shape cannot be read (inbox #2676) |
 | `fourth/` | The fourth, with level bars set by where they show in the game's picture; the models from the side (`turned_*`) are of these. With it the mesh with black wire and with gray wire (`mesh-wire.png`, `gray-wire/`) | Modelled while looking at the 2D picture: no bar across the top of the box, none that holds up the mesh, and the belly's spaced for 2D (the player's words on the fourth try, inbox #2686) |
-| `gray-mesh/` | The mesh as it is in coloring A: the same model as now, its frame and screen bar gray | "I like the darker mesh", of the sheet with the black frame (inbox #2702) |
+| `gray-mesh/` | The mesh as it is in coloring A: the same model as now, its frame and screen bar gray | "I like the darker mesh", of the sheet with the black frame (inbox #2702 in spry-marten) |
 
 The first cages, which were in the game's art before these, in thin black iron and wider than their window (they stick out to the side and the bars are not the house's, inbox #2658 in silky-bison), and the two that went altogether are in `docs/evidence/archive/rejected-graphics/cooling-machine-cages-2026-12-22/`.
 
@@ -76,7 +76,7 @@ The first cages, which were in the game's art before these, in thin black iron a
 ## How the cages are built
 
 The player of these models: the shape is right (inbox #2693), and the fewer cross bars (inbox #2695). The box and the belly are gray and
-the mesh is black (inbox #2702).
+the mesh is black (inbox #2702 in spry-marten).
 
 - **In real lengths alone.** A length of the model is 4 cm. No size and no place of a caged window asks for the camera or for a row
   of the picture.
