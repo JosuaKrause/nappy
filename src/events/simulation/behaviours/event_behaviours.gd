@@ -125,7 +125,7 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 		investigation.take_its_car(car)
 	var out: Array[EventBehaviour] = []
 	if row.warning().begins_when_she_sees_it():
-		made._seen_warning = EventSeenWarning.new(figure, where, row.warning(), row.heard_within(),
+		made._seen_warning = EventSeenWarning.new(figure, where, row.warning(),
 				map.ground_rule() if map != null else GroundRule.shipped())
 		out.append(made._seen_warning)
 	made._departure = EventDeparture.new(figure, where, row, row.route(), map, navigator, mover,

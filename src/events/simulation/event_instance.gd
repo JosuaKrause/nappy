@@ -1584,6 +1584,10 @@ func current_intensity(pulse_multiplier_override := -1.0) -> float:
 		return 0.0
 	if is_quiet_for_its_man():
 		return 0.0
+	if _composed.seen_warning() and _composed.seen_warning().is_quiet():
+		# No noise at all rather than a warning's share of it: a rim says what costs her, and a dog that has not barked
+		# yet, or that she is getting out of the way of, costs her nothing.
+		return 0.0
 	if has_stopped_her():
 		# **The stop** (`PursuitSpec.stop_excitement()`): from twice its mean rate to nothing over
 		# `Tuning.OFFICER_STOP_SECONDS`, so its whole lands that many points on her standing
@@ -1654,8 +1658,6 @@ func _notice_damping() -> float:
 	if is_waiting():
 		return TELEGRAPH_INTENSITY_FRACTION if _def.warns_quietly() else 1.0
 	if is_telegraphing() and _def.warns_quietly():
-		return TELEGRAPH_INTENSITY_FRACTION
-	if _composed.seen_warning() and _composed.seen_warning().spares_her():
 		return TELEGRAPH_INTENSITY_FRACTION
 	return 1.0
 

@@ -39,8 +39,10 @@ func _test_he_walks_all_the_way_and_the_dog_barks_a_moment_after_she_sees_him(t:
 	var seen := 0.0
 	var stood := 0
 	var ticks := 0
+	var loudest := 0.0
 	while instance.is_telegraphing() and ticks < 3600:
 		var before := instance.position
+		loudest = maxf(loudest, instance.current_intensity())
 		_tick(instance, where, HER_AT)
 		ticks += 1
 		seen += STEP if _is_seen_whole(instance, HER_AT) else 0.0
@@ -49,6 +51,8 @@ func _test_he_walks_all_the_way_and_the_dog_barks_a_moment_after_she_sees_him(t:
 	t.check(ticks * STEP > quiet + 2.0, "out of her picture the moment does not begin (%.1f s)" % (ticks * STEP))
 	t.check(absf(seen - quiet) <= 3.0 * STEP, "the dog barks %.2f s after she sees him (%.2f s)" % [quiet, seen])
 	t.check(stood == 0, "and he walked on every tick (%d stood)" % stood)
+	t.check(loudest == 0.0, "until then it makes no noise, so no rim calls it a cost (%.1f)" % loudest)
+	t.check(instance.current_intensity() > 0.0, "and then it does")
 	instance.free()
 
 ## **Whoever walks on toward him has it bark in front of her**, before she is beside him and sooner than the moment runs.
@@ -69,7 +73,7 @@ func _test_the_dog_barks_in_front_of_whoever_walks_on(t: TestRunner) -> void:
 	instance.free()
 
 ## **Whoever gets out of its way is not barked at**, whether she begins before the dog barks or after: within its noise and
-## walking across his line, what lands on her is under what walking calms. Once she is out of its reach it barks.
+## walking across his line, nothing lands on her. Once she is out of its reach it barks.
 func _test_whoever_crosses_is_not_barked_at(t: TestRunner) -> void:
 	for begins_at: float in [EventDirector.LESSON_DOG_QUIET_WITHIN * 2.0, EventDirector.LESSON_DOG_QUIET_WITHIN * 0.5]:
 		var where := WhereSheIs.new()
@@ -83,7 +87,7 @@ func _test_whoever_crosses_is_not_barked_at(t: TestRunner) -> void:
 			her.y += Tuning.WALK_SPEED * STEP
 			_tick(instance, where, her, Vector2.DOWN * Tuning.WALK_SPEED)
 			worst = maxf(worst, instance.field_at(her, instance.current_intensity(), Vector2.INF))
-		t.check(worst < Tuning.EXCITEMENT_DECAY_WALKING,
+		t.check(worst == 0.0,
 				"crossing from %.0f px ahead of him costs her nothing (%.1f a second at worst)" % [begins_at, worst])
 		for _i in int((EventDirector.LESSON_DOG_QUIET_SECONDS + 1.0) / STEP):
 			_tick(instance, where, instance.position + Vector2(0.0, instance.heard_within() + 20.0))
