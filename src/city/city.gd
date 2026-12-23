@@ -854,6 +854,7 @@ func _spawn_signal_heads() -> void:
 		var walk := WalkLight.new()
 		walk.mount(_atlas, drawer, _map.lattice().junction_at(standing.tile()), _signals)
 		walk.faces(standing.faces())
+		walk.shines_through(_scenery_drawer)
 		walk.position = standing.place()
 		add_entity(walk)
 		scenery.register(walk.residence())

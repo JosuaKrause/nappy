@@ -1,12 +1,14 @@
 extends RefCounted
 ## A light for people on foot: which picture it shows for the way it is turned and for whether the walk is open, the
 ## dark one with the power out; when it is drawn again; and that it stands on its post and casts the long shadow of
-## its shape.
+## its shape; and the glow of the lit lamp, laid over it where the day's light does not dim it.
 ##
-## It is handed a drawer that records what it draws and signals whose answer a check sets, as the city hands it both:
+## It is handed the drawers, which record what they are told to lay, and signals whose answer a check sets, as the city
+## hands it all of them:
 ## when a walk is open is `TrafficSignals`' (`tests/test_traffic_signals.gd`). Where the post lies is judged by the
 ## pictures' own pixels and never by the table the light keeps.
 
+const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 const RecordingTrafficLightDrawer := preload("res://tests/recording_traffic_light_drawer.gd")
 const ShadowChildren := preload("res://tests/shadow_children.gd")
 const UI := preload("res://tests/ui_screens.gd")
@@ -31,6 +33,7 @@ func run(t: TestRunner) -> void:
 	for way in WORD_OF:
 		await _test_its_figure_says_whether_the_walk_is_open(t, way)
 		await _test_it_stands_on_its_post_with_its_own_shadow(t, way)
+		await _test_the_lit_lamp_glows(t, way)
 
 static func _light(way: Vector2i, library: AtlasLibrary, drawer: TrafficLightDrawer, signals: TrafficSignals) -> WalkLight:
 	var light := WalkLight.new()
@@ -70,6 +73,54 @@ func _test_its_figure_says_whether_the_walk_is_open(t: TestRunner, way: Vector2i
 func _check_shown(t: TestRunner, drawer: RecordingTrafficLightDrawer, way: Vector2i, state: String, when: String) -> void:
 	var expected := "illustrated/street-fixtures/walk_%s_%s" % [WORD_OF[way], state]
 	t.check(drawer.shown().get("picture") == StringName(expected), "%s it shows %s (%s)" % [when, expected, drawer.shown()])
+
+## The glow of the figure that is lit is shown and the other's is not, neither with the power out. It lies on the post's
+## own canvas rectangle in its own colors, is laid again only when a figure changes, and not at all far from the view.
+func _test_the_lit_lamp_glows(t: TestRunner, way: Vector2i) -> void:
+	var signals := SetSignals.new()
+	var library := ShadowChildren.library()
+	var post := RecordingTrafficLightDrawer.new()
+	var drawer := RecordingSceneryDrawer.new()
+	var light := _light(way, library, post, signals)
+	light.shines_through(drawer)
+	t.add_child(light)
+	await UI.frames(t, 3)
+	var stop := light.get_node("GlowStop") as LampShine
+	var walk := light.get_node("GlowWalk") as LampShine
+	var foot: Vector2 = post.shown().get("foot", Vector2.ZERO)
+	var name := "illustrated/street-fixtures/walk_%s" % WORD_OF[way]
+	t.check(stop.visible and not walk.visible, "with the walk shut the red figure's glow shows alone")
+	_check_glow(t, drawer, stop, library.region(StringName(name + "_stop_glow")), foot, "the red figure's")
+	signals.open_the_walks(true)
+	await UI.frames(t, 3)
+	t.check(walk.visible and not stop.visible, "with the walk open the green figure's glow shows alone")
+	_check_glow(t, drawer, walk, library.region(StringName(name + "_walk_glow")), foot, "the green figure's")
+	var draws := drawer.draws.size()
+	await UI.frames(t, 12)
+	t.check(drawer.draws.size() == draws, "nothing of a glow is laid again while the figure stays")
+	signals.use_power(false)
+	await UI.frames(t, 3)
+	t.check(not stop.visible and not walk.visible, "with the power out nothing glows")
+	light.residence().set_resident(false)
+	draws = drawer.draws.size()
+	signals.use_power(true)
+	await UI.frames(t, 3)
+	t.check(drawer.draws.size() == draws, "far from the view nothing of a glow is laid")
+	light.residence().set_resident(true)
+	await UI.frames(t, 3)
+	t.check(walk.visible and not stop.visible, "near it again the lit one shows")
+	_check_glow(t, drawer, walk, library.region(StringName(name + "_walk_glow")), foot, "the green figure's, near again,")
+	light.free()
+
+## `glow` lies on the post's own picture, in `picture`, and the day's light does not dim it.
+func _check_glow(t: TestRunner, drawer: RecordingSceneryDrawer, glow: LampShine, picture: Texture2D, foot: Vector2,
+		whose: String) -> void:
+	var laid := drawer.shown_on(glow)
+	t.check(laid.size() == 1 and laid[0].texture == picture and laid[0].rect == Rect2(-foot, picture.get_size()),
+			"%s glow lies on the post's picture (%s)" % [whose, laid])
+	var material := glow.material as CanvasItemMaterial
+	t.check(material != null and material.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED,
+			"%s glow is not dimmed by the day's light" % whose)
 
 ## The picture stands with the middle of its base on the light's place, the lit side toward the way it is turned; the one
 ## shadow is that way's and runs west and south from the post; and the bounds it is kept by hold both.
