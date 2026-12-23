@@ -24,7 +24,7 @@ The two halves of each file were set side by side with Pillow and saved in 64 co
 
 **Limits.** One moment of each, not the whole walk; the walk's own checks are the scene's observations, which `tools/test.sh scene_recipe` runs. The houses differ because the streets differ. The black area in the task scene before is where its saved stretch of city ends.
 
-**Source.** NOW: commit `23b343ed67ba0357610234063eea4803a16c4e32` of `refs/pull/2725/head`. BEFORE: commit `ae5417084f35e6155ed308b10bf2e6014b83a309` of `main`. The seed, the day and the walk are each recipe's own.
+**Source.** `trailer-trucks`: NOW commit `7fd26e7164906984501b3c7f38669b27911a0aec` of `refs/pull/2725/head`, BEFORE commit `7cac8c393742fbf9e17665e8c8175f96495f0077` of `main`. The other two: NOW commit `23b343ed67ba0357610234063eea4803a16c4e32` of `refs/pull/2725/head`, BEFORE commit `ae5417084f35e6155ed308b10bf2e6014b83a309` of `main`. The seed, the day and the walk are each recipe's own.
 
 **How.** On each of the two commits, for each scene, then the two frames set side by side with Pillow and saved in 192 colors:
 
