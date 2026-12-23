@@ -43,7 +43,7 @@ func run(t: TestRunner) -> void:
 				parks += 1
 				for tile in map.rect_tiles(lot):
 					if map.is_open(tile):
-						var share := park.hidden_behind_the_trees(map.tile_to_world(tile), FIGURE)
+						var share := park.share_hidden(map.tile_to_world(tile), FIGURE)
 						tiles[0] += 1
 						tiles[1] += int(share == 0.0)
 						tiles[2] += int(share <= 0.1)

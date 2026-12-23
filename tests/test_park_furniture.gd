@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 		_test_the_benches_stand_by_a_path_and_face_it(t, size, parks)
 		_test_she_has_her_way_past_every_bench(t, size, parks)
 		_test_the_trees_hide_nothing_and_are_no_more_than_before(t, size, parks)
-		_test_a_walk_goes_round_the_benches(t, size, parks)
+		_test_a_walk_goes_round_what_stands(t, size, parks)
 		_test_a_crown_hides_who_stands_behind_it(t, size, parks)
 	_test_the_same_number_furnishes_the_same_park(t)
 	_test_only_trees_clear_of_a_fence_stand_behind_it(t)
@@ -108,7 +108,7 @@ func _test_the_trees_hide_nothing_and_are_no_more_than_before(t: TestRunner, siz
 
 ## Whoever walks through a park goes through no bench: from every bench, sat on, and from every corner of the lawn, to the middle
 ## of every side. Who sits leaves their own bench by its front.
-func _test_a_walk_goes_round_the_benches(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
+func _test_a_walk_goes_round_what_stands(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
 	var walks := 0
 	var led := 0
 	var through := 0
@@ -122,7 +122,7 @@ func _test_a_walk_goes_round_the_benches(t: TestRunner, size: Vector2i, parks: A
 		for start in starts:
 			for to: Vector2 in [Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.get_center().x, lawn.end.y),
 					Vector2(lawn.position.x, lawn.get_center().y), Vector2(lawn.end.x, lawn.get_center().y)]:
-				var way := parks[number].way_round_the_benches(start, to)
+				var way := parks[number].way_round_what_stands(start, to)
 				walks += 1
 				led += 1 if way.size() > 1 else 0
 				var at := start
@@ -150,12 +150,12 @@ func _test_a_crown_hides_who_stands_behind_it(t: TestRunner, size: Vector2i, par
 		for tree in parks[number].trees():
 			nearest = maxf(nearest, tree.at().y)
 			var behind := tree.at() + Vector2(0.0, tree.drawn().size.y * -0.6 if tree.kind() != &"bush" else -6.0)
-			if parks[number].hidden_behind_the_trees(behind, small) < 1.0:
+			if parks[number].share_hidden(behind, small) < 1.0:
 				wrong.append("%d shows who is behind the %s at %s" % [number, tree.kind(), tree.at()])
 		for tree in parks[number].trees():
-			if parks[number].hidden_behind_the_trees(Vector2(tree.at().x, nearest), small) > 0.0:
+			if parks[number].share_hidden(Vector2(tree.at().x, nearest), small) > 0.0:
 				wrong.append("%d hides who stands before every tree" % number)
-		var wide := parks[number].hidden_behind_the_trees(Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.size.x, 90.0))
+		var wide := parks[number].share_hidden(Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.size.x, 90.0))
 		if wide >= 1.0:
 			wrong.append("%d hides the whole width of the park" % number)
 	t.check(wrong.is_empty(), "the trees of a park of %s hide who is behind them and nobody else (not %s)" % [size, wrong.slice(0, 4)])

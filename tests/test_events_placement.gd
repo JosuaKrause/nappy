@@ -1508,7 +1508,7 @@ func _test_whatever_stands_in_a_used_park_is_in_sight_and_leaves_her_way(t: Test
 				continue
 			stood[plan.row_id()] = true
 			var park := map.park_furniture(map.lot_holding(plan.placed_at()))
-			t.check(park.hidden_behind_the_trees(plan.placed_at(), ParkGroundRule.SOMEBODY) == 0.0,
+			t.check(park.share_hidden(plan.placed_at(), ParkGroundRule.SOMEBODY) == 0.0,
 					"day %d: no tree hides '%s' at %s" % [day, plan.row_id(), tile])
 			if not plan.row().has_a_body():
 				continue

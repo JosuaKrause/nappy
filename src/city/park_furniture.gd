@@ -1,6 +1,7 @@
 class_name ParkFurniture
 extends RefCounted
-## **What stands in one park, and where**: its benches and its trees, each where it has a reason to stand by the paths
+## **What stands in one park, and where**: its middle, its benches, its trash cans, flower beds,
+## lamps and trees, each where it has a reason to stand by the paths
 ## *(inbox #2672 in round-heron: "park benches and playgrounds should go next to paths", "right now everything is just
 ## randomly placed")*. Worked out once, when it is made, from how the park is laid out (`ParkLayout`) and a number drawn from
 ## the city's seed; `CityMap.park_furniture()` holds one for each park and hands it around, so a park looks the same every
@@ -9,11 +10,20 @@ extends RefCounted
 ## **In this order, each step keeping off what the earlier ones laid.** A place that breaks a rule is not taken, and nothing is
 ## moved or thinned afterwards:
 ##
-## 1. The open lawn, the largest round of grass: no bench and no tree stands on it.
-## 2. The benches, each on the edge of a path, of the open place or of the sand, and facing it (`ParkLayout.bench_spots()`):
-##    first one for the playground, then those round the open place, then along the paths.
-## 3. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the sand, a bench or the open lawn,
-##    and hangs over no more than the sidewalk beside the park.
+## 1. What the layout has made room for in the middle of the open place (`ParkLayout.middle()`): a fountain, a statue, a round
+##    bed or nothing.
+## 2. The open lawn, the largest round of grass: nothing stands on it.
+## 3. The benches, each on the edge of a path, of the open place or of the sand, and facing it (`ParkLayout.bench_spots()`):
+##    first those round a middle with something in it, then one for the playground, then those round an empty open place, then
+##    along the paths.
+## 4. A trash can at the end of every second bench.
+## 5. The flower beds, beside a path.
+## 6. The lamps, beside a path: one inside each way in, one by the open place, and in a large park more all along.
+## 7. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the sand, the open lawn or anything
+##    that stands before it in this list, and hangs over no more than the sidewalk beside the park.
+##
+## **Her 28 px stay free past everything solid** (`_solids`): the middle, the benches, the trash cans and the beds. A trash can
+## and its bench are one thing to walk round. A lamp and a tree stop nobody.
 ##
 ## Each kind has a stream of numbers of its own, so a change to the trees moves no bench.
 
@@ -30,11 +40,28 @@ const MOST_BENCHES := 12
 const _APART := 90.0
 const _APART_IN_A_LARGE_PARK := 150.0
 const BETWEEN_BENCHES := 40.0
+## The trash can's name among what stands here (`Standing.thing()`).
+const BIN := &"bin"
 ## How many orders of picking the benches are tried until a park has its fewest.
 const _BENCH_ORDERS := 12
 ## How many of the benches may stand round the open place, in a park of one block and in a larger one.
 const _ROUND_THE_PLACE := 1
 const _ROUND_A_LARGE_PLACE := 4
+## How many benches stand round an open place with something in its middle, which come first.
+const _ROUND_A_MIDDLE := 2
+## How far from the gravel a bed and a lamp stand, and a trash can from the end of its bench.
+const _BED_OFF := 8.0
+const _LAMP_OFF := 6.0
+const _BIN_OFF := 4.0
+## The most flower beds a park has, a bed for each block's worth of ground until then.
+const _MOST_BEDS := 4
+## How far inside the park's edge its first lamps stand, clear of the fence a closed park has, and how far apart two lamps are at
+## the least, and along the paths of a large park.
+const _LAMP_INSIDE := 44.0
+const _BETWEEN_LAMPS := 60.0
+## How high the lantern on its shaft is, from the top of its picture.
+const _LANTERN := 24.0
+const _LAMPS_ALL_ALONG := 190.0
 ## The way she needs past anything solid, which is the grass between a bench's foot and the park's edge too.
 const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 ## How far from a bench's foot somebody walks past it, and how near it a straight walk may come before it is led round.
@@ -72,27 +99,63 @@ const _KINDS_WITHIN: Array[StringName] = [&"park_maple", &"park_birch", &"park_o
 ## How often a group has a bush at its foot.
 const _BUSHES := 0.4
 
-## One bench: the middle of its foot, and the way it faces (`ParkSeat.SOUTH` and the others).
-class Bench extends RefCounted:
+## One thing that stands: the middle of its foot, and what it is, by its name in `ParkThings.FEET`, or `BIN`.
+class Standing extends RefCounted:
 	var _at: Vector2
-	var _way: StringName
+	var _thing: StringName
 
-	func _init(at: Vector2, way: StringName) -> void:
+	func _init(at: Vector2, thing: StringName) -> void:
 		_at = at
-		_way = way
+		_thing = thing
 
 	func at() -> Vector2:
 		return _at
 
+	func thing() -> StringName:
+		return _thing
+
+	## The ground its foot stands on.
+	func foot() -> Rect2:
+		var foot: Rect2 = ParkBin.FOOT if _thing == BIN else ParkThings.FEET[_thing]
+		return Rect2(_at + foot.position, foot.size)
+
+	## The ground somebody walks round: its foot, and with it what stands so near that nobody goes between.
+	func walked_round() -> Rect2:
+		return foot()
+
+	## What it is drawn over.
+	func drawn() -> Rect2:
+		var drawn := ParkBin.drawn() if _thing == BIN else ParkThings.drawn(_thing)
+		return Rect2(_at + drawn.position, drawn.size)
+
+## One bench: the middle of its foot, and the way it faces (`ParkSeat.SOUTH` and the others).
+class Bench extends Standing:
+	var _way: StringName
+	var _with := Rect2()
+
+	func _init(at: Vector2, way: StringName) -> void:
+		super(at, &"bench")
+		_way = way
+
 	func way() -> StringName:
 		return _way
 
-	## The ground its foot stands on.
+	## Overrides ParkFurniture.Standing.foot.
 	func foot() -> Rect2:
 		var foot := ParkSeat.foot(_way)
 		return Rect2(_at + foot.position, foot.size)
 
+	## Puts a trash can with the foot `can` at its end.
+	func stand_beside(can: Rect2) -> void:
+		_with = can
+
+	## Overrides ParkFurniture.Standing.walked_round.
+	func walked_round() -> Rect2:
+		return foot().merge(_with) if _with.has_area() else foot()
+
 	## What it is drawn over, with somebody on it.
+	##
+	## Overrides ParkFurniture.Standing.drawn.
 	func drawn() -> Rect2:
 		var drawn := ParkSeat.drawn(_way)
 		return Rect2(_at + drawn.position, drawn.size)
@@ -112,6 +175,10 @@ class Planted extends RefCounted:
 	func kind() -> StringName:
 		return _kind
 
+	## The ground round its trunk.
+	func trunk() -> Rect2:
+		return Rect2(_at, Vector2.ZERO).grow(ROOM * 2.0)
+
 	## What it is drawn over.
 	func drawn() -> Rect2:
 		var drawn := ParkThings.tree_drawn(_kind)
@@ -123,6 +190,13 @@ var _open_lawn_at: Vector2
 var _open_lawn_reach := 0.0
 var _benches: Array[Bench] = []
 var _trees: Array[Planted] = []
+## What stands in the middle, null for nothing.
+var _middle: Standing = null
+var _bins: Array[Standing] = []
+var _beds: Array[Standing] = []
+var _lamps: Array[Standing] = []
+## Everything that stops her.
+var _solids: Array[Standing] = []
 ## What everything placed later keeps off: the swing's picture, and the benches'.
 var _drawn: Array[Rect2] = []
 
@@ -133,12 +207,30 @@ func _init(layout: ParkLayout, number: int, lots: float, swing: Rect2) -> void:
 	_lots = maxf(1.0, lots)
 	if swing.has_area():
 		_drawn.append(swing)
+	if layout.middle() != &"":
+		_middle = Standing.new(layout.paths().meets(), layout.middle())
+		_solids.append(_middle)
 	_find_the_open_lawn()
 	_stand_the_benches(_stream("benches", number))
+	_stand_the_bins()
+	_lay_the_beds(_stream("beds", number))
+	_stand_the_lamps(_stream("lamps", number))
 	_plant_the_trees(_stream("trees", number))
 
 func benches() -> Array[Bench]:
 	return _benches
+
+## What stands beside the benches and the trees: the middle, the trash cans, the beds and the lamps.
+func others() -> Array[Standing]:
+	var found: Array[Standing] = []
+	if _middle != null:
+		found.append(_middle)
+	found.append_array(_bins + _beds + _lamps)
+	return found
+
+## Everything that stops her: the middle, the benches, the trash cans and the beds.
+func solids() -> Array[Standing]:
+	return _solids
 
 func trees() -> Array[Planted]:
 	return _trees
@@ -150,56 +242,63 @@ func trees_within_a_fence(depth: float) -> Array[Planted]:
 	found.assign(_trees.filter(func(tree: Planted) -> bool: return inside.has_point(tree.at())))
 	return found
 
-## What is drawn of everything that stands here, the swing frame among it.
+## What is drawn of everything that stands here, the swing frame among it, and of a lamp the ground of its foot: its shaft hides
+## nobody.
 func pictures() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	found.assign(_drawn)
 	for tree in _trees:
 		found.append(tree.drawn())
+	for lamp in _lamps:
+		found.append(lamp.foot().grow(ROOM))
 	return found
 
 ## Whether what is drawn over `ground` stands clear of the gravel, the sand and everything that stands here.
 func is_free(ground: Rect2) -> bool:
 	return _layout.is_clear(ground) and not pictures().any(func(drawn: Rect2) -> bool: return drawn.intersects(ground))
 
-## Whether something solid `reach` px to each side of `at` leaves her way between itself and every bench; what has no body, `reach`
-## zero, narrows no way and only stands off the benches.
+## Whether something solid `reach` px to each side of `at` leaves her way between itself and everything solid that stands
+## here; what has no body, `reach` zero, narrows no way and only stands off it. A lamp narrows none either, and nothing stands on
+## one.
 func leaves_her_way(at: Vector2, reach: float) -> bool:
-	return _benches.all(func(bench: Bench) -> bool:
-		return not bench.foot().grow(reach + _HER_WAY if reach > 0.0 else _PAST_A_BENCH).has_point(at))
+	return _solids.all(func(thing: Standing) -> bool:
+				return not thing.foot().grow(reach + _HER_WAY if reach > 0.0 else _PAST_A_BENCH).has_point(at)) \
+			and _lamps.all(func(lamp: Standing) -> bool: return not lamp.foot().grow(reach + _PAST_A_BENCH).has_point(at))
 
-## **How much of a figure the trees hide**, from 0 to 1: the share of `figure`, how wide and how high somebody is drawn, standing
-## with their feet at `at`, that lies behind the trees nearer the viewer. Read at a point every `_LOOKED_AT` px.
-func hidden_behind_the_trees(at: Vector2, figure: Vector2) -> float:
+## **How much of a figure is hidden behind the trees and what stands in the middle**, from 0 to 1: the share of `figure`, how wide and how high somebody is drawn, standing
+## with their feet at `at`, that lies behind those nearer the viewer. A
+## fountain and a statue hide all their pictures lie over. Read at a point every `_LOOKED_AT` px.
+func share_hidden(at: Vector2, figure: Vector2) -> float:
 	var seen := Rect2(at - figure * Vector2(0.5, 1.0), figure)
 	var before: Array[Planted] = []
 	before.assign(_trees.filter(func(tree: Planted) -> bool: return tree.at().y > at.y and tree.drawn().intersects(seen)))
-	if before.is_empty():
+	var middle := _middle.drawn() if _middle != null and _middle.at().y > at.y else Rect2()
+	if before.is_empty() and not middle.intersects(seen):
 		return 0.0
 	var points := (figure / _LOOKED_AT).ceil()
 	var hidden := 0
 	for row in int(points.y):
 		for column in int(points.x):
 			var point := seen.position + (Vector2(column, row) + Vector2.ONE * 0.5) * figure / points
-			if before.any(func(tree: Planted) -> bool: return ParkThings.tree_covers(tree.kind(), point - tree.at())):
+			if middle.has_point(point) or before.any(func(tree: Planted) -> bool: return ParkThings.tree_covers(tree.kind(), point - tree.at())):
 				hidden += 1
 	return hidden / (points.x * points.y)
 
-## **The walk from `from` to `to` led round the benches**: the points to go by, `to` the last of them. Who sits gets up to the
-## front of their own bench first, so nobody walks through a back rest. Asked for people the navigator does not know a bench of,
-## since it reads the ground tile by tile and a bench is a third of a tile deep.
-func way_round_the_benches(from: Vector2, to: Vector2) -> PackedVector2Array:
+## **The walk from `from` to `to` led round what stands here**: the points to go by, `to` the last of them. Who sits gets up to the
+## front of their own bench first, so nobody walks through a back rest. Asked for people the navigator does not know these
+## things of, since it reads the ground tile by tile and a bench is a third of a tile deep.
+func way_round_what_stands(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return _led_round(from, to, _WAYS_ROUND)
 
-## `way_round_the_benches()`, the walk to a bench's corner led round the others in its turn, `deep` times at the most.
+## `way_round_what_stands()`, the walk to a bench's corner led round the others in its turn, `deep` times at the most.
 func _led_round(from: Vector2, to: Vector2, deep: int) -> PackedVector2Array:
 	var way := PackedVector2Array()
 	var at := from
-	for _bench in _benches.size() + 1:
-		var next := _first_bench_between(at, to)
+	for _thing in _solids.size() + 1:
+		var next := _first_between(at, to)
 		if next == null or deep == 0:
 			break
-		if next.foot().has_point(at):
+		if next.walked_round().has_point(at):
 			way.append(_in_front_of(next))
 		else:
 			var corners := _round_the_corners(next, at, to)
@@ -211,20 +310,20 @@ func _led_round(from: Vector2, to: Vector2, deep: int) -> PackedVector2Array:
 	way.append(to)
 	return way
 
-## The bench nearest `from` that the straight walk to `to` comes too near, one `to` itself lies at left out; null for none.
-func _first_bench_between(from: Vector2, to: Vector2) -> Bench:
-	var first: Bench = null
-	for bench in _benches:
-		if bench.foot().grow(_BESIDE_A_BENCH).has_point(to) or not _comes_near(bench, from, to):
+## The solid thing nearest `from` that the straight walk to `to` comes too near, one `to` itself lies at left out; null for none.
+func _first_between(from: Vector2, to: Vector2) -> Standing:
+	var first: Standing = null
+	for bench in _solids:
+		if bench.thing() == BIN or bench.walked_round().grow(_BESIDE_A_BENCH).has_point(to) or not _comes_near(bench, from, to):
 			continue
 		if first == null or from.distance_squared_to(bench.at()) < from.distance_squared_to(first.at()):
 			first = bench
 	return first
 
-## Whether the straight walk from `from` to `to` comes nearer `bench` than somebody walks by it; who stands beside it already may
+## Whether the straight walk from `from` to `to` comes nearer `thing` than somebody walks by it; who stands beside it already may
 ## go anywhere but over it.
-static func _comes_near(bench: Bench, from: Vector2, to: Vector2) -> bool:
-	var foot := bench.foot()
+static func _comes_near(thing: Standing, from: Vector2, to: Vector2) -> bool:
+	var foot := thing.walked_round()
 	if foot.has_point(from):
 		return true
 	var near := foot.grow(_BESIDE_A_BENCH)
@@ -234,14 +333,16 @@ static func _comes_near(bench: Bench, from: Vector2, to: Vector2) -> bool:
 			return true
 	return false
 
-static func _in_front_of(bench: Bench) -> Vector2:
-	var ahead := ParkSeat.FACES[bench.way()]
-	var foot := bench.foot()
+## A step out of `thing` for somebody within its foot: to the front of a bench, south of anything else.
+static func _in_front_of(thing: Standing) -> Vector2:
+	var bench := thing as Bench
+	var ahead := ParkSeat.FACES[bench.way() if bench != null else ParkSeat.SOUTH]
+	var foot := thing.foot()
 	return foot.get_center() + ahead * (absf(ahead.dot(foot.size)) * 0.5 + _PAST_A_BENCH)
 
-## The corner or the two corners round `bench` that make the shortest walk from `from` to `to`.
-static func _round_the_corners(bench: Bench, from: Vector2, to: Vector2) -> PackedVector2Array:
-	var corners := _corners_of(bench.foot().grow(_PAST_A_BENCH))
+## The corner or the two corners round `thing` that make the shortest walk from `from` to `to`.
+static func _round_the_corners(thing: Standing, from: Vector2, to: Vector2) -> PackedVector2Array:
+	var corners := _corners_of(thing.walked_round().grow(_PAST_A_BENCH))
 	var best := PackedVector2Array()
 	var shortest := INF
 	for first in corners.size():
@@ -249,7 +350,7 @@ static func _round_the_corners(bench: Bench, from: Vector2, to: Vector2) -> Pack
 			var by := PackedVector2Array([corners[first]])
 			if turn != 0:
 				by.append(corners[posmod(first + turn, corners.size())])
-			if _comes_near(bench, from, by[0]) or _comes_near(bench, by[-1], to):
+			if _comes_near(thing, from, by[0]) or _comes_near(thing, by[-1], to):
 				continue
 			var length := from.distance_to(by[0]) + by[0].distance_to(by[-1]) + by[-1].distance_to(to)
 			if length < shortest:
@@ -297,7 +398,8 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	var by_a_path: Array[Bench] = []
 	for spot in _layout.bench_spots():
 		var bench := Bench.new(spot.at(), spot.way())
-		if not inside.encloses(bench.foot()) or is_on_the_open_lawn(bench.foot()) or _is_drawn_over(bench.drawn()):
+		if not inside.encloses(bench.foot()) or is_on_the_open_lawn(bench.foot()) or _is_drawn_over(bench.drawn()) \
+				or not _clears_the_middle(bench):
 			continue
 		if spot.looks_at_the_sand():
 			by_the_sand.append(bench)
@@ -316,8 +418,12 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	for _order in _BENCH_ORDERS:
 		_benches.clear()
 		_drawn.assign(before)
-		_take(rng, by_the_sand, 1, BETWEEN_BENCHES)
-		_take(rng, by_the_place, mini(wanted, _benches.size() + (_ROUND_A_LARGE_PLACE if is_large else _ROUND_THE_PLACE)), BETWEEN_BENCHES)
+		if _middle != null:
+			_take(rng, by_the_place, _ROUND_A_LARGE_PLACE if is_large else _ROUND_A_MIDDLE, BETWEEN_BENCHES)
+		_take(rng, by_the_sand, _benches.size() + 1, BETWEEN_BENCHES)
+		if _middle == null:
+			_take(rng, by_the_place, mini(wanted, _benches.size() + (_ROUND_A_LARGE_PLACE if is_large else _ROUND_THE_PLACE)),
+					BETWEEN_BENCHES)
 		_take(rng, by_a_path, wanted, apart)
 		# Whatever is still owed stands wherever a bench can.
 		_take(rng, anywhere, owed, BETWEEN_BENCHES)
@@ -327,8 +433,11 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 			break
 	_benches = most
 	_drawn.assign(before)
+	if _middle != null:
+		_drawn.append(_middle.drawn())
 	for bench in _benches:
 		_drawn.append(bench.drawn())
+		_solids.append(bench)
 
 ## Stands benches of `offered`, in an order drawn on `rng`, until the park has `until` of them, each `apart` from every other.
 func _take(rng: RandomNumberGenerator, offered: Array[Bench], until: int, apart: float) -> void:
@@ -347,6 +456,88 @@ func _take(rng: RandomNumberGenerator, offered: Array[Bench], until: int, apart:
 func _is_drawn_over(ground: Rect2) -> bool:
 	var roomy := ground.grow(ROOM)
 	return _drawn.any(func(other: Rect2) -> bool: return other.intersects(roomy))
+
+## Whether `bench` leaves her way past what stands in the middle, and neither picture lies over the other.
+func _clears_the_middle(bench: Bench) -> bool:
+	return _middle == null or not _middle.foot().grow(_HER_WAY).intersects(bench.foot()) \
+			and not _middle.drawn().intersects(bench.drawn())
+
+# --------------------------------------------------------------- the trash cans, beds and lamps ---
+
+## A trash can at one end of every second bench, where there is room.
+func _stand_the_bins() -> void:
+	for number in range(1, _benches.size(), 2):
+		var bench := _benches[number]
+		var ahead := ParkSeat.FACES[bench.way()]
+		# The end nearer the viewer before the other one, where the bench stands before the can.
+		for along: Vector2 in ([Vector2.DOWN, Vector2.UP] if ahead.y == 0.0 else [Vector2.RIGHT, Vector2.LEFT]):
+			var reach := (bench.foot().size + ParkBin.FOOT.size).dot(along.abs()) * 0.5 + _BIN_OFF
+			var can := Standing.new((bench.foot().get_center() + along * reach).round(), BIN)
+			if _may_stand(can, bench):
+				_bins.append(can)
+				_solids.append(can)
+				bench.stand_beside(can.foot())
+				_drawn.append(can.drawn())
+				break
+
+## The beds: a long one beside a path that runs across, a round one beside one that runs up, in an order drawn on `rng`.
+func _lay_the_beds(rng: RandomNumberGenerator) -> void:
+	var offered: Array[Standing] = []
+	for way in _layout.paths().runs():
+		var thing := &"round_bed" if way.toward().x == 0 else &"long_bed"
+		for at in _layout.beside(way, ParkThings.FEET[thing], _BED_OFF):
+			offered.append(Standing.new(at.round(), thing))
+	while _beds.size() < mini(roundi(_lots), _MOST_BEDS) and not offered.is_empty():
+		var bed: Standing = offered.pop_at(rng.randi_range(0, offered.size() - 1))
+		if _may_stand(bed):
+			_beds.append(bed)
+			_solids.append(bed)
+			_drawn.append(bed.drawn())
+
+func _stand_the_lamps(rng: RandomNumberGenerator) -> void:
+	var anywhere: Array[Standing] = []
+	for way in _layout.paths().runs():
+		var by_this: Array[Standing] = []
+		for at in _layout.beside(way, ParkThings.FEET[&"park_lamp"], _LAMP_OFF):
+			by_this.append(Standing.new(at.round(), &"park_lamp"))
+		_stand_the_nearest_lamp(by_this, way.points()[-1], _BETWEEN_LAMPS)
+		anywhere.append_array(by_this)
+	_stand_the_nearest_lamp(anywhere, _layout.paths().meets(), _BETWEEN_LAMPS)
+	while _lots > 1.5 and not anywhere.is_empty():
+		var lamp: Standing = anywhere.pop_at(rng.randi_range(0, anywhere.size() - 1))
+		if _may_be_lit(lamp, _LAMPS_ALL_ALONG):
+			_stand_a_lamp(lamp)
+
+## Stands the one of `offered` nearest `to` that may stand there, `apart` from every other lamp.
+func _stand_the_nearest_lamp(offered: Array[Standing], to: Vector2, apart: float) -> void:
+	var nearest: Standing = null
+	for lamp in offered:
+		if (nearest == null or lamp.at().distance_squared_to(to) < nearest.at().distance_squared_to(to)) and _may_be_lit(lamp, apart):
+			nearest = lamp
+	if nearest != null:
+		_stand_a_lamp(nearest)
+
+func _stand_a_lamp(lamp: Standing) -> void:
+	_lamps.append(lamp)
+
+func _may_be_lit(lamp: Standing, apart: float) -> bool:
+	# Its shaft may cross a picture behind it; its foot and its lantern may not.
+	var lantern := Rect2(lamp.drawn().position, Vector2(lamp.drawn().size.x, _LANTERN))
+	return _layout.lawn().grow(-_LAMP_INSIDE).encloses(lamp.foot()) and not is_on_the_open_lawn(lamp.foot()) \
+			and not _is_drawn_over(lamp.foot()) and not _is_drawn_over(lantern) \
+			and _lamps.all(func(other: Standing) -> bool: return other.at().distance_to(lamp.at()) >= apart)
+
+## Whether `thing`, which stops her, may stand where it is: on grass, off the open lawn, her way free past the park's edge and
+## everything solid, and no picture over another. `beside` is the bench it stands at, which it is one thing with.
+func _may_stand(thing: Standing, beside: Bench = null) -> bool:
+	var foot := thing.foot()
+	if not _layout.lawn().grow(-_HER_WAY).encloses(foot) or not _layout.is_clear(foot) or is_on_the_open_lawn(foot):
+		return false
+	var over := thing.drawn()
+	if _drawn.any(func(other: Rect2) -> bool:
+			return other.intersects(over.grow(ROOM)) and (beside == null or other != beside.drawn())):
+		return false
+	return _solids.all(func(other: Standing) -> bool: return other == beside or not other.foot().grow(_HER_WAY).intersects(foot))
 
 # ---------------------------------------------------------------------------------- the trees ---
 
@@ -385,6 +576,10 @@ func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[St
 func _may_be_planted(tree: Planted) -> bool:
 	var lawn := _layout.lawn()
 	var crown := tree.drawn()
+	# A crown behind a lamp hides nothing of it.
+	if _lamps.any(func(lamp: Standing) -> bool: return lamp.at().y < tree.at().y and lamp.drawn().intersects(crown) \
+			or lamp.foot().grow(ROOM).intersects(tree.trunk())):
+		return false
 	return lawn.grow(-_TRUNK_INSET).has_point(tree.at()) and lawn.grow(_OVER_THE_SIDEWALK).encloses(crown) \
 			and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) and not _is_drawn_over(crown) \
 			and _trees.all(func(other: Planted) -> bool: return other.at().distance_to(tree.at()) >= _BETWEEN_TRUNKS)

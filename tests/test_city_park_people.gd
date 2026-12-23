@@ -126,18 +126,21 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 			% [crossing, pictures.size()])
 
 ## **A park stands what its one owner has, and no more** (`CityMap.park_furniture()`): a `ParkThing` at the place of each of its
-## benches and trees, and each bench is
-## solid on the ground it stands on, a tree nowhere.
+## things, and what stops her (`ParkFurniture.solids()`) is solid on the ground its foot covers, a tree and a lamp nowhere.
 func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> void:
 	var parks := _dress(1)
 	var owed: Array[Vector2] = []
 	var feet := {}
 	for block in parks:
-		for tree in _city.map().park_furniture(block).trees():
+		var furniture := _city.map().park_furniture(block)
+		for tree in furniture.trees():
 			owed.append(tree.at())
-		for bench in _city.map().park_furniture(block).benches():
+		for bench in furniture.benches():
 			owed.append(bench.at())
-			feet[bench.at()] = bench.foot()
+		for thing in furniture.others():
+			owed.append(thing.at())
+		for solid in furniture.solids():
+			feet[solid.at()] = solid.foot()
 	var stood: Array[Vector2] = []
 	var unlike := 0
 	for node in _city.props():
@@ -148,12 +151,14 @@ func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> voi
 		if bodies.is_empty() == feet.has(node.position):
 			unlike += 1
 		for body: CollisionShape2D in bodies:
-			var solid := (body.shape as RectangleShape2D).size
-			unlike += int(Rect2(body.global_position - solid * 0.5, solid) != feet.get(node.position))
+			var solid := body.shape.get_rect()
+			var foot: Rect2 = feet.get(node.position, Rect2())
+			unlike += int(not Rect2(body.global_position + solid.position, solid.size).grow(0.01).encloses(foot)
+					or not foot.grow(0.01).encloses(Rect2(body.global_position + solid.position, solid.size)))
 	owed.sort()
 	stood.sort()
-	t.check(not owed.is_empty() and stood == owed, "each bench and each tree stands once (%d, owed %d)" % [stood.size(), owed.size()])
-	t.check(unlike == 0, "a bench is solid on its foot and a tree nowhere (%d are not)" % unlike)
+	t.check(not owed.is_empty() and stood == owed, "each thing the map has in a park stands once (%d, owed %d)" % [stood.size(), owed.size()])
+	t.check(unlike == 0, "what is solid is so on its foot, a tree and a lamp nowhere (%d are not)" % unlike)
 
 ## **A figure is prepared with the scenery round it, as the park's trees are**: registered with the
 ## residency, the one farthest from her door is not drawn while the view is on her door, and is

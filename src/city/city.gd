@@ -1744,7 +1744,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		tree.position = planted.at()
 		_add_prop(tree)
 
-## Stands the park's benches and trees where its one owner has them (`CityMap.park_furniture()`); in the park this run fences,
+## Stands the park's benches, its trees and everything else of it where its one owner has them (`CityMap.park_furniture()`); in the park this run fences,
 ## only the trees clear of the fence.
 func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 	var furniture := _map.park_furniture(block)
@@ -1757,6 +1757,13 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 		benches[bench.at()] = stands
 		_add_prop(stands)
 	_park_benches[block] = benches
+	for standing in furniture.others():
+		var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
+		thing.position = standing.at()
+		if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
+			_street_lamps.glowing.connect(thing.shine)
+			thing.shine(_street_lamps.strength())
+		_add_prop(thing)
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
 		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())

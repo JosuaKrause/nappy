@@ -57,7 +57,7 @@ func _leaves_her_way(row: EventDef, tile: Vector2i) -> bool:
 func _hidden_on(tile: Vector2i) -> float:
 	if not _hidden.has(tile):
 		var park := _park_of(tile)
-		_hidden[tile] = park.hidden_behind_the_trees(_map.tile_to_world(tile), SOMEBODY) if park != null else 0.0
+		_hidden[tile] = park.share_hidden(_map.tile_to_world(tile), SOMEBODY) if park != null else 0.0
 	var share: float = _hidden[tile]
 	return share
 

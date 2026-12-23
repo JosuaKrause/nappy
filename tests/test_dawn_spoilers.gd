@@ -257,14 +257,14 @@ func _test_nothing_stands_against_a_bench_or_behind_a_tree(t: TestRunner, bare: 
 			var tile: Vector2i = planned[1]
 			if not park.leaves_her_way(map.tile_to_world(tile), Shipped.rows().by_id(planned[0]).obstructs_within()):
 				against.append(tile)
-			if park.hidden_behind_the_trees(map.tile_to_world(tile), ParkGroundRule.SOMEBODY) > 0.0:
+			if park.share_hidden(map.tile_to_world(tile), ParkGroundRule.SOMEBODY) > 0.0:
 				hidden.append(tile)
 	t.check(park.benches().size() >= 3 and stood > 0 and against.is_empty(),
 			"none of %d spoilers stands against a bench (not at %s)" % [stood, against])
 	t.check(park.trees().size() >= 3 and hidden.is_empty(), "and no tree hides one (not at %s)" % [hidden])
 	var in_sight := {}
 	for tile in map.rect_tiles(lot):
-		if park.hidden_behind_the_trees(map.tile_to_world(tile), ParkGroundRule.SOMEBODY) == 0.0:
+		if park.share_hidden(map.tile_to_world(tile), ParkGroundRule.SOMEBODY) == 0.0:
 			in_sight[tile] = true
 	var none: Array[Vector2i] = []
 	var behind := _planned(map, none, in_sight)
