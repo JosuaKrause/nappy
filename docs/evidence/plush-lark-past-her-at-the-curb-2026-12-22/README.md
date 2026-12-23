@@ -54,8 +54,10 @@ junction.
   `onto-the-main-road-on-main` (`STEP_CASES=150`): its strikes on `main` at 6527fcf1c76b, where the rig cannot ask for touches.
 - `two-greens`: `tests/probes/plush_lark_turns_at_a_light.gd`, how many of 7 cars that all turn onto the main road get through in each of two
   greens of a side street, by what she does at that crosswalk. The first line's 6 is of a rig just built and not repeated by any other.
-- `walkers-main` and `walkers-branch`: `tests/probes/plush_lark_walkers_on_the_paint.gd`, a minute a day with her at the curb, how
-  often the crowd's cars drive through its walkers on a crosswalk, `main`'s game before the pass against this one's, which 21d4909a312b3e456e78838be972b61a6db3c745 repeats to the last number.
+- `walkers-main`, `walkers-branch` and `walkers-head`: `tests/probes/plush_lark_walkers_on_the_paint.gd`, a minute a day with her at
+  the curb, how often the crowd's cars drive through its walkers on a crosswalk. `main`'s game before the pass; the pass before the
+  one-question rule, which 21d4909a312b3e456e78838be972b61a6db3c745 repeats to the last number; and the game as it is, at
+  bac742ace25d9bbacbccd51f0dfd7113e5b44392 (under `refs/pull/2597/head`).
 
 ## The table
 

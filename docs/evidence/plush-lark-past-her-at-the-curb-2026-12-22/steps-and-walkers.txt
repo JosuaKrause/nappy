@@ -49,6 +49,13 @@ WALKERS 31337 day 1 curb: ticks 607, meetings 257 {"car first":90,"hers":0,"near
 WALKERS 4242 day 1 curb: ticks 489, meetings 251 {"car first":109,"hers":12,"near":14,"stood":56,"walker first":142,"whole":117}, walkers 140, cars 34, stepped 1225
 WALKERS 90210 day 5 curb: ticks 258, meetings 141 {"car first":62,"hers":1,"near":2,"stood":32,"walker first":79,"whole":66}, walkers 81, cars 26, stepped 963
 WALKERS 31337 day 1 curb: ticks 690, meetings 315 {"car first":125,"hers":7,"near":14,"stood":85,"walker first":190,"whole":168}, walkers 149, cars 34, stepped 1252
+# walkers-head
+WALKERS 4242 day 1 curb: ticks 620, meetings 297 {"car first":126,"hers":19,"near":27,"stood":59,"walker first":171,"whole":156}, walkers 144, cars 34, stepped 1225
+WALKERS 90210 day 5 curb: ticks 269, meetings 144 {"car first":64,"hers":2,"near":3,"stood":31,"walker first":80,"whole":68}, walkers 83, cars 26, stepped 963
+WALKERS 31337 day 1 curb: ticks 731, meetings 327 {"car first":129,"hers":3,"near":16,"stood":83,"walker first":198,"whole":177}, walkers 150, cars 34, stepped 1252
+WALKERS 1701 day 9 curb: ticks 46, meetings 19 {"car first":8,"hers":0,"near":0,"stood":2,"walker first":11,"whole":11}, walkers 14, cars 6, stepped 229
+WALKERS 777 day 3 curb: ticks 625, meetings 273 {"car first":107,"hers":9,"near":25,"stood":54,"walker first":166,"whole":143}, walkers 143, cars 34, stepped 1189
+WALKERS 5150 day 7 curb: ticks 322, meetings 159 {"car first":62,"hers":10,"near":11,"stood":45,"walker first":97,"whole":72}, walkers 94, cars 26, stepped 879
 # past-a-junction
 STEP a street up, a car that goes straight over the junction, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
 STEP a street up, a car that goes straight over the junction, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
