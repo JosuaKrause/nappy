@@ -868,6 +868,8 @@ src/
 	                      those crosswalks and her street's horn
 	driven_way.gd         the way a vehicle will drive from here, in straight pieces and places along
 	                      its arcs, laid by the crowd's cars and the events' alike
+	bump.gd               when she and somebody who walks are in contact, and which way he is moved, for the
+	                      crowd's walkers (`Crowd`) and the events' (`EventBump`)
 	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
 	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction

@@ -1,8 +1,8 @@
 class_name EventBump
 extends EventBehaviour
 ## **Being walked into**: an event's figure who walks (`BodySpec.walked_into()`) is met by her as a
-## walker of the crowd is. The two are moved apart, he steps aside over ground he may stand on and
-## goes back to his way once she is past, and he is startled once a contact, at the crowd's own cost.
+## walker of the crowd is. The two are moved apart, he steps aside over ground he may stand on, never off
+## the curb, and goes back to his way once she is past, and he is startled once a contact, at the crowd's own cost.
 ##
 ## **He is never solid**: a body that moves would pin her against a building (`docs/EVENTS.md`, "Solid
 ## things are solid"), so where he has no ground to step onto he walks on through and she is moved.
@@ -67,7 +67,11 @@ func meet(her: Vector2, began: Callable) -> Vector2:
 	# Only the first steps aside: the ones behind stand where he stood.
 	if nearest == Vector2.ZERO:
 		var was := _figure.place()
+		var on_the_road := _figure.stands_on_the_road()
 		_figure.arrive_at(_navigator.step(was, out * overlap * (1.0 - Crowd.BUMP_PLAYER_SHARE), _mover) + was)
+		# Not off the curb: the cars would stand for him.
+		if _figure.stands_on_the_road() and not on_the_road:
+			_figure.arrive_at(was)
 		_aside += _figure.place() - was
 	_stays_aside_for = Tuning.BUMP_STEP_ASIDE_TIME
 	if not _touched:

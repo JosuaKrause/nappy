@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_he_steps_aside_and_goes_back(t)
 	_test_a_contact_startles_once(t)
 	_test_with_no_ground_to_step_onto_only_she_is_moved(t)
+	_test_he_does_not_step_off_the_curb(t)
 	_test_one_who_runs_behind_is_met_where_he_is(t)
 
 ## A figure that walks, standing at `at`, going east.
@@ -18,6 +19,7 @@ class Walking:
 	extends EventInstance.Figure
 	var _at := WAY
 	var _lived := 0.0
+	var _curb := INF
 
 	func _init() -> void:
 		super(null)
@@ -25,6 +27,14 @@ class Walking:
 	## Overrides EventInstance.Figure.place.
 	func place() -> Vector2:
 		return _at
+
+	## Overrides EventInstance.Figure.stands_on_the_road.
+	func stands_on_the_road() -> bool:
+		return _at.y > _curb
+
+	## The road begins at `y`.
+	func walk_beside_a_road_from(y: float) -> void:
+		_curb = y
 
 	## Overrides EventInstance.Figure.age.
 	func age() -> float:
@@ -94,6 +104,15 @@ func _test_with_no_ground_to_step_onto_only_she_is_moved(t: TestRunner) -> void:
 	var push := bump.meet(WAY + Vector2(0.0, 6.0), func() -> void: pass)
 	t.check(push.y > 0.0, "against a wall he still pushes her off")
 	t.check(figure.place() == WAY and bump.beside(WAY) == WAY, "and walks on along his way")
+
+func _test_he_does_not_step_off_the_curb(t: TestRunner) -> void:
+	var figure := Walking.new()
+	figure.walk_beside_a_road_from(WAY.y + 6.0)
+	var bump := _bump_of(figure, Navigator.new())
+	for i in 30:
+		bump.meet(WAY + Vector2(0.0, -2.0), func() -> void: pass)
+	t.check(figure.place().y <= WAY.y + 6.0, "he goes aside as far as the curb and no further")
+	t.check(bump.meet(WAY + Vector2(0.0, -2.0), func() -> void: pass).y < 0.0, "and she is pushed the rest")
 
 func _test_one_who_runs_behind_is_met_where_he_is(t: TestRunner) -> void:
 	var figure := Walking.new()

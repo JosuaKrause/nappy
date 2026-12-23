@@ -27,7 +27,7 @@ The list of who stands with what is read from the rows; the escape and the first
 - What a day places, row by row, over 18 cities on days 1 to 14 (`tests/probes/placement_rows.gd`): the same in every line as on `main`, 1068 of them. No place of the day is asked about this change: it adds nothing solid, so every way and every tile she reaches is as it was.
 
 **Decided here, open to overturning:**
-- **Whoever walks is never solid.** On a sidewalk two tiles wide a body that moves holds her against a wall (`docs/EVENTS.md`, "Solid things are solid"). He steps aside, and where there is no ground for it he walks on and only she is pushed.
+- **Whoever walks is never solid.** On a sidewalk two tiles wide a body that moves holds her against a wall (`docs/EVENTS.md`, "Solid things are solid"). He steps aside, and where there is no ground for it, at a wall or at the curb, he walks on and only she is pushed. Off the curb he would hold up the cars.
 - **The cost is the crowd's bump**, one a contact, on top of what the row's noise costs. A pass that touches nobody costs what it did, so `docs/COSTS.md` does not move.
 - **The schoolchildren are one contact**, however many of them touch her on the way past. The ones behind step aside after the first.
 - **The talking mother is bumped into only once she has talked**: before that she stops her from further away.

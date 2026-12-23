@@ -1082,7 +1082,7 @@ player's own *"lethal != noise"*.
   `EventBump`; inbox #2669 in fluffy-panda): the neighbor, the man who shouts, the dog walker, the
   schoolchildren, the robber and the policeman who run past, the talking mother once she has talked,
   and the unmarked van's man who is after a passer-by. The two are moved apart, he steps aside where
-  the ground lets him and goes back to his way, the children behind after him, and one contact
+  the ground lets him, never off the curb, and goes back to his way, the children behind after him, and one contact
   startles once, at the crowd's cost ("The bump is a source, not a write" in
   [MECHANICS.md](MECHANICS.md)). Where he has no ground to step onto he walks on and only she is
   pushed, so nobody is ever held against a wall. An animal that runs is run past, and whoever ends the
