@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_guarded_target_sends_a_robber_from_off_screen(t)
 	await _test_the_handover_sets_a_robber_on_her_from_off_screen(t)
 	await _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t)
+	await _test_no_trap_comes_from_behind_something_shut(t)
 	await _test_a_director_handed_no_siting_sites_the_trap_on_the_maps_navigator(t)
 	await _test_a_trap_rechecks_the_camera_when_its_warning_expires(t)
 	await _test_the_robber_after_her_is_announced_before_he_can_catch_her(t)
@@ -723,6 +724,38 @@ func _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t: TestRunner) -
 				t.close_to(start.distance_to(starts[0]), 0.0,
 						"the same handover sends him from the same place", 0.01)
 			starts.append(start)
+		player.free()
+		director.free()
+
+## The robber and the van's guard with something shut all round her as she hands it over: no badge and nobody, and once it
+## is open and she has walked a tile, the badge, since the trap is owed and not lost.
+func _test_no_trap_comes_from_behind_something_shut(t: TestRunner) -> void:
+	for row_id: String in ["robber_giving_chase", "van_guard_giving_chase"]:
+		_build_city_in_a_new_run(t)
+		var director := _director_on_the_yeller_perform(t) if row_id == "robber_giving_chase" \
+				else _director_on_the_van_perform(t)
+		var her := director.contact_position()
+		_watch_the_screen_round(director, her)
+		var player := _rig_player(t, her)
+		director.use_player(player)
+		var events := RunCity.events(_city)
+		RingedIn.shut(_city.map(), her)
+		await _step_a_frame(t)
+		t.check(director.contact().is_finished(), "%s: she hands it over" % row_id)
+		t.check(_warning_for(events, row_id) == null and _live(row_id).is_empty(),
+				"%s: with every way to her shut, no badge goes up and nobody is sent" % row_id)
+		RingedIn.open(_city.map())
+		var on := her
+		for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+			var there := her + way * Tuning.TILE_SIZE * 2.0
+			if on == her and _city.map().passable(_city.map().world_to_tile(there), Mover.on_foot()):
+				on = there
+		var body := _her_for_the_events(_city, on)
+		events.use_player(body)
+		await _let_the_events_tick(AskedAgain.AFTER * 3.0, func(_ticks: int) -> bool:
+			return _warning_for(events, row_id) != null)
+		t.check(_warning_for(events, row_id) != null, "%s: opened, he is still owed and his badge goes up" % row_id)
+		_let_her_go(body)
 		player.free()
 		director.free()
 

@@ -25,6 +25,13 @@ extends RefCounted
 ## - **`walls`** (`MISTY_KOALA_DAY` 10 or 13): `held` for the pursuer alone, she 60 to 420px from a body of the day's wall
 ##   or a district's door and running at the place the badge chose, three in four. In both, counted besides: who came
 ##   with his run at her through such a body, on ground no start may stand on, or in her view;
+## - **`fires`** (`MISTY_KOALA_DAY` 3): a fire at a front near her and in her view, and she wandering for `WANDERS`
+##   seconds. Counted: fires whose engine is called at once, later (and how late), or never;
+## - **`bikes`**: the cyclist sent as the director sends him, at as many places and both ways down her street, while she
+##   runs toward him, away, across or on round a corner. Counted: badges, down with nobody, and who came with his way shut;
+## - **`men`** (`MISTY_KOALA_DAY` 10): a patrol car driven past her in the lane beside her and a raid's van parked on her
+##   sidewalk, both as the hottest run has them, until each lets its men out. Counted: men, those with no straight clear way to
+##   her, and what becomes of those with her standing;
 ## - **`corners`**: nothing forced: the same day's length walked from her home, turning corners, the dog's badges
 ##   counted beside its chases;
 ## - **`badges`**: the same walker for `FORCED_WALK` seconds with the dog sent down her heading every `FORCED_EVERY`,
@@ -44,6 +51,7 @@ const ASKS := 20
 const RUNS := 10.0
 const NEAR := 45.0
 const FORCED_WALK := 110.0
+const WANDERS := 60.0
 const FORCED_EVERY := 8.0
 
 ## One chase watched: where it was, its held stretch now, the longest one, and all of them.
@@ -119,6 +127,12 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 		_doors(events, her, focus, city_seed)
 	elif mode == "held" or mode == "walls":
 		_held(events, her, focus, city_seed, day, mode == "walls")
+	elif mode == "fires":
+		_fires(events, her, focus, city_seed)
+	elif mode == "bikes":
+		_bikes(events, her, focus, city_seed)
+	elif mode == "men":
+		_men(events, her, focus, city_seed, day)
 	elif mode == "days":
 		_walk_the_day(events, her, focus, start, Tuning.day_length(day))
 	elif mode == "corners":
@@ -209,8 +223,12 @@ func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_see
 			events._spawner._summon_the_sighted_row(fire, at)
 			var up := events._warnings.pending_warnings()
 			var place: Vector2 = up[0]._place if not up.is_empty() else Vector2.INF
+			var kerb := map.kerb_across_from(at)
+			if place != Vector2.INF and absf(place.x - kerb.x) > 1.0 and absf(place.y - kerb.y) > 1.0:
+				_count("fire engine round a corner")
+				place = kerb
 			_count_a_start("fire engine", place, place != Vector2.INF and navigator.is_open_way(place,
-					map.kerb_across_from(at), EventInstance.mover_for(engine)))
+					kerb, EventInstance.mover_for(engine)))
 			events._warnings.clear()
 		if map.main_road_corridor() < 0:
 			continue
@@ -392,6 +410,159 @@ func _doors(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed
 			else:
 				man.end_now()
 
+## A sidewalk place drawn from `rng` she may stand on, beside a street, or `Vector2i(-1, -1)`.
+func _a_sidewalk(map: CityMap, rng: RandomNumberGenerator) -> Vector2i:
+	var size := map.size_in_tiles()
+	var tile := Vector2i(rng.randi_range(0, size.x - 1), rng.randi_range(0, size.y - 1))
+	return tile if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and map.pavement_inward(tile) != Vector2i.ZERO \
+			and map.passable(tile, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)) else Vector2i(-1, -1)
+
+## Steps her `way` at `pace` for one tick, the events with her.
+func _step_her(events: EventManager, her: Stroller, focus: FakeViewFocus, navigator: Navigator, way: Vector2, pace: float) -> bool:
+	var moved := navigator.step(her.global_position, way * pace * STEP, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS))
+	her.velocity = way * pace
+	her.global_position += moved
+	focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
+	events._physics_process(STEP)
+	return moved.length() >= 1.0
+
+func _fires(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:fires:%d" % city_seed)
+	var fire := Shipped.rows().by_id("burning_building")
+	var asked := 0
+	while asked < ASKS:
+		var tile := _a_sidewalk(map, rng)
+		if tile.x < 0:
+			continue
+		var at := map.tile_to_world(tile)
+		var stands := map.world_to_tile(at + Vector2.RIGHT.rotated(rng.randf() * TAU) * rng.randf_range(40.0, 280.0))
+		if not map.in_bounds(stands) or not map.passable(stands, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)):
+			continue
+		_stand(events, her, focus, map.tile_to_world(stands))
+		if not events.visible_view().sees(at):
+			continue
+		asked += 1
+		var again := AskedAgain.new()
+		var way := Vector2.UP.rotated(PI / 2.0 * rng.randi_range(0, 3))
+		var called := -1.0
+		for tick in int(WANDERS / STEP):
+			events._warnings.clear()
+			if events.visible_view().sees(at) and again.is_due(STEP, her.global_position):
+				if events._spawner._summon_the_sighted_row(fire, at):
+					called = float(tick) * STEP
+					break
+				again.refuse(her.global_position)
+			if not _step_her(events, her, focus, navigator, way, Tuning.WALK_SPEED) or tick % 60 == 59:
+				way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
+		events._warnings.clear()
+		_count("fires")
+		_count("engine never" if called < 0.0 else "engine at once" if called == 0.0 else "engine later")
+		if called > 0.0:
+			print("MK ENGINE after %.1fs" % called)
+
+func _bikes(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:bikes:%d" % city_seed)
+	var row := Shipped.rows().by_id("cyclist")
+	for asked in ASKS * 4:
+		var tile := _a_sidewalk(map, rng)
+		while tile.x < 0:
+			tile = _a_sidewalk(map, rng)
+		var at := map.tile_to_world(tile)
+		_stand(events, her, focus, at)
+		var inward := map.pavement_inward(tile)
+		var going := Vector2(inward.y, inward.x) * (1.0 if rng.randf() < 0.5 else -1.0)
+		_count("bikes asked")
+		var director := events._ahead._director
+		if director._toward_her(at, going, row, events.visible_view()).is_empty() \
+				or not director._has_a_route_while_its_badge_is_up(row, at, going):
+			continue
+		events._warnings.clear()
+		events._ahead._warn_down_her_line(row, at, going)
+		var up := events._warnings.pending_warnings()
+		if up.is_empty():
+			continue
+		_count("bike badges")
+		var warning := up[0]
+		var before := events.instances().duplicate()
+		var way := [going, -going, going.orthogonal(), -going.orthogonal()][asked % 4] as Vector2
+		for tick in int(3.0 / STEP):
+			if asked % 8 >= 4 and tick == 8:
+				way = way.orthogonal()
+			_step_her(events, her, focus, navigator, way, Tuning.RUN_SPEED)
+			if not events._warnings.pending_warnings().has(warning):
+				break
+		_count("bike badges down with nobody", float(warning.was_withdrawn()))
+		_count("bike came after a wait", float(not warning.was_withdrawn() and warning.shown_for() > row.warned_for() + STEP))
+		for instance in events.instances():
+			if instance.row_id() == "cyclist" and not before.has(instance):
+				var path := instance.global_position - going * maxf((instance.global_position - her.global_position).dot(going), 0.0)
+				_count("bike came shut", float(not navigator.is_open_way(instance.global_position, path,
+						EventInstance.mover_for(row))))
+				instance.end_now()
+
+func _men(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:men:%d" % city_seed)
+	for asked in ASKS:
+		var parks := asked % 2 == 1
+		var row := Shipped.rows().heated(Shipped.rows().by_id("night_raid" if parks else "police_patrol").for_day(day),
+				Tuning.RESISTANCE_GOAL)
+		var tile := _a_sidewalk(map, rng)
+		while tile.x < 0:
+			tile = _a_sidewalk(map, rng)
+		var at := map.tile_to_world(tile)
+		var kerb := map.kerb_across_from(at)
+		var inward := map.pavement_inward(tile)
+		var along := Vector2(absi(inward.y), absi(inward.x))
+		var path := PackedVector2Array([kerb - along * 420.0, kerb + along * 420.0])
+		if parks:
+			var stands := map.world_to_tile(at + along * rng.randf_range(90.0, 180.0) * (1.0 if rng.randf() < 0.5 else -1.0))
+			if not map.in_bounds(stands) or map.tile_at(stands) != GameEnums.TileType.SIDEWALK \
+					or not map.passable(stands, Mover.on_foot()):
+				continue
+			path = PackedVector2Array([map.tile_to_world(stands)])
+		elif not navigator.is_open_way(path[0], path[1], EventInstance.mover_for(row)):
+			continue
+		_stand(events, her, focus, at)
+		var before := events.instances().duplicate()
+		var car := events._spawner.spawn(row, path[0], PackedVector2Array() if parks else path)
+		_count(row.id() + " met")
+		var is_out := false
+		var shut_men: Array[EventInstance] = []
+		for _tick in int(20.0 / STEP):
+			if is_out or not is_instance_valid(car) or car.is_gone():
+				break
+			_step_her(events, her, focus, navigator, Vector2.ZERO, 0.0)
+			for man in events.instances():
+				if man == car or before.has(man) or not man.pursues():
+					continue
+				is_out = true
+				_count(row.id() + " men")
+				var shut := not navigator.clear_line(man.global_position, at, Mover.on_foot())
+				_count(row.id() + " men with no clear way", float(shut))
+				if shut:
+					_count(row.id() + " men with no clear way, beside the vehicle's own body",
+							float(not map.passable(map.world_to_tile(man.global_position), Mover.on_foot())))
+					shut_men.append(man)
+					man.set_meta("from", [man.global_position, car.global_position, car.where_its_officer_may_get_out(man.row(), 0, 2)])
+				_count(row.id() + " men on the far side", float((man.global_position - car.global_position).dot(Vector2(inward)) > 0.0))
+				before.append(man)
+		for man in shut_men:
+			if is_instance_valid(man) and not man.is_gone():
+				_chase_her_standing(events, her, man)
+		for instance: EventInstance in events.instances().duplicate():
+			if instance == car or instance.pursues() and before.has(instance) and instance.get_parent() == car.get_parent() \
+					and instance.global_position.distance_to(at) < 420.0:
+				instance.end_now()
+
 ## Runs `man`'s chase with her standing where she is, and counts whether he reaches her or lets go.
 func _chase_her_standing(events: EventManager, her: Stroller, man: EventInstance) -> void:
 	her.velocity = Vector2.ZERO
@@ -399,6 +570,7 @@ func _chase_her_standing(events: EventManager, her: Stroller, man: EventInstance
 		events._physics_process(STEP)
 		if man.is_facing_her_shut_off() or man.is_on_its_way_out():
 			_count("sent man shut, lets her go")
+			print("MK LETS GO %s from %s at %s her %s" % [man.row_id(), man.get_meta("from", Vector2.INF), man.global_position, her.global_position])
 			break
 		if man.global_position.distance_to(her.global_position) <= 26.0:
 			_count("sent man shut, reaches her")

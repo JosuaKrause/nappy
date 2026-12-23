@@ -788,10 +788,11 @@ from that frame, pointing at the place the thing will come from.
   of it closing that she is owed. It keeps the badge it had until it has come into view
   (`EventInstance.was_warned_of()`), which for a thing created just off screen is as soon as it
   moves.
-- **Where its ground has no place for it when the second is up, the warning is withdrawn**: the badge
+- **Where its ground has no place for it when the second is up, the place is asked again each tile she walks, for at
+  most a second more**, and then the warning is withdrawn (`PendingWarning.tick()`): the badge
   goes down, nothing comes, and the run log says so. **The fire engine and a pursuer sent from out of
-  her sight keep the place their badge chose, so their badge never comes down with nobody** (their
-  bullets below). **A cyclist the director sends is not given a badge that would be
+  her sight keep the place their badge chose, so theirs comes down with nobody only in the rare case** (their
+  bullets below), and then they are owed. **A cyclist the director sends is not given a badge that would be
   withdrawn for want of a place**: he is sited only where there is a place down her line that he can ride
   to her from for her standing on the ground within `PendingWarning.reach_during_the_badge()`
   of where she is (her running the badge's time and the camera's lead swinging either side of her),
@@ -863,14 +864,16 @@ on the sidewalk".)* Each kind of row has its own ground:
   she cannot move it by turning, and the badge does not come down with no dog after it.
 - **The fire engine, on the road on its way to the fire** (`PendingWarning.on_its_route()`). Its
   route is the fire's own street, from one end (a coin flip on the day's stream) to the near kerb
-  across from the fire. It is created on that road up from the kerb, level with her or further up
+  across from the fire; **where the street is shut both ways, it comes round the corner of the next crossing**, from
+  either side of it (`RoadToAStop`, `EventSpawner._roads_to()`). It is created on that road up from the kerb, level with her or further up
   it, the nearest such point out of sight; never past the fire, never between her and the fire
   unless she is past it herself, and no further than the road runs inside the map. Past the fire,
   it is created on the first stretch of its road she cannot see — a tile up from the fire, once the
   fire itself is out of view, where it arrives and parks unseen. **Its way there is open as the badge
   goes up** (`SpawnSiting.is_open_way()`), asked from as much further up the road as her view can come
-  while the badge is up (`EventSpawner._on_its_road()`); where it is not, no badge goes up and
-  the fire calls again while she keeps it in sight. Once the badge is up the engine comes, on that road,
+  while the badge is up (`EventSpawner._on_its_road()`); where no road is, no badge goes up and
+  the fire calls again while she keeps it in sight, a second later at the soonest and once she has walked a tile
+  (`AskedAgain`), so a fire shut in on every side burns without its engine. Once the badge is up the engine comes, on that road,
   whatever has shut on it since.
 - **Day 13's column, in its lane of the main road** (`PendingWarning.in_its_lane()`), level with her
   along the road and just off screen up it, held on the map where the road leaves it. The trucks,
@@ -883,11 +886,12 @@ on the sidewalk".)* Each kind of row has its own ground:
   (`SpawnSiting.start_out_of_sight()`) — see "The resistance's trap" and the poster tear's pursuer
   below. **With no start his way to her is open from, no badge goes up and he is owed**: asked again a
   second later at the soonest, once she has walked a tile, until the day ends
-  (`WarningBoard.send_from_out_of_sight()`). **The start the badge chose is kept**: he is created there
-  when its time is up, though she has turned away or something has shut since, and his chase takes its
-  own short way round. Where she has walked it into sight he is created further along the same line,
-  just out of sight; where that line is shut, at a start asked again; and failing that on the nearest
-  legal ground out of her sight (`PendingWarning.held_start()`), so the badge always brings him. **Every other place the resistance and the director's half of a day put something asks the
+  (`WarningBoard.send_from_out_of_sight()`). **The start the badge chose is kept while it is one**
+  (`SpawnSiting.still_stands()`): he is created there when its time is up, though she has turned away or something has shut since, and his chase takes its
+  own short way round. **A place she can see by then, or from which his run at her now goes through the region's wall or a
+  door, is no place**: the same search is asked again from where she is, his bearing first, and while it finds none the
+  badge stays up for at most as long once more. Then it comes down and he is owed, which takes her running at the
+  place his badge points at. **Every other place the resistance and the director's half of a day put something asks the
   same rules by the same names**: a contact, a guard, a mast's foot and the neighbor's start stand
   on legal ground she can walk onto today (`SpawnSiting.CONTACT_GROUND`: legal ground, open to the
   thing), a district door's crossing on legal ground with held ground allowed, and nothing is put

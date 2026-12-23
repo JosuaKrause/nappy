@@ -322,7 +322,7 @@ func let_the_officers_out() -> void:
 		var owed := vehicle.officers_owed()
 		if owed <= 0:
 			continue
-		var stands := siting.ask_in_sight(Rect2(), EventInstance.mover_for(def), world.player().global_position)
+		var stands := siting.ask(Rect2(), EventInstance.mover_for(def), world.player().global_position)
 		for i in owed:
 			var places := vehicle.where_its_officer_may_get_out(def, i, owed)
 			var officer := _spawner.spawn(def, _where_he_gets_out(siting, stands, places))
@@ -344,15 +344,19 @@ func let_the_officers_out() -> void:
 				vehicle.global_position.distance_to(world.player().global_position), who])
 
 ## Which of `places` a man gets out at: the first his way to her is open from (`SpawnSiting.Rule.CLEAR_RUN`), so the
-## vehicle he got out of or what stands beside it is not between them; where none is, the first he may stand on; and the last, the vehicle's own place, where he may stand on neither side.
+## vehicle he got out of or what stands beside it is not between them; where none is, as with a van parked on her sidewalk
+## between its doors and her, the first his own chase comes round to her from (`REACHES_HER`); then the first he may
+## stand on; and the last, the vehicle's own place, where he may stand on neither side.
 func _where_he_gets_out(siting: SpawnSiting, stands: SpawnSiting.Ask, places: PackedVector2Array) -> Vector2:
-	for place in places:
-		if siting.allows(SpawnSiting.Rule.CLEAR_RUN, stands, place):
-			return place
+	var stood_on: Array[Vector2] = []
 	for place in places:
 		if siting.allows(SpawnSiting.Rule.OPEN_TO_IT, stands, place):
-			return place
-	return places[places.size() - 1]
+			stood_on.append(place)
+	for rule: SpawnSiting.Rule in [SpawnSiting.Rule.CLEAR_RUN, SpawnSiting.Rule.REACHES_HER]:
+		for place in stood_on:
+			if siting.allows(rule, stands, place):
+				return place
+	return stood_on[0] if not stood_on.is_empty() else places[places.size() - 1]
 
 ## Whether a torn poster's pursuer is on his way or after her: he is sent and not in the world yet, or he is in
 ## the world and neither finished nor leaving.
