@@ -44,8 +44,8 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
 ## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
-	&"men", &"shadows",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
+	&"men", &"front_fire", &"shadows",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -159,10 +159,6 @@ var _halo: ExcitementHalo
 ## carries its line, the last slow frame's three largest costs, so a stutter caught on a phone shows
 ## as caught.
 var _frame_recorder: FrameRecorder
-## The torn posters' textures, composed from the baked page by the first city this boot builds and
-## handed to every day's city after it (`PosterArt`), so a city rebuilt daily does not compose them
-## again. Held here, not on the `Sitting`: a scene reload composes them once more.
-var _poster_art := PosterArt.new()
 ## The pointer controls, on their own layer for the same reason the danger edge is: they have to
 ## sit above the world they are drawn over. Built in `_ready()`, alongside `_touch_layer`.
 var _touch_controls: TouchControls
@@ -968,7 +964,6 @@ func _simulation_builder() -> SimulationBuilder:
 	# The thought bubble that hints at the chalk mark asks the resistance where today's mark is, and
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
-	_simulations.use_poster_art(_poster_art)
 	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),

@@ -37,10 +37,9 @@ of a turn comes the first again, with nothing between.
 Each of these frames exists, and each turn runs from its last frame into its first as from any frame
 into the next.
 
-**What it waits on:** houses whose windows show these rooms, which is the entry silky-badger's (the
-houses deal their windows from the rooms) and step N of the entry sandy-penguin's (the new fronts on
-the houses). The deal is `WindowDeal`, in pull request #2638: it says which room each window shows,
-and the two windows of a room two bays wide change their light together.
+**Where it goes in:** the houses wear the rooms (`tools/decisions.sh silky-badger`), so nothing holds
+this. `WindowDeal` says which room each window shows, and the two windows of a room two bays wide have
+one light between them (`WindowDeal.lights_with()`).
 
 **Where the pictures are.** In `docs/evidence/busy-goose-something-moves-in-the-rooms-2026-12-22/`,
 and none is installed:

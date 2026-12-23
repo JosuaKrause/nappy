@@ -46,17 +46,17 @@ class GivenUp(houses.Window):
         self.curtain(1, rod)
 
     def boarded(self):
-        """Four planks across it, one of them too short. Before a house's wall they are nailed to the stone; behind the
-        bars of a ground floor there is no room for that, and they are cut to the opening."""
+        """Four planks across it, one of them too short, nailed to the stone from outside. On a ground floor they hide
+        the bars, so the picture is the same on every floor."""
         half, z0, high = self.WIDE / 2, self.z0, self.z1 - self.z0
-        reach, y, thick = (half - 0.4, -0.2, 0.8) if self.caged else (half + 4.4, -3.4, 1.2)
+        reach, y, thick = half + 4.4, -3.4, 1.2
         for k, (share, turn, short) in enumerate(((0.13, 0.7, 0), (0.38, -0.6, 0), (0.63, 0.5, 5.0), (0.87, -0.8, 0))):
-            z, turn = z0 + high * share, turn * (0.4 if self.caged else 1.0)
+            z = z0 + high * share
             a, b = (-reach, z - turn), (reach - short, z + turn)
             kit.plank(self.scene, a, b, 9.0, y, thick, RAW[k % 3])
 
     def __init__(self, scene, middle, floor, within, before=None, barred=False):
-        self.caged, self.smashed = barred, before is None
+        self.smashed = before is None
         super().__init__(scene, middle, floor, within, before, barred)
 
     def sashes(self):
@@ -83,10 +83,13 @@ class GivenUp(houses.Window):
 
 def windows():
     made = {}
-    for name, how in {"boarded": ("dark drawn", "boarded"), "broken": ("dark bare",)}.items():
-        for barred in (False, True):
-            build = make.bay(lambda s, w=how, b=barred: GivenUp(s, make.MIDDLE, 1, *w, barred=b), make.WINDOW_HOLE)
-            made[f"window_{name}{'_bars' if barred else ''}"] = (build, *make.WINDOW)
+    for name, how, barred in (
+        ("window_boarded", ("dark drawn", "boarded"), False),
+        ("window_broken", ("dark bare",), False),
+        ("window_broken_bars", ("dark bare",), True),
+    ):
+        build = make.bay(lambda s, w=how, b=barred: GivenUp(s, make.MIDDLE, 1, *w, barred=b), make.WINDOW_HOLE)
+        made[name] = (build, *make.WINDOW)
     return made
 
 

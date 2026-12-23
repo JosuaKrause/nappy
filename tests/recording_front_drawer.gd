@@ -5,9 +5,6 @@ extends FrontDrawer
 ## a front shows where is the building's to decide, and how a picture looks on a canvas is the real
 ## drawer's.
 
-## What a poster's sheet is written in the record as (`hang()`), since it has no name on a page.
-const SHEET := &"sheet"
-
 ## Every picture the building asked for, in order: `{"canvas", "picture", "at", "colour",
 ## "standing", "mirrored", "height", "frame"}`. `at` is the top-left corner of a `paint()` and the foot of a
 ## `stand()`, in `canvas`'s own space; `standing` says which of the two it was, and `mirrored`
@@ -35,9 +32,12 @@ func paint_across(canvas: CanvasItem, picture: StringName, at: Vector2, across: 
 	paint(canvas, picture, at + Vector2(across.x, 0.0), colour)
 	draws[-1]["width"] = across.y - across.x
 
-## Overrides FrontDrawer.hang.
-func hang(canvas: CanvasItem, _sheet: Texture2D, at: Vector2) -> void:
-	paint(canvas, SHEET, at)
+## A part of a house's front is written with one key more, `"laid"`, and its `at` is where its ground point lies.
+##
+## Overrides FrontDrawer.lay.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	paint(canvas, laid.part().picture(), foot + laid.at(), laid.color())
+	draws[-1]["laid"] = laid
 
 ## Overrides FrontDrawer.stand.
 func stand(canvas: CanvasItem, picture: StringName, foot: Vector2, mirrored := false) -> void:
