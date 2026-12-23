@@ -40,14 +40,16 @@ Before is `main` at 7cac8c393. `MISTY_KOALA_MODE=bikes tests/probes/misty_koala_
 
 | Whole days, nothing forced, 78 city-days of days 2 to 14 (`tests/probes/merry_owl_cyclists_met.gd`) | before | now |
 |---|---|---|
-| badges | 59 | @B |
-| withdrawn | 0 | @W |
-| came level with her | 58 | @R |
-| of them on her side of the road | 58 | @S |
+| badges | 59 | 57 |
+| withdrawn | 0 | 0 |
+| came level with her | 58 | 57 |
+| of them on her side of the road | 58 | 57 |
 
 (The one badge that did not come was up as its day ended.)
 
-- **What an ask costs**, headless on a busy machine, median and p95 of the 4000: 2.7 and 12.7 ms before, @C now.
+- **What an ask costs**, headless on a busy machine, median and p95 of the 4000: 2.7 and 12.7 ms before, 0.6 and 1.1 ms now.
+
+The clip is `docs/evidence/misty-koala-the-bike-keeps-its-street-2026-12-23/`.
 
 ## Picks, open to the player's overturn
 
@@ -59,4 +61,4 @@ Before is `main` at 7cac8c393. `MISTY_KOALA_MODE=bikes tests/probes/misty_koala_
 ## Tried and not kept
 
 - **When the badge ends, the way asked only as far as the place the badge chose**, as the charging dog's was: a body put between that place and her in the meantime went unseen, and he was created behind it.
-- **The line's doors asked half tile by half tile alone**: an ask on a day with doors took up to ten times as long. The one line all those routes lie on is asked first and settles nearly every ask.
+- **The line's doors asked half tile by half tile alone**: the 95th of a hundred asks took 8 ms. The one line all those routes lie on is asked first and settles nearly every ask.
