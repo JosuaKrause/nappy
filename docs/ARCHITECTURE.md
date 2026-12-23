@@ -335,6 +335,9 @@ src/
 	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
 	                        shows, when he is outside, where he stands and when it is shut again; the
 	                        vehicles' installs ask it, and the game not yet
+	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
+	                        the ground it covers and where its doors and the person inside lie on it;
+	                        the vehicles' installs read it, and the game not yet
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements

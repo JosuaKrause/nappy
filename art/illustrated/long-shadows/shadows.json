@@ -173,5 +173,170 @@
    5
   ],
   "pictures": 4
+ },
+ "unmarked_van": {
+  "canvas": [
+   160,
+   112
+  ],
+  "anchor": [
+   95,
+   79
+  ],
+  "pictures": 8
+ },
+ "army_truck": {
+  "canvas": [
+   199,
+   137
+  ],
+  "anchor": [
+   120,
+   92
+  ],
+  "pictures": 8
+ },
+ "riot_van": {
+  "canvas": [
+   174,
+   123
+  ],
+  "anchor": [
+   104,
+   85
+  ],
+  "pictures": 4
+ },
+ "delivery_van": {
+  "canvas": [
+   169,
+   119
+  ],
+  "anchor": [
+   100,
+   85
+  ],
+  "pictures": 4
+ },
+ "boxy_truck": {
+  "canvas": [
+   182,
+   130
+  ],
+  "anchor": [
+   112,
+   85
+  ],
+  "pictures": 4
+ },
+ "mail_truck": {
+  "canvas": [
+   188,
+   130
+  ],
+  "anchor": [
+   112,
+   91
+  ],
+  "pictures": 4
+ },
+ "moving_van": {
+  "canvas": [
+   235,
+   178
+  ],
+  "anchor": [
+   125,
+   138
+  ],
+  "pictures": 4
+ },
+ "ice_cream_truck": {
+  "canvas": [
+   175,
+   124
+  ],
+  "anchor": [
+   106,
+   83
+  ],
+  "pictures": 4
+ },
+ "repair_van": {
+  "canvas": [
+   210,
+   160
+  ],
+  "anchor": [
+   111,
+   123
+  ],
+  "pictures": 4
+ },
+ "repair_van_cones": {
+  "canvas": [
+   199,
+   131
+  ],
+  "anchor": [
+   102,
+   124
+  ],
+  "pictures": 4
+ },
+ "backing_truck": {
+  "canvas": [
+   213,
+   151
+  ],
+  "anchor": [
+   129,
+   100
+  ],
+  "pictures": 2
+ },
+ "burnt_out_car_shut": {
+  "canvas": [
+   93,
+   70
+  ],
+  "anchor": [
+   52,
+   61
+  ],
+  "pictures": 2
+ },
+ "burnt_out_car_hood": {
+  "canvas": [
+   93,
+   70
+  ],
+  "anchor": [
+   52,
+   61
+  ],
+  "pictures": 2
+ },
+ "burnt_out_car_trunk": {
+  "canvas": [
+   93,
+   70
+  ],
+  "anchor": [
+   52,
+   61
+  ],
+  "pictures": 2
+ },
+ "burnt_out_car_rusted": {
+  "canvas": [
+   93,
+   70
+  ],
+  "anchor": [
+   52,
+   61
+  ],
+  "pictures": 2
  }
 }
