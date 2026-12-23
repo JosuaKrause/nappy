@@ -252,6 +252,9 @@ How a test is written — what it builds, what it mocks, what it holds — is **
   exit 0, and `tools/test.sh` exits non-zero on such a line and prints it. The engine does not say
   which suite left it, so the report lists the suites the process ran and one is found by running
   them alone. There is no allow-list: the suite that leaks frees what it took.
+- **A log past 50 MB stops the run**: `tools/test.sh` kills the process, removes the log and
+  names the first error lines, and a script under `src/` that does not compile ends the run before
+  any suite.
 - **A run is read through `tools/test.sh`'s verdict and from a file, never through `tail`**: an
   error in a suite's own `run()` counts no failure, and `tail` prints nothing until the end.
 - **Every tool's import pass (shell or Python) runs through `godot_import`** (`tools/lib_godot_import.sh`), so the editor it

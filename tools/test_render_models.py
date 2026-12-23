@@ -142,6 +142,13 @@ class RunTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
+        # A failed render keeps its scratch folder for the person who ran it: here that folder is
+        # made inside the test's own, so it goes with the test.
+        self.scratch_parent = Path(temporary.name) / "tmp"
+        self.scratch_parent.mkdir()
+        redirect = unittest.mock.patch.object(tempfile, "tempdir", str(self.scratch_parent))
+        redirect.start()
+        self.addCleanup(redirect.stop)
         self.root = Path(temporary.name) / "repository"
         self.elsewhere = Path(temporary.name) / "elsewhere"
         self.art = self.root / "art/illustrated/one"
@@ -204,6 +211,21 @@ class RunTests(unittest.TestCase):
             self.assertFalse((self.root / "baked").exists(), said)
             if makes == "a.png":
                 self.assertIn("one/b.png", said)
+
+    def test_a_stopped_call_removes_the_folder_it_made(self) -> None:
+        for stop in (KeyboardInterrupt, SystemExit):
+            with (
+                unittest.mock.patch.object(models.Runner, "run", side_effect=stop),
+                self.assertRaises(stop),
+            ):
+                self.call()
+            self.assertEqual(list(self.scratch_parent.iterdir()), [])
+
+    def test_a_call_refused_for_disk_room_removes_the_folder_it_made(self) -> None:
+        with unittest.mock.patch.object(models, "headroom", lambda _w, _c: False):
+            status, said = self.call()
+        self.assertEqual(status, 1, said)
+        self.assertEqual(list(self.scratch_parent.iterdir()), [])
 
     def test_a_failed_check_does_not_say_nothing_differs(self) -> None:
         status, said = self.call("--check", status=1)

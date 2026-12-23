@@ -4,9 +4,9 @@ extends RefCounted
 ## day is refused, whether something may stand on a piece of ground, what a picture hides, where a walker and a figure
 ## step aside, the streets that have one of a kind, and which one is nearest a place. The city's
 ## drawing, the closures, the seals and the ground a row is offered all ask it, so none of them can
-## disagree with another about it. It holds the kinds the game lays (`FixtureKinds.laid()`), the street trees and the
-## crossings' lamps, and every other kind where a caller hands them in (`CityMap.lay_fixtures()`); a precinct's posts
-## are in the map's own record (`CityMap.index_posts()`) and the main road's traffic lights are drawn by the city.
+## disagree with another about it. It holds the kinds the game lays (`FixtureKinds.laid()`), the street trees, the
+## crossings' lamps and the main road's traffic lights and lights for people on foot, and every other kind where a caller hands them in (`CityMap.lay_fixtures()`); a precinct's posts
+## are in the map's own record (`CityMap.index_posts()`).
 ##
 ## **The map makes it and hands it out** (`CityMap.lay_fixtures()`, `WorldMap.fixtures()`); a map that
 ## is no city answers one that holds nothing. Where a thing stands is its placer's (`StreetTrees`,

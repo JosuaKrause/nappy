@@ -21,7 +21,8 @@
 # **What it does.** Runs the import pass with an editor-settings directory of its own, holding one
 # setting, `convert_indent_on_save = false`, so the save leaves a file's indentation as it found it.
 # The player's own editor settings are neither read nor written. The directory is made for the call
-# and removed after it; Godot looks for it under `$HOME` on macOS and under `$XDG_CONFIG_HOME`
+# and removed on every way out of it (the function's body is a subshell, so its traps are its own and
+# the caller's stay as they are); Godot looks for it under `$HOME` on macOS and under `$XDG_CONFIG_HOME`
 # elsewhere, so only that variable is changed, for the one process.
 #
 # Bash 3.2-safe, like the rest of tools/.
@@ -45,11 +46,15 @@ godot_missing_classes() {
             | sed 's/.*&"//; s/"$//' | sort -u)
 }
 
-godot_import() {
-    local godot="$1" project="$2" tmp_root scratch version settings_dir status
+godot_import() (
+    godot="$1" project="$2"
     tmp_root="${TMPDIR:-/tmp}"
     # No trailing slash: a `//` in the path Godot derives its user directory from makes it print an ERROR line.
-    scratch="$(mktemp -d "${tmp_root%/}/godot-import-config.XXXXXX")" || return 1
+    scratch="$(mktemp -d "${tmp_root%/}/godot-import-config.XXXXXX")" || exit 1
+    trap 'rm -rf -- "$scratch"' EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
     version="$("$godot" --version 2>/dev/null | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')"
     case "$(platform_name)" in
         darwin) settings_dir="$scratch/Library/Application Support/Godot" ;;
@@ -62,7 +67,4 @@ godot_import() {
         darwin) HOME="$scratch" "$godot" --headless --import --path "$project" ;;
         *) XDG_CONFIG_HOME="$scratch" "$godot" --headless --import --path "$project" ;;
     esac
-    status=$?
-    rm -rf -- "$scratch"
-    return "$status"
-}
+)
