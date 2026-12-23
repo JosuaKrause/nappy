@@ -2,7 +2,12 @@
 
 "I saw a dog stuck behind a barrier trying to run to me" (inbox #2666 in fluffy-panda). It also builds misty-koala's
 open-way half for the charging dog, after "when placing something ahead of the player it should take possible paths into
-account" (inbox #2481 in cozy-puffin).
+account" (inbox #2481 in cozy-puffin), and its place kept from the badge on for that dog, after "the placement shouldn't
+jump around because she chose a different direction" (inbox #2483 in cozy-puffin).
+
+**The player on the way round, asked whether it is fair:** "fair enough for this case but this is a spawning issue not a
+dog pathing issue" (inbox #2709). So the fault to mend is where the dog starts, and the way round stays for the rare
+barrier she puts between them herself.
 
 ## Which dog it was
 
@@ -15,6 +20,10 @@ The loose dog runs a route cut where it is shut, so it turns away there and does
 - **The place** (`PendingWarning.along_her_heading()`): the first place it may stand on counts only where its way straight
   to her is open (`SpawnSiting.comes_to_her()`, the cyclist's question of the same navigator). With none it is owed and
   asked again as she walks on.
+- **The line is kept from the badge on** (`PendingWarning.kept_down_her_heading()`). When the half second ends only how far
+  along that sidewalk the dog starts is found, out of sight from where she then stands. So that there is always such a
+  place, the badge goes up only where the line runs on open past the dog's place for as far as her view can come
+  meanwhile (her running for the half second and her camera's swing, and a tile).
 - **The chase** (`EventPursuit`), for everyone who chases: no ground made for half a second and it looks for a way round
   (`ChaseWay`, swept a slice a frame). It takes one that is short (at most twice the straight way and at most six tiles
   longer) and that she sees the whole of from where she stands. With no such way, after about a second it stops, faces her

@@ -1,11 +1,10 @@
 # The place is chosen at the badge, and the way to her is open
 
-**What it is:** a row with a badge, the biker and the charging dog, fixes its street and sidewalk when the badge goes up (half b); and whichever of the last list below a closure can strand is asked for every candidate place whether the way from it to her is open (half a). The rows down her sidewalk and the charging dog are asked that already (`SpawnSiting.comes_to_her()`).
+**What it is:** a row with a badge, the biker, fixes its street and sidewalk when the badge goes up (half b; the charging dog does already, `PendingWarning.kept_down_her_heading()`); and whichever of the last list below a closure can strand is asked for every candidate place whether the way from it to her is open (half a). The rows down her sidewalk and the charging dog are asked that already (`SpawnSiting.comes_to_her()`).
 
 **Where:**
 - `src/events/simulation/pending_warning.gd`: `down_her_line()` and `_down_her_line()` (the search sideways and further down her line), `_is_a_place()` and `_comes_from()` (what a place must satisfy: a ground the row stands on, wholly out of her sight, open to it, its way to her open), and the doc comment saying `direction` is fixed when the warning goes up. The part of the search that picks the street and sidewalk becomes separate from the part that picks how far along it.
 - `src/events/simulation/events_ahead.gd`: `_warn_down_her_line()` (the `where` it hands the badge, asked again when the badge ends) and `_route_down_her_line()` (the route cut by `Navigator.trim()`).
-- **The charging dog:** `EventsAhead._warn_down_her_heading()` and `PendingWarning.along_her_heading()`, which steps down her heading to the first place open to it and out of sight, and takes it where its way to her is open; and `PendingWarning.tick()`, which asks `_where` again when the half second ends. Half (b) keeps the bearing as it already does and the ground it found, and finds only the point again.
 - **Read, and in wherever the builder finds a closure can strand them** (the README's last bullet of the reading): `EventsAhead._warn_in_its_lane()` with `EventDirector.leg_in_the_lane()` (the convoy and the column), `EventSpawner._summon_the_sighted_row()` with `PendingWarning.on_its_route()` (the fire engine), `WarningBoard.send_from_out_of_sight()` with `EventsAhead.send_a_pursuer()` and `ResistanceDirector._send_at_her()` (the pursuers). The builder reads each far enough to say whether a closure can strand it and reports, before building, which are in; each one a closure can strand is built with the others (the README's reading of the player's words), and none is asked of the player.
 - The row `_cyclist()` in `src/events/data/event_catalogue.gd`.
 - `EventDirector.due()` and the siting beside it (`src/events/simulation/event_director.gd`), which already ask for a route and sweep the spots she could reach while the badge is up (tawny-goose).
@@ -17,7 +16,7 @@
 **The check:**
 - A place chosen at the badge is kept when she turns: a test that puts the warning up, turns her through the other three directions, and ends the badge, and finds the same street and sidewalk each time.
 - He is still created wholly out of sight, on the frame the badge ends, with the badge-to-reach time unchanged.
-- The charging dog's place is kept from its half-second badge on.
+- The biker's badge does not come down with nothing after it once its place is kept.
 
 **What may not change:** the badge-to-reach time the fairness contract holds (`Tuning.OFFSCREEN_WARNING_MIN`, and `EventDef.warning_time()` measured from the badge), the badge's length (`Tuning.WARNING_ALONE_MAX`), and that he is created out of sight. Nothing drawn is refused or withdrawn for him (gray-bunny).
 

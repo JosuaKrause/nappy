@@ -133,7 +133,9 @@ off to make a contract pass**: whether it telegraphs is the rule's question, not
 `Tuning.WARNING_ALONE_MAX`, and is then created just out of sight** (PLAYTEST-145 2; busy-quail
 #569; calm-kestrel #559), with **no pop-in** (olive-hedgehog #598), which `tests/test_no_pop_in.gd`
 holds. **The warning time is the row's own number** (PLAYTEST-145 1): nothing about where a thing is
-created is derived from its telegraph. **No pursuer gives up on a walker** (olive-hedgehog #598).
+created is derived from its telegraph. **No pursuer gives up on a walker** (olive-hedgehog #598),
+but one something shut holds with no short way round in her view, which stares and turns away
+(`docs/EVENTS.md`, "A chase never stands running against something shut").
 The design is `docs/EVENTS.md`, "Everything arrives from off screen"; the contract such a row is
 held to, what is created with its telegraph spent, and the one thing that is not warned first is
 `references/warned-first.md`.
