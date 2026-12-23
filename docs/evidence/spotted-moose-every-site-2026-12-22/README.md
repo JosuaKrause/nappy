@@ -6,7 +6,7 @@ of today and on longer ones, and how many there are in 18 cities.
 **Limits.** A drawing of what the probe prints, not of the game: the marks are far larger than the things, and the game lays only what the legend says is in it. One city is
 drawn, seed 505050. The counts are of 18 cities (505050 and 13 on each).
 
-**Source.** Commit `a621924e0c2bccd5c4f42ae8ce81ce4474e4e744` of `feature-spotted-moose-the-owner-sites-every-street-fixture`.
+**Source.** Commit `217056db4f6d9afe150fe0357348fa1712767268` of `feature-spotted-moose-the-owner-sites-every-street-fixture`.
 
 | File | What it is |
 |---|---|

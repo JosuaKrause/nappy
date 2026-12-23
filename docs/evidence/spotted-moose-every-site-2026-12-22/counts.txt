@@ -1,111 +1,111 @@
 # SITES_CITIES=18 tools/test.sh probes/spotted_moose_sites.gd
-LAY 505050 game 34.8 ms every kind 114.1 ms
-COUNT 505050 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 91 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 43 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 31 | BICYCLE 7 | BIN 87
-SIDES 505050 ordinary 464 before shops or civic 32 with a spot 162 side lamps on a lesson street 2 refused tiles 585
-LAY 505063 game 24.8 ms every kind 63.5 ms
-COUNT 505063 STREET_TREE 29 | STREET_LAMP 119 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 36 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 29 | BICYCLE 6 | BIN 71
-SIDES 505063 ordinary 456 before shops or civic 36 with a spot 139 side lamps on a lesson street 2 refused tiles 537
-LAY 505076 game 19.3 ms every kind 61.4 ms
-COUNT 505076 STREET_TREE 24 | STREET_LAMP 118 | SIDE_LAMP 94 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 31 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 6 | BIKE_STAND 24 | BICYCLE 11 | BIN 75
-SIDES 505076 ordinary 460 before shops or civic 34 with a spot 145 side lamps on a lesson street 5 refused tiles 547
-LAY 505089 game 20.4 ms every kind 62.2 ms
-COUNT 505089 STREET_TREE 26 | STREET_LAMP 117 | SIDE_LAMP 92 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 36 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 42 | BICYCLE 9 | BIN 74
-SIDES 505089 ordinary 458 before shops or civic 36 with a spot 154 side lamps on a lesson street 2 refused tiles 574
-LAY 505102 game 20.0 ms every kind 63.4 ms
-COUNT 505102 STREET_TREE 26 | STREET_LAMP 121 | SIDE_LAMP 88 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 46 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 12 | BIKE_STAND 23 | BICYCLE 8 | BIN 78
-SIDES 505102 ordinary 466 before shops or civic 34 with a spot 163 side lamps on a lesson street 1 refused tiles 582
-LAY 505115 game 42.0 ms every kind 118.9 ms
-COUNT 505115 STREET_TREE 29 | STREET_LAMP 121 | SIDE_LAMP 78 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 51 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 6 | BIKE_STAND 40 | BICYCLE 8 | BIN 74
-SIDES 505115 ordinary 464 before shops or civic 37 with a spot 170 side lamps on a lesson street 5 refused tiles 587
-LAY 505128 game 36.4 ms every kind 117.5 ms
-COUNT 505128 STREET_TREE 27 | STREET_LAMP 118 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 42 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 12 | BIKE_STAND 41 | BICYCLE 16 | BIN 75
-SIDES 505128 ordinary 462 before shops or civic 35 with a spot 168 side lamps on a lesson street 1 refused tiles 585
-LAY 505141 game 42.2 ms every kind 120.1 ms
-COUNT 505141 STREET_TREE 26 | STREET_LAMP 118 | SIDE_LAMP 94 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 37 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 35 | BICYCLE 11 | BIN 67
-SIDES 505141 ordinary 462 before shops or civic 38 with a spot 146 side lamps on a lesson street 2 refused tiles 567
-LAY 505154 game 43.0 ms every kind 125.7 ms
-COUNT 505154 STREET_TREE 25 | STREET_LAMP 115 | SIDE_LAMP 87 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 47 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 12 | BIKE_STAND 38 | BICYCLE 5 | BIN 76
-SIDES 505154 ordinary 454 before shops or civic 31 with a spot 162 side lamps on a lesson street 4 refused tiles 577
-LAY 505167 game 20.9 ms every kind 63.5 ms
-COUNT 505167 STREET_TREE 32 | STREET_LAMP 119 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 35 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 26 | BICYCLE 12 | BIN 94
+LAY 505050 game 23.1 ms every kind 100.2 ms
+COUNT 505050 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 91 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 43 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 30 | BICYCLE 6 | BIN 82
+SIDES 505050 ordinary 464 before shops or civic 32 with a spot 162 side lamps on a lesson street 2 refused tiles 577
+LAY 505063 game 27.1 ms every kind 76.8 ms
+COUNT 505063 STREET_TREE 29 | STREET_LAMP 119 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 35 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 10 | BIKE_STAND 26 | BICYCLE 5 | BIN 72
+SIDES 505063 ordinary 456 before shops or civic 36 with a spot 139 side lamps on a lesson street 2 refused tiles 534
+LAY 505076 game 29.1 ms every kind 81.0 ms
+COUNT 505076 STREET_TREE 24 | STREET_LAMP 118 | SIDE_LAMP 94 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 34 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 5 | BIKE_STAND 32 | BICYCLE 4 | BIN 79
+SIDES 505076 ordinary 460 before shops or civic 34 with a spot 145 side lamps on a lesson street 5 refused tiles 549
+LAY 505089 game 21.6 ms every kind 74.3 ms
+COUNT 505089 STREET_TREE 26 | STREET_LAMP 117 | SIDE_LAMP 92 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 37 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 40 | BICYCLE 10 | BIN 76
+SIDES 505089 ordinary 458 before shops or civic 36 with a spot 154 side lamps on a lesson street 2 refused tiles 579
+LAY 505102 game 25.0 ms every kind 142.4 ms
+COUNT 505102 STREET_TREE 26 | STREET_LAMP 121 | SIDE_LAMP 88 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 41 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 13 | BIKE_STAND 32 | BICYCLE 7 | BIN 82
+SIDES 505102 ordinary 466 before shops or civic 34 with a spot 163 side lamps on a lesson street 1 refused tiles 581
+LAY 505115 game 32.3 ms every kind 81.6 ms
+COUNT 505115 STREET_TREE 29 | STREET_LAMP 121 | SIDE_LAMP 78 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 53 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 5 | BIKE_STAND 39 | BICYCLE 11 | BIN 81
+SIDES 505115 ordinary 464 before shops or civic 37 with a spot 170 side lamps on a lesson street 5 refused tiles 593
+LAY 505128 game 22.4 ms every kind 78.9 ms
+COUNT 505128 STREET_TREE 27 | STREET_LAMP 118 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 47 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 13 | BIKE_STAND 38 | BICYCLE 14 | BIN 71
+SIDES 505128 ordinary 462 before shops or civic 35 with a spot 168 side lamps on a lesson street 1 refused tiles 584
+LAY 505141 game 22.8 ms every kind 67.9 ms
+COUNT 505141 STREET_TREE 26 | STREET_LAMP 118 | SIDE_LAMP 94 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 37 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 29 | BICYCLE 14 | BIN 70
+SIDES 505141 ordinary 462 before shops or civic 38 with a spot 146 side lamps on a lesson street 2 refused tiles 564
+LAY 505154 game 25.7 ms every kind 75.8 ms
+COUNT 505154 STREET_TREE 25 | STREET_LAMP 115 | SIDE_LAMP 87 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 44 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 15 | BIKE_STAND 39 | BICYCLE 5 | BIN 78
+SIDES 505154 ordinary 454 before shops or civic 31 with a spot 162 side lamps on a lesson street 4 refused tiles 575
+LAY 505167 game 21.6 ms every kind 72.9 ms
+COUNT 505167 STREET_TREE 32 | STREET_LAMP 119 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 33 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 28 | BICYCLE 11 | BIN 95
 SIDES 505167 ordinary 466 before shops or civic 35 with a spot 167 side lamps on a lesson street 2 refused tiles 574
-LAY 505180 game 20.6 ms every kind 61.4 ms
-COUNT 505180 STREET_TREE 28 | STREET_LAMP 117 | SIDE_LAMP 91 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 40 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 38 | BICYCLE 9 | BIN 70
-SIDES 505180 ordinary 458 before shops or civic 36 with a spot 152 side lamps on a lesson street 3 refused tiles 568
-LAY 505193 game 20.7 ms every kind 65.3 ms
-COUNT 505193 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 91 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 39 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 57 | BICYCLE 3 | BIN 94
-SIDES 505193 ordinary 464 before shops or civic 36 with a spot 172 side lamps on a lesson street 2 refused tiles 606
-LAY 505206 game 39.3 ms every kind 113.2 ms
-COUNT 505206 STREET_TREE 28 | STREET_LAMP 121 | SIDE_LAMP 88 | TRAFFIC_LIGHT 43 | WALK_LIGHT 48 | HYDRANT 38 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 26 | BICYCLE 11 | BIN 74
-SIDES 505206 ordinary 458 before shops or civic 39 with a spot 151 side lamps on a lesson street 3 refused tiles 563
-LAY 505219 game 21.3 ms every kind 62.3 ms
-COUNT 505219 STREET_TREE 30 | STREET_LAMP 118 | SIDE_LAMP 91 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 35 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 24 | BICYCLE 6 | BIN 74
-SIDES 505219 ordinary 458 before shops or civic 34 with a spot 144 side lamps on a lesson street 2 refused tiles 551
-LAY 505232 game 20.0 ms every kind 67.3 ms
-COUNT 505232 STREET_TREE 30 | STREET_LAMP 121 | SIDE_LAMP 83 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 43 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 34 | BICYCLE 9 | BIN 84
-SIDES 505232 ordinary 466 before shops or civic 31 with a spot 171 side lamps on a lesson street 4 refused tiles 594
-LAY 505245 game 33.4 ms every kind 65.1 ms
-COUNT 505245 STREET_TREE 26 | STREET_LAMP 121 | SIDE_LAMP 76 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 38 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 35 | BICYCLE 4 | BIN 84
+LAY 505180 game 22.0 ms every kind 68.8 ms
+COUNT 505180 STREET_TREE 28 | STREET_LAMP 117 | SIDE_LAMP 91 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 32 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 37 | BICYCLE 8 | BIN 82
+SIDES 505180 ordinary 458 before shops or civic 36 with a spot 152 side lamps on a lesson street 3 refused tiles 560
+LAY 505193 game 22.2 ms every kind 75.5 ms
+COUNT 505193 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 91 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 41 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 11 | BIKE_STAND 60 | BICYCLE 5 | BIN 87
+SIDES 505193 ordinary 464 before shops or civic 36 with a spot 172 side lamps on a lesson street 2 refused tiles 609
+LAY 505206 game 22.8 ms every kind 70.1 ms
+COUNT 505206 STREET_TREE 28 | STREET_LAMP 121 | SIDE_LAMP 88 | TRAFFIC_LIGHT 43 | WALK_LIGHT 48 | HYDRANT 35 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 24 | BICYCLE 13 | BIN 75
+SIDES 505206 ordinary 458 before shops or civic 39 with a spot 151 side lamps on a lesson street 3 refused tiles 561
+LAY 505219 game 20.3 ms every kind 66.5 ms
+COUNT 505219 STREET_TREE 30 | STREET_LAMP 118 | SIDE_LAMP 91 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 33 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 29 | BICYCLE 7 | BIN 73
+SIDES 505219 ordinary 458 before shops or civic 34 with a spot 144 side lamps on a lesson street 2 refused tiles 547
+LAY 505232 game 20.9 ms every kind 97.1 ms
+COUNT 505232 STREET_TREE 30 | STREET_LAMP 121 | SIDE_LAMP 83 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 39 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 12 | BIKE_STAND 31 | BICYCLE 10 | BIN 95
+SIDES 505232 ordinary 466 before shops or civic 31 with a spot 171 side lamps on a lesson street 4 refused tiles 591
+LAY 505245 game 34.6 ms every kind 116.7 ms
+COUNT 505245 STREET_TREE 26 | STREET_LAMP 121 | SIDE_LAMP 76 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 37 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 35 | BICYCLE 6 | BIN 85
 SIDES 505245 ordinary 460 before shops or civic 37 with a spot 153 side lamps on a lesson street 1 refused tiles 555
-LAY 505258 game 20.8 ms every kind 64.0 ms
-COUNT 505258 STREET_TREE 30 | STREET_LAMP 119 | SIDE_LAMP 76 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 49 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 6 | BIKE_STAND 28 | BICYCLE 7 | BIN 67
+LAY 505258 game 21.0 ms every kind 66.7 ms
+COUNT 505258 STREET_TREE 30 | STREET_LAMP 119 | SIDE_LAMP 76 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 45 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 6 | BIKE_STAND 34 | BICYCLE 6 | BIN 69
 SIDES 505258 ordinary 458 before shops or civic 37 with a spot 152 side lamps on a lesson street 0 refused tiles 558
-LAY 505271 game 21.8 ms every kind 65.3 ms
-COUNT 505271 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 79 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 30 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 29 | BICYCLE 11 | BIN 79
-SIDES 505271 ordinary 458 before shops or civic 33 with a spot 152 side lamps on a lesson street 4 refused tiles 549
+LAY 505271 game 22.1 ms every kind 71.4 ms
+COUNT 505271 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 79 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 34 | MAILBOX 25 | RELAY_BOX 9 | NEWS_BOXES 10 | BIKE_STAND 26 | BICYCLE 10 | BIN 79
+SIDES 505271 ordinary 458 before shops or civic 33 with a spot 152 side lamps on a lesson street 4 refused tiles 548
 
 # SITES_BLOCK=10x12 SITES_CITIES=18 tools/test.sh probes/spotted_moose_sites.gd
-LAY 505050 game 21.7 ms every kind 66.8 ms
-COUNT 505050 STREET_TREE 26 | STREET_LAMP 121 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 44 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 14 | BIKE_STAND 47 | BICYCLE 6 | BIN 89
+LAY 505050 game 26.6 ms every kind 79.2 ms
+COUNT 505050 STREET_TREE 26 | STREET_LAMP 121 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 45 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 14 | BIKE_STAND 45 | BICYCLE 8 | BIN 84
 SIDES 505050 ordinary 464 before shops or civic 37 with a spot 177 side lamps on a lesson street 5 refused tiles 600
-LAY 505063 game 26.2 ms every kind 70.1 ms
-COUNT 505063 STREET_TREE 30 | STREET_LAMP 119 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 34 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 27 | BICYCLE 7 | BIN 71
-SIDES 505063 ordinary 456 before shops or civic 35 with a spot 137 side lamps on a lesson street 2 refused tiles 536
-LAY 505076 game 20.7 ms every kind 64.8 ms
-COUNT 505076 STREET_TREE 24 | STREET_LAMP 119 | SIDE_LAMP 94 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 32 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 24 | BICYCLE 11 | BIN 79
-SIDES 505076 ordinary 460 before shops or civic 32 with a spot 151 side lamps on a lesson street 5 refused tiles 556
-LAY 505089 game 21.3 ms every kind 65.4 ms
-COUNT 505089 STREET_TREE 28 | STREET_LAMP 121 | SIDE_LAMP 92 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 39 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 47 | BICYCLE 11 | BIN 76
-SIDES 505089 ordinary 460 before shops or civic 34 with a spot 164 side lamps on a lesson street 2 refused tiles 595
-LAY 505102 game 22.1 ms every kind 67.7 ms
-COUNT 505102 STREET_TREE 26 | STREET_LAMP 122 | SIDE_LAMP 90 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 47 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 22 | BICYCLE 9 | BIN 81
-SIDES 505102 ordinary 466 before shops or civic 30 with a spot 165 side lamps on a lesson street 1 refused tiles 586
-LAY 505115 game 23.5 ms every kind 69.3 ms
-COUNT 505115 STREET_TREE 31 | STREET_LAMP 119 | SIDE_LAMP 82 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 51 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 40 | BICYCLE 8 | BIN 74
-SIDES 505115 ordinary 466 before shops or civic 36 with a spot 171 side lamps on a lesson street 5 refused tiles 594
-LAY 505128 game 21.1 ms every kind 65.9 ms
-COUNT 505128 STREET_TREE 29 | STREET_LAMP 120 | SIDE_LAMP 79 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 39 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 13 | BIKE_STAND 40 | BICYCLE 14 | BIN 81
+LAY 505063 game 30.3 ms every kind 79.4 ms
+COUNT 505063 STREET_TREE 30 | STREET_LAMP 119 | SIDE_LAMP 78 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 33 | MAILBOX 25 | RELAY_BOX 10 | NEWS_BOXES 9 | BIKE_STAND 27 | BICYCLE 4 | BIN 74
+SIDES 505063 ordinary 456 before shops or civic 35 with a spot 137 side lamps on a lesson street 2 refused tiles 531
+LAY 505076 game 24.1 ms every kind 72.7 ms
+COUNT 505076 STREET_TREE 24 | STREET_LAMP 119 | SIDE_LAMP 94 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 33 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 35 | BICYCLE 4 | BIN 86
+SIDES 505076 ordinary 460 before shops or civic 32 with a spot 151 side lamps on a lesson street 5 refused tiles 562
+LAY 505089 game 27.7 ms every kind 117.5 ms
+COUNT 505089 STREET_TREE 28 | STREET_LAMP 121 | SIDE_LAMP 92 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 38 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 47 | BICYCLE 11 | BIN 80
+SIDES 505089 ordinary 460 before shops or civic 34 with a spot 164 side lamps on a lesson street 2 refused tiles 600
+LAY 505102 game 39.6 ms every kind 133.0 ms
+COUNT 505102 STREET_TREE 26 | STREET_LAMP 122 | SIDE_LAMP 90 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 40 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 32 | BICYCLE 6 | BIN 89
+SIDES 505102 ordinary 466 before shops or civic 30 with a spot 165 side lamps on a lesson street 1 refused tiles 584
+LAY 505115 game 44.9 ms every kind 137.4 ms
+COUNT 505115 STREET_TREE 31 | STREET_LAMP 119 | SIDE_LAMP 82 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 53 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 6 | BIKE_STAND 36 | BICYCLE 11 | BIN 81
+SIDES 505115 ordinary 466 before shops or civic 36 with a spot 171 side lamps on a lesson street 5 refused tiles 600
+LAY 505128 game 40.7 ms every kind 146.6 ms
+COUNT 505128 STREET_TREE 29 | STREET_LAMP 120 | SIDE_LAMP 79 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 43 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 15 | BIKE_STAND 38 | BICYCLE 14 | BIN 72
 SIDES 505128 ordinary 464 before shops or civic 37 with a spot 167 side lamps on a lesson street 1 refused tiles 588
-LAY 505141 game 43.2 ms every kind 114.7 ms
-COUNT 505141 STREET_TREE 28 | STREET_LAMP 121 | SIDE_LAMP 90 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 40 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 34 | BICYCLE 12 | BIN 65
-SIDES 505141 ordinary 462 before shops or civic 39 with a spot 148 side lamps on a lesson street 2 refused tiles 572
-LAY 505154 game 26.7 ms every kind 83.9 ms
-COUNT 505154 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 87 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 49 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 11 | BIKE_STAND 41 | BICYCLE 5 | BIN 81
-SIDES 505154 ordinary 454 before shops or civic 32 with a spot 170 side lamps on a lesson street 4 refused tiles 592
-LAY 505167 game 23.2 ms every kind 68.1 ms
-COUNT 505167 STREET_TREE 32 | STREET_LAMP 120 | SIDE_LAMP 79 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 38 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 27 | BICYCLE 11 | BIN 95
-SIDES 505167 ordinary 466 before shops or civic 35 with a spot 168 side lamps on a lesson street 2 refused tiles 580
-LAY 505180 game 24.7 ms every kind 64.4 ms
-COUNT 505180 STREET_TREE 30 | STREET_LAMP 118 | SIDE_LAMP 93 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 39 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 37 | BICYCLE 7 | BIN 72
-SIDES 505180 ordinary 456 before shops or civic 31 with a spot 148 side lamps on a lesson street 3 refused tiles 569
-LAY 505193 game 22.6 ms every kind 71.9 ms
-COUNT 505193 STREET_TREE 28 | STREET_LAMP 118 | SIDE_LAMP 92 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 36 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 62 | BICYCLE 4 | BIN 96
-SIDES 505193 ordinary 462 before shops or civic 29 with a spot 172 side lamps on a lesson street 2 refused tiles 608
-LAY 505206 game 24.3 ms every kind 66.3 ms
-COUNT 505206 STREET_TREE 26 | STREET_LAMP 117 | SIDE_LAMP 88 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 38 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 25 | BICYCLE 10 | BIN 73
-SIDES 505206 ordinary 458 before shops or civic 40 with a spot 147 side lamps on a lesson street 3 refused tiles 553
-LAY 505219 game 21.5 ms every kind 62.0 ms
-COUNT 505219 STREET_TREE 28 | STREET_LAMP 120 | SIDE_LAMP 92 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 38 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 7 | BIKE_STAND 28 | BICYCLE 7 | BIN 76
-SIDES 505219 ordinary 460 before shops or civic 29 with a spot 149 side lamps on a lesson street 2 refused tiles 564
-LAY 505232 game 21.7 ms every kind 65.6 ms
-COUNT 505232 STREET_TREE 28 | STREET_LAMP 120 | SIDE_LAMP 85 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 43 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 34 | BICYCLE 11 | BIN 87
-SIDES 505232 ordinary 464 before shops or civic 32 with a spot 174 side lamps on a lesson street 4 refused tiles 597
-LAY 505245 game 21.2 ms every kind 64.3 ms
-COUNT 505245 STREET_TREE 26 | STREET_LAMP 118 | SIDE_LAMP 77 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 40 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 32 | BICYCLE 5 | BIN 84
-SIDES 505245 ordinary 460 before shops or civic 37 with a spot 156 side lamps on a lesson street 1 refused tiles 554
-LAY 505258 game 22.4 ms every kind 68.8 ms
-COUNT 505258 STREET_TREE 30 | STREET_LAMP 120 | SIDE_LAMP 91 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 51 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 13 | BIKE_STAND 31 | BICYCLE 11 | BIN 78
-SIDES 505258 ordinary 464 before shops or civic 37 with a spot 171 side lamps on a lesson street 3 refused tiles 610
-LAY 505271 game 25.4 ms every kind 73.4 ms
-COUNT 505271 STREET_TREE 28 | STREET_LAMP 119 | SIDE_LAMP 81 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 34 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 27 | BICYCLE 11 | BIN 77
+LAY 505141 game 48.8 ms every kind 143.5 ms
+COUNT 505141 STREET_TREE 28 | STREET_LAMP 121 | SIDE_LAMP 90 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 41 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 8 | BIKE_STAND 30 | BICYCLE 14 | BIN 69
+SIDES 505141 ordinary 462 before shops or civic 39 with a spot 148 side lamps on a lesson street 2 refused tiles 571
+LAY 505154 game 28.2 ms every kind 77.9 ms
+COUNT 505154 STREET_TREE 26 | STREET_LAMP 120 | SIDE_LAMP 87 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 46 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 14 | BIKE_STAND 38 | BICYCLE 7 | BIN 79
+SIDES 505154 ordinary 454 before shops or civic 32 with a spot 170 side lamps on a lesson street 4 refused tiles 588
+LAY 505167 game 46.6 ms every kind 121.6 ms
+COUNT 505167 STREET_TREE 32 | STREET_LAMP 120 | SIDE_LAMP 79 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 35 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 29 | BICYCLE 12 | BIN 93
+SIDES 505167 ordinary 466 before shops or civic 35 with a spot 168 side lamps on a lesson street 2 refused tiles 579
+LAY 505180 game 33.2 ms every kind 100.1 ms
+COUNT 505180 STREET_TREE 30 | STREET_LAMP 118 | SIDE_LAMP 93 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 31 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 6 | BIKE_STAND 39 | BICYCLE 8 | BIN 81
+SIDES 505180 ordinary 456 before shops or civic 31 with a spot 148 side lamps on a lesson street 3 refused tiles 560
+LAY 505193 game 28.1 ms every kind 79.2 ms
+COUNT 505193 STREET_TREE 28 | STREET_LAMP 118 | SIDE_LAMP 92 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 40 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 59 | BICYCLE 5 | BIN 89
+SIDES 505193 ordinary 462 before shops or civic 29 with a spot 172 side lamps on a lesson street 2 refused tiles 607
+LAY 505206 game 39.7 ms every kind 89.3 ms
+COUNT 505206 STREET_TREE 26 | STREET_LAMP 117 | SIDE_LAMP 88 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 36 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 23 | BICYCLE 11 | BIN 71
+SIDES 505206 ordinary 458 before shops or civic 40 with a spot 147 side lamps on a lesson street 3 refused tiles 551
+LAY 505219 game 21.9 ms every kind 70.8 ms
+COUNT 505219 STREET_TREE 28 | STREET_LAMP 120 | SIDE_LAMP 92 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 41 | MAILBOX 25 | RELAY_BOX 11 | NEWS_BOXES 8 | BIKE_STAND 29 | BICYCLE 7 | BIN 68
+SIDES 505219 ordinary 460 before shops or civic 29 with a spot 149 side lamps on a lesson street 2 refused tiles 561
+LAY 505232 game 41.3 ms every kind 150.5 ms
+COUNT 505232 STREET_TREE 28 | STREET_LAMP 120 | SIDE_LAMP 85 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 42 | MAILBOX 25 | RELAY_BOX 10 | NEWS_BOXES 11 | BIKE_STAND 31 | BICYCLE 11 | BIN 95
+SIDES 505232 ordinary 464 before shops or civic 32 with a spot 174 side lamps on a lesson street 4 refused tiles 596
+LAY 505245 game 43.1 ms every kind 166.5 ms
+COUNT 505245 STREET_TREE 26 | STREET_LAMP 118 | SIDE_LAMP 77 | TRAFFIC_LIGHT 44 | WALK_LIGHT 48 | HYDRANT 41 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 9 | BIKE_STAND 32 | BICYCLE 7 | BIN 84
+SIDES 505245 ordinary 460 before shops or civic 37 with a spot 156 side lamps on a lesson street 1 refused tiles 557
+LAY 505258 game 49.6 ms every kind 138.7 ms
+COUNT 505258 STREET_TREE 30 | STREET_LAMP 120 | SIDE_LAMP 91 | TRAFFIC_LIGHT 46 | WALK_LIGHT 48 | HYDRANT 54 | MAILBOX 25 | RELAY_BOX 12 | NEWS_BOXES 10 | BIKE_STAND 26 | BICYCLE 14 | BIN 72
+SIDES 505258 ordinary 464 before shops or civic 37 with a spot 171 side lamps on a lesson street 3 refused tiles 607
+LAY 505271 game 24.9 ms every kind 74.2 ms
+COUNT 505271 STREET_TREE 28 | STREET_LAMP 119 | SIDE_LAMP 81 | TRAFFIC_LIGHT 45 | WALK_LIGHT 48 | HYDRANT 36 | MAILBOX 25 | RELAY_BOX 9 | NEWS_BOXES 9 | BIKE_STAND 24 | BICYCLE 10 | BIN 81
 SIDES 505271 ordinary 458 before shops or civic 33 with a spot 154 side lamps on a lesson street 4 refused tiles 553
