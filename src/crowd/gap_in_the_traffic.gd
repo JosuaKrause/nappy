@@ -1,0 +1,64 @@
+class_name GapInTheTraffic
+extends RefCounted
+## **Whether the main road's cars leave somebody of the crowd the time to walk over it**, which is when one who does not
+## wait for the light sets out (`WaitAtTheCurb`; the player: they may, "as long as they time their crossing to not get hit",
+## inbox #2693 in azure-sparrow).
+##
+## Read off what each car already says of itself: where it is, how fast it is and will be again (`LaneMover.Lane.cruise_speed()`),
+## and whether it turns. A car that comes is taken to come at its own speed at once, and one that stands at the light to
+## start the moment it turns green, so a gap is never longer than it looks. It is asked once, before the first step onto
+## the road: a car placed or turned into the way later is not foreseen, and no car looks at a walker.
+
+## Half the width of the strip a car takes of the road, and what is kept free before its nose and behind its tail, in px.
+const HALF_STRIP := 24.0
+const ROOM := 14.0
+## Within how much of the time he takes to come to its lane a car has to be past, to be counted as past.
+const PASSES_WITHIN := 0.8
+
+## The crowd's cars, which the crowd sorts anew every tick into the same list.
+var _cars: Array[CrowdAgent]
+var _map: CityMap
+var _signals: TrafficSignals
+
+func _init(cars: Array[CrowdAgent], map: CityMap, signals: TrafficSignals) -> void:
+	_cars = cars
+	_map = map
+	_signals = signals
+
+## Whether somebody at `from` who walks across the main road at `junction`, `direction` along x at `pace` px/s, meets no car.
+func is_there(from: Vector2, direction: float, pace: float, junction: Vector2i) -> bool:
+	if pace <= 0.0:
+		return false
+	var starts_in := _signals.seconds_until_green(junction, true)
+	for car in _cars:
+		if not _leaves_the_way(car, from, direction, pace, junction, starts_in):
+			return false
+	return true
+
+func _leaves_the_way(car: CrowdAgent, from: Vector2, direction: float, pace: float, junction: Vector2i,
+		starts_in: float) -> bool:
+	var lane := car.lane()
+	if not lane.is_vertical() or lane.is_in_the_arc():
+		# One of the crossing street's: it comes over the crosswalk only by a turn.
+		return not car.is_turning() or car.junction_ahead() != junction and car.turning_in() != junction \
+				or not VehicleTouch.moves(car.speed()) and not lane.is_in_the_arc()
+	if lane.corridor_index() != junction.x:
+		return true
+	var across := (car.position.x - from.x) * direction
+	if across + HALF_STRIP < 0.0:
+		return true
+	var ahead := (from.y - car.position.y) * lane.direction()
+	var room := lane.shape().reach() + ROOM
+	if ahead < -room:
+		return true
+	var speed := car.speed()
+	var comes_after := maxf(0.0, ahead - room) / maxf(speed, lane.cruise_speed())
+	if not VehicleTouch.moves(speed) and car.junction_ahead() == junction and car.distance_to_junction() >= 0.0:
+		comes_after += starts_in
+	if comes_after > (across + HALF_STRIP) / pace:
+		return true
+	# It is over the crosswalk before he comes to its lane: at the speed it has, with nothing on the way it would brake for.
+	var clears := ahead + room
+	return VehicleTouch.moves(speed) and lane.junction_hold() == INF and lane.gate_hold() == INF \
+			and lane.gap_ahead() > clears + room + lane.shape().reach() \
+			and clears / speed < (across - HALF_STRIP) / pace * PASSES_WITHIN

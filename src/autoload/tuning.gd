@@ -524,6 +524,13 @@ const CROWD_FIELD_RADIUS := 800.0
 ## Speed range, min..max. Walkers are slower than the player on purpose: passing someone is
 ## something *she* does, at a distance she chooses.
 const PEDESTRIAN_SPEED := Vector2(46.0, 74.0)
+
+## **How many of the crowd wait for the light at the main road, of one**: they stand at the curb while the light for people
+## on foot is red, so that she learns from them that it is (the player: "let's have some people who stop at the red light so
+## the player gets the hint that the light is red", inbox #2693 in azure-sparrow). The rest go over on red as soon as the
+## cars let them, which the player finds fine. A pick, set by how many reds show her somebody who stands and not for its own
+## sake: `tests/probes/mossy_goose_reds_with_somebody_waiting.gd` counts them. Who it is, `WaitAtTheCurb` says.
+const CROWD_WAITS_AT_RED := 0.4
 ## Ordinary traffic outpaces a walk but never quite matches the fire engine: an emergency
 ## vehicle has to stay the fastest thing on the road, or its long telegraph stops reading as
 ## urgency and starts reading as ordinary traffic.
