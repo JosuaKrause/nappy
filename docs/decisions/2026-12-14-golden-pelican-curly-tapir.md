@@ -56,13 +56,13 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - The crowd's cars at real size pass the cones, as many as with no van there, with 0.8 px to spare on a street running up
   and 3.9 px on one running across. The unmarked van, the fire truck and the army truck will reach over them on a street
   running up when step J draws them at real size.
-- **The days beside the same city with only the crowd's cars at real size** (#2713 at bef238c64), six cities, days 1, 2, 3, 7,
-  10, 11 and 14 (`tests/probes/curly_marmot_days_beside_main.gd`). She reaches 2 to 7% fewer sidewalk tiles (day 1: 71,794
-  of 83,612, where it was 77,115), because the vehicles stand on them: 5,335 more tiles lie under a body on day 1, and 14
-  fewer are cut off behind one. Day 14 is the one day with more cut off, 6,274 for 5,693. The parks and squares, the
-  lessons of the first two walks and the district doors are reached as before.
-- **What a day places** stays within 3% for every row that parks (delivery vans 1,300 to 1,295 over the seven days, ice cream
-  trucks 176 to 172, moving vans 1,239 to 1,225, backing trucks 57 to 58). The burnt-out cars go from 1,413 to 1,260, since a
+- **The days beside the same city with only the crowd's cars at real size** (#2713 at a18261986), six cities, days 1, 2, 3, 5,
+  7, 9, 10, 11 and 14 (`tests/probes/curly_marmot_days_beside_main.gd`, run with days 5 and 9 added). She reaches 2 to 7% fewer
+  sidewalk tiles (day 1: 71,792 of 83,612, where it was 77,113), because the vehicles stand on them: 5,335 more tiles lie
+  under a body on day 1, and 14 fewer are cut off behind one. Days 9 and 14 have more cut off, 830 for 725 and 6,274 for
+  5,693. The parks and squares, the lessons of the first two walks and the district doors are reached as before.
+- **What a day places** stays within 3% for every row that parks (delivery vans 1,618 to 1,610 over the nine days, ice cream
+  trucks 242 to 238, moving vans 1,546 to 1,532, backing trucks 75 to 76). The burnt-out cars go from 2,283 to 2,046, since a
   row across a street running across is four and no longer five.
 - **The rig's recorded walk of day 10 on run seed 2 is recorded again.** Its first 33 samples are the same, the way to the
   mark. From there she goes to the neighbor, whose start is one draw from the sidewalk tiles a set walk from her door, laid
