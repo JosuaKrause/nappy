@@ -690,7 +690,7 @@ the geometry is untouched — a block is a lap and a zone is a route.
 
 **A lot is one lot to its rim** (`CityMap.lot_holding()`): the rate, and which park she settled in, are asked of
 the lot whose ground she stands on. The lot with the nearest middle (`CityMap.block_at()`, which is for what
-happens on a street) is a house block across the street along the whole rim of a zone, so a zone's edge would fill
+happens on a street) is a house block across the street along much of a zone's rim, so a zone's edge would fill
 at a single block's rate, and a park she settled at the edge of would not be the one tomorrow spoils.
 
 The rest of the calm stays single-block on purpose. Which calm area to head for is a real question
