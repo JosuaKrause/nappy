@@ -1,7 +1,8 @@
 # What moves behind the houses' windows now and then
 
-For the record `docs/decisions/2026-12-22-busy-goose.md`: a clip of six things that move in the rooms behind the windows, for the player to pick from. Three are
-theirs (the television, the pot, the shadow on the shower's curtain) and three are proposed (the cat, the light, the curtains).
+For the record `docs/decisions/2026-12-22-busy-goose.md`: a clip of six things that move in the rooms behind the windows. Three are the player's (the television, the
+pot, the shadow on the shower's curtain) and three were proposed to them (the cat, the light, the curtains), and they accept all six (inbox #2687 in azure-sparrow).
+In play A, B, C, D and F loop without a break and only the light waits for random moments; how long each rests in the clips is the clips' own.
 
 **Claim.** Each is made in the rooms of `docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22/`, with one thing in the model moved, and seen as those windows are.
 With nothing moving, the windows of the television, the pot and the cat are the installed pictures, byte for byte.

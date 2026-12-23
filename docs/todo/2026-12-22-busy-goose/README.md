@@ -40,19 +40,19 @@ more the indirect light of the tv..." and "try all again with the model a proper
 filer's proposal, open to the player's overturn, since the neighbor who watches her is a danger she
 has to find.
 
-**Context.** The rooms are the entry silky-badger's (the rooms behind the windows), their pictures
-pull request #2629's. The clip is pull request #2685's, which is open.
+**Context.** The rooms are the entry silky-badger's (the rooms behind the windows): their pictures are
+in the game's files and no house shows them yet. The clip, its frames and how each is made are in
+`docs/evidence/busy-goose-something-moves-in-the-rooms-2026-12-22/`, and `tools/decisions.sh busy-goose`
+has the record. Nothing moves in a window of the game.
 
 **Items.**
-1. [a-clip-of-what-moves.md](a-clip-of-what-moves.md), in pull request #2685 and answered.
-2. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
+1. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
    once the houses show the rooms.
 
 **The band `now`** is the filer's proposal; the player named none.
 
-**The `after:` lines** are the build's: it waits on the houses that wear these windows. The clip waits
-on neither.
+**The `after:` lines** are the build's: it waits on the houses that wear these windows.
 
-**Proposed, not asked for:** how many windows on a screen move, one or two; no face at a window; a
-node of its own for each moving window. The plainer alternative is that every window whose room has
-something that moves runs it for as long as it is in view.
+**Proposed, not asked for:** a few windows on a screen have something that moves; no face at a
+window; a node of its own for each moving window. The plainer alternative is that every window whose
+room has something that moves runs it for as long as it is in view.
