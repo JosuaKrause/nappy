@@ -47,7 +47,7 @@ const METER_MAX := 100.0
 ## so a change to the length of a day cannot quietly make the street sufficient again.
 const SLEEPINESS_GAIN_WALKING := 0.42
 ## How much faster calm ground fills the meter than an ordinary street. A four-block zone is
-## **14.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
+## **11.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
 ##
 ## Deliberately generous once the park is reached, because **the day is meant to be lost on the
 ## way there and not in it.** That makes this the constant that decides whether a day is winnable
@@ -57,15 +57,19 @@ const SLEEPINESS_GAIN_WALKING := 0.42
 ##
 ## It also has to be visibly faster than the pavement, not merely faster. A small multiple of a
 ## rate nobody can see does not read as a reward at all.
-const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
+##
+## **Its other end is the walk across the park**: one walk from corner to corner of a four-block zone, 11.0s at her
+## walk, may not fill the meter by itself, or arriving is the whole game. So a zone that grows, or a slower walk,
+## asks a lower number here, and a faster one bears a higher (`tests/test_generator.gd` holds it, for every shape of zone).
+const SLEEPINESS_CALM_ZONE_MULTIPLIER := 20.0
 
 ## How much faster again a **small** calm area fills it, as a curve over the lot's size.
 ##
 ## The rate goes as `1 / sqrt(blocks)`, normalised so a `CALM_ZONE_BLOCKS`-square zone is the base:
-## **16x for four blocks (14.9s from empty), 22.6x for two (10.5s), 32x for one (7.4s)**.
+## **20x for four blocks (11.9s from empty), 28.3x for two (8.4s), 40x for one (6.0s)**.
 ##
 ## **It divides by the side and not by the area, because a lap is a length.** A four-block zone is
-## 27 tiles across and 26 up and has a route through it; a single block is ten tiles across and has a lap
+## 27 tiles across and 30 up and has a route through it; a single block is ten tiles across and twelve up and has a lap
 ## round it. Paying inversely to the *width* of a lot pays each of them about the same for a lap, so
 ## a small area stops being the weaker destination for a reason that has nothing to do with what it
 ## is for, and *which* calm area to head for stays a real question — which is `docs/CITY.md`'s own
@@ -230,7 +234,7 @@ const TILE_SIZE := 32
 
 ## A block's width across the screen and its depth up it, in tiles.
 const BLOCK_TILES_WIDE := 10
-const BLOCK_TILES_DEEP := 10
+const BLOCK_TILES_DEEP := 12
 ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
 ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
 ## needle.
@@ -252,7 +256,7 @@ const COURTYARD_ARCHWAYS := 1
 ## **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one
 ## a row of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is
 ## one floor (two rows of wall) and two rows of roof. An even number of two or more.
-const MIN_BUILDING_ROWS := 2
+const MIN_BUILDING_ROWS := 4
 ## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
 ## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
 ## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
@@ -357,12 +361,12 @@ const MAX_CALM_BLOCKS := 7
 
 # ---------------------------------------------------- multi-block calm zones ---
 # A calm area has to be big enough to have a *route* through it. Progress requires motion —
-# standing still *drains* sleepiness — and a calm block is ten tiles across, which is jointly
+# standing still *drains* sleepiness — and a calm block is ten tiles by twelve, which is jointly
 # sufficient for a **lap**: the player circles inside it until the meter fills. That is not a
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# two blocks and a street, 928px across and 880 up, against a block's 320 — and a stretch
+# two blocks and a street, 928px across and 1008 up, against a block's 320 by 384 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched
@@ -381,11 +385,11 @@ const CALM_ZONE_BLOCKS := 2
 ## rectangle — so a 2x1 is a lot of two blocks with the single street between them painted over.
 ##
 ## Both orientations are here on purpose. A city whose rectangles all run the same way is a rule
-## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x10
+## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x12
 ## strip is a length with two ends, and which end you come in at is a route decision.
 ##
 ## The rate curve covers them without a case: `sleepiness_calm_multiplier` is `1 / sqrt` of the
-## block count, so two blocks fill in 10.5s against the square's 14.9s and a 2x1 pays for about one
+## block count, so two blocks fill in 8.4s against the square's 11.9s and a 2x1 pays for about one
 ## traverse of its long side, exactly as a square pays for one diagonal.
 const CALM_ZONE_SHAPES: Array[Vector2i] = [
 	Vector2i(CALM_ZONE_BLOCKS, CALM_ZONE_BLOCKS),

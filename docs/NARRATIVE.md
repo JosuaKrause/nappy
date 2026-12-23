@@ -186,7 +186,7 @@ that one instead.
 
 **A task is near its mark.** The man shouting the task puts in the street, the van, a roadblock
 and the building burnt for a run with no day-3 fire stand where one of her paths from where she
-read the mark first reaches the edge of a circle of `MarkReach.near()` (768px:
+read the mark first reaches the edge of a circle of `MarkReach.near()` (784px:
 the mark's own block or the next one) round her, drawn among those places — *"create a
 circle around the current player position with the radius of the desired distance -- then follow
 the path until it reaches the edge of the circle"* — and out of her view when they are put there
@@ -195,8 +195,8 @@ mast is one her paths reach inside that circle, or one put up on its edge. When 
 edge qualifies, the nearest place that does. **Day 13's roadblock is one the day placed**:
 dawn stands roadblocks on the streets beside her routes, off them and never on the main road, so
 that one is close by wherever she reads the mark, and the task takes the nearest her paths reach
-inside that circle, then half a block and a street further out (1,216px), then a block and a street
-further (1,376px). Where none is, the nearest stretch of a street beside her routes that is out of
+inside that circle, then half a block and a street further out (1,232px), then a block and a street
+further (1,408px). Where none is, the nearest stretch of a street beside her routes that is out of
 her sight becomes a roadblock, whatever stood there taken away. Nothing is added in the walk, so
 where neither is, the task offers nothing after its mark. Any roadblock answers the task, and
 the arrow chooses among them all.

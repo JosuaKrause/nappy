@@ -1,48 +1,16 @@
 {
- "version": 1,
- "name": "Day 12: the investigating patrol car stops for her at heat 3 and the guardsman it lets out chases her, carrying the amber caret before his stop",
- "seed": 11,
- "extent": {
-  "scope": "full"
- },
- "city": {
-  "context_seed": 1917501
- },
- "anchors": {
-  "car": {
-   "world": [
-    3142,
-    3414
-   ]
+  "version": 1,
+  "name": "Day 12: the investigating patrol car stops for her at heat 3 and the guardsman it lets out chases her, carrying the amber caret before his stop",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"car":{"world":[3142,3798]},"start":{"world":[3488,3798]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 12,
+    "parent": "mother",
+    "player": {"at":"start","facing":"west"},
+    "events": [{"name":"car","row":"police_patrol","at":"car","heat":3}]
   },
-  "start": {
-   "world": [
-    3488,
-    3414
-   ]
-  }
- },
- "setup": {
-  "tutorial_complete": true,
-  "day": 12,
-  "parent": "mother",
-  "player": {
-   "at": "start",
-   "facing": "west"
-  },
-  "events": [
-   {
-    "name": "car",
-    "row": "police_patrol",
-    "at": "car",
-    "heat": 3
-   }
-  ]
- },
- "playback": {
-  "walk": "9.99w",
-  "duration": 13.99,
-  "capture_at": 6,
-  "observations": []
- }
+  "playback": {"walk":"9.99w","duration":13.99,"capture_at":6,"observations":[]}
 }
