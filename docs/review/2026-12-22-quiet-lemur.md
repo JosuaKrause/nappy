@@ -1,7 +1,7 @@
 # quiet-lemur — Does the water come in like waves, and which surge · 2026-12-22 · not from an entry
 
-**What to do.** Watch [the clip at the game's size](../evidence/gray-tapir-water-pushes-and-eases-2026-12-23/water-slide-today-a-b-game-size.webp)
-and [twice as large](../evidence/gray-tapir-water-pushes-and-eases-2026-12-23/water-slide-today-a-b-2x.webp): today, A and B,
+**What to do.** Watch [the clip at the game's size](../evidence/gray-tapir-water-pushes-and-eases-2026-12-23/water-slide-20fps-today-a-b-game-size.webp)
+and [twice as large](../evidence/gray-tapir-water-pushes-and-eases-2026-12-23/water-slide-20fps-today-a-b-2x.webp): today, A and B,
 one above the other, the same moments. Watch the white lines of the open water below the wall first, then where they meet it.
 Then stand at the sea wall in the game, which has A, for a minute.
 

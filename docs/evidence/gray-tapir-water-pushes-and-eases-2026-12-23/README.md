@@ -6,12 +6,13 @@ a little. A is the one built; B is in the clip and the counts only.
 
 | File | What it is |
 |---|---|
-| `water-slide-today-a-b-game-size.webp` | Today, A and B one above the other at the game's size, the same moments of the same game, 10 s (two surges), looping. |
-| `water-slide-today-a-b-2x.webp` | The same, a narrower piece of it twice as large. |
+| `water-slide-20fps-today-a-b-game-size.webp` | Today, A and B one above the other at the game's size, the same moments of the same game, 10 s (two surges) at 20 pictures a second, looping. |
+| `water-slide-20fps-today-a-b-2x.webp` | The same, a narrower piece of it twice as large. |
 | `rig.gd`, `splashes.py` | The count of splashes: the water and the wall drawn through the game's classes, and the reading of what they recorded. |
 | `clip.py` | Composes the two clips from three movie recordings. |
 
-**Source revision.** 4b4e0734be095fcddf297fcdab369e04a9eece8f, under the pull request's `refs/pull/<number>/head`, with
+**Source revision.** The clips: 3853359c1f84daa7b747266558b0c285e3de2b8f. The counts and the check of the slide:
+4b4e0734be095fcddf297fcdab369e04a9eece8f, with the same shaders and settings. Both under the pull request's `refs/pull/<number>/head`, with
 `SURGE` in `src/city/south_water_tile.gd` set to 0 for today, 1 for A and 1.8 for B. Godot 4.7.2, a desktop graphics card.
 
 **Commands.** For the clips, the game through Godot's movie writer, once for each of the three:
