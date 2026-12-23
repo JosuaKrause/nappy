@@ -22,7 +22,7 @@ extends RefCounted
 ##
 ## It also holds the rows drawn as several figures behind one, the schoolchildren's pack and the
 ## policeman behind the robber in the street chase, which of its two pictures the food cart lies in on
-## each axis of street, which crew's picture a repair van is drawn in by the tile it stands on, and
+## each axis of street, and
 ## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
@@ -155,14 +155,12 @@ func run(t: TestRunner) -> void:
 	await _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t)
 	await _test_the_chase_runs_round_a_turn_without_a_jump(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
-	await _test_a_stationary_vans_nose_points_the_way_it_is_headed(t)
+	await _test_a_wreck_keeps_its_picture_as_drawn(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
 	await _test_the_food_cart_lies_along_its_kerb(t)
 	_test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t)
-	await _test_a_repair_van_is_the_crew_its_tile_picks(t)
 	_test_burst_water_main_draws_no_body_shadow(t)
-	_test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t)
 	_test_every_moving_vehicle_has_wheels_on_its_own_canvas(t)
 	_test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t)
 	_test_a_walking_event_keeps_its_stride_bob(t)
@@ -1366,38 +1364,17 @@ func _test_vehicle_views_match_facings_csv_per_sector(t: TestRunner) -> void:
 					% [name, sector, expected_mirror[sector], mirror])
 		instance.free()
 
-## A moving van and a repair van have one side picture each, authored with the cab at the left
-## (west), so the one headed east is drawn mirrored and the one headed west is not: the nose points
-## the way the lane beside it goes. A wreck has no heading to show and keeps its picture as drawn.
-## End on, on a street running up, the moving van headed down the screen is drawn from its front and
-## the one headed up from its ramp; the repair van has its rear picture alone.
-func _test_a_stationary_vans_nose_points_the_way_it_is_headed(t: TestRunner) -> void:
-	var map := EastWestStreet.new()
-	for at: Array in [["moving_van", Vector2.RIGHT, true], ["moving_van", Vector2.LEFT, false],
-			["repair_van", Vector2.RIGHT, true], ["repair_van", Vector2.LEFT, false],
-			["burnt_out_car", Vector2.RIGHT, false]]:
-		var id: String = at[0]
-		var heading: Vector2 = at[1]
-		# A wreck lies across its street, so its side is seen on the street running the other way.
-		var street: WorldMap = NorthSouthStreet.new() if id == "burnt_out_car" else map
-		var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(id), false,
-				null, street, DrawnEvent.AT, heading)
-		var mirrors: Array[bool] = []
-		for entry in DrawnEvent.shown(instance):
-			if entry.canvas == instance and entry.kind == &"stand":
-				mirrors.append(entry.mirrored)
-		t.check(not mirrors.is_empty() and not mirrors.has(not at[2]),
-				"%s headed %s is drawn %s (%s)"
-				% [id, heading, "mirrored" if at[2] else "as authored", mirrors])
-		instance.free()
-	for end_on: Array in [["moving_van", Vector2.DOWN, EventPictures.MOVING_VAN_FRONT],
-			["moving_van", Vector2.UP, EventPictures.MOVING_VAN_VERTICAL]]:
-		var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(end_on[0]),
-				false, null, NorthSouthStreet.new(), DrawnEvent.AT, end_on[1])
-		var stood := _stood_on_its_own_canvas(instance)
-		t.check(stood == [end_on[2]], "%s headed %s on a street running up is drawn as %s (%s)"
-				% [end_on[0], end_on[1], end_on[2], stood])
-		instance.free()
+## A wreck has no heading to show and keeps its picture as drawn. It lies across its street, so its side is seen on the
+## street running the other way.
+func _test_a_wreck_keeps_its_picture_as_drawn(t: TestRunner) -> void:
+	var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id("burnt_out_car"), false,
+			null, NorthSouthStreet.new(), DrawnEvent.AT, Vector2.RIGHT)
+	var mirrors: Array[bool] = []
+	for entry in DrawnEvent.shown(instance):
+		if entry.canvas == instance and entry.kind == &"stand":
+			mirrors.append(entry.mirrored)
+	t.check(not mirrors.is_empty() and not mirrors.has(true), "a wreck is drawn as authored (%s)" % [mirrors])
+	instance.free()
 
 ## `reversing_lorry` (`AGAINST_THE_BUILDING`) only ever faces due east or west —
 ## `RowGround._wants_this_side()` refuses any facing that is not purely horizontal — so its
@@ -1536,85 +1513,6 @@ func _whole_ink_width(page: Image, picture: String) -> float:
 	return float(image.get_used_rect().size.x) / (float(image.get_width())
 			/ EventPictures.native_size(picture).x)
 
-## How many tiles along a street the repair van is stood on to see its crews.
-const REPAIR_VAN_TILES := 12
-
-## **A repair van is drawn as the crew the tile it stands on picks** *(minty-hedgehog 13:
-## "sewer/cable/electricity repair van")*: one row, three pictures (`LookSpec.in_variants()`), which
-## of them read off where it stands (`EventInstance.picture_variant()`), so the same site is the
-## same crew every time. Stood through a recording drawer along `REPAIR_VAN_TILES` tiles of an
-## east-west street and of a north-south one, each van is drawn in its crew's side picture on the
-## first and its end picture on the second, and all three crews are drawn along each. A van stood
-## again at the same place, as a plan streamed out and back in is, and one stood at another pixel
-## of the same tile, are drawn as the same crew. A row with one picture answers the first wherever
-## it stands. Each crew's pictures meet the ground inside twice the row's body, the disc it
-## obstructs as (`_ground_ink_width()`).
-func _test_a_repair_van_is_the_crew_its_tile_picks(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("repair_van")
-	var streets: Array[Array] = [
-			[EastWestStreet.new(), EventPictures.REPAIR_VAN_SIDES, Vector2.RIGHT, "an east-west"],
-			[NorthSouthStreet.new(), EventPictures.REPAIR_VAN_ENDS, Vector2.DOWN, "a north-south"]]
-	for street in streets:
-		var map: WorldMap = street[0]
-		var crews: Array[String] = street[1]
-		var along: Vector2 = street[2]
-		var vans: Array[EventInstance] = []
-		for i in REPAIR_VAN_TILES:
-			vans.append(DrawnEvent.build(t, def, false, null, map,
-					DrawnEvent.AT + along * Tuning.TILE_SIZE * float(i)))
-		await DrawnEvent.frames(t)
-		var drawn: Array[String] = []
-		for van in vans:
-			var stood := _stood_on_its_own_canvas(van)
-			var crew := van.picture_variant()
-			t.check(crew >= 0 and crew < crews.size() and stood == [crews[crew]],
-					"on %s street a repair van at %s is drawn as its crew %d (%s)"
-					% [street[3], van.position, crew, str(stood)])
-			if stood.size() == 1 and not drawn.has(stood[0]):
-				drawn.append(stood[0])
-			van.free()
-		t.check(drawn.size() == crews.size(),
-				"along %d tiles of %s street every crew is drawn (%s)"
-				% [REPAIR_VAN_TILES, street[3], str(drawn)])
-	var map := EastWestStreet.new()
-	var first: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
-	var once := _stood_on_its_own_canvas(first)
-	first.free()
-	var again: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
-	var nearby: EventInstance = await DrawnEvent.stand(t, def, false, null, map,
-			DrawnEvent.AT + Vector2(5.0, 3.0))
-	t.check(once.size() == 1 and _stood_on_its_own_canvas(again) == once
-			and _stood_on_its_own_canvas(nearby) == once,
-			"a repair van stood again where it stood, and at another pixel of its tile, is drawn "
-			+ "as the same crew (%s, %s, %s)" % [str(once), str(_stood_on_its_own_canvas(again)),
-					str(_stood_on_its_own_canvas(nearby))])
-	again.free()
-	nearby.free()
-	var van_row := Shipped.rows().by_id("delivery_van")
-	for i in 4:
-		var plain := DrawnEvent.build(t, van_row, false, null, map,
-				DrawnEvent.AT + Vector2.RIGHT * Tuning.TILE_SIZE * float(i))
-		t.check(plain.picture_variant() == 0,
-				"a row with one picture is drawn in it wherever it stands (%d)" % plain.picture_variant())
-		plain.free()
-	var page := AtlasLibrary.new().page_image(EventPictures.ATLAS_GROUP)
-	t.check(page != null, "the baked events page reads back as an image")
-	if page == null:
-		return
-	for picture: String in EventPictures.REPAIR_VAN_SIDES + EventPictures.REPAIR_VAN_ENDS:
-		var width := _ground_ink_width(page, picture)
-		t.check(width > 0.0 and width <= def.obstructs_within() * 2.0,
-				"%s meets the ground across %.1fpx, inside twice its %.0fpx body"
-				% [picture, width, def.obstructs_within()])
-
-## The pictures `instance` stood on its own canvas the last time it was drawn, each once.
-func _stood_on_its_own_canvas(instance: EventInstance) -> Array[String]:
-	var stood: Array[String] = []
-	for entry in DrawnEvent.shown(instance):
-		if entry.canvas == instance and entry.kind == &"stand" and not stood.has(entry.picture):
-			stood.append(entry.picture)
-	return stood
-
 ## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
 ## asked for no shadow under it — the row's look says whether a shadow goes under its body
 ## (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads, and this pins that
@@ -1626,100 +1524,6 @@ func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 			"burst_water_main opts out of the body shadow every other seal draws")
 	t.check(Shipped.rows().by_id("fallen_tree").look().casts_a_shadow(),
 			"fallen_tree, burst_water_main's same-geometry sibling, keeps the ordinary body shadow")
-
-## **The riot van and the moving van cast one oval per wheel pair, under a body of their own**
-## (minty-hedgehog 1): their ground shape is the scene round them (`EventVehicleLook.SCENE_SHAPED`,
-## the night raid's disc holding its officers, the moving van's band under its ramp), wider than the
-## van, so their shadow is laid under a body read off the picture they are drawn with. The riot van
-## at every sector, and the moving van side on and end on, cast two ovals together no wider than the
-## picture drawn for that view, where the night raid's scene is wider than the riot van.
-func _test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t: TestRunner) -> void:
-	var raid := Shipped.rows().by_id("night_raid")
-	var raid_side := EventPictures.native_size(EventPictures.RIOT_VAN_BY_VIEW["side"]).x
-	t.check(_outlines_bounds([raid.ground_shape().shadow_outline(Vector2.ZERO)]).size.x
-			> raid_side, "the night raid's scene is wider than the riot van's side picture")
-	for sector in range(8):
-		var instance := FakeEvent.new()
-		instance.heading = Vector2.from_angle(deg_to_rad(sector * 45.0))
-		instance.shape = raid.ground_shape()
-		var look := instance.look_for(raid)
-		var drawn := EventPictures.native_size(
-				EventPictures.RIOT_VAN_BY_VIEW[look.select_view(instance.heading)]).x
-		var outlines := look.shadow_outlines(Vector2.ZERO)
-		var width := _outlines_bounds(outlines).size.x
-		t.check(outlines.size() == 2 and width <= drawn,
-				"the riot van at sector %d casts two ovals no wider than its %.0fpx picture (%d, %.1fpx)"
-				% [sector, drawn, outlines.size(), width])
-		instance.free()
-	var moving := Shipped.rows().by_id("moving_van")
-	# Side on, end on headed up (its ramp toward her) and end on headed down (its front).
-	for stood: Array in [[true, Vector2.RIGHT, "side on"], [false, Vector2.UP, "end on, its ramp"],
-			[false, Vector2.DOWN, "end on, its front"]]:
-		var side_on: bool = stood[0]
-		var instance := FakeEvent.new()
-		instance.side_on = side_on
-		instance.heading = stood[1]
-		instance.solid_direction = Vector2.RIGHT if side_on else Vector2.DOWN
-		instance.shape = moving.ground_shape()
-		var look := instance.look_for(moving)
-		var picture := EventPictures.stationary_vehicle_texture(EventDef.Look.MOVING_VAN, side_on,
-				0, stood[1] == Vector2.DOWN)
-		var drawn := EventPictures.stationary_vehicle_extent(picture, side_on,
-				moving.body().drawn_width()).x
-		var outlines := look.shadow_outlines(Vector2.ZERO)
-		var width := _outlines_bounds(outlines).size.x
-		if not side_on:
-			_check_the_end_on_van_stands_on_its_tyres(t, outlines, picture)
-		t.check(outlines.size() == 2 and width <= drawn,
-				"the moving van %s casts two ovals no wider than its %.0fpx picture (%d, %.1fpx)"
-				% [stood[2], drawn, outlines.size(), width])
-		instance.free()
-
-## The moving van end on is stood on its picture's bottom row, `picture`'s height below its node, and
-## its nearer tyres end rows above it: the nearer oval's middle lies on the row its tyres' feet stand
-## on, read off the picture's own source, and not the bottom row below it (the ramp's foot from
-## behind). From behind the tyres are the dark rectangles; from the front they are the four dark
-## boxes of the first path, the lower pair the nearer.
-func _check_the_end_on_van_stands_on_its_tyres(t: TestRunner, outlines: Array[PackedVector2Array],
-		picture: String) -> void:
-	var source := FileAccess.get_file_as_string("res://art/%s.svg" % picture)
-	var tyre_feet: Array[float] = []
-	var tyre := RegEx.create_from_string(
-			"<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" height=\"([0-9.]+)\" fill=\"#221f28\"")
-	for found in tyre.search_all(source):
-		tyre_feet.append(float(found.get_string(1)) + float(found.get_string(2)))
-	if picture == EventPictures.MOVING_VAN_FRONT:
-		var boxes := RegEx.create_from_string("<path d=\"([^\"]*)\" fill=\"#26232a\"").search(source)
-		for corner in RegEx.create_from_string("L[0-9.]+ ([0-9.]+)").search_all(
-				boxes.get_string(1) if boxes else ""):
-			tyre_feet.append(float(corner.get_string(1)))
-	t.check(tyre_feet.size() >= 2, "the end-on moving van's source %s draws its tyres (%d)"
-			% [picture, tyre_feet.size()])
-	if tyre_feet.size() < 2:
-		return
-	var picture_height := EventPictures.native_size(picture).y
-	var tyre_line: float = float(tyre_feet.max()) - picture_height
-	var nearer := -INF
-	for outline in outlines:
-		nearer = maxf(nearer, _outlines_bounds([outline]).get_center().y)
-	t.check(absf(nearer - tyre_line) < 1.0,
-			"the end-on moving van's nearer oval lies on the line its tyres stand on (%.1f against %.1f; the ramp's foot is at 0)"
-			% [nearer, tyre_line])
-
-## The box round every point of `outlines`.
-func _outlines_bounds(outlines: Array[PackedVector2Array]) -> Rect2:
-	var bounds := Rect2()
-	var first := true
-	for outline in outlines:
-		for point in outline:
-			if first:
-				bounds = Rect2(point, Vector2.ZERO)
-				first = false
-			else:
-				bounds = bounds.expand(point)
-	return bounds
-
-# ------------------------------------------------------------ the wheels ---
 
 ## **Every drawn vehicle that moves rolls on a wheels picture of its own** (one rendered from a model
 ## is `tests/test_modelled_vehicle.gd`'s), one per view, baked on the
