@@ -11,7 +11,7 @@
     "parent": "mother",
     "player": {"at":"start","facing":"east"},
     "task": {"mark":"mark"},
-    "posters": [{"at":[3376,2514],"kind":"leader"},{"at":[3440,2514],"kind":"leader"}],
+    "posters": [{"at":[3376,2514],"kind":"leader"},{"at":[3536,2514],"kind":"leader"}],
     "actors": [
       {"name":"car_1","kind":"car","at":[3824,2601.64],"direction":"north","speed":171.45},
       {"name":"walker_1","kind":"walker","at":[3837.12,2506],"direction":"west","speed":51.7306},
@@ -43,8 +43,8 @@
     }
   },
   "playback": {
-    "walk": "2.33@86@0.46n0.45s4.35w4.57n0.6w2.95n0.4w",
-    "duration": 16.22,
+    "walk": "2.33@86@0.46n0.45s4.35w4.57n0.6w2.95n2.0w",
+    "duration": 17.82,
     "capture_at": 14.08,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
@@ -56,7 +56,7 @@
       {"tick":93,"subject":"task","condition":"off_screen"},
       {"tick":93,"subject":"rider","condition":"beyond","at":"mark","distance":540},
       {"tick":93,"subject":"rider","condition":"near","at":"mark","distance":836},
-      {"tick":480,"subject":"task","condition":"done"},
+      {"tick":528,"subject":"task","condition":"done"},
       {"tick":486,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":280,"subject":"player","condition":"crowd","walkers":2,"cars":1}
     ]
@@ -173,16 +173,16 @@
       ]
     },
     "buildings": [
-      {"lot":[75,60,10,12],"district":"residential","variant":2593753493,"height":2,"condition":"lived_in"},
-      {"lot":[92,60,10,12],"district":"residential","variant":2595083162,"height":3,"condition":"burnt"},
-      {"lot":[109,60,10,12],"district":"residential","variant":2597239382,"height":2,"condition":"lived_in"},
+      {"lot":[75,60,10,12],"district":"residential","variant":2593753493,"height":4,"condition":"lived_in"},
+      {"lot":[92,60,10,12],"district":"residential","variant":2595083162,"height":6,"condition":"burnt"},
+      {"lot":[109,60,10,12],"district":"residential","variant":2597239382,"height":4,"condition":"lived_in"},
       {"lot":[109,72,3,6],"district":"residential","variant":2597239413,"height":2,"condition":"lived_in"},
-      {"lot":[75,78,10,12],"district":"residential","variant":2593753553,"height":2,"condition":"lived_in"},
-      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":3,"condition":"lived_in"},
-      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":3,"condition":"lived_in"},
-      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":3,"condition":"lived_in"},
-      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":4,"condition":"lived_in"},
-      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":2,"condition":"lived_in"}
+      {"lot":[75,78,10,12],"district":"residential","variant":2593753553,"height":4,"condition":"lived_in"},
+      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":6,"condition":"lived_in"},
+      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":6,"condition":"lived_in"},
+      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":6,"condition":"lived_in"},
+      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":6,"condition":"lived_in"},
+      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":4,"condition":"lived_in"}
     ],
     "trees": [],
     "props": [{"kind":"sack","at":[3472,2505],"variant":0,"scale":1}],

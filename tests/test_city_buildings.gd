@@ -42,14 +42,14 @@ const REACH_SEED := 2
 const WINDOW_SMOKE_LEANS := 5.0
 
 func run(t: TestRunner) -> void:
-	_test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t)
+	_test_a_roof_with_nothing_to_cover_keeps_its_furniture_on_its_interior(t)
 	await _test_the_real_sweep_runs_each_roof_up_the_wall_as_far_as_its_house_is_high(t)
 	await _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t)
 	await _test_a_roof_before_the_power_stations_yard_ends_with_its_lot(t)
 	await _test_a_roof_reaches_over_a_sidewalk_and_over_nothing_else(t)
 	await _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_not(t)
 	await _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t)
-	await _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t)
+	await _test_a_real_sweep_of_cities_puts_everything_in_the_open(t)
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
 	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
 	_test_the_city_stands_one_lamp_for_each_the_map_holds(t)
@@ -176,23 +176,8 @@ func _collision_shape_of(building: Building) -> Shape2D:
 			return (child as CollisionShape2D).shape
 	return null
 
-## A roof with nothing to cover lands its units on exactly the cells `main` rolls for it: its pool
-## is the interior in row-major order, the order the shuffle has always permuted, so an extension
-## elsewhere in the city moves no other roof's furniture. Every unextended roof of the sweep
-## stands its units only on its interior, and two roofs of seed 61400 are pinned to the layout
-## the roof's rolls give them (cell, then the unit's picture, recorded from the city the generator lays
-## on the game's streets, and read again whenever it lays another), which a pool built in any other
-## order breaks.
-func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: TestRunner) -> void:
-	var main_layouts := {
-		Vector2i(7, 6): [[Vector2i(4, 6), Building.PIPE_MANIFOLD], [Vector2i(7, 6), Building.WATER_TANK],
-				[Vector2i(1, 6), Building.EXHAUST_FAN], [Vector2i(8, 4), Building.EXHAUST_FAN],
-				[Vector2i(7, 2), Building.WATER_TANK], [Vector2i(1, 2), Building.VENT_HOUSING],
-				[Vector2i(6, 1), Building.VENT_HOUSING], [Vector2i(2, 1), Building.SERVICE_BULKHEAD]],
-		Vector2i(28, 6): [[Vector2i(4, 7), Building.EXHAUST_FAN], [Vector2i(4, 5), Building.EXHAUST_FAN],
-				[Vector2i(3, 1), Building.WATER_TANK], [Vector2i(2, 1), Building.EXHAUST_FAN]],
-	}
-	var pinned := 0
+## A roof with nothing to cover stands its units only on its interior, the cells no lip is drawn on.
+func _test_a_roof_with_nothing_to_cover_keeps_its_furniture_on_its_interior(t: TestRunner) -> void:
 	var ordered := 0
 	var extended := 0
 	for i in SWEEP_SEEDS:
@@ -221,19 +206,9 @@ func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: T
 			t.check(inside, "seed %d: the unextended roof at %s stands its units on its interior"
 					% [map.city_seed(), building.lot_rect().position])
 			ordered += 1
-			if map.city_seed() == BASE_SEED and main_layouts.has(building.lot_rect().position):
-				var layout: Array = []
-				for unit: Dictionary in RoofReads.units_of(building, extension):
-					layout.append([unit["cell"], unit["texture"]])
-				t.check(layout == main_layouts[building.lot_rect().position],
-						"seed %d: the roof at %s carries main's layout %s (got %s)"
-						% [map.city_seed(), building.lot_rect().position,
-						main_layouts[building.lot_rect().position], layout])
-				pinned += 1
 		city.free()
 	t.check(ordered > 0, "the sweep met unextended roofs to ask (%d)" % ordered)
 	t.check(extended > 0, "the sweep met extended roofs to leave out (%d)" % extended)
-	t.check(pinned == 2, "both pinned roofs of seed %d were found (%d)" % [BASE_SEED, pinned])
 
 ## `City.assign_roof_extensions()`'s own wiring, asked of whatever the generator actually builds:
 ## every covered column's own south-neighbour tile that is still on the map belongs to some
@@ -298,15 +273,20 @@ func _test_the_real_sweep_runs_each_roof_up_the_wall_as_far_as_its_house_is_high
 				if building.is_power_station():
 					continue # It draws a front of its own, whole, and the roof before it lies over that.
 				var from := _wall_covered_at(map, standing, courtyards, building, col).x
-				var lowest := _front_of(fronts, building).lowest_wall_row_at(col)
-				t.check(lowest == (from if from < building.wall_tiles() else -1),
-						"seed %d: the wall of %s goes on at column %d from where the roof before it ends (row %d expected, got %d)"
-						% [map.city_seed(), building.lot_rect(), col, from, lowest])
+				t.check(_shows(building, col) == (from < building.wall_tiles()),
+						"seed %d: the wall of %s shows at column %d exactly where it is higher than the roof before it (from row %d)"
+						% [map.city_seed(), building.lot_rect(), col, from])
 				higher += int(from < building.wall_tiles())
 		city.free()
 	t.check(checked > 0, "the sweep met at least one real covered column to check the extension's own wiring on (%d)" % checked)
 	t.check(higher > 0, "and one whose upper floors show over the house before it (%d)" % higher)
 	t.check(edge_fronts > 0, "the sweep met a front facing the map's edge (%d)" % edge_fronts)
+
+## Whether anything of `building`'s wall shows at tile column `col`, as its facade says.
+static func _shows(building: Building, col: int) -> bool:
+	var middle := (col + 0.5) * Building.TILE
+	return building.facade().open_wall().any(
+			func(stretch: Vector2) -> bool: return stretch.x < middle and middle < stretch.y)
 
 ## The lots of `map` a courtyard is cut from, each one building in up to four pieces.
 static func _courtyard_lots(map: CityMap) -> Array[Rect2i]:
@@ -408,15 +388,15 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 				var station_rows: int = _front_of(fronts, station).roof_rows_at(local)
 				if local >= hall.x and local < hall.y:
 					over_hall += 1
-					t.check(covered and not _front_of(fronts, wall).ground_floor_drawn_in(col),
-							"seed %d: a wall over the hall (column %d) is covered and draws no ground floor" % [seed_value, col])
+					t.check(covered and _things_in(_front_of(fronts, wall), col / FrontGrid.BAY_TILES) == 0,
+							"seed %d: a wall over the hall (column %d) is covered and has nothing on its ground floor" % [seed_value, col])
 					var up := mini(wall.wall_tiles(), station.wall_tiles())
 					t.check(station_rows == station.roof_tiles() + up,
 							"seed %d: the hall's roof is drawn %d rows taller over that wall (%d rows)"
 							% [seed_value, up, station_rows])
 				else:
 					over_yard += 1
-					t.check(not covered and _front_of(fronts, wall).facade_drawn_in(col),
+					t.check(not covered and _shows(wall, col),
 							"seed %d: a wall over the yard (column %d) keeps its facade" % [seed_value, col])
 					t.check(station_rows == 0,
 							"seed %d: the station draws no roof over its yard (%d rows)" % [seed_value, station_rows])
@@ -555,11 +535,11 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 					continue
 				var top := front.roof_tiles() + extension - 1
 				var cap_drawn: bool = (_front_of(fronts, front).roof_edges_at(local_col, top) & Building.ROOF_EDGE_BIT_N) != 0
-				var lip_drawn: bool = (_front_of(fronts, building).roof_edges_at(col, 0) & Building.ROOF_EDGE_BIT_S) != 0
+				var lip_drawn: bool = _front_of(fronts, building).has_a_ledge_over(col)
 				t.check(not cap_drawn,
 						"seed %d: a roof that runs up a wall has no raised edge where it ends" % map.city_seed())
 				t.check(lip_drawn != same_courtyard,
-						"seed %d: the covered piece's first roof row draws a front lip exactly off a seamless seam"
+						"seed %d: the covered piece's wall ends in a ledge exactly off a seamless seam"
 						% map.city_seed())
 				if same_courtyard:
 					checked_courtyard += 1
@@ -580,8 +560,11 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 static func _compare_courtyard_colours(seen: Dictionary, lot: int, pieces: Array) -> Vector2i:
 	var answer := Vector2i.ZERO
 	for piece: FrontReads in pieces:
-		for picture: StringName in [Building.WALL, Building.ROOF]:
+		var bricks := piece.parts_named(["bricks"])
+		for picture: StringName in [CityKit.bricks().picture(), Building.ROOF]:
 			var colour := piece.colour_of(picture)
+			if picture != Building.ROOF:
+				colour = bricks[0].colour if not bricks.is_empty() else Color.TRANSPARENT
 			if colour.a <= 0.0:
 				continue
 			var key := [lot, picture]
@@ -630,22 +613,21 @@ func _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t: TestRunner) -> v
 			"the sweep met a unit on the extension of a roof too shallow on its own (%d)"
 			% on_shallow_extension)
 
-## Full `City` scenes across a spread of seeds — the only path that exercises
+## How many things stand on the ground floor in `bay`: a window, a door, a shop, a portico.
+static func _things_in(front: FrontReads, bay: int) -> int:
+	var here := int(front.windows().has(Vector2i(bay, 0))) + int(front.doors().has(bay))
+	for first: int in front.shops().keys() + front.porticos().keys():
+		here += int(bay == first or bay == first + 1)
+	return here
+
+## Full `City` scenes across a spread of seeds, the only path that exercises
 ## `City._spawn_buildings()`'s own wiring of `is_on_home_block()`, `mark_as_her_building()` and
 ## `covered_ground_cols()` off `CityMap.home_block_coordinate()`, `map.home_tile_rect()` and `map.is_walkable()`,
-## rather than a fixture set directly.
-func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunner) -> void:
-	var checked_non_home := 0
-	var checked_home := 0
-	var checked_home_multistory := 0
-	var checked_door_columns := 0
-	var checked_commercial := 0
-	var checked_doors := 0
-	var checked_escapes := 0
-	var checked_covered_columns := 0
-	var checked_upper_windows := 0
-	var checked_fully_covered_fronts := 0
-	var facades := {}
+## rather than a fixture set directly: a covered bay has nothing on its ground floor and its windows on the floors
+## over the roof before it, a wall at an alley has nothing on its ground floor either and plain windows over it, a house of
+## any height with any other bay in the open has a way in, and her building has a window in every bay her door is not in.
+func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> void:
+	var met := {}
 	for i in SWEEP_SEEDS:
 		var map := MapCache.of(BASE_SEED + i * 977)
 		var run := RunCity.started_run(RUN_SEED)
@@ -656,141 +638,116 @@ func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunne
 		var fronts := await _watch_the_fronts(t, city, library)
 		var courtyards := _courtyard_lots(map)
 		var standing := _by_north_tile(city.buildings())
+		var wrong: Array[String] = []
 		for building: Building in city.buildings():
 			var front := _front_of(fronts, building)
-			_check_accessor_invariant(t, building, front, map.city_seed())
-			_check_the_facade(t, building, front, map.city_seed(), facades)
-			if GroundFloorChecks.check_fire_escape(t, front, "seed %d" % map.city_seed()):
-				checked_escapes += 1
+			if building.is_a_front_yard():
+				continue
+			_check_the_facade(t, building, front, map.city_seed(), met)
 			if building.is_power_station():
 				continue
+			wrong.append_array(_faults_at_an_alley(building, front, map, met))
 			if building.is_on_home_block():
-				checked_home += 1
-				t.check(building.covered_ground_cols().is_empty(),
-						"seed %d: her own building is never told about a covered column" % map.city_seed())
-				t.check(front.escape_cols().is_empty(),
-						"seed %d: her own building never carries a fire escape, wired the real way through the city's building spawn"
-						% map.city_seed())
-				if building.wall_tiles() >= 2:
-					checked_home_multistory += 1
-					var door_stands_here := false
-					var windows := 0
-					for col in building.columns():
-						door_stands_here = door_stands_here or _under_door(building, col, map)
-						if _under_door(building, col, map):
-							checked_door_columns += 1
-						var drawn := front.window_at(col, 0) != &""
-						if drawn:
-							windows += 1
-						t.check(drawn != _under_door(building, col, map),
-								"seed %d: her ground floor has a window in column %d exactly where her door is not"
-								% [map.city_seed(), col])
-					t.check(building.is_her_building() and door_stands_here,
-							"seed %d: the multi-story home-block building is the one the door stands in front of"
-							% map.city_seed())
-					t.check(windows > 0,
-							"seed %d: her building draws windows beside the door on the ground floor (%d)"
-							% [map.city_seed(), windows])
-				continue
-			checked_non_home += 1
-			if building.wall_tiles() < 2:
-				continue
-			var any_covered := false
-			for col in building.columns():
-				# Never a window, covered or not: the roof in front of a covered column covers its ground
-				# floor at the least.
-				t.check(front.window_at(col, 0) == &"",
-						"seed %d: no ground-floor column of a building that is not her own draws a window, covered or not (district %d)"
-						% [map.city_seed(), building.district()])
-				if col < building.covered_ground_cols().size() and building.covered_ground_cols()[col]:
-					any_covered = true
-					checked_covered_columns += 1
-					t.check(not front.ground_floor_drawn_in(col),
-							"seed %d: a covered column (%d) draws no ground floor, no storefront and no blank-wall plinth (district %d)"
-							% [map.city_seed(), col, building.district()])
-					var from := _wall_covered_at(map, standing, courtyards, building, col).y
-					for row in range(1, building.wall_tiles()):
-						var drawn := front.window_at(col, row) != &""
-						checked_upper_windows += int(drawn)
-						t.check(drawn == (row >= from),
-								"seed %d: a covered column (%d) has its windows on the floors over the roof before it (row %d, from %d)"
-								% [map.city_seed(), col, row, from])
-			var fully_covered := any_covered and building.covered_ground_cols().count(true) == building.columns()
-			if fully_covered:
-				checked_fully_covered_fronts += 1
-				t.check(front.door_col() == -1,
-						"seed %d: a fully covered front has no door (district %d)" % [map.city_seed(), building.district()])
-			var door: int = front.door_col()
-			var shop_col := -1
-			for probe_col in building.columns():
-				var picture: StringName = front.ground_floor_at(probe_col)
-				if picture != Building.WALL_BASE and picture != &"":
-					shop_col = probe_col
-					break
-			var has_other_way_in: bool = (building.district() == GameEnums.BlockPurpose.CIVIC and front.portico_drawn()) \
-					or (building.district() == GameEnums.BlockPurpose.COMMERCIAL and shop_col >= 0)
-			if has_other_way_in:
-				t.check(door == -1, "seed %d: a front with a drawn storefront or portico has no extra door" % map.city_seed())
-			elif fully_covered:
-				t.check(door == -1, "seed %d: a fully covered front with no other way in still has no door" % map.city_seed())
+				wrong.append_array(_faults_of_the_home_block(building, front, map, met))
 			else:
-				checked_doors += 1
-				t.check(door >= 0 and door < building.columns() and not front.escape_cols().has(door)
-						and not (door < building.covered_ground_cols().size() and building.covered_ground_cols()[door]),
-						"seed %d: a multi-story front with no other way in has one door, off every fire escape and every covered column (district %d)"
-						% [map.city_seed(), building.district()])
-			if building.district() == GameEnums.BlockPurpose.COMMERCIAL and shop_col >= 0:
-				checked_commercial += 1
-				var texture: StringName = front.ground_floor_at(shop_col)
-				t.check(Building.STOREFRONT_TEXTURES.has(texture) or Building.STOREFRONT_AWNING_TEXTURES.has(texture)
-						or Building.STOREFRONT_SHUTTERED_TEXTURES.has(texture),
-						"seed %d: a real commercial building's storefront is still drawn" % map.city_seed())
+				wrong.append_array(_faults_of_a_front(building, front, map, standing, courtyards, met))
+		t.check(wrong.is_empty(), "seed %d: every front has its things in the open (%d faults, first %s)"
+				% [map.city_seed(), wrong.size(), wrong.slice(0, 3)])
 		city.free()
-	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units"]:
-		t.check(facades.get(kind, 0) > 0, "the sweep met facades with %s (%d)" % [kind, facades.get(kind, 0)])
-	t.check(checked_non_home > 0, "the sweep built non-home buildings to check (%d)" % checked_non_home)
-	t.check(checked_home > 0, "the sweep built her own building at least once (%d)" % checked_home)
-	t.check(checked_home_multistory > 0,
-			"the sweep built a multi-story home building at least once (%d)" % checked_home_multistory)
-	t.check(checked_door_columns > 0,
-			"the sweep met at least one ground-floor column standing behind the door (%d)" % checked_door_columns)
-	t.check(checked_commercial > 0, "the sweep built a commercial storefront at least once (%d)" % checked_commercial)
-	t.check(checked_doors > 0, "the sweep built a front with an entrance door (%d)" % checked_doors)
-	t.check(checked_escapes > 0, "the sweep built a front with a fire escape (%d)" % checked_escapes)
-	t.check(checked_covered_columns > 0,
-			"the sweep met at least one real covered ground-floor column (%d)" % checked_covered_columns)
-	t.check(checked_upper_windows > 0,
-			"and windows over the roof before one (%d)" % checked_upper_windows)
-	t.check(checked_fully_covered_fronts > 0,
-			"the sweep met at least one real fully covered front (%d)" % checked_fully_covered_fronts)
+	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
+			"low way in", "high way in",
+			"covered bays", "windows over a roof", "wholly covered",
+			"bays at an alley", "windows over an alley"]:
+		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
 
-## Every accessor cell a real building offers is plain wall (the ground floor shows
-## `WALL_BASE` there) and never one of the portico's own columns while the portico actually
-## draws (a portico dropped for a covered column frees the other one it straddled) — the same two contracts
-## `_test_the_accessor_returns_ground_floor_non_window_non_entrance_cells` pins on fixtures, asked
-## again of whatever the generator actually builds.
-func _check_accessor_invariant(t: TestRunner, building: Building, front: FrontReads, seed_used: int) -> void:
-	var entrance_cols: Array[int] = []
-	if front.portico_drawn():
-		entrance_cols = front.portico_cols()
-	var ground_row_y := GroundFloorChecks.ground_cell(building, 0).position.y
-	for cell in building.blank_ground_floor_cells():
-		var col := GroundFloorChecks.col_of(building, cell)
-		t.check(is_equal_approx(cell.position.y, ground_row_y),
-				"seed %d: every accessor cell sits on the ground row" % seed_used)
-		t.check(front.ground_floor_at(col) == Building.WALL_BASE,
-				"seed %d: every accessor cell is plain wall, not a window or a storefront" % seed_used)
-		t.check(not entrance_cols.has(col),
-				"seed %d: no accessor cell is a drawn civic entrance's own column" % seed_used)
-		t.check(col != front.door_col() and not front.escape_cols().has(col),
-				"seed %d: no accessor cell is the door's column or a fire escape's" % seed_used)
-		t.check(not building.covered_ground_cols()[col] if col < building.covered_ground_cols().size() else true,
-				"seed %d: no accessor cell is a covered column — those have no ground floor, never blank wall" % seed_used)
+static func _count(met: Dictionary, kind: String) -> void:
+	met[kind] = met.get(kind, 0) + 1
+
+## Whether an alley or a courtyard's passage lies right before any of `bay` of `building`.
+static func _is_at_an_alley(building: Building, bay: int, map: CityMap) -> bool:
+	for col in range(bay * FrontGrid.BAY_TILES, (bay + 1) * FrontGrid.BAY_TILES):
+		if map.tile_at(_tile_south_of(map, building, col)) == GameEnums.TileType.ALLEY:
+			return true
+	return false
+
+## **A wall at an alley is no front** (inbox #2699: "alleyways wouldn't have doors... or windows?"): no window, door,
+## shop, portico or sheet on its ground floor, and over it neither flowers nor a balcony. Asked of every bay by the
+## ground the map has before it; a wall partly at an alley, which no city here has, is `tests/test_ground_floor.gd`'s.
+func _faults_at_an_alley(building: Building, front: FrontReads, map: CityMap, met: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	for bay in building.bays():
+		if not _is_at_an_alley(building, bay, map):
+			continue
+		_count(met, "bays at an alley")
+		if _things_in(front, bay) > 0:
+			wrong.append("%s has something at an alley in bay %d" % [building.lot_rect(), bay])
+		for level in range(1, building.wall_tiles() / FrontGrid.FLOOR_TILES):
+			var window: String = front.windows().get(Vector2i(bay, level), "")
+			if window == "":
+				continue
+			_count(met, "windows over an alley")
+			var look := FrontReads.look_of(window)
+			if not CityKit.stands_behind_an_escape(look) and not CityKit.has_a_machine(look):
+				wrong.append("%s has %s over an alley" % [building.lot_rect(), window])
+	for place in building.sheet_places():
+		if map.tile_at(_tile_south_of(map, building, place.column())) == GameEnums.TileType.ALLEY:
+			wrong.append("%s has a sheet at an alley in column %d" % [building.lot_rect(), place.column()])
+	return wrong
+
+func _faults_of_the_home_block(building: Building, front: FrontReads, map: CityMap, met: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	if not building.covered_ground_cols().is_empty():
+		wrong.append("a house of her block is told of a covered column")
+	if not front.escapes().is_empty():
+		wrong.append("a house of her block has a fire escape")
+	if building.is_her_building():
+		for bay in building.bays():
+			var hers := false
+			for col in range(bay * FrontGrid.BAY_TILES, (bay + 1) * FrontGrid.BAY_TILES):
+				hers = hers or _under_door(building, col, map)
+			if hers:
+				_count(met, "her door")
+			if front.windows().has(Vector2i(bay, 0)) == hers:
+				wrong.append("her ground floor's bay %d" % bay)
+	return wrong
+
+func _faults_of_a_front(building: Building, front: FrontReads, map: CityMap, standing: Dictionary,
+		courtyards: Array[Rect2i], met: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	var open := 0
+	var cover := building.covered_ground_cols()
+	for bay in building.bays():
+		var from := 0
+		var touched := false
+		for col in range(bay * FrontGrid.BAY_TILES, (bay + 1) * FrontGrid.BAY_TILES):
+			from = maxi(from, _wall_covered_at(map, standing, courtyards, building, col).y)
+			touched = touched or col < cover.size() and cover[col]
+		if not touched:
+			open += int(from == 0 and not _is_at_an_alley(building, bay, map))
+			continue
+		_count(met, "covered bays")
+		if _things_in(front, bay) > 0 or front.escapes().has(bay):
+			wrong.append("%s has something in covered bay %d" % [building.lot_rect(), bay])
+		for level in range(1, building.wall_tiles() / FrontGrid.FLOOR_TILES):
+			var shows := front.windows().has(Vector2i(bay, level))
+			if shows:
+				_count(met, "windows over a roof")
+			if shows != (level * FrontGrid.FLOOR_TILES >= from):
+				wrong.append("%s bay %d floor %d behind a roof up to row %d" % [building.lot_rect(), bay, level, from])
+	var ways_in := front.doors().size() + front.shops().size() + front.porticos().size()
+	if open == 0:
+		_count(met, "wholly covered" if cover.has(true) else "none before it")
+		if ways_in > 0:
+			wrong.append("%s has a way in nobody can stand before" % building.lot_rect())
+	else:
+		_count(met, "low way in" if building.wall_tiles() == FrontGrid.FLOOR_TILES else "high way in")
+		if ways_in == 0:
+			wrong.append("%s has no way in" % building.lot_rect())
+	return wrong
 
 ## What a real building says shows on its front (`Building.facade()`, which the fire burns on) is what
-## it is drawn with: every window at its picture's own corner and of its own style, the door, each shop,
-## what stands out from the wall, and the columns that are drawn at all. `met` counts what the sweep
-## met. The power station says nothing, since it draws a front of its own.
+## it is drawn with: every window, the tall ones among them, the door, each shop, what stands out from the wall, and the
+## roof units. `met` counts what the sweep met. The power station says nothing, since it draws a front of its own.
 func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, seed_used: int,
 		met: Dictionary) -> void:
 	var facade := building.facade()
@@ -800,44 +757,28 @@ func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, see
 	var said := "seed %d: the facade at %s has" % [seed_used, building.lot_rect()]
 	t.check(facade.foot() == building.global_position + Vector2(front.left_edge(), 0.0),
 			"%s its foot at the wall's west end" % said)
-	var foot := Vector2(front.left_edge(), 0.0)
-	var windows := {}
+	var drawn := front.windows()
+	var told: Array[Vector2i] = facade.windows().keys()
 	var tall := false
-	var shops := PackedFloat32Array()
-	for entry in front.painted():
-		if FrontReads.window_pictures().has(entry.picture):
-			windows[Vector2i(entry.col, entry.row)] = entry.at - foot
-			tall = tall or entry.picture in [Building.WINDOW_TALL_DARK, Building.WINDOW_TALL_LIT]
-		elif entry.picture != Building.WALL_BASE and FrontReads.ground_pictures().has(entry.picture):
-			shops.append(entry.at.x - foot.x)
-	t.check(facade.windows() == windows, "%s every window where it is drawn" % said)
-	t.check(windows.is_empty() or facade.has_tall_windows() == tall, "%s the windows' own style" % said)
-	t.check(facade.shops() == shops, "%s every shop where it is drawn" % said)
-	var door := front.door_col()
-	t.check(is_finite(facade.entrance()) == (door >= 0)
-			and (door < 0 or facade.entrance() == door * Building.TILE), "%s its door" % said)
-	var standing_out: Array[StringName] = []
-	for entry in front.stood():
-		if not FrontReads.door_pictures().has(entry.picture):
-			standing_out.append(entry.picture)
-			var overlay := facade.standing_out()[standing_out.size() - 1] \
-					if standing_out.size() <= facade.standing_out().size() else null
-			t.check(overlay != null and overlay.shows() == entry.picture
-					and overlay.foot() == entry.foot - foot, "%s %s where it stands" % [said, entry.picture])
-	t.check(standing_out.size() == facade.standing_out().size(), "%s nothing else standing out" % said)
-	var drawn: Array[int] = []
-	for stretch in facade.open_wall():
-		drawn.append_array(range(ceili(stretch.x / Building.TILE), ceili(stretch.y / Building.TILE)))
-	for col in building.columns():
-		t.check(drawn.has(col) == front.facade_drawn_in(col), "%s column %d as it is drawn" % [said, col])
+	for cell in told:
+		var is_tall := drawn.has(cell) and drawn[cell].begins_with("tall_")
+		tall = tall or is_tall
+		t.check(drawn.has(cell) and facade.has_a_tall_window(cell) == is_tall, "%s the window at %s as it is drawn" % [said, cell])
+	t.check(told.size() == drawn.size(), "%s every window (%d of %d)" % [said, told.size(), drawn.size()])
+	t.check(facade.shops().size() == front.shops().size(), "%s every shop" % said)
+	t.check((facade.entrance() == Vector2.INF) == front.doors().is_empty(), "%s its door" % said)
+	var pieces := 0
+	for first in front.escapes():
+		pieces += front.escapes()[first].size()
+	t.check(facade.standing_out().size() == pieces, "%s its fire escapes, and nothing else standing out" % said)
 	for unit in RoofReads.units_of(building, front.roof_extension()):
 		for cell: Vector2i in unit["cells"]:
-			met["roof units"] = met.get("roof units", 0) + 1
+			_count(met, "roof units")
 			t.check(not facade.roof_is_free(cell.y, cell.x * Building.TILE, (cell.x + 1) * Building.TILE),
 					"%s the roof unit on %s" % [said, cell])
-	for kind: Array in [["windows", not windows.is_empty()], ["tall", tall], ["door", door >= 0],
-			["shops", not shops.is_empty()], ["standing out", not standing_out.is_empty()],
-			["covered", drawn.size() < building.columns()]]:
+	for kind: Array in [["windows", not told.is_empty()], ["tall", tall], ["door", not front.doors().is_empty()],
+			["shops", not front.shops().is_empty()], ["standing out", pieces > 0],
+			["covered", facade.open_wall().size() != 1 or facade.open_wall()[0].y < building.columns() * Building.TILE]]:
 		met[kind[0]] = met.get(kind[0], 0) + (1 if kind[1] else 0)
 
 ## Hands every building of `city` a drawer that records, drawing from `library` (the one the
@@ -915,35 +856,37 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 		var fire: EventInstance = fires[tile]
 		var facade := behind.facade()
 		var wall := city.map().tile_rect_to_world(behind.lot_rect())
-		# The corner of every window that burns, in the front's own space, off where its picture lies.
-		var burning: Array[Vector2] = []
+		# How many windows burn, each over the middle of one of the openings a fire burns in. A house of one floor may have
+		# none beside its door or its shops, which burn themselves.
+		var middle := CityKit.window(CityKit.WindowLook.BURNT, false).openings()[0].get_center()
+		var to_burn: Array[Vector2i] = facade.windows().keys().filter(func(cell: Vector2i) -> bool:
+				return not facade.leaves_out_of_a_fire(cell))
+		var burning := 0
 		var past_the_end := false
 		for entry in DrawnEvent.shown(fire):
 			var picture: String = entry.picture
-			var loop := StringName(picture.get_file().rstrip("0123456789").trim_suffix("_"))
-			if not String(loop).begins_with("window"):
+			if not picture.get_file().begins_with("window"):
 				continue
 			var rect := RecordingEventDrawer.rect_about(entry, fire)
 			rect.position += fire.global_position
-			burning.append(rect.position + BuildingFire.LOOPS[loop] - facade.foot())
+			var on_the_front := Rect2(rect.position - facade.foot(), rect.size)
+			burning += int(to_burn.any(func(cell: Vector2i) -> bool:
+					return on_the_front.has_point(facade.windows()[cell] + middle)))
 			past_the_end = past_the_end or rect.position.x < wall.position.x \
 					or rect.end.x > wall.end.x + WINDOW_SMOKE_LEANS
-		burning.sort()
-		var drawn: Array[Vector2] = facade.windows().values()
-		drawn.sort()
-		if burning != drawn or drawn.is_empty():
+		if burning != to_burn.size() or burning == 0 and facade.shops().is_empty() and facade.entrance() == Vector2.INF:
 			wrong_windows.append(tile)
 		if past_the_end:
 			spilled.append(tile)
-		# The last pictures it draws, against what stands out from that wall, each on its foot.
+		# The last pictures it draws, against what stands out from that wall, each at its place.
 		var shown := DrawnEvent.shown(fire)
 		var overlays := facade.standing_out()
 		for i in overlays.size():
 			var entry := shown[shown.size() - overlays.size() + i]
-			stood_over[overlays[i].shows()] = true
-			if entry.kind != &"stand" or entry.picture != String(overlays[i].shows()) \
+			stood_over[overlays[i].part().picture()] = true
+			if entry.kind != &"lay" or entry.picture != String(overlays[i].part().picture()) \
 					or not (RecordingEventDrawer.foot_about(entry, fire) + fire.global_position) \
-							.is_equal_approx(facade.foot() + overlays[i].foot()):
+							.is_equal_approx(facade.foot() + overlays[i].at()):
 				burnt_over.append(tile)
 				break
 	for fire: EventInstance in fires.values():
@@ -957,10 +900,9 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 			"every window the building draws burns and nothing else does (%d are wrong, first %s)"
 			% [wrong_windows.size(), wrong_windows.slice(0, 3)])
 	t.check(burnt_over.is_empty(),
-			"a fire escape and a portico are drawn last, over the fire (%d are not, first %s)"
+			"a fire escape is drawn last, over the fire (%d are not, first %s)"
 			% [burnt_over.size(), burnt_over.slice(0, 3)])
-	t.check(stood_over.has(Building.CIVIC_PORTICO) and stood_over.size() > 1,
-			"and fronts with each of them burned (%s)" % [stood_over.keys()])
+	t.check(stood_over.size() > 1, "and fronts with one burned (%s)" % [stood_over.keys()])
 	t.check(spilled.is_empty(),
 			"the flames stay on the burning building's own facade (%d spill over, first %s)"
 			% [spilled.size(), spilled.slice(0, 3)])

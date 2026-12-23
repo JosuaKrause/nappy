@@ -235,7 +235,7 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 |---|---|
 | `context` | explicit off-camera topology: row runs `[type, length]`, block arcs and layouts (a courtyard's `passage`, its first archway, and `more_passages`, the rectangles of the others, where it has more than one; a quiet square's `monument` rectangle and `monument_kind` where it has one), home and station, regions, lots and trees; no generated witness |
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
-| `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles and condition |
+| `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles (whole floors of two, a front yard's one) and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
 | `stretch.props` | `{kind, at, variant, scale}`: trees in a park, a swing frame, bollards, sacks, a quiet square's statue or fountain (`tree`, `playground_frame`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`) |
 | `stretch.litter` | `{kind, at}`: each piece of litter (`apple`, `newspaper`, `cup`, `bag`, `can`) |
