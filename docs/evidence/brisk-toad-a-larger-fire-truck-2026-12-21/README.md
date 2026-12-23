@@ -35,7 +35,7 @@ sheet, 1.9 times the first drawing's size.
 | Wide, its box (the tires stand under it) | 56 | 2.24 | 2.11 | 2.18 |
 | Wide, over its mirrors | 62 | 2.48 | 2.32 | 2.45 |
 | High, the cab's roof | 73 | 2.92 | 1.98 | 2.80 |
-| High, the bar of lights | 79.4 | 3.18 | 2.20 | |
+| High, the bar of lights | 79.6 | 3.18 | 2.20 | |
 | High, the ladder's rails, the highest | 83.8 | 3.35 | 2.62 | 2.92 (its vent) |
 | The crew's door, wide and high | 20 and 52.6 | 0.80 and 2.10 | | 0.84 and 2.02 |
 | The front door, wide and high | 18.4 and 52.6 | 0.74 and 2.10 | | |
@@ -71,6 +71,9 @@ By its parts, each at a person's size, and nowhere by stretching:
 - **The long ladder** is the same three sections, its back end upright and its tip a slope just behind the red bar, on the gray box.
   It has ten slanted bars a side, 15 pixels apart, and a rung every 7.3 (0.29 m), as on a real one. Sixteen bars were tried first: the
   gaps between them closed.
+- **The bar of lights** is red glass in lengths on a dark tray, with a clear lamp in the middle; small amber lamps stand on the edge of the
+  cab's roof, and red ones beside the grille and on the rear corners of the box. They came after the rest, from the photographs:
+  `../lilac-lemur-siren-lights-after-the-photos-2026-12-22/`.
 - **Two axles at the rear**, as the real ladder trucks have and as the truck before had, on larger wheels.
 - **The wheels have the muted spokes** of the police car, which turn (the record busy-koala-breezy-panda).
 - **The tail lamps are changed**: three a side in a dark housing, red, amber and red, where the truck before had one red lamp a side.
@@ -120,13 +123,14 @@ the plan, and 185:
 
 ## Make it again
 
-From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
-3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, whose folders it reads; the scripts here are at `refs/pull/2524/head`.
+From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. First made from main at
+3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, with the scripts at `refs/pull/2524/head`, and again with the lights it has now at
+`refs/pull/@PR@/head`, whose `police_car.py` gives it the lenses. The wheels are the first run's: they came out the same.
 
 ```bash
 here=docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21 E=docs/evidence
 mkdir -p DIR/all
-git archive 3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f $E/brisk-toad-a-mail-truck-2026-12-19 $E/brisk-toad-fire-truck-real-2026-12-14 \
+git archive HEAD $E/brisk-toad-a-mail-truck-2026-12-19 $E/brisk-toad-fire-truck-real-2026-12-14 \
   $E/brisk-toad-blender-delivery-van-2026-12-14 $E/brisk-toad-blender-police-car-2026-12-14 $E/how-big-the-vehicles-are-2026-12-14 \
   $E/tiny-badger-blender-car-parts-2026-12-13 $E/rosy-dolphin-blender-car-2026-12-13 $E/coral-hedgehog-long-shadows-2026-12-14 \
   $E/speckled-magpie-blender-walker-2026-12-13 | tar -x -C DIR/all

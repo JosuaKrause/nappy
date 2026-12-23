@@ -18,6 +18,7 @@ turn, into `turning/`. The long shadow of each direction goes into `shadow/`, pr
 import argparse
 import json
 import math
+import os
 import sys
 import types
 from pathlib import Path
@@ -65,7 +66,17 @@ TURNING, PHASES = ("east", "south-west"), 8
 LENGTH, AXLE, DOOR = 42.0, 11.0, 5.6
 
 # Today's colors, from `art/events/police_car*.svg`.
-PAINT, NAVY, BAR, BLUE, RED, SILL = "d8dde4", "3a4a66", "3a3f4a", "4a7fc4", "c4503c", "221f28"
+PAINT, NAVY, BAR, BLUE, RED, SILL = "d8dde4", "3a4a66", "2b2d36", "4a7fc4", "c4503c", "221f28"
+
+# The lenses of the light bar, dark and shining: the glass and the light in its middle, which a dark lens has as the
+# glint of the sky. `SHINING` names the ones that are on, `blue` or `red`, and comes from the environment, so that every
+# script that builds the car from this one can render it so; the game's pictures are made without it and have none on.
+LENSES = {
+    "blue": (("3f78cc", "a9cbf2"), ("8cc4ff", "f4fbff")),
+    "red": (("cf4634", "f0a08c"), ("ff8468", "fff3e4")),
+    "clear": (("b3c0cc", "e4eaee"), ("fff2c4", "fffdf2")),
+}
+SHINING = frozenset(os.environ.get("SHINING", "").split())
 
 
 def measures():
@@ -81,22 +92,59 @@ def measures():
     car.VIEWS = DIRECTIONS
 
 
+def unlined(made):
+    """Takes the lines off a piece."""
+    bpy.data.collections[car.UNLINED].objects.link(made)
+    return made
+
+
+def lens(name, colour, spot, half, up, root, corner=0.9, on=False):
+    """A rounded lens on its stand: the middle of its foot, half its length and half its width, and how high it is. Dark
+    its glass is in the steps of light of everything else; while it shines it is of one brightness all over."""
+    glass, light = LENSES[colour][on]
+    (x, y, z), (long, wide) = spot, half
+
+    def ring(share, inset):
+        flat_ring = car.plan(long - inset, inset - long, wide - inset, min(corner, wide - inset - 0.01), z + up * share)
+        return [(px + x, py + y, pz) for px, py, pz in flat_ring]
+
+    rings = [ring(0.0, 0.0), ring(0.55, 0.0), ring(0.85, wide * 0.16), ring(1.0, wide * 0.42)]
+    unlined(car.loft(name, rings, car.material(name, glass, flat=on), root))
+    rings = [ring(1.0, wide * (0.46 if on else 0.62)), ring(1.03, wide * (0.46 if on else 0.62))]
+    unlined(car.loft(f"{name}_light", rings, car.material(f"{name}_light", light, flat=True), root))
+
+
+def light_bar(root):
+    """The bar over the front seats, after the photographs: a low dark rack on four feet, its front edge an arrow that
+    points ahead, with a clear lens at the tip, two blue ones along its right arm and two red ones along its left, a
+    gap between each and the next. Since the arms run back, every lens is seen from the side too, one behind the
+    other."""
+    base, dark = car.material("bar", BAR), car.material("bar_foot", SILL, flat=True)
+    roof, back, half = car.ROOF, -3.3, 7.8
+    foot, top = roof + 0.8, roof + 1.5
+    for x in (-2.6, 0.2):
+        for side in (-1.0, 1.0):
+            near, far = sorted((side * 5.2, side * 6.4))
+            car.box("bar_foot", (x - 0.5, near, roof - 0.3), (x + 0.5, far, foot), dark, root, lined=False)
+    edge = [(back, -half), (1.9, -half), (3.8, -1.3), (3.8, 1.3), (1.9, half), (back, half)]
+    unlined(car.loft("bar", [[(x, y, z) for x, y in edge] for z in (foot, top)], base, root))
+    lens("lens_clear", "clear", (1.2, 0.0, top), (2.3, 0.85), 1.5, root)
+    for colour, side in (("blue", -1.0), ("red", 1.0)):
+        for x, y, wide in ((0.4, 2.75, 1.5), (-0.6, 6.0, 1.45)):
+            lens(f"lens_{colour}", colour, (x, side * y, top), (2.3, wide), 1.9, root, on=colour in SHINING)
+
+
 def build():
     """The crowd's car, and on it what makes it a police car. The car's right side is at negative y."""
     root = car.build()
     navy, sill = car.material("navy", NAVY, flat=True), car.material("sill", SILL, flat=True)
-    base, blue, red = car.material("bar", BAR), car.material("blue", BLUE), car.material("red", RED)
     side = car.HALF_WIDTH
     for out in (-1.0, 1.0):
         near, far = sorted((out * (side - 0.4), out * (side + 0.14)))
         car.box("door_panel", (-DOOR, near, 4.3), (DOOR, far, 6.8), navy, root, lined=False)
         near, far = sorted((out * (side - 1.5), out * (side - 0.1)))
         car.box("sill", (-DOOR, near, car.SILL - 0.1), (DOOR, far, 4.2), sill, root, lined=False)
-    # The bar lies across the roof, over the front seats: blue on the right, red on the left.
-    roof, front, rear, half = car.ROOF, 3.4, -3.2, 7.6
-    car.box("bar", (rear, -half, roof), (front, half, roof + 0.9), base, root)
-    car.box("blue", (rear + 0.2, 0.2 - half, roof + 0.9), (front - 0.2, -0.6, roof + 2.8), blue, root)
-    car.box("red", (rear + 0.2, 0.6, roof + 0.9), (front - 0.2, half - 0.2, roof + 2.8), red, root)
+    light_bar(root)
     return root
 
 

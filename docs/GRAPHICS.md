@@ -452,6 +452,11 @@ family with no SVG, rendered by the same camera in the same line and colors.
 
 - **All eight ways have a picture of their own, and none is mirrored**: the bar across its roof is blue
   on the car's right and red on its left, and a mirrored west would swap them.
+- **Its light bar is a low dark rack on feet whose front edge is an arrow pointing ahead**, after the
+  photographs in `docs/reference/` (`police-car-side-01.jpg`, `toy-police-car-front-corner-01.jpg`): a clear
+  lens at the tip, two blue ones down the right arm and two red ones down the left, none of them on. The
+  arms run back, so from the side the lenses are seen one behind the other. How it is made and the same car at the
+  size to come: `docs/evidence/lilac-lemur-siren-lights-after-the-photos-2026-12-22/`.
 - **The body and the wheels are two pictures on one canvas**, the wheels over the body: they stay on
   the ground while the body rides its bob. The canvases are 46×30 heading east
   or west, 30×46 north or south and 52×42 on the diagonals, with two empty rows below what is drawn
