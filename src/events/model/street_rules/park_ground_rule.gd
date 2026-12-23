@@ -31,13 +31,13 @@ func reads_the_plans() -> bool:
 
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, tile: Vector2i, _placed: Array[EventPlan], _around: Array[EventPlan]) -> bool:
-	return _park_of(tile) == null or _leaves_her_way(candidate.row(), tile) and _hidden_on(tile) <= _HIDDEN[0]
+	return not is_a_parks(tile) or _leaves_her_way(candidate.row(), tile) and _hidden_on(tile) <= _HIDDEN[0]
 
 ## **Those of `tiles`, in their order, where `row` leaves her way past every bench, in lists of which each holds the one before
 ## it**: where no tree hides it, and then where more and more of it is hidden. One list, `tiles` itself, on ground that is no
 ## park.
 func best_first(row: EventDef, tiles: Array[Vector2i]) -> Array[Array]:
-	if tiles.all(func(tile: Vector2i) -> bool: return _park_of(tile) == null):
+	if not tiles.any(is_a_parks):
 		return [tiles]
 	var lists: Array[Array] = []
 	for most in _HIDDEN:
@@ -45,6 +45,10 @@ func best_first(row: EventDef, tiles: Array[Vector2i]) -> Array[Array]:
 		offered.assign(tiles.filter(func(tile: Vector2i) -> bool: return _leaves_her_way(row, tile) and _hidden_on(tile) <= most))
 		lists.append(offered)
 	return lists
+
+## Whether `tile` is ground of a park the rule asks about.
+func is_a_parks(tile: Vector2i) -> bool:
+	return _park_of(tile) != null
 
 func _leaves_her_way(row: EventDef, tile: Vector2i) -> bool:
 	var park := _park_of(tile)

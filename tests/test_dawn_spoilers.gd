@@ -272,3 +272,29 @@ func _test_nothing_stands_against_a_bench_or_behind_a_tree(t: TestRunner, bare: 
 	t.check(behind.all(func(planned: Array) -> bool:
 		return park.leaves_her_way(map.tile_to_world(planned[1] as Vector2i), Shipped.rows().by_id(planned[0] as String).obstructs_within())),
 			"and none of them stands against a bench")
+	_test_a_cell_its_benches_fill_gives_its_thing_to_the_ground_beside_it(t, map, lot)
+
+## **A used park keeps as many things as its grid has cells where only its benches are in the way**: with every tile of one quarter
+## that is clear of the benches refused, as tiles a route runs along are, the quarter's thing stands elsewhere in the park, two
+## tiles or more from the others.
+func _test_a_cell_its_benches_fill_gives_its_thing_to_the_ground_beside_it(t: TestRunner, map: CityMap, lot: Rect2i) -> void:
+	var park := map.park_furniture(USED)
+	var none: Array[Vector2i] = []
+	var many := _planned(map, none, {}).size()
+	var asked := 0
+	for quarter: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+		var ground := Rect2i(lot.position + quarter * lot.size / 2, lot.size / 2)
+		var refused := {}
+		for tile in map.rect_tiles(ground):
+			if park.leaves_her_way(map.tile_to_world(tile), 1.0):
+				refused[tile] = true
+		if refused.size() == ground.get_area():
+			continue
+		asked += 1
+		var planned := _planned(map, none, refused)
+		t.check(planned.size() == many, "with only a bench's ground left in quarter %s the park still has its %d things (%d)" % [quarter, many, planned.size()])
+		for one in planned.size():
+			for other in one:
+				t.check(Vector2((planned[one][1] as Vector2i) - (planned[other][1] as Vector2i)).length() >= 2.0,
+						"no two of them stand on each other")
+	t.check(asked > 0, "a quarter of the park has a bench (%d)" % asked)

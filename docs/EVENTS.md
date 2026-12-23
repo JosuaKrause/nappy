@@ -3148,7 +3148,8 @@ cell of the park that it does not, and a cell with no such tile stands without o
 events placed in it (PLAYTEST-140 8), and where the two meet, a cell the rule leaves no tile loses its spoiler.
 Everything placed in a park, a spoiler and a row a unit draws alike, is asked `ParkGroundRule` as well: her 28 px
 past every bench, and ground where no tree hides somebody standing there. A drawn row takes another tile or
-another part of the same park; a spoiler with only hidden ground left takes the tile hidden least, never one beside a bench.
+another part of the same park; a spoiler with only hidden ground left takes the tile hidden least, and one whose cell the benches fill stands on the nearest
+free ground of the park outside it, never beside a bench.
 Nothing is dropped after planning, so the day is never illegal on the way. A walk's sitings (the dusk fire, day 6's
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.
 The escape's draw asks none of the route rules, since its walk grows no corridor
