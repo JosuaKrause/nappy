@@ -6,15 +6,25 @@ extends EventLook
 
 ## The pictures of the model this vehicle is drawn from, null for one drawn another way.
 var _modelled: ModelledVehicle
+## The vehicles a parked row may be drawn as, at their real size, in the order of `EventInstance.picture_variant()`;
+## empty for a row that does not stand on its own footprint (`BodySpec.vehicle()`).
+var _parked: Array[VehicleKit] = []
 
 ## Handed, as its event is set up, what every look is handed.
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_modelled = EventPictures.modelled_vehicle(look.picture())
+	if body.is_a_vehicle():
+		for kit in VehicleKit.all():
+			if kit.look() == look.picture() and kit.name() != _CONES:
+				_parked.append(kit)
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
+	if not _parked.is_empty():
+		_draw_parked_vehicle(canvas)
+		return
 	if _modelled != null:
 		_draw_modelled_vehicle(canvas)
 		return
@@ -123,6 +133,8 @@ func _share_of_its_bob() -> float:
 ## shadow and draws it from the shadow page. Under `--polygon-shadows` there is no shadow node and it
 ## fills its wheel pairs' ovals, as a car of the crowd's does.
 func _casts_a_long_shadow() -> bool:
+	if not _parked.is_empty():
+		return _shadow != null
 	return _modelled != null and _shadow != null and _look.casts_a_shadow()
 
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
@@ -135,6 +147,26 @@ func _casts_a_long_shadow() -> bool:
 ## (`GroundShadow.outlines()`).
 ##
 ## Overrides EventLook.shadow_outlines.
+func _parked_kit() -> VehicleKit:
+	return _parked[event.picture_variant() % _parked.size()]
+
+## A parked vehicle at real size: its one picture for the way it heads, the nearest edge of its ground on the footprint's
+## own, whoever moves in it over that, and its long shadow.
+func _draw_parked_vehicle(canvas: CanvasItem) -> void:
+	var kit := _parked_kit()
+	var way := GroundShadow.WAYS[_view_sector]
+	var foot := Vector2(0.0, _ground_line() + float(kit.canvas_margins()[select_view(event.facing_now())]))
+	if _shadow != null and _stands_on(canvas):
+		_shadow.cast_picture_more(kit.shadow(way), Vector2(0.0, _ground_line()) - kit.ground_point_on_the_shadow())
+	var picture := kit.body(way)
+	_drawer.stand(canvas, picture, foot)
+	var size := EventPictures.native_size(picture)
+	var corner := foot - Vector2(size.x * 0.5, size.y)
+	for overlay in kit.people(way):
+		if overlay.picture().ends_with("_still"):
+			_drawer.paint(canvas, overlay.picture(),
+					Rect2(corner + overlay.at(), EventPictures.native_size(overlay.picture())))
+
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 	if _casts_a_long_shadow():
 		return _shadow.outlines(origin)
@@ -171,6 +203,8 @@ func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 ## holds the officers round it, and the moving van, whose band runs along the street under its ramp
 ## and its boxes. Their wheels stand under a body of their own (`_wheel_shape()`), and the ground
 ## shape keeps what the scene needs it for.
+## The row of cones on the road beside the repair van, a picture of its own beside the van's.
+const _CONES := "repair_van_cones"
 const SCENE_SHAPED: Array[EventDef.Look] = [EventDef.Look.RIOT_VAN, EventDef.Look.MOVING_VAN]
 
 ## How far a scene-shaped vehicle's own body reaches from its centre, as a share of half the length
@@ -223,6 +257,8 @@ const MOVING_VAN_END_TYRE_FOOT_ROWS := {
 ##
 ## Overrides EventLook._ground_line.
 func _ground_line() -> float:
+	if not _parked.is_empty():
+		return VehicleFootprint.of(StringName(_parked_kit().name())).southern_reach(event.facing_now())
 	if _look.picture() == EventDef.Look.MOVING_VAN and not event.stands_side_on():
 		var picture := _stationary_picture()
 		return float(MOVING_VAN_END_TYRE_FOOT_ROWS[picture]) - EventPictures.native_size(picture).y

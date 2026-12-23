@@ -1019,8 +1019,8 @@ func _cafe_tables() -> EventDef:
 ## would bill several hundred bodies a day for nothing she could see or avoid.
 func _delivery_van() -> EventDef:
 	var row := _draft("delivery_van")
-	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN))
-	row.body(BodySpec.solid(GroundShape.band(VEHICLE_BODY)).walked_round().parked()
+	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN).in_variants(3))
+	row.body(BodySpec.vehicle([&"delivery_van", &"boxy_truck", &"mail_truck"]).walked_round().parked()
 			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
@@ -1132,9 +1132,8 @@ func _repair_van() -> EventDef:
 	var row := _draft("repair_van")
 	# Its contact shadows are drawn in its pictures, under the van, the frame and each cone: one
 	# shadow under the body would lay the van's wheel ovals across the manhole.
-	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).in_variants(3).casting_no_shadow())
-	# Half the drawn site's 48px where it meets the ground (`repair_van_*.svg`).
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
+	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).casting_no_shadow())
+	row.body(BodySpec.vehicle([&"repair_van"]).walked_round().parked()
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
@@ -1746,7 +1745,7 @@ func _cyclist() -> EventDef:
 func _ice_cream_van() -> EventDef:
 	var row := _draft("ice_cream_van")
 	row.look(LookSpec.of(EventDef.Look.ICE_CREAM_VAN))
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
+	row.body(BodySpec.vehicle([&"ice_cream_truck"]).walked_round().parked()
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
@@ -2797,7 +2796,7 @@ func _night_raid() -> EventDef:
 	var row := _draft("night_raid")
 	row.scripted_on(10, 3)
 	row.look(LookSpec.of(EventDef.Look.RIOT_VAN))
-	row.body(BodySpec.solid(GroundShape.point(44.0)).walked_round().parked()
+	row.body(BodySpec.vehicle([&"riot_van"]).walked_round().parked()
 			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
@@ -3144,7 +3143,7 @@ func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
-	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked()
+	row.body(BodySpec.vehicle([&"moving_van"]).walked_round().parked()
 			.parked_along_its_street())
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))

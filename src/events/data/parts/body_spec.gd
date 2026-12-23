@@ -180,6 +180,10 @@ enum WhenItStops {
 var _shape: GroundShape = null
 ## Whether anything stops her here: a footprint has a shape and no body.
 var _solid := false
+## Its ground where it stands on a street running up the screen, for a vehicle, whose length the camera shortens there
+## (`vehicle()`); null for every body that is the same on both. `_shape` is the one on a street running across, the
+## longer, so whatever reads one reach for the row reads the wider.
+var _shape_up: GroundShape = null
 ## The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
 ## (`BodyPiece`).
 var _pieces: Array[BodyPiece] = []
@@ -214,6 +218,22 @@ static func solid(shape: GroundShape) -> BodySpec:
 	spec._solid = true
 	return spec._made()
 
+## **A solid vehicle on the ground its model stands on** (`VehicleFootprint.of()`), a rectangle as seen on the street it
+## is parked along (`shape_on()`). `drawn_as` names every vehicle the row may be drawn as; the ground is the longest's
+## and the widest's of them.
+static func vehicle(drawn_as: Array[StringName]) -> BodySpec:
+	var across := Vector2.ZERO
+	var up := Vector2.ZERO
+	for name in drawn_as:
+		var ground := VehicleFootprint.of(name)
+		across = across.max(ground.shape(false).rect_half_extents())
+		up = up.max(ground.shape(true).rect_half_extents())
+	var spec := BodySpec.new()
+	spec._shape = GroundShape.rect(across)
+	spec._shape_up = GroundShape.rect(up)
+	spec._solid = true
+	return spec._made()
+
 ## The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
 ## footprint) but its span: what a copy placed where the ground is another width does (a seal's hard
 ## body, an alley's mouth wall), and a row of a different shape. A body given a shape of its own takes
@@ -221,6 +241,7 @@ static func solid(shape: GroundShape) -> BodySpec:
 func reshaped(shape: GroundShape) -> BodySpec:
 	var spec := _copy()
 	spec._shape = shape
+	spec._shape_up = null
 	spec._span = Span.NONE
 	return spec._made()
 
@@ -357,6 +378,15 @@ func has_a_body() -> bool:
 func ground_shape() -> GroundShape:
 	return _shape
 
+## Whether it is a parked vehicle on its own footprint (`vehicle()`).
+func is_a_vehicle() -> bool:
+	return _shape_up != null
+
+## Its ground as seen on a street running up the screen where `runs_up`, and on one running across otherwise: the same
+## shape on both for every body but a vehicle's.
+func shape_on(runs_up: bool) -> GroundShape:
+	return _shape_up if runs_up and _shape_up != null else _shape
+
 ## How far round its position its body stops her: its shape's reach when it is solid, 0 for a row
 ## that stops nothing. **It is the ground this row closes, which is not always the ground it is
 ## solid on**: a row solid in pieces puts its bodies down inside this disc and leaves the rest open
@@ -382,10 +412,13 @@ func solid_reach() -> float:
 ## **How far its body reaches from its middle across its street, in px**: its whole reach where it is laid across
 ## the street (a spread, a rank, a vehicle left broadside), and its rounding where its spine runs along it, as a
 ## parked vehicle's does. What says how much of its sidewalk it leaves (`SidewalkStance`). 0 for a row that stops
-## nothing.
-func half_across_its_street() -> float:
+## nothing. A vehicle's is half its width as seen on the street it is asked for, one running up the screen where
+## `runs_up`.
+func half_across_its_street(runs_up: bool) -> float:
 	if obstructs_within() <= 0.0:
 		return 0.0
+	if is_a_vehicle():
+		return shape_on(runs_up).rect_half_extents().y
 	if _lie == Lie.PARKED_ALONG or _lie == Lie.AS_IT_FACES:
 		return _shape.rounding_radius()
 	return _shape.reach()
@@ -463,6 +496,7 @@ func _made() -> BodySpec:
 func _copy() -> BodySpec:
 	var spec := BodySpec.new()
 	spec._shape = _shape
+	spec._shape_up = _shape_up
 	spec._solid = _solid
 	spec._pieces = _pieces
 	spec._solid_when = _solid_when

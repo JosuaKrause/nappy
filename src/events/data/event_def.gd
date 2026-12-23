@@ -2086,7 +2086,7 @@ func core_reach() -> float:
 ## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine) or that has no
 ## shape.
 func datum() -> GroundShape:
-	return null if _field.is_priced_from_its_centre() else ground_shape()
+	return null if _field.is_priced_from_its_centre() or _body.is_a_vehicle() else ground_shape()
 
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.

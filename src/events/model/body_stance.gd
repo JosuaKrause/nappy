@@ -42,6 +42,8 @@ var _round_the_origin: Array[StandingPiece] = []
 var _grid: TileGrid
 ## Where the streets lie on that map, `null` for a stance made with no map or on a map with no streets.
 var _lattice: StreetLattice
+## How far up the screen its solid body reaches past its footprint (`SidewalkStance.hidden_behind()`).
+var _hidden_behind := 0.0
 
 ## Not asked for directly: `of()` and `of_plan()` are how a stance is made.
 func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
@@ -54,6 +56,9 @@ func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
 	_side_on = side_on
 	_facing = facing
 	_street_spine = _spine_on_its_street(row, vertical, side_on)
+	if row.body().is_a_vehicle():
+		var on_it := _on_its_sidewalk()
+		_hidden_behind = on_it.hidden_behind() if on_it != null else 0.0
 
 ## **How a body of `row` built at `at` and sited facing `facing` stands**: its center where
 ## the row stands it (`_stood_at()`), and, read at that point, the way its street runs
@@ -217,21 +222,15 @@ func round_the_origin() -> Array[StandingPiece]:
 ## a stance made with no map.
 func lanes_beside_it_she_cannot_pass() -> Array[Vector2i]:
 	var shut: Array[Vector2i] = []
-	if _lattice == null or _grid == null:
+	var on_it := _on_its_sidewalk()
+	if on_it == null or on_it.lanes_she_cannot_pass().is_empty():
 		return shut
+	var lanes := on_it.lanes_she_cannot_pass()
 	var own := _grid.tile_at(_center)
 	var offsets := _lattice.offsets_at(own)
-	if (offsets.x >= 0) == (offsets.y >= 0):
-		return shut
 	var vertical := offsets.x >= 0
 	var street := _lattice.streets(vertical)
 	var offset := offsets.x if vertical else offsets.y
-	if street.is_road(offset):
-		return shut
-	var lanes := SidewalkStance.standing_at(_row, street, offset,
-			street.into_px(_center.x if vertical else _center.y)).lanes_she_cannot_pass()
-	if lanes.is_empty():
-		return shut
 	var index := street.index_at(own.x if vertical else own.y)
 	var low_side := offset < street.road_start()
 	var rows: Array[int] = []
@@ -251,10 +250,30 @@ func lanes_beside_it_she_cannot_pass() -> Array[Vector2i]:
 
 # ---------------------------------------------------------------- private ---
 
+## Where it stands across the sidewalk under its middle, or null where that is no sidewalk of one street.
+func _on_its_sidewalk() -> SidewalkStance:
+	if _lattice == null or _grid == null:
+		return null
+	var offsets := _lattice.offsets_at(_grid.tile_at(_center))
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return null
+	var vertical := offsets.x >= 0
+	var street := _lattice.streets(vertical)
+	var offset := offsets.x if vertical else offsets.y
+	if street.is_road(offset):
+		return null
+	return SidewalkStance.standing_at(_row, street, offset, street.into_px(_center.x if vertical else _center.y))
+
 ## The pieces of its body each offset along its street's axis from `center`, their spines along
 ## `spine`.
 func _laid_out(center: Vector2, spine: Vector2) -> Array[StandingPiece]:
 	var laid: Array[StandingPiece] = []
+	if _row.body().is_a_vehicle():
+		var ground := _row.body().shape_on(not _side_on)
+		if _hidden_behind > 0.0:
+			ground = GroundShape.rect(ground.rect_half_extents() + Vector2(0.0, _hidden_behind * 0.5))
+		laid.append(StandingPiece.new(center + Vector2.UP * _hidden_behind * 0.5, ground, spine, _grid))
+		return laid
 	for piece in _row.body().pieces():
 		var offset := piece.offset_for(_vertical)
 		laid.append(StandingPiece.new(

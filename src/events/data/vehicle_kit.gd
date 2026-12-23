@@ -1,7 +1,7 @@
 class_name VehicleKit
 extends RefCounted
 ## **The vehicles of the events at their real size, one row a vehicle** (`all()`): its pictures, the page that holds
-## them, the ground it covers, the point its shadow is laid by, and where its doors and the person who moves in it lie on
+## them, the point its shadow is laid by, and where its doors and the person who moves in it lie on
 ## it. The pictures are modelled, 25 px to a metre beside her (`art/illustrated/event-vehicles/`, their long shadows in
 ## `art/illustrated/long-shadows/`; `docs/GRAPHICS.md`, "The vehicles at real size").
 ##
@@ -13,7 +13,7 @@ extends RefCounted
 ## the same names for a body and its wheels, so the install hands a row over and writes no picture name of its own.
 ##
 ## **Where a door is in a wall, when it opens and where whoever gets out stands is `VehicleDoor`'s**
-## (`VehicleDoor.of()`), and so is the ground a vehicle with a door covers (`VehicleDoor.footprint()`): a row only names
+## (`VehicleDoor.of()`), and the ground every vehicle covers is `VehicleFootprint`'s: a row only names
 ## the pictures of its door and where each lies on the vehicle's.
 ##
 ## The pictures' own numbers lie beside them (`<name>_places.json`, and `long-shadows/shadows.json`), and the suite
@@ -67,8 +67,6 @@ class Overlay extends RefCounted:
 var _name := ""
 var _look := EventDef.Look.NONE
 var _page := &""
-var _footprint := Vector2.ZERO
-var _height := 0.0
 var _ways: Array[String] = []
 var _drives := false
 var _ground_point_on_the_shadow := Vector2.ZERO
@@ -77,16 +75,22 @@ var _doors: Dictionary[String, Array] = {}
 var _people: Dictionary[String, Array] = {}
 
 
-func _init(vehicle: String, look_of_it: EventDef.Look, page_of_it: StringName, ground: Vector2, high: float,
+func _init(vehicle: String, look_of_it: EventDef.Look, page_of_it: StringName,
 		headed: Array[String], margins: Dictionary, on_the_shadow: Vector2) -> void:
 	_name = vehicle
 	_look = look_of_it
 	_page = page_of_it
-	_footprint = ground
-	_height = high
 	_ways = headed
 	_canvas_margins = margins
 	_ground_point_on_the_shadow = on_the_shadow
+
+
+## The row named `vehicle`, or null where the table has none.
+static func of(vehicle: StringName) -> VehicleKit:
+	for kit in all():
+		if kit.name() == String(vehicle):
+			return kit
+	return null
 
 
 ## Every vehicle whose pictures stand in the game's pages at real size. The delivery row has three bodies, one of which
@@ -98,51 +102,45 @@ static func all() -> Array[VehicleKit]:
 	var riot := EventDef.Look.RIOT_VAN
 	var repair := EventDef.Look.REPAIR_VAN
 	var wrecks := &"vehicle_burnt_out_cars"
-	# A wreck covers what a car does, and stands as high.
-	var car := Vector2(88.5, 46.4)
-	var car_high := 34.6
 	return [
-		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van", VehicleDoor.footprint(unmarked), 58.0,
-				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
+		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van", EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
-		VehicleKit.new("army_truck", EventDef.Look.ARMY_TRUCK, &"vehicle_army_truck", Vector2(172.0, 55.0), 71.9,
+		VehicleKit.new("army_truck", EventDef.Look.ARMY_TRUCK, &"vehicle_army_truck",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(120.0, 92.0))._driving(),
-		VehicleKit.new("riot_van", riot, &"vehicle_riot_van", VehicleDoor.footprint(riot), 69.0,
-				STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
+		VehicleKit.new("riot_van", riot, &"vehicle_riot_van", STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
 				._with_sliding_doors(Vector2(38.0, 42.0), Vector2(62.0, 42.0), Vector2(0.0, 110.0)),
-		VehicleKit.new("delivery_van", delivery, &"vehicle_delivery_and_moving", Vector2(142.3, 54.7), 62.7,
+		VehicleKit.new("delivery_van", delivery, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(100.0, 85.0)),
-		VehicleKit.new("boxy_truck", delivery, &"vehicle_delivery_and_moving", Vector2(148.0, 54.2), 80.0,
+		VehicleKit.new("boxy_truck", delivery, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(112.0, 85.0)),
-		VehicleKit.new("mail_truck", delivery, &"vehicle_delivery_and_moving", Vector2(158.0, 54.4), 73.0,
+		VehicleKit.new("mail_truck", delivery, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(112.0, 91.0)),
 		# The moving van's ground is the van's with its ramp down.
-		VehicleKit.new("moving_van", EventDef.Look.MOVING_VAN, &"vehicle_delivery_and_moving", Vector2(220.1, 54.4), 77.3,
+		VehicleKit.new("moving_van", EventDef.Look.MOVING_VAN, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(125.0, 138.0)),
-		VehicleKit.new("ice_cream_truck", EventDef.Look.ICE_CREAM_VAN, &"vehicle_ice_cream_truck",
-				Vector2(145.0, 53.6), 71.5, STREET_WAYS, _MARGINS, Vector2(106.0, 83.0))._with_seller(),
+		VehicleKit.new("ice_cream_truck", EventDef.Look.ICE_CREAM_VAN, &"vehicle_ice_cream_truck", STREET_WAYS, _MARGINS, Vector2(106.0, 83.0))._with_seller(),
 		# The van and its work site in one picture.
-		VehicleKit.new("repair_van", repair, &"vehicle_repair_van", Vector2(196.0, 54.4), 75.0,
+		VehicleKit.new("repair_van", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(111.0, 123.0))._with_worker(),
 		# The row of cones on the road beside the repair van: how far it reaches along the curb and out from it.
-		VehicleKit.new("repair_van_cones", repair, &"vehicle_repair_van", Vector2(191.8, 8.0), 16.4,
+		VehicleKit.new("repair_van_cones", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(102.0, 124.0)),
 		# It backs across a sidewalk east or west into the building that takes its tail.
-		VehicleKit.new("backing_truck", EventDef.Look.LORRY, &"vehicle_backing_truck", Vector2(176.0, 56.0), 82.2,
+		VehicleKit.new("backing_truck", EventDef.Look.LORRY, &"vehicle_backing_truck",
 				["east", "west"], _MARGINS, Vector2(129.0, 100.0)),
 		# Each wreck has its side and one of its ends.
-		VehicleKit.new("burnt_out_car_shut", wreck, wrecks, car, car_high, ["east", "south"],
+		VehicleKit.new("burnt_out_car_shut", wreck, wrecks, ["east", "south"],
 				{"side": 1.0, "front": 9.0}, Vector2(52.0, 61.0)),
-		VehicleKit.new("burnt_out_car_hood", wreck, wrecks, car, car_high, ["east", "north"],
+		VehicleKit.new("burnt_out_car_hood", wreck, wrecks, ["east", "north"],
 				{"side": 0.0, "back": 8.0}, Vector2(52.0, 61.0)),
-		VehicleKit.new("burnt_out_car_trunk", wreck, wrecks, car, car_high, ["west", "south"],
+		VehicleKit.new("burnt_out_car_trunk", wreck, wrecks, ["west", "south"],
 				{"side": 1.0, "front": 10.0}, Vector2(52.0, 61.0)),
-		VehicleKit.new("burnt_out_car_rusted", wreck, wrecks, car, car_high, ["west", "north"],
+		VehicleKit.new("burnt_out_car_rusted", wreck, wrecks, ["west", "north"],
 				{"side": 4.0, "back": 7.0}, Vector2(52.0, 61.0)),
 	]
 
 
-## The vehicle's name, which its pictures are named by.
+## The vehicle's name, which its pictures are named by, and its ground in `VehicleFootprint.of()`.
 func name() -> String:
 	return _name
 
@@ -160,16 +158,6 @@ func page() -> StringName:
 ## Whether it drives, its body and its wheels apart, or only stands, in one picture.
 func drives() -> bool:
 	return _drives
-
-
-## The ground it covers in px, long by wide.
-func footprint() -> Vector2:
-	return _footprint
-
-
-## How high it stands, in px of the ground's measure.
-func height() -> float:
-	return _height
 
 
 ## The ways it has pictures for, as words of `EIGHT_WAYS`.

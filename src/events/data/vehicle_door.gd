@@ -100,13 +100,13 @@ func _init(way: Way, wall: Wall, body: Vector2, from: float, to: float, proud: f
 static func footprint(look: EventDef.Look) -> Vector2:
 	match look:
 		EventDef.Look.FIRE_ENGINE:
-			return Vector2(185.0, 56.0)
+			return VehicleFootprint.of(&"fire_truck").on_the_ground()
 		EventDef.Look.POLICE_CAR:
-			return Vector2(85.5, 41.8)
+			return VehicleFootprint.of(&"police_car").on_the_ground()
 		EventDef.Look.RIOT_VAN:
-			return Vector2(148.0, 54.4)
+			return VehicleFootprint.of(&"riot_van").on_the_ground()
 		EventDef.Look.UNMARKED_VAN:
-			return Vector2(138.0, 52.0)
+			return VehicleFootprint.of(&"unmarked_van").on_the_ground()
 	return Vector2.ZERO
 
 ## The door of the vehicle a row is drawn as that somebody comes through while it stands heading `heading`, the one in the
