@@ -48,8 +48,9 @@ func carries_a_route(_tile: Vector2i) -> bool:
 func end_tiles() -> Dictionary:
 	return {}
 
-## Whether `tile`'s street is on the walk, at the grain of the whole street: both kerb lines of every
-## street the walk runs along, intersection to intersection. What the route's kerb tint marks.
+## Whether the walk marks `tile`'s kerb, at the grain of the whole street: both kerb lines of every
+## street the walk runs along, intersection to intersection, but where a day's tree ends the mark at
+## a courtyard's archway (`ArchwayTintEnd`, a trial). What the route's kerb tint marks.
 func marks_the_kerb_at(_tile: Vector2i) -> bool:
 	return false
 

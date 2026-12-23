@@ -1,5 +1,7 @@
 # Park lamps, gateposts and bins
 
+**The entry minty-ibis builds this step** (a park is laid out, not strewn), all but the gateposts, which go with the hedge, and it is not built a second time from here.
+
 **Step 19b of the plan** (section 1.3). **She sees:** in a hedged park, a gatepost each side of a way in, lamps on the lawn (2 or 3 in a small park, 4 or 5 in a large one) and a park bin beside a bench's end. Gateposts and lamps have no body; the bin has one.
 
 **The player's words:** "we need to be careful about placing them" (inbox #2445 in plush-yak); "I want to see everything we planned in game" (inbox #2451 in bouncy-finch).

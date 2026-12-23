@@ -174,7 +174,7 @@ These fields place production components; they introduce no new scenery or event
 `kind: "escape"`, day 14 and `progression.escape_part: "city"` use the actual escape controller,
 carrying pose, two escape routes and heated guard variants. Generated finale seals are not
 installed: the recipe selects its own events. `progression.blackout` turns
-off the street signals. Supported escape pins are trucks, abduction, roadblocks and explosions.
+off the street signals and the street lamps, glass and light on the ground alike. Supported escape pins are trucks, abduction, roadblocks and explosions.
 
 `playback` accepts a timed `walk` script (the same syntax as `--walk`), `smooth` (true: the
 script's turns sweep gradually and still end exactly where the abrupt walk does, the same as

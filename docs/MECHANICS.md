@@ -632,10 +632,11 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
    a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
    up beside her path, a queue car inching into a gap. **And a car nearer her than
-   it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
-   in its way stays standing, sounds its horn once it has stood a horn's length for her and drives off once
-   it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
-   stands there. One whose strike's way does not cover her does not stand for her: a car passing beside
+   it would cover speeding up in a horn does not start toward her**: a car that stands does not set off while its way
+   touches her where she is, or where she walks to within 0.6 s, whoever has the right of way and whatever the light
+   shows (`WayPastHer.may_set_off()`), and one that has not come to its own speed since brakes as hard as it can for
+   somebody who comes back into its way. It stands for as long as she is there: it sounds its horn once it has stood a
+   horn's length for her, for as long again, and so on in turns, and drives off once she is out of its way. One whose strike's way does not touch her does not stand for her: a car passing beside
    her, which may still sound its horn as it passes, or one turning off its line, round or into a side
    street, short of where she stands on it, which is silent. One whose turn swings its strike over her
    beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
@@ -658,12 +659,12 @@ nose while it drives its route and she stands on the carriageway. Its warning is
 horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
-gives way where the crowd's cars do**: it stops short of a zebra she is waiting at on any street
-but the main road, and at a red light, and drives on only once she is out of its lane or beyond its
+gives way where the crowd's cars do**: it stops short of a zebra she wants to cross at on any street
+but along the main road, and at a red light, and drives on only once she is out of its lane or beyond its
 warning — so the zebra below stays the safe way over with a patrol on the street too.
 
 **On the main road the light is the contract, and with the power out the horn is.** The spine's
-traffic does not give way at a zebra, so what stands between her and a hard fail there is the length
+traffic does not give way at a zebra (a car that turns onto it does, below), so what stands between her and a hard fail there is the length
 of the side street's green (`tests/test_tuning_fairness.gd`'s signals check). On the last night, after the blackout, the
 lights are dead: a spine junction is negotiated the way a side street's is, and crossing the spine
 is kept by the same two things every other street's carriageway is — the paint and the horn. The
@@ -682,11 +683,19 @@ kerb read from her side. See "How a car turns".
 
 ### The zebra is a negotiation
 
-Traffic **gives way** at a crossing somebody is waiting at: a car looks `CAR_ZEBRA_SIGHT`
+Traffic **gives way** at a crossing to somebody who plainly wants to cross there: a car looks `CAR_ZEBRA_SIGHT`
 (200 px) ahead, which is nearly four times the 53 px it needs to stop from top speed. The
 margin is the point — the slowing has to be *visible from the kerb*, because a player deciding
 whether to step off needs to see the car slowing rather than discover afterwards that it would
 have.
+
+**Being near is not wanting to cross** (`CrosswalkWish`). She is waited for while she is on the road at
+the crosswalk, for as long as she is there; while she walks toward it from beside it; and standing at
+the curb at its end, on the half of the sidewalk against the road, for `HOLDS_SECONDS` (5 s). After that the
+traffic goes on past her for `GOES_SECONDS` (6 s) and then waits again, so somebody who only stands there
+holds no car for good, and she is let across a few seconds later without stepping out in front of
+one. Having crossed, she is not waited for at the far curb. Standing against the wall, a few steps along
+the block or walking away, she holds nobody.
 
 So the crossing is the safe way over and jaywalking is the fast way over, which is the choice the
 zebra exists to offer.
@@ -696,20 +705,42 @@ car stopped wherever the curve ran out — with four times the room it needs, mo
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
 somewhere to stop.
 
-Three rules, and they are separable:
+The rules, and they are separable:
 
-- **The target is the stop line**, `CAR_STOP_LINE_SETBACK` before the near edge of the zebra.
-  Measured to the car's centre, so its nose ends up a few pixels clear of the paint.
+- **A car asks one question of the way it will drive** (`WayPastHer`, asked of `DrivenWay`): could she touch it at a place
+  of its way before it could stand there? Its way is where its whole body goes from here on: its lane, or the straight up
+  to its turn, the arc and the lane it lands in, until it is past her. She is asked for on the ground she may go over
+  (`CrosswalkWish.crossings()`): the crosswalks near her, and while she is on that road the road up to 56 px beside the paint
+  to either side, so a corner she cuts is hers too. So a car that turns owes her the crosswalk it turns onto and the
+  one it turns off over, and not the one straight past the junction, where it never comes.
+- **Whether she has the right there is a fact about her and her light, not about the car.** Over an ordinary street she
+  always has it. Over the main road she has it from her green, and a car that is still driving counts the seconds until
+  then, so it slows before the change and not at it. With the power out she has it only against a car that turns onto the
+  main road: what drives along it owes her its horn alone. **Once she is on a road with the right, she keeps it until she
+  is at a curb**, through amber and red, so she can stand on the main road and hold it.
+- **It drives no faster than it can stand from in the least time she needs to touch it**, at a run, at whatever
+  angle, her body and her stroller counted (`HerGround`, `VehicleTouch`), until its tail is past her. It goes by at a crawl
+  (`CarStrategy.CRAWLS_AT`, 30 px/s) or not at all. So the lane beside her passes the slower the nearer she stands to the
+  road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
+  she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
+  stands on the paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
+  its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the
+  box stops every street that meets in it, and then the junctions their queues reach back to. One already in the box goes
+  on past her while she only stands at the curb, and stands short of the ground she walks over, or where it is, when she
+  steps out. A car too fast to hold at the line drives on at its pace.
+- **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
+  as the main road's: her light tells her when. Walking to the road and being on it are.
+- **Where her stroller, turned to the road, would be in a car's way, that lane waits for as long as she stands there**, at the
+  very edge of the curb, over the main road from her green on. She looks like somebody about to cross.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit
   point the same instant, and then no car ever stops at all.
-- **A car too close to stop commits and clears the crossing.** Measured against the *paint*
-  rather than the line: overrunning into the setback is a car stopped a little close, and
-  overrunning onto the zebra is the thing being prevented. Since sight is four times the
-  braking distance, this only ever fires for somebody who stepped up after the car had
-  committed, never for a player already waiting — and there the horn is the contract rather
-  than the brake.
+- **An event car asks the same, once a step** (`EventCarDriving`): it stands at once from any speed, so its pace is all or
+  nothing.
+- **In a crowded junction the standing cars are asked in turns** (`Crowd.MOST_ASKED`): every car that drives is asked every
+  tick, and one that stands may keep its answer for a few ticks, so it stands that much longer.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody
@@ -991,8 +1022,10 @@ populated. Day 2 lets its cars in from the first frame: it has no car-free start
 
 **Every day that starts at her door opens it first** (inbox #2153 in misty-llama): her street door shows
 its open picture (`City.HomeDoor.swing_open()`) and stands open for `DoorOpening.OPEN_SECONDS` (0.5 s)
-with the view on the spot just below it and her not yet shown, then she is shown there facing south, the
-day begins, and the door shuts behind her `DoorOpening.CLOSE_SECONDS` (0.6 s) later (`swing_shut()`).
+with the view on the spot just below it and her not yet shown. Then she is shown there facing south and
+the day begins. In the first picture she is in the door behind her still stands open, and in the very
+next it is shut (`swing_shut()`): a door somebody comes out of shuts as soon as they are there (inbox
+#2673), and is seen open with them once, so that nobody comes through a shut door. No door sound plays.
 The sequence is one class (`DoorOpening`, `src/day/door_opening.gd`), held once: day 1's opening shot
 ends in it (below) and `Main._open_her_door_for_the_day()` runs it at every other start at her door: the
 title's press on a later day, a resumed day's brief continued, a checkpoint carried on, the summary's
@@ -1014,7 +1047,7 @@ one. A save of a continued day is written as she steps out, when the day is enga
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
 1, when its brief is continued) the view cuts to the tutorial park (a new game's press under the morning fade below), rests there, follows the
 tutorial route back at one pace to her door, her door opens, the view goes back to her own camera as she
-steps out and play begins, and the door shuts behind her a moment later (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
+steps out and play begins, and the door shuts behind her with the next picture (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
 at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs
 along a street or straight across to one, never diagonally** (inbox #2579 in plush-magpie): out of the park straight to
@@ -1039,9 +1072,8 @@ ends in it.
   woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's `IN_SECONDS`
   first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels at one speed,
   `TRAVEL_SPEED` (300 px a second, a little over three times her walk), however long the way is** (inbox #2493 in mossy-lark), so
-  a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. The door's own beats, `DoorOpening.OPEN_SECONDS` (0.5 s on her
-  open door before she steps out) and `DoorOpening.CLOSE_SECONDS` (0.6 s from her stepping out to the
-  door shutting, which play runs through), are held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
+  a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. The door's own beat, `DoorOpening.OPEN_SECONDS` (0.5 s on her
+  open door before she steps out), is held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
   retired as she steps out (`CameraHandover`), which hands the view back to hers.
 - **The shot ends on the frame her own camera starts from, to the pixel, centred on where she
   appears** (inbox #2078 in dappled-otter, inbox #2099 in tiny-swan). She is put down at her door
@@ -1052,11 +1084,11 @@ ends in it.
   step toward the way she goes.
 - **Her door opens, she steps out, and the door shuts** (inbox #2081 in dappled-otter). When the camera
   arrives, her street door shows its open picture (`City.HomeDoor.swing_open()`) and the view holds
-  on it, she not yet shown; then she is shown just below it (the next bullet), with the door open,
-  the day's clock begins, and the door shuts behind her in the first moments of her walk
-  (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
-  hands the view back in the same frame, her ground and buildings already laid in it, and the door
-  still shuts behind her, with no fade. The swing is a picture swap on the
+  on it, she not yet shown; then she is shown just below it (the next bullet), with the door open in
+  that first picture, the day's clock begins, and the door shuts behind her with the next picture
+  (`swing_shut()`; inbox #2673), so the door delays no play beyond its open beat. A skip opens the door
+  and hands the view back in the same frame, her ground and buildings already laid in it, and the door
+  shuts behind her the same way, with no fade. The swing is a picture swap on the
   one sprite, as the raid's seal is; no sound is played.
 - **Cars drive the pan for most of its travel, and none is in the home block's picture from the
   moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
@@ -1109,7 +1141,7 @@ ends in it.
   waits where it is to be seated again (`CrowdField.outrun_the_walkers()`), and a few are made over the day's count
   while none is free. At the hand-over a walker re-enters at the edge again and those over the count go, out of sight
   only (`Crowd.let_go_of_the_shot_walkers()`). **Nobody walks where she comes out**: the crowd goes round the sidewalk
-  below her door (`CityMap.doorstep_tiles()`) until it has shut. A skip cuts the view, so the box goes to her with it
+  below her door (`CityMap.doorstep_tiles()`) until she is out. A skip cuts the view, so the box goes to her with it
   and everybody is placed anew there (`Crowd.place_the_walkers_anew()`).
 - **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked
   vehicles, works, closures, stalls and people of the day's events, the lesson's own first, each at its
@@ -1807,7 +1839,9 @@ Each day runs for `Tuning.day_length()`'s length of in-game dusk — `DAY_LENGTH
 an ordinary day, `CURFEW_DAY_LENGTH_SECONDS` (180 s) once curfew starts (day 6 on) — and is aimed
 at being won in about a third of that.
 Running out is a day loss. The timer is shown as a light-level shift rather than a number,
-with an explicit clock in the HUD corner, `m:ss` through `RunState.format_clock_seconds()`.
+with an explicit clock in the HUD corner, `m:ss` through `RunState.format_clock_seconds()`. The street
+lamps come on as the clock passes its middle (`StreetLamps.LIT_BELOW_DAYLIGHT`; docs/CITY.md, "A street
+lamp stands at one corner"), and nothing she does or feels depends on them.
 
 **The day's clock is frame locked** (inbox #866 in minty-dolphin): it counts down one 30 Hz physics
 tick at a time, on the same ticks the run clock below counts — a tick on which she walked the day,
@@ -2145,7 +2179,7 @@ Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and
 is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
 hallways and the lobby, darker in the windowless basement, and the red of the emergency lighting in
 the two stairwells. The light changes only when she changes part, which is under a door's fade to
-black. The city she walks out into is the same night, with every window and traffic light dark
+black. The city she walks out into is the same night, with every window, street lamp and traffic light dark
 from its first frame (docs/CITY.md, "The power station").
 
 **The night outside is light and noise, and they are separate things.** Every

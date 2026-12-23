@@ -235,6 +235,15 @@ var _pushed := Mover.of(Mover.GROUND | Mover.CLOSED | Mover.SOFT_SEALS | Mover.W
 ## Whom the crowd makes way for, bumps and strikes: handed in once the world is live and she walks it
 ## (`use_player()`, `WorldSimulation.meet_her()`), none until then and in a rig that has none.
 var _player: Stroller
+## Whether she wants to cross a street at its crosswalk, followed once a tick: what a car waits for there, and the
+## events' cars after it (`crosswalk_wish()`).
+var _wish: CrosswalkWish
+## How long a horn is in the street she stands in, in seconds, read once a tick from her own tile.
+var _horn_time := 0.0
+## How far from her a car's way can still come to a crosswalk near her, in px.
+var _asks_within := 0.0
+## Which of `_cars` is the first whose turn it is to be asked while it stands (`_tell_the_cars_of_her()`).
+var _asks_from := 0
 ## Where the patch of simulated streets stands, asked once a tick (`_follow_the_focus()`); none
 ## leaves the patch where `start_day()` put it.
 var _focus: CrowdFocus
@@ -376,6 +385,8 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 	_boom = rows.by_id("checkpoint_gate")
 	_world = world
 	_map = map
+	_wish = CrosswalkWish.new(map, signals)
+	_asks_within = Tuning.CAR_JUNCTION_SIGHT + map.lattice().longest_period_px()
 	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
 	_signals = signals
@@ -388,6 +399,14 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 ## beside her (`use_focus()`): a teardown that frees her calls `meet_her(null)`, which drops both.
 func use_player(player: Stroller) -> void:
 	_player = player
+	_wish.forget()
+	for agent in _agents:
+		agent.lane().strategy().be_told_of_her(WayPastHer.new())
+
+## Whether she wants to cross at a crosswalk, as the crowd follows it: one object for the crowd's life, which the
+## simulation's builder hands the events for their own cars.
+func crosswalk_wish() -> CrosswalkWish:
+	return _wish
 
 ## Hands the crowd the source that says where its patch of simulated streets stands (`CrowdFocus`):
 ## the patch is on it from here and follows it on every tick, `step()` and the live tick alike. The
@@ -690,7 +709,7 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 # density is not an occasional glitch, it is what the road looks like.
 #
 # The decision is one pass over the crowd here rather than a probe per car, for the same reason
-# the crowd finds who stands ahead of a car here (`LaneMover.Lane.see_a_pedestrian_at()`): the
+# the crowd finds who stands ahead of a car here (`LaneStrategy.be_told_of_her()`): the
 # agents are already being walked once a frame, and a per-car search would be the same work done
 # fifty times over.
 
@@ -775,8 +794,59 @@ func space_out_the_traffic(delta: float) -> void:
 	_keep_room_for_the_turning(lanes)
 	_index_the_queues(lanes)
 	_book_the_turns()
+	_tell_the_cars_of_her(delta)
 	_give_way_at_junctions()
 	_stop_for_gates(delta)
+
+## The most cars whose way past her is worked out in one tick, while the ones that drive are no more: a junction full of
+## cars that turn would cost a tick several ms otherwise.
+const MOST_ASKED := 4
+
+## **Tells the cars near her what she means to the way each will drive** (`LaneStrategy.way_past()`), which the junction's
+## right of way and the car's own brake both read this tick. Asked once the queues are resolved, since a car behind one that
+## stands asks no further than that.
+##
+## **Every car that drives is asked every tick, and the ones that stand share what is left of `MOST_ASKED`, one of them at
+## the least, in turns.** One whose turn it is not keeps its last answer: one that stands for her stands a few ticks longer,
+## and one that sets off drives on the next tick and is asked then.
+func _tell_the_cars_of_her(delta: float) -> void:
+	if _player == null:
+		return
+	var here := _player.global_position
+	_wish.follow(delta, here, _player.velocity)
+	_horn_time = Tuning.car_horn_time(_map.road_px_at(_map.world_to_tile(here)))
+	var her := HerOnTheStreet.new(_player.ground(), _player.velocity, _wish.crossings(), _horn_time)
+	var nobody := WayPastHer.new()
+	var asked := 0
+	var standing := PackedInt32Array()
+	# The first of them whose turn it is.
+	var first := 0
+	var reach := _asks_within * _asks_within
+	for i in _cars.size():
+		var agent := _cars[i]
+		if agent.global_position.distance_squared_to(here) > reach:
+			agent.lane().strategy().be_told_of_her(nobody)
+		elif not VehicleTouch.moves(agent.speed()):
+			if i < _asks_from:
+				first += 1
+			standing.append(i)
+		elif _ask(agent, her):
+			asked += 1
+	var left := maxi(1, MOST_ASKED - asked)
+	for i in standing.size():
+		var which := standing[(first + i) % standing.size()]
+		if left == 0:
+			_asks_from = which
+			return
+		if _ask(_cars[which], her):
+			left -= 1
+
+## Asks one car, and answers whether its way had to be worked out.
+func _ask(agent: CrowdAgent, her: HerOnTheStreet) -> bool:
+	var strategy := agent.lane().strategy()
+	var answer := strategy.way_past(her)
+	strategy.be_told_of_her(answer)
+	return answer.is_worked_out()
 
 ## And the road a car in a turn has **booked** rather than reached. A turning car is still in the
 ## queue it came from — that is where its body is, and that is who has to keep a gap behind it —
@@ -1007,13 +1077,14 @@ func _give_way_at_junctions() -> void:
 		var distance_of: Array[float] = distances[junction]
 		var busy := int(occupied.get(junction, 0))
 		var signalled := _signals != null and _signals.is_signalled(junction)
-		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, no room beyond.
+		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, her at
+		# the crosswalk beyond, no room beyond.
 		var can_go: Array[bool] = []
 		for i in queue.size():
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
 			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
-					and _can_clear_the_box(queue[i], distance_of[i]))
+					and not queue[i].lane().strategy().past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i]))
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
@@ -1359,8 +1430,6 @@ func _meet_the_player() -> void:
 	var here := _player.global_position
 	var her_tile := _map.world_to_tile(here)
 	var on_the_road := Tile.is_road(_map.tile_at(her_tile))
-	# The horn's seconds are those of the road she stands on, so they are read once, from her own tile.
-	var horn_time := Tuning.car_horn_time(_map.road_px_at(her_tile)) if on_the_road else 0.0
 	var shove := Vector2.ZERO
 	var closing := false
 
@@ -1383,23 +1452,17 @@ func _meet_the_player() -> void:
 			its_lane.strategy().make_way_for(here, going)
 			shove += _bump(agent, here)
 			continue
-		# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach and the give-way
-		# scan's (`pedestrian_ahead`) — both are about a car that has already noticed her, and
-		# neither changes here. The horn's watch is wider (`_horn_watch`), because a fast
-		# car's fairness contract needs more warning than 200px of travel gives it; see
-		# `tests/test_tuning_fairness.gd`'s traffic check and the crowd-traffic skill's "The traffic fairness
-		# contract" (`DECISIONS.md`, M191, the horn watches as far as the contract needs).
-		var distance := agent.global_position.distance_to(here)
-		if distance <= Tuning.CAR_ZEBRA_SIGHT:
-			its_lane.see_a_pedestrian_at(here)
-		else:
-			its_lane.see_no_pedestrian()
+		# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach: it is about a car that has
+		# already noticed her. The horn's watch is wider (`_horn_watch`), because a fast car's fairness
+		# contract needs more warning than 200px of travel gives it; see `tests/test_tuning_fairness.gd`'s
+		# traffic check and the crowd-traffic skill's "The traffic fairness contract".
 		if not on_the_road:
 			continue
+		var distance := agent.global_position.distance_to(here)
 		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
 			return
 		if distance <= _horn_watch:
-			closing = _horn(agent, here, horn_time) or closing
+			closing = _horn(agent, here) or closing
 
 	if shove != Vector2.ZERO:
 		_player.shove(shove.normalized() * BUMP_SHOVE_SPEED)
@@ -1513,23 +1576,20 @@ func car_that_struck_her() -> CrowdAgent:
 ## The horn, sounded at somebody standing in the lane this car is about to occupy. Returns
 ## true while the car is closing, which is what puts the mark over the player's head. Only ever
 ## called from within `_horn_watch` of her (`_meet_the_player()`), which is wider than
-## the strike's own `CAR_ZEBRA_SIGHT` so a fast car's own cap on this — the `seconds` of its travel
-## below, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
+## the strike's own `CAR_ZEBRA_SIGHT` so a fast car's own cap on this — its travel in `_horn_time`, the horn of the road she stands on (`Tuning.car_horn_time()`) — is never the watch clipping it
 ## short instead.
 ##
 ## **The crowd finds her near the car**, which is a question about the pair of them, and tells the car where she is
 ## against its line (`LaneStrategy.find_her_ahead()`), ahead or behind and to either side, since a car that turns
 ## goes where its line does not. **Whether it sounds, and when, is the car's own** (`LaneStrategy.sounds_its_horn_at()`):
 ## by how far its own way goes before its horn's band (`CarStrategy.HORN_HALF_WIDTH`, twice the strike's width) covers
-## her, counted while it speeds up over the way it covers speeding up to its own speed, and a horn before it drives off
-## from a stand it made for her, which its strike's way decides (`CarStrategy._way_to()`,
-## `CarStrategy._stand_for_her()`).
-func _horn(agent: CrowdAgent, here: Vector2, seconds: float) -> bool:
+## her, counted while it speeds up over the way it covers speeding up to its own speed.
+func _horn(agent: CrowdAgent, here: Vector2) -> bool:
 	var forward := agent.heading()
 	var offset := here - agent.global_position
 	var strategy := agent.lane().strategy()
-	strategy.find_her_ahead(offset.dot(forward), offset.dot(Vector2(-forward.y, forward.x)), seconds)
-	if not strategy.sounds_its_horn_at(seconds):
+	strategy.find_her_ahead(offset.dot(forward), offset.dot(Vector2(-forward.y, forward.x)), _horn_time)
+	if not strategy.sounds_its_horn_at(_horn_time):
 		return false
 	if _bus and not agent.mood().is_startled():
 		_bus.car_near_miss.emit(here)

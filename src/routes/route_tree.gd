@@ -281,6 +281,14 @@ var _kept := {}
 var _street_keys := {}
 var _street_keys_built := false
 
+## Every way adopted into the tree, in the order adopted, each as the cells `_adopt()` returned, from
+## its far end toward the doorstep: the branches' routes, and the trunk's and the spur's, which no
+## branch holds.
+var _adopted: Array[Array] = []
+## Where the streets' yellow ends short of their end, a trial (`ArchwayTintEnd`): null until the tint
+## first asks, and dropped when a cell is added.
+var _tint_end: ArchwayTintEnd = null
+
 ## Tile -> `true` for the tiles of the end cells (`end_tiles()`), derived the first time it is asked and
 ## dropped when a cell is added.
 var _end_tiles := {}
@@ -1068,6 +1076,7 @@ func _adopt(path: Array[int], colour: int, ends_at_an_area := false) -> Array:
 		carried[colour] = true
 		_colours[node] = carried
 		route.append(_grid.cell_of(node))
+	_adopted.append(route)
 	_resettle_the_tails()
 	return route
 
@@ -1205,6 +1214,7 @@ func _grow_a_spur_to(tiles: Array[Vector2i]) -> void:
 	_street_keys_built = false
 	_street_keys.clear()
 	_end_tiles_built = false
+	_tint_end = null
 
 ## The nodes of the street each of `tiles` stands on. A street's rect holds no tile of a block, so none of
 ## them is a park's ground, whoever's street it is.
@@ -1356,14 +1366,25 @@ func carries_a_route(tile: Vector2i) -> bool:
 
 ## **The street grain, where a tile has a street**: every tile of a street the tree runs along, and
 ## a tile on no street (a junction's box, a courtyard's archway) by its own cell —
-## `Corridor.depth()` at zero, the two halves it answers at.
+## `Corridor.depth()` at zero, the two halves it answers at — **but for the stretch past a courtyard's
+## archway that no route walks**, which is left plain (`ArchwayTintEnd`, a trial).
 ##
 ## Overrides RouteSource.marks_the_kerb_at.
 func marks_the_kerb_at(tile: Vector2i) -> bool:
 	var segment := _map.street_network().segment_containing(tile)
 	if segment:
-		return is_on_the_tree(segment.key())
+		return is_on_the_tree(segment.key()) and not _archway_tint_end().leaves_plain(segment, tile)
 	return carries_a_route(tile)
+
+## `_tint_end`, read off the adopted ways and the cells a way runs through the first time it is
+## asked.
+func _archway_tint_end() -> ArchwayTintEnd:
+	if _tint_end == null:
+		var run_through: Array[Vector2i] = []
+		for node: int in _through:
+			run_through.append(_grid.cell_of(node))
+		_tint_end = ArchwayTintEnd.of(_map, _adopted, run_through)
+	return _tint_end
 
 ## The home street, which the tree is grown from and nothing seals: the home is a notch with one
 ## exit, so sealing it seals her in.
