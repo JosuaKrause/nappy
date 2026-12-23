@@ -30,6 +30,8 @@ var _view: VisibleView = null
 var _running := false
 var _awake := true
 var _held := false
+var _wish: CrosswalkWish = null
+var _going := Vector2.ZERO
 
 ## The word a handle hears (`handle_for_an_event()`), or null for the one the manager tells,
 ## which answers from its own.
@@ -43,15 +45,18 @@ static func nowhere() -> WhereSheIs:
 ## with her in the world: her position, her pram's body (`Vector2.INF` while she carries the
 ## baby), what she can see (the day's one `VisibleView`, looked through the camera this tick),
 ## whether she runs, whether the baby is awake, and whether a door's hold
-## has her. What is not given is what nowhere answers.
+## has her; whether she wants to cross at a crosswalk, as the crowd follows it; and her velocity. What is not given is
+## what nowhere answers.
 func tell(at: Vector2, pram_at := Vector2.INF, view: VisibleView = null, running := false,
-		awake := true, held := false) -> void:
+		awake := true, held := false, wish: CrosswalkWish = null, going := Vector2.ZERO) -> void:
 	_at = at
 	_pram_at = pram_at
 	_view = view
 	_running = running
 	_awake = awake
 	_held = held
+	_wish = wish
+	_going = going
 
 ## **A handle for one live event**, on the same word: it answers the word told so far and every
 ## word after it (nowhere until the first is told).
@@ -71,17 +76,39 @@ func forget() -> void:
 	_running = false
 	_awake = true
 	_held = false
+	_wish = null
+	_going = Vector2.ZERO
 
 ## Where she stands, in world space, or `Vector2.INF` for nowhere.
 func at() -> Vector2:
 	var word := _told()
 	return word._at
 
+## The crosswalks near her as ground she may go over (`CrosswalkWish.crossings()`): none where nobody was told what she
+## wants (a rig, a world with no crowd).
+func crossings() -> Array[HerCrossing]:
+	var word := _told()
+	if word._wish != null:
+		return word._wish.crossings()
+	return []
+
 ## Where her pram's own body is (`Stroller.PRAM_BODY_RADIUS`, on her circumference along her
 ## facing), or `Vector2.INF` with no pram: nowhere, or the escape's carrying.
 func pram_at() -> Vector2:
 	var word := _told()
 	return word._pram_at
+
+## The ground she stands on, her pram's with it, which a vehicle must not touch (`VehicleTouch`); null for nowhere.
+func ground() -> HerGround:
+	var word := _told()
+	if word._at == Vector2.INF:
+		return null
+	return HerGround.new(word._at, word._pram_at, Stroller.PRAM_BODY_RADIUS)
+
+## How fast she goes, and which way.
+func going() -> Vector2:
+	var word := _told()
+	return word._going
 
 ## What she can see this tick (`VisibleView`): the camera's view, less the bottom corners the
 ## joystick scheme's controls cover. Null where nothing has looked through a camera.

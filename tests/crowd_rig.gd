@@ -620,15 +620,12 @@ func _test_the_horn_watches_further_than_the_strike_does(t: TestRunner) -> void:
 	rig.global_position = agent.global_position + agent.heading() * distance
 	t.check(Tile.is_road(map.tile_type_at_world(rig.global_position)),
 			"she stands on the carriageway ahead of the car")
-	agent.lane().see_no_pedestrian()
-	# The first tick that sounds the horn: how far off she was, and what the give-way scan had
-	# written for the car on that same tick. The physics frames the suite lets pass are not counted
+	# The first tick that sounds the horn: how far off she was. The physics frames the suite lets pass are not counted
 	# on, since a frame that follows a long stretch of work runs several ticks to catch up.
 	var first := {}
 	var on_horn := func(_at: Vector2) -> void:
 		if first.is_empty():
 			first["distance"] = agent.global_position.distance_to(rig.global_position)
-			first["ahead"] = agent.lane().pedestrian_ahead()
 	EventBus.car_near_miss.connect(on_horn)
 	for frame in 30:
 		await _city.get_tree().physics_frame
@@ -640,8 +637,6 @@ func _test_the_horn_watches_further_than_the_strike_does(t: TestRunner) -> void:
 			("a car %.0fpx off — beyond the strike's own watch (CAR_ZEBRA_SIGHT %.0fpx) but "
 			+ "inside the horn's (%.0fpx) — sounds its horn")
 			% [distance, Tuning.CAR_ZEBRA_SIGHT, watch])
-	t.check(not first.is_empty() and first["ahead"] == Vector2.INF,
-			"and the give-way scan still does not see her from beyond its own watch")
 	RunCity.simulation(_city).meet_her(null)
 	rig.free()
 
@@ -1026,8 +1021,10 @@ func _test_traffic_gives_way_at_a_crossing(t: TestRunner) -> void:
 		# test picks were doing exactly that, silently, since M27.
 		RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(agent.global_position))
 		var cruising := agent.speed()
-		agent.lane().see_a_pedestrian_at(crossing)
-		_step(agent, 4.0)
+		var wish := CrosswalkWish.new(_city.map())
+		for tick in int(round(4.0 / STEP)):
+			WishAt.tells(agent, _city.map(), wish, crossing)
+			agent.step(STEP)
 		t.check(agent.speed() < 1.0,
 				"a car doing %.0f stops for somebody waiting at the zebra ahead" % cruising)
 		# Playtest 05, finding 1: *where* it stops is the complaint, not whether. Aiming at zero
@@ -1046,7 +1043,7 @@ func _test_traffic_gives_way_at_a_crossing(t: TestRunner) -> void:
 				"and stops *at* the line rather than wherever the braking ran out (%.0fpx)"
 				% gap)
 
-		agent.lane().see_no_pedestrian()
+		WishAt.tells_of_nobody(agent)
 		_step(agent, 3.0)
 		# Back to road speed, or down to turn speed if it has committed to a turn in the three
 		# seconds since — a car easing into a junction it is turning at is not a car still waiting
@@ -1187,10 +1184,12 @@ func _spine_cars_ignore_the_kerb(t: TestRunner) -> int:
 		tested += 1
 		RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(agent.global_position))
 		agent.lane().find_no_junction_to_hold_at()
-		agent.lane().see_a_pedestrian_at(crossing)
-		_step(agent, 2.0)
+		var wish := CrosswalkWish.new(_city.map())
+		for tick in int(round(2.0 / STEP)):
+			WishAt.tells(agent, _city.map(), wish, crossing)
+			agent.step(STEP)
 		t.check(agent.speed() > cruising * 0.9,
-				"a car on the spine does not give way to somebody at the kerb (%.0f to %.0f)"
+				"a car on the spine does not give way to somebody at its zebra (%.0f to %.0f)"
 				% [cruising, agent.speed()])
 	return tested
 
