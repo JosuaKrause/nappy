@@ -17,6 +17,10 @@ var _answer := false
 func _init(map: WorldMap) -> void:
 	_map = map
 
+## Whether `tile` lies within `SEARCH_TILES` of `from`, the reach a crossing is looked for in.
+static func reaches(from: Vector2i, tile: Vector2i) -> bool:
+	return absi(tile.x - from.x) <= SEARCH_TILES and absi(tile.y - from.y) <= SEARCH_TILES
+
 ## Whether a crossing tile lies within `SEARCH_TILES` of `tile`.
 func is_near(tile: Vector2i) -> bool:
 	if tile == _asked_from:

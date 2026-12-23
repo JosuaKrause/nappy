@@ -2043,10 +2043,10 @@ func _test_the_zebra_stays_down_for_a_crossing_a_thought_sent_her_on(t: TestRunn
 			"walking down the road, it is")
 	seen.free_all()
 
-## **The leave to cross is for that one crossing**: it ends once she is past the thing, and once she has crossed. A crossing
-## begun on it keeps it while the thing walks past her, and a step off the curb and back does not use it up.
+## **The leave to cross is for that one crossing**: it ends once she is past the thing, once she has crossed, and once she
+## has walked farther from where she was told than a crosswalk is looked for. A crossing begun on it keeps it while the thing walks past her, and a step off the curb and back does not use it up.
 func _test_the_leave_to_cross_ends_past_the_thing_or_after_one_crossing(t: TestRunner) -> void:
-	for case: String in ["past", "crossed", "passed halfway over", "half a step"]:
+	for case: String in ["past", "crossed", "walked away", "passed halfway over", "half a step"]:
 		var made := _crossed_for(Vector2.DOWN)
 		var told: SeenThingWatcher = made[0]
 		var seen: _Seen = made[1]
@@ -2065,6 +2065,18 @@ func _test_the_leave_to_cross_ends_past_the_thing_or_after_one_crossing(t: TestR
 				_tick_both(told, zebra, HintFrame.new(_her_at(7), Vector2.LEFT, 0.1, true))
 				t.check(_tick_both(told, zebra, _over_the_road(seen.map, 7)),
 						"crossed once and back on her side, the next step onto the road is asked")
+			"walked away":
+				# Told at row 4, she turns back up her street and its crosswalk, the thing still ahead of her way.
+				seen.map.lay_a_street(Vector2i(Lattices.up().period(), Lattices.across().period() + 4 - 12), 12, true)
+				seen.map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 - 6),
+						GameEnums.TileType.CROSSING)
+				_tick_both(told, zebra, HintFrame.new(_her_at(-4), Vector2.UP, 0.1, true))
+				t.check(not _tick_both(told, zebra, _over_the_road(seen.map, -4)),
+						"eight tiles back, within a crosswalk's reach, crossing as told is not asked")
+				_tick_both(told, zebra, HintFrame.new(_her_at(-4), Vector2.UP, 0.1, true))
+				_tick_both(told, zebra, HintFrame.new(_her_at(-8), Vector2.UP, 0.1, true))
+				t.check(_tick_both(told, zebra, _over_the_road(seen.map, -8)),
+						"twelve tiles back, a step onto the road is her own: the crosswalk is asked")
 			"passed halfway over":
 				t.check(not _tick_both(told, zebra, _over_the_road(seen.map, 6)), "she steps off the curb as told")
 				seen.thing.position = _on_her_lane(2)

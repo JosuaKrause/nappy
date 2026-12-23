@@ -30,6 +30,6 @@ She crosses straight over the road: the crosswalk behind her is 96 px back (down
 
 **With her coming pace** (pull request #2615, 1.35 times), by the probe's `WALK_PACE` on seeds 1 to 4 and not on that branch: beside him after 1.2 s down and 0.9 up; crossing after 1.0 s costs 2 down and 10 up (walking on 15 and 16), after 1.5 s 14 and 16. So then a second's thought is too long on a street running up.
 
-**The crosswalk's thought** stays down while she crosses as a thought told her to, until she is past the thing or has crossed once; a crossing she is on keeps it. Out of her view does not end it, since walking back to the crosswalk as told takes the thing out of view.
+**The crosswalk's thought** stays down while she crosses as a thought told her to, until she is past the thing, has crossed once or is more than ten tiles (a crosswalk's reach) from where the thought went up; a crossing she is on keeps it. Out of her view does not end it, since walking back to the crosswalk as told takes the thing out of view.
 
 **Left out**, as in the entry's plan: a thought to turn on day 2, the man who shouts, the dog walker of the walk home.
