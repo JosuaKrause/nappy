@@ -185,6 +185,10 @@ func spend(thing: SeenThing) -> void:
 func give_back(thing: SeenThing) -> void:
 	_spent.erase(thing.id())
 
+## Whether a crosswalk looked for from `from` would be looked for as far as `at` (`NearestCrossing.reaches()`).
+func is_within_a_crosswalks_reach(from: Vector2, at: Vector2) -> bool:
+	return NearestCrossing.reaches(_map.world_to_tile(from), _map.world_to_tile(at))
+
 ## Whether any of `thing` is still in her view: what a thought about it that stands is held to.
 func is_in_sight(thing: SeenThing) -> bool:
 	return thing.is_standing() and thing.event().visible and _events.rows_in_sight().has(thing.event())

@@ -58,3 +58,10 @@ func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
 	if piece.has_area():
 		var corner := foot + laid.at() - laid.part().ground_point() + piece.position
 		canvas.draw_texture_rect_region(region, Rect2(corner, piece.size), piece, laid.color())
+
+## Lays `piece` of what moves behind a window on `canvas`, over the window whose picture has its top left corner at
+## `corner` in `canvas`'s own space.
+func lay_in_a_window(canvas: CanvasItem, piece: RoomMoves.Piece, corner: Vector2) -> void:
+	var region := _atlas.region(piece.picture())
+	var part := piece.part() if piece.part().has_area() else Rect2(Vector2.ZERO, region.get_size())
+	canvas.draw_texture_rect_region(region, Rect2(corner + piece.corner(), part.size), part)

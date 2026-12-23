@@ -3097,12 +3097,41 @@ Top-down camera with a fake vertical extrusion:
   - **The lights** come on by the day's clock: a few windows are lit in full day, more of them one after another until
     dusk (`Building.show_daylight()`). With the power out every window, door and shop is dark, hers among them
     (`CityFronts.switch_power()`; "yes all lights should go out", PLAYTEST-119).
+  - **What moves behind the windows** (inbox #2687 in azure-sparrow): in some rooms a television's light, steam and
+    a lid on the stove, a shadow on the shower's curtain, a cat, or curtains at an open sash, each a loop without a break, and in
+    some a light that goes on or off by itself, two to six minutes apart (`RoomMoves`, `LightTurns`). `WindowDeal` picks them with the
+    rooms, so a house is the same each day: one room with a loop to so many windows (`RoomMoves.WINDOWS_TO_A_ROOM`), on every
+    floor, the ground floor behind its bars too, but never behind a fire escape's landing or in a public building's window that
+    keeps to its opening (in heavy stone, beside a corner's or over the small horns), nor in the ground floor's window under
+    either (under a landing its shade lies on the glass), nor in a tall window, and never two of a kind beside or over each other, not even in two
+    houses wall to wall. Such a room may be another of its kind than it would be
+    with nothing moving, a kitchen the one with the stove; how many kitchens a house has stays. A room with a loop is lit all day. The power station and the front yards beside her steps have no rooms.
+    `RoomRunner` has a node over the front for each such window in view, for at most `MOST_ROOMS` rooms with a loop at once. **Whatever else happens to the window wins**
+    (`Building.seen_moving_in()`): boards, broken panes, soot, dusk turning a light on; with the power out all are dark and still.
+    Its time stands still in the pause and behind the title, and begins at another moment in each city (`RoomRunner.begins_in()`), since
+    the houses round her home are the same in every run.
   - **A shop takes two bays** and stands on every complete pair of a `COMMERCIAL` front. Each front samples the kinds of goods
     in seeded, shuffled groups, each once before any repeats, and keeps its order for the run; it is under an awning or under a
     board with lamps, and shut or boarded up as the city degrades.
-  - **A public building has a portico over two bays**, with no window on the floor its gable reaches into, where
-    a relief is carved over it, one of three by the building's own roll (`Building._relief()`): no wall over a portico is bare
-    (inbox #2674).
+  - **A public building wears one of seven fronts** (`PublicFront.Look`), and no two of a city are alike to whoever stands
+    before them, by the carving over the portico or by the entrance (`PublicFront.are_alike()`): the city deals each a look the fewest are
+    like so far (`PublicFront.dealt()`, handed over by `Building.wear()`). What is rolled within a look is the building's own.
+    - **Four have a portico** over two bays, with no window on the floor its gable reaches into, where a relief is carved: no wall over
+      a portico is bare (inbox #2674). One has that alone, under any of the three reliefs. The others are the carved sets: the ox's skull
+      with giant heads on piers beside it; an eagle, with a notched edge round the whole roof and crouched eagles on it that look
+      outward; and a lion between wreaths, with lions along the ledge.
+    - **Three have an entrance of stone** that joins the window over it, in the portico's place: under a broken pediment with a vase, framed by
+      columns, or a woman's face with a balcony over it. Four in five of them have smooth stone on the ground floor, a few of three
+      floors on two (inbox #2650: "typically goes only one floor"), with a cornice or a balustrade where the brick begins. Some have stones at the
+      corners, stone round their windows, and a relief: horns of plenty over a window and never over the way in (inbox #2649), or a
+      winged figure.
+    - **A window in heavy stone, or beside a corner's, keeps to its opening**: no flowers, machine, balcony or boards. It breaks as others do, and
+      when the house burns it burns in loops of its own, as an entrance's doorway does, and the stone stays whole.
+    - **Where a front does not fit it is not dealt** (`PublicFront.fits()`): an entrance needs two floors, the notched edge a roof that ends at
+      one height all round. A big building over two blocks is no public building and wears a house's front, and the power station has one of its own.
+    - **Between two teeth of the notched edge one sees the ground behind the house.** Over a sidewalk the teeth end where another roof
+      does, so the roof ends 8 px earlier (`CityKit.NOTCHES_OVER_THE_ROOF`); over a road or any other ground the roof ends with its lot, as
+      another does, and the teeth stand those 8 px past it, since no ground is drawn under a building.
   - **One house in three or so carries a fire escape** (`FIRE_ESCAPE_SHARE`), on a `RESIDENTIAL` front of two floors or more: over two bays, a landing on
     every floor line over the ground floor, each with its flight, and a ladder from the top one to the roof. The lowest
     ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a

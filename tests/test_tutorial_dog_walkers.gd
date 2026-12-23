@@ -8,11 +8,8 @@ extends RefCounted
 ## each on the path it sent (`EventsAhead._send_down_her_line()`); only a dog walker the director
 ## sent counts, never one placed at dawn.
 ##
-## **Walking, the first is in her picture by the time she is on its street**, on every seed: it is sent when she is
-## `EventDirector.LESSON_WALKER_SEND_SECONDS` of walking short of the corner, so that it stands there as she turns and its
-## thought comes at once (inbox #2578). The tutorial times its lessons for walking, and the suite holds a runner to
-## meeting him and to meeting the second, not to the first sight coming before his street (the orchestrator's pick,
-## open to overturn).
+## **The first is sent once she has turned onto its street and comes into her picture walking toward her** (inbox #2662,
+## inbox #2688), so it is met on that street, on the sidewalk she took, and never seen before she is there.
 ##
 ## **Combined, and on real cities, for a stated reason**: the guarantee is a day's, made by the
 ## tutorial route (`TutorialRoute`), the director's hold on it and the events' creation together,
@@ -39,21 +36,16 @@ func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) ->
 		walked += 1
 		var out_on_three := INF
 		var home := INF
-		var short_of_his_street := true
 		for seen: Dictionary in met:
 			if not bool(seen.get("sent", false)):
 				continue
 			var nearest := float(seen["nearest"])
 			if seen["where"] == Rig.OUT_ON_THREE:
 				out_on_three = minf(out_on_three, nearest)
-				short_of_his_street = short_of_his_street and bool(seen["short_of_his_street"])
 			elif seen["where"] == Rig.HOME:
 				home = minf(home, nearest)
 		t.check(out_on_three <= reach,
 				"seed %d, she %s: she meets lesson (3)'s dog walker, sent, on its street on her way to the park (%s)"
-				% [seed_value, pace, met])
-		t.check(short_of_his_street or speed > Tuning.WALK_SPEED,
-				"seed %d, she %s: lesson (3)'s dog walker comes into her view before she is on its street (%s)"
 				% [seed_value, pace, met])
 		t.check(home <= reach,
 				"seed %d, she %s: she meets a second sent dog walker on her walk home, before her door (%s)"

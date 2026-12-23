@@ -118,6 +118,11 @@ func _test_two_days_never_reload_a_page(t: TestRunner) -> void:
 	rig.free()
 	RunCity.crowd(city).clear()
 	city.free()
+	# What moves behind the houses' windows is the city's own page: it goes with the houses, and the next city takes it
+	# while the boot still loads.
+	t.check(first.has(RoomMoves.ATLAS_GROUP) and not pages.held(RoomMoves.ATLAS_GROUP),
+			"what moves behind the windows is held as long as the city stands")
+	first.erase(RoomMoves.ATLAS_GROUP)
 	for group: StringName in first.keys():
 		t.check(pages.held(group),
 				"'%s' survives the day it was drawn in" % group)

@@ -389,9 +389,9 @@ the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, whi
 (`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
 slower up and down the screen than across it, at 0.643 of it 59 px a second beside 92, while she covers as much ground,
 takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
-Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. Nothing
-measures by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`). Both ship at 1, where a px up the screen is a px
-across it.
+Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. One
+length is measured by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`): how near she comes to the quiet dog of
+day 1's lesson before it barks. Both ship at 1, where a px up the screen is a px across it.
 
 **What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
 ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 77 px a second). A finger is

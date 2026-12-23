@@ -141,6 +141,7 @@ const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
 const THING_NAMES := {
 	&"yeller": "that guy",
 	&"dog": "that dog",
+	&"quiet_dog": "that dog",
 	&"loose_dog": "that loose dog",
 	&"cafe": "those diners",
 	&"musician": "that musician",
@@ -159,6 +160,7 @@ const THING_NAMES := {
 const THING_SOUNDS := {
 	&"yeller": "is yelling",
 	&"dog": "is barking",
+	&"quiet_dog": "is about to bark",
 	&"loose_dog": "is barking",
 	&"cafe": "are chattering",
 	&"musician": "is playing loud",

@@ -630,6 +630,45 @@ func equip(library: AtlasLibrary, roofs: RoofDrawer, fronts: FrontDrawer) -> voi
 	_front_drawer = fronts
 	_residence = _new_residence(false)
 
+## Which of a public building's seven fronts this one wears, handed over by the city (`wear()`): the portico until then.
+var _look := PublicFront.Look.PORTICO_OX
+## What of stone it wears, worked out once from that; null for a house, and for a public building with no way in to see.
+var _stone: PublicFront = null
+
+## The fronts this building may wear: none where it is no public one with its way in before the street, which stays as
+## it is, the power station's own front among them. Asked once the lot, its height and the roofs round it are handed over.
+func looks_it_may_wear() -> Array[PublicFront.Look]:
+	var found: Array[PublicFront.Look] = []
+	if _power_station or not _portico_is_drawn():
+		return found
+	for look: PublicFront.Look in PublicFront.Look.values():
+		if PublicFront.fits(look, bays(), _floors(), _has_an_even_roof()):
+			found.append(look)
+	return found
+
+## Has the building wear `look`, one it may (`looks_it_may_wear()`).
+func wear(look: PublicFront.Look) -> void:
+	_look = look
+	_rebuild()
+
+func _build_the_stone() -> void:
+	_stone = null
+	if _power_station or not _portico_is_drawn():
+		return
+	var open: Array[bool] = []
+	for bay in bays():
+		open.append(_bay_is_open(bay))
+	_stone = PublicFront.new(_look, hash([_variant, _lot.position]), _grid, _footprint.x, _floors(),
+			_civic_entrance_bays()[0], open)
+
+## Whether the roof is one rectangle that ends at one height all along its back, over no other house and under none of
+## its own lot's.
+func _has_an_even_roof() -> bool:
+	for col in columns():
+		if _extension_rows(col) > 0 or _is_seamlessly_covered(col) or not is_equal_approx(_reach(col), _reach(0)):
+			return false
+	return columns() > 2
+
 ## Hands the building the shadows on the city's roofs and what its own are drawn through, before the
 ## city adds it.
 func stand_in_the_light(shadows: RoofShadows, drawer: ShadowDrawer) -> void:
@@ -811,6 +850,17 @@ var _windows := PackedFloat32Array()
 var _window_wear := PackedFloat32Array()
 ## What each window shows (`WindowDeal`), made with those rolls.
 var _deal: WindowDeal
+## Whether anything moves in this house's rooms: not unless the city says so (`let_rooms_move()`).
+var _rooms_move := false
+
+## The house wall to wall with it on the west, on the same line, or null.
+var _west_neighbor: Building = null
+
+## Lets something move in some rooms of the house, before the city adds it: `WindowDeal` picks what and where. `west` is the
+## house wall to wall with it there, if any, so that the two never have the same beside each other.
+func let_rooms_move(west: Building = null) -> void:
+	_rooms_move = true
+	_west_neighbor = west
 ## How many of its windows show a light, of all that would at the last of the light (`show_daylight()`).
 var _lit_share := LIT_BY_DAY
 ## What each shop of a `COMMERCIAL` front sells (`CityKit.Goods`), and whether it is under an awning.
@@ -919,6 +969,7 @@ func _rebuild() -> void:
 	_shape = GroundShape.rect(Vector2(_footprint.x * 0.5, depth * 0.5))
 	_collision.shape = _shape.collision_shape()
 	_collision.position = Vector2(0.0, -_shape.rect_half_extents().y)
+	_build_the_stone()
 	_build_front()
 	_build_entrance()
 	if _residence.is_resident():
@@ -1040,17 +1091,70 @@ func show_daylight(light: float) -> void:
 ## Every window's rolls are made at build time, not per frame, or the city would flicker. The windows of one room
 ## have one light between them (`WindowDeal.lights_with()`).
 func _build_windows() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
 	_windows.clear()
 	_window_wear.clear()
-	for i in bays() * _floors():
-		_windows.append(rng.randf())
-		_window_wear.append(rng.randf())
-	var places := _places_of_the_windows()
-	_deal = WindowDeal.new(bays(), _floors(), places, rng)
+	var places := _deal_the_windows(_windows, _window_wear)
 	for cell in places:
 		_windows[_index_of(cell)] = _windows[_index_of(_deal.lights_with(cell))]
+	# Somebody is in a room where something moves, so it is lit all day; only a light that goes on and off by itself
+	# is the day's.
+	for cell in _deal.moving_windows():
+		if _deal.mover_at(cell).kind() != RoomMoves.Kind.LIGHT:
+			_windows[_index_of(cell)] = 0.0
+
+## Deals the windows by the house's own rolls, each one's light and wear into `lights` and `wear`, and gives the places there are.
+func _deal_the_windows(lights: PackedFloat32Array, wear: PackedFloat32Array) -> Dictionary[Vector2i, WindowDeal.Place]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%d:%d" % [_variant, int(position.x), int(position.y)])
+	for i in bays() * _floors():
+		lights.append(rng.randf())
+		wear.append(rng.randf())
+	var places := _places_of_the_windows()
+	var beside: Dictionary[int, RoomMoves.Kind] = {}
+	if _west_neighbor != null:
+		beside = _west_neighbor.moving_at_its_east_end()
+	_deal = WindowDeal.new(bays(), _floors(), places, rng, _rooms_move and _has_rooms(), beside)
+	return places
+
+## Whether there are rooms behind its front: the power station draws a front of its own, and a yard has none.
+func _has_rooms() -> bool:
+	return not _power_station and not _is_a_yard
+
+## What moves behind the windows of its last bay, by floor: what the house wall to wall with it there may not have beside them.
+## It is asked whether the house is resident or not.
+func moving_at_its_east_end() -> Dictionary[int, RoomMoves.Kind]:
+	if _windows.is_empty():
+		_deal_the_windows(PackedFloat32Array(), PackedFloat32Array())
+	return _deal.moving_in_bay(bays() - 1)
+
+## The windows behind which something may move, each by its bay and floor with the top left corner of its picture in the
+## building's own space; none while the house's scenery is not resident.
+func windows_that_may_move() -> Dictionary[Vector2i, Vector2]:
+	var found: Dictionary[Vector2i, Vector2] = {}
+	if _residence.is_resident() and not _windows.is_empty():
+		for cell in _deal.moving_windows():
+			found[cell] = Vector2(_west(), 0.0) + _ground_point_in(cell.x, cell.y) \
+					- CityKit.window(_window_look(cell.x, cell.y), false).ground_point()
+	return found
+
+## The first window of the room behind the one at `cell`, which may be itself.
+func first_window_of_the_room_at(cell: Vector2i) -> Vector2i:
+	return _deal.lights_with(cell)
+
+## Whether nothing loops in the room behind the window at `cell`, where something may move, and only its light goes on and off.
+func is_only_a_light(cell: Vector2i) -> bool:
+	return _deal.mover_at(cell).kind() == RoomMoves.Kind.LIGHT
+
+## What lies over the window at `cell` now, `seconds` into the city's own time, or null where it is as the front has it.
+## **Whatever else has happened to the house or its window wins**: only a room of a lived-in house with the power on moves,
+## behind a window that shows it, so not one that is boarded, broken or burnt.
+func seen_moving_in(cell: Vector2i, seconds: float) -> RoomMoves.Piece:
+	if not _residence.is_resident() or _windows.is_empty() or not _powered or _condition != Condition.LIVED_IN:
+		return null
+	var lit := _lit(_index_of(cell))
+	if _window_look(cell.x, cell.y) != _deal.look_at(cell, lit):
+		return null
+	return _deal.mover_at(cell).piece(cell, lit, seconds)
 
 ## Every window this front draws, by its bay and floor, and what may stand in it: over an alley nothing that stands out
 ## before it, and nothing in the way of whoever steps out on a fire escape's landing.
@@ -1059,7 +1163,9 @@ func _places_of_the_windows() -> Dictionary[Vector2i, WindowDeal.Place]:
 	for level in _floors():
 		for bay in bays():
 			if _draws_window_at(level, bay):
-				places[Vector2i(bay, level)] = WindowDeal.Place.BEHIND_A_LANDING if _is_behind_an_escape(bay, level) \
+				var bare := _is_behind_an_escape(bay, level) \
+						or _stone != null and _stone.keeps_to_its_opening(Vector2i(bay, level))
+				places[Vector2i(bay, level)] = WindowDeal.Place.BEHIND_A_LANDING if bare \
 						else WindowDeal.Place.PLAIN if _bay_is_plain(bay) else WindowDeal.Place.OPEN
 	return places
 
@@ -1277,7 +1383,8 @@ func way_in_local_point(near: float) -> Vector2:
 
 ## Whether floor `level` has a window in bay `bay`: every whole bay whose wall shows, but those of the ground
 ## floor with a door, a shop or a portico in them (her street door's among them, which is no part of her
-## building), and on the floor over a portico its two bays, since it rises past that floor's line. **No window gives way to
+## building), and on the floor over a portico its two bays, since it rises past that floor's line, but for the one window
+## that belongs to an entrance; nor where a big relief is carved (`PublicFront.leaves_a_window_at()`). **No window gives way to
 ## the posters** (inbox #2651: "all the windows stay and posters only go in the gaps"). A plain wall has them from the
 ## first floor over the ground up (`_bay_is_plain()`). The one
 ## answer the drawing and `facade()` both take, so what is drawn and what burns are the same windows. **None where
@@ -1285,7 +1392,7 @@ func way_in_local_point(near: float) -> Vector2:
 func _draws_window_at(level: int, bay: int) -> bool:
 	if not _wall_shows_at(level, bay):
 		return false
-	if level <= 1 and _portico_is_drawn() and _civic_entrance_bays().has(bay):
+	if _stone != null and not _stone.leaves_a_window_at(Vector2i(bay, level)):
 		return false
 	return level > 0 or _ground_floor_has_room_at(bay)
 
@@ -1338,6 +1445,7 @@ func facade() -> BuildingFacade:
 	var windows: Dictionary[Vector2i, Vector2] = {}
 	var tall: Array[Vector2i] = []
 	var left_out: Array[Vector2i] = []
+	var in_stone: Array[Vector2i] = []
 	for bay in bays():
 		for level in _floors():
 			if _draws_window_at(level, bay):
@@ -1347,6 +1455,10 @@ func facade() -> BuildingFacade:
 				if KitFire.leaves_out(_window_look(bay, level), level == 0):
 					left_out.append(cell)
 				windows[cell] = _ground_point_in(bay, level)
+				if _stone != null:
+					windows[cell] += _stone.shift_of_a_window(cell)
+					if _stone.is_in_stone(cell):
+						in_stone.append(cell)
 	# A low house may have nothing but such windows, and a house on fire burns in one at least.
 	if left_out.size() == windows.size():
 		left_out.clear()
@@ -1359,12 +1471,16 @@ func facade() -> BuildingFacade:
 		units.append_array(unit["cells"] as Array[Vector2i])
 	var shown := BuildingFacade.new(global_position + Vector2(_west(), 0.0), wall_tiles(), roof_tiles(),
 			open).ending_at(_footprint.x).with_windows(windows, tall, left_out) \
-			.with_shops(shops).with_standing_out(_bare_front().with_escapes(_fire_escape_parts()).standing_out()) \
+			.with_windows_in_stone(in_stone).with_shops(shops).with_standing_out(_bare_front().with_escapes(_fire_escape_parts()).standing_out()) \
 			.with_roof_units(units)
 	if _drawn_door_bay() >= 0:
 		shown.with_an_entrance(_ground_point_in(_drawn_door_bay(), 0))
-	if _portico_is_drawn():
-		shown.with_a_portico(_ground_point_in(_civic_entrance_bays()[0], 0))
+	if _stone != null:
+		var way_in := _ground_point_in(_civic_entrance_bays()[0], 0)
+		if _stone.has_an_entrance():
+			shown.with_a_stone_entrance(_stone.entrance(), way_in)
+		else:
+			shown.with_a_portico(way_in)
 	return shown
 
 ## Where the ground point of what stands in `bay` on floor `level` lies, from the front's foot.
@@ -1392,22 +1508,13 @@ func front() -> HouseFront:
 			below[first] = _shop_at(first)
 	if _drawn_door_bay() >= 0:
 		below[_drawn_door_bay()] = _door()
-	if _portico_is_drawn():
-		below[_civic_entrance_bays()[0]] = CityKit.portico(_condition == Condition.BURNT, _has_one_floor())
-	var over_the_way_in: Dictionary[int, CityKit.Part] = {}
-	if _portico_is_drawn() and not _has_one_floor():
-		over_the_way_in[_civic_entrance_bays()[0]] = CityKit.over_the_portico(_relief(), _condition == Condition.BURNT)
+	if _stone != null:
+		below[_civic_entrance_bays()[0]] = _stone.way_in(_condition == Condition.BURNT)
 	var shown := _bare_front().seen_from_floor(_first_floor_in_sight()).with_a_ledge_along(_ledge_stretches()) \
 			.with_pipes(_pipe_ends()).with_windows(windows).with_a_ground_floor(below) \
-			.with_over_the_portico(over_the_way_in) \
+			.wearing(_stone) \
 			.with_on_the_wall(_on_the_wall()).with_escapes(_fire_escape_parts())
 	return shown.after_a_fire() if _condition == Condition.BURNT else shown
-
-## What is carved over this building's portico, on the first floor over it, whose two bays have no window
-## (`_draws_window_at()`): one of three by the building's own roll, so that **no wall over a portico is bare** (inbox
-## #2674).
-func _relief() -> CityKit.Relief:
-	return posmod(hash([_variant, _lot.position, "relief"]), CityKit.Relief.size()) as CityKit.Relief
 
 ## The lowest floor of which any of the wall shows: what lies under it is behind another house's roof.
 func _first_floor_in_sight() -> int:
@@ -1434,9 +1541,12 @@ func _ledge_stretches() -> Array[Vector2]:
 	return found
 
 ## The ends of the house a rain pipe runs down, false for the west and true for the east: one or both by the
-## house's variant, and none at an end a fire escape hangs at, since its ladder needs the room.
+## house's variant, and none at an end a fire escape hangs at, since its ladder needs the room, nor beside corner
+## stones, which stand where it would.
 func _pipe_ends() -> Array[bool]:
 	var ends: Array[bool] = []
+	if _stone != null and _stone.has_corner_stones():
+		return ends
 	var pick := posmod(_variant / _STREET_DOORS.size(), 3)
 	if pick != 1 and not _fire_escape_bays.has(0):
 		ends.append(false)
@@ -1530,11 +1640,15 @@ func _draw() -> void:
 	var max_rows := roof_rows
 	for col in range(hall.x, hall.y):
 		max_rows = maxi(max_rows, roof_rows + _extension_rows(col))
+	var notched := _stone != null and _stone.is_notched()
 	for row in max_rows:
 		for col in range(hall.x, hall.y):
 			if row >= roof_rows + _extension_rows(col):
 				continue
 			var at := _cell(col, wall_rows + row)
+			if notched:
+				_paint_under_the_notches(at, row == roof_rows - 1, roof_colour)
+				continue
 			if row >= roof_rows:
 				at.x += _roof_extension_shifts.get(col, 0.0)
 			var edges := _roof_cell_edges(col, row)
@@ -1553,6 +1667,9 @@ func _draw() -> void:
 			if edges & ROOF_EDGE_BIT_E:
 				_front_drawer.paint_top(self, ROOF_EDGE_E, at, _step_beside(col + 1, row))
 
+	if notched:
+		for laid in _stone.round_the_roof(-wall_rows * TILE, -_footprint.y - _reach_under_the_notches(), _condition == Condition.BURNT):
+			_front_drawer.lay(self, laid, Vector2(_west(), 0.0))
 	# Over the roof and its lips, and under everything that stands on it, since that is this
 	# building's children.
 	if not _roof_shade.is_empty():
@@ -1566,6 +1683,21 @@ func _draw() -> void:
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()
+
+## How far a roof with a notched edge reaches past its lot: so much less than another roof as the edge's teeth stand over
+## it, so that over a sidewalk they end where that one would. **Never less than to the lot's end**, so that what one sees
+## between two teeth is the ground behind the house, since none is drawn under a building; over ground no other roof
+## reaches over the teeth alone stand.
+func _reach_under_the_notches() -> float:
+	return maxf(0.0, _reach(0) - CityKit.NOTCHES_OVER_THE_ROOF)
+
+## The roof's cell at `at` under a notched edge, which has no lips of its own: past its `last` one it goes on as far as
+## that roof reaches.
+func _paint_under_the_notches(at: Vector2, last: bool, roof_colour: Color) -> void:
+	_front_drawer.paint(self, ROOF, at, roof_colour)
+	var past := _reach_under_the_notches()
+	if last and past > 0.0:
+		_front_drawer.paint_top(self, ROOF, at - Vector2(0.0, past), past, roof_colour)
 
 ## Column `col`'s roof over the sidewalk behind the building, on from its top cell, which is at `at` and has
 ## the lips `edges`: the north lip at the end of the reach, and a side lip where the cell has one or the
@@ -1806,7 +1938,8 @@ func sheet_places() -> Array[SheetPlace]:
 		_build_windows()
 	var over_boards: Array[SheetPlace] = []
 	var pipes := _pipe_ends()
-	var bare_from := CityKit.BESIDE_A_PIPE if pipes.has(false) else 0.0
+	var corners := CityKit.HALF_BAY * 0.5 if _stone != null and _stone.has_corner_stones() else 0.0
+	var bare_from := maxf(corners, CityKit.BESIDE_A_PIPE if pipes.has(false) else 0.0)
 	var bay := 0
 	while bay < bays():
 		var here := _ground_floor_part(bay)
@@ -1831,7 +1964,7 @@ func sheet_places() -> Array[SheetPlace]:
 	var end := _footprint.x
 	if _is_covered(columns() - 1) or _is_partly_covered(columns() - 1) or _is_at_an_alley(columns() - 1):
 		end = _grid.width_of(bays())
-	_sheets_along(bare_from, end - (CityKit.BESIDE_A_PIPE if pipes.has(true) else 0.0), result)
+	_sheets_along(bare_from, end - maxf(corners, CityKit.BESIDE_A_PIPE if pipes.has(true) else 0.0), result)
 	for place in over_boards:
 		if not result.any(func(other: SheetPlace) -> bool: return other.column() == place.column()):
 			result.append(place)
@@ -1880,11 +2013,14 @@ static func _evenly_apart(middles: Array[float]) -> Array[float]:
 ## the rest of a shop or a portico, and a bay behind another house's roof.
 func _ground_floor_part(bay: int) -> CityKit.Part:
 	if _draws_window_at(0, bay):
+		var round_it := _stone.surround_at(Vector2i(bay, 0)) if _stone != null else null
+		if round_it != null:
+			return round_it
 		return CityKit.window(_window_look(bay, 0), true, _deal.cage())
 	if bay == _drawn_door_bay():
 		return _door()
-	if _portico_is_drawn() and bay == _civic_entrance_bays()[0]:
-		return CityKit.portico()
+	if _stone != null and bay == _civic_entrance_bays()[0]:
+		return _stone.way_in(false)
 	if bay % _grid.shop_bays() == 0 and _shop_is_drawn(bay):
 		return _shop_at(bay)
 	return null
@@ -1962,6 +2098,10 @@ func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 	var broken := 1.0 if _condition == Condition.BOARDED \
 			else 0.0 if _is_home_building else Tuning.degradation_for(_day) * _BROKEN_WINDOW_SHARE
 	if wear < broken:
+		# Boards are wider than the opening: none are nailed before heavy stone or beside a corner's.
+		var cell := Vector2i(bay, level)
+		if _stone != null and (_stone.is_in_stone(cell) or _stone.is_beside_corner_stones(cell)):
+			return CityKit.WindowLook.BROKEN
 		return CityKit.WindowLook.BOARDED if wear < broken * _BOARDED_OF_BROKEN else CityKit.WindowLook.BROKEN
 	return _deal.look_at(Vector2i(bay, level), _lit(index))
 

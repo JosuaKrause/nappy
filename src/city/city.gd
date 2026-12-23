@@ -208,6 +208,8 @@ var _park_pictures := {}
 var _closure_nodes: Array[Node] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
+## What moves behind their windows, null in a city with no house.
+var _room_runner: RoomRunner = null
 ## The run the city stands in, handed in rather than reached for through a global: what is
 ## pasted on the walls (`posters`), the scars and block arcs a lost day gives back
 ## (`attempt_spend`), whether the pram carries the package (`resistance`), and the seed and day
@@ -455,6 +457,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 ## released by its own `_exit_tree()`.
 func _exit_tree() -> void:
 	if _atlas != null:
+		if _room_runner != null:
+			_atlas.release(RoomMoves.ATLAS_GROUP)
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
 
@@ -934,7 +938,9 @@ func _spawn_buildings() -> void:
 	_share_courtyard_tint(buildings, courtyard_of)
 	for building in buildings:
 		building.reach_over_the_sidewalk(_roof_reach_over(building))
+	_dress_the_public_buildings(buildings)
 	_map.restore_edges(edges)
+	_let_rooms_move(buildings)
 	for i in buildings.size():
 		var building := buildings[i]
 		if not _recipe_shows_building(building.lot_rect()):
@@ -954,6 +960,20 @@ func _spawn_buildings() -> void:
 			stack.name = "StationStack%d" % at
 			building.stand_on_roof(stack, feet[at])
 			scenery.register(stack.residence())
+	if not _buildings.is_empty():
+		_atlas.acquire(RoomMoves.ATLAS_GROUP)
+		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()))
+		add_child(_room_runner)
+
+## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.
+func _let_rooms_move(buildings: Array[Building]) -> void:
+	var by_foot: Dictionary[Vector2i, Building] = {}
+	for building in buildings:
+		if _recipe_shows_building(building.lot_rect()):
+			by_foot[building.lot_rect().end] = building
+	for building in buildings:
+		var lot := building.lot_rect()
+		building.let_rooms_move(by_foot.get(Vector2i(lot.position.x, lot.end.y)))
 
 ## `Building.covered_ground_cols()` for `building` on `rect`: true at column `col` where any tile
 ## under it (`_tiles_under()`) directly south of `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is
@@ -1218,6 +1238,18 @@ func _courtyard_lot_of(rects: Array[Rect2i]) -> Array[int]:
 				break
 		result.append(found)
 	return result
+
+## Has every public building wear one of its seven fronts (`PublicFront`), no two alike to whoever stands before them.
+func _dress_the_public_buildings(buildings: Array[Building]) -> void:
+	var lots: Array[Rect2i] = []
+	var choices: Array[Array] = []
+	for building in buildings:
+		lots.append(building.lot_rect())
+		choices.append(building.looks_it_may_wear())
+	var looks := PublicFront.dealt(lots, choices, _map.city_seed())
+	for i in buildings.size():
+		if looks[i] >= 0:
+			buildings[i].wear(looks[i] as PublicFront.Look)
 
 ## Makes `building` the power station when `rect` is its mass: the door over the pavement
 ## `CityMap.power_station_door_tiles()` names, and the transformer yard over the other block — the hall is
