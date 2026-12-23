@@ -24,10 +24,12 @@ extends RefCounted
 ## asked of a director of its own: how often he is sited, how long the ask takes, and, for each time
 ## he is sited, whether one of `ARRIVALS` places she can stand on within the badge's reach, drawn
 ## anywhere in their tiles and not at their middles, has no way to bring him as far as her (`_comes()`); and of the
-## route he is sited on, whether it is cut before it is level with her (`sited short of her`) and whether the road of
-## the street she is on a sidewalk of lies between it and her (`sited over the road`).
+## route he is sited on, whether it is cut before it is level with her (`sited short of her`) and whether his place is
+## not on her side (`sited off her side`, and `sited down the road` of those; `merry_owl_off_her_side.gd` says which
+## places are).
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const OffHerSide := preload("res://tests/probes/merry_owl_off_her_side.gd")
 const THE_FINDINGS_SEED := 1147869818
 const INTERVAL := 2.0
 const STEP := 1.0 / 20.0
@@ -148,7 +150,7 @@ static func _drawn(instance: EventInstance) -> Rect2:
 func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 	for key: String in ["asked", "sited", "sited usec", "refused usec", "worst usec", "sited with a hole", "arrivals",
 			"no place", "stuck at his place", "cut before her view", "cut before her", "sited short of her",
-			"sited over the road"]:
+			"sited off her side", "sited down the road"]:
 		counts[key] = 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("merry-owl:asks:%d" % city_seed)
@@ -189,7 +191,9 @@ func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 		var path: PackedVector2Array = due[1]
 		var direction := (path[0] - path[1]).normalized()
 		counts["sited short of her"] += int((path[1] - her).dot(direction) > TRIMMED)
-		counts["sited over the road"] += int(_the_road_is_between(map, her, path[0], direction))
+		var where := OffHerSide.where_it_is(map, her, path[0], direction)
+		counts["sited off her side"] += int(where != OffHerSide.HERS)
+		counts["sited down the road"] += int(where == "down the road")
 		var hole := false
 		var tried := 0
 		while tried < ARRIVALS:
@@ -241,17 +245,3 @@ static func _comes(map: CityMap, navigator: Navigator, def: EventDef, her: Vecto
 			return "cut before her" if (route[1] - her).dot(direction) > TRIMMED else ""
 		ridden += 2.0
 	return "cut before her view"
-
-## Whether she stands on a sidewalk of a street running along `direction` and the whole of its road lies between her
-## column of it and that of `at`.
-static func _the_road_is_between(map: CityMap, her: Vector2, at: Vector2, direction: Vector2) -> bool:
-	var street := map.lattice().streets(absf(direction.y) > absf(direction.x))
-	var one := street.coordinate_at(her.x if street.runs_up() else her.y)
-	var other := street.coordinate_at(at.x if street.runs_up() else at.y)
-	var offset := street.offset_at(one)
-	if offset < 0 or street.is_road(offset):
-		return false
-	var roads := 0
-	for tile in range(mini(one, other) + 1, maxi(one, other)):
-		roads += int(street.is_road(street.offset_at(tile)))
-	return roads >= street.road()

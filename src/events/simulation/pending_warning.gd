@@ -129,15 +129,15 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## with that point — the carriageway of a cross street is ahead — further down her line, within
 ## `_further_tiles()`, never nearer. `Vector2.INF` where there is none.
 ##
-## **It crosses the road only where her own side has no ground for it**: an open place over the road from her
-## (`StreetSection.is_across_the_road()`) is kept aside while the search goes on down her own side, and is the place
-## only where her side had none at all, as far as the search reaches; so where a side street opens on her side alone he
-## comes down her sidewalk past it. Once a place on her side is passed over because it is taken or its way to her is
-## shut, none over the road is one. "Also biker should be on the same side of the road not the other side"
-## (PLAYTEST-34 4). **Over the road means from the side she was on when the badge went up**, `warned_at` (where she
-## stands, unless one is given), **and from the one she stands on**: having crossed, she sees him come down the sidewalk
-## she crossed to, and where that one is shut, down the one she left, where the badge said he would. On the carriageway
-## or off the street she stands on no side, and hers is the one she was on.
+## **It comes down her side of the road**, and only a place on her side is taken as soon as it is met
+## (`_is_on_her_side()`). Every other one, the carriageway and the far sidewalk alike, is kept aside while the search goes
+## on, further down her own side than the first of them, and is the place only where her side had no ground for it at
+## all, as far as the search reaches; so where a side street opens on her side alone he comes down her sidewalk past it.
+## Once her side has ground that is taken, or that he cannot ride to her from, there is no place and he waits. "Also
+## biker should be on the same side of the road not the other side" (PLAYTEST-34 4). **Her side is the sidewalk she was
+## on when the badge went up**, at `warned_at` (where she stands, unless one is given), **or the one she stands on**:
+## having crossed, she sees him come down the sidewalk she crossed to, and where that one is shut, down the one she
+## left, where the badge said he would.
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
 ## that said *from there* keeps saying it: she answers it by crossing the street or turning, and a
@@ -179,9 +179,6 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	var street := map.lattice().streets(absf(direction.y) > absf(direction.x))
 	var warned := _across_the_streets(street, warned_at)
 	var standing := _across_the_streets(street, her)
-	var offset := street.offset_at(standing)
-	if offset < 0 or street.is_road(offset):
-		standing = warned
 	# The lines down her street, by how far to her side each is, the nearest first. Each is looked at level with
 	# `ahead`, then further down until it shows ground of the row's, and is dropped there, taken or not: a place
 	# further down it comes back along the same way.
@@ -189,7 +186,7 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	for step in range(1, _lateral_tiles(map) + 1):
 		for side: float in [1.0, -1.0]:
 			lines.append(side * _tiles_on(grid, ahead, across * side, step))
-	var over := Vector2.INF
+	var aside := Vector2.INF
 	var her_side_is_shut := false
 	for further in _further_tiles(map) + 1:
 		var level := ahead + direction * _tiles_on(grid, ahead, direction, further)
@@ -199,17 +196,41 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 			if not _is_a_place(siting, asked, map, row, at):
 				i += 1
 				continue
-			var column := _across_the_streets(street, at)
-			if not (street.is_across_the_road(warned, column) and street.is_across_the_road(standing, column)):
+			if _is_on_her_side(map, street, warned, standing, at, her, direction):
 				if _comes_from(siting, asked, at, direction):
 					return at
 				her_side_is_shut = true
-			elif over == Vector2.INF and not her_side_is_shut and _comes_from(siting, asked, at, direction):
-				over = at
+			elif aside == Vector2.INF and not her_side_is_shut and _comes_from(siting, asked, at, direction):
+				aside = at
 			lines.remove_at(i)
 		if lines.is_empty():
 			break
-	return Vector2.INF if her_side_is_shut else over
+	return Vector2.INF if her_side_is_shut else aside
+
+## **Whether the place `at`, `direction` from her, is on her side**: on the sidewalk she was warned on or on the one she
+## stands on, `warned` and `standing` being her coordinates across the streets then and now; or in her street's road
+## where his way down to her runs over no carriageway, a square laid over the street being none. Where she was and is on
+## no street's sidewalk (a road, a square, a park, open ground) there are no sides, and every place is.
+static func _is_on_her_side(map: CityMap, street: StreetSection, warned: int, standing: int, at: Vector2,
+		her: Vector2, direction: Vector2) -> bool:
+	if not street.is_on_the_sidewalk_of(warned, warned) and not street.is_on_the_sidewalk_of(standing, standing):
+		return true
+	var column := _across_the_streets(street, at)
+	if street.is_on_the_sidewalk_of(warned, column) or street.is_on_the_sidewalk_of(standing, column):
+		return true
+	var offset := street.offset_at(column)
+	return offset >= 0 and street.is_road(offset) and not _runs_over_the_carriageway(map, at, her, direction)
+
+## Whether the way from the place `at`, `direction` from her, back to level with her has road or crosswalk under it,
+## looked at every half tile.
+static func _runs_over_the_carriageway(map: CityMap, at: Vector2, her: Vector2, direction: Vector2) -> bool:
+	var length := maxf((at - her).dot(direction), 0.0)
+	var walked := 0.0
+	while walked < length:
+		if map.is_carriageway(map.world_to_tile(at - direction * walked)):
+			return true
+		walked += Tuning.TILE_SIZE * 0.5
+	return map.is_carriageway(map.world_to_tile(at - direction * length))
 
 ## The coordinate across the streets `street` is a section of that the place `at` lies in.
 static func _across_the_streets(street: StreetSection, at: Vector2) -> int:
