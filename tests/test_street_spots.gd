@@ -17,7 +17,7 @@ const RELAY := Fixture.Kind.RELAY_BOX
 const STAND := Fixture.Kind.BIKE_STAND
 
 func run(t: TestRunner) -> void:
-	for lattice: StreetLattice in [Lattices.game(), Lattices.asked_for({"block": "10x12"})]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.asked_for({"block": "10x14"})]:
 		for seed_value in SEEDS:
 			var map := CityGenerator.generate(seed_value, lattice)
 			map.lay_fixtures(_every_kind())

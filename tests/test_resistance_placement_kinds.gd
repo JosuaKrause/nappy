@@ -1010,7 +1010,7 @@ func _test_day_ten_sends_her_to_the_neighbor_walking_home(t: TestRunner) -> void
 				"home, to her own door")
 		var length := 0.0
 		for i in range(1, neighbor.walks().size()):
-			length += neighbor.walks()[i - 1].distance_to(neighbor.walks()[i])
+			length += _city.map().ground_rule().travel().length(neighbor.walks()[i] - neighbor.walks()[i - 1])
 		var seconds := length / neighbor.row().speed()
 		t.check(absf(seconds - ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS)
 				<= (ResistanceDirector.NEIGHBOR_WALK_BAND_TILES + 2) * Tuning.TILE_SIZE

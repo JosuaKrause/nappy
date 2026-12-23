@@ -523,13 +523,13 @@ func _test_heat_installs_the_heated_row(t: TestRunner) -> void:
 	var baby: Baby = player.get_node("Baby")
 	var installed := {}
 	for heat: Variant in [null, EventDef.HEAT_INVESTIGATES_LEVEL]:
-		var entry := {"name": "car", "row": "police_patrol", "at": [6182, 4992]}
+		var entry := {"name": "car", "row": "police_patrol", "at": [6182, 5504]}
 		if heat != null:
 			entry["heat"] = heat
 		var runtime := SceneRecipeRuntime.new()
 		runtime.configure(Shipped.rows(),
 				{"data": {"setup": {"day": own_run.header().day(), "events": [entry],
-				"player": {"at": [6308, 4666]}}}, "manifest": {}, "anchors": {}, "map": city.map()},
+				"player": {"at": [6308, 5178]}}}, "manifest": {}, "anchors": {}, "map": city.map()},
 				_recipe_config(false), own_run)
 		var errors := runtime.install(RunCity.world_of(city, player, baby),
 				DaySpec.for_day(own_run.header().day(), Tuning.DAY_LENGTH_SECONDS))
@@ -591,7 +591,7 @@ func _test_the_per_day_cap_binds_only_a_row_no_unit_draws(t: TestRunner) -> void
 		var runtime := SceneRecipeRuntime.new()
 		runtime.configure(Shipped.rows(),
 				{"data": {"setup": {"day": own_run.header().day(), "events": entries,
-				"player": {"at": [4624, 3728]}}}, "manifest": {}, "anchors": {},
+				"player": {"at": [4624, 4112]}}}, "manifest": {}, "anchors": {},
 				"map": city.map()}, _recipe_config(false), own_run)
 		var errors := runtime.install(RunCity.world_of(city, player, baby),
 				DaySpec.for_day(own_run.header().day(), Tuning.DAY_LENGTH_SECONDS))
@@ -713,9 +713,9 @@ func _recipe_config(scripted: bool, manifest_path := "") -> RunConfig:
 ## the day-7 and day-10 scenes start at, and the one the day-10 scene pins its neighbor's start near
 ## home with: a sidewalk a block from her door, nowhere near the walk the day draws a start from.
 const CONTEXT := 1917501
-const MOUTH := Vector2i(115, 79)
-const MARK := Vector2i(115, 78)
-const NEAR_HOME := Vector2i(75, 96)
+const MOUTH := Vector2i(115, 89)
+const MARK := Vector2i(115, 88)
+const NEAR_HOME := Vector2i(75, 108)
 
 ## A task scene installed and begun as `main` begins one: the context city on `day`, in a run of its
 ## own with the recipes' seed, a real director handed to the runtime's `install()` as the day director
@@ -750,7 +750,7 @@ func _task_scene(t: TestRunner, day: int, task: Dictionary) -> TaskScene:
 	var mark := map.tile_to_world(MARK)
 	var pinned := {"mark": [mark.x, mark.y]}
 	if task.get("neighbor", false):
-		mark = map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 166)))
+		mark = map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 186)))
 		var near := map.tile_to_world(NEAR_HOME)
 		pinned = {"mark": [mark.x, mark.y], "neighbor": [near.x, near.y]}
 	var start := map.tile_to_world(MOUTH)
