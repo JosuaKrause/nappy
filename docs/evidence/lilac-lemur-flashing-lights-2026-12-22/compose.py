@@ -140,7 +140,9 @@ def drawn_truck(after=SHORT):
         return whole
 
     return Vehicle(
-        truck_rows(after), cached(body), cached(lambda way, lamp: raster(f"fire_engine{views[way][0]}_lamp_{lamp}", views[way][1]))
+        truck_rows(after),
+        cached(body),
+        cached(lambda way, lamp: raster(f"fire_engine{views[way][0]}_lamp_{lamp}", views[way][1])),
     )
 
 
@@ -276,7 +278,11 @@ def police_sheets(renders, cuts):
         clip(f"police-car-fade-{name}-true-speed.webp", scene(both), 7.0, 0.05)
         clip(f"police-car-fade-{name}-quarter-speed.webp", scene(both), 2.0, 0.05, 4)
     halves = [
-        (f"In the game today, 4 times as large: the fade in steps of {what} seconds", police(renders, cuts, "1.00", after), 4)
+        (
+            f"In the game today, 4 times as large: the fade in steps of {what} seconds",
+            police(renders, cuts, "1.00", after),
+            4,
+        )
         for what, after in (("0.05", FADE), ("0.1", COARSE))
     ]
     clip("police-car-fade-steps.webp", scene(halves), 7.0, 0.05)
@@ -302,9 +308,12 @@ def truck_sheets(renders, cuts):
         bands.append((f"The truck in the game today, 6 times as large: {what}", trucks(small, seconds, 6)))
     keep(stacked(bands), "fire-truck-lamps.png")
 
-    ways, turns = ("south", "south-east", "north-west"), "3 2 4 1".split()
+    ways, turns = ("south", "south-east", "north-west"), ["3", "2", "4", "1"]
     rounds = [
-        (f"A round of four turns, 0.125 seconds each, 5 times as large: {what}", steps(vehicle, ways, 0.125, 4, 5, turns))
+        (
+            f"A round of four turns, 0.125 seconds each, 5 times as large: {what}",
+            steps(vehicle, ways, 0.125, 4, 5, turns),
+        )
         for what, vehicle in (("A, the short glow", small), ("B, the long fade", faded))
     ]
     keep(stacked(rounds), "fire-truck-turns.png")
@@ -312,9 +321,15 @@ def truck_sheets(renders, cuts):
     def scene(seconds):
         return stacked(
             [
-                ("The truck in the game today, 5 times as large: A, the two lamps before it glow", trucks(small, seconds, 5)),
+                (
+                    "The truck in the game today, 5 times as large: A, the two lamps before it glow",
+                    trucks(small, seconds, 5),
+                ),
                 ("B, each fades until it comes on again, as on the police car", trucks(faded, seconds, 5)),
-                ("As large as on the screen: A, and B", beside([trucks(v, seconds, 2) for v in (small, faded)], 1, 12, PAPER)),
+                (
+                    "As large as on the screen: A, and B",
+                    beside([trucks(v, seconds, 2) for v in (small, faded)], 1, 12, PAPER),
+                ),
             ]
         )
 

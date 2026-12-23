@@ -47,7 +47,8 @@ After `toy-fire-truck-front-corner-01.jpg`, `toy-fire-truck-front-01.jpg` and `f
   end, and a clear lamp in the middle. It is where the block was and as large.
 - **The smaller lamps**: five amber ones on the front edge of the cab's roof, a red one on each side of the grille, and a red one on
   each rear corner of the box. The lamps in the bumper, at the corners and at the tail were there before.
-- The truck's own pictures are in `../brisk-toad-a-larger-fire-truck-2026-12-21/`, which its install reads.
+- The truck's own pictures of this try are in `../brisk-toad-a-larger-fire-truck-2026-12-21/` at the revision below and not in that folder
+  today, which has the truck with its plain red block.
 
 ## Dark and shining
 
@@ -87,7 +88,7 @@ through `refs/pull/2678/head`. Blender 5.2.5 LTS, with no window. From the root 
 
 ```sh
 tools/render-models.sh police-car                                           # the police car in the game
-docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21/render.sh DIR/truck  # the fire truck's pictures
+docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21/render.sh DIR/truck  # the fire truck's pictures, at that revision
 here=docs/evidence/lilac-lemur-siren-lights-after-the-photos-2026-12-22
 $here/render.sh DIR/lights
 uv run python $here/compose.py --renders DIR/lights

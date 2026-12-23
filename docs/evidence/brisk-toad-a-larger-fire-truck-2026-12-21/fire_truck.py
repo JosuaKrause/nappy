@@ -19,7 +19,6 @@ import argparse
 import itertools
 import json
 import math
-import os
 import sys
 import types
 from pathlib import Path
@@ -46,17 +45,6 @@ old = script("brisk-toad-fire-truck-real-2026-12-14", "fire_truck", "approved_tr
 van, car = mail.van, mail.car
 piece, prism, flat, rod, turned = mail.piece, mail.prism, mail.flat, old.rod, old.turned
 METRE, LEFT, RIGHT = 25.0, 1.0, -1.0
-# The lamps that are on, from the environment as for the police car (`police_car.py`): the ones of the two rows on the
-# cab's front corners by their number, counted as one looks at the truck's front from left to right, `m_left` and
-# `m_right` in the middle, `front_left` and `front_right` over the headlamps, `rear_red` and `rear_blue` at the back,
-# each the lamps of both sides, or none. The ones that shine are laid over
-# the truck (`lilac-lemur-flashing-lights-2026-12-22`). `SIDE_LAMPS` is how many a row has, two or, as on a
-# real one, four.
-SHINING, SIDES = van.police.SHINING, {LEFT: "left", RIGHT: "right"}
-SIDE_LAMPS = int(os.environ.get("SIDE_LAMPS", "2"))
-LENS = van.police.LENSES["red"]
-# The glass of the lamps at the back while they are dark, which is of the color they shine in.
-van.police.LENSES |= {"red glass": LENS, "blue glass": (("2a4a94", "8aa6dc"),) * 2}
 
 # Its measures. The cab's face is behind the bumper, and the box's end before the step at the tail.
 NOSE, TAIL, HALF, SILL = 92.5, -92.5, 28.0, 11.0
@@ -73,7 +61,7 @@ WINDOWS = ((67.4, 81.4), (40.2, 61.4), (18.0, 33.2))  # the front door's, the on
 LADDER = types.SimpleNamespace(foot=73.6, half=11.0, tall=9.4, inward=1.5, up=0.4, heel=-88.0, tip=69.6, bars=10)
 STAND = (-50.0, -78.0)  # the gray box the ladder lies on
 
-RED, DARK_RED, WHITE, LAMP = old.RED, old.DARK_RED, old.WHITE, LENS[False][0]
+RED, DARK_RED, WHITE, LAMP = old.RED, old.DARK_RED, old.WHITE, old.LAMPS["red"]
 AMBER, STRIPE, SILVER, SEAM, CHROME = old.AMBER, old.STRIPE, old.SILVER, old.SEAM, old.CHROME
 BLACK, STEEL, HOUSING, LINE = mail.BLACK, mail.STEEL, old.HOUSING, car.LINE_INSIDE
 SPOKE, RIM, GAP = "73767e", "4f4d56", "131117"  # the muted wheel of busy-koala
@@ -254,64 +242,13 @@ def front(root):
         rod("bumper_hose", (x, -11.0, 18.4), (x, 11.0, 18.4), 1.1, yellow, root)
 
 
-def corner_lamps(root, side):
-    """The row of lamps on a front corner of the cab's roof, on a black foot and set at an angle, its inner end ahead
-    and its outer end farther back: red at the outer end, and white and red by turns inward."""
-    (x_in, y_in), (x_out, y_out) = (80.0, 13.0), (66.4, 24.8)
-    middle, half = ((x_in + x_out) / 2.0, side * (y_in + y_out) / 2.0), math.dist((x_in, y_in), (x_out, y_out)) / 2.0
-    turn = math.atan2(side * (y_in - y_out), x_in - x_out)
-
-    def ring(along, long, wide, corner, z):
-        """A flat ring `along` the row from its middle, toward its inner end."""
-        return [
-            (middle[0] + (x + along) * math.cos(turn) - y * math.sin(turn),
-             middle[1] + (x + along) * math.sin(turn) + y * math.cos(turn), z)
-            for x, y, z in car.plan(long, -long, wide, corner, z)
-        ]  # fmt: skip
-
-    foot, top = ROOF - 0.2, ROOF + 1.2
-    skin = [ring(0.0, half + 0.5, 3.5, 1.2, z) for z in (foot, top)]
-    van.unlined(car.loft("lamp_foot", skin, car.material("lamp_tray", BLACK), root))
-    step = 2.0 * half / SIDE_LAMPS
-    long = step / 2.0 - 0.3
-    for place in range(SIDE_LAMPS):  # from the outer end inward
-        number = place + 1 if side == RIGHT else 2 * SIDE_LAMPS - place
-        on = str(number) in SHINING
-        glass, light = van.police.LENSES["white" if place % 2 else "red"][on]
-        along = -half + step * (place + 0.5)
-        skin = [ring(along, long, 3.0, 0.9, top), ring(along, long - 0.4, 2.7, 0.9, top + 3.2),
-                ring(along, long - 0.9, 1.7, 0.7, top + 4.4)]  # fmt: skip
-        van.unlined(car.loft("lamp_glass", skin, car.material(f"lamp_{number}", glass, flat=on), root))
-        wide = 1.2 if on else 0.6
-        skin = [ring(along, long - 1.1, wide, 0.4, z) for z in (top + 4.4, top + 4.6)]
-        van.unlined(car.loft("lamp_glint", skin, car.material(f"lamp_glint_{number}", light, flat=True), root))
-
-
-def lamps(root):
-    """The lamps: a row on each front corner of the cab's roof, two red ones side by side at the middle of its front
-    edge, a red one over the headlamps on each side of the face, and on each rear corner of the box a red one at the outside
-    and a blue one beside it."""
-    for side in (LEFT, RIGHT):
-        corner_lamps(root, side)
-        piece("lamp_foot", (74.6, side * 3.7 - 3.3, ROOF - 0.2), (81.0, side * 3.7 + 3.3, ROOF + 1.0), BLACK, root)
-        on = f"m_{SIDES[side]}" in SHINING
-        van.police.lens(f"lamp_m_{SIDES[side]}", "red", (77.8, side * 3.7, ROOF + 1.0), (2.7, 2.7), 4.2, root, 2.2, on)
-        on = f"front_{SIDES[side]}" in SHINING
-        glass, light = LENS[on]
-        mail.lamp("front_lamp", FACE + 0.4, 1.0, side * 18.6, 31.4, 2.4, glass, root, STEEL)
-        if on:
-            mail.lamp("front_light", FACE + 0.9, 1.0, side * 18.6, 31.4, 1.5, light, root)
-        near, far = sorted((side * 17.0, side * 27.6))
-        piece("rear_foot", (END + 0.6, near, BOX - 0.4), (END + 6.2, far, BOX + 1.2), BLACK, root)
-        for colour, across in (("red", 24.9), ("blue", 19.7)):
-            on, spot = f"rear_{colour}" in SHINING, (END + 3.4, side * across, BOX + 1.2)
-            van.police.lens(f"rear_{colour}", colour if on else f"{colour} glass", spot, (2.6, 2.4), 4.0, root, 1.0, on)
-
-
 def roof(root):
-    """The raised part beside the ladder over the rear seats, and on it a mat and a
+    """The bar of lights across the front, the raised part beside the ladder over the rear seats, and on it a mat and a
     round fan in a low box on each side; a lamp stands on each rear corner."""
     white, chrome, mat = car.material("roof_white", WHITE), car.material("mast", CHROME), flat(old.MAT)
+    piece("lamp_foot", (71.0, -24.0, ROOF), (82.0, 24.0, ROOF + 1.2), BLACK, root)
+    red = car.material("lamp_bar", LAMP)
+    car.box("lamp_bar", (71.8, -23.4, ROOF + 1.2), (81.2, 23.4, ROOF + 6.4), red, root, lined=False)
     for side in (LEFT, RIGHT):
         corners = [
             [(18.0 + inset, side * 12.0, z), (62.0 - inset, side * 12.0, z), (62.0 - inset, side * (25.4 - inset), z),
@@ -525,7 +462,7 @@ def build(manned=False, step=0):
     arches(root, skins)
     for skin in skins:
         mail.settled(skin)
-    for part in (glass, inside, doors, front, roof, lamps, panel, stripes, bed, ladder):
+    for part in (glass, inside, doors, front, roof, panel, stripes, bed, ladder):
         part(root)
     if manned:
         crew(root)
@@ -561,7 +498,7 @@ def measures():
         "wide over its mirrors": span(1),
         "high": round(reach(2)[1], 1),
         "high, its cab's roof": ROOF,
-        "high, the lamps on its cab": round(reach(2, ("lamp_glass",))[1], 1),
+        "high, its bar of lights": round(reach(2, ("lamp_bar",))[1], 1),
         "from the front axle to the middle of the rear ones": AXLES[0] - (AXLES[1] + AXLES[2]) / 2,
         "from that middle to the nose, and to the tail": [NOSE - sum(AXLES[1:]) / 2, sum(AXLES[1:]) / 2 - TAIL],
         "the crew's door, wide and high": [round(b - a, 1) for a, b in (CREW_DOOR, DOOR_UP)],
@@ -592,7 +529,7 @@ def main():
 
     press = mail.sized()
     car.set_up = mail.lined(car.set_up)
-    van.police.long_shadows = lambda out: {} if SHINING else press.shadows(van.police, made, ways, out)
+    van.police.long_shadows = lambda out: press.shadows(van.police, made, ways, out)
     van.render("fire_truck", made, canvases, options)
     (options.out / "measures.json").write_text(json.dumps(measures(), indent=1) + "\n", encoding="utf-8")
 
