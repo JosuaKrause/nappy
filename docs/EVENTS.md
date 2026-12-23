@@ -856,12 +856,12 @@ on the sidewalk".)* Each kind of row has its own ground:
   closed street or a man with a leaf blower, nor on a line that passes her view by, and takes the next such
   place where the nearest is not one; what closes the way behind her is not asked. **And it is on her side of
   the road**: only a place on her side is taken as soon as it is met, on the sidewalk she stands on
-  (`StreetSection.is_on_the_sidewalk_of()`), or in her street's road where his way down
+  (`StreetSection.is_on_the_sidewalk_of()`; the nearer one where she has stepped into the road), or in her street's road where his way down
   to her is paved, a square laid over the street being no carriageway. Every other place, the carriageway and the far
   sidewalk alike, is kept aside while the search goes on down her side, past a side street that opens on her side
   alone, and is the place only where her side has no ground for it at all as far as the search reaches (two streets'
   widths further on). Once her side has ground that is taken or that it cannot ride to her from, there is no place.
-  Only where she is on no street's sidewalk (a road, a square, a park, open ground) are there no sides, and
+  Only where she is in no street (a square, a park, open ground) are there no sides, and
   nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.

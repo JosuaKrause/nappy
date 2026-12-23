@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_test_nobody_comes_where_the_line_is_shut_under_the_badge(t)
 	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
 	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
+	_test_from_the_road_he_is_on_the_nearer_sidewalk(t)
 	_test_it_passes_a_side_street_on_her_side(t)
 	_test_it_does_not_ride_the_road_to_her_where_her_side_is_shut(t)
 	_test_it_is_moved_over_a_square_laid_on_the_street(t)
@@ -294,6 +295,25 @@ func _test_it_crosses_the_road_only_where_her_side_has_no_ground(t: TestRunner) 
 			t.check(not street.is_on_the_sidewalk_of(here.x if vertical else here.y, there)
 					and not street.is_road(street.offset_at(there)),
 					"with no sidewalk ahead on her side he comes down the one over the road (%s)" % over)
+
+## **She has stepped off her sidewalk into the road, past what stands across it: he is still on that side** (PLAYTEST-34
+## 4), and with a body in each of its lanes on his way he waits rather than comes down the other one, for good, since his
+## sidewalk is kept from his badge on.
+func _test_from_the_road_he_is_on_the_nearer_sidewalk(t: TestRunner) -> void:
+	var map := _crossing()
+	var row := Shipped.rows().by_id("cyclist")
+	var street := map.lattice().up()
+	for low: bool in [true, false]:
+		var lanes: Array = [0, 1] if low else [street.width() - 1, street.width() - 2]
+		var her := map.tile_to_world(Vector2i(street.start_of(1)
+				+ (street.road_start() if low else street.road_end() - 1), 6))
+		var place := PendingWarning.down_her_line(map, row, her, Vector2.DOWN)
+		t.check(place != Vector2.INF and lanes.has(map.world_to_tile(place).x - street.start_of(1)),
+				"from the road beside it he comes down the nearer sidewalk (%s)" % place)
+		map.obstruct_tiles(1, [Vector2i(street.start_of(1) + int(lanes[0]), 8), Vector2i(street.start_of(1) + int(lanes[1]), 8)])
+		t.check(PendingWarning.down_her_line(map, row, her, Vector2.DOWN) == Vector2.INF,
+				"and with that one shut he does not come down the other")
+		map.release_obstruction(1)
 
 ## **A side street on her side alone does not put him over the road**: her sidewalk is road for two tiles at the place,
 ## and the one over the road is open level with them, but he comes down hers past them; with a body in each of its lanes

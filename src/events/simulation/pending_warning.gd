@@ -210,15 +210,20 @@ static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: 
 static func _siting_in_sight(map: CityMap, in_view: VisibleView) -> SpawnSiting:
 	return SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return in_view)
 
-## **Whether the place `at`, `direction` from her, is on her side**: on the sidewalk she stands on; or in her street's road
-## where his way down to her runs over no carriageway, a square laid over the street being none. Where she is on
-## no street's sidewalk (a road, a square, a park, open ground) there are no sides, and every place is.
+## **Whether the place `at`, `direction` from her, is on her side**: on the sidewalk she stands on, or from her street's
+## road the nearer one, since she has mostly stepped off it for a moment, past what stands on it; or in that road
+## where his way down to her runs over no carriageway, a square laid over the street being none. Where she is in
+## no street (a square, a park, open ground) there are no sides, and every place is.
 static func _is_on_her_side(map: CityMap, street: StreetSection, at: Vector2, her: Vector2, direction: Vector2) -> bool:
-	var standing := _across_the_streets(street, her)
-	if not street.is_on_the_sidewalk_of(standing, standing):
+	var across := her.x if street.runs_up() else her.y
+	var hers := street.coordinate_at(across)
+	if street.offset_at(hers) < 0:
 		return true
-	var column := _across_the_streets(street, at)
-	if street.is_on_the_sidewalk_of(standing, column):
+	if street.is_road(street.offset_at(hers)):
+		var index := street.index_at(hers)
+		hers = street.start_of(index) if across < street.middle_px(index) else street.end_of(index) - 1
+	var column := street.coordinate_at(at.x if street.runs_up() else at.y)
+	if street.is_on_the_sidewalk_of(hers, column):
 		return true
 	var offset := street.offset_at(column)
 	return offset >= 0 and street.is_road(offset) and not _runs_over_the_carriageway(map, at, her, direction)
@@ -233,10 +238,6 @@ static func _runs_over_the_carriageway(map: CityMap, at: Vector2, her: Vector2, 
 			return true
 		walked += Tuning.TILE_SIZE * 0.5
 	return map.is_carriageway(map.world_to_tile(at - direction * length))
-
-## The coordinate across the streets `street` is a section of that the place `at` lies in.
-static func _across_the_streets(street: StreetSection, at: Vector2) -> int:
-	return street.coordinate_at(at.x if street.runs_up() else at.y)
 
 ## Whether the place `at`, `direction` from her, is open to the row and its way back to her is, and, for a row warned of
 ## first, whether its line holds while the badge is up.
