@@ -30,6 +30,7 @@ const CLOUDS: Dictionary[Vector2, Array] = {
 class _Edge extends DangerEdge:
 	var rows: Array[EventDef] = []
 
+	## Overrides DangerEdge._draw.
 	func _draw() -> void:
 		var to_screen := get_viewport().get_canvas_transform()
 		var middle := to_screen.affine_inverse() * (size * 0.5)
