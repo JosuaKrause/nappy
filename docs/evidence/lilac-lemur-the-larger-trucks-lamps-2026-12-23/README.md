@@ -14,9 +14,10 @@ clips are put together from the rendered pictures and not captured from a run: t
 |---|---|
 | `larger-truck-whole-true-speed.webp`, `larger-truck-whole-quarter-speed.webp` | A, four lamps on each side, over B, two, beside her, as large as on the screen (two pixels for one of the game) |
 | `larger-truck-close-true-speed.webp`, `larger-truck-close-quarter-speed.webp` | The same lamps twice as large |
+| `models/1.00/fire_truck/` | Every shining lamp of the truck with four on each side, in each of the eight ways it shows in: `fire_truck_<way>_<lamp>.png`, laid over the pictures of `../brisk-toad-a-larger-fire-truck-2026-12-21/models/`, 4 pixels wider on either side and higher, with the same middle and bottom row |
 | `render.sh`, `clips.py` | What makes them |
 
-Footprint: 7 files.
+Footprint: 113 files.
 
 ## How they flash
 
@@ -25,6 +26,8 @@ Footprint: 7 files.
   inside outward, then the red ones), so each comes on 2.5 times a second.
 - **A lamp glows after its turn** at 40 in 100 for one turn and at 15 for another.
 - **By turns, 0.3 seconds each**: the two in the middle, the two over the headlights, and at the back both red ones, then both blue ones.
+- **As pictures** the lamps are 106, 71.6 KiB on a page of the game. The two pairs at the back take the most, since both sides are in one picture: a
+  picture for each side would be smaller.
 - Everything changes on a whole tenth of a second, so every picture of a clip lasts equally long, 0.1 seconds, or 0.4 at a quarter of the speed.
 
 ## Make it again
@@ -34,8 +37,9 @@ window. From the root of the repository with its `docs/evidence` whole, `DIR` a 
 
 ```sh
 here=docs/evidence/lilac-lemur-the-larger-trucks-lamps-2026-12-23
-$here/render.sh DIR south-east south north-west
+$here/render.sh DIR            # an hour and a half; the clips need south-east, south and north-west alone
 uv run --with numpy --with pillow python $here/clips.py --renders DIR/renders --cuts DIR/cuts
+mkdir -p $here/models/1.00/fire_truck && cp DIR/cuts/4/fire_truck_*.png $here/models/1.00/fire_truck/
 ```
 
 `cut_lamps.py` and `compose.py`, which cut the lamps out and lay them over the truck, are those of `../lilac-lemur-flashing-lights-2026-12-22/`.
