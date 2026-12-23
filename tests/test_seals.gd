@@ -665,7 +665,7 @@ func _stands_on(map: CityMap, segment: StreetNetwork.Segment, bodies: Array[Even
 ## Whether any of `bodies` has its disc over the main road's carriageway.
 func _covers_the_main_road(map: CityMap, bodies: Array[EventPlan]) -> bool:
 	for body in bodies:
-		if map.main_road_covered_by(body.body_at(), body.blocking_radius()):
+		if map.main_road_has_any_of(body.shut_ground().tiles_within(map.grid())):
 			return true
 	return false
 
@@ -1245,7 +1245,7 @@ func _test_squeezing_past_a_crash_costs_more_than_half_the_meter(t: TestRunner) 
 func _middle_of_an_open_street(map: CityMap, across: bool) -> Vector2:
 	for segment in map.street_network().segments():
 		if segment.horizontal == across and map.has_street(segment.key()) \
-				and not map.main_road_covered_by(map.tile_rect_to_world(segment.tile_rect()).get_center(), 1.0):
+				and not map.main_road_has_any_of(ShutGround.disc(map.tile_rect_to_world(segment.tile_rect()).get_center(), 1.0).tiles_within(map.grid())):
 			return map.tile_rect_to_world(segment.tile_rect()).get_center()
 	return Vector2.INF
 

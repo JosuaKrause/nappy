@@ -70,7 +70,7 @@ const HELD_CONTACT_GROUND: Array[Rule] = [Rule.GROUND_EVEN_IF_HELD, Rule.OPEN_TO
 ## `SealPlanner.place_hard_on()`), so a line through a door or the wall passes through one of
 ## them wherever it crosses. A body is the disc of its reach, but one that spans the road (the
 ## wall's road barrier, a door's boom) is its own shape, as the day's rules read it
-## (`EventScheduler.discs_of()`): a disc of its reach would stand half its road along the street, so
+## (`EventScheduler.ground_of()`): a disc of its reach would stand half its road along the street, so
 ## on a wide road she would stand inside it before the body stops her.
 class Region:
 	extends RefCounted
@@ -88,17 +88,17 @@ class Region:
 		_bodies = bodies
 		walled_alleys = walled
 
-	## **The region with its bodies laid as discs on `map`**, once (`EventScheduler.discs_of()`, each where it was
+	## **The region with its bodies laid as discs on `map`**, once (`EventScheduler.ground_of()`, each where it was
 	## placed, `EventPlan.placed_at()`): itself, its discs added to any written in already. Without a map a body that
 	## spans the road has no street to be read on, and is the disc of its reach. **The first lay is the only one**: it
 	## hands its bodies over, so whatever map asks first decides how a region that is handed out again (`DayStreets`
 	## keeps the day's) is laid. The game asks only from `SpawnSiting._region_today()`, always with the siting's map.
 	func laid_on(map: WorldMap) -> Region:
 		for body in _bodies:
-			var discs: Array[Vector3] = [Vector3(body.placed_at().x, body.placed_at().y, body.obstructs_within())]
+			var ground := ShutGround.disc(body.placed_at(), body.obstructs_within())
 			if map != null:
-				discs = EventScheduler.discs_of(map, body, body.placed_at(), body.obstructs_within())
-			for disc in discs:
+				ground = EventScheduler.ground_of(map, body, body.placed_at(), body.obstructs_within())
+			for disc in ground.as_discs():
 				centres.append(Vector2(disc.x, disc.y))
 				radii.append(disc.z)
 		_bodies = []

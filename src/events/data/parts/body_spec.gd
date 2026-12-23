@@ -184,6 +184,8 @@ var _solid := false
 ## (`vehicle()`); null for every body that is the same on both. `_shape` is the one on a street running across, the
 ## longer, so whatever reads one reach for the row reads the wider.
 var _shape_up: GroundShape = null
+## The vehicles it may be drawn as (`vehicle()`), empty for every other body.
+var _vehicles: Array[StringName] = []
 ## The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
 ## (`BodyPiece`).
 var _pieces: Array[BodyPiece] = []
@@ -222,17 +224,24 @@ static func solid(shape: GroundShape) -> BodySpec:
 ## is parked along (`shape_on()`). `drawn_as` names every vehicle the row may be drawn as; the ground is the longest's
 ## and the widest's of them.
 static func vehicle(drawn_as: Array[StringName]) -> BodySpec:
+	return BodySpec.new()._on_the_ground_of(drawn_as)
+
+## The same body as `named` alone, one of the vehicles it may be (`vehicles()`).
+func as_the_vehicle(named: StringName) -> BodySpec:
+	return _copy()._on_the_ground_of([named])
+
+func _on_the_ground_of(drawn_as: Array[StringName]) -> BodySpec:
 	var across := Vector2.ZERO
 	var up := Vector2.ZERO
 	for name in drawn_as:
 		var ground := VehicleFootprint.of(name)
 		across = across.max(ground.shape(false).rect_half_extents())
 		up = up.max(ground.shape(true).rect_half_extents())
-	var spec := BodySpec.new()
-	spec._shape = GroundShape.rect(across)
-	spec._shape_up = GroundShape.rect(up)
-	spec._solid = true
-	return spec._made()
+	_vehicles = drawn_as
+	_shape = GroundShape.rect(across)
+	_shape_up = GroundShape.rect(up)
+	_solid = true
+	return _made()
 
 ## The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
 ## footprint) but its span: what a copy placed where the ground is another width does (a seal's hard
@@ -242,6 +251,7 @@ func reshaped(shape: GroundShape) -> BodySpec:
 	var spec := _copy()
 	spec._shape = shape
 	spec._shape_up = null
+	spec._vehicles = []
 	spec._span = Span.NONE
 	return spec._made()
 
@@ -382,6 +392,16 @@ func ground_shape() -> GroundShape:
 func is_a_vehicle() -> bool:
 	return _shape_up != null
 
+## The vehicles it may be drawn as, by the names of `VehicleFootprint`, one of them once it stands on a street
+## (`EventDef.on_the_street_at()`); empty for every body that is no vehicle's.
+func vehicles() -> Array[StringName]:
+	return _vehicles
+
+## How far its body reaches from its middle along its street, one running up the screen where `runs_up`: half its length
+## as seen for a vehicle, and all it reaches (`obstructs_within()`) for every other body.
+func half_along_its_street(runs_up: bool) -> float:
+	return shape_on(runs_up).rect_half_extents().x if is_a_vehicle() else obstructs_within()
+
 ## Its ground as seen on a street running up the screen where `runs_up`, and on one running across otherwise: the same
 ## shape on both for every body but a vehicle's.
 func shape_on(runs_up: bool) -> GroundShape:
@@ -497,6 +517,7 @@ func _copy() -> BodySpec:
 	var spec := BodySpec.new()
 	spec._shape = _shape
 	spec._shape_up = _shape_up
+	spec._vehicles = _vehicles
 	spec._solid = _solid
 	spec._pieces = _pieces
 	spec._solid_when = _solid_when

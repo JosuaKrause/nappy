@@ -25,6 +25,8 @@ var _line_version := 0
 ## Where its body stands (`body_at()`), worked out the first time it is asked after the plan's place
 ## changes: every reading of the plan's geometry asks it, the walk's ask of every plan among them.
 var _body_at := Vector2.INF
+## The ground its body keeps her off (`shut_ground()`), null until asked where it stands now.
+var _shut_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -263,6 +265,7 @@ func walks() -> PackedVector2Array:
 func stand_where(sited: EventPlan) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
+	_shut_ground = null
 	_position = sited._position
 	_fit_to_its_street()
 	_path = sited._path
@@ -274,6 +277,7 @@ func stand_where(sited: EventPlan) -> void:
 func came_at(at: Vector2) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
+	_shut_ground = null
 	_position = at
 	_fit_to_its_street()
 
@@ -282,6 +286,7 @@ func came_at(at: Vector2) -> void:
 ## Fitted from the row the plan was made with and never from the copy it holds, so a plan moved back to
 ## the street the row is for holds the row itself, and each width has its one copy in the row's cache.
 func _fit_to_its_street() -> void:
+	_shut_ground = null
 	if _declared:
 		_def = _declared.on_the_street_at(_position)
 
@@ -289,6 +294,7 @@ func _fit_to_its_street() -> void:
 ## lorry in and heads a parked van along its street, the region planner sets a door body's axis.
 func face(direction: Vector2) -> void:
 	_facing = direction
+	_shut_ground = null
 
 ## Gives it the role a judge decided (`StreetInvalidation.room()`), which is where it went.
 func give_role(given: GameEnums.BlockerRole) -> void:
@@ -322,6 +328,15 @@ func clearance(her_reach: float) -> float:
 	if _def.ends_the_day():
 		reach = maxf(reach, _def.lethal_reach())
 	return reach
+
+## **Whether `point` stands clear of it** for a figure `her_reach` across, whose clearance `reach` is (`clearance()`,
+## worked out once by a caller that asks of many points): past the whole of it, or, beside a parked vehicle, past what the
+## vehicle's rectangle and its field reach.
+func leaves_clear(point: Vector2, her_reach: float, reach: float) -> bool:
+	if point.distance_to(where_it_stands_now()) >= reach:
+		return true
+	return _def.body().is_a_vehicle() and not shut_ground().is_within(point, her_reach) \
+			and point.distance_to(body_at()) >= _def.field_reach()
 
 ## Where this event stands now: its instance's position while it is in the world, where it stands
 ## as placed otherwise (`body_at()`).
@@ -375,6 +390,23 @@ func obstructs() -> bool:
 ## where it holds its place (`EventDef.catch_shuts_within()`).
 func blocking_radius() -> float:
 	return maxf(_def.obstructs_within(), _def.catch_shuts_within())
+
+## **The ground it keeps her off where it stands**, what every rule that reads a body asks how far a point is from
+## (`ShutGround`): the rectangle a parked vehicle is solid on, and for every other body the disc it blocks the way with
+## (`blocking_radius()`) where its body stands (`body_at()`). Nothing for a plan with no place or no body.
+func shut_ground() -> ShutGround:
+	if _shut_ground == null:
+		if not is_placed():
+			return ShutGround.nothing()
+		_shut_ground = ShutGround.rect(BodyStance.of_parked(_def, _position, _facing).parked_ground()) \
+				if _def.body().is_a_vehicle() else ShutGround.disc(body_at(), blocking_radius())
+	return _shut_ground
+
+## Whether she cannot stand at `at` for its body, or for the route it walks.
+func keeps_her_off(at: Vector2) -> bool:
+	if _def.body().is_a_vehicle():
+		return shut_ground().is_within(at, Tuning.PLAYER_BODY_RADIUS)
+	return distance_from(at) < blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 
 ## How far round where it holds its place its catch shuts the ground
 ## (`EventDef.catch_shuts_within()`): what the walk ground holds her off for.
@@ -513,7 +545,7 @@ func denies(at: Vector2, reach: float) -> bool:
 			if at.distance_to(point) > reach:
 				return false
 		return true
-	return at.distance_to(body_at()) <= reach
+	return at.distance_to(body_at()) <= reach or _def.body().is_a_vehicle() and shut_ground().is_within(at, 0.0)
 
 ## **Whether this plan walks a beat**: its row paces (`RouteSpec.paces_a_beat()`) and a beat is
 ## laid, so what it denies is the ground the beat never leaves free (`denies()`), and the street it
@@ -528,6 +560,8 @@ func walks_a_beat() -> bool:
 func reach_touches(rect: Rect2, reach: float) -> bool:
 	var grown := rect.grow(reach)
 	if grown.has_point(body_at()):
+		return true
+	if _def.body().is_a_vehicle() and shut_ground().box(Tuning.PLAYER_BODY_RADIUS).intersects(rect, true):
 		return true
 	for point in _path:
 		if grown.has_point(point):
@@ -578,7 +612,8 @@ func reach_box(reach: float) -> Rect2:
 	var box := Rect2(body_at(), Vector2.ZERO)
 	for point in _path:
 		box = box.expand(point)
-	return box.grow(reach + 1.0)
+	box = box.grow(reach + 1.0)
+	return box.merge(shut_ground().box(Tuning.PLAYER_BODY_RADIUS + 1.0)) if _def.body().is_a_vehicle() else box
 
 ## Whether the clearance rule is about this placement: a lethal event with nothing else inside
 ## its whole field — `EventDef.field_reach()`, not `outer radius` alone, since a segment's field

@@ -317,7 +317,7 @@ func _test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t: TestRunn
 					at, 1, nothing_down, corridor, ground, no_doors, calm, standing, locations,
 					[] as Array[String], false)
 			if escape == null or not escape.obstructs() \
-					or not map.main_road_covered_by(escape.body_at(), escape.blocking_radius()):
+					or not map.main_road_has_any_of(escape.shut_ground().tiles_within(map.grid())):
 				continue
 			found += 1
 			var ordinary := EventScheduler.recipe_placement(def, day, map,
@@ -1030,10 +1030,9 @@ func _a_walk_along_the_street(map: CityMap, segment: StreetNetwork.Segment,
 			RouteSidewalkRule.bodies_of(map, rows))
 
 ## The same walk over an arbitrary run of a street's ground — one sidewalk band of it, or the whole
-## street — from one end of `rect` to the other along `horizontal`, past the bodies `bodies` (`Vector3(x, y,
-## radius)` each) with her own beside them.
+## street — from one end of `rect` to the other along `horizontal`, past the bodies `bodies` with her own beside them.
 func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
-		rows: Array[EventPlan], bodies: Array = []) -> bool:
+		rows: Array[EventPlan], bodies: Array[ShutGround] = []) -> bool:
 	var free := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -1052,9 +1051,8 @@ func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
 						plan.line_reach()):
 					taken = true
 					break
-			for body: Vector3 in bodies:
-				taken = taken or map.tile_to_world(tile).distance_to(Vector2(body.x, body.y)) \
-						<= body.z + Tuning.PLAYER_BODY_RADIUS
+			for body in bodies:
+				taken = taken or body.is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS)
 			if not taken:
 				free[tile] = true
 	var last := (rect.end.x - 1) if horizontal else (rect.end.y - 1)
@@ -1305,12 +1303,12 @@ func _test_nothing_stands_on_the_doorstep_street(t: TestRunner) -> void:
 ## `plan` as `[position.x, position.y, obstructs_within()]`, appended to `bodies` — or not, for the
 ## same two exemptions the rule and its own probe make: a region door's body (`EventPlan.is_door()`)
 ## costs by design, and a `Role.SCENERY` row has no ground to keep clear of.
-func _add_a_physical_body(bodies: Array, plan: EventPlan) -> void:
+func _add_a_physical_body(bodies: Array[ShutGround], plan: EventPlan) -> void:
 	if not plan.is_placed() or plan.obstructs_within() <= 0.0:
 		return
 	if plan.row().is_scenery() or plan.is_door():
 		return
-	bodies.append(Vector3(plan.placed_at().x, plan.placed_at().y, plan.obstructs_within()))
+	bodies.append(plan.shut_ground())
 
 ## `docs/DECISIONS.md`, M100, "Events spawn inside a fully blocked street" and "Nothing on the home block":
 ## a catalogue placement is refused a candidate tile whose street segment is held today — a
@@ -1578,7 +1576,7 @@ func _test_no_body_closes_a_walked_sidewalk(t: TestRunner) -> void:
 			var seals := SealPlanner.plan_day(Shipped.rows(), map,
 					DaySpec.for_day(day), tree, seal_rng, boundary, map.held_streets())
 
-			var bodies: Array = []
+			var bodies: Array[ShutGround] = []
 			var consumed: Array[String] = []
 			for plan in GameDawn.of(DaySpec.for_day(day), _rng(day), map) \
 					.masts(sites).spent(consumed).on(tree).plan().placements():

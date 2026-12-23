@@ -560,8 +560,8 @@ static func named_mouth_notes(map: CityMap, seals: Array[EventPlan], tutorial: T
 static func _seals_a_tutorial_mouth(rows: EventCatalogue, candidate: Candidate) -> bool:
 	return candidate.strength == Strength.SOFT and not _is_left_out_of_a_mouth(rows, candidate)
 
-## How far from a body's centre `candidate` keeps her centre on `segment`: its widest row's
-## `obstructs_within()` as long as `segment`'s street makes it (`EventDef.on_the_street_at()`: a body that
+## How far along `segment` from a body's centre `candidate` keeps her centre: its longest row's reach along its
+## street (`BodySpec.half_along_its_street()`) as long as `segment`'s street makes it (`EventDef.on_the_street_at()`: a body that
 ## spans its street is as long as the street it stands on, where the catalogue's row is the widest
 ## street's), and her own body.
 static func _reach_of(rows: EventCatalogue, candidate: Candidate, map: CityMap,
@@ -569,7 +569,7 @@ static func _reach_of(rows: EventCatalogue, candidate: Candidate, map: CityMap,
 	var on_it := map.tile_rect_to_world(segment.tile_rect()).get_center()
 	var reach := 0.0
 	for id in candidate.def_ids:
-		reach = maxf(reach, rows.by_id(id).on_the_street_at(on_it).obstructs_within())
+		reach = maxf(reach, rows.by_id(id).on_the_street_at(on_it).body().half_along_its_street(not segment.horizontal))
 	return reach + Tuning.PLAYER_BODY_RADIUS
 
 ## Where along `segment` a seal at its `at_a` mouth stands, for a body keeping her centre
@@ -853,15 +853,9 @@ static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: Street
 ## true for.
 static func _reaches_a_tile(map: CityMap, bodies: Array[EventPlan], counts: Callable) -> bool:
 	for body in bodies:
-		var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
-		var centre := body.body_at()
-		var tiles := map.grid().most_tiles_in(reach)
-		var at := map.world_to_tile(centre)
-		for y in range(at.y - tiles, at.y + tiles + 1):
-			for x in range(at.x - tiles, at.x + tiles + 1):
-				var tile := Vector2i(x, y)
-				if bool(counts.call(tile)) and map.tile_to_world(tile).distance_to(centre) <= reach:
-					return true
+		for tile in body.shut_ground().tiles_within(map.grid(), Tuning.PLAYER_BODY_RADIUS):
+			if bool(counts.call(tile)):
+				return true
 	return false
 
 ## Whether a tile of `ends` stands on `segment` or in the two tiles beyond either end of it, where the
@@ -1042,7 +1036,7 @@ static func _pit_to_fell(rows: EventCatalogue, map: CityMap, segment: StreetNetw
 static func _covers_the_main_road(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, along: int) -> bool:
 	for body in _place(rows, map, segment, candidate, along):
-		if map.main_road_covered_by(body.body_at(), body.blocking_radius()):
+		if map.main_road_has_any_of(body.shut_ground().tiles_within(map.grid())):
 			return true
 	return false
 

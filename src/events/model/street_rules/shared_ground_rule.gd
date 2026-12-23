@@ -65,7 +65,9 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 			continue
 		var limit := EventScheduler.EVENT_SPACING_ANY
 		if walks:
-			limit = minf(limit, plan.blocking_radius() + Tuning.PLAYER_BODY_RADIUS)
+			if plan.distance_from(at) < limit and plan.keeps_her_off(at):
+				return false
+			continue
 		if plan.distance_from(at) < limit:
 			return false
 	return true

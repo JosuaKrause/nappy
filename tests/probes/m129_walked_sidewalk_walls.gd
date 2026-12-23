@@ -410,10 +410,10 @@ func _bodies_touching(world: Rect2, bodies: Array[Body]) -> Array[Body]:
 
 ## `Body` instances as `[position.x, position.y, radius]`, the shape
 ## `RouteSidewalkRule.closes_a_walked_sidewalk_band()` asks for.
-func _as_vectors(bodies: Array[Body]) -> Array:
-	var found: Array = []
+func _as_vectors(bodies: Array[Body]) -> Array[ShutGround]:
+	var found: Array[ShutGround] = []
 	for body: Body in bodies:
-		found.append(Vector3(body.position.x, body.position.y, body.radius))
+		found.append(ShutGround.disc(body.position, body.radius))
 	return found
 
 ## The fewest of `candidates` that close this band on their own — one body first, then a pair, then

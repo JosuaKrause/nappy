@@ -698,13 +698,12 @@ static func _what_it_drew(map: CityMap, unit: PlacementUnit) -> String:
 ## itself.
 static func _count_both_closed(map: CityMap, corridor: Corridor, plans: Array[EventPlan],
 		counts: Array[int]) -> void:
-	var bodies: Array = []
-	var fixed: Array = []
+	var bodies: Array[ShutGround] = []
+	var fixed: Array[ShutGround] = []
 	for plan in plans:
 		if not plan.obstructs():
 			continue
-		var at := plan.body_at()
-		var body := Vector3(at.x, at.y, plan.blocking_radius())
+		var body := plan.shut_ground()
 		bodies.append(body)
 		if plan.is_a_fixed_part() or plan.row().spans_the_street():
 			fixed.append(body)
@@ -719,7 +718,7 @@ static func _count_both_closed(map: CityMap, corridor: Corridor, plans: Array[Ev
 
 ## Whether `bodies` leave neither of `bands` walkable junction to junction.
 static func _closes_both(map: CityMap, bands: Array[Rect2i], horizontal: bool,
-		bodies: Array) -> bool:
+		bodies: Array[ShutGround]) -> bool:
 	for band in bands:
 		if not RouteSidewalkRule.closes_a_walked_sidewalk_band(map, band, horizontal, bodies):
 			return false

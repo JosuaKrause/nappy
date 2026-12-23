@@ -448,6 +448,13 @@ func body_position() -> Vector2:
 	var post := _composed.barrier_post()
 	return post.body_position() if post else global_position
 
+## The box round the ground its body keeps her off: a parked vehicle's own rectangle (`BodyStance.parked_ground()`), and
+## `solid_reach()` each way from where its body stands for every other.
+func solid_box() -> Rect2:
+	if _def.body().is_a_vehicle():
+		return stance().parked_ground()
+	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+
 ## **Whether a waiting charger would raise his warning in her view**: the whole of his warning
 ## picture (`warning_rect()`) in sight this frame (`VisibleView.sees_all()` on `WhereSheIs.view()`;
 ## inbox #788 in minty-lemur): inside the camera's view, look-ahead and trailing included, and in the

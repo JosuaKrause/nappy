@@ -71,6 +71,16 @@ static func of(map: WorldMap, row: EventDef, at: Vector2, facing: Vector2) -> Bo
 	return BodyStance.new(row, center, lies_vertically_at(map, center),
 			_stands_side_on(row.body(), map, center, facing), facing, map.grid(), map.lattice())
 
+## **How a parked vehicle of `row` built at `at` stands, as far as the lattice says without a map**: the stance `of()`
+## gives it, since a parked vehicle is only ever put on a sidewalk beside a road. What a plan, holding no map, reads its
+## rectangle from (`EventPlan.shut_ground()`).
+static func of_parked(row: EventDef, at: Vector2, facing: Vector2) -> BodyStance:
+	var lattice := row.lattice()
+	var center := stands_without_a_map(row, at)
+	var offsets := lattice.offsets_at(lattice.grid().tile_at(center))
+	return BodyStance.new(row, center, offsets.y >= 0 and offsets.x < 0,
+			_shows_its_side(row.body(), offsets, facing), facing, lattice.grid(), lattice)
+
 ## **How a planned body stands once it is built**: `of()` of where its plan was placed
 ## (`EventPlan.placed_at()`) and the way it is sited facing (`EventPlan.faces()`), the one
 ## stance the walk's ground, the plan builder (`PlanBuilder.body_stands_at()`) and the route rig
@@ -173,6 +183,16 @@ func lies_vertically() -> bool:
 ## open ground follows its facing.
 func stands_side_on() -> bool:
 	return _side_on
+
+## **The rectangle a parked vehicle keeps her off**, the strip hidden behind it included; no area for any other body.
+func parked_ground() -> Rect2:
+	if not _row.body().is_a_vehicle():
+		return Rect2()
+	var piece := pieces()[0]
+	var half := piece.ground_shape().rect_half_extents()
+	if absf(piece.axis().y) > absf(piece.axis().x):
+		half = Vector2(half.y, half.x)
+	return Rect2(piece.center() - half, half * 2.0)
 
 ## The direction its spine lies along while it heads along `heading`: the heading for a car that
 ## drives (`EventDef.drives()`; the way it is driving, turned by
@@ -349,7 +369,10 @@ static func lies_vertically_at(map: WorldMap, at: Vector2) -> bool:
 ## supplies the coherent default: for a boom, whose facing is its street's along-axis, that lays the
 ## arm along the road, which is why a boom stands only on a street.
 static func _stands_side_on(body: BodySpec, map: WorldMap, at: Vector2, face: Vector2) -> bool:
-	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	return _shows_its_side(body, map.corridor_offsets(map.world_to_tile(at)), face)
+
+## The same of a point `offsets` into its streets.
+static func _shows_its_side(body: BodySpec, offsets: Vector2i, face: Vector2) -> bool:
 	var on_a_north_south_street := offsets.x >= 0
 	var on_an_east_west_street := offsets.y >= 0
 	if on_a_north_south_street != on_an_east_west_street:

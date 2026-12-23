@@ -255,13 +255,13 @@ func leaves_a_sidewalk_open(own: Array[Solid]) -> bool:
 			# every tile against every disc, and most of a street's bodies stand on the other
 			# side of it.
 			var reach := _map.tile_rect_to_world(band).grow(Tuning.PLAYER_BODY_RADIUS)
-			var bodies: Array = []
+			var bodies: Array[ShutGround] = []
 			for solid: Solid in near:
 				if not solid.reaches(reach, 0.0):
 					continue
 				for disc in solid.discs():
 					if reach.grow(disc.z).has_point(Vector2(disc.x, disc.y)):
-						bodies.append(disc)
+						bodies.append(ShutGround.disc(Vector2(disc.x, disc.y), disc.z))
 			if not RouteSidewalkRule.closes_a_walked_sidewalk_band(_map, band, segment.horizontal,
 					bodies):
 				open = true

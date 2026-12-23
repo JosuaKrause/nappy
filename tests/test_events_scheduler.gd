@@ -971,7 +971,7 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 			"with every body the day stands, the clean calm area is still reached from home")
 	map.close_streets([])
 
-## **A body that spans the road blocks the way with its own shape** (`EventScheduler.discs_of()`), as long as its road is
+## **A body that spans the road blocks the way with its own shape** (`EventScheduler.ground_of()`), as long as its road is
 ## wide and as deep along the street as its rounding: the road's barrier of a region's wall
 ## (`SealPlanner.place_hard_on()`) on the player's street running up, whose road is 128 px, shuts the ground half its
 ## road across from its middle and 32 px along, and not 40 px along, where a disc of its 64 px reach would; so does the
@@ -989,13 +989,10 @@ func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> 
 		if barrier == null:
 			continue
 		var at := barrier.body_at()
-		var discs := EventScheduler.discs_of(map, barrier, at, barrier.blocking_radius())
+		var ground := EventScheduler.ground_of(map, barrier, at, barrier.blocking_radius())
 		var road := lattice.up().road_px()
 		var covered := func(point: Vector2) -> bool:
-			for disc in discs:
-				if point.distance_to(Vector2(disc.x, disc.y)) <= disc.z:
-					return true
-			return false
+			return ground.is_within(point, 0.0)
 		var name := "on a road of %d px" % road
 		t.check(covered.call(at + Vector2(road * 0.5 - 1.0, 0.0)) and covered.call(at - Vector2(road * 0.5 - 1.0, 0.0)),
 				"%s it shuts the road curb to curb" % name)
@@ -1079,9 +1076,7 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	for plan in events.placements():
 		if not plan.obstructs():
 			continue
-		var covered := {}
-		EventScheduler.block_a_disc(map, covered, plan.placed_at(), plan.blocking_radius())
-		for tile: Vector2i in covered:
+		for tile in plan.shut_ground().tiles_within(map.grid()):
 			if route.carries_a_route(tile):
 				on_the_route += 1
 	t.check(on_the_route == 0, "no body the day places covers a route tile (%d)" % on_the_route)
