@@ -6,7 +6,7 @@ account" (inbox #2481 in cozy-puffin), and its place kept from the badge on for 
 jump around because she chose a different direction" (inbox #2483 in cozy-puffin).
 
 **The player on the way round, asked whether it is fair:** "fair enough for this case but this is a spawning issue not a
-dog pathing issue" (inbox #2709). So the fault to mend is where the dog starts, and the way round stays for the rare
+dog pathing issue" (inbox #2709 in spry-marten). So the fault to mend is where the dog starts, and the way round stays for the rare
 barrier she puts between them herself.
 
 ## Which dog it was
