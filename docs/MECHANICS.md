@@ -388,7 +388,7 @@ This makes the walk home a real second act rather than a victory lap.
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
 **The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it
-take her 4.9 s across the screen and 4.5 s up it, where the two are less deep than they are wide. What is timed to her pace is worked out from it: every pursuer goes
+take her 4.9 s across the screen and 5.0 s up it. What is timed to her pace is worked out from it: every pursuer goes
 halfway between her walk and her run (`Tuning.PURSUER_SPEED`), a horn sounds for so many of her crossings of the road, and
 the things that run down her sidewalk keep a lead over her walk. The crowd, the cars, the cyclist and the
 seconds of a day are not.

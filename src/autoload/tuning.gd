@@ -6,7 +6,7 @@ extends Node
 # ---------------------------------------------------------------- movement ---
 
 ## How fast she walks, in px of ground a second, whichever way she goes: a block and the street beside it in 4.9 s
-## across the screen and 4.5 up it, where the two are less deep than they are wide. *(inbox #2566 in fluffy-koala,
+## across the screen and 5.0 up it. *(inbox #2566 in fluffy-koala,
 ## the player, after playing it: "I do like the overall horizontal speed though"; and "the horizontal and vertical
 ## block walking time should be the same", inbox #2565.)* What is timed to her walk is worked out from it, or says beside itself why it is not.
 const WALK_SPEED := 124.2
