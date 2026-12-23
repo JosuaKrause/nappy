@@ -19,6 +19,23 @@ Not all of a model is seen there (below).
 | `burnt.png` | Two burnt houses with machines through the wall between charred windows, the grille below and none above, three times as large and at the game's size |
 | `cages.png` | Each kind four times as large and at the game's size, on red and yellow brick by day, on brown with the lamp on |
 | `fronts.png`, `fronts-large.png` | Four houses, one for each cage and one with machines through its wall, at the game's size and twice as large |
+| `bars-four-ways.png`, `bars-four-ways-fronts.png` | Four colorings, to choose how the level bars tell (below): each cage on three walls beside a plain barred window, and a front of five bays in each. None but the first is installed |
+
+## Four colorings for the level bars
+
+At the game's size the gray level bars all but vanish before the white machine, and the player wants them: they show a cage's
+shape from straight in front (inbox #2676). The pictures are the models as they come, with no shape and no distance changed;
+only colors differ. The coloring of B's machine is the builder's: its case `857966`, its grille `685e4d`, the gap between the
+slats `2f2b26`. The black of C and D is the mesh's wire, `302e35`.
+
+| Coloring | The cages' bars | The machine | Plain barred windows | At the game's size, the builder's reading |
+|---|---|---|---|---|
+| A, installed | gray | white | gray | The level bars are faint or gone before the machine |
+| B | gray | weathered, darker than the bars | gray | The bars show a little better; the machine sinks into the dark room behind it |
+| C | black | white | gray | The level bars are dark lines across the machine; the mesh's frame sinks into its wire. A house has two colors of bars |
+| D | black | white | black | The cages as in C, and one color of bars. Before a lit window the black bars are clear; before a dark one they show on the upper panes and nearly vanish on the darkest part |
+
+D reads best for the box at the foot and the bellied bars. The mesh reads best in A, where its gray frame outlines it.
 
 ## The set with more bars
 
@@ -117,6 +134,15 @@ d7657582a9f050b6a570a7d8515ee7938220cac7 and 5744bea27ad71115c42d686bf9c085b89cf
 ```bash
 tools/render-models.sh house-fronts      # the whole family; its row in tools/render_models.py names cages.py
 uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/sheet.py
+```
+
+The four colorings are of `cages.py` at f9d12f80dc66d64e67613a0ebbc34c425cd5fbb3 (`refs/pull/2675/head` holds it). `ways.py`
+renders B, C and D into a folder outside the repository, and `ways_sheet.py` reads it, with A from the installed pictures:
+
+```bash
+blender --background --factory-startup --threads 4 --python-exit-code 1 \
+    --python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/ways.py -- --out DIR --card
+uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/ways_sheet.py --ways DIR
 ```
 
 `cages.py` alone, with `--card --out DIR`, renders the twelve pictures of windows and machines; with `--card --models --out DIR`
