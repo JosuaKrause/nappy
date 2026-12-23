@@ -9,14 +9,18 @@ extends RefCounted
 ## stands is the park's layout's.
 ##
 ## **Each picture has one point that lies on its place on the ground** (`ground()`), and so has each shadow
-## (`shadow_ground()`): the middle of a thing's foot, of the hedge's tile, of the pond, of a round of gravel, and for a way
-## in the middle of its gap on the sidewalk's edge. The numbers are the render's (`places.json` beside the pictures), and
-## the suite holds this table to them.
+## (`shadow_ground()`): the middle of a thing's foot, of the hedge's tile, of the pond, of a round of gravel, and for the
+## parts of a way in a point on the sidewalk's edge (`way_in()`). The numbers are the render's (`places.json` beside the
+## pictures), and the suite holds this table to them.
 ##
-## **Water moves in pictures laid over a still one**, on the same ground point. A fountain's go round (`WATER_FRAMES`). A
-## breath of wind on the pond (`BREATHS`) is `RIPPLE_FRAMES` pictures that begin and end with the still water, so the
-## breaths come one at a time with any wait between them. The reeds stand up out of the pond at `REEDS`.
+## **Water moves in pictures laid over a still one**, on the same ground point, each standing for `PICTURE_SECONDS`. A
+## fountain's go round (`WATER_FRAMES`). A breath of wind on the pond is `RIPPLE_FRAMES` pictures that begin and end with
+## the still water, at one of the places `BREATHS`: it comes again there every `BREATH_EVERY` pictures, and each place has
+## its own `BREATH_STEP` pictures after the one before. The reeds stand up out of the pond at `REEDS`.
 
+const PICTURE_SECONDS := 0.11
+const BREATH_EVERY := 34
+const BREATH_STEP := 11
 const WATER_FRAMES := 6
 const RIPPLE_FRAMES := 8
 const BREATHS: Array[StringName] = [&"a", &"b", &"c", &"d", &"e", &"f", &"g"]
@@ -26,6 +30,10 @@ const WEST := 1
 const EAST := 2
 const NORTH := 4
 const SOUTH := 8
+
+## How far from the way in the middle of a gatepost stands, in px.
+const _POST_FROM_THE_GAP_ACROSS := 8.0
+const _POST_FROM_THE_GAP_UP := 5.0
 
 const _PICTURES := "illustrated/park-things/%s"
 const _SHADOWS := "illustrated/long-shadows/in_park_%s"
@@ -40,7 +48,7 @@ const TREES: Array[StringName] = [&"park_oak", &"park_maple", &"park_birch", &"w
 
 ## The ground point of each canvas, by the name its pictures begin with; `tree` is that of `TREES`.
 const GROUND: Dictionary[StringName, Vector2] = {
-	&"hedge": Vector2(18.0, 41.0), &"tree": Vector2(44.0, 106.0), &"gatepost": Vector2(8.0, 36.0),
+	&"hedge": Vector2(24.0, 49.0), &"tree": Vector2(44.0, 106.0), &"gatepost": Vector2(8.0, 36.0),
 	&"round_bed": Vector2(30.0, 22.0), &"long_bed": Vector2(34.0, 15.0), &"statue": Vector2(28.0, 79.0),
 	&"swing": Vector2(41.0, 46.0), &"slide": Vector2(35.0, 43.0), &"seesaw": Vector2(36.0, 25.0),
 	&"sandbox": Vector2(28.0, 23.0), &"pit": Vector2(15.0, 12.0), &"pond": Vector2(148.0, 84.0),
@@ -53,14 +61,20 @@ const GROUND: Dictionary[StringName, Vector2] = {
 	&"pond_ripple_g": Vector2(-27.0, -31.0), &"round_wide": Vector2(132.0, 92.0),
 	&"round_wide_n": Vector2(32.0, 104.0), &"round_wide_s": Vector2(32.0, -79.0),
 	&"round_wide_w": Vector2(144.0, 33.0), &"round_wide_e": Vector2(-112.0, 33.0),
-	&"way_in_n": Vector2(38.0, 0.0), &"way_in_s": Vector2(38.0, 76.0), &"way_in_w": Vector2(0.0, 42.0),
-	&"way_in_e": Vector2(76.0, 42.0),
+	&"way_in_n_first": Vector2(0.0, 0.0), &"way_in_n_middle": Vector2(0.0, 0.0),
+	&"way_in_n_last": Vector2(16.0, 0.0), &"way_in_n_path": Vector2(30.0, -26.0),
+	&"way_in_s_first": Vector2(0.0, 42.0), &"way_in_s_middle": Vector2(0.0, 42.0),
+	&"way_in_s_last": Vector2(16.0, 42.0), &"way_in_s_path": Vector2(30.0, 76.0),
+	&"way_in_w_first": Vector2(0.0, 0.0), &"way_in_w_middle": Vector2(0.0, 0.0),
+	&"way_in_w_last": Vector2(0.0, 16.0), &"way_in_w_path": Vector2(-26.0, 30.0),
+	&"way_in_e_first": Vector2(42.0, 0.0), &"way_in_e_middle": Vector2(42.0, 0.0),
+	&"way_in_e_last": Vector2(42.0, 16.0), &"way_in_e_path": Vector2(76.0, 30.0),
 }
 
 ## The same for the shadows.
 const SHADOW_GROUND: Dictionary[StringName, Vector2] = {
 	&"tree": Vector2(91.0, 12.0), &"fountain": Vector2(39.0, 21.0), &"fountain_large": Vector2(68.0, 39.0),
-	&"hedge": Vector2(36.0, 16.0), &"long_bed": Vector2(35.0, 10.0), &"park_lamp": Vector2(51.0, 4.0),
+	&"hedge": Vector2(42.0, 24.0), &"long_bed": Vector2(35.0, 10.0), &"park_lamp": Vector2(51.0, 4.0),
 	&"pond": Vector2(149.0, 81.0), &"pond_reeds": Vector2(36.0, 5.0), &"round_bed": Vector2(31.0, 19.0),
 	&"sandbox": Vector2(32.0, 16.0), &"seesaw": Vector2(41.0, 4.0), &"slide": Vector2(39.0, 5.0),
 	&"statue": Vector2(50.0, 17.0), &"swing": Vector2(66.0, 13.0),
@@ -76,20 +90,28 @@ const REEDS: Dictionary[StringName, Vector2] = {
 static func picture(thing: StringName) -> StringName:
 	return StringName(_PICTURES % thing)
 
-## The hedge on a tile it leaves on the sides `links`; `low` is the one round a square. A straight piece has three
-## pictures, `turn` 0 to 2. An end of the high one leaves room for a gatepost, which stands 8 px along a hedge running
-## across, or 11 along one running up, from the middle of its tile.
-static func hedge(links: int, low: bool, turn := 0) -> StringName:
+## The hedge on a tile it leaves on the sides `links`; `low` is the one round a square. `long` is how long the tile is
+## along the hedge, in px (its width for a hedge running across, its height for one running up): `Tuning.TILE_SIZE` in a
+## block and at every corner, and in the street a larger park has taken in what that street's tiles are (`StreetSection`),
+## for each of which there is a piece. A straight piece has three pictures, `turn` 0 to 2. An end of the high one leaves
+## room for a gatepost (`gatepost_at()`).
+static func hedge(links: int, low: bool, long := Tuning.TILE_SIZE, turn := 0) -> StringName:
 	var straight := links == WEST | EAST or links == NORTH | SOUTH
-	return picture(StringName(_hedge_name(links, low) + ("_%s" % "abc"[turn % 3] if straight else "")))
+	return picture(StringName(_hedge_name(links, low, long) + ("_%s" % "abc"[turn % 3] if straight else "")))
+
+## Where the gatepost stands beside the high hedge's end on such a tile, from the tile's middle: toward the way in, on the
+## side the hedge does not go on.
+static func gatepost_at(links: int, long := Tuning.TILE_SIZE) -> Vector2:
+	var toward: Vector2 = {WEST: Vector2.RIGHT, EAST: Vector2.LEFT, NORTH: Vector2.DOWN, SOUTH: Vector2.UP}[links]
+	return toward * (long * 0.5 - (_POST_FROM_THE_GAP_UP if links & (NORTH | SOUTH) else _POST_FROM_THE_GAP_ACROSS))
 
 ## What the hedge on that tile throws on its own tile and on those beside it. No two pieces' lie over each other, but for
 ## the first piece south of a northeast corner, which is `under_a_corner`. An end's has its gatepost's in it.
-static func hedge_shadow(links: int, low: bool, under_a_corner := false) -> StringName:
-	return shadow(StringName(_hedge_name(links, low) + ("_inner" if under_a_corner else "")))
+static func hedge_shadow(links: int, low: bool, long := Tuning.TILE_SIZE, under_a_corner := false) -> StringName:
+	return shadow(StringName(_hedge_name(links, low, long) + ("_inner" if under_a_corner else "")))
 
-static func _hedge_name(links: int, low: bool) -> String:
-	return ("hedge_low_%s" if low else "hedge_%s") % _HEDGES[links]
+static func _hedge_name(links: int, low: bool, long: int) -> String:
+	return ("hedge_low_%s" if low else "hedge_%s") % _HEDGES[links] + ("" if long == Tuning.TILE_SIZE else "_%d" % long)
 
 ## The moving water of `fountain` or `fountain_large`, laid over it.
 static func water(fountain: StringName, frame: int) -> StringName:
@@ -103,9 +125,12 @@ static func ripple(breath: StringName, frame: int) -> StringName:
 static func opening(side: StringName) -> StringName:
 	return picture(StringName("round_wide_%s" % side))
 
-## The gravel of a way in on that side of a park, with its row of setts.
-static func way_in(side: StringName) -> StringName:
-	return picture(StringName("way_in_%s" % side))
+## The gravel of a way in on `side` of a park, with its row of setts, in the parts that fill a gap of any length from
+## post to post: `first` with its ground point at the western or northern end of the gap and `last` with its own at the other
+## end; between them `middle`, laid by its western or northern end as often as it fits and then cut; and over them `path`,
+## where the path leaves it, at the path's middle.
+static func way_in(side: StringName, part: StringName) -> StringName:
+	return picture(StringName("way_in_%s_%s" % [side, part]))
 
 ## The clump of reeds `clump`, a thing of its own that stands before whoever is north of it.
 static func reeds(clump: StringName) -> StringName:

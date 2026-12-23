@@ -17,12 +17,15 @@ none of them yet. Where things stand in them is picked by hand.
 |---|---|
 | `garden.png`, `garden-twice.png` | A hedged garden: the larger fountain in the wide round, two ways in, the pond. The game's size, and twice as large |
 | `things.png`, `things-twice.png` | Every thing on lawn and the same on gravel, both hedges as pieces that join; today's fountain, statue, swings and tree at the right |
-| `water-moving.webp` | Seven seconds of the fountain and the pond, twice as large |
+| `four-blocks.png`, `four-blocks-twice.png` | The hedge round a park of four blocks, closed on every tile: 32 px in the blocks, and between them the 40 and 44 px wide and 36 and 48 px high tiles of the street the park took in. A way in of another width on each side: 128 px on the north, 132 on the east, 80 on the south, 96 on the west, each filled from post to post |
+| `four-blocks.json` | The tiles that picture is laid on, from a city the game generates (seed 8), as `tests/probes/park_rim_tiles.gd` prints them |
+| `water-moving.webp` | Seven seconds of the fountain and the pond, twice as large, each picture 110 ms; a breath of wind takes 0.9 s and comes again at its place after 3.7 s |
 
 ## How the new ones are built
 
 - **The hedge** is the furniture's, built to a tile 32 px deep in place of 24: the same leaves, heights and gateposts. A piece ends with its
-  tile to the north and south.
+  tile to the north and south. A piece for a longer tile is two of those laid over each other, the half of each on its own side, so that
+  its ends are the ones every other piece has.
 - **The larger fountain** is 4.8 m across and 3.7 m high with its jet: a basin on a step, a baluster, two bowls. The furniture's is 2.56 m across.
 - **The fountains' water** is one still picture in the game today and one in the furniture. Here both have six pictures that go round:
   streams that thicken as a gush passes, foam where they land, rings that run outward, drops off the jet.
@@ -30,7 +33,8 @@ none of them yet. Where things stand in them is picked by hand.
   mirror over that ground: what is seen on it is the sky's clouds and the reeds, mirrored by slow swells. A breath of wind is a patch of
   short waves that rises and dies away in eight pictures; there are seven places for one. The reeds are pictures of their own, since they
   stand up before whoever is north of them.
-- **The gravel** is the ground's own, with its worn edge (`make_paths.py` of `sandy-penguin-the-ground-in-the-game-2026-12-22`).
+- **The gravel** is the ground's own, with its worn edge (`make_paths.py` of `sandy-penguin-the-ground-in-the-game-2026-12-22`). A
+  way in is one strip rendered with and without its path, cut into two ends, a middle that repeats, and the path.
 
 ## Make them again
 

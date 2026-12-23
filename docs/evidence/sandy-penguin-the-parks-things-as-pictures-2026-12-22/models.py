@@ -28,35 +28,106 @@ DEEP = 32  # a park's tile, in rows of the picture
 garden.HALF_Y = DEEP / 2 / S  # `garden.hedge()` reads it when it builds, and builds the rest to it
 
 
-def hedge(kind, name):
-    """A piece of `garden.py`'s hedge on a tile as deep as a park's, with the canvas that holds it."""
-    links, high = garden.PIECES[name[:-2] if name[-2:] in ("_a", "_b", "_c") else name], garden.HEIGHTS[kind]
-    seed = {"_b": 2, "_c": 3}.get(name[-2:], 1)
-    gate = kind == "hedge" and name.startswith("end_")
-
-    def build(scene):
-        west, _foot, (wide, tall) = garden.hedge(scene, links, high, seed, gate)
-        return west, -DEEP // 2 - 2, (wide, tall - 29 + DEEP + 5)
-
-    return build
+TILE = 32  # a block's tile, along the hedge
+# How long the other tiles of a park's rim are, those of the street a larger park has taken in: across the picture the tiles of a
+# street that ran up it, up the picture those of one that ran across. They are the city's (`StreetSection`), and
+# `tests/test_park_things.gd` holds that there is a piece for each it has.
+LONGER = {"across": (40, 44), "up": (36, 48)}
+# How far from the way in the middle of a gatepost stands, in px of the picture, for a hedge that runs across and one that runs up.
+POST = {"across": 8, "up": 5}
+TURNS = "abc"  # the pictures of a straight piece
 
 
-HEDGES = {
-    f"{kind}_{name}{letter}": hedge(kind, f"{name}{letter}")
-    for kind in garden.HEIGHTS
-    for name, links in garden.PIECES.items()
-    for letter in (("_a", "_b", "_c") if links in (3, 12) else ("",))
-}
+class Piece:
+    """One tile of hedge by the name of its picture: `hedge_across_a`, `hedge_low_up_48_b`, `hedge_end_west_40`."""
+
+    def __init__(self, kind, shape, long=TILE, turn=""):
+        self.kind, self.shape, self.long, self.turn = kind, shape, long, turn
+        self.links = garden.PIECES[shape]
+        self.straight = self.links in (garden.WEST | garden.EAST, garden.NORTH | garden.SOUTH)
+        self.upright = self.links in (garden.NORTH, garden.SOUTH, garden.NORTH | garden.SOUTH)
+        self.on_its_tile = f"{kind}_{shape}" + (f"_{long}" if long != TILE else "")  # what its three pictures share
+        self.name = self.on_its_tile + (f"_{turn}" if turn else "")
+
+    def post(self):
+        """Where the gatepost stands beside a high hedge's end, from the middle of its tile, right and down in the picture."""
+        if self.kind != "hedge" or not self.shape.startswith("end_"):
+            return None
+        far = self.long // 2 - POST["up" if self.upright else "across"]
+        return {garden.WEST: (far, 0), garden.EAST: (-far, 0), garden.NORTH: (0, far), garden.SOUTH: (0, -far)}[self.links]
+
+    def cut(self):
+        """How far north of its middle its tile ends, and whether it goes on to the south and to the north, where its picture ends there."""
+        half = (self.long if self.upright else DEEP) / 2 / S
+        return half, bool(self.links & garden.SOUTH), bool(self.links & garden.NORTH)
+
+    def build(self, scene):
+        """Builds it, and answers the canvas that holds it."""
+        if self.long == TILE:
+            west, _foot, (wide, tall) = of_a_block(scene, self.kind, self.shape, TURNS.find(self.turn or "a"))
+        else:
+            west, _foot, (wide, tall) = self._of_two(scene)
+        if self.upright:
+            return west, -self.long // 2 - 2, (wide, tall - 29 + self.long + 5)
+        more = self.long - TILE
+        return west - more // 2, -DEEP // 2 - 2, (wide + more, tall - 29 + DEEP + 5)
+
+    def _of_two(self, scene):
+        """A longer piece is two of a block's tile that lie over each other, the half of each on its own side: so its ends are those
+        every other piece has there, and any two join."""
+        run, turn = "up" if self.upright else "across", TURNS.find(self.turn or "a")
+        low, high = (run, turn), (run, (turn + 1) % 3)  # the western or southern half, and the other
+        if self.shape in ("end_west", "end_south"):
+            low = (self.shape, 0)
+        elif self.shape in ("end_east", "end_north"):
+            high = (self.shape, 0)
+        aside, canvases = (self.long - TILE) / 2, []
+        flat(scene)
+        scene.thing(4, 0)
+        for way, (shape, letter) in ((-1, low), (1, high)):
+            half = Scene()
+            canvases.append(of_a_block(half, self.kind, shape, letter))
+            dx, dy = (0, way * aside / S) if self.upright else (way * aside, 0)
+            for (_thing, color, smooth, kind), (points, faces) in half.parts.items():
+                if kind == "ground":
+                    continue
+                points = [(x + dx, y + dy, z) for x, y, z in points]
+                if color == garden.BODY:  # each half's ends a little past the middle, inside the other's
+                    points = [(x, way * max(way * y, -2.0), z) if self.upright else (way * max(way * x, -2.0), y, z) for x, y, z in points]
+                else:  # leaves, of five points each
+                    points = [p for n in range(0, len(points), 5) if (points[n + 4][1 if self.upright else 0] >= 0) == (way > 0)
+                              for p in points[n : n + 5]]  # fmt: skip
+                    faces = [(n + i, n + (i + 1) % 4, n + 4) for n in range(0, len(points), 5) for i in range(4)]
+                scene.add(points, faces, color, smooth, kind)
+        west = min(one[0] for one in canvases)
+        return west, 0, (max(one[0] + one[2][0] for one in canvases) - west, canvases[0][2][1])
 
 
-def hedge_cut(name):
-    """Whether a piece goes on to the south and to the north, where its picture ends with its tile."""
-    links = garden.PIECES[name.removeprefix("hedge_low_").removeprefix("hedge_").removesuffix("_a").removesuffix("_b").removesuffix("_c")]
-    return bool(links & garden.SOUTH), bool(links & garden.NORTH)
+def of_a_block(scene, kind, shape, turn):
+    """`garden.py`'s own piece, on a tile as deep as a park's."""
+    gate = kind == "hedge" and shape.startswith("end_")
+    return garden.hedge(scene, garden.PIECES[shape], garden.HEIGHTS[kind], turn + 1, gate)
+
+
+def _pieces():
+    for kind in garden.HEIGHTS:
+        for shape in garden.PIECES:
+            plain = Piece(kind, shape)
+            longer = () if shape.startswith("corner_") else LONGER["up" if plain.upright else "across"]
+            for long in (TILE, *longer):
+                for turn in TURNS if plain.straight else ("",):
+                    piece = Piece(kind, shape, long, turn)
+                    yield piece.name, piece
+
+
+HEDGES = dict(_pieces())
 
 
 # ---------------------------------------------------------------------------------- the fountains ---
 
+# How the water is shown: how long each picture stands, how many pictures there are from one breath of wind at a place on the pond
+# to the next there, and how many after a place the next one has its own.
+TIMES = {"picture_seconds": 0.11, "breath_every": 34, "breath_step": 11}
 FRAMES = 6  # pictures of a fountain's water; the last goes on into the first
 FOAM, FALL_LIGHT, FALL_DARK, JET = "cfe0df", "bfd6d8", "a9c6cb", "c6dbdc"
 MOVING = {FOAM, FALL_LIGHT, FALL_DARK, JET, WATER_DARK, WATER_LIGHT}  # the colors of `square.fountain()`'s water but its level

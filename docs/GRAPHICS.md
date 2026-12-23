@@ -578,17 +578,18 @@ The benches from four sides are `benches.py`'s, in
 `ParkThings` names each picture and holds its ground point; nothing in the game draws one yet. All are rendered from models at
 25px a metre, a direct PNG family with no SVG.
 
-- **The hedge fills its tile, 32 by 32px**, 1.2m high, or 60cm round a square. A piece is asked for by the sides on which the
-  hedge goes on, and any two join. An end of the high one stops short of its tile's end, where a gatepost stands. Its shadow is
+- **The hedge fills its tile**, 32px deep and as long as the tile is, 1.2m high, or 60cm round a square. A piece is asked for by
+  the sides on which the hedge goes on and the tile's length: 32px in a block, and in the street that a larger park has taken in
+  that street's own tiles, 40 and 44 wide or 36 and 48 high. Any two join. An end of the high one stops short of its tile's end, where a gatepost stands. Its shadow is
   cut by the tile, so that no two pieces' shadows lie over each other; the post's is part of the end's.
 - **The fountains' water moves** in six pictures laid over the still fountain. The small one is 2.56m across, the larger one, for the
   middle of a large park, 4.8m; its foot is 120 by 77px in a round of gravel of 256 by 176.
 - **The pond** lies flat, 301 by 168px with its rim of stones. A breath of wind on it is one of seven patches of ripples, eight
-  pictures from still to still, laid over it one at a time. Its two clumps of reeds are pictures of their own, sorted by their feet.
+  pictures from still to still, laid over it; `ParkThings` holds how long a picture stands and how often a breath comes. Its two clumps of reeds are pictures of their own, sorted by their feet.
 - **The lamp's glass** is a picture of its own, the lit lamp's pixels that differ from the dark one's, so that
   it can be laid over the lamp in its own color at dusk.
-- **A way in** is a piece of gravel as wide as its gap, 64px on the north and south and 72 on the west and east, with a row of dark
-  setts on the sidewalk's edge, that narrows to a path behind the hedge.
+- **A way in** is a strip of gravel from gatepost to gatepost, with a row of dark setts on the sidewalk's edge, in parts that fill a
+  gap of any length: an end for each post, a middle that repeats and is cut, and the path that leaves it.
 - **The bin** is the streets' (`art/illustrated/street-fixtures/`), and the sand is the ground's.
 
 `tools/render-models.sh park-things` makes them; the models and the sheets are in

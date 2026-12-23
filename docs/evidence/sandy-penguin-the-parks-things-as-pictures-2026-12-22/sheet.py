@@ -1,5 +1,6 @@
 """Puts the installed pictures of a park's things together: a garden with the hedge, the larger fountain and the pond, every
-thing on lawn and on gravel, and the water moving.
+thing on lawn and on gravel, the water moving, and the hedge round a park of four blocks on the tiles the game's city lays there
+(`four-blocks.json`, printed by `tests/probes/park_rim_tiles.gd`).
 
     tools/svg-preview.sh --scale 1 --out TODAY art/props/{fountain,statue,swing_frame,tree_a}.svg
     uv run python sheet.py --today TODAY --out DIR [--art ART]
@@ -14,9 +15,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[3]
 TODAY = []  # the folder of today's pictures that have no PNG
 W, E, N, S = 1, 2, 4, 8
-PIECE = {3: "across", 12: "up", 2: "end_west", 1: "end_east", 8: "end_north", 4: "end_south",
-         10: "corner_north_west", 9: "corner_north_east", 6: "corner_south_west", 5: "corner_south_east"}  # fmt: skip
-POST = {W: (8, 0), E: (-8, 0), N: (0, 11), S: (0, -11)}  # from the middle of the tile of a hedge's end
 
 
 class Page:
@@ -26,6 +24,8 @@ class Page:
         self.art, self.image = art, Image.new("RGBA", (wide, high))
         self.places = json.loads((art / "park-things/places.json").read_text())
         self.dark, self.things = [], []
+        self.hedges = {(one["low"], one["links"], one["long"], name[-1] if one["links"] in (W | E, N | S) else ""): (name, one.get("post"))
+                       for name, one in self.places["hedges"].items()}  # fmt: skip
 
     def open(self, name):
         for base in (self.art, ROOT / "art/illustrated"):
@@ -85,16 +85,32 @@ class Page:
             one = self.open(name)
             self.things.append((y + dy, one, x + dx - one.width // 2, y - one.height + 6))
 
-    def hedge(self, cells, x0, y0, low=False):
-        kind = "hedge_low" if low else "hedge"
+    def way_in(self, side, x, y, gap):
+        """The gravel of a gap `gap` px long, whose western or northern post is at (x, y) on the sidewalk's edge."""
+        upright = side in "ns"
+        along = lambda far: (x + far, y) if upright else (x, y + far)  # noqa: E731
+        middle = self.open(f"park-things/way_in_{side}_middle")
+        px, py = self.ground("pictures", f"way_in_{side}_middle")
+        long = middle.width if upright else middle.height
+        end = self.open(f"park-things/way_in_{side}_first").size[0 if upright else 1]
+        for far in range(end, gap - end, long):
+            short = min(long, gap - end - far)
+            left, top = along(far)
+            self.lay(middle.crop((0, 0, short, middle.height) if upright else (0, 0, middle.width, short)), left - px, top - py)
+        for part, far in (("first", 0), ("last", gap), ("path", gap // 2)):
+            self.flat(f"way_in_{side}_{part}", *along(far))
+
+    def hedge(self, cells, x0, y0, low=False, columns=(32,) * 40, rows=(32,) * 40):
+        """The hedge on the tiles `cells`; `columns` and `rows` are how wide and how high the tiles are."""
         for c, r in cells:
             links = sum(bit for bit, at in ((W, (c - 1, r)), (E, (c + 1, r)), (N, (c, r - 1)), (S, (c, r + 1))) if at in cells)
-            x, y, piece = x0 + c * 32 + 16, y0 + r * 32 + 16, PIECE[links]
+            x, y = x0 + sum(columns[:c]) + columns[c] // 2, y0 + sum(rows[:r]) + rows[r] // 2
+            straight, long = links in (W | E, N | S), rows[r] if links in (N, S, N | S) else columns[c]
+            name, post = self.hedges[low, links, long, "abc"[(c + 2 * r) % 3] if straight else ""]
             north = {(c - 1, r - 1), (c, r - 1)} <= cells and (c, r - 2) not in cells and (c + 1, r - 1) not in cells
-            shadow = f"{kind}_{piece}" + ("_inner" if links == 12 and north else "")
-            self.stand(f"{kind}_{piece}" + (f"_{'abc'[(c + 2 * r) % 3]}" if links in (3, 12) else ""), x, y, shadow)
-            if not low and links in POST:
-                self.stand("gatepost", x + POST[links][0], y + POST[links][1], "")
+            self.stand(name, x, y, (name[:-2] if straight else name) + ("_inner" if links == N | S and north else ""))
+            if post:
+                self.stand("gatepost", x + post[0], y + post[1], "")
 
     def made(self):
         for one, x, y in self.dark:
@@ -119,7 +135,7 @@ def garden(art, frame=0):
     for y in (y0 + 76, y0 + 480 - 76 - 74):
         page.lay(up.crop((0, 0, up.width, 74)), middle - up.width // 2, y)
     for side, y in (("n", y0), ("s", y0 + 480)):
-        page.flat(f"way_in_{side}", middle, y)
+        page.way_in(side, middle - 32, y, 64)
     page.flat("round_wide", middle, across)
     for side in "ns":
         page.flat(f"round_wide_{side}", middle, across)
@@ -130,8 +146,9 @@ def garden(art, frame=0):
     page.made()
     page.dark = []
     page.flat("pond", *pond)
+    times = page.places["times"]
     for n, name in enumerate("abcdefg"):
-        at = (frame + 11 * n) % 34
+        at = (frame + times["breath_step"] * n) % times["breath_every"]
         if at < 8:
             page.flat(f"pond_ripple_{name}_{at}", *pond)
     for name, (dx, dy) in page.places["reeds"].items():
@@ -145,6 +162,32 @@ def garden(art, frame=0):
                        ("park_maple", 780, 420)):  # fmt: skip
         page.stand(name, x0 + x, y0 + y, "")
     page.her(middle - 104, across + 30)
+    return page.made()
+
+
+def four_blocks(art):
+    """The hedge round a park of four blocks, on the tiles a generated city has there, with a way in of another width on each side."""
+    tiles = json.loads((Path(__file__).resolve().parent / "four-blocks.json").read_text())
+    columns, rows = tiles["columns"], tiles["rows"]
+    wide, high, edge = sum(columns), sum(rows), 48
+    page = Page(art, wide + 2 * edge, high + 2 * edge)
+    page.fill("ground/sidewalk", 0, 0, page.image.width, page.image.height)
+    page.lawn(edge, edge, edge + wide, edge + high)
+    last_c, last_r = len(columns) - 1, len(rows) - 1
+    cells = {(c, r) for c in range(last_c + 1) for r in range(last_r + 1) if c in (0, last_c) or r in (0, last_r)}
+    for side, tiles_open in tiles["ways_in"].items():
+        first, sizes = tiles_open[0], columns if side in "ns" else rows
+        cells -= {{"n": (k, 0), "s": (k, last_r), "w": (0, k), "e": (last_c, k)}[side] for k in tiles_open}
+        far, gap = edge + sum(sizes[:first]), sum(sizes[k] for k in tiles_open)
+        at = {"n": (far, edge), "s": (far, edge + high), "w": (edge, far), "e": (edge + wide, far)}[side]
+        page.way_in(side, *at, gap)
+        path, middle = page.open(f"ground/path_{'up' if side in 'ns' else 'across'}"), far + gap // 2
+        short = path.crop((0, 0, path.width, 90) if side in "ns" else (0, 0, 90, path.height))
+        x, y = {"n": (middle - path.width // 2, edge + 76), "s": (middle - path.width // 2, edge + high - 76 - 90),
+                "w": (edge + 76, middle - path.height // 2), "e": (edge + wide - 76 - 90, middle - path.height // 2)}[side]  # fmt: skip
+        page.lay(short, x, y)
+    page.hedge(cells, edge, edge, columns=columns, rows=rows)
+    page.her(edge + 150, edge + 110)
     return page.made()
 
 
@@ -188,11 +231,13 @@ def main():
     TODAY.append(options.today)
     options.out.mkdir(parents=True, exist_ok=True)
     twice = lambda one: one.resize((one.width * 2, one.height * 2), Image.NEAREST)  # noqa: E731
-    for name, one in (("garden", garden(options.art, 3)), ("things", every(options.art))):
+    for name, one in (("garden", garden(options.art, 3)), ("things", every(options.art)),
+                      ("four-blocks", four_blocks(options.art))):
         one.save(options.out / f"{name}.png", optimize=True)
         twice(one).save(options.out / f"{name}-twice.png", optimize=True)
     moving = [twice(garden(options.art, k).crop((140, 150, 850, 420))) for k in range(66)]
-    moving[0].save(options.out / "water-moving.webp", save_all=True, append_images=moving[1:], duration=110, loop=0, quality=72, method=4)
+    still = round(json.loads((options.art / "park-things/places.json").read_text())["times"]["picture_seconds"] * 1000)
+    moving[0].save(options.out / "water-moving.webp", save_all=True, append_images=moving[1:], duration=still, loop=0, quality=72, method=4)
 
 
 if __name__ == "__main__":

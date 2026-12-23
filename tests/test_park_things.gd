@@ -1,31 +1,41 @@
 extends RefCounted
 ## `ParkThings`, the table of what stands and lies in a park, against the pictures it names: every picture it can name is
-## on the family's page, every picture installed is named by it, and each lies where the scripts that rendered it say.
+## on the family's page, every picture installed is named by it, and each lies where the scripts that rendered it say; which
+## piece of hedge a tile gets is held to what the render built under that name, and that there is one for each tile the
+## game's streets have, since a park that takes a street in has its tiles in its rim.
 ##
-## It reads the family's folder, `places.json` and the region table, and builds no game object.
+## It reads the family's folder, `places.json`, the region table and the sizes of the game's streets, and builds no other
+## game object.
 
 const PICTURES := "res://art/illustrated/park-things"
 const SHADOWS := "res://art/illustrated/long-shadows"
 const ALONE: Array[StringName] = [&"gatepost", &"park_lamp", &"round_bed", &"long_bed", &"fountain", &"fountain_large",
 	&"statue", &"swing", &"slide", &"seesaw", &"sandbox", &"pond"]
-const LINKS: Array[int] = [3, 12, 2, 1, 8, 4, 10, 9, 6, 5]
+const ACROSS: Array[int] = [ParkThings.WEST | ParkThings.EAST, ParkThings.EAST, ParkThings.WEST]
+const UP: Array[int] = [ParkThings.NORTH | ParkThings.SOUTH, ParkThings.SOUTH, ParkThings.NORTH]
+const CORNERS: Array[int] = [ParkThings.EAST | ParkThings.SOUTH, ParkThings.WEST | ParkThings.SOUTH,
+	ParkThings.EAST | ParkThings.NORTH, ParkThings.WEST | ParkThings.NORTH]
+const PARTS: Array[StringName] = [&"first", &"middle", &"last", &"path"]
 
 func run(t: TestRunner) -> void:
 	var pictures := _pictures()
 	var shadows := _shadows()
 	_test_names_and_pictures_are_the_same_set(t, pictures, PICTURES, "")
 	_test_names_and_pictures_are_the_same_set(t, shadows, SHADOWS, "in_park_")
-	_test_the_places_are_the_ones_the_render_wrote(t, pictures, shadows)
+	var written := _written_by_the_render(t)
+	_test_the_places_are_the_ones_the_render_wrote(t, written, pictures, shadows)
+	_test_a_tile_gets_the_piece_built_for_it(t, written)
+	_test_the_water_is_timed_as_it_was_shown(t, written)
 
 func _pictures() -> Array[StringName]:
 	var named: Array[StringName] = []
 	for thing: StringName in ALONE + ParkThings.TREES + ([&"park_lamp_lit", &"park_lamp_glass", &"pit", &"round_wide"] as Array[StringName]):
 		named.append(ParkThings.picture(thing))
-	for links in LINKS:
+	for tile in _tiles_of_a_rim():
 		for low: bool in [false, true]:
 			for turn in 3:
-				if not ParkThings.hedge(links, low, turn) in named:
-					named.append(ParkThings.hedge(links, low, turn))
+				if not ParkThings.hedge(tile.x, low, tile.y, turn) in named:
+					named.append(ParkThings.hedge(tile.x, low, tile.y, turn))
 	for frame in ParkThings.WATER_FRAMES:
 		named.append(ParkThings.water(&"fountain", frame))
 		named.append(ParkThings.water(&"fountain_large", frame))
@@ -34,7 +44,8 @@ func _pictures() -> Array[StringName]:
 			named.append(ParkThings.ripple(breath, frame))
 	for side: StringName in [&"n", &"s", &"w", &"e"]:
 		named.append(ParkThings.opening(side))
-		named.append(ParkThings.way_in(side))
+		for part in PARTS:
+			named.append(ParkThings.way_in(side, part))
 	for clump: StringName in ParkThings.REEDS:
 		named.append(ParkThings.reeds(clump))
 	return named
@@ -47,10 +58,26 @@ func _shadows() -> Array[StringName]:
 	for clump: StringName in ParkThings.REEDS:
 		named.append(ParkThings.shadow(StringName("pond_reeds_%s" % clump)))
 	for low: bool in [false, true]:
-		for links in LINKS:
-			named.append(ParkThings.hedge_shadow(links, low))
-		named.append(ParkThings.hedge_shadow(ParkThings.NORTH | ParkThings.SOUTH, low, true))
+		for tile in _tiles_of_a_rim():
+			named.append(ParkThings.hedge_shadow(tile.x, low, tile.y))
+		named.append(ParkThings.hedge_shadow(ParkThings.NORTH | ParkThings.SOUTH, low, Tuning.TILE_SIZE, true))
 	return named
+
+# Every tile a hedge can stand on in the game's city: the sides it goes on, and how long the tile is along it. A corner is a
+# block's own tile; a straight piece or an end lies on that or on any tile of the street it runs across.
+func _tiles_of_a_rim() -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	for links in CORNERS:
+		tiles.append(Vector2i(links, Tuning.TILE_SIZE))
+	var lattice := Lattices.game()
+	for way: Array in [[ACROSS, lattice.up()], [UP, lattice.across()]]:
+		var street: StreetSection = way[1]
+		for links: int in way[0]:
+			for coordinate in street.period():
+				var tile := Vector2i(links, int(street.axis().size_of(coordinate)))
+				if not tile in tiles:
+					tiles.append(tile)
+	return tiles
 
 func _test_names_and_pictures_are_the_same_set(t: TestRunner, named: Array[StringName], folder: String,
 		beginning: String) -> void:
@@ -64,12 +91,36 @@ func _test_names_and_pictures_are_the_same_set(t: TestRunner, named: Array[Strin
 				unnamed.append(file)
 	t.check(unnamed.is_empty(), "and every picture installed is named by it (not %s)" % [unnamed])
 
-func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner, pictures: Array[StringName],
-		shadows: Array[StringName]) -> void:
+func _written_by_the_render(t: TestRunner) -> Dictionary:
 	var parser := JSON.new()
 	var read := parser.parse(FileAccess.get_file_as_string("%s/places.json" % PICTURES)) == OK
-	var written: Dictionary = parser.data if read else {}
 	t.check(read, "the render's places are read")
+	return parser.data if read else {}
+
+# `hedges` says of each picture which hedge it is, the sides it goes on, how long its tile is and where the post beside it
+# stands.
+func _test_a_tile_gets_the_piece_built_for_it(t: TestRunner, written: Dictionary) -> void:
+	var unlike: Array[String] = []
+	var hedges: Dictionary = written.get("hedges", {})
+	for piece: String in hedges:
+		var built: Dictionary = hedges[piece]
+		var links := int(built["links"] as float)
+		var long := int(built["long"] as float)
+		var turn := maxi(0, "abc".find(piece.right(1))) if piece.right(2).begins_with("_") else 0
+		var named := ParkThings.hedge(links, built["low"] as bool, long, turn)
+		var post_is_right := not built.has("post") or ParkThings.gatepost_at(links, long) == _pair(built["post"] as Array)
+		if named != ParkThings.picture(StringName(piece)) or not post_is_right:
+			unlike.append(piece)
+	t.check(not hedges.is_empty() and unlike.is_empty(),
+			"a tile gets the hedge that goes on where it does, its post at the way in (%d, not %s)" % [hedges.size(), unlike])
+
+func _test_the_water_is_timed_as_it_was_shown(t: TestRunner, written: Dictionary) -> void:
+	var times: Dictionary = written.get("times", {})
+	t.check(times.get("picture_seconds") == ParkThings.PICTURE_SECONDS and times.get("breath_every") == float(ParkThings.BREATH_EVERY)
+			and times.get("breath_step") == float(ParkThings.BREATH_STEP), "the water moves as fast as in the clip the player judges")
+
+func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner, written: Dictionary, pictures: Array[StringName],
+		shadows: Array[StringName]) -> void:
 	var unlike: Array[StringName] = []
 	for region in pictures:
 		if ParkThings.ground(region) != _written(written.get("pictures", {}), region):

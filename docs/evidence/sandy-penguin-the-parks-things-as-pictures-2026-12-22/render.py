@@ -35,7 +35,7 @@ from stand import C, S, Rendered, Scene, save, smaller, thing_picture  # noqa: E
 FIXTURES = HERE.parent / "spotted-moose-the-fixtures-as-pictures-2026-12-19" / "shadows.py"
 TREES = ("park_oak", "park_maple", "park_birch", "wood_pine", "wood_beech", "bush")
 PLAY = ("swing", "slide", "seesaw", "sandbox")
-PIECES = {name: build for name, build in models.HEDGES.items()}
+PIECES = {name: piece.build for name, piece in models.HEDGES.items()}
 STANDING = {name: garden.THINGS[name] for name in ("gatepost", "round_bed", "long_bed")}
 STANDING |= {name: lights.THINGS[name] for name in ("park_lamp", "park_lamp_lit")}
 STANDING |= {name: square.THINGS[name] for name in ("statue", *PLAY)} | {name: trees.THINGS[name] for name in TREES}
@@ -88,8 +88,7 @@ def pictures(out, only, samples):
         bench.sky = models.pond_sky if name.startswith("pond") and "reeds" not in name else plain_sky
         small, fine, at, northing = thing_picture(scene, out, samples, size)
         if name in PIECES:  # what lies beyond its tile is the next piece's
-            south, north = models.hedge_cut(name)
-            half = garden.HALF_Y
+            half, south, north = models.HEDGES[name].cut()
             fine[((northing < -half) & south) | ((northing > half) & north)] = 0.0
             small = smaller(fine)
         table[name] = {"foot": [int(v) for v in at], **(measured(scene) if name not in FLAT else {})}
@@ -104,29 +103,28 @@ def moved(scene, dx, dy):
 
 def hedge_parts(solids, name):
     """A piece with the pieces it goes on into, so that its shadow goes on into theirs, and the post its end stands beside."""
-    kind = "hedge_low" if name.startswith("hedge_low") else "hedge"
-    key = name.removeprefix(f"{kind}_")
-    links = garden.PIECES[key[:-2] if key[-2:] == "_a" else key]
+    piece = models.HEDGES[name]
+    beyond = (piece.long + models.TILE) / 2
     scene = Scene()
     PIECES[name](scene)
     parts = solids(scene)
     for side, dx, dy, run in (
-        (garden.WEST, -32, 0, "across_a"), (garden.EAST, 32, 0, "across_a"),
-        (garden.NORTH, 0, models.DEEP / S, "up_a"), (garden.SOUTH, 0, -models.DEEP / S, "up_a"),
+        (garden.WEST, -beyond, 0, "across_a"), (garden.EAST, beyond, 0, "across_a"),
+        (garden.NORTH, 0, beyond / S, "up_a"), (garden.SOUTH, 0, -beyond / S, "up_a"),
     ):  # fmt: skip
-        if links & side:
+        if piece.links & side:
             beside = Scene()
-            PIECES[f"{kind}_{run}"](beside)
+            PIECES[f"{piece.kind}_{run}"](beside)
             parts += moved(solids(beside), dx, dy)
-    if kind == "hedge" and key.startswith("end_"):
-        x, y = {garden.WEST: (8, 0), garden.EAST: (-8, 0), garden.NORTH: (0, -11 / S), garden.SOUTH: (0, 11 / S)}[links]
+    if piece.post():
+        right, down = piece.post()
         post = Scene()
         garden.gatepost(post)
-        parts += moved(solids(post), x, y)
+        parts += moved(solids(post), right, -down / S)
     return parts
 
 
-def shadows(out):
+def shadows(out, only):
     fixtures = types.ModuleType("fixtures")
     fixtures.__file__ = str(FIXTURES)
     exec(compile(FIXTURES.read_text().rsplit("\nmain()", 1)[0], FIXTURES.name, "exec"), fixtures.__dict__)
@@ -151,25 +149,27 @@ def shadows(out):
     for name in models.REEDS:
         add("pond_reeds", f"pond_reeds_{name}", of(STANDING[f"pond_reeds_{name}"]))
     add("pond", "pond", of(models.pond))
-    for kind in garden.HEIGHTS:
-        for piece, links in garden.PIECES.items():
-            name = f"{kind}_{piece}" + ("_a" if links in (3, 12) else "")
-            add("hedge", f"{kind}_{piece}", hedge_parts(fixtures.solid, name))
-    folder = out / "shadows"
+    for name, piece in models.HEDGES.items():
+        if piece.turn in ("", "a"):
+            add("hedge", piece.on_its_tile, hedge_parts(fixtures.solid, name))
+    folder, listed = out / "shadows", out / "shadows.json"
     folder.mkdir(exist_ok=True)
-    report = {}
+    report = json.loads(listed.read_text()) if listed.exists() else {}
+    chosen = {models.HEDGES[name].on_its_tile if name in models.HEDGES else name for name in only}
     for kind, named in kinds.items():
+        if only and not chosen & {*named, kind}:
+            continue
         shapes = {name: fixtures.pressed(press, bench, parts, long.LENGTH) for name, parts in named.items()}
         report[kind] = long.render_all(press, shapes, folder)
         print("shadows of", kind, report[kind], flush=True)
-    (out / "shadows.json").write_text(json.dumps(report, indent=1) + "\n")
+    listed.write_text(json.dumps(report, indent=1) + "\n")
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="render.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder everything goes to")
-    parser.add_argument("--only", nargs="*", help="these pictures alone")
+    parser.add_argument("--only", nargs="*", help="these pictures alone, and the shadows of their kinds")
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     parser.add_argument("--no-shadows", action="store_true", help="leave the shadows out")
@@ -186,9 +186,14 @@ def main():
     (out / "breaths.json").write_text(json.dumps(places) + "\n")
     stand = {name: [round(x), -round(y * S + on_water)] for name in models.REEDS for x, y in [models.reeds_at(name)]}
     (out / "reeds.json").write_text(json.dumps(stand) + "\n")
-    pictures(out, set(options.only or ()), options.samples)
+    hedges = {piece.name: {"tile": piece.on_its_tile, "low": piece.kind == "hedge_low", "links": piece.links, "long": piece.long,
+                           **({"post": piece.post()} if piece.post() else {})} for piece in models.HEDGES.values()}  # fmt: skip
+    (out / "hedges.json").write_text(json.dumps(hedges, indent=1) + "\n")
+    (out / "times.json").write_text(json.dumps(models.TIMES) + "\n")
+    only = set(options.only or ())
+    pictures(out, only, options.samples)
     if not options.no_shadows:
-        shadows(out)
+        shadows(out, only)
 
 
 if __name__ == "__main__":

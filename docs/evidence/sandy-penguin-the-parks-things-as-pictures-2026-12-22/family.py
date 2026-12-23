@@ -26,8 +26,10 @@ TREE_SHADOWS = set(TREES)
 FRAMES, RIPPLES = 6, 8
 LANE, LEVEL, WIDER, OUT = 20, 21, 12, 12  # as `family.py` of the ground has them for the openings of a round place
 WEST, EAST, NORTH, SOUTH = 1, 2, 4, 8
-LINKS = {"across": 3, "up": 12, "end_west": 2, "end_east": 1, "end_north": 8, "end_south": 4,
-         "corner_north_west": 10, "corner_north_east": 9, "corner_south_west": 6, "corner_south_east": 5}  # fmt: skip
+TILE = 32
+# Of `gravel.py`'s way in: how long its ends and its middle are, how deep the strip's pictures are, and where the path's picture
+# begins, over the strip, and half of how wide it is.
+END, MIDDLE, STRIP, INTO, MOUTH = 16, 64, 42, 26, 30
 
 
 def opened(path):
@@ -90,6 +92,7 @@ class Family:
         self.things, self.gravel = things, gravel
         self.here, self.dark = out / "park-things", out / "long-shadows"
         self.table = json.loads((things / "things.json").read_text())
+        self.hedges = json.loads((things / "hedges.json").read_text())
         self.places = {"pictures": {}, "shadows": {}, "things": {}}
         for folder in (self.here, self.dark):
             folder.mkdir(parents=True, exist_ok=True)
@@ -158,11 +161,23 @@ class Family:
             ("round_wide_e", wide_open, (side, -level, half_wide + OUT, level)),
         ):
             self.keep(name, {name: one[middle + y0 : middle + y1, middle + x0 : middle + x1]}, [-x0, -y0])
-        for side in "nswe":  # the ground point is the middle of the gap on the sidewalk's edge
-            one = opened(self.gravel / f"way_in_{side}.png")
-            tall, broad = one.shape[:2]
-            at = {"n": [broad // 2, 0], "s": [broad // 2, tall], "w": [0, tall // 2], "e": [broad, tall // 2]}[side]
-            self.keep(f"way_in_{side}", {f"way_in_{side}": one}, at)
+        whole = END + MIDDLE + END
+        for side in "nswe":
+            # Each part's ground point is on the sidewalk's edge: at the gap's western or northern post for `first`, at the other for
+            # `last`, where it begins for `middle`, and in the middle of the path for `path`.
+            for part, end, start, stop, point, into, deep in (
+                ("first", "", 0, END, 0, 0, STRIP), ("middle", "", END, END + MIDDLE, 0, 0, STRIP),
+                ("last", "", whole - END, whole, END, 0, STRIP),
+                ("path", "_open", whole // 2 - MOUTH, whole // 2 + MOUTH, MOUTH, INTO, None),
+            ):  # fmt: skip
+                one = opened(self.gravel / f"strip_{side}{end}.png")
+                turned = one if side in "ns" else one.transpose(1, 0, 2)
+                turned = turned[::-1] if side in "se" else turned  # rows count from the sidewalk now
+                piece, row = turned[into:deep, start:stop], -into
+                if side in "se":
+                    piece, row = piece[::-1], piece.shape[0] + into
+                name, at = f"way_in_{side}_{part}", [point, row] if side in "ns" else [row, point]
+                self.keep(name, {name: piece if side in "ns" else piece.transpose(1, 0, 2)}, at)
 
     def shadows(self):
         report = json.loads((self.things / "shadows.json").read_text())
@@ -175,10 +190,12 @@ class Family:
         x, y = report["hedge"]["anchor"]
         high, wide = next(iter(rows["hedge"].values())).shape[:2]
         across, down = np.arange(wide) - x, np.arange(high) - y
-        own_x, own_y = (across >= -16) & (across < 16), (down >= -16) & (down < 16)
-        west, south = (across < -16) & (across >= -48), (down >= 16) & (down < 48)
+        tiles = {piece["tile"]: piece for piece in self.hedges.values()}
         for name, one in list(rows["hedge"].items()):
-            links = LINKS[name.removeprefix("hedge_low_").removeprefix("hedge_")]
+            links, long = tiles[name]["links"], tiles[name]["long"]
+            half_x, half_y = (TILE // 2, long // 2) if links in (NORTH, SOUTH, NORTH | SOUTH) else (long // 2, TILE // 2)
+            own_x, own_y = (across >= -half_x) & (across < half_x), (down >= -half_y) & (down < half_y)
+            west, south = (across < -half_x) & (across >= -half_x - TILE), (down >= half_y) & (down < half_y + TILE)
             kept = np.outer(own_y, own_x)
             if not links & WEST:
                 kept |= np.outer(own_y, west)
@@ -192,7 +209,8 @@ class Family:
             inner = up.copy()  # what the piece west of the corner throws on the tile under it is taken off
             cover = np.zeros((high, wide), int)
             cover[y - 16 : y + 16, x - 48 : x - 16] = over[y + 16 : y + 48, x - 16 : x + 16, 3]
-            inner[..., 3] = np.maximum(inner[..., 3] - np.where(np.outer(own_y, west), cover, 0), 0)
+            beside = np.outer((down >= -16) & (down < 16), (across < -16) & (across >= -48))
+            inner[..., 3] = np.maximum(inner[..., 3] - np.where(beside, cover, 0), 0)
             rows["hedge"][f"{kind}_up_inner"] = inner
         for kind, named in rows.items():
             made, at = cut({f"in_park_{name}": one for name, one in named.items()}, report[kind]["anchor"])
@@ -210,6 +228,10 @@ def main():
     family.paths()
     family.shadows()
     family.places["reeds"] = json.loads((options.things / "reeds.json").read_text())
+    family.places["hedges"] = {
+        name: {key: piece[key] for key in ("low", "links", "long", "post") if key in piece} for name, piece in family.hedges.items()
+    }
+    family.places["times"] = json.loads((options.things / "times.json").read_text())
     (family.here / "places.json").write_text(json.dumps(family.places, indent=1) + "\n", encoding="utf-8")
 
 
