@@ -27,11 +27,12 @@ play evenly is the player's to judge and not yet said.
 | `police-car-fade-steps.webp` | That fade in steps of 0.05 and of 0.1 seconds |
 | `fire-truck-lamps.png`, `fire-truck-turns.png` | The lamps of the truck in the game, dark and lit, and a round of its turns |
 | `fire-truck-true-speed.webp`, `fire-truck-quarter-speed.webp` | That truck with a short glow, which is in the game, and with the long fade |
+| `lamps-at-dusk.png` | Both vehicles of a run at dusk, before and with the shining lamps left out of the day's light, at the size on screen and three times it |
 | `models/1.90/police_car/` | The police car's pictures at the size to come, 1.9 times today's: body, wheels in three steps, long shadow, and every lamp |
 | `patrol-car-stops.json` | The scene of the patrol car's clip |
-| `police_lamps.py`, `render.sh`, `cut_lamps.py`, `compose.py`, `recorded.py` | What makes them |
+| `police_lamps.py`, `render.sh`, `cut_lamps.py`, `compose.py`, `recorded.py`, `at_dusk.py` | What makes them |
 
-Footprint: 137 files.
+Footprint: 139 files.
 
 ## The police car
 
@@ -98,6 +99,13 @@ godot --path . --resolution 1280x720 --write-movie DIR/run/f.png --fixed-fps 60 
   --recipe-mode scripted --no-save --no-telemetry
 uv run python $here/recorded.py --frames DIR/run --from 6 --to 396 --box 240 60 800 400 --out $here/police-car-two-runs-in-the-game.webp
 ```
+
+**The dusk picture** is cut from two runs of each scene, `patrol-car-stops.json` for 150 pictures and `scene-recipes/fire-truck.json` for 450,
+recorded as the clip above but at `--fixed-fps 30`, with `src/` at fe4c41302f94ce6293d069d557ebd159d0234c35 (before) and at
+20acd97806fd55b2128925b9d0a58a4be232c811 (now). A scene recipe takes no day length, so for these runs alone the day's light was held near
+dusk and the readouts hidden by lines that are not committed: `var fraction := 0.12` at the head of `City.set_daylight()` in place of its
+argument, and `visible = false` at the head of the `_ready()` of the HUD and of the debug readout. Then
+`uv run python $here/at_dusk.py --before DIR/before --now DIR/now --out $here/lamps-at-dusk.png`.
 
 The police car in the game and its lamps are `tools/render-models.sh police-car`.
 The lamps of the truck in the game are drawings, `art/events/fire_engine*_lamp_*.svg`.
