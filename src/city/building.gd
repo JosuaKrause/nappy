@@ -631,7 +631,7 @@ func equip(library: AtlasLibrary, roofs: RoofDrawer, fronts: FrontDrawer) -> voi
 	_residence = _new_residence(false)
 
 ## Which of a public building's seven fronts this one wears, handed over by the city (`wear()`): the portico until then.
-var _look := PublicFront.Look.PORTICO
+var _look := PublicFront.Look.PORTICO_OX
 ## What of stone it wears, worked out once from that; null for a house, and for a public building with no way in to see.
 var _stone: PublicFront = null
 
@@ -1604,7 +1604,7 @@ func _draw() -> void:
 				_front_drawer.paint_top(self, ROOF_EDGE_E, at, _step_beside(col + 1, row))
 
 	if notched:
-		for laid in _stone.round_the_roof(-wall_rows * TILE, _end_of_a_notched_roof(), _condition == Condition.BURNT):
+		for laid in _stone.round_the_roof(-wall_rows * TILE, -_footprint.y - _reach_under_the_notches(), _condition == Condition.BURNT):
 			_front_drawer.lay(self, laid, Vector2(_west(), 0.0))
 	# Over the roof and its lips, and under everything that stands on it, since that is this
 	# building's children.
@@ -1620,22 +1620,20 @@ func _draw() -> void:
 	if _station_layer != null:
 		_station_layer.queue_redraw()
 
-## The y of the last row of a roof with a notched edge: so much earlier than another roof's as the edge's teeth stand
-## over it, so that they end where that one would.
-func _end_of_a_notched_roof() -> float:
-	return -_footprint.y - _reach(0) + CityKit.NOTCHES_OVER_THE_ROOF
+## How far a roof with a notched edge reaches past its lot: so much less than another roof as the edge's teeth stand over
+## it, so that over a sidewalk they end where that one would. **Never less than to the lot's end**, so that what one sees
+## between two teeth is the ground behind the house, since none is drawn under a building; over ground no other roof
+## reaches over the teeth alone stand.
+func _reach_under_the_notches() -> float:
+	return maxf(0.0, _reach(0) - CityKit.NOTCHES_OVER_THE_ROOF)
 
-## The roof's cell at `at` under a notched edge, which has no lips of its own: its `last` one ends
-## where that roof does.
+## The roof's cell at `at` under a notched edge, which has no lips of its own: past its `last` one it goes on as far as
+## that roof reaches.
 func _paint_under_the_notches(at: Vector2, last: bool, roof_colour: Color) -> void:
-	if not last:
-		_front_drawer.paint(self, ROOF, at, roof_colour)
-		return
-	var from := _end_of_a_notched_roof()
-	if from < at.y:
-		_front_drawer.paint_top(self, ROOF, Vector2(at.x, from), at.y - from, roof_colour)
-	from = maxf(from, at.y)
-	_front_drawer.paint_top(self, ROOF, Vector2(at.x, from), at.y + TILE - from, roof_colour)
+	_front_drawer.paint(self, ROOF, at, roof_colour)
+	var past := _reach_under_the_notches()
+	if last and past > 0.0:
+		_front_drawer.paint_top(self, ROOF, at - Vector2(0.0, past), past, roof_colour)
 
 ## Column `col`'s roof over the sidewalk behind the building, on from its top cell, which is at `at` and has
 ## the lips `edges`: the north lip at the end of the reach, and a side lip where the cell has one or the

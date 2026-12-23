@@ -468,7 +468,9 @@ func _check_the_roofs_reach(t: TestRunner, map: CityMap) -> void:
 				var tile := map.world_to_tile(Vector2(x, north - 1.0))
 				behind["the map's edge" if not map.in_bounds(tile) else str(GameEnums.TileType.find_key(map.tile_at(tile)))] = true
 			var over_sidewalk := behind.keys() == ["SIDEWALK"] and not on_a_road
-			var reach := front.roof_reach_at(col)
+			# The teeth of a notched edge stand over the roof, and end where another roof would.
+			var teeth := CityKit.NOTCHES_OVER_THE_ROOF if not front.parts_named(["notched_"]).is_empty() else 0.0
+			var reach := front.roof_reach_at(col) + (teeth if over_sidewalk else 0.0)
 			if over_sidewalk:
 				reaches[reach] = true
 			else:
@@ -644,8 +646,8 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 			var front := _front_of(fronts, building)
 			if building.is_a_front_yard():
 				continue
-			if not front.public_ways_in().is_empty() and not _stands_on_two_blocks(building, map):
-				looks.append(_look_of(front))
+			if not front.public_ways_in().is_empty():
+				looks.append(_over_the_way_in(front))
 			_check_the_facade(t, building, front, map.city_seed(), met)
 			if building.is_power_station():
 				continue
@@ -659,7 +661,7 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 		for look in looks:
 			_count(met, "public")
 			_count(met, "in stone" if look.begins_with("entrance_") else "with a portico")
-			t.check(looks.count(look) == 1 or looks.size() > PublicFront.Look.size(),
+			t.check(looks.count(look) == 1,
 					"seed %d: no two public buildings are alike (%s)" % [map.city_seed(), looks])
 		city.free()
 	for kind: String in ["public", "in stone", "with a portico", "windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
@@ -668,18 +670,14 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 			"bays at an alley", "windows over an alley"]:
 		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
 
-## What tells a public building's front from the six others: its entrance, or what stands on its ledge, or neither.
-static func _look_of(front: FrontReads) -> String:
-	for sign_of: String in ["entrance_", "gargoyle", "head_", "lion"]:
+## What whoever stands before a public building tells it from another by: its entrance, or the relief over its portico; on
+## one floor, which has no relief, what stands on its ledge.
+static func _over_the_way_in(front: FrontReads) -> String:
+	for sign_of: String in ["entrance_", "over_portico_", "gargoyle", "head_", "lion"]:
 		var found := front.parts_named([sign_of])
 		if not found.is_empty():
-			return String(found[0].name) if sign_of == "entrance_" else sign_of
+			return String(found[0].name)
 	return "portico"
-
-## Whether it is the big building over two blocks, which keeps its portico and is dealt no look.
-static func _stands_on_two_blocks(building: Building, map: CityMap) -> bool:
-	return map.big_building_pairs().any(func(pair: Rect2i) -> bool:
-		return map.lattice().blocks_rect(pair) == building.lot_rect())
 
 static func _count(met: Dictionary, kind: String) -> void:
 	met[kind] = met.get(kind, 0) + 1

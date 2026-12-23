@@ -10,7 +10,7 @@ const FLOOR := CityKit.FLOOR
 const ROLLS := 120
 
 func run(t: TestRunner) -> void:
-	_test_no_two_are_alike_while_a_look_is_left(t)
+	_test_no_two_are_alike_while_another_is_left(t)
 	_test_a_look_stands_only_where_it_fits(t)
 	_test_the_same_roll_is_the_same_front(t)
 	_test_stone_is_on_the_lowest_floors_of_a_taller_building(t)
@@ -43,28 +43,39 @@ static func _with_an_entrance() -> Array[Array]:
 static func _name(laid: HouseFront.Laid) -> String:
 	return String(laid.part().picture()).get_file()
 
-func _test_no_two_are_alike_while_a_look_is_left(t: TestRunner) -> void:
+## What of `look` whoever stands before the building sees, the relief over its portico or its entrance.
+static func _over_the_way_in(look: PublicFront.Look) -> String:
+	var front := _front(look, 0, 5, 3)
+	if front.has_an_entrance():
+		return String(front.way_in(false).picture()).get_file()
+	return _name(front.in_the_wall(false).filter(func(laid: HouseFront.Laid) -> bool:
+		return _name(laid).begins_with("over_portico"))[0] as HouseFront.Laid)
+
+func _test_no_two_are_alike_while_another_is_left(t: TestRunner) -> void:
 	var looks: Array = PublicFront.Look.values()
-	for seed_value in 20:
+	for seed_value in 60:
 		var lots: Array[Rect2i] = []
 		var choices: Array[Array] = []
-		for i in looks.size() + 2:
+		for i in looks.size():
 			lots.append(Rect2i(i * 10, 0, 10, 6))
 			choices.append(looks if i != 3 else [])
 		var dealt := PublicFront.dealt(lots, choices, seed_value)
 		_same(t, dealt[3], -1, "a building that is no public one gets no look")
-		var worn := dealt.filter(func(look: int) -> bool: return look >= 0)
-		for look: int in looks:
-			t.check(look in worn, "every look stands before one stands twice (%s)" % [dealt])
-		for i in dealt.size() - 1:
-			t.check(dealt[i] < 0 or dealt[i] != dealt[i + 1], "no two alike touch (%s)" % [dealt])
+		var worn: Array[String] = []
+		for look in dealt:
+			if look >= 0:
+				worn.append(_over_the_way_in(look as PublicFront.Look))
+		for i in 6:
+			t.check(worn.find(worn[i]) == i, "six buildings have six carvings and entrances over their ways in (%s)" % [worn])
+		for i in worn.size() - 1:
+			t.check(worn[i] != worn[i + 1], "no two alike touch (%s)" % [worn])
 
 func _test_a_look_stands_only_where_it_fits(t: TestRunner) -> void:
 	for look: PublicFront.Look in [PublicFront.Look.VASE, PublicFront.Look.FRAMED, PublicFront.Look.FACE]:
 		t.check(not PublicFront.fits(look, 5, 1, true), "an entrance needs the window over it")
 		t.check(PublicFront.fits(look, 5, 2, false), "and two floors are enough")
 	t.check(not PublicFront.fits(PublicFront.Look.EAGLE, 5, 3, false), "the notched edge goes round an even roof only")
-	t.check(PublicFront.fits(PublicFront.Look.PORTICO, 2, 1, false), "the portico stands on every public building")
+	t.check(PublicFront.fits(PublicFront.Look.PORTICO_LION, 2, 1, false), "the portico stands on every public building")
 
 func _test_the_same_roll_is_the_same_front(t: TestRunner) -> void:
 	for look: PublicFront.Look in PublicFront.Look.values():
@@ -74,7 +85,7 @@ func _test_the_same_roll_is_the_same_front(t: TestRunner) -> void:
 		_same(t, one.stone_floors(), other.stone_floors(), "on as much stone")
 
 func _test_stone_is_on_the_lowest_floors_of_a_taller_building(t: TestRunner) -> void:
-	for look: PublicFront.Look in [PublicFront.Look.PORTICO, PublicFront.Look.OX, PublicFront.Look.EAGLE, PublicFront.Look.LION]:
+	for look: PublicFront.Look in [PublicFront.Look.PORTICO_OX, PublicFront.Look.OX, PublicFront.Look.EAGLE, PublicFront.Look.LION]:
 		_same(t, _front(look, 3, 5, 3).stone_floors(), 0, "a front with a portico is brick from the ground")
 	var one := 0
 	var two := 0

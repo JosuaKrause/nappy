@@ -8,10 +8,11 @@ extends RefCounted
 ## **A value, dealt once**: the same look, roll and size give the same front. It holds no scene and nothing of a day: a
 ## fire is handed in with each question. Places are measured from the front's foot, as `HouseFront`'s are.
 
-## The seven fronts: today's portico of columns with a relief over it; the portico with one of the three carved sets
-## (heads on piers beside the ox's skull, the notched edge with crouched eagles, lions along the ledge); and an entrance
-## that belongs to the window over it, in place of the portico.
-enum Look { PORTICO, OX, EAGLE, LION, VASE, FRAMED, FACE }
+## The seven fronts: a portico of columns with a relief over it and nothing more, which is one front under any of the
+## three reliefs; the portico with one of the three carved sets (heads on piers beside the ox's skull, the notched edge
+## with crouched eagles, lions along the ledge); and an entrance that belongs to the window over it, in place of the
+## portico.
+enum Look { PORTICO_OX, PORTICO_EAGLE, PORTICO_LION, OX, EAGLE, LION, VASE, FRAMED, FACE }
 
 ## The shares of the rolls, each the builder's pick: how many of the fronts with an entrance are brick from the ground,
 ## and of the rest with three floors have stone on two of them; how many have stones at the corners; how many have stone
@@ -35,6 +36,7 @@ const _NOWHERE := Vector2i(-1, -1)
 const _CORNER_REACHES := 24.0
 
 const _RELIEFS: Dictionary[Look, CityKit.Relief] = {
+	Look.PORTICO_OX: CityKit.Relief.OX, Look.PORTICO_EAGLE: CityKit.Relief.EAGLE, Look.PORTICO_LION: CityKit.Relief.WREATHS,
 	Look.OX: CityKit.Relief.OX, Look.EAGLE: CityKit.Relief.EAGLE, Look.LION: CityKit.Relief.WREATHS,
 }
 const _ENTRANCES: Dictionary[Look, CityKit.Entrance] = {
@@ -48,7 +50,6 @@ var _width: float
 var _floors: int
 var _is_open: Array[bool] = []
 var _way_in: int
-var _relief: CityKit.Relief
 var _stone_floors := 0
 var _corners := false
 var _line := CityKit.StoneStrip.CORNICE
@@ -68,7 +69,6 @@ func _init(look: Look, roll: int, grid: FrontGrid, width: float, floors: int, wa
 	_floors = floors
 	_way_in = way_in
 	_is_open = is_open
-	_relief = _RELIEFS.get(look, posmod(hash([roll, "relief"]), CityKit.Relief.size()) as CityKit.Relief)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([roll, "stone"])
 	if has_an_entrance():
@@ -79,7 +79,7 @@ func _init(look: Look, roll: int, grid: FrontGrid, width: float, floors: int, wa
 ## (`even_roof`), which the notched edge goes round whole.
 static func fits(look: Look, bays: int, floors: int, even_roof: bool) -> bool:
 	match look:
-		Look.PORTICO:
+		Look.PORTICO_OX, Look.PORTICO_EAGLE, Look.PORTICO_LION:
 			return true
 		Look.OX:
 			return bays >= _LEAST_BAYS
@@ -90,9 +90,9 @@ static func fits(look: Look, bays: int, floors: int, even_roof: bool) -> bool:
 	return floors > 1
 
 ## **Which look each building wears**, by its place among `lots`: `choices` has what each may (`fits()`), none for one
-## that is no public building. Each takes, of the looks the fewest in the city wear so far, one by `seed_value` and its
-## place, and never that of a lot it touches while it may wear another. A city has few public buildings, so **no two of
-## them are alike** until all seven looks stand.
+## that is no public building. Each takes one that the fewest in the city are like (`are_alike()`), by `seed_value` and
+## its place, and none like that of a lot it touches while it may wear another. A city has few public buildings, so **no
+## two of them are alike** until six stand.
 static func dealt(lots: Array[Rect2i], choices: Array[Array], seed_value: int) -> Array[int]:
 	var found: Array[int] = []
 	for i in lots.size():
@@ -101,16 +101,35 @@ static func dealt(lots: Array[Rect2i], choices: Array[Array], seed_value: int) -
 		for look: Look in choices[i]:
 			var alike := 0
 			for j in i:
-				if found[j] == look:
+				if found[j] >= 0 and are_alike(found[j] as Look, look):
 					alike += lots.size() if lots[i].grow(1).intersects(lots[j]) else 1
 			if fewest < 0 or alike < fewest:
 				fewest = alike
 				offered.clear()
 			if alike == fewest:
 				offered.append(look)
-		found.append(-1 if offered.is_empty()
-				else offered[posmod(hash([seed_value, lots[i].position, "look"]), offered.size())])
+		found.append(-1 if offered.is_empty() else _one_of(offered, hash([seed_value, lots[i].position, "look"])))
 	return found
+
+## Whether two looks are the same front to whoever stands before them: with the same carving over the portico, since
+## what else a set has stands on the ledge, over the top of the screen there; or with the same entrance; or both the
+## portico alone.
+static func are_alike(one: Look, other: Look) -> bool:
+	if _ENTRANCES.has(one) or _ENTRANCES.has(other):
+		return one == other
+	return _RELIEFS[one] == _RELIEFS[other] or _is_a_portico_alone(one) and _is_a_portico_alone(other)
+
+static func _is_a_portico_alone(look: Look) -> bool:
+	return look <= Look.PORTICO_LION
+
+## One of `offered` by `roll`, the portico alone as often as any other front, whichever relief is over it.
+static func _one_of(offered: Array[Look], roll: int) -> Look:
+	var alone := offered.filter(_is_a_portico_alone)
+	var fronts := offered.size() - maxi(0, alone.size() - 1)
+	var which := posmod(roll, fronts)
+	# The porticos come first among what is offered, as they do among the looks.
+	return offered[posmod(roll / fronts, alone.size())] if which == 0 and not alone.is_empty() \
+			else offered[which + offered.size() - fronts]
 
 # --------------------------------------------------------------------- the rolls ---
 
@@ -251,7 +270,7 @@ func has_corner_stones() -> bool:
 func in_the_wall(burnt: bool) -> Array[HouseFront.Laid]:
 	var found: Array[HouseFront.Laid] = []
 	if not has_an_entrance() and _floors > 1:
-		_add(found, CityKit.over_the_portico(_relief, burnt), _way_in, 1)
+		_add(found, CityKit.over_the_portico(_RELIEFS[_look], burnt), _way_in, 1)
 	if _look == Look.OX:
 		for level in range(1, _floors):
 			for line in _beside_the_way_in():

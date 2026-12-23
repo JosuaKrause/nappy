@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_a_floor_behind_another_roof_has_no_wall(t)
 	_test_the_ledge_runs_along_its_stretches_alone(t)
 	_test_a_pipe_ends_on_a_shops_roof(t)
+	_test_no_band_runs_over_smooth_stone(t)
 
 ## A front of `width` px and `floors` floors.
 static func _front(width: float, floors: int) -> HouseFront:
@@ -105,3 +106,24 @@ func _test_a_pipe_ends_on_a_shops_roof(t: TestRunner) -> void:
 	var names := _names(_front(4.0 * BAY, 2).with_pipes([false, true]).with_a_ground_floor({0: shop}))
 	t.check(names.count("pipe") == 1 and names.count("pipe_on") == 2,
 			"the pipe at the shop's end stops over it, the other goes to the ground (%s)" % [names])
+
+## The bricks' foot and the bands at the floors' lines run where the wall is brick: over the smooth stone, and beside it in
+## a bay at an alley, and nowhere on it.
+func _test_no_band_runs_over_smooth_stone(t: TestRunner) -> void:
+	var met := {}
+	var open: Array[bool] = [true, true, true, true, false]
+	for roll in 60:
+		var stone := PublicFront.new(PublicFront.Look.VASE, roll, FrontGrid.new(), 5.0 * BAY, 3, 1, open)
+		met[stone.stone_floors()] = true
+		var found: Array[Vector2i] = []
+		for laid in _front(5.0 * BAY, 3).wearing(stone).laid():
+			var name := String(laid.part().picture()).get_file()
+			if name.begins_with("plinth") or name.begins_with("course"):
+				found.append(Vector2i(floori(laid.at().x / BAY), floori(-laid.at().y / FLOOR)))
+		# The foot and the band over the ground floor are both on floor 0.
+		for bay in 5:
+			for level in 2:
+				var wanted := 0 if open[bay] and level < stone.stone_floors() else 2 if level == 0 else 1
+				t.check(found.count(Vector2i(bay, level)) == wanted, "%d floors of stone: %d strips of brick in bay %d of floor %d"
+						% [stone.stone_floors(), found.count(Vector2i(bay, level)), bay, level])
+	t.check(met.size() == 3, "there were fronts with no stone, on one floor and on two (%s)" % [met.keys()])

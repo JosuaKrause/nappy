@@ -43,9 +43,14 @@ func run(t: TestRunner) -> void:
 
 static func _look(building: Building) -> String:
 	var names := _parts(building)
-	for sign_of: String in ["entrance_vase", "entrance_framed", "entrance_face", "gargoyle_west", "gargoyle_east", "head_visor", "lion", "portico"]:
+	for sign_of: String in ["entrance_vase", "entrance_framed", "entrance_face", "gargoyle_west", "gargoyle_east", "head_visor", "lion"]:
 		if sign_of in names:
 			return sign_of
+	for name in names:
+		if name.begins_with("over_portico"):
+			return "portico alone, " + name
+	if "portico" in names:
+		return "portico"
 	return ""
 
 static func _parts(building: Building) -> Array[String]:

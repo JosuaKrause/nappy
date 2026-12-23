@@ -81,7 +81,7 @@ func refresh() -> void:
 			far[entry.at] = true
 	for entry in drawer.shown():
 		if entry.canvas == building:
-			(_reaches if far.has(entry.at) else _shown).append(entry)
+			(_reaches if far.has(entry.at) and not entry.has("laid") else _shown).append(entry)
 
 ## The local x of the left edge of column 0.
 func left_edge() -> float:

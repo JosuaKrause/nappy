@@ -1207,15 +1207,13 @@ func _courtyard_lot_of(rects: Array[Rect2i]) -> Array[int]:
 		result.append(found)
 	return result
 
-## Has every public building wear one of its seven fronts (`PublicFront`), no two alike while one is left that nobody wears.
-## The big building over two blocks keeps the portico it is known by.
+## Has every public building wear one of its seven fronts (`PublicFront`), no two alike to whoever stands before them.
 func _dress_the_public_buildings(buildings: Array[Building]) -> void:
 	var lots: Array[Rect2i] = []
 	var choices: Array[Array] = []
-	var big := _map.big_building_pairs().map(_map.lattice().blocks_rect)
 	for building in buildings:
 		lots.append(building.lot_rect())
-		choices.append([] if big.has(building.lot_rect()) else building.looks_it_may_wear())
+		choices.append(building.looks_it_may_wear())
 	var looks := PublicFront.dealt(lots, choices, _map.city_seed())
 	for i in buildings.size():
 		if looks[i] >= 0:

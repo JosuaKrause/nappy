@@ -13,6 +13,9 @@ extends Node2D
 
 enum State { WHOLE, LATE, DARK, BURNING, BURNT }
 
+## One of each front, the portico alone under one of its three reliefs.
+const LOOKS: Array[PublicFront.Look] = [PublicFront.Look.PORTICO_LION, PublicFront.Look.OX, PublicFront.Look.EAGLE,
+		PublicFront.Look.LION, PublicFront.Look.VASE, PublicFront.Look.FRAMED, PublicFront.Look.FACE]
 const TILES := Vector2i(10, 9)
 const APART := 40.0
 const LEFT := 24.0
@@ -62,9 +65,8 @@ func _ready() -> void:
 func _show(state: State) -> void:
 	var floors := _setting("PUBLIC_FRONTS_FLOORS", 3)
 	var size := Vector2(TILES) * Building.TILE
-	var looks := PublicFront.Look.values()
 	_stand = SubViewport.new()
-	_stand.size = Vector2i(roundi(2.0 * LEFT + looks.size() * (size.x + APART) - APART),
+	_stand.size = Vector2i(roundi(2.0 * LEFT + LOOKS.size() * (size.x + APART) - APART),
 			roundi(OVER + size.y + STREET))
 	_stand.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_stand.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
@@ -73,14 +75,14 @@ func _show(state: State) -> void:
 	ground.color = Color("8a7a62")
 	ground.size = Vector2(_stand.size)
 	_stand.add_child(ground)
-	for look: PublicFront.Look in looks:
+	for i in LOOKS.size():
 		var building := Building.new(FrontGrid.new())
-		building.stand_on(Rect2i(TILES * look, TILES), size, 3 * look + _setting("PUBLIC_FRONTS_AT", 0),
+		building.stand_on(Rect2i(TILES * i, TILES), size, 3 * i + _setting("PUBLIC_FRONTS_AT", 0),
 				GameEnums.BlockPurpose.CIVIC, floors * CityKit.FLOOR)
 		building.equip(_library, RoofDrawer.new(_library), FrontDrawer.new(_library))
-		building.position = Vector2(LEFT + look * (size.x + APART) + size.x * 0.5, _stand.size.y - STREET)
+		building.position = Vector2(LEFT + i * (size.x + APART) + size.x * 0.5, _stand.size.y - STREET)
 		_stand.add_child(building)
-		building.wear(look)
+		building.wear(LOOKS[i])
 		building.residence().set_resident(true)
 		if state == State.LATE:
 			building.show_day(LATE_DAY)
@@ -93,7 +95,7 @@ func _show(state: State) -> void:
 			var fire := Burning.new(BuildingFire.new(front), EventDrawer.new(_library))
 			fire.position = front.foot()
 			_stand.add_child(fire)
-	for i in 4:
+	for frame in 4:
 		await RenderingServer.frame_post_draw
 
 static func _setting(name: String, otherwise: int) -> int:
