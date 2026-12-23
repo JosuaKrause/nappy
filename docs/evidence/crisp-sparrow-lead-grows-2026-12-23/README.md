@@ -4,7 +4,7 @@
 (inbox #2728 in silver-bunny). These are what two strengths of the growing lead are judged from, beside
 the camera without it.
 
-**Source.** Commit `7d970ecc6dd9cb009c80bcd4e21ccc0ee56c28b7`. Recorded with `tools/record.sh`, frame-locked, on a D3D12 display.
+**Source.** Commit `7d970ecc6dd9cb009c80bcd4e21ccc0ee56c28b7` (`refs/pull/2730/head` holds it). Recorded with `tools/record.sh`, frame-locked.
 
 | File | What it shows |
 |---|---|
