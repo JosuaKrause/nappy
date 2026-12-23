@@ -67,13 +67,9 @@ const FAMILY_DICTS := {
 	"pelican_cyclist": EventPictures.PELICAN_BY_VIEW,
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
 	"pigeon_down": EventPictures.PIGEON_DOWN_BY_VIEW,
-	"delivery_van": EventPictures.DELIVERY_VAN_BY_VIEW,
 	"fire_engine": EventPictures.FIRE_ENGINE_BY_VIEW,
-	"ice_cream_van": EventPictures.ICE_CREAM_VAN_BY_VIEW,
-	"lorry": EventPictures.LORRY_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
-	"riot_van": EventPictures.RIOT_VAN_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
 	"held_passer_by_body": EventPictures.HELD_PASSER_BY_BODY_BY_VIEW,
 	"held_passer_by_trim": EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW,
@@ -96,31 +92,21 @@ const ANIMAL_SIDE_REUSE := {
 }
 
 ## The vehicle families' own `"side"` entry, same reuse rule as `ANIMAL_SIDE_REUSE` above —
-## `facings.csv` marks every one of these "existing canonical source" too, `riot_van` included.
+## `facings.csv` marks every one of these "existing canonical source" too.
 const VEHICLE_SIDE_REUSE := {
-	"delivery_van": EventPictures.DELIVERY_VAN,
 	"fire_engine": EventPictures.FIRE_ENGINE,
-	"ice_cream_van": EventPictures.ICE_CREAM_VAN,
-	"lorry": EventPictures.LORRY,
 	"unmarked_van": EventPictures.UNMARKED_VAN,
 	"army_truck": EventPictures.ARMY_TRUCK,
-	"riot_van": EventPictures.RIOT_VAN,
 }
 
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `ice_cream_van` and `lorry` are the two genuinely east-authored families;
-## `riot_van` joins `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck` as west-authored
-## — see `RIOT_VAN_BY_VIEW`'s own doc comment.
+## `fire_engine`, `unmarked_van` and `army_truck` are west-authored.
 const VEHICLE_SIDE_FACES_WEST := {
-	"delivery_van": true,
 	"fire_engine": true,
-	"ice_cream_van": false,
-	"lorry": false,
 	"unmarked_van": true,
 	"army_truck": true,
-	"riot_van": true,
 }
 
 func run(t: TestRunner) -> void:
@@ -1305,20 +1291,13 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 # `docs/evidence/svg-vehicles-2026-09-10/facings.csv`.
 
 ## Which catalogue row exercises each vehicle family's own heading source: `fire_truck` and
-## `military_convoy` are mobile and reach every sector in real play; `delivery_van`,
-## `ice_cream_van` and `night_raid` are parked along one of four sidewalks, and `reversing_lorry`
-## and `abduction` (while idling) never turn away from their own fixed siting — but `setup()`'s `face`
-## argument sets `_heading` and the starting `_view_sector` the same way regardless, so every sector
-## is reachable here for the purpose of pinning the table, whether or not the row would ever be
-## seen at it in play.
+## `military_convoy` are mobile and reach every sector in real play, and `abduction` (while idling)
+## never turns away from its own fixed siting, but `setup()`'s `face` argument sets `_heading` and the
+## starting `_view_sector` the same way regardless, so every sector is reachable here.
 const VEHICLE_DEF_ID := {
-	"delivery_van": "delivery_van",
 	"fire_engine": "fire_truck",
-	"ice_cream_van": "ice_cream_van",
-	"lorry": "reversing_lorry",
 	"unmarked_van": "abduction",
 	"army_truck": "military_convoy",
-	"riot_van": "night_raid",
 }
 
 ## Each vehicle family's own mirror per sector (0 E .. 7 NE), transcribed directly from
@@ -1326,15 +1305,10 @@ const VEHICLE_DEF_ID := {
 ## — so a mistake in `_draw_eight_view()`'s `side_faces_west` inversion cannot cancel a mistake
 ## here. Every family matches `EXPECTED_MIRRORED` exactly except at sectors 0 (E) and 4 (W), which
 ## invert for the five whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
-## `riot_van` among them.
 const VEHICLE_MIRROR_BY_SECTOR := {
-	"delivery_van": [true, false, false, true, false, true, false, false],
 	"fire_engine": [true, false, false, true, false, true, false, false],
 	"unmarked_van": [true, false, false, true, false, true, false, false],
 	"army_truck": [true, false, false, true, false, true, false, false],
-	"ice_cream_van": [false, false, false, true, true, true, false, false],
-	"lorry": [false, false, false, true, true, true, false, false],
-	"riot_van": [true, false, false, true, false, true, false, false],
 }
 
 ## The whole binding, per family and per sector: the view `EIGHT_VIEW_BY_SECTOR` names, and the
@@ -1534,9 +1508,7 @@ func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> v
 	var looks := {
 		EventDef.Look.FIRE_ENGINE: EventPictures.FIRE_ENGINE_BY_VIEW,
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
-		EventDef.Look.RIOT_VAN: EventPictures.RIOT_VAN_BY_VIEW,
 		EventDef.Look.ARMY_TRUCK: EventPictures.ARMY_TRUCK_BY_VIEW,
-		EventDef.Look.LORRY: EventPictures.LORRY_BY_VIEW,
 	}
 	t.check(EventPictures.WHEELS_BY_LOOK.size() == looks.size(),
 			"the drawn moving vehicles and nothing else roll on wheels of their own (%d looks)"
@@ -1766,7 +1738,7 @@ func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -
 				"'%s' is thought of as its badge shows it" % looks[look])
 
 ## **A live event is thought of as its row's thought picture** (`EventInstance.thought_picture()`): the dog
-## walker's is its dog, a reversing lorry's keeps its wheels, and an instance with no row has none and no thought.
+## walker's is its dog, a fire truck's keeps its wheels, and an instance with no row has none and no thought.
 func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner) -> void:
 	var walker := EventInstance.new()
 	walker.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO)
@@ -1774,11 +1746,11 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 	t.check(walker.thought_picture().names() == dog, "a live dog walker is thought of as the dog")
 	t.check(walker.thought_picture().names() != walker.silhouette(), "which is not the picture of his badge")
 	walker.free()
-	var lorry := EventInstance.new()
-	lorry.setup(Shipped.rows().by_id("reversing_lorry"), Vector2.ZERO)
-	t.check(lorry.thought_picture().names().size() == 2 and lorry.thought_picture().names() == lorry.silhouette(),
-			"a live reversing lorry is thought of with its wheels, as its badge shows it")
-	lorry.free()
+	var engine := EventInstance.new()
+	engine.setup(Shipped.rows().by_id("fire_truck"), Vector2.ZERO)
+	t.check(engine.thought_picture().names().size() == 2 and engine.thought_picture().names() == engine.silhouette(),
+			"a live fire truck is thought of with its wheels, as its badge shows it")
+	engine.free()
 	var bare := EventInstance.new()
 	t.check(bare.thought_picture().is_empty(), "an instance with no row has no thought picture")
 	t.check(not bare.has_a_thought(), "and no thought")

@@ -25,14 +25,8 @@ func run(t: TestRunner) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 
 	_render_sheet("vehicles-native.png", "vehicles-3x.png", [
-		_row("delivery van (west-authored side)",
-				_heading_row("delivery_van", EventPictures.DELIVERY_VAN_BY_VIEW, true)),
 		_row("fire engine (west-authored side)",
 				_heading_row("fire_truck", EventPictures.FIRE_ENGINE_BY_VIEW, true)),
-		_row("ice-cream van (east-authored side)",
-				_heading_row("ice_cream_van", EventPictures.ICE_CREAM_VAN_BY_VIEW, false)),
-		_row("reversing lorry (east-authored side)",
-				_heading_row("reversing_lorry", EventPictures.LORRY_BY_VIEW, false)),
 	])
 
 	_render_sheet("vehicles-security-native.png", "vehicles-security-3x.png", [
@@ -40,8 +34,6 @@ func run(t: TestRunner) -> void:
 				_heading_row("abduction", EventPictures.UNMARKED_VAN_BY_VIEW, true)),
 		_row("army truck (west-authored side)",
 				_heading_row("military_convoy", EventPictures.ARMY_TRUCK_BY_VIEW, true)),
-		_row("riot van (west-authored side)",
-				_heading_row("night_raid", EventPictures.RIOT_VAN_BY_VIEW, true)),
 	])
 
 	print("m108_event_vehicles_sheet: 4 PNGs written under %s" % OUT_DIR)

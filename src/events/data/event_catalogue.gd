@@ -3137,8 +3137,8 @@ func _works_fence() -> EventDef:
 ## `docs/DECISIONS.md`, "Eight seal pictures") rather than the literal `Look.LORRY` value, since
 ## two rows may not share a look or a silhouette (`docs/EVENTS.md`, "the visual vocabulary";
 ## `tests/test_events_catalogue.gd`'s `_test_no_two_rows_draw_the_same_picture` and
-## `_test_every_look_carries_its_own_silhouette`). `moving_van.svg` is drawn at the scale of
-## `lorry.svg` with its own picture: open doors and a ramp reaching the ground.
+## `_test_every_look_carries_its_own_silhouette`). It is drawn with its back open and its ramp on
+## the ground.
 func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)

@@ -115,6 +115,9 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		var pages: Dictionary[String, StringName] = {}
 		for picture in EventPictures.family_sources(look):
 			pages[picture] = EventPictures.ATLAS_GROUP
+		for standing in VehicleKit.standing_as(look):
+			for picture in standing.standing_pictures():
+				pages[picture] = standing.page()
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.ATLAS_GROUP
@@ -141,8 +144,11 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			continue
 		checked += 1
 		var name := StringName(icon)
-		t.check(AtlasTable.baked().group_of(name) in PAGES, "'%s' badge draws %s from one of %s"
-				% [def.id(), icon.get_file(), PAGES])
+		var pages := PAGES.duplicate()
+		for standing in VehicleKit.standing_as(def.picture()):
+			pages.append(standing.page())
+		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
+				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
 
 ## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the

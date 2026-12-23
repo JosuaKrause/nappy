@@ -261,7 +261,7 @@ func _test_a_planned_body_stands_where_its_plan_was_placed(t: TestRunner) -> voi
 		t.check(from_plan.center() == from_row.center(),
 				"%s's planned body stands where its row stands a body built at the plan's point" % id)
 		t.check(from_plan.lies_vertically() == from_row.lies_vertically()
-				and from_plan.stands_side_on() == from_row.stands_side_on(),
+				and _shows_its_side(from_plan) == _shows_its_side(from_row),
 				"%s's planned body lies as one built at the plan's point and facing does" % id)
 
 ## **A stance lays the one body out wherever it is asked**: round its own center (`pieces()`),
@@ -563,15 +563,15 @@ func _test_stationary_vehicles_face_their_street(t: TestRunner) -> void:
 	var map := Lattice.new()
 	var ns_tile := Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
 	var ew_tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2)
-	t.check(not _stance_of("moving_van", map, map.tile_to_world(ns_tile)).stands_side_on(),
+	t.check(not _shows_its_side(_stance_of("moving_van", map, map.tile_to_world(ns_tile))),
 			"a moving van on a north-south street uses its end view")
-	t.check(_stance_of("moving_van", map, map.tile_to_world(ew_tile)).stands_side_on(),
+	t.check(_shows_its_side(_stance_of("moving_van", map, map.tile_to_world(ew_tile))),
 			"a moving van on an east-west street uses its side view")
-	t.check(_stance_of("burnt_out_car", map, map.tile_to_world(ns_tile)).stands_side_on(),
+	t.check(_shows_its_side(_stance_of("burnt_out_car", map, map.tile_to_world(ns_tile))),
 			"a burnt car across a north-south street uses its side view")
-	t.check(not _stance_of("burnt_out_car", map, map.tile_to_world(ew_tile)).stands_side_on(),
+	t.check(not _shows_its_side(_stance_of("burnt_out_car", map, map.tile_to_world(ew_tile))),
 			"a burnt car across an east-west street uses its end view")
-	t.check(_stance_of("moving_van", WorldMap.open_ground(), Vector2.ZERO).stands_side_on(),
+	t.check(_shows_its_side(_stance_of("moving_van", WorldMap.open_ground(), Vector2.ZERO)),
 			"off-street or data-level placement follows the vehicle's own default facing")
 
 ## **A crash is solid only where the cars are.** *(2026-09-12: "a car crash right now has a full
@@ -657,3 +657,7 @@ func _test_a_body_stands_in_the_middle_of_the_band_of_the_street_it_is_on(t: Tes
 				t.check(is_equal_approx(across, expected),
 						"%s on the %s street's sidewalk tile %d stands %.0f px across (its band's middle is at %.0f)"
 						% [row.id(), "up-the-screen" if north_south else "across-the-screen", lane, across, expected])
+
+## Whether a vehicle standing still shows its side: its spine lies across the screen.
+func _shows_its_side(stance: BodyStance) -> bool:
+	return absf(stance.spine_along(Vector2.RIGHT).x) > 0.5

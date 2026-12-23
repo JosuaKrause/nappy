@@ -2086,10 +2086,6 @@ func spread_at(offset: float) -> Vector2:
 func runs_vertically() -> bool:
 	return _body.runs_vertically()
 
-## Whether a stationary vehicle shows its side rather than its end (`EventBody.stands_side_on()`).
-func stands_side_on() -> bool:
-	return _body.stands_side_on()
-
 ## The stride's phase, in radians of `GAIT_RATE` per pixel walked (`_advance_gait()`).
 func gait_phase() -> float:
 	return _gait_phase

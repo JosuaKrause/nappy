@@ -1,8 +1,8 @@
 class_name EventVehicleLook
 extends EventLook
-## A row drawn as a vehicle: the parked vans and trucks, the cars that drive (the patrol car, the
-## fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground),
-## and the stationary wrecks, the moving van and the repair van at its manhole.
+## A row drawn as a vehicle: what stands on its own footprint, drawn from the pictures of its model (`VehicleKit`: the
+## parked vans and trucks, the truck backed into a house, the burnt-out cars), and the cars that drive (the patrol car,
+## the fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground).
 
 ## One lamp that shines, as it is laid: its picture, its foot, whether it is mirrored and how brightly it shines.
 class Lit:
@@ -88,11 +88,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		_draw_modelled_vehicle(canvas)
 		return
 	match _look.picture():
-		EventDef.Look.DELIVERY_VAN:
-			# Headed along its street with the traffic beside it (`PlanBuilder.parked_heading()`), so
-			# it is seen from the side, from in front or from behind. `delivery_van.svg` faces west, so
-			# `side_faces_west` (see `docs/evidence/svg-vehicles-2026-09-10/README.md`).
-			_draw_eight_view(EventPictures.DELIVERY_VAN_BY_VIEW, event.facing_now(), canvas, true)
 		EventDef.Look.FIRE_ENGINE:
 			# Drawn over its own body like the patrol car (`body_anchor()`): the body is the
 			# truck's `shape`, and the shadow, which is that shape, stays under the node.
@@ -110,16 +105,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 					lit.append(Lit.new(picture, body_anchor(engine_view),
 							is_mirrored() != (engine_view == "side"), shining[lamp]))
 			_shine_over(canvas, lit)
-		EventDef.Look.ICE_CREAM_VAN:
-			# Headed along its street as `DELIVERY_VAN` above is, but `ice_cream_van.svg` is one of
-			# the sources that face east, so no `side_faces_west`.
-			_draw_eight_view(EventPictures.ICE_CREAM_VAN_BY_VIEW, event.facing_now(), canvas)
-		EventDef.Look.LORRY:
-			# `reversing_lorry`'s own facing is always exactly east or west — `AGAINST_THE_BUILDING`
-			# sets it to `-pavement_inward`, which `RowGround._wants_this_side()` already refuses unless it is
-			# purely horizontal — so the diagonal and front/back views this table adds are never
-			# actually reachable; the row draws its side view.
-			_draw_eight_view(EventPictures.LORRY_BY_VIEW, event.facing_now(), canvas)
 		EventDef.Look.UNMARKED_VAN:
 			# West-authored, like `delivery_van` and `fire_engine` above — see
 			# `_draw_eight_view()`'s own doc comment on `side_faces_west` — and drawn over its own
@@ -129,24 +114,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_body_shadow(canvas, Vector2(0.0, -current_bob()))
 			_draw_eight_view(EventPictures.UNMARKED_VAN_BY_VIEW, event.facing_now(), canvas, true,
 					{}, false, body_anchor(van_view))
-		EventDef.Look.RIOT_VAN:
-			# West-authored, like `unmarked_van` and `army_truck` — see
-			# `EventPictures.RIOT_VAN_BY_VIEW`'s own doc comment for why the side view needs the
-			# `side_faces_west` override to match `facings.csv`.
-			_draw_eight_view(EventPictures.RIOT_VAN_BY_VIEW, event.facing_now(), canvas, true)
 		EventDef.Look.ARMY_TRUCK:
 			_draw_eight_view(EventPictures.ARMY_TRUCK_BY_VIEW, event.facing_now(), canvas, true)
-		EventDef.Look.MOVING_VAN:
-			# `moving_van.svg` faces west, its ramp down at the east end; end on it is seen from its
-			# front headed down the screen and from its ramp headed up.
-			_draw_stationary_vehicle(_body.drawn_width(), canvas, true)
-		EventDef.Look.BURNT_OUT_CAR:
-			_draw_stationary_vehicle(_body.drawn_width(), canvas)
-		EventDef.Look.REPAIR_VAN:
-			# The crew its event is drawn as (`EventInstance.picture_variant()`), side on or end on
-			# as every stationary vehicle is; its contact shadows are in the pictures. The side
-			# pictures face west, the manhole behind the van.
-			_draw_stationary_vehicle(_body.drawn_width(), canvas, true)
 
 ## A vehicle rendered from a model, on `canvas`: the body of the way it heads, lifted by the bob the
 ## canvas is lifted by, its wheels over it and drawn back down by as much, and its long shadow. **No
@@ -315,7 +284,7 @@ func _draw_the_row_on_the_road(canvas: CanvasItem, row: Rect2, way: String) -> v
 	_drawer.stand(canvas, kit.body(way), foot)
 
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
-## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
+## oval per wheel pair of the body its wheels stand under (`event.ground_shape()`,
 ## `GroundShape.paired_shadow_outlines()`), laid along the way its picture faces
 ## (`_wheel_axis()`), the nearer pair on the picture's own ground line — the bottom of its body
 ## for a car drawn over its body (`_ground_line()`), its node for every other vehicle — so no
@@ -327,7 +296,7 @@ func _draw_the_row_on_the_road(canvas: CanvasItem, row: Rect2, way: String) -> v
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 	if _casts_a_long_shadow():
 		return _shadow.outlines(origin)
-	var shape := _wheel_shape()
+	var shape := event.ground_shape()
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow():
 		var none: Array[PackedVector2Array] = []
 		return none
@@ -337,7 +306,7 @@ func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 ##
 ## Overrides EventLook.shadow_ovals.
 func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
-	var shape := _wheel_shape()
+	var shape := event.ground_shape()
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow():
 		var none: Array[Rect2] = []
 		return none
@@ -348,109 +317,24 @@ func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
 ##
 ## Overrides EventLook.shadow_polygons.
 func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	var shape := _wheel_shape()
+	var shape := event.ground_shape()
 	var none: Array[PackedVector2Array] = []
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow() \
 			or not shadow_ovals(origin).is_empty():
 		return none
 	return shape.paired_shadow_outlines(origin, _wheel_axis(), _ground_line())
 
-## The two vehicle looks whose ground shape is the scene round the vehicle rather than its own
-## body, so it says nothing about where its wheels are: the night raid's riot van, whose 44px disc
-## holds the officers round it, and the moving van, whose band runs along the street under its ramp
-## and its boxes. Their wheels stand under a body of their own (`_wheel_shape()`), and the ground
-## shape keeps what the scene needs it for.
-const SCENE_SHAPED: Array[EventDef.Look] = [EventDef.Look.RIOT_VAN, EventDef.Look.MOVING_VAN]
-
-## How far a scene-shaped vehicle's own body reaches from its centre, as a share of half the length
-## its side picture is drawn: the share the other vehicles' bodies keep to their pictures (the
-## delivery van's 22px under its 48px side picture, the lorry's 28 under 62, the army truck's 26
-## under 60), so its wheel pairs stand `GroundShape.POINT_WHEEL_SHARE` of that from its centre, the
-## riot van's 15px either side, round the tyres its 54px side picture draws 13px either side.
-const SCENE_BODY_SHARE := 0.9
-
-## The body a scene-shaped vehicle's wheels stand under, made the first time it is asked for
-## (`_wheel_shape()`); null until then and for every other vehicle.
-var _own_body: GroundShape = null
-
-## The body its wheel pairs stand under: its own ground shape for every vehicle but the two whose
-## ground shape is their scene (`SCENE_SHAPED`), and for those a point reaching
-## `SCENE_BODY_SHARE` of half the length its side picture is drawn (`_side_length()`), the way
-## the other vehicles' bodies reach, since where its wheels are is in the picture and not in the
-## ground its scene takes.
-func _wheel_shape() -> GroundShape:
-	if _look.picture() not in SCENE_SHAPED:
-		return event.ground_shape()
-	if _own_body == null:
-		_own_body = GroundShape.point(_side_length() * 0.5 * SCENE_BODY_SHARE)
-	return _own_body
-
-## How long a scene-shaped vehicle's side picture is drawn: a stationary vehicle's fitted to its
-## body's drawn width (`_draw_stationary_vehicle()`), the riot van's at its own size
-## (`_draw_eight_view()` stands every view at its native size).
-func _side_length() -> float:
-	var side := EventPictures.stationary_vehicle_texture(_look.picture(), true,
-			event.picture_variant())
-	if not side.is_empty():
-		return EventPictures.stationary_vehicle_extent(side, true, _body.drawn_width()).x
-	return EventPictures.native_size(EventPictures.RIOT_VAN_BY_VIEW["side"]).x
-
-## The row of each end-on picture of the moving van its nearer tyres stand on.
-## `moving_van_vertical.svg` (38 by 56, from behind): the rear tyres fill rows 30 to 43, and the
-## ramp runs on to the picture's bottom row 13px below them. `moving_van_front.svg` (34 by 50, from
-## the front): the front tyres fill rows 36 to 45, the canvas running on 5px below them. The nearer
-## pair's ovals lie on this row (`_ground_line()`), not on the picture's bottom row.
-const MOVING_VAN_END_TYRE_FOOT_ROWS := {
-	EventPictures.MOVING_VAN_VERTICAL: 43.0,
-	EventPictures.MOVING_VAN_FRONT: 45.0,
-}
-
-## How far below its node the nearer wheel pair stands: the picture's bottom row for every vehicle
-## (`EventLook._ground_line()`), except the moving van seen end on, whose tyres stand
-## `MOVING_VAN_END_TYRE_FOOT_ROWS` down its picture, that many rows above the bottom row it is stood
-## on.
+## How far below its node the nearer wheel pair stands: the near edge of its ground for a parked vehicle, the picture's
+## bottom row for every other.
 ##
 ## Overrides EventLook._ground_line.
 func _ground_line() -> float:
 	if not _parked.is_empty():
 		return VehicleFootprint.of(StringName(_parked_kit().name())).southern_reach(
 				Vector2.DOWN if _body.lies() == BodySpec.Lie.ACROSS else event.facing_now())
-	if _look.picture() == EventDef.Look.MOVING_VAN and not event.stands_side_on():
-		var picture := _stationary_picture()
-		return float(MOVING_VAN_END_TYRE_FOOT_ROWS[picture]) - EventPictures.native_size(picture).y
 	return super()
 
-## The picture a stationary vehicle is drawn in now: side on or end on by its street, in its crew,
-## and from its front where it heads down the screen and has a picture of that
-## (`EventPictures.stationary_vehicle_texture()`).
-func _stationary_picture() -> String:
-	return EventPictures.stationary_vehicle_texture(_look.picture(), event.stands_side_on(),
-			event.picture_variant(), event.facing_now().y > 0.0)
-
-## The axis its wheel pairs lie along: the way its picture faces. A stationary vehicle — the
-## burnt-out car, the moving van — shows its side along an east-west street and its end along a
-## north-south one (`EventInstance.stands_side_on()`, `_draw_stationary_vehicle()`); every other
-## vehicle is drawn facing `facing_now()`, the heading of one that drives and the way a parked one
+## The axis its wheel pairs lie along, the way its picture faces: the heading of one that drives and the way a parked one
 ## was sited facing.
 func _wheel_axis() -> Vector2:
-	if not EventPictures.stationary_vehicle_texture(_look.picture(), true,
-			event.picture_variant()).is_empty():
-		return Vector2.RIGHT if event.stands_side_on() else Vector2.DOWN
 	return event.facing_now()
-
-## A stationary vehicle projected along the axis of the street it occupies, in the picture its
-## event is drawn in (`EventInstance.picture_variant()`, the repair van's crew). Its side silhouette
-## mirrors with its facing, `side_faces_west` naming a picture authored facing west as
-## `_draw_eight_view()`'s does, so a parked van's nose points the way it is headed; an end-on
-## silhouette keeps its authored proportions and orientation, from the front where the vehicle has
-## a front picture and heads down the screen.
-## Its shadow is the ovals `shadow_outlines()` lays under its wheel pairs, along the street it
-## occupies (`_wheel_axis()`).
-func _draw_stationary_vehicle(side_width: float,
-		canvas: CanvasItem, side_faces_west := false) -> void:
-	var picture := _stationary_picture()
-	var extent := EventPictures.stationary_vehicle_extent(picture, event.stands_side_on(),
-			side_width)
-	_draw_body_shadow(canvas)
-	_drawer.stand(canvas, picture, Vector2.ZERO, extent,
-			event.stands_side_on() and _heading_is_west() != side_faces_west)

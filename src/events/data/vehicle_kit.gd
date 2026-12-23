@@ -102,6 +102,12 @@ static func driving_as(look_of_it: EventDef.Look) -> VehicleKit:
 	return _by_look_of_a_driving_one.get(look_of_it)
 
 
+## The vehicles the game draws as they stand from a look of theirs, the one that stands for it first; none for a look that
+## drives or is drawn another way. What stands beside a vehicle in pictures of its own is one of them.
+static func standing_as(look_of_it: EventDef.Look) -> Array[VehicleKit]:
+	return _every.filter(func(kit: VehicleKit) -> bool: return kit._look == look_of_it and not kit._drives)
+
+
 ## Every vehicle rendered from a model. The delivery row has three bodies, one of which the game picks by where it parks,
 ## and the burnt-out cars are four wrecks of one row.
 static func all() -> Array[VehicleKit]:
@@ -203,6 +209,21 @@ func drives() -> bool:
 ## The ways it has pictures for, as words of `EIGHT_WAYS`.
 func headings() -> Array[String]:
 	return _ways
+
+
+## The picture that stands for it at any size, in a badge or a thought: its side.
+func icon() -> String:
+	return body("east" if "east" in _ways else "west")
+
+
+## Every picture it is drawn from while it stands, whoever works at it included.
+func standing_pictures() -> Array[String]:
+	var found: Array[String] = []
+	for way in _ways:
+		found.append(body(way))
+		for person in people(way):
+			found.append(person.picture())
+	return found
 
 
 ## The body of the vehicle named `vehicle` heading `way`, or the whole of one that only stands.

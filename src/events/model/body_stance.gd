@@ -27,7 +27,9 @@ var _row: EventDef
 var _center := Vector2.ZERO
 ## Whether it lies down the screen rather than across it, the street's own direction.
 var _vertical := false
-## Whether a vehicle standing still shows its side rather than its end.
+## Whether a vehicle standing still shows its side rather than its end: the moving van stands
+## along its street while the burnt car lies across it, and a junction, off-street ground or
+## open ground follows its facing.
 var _side_on := true
 ## The way it was sited facing, which a car that drives lies along and a body on a junction or on
 ## ground outside the lattice takes its side from.
@@ -188,12 +190,6 @@ func center() -> Vector2:
 ## street it was actually placed on.
 func lies_vertically() -> bool:
 	return _vertical
-
-## Whether a vehicle standing still shows its side rather than its end: the moving van stands
-## along its street while the burnt car lies across it, and a junction, off-street ground or
-## open ground follows its facing.
-func stands_side_on() -> bool:
-	return _side_on
 
 ## **The rectangle a parked vehicle keeps her off**, the strip hidden behind it included; no area for any other body.
 func parked_ground() -> Rect2:

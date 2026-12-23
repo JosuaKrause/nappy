@@ -80,10 +80,6 @@ func has_parked_from_the_start() -> bool:
 func runs_vertically() -> bool:
 	return _stance.lies_vertically()
 
-## Whether a vehicle standing still shows its side rather than its end.
-func stands_side_on() -> bool:
-	return _stance.stands_side_on()
-
 ## How it stands on the street it landed on (`BodyStance`), for what is handed it on: its look,
 ## its footprint.
 func stance() -> BodyStance:

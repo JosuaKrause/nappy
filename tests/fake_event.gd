@@ -103,12 +103,11 @@ var shape: GroundShape = null
 var box := Rect2()
 var footprint_box := Rect2()
 ## The axis its solid body lies along (`solid_axis()`), the axis its spread runs along
-## (`spread_axis()`), the point an offset along that spread is (`spread_at()`, the origin for an
-## offset not set) and whether a stopped vehicle shows its side (`stands_side_on()`).
+## (`spread_axis()`) and the point an offset along that spread is (`spread_at()`, the origin for an
+## offset not set).
 var solid_direction := Vector2.RIGHT
 var spread_direction := Vector2.RIGHT
 var spread_points: Dictionary[float, Vector2] = {}
-var side_on := false
 ## Which of its look's pictures it is drawn in (`picture_variant()`): the first until set.
 var variant := 0
 ## Whether its guard has his hand raised (`is_its_guard_warning()`), is inside
@@ -201,7 +200,6 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.footprint_box = instance.footprint()
 	fake.solid_direction = instance.solid_axis()
 	fake.spread_direction = instance.spread_axis()
-	fake.side_on = instance.stands_side_on()
 	fake.variant = instance.picture_variant()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
@@ -474,10 +472,6 @@ func spread_axis() -> Vector2:
 ## Overrides EventInstance.spread_at.
 func spread_at(offset: float) -> Vector2:
 	return spread_points.get(offset, Vector2.ZERO)
-
-## Overrides EventInstance.stands_side_on.
-func stands_side_on() -> bool:
-	return side_on
 
 ## Overrides EventInstance.picture_variant.
 func picture_variant() -> int:
