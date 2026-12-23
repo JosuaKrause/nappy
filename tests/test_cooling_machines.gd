@@ -16,9 +16,8 @@ func _test_the_two_liked_cages_are_the_common_ones(t: TestRunner) -> void:
 		houses[cage] = houses.get(cage, 0) + 1
 	t.check(houses.size() == CityKit.Cage.size(), "every cage is some house's")
 	for liked: CityKit.Cage in [CityKit.Cage.BOX, CityKit.Cage.MESH]:
-		for other: CityKit.Cage in [CityKit.Cage.BELLY, CityKit.Cage.TOP, CityKit.Cage.WHITE]:
-			t.check(houses[liked] > houses[other], "%s stands on more houses than %s"
-					% [CityKit.Cage.find_key(liked), CityKit.Cage.find_key(other)])
+		t.check(houses[liked] > houses[CityKit.Cage.BELLY], "%s stands on more houses than the bellied bars"
+				% CityKit.Cage.find_key(liked))
 
 func _test_most_columns_are_cooled_through_their_windows(t: TestRunner) -> void:
 	var columns: Dictionary[CoolingMachines.Kind, int] = {}

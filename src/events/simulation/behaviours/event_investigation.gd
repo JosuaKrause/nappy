@@ -133,6 +133,10 @@ func _left_her() -> bool:
 func runs_its_route() -> bool:
 	return _figure.is_waiting() or _investigated
 
+## Whether it stands for her: from the frame it stops until the last man it let out is back in.
+func stands_for_her() -> bool:
+	return not runs_its_route()
+
 ## **Whether any part of a car's body stands in a junction box**: a tile under its spine inside the
 ## crossing street's whole corridor as well as its own (`WorldMap.junction_box_at()`). It never
 ## stops there: nothing stands in a box it cannot leave, and the crowd's cars on the crossing

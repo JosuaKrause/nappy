@@ -26,6 +26,7 @@ var _doors := {}
 func _init() -> void:
 	_plain[HintKind.id_of(HintKind.Kind.USE_ZEBRA)] = Texts.THOUGHT_USE_CROSSWALK
 	_plain[HintKind.id_of(HintKind.Kind.CROSS_STREET)] = Texts.THOUGHT_CROSS_STREET
+	_plain[HintKind.id_of(HintKind.Kind.TURN_HERE)] = Texts.THOUGHT_TURN_HERE
 	_plain[HintKind.id_of(HintKind.Kind.WAY_TO_PARK)] = Texts.THOUGHT_PARK
 	_plain[HintKind.id_of(HintKind.Kind.CHALK_MARK)] = Texts.THOUGHT_CHALK_MARK
 	_doors[WalkThroughHutWatcher.HUT] = Texts.THOUGHT_GUARD_HUT

@@ -128,6 +128,8 @@ const THOUGHT_WRONG_WAY := "This doesn't look right. I'll try a different way."
 const THOUGHT_WRONG_WAY_NO_ARROW := "I should find a park."
 const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the crosswalk."
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the street."
+## On day 1 where the route turns, with both sidewalks ahead of her blocked: the reason first, then what she does.
+const THOUGHT_TURN_HERE := "Both sidewalks are blocked. I'll turn here."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
 ## The thought of a district door she may walk through (`WalkThroughHutWatcher`), a checkpoint hut.

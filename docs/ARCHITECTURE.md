@@ -96,6 +96,7 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
+	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
@@ -140,7 +141,7 @@ src/
 	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
 	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
 	lamp_shine.gd         one picture of a lit lamp the day's light does not dim, its glass or its light
-	                      on the ground (LampShine)
+	                      on the ground (LampShine); a vehicle's lamps that shine are drawn with its material
 	street_lamps.gd       whether the street lamps are lit and how strong their light is, from the day's
 	                      light and the power, decided once for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
@@ -342,6 +343,9 @@ src/
 	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
 	                        shows, when he is outside, where he stands and when it is shut again; the
 	                        vehicles' installs ask it, and the game not yet
+	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
+	                        where its doors and the person inside lie on it, and how a modelled
+	                        vehicle's pictures are named; the vehicles' installs read it
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -575,9 +579,11 @@ src/
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
-	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels, lamps and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
-	                         badge and the measurements all ask;
+	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
+	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
+	                         how brightly), which the vehicles' look asks;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed

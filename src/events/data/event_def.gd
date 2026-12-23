@@ -2278,6 +2278,11 @@ func is_ambient() -> bool:
 func drives() -> bool:
 	return _vehicle != null
 
+## Whether it is a car on a call, given whether it `stands_for_her` with its men out
+## (`VehicleSpec.answers_a_call()`).
+func answers_a_call(stands_for_her: bool) -> bool:
+	return _vehicle != null and _vehicle.answers_a_call(stands_for_her)
+
 ## Whether it comes after her (`_pursuit`), however its chase starts.
 func pursues() -> bool:
 	return _pursuit != null

@@ -1,5 +1,9 @@
 # brisk-toad: the police car modelled in Blender, beside today's
 
+**The pictures here, `police_car.blend` among them, show the car with its first light bar**, one block across the roof.
+`police_car.py` builds it with the bar of `../lilac-lemur-flashing-lights-2026-12-22/`; the script the pictures were
+made with is the one at the revision below.
+
 Evidence for the vehicles of the events in the queue entry brisk-toad: the police car that patrols from day 4, as
 one Blender model made from the crowd's modelled car. Nothing here is in the game, in `art/` or on an atlas page.
 
