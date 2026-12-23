@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_the_building_stands_its_events_alone(t)
 	_test_the_world_answers_her_from_the_events_then_the_crowd(t)
 	_test_a_dark_city_says_so_on_the_bus_it_was_handed(t)
+	_test_a_dark_city_puts_its_worlds_lamps_out(t)
 	_test_both_worlds_events_report_on_the_bus_it_was_handed(t)
 	_test_the_dressed_day_pastes_the_walls(t)
 	await _test_the_tags_are_counted_before_the_walls_are_dressed(t)
@@ -82,6 +83,17 @@ class FrontedDressing extends CityDressing:
 
 	## Overrides CityDressing.fronts.
 	func fronts() -> CityFronts:
+		return _given
+
+## A dressing whose street lamps are the switch it was made with.
+class LitDressing extends CityDressing:
+	var _given: StreetLamps
+
+	func _init(given: StreetLamps) -> void:
+		_given = given
+
+	## Overrides CityDressing.street_lamps.
+	func street_lamps() -> StreetLamps:
 		return _given
 
 ## Frees the world `_city()` or `_building()` made, and the simulation under it with it.
@@ -255,6 +267,16 @@ func _test_a_dark_city_says_so_on_the_bus_it_was_handed(t: TestRunner) -> void:
 	t.check(not (made["signals"] as TrafficSignals).is_powered(), "and its lights are out")
 	_free(made)
 	bus.free()
+
+## **The blackout is handed the world's own street lamps**: a city dark from the start puts lit ones out.
+func _test_a_dark_city_puts_its_worlds_lamps_out(t: TestRunner) -> void:
+	var said: Array[float] = []
+	var lamps := StreetLamps.new()
+	lamps.glowing.connect(func(strength: float) -> void: said.append(strength))
+	lamps.use_daylight(0.0)
+	var made := _city(t, null, null, true, [], null, RUN_SEED, LitDressing.new(lamps))
+	t.check(said == [1.0, 0.0], "lit at dusk, they are put out as it is stood (%s)" % [said])
+	_free(made)
 
 ## **Both worlds' events report on the bus the builder was handed**: a row put in a city's
 ## simulation and one put in the building's each say on it that they are telegraphing, as the page

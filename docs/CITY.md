@@ -1030,8 +1030,8 @@ a shut street is the street with nobody on it, and that is legible from a block 
   along, both kerb lines, from intersection to intersection (`Corridor.depth() == 0`) — never a
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
   (`StreetNetwork.segment_containing`). **One case ends short of the street's end, on trial**
-  (inbox #2690, `ArchwayTintEnd`): a route to a courtyard turns off its street at the court's
-  archway, and where no route walks on past it, the yellow runs from the end the route leaves
+  (inbox #2690 in azure-sparrow, `ArchwayTintEnd`): a route to a courtyard turns off its street at
+  the court's archway, and where no route walks on past it, the yellow runs from the end the route leaves
   toward home to the archway's far jamb, so the opening itself has yellow before it, on both curb
   lines, and the rest of the street is plain. A route that walks past the archway keeps the street
   whole, and so does a second one that turns in from the other end. A way to a park never ends
@@ -1253,7 +1253,8 @@ sabotage is done (`run.resistance().sabotage_went_through()`) and she is `Blacko
 station's lot — far enough that no part of it, stacks included, is on screen whichever way she
 leaves — `Blackout` puts out everything that runs on it in one frame: every lit window
 (`Building.switch_power()`), every traffic light on the spine (`TrafficSignals.use_power()`, see "Traffic
-signals") and every loudspeaker mast (`EventManager.silence_all_masts()`). *(The player,
+signals"), every street lamp (`StreetLamps.switch_power()`) and every loudspeaker mast
+(`EventManager.silence_all_masts()`). *(The player,
 2026-09-20: "just wait until a certain distance away -- then everything is off at once".)* The
 station's own hall goes with them: on the last night its clerestory is dimly lit while the power
 is on and dark after, so the hall is seen to go out; on every other day it is unlit. The city stays
@@ -3296,7 +3297,19 @@ Top-down camera with a fake vertical extrusion:
   box corner to corner, the lamp may stand at one of the other two and she passes it. A lamp has
   no body, like a street tree and a traffic light: she and the walkers pass through it, behind its shaft when
   their feet are north of its foot and in front of it when they are south. It is a `FixtureSprite`, drawn near the
-  camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
+  camera, with the long shadow of its own shape, and drawn again only when it comes on or goes out. **It is lit
+  once less than half the day's light is left** (`StreetLamps.LIT_BELOW_DAYLIGHT`), on every day alike: with 1:45 of
+  the 3:30 of days 1 to 5 left on the clock, and 1:30 of the 3:00 from day 6 on; a day won before then ends with the
+  lamps still dark. It is dark with the city's power off, in the last night's blackout and the whole escape (see "The
+  power station"). **Lit, its glass keeps its own color and it lays a soft warm light on the ground** under its
+  head, not under its foot: an ellipse 96 by 64px, 17px out from the foot toward the side the arm reaches across the
+  screen and 11px up or down it, over sidewalk, road and crosswalk alike and under every mark, halo, shadow and
+  standing thing (`DrawLayer.Layer.GROUND_LIGHT`). The light is faint as the lamp comes on and grows as the day's
+  light goes (`StreetLamps.GLOW_AT_FIRST`, 0.35 of full). The rim round what costs her is drawn over it: its
+  head and arms read, and late in the day the feet of its palest steps are lost on the road and the crosswalk for up to
+  half a minute. Both are unshaded children of the lamp's sprite
+  (`LampShine`), so the day's light does not dim them, nothing of them is drawn for a lamp far from the view, and a
+  stronger light redraws nothing. The light costs nothing and tells nothing: it is no cue.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
   (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
   (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused

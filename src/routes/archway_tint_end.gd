@@ -1,10 +1,10 @@
 class_name ArchwayTintEnd
 extends RefCounted
-## **A trial** (inbox #2690): the yellow curb of a route that ends in a courtyard partway along a
-## street ends at the courtyard's archway instead of running on to the street's end. The player
-## expects it may give the way away too plainly and judges it by playing. **This class is the whole
-## of it**: `RouteTree.marks_the_kerb_at()` asks it, so taking the trial back is that one question
-## and this file.
+## **A trial** (inbox #2690 in azure-sparrow): the yellow curb of a route that ends in a courtyard
+## partway along a street ends at the courtyard's archway instead of running on to the street's end.
+## The player expects it may give the way away too plainly and judges it by playing. **This class is
+## the whole of it**: `RouteTree.marks_the_kerb_at()` asks it, so taking the trial back is that one
+## question and this file.
 ##
 ## **A street is marked as a whole everywhere else** (PLAYTEST-97), and here too unless every route
 ## on it has turned in at an archway: the yellow runs from the end of the street the route leaves
