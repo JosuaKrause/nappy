@@ -884,7 +884,6 @@ func _spawn_buildings() -> void:
 		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
 		building.use_scenery_clock(scenery_ground)
-		building.let_rooms_move()
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)
 		building.stand_on(rect, world.size, _variant_for(rect), _map.starting_purpose(_block_of(rect)),
@@ -927,6 +926,7 @@ func _spawn_buildings() -> void:
 	for building in buildings:
 		building.reach_over_the_sidewalk(_roof_reach_over(building))
 	_map.restore_edges(edges)
+	_let_rooms_move(buildings)
 	for i in buildings.size():
 		var building := buildings[i]
 		if not _recipe_shows_building(building.lot_rect()):
@@ -950,6 +950,16 @@ func _spawn_buildings() -> void:
 		_atlas.acquire(RoomMoves.ATLAS_GROUP)
 		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer)
 		add_child(_room_runner)
+
+## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.
+func _let_rooms_move(buildings: Array[Building]) -> void:
+	var by_foot: Dictionary[Vector2i, Building] = {}
+	for building in buildings:
+		if _recipe_shows_building(building.lot_rect()):
+			by_foot[building.lot_rect().end] = building
+	for building in buildings:
+		var lot := building.lot_rect()
+		building.let_rooms_move(by_foot.get(Vector2i(lot.position.x, lot.end.y)))
 
 ## `Building.covered_ground_cols()` for `building` on `rect`: true at column `col` where any tile
 ## under it (`_tiles_under()`) directly south of `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is

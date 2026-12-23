@@ -814,9 +814,14 @@ var _deal: WindowDeal
 ## Whether anything moves in this house's rooms: not unless the city says so (`let_rooms_move()`).
 var _rooms_move := false
 
-## Lets something move in some rooms of the house, before the city adds it: `WindowDeal` picks what and where.
-func let_rooms_move() -> void:
+## The house wall to wall with it on the west, on the same line, or null.
+var _west_neighbor: Building = null
+
+## Lets something move in some rooms of the house, before the city adds it: `WindowDeal` picks what and where. `west` is the
+## house wall to wall with it there, if any, so that the two never have the same beside each other.
+func let_rooms_move(west: Building = null) -> void:
 	_rooms_move = true
+	_west_neighbor = west
 ## How many of its windows show a light, of all that would at the last of the light (`show_daylight()`).
 var _lit_share := LIT_BY_DAY
 ## What each shop of a `COMMERCIAL` front sells (`CityKit.Goods`), and whether it is under an awning.
@@ -1046,15 +1051,9 @@ func show_daylight(light: float) -> void:
 ## Every window's rolls are made at build time, not per frame, or the city would flicker. The windows of one room
 ## have one light between them (`WindowDeal.lights_with()`).
 func _build_windows() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
 	_windows.clear()
 	_window_wear.clear()
-	for i in bays() * _floors():
-		_windows.append(rng.randf())
-		_window_wear.append(rng.randf())
-	var places := _places_of_the_windows()
-	_deal = WindowDeal.new(bays(), _floors(), places, rng, _rooms_move)
+	var places := _deal_the_windows(_windows, _window_wear)
 	for cell in places:
 		_windows[_index_of(cell)] = _windows[_index_of(_deal.lights_with(cell))]
 	# Somebody is in a room where something moves, so it is lit all day; only a light that goes on and off by itself
@@ -1062,6 +1061,27 @@ func _build_windows() -> void:
 	for cell in _deal.moving_windows():
 		if _deal.mover_at(cell).kind() != RoomMoves.Kind.LIGHT:
 			_windows[_index_of(cell)] = 0.0
+
+## Deals the windows by the house's own rolls, each one's light and wear into `lights` and `wear`, and gives the places there are.
+func _deal_the_windows(lights: PackedFloat32Array, wear: PackedFloat32Array) -> Dictionary[Vector2i, WindowDeal.Place]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%d:%d" % [_variant, int(position.x), int(position.y)])
+	for i in bays() * _floors():
+		lights.append(rng.randf())
+		wear.append(rng.randf())
+	var places := _places_of_the_windows()
+	var beside: Dictionary[int, RoomMoves.Kind] = {}
+	if _west_neighbor != null:
+		beside = _west_neighbor.moving_at_its_east_end()
+	_deal = WindowDeal.new(bays(), _floors(), places, rng, _rooms_move, beside)
+	return places
+
+## What moves behind the windows of its last bay, by floor: what the house wall to wall with it there may not have beside them.
+## It is asked whether the house is resident or not.
+func moving_at_its_east_end() -> Dictionary[int, RoomMoves.Kind]:
+	if _windows.is_empty():
+		_deal_the_windows(PackedFloat32Array(), PackedFloat32Array())
+	return _deal.moving_in_bay(bays() - 1)
 
 ## The windows behind which something may move, each by its bay and floor with the top left corner of its picture in the
 ## building's own space; none while the house's scenery is not resident.

@@ -14,13 +14,10 @@ enum Kind { TELEVISION, POT, SHOWER, CAT, CURTAINS, LIGHT }
 
 ## The atlas page of the parts that move.
 const ATLAS_GROUP := &"moving_rooms"
-## How often a house that has a room for the kind has it moving there: about two to four rooms on a full screen of houses.
-const _SHARES: Dictionary[Kind, float] = {
-	Kind.TELEVISION: 1.0, Kind.POT: 1.0, Kind.SHOWER: 1.0, Kind.CAT: 1.0, Kind.CURTAINS: 1.0, Kind.LIGHT: 0.5,
-}
-## The kinds that may be in a house's first bay; the others may be in its last. So the rooms on both sides of the wall
-## between two houses are never of one kind.
-const _IN_THE_FIRST_BAY: Array[Kind] = [Kind.TELEVISION, Kind.SHOWER, Kind.CURTAINS]
+static var GROUND := false
+static var START := 0.5
+static var SHARE := 0.2
+const HOUSES_WITH_A_LIGHT := 0.5
 ## The part of a window that its light changes, on the window's picture. The wall round it has no light on it.
 const THE_GLASS := Rect2(20.0, 13.0, 24.0, 35.0)
 ## How long the shortest picture of a turn stands, in seconds: the turns count in these.
@@ -53,6 +50,8 @@ class Piece extends RefCounted:
 const _SEEN_IN: Dictionary[CityKit.WindowLook, Kind] = {
 	CityKit.WindowLook.LIT_LIVING_SHELVES_MIRRORED: Kind.TELEVISION,
 	CityKit.WindowLook.LIT_LIVING_DOORWAY_MIRRORED: Kind.TELEVISION,
+	CityKit.WindowLook.LIT_LIVING_SHELVES: Kind.TELEVISION, CityKit.WindowLook.LIT_LIVING_DOORWAY: Kind.TELEVISION,
+	CityKit.WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED: Kind.CURTAINS,
 	CityKit.WindowLook.LIT_KITCHEN_STOVE: Kind.POT,
 	CityKit.WindowLook.LIT_KITCHEN_STOVE_MIRRORED: Kind.POT,
 	CityKit.WindowLook.LIT_BATHROOM_SHOWER: Kind.SHOWER,
@@ -102,23 +101,16 @@ const _LOOPS: Dictionary[CityKit.WindowLook, Array] = {
 # Each loop with a piece for every step of its turn, null for the window at rest; made once.
 static var _turns := _made()
 
-## What may move in a room whose windows have these lit pictures: its own kind and, for some rooms, the light.
-static func in_a_room(lit: Array[CityKit.WindowLook]) -> Array[Kind]:
-	var found: Array[Kind] = []
-	for look in lit:
-		if _SEEN_IN.has(look) and not found.has(_SEEN_IN[look]):
-			found.append(_SEEN_IN[look])
-	if lit.all(func(look: CityKit.WindowLook) -> bool: return look in _LIGHTS):
-		found.append(Kind.LIGHT)
-	return found
+## The kind that loops in a room whose windows show `looks`, or -1.
+static func loop_in(looks: Array[WindowRooms.Look]) -> int:
+	for look in looks:
+		if _SEEN_IN.has(look.lit()):
+			return _SEEN_IN[look.lit()]
+	return -1
 
-## Whether `kind` may be in a room that has the first bay of its house, or the last one.
-static func may_be_at(kind: Kind, the_first: bool, the_last: bool) -> bool:
-	return not (the_first and kind not in _IN_THE_FIRST_BAY or the_last and kind in _IN_THE_FIRST_BAY)
-
-## How often a house that has a room for `kind` has it moving there, 0 to 1.
-static func share_of(kind: Kind) -> float:
-	return _SHARES[kind]
+## Whether the light of a room whose windows show `looks` may go on and off by itself.
+static func has_a_light(looks: Array[WindowRooms.Look]) -> bool:
+	return looks.all(func(look: WindowRooms.Look) -> bool: return look.lit() in _LIGHTS)
 
 ## The window that stands in the place of `look` where its kind moves: `look` itself for most.
 static func stands_as(look: WindowRooms.Look) -> WindowRooms.Look:
