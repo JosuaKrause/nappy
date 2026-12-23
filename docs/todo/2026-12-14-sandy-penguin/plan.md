@@ -1274,8 +1274,9 @@ What N builds over `KitFire`, as `house.py` in `docs/evidence/crisp-toad-the-fir
 - **A ground floor's window** burns with `KitFire.Opening.BARRED`: the player had the bars put between the fire in the room
   and the flame that comes out (inbox #2613 in merry-alpaca).
 - **Open: the barred windows' loops still have the bars that bellied out** (`window_barred_*` and `window_open_barred_*`
-  of `art/illustrated/front-fire/`). The windows' own bars stand flat (inbox #2702), so these loops are made again from the
-  flat model with `tools/render-models.sh front-fire`, which runs the fire's simulation, before a house burns behind them.
+  of `art/illustrated/front-fire/`). The windows' own bars stand flat (inbox #2702 in spry-marten), so these loops are made
+  again from the flat model with `tools/render-models.sh front-fire`, which runs the fire's simulation, before a house
+  burns behind them.
 - **Which flame**: the rule `BuildingFire._kind_of()` has, by the bay and the floor, with the ground floor's windows now
   among them. The last window of each floor before the wall ends or a lower roof begins has `KitFire.Flame.SMALL`, and on the top
   floor so have the one or two under the hole in the roof (`KitFire.beside_the_hole()`), on a house of one floor too.

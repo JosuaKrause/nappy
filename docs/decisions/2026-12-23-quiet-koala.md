@@ -1,6 +1,6 @@
 # quiet-koala — The bars of a ground floor stand flat · 2026-12-23 · not from an entry
 
-**What the player said** (inbox #2702, of the sheets with the cages), direct quote: "hmm, the shadow on the regular non-ac bars buldge out?"
+**What the player said** (inbox #2702 in spry-marten, of the sheets with the cages), direct quote: "hmm, the shadow on the regular non-ac bars buldge out?"
 
 **Why it did.** The model (`bars()` in `houses.py`, `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/`) let the foot of every grille belly 3.4 out of the wall. A camera straight before the window cannot see that, and the shadow on the wall can, so straight bars threw a bent shadow.
 
