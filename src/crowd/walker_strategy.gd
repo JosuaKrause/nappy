@@ -224,7 +224,7 @@ func door_is_shut(key: Vector3i) -> bool:
 ## Overrides LaneStrategy.use_curbs.
 func use_curbs(curbs: CurbPlaces, gap: GapInTheTraffic) -> void:
 	_curbs = curbs
-	_at_the_curb = WaitAtTheCurb.new(_mover, curbs, gap, _rng.seed)
+	_at_the_curb = WaitAtTheCurb.new(_mover, curbs, gap, WaitAtTheCurb.heeds_the_light(_rng.seed), _rng.seed)
 
 ## The clocks on a sidestep and a yield run down. A bump's own sidestep runs out on its clock; one
 ## taken to get round a body does not, since what ends it is being past the body.

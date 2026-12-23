@@ -42,14 +42,14 @@ var _steers := false
 var _settled := false
 var _turns := false
 
-func _init(mover: LaneMover, curbs: CurbPlaces, gap: GapInTheTraffic, seed_value: int) -> void:
+func _init(mover: LaneMover, curbs: CurbPlaces, gap: GapInTheTraffic, heeds: bool, seed_value: int) -> void:
 	_mover = mover
 	_lane = mover.lane()
 	_curbs = curbs
 	_gap = gap
 	# Read from the seed and not drawn, so the rest of the crowd walks as it would without it.
 	var roll := hash(seed_value)
-	_heeds = heeds_the_light(seed_value)
+	_heeds = heeds
 	_apart = Vector2(APART.x * float((roll >> 10) % 8) / 7.0, APART.y * (float((roll >> 13) % 8) / 3.5 - 1.0))
 	_looks = (roll >> 16) % LOOKS_EVERY
 
