@@ -87,7 +87,7 @@ class View:
         return kit.standing(build, BAY, 240, self.kind.holes(self.windows, self.which, self.mirrored)), kept[0]
 
     def picture(self, out, samples):
-        with own_light(self.kind.LIGHT):
+        with own_light(self.kind.light(self.windows[self.which], self.mirrored)):
             return kit.PartWithRoom(self.scene, *make.WINDOW, out, samples).small
 
 
@@ -180,7 +180,8 @@ class Opened(kit.Rendered):
         room, (wide, high), found = self.room, self.size, []
         half = room.WIDE / 2
         for along, z in ((-half, room.z0), (half, room.z0), (half, room.z1), (-half, room.z1)):
-            x, y = (room.WEST, place.at + along) if place.west else (place.at + along, homes.INSIDE)
+            side = {"west": room.WEST, "east": room.EAST}.get(place.wall)
+            x, y = (place.at + along, homes.INSIDE) if side is None else (side, place.at + along)
             spot = Vector((make.MIDDLE + x - room.place.at, y, z))
             at = world_to_camera_view(bpy.context.scene, bpy.context.scene.camera, spot)
             found.append([(at.x * wide - EDGE) / (wide - 2 * EDGE), ((1 - at.y) * high - EDGE) / (high - 2 * EDGE)])
@@ -191,13 +192,26 @@ class Opened(kit.Rendered):
         return np.zeros((high, wide), bool), np.zeros((high, wide, 3))
 
 
-def opened(kind, out, samples):
+def arrangements():
+    """The rooms to show opened, each as (its class, the windows it is seen with): one a room, and one more where the room is
+    turned round for the windows of its back wall."""
+    made = {}
+    for name, kind in homes.ROOMS.items():
+        for end, turned in (("", False), ("_turned", True)):
+            windows = [group for group in kind.WINDOWS if (group[0].wall == "back") == turned]
+            if windows:
+                made[name + end] = kind, windows
+    return made
+
+
+def opened(arrangement, out, samples):
     """The whole room, and where each of its windows is on that picture, by what it shows."""
-    scene, room = View(kind, kind.WINDOWS[0], 0, "", True).scene()
+    kind, groups = arrangement
+    scene, room = View(kind, groups[0], 0, "", True).scene()
     scene.lines[room.floor] = (0, 4)  # at so flat a look its boards would be dotted with lines
     renders = Opened(scene, room, (150, 112), out)
-    places = [place for windows in kind.WINDOWS for place in windows]
-    with own_light(kind.LIGHT):
+    places = [place for windows in groups for place in windows]
+    with own_light(kind.light(groups[0][0], False)):
         return kit.RoomPicture(renders, samples).fine, {place.shows: renders.opening(place) for place in places}
 
 
@@ -211,7 +225,7 @@ def main():
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     parser.add_argument("--list", action="store_true", help="name the pictures and render nothing")
     options = parser.parse_args(argv)
-    made = homes.ROOMS if options.opened else views() | covered()
+    made = arrangements() if options.opened else views() | covered()
     if options.list:
         print("\n".join(made))
         return

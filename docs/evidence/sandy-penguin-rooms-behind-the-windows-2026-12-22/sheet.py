@@ -21,33 +21,30 @@ PAPER, INK = (241, 238, 231, 255), (40, 36, 44, 255)
 COLORS = ((176, 40, 40, 255), (30, 84, 170, 255), (20, 120, 60, 255), (140, 50, 150, 255))
 WALLS = ((176, 138, 92), (150, 84, 70))
 ROOMS = {
-    "kitchen": ("Kitchen, the ceiling lamp on", ("kitchen_door", "kitchen_table", "kitchen_refrigerator", "kitchen_stove")),
-    "bathroom": ("Bathroom, the lamp over the mirror on", ("bathroom_door", "bathroom_towels", "bathroom_sink")),
-    "living": (
-        "Living room, the television on and no lamp",
-        ("living_sofa", "living_door", "living_shelves", "living_chest"),
-    ),
-    "bedroom": (
-        "Bedroom, one bedside lamp on",
-        ("bedroom_drawers", "bedroom_bed", "bedroom_mirror", "bedroom_pillows"),
-    ),
+    "kitchen": ("Kitchen", ("kitchen_table", "kitchen_refrigerator", "kitchen_stove")),
+    "bathroom": ("Bathroom", ("bathroom_towels", "bathroom_mirror", "bathroom_shower")),
+    "living": ("Living room", ("living_shelves", "living_doorway")),
+    "living_turned": ("The same, windows in its back wall", ("living_lamp", "living_books")),
+    "bedroom": ("Bedroom", ("bedroom_drawers", "bedroom_bed")),
 }
 # Two houses of two homes a floor beside the door and its stairs, the eastern home the western one the other way round. From
 # the west by column, and in a column from the ground floor up: what one sees now, and what stood there before.
 WEST = (
-    (("living_sofa", "living_shelves", "bedroom_drawers"), ("lit_lamp", "dark_plant", "lit_books")),
-    (("living_door", "living_chest", "bedroom_bed"), ("lit_lamp", "dark_plant", "dark_flowers")),
-    (("kitchen_door", "kitchen_stove", "kitchen_table"), ("lit_kitchen", "lit_kitchen", "dark_plant")),
+    (("living_shelves", "living_lamp", "bedroom_drawers"), ("lit_lamp", "dark_plant", "lit_books")),
+    (("living_doorway", "living_books", "bedroom_bed"), ("lit_lamp", "dark_plant", "dark_flowers")),
+    (("kitchen_stove", "kitchen_refrigerator", "kitchen_table"), ("lit_kitchen", "lit_kitchen", "dark_plant")),
 )
 SECOND = (
-    (("bedroom_mirror", "living_sofa", "bedroom_drawers"), ("dark_plant", "lit_lamp", "lit_books")),
-    (("bedroom_pillows", "living_door", "bedroom_bed"), ("lit_books", "lit_lamp", "dark_flowers")),
-    (("bathroom_door", "bathroom_sink", "bathroom_towels"), ("dark_drawn", "lit_blind", "dark_plant")),
-    (("kitchen_refrigerator", "kitchen_table", "kitchen_stove"), ("lit_books", "dark_flowers", "lit_kitchen")),
+    (("bedroom_drawers", "living_shelves", "living_lamp"), ("dark_plant", "lit_lamp", "lit_books")),
+    (("bedroom_bed", "living_doorway", "living_books"), ("lit_books", "lit_lamp", "dark_flowers")),
+    (("bathroom_towels", "bathroom_shower", "bathroom_mirror"), ("dark_drawn", "lit_blind", "dark_plant")),
+    (("kitchen_table", "kitchen_stove", "kitchen_refrigerator"), ("lit_books", "dark_flowers", "lit_kitchen")),
 )
-# Whose lamps are off now, as (house, column, floor); a room's two windows go together.
-DARK = {(0, 0, 1), (0, 1, 1), (0, 2, 2), (0, 4, 0), (0, 5, 2), (0, 6, 2), (1, 0, 0), (1, 1, 0), (1, 2, 2), (1, 3, 1),
-        (1, 5, 0), (1, 7, 2), (1, 8, 2), (1, 6, 1)}  # fmt: skip
+# Whose window is covered now, and by what; whose lamps are off now. Each as (house, column, floor); a room's two windows
+# go together.
+COVERED = {(0, 4, 1): "cat", (1, 5, 1): "flowers", (1, 6, 0): "blind"}
+DARK = {(0, 0, 2), (0, 1, 2), (0, 5, 1), (0, 6, 1), (0, 4, 2), (1, 0, 0), (1, 1, 0), (1, 2, 1), (1, 3, 2), (1, 5, 1),
+        (1, 5, 0), (1, 7, 2), (1, 8, 2)}  # fmt: skip
 
 
 class Pictures:
@@ -97,31 +94,35 @@ def room(folder, name, views, wide):
 
 
 def rooms_sheet(pictures, folder):
-    """A row a room: opened, and what each of its windows shows, lit and dark, large, at the game's size and behind bars."""
+    """A room beside what its windows show: each window lit and dark in one home and in the home the other way round, large, at
+    the game's size and behind bars."""
     font, small = ImageFont.load_default(20), ImageFont.load_default(17)
-    side, step, tall = 560, 46 * TIMES + 8, 56 * TIMES + 110
-    pair = 2 * step + 14
-    made = Image.new("RGBA", (side + 2 * pair, 84 + 2 * tall * len(ROOMS)), PAPER)
-    draw = ImageDraw.Draw(made)
+    side, step, tall, top = 560, 46 * TIMES + 8, 56 * TIMES + 110, 84
+    pair = 4 * step + 20
+    rows = sum((len(views) + 1) // 2 for _title, views in ROOMS.values())
+    made = Image.new("RGBA", (side + 2 * pair, top + tall * rows), PAPER)
+    draw, y = ImageDraw.Draw(made), top
     for n, line in enumerate((
-        "Left: each room once, its front wall and curtains taken away (the game never draws this); the numbered frames are its windows.",
-        "Right: what the game shows through each window, lamp on and off. The small ones are the game's size, then behind a ground floor's bars.",
-        "Compare: can you tell what you look at, and is it the same thing with the lamp off?",
+        "Left: the rooms with the front wall taken away (the game never draws this). The numbered frames are the windows.",
+        "Right: each window lit and dark, then the same window in the home across the stairs, mirrored and with other curtains. Small: the game's size, and behind bars.",
+        "Compare: can you tell at the small size what is in the room, and is it the same room with the light off?",
     )):  # fmt: skip
         draw.text((16, 6 + 24 * n), line, fill=INK, font=small)
-    y = 84
     for name, (title, views) in ROOMS.items():
         draw.text((16, y), title, fill=INK, font=font)
-        made.alpha_composite(room(folder, name, views, side - 40), (10, y + 30))
+        opened, high = room(folder, name, views, side - 40), (len(views) + 1) // 2 * tall
+        if opened.height > high - 40:
+            opened = opened.resize((round(opened.width * (high - 40) / opened.height), high - 40), Image.Resampling.LANCZOS)
+        made.alpha_composite(opened, (10, y + 30))
         for n, view in enumerate(views):
-            x, top = side + n % 2 * pair, y + n // 2 * tall
-            draw.text((x, top + 4), f"{n + 1}: {view.split('_')[1]}", fill=COLORS[n], font=font)
-            for k, light in enumerate(("lit", "dark")):
-                here, large = x + k * step, window(pictures, f"window_{light}_{view}")
-                made.paste(enlarged(large, TIMES), (here, top + 30))
-                made.paste(large, (here, top + 36 + 56 * TIMES))
-                made.paste(window(pictures, f"window_{light}_{view}_bars"), (here + 54, top + 36 + 56 * TIMES))
-        y += (len(views) + 1) // 2 * tall
+            x, over = side + n % 2 * pair, y + n // 2 * tall
+            draw.text((x, over + 4), f"{n + 1}: {view.split('_')[1]}", fill=COLORS[n], font=font)
+            for k, (light, end) in enumerate((("lit", ""), ("dark", ""), ("lit", "_mirrored"), ("dark", "_mirrored"))):
+                here, large = x + k * step, window(pictures, f"window_{light}_{view}{end}")
+                made.paste(enlarged(large, TIMES), (here, over + 30))
+                made.paste(large, (here, over + 36 + 56 * TIMES))
+                made.paste(window(pictures, f"window_{light}_{view}{end}_bars"), (here + 54, over + 36 + 56 * TIMES))
+        y += high
     return made
 
 
@@ -158,7 +159,8 @@ def row_of_houses(pictures, now):
                     lay("window_dark_drawn" if floor else "door_black", bay, floor, (0, 66 if floor else 84))
                     continue
                 light = "dark" if (house, column, floor) in DARK else "lit"
-                name = f"{light}_{rooms[floor][0]}" if now else rooms[floor][1]
+                shown = COVERED.get((house, column, floor), rooms[floor][0])
+                name = f"{light}_{shown}" if now else rooms[floor][1]
                 lay(f"window_{name}{'' if floor else '_bars'}", bay, floor, (0, 66))
             lay("cornice", bay, FLOORS, (0, 12))
         start += len(columns)
@@ -166,23 +168,22 @@ def row_of_houses(pictures, now):
 
 
 def fronts_sheet(before, pictures):
-    """The row before and now, at the game's size and twice as large."""
+    """The row before and now, at the game's size first and then twice as large."""
     font = ImageFont.load_default(18)
-    rows = (("Before: the windows as they were", row_of_houses(before, False)),
-            ("Now: the same houses with the new rooms, some with their lamps off", row_of_houses(pictures, True)))  # fmt: skip
+    rows = ("Before", row_of_houses(before, False)), ("Now", row_of_houses(pictures, True))
     wide, high = rows[0][1].size
-    made = Image.new("RGBA", (2 * wide + 32, 60 + 2 * (3 * high + 76)), PAPER)
-    draw, y = ImageDraw.Draw(made), 60
+    made = Image.new("RGBA", (2 * wide + 32, 70 + 2 * (high + 40) + 2 * (2 * high + 40)), PAPER)
+    draw, y = ImageDraw.Draw(made), 70
     for n, line in enumerate((
-        "Two houses with a home on either side of the stairs. Compare: do the windows now look like rooms people live in,",
-        "and do kitchens and bathrooms stand over each other? The smaller row is the game's size.",
+        "Two houses, before and now, first at the game's size and below twice as large. About a third of the lamps are off now.",
+        "Compare: do the windows now look as warm and lived in as before, and can you tell which room is which?",
     )):  # fmt: skip
-        draw.text((16, 8 + 24 * n), line, fill=INK, font=font)
-    for words, picture in rows:
-        draw.text((16, y), words, fill=INK, font=font)
-        made.paste(enlarged(picture, 2), (16, y + 26))
-        made.paste(picture, (16, y + 2 * high + 38))
-        y += 3 * high + 76
+        draw.text((16, 8 + 26 * n), line, fill=INK, font=font)
+    for times in (1, 2):
+        for words, picture in rows:
+            draw.text((16, y), words + ("" if times == 1 else ", twice as large"), fill=INK, font=font)
+            made.paste(enlarged(picture, times), (16, y + 26))
+            y += times * high + 40
     return made
 
 
@@ -195,8 +196,8 @@ def main():
     options = parser.parse_args()
     pictures = Pictures(*filter(None, (options.rooms, FAMILY)))
     for name, sheet in (
-        ("fifth-every-room", rooms_sheet(pictures, options.opened)),
-        ("fifth-houses-before-and-now", fronts_sheet(Pictures(options.before, FAMILY), pictures)),
+        ("sixth-every-room", rooms_sheet(pictures, options.opened)),
+        ("sixth-houses-before-and-now", fronts_sheet(Pictures(options.before, FAMILY), pictures)),
     ):
         sheet.convert("RGB").save(options.out / f"{name}.png", optimize=True)
 
