@@ -8,4 +8,4 @@ Play it: `tools/run.sh --seed 4242 --spawn signal --invincible`. She stands besi
 
 **Can you tell red from green without looking twice?**
 
-Some of the crowd waiting at the red light, so that you learn from them that it is red, is a pull request of its own (inbox #2693) and is not in this one.
+Some of the crowd waiting at the red light, so that you learn from them that it is red, is a pull request of its own (the entry mossy-goose) and is not in this one.
