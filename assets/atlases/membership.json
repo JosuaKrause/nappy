@@ -3339,6 +3339,16 @@
         "src/ui/danger_edge.gd",
         "src/resistance/cordon_officer.gd"
       ],
+      "whole": [
+        "art/illustrated/burning-building/smoke_0.png",
+        "art/illustrated/burning-building/smoke_1.png",
+        "art/illustrated/burning-building/smoke_2.png",
+        "art/illustrated/burning-building/smoke_3.png",
+        "art/illustrated/burning-building/smoke_4.png",
+        "art/illustrated/burning-building/smoke_5.png",
+        "art/illustrated/burning-building/smoke_6.png",
+        "art/illustrated/burning-building/smoke_7.png"
+      ],
       "members": [
         "art/checkpoints/boom_gate_ew_lowered.svg",
         "art/checkpoints/boom_gate_ew_raised.svg",
