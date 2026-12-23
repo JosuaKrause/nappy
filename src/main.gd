@@ -1565,8 +1565,8 @@ func _the_opening_shot_route() -> TutorialRoute:
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
 ## **Day 1's opening shot** (`OpeningShot`): the
-## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
-## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
+## view cuts to the tutorial park and comes back along `route` to her door, which opens, and shuts as
+## she steps out and is handed to the day. The crowd's box follows its camera, the streets it
 ## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
 ## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
@@ -1594,7 +1594,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	_opening_shot = shot
 	add_child(shot)
 	shot.finished.connect(_on_opening_shot_finished.bind(shot))
-	shot.closed.connect(shot.queue_free)
+	shot.finished.connect(shot.queue_free)
 	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
 	# door's foot, centred on where she appears, and her view does not slide once she is shown.
 	# The rest is counted from the picture's being whole, so a shot put up under the fade's black waits for it.
@@ -1614,11 +1614,11 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
 		# that has left them. Every other car drives the pan.
 		crowd.use_focus(shot.focus())
-		# Nobody walks where she comes out: the crowd goes round the sidewalk below her door until the door
-		# has shut behind her.
+		# Nobody walks where she comes out: the crowd goes round the sidewalk below her door until she is
+		# out of it.
 		var door_way := shot.get_instance_id()
 		_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
-		shot.closed.connect(_city.map().release_obstruction.bind(door_way))
+		shot.finished.connect(_city.map().release_obstruction.bind(door_way))
 		var walkers := RandomNumberGenerator.new()
 		walkers.seed = hash("opening_shot_walkers:%d" % _city.map().city_seed())
 		crowd.seat_walkers_for_the_shot(walkers)
@@ -1632,13 +1632,10 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
 
-## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
-## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
-## The shot stays until her door has shut behind her (`OpeningShot.closed`), pausing with the game
-## from here, as the walk it is now part of does.
+## The shot ran out or was skipped: her own camera has the view back, she steps out of her door, and
+## play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus). The shot is
+## then done and freed.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
-	_pauses_with_the_game(shot)
-	_pauses_with_the_game(_door_opening)
 	if _opening_shot == shot:
 		_opening_shot = null
 	var events := _event_source()
@@ -1761,8 +1758,8 @@ func _engage_the_day() -> void:
 ## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
 ## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she stands aside
 ## with the view on the spot just below the door, the game waits, the door opens and stands open for
-## `DoorOpening.OPEN_SECONDS`, and then she is shown, the day begins
-## (`_on_she_steps_out_of_her_door()`) and the door shuts behind her. Day 1's opening shot ends in the
+## `DoorOpening.OPEN_SECONDS`, and then the door shuts, she is shown and the day begins
+## (`_on_she_steps_out_of_her_door()`). Day 1's opening shot ends in the
 ## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a
 ## day's end, a resumed day's brief continued, a checkpoint carried on. **True when it took the start**,
 ## and the day is engaged when she steps out; false leaves it to the caller, for a start that is not
@@ -1788,8 +1785,7 @@ func _open_her_door_for_the_day() -> bool:
 	return true
 
 ## Her street door's sequence, made when first needed from the city's own door, and kept running
-## while the tree is paused (its open beat runs behind the day's pause;
-## `_on_she_steps_out_of_her_door()` and `_on_opening_shot_finished()` let it pause with the game once
+## while the tree is paused (its open beat runs behind the day's pause, and it has nothing to run once
 ## she is out). Null when the city has no door to open.
 func _the_door_opening() -> DoorOpening:
 	if _door_opening == null:
@@ -1797,13 +1793,11 @@ func _the_door_opening() -> DoorOpening:
 		_door_opening.name = "DoorOpening"
 		add_child(_door_opening)
 		_door_opening.use_the_door(_city.home_door())
-	_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
+		_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
 	return _door_opening
 
-## The door's open beat is over: she is shown and the day begins, with the door still open and shutting
-## behind her as she walks on.
+## The door's open beat is over and the door has shut: she is shown and the day begins.
 func _on_she_steps_out_of_her_door() -> void:
-	_pauses_with_the_game(_door_opening)
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
 
