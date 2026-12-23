@@ -13,6 +13,14 @@ Each run below starts her at the thing it is about. One word about one thing is 
 
 ![Windows and a fire escape over an alley](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/windows-over-an-alley.png)
 
+**Do the rooms behind the windows and the cages sit right?** Kitchens stand mostly over kitchens and bathrooms over bathrooms, bedrooms and living rooms more loosely, and a room keeps its window when its light goes. A cooling machine down on the street is behind a box of bars, a black mesh or bulging bars, one kind to a house. Two things are my picks: tall windows with balconies stand two by two now, for one room, and a house of four windows or more has two homes on a floor, one the other way round.
+
+- `tools/run.sh --seed 4242 --day 2 --no-save`: any street she walks.
+
+![One house, its rooms by day and at dusk](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/one-house-and-its-rooms-by-day-and-at-dusk.png)
+
+![The three cages](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/three-cages.png)
+
 **Do the posters sit right?** Every window on a street stays and they hang in one row, one to a gap, between the windows, on shops, and on boarded windows and doors.
 
 - `tools/run.sh --seed 555 --day 13 --spawn signal --no-save`: two boarded shops and a boarded house door with their posters, right behind her.
@@ -20,9 +28,9 @@ Each run below starts her at the thing it is about. One word about one thing is 
 
 The same streets early and late in the story:
 
-![Two streets on day 2](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/street-of-seed-4242-on-day-2-with-a-plain-wall-at-the-alley.png)
+![Two streets on day 2](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/street-of-seed-4242-on-day-2-with-rooms.png)
 
-![The same streets on day 13](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/street-of-seed-4242-on-day-13-with-a-plain-wall-at-the-alley.png)
+![The same streets on day 13](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/street-of-seed-4242-on-day-13-with-rooms.png)
 
 **Is the carved piece over the entrance of a public building right?** It stands on the first floor, over the entrance's gable, one of three kinds.
 
@@ -43,4 +51,4 @@ The same streets early and late in the story:
 
 ![Dusk and the blackout](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/dusk-and-blackout.png)
 
-Still to come on these fronts: rooms of more kinds behind the windows, cages round the cooling machines, heads and eagles at the top of the public buildings and stone below with brick above. The escape on the last night still has the hallways of a taller building.
+Still to come on these fronts: what moves in the rooms, machines that go through the wall, heads and eagles at the top of the public buildings and stone below with brick above. The escape on the last night still has the hallways of a taller building.

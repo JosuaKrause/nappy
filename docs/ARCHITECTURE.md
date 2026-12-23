@@ -178,9 +178,12 @@ src/
 	                      bays, openings and places for a sheet or a sign
 	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by
 	                      their windows, a window as the kit's lit and dark picture, and how strongly a kind
-	                      keeps to its column of windows; no building reads it yet
+	                      keeps to its column of windows
+	window_deal.gd        what each window of one house shows (`WindowDeal`), dealt from those rooms and from
+	                      `CoolingMachines` by the house's own rolls: homes over each other alike, the tall
+	                      windows, the cage of its ground floor, and which windows share a light
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
-	                      house has round them (`CoolingMachines`); a building reads the shares alone, not the cages
+	                      house has round them (`CoolingMachines`); no house has a machine through the wall yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in

@@ -74,9 +74,6 @@ const ROOF_EDGE_BIT_E := 8
 ## lights go on one after another between the two (`show_daylight()`).
 const LIT_BY_DAY := 0.12
 const LIT_AT_DUSK := 0.62
-## The share of houses with a floor of tall windows, each with a small balcony: one floor over the ground, every
-## other bay of it, so that no two of them stand side by side or over each other.
-const TALL_WINDOW_CHANCE := 0.45
 
 # ------------------------------------------------------------------- fronts ---
 # A house's front is put together from the kit's parts (`HouseFront`, `CityKit`): what each bay of it
@@ -132,24 +129,6 @@ const FIRE_ESCAPES_APART := FIRE_ESCAPE_BAYS + 1
 const DOOR_TURNS_AFTER := 7
 ## The doors a house that is no workshop has, by its variant.
 const _STREET_DOORS: Array[CityKit.Door] = [CityKit.Door.GREEN, CityKit.Door.BLACK, CityKit.Door.BLUE]
-## The rooms behind a house's windows, each its dark look and, at the same place, its lit one, so a window keeps
-## its room as its light goes on or off. Every window of a house is dealt its own (`_deal_the_rooms()`).
-const _DARK_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.DARK_LIVING_LAMP,
-		CityKit.WindowLook.DARK_LIVING_BOOKS, CityKit.WindowLook.DARK_BLIND, CityKit.WindowLook.DARK_FLOWERS,
-		CityKit.WindowLook.DARK_SHUTTERS, CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_KITCHEN_TABLE]
-const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LIVING_LAMP,
-		CityKit.WindowLook.LIT_LIVING_BOOKS, CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS,
-		CityKit.WindowLook.LIT_SHUTTERS, CityKit.WindowLook.LIT_COOLER, CityKit.WindowLook.LIT_KITCHEN_TABLE]
-## What kind of room each of them is seen to be once it is lit, at the same place: a living room, a study, a
-## kitchen, or `_NO_TELLING` behind a blind, shutters or a cooling machine.
-const _ROOM_KINDS: Array[int] = [0, 1, _NO_TELLING, 0, _NO_TELLING, _NO_TELLING, 2]
-const _NO_TELLING := -1
-const _COOLER := 5
-## **The homes over each other are laid out alike**, so what belongs to the home goes by the column of windows: which
-## columns have cooling machines and on how many floors (`CoolingMachines`), and, more weakly, how
-## likely a window shows its column's kind of room (inbox #2616: "it is very likely acs will be in the same window,
-## too", "To a lesser extent that goes for room type"). What a tenant puts there goes by the window.
-const _ROOM_STAYS := 0.5
 ## The share of windows boarded up or broken once the city has fallen as far as it does.
 const _BROKEN_WINDOW_SHARE := 0.12
 ## Of the windows with nobody behind them, the share that is boarded and not broken.
@@ -368,11 +347,12 @@ var _is_her_building := false
 var _door_span := Vector2.ZERO
 
 ## Tells the building whether it is her own (see `_is_her_building`) and, when it is, where her
-## street door stands (`door_x_range`, `City._door_world_x_range()`): a redraw, since both decide
-## which windows are drawn.
+## street door stands (`door_x_range`, `City._door_world_x_range()`): a rebuild, since both decide
+## which windows there are to deal (`WindowDeal`).
 func mark_as_her_building(hers: bool, door_x_range: Vector2) -> void:
 	_is_her_building = hers
 	_door_span = door_x_range if hers else Vector2.ZERO
+	_rebuild()
 	queue_redraw()
 
 ## Whether this is her own building, the lot her street door stands in front of.
@@ -826,10 +806,11 @@ var _scenery_clock: SceneryGround
 func use_scenery_clock(clock: SceneryGround) -> void:
 	_scenery_clock = clock
 ## Each window's own rolls, in floors from the ground and bays from the west: what lights it
-## (`_lit()`), what it shows, and how late in the run it breaks. Empty while the scenery is not resident.
+## (`_lit()`) and how late in the run it breaks. Empty while the scenery is not resident.
 var _windows := PackedFloat32Array()
-var _window_picks := PackedInt32Array()
 var _window_wear := PackedFloat32Array()
+## What each window shows (`WindowDeal`), made with those rolls.
+var _deal: WindowDeal
 ## How many of its windows show a light, of all that would at the last of the light (`show_daylight()`).
 var _lit_share := LIT_BY_DAY
 ## What each shop of a `COMMERCIAL` front sells (`CityKit.Goods`), and whether it is under an awning.
@@ -943,6 +924,7 @@ func _rebuild() -> void:
 	if _residence.is_resident():
 		_prepare_scenery()
 	else:
+		_windows.clear()
 		set_process(false)
 
 ## What the scenery residency asks of this building: whether its windows, roof and retained drawing
@@ -1055,7 +1037,8 @@ func show_daylight(light: float) -> void:
 	_lit_share = share
 	queue_redraw()
 
-## Every window's rolls are made at build time, not per frame, or the city would flicker.
+## Every window's rolls are made at build time, not per frame, or the city would flicker. The windows of one room
+## have one light between them (`WindowDeal.lights_with()`).
 func _build_windows() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
@@ -1064,48 +1047,25 @@ func _build_windows() -> void:
 	for i in bays() * _floors():
 		_windows.append(rng.randf())
 		_window_wear.append(rng.randf())
-	_deal_the_rooms(rng)
+	var places := _places_of_the_windows()
+	_deal = WindowDeal.new(bays(), _floors(), places, rng)
+	for cell in places:
+		_windows[_index_of(cell)] = _windows[_index_of(_deal.lights_with(cell))]
 
-## Deals each window its room, floor by floor from the west. A column of windows is rolled first, whether it has
-## cooling machines, never two such columns side by side, and which kind of room lies behind it; then each window
-## draws from the rooms that look unlike the window west of it and the one under it, both dark and lit, and, behind a
-## fire escape's landing, that may stand there; over an alley too, whose windows have no flowers out before them. So one house shows shutters, flowers, curtains and a cooling machine
-## side by side, as the fronts the player said yes to do (inbox #2608 in dappled-stork).
-func _deal_the_rooms(rng: RandomNumberGenerator) -> void:
-	var cooled: Array[bool] = []
-	var kinds: Array[int] = []
-	for bay in bays():
-		cooled.append(rng.randf() < CoolingMachines.COLUMNS and not (bay > 0 and cooled[bay - 1]))
-		kinds.append(rng.randi_range(0, 2))
-	_window_picks.clear()
+## Every window this front draws, by its bay and floor, and what may stand in it: over an alley nothing that stands out
+## before it, and nothing in the way of whoever steps out on a fire escape's landing.
+func _places_of_the_windows() -> Dictionary[Vector2i, WindowDeal.Place]:
+	var places: Dictionary[Vector2i, WindowDeal.Place] = {}
 	for level in _floors():
 		for bay in bays():
-			var stays := rng.randf()
-			var roll := rng.randi()
-			if cooled[bay] and stays < CoolingMachines.FLOORS and not _is_behind_an_escape(bay, level):
-				_window_picks.append(_COOLER)
-				continue
-			var beside: Array[int] = []
-			if bay > 0:
-				beside.append(_window_picks[-1])
-			if level > 0:
-				beside.append(_window_picks[(level - 1) * bays() + bay])
-			var fitting: Array[int] = []
-			for room in _DARK_LOOKS.size():
-				if room != _COOLER and _looks_unlike(room, beside) \
-						and (CityKit.stands_behind_an_escape(_DARK_LOOKS[room])
-						or not _is_behind_an_escape(bay, level) and not _bay_is_plain(bay)):
-					fitting.append(room)
-			var of_the_kind := fitting.filter(func(room: int) -> bool: return _ROOM_KINDS[room] == kinds[bay])
-			if not of_the_kind.is_empty() and stays < _ROOM_STAYS:
-				fitting = of_the_kind
-			_window_picks.append(fitting[roll % fitting.size()])
+			if _draws_window_at(level, bay):
+				places[Vector2i(bay, level)] = WindowDeal.Place.BEHIND_A_LANDING if _is_behind_an_escape(bay, level) \
+						else WindowDeal.Place.PLAIN if _bay_is_plain(bay) else WindowDeal.Place.OPEN
+	return places
 
-static func _looks_unlike(room: int, others: Array[int]) -> bool:
-	for other in others:
-		if _DARK_LOOKS[room] == _DARK_LOOKS[other] or _LIT_LOOKS[room] == _LIT_LOOKS[other]:
-			return false
-	return true
+## Where the window at `cell`, its bay and floor, is among the rolls.
+func _index_of(cell: Vector2i) -> int:
+	return cell.y * bays() + cell.x
 
 ## The ground floor's own shops, and the fire escape(s) a `RESIDENTIAL` facade may carry. A
 ## district's own seed, distinct from `_build_windows()`'s, so an awning roll or a fire-escape
@@ -1229,13 +1189,7 @@ static func _roll_pots(landing_floors: Array[int], rng: RandomNumberGenerator) -
 
 ## Which ground-floor bay the entrance door stands in. A seed of its own, distinct from
 ## `_build_windows()`'s and `_build_front()`'s, so the door moves no window, style, storefront,
-## awning, shutter or fire-escape roll. Read after `_build_front()`, since the door keeps clear of
-## every fire escape the front has — see `_door_bay_from()`. `_fire_escape_bays` already holds both
-## columns by the time this runs, since `_rebuild()` calls `_build_front()` first, so a second
-## escape is avoided the same way the first always was and the door's own roll — its tiering and
-## how many values it draws from the `door:` stream — is unchanged on any front that still has zero
-## or one. `_open_bays()` is read the same way: it only narrows which bays the tiers
-## already offer, so a front with nothing in front of it rolls exactly as before.
+## awning, shutter or fire-escape roll. Only the bays in the open are offered (`_open_bays()`).
 func _build_entrance() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("door:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
@@ -1431,7 +1385,7 @@ func front() -> HouseFront:
 	for level in _floors():
 		for bay in bays():
 			if _draws_window_at(level, bay):
-				windows[Vector2i(bay, level)] = CityKit.window(_window_look(bay, level), level == 0)
+				windows[Vector2i(bay, level)] = CityKit.window(_window_look(bay, level), level == 0, _deal.cage())
 	var below: Dictionary[int, CityKit.Part] = {}
 	for first in range(0, bays(), _grid.shop_bays()):
 		if _shop_is_drawn(first):
@@ -1926,7 +1880,7 @@ static func _evenly_apart(middles: Array[float]) -> Array[float]:
 ## the rest of a shop or a portico, and a bay behind another house's roof.
 func _ground_floor_part(bay: int) -> CityKit.Part:
 	if _draws_window_at(0, bay):
-		return CityKit.window(_window_look(bay, 0), true)
+		return CityKit.window(_window_look(bay, 0), true, _deal.cage())
 	if bay == _drawn_door_bay():
 		return _door()
 	if _portico_is_drawn() and bay == _civic_entrance_bays()[0]:
@@ -1997,7 +1951,7 @@ func _civic_entrance_bays() -> Array[int]:
 func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 	if bay == _neighbor_window_bay and level == neighbor_window_floor():
 		return CityKit.WindowLook.SEALED
-	var index := level * bays() + bay
+	var index := _index_of(Vector2i(bay, level))
 	var tall := _is_tall(bay, level)
 	if _condition == Condition.BURNT:
 		var top := level == _floors() - 1
@@ -2009,20 +1963,12 @@ func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 			else 0.0 if _is_home_building else Tuning.degradation_for(_day) * _BROKEN_WINDOW_SHARE
 	if wear < broken:
 		return CityKit.WindowLook.BOARDED if wear < broken * _BOARDED_OF_BROKEN else CityKit.WindowLook.BROKEN
-	var lit := _lit(index)
-	if tall:
-		return CityKit.WindowLook.TALL_LIT_LIVING_SHELVES if lit else CityKit.WindowLook.TALL_DARK_LIVING_SHELVES
-	return _LIT_LOOKS[_window_picks[index]] if lit else _DARK_LOOKS[_window_picks[index]]
+	return _deal.look_at(Vector2i(bay, level), _lit(index))
 
-## Whether the window of `bay` on floor `level` is a tall one with a balcony: every other bay of one floor over
-## the ground, on `TALL_WINDOW_CHANCE` of the houses, and none behind a fire escape, over an alley or on a boarded block. Told by
-## the house alone, resident or not, since the fire asks it too (`facade()`).
+## Whether the window of `bay` on floor `level` is a tall one with a balcony (`WindowDeal.is_tall()`): none on a boarded
+## block, whose boards are the ordinary windows'.
 func _is_tall(bay: int, level: int) -> bool:
-	if level == 0 or _condition == Condition.BOARDED or _is_behind_an_escape(bay, level) or _bay_is_plain(bay):
-		return false
-	var roll := absi(hash([_variant, _lot.position, "tall"]))
-	return roll % 100 < TALL_WINDOW_CHANCE * 100.0 and level == 1 + roll / 100 % maxi(1, _floors() - 1) \
-			and bay % 2 == roll / 1000 % 2
+	return _condition != Condition.BOARDED and _deal.is_tall(Vector2i(bay, level))
 
 ## Whether a fire escape's landing hangs before the window of `bay` on floor `level`.
 func _is_behind_an_escape(bay: int, level: int) -> bool:

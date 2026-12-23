@@ -240,7 +240,7 @@ func _test_a_wall_is_plain_along_an_alley_and_a_front_beside_it(t: TestRunner) -
 					var window: String = front.windows().get(Vector2i(bay, level), "")
 					if bay < plain:
 						over_it[window] = true
-						if window == "" or window.contains("flowers") or window.begins_with("tall_"):
+						if window == "" or not _stands_over_an_alley(FrontReads.look_of(window)):
 							wrong.append("'%s' on floor %d of bay %d" % [window, level, bay])
 			for bay in front.escapes():
 				if bay < plain:
@@ -257,6 +257,10 @@ func _test_a_wall_is_plain_along_an_alley_and_a_front_beside_it(t: TestRunner) -
 			building.free()
 	t.check(over_it.size() > 5 and over_it.has("an escape"),
 			"windows of several kinds and an escape hang over an alley (%s)" % [over_it.keys()])
+
+## Whether a window may hang over an alley: with nothing that stands out before it but a cooling machine.
+static func _stands_over_an_alley(look: CityKit.WindowLook) -> bool:
+	return CityKit.stands_behind_an_escape(look) or CityKit.has_a_machine(look)
 
 # ---------------------------------------------------------------------- the roof ---
 

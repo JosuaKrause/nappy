@@ -3063,11 +3063,15 @@ Top-down camera with a fake vertical extrusion:
   - **The bricks** are yellow, red or brown by the house, and hers are
     brown (`Palette.building_wall()`, `her_wall()`). They are the one part that takes a color; the stone at the foot, the band at each
     floor's line, the rain pipes and the ledge under the roof are laid in their own.
-  - **Every window is dealt its own room** (`Building._deal_the_rooms()`): shutters, flowers, curtains, a lamp, books, a kitchen,
-    a cooling machine. No window looks like the one beside it or the one under it, but homes over each other are laid out
-    alike, so cooling machines stand over each other and a column tends to one kind of room (inbox #2616). Some houses have one
-    upper floor with a tall window and its small balcony in every other bay. On a ground floor every window is behind bars,
-    which a boarded one's boards hide.
+  - **Every window is dealt its room by one object** (`WindowDeal`, from the tables `WindowRooms` and `CoolingMachines`). Homes over
+    each other are laid out alike: a front is divided into kitchens and bathrooms a bay wide and living rooms and bedrooms two, from the
+    ground to the roof, and on each floor a kitchen and a bathroom stay in their column four times in five, the others half the time
+    (inbox #2619 in merry-alpaca). What does not stay is another room as wide, or curtains, a blind, shutters, flowers. A room of two
+    windows shows both or neither, and they have one light. A house of four bays or more has two homes on a floor, one the other way
+    round. No window looks like the one beside it or the one under it, and no room is seen twice on a floor, but cooling machines
+    stand over each other (inbox #2616). Some houses have one upper floor on which a living room or bedroom has tall windows with
+    small balconies. On a ground floor every window is behind bars, a machine behind its house's one kind of cage, a box, a black
+    mesh or bulging bars, and a boarded window's boards hide its bars.
   - **The lights** come on by the day's clock: a few windows are lit in full day, more of them one after another until
     dusk (`Building.show_daylight()`). With the power out every window, door and shop is dark, hers among them
     (`CityFronts.switch_power()`; "yes all lights should go out", PLAYTEST-119).

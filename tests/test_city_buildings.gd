@@ -683,9 +683,11 @@ func _faults_at_an_alley(building: Building, front: FrontReads, map: CityMap, me
 			wrong.append("%s has something at an alley in bay %d" % [building.lot_rect(), bay])
 		for level in range(1, building.wall_tiles() / FrontGrid.FLOOR_TILES):
 			var window: String = front.windows().get(Vector2i(bay, level), "")
-			if window != "":
-				_count(met, "windows over an alley")
-			if window.begins_with("tall_") or window.contains("flowers"):
+			if window == "":
+				continue
+			_count(met, "windows over an alley")
+			var look := FrontReads.look_of(window)
+			if not CityKit.stands_behind_an_escape(look) and not CityKit.has_a_machine(look):
 				wrong.append("%s has %s over an alley" % [building.lot_rect(), window])
 	for place in building.sheet_places():
 		if map.tile_at(_tile_south_of(map, building, place.column())) == GameEnums.TileType.ALLEY:

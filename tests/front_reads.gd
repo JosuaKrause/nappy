@@ -17,6 +17,8 @@ const RecordingFrontDrawer := preload("res://tests/recording_front_drawer.gd")
 const Reads := preload("res://tests/front_reads.gd")
 
 const TILE := Building.TILE
+## What ends the picture's name of a window with a machine behind each cage.
+const _CAGES: Array[String] = ["_box", "_mesh", "_belly"]
 
 ## The building and the drawer it was handed.
 var building: Building
@@ -158,13 +160,31 @@ func parts_named(beginnings: Array[String]) -> Array[Dictionary]:
 	return parts().filter(func(part: Dictionary) -> bool:
 			return beginnings.any(func(beginning: String) -> bool: return String(part.name).begins_with(beginning)))
 
-## What each window shows, by its bay and floor: its picture's name with no `window_` and no `_bars` or, a machine's, `_box`.
+## What each window shows, by its bay and floor: its picture's name with no `window_` and nothing of its bars or cage.
 func windows() -> Dictionary[Vector2i, String]:
 	var found: Dictionary[Vector2i, String] = {}
 	for part in parts_named(["window_"]):
-		found[Vector2i(part.bay as int, part.level as int)] = \
-				String(part.name).trim_prefix("window_").trim_suffix("_bars").trim_suffix("_box")
+		var name := String(part.name).trim_prefix("window_").trim_suffix("_bars")
+		for cage: String in _CAGES:
+			name = name.trim_suffix("_cooler" + cage) + ("_cooler" if name.ends_with("_cooler" + cage) else "")
+		found[Vector2i(part.bay as int, part.level as int)] = name
 	return found
+
+## The cage round the machine in each window of the ground floor that has one, by bay.
+func cages() -> Dictionary[int, String]:
+	var found: Dictionary[int, String] = {}
+	for part in parts_named(["window_"]):
+		for cage: String in _CAGES:
+			if part.level == 0 and String(part.name).ends_with("_cooler" + cage):
+				found[part.bay as int] = cage
+	return found
+
+## The look a window of `windows()` has.
+static func look_of(shown: String) -> CityKit.WindowLook:
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		if String(CityKit.window(look, false).picture()).get_file() == "window_" + shown:
+			return look
+	return CityKit.WindowLook.SEALED
 
 ## The pictures of the parts named so, by the bay each begins in.
 func _by_bay(beginning: String) -> Dictionary[int, String]:

@@ -22,7 +22,8 @@ const PURPOSES: Array[GameEnums.BlockPurpose] = [GameEnums.BlockPurpose.RESIDENT
 func run(t: TestRunner) -> void:
 	await _test_a_front_of_any_size_stands_in_its_whole_bays(t)
 	await _test_no_window_looks_like_the_one_beside_it_or_under_it(t)
-	await _test_a_window_keeps_its_kind_as_its_light_goes(t)
+	await _test_a_window_keeps_its_room_as_its_light_goes(t)
+	await _test_a_house_has_one_cage_round_its_machines(t)
 	await _test_a_front_without_power_shows_no_light(t)
 	await _test_a_burnt_front_is_burnt_all_over(t)
 	await _test_a_sheet_and_a_tag_hang_where_the_front_says(t)
@@ -151,12 +152,23 @@ func _test_no_window_looks_like_the_one_beside_it_or_under_it(t: TestRunner) -> 
 		t.check(fewest >= 4 and fewest < 99, "and a dozen windows are of four kinds or more (%d)" % fewest)
 		t.check(stacked > 0, "and cooling machines hang over each other (%d)" % stacked)
 
-## A shuttered window, one with flowers and a tall one are so lit and dark, and a cooling machine hangs in its
-## window at any hour.
-func _test_a_window_keeps_its_kind_as_its_light_goes(t: TestRunner) -> void:
+## Every window has the same room behind it as its light goes: what it shows by night has its dark picture once the power
+## is out, and two windows of one room are lit together.
+func _test_a_window_keeps_its_room_as_its_light_goes(t: TestRunner) -> void:
+	var dark_of: Dictionary[CityKit.WindowLook, CityKit.WindowLook] = {}
+	var beside_it: Dictionary[CityKit.WindowLook, CityKit.WindowLook] = {}
+	var rooms := WindowRooms.tall_rooms()
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		rooms.append_array(WindowRooms.rooms(kind, false) + WindowRooms.rooms(kind, true))
+	for room in rooms:
+		for look in room.looks():
+			dark_of[look.lit()] = look.dark()
+		if room.looks().size() > 1:
+			beside_it[room.looks()[0].lit()] = room.looks()[1].lit()
+			beside_it[room.looks()[0].dark()] = room.looks()[1].dark()
 	var fronts := _fronts_of_every_size(t, 1)
 	for building in fronts:
-		building.show_daylight(0.0)
+		building.show_daylight(0.5)
 	await UI.frames(t, 2)
 	var by_night: Array[Dictionary] = []
 	for building in fronts:
@@ -168,14 +180,33 @@ func _test_a_window_keeps_its_kind_as_its_light_goes(t: TestRunner) -> void:
 	for i in fronts.size():
 		var dark := FrontReads.look(fronts[i]).windows()
 		for cell: Vector2i in dark:
-			var was: String = by_night[i][cell]
-			went_out += int(was != dark[cell])
-			for kind: String in ["shutters", "flowers", "cooler", "tall"]:
-				if was.contains(kind) != dark[cell].contains(kind):
-					wrong.append("%s became %s" % [was, dark[cell]])
+			var was := FrontReads.look_of(by_night[i][cell] as String)
+			went_out += int(dark_of.has(was))
+			if dark_of.get(was, was) != FrontReads.look_of(dark[cell]):
+				wrong.append("%s became %s" % [by_night[i][cell], dark[cell]])
+			var other: String = by_night[i].get(cell + Vector2i.RIGHT, "")
+			if beside_it.has(was) and (other == "" or beside_it[was] != FrontReads.look_of(other)):
+				wrong.append("%s beside %s" % [by_night[i][cell], other])
 		fronts[i].free()
 	t.check(went_out > 100, "lights went out (%d)" % went_out)
-	t.check(wrong.is_empty(), "and each window kept its kind (%s)" % [wrong.slice(0, 3)])
+	t.check(wrong.is_empty(), "and each window kept its room (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+
+## A cooling machine on a ground floor stands behind its house's cage, one kind to a house, and every kind is some
+## house's (`CoolingMachines`).
+func _test_a_house_has_one_cage_round_its_machines(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 4)
+	await UI.frames(t, 2)
+	var met := {}
+	var mixed: Array[String] = []
+	for building in fronts:
+		var cages := FrontReads.look(building).cages()
+		for cage: String in cages.values():
+			met[cage] = true
+			if cage != cages.values()[0]:
+				mixed.append("%s" % [cages])
+		building.free()
+	t.check(met.size() == CityKit.Cage.size(), "every cage is on some house (%s)" % [met.keys()])
+	t.check(mixed.is_empty(), "and one kind on each (%s)" % [mixed.slice(0, 3)])
 
 ## With the power out no window, door or shop shows a lit picture, and a boarded house's door never does.
 func _test_a_front_without_power_shows_no_light(t: TestRunner) -> void:
