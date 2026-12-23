@@ -1,0 +1,21 @@
+FIRE_COST seed 4242 tile (7, 16) | 3 rows of wall, [(0.0, 320.0)] | 30 pictures | 0.34 screens, 0.14 of them smoke
+FIRE_COST seed 4242 tile (24, 16) | 2 rows of wall, [(0.0, 320.0)] | 22 pictures | 0.28 screens, 0.15 of them smoke
+FIRE_COST seed 4242 tile (58, 16) | 1 rows of wall, [(0.0, 320.0)] | 19 pictures | 0.27 screens, 0.19 of them smoke
+FIRE_COST seed 4242 tile (92, 16) | 2 rows of wall, [(0.0, 128.0)] | 9 pictures | 0.13 screens, 0.05 of them smoke
+FIRE_COST seed 4242 tile (98, 16) | 3 rows of wall, [(0.0, 128.0)] | 15 pictures | 0.18 screens, 0.05 of them smoke
+FIRE_COST seed 4242 tile (177, 16) | 3 rows of wall, [(0.0, 192.0)] | 24 pictures | 0.23 screens, 0.07 of them smoke
+FIRE_COST seed 4242 tile (185, 16) | 2 rows of wall, [(0.0, 64.0)] | 6 pictures | 0.06 screens, 0.03 of them smoke
+FIRE_COST seed 4242 tile (160, 32) | 2 rows of wall, [(0.0, 192.0)] | 16 pictures | 0.17 screens, 0.07 of them smoke
+FIRE_COST seed 4242 tile (160, 48) | 1 rows of wall, [(0.0, 128.0)] | 8 pictures | 0.12 screens, 0.05 of them smoke
+FIRE_COST seed 4242 tile (164, 48) | 1 rows of wall, [(0.0, 192.0)] | 11 pictures | 0.14 screens, 0.09 of them smoke
+FIRE_COST seed 4242 tile (41, 80) | 3 rows of wall, [(0.0, 256.0)] | 27 pictures | 0.27 screens, 0.10 of them smoke
+FIRE_COST seed 4242 tile (75, 112) | 3 rows of wall, [(0.0, 64.0)] | 8 pictures | 0.07 screens, 0.03 of them smoke
+FIRE_COST seed 4242 tile (24, 128) | 2 rows of wall, [(0.0, 928.0)] | 61 pictures | 0.58 screens, 0.36 of them smoke
+FIRE_COST seed 4242 tile (167, 160) | 1 rows of wall, [(0.0, 96.0)] | 6 pictures | 0.08 screens, 0.05 of them smoke
+FIRE_COST seed 4242 tile (177, 160) | 4 rows of wall, [(0.0, 320.0)] | 39 pictures | 0.39 screens, 0.13 of them smoke
+FIRE_REACH 1888 fronts in 16 cities, by width { 2: 121, 3: 8, 4: 147, 5: 6, 6: 186, 7: 3, 8: 20, 10: 1377, 13: 1, 15: 1, 20: 1, 21: 1, 29: 16 }
+FIRE_REACH roof: 14.0 px past the wall at most, past it at all on 13 fronts
+FIRE_REACH door: 15.0 px past the wall at most, past it at all on 79 fronts
+FIRE_REACH window: 5.0 px past the wall at most, past it at all on 1882 fronts
+FIRE_REACH smoke: 16.4 px past the wall at most, past it at all on 1680 fronts
+FIRE_REACH shop: 13.0 px past the wall at most, past it at all on 123 fronts

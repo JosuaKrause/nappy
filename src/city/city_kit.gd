@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## **Data, with no scene and no choice**: the pictures are named and never loaded, and which part a house
 ## gets is the house's. How bays and floors divide a front is `FrontGrid`'s, and the px here fit a bay and
-## a floor of `BAY` by `FLOOR`. A house builds with today's drawings until its grid has that size.
+## a floor of `BAY` by `FLOOR`.
 ##
 ## **Every place on a part is measured from its ground point**: the west end of its first bay on the line of
 ## its floor, or for the ledge the wall's head; x to the east and y down the screen, so what stands on the
@@ -19,22 +19,33 @@ extends RefCounted
 ## picture a house shows (`Part.piece_on_a_house()`), and which windows stand behind a fire escape's landing
 ## (`stands_behind_an_escape()`). **So is what shows a light**: with the power out a door and a shop are asked for
 ## `dark`, and get the picture with their lamps off, or their own where there is no lamp in it; a window has looks of
-## its own for that (`WindowRooms`). In what order a house lays them, and what it puts where, is the house's: the
-## step that builds one has it in docs/todo/2026-12-14-sandy-penguin/plan.md (section 13).
+## its own for that (`WindowRooms`). In what order a house lays them is `HouseFront`'s, and what it puts where
+## `Building`'s.
 
 ## The bay and the floor the parts are modelled for, in px.
 const BAY := 64.0
 const FLOOR := 64.0
-
-## The wall a sheet needs between two parts: its own 20 px and 5 on each side of it.
-const WALL_FOR_A_SHEET := 30.0
 ## The wall a house has beside its last whole bay where its width is odd: half a bay, blank. It is the
 ## first half of the strips' pictures and of the bricks', and no part of its own.
 const HALF_BAY := BAY * 0.5
+
+## The wall a sheet needs: its own 20 px, and what keeps it off a sill on each side.
+const WALL_FOR_A_SHEET := 22.0
+## How far apart the middles of two sheets beside each other are at the least: as a crew pastes them,
+## with a little brick showing between.
+const SHEETS_APART := 24.0
+## The wall a sign needs: its own 30 px, as much as there is between two windows. Where there is more it may be
+## shifted along it (`GraffitiPlaces.MOST_SHIFT`).
+const WALL_FOR_A_SIGN := 30.0
+## The wall at a house's end that the rain pipe down it takes.
+const BESIDE_A_PIPE := 9.0
 ## What the teeth at the back of a notched edge stand over the roof's last row. **A roof with that edge ends so much
 ## earlier than another's**, so that its teeth end where the other roof would: 16 px over a sidewalk behind it, which is
 ## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
 const NOTCHES_OVER_THE_ROOF := 8.0
+
+## The atlas group its pictures are baked into.
+const ATLAS_GROUP := &"house_fronts"
 
 const _FOLDER := "illustrated/house-fronts/"
 ## What the name of a picture with its lamps off ends with.
@@ -49,7 +60,8 @@ enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## What a window shows. **Which two are one room with its lamp on and off, and what kind of room it is, is
 ## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the home across the stairs, the same
 ## room the other way round, whose tenants have other curtains. The ones up to
-## `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor; the neighbor's sealed one and the
+## `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor but the boarded one, which is the
+## same there (`window()`); the neighbor's sealed one and the
 ## tall ones, which come last, from `TALL_LIT_LIVING_SHELVES` on, stand on upper floors alone. The two under the
 ## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is so low
 ## that it ends on the ledge, where the others' would stand on the roof behind it.
@@ -99,8 +111,9 @@ enum RoofEdge { WEST, EAST, BACK, CORNER_WEST, CORNER_EAST }
 ## The six sheets, in the order the run brings them; the last is the wanted notice with both faces crossed.
 enum Sheet { LEADER, RULES, CURFEW, UNIFORM, WANTED, WANTED_CROSSED }
 ## What a sign is sprayed on: the bricks, a shut shop's shutter, a boarded up one's boards, or a sheet. A sign
-## over a sheet is two pictures, what it lies on beside the sheet and `PAPER` over it.
-enum Ground { WALL, SHUTTER, BOARDS, PAPER }
+## over a sheet is two pictures, what it lies on beside the sheet and `PAPER` over it. No paint holds on `GLASS`, an
+## open shop's window, where a sheet hangs and only the small sprout goes on it (`small_sprout()`).
+enum Ground { WALL, SHUTTER, BOARDS, PAPER, GLASS }
 
 ## What runs along a wall of smooth stone, a bay at a time: the round course at its foot, and one of two lines
 ## where the brick begins over it, a cornice or a balustrade.
@@ -133,6 +146,7 @@ class Part extends RefCounted:
 	var _over_the_ledge := true
 	var _from_the_west_end := 0.0
 	var _from_the_east_end := 0.0
+	var _shows_up_to := INF
 
 	func _init(name: String, ground_at: Vector2, bays_wide := 1) -> void:
 		_picture = StringName(_FOLDER + name)
@@ -177,6 +191,11 @@ class Part extends RefCounted:
 		_from_the_east_end = from_the_east_end
 		return self
 
+	## The part with nothing of its picture shown over `height` px from its ground point.
+	func up_to(height: float) -> Part:
+		_shows_up_to = height
+		return self
+
 	## The region it is drawn as.
 	func picture() -> StringName:
 		return _picture
@@ -203,12 +222,12 @@ class Part extends RefCounted:
 	func bare_east() -> float:
 		return _bare_east
 
-	## Where on it a sheet may hang: each the ground point of the sheet's own picture. None on a house
-	## window or a house door, where no sheet hangs.
+	## Where on it a sheet may hang: each the ground point of the sheet's own picture. None on a house's
+	## window or door but a boarded one.
 	func sheet_places() -> Array[Vector2]:
 		return _sheets
 
-	## Where on it a sign is sprayed with no sheet under it, the ground point of the sign's own picture, or
+	## Where on it a sign is sprayed, one of its places for a sheet: the ground point of the sign's own picture, or
 	## `Vector2.INF` where none is.
 	func sign_place() -> Vector2:
 		return _sign
@@ -238,11 +257,12 @@ class Part extends RefCounted:
 	## The piece of its picture, `size` px large, that shows on a house `house_width` px wide with its ground
 	## point `west` px from the house's west end. **A house cuts all it lays at its two ends**: the shade at the
 	## foot of a shop's wall runs 8 px past the shop's bays, a pipe's shade past the house, and a strip's
-	## last piece past the half bay of blank wall.
+	## last piece past the half bay of blank wall. Soot that would run past the ledge onto the roof is cut there.
 	func piece_on_a_house(size: Vector2, west: float, house_width: float) -> Rect2:
 		var from := clampf(_ground_point.x - west, 0.0, size.x)
 		var to := clampf(_ground_point.x - west + house_width, from, size.x)
-		return Rect2(from, 0.0, to - from, size.y)
+		var top := maxf(0.0, _ground_point.y - _shows_up_to)
+		return Rect2(from, top, to - from, size.y - top)
 
 const _DOORS: Dictionary[Door, String] = {
 	Door.GREEN: "green", Door.BLACK: "black", Door.BLUE: "blue", Door.STEEL: "steel", Door.BURNT: "burnt",
@@ -389,14 +409,26 @@ const _SHOP_WINDOW := Rect2(47.0, -54.0, 74.0, 44.0)
 ## What is open between a portico's two columns.
 const _PORCH := Rect2(40.0, -55.0, 48.0, 35.0)
 
+## How high over the sidewalk the top of the ledge of a house of one floor is, in px, where the soot on its face ends:
+## over it lies the roof, which no soot of the wall reaches.
+const _LEDGE_TOP := FLOOR + 7.0
+
 # -------------------------------------------------------------------- in a bay ---
 
 ## A house's door, in a bay of its own, `dark` with the power out. The burnt one has no light, and the soot of a
-## floor above it: a house of one floor has no door and no shop (`Building`).
-static func door(which: Door, dark := false) -> Part:
+## floor above it, which on a house of one floor, `under_the_ledge`, ends on the ledge (`_LEDGE_TOP`).
+static func door(which: Door, dark := false, under_the_ledge := false) -> Part:
 	var foot := Vector2(0.0, 90.0) if which == Door.BURNT else Vector2(0.0, 84.0)
 	var end := _DARK if dark and which != Door.BURNT else ""
-	return Part.new("door_" + _DOORS[which] + end, foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
+	var made := Part.new("door_" + _DOORS[which] + end, foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
+	return made.up_to(_LEDGE_TOP) if under_the_ledge and which == Door.BURNT else made
+
+## A house's door boarded up from its sill to right under the glass over it, where nobody lives any more: no light, and
+## a sheet hangs on its boards, as high as on the wall.
+static func boarded_door(which: Door) -> Part:
+	assert(which != Door.BURNT, "a burnt door has boards of its own")
+	return Part.new("door_" + _DOORS[which] + "_boarded", Vector2(0.0, 84.0)).with_bare_wall(10.0, 3.0) \
+			.with_places([Vector2(32.0, 0.0)])
 
 ## The portico of a public building, over two bays. It rises 17 px over its floor, and the soot over the burnt
 ## one 36, so on the floor above no window stands in its two bays. A public building of one floor has one too,
@@ -408,40 +440,51 @@ static func portico(burnt := false, under_the_ledge := false) -> Part:
 	return Part.new("portico" + end, Vector2(-8.0, 120.0 if sooty else 92.0), 2) \
 			.with_openings([_PORCH]).with_bare_wall(19.0, 19.0)
 
-## A shop, over two bays. A sheet hangs before its window, 6 px lower on an open one's glass, or before a
-## closed one's door, where a sign is sprayed too. The shade at its wall's foot runs 8 px past its bays on
+## A shop, over two bays. Two sheets hang before an open one's window, 6 px lower, on its glass; a
+## closed one takes four, on its door and side by side over its window. A sign goes at the window's western place, over
+## the same tile of sidewalk whether the shop is open or closed. The shade at its wall's foot runs 8 px past its bays on
 ## each side, over the next parts' wall, and is cut at the house's end (`Part.piece_on_a_house()`). An open one
 ## is `dark` with the power out; a closed one has no light.
 static func shop(goods: Goods, trade: Trade, dark := false) -> Part:
 	var end := _DARK if dark and trade in [Trade.AWNING, Trade.BOARD] else ""
 	var made := Part.new("shop_" + _GOODS[goods] + _TRADES[trade] + end, Vector2(8.0, 80.0), 2)
+	var on_the_shut_front: Array[Vector2] = [Vector2(23.0, 0.0), Vector2(62.0, 0.0), Vector2(86.0, 0.0),
+			Vector2(110.0, 0.0)]
 	match trade:
 		Trade.SHUT:
-			return made.with_places([Vector2(23.0, 0.0), Vector2(109.0, 0.0)], Vector2(23.0, 0.0))
+			return made.with_places(on_the_shut_front, on_the_shut_front[1])
 		Trade.BOARDED:
-			return made.with_places([Vector2(23.0, 0.0), Vector2(102.0, 0.0)], Vector2(23.0, 0.0))
-	return made.with_openings([_SHOP_DOOR, _SHOP_WINDOW]).with_places([Vector2(58.0, 6.0), Vector2(110.0, 6.0)])
+			return made.with_places(on_the_shut_front, on_the_shut_front[1])
+	return made.with_openings([_SHOP_DOOR, _SHOP_WINDOW])\
+			.with_places([Vector2(58.0, 6.0), Vector2(110.0, 6.0)], Vector2(58.0, 6.0))
 
-## A shop after a fire, one picture whatever it sold, with the soot of a floor above it.
-static func burnt_shop() -> Part:
-	return Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
+## A shop after a fire, one picture whatever it sold, with the soot of a floor above it, which on a house of one
+## floor, `under_the_ledge`, ends on the ledge (`_LEDGE_TOP`).
+static func burnt_shop(under_the_ledge := false) -> Part:
+	var made := Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
+	return made.up_to(_LEDGE_TOP) if under_the_ledge else made
 
 ## A window, on a ground floor behind its bars (`has_bars()`), on any other without. One with a cooling machine has
-## its house's `cage` for bars there, and every other look is the same for each cage.
+## its house's `cage` for bars there, and every other look is the same for each cage. **A boarded one is the same on every
+## floor**: its boards are nailed on from outside, before a ground floor's bars, so that a sheet hangs on boards there and
+## never on iron.
 static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX) -> Part:
-	assert(not on_the_ground_floor or has_bars(look), "a ground floor's window is behind bars")
-	var bars := "_" + _CAGES[cage] if has_a_machine(look) else "_bars"
+	assert(not on_the_ground_floor or has_bars(look) or look == WindowLook.BOARDED, "no ground floor has such a window")
+	var bars := "_" + _CAGES[cage] if has_a_machine(look) else "_bars" if has_bars(look) else ""
 	var name := "window_" + _WINDOWS[look] + (bars if on_the_ground_floor else "")
 	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT,
 			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 	var made := Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
 			.with_openings([_TALL_SASHES if _is_tall(look) else _SASHES]).with_bare_wall(15.0, 15.0) \
 			.with_horns(Vector2(HALF_BAY, -33.0))
+	if look == WindowLook.BOARDED:
+		made.with_bare_wall(14.0, 14.0).with_places([Vector2(HALF_BAY, 0.0)])
 	return made if burnt else made.behind_the_ledge()
 
-## Whether a window has a picture behind the bars of a ground floor, where every house window has them.
+## Whether a window shows the bars of a ground floor: every one that stands there but a boarded one, whose boards
+## hide them.
 static func has_bars(look: WindowLook) -> bool:
-	return look <= WindowLook.BURNT_UNDER_THE_LEDGE
+	return look <= WindowLook.BURNT_UNDER_THE_LEDGE and look != WindowLook.BOARDED
 
 ## Whether a cooling machine stands in a window.
 static func has_a_machine(look: WindowLook) -> bool:
@@ -570,7 +613,7 @@ static func bay_relief(which: BayRelief, burnt := false) -> Part:
 
 ## The same relief at the size it has on a real house, 22 px wide, its ground point under its middle, as a sheet's
 ## is. **The winged figure stands on the line between two windows**, as high up as they are, where
-## `a_sheet_fits_between()` and in the place of a sheet, on brick or smooth stone and on any floor; never on a line
+## there is `WALL_FOR_A_SIGN` and in the place of a sheet, on brick or smooth stone and on any floor; never on a line
 ## with a `pier()`. **The horns of plenty stand over a window** (`Part.horns_place()`) with one over it that
 ## `leaves_the_wall_under_it()`, on smooth stone that runs on there or on the brick over the band; not under the
 ## stone's uppermost line, whose cornice or balustrade is there, and with no surround round the window and no
@@ -626,17 +669,14 @@ static func her_door(open: bool, sealed: bool, dark := false) -> Part:
 	var name := "her_door_" + ("sealed_open" if open and sealed else "open" if open else "sealed" if sealed else "shut")
 	return Part.new(name + (_DARK if dark else ""), Vector2(0.0, 84.0)).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
 
-## The steps up to her door, a bay wide. Their ground point is on the edge of the sidewalk, 64 px before the
-## wall's foot, as her gardens' are.
-static func her_steps() -> Part:
-	return Part.new("her_steps", Vector2(0.0, 64.0))
-
-## The front garden on one side of her steps, two bays wide, with the foot of the house behind it and its gate.
+## The front garden on one side of her steps, two bays wide, with the foot of the house behind it and its gate. Its
+## ground point is on the edge of the sidewalk, 64 px before the wall's foot. The steps between the two are the
+## ground's (`GroundPaving`).
 static func her_garden(east: bool) -> Part:
 	return Part.new("her_garden_" + ("east" if east else "west"), Vector2(0.0 if east else 4.0, 116.0), 2)
 
 ## The shadow of both gardens on the sidewalk, white, to be tinted as every long shadow is. It is laid from
-## the western garden's ground point, under everything that stands there.
+## the western garden's ground point, under everything that stands there, and has a gap where her steps lie.
 static func her_gardens_shadow() -> Part:
 	return Part.new("her_gardens_shadow", Vector2(12.0, 44.0), 5)
 
@@ -652,6 +692,7 @@ static func torn_sheet(which: Sheet, tear: int) -> Part:
 
 ## A sign of the resistance in one of the pairs of `Palette.GRAFFITI_PAIRS`, as paint on what it is sprayed on.
 static func sprayed(which: GraffitiLook.Sign, pair: int, on: Ground) -> Part:
+	assert(on != Ground.GLASS, "no paint holds on glass")
 	return Part.new("sign_%s_%d_%s" % [_SIGNS[which], _pair(pair), _GROUNDS[on]], Vector2(16.0, 54.0), 0)
 
 ## The small sprout, which stays on the sheet: the one sign over a sheet on an open shop's glass.
@@ -660,9 +701,3 @@ static func small_sprout(pair: int) -> Part:
 
 static func _pair(pair: int) -> int:
 	return posmod(pair, Palette.GRAFFITI_PAIRS.size())
-
-## Whether a sheet has the wall it needs on the line between two parts side by side on a ground floor, its
-## middle on that line. Beside the half bay of blank wall it hangs with its middle on the bay's end too.
-static func a_sheet_fits_between(west: Part, east: Part) -> bool:
-	var beside := WALL_FOR_A_SHEET * 0.5
-	return west.bare_east() >= beside and east.bare_west() >= beside

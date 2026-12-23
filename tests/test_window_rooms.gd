@@ -1,5 +1,5 @@
 extends RefCounted
-## `WindowRooms`, the table a house is to deal its windows from: what a light going on or off, a fire escape and the
+## `WindowRooms`, the table a house deals its windows from: what a light going on or off, a fire escape and the
 ## bars of a ground floor may rest on. `CityKit`'s rows, the pictures and the models' own table beside them
 ## (`places.json`, which the render writes) are data, read as they are.
 

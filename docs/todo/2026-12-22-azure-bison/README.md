@@ -21,6 +21,6 @@ priority: now
 **Items.**
 1. [two-hallways-the-fire-and-the-man-from-the-top.md](two-hallways-the-fire-and-the-man-from-the-top.md)
 
-**The order.** It is being built on the branch `feature-the-escape-has-two-hallways`. Its pull request merges only after the higher floors of sandy-penguin (the city at people's scale; step N of its plan, a floor two tiles high) are in: on `main` a floor is one tile high and her home shows four, and the front and the escape change together. How many floors every other house has is the entry silky-koala.
+**The order.** It is being built on the branch `feature-the-escape-has-two-hallways`. The front of her home shows three floors, each two tiles high, while the escape still has the hallways of the taller building it was made for, so the escape is the half that is left.
 
 **The band `now` is the filer's proposal**; the player named no band.
