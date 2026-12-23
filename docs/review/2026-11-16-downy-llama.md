@@ -1,7 +1,7 @@
 # downy-llama — Does the open roadblock read as pass on the far side in play · 2026-11-16
 
-Play day 8 on the desktop build (`tools/run.sh --seed 4242 --day 8`): a roadblock stands beside her
-doorstep, a few steps from where the day starts, which is the case the pictures show. Then play a
+Play day 8 on the desktop build (`tools/run.sh --seed 4242 --day 8 --spawn event:roadblock`): she starts
+beside a roadblock on a street running up. Then play a
 day from 7 on with any seed and walk past a roadblock on a street her route runs along. The
 roadblock is the open kind now (inbox #1465 in spry-plover; inbox #1491 in silky-lemur): its concrete band stands
 on the kerb, covering its own sidewalk and the road, with a guard posted on each side of it, and the

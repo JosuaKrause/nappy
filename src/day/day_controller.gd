@@ -312,7 +312,7 @@ func _remember_the_calm_she_found() -> void:
 	var here := _player.global_position
 	if not Tile.is_calm(_map.tile_type_at_world(here)):
 		return
-	_run.calendar().remember_where_she_settled(_map.block_at(here))
+	_run.calendar().remember_where_she_settled(_map.lot_holding(here))
 
 func _on_baby_state_changed(state: GameEnums.BabyState) -> void:
 	if not is_running():

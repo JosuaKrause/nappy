@@ -98,8 +98,8 @@ func _init(map: CityMap, home: StreetNetwork.Segment, streets: Array[StreetNetwo
 func park_block() -> Vector2i:
 	return _park_block
 
-## Whether one of `blocks` lies in the tutorial park: the blocks she settled in, each named by the
-## block she stood in (`CityMap.block_at()`), which in a calm zone may be any of its blocks.
+## Whether one of `blocks` lies in the tutorial park: the parks she settled in, each named by the
+## anchor block of its lot (`CityMap.lot_holding()`), as a calm zone's any other block answers too.
 func has_its_park_among(blocks: Array[Vector2i]) -> bool:
 	for block in blocks:
 		if _map.anchor_of(block) == _park_block:

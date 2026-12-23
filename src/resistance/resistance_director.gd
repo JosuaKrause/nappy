@@ -26,7 +26,7 @@ extends Node
 ## director starts them this far from her door along the walk (`ResistanceDirector.
 ## _send_the_neighbor_home()`), and reaching the door is the deadline — walked home into the
 ## vans. Chosen, not measured, and open to overturn once the late days are timed: at
-## `EventCatalogue.NEIGHBOR_WALK_SPEED` (46px/s) it is about eighty tiles of walk, which puts
+## `EventCatalogue.NEIGHBOR_WALK_SPEED` (46px/s) it is 2530px of walk, about four blocks and their streets, which puts
 ## them several blocks out in the city on every city, while she, at twice that pace, can
 ## still meet them on their way in from anywhere she found the mark. A curfew day is 180s.
 const NEIGHBOR_WALK_HOME_SECONDS := 55.0
@@ -1441,7 +1441,7 @@ const FAR_END_REACH_IN := 96.0
 
 ## The mark's own through-alley, as `[nearer edge, farther edge]` along its long axis in the mark's
 ## own column or row — the outer edges of its two end tiles, so the span is the alley's whole length
-## (a block's side, 10 tiles, 320px, for a one-block lot) — or `[]` when `at` is in no
+## (a block's side, 10 tiles across or 12 up, for a one-block lot) — or `[]` when `at` is in no
 ## through-alley (`CityMap.alley_lots()`): a courtyard's passage, or not an alley at all.
 func _through_alley_span(at: Vector2) -> Array[Vector2]:
 	var span: Array[Vector2] = []
@@ -2606,7 +2606,9 @@ func _silence_the_mast() -> void:
 const NEIGHBOR_CLEAR_OF_HER := NOTICE_RADIUS
 ## How far either side of the walk `NEIGHBOR_WALK_HOME_SECONDS` asks for a start may be, in
 ## tiles of walk: the band a draw is made from, rather than the one ring of tiles at exactly that
-## distance, which a closure or a park can leave empty.
+## distance, which a closure or a park can leave empty. The walk itself is held to the same band in px, a mean
+## tile of walk each (`_takes_the_time_promised()`), since a street's tiles are longer than a block's and two walks of as
+## many tiles are not as long.
 const NEIGHBOR_WALK_BAND_TILES := 8
 
 ## Day 10's neighbor, out in the city and walking home: spawned on a sidewalk about
@@ -2619,7 +2621,8 @@ const NEIGHBOR_WALK_BAND_TILES := 8
 ## lost. Null when no start qualifies, which leaves the task with nowhere to go.
 ##
 ## The start is drawn by the day's RNG from the band of tiles `NEIGHBOR_WALK_BAND_TILES` either side
-## of the walk asked for, in `tiles_of_type()`'s own order, so the same day draws the same start.
+## of the walk asked for, in `tiles_of_type()`'s own order, so the same day draws the same start, and drawn again where
+## the walk from it takes longer or shorter than the band allows.
 ##
 ## **The units along the walk draw before the neighbor sets out** (`_draw_the_ground_along()`):
 ## the start is blocks away, over ground her walk may not have come near, and a body a unit draws
@@ -2674,15 +2677,26 @@ func _send_the_neighbor_home() -> EventInstance:
 			break
 	if _pinned_neighbor != Vector2.INF:
 		_scene_task_errors.append(("setup.task.neighbor %s is not a start the day could draw: a " +
-				"sidewalk tile centre %d±%d tiles of walk from home, %.0fpx or more from her")
-				% [_pinned_neighbor, wanted, NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_CLEAR_OF_HER])
+				"sidewalk tile centre %d±%d tiles and about %.0f s of walk from home, %.0fpx or more from her")
+				% [_pinned_neighbor, wanted, NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_WALK_HOME_SECONDS, NEIGHBOR_CLEAR_OF_HER])
 	return null
 
 ## How many tiles of walk from her door the neighbor's start is asked for: `NEIGHBOR_WALK_HOME_SECONDS`
 ## of their own walk.
 func _neighbor_walk_asked_for() -> int:
-	return roundi(NEIGHBOR_WALK_HOME_SECONDS * _rows.neighbor_heading_home().speed()
-			/ _map.lattice().sizes().mean_tile_px())
+	return roundi(_neighbor_walk_px() / _map.mean_tile_of_walk())
+
+## How long the neighbor's walk home is asked to be, in px: `NEIGHBOR_WALK_HOME_SECONDS` at their own pace.
+func _neighbor_walk_px() -> float:
+	return NEIGHBOR_WALK_HOME_SECONDS * _rows.neighbor_heading_home().speed()
+
+## Whether `walk`, the corners of a way home, is as long as `NEIGHBOR_WALK_HOME_SECONDS` asks for, within the band
+## (`NEIGHBOR_WALK_BAND_TILES`): the seconds promised are the seconds walked, whichever tiles the way goes over.
+func _takes_the_time_promised(walk: PackedVector2Array) -> bool:
+	var px := 0.0
+	for k in walk.size() - 1:
+		px += _map.ground_rule().travel().length(walk[k + 1] - walk[k])
+	return absf(px - _neighbor_walk_px()) <= NEIGHBOR_WALK_BAND_TILES * _map.mean_tile_of_walk()
 
 ## What the neighbor's walk home is laid round as the day stands: the ground the reach shuts and
 ## every body standing but the doorstep's own (`_bodies_standing_but_the_door()`). A copy.
@@ -2760,9 +2774,10 @@ func _draw_the_ground_along(walk: PackedVector2Array) -> bool:
 			along += stride
 	return drew
 
-## A sidewalk tile whose walk home is within `NEIGHBOR_WALK_BAND_TILES` of `wanted`, off screen
-## from her and on ground a contact may stand on (`ground`, `SpawnSiting.ask_of_ground()`), drawn by
-## the day's RNG — or `NO_TILE`.
+## A sidewalk tile whose walk home is within `NEIGHBOR_WALK_BAND_TILES` of `wanted` and takes the time promised
+## (`_takes_the_time_promised()`), off screen from her and on ground a contact may stand on (`ground`,
+## `SpawnSiting.ask_of_ground()`), drawn by the day's RNG — or `NO_TILE`. The walk is laid only from the tile drawn, and
+## another is drawn where it is too long or too short, since laying one from every tile offered is a frame's work.
 func _a_neighbor_start(field: PackedInt32Array, wanted: int,
 		ground: SpawnSiting.Ask) -> Vector2i:
 	var offered := _neighbor_starts.offered(field, wanted, ground, _player_position())
@@ -2771,19 +2786,23 @@ func _a_neighbor_start(field: PackedInt32Array, wanted: int,
 		# none — never the nearest one standing in for it.
 		var pinned := _map.world_to_tile(_pinned_neighbor)
 		return pinned if pinned in offered \
-				and _map.tile_to_world(pinned).is_equal_approx(_pinned_neighbor) else NO_TILE
-	if offered.is_empty():
-		return NO_TILE
-	return offered[_rng.randi_range(0, offered.size() - 1)]
+				and _map.tile_to_world(pinned).is_equal_approx(_pinned_neighbor) \
+				and _takes_the_time_promised(_walk_home(field, pinned)) else NO_TILE
+	while not offered.is_empty():
+		var drawn: Vector2i = offered.pop_at(_rng.randi_range(0, offered.size() - 1))
+		if _takes_the_time_promised(_walk_home(field, drawn)):
+			return drawn
+	return NO_TILE
 
 ## Whether `tile` is a start the neighbor's draw offers over `field`: a walk home within
-## `NEIGHBOR_WALK_BAND_TILES` of `wanted`, off screen from her, on ground a contact may stand on
-## (`ground`). False for `NO_TILE`.
+## `NEIGHBOR_WALK_BAND_TILES` of `wanted` that takes the time promised, off screen from her, on ground a contact may
+## stand on (`ground`). False for `NO_TILE`.
 func _is_a_neighbor_start(field: PackedInt32Array, wanted: int, tile: Vector2i,
 		ground: SpawnSiting.Ask) -> bool:
 	if tile == NO_TILE:
 		return false
-	return _neighbor_starts.is_offered(field, wanted, tile, ground, _player_position())
+	return _neighbor_starts.is_offered(field, wanted, tile, ground, _player_position()) \
+			and _takes_the_time_promised(_walk_home(field, tile))
 
 ## The walk from `start` down `field` to the doorstep, as the corners of it: each step goes to a
 ## neighbor one tile nearer home, keeping the heading it already has where that is one of them, so

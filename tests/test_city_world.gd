@@ -157,36 +157,28 @@ func _test_a_live_event_charges_the_spot_it_stands_on(t: TestRunner, city: City)
 	instance.free()
 
 ## On a calm tile the city answers the calm curve for the lot the tile lies in (more than the street's
-## 1.0); on a walkable tile
-## that is not calm it answers 1.0.
+## 1.0), at the lot's rim as in its middle; on a walkable tile that is not calm it answers 1.0.
 func _test_calm_ground_fills_sleepiness_faster_than_the_street(t: TestRunner, city: City) -> void:
 	var map: CityMap = city.map()
-	var calm := Vector2i(-1, -1)
+	var asked := 0
+	for anchor: Vector2i in map.zone_anchors():
+		var ground := map.lot_rect(anchor)
+		var blocks := map.lot_blocks(anchor).get_area()
+		# The corner, where the middle of the house block across the street is nearer than the park's own.
+		for tile: Vector2i in [ground.position, ground.end - Vector2i.ONE, ground.get_center()]:
+			if Tile.is_calm(map.tile_at(tile)) and map.calm_blocks_now().has(anchor) \
+					and map.starting_purpose(anchor) != GameEnums.BlockPurpose.COURTYARD:
+				asked += 1
+				t.close_to(city.sleepiness_multiplier(map.tile_to_world(tile)), Tuning.sleepiness_calm_multiplier(blocks),
+						"on calm ground she gains at the calm curve for its lot of %d blocks (%s)" % [blocks, tile], 0.0001)
+	t.check(asked >= 3, "the city has a park of several blocks, asked at two corners and its middle (%d)" % asked)
 	var ordinary := Vector2i(-1, -1)
 	for y in map.size_in_tiles().y:
 		for x in map.size_in_tiles().x:
-			var tile := Vector2i(x, y)
-			if Tile.is_calm(map.tile_at(tile)):
-				# The largest lot, so a gain read off the wrong block count is not equal by luck.
-				if calm.x < 0 or lots(map, tile) > lots(map, calm):
-					calm = tile
-			elif map.tile_at(tile) == GameEnums.TileType.SIDEWALK and ordinary.x < 0:
-				ordinary = tile
-	t.check(calm.x >= 0 and ordinary.x >= 0, "the city has calm ground and ordinary ground")
-	if calm.x < 0 or ordinary.x < 0:
-		return
-	var calm_at := map.tile_to_world(calm)
-	var lot := lots(map, calm)
-	t.check(lot > 1, "the calm ground chosen lies in a lot of several blocks (%d)" % lot)
-	t.close_to(city.sleepiness_multiplier(calm_at), Tuning.sleepiness_calm_multiplier(lot),
-			"on calm ground she gains at the calm curve for its lot of %d blocks" % lot, 0.0001)
-	t.check(city.sleepiness_multiplier(calm_at) > 1.0, "which is more than the street's")
-	t.check(city.sleepiness_multiplier(map.tile_to_world(ordinary)) == 1.0,
+			if ordinary.x < 0 and map.tile_at(Vector2i(x, y)) == GameEnums.TileType.SIDEWALK:
+				ordinary = Vector2i(x, y)
+	t.check(ordinary.x >= 0 and city.sleepiness_multiplier(map.tile_to_world(ordinary)) == 1.0,
 			"and on an ordinary sidewalk it is the plain 1.0")
-
-## The blocks of the calm lot the tile lies in.
-static func lots(map: CityMap, tile: Vector2i) -> int:
-	return map.calm_lot_blocks(map.block_at(map.tile_to_world(tile)))
 
 ## The framing of the whole city is the map grown by the band painted outside it, less the reach of
 ## a glance the caller hands in: a longer look-ahead pulls each edge in by exactly the difference.

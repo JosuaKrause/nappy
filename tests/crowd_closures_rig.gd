@@ -34,7 +34,7 @@ const POCKET_HOME := Vector2i(7, 5)
 ## front of the camera, which a city only does when its sealed junction has traffic through it. A
 ## seed holds each of this rig's cases by the city it lays (4244's has none of these turns on screen),
 ## so the case is read again whenever the generator changes what a city is.
-const CONTENDED_TURNS_CITY_SEED := 4249
+const CONTENDED_TURNS_CITY_SEED := 4251
 const STEP := 1.0 / 60.0
 ## How many times every agent of the morning is put back in beside a plain edge
 ## (`_test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture()`): about half the morning's cars are the

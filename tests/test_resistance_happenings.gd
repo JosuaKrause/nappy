@@ -264,7 +264,9 @@ func _raid_happenings(map: CityMap, events: FakeEventManager, siting: SpawnSitin
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceSteps.NEIGHBOR_DAY)
 	var happenings := ResistanceHappenings.new()
-	happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(),
+	# The rows of the map's own streets, since a van stands at the curb of the street it is written for.
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), map.lattice())
+	happenings.setup(rows, map, run_state, events, DayStreets.new(),
 			FakeCityFronts.new(), null, null, null, siting)
 	happenings.start_day(ResistanceSteps.NEIGHBOR_DAY)
 	return happenings

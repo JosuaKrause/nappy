@@ -9,7 +9,7 @@ extends RefCounted
 ## holds, checks a saved one before anything indexes it (`validate()`), and reads it back.
 
 const RECTS := ["home_rect", "power_station", "power_station_door"]
-const RECT_LISTS := ["building_rects", "big_buildings", "alley_rects", "square_rects", "courtyard_rects"]
+const RECT_LISTS := ["building_rects", "front_yard_rects", "big_buildings", "alley_rects", "square_rects", "courtyard_rects"]
 const LAYOUT_RECTS := ["open_rect", "playground", "square", "alley", "passage"]
 const SETS := ["absent_segments"]
 

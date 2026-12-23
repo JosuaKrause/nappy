@@ -83,8 +83,8 @@ static func _window_pictures(building: Building) -> Array[StringName]:
 ## Every home-block building rect, sorted so two independently-collected lists compare directly.
 static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
-	for rect in map.building_lots():
-		if Lattices.game().block_of(rect.position) == map.home_block_coordinate():
+	for rect in map.building_lots() + map.front_yard_lots():
+		if map.is_on_home_block(rect.position):
 			rects.append(rect)
 	rects.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
 	return rects
@@ -94,7 +94,7 @@ static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 static func _deepest_home_block_rect(map: CityMap) -> Rect2i:
 	var deepest := Rect2i()
 	for rect in map.building_lots():
-		if Lattices.game().block_of(rect.position) == map.home_block_coordinate() and rect.size.y > deepest.size.y:
+		if map.is_on_home_block(rect.position) and rect.size.y > deepest.size.y:
 			deepest = rect
 	return deepest
 
@@ -302,7 +302,7 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 	var short_lots := _home_block_rects(CityGenerator.generate(SHORT_SEED, Lattices.game())).size()
 	var other_lots := _home_block_rects(CityGenerator.generate(OTHER_SEED, Lattices.game())).size()
 	t.check(short_by_lot.size() == short_lots and other_by_lot.size() == other_lots and short_lots > 0,
-			"both seeds build a home-block building on each of the block's building lots (%d of %d vs %d of %d)"
+			"both seeds build a home-block building on each of the block's lots, the front yards too (%d of %d vs %d of %d)"
 			% [short_by_lot.size(), short_lots, other_by_lot.size(), other_lots])
 	for lot: Rect2i in short_by_lot:
 		t.check(other_by_lot.has(lot), "lot %s exists on both seeds" % lot)
@@ -414,9 +414,9 @@ func _test_non_home_buildings_still_roll_the_seed(t: TestRunner) -> void:
 
 ## What the game hands out for a non-home building is a pure function of the seed and the lot, and
 ## still a roll: built twice on one seed every non-home building has the same colour variant and
-## height; the height is a whole number of tiles, at least one and no more than the lot leaves a roof
-## for (`City.MAX_HEIGHT_FRACTION` of its depth, and always at least a tile of roof unless the lot is
-## one tile deep); and the heights of a city are not all one value, so the roll is not a constant.
+## height; the height is a whole number of tiles, at least one, and leaves a roof of three rows, or of two on
+## a lot of four, which keeps its one floor, so a house is as deep as a room and a hallway; and the heights
+## of a city are not all one value, so the roll is not a constant.
 ## Which stream the roll comes from is the game's own business, so it is not copied here.
 func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) -> void:
 	for seed_value: int in [SHORT_SEED, OTHER_SEED]:
@@ -438,7 +438,7 @@ func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) 
 			t.check(partner != null and is_equal_approx(partner.height(), building.height()),
 					"seed %d, lot %s: and so is its height" % [seed_value, rect])
 			var tiles := building.height() / float(Tuning.TILE_SIZE)
-			var cap := maxi(1, mini(rect.size.y - 1, floori(rect.size.y * City.MAX_HEIGHT_FRACTION)))
+			var cap := rect.size.y - (3 if rect.size.y > 4 else 2)
 			t.check(is_equal_approx(tiles, roundf(tiles)) and tiles >= 1.0 and tiles <= cap,
 					"seed %d, lot %s: its height (%.2f tiles) is whole, at least one and at most %d"
 					% [seed_value, rect, tiles, cap])
