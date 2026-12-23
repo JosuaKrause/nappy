@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_an_open_park_has_one_way_in_its_whole_edge(t)
 	_test_a_court_is_entered_at_its_archway(t)
 	_test_a_court_of_four_blocks_ends_no_route_at_the_junction_it_took_in(t)
+	_test_a_court_opening_into_a_junction_box_ends_a_route_there_if_it_has_a_street(t)
 	_test_a_park_with_two_ways_in(t)
 	_test_a_park_with_four_ways_in(t)
 	_test_a_long_park_with_a_way_in_where_a_street_ends_against_it(t)
@@ -218,10 +219,10 @@ func _test_a_court_is_entered_at_its_archway(t: TestRunner) -> void:
 	for corner in _corners():
 		t.check(edge.end_cells_at(corner).is_empty(), "no route to it ends at the junction %s" % corner)
 
-## A court in a lot of four blocks, whose own streets the lot took in, with its archway going south from the
-## two-tile strip of its ground at `from_x`; the court ends in the middle of the box of the junction between
-## the four blocks, on both axes.
-func _court_of_four_blocks(from_x: int) -> Array:
+## A court in a lot of four blocks, whose own streets the lot took in, two tiles in from the lot's north-west
+## corner and ending at `court_end`, with its archway two tiles wide going south from `from_x` to the lot's
+## edge.
+func _court_of_four_blocks(court_end: Vector2i, from_x: int) -> Array:
 	var map := StreetMap.full()
 	var lot := Lattices.game().blocks_rect(Rect2i(BLOCK, Vector2i(2, 2)))
 	map.fill_rect(lot, GameEnums.TileType.BUILDING)
@@ -231,13 +232,12 @@ func _court_of_four_blocks(from_x: int) -> Array:
 			network.beside_block(BLOCK + Vector2i.ONE, StreetNetwork.Side.NORTH),
 			network.beside_block(BLOCK + Vector2i.ONE, StreetNetwork.Side.WEST)]:
 		map.mark_street_absent(absorbed.key())
-	var box := Lattices.game().box_rect(BLOCK + Vector2i.ONE)
 	var court := Rect2i(lot.position + Vector2i.ONE * 2, Vector2i.ZERO)
-	court.end = box.get_center()
+	court.end = court_end
 	map.fill_rect(court, GameEnums.TileType.COURTYARD)
 	var archway := Rect2i(from_x, court.end.y, 2, lot.end.y - court.end.y)
 	map.fill_rect(archway, GameEnums.TileType.ALLEY)
-	return [map, CalmEdge.of(map, court)]
+	return [map, CalmEdge.of(map, court), court]
 
 ## **The junction in the middle of a court's lot is one the city does not have**, since the lot took in its four
 ## streets, so no route ends there: neither where the archway starts in its box, so that it is one of the
@@ -247,7 +247,7 @@ func _test_a_court_of_four_blocks_ends_no_route_at_the_junction_it_took_in(t: Te
 	var box := Lattices.game().box_rect(middle)
 	var far := Lattices.game().block_rect(BLOCK).position.x + 2
 	for from_x: int in [box.position.x, far]:
-		var drawn := _court_of_four_blocks(from_x)
+		var drawn := _court_of_four_blocks(box.get_center(), from_x)
 		var map: CityMap = drawn[0]
 		var edge: CalmEdge = drawn[1]
 		var in_the_box := from_x == box.position.x
@@ -260,6 +260,28 @@ func _test_a_court_of_four_blocks_ends_no_route_at_the_junction_it_took_in(t: Te
 					% [junction, edge.end_cells_at(junction)])
 		t.check(map.street_network().at_junction(middle).all(func(street: StreetNetwork.Segment) -> bool:
 			return not map.has_street(street.key())), "the city has no street at %s" % middle)
+
+## **An archway that opens straight into the box of a junction on the lot's rim** touches no cell of the box and
+## runs along no street, so the junction is none of the court's; a route that comes to it still ends on the
+## archway's cell, and not where the junction has no street.
+func _test_a_court_opening_into_a_junction_box_ends_a_route_there_if_it_has_a_street(t: TestRunner) -> void:
+	var junction := BLOCK + Vector2i(1, 2)
+	var box := Lattices.game().box_rect(junction)
+	var court_end := Lattices.game().blocks_rect(Rect2i(BLOCK, Vector2i(2, 2))).end - Vector2i.ONE * 2
+	var drawn := _court_of_four_blocks(court_end, box.position.x)
+	var map: CityMap = drawn[0]
+	var edge: CalmEdge = drawn[1]
+	var archway_cell := map.route_cells().cell_of(Vector2i(box.position.x, court_end.y))
+	t.check(edge.streets().is_empty() and not edge.junctions().has(junction)
+			and map.route_cells().rect_of(archway_cell).grow(1).intersects(box),
+			"a court on no street, its archway beside the box of a junction that is none of its own")
+	t.check(edge.end_cells_at(junction) == ([archway_cell] as Array[Vector2i]),
+			"a route that comes to %s ends at the archway (%s)" % [junction, edge.end_cells_at(junction)])
+	for street in map.street_network().at_junction(junction):
+		map.mark_street_absent(street.key())
+	var cut_off := CalmEdge.of(map, drawn[2] as Rect2i)
+	t.check(cut_off.end_cells_at(junction).is_empty(), "and with no street there, no route ends at it (%s)"
+			% [cut_off.end_cells_at(junction)])
 
 ## **A park with a way in on two sides that meet.** Its edge is what an open park's is, so every other route
 ## keeps off the same streets. A route ends in front of a way in: at the corner between them either one, at the

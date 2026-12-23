@@ -103,7 +103,7 @@ var _cells: Array[Vector2i] = []
 var _cell_set := {}
 var _street_keys: Array[Vector3i] = []
 var _junction_list: Array[Vector2i] = []
-## The junctions a route can come to: those of `_junction_list` that a street of the city reaches.
+## The junctions round the area that a street of the city reaches: those a route can come to.
 var _come_to := {}
 var _ways_in: Array[Entrance] = []
 ## Side -> the cells in front of a way in on that side, in the edge's order.
@@ -119,6 +119,7 @@ static func of(map: CityMap, rect: Rect2i) -> CalmEdge:
 	edge._route_cells = map.route_cells()
 	edge._find_the_ground(map)
 	edge._find_the_streets_and_junctions(map)
+	edge._find_the_junctions_a_route_comes_to(map)
 	edge._find_the_ways_in(map)
 	return edge
 
@@ -173,11 +174,21 @@ func _find_the_streets_and_junctions(map: CityMap) -> void:
 				if not junctions.has(end):
 					junctions[end] = true
 					_junction_list.append(end)
-	for junction in _junction_list:
-		for street in map.street_network().at_junction(junction):
-			if map.has_street(street.key()):
-				_come_to[junction] = true
-				break
+
+## The junctions round the area that have a street, whether or not they are of `_junction_list`: an
+## archway can open straight into the box of a junction no street of the area leads to. Those from the
+## one the area's north-west tile is counted from to the one past its far corner: any other is a block
+## or more away, further than a way in reaches.
+func _find_the_junctions_a_route_comes_to(map: CityMap) -> void:
+	var first := _lattice.streets_before(_rect.position)
+	var last := _lattice.streets_before(_rect.end) + Vector2i.ONE
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var junction := Vector2i(x, y)
+			for street in map.street_network().at_junction(junction):
+				if map.has_street(street.key()):
+					_come_to[junction] = true
+					break
 
 ## The ways in: each side cut into the stretches she can step in along, and the stretches that meet at
 ## a corner of the area put together.
@@ -297,8 +308,8 @@ func ways_in() -> Array[Entrance]:
 ## coordinates in the edge's order. On each side of the area the junction is on, they are the cells in
 ## front of a way in that lie in or beside the junction's box, so an open park is entered right at the
 ## corner; and where a side has none there, the nearest one along it. None at a junction that is on
-## no side with a way in, and none at one no route comes to for this area: one that is not of
-## `junctions()`, or has no street, as in the middle of a lot that took its streets in.
+## no side with a way in, and none at one with no street, as in the middle of a lot that took its
+## streets in. The junction need not be of `junctions()`.
 func end_cells_at(junction: Vector2i) -> Array[Vector2i]:
 	if not _come_to.has(junction):
 		return []
