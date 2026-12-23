@@ -9,14 +9,15 @@ model yet and are drawn as before, and so is the grass.
 
 | Picture | What it shows |
 |---|---|
-| `parks-before-and-now.webp` | Whole parks as the generator makes them, on the left as they were before this work and on the right with their paths: one block and four of the game's city, one block and four of a city whose blocks are 10 by 12 tiles (`tests/probes/park_stills.gd`, seed 4242) |
-| `parks-first-bends-and-now.webp` | The same four parks, on the left with the paths' first bends, quarter circles with a rim of bricks, and on the right as they are |
+| `parks-before-and-now-2.webp` | Whole parks as the generator makes them, on the left as they were before this work and on the right with their paths: one block and four of the game's city, one block and four of a city whose blocks are 10 by 12 tiles (`tests/probes/park_stills.gd`, seed 4242) |
+| `parks-first-bends-and-now-2.webp` | The same four parks, on the left with the paths' first bends, quarter circles with a rim of bricks, and on the right as they are |
 | `before-and-now.webp` | Eight places, the ground as it was on the left and the new one on the right: her street, the main road, a park, an alley, a square and a precinct on day 1, an alley and the main road on day 13. The people and the clock differ a little from side to side |
 | `what-has-to-read.webp` | The resistance's chalk mark and the danger marks in an alley of day 6, a touched mark, cracks and litter on day 13, dusk on day 3, the blackout, the leaf blower on a precinct, a park of day 12 |
 | `other-sizes.webp` | Streets and tiles of other sizes: `--tile 28x36 --streets-up 64,96 --streets-across 88,128`; `--streets-up 80,208 --streets-across 72,160`; `--tile 40x28 --streets-up 96,176 --streets-across 64,80` at half the zoom; each with `--block 10x12`; and the game's own street at the bridge |
 
 "As it was" is main at 363acaf8e5b49e15d51efa1f9e8b278623f82df6; the new ground is the branch `feature-sandy-penguin-the-ground-is-drawn-from-the-models` at its
-commit ee788dc9d4ded08912eff2c34b6a6a0bab05bc98 and the working tree after it, which differs in the texture padding alone. The bridge, the blackout and the half-zoom
+commit ee788dc9d4ded08912eff2c34b6a6a0bab05bc98 and the working tree after it, which differs in the texture padding alone, and whose parks have
+straight paths. The two sheets of whole parks are its commit dc27f9903, and the first bends in one of them its commit 4d9aac2e4. The bridge, the blackout and the half-zoom
 picture are its commit e5e9f949d9ef07eb4c406a94c5aeb94f8df36c5c, before the line's whole dashes. Taken with
 `tools/shot.sh OUT.png SECONDS --seed 4242 --no-save --no-title --no-telemetry --player-view --day N --spawn PLACE`.
 
@@ -24,28 +25,31 @@ picture are its commit e5e9f949d9ef07eb4c406a94c5aeb94f8df36c5c, before the line
 
 ## What it costs
 
-`tests/probes/ground_laying.gd` in a window of 1280x720, vsync off, the two builds alternating, three runs of each at a machine load
-of 11 to 15; each number is the middle one of the three runs' medians. The times move by a third from run to run, so only the first
-row and the time of composing the sheet are a difference; the counts and the memory are exact.
+The ground at commit dc27f9903 against main at 30afb539f, which cuts pictures to their outline on their pages as the ground's branch
+does. `tests/probes/ground_laying.gd` in a window of 1280x720, vsync off, the two builds alternating, six runs of each, three with
+main first and three with it second, at a machine load of about 7.5. Each time is the middle one of the runs' medians. The frames
+move by a third from run to run and the two builds' runs overlap, so no difference between them is shown; the counts and the memory
+were the same in every run. The review's own runs read 45.2 MB for this ground too, and 57.1 for main.
 
-| | Before | Now |
+| | Main | Now |
 |---|---|---|
-| Preparing one region of the ground | 0.9 ms | 1.6 ms |
-| Preparing each of the 575 regions of a city for the first time: middle, slowest twentieth, slowest | 1.2, 1.8, 2.1 ms | 1.5, 1.9, 2.6 ms |
-| Working out the ground's plan with the paths of all of a city's parks, once at the start of each day | none | 28 ms |
-| A frame, still, at the game's view | 5.1 ms | 3.7 ms |
-| A frame, still, at twice the view each way | 6.4 ms | 4.9 ms |
-| A frame while walking: middle, slowest twentieth | 6.6, 8.4 ms | 6.0, 9.1 ms |
+| Preparing one region of the ground | 0.8 ms | 1.3 ms |
+| Preparing each of the 575 regions of a city for the first time: middle, slowest twentieth, slowest | 0.9, 1.1, 1.1 ms | 1.4, 1.7, 2.0 ms |
+| Working out the ground's plan with the paths of all of a city's parks, once at the start of each day | none | 26 ms |
+| A frame, still, at the game's view | 4.4 ms | 4.8 ms |
+| A frame, still, at twice the view each way | 4.7 ms | 5.7 ms |
+| A frame while walking: middle, slowest twentieth | 5.4, 6.8 ms | 5.2, 7.0 ms |
 | Draw calls, at the game's view and at twice it | 20, 41 | 20, 41 |
 | Objects drawn, the same | 1029, 3772 | 865, 3278 |
-| Texture memory | 66.9 MB | 58.7 MB |
-| The baked `ground` page on disk | 63 KB | 346 KB |
-| Composing the ground's sheet, at the start of each day | 17.5 ms | 43.3 ms |
-| Day 1 ready | 2.8 s | 3.0 s |
+| Texture memory | 53.6 MB | 45.2 MB |
+| The baked `ground` page on disk | 61 KB | 346 KB |
+| Composing the ground's sheet, at the start of each day | 19 ms | 62 ms |
+| Day 1 ready | 2.3 s | 2.4 s |
 
-With the tile set's padding on, as the engine has it by default, the texture memory was 96.2 MB: the engine keeps a copy of the rest of the
-sheet for every source, and the family has a source for each picture. The last two rows are the run log's "ground composed" line and
-the start's own line, three runs of each.
+The memory is lower because the tile set's padding is off: with it on, as the engine has it by default, the engine keeps a copy of
+the rest of the sheet for every source, and the family has a source for each picture. That was 96.2 MB of textures, measured before
+pictures were cut on their pages. The last two rows are the run log's "ground composed" line and the start's own line, three runs of
+each.
 
 ## How it is made
 

@@ -10,7 +10,7 @@ You found its first pictures good ("Everything else looks good", inbox #2613 in 
 - **A park's paths** go round the trees and the benches. They run straight where they can and swing aside in long, soft curves, with a worn edge. No trunk and no bench stands on one, though a crown may hang over it and people stand on one here and there.
 - **The round place** where they meet lies clear of the sand and comes in three sizes. Your first picture had only the largest; now it is the one that joins the most sides of the park, and that is the smallest in about seven parks of ten.
 
-![Four whole parks, on the left as they were, on the right with their paths: one block and four blocks of the game's city, then of a city with blocks of 10 by 12 tiles](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/parks-before-and-now.webp)
+![Four whole parks, on the left as they were, on the right with their paths: one block and four blocks of the game's city, then of a city with blocks of 10 by 12 tiles](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/parks-before-and-now-2.webp)
 
 This is how the parks look now; the park in the first picture above still has the straight paths of an earlier version. Usually two sides of a park reach the round place, in one park of five three, and seldom all four. The other sides often get a short path to the playground's sand instead: in four parks of ten these short paths touch nothing else. In about four of ten the round place has a path to the sand itself. About one park in 35 is plain grass, since the smallest round place, about 3 by 2 tiles, finds no room between its trees and the sand.
 
