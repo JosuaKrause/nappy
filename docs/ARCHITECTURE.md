@@ -1560,6 +1560,8 @@ reader that takes something out of one duplicates it, and a copy of a map shares
 (`City.set_daylight()`) and connects every lamp's sprite to its `glowing` signal; `Blackout` is handed it
 through the world (`CityDressing.street_lamps()`) and cuts and restores its power. It speaks only on a
 change, so a lamp is drawn again only when it comes on or goes out, and a stronger light is a `modulate`.
+Every lamp's glass and light (`LampShine`) share two materials, which the boot draws once with the other canvas
+shaders (`main._warm_the_canvas_shaders()`), and a fixture whose row has no light has neither.
 
 ## WorldContext
 
@@ -1882,7 +1884,7 @@ field with its value before and after (`tests/shared_state.gd`).
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
   `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
-  left to the box rule), `test_fixture_sprite.gd` (a lamp's lit and dark pictures, its glass and light) and
+  left to the box rule), `test_fixture_sprite.gd` (a lamp's lit and dark pictures, its glass and light, and a kind with none) and
   `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a real city and crowd).
 - `test_street_lamps.gd` — whether the street lamps are lit and how strong their light is
   (`StreetLamps`): from which share of the day's light, how it grows to dusk, out with the power off,

@@ -112,22 +112,27 @@ settled.
 
 ## A lamp shines, and says nothing
 
-**A lit street lamp is the one thing that glows without saying anything about her** (inbox #2655): its
-glass keeps its own color when the day's light dims the city, and a soft warm light lies on the ground
-under its head. The player was shown the lamp dimmed with everything else, then with its glass alone
-kept, then with a light on the ground too, and chose the last (inbox #2655). Since a glow has otherwise
-meant one thing, what upsets the baby, this light is unlike the halo on every count, and a change to it
-keeps every one:
+**A lit street lamp is the one thing that glows without saying anything about her** (inbox #2655 in
+silky-bison): its glass keeps its own color when the day's light dims the city, and a soft warm light lies
+on the ground under its head, from half the day's light on. In the escape glass and light are off with the
+power (the same note).
 
-- **the same at every lamp**, and never changed by her, the baby or the meter: only the day's light and
-  the city's power reach it (`StreetLamps`);
-- **it never moves, pulses or flickers**, and its strength grows with the dusk in steps too small to see;
-- **it lies on the ground**, under every mark, halo, shadow, figure and vehicle
-  (`DrawLayer.Layer.GROUND_LIGHT`), so a red rim standing in it reads at once;
-- **it fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
+*The builder's readings, open to the player's overturn* ("Proposed, not asked for"): a glow has otherwise
+meant one thing, what upsets the baby, so this light is kept unlike the halo on every count.
 
-`FixtureSprite` draws it (`LampShine`), and nothing else gets a light by analogy. The size, the color and
-how it grows are picks open to the player's overturn ("Proposed, not asked for").
+- **It gives way to the rim, never the rim to it**: the rim of what costs her is drawn over the light, and
+  the palest is a yellowish tan, near the color of ground under a bright yellow light, so the light is an orange
+  and no stronger than lets every step of the rim read in its middle, on road, sidewalk and crosswalk. A change to the light's color or strength, or to the
+  rim's, is measured with `tests/probes/spotted_moose_rims_in_the_lamp_light.tscn` and looked at.
+- **It is the same at every lamp**, and never changed by her, the baby or the meter: only the day's light
+  and the city's power reach it (`StreetLamps`).
+- **It never moves, pulses or flickers**, and its strength grows with the dusk in steps too small to see.
+- **It lies on the ground**, under every mark, halo, shadow, figure and vehicle
+  (`DrawLayer.Layer.GROUND_LIGHT`).
+- **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
+- **Nothing else gets a light by analogy.**
+
+`FixtureSprite` draws it (`LampShine`).
 
 ## The rules that make a short vocabulary work
 
@@ -404,11 +409,13 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 ## Proposed, not asked for
 
-- **A lamp's light's size, color and growth** ("A lamp shines, and says nothing"): an ellipse 96 by 64 px,
-  a warm yellow of which full dusk adds a little under half, a third of that strength as the lamp comes
-  on and growing evenly to dusk (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). The
-  builder's picks, open to the player's overturn; the player chose the look on a mock-up (inbox #2655)
-  and named none of the three.
+- **A lamp's light** ("A lamp shines, and says nothing"). The player chose a lit lamp whose glass shines with
+  a soft light on the ground, said it is off in the escape and that halfway through the day is fine (inbox #2655
+  in silky-bison), and named nothing else. The builder's, open to the player's overturn: every point of
+  that section's list; and the size, the color and the growth, an ellipse 96 by 64 px in a warm orange of which full dusk
+  adds about a fifth, three fifths of that as the lamp comes on and growing evenly to dusk
+  (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). The alternative is a brighter, yellower
+  light, in whose middle the rim of a thing that has cost her a few points cannot be seen on the road.
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are

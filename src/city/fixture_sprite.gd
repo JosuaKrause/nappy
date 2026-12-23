@@ -12,6 +12,8 @@ extends ScenerySprite
 ## **A kind that lights up has two more pictures while it is lit**, each a `LampShine` child the day's light
 ## does not dim: its glass, over its own picture, and the light on the ground under its head, on the layer
 ## of its own that lies under every mark, halo, shadow and standing thing (`DrawLayer.Layer.GROUND_LIGHT`).
+## A kind that does not (`FixtureKinds.Row.has_a_light()`) has neither, and being told to shine changes
+## nothing of it.
 ##
 ## Anchored at its foot in the y-sorted layer, so whoever stands north of the foot is drawn behind the shaft
 ## and whoever stands south of it in front.
@@ -39,38 +41,47 @@ var _lit := false
 var _glass: LampShine = null
 var _ground_light: LampShine = null
 
-## Stands `fixture`, a kind that has a row (`FixtureKinds.of()`), drawing its picture from `atlas` through
+## Stands `fixture` as its kind's `row` says (`FixtureKinds.of()`), drawing its picture from `atlas` through
 ## `drawer`: the one the city hands all its scenery.
-func _init(fixture: Fixture, atlas: AtlasLibrary, drawer: SceneryDrawer) -> void:
+func _init(fixture: Fixture, row: FixtureKinds.Row, atlas: AtlasLibrary, drawer: SceneryDrawer) -> void:
 	_fixture = fixture
-	_row = FixtureKinds.of(fixture.kind())
+	_row = row
 	_atlas = atlas
 	_drawer = drawer
 	position = fixture.place()
 	_covered = _picture_rect().merge(Rect2(-_row.foot_on_shadow(),
 			AtlasTable.baked().native_size(_row.shadow(fixture.faces()))))
-	_glass = LampShine.new(atlas, drawer, _row.glass(fixture.faces()), _picture_rect(), false)
+	if _row.has_a_light():
+		_make_its_light()
+
+## Its lit glass over its picture and the light under its head, each dark until it is lit (`shine()`).
+func _make_its_light() -> void:
+	_glass = LampShine.new(_atlas, _drawer, _row.glass(_fixture.faces()), _picture_rect(), false)
 	_glass.name = "Glass"
 	var size := AtlasTable.baked().native_size(_row.ground_light())
-	var pool := Rect2(_row.light_on_ground(fixture.faces()) - size * 0.5, size)
-	_ground_light = LampShine.new(atlas, drawer, _row.ground_light(), pool, true)
+	var pool := Rect2(_row.light_on_ground(_fixture.faces()) - size * 0.5, size)
+	_ground_light = LampShine.new(_atlas, _drawer, _row.ground_light(), pool, true)
 	_ground_light.name = "GroundLight"
 	DrawLayer.draw_on(_ground_light, DrawLayer.Layer.GROUND_LIGHT)
 	_covered = _covered.merge(pool)
+	add_child(_glass)
+	add_child(_ground_light)
 
 func _ready() -> void:
 	_shadow = GroundShadow.under(self, _atlas)
 	if _shadow != null:
 		_shadow.cast_picture(_row.shadow(_fixture.faces()), -_row.foot_on_shadow())
-	add_child(_glass)
-	add_child(_ground_light)
-	_glass.draw_near(residence().is_resident())
-	_ground_light.draw_near(residence().is_resident())
+	for shining in _light():
+		shining.draw_near(residence().is_resident())
 
 ## **Lights it or puts it out**: `strength` is how strong the light on the ground is, 0 for a lamp that is
-## out and up to 1 (`StreetLamps.glowing`). Lit or out changes its picture, a redraw on that change alone; the
-## strength changes no drawing. The foot, the bounds and the shadow are one for both.
+## out and up to 1 (`StreetLamps.glowing`). Lit or out changes its picture, a redraw on that change alone and only
+## near the view, since a lamp far from it is drawn as it comes near (`residence()`); the
+## strength changes no drawing. The foot, the bounds and the shadow are one for both. Nothing for a kind that
+## does not light up.
 func shine(strength: float) -> void:
+	if not _row.has_a_light():
+		return
 	_ground_light.modulate.a = strength
 	var lit := strength > 0.0
 	if _lit == lit:
@@ -78,13 +89,21 @@ func shine(strength: float) -> void:
 	_lit = lit
 	_glass.visible = lit
 	_ground_light.visible = lit
-	queue_redraw()
+	if residence().is_resident():
+		queue_redraw()
 
 func _enter_tree() -> void:
 	_atlas.acquire(GROUP)
 
 func _exit_tree() -> void:
 	_atlas.release(GROUP)
+
+## The two pictures it is lit with, or none for a kind that does not light up.
+func _light() -> Array[LampShine]:
+	var light: Array[LampShine] = []
+	if _glass != null:
+		light = [_glass, _ground_light]
+	return light
 
 ## The picture's rectangle in its own frame, its foot at the origin.
 func _picture_rect() -> Rect2:
@@ -94,8 +113,8 @@ func _picture_rect() -> Rect2:
 ## Overrides ScenerySprite._apply_residence.
 func _apply_residence(resident: bool) -> void:
 	super(resident)
-	_glass.draw_near(resident)
-	_ground_light.draw_near(resident)
+	for shining in _light():
+		shining.draw_near(resident)
 
 ## Overrides ScenerySprite._scenery_bounds.
 ##

@@ -5,6 +5,13 @@ extends Node2D
 ## so it goes and is culled with the lamp; unshaded, so the city's one light of the day (a `CanvasModulate`)
 ## leaves its color as the picture has it. Drawn once while the lamp stands near the view and not again: how
 ## strong it is, is its `modulate`, which costs no redraw.
+##
+## **Every lamp shares the two materials**, one for a picture laid over what is under it and one for a picture
+## added to it, since neither holds anything of a lamp. The boot draws both once (`warm_materials()`), so the
+## renderer does not build their shaders in the frame the first lamp comes on.
+
+static var _laid: CanvasItemMaterial
+static var _added: CanvasItemMaterial
 
 var _atlas: AtlasLibrary
 var _drawer: SceneryDrawer
@@ -21,12 +28,28 @@ func _init(atlas: AtlasLibrary, drawer: SceneryDrawer, picture: StringName, rect
 	_drawer = drawer
 	_picture = picture
 	_rect = rect
-	var unshaded := CanvasItemMaterial.new()
-	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	if added:
-		unshaded.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = unshaded
+	material = _added_material() if added else _laid_material()
 	visible = false
+
+## Both materials, for the boot's warm pass to draw once (`main.gd`).
+static func warm_materials() -> Array[CanvasItemMaterial]:
+	return [_laid_material(), _added_material()]
+
+static func _laid_material() -> CanvasItemMaterial:
+	if _laid == null:
+		_laid = _unshaded(CanvasItemMaterial.BLEND_MODE_MIX)
+	return _laid
+
+static func _added_material() -> CanvasItemMaterial:
+	if _added == null:
+		_added = _unshaded(CanvasItemMaterial.BLEND_MODE_ADD)
+	return _added
+
+static func _unshaded(blend: CanvasItemMaterial.BlendMode) -> CanvasItemMaterial:
+	var made := CanvasItemMaterial.new()
+	made.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	made.blend_mode = blend
+	return made
 
 ## Draws it while the lamp is near the view, and lets its drawing go while it is not.
 func draw_near(near: bool) -> void:

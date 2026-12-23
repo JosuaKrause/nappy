@@ -2150,7 +2150,7 @@ Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and
 is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
 hallways and the lobby, darker in the windowless basement, and the red of the emergency lighting in
 the two stairwells. The light changes only when she changes part, which is under a door's fade to
-black. The city she walks out into is the same night, with every window and traffic light dark
+black. The city she walks out into is the same night, with every window, street lamp and traffic light dark
 from its first frame (docs/CITY.md, "The power station").
 
 **The night outside is light and noise, and they are separate things.** Every

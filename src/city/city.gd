@@ -682,7 +682,7 @@ func _spawn_street_lamps() -> void:
 	for standing in _map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
 		if not _recipe_contains(standing.place()):
 			continue
-		var lamp := FixtureSprite.new(standing, _atlas, _scenery_drawer)
+		var lamp := FixtureSprite.new(standing, FixtureKinds.of(standing.kind()), _atlas, _scenery_drawer)
 		add_entity(lamp)
 		scenery.register(lamp.residence())
 		_street_lamps.glowing.connect(lamp.shine)

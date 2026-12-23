@@ -2,9 +2,9 @@ class_name StreetLamps
 extends RefCounted
 ## **Whether the city's street lamps are lit and how strong their light on the ground is**, decided for all
 ## of them in one place. They are lit once less than `LIT_BELOW_DAYLIGHT` of the day's light is left and the
-## city has power, so the last night's blackout and the whole escape have them dark *(inbox #2655: "duing
-## escape they're gonna be off due to the power outage"; PLAYTEST-119, "yes all lights should go out")*. The
-## ground light is faint as a lamp comes on and grows as the day's light goes. The city hands this the day's
+## city has power, so the last night's blackout and the whole escape have them dark *(inbox #2655 in
+## silky-bison: "duing escape they're gonna be off due to the power outage"; PLAYTEST-119, "yes all lights
+## should go out")*. The ground light is weaker as a lamp comes on and grows as the day's light goes. The city hands this the day's
 ## light (`City.set_daylight()`), the blackout the power (`Blackout`), and whatever draws a lamp hears
 ## `glowing`.
 ##
@@ -13,12 +13,12 @@ extends RefCounted
 
 ## **The share of the day's light left below which the lamps are lit**: half, so they come on as the
 ## day's clock passes its middle, with 1:45 of the 3:30 of days 1 to 5 left and 1:30 of the 3:00 from day
-## 6 on (`Tuning.day_length()`) *(inbox #2655: "halfway is fine")*. A day won before then ends with them
-## dark.
+## 6 on (`Tuning.day_length()`) *(inbox #2655 in silky-bison: "halfway is fine")*. A day won before then
+## ends with them dark.
 const LIT_BELOW_DAYLIGHT := 0.5
 ## **How strong the ground light is as a lamp comes on**, as a share of its strength at dusk, from which it
 ## grows evenly as the light goes. A pick, open to overturn.
-const GLOW_AT_FIRST := 0.35
+const GLOW_AT_FIRST := 0.6
 ## The steps the strength changes in, between nothing and full: a step is a few levels of color, too little
 ## to see, and nothing is told anything between two of them.
 const GLOW_STEPS := 32

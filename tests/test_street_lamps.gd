@@ -26,14 +26,14 @@ func _note(strength: float) -> void:
 func _now() -> float:
 	return 0.0 if _said.is_empty() else _said[-1]
 
-## Dawn and the middle of the day are dark; just under the share they come on, faint; a new dawn puts them out.
+## Dawn and the middle of the day are dark; just under the share they come on, weaker than at dusk; a new dawn puts them out.
 func _test_they_come_on_below_their_share_of_the_light(t: TestRunner) -> void:
 	var lamps := _lamps()
 	lamps.use_daylight(1.0)
 	lamps.use_daylight(StreetLamps.LIT_BELOW_DAYLIGHT)
 	t.check(_said.is_empty(), "with the share or more of the light left no lamp comes on (%s)" % [_said])
 	lamps.use_daylight(StreetLamps.LIT_BELOW_DAYLIGHT - 0.001)
-	t.check(_now() > 0.0 and _now() < 0.5, "just under it they do, their light faint (%.2f)" % _now())
+	t.check(_now() > 0.0 and _now() < 1.0, "just under it they do, their light not yet at its full (%.2f)" % _now())
 	lamps.use_daylight(1.0)
 	t.check(_now() == 0.0, "and the next dawn puts them out (%.2f)" % _now())
 

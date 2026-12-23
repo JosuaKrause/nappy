@@ -46,6 +46,10 @@ class Row extends RefCounted:
 		_on_ground = on_ground
 		return self
 
+	## Whether it lights up (`lights_up()`): only then does it have a lit picture, a glass and a light.
+	func has_a_light() -> bool:
+		return _ground_light != ""
+
 	## Half the foot's width and half its depth on the ground, in px.
 	func foot_half_extents() -> Vector2:
 		return _foot * 0.5
@@ -54,7 +58,7 @@ class Row extends RefCounted:
 	func behind_the_road() -> float:
 		return _behind_the_road
 
-	## The region it is drawn as, turned toward `way`, lit or not.
+	## The region it is drawn as, turned toward `way`, lit or not; lit only for a kind that lights up.
 	func picture(way: Vector2i, lit := false) -> StringName:
 		return StringName((_lit_picture if lit else _picture) % FixtureKinds.WORDS[way])
 

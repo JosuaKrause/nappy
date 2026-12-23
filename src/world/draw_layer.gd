@@ -23,8 +23,7 @@ extends RefCounted
 ## - `DOORS`: the building's doors and thresholds, always under her *(minty-lemur #789: "the escape
 ##   doors should be in a way that the graphics is always under her")*.
 ## - `GROUND_LIGHT`: the soft light a lit street lamp lays on the ground (`FixtureSprite`), over the
-##   ground and what lies in it and under every mark, halo, shadow and standing thing, so nothing is
-##   washed by it.
+##   ground and what lies in it and under every mark, halo, shadow and standing thing.
 ## - `GROUND_MARKS`: a mark on the ground she reads standing on it, the resistance's chalk, under
 ##   everything that stands there, her included.
 ## - `HALO`: the glow of what is charging the meter, a picture of the ground under everything

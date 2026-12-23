@@ -1,6 +1,6 @@
 extends RefCounted
 ## **A street fixture as it is drawn** (`FixtureSprite`): which picture a lamp shows for the way it faces, lit
-## and dark, its lit glass and its light on the ground (`LampShine`), and that it stands on its foot, the long shadow it casts, that it has no body, and when it is drawn again.
+## and dark, its lit glass and its light on the ground (`LampShine`), and that it stands on its foot, the long shadow it casts, that it has no body, when it is drawn again, and that a kind with no light has none.
 ##
 ## It is handed a lamp made here and a drawer that records what it is told to lay
 ## (`tests/recording_scenery_drawer.gd`), as the city hands it both. Where the foot lies is judged by the
@@ -20,11 +20,20 @@ func run(t: TestRunner) -> void:
 	await _test_it_is_drawn_once_while_it_stands(t)
 	for way in WORD_OF:
 		await _test_lit_it_shows_its_lit_picture(t, way)
+	await _test_a_kind_with_no_light_stands_and_never_shines(t)
+	await _test_every_lamp_draws_with_the_materials_the_boot_warms(t)
 	await _test_polygon_shadows_take_the_shadow_node_away(t)
 
 static func _lamp(way: Vector2i, library: AtlasLibrary, drawer: SceneryDrawer) -> FixtureSprite:
 	return FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP, AT, Vector2i(38, 26), way),
-			library, drawer)
+			FixtureKinds.of(Fixture.Kind.STREET_LAMP), library, drawer)
+
+## A hydrant's pictures under a row that says nothing of a light.
+static func _hydrant(library: AtlasLibrary, drawer: SceneryDrawer) -> FixtureSprite:
+	var row := FixtureKinds.Row.new(Vector2(15.0, 10.0), 6.0, "illustrated/street-fixtures/hydrant_%s",
+			{Vector2i.DOWN: Vector2(8.0, 20.0)}, "illustrated/long-shadows/hydrant_%s", Vector2(20.0, 4.0))
+	return FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP, AT, Vector2i(38, 26), Vector2i.DOWN),
+			row, library, drawer)
 
 ## The picture of its way is laid with its base centered on the place and its lowest solid row within a few px
 ## of it, the arm reaching over the side it faces; its shadow is that way's and starts at the foot, running west
@@ -144,6 +153,45 @@ func _test_lit_it_shows_its_lit_picture(t: TestRunner, way: Vector2i) -> void:
 	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name + "_lit"))
 			and drawer.draws.size() == far + 3, "and near it again it shows lit, glass and light with it")
 	lamp.free()
+
+## A kind whose row has no light stands as its picture and its shadow, near the view, far from it and back, and
+## told to shine it shows what it showed, drawing nothing again.
+func _test_a_kind_with_no_light_stands_and_never_shines(t: TestRunner) -> void:
+	var library := ShadowChildren.library()
+	var drawer := RecordingSceneryDrawer.new()
+	var hydrant := _hydrant(library, drawer)
+	t.add_child(hydrant)
+	await UI.frames(t, 2)
+	var picture := library.region(&"illustrated/street-fixtures/hydrant_south")
+	var shown := drawer.shown_on(hydrant)
+	t.check(shown.size() == 1 and shown[0].texture == picture, "a hydrant shows its own picture")
+	t.check(ShadowChildren.of(hydrant).size() == 1, "and casts its shadow")
+	t.check(hydrant.find_children("*", "LampShine", true, false).is_empty(), "with no glass and no light")
+	hydrant.shine(1.0)
+	await UI.frames(t, 2)
+	t.check(drawer.draws.size() == 1, "told to shine it is not drawn again (%d)" % drawer.draws.size())
+	hydrant.residence().set_resident(false)
+	hydrant.residence().set_resident(true)
+	await UI.frames(t, 2)
+	shown = drawer.shown_on(hydrant)
+	t.check(shown[0].texture == picture and drawer.draws.size() == 2, "and back near the view it is the same")
+	hydrant.free()
+
+## The boot draws `LampShine.warm_materials()` once, so that no shader is built in the frame the first lamp
+## comes on: that holds only while they are the very ones every lamp's glass and light are drawn with.
+func _test_every_lamp_draws_with_the_materials_the_boot_warms(t: TestRunner) -> void:
+	var warmed := LampShine.warm_materials()
+	var used: Array[Material] = []
+	for way: Vector2i in [Vector2i.RIGHT, Vector2i.UP]:
+		var lamp := _lamp(way, ShadowChildren.library(), RecordingSceneryDrawer.new())
+		t.add_child(lamp)
+		await UI.frames(t, 1)
+		for part: String in ["Glass", "GroundLight"]:
+			used.append((lamp.get_node(part) as LampShine).material)
+		lamp.free()
+	t.check(warmed.size() == 2 and warmed[0] != warmed[1], "the boot warms two materials")
+	t.check(used == [warmed[0], warmed[1], warmed[0], warmed[1]],
+			"and every lamp's glass and light are drawn with those")
 
 static func _unshaded(item: CanvasItem) -> bool:
 	var material := item.material as CanvasItemMaterial
