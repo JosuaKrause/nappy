@@ -1320,8 +1320,10 @@ func _send_at_her(def: EventDef, front_door: bool, who := "a robber") -> void:
 ## The run log's line for the pursuer a task has just sent at her, created at `at` with her at `her`,
 ## from the `_draw_arrival_position()` answer `arrival` that placed it.
 func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting.Start) -> void:
-	var run := "a walk at her from across the street"
-	if not arrival.across:
+	var run := "no clear run at her"
+	if arrival.across:
+		run = "a walk at her from across the street"
+	elif arrival.clear:
 		run = "a clear run at her along her street, beside her" if arrival.beside \
 				else "a clear run at her"
 	_trace.note("roll", "task handed over: %s sent after her from %s, %.0fpx off (%s)"

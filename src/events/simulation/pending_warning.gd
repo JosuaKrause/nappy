@@ -387,8 +387,9 @@ static func _any_ground_out_of_sight(siting: SpawnSiting, asked: SpawnSiting.Ask
 	for turn in WAYS_ROUND:
 		var way := bearing.rotated(TAU * float(turn) / WAYS_ROUND)
 		var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, asked.her, way)
+		var step := way * (Tuning.TILE_SIZE * 0.5)
 		for further in map.grid().most_tiles_in(map.world_size().length()) * 2:
-			var at := ahead + way * (Tuning.TILE_SIZE * 0.5 * float(further))
+			var at := ahead + step * float(further)
 			if siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, at) \
 					and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):
 				return at
@@ -425,22 +426,6 @@ static func on_its_route(map: CityMap, row: EventDef, her: Vector2, stop: Vector
 			return at if far <= reach and siting.is_open_way(asked, stop - travel * far, stop) else Vector2.INF
 		up += ROUTE_STEP
 	return Vector2.INF
-
-## **The `_where` of the fire engine's warning**, `func(her: Vector2) -> Vector2`: the first answer is
-## `on_its_route()`'s with its way open, and with the road open on past it for as far as her view can come while the
-## badge is up (`reach_during_the_badge()` and a tile); every later one is the same road's first point out of her
-## sight, whatever has shut since, so the badge never comes down with no engine (minty-dolphin #852). `in_view` is
-## `func() -> VisibleView`, the view as it is at each ask.
-static func kept_on_its_route(map: CityMap, row: EventDef, stop: Vector2, travel: Vector2, reach: float,
-		in_view: Callable) -> Callable:
-	var chosen := [false]
-	return func(her: Vector2) -> Vector2:
-		if chosen[0]:
-			return on_its_route(map, row, her, stop, travel, reach, in_view.call(), 0.0, false)
-		var at := on_its_route(map, row, her, stop, travel, reach, in_view.call(),
-				reach_during_the_badge(row) + Tuning.TILE_SIZE)
-		chosen[0] = at != Vector2.INF
-		return at
 
 ## How finely `on_its_route()` walks the road looking for its place, in px. A quarter of a tile: the
 ## place is then at most that much further out of sight than it has to be.

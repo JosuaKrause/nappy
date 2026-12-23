@@ -45,7 +45,9 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   except one that arrives chasing (`PursuitSpec.Start.ARRIVES_CHASING`): the resistance's sent
   robber and guard, and a torn poster's pursuer on foot (olive-hedgehog #598).
 - **Where its ground has no place when the warning's time has run, the warning is withdrawn**; a
-  withdrawn day-3 dog is owed again.
+  withdrawn day-3 dog is owed again. **A sent pursuer and the fire engine are never withdrawn**: the
+  place or road their badge chose is kept (`PendingWarning.held_start()`, `EventSpawner._on_its_road()`),
+  and no badge goes up where their way to it is shut; a pursuer with no start is owed with no badge.
 - **A row a place sets off** (`EventDef.is_set_off_by_a_place()`: the masked man on the escape's
   stairs, the escape city's explosions) is warned of the moment she comes within its
   `sets_off_within()` of where it starts (`SetOffWatch`; minty-dolphin #852), and created there

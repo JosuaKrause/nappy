@@ -21,7 +21,10 @@ extends RefCounted
 ## - **`badges`**: the poster's pursuer and the fire engine sent under their badge at as many places, while she runs
 ##   toward the place it chose, away from it, or across, as far as the ground lets her. Counted: badges up, down with
 ##   nobody, who came where the badge chose, further along the same line or elsewhere, and with a shut way to her
-##   (the engine's: to its kerb).
+##   (the engine's: to its kerb);
+## - **`doors`** (days 9 to 14): every raised boom of the city walked under from each side, she standing, walking on or
+##   running and turning while the crossing's warning is up. Counted: crossings, guards who came, and guards with no
+##   straight clear run at her, and what becomes of those with her standing.
 ##
 ## **Held** is a tick in which a chaser past its notice, or still closing through it, more than `NEAR` from her, moves
 ## less than a quarter of its own speed (`Navigator.reaches()`'s measure of a chaser standing at a wall). The longest
@@ -88,6 +91,9 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 	events.use_player(her)
 	var focus := FakeViewFocus.new()
 	events.use_view_focus(focus)
+	if mode == "doors":
+		day = 9 + day % (Tuning.RUN_LENGTH_DAYS - 8)
+		run_state.header().set_day(day)
 	var spec := DaySpec.for_day(day)
 	RigStreets.begin(city.streets(), city.map(), spec)
 	var rng := RandomNumberGenerator.new()
@@ -99,6 +105,8 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 	events.start_day(spec, rng, consumed, start)
 	if mode == "starts":
 		_starts(events, her, focus, city_seed, day)
+	elif mode == "doors":
+		_doors(events, her, focus, city_seed)
 	elif mode == "badges":
 		_badges(events, her, focus, city_seed, day)
 	elif mode == "days":
@@ -289,6 +297,67 @@ func _under_the_badge(events: EventManager, her: Stroller, focus: FakeViewFocus,
 		_count("sent man came shut, " + kept)
 		print("MK BADGE SHUT %s: chosen %s came %s she %s -> %s, open to where she stood %s" % [kept, chosen, came[0],
 				stood, her.global_position, navigator.clear_line(came[0], stood, Mover.on_foot())])
+
+## Every raised boom crossed both ways, and the guard the crossing sets on her.
+func _doors(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var booms: Array[Vector2] = []
+	for plan in events.plans():
+		if plan.is_a_boom():
+			booms.append(plan.placed_at())
+	var turn := 0
+	for boom_at in booms:
+		for sense: float in [1.0, -1.0]:
+			# Put down there, so no door's line is walked under on the way.
+			her.reset_at(boom_at)
+			events._checkpoints.clear()
+			_stand(events, her, focus, boom_at)
+			var boom: EventInstance = null
+			for part in events.world.door_parts():
+				if part.is_a_boom() and part.global_position.distance_to(boom_at) < 8.0:
+					boom = part
+			if boom == null:
+				_count("boom not streamed")
+				break
+			var axis := boom.facing_now()
+			her.reset_at(boom.global_position - axis * sense * 40.0)
+			events._physics_process(STEP)
+			turn += 1
+			_count("crossings")
+			var way := axis * sense
+			var pace: float = [0.0, Tuning.WALK_SPEED, Tuning.RUN_SPEED][turn % 3]
+			for i in 16:
+				her.global_position = boom.global_position + axis * sense * (-40.0 + 8.0 * float(i))
+				focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
+				events._physics_process(STEP)
+			var before := events.instances().duplicate()
+			var man: EventInstance = null
+			for tick in int(3.0 / STEP):
+				var side := way.orthogonal() * (1.0 if turn % 2 == 0 else -1.0)
+				if tick % 12 == 11 and navigator.is_open_way(her.global_position, her.global_position + side * 90.0, walks):
+					way = side
+				her.velocity = way * pace
+				her.global_position += navigator.step(her.global_position, way * pace * STEP, walks)
+				focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
+				events._physics_process(STEP)
+				for instance in events.instances():
+					if instance.row_id() == "door_guard" and not before.has(instance) and not instance.is_on_its_way_out():
+						man = instance
+				if man != null:
+					break
+			if man == null:
+				_count("no guard")
+				continue
+			_count("guard came")
+			if not navigator.clear_line(man.global_position, her.global_position, Mover.on_foot()):
+				_count("guard came shut")
+				print("MK DOOR SHUT boom %s guard %s her %s pace %.0f" % [boom.global_position, man.global_position,
+						her.global_position, pace])
+				_chase_her_standing(events, her, man)
+			else:
+				man.end_now()
 
 ## Runs `man`'s chase with her standing where she is, and counts whether he reaches her or lets go.
 func _chase_her_standing(events: EventManager, her: Stroller, man: EventInstance) -> void:

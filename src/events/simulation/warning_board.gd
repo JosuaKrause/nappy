@@ -78,7 +78,8 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 ## `func(standing: Vector2, prefer: Vector2) -> SpawnSiting.Start`, where he would start for her
 ## standing at `standing`, trying `prefer` first where it is not zero; `arrive` is
 ## `func(place: Vector2, standing: Vector2, start: SpawnSiting.Start) -> void`, which creates him at
-## `place` with her at `standing`, `start` being the search's answer that placed him.
+## `place` with her at `standing`, `start` saying of that place whether his straight run at her is
+## clear now and on which side of her the badge chose it, for the run log.
 ##
 ## The badge goes up alone at once, pointing where the first search put him, along a bearing fixed
 ## now, and **that start is kept**: when its time is up he is created there, or further along the same line where she
@@ -130,7 +131,8 @@ func _send(sent: Sent, her: Vector2) -> void:
 		return PendingWarning.held_start(world.city_map(), sent.def, first.at, standing, bearing, sent.search,
 				world.visible_view())
 	var on_arrival := func(place: Vector2, standing: Vector2) -> bool:
-		sent.arrive.call(place, standing, first)
+		var is_clear := world.navigator().clear_line(place, standing, EventInstance.mover_for(sent.def))
+		sent.arrive.call(place, standing, SpawnSiting.Start.new(place, is_clear, first.beside, first.across))
 		return true
 	warn_first(sent.def, her, where, on_arrival)
 	if sent.when_up.is_valid():

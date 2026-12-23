@@ -415,8 +415,7 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	for heading in headings:
 		var reach := _road_left(road_at, heading)
 		var travel := -heading
-		var where := PendingWarning.kept_on_its_route(world.city_map(), summoned, road_at, travel, reach,
-				func() -> VisibleView: return world.visible_view())
+		var where := _on_its_road(summoned, road_at, travel, reach)
 		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 			spawn_warned(summoned, PackedVector2Array([place, road_at]))
 			return true
@@ -425,6 +424,22 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 			warning.when_withdrawn(func() -> void: _sighted.erase(sighted_by))
 			return true
 	return false
+
+## **The `_where` of the fire engine's warning**, `func(her: Vector2) -> Vector2`: the first answer is
+## `PendingWarning.on_its_route()`'s with its way to `stop` open, and with the road open on past it for as far as her
+## view can come while the badge is up (`PendingWarning.reach_during_the_badge()` and a tile); every later one is the
+## same road's first point out of her sight, whatever has shut since, so the badge never comes down with no engine
+## (minty-dolphin #852).
+func _on_its_road(row: EventDef, stop: Vector2, travel: Vector2, reach: float) -> Callable:
+	var chosen := [false]
+	return func(her: Vector2) -> Vector2:
+		if chosen[0]:
+			return PendingWarning.on_its_route(world.city_map(), row, her, stop, travel, reach, world.visible_view(),
+					0.0, false)
+		var at := PendingWarning.on_its_route(world.city_map(), row, her, stop, travel, reach, world.visible_view(),
+				PendingWarning.reach_during_the_badge(row) + Tuning.TILE_SIZE)
+		chosen[0] = at != Vector2.INF
+		return at
 
 ## How far the road runs from `from` along the axis-aligned `heading` before the map's edge, less
 ## half a tile — as far up its street as a summoned row may wait.

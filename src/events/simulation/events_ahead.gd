@@ -281,13 +281,13 @@ func send_a_pursuer() -> void:
 			world.run().posters().tears_made()]), 2) == 0
 	var search := func(standing: Vector2, prefer: Vector2) -> SpawnSiting.Start:
 		return _where_the_sent_pursuer_starts(def, standing, prefer, first_up)
-	var arrive := func(place: Vector2, standing: Vector2, _start: SpawnSiting.Start) -> void:
+	var arrive := func(place: Vector2, standing: Vector2, start: SpawnSiting.Start) -> void:
 		_sent_after_her = _spawner.spawn_warned(def, PackedVector2Array([place]))
 		_is_sending = false
 		var who := "a %s" % def.noun_for(1)
-		world.trace().note("roll", "poster tear: %s sent after her from %s, %.0fpx off (a clear run at her)"
-				% [who, RunTrace.tile(world.map().world_to_tile(place)),
-				standing.distance_to(place)])
+		world.trace().note("roll", "poster tear: %s sent after her from %s, %.0fpx off (%s)"
+				% [who, RunTrace.tile(world.map().world_to_tile(place)), standing.distance_to(place),
+				"a clear run at her" if start.clear else "no clear run at her"])
 	_is_sending = true
 	# `VisitCounter`'s own "poster-pursuit" — see docs/TELEMETRY.md, "The page counts visits".
 	_warnings.send_from_out_of_sight(def, her, search, arrive, world.reports().tell_poster_pursuit_sent)
