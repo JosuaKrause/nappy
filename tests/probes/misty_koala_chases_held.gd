@@ -113,6 +113,8 @@ func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int
 		her.velocity = way * Tuning.WALK_SPEED
 		focus.move_to(at + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
 		events.stream_around(at)
+		# One tick, so the view is looked through where she stands now.
+		events._physics_process(STEP)
 		var dog: EventInstance
 		if mode == "sent":
 			var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)

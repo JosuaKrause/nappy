@@ -147,7 +147,7 @@ static func _lateral_tiles(map: CityMap) -> int:
 ## the timing rather than the city.
 static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null, warned_at := Vector2.INF) -> Vector2:
-	return _down_her_line(_siting_down_her_line(map, in_view), map, row, EventFootprints.footprint_of(row),
+	return _down_her_line(_siting_in_sight(map, in_view), map, row, EventFootprints.footprint_of(row),
 			EventInstance.mover_for(row), her, direction, her if warned_at == Vector2.INF else warned_at)
 
 ## `down_her_line()` for her standing at a spot of its asker's choosing, no camera's view given: a
@@ -157,15 +157,15 @@ static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: 
 ## rather than at every spot.
 static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction: Vector2,
 		warned_at: Vector2) -> Callable:
-	var siting := _siting_down_her_line(map, null)
+	var siting := _siting_in_sight(map, null)
 	var footprint := EventFootprints.footprint_of(row)
 	var mover := EventInstance.mover_for(row)
 	return func(her: Vector2) -> Vector2:
 		return _down_her_line(siting, map, row, footprint, mover, her, direction, warned_at)
 
-## The siting a place down her line is asked of: over `map` against `in_view`, with a navigator of that map, which
-## the way from the place to her is asked of (`SpawnSiting.comes_to_her()`).
-static func _siting_down_her_line(map: CityMap, in_view: VisibleView) -> SpawnSiting:
+## The siting a place whose way to her is asked is asked of: over `map` against `in_view`, with a navigator of that map,
+## which that way is asked of (`SpawnSiting.comes_to_her()`).
+static func _siting_in_sight(map: CityMap, in_view: VisibleView) -> SpawnSiting:
 	return SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return in_view)
 
 static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, footprint: Rect2,
@@ -311,12 +311,14 @@ static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 ## Where a pursuer the director sends at her down her heading (`charging_dog`, on the day it teaches
 ## the run) is created: just out of sight along `direction` from her, or further out along it up to
 ## `_further_tiles()` to the first point it may stand on (`CityMap.passable()`, as the row walks) still
-## out of sight. It comes at her in a straight line from there, stopped by what stops her, so nothing
-## about its ground is asked but that it can stand on it. `Vector2.INF` where there is none; `map`
-## null is open ground.
+## out of sight, **and from which its way to her is open** (`SpawnSiting.comes_to_her()`, what a place down her line is
+## asked): it comes at her in a straight line from there, stopped by what stops her, so from behind a closure or a
+## body it would run against that. *("I saw a dog stuck behind a barrier trying to run to me", inbox #2666 in
+## fluffy-panda.)* The first place it may stand on answers for every one further out, whose way comes back through it.
+## `Vector2.INF` where there is none; `map` null is open ground.
 static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
-	var siting := SpawnSiting.over(map, in_view)
+	var siting := _siting_in_sight(map, in_view)
 	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
 			EventInstance.mover_for(row), her)
 	var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, her, direction)
@@ -327,7 +329,7 @@ static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, directi
 		var at := ahead + step * float(further)
 		if siting.allows(SpawnSiting.Rule.OPEN_TO_IT, asked, at) \
 				and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):
-			return at
+			return at if siting.comes_to_her(asked, at, -direction) else Vector2.INF
 	return Vector2.INF
 
 # -------------------------------------------------------------- on its route ---

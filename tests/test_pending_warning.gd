@@ -7,6 +7,7 @@ func run(t: TestRunner) -> void:
 	_test_it_is_moved_to_the_far_lane_of_the_widest_street(t)
 	_test_it_is_moved_down_her_line_tile_by_tile(t)
 	_test_it_is_not_just_behind_a_body(t)
+	_test_no_dog_is_sent_from_behind_a_barrier(t)
 	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
 	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
 	_test_it_passes_a_side_street_on_her_side(t)
@@ -67,6 +68,28 @@ func _test_it_is_not_just_behind_a_body(t: TestRunner) -> void:
 	map.obstruct_tiles(2, [before + Vector2i.RIGHT])
 	t.check(PendingWarning.down_her_line(map, row, her, Vector2.DOWN) == Vector2.INF,
 			"and with one in each lane there is no place for him")
+
+## The dogs sent at her have no place behind a body across the street: the loose dog, whose line it is, nor the charging
+## dog, whose run at her is as straight. With the body past the place, both have the one they had.
+func _test_no_dog_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var column := lattice.up().start_of(1)
+	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
+	var her := Vector2(map.tile_to_world(Vector2i(column, 0)).x, 100.0)
+	var loose := Shipped.rows().by_id("loose_dog")
+	var charging := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var places := [PendingWarning.down_her_line(map, loose, her, Vector2.DOWN),
+			PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN)]
+	var nearest := mini(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y)
+	var past := maxi(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y) + 2
+	map.obstruct_tiles(1, [Vector2i(column, past), Vector2i(column + 1, past)])
+	t.check(places[0] != Vector2.INF and PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == places[0]
+			and PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN) == places[1],
+			"a barrier past them takes no place from either")
+	map.obstruct_tiles(2, [Vector2i(column, nearest - 1), Vector2i(column + 1, nearest - 1)])
+	t.check(PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == Vector2.INF, "the loose dog has none behind it")
+	t.check(PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN) == Vector2.INF,
+			"nor has the charging dog")
 
 ## **Wherever between them the body stands**, from the edge of her view to the tile before hers, he comes down the
 ## lane beside; one on the tile behind her leaves him in her own.

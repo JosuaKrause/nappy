@@ -133,12 +133,12 @@ func _rider_pictures() -> Array[Dictionary]:
 
 ## The charging dog's two frames for this stage, `[by_view, by_view_b]`, `by_view_b` empty for a
 ## still pose: sitting while it waits (`is_waiting()`), its alert while it stands for its notice
-## (`is_standing_for_its_notice()`), and the gallop otherwise — the charge, the day-3 dog's
+## (`is_standing_for_its_notice()`) or barks at her over something shut (`is_facing_her_shut_off()`), and the gallop otherwise — the charge, the day-3 dog's
 ## approach, and the trot away when it gives up. The one place the choice is read.
 func _charging_dog_pictures() -> Array[Dictionary]:
 	if event.is_waiting():
 		return [EventPictures.CHARGING_DOG_RESTING_BY_VIEW, {}]
-	if event.is_standing_for_its_notice():
+	if event.is_standing_for_its_notice() or event.is_facing_her_shut_off():
 		return [EventPictures.CHARGING_DOG_ALERT_BY_VIEW, {}]
 	return [EventPictures.CHARGING_DOG_BY_VIEW, EventPictures.CHARGING_DOG_BY_VIEW_B]
 

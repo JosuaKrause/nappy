@@ -119,6 +119,14 @@ func _ground_for_the_way(versions: Vector2i) -> PackedInt32Array:
 	_ground_versions = versions
 	return _ground_laid
 
+## What `tiles_from()` answers while no sweep has reached the walker or run out.
+const NOT_KNOWN := -2
+
+## How many tiles the walk to her from `from` is, by the sweep followed; `WalkField.UNREACHED` where there is no way,
+## a sweep having run out without reaching it, and `NOT_KNOWN` until one has reached it or run out.
+func tiles_from(from: Vector2) -> int:
+	return _field.length_at(_map.world_to_tile(from)) if _field != null else NOT_KNOWN
+
 ## Which way the walker at `from` goes toward `her_at`: `straight` where it has a clear line to her
 ## or no sweep has reached it yet, else toward the farthest of the next `LOOKAHEAD_TILES` tiles down
 ## the walk that it can see along open ground (`_is_open()`), or the next one where it sees none.

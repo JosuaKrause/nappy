@@ -58,6 +58,9 @@ func run(t: TestRunner) -> void:
 	_test_the_robber_catches_her_by_coming_round_the_corner(t)
 	_test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t)
 	_test_he_is_at_her_only_within_his_lunge_of_her(t)
+	_test_a_dog_shut_off_from_her_barks_and_turns_away(t)
+	_test_a_dog_led_against_a_barrier_goes_round_it(t)
+	_test_a_dog_that_waits_does_not_take_up_the_chase_through_a_barrier(t)
 
 
 ## A bare instance of `def` at `at`, in the tree, its frames stepped by the test (`_advance()`), on
@@ -1569,3 +1572,76 @@ func _test_he_is_at_her_only_within_his_lunge_of_her(t: TestRunner) -> void:
 func _is_at_her_from(pursuer: EventInstance, where: WhereSheIs, off: float) -> bool:
 	where.tell(pursuer.global_position + Vector2(off, 0.0))
 	return pursuer.is_at_her()
+
+## A 40x24 map of sidewalk with a barrier one tile thick across it at column 20, a body standing there today: the
+## whole way down, or leaving the last four rows open.
+func _barred_map(whole: bool) -> CityMap:
+	var map := CityMap.new(Lattices.game(), Vector2i(40, 24))
+	map.fill_rect(Rect2i(0, 0, 40, 24), GameEnums.TileType.SIDEWALK)
+	var tiles: Array[Vector2i] = []
+	for y in 24 if whole else 20:
+		tiles.append(Vector2i(20, y))
+	map.obstruct_tiles(1, tiles)
+	return map
+
+## The dog of the lesson sent from left of the barrier with her standing right of it, stepped `seconds`: the longest it
+## stood without ground made before it was at her or its chase was over, how near it came, and the dog.
+func _shut_off_rig(t: TestRunner, map: CityMap, seconds: float) -> Dictionary:
+	var where := WhereSheIs.new()
+	var her := map.tile_to_world(Vector2i(26, 12))
+	where.tell(her)
+	var dog := _instance(t, Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY),
+			map.tile_to_world(Vector2i(12, 12)), PackedVector2Array(), map, where)
+	var result := {"dog": dog, "her": her, "stood": 0.0, "nearest": INF, "barked": 0.0, "faced": true}
+	var stood := 0.0
+	for i in int(seconds / STEP):
+		var before := dog.global_position
+		dog.step(STEP)
+		if dog.is_gone():
+			break
+		if dog.is_facing_her_shut_off():
+			result["barked"] += STEP
+			result["faced"] = result["faced"] and dog.facing_now().dot(her - dog.global_position) > 0.0
+		if dog.is_on_its_way_out():
+			continue
+		stood = stood + STEP if before.distance_to(dog.global_position) < 0.1 else 0.0
+		result["stood"] = maxf(result["stood"], stood)
+		result["nearest"] = minf(result["nearest"], dog.global_position.distance_to(her))
+		if result["nearest"] < Tuning.TILE_SIZE * 0.5:
+			break
+	return result
+
+## With no way round it stands against the barrier no longer than about a second, faces her over it for a moment with
+## its chase over, and goes away from her; she has not outrun it.
+func _test_a_dog_shut_off_from_her_barks_and_turns_away(t: TestRunner) -> void:
+	var rig := _shut_off_rig(t, _barred_map(true), 5.0)
+	var dog: EventInstance = rig["dog"]
+	var her: Vector2 = rig["her"]
+	t.check(rig["stood"] < EventPursuit.LETS_GO_AFTER * 1.5, "it stood %.2fs against the barrier" % rig["stood"])
+	t.check(rig["barked"] > 0.0 and rig["faced"], "then faced her over it for %.2fs" % rig["barked"])
+	t.check(dog.is_on_its_way_out() and not dog.has_given_up(), "its chase is over, and she has not outrun it")
+	t.check(dog.global_position.distance_to(her) > rig["nearest"] + Tuning.TILE_SIZE, "and it has gone away from her")
+	dog.free()
+
+## With the barrier open at one end it goes round and reaches her: a way that is open but long ends no chase.
+func _test_a_dog_led_against_a_barrier_goes_round_it(t: TestRunner) -> void:
+	var rig := _shut_off_rig(t, _barred_map(false), 12.0)
+	var dog: EventInstance = rig["dog"]
+	t.check(rig["stood"] < EventPursuit.LETS_GO_AFTER, "it stood %.2fs against the barrier" % rig["stood"])
+	t.check(rig["barked"] == 0.0 and rig["nearest"] < Tuning.TILE_SIZE, "and came round to her, %.0fpx away"
+			% rig["nearest"])
+	dog.free()
+
+## The dog that waits on the map does not notice her through the barrier, however near she stands.
+func _test_a_dog_that_waits_does_not_take_up_the_chase_through_a_barrier(t: TestRunner) -> void:
+	var map := _barred_map(false)
+	var where := WhereSheIs.new()
+	where.tell(map.tile_to_world(Vector2i(22, 12)))
+	var dog := _instance(t, Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1),
+			map.tile_to_world(Vector2i(18, 12)), PackedVector2Array(), map, where)
+	_advance(dog, 2.0)
+	t.check(dog.is_waiting(), "the barrier between them, it goes on waiting")
+	where.tell(map.tile_to_world(Vector2i(15, 12)))
+	_advance(dog, 0.1)
+	t.check(not dog.is_waiting(), "with nothing between them it notices her")
+	dog.free()

@@ -854,7 +854,8 @@ on the sidewalk".)* Each kind of row has its own ground:
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
   out of sight the way the director's site lies from her, or further that way to the first walkable
-  point.
+  point, **and only where its way straight to her from there is open** (`SpawnSiting.comes_to_her()`, what a row down
+  her line is asked); with none, it is owed and asked again as she walks on.
 - **The fire engine, on the road on its way to the fire** (`PendingWarning.on_its_route()`). Its
   route is the fire's own street, from one end (a coin flip on the day's stream) to the near kerb
   across from the fire. It is created on that road up from the kerb, level with her or further up
@@ -912,7 +913,16 @@ in his alley), not theirs.
 long time) stop pursuing if she walks -- that will make it impossible to walk away".)* Every chase
 lasts `Tuning.PURSUIT_TIME`, a long cap (30s) rather than an end a walk can outlast, so walking away
 loses by construction from any start; running ends it, at `Tuning.PURSUIT_SHAKEN_OFF`'s rate. The cap
-exists so a pursuer stuck against a wall lets go in the end.
+is the last end of any chase. A way that is open but long is no reason to give up.
+
+**A chase never stands running against something shut.** *("I saw a dog stuck behind a barrier trying to run to me",
+inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`EventPursuit.LOOKS_ROUND_AFTER`)
+looks for a way round, as the roadblock's guard walks round buildings (`ChaseWay`), and takes it however long it is.
+Where there is none, it stops after about a second, faces her over what is shut for a moment, the dog in its alert pose,
+barking at her, and turns away; its noise is over with its chase, and she has not outrun it
+(`EventInstance.Figure.is_shut_off()`). A dog that waits on the map notices her only along a clear line, so it takes
+up no chase from behind a barrier. The one that stands on purpose is a held lunge: within its stand-off with a wall
+between them and a way round open, it waits for the line to clear (`docs/MECHANICS.md`).
 
 **One kind of thing that comes from off screen is not warned first:**
 
@@ -2784,8 +2794,8 @@ guard waiting at it, and the neighbor, which has neither (`ResistanceDirector._s
 The roadblock's waiting guard comes after her the moment she has done its task, from wherever he
 stands, and he walks round buildings toward her: where no clear line runs to her he follows the
 walk to her over the ground she can walk, refreshed as she moves, rather than the straight line
-every other chase slides along walls (`EventInstance.notice_her_at()`, `ChaseWay`), since he may
-start a city away. The roadblock's posted guard is the one other pursuer who does ("The escape —
+every other chase slides along walls until something shut stops it (`EventInstance.notice_her_at()`, `ChaseWay`), since he may
+start a city away. The roadblock's posted guard is the one other pursuer who does from the first ("The escape —
 the walk filled before she sets off"). His notice, stand-off and lunge are every pursuer's.
 
 | id | kind | from | Behaviour |
