@@ -10,6 +10,8 @@ func run(t: TestRunner) -> void:
 	_test_it_is_not_just_behind_a_body(t)
 	_test_no_dog_is_sent_from_behind_a_barrier(t)
 	_test_no_engine_is_sent_from_behind_a_barrier(t)
+	_test_the_dog_has_no_place_where_its_line_ends_just_behind_it(t)
+	_test_the_dog_keeps_the_line_its_badge_chose(t)
 	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
 	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
 	_test_it_passes_a_side_street_on_her_side(t)
@@ -81,16 +83,18 @@ func _test_no_dog_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
 	var loose := Shipped.rows().by_id("loose_dog")
 	var charging := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
 	var places := [PendingWarning.down_her_line(map, loose, her, Vector2.DOWN),
-			PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN)]
+			_dog_place(map, charging, her)]
 	var nearest := mini(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y)
-	var past := maxi(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y) + 2
+	# Past the ground the charging dog's line is asked to run on open over, beyond its place.
+	var past := maxi(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y) \
+			+ ceili(PendingWarning.reach_during_the_badge(charging) / Tuning.TILE_SIZE) + 3
 	map.obstruct_tiles(1, [Vector2i(column, past), Vector2i(column + 1, past)])
 	t.check(places[0] != Vector2.INF and PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == places[0]
-			and PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN) == places[1],
+			and _dog_place(map, charging, her) == places[1],
 			"a barrier past them takes no place from either")
 	map.obstruct_tiles(2, [Vector2i(column, nearest - 1), Vector2i(column + 1, nearest - 1)])
 	t.check(PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == Vector2.INF, "the loose dog has none behind it")
-	t.check(PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN) == Vector2.INF,
+	t.check(_dog_place(map, charging, her) == Vector2.INF,
 			"nor has the charging dog")
 
 ## The fire engine, coming down its road to a kerb in her view: a body on the road between it and the kerb leaves it no
@@ -115,6 +119,50 @@ func _test_no_engine_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
 		t.check(PendingWarning.on_its_route(map, engine, her, kerb, Vector2.DOWN, 1200.0) == Vector2.INF,
 				"one %d tiles down its road leaves it none" % between)
 		map.release_obstruction(2)
+
+## Where the dog sent down her heading, going down the map, is warned of from: the first answer of its warning's
+## `_where`, no camera's view.
+func _dog_place(map: CityMap, row: EventDef, her: Vector2) -> Vector2:
+	var no_camera := func() -> VisibleView: return null
+	return PendingWarning.kept_down_her_heading(map, row, Vector2.DOWN, no_camera).call(her)
+
+## The line the charging dog is warned down runs on open past its place for as far as her view can come while the badge
+## is up: a body just beyond the place takes it.
+func _test_the_dog_has_no_place_where_its_line_ends_just_behind_it(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var column := lattice.up().start_of(1)
+	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
+	var her := map.tile_to_world(Vector2i(column, 3))
+	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var place := _dog_place(map, row, her)
+	var beyond := map.world_to_tile(place).y + 3
+	map.obstruct_tiles(1, [Vector2i(column, beyond), Vector2i(column + 1, beyond)])
+	t.check(place != Vector2.INF and _dog_place(map, row, her) == Vector2.INF,
+			"a body three tiles behind its place, where she could walk it into sight, takes it")
+
+## **The sidewalk the charging dog's badge chose is kept**, and only how far along it is found when the badge ends:
+## however she has gone meanwhile, it is created on that line, out of her sight from where she then stands.
+func _test_the_dog_keeps_the_line_its_badge_chose(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var column := lattice.up().start_of(1)
+	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
+	var her := map.tile_to_world(Vector2i(column, 12))
+	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var box := EventFootprints.footprint_of(row)
+	var reach := PendingWarning.reach_during_the_badge(row)
+	var no_camera := func() -> VisibleView: return null
+	for moved: Vector2 in [Vector2.ZERO, Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		var where := PendingWarning.kept_down_her_heading(map, row, Vector2.DOWN, no_camera)
+		var chosen: Vector2 = where.call(her)
+		var now := her + moved * reach
+		var at: Vector2 = where.call(now)
+		t.check(chosen != Vector2.INF and at != Vector2.INF and at.x == chosen.x
+				and SpawnSiting.is_out_of_sight(VisibleView.around(now, null), box, now, at),
+				"gone %s under the badge, the dog comes down the line it chose, out of sight (%s, chosen %s)"
+				% [moved, at, chosen])
+		t.check(moved.y == 0.0 or signf(at.y - chosen.y) == moved.y,
+				"and only as far along it as her going %s asks" % moved)
+
 
 ## **Wherever between them the body stands**, from the edge of her view to the tile before hers, he comes down the
 ## lane beside; one on the tile behind her leaves him in her own.

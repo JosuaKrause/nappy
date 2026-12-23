@@ -1,10 +1,11 @@
 # The biker's place is chosen at the badge
 
-**What it is:** the biker's badge goes up with his direction fixed, and his street and sidewalk are to be fixed then too and kept when she turns; only how far along is found when the badge ends. The same holds for the charging dog, whose line is to be kept from its half-second badge on (`EventsAhead._warn_down_her_heading()`, `PendingWarning.along_her_heading()`).
+**What it is:** the biker's badge goes up with his direction fixed, and his street and sidewalk are to be fixed then too and kept when she turns; only how far along is found when the badge ends.
 
 **Where:**
 - `src/events/simulation/pending_warning.gd`: `down_her_line()` and `_down_her_line()` (the search sideways and further down her line), `_is_a_place()`, `_comes_from()` and `_is_on_her_side()`, and `further_along_the_line()`, which already finds the point again on a kept line for a pursuer sent from out of her sight.
 - `src/events/simulation/events_ahead.gd`: `_warn_down_her_line()` (the `where` it hands the badge, asked again when the badge ends) and `_route_down_her_line()` (the route cut by `Navigator.trim()`).
+- The row `_cyclist()` in `src/events/data/event_catalogue.gd`.
 - `EventDirector.due()` and the siting beside it (`src/events/simulation/event_director.gd`), which sweep the spots she could reach while the badge is up and ask each for a place (`_has_a_route_while_its_badge_is_up()`); a kept sidewalk changes what that check has to ask.
 
 **The check:**

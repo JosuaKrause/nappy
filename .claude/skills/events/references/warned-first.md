@@ -45,7 +45,12 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   except one that arrives chasing (`PursuitSpec.Start.ARRIVES_CHASING`): the resistance's sent
   robber and guard, and a torn poster's pursuer on foot (olive-hedgehog #598).
 - **Where its ground has no place when the warning's time has run, the warning is withdrawn**; a
-  withdrawn day-3 dog is owed again. **A sent pursuer and the fire engine are never withdrawn**: the
+  withdrawn day-3 dog is owed again. **A badge is not to come down with nothing after it**
+  (minty-dolphin #852), so a row's place is asked for enough before its badge goes up that the second
+  ask has one: the charging dog keeps the line its badge chose
+  (`PendingWarning.kept_down_her_heading()`), its line asked to run on open past the place for as far
+  as her view can come meanwhile.
+  **A sent pursuer and the fire engine are never withdrawn** either: the
   place or road their badge chose is kept (`PendingWarning.held_start()`, `EventSpawner._on_its_road()`),
   and no badge goes up where their way to it is shut; a pursuer with no start is owed with no badge.
 - **A row a place sets off** (`EventDef.is_set_off_by_a_place()`: the masked man on the escape's
@@ -90,7 +95,9 @@ the chase is lunge to catch, and the chase has three answers, one each for her w
 dog, standing, and walking away from it. `tests/test_events_pursuit.gd` fails if the warning or any
 of the three moves, and holds the figures. **No pursuer gives up on a walker** (olive-hedgehog #598):
 every chase lasts `Tuning.PURSUIT_TIME`, a long cap, so walking away loses by construction; running
-ends it at `PURSUIT_SHAKEN_OFF`'s rate.
+ends it at `PURSUIT_SHAKEN_OFF`'s rate. **The one other end is something shut**: a chaser it holds,
+with no short way round that she sees the whole of, stares for a moment and turns away (`EventPursuit`),
+so a start is sited with its way open and the rule is never what a wrong start leans on.
 
 ## What is not warned first
 

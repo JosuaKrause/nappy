@@ -5,8 +5,8 @@ extends RefCounted
 ##     MISTY_KOALA_MODE=sent MISTY_KOALA_FROM=0 MISTY_KOALA_CITIES=5 tools/test.sh probes/misty_koala_chases_held.gd
 ##
 ## Generated cities as the game stands them, the day started by the events' manager and ticked by it, city `i` on day
-## 3 to 14 in turn. The modes:
-## - **`sent`**: the dog sent down her heading (`PendingWarning.along_her_heading()`), asked at `ASKS` sidewalk
+## 3 to 14 in turn, or on `MISTY_KOALA_DAY` where it is set. The modes:
+## - **`sent`**: the dog sent down her heading (`PendingWarning.kept_down_her_heading()`), asked at `ASKS` sidewalk
 ##   places a city with the day's bodies round her standing, and each one that has a place let run at her for `RUNS`
 ##   seconds while she walks on, turning where her way is shut;
 ## - **`waiting`**: the dog that waits on the map, stood in her view with a clear line to her at as many places, while she
@@ -18,10 +18,14 @@ extends RefCounted
 ##   sends, the fire engine called to a front near her, day 13's column on the main road beside her. Counted: a
 ##   place, no place, and a place with something shut on its way (the engine's to its kerb, the column's to her level and
 ##   to the end of its road);
-## - **`badges`**: the poster's pursuer and the fire engine sent under their badge at as many places, while she runs
+## - **`held`**: the poster's pursuer and the fire engine sent under their badge at as many places, while she runs
 ##   toward the place it chose, away from it, or across, as far as the ground lets her. Counted: badges up, down with
 ##   nobody, who came where the badge chose, further along the same line or elsewhere, and with a shut way to her
 ##   (the engine's: to its kerb);
+## - **`corners`**: nothing forced: the same day's length walked from her home, turning corners, the dog's badges
+##   counted beside its chases;
+## - **`badges`**: the same walker for `FORCED_WALK` seconds with the dog sent down her heading every `FORCED_EVERY`,
+##   each badge counted, withdrawn or followed by a dog, and how that dog starts;
 ## - **`doors`** (days 9 to 14): every raised boom of the city walked under from each side, she standing, walking on or
 ##   running and turning while the crossing's warning is up. Counted: crossings, guards who came, and guards with no
 ##   straight clear run at her, and what becomes of those with her standing.
@@ -36,6 +40,8 @@ const EDGE := 200.0
 const ASKS := 20
 const RUNS := 10.0
 const NEAR := 45.0
+const FORCED_WALK := 110.0
+const FORCED_EVERY := 8.0
 
 ## One chase watched: where it was, its held stretch now, the longest one, and all of them.
 class Watched:
@@ -60,7 +66,8 @@ func run(t: TestRunner) -> void:
 	var cities := maxi(1, int(OS.get_environment("MISTY_KOALA_CITIES")))
 	var mode := OS.get_environment("MISTY_KOALA_MODE")
 	for i in range(from, from + cities):
-		_one_city(t, absi(hash("misty-koala:%d" % i)), 3 + i % (Tuning.RUN_LENGTH_DAYS - 2), mode)
+		var day := int(OS.get_environment("MISTY_KOALA_DAY"))
+		_one_city(t, absi(hash("misty-koala:%d" % i)), day if day > 0 else 3 + i % (Tuning.RUN_LENGTH_DAYS - 2), mode)
 	_usec.sort()
 	if not _usec.is_empty():
 		print("MK TICK usec median %d p95 %d p999 %d worst %d of %d" % [_usec[_usec.size() / 2],
@@ -107,10 +114,14 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 		_starts(events, her, focus, city_seed, day)
 	elif mode == "doors":
 		_doors(events, her, focus, city_seed)
-	elif mode == "badges":
-		_badges(events, her, focus, city_seed, day)
+	elif mode == "held":
+		_held(events, her, focus, city_seed, day)
 	elif mode == "days":
 		_walk_the_day(events, her, focus, start, Tuning.day_length(day))
+	elif mode == "corners":
+		_turn_corners(events, her, focus, day, city_seed, Tuning.day_length(day), false)
+	elif mode == "badges":
+		_turn_corners(events, her, focus, day, city_seed, FORCED_WALK, true)
 	else:
 		_forced(events, her, focus, day, city_seed, mode)
 	her.free()
@@ -143,7 +154,8 @@ func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int
 		var dog: EventInstance
 		if mode == "sent":
 			var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
-			var place := PendingWarning.along_her_heading(map, row, at, way, events.visible_view())
+			var place: Vector2 = PendingWarning.kept_down_her_heading(map, row, way,
+					func() -> VisibleView: return events.visible_view()).call(at)
 			if place == Vector2.INF:
 				_count("no place")
 				continue
@@ -213,12 +225,12 @@ func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_see
 					Vector2(lane, bottom if going > 0.0 else Tuning.TILE_SIZE * 0.5), drives)))
 
 ## The sent pursuer and the fire engine under their badges, she running while each is up.
-func _badges(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
+func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
 	var map := events.world.city_map()
 	var navigator := Navigator.new(map)
 	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("misty-koala:badges:%d" % city_seed)
+	rng.seed = hash("misty-koala:held:%d" % city_seed)
 	var man := Shipped.rows().on_foot_on(DaySpec.for_day(maxi(day, 9)))
 	var fire := Shipped.rows().by_id("burning_building")
 	var size := map.size_in_tiles()
@@ -535,7 +547,75 @@ func _walk_the_day(events: EventManager, her: Stroller, focus: FakeViewFocus, st
 				chases[id].row = instance.row_id()
 				chases[id].at = instance.global_position
 			_watch(chases[id], instance, her.global_position, navigator)
-	for id in chases:
+	for id: int in chases:
+		_tell(chases[id])
+
+## A walker who sets off from home and turns corners for `seconds`, the dog's badges and chases watched; with `forced`
+## the dog is sent down her heading every `FORCED_EVERY` seconds.
+func _turn_corners(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int, city_seed: int,
+		seconds: float, forced: bool) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:walk:%d" % city_seed)
+	var dog_row := Shipped.rows().by_id("charging_dog").for_day(day)
+	her.global_position = _open_beside(map, map.doorstep_world_position())
+	var way := Vector2.UP
+	var margin := VisibleView.margin_after(Tuning.WALK_SPEED / Engine.physics_ticks_per_second)
+	var chases: Dictionary[int, Watched] = {}
+	var badges: Dictionary[int, PendingWarning] = {}
+	for tick in int(seconds / STEP):
+		if tick % 30 == 29:
+			var side := way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
+			if navigator.is_open_way(her.global_position, her.global_position + side * 90.0, walks):
+				way = side
+		var moved := navigator.step(her.global_position, way * Tuning.WALK_SPEED * STEP, walks)
+		if moved.length() < 1.0:
+			way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
+		her.velocity = way * Tuning.WALK_SPEED
+		her.global_position += moved
+		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, margin)
+		if forced and tick % int(FORCED_EVERY / STEP) == int(FORCED_EVERY / STEP) - 1:
+			events._ahead._warn_down_her_heading(dog_row, her.global_position, her.global_position + way * 100.0)
+		events._physics_process(STEP)
+		var up := {}
+		for warning in events.pending_warnings():
+			if not String(warning.row().id()).begins_with("charging_dog"):
+				continue
+			up[warning.get_instance_id()] = true
+			if not badges.has(warning.get_instance_id()):
+				badges[warning.get_instance_id()] = warning
+				_count("dog badges")
+				if String(warning.row().id()) == "charging_dog_tutorial":
+					print("MK LESSON seed %d badge at %.2fs" % [city_seed, float(tick) * STEP])
+		for id: int in badges.keys():
+			if not up.has(id):
+				if badges[id].was_withdrawn():
+					_count("dog badges withdrawn")
+					print("MK WITHDRAWN day %d seed %d tick %d her %s badge at %s" % [day, city_seed, tick,
+							map.world_to_tile(her.global_position), map.world_to_tile(badges[id].points_at())])
+				badges.erase(id)
+		for instance in events.instances():
+			if not instance.row().pursues() or instance.is_gone():
+				continue
+			var id := instance.get_instance_id()
+			if not chases.has(id):
+				chases[id] = Watched.new()
+				chases[id].row = instance.row_id()
+				chases[id].at = instance.global_position
+				if instance.row_id().begins_with("charging_dog") and instance.was_warned_of():
+					_count("dogs sent")
+					var from := instance.global_position
+					var to := her.global_position
+					var mover := EventInstance.mover_for(instance.row())
+					if not navigator.is_open_way(from, to, mover):
+						_count("dogs sent, straight line to her shut")
+					if not navigator.is_open_way(from, to, mover):
+						print("MK SHUT %s day %d seed %d dog %s her %s way %s" % [instance.row_id(), day, city_seed,
+								map.world_to_tile(from), map.world_to_tile(to), way])
+			_watch(chases[id], instance, her.global_position, navigator)
+	for id: int in chases:
 		_tell(chases[id])
 
 ## `at`, or the nearest place level with it that is open to her where that one is not, or `at` where none within a

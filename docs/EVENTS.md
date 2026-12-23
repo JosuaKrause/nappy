@@ -853,10 +853,14 @@ on the sidewalk".)* Each kind of row has its own ground:
   none now (a road, a square, a park, open ground) are there no sides, and nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
-- **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
+- **The day-3 dog, down her heading on walkable ground** (`PendingWarning.kept_down_her_heading()`): just
   out of sight the way the director's site lies from her, or further that way to the first walkable
   point, **and only where its way straight to her from there is open** (`SpawnSiting.comes_to_her()`, what a row down
-  her line is asked); with none, it is owed and asked again as she walks on.
+  her line is asked) **and that line runs on open past it for as far as her view can come while the badge is up**
+  (`PendingWarning.reach_during_the_badge()` and a tile); with none, no badge goes up, and it is owed and asked again
+  as she walks on. **The line its badge chose is kept** (`PendingWarning.kept_down_her_heading()`): when the half
+  second ends only how far along that sidewalk it starts is found, just out of sight from where she then stands, so
+  she cannot move it by turning, and the badge does not come down with no dog after it.
 - **The fire engine, on the road on its way to the fire** (`PendingWarning.on_its_route()`). Its
   route is the fire's own street, from one end (a coin flip on the day's stream) to the near kerb
   across from the fire. It is created on that road up from the kerb, level with her or further up

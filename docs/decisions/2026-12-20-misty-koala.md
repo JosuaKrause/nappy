@@ -41,7 +41,7 @@ The one left shut is a body on her own tile, which a chaser's run ends at and so
 
 **No task's trap is lost** (`GRASSY_GOOSE_LATE=1 tests/probes/grassy_goose_target_traps.gd`, 30 cities, the five kinds of target, her walking off afterwards): all 150 traps came. His badge was up at once in 141, and 1 to 3 s later in the other 9. A trap she stands still on is asked again once she has walked a tile.
 
-**Each badge run to its end** (`MISTY_KOALA_MODE=badges`, her running toward the place, away or across while it is up):
+**Each badge run to its end** (`MISTY_KOALA_MODE=held`, her running toward the place, away or across while it is up):
 
 | | badges | down with nobody | started where the badge chose / further along the same line / elsewhere |
 |---|---|---|---|
