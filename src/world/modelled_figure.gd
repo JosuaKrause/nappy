@@ -71,6 +71,13 @@ const RUN_PICTURES := 8
 ## The ground one cycle of a walk covers, in px: what the men's own legs cover, as the pictures show it from
 ## the side, whichever way they go. At an officer's 80 px/s it is 2.1 cycles a second.
 const WALK_CYCLE := 38.0
+## The ground one cycle of a sprint covers, in px: three steps a second at what chases her goes at, the quickness the
+## sprint was picked at. *(inbox #2239 in velvet-ferret, the player: "Spring looks better", "*sprint".)* The pictures'
+## foot keeps its spot over 86.7 px, so it slides forward by a quarter of the way while it is down.
+const SPRINT_CYCLE := 2.0 * Tuning.PURSUER_SPEED / 3.0
+## The same of the jog a roadblock's guard leaves at: 2.1 steps a second at that pace, and the foot keeps its spot over
+## 121.3 px.
+const JOG_CYCLE := Tuning.PURSUER_SPEED / 1.07
 
 ## **One gait as pictures**: how many there are of him and of his shadow, the ground a cycle covers, and
 ## whether he is drawn on the ground of the picture that shows. A figure rendered in other numbers hands its
@@ -88,7 +95,7 @@ class Gait:
 	static func walk() -> Gait:
 		return Gait.new(WALK_PICTURES, WALK_SHADOWS, WALK_CYCLE, true)
 
-	## A run whose foot keeps its spot over `ground` px a cycle. In 8 pictures, half of one is 5 px of ground or
+	## A run that covers `ground` px a cycle. In 8 pictures, half of one is 7 px of ground or
 	## more, so a man drawn on the ground of each would jump along.
 	static func run(ground: float) -> Gait:
 		return Gait.new(RUN_PICTURES, RUN_PICTURES, ground, false)
@@ -134,12 +141,10 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 ## **The policeman on foot** (`art/illustrated/policeman/`). His pictures are 44x50 with the ground at
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`).
-##
-## His run takes the ground its foot keeps its spot over, 3 steps a second at the 130px/s of a chase.
 static func policeman() -> ModelledFigure:
 	return ModelledFigure.new("policeman", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
-		Pose.RUNNING: Gait.run(86.7),
+		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
 	})
 
@@ -147,28 +152,26 @@ static func policeman() -> ModelledFigure:
 ## shadows 49x32 with it at (35, 6), which the render writes beside them (`pictures.json` in
 ## `docs/evidence/quiet-puffin-robber-in-game-2026-12-15/`).
 ##
-## His runs take the ground their foot keeps its spot over. Nothing about him is on one side but the bag he
-## runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
+## Nothing about him is on one side but the bag he runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
 static func robber() -> ModelledFigure:
 	return ModelledFigure.new("robber", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
-		Pose.RUNNING: Gait.run(86.7),
+		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.CREEPING: Gait.walk(),
-		Pose.FLEEING: Gait.run(86.7),
+		Pose.FLEEING: Gait.run(SPRINT_CYCLE),
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.CREEPING])
 
 ## **The guard** of the checkpoints and the roadblocks (`art/illustrated/guard/`). His pictures are 44x50 with
 ## the ground at (22, 43) and his shadows 51x31 with it at (37, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-guard-in-game-2026-12-15/`).
 ##
-## His two runs take the ground their foot keeps its spot over, the jog the longer of the two. Nothing about
-## him is on one side: he carries nothing, and he raises, reaches and holds with the hand that is seen.
+## Nothing about him is on one side: he carries nothing, and he raises, reaches and holds with the hand that is seen.
 static func guard() -> ModelledFigure:
 	return ModelledFigure.new("guard", 7.0, Vector2(37.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
-		Pose.RUNNING: Gait.run(86.7),
+		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
-		Pose.JOGGING: Gait.run(121.3),
+		Pose.JOGGING: Gait.run(JOG_CYCLE),
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING])
 
 ## The picture of him in `pose` facing `sector` (`EightDirection`'s) after `ground` px, to be drawn mirrored

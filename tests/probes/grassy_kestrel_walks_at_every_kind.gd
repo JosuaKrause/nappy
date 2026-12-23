@@ -227,7 +227,7 @@ func _walk(t: TestRunner, seed_value: int, day: int, map: CityMap, events: Event
 	player.steers = true
 	player.global_position = way.from
 	events.stream_around(way.from)
-	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
 	var watch := HintWatch.new()
 	watch.use_bus(EventBus)
 	watch.setup(EveryDay._Endless.new(), SimulationBuilder.new(Shipped.rows())._hint_watchers(map, events),

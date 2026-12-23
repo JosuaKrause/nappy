@@ -378,7 +378,7 @@ const SENT_CONE := PI / 6.0
 ## either way. Its `at` is `Vector2.INF` when no start qualifies.
 func _where_the_sent_pursuer_starts(def: EventDef, her: Vector2, prefer: Vector2,
 		first_up: bool) -> SpawnSiting.Start:
-	var asked := _spawn_siting.ask(EventFootprints.footprint_of(def), EventInstance.mover_for(def),
+	var asked := _spawn_siting.ask(EventFootprints.arriving_footprint_of(def), EventInstance.mover_for(def),
 			her)
 	var bearings: Array[Vector2] = []
 	if prefer != Vector2.ZERO:

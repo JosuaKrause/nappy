@@ -145,9 +145,9 @@ const TRAVEL_FACTOR := 1.5
 const GROWTH_WEIGHT := 2.0
 ## What a camera at rest can still move by on its next tick, which no earlier travel foretells: the
 ## look-ahead's first step toward its lead (`Stroller.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE`
-## a second on a 30 Hz tick, 4.6 px) on her first step after `Stroller.reset_at()` put her down
+## a second on a 30 Hz tick, 6.2 px) on her first step after `Stroller.reset_at()` put her down
 ## standing, and when it comes back onto her after an ease.
-const MARGIN_FLOOR := 5.0
+const MARGIN_FLOOR := 6.5
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:

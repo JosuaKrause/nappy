@@ -256,7 +256,7 @@ static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: City
 ## **Her camera as the windowed game moves it** (`FollowCamera`), on `camera`, which is the rig's own for
 ## a walk and the suite's for the camera's own check: `ahead` px along her facing, or as in play.
 static func following(camera: Camera2D, ahead := AS_IN_PLAY) -> FollowCamera:
-	return FollowCamera.new(camera, ahead, _smoothing_speed())
+	return FollowCamera.new(camera, ahead)
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 		follow: FollowCamera, speed: float, watch := Callable()) -> void:
@@ -275,31 +275,29 @@ static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 ## play (`AS_IN_PLAY`), stepped at the physics rate as `Stroller._update_camera()` and the camera's
 ## position smoothing step it: the offset eased toward the look-ahead along her facing
 ## (`Stroller.CAMERA_LOOK_AHEAD`, its height times `Stroller.OBLIQUE_Y`), and the smoothed point
-## eased toward the place she stood `DRAWN_PLACE_LAG_TICKS` ago at the scene camera's smoothing speed
+## eased toward the place she stood `DRAWN_PLACE_LAG_TICKS` ago at `Stroller.CAMERA_SMOOTHING`
 ## (Godot's `Camera2D` moves it that share of the way each tick). Otherwise a fixed `ahead` px along her facing.
 ##
 ## **The place the events read is the windowed game's, not a headless one's**: the camera's tick place there
 ## is one the drawn frames' smoothing leaves, against the interpolated place of the stroller, which stands a
 ## tick behind her, and it depends on the frames' own deltas, so a stroller walked on headless frames led
 ## her 39 px at a steady walk (read once, by a suite not kept) and the windowed game's 28. `DRAWN_PLACE_LAG_TICKS` is what the tick-wise
-## smoothing alone (a lead of 34 px) falls short of that by, measured on a windowed run (`tests/test_follow_camera.gd`
+## smoothing alone falls short of that by, measured on a windowed run (`tests/test_follow_camera.gd`
 ## holds the lead). It is a fit on steady stretches of a straight walk at a 60 Hz display: starts and turns are not measured.
 class FollowCamera:
 	## How many ticks the smoothing chases the place she stood at, behind her tick place: the smoothed point
-	## trails her by the 4 ticks of `share` (0.2) and these on top, 5.88 ticks of her walk, 18 px at `Tuning.WALK_SPEED`.
+	## trails her by the 2.5 ticks of `share` (0.29) and these on top, 4.4 ticks of her walk, 18 px at `Tuning.WALK_SPEED`.
 	const DRAWN_PLACE_LAG_TICKS := 1.88
 	var _trail: Array[Vector2] = []
 	var _camera: Camera2D
 	var _ahead: float
-	var _smoothing: float
 	var _smoothed := Vector2.INF
 	var _offset := Vector2.ZERO
 	var _up_reach := Vector2.ZERO
 
-	func _init(camera: Camera2D, ahead: float, smoothing: float) -> void:
+	func _init(camera: Camera2D, ahead: float) -> void:
 		_camera = camera
 		_ahead = ahead
-		_smoothing = smoothing
 
 	func carry(player: Node2D, facing: Vector2, stride: float, seconds: float) -> void:
 		var lead := Vector2(facing.x, facing.y * Stroller.OBLIQUE_Y)
@@ -321,7 +319,7 @@ class FollowCamera:
 			var reach := Stroller.lead_for(facing) - Stroller.lead_for(facing, 0.0)
 			_up_reach = _up_reach.lerp(reach, clampf(tick * Stroller.CAMERA_UP_REACH_EASE, 0.0, 1.0))
 			_offset = _offset.lerp(Stroller.lead_for(facing, 0.0) + _up_reach, weight)
-			var share := clampf(_smoothing * tick, 0.0, 1.0) if _smoothing > 0.0 else 1.0
+			var share := clampf(Stroller.CAMERA_SMOOTHING * tick, 0.0, 1.0)
 			_smoothed += (_place_behind(DRAWN_PLACE_LAG_TICKS) - _smoothed) * share
 		_camera.position = _smoothed + _offset - player.global_position
 
@@ -335,20 +333,6 @@ class FollowCamera:
 			return _trail.back()
 		var from := int(floor(at))
 		return _trail[from].lerp(_trail[from + 1], at - float(from))
-
-## The position smoothing speed of the camera in her scene (`scenes/player/stroller.tscn`), read off
-## the scene rather than restated; 0 where it sets none, which leaves no lag (`FollowCamera`).
-static func _smoothing_speed() -> float:
-	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
-	var state := scene.get_state()
-	for i in state.get_node_count():
-		if state.get_node_name(i) != "Camera2D":
-			continue
-		for p in state.get_node_property_count(i):
-			if state.get_node_property_name(i, p) == "position_smoothing_speed":
-				var speed: float = state.get_node_property_value(i, p)
-				return speed
-	return 0.0
 
 static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

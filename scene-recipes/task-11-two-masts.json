@@ -56,24 +56,24 @@
     }
   },
   "playback": {
-    "walk": "2.33e0.47n0.47s1.43w5.03s1.78e1.76s4.83e11.35n0.74e",
-    "duration": 32.32,
-    "capture_at": 30.7,
+    "walk": "1.73e0.35n0.35s3.2p1.06w3.73s1.32e1.3s3.58e8.41n0.55e",
+    "duration": 27.71,
+    "capture_at": 26.09,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
       {"tick":1,"subject":"mark","condition":"unarrowed"},
       {"tick":1,"subject":"player","condition":"beyond","at":"mark","distance":150},
-      {"tick":94,"subject":"mark","condition":"done"},
-      {"tick":94,"subject":"task","condition":"offered"},
-      {"tick":94,"subject":"task","condition":"arrowed"},
-      {"tick":94,"subject":"task","condition":"near","at":"south_mast","distance":2},
-      {"tick":796,"subject":"task","condition":"near","at":"south_mast","distance":2},
-      {"tick":796,"subject":"task","condition":"arrowed"},
-      {"tick":836,"subject":"task","condition":"near","at":"north_mast","distance":2},
-      {"tick":836,"subject":"task","condition":"arrowed"},
-      {"tick":955,"subject":"task","condition":"done"},
-      {"tick":969,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":396,"subject":"player","condition":"crowd","walkers":2,"cars":1}
+      {"tick":70,"subject":"mark","condition":"done"},
+      {"tick":70,"subject":"task","condition":"offered"},
+      {"tick":70,"subject":"task","condition":"arrowed"},
+      {"tick":70,"subject":"task","condition":"near","at":"south_mast","distance":2},
+      {"tick":686,"subject":"task","condition":"near","at":"south_mast","distance":2},
+      {"tick":686,"subject":"task","condition":"arrowed"},
+      {"tick":722,"subject":"task","condition":"near","at":"north_mast","distance":2},
+      {"tick":722,"subject":"task","condition":"arrowed"},
+      {"tick":817,"subject":"task","condition":"done"},
+      {"tick":831,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":390,"subject":"player","condition":"crowd","walkers":2,"cars":1}
     ]
   },
   "stretch": {

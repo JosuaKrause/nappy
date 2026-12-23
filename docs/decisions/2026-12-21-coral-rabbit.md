@@ -1,0 +1,120 @@
+# coral-rabbit — She walks and runs 1.35 times as fast, and what is timed to her goes with her · 2026-12-22
+
+coral-rabbit's one item.
+
+**The player's words**, direct quotes: "the movement speed can be faster since everything is bigger now" (inbox #2531 in dappled-heron); "the horizontal and vertical block walking time should be the same even if they're visually not the same size" (inbox #2565 in fluffy-koala); after playing 1.35, "I do like the overall horizontal speed though" (inbox #2566 in fluffy-koala). **On the clips of what is built**, her walk and run and the day-3 dog, before and now: "All yes, I might add some comments later but they can go in as is for now" (inbox #2608 in dappled-stork).
+
+**Built.** She walks 124.2 px a second where it was 92 and runs 226.8 where it was 168, the same up and down the screen as sideways, gets up to speed 1.35 times as quickly (945 px a second each second, 700 before) and slows 1.35 times 1.35 as quickly (1640, 900 before), whether she lets go or is steered aside or back. So **a turn, a step aside and a stop take the ground they took**, and an about-turn into a run takes 0.32 s, 0.37 before. **A tap of a key** moves her 1.2 to 1.35 times as far as it did, no more than the city grew: 3.4 px where it was 2.9 for a fifteenth of a second, 7.6 where it was 6.3 for a tenth. Her feet stand as they stood: read off the pictures of a stop and a start beside `main`'s, a foot put down stays on its stone until it lifts (`feet-stop-and-start.webp`). The run goes with the walk, as in the trial they liked.
+
+| What | Before | Now | Why |
+|---|---|---|---|
+| What chases her at a pursuer's speed (`Tuning.PURSUER_SPEED`: the charging dog, the robber, the guards) | 130 | 175.5 px a second, halfway between her walk and her run | walking loses and running wins by 51 on each side |
+| Where the dog and the robber lunge from | 104 and 116 px | 131 and 143 | 0.6 s of their run, as before. The robber's 116 is the player's own answer ("116px, keep every rule", azure-tapir #526), given at the old pace: from his lunge to his catch, her walking into him, it was 0.41 s and is 0.39; at 116 px it would be 0.30 |
+| The unmarked van drives at | 130, a car's slowest | 175.5, as fast as what chases her | below |
+| The least a run may draw a charger's radius at (`--chargers`) | 0.85 | 1.05 | the waiting dog's radius is 130 px as written and its stand-off 131, so any factor under about 1.01 puts the radius inside it. `chargers=2,1`, the README's old example, is refused for that and is gone from it |
+| The van's man runs after a passer-by for at most | 7 s | 8 | people now make way for him from 130 px and not 96, and hurry while they do: to cover his reach after one takes 7.4 s, 6.4 before |
+| Loose dog, schoolchildren, street chase, convoy | 132, 120, 150, 120 | 164, 152, 182, 152 | they keep their lead over her walk |
+| Horn before a car | 2.2 and 2.9 s | the same | 2.7 of her walks across the road; the contract asks for 2 |
+| Cat ahead of her; how near people clear her lane | 184; 96 px | 248; 130 | the same seconds of her walk |
+| The cyclist's peak | 18 | 21.6 | his full pass costs 16.0 again; the player said he may not become cheaper (PLAYTEST-144 16). His speed stays 165 |
+| The car crash's noise | 50 | 64 | squeezing past it costs 63 of 100 points again, where her pace alone made it 47; it closes the street by costing more than half (the record M118) |
+| What counts as a wall (`EventScheduler.WALL_WORTH_OF_COST`) | 0.48 of the meter | 0.36 | a pass is shorter in time, so it costs less; no row changes sides at any heat |
+| Day 13's guard chases for | 30 s | 3900 px, 22 s | as much ground as before |
+| The masked man on the stairs sets off within | 426 px | 430 | measured on her real body: from 429 to 431 all twelve ways past him come out as before |
+| The day-3 dog is shaken off by running no sooner than | 1.5 s after it is made | 1.25 | below |
+| The last day's explosions go off within | from her run | the same, at most 900 px | nothing stands farther off than that |
+| Her camera's smoothing and look-ahead | 6 and 3 a second | 8.6 and 4.0, worked from her walk | below |
+| How much faster calm ground fills the sleep meter than a street | 15 (#2625) | 20 | one walk across a park is worth what it was: 0.93 of a full meter in the big one, 0.67 in a small one |
+| The steps of what chases her | 3 a second | 3 | the player picked the sprint at three; the pictures' foot covers 86.7 px a cycle and he goes 117, so it slides forward by a quarter of the way while it is down. The guard's jog 2.1, as before |
+| How far a bump knocks her | 2.7 px | the same | it has a rate of its own, 900, and does not follow how quickly she stops |
+| The squirrels, the pigeons, the alley's mouse, the artwork loaded around her | | follow her walk or her run | none is caught, and nothing loads late |
+
+**Stay as they were:** the people and the cars, the seconds of a day, every other peak, the 1.75 s of a waiting charger's warning. Her running step covers the ground it did, 3.0 times a second and not 2.2.
+
+**Her camera leads her as far as before.** With a fixed smoothing it trailed her by a third more and she stood 22 px behind the middle of the view sideways and 8 up or down, where it was 28 and 14: what comes at her showed later. Worked from her walk it is 28.3 px before and now sideways, 14.6 and 14.6 up or down, read off the windowed game on one seed. A turn, a stop and a start of a run move the view over the same ground in fewer seconds, without a jerk.
+
+**A late answer** (`tests/probes/coral_rabbit_reaction.gd`, through that camera at the game's 30 ticks a second, one answer: turn and run; the cyclist, step aside; `main` at 797b9a0c9 beside this change merged with it, the day-3 dog's open way (#2684) included). **The last moment an answer still works comes sooner**: 0.1 to 0.2 s for somebody walking up or down a street into what comes, about 0.4 s standing with it coming from above or below, or walking into it from the side, and 0.7 standing with it coming from the side (the dog 2.67 to 1.97, the robber and the guard 2.80 to 2.07), which is ample still. From the badge, walking into the dog, there is 1.07 s. What it means: whoever answers within half a second of seeing the dog has a dearer day, and only who missed the badge and needs 0.6 s, and got away before, loses it.
+
+| The last moment she can turn and run and get away | Before | Now |
+|---|---|---|
+| Day-3 dog, up or down, walking into it, after its badge | 1.23 s | 1.07 |
+| The same, after the dog shows | 0.67 | 0.50 |
+| The same, standing, after it shows | 1.47 | 1.07 |
+| Day-3 dog, sideways, walking into it, after it shows | 1.40 | 1.03 |
+| Robber, up or down, walking into him, after his badge | 1.30 | 1.10 |
+| The same, after he shows | 0.73 | 0.53 |
+| The van's guard, up or down, walking into him, after he shows | 0.70 | 0.53 |
+| Robber or guard from above, standing, after he shows | 1.57 and 1.53 | 1.13 |
+| Robber or guard from the side, walking into him, after he shows | 1.47 | 1.07 |
+| Cyclist, stepping aside, after he shows: up or down, and sideways | 0.43 and 1.07 | 0.47 and 1.00 |
+| Waiting dog, robber and roadblock, after they notice her | 1.47, 1.60, 1.73 | 1.37, 1.50, 1.57 |
+
+**It cannot be `main`'s again while walking away loses.** The screen shows as many px as it did, and she and what chases her close them 1.35 times as fast. **The player's own timing fixes their speed**: walking away, the dog's lunge, 0.6 s of its run, is closed at its speed less hers, and only 175.5 px a second makes that the 2.05 s the player approved. The slowest pursuer the contract allows, 144 px a second, 20 over her walk, was tried: the dog could be answered until 0.57 s after it shows and the robber until 0.63, still sooner than before, and from the dog's lunge to its catch it would take 4.35 s with her walking away up or down a street and 11.73 across. For the dog's 0.67 s, walking into it, it would have to come at 125 px a second or less, no faster than she walks. A longer badge gives nothing to whoever misses it, and half a second is the dog's approved badge. So the game keeps the chasers' speed.
+
+**The van comes up with her.** At a car's slowest pace it gained 6 px a second on somebody walking away, where it was 38. Sent on two real cities with her turning round at its badge and walking away (`tests/probes/coral_rabbit_van_follows.gd`), it stopped for her 232 times of 260 before, 13 times with that pace, and at 175.5 on the deeper blocks 283 times of 332, 85 of 100 where it was 89, after some 3.5 s across the screen and 2.3 up or down it in the middle (7 and 3.5 before). It was 291 before `main` was merged at 797b9a0c9; the cars' new rule at crosswalks (#2597), which the van keeps too, is the likely reason and was not taken apart. **Whoever runs from it gets away as before**: it never stopped for her, on either. A lead of 38 px a second, 162, gave 99: it loses her at the lights.
+
+**The day-3 dog's timing** the player approved holds: from the lunge 0.35 s walking into it, 0.58 s standing (0.60), 2.05 s walking away. Walking away sideways it is 2.05 s too, where a rounding let the dog wait out its approach and it was 3.95; that is mended for every pursuer, with a test. From the badge to the dog showing it is 0.53 s, and 0.55 walking away, as before. From the badge to the catch it is shorter: 1.12 s walking into it (1.32), 1.52 s standing (1.88).
+
+**What an answer to the day-3 dog costs the baby.** The dog comes to its lunge 0.17 s sooner. Held to the old 1.5 s, it ran on behind whoever turned as it lunged: 1.0 s of running up or down a street and 23 points on the bar, 0.75 s and 16.5 before. It lets go after 1.25 s now, so that answer is 0.75 s and 17 points. What a player notices is a dog that breaks off a quarter of a second sooner. It evens out over how soon she answers and not at each: turned and run within half a second of the badge, she pays 2.5 points less than before (16.4 for 19.0, 12.3 for 14.8); 0.8 s after the badge, up or down, 8 points more (18 for 10), and **0.3 s after the dog shows, the likeliest answer of a beginner who missed the badge, 17 points for 9**, because the dog is out and near by then; a full second after the badge, 3 less. A man put down beside her holds on for the 1.5 s he did, since his chase costs what it did.
+
+**Whole days**, on blocks ten deep, taken before her turn and the van's speed were settled (`8cd658b01` and `805f5b298`) and not again, walked by the route rig to the calm area and home, 26 days: seeds 4242, 7, 63 and 11 on days 1, 3, 5 and 9; 21, 29, 42, 101 and 202 on days 2 and 5. The rig goes round nothing and answers nothing.
+
+| | Before | Now |
+|---|---|---|
+| Won | 15 | 15 |
+| Lost to crying | 2 | 2 |
+| Lost to a dog, a cyclist or a car | 9 | 8 |
+| Home with the baby awake | 0 | 1 |
+| Seconds to the calm area, on the 14 days both reach it | 23.2 | 17.6 |
+| Seconds home, on the 14 days both win | 55.1 | 45.4 |
+| Highest noise on those days, of 100 | 37 | 32 |
+| People walked into on those days | 11.5 | 10.6 |
+
+Seed 4242's day 5 is the one that turned from calm reached to crying, after 15.4 s: the rig walked into twelve people in 14 s, past two men who shout and into a dog walker. Before, it passed the same three and walked into five in 24 s. That is where the people happened to stand: on the way to the calm area it walks into 3.9 people where it was 4.3, over the days that get there, and seed 42's day 2 turned the other way, from crying to home. Walking faster does not make a day cry sooner.
+
+**What else is different, found by measuring.**
+- A cyclist sent down her line waits for room more often, a second or so at a time: he comes only where every place she can reach while his badge is up has a way for him, and that reach grew from 260 to 319 px with her run. The forced cyclist's fixed interval in `tests/test_return_patrols.gd` is therefore asked on a drawn street, where he always has room.
+- A pass costs less where nothing was done about it: loose dog 24 to 20 points, schoolchildren 14 to 11, street chase 8 to 6, fire engine 32 to 28, convoy 30 to 23. The convoy is now under the 25 that earned it a badge and keeps the badge.
+- The loose dog no longer earns an amber caret (30 points projected, the line is 40; it was 40).
+- A walker who turns back from a waiting dog, robber or roadblock is out of its reach sooner (the tightest 0.57 s early, was 0.17).
+- The roadblock of the escape still catches everybody who walks past it, farther on: 293 to 411 px behind the band, where it was 30 to 217.
+- Pushed along a wall of posters, she slides 50 px before the first tears (37 before).
+- A van that takes people stops 138 px or more from her (120), so up or down a street it stops less often for somebody who stands still.
+- **What drives counts her quicker turn** (`HerGround.seconds_to_reach()`, #2597): it took her to speed up at one rate, and since a step aside is quicker than a start now, it said 0.221 s where she needs 0.200. It asks `Tuning.quickness()`, as her own step does, so a car still makes sure of her in time. The event cars, which stand or drive and never crawl, stand for somebody within some 2 px of the curb's edge, half a px more than before: in 120 staged passes of a fire engine it was near her and driving 10 times where it was 15, and struck or touched her in none.
+- Walking east, the standing foot strays 0.4 to 0.8 px in 13 of 16 standings, 1.4, 2.5 and 10.4 in three; people walk close by her there, but whether they are the reason was not found. Her run was not measured: its pictures and their ground are the same.
+
+**The cars at crosswalks at her new pace.** The table of a car and her at one junction (`tests/probes/plush_lark_table.gd`, plush-lark's), both seeds, 13,152 cases, this change before the mends below beside `main`: struck 71 where it was 54, touched 218 where it was 186. By whose the crosswalk was as she set out:
+
+| She goes over | struck, `main` | struck, now | who errs |
+|---|---|---|---|
+| the main road on red | 27 | 35 | she |
+| the main road in the dark, where the cars owe her their horn | 23 | 25 | she |
+| the main road while its light for people on foot is green | 0 | 2 | below |
+| the side street beside the main road, always hers | 4 | 8 | below |
+| an ordinary street, always hers | 0 | 1 | below |
+
+Eighteen of the cases struck now and not on `main` were followed tick by tick on both, all of those on green and on the ordinary street among them.
+
+- **Cars that counted on her old pace, mended.** A car looked for a crosswalk near her only once she was on that street's sidewalk, 72 px before the curb: 0.43 s at her old run, 0.32 at this one, and the fastest car needs 0.55 to stand. It counts now from as far off as she runs in that time, 146 px (`CrosswalkWish.COMES_TO_IT`). Where she comes to next as she cuts a corner was hers up to 56 px beside the paint, a third of a second of her old run; it is a third of a second of this one, 76 px (`CrosswalkWish.CUTS_THE_CORNER_BY`). And who walks to the road aslant has the ground beside the paint from her last steps to the curb, not from the road on. Four of the eighteen are spared by it.
+- **Not the crossing at all**, four: over the far sidewalk already, she ran on for as many seconds as before and so farther, out over the next road. The probe ends a case by ground now, 60 px past the curb.
+- **She errs**, ten. Two are over the main road on red, in front of a car that drives along it at 135 and 155 px a second. Eight cut the corner or run on out of the junction, off every crosswalk: a car that brakes as hard as it can is at 20 to 30 px a second as she runs into its front, but for one that turns at 70. **Two of those eight set out on her green** (seed 1, cell 368, case 1; seed 2, cell 353, case 8), where nobody is struck on `main`. In the first the car sees her turn off the paint a tenth of a second too late; in the second she comes up from behind beside a car that drives slower than she runs, and it brakes for her.
+
+**Not measured:** the whole table with the mends in it. The cars' own size is about to change, and the table is taken again with both. The other new strikes, most of them on red or in the dark, were not followed.
+
+**Tried: standing up to 76 px beside the paint as being at the crosswalk too.** It spared two more, both cutting over the middle of the main road's junction, in the dark and as the light had changed; but the middle of that junction was then hers for only standing there, and cars stood for her where they owe a horn (`tests/test_tuning_fairness.gd`).
+
+**Tried for the car she comes up beside**: that it drives on while she is at its rear half and it could not stand in time. It spared the second of those two, and `tests/test_crosswalk_step_out.gd` and its neighbor past a junction failed in twelve places, she stepping off the curb into the side of a car that drove on.
+
+**The saved scenes and the recorded walks.** Every scene under `scene-recipes/` is the one of the deeper blocks (#2625) with its legs 1.35 times shorter in time, and its ticks, its length and its picture's moment moved with them. No observation was dropped and no distance or count changed. The people, the cars, the fire engine, a guard's check and the neighbor's walk home take the seconds they took, so some scenes were set by a traced run: on day 11 she stands 3.2 s after reading the mark (the same people and a car are in the picture), at the fire she stands 7 px farther up the street, since a step nearer the baby cries before the scene is over, on day 9 she goes some 60 px farther along the street before she turns (the cat crosses farther ahead of her), and on day 10 she reaches the neighbor sooner, so the walker and the car are asked for after the warning and not before it. The trailer's dog starts 470 px from her and not 431, since its stand-off is longer. The three walks `tests/test_route_rig.gd` holds the rig to were recorded again: days 6 and 10 go the way #2625 recorded them, and day 12's goes on up the same street past (3308, 1890), where that one turned west. Day 12's was recorded once more after `main` was merged at 797b9a0c9: at one corner she goes a little farther up the street before she turns and is some 66 px behind from there. It passes at the head before that merge (a70aae314) and `main`'s own walk of day 12 did not change with those commits, so what moved it is one of them at her pace; the cars' new rule at crosswalks (#2597) is the likely one and it was not taken apart. `main` at cca8ed4fa, the modelled fronts, moves none of the three. Day 12's was recorded again after `main` at 44f0d126a: from its twenty-second sample on she is some 66 px farther along the same way, one corner taken sooner; the merge alone moves it, and the cars' mend above does not. Which of the three merged changes it is was not looked into.
+
+**The escape's walks, timed again** on the deeper blocks, four cities (555001, 8081, 31415, 77) and both ways out, by the route rig, which nothing can catch: seven get out after 61 to 156 s of the 180, where at her old pace seven took 88 to 173, so the longest has 24 s to spare and not 7. The eighth, 555001's tunnel, runs out of time through the rig's own fault, and is no place a player is stuck in: twice a roadblock's guard is on her heels, and while he runs beside her the rig goes on keeping off the ground round him as if he stood there, so every new way leads back; once he gives up she goes straight on, and the time ends some seconds before the exit. At her old pace that was the same city's bridge. The rig is older than this change, and the other seven times may be longer than they need be for the same reason.
+
+**What it replaces.** curly-marmot's plan, section 4, kept her at 92 px a second. One walk and one run stays (PLAYTEST-27).
+
+**Rejected.** The old acceleration: the van's man's one second of notice was then shorter than her answer. Scaling it and the slowing with the speed alone (945 and 1215): a turn then takes a third more ground, and four late answers that got away before were caught. Both by 1.35 twice (1276 and 1640): a tap of up to a tenth of a second then moved her 1.8 times as far. A turn straight aside as slow as a start: the cyclist then caught her a full second after he shows sideways. The whole first step as room outside her view for what is sent at her: the day-3 dog's half second from badge to dog was then 0.67 s for somebody walking away. The masked man's distance worked from equal seconds: 575 px, which loses ways that got past him. Mending a missed badge with longer warnings: the times to a catch are the player's.
+
+**Picks, open to the player's overturn:** the run with the walk; that a car slows for her from farther off a corner (146 px); every number in the table but the walk, the car crash's 64 in place of 50 among them; how quickly she gets up to speed and slows; the day-3 dog's 1.25 s; the van's speed; the robber's 143 px in place of the player's 116; the convoy's badge; the camera; the reaction after a missed badge as it is.
+
+**For the escape with two hallways** (#2586): its masked man needs his own distance, measured on her real body the same way.
+
+**Clips, and every day of the table:** `docs/evidence/coral-rabbit-her-pace-2026-12-22/`.

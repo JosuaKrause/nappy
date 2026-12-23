@@ -392,7 +392,7 @@ func _test_a_script_can_mix_letters_and_angles(t: TestRunner) -> void:
 ## street rather than only on a whole second: a decimal duration, `p` standing still, and an
 ## uppercase letter running instead of walking.
 
-## `1.7w` — a duration may carry a decimal point, since a whole second is 92px of street and a
+## `1.7w` — a duration may carry a decimal point, since a whole second is 124px of street and a
 ## turn wants finer placing than that.
 func _test_a_decimal_duration_runs_a_fractional_second(t: TestRunner) -> void:
 	var clock := UI.FakeClock.new()

@@ -1379,7 +1379,7 @@ func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting
 ## each answer).
 func _draw_arrival_position(rng: RandomNumberGenerator, her: Vector2, def: EventDef,
 		front_door := false, prefer := Vector2.ZERO) -> SpawnSiting.Start:
-	var asked := _spawn_siting.ask(EventFootprints.footprint_of(def), _chaser, her)
+	var asked := _spawn_siting.ask(EventFootprints.arriving_footprint_of(def), _chaser, her)
 	if prefer != Vector2.ZERO:
 		var preferred: Array[Vector2] = [prefer]
 		var kept := _spawn_siting.start_out_of_sight(asked, preferred, front_door)
@@ -3414,8 +3414,8 @@ func _approach_key(roadblock: EventInstance) -> Vector2i:
 ## starts after her from where he is: from the band with a clear line, as he would have; from the
 ## ring past the band, or round a corner, the same. **He starts after her and walks round buildings
 ## to her** (`EventInstance._chase_way`): where no clear line runs to her he follows the walk to her,
-## refreshed as she moves, unless she leaves him behind: he gains on a walker only 38px a second (his
-## 130 against `Tuning.WALK_SPEED`'s 92), so a long walk away can outlast his `Tuning.PURSUIT_TIME`
+## refreshed as she moves, unless she leaves him behind: he gains on a walker only 51px a second (his
+## 175.5 against `Tuning.WALK_SPEED`'s 124), so a long walk away can outlast his `Tuning.PURSUIT_TIME`
 ## chase; running still shakes him off, as it does any chase. In her sight he is the guard she can
 ## already see, already in the world, so nothing appears; wholly off the camera's view, at the
 ## roadblock before or anywhere else, he is never set on her where he stands, since a charger

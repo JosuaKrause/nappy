@@ -1712,9 +1712,9 @@ travel past the earlier one. So the view a decision read stands that far from th
 thing out of sight and asking whether a point is on the view grow the view by a margin that follows how
 far the camera travelled on its last tick (`ViewFocus.margin()`, `VisibleView.margin_after()`,
 `VisibleView.placement_view()`): 1.5 times that travel plus twice how much it grew on the tick (a camera that
-speeds up outruns the last tick's travel), and 5 px, the look-ahead's first step from rest, which also
+speeds up outruns the last tick's travel), and 6.5 px, the look-ahead's first step from rest, which also
 covers an ease's first step from a standing camera at a checkpoint's distances.
-A walk's margin is about 12 px, a run's about 15 and an ease's several times that. It is measured on every drawn
+A walk's margin is about 13 px, a run's about 18 and an ease's several times that. It is measured on every drawn
 frame, with the camera moved inside the tick as the game's events move it, of a walk, a run, a reversal, dodges
 every nine and every three ticks, the ease onto a hut and its release with her standing and running, a
 checkpoint's moves at its own distances, and a day's start (`tests/test_camera_view_gap.gd`,
@@ -1804,7 +1804,10 @@ one figure a slice, a wide scene one
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
   look-ahead in the movement direction, longer straight up the screen than down it by a grown figure's
   height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
-  further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. A run with no screen, or one given `--steady-camera`,
+  further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
+  smoothing and the ease are worked from her walking speed (`Stroller.CAMERA_SMOOTHING`,
+  `CAMERA_LOOK_AHEAD_EASE`), so at a steady walk the view stands the same way ahead of her, and a turn swings
+  it over in the same ground, whatever her pace. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
   back, since its observations read the picture. The steady camera has smoothing off, so it needs no

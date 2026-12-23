@@ -19,6 +19,45 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_is_no_run_at_any_share_whichever_way_she_goes(t)
 	await _test_led_down_the_screen_she_covers_as_much_as_across_it(t)
 	await _test_two_keys_head_her_evenly_on_the_ground_and_a_finger_where_it_points(t)
+	_test_a_stop_a_turn_and_a_step_aside_take_little_ground(t)
+	_test_a_tap_goes_no_farther_than_the_city_is_bigger(t)
+
+## **From a walk she goes on for no more ground than she did at 92 px a second**, letting go, turning back into a run or
+## stepping aside: a thing that comes at her closes at a multiple of her speeds, so a turn that takes more ground is a
+## late answer that is caught. The px are what her step took at that pace, on the game's own ticks (coral-rabbit's record).
+func _test_a_stop_a_turn_and_a_step_aside_take_little_ground(t: TestRunner) -> void:
+	var stops := _goes_on_for(Vector2.ZERO, 0.0)
+	t.check(stops <= 3.21, "letting go she stops within 3.2 px (%.2f)" % stops)
+	var turns := _goes_on_for(Vector2.LEFT, Tuning.RUN_SPEED)
+	t.check(turns <= 4.51, "turning back into a run she goes on for 4.5 px at most (%.2f)" % turns)
+	var aside := _goes_on_for(Vector2.DOWN, Tuning.WALK_SPEED)
+	t.check(aside <= 7.11, "stepping aside she goes on for 7.1 px at most (%.2f)" % aside)
+
+## How far she still goes the way she walked, in px, once she is steered `heading` at `speed`.
+func _goes_on_for(heading: Vector2, speed: float) -> float:
+	var velocity := Vector2.RIGHT * Tuning.WALK_SPEED
+	var went := 0.0
+	while true:
+		velocity = Stroller.eased(UnshortenedGround.new(1.0), velocity, heading, speed, 1.0 / Engine.physics_ticks_per_second)
+		if velocity.x <= 0.01:
+			return went
+		went += velocity.x / Engine.physics_ticks_per_second
+	return went
+
+## **A tap of a key moves her no farther than the city is bigger**: 1.35 times what it did at 92 px a second, for taps of
+## one to six of the game's ticks.
+func _test_a_tap_goes_no_farther_than_the_city_is_bigger(t: TestRunner) -> void:
+	var before: Dictionary[int, float] = {1: 0.78, 2: 2.89, 3: 6.33, 4: 10.93, 6: 17.07}
+	for ticks: int in before:
+		var velocity := Vector2.ZERO
+		var went := 0.0
+		for tick in ticks + 30:
+			var heading := Vector2.RIGHT if tick < ticks else Vector2.ZERO
+			velocity = Stroller.eased(UnshortenedGround.new(1.0), velocity, heading, Tuning.WALK_SPEED,
+					1.0 / Engine.physics_ticks_per_second)
+			went += velocity.x / Engine.physics_ticks_per_second
+		t.check(went > 0.0 and went <= before[ticks] * 1.36,
+				"a tap of %d ticks moves her %.2f px, where it was %.2f" % [ticks, went, before[ticks]])
 
 func _rig(t: TestRunner, rule: GroundRule) -> Stroller:
 	var rig := Stroller.new()
@@ -39,7 +78,7 @@ func _hold(keys: Array) -> void:
 			Input.action_release(key)
 
 ## **The same walk on both**: hers under a rule of 1 and 1, and the walk in plain px, her velocity moved toward the
-## pressed way at `Tuning.ACCELERATION` and to a stand at `Tuning.FRICTION` with no ground asked. The same place, the same velocity and
+## pressed way and to a stand as quickly as `Tuning.quickness()` says, with no ground asked. The same place, the same velocity and
 ## the same speed, to the bit, on every tick of a walk with turns, diagonals, a run and stands in it.
 func _test_with_both_shares_at_one_she_walks_in_plain_px(t: TestRunner) -> void:
 	var rig := _rig(t, GroundRules.plain())
@@ -53,8 +92,7 @@ func _test_with_both_shares_at_one_she_walks_in_plain_px(t: TestRunner) -> void:
 		var speed := Tuning.RUN_SPEED if &"run" in leg else Tuning.WALK_SPEED
 		var after_a_tick := func(_ran: int) -> void:
 			var velocity: Vector2 = plain.velocity
-			velocity = velocity.move_toward(pressed * speed, Tuning.ACCELERATION * tick) if pressed != Vector2.ZERO \
-					else velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * tick)
+			velocity = velocity.move_toward(pressed * speed, Tuning.quickness(velocity, pressed * speed) * tick)
 			plain.velocity = velocity
 			plain.at += velocity * tick
 			plain.ticks += 1

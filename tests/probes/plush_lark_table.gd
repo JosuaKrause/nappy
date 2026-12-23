@@ -11,6 +11,10 @@ extends "res://tests/probes/plush_lark_off_the_main_road.gd"
 ## `TABLE_PART=<i>/<n>` runs every n-th cell from the i-th, `TABLE_ONLY=<cell>/<case>` one case, tick by tick, and
 ## `TABLE_CELLS=<cell>,<cell>` those cells alone, for more cases of the ones where two trees differ.
 ##
+## Last come the same counts **by whose the crosswalk was** as she set out (`_whose()`), and for the main road's by what
+## its light for people on foot showed: going over it on red or in the dark is her fault, and what drives along the main
+## road owes her its horn alone there. `TABLE_TOUCHES=1` prints the cases she was touched in and not struck too.
+##
 ## It reads nothing of how a car makes sure of her, so it runs on a tree from before as well. Run it with
 ## `tools/test.sh probes/plush_lark_table.gd`.
 
@@ -30,6 +34,7 @@ func run(t: TestRunner) -> void:
 	var cells := OS.get_environment("TABLE_CELLS").split(",", false)
 	var rng := RandomNumberGenerator.new()
 	var cell := -1
+	var by_right: Dictionary[String, PackedInt32Array] = {}
 	for junction in JUNCTIONS:
 		_give_up_the_crowd()
 		var precincts: Array[Vector4i] = []
@@ -54,17 +59,38 @@ func run(t: TestRunner) -> void:
 						var met := _crosses(t, case)
 						for column in 5:
 							here[column] += int(met[["ran", "stood", "struck", "struck_from_a_stand", "touched"][column]])
+						if met["touched"] and not met["struck"] and OS.has_environment("TABLE_TOUCHES"):
+							print("TOUCHED cell %d case %d: %s, the car %s %s, her at %s, %s" % [cell, i, junction, COMES[arm], WAYS[way], CROSSWALKS[crosswalk],
+									case["does"]])
 						if met["struck"]:
 							print("STRUCK cell %d case %d: %s, the car %s %s, her at %s, %s; out %d, %s" % [cell, i, junction, COMES[arm], WAYS[way],
 									CROSSWALKS[crosswalk], case["does"], met["ticks_out"], "from a stand" if met["struck_from_a_stand"] else met["car"]])
+					var whose := "%s, a car that %s" % [_whose(junction, crosswalk), "drives along" if way == 0 else "turns"]
+					if not by_right.has(whose):
+						by_right[whose] = PackedInt32Array([0, 0, 0, 0, 0])
 					for column in 5:
 						all[column] += here[column]
+						by_right[whose][column] += here[column]
 					if here[2] + here[4] > 0:
 						print("CELL %d %s, the car %s %s, her at %s: of %d struck %d, by one that had stood %d, touched %d" \
 								% [cell, junction, COMES[arm], WAYS[way], CROSSWALKS[crosswalk], here[0], here[2], here[3], here[4]])
 		print("TABLE %s: %d cases, struck %d, by one that had stood %d, touched %d" % [junction, all[0], all[2], all[3], all[4]])
 	_give_up_the_crowd()
+	for whose: String in by_right:
+		var of_it := by_right[whose]
+		print("RIGHT %s: %d cases, struck %d, by one that had stood %d, touched %d" % [whose, of_it[0], of_it[2], of_it[3], of_it[4]])
 	t.check(true, "ran")
+
+## Whose the crosswalk is as she sets out over it: hers over any street but the main road, and over that one while its light
+## for people on foot is green, which is in the side street's green (`TrafficSignals.walk_is_open()`).
+func _whose(junction: String, crosswalk: int) -> String:
+	if junction in ["ordinary", "an arm missing"]:
+		return "an ordinary street"
+	if crosswalk >= 2:
+		return "the side street at the main road"
+	if junction == "dark":
+		return "the main road in the dark"
+	return "the main road on green" if junction == "side green" else "the main road on red"
 
 ## The crossing's place, along the street it goes over, `into` px from the junction's corner into its sidewalk.
 func _paint_at(crosswalk: int, into: float) -> float:

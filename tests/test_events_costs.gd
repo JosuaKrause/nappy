@@ -141,22 +141,20 @@ func _test_running_is_the_answer_to_exactly_one_kind_of_thing(t: TestRunner) -> 
 ## 16: "13 is not okay" — the player's answer to a smaller field that shortened his warning and cut
 ## his full pass from 16.0 to 12.1; `docs/DECISIONS.md`, M207.)* So his full pass,
 ## `EventDef.walk_through_cost()`, is pinned at 16.0 rather than compared against a stored run, and a
-## change to his geometry or his warning has to keep clearing this line rather than quietly
+## change to his geometry, his warning or her pace has to keep clearing this line rather than quietly
 ## redefining it — `docs/COSTS.md`'s own rounding (one decimal place) is the tolerance.
 const CYCLIST_FULL_PASS_COST := 16.0
 const CYCLIST_FULL_PASS_COST_TOLERANCE := 0.1
 
 func _test_the_cyclist_costs_what_he_did(t: TestRunner) -> void:
-	var found := false
-	for def in CatalogueRows.every():
-		if def.id() != "cyclist":
-			continue
-		found = true
-		var cost := def.walk_through_cost()
-		t.check(absf(cost - CYCLIST_FULL_PASS_COST) <= CYCLIST_FULL_PASS_COST_TOLERANCE,
-				("cyclist: a full pass costs %.1f, pinned at %.1f so that a change to his warning " +
-				"does not make him cheaper") % [cost, CYCLIST_FULL_PASS_COST])
-	t.check(found, "the cyclist is still in the catalogue")
+	var cyclist := Shipped.rows().by_id("cyclist")
+	t.check(cyclist != null, "the cyclist is still in the catalogue")
+	if cyclist == null:
+		return
+	var cost := cyclist.walk_through_cost()
+	t.check(absf(cost - CYCLIST_FULL_PASS_COST) <= CYCLIST_FULL_PASS_COST_TOLERANCE,
+			("cyclist: a full pass costs %.2f, pinned at %.1f so that a change to his warning " +
+			"or to her pace does not make him cheaper") % [cost, CYCLIST_FULL_PASS_COST])
 
 ## *(Playtest 07: "on day 3 we introduce the running key (it is possible to run before but not
 ## required)" and "so on day 1 we only introduce arrow keys".)*
