@@ -84,8 +84,8 @@ func _field(at: Vector2) -> float:
 	if not _event.is_on_its_way_out() and _event.birds().is_empty():
 		var reach := _row.silent_beyond()
 		if _event.global_position.distance_squared_to(at) > reach * reach:
-			return 0.0
-	return _event.field_at(at, -1.0, Vector2.INF)
+			return _event.startle_at(at)
+	return _event.field_at(at, -1.0, Vector2.INF) + _event.startle_at(at)
 
 ## The map the event stands on, its buildings outdoors and the building's walls indoors — open
 ## ground for a row no wall stops (`EventDef.passes_walls()`), so the debug view's fields layer cuts

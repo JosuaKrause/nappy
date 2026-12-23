@@ -1,8 +1,8 @@
 extends RefCounted
 ## What the crowd's walkers do at the main road's crossings, by what the light for people on foot shows: how many step
 ## onto its road while the figure is green and while it is red, and how many of those on red step out in the amber,
-## when the main road's cars still stand. Not a suite: it prints. The crowd's walkers read no light (`docs/CITY.md`,
-## "The crowd"), so this measures how often somebody is seen going over on red.
+## when the main road's cars still stand. Not a suite: it prints. Some of the crowd wait for the light and the others go
+## over on red in a gap between the cars (`docs/CITY.md`, "The crowd"), so this measures how often somebody is seen doing so.
 ##
 ##     tools/test.sh probes/spotted_moose_walkers_at_the_lights.gd
 

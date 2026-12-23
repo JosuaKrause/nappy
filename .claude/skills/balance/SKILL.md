@@ -87,6 +87,8 @@ Then **measure it**, with a throwaway probe over a minute of a real day:
 - how often there is a safe gap to cross the arterial, and an ordinary street
 - the mean wait at the kerb
 - contacts in a forty-second walk down a lane centre **and** holding the midline between two lanes
+  (the rig steers her back to her line: each contact pushes her off it, and once pushed clear of a
+  lane she meets nobody in it, so with her drifting two runs compare two different lines)
 - whether any two cars share a lane closer than a car's length
 
 A lane has a **capacity**, and past it the arterial jams solid and no controller helps. The

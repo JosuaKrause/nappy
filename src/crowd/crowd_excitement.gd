@@ -180,7 +180,7 @@ func jolt_radii() -> Vector2:
 ## between two ticks (`CrowdAgent._draw_mark()`), and with `0.0` what is left right now. Draw-only:
 ## nothing in the simulation calls it and it changes nothing.
 func jolt_swell_after(seconds: float) -> float:
-	return clampf((_jolt - seconds) / _jolt_for, 0.0, 1.0) if _jolt > 0.0 else 1.0
+	return Bump.startle_left(_jolt - seconds, _jolt_for) if _jolt > 0.0 else 1.0
 
 ## Excitement per second this body puts out at a point, with no wall asked. The kernel is
 ## `GroundShape.eccentric_distance()`, eccentric while moving and the plain distance the instant it
@@ -213,7 +213,7 @@ func _field(at: Vector2) -> float:
 func _falloff_at(distance: float) -> float:
 	var total := Field.falloff(distance, _intensity, _inner, _outer)
 	if _jolt > 0.0:
-		total += Field.falloff(distance, _jolt_intensity * (_jolt / _jolt_for), _jolt_inner,
+		total += Field.falloff(distance, _jolt_intensity * Bump.startle_left(_jolt, _jolt_for), _jolt_inner,
 				_jolt_outer)
 	return total
 
