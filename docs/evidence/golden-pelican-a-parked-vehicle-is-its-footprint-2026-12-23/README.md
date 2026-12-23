@@ -23,6 +23,10 @@ truck and the repair van beside each other, a picture every 50 ms (`CLIP=20 PLAC
 ROWS=ice_cream_van,repair_van`), a picture that is the same as the last one joined to it.
 "Now" is 4d6b0c719ae4807095c622b847d96d41132ff10a, of refs/pull/2714/head; "before" is f3fd140db, as above.
 
+`burnt-out-cars-touching-before-and-now.webp` takes the place of that sheet in turn: the wrecks touch and what is left
+over lies at the two walls. "Now" is b8047fb2073d8e18a991ae04f2190d52bf1b46b3, of refs/pull/2714/head;
+"before" is f3fd140db, as above.
+
 ## The vehicles in a thought and in a badge
 
 `thoughts-and-badges-before-and-now.webp` is `tests/probes/golden_pelican_vehicle_marks_sheet.gd`, in the running game at

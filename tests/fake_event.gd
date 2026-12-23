@@ -97,6 +97,8 @@ var badge_names: Array[StringName] = []
 var thought_drawn := ThoughtPicture.new()
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
 var solid_extent := 0.0
+## The box its body keeps her off (`solid_box()`), no area for one `solid_reach()` says whole.
+var solid_ground := Rect2()
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
 ## box its drawing fills (`drawn_box()`) with the one its row occupies (`footprint()`).
 var shape: GroundShape = null
@@ -194,6 +196,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.travelling_at = instance.travel_velocity()
 	fake.guard_lost = instance.has_lost_its_guard()
 	fake.solid_extent = instance.solid_reach()
+	fake.solid_ground = instance.solid_box()
 	fake.emitting = instance.current_intensity()
 	fake.shape = instance.ground_shape()
 	fake.box = instance.drawn_box()
@@ -435,10 +438,12 @@ func thought_picture() -> ThoughtPicture:
 
 ## Overrides EventInstance.solid_box.
 func solid_box() -> Rect2:
-	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+	return solid_ground if solid_ground.has_area() else Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
 
 ## Overrides EventInstance.is_solid_within.
 func is_solid_within(at: Vector2, reach: float) -> bool:
+	if of_row != null and of_row.body().is_a_vehicle():
+		return at.distance_to(at.clamp(solid_box().position, solid_box().end)) <= reach
 	return at.distance_to(body_position()) <= solid_reach() + reach
 
 ## Overrides EventInstance.solid_reach.

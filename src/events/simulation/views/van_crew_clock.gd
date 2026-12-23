@@ -84,7 +84,7 @@ static func shown(people: Array[VehicleKit.Overlay], way: String, step: String) 
 
 func _begin() -> void:
 	_begun = 0
-	_chance.seed = hash([_roll, "van crew"])
+	_chance.seed = hash([_roll, "van_crew"])
 	_coming = []
 	_changes = 0.0
 	_go_on()

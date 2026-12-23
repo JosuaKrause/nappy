@@ -73,7 +73,7 @@ begin_day 2 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
 0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, turn_here 3, walk_wide spent none, cross_street 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 2's tutorial: food_cart at (120,120)
-0.0 plan day 2's tutorial: repair_van at (120,132)
+0.0 plan day 2's tutorial: repair_van at (120,133)
 0.0 contact the neighbor leaves for work, 126 tiles of walk to the station door
 0.0 plan closed: accident h(4,10)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
