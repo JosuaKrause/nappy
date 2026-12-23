@@ -4,8 +4,8 @@ usage: cut.py [-h|--help] clip BEFORE_DIR NOW_DIR OUT.webp
        cut.py [-h|--help] sheet OUT.png BURST_DIR...
 
 `clip` puts two bursts side by side, the doorway cut out of each and three times its size, one
-picture to a tick at the game's speed. `sheet` gives one row to each burst: the last picture of the
-open beat and the first one she is in.
+picture to a sixtieth of a second at the game's speed. `sheet` gives one row to each burst: the first
+picture she is in and the next one.
 """
 
 import sys
@@ -19,8 +19,8 @@ SCALE = 3
 SIZE = ((BOX[2] - BOX[0]) * SCALE, (BOX[3] - BOX[1]) * SCALE)
 BAR = 44
 GAP = 12
-# The burst's last picture of the open beat, and the next, the first one she is in.
-LAST_OPEN, FIRST_OUT = 32, 33
+# The burst's first picture she is in, the one after the open beat's last, and the next.
+FIRST_OUT, NEXT = 33, 34
 
 
 def doorway(path: Path) -> Image.Image:
@@ -43,7 +43,7 @@ def clip(before: Path, now: Path, out: str) -> None:
     frames = [
         side_by_side([doorway(before / n), doorway(now / n)], ["before", "now"]) for n in names
     ]
-    # A tick is a sixtieth of a second; the first and last pictures are held so the loop can be read.
+    # A picture is a sixtieth of a second; the first and last are held so the loop can be read.
     durations = [600] + [17] * (len(frames) - 2) + [1500]
     frames[0].save(
         out, save_all=True, append_images=frames[1:], duration=durations, loop=0, quality=80
@@ -53,8 +53,8 @@ def clip(before: Path, now: Path, out: str) -> None:
 def sheet(out: str, bursts: list[Path]) -> None:
     rows = [
         side_by_side(
-            [doorway(b / f"frame-{i:04d}.png") for i in (LAST_OPEN, FIRST_OUT)],
-            ["door open", "the next picture"],
+            [doorway(b / f"frame-{i:04d}.png") for i in (FIRST_OUT, NEXT)],
+            ["she appears", "the next picture"],
         )
         for b in bursts
     ]
