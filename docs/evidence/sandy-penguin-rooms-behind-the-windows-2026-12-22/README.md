@@ -1,55 +1,63 @@
 # The rooms behind the houses' windows
 
 For the record `docs/decisions/2026-12-22-silky-badger.md`: four rooms of an apartment modelled whole, a kitchen, a bathroom, a living room and a
-bedroom, and what one sees of each through windows at several places of its walls, with its lamp on and off.
+bedroom, and what one sees of each through windows at several places of its walls, with its lamp on and off, and with what people have at a window: curtains,
+a blind, a box of flowers, a plant, a cat.
 
 **Claim.** Every window somebody lives behind shows one of these rooms, or a blind, curtains, shutters or a cooling machine; and its lit and its dark picture are
-one model. Nothing in a room was moved, turned, enlarged or lit so that it can be seen. The pictures are in `art/illustrated/house-fronts/`, and `WindowRooms`
-(`src/city/window_rooms.gd`) says which belong together.
+one model. The pictures are in `art/illustrated/house-fronts/`, and `WindowRooms` (`src/city/window_rooms.gd`) says which belong together.
 
 **Limits.** The houses are put together from the pictures by `sheet.py` and are no capture of a run; which window has which room was set there by hand. No house of
 the game reads the table, and nothing moves in a window.
 
 | Picture | What it shows |
 |---|---|
-| `fifth-every-room.png` | Each room opened, its windows numbered, and beside it what each window shows, lit and dark, four times as large, at the game's size and behind bars |
-| `fifth-houses-before-and-now.png` | Two houses with the windows the family had before, and with these |
+| `sixth-houses-before-and-now.png` | Two houses with the windows the family had before, and with these, at the game's size and twice as large |
+| `sixth-every-room.png` | Each room opened, its windows numbered, and beside it what each window shows, lit and dark, in one home and in the one across the stairs, four times as large, at the game's size and behind bars |
 
 ## What each window shows
 
-One looks into a room by 20 degrees (inbox #2645 in dappled-toad), a choice of the drawing: the front has the game's camera, 40 degrees.
+One looks into a room by 20 degrees (inbox #2645 in dappled-toad), a choice of the drawing: the front has the game's camera, 40 degrees. Each window stands
+where one thing is seen whole, judged at the game's size.
 
-| Room | Window | What one sees |
-|---|---|---|
-| Kitchen, 2.5 by 3.6 m | in the middle of the front, over the sink | the dark doorway, the low cupboard with its tins |
-| | 56 cm west of it | the table and a chair before the open door |
-| | 40 cm east of it | the cupboard and the refrigerator |
-| | in the west wall, over the table | the stove with its kettle, the tiles, the hood's edge |
-| Bathroom, 2.5 by 2.8 m, lower sash frosted | in the middle of the front | the door, a towel, tiles and their band |
-| | 56 cm east of it | both towels |
-| | in the west wall | the mirror over the sink, the tiles |
-| Living room, 5 by 4.1 m, two windows | in the middle of its western bay, and a bay further | the sofa's corner and the shelves; the open door |
-| | 64 cm further east, both | the shelves whole; the doorway and the end of the chest the television is on |
-| Bedroom, 5 by 3.6 m, two windows | a bay from the eastern one, and in the middle of the eastern bay | the doorway and the chest of drawers; the bed, books and a picture |
-| | 44 cm further east for one, both | the mirror over the drawers; the pillows |
+| Room | Window | What one sees | At the window, and across the stairs |
+|---|---|---|---|
+| Kitchen, 2.5 by 3.6 m | in the front, over the table | the laid table with its bowl of fruit, a chair | orange curtains tied back; a blind and red flowers |
+| | in the west wall, before the refrigerator | the refrigerator with its handles and two notes, the end of the counter | a low blind and yellow flowers; curtains and a plant |
+| | in the west wall, over the table | the stove with a pot and a kettle, the tiles | a low blind; curtains and violet flowers |
+| Bathroom, 2.5 by 2.8 m, lower sash frosted | in the front | two towels, the tiles and their band | nothing; curtains |
+| | in the west wall | the mirror over the sink | nothing; a low blind |
+| | in the east wall | the striped shower curtain and the tiles beside it | nothing; a low blind |
+| Living room, 5 by 4.1 m | two in the front | the bookshelf; the doorway to the hall | red-brown curtains and a plant; pale curtains and a gray cat |
+| | two in the back wall | the floor lamp before the sofa; the bookshelf | orange curtains and a white cat; green ones and white flowers |
+| Bedroom, 5 by 3.6 m | two in the front | the chest of drawers; the bed with the lamp on its far table | violet curtains; a blind, and yellow flowers at one |
 
-Each also the other way round, as in the home on the other side of a house's stairs. **What moved for a window in another wall:** the bathroom's tub stood along the west wall, so
-with the window there it stands along the front, which has none then. Nothing else stood in the way: the kitchen's table is lower than the sill, and nothing hangs on its west wall.
+**One room, another wall.** Where a wall gets a window, what stood or hung on it moves as it would in life: the tub stands along the front where the side wall has the
+window; the kitchen's door opens into the hallway where its leaf would stand before the pane; and where the living room's windows are in its back wall, the shelves and
+the door are in the wall opposite, the shelves next to the door. A room two bays wide has its two windows at once.
 
-**Left out, since one could not tell what one saw:** the bathroom from over the tub (the bare end wall of the tub and half a door), the bedroom from its west end (the
-side of the wardrobe, a brown field), and the bedroom from its east end, where the second lamp over the pillows read as somebody's head. Nobody's face or figure is at a window,
-since the neighbor who watches her is a danger the player has to find.
+**What changed in the four rooms** since the player saw them, each at true size, on its own place, and in every window: a pot on the stove, a cloth and a bowl of fruit
+on the table, two notes on the refrigerator, which is white, lower and has dark handles; a frame of wood round the bathroom's mirror; the shower curtain half drawn and
+striped, on a rod 8 cm lower; the bedroom's lamp on the far table with a wider shade, where there were two lamps; brass knobs on the drawers; warmer paint in the bedroom and
+the living room; colored tiles behind the stove; brighter books and cushions. The toilet's tank ends under a window's sill.
+
+**Light.** Kitchens and bedrooms are lit warm. One home's living room has its floor lamp on, the one across the stairs the television, whose light alone one
+sees; with the windows in the back wall both have the lamp.
+
+**Not kept,** since one could not tell them at the game's size: the kitchen's doorway and low cupboard, the bathroom's door, the sofa from its end, the television's
+chest, the bedroom's mirror alone and the pillows alone. A stove with four dark knobs over its door looked like a face, and the bedroom's lamp with a round shade right
+over the pillow like somebody's head: nobody's face or figure is at a window, since the neighbor who watches her is a danger the player has to find.
 
 **Lamps off.** An eye that looks into an unlit room is used to its little light, so `kit.py` has steps of light of its own for a room with no lamp on
-(`UNLIT_ROOM_STEPS`), and the living room's walls are a paler green. Before that its dark window showed next to nothing.
+(`UNLIT_ROOM_STEPS`). Before that a dark window showed next to nothing.
 
 **What looks weak:** behind a ground floor's bars a dark room is still mostly a grid with some color. The bars are the family's and stand on the same pixels; nothing in
-the rooms was changed for them.
+the rooms was changed for them. The doorway is the least telling of the windows; its plant and its cat are what one sees.
 
 ## Make them again
 
-Made from 32683a6f4f80a1126ba9fe4543b996921d5d6108 (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`. From the root of the
-repository, with `docs/evidence/` in the checkout:
+Made from COMMIT (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`, and what is at its windows in
+the `HANGS` of that class. From the root of the repository, with `docs/evidence/` in the checkout:
 
 ```bash
 here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
@@ -66,11 +74,12 @@ windows stand, which room each is of and which of its windows from the west.
 
 Three earlier sheets, one after the other: `third-four-whole-rooms.png`, `third-flatter-look.png` and `fourth-back-walls.png`. The scripts of each
 are in the branch at the commit named with it; `proper_rooms.py` there is what `homes.py` and `rooms.py` are now. The player saw the
-last one and said "the apartment models look good" (inbox #2656).
+last one and said "the apartment models look good" (inbox #2656 in silky-bison). A fourth, with fifteen bare windows into them, is at 845f3d0def6f of the
+same branch: most of its windows were patches of color at the game's size, and its houses had lost the flowers, cats and curtains the old ones had.
 
 ### The back walls
 
-The player took the look of 20 degrees and asked whether one would not see the back wall too (inbox #2645). `fourth-back-walls.png` has the four rooms
+The player took the look of 20 degrees and asked whether one would not see the back wall too (inbox #2645 in dappled-toad). `fourth-back-walls.png` has the four rooms
 with their front walls taken away, each one's window lit and dark before and after, four times as large and at the game's size, the
 second window of the two wide rooms, and a front of three floors before and after. The front is put together from the pictures and is no capture of a run.
 
@@ -107,7 +116,7 @@ uv run python $here/back_wall_sheet.py --before /tmp/before --rooms /tmp/rooms -
 ### The four rooms, first
 
 The player turned down the first rooms and their movements (last below), since things stood behind the glass to be seen, and asked for a proper room to be
-modelled first (inbox #2633). `third-four-whole-rooms.png` shows four such rooms, for them to judge before more are made:
+modelled first (inbox #2633 in sunny-walrus). `third-four-whole-rooms.png` shows four such rooms, for them to judge before more are made:
 each room with its front wall, its curtains and its ceiling taken away, and beside it its window lit and dark, four times as large
 and at the game's size. What this
 part and the next say of the rooms is how they stood on those two sheets, before their back walls were worked on.

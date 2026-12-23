@@ -47,31 +47,30 @@ enum Goods { BREAD, GROCER, CAFE, PHARMACY, SIGNS }
 ## How a shop stands: open under its awning or under a board with lamps, shut behind its shutters, boarded up.
 enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## What a window shows. **Which two are one room with its lamp on and off, and what kind of room it is, is
-## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the room the other way round. The
-## ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor; the neighbor's
-## sealed one and the tall ones, which come last, from `TALL_LIT_LIVING_SOFA` on, stand on upper floors alone. The
-## two under the ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their
-## soot is so low that it ends on the ledge, where the others' would stand on the roof behind it.
+## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the home across the stairs, the same
+## room the other way round, whose tenants have other curtains. The ones up to
+## `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor; the neighbor's sealed one and the
+## tall ones, which come last, from `TALL_LIT_LIVING_SHELVES` on, stand on upper floors alone. The two under the
+## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is so low
+## that it ends on the ledge, where the others' would stand on the roof behind it.
 enum WindowLook {
-	LIT_KITCHEN_DOOR, DARK_KITCHEN_DOOR, LIT_KITCHEN_DOOR_MIRRORED, DARK_KITCHEN_DOOR_MIRRORED, LIT_KITCHEN_TABLE,
-	DARK_KITCHEN_TABLE, LIT_KITCHEN_TABLE_MIRRORED, DARK_KITCHEN_TABLE_MIRRORED, LIT_KITCHEN_REFRIGERATOR,
-	DARK_KITCHEN_REFRIGERATOR, LIT_KITCHEN_REFRIGERATOR_MIRRORED, DARK_KITCHEN_REFRIGERATOR_MIRRORED,
-	LIT_KITCHEN_STOVE, DARK_KITCHEN_STOVE, LIT_KITCHEN_STOVE_MIRRORED, DARK_KITCHEN_STOVE_MIRRORED,
-	LIT_BATHROOM_DOOR, DARK_BATHROOM_DOOR, LIT_BATHROOM_DOOR_MIRRORED, DARK_BATHROOM_DOOR_MIRRORED,
-	LIT_BATHROOM_TOWELS, DARK_BATHROOM_TOWELS, LIT_BATHROOM_TOWELS_MIRRORED, DARK_BATHROOM_TOWELS_MIRRORED,
-	LIT_BATHROOM_SINK, DARK_BATHROOM_SINK, LIT_BATHROOM_SINK_MIRRORED, DARK_BATHROOM_SINK_MIRRORED,
-	LIT_LIVING_SOFA, DARK_LIVING_SOFA, LIT_LIVING_SOFA_MIRRORED, DARK_LIVING_SOFA_MIRRORED, LIT_LIVING_DOOR,
-	DARK_LIVING_DOOR, LIT_LIVING_DOOR_MIRRORED, DARK_LIVING_DOOR_MIRRORED, LIT_LIVING_SHELVES, DARK_LIVING_SHELVES,
-	LIT_LIVING_SHELVES_MIRRORED, DARK_LIVING_SHELVES_MIRRORED, LIT_LIVING_CHEST, DARK_LIVING_CHEST,
-	LIT_LIVING_CHEST_MIRRORED, DARK_LIVING_CHEST_MIRRORED, LIT_BEDROOM_DRAWERS, DARK_BEDROOM_DRAWERS,
-	LIT_BEDROOM_DRAWERS_MIRRORED, DARK_BEDROOM_DRAWERS_MIRRORED, LIT_BEDROOM_BED, DARK_BEDROOM_BED,
-	LIT_BEDROOM_BED_MIRRORED, DARK_BEDROOM_BED_MIRRORED, LIT_BEDROOM_MIRROR, DARK_BEDROOM_MIRROR,
-	LIT_BEDROOM_MIRROR_MIRRORED, DARK_BEDROOM_MIRROR_MIRRORED, LIT_BEDROOM_PILLOWS, DARK_BEDROOM_PILLOWS,
-	LIT_BEDROOM_PILLOWS_MIRRORED, DARK_BEDROOM_PILLOWS_MIRRORED,
+	LIT_KITCHEN_TABLE, DARK_KITCHEN_TABLE, LIT_KITCHEN_TABLE_MIRRORED, DARK_KITCHEN_TABLE_MIRRORED,
+	LIT_KITCHEN_REFRIGERATOR, DARK_KITCHEN_REFRIGERATOR, LIT_KITCHEN_REFRIGERATOR_MIRRORED,
+	DARK_KITCHEN_REFRIGERATOR_MIRRORED, LIT_KITCHEN_STOVE, DARK_KITCHEN_STOVE, LIT_KITCHEN_STOVE_MIRRORED,
+	DARK_KITCHEN_STOVE_MIRRORED, LIT_BATHROOM_TOWELS, DARK_BATHROOM_TOWELS, LIT_BATHROOM_TOWELS_MIRRORED,
+	DARK_BATHROOM_TOWELS_MIRRORED, LIT_BATHROOM_MIRROR, DARK_BATHROOM_MIRROR, LIT_BATHROOM_MIRROR_MIRRORED,
+	DARK_BATHROOM_MIRROR_MIRRORED, LIT_BATHROOM_SHOWER, DARK_BATHROOM_SHOWER, LIT_BATHROOM_SHOWER_MIRRORED,
+	DARK_BATHROOM_SHOWER_MIRRORED, LIT_LIVING_SHELVES, DARK_LIVING_SHELVES, LIT_LIVING_SHELVES_MIRRORED,
+	DARK_LIVING_SHELVES_MIRRORED, LIT_LIVING_DOORWAY, DARK_LIVING_DOORWAY, LIT_LIVING_DOORWAY_MIRRORED,
+	DARK_LIVING_DOORWAY_MIRRORED, LIT_LIVING_LAMP, DARK_LIVING_LAMP, LIT_LIVING_LAMP_MIRRORED,
+	DARK_LIVING_LAMP_MIRRORED, LIT_LIVING_BOOKS, DARK_LIVING_BOOKS, LIT_LIVING_BOOKS_MIRRORED,
+	DARK_LIVING_BOOKS_MIRRORED, LIT_BEDROOM_DRAWERS, DARK_BEDROOM_DRAWERS, LIT_BEDROOM_DRAWERS_MIRRORED,
+	DARK_BEDROOM_DRAWERS_MIRRORED, LIT_BEDROOM_BED, DARK_BEDROOM_BED, LIT_BEDROOM_BED_MIRRORED,
+	DARK_BEDROOM_BED_MIRRORED,
 	LIT_BLIND, DARK_BLIND, LIT_CAT, DARK_CAT, LIT_DRAWN, DARK_DRAWN, LIT_FLOWERS, DARK_FLOWERS, LIT_SHUTTERS,
 	DARK_SHUTTERS, LIT_COOLER, DARK_COOLER,
 	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED,
-	TALL_LIT_LIVING_SOFA, TALL_DARK_LIVING_SOFA, TALL_LIT_LIVING_DOOR, TALL_DARK_LIVING_DOOR,
+	TALL_LIT_LIVING_SHELVES, TALL_DARK_LIVING_SHELVES, TALL_LIT_LIVING_DOORWAY, TALL_DARK_LIVING_DOORWAY,
 	TALL_LIT_BEDROOM_DRAWERS, TALL_DARK_BEDROOM_DRAWERS, TALL_LIT_BEDROOM_BED, TALL_DARK_BEDROOM_BED, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
 }
@@ -102,6 +101,19 @@ enum Sheet { LEADER, RULES, CURFEW, UNIFORM, WANTED, WANTED_CROSSED }
 ## over a sheet is two pictures, what it lies on beside the sheet and `PAPER` over it.
 enum Ground { WALL, SHUTTER, BOARDS, PAPER }
 
+## What runs along a wall of smooth stone, a bay at a time: the round course at its foot, and one of two lines
+## where the brick begins over it, a cornice or a balustrade.
+enum StoneStrip { ROUND_FOOT, CORNICE, BALUSTRADE }
+## The ways into a public building that belong to the window over them: an arched door under a round gable that is
+## broken in its middle, a vase in the gap; a low portico that carries a frame round the window; an arch under a
+## woman's face, with a small balcony before the window.
+enum Entrance { WITH_A_VASE, FRAMING_THE_WINDOW, UNDER_A_FACE }
+## The stone laid round a window: heavy blocks that reach into the wall, under a round or a pointed gable, or a frame
+## under a carved garland, which rises over its floor.
+enum Surround { ROUND, POINTED, GARLAND }
+## What is carved in a bay without a window: two horns of plenty on a sunk panel, a winged figure in a ring.
+enum BayRelief { HORNS_OF_PLENTY, WINGED_FIGURE }
+
 ## The ways a sheet is torn.
 const TEARS := 3
 
@@ -115,6 +127,8 @@ class Part extends RefCounted:
 	var _bare_east := 0.0
 	var _sheets: Array[Vector2] = []
 	var _sign := Vector2.INF
+	var _window := Vector2.INF
+	var _horns := Vector2.INF
 	var _over_the_ledge := true
 	var _from_the_west_end := 0.0
 	var _from_the_east_end := 0.0
@@ -139,6 +153,16 @@ class Part extends RefCounted:
 	func with_places(sheets: Array[Vector2], sign_at := Vector2.INF) -> Part:
 		_sheets = sheets
 		_sign = sign_at
+		return self
+
+	## The part with the place of the window over it that belongs to it.
+	func with_a_window(window_at: Vector2) -> Part:
+		_window = window_at
+		return self
+
+	## The part with the place of the small horns of plenty over it.
+	func with_horns(horns_at: Vector2) -> Part:
+		_horns = horns_at
 		return self
 
 	## The part laid before the roof's ledge, which covers it or throws its shade on it.
@@ -188,6 +212,18 @@ class Part extends RefCounted:
 	func sign_place() -> Vector2:
 		return _sign
 
+	## Where the window that belongs to it stands, a part of its own laid before it: that window's ground point,
+	## on the floor over it and half a bay off the grid. `Vector2.INF` where none does.
+	func window_place() -> Vector2:
+		return _window
+
+	## Where the small horns of plenty stand over it, their ground point: on a window's middle, between its lintel,
+	## or the band over it, and the sill of the window over it, one that `leaves_the_wall_under_it()`.
+	## **`Vector2.INF` over every way in**, a portico and an entrance too, where the player wants none, and over all
+	## else that is no window.
+	func horns_place() -> Vector2:
+		return _horns
+
 	## Whether it is laid after the roof's ledge on the floor right under it: what stands out farther than the
 	## ledge, and a fire's soot, which runs out on it. A whole window, a pipe and the wall's stone go before.
 	func goes_over_the_ledge() -> bool:
@@ -218,9 +254,6 @@ const _TRADES: Dictionary[Trade, String] = {
 	Trade.AWNING: "", Trade.BOARD: "_board", Trade.SHUT: "_shut", Trade.BOARDED: "_boarded",
 }
 const _WINDOWS: Dictionary[WindowLook, String] = {
-	WindowLook.LIT_KITCHEN_DOOR: "lit_kitchen_door", WindowLook.DARK_KITCHEN_DOOR: "dark_kitchen_door",
-	WindowLook.LIT_KITCHEN_DOOR_MIRRORED: "lit_kitchen_door_mirrored",
-	WindowLook.DARK_KITCHEN_DOOR_MIRRORED: "dark_kitchen_door_mirrored",
 	WindowLook.LIT_KITCHEN_TABLE: "lit_kitchen_table", WindowLook.DARK_KITCHEN_TABLE: "dark_kitchen_table",
 	WindowLook.LIT_KITCHEN_TABLE_MIRRORED: "lit_kitchen_table_mirrored",
 	WindowLook.DARK_KITCHEN_TABLE_MIRRORED: "dark_kitchen_table_mirrored",
@@ -231,39 +264,33 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.LIT_KITCHEN_STOVE: "lit_kitchen_stove", WindowLook.DARK_KITCHEN_STOVE: "dark_kitchen_stove",
 	WindowLook.LIT_KITCHEN_STOVE_MIRRORED: "lit_kitchen_stove_mirrored",
 	WindowLook.DARK_KITCHEN_STOVE_MIRRORED: "dark_kitchen_stove_mirrored",
-	WindowLook.LIT_BATHROOM_DOOR: "lit_bathroom_door", WindowLook.DARK_BATHROOM_DOOR: "dark_bathroom_door",
-	WindowLook.LIT_BATHROOM_DOOR_MIRRORED: "lit_bathroom_door_mirrored",
-	WindowLook.DARK_BATHROOM_DOOR_MIRRORED: "dark_bathroom_door_mirrored",
 	WindowLook.LIT_BATHROOM_TOWELS: "lit_bathroom_towels", WindowLook.DARK_BATHROOM_TOWELS: "dark_bathroom_towels",
 	WindowLook.LIT_BATHROOM_TOWELS_MIRRORED: "lit_bathroom_towels_mirrored",
 	WindowLook.DARK_BATHROOM_TOWELS_MIRRORED: "dark_bathroom_towels_mirrored",
-	WindowLook.LIT_BATHROOM_SINK: "lit_bathroom_sink", WindowLook.DARK_BATHROOM_SINK: "dark_bathroom_sink",
-	WindowLook.LIT_BATHROOM_SINK_MIRRORED: "lit_bathroom_sink_mirrored",
-	WindowLook.DARK_BATHROOM_SINK_MIRRORED: "dark_bathroom_sink_mirrored",
-	WindowLook.LIT_LIVING_SOFA: "lit_living_sofa", WindowLook.DARK_LIVING_SOFA: "dark_living_sofa",
-	WindowLook.LIT_LIVING_SOFA_MIRRORED: "lit_living_sofa_mirrored",
-	WindowLook.DARK_LIVING_SOFA_MIRRORED: "dark_living_sofa_mirrored",
-	WindowLook.LIT_LIVING_DOOR: "lit_living_door", WindowLook.DARK_LIVING_DOOR: "dark_living_door",
-	WindowLook.LIT_LIVING_DOOR_MIRRORED: "lit_living_door_mirrored",
-	WindowLook.DARK_LIVING_DOOR_MIRRORED: "dark_living_door_mirrored",
+	WindowLook.LIT_BATHROOM_MIRROR: "lit_bathroom_mirror", WindowLook.DARK_BATHROOM_MIRROR: "dark_bathroom_mirror",
+	WindowLook.LIT_BATHROOM_MIRROR_MIRRORED: "lit_bathroom_mirror_mirrored",
+	WindowLook.DARK_BATHROOM_MIRROR_MIRRORED: "dark_bathroom_mirror_mirrored",
+	WindowLook.LIT_BATHROOM_SHOWER: "lit_bathroom_shower", WindowLook.DARK_BATHROOM_SHOWER: "dark_bathroom_shower",
+	WindowLook.LIT_BATHROOM_SHOWER_MIRRORED: "lit_bathroom_shower_mirrored",
+	WindowLook.DARK_BATHROOM_SHOWER_MIRRORED: "dark_bathroom_shower_mirrored",
 	WindowLook.LIT_LIVING_SHELVES: "lit_living_shelves", WindowLook.DARK_LIVING_SHELVES: "dark_living_shelves",
 	WindowLook.LIT_LIVING_SHELVES_MIRRORED: "lit_living_shelves_mirrored",
 	WindowLook.DARK_LIVING_SHELVES_MIRRORED: "dark_living_shelves_mirrored",
-	WindowLook.LIT_LIVING_CHEST: "lit_living_chest", WindowLook.DARK_LIVING_CHEST: "dark_living_chest",
-	WindowLook.LIT_LIVING_CHEST_MIRRORED: "lit_living_chest_mirrored",
-	WindowLook.DARK_LIVING_CHEST_MIRRORED: "dark_living_chest_mirrored",
+	WindowLook.LIT_LIVING_DOORWAY: "lit_living_doorway", WindowLook.DARK_LIVING_DOORWAY: "dark_living_doorway",
+	WindowLook.LIT_LIVING_DOORWAY_MIRRORED: "lit_living_doorway_mirrored",
+	WindowLook.DARK_LIVING_DOORWAY_MIRRORED: "dark_living_doorway_mirrored",
+	WindowLook.LIT_LIVING_LAMP: "lit_living_lamp", WindowLook.DARK_LIVING_LAMP: "dark_living_lamp",
+	WindowLook.LIT_LIVING_LAMP_MIRRORED: "lit_living_lamp_mirrored",
+	WindowLook.DARK_LIVING_LAMP_MIRRORED: "dark_living_lamp_mirrored",
+	WindowLook.LIT_LIVING_BOOKS: "lit_living_books", WindowLook.DARK_LIVING_BOOKS: "dark_living_books",
+	WindowLook.LIT_LIVING_BOOKS_MIRRORED: "lit_living_books_mirrored",
+	WindowLook.DARK_LIVING_BOOKS_MIRRORED: "dark_living_books_mirrored",
 	WindowLook.LIT_BEDROOM_DRAWERS: "lit_bedroom_drawers", WindowLook.DARK_BEDROOM_DRAWERS: "dark_bedroom_drawers",
 	WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED: "lit_bedroom_drawers_mirrored",
 	WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED: "dark_bedroom_drawers_mirrored",
 	WindowLook.LIT_BEDROOM_BED: "lit_bedroom_bed", WindowLook.DARK_BEDROOM_BED: "dark_bedroom_bed",
 	WindowLook.LIT_BEDROOM_BED_MIRRORED: "lit_bedroom_bed_mirrored",
 	WindowLook.DARK_BEDROOM_BED_MIRRORED: "dark_bedroom_bed_mirrored",
-	WindowLook.LIT_BEDROOM_MIRROR: "lit_bedroom_mirror", WindowLook.DARK_BEDROOM_MIRROR: "dark_bedroom_mirror",
-	WindowLook.LIT_BEDROOM_MIRROR_MIRRORED: "lit_bedroom_mirror_mirrored",
-	WindowLook.DARK_BEDROOM_MIRROR_MIRRORED: "dark_bedroom_mirror_mirrored",
-	WindowLook.LIT_BEDROOM_PILLOWS: "lit_bedroom_pillows", WindowLook.DARK_BEDROOM_PILLOWS: "dark_bedroom_pillows",
-	WindowLook.LIT_BEDROOM_PILLOWS_MIRRORED: "lit_bedroom_pillows_mirrored",
-	WindowLook.DARK_BEDROOM_PILLOWS_MIRRORED: "dark_bedroom_pillows_mirrored",
 	WindowLook.LIT_BLIND: "lit_blind", WindowLook.DARK_BLIND: "dark_blind", WindowLook.LIT_CAT: "lit_cat",
 	WindowLook.DARK_CAT: "dark_cat", WindowLook.LIT_DRAWN: "lit_drawn", WindowLook.DARK_DRAWN: "dark_drawn",
 	WindowLook.LIT_FLOWERS: "lit_flowers", WindowLook.DARK_FLOWERS: "dark_flowers",
@@ -271,16 +298,25 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.LIT_COOLER: "lit_cooler", WindowLook.DARK_COOLER: "dark_cooler",
 	WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken", WindowLook.BURNT: "burnt",
 	WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
-	WindowLook.TALL_LIT_LIVING_SOFA: "tall_lit_living_sofa",
-	WindowLook.TALL_DARK_LIVING_SOFA: "tall_dark_living_sofa",
-	WindowLook.TALL_LIT_LIVING_DOOR: "tall_lit_living_door",
-	WindowLook.TALL_DARK_LIVING_DOOR: "tall_dark_living_door",
+	WindowLook.TALL_LIT_LIVING_SHELVES: "tall_lit_living_shelves",
+	WindowLook.TALL_DARK_LIVING_SHELVES: "tall_dark_living_shelves",
+	WindowLook.TALL_LIT_LIVING_DOORWAY: "tall_lit_living_doorway",
+	WindowLook.TALL_DARK_LIVING_DOORWAY: "tall_dark_living_doorway",
 	WindowLook.TALL_LIT_BEDROOM_DRAWERS: "tall_lit_bedroom_drawers",
 	WindowLook.TALL_DARK_BEDROOM_DRAWERS: "tall_dark_bedroom_drawers",
 	WindowLook.TALL_LIT_BEDROOM_BED: "tall_lit_bedroom_bed",
 	WindowLook.TALL_DARK_BEDROOM_BED: "tall_dark_bedroom_bed", WindowLook.TALL_BURNT: "tall_burnt",
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
 }
+## The windows with a box of flowers on the sill outside.
+const _WITH_A_BOX: Array[WindowLook] = [
+	WindowLook.LIT_KITCHEN_TABLE_MIRRORED, WindowLook.DARK_KITCHEN_TABLE_MIRRORED,
+	WindowLook.LIT_KITCHEN_REFRIGERATOR, WindowLook.DARK_KITCHEN_REFRIGERATOR, WindowLook.LIT_KITCHEN_STOVE_MIRRORED,
+	WindowLook.DARK_KITCHEN_STOVE_MIRRORED, WindowLook.LIT_LIVING_LAMP_MIRRORED,
+	WindowLook.DARK_LIVING_LAMP_MIRRORED, WindowLook.LIT_LIVING_BOOKS_MIRRORED,
+	WindowLook.DARK_LIVING_BOOKS_MIRRORED, WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED,
+	WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED, WindowLook.LIT_FLOWERS, WindowLook.DARK_FLOWERS,
+]
 const _CAGES: Dictionary[Cage, String] = {
 	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly", Cage.TOP: "top", Cage.WHITE: "white",
 }
@@ -318,6 +354,29 @@ const _SIGNS: Dictionary[GraffitiLook.Sign, String] = {
 }
 const _GROUNDS: Dictionary[Ground, String] = {
 	Ground.WALL: "wall", Ground.SHUTTER: "shutter", Ground.BOARDS: "boards", Ground.PAPER: "paper",
+}
+
+const _STONE_STRIPS: Dictionary[StoneStrip, String] = {
+	StoneStrip.ROUND_FOOT: "base", StoneStrip.CORNICE: "stone_ledge", StoneStrip.BALUSTRADE: "balustrade",
+}
+const _STONE_STRIP_FEET: Dictionary[StoneStrip, float] = {
+	StoneStrip.ROUND_FOOT: 12.0, StoneStrip.CORNICE: 74.0, StoneStrip.BALUSTRADE: 80.0,
+}
+const _ENTRANCES: Dictionary[Entrance, String] = {
+	Entrance.WITH_A_VASE: "vase", Entrance.FRAMING_THE_WINDOW: "framed", Entrance.UNDER_A_FACE: "face",
+}
+const _ENTRANCE_FEET: Dictionary[Entrance, float] = {
+	Entrance.WITH_A_VASE: 104.0, Entrance.FRAMING_THE_WINDOW: 130.0, Entrance.UNDER_A_FACE: 88.0,
+}
+const _ENTRANCE_DOORS: Dictionary[Entrance, Rect2] = {
+	Entrance.WITH_A_VASE: Rect2(48.0, -53.0, 32.0, 53.0), Entrance.FRAMING_THE_WINDOW: Rect2(47.0, -51.0, 34.0, 51.0),
+	Entrance.UNDER_A_FACE: Rect2(46.0, -46.0, 36.0, 46.0),
+}
+const _SURROUNDS: Dictionary[Surround, String] = {
+	Surround.ROUND: "round", Surround.POINTED: "pointed", Surround.GARLAND: "garland",
+}
+const _BAY_RELIEFS: Dictionary[BayRelief, String] = {
+	BayRelief.HORNS_OF_PLENTY: "horns", BayRelief.WINGED_FIGURE: "roundel",
 }
 
 ## The opening of a house's door, hers too, and of a window, a tall one and a shop's door and window.
@@ -375,7 +434,8 @@ static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX
 	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT,
 			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 	var made := Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
-			.with_openings([_TALL_SASHES if _is_tall(look) else _SASHES]).with_bare_wall(15.0, 15.0)
+			.with_openings([_TALL_SASHES if _is_tall(look) else _SASHES]).with_bare_wall(15.0, 15.0) \
+			.with_horns(Vector2(HALF_BAY, -33.0))
 	return made if burnt else made.behind_the_ledge()
 
 ## Whether a window has a picture behind the bars of a ground floor, where every house window has them.
@@ -391,10 +451,10 @@ static func has_a_machine(look: WindowLook) -> bool:
 ## flowers; and no tall window, whose sill is 9 px lower.
 static func stands_behind_an_escape(look: WindowLook) -> bool:
 	return not _is_tall(look) and not has_a_machine(look) \
-			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
+			and look not in _WITH_A_BOX
 
 static func _is_tall(look: WindowLook) -> bool:
-	return look >= WindowLook.TALL_LIT_LIVING_SOFA
+	return look >= WindowLook.TALL_LIT_LIVING_SHELVES
 
 # ------------------------------------------------------------------ on the wall ---
 
@@ -412,13 +472,20 @@ static func escape(which: Escape) -> Part:
 			return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
 	return Part.new("escape_roof", Vector2(-40.0, 96.0), 2)
 
+## Whether a window of an upper floor leaves the wall under its sill free, down to the line of its floor. **A tall one
+## does not**: its balcony and sill come down to 4 px over that line, where a machine through the wall
+## (`wall_machine()`), the small horns of plenty (`small_relief()`) and the balustrade's rail (`stone_strip()`) are. None
+## of the three goes under one. A cornice is clear of it.
+static func leaves_the_wall_under_it(look: WindowLook) -> bool:
+	return not _is_tall(look)
+
 ## A cooling machine that goes through the wall right under the window `window_over`, its ground point the window's,
-## or null where none does: **none under a tall window**, whose balcony and sill come down to where it would stand. It
+## or null where that window does not leave it the wall (`leaves_the_wall_under_it()`). It
 ## stands on an upper floor alone, since on the ground floor the stone at the wall's foot is there, and in no bay of a
 ## fire escape, whose landing is there. On the first floor over the ground one, `within_reach` of the street, it has a
 ## grille. On a house that burns or is burnt it is the `burnt` one, blackened, its grille rusty.
 static func wall_machine(window_over: WindowLook, within_reach: bool, burnt := false) -> Part:
-	if _is_tall(window_over):
+	if not leaves_the_wall_under_it(window_over):
 		return null
 	var end := ("_caged" if within_reach else "") + _burnt(burnt)
 	return Part.new("wall_cooler" + end, Vector2(-16.0, 16.0)).behind_the_ledge()
@@ -446,6 +513,71 @@ static func pipe(on_the_ground_floor: bool, burnt := false) -> Part:
 ## a burnt house. Two houses side by side each have theirs.
 static func edge() -> Part:
 	return Part.new("edge", Vector2(0.0, FLOOR), 0).with_ends(0.0, -1.0).behind_the_ledge()
+
+# ------------------------------------------------------- a public building's stone ---
+
+## A floor of smooth stone in large blocks over four bays, laid on the bricks of the lowest floor, seldom of the lowest
+## two, and then only where there are three. Each floor and every four bays of it meet the next.
+static func smooth_stone(burnt := false) -> Part:
+	return Part.new("stone_wall" + _burnt(burnt), Vector2(0.0, FLOOR), 4).behind_the_ledge()
+
+## A strip of the smooth stone. **The two lines where the brick begins are laid at the stone's uppermost floor**, in
+## the place of the band there: they run over the line of the floor above, and end under its windows' sills; the
+## balustrade only where each `leaves_the_wall_under_it()`.
+static func stone_strip(which: StoneStrip, burnt := false) -> Part:
+	return Part.new(_STONE_STRIPS[which] + _burnt(burnt), Vector2(0.0, _STONE_STRIP_FEET[which])) \
+			.behind_the_ledge()
+
+## The stones of a house's corner, a floor of them at one end of it (`Part.at_the_end()`), over 15 px of the wall. A
+## house has them or a rain pipe at an end, not both.
+static func corner_stones(east: bool, burnt := false) -> Part:
+	return Part.new("quoins_" + ("east" if east else "west") + _burnt(burnt), Vector2(0.0, FLOOR), 0) \
+			.with_ends(0.0, -16.0).behind_the_ledge()
+
+## Whether a part leaves the wall that corner stones take, in a house's first bay or its last whole one.
+static func stands_beside_corner_stones(part: Part) -> bool:
+	return minf(part.bare_west(), part.bare_east()) >= 15.0
+
+## A way into a public building of two floors or more, over the portico's two bays and in its place. **The window over
+## it stands on its middle** (`Part.window_place()`), any that `stands_in_a_surround()`, so the wall over it is not
+## bare. The one under a face wants a `surround()` round that window too, laid between the two. No lamp is in them.
+static func entrance(which: Entrance, burnt := false) -> Part:
+	return Part.new("entrance_" + _ENTRANCES[which] + _burnt(burnt), Vector2(-8.0, _ENTRANCE_FEET[which]), 2) \
+			.with_openings([_ENTRANCE_DOORS[which]]).with_bare_wall(18.0, 18.0).with_a_window(Vector2(HALF_BAY, -FLOOR))
+
+## The stone round a window, laid right after the window, whose own lintel and sill it covers. The heavy blocks stand
+## before brick or stone on any floor; **the garland rises 4 px over its floor's line**, so it is for a floor with
+## smooth stone over it, where no band runs. Beside one there is no wall for a sheet.
+static func surround(which: Surround, burnt := false) -> Part:
+	var bare := 9.0 if which == Surround.GARLAND else 6.0
+	var made := Part.new("surround_" + _SURROUNDS[which] + _burnt(burnt), Vector2(0.0, 80.0)) \
+			.with_bare_wall(bare, bare)
+	return made if burnt else made.behind_the_ledge()
+
+## Whether a window may stand in a surround or over an entrance: nothing of it stands beside its opening or out before
+## its sill, no flowers, machine or planks, and it is no tall one and not the neighbor's. Closed shutters lie in it.
+static func stands_in_a_surround(look: WindowLook) -> bool:
+	return not _is_tall(look) and not has_a_machine(look) \
+			and look not in _WITH_A_BOX and look not in [WindowLook.BOARDED, WindowLook.SEALED]
+
+## A relief in a window's place, on brick or on smooth stone. The winged figure stands on any floor, **the horns of
+## plenty only over a window**, with one in their bay on the floor under them, and so never over a way in.
+static func bay_relief(which: BayRelief, burnt := false) -> Part:
+	var bare := 8.0 if which == BayRelief.HORNS_OF_PLENTY else 10.0
+	return Part.new("relief_" + _BAY_RELIEFS[which] + _burnt(burnt), Vector2(0.0, 60.0)) \
+			.with_bare_wall(bare, bare).behind_the_ledge()
+
+## The same relief at the size it has on a real house, 22 px wide, its ground point under its middle, as a sheet's
+## is. **The winged figure stands on the line between two windows**, as high up as they are, where
+## `a_sheet_fits_between()` and in the place of a sheet, on brick or smooth stone and on any floor; never on a line
+## with a `pier()`. **The horns of plenty stand over a window** (`Part.horns_place()`) with one over it that
+## `leaves_the_wall_under_it()`, on smooth stone that runs on there or on the brick over the band; not under the
+## stone's uppermost line, whose cornice or balustrade is there, and with no surround round the window and no
+## `wall_machine()` there. A house has small ones or a big one, not both.
+static func small_relief(which: BayRelief, burnt := false) -> Part:
+	var foot := 50.0 if which == BayRelief.HORNS_OF_PLENTY else 54.0
+	return Part.new("relief_" + _BAY_RELIEFS[which] + "_small" + _burnt(burnt), Vector2(16.0, foot), 0) \
+			.behind_the_ledge()
 
 # ------------------------------------------------------- a public building's carved stone ---
 

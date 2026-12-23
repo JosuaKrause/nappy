@@ -44,34 +44,29 @@ class Room extends RefCounted:
 ## Each kind's rooms: a room's windows from the west, each lit and dark.
 const _ROOMS: Dictionary[Kind, Array] = {
 	Kind.KITCHEN: [
-		[[CityKit.WindowLook.LIT_KITCHEN_DOOR, CityKit.WindowLook.DARK_KITCHEN_DOOR]],
 		[[CityKit.WindowLook.LIT_KITCHEN_TABLE, CityKit.WindowLook.DARK_KITCHEN_TABLE]],
 		[[CityKit.WindowLook.LIT_KITCHEN_REFRIGERATOR, CityKit.WindowLook.DARK_KITCHEN_REFRIGERATOR]],
 		[[CityKit.WindowLook.LIT_KITCHEN_STOVE, CityKit.WindowLook.DARK_KITCHEN_STOVE]],
 	],
 	Kind.BATHROOM: [
-		[[CityKit.WindowLook.LIT_BATHROOM_DOOR, CityKit.WindowLook.DARK_BATHROOM_DOOR]],
 		[[CityKit.WindowLook.LIT_BATHROOM_TOWELS, CityKit.WindowLook.DARK_BATHROOM_TOWELS]],
-		[[CityKit.WindowLook.LIT_BATHROOM_SINK, CityKit.WindowLook.DARK_BATHROOM_SINK]],
+		[[CityKit.WindowLook.LIT_BATHROOM_MIRROR, CityKit.WindowLook.DARK_BATHROOM_MIRROR]],
+		[[CityKit.WindowLook.LIT_BATHROOM_SHOWER, CityKit.WindowLook.DARK_BATHROOM_SHOWER]],
 	],
 	Kind.LIVING_ROOM: [
 		[
-			[CityKit.WindowLook.LIT_LIVING_SOFA, CityKit.WindowLook.DARK_LIVING_SOFA],
-			[CityKit.WindowLook.LIT_LIVING_DOOR, CityKit.WindowLook.DARK_LIVING_DOOR],
+			[CityKit.WindowLook.LIT_LIVING_SHELVES, CityKit.WindowLook.DARK_LIVING_SHELVES],
+			[CityKit.WindowLook.LIT_LIVING_DOORWAY, CityKit.WindowLook.DARK_LIVING_DOORWAY],
 		],
 		[
-			[CityKit.WindowLook.LIT_LIVING_SHELVES, CityKit.WindowLook.DARK_LIVING_SHELVES],
-			[CityKit.WindowLook.LIT_LIVING_CHEST, CityKit.WindowLook.DARK_LIVING_CHEST],
+			[CityKit.WindowLook.LIT_LIVING_LAMP, CityKit.WindowLook.DARK_LIVING_LAMP],
+			[CityKit.WindowLook.LIT_LIVING_BOOKS, CityKit.WindowLook.DARK_LIVING_BOOKS],
 		],
 	],
 	Kind.BEDROOM: [
 		[
 			[CityKit.WindowLook.LIT_BEDROOM_DRAWERS, CityKit.WindowLook.DARK_BEDROOM_DRAWERS],
 			[CityKit.WindowLook.LIT_BEDROOM_BED, CityKit.WindowLook.DARK_BEDROOM_BED],
-		],
-		[
-			[CityKit.WindowLook.LIT_BEDROOM_MIRROR, CityKit.WindowLook.DARK_BEDROOM_MIRROR],
-			[CityKit.WindowLook.LIT_BEDROOM_PILLOWS, CityKit.WindowLook.DARK_BEDROOM_PILLOWS],
 		],
 	],
 	Kind.COVERED: [
@@ -86,27 +81,26 @@ const _ROOMS: Dictionary[Kind, Array] = {
 	],
 }
 
-## The same rooms in the same order, each the other way round.
+## The same rooms in the same order, each the other way round, in the home of other tenants.
 const _MIRRORED: Dictionary[Kind, Array] = {
 	Kind.KITCHEN: [
-		[[CityKit.WindowLook.LIT_KITCHEN_DOOR_MIRRORED, CityKit.WindowLook.DARK_KITCHEN_DOOR_MIRRORED]],
 		[[CityKit.WindowLook.LIT_KITCHEN_TABLE_MIRRORED, CityKit.WindowLook.DARK_KITCHEN_TABLE_MIRRORED]],
 		[[CityKit.WindowLook.LIT_KITCHEN_REFRIGERATOR_MIRRORED, CityKit.WindowLook.DARK_KITCHEN_REFRIGERATOR_MIRRORED]],
 		[[CityKit.WindowLook.LIT_KITCHEN_STOVE_MIRRORED, CityKit.WindowLook.DARK_KITCHEN_STOVE_MIRRORED]],
 	],
 	Kind.BATHROOM: [
-		[[CityKit.WindowLook.LIT_BATHROOM_DOOR_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_DOOR_MIRRORED]],
 		[[CityKit.WindowLook.LIT_BATHROOM_TOWELS_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_TOWELS_MIRRORED]],
-		[[CityKit.WindowLook.LIT_BATHROOM_SINK_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_SINK_MIRRORED]],
+		[[CityKit.WindowLook.LIT_BATHROOM_MIRROR_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_MIRROR_MIRRORED]],
+		[[CityKit.WindowLook.LIT_BATHROOM_SHOWER_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_SHOWER_MIRRORED]],
 	],
 	Kind.LIVING_ROOM: [
 		[
-			[CityKit.WindowLook.LIT_LIVING_DOOR_MIRRORED, CityKit.WindowLook.DARK_LIVING_DOOR_MIRRORED],
-			[CityKit.WindowLook.LIT_LIVING_SOFA_MIRRORED, CityKit.WindowLook.DARK_LIVING_SOFA_MIRRORED],
+			[CityKit.WindowLook.LIT_LIVING_DOORWAY_MIRRORED, CityKit.WindowLook.DARK_LIVING_DOORWAY_MIRRORED],
+			[CityKit.WindowLook.LIT_LIVING_SHELVES_MIRRORED, CityKit.WindowLook.DARK_LIVING_SHELVES_MIRRORED],
 		],
 		[
-			[CityKit.WindowLook.LIT_LIVING_CHEST_MIRRORED, CityKit.WindowLook.DARK_LIVING_CHEST_MIRRORED],
-			[CityKit.WindowLook.LIT_LIVING_SHELVES_MIRRORED, CityKit.WindowLook.DARK_LIVING_SHELVES_MIRRORED],
+			[CityKit.WindowLook.LIT_LIVING_BOOKS_MIRRORED, CityKit.WindowLook.DARK_LIVING_BOOKS_MIRRORED],
+			[CityKit.WindowLook.LIT_LIVING_LAMP_MIRRORED, CityKit.WindowLook.DARK_LIVING_LAMP_MIRRORED],
 		],
 	],
 	Kind.BEDROOM: [
@@ -114,18 +108,14 @@ const _MIRRORED: Dictionary[Kind, Array] = {
 			[CityKit.WindowLook.LIT_BEDROOM_BED_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_BED_MIRRORED],
 			[CityKit.WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED],
 		],
-		[
-			[CityKit.WindowLook.LIT_BEDROOM_PILLOWS_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_PILLOWS_MIRRORED],
-			[CityKit.WindowLook.LIT_BEDROOM_MIRROR_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_MIRROR_MIRRORED],
-		],
 	],
 }
 
 ## The rooms with tall windows: a living room and a bedroom.
 const _TALL_ROOMS: Array[Array] = [
 	[
-		[CityKit.WindowLook.TALL_LIT_LIVING_SOFA, CityKit.WindowLook.TALL_DARK_LIVING_SOFA],
-		[CityKit.WindowLook.TALL_LIT_LIVING_DOOR, CityKit.WindowLook.TALL_DARK_LIVING_DOOR],
+		[CityKit.WindowLook.TALL_LIT_LIVING_SHELVES, CityKit.WindowLook.TALL_DARK_LIVING_SHELVES],
+		[CityKit.WindowLook.TALL_LIT_LIVING_DOORWAY, CityKit.WindowLook.TALL_DARK_LIVING_DOORWAY],
 	],
 	[
 		[CityKit.WindowLook.TALL_LIT_BEDROOM_DRAWERS, CityKit.WindowLook.TALL_DARK_BEDROOM_DRAWERS],

@@ -51,7 +51,7 @@ again with the model a proper room first approach" (inbox #2633 in sunny-walrus)
 
 **Their word on the four rooms modelled whole:** "the apartment models look good we can place the window in different
 locations to show different details -- that way we don't have to model multiple apartments -- can also be a different wall
-eg for the kitchen or bath" (inbox #2656). They are built so.
+eg for the kitchen or bath" (inbox #2656 in silky-bison). They are built so.
 
 **Context.** The rooms are pictures of the new house fronts, and `WindowRooms` (`src/city/window_rooms.gd`) is the
 table of the kinds, their looks and how strongly each keeps to its column of windows (the record:
