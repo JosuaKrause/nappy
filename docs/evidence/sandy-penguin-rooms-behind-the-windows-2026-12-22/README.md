@@ -186,7 +186,9 @@ moving window would be a node of its own over the front, which draws one picture
 | Television, not with the power out | 3 | 0.05 MB | 1 to 3 times a second, uneven, while it is on | one lit television on a screen |
 | Curtain in a draft | 7 | 0.12 MB | 8 times a second for about a second or four | one breath, then nothing for a long while |
 | The cat's tail | 8 | 0.14 MB | 4 to 8 times a second for four seconds | the same |
-| A pot boiling on a stove, a silhouette on the shower curtain | not made, no figure worked out | | | the player's (inbox #2679 in fluffy-chipmunk), the entry busy-goose's |
+| A pot boiling on a stove, a silhouette on the shower curtain | not in this clip; their figures are in `busy-goose-something-moves-in-the-rooms-2026-12-22/` | | | the player's (inbox #2679 in fluffy-chipmunk), the entry busy-goose's |
+
+How often each comes in play is not as the last column has it: the player has all but the light loop without a break (inbox #2687 in azure-sparrow; the entry busy-goose).
 
 Where she puts the power out on the last night, every light goes out at once (PLAYTEST-119 16, PLAYTEST-119 17): from then on no window is lit, no television runs and no light goes on.
 The figure for the page is worked out from the first rooms' 70 pictures, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:

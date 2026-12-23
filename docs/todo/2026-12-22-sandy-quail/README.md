@@ -54,13 +54,17 @@ the "moment later" for the dog" (inbox #2693 in azure-sparrow).
   Until then it goes either way.
 
 **Context.** That a thought comes only for what is whole in the picture, ahead on her own side, is on
-`main` since pull request #2598 (the record grassy-kestrel). What is open in the game is the turn:
-day 1's lessons are one street along her doorstep's street, a bend, and three more, the dog walker
-stands after the bend, and nothing on the way tells her to turn there.
+`main` since pull request #2598 (the record grassy-kestrel). The turn has its reason in the game: she
+thinks of it on the far corner, where both sidewalks ahead are blocked (the record
+sandy-quail-tidy-lark). What is open is the dog walker, who comes down the near sidewalk of the new
+street, so whoever turns on the far corner passes him across the street.
+
+**Not decided:** whether the later corners of the two tutorial days need a reason of the same kind, and
+whether the van, the man who shouts and day 2's lessons have the same fault. The plan leaves out a
+thought to turn on day 2 and the man who shouts.
 
 **The plan** is [plan.md](plan.md), one plan made from two planners' plans; the player's answers at its
-top go before the rest of it. The first item is being built on the branch
-`feature-sandy-quail-she-crosses-then-turns-here`.
+top go before the rest of it.
 
 **The stop to look into the stroller goes.** Asked "The man with the dog, first day: should he keep
 walking toward her instead of stopping for three and a half seconds to look into the stroller? My pick:
@@ -75,5 +79,4 @@ park he stops to look at the pram") and comes out with the walker's item.
 standing and looking, is dropped by those words. Where and when he is sent is settled here.
 
 **Items.**
-1. [the-thought-to-turn-past-the-crossing.md](the-thought-to-turn-past-the-crossing.md)
-2. [where-the-dog-walker-is-met.md](where-the-dog-walker-is-met.md)
+1. [where-the-dog-walker-is-met.md](where-the-dog-walker-is-met.md)

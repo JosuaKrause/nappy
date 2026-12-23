@@ -42,11 +42,9 @@ extends Node2D
 ## street")*. So the first point is the first cell's own centre and nothing is invented before it:
 ## every segment of a drawn route is either a cell-to-cell step of the tree or the calm connector.
 ##
-## **The last point is a real tile, because it is a single, unambiguous one**: a calm tile
-## immediately across the border from the route's own last cell. `RouteTree` stores a route only
-## as far as the *access* cell just outside the calm area (`RouteTree._access_nodes()` builds the
-## calm side that way), so the one calm tile actually inside the area is found here rather than
-## read out of the tree, and it is always that cell's direct neighbour.
+## **The last point is a real tile, because it is a single, unambiguous one**: the tile of the calm
+## area she steps onto from the route's own last cell, which is the cell just outside it. The area's
+## edge says which (`CalmEdge.tile_inside_from()`).
 
 ## The same purple `TelemetryMap` already draws the day's corridor in on the dusk map, so the live
 ## overlay and the dusk picture agree on what "the corridor" looks like rather than inventing a
@@ -91,12 +89,8 @@ func _build_routes(tree: RouteTree) -> Array[PackedVector2Array]:
 	var found: Array[PackedVector2Array] = []
 	if not tree or not _map:
 		return found
-	var areas := ClosurePlanner.calm_areas(_map)
-	var area_by_block := {}
-	for area in areas:
-		area_by_block[area.block] = area
 	for branch in tree.branches():
-		var area: ClosurePlanner.CalmArea = area_by_block.get(branch.area)
+		var edge := _map.calm_edge(branch.area)
 		for route: Array in branch.routes:
 			if route.is_empty():
 				continue
@@ -105,43 +99,8 @@ func _build_routes(tree: RouteTree) -> Array[PackedVector2Array]:
 			ordered.reverse()
 			for cell: Vector2i in ordered:
 				points.append(tree.cell_centre(cell))
-			if area:
-				points.append(_map.tile_to_world(
-						_calm_endpoint_tile(ordered[ordered.size() - 1], area)))
+			var inside := edge.tile_inside_from(ordered[ordered.size() - 1])
+			if inside.x >= 0:
+				points.append(_map.tile_to_world(inside))
 			found.append(points)
 	return found
-
-## A calm tile actually inside `area`'s own rect, immediately across the border from
-## `access_cell` — the route's own last cell, which `RouteTree._access_nodes()` guarantees was
-## found by walking outward from a calm tile of this same area. This mirrors that method exactly,
-## the other way round: every tile of `access_cell`, every one of *its* four neighbours, first
-## neighbour in a **different** cell that is both inside the rect and calm ground.
-##
-## **The neighbour must leave the cell, and checking that is not optional.** `area.rect` is the
-## calm area's own *open* rect (`ClosurePlanner.calm_area_rect()`), which answers a design question
-## about which ground is calm and is never adjusted to land on a cell's boundary —
-## only a whole *block* is guaranteed cell-aligned (docs/DECISIONS.md, M69). So a corner tile of
-## `access_cell` itself can sit inside `area.rect` and read as calm ground while a sibling corner of
-## the very same cell is the real access tile outside it; without the cross-cell check this method
-## found that corner and answered a point 0.71 tiles from the cell's own centre — still on
-## `access_cell`, not across the border it was supposed to cross.
-##
-## Measured over 6 seeds x 4 days (301 routes), this always finds one on the first neighbour cell
-## it tries; the rect-clamp below is an unreached fallback kept rather than trusted, the same
-## reasoning `RouteTree._adopt()`'s own bounded walk gives for a case its author also expects never
-## to fire.
-func _calm_endpoint_tile(access_cell: Vector2i, area: ClosurePlanner.CalmArea) -> Vector2i:
-	var offsets: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
-	var cells := _map.route_cells()
-	var cell_rect := cells.rect_of(access_cell)
-	for tile in _map.rect_tiles(cell_rect):
-		for offset in offsets:
-			var neighbour := tile + offset
-			if cells.cell_of(neighbour) == access_cell:
-				continue
-			if area.rect.has_point(neighbour) and Tile.is_calm(_map.tile_at(neighbour)):
-				return neighbour
-	var centre := cell_rect.get_center()
-	return area.rect.position + Vector2i(
-			clampi(centre.x - area.rect.position.x, 0, maxi(area.rect.size.x - 1, 0)),
-			clampi(centre.y - area.rect.position.y, 0, maxi(area.rect.size.y - 1, 0)))
