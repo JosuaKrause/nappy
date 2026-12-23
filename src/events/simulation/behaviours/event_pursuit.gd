@@ -22,6 +22,34 @@ extends EventBehaviour
 ## **And it gives up when it is being outrun**, not when a gap has reached a size: it is faster than
 ## a walk and slower than a run by construction, so sustained running for
 ## `Tuning.PURSUIT_SHAKEN_OFF` seconds ends a chase and walking away never does.
+##
+## **It never stands running against something shut** (`_held_for`): "I saw a dog stuck behind a barrier trying to run
+## to me" (inbox #2666 in fluffy-panda). Making no ground for `LOOKS_ROUND_AFTER`, it looks for a way round
+## (`ChaseWay`) and takes one that is short and that she sees the whole of (`_is_a_short_way()`, `_she_sees()`), since
+## one that left her view and came back from another side would come at her with no warning. Once on it, it lets go only
+## where she has walked on until it is neither of the two. Where there is none it stops,
+## faces her over what is shut for a moment, and turns away (`EventInstance.Figure.is_shut_off()`). **A guard who walks
+## round buildings from the first keeps his own rule** and goes however far it is.
+
+## How long it makes no ground before it looks for a way round, in seconds.
+const LOOKS_ROUND_AFTER := 0.5
+## How long it makes no ground, at the least, before a chase with no way ends, in seconds; a sweep of a whole city that
+## finds none can take it a little further.
+const LETS_GO_AFTER := 1.0
+## The share of its step it keeps, at the least, to be making ground: a slide along a wall met nearly square-on keeps
+## only a sliver (`Navigator.reaches()`).
+const MAKES_GROUND := 0.25
+## How many times the straight way to her a way round is at the most, and how many tiles longer than it.
+const ROUND_AT_MOST_TIMES := 2.0
+const ROUND_AT_MOST_LONGER := 6
+
+## How long something shut has kept it from making any ground, in seconds; put back to zero by ground made.
+var _held_for := 0.0
+## Whether its way round is one it looked for itself once something shut had stopped it, which it takes only where that
+## is short and in her view, rather than one it has by its own rule.
+var _looked_round := false
+## Whether it is on the way round it looked for, until it has a clear line to her again.
+var _goes_round := false
 
 ## **True once a wall has held its lunge back**: she came inside its stand-off with no clear line
 ## between them, or it first noticed her already inside it, which only a wall between them can do.
@@ -128,13 +156,18 @@ func _chase(delta: float) -> void:
 	var step := minf(_pursuit.speed() * delta, range_to_her)
 	if _figure.is_telegraphing():
 		step = _close_through_the_telegraph(delta, step, range_to_her, standoff)
-	# **A guard with a way round walks round buildings toward her** (`Figure.way_round_to_her()`:
-	# the roadblock's posted guard, and day 13's task guard once set on her): where no clear line
-	# runs to her he follows the walk instead. Only the direction changes.
+	# **One with a way round walks round buildings toward her** (`Figure.way_round_to_her()`:
+	# the roadblock's posted guard, day 13's task guard once set on her, and anyone something shut has
+	# stopped who takes the way round): where no clear line runs to her he follows the walk instead. Only the direction changes.
 	var way_round: ChaseWay = _figure.way_round_to_her()
 	if way_round != null:
 		way_round.keep_fresh(_where.at(), _figure.place())
-		if step > 0.0:
+		_goes_round = _goes_round and not _figure.clear_line_to(_where.at())
+		if _goes_round and way_round.tiles_from(_figure.place()) != ChaseWay.NOT_KNOWN \
+				and not (_is_a_short_way(way_round) or _she_sees(way_round)):
+			_figure.is_shut_off()
+			return
+		if step > 0.0 and (_goes_round or not _looked_round):
 			_figure.turn_to(way_round.toward(_figure.place(), _where.at(), _figure.heading()))
 	# **Through the navigator** (`Navigator.step()`): this decides how far and which way, and the
 	# navigator is the one place that gets to say no, so a chase stops where she would. **Swept,
@@ -150,6 +183,53 @@ func _chase(delta: float) -> void:
 	_figure.step_by(moved)
 	# Ground covered, not ground gained: sliding along a wall is still moving.
 	_figure.walk_on(moved.length())
+	_let_go_of_what_is_shut(delta, step > 0.0 and moved.length() < step * MAKES_GROUND)
+
+## **Something shut stands between them**: `is_stopped`, its step kept from making ground this tick, or a lunge the
+## wall holds back with no clear line. After `LOOKS_ROUND_AFTER` it looks for a way round, which `_chase()` follows from
+## the tick it is found to be one it takes; once it is known to have none, `LETS_GO_AFTER` at the least, the chase ends. A
+## chase that is still stopped with a way in hand ends as well, so none stands there for longer; but a held lunge that has
+## a way round it would take goes on holding, which is its own rule (`_lunge_held`).
+func _let_go_of_what_is_shut(delta: float, is_stopped: bool) -> void:
+	var is_holding := _lunge_held and _figure.is_telegraphing() and not _figure.clear_line_to(_where.at())
+	if not (is_stopped or is_holding):
+		_held_for = 0.0
+		return
+	_held_for += delta
+	if _held_for < LOOKS_ROUND_AFTER:
+		return
+	var way_round: ChaseWay = _figure.way_round_to_her()
+	if way_round == null:
+		_figure.looks_for_a_way_round()
+		_looked_round = true
+		return
+	var tiles := way_round.tiles_from(_figure.place())
+	var takes_it := tiles >= 0
+	if _looked_round:
+		takes_it = _is_a_short_way(way_round) and _she_sees(way_round)
+		_goes_round = takes_it
+	if _held_for < LETS_GO_AFTER or tiles == ChaseWay.NOT_KNOWN or (is_holding and takes_it):
+		return
+	_figure.is_shut_off()
+
+## Whether there is a way round, not much longer than the way straight to her.
+func _is_a_short_way(way_round: ChaseWay) -> bool:
+	var tiles := way_round.tiles_from(_figure.place())
+	var straight := way_round.tiles_straight_from(_figure.place())
+	return tiles >= 0 and tiles <= minf(straight * ROUND_AT_MOST_TIMES, straight + ROUND_AT_MOST_LONGER)
+
+## Whether she sees the whole of the way round from where it stands, itself included; of no view told, true, as a waiting
+## charger's warning is (`EventInstance.Figure.would_stand_in_her_view()`).
+func _she_sees(way_round: ChaseWay) -> bool:
+	var view := _where.view()
+	if view == null or not view.camera_view().has_area():
+		return true
+	if not view.sees(_figure.place()):
+		return false
+	for at in way_round.way_from(_figure.place()):
+		if not view.sees(at):
+			return false
+	return true
 
 ## **It stops warning and waits again, where it stands**: she has gone back out of its warning
 ## radius. Its notice is forgotten, so the next time she comes inside the radius it notices her and
@@ -186,6 +266,8 @@ func _notice(toward: Vector2, standoff: float) -> void:
 ## task): a lunge it held back gives way to this notice, and is held again where she is already
 ## inside its stand-off.
 func was_set_on_her(her: Vector2) -> void:
+	_looked_round = false
+	_goes_round = false
 	_lunge_held = (her - _figure.place()).length() <= _figure.charge_radius()
 
 ## **Holds a held lunge's notice still for this tick while she is inside its stand-off** — see
@@ -274,10 +356,12 @@ func _close_through_the_telegraph(delta: float, step: float, range_to_her: float
 
 ## Overrides EventBehaviour.save.
 func save() -> Dictionary:
-	return {"lunge_held": _lunge_held, "outrun_for": _outrun_for, "last_range": last_range}
+	return {"lunge_held": _lunge_held, "outrun_for": _outrun_for, "last_range": last_range,
+			"held_for": _held_for}
 
 ## Overrides EventBehaviour.restore.
 func restore(state: Dictionary) -> void:
 	_lunge_held = bool(state.get("lunge_held", false))
 	_outrun_for = float(state.get("outrun_for", 0.0))
 	last_range = float(state.get("last_range", INF))
+	_held_for = float(state.get("held_for", 0.0))

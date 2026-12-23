@@ -53,8 +53,9 @@ class Day extends RefCounted:
 	## them: one `CityMap` is shared by every day of a seed and `repaint()` moves what is calm, so
 	## asking a later test to re-grow day 1 asks it against day 14's city.
 	var again: RouteTree
-	## Each calm area's edge (`CalmEdge`) by its block, made while the map was painted for this day,
-	## since `CalmEdge.of()` reads which tiles are calm and the map moves on to the next day.
+	## The edge (`CalmEdge`) of each area that is calm on this day, by its block. An edge is the same on
+	## every day, since it reads what can be walked and never what a block is; which areas are calm is
+	## the day's.
 	var edges := {}
 	## Tile -> true for every tile of an open calm area's ground and of the streets that hold a cell of its
 	## edge, taken while the map was painted for this day: what R2 keeps a route off.
