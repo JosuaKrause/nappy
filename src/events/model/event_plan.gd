@@ -6,6 +6,11 @@ extends RefCounted
 ## the director decides where, later, out of where the player turns out to walk. `is_placed()`
 ## is the question everything that reasons about geometry has to ask first.
 
+## How far past a group's spread its animals' pictures reach, in px: a squirrel sitting up is under
+## thirty px tall and wide, so half of that and some air. What a flock's ground is asked with
+## (`flock_ground()`).
+const AMBIENT_ROOM := 16.0
+
 var _def: EventDef
 ## The row the plan was made with, as its maker handed it: what `_def` is fitted from when the plan's
 ## place moves (`_fit_to_its_street()`).

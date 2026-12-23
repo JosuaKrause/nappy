@@ -751,7 +751,7 @@ func _test_an_ambient_group_answers_the_ground_it_stands_on(t: TestRunner) -> vo
 		return
 	t.check(ground[0].has_point(at + Vector2(spread, 0.0)) and ground[0].has_point(at - Vector2(0.0, spread)),
 			"it takes in the whole of the group's spread round its middle")
-	t.check(not ground[0].has_point(at + Vector2(spread + EventManager.AMBIENT_ROOM + 2.0, 0.0)),
+	t.check(not ground[0].has_point(at + Vector2(spread + EventPlan.AMBIENT_ROOM + 2.0, 0.0)),
 			"and goes no further than the animals' pictures")
 
 func _widest_field() -> float:
