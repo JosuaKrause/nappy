@@ -1,32 +1,14 @@
-extends PosterArt
-## A poster art that makes no picture: it hands back a blank one for each sheet a front asks it for,
-## so a front that draws through a recording drawer (`tests/recording_front_drawer.gd`) needs no page.
-## The drawer is told where the front hangs each sheet as it is told of every other picture, so one
-## record holds the order of everything the front drew: what lies under a sheet and what over it. A
-## helper, not a suite: the runner loads only `test_*.gd`.
+extends RefCounted
+## What a front that draws through a recording drawer (`tests/recording_front_drawer.gd`) pasted and sprayed on its
+## ground floor, read off its parts: which are tags of the resistance, and whether a tag lies over the sheet at its
+## place or beneath it. A helper, not a suite: the runner loads only `test_*.gd`.
 
-const RecordingFrontDrawer := preload("res://tests/recording_front_drawer.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
-## This script, to make one from its own static functions.
-const _Self := preload("res://tests/sheets_in_the_record.gd")
 
-## What a sheet is written in the record as.
-const SHEET := RecordingFrontDrawer.SHEET
-
-var _blank: ImageTexture
-
-func _init() -> void:
-	_blank = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
-
-## Hands `building`, watched through a recording drawer (`FrontReads`), an art of blank sheets.
-static func record_the_sheets_of(building: Building) -> void:
-	building.use_poster_art(_Self.new())
-
-## The entries of the last time `building` drew its own canvas, in order: its pictures as the
-## recording drawer holds them, and each sheet as an entry whose picture is `SHEET`. A front can be
-## drawn twice in one frame (a redraw asked for on a physics tick and another on the frame's own
+## The entries of the last time `building` drew its own canvas, in order, as the recording drawer holds them. A front
+## can be drawn twice in one frame (a redraw asked for on a physics tick and another on the frame's own
 ## process), so the last pass is read from the last time the front's first picture was painted:
-## a pass paints every wall cell once, the first one first.
+## a pass paints every part once, the first one first.
 static func drawn(building: Building) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for entry in FrontReads.look(building).drawer.shown():
@@ -48,26 +30,29 @@ static func drawn(building: Building) -> Array[Dictionary]:
 
 ## Whether `picture` is one a front sprays a tag of the resistance with.
 static func is_a_tag(picture: StringName) -> bool:
-	for layers: Array in Building.GRAFFITI_LAYERS.values():
-		if layers.has(picture):
-			return true
-	return false
+	return String(picture).get_file().begins_with("sign_")
 
-## Where the tag `building` drew in column `col` lies against its sheets: `"under"` when both its
-## paints come before every sheet, `"over"` when after, `"none"` when no tag was painted there and
-## `"no sheet"` when no sheet was drawn to tell by, else `"mixed"`. A tag's column is read off where
-## it was painted, its shift being under half a cell.
+## Whether `picture` is a sheet, whole or torn.
+static func is_a_sheet(picture: StringName) -> bool:
+	return String(picture).get_file().begins_with("poster_")
+
+## Where the tag `building` drew over tile column `col` lies against the sheet there: `"under"` when all its
+## paint comes before every sheet, `"over"` when after, `"none"` when no tag was painted there and
+## `"no sheet"` when no sheet was drawn to tell by, else `"mixed"`.
 static func tag_against_sheets(building: Building, col: int) -> String:
+	var place := INF
+	for there in building.sheet_places():
+		if there.column() == col:
+			place = there.at().x - building.columns() * Building.TILE * 0.5
 	var drawn := drawn(building)
-	var left := -building.columns() * Building.TILE * 0.5
 	var tags: Array[int] = []
 	var sheets: Array[int] = []
 	for i in drawn.size():
 		var picture: StringName = drawn[i].picture
 		var at: Vector2 = drawn[i].at
-		if picture == SHEET:
+		if is_a_sheet(picture) and absf(at.x - place) <= absf(PosterArt.UNDER_OFFSET.x):
 			sheets.append(i)
-		elif is_a_tag(picture) and roundi((at.x - left) / Building.TILE) == col:
+		elif is_a_tag(picture) and absf(at.x - place) <= GraffitiPlaces.MOST_SHIFT:
 			tags.append(i)
 	if tags.is_empty():
 		return "none"
@@ -83,7 +68,3 @@ static func tag_against_sheets(building: Building, col: int) -> String:
 static func column_of(building: Building, map: CityMap, tile: Vector2i) -> int:
 	var left := building.global_position.x - building.columns() * Building.TILE * 0.5
 	return floori((map.tile_to_world(tile).x - left) / Building.TILE)
-
-## Overrides PosterArt.texture_for.
-func texture_for(_atlas: AtlasLibrary, _kind: int, _tear: int, _neighbor_taken: bool) -> Texture2D:
-	return _blank

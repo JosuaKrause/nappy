@@ -52,6 +52,14 @@ func stand(canvas: CanvasItem, picture: String, foot: Vector2, size := Vector2.Z
 	_record(canvas, &"stand", picture, Rect2(foot - Vector2(extent.x * 0.5, extent.y), extent),
 			foot, extent, mirrored, colour)
 
+## A part of a house's front, with its ground point where its foot is.
+##
+## Overrides EventDrawer.lay.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	var at := foot + laid.at()
+	_record(canvas, &"lay", String(laid.part().picture()), Rect2(at, Vector2.ZERO), at, Vector2.ZERO, false,
+			laid.color())
+
 ## Overrides EventDrawer.paint.
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	_record(canvas, &"paint", picture, rect, rect.position, rect.size, false, colour)
@@ -214,6 +222,11 @@ static func rect_about(entry: Dictionary, instance: EventInstance) -> Rect2:
 	if canvas != null and canvas != instance:
 		rect.position += canvas.global_position - instance.global_position
 	return rect
+
+## The outline a faded picture is cut to, in `instance`'s own space (`rect_about()`).
+static func outline_about(entry: Dictionary, instance: EventInstance) -> PackedVector2Array:
+	var from: Vector2 = rect_about(entry, instance).position - (entry.rect as Rect2).position
+	return Transform2D(0.0, from) * (entry.outline as PackedVector2Array)
 
 ## `entry`'s foot in `instance`'s own space (`rect_about()`).
 static func foot_about(entry: Dictionary, instance: EventInstance) -> Vector2:

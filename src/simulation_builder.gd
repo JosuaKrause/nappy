@@ -29,8 +29,6 @@ var _timing: FrameTiming = null
 ## The bus the events, the crowd, the poster walls and the blackout report on; none, and they tell
 ## nobody.
 var _bus: _BUS = null
-## The torn posters' textures, composed once a boot and handed to every city's walls.
-var _poster_art := PosterArt.new()
 ## What the crowd is handed of the screen and of the frame record: no screen (always drawn) and
 ## the null sink until handed others.
 var _crowd_view: CrowdView = null
@@ -75,10 +73,6 @@ func use_the_mark(where: Callable) -> void:
 ## Hands the builder the bus the events, the crowd, the poster walls and the blackout report on.
 func use_bus(bus: _BUS) -> void:
 	_bus = bus
-
-## Hands the builder the torn posters' textures every city's walls draw through.
-func use_poster_art(art: PosterArt) -> void:
-	_poster_art = art
 
 ## Hands the builder the one drawn view of the screen (`DrawnView`) every live event of a world is
 ## set up with.
@@ -133,7 +127,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 
 	var posters := PosterWalls.new()
 	posters.name = "Posters"
-	posters.equip(_trace, _poster_art, _atlas)
+	posters.equip(_trace)
 	posters.use_bus(_bus)
 	simulation.add_child(posters)
 	posters.setup(buildings, map, run, streets)
@@ -175,7 +169,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	blackout.name = "Blackout"
 	blackout.use_bus(_bus)
 	simulation.add_child(blackout)
-	blackout.setup(map, buildings, signals, world.street_lamps(), events, run.resistance(),
+	blackout.setup(map, world.fronts(), signals, world.street_lamps(), events, run.resistance(),
 			_blackout_forced, dark_from_the_start)
 
 	var hints := HintWatch.new()

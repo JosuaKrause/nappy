@@ -35,7 +35,7 @@ static func _standing(graffiti: Graffiti, cells: Array[Vector2i]) -> Dictionary:
 	for tile in cells:
 		var tag := graffiti.tag_at(tile)
 		if tag != null:
-			found[tile] = "%d %s %s %.1f" % [tag.which_sign(), tag.fill(), tag.outline(), tag.shift()]
+			found[tile] = "%d %d %.1f" % [tag.which_sign(), tag.pair(), tag.shift()]
 	return found
 
 ## The resistance's part of a run with `tasks` done.
@@ -153,7 +153,7 @@ func _test_every_pair_and_every_sign_stands_on_wall_places_and_on_the_others(t: 
 		var tag := graffiti.tag_at(tile)
 		if tag != null:
 			var kind := "wall" if graffiti.keeps_bare(tile) else "other"
-			(pairs[kind] as Dictionary)["%s %s" % [tag.fill(), tag.outline()]] = true
+			(pairs[kind] as Dictionary)[tag.pair()] = true
 			(signs[kind] as Dictionary)[tag.which_sign()] = true
 	for kind: String in pairs:
 		t.check((pairs[kind] as Dictionary).size() == Palette.GRAFFITI_PAIRS.size()
