@@ -106,18 +106,24 @@ func think_again() -> bool:
 	_stop_steering()
 	return true
 
-## **Somebody comes along the main road and will pass him at `along`**: he who waits stands clear of that line until they are
-## past, nearer the curb where there is ground for it and nobody, and otherwise a step back from it.
-func make_room(along: float) -> void:
+## **Somebody comes along the main road and will pass at `along`**: he who waits, or comes to his place, stands clear of that
+## line until they are past: nearer the curb where he is on that side of it and there is ground and nobody, and otherwise
+## behind it. False where that is none of his business, and he hurries or waits as everybody does.
+func make_room(along: float) -> bool:
+	if not _is_at_it or _set_out or _keeps_line or not (_stands or _place != CurbPlaces.NONE):
+		return false
 	var theirs := _curbs.distance_to_the_curb(along, _lane.direction())
 	var rests := _rests_at()
 	if absf(theirs - rests) >= CLEAR_OF_THEM:
-		return
+		# His place is clear of them, and he is in it or comes to it on his own side of their way.
+		return _stands or rests > theirs
 	var nearer := theirs - CLEAR_OF_THEM
-	var is_free := nearer >= NEAREST and (nearer > rests or not _curbs.has_somebody_before(_curb, _place))
+	var is_free := nearer >= NEAREST and _curbs.distance_to_the_curb(_mover.position.x, _lane.direction()) < theirs \
+			and (nearer > rests or not _curbs.has_somebody_before(_curb, _place))
 	_aside_at = nearer if is_free else theirs + CLEAR_OF_THEM
 	_aside_left = MAKES_ROOM_FOR
 	_settled = false
+	return true
 
 ## Whether they turn to the road on this tick, having stood aside: they are drawn facing the way they would go.
 func turns_to_the_road() -> bool:
@@ -202,7 +208,7 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 		if _aside_left > 0.0 and _aside_at > rests and _curbs.has_somebody_behind(_curb, _place):
 			its_line = move_toward(its_line, _middle_of(street, sidewalk), PAST_THE_ONE_BEHIND)
 		_steer_to(its_line, sidewalk)
-	_stands = _stands and _aside_left > 0.0 or ahead <= rests
+	_stands = _aside_left > 0.0 or ahead <= rests
 	_goes = _way_to(_aside_at if _aside_left > 0.0 else rests, ahead) if _stands else 0.0
 	if may_steer:
 		_face_the_road()

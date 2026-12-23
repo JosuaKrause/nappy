@@ -655,9 +655,8 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 	if (offset + relative * closest).length() > CROWD_YIELD_LATERAL:
 		return
 
-	if _stands_at_the_curb() and absf(going.y) >= absf(going.x):
-		# She comes along the main road and he waits at its curb: he stands clear of her line, not a step further down it.
-		_at_the_curb.make_room(here.x + velocity.x * closest)
+	# She comes along the main road and he waits at its curb: he stands clear of her line, not a step further down it.
+	if _at_the_curb != null and absf(going.y) >= absf(going.x) and _at_the_curb.make_room(here.x + velocity.x * closest):
 		return
 	# Whichever side of her line they are on **now**, so nobody crosses in front of her to get out
 	# of the way — and so somebody already most of the way across carries on rather than reversing

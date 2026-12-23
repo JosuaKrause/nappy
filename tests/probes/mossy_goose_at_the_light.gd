@@ -6,13 +6,16 @@ extends RefCounted
 ## `LIGHT_SKIPS` is how many reds go by first; with `LIGHT_CLIPS` it goes on to as many reds after. `LIGHT` lines give the drawn frames where the clip begins, the light turns green and the clip ends.
 ## `LIGHT_DOES=walk`: she walks along the main road's sidewalk past every corner of five junctions, by the wall, in the middle
 ## and by the curb, `LIGHT_WALKS` times each, down and up in turn (`LIGHT_LINE` names one of the three and ends there), and then up to the curb of a red light and along the other way; it prints whom she walked into and how long it
-## took. `LIGHT_SEED`, `LIGHT_DAY` and `LIGHT_STREET` (which crossing street) choose the place.
+## took. She holds her line. `LIGHT_SEED`, `LIGHT_DAY` and `LIGHT_STREET` (which crossing street) choose the place.
 ##
 ##     LIGHT_DOES=walk LIGHT_SEED=4242 tools/test.sh probes/mossy_goose_at_the_light.gd
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
 const TICK := 1.0 / 30.0
+const FASTER := 6
+## How far she may be off the line she walks before she steers back to it, in px.
+const OFF_HER_LINE := 3.0
 
 var _her: Stroller
 var _bumps := 0
@@ -34,7 +37,12 @@ func run(t: TestRunner) -> void:
 		for red in _number("LIGHT_CLIPS", 1):
 			await _clip(t, city, map, at)
 	else:
+		# As many ticks as the machine makes, each as long as the game's.
+		Engine.physics_ticks_per_second *= FASTER
+		Engine.time_scale *= FASTER
 		await _walk(t, city, map, at)
+		Engine.physics_ticks_per_second /= FASTER
+		Engine.time_scale /= FASTER
 	EventBus.crowd_bumped.disconnect(counts)
 	booted.free_all()
 	seat.end()
@@ -97,6 +105,8 @@ func _walk(t: TestRunner, city: City, map: CityMap, at: Vector2i) -> void:
 			_her.reset_at(Vector2(from.position.x + off, from.position.y - 40.0 if down else to.end.y + 40.0),
 					Vector2.DOWN if down else Vector2.UP)
 			await _pass(t, 6.0)
+			# Whoever walked into her as she stood there pushed her off her line.
+			_her.reset_at(Vector2(from.position.x + off, _her.global_position.y), Vector2.DOWN if down else Vector2.UP)
 			_bumps = 0
 			var ticks := 0
 			var press := "move_down" if down else "move_up"
@@ -104,7 +114,9 @@ func _walk(t: TestRunner, city: City, map: CityMap, at: Vector2i) -> void:
 			while ticks < 2400 and (_her.global_position.y < to.end.y + 40.0 if down else _her.global_position.y > from.position.y - 40.0):
 				await t.get_tree().physics_frame
 				ticks += 1
+				_steer_to(from.position.x + off)
 			Input.action_release(press)
+			_steer_to(_her.global_position.x)
 			all.append(_bumps)
 			took += ticks
 		print("LIGHT along the main road by the %s: walked into %d, each walk %s, %.1f s in all" % [line,
@@ -130,6 +142,16 @@ func _walk(t: TestRunner, city: City, map: CityMap, at: Vector2i) -> void:
 			await _pass(t, 2.0)
 			print("LIGHT to the curb at red, %.0f px down its sidewalk: walked into %d on the way and %d standing, %.1f s" % [
 					line, there, _bumps - there, ticks * TICK])
+
+## She holds her line: everybody she walks into pushes her off it, and somebody pushed clear of a lane meets nobody in it.
+func _steer_to(line: float) -> void:
+	var off := line - _her.global_position.x
+	for side: Array in [["move_left", off < -OFF_HER_LINE], ["move_right", off > OFF_HER_LINE]]:
+		var action: String = side[0]
+		if side[1]:
+			Input.action_press(action)
+		elif Input.is_action_pressed(action):
+			Input.action_release(action)
 
 func _pass(t: TestRunner, seconds: float) -> void:
 	for tick in roundi(seconds / TICK):
