@@ -174,10 +174,7 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 			"the chalk mark", "go and look"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WALK_THROUGH_HUT,
 			EventPictures.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)), Vector2i.ZERO,
-			"the checkpoint hut (also with a post in sight)", "you may pass this door", WalkThroughHutWatcher.HUT))
-	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WALK_THROUGH_HUT,
-			EventPictures.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST)), Vector2i.ZERO,
-			"the guard at an alley's post, no hut in sight", "you may pass this door", WalkThroughHutWatcher.POST))
+			"the checkpoint hut", "you may pass this door", WalkThroughHutWatcher.HUT))
 	sections.append({"title": "Hints that are not about a thing seen", "clouds": fixed})
 	var avoid: Array[_Cloud] = []
 	for def in CatalogueRows.every():

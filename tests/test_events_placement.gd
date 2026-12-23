@@ -91,6 +91,7 @@ func run(t: TestRunner) -> void:
 	_test_a_lorry_has_a_wall_to_back_into(t)
 	_test_nothing_stands_on_the_doorstep_street(t)
 	_test_nothing_the_catalogue_places_stands_on_held_ground(t)
+	_test_whatever_stands_in_a_used_park_is_in_sight_and_leaves_her_way(t)
 	_test_no_body_closes_a_walked_sidewalk(t)
 	_test_a_spread_never_lands_on_a_corner(t)
 
@@ -1405,8 +1406,6 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
 				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
-				boundary[rect.position] = true
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 			var seals := SealPlanner.plan_day(Shipped.rows(), map,
@@ -1486,6 +1485,39 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 			"and every one of those bodies was asked whether it stands in a tree (%d)"
 			% checked_trees)
 	t.check(checked_lamps > 0, "and whether it touches a lamp's foot (%d)" % checked_lamps)
+
+## **Whatever a whole day stands in a park she has used leaves her way past the benches, and no tree hides it**: the spoilers'
+## and the units' own rows alike, with every calm area used but the last, on the two days below. The squirrels stand in no used park, and
+## the playground is the park's own.
+func _test_whatever_stands_in_a_used_park_is_in_sight_and_leaves_her_way(t: TestRunner) -> void:
+	const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
+	var map := CityGenerator.generate(812712, Lattices.game())
+	var sites := _sites_of(map)
+	var stood := {}
+	for day: int in [2, 8]:
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		map.repaint(state)
+		var used := map.calm_blocks_now()
+		used.pop_back()
+		var consumed: Array[String] = []
+		for plan in GameDawn.of(DaySpec.for_day(day), _rng(day), map).masts(sites).spent(consumed) \
+				.calm(CalmAreas.of(map, used)).on(RouteTree.for_day(map, day, null)).plan().placements():
+			var tile := map.world_to_tile(plan.placed_at()) if plan.is_placed() else Vector2i.ZERO
+			if not plan.is_placed() or map.tile_at(tile) != GameEnums.TileType.PARK or plan.row_id() == "squirrels":
+				continue
+			stood[plan.row_id()] = true
+			var park := map.park_furniture(map.lot_holding(plan.placed_at()))
+			t.check(park.hidden_behind_the_trees(plan.placed_at(), ParkGroundRule.SOMEBODY) == 0.0,
+					"day %d: no tree hides '%s' at %s" % [day, plan.row_id(), tile])
+			if not plan.row().has_a_body():
+				continue
+			for bench in park.benches():
+				for piece in BodyStance.of_plan(map, plan).pieces():
+					t.check(not piece.ground_shape().reaches_over(bench.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()),
+							"day %d: she passes the bench at %s beside '%s' at %s" % [day, bench.at(), plan.row_id(), tile])
+	t.check(stood.has("busker") and stood.has("leaf_blower") and stood.has("pigeon_flock"),
+			"the days stand their rows in the used parks (%s)" % [stood.keys()])
 
 ## Whether a piece of the ground `plan` stands on touches the foot of one of `lamps`: the foot is the
 ## 12 by 8 px its picture stands on, and a piece lies the way it is drawn lying on its street
@@ -1570,8 +1602,6 @@ func _test_no_body_closes_a_walked_sidewalk(t: TestRunner) -> void:
 			for segment in region_plan.door_segments():
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
-				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
 				boundary[rect.position] = true
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])

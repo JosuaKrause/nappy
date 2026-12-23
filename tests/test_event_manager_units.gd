@@ -11,11 +11,12 @@ extends RefCounted
 ## take-away) over the units a generated day lays out and the routes her walk is sited on, which a
 ## hand-made unit and a fake siting would not show; no city is built round the manager, but for
 ## the beat's, whose crews stand in front of the blank walls only a city's buildings give
-## (`WalkSiting` asks the poster walls for their fronts). The one case that stands on drawn streets
+## (`WalkSiting` asks the poster walls for their fronts). Two cases stand on drawn streets
 ## (`DrawnStreetMap`: her home on a block, the day's units laid over them as the dawn lays them on any
-## map) is the units along a way a task will have confirmed: it asks which units the work ahead takes,
-## which is no matter of a city's layout. It is a suite of its own because its walks take a real tick
-## each.
+## map), since what they ask is no matter of a city's layout: the units along a way a task will have
+## confirmed, which asks which units the work ahead takes, and the beat laid in a unit whose draw is
+## kept, which needs a unit of three rows far from her door, a thing only about one generated city in
+## two has. It is a suite of its own because its walks take a real tick each.
 ##
 ## **Working ahead** (`EventsAhead._work_ahead()`) is held here too, since what it must not do is
 ## change what she meets: the same day walked under four clocks (one that never spends the budget,
@@ -69,9 +70,10 @@ func run(t: TestRunner) -> void:
 		var needs_the_walls := test == _test_a_beat_her_walk_lays_stands_in_a_unit_before_it_draws \
 				or test == _test_working_ahead_changes_nothing_she_can_meet
 		_lines.clear()
+		var on_drawn_streets := test == _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead \
+				or test == _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round
 		var on: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [] as Array[Vector2i],
-				[] as Array[Vector4i], HOME_BLOCK) \
-				if test == _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead else null
+				[] as Array[Vector4i], HOME_BLOCK) if on_drawn_streets else null
 		_stage = Rig.build_city_stage(t) if needs_the_walls \
 				else Rig.build_stage(t, null, on, RecordingTrace.new(_lines))
 		_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)

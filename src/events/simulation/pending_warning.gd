@@ -130,14 +130,16 @@ static func _further_tiles(map: CityMap) -> int:
 	return map.lattice().widest_street() * 2
 
 ## **How far her view can come while `row`'s badge is up alone**, in px: her running the whole of its
-## `warned_for()` (`Tuning.RUN_SPEED`), and the camera's lead ahead of her
-## (`Stroller.CAMERA_LOOK_AHEAD`, 46px) swinging from one side of her to the other as she turns,
-## twice that. The place a thing is created at moves with the camera, so every check that asks
-## whether a place holds *once the badge has run* sweeps her positions to this far: the director's
-## sitings (`EventDirector`) and the set-off watch (`SetOffWatch`). A tile for the lead, or the
-## lead on one side only, undercounts the swing.
+## `warned_for()` (`Tuning.RUN_SPEED`), and the camera's lead (`Stroller.lead_for()`) swinging from one
+## side of her to the other as she turns, on whichever axis it swings further: across the screen, or
+## from a lead down it to the longer one up it. The place a thing is created at moves with the camera,
+## so every check that asks whether a place holds *once the badge has run* sweeps her positions to
+## this far: the director's sitings (`EventDirector`) and the set-off watch (`SetOffWatch`). A tile for
+## the lead, or the lead on one side only, undercounts the swing.
 static func reach_during_the_badge(row: EventDef) -> float:
-	return Tuning.RUN_SPEED * row.warned_for() + Stroller.CAMERA_LOOK_AHEAD * 2.0
+	var across := Stroller.lead_for(Vector2.RIGHT).x * 2.0
+	var up_and_down := Stroller.lead_for(Vector2.DOWN).y - Stroller.lead_for(Vector2.UP).y
+	return Tuning.RUN_SPEED * row.warned_for() + maxf(across, up_and_down)
 
 # ------------------------------------------------------------ down her line ---
 
@@ -372,11 +374,12 @@ static func _out_of_sight_along(asked: SpawnSiting.Ask, level: Vector2, directio
 
 ## How much further off along `direction` the point just out of her sight can be once `row`'s badge has run, in px:
 ## her running that way for the whole of it, the camera's lead ahead of her swinging from where `asked`'s view has it
-## now to all of `Stroller.CAMERA_LOOK_AHEAD` that way, and a tile. What `reach_during_the_badge()` answers for any
-## way she may turn, asked for one.
+## now to all of its lead that way (`Tuning.CAMERA_LOOK_AHEAD`, or the longer `Stroller.lead_for()` up the
+## screen), and a tile. What `reach_during_the_badge()` answers for any way she may turn, asked for one.
 static func _how_far_her_view_can_come(row: EventDef, asked: SpawnSiting.Ask, direction: Vector2) -> float:
 	var lead := (asked.view.camera_view().get_center() - asked.her).dot(direction)
-	return Tuning.RUN_SPEED * row.warned_for() + maxf(Stroller.CAMERA_LOOK_AHEAD - lead, 0.0) + Tuning.TILE_SIZE
+	var furthest := maxf(Tuning.CAMERA_LOOK_AHEAD, Stroller.lead_for(direction).dot(direction))
+	return Tuning.RUN_SPEED * row.warned_for() + maxf(furthest - lead, 0.0) + Tuning.TILE_SIZE
 
 ## Where the thing is created once its badge has run, on the line down `direction` through `chosen`, the place the
 ## badge chose with her standing at `warned_at`: the first place on it from just out of her sight, level with where she

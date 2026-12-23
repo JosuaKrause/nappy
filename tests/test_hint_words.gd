@@ -25,18 +25,14 @@ func run(t: TestRunner) -> void:
 func _says_by_name(kind: HintKind.Kind) -> bool:
 	return kind == HintKind.Kind.WALK_WIDE or kind == HintKind.Kind.WALK_THROUGH_HUT
 
-## **A door she may walk through says what is true of it**: a checkpoint's hut has a hut to walk through, and an alley's
-## post is a guard alone, who lets her pass, so each place has its own line, both are listed, and a door she has no name
-## for says nothing.
+## **A door she may walk through says what is true of it**: a checkpoint's hut has a hut to walk through, its line
+## is listed, and a door she has no name for says nothing.
 func _test_each_door_she_may_walk_through_has_its_own_line(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var through := HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT)
 	var hut := words.line_for(through, Vector2i.ZERO, &"", WalkThroughHutWatcher.HUT)
-	var post := words.line_for(through, Vector2i.ZERO, &"", WalkThroughHutWatcher.POST)
-	t.check(hut != "" and post != "" and hut != post, "the hut and the post each say a line of their own")
-	t.check(hut.to_lower().contains("hut") and not post.to_lower().contains("hut"),
-			"only the hut's line speaks of a hut: the post has none")
-	t.check(words.every_line().has(hut) and words.every_line().has(post), "and both are listed")
+	t.check(hut.to_lower().contains("hut"), "the hut's line speaks of a hut")
+	t.check(words.every_line().has(hut), "and it is listed")
 	t.check(words.line_for(through, Vector2i.ZERO) == "" and words.line_for(through, Vector2i.ZERO, &"", &"no_such_door") == "",
 			"a door she has no name for says nothing")
 

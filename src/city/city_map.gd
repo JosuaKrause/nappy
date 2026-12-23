@@ -102,6 +102,8 @@ var _block_plans := {}
 var _block_layouts := {}
 ## How each park asked for so far is laid out (`park_layout()`), by its block.
 var _park_layouts: Dictionary = {}
+## What stands in each park asked for so far (`park_furniture()`), by its block.
+var _park_furniture: Dictionary = {}
 ## Anchor block -> the rect of *blocks* its lot spans. Only multi-block lots appear here; a
 ## plain block's lot is itself and is not worth a dictionary entry. See `lot_blocks()`.
 var _zone_rects := {}
@@ -651,6 +653,23 @@ func park_layout(block: Vector2i) -> ParkLayout:
 				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect())
 	return _park_layouts[block]
 
+## **What stands in the park of the lot anchored at `block`**: its benches and its trees (`ParkFurniture`), worked out the first
+## time it is asked and the same object from then on. Null for a block without open ground.
+func park_furniture(block: Vector2i) -> ParkFurniture:
+	if not _park_furniture.has(block):
+		var park := park_layout(block)
+		if park == null:
+			return null
+		var open := layout_of(block).open_ground()
+		var size := lattice().block_size()
+		var swing := Rect2()
+		if layout_of(block).has_playground():
+			var frame := Vector2(AtlasTable.baked().native_size(SWING_FRAME))
+			swing = Rect2(swing_position(layout_of(block).playground_rect()) - frame * Vector2(0.5, 1.0), frame)
+		_park_furniture[block] = ParkFurniture.new(park, hash("park_furniture:%d:%d:%d" % [city_seed(), block.x, block.y]),
+				float(open.get_area()) / float(size.x * size.y), swing)
+	return _park_furniture[block]
+
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
 	return _block_layouts.keys()
@@ -896,6 +915,7 @@ func plan_of(block: Vector2i) -> BlockPlan:
 func carve_block(block: Vector2i, layout: BlockLayout) -> void:
 	_block_layouts[block] = layout
 	_park_layouts.erase(block)
+	_park_furniture.erase(block)
 
 ## Records a plaza (`_square_rects`).
 func add_square(rect: Rect2i) -> void:
@@ -1114,6 +1134,7 @@ func copy() -> CityMap:
 		twin._block_layouts[block] = (_block_layouts[block] as BlockLayout).copy()
 	# The parks' own layouts are shared: nothing writes one once it is made.
 	twin._park_layouts = _park_layouts.duplicate()
+	twin._park_furniture = _park_furniture.duplicate()
 	twin._zone_rects = _zone_rects.duplicate()
 	twin._zone_anchor = _zone_anchor.duplicate()
 	twin._absent_segments = _absent_segments.duplicate()
@@ -1510,6 +1531,13 @@ func alley_at(tile: Vector2i) -> Rect2i:
 			return rect
 	return Rect2i()
 
+## Whether `tile` is walkable ground of a through-alley: an alley from one street to another
+## (`alley_at()`), not a courtyard's archway, which is paved as an alley too, nor an alley a later
+## pass of the generation built over. The ground no route the game plans for her goes through
+## (`RouteTree`, `FinalePlanner`).
+func is_in_a_through_alley(tile: Vector2i) -> bool:
+	return tile_at(tile) == GameEnums.TileType.ALLEY and alley_at(tile).has_area()
+
 ## The `_building_rects` entry holding `tile`, or an empty rect.
 ##
 ## Overrides WorldMap.lot_at.
@@ -1673,6 +1701,9 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 				_closed_tiles[tile] = true
 
 # --------------------------------------------------------------- conversion ---
+
+## The picture the swing frame is drawn as (`Prop.SWING_FRAME`).
+const SWING_FRAME := &"props/swing_frame"
 
 ## The swing frame's own point inside `playground` — the playground's world-rect centre, 8px
 ## above its bottom edge — so a caller can point at the swing itself rather than the whole

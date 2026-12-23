@@ -41,6 +41,8 @@ var _sites: Array[MastSites.Site] = []
 var _day := 0
 var _i := 0
 var _with_route := false
+var _uses_parks := false
+var _used: Array[Vector2i] = []
 var _route: TutorialRoute = null
 var _calm: CalmAreas = null
 
@@ -53,14 +55,22 @@ var _calm: CalmAreas = null
 ## it, the dawn handed it and, on a day whose route remembers a park, that park settled in and spent
 ## first (`CityMap.set_spent_calm()`), so the lessons, the named mouth and the route's seals stand as
 ## they do in play. Without it the day is planned as the baseline probes plan it, with none.
+##
+## **`uses_parks`** has every second calm area of the day settled in and spent already (`used()`), so the spoilers and the
+## units stand things in them, as they do late in an act.
 static func prepared(day: int, i: int, tag: String, parent: Node,
-		with_route := false) -> PlacementProbeDay:
+		with_route := false, uses_parks := false) -> PlacementProbeDay:
 	var the_day := PlacementProbeDay.new()
 	the_day._day = day
 	the_day._i = i
 	the_day._with_route = with_route
+	the_day._uses_parks = uses_parks
 	the_day._prepare(tag, parent)
 	return the_day
+
+## The calm areas she has settled in, in the map's order (`uses_parks`).
+func used() -> Array[Vector2i]:
+	return _used
 
 ## The route tree the day was planned on.
 func tree() -> RouteTree:
@@ -85,6 +95,12 @@ func _prepare(tag: String, parent: Node) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), _day)
 	map.repaint(state)
+	if _uses_parks:
+		var calm := map.calm_blocks_now()
+		for number in range(0, calm.size(), 2):
+			_used.append(calm[number])
+		map.set_spent_calm(_used)
+		map.repaint(state)
 	_tree = RouteTree.for_day(map, _day, _route)
 	# The day's own closures, holds, region wall and seals, planned as the game plans them
 	# (`City.start_day()`, `DayPlanner._plan_a_day()`), so the seals and the wall's bodies
@@ -112,13 +128,13 @@ func _prepare(tag: String, parent: Node) -> void:
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
-		boundary[rect.position] = true
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
 			boundary, map.held_streets(), _route)
-	if _route != null and not first_parks.is_empty():
+	if _uses_parks:
+		_calm = CalmAreas.of(map, _used, _day, ResistanceDirector.target_ground(map, _day, region_plan))
+	elif _route != null and not first_parks.is_empty():
 		_calm = CalmAreas.of(map, first_parks, _day,
 				ResistanceDirector.target_ground(map, _day, region_plan))
 	for seal in _seals:

@@ -40,12 +40,13 @@ func _measure(seeds: Array, sizes: Dictionary) -> void:
 			for way in park.paths().runs():
 				_count(counts, "%s ways" % kind)
 				_count(counts, "%s ways that swing" % kind, way.curves())
-			var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
-			_count(counts, "%s trees" % kind, trees.size())
-			var benches := 0
-			for somebody in ParkPeople.placed(map, block, layout, ParkPeople.pictures_round(map, layout, trees)):
+			var things := map.park_furniture(block)
+			_count(counts, "%s trees" % kind, things.trees().size())
+			_count(counts, "%s benches" % kind, things.benches().size())
+			var benches := things.benches().size()
+			var none: Array[Rect2] = []
+			for somebody in ParkPeople.placed(map, block, layout, none):
 				_count(counts, "%s %s" % [kind, ParkPeople.Pose.find_key(somebody.pose())])
-				benches += int(somebody.pose() == ParkPeople.Pose.SITTING)
 			_count(counts, "%s with no bench" % kind, int(benches == 0))
 	counts.sort()
 	print("PARKS %s %s: %d, mean %.2f ms, worst %.2f ms, without %d: %s" % [seeds, sizes, parks, spent / 1000.0 / parks,

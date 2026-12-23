@@ -183,7 +183,7 @@ var _nearby: NearbyPlans = null
 ## The box round each of the walk's plans, for a director with no siting (a rig's walk): the siting's own
 ## where there is one (`_plan_boxes()`), so the day holds one reading of the plans' boxes.
 var _own_boxes := PlanBoxes.new()
-## Where today's region-door bodies stand — a hut, a boom or an alley post. Read off the day's own
+## Where today's region-door bodies stand — a hut or a boom. Read off the day's own
 ## plan in `start_day()` below, so the director needs no second channel to the region plan, and
 ## used by `due()` to refuse a siting whose path would run through a door's own clear ground. Empty
 ## on every day before `Tuning.REGION_WALL_FIRST_DAY`.
@@ -285,8 +285,8 @@ func start_day(day: int, walk: WalkEvents,
 	for plan in walk.plans():
 		# A door body is read off the same list, so "where do today's doors stand" is answered once,
 		# by the plan (`EventPlan.is_door()`), rather than by a second wire from the region planner to
-		# here. The huts and posts are the bodies that inspect her and the boom is the one that does
-		# not; all three keep their clear ground.
+		# here. The huts are the bodies that inspect her and the boom is the one that does
+		# not; all of them keep their clear ground.
 		if plan.is_door() and plan.is_placed():
 			_doors.append(plan.placed_at())
 		# A place the day planned and left unsited, read off the same list for the same reason.

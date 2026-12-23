@@ -193,8 +193,6 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
-		boundary[rect.position] = true
 	# **Planned before `build_day`.** `SealPlanner.plan_day` is a pure function of the map, the day,
 	# `tree` and its own RNG stream (`world.run().calendar().day_rng(day, "seals")`, never shared
 	# with the catalogue's), so planning it first changes which seals a day gets not at all —
@@ -254,11 +252,6 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	dawn.use_the_roadblock_row(beside)
 	# The tutorial route, on a day whose spec walks one: the lessons stand on it at dawn.
 	dawn.use_the_tutorial_route(streets.tutorial_route())
-	# On the day that opens on a shot, the shot's park's people stand clear of its squirrels (`DayDirector`), so the
-	# dawn is told where a bench could stand there and stands the group where one is left (`DawnAmbient`).
-	var tutorial := streets.tutorial_route()
-	if spec.opens_on_a_shot() and tutorial != null:
-		dawn.use_the_shot_parks_benches(_bench_room(city_map, tutorial.park_block()))
 	EventScheduler.build_day(dawn)
 	var placements := dawn.events().placements()
 	placements.append_array(seals)
@@ -267,8 +260,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# wants to know where the wall stands reads `region_plan.wall_plans()` directly rather than
 	# filtering it back out of the whole day's plan.
 	placements.append_array(region_plan.wall_plans())
-	# The door structure — a hut on each pavement and a gate over the road at a street door, a
-	# guard at each mouth of an alley door. Same reasoning as `wall_plans()` just above: kept as
+	# The door structure — a hut on each pavement and a gate over the road. Same reasoning as `wall_plans()` just above: kept as
 	# its own list on `region_plan` and appended here rather than merged into `SealPlanner`'s, so
 	# `region_plan.door_plans()` stays the one place that answers "where do today's doors stand"
 	# without filtering.
@@ -284,16 +276,6 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	result.use_ground(dawn.ground())
 	result.use_unit_draw(dawn.unit_draw())
 	return result
-
-## The ground each bench that could stand in the park on `block` keeps to itself (`ParkPeople.bench_room()`), with the
-## trees and the swing the city stands there (`City._dress_block()`).
-static func _bench_room(map: CityMap, block: Vector2i) -> Array[Rect2]:
-	var layout := map.layout_of(block)
-	var none: Array[Rect2] = []
-	if layout == null:
-		return none
-	var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
-	return ParkPeople.bench_room(map, block, layout, ParkPeople.pictures_round(map, layout, trees))
 
 ## **The day's calm areas as the map stands now**, with the areas she settled in this act
 ## (`CalmAreas.of()`): what a scene recipe's walk, planned by hand rather than here, is sited

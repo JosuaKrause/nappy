@@ -43,8 +43,9 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	t.add_child(city)
 	RunCity.build(city, run, CityGenerator.generate(90210, Lattices.game()))
 
-	# Day 2: no tutorial route is handed to the city (day 1's is the suite's other case).
-	var day := 2
+	# Day 5: no tutorial route is handed to the city (day 1's is the suite's other case), and this
+	# city's tree walks a street there only partway, the case check 2 below is about.
+	var day := 5
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), day)
 	var rng := RandomNumberGenerator.new()
@@ -149,8 +150,8 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	t.check(on_tree_segments > 0, "the sweep found on-tree streets to check (%d)" % on_tree_segments)
 	t.check(off_tree_segments > 0, "the sweep found off-tree streets to check (%d)" % off_tree_segments)
 
-	# 2. A route that only walks part of a segment -- leaving it through an alley or a park, or
-	# ending at a calm area partway along -- still tints the whole thing. Found independently of
+	# 2. A route that only walks part of a segment -- leaving it over a square, or ending at a calm
+	# area partway along -- still tints the whole thing. Found independently of
 	# `Corridor.depth()`: `RouteTree.branches_on(tile)` is non-empty on the exact cells a route
 	# walks, so a segment where it is non-empty on some of the segment's kerb tiles and empty on
 	# others (neither zero nor a whole pavement's worth) is a genuine partial run, and it still has

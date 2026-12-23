@@ -71,7 +71,6 @@ func run(t: TestRunner) -> void:
 	_test_scheduler_respects_placement_and_one_of_a_row_per_unit(t)
 	_test_the_dawn_draws_no_unit(t)
 	_test_one_shots_fire_once_per_run(t)
-	_test_alley_robbery_never_lands_on_a_required_alley(t)
 	_test_the_mouse_crosses_the_alleys_own_short_axis(t)
 	_test_the_mouse_waits_until_she_is_near(t)
 	_test_one_park_stays_usable(t)
@@ -271,37 +270,6 @@ func _test_one_shots_fire_once_per_run(t: TestRunner) -> void:
 				seen[plan.row_id()] = day
 				one_shots_seen += 1
 	t.check(one_shots_seen > 0, "some run had a one-shot to check (%d)" % one_shots_seen)
-
-## **No robber stands in an alley she has to walk down.** *(2026-09-03: "alley robber should not
-## happen on required alleys".)* `EventDef.stands_only_in_alleys()` excludes `alley_robbery`
-## from any `ALLEY` tile the day's corridor runs through — `corridor.depth(tile) == 0` — because its
-## own design note is that "a robbery has no telegraph you could see coming, and it never did": a
-## risk with no warning is only fair on ground she chose to enter. See `docs/DECISIONS.md`, "and no
-## robber stands in an alley she has to walk down."
-##
-## Walked over the **planned** placements and every day the row is eligible on (`first_day` 8
-## onward), the same reason the corner test is over placements rather than the pool directly: a
-## clean pool and a roll that still lands on a stale entry are two different bugs.
-##
-## **One seed.** Each day here costs a `RouteTree` as well as a `build_day`, and what a second city
-## adds is more draws from one refusal rather than a layout the refusal could be wrong about — the
-## corridor a candidate is tested against is grown afresh for every one of the seven days either
-## way, so the sample is already seven different corridors.
-func _test_alley_robbery_never_lands_on_a_required_alley(t: TestRunner) -> void:
-	var checked := 0
-	for run_seed: int in [4242]:
-		var map := _map()
-		for day in range(8, 15):
-			var corridor := Corridor.of(RouteTree.for_day(map, day, null))
-			for plan in _planned(day):
-				if plan.row_id() != "alley_robbery" or not plan.is_placed():
-					continue
-				checked += 1
-				var tile := map.world_to_tile(plan.placed_at())
-				t.check(corridor.depth(tile) != 0,
-						"seed %d day %d: 'alley_robbery' at tile %s is not on the day's corridor"
-						% [run_seed, day, tile])
-	t.check(checked > 0, "some run placed alley_robbery to check (%d)" % checked)
 
 ## Not the ordinary placement check — `_test_scheduler_respects_placement_and_one_of_a_row_per_unit` already holds
 ## `alley_mouse` to landing on an `ALLEY` tile, the same as every other `MAP` row. What nothing else

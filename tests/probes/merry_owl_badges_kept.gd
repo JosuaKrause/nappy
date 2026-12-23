@@ -16,7 +16,7 @@ extends RefCounted
 ## seed 1147869818, the one the finding names; the others are `MERRY_OWL_FROM` onwards of a fixed
 ## stream. Each city stands one day, day 1 for the finding's and days 1 to 14 in turn for the rest.
 ##
-## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Stroller.CAMERA_LOOK_AHEAD` the way she
+## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Tuning.CAMERA_LOOK_AHEAD` the way she
 ## walks, with the margin a walking camera's drawing can stand off it. Her own camera answers nothing here, since the
 ## walk moves her by hand.
 ##
@@ -104,7 +104,7 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, way: Vector2,
 	var seconds := OS.get_environment("MERRY_OWL_SECONDS")
 	for tick in int((SECONDS if seconds == "" else float(seconds)) / STEP):
 		her.global_position += her.velocity * STEP
-		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
 		var before := events.instances().duplicate()
 		events._physics_process(STEP)
 		for warning in events.pending_warnings():
@@ -205,9 +205,9 @@ func _ask(map: CityMap, day: int, city_seed: int, counts: Dictionary) -> void:
 					or not navigator.clear_line(her, there, she_walks):
 				continue
 			counts["arrivals"] += 1
-			# The camera leads her up to `Stroller.CAMERA_LOOK_AHEAD` the way she goes.
+			# The camera leads her up to `Tuning.CAMERA_LOOK_AHEAD` the way she goes.
 			var led := there + Vector2.from_angle(later.randf_range(0.0, TAU)) * later.randf() \
-					* Stroller.CAMERA_LOOK_AHEAD
+					* Tuning.CAMERA_LOOK_AHEAD
 			var wrong := _comes(map, navigator, cyclist, there, direction, VisibleView.around(led, null), her)
 			if wrong != "" and prints:
 				print("MO WRONG %s: her %s led %s down %s place %s of map %s" % [wrong, there, led, direction,

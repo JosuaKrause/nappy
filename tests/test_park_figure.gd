@@ -104,7 +104,7 @@ func _test_what_stays_when_they_have_gone(t: TestRunner, kind: ParkPeople.Pose) 
 	await t.get_tree().process_frame
 	var left := atlas.pictures_asked().map(func(name: StringName) -> String: return String(name).get_file())
 	var stays := {
-		ParkPeople.Pose.SITTING: ["park_bench", "park_bench"],
+		ParkPeople.Pose.SITTING: ["bench_south", "bench_south"],
 		ParkPeople.Pose.STANDING: [],
 		ParkPeople.Pose.CHILD: ["child_south_digs_left", "park_child_south_digs_left"],
 	}

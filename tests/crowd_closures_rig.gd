@@ -492,7 +492,7 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 			+ "caught it across the watched seconds (%d moved further than that)")
 			% [standing_at.size(), moved])
 
-	# Far enough that the junction is off camera (`Tuning.OUT_OF_SIGHT`, 420px) and well inside the
+	# Far enough that the junction is off camera (`Tuning.OUT_OF_SIGHT`) and well inside the
 	# crowd's own box (`CROWD_FIELD_RADIUS`, 800px), so what empties it is the pocket rule and not
 	# the field's ordinary edge. Pointed at the middle of the map so the box does not hang over the
 	# boundary.
@@ -661,7 +661,7 @@ static func _drivable_step() -> float:
 
 ## The play viewport around the field's centre — 1280x720 design pixels at the play zoom of 2, which
 ## is `Tuning.VIEW_HALF_EXTENT` of world either way. `CrowdField.centre_point()` is the camera, which is
-## what `CrowdAgent._out_of_view()` already measures against, and `Tuning.OUT_OF_SIGHT` (420px) is the
+## what `CrowdAgent._out_of_view()` already measures against, and `Tuning.OUT_OF_SIGHT` is the
 ## radius outside this box's own far corner (367px) — so a legal recycle is always outside it.
 func _on_screen(at: Vector2, focus: Vector2) -> bool:
 	var offset := at - focus

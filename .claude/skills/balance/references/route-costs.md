@@ -15,7 +15,7 @@ around.
 **Two short lists hold every row that is allowed to be free, and both are in
 `tests/test_events_costs.gd`.** The **scenery** (`_SCENERY`: `burnt_shell`, `poster_crew`,
 `poster_crew_square`) is there so a street looks different rather than costs something. The
-**detainers** (`_PRICED_BY_THEIR_CAPTURE`: `chatting_mother`, `checkpoint_hut`, `checkpoint_post`)
+**detainers** (`_PRICED_BY_THEIR_CAPTURE`: `chatting_mother`, `checkpoint_hut`)
 are priced somewhere else entirely: their cost is `CHAT_EXCITEMENT` charged over the hold, so a
 field sized to clear the walking decay as well would charge the same body twice, and the test holds
 them to charging their capture instead. A **third** free row has to be a decision somebody takes

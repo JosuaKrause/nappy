@@ -10,7 +10,7 @@ extends RefCounted
 ## day at her walking pace, north first and turning round at the map's edges, and steps to the nearest open tile beside
 ## her line past what stands on it, as a player would.
 ##
-## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Stroller.CAMERA_LOOK_AHEAD` the way she
+## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Tuning.CAMERA_LOOK_AHEAD` the way she
 ## walks, with the margin a walking camera's drawing can stand off it. Her own camera answers nothing here, since the
 ## walk moves her by hand.
 ##
@@ -83,7 +83,7 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, 
 			way = Vector2.UP
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position = _open_beside(map, Vector2(start.x, her.global_position.y + way.y * Tuning.WALK_SPEED * STEP))
-		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
 		var before := {}
 		for instance in events.instances():
 			before[instance.get_instance_id()] = true

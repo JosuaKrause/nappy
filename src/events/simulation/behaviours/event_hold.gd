@@ -1,7 +1,7 @@
 class_name EventHold
 extends EventBehaviour
 ## **A conversation, or a door's hold**: a row with a `HoldSpec` takes her controls for that long,
-## once for `chatting_mother` and every time she walks in again for a door's hut or post
+## once for `chatting_mother` and every time she walks in again for a door's hut
 ## (`HoldSpec.detains_again()`). `CheckpointController` decides *when* — it holds the player, whom it
 ## detains, hides and lets out — and this is the clock of *what happens once it has*.
 

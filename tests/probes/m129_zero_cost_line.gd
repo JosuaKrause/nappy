@@ -397,8 +397,6 @@ func _place_the_day(map: CityMap, day: int, tree: RouteTree) -> Array[EventPlan]
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
-		boundary[rect.position] = true
 
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
 			_rng(map, day, "seals"), boundary, map.held_streets())
