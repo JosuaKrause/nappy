@@ -1080,7 +1080,7 @@ func _test_a_main_road_is_kept_by_its_lights(t: TestRunner) -> void:
 	var corridors := CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x)
 	t.check(spine >= 3 and spine <= corridors - 4,
 			"the spine leaves a city on both sides of it (corridor %d of %d)" % [spine, corridors])
-	t.check(CrowdLanes.busyness_for(_city.map(), true, spine, true) == CrowdLanes.ARTERIAL_BUSYNESS,
+	t.check(CrowdLanes.busyness_for(_city.map(), true, spine, true) == CrowdLanes.ARTERIAL_CAR_BUSYNESS,
 			"and the busiest street and the main road are the same street")
 	t.check(_city.traffic_signals().is_signalled(Vector2i(spine, 3)),
 			"every junction on the spine is signalled")
@@ -2672,7 +2672,7 @@ func _test_the_arterial_is_the_busiest_street(t: TestRunner) -> void:
 	# M41 abolished the second main road everywhere except here, and the phantom held more cars
 	# than the real one. A hierarchy is only a hierarchy if there is one of the top thing.
 	for index in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.y):
-		t.check(CrowdLanes.busyness_for(_city.map(), false, index, true) < CrowdLanes.ARTERIAL_BUSYNESS,
+		t.check(CrowdLanes.busyness_for(_city.map(), false, index, true) < busiest,
 				"east-west corridor %d is an ordinary street, not a second spine" % index)
 
 ## **Nothing walks into a cul-de-sac's wall.** *(Playtest 15, finding 1: "cars and people go
