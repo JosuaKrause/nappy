@@ -276,8 +276,9 @@ block. Three is a size the city makes nowhere else.**
   one, so a lot of three or four rows has one floor and one of six has two.
 - **Every house window of a ground floor has iron bars** (inbox #2412 in woolly-hedgehog), dark or lit,
   with flowers or a cooling machine, hers, the public building's and a burnt house's too. Round a
-  machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog), of five kinds after the
-  photographs `ac-cage-*` (inbox #2631 in grassy-walrus). Tall
+  machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog), of three kinds after the
+  photographs `ac-cage-*` (inbox #2631 in grassy-walrus), in the bars of the house's other windows and no wider than its
+  opening (inbox #2658 in silky-bison). Tall
   windows, upper floors, shop windows and doors have none.
 - **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
   shop that is shut or boarded up, and on an open shop's window; never on a house window, on any

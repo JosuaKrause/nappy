@@ -1,11 +1,12 @@
 # plaid-lynx — The cages round the cooling machines · 2026-12-22
 
-**What to do.** Look at the cage sheets in `docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/`: `beside.png` (each cage beside the photograph it is after), `cages.png` (at the game's size and larger) and `fronts.png` with `fronts-large.png` (whole fronts). The houses of the game do not wear these fronts yet; once they do, walk a street and look at the ground floors.
+**What to do.** Look at the sheets in `docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/`: `beside-the-bars.png` (each cage beside a barred window of the same house, before and now), `mesh-wire.png` (the mesh with black and with gray wire) and `fronts.png` with `fronts-large.png` (whole fronts). The houses of the game do not wear these fronts yet; once they do, walk a street and look at the ground floors.
 
-**What you have said** (inbox #2658 in silky-bison): the cage with the machine at the head of the window and the white one go, the bars have to match the house's other bars, and the mesh works but may not stick out to the side. The entry bouncy-rabbit builds that, and the sheets change with it.
+**What you have said** (inbox #2658 in silky-bison): the cage with the machine at the head of the window and the white one go, the bars have to match the house's other bars, and the mesh works but may not stick out to the side. The sheets show the cages that are left, made so.
 
 **The questions left.**
 
-- **Should a machine go through the wall under a window in some columns?** About one cooled column in seven has its machines under the windows, with a grille on the first floor over the ground one.
-- **Is each of the three that stay as often as you want it?** Of the houses with cages today a third each have the box at the foot and the mesh, and about a tenth the bellied bars (the builder's pick).
-- **Do the iron hearts on the glass read, or should they go?** On dark glass they are faint. bouncy-rabbit proposes that they go with the thin bars, when the bellied cage gets the bars of the house's other windows.
+- **Is it one house now?** Each cage has the gray bars of the windows beside it, as thick and as far apart, and none shows beside its window.
+- **Should the wire of the mesh be black or gray?** Its frame is gray like the other bars. The wire is black, the builder's pick, since gray wire is lost before the glass by day, and the diamonds with it.
+- **Should a machine go through the wall under a window in some columns?** About one cooled column in seven has its machines under the windows, with a grille on the first floor over the ground one. That grille is black.
+- **Is each of the three cages as often as you want it?** Of the houses with cages, 43 in 100 each have the box at the foot and the mesh, and 14 in 100 the bellied bars.

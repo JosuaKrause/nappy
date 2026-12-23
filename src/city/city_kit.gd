@@ -57,9 +57,10 @@ enum WindowLook {
 	TALL_BURNT_UNDER_THE_LEDGE,
 }
 ## The cage a ground floor's bars are round a cooling machine: a box of bars at the window's foot under flat ones, a
-## screen of mesh with a box of it at the foot in the west, bars that belly out at the foot, a box at the window's
-## head over flat bars, and the same in white paint. Which a house has is `CoolingMachines`'.
-enum Cage { BOX, MESH, BELLY, TOP, WHITE }
+## screen of mesh with a box of it at the foot in the west, and bars that belly out at the foot. Each has the bars of
+## the house's other ground floor windows, and shows nothing beside the window's opening. Which a house has is
+## `CoolingMachines`'.
+enum Cage { BOX, MESH, BELLY }
 ## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
 ## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.
 enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT, TO_THE_ROOF }
@@ -246,7 +247,7 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
 }
 const _CAGES: Dictionary[Cage, String] = {
-	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly", Cage.TOP: "top", Cage.WHITE: "white",
+	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly",
 }
 const _STRIPS: Dictionary[Strip, String] = {
 	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice", Strip.NOTCHED: "notched",

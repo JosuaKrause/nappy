@@ -1,19 +1,22 @@
-"""Puts the windows with cooling machines beside the ones they take the place of, and on whole fronts.
+"""Puts the windows with cooling machines beside the barred windows of their house, beside the ones there were, and on
+whole fronts.
 
     uv run python sheet.py [--parts DIR] [--out DIR]
 
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
-where it has them; `before/` beside this file has the two pictures there were. It writes `cages.png`, each kind at the
-game's size and four times as large, by day and with its lamp on; `beside.png`, each cage beside a cut-out of the
-photograph it is after, from `docs/reference/`; `burnt.png`, the machines through the wall of a burnt house
-between its charred windows; and `fronts.png` with `fronts-large.png`, six houses at the game's size
-and twice as large. Nothing here is a capture of the game.
+where it has them; `before/` beside this file has the three cages as they were in black iron, and `gray-wire/` the mesh
+as `cages.py --gray-wire` renders it, which the game does not have. It writes `beside-the-bars.png`, each cage beside a
+barred window of its house, before and now, five times as large and at the game's size; `mesh-wire.png`, the mesh with
+black and with gray wire in the same way; `cages.png`, each kind at the game's size and four times as large, by day and
+with its lamp on; `beside.png`, each cage beside a cut-out of the photograph it is after, from `docs/reference/`;
+`burnt.png`, the machines through the wall of a burnt house between its charred windows; and `fronts.png` with
+`fronts-large.png`, four houses at the game's size and twice as large. Nothing here is a capture of the game.
 """
 
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 FAMILY = HERE.parents[2] / "art/illustrated/house-fronts"
@@ -21,8 +24,7 @@ PHOTOGRAPHS = HERE.parents[2] / "docs/reference"
 BAY = FLOOR = 64
 YELLOW, RED, BROWN = "c2a06a", "a45c48", "8d6b55"
 PAPER, INK, WALK = (238, 234, 226), (40, 36, 40), (164, 152, 136)
-KINDS = (("box", "box at the foot"), ("mesh", "mesh"), ("belly", "bellied bars"), ("top", "box at the head"),
-         ("white", "white"))  # fmt: skip
+KINDS = (("box", "box at the foot"), ("mesh", "mesh"), ("belly", "bellied bars"))
 
 
 class Parts:
@@ -92,11 +94,9 @@ def fronts(parts):
         return (f"door_{which}", "window_lit_lamp", "window_dark_cat")
 
     return [
-        ("box at the foot, one of the two liked most", front(parts, RED, [cooled("box"), lamp, door("green"), books, cat], [])),
-        ("mesh, the other one", front(parts, YELLOW, [lamp, cooled("mesh", "lit", ("dark", "lit")), door("black"), books], [])),
+        ("box at the foot", front(parts, RED, [cooled("box"), lamp, door("green"), books, cat], [])),
+        ("mesh", front(parts, YELLOW, [lamp, cooled("mesh", "lit", ("dark", "lit")), door("black"), books], [])),
         ("bellied bars", front(parts, BROWN, [cat, door("blue"), cooled("belly", "dark", (None, "dark")), books], [])),
-        ("box at the head", front(parts, YELLOW, [cooled("top", "lit", ("dark", None)), door("green"), lamp, books], [])),
-        ("white", front(parts, BROWN, [lamp, door("black"), books, cooled("white", "dark", ("lit", "dark"))], [])),
         ("through the wall, caged where one can reach it",
          front(parts, RED, [books, door("blue"), lamp, cat], [(2, 1, "wall_cooler_caged"), (2, 2, "wall_cooler")])),
     ]  # fmt: skip
@@ -127,13 +127,12 @@ def on_a_wall(parts, picture, color, times):
 
 
 def cages(parts):
-    before = [("before", Image.open(HERE / f"before/window_dark_cooler{end}.png").convert("RGBA")) for end in ("_bars", "")]
-    columns = [before[0], *((title, f"cooler_{kind}") for kind, title in KINDS), before[1], ("upper floor", "cooler")]
+    columns = [*((title, f"cooler_{kind}") for kind, title in KINDS), ("upper floor", "cooler")]
     pages = []
     for color, light in ((RED, "dark"), (YELLOW, "dark"), (BROWN, "lit")):
         row = []
         for title, what in columns:
-            picture = parts.picture(f"window_{light}_{what}") if isinstance(what, str) else what
+            picture = parts.picture(f"window_{light}_{what}")
             both = Image.new("RGB", (4 * BAY + 6 + BAY, 4 * 70), PAPER)
             both.paste(on_a_wall(parts, picture, color, 4).convert("RGB"), (0, 0))
             both.paste(on_a_wall(parts, picture, color, 1).convert("RGB"), (4 * BAY + 6, 0))
@@ -148,8 +147,6 @@ AFTER = (
     ("box at the foot", "box-at-the-bottom", (104, 150, 320, 590), "window_dark_cooler_box", RED),
     ("mesh", "mesh-screen", (84, 192, 356, 522), "window_dark_cooler_mesh", RED),
     ("bellied bars", "bellied-bars", (28, 96, 392, 660), "window_dark_cooler_belly", YELLOW),
-    ("box at the head", "box-at-the-top", (40, 96, 320, 600), "window_dark_cooler_top", YELLOW),
-    ("white", "white-top", (20, 72, 396, 662), "window_dark_cooler_white", BROWN),
     ("through the wall", "mesh-screen", (84, 14, 240, 122), "wall_cooler_caged", RED),
 )
 TALL = 70 * 5  # a window's piece of wall, five times as large
@@ -177,6 +174,61 @@ def beside(parts):
     return titled(cells, 2)
 
 
+def on_one_house(parts, barred, caged, color):
+    """A barred window of a house and its caged one, five times as large, and the same at the game's size."""
+    wall = tinted(parts.picture("bricks"), color).crop((0, 0, 2 * BAY, 70))
+    for bay, picture in enumerate((barred, caged)):
+        lay(wall, picture, bay * BAY, 0)
+    large = wall.resize((wall.width * 5, wall.height * 5), Image.Resampling.NEAREST)
+    made = Image.new("RGB", (large.width + 8 + wall.width, large.height), PAPER)
+    made.paste(large.convert("RGB"), (0, 0))
+    made.paste(wall.convert("RGB"), (large.width + 8, 0))
+    return made
+
+
+def compared(rows, heads):
+    """Rows of (what to compare, its two pictures) under the `heads` of the two columns."""
+    font = ImageFont.load_default(size=15)
+    wide, high = rows[0][1][0].size
+    made = Image.new("RGB", (2 * wide + 48, 34 + len(rows) * (high + 40)), PAPER)
+    draw = ImageDraw.Draw(made)
+    for k, head in enumerate(heads):
+        draw.text((16 + k * (wide + 16), 10), head, fill=INK, font=font)
+    for n, (line, pair) in enumerate(rows):
+        y = 34 + n * (high + 40)
+        draw.text((16, y + 6), line, fill=INK, font=font)
+        for k, picture in enumerate(pair):
+            made.paste(picture, (16 + k * (wide + 16), y + 28))
+    return made
+
+
+def beside_the_bars(parts):
+    """Each cage beside a barred window of its house, as it was and as it is."""
+    rows = []
+    for kind, light, barred, color, line in (
+        ("box", "dark", "dark_cat", RED, "Box at the foot: the same bars at both windows? Does the box end where its window ends?"),
+        ("mesh", "lit", "lit_books", YELLOW, "Mesh: the same frame as the bars beside it? Does its box end where its window ends?"),
+        ("belly", "dark", "dark_plant", BROWN, "Bellied bars: the same bars at both windows? Is the machine seen behind them?"),
+    ):  # fmt: skip
+        name, plain = f"window_{light}_cooler_{kind}", parts.picture(f"window_{barred}_bars")
+        before = Image.open(HERE / f"before/{name}.png").convert("RGBA")
+        rows.append((line, [on_one_house(parts, plain, caged, color) for caged in (before, parts.picture(name))]))
+    return compared(rows, ("Before", "Now"))
+
+
+def wires(parts):
+    """The mesh with its wire in black, as the game has it, and in the gray of the bars."""
+    rows = []
+    for light, barred, color, line in (
+        ("dark", "dark_cat", RED, "By day: where does one still see the diamonds?"),
+        ("lit", "lit_books", YELLOW, "With the lamp on"),
+    ):
+        name, plain = f"window_{light}_cooler_mesh", parts.picture(f"window_{barred}_bars")
+        gray = Image.open(HERE / f"gray-wire/{name}.png").convert("RGBA")
+        rows.append((line, [on_one_house(parts, plain, caged, color) for caged in (parts.picture(name), gray)]))
+    return compared(rows, ("Black wire in a gray frame (the one installed)", "Gray wire in a gray frame"))
+
+
 def charred(parts):
     """A burnt house with machines through its wall, a column with its grille below and one above without, at the
     game's size and three times as large."""
@@ -201,11 +253,13 @@ def main():
     options = parser.parse_args()
     parts = Parts(options.parts)
     options.out.mkdir(parents=True, exist_ok=True)
+    beside_the_bars(parts).save(options.out / "beside-the-bars.png", optimize=True)
+    wires(parts).save(options.out / "mesh-wire.png", optimize=True)
     cages(parts).save(options.out / "cages.png", optimize=True)
     beside(parts).save(options.out / "beside.png", optimize=True)
     charred(parts).save(options.out / "burnt.png", optimize=True)
     houses = fronts(parts)
-    titled(houses, 3).save(options.out / "fronts.png", optimize=True)
+    titled(houses, 4).save(options.out / "fronts.png", optimize=True)
     titled(houses, 2, 2).save(options.out / "fronts-large.png", optimize=True)
 
 
