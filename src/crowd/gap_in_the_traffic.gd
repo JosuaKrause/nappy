@@ -66,8 +66,11 @@ func _leaves_the_way(car: CrowdAgent, from: Vector2, direction: float, pace: flo
 		comes_after += starts_in
 	if comes_after > (across + HALF_STRIP) / pace:
 		return true
-	# It is over the crosswalk before he comes to its lane: at the speed it has, with nothing on the way it would brake for.
+	# It is over the crosswalk before he comes to its lane: at the speed it has, with nothing on the way it would brake for,
+	# and its leader no nearer than it keeps to one that stops now (`CarStrategy`'s headway and its gap at a stand).
 	var clears := ahead + room
+	var rolls := lane.leader_speed()
+	rolls = minf(rolls * Tuning.CAR_HEADWAY_TIME, rolls * rolls / (2.0 * CarStrategy.CAR_ZEBRA_APPROACH_BRAKE))
 	return VehicleTouch.moves(speed) and lane.junction_hold() == INF and lane.gate_hold() == INF \
-			and lane.gap_ahead() > clears + room + lane.shape().reach() \
+			and lane.gap_ahead() + rolls - clears - Tuning.CAR_GAP_MIN >= speed * Tuning.CAR_HEADWAY_TIME \
 			and clears / speed < (across - HALF_STRIP) / pace * PASSES_WITHIN

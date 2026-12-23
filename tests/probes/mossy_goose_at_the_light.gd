@@ -5,7 +5,7 @@ extends RefCounted
 ## `LIGHT_DOES=clip`: she stands by the wall north of the crossing from the middle of a red into the green after it. The
 ## `LIGHT_SKIPS` is how many reds go by first; with `LIGHT_CLIPS` it goes on to as many reds after. `LIGHT` lines give the drawn frames where the clip begins, the light turns green and the clip ends.
 ## `LIGHT_DOES=walk`: she walks along the main road's sidewalk past every corner of five junctions, by the wall, in the middle
-## and by the curb, and then up to the curb of a red light and along the other way; it prints whom she walked into and how long it
+## and by the curb, `LIGHT_WALKS` times each, down and up in turn (`LIGHT_LINE` names one of the three and ends there), and then up to the curb of a red light and along the other way; it prints whom she walked into and how long it
 ## took. `LIGHT_SEED`, `LIGHT_DAY` and `LIGHT_STREET` (which crossing street) choose the place.
 ##
 ##     LIGHT_DOES=walk LIGHT_SEED=4242 tools/test.sh probes/mossy_goose_at_the_light.gd
@@ -82,19 +82,35 @@ func _clip(t: TestRunner, city: City, map: CityMap, at: Vector2i) -> void:
 
 func _walk(t: TestRunner, city: City, map: CityMap, at: Vector2i) -> void:
 	var sidewalk := map.lattice().streets(true).sidewalk_px()
-	for off: float in [14.0, sidewalk * 0.5, sidewalk - 16.0]:
-		var from := _box(map, at - Vector2i(0, 2))
-		var to := _box(map, at + Vector2i(0, 2))
-		_her.reset_at(Vector2(from.position.x + off, from.position.y - 40.0), Vector2.DOWN)
-		await _pass(t, 6.0)
-		_bumps = 0
-		var ticks := 0
-		Input.action_press("move_down")
-		while _her.global_position.y < to.end.y + 40.0 and ticks < 2400:
-			await t.get_tree().physics_frame
-			ticks += 1
-		Input.action_release("move_down")
-		print("LIGHT along the main road %.0f px from the wall: walked into %d, %.1f s" % [off, _bumps, ticks * TICK])
+	var from := _box(map, at - Vector2i(0, 2))
+	var to := _box(map, at + Vector2i(0, 2))
+	var lines := {"wall": 14.0, "middle": sidewalk * 0.5, "curb": sidewalk - 16.0}
+	var only := OS.get_environment("LIGHT_LINE")
+	for line: String in lines:
+		if not only.is_empty() and line != only:
+			continue
+		var off: float = lines[line]
+		var all: Array[int] = []
+		var took := 0
+		for walk in _number("LIGHT_WALKS", 1):
+			var down := walk % 2 == 0
+			_her.reset_at(Vector2(from.position.x + off, from.position.y - 40.0 if down else to.end.y + 40.0),
+					Vector2.DOWN if down else Vector2.UP)
+			await _pass(t, 6.0)
+			_bumps = 0
+			var ticks := 0
+			var press := "move_down" if down else "move_up"
+			Input.action_press(press)
+			while ticks < 2400 and (_her.global_position.y < to.end.y + 40.0 if down else _her.global_position.y > from.position.y - 40.0):
+				await t.get_tree().physics_frame
+				ticks += 1
+			Input.action_release(press)
+			all.append(_bumps)
+			took += ticks
+		print("LIGHT along the main road by the %s: walked into %d, each walk %s, %.1f s in all" % [line,
+				all.reduce(func(sum: int, one: int) -> int: return sum + one, 0), all, took * TICK])
+	if not only.is_empty():
+		return
 	var signals := city.traffic_signals()
 	var box := _box(map, at)
 	var curb := box.position.x + sidewalk

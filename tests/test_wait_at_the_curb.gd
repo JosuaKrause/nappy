@@ -13,6 +13,8 @@ const PACE := 60.0
 
 var _map: CityMap
 var _curbs: CurbPlaces
+## Whether the walker `_cross()` watched came over the road.
+var _is_over := false
 
 func run(t: TestRunner) -> void:
 	_map = StreetMap.full()
@@ -22,7 +24,10 @@ func run(t: TestRunner) -> void:
 	_test_one_who_does_not_heed_it_goes_when_no_car_comes(t)
 	_test_they_let_a_car_go_by_first(t)
 	_test_no_car_ever_meets_one_who_crosses_on_red(t)
+	_test_who_crosses_on_red_keeps_his_line(t)
+	_test_a_car_that_comes_up_to_a_slow_one_is_not_past(t)
 	_test_two_stand_apart(t)
+	_test_one_who_waits_makes_room_for_her(t)
 	_test_who_walks_along_the_main_road_goes_round_them(t)
 	_test_one_pushed_from_behind_stays_off_the_road(t)
 
@@ -48,11 +53,16 @@ func _walker(crowd: Crowd, heeds: bool, before: float, file := 0, from := 1) -> 
 	return crowd.add_recipe_actor("walker%d" % from, CrowdAgent.Kind.WALKER, _short_of_the_curb(before, file),
 			Vector2.RIGHT, PACE, _a_seed(heeds, from)).actor
 
+## Somebody come from the other side, 30 px short of the far curb, on a lane of the same sidewalk.
+func _across(crowd: Crowd, heeds: bool, file := 0, from := 1) -> CrowdAgent:
+	var at := Vector2(_short_of_the_curb(0.0).x + _curbs.road_px() + 30.0, _curbs.line(STREET, 0, file))
+	return crowd.add_recipe_actor("across%d" % from, CrowdAgent.Kind.WALKER, at, Vector2.LEFT, PACE, _a_seed(heeds, from)).actor
+
 func _car(crowd: Crowd, before: float) -> CrowdAgent:
 	var street := _map.lattice().streets(true)
 	var corridor := _map.main_road_corridor()
 	var lane := CrowdLanes.road_lane(street, 1.0)
-	return crowd.add_recipe_actor("car", CrowdAgent.Kind.CAR,
+	return crowd.add_recipe_actor("car%d" % roundi(before), CrowdAgent.Kind.CAR,
 			Vector2(CrowdLanes.lane_centre(street, corridor, lane), _curbs.line(STREET, 0, 0) - before), Vector2.DOWN, 150.0, 5).actor
 
 func _run_for(crowd: Crowd, seconds: float) -> void:
@@ -61,7 +71,7 @@ func _run_for(crowd: Crowd, seconds: float) -> void:
 
 ## How far short of the curb a walker is, less than nothing on the road.
 func _short(walker: CrowdAgent) -> float:
-	return _short_of_the_curb(0.0).x - walker.position.x
+	return _curbs.distance_to_the_curb(walker.position.x, walker.lane().direction())
 
 func _test_one_who_heeds_it_waits_for_green(t: TestRunner) -> void:
 	var lights := FakeWalkLight.new(_map)
@@ -124,6 +134,83 @@ func _test_no_car_ever_meets_one_who_crosses_on_red(t: TestRunner) -> void:
 			if absf(off.x) < 18.0:
 				nearest = minf(nearest, absf(off.y))
 		t.check(nearest > car.lane().shape().reach(), "a car %d px off does not meet them (%.0f px at the nearest)" % [before, nearest])
+		free_crowd(crowd)
+
+## Lets the crowd go on until `walker` is over the road: how much room `car` left him along its lane, and how far he left the line
+## he set out on. `slow` is a car that something ahead of it holds.
+func _cross(crowd: Crowd, walker: CrowdAgent, car: CrowdAgent, slow: CrowdAgent = null) -> Vector2:
+	var nearest := INF
+	var off_line := 0.0
+	var line := INF
+	for tick in 300:
+		if slow != null:
+			slow.lane().limit_speed_to(0.0)
+		crowd.step(STEP)
+		if _short(walker) > 0.0 or _short(walker) < -_curbs.road_px():
+			continue
+		line = walker.position.y if line == INF else line
+		off_line = maxf(off_line, absf(walker.position.y - line))
+		var off := walker.position - car.position
+		if absf(off.x) < 18.0:
+			nearest = minf(nearest, absf(off.y))
+	_is_over = _short(walker) < -_curbs.road_px()
+	return Vector2(nearest - car.lane().shape().reach(), off_line)
+
+func _test_who_crosses_on_red_keeps_his_line(t: TestRunner) -> void:
+	for before in range(-80, 400, 60):
+		# Somebody stands in his lane at the far curb.
+		var crowd := _crowd(t, FakeWalkLight.new(_map))
+		_across(crowd, true)
+		_run_for(crowd, 1.0)
+		var walker := _walker(crowd, false, 30.0)
+		var found := _cross(crowd, walker, _car(crowd, float(before)))
+		t.check(_is_over and found.y < 1.0, "he goes straight over to somebody who stands in his lane (%.1f px off his line)" % found.y)
+		t.check(found.x > 0.0, "a car %d px off does not meet him (%.0f px free)" % [before, found.x])
+		free_crowd(crowd)
+		# Somebody has the place in his lane at this curb, and he the one beside it.
+		crowd = _crowd(t, FakeWalkLight.new(_map))
+		_walker(crowd, true, 25.0)
+		_run_for(crowd, 1.0)
+		walker = _walker(crowd, false, 70.0, 0, 50)
+		found = _cross(crowd, walker, _car(crowd, float(before) + 100.0))
+		t.check(_is_over and found.y < 1.0, "nor does he go back to his lane on the road (%.1f px off his line)" % found.y)
+		t.check(found.x > 0.0, "and a car %d px off does not meet him (%.0f px free)" % [before + 100, found.x])
+		free_crowd(crowd)
+
+func _test_a_car_that_comes_up_to_a_slow_one_is_not_past(t: TestRunner) -> void:
+	# The southern crosswalk, which a car that drives down comes to out of the box: nothing holds it before that.
+	var line := _curbs.line(STREET, 1, 0)
+	var over_the_box := line - _curbs.line(STREET, 0, 0)
+	for before in range(40, 90, 5):
+		var crowd := _crowd(t, FakeWalkLight.new(_map))
+		# The car drives in the lane he comes to last, so it is past before he does unless something slows it.
+		var at := Vector2(_short_of_the_curb(0.0).x + _curbs.road_px() + 22.0, line)
+		var walker: CrowdAgent = crowd.add_recipe_actor("walker", CrowdAgent.Kind.WALKER, at, Vector2.LEFT, 72.0, _a_seed(false)).actor
+		var slow := _car(crowd, before - 165.0 - over_the_box)
+		var found := _cross(crowd, walker, _car(crowd, before - over_the_box), slow)
+		t.check(found.x > GapInTheTraffic.ROOM * 0.5, "a car %d px off that brakes for the one ahead leaves him room (%.0f px)" % [before, found.x])
+		free_crowd(crowd)
+
+func _test_one_who_waits_makes_room_for_her(t: TestRunner) -> void:
+	for off: float in [16.0, 40.0]:
+		var crowd := _crowd(t, FakeWalkLight.new(_map))
+		var waits: Array[CrowdAgent] = [_walker(crowd, true, 25.0, 0, 1), _walker(crowd, true, 55.0, 1, 50), _walker(crowd, true, 75.0, 0, 90)]
+		_run_for(crowd, 3.0)
+		var stood := waits.map(func(walker: CrowdAgent) -> Vector2: return walker.position)
+		var her := Vector2(_short_of_the_curb(off).x, waits[0].position.y - 150.0)
+		var nearest := INF
+		for tick in 100:
+			her.y += Tuning.WALK_SPEED * STEP
+			for walker in waits:
+				walker.lane().strategy().make_way_for(her, Vector2.DOWN * Tuning.WALK_SPEED)
+				nearest = minf(nearest, walker.position.distance_to(her))
+				t.check(_short(walker) > 0.0, "nobody makes room for her on the road")
+			crowd.step(STEP)
+		t.check(nearest > Crowd.BUMP_RADIUS, "she walks past them %.0f px from the curb and touches nobody (%.0f px)" % [off, nearest])
+		_run_for(crowd, 2.0)
+		for who in waits.size():
+			var is_back := waits[who].position.distance_to(stood[who] as Vector2) < WaitAtTheCurb.TOO_FAR
+			t.check(is_back and waits[who].velocity() == Vector2.ZERO, "and they stand where they stood")
 		free_crowd(crowd)
 
 func _test_two_stand_apart(t: TestRunner) -> void:

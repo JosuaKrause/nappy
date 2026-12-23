@@ -157,10 +157,22 @@ func empty() -> void:
 
 ## Whether somebody has a place at the corner in the line of `file`.
 func has_somebody_in(curb: Vector3i, file: int) -> bool:
+	return _is_taken_between(curb, file, 0, CORNER_ROWS)
+
+## Whether somebody has a place between the curb and `place`, in the same line. For `NONE`, nobody.
+func has_somebody_before(curb: Vector3i, place: int) -> bool:
+	return _is_taken_between(curb, file_of(maxi(place, 0)), 0, floori(place / 2.0))
+
+## Whether somebody has the place next behind `place` at the corner, in the same line.
+func has_somebody_behind(curb: Vector3i, place: int) -> bool:
+	var row := floori(place / 2.0)
+	return _is_taken_between(curb, file_of(place), row + 1, mini(row + 2, CORNER_ROWS))
+
+func _is_taken_between(curb: Vector3i, file: int, from_row: int, to_row: int) -> bool:
 	if not _taken.has(curb):
 		return false
 	var places := _taken[curb]
-	for row in CORNER_ROWS:
+	for row in range(from_row, to_row):
 		if places[row * 2 + file] != 0:
 			return true
 	return false

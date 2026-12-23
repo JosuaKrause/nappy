@@ -7,8 +7,8 @@ extends CrossingLight
 ## **When the walk is open is the signals' answer (`TrafficSignals.walk_is_open()`) and never worked out here**, so it
 ## cannot say anything else than the lights the cars stop at. It turns red with the side street's green, while the
 ## cars of the main road still stand for the whole amber: red means *do not set out*, and whoever set out on the green
-## has the amber to get over. **It speaks to her and is what the main road's cars keep to**: the crowd's walkers read no
-## light and go over on red too.
+## has the amber to get over. **It speaks to her, and the main road's cars and some of the crowd keep to it**
+## (`WaitAtTheCurb`): the others of the crowd go over on red, in a gap between the cars.
 ##
 ## **The lit lamp glows**: its lens, which stands out under a short hood so that it is seen from the side, is bright, with
 ## a soft light of its own color a px or two round it, over the housing and the air beside it (`LampShine`, which the

@@ -783,7 +783,8 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 
 ## Whether a walker that stands is at the main road's curb while its light for people on foot is red (`WaitAtTheCurb`).
 func _is_at_a_red_light(curbs: CurbPlaces, walker: CrowdAgent) -> bool:
-	if walker.travelling_vertically():
+	# One who waits reports that he goes nowhere; one who is stuck behind something does not.
+	if walker.travelling_vertically() or walker.velocity() != Vector2.ZERO:
 		return false
 	var ahead := curbs.distance_to_the_curb(walker.position.x, walker.lane().direction())
 	return ahead > -WaitAtTheCurb.PUSHED_OVER and ahead < curbs.reach() and curbs.is_red(walker.lane().corridor_index())

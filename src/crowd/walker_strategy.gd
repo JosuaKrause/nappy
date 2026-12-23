@@ -246,7 +246,7 @@ func begin_frame(delta: float) -> bool:
 		if _lane.is_vertical():
 			_at_the_curb.let_go()
 		else:
-			_at_the_curb.advance(_detour_left <= 0.0 and not _body_detour_held)
+			_at_the_curb.advance(delta, _detour_left <= 0.0 and not _body_detour_held, _yield_left <= 0.0)
 	if not _is_inside_a_hut():
 		return false
 	if _lane.has_left_the_field():
@@ -260,7 +260,7 @@ func begin_frame(delta: float) -> bool:
 ## Overrides LaneStrategy.paced.
 func paced(speed: float) -> float:
 	if _stands_at_the_curb():
-		return 0.0
+		return speed * _at_the_curb.goes()
 	return speed * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
 
@@ -273,7 +273,7 @@ func paced(speed: float) -> float:
 ## Overrides LaneStrategy.paced_velocity.
 func paced_velocity(moving: Vector2) -> Vector2:
 	if _stands_at_the_curb():
-		return moving if _at_the_curb.turns_to_the_road() else Vector2.ZERO
+		return moving if _at_the_curb.turns_to_the_road() else moving * _at_the_curb.goes()
 	return moving * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
 
@@ -585,9 +585,10 @@ func _is_inside_a_hut() -> bool:
 func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 	var across := away.x if _lane.is_vertical() else away.y
 	var along := away.y if _lane.is_vertical() else away.x
+	var is_over_on_red := _at_the_curb != null and _at_the_curb.is_over_on_red() and not _at_the_curb.think_again()
 	if absf(across) < absf(along) and _stands_at_the_curb():
-		# Somebody who waits for the light neither hurries over the road nor is in anybody's way by standing: they step to
-		# a side, so nobody has to push them.
+		# Somebody who waits for the light does not hurry over the road, and who comes down his own street to the curb finds
+		# him gone to a side.
 		away = _side_to_step_to(_mover.heading(), away)
 		across = away.y
 		along = 0.0
@@ -597,6 +598,9 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 		_detour_left = maxf(_detour_left, seconds)
 		return
 
+	if is_over_on_red:
+		# He keeps the pace he found the gap for.
+		return
 	# **The direction she needs is this walker's own line of travel**, so there is nothing to
 	# steer: it is crossing her path rather than sharing it. Measured, nine to eleven of every
 	# twelve contacts on a forty-second walk are with somebody **crossing**, which is why this
@@ -651,6 +655,10 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 	if (offset + relative * closest).length() > CROWD_YIELD_LATERAL:
 		return
 
+	if _stands_at_the_curb() and absf(going.y) >= absf(going.x):
+		# She comes along the main road and he waits at its curb: he stands clear of her line, not a step further down it.
+		_at_the_curb.make_room(here.x + velocity.x * closest)
+		return
 	# Whichever side of her line they are on **now**, so nobody crosses in front of her to get out
 	# of the way — and so somebody already most of the way across carries on rather than reversing
 	# into her. `step_aside()` reads that as a sidestep or as hurrying-or-waiting
@@ -1089,6 +1097,8 @@ func _body_scan_tiles() -> int:
 ## on. Ties go to `_lane` for the same reason — that is what makes "and steps back after" happen at
 ## all rather than leaving a walker one lane over for the rest of the street.
 func _step_around_a_body(here: Vector2i) -> void:
+	if _at_the_curb != null and _at_the_curb.keeps_his_line():
+		return
 	var past_a_curb := _curbs != null and _lane.is_vertical() and _curbs.is_the_main_road(_lane.corridor_index())
 	if not _map.has_solid_bodies() and not past_a_curb:
 		_stop_going_round_a_body()
