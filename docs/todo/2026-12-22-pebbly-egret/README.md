@@ -47,13 +47,22 @@ the police car, and A for the fire truck too, of which these words say nothing, 
 the doors to be consistent ("We should be consistent there"); they are told so, and it is open to
 their overturn.
 
+**Of the riot van's two men, and when the door shuts**, of a clip in which the first stands there,
+walks aside, and the second follows 0.4 seconds later while the door is still open, direct quote:
+"the first policeman appearing then slowly moving over doesn't look right. can they both appear at
+the same time?" and "also the door should close before they start running" (inbox #2659 in
+silky-bison).
+
 **Read as:**
 - "cats" is a typing slip for cars.
 - One rule for every vehicle that lets somebody out or takes somebody in, the fire truck, the
   police car, the riot van and the unmarked van among them.
 - Where the side they use is in view, the door opens first, the person is there at full size from
-  one picture to the next, with no growing and no fading, and the door shuts behind them. Getting
-  back in works the same way.
+  one picture to the next, with no growing and no fading, the door shuts behind them, and only then
+  do they run or walk off. Getting back in works the same way.
+- Two who get out of one door are there in the same picture, side by side, and neither steps aside
+  for the other. That the shut door before the run holds for every vehicle, and not for the riot van
+  alone, is read from "We should be consistent there".
 - A hinged door (the fire truck, the police car) is only shut and open, with no picture between:
   for the police car by their words, for the fire truck as said above.
 - A sliding door (the riot van, the unmarked van) keeps its slide, and is faster. How fast is not
@@ -84,7 +93,7 @@ their overturn.
 **Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people; a
 sliding door at 0.15 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
 after the door opens; the vans' back doors in place of the sliding one on a street running up,
-where the side is seen edge on; the second of the riot van's two men 0.4 seconds behind the first; one rule kept as data for
+where the side is seen edge on; one rule kept as data for
 every vehicle (which door, its pictures, how long it takes, where the person stands), which each
 vehicle's install into the game asks; that the game changes with those installs and not before; and
 that she never gets less notice than today, and may get more where a door takes time. The plainer
