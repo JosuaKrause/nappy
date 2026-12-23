@@ -27,7 +27,7 @@ const _SIZES: Dictionary[StringName, Vector3] = {
 	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.7, 33.0),
 }
 
-static var _made: Dictionary[StringName, VehicleFootprint] = {}
+static var _made := _make_all()
 
 ## Half the length and half the width of what is not rounded, on the ground, and the rounding round it.
 var _core: Vector2
@@ -43,11 +43,15 @@ func _init(core: Vector2, rounding: float, high: float, ground: UnshortenedGroun
 
 ## The footprint of the vehicle named `vehicle`, a name of the table.
 static func of(vehicle: StringName) -> VehicleFootprint:
-	if not _made.has(vehicle):
-		var size := _SIZES[vehicle]
-		_made[vehicle] = VehicleFootprint.new(Vector2(size.x, size.y) * 0.5, 0.0, size.z,
-				UnshortenedGround.new(Tuning.PICTURES_UP_THE_SCREEN))
 	return _made[vehicle]
+
+static func _make_all() -> Dictionary[StringName, VehicleFootprint]:
+	var made: Dictionary[StringName, VehicleFootprint] = {}
+	for vehicle: StringName in _SIZES:
+		var size := _SIZES[vehicle]
+		made[vehicle] = VehicleFootprint.new(Vector2(size.x, size.y) * 0.5, 0.0, size.z,
+				UnshortenedGround.new(Tuning.PICTURES_UP_THE_SCREEN))
+	return made
 
 ## The footprint of a vehicle that is still drawn at a size of its own, `shape` at every heading.
 static func drawn_at(shape: GroundShape) -> VehicleFootprint:
