@@ -21,3 +21,28 @@
 **Not here.** A route that ends in a courtyard partway along a street is another case, settled on trial by breezy-dolphin (the yellow ends at a courtyard's archway).
 
 ## Measured
+
+Over 20 cities and 14 days (`tests/probes/lilac_raven_figures.gd`, run on this tree and on the same tree without the change, commit `567520371aca3c322070148c399f27ac865ffef7`; cities 4400 and every 31st after it for six, 5150 and every 13th for eight, 71717 and every 91st for six). Before, a route ran through an alley on 215 of the 280 city-days.
+
+| | before | now |
+|---|---|---|
+| routes a day | 9.98 | 9.96 |
+| calm areas with a route a day | 5.92 | 5.92 |
+| calm areas with two routes a day | 4.06 | 4.04 |
+| length of a route, px, days 1 to 8 | 7407 | 7857 |
+| length of a route, px, days 9 to 14 | 7370 | 7046 |
+| shortest walk from her door to a calm area on the day's open ground, px | 3216 | 3223 |
+| city-days with fewer than two calm areas routed | 0 | 0 |
+| city-days with no calm area of two routes | 4 | 3 |
+| calm areas that cannot be walked to | 0 | 0 |
+| closures a day | 2.86 | 2.86 |
+| walled alleys a day, days 9 to 14 | 1.81 | 2.00 |
+| alley doors, all days together | 23 | 0 |
+| seals a day | 260.1 | 259.9 |
+| planning the day (tree, region, closures, seals), mean ms | 916 | 945 |
+
+The planning times are from one machine under load and say only that the change costs no time worth naming.
+
+**Robbers and mice.** Over 18 cities and 14 days (`tests/probes/placement_rows.gd`, the same two trees): the alley robber stands 1.37 times a day where it stood 1.29 (days 9 to 14: 2.20 for 2.06), the mouse 4.19 for 3.74 (days 9 to 14: 4.41 for 4.28). Both stay within the day's counts.
+
+Maps of three days before and now: `docs/evidence/lilac-raven-routes-keep-out-of-alleys-2026-12-23/`.
