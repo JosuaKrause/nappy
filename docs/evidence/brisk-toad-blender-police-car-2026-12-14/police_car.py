@@ -71,14 +71,13 @@ PAINT, NAVY, BAR, BLUE, RED, SILL = "d8dde4", "3a4a66", "2b2d36", "4a7fc4", "c45
 # The lenses of the lamps, dark and shining: the glass and the light in its middle, which a dark lens has as the glint of
 # the sky.
 LENSES = {
-    "red": (("b5202c", "e58a86"), ("ff4a34", "fff0dc")),
-    "white": (("b4b1a6", "dcdad0"), ("fff3c0", "ffffff")),
-    "blue": (("b4b1a6", "dcdad0"), ("5aa6ff", "f0f8ff")),
+    "red": (("a01c28", "d0645f"), ("ff4a34", "fff0dc")),
+    "white": (("a5a298", "cbc8bd"), ("fff3c0", "ffffff")),
+    "blue": (("a5a298", "cbc8bd"), ("4a9cff", "f0f8ff")),
 }
-# The glass of the bar's five lamps, from the car's left end of the caret to its right, the third at the tip: one color,
-# or two, of which the first is the half that lies toward the end of the arm. By turns red and clear, as the seven of the
-# photographed bar are.
-BAR_LAMPS = (("white",), ("red", "white"), ("red",), ("red", "white"), ("white",))
+# The glass of the bar's five lamps while they are dark, from the car's left end of the caret to its right, the third at
+# the tip: clear and red by turns, as the seven of the photographed bar are.
+BAR_LAMPS = ("white", "red", "white", "red", "white")
 # The lamps that are on, from the environment, so that every script that builds the car from this one can render it so:
 # `1:blue` is the first of the bar shining blue, and there are `grille_left` and `grille_right`. The car's own pictures
 # have none on, and the ones that shine are laid over them (`lilac-lemur-flashing-lights-2026-12-22`).
@@ -117,53 +116,46 @@ def lens(name, colour, spot, half, up, root, corner=0.35, on=False):
         flat_ring = car.plan(long - x_in, x_in - long, wide - y_in, around, z + up * share)
         return [(px + x, py + y, pz) for px, py, pz in flat_ring]
 
-    unlined(car.loft(name, [ring(0.0, 0.0), ring(0.88, 0.26), ring(1.0, 0.36)], car.material(name, glass, flat=on), root))
+    unlined(car.loft(name, [ring(0.0, 0.0), ring(0.88, 0.2), ring(1.0, 0.3)], car.material(name, glass, flat=on), root))
     middle = 0.44 if on else 0.62
     rings = [ring(1.0, middle), ring(1.03, middle)]
     unlined(car.loft(f"{name}_light", rings, car.material(f"{name}_light", light, flat=True), root))
 
 
 def light_bar(root):
-    """The bar over the front seats, after the photographs: a black flat rack on four feet, a caret whose tip points
-    ahead, and five lamps along it (`BAR_LAMPS`); behind them a low dark box across the
-    roof. Since the arms run back, the lenses are seen one behind the other from the side."""
+    """The bar over the front seats, after the photographs: a black flat rack on four feet and as wide as the roof, a
+    caret whose tip points ahead, with a low box under its back edge, and on it, from the tip to the two ends, five
+    lamps that leave little of it free (`BAR_LAMPS`). Since the arms run back, the lenses are seen one behind the other
+    from the side."""
     base, dark = car.material("bar", BAR), car.material("bar_foot", SILL, flat=True)
-    roof, half, tip, back = car.ROOF, 7.8, 3.9, -3.5
+    roof, half, tip, back = car.ROOF, 8.8, 4.2, -3.6
     foot, top = roof + 0.8, roof + 1.4
     for x in (-2.6, 0.2):
         for side in (-1.0, 1.0):
             near, far = sorted((side * 5.2, side * 6.4))
             car.box("bar_foot", (x - 0.5, near, roof - 0.3), (x + 0.5, far, foot), dark, root, lined=False)
+    car.box("bar_box", (back + 0.2, 1.6 - half, roof + 0.2), (back + 1.4, half - 1.6, foot), base, root, lined=False)
     arm = len(BAR_LAMPS) // 2
     across = half / (arm + 0.5)  # from the middle of one lens to the middle of the next
-    long = 5.8 / (arm + 1)  # a lens along the car: the arms run back over the bar's length less its box
-    edge = [(back, -half), (tip - arm * long - 0.2, -half), (tip, -across * 0.55), (tip, across * 0.55),
-            (tip - arm * long - 0.2, half), (back, half)]  # fmt: skip
+    long = (tip - back - 0.2) / (arm + 1)  # a lens along the car
+    edge = [(back, -half), (tip - arm * long - 0.1, -half), (tip, -across * 0.5), (tip, across * 0.5),
+            (tip - arm * long - 0.1, half), (back, half)]  # fmt: skip
     unlined(car.loft("bar", [[(x, y, z) for x, y in edge] for z in (foot, top)], base, root))
-    car.box("bar_box", (back, 0.6 - half, top), (back + 1.1, half - 0.6, top + 0.8), base, root, lined=False)
     shining = dict(lamp.split(":") for lamp in SHINING if ":" in lamp)
     for number, glass in enumerate(BAR_LAMPS, 1):
         n, on = arm + 1 - number, str(number) in shining
-        colours = (shining[str(number)],) if on else glass
-        half_wide = across * 0.41 / len(colours)
-        for place, colour in enumerate(colours):
-            y = across * n + (len(colours) - 1 - 2 * place) * half_wide * (1.0 if n > 0 else -1.0)
-            spot = (tip - 0.2 - long * (abs(n) + 0.5), y, top)
-            lens(f"lens_{number}_{place}", colour, spot, (long * 0.5, half_wide), 2.1, root, on=on)
+        spot = (tip - 0.1 - long * (abs(n) + 0.5), across * n, top)
+        lens(f"lens_{number}", shining.get(str(number), glass), spot, (long * 0.49, across * 0.44), 2.2, root, on=on)
 
 
 def grille_lamps(root):
     """Two small red lamps in the grille, one on either side of its middle."""
     for name, side in (("grille_left", 1.0), ("grille_right", -1.0)):
         on = name in SHINING
-        glass, light = LENSES["red"][on]
+        glass, _light = LENSES["red"][on]
         near, far = sorted((side * 1.5, side * 3.7))
         lamp = car.material(name, glass, flat=True)
         car.box(name, (car.NOSE - 0.4, near, 5.8), (car.NOSE + 0.5, far, 7.8), lamp, root, lined=False)
-        if on:
-            low, high = sorted((side * 2.0, side * 3.2))
-            shine = car.material(f"{name}_light", light, flat=True)
-            car.box(f"{name}_light", (car.NOSE, low, 6.3), (car.NOSE + 0.6, high, 7.3), shine, root, lined=False)
 
 
 def build():

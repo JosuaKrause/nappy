@@ -48,11 +48,14 @@ piece, prism, flat, rod, turned = mail.piece, mail.prism, mail.flat, old.rod, ol
 METRE, LEFT, RIGHT = 25.0, 1.0, -1.0
 # The lamps that are on, from the environment as for the police car (`police_car.py`): the ones of the two rows on the
 # cab's front corners by their number, counted as one looks at the truck's front from left to right, `m_left` and
-# `m_right` in the middle, `front_left` and `front_right` over the headlamps, or none. The ones that shine are laid over
+# `m_right` in the middle, `front_left` and `front_right` over the headlamps, `rear_red` and `rear_blue` at the back, each
+# the lamps of both sides, or none. The ones that shine are laid over
 # the truck (`lilac-lemur-flashing-lights-2026-12-22`). `SIDE_LAMPS` is how many a row has, two, or four as on a real one.
 SHINING, SIDES = van.police.SHINING, {LEFT: "left", RIGHT: "right"}
 SIDE_LAMPS = int(os.environ.get("SIDE_LAMPS", "2"))
 LENS = van.police.LENSES["red"]
+# The glass of the lamps at the back while they are dark, which is of the color they shine in.
+van.police.LENSES |= {"red glass": LENS, "blue glass": (("2a4a94", "8aa6dc"),) * 2}
 
 # Its measures. The cab's face is behind the bumper, and the box's end before the step at the tail.
 NOSE, TAIL, HALF, SILL = 92.5, -92.5, 28.0, 11.0
@@ -285,7 +288,8 @@ def corner_lamps(root, side):
 
 def lamps(root):
     """The lamps: a row on each front corner of the cab's roof, two red ones side by side at the middle of its front edge,
-    a red one over the headlamps on each side of the face, and one on a foot on each rear corner of the box."""
+    a red one over the headlamps on each side of the face, and on each rear corner of the box a red one at the outside
+    and a blue one beside it."""
     for side in (LEFT, RIGHT):
         corner_lamps(root, side)
         piece("lamp_foot", (74.6, side * 3.7 - 3.3, ROOF - 0.2), (81.0, side * 3.7 + 3.3, ROOF + 1.0), BLACK, root)
@@ -296,9 +300,11 @@ def lamps(root):
         mail.lamp("front_lamp", FACE + 0.4, 1.0, side * 18.6, 31.4, 2.4, glass, root, STEEL)
         if on:
             mail.lamp("front_light", FACE + 0.9, 1.0, side * 18.6, 31.4, 1.5, light, root)
-        x, y = END + 3.4, side * 24.6
-        piece("beacon_foot", (x - 2.6, y - 2.6, BOX - 0.4), (x + 2.6, y + 2.6, BOX + 1.2), BLACK, root)
-        van.police.lens("beacon", "red", (x, y, BOX + 1.2), (2.4, 2.4), 3.8, root, 2.0)
+        near, far = sorted((side * 17.0, side * 27.6))
+        piece("rear_foot", (END + 0.6, near, BOX - 0.4), (END + 6.2, far, BOX + 1.2), BLACK, root)
+        for colour, across in (("red", 24.9), ("blue", 19.7)):
+            on, spot = f"rear_{colour}" in SHINING, (END + 3.4, side * across, BOX + 1.2)
+            van.police.lens(f"rear_{colour}", colour if on else f"{colour} glass", spot, (2.6, 2.4), 4.0, root, 1.0, on)
 
 
 def roof(root):
@@ -585,7 +591,7 @@ def main():
 
     press = mail.sized()
     car.set_up = mail.lined(car.set_up)
-    van.police.long_shadows = lambda out: press.shadows(van.police, made, ways, out)
+    van.police.long_shadows = lambda out: {} if SHINING else press.shadows(van.police, made, ways, out)
     van.render("fire_truck", made, canvases, options)
     (options.out / "measures.json").write_text(json.dumps(measures(), indent=1) + "\n", encoding="utf-8")
 

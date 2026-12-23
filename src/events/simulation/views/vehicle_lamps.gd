@@ -34,7 +34,7 @@ class Row:
 		return _turns.size()
 
 ## How brightly a lamp of a row shines on its turn, and on each turn after it.
-const _GLOW: Array[float] = [1.0, 0.5, 0.2]
+const _GLOW: Array[float] = [1.0, 0.4, 0.15]
 var _glow: Array[float]
 var _rows: Array[Row]
 
@@ -52,10 +52,12 @@ static func police_car() -> VehicleLamps:
 
 ## The fire engine: the two lamps on each front corner of its roof, numbered as one looks at its front
 ## from left to right, the white inner ones one after the other and then the red outer ones, an eighth of a
-## second each; the two in the middle by turns; and the two over its headlights by turns.
+## second each; the two in the middle by turns; the two over its headlights by turns; and at its back, on
+## both sides at once, the red outer ones and the blue inner ones by turns.
 static func fire_engine() -> VehicleLamps:
 	return VehicleLamps.new([Row.new([&"3", &"2", &"4", &"1"], 0.125),
-			Row.new([&"m_left", &"m_right"], 0.25), Row.new([&"front_left", &"front_right"], 0.25)], _GLOW)
+			Row.new([&"m_left", &"m_right"], 0.25), Row.new([&"front_left", &"front_right"], 0.25),
+			Row.new([&"rear_red", &"rear_blue"], 0.25)], _GLOW)
 
 ## The lamps of the vehicle `look` is, or null for one with none.
 static func of(look: EventDef.Look) -> VehicleLamps:

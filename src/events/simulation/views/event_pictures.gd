@@ -830,7 +830,8 @@ const MODELLED_VEHICLES := {
 
 ## The fire engine's lamps (`VehicleLamps.fire_engine()`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
 ## seen in: the two on each front corner of the roof from everywhere, the two in the middle of its front
-## edge and the two over the headlights from in front. `fire_engine_lamp()` names its picture.
+## edge and the two over the headlights from in front, the pairs at its back from the side and from behind.
+## `fire_engine_lamp()` names its picture.
 const FIRE_ENGINE_LAMPS := {
 	&"1": ["front", "back", "side", "front_diagonal", "back_diagonal"],
 	&"2": ["front", "back", "side", "front_diagonal", "back_diagonal"],
@@ -840,6 +841,8 @@ const FIRE_ENGINE_LAMPS := {
 	&"m_right": ["front", "front_diagonal"],
 	&"front_left": ["front", "front_diagonal"],
 	&"front_right": ["front", "front_diagonal"],
+	&"rear_red": ["back", "side", "back_diagonal"],
+	&"rear_blue": ["back", "side", "back_diagonal"],
 }
 
 ## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.

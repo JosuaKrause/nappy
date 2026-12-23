@@ -29,10 +29,10 @@ lit() {
 all=(east south-east south south-west west north-west north north-east)
 ahead=(east south-east south south-west west)
 run police-1.00 "$here/police_lamps.py"
+run police-1.90 "$here/police_lamps.py" --size 1.9
+run police-1.90-car "$here/../art-real-size-moving-vehicles-2026-12-15/render.py" --vehicle police_car --size 1.9
 lit 2 dark "${all[@]}"
 for lamp in 1 2 3 4 m_left m_right; do lit 2 "$lamp" "${all[@]}"; done
 for lamp in front_left front_right; do lit 2 "$lamp" "${ahead[@]}"; done
 for lamp in dark 1 2 3 4 5 6 7 8; do lit 4 "$lamp" "${all[@]}"; done
 run truck-driven "$truck" --crew
-run police-1.90 "$here/police_lamps.py" --size 1.9
-run police-1.90-car "$here/../art-real-size-moving-vehicles-2026-12-15/render.py" --vehicle police_car --size 1.9

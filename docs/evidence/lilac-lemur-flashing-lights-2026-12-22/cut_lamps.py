@@ -20,7 +20,7 @@ from PIL import Image
 NOISE, SURE = 10.0, 60.0
 GROW = 4
 # The light round a lamp: how far each step reaches at the size in the game today, and how much it covers.
-GLOW = ((1.0, 0.5), (2.0, 0.2))
+GLOW = ((1.0, 0.7), (2.0, 0.3))
 LEAST = 1.0  # pixels of a lamp
 
 
