@@ -49,7 +49,6 @@ func run(t: TestRunner) -> void:
 	_test_the_same_day_stands_the_same_people(t)
 	_test_a_spoiled_park_stands_nobody(t)
 	_test_nobody_stands_on_the_ground_the_dawn_kept_clear(t)
-	_test_a_bench_placed_anew_keeps_off_the_paths(t)
 	_test_a_day_not_peopled_has_nobody_in_its_parks(t)
 	_test_someone_who_stepped_away_is_no_longer_in_the_park(t)
 	_test_the_park_people_are_neither_crowd_nor_noise(t)
@@ -202,32 +201,6 @@ func _test_nobody_stands_on_the_ground_the_dawn_kept_clear(t: TestRunner) -> voi
 	t.check(_everyone().size() >= first.size() - 1,
 			"and the park still stands its people, one spot rolled again at most (%d of %d)"
 			% [_everyone().size(), first.size()])
-
-## **Where the day keeps some of a park's ground, a bench placed anew keeps off the park's paths**, which lie clear of where the
-## benches stand on every other day. The ground of every bench is asked clear, so that each is placed anew.
-func _test_a_bench_placed_anew_keeps_off_the_paths(t: TestRunner) -> void:
-	var parks := _dress(1)
-	var clear: Array[Rect2] = []
-	for figure in _everyone():
-		if figure.look().kind() == ParkPeople.Pose.SITTING:
-			clear.append(_room_of(figure))
-	var on_a_path := 0
-	var unaware := 0
-	_dress(1, _none, true, clear)
-	for block in parks:
-		var gravel := _city.scenery_ground.gravel_of(block)
-		var covered := func(room: Rect2) -> bool:
-			return gravel.any(func(ground: Rect2) -> bool: return ground.intersects(room))
-		for figure in _in(block):
-			on_a_path += int(figure.look().kind() == ParkPeople.Pose.SITTING and bool(covered.call(_room_of(figure))))
-		var layout := _city.map().layout_of(block)
-		var standing := ParkPeople.pictures_round(_city.map(), layout,
-				ParkTrees.planted(_city.map(), block, GameEnums.BlockPurpose.PARK))
-		standing.append_array(clear)
-		for placed in ParkPeople.placed(_city.map(), block, layout, standing):
-			unaware += int(placed.pose() == ParkPeople.Pose.SITTING and bool(covered.call(ParkPeople.bench_at(placed.at()))))
-	t.check(unaware > 0, "placed with no word of the paths, a bench would stand on one (%d)" % unaware)
-	t.check(on_a_path == 0, "and none does (%d)" % on_a_path)
 
 ## **A dressing that is not peopled has nobody in its parks**, yesterday's taken down with the
 ## props: the escape's walk, with nobody on its streets, is dressed and never peopled

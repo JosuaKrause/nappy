@@ -1,0 +1,15 @@
+# What a park is given: its kind, its middle, its corners
+
+**What the player gets:** parks that differ from one another: a fountain garden, a pond garden, an open park with a wide lawn or a paved quiet square, each with what stands in its middle and what its corners are for, and in a large park a playground with more than the swings.
+
+**What it is:** what is left of steps 1 to 4 of the rule in [plan.md](plan.md), section 1, with what [plan-2.md](plan-2.md), sections 1 and 3, add. `ParkLayout` (`src/city/park_layout.gd`) is handed a park's ways in, the style of its paths and the size of its sand, and lays the open place, the paths and the playground (the record minty-ibis). Left to build:
+
+- **The kind.** Which park is which of the four is rolled from the city's seed (proposed) and handed to the layout: its ways in, what stands in its middle (a fountain, a statue, a round bed or nothing) and what its corners are for, a pond among them.
+- **The middle and the corners.** The layout takes neither. The open place has the size its middle needs: round a fountain 256 by 176 px, where the largest it lays is 168 by 120 (`ParkPaths.PLACES`).
+- **The sand.** A large park is handed a playground of 7 by 4 tiles, a narrow one 3 by 3 with the swings alone. The game hands every park 3 by 3.
+- **The ways in of a hedged park** are those that `CalmEdge` (`src/routes/calm_edge.gd`, the object that says where a calm area can be entered) reads off the walkable ground, each opening one `ParkLayout.Entrance` at its middle. The layout is handed them and `CalmEdge` never asks the layout, so a hedge stands, gaps and all, before a park's paths are laid.
+- **One owner of a park's things** (step 19a of the plan of spotted-moose): `City._dress_block()` still stands a park's swing frame and trees.
+
+**Waits for:** nothing for what the layout takes. What stands in a middle or a corner comes with [benches-trees-and-people.md](benches-trees-and-people.md) and [a-pond-in-some-parks.md](a-pond-in-some-parks.md); a hedged kind waits for the hedges (the entry feathery-hawk).
+
+**Shown to the player:** each kind of park captured from the game, with her in it.

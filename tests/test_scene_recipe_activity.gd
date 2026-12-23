@@ -74,9 +74,11 @@ func _ready() -> void:
 				fail("restaurant guests did not move exactly one block east")
 				return
 	if setup.has("barriers"):
+		# Between the two edges of the street across that she walks: the band shuts it.
+		var streets := city.map().lattice().across()
 		for plan in RunCity.events(city).plans():
 			if plan.row_id() == "roadblock" and (not is_equal_approx(plan.placed_at().x, 2128)
-					or plan.placed_at().y < 2800 or plan.placed_at().y > 3040):
+					or plan.placed_at().y < streets.start_px(5) or plan.placed_at().y > streets.end_px(5)):
 				fail("truck barrier is not a vertical band across the left street")
 				return
 	if setup.has("posters"):

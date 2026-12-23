@@ -54,8 +54,28 @@ func run(t: TestRunner) -> void:
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
+	_test_a_place_in_a_park_is_in_that_parks_lot_to_its_rim(t)
 	_test_a_new_day_moves_the_day_record(t)
 	_test_the_tiles_of_a_type_follow_the_scene_edges(t)
+
+## Every tile of a park of several blocks, the street it absorbed and its rim included, is in that park's lot, though the
+## middle of the next block is nearer to the rim than the park's own; and a tile of the next block is in that block's.
+## On a hand-drawn map with one park, of each shape in turn.
+func _test_a_place_in_a_park_is_in_that_parks_lot_to_its_rim(t: TestRunner) -> void:
+	for shape: Vector2i in Tuning.CALM_ZONE_SHAPES:
+		var map := CityMap.new(Lattices.game())
+		var zone := Rect2i(Vector2i(3, 3), shape)
+		map.record_zone(zone.position, zone)
+		for block in map.rect_tiles(zone):
+			map.record_zone_member(block, zone.position)
+		var elsewhere := 0
+		for tile in map.rect_tiles(map.lot_rect(zone.position)):
+			if map.lot_holding(map.tile_to_world(tile)) != zone.position:
+				elsewhere += 1
+		t.check(elsewhere == 0, "every tile of a park of %s blocks is in its lot (%d are not)" % [shape, elsewhere])
+		var beside := zone.position + Vector2i(shape.x, 0)
+		t.check(map.lot_holding(map.tile_to_world(map.lot_rect(beside).position)) == beside,
+				"and the first tile of the block beside it is in that block's")
 
 ## `tiles_of_type()` answers what `tile_at()` answers now. Every writer of the ground and every
 ## switch of the recipe window or the stretch is asked on both sides: the lists are asked first, so

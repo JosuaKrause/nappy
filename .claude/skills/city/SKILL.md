@@ -31,6 +31,9 @@ description: Rules for the city — the lattice and what may change about it, ti
   `StreetFixturePlan.laid_on()`), once, when the map is finished (`CityMap.lay_fixtures()`);
   whatever changes what stands after that lays them again, and no reader asks a placer past it. **A kind is laid by the game
   when `FixtureKinds.laid()` names it**; its place is settled either way, so a suite hands `lay_fixtures()` the kinds it asks about.
+- **Where a park's paths, its open place and its playground lie, and where a bench may stand, are asked of its layout**
+  (`CityMap.park_layout()`, `ParkLayout`), worked out once from the lot and the seed: the paths first, everything else beside
+  them. Whatever comes to stand in a park asks it (`is_clear()`) before it is placed.
 - **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
   a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.
@@ -88,7 +91,7 @@ why the absent streets are a set of segment keys and `closed_tile_set()` is a se
 ## No building is one tile high
 
 **Every building piece the generator stands is at least its lot's least rows deep, the one number
-`Tuning.MIN_BUILDING_ROWS` (2) unless the city's sizes say another (`CitySizes.house_rows()`; one row of wall and one of
+`Tuning.MIN_BUILDING_ROWS` (4) unless the city's sizes say another (`CitySizes.house_rows()`; one row of wall and one of
 roof at the minimum, one floor and two rows of roof at 4), asked of `CityGenerator._least_rows_in()`, and that holds for the pieces of a
 courtyard, the strips beside an archway or an alley and every other cut** (the player's words, inbox #1957 in minty-gecko). A roof with no wall or a wall with no roof is a strip and not a
 building. **Only the depth, what shows as height on the screen, is held; that width is free is this skill's own
@@ -100,7 +103,7 @@ reading of the rule, not the player's, and open to overturn** (a one-wide, four-
   `_without_shallow_pieces()` joins any other shallow piece to its neighbor above or below, the same
   tiles in recut pieces. The one exception to joining is the pair beside her doorstep: where one cannot
   hold the least rows it is a front yard (`CityMap.front_yard_lots()`), unwalkable on the map and in no
-  `building_lots()` entry. There is none at the game's own sizes and two with four or six house rows. **What
+  `building_lots()` entry. There are two at the game's own sizes and with six house rows, and none with two. **What
   stops her is the `Building` over a lot, never the map's tile**, so `City` stands a low one on each yard too
   (`City._lots_with_a_building()`); a reader that must put something over every solid tile asks
   `front_yard_lots()` as well.

@@ -4,6 +4,8 @@ extends RefCounted
 ## A city that violates these is not merely ugly — it makes a run unwinnable in ways the
 ## player cannot see, so it is checked across many seeds rather than by looking at one.
 
+const ParkLayoutSuite := preload("res://tests/test_park_layout.gd")
+
 ## Seeds the guarantee sweep validates. Two hundred is the one long loop in this suite that earns
 ## its minutes: `CityGenerator.validation_problems()` is the whole of `docs/CITY.md`'s layout
 ## contract, the failures it exists to catch are one-seed-in-a-hundred arrangements, and a city that
@@ -111,6 +113,7 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_determinism(t)
 	_test_buildings_tile_the_blocks(t)
 	_test_no_building_is_shallower_than_its_lots_least(t)
+	_test_every_park_is_laid_out(t)
 	_test_a_one_row_piece_is_a_validation_problem(t)
 	_test_home_opens_onto_the_street(t)
 	_test_a_precincts_own_ground_is_never_built_over(t)
@@ -355,6 +358,44 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 				if map.tile_at(tile) != GameEnums.TileType.BUILDING:
 					stray += 1
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
+
+## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
+## place its ways run to, sand that borders on one of them with a whole side and that no path runs under
+## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, at least one bench, and no
+## crown and no bench over gravel or sand. The object the map hands out is one and the same each time.
+func _test_every_park_is_laid_out(t: TestRunner) -> void:
+	var parks := 0
+	var wrong: Array[String] = []
+	for i in CACHED_SEEDS:
+		var map := _map(i)
+		for block: Vector2i in map.blocks_with_plans():
+			if map.starting_purpose(block) != GameEnums.BlockPurpose.PARK:
+				continue
+			parks += 1
+			var layout := map.layout_of(block)
+			var park := map.park_layout(block)
+			var why := ParkLayoutSuite.faults(park, map.tile_rect_to_world(layout.open_ground()),
+					map.tile_rect_to_world(layout.playground_rect()))
+			if park.sand() != layout.playground_rect() or not layout.open_ground().grow(-1).encloses(park.sand()):
+				why.append("its sand is not the one laid")
+			if map.park_layout(block) != park:
+				why.append("laid out twice")
+			var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
+			for tree in trees:
+				if not park.is_clear(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale()))):
+					why.append("a tree over a path")
+			var benches := 0
+			for somebody in ParkPeople.placed(map, block, layout, ParkPeople.pictures_round(map, layout, trees)):
+				if somebody.pose() == ParkPeople.Pose.SITTING:
+					benches += 1
+					if not park.is_clear(ParkPeople.bench_at(somebody.at())):
+						why.append("a bench on a path")
+			if benches == 0:
+				why.append("no bench")
+			if not why.is_empty():
+				wrong.append("%d %s: %s" % [_seed(i), block, why])
+	t.check(parks > 0, "there are parks to ask (%d)" % parks)
+	t.check(wrong.is_empty(), "every park is laid out (not %s)" % [wrong.slice(0, 6)])
 
 ## **No building is shallower than its own lot's least rows: every piece has a wall and a roof, courtyards
 ## included** (the player's rule for every building the city draws, inbox #1957 in minty-gecko). The
@@ -632,9 +673,8 @@ func _test_calm_zones_are_one_lot_of_one_thing(t: TestRunner) -> void:
 ## zone's, and solid ground, which is what tells the crowd and the telemetry map it is a wall.
 func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, seed_value: int) -> void:
 	var layout: BlockLayout = map.layout_of(anchor)
-	t.check(layout.open_ground().size.x == layout.open_ground().size.y
-			and layout.open_ground().size.x > CityGenerator.COURTYARD_SIZE_TILES,
-			"seed %d: complex %s has a square court %s tiles across, more than a single block's"
+	t.check(mini(layout.open_ground().size.x, layout.open_ground().size.y) > CityGenerator.COURTYARD_SIZE_TILES,
+			"seed %d: complex %s has a court %s tiles across, more than a single block's"
 			% [seed_value, anchor, layout.open_ground().size])
 	# The mass round the court holds a period less two tiles of building from side to side, whatever the block.
 	var mass := map.lot_rect(anchor).size - layout.open_ground().size
@@ -681,67 +721,43 @@ func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, see
 			"seed %d complex %s took its %d inside streets (found %d)"
 			% [seed_value, anchor, absorbed, built])
 
-## The claim M21 exists to make good, as a relationship rather than a number.
+## **A calm zone is a route and not a lap, and one walk across it is not the whole of a nap.** Standing still drains
+## the sleepiness, so progress asks for motion, and in one block that is walking in a circle. A zone is long enough to
+## walk somewhere: one walk across it has to be worth a real share of a full meter, and never all of it, since then
+## arriving would be the whole game.
 ##
-## Playtest 03 watched the traced player walk in a circle inside a courtyard for twenty seconds.
-## That is what the rules ask for and no balance pass removes it: standing still *drains*
-## sleepiness, so progress requires motion, and a calm block is ten tiles across. The fix has
-## to be geometric — the calm has to be big enough that filling the meter is a matter of walking
-## somewhere rather than of walking round.
+## The rate falls with the size of a lot (`Tuning.sleepiness_calm_multiplier()`), so that a small area pays about as
+## much for one walk across itself as a big one: every shape is held within half of each other in walks to fill the
+## meter. A flat rate leaves one block and the big zone nearly three times apart.
 ##
-## So: crossing a zone corner to corner has to be worth a real share of a full meter, and it must
-## not be the whole of it — if a traverse filled the meter, arriving would be the whole game.
-##
-## **And the other half of this test was rewritten in M52 rather than repaired.** It used to say a
-## single block is *not* worth that share — "which is why one is a lap" — and that was the right
-## sentence while every calm area filled at one rate. The rate is a curve over the lot's width now
-## (`Tuning.sleepiness_calm_multiplier`), and the whole point of the curve is that **a small area
-## pays about as much per traverse of itself as a big one does**. Restating the old assertion
-## against the new rate would have been asserting the thing that was just deliberately removed, so
-## what is checked instead is the property the curve is *for*: the two sizes are within half of each
-## other in traverses-per-meter, where before the change they were 2.75x apart.
-##
-## Note what did **not** move, because it is the reason M21 exists and the curve does not repeal it:
-## a block is still a lap and a zone is still a route. The curve pays for the lap; it does not make
-## the block bigger.
+## The way across is asked in the px of the city she walks, streets in it included, whose tiles are wider than 32 px.
 func _test_a_calm_zone_is_a_route_rather_than_a_lap(t: TestRunner) -> void:
-	var zone_blocks := Tuning.CALM_ZONE_BLOCKS * Tuning.CALM_ZONE_BLOCKS
-	var fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(zone_blocks)
-	var block_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(1)
-	var zone := (Tuning.CALM_ZONE_BLOCKS * _lattice.block_size()
-			+ (Tuning.CALM_ZONE_BLOCKS - 1) * _lattice.box_size()) * Tuning.TILE_SIZE
-	var block_px := _lattice.up().block() * Tuning.TILE_SIZE
-	var zone_cross := Vector2(zone).length() / Tuning.WALK_SPEED
-	var block_cross := sqrt(2.0) * block_px / Tuning.WALK_SPEED
-	t.check(zone_cross > fill * 0.25,
-			"crossing a calm zone (%.1fs) is a quarter of a full meter (%.1fs) or better"
-			% [zone_cross, fill])
-	t.check(zone_cross < fill,
-			"and a zone is still not a whole meter in one traverse (%.1fs of %.1fs)"
-			% [zone_cross, fill])
+	var walks_to_fill := {}
+	var shapes: Array[Vector2i] = [Vector2i.ONE]
+	shapes.append_array(Tuning.CALM_ZONE_SHAPES)
+	for shape: Vector2i in shapes:
+		var fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(shape.x * shape.y)
+		var across := _one_walk_across(shape)
+		walks_to_fill[shape] = fill / across
+		t.check(across < fill, "one walk across calm ground of %s blocks (%.2f s) does not fill the meter (%.2f s)"
+				% [shape, across, fill])
+		t.check(shape == Vector2i.ONE or across > fill * 0.25,
+				"and across a zone it is a quarter of a full meter or better (%s, %.2f s of %.2f)" % [shape, across, fill])
+	var most: float = walks_to_fill.values().max()
+	var least: float = walks_to_fill.values().min()
+	t.check(most / least < 1.5, "a small calm area costs about as many walks across itself as a big one does (%s)"
+			% [walks_to_fill])
 
-	# Traverses of itself to fill the meter, for each size. The curve exists to bring these
-	# together; a ratio far from 1 in either direction is a size that is the obviously right or
-	# obviously wrong destination for a reason that is not about what it is.
-	var zone_laps := fill / zone_cross
-	var block_laps := block_fill / block_cross
-	t.check(maxf(zone_laps, block_laps) / minf(zone_laps, block_laps) < 1.5,
-			"a small calm area costs about what a zone does per traverse of itself "
-			+ "(%.1f laps against %.1f)" % [block_laps, zone_laps])
-	t.check(block_laps > 1.0 and zone_laps > 1.0,
-			"and neither size is filled by one traverse (%.1f, %.1f)" % [block_laps, zone_laps])
-
-	# **And the rectangle sits between them, which is the claim M52 added the shape on.** A 2x1 is
-	# a length rather than a diagonal — you walk it end to end — so its traverse is the long side
-	# and nothing else, and the curve pays it for two blocks. If this ever falls outside the two
-	# above, a rectangle has stopped being a calm area of its own and become either the obvious
-	# choice or the one nobody walks to.
-	var strip_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(Tuning.CALM_ZONE_BLOCKS)
-	for long_side: int in [zone.x, zone.y]:
-		var strip_laps := strip_fill / (float(long_side) / Tuning.WALK_SPEED)
-		t.check(strip_laps > 1.0 and strip_laps < maxf(block_laps, zone_laps) * 1.5,
-				"a 2x1 calm zone costs about what the other two do per traverse of itself "
-				+ "(%.1f laps, against %.1f and %.1f)" % [strip_laps, block_laps, zone_laps])
+## The seconds one walk across calm ground of `shape` blocks takes her: corner to corner where it is as many blocks
+## wide as deep, and from end to end of the longer side where it is a strip.
+func _one_walk_across(shape: Vector2i) -> float:
+	var tiles := _lattice.blocks_rect(Rect2i(Vector2i.ONE, shape))
+	var way := _lattice.grid().rect_of(tiles).size
+	if shape.x > shape.y:
+		way.y = 0.0
+	elif shape.y > shape.x:
+		way.x = 0.0
+	return _lattice.ground_rule().travel().length(way) / Tuning.WALK_SPEED
 
 ## The street lattice is never cut by generation, so closing any one street segment must
 ## still leave a way to a park. This is the property that lets Act IV drop barricades

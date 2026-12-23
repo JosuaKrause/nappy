@@ -100,6 +100,8 @@ var _block_plans := {}
 ## Block coordinate -> BlockLayout. The carves, also fixed at generation. Anchors only, for the
 ## same reason as `_block_plans`: an absorbed block has no ground of its own.
 var _block_layouts := {}
+## How each park asked for so far is laid out (`park_layout()`), by its block.
+var _park_layouts: Dictionary = {}
 ## Anchor block -> the rect of *blocks* its lot spans. Only multi-block lots appear here; a
 ## plain block's lot is itself and is not worth a dictionary entry. See `lot_blocks()`.
 var _zone_rects := {}
@@ -629,6 +631,20 @@ func blocks_with_plans() -> Array:
 func layout_of(block: Vector2i) -> BlockLayout:
 	return _block_layouts.get(block)
 
+## **How the park of the lot anchored at `block` is laid out**: its paths, its playground, and where they leave room. Worked out
+## the first time it is asked, which is while the generator carves the block, and the same object from then on; a playground
+## the block was given otherwise (an authored scene's) stays where it is. Asked of a block that is or begins as a park; null for
+## one without open ground.
+func park_layout(block: Vector2i) -> ParkLayout:
+	if not _park_layouts.has(block):
+		var layout := layout_of(block)
+		if layout == null or not layout.has_open_ground():
+			return null
+		var none: Array[ParkLayout.Entrance] = []
+		_park_layouts[block] = ParkLayout.new(grid(), layout.open_ground(), hash("park_layout:%d:%d:%d" % [city_seed(), block.x,
+				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect())
+	return _park_layouts[block]
+
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
 	return _block_layouts.keys()
@@ -872,6 +888,7 @@ func plan_of(block: Vector2i) -> BlockPlan:
 ## Gives `block` its carves (`_block_layouts`).
 func carve_block(block: Vector2i, layout: BlockLayout) -> void:
 	_block_layouts[block] = layout
+	_park_layouts.erase(block)
 
 ## Records a plaza (`_square_rects`).
 func add_square(rect: Rect2i) -> void:
@@ -996,6 +1013,16 @@ func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
 	return street_kind(vertical, index, tile.y if vertical else tile.x)
 
+## A tile of walk as long as it is on average over a block and the street beside it, both ways, in the px a mover covers
+## (`GroundRule.travel()`): what a walk through the city is counted in tiles by. A street's tiles are longer than a
+## block's, so a block's own tile would count a walk shorter than it is.
+func mean_tile_of_walk() -> float:
+	var up := _lattice.up()
+	var across := _lattice.across()
+	var ground := ground_rule().travel()
+	return (ground.length(Vector2(up.period_px(), 0.0)) + ground.length(Vector2(0.0, across.period_px()))) \
+			/ (up.period() + across.period())
+
 ## How deep the framed border band outside the finite map is, in tiles: a block's longer side, on every side. The
 ## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
 ## the view asks for them, the player's camera included.
@@ -1075,6 +1102,8 @@ func copy() -> CityMap:
 		twin._block_plans[block] = (_block_plans[block] as BlockPlan).copy()
 	for block: Vector2i in _block_layouts:
 		twin._block_layouts[block] = (_block_layouts[block] as BlockLayout).copy()
+	# The parks' own layouts are shared: nothing writes one once it is made.
+	twin._park_layouts = _park_layouts.duplicate()
 	twin._zone_rects = _zone_rects.duplicate()
 	twin._zone_anchor = _zone_anchor.duplicate()
 	twin._absent_segments = _absent_segments.duplicate()
@@ -1547,8 +1576,8 @@ func lot_blocks(block: Vector2i) -> Rect2i:
 ## function of.
 ##
 ## It is the lot for open calm and **one** for a courtyard, however big the lot is, because what a
-## courtyard offers is its court: a four-block apartment complex is 27 tiles by 26 of building
-## with twelve tiles of ground a side in the middle of it, and paying it the rate of a four-block park would
+## courtyard offers is its court: a four-block apartment complex is 27 tiles by 30 of building
+## with a court of twelve tiles by fourteen in the middle of it, and paying it the rate of a four-block park would
 ## make the smallest calm area in the city the slowest one in it.
 ##
 ## The answer is unchanged for every lot that existed before apartment complexes did — a
@@ -1675,7 +1704,7 @@ func starting_purpose(block: Vector2i) -> GameEnums.BlockPurpose:
 	var plan: BlockPlan = _block_plans.get(block)
 	return plan.starting_purpose() if plan else GameEnums.BlockPurpose.RESIDENTIAL
 
-## The lot nearest a world position, named by its anchor block. Events happen on streets,
+## The lot nearest a world position, named by one of its blocks. Events happen on streets,
 ## between blocks, so "which block did this happen to" is nearest-centre rather than
 ## containment — and it is nearest *lot* centre, so a fire on the edge of a four-block park is
 ## attributed to the park rather than to one quarter of it that has no arc of its own.
@@ -1689,6 +1718,13 @@ func block_at(world_position: Vector2) -> Vector2i:
 			closest = distance
 			best = block
 	return best
+
+## The lot whose ground `world_position` is on, named by its anchor block: what asks which park she is in asks this.
+## `block_at()` names the lot with the nearest middle, which along the rim of a park of several blocks is a house block
+## across the street. A place on a street answers the block before it, which for a street a zone absorbed is the
+## zone's own.
+func lot_holding(world_position: Vector2) -> Vector2i:
+	return anchor_of(_lattice.block_of(world_to_tile(world_position)))
 
 ## Repaints every block interior for the purposes `state` currently holds, and re-derives
 ## the things that follow from them.

@@ -40,7 +40,7 @@ const PASSES := 8
 ## within half this of one drawn round.
 const STEP := 8
 ## **How far from a way that stands the nearest undrawn unit lies, at least**: 440px. A unit a
-## pass leaves undrawn is more than `UnitDraw.draw_ahead()` (608px) from every `STEP`th tile of
+## pass leaves undrawn is more than `UnitDraw.draw_ahead()` (624px) from every `STEP`th tile of
 ## the way, each tile of which is within half a `STEP`, four tiles and at most 168px, of one of those; and her own paths
 ## are walked only this far short of the nearest undrawn unit. Beyond the widest reach a placement
 ## rule asks (a lethal field of 270px).
