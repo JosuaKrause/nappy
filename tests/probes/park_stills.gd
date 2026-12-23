@@ -1,7 +1,7 @@
 extends Node
 ## Stills of whole parks as the generator makes them, with their trees, their swings and their people, one screen px to a px
-## of the city: the first park of each size (one block, two, four) of a city on the game's streets, and one of a city whose
-## blocks are 10 by 12 tiles. It asks the city only what every build of it answers, so the same file runs on a build before
+## of the city: the first park of each size (one block, two, four) of three cities on the game's streets, and one of each of a
+## city whose blocks are 10 by 12 tiles. It asks the city only what every build of it answers, so the same file runs on a build before
 ## a change and one after it.
 ##
 ## Run its scene in a window of 1100 by 1000 with --no-save --no-telemetry; PARK_STILLS_OUTPUT is a fresh folder.
@@ -51,9 +51,9 @@ func _parks_of(city_seed: int, sizes: Dictionary, named: String) -> void:
 			continue
 		var lawn := map.tile_rect_to_world(layout.open_ground())
 		var kind := "%dx%d%s" % [int(lawn.size.x), int(lawn.size.y), named]
-		if _done.has(kind):
+		if _done.has([kind, city_seed]):
 			continue
-		_done[kind] = true
+		_done[[kind, city_seed]] = true
 		var view := lawn.grow(MARGIN)
 		camera.position = lawn.get_center()
 		camera.force_update_scroll()

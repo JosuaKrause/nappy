@@ -9,7 +9,7 @@ priority: now
 - The hedges that were agreed are in it, and fountains and other things that make one park differ from another; they do not come long after.
 - The last words answer three questions asked with the pictures (all four kinds? a pond? does one of the long parks feel like a park?): all four kinds are built (a fountain garden with a hedge and four ways in; a pond garden with a hedge, two ways in and a playground; an open park with a playground and a wide lawn; a paved quiet square with a statue and trees in rows), some parks have a pond, and both long shapes are parks of the city, one block wide and two deep as much as two wide and one deep.
 
-**Context.** On `main` a park's paths search a way round its trees (`src/city/park_paths.gd`, `park_trees.gd`; the record sandy-penguin-quiet-walrus), the playground's sand is rolled on its own, and a bench is there only under somebody who sits, off the paths (`src/city/park_people.gd`).
+**Context.** A park is laid out by `ParkLayout` (`src/city/park_layout.gd`): its ways in, the open place, the paths and the playground beside one, which is steps 1 to 4 of the rule. It takes ways in handed to it, straight paths and a larger sand, and nothing hands it any yet. The trees are still rolled over the lawn, clear of all that; a bench stands beside a path, seen from the one side it is drawn from, and only under somebody who sits.
 
 **The design** is two files. [plan.md](plan.md) has the rule, what was measured, the bodies, the code and its steps. [plan-2.md](plan-2.md) adds the hedges, the fountain, the pond and the order, and holds where the two differ.
 
@@ -40,14 +40,13 @@ By the order of building (plan-2, section 3), the open park looks as pictured on
 - sandy-penguin, step M4 (the family of pictures for the trees and the parks' things): those of the parks are installed once, by the first item here, and the street trees of spotted-moose's step 18 wait for the same trees.
 - The fountain and the statue of the paved squares are built, and block at their footing: "fountain and statue should block at their footing" (inbox #447 in minty-hedgehog; the record speckled-lemur). A fountain in a grass park does the same.
 
-**The order** is plan-2's, section 3: the pictures; the paths and the playground; the benches, trees and people; the bodies; then feathery-hawk's steps and tiny-finch's sizes, up to large parks and hedges switched on together; then the quiet squares and woods; the pond last.
+**The order** is plan-2's, section 3: the pictures; the benches, trees and people; the bodies; then feathery-hawk's steps and tiny-finch's sizes, up to large parks and hedges switched on together; then the quiet squares and woods; the pond last.
 
 **Proposed, not asked for:** every number of the two plans and the way the rule works (paths first, cutting the lawn into corners that each get a use); that what a park is given is rolled from the city's seed; A's paths for the gardens and B's for the quiet square; that a pond stops her; that woods and quiet squares are laid by the same rule; that every park's sand moves, so the save's format goes up and runs in progress are dropped, once with the paths and once with the large parks and hedges (the plainer alternative holds the first items back and drops them once); that the hedge's pieces are modelled again 32 px deep, the depth of a park's tile, in place of 24.
 
 **Items.**
 1. [the-parks-new-pictures.md](the-parks-new-pictures.md)
-2. [paths-and-the-playground.md](paths-and-the-playground.md)
-3. [benches-trees-and-people.md](benches-trees-and-people.md)
-4. [the-parks-bodies.md](the-parks-bodies.md)
-5. [quiet-squares-and-woods.md](quiet-squares-and-woods.md)
-6. [a-pond-in-some-parks.md](a-pond-in-some-parks.md)
+2. [benches-trees-and-people.md](benches-trees-and-people.md)
+3. [the-parks-bodies.md](the-parks-bodies.md)
+4. [quiet-squares-and-woods.md](quiet-squares-and-woods.md)
+5. [a-pond-in-some-parks.md](a-pond-in-some-parks.md)
