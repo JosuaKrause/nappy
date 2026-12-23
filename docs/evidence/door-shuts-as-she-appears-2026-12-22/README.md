@@ -14,7 +14,7 @@ in has the door shut behind her.
 **Limits.** One city (seed 4242), a windowed run at 1280x720. A skipped opening shot was not
 captured; `tests/test_opening_shot.gd` and `tests/test_door_opening.gd` hold what it does.
 
-**Source.** Now: 9fc342fa78a7766ea1956384ba834d8712e76454. Before:
+**Source.** Now: 9fc342fa78a7766ea1956384ba834d8712e76454 (`refs/pull/2683/head` holds it). Before:
 074cf19a2c7ad3b3c5a91ad7bbf2be901d59be19, with that commit's `src/` and the newer
 `tests/probes/misty_llama_door_burst.gd`.
 
