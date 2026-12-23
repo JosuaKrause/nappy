@@ -10,11 +10,11 @@ extends Node
 ## knows nothing of who runs it.
 ##
 ## **Her own camera is not moved, and the shot ends on what it shows.** The shot's camera is a plain
-## `Camera2D` of its own, made current over hers (hers sits on her, dormant), and freed as she steps
-## out, which hands the view back to hers, the way `LossHold` does. It copies hers for the zoom, the
-## turn and the limits, so the phone's rotated presentation reads the same through it, and its way
-## ends on her camera's own screen centre as it stands when the shot begins, the limits already
-## applied: the shot's last frame is the first frame hers draws, to the pixel
+## `Camera2D` of its own, made current over hers (hers sits on her, dormant), and retired as she steps
+## out (`CameraHandover`), which hands the view back to hers, the way `LossHold` does. It copies hers
+## for the zoom, the turn and the limits, so the phone's rotated presentation reads the same through
+## it, and its way ends on her camera's own screen centre as it stands when the shot begins, the
+## limits already applied: the shot's last frame is the first frame hers draws, to the pixel
 ## *(inbox #2078 in dappled-otter: "the camera pan doesn't end exactly on the player. there is a jump
 ## when the player spawns.")*. She is put down facing south with her camera on her and no look-ahead
 ## (`Stroller.reset_at()`), so that screen centre is where she appears, just below her door, centred
@@ -318,10 +318,9 @@ func _on_the_door_has_shut() -> void:
 ## opening says so, `DoorOpening.stepped_out`), and the door's last stage runs on in the door opening.
 func _hand_back() -> void:
 	set_process_unhandled_input(false)
-	# The focus reads the camera once more, so it keeps where the view ended, and freeing the current
-	# camera hands the view back to hers.
+	# The focus reads the camera once more, so it keeps where the view ended.
 	_focus.where()
-	_camera.free()
+	CameraHandover.retire(_camera)
 	_camera = null
 	_stage = Stage.DOOR_CLOSING
 	finished.emit()
