@@ -1811,7 +1811,9 @@ needs `Tuning`. The runner loads every `tests/test_*.gd`, calls its `run(t)`, an
 non-zero on any failure. After each suite it compares the shared state (`InputMap` and the
 actions `Input` holds pressed, the autoloads' variables, those of each part an autoload holds, and their signal connections, every `static var`
 under `src/`) with what it was before, and a suite that left any of it changed fails, naming the
-field with its value before and after (`tests/shared_state.gd`).
+field with its value before and after (`tests/shared_state.gd`). Before the first suite it loads
+every script under `src/` and ends the run, naming each, when one does not compile; `tools/test.sh`
+kills a process whose log passes 50 MB.
 
 - `test_meters.gd` — falloff shape, the telegraph fairness contract, and every meter rule
   in docs/MECHANICS.md, driven at a fixed timestep against a fake world.
