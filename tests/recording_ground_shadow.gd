@@ -4,6 +4,8 @@ extends GroundShadow
 ## check reads which shadow an object put down without reading what the object holds. It draws as
 ## the real one does. A helper, not a suite: the runner loads only `test_*.gd`.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
+
 ## The ovals collected since the cast began.
 var _collected: Array[Rect2] = []
 ## The rendered pictures collected since the cast began, and where the last of them was put.
@@ -69,8 +71,7 @@ func picture_box() -> Rect2:
 func dark_ground() -> Array[Vector2]:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(GroundShape.SHADOW_GROUP)
-	var region := atlas.region(_cast_picture)
-	var pixels := region.atlas.get_image().get_region(Rect2i(region.region))
+	var pixels := BakedRegions.picture(atlas.page_image(GroundShape.SHADOW_GROUP), _cast_picture)
 	atlas.release(GroundShape.SHADOW_GROUP)
 	var dark: Array[Vector2] = []
 	for y in pixels.get_height():
