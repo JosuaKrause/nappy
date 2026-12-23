@@ -178,6 +178,7 @@ shows the water beside the earlier one, and
 | `art/props/{swing_frame,bollard}.svg` | `src/city/prop.gd` draws playground swing frames and perimeter bollards. |
 | `art/illustrated/park-people/`: `{sitter,stander,child}_{way}_{pose}_{coat,trim_{who}}.png`, `head_{way}_{who}_{open,shut,left,right}.png`, `child_{way}_{digs,smooths}_left.png`, `park_bench.png`, and `places.json` beside them | `ParkPersonLook` (`src/city/park_person_look.gd`), held by each of a park's people (`src/city/park_figure.gd`), placed by `ParkPeople` and stood by `City.people_the_parks()`, and by a child walking out of a closed park (`src/resistance/park_leaver.gd`). One canvas and one ground point for each kind: who sits 18×33 at (9, 22), who stands 22×35 at (11, 30), a child at play 30×22 at (15, 12) and on foot 16×21 at (8, 17), a head 16×18 at its middle (8, 7), the bench 32×31 at (16, 25). See "The park's people" below. |
 | `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), which nothing draws from yet: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that nothing takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
+| `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), which nothing draws from yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which nothing takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
 | `art/props/litter_{apple,newspaper,cup,bag,can}.svg` | `src/city/litter.gd` (`Litter.placed()`, a pure function of `CityMap` and the day) rolls one decal per qualifying pavement, alley or square tile from `Tuning.degradation_for(day)`; `src/city/city_decals.gd` (`CityDecals`, the scene's `Decals` node, between `Ground` and `Buildings`) draws every one flat, with no body, field or y-sort. |
 | `art/props/garbage_sack.svg`/`garbage_sacks_pile.svg` | `src/city/garbage_sacks.gd` (`GarbageSacks.placed()`, a pure function of `CityMap` and the day) rolls a sack in alleys from `Tuning.DEGRADATION_FIRST_DAY` and beside building fronts a couple of days later; `src/city/city.gd` (`_place_garbage_sacks()`) adds each as a `Prop` (`Kind.SACK`/`SACK_PILE`) with a `GroundShape` for its shadow and no body. |
@@ -615,6 +616,28 @@ placing compared and what it costs are in
 [their record in the game](evidence/jolly-penguin-park-people-in-the-game-2026-12-19/README.md).
 The benches from four sides are `benches.py`'s, in
 [the benches' record](evidence/dappled-gecko-benches-as-pictures-2026-12-22/README.md).
+
+### The things of a park
+
+`ParkThings` names each picture and holds its ground point; nothing in the game draws one yet. All are rendered from models at
+25px a metre, a direct PNG family with no SVG.
+
+- **The hedge fills its tile**, 32px deep and as long as the tile is, 1.2m high, or 60cm round a square. A piece is asked for by
+  the sides on which the hedge goes on and the tile's length: 32px in a block, and in the street that a larger park has taken in
+  that street's own tiles, 40 and 44 wide or 36 and 48 high. Any two join. An end of the high one stops short of its tile's end, where a gatepost stands. Its shadow is
+  cut by the tile, so that no two pieces' shadows lie over each other; the post's is part of the end's.
+- **The fountains' water moves** in six pictures laid over the still fountain. The small one is 2.56m across, the larger one, for the
+  middle of a large park, 4.8m; its foot is 120 by 77px in a round of gravel of 256 by 176.
+- **The pond** lies flat, 301 by 168px with its rim of stones. A breath of wind on it is one of seven patches of ripples, eight
+  pictures from still to still, laid over it; `ParkThings` holds how long a picture stands and how often a breath comes. Its two clumps of reeds are pictures of their own, sorted by their feet.
+- **The lamp's glass** is a picture of its own, the lit lamp's pixels that differ from the dark one's, so that
+  it can be laid over the lamp in its own color at dusk.
+- **A way in** is a strip of gravel from gatepost to gatepost, with a row of dark setts on the sidewalk's edge, in parts that fill a
+  gap of any length: an end for each post, a middle that repeats and is cut, and the path that leaves it.
+- **The bin** is the streets' (`art/illustrated/street-fixtures/`), and the sand is the ground's.
+
+`tools/render-models.sh park-things` makes them; the models and the sheets are in
+[their record](evidence/sandy-penguin-the-parks-things-as-pictures-2026-12-22/README.md).
 
 ### The vehicles at real size
 
