@@ -224,8 +224,6 @@ One mechanism and one pull request each. A round is built side by side: no two s
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
 | after the flip | 16 and 17, then 18; 19a to 19e in order; 20 any time after 11 | larger trees, the parks, the mail truck |
 
-No release is cut before step 4: the lamps stand at the crossings, dark.
-
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | nothing |

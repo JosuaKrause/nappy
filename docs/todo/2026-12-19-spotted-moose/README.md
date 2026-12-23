@@ -9,7 +9,7 @@ priority: now
 - "Careful about placing them": where each thing stands is planned before any of it goes into the game, for what it blocks, hides and crowds. (The assistant's reading, not the player's words.)
 - The extras that stay are the bicycle stand, empty and with a bicycle, the newspaper boxes, the hydrant with its posts, the mailbox and the relay mailbox, the box with no slot ("mail distribution boxes"); the fire alarm box, the telephone, the parking meter and the street sign are out. (The assistant's reading of inbox #2451 in bouncy-finch, whose words name the red box on a pole as "the fire box".)
 
-**Context.** The things are modelled and shown: street lamps and park lamps, bins, flower beds, the playground's pieces (a slide, a sandbox, a seesaw, swings), benches, guards and stakes at young trees, traffic lights, and lights for people on foot (`docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19/`, pull request #2433), and a mailbox, hydrants with their posts and the extras nobody asked for, newspaper boxes, a bicycle stand, with and without a bicycle, and the four the player has taken out, a telephone, a parking meter, a fire alarm and a street sign (`docs/evidence/sandy-penguin-mailbox-and-hydrants-2026-12-19/`, pull request #2446), and the bin at four fillings (`docs/evidence/spotted-stork-the-bin-filling-2026-12-20/`). In the game are the street lamps at the crossings, dark, and the main road's traffic lights. The trees are the entry freckled-magpie's, and the hedges of the parks the entry feathery-hawk's.
+**Context.** The things are modelled and shown: street lamps and park lamps, bins, flower beds, the playground's pieces (a slide, a sandbox, a seesaw, swings), benches, guards and stakes at young trees, traffic lights, and lights for people on foot (`docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19/`, pull request #2433), and a mailbox, hydrants with their posts and the extras nobody asked for, newspaper boxes, a bicycle stand, with and without a bicycle, and the four the player has taken out, a telephone, a parking meter, a fire alarm and a street sign (`docs/evidence/sandy-penguin-mailbox-and-hydrants-2026-12-19/`, pull request #2446), and the bin at four fillings (`docs/evidence/spotted-stork-the-bin-filling-2026-12-20/`). In the game are the street lamps at the crossings, lit at dusk, and the main road's traffic lights. The trees are the entry freckled-magpie's, and the hedges of the parks the entry feathery-hawk's.
 
 **The plan is signed**: [plan.md](plan.md), made by a Fable planner and an Opus planner who planned apart, criticized each other's plan, discussed in three rounds and signed one plan; its working is `docs/evidence/spotted-moose-plans-2026-12-20/` and its record `tools/decisions.sh spotted-moose`. It is one owner of every fixed thing (a pure function of the map, built once, fixed for the run), a rule that keeps the day's ground 8 px off every foot, and the steps below. **Which extras stay is settled** by the player's words above: the bicycle stand with and without a bicycle, the newspaper boxes, the hydrant with posts, the mailbox and the relay mailbox, and not the fire alarm, the telephone, the parking meter or the street sign; the plan does not place the four that are out.
 
@@ -19,36 +19,35 @@ priority: now
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 3 | 4, 5 | the lamps lit at dusk |
+| 3 | 5 | nothing new |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
 | after the flip | 16 and 17, then 18; 19a to 19e in order; 20 any time after 11 | larger trees, the parks, the mail truck |
 
-**No release is cut before the lamps are lit (step 4)**: they stand at the crossings, dark (`tools/decisions.sh gray-quail`). Every step up to 15 is built before the flip (step G of the entry curly-marmot), on today's streets; all of it survives the flip, since every place is px from the road's edge and px from the side's end. Steps 7b and 8 sit beside steps of curly-marmot that write the same files (their items say which).
+Every step up to 15 is built before the flip (step G of the entry curly-marmot), on today's streets; all of it survives the flip, since every place is px from the road's edge and px from the side's end. Steps 7b and 8 sit beside steps of curly-marmot that write the same files (their items say which).
 
 **Items,** in the plan's order, each one step (the step's number and letter are the plan's). They build on the owner of the fixed things, `CityFixtures` (`tools/decisions.sh olive-marten`). Their pictures are the files of `art/illustrated/street-fixtures/`, with each one's foot and ground point in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/` (`tools/decisions.sh spotted-moose-azure-rabbit`):
-1. [a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md](a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md) (4).
-2. [the-owner-sites-every-street-fixture.md](the-owner-sites-every-street-fixture.md) (5).
-3. [the-lights-for-people-on-foot-show-the-walks-phase.md](the-lights-for-people-on-foot-show-the-walks-phase.md) (6).
-4. [the-rule-keeps-the-days-ground-off-a-fixture.md](the-rule-keeps-the-days-ground-off-a-fixture.md) (7a).
-5. [a-seal-steps-off-a-fixture.md](a-seal-steps-off-a-fixture.md) (7b).
-6. [the-named-askers-ask-the-owner.md](the-named-askers-ask-the-owner.md) (7c).
-7. [a-walker-changes-lane-at-a-fixtures-tile.md](a-walker-changes-lane-at-a-fixtures-tile.md) (8).
-8. [a-figure-on-a-route-steps-aside-at-a-body.md](a-figure-on-a-route-steps-aside-at-a-body.md) (9).
-9. [a-free-step-is-carried-round-a-body.md](a-free-step-is-carried-round-a-body.md) (10).
-10. [the-first-bodies-hydrants-and-mailboxes.md](the-first-bodies-hydrants-and-mailboxes.md) (11).
-11. [newspaper-boxes-and-bicycle-stands.md](newspaper-boxes-and-bicycle-stands.md) (12).
-12. [the-bin-stands-nearly-empty.md](the-bin-stands-nearly-empty.md) (13).
-13. [lamps-on-the-sides-and-on-the-main-road.md](lamps-on-the-sides-and-on-the-main-road.md) (15).
-14. [doors-are-a-fact-of-the-map.md](doors-are-a-fact-of-the-map.md) (16).
-15. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
-16. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
-17. [the-owner-takes-over-a-parks-dressing.md](the-owner-takes-over-a-parks-dressing.md) (19a).
-18. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b).
-19. [benches-and-the-parks-people-on-them.md](benches-and-the-parks-people-on-them.md) (19c).
-20. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d).
-21. [park-trees.md](park-trees.md) (19e).
+1. [the-owner-sites-every-street-fixture.md](the-owner-sites-every-street-fixture.md) (5).
+2. [the-lights-for-people-on-foot-show-the-walks-phase.md](the-lights-for-people-on-foot-show-the-walks-phase.md) (6).
+3. [the-rule-keeps-the-days-ground-off-a-fixture.md](the-rule-keeps-the-days-ground-off-a-fixture.md) (7a).
+4. [a-seal-steps-off-a-fixture.md](a-seal-steps-off-a-fixture.md) (7b).
+5. [the-named-askers-ask-the-owner.md](the-named-askers-ask-the-owner.md) (7c).
+6. [a-walker-changes-lane-at-a-fixtures-tile.md](a-walker-changes-lane-at-a-fixtures-tile.md) (8).
+7. [a-figure-on-a-route-steps-aside-at-a-body.md](a-figure-on-a-route-steps-aside-at-a-body.md) (9).
+8. [a-free-step-is-carried-round-a-body.md](a-free-step-is-carried-round-a-body.md) (10).
+9. [the-first-bodies-hydrants-and-mailboxes.md](the-first-bodies-hydrants-and-mailboxes.md) (11).
+10. [newspaper-boxes-and-bicycle-stands.md](newspaper-boxes-and-bicycle-stands.md) (12).
+11. [the-bin-stands-nearly-empty.md](the-bin-stands-nearly-empty.md) (13).
+12. [lamps-on-the-sides-and-on-the-main-road.md](lamps-on-the-sides-and-on-the-main-road.md) (15).
+13. [doors-are-a-fact-of-the-map.md](doors-are-a-fact-of-the-map.md) (16).
+14. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
+15. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
+16. [the-owner-takes-over-a-parks-dressing.md](the-owner-takes-over-a-parks-dressing.md) (19a).
+17. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b).
+18. [benches-and-the-parks-people-on-them.md](benches-and-the-parks-people-on-them.md) (19c).
+19. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d).
+20. [park-trees.md](park-trees.md) (19e).
 
 **Two steps are other entries' items, which wait on this one's:** step 14, the bin's state follows the day, is the item of the entry spotted-stork and waits for step 13 here; step 20, the mail truck stands at a mailbox, is the item of the entry plaid-stork and waits for step 11 here. Step G, the flip, is the entry curly-marmot's.
 
