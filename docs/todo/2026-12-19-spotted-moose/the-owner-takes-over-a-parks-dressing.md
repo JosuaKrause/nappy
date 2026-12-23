@@ -1,5 +1,8 @@
 # The owner takes over a park's dressing
 
+**This step and 19b to 19e are built by the entry minty-ibis** (a park is laid out, not strewn), all but
+19b's gateposts, without waiting for the hedges; what it builds is not built a second time from here.
+
 **Step 19a of the plan** (sections 1.3 and 2.1). **She sees:** nothing; every prop of every park stays where main has it.
 
 **The player's words:** "we need to be careful about placing them" (inbox #2445 in plush-yak); the parks are placed by the same owner as the streets.
