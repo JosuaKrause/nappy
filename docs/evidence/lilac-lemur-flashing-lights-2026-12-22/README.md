@@ -75,7 +75,7 @@ twice. Of the two runs that are only shown, B is above it and C below. The light
 
 ## Make it again
 
-Source revision: the scripts and the art are at REVISION, reachable through `refs/pull/2678/head`. Blender 5.2.5 LTS, with no window. From the root of the
+Source revision: the scripts and the art are at f46d6aa0d8156d5dd606d99ac6695e73051839cd, reachable through `refs/pull/2678/head`. Blender 5.2.5 LTS, with no window. From the root of the
 repository, `DIR` a folder outside it:
 
 ```sh
