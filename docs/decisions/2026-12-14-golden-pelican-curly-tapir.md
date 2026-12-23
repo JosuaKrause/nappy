@@ -23,7 +23,8 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - **The burnt-out cars** are the four modelled wrecks in turn, each touching the next, as many as fit.
 - **Nothing stands in a parked vehicle, and a vehicle stands in nothing.** The 64 px the day keeps between two places is
   shorter than a vehicle, so where one of two things is a vehicle their grounds are asked against each other before
-  either is put down (`EventPlan.shares_ground_with()`), the seals' and the region wall's included. Day 10's two vans at
+  either is put down (`EventPlan.shares_ground_with()`), the seals' and the region wall's included. A loudspeaker's mast,
+  which is put down after the seals, asks it too and gives way for the day to a seal's van (`DawnMasts`). Day 10's two vans at
   her door keep off street trees' pits and lamps' feet.
 - **The raid's men get out beside their van**, before the sliding door or at the back doors, never inside its body. The
   door is not drawn opening: that is the entry pebbly-egret, which follows this work.
@@ -35,6 +36,8 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - The strip a vehicle hides behind it on a street running across is solid too, so nobody squeezes through where nothing
   shows a way. The plainer alternative is the footprint alone, which leaves 30.5 px there, enough for her.
 - What is left over of a row of wrecks, 5 to 6 px, lies at each of the two walls.
+- A mast on the ground of a seal's van is missing for that day, as one is over a closed or a held street. The
+  alternative is that the seals ask the masts' sites, so the van takes another tile and the mast stays.
 - The pages of the vehicles that stand on many days are held on all of them, 4.4 MB of texture; the raid's van's on its
   day alone. The day's events hold them, so a city built without the game's own start draws them too.
 - A vehicle may stand on the sidewalk in front of the power station's door on the days before the station's own, and
@@ -64,9 +67,9 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 **Measured.**
 
 - **Vehicles in vehicles**, 16 cities on days 2, 5, 9 and 13, with `main`'s routes out of the alleys (#2725): none, and
-  none that a walk sets out or turns in. One moving van of a seal stands on a loudspeaker's mast, on one of the 64 days
-  (day 9): the seals ask trees and lamps and no mast. With the rule that asks the two grounds taken out, the same days
-  have 84 vehicle pairs and 352 other overlaps.
+  none that a walk sets out or turns in, none standing in another body and none on a tree's pit or a fixture's foot.
+  With the masts not asking, one moving van of a seal stands on a loudspeaker's mast on one of the 64 days (day 9). With
+  the rule that asks the two grounds taken out, the same days have 84 vehicle pairs and 352 other overlaps.
 - **The ice cream truck stands less often**: 307 on those days, 344 with that rule taken out, so 11% fewer. A truck
   without room is not given up: every sidewalk of its unit and every tile on it is asked, as for every row, and only
   then does its marble stay in the bag for a later street. Nothing is tuned.
