@@ -10,15 +10,13 @@ extends RefCounted
 ## **None of them is mirrored.** The light falls on it from one side, so the west has pictures of its own, named by the way
 ## the vehicle heads (`GroundShadow.WAYS`, in the order of `EightDirection`'s sectors).
 ##
-## **Its wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): the pictures a wheel
-## goes through are named here, and which of them shows is that class's to say, by the road covered.
+## **Its pictures are named by `VehicleKit`**, the table of the vehicles at real size, so a body, its
+## wheels and its shadow are named in one place.
+##
+## **Its wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): which picture of a
+## wheel shows is that class's to say, by the road covered.
 ##
 ## A value: it holds names and numbers, and nothing writes it after it is made.
-
-## Where the bodies and the wheels are, and the shadows, as their regions are named in the baked
-## pages.
-const _FOLDER := "illustrated/event-vehicles/"
-const _SHADOWS := "illustrated/long-shadows/"
 
 ## The way a badge, a thought and the box of `EventFootprints.box_of()` show it: from the side,
 ## heading east.
@@ -46,12 +44,12 @@ func _init(name: String, canvas_margins: Dictionary, ground_point_on_the_shadow:
 
 ## The body heading along `sector` (`EightDirection`), wheels and all shadow left out.
 func body(sector: int) -> String:
-	return _FOLDER + _name + "_" + GroundShadow.WAYS[sector]
+	return VehicleKit.body_picture(_name, GroundShadow.WAYS[sector])
 
 ## The wheels under `body()`, on the same canvas, once the vehicle has covered `travelled` px of road
 ## (`RollingWheels.picture()`): drawn over it, and left on the ground while the body rides its bob.
 func wheels(sector: int, travelled: float) -> String:
-	return RollingWheels.picture(body(sector) + "_wheels", sector, travelled)
+	return VehicleKit.wheels_picture(_name, sector, travelled)
 
 ## Whether the lamp `named` is seen on it heading along `sector`.
 func shows_lamp(sector: int, named: StringName) -> bool:
@@ -64,7 +62,7 @@ func lamp(sector: int, named: StringName) -> String:
 
 ## The long shadow it casts heading along `sector`, a picture of the shadow page.
 func shadow(sector: int) -> StringName:
-	return StringName(_SHADOWS + _name + "_" + GroundShadow.WAYS[sector])
+	return VehicleKit.shadow_picture(_name, GroundShadow.WAYS[sector])
 
 ## The point of `shadow()`'s canvas that lies on the middle of the vehicle's ground line.
 func ground_point_on_the_shadow() -> Vector2:

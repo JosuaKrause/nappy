@@ -348,6 +348,180 @@ STONE_PARTS = tuple(  # the stone of the public buildings' fronts, each whole an
     for end in ("", "_burnt")
 )
 
+# The events' vehicles at real size: each model's own scripts, and one script of the record that lays what they wrote
+# out under the game's names. `VehicleKit` (`src/events/data/vehicle_kit.gd`) is the game's table of them.
+REAL_SIZE = "golden-pelican-the-vehicles-pictures-at-real-size-2026-12-23"
+UNMARKED_VAN = "brisk-toad-unmarked-van-real-size-2026-12-21"
+ARMY_TRUCK = "brisk-toad-army-truck-real-size-2026-12-21"
+RIOT_VAN = "brisk-toad-riot-van-real-size-2026-12-21"
+LONG_VAN = "golden-pelican-a-van-fills-its-sidewalk-2026-12-19"
+BOXY_TRUCK = "busy-marten-boxy-delivery-truck-real-size-2026-12-21"
+MAIL_TRUCK = "brisk-toad-a-mail-truck-2026-12-19"
+MOVING_VAN = "brisk-toad-moving-vans-real-size-2026-12-21"
+ICE_CREAM = "rosy-kestrel-ice-cream-truck-real-size-2026-12-21"
+SELLER = "rosy-kestrel-the-seller-does-something-2026-12-21"
+REPAIR_VAN = "quiet-bunny-sewer-repair-van-real-size-2026-12-21"
+WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
+BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
+STANDING = "art-real-size-standing-scenes-2026-12-15"
+DOORS = "brisk-toad-the-doors-open-2026-12-22"
+# The ways a wheel is seen turning, which are rendered again at its two later steps.
+TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
+
+
+def _collect(vehicle: str, *args: str, into: str = "") -> Python:
+    out = _out(f"real-{into or vehicle}")
+    return Python(_record(REAL_SIZE, "collect.py"), ("--vehicle", vehicle, *out, *args))
+
+
+def _doors(vehicle: str) -> tuple[Step, ...]:
+    """The pictures of one van's doors: rendered open and on their way, and cut into what is laid over the shut van."""
+    renders = f"{{work}}/doors-{vehicle}"
+    return (
+        Blender(_record(DOORS, "doors.py"), ("--vehicle", vehicle, "--out", f"{renders}/{vehicle}")),
+        Python(
+            _record(DOORS, "patches.py"),
+            ("--renders", renders, *_out(f"patches-{vehicle}")),
+            ("numpy==2.3.5",),
+        ),
+    )
+
+
+def _turning(vehicle: str, record: str) -> tuple[Step, ...]:
+    """A vehicle that drives: its pictures, and its wheels again at their two later steps."""
+    script = _record(record, f"{vehicle}.py")
+    views = tuple(word for way in TURNING for word in ("--view", way))
+    later = (Blender(script, (*_out(f"{vehicle}-{n}"), "--step", str(n), *views)) for n in (1, 2))
+    return (Blender(script, _out(vehicle)), *later)
+
+
+def _later_steps(vehicle: str) -> tuple[str, ...]:
+    return tuple(word for n in (1, 2) for word in ("--step", f"{n}={{work}}/{vehicle}-{n}"))
+
+
+def _real_size(family: str, holds: str, name: str, steps: tuple[Step, ...], also: tuple[str, ...] = ()) -> Family:
+    """One vehicle at real size: `name` is what its pictures are named by, `also` what else `collect.py` lays beside
+    them under that name's prefix."""
+    made = f"real-{name}"
+    return Family(
+        family,
+        holds,
+        steps,
+        (
+            Take(f"{made}/event-vehicles/{name}_*", "event-vehicles"),
+            Take(f"{made}/long-shadows/{name}_*.png", "long-shadows"),
+        ),
+        (f"event-vehicles/{name}_*", f"long-shadows/{name}_*.png"),
+        tuple(Entry(f"{made}/shadows.json", each, each) for each in (name, *also)),
+    )
+
+
+def _parked(family: str, holds: str, name: str, script: str) -> Family:
+    """A vehicle that only stands: its model's one script, and no overlay."""
+    steps = (Blender(script, _out(name)), _collect(name, "--models", f"{{work}}/{name}"))
+    return _real_size(family, holds, name, steps)
+
+
+WRECK_KINDS = ("shut", "hood", "trunk", "rusted")
+BURNT = Family(
+    "burnt-out-cars",
+    "the four burnt-out cars at real size",
+    (
+        Blender(
+            _record(STANDING, "standing.py"),
+            ("--vehicle", "burnt_out_cars", "--size", "1.9", *_out("wrecks")),
+        ),
+        _collect("burnt_out_cars", "--models", "{work}/wrecks"),
+    ),
+    (
+        Take("real-burnt_out_cars/event-vehicles/burnt_out_car_*", "event-vehicles"),
+        Take("real-burnt_out_cars/long-shadows/burnt_out_car_*.png", "long-shadows"),
+    ),
+    ("event-vehicles/burnt_out_car_*", "long-shadows/burnt_out_car_*.png"),
+    tuple(
+        Entry("real-burnt_out_cars/shadows.json", f"burnt_out_car_{kind}", f"burnt_out_car_{kind}")
+        for kind in WRECK_KINDS
+    ),
+)
+
+REAL_SIZE_FAMILIES = (
+    _real_size(
+        "unmarked-van",
+        "the unmarked van at real size, its wheels, doors and long shadows",
+        "unmarked_van",
+        (
+            *_turning("unmarked_van", UNMARKED_VAN),
+            *_doors("unmarked_van"),
+            _collect(
+                "unmarked_van",
+                *("--models", "{work}/unmarked_van", *_later_steps("unmarked_van")),
+                *("--doors", "{work}/patches-unmarked_van"),
+            ),
+        ),
+    ),
+    _real_size(
+        "army-truck",
+        "the army truck at real size, its wheels and long shadows",
+        "army_truck",
+        (
+            *_turning("army_truck", ARMY_TRUCK),
+            _collect("army_truck", "--models", "{work}/army_truck", *_later_steps("army_truck")),
+        ),
+    ),
+    _real_size(
+        "riot-van",
+        "the riot van at real size, its doors and long shadows",
+        "riot_van",
+        (
+            Blender(_record(RIOT_VAN, "riot_van.py"), _out("riot_van")),
+            *_doors("riot_van"),
+            _collect("riot_van", "--models", "{work}/riot_van", "--doors", "{work}/patches-riot_van"),
+        ),
+    ),
+    _parked("delivery-van", "the delivery van at real size", "delivery_van", _record(LONG_VAN, "long_van.py")),
+    _parked("boxy-truck", "the boxy delivery truck at real size", "boxy_truck", _record(BOXY_TRUCK, "boxy_truck.py")),
+    _parked("mail-truck", "the parked mail truck at real size", "mail_truck", _record(MAIL_TRUCK, "mail_truck.py")),
+    _parked("moving-van", "the moving van at real size", "moving_van", _record(MOVING_VAN, "moving_van.py")),
+    _real_size(
+        "ice-cream-truck",
+        "the ice cream truck at real size and its seller (the seller's render takes about half an hour)",
+        "ice_cream_truck",
+        (
+            Blender(_record(ICE_CREAM, "ice_cream_truck.py"), _out("ice_cream_truck")),
+            Blender(_record(SELLER, "seller.py"), _out("seller")),
+            _collect("ice_cream_truck", "--models", "{work}/ice_cream_truck", "--seller-renders", "{work}/seller"),
+        ),
+    ),
+    _real_size(
+        "repair-van",
+        "the sewer crew's repair van at real size, its worker and its cones (the worker's renders take about an hour)",
+        "repair_van",
+        (
+            Blender(_record(REPAIR_VAN, "repair_van.py"), _out("repair")),
+            Blender(_record(WORKER, "worker.py"), _out("worker")),
+            Blender(
+                _record(WORKER, "worker.py"),
+                (*_out("worker"), "--shadow", "--step", "still", "--step", "gone", "--step", "top"),
+            ),
+            Blender(_record(WORKER, "cones.py"), _out("cones")),
+            _collect(
+                "repair_van",
+                *("--models", "{work}/repair/repair_van", "--models", "{work}/repair/repair_van_ahead"),
+                *("--worker-renders", "{work}/worker"),
+            ),
+            _collect("repair_van_cones", "--models", "{work}/cones/repair_van_cones", into="repair_van"),
+        ),
+        also=("repair_van_cones",),
+    ),
+    _parked(
+        "backing-truck",
+        "the truck that backs across a sidewalk, at real size",
+        "backing_truck",
+        _record(BACKING_TRUCK, "backing_truck.py"),
+    ),
+    BURNT,
+)
+
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -641,12 +815,13 @@ FAMILIES: tuple[Family, ...] = (
         (Take("fire-merged/smoke_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),)),),
         ("burning-building/*.png",),
     ),
+    *REAL_SIZE_FAMILIES,
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
 NOT_IN_GAME = (
-    "the delivery, unmarked and riot vans, the boxy delivery truck, the army, fire, mail and ice cream trucks, "
-    "the crashed and burnt-out cars and the firefighters"
+    "the larger fire truck, the police car at real size, the mail truck that drives with its driver, the crashed "
+    "cars and the firefighters"
 )
 
 

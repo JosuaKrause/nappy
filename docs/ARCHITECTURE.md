@@ -96,6 +96,7 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
+	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
@@ -347,6 +348,9 @@ src/
 	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
 	                        shows, when he is outside, where he stands and when it is shut again; the
 	                        vehicles' installs ask it, and the game not yet
+	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
+	                        where its doors and the person inside lie on it, and how a modelled
+	                        vehicle's pictures are named; the vehicles' installs read it
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import fnmatch
 import io
@@ -15,7 +16,7 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_models as models
@@ -31,7 +32,32 @@ def tracked(*paths: str) -> list[str]:
     return done.stdout.splitlines()
 
 
+def indexed(path: str) -> bytes:
+    """A tracked file's bytes out of the index, so a sparse checkout answers as a full one."""
+    done = subprocess.run(["git", "cat-file", "blob", f":{path}"], cwd=ROOT, capture_output=True, check=True)
+    return done.stdout
+
+
 class TableTests(unittest.TestCase):
+    def test_a_wreck_is_named_for_the_way_its_model_is_turned(self) -> None:
+        # The model turns each wreck's end view 90 degrees one way or the other from heading east (`KINDS`, read from
+        # the script's source since it imports Blender), and the installed picture of that way is that render.
+        script = "docs/evidence/brisk-toad-blender-crashed-cars-2026-12-14/burnt_out_cars.py"
+        kinds = next(
+            node.value
+            for node in ast.parse(indexed(script)).body
+            if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "KINDS"
+        )
+        assert isinstance(kinds, ast.Dict)
+        for key, kind in zip(kinds.keys, kinds.values, strict=True):
+            assert key is not None and isinstance(kind, ast.Call)
+            name, way = ast.literal_eval(key), {90.0: "north", -90.0: "south"}[ast.literal_eval(kind.args[1])]
+            renders = f"docs/evidence/{models.REAL_SIZE}/models/1.90/burnt_out_cars"
+            rendered = Image.open(io.BytesIO(indexed(f"{renders}/burnt_out_car_vertical_{name}.png")))
+            installed = Image.open(ROOT / f"art/illustrated/event-vehicles/burnt_out_car_{name}_{way}.png")
+            differ = ImageChops.difference(rendered.convert("RGBA"), installed.convert("RGBA"))
+            self.assertIsNone(differ.getbbox(alpha_only=False), f"burnt_out_car_{name}_{way} is not its end")
+
     def test_every_script_is_there(self) -> None:
         scripts = {step.script for family in models.FAMILIES for step in family.steps}
         self.assertEqual(set(tracked(*scripts)), scripts)
