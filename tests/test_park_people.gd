@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_each_figure_stands_on_its_own_ground_clear_of_the_others(t)
 	_test_a_figure_keeps_clear_of_what_the_park_already_stands(t)
 	_test_a_bench_stands_beside_a_path(t)
+	_test_somebody_sits_while_one_bench_ground_is_left_clear(t)
 	_test_a_parks_people_are_not_each_others_twins(t)
 	_test_a_child_plays_on_the_sand(t)
 
@@ -148,6 +149,37 @@ func _test_a_bench_stands_beside_a_path(t: TestRunner) -> void:
 				stood.append(room)
 	t.check(benches > 0 and elsewhere.is_empty(), "each of %d benches stands beside a path (not %s)" % [benches, elsewhere])
 	t.check(close == 0, "with grass between two (%d stand close)" % close)
+
+## **`bench_room()` says what may be stood clear of and still leave a bench**: with a square of ground stood clear of in
+## a park, as a group of animals' is, somebody sits where the square keeps out of one of the grounds it names, and nobody
+## where it reaches into every one.
+func _test_somebody_sits_while_one_bench_ground_is_left_clear(t: TestRunner) -> void:
+	var size := Vector2(104.0, 104.0)
+	var asked := [0, 0]
+	var wrong: Array[String] = []
+	for seed_value in SEEDS:
+		var map := MapCache.of(seed_value)
+		for block in _parks(map):
+			var layout := map.layout_of(block)
+			var park := map.tile_rect_to_world(layout.open_ground())
+			var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
+			var pictures := ParkPeople.pictures_round(map, layout, trees)
+			var room := ParkPeople.bench_room(map, block, layout, pictures)
+			var grounds: Array[Rect2] = [park]
+			for y in range(int(park.position.y), int(park.end.y), 96):
+				for x in range(int(park.position.x), int(park.end.x), 96):
+					grounds.append(Rect2(Vector2(x, y), size))
+			for ground in grounds:
+				var left := room.any(func(bench: Rect2) -> bool: return not bench.intersects(ground))
+				var standing: Array[Rect2] = pictures.duplicate()
+				standing.append(ground)
+				var sits := _people(map, block, standing).any(func(placed: ParkPeople.Placed) -> bool:
+						return placed.pose() == ParkPeople.Pose.SITTING)
+				asked[int(left)] += 1
+				if sits != left:
+					wrong.append("%d %s at %s" % [seed_value, block, ground.position])
+	t.check(int(asked[0]) > 0 and int(asked[1]) > 0, "there are grounds that leave a bench and grounds that do not (%s)" % [asked])
+	t.check(wrong.is_empty(), "somebody sits exactly where one is left (not %s)" % [wrong.slice(0, 6)])
 
 ## **Nobody's nearest neighbor is their own double**: of the grown-ups of a park, and of its children, the one
 ## standing nearest to somebody is always somebody else, and each of the modelled people is there before any is

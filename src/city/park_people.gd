@@ -131,11 +131,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 	var block_area := float(map.lattice().block_size().x * map.lattice().block_size().y)
 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
 	var park := map.tile_rect_to_world(open)
-	# A grown-up's picture stays off the playground, which is the children's, as well as off what
-	# stands there.
-	var off_the_sand: Array[Rect2] = []
-	if layout.has_playground():
-		off_the_sand.append(map.tile_rect_to_world(layout.playground_rect()))
+	var off_the_sand := _off_the_sand(map, layout)
 	var grass := park.grow(-EDGE_INSET)
 	var adults := roundi(ADULTS_PER_BLOCK * lots)
 	var bench_places := map.park_layout(block).bench_places(ROOM_FOR[Pose.SITTING])
@@ -151,12 +147,10 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		var at := Vector2(rng.randf_range(grass.position.x, grass.end.x),
 				rng.randf_range(grass.position.y, grass.end.y))
 		if pose == Pose.SITTING:
-			# All that is asked of a spot is asked here, so that no place is picked and then refused. A place as far in as
-			# `EDGE_INSET` is far enough in from the east and south edges too, which `has_point()` would leave out.
-			var free := bench_places.filter(func(place: Vector2) -> bool:
+			# All that is asked of a spot is asked here, so that no place is picked and then refused.
+			var free := _sittable(map, bench_places, park, taken, off_the_sand).filter(func(place: Vector2) -> bool:
 					var bench := bench_at(place)
-					return place == place.clamp(grass.position, grass.end) and _may_stand(map, place, bench, park, taken, off_the_sand) \
-							and not benches.any(func(other: Rect2) -> bool: return other.grow(BETWEEN_BENCHES).intersects(bench)))
+					return not benches.any(func(other: Rect2) -> bool: return other.grow(BETWEEN_BENCHES).intersects(bench)))
 			var pick := rng.randf()
 			if free.is_empty():
 				continue
@@ -213,6 +207,34 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		found.append(Placed.new(spots[number], coats[number], ParkPersonLook.new(Pose.CHILD, dealt[number], way,
 				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll))
 	return found
+
+## **The ground each bench that could stand in the park on `block` keeps to itself before anybody is there**, with
+## `standing` the pictures the park already stands (`pictures_round()`): for every place the first grown-up may sit at
+## (`placed()`), the bench's ground with `ROOM` round it. The first grown-up placed sits, so the park has its bench unless
+## what else is stood clear of (`standing` to `placed()`) reaches into every one of these. None where no people stand.
+static func bench_room(map: CityMap, block: Vector2i, layout: BlockLayout, standing: Array[Rect2]) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if not layout or not layout.has_open_ground():
+		return found
+	var places := map.park_layout(block).bench_places(ROOM_FOR[Pose.SITTING])
+	for place: Vector2 in _sittable(map, places, map.tile_rect_to_world(layout.open_ground()), standing, _off_the_sand(map, layout)):
+		found.append(bench_at(place).grow(ROOM))
+	return found
+
+## The ground a grown-up's picture stays off besides what stands there: the playground's, which is the children's.
+static func _off_the_sand(map: CityMap, layout: BlockLayout) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if layout.has_playground():
+		found.append(map.tile_rect_to_world(layout.playground_rect()))
+	return found
+
+## Those of `places` (`ParkLayout.bench_places()`) a grown-up of the open `park` may sit at with `taken` standing and off
+## the sand. A place as far in as `EDGE_INSET` is far enough in from the east and south edges too, which `has_point()` would
+## leave out.
+static func _sittable(map: CityMap, places: Array[Vector2], park: Rect2, taken: Array[Rect2], off_the_sand: Array[Rect2]) -> Array:
+	var grass := park.grow(-EDGE_INSET)
+	return places.filter(func(place: Vector2) -> bool:
+			return place == place.clamp(grass.position, grass.end) and _may_stand(map, place, bench_at(place), park, taken, off_the_sand))
 
 ## Whether a grown-up may be at `at` with `room` kept for them: on the grass of the open `park`, with their room inside
 ## it, clear of what is `taken` and off the sand.
