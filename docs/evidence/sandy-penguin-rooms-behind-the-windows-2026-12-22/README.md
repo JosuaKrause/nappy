@@ -56,7 +56,7 @@ the rooms was changed for them. The doorway is the least telling of the windows;
 
 ## Make them again
 
-Made from COMMIT (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`, and what is at its windows in
+Made from e385168ea8d4e315955e288de119dbf1ec73202a (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`, and what is at its windows in
 the `HANGS` of that class. From the root of the repository, with `docs/evidence/` in the checkout:
 
 ```bash
@@ -68,7 +68,8 @@ uv run python $here/sheet.py --opened /tmp/opened --before /tmp/before --out /tm
 ```
 
 `rooms.py` is a step of the family's row in `tools/render_models.py`; `places.py` of `sandy-penguin-the-fronts-as-pictures-2026-12-22` writes where the
-windows stand, which room each is of and which of its windows from the west.
+windows stand, which room each is of and which of its windows from the west. Fourteen of the 104 pictures, one or more of every window, were rendered
+a second time: the same bytes.
 
 ## How the rooms came to be
 
