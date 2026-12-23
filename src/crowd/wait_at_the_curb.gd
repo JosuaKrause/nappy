@@ -90,7 +90,9 @@ func advance(may_steer: bool) -> void:
 		_asks_in = floori(far / A_TICK)
 		return
 	var street := _lane.corridor_index()
-	if _stands and _settled and may_steer and _place != CurbPlaces.NONE and _curbs.is_red(street):
+	if not may_steer:
+		_settled = false
+	if _stands and _settled and _place != CurbPlaces.NONE and _curbs.is_red(street):
 		# Nothing moves them but the light, or a gap.
 		_turns = false
 		_consider_setting_out(street)
@@ -130,7 +132,8 @@ func advance(may_steer: bool) -> void:
 		if may_steer:
 			_steer_to(_curbs.line(street, sidewalk, CurbPlaces.file_of(_place)) + _apart.y, sidewalk)
 	_stands = ahead <= stops + _apart.x
-	_face_the_road()
+	if may_steer:
+		_face_the_road()
 	if _stands:
 		_consider_setting_out(street)
 
@@ -158,7 +161,8 @@ func _go_through(curb: Vector3i, file: int, sidewalk: int, may_steer: bool) -> v
 			else (_curbs.line(street, sidewalk, file) + other) * 0.5, sidewalk)
 
 func _steer_to(line: float, sidewalk: int) -> void:
-	_lane.detour_to_within(line, _curbs.band(_lane.corridor_index(), sidewalk))
+	# To a quarter px, which a place on the map holds exactly: a remainder would leave them steering, and facing, to the side.
+	_lane.detour_to_within(snappedf(line, 0.25), _curbs.band(_lane.corridor_index(), sidewalk))
 	_steers = true
 
 func _stop_steering() -> void:

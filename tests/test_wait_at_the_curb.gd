@@ -132,6 +132,8 @@ func _test_two_stand_apart(t: TestRunner) -> void:
 	var other := _walker(crowd, true, 62.0, 0, 50)
 	_run_for(crowd, 4.0)
 	t.check(one.velocity() == Vector2.ZERO and other.velocity() == Vector2.ZERO, "two of one lane both stand")
+	t.check(one.steering_added_to(Vector2.ZERO) == Vector2.ZERO and other.steering_added_to(Vector2.ZERO) == Vector2.ZERO,
+			"and have come to their places, so nobody is drawn stepping to a side")
 	t.check(absf(one.position.y - other.position.y) > 28.0, "the second beside the first (%s, %s)" % [one.position, other.position])
 	t.check(absf(one.position.x - other.position.x) <= WaitAtTheCurb.APART.x, "and as near the curb")
 	free_crowd(crowd)
