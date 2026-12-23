@@ -872,11 +872,12 @@ func _test_a_turning_car_still_gives_way_at_a_zebra(t: TestRunner) -> void:
 	_hold(_arm(false, -1.0))
 	var car := _place_a_car(true, 1.0)
 	var waiting := _kerbside_of(car)
+	var wish := CrosswalkWish.new(_city.map())
 	var stopped := false
 	var on_the_paint := 0
 	for frame in int(round(6.0 / STEP)):
 		RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(car.position))
-		car.lane().see_a_pedestrian_at(waiting)
+		WishAt.tells(car, _city.map(), wish, waiting)
 		RunCity.crowd(_city).step(STEP)
 		if car.speed() < 1.0:
 			stopped = true
@@ -885,7 +886,7 @@ func _test_a_turning_car_still_gives_way_at_a_zebra(t: TestRunner) -> void:
 			on_the_paint += 1
 	t.check(stopped, "a car with a turn planned still stops for somebody at the zebra")
 	t.check(on_the_paint == 0, "and stops short of the paint rather than on it")
-	car.lane().see_no_pedestrian()
+	WishAt.tells_of_nobody(car)
 	var watched := _watch(car, 8.0)
 	t.check(watched.turned and watched.finished, "then takes its turn once the crossing is clear")
 
