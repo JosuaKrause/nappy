@@ -276,6 +276,10 @@ var _kept := {}
 var _street_keys := {}
 var _street_keys_built := false
 
+## Every way adopted into the tree, in the order adopted, each as the cells `_adopt()` returned, from
+## its far end toward the doorstep: the branches' routes, and the trunk's and the spur's, which no
+## branch holds.
+var _adopted: Array[Array] = []
 ## Where the streets' yellow ends short of their end, a trial (`ArchwayTintEnd`): null until the tint
 ## first asks, and dropped when a cell is added.
 var _tint_end: ArchwayTintEnd = null
@@ -1061,6 +1065,7 @@ func _adopt(path: Array[int], colour: int, ends_at_an_area := false) -> Array:
 		carried[colour] = true
 		_colours[node] = carried
 		route.append(_grid.cell_of(node))
+	_adopted.append(route)
 	_resettle_the_tails()
 	return route
 
@@ -1361,17 +1366,14 @@ func marks_the_kerb_at(tile: Vector2i) -> bool:
 		return is_on_the_tree(segment.key()) and not _archway_tint_end().leaves_plain(segment, tile)
 	return carries_a_route(tile)
 
-## `_tint_end`, read off the branches' routes and the cells a route runs through the first time it is
+## `_tint_end`, read off the adopted ways and the cells a way runs through the first time it is
 ## asked.
 func _archway_tint_end() -> ArchwayTintEnd:
 	if _tint_end == null:
-		var routes: Array[Array] = []
-		for branch in _branches:
-			routes.append_array(branch.routes)
 		var run_through: Array[Vector2i] = []
 		for node: int in _through:
 			run_through.append(_grid.cell_of(node))
-		_tint_end = ArchwayTintEnd.of(_map, routes, run_through)
+		_tint_end = ArchwayTintEnd.of(_map, _adopted, run_through)
 	return _tint_end
 
 ## The home street, which the tree is grown from and nothing seals: the home is a notch with one

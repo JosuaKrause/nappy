@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 	_test_a_route_that_stops_short_of_the_jamb_changes_nothing(t)
 	_test_routes_from_both_ends_keep_the_street_whole(t)
 	_test_two_courts_on_one_street_reach_to_the_farther_archway(t)
+	_test_a_route_passing_an_archway_in_an_end_cell_keeps_the_street_whole(t)
 	_test_a_route_from_other_ground_than_an_archway_cuts_nothing(t)
 
 ## The archway of `BLOCK`'s court, one tile wide in the middle of the block's north side.
@@ -168,6 +169,28 @@ func _test_two_courts_on_one_street_reach_to_the_farther_archway(t: TestRunner) 
 			[_way_out(map, near, true), _way_out(map, far, true, true)]))
 	t.check(plain == _columns(far.end.x, rect.end.x),
 			"the yellow runs to the farther of two archways (%s)" % [plain])
+
+## An archway a tile in from a corner stands in the street's first or last cell, so the cell the
+## court's route turns in by is also the only one past the jamb that a route walking the whole street
+## has there: what the court's route is excused, the passing one walks.
+func _test_a_route_passing_an_archway_in_an_end_cell_keeps_the_street_whole(t: TestRunner) -> void:
+	var rect := _street(StreetMap.full()).tile_rect()
+	var block := StreetMap.full().lattice().block_rect(BLOCK)
+	for in_the_last_cell in [true, false] as Array[bool]:
+		var x := rect.end.x - 2 if in_the_last_cell else rect.position.x + 1
+		var archway := Rect2i(x, block.position.y, 1, ARCHWAY_DEPTH)
+		var map := StreetMap.full()
+		_carve(map, BLOCK, archway, true)
+		var turning := _way_out(map, archway, in_the_last_cell)
+		var beyond := _columns(archway.end.x, rect.end.x) if in_the_last_cell \
+				else _columns(rect.position.x, archway.position.x)
+		var alone := _plain_columns(t, map, _ends(map, [turning]))
+		t.check(alone == beyond, "alone, the court's route cuts past the jamb at column %d (%s)" % [x, alone])
+		for sidewalk in [rect.end.y - 1, rect.position.y] as Array[int]:
+			var plain := _plain_columns(t, map, _ends(map, [turning, _passing(map, sidewalk)]))
+			t.check(plain.is_empty(),
+					"a route walking row %d past the archway at column %d keeps the street whole (%s)"
+					% [sidewalk, x, plain])
 
 ## A route that begins off the streets anywhere else, here in another block, and joins this street
 ## partway along it: the street is left as it is, the court's own route or not.
