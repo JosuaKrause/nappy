@@ -762,6 +762,7 @@ func step_the_encounters(delta: float) -> void:
 	# Then every live event takes its step, having been told where she is, with or without her.
 	_step_them(delta)
 	if she_is_here:
+		_have_her_meet_them()
 		_ahead.let_the_officers_out()
 
 ## **Every live event's step, once a physics tick, in the order they live in `world.instances()`**
@@ -774,6 +775,19 @@ func _step_them(delta: float) -> void:
 	for instance: EventInstance in world.instances().duplicate():
 		if is_instance_valid(instance) and not instance.is_held_by_hand():
 			instance.step(delta)
+
+## **Whoever of them she walks into is moved apart from her** (`EventInstance.meet_her()`), and she is
+## pushed her share as the crowd pushes her (`Crowd.BUMP_SHOVE_SPEED`). Nobody meets her while a door
+## holds her inside.
+func _have_her_meet_them() -> void:
+	var her := world.player() as Stroller
+	if her == null or world.where_she_is().is_held_at_a_door():
+		return
+	var push := Vector2.ZERO
+	for instance in world.instances():
+		push += instance.meet_her(her.global_position)
+	if push != Vector2.ZERO:
+		her.shove(push.normalized() * Crowd.BUMP_SHOVE_SPEED)
 
 ## **Tells where she is, once a tick** (`WhereSheIs.tell()`, `EventWorld.where_she_is()`), which
 ## every instance was handed when it was made and hears from then on.

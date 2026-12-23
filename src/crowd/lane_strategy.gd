@@ -174,6 +174,10 @@ func may_stand_off_the_map(_tile: Vector2i) -> bool:
 func may_be_placed_on(_tile: Vector2i) -> bool:
 	return true
 
+## Hands this agent the main road's curbs and the gap in its traffic, for a kind that waits at them.
+func use_curbs(_curbs: CurbPlaces, _gap: GapInTheTraffic) -> void:
+	pass
+
 ## Whether a region door's segment, held for today, is shut to this agent.
 func door_is_shut(_key: Vector3i) -> bool:
 	return false

@@ -40,6 +40,12 @@ Cars drive as fast or a little faster (on the main road on day 2 a mean of 65 px
 
 **Found with it:** at a junction where the street a car comes by ends, as at the city's edge, the real car's nose came 3 px over the sidewalk ahead in the turn over the far lane, so that turn was refused and the car turned round over the sidewalk instead. It ends that turn nearer the middle of the road it joins now, and no turn is let over a curb any more.
 
+**Beside the people who wait at red** (mossy-goose, pull request #2719): the gap one of them crosses in on red is worked out from the real car's length and width (`GapInTheTraffic`). Three cities, two crossings each, days 1 and 4: 236 people went over on red and no car met one, and somebody stood at the curb in 59 of 60 reds.
+
+**What it costs**, three recorded walks each of 25 seconds in turn with main's cars, the machine at a load of 6 to 7 on 24 cores: the crowd's tick 9.1 to 9.4 ms in the middle for main's 8.7 to 9.2, half the frames under 22.4 to 23.7 ms for 21.9 to 24.2, and the day's first frame 179 to 185 ms for 153 to 168.
+
+**Left.** In mid-block, away from a crosswalk, a car that drives straight past her does not wait for a stroller held out over the road: as far over as its lane lets it be it still passes over the stroller's front, by about 3 px on a street running up. That belongs to the rule that no car that drives overlaps her (pull request #2640).
+
 **Left.** The events' cars still wait for good for her within about a px of the edge: they have one speed and no berth, which step J brings.
 
 Evidence: `docs/evidence/golden-pelican-the-crowds-cars-at-real-size-2026-12-23/`.

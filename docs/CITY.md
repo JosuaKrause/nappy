@@ -2667,9 +2667,22 @@ is loud, and the reason a park is quiet.
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
 - **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
-  or an event's figure by, while something holds their way and in the line at a checkpoint hut, and never for
-  a traffic light, which only the cars obey; standing, they breathe, shift their weight and turn their head
+  or an event's figure by, while something holds their way, in the line at a checkpoint hut and at the main road's
+  curb while its light for people on foot is red (below); standing, they breathe, shift their weight and turn their head
   by waits of their own (`StandingMotion`), which nothing in play sets off.
+- **Some of the crowd wait at the main road's red light** (inbox #2693 in azure-sparrow), so that she learns from
+  them that it is red. Who does is a walker's nature, read off its seed (`Tuning.CROWD_WAITS_AT_RED`): they
+  stand at the curb facing the road and go when it turns green, at every red. **The others go over on red when no car
+  would hit them** (`GapInTheTraffic`): one is over the road before a car that comes could be at the crosswalk, or lets it
+  by first, and stands at the curb until then. It asks where each car is, how fast it goes, how near its leader is and
+  whether it turns, once, before the first step, for the line he stands on and his pace; so he keeps both until he is
+  over, and goes round nobody on the road. **Who stands has a place** (`CurbPlaces`): one in each lane of the sidewalk at the curb, one
+  behind each of them, and any more behind the corner, so the middle of the sidewalk stays free toward the crosswalk.
+  Along the main road those at the corner stand between the lines its sidewalk is walked on, halfway from its curb lane to its middle and from its
+  middle to its wall lane, so whoever walks along it passes them in his lane and she passes them down its middle. For her, along
+  the main road, they stand clear of her line, a step back from the curb or nearer it, and
+  come back to their places; for her on her way to the curb they step to the side; never onto the road. With the lights dark nobody waits, and
+  the cars ask nothing of who stands at a curb, as they ask nothing of any walker.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the
@@ -3366,8 +3379,8 @@ Top-down camera with a fake vertical extrusion:
   that it is seen from the side, and a soft light of its own color lies a px or two round it, over the housing and the
   air beside, which the day's light does not dim (`LampShine`); it lights neither the ground nor anybody. **With the
   power out neither figure is lit and nothing glows**, and the glass of a lamp that is off, on these and on the traffic
-  lights, is near black and of no hue. **The crowd's walkers read
-  no light** and go over on red. Neither kind of pole has a body, each casts the long shadow of its own shape and is
+  lights, is near black and of no hue. **Some of the crowd wait at
+  it** ("Some of the crowd wait at the main road's red light", above). Neither kind of pole has a body, each casts the long shadow of its own shape and is
   drawn again only when its lamp changes, and the day keeps its bodies off their feet and its rows off their tiles as
   it does for a lamp.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props

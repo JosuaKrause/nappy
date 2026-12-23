@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "Day 5: the man who shouts paces the sidewalk she walks down, and she walks into him",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[2112,3306]},"shouting":{"world":[2384,3306]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 5,
+    "parent": "mother",
+    "player": {"at":"start","facing":"east"},
+    "events": [{"name":"shouting","row":"homeless_yeller","at":"shouting"}]
+  },
+  "playback": {
+    "walk": "6e",
+    "smooth": true,
+    "duration": 6.0,
+    "capture_at": 2.0,
+    "observations": [
+      {"tick":30,"subject":"shouting","condition":"moving"},
+      {"tick":30,"subject":"shouting","condition":"visible"}
+    ]
+  }
+}
