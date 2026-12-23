@@ -183,6 +183,11 @@ src/
 	window_deal.gd        what each window of one house shows (`WindowDeal`), dealt from those rooms and from
 	                      `CoolingMachines` by the house's own rolls: homes over each other alike, the tall
 	                      windows, the cage of its ground floor, and which windows share a light
+	room_moves.gd         what moves behind a window (`RoomMoves`): each kind's window, one turn of its loop and
+	                      where its pictures lie on the window
+	room_mover.gd         one room of a house in which something moves (`RoomMover`), dealt by `WindowDeal`
+	light_turns.gd        when a room's light goes on or off by itself (`LightTurns`)
+	room_runner.gd        runs what moves in view (`RoomRunner`): a node for each such window, over its front
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
 	                      house has round them (`CoolingMachines`); no house has a machine through the wall yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on

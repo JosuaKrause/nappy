@@ -88,10 +88,6 @@ func _process(delta: float) -> void:
 	for window in _in_view:
 		window.show_at(_seconds)
 
-## The windows it runs now.
-func running() -> Array[MovingWindow]:
-	return _in_view
-
 func _follow(area: Rect2) -> void:
 	var stay: Array[MovingWindow] = []
 	var come: Array[Callable] = []

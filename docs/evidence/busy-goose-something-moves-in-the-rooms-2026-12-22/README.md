@@ -7,13 +7,14 @@ In play A, B, C, D and F loop without a break and only the light waits for rando
 **Claim.** Each is made in the rooms of `docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22/`, with one thing in the model moved, and seen as those windows are.
 With nothing moving, the windows of the television, the pot and the cat are the installed pictures, byte for byte.
 
-**Limits.** The front is put together from pictures by `clip.py` and is no capture of a run; which window has which room was set there by hand. Nothing here is in the
-game: no picture is installed and no code reads one.
+**Limits.** The front is put together from pictures by `clip.py` and is no capture of a run; which window has which room was set there by hand. The
+pictures of the game are cut from `frames/` by `cut.py`.
 
 | File | What it shows |
 |---|---|
 | `first-front.webp` | A front of three floors at the game's size and twice as large, 12 seconds, one or two movers at a time, the television's two windows counting as one |
 | `first-each-alone.webp` | Each of the six alone, five times as large and beside it at the game's size, with its letter |
+| `cut.py` | Cuts the part that moves out of each frame: `art/illustrated/moving-rooms/` |
 | `frames/` | The frames as rendered, each a whole window; `clip.py` lays only the part that moves over the window at rest |
 
 ## What moves, and how
@@ -70,4 +71,5 @@ blender --background --factory-startup --threads 4 --python-exit-code 1 --python
 uv run python $here/clip.py --frames /tmp/frames --out /tmp
 ```
 
-`--only pot` renders one mover alone. Of the shadow's frames the one with nobody has to be rendered with them (`--only shadow`), since they are laid on it. How `cost.gd` is run stands in its first lines.
+`mirrored_` frames are the pot and the shower of the home the other way round, and `_dark` the shower's and the open window with the light
+off. `--only pot` renders one mover alone. Of the shadow's frames the one with nobody has to be rendered with them (`--only shadow`), since they are laid on it. How `cost.gd` is run stands in its first lines.

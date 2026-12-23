@@ -16,4 +16,4 @@ Recorded from 2c0ad3d77 (`git rev-parse` gives 2c0ad3d7733cf8990c41493bac8ec7a0b
 tools/record.sh --out rooms-day.mp4 -- --seed 4 --day 2 --spawn arterial --walk 0.5s --invincible --no-title --after 23
 ```
 
-The place is seen in play with `tools/run.sh --seed 4 --day 2 --spawn arterial --no-title --no-save`.
+The place is seen in play with `tools/run.sh --seed 4 --day 2 --spawn arterial --invincible --no-title --no-save`.

@@ -3087,6 +3087,14 @@ Top-down camera with a fake vertical extrusion:
   - **The lights** come on by the day's clock: a few windows are lit in full day, more of them one after another until
     dusk (`Building.show_daylight()`). With the power out every window, door and shop is dark, hers among them
     (`CityFronts.switch_power()`; "yes all lights should go out", PLAYTEST-119).
+  - **What moves behind the windows** (inbox #2687 in azure-sparrow): in some rooms on upper floors a television's light, steam and
+    a lid on the stove, a shadow on the shower's curtain, a cat, or curtains at an open sash, each a loop without a break, and in
+    some a light that goes on or off by itself, two to six minutes apart (`RoomMoves`, `LightTurns`). `WindowDeal` picks them with the
+    rooms, so a house is the same each day: each kind once in a house at most, never behind bars, a fire escape's landing or a
+    tall window, and never two of a kind beside each other, not even in two houses. A room with a loop is lit all day.
+    `RoomRunner` has a node over the front for each such window in view. **Whatever else happens to the window wins**
+    (`Building.seen_moving_in()`): boards, broken panes, soot, dusk turning a light on; with the power out all are dark and still.
+    Its time stands still in the pause and behind the title.
   - **A shop takes two bays** and stands on every complete pair of a `COMMERCIAL` front. Each front samples the kinds of goods
     in seeded, shuffled groups, each once before any repeats, and keeps its order for the run; it is under an awning or under a
     board with lamps, and shut or boarded up as the city degrades.

@@ -12,6 +12,8 @@ func run(t: TestRunner) -> void:
 	_test_tall_windows_stand_in_pairs_on_one_floor(t)
 	_test_one_house_has_one_cage(t)
 	_test_the_same_rolls_deal_the_same_house(t)
+	_test_what_moves_stands_free_and_never_two_of_a_kind(t)
+	_test_the_rooms_are_the_same_where_something_moves(t)
 
 ## A house of `bays` by `floors` with all its windows but every seventh, as doors and shops take some, dealt by
 ## `seed_value`. Every fifth house has a landing before its first two bays and every fifth an alley.
@@ -179,3 +181,58 @@ func _test_the_same_rolls_deal_the_same_house(t: TestRunner) -> void:
 	t.check(windows.keys().all(func(cell: Vector2i) -> bool:
 			return one.look_at(cell, false) == again.look_at(cell, false) and one.is_tall(cell) == again.is_tall(cell)),
 			"the same rolls deal the same windows")
+
+## A house with its rooms moving, dealt by the same rolls as `_dealt()`.
+func _dealt_moving(bays: int, floors: int, seed_value: int, windows: Dictionary[Vector2i, WindowDeal.Place]) -> WindowDeal:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return WindowDeal.new(bays, floors, windows, rng, true)
+
+## Nothing moves behind bars, a landing or a tall window, a house has a kind once, and no kind is in the first bay of one
+## house and the last of another, so two of a kind are never beside each other.
+func _test_what_moves_stands_free_and_never_two_of_a_kind(t: TestRunner) -> void:
+	var seen: Dictionary[RoomMoves.Kind, bool] = {}
+	var first: Dictionary[RoomMoves.Kind, bool] = {}
+	var last: Dictionary[RoomMoves.Kind, bool] = {}
+	var in_the_way := 0
+	var twice := 0
+	var alone := 0
+	for house in HOUSES:
+		var bays := 2 + house % 9
+		var floors := 2 + house % 3
+		var windows := _windows_of(bays, floors, house)
+		var deal := _dealt_moving(bays, floors, house, windows)
+		var of_the_house: Dictionary[RoomMoves.Kind, RoomMover] = {}
+		for cell in deal.moving_windows():
+			var mover := deal.mover_at(cell)
+			seen[mover.kind()] = true
+			if cell.x == 0:
+				first[mover.kind()] = true
+			if cell.x == bays - 1:
+				last[mover.kind()] = true
+			if cell.y == 0 or windows[cell] == WindowDeal.Place.BEHIND_A_LANDING or deal.is_tall(cell):
+				in_the_way += 1
+			if of_the_house.get_or_add(mover.kind(), mover) != mover:
+				twice += 1
+			if deal.mover_at(deal.lights_with(cell)) != mover:
+				alone += 1
+	t.check(seen.size() == RoomMoves.Kind.size(), "every kind moves somewhere (%d)" % seen.size())
+	t.check(in_the_way == 0, "nothing moves behind bars, a landing or a tall window (%d do)" % in_the_way)
+	t.check(twice == 0, "no house has two rooms of a kind (%d)" % twice)
+	t.check(alone == 0, "both windows of a room move together (%d do not)" % alone)
+	t.check(not first.is_empty() and not last.is_empty() and not first.keys().any(func(kind: RoomMoves.Kind) -> bool: return last.has(kind)),
+			"no kind stands on both sides of the wall between two houses")
+
+func _test_the_rooms_are_the_same_where_something_moves(t: TestRunner) -> void:
+	var others := 0
+	for house in HOUSES:
+		var windows := _windows_of(6, 3, house)
+		var still := _dealt(6, 3, house, windows)
+		var moving := _dealt_moving(6, 3, house, windows)
+		for cell in windows:
+			var due := WindowRooms.Look.new(still.look_at(cell, true), still.look_at(cell, false))
+			if moving.mover_at(cell) != null and moving.mover_at(cell).kind() != RoomMoves.Kind.LIGHT:
+				due = RoomMoves.stands_as(due)
+			if moving.look_at(cell, true) != due.lit() or moving.look_at(cell, false) != due.dark():
+				others += 1
+	t.check(others == 0, "every room is where it is with nothing moving (%d are not)" % others)
