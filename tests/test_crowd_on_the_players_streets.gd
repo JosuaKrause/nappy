@@ -784,11 +784,11 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 func _has_to_wait(crowd: Crowd, car: CrowdAgent) -> bool:
 	if car.lane().is_in_the_arc():
 		return false
-	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SETBACK + 8.0:
+	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SPARE + 8.0:
 		return true
 	for other in crowd.agents():
 		var ahead := (other.position - car.position).dot(car.heading())
-		if other.is_car() and ahead > 0.0 and ahead < Tuning.CAR_GAP_MIN + 10.0 \
+		if other.is_car() and ahead > 0.0 and ahead < TheCar.least_gap(other.heading()) + 10.0 \
 				and absf((other.position - car.position).cross(car.heading())) < 20.0:
 			return true
 	return false

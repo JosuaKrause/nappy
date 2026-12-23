@@ -374,18 +374,18 @@ func _test_the_city_learns_where_she_settled(t: TestRunner) -> void:
 	# Asleep on calm ground records the block she is standing in.
 	_build(t)
 	_day.start(300.0)
-	# The first calm block whose middle is calm ground: a courtyard's open ground may not be.
+	# On the corner tile of a park of several blocks, which every city has: the middle of the house block across the
+	# street is nearer there than the park's own, and it is the park she used.
 	var calm := Vector2i(-1, -1)
 	for block in _map.calm_blocks_now():
-		var middle := _map.tile_rect_to_world(Lattices.game().block_rect(block)).get_center()
-		if Tile.is_calm(_map.tile_at(_map.world_to_tile(middle))):
+		if _map.lot_blocks(block).get_area() > 1 and Tile.is_calm(_map.tile_at(_map.lot_rect(block).position)):
 			calm = block
 			break
-	t.check(calm != Vector2i(-1, -1), "the city has a calm block to settle in")
-	_player.global_position = _map.tile_rect_to_world(Lattices.game().block_rect(calm)).get_center()
+	t.check(calm != Vector2i(-1, -1), "the city has a park of several blocks to settle in")
+	_player.global_position = _map.tile_to_world(_map.lot_rect(calm).position)
 	EventBus.return_phase_started.emit()
 	t.check(GivenRun.settled_on(run, 1) == calm,
-			"the calm block she settled in is remembered")
+			"the park she settled in is remembered, on its rim too")
 
 	run.header().set_day(2)
 	t.check(run.calendar().settled_this_act() == [calm],

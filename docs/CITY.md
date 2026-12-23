@@ -18,7 +18,7 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 
 The city is a grid of **blocks** separated by **streets**.
 
-- A block is 10 tiles wide and 10 deep (`BLOCK_TILES_WIDE`, `BLOCK_TILES_DEEP`), every tile of it 32 × 32 px
+- A block is 10 tiles wide and 12 deep (`BLOCK_TILES_WIDE`, `BLOCK_TILES_DEEP`), every tile of it 32 × 32 px
 - A street has a sidewalk of 2 tiles (`SIDEWALK_WIDTH`) on each side of its road. The road's width is a
   number per direction, `ROAD_TILES_ACROSS` (2) for a street running across the screen and
   `ROAD_TILES_UP` (3) for one running up it, so a street running across is 6 tiles and one running up 7
@@ -30,7 +30,7 @@ The city is a grid of **blocks** separated by **streets**.
   van stands in the middle of with no way past it (the player's widths, inbox #2427 in speckled-marmot and
   inbox #2434 in bouncy-llama)
 - `CITY_BLOCKS` = 11 × 11 blocks
-- Total: 194 × 182 tiles, or 6976 × 6400 px; a junction's box is 7 × 6 tiles, 288 × 240 px
+- Total: 194 × 204 tiles, or 6976 × 7104 px; a junction's box is 7 × 6 tiles, 288 × 240 px
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
 
@@ -70,18 +70,18 @@ playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same wor
 
 | Flag | What it sets | The game's | What it takes |
 |---|---|---|---|
-| `--block 10x13` | a block, wide x deep, in tiles | `10x10` | 10 to 14 each way |
+| `--block 10x13` | a block, wide x deep, in tiles | `10x12` | 10 to 14 each way |
 | `--tile 32x40` | a tile inside a block, wide x high, in px | `32x32` | an even number each way, 28 to 48 |
 | `--streets-up 80,128` | a sidewalk and the road of a street running up the screen, in px | `80,128` | a sidewalk of 64 to 96, a road of 64 to 208 |
 | `--streets-across 72,96` | the same of a street running across | `72,96` | the same |
-| `--house-rows 4` | the fewest rows of tiles a building is deep | `2` | 2, 4 or 6 |
+| `--house-rows 4` | the fewest rows of tiles a building is deep | `4` | 2, 4 or 6 |
 | `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
 | `--roof-reach 24` | how far a roof is drawn over the sidewalk behind its building, in px | `16` | 0 to 32 |
 
 Three to try, on one seed so that only the sizes differ (`tools/run.sh --seed 7` is that city on the game's):
 
 ```sh
-tools/run.sh --seed 7 --block 10x12 --house-rows 4     # 10 wide and 12 deep, no house under 4 rows
+tools/run.sh --seed 7 --block 10x10 --house-rows 2     # 10 wide and 10 deep, houses down to 2 rows
 tools/run.sh --seed 7 --block 12x12                    # square blocks, 12 by 12
 tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 ```
@@ -141,8 +141,8 @@ and decided before a tile is laid — see `CityGenerator._assign_street_kinds`.
 
 | Kind | How many | What it is |
 | --- | --- | --- |
-| `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody standing at the kerb. Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
-| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **it does not give way**: what stops it is the light. Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
+| `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody who wants to cross there (docs/MECHANICS.md, "The zebra is a negotiation"). Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
+| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **what drives along it does not give way**: what stops it is the light (what turns onto it does, `docs/MECHANICS.md`). Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
 | `PEDESTRIAN` | **two stretches of three blocks** | A retail precinct: paving frontage to frontage, no kerb, no cars, the busiest pavement in the city, and the best ground outside a park to bring a meter down on. `CityMap.precinct_stretches()`. |
 
 **With one kind of street the only route question is *which way*; with three it is also *which
@@ -350,12 +350,15 @@ the same `_subtract(outer, hole)` operation, which returns the up-to-four rects 
 Holes compose without special cases, and the building rects are exact by construction.
 
 **No building is one tile high: every piece is at least its lot's least rows deep, which is the one
-number `Tuning.MIN_BUILDING_ROWS` (2: one row of wall and one of roof) unless the city's sizes say
-another (`CitySizes.house_rows()`, 4: one floor of two rows and two rows of roof), courtyards and every other cut
+number `Tuning.MIN_BUILDING_ROWS` (4: one floor of two rows and two rows of roof) unless the city's sizes say
+another (`CitySizes.house_rows()`; at 2, one row of wall and one of roof), courtyards and every other cut
 included**
 (the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
 roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
-narrow building. **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
+narrow building. **A roof keeps at least three rows** (`City.LEAST_ROOF_ROWS`), 5.5 m, whatever height a district rolls, so that a room and a
+hallway fit behind the front, and the wall gives way to it but never its one floor (`City.ONE_FLOOR_ROWS`), so a house of
+four rows has two of each (the player: "the block sizes need to be bigger to fit some reasonable house size", inbox
+#2506 in olive-hawk; the three rows are a proposal). **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
 tiles with no building node over them — invisible walls the player walks straight through — so a cut
 that would leave a shallow piece is laid differently:
 
@@ -365,8 +368,8 @@ that would leave a shallow piece is laid differently:
   if it leaves fewer rows of building along the lot's north or south edge than the lot leaves
   (`CityGenerator._court_rect()`): what the lot leaves, `(rows - court) / 2`, and never more than the
   least rows. Those bands span the whole lot with the court on one side and a street on the other, so
-  nothing could take them over. On the single-block lot, eight rows deep with a court four deep, the
-  court therefore always sits with two rows of building north of it and two south; at a least of 4 on
+  nothing could take them over. On the single-block lot, twelve rows deep with a court four deep, the
+  court therefore always sits with four rows of building north of it and four south; at a least of 4 on
   a block of 10 it keeps its four by four and sits with three and three, and the pieces beside it, as
   deep as the block leaves, are the least rows of that lot (`CityGenerator._least_rows_in()`). The court of
   an apartment complex keeps the least rows north and south of it, on a multiple of half of them.
@@ -601,8 +604,8 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
-is a **front yard** (`CityMap.front_yard_lots()`), which the game's own sizes have none of and buildings of four or six
-rows make two of. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
+is a **front yard** (`CityMap.front_yard_lots()`), of which the game's own sizes have two, as buildings of six rows do, and
+buildings of two rows none. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
 her is a body (she moves by `move_and_slide()` against physics bodies), and the only body over a lot is a `Building`, so
 `City` stands one on each yard as on each building lot, a low one, until a yard has a picture of its own
 (`City._lots_with_a_building()`): she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
@@ -612,17 +615,15 @@ only what a seed's own lattice puts around it does. `City` reaches past every pe
 these three buildings as a result: a fixed wall/roof colour and window pattern
 (`City._variant_for()`, a hash of the lot's own position rather than of `map.city_seed()`) and a
 fixed height (`City._home_building_height()`) — `HOME_BUILDING_WALL_ROWS` (4) for the one lot the
-door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two —
-so the block reads the same however a run's own dice landed elsewhere. Her own building's four
-wall rows are more of its lot than a rolled building's own `MAX_HEIGHT_FRACTION` cap would allow,
-which is deliberate: she lives on the third floor (row index 3, ground floor is row 0), where the
+door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two, a yard two rows deep showing one of them —
+so the block reads the same however a run's own dice landed elsewhere. Her own building has four
+wall rows: she lives on the third floor (row index 3, ground floor is row 0), where the
 escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
 neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
 door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
-revisited). A roof this shallow (two rows on her own building, one on the other two) is
-under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
-of the three ever carries roof furniture — not a rule written for the home block, just what its
-own fixed height already means for that guard. Everything else about a home-block front — the
+revisited). Her own building's roof, six rows deep, carries roof furniture as any
+other does, and the one row of each front yard's low building is under the three rows
+`Building._build_roof_furniture()` needs to place anything, so a yard carries none. Everything else about a home-block front — the
 ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
 block purpose", below, says; this is only what decides its wall/roof colour, its
 window style and pattern and its
@@ -664,11 +665,13 @@ rectangle. **Anything written as `2 · CALM_ZONE_BLOCKS · (CALM_ZONE_BLOCKS −
 answer to the first of those**, and it agrees with the general one only while every zone is a
 square.
 
-| | one block | 2×1 zone | 2×2 zone |
-| --- | --- | --- | --- |
-| ground | 10×10 tiles | 27×10 tiles | 27×26 tiles |
-| a full meter of calm | 7.4 s | 10.5 s | 14.9 s |
-| traverses of itself to fill it | 1.5 | 1.05 | 1.05 |
+| | one block | 2×1 zone | 1×2 zone | 2×2 zone |
+| --- | --- | --- | --- | --- |
+| ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
+| in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
+| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
+| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -679,19 +682,24 @@ at is a route decision the square does not offer.
 **The reason zones exist at all is the lap.** A player who reaches a single calm block spends the
 sleep phase walking in a circle inside it, and that is not a bug and not a balance problem — it is
 exactly what the rules ask for. Standing still *drains* sleepiness, so progress requires motion; a
-calm block is ten tiles across; and progress-requires-motion plus small-calm-area is jointly
+calm block is ten tiles across and twelve up; and progress-requires-motion plus small-calm-area is jointly
 sufficient for a lap. A shorter day changes how many laps there are and cannot remove the lap, and
 no balance pass will.
 
 The numbers are the table above, and `tests/test_generator.gd` asserts them as relationships
-rather than as values: a traverse is worth a real share of a full meter and **not** the whole of
-it — if arriving filled the meter, arriving would be the whole game — and the three sizes are
+rather than as values, on the px of the streets she walks: a traverse is worth a real share of a full meter and **not** the whole of
+it — if arriving filled the meter, arriving would be the whole game — and the four shapes are
 within half of each other in traverses-per-meter.
 
 **The rate is a curve over the lot's width, which is what keeps the small ones worth going to**: a
 single block is paid for its size, so *which* calm area to head for is a question about where it is
 rather than about how big it is. The curve pays for the lap; it does not make the block bigger, and
 the geometry is untouched — a block is a lap and a zone is a route.
+
+**A lot is one lot to its rim** (`CityMap.lot_holding()`): the rate, and which park she settled in, are asked of
+the lot whose ground she stands on. The lot with the nearest middle (`CityMap.block_at()`, which is for what
+happens on a street) is a house block across the street along much of a zone's rim, so a zone's edge would fill
+at a single block's rate, and a park she settled at the edge of would not be the one tomorrow spoils.
 
 The rest of the calm stays single-block on purpose. Which calm area to head for is a real question
 only when they are different from each other: a small quiet square two streets away against a big
@@ -1139,7 +1147,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
-blocks and the street between them, built as a single mass twenty-seven tiles long, or twenty-six where one stands above the other, and tall enough to
+blocks and the street between them, built as a single mass twenty-seven tiles long, or thirty where one stands above the other, and tall enough to
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
@@ -2676,7 +2684,7 @@ is loud, and the reason a park is quiet.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
-  grown-ups for each block's worth (100 tiles) of its open ground, 3 in a one-block park and 21 in a
+  grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
@@ -2780,7 +2788,7 @@ is loud, and the reason a park is quiet.
 
 - **Bodies are solid, and cars are lethal.** Walking into somebody displaces you both and startles
   them; stepping into the carriageway in front of a moving car ends the day; traffic gives way at a
-  zebra somebody is waiting at. **A contact deflects rather than blocking** — the separation is
+  zebra somebody wants to cross at. **A contact deflects rather than blocking** — the separation is
   resolved positionally, so nothing can ever be walked into and stuck on, because stopping her dead
   in a crowd would fight the one verb the game has. See docs/MECHANICS.md, "The street has
   physics", for the geometry and the traffic fairness contract.
@@ -2874,8 +2882,8 @@ throughout, because each car's own lane was legal.
 - **Of the cars that can go, nearest first, then right before left.** Distance alone leaves a
   symmetric arrival undecided; right-before-left alone deadlocks four cars in a ring. In that order
   there is at most one winner per box per frame, and a light overrides the whole negotiation where
-  there is one. A car waiting at its line for room beyond the box is no winner, so the crossing
-  street does not wait for it.
+  there is one. A car waiting at its line for room beyond the box is no winner, and neither is one that waits
+  for her at a crosswalk, before the junction or past it, so the crossing street does not wait for it.
 
 A collision stays possible because the commit rule is deliberate, and when it happens it
 **startles the cars it happened to** — loud where it happened, composing by addition like every
@@ -3004,12 +3012,11 @@ Top-down camera with a fake vertical extrusion:
     of who walks there. The shade goes with the edge as "What stands on a roof casts its shadow there too" says.
 - **Building heights are whole tiles**, because a tiled facade cannot honour a continuous height
   without stretching a tile. Quantising also makes the "a roof always shows" rule exact instead of
-  approximate: a rolled building's wall takes at most `floor(depth * 0.55)`
-  rows and never the last one, so a piece two rows deep (the fewest there is, "Carving is rect
-  subtraction", above) shows one row of wall and one of roof. The home
-  block's own fixed heights ("The home", above) do not go through that 55% ratio — her own
-  building's four wall rows are deliberately more of its lot than a rolled building would keep —
-  but still never take the last row, the one hard part of the rule.
+  approximate: a rolled building's wall gives way until its roof has three rows
+  (`City.LEAST_ROOF_ROWS`), or two on a house of four rows, the fewest there are, which keeps its one
+  floor of two ("Carving is rect subtraction", above; `City._most_wall_rows()`). The home
+  block's own fixed heights ("The home", above) keep the same rule: her building's four wall rows
+  leave six of roof.
 - Buildings are assembled from 32px tiles: a wall fill, a roof fill, edge overlays and
   windows. The fills are authored near-white and multiplied by the variant's colour, so the
   six roof colours still cost one asset each rather than six. Edges are overlays drawn on

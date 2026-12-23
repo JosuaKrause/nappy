@@ -1,9 +1,0 @@
-<!-- Car front diagonal wheels, rolled on once: the tyres alone, on the body and trim canvas and anchor, drawn fixed on the ground while the body and trim ride the bob. Five spokes, rolled on 24 degrees from each of the three pictures to the next. Bottom-centre ground anchor. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="52" height="42" viewBox="0 0 52 42" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
-  <ellipse cx="11" cy="27" rx="3" ry="4.5" fill="#26232a"/>
-  <ellipse cx="11" cy="27" rx="1.98" ry="2.97" fill="#131117" stroke="#4f4d56" stroke-width="0.5"/>
-  <path d="M11 27 L11.76 24.45 M11 27 L9.62 25.13 M11 27 L9.39 28.39 M11 27 L11.39 29.73 M11 27 L12.85 27.29" fill="none" stroke="#73767e" stroke-width="0.7"/>
-  <ellipse cx="28" cy="35" rx="3" ry="4.5" fill="#26232a"/>
-  <ellipse cx="28" cy="35" rx="1.98" ry="2.97" fill="#131117" stroke="#4f4d56" stroke-width="0.5"/>
-  <path d="M28 35 L29.09 32.74 M28 35 L26.91 32.74 M28 35 L26.23 35.86 M28 35 L28 37.79 M28 35 L29.77 35.86" fill="none" stroke="#73767e" stroke-width="0.7"/>
-</svg>

@@ -661,7 +661,7 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 ## (`draw_what_comes_near()`) draws one a tick wherever it starts, so a wider band moves no draw
 ## off a frame but the ones it takes before the clock: drawn at the start, behind the day's brief
 ## or the title, they cost the start's time and leave the first seconds' ticks free of them.
-## **Two periods of the lattice** (`UnitDraw.draw_ahead()`, 608px, each), because one period still
+## **Two periods of the lattice** (`UnitDraw.draw_ahead()`, 624px, each), because one period still
 ## leaves the drain's first single draws, in the first seconds of her walk, on frames of the clock.
 ## **What it moves in the played game**, never what any unit draws: where a beat her walk lays
 ## near her door stands (`WalkSiting`: a location of the nearest unit on her way that has not

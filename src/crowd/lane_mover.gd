@@ -71,13 +71,12 @@ func is_car() -> bool:
 ## `LaneStrategy`.
 var _strategy: LaneStrategy
 
-## This agent's own ground shape, set once in `setup()`: a point for a walker, a capsule along the
-## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
+## This agent's own ground shape, a point for a walker, and for a car the ground it stands on as its street
+## shows it (`CarStrategy.ground_shape()`). Read for the room the agent takes beside
 ## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
 ## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
 ## shape. There is no body for either. It is the ground a car takes up, not what it hits:
-## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
+## `will_be_lethal()`'s strike box (the front half of that ground) is the lethal rectangle, since lethal is not noise (M61).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
@@ -118,13 +117,8 @@ var _entry_hold: CarEntryHold = null
 ## it (`Crowd._park_the_held_cars()`).
 var _held_back := false
 
-## Somebody standing in front of this car, or `Vector2.INF` for nobody. Written once per
-## physics frame by `Crowd` for the cars near the player and read here: an agent has no
-## business knowing who the player is, but it does have to decide whether to stop.
-var pedestrian_ahead := Vector2.INF
-
 ## Clear road to the back of the car in front, in px, or INF when there is nobody ahead.
-## Written once per physics frame by `Crowd`, for the same reason `pedestrian_ahead` is: the
+## Written once per physics frame by `Crowd`: the
 ## neighbour search is one pass over the whole crowd, not one per agent.
 var _gap_ahead := INF
 
@@ -202,6 +196,8 @@ var _turn: CarTurn = null
 ## How much straight lane is left before the arc begins, in px. The car drives its own lane for
 ## this much and then curves, so the approach is ordinary travel with every ordinary rule on it.
 var _turn_run_up := 0.0
+## The junction box it turned in off another street, for as long as some of it is still inside; `(-1, -1)` for none.
+var _turned_in := Vector2i(-1, -1)
 
 ## The speed this agent wants to be doing. A car brakes toward 0 for a crossing somebody is
 ## waiting at and accelerates back to `_cruise` afterwards; walkers never use it.
@@ -266,6 +262,10 @@ class Lane:
 	func turn_run_up() -> float:
 		return _of._turn_run_up
 
+	## Whether it turned into its street in the junction it is still coming out of.
+	func has_just_turned_in() -> bool:
+		return _of._turned_in.x >= 0
+
 	func cruise_speed() -> float:
 		return _of._cruise
 
@@ -315,9 +315,6 @@ class Lane:
 
 	func leader_speed() -> float:
 		return _of.leader_speed
-
-	func pedestrian_ahead() -> Vector2:
-		return _of.pedestrian_ahead
 
 	func junction_hold() -> float:
 		return _of.junction_hold
@@ -411,6 +408,10 @@ class Lane:
 		_of._lane_centre = _of._lane_centre_here()
 		_of._forget_the_detour()
 		_of._junction = from_corridor
+
+	## It has turned into its street in the junction `box`.
+	func come_round_a_corner_in(box: Vector2i) -> void:
+		_of._turned_in = box
 
 	## It is inside the junction of corridor `corridor`.
 	func be_in_junction(corridor: int) -> void:
@@ -522,15 +523,6 @@ class Lane:
 	func find_no_gate_to_hold_at() -> void:
 		_of.gate_hold = INF
 
-	## The crowd found somebody standing at `at`, near enough to its road to watch
-	## (`Crowd._meet_the_player()`).
-	func see_a_pedestrian_at(at: Vector2) -> void:
-		_of.pedestrian_ahead = at
-
-	## The crowd found nobody near enough to its road to watch.
-	func see_no_pedestrian() -> void:
-		_of.pedestrian_ahead = Vector2.INF
-
 ## Stepped on the physics tick, inside the crowd's own (`step()`), so it is drawn interpolated
 ## between two ticks as she and the events are, and moves as smoothly as they do on a screen drawing
 ## faster than thirty frames a second. It inherits the setting from `City`'s shared, y-sorted
@@ -626,14 +618,14 @@ func _install(rules: LaneStrategy) -> void:
 	_scans_from_its_lane = rules.scans_from_its_lane_centre()
 
 ## `_strategy.nose`, `_strategy.acts_within` and `_strategy.scans_from_its_lane`, kept here by
-## `_install()`.
+## `_install()`, the nose again whenever it turns to run the other way (`_face()`).
 var _nose := 0.0
 var _acts_within := 1
 var _scans_from_its_lane := false
 
 ## Takes its kind's ground shape (`shape()`), and the reach round its centre its move carries
-## for whoever gives way or is given way to (`MoveProposal.body_radius()`): once, at either
-## setup, a rolled morning's or a pinned actor's.
+## for whoever gives way or is given way to (`MoveProposal.body_radius()`): at either
+## setup, a rolled morning's or a pinned actor's, and whenever it turns to run the other way.
 func _take_the_shape() -> void:
 	_shape = _strategy.ground_shape()
 	_move.use_body_radius(_shape.reach())
@@ -871,7 +863,7 @@ func _out_of_view() -> bool:
 		return true
 	if _field.has_stretch():
 		return beyond_every_view(position)
-	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 
 ## **On a stretch, the camera's own view, in both presentations, with a body's room round it.** A
 ## stretch's ends are often in the picture — the street runs into the void a few tiles from her — so
@@ -883,7 +875,7 @@ func _out_of_view() -> bool:
 ## hand — the played day's radius answers.
 func beyond_every_view(at: Vector2, room := ENTRY_PICTURE_ROOM) -> bool:
 	if _view == null or not is_inside_tree():
-		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 	return _view.beyond_every_view(at, room, _field.looking_at())
 
 ## How far past a body's centre its picture may reach, for `beyond_every_view()`: two tiles,
@@ -960,6 +952,8 @@ func step(delta: float) -> void:
 	var stood_at := position
 	position = _move.commit()
 	_strategy.after_the_step(position - stood_at)
+	if _turned_in.x >= 0 and junction_occupied() != _turned_in:
+		_turned_in = Vector2i(-1, -1)
 	_look_ahead()
 	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
 		_recycle()
@@ -1093,7 +1087,7 @@ func travelling_vertically() -> bool:
 # see it. **Look before committing.**
 
 ## The junction this agent's **body** is standing in, or `(-1, -1)`. Nose and tail, not the
-## centre: a car is 52px long against a box 240 or 288px across, so half a length of it is still in the way
+## centre: a car is 57 or 89px long against a box 240 or 288px across, so half a length of it is still in the way
 ## after its middle has left.
 ##
 ## The end nearer the lattice's origin is asked first and the other second, each written out
@@ -1282,6 +1276,7 @@ func _settle_in_the_lane() -> void:
 	# A planned turn is about a junction on a corridor this agent is no longer on, and so is the
 	# stride an about-face there was still owed.
 	drop_the_turn()
+	_turned_in = Vector2i(-1, -1)
 	_turn_back_hold = 0.0
 	_forget_the_detour()
 
@@ -1292,6 +1287,10 @@ func _face(vertical: bool) -> void:
 	_vertical = vertical
 	_street_now = _lattice.streets(vertical)
 	_crossing_now = _lattice.cross_streets(vertical)
+	_strategy.run_along(vertical)
+	_nose = _strategy.body_nose()
+	if _shape != null:
+		_take_the_shape()
 	_crossed_to = -INF
 
 ## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
@@ -1742,6 +1741,7 @@ func _enter_at_a_stretch_end() -> void:
 		_set_cross(_lane_centre)
 		_junction = -1
 		drop_the_turn()
+		_turned_in = Vector2i(-1, -1)
 		_turn_back_hold = 0.0
 		_forget_the_detour()
 		if not _stands_on_a_street() or _strategy.is_in_a_pocket() or not _strategy.has_room_here():

@@ -34,7 +34,7 @@ const POCKET_HOME := Vector2i(7, 5)
 ## front of the camera, which a city only does when its sealed junction has traffic through it. A
 ## seed holds each of this rig's cases by the city it lays (4244's has none of these turns on screen),
 ## so the case is read again whenever the generator changes what a city is.
-const CONTENDED_TURNS_CITY_SEED := 4249
+const CONTENDED_TURNS_CITY_SEED := 4251
 const STEP := 1.0 / 60.0
 ## How many times every agent of the morning is put back in beside a plain edge
 ## (`_test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture()`): about half the morning's cars are the
@@ -738,7 +738,7 @@ func _test_no_car_in_sight_ever_moves_further_than_it_drove(t: TestRunner) -> vo
 		for agent: CrowdAgent in RunCity.crowd(_city).agents():
 			if agent.is_turning():
 				traffic.claim(agent.turn_lane_key(),
-						agent.turn_landing() - Tuning.CAR_GAP_MIN * 0.5)
+						agent.turn_landing() - TheCar.least_gap(Vector2.DOWN) * 0.5)
 		for agent: CrowdAgent in RunCity.crowd(_city).agents():
 			var was: Array = before.get(agent.get_instance_id(), [])
 			if was.is_empty():
@@ -1667,7 +1667,7 @@ class Landings extends RefCounted:
 ## How far past the map's north edge a car may be put coming out of the tunnel: the roof over the
 ## portal, the border's depth of rock, less half a car.
 func _tunnel_entry_room() -> float:
-	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - Tuning.CAR_STRIKE_HALF_LENGTH
+	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - TheCar.half_length(Vector2.DOWN)
 
 ## A spine car that is put into the world past the map's edge is put out of anybody's sight: coming
 ## out of the tunnel it is wholly inside the opaque dark and no deeper than the mountain roof, and
@@ -1749,10 +1749,10 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 				furthest_south = maxf(furthest_south, agent.position.y - size.y)
 				if agent.position.y < 0.0 or agent.position.y > size.y:
 					seen_past_the_edge += 1
-		t.check(furthest_north <= _tunnel_entry_room() + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(furthest_north <= _tunnel_entry_room() + TheCar.half_length(Vector2.DOWN),
 				"%s: arrivals stay beneath the tunnel roof (furthest %.0fpx)"
 				% [name, furthest_north])
-		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + TheCar.half_length(Vector2.DOWN),
 				"%s: departures vanish inside the dark before reaching the mountain (%.0fpx)"
 				% [name, departing_north])
 		t.check(furthest_south <= CityEdge.BRIDGE_DECK_PX,

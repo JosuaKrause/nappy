@@ -1,0 +1,80 @@
+extends RefCounted
+## `WayPastHer`, what she means to a vehicle on the way it will drive: how fast it may go, whether it holds before the
+## junction, and whether one that stands sets off. Asked in plain values of a straight way and of one round a corner, with
+## one crosswalk of hers; whose way it is and where her crosswalks are is `test_crosswalk_step_out.gd`'s and
+## `test_crosswalk_wish.gd`'s.
+
+const HER := Vector2(0.0, 0.0)
+const CRAWL := 30.0
+
+func run(t: TestRunner) -> void:
+	_test_a_way_over_none_of_her_ground_is_free(t)
+	_test_the_pace_falls_as_she_can_be_there_sooner(t)
+	_test_before_she_has_the_right_only_the_seconds_to_it_count(t)
+	_test_on_the_road_means_hold(t)
+	_test_one_that_stands_does_not_set_off_at_her_whoever_has_the_right(t)
+
+func _touch() -> VehicleTouch:
+	return VehicleTouch.new(VehicleFootprint.drawn_at(GroundShape.segment(11.0, 15.0)))
+
+func _brakes() -> WayPastHer.Brakes:
+	return WayPastHer.Brakes.new(320.0, 90.0, CRAWL)
+
+## A way straight up the screen, `beside` px beside her and beginning `before` px short of her.
+func _way(beside: float, before: float) -> DrivenWay:
+	var way := DrivenWay.new()
+	way.goes_straight(HER + Vector2(beside, before), Vector2.UP, 300.0)
+	return way
+
+## A crosswalk over the way's road, from her feet on, hers in `hers_in` seconds.
+func _crossing(hers_in: float, steps_out: bool) -> HerCrossing:
+	return HerCrossing.new(Rect2(HER + Vector2(5.0, -36.0), Vector2(120.0, 72.0)), true, hers_in, steps_out, steps_out)
+
+func _asked(way: DrivenWay, crossing: HerCrossing) -> WayPastHer:
+	return WayPastHer.of(way, _touch(), _brakes(), HerGround.new(HER), Vector2.ZERO, [crossing] as Array[HerCrossing])
+
+func _test_a_way_over_none_of_her_ground_is_free(t: TestRunner) -> void:
+	var free := _asked(_way(-60.0, 150.0), _crossing(0.0, true))
+	t.check(free.pace() == INF and not free.holds_before_the_junction() and free.room() == INF,
+			"beside her crosswalk it is free, though she steps out")
+
+func _test_the_pace_falls_as_she_can_be_there_sooner(t: TestRunner) -> void:
+	var near := _asked(_way(50.0, 40.0), _crossing(0.0, false)).pace()
+	var far := _asked(_way(110.0, 40.0), _crossing(0.0, false)).pace()
+	t.check(near >= CRAWL and near < far, "the lane beside her goes by slower than the far one (%.0f, %.0f px/s)" % [near, far])
+	t.check(_asked(_way(26.0, 0.0), _crossing(0.0, false)).pace() == 0.0, "with her a hair from its side it has no pace")
+	t.check(_asked(_way(50.0, -120.0), _crossing(0.0, false)).pace() == INF, "and past her it is free")
+
+func _test_before_she_has_the_right_only_the_seconds_to_it_count(t: TestRunner) -> void:
+	var never := _asked(_way(50.0, 40.0), _crossing(INF, true))
+	t.check(never.pace() == INF and not never.holds_before_the_junction(), "with no right to it she holds nothing")
+	var soon := _asked(_way(50.0, 40.0), _crossing(0.4, false))
+	var hers := _asked(_way(50.0, 40.0), _crossing(0.0, false))
+	t.check(soon.pace() > hers.pace() and soon.pace() < INF, "shortly before her green it is slowing already (%.0f, %.0f px/s)"
+			% [soon.pace(), hers.pace()])
+	var turns := _way(50.0, 40.0)
+	turns.turns_onto(true)
+	t.check(is_equal_approx(_asked(turns, _crossing(INF, false)).pace(), hers.pace()),
+			"against one that turns onto that street she has the right at once")
+
+func _test_on_the_road_means_hold(t: TestRunner) -> void:
+	t.check(_asked(_way(50.0, 150.0), _crossing(0.0, true)).holds_before_the_junction(), "she steps out, so it holds")
+	t.check(not _asked(_way(50.0, 150.0), _crossing(0.0, false)).holds_before_the_junction(), "she wants nothing, so it does not")
+
+## Her in its lane, beside it and walking into its way, with no crosswalk and no right anywhere.
+func _test_one_that_stands_does_not_set_off_at_her_whoever_has_the_right(t: TestRunner) -> void:
+	var walk := Vector2(Tuning.WALK_SPEED, 0.0)
+	for case: Array in [
+			["in front of it", 0.0, 80.0, Vector2.ZERO, false], ["further than it looks", 0.0, 280.0, Vector2.ZERO, true],
+			["beside its way", 60.0, 80.0, Vector2.ZERO, true], ["walking into its way", 60.0, 80.0, walk, false],
+			["walking away from it", 60.0, 80.0, -walk, true], ["walking into its side", 60.0, 0.0, walk, false],
+			["behind it", 0.0, -60.0, Vector2.ZERO, true]]:
+		var answer := WayPastHer.new()
+		answer.ask_to_set_off(_way(case[1], case[2]), _touch(), HerGround.new(HER), case[3], 200.0)
+		t.check(answer.may_set_off() == case[4], "%s: it %s" % [case[0], "sets off" if case[4] else "stays"])
+	var corner := DrivenWay.new()
+	corner.goes_straight(HER + Vector2(-80.0, 60.0), Vector2.UP, 60.0)
+	corner.goes_straight(HER + Vector2(-80.0, 0.0), Vector2.RIGHT, 200.0)
+	var round_it := WayPastHer.new()
+	round_it.ask_to_set_off(corner, _touch(), HerGround.new(HER), Vector2.ZERO, 200.0)
+	t.check(not round_it.may_set_off(), "nor round a corner at her")

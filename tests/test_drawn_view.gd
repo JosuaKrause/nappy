@@ -143,7 +143,7 @@ func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 		t.check(reach.encloses(Rect2(CarLook.body_anchor("side", heading)
 				- CarLook.GROUND_LINE_ON_THE_SHADOW, extent)), "and its long shadow at %s" % heading)
 	var width := CrowdAgent.MARK_WIDTH
-	var at := Vector2(0.0, -(CrowdAgent.MARK_HEIGHT + 10.0))
+	var at := Vector2(0.0, -(CrowdAgent.HIGHEST_MARK + 10.0))
 	var upper := at - Vector2(0.0, width * 0.85)
 	var caret := Rect2(upper + Vector2(-width, -width * 0.8), Vector2(width * 2.0, width * 1.3)) \
 			.merge(Rect2(at + Vector2(-width, -width * 0.8), Vector2(width * 2.0, width * 1.3))) \

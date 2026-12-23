@@ -404,12 +404,12 @@ func _test_a_crowd_car_shape_is_not_smaller_than_its_strike_box(t: TestRunner) -
 	var car := CrowdAgent.new(CrowdAgent.Kind.CAR)
 	var shape: GroundShape = car.lane().strategy().ground_shape()
 	car.free()
-	t.check(shape.reach() >= Tuning.CAR_STRIKE_HALF_LENGTH,
+	t.check(shape.rect_half_extents().x >= TheCar.half_length(Vector2.RIGHT),
 			"a car's noise shape reaches at least as far as its strike box's half-length (%.1f >= %.1f)"
-			% [shape.reach(), Tuning.CAR_STRIKE_HALF_LENGTH])
-	t.check(shape.rounding_radius() >= Tuning.CAR_STRIKE_HALF_WIDTH,
+			% [shape.rect_half_extents().x, TheCar.half_length(Vector2.RIGHT)])
+	t.check(shape.rect_half_extents().y >= TheCar.half_width(Vector2.RIGHT),
 			"and across at least as far as its strike box's half-width (%.1f >= %.1f)"
-			% [shape.rounding_radius(), Tuning.CAR_STRIKE_HALF_WIDTH])
+			% [shape.rect_half_extents().y, TheCar.half_width(Vector2.RIGHT)])
 
 # ---------------------------------------------------------------- the pictures ---
 
