@@ -96,6 +96,8 @@ FILES: dict[str, str] = {
     "src/palette.gd": "data",
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
+    # an order drawn from names: a function of texts alone
+    "src/seeded_order.gd": "data",
     "src/sprites.gd": "world",
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",

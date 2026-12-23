@@ -29,7 +29,8 @@ const _GAP := 8.0
 const _MOST_SHIFT := 6
 ## Blocks along each side of a field, each of which has a mailbox where it has a site.
 const _FIELD_BLOCKS := 4
-## A relay mailbox stands no nearer to a mailbox than this many blocks with their streets, along the one way and then the other.
+## A relay mailbox stands no nearer to a mailbox or to another of its kind than this many blocks with their streets, along
+## the one way and then the other.
 const _RELAY_CLEAR_BLOCKS := 2.0
 ## Nor does a mailbox that is not its field's first stand nearer to another than this many.
 const _MAILBOX_CLEAR_BLOCKS := 1.0
@@ -152,14 +153,14 @@ static func _give_out_the_mailboxes(map: CityMap, sites: Array[Site], kinds: Dic
 		if not kinds.has(site) and not _is_near_one_of(map, site, kinds.keys(), _MAILBOX_CLEAR_BLOCKS):
 			kinds[site] = Fixture.Kind.MAILBOX
 
-## The relay mailboxes, the sites with the lowest value first, each only where no mailbox stands within two blocks.
+## The relay mailboxes, the sites with the lowest value first, each only where no mailbox and no relay mailbox stands within
+## two blocks: where a city has no such site left it has fewer of them.
 static func _give_out_the_relay_boxes(map: CityMap, sites: Array[Site], kinds: Dictionary) -> void:
-	var mailboxes: Array = kinds.keys()
 	var left := FixtureKinds.of(Fixture.Kind.RELAY_BOX).how_many()
 	for site in _by_value(map, sites, "fixture_relay"):
 		if left == 0:
 			return
-		if _is_near_one_of(map, site, mailboxes, _RELAY_CLEAR_BLOCKS):
+		if _is_near_one_of(map, site, kinds.keys(), _RELAY_CLEAR_BLOCKS):
 			continue
 		kinds[site] = Fixture.Kind.RELAY_BOX
 		left -= 1
@@ -172,13 +173,14 @@ static func _is_near_one_of(map: CityMap, site: Site, others: Array, blocks: flo
 		var apart := ((site.ground().get_center() - other.ground().get_center()) / period).abs()
 		return apart.x + apart.y < blocks)
 
-## `sites` by the value each has under `name`, the lowest first.
+## `sites` by the value each draws under `name`, the lowest first (`SeededOrder`).
 static func _by_value(map: CityMap, sites: Array[Site], name: String) -> Array[Site]:
-	var value := {}
+	var names: Array[String] = []
 	for site in sites:
-		value[site] = hash("%s:%d:%s:%d" % [name, map.city_seed(), site.side().street(), site.side().lane()])
-	var found := sites.duplicate()
-	found.sort_custom(func(a: Site, b: Site) -> bool: return value[a] < value[b])
+		names.append("%s:%d:%s:%d" % [name, map.city_seed(), site.side().street(), site.side().lane()])
+	var found: Array[Site] = []
+	for at in SeededOrder.of(names):
+		found.append(sites[at])
 	return found
 
 ## The kind `site` draws, each of `_DRAWN` by its weight, but newspaper boxes wherever they may stand: a city has about

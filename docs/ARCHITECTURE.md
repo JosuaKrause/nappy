@@ -954,6 +954,7 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
+  seeded_order.gd         an order of things drawn from their names, even over many cities, which an order by the raw hash of a text is not (SeededOrder)
   ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it

@@ -136,6 +136,10 @@ func _test_every_field_with_a_spot_has_a_mailbox(t: TestRunner, map: CityMap,
 			var blocks := ((mailbox.place() - relay.place()) / block).abs()
 			return blocks.x + blocks.y > 2.0 - spot),
 				"the relay mailbox at %s is two blocks from every mailbox" % relay.place())
+		t.check(map.fixtures().of_kind(RELAY).all(func(other: Fixture) -> bool:
+			var blocks := ((other.place() - relay.place()) / block).abs()
+			return other == relay or blocks.x + blocks.y > 2.0 - spot),
+				"and from every other relay mailbox")
 
 ## With a tree on it a side that had a spot has none, and every spot of another side is where it was.
 func _test_a_side_with_a_tree_has_none(t: TestRunner) -> void:
