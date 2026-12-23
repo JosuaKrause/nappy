@@ -8,11 +8,11 @@ You found its first pictures good ("Everything else looks good", inbox #2613 in 
 
 - **The alley** is paved in stones that are warmer and clearly lighter than the road, in the shade too. You had found the old one almost the color of the street (inbox #2451 in bouncy-finch).
 - **A park's paths** go round the trees and the benches. They run straight where they can and swing aside in long, soft curves, with a worn edge. No trunk and no bench stands on one, though a crown may hang over it and people stand on one here and there.
-- **The round place** where they meet lies clear of the sand and comes in three sizes. Your first picture had only the largest; now it is the one that joins the most sides of the park, and that is the smallest in about seven parks of ten.
+- **The round place** where they meet lies clear of the sand and comes in three sizes. Your first picture had only the largest; now it is the one that joins the most sides of the park, and that is the smallest in about half the parks.
 
-![Four whole parks, on the left as they were, on the right with their paths: one block and four blocks of the game's city, then of a city with blocks of 10 by 12 tiles](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/parks-before-and-now-2.webp)
+![Four whole parks, on the left as they were, on the right with their paths: one block and four blocks of a city with blocks of 10 by 10 tiles, then of a city with blocks of 10 by 12 tiles, the size the city now has](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/parks-before-and-now-2.webp)
 
-This is how the parks look now; the park in the first picture above still has the straight paths of an earlier version. Usually two sides of a park reach the round place, in one park of five three, and seldom all four. The other sides often get a short path to the playground's sand instead: in four parks of ten these short paths touch nothing else. In about four of ten the round place has a path to the sand itself. About one park in 35 is plain grass, since the smallest round place, about 3 by 2 tiles, finds no room between its trees and the sand.
+This is how the parks look now; the park in the first picture above still has the straight paths of an earlier version. Usually two sides of a park reach the round place, three in about one park of three, and seldom one or all four. The other sides often get a short path to the playground's sand instead: in about half the parks these short paths touch nothing else. In about one park of five the round place has a path to the sand itself. Every park measured has paths.
 
 **Do the paths and the small round places look right? Is the alley too light or too brown now? And does anything on the ground look wrong while you walk?** One word about one thing is enough.
 

@@ -2681,7 +2681,7 @@ is loud, and the reason a park is quiet.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
-  grown-ups for each block's worth (100 tiles) of its open ground, 3 in a one-block park and 21 in a
+  grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
