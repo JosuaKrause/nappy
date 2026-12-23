@@ -69,12 +69,13 @@ PLAIN: dict[str, Vehicle] = {
 }
 
 # Each burnt-out car's two pictures, as the headings they show: its side, then one of its ends, as `burnt_out_cars.py`
-# turns it (`KINDS`).
+# turns it (`KINDS`): 90 degrees from heading east is heading north, the rear nearest the viewer. A test in
+# `tools/test_render_models.py` holds the installed end pictures to those turns.
 WRECKS = {
-    "shut": ("east", "south"),
-    "hood": ("east", "north"),
-    "trunk": ("west", "south"),
-    "rusted": ("west", "north"),
+    "shut": ("east", "north"),
+    "hood": ("east", "south"),
+    "trunk": ("west", "north"),
+    "rusted": ("west", "south"),
 }
 
 

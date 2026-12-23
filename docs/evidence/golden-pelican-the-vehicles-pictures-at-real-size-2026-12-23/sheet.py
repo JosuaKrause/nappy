@@ -1,5 +1,6 @@
 """One sheet of the event vehicles' pictures at the game's size, side on, beside her: what the game draws today above
-the picture at real size that now stands in its pages.
+the picture at real size that now stands in its pages. `--ends` draws the delivery van's front and the burnt-out cars'
+ends the same way.
 
 The pictures are cut from the baked atlas pages, so `tools/bake-atlases.sh` has run first.
 
@@ -60,6 +61,18 @@ BANDS: tuple[tuple[Column, ...], ...] = (
     ),
 )
 
+# What the side view leaves out and no word of the player's is found on: the plain delivery van's front, and each
+# burnt-out car's end, seen heading down the screen (hood, rusted) or up it (shut, trunk).
+ENDS: tuple[tuple[Column, ...], ...] = (
+    (
+        ("delivery van, front", ("delivery_van_front",), new("delivery_van_south")),
+        ("shut, rear", ("burnt_out_car_vertical",), new("burnt_out_car_shut_north")),
+        ("hood up, front", (), new("burnt_out_car_hood_south")),
+        ("trunk open, rear", (), new("burnt_out_car_trunk_north")),
+        ("rusted, front", (), new("burnt_out_car_rusted_south")),
+    ),
+)
+
 
 class Pages:
     """The pictures of the baked atlas pages, by region name."""
@@ -95,6 +108,7 @@ def laid(pages: Pages, layers: Sequence[Layer]) -> Image.Image | None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the picture to write")
+    parser.add_argument("--ends", action="store_true", help="the van's front and the wrecks' ends, not the sides")
     options = parser.parse_args()
     pages = Pages()
     font = ImageFont.load_default(size=12)
@@ -103,7 +117,7 @@ def main() -> None:
     stroller = pages.picture("illustrated/stroller/east")
     her.alpha_composite(stroller, (18, 48 - stroller.height))
     bands = []
-    for columns in BANDS:
+    for columns in ENDS if options.ends else BANDS:
         made = []
         for label, today, real in columns:
             old = laid(pages, [("events/" + name, 0, 0) for name in today])

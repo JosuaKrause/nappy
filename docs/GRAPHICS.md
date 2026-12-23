@@ -593,8 +593,9 @@ its site, its worker and its cones, the truck that backs across a sidewalk, and 
 golden-pelican's plan that brings that vehicle to real size takes its row.
 
 `VehicleKit` (`src/events/data/vehicle_kit.gd`) is their table, one row a vehicle: the names of its
-pictures, its page, the ground it covers and how high it stands, the point its shadow is laid by, and
-where its doors and the person who moves in it lie on it.
+pictures, its page, the point its shadow is laid by, the box it is in her view by, and where its doors
+and the person who moves in it lie on it. It names a modelled vehicle's body, wheels and shadow, the police
+car's included (`ModelledVehicle`); the police car's numbers are in `EventPictures.MODELLED_VEHICLES`.
 `art/illustrated/event-vehicles/<name>_<way>.png` is the whole vehicle, or the body of one that drives
 (the unmarked van and the army truck, in all eight ways, with `_wheels`, `_wheels_1` and `_wheels_2` as
 the police car has), `<name>_<way>_door_…` and `_seller_…`, `_worker_…` the small pictures laid on it,
@@ -607,7 +608,9 @@ beside her and beside today's picture.
 
 A page is what a step loads when its vehicle is on the day's plan: `vehicle_unmarked_van`,
 `vehicle_riot_van`, `vehicle_army_truck`, `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`,
-`vehicle_repair_van`, `vehicle_backing_truck` and `vehicle_burnt_out_cars`.
+`vehicle_repair_van`, `vehicle_backing_truck` and `vehicle_burnt_out_cars`. The long shadow is on the
+vehicle's page and `GroundShadow` holds only the shadow page, so what draws a vehicle holds its page for as
+long as its shadow is drawn.
 
 ### The modelled policeman
 
