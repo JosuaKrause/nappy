@@ -7,7 +7,7 @@ extends ScenerySprite
 ##
 ## **A drawing and nothing more.** It has no body, so she and the walkers pass through it as through a
 ## street tree or a traffic light, and no process: it is drawn when it comes near the view
-## (`ScenerySprite.residence()`) and not again while it stands there.
+## (`ScenerySprite.residence()`) and again only when it is lit or put out (`light()`).
 ##
 ## Anchored at its foot in the y-sorted layer, so whoever stands north of the foot is drawn behind the shaft
 ## and whoever stands south of it in front.
@@ -29,6 +29,8 @@ var _covered := Rect2()
 ## Its shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the library draws
 ## shadows as polygons (`--polygon-shadows`) and it fills its own.
 var _shadow: GroundShadow = null
+## Whether it is drawn lit (`light()`).
+var _lit := false
 
 ## Stands `fixture`, a kind that has a row (`FixtureKinds.of()`), drawing its picture from `atlas` through
 ## `drawer`: the one the city hands all its scenery.
@@ -45,6 +47,14 @@ func _ready() -> void:
 	_shadow = GroundShadow.under(self, _atlas)
 	if _shadow != null:
 		_shadow.cast_picture(_row.shadow(_fixture.faces()), -_row.foot_on_shadow())
+
+## Lights it or puts it out: its lit picture or its dark one, a redraw on a change and nothing otherwise.
+## The foot, the bounds and the shadow are one for both.
+func light(on: bool) -> void:
+	if _lit == on:
+		return
+	_lit = on
+	queue_redraw()
 
 func _enter_tree() -> void:
 	_atlas.acquire(GROUP)
@@ -69,4 +79,4 @@ func _draw() -> void:
 	if _shadow == null:
 		for oval in GroundShape.point(SHADOW_RADIUS).shadow_ovals(Vector2.ZERO):
 			draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
-	_drawer.draw(self, _atlas.region(_row.picture(_fixture.faces())), _picture_rect(), Rect2())
+	_drawer.draw(self, _atlas.region(_row.picture(_fixture.faces(), _lit)), _picture_rect(), Rect2())

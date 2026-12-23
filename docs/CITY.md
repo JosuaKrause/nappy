@@ -1239,7 +1239,8 @@ sabotage is done (`run.resistance().sabotage_went_through()`) and she is `Blacko
 station's lot — far enough that no part of it, stacks included, is on screen whichever way she
 leaves — `Blackout` puts out everything that runs on it in one frame: every lit window
 (`Building.switch_power()`), every traffic light on the spine (`TrafficSignals.use_power()`, see "Traffic
-signals") and every loudspeaker mast (`EventManager.silence_all_masts()`). *(The player,
+signals"), every street lamp (`StreetLamps.switch_power()`) and every loudspeaker mast
+(`EventManager.silence_all_masts()`). *(The player,
 2026-09-20: "just wait until a certain distance away -- then everything is off at once".)* The
 station's own hall goes with them: on the last night its clerestory is dimly lit while the power
 is on and dark after, so the hall is seen to go out; on every other day it is unlit. The city stays
@@ -3284,7 +3285,12 @@ Top-down camera with a fake vertical extrusion:
   box corner to corner, the lamp may stand at one of the other two and she passes it. A lamp has
   no body, like a street tree and a traffic light: she and the walkers pass through it, behind its shaft when
   their feet are north of its foot and in front of it when they are south. It is a `FixtureSprite`, drawn near the
-  camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
+  camera, with the long shadow of its own shape, and drawn again only when it comes on or goes out. **It is lit
+  once less than half the day's light is left** (`StreetLamps.LIT_BELOW_DAYLIGHT`), on every day alike: with 1:45 of
+  the 3:30 of days 1 to 5 left on the clock, and 1:30 of the 3:00 from day 6 on; a day won before then ends with the
+  lamps still dark. It is dark with the city's power off, in the last night's blackout and the escape (see "The
+  power station"). Its lit picture differs in the glass alone, which the day's light dims with everything else, and
+  it lays no light on the ground.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
   (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
   (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused

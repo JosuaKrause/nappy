@@ -1,18 +1,21 @@
 extends RefCounted
 ## The last night's blackout: once the sabotage is done and she is far enough from the power
-## station, every lit window, every traffic light and every loudspeaker mast goes off in one frame.
+## station, every lit window, every traffic light, every street lamp and every loudspeaker mast goes off in
+## one frame.
 ##
 ## **This suite tests `Blackout`, the one decision**: when the city goes dark, once, and when it comes
 ## back. It builds no city and plans no day. The parts the blackout switches are stand-ins that keep
 ## what it did to them: the parts `Blackout` is handed (a hand-drawn map with a power station on it,
 ## a run's resistance, a `TrafficSignals` that holds the one `_powered` flag (`is_powered()`), a
+## `StreetLamps` at dusk, whose `switched` is all there is to hear of it, a
 ## `FakeEventManager` that counts the masts it is asked to silence) and three `Building`s (recording
 ## ones, `PowerSwitches`) that were never put in a world. The map's station is the lot seed 4242's
 ## generated city has, read off once.
 ##
 ## What each switched part does once it is off is that part's own suite: a hall and its clerestory
 ## (`tests/test_power_station.gd`), a signal head and a light that decides nothing
-## (`tests/test_traffic_light.gd`, `tests/test_traffic_signals.gd`), the spine's traffic with its lights
+## (`tests/test_traffic_light.gd`, `tests/test_traffic_signals.gd`), a lamp's dark picture
+## (`tests/test_fixture_sprite.gd`), the spine's traffic with its lights
 ## out (`tests/test_crowd_streets.gd`), every mast silenced (`tests/test_masts.gd`), and the escape
 ## building's lighting (`tests/test_interior.gd`).
 
@@ -48,6 +51,10 @@ var _resistance: ResistanceRunState
 var _map: CityMap
 var _signals: TrafficSignals
 var _events: FakeEventManager
+## The street lamps the test now running hands the blackout, at dusk, and whether they are lit as they
+## last said.
+var _lamps: StreetLamps
+var _lamps_lit := false
 var _buildings: Array[Building] = []
 ## The same buildings, as the recording kind `_powered_buildings()` asks.
 var _switches: Array[PowerSwitches] = []
@@ -77,6 +84,10 @@ func _begin(t: TestRunner, from_the_start := false) -> void:
 	_signals = TrafficSignals.new(_map)
 	_events = FakeEventManager.new()
 	_events.masts_to_silence = 2
+	_lamps = StreetLamps.new()
+	_lamps_lit = false
+	_lamps.switched.connect(_note_the_lamps)
+	_lamps.use_daylight(0.0)
 	_buildings.clear()
 	_switches.clear()
 	for i in BUILDINGS:
@@ -90,7 +101,10 @@ func _begin(t: TestRunner, from_the_start := false) -> void:
 	_blackout = Blackout.new()
 	_blackout.use_bus(EventBus)
 	t.add_child(_blackout)
-	_blackout.setup(_map, _buildings, _signals, _events, _resistance, false, from_the_start)
+	_blackout.setup(_map, _buildings, _signals, _lamps, _events, _resistance, false, from_the_start)
+
+func _note_the_lamps(lit: bool) -> void:
+	_lamps_lit = lit
 
 func _count_dark() -> void:
 	_went_dark += 1
@@ -113,6 +127,7 @@ func _end() -> void:
 	_map = null
 	_signals = null
 	_events = null
+	_lamps = null
 
 ## The sabotage done: the flag the blackout watches, which the last night's contact at the station sets
 ## (`ResistanceDirector`, where `tests/test_resistance_*` hold how). The blackout is stated over the
@@ -158,8 +173,8 @@ func _test_nothing_goes_dark_without_the_sabotage(t: TestRunner) -> void:
 	_begin(t)
 	await _she_stands_at(t, _south_of_the_station(Blackout.BLACKOUT_DISTANCE * 4.0))
 	t.check(not _is_dark() and _went_dark == 0, "far from the station with no sabotage, the city is lit")
-	t.check(_powered_buildings() == BUILDINGS and _events.silenced_all == 0,
-			"and its windows are lit and its masts speak")
+	t.check(_powered_buildings() == BUILDINGS and _events.silenced_all == 0 and _lamps_lit,
+			"and its windows and its lamps are lit and its masts speak")
 	_end()
 
 ## The station must be off screen before it goes, so the moment is the city going dark round her.
@@ -183,6 +198,7 @@ func _test_everything_goes_dark_at_once(t: TestRunner) -> void:
 			"past the distance, with the sabotage done, the city goes dark, once (%d)" % _went_dark)
 	t.check(_powered_buildings() == 0,
 			"every building went out in the same call (%d left)" % _powered_buildings())
+	t.check(not _lamps_lit, "and the street lamps, at dusk, went out in it")
 	t.check(_events.silenced_all == 1, "and every mast was told to stop with them, once (%d)"
 			% _events.silenced_all)
 	t.check(_went_quiet == 1, "the city went quiet once (%d)" % _went_quiet)
@@ -206,6 +222,7 @@ func _test_a_retry_gives_the_power_back(t: TestRunner) -> void:
 	t.check(not _is_dark(), "with the sabotage given back, the power is back")
 	t.check(_powered_buildings() == BUILDINGS, "and the same windows are lit again (%d)"
 			% _powered_buildings())
+	t.check(_lamps_lit, "and the street lamps with them")
 	_end()
 
 ## The escape is the same night, so a blackout built for it — its `DaySpec` dark from the start — is
@@ -213,5 +230,6 @@ func _test_a_retry_gives_the_power_back(t: TestRunner) -> void:
 func _test_the_escape_is_dark_from_its_first_frame(t: TestRunner) -> void:
 	_begin(t, true)
 	t.check(_went_dark == 1, "the escape's city is dark from the moment it is built (%d)" % _went_dark)
-	t.check(not _signals.is_powered() and _powered_buildings() == 0, "its lights and windows with it")
+	t.check(not _signals.is_powered() and _powered_buildings() == 0 and not _lamps_lit,
+			"its lights, lamps and windows with it")
 	_end()

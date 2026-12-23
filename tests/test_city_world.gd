@@ -29,7 +29,25 @@ func run(t: TestRunner) -> void:
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
 	_test_a_walk_is_handed_only_while_its_park_is_unused(t, city, run)
+	_test_the_light_and_the_power_reach_every_street_lamp(t, city)
 	city.free()
+
+## **The city wires its lamps**: every lamp it stands hears the one switch, the day's light reaches that
+## switch, and a scene set in the blackout cuts it with the signals' power.
+func _test_the_light_and_the_power_reach_every_street_lamp(t: TestRunner, city: City) -> void:
+	var lamps := city.map().fixtures().of_kind(Fixture.Kind.STREET_LAMP).size()
+	var switch := city.street_lamps()
+	t.check(lamps > 0 and switch.switched.get_connections().size() == lamps,
+			"every one of the city's %d lamps hears its switch (%d)"
+			% [lamps, switch.switched.get_connections().size()])
+	var said: Array[bool] = []
+	var note := func(lit: bool) -> void: said.append(lit)
+	switch.switched.connect(note)
+	city.set_daylight(1.0)
+	city.set_daylight(0.0)
+	city.start_the_signals(0.0, true)
+	t.check(said == [true, false], "dusk lights them and a blackout puts them out (%s)" % [said])
+	switch.switched.disconnect(note)
 
 ## **A day's tutorial route is handed only while its park is unused** (what the city dresses the day
 ## with, `DayStreets.tutorial_route()`, read after `City.start_day()`): day 2's ends at the second

@@ -131,7 +131,10 @@ src/
 	                      ask once (StreetTrees)
 	street_fixture_plan.gd  where the lamps at the crossings stand, from the city's seed: the other placer
 	                      (StreetFixturePlan)
-	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
+	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
+	                      shadow (FixtureSprite)
+	street_lamps.gd       whether the street lamps are lit, from the day's light and the power, decided once
+	                      for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -1547,6 +1550,11 @@ by `FixtureGroundRule` (model layer) alone, which the day's placement asks of ev
 director asks of the van it stands for a task. Its lists and sets are read-only, so a
 reader that takes something out of one duplicates it, and a copy of a map shares it.
 
+**Whether the street lamps are lit is one object's, `StreetLamps`** (`src/city/street_lamps.gd`, world layer).
+The city holds it, tells it the day's light (`City.set_daylight()`) and connects every lamp's sprite to its
+`switched` signal; `Blackout` is handed it through the world (`CityDressing.street_lamps()`) and cuts and
+restores its power. It speaks only on a change, so a lamp is drawn again only when it comes on or goes out.
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1863,13 +1871,15 @@ field with its value before and after (`tests/shared_state.gd`).
   its touched picture once read, and the task's destination draws none, untouched or done, while
   the red arrow ends on it.
 - `test_blackout.gd` — the last night's blackout over the parts `Blackout` is handed (a map,
-  buildings, signals, the run's resistance and a fake event manager), no city built: nothing off
-  without the sabotage or beside the station, every window, light and mast told off in one call
+  buildings, signals, street lamps, the run's resistance and a fake event manager), no city built: nothing off
+  without the sabotage or beside the station, every window, light, lamp and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
   `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
-  left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
-  real city and crowd).
+  left to the box rule), `test_fixture_sprite.gd` (a lamp's lit and dark pictures) and
+  `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a real city and crowd).
+- `test_street_lamps.gd` — whether the street lamps are lit (`StreetLamps`): from which share of the
+  day's light, out with the power off, and said only on a change.
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each
   played through all 14 days with the real City, EventManager and ResistanceDirector, each day started
   by the real DayDirector, with time actually advancing. This is the check

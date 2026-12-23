@@ -1,6 +1,6 @@
 extends RefCounted
-## **A street fixture as it is drawn** (`FixtureSprite`): which picture a lamp shows for the way it faces and
-## that it stands on its foot, the long shadow it casts, that it has no body, and when it is drawn again.
+## **A street fixture as it is drawn** (`FixtureSprite`): which picture a lamp shows for the way it faces, lit
+## and dark, and that it stands on its foot, the long shadow it casts, that it has no body, and when it is drawn again.
 ##
 ## It is handed a lamp made here and a drawer that records what it is told to lay
 ## (`tests/recording_scenery_drawer.gd`), as the city hands it both. Where the foot lies is judged by the
@@ -18,6 +18,8 @@ func run(t: TestRunner) -> void:
 	for way in WORD_OF:
 		await _test_a_lamp_stands_on_its_foot_turned_its_way(t, way)
 	await _test_it_is_drawn_once_while_it_stands(t)
+	for way in WORD_OF:
+		await _test_lit_it_shows_its_lit_picture(t, way)
 	await _test_polygon_shadows_take_the_shadow_node_away(t)
 
 static func _lamp(way: Vector2i, library: AtlasLibrary, drawer: SceneryDrawer) -> FixtureSprite:
@@ -80,6 +82,41 @@ func _test_it_is_drawn_once_while_it_stands(t: TestRunner) -> void:
 	lamp.residence().set_resident(true)
 	await UI.frames(t, 2)
 	t.check(drawer.draws.size() == 2, "and near it again it is laid again (%d)" % drawer.draws.size())
+	lamp.free()
+
+## Lit, it shows the lit picture of its way on the same rectangle, drawn again once; lit again it draws
+## nothing more; put out, the dark picture; and lit while far away, it shows lit when it comes near.
+func _test_lit_it_shows_its_lit_picture(t: TestRunner, way: Vector2i) -> void:
+	var library := ShadowChildren.library()
+	var drawer := RecordingSceneryDrawer.new()
+	var lamp := _lamp(way, library, drawer)
+	t.add_child(lamp)
+	await UI.frames(t, 2)
+	var name := "illustrated/street-fixtures/street_lamp_%s" % WORD_OF[way]
+	var dark_rect: Rect2 = drawer.shown_on(lamp)[0].rect
+	lamp.light(true)
+	await UI.frames(t, 2)
+	var shown := drawer.shown_on(lamp)
+	t.check(shown.size() == 1 and shown[0].texture == library.region(StringName(name + "_lit")),
+			"lit, facing %s, it shows %s_lit" % [way, name])
+	t.check(shown[0].rect == dark_rect, "on the dark picture's own rectangle (%s)" % shown[0].rect)
+	t.check(library.region(StringName(name + "_lit")) != library.region(StringName(name)),
+			"which is another picture than the dark one")
+	var draws := drawer.draws.size()
+	lamp.light(true)
+	await UI.frames(t, 4)
+	t.check(drawer.draws.size() == draws, "told what it already is, it is not drawn again")
+	lamp.light(false)
+	await UI.frames(t, 2)
+	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name)),
+			"put out, it shows the dark picture again")
+	lamp.residence().set_resident(false)
+	lamp.light(true)
+	await UI.frames(t, 2)
+	lamp.residence().set_resident(true)
+	await UI.frames(t, 2)
+	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name + "_lit")),
+			"lit while far from the view, it shows lit once near it")
 	lamp.free()
 
 func _test_polygon_shadows_take_the_shadow_node_away(t: TestRunner) -> void:
