@@ -33,6 +33,7 @@ extends RefCounted
 ##   --seed          1
 ##   --day           1
 ##   --day-length    1
+##   --daylight      1
 ##   --meters        2
 ##   --chargers      2
 ##   --block         1
@@ -729,6 +730,20 @@ func day_length_override() -> float:
 		if from_query > 0.0:
 			return from_query
 	return -1.0
+
+## `--daylight SHARE` starts a day with that share of its light and of its clock left, `1` at dawn and `0.05` near dusk, so
+## that dusk can be looked at at once, with `--invincible` for as long as one likes. `1.0` is "not given"; a value that is no
+## number over 0 and up to 1 is refused with a warning and read as that.
+func daylight() -> float:
+	var args := active_args()
+	var index := args.find("--daylight")
+	if index == -1 or index + 1 >= args.size():
+		return 1.0
+	var share := args[index + 1]
+	if share.is_valid_float() and float(share) > 0.0 and float(share) <= 1.0:
+		return float(share)
+	push_warning("--daylight: '%s' is not over 0 and up to 1, ignoring" % share)
+	return 1.0
 
 ## The bare parsing of `?daylength=`: anything that is not a positive number refuses the whole value
 ## with `push_warning`.

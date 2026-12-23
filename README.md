@@ -200,6 +200,7 @@ demand when the window cannot be drawn, and says so on the `[AutoScreenshot] wro
 | `--recipe-draft path.json` | Walk a scripted recipe on its whole city and write the stretch it walked as a recipe; `tools/scene-draft.sh` runs it |
 | `--seed N` | Regenerate a specific city (also reachable, for a positive integer only, as a release web build's own `?debug=1&seed=N`) |
 | `--day N` | Start on a later day, to look at a later act (also reachable on a release web build's own `?debug=1&day=N`, clamped the same way) |
+| `--daylight SHARE` | Start the day with this share of its light and its clock left, `1` at dawn, `0.05` near dusk; with `--invincible` the light stays there |
 | `--day-length N` | Compress the day, for dusk and the timeout loss (also reachable on a release web build's own `?debug=1&daylength=N`) |
 | `--meters S E` | Seed the two meters, to screenshot a UI state (also reachable on a release web build's own `?debug=1&meters=S,E`) |
 | `--chargers W R` | Play every charger with a warning of `W` seconds and every notice radius at `R` times the one its row is written with, in place of the shipped timing, to try other numbers (also reachable on a release web build's own `?debug=1&chargers=W,R`); `chargers=2,1` plays the warning and radii shipped before they changed. A warning under the 1s heads-up or a factor outside 0.85 to 1.4 is ignored with a warning, and the page's `DEBUG MODE ON` note names the timing played. The masked man on the escape's stairs is outside it |

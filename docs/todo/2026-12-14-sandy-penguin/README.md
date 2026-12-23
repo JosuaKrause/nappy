@@ -31,7 +31,7 @@ yes; a cooling machine stands likely, not always, in the same column as the one 
 or below, and for cooling machines the rule that a window differs from the one under it does not
 hold; the game holds both. The houses wear the rooms behind the windows (`tools/decisions.sh silky-badger`)
 and the cages round the cooling machines (`tools/decisions.sh bouncy-rabbit`), and no machine through the
-wall; what moves in a room is the entry busy-goose's.
+wall; what moves in a room is there too (`tools/decisions.sh busy-goose`).
 
 **Doors and windows on a wall at an alley** (the playtest file is `docs/playtests/2026-12-23-spry-marten.md`), of a picture of the new houses in which a wall facing an alley had a front door and a barred window like a street front, direct quote: "alleyways wouldn't have doors... or windows?" (inbox #2699 in spry-marten). And of boarded windows on the ground floor with the boards nailed over the bars, so that a poster hangs on wood and not on bare bars, asked whether that is okay, direct quote: "yes" (inbox #2699 in spry-marten).
 
