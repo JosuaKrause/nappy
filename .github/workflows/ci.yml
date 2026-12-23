@@ -647,6 +647,36 @@ jobs:
           fi
           echo "OK: the endless fixture was stopped at the limit"
 
+      # tests/runner_fixtures/child_prints_without_end.gd starts a child, as a suite that launches
+      # the game does, and the child prints past the log limit while the suite waits. tools/test.sh
+      # must stop the run and leave no child behind.
+      - name: A child that prints without end must be killed with the run
+        run: |
+          set +e
+          TEST_LOG_LIMIT_MB=1 GODOT="$HOME/godot/godot-bin" timeout 60 ./tools/test.sh runner_fixtures/child_prints_without_end.gd \
+            > endless_child.log 2>&1
+          status=$?
+          set -e
+          tail -n 25 endless_child.log
+          if [[ $status -eq 124 || $status -eq 0 ]]; then
+            echo "FAILED: a run with an endlessly printing child ended with status $status" >&2
+            exit 1
+          fi
+          if ! grep -qF "the log passed 1 MB: the run repeats an error" endless_child.log; then
+            echo "FAILED: the gate did not name the log limit" >&2
+            exit 1
+          fi
+          if ! grep -qF "child_prints_without_end sentinel" endless_child.log; then
+            echo "FAILED: the child never printed -- the fixture did not actually run" >&2
+            exit 1
+          fi
+          sleep 1
+          if pgrep -af "child_prints_without_end sentinel"; then
+            echo "FAILED: the child is still running" >&2
+            exit 1
+          fi
+          echo "OK: the run was stopped at the limit and its child with it"
+
       # A script under src/ that does not compile leaves `null` where a suite expects an object, and
       # a suite waiting on it waits for ever. The runner loads every script before any suite and
       # ends the run there. The script is written for this step alone and removed again.

@@ -41,7 +41,8 @@ extends Node
 ## scan; `quits_the_tree.gd`, which proves the missing-closing-line check; `failing_check.gd`, which
 ## proves a `FAIL` line names its suite; `leaks_at_exit.gd`, which
 ## proves the scan for the engine's leak report at exit; `prints_without_end.gd`, which proves the
-## log limit; and `unparseable_suite.gd`
+## log limit, as `child_prints_without_end.gd` does for a process a suite starts; and
+## `unparseable_suite.gd`
 ## once `tools/test.sh` has staged it from its committed `.gd.src` — see that file's own header),
 ## run only when named by path — see `_discover`.
 ##
@@ -320,7 +321,8 @@ func _exit_tree() -> void:
 ## `runner_fixtures/quits_the_tree.gd` (the process ends before the closing line prints),
 ## `runner_fixtures/failing_check.gd` (one check fails, to show its `FAIL` line names the suite),
 ## `runner_fixtures/leaks_at_exit.gd` (the engine reports a leaked RID as the process ends) or
-## `runner_fixtures/prints_without_end.gd` (it never returns, printing past the log limit).
+## `runner_fixtures/prints_without_end.gd` (it never returns, printing past the log limit) or
+## `runner_fixtures/child_prints_without_end.gd` (a process it starts prints past it).
 func _discover(filters: PackedStringArray) -> Array[String]:
 	var paths: Array[String] = []
 	var dir := DirAccess.open("res://tests")

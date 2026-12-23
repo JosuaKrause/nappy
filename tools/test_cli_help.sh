@@ -1017,10 +1017,13 @@ check_that "TEST_SHARD_TIMEOUT_S replaces every shard's limit in --plan" \
     '[[ "$(GODOT=/usr/bin/true TEST_SUITE_COSTS="$tsl_costs" TEST_SHARDS=2 TEST_SHARD_TIMEOUT_S=77 ./tools/test.sh --plan 2>&1)" == *"limit   77s"*"limit   77s"* ]]'
 
 # ------------------------------------------------- test.sh stops a run whose log passes the limit ---
-# A stand-in engine prints one error far past the limit of 1 MB and then waits, so a runner that
-# does not stop it hangs for `lim_wait` seconds. What it writes is bounded, so no regression fills a
-# disk. Run in the scratch project above, with a TMPDIR of its own that must be empty afterwards,
-# by each path: named suites (`tee`), one shard, and the local shards.
+# A stand-in engine behaves as STUB_MODE says, and starts its children as a suite that launches the
+# game does: in a session of their own where there is a `setsid`, in a process group of their own
+# otherwise (macOS). Every process of a run writes its pid to STUB_PIDS, and none may be alive once
+# test.sh has returned, while a bystander started beside them must be. What any of them writes is
+# bounded, so no regression fills a disk, and one that is not stopped waits `lim_wait` seconds. Run
+# in the scratch project above, with a TMPDIR of its own that must be empty afterwards, by each
+# path: named suites (`tee`), one shard, and the local shards.
 : > "$pt_root/tests/test_a.gd"
 : > "$pt_root/tests/test_b.gd"
 printf 'test_a.gd 1000\ntest_b.gd 1000\n' > "$pt_root/tests/suite_costs.txt"
@@ -1033,84 +1036,209 @@ cat > "$lim_stub" <<'STUB'
 case " $* " in *" --import "*|*" --version "*) exit 0 ;; esac
 echo $$ >> "$STUB_PIDS"
 echo "-- test_a.gd 1 ms"
-[[ "$STUB_MODE" != flood ]] || yes 'SCRIPT ERROR: limit stub sentinel' | head -n 100000
+own_session() {
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$@" &
+    else
+        set -m
+        "$@" &
+        set +m
+    fi
+}
+# A child that prints past a 1 MB limit, about 7 MB in all, and then waits, holding the output.
+loud='echo $$ >> "$STUB_PIDS"
+for (( n = 0; n < 100; n++ )); do yes "SCRIPT ERROR: limit child sentinel" | head -n 2000; sleep 0.1; done
+exec sleep "$STUB_WAIT"'
+quiet='echo $$ >> "$STUB_PIDS"; exec sleep "$STUB_WAIT"'
+case "$STUB_MODE" in
+    flood) yes 'SCRIPT ERROR: limit stub sentinel' | head -n 100000 ;;
+    child) own_session bash -c "$loud" ;;
+    orphan) own_session bash -c "$loud"; exit 0 ;;
+    quiet-orphan) own_session bash -c "$quiet"; sleep 0.5; exit 0 ;;
+    # One child that holds the output and one that redirected its own, which only the process
+    # table connects to the run.
+    wait-children)
+        own_session bash -c "$quiet"
+        own_session bash -c "$quiet" >/dev/null 2>&1
+        ;;
+esac
 exec sleep "$STUB_WAIT"
 STUB
 chmod +x "$lim_stub"
+sleep 600 &
+lim_bystander=$!
 
-# $1 label  $2 the arguments of test.sh, one word each in a single string
-assert_log_limit() {
-    local label="$1" out status pid alive=0 started=$SECONDS
-    rm -rf "$lim_tmp" "$lim_pids"
-    mkdir -p "$lim_tmp"
-    # shellcheck disable=SC2086
-    out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=flood STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
-        TEST_LOG_LIMIT_MB=1 TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 "$pt_root/tools/test.sh" $2 2>&1)"
-    status=$?
+# Whether any process named in STUB_PIDS is still alive, waiting a moment for a killed one to be
+# reaped by whoever adopted it.
+lim_alive() {
+    local pid i
     while read -r pid; do
-        kill -0 "$pid" 2>/dev/null && alive=1
+        for (( i = 0; i < 20; i++ )); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.1
+        done
+        kill -0 "$pid" 2>/dev/null && return 0
     done < "$lim_pids"
+    return 1
+}
+
+# $1 label  $2 passed (0 or 1)  $3 what to show when it did not
+lim_verdict() {
     checks=$(( checks + 1 ))
-    if [[ $status -eq 1 && "$out" == *"the log passed 1 MB: the run repeats an error"*"limit stub sentinel"* \
-            && $alive -eq 0 && -z "$(ls -A "$lim_tmp")" && $(( SECONDS - started )) -lt $lim_wait ]]; then
-        echo "ok   $label"
+    if [[ $2 -eq 1 ]]; then
+        echo "ok   $1"
     else
-        echo "FAIL $label: exit $status, engine still alive $alive, left in TMPDIR: $(ls -A "$lim_tmp" | tr '\n' ' ')" >&2
-        printf '%s\n' "$out" | head -n 40 | cut -c1-200 | sed 's/^/    /' >&2
+        echo "FAIL $1: left in TMPDIR: $(ls -A "$lim_tmp" | tr '\n' ' ')" >&2
+        printf '%s\n' "$3" | head -n 40 | cut -c1-200 | sed 's/^/    /' >&2
         failures=$(( failures + 1 ))
     fi
 }
-assert_log_limit "test.sh stops a named suite's run at the log limit" "test_a"
-assert_log_limit "test.sh stops --serial at the log limit" "--serial"
-assert_log_limit "test.sh stops one shard at the log limit" "--shard 1/2"
-assert_log_limit "test.sh stops the local shards at the log limit" ""
+
+# $1 label  $2 stub mode  $3 the arguments of test.sh, one word each  $4 log limit in MB
+# $5 what the output must hold  $6 NAPPY_PLATFORM (empty for this machine's own)
+assert_run_ended() {
+    local out status started=$SECONDS passed=0
+    rm -rf "$lim_tmp" "$lim_pids"
+    mkdir -p "$lim_tmp"
+    # shellcheck disable=SC2086
+    out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE="$2" STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
+        TEST_LOG_LIMIT_MB="$4" TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 NAPPY_PLATFORM="${6:-}" \
+        "$pt_root/tools/test.sh" $3 2>&1)"
+    status=$?
+    if [[ $status -eq 1 && "$out" == *"$5"* && -z "$(ls -A "$lim_tmp")" \
+            && $(( SECONDS - started )) -lt $lim_wait ]] && ! lim_alive; then
+        passed=1
+    fi
+    lim_verdict "$1" "$passed" "exit $status"$'\n'"$out"
+}
+over="the log passed 1 MB: the run repeats an error"
+assert_run_ended "test.sh stops a named suite's run at the log limit" flood "test_a" 1 "$over"
+assert_run_ended "test.sh stops --serial at the log limit" flood "--serial" 1 "$over"
+assert_run_ended "test.sh stops one shard at the log limit" flood "--shard 1/2" 1 "$over"
+assert_run_ended "test.sh stops the local shards at the log limit" flood "" 1 "$over"
+assert_run_ended "a printing child ends with a named suite's run" child "test_a" 1 "$over"
+assert_run_ended "a printing child ends with --serial" child "--serial" 1 "$over"
+assert_run_ended "a printing child ends with one shard" child "--shard 1/2" 1 "$over"
+assert_run_ended "a printing child ends with the local shards" child "" 1 "$over"
+assert_run_ended "a printing child the engine left behind is stopped at the limit" orphan "test_a" 1 "$over"
+assert_run_ended "a printing child a shard's engine left behind is stopped at the limit" orphan "" 1 "$over"
+assert_run_ended "a silent child the engine left behind is killed" \
+    quiet-orphan "test_a" 50 "still held its output"
+assert_run_ended "a silent child a shard's engine left behind is killed" \
+    quiet-orphan "--shard 1/2" 50 "still held its output"
+# macOS reads the pipe's holders through `lsof`, which this machine may have too.
+if command -v lsof >/dev/null 2>&1; then
+    assert_run_ended "a printing child left behind is found through lsof, as on macOS" \
+        orphan "test_a" 1 "$over" darwin
+else
+    echo "skip the lsof path of test.sh (no lsof here)"
+fi
 
 check_that "test.sh refuses a TEST_LOG_LIMIT_MB that is not whole MB before any work" \
     '[[ "$(GODOT=/nonexistent TEST_LOG_LIMIT_MB=0 ./tools/test.sh 2>&1; echo "rc $?")" == *"TEST_LOG_LIMIT_MB must be"*"rc 2" ]]'
 
-# A run that is stopped from outside takes its engine and its scratch with it. `set -m` gives the
-# background job a process group of its own, without which bash starts it with INT ignored; the
-# signal goes to the script alone, so what ends the engine is the script's own trap.
-# $1 label  $2 signal  $3 expected exit status  $4 arguments  $5 engines to wait for
+# A run that is stopped from outside takes its engine, what the engine started and its scratch with
+# it. `set -m` gives the background job a process group of its own, without which bash starts it
+# with INT ignored; the signal goes to the script alone, so what ends the rest is the script's own
+# trap.
+# $1 label  $2 signal  $3 expected exit status  $4 arguments  $5 processes to wait for
+# $6 NAPPY_PLATFORM (empty for this machine's own)
 assert_stopped_run() {
-    local label="$1" signal="$2" expect="$3" run status pid alive=0 i started=$SECONDS
+    local run status i started=$SECONDS passed=0
     rm -rf "$lim_tmp" "$lim_pids"
     mkdir -p "$lim_tmp"
     : > "$lim_pids"
     set -m
     # shellcheck disable=SC2086
-    GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
-        TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 "$pt_root/tools/test.sh" $4 >/dev/null 2>&1 &
+    GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait-children STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
+        TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 NAPPY_PLATFORM="${6:-}" \
+        "$pt_root/tools/test.sh" $4 >/dev/null 2>&1 &
     run=$!
     set +m
     for (( i = 0; i < 200; i++ )); do
         [[ "$(wc -l < "$lim_pids")" -ge "$5" ]] && break
         sleep 0.1
     done
-    kill -"$signal" "$run" 2>/dev/null
+    kill -"$2" "$run" 2>/dev/null
     wait "$run" 2>/dev/null
     status=$?
-    while read -r pid; do
-        kill -0 "$pid" 2>/dev/null && alive=1
-    done < "$lim_pids"
-    checks=$(( checks + 1 ))
-    if [[ $status -eq $expect && $alive -eq 0 && -z "$(ls -A "$lim_tmp")" && $(( SECONDS - started )) -lt $lim_wait ]]; then
-        echo "ok   $label"
-    else
-        echo "FAIL $label: exit $status (want $expect), engine still alive $alive, left in TMPDIR: $(ls -A "$lim_tmp" | tr '\n' ' ')" >&2
-        failures=$(( failures + 1 ))
+    if [[ $status -eq $3 && "$(wc -l < "$lim_pids")" -ge "$5" && -z "$(ls -A "$lim_tmp")" \
+            && $(( SECONDS - started )) -lt $lim_wait ]] && ! lim_alive; then
+        passed=1
     fi
+    lim_verdict "$1" "$passed" "exit $status (want $3)"
 }
-assert_stopped_run "test.sh stopped by TERM leaves no engine and no scratch" TERM 143 "test_a" 1
-assert_stopped_run "test.sh stopped by INT leaves no engine and no scratch" INT 130 "test_a" 1
-assert_stopped_run "test.sh stopped by HUP leaves no engine and no scratch" HUP 129 "--shard 1/2" 1
-assert_stopped_run "the local shards stopped by TERM leave no engine and no scratch" TERM 143 "" 2
+assert_stopped_run "test.sh stopped by TERM leaves no process and no scratch" TERM 143 "test_a" 3
+assert_stopped_run "test.sh stopped by INT leaves no process and no scratch" INT 130 "test_a" 3
+assert_stopped_run "test.sh stopped by HUP leaves no process and no scratch" HUP 129 "--shard 1/2" 3
+assert_stopped_run "the local shards stopped by TERM leave no process and no scratch" TERM 143 "" 6
+if command -v lsof >/dev/null 2>&1; then
+    assert_stopped_run "test.sh stopped by TERM leaves no process, as on macOS" TERM 143 "test_a" 3 darwin
+fi
+
+checks=$(( checks + 1 ))
+if kill -0 "$lim_bystander" 2>/dev/null; then
+    echo "ok   test.sh ends nothing that is not of its run"
+else
+    echo "FAIL a process that was no part of any run was ended with one" >&2
+    failures=$(( failures + 1 ))
+fi
+kill "$lim_bystander" 2>/dev/null
+wait "$lim_bystander" 2>/dev/null
 
 # The shard timeout still ends a shard that only waits, and names why.
 lim_out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait STUB_WAIT="$lim_wait" \
     TEST_SHARD_TIMEOUT_S=1 TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=1 "$pt_root/tools/test.sh" 2>&1)"
 check_that "test.sh kills a shard at its timeout and says so" \
     '[[ "$lim_out" == *"killed at the shard timeout (1s)"* ]]'
+
+# ------------------------------------------ a measuring run's readings leave no folder behind ---
+# In the scratch project above that has a no-op atlas bake. A `uv` that only sleeps holds the
+# reading before the run, and the whole group is interrupted there, as Ctrl-C does it.
+cp tools/run.sh tools/lib_godot_import.sh "$recipe_project/tools/"
+# run.sh imports first when a declared class is missing from the cache or an imported file is missing,
+# so the scratch project has a cache and one import of its own.
+mkdir -p "$recipe_project/.godot/imported" "$recipe_project/assets" "$recipe_project/scenes"
+printf '"class": &"DevFlags"\n' > "$recipe_project/.godot/global_script_class_cache.cfg"
+printf 'dest_files=["res://.godot/imported/icon"]\n' > "$recipe_project/icon.svg.import"
+: > "$recipe_project/.godot/imported/icon"
+qm_tmp="$work_dir/quiet-tmp"
+mkdir -p "$work_dir/quiet-bin"
+printf '#!/usr/bin/env bash\nexec sleep 60\n' > "$work_dir/quiet-bin/uv"
+chmod +x "$work_dir/quiet-bin/uv"
+# $1 label  $2.. the command
+assert_interrupted_reading() {
+    local label="$1" run i made=0 passed=0
+    shift
+    rm -rf "$qm_tmp"
+    mkdir -p "$qm_tmp"
+    set -m
+    PATH="$work_dir/quiet-bin:$PATH" TMPDIR="$qm_tmp" "$@" >/dev/null 2>&1 &
+    run=$!
+    set +m
+    for (( i = 0; i < 100; i++ )); do
+        [[ -z "$(ls -d "$qm_tmp"/quiet-machine.* 2>/dev/null)" ]] || { made=1; break; }
+        sleep 0.1
+    done
+    kill -INT -- "-$run" 2>/dev/null
+    wait "$run" 2>/dev/null
+    [[ $made -eq 1 && -z "$(ls -d "$qm_tmp"/quiet-machine.* 2>/dev/null)" ]] && passed=1
+    checks=$(( checks + 1 ))
+    if [[ $passed -eq 1 ]]; then
+        echo "ok   $label"
+    else
+        echo "FAIL $label: folder made: $made, left: $(ls -A "$qm_tmp" | tr '\n' ' ')" >&2
+        failures=$(( failures + 1 ))
+    fi
+}
+assert_interrupted_reading "shot.sh interrupted in the reading before the run leaves no quiet-machine folder" \
+    "$recipe_project/tools/shot.sh" "$work_dir/quiet.png" 1 --frame-record
+assert_interrupted_reading "run.sh interrupted in the reading before the run leaves no quiet-machine folder" \
+    "$recipe_project/tools/run.sh" --walk north --frame-record --after 5
+mkdir -p "$work_dir/inherited-quiet"
+: > "$work_dir/inherited-quiet/kept"
+QUIET_MACHINE_DIR="$work_dir/inherited-quiet" "$recipe_project/tools/shot.sh" "$work_dir/quiet.png" 1 >/dev/null 2>&1
+check_that "an inherited QUIET_MACHINE_DIR is not removed" '[[ -f "$work_dir/inherited-quiet/kept" ]]'
 
 # ------------------------------------------------ audit-pck.sh reads the artefact, not the tree ---
 # A minimal format-4 pack keeps this regression independent of Godot and export templates while

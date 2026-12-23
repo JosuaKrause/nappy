@@ -82,16 +82,23 @@ requires it to go red.
 prints the first error lines** ("the log passed 50 MB: the run repeats an error"), in every kind of
 run alike. An error raised every frame by a suite that waits for something which then never happens
 repeats without end, and the copy of the output in `$TMPDIR` fills the volume, which stops
-everything on the machine that writes there. A whole run that works prints about 1 MB, its largest
-CI shard about 0.3 MB; the size is read every 0.2 s, so a log can pass the limit by what the engine
-writes in that time. `TEST_LOG_LIMIT_MB` replaces the limit. A measurement probe that means to
+everything on the machine that writes there. The limit is far above what a working run prints; the
+size is read every 0.2 s, so a log can pass it by what is written in that time.
+`TEST_LOG_LIMIT_MB` replaces the limit. A measurement probe that means to
 print more redirects its figures to a file of its own. `tests/runner_fixtures/prints_without_end.gd`
-proves it, CI's step "Endless fixture must be stopped at the log limit" runs it, and
-`tools/test_cli_help.sh` holds each path (named suites, `--serial`, a shard, the local shards) and
-a run stopped by TERM, INT or HUP, with a stand-in engine.
+proves it, `child_prints_without_end.gd` proves it for a process the suite starts, CI's steps
+"Endless fixture must be stopped at the log limit" and "A child that prints without end must be
+killed with the run" run them, and `tools/test_cli_help.sh` holds each path (named suites,
+`--serial`, a shard, the local shards) and a run stopped by TERM, INT or HUP, with a stand-in
+engine.
 
-**Everything `tools/test.sh` writes to scratch goes on every way out**: its `EXIT` trap, which a
-signal reaches through `exit`, ends the engine and removes the folders.
+**Ending a run ends every process of it, and removes its scratch**, on every way out: its `EXIT`
+trap, which a signal reaches through `exit`, does both. What the engine started is found by two
+things, without `setsid`, which macOS lacks: the processes below the engine in the process table
+(`ps`), and those holding the FIFO the engine's output goes through (`/proc` on Linux, `lsof` on
+macOS), which a child keeps in a session of its own and after its parent has gone. A process still
+holding it 2 s after the engine has ended is killed. One that both redirects its output and
+outlives an engine that ended by itself is found by neither. Nothing else is signalled.
 
 ## A script under `src/` that does not compile ends the run before any suite
 

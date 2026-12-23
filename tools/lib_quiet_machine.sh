@@ -24,6 +24,10 @@ measuring_flag_present() {
     return 1
 }
 
+# The scratch folder of this shell's own readings, empty until `quiet_machine_before` makes one: a
+# value inherited from the environment names a folder this run did not make, and is not removed.
+QUIET_MACHINE_DIR=""
+
 # quiet_machine_before PROJECT_DIR: the reading before the run, kept in QUIET_MACHINE_DIR. Sets
 # QUIET_MACHINE_GAME_LOG, the file the caller tees the game's output into, which is where the run
 # itself names the record it wrote.

@@ -56,8 +56,9 @@
 # below) and reported by name rather than left to block the run forever -- see
 # `run_one_process`'s own docstring.
 #
-# A process whose log passes LOG_LIMIT_MB is killed and reported in every mode (see below), and
-# everything this script writes to scratch is removed on every way out, INT, TERM and HUP included.
+# A process whose log passes LOG_LIMIT_MB is killed and reported in every mode (see below). Ending a
+# run, at a limit or on the way out (INT, TERM and HUP included), ends every process of the run, what
+# the engine started among them (see `end_family`), and removes everything written to scratch.
 set -uo pipefail
 shopt -s nullglob
 
@@ -71,6 +72,10 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # script which shard to run via --shard, which sets SHARDS itself. Override this default for a
 # machine with a different CPU or memory budget.
 SHARDS="${TEST_SHARDS:-4}"
+
+# How long a process the engine started may go on holding the engine's output after the engine has
+# ended, before it is killed.
+ORPHAN_GRACE_S=2
 
 # How long the local parallel run below waits on one shard before killing it and reporting it
 # hung. **The limit follows the plan rather than a fixed number**: the bin-packing below already
@@ -91,9 +96,8 @@ SHARD_LIMIT_FLOOR_S=120
 # **The most one test process may print before it is killed**, in MiB. An error raised every frame by
 # a suite that waits for something which then never happens repeats without end, and the copy of
 # the output in $TMPDIR fills the volume, which stops everything else on the machine that writes
-# there. The limit is far above what a run that works prints: the whole suite together is about
-# 1 MB, its largest CI shard about 0.3 MB. The size is read every 0.2 s, so a log can end up past
-# the limit by what the engine writes in that time. TEST_LOG_LIMIT_MB replaces it.
+# there. The limit is far above what a working run prints. The size is read every 0.2 s, so a log
+# can end up past the limit by what is written in that time. TEST_LOG_LIMIT_MB replaces it.
 LOG_LIMIT_MB="${TEST_LOG_LIMIT_MB:-50}"
 
 # Where the measured per-suite costs live and what an unmeasured suite is assumed to cost. See
@@ -111,8 +115,10 @@ file TEST_SUITE_COSTS names). A shard is killed and reported hung after 2.5x its
 time plus 120 s, so the limit follows the plan; TEST_SHARD_TIMEOUT_S=<whole seconds> replaces
 the limit of every shard. --serial and --shard I/N are never bounded by it. In every mode a
 Godot process whose log passes 50 MB is killed and the run fails, naming the first error lines:
-an error that repeats every frame would otherwise fill the temporary volume. A whole run prints
-about 1 MB; TEST_LOG_LIMIT_MB=<whole MB, 1 or more> replaces the limit. A
+an error that repeats every frame would otherwise fill the temporary volume. The limit is far
+above what a working run prints; TEST_LOG_LIMIT_MB=<whole MB, 1 or more> replaces it. Whatever
+the engine started is killed with it, and one still holding its output 2 s after the engine has
+ended is killed too. A
 suite-name-substring argument filters to the suites whose file name contains it and runs
 unfiltered/unsharded, in one process; that filtered run also accepts any flag the test scene
 itself reads off OS.get_cmdline_user_args(), which is why this script does not
@@ -295,26 +301,80 @@ if [[ $plan_only -eq 0 && -z "$shard_arg" && $# -eq 0 && "${TEST_ALLOW_PARALLEL_
 fi
 
 # --------------------------------------------------------------- every way out ---
-# What this shell has going, for `on_exit`: the engine and the `tee` of the process being run, its
-# scratch folder, the shard subshells, the staged fixtures and the shards' log folder.
+# What this shell has going, for `on_exit`: the engine of the process being run, the reader of its
+# pipe, its scratch folder, the shard subshells, the staged fixtures and the shards' log folder.
 godot_pid=""
-tee_pid=""
+reader_pid=""
 run_dir=""
 shard_pids=()
 staged=()
 work_dir=""
 
-## Ends the process being run, if one is, and removes its scratch folder.
+## The pids of every process below $1 in the process table, one per line.
+descendants_of() {
+	ps -axo pid=,ppid= | awk -v root="$1" '
+		{ parent[$1] = $2 }
+		END {
+			for (pid in parent) {
+				up = pid
+				for (depth = 0; depth < 100 && (up in parent); depth++) {
+					if (parent[up] == root) { print pid; break }
+					up = parent[up]
+				}
+			}
+		}'
+}
+
+## The pids of every process that holds the run's pipe, the reader and this script aside, one per
+## line. The pipe's folder is made for this run, so whatever holds it is of this run. Linux reads the
+## open files under /proc; macOS has no /proc and asks `lsof`, which it ships.
+pipe_holders() {
+	[[ -n "$run_dir" && -p "$run_dir/pipe" ]] || return 0
+	if [[ "$(platform_name)" != darwin && -d /proc/self/fd ]]; then
+		find /proc/[0-9]*/fd -maxdepth 1 -lname "$run_dir/pipe" 2>/dev/null | awk -F/ '{ print $3 }' | sort -u
+	else
+		lsof -t -- "$run_dir/pipe" 2>/dev/null
+	fi | grep -vx -e "$$" -e "${reader_pid:-$$}"
+}
+
+## Kills every process of the run that is still there: the engine, every process below it in the
+## process table, and every process that holds the run's pipe.
+##
+## **Two ways of finding them, since neither sees all.** Whatever the engine starts writes to the
+## pipe unless it redirects itself, and holds it whatever session it put itself in
+## (`OS.create_process` starts one) and whether or not its parent still lives; a process group would
+## miss it, and macOS has no `setsid` to make a session of the whole run. One that redirected itself
+## is still below the engine in the process table while the engine lives, so the engine is stopped,
+## not killed, until that table has been read: it can start nothing more, and its children keep it
+## as their parent.
+end_family() {
+	local pids round
+	if [[ -n "$godot_pid" ]] && kill -STOP "$godot_pid" 2>/dev/null; then
+		pids="$(descendants_of "$godot_pid")"
+		# shellcheck disable=SC2086
+		kill -KILL "$godot_pid" $pids 2>/dev/null
+	fi
+	# Again until none is left: one can start another between being listed and being killed.
+	for (( round = 0; round < 50; round++ )); do
+		pids="$(pipe_holders)"
+		[[ -n "$pids" ]] || break
+		# shellcheck disable=SC2086
+		kill -KILL $pids 2>/dev/null
+		sleep 0.1
+	done
+}
+
+## Ends the run being made, if one is, and removes its scratch folder.
 stop_run() {
+	end_family
 	if [[ -n "$godot_pid" ]]; then
-		kill -KILL "$godot_pid" 2>/dev/null
 		wait "$godot_pid" 2>/dev/null
 		godot_pid=""
 	fi
-	if [[ -n "$tee_pid" ]]; then
-		kill "$tee_pid" 2>/dev/null
-		wait "$tee_pid" 2>/dev/null
-		tee_pid=""
+	if [[ -n "$reader_pid" ]]; then
+		kill -KILL "$reader_pid" 2>/dev/null
+		wait "$reader_pid" 2>/dev/null
+		reader_pid=""
 	fi
 	[[ -z "$run_dir" ]] || rm -rf "$run_dir"
 	run_dir=""
@@ -322,6 +382,8 @@ stop_run() {
 
 on_exit() {
 	local pid f
+	# A second Ctrl-C must not cut the cleanup short.
+	trap '' HUP INT TERM
 	stop_run
 	# Each shard subshell ends its own engine and removes its own folder on TERM; the log folder
 	# goes after they have.
@@ -379,13 +441,15 @@ fi
 ## unset and wait however long the whole run actually takes. The log limit above bounds every
 ## process, whatever the caller.
 ##
-## Without a timeout the output goes through `tee`, by way of a FIFO rather than a `|`, so that
-## `$!` is Godot's own PID and `tee`'s is known too: what has to be killed is the engine, and `tee`
-## has to be waited for before the log is read. With one, it goes straight to the scratch file and
-## is printed once the process has ended, since a shard's output goes to a log anyway.
+## The output goes through a FIFO to a reader rather than through a `|`, so that `$!` is Godot's
+## own PID, the reader can be waited for before the log is read, and the FIFO names every process of
+## the run (`end_family`). The reader is `tee`, or `cat` for a shard with a timeout, whose output
+## goes to a log anyway and is printed once the process has ended.
 ##
 ## **The wait is a loop of short sleeps**, reading the log's size and the clock: a signal to this
-## script is then handled within one sleep, so the engine is never left behind writing.
+## script is then handled within one sleep, so nothing is left behind writing. The loop lasts as long
+## as the reader does, which is as long as any process holds the pipe, so the limit holds for what
+## the engine started too.
 ## Godot's own leak reports at shutdown, one regular expression for both places that read a log: a
 ## RID the process never freed (`WARNING: 1 RID of type "CanvasItem" was leaked.`), ObjectDB
 ## instances (`WARNING: ObjectDB instances leaked at exit`) and a resource or an allocator page
@@ -438,47 +502,56 @@ report_log_overrun() {
 }
 
 run_one_process() {
-	local scratch status over=0 timed_out=0 started kill_at=0
+	local scratch status=0 over=0 timed_out=0 started orphaned_at=-1
 	run_dir="$(mktemp -d "${TMPDIR:-/tmp}/nappy-test.XXXXXX")" || return 1
+	# The path as the process table's open files spell it, with no symlink in it.
+	run_dir="$(cd "$run_dir" && pwd -P)" || return 1
 	scratch="$run_dir/log"
-	# Everything after `--` reaches the runner as OS.get_cmdline_user_args().
+	mkfifo "$run_dir/pipe" || return 1
 	if [[ -n "${RUN_TIMEOUT_S:-}" ]]; then
-		"$GODOT" --headless --path "$PROJECT_DIR" res://tests/tests.tscn -- "$@" \
-				${runner_flags[@]+"${runner_flags[@]}"} > "$scratch" 2>&1 &
-		godot_pid=$!
+		cat < "$run_dir/pipe" > "$scratch" &
 	else
-		mkfifo "$run_dir/pipe" || return 1
 		tee "$scratch" < "$run_dir/pipe" &
-		tee_pid=$!
-		"$GODOT" --headless --path "$PROJECT_DIR" res://tests/tests.tscn -- "$@" \
-				${runner_flags[@]+"${runner_flags[@]}"} > "$run_dir/pipe" 2>&1 &
-		godot_pid=$!
 	fi
+	reader_pid=$!
+	# Everything after `--` reaches the runner as OS.get_cmdline_user_args().
+	"$GODOT" --headless --path "$PROJECT_DIR" res://tests/tests.tscn -- "$@" \
+			${runner_flags[@]+"${runner_flags[@]}"} > "$run_dir/pipe" 2>&1 &
+	godot_pid=$!
 	started=$SECONDS
-	while kill -0 "$godot_pid" 2>/dev/null; do
+	while [[ -n "$godot_pid" ]] || kill -0 "$reader_pid" 2>/dev/null; do
 		if log_over_limit "$scratch"; then
 			over=1
-			kill -KILL "$godot_pid" 2>/dev/null
 			break
 		fi
-		# TERM first, then KILL after a short grace period for a process that is not merely slow
-		# but genuinely will not respond.
-		if [[ $kill_at -gt 0 ]]; then
-			[[ $SECONDS -lt $kill_at ]] || kill -KILL "$godot_pid" 2>/dev/null
-		elif [[ -n "${RUN_TIMEOUT_S:-}" ]] && (( SECONDS - started > RUN_TIMEOUT_S )); then
-			timed_out=1
-			kill_at=$(( SECONDS + 5 ))
-			kill -TERM "$godot_pid" 2>/dev/null
+		if [[ -n "$godot_pid" ]]; then
+			if ! kill -0 "$godot_pid" 2>/dev/null; then
+				# Reaped here, so that nothing below signals a pid that is no longer the engine's.
+				wait "$godot_pid" 2>/dev/null
+				status=$?
+				godot_pid=""
+				orphaned_at=$SECONDS
+			elif [[ -n "${RUN_TIMEOUT_S:-}" ]] && (( SECONDS - started > RUN_TIMEOUT_S )); then
+				timed_out=1
+				break
+			fi
+		elif (( SECONDS - orphaned_at > ORPHAN_GRACE_S )) && [[ -n "$(pipe_holders)" ]]; then
+			echo "tools/test.sh: the engine ended and a process it had started still held its output after ${ORPHAN_GRACE_S} s; it was killed" >&2
+			break
 		fi
 		sleep 0.2
 	done
-	wait "$godot_pid" 2>/dev/null
-	status=$?
-	godot_pid=""
-	if [[ -n "$tee_pid" ]]; then
-		wait "$tee_pid" 2>/dev/null
-		tee_pid=""
+	end_family
+	if [[ -n "$godot_pid" ]]; then
+		wait "$godot_pid" 2>/dev/null
+		status=$?
+		godot_pid=""
 	fi
+	# With nothing left writing, the reader ends at the pipe's end. A log past the limit is thrown
+	# away, so its reader is not waited for.
+	[[ $over -eq 0 ]] || kill -KILL "$reader_pid" 2>/dev/null
+	wait "$reader_pid" 2>/dev/null
+	reader_pid=""
 	# A process that printed past the limit and ended between two reads is the same failure.
 	if [[ $over -eq 1 ]] || log_over_limit "$scratch"; then
 		# A shard's output is not on the screen yet: the lines the report below reads go out, not
