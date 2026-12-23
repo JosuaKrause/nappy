@@ -5,9 +5,10 @@ extends EventBehaviour
 ## the curb, and goes back to his way once she is past, and he is startled once a contact, at the crowd's own cost.
 ##
 ## **He goes no further aside than a walker of the crowd steps** (`Tuning.BUMP_STEP_ASIDE`), however long she
-## leans on him: from there on only she is pushed. **And he always walks back**, at the pace the crowd's walkers
-## do (`LaneMover.STEER_SPEED`): where the ground beside his way ends, at a corner, a curb or a wall, his way
-## waits while he comes back to it (`steps_back()`), and he keeps to it until she is clear of him.
+## leans on him: from there on only she is pushed, until she is clear of him. **And he always walks back**, at
+## the pace the crowd's walkers do (`LaneMover.STEER_SPEED`): where the ground beside his way ends, at a corner,
+## a curb or a wall, his way waits while he comes back to it (`steps_back()`), and he keeps to it until she is
+## clear of him.
 ##
 ## **He is never solid**: a body that moves would pin her against a building (`docs/EVENTS.md`, "Solid
 ## things are solid"), so where he has no ground to step onto he walks on through and she is moved.
@@ -30,10 +31,10 @@ var _trail: EventTrail = null
 ## out while she could see where he stands.
 var _aside := Vector2.ZERO
 var _stays_aside_for := 0.0
-## The point of his way he is walking back to, `INF` while he walks along it, and whether he keeps to his way,
-## pushed by nobody, until she is clear of him.
+## The point of his way he is walking back to, `INF` while he walks along it, and whether he is moved no more until
+## she is clear of him: he has gone as far aside as he goes, or has had to come back.
 var _back_to := Vector2.INF
-var _keeps_to_his_way := false
+var _stands_his_ground := false
 ## Whether she is in contact with one of them, which began with one startle.
 var _touched := false
 ## His age when he was last startled (`EventInstance.Figure.age()`, which runs on while he stands and
@@ -85,7 +86,7 @@ func goes_back_to(on_his_way: Vector2) -> bool:
 	if _aside == Vector2.ZERO:
 		return false
 	_back_to = on_his_way
-	_keeps_to_his_way = true
+	_stands_his_ground = true
 	return true
 
 ## **One tick of the walk back to his way**, which waits for him. Answers whether he is walking back.
@@ -111,11 +112,11 @@ func meet(her: Vector2, began: Callable) -> Vector2:
 	var overlap := Bump.overlap(away.length(), _touched, Crowd.BUMP_RADIUS)
 	if overlap == 0.0:
 		_touched = false
-		_keeps_to_his_way = _back_to != Vector2.INF
+		_stands_his_ground = _back_to != Vector2.INF
 		return Vector2.ZERO
 	var out := Bump.direction(away, _figure.heading())
 	# Only the first steps aside: the ones behind stand where he stood.
-	if nearest == Vector2.ZERO and not _keeps_to_his_way:
+	if nearest == Vector2.ZERO and not _stands_his_ground:
 		_step_aside(out * overlap * (1.0 - Crowd.BUMP_PLAYER_SHARE))
 	_stays_aside_for = Tuning.BUMP_STEP_ASIDE_TIME
 	if not _touched:
@@ -133,6 +134,7 @@ func _step_aside(by: Vector2) -> void:
 	if _may_stand_beside(his_way, his_way + aside, mini(_road_at(his_way), _road_at(here))):
 		_aside = aside
 		_figure.arrive_at(his_way + aside)
+		_stands_his_ground = aside.length() > Tuning.BUMP_STEP_ASIDE - 0.01
 
 ## **Whether he may stand at `at`, beside the point `his_way` of his way**: the ground between is open to him, so
 ## he can walk back over it, and none of it is more of a road than `road`. The cars would stand for him there.
