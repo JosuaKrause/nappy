@@ -65,6 +65,6 @@ uv run python $H/sheet.py --out $H/sheet.png
 ## Source revision and limits
 
 The models and their renders are those of `4f1c28f3e6bf49488fcbdc4ead648a1cf9b1b53f`. The pictures are
-copies of the records' renders but the burnt-out cars'. The families are checked against the committed
-pictures where the page that brought them in says so, and not all of them: the ice cream seller's and the
-repair worker's renders take long.
+copies of the records' renders but the burnt-out cars'. Rendered again from their models, the boxy truck's
+and the riot van's pictures, doors, long shadows and shadow entry are the committed ones. The other families
+have not been run from their models through `tools/render-models.sh`.
