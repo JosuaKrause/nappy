@@ -1703,13 +1703,14 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 				var y: float = agent.position.y
 				if name == "tunnel" and y < 0.0:
 					landed += 1
-					if y > -CarStrategy.TUNNEL_ROOM:
+					if y > -CarStrategy.TUNNEL_ROOM + 0.01:
 						in_view += 1
 					if y < -_tunnel_entry_room():
 						too_deep += 1
 				elif name == "bridge" and y > size.y:
 					landed += 1
-					if y < size.y + CarStrategy.BRIDGE_ENTRY_MIN:
+					# A place is held to less than a hundredth of a px, and a car can be put on the very line.
+					if y < size.y + CarStrategy.BRIDGE_ENTRY_MIN - 0.01:
 						in_view += 1
 		t.check(landed > 0, "%s: spine cars were put past the edge, so the check is not vacuous" % name)
 		t.check(in_view == 0 and too_deep == 0,
@@ -1907,29 +1908,29 @@ func _test_the_entry_roll_is_kept_inside_its_own_room(t: TestRunner) -> void:
 ## lands with its centre on the line and its whole picture past it.
 ##
 ## Pinned like M120's own `_test_the_entry_roll_is_kept_inside_its_own_room` — a real but partial
-## 45px of room, past the picture clearance (`AgentLook.entry_clearance()`)'s reach for a walker (38px) and for an off-spine
-## car (26-28px), rather than flush with zero room. A flush field proves too much *and* too little
+## 80px of room, past the picture clearance (`AgentLook.entry_clearance()`)'s reach for a walker (38px) and for an off-spine
+## car (62px), rather than flush with zero room. A flush field proves too much *and* too little
 ## at once here: with the fix, that axis and direction can never succeed at all — every attempt is
 ## refused and the loop always settles somewhere else — so a flush rig collects zero samples for the
 ## very case this test is about and cannot tell the fix from its own absence. With real room to
 ## spread across, some rolls still land inside the clearance and are refused, and the ones that are
 ## not prove the guarantee rather than assume it: **fails without the fix**, since before it every
-## roll in `[0, 45)` was accepted rather than only `[38, 45)` (or `[26-ish, 45)` for a car).
+## roll in `[0, 80)` was accepted rather than only `[38, 80)` (or `[62, 80)` for a car).
 ##
 ## Read off the crowd's own recycle (`be_recycled()` on an agent's lane, what the crowd does to a body that leaves
-## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 45px
+## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 80px
 ## from the true one: the landings are made rather than waited for, since how many of a minute's leavers land heading
 ## into this axis is the draw's, and on wider streets a minute left too few cars to say anything. A city of this test's
 ## own, so no other test's closures or seals can shut the corridors it stands beside and starve it of samples.
 func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRunner) -> void:
-	# The box's north edge 45px from the true one, as the west edge is 50px in the test above; the
+	# The box's north edge 80px from the true one, as the west edge is 50px in the test above; the
 	# focus is in from the west and east edges as well, so the box is not grown to make up for ground
 	# it hangs over.
-	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 45.0)
+	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 80.0)
 	RunCity.crowd(_city).start_day(1, _rng(56), at)
 	var bounds := CrowdField.new(_city.map(), at).along_bounds(true)
-	t.check(is_equal_approx(bounds.x, 45.0),
-			"the field's own edge sits 45px from the true one, or the rig below is not testing it")
+	t.check(is_equal_approx(bounds.x, 80.0),
+			"the field's own edge sits 80px from the true one, or the rig below is not testing it")
 	var worst := {CrowdAgent.Kind.WALKER: INF, CrowdAgent.Kind.CAR: INF}
 	var samples := {CrowdAgent.Kind.WALKER: 0, CrowdAgent.Kind.CAR: 0}
 	RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(at))

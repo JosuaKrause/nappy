@@ -225,17 +225,15 @@ func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> voi
 		t.check(drawn.position.y < 0.0 and drawn.end.y > 0.0,
 				"sector %d's node falls inside its own drawn footprint (%.1f, %.1f)"
 				% [sector, drawn.position.y, drawn.end.y])
-		# The rotated strike box's own southernmost point — `HALF_LENGTH * |heading.y| + HALF_WIDTH
-		# * |heading.x|`, which is 26 along a vertical lane, 14 along a horizontal one and
-		# `(L+W)/sqrt(2)` at exactly 45 degrees — plus whatever empty canvas that view leaves below
-		# its own alpha content, so it is the drawn corner that lands on the box rather than the edge.
-		var south_reach := CarLook.ground_line(heading)
+		# The lowest row it draws, over the empty canvas that view leaves below it, is the foot of its nearest tire: as
+		# far below the middle as the render has it for this heading, and inside the ground the car stands on.
 		var margin: float = CarLook.CANVAS_BOTTOM_MARGIN[view]
-		t.check(is_equal_approx(anchor.y, south_reach + margin),
-				("sector %d's %s anchor sits the rotated strike box's own south point, plus that "
-				+ "canvas's own alpha margin, south of the node (%.2f)") % [sector, view, anchor.y])
-		t.check(is_equal_approx(drawn.end.y - margin, south_reach),
-				"so sector %d's drawn content lands exactly on the box's south point" % sector)
+		var foot := drawn.end.y - margin
+		var rendered := LongShadowPoints.middle("car", GroundShadow.WAYS[sector])
+		t.check(absf(foot - rendered) < 0.01,
+				"sector %d's %s stands on the render's own ground line (%.2f, not %.2f)" % [sector, view, foot, rendered])
+		t.check(foot <= TheCar.footprint().southern_reach(heading),
+				"and sector %d's tire is on the ground the car covers (%.2f)" % [sector, foot])
 		if view == "side":
 			# The along-track axis is screen-horizontal for a side view, centred by
 			# `Sprites.draw_standing`'s own width handling — pinned so a correction added to the
