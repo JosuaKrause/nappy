@@ -547,7 +547,7 @@ class CrowdPictureCount extends AtlasLibrary:
 
 	## Overrides AtlasLibrary.region.
 	func region(name: StringName) -> AtlasTexture:
-		if String(name).begins_with("crowd/"):
+		if String(name).begins_with("illustrated/crowd-"):
 			asked += 1
 		return super.region(name)
 

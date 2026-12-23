@@ -23,6 +23,18 @@ func _init(ground: Rect2, runs_up: bool, hers_in: float, wants: bool, is_on_it: 
 func ground() -> Rect2:
 	return _ground
 
+## The same with all of `her` on it as far along the street as she is, while she walks it or walks to it: her stroller past
+## its end is in the way of a vehicle that has only just left it.
+func ground_with(her: HerGround) -> Rect2:
+	if not _is_on_it:
+		return _ground
+	var along := Vector2.DOWN if _runs_up else Vector2.RIGHT
+	var whole := _ground
+	for circle in her.circles():
+		var middle := nearest_to(Vector2(circle.x, circle.y)) * (Vector2.ONE - along) + Vector2(circle.x, circle.y) * along
+		whole = whole.expand(middle - along * circle.z).expand(middle + along * circle.z)
+	return whole
+
 func runs_up() -> bool:
 	return _runs_up
 

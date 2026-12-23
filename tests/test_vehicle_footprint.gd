@@ -19,9 +19,10 @@ func _test_the_box_in_front_ends_at_its_nose_and_its_sides(t: TestRunner) -> voi
 				"heading %s its front ends at its nose, %.1fpx ahead" % [heading, half.x])
 		t.check(not car.front_covers(AT, heading, AT - heading, 1.0), "and nothing behind its middle is in front of it")
 		var side := heading.orthogonal()
-		var beside_it := [half.y - 0.1, half.y + 0.1].map(func(beside: float) -> bool:
-			return car.front_comes_over(AT - heading * 200.0, heading, AT + side * beside, 400.0))
-		t.check(beside_it == [true, false], "and driving on it sweeps %.1fpx to its side, no further" % half.y)
+		var passes := AT - heading * 200.0
+		t.check(car.front_comes_over(passes, heading, AT + side * (half.y - 0.1), 400.0)
+				and not car.front_comes_over(passes, heading, AT + side * (half.y + 0.1), 400.0),
+				"and driving on it sweeps %.1fpx to its side, no further" % half.y)
 	t.check(car.half_length(true) < car.half_length(false) and car.half_width(true) > car.half_width(false),
 			"it is seen shorter and wider heading up the screen than across it")
 

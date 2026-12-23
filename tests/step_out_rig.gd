@@ -129,12 +129,16 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 	var met := {"struck": false, "ahead": 0.0, "speed": 0.0, "slowest": INF, "crossed": false, "touched": 0.0,
 			"at_its_side": false, "waiting": false, "light": "none"}
 	bus.hard_fail_triggered.connect(func(_why: String) -> void: met["struck"] = true)
+	# How far short of the junction a car's middle is as it comes: its nose as far as it sees a crosswalk and more for one that
+	# comes fast, else with the road to stand at its line and little besides, or a little more for the junction beyond.
+	var comes_from := TheCar.half_length(Vector2.DOWN if way[0] else Vector2.RIGHT) \
+			+ (204.0 if comes_fast and goes == Goes.BEFORE else 64.0 if goes == Goes.BEFORE else 84.0)
 	# The car that sets off is given a second and a half to come to its line while she is waited for. One that comes over
 	# the junction comes as fast as a car drives either way.
 	var stands_for := 0 if comes_fast or goes != Goes.BEFORE else 45
 	var wish := crowd.crosswalk_wish()
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
-			box_near - drives_along * (230.0 if comes_fast and goes == Goes.BEFORE else 90.0 if goes == Goes.BEFORE else 110.0),
+			box_near - drives_along * comes_from,
 			drives_along, way[0], [], Tuning.CAR_SPEED.y)
 	if turning != 0.0:
 		_have_it_turn(car, way[0], drives_along, turning)

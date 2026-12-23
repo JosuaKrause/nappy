@@ -209,6 +209,8 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/run/attempt_spend_state.gd", "record_scar"): ORDER,
     ("src/run_trace.gd", "compass"): HEADING,
     ("src/sprites.gd", "_inset_triangle"): PICTURE,
+    ("src/vehicle_footprint.gd", "reach"): BODY,
+    ("src/vehicle_touch.gd", "_gap_to"): BODY,
     ("src/vehicle_touch.gd", "is_out_of_reach"): BODY,
     ("src/vehicle_touch.gd", "seconds_until_touched"): BODY,
     ("src/vehicle_touch.gd", "where_she_walks"): HEADING,
@@ -225,6 +227,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
     ("src/world/separation_pass.gd", "look"): BODY,
     ("src/world/separation_pass.gd", "overlaps_one_standing"): BODY,
+    ("src/world/separation_pass.gd", "room_ahead"): BODY,
     ("src/world/separation_pass.gd", "touches_one_of"): BODY,
 }
 

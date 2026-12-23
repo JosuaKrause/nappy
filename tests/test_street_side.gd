@@ -5,7 +5,7 @@ extends RefCounted
 
 func run(t: TestRunner) -> void:
 	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets(),
-			Lattices.asked_for({"block": "10x12"})]:
+			Lattices.asked_for({"block": "10x14"})]:
 		for runs_up: bool in [false, true]:
 			for low: bool in [true, false]:
 				_test_a_side_lies_between_its_road_and_its_block(t, lattice, runs_up, low)

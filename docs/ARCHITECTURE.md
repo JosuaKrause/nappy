@@ -174,6 +174,9 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by
+	                      their windows, a window as the kit's lit and dark picture, and how strongly a kind
+	                      keeps to its column of windows; no building reads it yet
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
@@ -250,6 +253,8 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
+	archway_tint_end.gd   where a street's yellow stops at a courtyard's archway, a trial the route
+	                      tree's tint question asks
 	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
 	                      cells of the edge beside a junction's box, where a route steps off to it
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons

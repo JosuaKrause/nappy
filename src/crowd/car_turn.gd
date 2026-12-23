@@ -167,6 +167,25 @@ func begin_at(cross: float) -> void:
 	var right := Vector2(-forward.y, forward.x)
 	_spin = 1.0 if (_centre - start).dot(right) > 0.0 else -1.0
 
+## **It ends `off` px off the line of the lane it joins**, more than nothing toward the high side of that street, and so
+## begins as much further on or sooner along the entry lane; answers by how many px further on than before, less than nothing
+## for sooner. The same circle somewhere else, for a car that has not begun it. A half turn has no such choice: it always
+## ends on the line.
+func land_off_its_line(off: float) -> float:
+	if is_about_face():
+		return 0.0
+	var by := off - _off_its_line
+	_off_its_line = off
+	entry_along += by
+	_centre += _ground.of_seen(world(entry_vertical, by, 0.0))
+	return by * entry_direction
+
+## How far off that line it ends.
+func off_its_line() -> float:
+	return _off_its_line
+
+var _off_its_line := 0.0
+
 ## How long the arc is on the ground, which is what the car's wheels roll.
 func length() -> float:
 	return _radius * sweep
@@ -258,7 +277,7 @@ func covered_after(here: Vector2, within: float, widths: float) -> float:
 			return at - _travelled
 		at += 1.0
 	var heading := heading_at(length())
-	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
+	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane) + _off_its_line
 	var on := CarStrike.straight_on_until(exit_vertical, (here - point_at(length())).dot(heading),
 			(here.x if exit_vertical else here.y) - line, widths)
 	return length() - _travelled + on if length() - _travelled + on <= within else INF

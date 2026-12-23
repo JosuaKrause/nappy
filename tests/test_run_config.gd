@@ -409,9 +409,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				"--blackout", "--pelican", "--force", "cyclist", str(FORCED_INTERVAL)])
 		if invincible:
 			words.append("--invincible")
-		# A named city: on one rolled at the boot a thing standing on the sidewalk where he would be created can
-		# hold him back for the whole of this walk (`EventDirector._has_a_route_while_its_badge_is_up()`), which
-		# is the director's own refusal and says nothing of the flags.
+		# A named city, so every run of this suite asks of the same one.
 		words.append_array(_words(["--no-save", "--no-telemetry", "--seed", str(SEED)]))
 		# The run this boot plays is the test's own, parked in a home the game takes it from.
 		var run := RunState.new()
@@ -446,7 +444,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				== EventSpawner.PelicanRig.ALWAYS,
 				"and the events it stands are handed theirs")
 		# `--blackout` and `--force` have no reader but the parts' own behavior, read on the run
-		# that nothing but a win ends (`DayController.set_invincible()`), so a walk can take its time.
+		# that nothing but a win ends (`DayController.set_invincible()`), so the ticks can take their time.
 		if invincible and city != null:
 			# Past the title and the day's brief, as a played day is, so she walks the city and its
 			# parts are handed her (`WorldSimulation.meet_her()`).
@@ -482,9 +480,13 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 			await PhysicsTicks.pass_ticks(t, 2)
 			t.check(not city.traffic_signals().is_powered(),
 					"the blackout is handed --blackout: far from the station the lights go out")
-			var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map())
-			t.check(first >= FORCED_INTERVAL - _walk_step() and first <= FORCED_WITHIN,
-					"the events are handed --force: the cyclist comes after its wait (%.1fs)" % first)
+			# Read off what the day owes and not off a cyclist arriving: whether one can come is this
+			# generated street's matter, since a badge goes up only for one who can
+			# (`EventDirector._has_a_route_while_its_badge_is_up()`), and a booted `main` has no drawn
+			# street to stand on. A forced day owes the one forced row where day 1 owes many; that
+			# the row then comes after its wait is `_test_the_forced_row_is_handed_to_the_director()`'s.
+			var owed := RunCity.events(city).owed_ahead()
+			t.check(owed == 1, "the events are handed --force: the day owes the forced row alone (%d)" % owed)
 		booted.free_all()
 		home.free()
 
@@ -498,7 +500,7 @@ class CrowdPictureCount extends AtlasLibrary:
 
 	## Overrides AtlasLibrary.region.
 	func region(name: StringName) -> AtlasTexture:
-		if String(name).begins_with("crowd/"):
+		if String(name).begins_with("illustrated/crowd-"):
 			asked += 1
 		return super.region(name)
 

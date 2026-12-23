@@ -268,7 +268,7 @@ func _test_a_car_may_follow_a_moving_leader_into_a_box(t: TestRunner) -> void:
 ## **The last car of a queue that ends just past a box stops at the box's line, not in the box**, on a street up the
 ## screen and on one across it, whose boxes are as long as the street that crosses each is wide. The queue is one car,
 ## standing for a figure in its lane so that its middle ends `past` px beyond the box's far side: with 50 or 84 px the
-## next car, a gap behind it, would have its tail in the box, and with 100 it stands clear. The same whether the car
+## next car, a gap behind it, would have its tail in the box, and with a gap and half a car, and a px, it stands clear. The same whether the car
 ## in front stands there already or comes up to its place with the next one behind it, still rolling when that one
 ## has to decide.
 func _test_the_last_car_of_a_queue_stops_before_the_box(t: TestRunner) -> void:
@@ -279,9 +279,11 @@ func _test_the_last_car_of_a_queue_stops_before_the_box(t: TestRunner) -> void:
 				var held := _drives_up_behind_a_queue(t, vertical, past, rolls)
 				t.check(held.x <= 0.0, "%s %.0f px past the box: it waits at the line, its nose %.0f px into the box"
 						% [how, past, held.x])
-			var through := _drives_up_behind_a_queue(t, vertical, 100.0, rolls)
-			t.check(through.y >= 0.0, "%s 100 px past the box: it drives through, its tail %.0f px clear of the box"
-					% [how, through.y])
+			var clear := TheCar.least_gap(Vector2.DOWN if vertical else Vector2.RIGHT) \
+					+ TheCar.half_length(Vector2.DOWN if vertical else Vector2.RIGHT) + 1.0
+			var through := _drives_up_behind_a_queue(t, vertical, clear, rolls)
+			t.check(through.y >= 0.0, "%s %.0f px past the box: it drives through, its tail %.0f px clear of the box"
+					% [how, clear, through.y])
 
 ## Where a car stands after fifteen seconds behind that queue: how far its nose is into the box (none at or under 0)
 ## and how far its tail is past it (clear of it from 0).
@@ -299,7 +301,7 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 	var figure := MoveProposal.new()
 	figure.use_body_radius(12.0)
 	figure.be_walked_round(true)
-	var stands := line + way * (far + past + TheCar.half_length(Vector2.DOWN) + CarStrategy.FIGURE_SETBACK + 12.0)
+	var stands := line + way * (far + past + TheCar.half_length(way) + CarStrategy.FIGURE_SETBACK + 12.0)
 	map.list_move(figure, stands + way * 6.0)
 	var start := near - 330.0
 	an_actor(crowd, CrowdAgent.Kind.CAR, line + way * (start + 140.0 if rolls else far + past), way, 150.0)
@@ -311,7 +313,7 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 			figure.place(stands)
 	var along := last.position.dot(way)
 	free_crowd(crowd)
-	return Vector2(along + TheCar.half_length(Vector2.DOWN) - near, along - TheCar.half_length(Vector2.DOWN) - far)
+	return Vector2(along + TheCar.half_length(way) - near, along - TheCar.half_length(way) - far)
 
 ## **A car held at an empty box by a queue beyond it takes no right of way**: one car stands for a figure past a box no
 ## light decides, the next one waits at the box's line behind it, and a car that comes up later on the crossing street,

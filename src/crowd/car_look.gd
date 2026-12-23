@@ -75,7 +75,7 @@ const TAXI_ONE_IN := 10
 const IDLE_SPEED := 5.0
 
 ## How finely the redraw key reads a car's live heading: each component of the unit vector to the
-## nearest hundred-and-twenty-eighth, so the anchor it decides (`ground_line()`, 14 to 23 px) and the long shadow,
+## nearest hundred-and-twenty-eighth, so the anchor it decides (`_ground_line()`, 14 to 23 px) and the long shadow,
 ## which lies on the same line (`cast_on()`), are held back by a small part of a px. Nothing a screen can show at any
 ## zoom the game uses is frozen waiting for a step.
 ##
@@ -218,10 +218,10 @@ func palette() -> Array:
 	return Palette.CAR_PAINT
 
 ## Where a car's body texture is anchored for `Sprites.draw_standing`, which always bottom-centres a
-## texture at the point it is given: the picture's lowest row lands `ground_line()` below the car's middle, so the ground
+## texture at the point it is given: the picture's lowest row lands `_ground_line()` below the car's middle, so the ground
 ## under the model's middle is the point the car drives by, at every heading.
 static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
-	return Vector2(0.0, ground_line(forward) + float(CANVAS_BOTTOM_MARGIN[view_name]))
+	return Vector2(0.0, _ground_line(forward) + float(CANVAS_BOTTOM_MARGIN[view_name]))
 
 ## How far below the car's middle its picture meets the ground, heading along `forward`: where its nearest tire touches
 ## the road, so where its shadow lies (`cast_on()`). The render's own three (`FOOT_ACROSS`, `FOOT_ASLANT`, `FOOT_UP`) at
@@ -233,7 +233,7 @@ static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
 ## frame. The same arithmetic keeps the long shadow and the
 ## picture travelling together for the whole manoeuvre. Because it is read off the heading, the redraw gate
 ## reads the heading too (`heading_key()`).
-static func ground_line(forward: Vector2) -> float:
+static func _ground_line(forward: Vector2) -> float:
 	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	var upright := car.heading_up(forward)
 	var straight := lerpf(FOOT_ACROSS, FOOT_UP, upright)
@@ -242,7 +242,7 @@ static func ground_line(forward: Vector2) -> float:
 var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 
 ## One oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the two ends of a capsule
-## as long and as wide as its ground, along the live heading, the nearer one on its picture's ground line (`ground_line()`), so
+## as long and as wide as its ground, along the live heading, the nearer one on its picture's ground line (`_ground_line()`), so
 ## they lie under its tyres and never above its roof.
 ##
 ## Overrides AgentLook.shadow_ovals.
@@ -250,17 +250,17 @@ func shadow_ovals(at: Vector2) -> Array[Rect2]:
 	var forward := _agent.heading()
 	var half := _car.half_extents(forward)
 	var rounding := minf(half.x, half.y)
-	return GroundShape.segment(half.x - rounding, rounding).paired_shadow_ovals(at, forward, ground_line(forward))
+	return GroundShape.segment(half.x - rounding, rounding).paired_shadow_ovals(at, forward, _ground_line(forward))
 
 ## The long shadow rendered from the car's model, of the sector `draw_body()` draws and registered as
 ## its picture is: the point of the shadow's canvas the car's picture stands on lies on
-## `ground_line()`, so the shadow starts under the wheels and moves with the picture through a turn.
+## `_ground_line()`, so the shadow starts under the wheels and moves with the picture through a turn.
 ##
 ## Overrides AgentLook.cast_on.
 func cast_on(shadow: GroundShadow) -> void:
 	var drawn := picture(_agent.velocity())
 	shadow.cast_picture(StringName("illustrated/long-shadows/car_%s" % GroundShadow.WAYS[drawn.x]),
-			Vector2(0.0, ground_line(_agent.heading())) - GROUND_LINE_ON_THE_SHADOW)
+			Vector2(0.0, _ground_line(_agent.heading())) - GROUND_LINE_ON_THE_SHADOW)
 
 ## Draws the body, trim and wheels onto `canvas`. **Both callers have already lifted the canvas by
 ## `bob()`**, so what stays on the ground, a car's wheels, is drawn back down by the same amount

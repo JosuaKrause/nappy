@@ -48,9 +48,6 @@ const CAR_ACCELERATE := 150.0
 ## into a moving car's lane hears its horn later or not at all.
 const HORN_WIDTHS := 2.0
 
-## How long a car takes to notice that she has stepped off the curb, in seconds (`WayPastHer`).
-const NOTICES_WITHIN := WayPastHer.NOTICES_WITHIN
-
 ## The speed a car stands from at once when she could be in its way, in px/s: a px a tick, so slow that nobody sees it
 ## stop dead. It goes past her at least this fast or not at all: braking down to nothing beside her instead, it takes ten
 ## seconds and more over a crosswalk she stands near the edge of, and the street behind it waits for as long.
@@ -112,6 +109,8 @@ var _has_only_begun := false
 ## Seconds it has stood for her in its way while nothing else held it: what it sounds its horn by there
 ## (`sounds_its_horn_at()`).
 var _stood_for_her := 0.0
+## How far over toward the middle of the road it keeps for somebody at the curb (`_keep_over_for()`).
+var _berth := LaneBerth.new()
 ## How it comes down from its speed for her.
 var _brakes := WayPastHer.Brakes.new(Tuning.CAR_BRAKE, CAR_ZEBRA_APPROACH_BRAKE, CRAWLS_AT)
 
@@ -249,6 +248,9 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 func begin_frame(delta: float) -> bool:
 	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
+	if not _lane.is_in_the_arc():
+		_berth.drives(_mover.speed() * delta)
+		_lane.keep_off_its_line(-_curb_side() * _berth.over())
 	if _mover.is_turning():
 		_follow_the_turn(delta)
 		_claim_the_turn()
@@ -266,6 +268,12 @@ func begin_frame(delta: float) -> bool:
 ## Overrides LaneStrategy.paced_velocity.
 func paced_velocity(moving: Vector2) -> Vector2:
 	return moving * _pocket_factor()
+
+## Its berth is its steering offset, and is gone with it.
+##
+## Overrides LaneStrategy.forget_the_detour.
+func forget_the_detour() -> void:
+	_berth.begin_at()
 
 ## Nothing in the way any more, so whatever this car did about the last thing that was is over and
 ## the next blockage is a fresh approach. See `_turned_on_this_approach` and `nowhere_to_turn`.
@@ -485,7 +493,9 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	# Most cars near her drive over none of her ground and not at her, and their way is not laid.
 	var ahead := _ground_ahead()
 	if not her.is_near(ahead):
+		_berth.keep(0.0)
 		return WayPastHer.new()
+	_keep_over_for(her.ground())
 	var speed := _mover.speed()
 	var queues := not _lane.is_in_the_arc() and _lane.gap_ahead() < INF and _lane.leader_speed() < VehicleTouch.MOVES_FROM
 	if queues:
@@ -507,6 +517,63 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	if sets_off and answer.pace() > 0.0:
 		answer.ask_to_set_off(way, _touch, her.ground(), her.going(), reach)
 	return answer
+
+## **It keeps over for `her` at the curb beside its way** (`_berth_beside()`): in the lane it drives as far as it drives
+## straight on, and in the one it turns into, by where its arc ends, until the arc has begun.
+func _keep_over_for(her: HerGround) -> void:
+	var turn := _lane.turn()
+	var is_in_the_arc := _lane.is_in_the_arc()
+	var runs := 0.0 if is_in_the_arc else _straight_ahead() if turn == null else _lane.turn_run_up()
+	_berth.keep(_berth_beside(her, _lane.street().lane(_lane.lane_index()), _lane.is_vertical(), _lane.lane_centre(), _mover.position,
+			_mover.heading(), runs))
+	if turn == null or is_in_the_arc or turn.is_about_face():
+		return
+	var up := turn.exits_vertically()
+	var joins := _map.lattice().streets(up).lane(turn.exit_lane_index())
+	var line := CrowdLanes.lane_centre(_map.lattice().streets(up), turn.exit_corridor_index(), turn.exit_lane_index())
+	_end_the_turn_off_its_line(-joins.curb_side() * _berth_beside(her, joins, up, line, turn.lands_at(), turn.landing_heading(),
+			Tuning.CAR_ZEBRA_SIGHT))
+
+## Has the turn it has not begun end `off` px off its lane's line, where it has the run-up for that and sweeps nothing but
+## road; as it was otherwise.
+func _end_the_turn_off_its_line(off: float) -> void:
+	var turn := _lane.turn()
+	var was := turn.off_its_line()
+	if off == was:
+		return
+	var further_on := turn.land_off_its_line(off)
+	if _lane.turn_run_up() + further_on > 0.0 and _the_ground_a_turn_sweeps_is_clear(turn, false):
+		_lane.lengthen_the_run_up(further_on)
+	else:
+		turn.land_off_its_line(was)
+
+## **How far over a car keeps for `her` while it drives `runs` px straight on from `at` along `heading`**, in the lane
+## `of_a_lane` whose line is at `line` across a street that runs `up` the screen or across it: as much as leaves `KEEPS_CLEAR`
+## between its side and her ground however she turns her stroller, and no more than the lane has. A lane is half its road
+## and wider than a car, so a car goes by somebody at the curb's very edge whom it would touch on its lane's line; only for
+## somebody it would touch even there does it wait (`WayPastHer`). Nothing for her on the road past its line or behind its
+## tail.
+func _berth_beside(her: HerGround, of_a_lane: StreetLane, up: bool, line: float, at: Vector2, heading: Vector2, runs: float) -> float:
+	var ahead := (her.middle() - at).dot(heading)
+	var long := _car.half_length(up) + her.reach()
+	if runs <= 0.0 or ahead > runs + long or ahead < -long:
+		return 0.0
+	var off_the_line := ((her.middle().x if up else her.middle().y) - line) * of_a_lane.curb_side()
+	if off_the_line <= 0.0:
+		return 0.0
+	var wide := _car.half_width(up)
+	var has := maxf(0.0, (of_a_lane.band().y - of_a_lane.band().x) * 0.5 - wide - OFF_THE_MIDDLE)
+	return clampf(KEEPS_CLEAR + VehicleTouch.TOUCHES_WITHIN + her.reach() + wide - off_the_line, 0.0, has)
+
+## The px a car keeping over for somebody leaves between its side and her, where its lane has them: a little more than she
+## comes in the time it takes to notice her from a stand.
+const KEEPS_CLEAR := 3.0
+## And between its other side and the middle of the road.
+const OFF_THE_MIDDLE := 1.0
+
+## Which way across its street its lane's curb lies, `-1.0` or `1.0`.
+func _curb_side() -> float:
+	return _lane.street().lane(_lane.lane_index()).curb_side()
 
 ## Ground that holds all it will drive over (`its_way()`), without laying its arc: no place of an arc is further than half
 ## its length from one of its ends.
@@ -540,17 +607,36 @@ func its_way() -> DrivenWay:
 	if _lane.has_just_turned_in():
 		way.turns_onto(_lane.is_vertical())
 	if turn == null:
-		way.goes_straight(_mover.position, _mover.heading(), _straight_ahead())
+		_lay_its_lane(way, _straight_ahead())
 		return way
 	if turn.exits_vertically() != _lane.is_vertical():
 		way.turns_onto(turn.exits_vertically())
 	if not _lane.is_in_the_arc():
-		way.goes_straight(_mover.position, _mover.heading(), _lane.turn_run_up())
+		_lay_its_lane(way, _lane.turn_run_up())
+		# The arc begins as far over as it is by then.
+		turn.begin_at(_lane.lane_centre() - _curb_side() * _berth.over_after(_lane.turn_run_up()))
 	var left := turn.length() - turn.distance_travelled()
 	for i in ceili(left / DrivenWay.PLACES_EVERY):
 		way.passes(turn.place_further_on(i * DrivenWay.PLACES_EVERY), turn.heading_further_on(i * DrivenWay.PLACES_EVERY))
 	way.goes_straight(turn.lands_at(), turn.landing_heading(), Tuning.CAR_ZEBRA_SIGHT)
 	return way
+
+## `length` px of its own lane from here: straight on, and while it comes over to the berth it keeps (`_berth`) a piece for
+## every few px, each on whichever line of its two ends is nearer the curb.
+func _lay_its_lane(way: DrivenWay, length: float) -> void:
+	var heading := _mover.heading()
+	var over := _berth.further_on(BERTH_LAID_EVERY)
+	var to_the_middle := Vector2(-_curb_side(), 0.0) if _lane.is_vertical() else Vector2(0.0, -_curb_side())
+	for i in over.size():
+		var on := i * BERTH_LAID_EVERY
+		if on > length:
+			return
+		var is_last := i == over.size() - 1
+		way.goes_straight(_mover.position + heading * on + to_the_middle * ((over[i] if is_last else minf(over[i], over[i + 1])) - over[0]),
+				heading, length - on if is_last else minf(BERTH_LAID_EVERY, length - on))
+
+## How long the pieces are that a car's way over to its berth is laid in, in px.
+const BERTH_LAID_EVERY := 8.0
 
 ## **The crowd found her on the road**, `ahead` px in front of its centre and `across` px to the side of its line:
 ## how far its own way goes before its box covers her is worked out once a width (`_way_to()`), within the furthest
@@ -1050,8 +1136,10 @@ func _land_the_turn() -> void:
 		_traffic.give_back(_mover.turn_lane_key(), turn.landing())
 	_mover.position = turn.point_at(turn.length())
 	_mover.place_its_move()
+	var over := absf(turn.off_its_line())
 	_lane.turn_into(turn.exits_vertically(), turn.exit_corridor_index(), turn.exit_heading(),
 			turn.exit_lane_index(), turn.entry_corridor_index())
+	_berth.begin_at(over)
 	if not turn.is_about_face():
 		_lane.come_round_a_corner_in(turn.junction_box())
 	_mover.drop_the_turn()

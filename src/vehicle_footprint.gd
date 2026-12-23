@@ -22,7 +22,8 @@ const CROWD_CAR := &"crowd_car"
 const CROWD_CAR_LONG := 88.5
 
 ## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name: its model's own
-## measures, the width over its body without the mirrors, which hang over the ground, and the height without a taxi's sign.
+## measures of what stands on the ground or right over its tires, its body, and never of what only hangs out over it, a
+## mirror or an open door; the height without a taxi's sign.
 const _SIZES: Dictionary[StringName, Vector3] = {
 	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.4, 34.6),
 	&"unmarked_van": Vector3(138.0, 52.0, 58.0),
