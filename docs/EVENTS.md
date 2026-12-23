@@ -3611,6 +3611,11 @@ the same row and correctly different colours.
 carries both numbers to the shader. `.claude/skills/cues/SKILL.md`, "A glow, not a field" is the narrow version
 of this exception, kept narrow enough to still refuse the next ring somebody wants.
 
+**The light a lit street lamp lays on the ground is not a row of this vocabulary.** It says nothing
+about what anything costs her: it is the same at every lamp, never moves, and lies under every halo and
+mark (docs/CITY.md, "A street lamp stands at one corner"; the cues skill, "A lamp shines, and says
+nothing").
+
 **The candidate set is every live event and the whole crowd — every walker and every car, not
 only a startled body.** *(2026-09-08, the player: "a busy street is noisy because of cars and a
 busy sidewalk is noisy because of people ... that will allow us to attribute the source
