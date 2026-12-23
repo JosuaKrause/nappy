@@ -1900,18 +1900,21 @@ func _test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t: TestRunn
 			"the run log says a named picture was refused its tile (%s)" % [notes])
 
 ## Every through-alley mouth on a lesson street is walled on day 1, with no roll: the alley touches
-## the tree, so the ordinary rule would leave it open as a way off the route.
+## the tree, so the ordinary rule would leave it open as a way off the route. The wall stands in the alley's end row, or
+## one tile deeper where a seal's parked vehicle in front of the alley reaches into that row's body
+## (`SealPlanner.alley_mouth_body_rect()`).
 func _test_day_one_walls_every_alley_mouth_on_a_lesson_street(t: TestRunner) -> void:
 	for map in _maps:
 		var tutorial := _tutorial_for(map, 1)
 		if not tutorial:
 			continue
 		var seals := _seals_for(map, 1)
+		var vehicles := seals.filter(func(plan: EventPlan) -> bool: return plan.is_a_parked_vehicle())
 		for mouth in tutorial.alley_mouths():
 			var rect: Rect2i = mouth[0]
 			var at_start: bool = mouth[1]
-			var centre := map.tile_rect_to_world(SealPlanner.alley_mouth_rect(rect,
-					rect.size.x < rect.size.y, at_start)).get_center()
+			var centre := map.tile_rect_to_world(SealPlanner.alley_mouth_body_rect(map, rect,
+					rect.size.x < rect.size.y, at_start, vehicles)).get_center()
 			var walled := false
 			for plan in seals:
 				walled = walled or plan.placed_at().distance_to(centre) < 1.0
