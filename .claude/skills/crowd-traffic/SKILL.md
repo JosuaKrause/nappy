@@ -190,6 +190,11 @@ walker **turned away** by a barrier while it was still queueing, and the whole c
 **Ask what else ends a body's stay somewhere, and make every answer call the same function.** A
 slot handed back in only the expected case is a leak with a picture on it.
 
+**A place at the main road's curb is the same kind of slot** (`CurbPlaces`, taken by `WaitAtTheCurb` while the
+light for people on foot is red, inbox #2693 in azure-sparrow), and every way out gives it back through one
+function, `WaitAtTheCurb.let_go()`: the green, a turn round the corner, a recycle. Its places are laid so that
+she has room to go between and behind who stands there; `tests/test_curb_places.gd` holds that against her width.
+
 ## A rig that steps the parts is not running the whole
 
 Several suites walk the crowd by hand — `for agent in crowd.agents(): agent.step(step)` — so that a
