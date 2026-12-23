@@ -167,8 +167,10 @@ var _touch_controls: TouchControls
 var _touch_layer: CanvasLayer
 var _summary: DaySummaryScript
 var _pause: PauseScreen
-## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`), while it
-## runs; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
+## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`). **It is kept
+## after it has run out, until the next walk starts here** (`_hand_back_the_loss_view()`), since its
+## camera holds the framing behind the lost day's screen; null otherwise. Whether the beat runs is
+## `is_running()`'s answer, which focus loss asks (`_pause_on_focus_lost()`).
 var _loss_hold: LossHold
 ## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
 var _loss_reason: LossReason
@@ -599,8 +601,8 @@ func _ready() -> void:
 		# pass.
 		_apply_orientation()
 	# `_player.reset_at()` above has just put her own camera exactly where the boot camera was
-	# standing in for it, so freeing it now hands the viewport's current camera straight to hers —
-	# see `_new_boot_camera()`'s own doc for why freeing is what does that.
+	# standing in for it, so retiring it now hands the viewport's current camera straight to hers —
+	# see `_new_boot_camera()`'s own doc.
 	_retire_the_boot_camera()
 
 	if config.asks_for_the_overview() and _city:
@@ -918,7 +920,7 @@ func _make_player() -> Stroller:
 	player.draw_as_father(_run.header().parent_is_father())
 	player.step_at(config.step_rate())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
-	player.use_a_steady_camera(config.forces_steady_camera() or DisplayServer.get_name() == "headless")
+	player.use_a_steady_camera(config.forces_steady_camera() or config.is_headless())
 	var baby := player.get_node("Baby") as Baby
 	baby.use_bus(EventBus)
 	baby.use_frame_timing(_sitting.kept_frame_timing())
@@ -1929,12 +1931,11 @@ func _world_now() -> Node2D:
 ## included, until the title is drawn. On a first boot the window still has the project's
 ## 1280x720 box, which the same call swaps before the first frame.
 ##
-## **Freeing it is what hands the viewport's current camera to the player's own.** A `Camera2D`
-## that exits the tree while it is the viewport's current one looks for another enabled camera on
-## the same canvas and makes that one current in its place, and the stroller's own `Camera2D`
-## (`scenes/player/stroller.tscn`) — sitting dormant since it entered the tree while this one was
-## already current — is the only other camera the boot ever has in the tree by then.
-## `_retire_the_boot_camera()` is that free, and forgets it for `_apply_orientation()` too.
+## **Retiring it is what hands the viewport's current camera to the player's own**
+## (`CameraHandover.retire()`): the stroller's own `Camera2D` (`scenes/player/stroller.tscn`),
+## sitting dormant since it entered the tree while this one was already current, is the only other
+## camera the boot ever has in the tree by then. `_retire_the_boot_camera()` is that hand-over, and
+## forgets this one for `_apply_orientation()` too.
 func _new_boot_camera(ground: Vector2) -> Camera2D:
 	var camera := Camera2D.new()
 	camera.name = "BootCamera"
@@ -1954,11 +1955,11 @@ func _new_boot_camera(ground: Vector2) -> Camera2D:
 	camera.make_current()
 	return camera
 
-## Frees the boot camera once her own stands where it stood — see `_new_boot_camera()` for why
-## freeing is what hands the view over — and forgets it, so `_apply_orientation()` stops turning a
-## camera that is gone.
+## Retires the boot camera once her own stands where it stood, handing her camera the view
+## (`CameraHandover`, and `_new_boot_camera()` for why hers is the one), and forgets it, so
+## `_apply_orientation()` stops turning a camera that is gone.
 func _retire_the_boot_camera() -> void:
-	_boot_camera.free()
+	CameraHandover.retire(_boot_camera)
 	_boot_camera = null
 	if _player:
 		var camera: Camera2D = _player.get_node("Camera2D")
@@ -2265,8 +2266,9 @@ func _apply_orientation() -> void:
 		return
 	_rotated = rotate
 	ScreenOrientation.apply_to_camera(_player.camera(), rotate)
-	if _loss_hold and _loss_hold.is_running():
-		# The beat's own camera draws the world meanwhile: turned and framed for the new shape.
+	if _loss_hold:
+		# The beat's own camera draws the world, through the beat and behind the screen after it:
+		# turned and framed for the new shape.
 		_loss_hold.turn(_player.camera(), Vector2(ScreenOrientation.content_scale_size(rotate)))
 	_touch_controls.use_rotated(rotate)
 	# `_edge` (the screen-edge badge) is built with the first world the boot builds — see
@@ -2307,6 +2309,8 @@ func _pauses_with_the_game(node: Node) -> void:
 ## passes through. **The clock runs from here**: every screen that can stand in front of the walk
 ## pauses the tree, and the day's clock pauses with it. Whatever screen comes next is the caller's.
 func _start(spec: DaySpec, restarted := false) -> bool:
+	# Before she is put down, so it is her camera that the start sets on her.
+	_hand_back_the_loss_view()
 	_facts.set_escape_section(spec.section_kind())
 	var errors := _flow.start(_new_director(), spec, restarted)
 	_first_day = false
@@ -2458,6 +2462,9 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 	# Worked out once: the beat's sentence and the screen are the same model's.
 	var model := SummaryModel.day_over(_run, end, section_title)
+	# A day ended again under its own screen, as only a suite ends one, would otherwise leave the
+	# earlier beat's camera holding the view.
+	_hand_back_the_loss_view()
 	if end.shows_its_cause() and is_inside_tree() and _player:
 		var hold := LossHold.new()
 		hold.name = "LossHold"
@@ -2475,10 +2482,17 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
 					focus, reason, reason.bottom())
 		await hold.finished
-		_loss_hold = null
 		_loss_reason = null
-		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
+
+## **A lost day's framing stays behind its screen** (`LossHold`'s camera holds the view), and goes
+## here, when the next walk starts on this boot: her camera takes the view back and follows her. A
+## screen that ends in a scene reload needs none of this, the beat being freed with this node.
+func _hand_back_the_loss_view() -> void:
+	if _loss_hold:
+		_loss_hold.hand_the_view_back()
+		_loss_hold.queue_free()
+		_loss_hold = null
 
 ## **The world is grey for as long as a loss's screen is up** (`DaySummary.shows_a_loss()`: a lost
 ## day, a lost section of the escape, `GAME OVER`), with a `LossDrain` of its own that goes up as the
