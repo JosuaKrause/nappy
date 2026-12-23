@@ -186,10 +186,11 @@ func _check_the_circle(t: TestRunner, arc: CarTurn, starts: Vector2, ends: Vecto
 			"%s: and the car points the way it is seen to go, at the pace it is seen to (%.4f rad, %.4f)"
 			% [what, skewed, slipped])
 
-## **A half turn joins the two lanes by the one circle there is**, half the ground between them: 32px up the screen,
+## **A half turn from its lane's line joins the two lanes by the circle between them**, half the ground they are apart: 32px up the screen,
 ## between the lanes at 720 and 784 of the second street, and 37.3 across it, whose lanes at 656 and 704 are 74.7 of
 ## ground apart. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the furthest a
-## corner of the car gets from there.
+## corner of the car gets from there. **One in the street begins nearer the middle and ends as much nearer it**, and no
+## corner of the car comes past a curb on it, on the streets' roads of 128 and 96 px.
 func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 	var lattice := Lattices.the_players_streets()
 	for row: Array in [[Vector2.DOWN, Vector2(720, 300), Vector2(784, 300), 32.0],
@@ -212,6 +213,20 @@ func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 		t.check(absf(furthest - CarTurn.about_face_reach(street, Lattices.game().ground_rule().drawn(), TheCar.footprint())) < 0.1,
 				"%s: takes %.1fpx of road in front of it, not %.1f"
 				% [what, furthest, CarTurn.about_face_reach(street, Lattices.game().ground_rule().drawn(), TheCar.footprint())])
+		var over := CarTurn.over_in_the_street(street, Lattices.game().ground_rule().drawn(), TheCar.footprint())
+		var middle := street.middle_px(1)
+		var from: float = middle + signf((starts.x if vertical else starts.y) - middle) * (absf((starts.x if vertical else starts.y) - middle) - over)
+		var in_the_street := CarTurn.about_face(lattice, vertical, way.x + way.y, 1, CrowdLanes.road_lane(street, way.x + way.y),
+				from, 300.0, CrowdLanes.road_lane(street, -way.x - way.y), Vector2i(-1, -1), TheCar.footprint())
+		var widest := 0.0
+		for i in 97:
+			var at := in_the_street.length() * i / 96.0
+			for corner: Vector2 in [Vector2.ONE, Vector2(1, -1), Vector2(-1, 1), -Vector2.ONE]:
+				var place := in_the_street.point_at(at) + TheCar.footprint().place_in_it(in_the_street.heading_at(at), corner)
+				widest = maxf(widest, absf((place.x if vertical else place.y) - middle))
+		t.check(widest < street.road_px() * 0.5 and widest > street.road_px() * 0.5 - 0.5 and absf(in_the_street.lands_over_by() - over) < 0.01,
+				"%s in the street: %.1f px over its corners come %.2f px from the middle of a road of %.0f, and it lands %.1f over"
+				% [what, over, widest, street.road_px(), in_the_street.lands_over_by()])
 		# A car held a queue's least gap behind the landing has its nose half its length nearer: the lane keeps the rest
 		# of what the body sweeps free as well, and nothing more where the gap is enough.
 		var nose_gap := TheCar.least_gap(way) - TheCar.half_length(way)
@@ -302,15 +317,12 @@ func _test_a_car_turns_round_when_every_arm_is_shut(t: TestRunner) -> void:
 					% name)
 
 ## The about-face with no junction to take it in: a body standing across the mouth of the street, so the
-## car has to turn round short of it. **This is the one manoeuvre whose swept body crosses a kerb**
-## — a half turn between the two lanes of one road swings the body's corners out past its curbs — so the road check
-## here is the looser one. Nothing else is relaxed: the barrier
-## itself is still refused, which is what "never drive through a barrier" means.
+## car has to turn round short of it, between the two curbs of its road and never through the barrier.
 func _test_a_car_turns_round_in_the_street_short_of_a_barrier(t: TestRunner) -> void:
 	_clear_the_holds()
 	_bar_the_junction_band()
 	var car := _place_a_car(true, 1.0)
-	var watched := _watch(car, 12.0, true)
+	var watched := _watch(car, 12.0)
 	t.check(watched.turned and watched.finished,
 			"a car meeting a barred junction turns round in the street (%.2fs)" % watched.seconds)
 	_check_the_path(t, watched, "street about-face")
@@ -586,7 +598,7 @@ func _test_a_plugged_arm_is_refused_rather_than_driven_into(t: TestRunner) -> vo
 			plug.append(Vector2i(band + offset, _junction.y * Lattices.across().period() + lane))
 	_stand_a_body_on(plug)
 	var car := _place_a_car(true, 1.0)
-	var watched := _watch(car, 12.0, true)
+	var watched := _watch(car, 12.0)
 	var inside := 0
 	for tile in plug:
 		if _city.map().world_to_tile(car.position) == tile:
@@ -904,7 +916,7 @@ func _test_a_car_turns_at_the_last_junction_before_the_boundary(t: TestRunner) -
 	var car := _place_a_car(false, 1.0, corridor, 0.0,
 			Lattices.up().start_px(StreetNetwork.junction_count().x - 1)
 			- 4.0 * float(Tuning.TILE_SIZE))
-	var watched := _watch(car, 10.0, true)
+	var watched := _watch(car, 10.0)
 	t.check(watched.turned, "a car driving at the city boundary makes a manoeuvre at the last "
 			+ "junction rather than driving off the map")
 	_check_the_path(t, watched, "boundary")
@@ -927,11 +939,7 @@ func _check_the_path(t: TestRunner, watched: Manoeuvre, name: String) -> void:
 			% [name, watched.off_the_road])
 
 ## Runs the whole crowd with this car in it, watching the one manoeuvre it makes.
-##
-## `over_the_kerb` is the about-face's own exemption — see
-## `CarStrategy._the_ground_a_turn_sweeps_is_clear`. Everything else still has to be ground the car
-## may stand on.
-func _watch(car: CrowdAgent, seconds: float, over_the_kerb := false) -> Manoeuvre:
+func _watch(car: CrowdAgent, seconds: float) -> Manoeuvre:
 	var watched := Manoeuvre.new()
 	var was_turning := false
 	var started := 0.0
@@ -957,7 +965,7 @@ func _watch(car: CrowdAgent, seconds: float, over_the_kerb := false) -> Manoeuvr
 			if not was_turning:
 				watched.turned = true
 				started = float(frame) * STEP
-			if not _the_body_is_on_drivable_ground(car, over_the_kerb):
+			if not _the_body_is_on_drivable_ground(car):
 				watched.off_the_road += 1
 		elif was_turning:
 			# **The first manoeuvre and no more.** A car that has turned round drives back up the
@@ -970,27 +978,21 @@ func _watch(car: CrowdAgent, seconds: float, over_the_kerb := false) -> Manoeuvr
 		was_turning = car.is_turning()
 	return watched
 
-## Whether the whole strike box is on ground this car may drive over, sampled the same way the
+## Whether the whole of its body is on ground this car may drive over, sampled the same way the
 ## turn's own validation samples it.
-func _the_body_is_on_drivable_ground(car: CrowdAgent, over_the_kerb: bool) -> bool:
-	var forward := car.heading()
-	var side := Vector2(-forward.y, forward.x)
+func _the_body_is_on_drivable_ground(car: CrowdAgent) -> bool:
 	for a in 5:
 		var along := lerpf(-1.0, 1.0, float(a) / 4.0)
 		for b in 3:
 			var across := lerpf(-1.0, 1.0, float(b) / 2.0)
 			var tile := _city.map().world_to_tile(car.position
-					+ forward * (along * TheCar.half_length(Vector2.DOWN))
-					+ side * (across * TheCar.half_width(Vector2.DOWN)))
+					+ TheCar.footprint().place_in_it(car.heading(), Vector2(along, across)))
 			if _city.map().is_closed(tile) or _city.map().is_obstructed(tile) \
 					or _city.map().is_held_at(tile):
 				return false
 			if not _city.map().in_bounds(tile):
 				return false
-			if over_the_kerb:
-				if not _city.map().is_street(tile):
-					return false
-			elif not Tile.is_road(_city.map().tile_at(tile)):
+			if not Tile.is_road(_city.map().tile_at(tile)):
 				return false
 	return true
 

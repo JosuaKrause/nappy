@@ -125,6 +125,21 @@ func place_in_it(heading: Vector2, share: Vector2) -> Vector2:
 	var to_it := (_core + Vector2(_rounding, _rounding)) * share
 	return _ground.seen(forward * to_it.x + forward.orthogonal() * to_it.y)
 
+## **How far `here` is from its ground, exactly as seen at any heading**, with its middle at `at`, heading along `heading`;
+## less than nothing inside it, by how far the nearest side is. Between up the screen and across it that ground is a
+## parallelogram, whose corners come up to 7 px further than the rectangle of `half_extents()` and elsewhere stay as much
+## inside it: what a turn between two curbs has to be asked by.
+func distance_to(at: Vector2, heading: Vector2, here: Vector2) -> float:
+	var forward := _ground.of_seen(heading).normalized()
+	var long := _ground.seen(forward * _core.x)
+	var wide := _ground.seen(forward.orthogonal() * _core.y)
+	var corners := PackedVector2Array([long + wide, long - wide, -long - wide, -long + wide])
+	var offset := here - at
+	var nearest := INF
+	for i in 4:
+		nearest = minf(nearest, offset.distance_to(Geometry2D.get_closest_point_to_segment(offset, corners[i], corners[(i + 1) % 4])))
+	return (-nearest if Geometry2D.is_point_in_polygon(offset, corners) else nearest) - _rounding
+
 # ------------------------------------------------------------------------- what its length asks ---
 
 ## **The least gap between two of them in a queue, middle to middle**: its own length and a nose

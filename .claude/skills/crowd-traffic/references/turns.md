@@ -17,7 +17,8 @@ of the road it leaves on the side it turns toward. The radius is the lesser of t
 ground that gives, and what is left over of the other is driven straight. So the near-side arm takes
 the tightest circle its streets have, `StreetLattice.tightest_turn()`: the nearer of the two
 directions' lanes to its own curb, measured on the ground: 32px on the game's streets, on the 128px road
-running up (the 24px drawn on the 96px road running across are 37px of ground, since the camera shortens it). An about-face is half the ground between the two lanes, with no choice in it at all. **If you
+running up (the 24px drawn on the 96px road running across are 37px of ground, since the camera shortens it). An about-face in a junction is half the ground between the two lanes; one in the street is the widest circle that keeps the car
+between the two curbs. **If you
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
@@ -39,10 +40,15 @@ The shape of it is easy to get wrong:
   therefore cannot begin at the carriageway's edge; it waits until the tail is inside the junction.
   **Its nose does the same at the other end**: straightening into the far lane it swings over the kerb
   past the box, so that arm is done turning half a car short of the box's far side.
-- **A half turn between two lanes cannot be contained by their own street.** The body's corners
+- **A half turn from lane to lane is not contained by their own street.** The body's corners
   reach further from the arc's centre than the kerb is. So an about-face is taken in a junction box,
-  where the crossing street's carriageway is the room it needs — and the street version, the only
-  manoeuvre whose swept body crosses a kerb, is the last resort before a barrier.
+  where the crossing street's carriageway is the room it needs, and the last resort before a barrier, in the street, begins
+  nearer the middle of the road: the car comes over first (`CarTurn.over_in_the_street()`, `LaneBerth`), and one with too
+  little road left for that stands (`TurnRefusal.NOT_OVER_YET`). **No turn is let over a curb, so give none an exemption.**
+- **A half turn in the street asks where she stands before it begins** (`CarStrategy._would_turn_into_her()`), and on every
+  tick of its arc: no crosswalk is near, so `WayPastHer` has no ground of hers to ask about there. A body between two
+  straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `gap()` takes
+  misses its corners by up to 7px. `tests/test_car_turns_round_beside_her.gd` holds it.
 - **Refusing outright is not available.** Cars that cannot turn round stop, one nose-to-wall car
   holds the junction it is standing in, and the street behind it queues. Whatever replaces a
   manoeuvre has to keep the road moving.

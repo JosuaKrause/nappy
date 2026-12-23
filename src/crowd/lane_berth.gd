@@ -60,6 +60,17 @@ func further_on(every: float) -> PackedFloat32Array:
 		places.append(ahead._over)
 	return places
 
+## Whether it is `by` px over by the time it has driven `travel` px.
+func comes_over(by: float, travel: float) -> bool:
+	var places := further_on(LOOKS_EVERY)
+	for i in places.size():
+		if places[i] >= by:
+			return i * LOOKS_EVERY <= travel
+	return false
+
+## How far apart `comes_over()` looks, in px.
+const LOOKS_EVERY := 8.0
+
 ## How far over it is `travel` px further on.
 func over_after(travel: float) -> float:
 	var places := further_on(travel / 4.0) if travel > 0.0 else PackedFloat32Array([_over])
