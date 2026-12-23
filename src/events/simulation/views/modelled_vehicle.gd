@@ -7,8 +7,7 @@ extends RefCounted
 ## badge, its measurements and its bob included: the next one hands over its pictures here and adds
 ## no branch anywhere.
 ##
-## **None of them is mirrored.** A vehicle is not the same on both sides (the police car's light bar
-## is blue on its right and red on its left), so the west has pictures of its own, named by the way
+## **None of them is mirrored.** The light falls on it from one side, so the west has pictures of its own, named by the way
 ## the vehicle heads (`GroundShadow.WAYS`, in the order of `EightDirection`'s sectors).
 ##
 ## **Its wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): the pictures a wheel
@@ -29,18 +28,21 @@ var _name: String
 var _canvas_margins: Dictionary
 var _ground_point_on_the_shadow: Vector2
 var _stands_as: Vector2
+var _lamps: Dictionary[StringName, Array]
 
 ## The vehicle whose pictures are named `name`. `canvas_margins` is how many empty rows each view
 ## (`EventPictures.EIGHT_VIEW_BY_SECTOR`) leaves below what is drawn; `ground_point_on_the_shadow`
 ## is the point of the shadow's canvas that lies on the middle of the vehicle's ground line, as the
 ## render writes it (`art/illustrated/long-shadows/shadows.json`); `stands_as` is
-## `standing_size()`.
+## `standing_size()`; `lamps` is every lamp of `VehicleLamps` it has a picture of, with the sectors
+## (`EightDirection`) that show it, an empty list for one seen from everywhere.
 func _init(name: String, canvas_margins: Dictionary, ground_point_on_the_shadow: Vector2,
-		stands_as: Vector2) -> void:
+		stands_as: Vector2, lamps: Dictionary[StringName, Array] = {}) -> void:
 	_name = name
 	_canvas_margins = canvas_margins
 	_ground_point_on_the_shadow = ground_point_on_the_shadow
 	_stands_as = stands_as
+	_lamps = lamps
 
 ## The body heading along `sector` (`EightDirection`), wheels and all shadow left out.
 func body(sector: int) -> String:
@@ -50,6 +52,15 @@ func body(sector: int) -> String:
 ## (`RollingWheels.picture()`): drawn over it, and left on the ground while the body rides its bob.
 func wheels(sector: int, travelled: float) -> String:
 	return RollingWheels.picture(body(sector) + "_wheels", sector, travelled)
+
+## Whether the lamp `named` is seen on it heading along `sector`.
+func shows_lamp(sector: int, named: StringName) -> bool:
+	return _lamps.has(named) and (_lamps[named].is_empty() or sector in _lamps[named])
+
+## The lamp `named` while it shines, with the light round it, to be laid over `body()` on the same foot:
+## its canvas is higher and wider than the body's, by the same on both sides.
+func lamp(sector: int, named: StringName) -> String:
+	return body(sector) + "_" + named
 
 ## The long shadow it casts heading along `sector`, a picture of the shadow page.
 func shadow(sector: int) -> StringName:
@@ -77,8 +88,8 @@ func icon_wheels() -> String:
 func standing_size() -> Vector2:
 	return _stands_as
 
-## Every picture of it the street shows, shadows aside: the body and each picture its wheels roll
-## through, eight ways.
+## Every picture of it the street shows, shadows aside: the body, each picture its wheels roll
+## through and each lamp that is seen, eight ways.
 func pictures() -> Array[String]:
 	var all: Array[String] = []
 	for sector in GroundShadow.WAYS.size():
@@ -87,4 +98,7 @@ func pictures() -> Array[String]:
 			var rolled := wheels(sector, step * RollingWheels.STEP)
 			if rolled not in all:
 				all.append(rolled)
+		for named in _lamps:
+			if shows_lamp(sector, named):
+				all.append(lamp(sector, named))
 	return all

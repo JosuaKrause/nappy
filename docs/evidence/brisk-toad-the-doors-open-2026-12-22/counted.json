@@ -19,11 +19,11 @@
  },
  "police_car": {
   "pictures": 6,
-  "pixels with a border of one": 5551,
-  "KiB in memory": 21.7,
-  "KiB on disk": 7.4,
+  "pixels with a border of one": 5419,
+  "KiB in memory": 21.2,
+  "KiB on disk": 7.3,
   "pixels no patch can give": 29,
-  "pixels left out as strays": 52,
+  "pixels left out as strays": 27,
   "furthest from the whole render, of 255": 116.0
  },
  "riot_van": {
