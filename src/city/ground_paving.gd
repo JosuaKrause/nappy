@@ -491,7 +491,7 @@ func _her_steps() -> Array[Lying]:
 			GroundTiles.SIDEWALK)]
 
 ## The park of the lot anchored at block `anchor`, carved as `layout`: a low stone round the lawn, and its paths (`ParkPaths`), the round place
-## where they meet drawn last and opened where one leaves it.
+## where they meet drawn over them and opened where one leaves it, and at last the stones where a path comes out.
 func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 	var found: Array[Lying] = []
 	var lawn := _map.tile_rect_to_world(layout.open_ground())
@@ -512,17 +512,18 @@ func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 		# Farther out than the place's own rim, since the place widens softly into the path.
 		var out := ((GroundKit.size_of(StringName(picture)) - size) * 0.5 + Vector2.ONE * _WIDENS) * Vector2(side)
 		found.append(_whole(opening, at + out - size * 0.5, GroundTiles.GRASS))
+	# Over all the gravel, since an opening reaches past the place's rim and the sand may be nearer than that.
+	for way in paths.runs():
+		_add_mouths(found, way)
 	return found
 
-## The straight lengths of `way`, a curve's picture between two of them, and a row of setts where it comes to the lawn's edge
-## or the sand.
+## The straight lengths of `way`, and a curve's picture between two of them.
 func _add_way(found: Array[Lying], way: ParkPaths.Way) -> void:
 	var points := way.points()
 	var up := way.toward().x == 0
-	var over := Vector2(_PATH.x * 0.5, 0.0) if up else Vector2(0.0, _PATH.y * 0.5)
 	for index in range(1, points.size()):
 		var gone := points[index] - points[index - 1]
-		var run := Rect2(points[index - 1], Vector2.ZERO).expand(points[index]).grow_individual(over.x, over.y, over.x, over.y)
+		var run := _length_of(way, index)
 		if gone.x != 0.0 and gone.y != 0.0:
 			# Named for the way its lower or its eastern end lies aside.
 			var end := ("e" if gone.x * gone.y > 0.0 else "w") if up else ("s" if gone.x * gone.y > 0.0 else "n")
@@ -530,7 +531,18 @@ func _add_way(found: Array[Lying], way: ParkPaths.Way) -> void:
 					run.position, GroundTiles.GRASS))
 			continue
 		found.append(_strip(&"path_up" if up else &"path_across", run, GroundTiles.GRASS))
-		for end: Array in [[index == points.size() - 1, way.toward()], [index == 1 and way.begins_at_the_sand(), -way.toward()]]:
-			if end[0]:
-				var side: Vector2i = end[1]
-				found.append(_strip(StringName("mouth_" + _name_of(side)), _along(run, side, _STRIP), GroundTiles.GRASS))
+
+## A row of setts where `way` comes to the lawn's edge or to the sand, at both its ends where it begins at the sand.
+static func _add_mouths(found: Array[Lying], way: ParkPaths.Way) -> void:
+	var ends := [[way.points().size() - 1, way.toward()]]
+	if way.begins_at_the_sand():
+		ends.append([1, -way.toward()])
+	for end: Array in ends:
+		var side: Vector2i = end[1]
+		found.append(_strip(StringName("mouth_" + _name_of(side)), _along(_length_of(way, int(end[0])), side, _STRIP),
+				GroundTiles.GRASS))
+
+## The ground of the length of `way` that comes to its point `index`, as wide as the path beside it.
+static func _length_of(way: ParkPaths.Way, index: int) -> Rect2:
+	var over := Vector2(_PATH.x * 0.5, 0.0) if way.toward().x == 0 else Vector2(0.0, _PATH.y * 0.5)
+	return Rect2(way.points()[index - 1], Vector2.ZERO).expand(way.points()[index]).grow_individual(over.x, over.y, over.x, over.y)
