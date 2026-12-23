@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_having_crossed_she_is_waited_for_no_more(t, map)
 	_test_at_the_curb_of_the_main_road_her_light_tells_her(t, map)
 	_test_the_right_to_the_main_road_comes_with_her_green_and_stays_to_the_curb(t, map)
+	_test_the_corner_she_cuts_is_hers_as_far_as_she_comes_next(t, map)
 
 func _wishes(wish: CrosswalkWish) -> bool:
 	return WishAt.wants(wish, false)
@@ -156,3 +157,18 @@ func _test_the_right_to_the_main_road_comes_with_her_green_and_stays_to_the_curb
 	wish.follow(STEP, Vector2(_middle, _low_curb + 20.0), Vector2.ZERO)
 	t.check(wish.crossings().any(func(one: HerCrossing) -> bool: return not one.runs_up() and one.seconds_until_hers(false) == 0.0),
 			"and an ordinary street's always is")
+
+## Walking over a crosswalk aslant, she has the ground beside its paint as far as she is and comes to next, so a car beside
+## her is in her way before she is level with it; standing there, no further than she is.
+func _test_the_corner_she_cuts_is_hers_as_far_as_she_comes_next(t: TestRunner, map: CityMap) -> void:
+	var wish := CrosswalkWish.new(map)
+	var at := Vector2(_middle, _low_curb + 20.0)
+	while map.is_crossing(map.world_to_tile(at)):
+		at.x += 1.0
+	wish.follow(STEP, at, Vector2.ZERO)
+	var ahead := at + Vector2(10.0, 0.0)
+	var is_hers := func() -> bool: return wish.crossings().any(func(one: HerCrossing) -> bool:
+		return not one.runs_up() and one.ground().has_point(ahead))
+	t.check(not is_hers.call(), "standing at the paint's side, 10 px further is not hers")
+	wish.follow(STEP, at, Vector2(WALK, WALK))
+	t.check(is_hers.call(), "walking on that way, it is")

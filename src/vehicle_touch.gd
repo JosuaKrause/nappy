@@ -67,8 +67,11 @@ func where_she_walks(at: Vector2, heading: Vector2, her: HerGround, going: Vecto
 	if not moves(going.length()):
 		return walked
 	var last := her
+	var comes_to_it := not is_out_of_reach(at, her, going.length() * SEES_HER_COME, 0.0)
 	for _step in WALKS_IN_STEPS:
-		last = _pushed_off(at, heading, last.moved_to(last.middle() + going * (SEES_HER_COME / WALKS_IN_STEPS)))
+		last = last.moved_to(last.middle() + going * (SEES_HER_COME / WALKS_IN_STEPS))
+		if comes_to_it:
+			last = _pushed_off(at, heading, last)
 		walked.append(last)
 	return walked
 

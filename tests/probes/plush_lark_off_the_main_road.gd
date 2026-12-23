@@ -26,6 +26,7 @@ const NEAR := 90.0
 var _map: CityMap
 var _lights: TrafficSignals
 var _crowd: Crowd = null
+var _says_every_tick := false
 
 func run(t: TestRunner) -> void:
 	_map = StreetMap.full(HERE)
@@ -95,7 +96,7 @@ func _drawn(rng: RandomNumberGenerator, light: String) -> Dictionary:
 	return {
 		"cell": "the corner a car turns round close by" if is_the_corner else "%s crosswalk, curb %s" % ["near" if is_near else "far",
 				"it turns to" if is_that_side else "it turns from"],
-		"goes": goes, "turns": turns, "at": at, "over": over, "faces": faces, "comes_from": comes_from,
+		"goes": goes, "turns": turns, "at": at, "over": Vector2(over, 0.0), "road": up.road_px(), "faces": faces, "comes_from": comes_from,
 		# At the corner she comes to the edge as the car comes over the paint, and waits there; elsewhere she walks on.
 		"waits": maxf(0.0, clears_before + after_it + rng.randf_range(-1.0, 0.5)) if is_the_corner else 0.0,
 		# Whoever waits there has stood some time as the car comes: cars wait for the first seconds of it and then go.
@@ -135,9 +136,9 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 	var cars: Array[CrowdAgent] = []
 	var released := maxi(0, roundi((lead - float(case["car_leads"])) / TICK))
 	var going := Vector2.ZERO
-	var over := Vector2(case["over"], 0.0)
+	var over: Vector2 = case["over"]
 	var heading := over.rotated(deg_to_rad(case["turned"]))
-	var road := Lattices.up().road_px()
+	var road: float = case["road"]
 	var sets_out := roundi(lead / TICK)
 	var stops_until := -1
 	var turned_back := false
@@ -153,7 +154,7 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 			if done > road * float(case["half"]) and stops_until < 0 and case["does"] != "goes on":
 				turned_back = case["does"] == "turns back"
 				stops_until = ran + (0 if turned_back else roundi(float(case["stops_for"]) / TICK))
-			wants = Vector2.ZERO if ran < stops_until else -heading if turned_back else heading
+			wants = Vector2.ZERO if ran < stops_until or case["does"] == "waits" else -heading if turned_back else heading
 		elif comes_from != Vector2.ZERO and ran < is_there and (is_there - ran) * TICK <= comes_for:
 			wants = -comes_from.normalized()
 		if ran == sets_out:
@@ -172,6 +173,11 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 			if _is_near(car, her) and car.speed() < STANDS:
 				stood[car] = true
 			met["touched"] = met["touched"] or _drives_into(car, her.global_position)
+		if _says_every_tick and ran >= sets_out - 5:
+			for car in cars:
+				var way := "turning" if car.is_turning() else "straight"
+				print("TICK %d: her at %s going %s, a car at %s, %.0f px/s, %s%s" % [ran - sets_out, (her.global_position - at).round(), going.round(),
+						(car.position - her.global_position).round(), car.speed(), way, ", sounding" if car.mood().is_startled() else ""])
 		if struck[0]:
 			var by := crowd.car_that_struck_her()
 			met["struck"] = true

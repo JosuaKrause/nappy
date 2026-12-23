@@ -106,7 +106,8 @@ var _speeding_up := false
 var _past_her := WayPastHer.new()
 ## Whether it stood or came down for her in front of it at its last give-way.
 var _stopped_for_her := false
-## Whether it stood and has only begun to move since: slower than it takes a turn at (`Tuning.CAR_TURN_SPEED`).
+## Whether it stood and has not come to its lane's own speed since: until then it stands again for somebody who turns back
+## into its way, braking as hard as it can.
 var _has_only_begun := false
 ## Seconds it has stood for her in its way while nothing else held it: what it sounds its horn by there
 ## (`sounds_its_horn_at()`).
@@ -445,9 +446,9 @@ func _give_way(delta: float) -> void:
 	var stands_at_once := past_her < 1.0 and _mover.speed() <= CRAWLS_AT + 1.0
 	wanted = minf(wanted, past_her)
 	var speed := _mover.speed()
-	_has_only_begun = speed < VehicleTouch.MOVES_FROM or (_has_only_begun and speed < Tuning.CAR_TURN_SPEED)
+	_has_only_begun = speed < VehicleTouch.MOVES_FROM or (_has_only_begun and speed < _lane.cruise_speed() - 1.0)
 	# **Its way touches her** (`WayPastHer.may_set_off()`): it stays where it stands for as long as she is there, one that
-	# has only begun to move stands again, and one that drives goes no faster.
+	# has not come to its speed since stands again, and one that drives goes no faster.
 	if _past_her.may_set_off():
 		_stood_for_her = 0.0
 	else:
@@ -463,38 +464,45 @@ func _give_way(delta: float) -> void:
 func be_told_of_her(answer: WayPastHer) -> void:
 	_past_her = answer
 
-## What she on `her` ground, `going` as she does, with the `crossings` near her, means to it on its way.
+## Overrides LaneStrategy.past_her.
+func past_her() -> WayPastHer:
+	return _past_her
+
+## What she means to it on the way it will drive from here.
 ##
 ## **One that is not speeding up does not begin to while its way touches her within the reach its speeding up would have**
-## in her street's horn, `seconds` long (`travel_speeding_up()`): no horn that starts as a car moves can be as early as the
-## contract asks for her standing that near it (the traffic fairness contract, the **crowd-traffic** skill). One already
-## speeding up goes on, since it began with her out of that reach, so its horn (`sounds_its_horn_at()`) comes a whole horn
-## before its strike reaches her. **But while it has only begun to move it stands again for her where it would be within
+## in her street's horn (`travel_speeding_up()`): no horn that starts as a car moves can be as early as the contract asks for
+## her standing that near it (the traffic fairness contract, the **crowd-traffic** skill). One already speeding up goes on,
+## since it began with her out of that reach, so its horn (`sounds_its_horn_at()`) comes a whole horn before its strike
+## reaches her. **But until it has come to its speed it stands again for her where it would be within
 ## `VehicleTouch.SEES_HER_COME`**: somebody it stood for who turns back into its way.
 ##
 ## Overrides LaneStrategy.way_past.
-func way_past(her: HerGround, going: Vector2, crossings: Array[HerCrossing], seconds: float) -> WayPastHer:
-	var speed := _mover.speed()
-	var reach := travel_speeding_up(VehicleTouch.SEES_HER_COME if _speeding_up else seconds, speed, _lane.cruise_speed())
+func way_past(her: HerOnTheStreet) -> WayPastHer:
 	# Most cars near her drive over none of her ground and not at her, and their way is not laid.
+	var ahead := _ground_ahead()
+	if not her.is_near(ahead):
+		return WayPastHer.new()
+	var speed := _mover.speed()
 	var queues := not _lane.is_in_the_arc() and _lane.gap_ahead() < INF and _lane.leader_speed() < VehicleTouch.MOVES_FROM
-	var ahead := _ground_ahead() if not queues else Rect2(_mover.position, Vector2.ZERO) \
-			.expand(_mover.position + _mover.heading() * _lane.gap_ahead()).grow(nose)
-	var comes_to := her.reach() + VehicleTouch.TOUCHES_WITHIN + going.length() * VehicleTouch.SEES_HER_COME
-	var sets_off := (not _speeding_up or _has_only_begun) and ahead.grow(comes_to).has_point(her.middle()) \
-			and not _touch.is_out_of_reach(_mover.position, her, reach + going.length() * VehicleTouch.SEES_HER_COME,
+	if queues:
+		ahead = Rect2(_mover.position, Vector2.ZERO).expand(_mover.position + _mover.heading() * _lane.gap_ahead()).grow(nose)
+	var reach := travel_speeding_up(VehicleTouch.SEES_HER_COME if _speeding_up else her.horn_seconds(), speed, _lane.cruise_speed())
+	var sets_off := (not _speeding_up or _has_only_begun) and ahead.grow(her.comes_to()).has_point(her.ground().middle()) \
+			and not _touch.is_out_of_reach(_mover.position, her.ground(), reach + her.going().length() * VehicleTouch.SEES_HER_COME,
 			VehicleTouch.TOUCHES_WITHIN)
 	var turns := _lane.turn() != null or _lane.has_just_turned_in()
 	var near: Array[HerCrossing] = []
-	for crossing in crossings:
-		if crossing.seconds_until_hers(turns) < INF and ahead.intersects(crossing.ground().grow(her.reach() + WayPastHer.STANDS_SHORT)):
+	for crossing in her.crossings():
+		if crossing.seconds_until_hers(turns) < INF and ahead.intersects(her.leans_over(crossing)):
 			near.append(crossing)
 	if near.is_empty() and not sets_off:
 		return WayPastHer.behind_one_that_stands() if queues else WayPastHer.new()
 	var way := its_way()
-	var answer := WayPastHer.of(way, _touch, _brakes, her, going, near)
-	if sets_off:
-		answer.ask_to_set_off(way, _touch, her, going, reach)
+	var answer := WayPastHer.of(way, _touch, _brakes, her.ground(), her.going(), near)
+	# One that has no pace at all stands whatever else is asked.
+	if sets_off and answer.pace() > 0.0:
+		answer.ask_to_set_off(way, _touch, her.ground(), her.going(), reach)
 	return answer
 
 ## Ground that holds all it will drive over (`its_way()`), without laying its arc: no place of an arc is further than half
@@ -513,7 +521,13 @@ func _ground_ahead() -> Rect2:
 ## How far on a car that turns nowhere asks about her: over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT` and
 ## the ground past it she may be waited for on.
 func _straight_ahead() -> float:
-	return Tuning.CAR_JUNCTION_SIGHT + _lane.crossing_street().width_px() + GiveWay.CAR_ZEBRA_WAIT_RADIUS + nose
+	var vertical := _lane.is_vertical()
+	if not _straight_ahead_by.has(vertical):
+		_straight_ahead_by[vertical] = Tuning.CAR_JUNCTION_SIGHT + _lane.crossing_street().width_px() + GiveWay.CAR_ZEBRA_WAIT_RADIUS + nose
+	return _straight_ahead_by[vertical]
+
+## `_straight_ahead()` by whether its street runs up the screen.
+var _straight_ahead_by: Dictionary[bool, float] = {}
 
 ## **The way it will drive from here**: straight on over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT`, or its
 ## run-up, its arc and the lane it lands in as far as it sees her.

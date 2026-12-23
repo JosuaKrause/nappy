@@ -93,8 +93,13 @@ var _pace := INF
 var _holds := false
 var _room := INF
 var _may_set_off := true
+var _is_worked_out := false
 ## What `_touched_at()` worked out, by place.
 var _touched: Dictionary[DrivenWay.Piece, float] = {}
+
+## Whether a way was asked for it (`of()`), as against an answer that needed none.
+func is_worked_out() -> bool:
+	return _is_worked_out
 
 ## The fastest it may go now, in px/s, `INF` for as fast as it likes.
 func pace() -> float:
@@ -129,9 +134,10 @@ func ask_to_set_off(way: DrivenWay, touch: VehicleTouch, her: HerGround, going: 
 		_may_set_off = false
 		return
 	var walked := touch.where_she_walks(here.place(0.0), here.heading(), her, going)
+	var comes_to_it := not touch.is_out_of_reach(here.place(0.0), her, going.length() * VehicleTouch.SEES_HER_COME, VehicleTouch.TOUCHES_WITHIN)
 	for i in walked.size():
 		# She walks into it where it stands within any of the steps; its way is wider than several of them.
-		if touch.side_touched(here.place(0.0), here.heading(), walked[i]) == VehicleTouch.Touched.FRONT_OR_SIDE \
+		if comes_to_it and touch.side_touched(here.place(0.0), here.heading(), walked[i]) == VehicleTouch.Touched.FRONT_OR_SIDE \
 				or (i % WALKS_PAST_ITS_WAY == WALKS_PAST_ITS_WAY - 1 or i == walked.size() - 1) and way.touches(touch, walked[i], road):
 			_may_set_off = false
 			return
@@ -145,6 +151,7 @@ const WALKS_PAST_ITS_WAY := 3
 static func of(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, going: Vector2,
 		crossings: Array[HerCrossing]) -> WayPastHer:
 	var answer := WayPastHer.new()
+	answer._is_worked_out = true
 	for crossing in crossings:
 		answer._ask(way, touch, brakes, her, going, crossing)
 	return answer

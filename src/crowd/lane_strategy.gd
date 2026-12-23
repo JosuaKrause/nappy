@@ -349,7 +349,10 @@ func has_room_here() -> bool:
 func be_told_of_her(_answer: WayPastHer) -> void:
 	pass
 
-## What she on `_her` ground, `_going` as she does, with the `_crossings` near her, means to it on its way, a horn
-## in her street being `_seconds` long: nothing, for a kind that is no danger to her.
-func way_past(_her: HerGround, _going: Vector2, _crossings: Array[HerCrossing], _seconds: float) -> WayPastHer:
+## What she means to it on its way, as it was last told: nothing, for a kind that is no danger to her.
+func past_her() -> WayPastHer:
+	return WayPastHer.new()
+
+## What she means to it on the way it will drive from here: nothing, for a kind that is no danger to her.
+func way_past(_her: HerOnTheStreet) -> WayPastHer:
 	return WayPastHer.new()

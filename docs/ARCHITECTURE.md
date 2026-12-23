@@ -820,8 +820,16 @@ src/
 	crosswalk_wish.gd     whether she plainly wants to cross a street at its crosswalk
 	                      (`CrosswalkWish`): on its road, at the curb for a few seconds out of every
 	                      few more, or walking toward it; followed once a tick by the crowd and
-	                      handed by the simulation's builder to the events, so the crowd's cars and
-	                      the events' wait for one answer
+	                      handed by the simulation's builder to the events, and answered as the
+	                      crosswalks near her as ground she may go over
+	her_crossing.gd       one of those crosswalks: its ground, from when it is hers, whether she
+	                      wants to cross there
+	her_on_the_street.gd  what the crowd's cars are told of her once a tick: her ground, how she goes,
+	                      those crosswalks and her street's horn
+	driven_way.gd         the way a vehicle will drive from here, in straight pieces and places along
+	                      its arcs, laid by the crowd's cars and the events' alike
+	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
+	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
 	                      box ahead, the red light, the zebra she waits at, the main road's
 	                      exemption, whether a zebra lies past the box; asked by the crowd's cars
@@ -1822,6 +1830,7 @@ field with its value before and after (`tests/shared_state.gd`).
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
+- `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off
 - `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
   along it.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under

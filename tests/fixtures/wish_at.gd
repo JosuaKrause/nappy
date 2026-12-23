@@ -22,8 +22,8 @@ static func is_level(wish: CrosswalkWish, runs_up: bool, at: Vector2) -> bool:
 static func tells(car: CrowdAgent, map: WorldMap, wish: CrosswalkWish, at: Vector2) -> void:
 	wish.follow(0.0, at, Vector2.ZERO)
 	var strategy := car.lane().strategy()
-	strategy.be_told_of_her(strategy.way_past(HerGround.new(at), Vector2.ZERO, wish.crossings(),
-			Tuning.car_horn_time(map.road_px_at(map.world_to_tile(at)))))
+	strategy.be_told_of_her(strategy.way_past(HerOnTheStreet.new(HerGround.new(at), Vector2.ZERO, wish.crossings(),
+			Tuning.car_horn_time(map.road_px_at(map.world_to_tile(at))))))
 
 ## Tells `car` that nobody is there.
 static func tells_of_nobody(car: CrowdAgent) -> void:

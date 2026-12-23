@@ -48,6 +48,10 @@ class AtAStreet extends RefCounted:
 	## Whether she is on the road at the crosswalk or walks toward it, and whether she stands level with it.
 	var steps_out := false
 	var beside := false
+	## The crosswalks along this street within reach of `paints_of`, the street's index and her tile along it: looked for
+	## again only once she is on another tile.
+	var paints: Array[Vector2] = []
+	var paints_of := Vector2i(-1, -1)
 
 ## How far along a street a crosswalk is looked for as ground she may get to, in px: further than she runs while the
 ## fastest car comes to a stand.
@@ -75,8 +79,8 @@ func follow(delta: float, at: Vector2, velocity: Vector2) -> void:
 	_look(true, _up, delta, velocity)
 	_look(false, _across, delta, velocity)
 	_near.clear()
-	_kept_up = _find_the_crossings(true, _up, _kept_up)
-	_kept_across = _find_the_crossings(false, _across, _kept_across)
+	_kept_up = _find_the_crossings(true, _up, velocity.y, _kept_up)
+	_kept_across = _find_the_crossings(false, _across, velocity.x, _kept_across)
 
 ## **The crosswalks near her as ground she may go over** (`HerCrossing`), over both streets at a corner: what a vehicle's
 ## way is asked against (`WayPastHer`).
@@ -100,7 +104,7 @@ func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> 
 	var cross := _at.x if vertical else _at.y
 	var along := _at.y if vertical else _at.x
 	var into := street.into_px(cross)
-	var paint := _paint_near(vertical, street.index_at_px(cross), along) if into <= street.width_px() else Vector2.INF
+	var paint := _paint_near(vertical, side, street.index_at_px(cross), along) if into <= street.width_px() else Vector2.INF
 	if paint == Vector2.INF:
 		side.stood = 0.0
 		side.curb = 0
@@ -140,12 +144,12 @@ func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> 
 	side.stood = fposmod(side.stood + delta, HOLDS_SECONDS + GOES_SECONDS)
 
 ## Adds the crosswalks near her over the streets that run up the screen (`vertical`) or across it, and answers whether she
-## is on that road with the right to it, `kept` from before or hers now.
+## is on that road with the right to it, `kept` from before or hers now. She `goes_along` the street at so many px/s.
 ##
 ## **She has the right to a crosswalk over an ordinary street always**, a light there or not, and over the main road from
 ## her green (`TrafficSignals.seconds_until_green()` of the arm that crosses it), never with the power out: what drives
 ## along the main road then owes her its horn alone (the **crowd-traffic** skill).
-func _find_the_crossings(vertical: bool, side: AtAStreet, kept: bool) -> bool:
+func _find_the_crossings(vertical: bool, side: AtAStreet, goes_along: float, kept: bool) -> bool:
 	var street := _map.lattice().streets(vertical)
 	var cross := _at.x if vertical else _at.y
 	var along := _at.y if vertical else _at.x
@@ -159,17 +163,24 @@ func _find_the_crossings(vertical: bool, side: AtAStreet, kept: bool) -> bool:
 	var crossing := _map.lattice().cross_streets(vertical)
 	var axis := _map.grid().axis(vertical)
 	var keeps := false
-	for paint in _paints_near(vertical, index, along, NEAR_HER):
+	for paint in _paints_along(vertical, side, index, along):
+		var gap := absf(clampf(along, paint.x, paint.y) - along)
+		if gap > NEAR_HER:
+			continue
 		var box := GiveWay.junction_at(crossing.index_at(axis.index_at((paint.x + paint.y) * 0.5)), index, vertical)
 		var is_lit := _lights != null and _lights.is_signalled(box)
 		var hers_in := 0.0
 		if is_main and not (on_the_road and kept):
 			hers_in = _lights.seconds_until_green(box, not vertical) if is_lit else INF
-		var gap := absf(clampf(along, paint.x, paint.y) - along)
 		var is_at_it := gap <= GiveWay.CAR_ZEBRA_WAIT_RADIUS
 		keeps = keeps or (on_the_road and is_at_it and hers_in == 0.0)
-		# While she walks it she is waited for beside the paint too, the corner she cuts included.
-		var ends := Vector2(minf(paint.x, along), maxf(paint.y, along)) if on_the_road and is_at_it else paint
+		# While she walks it she is waited for beside the paint too, the corner she cuts included, as far as she is and
+		# comes to next: a car's side beside her is in her way before she is level with it.
+		var ends := paint
+		if on_the_road and is_at_it:
+			var next := clampf(along + goes_along * VehicleTouch.SEES_HER_COME, paint.x - GiveWay.CAR_ZEBRA_WAIT_RADIUS,
+					paint.y + GiveWay.CAR_ZEBRA_WAIT_RADIUS)
+			ends = Vector2(minf(paint.x, minf(along, next)), maxf(paint.y, maxf(along, next)))
 		var steps_out := side.steps_out and is_at_it
 		# Where a light decides, it tells her when, and standing there is no wish.
 		var wants := steps_out or (side.wants and side.beside and gap <= CURB_PAST_THE_PAINT and not is_lit and not is_main)
@@ -180,23 +191,32 @@ func _find_the_crossings(vertical: bool, side: AtAStreet, kept: bool) -> bool:
 
 ## The low and the high end, along the street, of the nearest crosswalk over street `index` within
 ## `GiveWay.CAR_ZEBRA_WAIT_RADIUS` of `along`, or `Vector2.INF` for none.
-func _paint_near(vertical: bool, index: int, along: float) -> Vector2:
+func _paint_near(vertical: bool, side: AtAStreet, index: int, along: float) -> Vector2:
 	var best := Vector2.INF
-	var nearest := INF
-	for ends in _paints_near(vertical, index, along, GiveWay.CAR_ZEBRA_WAIT_RADIUS):
+	var nearest := GiveWay.CAR_ZEBRA_WAIT_RADIUS
+	for ends in _paints_along(vertical, side, index, along):
 		var gap := absf(clampf(along, ends.x, ends.y) - along)
 		if gap <= nearest:
 			nearest = gap
 			best = ends
 	return best
 
-## The low and the high end, along the street, of every crosswalk over street `index` within `within` px of `along`.
-func _paints_near(vertical: bool, index: int, along: float, within: float) -> Array[Vector2]:
+## The low and the high end, along the street, of every crosswalk over street `index` within `NEAR_HER` of `along`, and of
+## one a tile further off at the most.
+func _paints_along(vertical: bool, side: AtAStreet, index: int, along: float) -> Array[Vector2]:
+	var here := Vector2i(index, _map.grid().axis(vertical).index_at(along))
+	if side.paints_of != here:
+		side.paints_of = here
+		side.paints = _paints_from(vertical, index, here.y)
+	return side.paints
+
+## The same looked for from anywhere on the tile `here` along the street.
+func _paints_from(vertical: bool, index: int, here: int) -> Array[Vector2]:
 	var axis := _map.grid().axis(vertical)
 	var road := _map.lattice().streets(vertical).start_of(index) + _map.lattice().streets(vertical).road_start()
 	var found: Array[Vector2] = []
-	var tile := axis.index_at(along - within)
-	var last := axis.index_at(along + within)
+	var tile := axis.index_at(axis.start_of(here) - NEAR_HER)
+	var last := axis.index_at(axis.start_of(here + 1) + NEAR_HER)
 	while tile <= last:
 		if not _is_painted(vertical, road, tile):
 			tile += 1
@@ -206,9 +226,7 @@ func _paints_near(vertical: bool, index: int, along: float, within: float) -> Ar
 			first -= 1
 		while _is_painted(vertical, road, tile):
 			tile += 1
-		var ends := Vector2(axis.start_of(first), axis.start_of(tile))
-		if absf(clampf(along, ends.x, ends.y) - along) <= within:
-			found.append(ends)
+		found.append(Vector2(axis.start_of(first), axis.start_of(tile)))
 	return found
 
 func _is_painted(vertical: bool, road: int, along_tile: int) -> bool:
