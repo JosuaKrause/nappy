@@ -840,13 +840,15 @@ on the sidewalk".)* Each kind of row has its own ground:
   nothing solid stands on the line back until it is level with her, so it is never behind a barrier, a
   closed street or a man with a leaf blower, nor on a line that passes her view by, and takes the next such
   place where the nearest is not one; what closes the way behind her is not asked. **And it is on her side of
-  the road**, the side she was on when the badge went up (`StreetSection.is_across_the_road()`): the search goes on
-  down her own sidewalk, past a side street that opens on her side alone, before it takes a place over the road, and
-  takes one there only where hers has none at all as far as the search reaches (two streets' widths further on).
-  Once a place on her sidewalk is passed over because it is taken or its way is shut, it keeps to that sidewalk, its
-  other lane and further down it, and where that gives none there is no place. If she has crossed under the badge, it
-  comes down the sidewalk she crossed to where that is open, and the one she left where it is not; still on the
-  carriageway, her side is the one she was on. It is created on a route back down that line and on past her by the same distance, so a
+  the road**: only a place on her side is taken as soon as it is met, on the sidewalk she was on when the badge went
+  up or on the one she stands on (`StreetSection.is_on_the_sidewalk_of()`), or in her street's road where his way down
+  to her is paved, a square laid over the street being no carriageway. Every other place, the carriageway and the far
+  sidewalk alike, is kept aside while the search goes on down her side, past a side street that opens on her side
+  alone, and is the place only where her side has no ground for it at all as far as the search reaches (two streets'
+  widths further on). Once her side has ground that is taken or that it cannot ride to her from, there is no place.
+  If she has crossed under the badge, it comes down the sidewalk she crossed to where that is open, and the one she
+  left where it is not. Where she is on no street's sidewalk (a road, a square, a park, open ground) there are no
+  sides and nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
