@@ -17,7 +17,9 @@ extends RefCounted
 ## - `beside`: the seconds from the sight until she is beside him, for one who walks on;
 ## - `over`: the seconds from the thought until she stands on the far sidewalk, and how far along the street the crosswalks
 ##   behind and before her are as the thought goes up;
-## - `cost`: the most her meter stands above where it stood as he came into the picture, on his noise and the walking decay.
+## - `cost`: the most her bar stands at, started empty as he comes into the picture and fed his noise and the walking
+##   decay, never below empty, as the game's bar is (`Baby._update_excitement()`). The walk steps at the game's physics
+##   tick, since a step of a tenth of a second overstates what a late crosser pays.
 ##
 ## The kinds: `on` walks on past him; `0.5`, `1.0` and `1.5` cross straight over the street that many seconds after the
 ## thought, walking on until then; `read` stands two seconds and crosses; `near` turns at the near corner and walks on;
@@ -51,7 +53,6 @@ class Lesson extends WalkThoughtsBySeed.Walk:
 	var _over_at := -1.0
 	var _crosswalks := ""
 	var _sum := 0.0
-	var _least := 0.0
 	var _cost := 0.0
 	var _along := Vector2.ZERO
 	var _across := Vector2.ZERO
@@ -62,6 +63,7 @@ class Lesson extends WalkThoughtsBySeed.Walk:
 	func _init(t: TestRunner, seed_value: int, kind: String) -> void:
 		super(t, seed_value, 1, false, WalkThoughtsBySeed.Mode.HOLD)
 		_kind = kind
+		_step = 1.0 / Engine.physics_ticks_per_second
 		OS.set_environment("WALK_BEND", "" if kind.begins_with("near") else "over")
 		OS.set_environment("WALK_STAND", "1")
 		_pace = (Tuning.RUN_SPEED / Tuning.WALK_SPEED if kind.begins_with("run") else 1.0) * _pace
@@ -93,7 +95,7 @@ class Lesson extends WalkThoughtsBySeed.Walk:
 			_seen_gap = ahead
 		if _seen_at < 0.0:
 			return
-		_sum = maxf(_sum + (_dog.field_at(her, _dog.current_intensity(), Vector2.INF) - Tuning.EXCITEMENT_DECAY_WALKING) * WalkThoughtsBySeed.STEP, -40.0)
+		_sum = maxf(_sum + (_dog.field_at(her, _dog.current_intensity(), Vector2.INF) - Tuning.EXCITEMENT_DECAY_WALKING) * _step, 0.0)
 		_cost = maxf(_cost, _sum)
 		if _bark_at < 0.0 and not _dog.is_telegraphing():
 			_bark_at = _clock
